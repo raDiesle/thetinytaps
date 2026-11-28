@@ -19,7 +19,7 @@ import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from
 import { OPEN_EDITOR } from "@/games/rewards/openEditor";
 import { takeOutBook } from "@/lib/bookTravel";
 import { type EnglishFirst, type Localized, type Texts, useAppLanguage, useT } from "@/lib/language";
-import { LEARNING_GAMES } from "@/lib/sharedTexts";
+import { CALENDAR_TITLE, LEARNING_GAMES } from "@/lib/sharedTexts";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
 import {
@@ -642,20 +642,6 @@ const CALENDAR_PARTS: { id: string; name: EnglishFirst; cards: string[] }[] = [
  * from its back edge, so the stand, a little behind the page, meets the wall instead of going into it.
  */
 const WALL_TOUCH = 0.3;
-
-/**
- * The name on the calendar's red band: what its books were called before it (user request, 27 November 2026), the
- * Zeitplan first, since a tap opens its editor.
- */
-const CALENDAR_TITLE: EnglishFirst = {
-  en: "Schedule & Reward Chart",
-  de: "Zeitplan & Belohnungstafel",
-  zh: "时间表和奖励表",
-  hi: "समय-सारणी और इनाम चार्ट",
-  es: "Horario y tabla de premios",
-  ar: "الجدول ولوحة المكافآت",
-  ru: "Расписание и награды",
-};
 
 /** How many letters the longest word of a name has: what its size must fit into one line of the calendar's head. */
 function longestWord(name: string): number {

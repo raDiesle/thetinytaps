@@ -1,4 +1,4 @@
-import type { Localized } from "@/lib/language";
+import type { EnglishFirst, Localized } from "@/lib/language";
 
 /**
  * Short texts several shared parts say alike, kept once with all their languages so a new place reuses them instead of
@@ -28,6 +28,20 @@ export const LEARNING_GAMES: Localized = {
   hi: "सीखने के खेल",
   es: "Juegos para aprender",
   ar: "ألعاب تعليمية",
+};
+
+/**
+ * The name on the calendar's red band: what its books were called before it (user request, 27 November 2026), the
+ * Zeitplan first, since a tap opens its editor; the videos' pin board names its photo so too.
+ */
+export const CALENDAR_TITLE: EnglishFirst = {
+  en: "Schedule & Reward Chart",
+  de: "Zeitplan & Belohnungstafel",
+  zh: "时间表和奖励表",
+  hi: "समय-सारणी और इनाम चार्ट",
+  es: "Horario y tabla de premios",
+  ar: "الجدول ولوحة المكافآت",
+  ru: "Расписание и награды",
 };
 
 /** „Nochmal“: the same again (a level at its end, a page that failed to load). */

@@ -57,9 +57,11 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   cut to the child and Mama on the sofa), a menu's picture (Bewegungsabenteuer's treasure island card, the whole screen
   0.75 s after 6:44 to go, with the dark dancer of that moment cut out and set back a little smaller into its bottom
   right corner, `INSETS`), or one of the board's own in `outro/pinnwand/`, made by `bun run previews --pinnwand` (`PIN_PHOTOS`):
-  Zähne putzen's mouth from the side, the Timer's red disc a quarter round, the animal and campfire rounds the menu shows
-  (the same seed, `SEEDS`, without their words), and Gefühle's first day at its second page with its two choices –
-  their names stay, so it has a photo per language (`byLanguage`). Run it against the dev server (`--url`): only there
+  Zähne putzen's mouth from the side, the Timer's red disc a quarter round, the campfire round the menu shows
+  (the same seed, `SEEDS`, without their words), the Tagesplan's day in two parts with a tick and its arrow, named
+  „Zeitplan & Belohnungstafel“ as the shelf's calendar (a plan stored before the page opens, `storage` and `PIN_PLAN`,
+  only its rows pictured, `area`: its heading is a word), and Gefühle's first day at its second page with its two
+  choices – their names stay, so it has a photo per language (`byLanguage`). Run it against the dev server (`--url`): only there
   can the treasure island jump to its moment.
   „Bilder aus den Spielen“ (`gallery.ts`, `GalleryScene`, `scheduleGallerySound`, about 17 s; user request, November
   2026: show the games' pictures big, not the books) opens on the two

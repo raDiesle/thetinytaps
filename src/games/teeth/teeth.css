@@ -687,8 +687,8 @@
   }
 
   /* The two buttons side by side on top, the bar under them, the time at the bottom: beside a picture held sideways
-     the strip may be a little wider, and the bar gets the height. It runs the whole height from just under the ✕ to
-     the bottom, the same gap (`--teeth-gap`) from the ✕'s corner, the picture's left edge and its bottom edge – inside
+     the strip may be a little wider, and the bar gets the height. It runs the whole height from the top, the ✕'s corner
+     lying over its top left, to the bottom, the same gap (`--teeth-gap`) from the ✕'s corner, the picture's left edge and its bottom edge – inside
      the book's paper margin (`--frame`), which once hid its left side on a tablet (user feedback, November 2026: on
      tablets and phones it stood off the edge, short of the bottom, with uneven gaps). The margins undo
      `.teeth-play`'s own padding (10 px top and bottom, 6 px left, or the safe area). On the left it lies at the paper
@@ -709,7 +709,7 @@
     margin: calc(var(--teeth-edge) - max(10px, env(safe-area-inset-top))) 0
       calc(max(var(--teeth-edge), env(safe-area-inset-bottom)) - max(10px, env(safe-area-inset-bottom)))
       calc(var(--teeth-edge) - max(6px, env(safe-area-inset-left)));
-    padding: calc(var(--play-corner, 0px) + var(--teeth-gap) - var(--teeth-edge)) 6px 6px 3px;
+    padding: 6px 6px 6px 3px;
     border-color: #3d304533;
     border-radius: 24px;
     background: var(--paper-grain), color-mix(in srgb, var(--paper, #fbf4e3) 55%, #fff0);
@@ -718,6 +718,13 @@
 
   .teeth-progress {
     grid-column: 1 / -1;
+  }
+
+  /* Pause and „Von vorn“ stand at the very top of the strip (user request, 28 November 2026: under the ✕'s corner they
+     took the bars' height), beside the corner's drawn fold, which lies over the strip's top left: the first one steps
+     right of its diagonal. */
+  .teeth-controls > .teeth-button:first-child {
+    margin-left: calc(var(--play-corner, 0px) * 0.62 - var(--teeth-edge));
   }
 
   /* The time and ⚙️ share the last row, like the two buttons on top: each row of its own took the height the brushing's
@@ -744,19 +751,27 @@
     --gap: clamp(3px, 0.7vmin, 6px);
     --symbol: clamp(22px, 5.4vmin, 40px);
     --lane: clamp(16px, 3.2vmin, 26px);
+    --step: clamp(16px, 4vmin, 28px);
     min-height: 0;
     /* Room beside the thin bar, so a finger hits it easily. */
     padding: 4px 0;
+    /* The grooves close together, so the bar reads as one (user request, 28 November 2026: the gaps between the phases
+       looked wide). */
+    gap: 3px;
   }
 
-  /* Upright, a phase's symbol stands left of its groove, and every groove lies in one lane. A phase takes only its
-     symbol's height, and the brushing's steps get all the rest of the strip's height, so each is big enough to tap on a
-     phone, though not as long as its time against the phases' (user feedback, November 2026: they were 8 px). */
+  /* Upright, a phase's symbol stands left of its groove, and every groove lies in one lane. A phase is at least its
+     symbol's height and grows into the strip's free height with one share, the brushing's frame (after its steps' own
+     room) with ten (user request,
+     28 November 2026: the bars should use the height), so its steps stay big enough to tap on a phone, though not as
+     long as their time against the phases' (user feedback, November 2026: they were 8 px). */
   .teeth-tile {
-    flex: none;
-    height: calc(var(--symbol) + 4px);
+    flex: 1 1 calc(var(--symbol) + 4px);
+    min-height: calc(var(--symbol) + 4px);
     padding: 0 4px 0 3px;
-    border: 2px solid transparent;
+    /* Only at the sides, where it lines the symbols up with the brushing's frame: above and below it widened the gaps. */
+    border: solid transparent;
+    border-width: 0 2px;
   }
 
   .teeth-lane {
@@ -768,7 +783,8 @@
   }
 
   .teeth-brushing {
-    flex: 1 1 0;
+    /* Its steps' room (`--step` each) comes first, before the phases grow: on a phone they would be 7 px again. */
+    flex: 10 1 calc(7 * var(--step));
     min-height: 0;
     margin: 0;
     padding: 4px 4px 4px 3px;
