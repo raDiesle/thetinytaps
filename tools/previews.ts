@@ -136,16 +136,40 @@ interface PinPhoto {
   show?: string;
   /** The app language it is pictured in (German by default). */
   language?: string;
+  /** Only what this element shows is pictured (the Tagesplan's day, not its heading, buttons and panels round it). */
+  area?: string;
+  /** What is stored before the page opens (a plan made already), taken out again afterwards. */
+  storage?: Record<string, unknown>;
 }
 
 /** The app languages, `APP_LANGUAGES` in src/lib/language.ts (`pinboard.test.ts` checks the outro has a photo in each). */
 const LANGUAGES = ["de", "en", "zh", "hi", "es", "ar", "ru"];
 
+/** One step of `PIN_PLAN`: a catalogue card in the part of the day it belongs to. */
+const pinStep = (catalog: string, emoji: string, part: "morning" | "evening", extra = {}) => ({ id: `${catalog}@${part}`, emoji, catalog, part, ...extra });
+
+/** The Tagesplan pictured for the board (`Plan` in src/games/rewards/plan.ts): „Früh & Abend“, the shelf calendar's two bands. */
+const PIN_PLAN = {
+  id: "pinnwand",
+  template: "mein-tag",
+  view: "day",
+  childName: "",
+  title: "Mein Tag",
+  days: [
+    [pinStep("anziehen", "👕", "morning"), pinStep("fruehstueck", "🥣", "morning"), pinStep("vorlesen", "📖", "evening"), pinStep("schlafen", "😴", "evening")],
+  ],
+  same: true,
+  theme: "sonne",
+  examples: true,
+  reward: null,
+  dayParts: 2,
+};
+
 /**
  * The photos of the outro „Pinnwand“ that are no menu's picture (`PINBOARD` in src/video/outro/content.ts, chosen by the
  * user on 28 November 2026), by their file in `PIN_DIR`, cut round all they show (`WHOLE`) at `PIN_SIZE`: Zähne
  * putzen's mouth seen from the side, the Timer's red disc a quarter round, Gefühle's first day at its second page with
- * the two choices (one photo per language, their names stay), and the animal and campfire rounds of the menus' pictures
+ * the two choices (one photo per language, their names stay), the Tagesplan's day in its two parts (`PIN_PLAN`), and the campfire round of the menus' pictures
  * (the same seed) without their words. A play of its own is `PLAYS["pinnwand/<name>"]`.
  */
 const PIN_PHOTOS: Record<string, PinPhoto> = {
@@ -154,8 +178,9 @@ const PIN_PHOTOS: Record<string, PinPhoto> = {
   ...Object.fromEntries(
     LANGUAGES.map((language) => [`gefuehle-${language}`, { href: "/gefuehle/tag-1/?seite=2", key: "pinnwand/gefuehle", show: ".fg-caption", language }]),
   ),
-  tiere: { href: "/tiere/", key: "components/tiere", hide: ".ap-name, .ap-topic" },
   zusammen: { href: "/zusammen/", key: "components/zusammen", hide: ".tg-topic, .tg-name" },
+  // The Tagesplan's day in two parts, morning done (its example ticks), the evening's first card to do: its rows only.
+  zeitplan: { href: "/tagesplan/", area: ".pl-dayview", storage: { "tinytaps.planner.v1": { plans: [PIN_PLAN] } } },
 };
 const PIN_DIR = "src/video/outro/pinnwand";
 /** Twice the size a photo is shown on the board (312 × 208 of the 1920 × 1080 canvas), so it stays sharp. */
@@ -759,17 +784,26 @@ async function pictureGame(cdp: Cdp, base: string, href: string, file: string, s
 }
 
 /** One photo of the outro „Pinnwand“ (`PIN_PHOTOS`) into `PIN_DIR`, in its language. */
-async function picturePin(cdp: Cdp, base: string, name: string, { href, key = `pinnwand/${name}`, hide, show, language = "de" }: PinPhoto) {
+async function picturePin(cdp: Cdp, base: string, name: string, { href, key = `pinnwand/${name}`, hide, show, language = "de", area, storage = {} }: PinPhoto) {
   const unseed = await seedRandom(cdp, SEEDS[key]);
   try {
     await evaluate(cdp, `localStorage.setItem("tinytaps.applanguage.v1", ${JSON.stringify(language)}); true`);
+    for (const [k, value] of Object.entries(storage))
+      await evaluate(cdp, `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(value))}); true`);
     await open(cdp, `${base}${href}`);
     await sleep(WAIT);
     if (hide) await evaluate(cdp, hideAlso(hide));
-    await picture(cdp, join(PIN_DIR, `${name}.webp`), null, { key, size: PIN_SIZE, show });
+    const box = area
+      ? await evaluate<Area | null>(
+          cdp,
+          `(() => { const r = document.querySelector(${JSON.stringify(area)})?.getBoundingClientRect(); return r && { x: r.x, y: r.y, width: r.width, height: r.height }; })()`,
+        )
+      : null;
+    await picture(cdp, join(PIN_DIR, `${name}.webp`), box, { key, size: PIN_SIZE, show });
   } finally {
     await unseed();
     await evaluate(cdp, `localStorage.setItem("tinytaps.applanguage.v1", "de"); true`);
+    for (const k of Object.keys(storage)) await evaluate(cdp, `localStorage.removeItem(${JSON.stringify(k)}); true`);
   }
 }
 
