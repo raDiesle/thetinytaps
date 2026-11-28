@@ -11,7 +11,7 @@ import shots from "./bilder/*.webp?glob";
 import pins from "./pinnwand/*.webp?glob";
 import { languagePrefix, type SeoLanguage } from "@/content/seo";
 import { APP_LANGUAGES, type EnglishFirst, pick, type Texts } from "@/lib/language";
-import { LEARNING_GAMES } from "@/lib/sharedTexts";
+import { CALENDAR_TITLE, LEARNING_GAMES } from "@/lib/sharedTexts";
 
 /** The site the outro sends to: its main address (`siteUrl` in tools/build.ts). */
 export const SITE = "https://www.littlestepstogrow.com";
@@ -176,8 +176,9 @@ export interface PinnedPhoto {
  * the next two stand left and right of the address, the last five fill the bottom row. Which photo hangs there is the
  * user's choice, made on 27 and changed on 28 November 2026 – swap one only when they ask: Zähne putzen's mouth from the
  * side, the Timer's red disc a quarter round, Abstillen's first page cut to the child and Mama on the sofa, the pacifier
- * tree, Bewegungsabenteuer's treasure island (its card's picture), and the animal and campfire rounds the Zuordnen
- * book's lines show (`bun run previews --pinnwand` makes those not taken from a game or a menu, same seed as the menu's).
+ * tree, the Tagesplan's day in two parts (in the place of the animals since 28 November 2026, the treasure island moved
+ * down for it), Bewegungsabenteuer's treasure island (its card's picture), and the campfire round the Zuordnen book's
+ * line shows (`bun run previews --pinnwand` makes those not taken from a game or a menu, same seed as the menu's).
  * None has words in it but Gefühle's, which has a photo per language; the word on a frame is the video's own.
  */
 export const PINBOARD: readonly PinnedPhoto[] = [
@@ -186,21 +187,10 @@ export const PINBOARD: readonly PinnedPhoto[] = [
   { href: "/timer/", picture: pins["timer-scheibe.webp"] },
   { href: "/abstillen/", picture: milk["kette-baby.webp"], crop: { x: 560, y: 120, width: 640, of: 1200 } },
   { href: "/schnullerfee/", picture: pacifierTree["baum-baum.webp"] },
-  { href: "/abenteuer/", picture: adventure["schatzinsel.webp"] },
+  // The Tagesplan's day (`bun run previews --pinnwand`), named as the shelf's calendar (user request, 28 November 2026: in the place of the animals, left of the address).
+  { href: "/belohnungstafel/", picture: pins["zeitplan.webp"], title: CALENDAR_TITLE },
   { href: "/bilder/", picture: shots["bilder.webp"] },
-  {
-    href: "/tiere/",
-    picture: pins["tiere.webp"],
-    word: {
-      en: "Match the animals",
-      de: "Tiere zuordnen",
-      zh: "动物配对",
-      hi: "जानवरों का मिलान",
-      es: "Emparejar animales",
-      ar: "مطابقة الحيوانات",
-      ru: "Подбери к животному",
-    },
-  },
+  { href: "/abenteuer/", picture: adventure["schatzinsel.webp"] },
   {
     href: "/gefuehle/",
     picture: pins["gefuehle-de.webp"],
