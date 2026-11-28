@@ -228,15 +228,18 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   picture there, which took a fifth of a phone's height from the teeth. `jaw.test.ts` and `controls.test.ts` check.
 - That strip runs the screen's whole height, from the top to the bottom (user request, 28 November 2026: starting under
   the ✕'s corner it looked short): its paper begins at the top with the same gap (`--teeth-gap`) as at the picture's
-  left and bottom edges, the ✕'s corner lies on its top, and its first row (the buttons) starts one gap under that
-  corner – all measured inside the book's paper margin (`--frame`),
+  left and bottom edges, the ✕'s corner lies on its top left, and pause and „Von vorn“ stand at its very top, the
+  first stepped right of the corner's drawn fold (user request, 28 November 2026: one gap under the corner they took
+  the bars' height) – all measured inside the book's paper margin (`--frame`),
   never from the screen's edge, and never capped in height (user feedback, November 2026: on tablets and phones it stood
   off the edge, its left side under the paper margin and short of the bottom). On the left it lies at the paper margin
   with a small gap even where a camera's cut-out leaves a safe area, as the ✕'s corner does – stepped in by it the
-  strip stood far off the edge on a phone (user feedback, November 2026). Beside the picture each phase outside the
-  brushing is only as tall as its symbol and the brushing's seven steps get all the rest of the strip's height, so a
-  step is big enough to tap on a phone, though no longer as long as its time against the phases' (user feedback,
-  November 2026: they were 8 px; held upright the steps take twelve shares to a phase's two). The time and ⚙️ share
+  strip stood far off the edge on a phone (user feedback, November 2026). Beside the picture the bar uses the strip's
+  whole height between the buttons and the last row, its grooves close together (3 px, never wide gaps between the
+  phases; user request, 28 November 2026): each phase outside the brushing is at least as tall as its symbol and grows
+  with one share of the free height, while the brushing's frame first keeps its seven steps' room (`--step` each) and
+  then grows with ten shares – so on a phone the phases stay at their symbol's height and a step is still big enough to
+  tap, though no longer as long as its time against the phases' (user feedback, November 2026: they were 8 px; held upright the steps take twelve shares to a phase's two). The time and ⚙️ share
   the strip's last row as the two buttons share its first: each in a row of its own, the steps shrank to 4 px on a phone
   once the lion became a phase. A class a bar's tile carries (its phase, `eat`, `lion` …) is never a scene's own class
   too: the lion scene's root `.lion` laid the lion tile over the sweets' (`lion.test.ts`). `controls.test.ts` checks.

@@ -72,19 +72,22 @@ test("on a wide screen the strip runs the screen's whole height, the same gap fr
   expect(rule).toContain("align-self: stretch;");
   expect(rule).toContain("--teeth-edge: calc(var(--frame, 0px) + var(--teeth-gap));");
   expect(rule).toMatch(/margin: calc\(var\(--teeth-edge\) - max\(10px, env\(safe-area-inset-top\)\)\)/);
-  // Its buttons start one gap under the ✕'s corner lying on its top.
-  expect(rule).toMatch(/padding: calc\(var\(--play-corner, 0px\) \+ var\(--teeth-gap\) - var\(--teeth-edge\)\)/);
+  // Its buttons stand at its very top (user request, 28 November 2026), the first beside the ✕'s fold lying over it.
+  expect(rule).toMatch(/padding: 6px /);
+  expect(wide).toMatch(/\.teeth-controls > \.teeth-button:first-child \{\s*margin-left: calc\(var\(--play-corner, 0px\) \* 0\.62 - var\(--teeth-edge\)\);/);
   expect(rule.match(/max\(var\(--teeth-edge\)/g)?.length).toBe(1);
   // On the left it lies at the paper margin even beside a camera's cut-out (user feedback, November 2026).
   expect(rule).toContain("calc(var(--teeth-edge) - max(6px, env(safe-area-inset-left)))");
 });
 
-// The brushing's steps were 8 px on a phone, hard to tap (user feedback, November 2026): beside the picture a phase
-// takes only its symbol's height and the steps get the rest of the strip, however long each lasts.
-test("on a wide screen the brushing's steps get the strip's free height", () => {
+// The brushing's steps were 8 px on a phone, hard to tap (user feedback, November 2026), and the phases should use the
+// strip's height too, close together (user request, 28 November 2026): beside the picture a phase is at least its
+// symbol's height and grows with one share, the brushing's frame keeps its steps' room first and grows with ten.
+test("on a wide screen the phases and the brushing's steps share the strip's free height", () => {
   const wide = css.slice(css.indexOf("@media (orientation: landscape) {\n  .teeth-play {"));
-  expect(wide).toMatch(/\.teeth-tile \{\s*flex: none;\s*height: calc\(var\(--symbol\) \+ 4px\);/);
-  expect(wide).toMatch(/\.teeth-brushing \{\s*flex: 1 1 0;/);
+  expect(wide).toMatch(/\.teeth-tile \{\s*flex: 1 1 calc\(var\(--symbol\) \+ 4px\);\s*min-height: calc\(var\(--symbol\) \+ 4px\);/);
+  expect(wide).toMatch(/\.teeth-brushing \{[^}]*flex: 10 1 calc\(7 \* var\(--step\)\);/);
+  expect(wide).toMatch(/\.teeth-progress \{[^}]*gap: 3px;/);
   expect(css).toMatch(/\.teeth-brushing \{\s*flex: 12 1 /);
 });
 
