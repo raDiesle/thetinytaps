@@ -695,8 +695,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
   them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a
   book on the board below (measure it at 844×390, where it comes closest). Before the helpers words carved into the back panel tell grown-ups in short what
-  the shelf is for – „Für Groß & Klein“ – then that it is the first step into the digital world taken together, with
-  learning games and little helpers for the day – and nothing else: no „Alles kostenlos.“, no „Seite an Seite“, no „die die Kommunikation fördern“, no „von Eltern für Eltern“ (each tried and
+  the shelf is for – „Für Groß & Klein“ – then one short sentence, „Der erste gemeinsame Schritt ins Digitale.“ (user
+  request, 29 November 2026: the longer one, „– mit Lernspielen und kleinen Helfern für den Tag“, took the books' room)
+  – and nothing else: no „Alles kostenlos.“, no „Seite an Seite“, no „die die Kommunikation fördern“, no „von Eltern für Eltern“ (each tried and
   taken out again, user feedback, November 2026), no pointer to one game („Ein Blick in die
   Belohnungstafel lohnt sich“ was taken out, user feedback, November 2026). It ends with a carved, underlined „mehr …“
   that opens the texts for grown-ups (`RoomNotes`, see below). The carving takes room of its own on the board
@@ -1118,7 +1119,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   little sign nailed onto its top right corner, so the room above went to the shelf (user request, November 2026), and
   the plan lets the name's sign hang deeper where the foxes on its o would leave the screen (`Sign.rise`) – and
   stands on four legs at its corners, two in front and two behind them, never one in the middle (`--legs`, user
-  feedback, November 2026), leaving the bottom's middle to the floor, and the app's name is a painted sign hanging
+  feedback, November 2026), short ones on a phone, where the books need the room (`MIN_LEGS`, user request, 29 November 2026), leaving the bottom's middle to the floor, and the app's name is a painted sign hanging
   on its two little chains in front of the shelf, down into its top compartment (`SIGN_DIP`; standing on the floor at
   the bottom left it was taken out again, user feedback, November 2026): over the carved words, which begin below it
   and stand centred under it. **Sign and words come first, at the top board's far left**, a gap from the post, and the
@@ -1235,9 +1236,14 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   Fox sitting on the letter with his child on his lap, reading it a story, and a big and a small paw track run under the
   name up to them (`Logo`). The name stands in two lines, „Little Steps“ over „to Grow“ with the small „to“ in the
   accent's italics (`LOGO_LINES`; user decision, 27 November 2026: in one line the longer name's sign took the books'
-  room). The o itself is the title's real letter; the picture holds only the foxes (Gemini drew them on
+  room) – and on the shelf's sign in three, a little staircase: „Little“ over „Steps“ at the left, „to Grow“ at the
+  right under them, the foxes rising from the o beside „Steps“, never over any letter (user decision, 29 November 2026:
+  in two lines they covered „St“ on every screen; the room for them is kept in ems, `--foxes-room` in `bookshelf.css`,
+  since a phone without Georgia sets a wider serif). The sign is snug round the name, its paw tracks touching its
+  frame, and small, so the top books get the room (`SIGN_SIZE`, `SIGN_MAX`; the board's size in `SIGN_EMS` and
+  `SIGN_BOARD` follows what it measures in the page). The o itself is the title's real letter; the picture holds only the foxes (Gemini drew them on
   Georgia's bold o, which was then cut out) and lies over it so that Papa really sits on the letter – never floating above
-  it (user feedback, October 2026, twice: look at the seat magnified, his thighs must lie on the letter's top stroke). The foxes are twice the letter's height, rising above the sign. The
+  it (user feedback, October 2026, twice: look at the seat magnified, his thighs must lie on the letter's top stroke). The foxes are twice the letter's height. The
   sign is big enough for them to be seen (`--sign`; `SIGN_SIZE` in `Bookshelf.tsx` in front of a wide shelf): at the
   sign's earlier size the foxes were a few pixels and nobody saw them (user feedback, October 2026).
 - Search engines: every game, category and scene has a title, description and text in `src/content/seo.ts`
