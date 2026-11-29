@@ -17,7 +17,7 @@ import {
   PIN_SLOTS,
   PINBOARD_BEATS,
   PINBOARD_SECONDS,
-  pawStrength,
+  pawShown,
   stampPose,
   TRACK_DEPTH,
   TRACK_REACH,
@@ -41,31 +41,47 @@ test("every photo has its place on the board, and none lies over the address or 
   }
 });
 
-test("only the stamp moves: the sheet, the address's mark and its tracks are there from the first frame (user requests, 28 and 29 November 2026)", () => {
-  // The scene draws photos and sheet flat and pinned at every second, the mark whole and the tracks without a time.
+test("only the tracks and the stamp move: the sheet and the address's mark are there from the first frame (user requests, 28 and 29 November 2026)", () => {
+  // The scene draws photos and sheet flat and pinned at every second, and the mark whole.
   const scene = read(join(import.meta.dir, "PinboardScene.tsx"));
   expect(scene).toContain('className="vp-note" style={pressedStyle(NOTE, NOTE.width, NOTE.height, FLAT)}');
   expect(scene).toContain('<span className="vp-mark">');
-  expect(scene).toContain("<Tracks />");
-  expect(Object.keys(PINBOARD_BEATS)).toEqual(["stamp"]);
+  expect(Object.keys(PINBOARD_BEATS).sort()).toEqual(["paws", "stamp"]);
   expect(read(join(import.meta.dir, "outro.css"))).not.toContain("var(--mark)");
 });
 
-test("the paw prints are few and big, their feet set apart, only under the address's start and fading there (user requests, 28 and 29 November 2026)", () => {
-  // Once 84 prints of a few pixels in one thin band, hardly seen; then all along the address, too full.
-  expect(PAW_PRINTS.length).toBeLessThanOrEqual(12);
-  for (const [k, paw] of PAW_PRINTS.entries()) {
+test("the paw prints walk in under the address one after another, all there once the tracks reach the foxes (user request, 29 November 2026)", () => {
+  const [from, to] = PINBOARD_BEATS.paws;
+  for (const [k] of PAW_PRINTS.entries()) {
+    expect(pawShown(k, from - 0.01), `print ${k}`).toBe(0);
+    expect(pawShown(k, to), `print ${k}`).toBe(1);
+    let last = 0;
+    for (let t = from; t <= to; t += 1 / 60) {
+      const now = pawShown(k, t);
+      expect(now, `print ${k} at ${t}`).toBeGreaterThanOrEqual(last);
+      // Each comes within a few frames, one after another: never all at once.
+      if (k > 0) expect(now <= pawShown(k - 1, t), `print ${k} before ${k - 1}`).toBe(true);
+      last = now;
+    }
+  }
+  expect(pawShown(PAW_PRINTS.length - 1, (from + to) / 2)).toBe(0);
+  // Quick, at the start: the whole track in little more than a second, before the stamp.
+  expect(to - from).toBeLessThanOrEqual(1.4);
+  expect(from).toBeLessThanOrEqual(0.5);
+});
+
+test("the paw prints are few and big, their feet set apart, under the address up to the foxes (user request, 28 November 2026)", () => {
+  // Once 84 prints of a few pixels in one thin band, hardly seen.
+  expect(PAW_PRINTS.length).toBeLessThanOrEqual(36);
+  for (const paw of PAW_PRINTS) {
     expect(paw.x).toBeGreaterThan(0);
     expect(paw.x).toBeLessThanOrEqual(TRACK_REACH);
-    if (k > 0) expect(pawStrength(k)).toBeLessThanOrEqual(pawStrength(k - 1));
     expect(paw.y).toBeGreaterThan(0);
     expect(paw.y).toBeLessThan(TRACK_DEPTH * TRACK_UNITS);
   }
   const rows = (big: boolean) => new Set(PAW_PRINTS.filter((p) => p.big === big).map((p) => p.y)).size;
   expect(rows(true)).toBe(2);
   expect(rows(false)).toBe(2);
-  expect(pawStrength(0)).toBe(1);
-  expect(pawStrength(PAW_PRINTS.length - 1)).toBeLessThan(0.6);
 });
 
 test("the address shows each word's capital, the line over it says what the site holds, and the free stamp in the corner lands and stays", () => {
@@ -84,6 +100,7 @@ test("the address shows each word's capital, the line over it says what the site
   }
   const [from, lands] = PINBOARD_BEATS.stamp;
   expect(stampPose(from - 0.01).opacity).toBe(0);
+  expect(from).toBeGreaterThanOrEqual(PINBOARD_BEATS.paws[1]);
   for (let t = lands + 0.2; t <= PINBOARD_SECONDS; t += 0.5) expect(stampPose(t)).toEqual({ opacity: 1, scale: 1 });
 });
 
