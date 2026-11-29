@@ -1,0 +1,161 @@
+/*
+ * A start screen's level row folded into a side menu (`LevelMenu`, `GameShell levelFold`). Where it folds: a phone
+ * (shorter side below 600 px) and a tablet (a touch screen, no mouse to hover) – there the row would take a whole row
+ * of the screen from the cards. On a computer the note stays hidden and the row stands beside the title (`book.css`).
+ */
+.level-menu-button {
+  display: none;
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px), (hover: none) {
+  /* A note of plain paper clipped onto the page's top edge, left of the fullscreen note, as ⚙️'s is. */
+  .level-menu-button {
+    display: flex;
+    position: fixed;
+    top: calc(var(--page-top) + 6px);
+    right: calc(var(--page-right) + 16px + 42px + 14px);
+    z-index: var(--z-page-corner);
+    isolation: isolate;
+    align-items: center;
+    gap: 6px;
+    height: 46px;
+    max-width: 40vw;
+    padding: 8px 12px 0 10px;
+    border: 1px solid #3d304566;
+    border-radius: 2px 3px 2px 4px;
+    background: var(--paper-grain), color-mix(in srgb, var(--paper) 55%, #fff);
+    box-shadow:
+      1px 2px 0 #5a3c1f26,
+      2px 4px 6px -2px #00000040;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    white-space: nowrap;
+    rotate: -2deg;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* With a game's ⚙️ there too, it hangs left of that. */
+  .menu-head:has(.panel-icon) .level-menu-button {
+    right: calc(var(--page-right) + 16px + 2 * (42px + 14px));
+  }
+
+  /* The paperclip over the page's edge. */
+  .level-menu-button::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 8px;
+    width: 13px;
+    height: 39px;
+    rotate: -6deg;
+    background: var(--paperclip) center / contain no-repeat;
+    filter: drop-shadow(1px 1px 0.5px #00000033);
+    pointer-events: none;
+  }
+
+  .level-menu-button:active {
+    translate: 0 2px;
+  }
+
+  /* The way the menu opens is marked with the highlighter, as ⚙️'s is while its options are open. */
+  .level-menu-button[aria-expanded="true"] .level-menu-summary {
+    background: var(--highlighter);
+  }
+
+  .level-menu-summary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Three pencil lines: a menu that opens. */
+  .level-menu-lines {
+    flex: none;
+    width: 20px;
+    height: 16px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* The row in the head on a computer stays out of sight here, the note stands for it. */
+  .menu-head > .mode-level.level-beside {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .level-menu-button {
+    height: 40px;
+    padding-top: 6px;
+    font-size: 0.85rem;
+  }
+}
+
+/* A tap beside the open sheet folds it away. */
+.level-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu-sheet);
+}
+
+/* The sheet: paper slid in from the page's right edge under the notes, its choices one under the other. */
+.level-menu-sheet.mode-level {
+  position: fixed;
+  top: calc(var(--page-top) + 58px);
+  right: calc(var(--page-right) + 8px);
+  z-index: var(--z-menu-sheet-panel);
+  max-width: min(320px, 70vw);
+  max-height: calc(100dvh - var(--page-top) - 58px - var(--page-bottom) - 8px);
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  font-size: 1.05rem;
+  animation: level-menu-in 0.22s ease-out both;
+}
+
+.level-menu-sheet .choice {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.level-menu-sheet .choice legend {
+  float: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.level-menu-sheet .choice button {
+  justify-content: flex-start;
+  min-height: 48px;
+  text-align: start;
+}
+
+@keyframes level-menu-in {
+  from {
+    transform: translateX(calc(100% + 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-menu-sheet.mode-level {
+    animation: none;
+  }
+}
+
+/*
+ * On a wide computer screen the row stands in the head right of the title, where the head has room anyway, so it takes
+ * no row of its own from the cards; narrower, it stands under the title as every head's row does.
+ */
+@media (min-width: 1260px) and (hover: hover) {
+  .menu-head > .mode-level.level-beside {
+    grid-area: 1 / 3;
+    justify-self: start;
+  }
+}

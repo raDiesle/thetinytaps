@@ -171,10 +171,20 @@ test("on a wide screen the ribbon lies beside the table of contents, never over 
   const css = read("src/styles/book.css");
   const wide = css.match(/@media \(min-width: (\d+)px\) and \(min-height: 600px\) \{\s*:root:has\(\.page-ribbon\):has\(\.toc\) \{([^}]*)\}/);
   const [, from, body] = wide ?? [];
-  expect(css).toMatch(/\.toc \{[^}]*width: min\(100%, 900px\);/);
-  expect(body).toContain("--toc-left: calc((100vw - 900px) / 2);");
+  expect(css).toMatch(/\.toc \{[^}]*width: min\(100%, var\(--toc-w, 900px\)\);/);
+  expect(body).toContain("--toc-left: calc((100vw - var(--toc-w)) / 2);");
   const size = body?.match(/--ribbon: clamp\((\d+)px, var\(--toc-left\) - (\d+)px - var\(--page-left\) - (\d+)px, min\((\d+)px, (\d+)vh\)\);/);
-  const [, smallest, gap] = (size ?? []).map(Number);
+  const [, smallest, gap, inset] = (size ?? []).map(Number);
+  // Where the screen is wider still, the lines grow (user feedback, 29 November 2026: on a computer they stayed 900 px
+  // wide in the middle of a wide page), leaving the margin just the room the ribbon takes there – never less than its
+  // smallest size and its gap, so it stays beside the lines.
+  const grow = body?.match(
+    /--toc-w: max\(900px, 100vw - 2 \* \(var\(--page-left\) \+ (\d+)px \+ clamp\((\d+)px, min\(\d+vw, \d+vh\), (\d+)px\) \+ (\d+)px\)\);/,
+  );
+  const [, growInset, growSmallest, , growGap] = (grow ?? []).map(Number);
+  expect(growInset).toBe(inset);
+  expect(growGap).toBe(gap);
+  expect(growSmallest).toBeGreaterThanOrEqual(smallest ?? 0);
   // Its right edge keeps `gap` from the lines: the hover sways it 5° (its disc moves about 20 px at the biggest size)
   // and a scrollbar moves the lines 8 px left.
   expect(body).toContain(`--ribbon-left: calc(var(--toc-left) - ${gap}px - var(--ribbon));`);
