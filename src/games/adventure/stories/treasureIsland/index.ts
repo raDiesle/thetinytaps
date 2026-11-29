@@ -26,7 +26,8 @@ import { GUIDE_SIZE, type Guide } from "../../three/guide";
 import { updateMoved } from "../../three/matrices";
 import { PADDLE_REACH, TURTLE_BACK, TURTLE_HALF_WIDTH, turtleTop } from "../../three/props";
 import { DAY, SUNSET, type Stage } from "../../three/stage";
-import { crossed, type Cue, type Story, type StoryFrame, type StoryWorld } from "../story";
+import type { TargetLanguageId } from "@/content/targetLanguages";
+import { crossed, type Cue, type Story, type StoryFrame, type StoryTranslation, type StoryWorld } from "../story";
 import {
   APPLE_Z,
   BAY,
@@ -137,6 +138,7 @@ import {
 } from "./script";
 import { LINES, OPENING_LINES } from "./lines";
 import { TRANSLATIONS } from "./translations";
+import { type IslandPlan, PLANS } from "./versions";
 import { makeWorld } from "./world";
 
 // "Die Schatzinsel": Tapsi stands on the back of Ole, a big sea turtle, greets
@@ -176,8 +178,26 @@ const UP = new THREE.Vector3(0, 1, 0);
 /** How high over Tapsi the camera follows through the gorge. */
 const GORGE_CAM = new THREE.Vector3(0, 2.0, 0);
 
-function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
+function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPlan = PLANS.lang): StoryWorld {
   const scene = stage.scene;
+  // The steps of the whole story this version plays (versions.ts): every step below is one of `S`.
+  const { order, whole, party } = plan;
+  /** Where Tapsi stands on the edge of Ole's back to throw the coins, and where the chest stands then: as at the end of the whole story. */
+  const coinStand = v3(party.x, 0, party.z - (PARTY.z - COIN_STAND.z));
+  const chestSpot = v3(coinStand.x, 0, coinStand.z - (COIN_STAND.z - CHEST_SAND.z));
+  /** True if this version plays the step. */
+  const has = (step: number) => order.includes(step);
+  /** True once a step of this version is over (what it did stays done); a step left out never happens. */
+  const past = (step: number, now: number) => has(step) && now > step;
+  /** The step played before `step` in this version. */
+  const before = (step: number) => order[order.indexOf(step) - 1];
+  /** Seconds of a step as this version plays it: longer travel where Ole walks past a station left out. */
+  const stepSeconds = (step: number) => sequence.steps[step].seconds - TRAVEL[step] + plan.travel[order.indexOf(step)];
+  /** In the shorter versions, seconds into the coins step when Ole has walked up to the chest standing in the way. */
+  const arriveAt = (f: StoryFrame) => f.lead - f.demo - 2.6;
+  /** Seconds into the coins step when Tapsi steps to the edge of Ole's back, and how long that takes. */
+  const hopFrom = (f: StoryFrame) => f.lead - f.demo - (TRAVEL[S.coins] - HOP_FROM);
+  const HOP_TIME = HOP_LAND - HOP_FROM;
   stage.setSky(DAY, SUNSET, 0);
   stage.updateReflections();
 
@@ -228,7 +248,17 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     porters,
     coins,
     trail,
-  } = makeWorld(scene);
+  } = makeWorld(scene, whole ? undefined : chestSpot.z);
+  if (!whole) {
+    // The chest stands in the way on the path from the start, closed and without a lock: nothing brings it, nobody
+    // carries it. Off the raft, which stays out of these versions.
+    scene.add(chest.group);
+    chest.group.position.set(chestSpot.x, groundHeight(chestSpot.x, chestSpot.z), chestSpot.z);
+    chest.group.quaternion.identity();
+    lock.group.visible = false;
+    for (const crab of porters) crab.group.visible = false;
+    updateMoved(chest.group);
+  }
   const ropeParts: THREE.Mesh[] = [];
 
   // --- Helpers -------------------------------------------------------------
@@ -348,7 +378,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       case S.hooray:
       case S.coins:
       case S.bye:
-        return [PARTY.x, PARTY.z];
+        return [party.x, party.z];
       default:
         return [SHORE.x, SHORE.z];
     }
@@ -359,14 +389,15 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
 
   /**
    * The way to a step's place: from where the step before ended (up the beach to the scorpions), round
-   * the winch after the gate, and from the cobwebs through the gorge down into the bay.
+   * the winch after the gate, and from the cobwebs through the gorge down into the bay; past a station a
+   * shorter version leaves out, straight on (over the bridge, through the open gate).
    */
   const route = (step: number): [number, number][] =>
-    step === S.roll
+    step === S.roll && before(step) === S.gate
       ? [endAt(S.gate), [-0.2, WINCH_Z + CRANK_REACH + 0.1], standAt(S.roll)]
       : step === S.rope
         ? [standAt(S.webs), [0, -19.5], [BAY.x, BAY.z + 1.2], standAt(S.rope)]
-        : [endAt(step - 1), standAt(step)];
+        : [endAt(before(step)), standAt(step)];
 
   /** A point `k` (0..1) of the way along a route, by distance. */
   function along(points: [number, number][], k: number): [number, number] {
@@ -396,8 +427,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     if (step <= S.paddle) return out.set(0, TURTLE_BACK - TURTLE_FLOAT - (step >= S.sit ? SIT_DROP : 0), boatZ(step, act));
     // At the end Tapsi stands on Ole's back: at its edge by the chest behind Ole, then in its middle again.
     if (step >= S.coins) {
-      const [x, z] = step === S.coins ? [COIN_STAND.x, COIN_STAND.z] : [PARTY.x, PARTY.z];
-      return out.set(x, Math.max(groundHeight(PARTY.x, PARTY.z), -TURTLE_FLOAT) + TURTLE_BACK, z);
+      const [x, z] = step === S.coins ? [coinStand.x, coinStand.z] : [party.x, party.z];
+      return out.set(x, Math.max(groundHeight(party.x, party.z), -TURTLE_FLOAT) + TURTLE_BACK, z);
     }
     const [x, z] = step === S.jump ? [0, jumpZ(act + DEMO[S.jump])] : standAt(step);
     return out.set(x, Math.max(groundHeight(x, z), bridgeTop(x, z), (step >= S.rope && step <= S.key ? LAGOON_LEVEL : 0) - TURTLE_FLOAT) + TURTLE_BACK, z);
@@ -531,11 +562,12 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       case S.coins: {
         // Behind Tapsi on the left and high over Ole's shell, so the shell doesn't hide the chest behind
         // it: down into the chest and up with the coins over it.
-        pos.set(COIN_STAND.x - 1.9 + Math.sin(f.local * 0.3) * 0.1, at.y + 2.3, COIN_STAND.z + 1.9);
-        look.set(COIN_STAND.x - 0.1, at.y + 0.5, COIN_STAND.z - 0.9);
-        // Before that, while the chest opens and the crabs carry it up the beach behind Ole.
+        pos.set(coinStand.x - 1.9 + Math.sin(f.local * 0.3) * 0.1, at.y + 2.3, coinStand.z + 1.9);
+        look.set(coinStand.x - 0.1, at.y + 0.5, coinStand.z - 0.9);
+        // Before that, while the chest opens and the crabs carry it up the beach behind Ole; in the shorter
+        // versions the chest stands in the way, and the camera comes in from behind while Ole walks up to it.
         const toss = smooth((f.local - HOP_FROM + 0.4) / 1.8);
-        if (toss < 1) {
+        if (whole && toss < 1) {
           carryShot(f.local, carryPos, carryLook);
           pos.lerpVectors(carryPos, pos, toss);
           look.lerpVectors(carryLook, look, toss);
@@ -552,8 +584,14 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
         rear(at, pos, look, 0, 1.6, 1.3);
         look.y += 0.6;
         const k = smooth((f.act - actLength(step) + 1.5) / 7);
-        pos.lerp(tmpA.set(-12, 21, SHORE.z - 26), k);
-        look.lerp(tmpA.set(0, 2, 2), k);
+        if (whole) {
+          pos.lerp(tmpA.set(-12, 21, SHORE.z - 26), k);
+          look.lerp(tmpA.set(0, 2, 2), k);
+        } else {
+          // Tapsi in the middle of the island: back over the way it came, looking across the island behind it.
+          pos.lerp(tmpA.set(party.x - 12, 21, party.z + 26), k);
+          look.lerp(tmpA.set(0, 2, party.z - 16), k);
+        }
         return;
       }
       default:
@@ -645,7 +683,10 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       [S.jump, BROOK_FROM + 1],
       [S.stomp, STOMP_Z + 2],
     ];
-    return places.find(([, at]) => z < at)?.[0] ?? S.paddle;
+    const kept = places.filter(([step]) => has(step));
+    // Where the chest stands in the way, the trail ends there.
+    if (!whole) kept.unshift([S.coins, chestSpot.z + 1]);
+    return kept.find(([, at]) => z < at)?.[0] ?? S.paddle;
   }
 
   /**
@@ -705,6 +746,19 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       // Side on, its head to the right, so the raft comes right up to Tapsi in front.
       [ride.x, ride.z] = standAt(step);
       ride.yaw = ISLAND - Math.PI / 2;
+    } else if (step === S.coins && !whole) {
+      // Up to the chest standing in the way; there Ole turns side on under Tapsi with a few small steps, as it
+      // stands at the end of the whole story, so Tapsi can step to the edge of its back by the chest.
+      const arrive = arriveAt(f);
+      const way = route(step);
+      go(way, clamp01((f.local - 0.3) / (arrive - 0.3)));
+      const k = clamp01((f.local - arrive + 0.2) / 1.2);
+      if (k > 0) {
+        ride.yaw = ISLAND + (Math.PI / 2) * smooth(k);
+        ride.walking = walkingAt(k) * 0.6;
+        ride.stride = (routeLength(way) / STRIDE + smooth(k) * 1.5) * TAU;
+      }
+      ride.side = 0;
     } else if (step === S.coins) {
       // Once the lid is open, Ole turns round under Tapsi to face us and crawls up the beach.
       const k = clamp01((f.local - 1.3) / 1.8);
@@ -1211,14 +1265,16 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     // At the end Tapsi stays on Ole's back (never jumps off its friend): it steps to the shell's edge by the
     // chest, turning round to it with small steps; for the hooray it turns back to us and steps back into
     // the middle, so seen from the front it stands on Ole, not in the chest behind.
-    const off = step === S.coins ? clamp01((f.local - HOP_FROM) / (HOP_LAND - HOP_FROM)) : step === S.hooray ? 1 - clamp01(f.local / 1.2) : 0;
+    // Where the chest stands in the way, Tapsi already faces it while Ole turns side on, and only steps forwards.
+    const off = step === S.coins ? clamp01((f.local - hopFrom(f)) / HOP_TIME) : step === S.hooray ? 1 - clamp01(f.local / 1.2) : 0;
     if (off > 0) {
-      guide.root.position.x += (COIN_STAND.x - guide.root.position.x) * smooth(off);
-      guide.root.position.z += (COIN_STAND.z - guide.root.position.z) * smooth(off);
+      guide.root.position.x += (coinStand.x - guide.root.position.x) * smooth(off);
+      guide.root.position.z += (coinStand.z - guide.root.position.z) * smooth(off);
       guide.root.position.y += Math.abs(Math.sin(off * Math.PI * 2)) * 0.06;
       guide.root.rotation.y += Math.PI * smooth(off);
     }
-    guide.joy = step === S.coins ? smooth((f.local - 0.8) / 0.6) : step > S.coins ? 1 : 0;
+    if (step === S.coins && !whole) guide.root.rotation.y = ISLAND;
+    guide.joy = step === S.coins ? smooth((f.local - (whole ? 0.8 : arriveAt(f))) / 0.6) : step > S.coins ? 1 : 0;
     return { sitting };
   }
 
@@ -1231,6 +1287,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
    * then they dig themselves in. Before that it sits on the raft.
    */
   function placeChest(f: StoryFrame) {
+    if (!whole) return;
     const { step, time } = f;
     const h = step === S.coins ? f.local : step > S.coins ? 99 : -1;
     const show = h >= CARRY.up && h < CARRY.gone + 0.6;
@@ -1290,7 +1347,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     /** Time in the step's clip: from when Tapsi starts to show the movement. */
     const clip = act + f.demo;
     /** True if this frame passed the moment `c` of the step's clip. */
-    const atClip = (c: number) => crossed(f, TRAVEL[step] + c);
+    const travel = f.lead - f.demo;
+    const atClip = (c: number) => crossed(f, travel + c);
     updateMoved(guide.root);
 
     // Scorpions crawl over the sand and up onto Ole's shell, one for every stomp of the clip, straight
@@ -1336,7 +1394,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       const since = step === S.jump ? clip - bumpTime(n) : step > S.jump ? 99 : -99;
       box.set(since, time);
       box.group.position.y = boxHome[n] + flown * flown * 9;
-      box.group.visible = flown < 1;
+      box.group.visible = has(S.jump) && flown < 1;
       if (step === S.jump && atClip(bumpTime(n))) {
         gold.burst(box.group.getWorldPosition(tmpA).add(v3(0, 0.6, 0)), 22, 3);
         cue("knock");
@@ -1398,7 +1456,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     flock.update();
 
     // The gate: the crank follows Tapsi's paws, and every half turn the gate clicks up a bit.
-    let lift = step > S.gate ? GATE_LIFT : 0;
+    // Where a shorter version leaves out the crank, the gate stands open from the start.
+    let lift = past(S.gate, step) || !has(S.gate) ? GATE_LIFT : 0;
     let crankAngle = 0;
     if (step === S.gate && clip > 0) {
       const q = crankTurns(clip) * 2;
@@ -1498,7 +1557,9 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       });
       if (valid && atClip(pass - 0.55)) cue("whoosh");
     });
-    const monkeysCheer = step === S.monkeys ? smooth(f.praise / 0.5) : 0;
+    // Where the chest stands by their palms (the shorter versions), they go on clapping at the treasure.
+    const nearTreasure = !whole && step >= S.coins ? (has(S.monkeys) || step > S.coins ? 1 : smooth((f.local - arriveAt(f)) / 0.5)) : 0;
+    const monkeysCheer = step === S.monkeys ? smooth(f.praise / 0.5) : nearTreasure;
     monkeys.forEach((m, i) => m.pose(throwing[i], monkeysCheer, time + i));
 
     // Apples: each reach picks one from the bunch above that paw; it plumps into the basket.
@@ -1509,7 +1570,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       const g = groundHeight(0, APPLE_Z) + TURTLE_BACK;
       const hang = tmpA.set(side * REACH_TOP.x, g + REACH_TOP.y + 0.07, APPLE_Z - REACH_TOP.z).add(ap.jitter);
       const slot = tmpB.set(basketAt.x + Math.cos(n * 2.4) * 0.13, basketAt.y + 0.13 + Math.floor(n / 4) * 0.08, basketAt.z + Math.sin(n * 2.4) * 0.13);
-      const dt = step === S.apples ? clip - pick : step > S.apples ? 99 : -99;
+      const dt = step === S.apples ? clip - pick : past(S.apples, step) ? 99 : -99;
       ap.stem.visible = dt < 0;
       if (dt < 0) ap.group.position.copy(hang);
       else if (dt < 0.25) (side < 0 ? guide.handL : guide.handR).getWorldPosition(ap.group.position);
@@ -1527,9 +1588,9 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     // The riddle, twice round: the picture of the shape that comes next blinks, and lights up once the
     // shape is made, brighter in the second round.
     const shapes = riddleRounds * 3;
-    let solved = step > S.riddle ? shapes : 0;
+    let solved = past(S.riddle, step) ? shapes : 0;
     for (let i = 0; i < 3; i++) {
-      let k = step > S.riddle ? 1 : 0;
+      let k = past(S.riddle, step) ? 1 : 0;
       if (step === S.riddle && clip > 0) {
         for (let n = i; n < shapes; n += 3) {
           const from = n * SHAPE_SECONDS;
@@ -1548,12 +1609,12 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
           }
         }
       }
-      riddle.set(i, step > S.webs ? 0.4 : k);
+      riddle.set(i, past(S.webs, step) ? 0.4 : k);
     }
 
     // With the riddle solved the spiral glows bright and the door sinks into the ground.
-    const open = step > S.riddle ? 1 : step === S.riddle ? smooth((f.praise - 0.3) / 2) : 0;
-    if (step === S.riddle && crossed(f, LEAD[S.riddle] + len + 0.3)) cue("rumble");
+    const open = past(S.riddle, step) ? 1 : step === S.riddle ? smooth((f.praise - 0.3) / 2) : 0;
+    if (step === S.riddle && crossed(f, f.lead + len + 0.3)) cue("rumble");
     // Light flashes in the doorway while the door sinks and is gone once it is down: through the cobwebs one
     // sees the gorge behind them, not a white wall.
     const shine = step === S.riddle ? Math.sin(open * Math.PI) * 0.8 : 0;
@@ -1563,9 +1624,9 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     // to that side and is gone. The little spider climbs up its thread when the way is free.
     webs.forEach(({ web, home, side }, n) => {
       const torn = BRUSH_HIT + n * (BRUSH_PERIOD / 2);
-      const since = step === S.webs ? clip - torn : step > S.webs ? 99 : -99;
+      const since = step === S.webs ? clip - torn : past(S.webs, step) ? 99 : -99;
       const material = web.material as THREE.MeshBasicMaterial;
-      web.visible = since < 0.8 && step >= S.riddle;
+      web.visible = since < 0.8 && has(S.riddle) && step >= S.riddle;
       if (!web.visible) return;
       const k = clamp01(since / 0.8);
       web.position.copy(home);
@@ -1582,8 +1643,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       }
     });
     const lastWeb = BRUSH_HIT + (webs.length - 1) * (BRUSH_PERIOD / 2);
-    const climb = step > S.webs ? 1 : step === S.webs ? smooth((clip - lastWeb - 0.3) / 1.5) : 0;
-    spider.group.visible = step >= S.riddle && climb < 1;
+    const climb = past(S.webs, step) ? 1 : step === S.webs ? smooth((clip - lastWeb - 0.3) / 1.5) : 0;
+    spider.group.visible = has(S.riddle) && step >= S.riddle && climb < 1;
     const hang = 2.0 + TURTLE_BACK + Math.sin(time * 1.6) * 0.05 + climb * 1.6;
     spider.group.position.set(0.05, webGround + hang, WEB_Z - WEB_GAP * 0.5);
     spider.group.rotation.set(0, Math.sin(time * 0.9) * 0.4, 0);
@@ -1608,7 +1669,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     raft.position.set(RAFT_X, LAGOON_LEVEL + Math.sin(time * 1.4) * 0.03, raftZ);
     raft.rotation.set(-tug * 0.06, 0, Math.sin(time * 1.1) * 0.03);
     // In the opening the chest waits far out in the bay, at the end of the trail.
-    raft.visible = step >= S.webs || f.opening !== null;
+    raft.visible = whole && (step >= S.webs || f.opening !== null);
     updateMoved(raft);
 
     // The key: Kiki drops it in front of Tapsi, Tapsi picks it up, puts it in the lock and turns it.
@@ -1648,14 +1709,26 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     // Unlocked, it drops off the chest into the water.
     const drop = step > S.key ? 1 : step === S.key ? clamp01((clip - lastTurn - 0.4) / 0.5) : 0;
     lock.group.position.set(LOCK.x, LOCK.y - drop * drop * 0.9, LOCK.z + drop * 0.1);
-    lock.group.visible = drop < 1;
+    lock.group.visible = whole && drop < 1;
     if (step === S.key && atClip(lastTurn + 0.9)) {
       spray.burst(chest.group.getWorldPosition(tmpA).add(v3(0, 0, 0.6)), 14, 2);
       cue("splash");
     }
 
     let lid = step > S.coins ? 1.2 : 0;
-    if (step === S.coins) {
+    if (step === S.coins && !whole) {
+      // Standing in the way, it opens as Ole comes up to it, gold glittering out of it, and opens all the way as
+      // Tapsi steps up to it.
+      const arrive = arriveAt(f);
+      lid = smooth((f.local - arrive + 0.4) / 1.2) + 0.2 * smooth((f.local - hopFrom(f) + 0.1) / 0.6);
+      if (crossed(f, arrive - 0.2)) cue("chime");
+      for (let n = 0; n < 2; n++) {
+        if (crossed(f, arrive + n * 1.1)) {
+          gold.burst(chest.group.getWorldPosition(tmpA).add(v3(0, 0.9, 0)), 18, 4.5);
+          cue("sparkle");
+        }
+      }
+    } else if (step === S.coins) {
       // It opens first, gold glittering out of it, then the crabs carry it; set down in the sand it opens all the way.
       lid = smooth((f.local - 0.6) / 1.2) + 0.2 * smooth((f.local - CARRY.set) / 0.6);
       if (crossed(f, 0.8)) cue("chime");
@@ -1668,20 +1741,20 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     }
     chest.open(lid);
     placeChest(f);
-    if (step === S.coins && crossed(f, CARRY.set)) {
+    if (whole && step === S.coins && crossed(f, CARRY.set)) {
       sand.burst(tmpA.set(CHEST_SAND.x, groundHeight(CHEST_SAND.x, CHEST_SAND.z), CHEST_SAND.z), 20, 2);
       cue("knock");
     }
     // At every second jump for joy, at its top, a soft sound; the open chest's gold glows from inside, nothing flies.
     if (step === S.hooray) {
-      for (let n = 0; TRAVEL[S.hooray] + n * 1.6 < LEAD[S.hooray] + len; n++) {
-        if (crossed(f, TRAVEL[S.hooray] + 0.4 + n * 1.6)) cue(n % 2 ? "pop" : "sparkle");
+      for (let n = 0; travel + n * 1.6 < f.lead + len; n++) {
+        if (crossed(f, travel + 0.4 + n * 1.6)) cue(n % 2 ? "pop" : "sparkle");
       }
     }
     // The coins of every throw fly up out of Tapsi's paws over the chest, spread all round but away from Ole
     // behind Tapsi, spin, and stay lying in the sand close by where they land (or fall back into the chest).
-    const sandY = groundHeight(CHEST_SAND.x, CHEST_SAND.z) + 0.006;
-    const pawsY = Math.max(groundHeight(PARTY.x, PARTY.z), -TURTLE_FLOAT) + TURTLE_BACK + 1.45;
+    const sandY = groundHeight(chestSpot.x, chestSpot.z) + 0.006;
+    const pawsY = Math.max(groundHeight(party.x, party.z), -TURTLE_FLOAT) + TURTLE_BACK + 1.45;
     let landed = Infinity;
     coins.forEach((coin, i) => {
       const n = Math.floor(i / COINS_PER_TOSS);
@@ -1692,7 +1765,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       const a = -Math.PI + 0.45 + ((Math.PI - 0.9) * (j + 0.5)) / COINS_PER_TOSS + Math.sin(i * 12.9898) * 0.15;
       const speed = 0.3 + ((i * 7) % 5) * 0.07;
       const rise = 3 + ((i * 3) % 4) * 0.2;
-      const from = tmpA.set(COIN_STAND.x, pawsY, COIN_STAND.z - 0.3);
+      const from = tmpA.set(coinStand.x, pawsY, coinStand.z - 0.3);
       const flight = (rise + Math.sqrt(rise * rise + 2 * COIN_FALL * (from.y - sandY))) / COIN_FALL;
       const u = Math.min(t, flight);
       coin.position.set(from.x + Math.cos(a) * speed * u, from.y + rise * u - 0.5 * COIN_FALL * u * u, from.z + Math.sin(a) * speed * u);
@@ -1714,7 +1787,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     const hop = step === S.coins && landed < 0.6 ? Math.sin((landed / 0.6) * Math.PI) * 0.15 : cheer;
     crabs.forEach((crab, i) => {
       crab.holder.position.y = crab.ground - 0.6 + out * 0.6 + hop * (0.7 + (i % 3) * 0.15);
-      crab.holder.visible = step >= S.coins;
+      crab.holder.visible = whole && step >= S.coins;
       crab.dance(time + i * 0.4, 0.3);
     });
 
@@ -1770,10 +1843,12 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       p.copy(around).lerp(beyond, smooth(f.local / 1.5));
     } else if (step < S.coins) {
       circling = true;
-      const from = step === S.stand ? leading : step === S.duck ? ahead : step === S.rope ? beyond : around;
+      // From where it was in the step before: leading the way at sea, ahead over the brook, beyond the cobwebs.
+      const prev = before(step);
+      const from = prev === S.paddle ? leading : prev === S.jump ? ahead : prev === S.webs ? beyond : around;
       p.copy(from).lerp(around, smooth(f.local / 2));
     } else if (step === S.bye) {
-      const away = v3(1.2 + Math.sin(time * 0.9) * 0.5, 2.5 + Math.sin(time * 1.7) * 0.25, SHORE.z - 5 + Math.cos(time * 0.9) * 0.5);
+      const away = v3(1.2 + Math.sin(time * 0.9) * 0.5, 2.5 + Math.sin(time * 1.7) * 0.25, SHORE.z - 5 + party.z - PARTY.z + Math.cos(time * 0.9) * 0.5);
       const k = smooth((f.local - 0.3) / 3);
       p.copy(perch).lerp(away, k);
       flying = k > 0.02;
@@ -1793,17 +1868,17 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     parrot.group.rotation.set(0, face, 0);
     parrot.flap(time, flying || step >= S.coins);
     if (step === S.hello) {
-      for (const at of [1.2, TRAVEL[S.hello] + 0.6, LEAD[S.hello] + 1, LEAD[S.hello] + 4]) if (crossed(f, at)) cue("tweet");
+      for (const at of [1.2, travel + 0.6, f.lead + 1, f.lead + 4]) if (crossed(f, at)) cue("tweet");
     } else if (step === S.bye) {
-      if (crossed(f, LEAD[S.bye] + 0.5) || crossed(f, LEAD[S.bye] + 3)) cue("tweet");
+      if (crossed(f, f.lead + 0.5) || crossed(f, f.lead + 3)) cue("tweet");
     } else if (step > S.hello && step < S.coins && crossed(f, 2)) cue("tweet");
 
     // Sunset during the coins, the hooray and the goodbye.
     const dusk =
       step === S.coins
-        ? smooth(f.local / sequence.steps[S.coins].seconds) * 0.45
+        ? smooth(f.local / stepSeconds(S.coins)) * 0.45
         : step === S.hooray
-          ? 0.45 + clamp01(f.local / (sequence.steps[S.hooray].seconds + DEMO[S.hooray])) * 0.25
+          ? 0.45 + clamp01(f.local / (stepSeconds(S.hooray) + DEMO[S.hooray])) * 0.25
           : step > S.hooray
             ? 0.7 + smooth(f.local / 6) * 0.3
             : 0;
@@ -1833,9 +1908,13 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     return inAct;
   }
 
+  /** A frame of this version as a frame of the whole story: its step as one of `S`. */
+  const full = (f: StoryFrame): StoryFrame => (whole ? f : { ...f, step: order[f.step] });
+
   return {
     focus,
-    update(f) {
+    update(frame) {
+      const f = full(frame);
       placeTurtle(f);
       const { sitting } = placeGuide(f);
       updateWorld(f);
@@ -1852,9 +1931,9 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
         orbitBlend(g, fromPos, fromLook, camPos, camLook, smooth(f.local / travel), camPos, camLook);
       } else {
         actShot(f.step, f, camPos, camLook);
-        const prev = f.step - 1;
+        const prev = before(f.step);
         const prevEnd = {
-          local: sequence.steps[prev].seconds + DEMO[prev],
+          local: stepSeconds(prev) + DEMO[prev],
           act: actLength(prev) + PRAISE[prev],
           demo: DEMO[prev],
           praise: PRAISE[prev],
@@ -1865,7 +1944,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
         midLook.copy(fromLook);
         // Not at sea or on the beach before the walk: there the camera swings round Tapsi, e.g. from the
         // greeting in front to behind for the fishing.
-        const chase = travel >= 3 && f.step > S.stand && f.step !== S.coins;
+        const chase = travel >= 3 && f.step > S.stand && (f.step !== S.coins || !whole);
         if (chase && f.step === S.rope) {
           // In the narrow gorge close behind Tapsi, the way it looks, so the camera never goes into the rock.
           tmpC.set(Math.sin(guide.root.rotation.y), 0, Math.cos(guide.root.rotation.y));
@@ -1897,6 +1976,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       focus.copy(guide.root.position);
 
       // Only the cut from the map to the sea; everywhere else the camera travels with Tapsi.
+      const pointing = f.opening !== null ? pointingAt(f.opening) : undefined;
       const flash = f.opening !== null ? Math.max(0, 1 - Math.abs(f.opening - OPENING_CUT) / 0.5) : 0;
       return {
         // Ole walks; Tapsi never does.
@@ -1904,10 +1984,12 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
         flash,
         sitting: f.opening !== null ? 0 : sitting,
         bend: bendAt(f),
-        pointing: f.opening !== null ? pointingAt(f.opening) : undefined,
+        // The step of this version whose place the map shows.
+        pointing: pointing === undefined ? undefined : order.indexOf(pointing),
       };
     },
-    afterPose(f) {
+    afterPose(frame) {
+      const f = full(frame);
       holdPaddle(f);
       holdRod(f);
       holdCrank(f);
@@ -1915,6 +1997,46 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       holdRope(f);
     },
     held: () => [rod, paddle, key, gate.bar, ...ropeParts],
+  };
+}
+
+/**
+ * A shorter version of the story: only the steps of its plan, each as long as in the whole story but for the
+ * travel before it. At the chest standing in the way Tapsi says nothing of crabs bringing it.
+ */
+function version(plan: IslandPlan): Story {
+  const { order } = plan;
+  const own = <T extends { situation?: string }>(lines: T[]) =>
+    order.map((step) => (step === S.coins ? { ...lines[step], situation: undefined } : lines[step]));
+  // The translations fill in as a language's texts arrive (translations.ts), so each is picked when it is asked for.
+  const picked = new Map<StoryTranslation, StoryTranslation>();
+  const translations = new Proxy<Partial<Record<TargetLanguageId, StoryTranslation>>>(
+    {},
+    {
+      get(_, language) {
+        const all = TRANSLATIONS[language as TargetLanguageId];
+        if (!all) return undefined;
+        let t = picked.get(all);
+        if (!t) {
+          t = { ...all, steps: own(all.steps) };
+          picked.set(all, t);
+        }
+        return t;
+      },
+    },
+  );
+  return {
+    sequence: {
+      ...sequence,
+      steps: order.map((step, i) => ({ ...sequence.steps[step], seconds: sequence.steps[step].seconds - TRAVEL[step] + plan.travel[i] })),
+    },
+    opening: { seconds: OPENING, lines: OPENING_LINES },
+    lead: order.map((step, i) => plan.travel[i] + DEMO[step]),
+    demo: order.map((step) => DEMO[step]),
+    praise: order.map((step) => PRAISE[step]),
+    lines: own(LINES),
+    translations,
+    build: (stage, guide, cue) => build(stage, guide, cue, plan),
   };
 }
 
@@ -1927,4 +2049,5 @@ export const TREASURE_ISLAND: Story = {
   lines: LINES,
   translations: TRANSLATIONS,
   build,
+  versions: { kurz: version(PLANS.kurz), normal: version(PLANS.normal) },
 };

@@ -84,9 +84,10 @@ import { bumpTime, clipLength, goes, jumpZ, S, STOMP_PERIOD } from "./script";
 
 /**
  * Builds the island and everything in the story, adds it to `scene` and hands back what
- * build() moves; the rest (plants, rocks, the far islands) never moves.
+ * build() moves; the rest (plants, rocks, the far islands) never moves. `trailEnd` (z) ends the treasure map's trail
+ * at a chest standing on the path, as in the shorter versions.
  */
-export function makeWorld(scene: THREE.Scene) {
+export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
   const rnd = seeded(1234);
 
   // --- Land, sea and sky ---------------------------------------------------
@@ -452,7 +453,7 @@ export function makeWorld(scene: THREE.Scene) {
     scene.add(coin);
     return coin;
   });
-  const trail = makeTrail();
+  const trail = makeTrail(trailEnd);
   scene.add(trail.mesh);
 
   return {

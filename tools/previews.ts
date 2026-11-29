@@ -364,10 +364,11 @@ const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
   },
   // The other stories likewise show a station in the middle of play, not their empty opening: Tapsi paddling on Ole
   // (Die Schatzinsel's fourth step), Tapsi on Wolle tapping the balloons (Die Wolkenreise's fourth).
-  // Die Schatzinsel: the whole screen with 6:44 still to come (user request, 28 November 2026: the card and the outro's
-  // board show this moment). Only the dev server has `__adventure` to jump there: a built site keeps the card's picture.
-  // 0.75 s into that second: Tapsi's arm out to the side, waving to Kiki, as on the picture the user chose.
-  "adventure/schatzinsel": (cdp) => storyAt(cdp, "−6:44", 0.75),
+  // Die Schatzinsel: the whole screen 13.55 s in, where the long version shows 6:44 still to come (user request, 28
+  // November 2026: the card and the outro's board show this moment) – opening and hello are alike in all three lengths,
+  // so the moment is too, whichever length is stored. Only the dev server has `__adventure` to jump there: a built site
+  // keeps the card's picture. Tapsi's arm is out to the side there, waving to Kiki, as on the picture the user chose.
+  "adventure/schatzinsel": (cdp) => storyAt(cdp, 13.55),
   "adventure/wolkenreise": (cdp) => stepInto(cdp, 3),
   // Fire Rescue: Tapsi on Robo spraying the smoky windows with the hose, not the empty house of the opening (the fifth
   // step, after the pump).
@@ -407,17 +408,11 @@ const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
   },
 };
 
-/**
- * Jumps a Bewegungsabenteuer story to where `left` („−6:44“) is still to come, `into` seconds into that second, and holds
- * it there; false on a built site, which has no `__adventure`.
- */
-async function storyAt(cdp: Cdp, left: string, into = 0.5): Promise<false | undefined> {
-  const [minutes = 0, seconds = 0] = left.replace("−", "").split(":").map(Number);
+/** Jumps a Bewegungsabenteuer story to `at` seconds from its start and holds it there; false on a built site, which has no `__adventure`. */
+async function storyAt(cdp: Cdp, at: number): Promise<false | undefined> {
   if (!(await evaluate<boolean>(cdp, "!!window.__adventure"))) return false;
-  await evaluate(cdp, `(() => { const p = window.__adventure; p.paused = true; p.seek(p.duration - ${minutes * 60 + seconds} + ${into}); return true; })()`);
+  await evaluate(cdp, `(() => { const p = window.__adventure; p.paused = true; p.seek(${at}); return true; })()`);
   await sleep(2500);
-  const shown = await evaluate<string>(cdp, `document.querySelector(".adventure-time-left")?.textContent ?? ""`);
-  if (shown.trim() !== left) throw new Error(`The story shows ${shown}, not ${left}`);
 }
 
 /** Skips a Bewegungsabenteuer story `steps` steps on (⏭) and waits until Tapsi is in the middle of the movement. */

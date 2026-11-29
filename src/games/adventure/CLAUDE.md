@@ -11,7 +11,18 @@ from `onPose` (the bar by `scaleX`, the number only when its second changes), ne
 and the pill has no backdrop blur, which would be drawn again with every frame of the 3D picture. It, the route and the
 dancer's box add `var(--frame)`: the book's paper margin lies over the picture's edges and hid half the route.
 
-The start screen picks the story (`settings.story`, the modes are the sequences' titles). At the end of a story the shared `GameEnd` offers „Nochmal“ and „Weiter“ (the next playable story in `STORIES` order (`catalog.ts`), after the last the first; none while only one can be played). A story still being built is `unfinished` in `STORIES` (user decision, November 2026: the Wolkenreise until 13 November 2026, then published; Fire Rescue now): its card says „in Bearbeitung“ and starts only on localhost (`canTestUnfinished`, `src/lib/localTest.ts`), on the real site it stands greyed out and „Weiter“ skips it – unless the user holds its card for three seconds, which starts it and lets it play for the rest of the visit (`unlockUnfinished`, user request, November 2026: a way only the user knows, so nothing on the screen hints at it – no ring, glow, sound or text); remove the mark to publish it. The second story is
+The start screen picks the story (`settings.story`, the modes are the sequences' titles). Die Schatzinsel comes in three lengths (user request,
+November 2026), picked in the row above the cards (`settings.length`, „Kurz · 3½ Min.“, „Normal · 5 Min.“ – the
+default –, „Lang · 7 Min.“; `Story.versions`, `storyOfLength` in `stories/story.ts`): the long one is the whole story;
+`stories/treasureIsland/versions.ts` plans the others as the same story with steps left out (`PLANS`: which steps, the
+travel before each, where the treasure stands). Neither shorter one has the star boxes; the normal one ends after the
+monkeys' coconuts, the short one also leaves out the crank (the gate stands open) and the coconuts' second and third
+round. There the chest stands on the path just past the monkeys' palms (`IN_THE_WAY`), the opening's trail ends at it,
+no raft, lock or crabs: Ole walks up to it and turns side-on, its lid opens as they arrive, Tapsi steps to Ole's edge
+and throws the gold up, then cheers and waves as in the long one. `build()` maps every frame back to the whole story's
+step (`full`), so the movements, clips and `goes` stay those of the long story; each version's translations are the long
+one's picked by its steps (the coins' situation line, which tells of the crabs, is left out). The perf scenario plays
+the long one; `collisions.treasureIslandVersions.test.ts` checks the two shorter ones. At the end of a story the shared `GameEnd` offers „Nochmal“ and „Weiter“ (the next playable story in `STORIES` order (`catalog.ts`), after the last the first; none while only one can be played). A story still being built is `unfinished` in `STORIES` (user decision, November 2026: the Wolkenreise until 13 November 2026, then published; Fire Rescue now): its card says „in Bearbeitung“ and starts only on localhost (`canTestUnfinished`, `src/lib/localTest.ts`), on the real site it stands greyed out and „Weiter“ skips it – unless the user holds its card for three seconds, which starts it and lets it play for the rest of the visit (`unlockUnfinished`, user request, November 2026: a way only the user knows, so nothing on the screen hints at it – no ring, glow, sound or text); remove the mark to publish it. The second story is
 `stories/cloudTrip/`, „Die Wolkenreise“ (about 3 minutes, same files as the treasure island): it opens at a
 dark rain cloud that hides the sun, then flies back over the land to Tapsi standing on the little cloud Wolle
 on a meadow by a village (the camera far enough back that Wolle's underside shows). Tapsi waves Kiki over,
@@ -60,8 +71,8 @@ for the catch; in front for the hello, the hooray and the goodbye. Kiki has a pl
 out of the picture or under the box for longer than a moment (user feedback, November 2026: Kiki flew through the house
 and hovered behind the bell's post). `fireRescue.test.ts` checks whole goes, lengths, one kitten per go, where the lines
 hang and the gate's height. The card's and the trophy's picture show Tapsi spraying on Robo (`PLAYS` in
-`tools/previews.ts`; every story's picture is a station in play, without the dancer's box or the route, `HIDE_ALSO`). Die Schatzinsel's card is the whole screen's width at the moment 6:44 are left (0.75 s into that second: Tapsi's arm out
-to the side, waving to Kiki), with the dark dancer of that very moment cut out of its box and set a little smaller into
+`tools/previews.ts`; every story's picture is a station in play, without the dancer's box or the route, `HIDE_ALSO`). Die Schatzinsel's card is the whole screen's width 13.55 s in, where the long version shows 6:44 still to come (opening
+and hello are alike in every length; Tapsi's arm out to the side, waving to Kiki), with the dark dancer of that very moment cut out of its box and set a little smaller into
 the picture's bottom right corner (`INSETS` in `tools/previews.ts`; user requests, 28 November 2026: the same picture
 hangs on the videos' outro), reached by `__adventure.seek`, which only the dev server has: run
 `bun run previews --url <dev server> adventure` for it, else the card is kept as it is.
@@ -125,7 +136,7 @@ are not kept offline by every phone, only once the story has started in that lan
   Audio tags are not spoken in any language (Whisper heard none in 140 lines of seven languages), so other games are
   recorded with them in every language.
 
-The game has no settings of its own: its own music and the language follow the shared options on the home page (`useCommonSettings`, `useAppLanguage`), the glow and the child figure are always on. Only the story played last is stored (`settings.ts`). The start screen has only the story cards: no „Über das Spiel“ (removed October 2026, like in every game).
+The game has no settings of its own: its own music and the language follow the shared options on the home page (`useCommonSettings`, `useAppLanguage`), the glow and the child figure are always on. Only the story played last and Die Schatzinsel's length are stored (`settings.ts`). The start screen has only the story cards and the length row above them: no „Über das Spiel“ (removed October 2026, like in every game).
 
 ## Grown-ups' texts in the app language
 

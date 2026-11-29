@@ -124,7 +124,21 @@ export interface Story {
   /** Seconds of praise at the end of each step. */
   praise: number[];
   build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld;
+  /**
+   * Shorter versions of the story, chosen on the start screen (`STORY_LENGTHS`): the same story with fewer stations.
+   * Left out where a story has only its one length; the story itself is the long one.
+   */
+  versions?: Partial<Record<StoryLength, Story>>;
 }
+
+/** How long a story is played, where it comes in several lengths (Die Schatzinsel). */
+export type StoryLength = "kurz" | "normal" | "lang";
+
+/** The lengths in the order the start screen offers them. */
+export const STORY_LENGTHS: StoryLength[] = ["kurz", "normal", "lang"];
+
+/** The story in the length chosen: the story itself where it has no such version. */
+export const storyOfLength = (story: Story, length: StoryLength) => story.versions?.[length] ?? story;
 
 /** True if `at` was passed between the last frame and this one. */
 export const crossed = (f: StoryFrame, at: number) => f.prevLocal < at && f.local >= at;

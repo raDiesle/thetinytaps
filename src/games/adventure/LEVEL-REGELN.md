@@ -291,3 +291,12 @@ Fehler in späteren Leveln nicht wieder passiert.
   Kamera fährt mit (in engen Schluchten dicht hinter Tapsi, nie durch Felsen). Nichts Großes, Helles
   steht im Weg von Kamera oder Figur: Ein Lichtschein in einer Türöffnung wird ausgeblendet, bevor
   jemand hindurchgeht, sonst wird das ganze Bild weiß.
+- **Kürzere Fassungen lassen ganze Stationen weg, nie einen Teil einer Bewegung** (Wunsch der Nutzerin oder des
+  Nutzers, November 2026: die Schatzinsel kurz, normal und lang). Eine Fassung ist dieselbe Geschichte mit weniger
+  Schritten (`versions.ts`, `Story.versions`): Jede Bewegung behält ihre Länge, ihr Zeigen und ihre Ziele, nur der Weg
+  zur nächsten Station wird länger, wo Ole an einer weggelassenen vorbeigeht (`travel`), und was eine weggelassene
+  Station in der Welt verändert hätte, steht schon so da (das Tor offen, wenn die Kurbel fehlt). Das Ende kommt dorthin,
+  wo die Fassung aufhört (die Schatztruhe steht nach den Kokosnüssen im Weg), und ein Satz, der von einer weggelassenen
+  Station erzählt („Die Krebse bringen uns die Truhe“), fällt weg statt Falsches zu sagen. Wer gewählt hat, sieht es
+  über den Karten (`level`, mit ungefähren Minuten); Standard ist die mittlere Fassung. Jede Fassung bekommt ihren
+  eigenen Kollisionstest.

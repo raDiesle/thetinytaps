@@ -737,15 +737,17 @@ export function makeRaft() {
 
 /**
  * The way of the story as red dots, like on a treasure map: across the sea,
- * along the path, through the door and over the bay to the chest. `show(k)`
- * draws it up to k (0..1); `head(k)` is where the drawing has got to.
+ * along the path, through the door and over the bay to the chest, or only up to `end` (z) on the path where a
+ * shorter version has the chest stand in the way. `show(k)` draws it up to k (0..1); `head(k)` is where the drawing has got to.
  */
-export function makeTrail() {
+export function makeTrail(end?: number) {
   const points: THREE.Vector3[] = [];
   for (let z = BOAT_START - 2.8; z > BOAT_END; z -= 3) points.push(v3(0, 0, z));
-  // Along the sandy path, straight through the door.
-  for (let z = BOAT_END; z > SHORE.z; z -= 2) points.push(v3(Math.abs(z - DOOR_Z) < 4 ? 0 : Math.sin(z * 0.2) * 0.5, 0, z));
-  points.push(v3(0, 0, SHORE.z), v3(RAFT_X * 0.6, 0, (SHORE.z + RAFT_FROM) / 2), v3(RAFT_X, 0, RAFT_FROM + 1.6));
+  // Along the sandy path, straight through the door; or up to the chest standing in the way at `end` (z) on the path.
+  const stop = end === undefined ? SHORE.z : end + 1.9;
+  for (let z = BOAT_END; z > stop; z -= 2) points.push(v3(Math.abs(z - DOOR_Z) < 4 ? 0 : Math.sin(z * 0.2) * 0.5, 0, z));
+  if (end === undefined) points.push(v3(0, 0, SHORE.z), v3(RAFT_X * 0.6, 0, (SHORE.z + RAFT_FROM) / 2), v3(RAFT_X, 0, RAFT_FROM + 1.6));
+  else points.push(v3(0, 0, end + 0.9));
   const curve = new THREE.CatmullRomCurve3(points);
   const count = Math.round(curve.getLength() / 0.9);
   const dots = curve.getSpacedPoints(count);

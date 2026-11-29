@@ -564,6 +564,8 @@ export const SCENARIOS: Scenario[] = [
   {
     name: "abenteuer",
     path: "/abenteuer/",
+    // The long version of Die Schatzinsel, measured so since October 2026 (the drums are its eighth step there).
+    storage: `localStorage.setItem("tinytaps.adventure.v3", JSON.stringify({ story: "schatzinsel", length: "lang" }))`,
     parts: [
       { label: "Tapsi bewegt sich", before: [START, { wait: 3000 }], ms: 10000 },
       // The arrow keys skip from the first movement to the drums: the busiest place, and the arms glow.

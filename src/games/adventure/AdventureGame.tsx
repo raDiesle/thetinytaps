@@ -2,6 +2,7 @@ import { Suspense, use, useMemo } from "react";
 import type { NextLevel } from "@/components/GameEnd";
 import { GameShell } from "@/components/GameShell";
 import { PageLoading } from "@/components/PageLoading";
+import { Choice } from "@/components/SettingControls";
 import { type TargetLanguage, targetLanguageFor } from "@/content/targetLanguages";
 import { type CommonSettings, useCommonSettings } from "@/lib/common";
 import { canPlayUnfinished } from "@/lib/localTest";
@@ -9,7 +10,7 @@ import { useAppLanguage, useT } from "@/lib/language";
 import { useStoredSettings } from "@/lib/storage";
 import { entryTitle, entryToldIn, loadPlay, loadStory, STORIES, type StoryEntry } from "./catalog";
 import { ADVENTURE_SETTINGS_KEY, type AdventureStoryId, DEFAULT_ADVENTURE_SETTINGS } from "./settings";
-import { storyIn } from "./stories/story";
+import { type StoryLength, storyIn, storyOfLength } from "./stories/story";
 import previews from "./vorschau/*.webp?glob";
 
 // The player with three.js and each story are chunks of their own (catalog.ts): this start screen loads neither.
@@ -56,12 +57,59 @@ export function AdventureGame() {
       mode={settings.story}
       onMode={(id) => update({ story: id as AdventureStoryId })}
       prepare={(id) => codeFor(id ?? chosen.id)}
+      level={
+        // Die Schatzinsel comes in three lengths (versions.ts); the other stories have one.
+        <Choice<StoryLength>
+          label={entryTitle(STORIES[0], app.id)}
+          value={settings.length}
+          onChange={(length) => update({ length })}
+          options={[
+            {
+              value: "kurz",
+              label: t({
+                en: "Short · 3½ min",
+                de: "Kurz · 3½ Min.",
+                zh: "短 · 3分半钟",
+                hi: "छोटी · 3½ मिनट",
+                es: "Corta · 3½ min",
+                ar: "قصيرة · ٣٫٥ دقيقة",
+                ru: "Короткая · 3½ мин",
+              }),
+            },
+            {
+              value: "normal",
+              label: t({
+                en: "Normal · 5 min",
+                de: "Normal · 5 Min.",
+                zh: "普通 · 5分钟",
+                hi: "सामान्य · 5 मिनट",
+                es: "Normal · 5 min",
+                ar: "عادية · ٥ دقائق",
+                ru: "Обычная · 5 мин",
+              }),
+            },
+            {
+              value: "lang",
+              label: t({
+                en: "Long · 7 min",
+                de: "Lang · 7 Min.",
+                zh: "长 · 7分钟",
+                hi: "लंबी · 7 मिनट",
+                es: "Larga · 7 min",
+                ar: "طويلة · ٧ دقائق",
+                ru: "Длинная · 7 мин",
+              }),
+            },
+          ]}
+        />
+      }
     >
       {/* The paper with the paw track while the player's or the story's code still loads – never a dark screen. */}
       <Suspense fallback={<PageLoading />}>
         <StoryPlay
-          key={chosen.id}
+          key={`${chosen.id}-${settings.length}`}
           entry={chosen}
+          length={settings.length}
           language={language}
           settings={common}
           next={next && { name: entryTitle(next, app.id), onNext: () => update({ story: next.id }), picture: previews[`${next.id}.webp`] }}
@@ -72,12 +120,25 @@ export function AdventureGame() {
 }
 
 /** One story played: waits (suspends) for its code, then hands it to the player in its language. */
-function StoryPlay({ entry, language, settings, next }: { entry: StoryEntry; language: TargetLanguage; settings: CommonSettings; next?: NextLevel }) {
+function StoryPlay({
+  entry,
+  length,
+  language,
+  settings,
+  next,
+}: {
+  entry: StoryEntry;
+  /** How long it is played, where it comes in several lengths. */
+  length: StoryLength;
+  language: TargetLanguage;
+  settings: CommonSettings;
+  next?: NextLevel;
+}) {
   // Read at once where they were fetched ahead, so the story's first picture is drawn before the page turns to it.
   const loaded = use(loadStory(entry));
   const { AdventurePlay } = use(loadPlay());
-  // Built once per story and language: the game starts anew when the story changes.
-  const story = useMemo(() => storyIn(loaded, language.id), [loaded, language.id]);
+  // Built once per story, length and language: the game starts anew when the story changes.
+  const story = useMemo(() => storyIn(storyOfLength(loaded, length), language.id), [loaded, length, language.id]);
   // Its own music, which plays while music is on for all games.
   return <AdventurePlay story={story} storyId={entry.id} language={language} settings={settings} next={next} />;
 }
