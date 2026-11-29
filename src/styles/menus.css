@@ -23,7 +23,7 @@
   display: inline-flex;
 }
 
-/* The name's two lines (`LOGO_LINES`), each centred, the words of a line side by side. */
+/* The name's one line (`LOGO_WORDS`), its words side by side. */
 .logo-line {
   display: flex;
   flex-wrap: wrap;

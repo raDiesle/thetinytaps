@@ -36,11 +36,12 @@
 }
 
 .room-scene {
-  /* The wall round the shelf, and above it the room for the sign with the app's name, hanging on its chains above the
-   * shelf: the name's three lines (Papa Fox and his child on „Grow“ in the lowest) and the board round them. */
+  /* The wall round the shelf, and above it the room for the sign with the app's name, hanging on its chains above an
+   * upright shelf: the name in one line with Papa Fox and his child rising from the o of „Grow“, the board round it and
+   * the little sign „mehr …“ hanging under it. */
   --side: max(10px, 1.5vw);
-  --sign: clamp(1.1rem, min(6.5vh, 4.8vw), 3.6rem);
-  --top: calc(var(--sign) * 3.25 + 16px);
+  --sign: clamp(1rem, min(5vh, 6.4vw), 2.6rem);
+  --top: calc(var(--sign) * 3.4 + 14px);
   --floor: clamp(14px, 5vh, 44px);
   position: relative;
   height: 100dvh;
@@ -527,13 +528,16 @@
   box-shadow: 10px 6px 30px 6px #3a26144d;
 }
 
-/* The app's name painted on a framed board, hanging on two little chains from above, clear of the shelf below it. */
+/*
+ * The app's name painted on a framed board in one line, hanging on two little chains from above at the shelf's far left
+ * (user request, 29 November 2026: in three lines it looked odd and stood tall): above an upright shelf, clear of it with
+ * „mehr …“ hanging under it.
+ */
 .shelf-sign {
   position: absolute;
-  bottom: calc(100% + var(--sign) * 0.14 + 4px);
+  bottom: calc(100% + var(--sign) * 1.35 + 6px);
   z-index: 1;
-  left: 50%;
-  translate: -50% 0;
+  left: 0;
   /* Snug round the name: the paw tracks under it may touch the frame (user request, 29 November 2026). */
   padding: calc(var(--sign) * 0.06) calc(var(--sign) * 0.35) calc(var(--sign) * 0.14);
   border: clamp(4px, 0.9vh, 8px) solid #9a6a40;
@@ -803,14 +807,65 @@
 }
 
 /*
- * In front of a wide shelf the sign hangs on its chains down into the top compartment, over the carved words, which move
- * down below it (user feedback, November 2026): its bottom edge where the plan puts it (`ShelfLayout.sign`, set as
- * `left` and `top`), clear of the books to take and of the wall with the stickers.
+ * In front of a wide shelf the sign hangs on its chains in front of its top compartment, its top left corner where the
+ * plan puts it (`ShelfLayout.sign`, set as `left` and `top`), over the tops of the everyday helpers' books, which it may
+ * cover a little (user request, 29 November 2026).
  */
 .room-scene[data-plan="wide"] .shelf-sign {
   bottom: auto;
   z-index: 2;
-  translate: -50% -100%;
+}
+
+/*
+ * „mehr …“ (RoomNotes), a little sign of the same painted board hanging on two short chains under the name's right end:
+ * it opens the texts for grown-ups (user request, 29 November 2026: the words carved before the everyday helpers, which
+ * ended with it, were taken out).
+ */
+.shelf-sign-more {
+  position: absolute;
+  top: calc(100% + var(--sign) * 0.22);
+  right: 9%;
+}
+
+.shelf-sign-more::before,
+.shelf-sign-more::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 3px);
+  left: 22%;
+  width: calc(var(--sign) * 0.14);
+  height: calc(var(--sign) * 0.22 + 10px);
+  background:
+    center bottom / 100% auto repeat-y
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Crect x='3.9' y='6' width='2.2' height='10.5' rx='1.1' fill='%235c4632'/%3E%3Cellipse cx='5' cy='4' rx='3.6' ry='3.4' fill='none' stroke='%23866548' stroke-width='1.7'/%3E%3C/svg%3E");
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.shelf-sign-more::after {
+  right: 22%;
+  left: auto;
+  translate: 50% 0;
+}
+
+.shelf-sign-more .room-thing {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--sign) * 0.08) calc(var(--sign) * 0.4) calc(var(--sign) * 0.12);
+  border: clamp(3px, 0.6vh, 5px) solid #9a6a40;
+  border-radius: 6px 6px 4px 4px;
+  background: linear-gradient(#ffffff80, #0000 30%, #0000 80%, #a0784a26), var(--paper-grain, none), #fbf3df;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: max(11px, calc(var(--sign) * 0.5));
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px #00000024,
+    4px 3px 7px #3a261447;
+  pointer-events: auto;
 }
 
 /*
@@ -875,28 +930,9 @@
   white-space: nowrap;
 }
 
-/*
- * On the sign the name stands in three lines, a little staircase: „Little“ over „Steps“ at the left, „to Grow“ under them
- * at the right, and Papa Fox with his child, rising from the o of „Grow“, sit right of „Steps“ – never over its letters
- * (user decision, 29 November 2026: in two lines they covered „St“, and the sign was wide). The room for them is kept in
- * the name's own letters (`--foxes-room`: the w after the o and the foxes' width), not by moving a line by a fixed amount,
- * since a phone without Georgia sets the name in a wider serif. No line is ever broken further.
- */
+/* On the sign the name stands in one line, never broken (user request, 29 November 2026). */
 .room .shelf .shelf-sign .logo-line {
   flex-wrap: nowrap;
-}
-
-.room .shelf .shelf-sign .logo-line:first-child {
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.room .shelf .shelf-sign .logo-line:first-child > .logo-word:last-child {
-  margin-right: var(--foxes-room, 1.95em);
-}
-
-.room .shelf .shelf-sign .logo-line:last-child {
-  justify-content: flex-end;
 }
 
 /*
@@ -1266,8 +1302,8 @@
 }
 
 /*
- * Where the carved words and the sign over them begin the board (`data-leads`), they stand at its far left, a gap from
- * the post, the books to take right after them, and the books spine out fill only the right end.
+ * Where the everyday helpers begin the board (`data-leads`), they stand at its far left, a gap from the post, and the
+ * books spine out fill only the right end.
  */
 .shelf-row[data-leads] > .shelf-end:first-child {
   flex: none;

@@ -14,8 +14,8 @@ import { OWN_NAMES, useAppLanguage, useT } from "@/lib/language";
 /*
  * The grown-ups' options on the home page, as things standing in the bookshelf's own compartments (Bookshelf.tsx)
  * instead of buttons: a wooden loudspeaker (music), an hourglass (play time), a globe (the language), stickers of a fox
- * girl and a bear boy stuck on the shelf's right inner side (the child's figure), and „mehr …“ in the words carved beside
- * the everyday helpers with what grown-ups read about the app (RoomNotes), and a sign „Offline spielen“ hanging under the
+ * girl and a bear boy stuck on the shelf's right inner side (the child's figure), and „mehr …“, a little sign hanging
+ * from the name's sign, with what grown-ups read about the app (RoomNotes), and a sign „Offline spielen“ hanging under the
  * shelf (RoomOffline). Each opens its menu (HomeOptions.tsx), or switches with one tap where that has none.
  */
 
@@ -311,10 +311,11 @@ export function RoomStickers() {
 }
 
 /**
- * „mehr …“ at the end of the words carved beside the everyday helpers (Bookshelf.tsx), for grown-ups: it opens what the
+ * „mehr …“, a little sign hanging under the sign with the app's name (Bookshelf.tsx), for grown-ups: it opens what the
  * app is (the page's words for search engines, SeoWords) and a few words from us as parents (ParentsNote) – the shelf's
  * page has nothing below its first screen; installing and playing offline have a sign of their own (RoomOffline). It
- * took the place of a little „i“ book in the shelf, which grown-ups had to find (user feedback, November 2026). While
+ * took the place of a little „i“ book in the shelf, which grown-ups had to find (user feedback, November 2026), then
+ * ended the words carved before the everyday helpers until those were taken out (user request, 29 November 2026). While
  * closed the text stays in the page unseen (`keep`), so search engines still read it.
  */
 export function RoomNotes() {
@@ -331,7 +332,7 @@ export function RoomNotes() {
         es: "Acerca de Little Steps to Grow",
         ar: "عن Little Steps to Grow",
       })}
-      className="room-thing shelf-carving-more"
+      className="room-thing"
       keep
       art={<span aria-hidden>{t({ de: "mehr …", ru: "ещё …", en: "more …", zh: "更多 …", hi: "और …", es: "más …", ar: "المزيد …" })}</span>}
     >

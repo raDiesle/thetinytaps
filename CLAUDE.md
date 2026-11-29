@@ -694,26 +694,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   it grew and got the rail, user feedback, November 2026), and the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
   them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a
-  book on the board below (measure it at 844×390, where it comes closest). Before the helpers words carved into the back panel tell grown-ups in short what
-  the shelf is for – „Für Groß & Klein“ – then one short sentence, „Der erste gemeinsame Schritt ins Digitale.“ (user
-  request, 29 November 2026: the longer one, „– mit Lernspielen und kleinen Helfern für den Tag“, took the books' room)
-  – and nothing else: no „Alles kostenlos.“, no „Seite an Seite“, no „die die Kommunikation fördern“, no „von Eltern für Eltern“ (each tried and
-  taken out again, user feedback, November 2026), no pointer to one game („Ein Blick in die
-  Belohnungstafel lohnt sich“ was taken out, user feedback, November 2026). It ends with a carved, underlined „mehr …“
-  that opens the texts for grown-ups (`RoomNotes`, see below). The carving takes room of its own on the board
-  (`planShelf` takes each place's width), a wide place where the picture books stay nearly as big (`CARVING_SHRINK`) and the
-  words big enough to read, else a narrow one – never none, since „mehr …“ is the way to those texts (`CARVINGS`). Its
-  sentence under the first line stands wherever it fits whole, measured in the page, and is left out only where it
-  doesn't (a phone on its side has the room: only „Für Groß & Klein“ there left the board empty, user feedback, November
-  2026). Its place is only as wide as its words need (a wider one left a gap beside them), plus the room the first
-  helper's top needs where it leans left towards them (`LEAN_CLEAR`, `--lean-clear`: it reached over the sentence);
-  it stands out by its place at the far left, a brighter light and colour (its first line in the book's red), never by
-  room made for it: its letters grow only into the room that is there anyway – from the board up to under the sign,
-  as wide as its place – (`cqw`, `cqh` of `.shelf-carving`, capped by the books' height), while the plan never widens
-  its place for them (user feedback, November 2026, twice: a heading that widened its place took the books' room;
-  `shelfLayout.test.ts` keeps the books nearly as big as without it);
-  words added to it widen its place (`CARVINGS`), never spill past the board – measure its first and last line against
-  its box at 1280×720 and 1920×1080 (the 3D push makes it look smaller than it is laid out). Every picture book's cover shows a picture painted for its
+  book on the board below (measure it at 844×390, where it comes closest). No words are carved into the back panel any more (user request, 29 November 2026: „Für Groß & Klein“ and its sentence took the books' room, on every screen): the shelf says nothing in words but the name on its sign and the groups' signs, and the way to the texts for grown-ups is the little sign „mehr …“ hanging from the name's sign (see below; `content.test.ts` fails on any `shelf-carving` left). Every picture book's cover shows a picture painted for its
   book (`src/components/bilder/cover-<category>.webp`, made with `/bild-erzeugen`, user decision, October 2026), never
   emojis: a new category gets one with it (`content.test.ts` checks).
 - No menu level more than needed: a book with one game opens that game directly (`categoryHref`, checked
@@ -801,7 +782,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   menu has no „Über das Spiel“ (user decision, October 2026: „wir brauchen keine Infos im Menü“). When a menu fits on one screen, the free room goes around its cards (or „Los geht’s!“, `data-spread`) –
   never everything bunched in the middle; `useFitGrid` leaves that room out when it sizes the cards. What only grown-ups need below the cards (the words
   for search engines) waits below the first screen (`data-below-fold`), never fixed over it – except on the bookshelf, the
-  home page, which never scrolls (user feedback, October 2026): there it opens from the carving's „mehr …“
+  home page, which never scrolls (user feedback, October 2026): there it opens from „mehr …“, the little sign hanging under the name's sign
   (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`), „✉️ Feedback“ in its
   bottom left (an envelope, never a speech bubble, which looked like a chat), which opens a few words from us before the mail button (`RoomFeedback`; never the bare address, whose tap
   went straight to writing a mail, user request, November 2026). On a phone the home
@@ -1053,7 +1034,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   height, walls going back, books as boxes with spines and page edges, other books standing with their spines out to
   fill it, some lying in stacks), still until tapped, and planned by `planShelf` (`shelfLayout.ts`) to fill the room on
   every screen. Every compartment holds something to tap – never a board only of filler books (users found it odd that
-  nothing up there could be tapped): on wider screens the everyday helpers with the carved words stand up top, for the
+  nothing up there could be tapped): on wider screens the everyday helpers stand up top under the name's sign, for the
   grown-ups, and the picture books side by side on the board below, where a child's eye finds them together, with warm
   light on the back panel behind what can be taken and the books only filling the shelf in its shadow (`BooksLight`,
   user decision, November 2026); each stands with clear room round it so it is seen whole and a finger finds one book, never its neighbour (`BOOK_GAP`, `shelfLayout.test.ts`).
@@ -1106,7 +1087,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   wide, user request, 25 November 2026), and narrower still on a phone (`PHONE_SIDE_SHARE`, below 600 px high: user
   request, 26 November 2026 – the perspective may cut a little off its left side, which shows the room's depth better). The texts that stood below
   the shelf – what the app is (the page's words for search engines, `SeoWords`) and „Ein paar Worte von uns“
-  (`ParentsNote`) – open together from „mehr …“ at the end of the carved words, where grown-ups already read (a little
+  (`ParentsNote`) – open together from „mehr …“, a little paper sign hanging on two short chains under the right end of the name's sign, where grown-ups already read (a little
   „i“ book in the shelf was replaced by it, user feedback, November 2026); their text stays in the page unseen while
   closed (`MenuButton keep`) so search engines read it (`RoomNotes`). Installing the app and the offline copy are not
   among those texts, where grown-ups didn't find them, but behind a little sign „Offline spielen“ hanging on two short
@@ -1120,27 +1101,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   the plan lets the name's sign hang deeper where the foxes on its o would leave the screen (`Sign.rise`) – and
   stands on four legs at its corners, two in front and two behind them, never one in the middle (`--legs`, user
   feedback, November 2026), short ones on a phone, where the books need the room (`MIN_LEGS`, user request, 29 November 2026), leaving the bottom's middle to the floor, and the app's name is a painted sign hanging
-  on its two little chains in front of the shelf, down into its top compartment (`SIGN_DIP`; standing on the floor at
-  the bottom left it was taken out again, user feedback, November 2026): over the carved words, which begin below it
-  and stand centred under it. **Sign and words come first, at the top board's far left**, a gap from the post, and the
-  everyday helpers follow at their right (user request, November 2026: a visitor looks at the left first, and this is
-  what they should see first; at the far right by the stickers' wall it was found last): the plan keeps room for the sign
-  where it is wider than the words (`ShelfCell.lead`, `ShelfLayout.sign`, `signOver`) – after letting it reach half over
-  the left post (`SIGN_OVER_POST`) and narrowing the words at their right so they stay centred under it (`pull`), since
-  that room would come off the books – so it never covers a book to take – the first helper leans towards it
-  (`LEAN_CLEAR`) –; where the top compartment is tall enough (a tablet), it hangs above the helpers' books instead, clear
-  over their tops (`ShelfCell.tall`, `UNDER_SIGN`), and they get its room – only where that makes them clearly wider
-  (`ABOVE_GAIN`), since under it they stand lower, and with a breath of room left beside the words (`WORDS_BREATH`;
-  user feedback, November 2026: beside the sign on a tablet the spines were too thin for their pictures) – and the foxes on its o stay on the screen (`shelfLayout.test.ts`), and the books spine out fill only the
-  board's right end (`data-leads`). A brighter, still light lies close round the carved words only (`.shelf-carving-text`)
-  so they stand out – evenly over every line of the words, never fading out before their last one, and soft at its rim
-  (a blurred rounded box: an ellipse round the words ended hard), yet never over the whole compartment, where it reached
-  the post and was cut off (user feedback, 25 November 2026; `shelfGlow.test.ts`) – and
-  the words are set in the app's clear rounded letters, upright and of some weight, never a small italic serif (user
-  feedback, 25 November 2026: the sentence under „Für Groß & Klein“ was hard to read and lay half in the dark) –, and
-  the plan takes the sign's measured width (`SIGN_EMS`), never a wide guess, since every px it reserves comes
-  off the books. Upright, the words stand before the helpers too. On an upright screen it
-  hangs above the shelf, never touching it. A new option becomes such a thing in the shelf too (`SHELF_THINGS`); their
+  in front of the shelf at its very top left, in one line, starting at the far left over the left post (`signAt`, `SIGN_INSET`, `SIGN_TOP` in `shelfLayout.ts`; standing on the floor at the bottom left it was taken out, user feedback, November 2026) – low, never as tall as two or three lines, and it may cover the tops of the first helpers' books under it: the plan keeps no room on the board for it, so every px goes to the books (user request, 29 November 2026: the sign over carved words, then in three lines, looked odd and took their room; `shelfLayout.test.ts`). The foxes on its o stay on the screen (`Sign.rise`), and the plan takes the sign's measured width and height (`SIGN_EMS`, `SIGN_BOARD`), never a wide guess. „mehr …“ hangs from it as a second, smaller sign (`.shelf-sign-more`, `RoomNotes`), never words of its own on the board. The everyday helpers stand apart from each other, with clear room between their spines (`DAILY_GAP`; user request, 29 November 2026: pressed together they looked crowded), and the books spine out fill only the board's right end (`data-leads`). On an upright screen the sign hangs above the shelf, never touching it, with „mehr …“ under it clear of the shelf's top. A new option becomes such a thing in the shelf too (`SHELF_THINGS`); their
   menus open outside the shelf's 3D (`MenuButton` portals them), since a transform would hold them in. The wall's picture (`bilder/buch-cover.webp`,
   only where there is room beside the shelf) shows one family of each mascot: a fox parent with a fox child and a bear parent
   with a bear child, one of the children a boy and one a girl – never a third grown-up or a child too many (user
@@ -1234,14 +1195,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   children is delicate) – the age may stand in page texts, where parents search for it, never in a name.
   The title shows who grows (user feedback, October 2026, kept with the new name): the o of „Grow“ is a picture of Papa
   Fox sitting on the letter with his child on his lap, reading it a story, and a big and a small paw track run under the
-  name up to them (`Logo`). The name stands in two lines, „Little Steps“ over „to Grow“ with the small „to“ in the
-  accent's italics (`LOGO_LINES`; user decision, 27 November 2026: in one line the longer name's sign took the books'
-  room) – and on the shelf's sign in three, a little staircase: „Little“ over „Steps“ at the left, „to Grow“ at the
-  right under them, the foxes rising from the o beside „Steps“, never over any letter (user decision, 29 November 2026:
-  in two lines they covered „St“ on every screen; the room for them is kept in ems, `--foxes-room` in `bookshelf.css`,
-  since a phone without Georgia sets a wider serif). The sign is snug round the name, its paw tracks touching its
-  frame, and small, so the top books get the room (`SIGN_SIZE`, `SIGN_MAX`; the board's size in `SIGN_EMS` and
-  `SIGN_BOARD` follows what it measures in the page). The o itself is the title's real letter; the picture holds only the foxes (Gemini drew them on
+  name up to them (`Logo`). The name stands in one line, the small „to“ in the accent's italics (`LOGO_WORDS`; user request, 29 November 2026: in two and three lines it looked odd and stood too tall – on the shelf it may cover the first books' tops instead, see the shelf above). The sign is snug round the name, its paw tracks touching its frame, and low, so the top books get the room (`SIGN_SIZE`, `SIGN_MAX`; the board's size in `SIGN_EMS` and `SIGN_BOARD` follows what it measures in the page). The o itself is the title's real letter; the picture holds only the foxes (Gemini drew them on
   Georgia's bold o, which was then cut out) and lies over it so that Papa really sits on the letter – never floating above
   it (user feedback, October 2026, twice: look at the seat magnified, his thighs must lie on the letter's top stroke). The foxes are twice the letter's height. The
   sign is big enough for them to be seen (`--sign`; `SIGN_SIZE` in `Bookshelf.tsx` in front of a wide shelf): at the
@@ -1273,7 +1227,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   English browser: so search engines play in the language of the address (`isCrawler` in `src/lib/locale.ts`) –
   a crawler that runs pages and isn't on its list gets added there. The app replaces the built page's text when
   it starts, so every menu ends its `<main>` with `<SeoText />`, which shows that text below the first screen on a
-  panel of its own (the home page behind the carving's „mehr …“ instead); a new menu page does the same. A game that
+  panel of its own (the home page behind „mehr …“ under the name's sign instead); a new menu page does the same. A game that
   plays at once keeps them unseen while playing (`<div hidden><SeoWords /></div>` in `GameShell`), and nothing covers a
   page for a crawler (`ScreenHint` steps aside for `isCrawler`): Google reads every page as an upright phone after the
   app ran, and such pages had left it a picture and „Bitte quer halten“ with no words (Search Console, November 2026:

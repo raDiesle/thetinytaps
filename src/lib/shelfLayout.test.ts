@@ -4,31 +4,22 @@ import {
   BOOK_ASPECT,
   BOOK_GAP,
   DAILY_TALL,
-  LEAN_CLEAR,
   planShelf,
   railUnder,
   SHELF_THINGS,
-  SIGN_DIP,
-  SIGN_OVER_POST,
   type ShelfRect,
   TAKE_OUT,
-  UNDER_SIGN,
-  WORDS_BREATH,
   TOY_SPAN,
   toySpan,
   WIDE_TOY_SPAN,
 } from "./shelfLayout";
 
-/** The home page's places: the everyday helpers' books with the words carved before them, then three picture books. */
+/** The home page's places: the everyday helpers' books, then three picture books. */
 const BOOKS = [3, 1, 1, 1];
 
-/** Of the everyday helpers' place, the words carved before their books (`CARVINGS` in Bookshelf.tsx, with `LEAN_CLEAR`). */
-const CARVED = 1.4 + LEAN_CLEAR / BOOK_ASPECT;
-
-/** The home page's places as Bookshelf.tsx makes them: the everyday helpers with the carved words, four picture books. */
-const BOOKS_ONLY = [3.9 + CARVED, 1, 1, 1, 1];
-/** …and the toy's poster after them (`TOY_SPAN`), in a room of this size (`toySpan`: wider on a wide shelf). */
-const HOME = [...BOOKS_ONLY, TOY_SPAN];
+/** The home page's places as Bookshelf.tsx makes them: the everyday helpers' books a little apart, four picture books. */
+const BOOKS_ONLY = [5.4, 1, 1, 1, 1];
+/** …and the toy's poster after them, in a room of this size (`toySpan`: wider on a wide shelf). */
 const homeIn = (width: number, height: number) => [...BOOKS_ONLY, toySpan(width / height < 0.95)];
 
 /** A phone on its side, upright, a tablet, a laptop, a big monitor (the room the shelf gets in each). */
@@ -42,12 +33,11 @@ const ROOMS = [
 ];
 
 /** The letters' size of the sign with the app's name in a room this high (`SIGN_SIZE` in Bookshelf.tsx). */
-const SIGN = (height: number) => Math.min(64, Math.max(20, height * 0.09));
+const SIGN = (height: number) => Math.min(48, Math.max(17, height * 0.055));
 
-/** What the home page asks for besides the room: the sign hanging in front of a wide shelf, the carved words, the legs' least height. */
+/** What the home page asks for besides the room: the sign in one line hanging in front of a wide shelf, the legs' least height. */
 const OPTIONS = (height: number) => ({
-  sign: { width: SIGN(height) * 7.1, height: SIGN(height) * 1.5, rise: SIGN(height) * 0.4 },
-  carved: CARVED,
+  sign: { width: SIGN(height) * 11, height: SIGN(height) * 1.47, rise: SIGN(height) * 0.4 },
   legs: height * 0.1,
 });
 
@@ -101,63 +91,34 @@ describe("the bookshelf", () => {
     },
   );
 
-  // The sign with the app's name hangs on its chains in front of a wide shelf, down into its top compartment over the
-  // carved words, which stand centred under it at the board's far left, where a visitor looks first (user request,
-  // November 2026): the books to take follow at their right, never under the sign, and its foxes stay on the screen;
+  // The sign with the app's name hangs on its chains in front of a wide shelf, in one line at its far left, over the tops
+  // of the everyday helpers' books (user request, 29 November 2026: in three lines it stood tall and odd, and the words
+  // carved beside it took the books' room); its foxes stay on the screen, and it never reaches the things at the right;
   // the bottom of the screen's middle, where browsers note how to leave fullscreen, holds only the shelf's legs.
-  test.each(ROOMS.filter(([w, h]) => w > h))(
-    "a wide shelf's sign hangs at its top board's far left, clear of the books, in a %i × %i room",
-    (width, height) => {
-      const options = OPTIONS(height);
-      const { cells, legs, sign, frame } = planShelf(width, height, BOOKS, options);
-      expect(legs).toBeGreaterThanOrEqual(options.legs - 0.01);
-      const top = cells.find((c) => c.books) as (typeof cells)[number];
-      const bh = top.bh ?? 0;
-      expect(sign).toBeDefined();
-      if (!sign) return;
-      // Down by `SIGN_DIP`, or deeper where the foxes on it would leave the screen.
-      const dip = top.y + top.h * SIGN_DIP;
-      if (Math.abs(sign.y + sign.h - dip) > 0.01) {
-        expect(sign.y + sign.h).toBeGreaterThan(dip);
-        expect(sign.y).toBeCloseTo(options.sign.rise);
-      }
-      // The row (`.shelf-row`): its 2 px padding, a gap from the post, the carved words' place with the lead, then the books.
-      const books = top.books ?? [];
-      const span = books.reduce((sum, b) => sum + BOOKS[b], 0);
-      expect(books[0]).toBe(0);
-      const start = top.x + 2 + BOOK_GAP * bh;
-      const words = (CARVED * BOOK_ASPECT - LEAN_CLEAR) * bh + (top.lead ?? 0);
-      const helpersStart = start + words + LEAN_CLEAR * bh;
-      // At the far left, reaching at most half over the post, and clear of the first book to take, which leans towards it.
-      expect(sign.x).toBeGreaterThanOrEqual(top.x - frame.post * SIGN_OVER_POST - 0.01);
-      expect(sign.x).toBeLessThanOrEqual(top.x + BOOK_GAP * bh + 2.01);
-      // Hanging above the helpers' books (`tall`) it keeps clear over their tops, else beside them.
-      if (top.tall !== undefined) expect(sign.y + sign.h).toBeLessThanOrEqual(top.y + top.h - top.tall + 0.01);
-      else {
-        expect(sign.x + sign.w).toBeLessThanOrEqual(helpersStart - LEAN_CLEAR * bh + 0.01);
-        // The carved words stand centred under it, narrower by their `pull` at the right.
-        expect(start + (words - (top.pull ?? 0)) / 2).toBeCloseTo(sign.x + sign.w / 2, 0);
-      }
-      // Everything on the board fits it.
-      expect((top.lead ?? 0) + span * BOOK_ASPECT * bh + (books.length + 1) * BOOK_GAP * bh).toBeLessThanOrEqual(top.w + 0.01);
-      // The foxes on its o rise 0.4 of its letters above it, inside the shelf: it starts right at the screen's top (`--top`;
-      // the fullscreen button is nailed onto its corner, user request, November 2026).
-      expect(sign.y - 0.4 * SIGN(height)).toBeGreaterThanOrEqual(-0.01);
-    },
-  );
-
-  // The sign and the carved words at the top board's far left take only the room they need: grown to a heading their
-  // place took the books' room (user feedback, November 2026), and the books are what a child looks for. With the home
-  // page's places (the everyday helpers about 3.8 picture books wide, four picture books), against the shelf without
-  // sign and words; the floors lie just under what the plan gives, above what the bigger place gave.
-  test.each([
-    [1000, 650, 0.63],
-    [1250, 640, 0.77],
-    [1880, 900, 0.93],
-  ])("the sign and the carved words leave the books big in a %i × %i room", (width, height, floor) => {
+  test.each(ROOMS.filter(([w, h]) => w > h))("a wide shelf's sign hangs at its far left over the top board, in a %i × %i room", (width, height) => {
     const options = OPTIONS(height);
-    const plain = planShelf(width, height, [3.8, 1, 1, 1, 1], { legs: options.legs }).bookHeight;
-    expect(planShelf(width, height, [3.8 + CARVED, 1, 1, 1, 1], options).bookHeight).toBeGreaterThanOrEqual(plain * floor);
+    const { cells, legs, sign, frame } = planShelf(width, height, BOOKS, options);
+    expect(legs).toBeGreaterThanOrEqual(options.legs - 0.01);
+    expect(sign).toBeDefined();
+    if (!sign) return;
+    const top = cells.find((c) => c.books) as (typeof cells)[number];
+    expect(top.books?.[0]).toBe(0);
+    // At the far left, within the post, its top near the shelf's top: over the crown and the books' tops.
+    expect(sign.x).toBeGreaterThanOrEqual(0);
+    expect(sign.x).toBeLessThan(frame.post);
+    expect(sign.y + sign.h).toBeLessThan(top.y + top.h * 0.4);
+    // The foxes on its o stay inside the shelf: it starts right at the screen's top (`--top`).
+    expect(sign.y - options.sign.rise).toBeGreaterThanOrEqual(-0.01);
+    // Never over the grown-ups' things at the right.
+    const things = cells.filter((c) => c.things).map((c) => c.x);
+    expect(sign.x + sign.w).toBeLessThan(Math.min(...things));
+  });
+
+  // Every place's books fill their board: no room is kept beside them any more for words or the sign.
+  test.each(ROOMS.filter(([w, h]) => w > h))("the top board keeps no room for the sign or words, in a %i × %i room", (width, height) => {
+    const options = OPTIONS(height);
+    const signed = planShelf(width, height, BOOKS_ONLY, options).bookHeight;
+    expect(signed).toBeCloseTo(planShelf(width, height, BOOKS_ONLY, { legs: options.legs }).bookHeight);
   });
 
   test.each(ROOMS)("compartments and planks lie inside the frame and never on each other in a %i × %i room", (width, height) => {
@@ -186,7 +147,7 @@ describe("the bookshelf", () => {
       const bookHeight = cell.bh ?? 0;
       const n = cell.books?.length ?? 0;
       const span = (cell.books ?? []).reduce((sum, b) => sum + BOOKS[b], 0);
-      expect((cell.lead ?? 0) + span * bookHeight * BOOK_ASPECT + (n + 1) * BOOK_GAP * bookHeight).toBeLessThanOrEqual(cell.w + 0.01);
+      expect(span * bookHeight * BOOK_ASPECT + (n + 1) * BOOK_GAP * bookHeight).toBeLessThanOrEqual(cell.w + 0.01);
       expect(bookHeight).toBeLessThanOrEqual(cell.h * TAKE_OUT + 0.01);
     }
   });
@@ -203,20 +164,20 @@ describe("the bookshelf", () => {
       const bh = cell.bh ?? 0;
       expect(bh).toBeGreaterThanOrEqual(plan.bookHeight);
       // Bound by its width, by its compartment's height, or by the biggest a book gets (380 px).
-      const byWidth = (cell.w - (cell.lead ?? 0)) / (span * BOOK_ASPECT + (n + 1) * BOOK_GAP);
+      const byWidth = cell.w / (span * BOOK_ASPECT + (n + 1) * BOOK_GAP);
       const bound = Math.min(byWidth, (cell.h * TAKE_OUT) / (span > 1 && plan.upright ? DAILY_TALL : 1), 380);
       expect(bh).toBeGreaterThan(bound * (plan.upright ? 0.6 : 0.99));
       if (plan.upright && span > 1) expect(cell.h * TAKE_OUT).toBeGreaterThanOrEqual(bh * DAILY_TALL - 0.01);
     }
   });
 
-  // With the home page's places (the everyday helpers and the words carved before them filling the top board, four
-  // picture books below), the picture books on a laptop are clearly bigger than the full top board makes its books.
+  // With the home page's places (the everyday helpers filling the top board, four
+  // picture books below), the picture books on a laptop are bigger than the full top board makes its books.
   test("the picture books below are bigger than the full top board makes its books, in a 1250 × 640 room", () => {
     const plan = planShelf(1250, 640, BOOKS_ONLY, OPTIONS(640));
     const [top, below] = plan.cells.filter((c) => c.books);
     expect(top.bh).toBeCloseTo(plan.bookHeight);
-    expect(below.bh ?? 0).toBeGreaterThan(plan.bookHeight * 1.15);
+    expect(below.bh ?? 0).toBeGreaterThan(plan.bookHeight * 1.04);
   });
 
   // The toy's poster stands on the picture books' board (user request, 24 November 2026), and every picture book is as big
@@ -229,31 +190,6 @@ describe("the bookshelf", () => {
     expect(sizes(homeIn(width, height))[0]).toBeGreaterThanOrEqual(sizes(BOOKS_ONLY)[0] * (width / height < 0.95 ? 0.85 : 0.8));
   });
 
-  // On a tablet the sign beside the carved words took half the top board, and the everyday helpers' spines were too thin
-  // for their pictures (user feedback, November 2026): where the top compartment is tall enough, the sign hangs above
-  // their books instead, which get the whole board and stand under it, clear of it, at least as high as a picture book.
-  test.each([
-    [1000, 650],
-    [1000, 700],
-  ])("on a tablet the sign hangs above the everyday helpers, which get the whole board, in a %i × %i room", (width, height) => {
-    const options = OPTIONS(height);
-    const plan = planShelf(width, height, HOME, options);
-    const top = plan.cells.filter((c) => c.books)[0];
-    const bh = top.bh ?? 0;
-    expect(top.tall).toBeDefined();
-    expect(top.tall ?? 0).toBeGreaterThanOrEqual(bh - 0.01);
-    const sign = plan.sign as ShelfRect;
-    expect(sign.y + sign.h + UNDER_SIGN * bh).toBeLessThanOrEqual(top.y + top.h - (top.tall ?? 0) + 0.01);
-    expect(sign.x).toBeGreaterThanOrEqual(top.x - plan.frame.post * SIGN_OVER_POST - 0.01);
-    expect(sign.y - 0.4 * SIGN(height)).toBeGreaterThanOrEqual(-0.01);
-    // Bigger than with the sign beside the words: there they were about 100 px high.
-    expect(bh).toBeGreaterThan(140);
-    // The carved words keep a breath of room beside them, so the first book leaning towards them stays clear.
-    expect(top.lead ?? 0).toBeGreaterThanOrEqual(WORDS_BREATH * bh - 0.01);
-    // And only where the books get clearly bigger so: a laptop's stand taller beside the sign, under it they would be lower.
-    expect(planShelf(1250, 640, HOME, OPTIONS(640)).cells.find((c) => c.books)?.tall).toBeUndefined();
-  });
-
   // A board above the books holding only spines to fill the shelf looked odd: nothing up there could be tapped.
   test.each(ROOMS)("the top board of the books holds books, and two of them where there is room, in a %i × %i room", (width, height) => {
     const books = planShelf(width, height, BOOKS).cells.filter((c) => c.books);
@@ -261,7 +197,7 @@ describe("the bookshelf", () => {
     expect(books[0].books?.length).toBeGreaterThanOrEqual(1);
   });
 
-  // The everyday helpers with the carved words up top for the grown-ups, the picture books side by side below, where a
+  // The everyday helpers up top for the grown-ups, the picture books side by side below, where a
   // child's eye finds them together (user decision, November 2026).
   test("on a computer and a tablet the everyday helpers stand up top and the picture books together below", () => {
     for (const [width, height] of [
@@ -372,21 +308,6 @@ test("the picture books keep their shape, and the poster's name is set like thei
   expect(poster).toContain("color: var(--ink)");
   expect(poster).toContain("font-family: var(--font-rounded)");
   expect(poster).toContain("font-weight: 700");
-});
-
-// The words carved before the everyday helpers read plainly (user feedback, 25 November 2026): the app's rounded
-// letters, upright, and the light behind them bright over all their lines, not fading out under the first ones – it
-// lies close round the words (`.shelf-carving-text`), evenly over their whole box (`shelfGlow.test.ts`
-// keeps it clear of the compartment's edges).
-test("the carved words are set plainly and lie wholly in the light", () => {
-  const books = readFileSync(new URL("../styles/bookshelf-books.css", import.meta.url), "utf8");
-  const carving = books.match(/\n\.shelf-carving \{([^}]*)\}/)?.[1] ?? "";
-  expect(carving).toContain("font-family: var(--font-rounded)");
-  expect(books).not.toMatch(/\.shelf-carving[^{]*\{[^}]*font-style: italic/);
-  const light = books.match(/\.shelf-carving-text::before \{([^}]*)\}/)?.[1] ?? "";
-  // One even light over the words' whole box, blurred at its rim – never a gradient fading out over the lines.
-  expect(light).toMatch(/inset: -/);
-  expect(light).toMatch(/background: #[0-9a-f]{6}[c-f]\w;/);
 });
 
 // The ring calendar ends the everyday helpers' board (user request, 27 November 2026): it grows up to the right wall

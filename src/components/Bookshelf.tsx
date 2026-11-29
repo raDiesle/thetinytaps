@@ -19,7 +19,7 @@ import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from
 import { OPEN_EDITOR } from "@/games/rewards/openEditor";
 import { takeOutBook } from "@/lib/bookTravel";
 import { useFigure } from "@/lib/common";
-import { type EnglishFirst, type Localized, type Texts, useAppLanguage, useT } from "@/lib/language";
+import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/language";
 import { CALENDAR_TITLE, LEARNING_GAMES } from "@/lib/sharedTexts";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
@@ -27,7 +27,6 @@ import {
   BOOK_ASPECT,
   BOOK_GAP,
   DAILY_TALL,
-  LEAN_CLEAR,
   planShelf,
   type ShelfCell,
   type ShelfLayout,
@@ -100,39 +99,15 @@ const CALENDAR_SPINES = 3;
  */
 const LEAN_ROOM = 0.13;
 
-/**
- * The place of the words carved before the everyday helpers. Their sentence below the first line comes wherever it fits
- * (measured in the page, `DailyGroup`): a phone on its side has room for it under the sign too, and showed only „Für
- * Groß & Klein“ with empty room below it (user feedback, November 2026).
- */
-interface Carving {
-  /** How wide, in picture books' widths. */
-  span: number;
-  /** A narrow place, where the words stand a little smaller and closer to its sides. */
-  narrow: boolean;
-  /** The least height of a picture book for them: below it they would be too small to read. */
-  minBook: number;
-}
-
-/**
- * The carvings tried, the widest first: the first that leaves the books nearly as big is carved, and the last where
- * none does, since its „mehr …“ is the way to the texts for grown-ups.
- */
-const CARVINGS: Carving[] = [
-  { span: 1.4, narrow: false, minBook: 170 },
-  { span: 1.3, narrow: false, minBook: 170 },
-  { span: 1.25, narrow: true, minBook: 100 },
-].map((carving) => ({ ...carving, span: carving.span + LEAN_CLEAR / BOOK_ASPECT }));
-
-/** How much smaller the picture books may get for the carved words. */
-const CARVING_SHRINK = 0.8;
-
-/** The width of the place of the books spine out, in picture books' widths. */
-const dailySpan = (carving: Carving | undefined) => DAILY_SPAN + (carving?.span ?? 0);
-
 /** Each place's width in picture books' widths, for the shelf's plan. */
-const spansFor = (carving: Carving | undefined, upright: boolean) =>
-  PLACES.map((place) => (place[0].colour ? dailySpan(carving) : place[0].toy ? toySpan(upright) : 1));
+const spansFor = (upright: boolean) => PLACES.map((place) => (place[0].colour ? DAILY_SPAN : place[0].toy ? toySpan(upright) : 1));
+
+/**
+ * The room between two of the everyday helpers' books, in picture books' widths (`--daily-gap`): spread apart, each
+ * is seen as a book of its own and a finger finds it, never its neighbour (user request, 29 November 2026: pressed
+ * together they looked crowded, once the carved words' place beside them was gone).
+ */
+const DAILY_GAP = 0.1;
 
 /**
  * The shelf's places, each standing where a picture book can: a picture book, or the books of a category whose games
@@ -181,15 +156,16 @@ for (const entry of SHELF) {
 }
 
 /**
- * How wide the books spine out stand together, in picture books' widths: each book's and each tied volume's width, and
- * the room at the foot of a book leaning against the tied books. A new everyday helper widens it, never squeezes the rest.
+ * How wide the books spine out stand together, in picture books' widths: each book's and each tied volume's width, the
+ * room between them (`DAILY_GAP`) and at the foot of a book leaning against the tied books. A new everyday helper widens
+ * it, never squeezes the rest.
  */
 const DAILY_SPAN = (() => {
   const books = PLACES.find((place) => place[0].colour) ?? [];
   const spines = books.reduce((n, book) => n + (book.volumes?.length ?? (book.calendar ? CALENDAR_SPINES : 1)), 0);
   const upright = (book?: ShelfBook) => Boolean(book?.volumes || book?.calendar);
   const leaning = books.filter((book, i) => !upright(book) && upright(books[i - 1])).length;
-  return spines * DAILY_SPINE + leaning * LEAN_ROOM;
+  return spines * DAILY_SPINE + (books.length - 1) * DAILY_GAP + leaning * LEAN_ROOM;
 })();
 
 /**
@@ -201,19 +177,16 @@ const SPINE_COLOURS = ["#5e4f44", "#475057", "#685e4b", "#515647", "#594c51", "#
 
 /**
  * The sign with the app's name hanging in front of a wide shelf: its letters' size for the room's height (at most
- * `SIGN_MAX` px), and its board's width and height in those (the name's three lines, the sign's padding and frame). The
- * board measures about 5.85 by 3.4 of them in the page: a wider guess takes the books' room beside it (November 2026).
- * Smaller since the name has three lines (user request, 29 November 2026: the sign took the top books' room).
+ * `SIGN_MAX` px), and its board's width and height in those (the name in one line, the sign's padding and frame, as
+ * measured in the page). In one line, low and wide, at the shelf's far left over the tops of the books (user request,
+ * 29 November 2026: in two or three lines it stood tall and looked odd).
  */
-const SIGN_SIZE = 0.06;
-const SIGN_MAX = 40;
-const SIGN_EMS = 5.9;
-const SIGN_BOARD = 3.4;
-/**
- * How far the foxes on its o rise above its board, in its letters' size: none, they sit on „Grow“ in the lowest line
- * and rise beside „Steps“, under the board's top edge.
- */
-const SIGN_FOXES = 0;
+const SIGN_SIZE = 0.055;
+const SIGN_MAX = 48;
+const SIGN_EMS = 11;
+const SIGN_BOARD = 1.47;
+/** How far the foxes on its o rise above its board, in its letters' size: the plan keeps them on the screen. */
+const SIGN_FOXES = 0.4;
 
 /**
  * The least height of the shelf's legs, for the room's: the bottom's middle where browsers note how to leave
@@ -276,10 +249,9 @@ const THINGS: Partial<Record<ShelfThing, () => ReactNode>> = {
 export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<HTMLElement>; legal?: ReactNode }) {
   const navigate = useNavigate();
   const room = useRef<HTMLDivElement>(null);
-  const [plan, setPlan] = useState<{ layout: ShelfLayout; roomWidth: number; carving?: Carving; spans: number[]; sign: number } | null>(null);
+  const [plan, setPlan] = useState<{ layout: ShelfLayout; roomWidth: number; spans: number[]; sign: number } | null>(null);
 
-  // The shelf's plan follows the room it has (the screen turned, the window resized). The words carved before the
-  // everyday helpers' books come only where they leave the books nearly as big and can still be read.
+  // The shelf's plan follows the room it has (the screen turned, the window resized).
   useLayoutEffect(() => {
     const box = room.current;
     if (!box) return;
@@ -299,15 +271,8 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         sign: { width: sign * SIGN_EMS, height: sign * SIGN_BOARD, rise: sign * SIGN_FOXES },
         legs: Math.min(90, Math.max(MIN_LEGS, height * LEGS)),
       };
-      const planFor = (carving: Carving | undefined) => planShelf(width, height, spansFor(carving, upright), { ...options, carved: carving?.span ?? 0 });
-      const plain = planFor(undefined);
-      const carved = CARVINGS.map((carving) => ({ carving, layout: planFor(carving) })).find(
-        ({ carving, layout }) => layout.bookHeight >= Math.max(carving.minBook, plain.bookHeight * CARVING_SHRINK),
-      );
-      const last = CARVINGS[CARVINGS.length - 1];
-      const carving = carved?.carving ?? last;
-      const layout = carved?.layout ?? planFor(last);
-      setPlan({ layout, roomWidth: width, carving, spans: spansFor(carving, upright), sign });
+      const spans = spansFor(upright);
+      setPlan({ layout: planShelf(width, height, spans, options), roomWidth: width, spans, sign });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -331,7 +296,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
     ? ({
         "--bh": `${layout.bookHeight}px`,
         "--gap": BOOK_GAP,
-        "--lean-clear": LEAN_CLEAR,
+        "--daily-gap": DAILY_GAP,
         "--daily-tall": DAILY_TALL,
         "--toy-span": toySpan(layout.upright),
         "--post": `${layout.frame.post}px`,
@@ -361,9 +326,17 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         <div className="room-shelf-place" ref={room}>
           {layout && (
             <div className="shelf" style={style}>
-              {/* The app's name, painted on a sign: hanging in front of a wide shelf's top compartment, above an upright one's. */}
-              <div className="shelf-sign" style={layout.sign && { left: layout.sign.x + layout.sign.w / 2, top: layout.sign.y + layout.sign.h }}>
+              {/*
+               * The app's name, painted on a sign in one line: hanging in front of a wide shelf at its far left, over the
+               * tops of the books in its top compartment, above an upright one's left end. From it hangs a little sign
+               * „mehr …“, which opens the texts for grown-ups (RoomNotes; user request, 29 November 2026: the words
+               * carved before the everyday helpers were taken out, and the books got their room).
+               */}
+              <div className="shelf-sign" style={layout.sign && { left: layout.sign.x, top: layout.sign.y }}>
                 <Logo secretProps={secretProps} />
+                <div className="shelf-sign-more">
+                  <RoomNotes />
+                </div>
               </div>
               {/*
                * The fullscreen button, a little sign nailed onto the shelf's top right corner (user request, November
@@ -385,7 +358,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                   <Compartment key={i} cell={cell} layout={layout} spans={plan.spans} seed={i * 5} label={labelOf(cell, layout)}>
                     {cell.books?.map((b) =>
                       PLACES[b][0].colour ? (
-                        <DailyGroup key={PLACES[b][0].id} books={PLACES[b]} carving={plan.carving} take={take} />
+                        <DailyGroup key={PLACES[b][0].id} books={PLACES[b]} take={take} />
                       ) : PLACES[b][0].toy ? (
                         <ShelfToy key={PLACES[b][0].id} book={PLACES[b][0]} />
                       ) : (
@@ -428,80 +401,14 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
  * with its name clipped on the board's edge under them (chosen from four drafts, user decision, November 2026). A game
  * with several parts stands as its books tied together with a red ribbon (`BookBundle`), or as one ring-bound calendar
  * (`ShelfCalendar`): the Belohnungstafel's, right of Aufs Töpfchen, glowing brightest, so it is what the eye finds first.
- * Before them words carved into the shelf's back panel tell grown-ups in short who the shelf is for and that it is a
- * first step into the digital world taken together – never an advert for one of its games (user feedback, November
- * 2026) – and their „mehr …“ opens all the texts for grown-ups (RoomNotes).
+ * They begin the top board at its far left, a little apart from each other (`DAILY_GAP`).
  */
-function DailyGroup({
-  books,
-  carving,
-  take,
-}: {
-  books: ShelfBook[];
-  carving?: Carving;
-  take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void;
-}) {
+function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
-  const { id: language } = useAppLanguage();
   const name = t(CATEGORIES.find((c) => c.id === books[0].world)?.title ?? books[0].title);
-  const span = dailySpan(carving);
-  const sentence = useRef<HTMLSpanElement>(null);
 
-  // The sentence under „Für Groß & Klein“ comes wherever it fits whole – in height and in its longest word's width –
-  // and is left out where it doesn't, never cut off or spilling over the board: what fits shows on the page, so it is
-  // measured there (offsetHeight leaves the carving's 3D push out). Hiding it changes nothing of the carving's own size.
-  // Measured again when the words change with the language, and the room with the carving.
-  useLayoutEffect(() => {
-    const words = sentence.current;
-    const text = words?.parentElement;
-    const box = text?.parentElement;
-    if (!words || !text || !box) return;
-    const fit = () => {
-      words.hidden = false;
-      const style = getComputedStyle(box);
-      const room = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const parts = [...text.children].filter((part): part is HTMLElement => part instanceof HTMLElement && part.offsetHeight > 0);
-      const need = parts.reduce((sum, part) => sum + part.offsetHeight, 0) + (parseFloat(style.rowGap) || 0) * (parts.length - 1);
-      words.hidden = need > room + 1 || words.scrollWidth > words.clientWidth + 1;
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [carving, language]);
   return (
-    <span className="shelf-daily-row" style={{ "--span": span, "--books-span": DAILY_SPAN, "--lean-room": LEAN_ROOM } as CSSProperties}>
-      {carving && (
-        <span className="shelf-carving" data-narrow={carving.narrow || undefined}>
-          {/* The words together, only as big as they are, so the light behind them stays on them. */}
-          <span className="shelf-carving-text">
-            {/* Kept whole, so a narrow carving never breaks it. */}
-            <span className="shelf-carving-big">
-              {t({
-                de: "Für\u00a0Groß\u00a0&\u00a0Klein",
-                ru: "Для\u00a0всей\u00a0семьи",
-                en: "For\u00a0Big\u00a0&\u00a0Little",
-                zh: "给大人和孩子",
-                hi: "बड़ों\u00a0और\u00a0छोटों\u00a0के\u00a0लिए",
-                es: "Grandes\u00a0y\u00a0chicos",
-                ar: "للكبار\u00a0والصغار",
-              })}
-            </span>
-            <span className="shelf-carving-words" ref={sentence}>
-              {t({
-                de: "Der erste gemeinsame Schritt ins Digitale.",
-                ru: "Первый общий шаг в цифровой мир.",
-                en: "The first step into the digital world, together.",
-                zh: "一起迈向数字世界的第一步。",
-                hi: "डिजिटल दुनिया में साथ मिलकर पहला क़दम।",
-                es: "El primer paso juntos al mundo digital.",
-                ar: "الخطوة الأولى معًا إلى العالم الرقمي.",
-              })}
-            </span>
-            <RoomNotes />
-          </span>
-        </span>
-      )}
+    <span className="shelf-daily-row" style={{ "--span": DAILY_SPAN, "--lean-room": LEAN_ROOM } as CSSProperties}>
       <span className="shelf-daily-books">
         {books.map((book) =>
           book.calendar ? (
@@ -821,15 +728,12 @@ function Compartment({
   const style = {
     ...rect(cell),
     ...(cell.bh && { "--bh": `${cell.bh}px` }),
-    // Under the sign hanging above them, the everyday helpers' books stand no higher than this.
-    ...(cell.tall !== undefined && { "--tall": `${cell.tall}px` }),
     "--cw": `${cell.w}px`,
     "--ch": `${cell.h}px`,
     "--sx": `${(cell.x + cell.w / 2 - layout.width / 2) * back}px`,
     "--sy": `${(cell.y + cell.h / 2 - layout.height * EYE_HEIGHT) * back}px`,
   } as CSSProperties;
-  // The carved words, and the sign over them on a wide shelf, begin the board at its far left where the everyday helpers
-  // stand first on it (user request, November 2026: a visitor looks at the left first); the books follow at their right.
+  // The everyday helpers begin their board at its far left, under the sign (a visitor looks at the left first).
   const leads = cell.books?.[0] !== undefined && Boolean(PLACES[cell.books[0]][0].colour);
   const ends = cell.books ? endsFor(cell, bh, spans, leads) : undefined;
   const things = cell.things ?? [];
@@ -845,15 +749,7 @@ function Compartment({
       <span className="shelf-cell-ceiling" />
       <span className="shelf-cell-floor" />
       {ends && (
-        <div
-          className="shelf-row"
-          data-leads={leads || undefined}
-          style={
-            cell.lead || cell.pull || ends.fills
-              ? ({ "--lead": `${cell.lead ?? 0}px`, "--pull": `${cell.pull ?? 0}px`, "--grow": `${ends.grow}px` } as CSSProperties)
-              : undefined
-          }
-        >
+        <div className="shelf-row" data-leads={leads || undefined} style={ends.fills ? ({ "--grow": `${ends.grow}px` } as CSSProperties) : undefined}>
           <span className="shelf-end">
             {ends.stack > 0 && stackLeft && <Stack seed={seed} />}
             <Spines count={stackLeft ? ends.left - ends.stack : ends.left} seed={seed} />
@@ -908,29 +804,26 @@ function Compartment({
 
 /**
  * Warm light falling on the back panel behind the books of a compartment that can be taken, so the eye goes to them and
- * the books only filling the shelf stand in its shadow (user decision, November 2026). Where the sign and the carved
- * words begin the board (`leads`), it starts right of the words: their own brighter light lies close round them
- * (`.shelf-carving-text`), never over the whole compartment up to its post. Still: it never moves.
+ * the books only filling the shelf stand in its shadow (user decision, November 2026). Where the everyday helpers begin
+ * the board at its far left (`leads`), it lies there too. Still: it never moves.
  */
 function BooksLight({ cell, bh, spans, leads }: { cell: ShelfCell; bh: number; spans: number[]; leads: boolean }) {
   const books = cell.books ?? [];
   const span = books.reduce((sum, b) => sum + spans[b], 0);
-  const width = span * bh * BOOK_ASPECT + (books.length + 1) * BOOK_GAP * bh + (cell.lead ?? 0);
-  if (!leads) return <span className="shelf-light" style={{ left: (cell.w - width) / 2, width }} />;
-  const words = BOOK_GAP * bh + spans[books[0]] * bh * BOOK_ASPECT - DAILY_SPAN * bh * BOOK_ASPECT + (cell.lead ?? 0);
-  return <span className="shelf-light" style={{ left: 2 + words, width: width - words }} />;
+  const width = span * bh * BOOK_ASPECT + (books.length + 1) * BOOK_GAP * bh;
+  return <span className="shelf-light" style={{ left: leads ? 2 : (cell.w - width) / 2, width }} />;
 }
 
 /**
  * How many books stand spine out at each end of a compartment of picture books, and whether a stack lies there too:
  * what the room beside the books leaves, the books standing together in the middle with `BOOK_GAP` round each – or,
- * where the carved words and the sign begin the board at its far left (`leads`), all of it at the right end – or, where
+ * where the everyday helpers begin the board at its far left (`leads`), all of it at the right end – or, where
  * the ring calendar ends that board, none: it grows by that room (`grow`, `--grow`) up to the right wall.
  */
 function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean) {
   const n = cell.books?.length ?? 0;
   const span = (cell.books ?? []).reduce((sum, b) => sum + spans[b], 0);
-  const free = cell.w - (cell.lead ?? 0) - span * bh * BOOK_ASPECT - (n + 1) * BOOK_GAP * bh - 4;
+  const free = cell.w - span * bh * BOOK_ASPECT - (n + 1) * BOOK_GAP * bh - 4;
   // The everyday helpers alone on their board end with the ring calendar: it takes all the room up to the right wall –
   // the gap before the right end too, which is left out (`fills`) –, so none is given to books only filling the shelf
   // (user request, 27 November 2026).

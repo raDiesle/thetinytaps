@@ -42,7 +42,7 @@ import { APP_LANGUAGES, pick } from "../lib/language";
 import { SCENES } from "../games/scenes";
 import { WORLDS } from "../components/Worlds";
 import { TARGET_LANGUAGES } from "./targetLanguages";
-import { LOGO_LINES } from "../components/Logo";
+import { LOGO_WORDS } from "../components/Logo";
 import { structuredData } from "../../tools/structuredData";
 import { isTest } from "../testSources";
 
@@ -439,21 +439,24 @@ describe("the app's name", () => {
     expect(readFileSync("tools/build.ts", "utf8")).toContain('"https://www.littlestepstogrow.com"');
   });
 
-  test("the title stands in two lines, „Little Steps“ over „to Grow“, so its sign over the shelf stays narrow", () => {
-    expect(LOGO_LINES.map((line) => line.join(" "))).toEqual(["Little Steps", "to Grow"]);
-    expect(LOGO_LINES.flat().join(" ")).toBe(SITE_NAME);
-    expect(LOGO_LINES.at(-1)?.at(-1)).toContain("o");
-  });
-
-  test("on the shelf's sign the title stands in three lines, the foxes on „Grow“ beside „Steps“, never over it (user decision, 29 November 2026)", () => {
+  // In two or three lines the sign over the shelf stood tall and looked odd (user request, 29 November 2026): the name
+  // stands in one line, never broken, on a sign hanging at the shelf's far left, and „mehr …“ hangs from it on a little
+  // sign of its own – no words are carved beside the everyday helpers any more.
+  test("the title stands in one line on its sign at the shelf's far left, „mehr …“ hanging from it, no carved words", () => {
+    expect(LOGO_WORDS.join(" ")).toBe(SITE_NAME);
+    expect(LOGO_WORDS.at(-1)).toContain("o");
+    const logo = readFileSync("src/components/Logo.tsx", "utf8");
+    expect(logo.match(/className="logo-line"/g)?.length).toBe(1);
     const css = readFileSync("src/styles/bookshelf.css", "utf8");
-    const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\>]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
-    // „Little“ over „Steps“, the first line's words one under the other …
-    expect(rule(".room .shelf .shelf-sign .logo-line:first-child")).toContain("flex-direction: column");
-    // … room kept right of „Steps“ for the foxes rising from the o, in the name's own ems …
-    expect(rule(".room .shelf .shelf-sign .logo-line:first-child > .logo-word:last-child")).toMatch(/margin-right: var\(--foxes-room, 1\.\d+em\)/);
-    // … and „to Grow“ at the right, its o under that room.
-    expect(rule(".room .shelf .shelf-sign .logo-line:last-child")).toContain("justify-content: flex-end");
+    const rule = (selector: string) => css.match(new RegExp(`\n${selector.replace(/[.*+?^${}()|[\]\\>]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    expect(rule(".room .shelf .shelf-sign .logo-line")).toContain("flex-wrap: nowrap");
+    expect(rule(".room .shelf .shelf-sign .logo")).toContain("white-space: nowrap");
+    expect(rule(".shelf-sign")).toContain("left: 0;");
+    expect(rule(".shelf-sign")).not.toContain("translate");
+    const shelf = readFileSync("src/components/Bookshelf.tsx", "utf8");
+    expect(shelf).toMatch(/<Logo secretProps=\{secretProps\} \/>\s*<div className="shelf-sign-more">\s*<RoomNotes \/>/);
+    const books = readFileSync("src/styles/bookshelf-books.css", "utf8");
+    for (const text of [shelf, css, books]) expect(text).not.toContain("shelf-carving");
   });
 
   test("the title's o of „Grow“ is the picture of Papa Fox reading to his child, and that picture is there", () => {
@@ -480,15 +483,15 @@ describe("the app's name", () => {
 
   // Browsers show how to leave fullscreen at the bottom (or top) of the screen's middle, over what lies there (user
   // feedback, November 2026): a wide shelf starts high and stands on legs, so only legs and floor lie at the bottom's
-  // middle; its sign hangs on its chains in front of it, down into its top compartment (user feedback, November 2026),
-  // where the plan puts it (shelfLayout.test.ts).
+  // middle; its sign hangs on its chains in front of it at its far left, its top left corner where the plan puts it
+  // (shelfLayout.test.ts).
   test("a wide shelf stands on legs, its sign hanging into it, leaving the bottom's middle to legs and floor", () => {
     const css = readFileSync("src/styles/bookshelf.css", "utf8");
     const rule = (selector: string) => css.match(new RegExp(`\\n${selector.replace(/[.[\]="]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
-    expect(rule('.room-scene[data-plan="wide"] .shelf-sign')).toContain("translate: -50% -100%;");
+    expect(rule('.room-scene[data-plan="wide"] .shelf-sign')).toContain("bottom: auto;");
     expect(css).not.toMatch(/\[data-plan="wide"\] \.shelf-sign::(before|after)/);
     const shelf = readFileSync("src/components/Bookshelf.tsx", "utf8");
-    expect(shelf).toContain("top: layout.sign.y + layout.sign.h");
+    expect(shelf).toContain("left: layout.sign.x, top: layout.sign.y");
     expect(shelf).toContain('className="shelf-legs"');
     expect(shelf).toMatch(/"--legs": `\$\{layout\.legs\}px`/);
   });
