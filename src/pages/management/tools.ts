@@ -23,7 +23,7 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
         to: "/management/lieder/",
         emoji: "🎶",
         label: "Lieder für Suno",
-        about: "Liedtexte für den Timer zum Lesen und Einfügen in Suno: das schnelle Aufräumlied",
+        about: "Liedtexte für den Timer zum Lesen und Einfügen in Suno: das Aufräumlied, 5 Minuten schnell und 10 Minuten ruhig",
         ideas: ["H-119"],
       },
       {

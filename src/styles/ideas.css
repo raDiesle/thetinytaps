@@ -755,7 +755,7 @@ button.idea-id {
   background: #fff;
 }
 
-/* Lieder für Suno (/management/lieder/): each song's words and Suno fields, one column per language on wide screens. */
+/* Lieder für Suno (/management/lieder/): each version's words and Suno fields, one column per language on wide screens. */
 .ideas-song-points li {
   margin-bottom: 6px;
 }
@@ -766,12 +766,12 @@ button.idea-id {
   gap: 16px 24px;
 }
 
-.ideas-song-languages h3 {
-  margin: 8px 0;
+.ideas-song-style h3 {
+  margin: 20px 0 8px;
 }
 
-.ideas-song-style h4 {
-  margin: 14px 0 6px;
+.ideas-song-languages h4 {
+  margin: 8px 0;
   font-size: 0.95rem;
 }
 
@@ -796,16 +796,4 @@ button.idea-id {
   line-height: 1.45;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.ideas-song-postponed {
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #fff8e6;
-}
-
-details.ideas-song-style summary {
-  margin: 14px 0 6px;
-  font-weight: 700;
-  cursor: pointer;
 }

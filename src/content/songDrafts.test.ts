@@ -4,32 +4,37 @@ import { DRAFT_LANGUAGES, lyricsOf, SONG_DRAFTS } from "./songDrafts";
 
 const IDEAS = new Set(IDEA_AREAS.flatMap((area) => area.ideas.map((idea) => idea.id)));
 
-test("every song draft has unique ids, real ideas and both styles", () => {
+const VERSIONS = SONG_DRAFTS.flatMap((song) => song.versions.map((version) => ({ song, version, name: `${song.id} ${version.id}` })));
+
+test("every song draft has unique ids, real ideas and a tempo in its style", () => {
   expect(new Set(SONG_DRAFTS.map((song) => song.id)).size).toBe(SONG_DRAFTS.length);
   for (const song of SONG_DRAFTS) {
     for (const id of song.ideas) expect(IDEAS.has(id), `${song.id}: ${id}`).toBe(true);
-    expect(song.styles.filter((style) => style.recommended).length, song.id).toBe(1);
-    for (const style of song.styles) expect(style.style, `${song.id} ${style.label}`).toContain(`${style.bpm} BPM`);
+    expect(new Set(song.versions.map((version) => version.id)).size, song.id).toBe(song.versions.length);
   }
+  for (const { version, name } of VERSIONS) expect(version.style, name).toContain(`${version.bpm} BPM`);
 });
 
-// A shorter timer plays the start and then the last blocks, so the minutes left must be sung five down to one, each in
-// its own chorus, in every language.
-test("the choruses sing the minutes left from five down to one", () => {
-  for (const song of SONG_DRAFTS)
+// Every minute is a block whose chorus sings the minutes left, counting down to one, in every language.
+test("each version sings one block per minute, the minutes left counting down to one", () => {
+  for (const { version, name } of VERSIONS) {
+    expect(version.style, name).toContain(`about ${version.minutes} minutes`);
     for (const { id } of DRAFT_LANGUAGES) {
-      const words = song.words[id];
+      const words = version.words[id];
+      expect(words.left.length, `${name} ${id}`).toBe(version.minutes);
+      expect(words.verses.length, `${name} ${id}`).toBe(version.minutes);
       const lyrics = lyricsOf(words);
       let from = 0;
       for (const left of words.left) {
         const at = lyrics.indexOf(`[Chorus – ${left}]`, from);
-        expect(at, `${song.id} ${id}: ${left}`).toBeGreaterThan(from - 1);
-        expect(words.chorus(left).join(" ").toLowerCase(), `${song.id} ${id}`).toContain(left.toLowerCase());
+        expect(at, `${name} ${id}: ${left}`).toBeGreaterThan(from - 1);
+        expect(words.chorus(left).join(" ").toLowerCase(), `${name} ${id}`).toContain(left.toLowerCase());
         from = at + 1;
       }
-      expect(lyrics.indexOf("[Countdown]"), `${song.id} ${id}`).toBeGreaterThan(from);
-      expect(lyrics.endsWith("[End]"), `${song.id} ${id}`).toBe(true);
+      expect(lyrics.indexOf("[Countdown]"), `${name} ${id}`).toBeGreaterThan(from);
+      expect(lyrics.endsWith("[End]"), `${name} ${id}`).toBe(true);
     }
+  }
 });
 
 // Nobody knows what lies in a child's room (user feedback, 26 November 2026): the songs sing of things and their place,
@@ -37,21 +42,32 @@ test("the choruses sing the minutes left from five down to one", () => {
 test("the songs name no kinds of toys", () => {
   const toys =
     /\b(blocks?|bricks?|lego|cars?|trucks?|balls?|books?|teddy|teddies|dolls?|puzzles?|crayons?|bausteine?|klötze|autos?|bälle|ball|bücher|buch|kuscheltier\w*|teddys?|puppen?|puzzles?|stifte?)\b/i;
-  for (const song of SONG_DRAFTS) for (const { id } of DRAFT_LANGUAGES) expect(lyricsOf(song.words[id]), `${song.id} ${id}`).not.toMatch(toys);
+  for (const { version, name } of VERSIONS) for (const { id } of DRAFT_LANGUAGES) expect(lyricsOf(version.words[id]), `${name} ${id}`).not.toMatch(toys);
 });
 
-// One tidying song for now, where the child tidies quickly (user decision, 26 November 2026); the calm versions are
-// postponed, not turned down: they stay as drafts with the words that bring them back (H-152), and nothing calm is made.
-test("only fast songs are to be made, the calm ones wait", () => {
-  const made = SONG_DRAFTS.filter((song) => !song.postponed);
-  expect(made.filter((song) => song.ideas.includes("H-119")).length).toBe(1);
-  for (const song of made) {
-    const styles = song.styles.filter((style) => !style.postponed);
-    expect(styles.length, song.id).toBe(1);
-    expect(styles[0].bpm, song.id).toBeGreaterThanOrEqual(120);
+// One tidying song that runs 5 or 10 minutes: the five fast, the ten calmer (user decision, 29 November 2026). Both
+// versions share their start and end, so the child knows them as one song.
+test("one tidying song: 5 minutes fast, 10 minutes calmer", () => {
+  const tidying = SONG_DRAFTS.filter((song) => song.ideas.includes("H-119"));
+  expect(tidying.length).toBe(1);
+  const [song] = tidying;
+  expect(song.versions.map((version) => version.minutes)).toEqual([5, 10]);
+  const [five, ten] = song.versions;
+  expect(five.bpm).toBeGreaterThanOrEqual(120);
+  expect(ten.bpm).toBeLessThan(five.bpm - 20);
+  const plain = (lines: string[]) =>
+    lines.map((line) =>
+      line
+        .toLowerCase()
+        .replace(/[^\p{L} ]/gu, "")
+        .trim(),
+    );
+  for (const { id } of DRAFT_LANGUAGES) {
+    expect(plain(ten.words[id].start).slice(1, 3), id).toEqual(plain(five.words[id].start).slice(1, 3));
+    expect(ten.words[id].chorus("x")[0], id).toBe(five.words[id].chorus("x")[0]);
+    expect(plain(ten.words[id].end), id).toEqual(plain(five.words[id].end));
+    expect(ten.words[id].left.slice(-5), id).toEqual(five.words[id].left);
   }
-  for (const reason of SONG_DRAFTS.flatMap((song) => [song.postponed, ...song.styles.map((style) => style.postponed)]).filter(Boolean))
-    expect(reason).toContain("H-152");
 });
 
 // A timer's song belongs to a task, tidying up first – never a general countdown song for any picture (user decision,
