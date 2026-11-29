@@ -18,8 +18,10 @@ import {
   PINBOARD_BEATS,
   PINBOARD_SECONDS,
   pawShown,
+  pawStrength,
   stampPose,
   TRACK_DEPTH,
+  TRACK_EMS,
   TRACK_REACH,
   TRACK_UNITS,
 } from "./pinboard";
@@ -50,7 +52,7 @@ test("only the tracks and the stamp move: the sheet and the address's mark are t
   expect(read(join(import.meta.dir, "outro.css"))).not.toContain("var(--mark)");
 });
 
-test("the paw prints walk in under the address one after another, all there once the tracks reach the foxes (user request, 29 November 2026)", () => {
+test("the paw prints walk in under the address's start one after another, all there at the end of their beat (user request, 29 November 2026)", () => {
   const [from, to] = PINBOARD_BEATS.paws;
   for (const [k] of PAW_PRINTS.entries()) {
     expect(pawShown(k, from - 0.01), `print ${k}`).toBe(0);
@@ -70,18 +72,22 @@ test("the paw prints walk in under the address one after another, all there once
   expect(from).toBeLessThanOrEqual(0.5);
 });
 
-test("the paw prints are few and big, their feet set apart, under the address up to the foxes (user request, 28 November 2026)", () => {
-  // Once 84 prints of a few pixels in one thin band, hardly seen.
-  expect(PAW_PRINTS.length).toBeLessThanOrEqual(36);
-  for (const paw of PAW_PRINTS) {
+test("the paw prints are few and big, their feet set apart, only under the address's start and fading there (user requests, 28 and 29 November 2026)", () => {
+  // Once 84 prints of a few pixels in one thin band, hardly seen; then all along the address, too full – also when walking in.
+  expect(PAW_PRINTS.length).toBeLessThanOrEqual(12);
+  expect(TRACK_REACH).toBeLessThanOrEqual(TRACK_EMS * TRACK_UNITS * 0.4);
+  for (const [k, paw] of PAW_PRINTS.entries()) {
     expect(paw.x).toBeGreaterThan(0);
     expect(paw.x).toBeLessThanOrEqual(TRACK_REACH);
+    if (k > 0) expect(pawStrength(k)).toBeLessThanOrEqual(pawStrength(k - 1));
     expect(paw.y).toBeGreaterThan(0);
     expect(paw.y).toBeLessThan(TRACK_DEPTH * TRACK_UNITS);
   }
   const rows = (big: boolean) => new Set(PAW_PRINTS.filter((p) => p.big === big).map((p) => p.y)).size;
   expect(rows(true)).toBe(2);
   expect(rows(false)).toBe(2);
+  expect(pawStrength(0)).toBe(1);
+  expect(pawStrength(PAW_PRINTS.length - 1)).toBeLessThan(0.6);
 });
 
 test("the address shows each word's capital, the line over it says what the site holds, and the free stamp in the corner lands and stays", () => {

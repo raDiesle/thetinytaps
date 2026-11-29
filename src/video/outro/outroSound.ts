@@ -92,13 +92,13 @@ export function scheduleGallerySound(ac: BaseAudioContext, out: AudioNode, at: n
 /** The last moment any of the gallery outro's sounds still rings, in seconds from its start. */
 export const GALLERY_SOUND_END = cardSoundEnd(GALLERY_BEATS);
 
-/** How many soft pats the paw tracks make as they walk to the foxes: a patter, never one per print (30 would be a din). */
-const PAW_PATS = 8;
+/** How many soft pats the paw tracks make as they walk in: a patter, never one per print. */
+const PAW_PATS = 5;
 
 /**
  * Lays the sound of the outro „Pinnwand“ onto `ac`: board and sheet stand from the first frame, so Fun – for – Both
  * rings at once, the paws pat along the tracks as they appear, the big one lower, the small one higher, a warm chord
- * sounds as the last print reaches Papa Fox and his child on the o, and the small red stamp comes down into the sheet's
+ * sounds as the last print is there, and the small red stamp comes down into the sheet's
  * corner with a soft rush and lands with a dull thud.
  */
 export function schedulePinboardSound(ac: BaseAudioContext, out: AudioNode, at: number) {
@@ -113,7 +113,7 @@ export function schedulePinboardSound(ac: BaseAudioContext, out: AudioNode, at: 
   cardSound(ac, out, at, PINBOARD_CARD);
 }
 
-/** When the pin board's card sound plays: its bells from the first frame, its chord as the paws reach the foxes. */
+/** When the pin board's card sound plays: its bells from the first frame, its chord as the last paw print is there. */
 const PINBOARD_CARD: CardBeats = {
   card: [0, PINBOARD_BEATS.paws[0]],
   signs: PINBOARD_BEATS.paws,

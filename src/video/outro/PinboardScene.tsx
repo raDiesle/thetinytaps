@@ -14,6 +14,7 @@ import {
   PIN_SLOTS,
   type PressPose,
   pawShown,
+  pawStrength,
   type Slot,
   stampPose,
   TAPE_COLORS,
@@ -80,9 +81,9 @@ const TOES: readonly (readonly [number, number, number, number])[] = [
 ];
 
 /**
- * The paw tracks under the address at `t`: a big and a small track walking from its first letter up to the o of „.com“,
- * one print after another, each coming a little bigger and settling – as in the app's title, where they lead to Papa
- * Fox and his child (user request, 29 November 2026: the tracks still walk in, while the rest stands still).
+ * The paw tracks under the address's start at `t`: a big and a small track walking in from its first letter, one print
+ * after another, each coming a little bigger and settling, and fading out after a few steps (user requests, 29 November
+ * 2026: the tracks walk in while the rest stands still, and only that short stretch).
  */
 function Tracks({ t }: { t: number }) {
   return (
@@ -99,7 +100,7 @@ function Tracks({ t }: { t: number }) {
         return (
           <g
             key={k}
-            opacity={Math.min(1, shown * 1.6).toFixed(3)}
+            opacity={(Math.min(1, shown * 1.6) * pawStrength(k)).toFixed(3)}
             fill={paw.big ? "#d9692a" : "#e8914f"}
             transform={`translate(${paw.x} ${paw.y}) rotate(${90 + paw.turn}) scale(${size.toFixed(4)})`}
           >
@@ -146,8 +147,8 @@ function PhotoPicture({ photo }: { photo: PinnedPhoto }) {
  * One frame of the outro „Pinnwand“ at second `t` (user requests, 27 and 28 November 2026): a cork board filling the
  * picture with every game's photo pinned on it, each in a white frame with a word for what it is, and in the middle a
  * sheet torn from a spiral pad, taped on, with what the site holds over the address and Papa Fox and his child sitting
- * on the o of „.com“ and the address marked with a highlighter – all of it there from the first frame. Only the paw
- * tracks walk along under the address up to the foxes and a small red „Free“ stamp comes down into the sheet's corner
+ * on the o of „.com“ and the address marked with a highlighter – all of it there from the first frame. Only a short
+ * stretch of paw tracks walks in under the address's start and a small red „Free“ stamp comes down into the sheet's corner
  * (user requests, 29 November 2026) – one picture to take in, its words in `language`.
  */
 export function PinboardScene({ t, language }: { t: number; language: SeoLanguage }) {

@@ -45,9 +45,11 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   (user request, 29 November 2026: never drawn on). **The address is what one reads**: big, dark and in the sheet's
   middle, the line over it small and quiet, and a small red rubber stamp „Kostenlos“ (`FREE`) in the sheet's bottom
   right corner (same request). **Only two things move** (same day: fewer animations, then the paws asked back): right
-  at the start the paw tracks walk in under the address quickly, one print after another, up to the foxes – few and
-  big, the grown-up's long steps above the child's short ones, each foot set apart and turned a little (`PAW_PRINTS`,
-  `pawShown`; 84 tiny prints in one thin band were hardly seen) – with a soft patter and a warm chord as they arrive,
+  at the start a short stretch of paw tracks walks in under the address quickly, one print after another – few and big,
+  the grown-up's long steps above the child's short ones, each foot set apart and turned a little, **only under
+  „www.Little“ and fading out there, never the whole width** (`PAW_PRINTS`, `TRACK_REACH`, `pawStrength`, `pawShown`;
+  84 tiny prints in one thin band were hardly seen, and tracks along the whole address made the sheet too full, also
+  walking in) – with a soft patter and a warm chord as the last is there,
   then the stamp comes down with a thud (`stampPose`), and the board stands still for over six seconds
   (`pinboard.test.ts` keeps `PINBOARD_BEATS` to those two). No card, no signs, no code.
   Its words are in the board's own style, never a bold serif on a plain card (user feedback, 27 November 2026), and
