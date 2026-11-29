@@ -9,7 +9,7 @@ import type { Stage } from "../three/stage";
 
 /** What the guide says in one step; spoken in this order. */
 export interface StepLines {
-  /** The step at a glance in the code and in the tests' messages; the route shows the figure's pose instead (`routePoses`). */
+  /** The step at a glance in the code and in the tests' messages; the route shows only its number. */
   icon: string;
   /** At the start of the step, while walking there. */
   situation?: string;

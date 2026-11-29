@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import type { TargetLanguage, TargetLanguageId } from "@/content/targetLanguages";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
@@ -11,13 +11,11 @@ import { spaced } from "@/lib/spacing";
 import { screenTap } from "@/lib/tapGuard";
 import { useWakeLock } from "@/lib/wakeLock";
 import { clock } from "./clock";
-import { routeGrid } from "./routeGrid";
+import { phaseState, routeGrid, routePhase } from "./routeGrid";
 import { movement } from "./library/movements";
 import { type Cue, firstLanguage, type Story, type StoryFrame, storyTitle } from "./stories/story";
-import type { Pose } from "./three/guide";
 import { Music } from "./three/music";
 import { StoryPlayer } from "./three/player";
-import { routePoses } from "./three/routePoses";
 import { Silhouette } from "./three/silhouette";
 import { hush, loadVoice, say } from "./voice";
 import "./adventure.css";
@@ -60,23 +58,6 @@ const smooth = (k: number) => {
 /** How much the outline shows: it comes in when Tapsi starts to show the movement and goes with the praise. */
 const outlineShown = (f: StoryFrame) => smooth((f.act + f.demo + 0.8) / 0.8) * (1 - smooth(f.praise / 0.8));
 
-/** What a route's picture shows of the figure (viewBox units): the body with its arms up or out, without the room the dancer's box keeps for jumps. */
-const ROUTE_VIEW = "-0.82 -1.86 1.64 1.96";
-
-/** A step's picture on the route: the dark child figure, drawn once in the pose its movement is plainest in (`routePoses`). */
-function RoutePose({ pose }: { pose: Pose }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const figure = new Silhouette();
-    // Seen from behind like the fox most of the story, so left is left.
-    figure.update(pose, Math.PI);
-    figure.svg.setAttribute("viewBox", ROUTE_VIEW);
-    ref.current?.append(figure.svg);
-    return () => figure.svg.remove();
-  }, [pose]);
-  return <span ref={ref} className="adventure-route-pose" aria-hidden />;
-}
-
 /** What step `i` is called on the route, for grown-ups in the app language: the story's translation, else its own name. */
 function stepName(story: Story, i: number, language: TargetLanguageId) {
   const step = story.sequence.steps[i];
@@ -99,7 +80,7 @@ function stepScene(story: Story, i: number, language: TargetLanguageId) {
  * it along in front of the screen; the world answers on its own time. Nobody
  * has to tap, and nothing has to be read – Tapsi says everything. A tap anywhere
  * on the picture pauses (and a tap on the big ▶ goes on); grown-ups also pause and
- * jump between steps with the buttons in the corner, by tapping a picture on the
+ * jump between steps with the buttons in the corner, by tapping a step on the
  * route, or with the keys (arrows jump, Space pauses).
  */
 export function AdventurePlay({
@@ -126,7 +107,8 @@ export function AdventurePlay({
   const [step, setStep] = useState(0);
   // The story's step on screen, from 1, in the address (stepAddress.ts).
   useStepAddress(step + 1);
-  const [pointing, setPointing] = useState<number | null>(null);
+  // Which part of the route plays: a step's pause or the step itself (`routePhase`), set only when it changes.
+  const [phase, setPhase] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ended, setEnded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -136,23 +118,21 @@ export function AdventurePlay({
   const t = useT();
   const app = useAppLanguage();
   const steps = story.sequence.steps.length;
-  // The route's columns follow its height: as many as keep each picture big enough to see the pose (`routeGrid`).
+  // The route's columns follow its height: as many as keep each step big enough to read (`routeGrid`).
   const routeRef = useRef<HTMLOListElement>(null);
-  const [grid, setGrid] = useState({ cols: 1, rows: steps, shown: false });
+  const [grid, setGrid] = useState({ cols: 1, rows: steps });
   useEffect(() => {
     const route = routeRef.current;
     if (!route) return;
     const fit = () => {
-      // Hidden on a phone (no height): its figures aren't drawn at all there.
-      const next = { ...routeGrid(steps, route.clientHeight), shown: route.clientHeight > 0 };
-      setGrid((now) => (now.cols === next.cols && now.rows === next.rows && now.shown === next.shown ? now : next));
+      const next = routeGrid(steps, route.clientHeight);
+      setGrid((now) => (now.cols === next.cols && now.rows === next.rows ? now : next));
     };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(route);
     return () => observer.disconnect();
   }, [steps]);
-  const poses = useMemo(() => (grid.shown ? routePoses(story) : null), [grid.shown, story]);
 
   useWakeLock(!ended && !paused);
   // The story has its own music, which the stop dance needs to control.
@@ -170,6 +150,7 @@ export function AdventurePlay({
     // changes in every frame – the bar by a transform (no repaint), the number only when its second changes.
     let shownPart = -1;
     let shownClock = "";
+    let shownPhase = -1;
     const showTime = (time: number) => {
       const total = player.duration;
       const part = Math.round(Math.min(1, Math.max(0, time / total)) * 1000) / 1000;
@@ -189,7 +170,6 @@ export function AdventurePlay({
           // A new step starts fresh; within a step, lines wait for each other.
           say(text, language, { queue: kind !== "situation" && !(kind === "instruction" && !story.lines[at].situation) });
         },
-        onPointing: setPointing,
         onStep(at) {
           setStep(at);
           setEnded(false);
@@ -209,6 +189,11 @@ export function AdventurePlay({
         },
         onPose(pose, frame, view) {
           showTime(frame.time);
+          const now = routePhase(frame);
+          if (now !== shownPhase) {
+            shownPhase = now;
+            setPhase(now);
+          }
           const box = outlineRef.current;
           if (!box) return;
           const shown = outlineShown(frame);
@@ -336,20 +321,30 @@ export function AdventurePlay({
       />
       <div ref={flashRef} className="adventure-flash" aria-hidden />
       <div ref={outlineRef} className="adventure-outline" aria-hidden />
-      {/* The way through the story along the left edge, top to bottom: each step the dark figure in its movement's pose. */}
+      {/* The way through the story along the left edge, top to bottom: each step its pause over its number. */}
       <ol
         ref={routeRef}
         className="adventure-route"
         aria-label={storyTitle(story, app.id)}
         style={{ "--cols": grid.cols, "--rows": grid.rows } as CSSProperties}
       >
-        {story.sequence.steps.map((_, i) => (
-          <li key={i} className={pointing !== null ? (i === pointing ? "now" : "") : i < step ? "done" : i === step ? "now" : ""}>
-            <button type="button" title={stepName(story, i, app.id)} aria-label={stepName(story, i, app.id)} onClick={() => jump((p) => p.jump(i))}>
-              {poses && <RoutePose pose={poses[i]} />}
-            </button>
-          </li>
-        ))}
+        {story.sequence.steps.map((_, i) => {
+          const name = `${i + 1}. ${stepName(story, i, app.id)}`;
+          return (
+            <li key={i} aria-current={phase === 2 * i || phase === 2 * i + 1 ? "step" : undefined}>
+              <button type="button" title={name} aria-label={name} onClick={() => jump((p) => p.jump(i))}>
+                {/* Nothing to do: travelling there and Tapsi showing the movement – grey stripes and the pause sign. */}
+                <span className={`adventure-route-pause ${phaseState(2 * i, phase)}`} aria-hidden>
+                  <span className="adventure-route-pause-sign" />
+                </span>
+                {/* The child moves along: the step's number on colour. */}
+                <span className={`adventure-route-act ${phaseState(2 * i + 1, phase)}`} aria-hidden>
+                  {i + 1}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
       {/* How far the story is: the bar filled as far as it has played, the time still to come beside it. For grown-ups, small. */}
       <div className="adventure-time" hidden={ended} aria-hidden>

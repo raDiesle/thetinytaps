@@ -60,10 +60,11 @@
 }
 
 /* The way through the story, for grown-ups to see where it is and to jump: a slim strip of paper along the left edge,
-   from under the controls down to the time, each step the dark child figure in its movement's pose (`routePoses`;
-   user request, November 2026: the figure instead of emojis, along the left edge like Zähne putzen's bar, using the
-   whole height). The steps share that height, in as many columns as keep each picture big enough to see the pose;
-   a picture is as wide as the figure's shape at that height allows. */
+   from under the controls down to the time (user request, November 2026: along the left edge like Zähne putzen's bar,
+   using the whole height). Each step is its pause – grey stripes with the pause sign, nothing for the child to do –
+   over its number on colour, where the child moves along; nothing in it belongs to one scene (user request, 29 November
+   2026: numbers, no pictures of the movements). The steps share that height, in as many columns as keep each big
+   enough to read (`routeGrid`). */
 .adventure-route {
   --route-top: calc(var(--adv-controls-top) + var(--adv-button) + 12px + 8px);
   --route-bottom: calc(var(--adv-time-bottom) + var(--adv-time-text) + 8px + 8px);
@@ -80,7 +81,7 @@
   /* Top to bottom, then the next column, like reading the story on. */
   grid-auto-flow: column;
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  grid-template-columns: repeat(var(--cols), min(var(--tile) * 0.84, 9cqw));
+  grid-template-columns: repeat(var(--cols), clamp(28px, var(--tile) * 0.8, 46px));
   gap: var(--route-gap);
   margin: 0;
   padding: var(--route-pad);
@@ -91,50 +92,79 @@
 
 .adventure-route li {
   min-height: 0;
-  border-radius: 8px;
 }
 
 .adventure-route button {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   width: 100%;
   height: 100%;
   padding: 0;
   border: none;
-  border-radius: inherit;
-  /* The dancer's box in small, so each picture reads as the figure bottom right. */
-  background: radial-gradient(circle at 50% 40%, rgb(40 52 92 / 90%), rgb(12 16 34 / 92%));
+  background: none;
   cursor: pointer;
 }
 
-.adventure-route-pose,
-.adventure-route-pose svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Steps still to come are dimmed, the figure only: a whole tile faded showed grey on the paper and hid the pose. */
-.adventure-route-pose {
-  opacity: 0.5;
+.adventure-route-pause,
+.adventure-route-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  border-radius: 5px;
   transition: opacity 0.4s;
 }
 
-.adventure-route li.done .adventure-route-pose {
-  opacity: 0.85;
+/* The pause: a third of the step, grey stripes and the pause sign's two bars. */
+.adventure-route-pause {
+  flex: 1;
+  background: repeating-linear-gradient(135deg, #cfd4dc 0 3px, #eceef2 3px 6px);
 }
 
-.adventure-route li.now .adventure-route-pose {
+.adventure-route-pause-sign {
+  width: 7px;
+  height: min(60%, 10px);
+  border-inline: 2px solid #5f6878;
+}
+
+/* The step itself: its number, white on warm orange, so a moving part stands out from every pause at a glance. */
+.adventure-route-act {
+  flex: 2;
+  background: #f07b2a;
+  color: #fff;
+  font-family: var(--font-rounded);
+  font-size: clamp(11px, var(--tile) * 0.34, 18px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Still to come pale, played a little paler than now; the part playing now at full strength with a ring in the
+   book's ink, never grown, which would push into its neighbours. */
+.adventure-route .next {
+  opacity: 0.5;
+}
+
+.adventure-route .done {
+  opacity: 0.75;
+}
+
+.adventure-route .now {
   opacity: 1;
-}
-
-/* The step playing now: a golden ring, never grown, which would push into its neighbours. */
-.adventure-route li.now {
   box-shadow:
     0 0 0 2px #fff,
-    0 0 0 4px #f5b700;
+    0 0 0 4px var(--ink);
 }
 
-/* Too low for the figures even side by side (a phone on its side): the fox needs the picture, and ⏮ ⏭ still jump. */
+.adventure-route-pause.now {
+  background: repeating-linear-gradient(135deg, #b4bcc8 0 3px, #e4e8ee 3px 6px);
+}
+
+.adventure-route-pause.now .adventure-route-pause-sign {
+  border-color: var(--ink);
+}
+
+/* Too low for the steps even side by side (a phone on its side): the fox needs the picture, and ⏮ ⏭ still jump. */
 @media (max-height: 520px) {
   .adventure-route {
     display: none;

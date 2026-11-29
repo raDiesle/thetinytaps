@@ -13,16 +13,18 @@ dancer's box add `var(--frame)`: the book's paper margin lies over the picture's
 
 The route, for grown-ups to see where the story is and to jump to a step, is a slim strip of paper along the left edge,
 from under ⏮ ⏸ ⏭ down to the time pill – the whole height between them, never a row under the picture (user request,
-29 November 2026, like Zähne putzen's bar). Each step is the dark child figure of the dancer's box in small, in the pose
-its movement is plainest in: `routePoses` (`three/routePoses.ts`) takes the clip's moment furthest from standing still
-(`awayFromRest`), draws the steps between `sit_down` and `stand_up` sitting, as the worlds play them, and keeps a step
-aside in its picture; each is a `Silhouette` drawn once, seen from behind like the fox. Never emojis there again (the
-user asked for the figure's body instead). The steps run top to bottom, then on in the next column: `routeGrid` picks as
-few columns as keep each picture at least `MIN_TILE` high (Die Schatzinsel's 22 steps are two columns up to a big
-monitor, the shorter stories one), the pictures share the height and are as wide as the figure's shape allows. Steps
-still to come dim only the figure (a whole tile faded turned grey on the paper), the one playing now has a golden ring,
-never grown into its neighbours. Below 520 px of height (a phone on its side) the strip is hidden: the figures would
-be too small even side by side, and ⏮ ⏭ still jump. The dancer's box bottom right reaches down to the time pill's line,
+29 November 2026, like Zähne putzen's bar). It shows the story's progress and nothing of its scenes (user request, 29
+November 2026: the dancer's figure in each movement's pose, and the emojis before it, were taken out – never a picture,
+emoji or symbol of a step's own there again): each step is numbered from 1, and shown as two parts, so a grown-up sees
+at a glance when the child has nothing to do and when it moves along – its pause on top (grey stripes with the pause
+sign: the praise of the step before, travelling there and Tapsi showing the movement alone, the opening before step 1)
+and its number below, white on orange, while the child does the movement (`routePhase` in `routeGrid.ts`, read from
+the player's frame in `onPose` and set only when it changes, `routeGrid.test.ts`). Parts played are a little pale,
+parts still to come paler, the one playing now full with a ring in the book's ink, never grown into its neighbours.
+A tap on a step jumps to its start, its pause. The steps run top to bottom, then on in the next column: `routeGrid`
+picks as few columns as keep each step at least `MIN_TILE` high (Die Schatzinsel's 22 steps are two columns up to a big
+monitor, the shorter stories one). Below 520 px of height (a phone on its side) the strip is hidden: the steps would be
+too small even side by side, and ⏮ ⏭ still jump. The dancer's box bottom right reaches down to the time pill's line,
 since nothing lies under it any more.
 
 The start screen picks the story (`settings.story`, the modes are the sequences' titles). Die Schatzinsel comes in three lengths (user request,
