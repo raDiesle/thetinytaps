@@ -277,31 +277,6 @@
   outline-offset: -6px;
 }
 
-/* The way back to the bookshelf at any time: the ribbon's round shelf label, in the top left corner. */
-.museum-exit {
-  position: absolute;
-  top: max(6px, env(safe-area-inset-top));
-  left: max(6px, env(safe-area-inset-left));
-  z-index: 5;
-  width: clamp(54px, 11vh, 84px);
-  aspect-ratio: 58 / 68;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.museum-exit svg {
-  width: 100%;
-  height: 100%;
-}
-
-.museum-exit:focus-visible {
-  outline: 3px solid #ffe08a;
-  border-radius: 50%;
-}
-
 /* The fullscreen button: a little paper note in the top right, as in every menu. */
 .museum-fullscreen {
   position: absolute;

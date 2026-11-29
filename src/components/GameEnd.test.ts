@@ -3,11 +3,10 @@ import { expect, test } from "bun:test";
 // The end buttons once showed 🔁, the next level's emoji and ▶ as text, which the user found ugly (November 2026), then
 // words – which children don't read (user request, 22 November 2026, first for Kettenreaktion, then every game): „Nochmal“
 // is the drawn round arrow, „Weiter“ the next level's picture where the game has one (its menu card's cut), else the
-// drawn arrow pointing on; only „Menü“ keeps its word beside the shelf label.
+// drawn arrow pointing on.
 test("the end of a level shows the drawn arrow and the next level's picture, never a word or an emoji", async () => {
   const source = await Bun.file("src/components/GameEnd.tsx").text();
   expect(source).not.toMatch(/\p{Extended_Pictographic}|[▶►→]/u);
-  // The one picture there is the ribbon's shelf label on „Menü“, the way back drawn as in the corner (ShelfLabelArt).
   expect(source).not.toMatch(/<svg|<MenuIcon|\bemoji[:?}]/);
   expect(source).toContain('<ControlIcon kind="again" className="game-end-again-arrow" />');
   expect(source).not.toMatch(/: t\(AGAIN\)\}/);
@@ -71,28 +70,26 @@ test("no game draws its own „Menü“ or „Nochmal“ button", async () => {
   expect(own).toEqual([]);
 });
 
-// A „Menü“ button at the end was one way back too many (user feedback, November 2026): the way back is the page's
-// corner in the top left, as in every menu – the ✕, or the book's ribbon where the game goes back onto the shelf.
-// Only Zähne putzen and Aufs Töpfchen, played once and done, show „Menü“ instead of „Nochmal“ (user request, November
-// 2026), drawn with the ribbon's shelf label so it looks like the way back in the corner.
-test("the end of a level has no way back of its own: the corner is it, but in Zähne putzen and Aufs Töpfchen", async () => {
+// A „Menü“ button at the end was one way back too many (user feedback, November 2026, and again for Zähne putzen and
+// Aufs Töpfchen on 29 November 2026): the way back is the page's corner in the top left with its ✕, as in every menu.
+// Those two, played once and done, leave out „Nochmal“ too (`once`).
+test("the end of a level has no way back of its own: the corner's ✕ is it", async () => {
   const end = await Bun.file("src/components/GameEnd.tsx").text();
   expect(end).toMatch(/useEndShown\(\)/);
-  expect(end).toMatch(/\{menu \? \(/);
-  expect(end).toMatch(/\{toShelf && <ShelfLabelArt \/>\}/);
+  expect(end).not.toMatch(/de: "Menü"|useLeaveGame|ShelfLabelArt/);
+  expect(end).toMatch(/\{!once && onAgain && \(/);
   const shell = await Bun.file("src/components/GameShell.tsx").text();
   expect(shell).toMatch(/<EndShown value=\{setEnded\}>/);
   expect(shell).toMatch(/<LeavesToShelf value=\{toShelf\}>/);
   // The corner while playing lives in gameExit.tsx, which GameShell hands `ended` and `toShelf`.
   expect(shell).toMatch(/<GameExit\b[^>]*\bended=\{ended\}[^>]*\btoShelf=\{toShelf\}/);
   const exit = await Bun.file("src/components/gameExit.tsx").text();
-  expect(exit).toMatch(/ended && [^?]*\?\s*\(?[\s\S]{0,400}<TapExit[\s\S]{0,60}sign=\{toShelf \? "shelf" : "close"\}/);
-  expect(exit).toMatch(/<PageCornerArt sign=\{sign\} \/>/);
-  const withMenu: string[] = [];
+  expect(exit).toMatch(/ended && [^?]*\?\s*\(?[\s\S]{0,400}<TapExit onExit=\{onLeave\}/);
+  const once: string[] = [];
   for (const file of new Bun.Glob("src/**/*.tsx").scanSync()) {
-    if (/<GameEnd\b[^>]*\bmenu\b/.test(await Bun.file(file).text())) withMenu.push(file);
+    if (/<GameEnd\b[^>]*\bonce\b/.test(await Bun.file(file).text())) once.push(file);
   }
-  expect(withMenu.sort()).toEqual(["src/games/potty/PottyPlay.tsx", "src/games/teeth/TeethPlay.tsx"]);
+  expect(once.sort()).toEqual(["src/games/potty/PottyPlay.tsx", "src/games/teeth/TeethPlay.tsx"]);
 });
 
 // Small beside the buttons (bottom right in Aufs Töpfchen) the trophy was hardly seen (user feedback, November 2026): it
