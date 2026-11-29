@@ -293,8 +293,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 42px 40px 0;
+  justify-content: center;
+  padding: 30px 30px 0;
   background-color: #fffdf6;
   background-image: linear-gradient(#7aa7d61f 2px, transparent 2px), linear-gradient(90deg, #7aa7d61f 2px, transparent 2px);
   background-size: 34px 34px;
@@ -325,15 +325,17 @@
 }
 
 /*
- * The address on the sheet (user request, 28 November 2026), in the app's clear rounded letters, marked with a
- * highlighter stroke drawn left to right; Papa Fox and his child sit on the o of „.com“ as on the o of the title, and
- * the paw tracks walk along under the address up to them, filling the room below it before the line under them.
+ * The address on the sheet (user requests, 28 and 29 November 2026), in the app's clear rounded letters, big and dark
+ * in the sheet's middle – the one thing on it to read, the line over it and the stamp in the corner small beside it –,
+ * marked with a highlighter from the first frame; Papa Fox and his child sit on the o of „.com“ as on the o of the
+ * title, and paw tracks come from under its start.
  */
 .vp-address {
-  /* Room under it for the tracks (`TRACK_DEPTH`), then the stamp. */
-  margin: 0 0 0.9em;
-  font-size: 62px;
-  font-weight: 600;
+  /* Room under it for the tracks (`TRACK_DEPTH`), so the address stands in the sheet's middle with them. */
+  margin: 0 0 0.85em;
+  color: #2e2236;
+  font-size: 68px;
+  font-weight: 700;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -347,7 +349,6 @@
 .vp-mark {
   padding: 0 0.18em;
   background: linear-gradient(176deg, transparent 38%, #ffd84d 40%, #ffd84d 88%, transparent 90%) no-repeat;
-  background-size: calc(var(--mark) * 100%) 100%;
 }
 
 .vp-o {
@@ -381,14 +382,14 @@
   overflow: visible;
 }
 
-/* Over the address: what the site holds, between two short strokes in the tracks' orange. */
+/* Over the address: what the site holds, small and quiet beside it, between two short strokes in the tracks' orange. */
 .vp-line {
   display: flex;
   align-items: center;
-  gap: 22px;
-  margin: 0 0 2px;
-  color: #6b4a3a;
-  font-weight: 700;
+  gap: 18px;
+  margin: 0 0 10px;
+  color: #8a6a58;
+  font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -396,25 +397,29 @@
 .vp-line::before,
 .vp-line::after {
   content: "";
-  width: 56px;
-  height: 5px;
+  width: 44px;
+  height: 4px;
   border-radius: 3px;
   background: #e8914f;
 }
 
 /*
- * A rubber stamp in red ink pressed onto the sheet: a double frame round the word in capitals, the ink a little patchy
- * where the paper's grain took less of it (`stampPose` lets it come down).
+ * A small rubber stamp in red ink pressed into the sheet's bottom right corner (user request, 29 November 2026: smaller
+ * and in the corner, so the address is what one reads): a double frame round the word in capitals, the ink a little
+ * patchy where the paper's grain took less of it (`stampPose` lets it come down, the outro's one motion).
  */
 .vp-stamp {
-  padding: 2px 18px 4px;
-  border: 5px solid #c8202f;
-  border-radius: 10px;
+  position: absolute;
+  right: 26px;
+  bottom: 20px;
+  padding: 1px 12px 3px;
+  border: 4px solid #c8202f;
+  border-radius: 8px;
   box-shadow:
-    inset 0 0 0 3px #fffdf6,
-    inset 0 0 0 6px #c8202f;
+    inset 0 0 0 2px #fffdf6,
+    inset 0 0 0 4px #c8202f;
   color: #c8202f;
-  font-size: 38px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -460,13 +465,13 @@
 }
 
 .vp-tape-left {
-  left: 18px;
-  top: 16px;
-  width: 150px;
+  left: 24px;
+  top: 18px;
+  width: 116px;
 }
 
 .vp-tape-right {
-  left: calc(100% - 18px);
-  top: 16px;
-  width: 150px;
+  left: calc(100% - 24px);
+  top: 18px;
+  width: 116px;
 }

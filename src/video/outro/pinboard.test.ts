@@ -10,7 +10,6 @@ import { PINBOARD_SOUND_END } from "./outroSound";
 import { BOARD_ADDRESS, boardLine, FREE } from "./content";
 import {
   FRAME,
-  markShown,
   NOTE,
   PAW_PRINTS,
   PHOTO,
@@ -18,14 +17,13 @@ import {
   PIN_SLOTS,
   PINBOARD_BEATS,
   PINBOARD_SECONDS,
-  pawShown,
+  pawStrength,
   stampPose,
   TRACK_DEPTH,
-  TRACK_EMS,
+  TRACK_REACH,
   TRACK_UNITS,
 } from "./pinboard";
 
-const FRAME_SECONDS = 1 / 60;
 const ROOT = join(import.meta.dir, "../../..");
 
 test("every photo has its place on the board, and none lies over the address or leaves the picture", () => {
@@ -43,49 +41,35 @@ test("every photo has its place on the board, and none lies over the address or 
   }
 });
 
-test("the sheet with the address is there from the first frame, never coming later (user request, 28 November 2026)", () => {
-  // The scene draws photos and sheet flat and pinned at every second: nothing of them has a time of its own.
+test("only the stamp moves: the sheet, the address's mark and its tracks are there from the first frame (user requests, 28 and 29 November 2026)", () => {
+  // The scene draws photos and sheet flat and pinned at every second, the mark whole and the tracks without a time.
   const scene = read(join(import.meta.dir, "PinboardScene.tsx"));
   expect(scene).toContain('className="vp-note" style={pressedStyle(NOTE, NOTE.width, NOTE.height, FLAT)}');
-  expect(markShown(0)).toBe(0);
-  expect(PINBOARD_BEATS.mark[1]).toBeLessThanOrEqual(1);
+  expect(scene).toContain('<span className="vp-mark">');
+  expect(scene).toContain("<Tracks />");
+  expect(Object.keys(PINBOARD_BEATS)).toEqual(["stamp"]);
+  expect(read(join(import.meta.dir, "outro.css"))).not.toContain("var(--mark)");
 });
 
-test("the paw prints appear one after another, each growing steadily, all there once the tracks reach the foxes", () => {
-  const [from, to] = PINBOARD_BEATS.paws;
-  for (const [k] of PAW_PRINTS.entries()) {
-    expect(pawShown(k, from - 0.01), `print ${k}`).toBe(0);
-    expect(pawShown(k, to), `print ${k}`).toBe(1);
-    let last = 0;
-    for (let t = from; t <= to; t += FRAME_SECONDS) {
-      const now = pawShown(k, t);
-      expect(now, `print ${k} at ${t}`).toBeGreaterThanOrEqual(last);
-      // Each comes within a few frames, one after another: never all at once.
-      if (k > 0) expect(now <= pawShown(k - 1, t), `print ${k} before ${k - 1}`).toBe(true);
-      last = now;
-    }
-  }
-  expect(pawShown(PAW_PRINTS.length - 1, (from + to) / 2)).toBe(0);
-});
-
-test("the paw prints are few and big, their feet set apart, filling the room under the address (user request, 28 November 2026)", () => {
-  // Once 84 prints of a few pixels in one thin band, hardly seen.
-  expect(PAW_PRINTS.length).toBeLessThanOrEqual(36);
-  for (const paw of PAW_PRINTS) {
+test("the paw prints are few and big, their feet set apart, only under the address's start and fading there (user requests, 28 and 29 November 2026)", () => {
+  // Once 84 prints of a few pixels in one thin band, hardly seen; then all along the address, too full.
+  expect(PAW_PRINTS.length).toBeLessThanOrEqual(12);
+  for (const [k, paw] of PAW_PRINTS.entries()) {
     expect(paw.x).toBeGreaterThan(0);
-    expect(paw.x).toBeLessThan(TRACK_EMS * TRACK_UNITS);
+    expect(paw.x).toBeLessThanOrEqual(TRACK_REACH);
+    if (k > 0) expect(pawStrength(k)).toBeLessThanOrEqual(pawStrength(k - 1));
     expect(paw.y).toBeGreaterThan(0);
     expect(paw.y).toBeLessThan(TRACK_DEPTH * TRACK_UNITS);
   }
   const rows = (big: boolean) => new Set(PAW_PRINTS.filter((p) => p.big === big).map((p) => p.y)).size;
   expect(rows(true)).toBe(2);
   expect(rows(false)).toBe(2);
-  // Quick: the whole track in little more than a second.
-  expect(PINBOARD_BEATS.paws[1] - PINBOARD_BEATS.paws[0]).toBeLessThanOrEqual(1.4);
+  expect(pawStrength(0)).toBe(1);
+  expect(pawStrength(PAW_PRINTS.length - 1)).toBeLessThan(0.6);
 });
 
-test("the address shows each word's capital, the line over it says what the site holds, and the free stamp under it lands and stays", () => {
-  // User request, 28 November 2026: „Alltagshelfer & Lernspiele“ over the address, the stamp under it.
+test("the address shows each word's capital, the line over it says what the site holds, and the free stamp in the corner lands and stays", () => {
+  // User request, 28 November 2026: „Alltagshelfer & Lernspiele“ over the address; 29 November: the stamp small in the corner.
   const scene = read(join(import.meta.dir, "PinboardScene.tsx"));
   const [line, address, stamp] = ['className="vp-line"', 'className="vp-address"', 'className="vp-stamp"'].map((c) => scene.indexOf(c));
   expect(line).toBeGreaterThan(0);
@@ -100,7 +84,6 @@ test("the address shows each word's capital, the line over it says what the site
   }
   const [from, lands] = PINBOARD_BEATS.stamp;
   expect(stampPose(from - 0.01).opacity).toBe(0);
-  expect(from).toBeGreaterThanOrEqual(PINBOARD_BEATS.paws[1]);
   for (let t = lands + 0.2; t <= PINBOARD_SECONDS; t += 0.5) expect(stampPose(t)).toEqual({ opacity: 1, scale: 1 });
 });
 
