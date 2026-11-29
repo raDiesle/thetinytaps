@@ -1,14 +1,13 @@
 import { Suspense, use, useMemo } from "react";
 import type { NextLevel } from "@/components/GameEnd";
-import { GameShell } from "@/components/GameShell";
+import { GameShell, type ModeStart } from "@/components/GameShell";
 import { PageLoading } from "@/components/PageLoading";
-import { Choice } from "@/components/SettingControls";
 import { type TargetLanguage, targetLanguageFor } from "@/content/targetLanguages";
 import { type CommonSettings, useCommonSettings } from "@/lib/common";
 import { canPlayUnfinished } from "@/lib/localTest";
-import { useAppLanguage, useT } from "@/lib/language";
+import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { useStoredSettings } from "@/lib/storage";
-import { entryTitle, entryToldIn, loadPlay, loadStory, STORIES, type StoryEntry } from "./catalog";
+import { entryTitle, entryToldIn, loadPlay, loadStory, STORIES, type StoryEntry, type StorySize } from "./catalog";
 import { ADVENTURE_SETTINGS_KEY, type AdventureStoryId, DEFAULT_ADVENTURE_SETTINGS } from "./settings";
 import { type StoryLength, storyIn, storyOfLength } from "./stories/story";
 import previews from "./vorschau/*.webp?glob";
@@ -19,6 +18,44 @@ import previews from "./vorschau/*.webp?glob";
 const codeFor = (id?: string) => {
   const entry = STORIES.find((s) => s.id === id);
   return Promise.all([loadPlay(), entry && loadStory(entry)]);
+};
+
+/** A length's name on its start slip. */
+const LENGTH_NAMES: Record<StoryLength, EnglishFirst> = {
+  kurz: { en: "Short", de: "Kurz", zh: "短", hi: "छोटी", es: "Corta", ar: "قصيرة", ru: "Короткая" },
+  normal: { en: "Normal", de: "Normal", zh: "普通", hi: "सामान्य", es: "Normal", ar: "عادية", ru: "Обычная" },
+  lang: { en: "Long", de: "Lang", zh: "长", hi: "लंबी", es: "Larga", ar: "طويلة", ru: "Длинная" },
+};
+
+/** The start slip's name where a story has one length only. */
+const START: EnglishFirst = { en: "Start", de: "Starten", zh: "开始", hi: "शुरू करें", es: "Empezar", ar: "ابدؤوا", ru: "Начать" };
+
+/** A version's movement stations on its slip (the steps on the route). */
+const STATIONS: EnglishFirst = {
+  en: "{n} stations",
+  de: "{n} Stationen",
+  zh: "{n}个动作站",
+  hi: "{n} पड़ाव",
+  es: "{n} estaciones",
+  ar: "المحطات: {n}",
+  ru: "Станций: {n}",
+};
+
+/** About how long a version plays, on its slip. */
+const MINUTES: EnglishFirst = {
+  en: "about {m} min",
+  de: "ca. {m} Min.",
+  zh: "约{m}分钟",
+  hi: "लगभग {m} मिनट",
+  es: "unos {m} min",
+  ar: "نحو {m} د",
+  ru: "около {m} мин.",
+};
+
+/** Seconds as minutes to the nearest half, as a grown-up says them: „3½“, „5“. */
+const halfMinutes = (seconds: number) => {
+  const halves = Math.max(1, Math.round(seconds / 30));
+  return `${Math.floor(halves / 2) || ""}${halves % 2 ? "½" : ""}`;
 };
 
 /** The start screen: no options of its own, music and Tapsi's language come from the home page. */
@@ -40,6 +77,18 @@ export function AdventureGame() {
   // The app language, like every game. A story not told in it yet is said in English, or else in the language it was
   // written in – never German words with a Russian voice.
   const language = targetLanguageFor(entryToldIn(chosen, app.id) ? app.id : entryToldIn(chosen, "en") ? "en" : chosen.language);
+  // Each story's start slips, like „Abstillen“'s: Die Schatzinsel one per length, the others one; each telling its
+  // stations and minutes. The card itself starts the length played last.
+  const startsOf = (entry: StoryEntry): ModeStart[] =>
+    entry.sizes.map((size: StorySize) => ({
+      id: size.length ?? "start",
+      label: t(size.length ? LENGTH_NAMES[size.length] : START),
+      size: [t(STATIONS).replace("{n}", String(size.stations)), t(MINUTES).replace("{m}", halfMinutes(size.seconds))],
+      chosen: !size.length || size.length === settings.length,
+      onPick: () => {
+        if (size.length) update({ length: size.length });
+      },
+    }));
 
   return (
     <GameShell
@@ -53,56 +102,10 @@ export function AdventureGame() {
         ar: "مغامرات الحركة",
         ru: "Приключения в движении",
       })}
-      modes={STORIES.map((s) => ({ id: s.id, emoji: s.emoji, title: entryTitle(s, app.id), unfinished: s.unfinished }))}
+      modes={STORIES.map((s) => ({ id: s.id, emoji: s.emoji, title: entryTitle(s, app.id), unfinished: s.unfinished, starts: startsOf(s) }))}
       mode={settings.story}
       onMode={(id) => update({ story: id as AdventureStoryId })}
       prepare={(id) => codeFor(id ?? chosen.id)}
-      level={
-        // Die Schatzinsel comes in three lengths (versions.ts); the other stories have one.
-        <Choice<StoryLength>
-          label={entryTitle(STORIES[0], app.id)}
-          value={settings.length}
-          onChange={(length) => update({ length })}
-          options={[
-            {
-              value: "kurz",
-              label: t({
-                en: "Short · 3½ min",
-                de: "Kurz · 3½ Min.",
-                zh: "短 · 3分半钟",
-                hi: "छोटी · 3½ मिनट",
-                es: "Corta · 3½ min",
-                ar: "قصيرة · ٣٫٥ دقيقة",
-                ru: "Короткая · 3½ мин",
-              }),
-            },
-            {
-              value: "normal",
-              label: t({
-                en: "Normal · 5 min",
-                de: "Normal · 5 Min.",
-                zh: "普通 · 5分钟",
-                hi: "सामान्य · 5 मिनट",
-                es: "Normal · 5 min",
-                ar: "عادية · ٥ دقائق",
-                ru: "Обычная · 5 мин",
-              }),
-            },
-            {
-              value: "lang",
-              label: t({
-                en: "Long · 7 min",
-                de: "Lang · 7 Min.",
-                zh: "长 · 7分钟",
-                hi: "लंबी · 7 मिनट",
-                es: "Larga · 7 min",
-                ar: "طويلة · ٧ دقائق",
-                ru: "Длинная · 7 мин",
-              }),
-            },
-          ]}
-        />
-      }
     >
       {/* The paper with the paw track while the player's or the story's code still loads – never a dark screen. */}
       <Suspense fallback={<PageLoading />}>

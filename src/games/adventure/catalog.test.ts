@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { STORIES } from "./catalog";
 import { CLOUD_TRIP } from "./stories/cloudTrip";
 import { FIRE_RESCUE } from "./stories/fireRescue";
-import { firstLanguage, type Story } from "./stories/story";
+import { firstLanguage, STORY_LENGTHS, type Story, storyOfLength } from "./stories/story";
+import { storyTimes } from "./three/player";
 import { TREASURE_ISLAND } from "./stories/treasureIsland";
 
 // The start screen loads neither three.js nor a story (code review R-P11, November 2026: its chunk was 1.17 MB, fetched
@@ -36,6 +37,22 @@ describe("Bewegungsabenteuer's start screen stays small", () => {
       expect(entry.title, entry.id).toBe(story.sequence.title);
       expect(entry.language, entry.id).toBe(firstLanguage(story));
       expect(entry.translations, entry.id).toBe(story.translations);
+    }
+  });
+
+  test("each start slip tells its version's stations and seconds", () => {
+    for (const entry of STORIES) {
+      const story = stories[entry.id];
+      // A story with versions has a slip for each length, in the order offered; one without has one slip.
+      expect(
+        entry.sizes.map((size) => size.length),
+        entry.id,
+      ).toEqual(story.versions ? STORY_LENGTHS : [undefined]);
+      for (const size of entry.sizes) {
+        const played = size.length ? storyOfLength(story, size.length) : story;
+        expect(size.stations, `${entry.id} ${size.length}`).toBe(played.sequence.steps.length);
+        expect(size.seconds, `${entry.id} ${size.length}`).toBe(Math.round(storyTimes(played).total));
+      }
     }
   });
 

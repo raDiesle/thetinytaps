@@ -71,9 +71,11 @@ parts change exactly with the brushing steps, a finale on the end screen.
   (look round, carry, peek in corners, the floor shows, nearly done), never of blocks, cars or teddies
   (`src/content/songDrafts.test.ts`). The same for any helper whose things differ from home to home.
 - **A timer song is built of one-minute blocks**: a chorus singing the minutes left, a verse, an instrumental break.
-  Only the start and the last verse know where in the run they are, so a shorter timer plays the start and then the
-  last blocks – one song covers 1 to 5 minutes, never a song per length. Drafts wait on `/management/lieder/`
-  (`src/content/songDrafts.ts`); the user picks one there before it is made.
+  The tidying song runs 5 or 10 minutes and no other length, each version a Suno song of its own played from start to
+  end: 5 minutes fast, 10 minutes calmer, sharing their start, the chorus's first lines and the end so the child knows
+  them as one song (user decision, 29 November 2026: „nur ein Aufräumlied, das 5 oder 10 Minuten geht“). Never more
+  lengths or a song per length. Ten minutes take „Extend“ on Suno (at most 8 in one go). Drafts wait on
+  `/management/lieder/` (`src/content/songDrafts.ts`); the user picks one there before it is made.
 - Suno usually adds a part and an ending (pause + final chord): useful as a finale
   for the end screen.
 - **Download WAV** (best for cutting and converting), otherwise MP3.

@@ -1,7 +1,7 @@
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { type LazyPart, lazyPart } from "@/lib/lazyPart";
 import type { AdventureStoryId } from "./settings";
-import type { Story, StoryTranslation } from "./stories/story";
+import type { Story, StoryLength, StoryTranslation } from "./stories/story";
 import { TRANSLATIONS as CLOUD_TRIP_TRANSLATIONS } from "./stories/cloudTrip/translations";
 import { TRANSLATIONS as FIRE_RESCUE_TRANSLATIONS } from "./stories/fireRescue/translations";
 import { TRANSLATIONS as TREASURE_ISLAND_TRANSLATIONS } from "./stories/treasureIsland/translations";
@@ -11,6 +11,19 @@ import { TRANSLATIONS as TREASURE_ISLAND_TRANSLATIONS } from "./stories/treasure
 // table of contents fetched ahead for one card (code review R-P11, November 2026). What the start screen, the address
 // and „Weiter“ need before a story is loaded – its id, emoji, title and languages – stands here; `catalog.test.ts`
 // checks it against the stories themselves and that nothing here or in AdventureGame.tsx imports them statically.
+
+/**
+ * A version of a story as its start slip tells it (user request, 29 November 2026: like „Abstillen“'s slips, with its
+ * time and its stations): `catalog.test.ts` checks the numbers against the story played.
+ */
+export interface StorySize {
+  /** Which length it is, where the story comes in several (`Story.versions`); left out where it has one. */
+  length?: StoryLength;
+  /** Its movement stations: the steps on the route along the picture's left edge. */
+  stations: number;
+  /** How long it plays, opening included (`storyTimes`), in whole seconds. */
+  seconds: number;
+}
 
 /** A story as the start screen knows it before its code is loaded. */
 export interface StoryEntry {
@@ -22,6 +35,8 @@ export interface StoryEntry {
   language: TargetLanguageId;
   /** Its translations, the same table the story carries (filled as the app's language chunk arrives). */
   translations?: Partial<Record<TargetLanguageId, StoryTranslation>>;
+  /** Its versions, in the order the start slips offer them (`STORY_LENGTHS`), or its one length. */
+  sizes: StorySize[];
   /** Still being built: „in Bearbeitung“, and it starts only where unfinished games may be tested. */
   unfinished?: true;
   /** Loads the story's own chunk. */
@@ -36,6 +51,11 @@ export const STORIES: StoryEntry[] = [
     title: "Die Schatzinsel",
     language: "de",
     translations: TREASURE_ISLAND_TRANSLATIONS,
+    sizes: [
+      { length: "kurz", stations: 12, seconds: 209 },
+      { length: "normal", stations: 16, seconds: 285 },
+      { length: "lang", stations: 22, seconds: 417 },
+    ],
     load: () => import("./stories/treasureIsland").then((m) => m.TREASURE_ISLAND),
   },
   // Still being built (user decision, November 2026): tested on localhost only.
@@ -45,6 +65,7 @@ export const STORIES: StoryEntry[] = [
     title: "Die Wolkenreise",
     language: "de",
     translations: CLOUD_TRIP_TRANSLATIONS,
+    sizes: [{ stations: 11, seconds: 198 }],
     load: () => import("./stories/cloudTrip").then((m) => m.CLOUD_TRIP),
   },
   // Tapsi rides Robo, a hover robot, so it never has to walk (user idea, November 2026); being built, English first.
@@ -54,6 +75,7 @@ export const STORIES: StoryEntry[] = [
     title: "Fire Rescue",
     language: "en",
     translations: FIRE_RESCUE_TRANSLATIONS,
+    sizes: [{ stations: 8, seconds: 164 }],
     unfinished: true,
     load: () => import("./stories/fireRescue").then((m) => m.FIRE_RESCUE),
   },
