@@ -1074,7 +1074,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   copy gets ids of its own (`ownIds`, its `url(#…)` and `href` following them): with the page's ids each stood twice in
   the document, and Zähne putzen's face, clipped by one of them, vanished but for its eyes and mouth (user feedback,
   November 2026, reported twice; `bookTravel.test.ts`). A picture as big as the screen is cut to its frame by CSS
-  (`clip-path: inset(…)`), not by an svg `<clipPath>` found by its id. Every face of the flying book that must
+  (`clip-path: inset(…)`), not by an svg `<clipPath>` found by its id. The copy keeps the screen's size in px from the
+  moment it is made (`copyScreen`), never `100vw`/`100vh`: laid out in a box of another size its svgs grow with the box
+  while the HTML layers on them keep their px, and on a phone (`100vh` without the browser's bar, fullscreen starting
+  mid-flight) Zähne putzen's eyes lay beside the face until the real page came (user feedback, November 2026, reported
+  several times; `bookTravel.test.ts`). To see such a thing, change the window's size while the book flies, not only
+  its first frame. Every face of the flying book that must
   hide while turned away is hidden by an opacity step at the moment it stands edge on (`face`, `halfwayAt`), never by
   `backface-visibility` or depth alone: WebKit (Safari) honours neither inside the turning cover, and the left page's
   print lay over the cover, mirrored and dark, all the way out of the shelf (November 2026). Check a change to the flight
