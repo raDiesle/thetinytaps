@@ -1203,13 +1203,10 @@
 /*
  * A picture book stands out from the rest: at the board's front edge, before the books spine out, its top tipped
  * forwards a little as one does to take a book out – so it shows it is there to be taken (user feedback, October
- * 2026). A mouse over it tips it further out. Where its board is full in its width with room above (a computer), it
- * stands taller than `BOOK_ASPECT` makes it, up to `PICTURE_TALL` and as high as it can still be taken out (`TAKE_OUT`
- * of its compartment, `--ch`; user request, 29 November 2026).
+ * 2026). A mouse over it tips it further out.
  */
 .shelf-row > .shelf-book {
   flex: none;
-  height: max(var(--bh), min(var(--ch, var(--bh)) * 0.9, var(--bh) * var(--picture-tall, 1)));
   transform-origin: 50% 100%;
   transform: translateZ(calc(var(--d) * 0.17)) rotateX(-7deg);
   transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.2);

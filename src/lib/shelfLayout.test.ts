@@ -220,8 +220,7 @@ describe("the bookshelf", () => {
   });
 
   // The toy's poster stands on the picture books' board (user request, 24 November 2026), and every picture book is as big
-  // as that board allows: so the toy is small (`TOY_SPAN`), and the picture books keep most of their size beside it – and
-  // grow in height into the room above them (`PICTURE_TALL`).
+  // as that board allows: so the toy is small (`TOY_SPAN`), and the picture books keep most of their size beside it.
   test.each(ROOMS)("the toy's poster leaves the picture books at least 85 %% (upright) or 80 %% (wide) of their size, in a %i × %i room", (width, height) => {
     const sizes = (spans: number[]) => {
       const plan = planShelf(width, height, spans, OPTIONS(height));
@@ -359,14 +358,14 @@ test("the rail of a group's sign leaves a toy among its books out", () => {
   expect(toy.width).toBeCloseTo(all.width - toyWidth);
 });
 
-// On a computer the picture books' board is full in its width with room above them: they grow taller there, their
-// square cover picture keeping its shape, and the poster is wider (user request, 29 November 2026). Its name is printed
-// like the books' titles, never in red of its own (same request).
-test("the picture books grow into the room above them, and the poster's name is set like theirs", () => {
+// The picture books keep their shape on every screen: grown taller into the room above them on a computer, they looked
+// odd (user feedback, 29 November 2026). The poster is wider on a wide shelf, and its name is printed like the books'
+// titles, never in a red of its own (user request, 29 November 2026).
+test("the picture books keep their shape, and the poster's name is set like theirs", () => {
   const css = ["bookshelf.css", "bookshelf-books.css"].map((file) => readFileSync(new URL(`../styles/${file}`, import.meta.url), "utf8")).join("\n");
   const rule = (selector: string) => css.match(new RegExp(`\\n${selector.replace(/[.>]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
-  expect(rule(".shelf-row > .shelf-book")).toContain("var(--picture-tall");
-  expect(rule(".shelf-book-picture")).toContain("max-height: 100cqw");
+  expect(rule(".shelf-row > .shelf-book")).not.toContain("height");
+  expect(css).toMatch(/\n\.shelf-book \{[^}]*height: var\(--bh\);/);
   expect(rule(".shelf-row > .shelf-toy")).toContain("var(--toy-span");
   expect(WIDE_TOY_SPAN).toBeGreaterThan(TOY_SPAN);
   const poster = rule(".shelf-poster-title");

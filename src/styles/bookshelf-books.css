@@ -222,11 +222,6 @@
   place-items: center;
   width: 100%;
   min-height: 0;
-  /* Never taller than wide: on a book grown taller (`--picture-tall`) the square cover picture would lose its sides
-     (`cqw` is the cover's width inside its padding, the picture's own). What is left stays round it, between the title
-     and the line for grown-ups. */
-  max-height: 100cqw;
-  margin-block: auto;
   overflow: hidden;
   border: 2px solid #fffaf0;
   border-radius: 5px;

@@ -4,7 +4,10 @@
  * big it all is. A pure function of the room's size, so it can be checked.
  */
 
-/** A picture book's width for its height: a little taller than wide. */
+/**
+ * A picture book's width for its height: a little taller than wide – on every screen, also where its board leaves room
+ * above it (user feedback, 29 November 2026: grown taller into that room on a computer, they looked odd, too high).
+ */
 export const BOOK_ASPECT = 0.82;
 
 /** The biggest a book gets, also on a huge screen: a real shelf's books, not posters. */
@@ -27,14 +30,6 @@ export const TAKE_OUT = 0.9;
 export const DAILY_TALL = 1.4;
 
 /**
- * How much taller than `BOOK_ASPECT` makes them the picture books may stand where their compartment has the room
- * (`--picture-tall` in bookshelf.css): on a wide screen their board is full in its width with a third of its height
- * empty above them, so they grow in height instead (user request, 29 November 2026: „am PC die Bücher unten höher, da
- * ist mehr Platz“). Never more, or they look like narrow notebooks; their square cover picture keeps its shape.
- */
-export const PICTURE_TALL = 1.3;
-
-/**
  * The things for grown-ups in the shelf's compartments (RoomOptions): the stickers of the child's figure (`figure`) are
  * stuck on the inner side of a compartment's right wall, the others stand on a board.
  */
@@ -52,8 +47,8 @@ export const TOY_SPAN = 0.6;
 /**
  * The toy's width on a wide shelf (a computer, a tablet or phone on its side), where the poster's size is bound by its
  * width while its compartment stood half empty above it (user request, 29 November 2026: „Plakat größer, weil noch
- * Platz ist“): as wide as a book's place, the picture books keep at least 80 % of their width and grow in height into
- * the room above them instead (`PICTURE_TALL`), and the poster still stands lower than they.
+ * Platz ist“): as wide as a book's place, the picture books keep at least 80 % of their size beside it, and the poster
+ * still stands lower than they.
  */
 export const WIDE_TOY_SPAN = 1;
 

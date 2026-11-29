@@ -1062,9 +1062,8 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   The picture books are as big as the shelf allows (`TAKE_OUT`, little room above them, user feedback, October 2026) –
   each board's books as big as its own width and height allow (`ShelfCell.bh`, set as the compartment's `--bh`), never
   all as small as the full board of the everyday helpers makes its books (on a tablet the picture books below were
-  half the size they could be, user feedback, November 2026), and where their board is full in its width with room
-  above them (a computer), they stand taller, up to `PICTURE_TALL`, their square cover picture keeping its shape (user
-  request, 29 November 2026: „am PC die Bücher unten höher, da ist mehr Platz“) – and
+  half the size they could be, user feedback, November 2026) – always in their shape (`BOOK_ASPECT`), never taller to
+  fill room above them: grown taller on a computer they looked odd (user feedback, 29 November 2026) – and
   show that they are there to be taken: they stand at the board's front edge, before the books spine out, their tops
   tipped forwards as a hand takes a book out, with a warm glow round the cover; a mouse over one tips it further out.
   A tap on a book takes it out (`takeOutBook`, `bookTravel.ts`): it comes off its board, into the middle, its cover swings open
