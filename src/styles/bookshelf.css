@@ -37,10 +37,10 @@
 
 .room-scene {
   /* The wall round the shelf, and above it the room for the sign with the app's name, hanging on its chains above the
-   * shelf: the name's two lines (Logo, Papa Fox and his child on „Grow“ in the lower one) and the board round them. */
+   * shelf: the name's three lines (Papa Fox and his child on „Grow“ in the lowest) and the board round them. */
   --side: max(10px, 1.5vw);
-  --sign: clamp(1.5rem, min(9vh, 6.4vw), 5rem);
-  --top: calc(var(--sign) * 2.65 + 16px);
+  --sign: clamp(1.1rem, min(6.5vh, 4.8vw), 3.6rem);
+  --top: calc(var(--sign) * 3.25 + 16px);
   --floor: clamp(14px, 5vh, 44px);
   position: relative;
   height: 100dvh;
@@ -534,7 +534,8 @@
   z-index: 1;
   left: 50%;
   translate: -50% 0;
-  padding: 0.12em 1em calc(var(--sign) * 0.2);
+  /* Snug round the name: the paw tracks under it may touch the frame (user request, 29 November 2026). */
+  padding: calc(var(--sign) * 0.06) calc(var(--sign) * 0.35) calc(var(--sign) * 0.14);
   border: clamp(4px, 0.9vh, 8px) solid #9a6a40;
   border-radius: 10px 10px 4px 4px;
   background: linear-gradient(#ffffff80, #0000 30%, #0000 80%, #a0784a26), var(--paper-grain, none), #fbf3df;
@@ -660,7 +661,8 @@
  * screen's bottom right on an upright screen too, never in its top compartment (user feedback, November 2026).
  */
 .shelf-offline {
-  --hang: calc(var(--legs, 46px) * 0.2);
+  /* Close under the shelf where its legs are short (a phone), so it stays clear of the Impressum on the floor below. */
+  --hang: max(0px, calc(var(--legs, 46px) * 0.4 - 15px));
   position: absolute;
   top: calc(100% + var(--hang));
   right: calc(var(--post) * 1.35);
@@ -866,15 +868,35 @@
 
 .room .shelf .shelf-sign .logo {
   flex-wrap: nowrap;
+  align-items: stretch;
   margin: 0;
   font-size: var(--sign);
   line-height: 0.95;
   white-space: nowrap;
 }
 
-/* Exactly two lines on the sign, never a word of a line broken off onto a third (it was, above an upright shelf). */
+/*
+ * On the sign the name stands in three lines, a little staircase: „Little“ over „Steps“ at the left, „to Grow“ under them
+ * at the right, and Papa Fox with his child, rising from the o of „Grow“, sit right of „Steps“ – never over its letters
+ * (user decision, 29 November 2026: in two lines they covered „St“, and the sign was wide). The room for them is kept in
+ * the name's own letters (`--foxes-room`: the w after the o and the foxes' width), not by moving a line by a fixed amount,
+ * since a phone without Georgia sets the name in a wider serif. No line is ever broken further.
+ */
 .room .shelf .shelf-sign .logo-line {
   flex-wrap: nowrap;
+}
+
+.room .shelf .shelf-sign .logo-line:first-child {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.room .shelf .shelf-sign .logo-line:first-child > .logo-word:last-child {
+  margin-right: var(--foxes-room, 1.95em);
+}
+
+.room .shelf .shelf-sign .logo-line:last-child {
+  justify-content: flex-end;
 }
 
 /*

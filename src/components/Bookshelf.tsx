@@ -200,25 +200,29 @@ const DAILY_SPAN = (() => {
 const SPINE_COLOURS = ["#5e4f44", "#475057", "#685e4b", "#515647", "#594c51", "#464750", "#645649", "#4d5450", "#5c574d", "#504a43"];
 
 /**
- * The sign with the app's name hanging in front of a wide shelf: its letters' size for the room's height, and its
- * board's width and height in those (the name's two lines, the sign's padding and frame). The board measures 6.6 by 2.36
- * of them in the page: a wider guess takes the books' room beside it (November 2026).
+ * The sign with the app's name hanging in front of a wide shelf: its letters' size for the room's height (at most
+ * `SIGN_MAX` px), and its board's width and height in those (the name's three lines, the sign's padding and frame). The
+ * board measures about 5.85 by 3.4 of them in the page: a wider guess takes the books' room beside it (November 2026).
+ * Smaller since the name has three lines (user request, 29 November 2026: the sign took the top books' room).
  */
-const SIGN_SIZE = 0.078;
-const SIGN_EMS = 7.2;
-const SIGN_BOARD = 2.4;
+const SIGN_SIZE = 0.06;
+const SIGN_MAX = 40;
+const SIGN_EMS = 5.9;
+const SIGN_BOARD = 3.4;
 /**
- * How far the foxes on its o rise above its board, in its letters' size: none since the name has two lines, where they
- * sit on „Grow“ in the lower one, under the board's top edge.
+ * How far the foxes on its o rise above its board, in its letters' size: none, they sit on „Grow“ in the lowest line
+ * and rise beside „Steps“, under the board's top edge.
  */
 const SIGN_FOXES = 0;
 
 /**
  * The least height of the shelf's legs, for the room's: the bottom's middle where browsers note how to leave
  * fullscreen; and in px, so the sign „Offline spielen“ hanging between them under the globe can be read and tapped.
+ * Short on a phone, where the books need every px (user request, 29 November 2026: 46 px of legs left the top books
+ * small); the sign hangs closer under the shelf there (`--hang`), clear of the Impressum.
  */
 const LEGS = 0.1;
-const MIN_LEGS = 46;
+const MIN_LEGS = 34;
 
 /** The eye's distance from the shelf and its height on it, as share of the shelf's (`perspective` in bookshelf.css). */
 const EYE = 1300;
@@ -289,7 +293,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
       const inputs = `${width}×${height}${upright ? " upright" : ""}`;
       if (inputs === planned) return;
       planned = inputs;
-      const sign = Math.min(64, Math.max(20, height * SIGN_SIZE));
+      const sign = Math.min(SIGN_MAX, Math.max(17, height * SIGN_SIZE));
       const options = {
         upright,
         sign: { width: sign * SIGN_EMS, height: sign * SIGN_BOARD, rise: sign * SIGN_FOXES },
@@ -485,13 +489,13 @@ function DailyGroup({
             </span>
             <span className="shelf-carving-words" ref={sentence}>
               {t({
-                de: "Der erste gemeinsame Schritt ins Digitale – mit Lernspielen und kleinen Helfern für den Tag.",
-                ru: "Первый шаг в цифровой мир вместе – развивающие игры и помощники на каждый день.",
-                en: "The first step into the digital world, taken together – with learning games and little helpers for the day.",
-                zh: "一起迈向数字世界的第一步——有益智游戏，也有日常小帮手。",
-                hi: "डिजिटल दुनिया में साथ मिलकर पहला क़दम – सीखने वाले खेलों और दिन भर के छोटे मददगारों के साथ।",
-                es: "El primer paso juntos al mundo digital, con juegos para aprender y pequeños ayudantes para el día.",
-                ar: "الخطوة الأولى معًا إلى العالم الرقمي – مع ألعاب تعليمية ومساعدين صغار لكل يوم.",
+                de: "Der erste gemeinsame Schritt ins Digitale.",
+                ru: "Первый общий шаг в цифровой мир.",
+                en: "The first step into the digital world, together.",
+                zh: "一起迈向数字世界的第一步。",
+                hi: "डिजिटल दुनिया में साथ मिलकर पहला क़दम।",
+                es: "El primer paso juntos al mundo digital.",
+                ar: "الخطوة الأولى معًا إلى العالم الرقمي.",
               })}
             </span>
             <RoomNotes />
