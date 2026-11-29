@@ -240,8 +240,8 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   picture there, which took a fifth of a phone's height from the teeth. `jaw.test.ts` and `controls.test.ts` check.
 - That strip runs the screen's whole height, from the top to the bottom (user request, 28 November 2026: starting under
   the ✕'s corner it looked short): its paper begins at the top with the same gap (`--teeth-gap`) as at the picture's
-  left and bottom edges, the ✕'s corner lies on its top left, and pause and „Von vorn“ stand at its very top, the
-  first stepped right of the corner's drawn fold (user request, 28 November 2026: one gap under the corner they took
+  left and bottom edges, the ✕'s corner lies on its top left, and pause stands at its very top, in the strip's right
+  column, clear of the corner's drawn fold (user request, 28 November 2026: one gap under the corner it took
   the bars' height) – all measured inside the book's paper margin (`--frame`),
   never from the screen's edge, and never capped in height (user feedback, November 2026: on tablets and phones it stood
   off the edge, its left side under the paper margin and short of the bottom). On the left it lies at the paper margin
@@ -251,8 +251,10 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   phases; user request, 28 November 2026): each phase outside the brushing is at least as tall as its symbol and grows
   with one share of the free height, while the brushing's frame first keeps its seven steps' room (`--step` each) and
   then grows with ten shares – so on a phone the phases stay at their symbol's height and a step is still big enough to
-  tap, though no longer as long as its time against the phases' (user feedback, November 2026: they were 8 px; held upright the steps take twelve shares to a phase's two). The time and ⚙️ share
-  the strip's last row as the two buttons share its first: each in a row of its own, the steps shrank to 4 px on a phone
+  tap, though no longer as long as its time against the phases' (user feedback, November 2026: they were 8 px; held upright the steps take twelve shares to a phase's two). ⚙️ and the time share
+  the strip's last row, ⚙️ on the left and the time on the right under pause, so pause and the time it runs stand in
+  one column and ⚙️ apart for the grown-up (user request, 29 November 2026; upright, the strip runs pause, bar, ⚙️,
+  time): each in a row of its own, the steps shrank to 4 px on a phone
   once the lion became a phase. A class a bar's tile carries (its phase, `eat`, `lion` …) is never a scene's own class
   too: the lion scene's root `.lion` laid the lion tile over the sweets' (`lion.test.ts`). `controls.test.ts` checks.
 - What the child should see stays still long enough to be seen (at least two beats, 1.07 s) before it moves on, and no longer: a pause with nothing new is cut (user feedback, November 2026, on the story and the sink); nothing whizzes across.
@@ -276,7 +278,7 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   new symbol not painted yet leaves its place empty (`BarSymbol`) or gets a drawn stand-in in the painted set's manner
   until it comes. Tapping and
   dragging on the bar reads only its `.teeth-segment`s.
-- The controls are drawn signs (`ControlIcon`), never emoji (⏸️ ▶️ looked poor, user feedback, November 2026), and each says what it does at a glance: „Von vorn“ is a ring with a real arrowhead turning round (a bent hook didn't look like an arrow, user feedback, November 2026); the time before brushing shows where the brushing time does, as the first part of the progress bar with its own clock, never in a corner of its own.
+- The controls are drawn signs (`ControlIcon`), never emoji (⏸️ ▶️ looked poor, user feedback, November 2026), and each says what it does at a glance. The strip has pause and ⚙️ and no button to start the brushing again (user request, 29 November 2026: taken out – a tap on the bar's first groove starts it from the beginning, and Space at the end); never add one back, nor more buttons than these two (`controls.test.ts`); the time before brushing shows where the brushing time does, as the first part of the progress bar with its own clock, never in a corner of its own.
 - A tap or drag on the progress bar lands at the start of a section – a part of the prelude, a step, or the end – never at the
   very second under the finger (`sectionStart`, user feedback, November 2026; `seekBar.test.ts`). The sections are the
   bar's grooves as they are seen (`sectionStarts`), never parts hidden inside one: a tap low on the sweets' groove once
