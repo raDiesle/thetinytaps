@@ -25,9 +25,15 @@ never grown into its neighbours. Below 520 px of height (a phone on its side) th
 be too small even side by side, and ⏮ ⏭ still jump. The dancer's box bottom right reaches down to the time pill's line,
 since nothing lies under it any more.
 
-The start screen picks the story (`settings.story`, the modes are the sequences' titles). Die Schatzinsel comes in three lengths (user request,
-November 2026), picked in the row above the cards (`settings.length`, „Kurz · 3½ Min.“, „Normal · 5 Min.“ – the
-default –, „Lang · 7 Min.“; `Story.versions`, `storyOfLength` in `stories/story.ts`): the long one is the whole story;
+The start screen picks the story (`settings.story`, the modes are the sequences' titles). Under every story's card
+stand start slips like „Abstillen“'s (user request, 29 November 2026; `GameMode.starts` in `GameShell`, styled in
+`book.css`, their room under the picture `STARTS_ROOM` in `fitGrid.ts`): its name, then small its movement stations
+(the steps on the route) and about how many minutes it plays, to the half minute – one slip „Starten“ for a story of
+one length, one per length for Die Schatzinsel. The numbers stand in the catalog (`StoryEntry.sizes`), since the start
+screen loads no story, and `catalog.test.ts` checks them against the stories played: a story or step changed changes
+them. A slip starts its version; the card itself starts the length played last, whose slip is coloured. Die Schatzinsel comes in three lengths (user request,
+November 2026: `settings.length`, „Kurz“, „Normal“ – the default –, „Lang“; `Story.versions`, `storyOfLength` in
+`stories/story.ts`), never chosen in a row of their own above the cards again: the long one is the whole story;
 `stories/treasureIsland/versions.ts` plans the others as the same story with steps left out (`PLANS`: which steps, the
 travel before each, where the treasure stands). Neither shorter one has the star boxes; the normal one ends after the
 monkeys' coconuts, the short one also leaves out the crank (the gate stands open) and the coconuts' second and third

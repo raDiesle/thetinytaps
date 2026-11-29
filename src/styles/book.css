@@ -1733,6 +1733,103 @@
   display: none;
 }
 
+/*
+ * Start slips under a picture card (`GameMode.starts`, Bewegungsabenteuer's lengths): paper slips like „Abstillen“'s
+ * (`.cb-story-start`), each its name and, small, what it holds. The cell keeps `--starts-room` under the picture for
+ * them (`STARTS_ROOM` in `fitGrid.ts`); they grow into what the cell leaves under the picture (a wide screen's cards
+ * are as wide as they can be, with room to spare below) and shrink with its width, so a row of three fits.
+ */
+:root .mode-has-starts {
+  --starts-room: 62px;
+  /* The picture's width in its cell, here so the slips can reckon with it too (resolved in the li's children, its cqw). */
+  --starts-pic: min(calc(100cqw - 4px), calc((100cqh - 4px - var(--starts-room)) * 1.5));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+:root .game-list.fit.picture-list .mode-has-starts > .game-card {
+  --pic-w: var(--starts-pic);
+}
+
+:root .mode-starts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px min(10px, 2cqw);
+  padding-top: 6px;
+}
+
+:root .mode-start {
+  --slip: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.3em 0.75em 0.35em;
+  border: 2px solid var(--ink);
+  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
+  background: var(--paper-grain, none), var(--paper);
+  box-shadow:
+    0 2px 0 #3d304559,
+    0 4px 8px -4px #5a3c1f73;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--slip);
+  line-height: 1.1;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* A slip is about 3.9 of its letters tall: as big as the room under the picture allows, never wider than a third of the cell. */
+:root .game-list.fit .mode-start {
+  --slip: clamp(8px, min(4.2cqw, (100cqh - var(--starts-pic) / 1.5 - 16px) / 3.9), 17px);
+}
+
+:root .mode-start[data-chosen] {
+  background: var(--paper-grain, none), color-mix(in srgb, var(--accent, #e8834a) 70%, var(--paper));
+}
+
+:root .mode-start + .mode-start {
+  rotate: 1.2deg;
+}
+
+:root .mode-start:nth-child(3) {
+  rotate: -0.8deg;
+}
+
+:root .mode-start:active {
+  translate: 0 2px;
+  box-shadow: none;
+}
+
+:root .mode-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:root .mode-start-label {
+  font-size: 1.15em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+:root .mode-start-size {
+  font-size: 0.78em;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  :root .mode-has-starts {
+    --starts-room: 46px;
+  }
+
+  :root .mode-starts {
+    gap: 4px min(8px, 2cqw);
+    padding-top: 4px;
+  }
+}
+
 /* A phone's scrolling list (when not all fit): the same cards, several side by side. */
 @media (max-width: 599.98px), (max-height: 599.98px) {
   :root .game-list:not(.fit) .game-card.picture-card {

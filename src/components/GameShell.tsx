@@ -34,6 +34,23 @@ export { useEndShown, useInnerBack, useLeaveGame, useLeavesToShelf } from "@/com
 export { useLevelOnScreen } from "@/components/gameLevelAddress";
 export { useCountsPlaytime } from "@/components/playtimeUi";
 
+/**
+ * A slip under a mode's picture card that starts it in one of its versions, telling what it holds (user request, 29
+ * November 2026: Bewegungsabenteuer's lengths „like Abstillen“, each with its time and its stations – `StoryChoice`'s
+ * start slips).
+ */
+export interface ModeStart {
+  id: string;
+  /** Its name on the slip („Short“). */
+  label: string;
+  /** Small lines under the name for grown-ups („12 stations“, „about 3½ min“). */
+  size: string[];
+  /** The version a tap on the card itself starts, marked like `StoryChoice`'s first slip. */
+  chosen?: boolean;
+  /** Picks this version before the mode starts. */
+  onPick: () => void;
+}
+
 /** One way to play a game, picked on its start screen with a big card. */
 export interface GameMode {
   id: string;
@@ -57,6 +74,8 @@ export interface GameMode {
    * `UNLOCK_HOLD_MS`, a way only the grown-up who makes the app knows, which starts it with no sign (`unlockUnfinished`).
    */
   unfinished?: true;
+  /** Slips under its picture card, one per version to start it in (`ModeStart`); the card itself starts the chosen one. */
+  starts?: ModeStart[];
 }
 
 /** How much wider than tall a card that is a picture (`GameMode.art`) looks best: about a screen's shape. */
@@ -198,6 +217,7 @@ export function GameShell({
     // Cards that are a picture come about as wide as a screen, the shape of the picture; cards with a preview picture
     // above their name get the biggest pictures.
     modes?.some((m) => m.art) ? ART_ASPECT : modes?.some((m) => previews?.[`${m.id}.webp`]) ? PICTURE_CARDS : undefined,
+    modes?.some((m) => m.starts),
   );
   // The background song runs on from the menus into the game (BackgroundMusic), until the play time is over.
   useNoBackgroundMusic(playing && playtime.goodNight);
@@ -337,10 +357,40 @@ export function GameShell({
   /** „in Bearbeitung“ on a card still being built (`GameMode.unfinished`). */
   const unfinishedBadge = <span className="badge">{t(UNFINISHED_LABEL)}</span>;
 
+  /** A mode's start slips under its card; greyed out with it where it can't be played. */
+  const starts = (m: GameMode, disabled: boolean) =>
+    m.starts && (
+      <span className="mode-starts">
+        {m.starts.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className="mode-start"
+            data-tap
+            data-chosen={s.chosen || undefined}
+            disabled={disabled}
+            aria-label={`${m.title}, ${s.label}: ${s.size.join(", ")}`}
+            onPointerDown={() => void prepare?.(m.id).catch(() => undefined)}
+            onClick={() => {
+              s.onPick();
+              pick(m.id);
+            }}
+          >
+            <span className="mode-start-label">{s.label}</span>
+            {s.size.map((line) => (
+              <span key={line} className="mode-start-size">
+                {line}
+              </span>
+            ))}
+          </button>
+        ))}
+      </span>
+    );
+
   /** One mode's card; one still being built stands greyed out where it can't be tested. */
   const card = (m: GameMode) =>
     m.unfinished && !canPlayUnfinished() ? (
-      <li key={m.id}>
+      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined}>
         <div
           className={`game-card mode-card disabled${pictureCard(previews?.[`${m.id}.webp`])}`}
           role="button"
@@ -358,9 +408,10 @@ export function GameShell({
           <span className="game-title">{m.title}</span>
           {unfinishedBadge}
         </div>
+        {starts(m, true)}
       </li>
     ) : (
-      <li key={m.id}>
+      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined}>
         <button
           type="button"
           className={`game-card mode-card${m.art ? " mode-art-card" : pictureCard(previews?.[`${m.id}.webp`])}`}
@@ -390,6 +441,7 @@ export function GameShell({
                 </span>
               )}
         </button>
+        {starts(m, false)}
       </li>
     );
 

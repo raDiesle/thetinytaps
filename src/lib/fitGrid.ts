@@ -40,6 +40,13 @@ export const TABLET_SCREEN = 1050;
 const PICTURE_EDGE = 4;
 /** `bestFit`'s shape for cards with a preview picture, their name lying across its foot. */
 export const PICTURE_CARDS = "picture";
+/**
+ * The room under a picture card for its start slips (`GameMode.starts`: Bewegungsabenteuer's lengths, each with its
+ * stations and minutes, like „Abstillen“'s slips): the cell is that much taller than the picture. Matches
+ * `--starts-room` on `.mode-has-starts` in `book.css`.
+ */
+export const STARTS_ROOM = 62;
+export const STARTS_ROOM_PHONE = 46;
 
 /**
  * How wide a picture comes out in a card of this width and height (see `PICTURE_CARDS`): the whole card, its name lies
@@ -133,8 +140,12 @@ export function bestFit(
   groups?: number[],
   shape?: number | typeof PICTURE_CARDS,
   bigScreen = true,
+  starts = false,
 ): Fit | null {
-  if (shape === PICTURE_CARDS) return bestPictureFit(count, width, height, phone, groups, bigScreen ? MAX_PICTURE_ROW : Infinity);
+  if (shape === PICTURE_CARDS) {
+    const below = starts ? (phone ? STARTS_ROOM_PHONE : STARTS_ROOM) : 0;
+    return bestPictureFit(count, width, height, phone, groups, bigScreen ? MAX_PICTURE_ROW : Infinity, below);
+  }
   const aspect = shape;
   const minRow = phone ? MIN_ROW_PHONE : MIN_ROW;
   const minWidth = phone ? MIN_WIDTH_PHONE : aspect ? MIN_PICTURE_WIDTH : MIN_WIDTH;
@@ -165,8 +176,11 @@ export function bestFit(
  */
 const EMPTY_CELLS_GAIN = 1.1;
 
-/** The grid of `bestFit` for cards with a preview picture: the one with the widest pictures. */
-function bestPictureFit(count: number, width: number, height: number, phone: boolean, groups: number[] | undefined, maxRow: number): Fit | null {
+/**
+ * The grid of `bestFit` for cards with a preview picture: the one with the widest pictures. `below` is the room each
+ * card keeps under its picture for its start slips, taken from the row before the picture is sized.
+ */
+function bestPictureFit(count: number, width: number, height: number, phone: boolean, groups: number[] | undefined, maxRow: number, below: number): Fit | null {
   const gap = gapFor(phone, PICTURE_CARDS);
   let best: Fit | null = null;
   let bestScore = 0;
@@ -176,8 +190,8 @@ function bestPictureFit(count: number, width: number, height: number, phone: boo
       const rows = lines.reduce((a, b) => a + b, 0);
       const labels = groups ? lines.length * ((phone ? LABEL_PHONE : LABEL) + gap) : 0;
       const cardWidth = (width - (columns - 1) * gap) / columns;
-      const row = Math.min((height - labels - (rows - 1) * gap) / rows, maxRow);
-      const size = pictureWidth(cardWidth, row);
+      const row = Math.min((height - labels - (rows - 1) * gap) / rows, maxRow + below);
+      const size = pictureWidth(cardWidth, row - below);
       if (size < (phone ? MIN_PICTURE_PHONE : MIN_PICTURE)) continue;
       // A bigger picture wins, a grid leaving cells empty only when clearly bigger, and of two alike (within a pixel)
       // the one with fewer empty cells.
@@ -255,9 +269,10 @@ function roomFor(part: HTMLElement, page: HTMLElement) {
  * With `groups` (the sizes of runs of cards that belong together, in order) each group is kept in one rectangle
  * with its name above it: `places` gives each group's place in the grid. Cards that are a picture (`GameMode.art`) pass
  * its `aspect`, so they come as wide as the picture; cards with a preview picture pass
- * `PICTURE_CARDS`, and their names are shrunk alike to stand in one line (`fitNames`).
+ * `PICTURE_CARDS`, and their names are shrunk alike to stand in one line (`fitNames`); `starts` keeps room under each
+ * picture card for its start slips (`STARTS_ROOM`).
  */
-export function useFitGrid(count: number, groups?: number[], shape?: number | typeof PICTURE_CARDS) {
+export function useFitGrid(count: number, groups?: number[], shape?: number | typeof PICTURE_CARDS, starts = false) {
   // Kept as state, so a menu shown again (e.g. after playing) is measured anew.
   const [list, setList] = useState<HTMLUListElement | null>(null);
   const [fit, setFit] = useState<Fit | null>(null);
@@ -270,7 +285,7 @@ export function useFitGrid(count: number, groups?: number[], shape?: number | ty
       if (page.querySelector(":is(.panel-button, .panel-icon)[aria-expanded='true']")) return;
       const phone = isPhone();
       const big = Math.min(window.innerWidth, window.innerHeight) >= TABLET_SCREEN;
-      const next = bestFit(count, list.clientWidth, roomFor(list, page), phone, groups, shape, big);
+      const next = bestFit(count, list.clientWidth, roomFor(list, page), phone, groups, shape, big, starts);
       setFit((prev) => (prev?.columns === next?.columns && prev?.row === next?.row && prev?.reserve === next?.reserve ? prev : next));
     };
     measure();
@@ -282,7 +297,7 @@ export function useFitGrid(count: number, groups?: number[], shape?: number | ty
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [list, count, groups?.join(), shape]);
+  }, [list, count, groups?.join(), shape, starts]);
 
   // The names follow the cards' size: measured again after every new grid, when the list's width changes, and once
   // the font has come.
