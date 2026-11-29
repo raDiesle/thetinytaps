@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { SOUND_QUEUE } from "@/content/soundQueue";
 import { describe, expect, test } from "bun:test";
 import { APP_LANGUAGES } from "@/lib/language";
+import { recordingName } from "@/lib/voiceName";
 import { LION_CALLS, PRELUDE_TEXTS } from "./lines";
 import { ROAR_VIEW, STEPS } from "./steps";
 import { PRELUDE, preludeTiles } from "./TeethPlay";
@@ -72,8 +73,10 @@ describe("the lion and roaring with it before the song", () => {
 
   test("one part, shorter than the two it was, with both roaring in each of three rounds", () => {
     expect(LION_MS).toBeCloseTo(LION_BEATS * BEAT, 3);
-    // The lion's and the roaring's parts were 48 beats together (user feedback, November 2026: too long).
-    expect(LION_BEATS).toBeLessThanOrEqual(38);
+    // The lion's and the roaring's parts were 48 beats together (user feedback, November 2026: too long), and the one
+    // part 37; it grew to 50 so every recorded call ends before its roar (user decision, 29 November 2026) – only the
+    // still time between the rounds, never more.
+    expect(LION_BEATS).toBeLessThanOrEqual(50);
     expect(PRELUDE.lion.ms).toBeCloseTo(LION_MS, 3);
     expect(ROAR_CUES.map((c) => Math.round(c.at / BEAT))).toEqual(ROUNDS.map((r) => r.roar));
     for (const cue of ROAR_CUES) {
@@ -99,6 +102,24 @@ describe("the lion and roaring with it before the song", () => {
     const play = readFileSync("src/games/teeth/TeethPlay.tsx", "utf8");
     expect(play).toContain("CALL_MS.map((at, k) => ({ at, play: () => say(spokenIn(LION_CALLS[k], language), true) }))");
     expect(play).toContain('before === "lion" ? [...ROAR_CUES, ...lionCalls]');
+  });
+
+  test("every call's recording ends before its roar, in every app language, the first after the part's own line", () => {
+    // The voice records at 32 kbit/s (`mp3_22050_32` in scripts/elevenlabs-voice.mjs), so a file's bytes tell its length
+    // (a little over it, with its tags). The calls once had 4 beats, and the voice still spoke as the lion roared
+    // (29 November 2026): a line about a roar never sounds together with it (root CLAUDE.md).
+    const seconds = (text: string | undefined, language: string) => {
+      if (!text) return 0;
+      const file = `src/games/teeth/stimme/${language === "de" ? "" : `${language}/`}${recordingName(text, language)}.mp3`;
+      return existsSync(file) ? (statSync(file).size * 8) / 32000 : 0;
+    };
+    for (const language of APP_LANGUAGES) {
+      const intro = seconds(PRELUDE_TEXTS.lion.cue?.[language], language);
+      const calls = LION_CALLS.map((call) => seconds(call[language], language));
+      // The first call is queued after the part's line, which begins with the part.
+      expect({ language, first: intro + calls[0] <= (ROUNDS[0].roar * BEAT) / 1000 }).toEqual({ language, first: true });
+      for (const [k, call] of calls.entries()) expect({ language, k, fits: call <= (CALL_BEATS * BEAT) / 1000 }).toEqual({ language, k, fits: true });
+    }
   });
 
   test("each roar is a recording of its own from ElevenLabs, made or waiting in the sound queue, and loaded before the prelude", () => {
