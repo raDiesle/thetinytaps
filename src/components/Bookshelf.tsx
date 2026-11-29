@@ -94,6 +94,12 @@ const DAILY_SPINE = 0.38;
 const CALENDAR_SPINES = 3;
 
 /**
+ * How wide the ring calendar may grow, in its height (`--wide` in bookshelf-books.css): wider it looked too wide
+ * (user request, 27 November 2026).
+ */
+const CALENDAR_WIDE = 0.95;
+
+/**
  * The room a book leaning left needs at its foot where it rests against the tied books upright left of it, in picture
  * books' widths: without it the book leant into them and hid half its name (the book „Abstillen“, November 2026).
  */
@@ -156,12 +162,19 @@ for (const entry of SHELF) {
 }
 
 /**
+ * The everyday helpers in the order they stand: the ring calendar first, at the board's far left under the app's name,
+ * and the books right of it (user request, 29 November 2026: the calendar, the shelf's eye-catcher, stood at the right
+ * wall, where the eye comes last).
+ */
+const inShelfOrder = (books: ShelfBook[]) => [...books.filter((b) => b.calendar), ...books.filter((b) => !b.calendar)];
+
+/**
  * How wide the books spine out stand together, in picture books' widths: each book's and each tied volume's width, the
  * room between them (`DAILY_GAP`) and at the foot of a book leaning against the tied books. A new everyday helper widens
  * it, never squeezes the rest.
  */
 const DAILY_SPAN = (() => {
-  const books = PLACES.find((place) => place[0].colour) ?? [];
+  const books = inShelfOrder(PLACES.find((place) => place[0].colour) ?? []);
   const spines = books.reduce((n, book) => n + (book.volumes?.length ?? (book.calendar ? CALENDAR_SPINES : 1)), 0);
   const upright = (book?: ShelfBook) => Boolean(book?.volumes || book?.calendar);
   const leaning = books.filter((book, i) => !upright(book) && upright(books[i - 1])).length;
@@ -400,8 +413,9 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
  * The books of a category whose games stand apart, spines out side by side, marked as one group by a library's label
  * with its name clipped on the board's edge under them (chosen from four drafts, user decision, November 2026). A game
  * with several parts stands as its books tied together with a red ribbon (`BookBundle`), or as one ring-bound calendar
- * (`ShelfCalendar`): the Belohnungstafel's, right of Aufs Töpfchen, glowing brightest, so it is what the eye finds first.
- * They begin the top board at its far left, a little apart from each other (`DAILY_GAP`).
+ * (`ShelfCalendar`): the Belohnungstafel's, glowing brightest, so it is what the eye finds first – first on the board at
+ * its far left, under the app's name, the books right of it (`inShelfOrder`). They begin the top board at its far left,
+ * a little apart from each other (`DAILY_GAP`).
  */
 function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
@@ -410,7 +424,7 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
   return (
     <span className="shelf-daily-row" style={{ "--span": DAILY_SPAN, "--lean-room": LEAN_ROOM } as CSSProperties}>
       <span className="shelf-daily-books">
-        {books.map((book) =>
+        {inShelfOrder(books).map((book) =>
           book.calendar ? (
             <ShelfCalendar key={book.id} book={book} onClick={take(book)} />
           ) : book.volumes ? (
@@ -455,9 +469,8 @@ function BookBundle({ volumes, take }: { volumes: ShelfBook[]; take: (book: Shel
  * titles, with a gear: two of the Tagesplan's pictures side by side and as big as the page allows on a sunny and a
  * sky-blue band filling the page, a small star at the middle of each picture's foot, and „Morning“ and „Afternoon“ small
  * in the middle between the two stars (user requests, 27 November 2026) – no reward, no plain white page (user request, 26 November 2026: small pictures on white paper with the reward
- * looked boring). Last on its board, it stands at the right wall, turned to face left into the room, its stand touching
- * the wall and its front page clear of the post
- * (user request, 27 November 2026). One tap takes it out and opens the Zeitplan in
+ * looked boring). First on its board, under the app's name, it stands at the left wall, turned to face right into the
+ * room, its stand touching the wall and its front page clear of the post (user requests, 27 and 29 November 2026). One tap takes it out and opens the Zeitplan in
  * its editor, whose quick access reaches the other two parts. Its page is the cover that swings open as it flies
  * (`.shelf-book-cover`, bookTravel.ts; the tent's other parts stay behind). Still, like everything on the shelf, and
  * glowing as the shelf's eye-catcher.
@@ -465,24 +478,36 @@ function BookBundle({ volumes, take }: { volumes: ShelfBook[]; take: (book: Shel
 function ShelfCalendar({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
   const link = useRef<HTMLAnchorElement>(null);
-  // Turned to face left, its stand swings out to the right by as much as the shelf's perspective makes of it, which
-  // differs with every screen: so the room before the right wall is measured in the page, until the stand's right edge
-  // meets the wall's inner face (`WALL_TOUCH`) – touching it, never cut off by the post (user request, 27 November 2026).
-  // Measured again when the compartment changes size.
+  // Turned to face right, its stand swings out to the left by as much as the shelf's perspective makes of it, which
+  // differs with every screen: so the room before the left wall is measured in the page, until the stand's left edge
+  // meets the wall's inner face (`WALL_TOUCH`) – touching it, never cut off by the post (user requests, 27 and 29
+  // November 2026). Standing under the app's name, it is also kept low enough that „mehr …“ under the name lies clear
+  // of its top (`--calendar-h`; on a phone it covered the rings). Measured again when the compartment changes size.
   useLayoutEffect(() => {
     const calendar = link.current;
     const cell = calendar?.closest<HTMLElement>(".shelf-cell");
-    const wall = cell?.querySelector<HTMLElement>(".shelf-wall.right");
+    const wall = cell?.querySelector<HTMLElement>(".shelf-wall.left");
     const stand = calendar?.querySelector<HTMLElement>(".shelf-calendar-stand");
+    const more = calendar?.closest(".shelf")?.querySelector<HTMLElement>(".shelf-sign-more");
     if (!calendar || !cell || !wall || !stand) return;
     const fit = () => {
-      // A few steps, since the room taken from the right moves the calendar's page and so its perspective too.
+      calendar.style.removeProperty("--calendar-h");
+      if (more) {
+        const scale = cell.getBoundingClientRect().width / cell.offsetWidth || 1;
+        const slip = more.getBoundingClientRect();
+        const top = stand.getBoundingClientRect();
+        const over = (slip.bottom + 4 * scale - top.top) / scale;
+        if (over > 0 && slip.right > top.left && slip.left < top.right) {
+          calendar.style.setProperty("--calendar-h", `${calendar.offsetHeight - over}px`);
+        }
+      }
+      // A few steps, since the room taken from the left moves the calendar's page and so its perspective too.
       for (let step = 0; step < 3; step++) {
         const scale = cell.getBoundingClientRect().width / cell.offsetWidth || 1;
         const face = wall.getBoundingClientRect();
-        const over = (stand.getBoundingClientRect().right - (face.left + face.width * WALL_TOUCH)) / scale;
+        const over = (face.right - face.width * WALL_TOUCH - stand.getBoundingClientRect().left) / scale;
         if (Math.abs(over) < 0.5) break;
-        const room = parseFloat(getComputedStyle(calendar).marginRight) || 0;
+        const room = parseFloat(getComputedStyle(calendar).marginLeft) || 0;
         calendar.style.setProperty("--wall-room", `${Math.max(0, room + over)}px`);
       }
     };
@@ -559,7 +584,7 @@ const CALENDAR_PARTS: { id: string; name: EnglishFirst; cards: string[] }[] = [
 ];
 
 /**
- * Where on the right wall's inner face, seen from the room, the calendar's stand ends: as a share of the face's width
+ * Where on the left wall's inner face, seen from the room, the calendar's stand ends: as a share of the face's width
  * from its back edge, so the stand, a little behind the page, meets the wall instead of going into it.
  */
 const WALL_TOUCH = 0.3;
@@ -749,18 +774,16 @@ function Compartment({
       <span className="shelf-cell-ceiling" />
       <span className="shelf-cell-floor" />
       {ends && (
-        <div className="shelf-row" data-leads={leads || undefined} style={ends.fills ? ({ "--grow": `${ends.grow}px` } as CSSProperties) : undefined}>
+        <div className="shelf-row" data-leads={leads || undefined} style={ends.grow ? ({ "--grow": `${ends.grow}px` } as CSSProperties) : undefined}>
           <span className="shelf-end">
             {ends.stack > 0 && stackLeft && <Stack seed={seed} />}
             <Spines count={stackLeft ? ends.left - ends.stack : ends.left} seed={seed} />
           </span>
           {children}
-          {!ends.fills && (
-            <span className="shelf-end">
-              <Spines count={stackLeft ? ends.right : ends.right - ends.stack} seed={seed + 3} />
-              {ends.stack > 0 && !stackLeft && <Stack seed={seed + 1} />}
-            </span>
-          )}
+          <span className="shelf-end">
+            <Spines count={stackLeft ? ends.right : ends.right - ends.stack} seed={seed + 3} />
+            {ends.stack > 0 && !stackLeft && <Stack seed={seed + 1} />}
+          </span>
         </div>
       )}
       {label && cell.books && <GroupSign name={t(label)} board style={groupWidth(cell, bh, spans)} />}
@@ -817,26 +840,26 @@ function BooksLight({ cell, bh, spans, leads }: { cell: ShelfCell; bh: number; s
 /**
  * How many books stand spine out at each end of a compartment of picture books, and whether a stack lies there too:
  * what the room beside the books leaves, the books standing together in the middle with `BOOK_GAP` round each – or,
- * where the everyday helpers begin the board at its far left (`leads`), all of it at the right end – or, where
- * the ring calendar ends that board, none: it grows by that room (`grow`, `--grow`) up to the right wall.
+ * where the everyday helpers begin the board at its far left (`leads`), all of it at the right end. The ring calendar
+ * first among them grows by the room it may still take (`grow`, `--grow`: up to `CALENDAR_WIDE` of its height and the
+ * room before the left wall), and only what is left goes to books filling the shelf.
  */
 function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean) {
   const n = cell.books?.length ?? 0;
   const span = (cell.books ?? []).reduce((sum, b) => sum + spans[b], 0);
-  const free = cell.w - span * bh * BOOK_ASPECT - (n + 1) * BOOK_GAP * bh - 4;
-  // The everyday helpers alone on their board end with the ring calendar: it takes all the room up to the right wall –
-  // the gap before the right end too, which is left out (`fills`) –, so none is given to books only filling the shelf
-  // (user request, 27 November 2026).
-  if (leads && n === 1 && PLACES[cell.books?.[0] ?? 0].at(-1)?.calendar) {
-    return { left: 0, right: 0, stack: 0, grow: Math.max(0, free + BOOK_GAP * bh), fills: true };
-  }
+  const room = cell.w - span * bh * BOOK_ASPECT - (n + 1) * BOOK_GAP * bh - 4;
+  const calendar = leads && PLACES[cell.books?.[0] ?? 0].some((b) => b.calendar);
+  // The calendar's height as `.shelf-daily-books` sets it (`--sh`), and so its widest, against the three spines' width it has.
+  const tall = Math.min(cell.h * 0.9, bh * DAILY_TALL) * 0.97;
+  const grow = calendar ? Math.max(0, Math.min(room, tall * (CALENDAR_WIDE + 0.12) - CALENDAR_SPINES * DAILY_SPINE * bh * BOOK_ASPECT)) : 0;
+  const free = room - grow;
   const end = leads ? 0 : free / 2;
   // The widest spine's room, so that they never reach past the wall.
   const spine = bh * 0.17 + 1;
-  const count = (room: number) => Math.max(0, Math.min(24, Math.floor(room / spine)));
+  const count = (space: number) => Math.max(0, Math.min(24, Math.floor(space / spine)));
   // A stack takes the room of this many spines, where there is room for it.
   const stack = free - end >= bh * 0.6 ? Math.ceil((bh * 0.62) / spine) : 0;
-  return { left: count(end), right: count(free - end), stack, grow: 0, fills: false };
+  return { left: count(end), right: count(free - end), stack, grow };
 }
 
 /** A few books standing with their spines out, only to fill the shelf: their colours and heights from `seed`. */

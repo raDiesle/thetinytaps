@@ -651,20 +651,22 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   Tied, they are one block: pressed close and standing upright – never leaning, which looked unnatural for tied books –
   and one ribbon runs round all of them with its bow in their middle – never a band on each book, which looked like
   three small ribbons (user feedback, November 2026). The Belohnungstafel's three parts („Zeitplan“, „Belohnungstafel“,
-  „Wie lange warten?“) no longer stand as such books but as **one ring-bound calendar** right of Aufs Töpfchen
-  (`Game.calendar`, `ShelfCalendar`, user request, 26 November 2026), as wide as the three books were
-  (`CALENDAR_SPINES`), last on the board and standing at its right wall: the board's room is given to it
-  (`endsFor`'s `fills`, `--grow`), never to books only filling the shelf, yet it is no wider than its height allows
-  (`--wide`, user request, 27 November 2026: grown to the wall it was too wide) and pushed to the right
-  (`margin-left: auto`). It stands on the board as a desk calendar does, a tent: its pages lean back from the board's
-  front onto a cardboard stand a little bigger than them, the two meeting in the rings like an upside-down V, turned
-  clearly with its right side forwards (`--turn` about -32°, brought forward by `--forward` so its left edge stays out
-  of the back wall), so from the board's right end it faces left into the room – never out towards the wall (`--tilt`,
-  `--turn`, `--ridge`; user requests, 26 and 27 November 2026: it should look 3D and stand). Its stand behind touches
-  the right wall while its front page stays clear of the post – never cut off by it: how far the turned stand swings out
-  depends on each screen's perspective, so `ShelfCalendar` measures the room before the wall in the page
-  (`--wall-room`, `WALL_TOUCH`), never a fixed margin – within the compartment's depth (`--d`) and with its foot on the
-  board, so look at it at 844×390, 1024×768, 1280×720 and 1920×1080 after changing them. Its page is never plain white:
+  „Wie lange warten?“) no longer stand as such books but as **one ring-bound calendar** (`Game.calendar`,
+  `ShelfCalendar`, user request, 26 November 2026), first on the board at its far left, right under the app's name,
+  the everyday helpers' books right of it (`inShelfOrder`; user request, 29 November 2026: at the right wall the
+  shelf's eye-catcher stood where the eye comes last), as wide as the three books were (`CALENDAR_SPINES`) and grown by
+  the room it may still take (`endsFor`'s `grow`, `--grow`), yet no wider than its height allows (`--wide`,
+  `CALENDAR_WIDE`, user request, 27 November 2026: grown to the wall it was too wide) – what the board has left goes to
+  books spine out at its right end. It stands on the board as a desk calendar does, a tent: its pages lean back from
+  the board's front onto a cardboard stand a little bigger than them, the two meeting in the rings like an upside-down
+  V, turned clearly with its left side forwards (`--turn` about 32°, brought forward by `--forward` so its right edge
+  stays out of the back wall), so from the board's left end it faces right into the room – never out towards the wall
+  (`--tilt`, `--turn`, `--ridge`; user requests, 26 and 27 November 2026: it should look 3D and stand). Its stand
+  behind touches the left wall while its front page stays clear of the post – never cut off by it: how far the turned
+  stand swings out depends on each screen's perspective, so `ShelfCalendar` measures the room before the wall in the
+  page (`--wall-room`, `WALL_TOUCH`), never a fixed margin – within the compartment's depth (`--d`) and with its foot
+  on the board, and it stands low enough that „mehr …“ under the name lies clear of its rings (`--calendar-h`, measured
+  there too), so look at it at 844×390, 1024×768, 1280×720 and 1920×1080 after changing them. Its page is never plain white:
   a red band under the rings with the name „Zeitplan & Belohnungstafel“ set as the picture books' titles are – the same
   letters, weight and size, on two balanced lines, never a small line of its own style (`.shelf-calendar-title`) – and
   a gear beside it (`CALENDAR_TITLE`, `CalendarGear`), then a sunny and a sky-blue band filling the page with only a
@@ -694,7 +696,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   it grew and got the rail, user feedback, November 2026), and the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
   them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a
-  book on the board below (measure it at 844×390, where it comes closest). No words are carved into the back panel any more (user request, 29 November 2026: „Für Groß & Klein“ and its sentence took the books' room, on every screen): the shelf says nothing in words but the name on its sign and the groups' signs, and the way to the texts for grown-ups is the little sign „mehr …“ hanging from the name's sign (see below; `content.test.ts` fails on any `shelf-carving` left). Every picture book's cover shows a picture painted for its
+  book on the board below (measure it at 844×390, where it comes closest). No words are carved into the back panel any more (user request, 29 November 2026: „Für Groß & Klein“ and its sentence took the books' room, on every screen): the shelf says nothing in words but the name on its sign and the groups' signs, and the way to the texts for grown-ups is the small link „mehr …“ under the name's sign (see below; `content.test.ts` fails on any `shelf-carving` left). Every picture book's cover shows a picture painted for its
   book (`src/components/bilder/cover-<category>.webp`, made with `/bild-erzeugen`, user decision, October 2026), never
   emojis: a new category gets one with it (`content.test.ts` checks).
 - No menu level more than needed: a book with one game opens that game directly (`categoryHref`, checked
@@ -782,7 +784,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   menu has no „Über das Spiel“ (user decision, October 2026: „wir brauchen keine Infos im Menü“). When a menu fits on one screen, the free room goes around its cards (or „Los geht’s!“, `data-spread`) –
   never everything bunched in the middle; `useFitGrid` leaves that room out when it sizes the cards. What only grown-ups need below the cards (the words
   for search engines) waits below the first screen (`data-below-fold`), never fixed over it – except on the bookshelf, the
-  home page, which never scrolls (user feedback, October 2026): there it opens from „mehr …“, the little sign hanging under the name's sign
+  home page, which never scrolls (user feedback, October 2026): there it opens from „mehr …“, the small link right under the name's sign
   (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`), „✉️ Feedback“ in its
   bottom left (an envelope, never a speech bubble, which looked like a chat), which opens a few words from us before the mail button (`RoomFeedback`; never the bare address, whose tap
   went straight to writing a mail, user request, November 2026). On a phone the home
@@ -1087,7 +1089,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   wide, user request, 25 November 2026), and narrower still on a phone (`PHONE_SIDE_SHARE`, below 600 px high: user
   request, 26 November 2026 – the perspective may cut a little off its left side, which shows the room's depth better). The texts that stood below
   the shelf – what the app is (the page's words for search engines, `SeoWords`) and „Ein paar Worte von uns“
-  (`ParentsNote`) – open together from „mehr …“, a little paper sign hanging on two short chains under the right end of the name's sign, where grown-ups already read (a little
+  (`ParentsNote`) – open together from „mehr …“, a small link right under the left end of the name's sign, where grown-ups already read – underlined in a link's blue with an arrow, on a slip of the sign's paper, so it is plainly a link and reads over the books (user request, 29 November 2026: hanging as a second sign under the name's right end it was too big and not seen as a link; a little
   „i“ book in the shelf was replaced by it, user feedback, November 2026); their text stays in the page unseen while
   closed (`MenuButton keep`) so search engines read it (`RoomNotes`). Installing the app and the offline copy are not
   among those texts, where grown-ups didn't find them, but behind a little sign „Offline spielen“ hanging on two short
@@ -1101,7 +1103,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   the plan lets the name's sign hang deeper where the foxes on its o would leave the screen (`Sign.rise`) – and
   stands on four legs at its corners, two in front and two behind them, never one in the middle (`--legs`, user
   feedback, November 2026), short ones on a phone, where the books need the room (`MIN_LEGS`, user request, 29 November 2026), leaving the bottom's middle to the floor, and the app's name is a painted sign hanging
-  in front of the shelf at its very top left, in one line, starting at the far left over the left post (`signAt`, `SIGN_INSET`, `SIGN_TOP` in `shelfLayout.ts`; standing on the floor at the bottom left it was taken out, user feedback, November 2026) – low, never as tall as two or three lines, and it may cover the tops of the first helpers' books under it: the plan keeps no room on the board for it, so every px goes to the books (user request, 29 November 2026: the sign over carved words, then in three lines, looked odd and took their room; `shelfLayout.test.ts`). The foxes on its o stay on the screen (`Sign.rise`), and the plan takes the sign's measured width and height (`SIGN_EMS`, `SIGN_BOARD`), never a wide guess. „mehr …“ hangs from it as a second, smaller sign (`.shelf-sign-more`, `RoomNotes`), never words of its own on the board. The everyday helpers stand apart from each other, with clear room between their spines (`DAILY_GAP`; user request, 29 November 2026: pressed together they looked crowded), and the books spine out fill only the board's right end (`data-leads`). On an upright screen the sign hangs above the shelf, never touching it, with „mehr …“ under it clear of the shelf's top. A new option becomes such a thing in the shelf too (`SHELF_THINGS`); their
+  in front of the shelf at its very top left, in one line, starting at the far left over the left post (`signAt`, `SIGN_INSET`, `SIGN_TOP` in `shelfLayout.ts`; standing on the floor at the bottom left it was taken out, user feedback, November 2026) – low, never as tall as two or three lines, and it may cover the tops of the first helpers' books under it: the plan keeps no room on the board for it, so every px goes to the books (user request, 29 November 2026: the sign over carved words, then in three lines, looked odd and took their room; `shelfLayout.test.ts`). The foxes on its o stay on the screen (`Sign.rise`), and the plan takes the sign's measured width and height (`SIGN_EMS`, `SIGN_BOARD`), never a wide guess. „mehr …“ stands small under its left end as a link (`.shelf-sign-more`, `RoomNotes`), never a second sign nor words of its own on the board. The everyday helpers stand apart from each other, with clear room between their spines (`DAILY_GAP`; user request, 29 November 2026: pressed together they looked crowded), and the books spine out fill only the board's right end (`data-leads`). On an upright screen the sign hangs above the shelf, never touching it, with „mehr …“ under it clear of the shelf's top. A new option becomes such a thing in the shelf too (`SHELF_THINGS`); their
   menus open outside the shelf's 3D (`MenuButton` portals them), since a transform would hold them in. The wall's picture (`bilder/buch-cover.webp`,
   only where there is room beside the shelf) shows one family of each mascot: a fox parent with a fox child and a bear parent
   with a bear child, one of the children a boy and one a girl – never a third grown-up or a child too many (user

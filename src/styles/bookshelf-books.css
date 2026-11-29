@@ -325,7 +325,7 @@
   /* A little apart, each a book of its own (`DAILY_GAP`, user request, 29 November 2026). */
   gap: calc(var(--bh) * 0.82 * var(--daily-gap, 0.04));
   align-items: flex-end;
-  /* With the room the ring calendar at its right end grows by up to the wall (`--grow`, `endsFor`). */
+  /* With the room the ring calendar at its left end grows by (`--grow`, `endsFor`). */
   width: calc(var(--bh) * 0.82 * var(--span) + var(--grow, 0px));
   height: 100%;
 }
@@ -495,13 +495,13 @@
 .shelf-calendar {
   --tilt: 10deg;
   /*
-   * Turned a little, its right side forwards, so it faces left into the room from the board's right end, as a desk
-   * calendar at the right of a desk faces whoever sits there (user request, 27 November 2026: turned the other way it
-   * looked out of the shelf); the stand shows at its right as the V's other leg – further, the tent reached through
-   * the compartment's back wall (`--d`) or its foot over the board's edge.
+   * Turned a little, its left side forwards, so it faces right into the room from the board's left end under the app's
+   * name, as a desk calendar at the left of a desk faces whoever sits there (user requests, 27 and 29 November 2026:
+   * turned the other way it looked out of the shelf); the stand shows at its left as the V's other leg – further, the
+   * tent reached through the compartment's back wall (`--d`) or its foot over the board's edge.
    */
-  --turn: -32deg;
-  /* Brought forward on the board, so turned its left side keeps clear of the back wall (at 1920×1080 it went through). */
+  --turn: 32deg;
+  /* Brought forward on the board, so turned its right side keeps clear of the back wall (at 1920×1080 it went through). */
   --forward: calc(var(--sh) * 0.1);
   /* How far the tent reaches back on the board: twice its pages' height times sin(--tilt). */
   --tent: calc(var(--sh) * 0.97 * 0.35);
@@ -510,23 +510,16 @@
   position: relative;
   display: block;
   /*
-   * As wide as three books, and the room up to the wall on top of that (`--grow`), the books left of it keeping theirs –
-   * but never wider than `--wide` of its height (user request, 27 November 2026: grown to the wall it was too wide): what
-   * is left stays free left of it (`margin-left: auto`), and it keeps standing at the board's right end.
+   * As wide as three books, and the room it may still take on top of that (`--grow`, `endsFor`), the books right of it
+   * keeping theirs – but never wider than `--wide` of its height (`CALENDAR_WIDE`; user request, 27 November 2026: grown
+   * to the wall it was too wide): what is left of the board goes to books filling it at its right end.
    */
   --wide: 0.95;
   flex: var(--spines) 1 var(--grow, 0px);
   min-width: 0;
-  max-width: calc(var(--sh) * 0.97 * var(--wide));
-  margin-left: auto;
-  /*
-   * Room before the right wall: turned, its stand behind swings out to the right, so this much keeps it just touching
-   * the wall while the page in front stays clear of it – never cut off by the post (user request, 27 November 2026).
-   * How much that is depends on the shelf's perspective, so `ShelfCalendar` measures it in the page (`--wall-room`);
-   * this is only its first guess. Look at it at 844×390, 1024×768, 1280×720 and 1920×1080 after changing `--turn`.
-   */
-  margin-right: var(--wall-room, calc(var(--sh) * 0.12));
-  height: calc(var(--sh) * 0.97);
+  max-width: calc(var(--calendar-h, var(--sh) * 0.97) * var(--wide));
+  /* Lower where „mehr …“ under the app's name would lie over its top (`--calendar-h`, measured by `ShelfCalendar`). */
+  height: var(--calendar-h, calc(var(--sh) * 0.97));
   color: var(--ink);
   text-decoration: none;
   transform-style: preserve-3d;
@@ -538,6 +531,16 @@
 
 .shelf-calendar[data-away] {
   visibility: hidden;
+}
+
+/*
+ * Room before the left wall: turned, its stand behind swings out to the left, so this much keeps it just touching the
+ * wall while the page in front stays clear of it – never cut off by the post (user requests, 27 and 29 November 2026).
+ * How much that is depends on the shelf's perspective, so `ShelfCalendar` measures it in the page (`--wall-room`); this
+ * is only its first guess. Look at it at 844×390, 1024×768, 1280×720 and 1920×1080 after changing `--turn`.
+ */
+.shelf-daily-books > .shelf-calendar {
+  margin-left: var(--wall-room, calc(var(--sh) * 0.12));
 }
 
 .shelf-daily-books > .shelf-calendar + .shelf-daily {

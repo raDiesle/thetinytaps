@@ -817,55 +817,53 @@
 }
 
 /*
- * „mehr …“ (RoomNotes), a little sign of the same painted board hanging on two short chains under the name's right end:
- * it opens the texts for grown-ups (user request, 29 November 2026: the words carved before the everyday helpers, which
- * ended with it, were taken out).
+ * „mehr …“ (RoomNotes), small right under the name's left end: it opens the texts for grown-ups. It looks like a link –
+ * underlined in the ink-blue of links, with an arrow – on a slip of the sign's paper, so it reads over the books below
+ * (user request, 29 November 2026: hanging as a second sign under the name's right end it was too big and not seen as
+ * a link).
  */
 .shelf-sign-more {
   position: absolute;
-  top: calc(100% + var(--sign) * 0.22);
-  right: 9%;
-}
-
-.shelf-sign-more::before,
-.shelf-sign-more::after {
-  content: "";
-  position: absolute;
-  bottom: calc(100% - 3px);
-  left: 22%;
-  width: calc(var(--sign) * 0.14);
-  height: calc(var(--sign) * 0.22 + 10px);
-  background:
-    center bottom / 100% auto repeat-y
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Crect x='3.9' y='6' width='2.2' height='10.5' rx='1.1' fill='%235c4632'/%3E%3Cellipse cx='5' cy='4' rx='3.6' ry='3.4' fill='none' stroke='%23866548' stroke-width='1.7'/%3E%3C/svg%3E");
-  translate: -50% 0;
-  pointer-events: none;
-}
-
-.shelf-sign-more::after {
-  right: 22%;
-  left: auto;
-  translate: 50% 0;
+  top: calc(100% + 2px);
+  left: 0;
 }
 
 .shelf-sign-more .room-thing {
   position: relative;
   z-index: 1;
-  padding: calc(var(--sign) * 0.08) calc(var(--sign) * 0.4) calc(var(--sign) * 0.12);
-  border: clamp(3px, 0.6vh, 5px) solid #9a6a40;
-  border-radius: 6px 6px 4px 4px;
-  background: linear-gradient(#ffffff80, #0000 30%, #0000 80%, #a0784a26), var(--paper-grain, none), #fbf3df;
-  color: var(--ink);
+  padding: 1px calc(var(--sign) * 0.22) 2px;
+  border-radius: 4px;
+  background: #fbf3dfe6;
+  color: #1f5f9e;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: max(11px, calc(var(--sign) * 0.5));
+  font-size: max(10px, calc(var(--sign) * 0.36));
   font-style: italic;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.2;
   white-space: nowrap;
-  box-shadow:
-    inset 0 0 0 1px #00000024,
-    4px 3px 7px #3a261447;
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.08em);
+  text-underline-offset: 0.18em;
+  box-shadow: 1px 1px 3px #3a261440;
+  cursor: pointer;
   pointer-events: auto;
+}
+
+.shelf-sign-more .room-thing::after {
+  content: " →";
+  display: inline-block;
+  margin-inline-start: 0.25em;
+  text-decoration: none;
+}
+
+:root[lang="ar"] .shelf-sign-more .room-thing::after {
+  content: " ←";
+}
+
+@media (hover: hover) {
+  .shelf-sign-more .room-thing:hover {
+    color: #123f6e;
+  }
 }
 
 /*

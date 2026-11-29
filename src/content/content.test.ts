@@ -442,7 +442,7 @@ describe("the app's name", () => {
   // In two or three lines the sign over the shelf stood tall and looked odd (user request, 29 November 2026): the name
   // stands in one line, never broken, on a sign hanging at the shelf's far left, and „mehr …“ hangs from it on a little
   // sign of its own – no words are carved beside the everyday helpers any more.
-  test("the title stands in one line on its sign at the shelf's far left, „mehr …“ hanging from it, no carved words", () => {
+  test("the title stands in one line on its sign at the shelf's far left, „mehr …“ a small link under its left end, no carved words", () => {
     expect(LOGO_WORDS.join(" ")).toBe(SITE_NAME);
     expect(LOGO_WORDS.at(-1)).toContain("o");
     const logo = readFileSync("src/components/Logo.tsx", "utf8");
@@ -455,6 +455,9 @@ describe("the app's name", () => {
     expect(rule(".shelf-sign")).not.toContain("translate");
     const shelf = readFileSync("src/components/Bookshelf.tsx", "utf8");
     expect(shelf).toMatch(/<Logo secretProps=\{secretProps\} \/>\s*<div className="shelf-sign-more">\s*<RoomNotes \/>/);
+    // „mehr …“ looks like a link: small, underlined, at the sign's left end (user request, 29 November 2026).
+    expect(rule(".shelf-sign-more")).toContain("left: 0;");
+    expect(rule(".shelf-sign-more .room-thing")).toContain("text-decoration: underline");
     const books = readFileSync("src/styles/bookshelf-books.css", "utf8");
     for (const text of [shelf, css, books]) expect(text).not.toContain("shelf-carving");
   });
