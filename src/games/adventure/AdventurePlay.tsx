@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import type { TargetLanguage, TargetLanguageId } from "@/content/targetLanguages";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
@@ -11,10 +11,13 @@ import { spaced } from "@/lib/spacing";
 import { screenTap } from "@/lib/tapGuard";
 import { useWakeLock } from "@/lib/wakeLock";
 import { clock } from "./clock";
+import { routeGrid } from "./routeGrid";
 import { movement } from "./library/movements";
 import { type Cue, firstLanguage, type Story, type StoryFrame, storyTitle } from "./stories/story";
+import type { Pose } from "./three/guide";
 import { Music } from "./three/music";
 import { StoryPlayer } from "./three/player";
+import { routePoses } from "./three/routePoses";
 import { Silhouette } from "./three/silhouette";
 import { hush, loadVoice, say } from "./voice";
 import "./adventure.css";
@@ -56,6 +59,23 @@ const smooth = (k: number) => {
 
 /** How much the outline shows: it comes in when Tapsi starts to show the movement and goes with the praise. */
 const outlineShown = (f: StoryFrame) => smooth((f.act + f.demo + 0.8) / 0.8) * (1 - smooth(f.praise / 0.8));
+
+/** What a route's picture shows of the figure (viewBox units): the body with its arms up or out, without the room the dancer's box keeps for jumps. */
+const ROUTE_VIEW = "-0.82 -1.86 1.64 1.96";
+
+/** A step's picture on the route: the dark child figure, drawn once in the pose its movement is plainest in (`routePoses`). */
+function RoutePose({ pose }: { pose: Pose }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const figure = new Silhouette();
+    // Seen from behind like the fox most of the story, so left is left.
+    figure.update(pose, Math.PI);
+    figure.svg.setAttribute("viewBox", ROUTE_VIEW);
+    ref.current?.append(figure.svg);
+    return () => figure.svg.remove();
+  }, [pose]);
+  return <span ref={ref} className="adventure-route-pose" aria-hidden />;
+}
 
 /** What step `i` is called on the route, for grown-ups in the app language: the story's translation, else its own name. */
 function stepName(story: Story, i: number, language: TargetLanguageId) {
@@ -115,6 +135,24 @@ export function AdventurePlay({
   const musicRef = useRef<Music | null>(null);
   const t = useT();
   const app = useAppLanguage();
+  const steps = story.sequence.steps.length;
+  // The route's columns follow its height: as many as keep each picture big enough to see the pose (`routeGrid`).
+  const routeRef = useRef<HTMLOListElement>(null);
+  const [grid, setGrid] = useState({ cols: 1, rows: steps, shown: false });
+  useEffect(() => {
+    const route = routeRef.current;
+    if (!route) return;
+    const fit = () => {
+      // Hidden on a phone (no height): its figures aren't drawn at all there.
+      const next = { ...routeGrid(steps, route.clientHeight), shown: route.clientHeight > 0 };
+      setGrid((now) => (now.cols === next.cols && now.rows === next.rows && now.shown === next.shown ? now : next));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(route);
+    return () => observer.disconnect();
+  }, [steps]);
+  const poses = useMemo(() => (grid.shown ? routePoses(story) : null), [grid.shown, story]);
 
   useWakeLock(!ended && !paused);
   // The story has its own music, which the stop dance needs to control.
@@ -298,11 +336,17 @@ export function AdventurePlay({
       />
       <div ref={flashRef} className="adventure-flash" aria-hidden />
       <div ref={outlineRef} className="adventure-outline" aria-hidden />
-      <ol className="adventure-route" aria-label={storyTitle(story, app.id)}>
+      {/* The way through the story along the left edge, top to bottom: each step the dark figure in its movement's pose. */}
+      <ol
+        ref={routeRef}
+        className="adventure-route"
+        aria-label={storyTitle(story, app.id)}
+        style={{ "--cols": grid.cols, "--rows": grid.rows } as CSSProperties}
+      >
         {story.sequence.steps.map((_, i) => (
           <li key={i} className={pointing !== null ? (i === pointing ? "now" : "") : i < step ? "done" : i === step ? "now" : ""}>
-            <button type="button" title={stepName(story, i, app.id)} onClick={() => jump((p) => p.jump(i))}>
-              {story.lines[i].icon}
+            <button type="button" title={stepName(story, i, app.id)} aria-label={stepName(story, i, app.id)} onClick={() => jump((p) => p.jump(i))}>
+              {poses && <RoutePose pose={poses[i]} />}
             </button>
           </li>
         ))}
