@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import "./levelMenu.css";
 
@@ -13,25 +13,14 @@ import "./levelMenu.css";
  */
 export function LevelMenu({ summary, label, children }: { summary: string; label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const sheet = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    // A choice is made by the row's own button (a click from finger, mouse, Enter or Space alike); then the sheet folds
-    // away, its job done.
-    const onChoice = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest("button")) setOpen(false);
-    };
-    const panel = sheet.current;
     window.addEventListener("keydown", onKey);
-    panel?.addEventListener("click", onChoice);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      panel?.removeEventListener("click", onChoice);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
@@ -54,7 +43,17 @@ export function LevelMenu({ summary, label, children }: { summary: string; label
         createPortal(
           <>
             <div className="level-menu-backdrop" aria-hidden onPointerDown={() => setOpen(false)} />
-            <section ref={sheet} className="level-menu-sheet mode-level" aria-label={label}>
+            {/* biome-ignore lint/a11y/useKeyWithClickEvents: the clicks come from the row's own buttons, which Enter and Space press too */}
+            <section
+              className="level-menu-sheet mode-level"
+              aria-label={label}
+              // A choice is made by the row's own button; then the sheet folds away, its job done. Heard as the click
+              // bubbles up, after the button's own: caught on the way down (or by a DOM listener), it took the sheet away
+              // before the button heard the click, and the choice stayed as it was.
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("button")) setOpen(false);
+              }}
+            >
               {children}
             </section>
           </>,
