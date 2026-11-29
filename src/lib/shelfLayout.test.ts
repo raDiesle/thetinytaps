@@ -15,6 +15,8 @@ import {
   UNDER_SIGN,
   WORDS_BREATH,
   TOY_SPAN,
+  toySpan,
+  WIDE_TOY_SPAN,
 } from "./shelfLayout";
 
 /** The home page's places: the everyday helpers' books with the words carved before them, then three picture books. */
@@ -25,8 +27,9 @@ const CARVED = 1.4 + LEAN_CLEAR / BOOK_ASPECT;
 
 /** The home page's places as Bookshelf.tsx makes them: the everyday helpers with the carved words, four picture books. */
 const BOOKS_ONLY = [3.9 + CARVED, 1, 1, 1, 1];
-/** …and the toy's poster after them (`TOY_SPAN`). */
+/** …and the toy's poster after them (`TOY_SPAN`), in a room of this size (`toySpan`: wider on a wide shelf). */
 const HOME = [...BOOKS_ONLY, TOY_SPAN];
+const homeIn = (width: number, height: number) => [...BOOKS_ONLY, toySpan(width / height < 0.95)];
 
 /** A phone on its side, upright, a tablet, a laptop, a big monitor (the room the shelf gets in each). */
 const ROOMS = [
@@ -217,13 +220,14 @@ describe("the bookshelf", () => {
   });
 
   // The toy's poster stands on the picture books' board (user request, 24 November 2026), and every picture book is as big
-  // as that board allows: so the toy is small (`TOY_SPAN`), and the picture books keep most of their size beside it.
-  test.each(ROOMS)("the toy's poster leaves the picture books at least 85 %% of their size, in a %i × %i room", (width, height) => {
+  // as that board allows: so the toy is small (`TOY_SPAN`), and the picture books keep most of their size beside it – and
+  // grow in height into the room above them (`PICTURE_TALL`).
+  test.each(ROOMS)("the toy's poster leaves the picture books at least 85 %% (upright) or 80 %% (wide) of their size, in a %i × %i room", (width, height) => {
     const sizes = (spans: number[]) => {
       const plan = planShelf(width, height, spans, OPTIONS(height));
       return plan.cells.filter((c) => c.books?.includes(1)).map((c) => c.bh ?? plan.bookHeight);
     };
-    expect(sizes(HOME)[0]).toBeGreaterThanOrEqual(sizes(BOOKS_ONLY)[0] * 0.85);
+    expect(sizes(homeIn(width, height))[0]).toBeGreaterThanOrEqual(sizes(BOOKS_ONLY)[0] * (width / height < 0.95 ? 0.85 : 0.8));
   });
 
   // On a tablet the sign beside the carved words took half the top board, and the everyday helpers' spines were too thin
@@ -353,6 +357,22 @@ test("the rail of a group's sign leaves a toy among its books out", () => {
   const toyWidth = TOY_SPAN * bh * BOOK_ASPECT + BOOK_GAP * bh;
   expect(toy.left).toBeCloseTo(all.left + toyWidth);
   expect(toy.width).toBeCloseTo(all.width - toyWidth);
+});
+
+// On a computer the picture books' board is full in its width with room above them: they grow taller there, their
+// square cover picture keeping its shape, and the poster is wider (user request, 29 November 2026). Its name is printed
+// like the books' titles, never in red of its own (same request).
+test("the picture books grow into the room above them, and the poster's name is set like theirs", () => {
+  const css = ["bookshelf.css", "bookshelf-books.css"].map((file) => readFileSync(new URL(`../styles/${file}`, import.meta.url), "utf8")).join("\n");
+  const rule = (selector: string) => css.match(new RegExp(`\\n${selector.replace(/[.>]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  expect(rule(".shelf-row > .shelf-book")).toContain("var(--picture-tall");
+  expect(rule(".shelf-book-picture")).toContain("max-height: 100cqw");
+  expect(rule(".shelf-row > .shelf-toy")).toContain("var(--toy-span");
+  expect(WIDE_TOY_SPAN).toBeGreaterThan(TOY_SPAN);
+  const poster = rule(".shelf-poster-title");
+  expect(poster).toContain("color: var(--ink)");
+  expect(poster).toContain("font-family: var(--font-rounded)");
+  expect(poster).toContain("font-weight: 700");
 });
 
 // The words carved before the everyday helpers read plainly (user feedback, 25 November 2026): the app's rounded
