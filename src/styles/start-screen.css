@@ -23,41 +23,6 @@
   margin-block: auto;
 }
 
-/* The way back from a menu (MenuTop): a big yellow round arrow, no words, so a grown-up finds it at once. */
-.back-link {
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--sunshine);
-  color: inherit;
-  text-decoration: none;
-  box-shadow: 0 5px 0 var(--ink);
-}
-
-.back-arrow {
-  width: 62%;
-  height: 62%;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.back-link:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 3px;
-}
-
-.back-link:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--ink);
-}
-
 .settings {
   width: 100%;
   max-width: 680px;
@@ -351,7 +316,6 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky-sun-rays,
   .sky-cloud,
   .logo-letter,
   .start-button {
@@ -580,15 +544,8 @@ kbd {
   overflow-wrap: anywhere;
 }
 
-/* Big screens: a bigger way back, still right next to the title, and more room for the cards. */
+/* Big screens: more room for the cards. */
 @media (min-width: 900px) and (min-height: 600px) {
-  .back-link {
-    width: 72px;
-    height: 72px;
-    border-width: 4px;
-    box-shadow: 0 6px 0 var(--ink);
-  }
-
   .start-screen {
     gap: 20px;
   }
@@ -677,12 +634,6 @@ kbd {
     gap: 10px;
     padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
       max(12px, env(safe-area-inset-left));
-  }
-
-  .back-link {
-    width: 48px;
-    height: 48px;
-    box-shadow: 0 4px 0 var(--ink);
   }
 
   .mode-picker {

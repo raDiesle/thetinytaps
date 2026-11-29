@@ -90,6 +90,11 @@ Fehler in späteren Leveln nicht wieder passiert.
   hinter den Kopf, die Angel zeigt fast waagerecht nach hinten, der Oberkörper dreht mit – dann fliegt
   der Schwimmer weit und in hohem Bogen hinaus (`CAST_REACH`, `CAST_ARC`), aber noch im Bild. Eine
   kleine Ausholbewegung mit kurzem Wurf sah nicht nach Werfen aus (Rückmeldung, November 2026).
+- **Der Ton des Treffers ist auch am Handy zu hören und wird nie überdeckt.** Ein Handy-Lautsprecher
+  spielt nichts unter etwa 400 Hz: Ein Geräusch, das nur aus Bass besteht, ist dort stumm (die Trommeln
+  waren 20 dB leiser als das Zwitschern, man hörte nur die Vögel; Rückmeldung November 2026). Was dazu
+  passiert (die Vögel fliegen auf), klingt leiser und einen Moment _nach_ dem Treffer, nie gleichzeitig
+  in voller Lautstärke (`startle` statt `tweet`, `STARTLE_AFTER`).
 - Kein Satz behauptet, das Kind gesehen zu haben (es gibt keine Kamera).
 - **Was Tapsi sagt, stimmt mit dem überein, was passiert.** Ändert sich eine Handlung, ändert sich ihr
   Satz im selben Commit, in jeder Sprache. Kündigt ein Satz etwas an, das es nicht mehr gibt („Ich hüpfe
@@ -276,9 +281,9 @@ Fehler in späteren Leveln nicht wieder passiert.
   oder aus dem Bild ist, wird mit dem alten Stand verglichen, bevor ein neuer Platz bleibt.
 - **Der Begleiter piepst selten und leise** (Schatzinsel, Rückmeldung 29. November 2026: viel zu laut
   und zu oft). Ein Piepsen beim Ankommen, eins beim Zuwinken, eins beim Abschied, in der Schatzinsel
-  noch eins mit dem Schlüssel – nicht in jeder Station, und Vögel, die auffliegen, piepsen nicht bei
-  jedem Schlag. `AdventurePlay.tsx` spielt es leise (`TWEET_VOLUME`) und höchstens alle
-  `TWEET_GAP_MS`, wie oft eine Geschichte auch danach fragt.
+  noch eins mit dem Schlüssel – nicht in jeder Station, und Vögel, die auffliegen, piepsen noch
+  leiser und nur bei jedem vierten Trommelschlag (`startle`). `AdventurePlay.tsx` spielt es leise
+  (`TWEET_VOLUME`) und höchstens alle `TWEET_GAP_MS`, wie oft eine Geschichte auch danach fragt.
 - **Die Kamera steht frei, auch am Anfang**: Nicht in oder knapp vor Wolken oder Bergen starten. Das,
   was gezeigt werden soll (die Regenwolke), sieht man aus Abstand ganz. Ein grauer Himmel hat keinen
   hellen Sonnenschein.

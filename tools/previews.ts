@@ -318,12 +318,18 @@ async function seedRandom(cdp: Cdp, seed: number | undefined): Promise<() => Pro
 
 /**
  * A part of the window shown alone, by `keyOf`, in CSS pixels: cut out and set into a blurred copy of itself widened
- * to 3 : 2, its sides fading into it, so it fills the picture. Bewegungsabenteuer's dark dancer, in its box at the bottom right, shows the
- * movement better than the fox seen from behind (user feedback, November 2026).
+ * to 3 : 2, its sides fading into it, so it fills the picture. (Bewegungsabenteuer's line showed its dark dancer so,
+ * until it took Die Schatzinsel's card instead, `SAME_AS`.)
  */
-const ALONE: Record<string, Area> = {
-  // Inside the box's rounded corners (it stands at 745–1000 × 443–717 in the tablet's window), its feet whole.
-  "components/abenteuer": { x: 758, y: 446, width: 228, height: 270 },
+const ALONE: Record<string, Area> = {};
+
+/**
+ * A table of contents' line that shows the picture of one of its game's cards instead of being pictured itself, by
+ * `keyOf`: copied from that card's file once the menus are pictured. Bewegungsabenteuer's line shows Die Schatzinsel's
+ * card, the whole screen with Tapsi and the dancer in its corner (user request, 29 November 2026).
+ */
+const SAME_AS: Record<string, string> = {
+  "components/abenteuer": "src/games/adventure/vorschau/schatzinsel.webp",
 };
 
 /**
@@ -355,14 +361,6 @@ const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
   "components/mitmachen": async (cdp) => {
     await press(cdp, "3");
     await sleep(2000);
-  },
-  // The stomping (the sixth step, a knee and an arm up), a few seconds in, when the dancer is in the middle of it.
-  "components/abenteuer": async (cdp) => {
-    for (let i = 0; i < 6; i++) {
-      await press(cdp, "ArrowRight");
-      await sleep(300);
-    }
-    await sleep(6000);
   },
   // The other stories likewise show a station in the middle of play, not their empty opening: Tapsi paddling on Ole
   // (Die Schatzinsel's fourth step), Tapsi on Wolle tapping the balloons (Die Wolkenreise's fourth).
@@ -496,8 +494,8 @@ const HIDE_OVERLAYS = `(() => {
 /**
  * What else to hide in the cuts of one game's levels, by the folder of `keyOf`: a Bewegungsabenteuer story's card and
  * trophy show a scene of the story, never the dark dancer in its box nor the row of steps under it (user feedback,
- * November 2026: the trophies showed the skeleton). The game's own card keeps the dancer, its `ALONE` cut, and Die
- * Schatzinsel's card shows it smaller in its corner (`INSETS`).
+ * November 2026: the trophies showed the skeleton). Die Schatzinsel's card (and with it the game's line,
+ * `SAME_AS`) shows it smaller in its corner (`INSETS`).
  */
 const HIDE_ALSO: Record<string, string> = {
   adventure: ".adventure-outline, .adventure-route",
@@ -756,6 +754,7 @@ async function pictureBook(cdp: Cdp, base: string, book: string, dir = BOOK_DIR,
   const hrefs = await evaluate<string[]>(cdp, `[...document.querySelectorAll(".toc-line")].map((e) => e.getAttribute("href"))`);
   for (const href of hrefs.filter((h) => !only || only.includes(h))) {
     const file = join(dir, `${href.replaceAll("/", "")}.webp`);
+    if (SAME_AS[keyOf(file)]) continue;
     await pictureGame(cdp, base, href, file);
     written.push(file);
   }
@@ -884,6 +883,11 @@ try {
   for (const menu of MENUS.filter((m) => menus && wanted(`${m.path} ${m.dir}`))) {
     console.log(menu.path);
     await pictureMenu(cdp, site.url, menu);
+  }
+  for (const [key, from] of Object.entries(SAME_AS).filter(([key, from]) => menus && wanted(`${key} ${from}`))) {
+    const file = join(BOOK_DIR, `${key.split("/")[1]}.webp`);
+    await Bun.write(file, Bun.file(from));
+    console.log(`  ${file} (from ${from})`);
   }
   if (menus) await pictureGirls(cdp, site.url, wanted);
   if (menus) await picturePosters(cdp, site.url, wanted);

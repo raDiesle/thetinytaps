@@ -1,6 +1,6 @@
 /**
  * Leaving a game in `GameShell`: the corner's ✕ (tapped, or held where grown-ups chose so), Esc held, the inner way back
- * (`useInnerBack`), the end's ribbon onto the shelf, and the contexts that tell a game where leaving goes. GameShell
+ * (`useInnerBack`), all the same corner (`.page-corner`), and the contexts that tell a game where leaving goes. GameShell
  * puts them together and re-exports the hooks games use.
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -49,7 +49,7 @@ export const InnerBack = createContext<(back: (() => void) | undefined) => void>
 
 /**
  * For a game with screens of its own inside (a card picked, then its page): `back` leads to the screen before, and
- * while it is given the corner's ✕ becomes the way back to it (an arrow, one tap; holding Esc goes there too). Leave it
+ * while it is given the corner's ✕ becomes the way back to it (one tap; holding Esc goes there too). Leave it
  * undefined on the game's first screen, where the corner leaves the game as always.
  */
 export function useInnerBack(back: (() => void) | undefined) {
@@ -165,11 +165,11 @@ export function GameExit({
   });
   return inner && !ended && !goodNight ? (
     // Back to the game's screen before (`useInnerBack`): one tap, held or not, since nothing is left.
-    <TapExit onExit={onInner} sign="back" label={t({ de: "Zurück", ru: "Назад", en: "Back", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع" })} />
+    <TapExit onExit={onInner} label={t({ de: "Zurück", ru: "Назад", en: "Back", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع" })} />
   ) : ended && !goodNight ? (
     // At the end of a level the corner is the way back, as in a menu: one tap, held or not (the „Menü“ button it
-    // replaces was a tap too), and onto the shelf it is the book's ribbon, since the book closes and goes back.
-    <TapExit onExit={onLeave} sign={toShelf ? "shelf" : "close"} label={toShelf ? t(BACK_TO_SHELF) : backToMenu} />
+    // replaces was a tap too), the same ✕ wherever it leads.
+    <TapExit onExit={onLeave} label={toShelf ? t(BACK_TO_SHELF) : backToMenu} />
   ) : (
     <ExitButton onExit={onLeave} label={backToMenu} />
   );
@@ -186,17 +186,13 @@ function ExitButton({ onExit, label }: { onExit: () => void; label: string }) {
   return leave === "hold" ? <HoldExit onExit={onExit} label={label} /> : <TapExit onExit={onExit} label={label} />;
 }
 
-/**
- * The ✕ left with one tap; `shelf` draws the book's ribbon instead, the way back onto the shelf, and `back` the page's
- * corner with an arrow, back to the game's screen before (`useInnerBack`).
- */
-function TapExit({ onExit, label, sign = "close" }: { onExit: () => void; label: string; sign?: "close" | "back" | "shelf" }) {
-  const shelf = sign === "shelf";
+/** The ✕ left with one tap: out of the game, onto the shelf or back to the game's screen before (`useInnerBack`) alike. */
+function TapExit({ onExit, label }: { onExit: () => void; label: string }) {
   return (
     <ExitCorner>
       <button
         type="button"
-        className={shelf ? "hold-exit exit-ribbon" : "hold-exit"}
+        className="hold-exit page-corner"
         aria-label={label}
         // Keeps the game from reacting to the tap on the button.
         onPointerDown={(e) => e.stopPropagation()}
@@ -204,7 +200,7 @@ function TapExit({ onExit, label, sign = "close" }: { onExit: () => void; label:
         // A click, not pointer down: leaving on the way down would let the lifted finger tap the menu.
         onClick={onExit}
       >
-        {sign === "close" ? <ExitSign /> : <PageCornerArt sign={sign} />}
+        <ExitSign />
       </button>
     </ExitCorner>
   );
@@ -218,7 +214,7 @@ function HoldExit({ onExit, label }: { onExit: () => void; label: string }) {
     <ExitCorner>
       <button
         type="button"
-        className={`hold-exit${holding ? " holding" : ""}`}
+        className={`hold-exit page-corner${holding ? " holding" : ""}`}
         aria-label={`${label} (${t({ de: "gedrückt halten", ru: "удерживать", en: "hold", zh: "按住", hi: "दबाए रखें", es: "mantener pulsado", ar: "ضغط مطوّل" })})`}
         {...props}
       >
@@ -248,5 +244,5 @@ function ExitCorner({ children }: { children: ReactNode }) {
 
 /** The ✕: the page's turned-up corner with a ✕ on it (`book.css`), lifting further while held. */
 function ExitSign() {
-  return <PageCornerArt sign="close" />;
+  return <PageCornerArt />;
 }

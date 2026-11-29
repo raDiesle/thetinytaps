@@ -42,10 +42,15 @@
   /* The facing page across the spine, turned away from the lamp. */
   --facing: #6d6656;
   /*
-   * The page's corner turned up at its outer edge in the top left: the way back (PageCorner) – the page touched is the
-   * page that turns back.
+   * The page's corner turned up in the top left with its ✕: every way back and out of a game, one size everywhere
+   * (`.page-corner`; user request, 29 November 2026). On a phone with rounded corners or a camera cut-out
+   * (`viewport-fit=cover`) it grows by half the safe area, which brings its ✕ clear of the rounded corner, instead of
+   * stepping in and leaving a strip beside it (user feedback, November 2026).
    */
-  --corner: 72px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --corner-base: 64px;
+  --corner: calc(var(--corner-base) + max(var(--safe-left), var(--safe-top)) / 2);
   /* Fine speckles of paper fibres, and a large soft mottling like watercolour paper. */
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .14 .7 0 0 0 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .22 .5 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
@@ -79,13 +84,13 @@
     --page-inset: var(--page-top) var(--page-right) var(--page-bottom) var(--page-left);
     --board: -5px 4px 0 6px;
     --board-edge: -6px 5px 0 7px;
-    --corner: 58px;
+    --corner-base: 54px;
   }
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
   :root {
-    --corner: 92px;
+    --corner-base: 76px;
   }
 }
 
@@ -136,16 +141,6 @@
 
 :root .hill-front {
   fill: #9cc98c;
-}
-
-:root .sky-sun circle,
-:root .world-sun circle {
-  stroke-width: 3;
-}
-
-/* The sun (or a room's window) steps right, out from under the way back's corner (PageCorner). */
-:root :is(.sky-sun, .world-window) {
-  left: calc(var(--corner) - 8px);
 }
 
 /* ----- Headings: a book's title and chapters, printed, not jumping ----- */
@@ -618,7 +613,6 @@
 /* Buttons a grown-up presses: paper, a thin ink line, cut a little unevenly, lying flat on the page. */
 :root
   :is(
-    .back-link,
     .home-menu-button,
     .install-button,
     .choice button,
@@ -651,17 +645,7 @@
 }
 
 :root
-  :is(
-    .back-link,
-    .home-menu-button,
-    .install-button,
-    .choice button,
-    .voice-setting button,
-    .panel-button,
-    .start-button,
-    .game-end-button,
-    .play-options-close
-  ):active {
+  :is(.home-menu-button, .install-button, .choice button, .voice-setting button, .panel-button, .start-button, .game-end-button, .play-options-close):active {
   translate: 0 2px;
   transform: none;
   box-shadow: 0 0 0 #0000;
@@ -1046,21 +1030,33 @@
 }
 
 /*
- * ----- The way back: the page's corner turned up in its top left (PageCorner in MenuTop.tsx) -----
+ * ----- The way back: the page's corner turned up in its top left, with a ✕ -----
+ *
+ * Every way back and every way out of a game is this one corner (`PageCornerArt` in a `.page-corner`): a menu's
+ * (PageCorner in MenuTop.tsx, onto the shelf too), a game's ✕ (gameExit.tsx, tapped or held), the trophy room's and the
+ * error page's. Same look, same size (`--corner`) and same place, flush in the screen's very top left corner with no gap
+ * to either edge (user request, 29 November 2026: every way back alike; MenuTop.test.ts) – never a ribbon, an arrow,
+ * a label or a size of its own.
  *
  * Where a reader takes the left page to turn it back, at its outer edge, and the page turning back is this one
- * (`data-turn="back"`): the corner touched is the page that moves. A corner in the top right turned the other page (user feedback, October
- * 2026), and grown-ups looked for the way back in the top left anyway.
+ * (`data-turn="back"`): the corner touched is the page that moves. A corner in the top right turned the other page (user
+ * feedback, October 2026), and grown-ups looked for the way back in the top left anyway.
  */
-
 :root .page-corner {
   display: block;
   position: fixed;
-  top: var(--page-top);
-  left: var(--page-left);
+  top: 0;
+  left: 0;
   z-index: var(--z-page-corner);
   width: var(--corner);
   height: var(--corner);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   /* Only the corner drawn is the way back, not the empty rest of its square, which reaches the first card or line. */
   pointer-events: none;
@@ -1070,7 +1066,6 @@
   pointer-events: visiblePainted;
 }
 
-/* A finger or the mouse on it lifts the corner a little more, inviting the turn. */
 :root .page-corner .page-corner-art {
   display: block;
   width: 100%;
@@ -1087,6 +1082,17 @@
 
 :root .page-corner:active .page-corner-art {
   scale: 1.25;
+}
+
+/* Held (where grown-ups chose holding to leave a game), it lifts further while the finger stays, instead of a ring filling. */
+:root .page-corner.holding .page-corner-art {
+  animation: book-corner-lift var(--hold-ms) linear forwards;
+}
+
+@keyframes book-corner-lift {
+  to {
+    scale: 1.4;
+  }
 }
 
 :root .page-corner:focus-visible {
@@ -1114,165 +1120,7 @@
   opacity: 0.7;
 }
 
-/*
- * Back to the shelf: the book's ribbon (Lesebändchen) instead of a corner, coming out over the page's top edge a little
- * in from the outer edge and lying down the page, its label on it – clear of the sun that steps right of it. Its
- * drawing has the page's edge at 6 of its 60 wide, so it is lifted by that much. It reaches down to `--ribbon-reach`,
- * and the menu's head grows down to there, so its cards and lines always begin below it (user feedback, October 2026).
- * It lies on the paper, so it scrolls away with the menu (PageCorner puts it straight into `#root`) instead of staying
- * fixed over the lines and the text for grown-ups scrolling under it.
- */
-:root .page-corner.page-ribbon {
-  position: absolute;
-  top: calc(var(--page-top) - var(--ribbon) * 6 / 60);
-  left: var(--ribbon-left);
-  width: var(--ribbon);
-  height: calc(var(--ribbon) * 80 / 60);
-}
-
-/*
- * A menu deeper in a book (MenuHead's ShelfRibbon): the same ribbon, as high as the page's corner and right beside it,
- * so the corner turns one page back and the ribbon closes the book onto the shelf (user request, 28 November 2026). It
- * hangs no lower than the corner, so the menu's head needs no more room for it. It is no `.page-ribbon`: that one's
- * rules make the corner and the head bigger for a book's first page.
- */
-:root {
-  --shelf-ribbon: calc(var(--corner) * 0.74);
-}
-
-:root .shelf-ribbon {
-  display: block;
-  position: absolute;
-  top: calc(var(--page-top) - var(--shelf-ribbon) * 6 / 60);
-  left: calc(var(--page-left) + var(--corner) + 6px);
-  z-index: var(--z-page-corner);
-  width: var(--shelf-ribbon);
-  height: calc(var(--shelf-ribbon) * 80 / 60);
-  -webkit-tap-highlight-color: transparent;
-  pointer-events: none;
-}
-
-:root .shelf-ribbon:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 3px;
-}
-
-/* The sun (or a room's window) steps further right, out from under the ribbon too. */
-:root:has(.shelf-ribbon) :is(.sky-sun, .world-window) {
-  left: calc(var(--corner) + var(--shelf-ribbon) + 2px);
-}
-
-/* Only the ribbon and its label are tapped, not the box round them. */
-:root :is(.page-ribbon, .shelf-ribbon) .page-ribbon-art > :not(.page-ribbon-shadow) {
-  pointer-events: visiblePainted;
-}
-
-/* A finger or the mouse on it sways the ribbon from where it comes out of the book; a tap tugs it, as to close the book. */
-:root :is(.page-ribbon, .shelf-ribbon) .page-ribbon-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 50% 8%;
-  transition:
-    rotate 0.3s ease-out,
-    translate 0.15s ease-out;
-}
-
-:root :is(.page-ribbon, .shelf-ribbon):hover .page-ribbon-art {
-  rotate: -5deg;
-}
-
-:root :is(.page-ribbon, .shelf-ribbon):active .page-ribbon-art {
-  rotate: -3deg;
-  translate: 0 4%;
-}
-
-/* Lying on the paper, it casts a soft shadow just below and right of itself. */
-.page-ribbon-shadow {
-  fill: #3d3045;
-  opacity: 0.3;
-  transform: translate(1.6px, 2.4px);
-}
-
-.page-ribbon-edge {
-  fill: none;
-  stroke: #f2a3a0;
-  stroke-width: 0.6;
-  opacity: 0.55;
-}
-
-.page-ribbon-label {
-  fill: #fbf4e3;
-  stroke: #8a6a4a;
-  stroke-width: 1;
-}
-
-.page-ribbon-stitch {
-  fill: none;
-  stroke: #ad2f3b;
-  stroke-width: 0.8;
-  stroke-dasharray: 2 1.6;
-  stroke-linecap: round;
-}
-
-.page-ribbon-wood {
-  fill: #9a6334;
-  stroke: #4a2e17;
-  stroke-width: 0.5;
-}
-
-.page-ribbon-inside {
-  fill: #e3bf8c;
-}
-
-.page-ribbon-shelf rect:not(.page-ribbon-wood, .page-ribbon-inside) {
-  stroke: #3d304599;
-  stroke-width: 0.3;
-}
-
-.page-ribbon-badge {
-  fill: var(--sunshine);
-  stroke: var(--ink);
-  stroke-width: 1.4;
-}
-
-.page-ribbon-arrow {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/*
- * The way back onto the shelf is much bigger than a page's corner: the one way out of a book, found at once (user
- * feedback, October 2026: the label was too small to be seen). `--ribbon-reach` is how far down the screen it hangs.
- */
-:root:has(.page-ribbon) {
-  --corner: 124px;
-  --ribbon: calc(var(--corner) * 0.62);
-  --ribbon-left: calc(var(--page-left) + var(--corner) * 0.12);
-  --ribbon-reach: calc(var(--page-top) + var(--ribbon) * 74 / 60);
-}
-
-@media (max-width: 599.98px), (max-height: 599.98px) {
-  :root:has(.page-ribbon) {
-    --corner: 90px;
-  }
-}
-
-@media (min-width: 900px) and (min-height: 600px) {
-  :root:has(.page-ribbon) {
-    --corner: 160px;
-  }
-}
-
-/*
- * It never lies over a card, a line or the title: the menu's head reaches down past it (from the top of the menu's
- * padding, `--menu-pad`, the padding-top of `.home` and `.start-screen`), so what follows the head begins below it, and
- * the table of contents counts that room as taken (`--toc-top`).
- */
+/* The top of a menu's padding (`--menu-pad`, the padding-top of `.home` and `.start-screen`), for the head's room below the corner. */
 :root .home {
   --menu-pad: 40px;
 }
@@ -1281,42 +1129,22 @@
   --menu-pad: 24px;
 }
 
-:root:has(.page-ribbon) .menu-head {
-  min-height: calc(var(--ribbon-reach) + 6px - var(--menu-pad));
-}
-
-:root:has(.page-ribbon) .toc {
-  --toc-top: max(150px, calc(var(--ribbon-reach) + 6px + 24px + 20px));
-}
-
 @media (max-width: 599.98px), (max-height: 599.98px) {
   :root :is(.home, .start-screen) {
     --menu-pad: 10px;
   }
-
-  :root:has(.page-ribbon) .toc {
-    --toc-top: max(64px, calc(var(--ribbon-reach) + 6px + 16px + 8px));
-  }
 }
 
 /*
- * On a phone or a tablet (shorter side below `TABLET_SCREEN`, narrower than the wide screens above that lay the ribbon
- * beside the lines) a book's table of contents takes the whole page, so its pictures come out as big as they can: the
- * head keeps no room free for the ribbon, the lines begin right under the page's top margin (on a tablet under the
- * title), and the ribbon and the fullscreen note lie over the first row's corners, as a bookmark and a note lie on a
- * real page (user request, 26 November 2026). The ribbon lies closer to the page's outer edge there, over as little of
- * the first line as it can, and the lines reach out to the page's margins on every side.
+ * On a phone or a tablet (shorter side below `TABLET_SCREEN`, narrower than the wide screens that keep the lines in a
+ * centred column) a book's table of contents takes the whole page, so its pictures come out as big as they can: the
+ * head keeps no room free for the corner, the lines begin right under the page's top margin (on a tablet under the
+ * title), and the corner and the fullscreen note lie over the first row's corners, as a note lies on a real page (user
+ * request, 26 November 2026), and the lines reach out to the page's margins on every side.
  */
 @media (max-width: 1049.98px), (max-width: 1259.98px) and (max-height: 1049.98px) {
-  :root:has(.page-ribbon):has(.toc) {
-    --ribbon-left: calc(var(--page-left) + 2px);
-  }
-
-  :root:has(.page-ribbon):has(.toc) .menu-head {
-    min-height: 0;
-  }
-
   :root .home:has(> .toc) > .menu-head {
+    min-height: 0;
     margin-bottom: 0;
   }
 
@@ -1336,130 +1164,21 @@
 }
 
 /*
- * A table of contents on a wide screen leaves a broad margin left of its lines (`--toc-left`; the lines are at most
- * 900 px wide, centred): there the ribbon lies in that margin right beside the lines, as big as the margin and the
- * screen's height allow, and needs no room above them (user feedback, October 2026: in the page's corner it was far too
- * small, with much empty room between it and the lines). The gap to the lines leaves room for its sway and a scrollbar.
- * The sun or a room's window steps out from under it, behind the lines, until the margin holds both (`--sun-room`).
+ * Leaving a game (ExitButton): the ✕ is the same corner as every way back (above), alone in the top left: the
+ * fullscreen button is in the top right, with ⚙️ beside it (below). The dark sky's ring of the old round ✕ never shows
+ * on it.
  */
-@media (min-width: 1260px) and (min-height: 600px) {
-  :root:has(.page-ribbon):has(.toc) {
-    --toc-left: calc((100vw - 900px) / 2);
-    --ribbon: clamp(110px, var(--toc-left) - 32px - var(--page-left) - 12px, min(220px, 28vh));
-    --ribbon-left: calc(var(--toc-left) - 32px - var(--ribbon));
-  }
-
-  :root:has(.page-ribbon):has(.toc) .menu-head {
-    min-height: 0;
-  }
-
-  :root:has(.page-ribbon):has(.toc) .toc {
-    --toc-top: 150px;
-  }
-
-  :root:has(.page-ribbon):has(.toc) :is(.sky-sun, .world-window) {
-    left: calc(var(--toc-left) - 28px - var(--page-left));
-  }
-}
-
-@media (min-width: 1870px) and (min-height: 600px) {
-  :root:has(.page-ribbon):has(.toc) :is(.sky-sun, .world-window) {
-    left: -30px;
-  }
-}
-
-/*
- * Leaving a game (ExitButton): the ✕ is the same corner at the page's top left, tapped or held like the ✕ – held, it lifts
- * further while the finger stays (instead of a ring filling), and the page turns back. It is alone there: the
- * fullscreen button is in the top right, with ⚙️ beside it (below).
- */
-
-:root .play-area .exit-corner .hold-exit {
-  width: var(--play-corner);
-  height: var(--play-corner);
-  margin: calc(-1 * var(--frame) - 8px) 0 0 calc(-1 * var(--frame) - 8px);
-  padding: 0;
-  border-radius: 0;
+:root .play-area .exit-corner .page-corner {
   background: none;
   box-shadow: none;
 }
 
-:root .play-area .exit-corner .page-corner-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 0 0;
-  filter: drop-shadow(2px 3px 3px #3d304540);
-}
-
-:root .play-area .exit-corner .hold-exit.holding .page-corner-art {
-  animation: book-corner-lift var(--hold-ms) linear forwards;
-}
-
-@keyframes book-corner-lift {
-  to {
-    scale: 1.4;
-  }
-}
-
 /*
- * At the end of a level in a game that goes back onto the shelf, the corner is the book's ribbon, as in its menu
- * (GameEnd, user feedback, November 2026): coming out over the page's top edge in the top left (its drawing has that
- * edge at 6 of its 60 wide) and lying down onto the picture, bigger than the ✕ so it is found at once.
+ * How far a game's own buttons and signs in the top left stay below the way out, which is the page's corner there:
+ * `top: calc(… + var(--corner-clear, 0px))`.
  */
 :root .play-area {
-  --play-ribbon: calc(var(--play-corner-base) * 1.15);
-}
-
-:root .play-area .exit-corner .hold-exit.exit-ribbon {
-  width: var(--play-ribbon);
-  height: calc(var(--play-ribbon) * 80 / 60);
-  /* It hangs from the top edge, so it may stand in from the left: clear of a phone's camera cut-out. */
-  margin: calc(-1 * var(--frame) - 8px - var(--play-ribbon) * 6 / 60) 0 0 max(0px, calc(var(--safe-left) - var(--frame) - 8px));
-}
-
-:root .play-area .exit-ribbon .page-ribbon-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 50% 8%;
-  transition: rotate 0.3s ease-out;
-}
-
-:root .play-area .exit-ribbon:hover .page-ribbon-art {
-  rotate: -5deg;
-}
-
-:root .play-area {
-  --play-corner-base: 64px;
-  /*
-   * The ✕'s corner always starts in the screen's very corner, flush with both edges (user feedback, November 2026): on
-   * a phone with rounded corners or a camera cut-out (`viewport-fit=cover`), moving it in by the safe area left a strip
-   * of the picture between it and the edge, so it looked cut off. It grows by half the safe area instead, which brings
-   * its ✕ clear of the rounded corner.
-   */
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --play-corner: calc(var(--play-corner-base) + max(var(--safe-left), var(--safe-top)) / 2);
-  /*
-   * How far a game's own buttons and signs in the top left stay below the way out, which is the page's corner there:
-   * `top: calc(… + var(--corner-clear, 0px))`.
-   */
-  --corner-clear: calc(var(--play-corner) + 6px);
-}
-
-@media (max-width: 599.98px), (max-height: 599.98px) {
-  :root .play-area {
-    --play-corner-base: 54px;
-  }
-}
-
-@media (min-width: 900px) and (min-height: 600px) {
-  :root .play-area {
-    --play-corner-base: 76px;
-  }
+  --corner-clear: calc(var(--corner) + 6px);
 }
 
 /*
@@ -1475,11 +1194,7 @@
 }
 
 :root .menu-head {
-  margin-left: max(0px, calc(var(--page-left) + var(--corner) + 8px - var(--menu-edge, 20px)));
-}
-
-:root:has(.shelf-ribbon) .menu-head {
-  margin-left: max(0px, calc(var(--page-left) + var(--corner) + 6px + var(--shelf-ribbon) + 8px - var(--menu-edge, 20px)));
+  margin-left: max(0px, calc(var(--corner) + 8px - var(--menu-edge, 20px)));
 }
 
 @media (max-width: 599.98px), (max-height: 599.98px) {
@@ -1555,9 +1270,9 @@
 
 /*
  * ✕, the fullscreen button and ⚙️ step in off the paper margin, onto the picture's corner: the way back on the left,
- * at the spine (above), so ⚙️ trades places with it and goes to the top right, its note to its left. The ✕'s corner is
- * pulled back out into the screen's corner by its margin and never stands in for a phone's safe area (it grows instead,
- * `--play-corner`); the notes beside it are moved clear of it by that growth, and ⚙️ keeps clear of it itself.
+ * at the spine (above), so ⚙️ trades places with it and goes to the top right, its note to its left. The ✕'s corner
+ * itself lies fixed in the screen's corner (`.page-corner`) and never stands in for a phone's safe area (it grows
+ * instead, `--corner`).
  */
 :root .play-area .exit-corner {
   top: calc(var(--frame) + 8px);
@@ -1650,9 +1365,9 @@
   }
 }
 
-/* A phone's page has no room for the sun and clouds or a room's window beside the cards: behind them they only crowd it. */
+/* A phone's page has no room for clouds beside the cards: behind them they only crowd it. */
 @media (max-width: 599.98px), (max-height: 599.98px) {
-  :root :is(.sky-sun, .sky-cloud, .world-window) {
+  :root .sky-cloud {
     display: none;
   }
 }
@@ -2067,7 +1782,7 @@
  * A start screen of picture cards (Kettenreaktion, the Timer, Bewegungsabenteuer …) gives the pictures every pixel it
  * can (user request, 28 November 2026): the page's top margin and the gap under the title are small, the title a
  * little smaller, and below 1400 px wide (where the families don't stand in the margins beside the cards) the cards
- * take the page's whole width instead of a 1040 px column. The head still reaches past a book's ribbon
+ * take the page's whole width instead of a 1040 px column. The head still reaches past the page's corner
  * (`--menu-pad` follows the padding).
  */
 :root .start-screen:has(.game-list:is(.picture-list, .art-list)) {
@@ -2078,7 +1793,7 @@
 
 /* The head still reaches down past the page's corner (its tip lies at nine tenths of its height), so no card lies under it. */
 :root .start-screen:has(.game-list:is(.picture-list, .art-list)) .menu-head {
-  min-height: max(var(--ribbon-reach, 0px) + 6px - var(--menu-pad), var(--page-top) + var(--corner) * 0.9 - var(--menu-pad));
+  min-height: calc(var(--corner) * 0.9 - var(--menu-pad));
 }
 
 :root .start-screen:has(.game-list:is(.picture-list, .art-list)) .menu-title {

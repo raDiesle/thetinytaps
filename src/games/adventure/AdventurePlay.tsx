@@ -5,7 +5,7 @@ import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import type { CommonSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
 import { afterPageMotion } from "@/lib/pageMotion";
-import { playChime, playDing, playDrum, playKnock, playPop, playRecorded, playRumble, playTwinkle, playWhoosh } from "@/lib/sfx";
+import { playChime, playDing, playDrum, playKnock, playPop, playRecorded, playRumble, playTwinkle, playWhoosh, softly } from "@/lib/sfx";
 import { loadRealSounds, playMeow, playSplash, playTweet } from "@/lib/realSounds";
 import { spaced } from "@/lib/spacing";
 import { screenTap } from "@/lib/tapGuard";
@@ -41,6 +41,9 @@ const CUES: Record<Cue, () => void> = {
   pop: playPop,
   knock: () => playKnock(),
   tweet: playKikiTweet,
+  // About 12 dB under the full chirp, under Kiki's too: at full loudness with each beat it covered the drums, on a phone
+  // wholly (November 2026), and still came too loud and too often (29 November 2026).
+  startle: () => softly(0.25, playTweet),
   drum: playDrum,
   bell: playDing,
   meow: playMeow,

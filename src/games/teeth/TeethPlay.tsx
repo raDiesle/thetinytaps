@@ -790,7 +790,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
       {video ? null : ending === "rest" ? (
         <div className="teeth-end">
           {settings.week && <Week log={week} today={new Date()} now={daytime} />}
-          <GameEnd inline menu />
+          <GameEnd inline once />
         </div>
       ) : (
         <>

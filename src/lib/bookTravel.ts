@@ -112,9 +112,18 @@ function ownIds(copy: HTMLElement) {
     }
 }
 
-/** A still copy of everything the app shows, as big as the screen, to be printed on the book's left page. */
+/**
+ * A still copy of everything the app shows, as big as the screen, to be printed on the book's left page.
+ *
+ * It keeps the screen's size in px from the moment it is copied, never `100vw` and `100vh`: a copy is laid out anew in
+ * its box, where an svg drawn by its `viewBox` grows with the box while the HTML layers on it (the brushing's pupils,
+ * brows and mouth, measured by the page in px) keep their place. On a phone `100vh` is the screen without the
+ * browser's bar, and fullscreen starting with the tap changes the screen while the book flies: the child's eyes on the
+ * page lay beside the face until the real page came (user feedback, November 2026; `bookTravel.test.ts`).
+ */
 function copyScreen() {
   const print = element("bt-print");
+  Object.assign(print.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
   const root = document.getElementById("root");
   if (root) print.append(seenCopy(root));
   return print;
