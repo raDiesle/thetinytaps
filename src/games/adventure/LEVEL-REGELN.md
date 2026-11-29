@@ -90,6 +90,11 @@ Fehler in späteren Leveln nicht wieder passiert.
   hinter den Kopf, die Angel zeigt fast waagerecht nach hinten, der Oberkörper dreht mit – dann fliegt
   der Schwimmer weit und in hohem Bogen hinaus (`CAST_REACH`, `CAST_ARC`), aber noch im Bild. Eine
   kleine Ausholbewegung mit kurzem Wurf sah nicht nach Werfen aus (Rückmeldung, November 2026).
+- **Der Ton des Treffers ist auch am Handy zu hören und wird nie überdeckt.** Ein Handy-Lautsprecher
+  spielt nichts unter etwa 400 Hz: Ein Geräusch, das nur aus Bass besteht, ist dort stumm (die Trommeln
+  waren 20 dB leiser als das Zwitschern, man hörte nur die Vögel; Rückmeldung November 2026). Was dazu
+  passiert (die Vögel fliegen auf), klingt leiser und einen Moment _nach_ dem Treffer, nie gleichzeitig
+  in voller Lautstärke (`startle` statt `tweet`, `STARTLE_AFTER`).
 - Kein Satz behauptet, das Kind gesehen zu haben (es gibt keine Kamera).
 - **Was Tapsi sagt, stimmt mit dem überein, was passiert.** Ändert sich eine Handlung, ändert sich ihr
   Satz im selben Commit, in jeder Sprache. Kündigt ein Satz etwas an, das es nicht mehr gibt („Ich hüpfe
@@ -205,6 +210,11 @@ Fehler in späteren Leveln nicht wieder passiert.
 - **Was über dem Fuchs hängt** (Äpfel), sieht man mittig von hinten mit Abstand und etwas erhöht: Die
   Äpfel hängen frei über Kopf und Pfoten, nie hinter dem Kopf. Jeder Apfel hängt sichtbar an einem
   Stiel unter einem Ast, mit Blatt.
+- **Streckt sich der Fuchs nach oben** (Äpfel pflücken), steht die Kamera so weit weg, dass der ganze
+  Körper im Bild ist, von den Füßen auf dem Träger bis zu den Pfoten oben – und wohin das Gepflückte
+  kommt (der Korb), auch. Nah und nach oben in den Baum schauend sah man nur die gestreckten Arme, ab
+  der Hüfte abgeschnitten, und keinen Korb (Rückmeldung 29. November 2026): Das Kind soll sehen, wie
+  sich der ganze Körper streckt.
 - **Nichts hängt zwischen Kamera und dem, worum es geht.** Was eine Station gebraucht hat und danach
   noch in der Luft hängt (die Sternkisten über dem Weg), verschwindet, bevor eine spätere Kamera durch
   es hindurchschaut: Es fliegt davon.
@@ -265,7 +275,20 @@ Fehler in späteren Leveln nicht wieder passiert.
   er unter dem Kasten mit der Tänzerfigur. Auch woher er am Anfang kommt, ist freie Luft.
   `three/companions.test.ts` spielt die Geschichte Bild für Bild durch und prüft, dass sein Weg durch
   nichts geht und er nie länger als einen Moment verdeckt, außerhalb des Bildes oder unter dem Kasten
-  ist; eine neue Geschichte mit Begleiter kommt dort dazu (sein Objekt bekommt einen Namen).
+  ist; eine neue Geschichte mit Begleiter kommt dort dazu (sein Objekt bekommt einen Namen). Das gilt
+  für jede Geschichte, auch die älteren: In der Schatzinsel flog Kiki durch Angel, Sternkisten, den
+  schwingenden Baumstamm, die Äpfel, das Tor und den offenen Deckel der Truhe (Rückmeldung, 29. November
+  2026), weil er über Tapsi im Kreis flog, genau dort, wo Dinge über dem Weg hängen. Wo etwas über dem
+  Weg hängt oder schwingt, kreist der Begleiter nicht über dem Fuchs, sondern wartet daneben, tief und
+  frei von allem (hinter dem Ende des Stamms, links der Äpfel, vor dem Tor auf dieser Seite); wo er
+  weiterfliegt, steigt er erst auf, bevor er wegfliegt, und durch ein offenes Tor fliegt er tief unter
+  den hochgezogenen Pfählen. Wolken dürfen durchflogen werden (`userData.passable`). Was neu verdeckt
+  oder aus dem Bild ist, wird mit dem alten Stand verglichen, bevor ein neuer Platz bleibt.
+- **Der Begleiter piepst selten und leise** (Schatzinsel, Rückmeldung 29. November 2026: viel zu laut
+  und zu oft). Ein Piepsen beim Ankommen, eins beim Zuwinken, eins beim Abschied, in der Schatzinsel
+  noch eins mit dem Schlüssel – nicht in jeder Station, und Vögel, die auffliegen, piepsen noch
+  leiser und nur bei jedem vierten Trommelschlag (`startle`). `AdventurePlay.tsx` spielt es leise
+  (`TWEET_VOLUME`) und höchstens alle `TWEET_GAP_MS`, wie oft eine Geschichte auch danach fragt.
 - **Die Kamera steht frei, auch am Anfang**: Nicht in oder knapp vor Wolken oder Bergen starten. Das,
   was gezeigt werden soll (die Regenwolke), sieht man aus Abstand ganz. Ein grauer Himmel hat keinen
   hellen Sonnenschein.

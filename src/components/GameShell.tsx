@@ -4,6 +4,7 @@ import { GoodNight } from "@/components/GoodNight";
 import { CardPicture, pictureCard, UNFINISHED_LABEL } from "@/components/GameCard";
 import { EndShown, GameExit, InnerBack, LeaveGame, LeavesToShelf, useInnerBackState, usePlayGuards } from "@/components/gameExit";
 import { LevelOnScreen, useLevelAddress, useLevelSync } from "@/components/gameLevelAddress";
+import { LevelMenu } from "@/components/LevelMenu";
 import { MenuHead } from "@/components/MenuTop";
 import { CountsPlaytime, Dusk, PlaytimeNote } from "@/components/playtimeUi";
 import { SeoText, SeoWords } from "@/components/SeoText";
@@ -102,6 +103,13 @@ interface GameShellProps {
    * the room the corner or ribbon takes anyway, so a menu with many cards (the Timer's twelve) still shows them all.
    */
   levelInHead?: boolean;
+  /**
+   * Folds `level` away where it would take a row from the cards: on a phone or tablet into a note in the top right that
+   * slides it in as a side menu (`LevelMenu`), on a wide computer screen beside the title (Gefühle's
+   * „Alltagssituationen“, user request, 29 November 2026). `label` names the row (its choice's legend), `chosen` the
+   * choice made, written on the note.
+   */
+  levelFold?: { label: string; chosen: string };
   /** Parent-facing options shown on the start screen; left out where the game needs none. */
   settings?: ReactNode;
   /** The game itself; only mounted while playing. */
@@ -141,6 +149,7 @@ export function GameShell({
   leaveTo,
   level,
   levelInHead,
+  levelFold,
   settings,
   tool,
   children,
@@ -398,17 +407,25 @@ export function GameShell({
         back={backText}
         title={title}
         tools={
-          settings && (
-            <PanelButton
-              open={settingsOpen}
-              onClick={() => setSettingsOpen(!settingsOpen)}
-              icon={<span>⚙️</span>}
-              label={t({ de: "Einstellungen", ru: "Настройки", en: "Settings", zh: "设置", hi: "सेटिंग्स", es: "Ajustes", ar: "الإعدادات" })}
-            />
-          )
+          <>
+            {settings && (
+              <PanelButton
+                open={settingsOpen}
+                onClick={() => setSettingsOpen(!settingsOpen)}
+                icon={<span>⚙️</span>}
+                label={t({ de: "Einstellungen", ru: "Настройки", en: "Settings", zh: "设置", hi: "सेटिंग्स", es: "Ajustes", ar: "الإعدادات" })}
+              />
+            )}
+            {levelFold && level && (
+              <LevelMenu label={levelFold.label} summary={levelFold.chosen}>
+                {level}
+              </LevelMenu>
+            )}
+          </>
         }
       >
         {levelInHead && level && <div className="mode-level">{level}</div>}
+        {levelFold && level && <div className="mode-level level-beside">{level}</div>}
       </MenuHead>
       {settingsOpen && settings && <section className="settings">{settings}</section>}
       {/* Right under the title, so it stays in sight however long the options get. Centred in the room the
@@ -427,7 +444,7 @@ export function GameShell({
             ar: "اختيار طريقة اللعب",
           })}
         >
-          {!levelInHead && level && <div className="mode-level">{level}</div>}
+          {!levelInHead && !levelFold && level && <div className="mode-level">{level}</div>}
           <ul ref={grid.ref} className={`game-list mode-list ${grid.className}`} style={grid.style}>
             {groups
               ? groups.map((g, i) => (

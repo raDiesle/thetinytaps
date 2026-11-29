@@ -1,13 +1,12 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { useCountsPlaytime, useEndShown, useLeaveGame, useLeavesToShelf } from "@/components/GameShell";
-import { ShelfLabelArt } from "@/components/PageCornerArt";
+import { useCountsPlaytime, useEndShown } from "@/components/GameShell";
 import { track } from "@/lib/analytics";
 import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import { turnPageWith } from "@/lib/look";
 import { countGame, gameEnded, isPlaytimeOver } from "@/lib/playtime";
 import { noPointerClick } from "@/lib/press";
-import { AGAIN, BACK_TO_SHELF } from "@/lib/sharedTexts";
+import { AGAIN } from "@/lib/sharedTexts";
 import { screenTap } from "@/lib/tapGuard";
 import { awardTrophy, gameOfPath, trophyKey, useTrophies } from "@/lib/trophies";
 import { museumHref, TROPHY_ROOM } from "@/lib/museum";
@@ -52,14 +51,14 @@ const endVoice = recordedVoice(endFiles);
 export type NextLevel = NonNullable<GameEndProps["next"]>;
 
 interface GameEndProps {
-  /** Plays the same level (picture, story …) once more. Left out with `menu`. */
+  /** Plays the same level (picture, story …) once more. Left out with `once`. */
   onAgain?: () => void;
   /**
-   * „Menü“ instead of „Nochmal“: the way back as a button with the shelf's round label on it, the same picture as the
-   * ribbon in the corner (Zähne putzen and Aufs Töpfchen, user request, November 2026: once brushed or once on the potty,
-   * a child is done, not asking for the same again). Only for those two.
+   * No „Nochmal“: once brushed or once on the potty a child is done, not asking for the same again (Zähne putzen and
+   * Aufs Töpfchen, user request, November 2026). The way on is the corner's ✕ alone, never a „Menü“ button beside it
+   * (user request, 29 November 2026: one way back only). Only for those two.
    */
-  menu?: boolean;
+  once?: boolean;
   /**
    * The next level, after the last one the first again, and its name, read out with „Weiter“. Left out only where there
    * is no other level, so „Weiter“ would just be „Nochmal“.
@@ -114,18 +113,15 @@ interface GameEndProps {
  * arrow pointing on in it or, where the game has none, that arrow alone on a big painted label. Over the picture's foot
  * „Weiter“ stands at the far right, „Nochmal“ just left of it and the trophy in the bottom left, so the middle of the
  * picture stays free (user request, November 2026). The way back is
- * no button here but the page's corner in the top left, as in every menu – the ✕, or the book's ribbon where the game
- * goes back onto the shelf (GameShell, told by `useEndShown`; a „Menü“ button was one way back too many, user feedback,
- * November 2026). Only Zähne putzen and Aufs Töpfchen, played once and done, show „Menü“ instead of „Nochmal“ (`menu`),
- * drawn with the ribbon's shelf label.
+ * no button here but the page's corner in the top left with its ✕, as in every menu (GameShell, told by `useEndShown`;
+ * a „Menü“ button was one way back too many, user feedback, November 2026 and again 29 November 2026). Zähne putzen and
+ * Aufs Töpfchen, played once and done, leave out „Nochmal“ too (`once`).
  */
-export function GameEnd({ onAgain, menu = false, next, delayMs = 0, corners = false, inline = false, showNext = false, level = "" }: GameEndProps) {
+export function GameEnd({ onAgain, once = false, next, delayMs = 0, corners = false, inline = false, showNext = false, level = "" }: GameEndProps) {
   const t = useT();
   const language = useAppLanguage();
   const endShown = useEndShown();
   const counts = useCountsPlaytime();
-  const leave = useLeaveGame();
-  const toShelf = useLeavesToShelf();
   const [shown, setShown] = useState(delayMs <= 0);
   // The trophy first in the middle, then on its board: the buttons come once it has landed.
   const [landed, setLanded] = useState(false);
@@ -188,9 +184,9 @@ export function GameEnd({ onAgain, menu = false, next, delayMs = 0, corners = fa
   }, [shown, counts]);
 
   // Once, a moment after the buttons came, the question what they offer – queued behind what the game still says, and
-  // never when play time is over (the game says good night then, GameShell). With only „Menü“ there is nothing to ask.
+  // never when play time is over (the game says good night then, GameShell). With nothing to pick there is nothing to ask.
   const hasNext = next !== undefined;
-  const asks = hasNext || !menu;
+  const asks = hasNext || !once;
   useEffect(() => {
     if (!landed || !asks) return;
     const timer = setTimeout(() => {
@@ -279,24 +275,10 @@ export function GameEnd({ onAgain, menu = false, next, delayMs = 0, corners = fa
         </span>
       )}
       <div className="game-end-small">
-        {menu ? (
-          <button
-            type="button"
-            className={`game-end-button menu${toShelf ? " to-shelf" : ""}`}
-            aria-label={toShelf ? t(BACK_TO_SHELF) : undefined}
-            onPointerDown={(e) => e.stopPropagation()}
-            // A click, not pointer down, like the corner: leaving on the way down would let the lifted finger tap the shelf.
-            onClick={leave}
-          >
-            {toShelf && <ShelfLabelArt />}
-            {t({ de: "Menü", ru: "Меню", en: "Menu", zh: "菜单", hi: "मेनू", es: "Menú", ar: "القائمة" })}
+        {!once && onAgain && (
+          <button type="button" className="game-end-button again arrow" aria-label={t(AGAIN)} {...press("nochmal", onAgain)}>
+            <ControlIcon kind="again" className="game-end-again-arrow" />
           </button>
-        ) : (
-          onAgain && (
-            <button type="button" className="game-end-button again arrow" aria-label={t(AGAIN)} {...press("nochmal", onAgain)}>
-              <ControlIcon kind="again" className="game-end-again-arrow" />
-            </button>
-          )
         )}
       </div>
       {next && (

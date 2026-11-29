@@ -27,6 +27,14 @@ export const TAKE_OUT = 0.9;
 export const DAILY_TALL = 1.4;
 
 /**
+ * How much taller than `BOOK_ASPECT` makes them the picture books may stand where their compartment has the room
+ * (`--picture-tall` in bookshelf.css): on a wide screen their board is full in its width with a third of its height
+ * empty above them, so they grow in height instead (user request, 29 November 2026: „am PC die Bücher unten höher, da
+ * ist mehr Platz“). Never more, or they look like narrow notebooks; their square cover picture keeps its shape.
+ */
+export const PICTURE_TALL = 1.3;
+
+/**
  * The things for grown-ups in the shelf's compartments (RoomOptions): the stickers of the child's figure (`figure`) are
  * stuck on the inner side of a compartment's right wall, the others stand on a board.
  */
@@ -36,9 +44,21 @@ export type ShelfThing = "music" | "playtime" | "figure" | "language";
 /**
  * The width of a toy's poster among the picture books, in picture books (`Category.toy`, user request, 24 November 2026: a
  * little toy, smaller than a book). Every picture book has no room to spare on its board, so whatever the toy takes comes
- * off them: at this width they stay at least 85 % of their size without it (`shelfLayout.test.ts`).
+ * off them: on an upright screen, where it stands before the last pair, at this width they stay at least 85 % of their
+ * size without it (`shelfLayout.test.ts`).
  */
 export const TOY_SPAN = 0.6;
+
+/**
+ * The toy's width on a wide shelf (a computer, a tablet or phone on its side), where the poster's size is bound by its
+ * width while its compartment stood half empty above it (user request, 29 November 2026: „Plakat größer, weil noch
+ * Platz ist“): as wide as a book's place, the picture books keep at least 80 % of their width and grow in height into
+ * the room above them instead (`PICTURE_TALL`), and the poster still stands lower than they.
+ */
+export const WIDE_TOY_SPAN = 1;
+
+/** The toy's width in picture books on an upright or a wide shelf (`--toy-span` in bookshelf-books.css). */
+export const toySpan = (upright: boolean) => (upright ? TOY_SPAN : WIDE_TOY_SPAN);
 
 export const SHELF_THINGS: ShelfThing[] = ["music", "playtime", "language", "figure"];
 

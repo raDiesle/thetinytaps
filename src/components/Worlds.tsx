@@ -179,61 +179,11 @@ function Lamp() {
   );
 }
 
-export function Sun() {
-  return (
-    <>
-      <SunRays />
-      <SunFace />
-    </>
-  );
-}
-
-/** The sun's twelve rays round (100, 100), in a 200 × 200 box. */
-export function SunRays() {
-  return (
-    <g className="sky-sun-rays">
-      {Array.from({ length: 12 }, (_, i) => (
-        <rect key={i} x="94" y="4" width="12" height="36" rx="6" transform={`rotate(${i * 30} 100 100)`} />
-      ))}
-    </g>
-  );
-}
-
-/** The sun's round face without its rays, in the same box as `SunRays`. */
-export function SunFace() {
-  return (
-    <>
-      <circle cx="100" cy="100" r="52" />
-      <circle className="sky-sun-cheek" cx="74" cy="112" r="9" />
-      <circle className="sky-sun-cheek" cx="126" cy="112" r="9" />
-      <circle className="sky-sun-eye" cx="82" cy="92" r="6" />
-      <circle className="sky-sun-eye" cx="118" cy="92" r="6" />
-      <path className="sky-sun-mouth" d="M84 116 Q100 132 116 116" />
-    </>
-  );
-}
-
 /** One thing of a world on its own, placed by the styles (`world-<name>`). */
 function Thing({ name, box, children }: { name: string; box: string; children: ReactNode }) {
   return (
     <svg className={`world-thing world-${name}`} viewBox={box}>
       {children}
-    </svg>
-  );
-}
-
-/** The window of a room world in the top left corner, where the sky's sun is otherwise: the sun looks in at the pane that is always on screen (top right). */
-export function WorldWindow() {
-  return (
-    <svg className="world-window" viewBox="0 0 220 220">
-      <rect x="10" y="10" width="200" height="200" rx="10" className="world-glass" />
-      <svg className="world-sun" x="112" y="20" width="96" height="96" viewBox="0 0 200 200">
-        <Sun />
-      </svg>
-      <path className="world-cloud" d="M30 180 a14 14 0 0 1 3-27 a18 18 0 0 1 33-5 a15 15 0 0 1 25 12 a13 13 0 0 1-3 20 Z" />
-      {/* The frame: a dark edge under a white bar. */}
-      <path className="world-frame-edge" d="M10 10 H210 V210 H10 Z M110 10 V210 M10 110 H210" />
-      <path className="world-frame" d="M10 10 H210 V210 H10 Z M110 10 V210 M10 110 H210" />
     </svg>
   );
 }

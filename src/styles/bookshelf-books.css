@@ -222,6 +222,11 @@
   place-items: center;
   width: 100%;
   min-height: 0;
+  /* Never taller than wide: on a book grown taller (`--picture-tall`) the square cover picture would lose its sides
+     (`cqw` is the cover's width inside its padding, the picture's own). What is left stays round it, between the title
+     and the line for grown-ups. */
+  max-height: 100cqw;
+  margin-block: auto;
   overflow: hidden;
   border: 2px solid #fffaf0;
   border-radius: 5px;
@@ -1174,12 +1179,12 @@
 }
 
 /*
- * A toy's place among the picture books (`ShelfToy`, `Category.toy`): `TOY_SPAN` picture books wide, as tall as its
+ * A toy's place among the picture books (`ShelfToy`, `Category.toy`): `toySpan` picture books wide, as tall as its
  * poster (`ToyPoster`), which is stuck flat onto the back panel, in the middle between the boards and clear of both
  * (user feedback, 24 and 25 November 2026: never leaning, nothing in front of it, never cut off by a board). The place itself stays in the row, unseen, and is what is tapped.
  */
 .shelf-row > .shelf-toy {
-  --bw: calc(var(--bh) * 0.82 * 0.6); /* `TOY_SPAN` picture books */
+  --bw: calc(var(--bh) * 0.82 * var(--toy-span, 0.6)); /* `toySpan` picture books */
   --pw: var(--bw);
   position: relative;
   flex: none;
@@ -1254,9 +1259,10 @@
   line-height: 1.05;
   text-align: center;
   text-wrap: balance;
-  /* Plain dark red ink on the paper: the poster is small, and an outline with a coloured shadow round red letters
-     smeared them into an unreadable blur (user feedback, 26 November 2026). */
-  color: #b8222c;
+  /* Printed in the picture books' ink (`.shelf-book-title`): the dark red it was stood out from every title on the
+     shelf (user feedback, 29 November 2026). Plain, no shadow: on the white paper the books' light edge shows nothing,
+     and an outline with a coloured shadow smeared the letters into a blur before (26 November 2026). */
+  color: var(--ink);
 }
 
 /* Cyrillic letters come from a wider font than Fredoka's Latin ones: „Волшебные“ ran past the paper at the Latin share. */

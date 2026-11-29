@@ -743,7 +743,7 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
 
       {/* There is one story only, so „Weiter“ would be „Nochmal“ again, and once on the potty a child is done: only
           „Menü“ with the shelf, small in the corner so the party picture stays free. */}
-      {last && !video && !demo && <GameEnd delayMs={step.ms} menu corners />}
+      {last && !video && !demo && <GameEnd delayMs={step.ms} once corners />}
       <FeedbackLayer effects={effects} />
     </div>
   );

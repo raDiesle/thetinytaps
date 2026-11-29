@@ -5,8 +5,9 @@ import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import type { CommonSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
 import { afterPageMotion } from "@/lib/pageMotion";
-import { playChime, playDing, playKnock, playPop, playRumble, playTwinkle, playWhoosh, playDrum } from "@/lib/sfx";
+import { playChime, playDing, playDrum, playKnock, playPop, playRecorded, playRumble, playTwinkle, playWhoosh, softly } from "@/lib/sfx";
 import { loadRealSounds, playMeow, playSplash, playTweet } from "@/lib/realSounds";
+import { spaced } from "@/lib/spacing";
 import { screenTap } from "@/lib/tapGuard";
 import { useWakeLock } from "@/lib/wakeLock";
 import { clock } from "./clock";
@@ -23,6 +24,17 @@ import "./adventure.css";
 import { PROD } from "@/lib/buildInfo";
 import { useStepAddress } from "@/lib/stepAddress";
 
+/** How loud Kiki's chirp is against the other sounds (user feedback, 29 November 2026: far too loud, and too often). */
+const TWEET_VOLUME = 0.3;
+/** Kiki chirps at most this often, however many moments of a story ask for it. */
+const TWEET_GAP_MS = 12_000;
+const tweetGap = spaced(TWEET_GAP_MS);
+
+/** Kiki's chirp: the recorded bird, softly, and never again within TWEET_GAP_MS; silent while the recording loads. */
+function playKikiTweet() {
+  if (tweetGap.pass()) playRecorded("tweet", () => {}, TWEET_VOLUME);
+}
+
 const CUES: Record<Cue, () => void> = {
   splash: playSplash,
   whoosh: playWhoosh,
@@ -31,7 +43,10 @@ const CUES: Record<Cue, () => void> = {
   sparkle: playTwinkle,
   pop: playPop,
   knock: () => playKnock(),
-  tweet: playTweet,
+  tweet: playKikiTweet,
+  // About 12 dB under the full chirp, under Kiki's too: at full loudness with each beat it covered the drums, on a phone
+  // wholly (November 2026), and still came too loud and too often (29 November 2026).
+  startle: () => softly(0.25, playTweet),
   drum: playDrum,
   bell: playDing,
   meow: playMeow,

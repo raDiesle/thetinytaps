@@ -1,7 +1,7 @@
 import type { Figure } from "@/lib/common";
 import type { Daytime } from "@/lib/days";
 import { clothesOf, PyjamaPattern, topFill } from "./clothes";
-import { BROW, Ear, EyeBall, EyeLid, eyeOpening, FACE, HAIR, Hair, type HeadMap, INK, Iris, LASHES, Nose, SkinGradient } from "./face";
+import { BROW, Ear, EyeBall, EYE_INK, EyeLid, eyeOpening, FACE, HAIR, Hair, type HeadMap, INK, Iris, IRIS_REST, LASHES, Nose, SkinGradient } from "./face";
 import { BROWS, CHEEK, CHEEKS, HEAD } from "./origin";
 
 // The story's child as the pictures after the story show it, standing straight at the story's place (`HEAD` of
@@ -86,14 +86,14 @@ export function StoryHead({ id, figure, look = 0 }: { id: string; figure: Figure
           {girl && (
             <path
               d={LASHES.map(([x1, y1, x2, y2]) => `M${x + s * x1} ${y + y1} L${x + s * x2} ${y + y2}`).join(" ")}
-              stroke={INK}
+              stroke={EYE_INK}
               strokeWidth={4}
               strokeLinecap="round"
             />
           )}
           <EyeBall x={x} y={y} rx={FACE.eyes.rx} ry={FACE.eyes.ry} />
           <g clipPath={`url(#${id}-eye-${s})`}>
-            <Iris x={x} y={y + look} r={FACE.eyes.iris} />
+            <Iris x={x} y={y + IRIS_REST * 2 * FACE.eyes.ry + look} r={FACE.eyes.iris} />
           </g>
           <EyeLid x={x} y={y} rx={FACE.eyes.rx} ry={FACE.eyes.ry} />
         </g>

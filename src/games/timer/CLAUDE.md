@@ -36,7 +36,7 @@ cards still fit on one screen (with the Marble Jar's sixteenth picture and the R
 turns, on a tablet and a 1280×800 screen only in eight columns of about 100 px, the group of turns in a line of its own
 below, which a picture card may take: `MIN_PICTURE_WIDTH` in `src/lib/fitGrid.ts`; on a phone on its side the menu
 scrolls, as it did before). The row of lengths stands in the menu's head (`levelInHead`), on a phone on its side
-beside the ribbon: under the head it left the cards too little room there, and the Abwechseln group fell below the
+beside the corner: under the head it left the cards too little room there, and the Abwechseln group fell below the
 screen (November 2026; `timer.test.ts` checks). The Ameisenstraße (H-68) was
 taken out (user request, November 2026). The pictures:
 - „Apfelbaum“ 🍎 (`apples.tsx`, H-45): an apple tree's year (`appleTimes`, `APPLE_YEAR`; user feedback, November
