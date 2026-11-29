@@ -582,9 +582,12 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   medallions) show the chosen child too: `bun run previews` pictures such a game a second time with „Mädchen“ into
   `vorschau-maedchen/` beside `vorschau/` (`Menu.girl`, `GIRL_LINES` in `tools/previews.ts`), and the menus lay them
   over the boy's with `useFigurePictures` (`src/lib/figurePictures.ts`); a new menu or game drawing the child adds its
-  folder there. Only what is cut from the games' own svg follows the figure: a picture painted by Gemini (covers, spines,
-  the stories' pictures, Mitmachen's fox and bear child) is never made a second time for it, which would cost a picture
-  each (user decision, November 2026).
+  folder there. A book's spine picture cut from a game that draws the child (Zähne putzen's face) gets the girl's
+  version beside it as `bilder/spine-<id>-maedchen.webp`, which the spine and the cover flying out of the shelf show
+  for „Mädchen“ (`useSpine` in `Bookshelf.tsx`, `SPINES_SHOWING_THE_CHILD` in `content.test.ts`; user request, 29
+  November 2026). Only what is cut from the games' own svg follows the figure: a picture painted by Gemini (covers,
+  painted spines, the stories' pictures, Mitmachen's fox and bear child) is never made a second time for it, which
+  would cost a picture each (user decision, November 2026).
 - The picture is as big as the screen allows, on a phone on its side (844×390) and a tablet (1024×768)
   as well as a computer (what a game puts at the picture's edge adds `var(--frame, 0px)`: the book's paper margin lies
   over the picture's edges and hid half of Bewegungsabenteuer's route): let it fill the screen behind headings and controls and zoom what matters into
@@ -928,6 +931,10 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   What a game saves besides its settings (a week's stars, a day's mood) is read and written with `readStored` /
   `writeStored` of `src/lib/storage.ts`, never `localStorage` by hand, and dates that several games share (the day's
   key, its week, morning or evening) come from `src/lib/days.ts`, never from another game's folder (`days.test.ts`).
+- Sounds must be heard through a phone's speaker, which plays nothing under about 400 Hz: a synthesized sound is
+  never only bass (a sine falling from 150 Hz) but has its body in the middle too, overtones and an attack (the drums
+  of Die Schatzinsel were 20 dB under a bird's chirp on a phone and nobody heard them, user feedback, November 2026;
+  `playDrum`). Judge a sound's loudness through a 500 Hz high-pass, not by its full-range level.
 - Sounds: `src/lib/sfx/` synthesizes everything (Web Audio), one file per topic (animals, vehicles, music, home; helpers in `core.ts`), all imported from `@/lib/sfx`; `playRecorded(name, fallback)`
   plays `src/lib/sounds/<name>.mp3` when there is one (CC0, source in its README). A new file replaces the sound at every
   `playRecorded(name, …)` in every game, so grep the name first and pick a new one unless all of them should change.
@@ -1071,7 +1078,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   copy gets ids of its own (`ownIds`, its `url(#…)` and `href` following them): with the page's ids each stood twice in
   the document, and Zähne putzen's face, clipped by one of them, vanished but for its eyes and mouth (user feedback,
   November 2026, reported twice; `bookTravel.test.ts`). A picture as big as the screen is cut to its frame by CSS
-  (`clip-path: inset(…)`), not by an svg `<clipPath>` found by its id. Every face of the flying book that must
+  (`clip-path: inset(…)`), not by an svg `<clipPath>` found by its id. The copy keeps the screen's size in px from the
+  moment it is made (`copyScreen`), never `100vw`/`100vh`: laid out in a box of another size its svgs grow with the box
+  while the HTML layers on them keep their px, and on a phone (`100vh` without the browser's bar, fullscreen starting
+  mid-flight) Zähne putzen's eyes lay beside the face until the real page came (user feedback, November 2026, reported
+  several times; `bookTravel.test.ts`). To see such a thing, change the window's size while the book flies, not only
+  its first frame. Every face of the flying book that must
   hide while turned away is hidden by an opacity step at the moment it stands edge on (`face`, `halfwayAt`), never by
   `backface-visibility` or depth alone: WebKit (Safari) honours neither inside the turning cover, and the left page's
   print lay over the cover, mirrored and dark, all the way out of the shelf (November 2026). Check a change to the flight

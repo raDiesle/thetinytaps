@@ -18,6 +18,7 @@ import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
 import { OPEN_EDITOR } from "@/games/rewards/openEditor";
 import { takeOutBook } from "@/lib/bookTravel";
+import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useAppLanguage, useT } from "@/lib/language";
 import { CALENDAR_TITLE, LEARNING_GAMES } from "@/lib/sharedTexts";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
@@ -60,6 +61,11 @@ interface ShelfBook {
   colour?: string;
   /** The small picture from its game on the label of a book standing spine out (`bilder/spine-<id>.webp`). */
   spine?: string;
+  /**
+   * The same picture with the child as a girl (`bilder/spine-<id>-maedchen.webp`), where its game draws the child:
+   * shown when „Mädchen“ is chosen, on the spine and on the cover it flies with (`useSpine`).
+   */
+  spineGirl?: string;
   /** A game standing as several books tied together with a ribbon (`Game.volumes`): those books, spine out. */
   volumes?: ShelfBook[];
   /** A game standing as one ring-bound desk calendar (`Game.calendar`, `ShelfCalendar`) instead of its volumes' books. */
@@ -156,6 +162,7 @@ for (const entry of SHELF) {
       emoji: v.emoji,
       colour: DAILY_COLOURS[i % DAILY_COLOURS.length],
       spine: pictures[`spine-${bookIdOf(v.href)}.webp`],
+      spineGirl: pictures[`spine-${bookIdOf(v.href)}-maedchen.webp`],
     }),
   );
   const calendar = entry.game?.calendar ? { href: calendarHref(entry.game), calendar: true, state: OPEN_EDITOR } : undefined;
@@ -163,6 +170,7 @@ for (const entry of SHELF) {
     ...book,
     colour: DAILY_COLOURS[n % DAILY_COLOURS.length],
     spine: pictures[`spine-${book.id}.webp`],
+    spineGirl: pictures[`spine-${book.id}-maedchen.webp`],
     volumes,
     ...calendar,
   });
@@ -1160,6 +1168,7 @@ function ToyPoster({ title, picture }: { title: string; picture?: string }) {
  */
 function SpineBook({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
+  const spine = useSpine(book);
   const style = { "--c": book.colour, "--w1": book.colour } as CSSProperties;
   return (
     <Link
@@ -1175,7 +1184,7 @@ function SpineBook({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent
       onClick={onClick}
     >
       <span className="box-front">
-        <SpineLabel title={t(book.title)} picture={book.spine} />
+        <SpineLabel title={t(book.title)} picture={spine} />
       </span>
       <span className="box-left" />
       <span className="box-right" />
@@ -1185,6 +1194,11 @@ function SpineBook({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent
       </span>
     </Link>
   );
+}
+
+/** The picture on a game's own book's spine and cover, showing the child as „Junge / Mädchen“ chooses where its game draws it. */
+function useSpine(book: ShelfBook): string | undefined {
+  return (useFigure() === "girl" && book.spineGirl) || book.spine;
 }
 
 /**
@@ -1207,15 +1221,16 @@ function SpineLabel({ title, picture }: { title: string; picture?: string }) {
  */
 function BookFaces({ book, spine }: { book: ShelfBook; spine?: boolean }) {
   const t = useT();
+  const picture = useSpine(book);
   return (
     <>
-      <span className="box-left">{spine && <SpineLabel title={t(book.title)} picture={book.spine} />}</span>
+      <span className="box-left">{spine && <SpineLabel title={t(book.title)} picture={picture} />}</span>
       <span className="box-right" />
       <span className="box-top" />
-      {spine && book.spine ? (
+      {spine && picture ? (
         // A game's own book opens with the very picture of its spine and nothing else: no title, no line, no second picture.
         <span className="shelf-book-cover" data-spine-art>
-          <img className="shelf-book-art" src={book.spine} alt="" decoding="async" draggable={false} />
+          <img className="shelf-book-art" src={picture} alt="" decoding="async" draggable={false} />
         </span>
       ) : (
         <span className="shelf-book-cover">
