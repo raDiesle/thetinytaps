@@ -37,7 +37,12 @@ const GIRL_LEVELS: Record<string, Record<string, string>> = {
 export function trophyPicture(game: string, level: string, figure: Figure = "boy"): string | undefined {
   const id = bookIdOf(game);
   const levels = forFigure(figure, LEVELS[game] ?? {}, GIRL_LEVELS[game] ?? {});
-  return (level ? levels[`${level}.webp`] : undefined) ?? forFigure(figure, books, booksGirl)[`${id}.webp`] ?? shelfPictures[`spine-${id}.webp`];
+  return (
+    (level ? levels[`${level}.webp`] : undefined) ??
+    forFigure(figure, books, booksGirl)[`${id}.webp`] ??
+    (figure === "girl" ? shelfPictures[`spine-${id}-maedchen.webp`] : undefined) ??
+    shelfPictures[`spine-${id}.webp`]
+  );
 }
 
 /**

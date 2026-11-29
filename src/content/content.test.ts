@@ -120,6 +120,15 @@ describe("home menu", () => {
     }
   });
 
+  // A spine picture cut from a game that draws the child shows it as „Junge / Mädchen“ chooses (`useSpine` in
+  // Bookshelf.tsx), beside the boy's under the same name with „-maedchen“: the spine and the cover flying out of the
+  // shelf showed the boy to a girl (user request, November 2026). Painted pictures (Gemini) never get one.
+  test("a spine picture showing the child has the girl's version beside it, and every girl's version its boy's", () => {
+    const files = readdirSync("src/components/bilder");
+    for (const id of SPINES_SHOWING_THE_CHILD) expect(files, id).toContain(`spine-${id}-maedchen.webp`);
+    for (const file of files.filter((f) => /^spine-.*-maedchen\.webp$/.test(f))) expect(files, file).toContain(file.replace("-maedchen", ""));
+  });
+
   test("every category has its world (backdrop, card colours, the picture on its card)", () => {
     for (const category of CATEGORIES.filter((c) => !c.toy)) expect(WORLDS as readonly string[], category.id).toContain(category.id);
   });
@@ -757,6 +766,9 @@ test("games labelled „in Bearbeitung“ stand in their book's table of content
     expect(NO_INDEX_PATHS, game.href).toContain(game.href);
   }
 });
+
+/** The books spine out whose spine picture is cut from their game's svg with the child in it (Zähne putzen's face). */
+const SPINES_SHOWING_THE_CHILD = ["zaehne"];
 
 /** The width and height a webp file says in its header (VP8X, lossy VP8 or lossless VP8L). */
 function webpSize(bytes: Buffer) {
