@@ -931,6 +931,10 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   What a game saves besides its settings (a week's stars, a day's mood) is read and written with `readStored` /
   `writeStored` of `src/lib/storage.ts`, never `localStorage` by hand, and dates that several games share (the day's
   key, its week, morning or evening) come from `src/lib/days.ts`, never from another game's folder (`days.test.ts`).
+- Sounds must be heard through a phone's speaker, which plays nothing under about 400 Hz: a synthesized sound is
+  never only bass (a sine falling from 150 Hz) but has its body in the middle too, overtones and an attack (the drums
+  of Die Schatzinsel were 20 dB under a bird's chirp on a phone and nobody heard them, user feedback, November 2026;
+  `playDrum`). Judge a sound's loudness through a 500 Hz high-pass, not by its full-range level.
 - Sounds: `src/lib/sfx/` synthesizes everything (Web Audio), one file per topic (animals, vehicles, music, home; helpers in `core.ts`), all imported from `@/lib/sfx`; `playRecorded(name, fallback)`
   plays `src/lib/sounds/<name>.mp3` when there is one (CC0, source in its README). A new file replaces the sound at every
   `playRecorded(name, …)` in every game, so grep the name first and pick a new one unless all of them should change.

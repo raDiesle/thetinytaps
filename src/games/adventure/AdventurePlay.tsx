@@ -5,7 +5,7 @@ import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import type { CommonSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
 import { afterPageMotion } from "@/lib/pageMotion";
-import { playChime, playDing, playKnock, playPop, playRumble, playTwinkle, playWhoosh, playDrum } from "@/lib/sfx";
+import { playChime, playDing, playKnock, playPop, playRumble, playTwinkle, playWhoosh, playDrum, softly } from "@/lib/sfx";
 import { loadRealSounds, playMeow, playSplash, playTweet } from "@/lib/realSounds";
 import { screenTap } from "@/lib/tapGuard";
 import { useWakeLock } from "@/lib/wakeLock";
@@ -29,6 +29,8 @@ const CUES: Record<Cue, () => void> = {
   pop: playPop,
   knock: () => playKnock(),
   tweet: playTweet,
+  // About 8 dB under the chirp: at full loudness with each beat it covered the drums, on a phone wholly (November 2026).
+  startle: () => softly(0.4, playTweet),
   drum: playDrum,
   bell: playDing,
   meow: playMeow,
