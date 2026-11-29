@@ -175,6 +175,8 @@ import { makeWorld } from "./world";
 // together in world.ts, the steps and their timing in script.ts; here they move.
 
 const UP = new THREE.Vector3(0, 1, 0);
+/** How long after the beat that scared them the birds at the drums chirp (s): the beat is heard first and alone. */
+const STARTLE_AFTER = 0.25;
 /** How high over Tapsi the camera follows through the gorge. */
 const GORGE_CAM = new THREE.Vector3(0, 2.0, 0);
 
@@ -524,9 +526,11 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
         look.set(at.x, at.y + 1.1, at.z - 1.2);
         return;
       case S.apples:
-        // Centred behind Tapsi and well back, looking up a little into the tree: so the apples hang clear above
-        // Tapsi's head and paws, not behind them.
-        overHead(at, pos, look, 1.6, 3.3, 1.2);
+        // Centred behind Tapsi and far back, at chest height: the whole body stretching from Ole's shell up to
+        // the paws, the apples clear above them under the bough and the basket on the ground beside Ole. Closer
+        // and looking up into the tree, only the stretched arms showed, cut at the waist, and no basket.
+        rear(at, pos, look, 0, 1.25, 2.1);
+        look.set(at.x - 0.2, at.y + 0.95, at.z - 0.4);
         return;
       case S.riddle:
         // Further back, so the three pictures over the door show above Tapsi.
@@ -1424,11 +1428,13 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
       for (let n = side; n < beats; n += 2) if (step === S.drums && clip >= beatAt(n)) since = clip - beatAt(n);
       drums.set(side, since);
     }
+    // The birds chirp a moment after the beat that scared them, softly: with it and at full loudness, the chirp was
+    // all a phone played of the drums (user feedback, November 2026).
     for (let n = 0; n < beats; n++) {
-      if (step === S.drums && atClip(beatAt(n))) {
-        cue("drum");
-        if (n % 2 === 0) cue("tweet");
-      }
+      if (step !== S.drums) break;
+      if (atClip(beatAt(n))) cue("drum");
+      // Only every fourth beat: at every other one it chirped far too often (user feedback, 29 November 2026).
+      if (n % 4 === 0 && atClip(beatAt(n) + STARTLE_AFTER)) cue("startle");
     }
     birds.forEach((b, n) => {
       const t = step === S.drums ? clip - beatAt(b.beat) : step > S.drums ? 99 : -1;
@@ -1809,10 +1815,40 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     const watch = v3(g.x + 1.0 + Math.sin(time * 1.3) * 0.12, g.y + 2.0 + Math.sin(time * 2.3) * 0.1, g.z - 3.4);
     // On the way there it crosses over far ahead of Tapsi, once the camera has come round behind.
     const crossing = v3(g.x + 0.6, g.y + 2.4, g.z - 3.2);
-    // High above the bow, leading the way to the island out of the paddle's reach.
-    const leading = v3(g.x + 0.3 + Math.sin(time * 1.3) * 0.3, g.y + 2.6 + Math.sin(time * 2.3) * 0.15, g.z - 4.5);
+    // High above the bow, leading the way to the island out of the paddle's reach, and right of the first star box,
+    // which hangs over the beach where Ole lands: in the middle Ole carried Kiki into it.
+    const leading = v3(g.x + 1.1 + Math.sin(time * 1.3) * 0.2, g.y + 2.6 + Math.sin(time * 2.3) * 0.15, g.z - 4.5);
     // Beyond the webs on the left, beside the spider hanging in the middle.
     const beyond = v3(g.x - 0.75, g.y + 1.75 + Math.sin(time * 2.3) * 0.08, g.z - 1.1 + Math.sin(time * 1.3) * 0.1);
+    // Where something hangs over the way, Kiki never circles over Tapsi, where it flew through it (user feedback,
+    // 29 November 2026; `three/companions.test.ts`): it waits beside it, low, clear of everything.
+    // Beyond the left end of the swinging log, where neither the log, its leaves nor its ropes ever come.
+    const aside = v3(g.x - 2.4, g.y + 1.3 + Math.sin(time * 2.3) * 0.08, g.z - 0.6 + Math.sin(time * 1.3) * 0.15);
+    // Left of the apples, below the bough and above the basket: on the right it was under the dancer's box.
+    const byApples = v3(g.x - 1.1 + Math.sin(time * 1.3) * 0.08, g.y + 1.5 + Math.sin(time * 2.3) * 0.08, g.z - 0.4);
+    // Ahead on the right, high, clear of the star box hanging over the beach (in front of Tapsi it hid behind the
+    // fox for the stomping).
+    const onRight = v3(g.x + 1.1 + Math.sin(time * 1.3) * 0.1, g.y + 2.0 + Math.sin(time * 2.3) * 0.1, g.z - 1.4);
+    // At the gate on Tapsi's right, the other side from the crank, and on this side of the gate until Tapsi is through;
+    // then low ahead (`ahead`) through the gate with Tapsi, under the stakes pulled up.
+    const atGate = v3(g.x + 1.2, g.y + 1.5 + Math.sin(time * 2.3) * 0.08, Math.max(g.z - 0.3, GATE_Z + 0.6));
+    /** Where Kiki is in a step of the walk: circling over Tapsi, or waiting beside it where something hangs over the way. */
+    const placeOf = (s: number) =>
+      s === S.paddle
+        ? leading
+        : s === S.stand || s === S.stomp
+          ? onRight
+          : s === S.jump || s === S.roll
+            ? ahead
+            : s === S.duck
+              ? aside
+              : s === S.gate
+                ? atGate
+                : s === S.apples
+                  ? byApples
+                  : s === S.webs
+                    ? beyond
+                    : around;
     const perch = chest.group.getWorldPosition(new THREE.Vector3()).add(v3(0.3, 1.0, 0));
     let flying = true;
     let circling = false;
@@ -1823,7 +1859,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
       // A little hop in the air whenever Tapsi waves.
       if (step === S.hello && act + f.demo > 0) p.y += Math.abs(Math.sin(time * 4.5)) * 0.15;
     } else if (step === S.fish || step === S.sit) {
-      const k = step === S.fish ? smooth((f.local - 0.8) / 2.2) : 1;
+      // Off at once: the rod is taken up round Tapsi's left side, through where Kiki waited for the hello.
+      const k = step === S.fish ? smooth(f.local / 1.6) : 1;
       p.copy(beside)
         .multiplyScalar((1 - k) ** 2)
         .addScaledVector(crossing, 2 * k * (1 - k))
@@ -1836,24 +1873,27 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
       const over = v3(keyX + 0.15, g.y + 1.45 + Math.sin(time * 4) * 0.08, keyZ - 0.8);
       p.copy(around).lerp(over, smooth(f.local / 0.8) * (1 - smooth((f.local - 1.4) / 1.2)));
       circling = f.local > 2.6;
-    } else if (step === S.jump) {
-      p.copy(around).lerp(ahead, smooth(f.local / 1.5));
     } else if (step === S.webs) {
       // Waiting to the left beyond the webs, out of the way of the camera close behind Tapsi.
       p.copy(around).lerp(beyond, smooth(f.local / 1.5));
     } else if (step < S.coins) {
-      circling = true;
-      // From where it was in the step before: leading the way at sea, ahead over the brook, beyond the cobwebs.
-      const prev = before(step);
-      const from = prev === S.paddle ? leading : prev === S.jump ? ahead : prev === S.webs ? beyond : around;
-      p.copy(from).lerp(around, smooth(f.local / 2));
+      // From where it was in the step kept before: a shorter version leaves steps out.
+      const here = placeOf(step);
+      circling = here === around;
+      p.copy(placeOf(before(step))).lerp(here, smooth(f.local / 2));
     } else if (step === S.bye) {
       const away = v3(1.2 + Math.sin(time * 0.9) * 0.5, 2.5 + Math.sin(time * 1.7) * 0.25, SHORE.z - 5 + party.z - PARTY.z + Math.cos(time * 0.9) * 0.5);
       const k = smooth((f.local - 0.3) / 3);
-      p.copy(perch).lerp(away, k);
+      // Up first, then away: straight off the chest it flew through the open lid behind it.
+      const up = tmpB.copy(perch).add(v3(0.8, 1.5, 0));
+      p.copy(perch)
+        .multiplyScalar((1 - k) ** 2)
+        .addScaledVector(up, 2 * k * (1 - k))
+        .addScaledVector(away, k * k);
       flying = k > 0.02;
     } else {
-      const settle = step === S.coins ? smooth((f.local - 1) / 1.5) : 1;
+      // Where the chest stands in the way, onto it only once Ole is there and its lid is open: before, it flew through the lid.
+      const settle = step === S.coins ? smooth((f.local - (whole ? 1 : arriveAt(f) + 0.2)) / 1.5) : 1;
       p.copy(around).lerp(perch, settle);
       flying = settle < 0.95;
       // Hopping on the chest with joy.
@@ -1868,10 +1908,11 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     parrot.group.rotation.set(0, face, 0);
     parrot.flap(time, flying || step >= S.coins);
     if (step === S.hello) {
-      for (const at of [1.2, travel + 0.6, f.lead + 1, f.lead + 4]) if (crossed(f, at)) cue("tweet");
+      // Kiki chirps rarely and softly (user feedback, 29 November 2026): once as it comes in, once when Tapsi waves to it.
+      for (const at of [TRAVEL[S.hello] + 0.6, LEAD[S.hello] + 1]) if (crossed(f, at)) cue("tweet");
     } else if (step === S.bye) {
-      if (crossed(f, f.lead + 0.5) || crossed(f, f.lead + 3)) cue("tweet");
-    } else if (step > S.hello && step < S.coins && crossed(f, 2)) cue("tweet");
+      if (crossed(f, LEAD[S.bye] + 0.5)) cue("tweet");
+    } else if (step === S.key && crossed(f, 0.6)) cue("tweet");
 
     // Sunset during the coins, the hooray and the goodbye.
     const dusk =

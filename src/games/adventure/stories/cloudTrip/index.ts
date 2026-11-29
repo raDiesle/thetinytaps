@@ -565,7 +565,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     v3(-1.8, 1.25, -0.5),
     v3(-2.4, 1.4, 2.6),
     v3(-2.6, 1.5, 3),
-    v3(2.6, 1.5, 3.6),
+    // Above the balloons, which float in at paw height past Kiki's place (one flew through it).
+    v3(2.6, 2.2, 3.6),
     v3(2.6, 1.6, 3.4),
     v3(2.8, 1.9, 4),
     v3(2.8, 1.9, 4),
@@ -605,8 +606,9 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     parrot.group.rotation.set(0, Math.atan2(camPos.x - p.x, camPos.z - p.z), 0);
     parrot.flap(time, true);
     if (step === S.hello) {
-      for (const at of [1.2, TRAVEL[S.hello] + 0.6, LEAD[S.hello] + 1, LEAD[S.hello] + 4]) if (crossed(f, at)) cue("tweet");
-    } else if (step === S.bye && (crossed(f, LEAD[S.bye] + 0.5) || crossed(f, LEAD[S.bye] + 3))) cue("tweet");
+      // Kiki chirps rarely and softly (user feedback, 29 November 2026): once as it comes in, once when Tapsi waves to it.
+      for (const at of [TRAVEL[S.hello] + 0.6, LEAD[S.hello] + 1]) if (crossed(f, at)) cue("tweet");
+    } else if (step === S.bye && crossed(f, LEAD[S.bye] + 0.5)) cue("tweet");
   }
 
   // --- The world in step with the movements --------------------------------

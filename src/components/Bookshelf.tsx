@@ -27,13 +27,14 @@ import {
   BOOK_ASPECT,
   BOOK_GAP,
   DAILY_TALL,
+  PICTURE_TALL,
   LEAN_CLEAR,
   planShelf,
   type ShelfCell,
   type ShelfLayout,
   type ShelfRect,
   type ShelfThing,
-  TOY_SPAN,
+  toySpan,
   railUnder,
 } from "@/lib/shelfLayout";
 import pictures from "./bilder/*.webp?glob";
@@ -72,7 +73,7 @@ interface ShelfBook {
   calendar?: boolean;
   /** What the page it opens is told (`navigate`'s state): the calendar opens the Zeitplan right in its editor. */
   state?: unknown;
-  /** A toy standing on the board instead of a book (`Category.toy`), narrower than a picture book (`TOY_SPAN`). */
+  /** A toy standing on the board instead of a book (`Category.toy`), narrower than a picture book (`toySpan`). */
   toy?: "poster";
   /** The picture on a toy's poster (`bilder/plakat-<category>.webp`, made by `bun run previews`). */
   poster?: string;
@@ -131,7 +132,8 @@ const CARVING_SHRINK = 0.8;
 const dailySpan = (carving: Carving | undefined) => DAILY_SPAN + (carving?.span ?? 0);
 
 /** Each place's width in picture books' widths, for the shelf's plan. */
-const spansFor = (carving: Carving | undefined) => PLACES.map((place) => (place[0].colour ? dailySpan(carving) : place[0].toy ? TOY_SPAN : 1));
+const spansFor = (carving: Carving | undefined, upright: boolean) =>
+  PLACES.map((place) => (place[0].colour ? dailySpan(carving) : place[0].toy ? toySpan(upright) : 1));
 
 /**
  * The shelf's places, each standing where a picture book can: a picture book, or the books of a category whose games
@@ -294,7 +296,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         sign: { width: sign * SIGN_EMS, height: sign * SIGN_BOARD, rise: sign * SIGN_FOXES },
         legs: Math.min(90, Math.max(MIN_LEGS, height * LEGS)),
       };
-      const planFor = (carving: Carving | undefined) => planShelf(width, height, spansFor(carving), { ...options, carved: carving?.span ?? 0 });
+      const planFor = (carving: Carving | undefined) => planShelf(width, height, spansFor(carving, upright), { ...options, carved: carving?.span ?? 0 });
       const plain = planFor(undefined);
       const carved = CARVINGS.map((carving) => ({ carving, layout: planFor(carving) })).find(
         ({ carving, layout }) => layout.bookHeight >= Math.max(carving.minBook, plain.bookHeight * CARVING_SHRINK),
@@ -302,7 +304,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
       const last = CARVINGS[CARVINGS.length - 1];
       const carving = carved?.carving ?? last;
       const layout = carved?.layout ?? planFor(last);
-      setPlan({ layout, roomWidth: width, carving, spans: spansFor(carving), sign });
+      setPlan({ layout, roomWidth: width, carving, spans: spansFor(carving, upright), sign });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -328,6 +330,8 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         "--gap": BOOK_GAP,
         "--lean-clear": LEAN_CLEAR,
         "--daily-tall": DAILY_TALL,
+        "--picture-tall": PICTURE_TALL,
+        "--toy-span": toySpan(layout.upright),
         "--post": `${layout.frame.post}px`,
         "--crown": `${layout.frame.crown}px`,
         "--plinth": `${layout.frame.plinth}px`,

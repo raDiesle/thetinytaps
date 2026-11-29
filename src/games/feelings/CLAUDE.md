@@ -67,7 +67,9 @@ what helps were steps of „Wie geht's dir?“ and became games of their own; �
 
 - **„Alltagssituationen“** (`/gefuehle/`, `FeelingsGame.tsx`, `FeelingsPlay.tsx`): by default one card per **day** of
   the little bear, „Tag 1“, „Tag 2“ … (`days.ts`, `DayPlay.tsx`, idea C-68, see „Tagesgeschichten“ below); the level row
-  „Geschichten: 📅 Tage / 😊 Nach Gefühlen“ (`settings.order`) switches to one card per group of feelings
+  „Geschichten: 📅 Tage / 😊 Nach Gefühlen“ (`settings.order`; on phones and touch tablets folded into a paper note in
+  the top right that slides it in from the right edge, on a computer beside the title – `GameShell levelFold`, user
+  request, 29 November 2026: as a row it took the cards a fifth of a phone's height) switches to one card per group of feelings
   (`groups.ts`: Traurig, Wütend, Frust & Warten, Angst, Freude & Stolz, Müde & zu viel, Streit im Kindergarten, Freunde & Familie,
   Igitt & Hoppla – every story in exactly one, checked in `feelings.test.ts`), played without the days' pages. The cards
   always stand in their fixed order; the day or group played last keeps its place, marked „zuletzt“, and goes on with

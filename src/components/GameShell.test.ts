@@ -64,3 +64,19 @@ test("a playing game keeps its page's words for search engines, and no turn-side
   expect(startScreen).not.toContain("<SeoWords");
   expect(await Bun.file("src/components/ScreenHint.tsx").text()).toContain("isCrawler()");
 });
+
+// Gefühle's „Geschichten: 📅 Tage / 😊 Nach Gefühlen“ took a whole row of a phone's and a tablet's screen from the
+// cards (user request, 29 November 2026): there it folds into a paper note in the top right that slides a sheet in from
+// the right edge (`LevelMenu`), and on a computer it stands in the head beside the title. The fold shows only where the
+// row in the head is hidden, so the choice is never there twice nor missing.
+test("a folded level row is a note on phones and touch tablets and stands beside the title on a computer", async () => {
+  expect(await Bun.file("src/games/feelings/FeelingsGame.tsx").text()).toMatch(/<GameShell\s(?:(?!<\/GameShell|\/>\n)[\s\S])*?\slevelFold=/);
+  const css = (await Bun.file("src/components/levelMenu.css").text()).replace(/\/\*[\s\S]*?\*\//g, "");
+  expect(css).toMatch(/\.level-menu-button \{\s*display: none;/);
+  const fold = css.match(/@media not all and \(min-width: 600px\) and \(min-height: 600px\) and \(hover: hover\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  expect(fold).toMatch(/\.level-menu-button \{\s*display: flex;/);
+  expect(fold).toMatch(/\.menu-head > \.mode-level\.level-beside \{\s*display: none;/);
+  // Its layers have names, as every page-wide layer does.
+  expect(css).toMatch(/\.level-menu-backdrop \{[^}]*z-index: var\(--z-menu-sheet\);/);
+  expect(css).toMatch(/\.level-menu-sheet\.mode-level \{[^}]*z-index: var\(--z-menu-sheet-panel\);/);
+});

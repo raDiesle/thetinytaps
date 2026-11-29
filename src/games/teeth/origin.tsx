@@ -6,8 +6,27 @@ import type { Cue } from "./cues";
 import type { Daytime } from "@/lib/days";
 import { clothesOf, PyjamaPattern, topFill } from "./clothes";
 import { PICTURE, TOOTH_ARCS } from "./jaw";
-import { BROW, Ear, EyeBall, EyeLid, eyeOpening, FACE, HAIR, Hair, type HeadMap, INK, Iris, LASHES, LIP, Nose, SKIN_SHADE, SkinGradient } from "./face";
-import { fitBox, FRAME_CLIP, FrameStroke, Monster, screenFrame, STAIN, STAIN_FILLS, useRoom, type Box, type Room } from "./mouth";
+import {
+  BROW,
+  Ear,
+  EyeBall,
+  EYE_INK,
+  EyeLid,
+  eyeOpening,
+  FACE,
+  HAIR,
+  Hair,
+  type HeadMap,
+  INK,
+  Iris,
+  IRIS_REST,
+  LASHES,
+  LIP,
+  Nose,
+  SKIN_SHADE,
+  SkinGradient,
+} from "./face";
+import { fitBox, FRAME_CLIP, FrameStroke, Monster, screenFrame, STAIN, STAIN_FILLS, TOOTH_FILLS, useRoom, type Box, type Room } from "./mouth";
 import { Piece, pictureSpace } from "./piece";
 
 // Before anything else, a short story of where the sugar monsters come from:
@@ -189,41 +208,65 @@ interface StoryTooth {
   /** As a share of a front tooth's length. */
   length: number;
 }
-/** How long a front tooth is drawn, from inside the gum to its biting edge; the others by their share (`length`). */
-const TOOTH_LENGTH = 42;
+/**
+ * How long a front tooth shows below the gum (above it in the lower row): short milk teeth, a little shorter than they
+ * are wide, as the mirror's are (user feedback, November 2026: the story's teeth were far too tall and uneven, unlike
+ * the ones in the song).
+ */
+const TOOTH_SHOWS = 20;
+/**
+ * Each tooth's length, front tooth first, as a share of the front tooth's: falling off evenly towards the corners, so
+ * the biting edges run as one smooth curve – never a canine standing out longer (it did, and the row looked uneven).
+ */
+export const STORY_LENGTHS = [1, 0.97, 0.92, 0.85, 0.77];
 /** Half the width of each row's arch seen from the front: the lower row stands inside the upper one, as in a real mouth. */
 const ARCH_HALF = { upper: 92, lower: 76 };
 /**
  * A row's ten milk teeth, left to right: a child has twenty, ten in each row (user feedback, November 2026: six above
  * and four below were too few). Each stands where the mirror's arch puts it (`TOOTH_ARCS` in jaw.ts), seen from the
  * front, so the teeth narrow towards the corners as the row curves away – neighbours nearly touching (with gaps between
- * them the child looked to have lost teeth) – and the molars are a little shorter, as the mirror's are.
+ * them the child looked to have lost teeth) – and get evenly shorter towards the corners (`STORY_LENGTHS`).
  */
 function rowOf(half: number): StoryTooth[] {
   const rad = (deg: number) => (deg * Math.PI) / 180;
-  const side = TOOTH_ARCS.map(({ from, to, height }) => {
+  const side = TOOTH_ARCS.map(({ from, to }, n) => {
     const [a, b] = [half * Math.sin(rad(from)), half * Math.sin(rad(to))];
-    return { x: (a + b) / 2, width: b - a, length: height / TOOTH_ARCS[0].height };
+    return { x: (a + b) / 2, width: b - a, length: STORY_LENGTHS[n] };
   });
   return [...[...side].reverse().map((t) => ({ ...t, x: MID - t.x })), ...side.map((t) => ({ ...t, x: MID + t.x }))];
 }
 export const STORY_TEETH = { upper: rowOf(ARCH_HALF.upper), lower: rowOf(ARCH_HALF.lower) };
 const UPPER = STORY_TEETH.upper;
 const LOWER = STORY_TEETH.lower;
-/** Where a tooth's rectangle lies: an upper one hangs from the mouth's top, a lower one stands on its round bottom. */
-function toothRect({ x, width, length }: StoryTooth, upper: boolean) {
-  const height = TOOTH_LENGTH * length;
-  const y = upper ? MOUTH.top - 14 : bottomAt(x) - 28 * length;
-  return { x: x - width / 2, y, width, height, rx: Math.min(8, width * 0.35) };
-}
 
 /**
- * How far the gum reaches from the mouth's edge at x: furthest between the teeth and arching back over the middle of
- * each one, so the teeth grow out of it like in the mirror (jaw.ts).
+ * How far the gum reaches from the mouth's edge at x: a slim band, a little deeper between the teeth and arching back
+ * gently over the middle of each one, so the teeth grow out of it like in the mirror (jaw.ts) – never deep scallops.
  */
 function gumDepth(x: number, teeth: StoryTooth[]) {
   const d = Math.min(...teeth.map((t) => Math.abs(x - t.x) / (t.width / 2)));
-  return d >= 1 ? 11 : 5 + 6 * d ** 2;
+  return d >= 1 ? 8.5 : 5.5 + 3 * d ** 2;
+}
+/** The gum's line at a tooth's middle: where an upper tooth comes out of it, or a lower one. */
+const gumAt = (x: number, upper: boolean) => (upper ? topAt(x) + gumDepth(x, UPPER) : bottomAt(x) - gumDepth(x, LOWER));
+
+/**
+ * A tooth's crown, from under the gum to its biting edge: square where the gum hides it, its biting corners rounded –
+ * short, wide milk teeth like the mirror's, the edges of a row in one smooth curve along the lips.
+ */
+export function toothBox({ x, width, length }: StoryTooth, upper: boolean) {
+  const gum = gumAt(x, upper);
+  // The lower row stands inside the upper one and its teeth are narrower: shorter too, so they keep the same shape.
+  const shows = TOOTH_SHOWS * length * (upper ? 1 : ARCH_HALF.lower / ARCH_HALF.upper);
+  const [root, edge] = upper ? [gum - 8, gum + shows] : [gum + 8, gum - shows];
+  return { left: x - width / 2, right: x + width / 2, root, edge, round: Math.min(6, width * 0.3) };
+}
+/** The teeth's outline, as thin as the mirror's. */
+const TOOTH_LINE = 2.2;
+function toothPath(tooth: StoryTooth, upper: boolean) {
+  const { left, right, root, edge, round } = toothBox(tooth, upper);
+  const r = upper ? round : -round;
+  return `M${left} ${root} V${edge - r} Q${left} ${edge} ${left + round} ${edge} H${right - round} Q${right} ${edge} ${right} ${edge - r} V${root} Z`;
 }
 
 /** Every other unit across the mouth, where the gum's edge is worked out. */
@@ -239,6 +282,57 @@ const GUM_PATHS = {
   upper: `${edgePath(GUM_EDGE.upper)} L${MOUTH.right} ${MOUTH.top - 20} L${MOUTH.left} ${MOUTH.top - 20} Z`,
   lower: `${edgePath(GUM_EDGE.lower)} L${MOUTH.right} ${MOUTH.top + MOUTH.depth + 20} L${MOUTH.left} ${MOUTH.top + MOUTH.depth + 20} Z`,
 };
+/** The gum's colours, the mirror's (mouth.tsx): its pink and the soft rim where the teeth come out. */
+const GUM = { fill: "#ff8fab", rim: "#f27c9c" };
+
+/** The two rows of gum over the teeth's roots. */
+function Gums() {
+  return (["upper", "lower"] as const).map((jaw) => (
+    <g key={jaw}>
+      <path d={GUM_PATHS[jaw]} fill={GUM.fill} />
+      <path d={edgePath(GUM_EDGE[jaw])} fill="none" stroke={GUM.rim} strokeWidth={2} strokeLinejoin="round" />
+    </g>
+  ));
+}
+
+/**
+ * How wide the lips' pink band is, outside the opening: full and soft like the mirror's lips (`LIP_STROKE` in
+ * mouth.tsx), never a thin line round the teeth, which looked unlike the mouth in the song (user feedback, November 2026).
+ */
+export const LIP_BAND = 8;
+/** The lips' outline outside the band, and the thin line where they meet the opening. */
+const LIP_OUTLINE = { outer: 3.5, inner: 2.5 };
+
+/**
+ * The lips round the opening, as the mirror's: a full pink band lying outside it, its outline round it and a thin line
+ * along the opening, and a light on the lower lip. `id` names the clip that keeps the band out of the opening.
+ */
+function Lips({ id }: { id: string }) {
+  const band = 2 * (LIP_BAND + LIP_OUTLINE.outer);
+  const light = MOUTH.top + MOUTH.depth + LIP_BAND / 2;
+  return (
+    <>
+      <defs>
+        <clipPath id={id}>
+          <path d={`M0 0 H${W} V${PICTURE.height + 100} H0 Z ${MOUTH_PATH}`} clipRule="evenodd" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id})`} strokeLinejoin="round" fill="none">
+        <path d={MOUTH_PATH} stroke={INK} strokeWidth={band} />
+        <path d={MOUTH_PATH} stroke={LIP} strokeWidth={2 * LIP_BAND} />
+      </g>
+      <path d={MOUTH_PATH} fill="none" stroke={INK} strokeWidth={LIP_OUTLINE.inner} strokeLinejoin="round" />
+      <path
+        d={`M${MID - 22} ${light} Q${MID} ${light + 3} ${MID + 22} ${light}`}
+        fill="none"
+        stroke="#fff"
+        strokeWidth={3}
+        strokeLinecap="round"
+        opacity={0.6}
+      />
+    </>
+  );
+}
 
 /**
  * The teeth stained by the sugar, as the mirror shows them before the brushing (`StainedFace` in mouth.tsx): a little
@@ -246,10 +340,7 @@ const GUM_PATHS = {
  * lips go over them again as in the mouth below.
  */
 function StainedTeeth() {
-  const teeth = [
-    ...UPPER.map((tooth, i) => ({ ...toothRect(tooth, true), gum: topAt(tooth.x) + gumDepth(tooth.x, UPPER), upper: true, i })),
-    ...LOWER.map((tooth, i) => ({ ...toothRect(tooth, false), gum: bottomAt(tooth.x) - gumDepth(tooth.x, LOWER), upper: false, i })),
-  ];
+  const teeth = [...UPPER.map((tooth, i) => ({ tooth, upper: true, i })), ...LOWER.map((tooth, i) => ({ tooth, upper: false, i }))];
   return (
     <>
       <defs>
@@ -258,36 +349,32 @@ function StainedTeeth() {
         </clipPath>
       </defs>
       <g clipPath="url(#origin-stain)">
-        {teeth.map(({ x: left, y, width, height, rx, gum, upper, i }) => {
+        {teeth.map(({ tooth, upper, i }) => {
+          const { x, width } = tooth;
+          const gum = gumAt(x, upper);
+          const { root, edge } = toothBox(tooth, upper);
+          const down = upper ? 1 : -1;
           // The plaque reaches a little past the gum's edge, a wavy band along it; the spot sits nearer the biting edge.
-          const band = upper ? { from: y, to: gum + 6 + (i % 2) * 2 } : { from: gum - 6 - (i % 2) * 2, to: y + height };
-          const spotY = upper ? gum + 13 + (i % 3) * 2 : gum - 13 - (i % 3) * 2;
+          const to = gum + down * (5 + (i % 2) * 1.5);
+          const spotY = gum + (edge - gum) * (0.6 + (i % 3) * 0.06);
           const half = width / 2;
-          const x = left + half;
           // The spot only on teeth wide enough to hold it: the molars at the corners show only a narrow side.
           const spot = width > 14;
           return (
             <g key={`${upper}-${i}`}>
-              <rect x={left} y={y} width={width} height={height} rx={rx} fill={STAIN_FILLS.outer} stroke={INK} strokeWidth={2.5} />
+              <path d={toothPath(tooth, upper)} fill={STAIN_FILLS.outer} stroke={INK} strokeWidth={TOOTH_LINE} strokeLinejoin="round" />
               <path
-                d={`M${x - half + 1.5} ${band.from} V${band.to} Q${x - half / 2} ${band.to + (upper ? 2.5 : -2.5)} ${x} ${band.to} T${x + half - 1.5} ${band.to} V${band.from} Z`}
+                d={`M${x - half + 1.5} ${root} V${to} Q${x - half / 2} ${to + down * 2} ${x} ${to} T${x + half - 1.5} ${to} V${root} Z`}
                 fill={STAIN.plaque}
                 opacity={STAIN.plaqueOpacity}
               />
-              {spot && <ellipse cx={x + (i % 2 ? 0.15 : -0.15) * width} cy={spotY} rx={3.2} ry={2.5} fill={STAIN.spot} opacity={STAIN.spotOpacity} />}
+              {spot && <ellipse cx={x + (i % 2 ? 0.15 : -0.15) * width} cy={spotY} rx={3} ry={2.3} fill={STAIN.spot} opacity={STAIN.spotOpacity} />}
             </g>
           );
         })}
-        {(["upper", "lower"] as const).map((jaw) => (
-          <g key={jaw}>
-            <path d={GUM_PATHS[jaw]} fill="#ff8fab" />
-            <path d={edgePath(GUM_EDGE[jaw])} fill="none" stroke="#e2577c" strokeWidth={3} strokeLinejoin="round" />
-          </g>
-        ))}
+        <Gums />
       </g>
-      <path d={MOUTH_PATH} fill="none" stroke={INK} strokeWidth={11} strokeLinejoin="round" />
-      <path d={MOUTH_PATH} fill="none" stroke={LIP} strokeWidth={6} strokeLinejoin="round" />
-      <path d="M196 340 Q220 345 244 340" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.55} />
+      <Lips id="origin-stain-lips" />
     </>
   );
 }
@@ -399,9 +486,9 @@ const growAt = (i: number) => 600 + i * 450;
 
 /** A tooth's place in the picture, where a crumb lies and its monster grows. */
 function crumbAt(c: (typeof CRUMBS)[number]) {
-  if (c.upper) return { x: UPPER[c.tooth].x, y: MOUTH.top + 15 };
-  const { x } = LOWER[c.tooth];
-  return { x, y: bottomAt(x) - 18 };
+  const tooth = (c.upper ? UPPER : LOWER)[c.tooth];
+  // The middle of what shows of the tooth, between the gum and its biting edge.
+  return { x: tooth.x, y: (gumAt(tooth.x, c.upper) + toothBox(tooth, c.upper).edge) / 2 };
 }
 
 /** A lollipop: a round candy with a pink and white swirl, a soft shade on its lower side and a gloss, on a white stick. */
@@ -518,7 +605,7 @@ function EyeWhite({ x, y, side }: { x: number; y: number; side: -1 | 1 }) {
       {girl && (
         <path
           d={LASHES.map(([x1, y1, x2, y2]) => `M${x + side * x1} ${y + y1} L${x + side * x2} ${y + y2}`).join(" ")}
-          stroke={INK}
+          stroke={EYE_INK}
           strokeWidth={4}
           strokeLinecap="round"
         />
@@ -533,15 +620,16 @@ const OPENING = eyeOpening(FACE.eyes.rx, FACE.eyes.ry);
 
 /**
  * An eye's iris with its pupil and lights, in a clip the shape of the eye's white: it follows the sweets, and looks down
- * at the teeth while the monsters grow. It rests a little low in the eye, looking at the viewer.
+ * at the teeth while the monsters grow. It rests up under the lid (`IRIS_REST`), looking at the viewer.
  */
 function Pupil({ x, y, look }: { x: number; y: number; look?: CSSProperties }) {
   const r = FACE.eyes.iris;
+  const rest = y + IRIS_REST * FACE.eyes.ry * 2;
   const clip = { x: x - OPENING.rx, y: y - OPENING.ry, width: 2 * OPENING.rx, height: 2 * OPENING.ry };
   return (
     <div className="teeth-piece origin-eye-clip" style={{ left: clip.x, top: clip.y, width: clip.width, height: clip.height }}>
-      <Piece area={{ x: x - r - 2, y: y + 3 - r - 2, width: 2 * r + 4, height: 2 * r + 4 }} within={clip} className="origin-pupil" style={look}>
-        <Iris x={x} y={y + 3} r={r} />
+      <Piece area={{ x: x - r - 2, y: rest - r - 2, width: 2 * r + 4, height: 2 * r + 4 }} within={clip} className="origin-pupil" style={look}>
+        <Iris x={x} y={rest} r={r} />
       </Piece>
     </div>
   );
@@ -703,7 +791,7 @@ export function Origin({
               {EYES.map(({ s, x, y }) => (
                 <g key={s}>
                   <ellipse cx={x} cy={y + 2} rx={30} ry={34} fill="url(#origin-happy-skin)" />
-                  <path d={`M${x - 20} ${y + 8} Q${x} ${y - 16} ${x + 20} ${y + 8}`} fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" />
+                  <path d={`M${x - 20} ${y + 8} Q${x} ${y - 16} ${x + 20} ${y + 8}`} fill="none" stroke={EYE_INK} strokeWidth={6} strokeLinecap="round" />
                 </g>
               ))}
             </Piece>
@@ -804,34 +892,26 @@ export function Origin({
               {/* The tongue lies behind the lower teeth. */}
               <ellipse cx={MID} cy={MOUTH.top + MOUTH.depth - 28} rx={52} ry={20} fill="#ff7088" />
               <path d={`M${MID} ${MOUTH.top + MOUTH.depth - 42} V${MOUTH.top + MOUTH.depth - 24}`} stroke="#e2577c" strokeWidth={3} strokeLinecap="round" />
-              <g fill="#fffdf6" stroke={INK} strokeWidth={2.5}>
+              <g fill={TOOTH_FILLS.outer} stroke={INK} strokeWidth={TOOTH_LINE} strokeLinejoin="round">
                 {UPPER.map((tooth, i) => (
-                  <rect key={`u${i}`} {...toothRect(tooth, true)} />
+                  <path key={`u${i}`} d={toothPath(tooth, true)} />
                 ))}
                 {LOWER.map((tooth, i) => (
-                  <rect key={`l${i}`} {...toothRect(tooth, false)} />
+                  <path key={`l${i}`} d={toothPath(tooth, false)} />
                 ))}
               </g>
-              {/* The gum over the teeth's roots, with a darker edge where they come out of it. */}
-              {(["upper", "lower"] as const).map((jaw) => (
-                <g key={jaw}>
-                  <path d={GUM_PATHS[jaw]} fill="#ff8fab" />
-                  <path d={edgePath(GUM_EDGE[jaw])} fill="none" stroke="#e2577c" strokeWidth={3} strokeLinejoin="round" />
-                </g>
-              ))}
+              {/* The gum over the teeth's roots, with a soft rim where they come out of it. */}
+              <Gums />
             </g>
-            {/* Lips round the opening, as the mirror's: a soft pink band with its outline – slim, a small child's lips –
-                and a light on the lower lip. */}
-            <path d={MOUTH_PATH} fill="none" stroke={INK} strokeWidth={11} strokeLinejoin="round" />
-            <path d={MOUTH_PATH} fill="none" stroke={LIP} strokeWidth={6} strokeLinejoin="round" />
-            <path d="M196 340 Q220 345 244 340" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.55} />
+            {/* Lips round the opening, full and soft like the mirror's. */}
+            <Lips id="origin-lips" />
             {/* Little creases beside the corners, where the smile pushes the cheeks up. */}
             {MOUTH_CORNERS.map(({ x, y }, i) => {
               const s = i ? 1 : -1;
               return (
                 <path
                   key={s}
-                  d={`M${x + s * 7} ${y - 14} Q${x + s * 13} ${y - 4} ${x + s * 8} ${y + 6}`}
+                  d={`M${x + s * (LIP_BAND + 8)} ${y - 15} Q${x + s * (LIP_BAND + 14)} ${y - 4} ${x + s * (LIP_BAND + 9)} ${y + 7}`}
                   fill="none"
                   stroke={SKIN_SHADE}
                   strokeWidth={4}

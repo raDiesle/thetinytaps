@@ -63,10 +63,14 @@ never a name about the keyboard alone, nor search titles only about it.
 - Everything that moves is a small HTML layer animated by `transform` and `opacity` (`tapaway.css`, prefix `tw-`).
 - It is a category of its own with `toy: "poster"` in `games.ts` (no cover, no world, no book travel): the shelf draws
   it as `ShelfToy` in `Bookshelf.tsx`, first on the picture books' board (the trophy sign hangs at its right end and hid
-  it there), `TOY_SPAN` picture books wide so the picture books keep at least 85 % of their size (`shelfLayout.test.ts`).
+  it there), `toySpan` picture books wide: `TOY_SPAN` on an upright shelf, where the picture books keep at least 85 % of
+  their size, and `WIDE_TOY_SPAN`, a whole book's place, on a wide one, where they keep 80 % of their width and grow in
+  height instead (`shelfLayout.test.ts`; user request, 29 November 2026: the poster was small with half its compartment
+  empty above it, and only its width bounds it).
   A tap presses its poster back with a knock and a note, then the game opens; ✕ and Esc lead back to the shelf.
 - **Its poster** (`ToyPoster`, user request, 24 November 2026) is the whole thing on the shelf: the game's name big on
-  top and a picture from the game below, on paper held by three pieces of tape (top left, bottom left, bottom right)
+  top – printed like the picture books' titles, their rounded letters, weight and ink, never in a red of its own,
+  nor with a shadow or outline (user feedback, 29 November 2026) – and a picture from the game below, on paper held by three pieces of tape (top left, bottom left, bottom right)
   while the top right corner curls off. It is stuck **flat on the back panel, in the middle between the two boards,
   clear of them, of the left wall and of the book beside it – its tape whole too** – never leaning from the board (user
   feedback, 24 November 2026: „ganz hinten an der Wand, nicht schräg“), never with its foot on the board, where the

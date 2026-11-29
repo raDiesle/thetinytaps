@@ -102,8 +102,11 @@ export interface StoryWorld {
   focus: THREE.Vector3;
 }
 
-/** Sounds a world can ask for. */
-export type Cue = "splash" | "whoosh" | "rumble" | "chime" | "sparkle" | "pop" | "knock" | "tweet" | "drum" | "bell" | "meow";
+/**
+ * Sounds a world can ask for. `startle` is the birds flying up from a sound that must stay heard (the drums): a soft
+ * chirp, asked for a moment after that sound, never at full loudness with it.
+ */
+export type Cue = "splash" | "whoosh" | "rumble" | "chime" | "sparkle" | "pop" | "knock" | "tweet" | "startle" | "drum" | "bell" | "meow";
 
 export interface Story {
   sequence: Sequence;

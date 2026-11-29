@@ -4,7 +4,7 @@ import type { Daytime } from "@/lib/days";
 import { useT } from "@/lib/language";
 import { playLittleRoar, playRecorded, playRoar } from "@/lib/sfx";
 import type { Cue } from "./cues";
-import { EyeBall, EyeLid, INK, Iris, LIP } from "./face";
+import { EyeBall, EyeLid, INK, Iris, IRIS_REST, LIP } from "./face";
 import { fitBox, FrameStroke, screenFrame, useRoom, type Box } from "./mouth";
 import { CLOSED_AREA, ClosedMouth, HEAD } from "./origin";
 import { Piece, pictureSpace } from "./piece";
@@ -217,7 +217,7 @@ function LionHead() {
       {([-1, 1] as const).map((s) => (
         <g key={s}>
           <EyeBall x={x + s * 36} y={y - 22} rx={15} ry={17} />
-          <Iris x={x + s * 36} y={y - 20} r={11} />
+          <Iris x={x + s * 36} y={y - 22 + IRIS_REST * 2 * 17} r={12.5} />
           <EyeLid x={x + s * 36} y={y - 22} rx={15} ry={17} />
           <path
             d={`M${x + s * 22} ${y - 50} Q${x + s * 36} ${y - 58} ${x + s * 50} ${y - 50}`}
