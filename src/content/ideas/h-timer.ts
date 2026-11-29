@@ -395,7 +395,7 @@ export const timerIdeas: IdeaArea = {
         "Gebaut als Bild „Kugelbahn“ in der Gruppe Abwechseln, zusammen mit H-115 (24. November 2026, marbleRun.tsx). An der Wand des Kinderzimmers hängt eine hölzerne Kugelbahn: links oben und unten je ein Korb an einem Stift, dazwischen vier Zickzack-Rampen mit runden Kurven, rechts eine Kurbel am Brett, und darunter die Becher der Kinder. Die ganze Runde lang rollt eine Murmel gleichmäßig hinunter (sie dreht sich mindestens eine halbe Umdrehung pro Sekunde, so bewegt sich auch bei langen Runden sichtbar etwas, und klackt leise in jeder Kurve) und fällt am Ende in den unteren Korb. Umgebaut am 25. November 2026 (Wunsch: „oben unten ein Korb, eine Kurbel an der Seite vom Brett; ist die Kugel reingelaufen, wird die Kurbel gedreht, und die Kugel rollt wieder in die andere Richtung“): Beim Wechsel dreht sich die Kurbel einmal, das Brett dreht sich um seine Achse um, der volle Korb kommt nach oben, kippt die Murmel auf die erste Rampe, und sie rollt für das nächste Kind wieder hinunter – die Bahn kippt also doch zurück, wie die Idee es wollte. Von Weitem: Der Streifen des Zimmers über dem Becher des Kindes, das dran ist, liegt im warmen Licht, sein Becher leuchtet golden in einem Lichtschein, die anderen Becher stehen gedämpft im selben dunklen Schatten wie bei Abwechseln, und die Leiste unten hat die Farbe dieses Kindes. Ein Tippen lässt den unteren Korb aufleuchten, in den die Murmel rollt.",
     },
     // Aufräumen (user request, 21 November 2026): a timer made for tidying up, best at 5 minutes – ideas collected, the
-    // best one (H-118) built, and the user's own idea of a fixed 5-minute tidy-up song (H-119) taken up.
+    // best one (H-118) built, and the user's own idea of a fixed tidy-up song (H-119, 5 minutes fast or 10 calm since 29 November 2026) taken up.
     {
       id: "H-118",
       emoji: "🧸",
@@ -410,9 +410,9 @@ export const timerIdeas: IdeaArea = {
     {
       id: "H-119",
       emoji: "🎶",
-      title: "Aufräumlied: genau 5 Minuten, ganz vorn im Timer",
-      text: "Ganz vorn auf dem Startbildschirm des Timers eine eigene Gruppe „Aufräumen“ (wie Abwechseln eine eigene Gruppe hat). Darin ein Timer, der immer genau 5 Minuten läuft, ohne Wahl der Länge, zu einem eigens mit Suno gemachten Aufräumlied von 5 Minuten – wie das Zahnputzlied bei „Zähne putzen“: die Strophen werden gemessen (/musik-erzeugen), und das Bild geht mit dem Lied. Der Fortschritt ist deutlich zu sehen: fünf Etappen, eine pro Minute und Strophe, dazu ein Weg mit fünf Stationen oben im Bild, den eine kleine Figur entlanggeht. Jede Minute singt ihr Refrain die Zeit, die noch bleibt („Noch drei Minuten …“), so dass kürzere Timer einfach später einsteigen. Das Lied bleibt allgemein (Wunsch des Nutzers, 26. November 2026): Niemand weiß, was im Kinderzimmer liegt, also singt es von Sachen und ihrem Platz und folgt dem Aufräumen selbst (umschauen, tragen, in Ecken gucken, der Boden kommt hervor, fast geschafft, fünf bis eins, geschafft) – nie von Bausteinen, Autos oder Kuscheltieren. Der Textentwurf „Das Aufräum-Rennen“ steht auf /management/lieder/. Das Lied spielt auch, wenn „Musik“ aus ist, weil es das Spiel selbst ist, und singt in der App-Sprache (zuerst Englisch).",
-      why: "Kinder hören an Strophe und Refrain, wie weit ein Lied ist, lange bevor sie eine Uhr lesen; fünf Minuten sind die Zeit, die Eltern fürs Aufräumen am häufigsten nennen. Ein festes Lied wird zum Ritual: Läuft es, wird aufgeräumt, ohne dass jemand drängen muss. Baut auf H-57 auf, aber mit einer festen Länge und einem eigenen Platz vorn statt einem Lied pro Länge. Das Kind soll flink sein (Wunsch des Nutzers, 26. November 2026): Die schnelle Fassung macht Tempo mit der Musik und als Wettlauf mit dem Lied („Wir sind schneller!“), nie mit Drängen oder „schnell, schnell“. Es gibt nur dieses eine, schnelle Aufräumlied; eine ruhige Fassung ist zurückgestellt (H-152). Kostet Suno-Credits, also erst auf Wunsch; als Video auch für YouTube („Aufräumlied 5 Minuten“).",
+      title: "Aufräumlied: 5 Minuten schnell oder 10 Minuten ruhig, ganz vorn im Timer",
+      text: "Ganz vorn auf dem Startbildschirm des Timers eine eigene Gruppe „Aufräumen“ (wie Abwechseln eine eigene Gruppe hat). Darin läuft der Timer 5 oder 10 Minuten, keine anderen Längen, zu einem eigens mit Suno gemachten Aufräumlied „Aufräumzeit“ (Entscheidung des Nutzers, 29. November 2026: ein Lied, das 5 oder 10 Minuten geht): Die 5-Minuten-Fassung ist schnell, die 10-Minuten-Fassung ruhiger. Beide teilen Anfang, Refrain-Anfang und Schluss, damit es ein Lied bleibt, und jede läuft von Anfang bis Ende – wie das Zahnputzlied bei „Zähne putzen“: die Strophen werden gemessen (/musik-erzeugen), und das Bild geht mit dem Lied. Der Fortschritt ist deutlich zu sehen: eine Etappe pro Minute und Strophe, dazu ein Weg mit Stationen oben im Bild, den eine kleine Figur entlanggeht. Jede Minute singt ihr Refrain die Zeit, die noch bleibt („Noch drei Minuten …“). Das Lied bleibt allgemein (Wunsch des Nutzers, 26. November 2026): Niemand weiß, was im Kinderzimmer liegt, also singt es von Sachen und ihrem Platz und folgt dem Aufräumen selbst (umschauen, tragen, in Ecken gucken, der Boden kommt hervor, fast geschafft, fünf bis eins, geschafft) – nie von Bausteinen, Autos oder Kuscheltieren. Die Textentwürfe beider Fassungen stehen auf /management/lieder/. Das Lied spielt auch, wenn „Musik“ aus ist, weil es das Spiel selbst ist, und singt in der App-Sprache (zuerst Englisch).",
+      why: "Kinder hören an Strophe und Refrain, wie weit ein Lied ist, lange bevor sie eine Uhr lesen; fünf Minuten sind die Zeit, die Eltern fürs Aufräumen am häufigsten nennen, zehn die nächste („clean up song 10 minutes“, Recherche „youtube-timer-themen“). Ein festes Lied wird zum Ritual: Läuft es, wird aufgeräumt, ohne dass jemand drängen muss. Baut auf H-57 auf, aber mit zwei festen Längen und einem eigenen Platz vorn statt einem Lied pro beliebiger Länge. Das Kind soll flink sein (Wunsch des Nutzers, 26. November 2026): Die schnelle Fassung macht Tempo mit der Musik und als Wettlauf mit dem Lied („Wir sind schneller!“), nie mit Drängen oder „schnell, schnell“; die ruhige für ein großes Durcheinander, Kinder, die ein flottes Lied eher aufdreht, oder den Abend – sie nimmt die ruhige Fassung von H-152 auf. Kostet Suno-Credits, also erst auf Wunsch; als Video auch für YouTube („Aufräumlied 5 Minuten“, „10 Minuten“).",
       effort: "M",
     },
     {
@@ -584,7 +584,7 @@ export const timerIdeas: IdeaArea = {
       effort: "M",
     },
     // User decision, 26 November 2026: „nur ein lied, wo das kind schnell aufräumen soll macht sinn. langsam ist
-    // postponed, aber nicht abgelehnt“.
+    // postponed, aber nicht abgelehnt“ – and on 29 November 2026 the calm version became the 10-minute one of H-119.
     {
       id: "H-152",
       emoji: "🌙",
@@ -592,8 +592,9 @@ export const timerIdeas: IdeaArea = {
       text: "Die Timer-Lieder auch langsam: das ruhige Aufräumlied „Alles hat ein Zuhaus“ (96 BPM, Gitarre und Marimba, Stück für Stück, einmal tief atmen), für Kinder, die ein flottes Lied eher aufdreht, oder für den Abend. Text und Suno-Stil stehen schon eingeklappt auf /management/lieder/.",
       why: "Nicht jedes Kind und nicht jede Tageszeit verträgt ein Wettrennen. Fürs Erste reicht aber ein Aufräumlied, bei dem das Kind flink aufräumt (H-119).",
       effort: "S",
-      parked:
-        "Zurückgestellt, nicht abgelehnt (Entscheidung des Nutzers, 26. November 2026): Erst wird nur das schnelle Aufräumlied gemacht. Die ruhigen Lieder werden nicht mit den anderen bei Suno erzeugt, nicht übersetzt und nicht angeboten – nur wenn du sagst „mach die ruhige Fassung der Timer-Lieder“.",
+      rejected: true,
+      partial:
+        "Aufgegangen in H-119 (Entscheidung des Nutzers, 29. November 2026: „nur ein Aufräumlied, das 5 oder 10 Minuten geht – das 5-Minuten soll schnell sein, das 10-Minuten ruhiger“): Die ruhige Fassung ist jetzt die 10-Minuten-Fassung des einen Aufräumlieds „Aufräumzeit“, mit Versen aus „Alles hat ein Zuhaus“. Ein eigenes ruhiges Lied gibt es nicht mehr. Vorher zurückgestellt (26. November 2026).",
     },
   ],
 };

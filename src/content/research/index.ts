@@ -2,6 +2,7 @@
 // one file per study. Newest first. Idea ids and game addresses are checked in content.test.ts.
 
 import type { Research } from "./types";
+import { sunoFunktionen } from "./suno-funktionen";
 import { svgAnimationLeistung } from "./svg-animation-leistung";
 import { youtubeTimerThemen } from "./youtube-timer-themen";
 import { tinyfingersMarke } from "./tinyfingers-marke";
@@ -38,6 +39,7 @@ export { RESEARCH_AREAS } from "./types";
 export type { Research, ResearchArea, ResearchDomain, ResearchExclusion, ResearchGameMatch, ResearchTopic } from "./types";
 
 export const RESEARCH: Research[] = [
+  sunoFunktionen,
   svgAnimationLeistung,
   youtubeTimerThemen,
   tinyfingersMarke,

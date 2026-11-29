@@ -1,0 +1,81 @@
+import type { Research } from "./types";
+
+export const sunoFunktionen: Research = {
+  id: "suno-funktionen",
+  area: "technik",
+  date: "2026-11-29",
+  emoji: "🎛️",
+  title: "Suno: Was kann es heute, und was hilft unseren Liedern?",
+  question:
+    "Welche Funktionen hat Suno Ende November 2026 (Geräusche, Stems, Cover, Stimmen, eigene Modelle, MCP …), was kosten sie, was ist Beta, was gilt für die kommerzielle Nutzung – und welche davon helfen beim Aufräumlied, den anderen Mitsing-Helfern, den Geräuschen der Spiele und den YouTube-Videos?",
+  method:
+    "Am 29. November 2026 selbst gelesen: Sunos Release Notes (September 2025 bis November 2026, wörtlich), die Nutzungsbedingungen (Stand 10. August 2026, gültig seit 3. September 2026, ganz), die Preisseite (während eines Black-Friday-Angebots, die Preise können Angebotspreise sein), die MCP-Seite und die Hilfe-Artikel zu Modellen (v6, Länge, Custom Models), Cover, Personas, Voices, Speech, Sounds, Stems, Replace Section, Crop, Add Vocals, Remaster, MIDI und Audio-Upload. Daneben Suchtreffer von Musik-Blogs, nur wo Suno selbst schweigt (so gekennzeichnet). Nicht gelesen: der Hilfe-Artikel „Voices FAQ“ und „Sharing Custom Models“. Was Suno nicht sagt (Credits von Cover, Replace Section, Sounds; ob Beta-Funktionen kommerziell genutzt werden dürfen), steht hier als offen, nicht geraten.",
+  findings: [
+    "Modelle: Es gibt nur noch v6 (ausgewogen), v6-wild (experimenteller) und v6-mini (für alle, auch gratis); alle älteren Modelle sind eingestellt, auch v5.5 – damit auch der Längen-Regler (Duration Slider) vom Juli 2026, den es nur für v5.5 gab.",
+    "Länge: Jedes v6-Modell macht bis zu 8 Minuten in einem Durchgang; das 10-Minuten-Aufräumlied braucht also „Extend“ (macht ab einer gewählten Stelle mit neuem Text weiter, „Get Whole Song“ fügt beides zusammen).",
+    "Kosten: Ein Durchgang macht zwei Lieder für zusammen 10 Credits; Pro hat 2.500 Credits und 20 Downloads im Monat, Premier 10.000 und 60, Platinum 15.000 und 120. Credits verfallen am Monatsende. Der Engpass sind die Downloads, nicht die Credits.",
+    "Kommerzielle Nutzung (Bedingungen ab 3. September 2026): nur für Lieder, die im Abo über einen erlaubten Download heruntergeladen wurden, im Monatskontingent – „You may not commercially exploit Output that has not been downloaded“. Zwei Fassungen des Aufräumlieds in sieben Sprachen sind 14 Downloads, also fast ein ganzer Pro-Monat.",
+    "„Remix“ meint in den Bedingungen nur, was andere Nutzer aus unseren Liedern machen (nie kommerziell); eigene Cover, Extends und Abschnitte gelten wie jedes andere Lied. Beta-Funktionen, Sounds, Speech und Custom Models nennen die Bedingungen gar nicht – ausgeschlossen sind sie nicht, ausdrücklich erlaubt aber auch nicht.",
+    "Sounds (seit 27. Januar 2026, Pro/Premier, „experimental“, Beta): erzeugt einzelne Geräusche (One Shot) oder nahtlose Loops mit wählbarem Tempo und Tonart – Geräuscheffekte, Foley, Instrumenten-Samples, Atmosphären; zwei Ergebnisse pro Durchgang. Loops können ganze kleine Arrangements sein und sind nach Berichten nur wenige Sekunden lang. Credits stehen nicht in der Hilfe (Ankündigung: 2 Credits).",
+    "Stems (Pro: „Auto Split“ in bis zu 12 Spuren für 50 Credits, „Split from Mix“ eine Spur plus den Rest für 20; Premier zusätzlich fast 100 einzelne Instrumente): so wird aus einem gesungenen Lied eine Fassung ohne Gesang. Ob ein Stem-Download einen der 20 Downloads kostet, sagt Suno nicht. Tests anderer berichten von Hall und Artefakten in den Spuren.",
+    "Cover (Pro/Premier, Beta, nur eigene Lieder, der erste Durchgang gratis): ändert den Stil und behält die Melodie. Ob ein Cover mit neuem Text in einer anderen Sprache die Melodie hält, schreibt Suno nicht – „Max Mode“ soll ein Cover nah am Original halten.",
+    "Ein Wort oder einen Abschnitt neu singen lassen: „Replace Section“ (Pro/Premier) macht einen markierten Abschnitt mit geändertem Text neu, v6 versteht dazu Sätze wie „Change the lyric from ‚love‘ to ‚light‘“; „Crop“ schneidet Anfang oder Ende ab. So muss ein Lied nicht ganz neu, wenn eine Minute falsch gesungen ist.",
+    "Gleiche Stimme in allen Liedern: Personas (speichern Stimme und Stil eines Liedes für neue) sind in „Voices“ aufgegangen und dort als „Style Personas“ noch da. „Voices“ selbst ist nur die eigene Stimme (ab 18, mit vorgelesenem Prüfsatz; „You agree that you can only create a Voice Model resembling your own voice“) – Tapsis Stimme von ElevenLabs kann darum nicht singen.",
+    "Custom Models (Pro und höher, seit v5.5, jetzt auf v6): ein eigenes Modell aus mindestens 6 eigenen Liedern, das ihren Stil trifft – passend zum Lied-Baukasten, sobald es sechs gute Mitsing-Lieder gibt.",
+    "MIDI (Pro/Premier, am Computer): Eine .mid-Datei gibt in Create das Gerüst vor („Your MIDI shapes the bones of the song“) – eine Melodie, einmal geschrieben, könnte so in jeder Sprache gleich bleiben. Studio (Premier) exportiert Stems auch als MIDI.",
+    "Suno MCP (seit 28. Oktober 2026, alle Pläne, ohne API-Schlüssel, Anmeldung mit dem Suno-Konto): Claude Code kann Lieder erstellen, Cover, Mashups und Extends machen und eigene Aufnahmen hochladen; die Lieder landen in der Bibliothek und kosten die Credits des Abos. Herunterladen steht nicht auf der Seite – das bleibt der Download im Abo.",
+    "Weitere: Speech (Beta, alle Pläne) spricht ein Skript mit oder ohne Musik darunter; Visuals macht aus einem Lied ein Video oder Lyrics-Video; Add Vocals legt Gesang auf ein eigenes Instrumental (Beta); Remaster macht kleine Klangvarianten; Audio-Upload bis 30 Minuten im Abo; Studio 2.0 (Premier) ist eine ganze Musik-Werkstatt mit MIDI und Synthesizer.",
+  ],
+  topics: [],
+  games: [],
+  excluded: [
+    {
+      title: "Tapsi singen lassen (Voices)",
+      why: "Voices nimmt nur die eigene Stimme, mit vorgelesenem Prüfsatz; eine Stimme von ElevenLabs hochzuladen widerspräche den Bedingungen.",
+    },
+    {
+      title: "Speech für Tapsis Sätze",
+      why: "Tapsis Stimme kommt von ElevenLabs und ist in sieben Sprachen eingeführt; eine zweite, andere Sprechstimme würde Kinder verwirren – und Speech ist Beta.",
+    },
+    {
+      title: "Studio 2.0 und Premier nur dafür",
+      why: "Kostet dreimal so viel wie Pro; was wir brauchen (Lieder, Extend, Cover, Replace Section, zwei Arten Stems, MIDI-Upload, Custom Models) hat Pro schon. Erst überlegen, wenn 20 Downloads im Monat nicht reichen.",
+    },
+    {
+      title: "Visuals für YouTube",
+      why: "Unsere Videos zeigen die Bilder der Spiele, die zum Lied gehören; ein von Suno erzeugtes Video zeigte etwas anderes.",
+    },
+    {
+      title: "Den Längen-Regler nutzen",
+      why: "Gab es nur für v5.5, und v5.5 ist eingestellt; die Länge kommt aus den Strophen und aus Extend.",
+    },
+  ],
+  ideas: ["H-155", "H-156", "H-157", "H-158", "H-159", "H-160", "H-119", "H-140"],
+  sources: [
+    { label: "Suno: Release Notes", url: "https://suno.com/release-notes" },
+    { label: "Suno: Terms of Service (gültig seit 3. September 2026)", url: "https://suno.com/terms" },
+    { label: "Suno: Preise (Black-Friday-Angebot, 29. November 2026)", url: "https://suno.com/pricing" },
+    { label: "Suno: MCP", url: "https://suno.com/mcp" },
+    { label: "Suno Hilfe: Modelle (v6)", url: "https://help.suno.com/en/categories/2828161" },
+    { label: "Suno Hilfe: v6 FAQ", url: "https://help.suno.com/en/articles/13924481" },
+    { label: "Suno Hilfe: Wie lang wird mein Lied?", url: "https://help.suno.com/en/articles/13924929" },
+    { label: "Suno Hilfe: Custom Models", url: "https://help.suno.com/en/articles/11362497" },
+    { label: "Suno Hilfe: Sounds", url: "https://help.suno.com/en/articles/10625537" },
+    { label: "Suno Hilfe: Stems", url: "https://help.suno.com/en/articles/13925185" },
+    { label: "Suno Hilfe: Advanced Stem Separation", url: "https://help.suno.com/en/articles/12702337" },
+    { label: "Suno Hilfe: Cover", url: "https://help.suno.com/en/articles/2872257" },
+    { label: "Suno Hilfe: Personas", url: "https://help.suno.com/en/articles/3484161" },
+    { label: "Suno Hilfe: Voices", url: "https://help.suno.com/en/articles/11362369" },
+    { label: "Suno Hilfe: Speech (Beta)", url: "https://help.suno.com/en/articles/14617089" },
+    { label: "Suno Hilfe: Replace Section", url: "https://help.suno.com/en/articles/3271873" },
+    { label: "Suno Hilfe: Crop", url: "https://help.suno.com/en/articles/3166529" },
+    { label: "Suno Hilfe: Extend", url: "https://help.suno.com/en/articles/2409601" },
+    { label: "Suno Hilfe: MIDI in Create", url: "https://help.suno.com/en/articles/14594177" },
+    { label: "Suno Hilfe: Add Vocals", url: "https://help.suno.com/en/articles/6882817" },
+    { label: "MusicTech: Suno Studio 2.0", url: "https://musictech.com/news/gear/suno-studio-2-0-upgrade-new-features/" },
+    {
+      label: "Jack Righteous: Suno Sounds (Bericht, Loops nur Sekunden lang)",
+      url: "https://jackrighteous.com/en-us/blogs/guides-using-suno-ai-music-creation/suno-sounds-ai-soundeffects-guide",
+    },
+  ],
+};

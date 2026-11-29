@@ -5,9 +5,10 @@ description: Background music for a Little Steps to Grow game made with Suno –
 
 # Music with Suno
 
-Suno has no API we use: **the user makes the song on suno.com**, Claude writes
+Suno has no API key we use: **the user makes the song on suno.com**, Claude writes
 what to type there and builds the downloaded file into the game. Never ask for the
-user's Suno login.
+user's Suno login. (Suno has an MCP since October 2026 that lets a Claude session make takes with the user's own
+sign-in, idea H-159 – only once the user sets it up and asks; it spends credits.)
 
 Reference: Zähne putzen (`src/games/teeth/music.ts`, `musik/`) – a song whose
 parts change exactly with the brushing steps, a finale on the end screen.
@@ -71,13 +72,27 @@ parts change exactly with the brushing steps, a finale on the end screen.
   (look round, carry, peek in corners, the floor shows, nearly done), never of blocks, cars or teddies
   (`src/content/songDrafts.test.ts`). The same for any helper whose things differ from home to home.
 - **A timer song is built of one-minute blocks**: a chorus singing the minutes left, a verse, an instrumental break.
-  Only the start and the last verse know where in the run they are, so a shorter timer plays the start and then the
-  last blocks – one song covers 1 to 5 minutes, never a song per length. Drafts wait on `/management/lieder/`
-  (`src/content/songDrafts.ts`); the user picks one there before it is made.
+  The tidying song runs 5 or 10 minutes and no other length, each version a Suno song of its own played from start to
+  end: 5 minutes fast, 10 minutes calmer, sharing their start, the chorus's first lines and the end so the child knows
+  them as one song (user decision, 29 November 2026: „nur ein Aufräumlied, das 5 oder 10 Minuten geht“). Never more
+  lengths or a song per length. Ten minutes take „Extend“ on Suno (at most 8 in one go). Drafts wait on
+  `/management/lieder/` (`src/content/songDrafts.ts`); the user picks one there before it is made.
 - Suno usually adds a part and an ending (pause + final chord): useful as a finale
   for the end screen.
 - **Download WAV** (best for cutting and converting), otherwise MP3.
-- Publishing needs a paid Suno plan (as far as we know); remind the user once.
+- **What Suno is today** (read on 29 November 2026, study `suno-funktionen` on `/management/recherchen/` – read it
+  again there, or Suno's release notes, before relying on a feature): only v6, v6-wild and v6-mini, up to 8 minutes a
+  take; v5.5 and its length slider are gone. A take is two songs for 10 credits; Pro has 2,500 credits but only 20
+  downloads a month, so downloads, not credits, are what runs out – plan a song's versions and languages against them.
+- **Only a song downloaded on a paid plan may be used** in the app or a video: Suno's terms (from 3 September 2026)
+  allow commercial use only of output „downloaded by you“ within the plan's monthly downloads, never of a free-plan
+  song. Remind the user once. Beta features (Cover, Sounds, Add Vocals, Speech) are not excluded by the terms but not
+  named either: say so when suggesting one, as with ElevenLabs' Beta services.
+- **Fix a line, don't remake the song**: one wrong word or minute is sung again with „Replace Section“ (or a plain
+  „change the lyric from … to …“ in v6), an end too long is cut with „Crop“ – each cheaper than a new take and no new
+  download of a rejected one.
+- **Suno's Voices is the user's own voice only** (a read-aloud check, 18+): never offer it for Tapsi's ElevenLabs
+  voice. One singer for all songs comes from a private „Style Persona“ of the first good song (H-157).
 
 ## 1. Texts for Suno
 

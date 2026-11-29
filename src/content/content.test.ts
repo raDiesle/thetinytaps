@@ -445,6 +445,17 @@ describe("the app's name", () => {
     expect(LOGO_LINES.at(-1)?.at(-1)).toContain("o");
   });
 
+  test("on the shelf's sign the title stands in three lines, the foxes on „Grow“ beside „Steps“, never over it (user decision, 29 November 2026)", () => {
+    const css = readFileSync("src/styles/bookshelf.css", "utf8");
+    const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\>]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    // „Little“ over „Steps“, the first line's words one under the other …
+    expect(rule(".room .shelf .shelf-sign .logo-line:first-child")).toContain("flex-direction: column");
+    // … room kept right of „Steps“ for the foxes rising from the o, in the name's own ems …
+    expect(rule(".room .shelf .shelf-sign .logo-line:first-child > .logo-word:last-child")).toMatch(/margin-right: var\(--foxes-room, 1\.\d+em\)/);
+    // … and „to Grow“ at the right, its o under that room.
+    expect(rule(".room .shelf .shelf-sign .logo-line:last-child")).toContain("justify-content: flex-end");
+  });
+
   test("the title's o of „Grow“ is the picture of Papa Fox reading to his child, and that picture is there", () => {
     const logo = readFileSync("src/components/Logo.tsx", "utf8");
     const file = logo.match(/pictures\["([^"]+)"\]/)?.[1];

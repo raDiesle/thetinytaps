@@ -13,59 +13,57 @@ export const DRAFT_LANGUAGES: { id: DraftLanguage; label: string; sungIn: string
 ];
 
 /**
- * The words of one song in one language, built as the timer needs them: a start always sung first, then five blocks of
- * about a minute each – a chorus singing the minutes left, a verse, an instrumental break while hands are busy – then a
- * count from five to one and the end. Only the last verse and the start know where in the run they are, so a shorter
- * timer plays the start and then the last blocks (3 minutes: the chorus „three more minutes“ and on).
+ * The words of one version of a song in one language, built as the timer needs them: a start sung first, then one
+ * block of about a minute per minute of the run – a chorus singing the minutes left, a verse, an instrumental break
+ * while hands are busy – then a count from five to one and the end.
  */
 export interface SongWords {
-  /** Sung once at the very start of every run, whatever its length. */
+  /** Sung once at the very start. */
   start: string[];
   /** The chorus of a block, with the minutes left put in. */
   chorus: (left: string) => string[];
-  /** The minutes left at the start of each block, five down to one, as sung. */
-  left: [string, string, string, string, string];
-  /** One verse per block; only the fifth knows it is the last minute. */
-  verses: [string[], string[], string[], string[], string[]];
+  /** The minutes left at the start of each block, counting down to one, as sung. */
+  left: string[];
+  /** One verse per block, as many as `left` has minutes. */
+  verses: string[][];
   /** The count before the end, sung over the last bars. */
   countdown: string;
   /** Sung as the time is up, then the final chord. */
   end: string[];
 }
 
-/** One way to have Suno play a song: its tempo and the texts for „Style of Music“ and „Exclude Styles“. */
-export interface SongStyle {
+/**
+ * One version of a song: its length, its tempo, the texts for Suno's „Style of Music“ and „Exclude Styles“, and its
+ * words. Each version is made on Suno as a song of its own.
+ */
+export interface SongVersion {
+  id: string;
+  /** How long the timer runs with it, and how many one-minute blocks its words have. */
+  minutes: number;
   /** „schnell“ or „ruhig“, as the page names it. */
   label: string;
   bpm: number;
-  /** The one to try first with these words. */
-  recommended?: boolean;
-  /** Set when this way of playing it is put aside (see `SongDraft.postponed`); shown folded, not made. */
-  postponed?: string;
   /** „Style of Music“ without its language; the page adds „sung in …“. */
   style: string;
   exclude: string;
+  /** Suno's „Title“ field per language. */
+  names: Record<DraftLanguage, string>;
+  words: Record<DraftLanguage, SongWords>;
 }
 
-/** A song drafted for the timer. */
+/** A song drafted for the timer, in one version per length it runs. */
 export interface SongDraft {
   id: string;
   emoji: string;
   /** Its name on the page. */
   title: string;
-  /**
-   * Set when the user put the song aside without turning it down: why, and the words that start it again. The page
-   * shows it folded under „Zurückgestellt“, and it is not made with the others.
-   */
-  postponed?: string;
   /** The ideas it belongs to, e.g. "H-119". */
   ideas: string[];
   /** What it is and for which timer, for the user reading it. */
   about: string;
-  /** Suno's „Title“ field per language. */
+  /** Its name per language, the same for every version. */
   names: Record<DraftLanguage, string>;
-  words: Record<DraftLanguage, SongWords>;
-  styles: SongStyle[];
+  versions: SongVersion[];
 }
 
 /** The lines of a section of the guide on the page. */
@@ -75,133 +73,175 @@ export interface GuideSection {
   points: string[];
 }
 
-const FAST: Omit<SongStyle, "recommended"> = {
-  label: "schnell",
-  bpm: 128,
-  style:
-    "upbeat children's sing-along, 128 BPM, steady driving beat, C major, one warm friendly lead voice, ukulele, glockenspiel, marimba, hand claps, toy piano, bouncy bass, playful like a fun race, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a sung count from five to one and a big happy final chord, about 5 minutes",
-  exclude: "rap, heavy drums, electric guitar, distortion, dubstep, choir, sad, scary, tempo changes, long intro, fade out",
-};
-
-const CALM: Omit<SongStyle, "recommended"> = {
-  label: "ruhig",
-  bpm: 96,
-  style:
-    "gentle children's song, 96 BPM, calm steady pulse, F major, one soft warm lead voice, fingerpicked acoustic guitar, marimba, soft glockenspiel, light shaker, cozy and reassuring, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a soft count from five to one and a warm final chord, about 5 minutes",
-  exclude: "rap, loud drums, electric guitar, distortion, fast tempo, choir, sad, scary, tempo changes, long intro, fade out",
-};
-
-const EN_LEFT: SongWords["left"] = ["Five more minutes", "Four more minutes", "Three more minutes", "Two more minutes", "One more minute"];
-const DE_LEFT: SongWords["left"] = ["Noch fünf Minuten", "Noch vier Minuten", "Noch drei Minuten", "Noch zwei Minuten", "Noch eine Minute"];
-
-/** Why the calm versions wait, and the words that bring them back (H-152). */
-const CALM_POSTPONED =
-  "Zurückgestellt am 26. November 2026: Es gibt erst ein Aufräumlied, das schnelle, bei dem das Kind flink aufräumt. Ruhig ist nicht abgelehnt, nur später – wieder aufgenommen mit „mach die ruhige Fassung der Timer-Lieder“ (H-152).";
+/** The minutes left as sung, from ten down to one; a version of five minutes takes the last five. */
+const EN_LEFT = [
+  "Ten more minutes",
+  "Nine more minutes",
+  "Eight more minutes",
+  "Seven more minutes",
+  "Six more minutes",
+  "Five more minutes",
+  "Four more minutes",
+  "Three more minutes",
+  "Two more minutes",
+  "One more minute",
+];
+const DE_LEFT = [
+  "Noch zehn Minuten",
+  "Noch neun Minuten",
+  "Noch acht Minuten",
+  "Noch sieben Minuten",
+  "Noch sechs Minuten",
+  "Noch fünf Minuten",
+  "Noch vier Minuten",
+  "Noch drei Minuten",
+  "Noch zwei Minuten",
+  "Noch eine Minute",
+];
 
 /**
- * The drafts. One tidying song for now, the fast one (user decision, 26 November 2026); the calm song and the calm
- * styles stay here, postponed. Tidying songs stay general (user feedback, 26 November 2026): nobody knows what lies in a child's room,
- * so they sing of „things“, „everything“ and its place, never of blocks, cars or teddies (`songDrafts.test.ts`).
+ * The drafts: one tidying song, „Aufräumzeit“, in two versions (user decision, 29 November 2026: „nur ein Aufräumlied,
+ * das 5 oder 10 Minuten geht – das 5-Minuten soll schnell sein, das 10-Minuten ruhiger“). Both share their start, the
+ * first lines of their chorus and their end, so a child knows it as one song. Tidying songs stay general (user feedback,
+ * 26 November 2026): nobody knows what lies in a child's room, so they sing of „things“, „everything“ and its place,
+ * never of blocks, cars or teddies (`songDrafts.test.ts`).
  */
 export const SONG_DRAFTS: SongDraft[] = [
   {
-    id: "aufraeum-rennen",
-    emoji: "🏁",
-    title: "Aufräumlied „Das Aufräum-Rennen“ (schnell)",
+    id: "aufraeumzeit",
+    emoji: "🧺",
+    title: "Aufräumlied „Aufräumzeit“",
     ideas: ["H-119", "H-135"],
     about:
-      "Das fröhliche, flotte Aufräumlied: Das Kind räumt um die Wette mit dem Lied („Wir sind schneller!“), ohne dass jemand schimpft oder drängt. Es singt von Sachen und ihrem Platz, nie von bestimmten Spielsachen, und folgt dem Aufräumen: erst umschauen, dann tragen, in Ecken gucken, der Boden kommt hervor, fast geschafft, fünf bis eins, geschafft.",
-    names: { en: "The Tidy-Up Race", de: "Das Aufräum-Rennen" },
-    words: {
-      en: {
-        start: ["Tidy-up time! Tidy-up time!", "What's on the floor? Let's see!", "Everything has a place to go –", "ready, steady – go!"],
-        chorus: (left) => ["Pick it up and put it back,", "quick little hands, clickety-clack!", `${left} on the clock –`, "we are faster, tick and tock!"],
-        left: EN_LEFT,
-        verses: [
-          ["One thing here and one thing there,", "on the rug and by the chair,", "every thing we pick up fast", "finds its home again at last!"],
-          [
-            "Big things, small things, soft and round,",
-            "pick them up from off the ground!",
-            "Carry, carry, one, two, three,",
-            "look how quick our hands can be!",
-          ],
-          ["Peek in corners, peek down low,", "under the bed and on tiptoe!", "Is there something left to find?", "Bring it home, don't leave it behind!"],
-          ["Look, the floor is peeking through,", "there's more room for me and you!", "Keep on going, hop, hop, hop,", "carry on and never stop!"],
-          [
-            "Almost there, just a little more,",
-            "the very last things from the floor!",
-            "Hands are quick and the room is bright,",
-            "everything's back where it fits just right!",
-          ],
-        ],
-        countdown: "Five, four, three, two, one –",
-        end: ["We did it! We did it! The tidy-up's done!", "Everything's home – and that was fun!"],
+      "Das eine Aufräumlied des Timers, in zwei Fassungen: 5 Minuten schnell – das Kind räumt um die Wette mit dem Lied („Wir sind schneller!“), ohne dass jemand schimpft oder drängt – und 10 Minuten ruhig, Stück für Stück, mit einmal tief Atmen in der Mitte. Anfang, Refrain-Anfang und Schluss sind in beiden gleich, damit es ein Lied bleibt. Es singt von Sachen und ihrem Platz, nie von bestimmten Spielsachen, und folgt dem Aufräumen: umschauen, tragen, in Ecken gucken, der Boden kommt hervor, fast geschafft, fünf bis eins, geschafft.",
+    names: { en: "Tidy-Up Time", de: "Aufräumzeit" },
+    versions: [
+      {
+        id: "5-minuten",
+        minutes: 5,
+        label: "schnell",
+        bpm: 128,
+        style:
+          "upbeat children's sing-along, 128 BPM, steady driving beat, C major, one warm friendly lead voice, ukulele, glockenspiel, marimba, hand claps, toy piano, bouncy bass, playful like a fun race, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a sung count from five to one and a big happy final chord, about 5 minutes",
+        exclude: "rap, heavy drums, electric guitar, distortion, dubstep, choir, sad, scary, tempo changes, long intro, fade out",
+        names: { en: "Tidy-Up Time (5 minutes)", de: "Aufräumzeit (5 Minuten)" },
+        words: {
+          en: {
+            start: ["Tidy-up time! Tidy-up time!", "What's on the floor? Let's see!", "Everything has a place to go –", "ready, steady – go!"],
+            chorus: (left) => ["Pick it up and put it back,", "quick little hands, clickety-clack!", `${left} on the clock –`, "we are faster, tick and tock!"],
+            left: EN_LEFT.slice(5),
+            verses: [
+              ["One thing here and one thing there,", "on the rug and by the chair,", "every thing we pick up fast", "finds its home again at last!"],
+              [
+                "Big things, small things, soft and round,",
+                "pick them up from off the ground!",
+                "Carry, carry, one, two, three,",
+                "look how quick our hands can be!",
+              ],
+              ["Peek in corners, peek down low,", "under the bed and on tiptoe!", "Is there something left to find?", "Bring it home, don't leave it behind!"],
+              ["Look, the floor is peeking through,", "there's more room for me and you!", "Keep on going, hop, hop, hop,", "carry on and never stop!"],
+              [
+                "Almost there, just a little more,",
+                "the very last things from the floor!",
+                "Hands are quick and the room is bright,",
+                "everything's back where it fits just right!",
+              ],
+            ],
+            countdown: "Five, four, three, two, one –",
+            end: ["We did it! We did it! The tidy-up's done!", "Everything's home – and that was fun!"],
+          },
+          de: {
+            start: ["Aufräumzeit! Aufräumzeit!", "Was liegt denn da herum?", "Jedes Ding hat seinen Platz –", "Achtung, fertig – los!"],
+            chorus: (left) => ["Heb es auf und räum es ein,", "flinke Hände, groß und klein!", `${left} auf der Uhr –`, "wir sind schneller, schau doch nur!"],
+            left: DE_LEFT.slice(5),
+            verses: [
+              [
+                "Eins liegt hier und eins liegt dort,",
+                "husch, husch, husch, und schon ist's fort!",
+                "Jedes Ding will heim, ganz schnell –",
+                "bring es hin, zur rechten Stell'!",
+              ],
+              ["Große Sachen, kleine Sachen,", "aufheben und weiterlachen!", "Trag es hin, eins, zwei und drei,", "flinke Hände sind dabei!"],
+              ["Guck in Ecken, guck ganz tief,", "unters Bett, ob da was schlief!", "Ist da noch was, groß und klein?", "Bring es heim und räum es ein!"],
+              ["Guck, der Boden kommt heraus,", "Platz zum Spielen, Platz im Haus!", "Weiter, weiter, hopp, hopp, hopp,", "flitzen, tragen, ohne Stopp!"],
+              ["Fast geschafft, nur noch ein Stück,", "die letzten Sachen – zack, zurück!", "Flinke Hände, Zimmer hell,", "alles da, und das ging schnell!"],
+            ],
+            countdown: "Fünf, vier, drei, zwei, eins –",
+            end: ["Geschafft! Geschafft! Wir sind so weit,", "alles daheim – vorbei die Aufräumzeit!"],
+          },
+        },
       },
-      de: {
-        start: ["Aufräumzeit! Aufräumzeit!", "Was liegt denn da herum?", "Jedes Ding hat seinen Platz –", "Achtung, fertig – los!"],
-        chorus: (left) => ["Heb es auf und räum es ein,", "flinke Hände, groß und klein!", `${left} auf der Uhr –`, "wir sind schneller, schau doch nur!"],
-        left: DE_LEFT,
-        verses: [
-          [
-            "Eins liegt hier und eins liegt dort,",
-            "husch, husch, husch, und schon ist's fort!",
-            "Jedes Ding will heim, ganz schnell –",
-            "bring es hin, zur rechten Stell'!",
-          ],
-          ["Große Sachen, kleine Sachen,", "aufheben und weiterlachen!", "Trag es hin, eins, zwei und drei,", "flinke Hände sind dabei!"],
-          ["Guck in Ecken, guck ganz tief,", "unters Bett, ob da was schlief!", "Ist da noch was, groß und klein?", "Bring es heim und räum es ein!"],
-          ["Guck, der Boden kommt heraus,", "Platz zum Spielen, Platz im Haus!", "Weiter, weiter, hopp, hopp, hopp,", "flitzen, tragen, ohne Stopp!"],
-          ["Fast geschafft, nur noch ein Stück,", "die letzten Sachen – zack, zurück!", "Flinke Hände, Zimmer hell,", "alles da, und das ging schnell!"],
-        ],
-        countdown: "Fünf, vier, drei, zwei, eins –",
-        end: ["Geschafft! Geschafft! Wir sind so weit,", "alles daheim – vorbei die Aufräumzeit!"],
+      {
+        id: "10-minuten",
+        minutes: 10,
+        label: "ruhig",
+        bpm: 96,
+        style:
+          "gentle children's song, 96 BPM, calm steady pulse, F major, one soft warm lead voice, fingerpicked acoustic guitar, marimba, soft glockenspiel, light shaker, cozy and reassuring, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a soft count from five to one and a warm final chord, about 10 minutes",
+        exclude: "rap, loud drums, electric guitar, distortion, fast tempo, choir, sad, scary, tempo changes, long intro, fade out",
+        names: { en: "Tidy-Up Time (10 minutes)", de: "Aufräumzeit (10 Minuten)" },
+        words: {
+          en: {
+            start: ["Tidy-up time, it's tidy-up time,", "what's on the floor? Let's see.", "Everything has a place to go –", "come and tidy up with me."],
+            chorus: (left) => ["Pick it up and put it back,", "every thing finds its way back.", `${left} to go,`, "nice and easy, nice and slow."],
+            left: EN_LEFT,
+            verses: [
+              [
+                "Look around and see it all,",
+                "things that are big and things that are small.",
+                "We don't hurry, we don't race,",
+                "every thing goes to its place.",
+              ],
+              ["Little hands can lift and bring", "one more thing and one more thing.", "Big hands helping, side by side,", "putting every thing inside."],
+              ["Let's take one and carry it near", "to its place – it's happy here.", "One more here and one more there,", "gently, gently, with such care."],
+              [
+                "Where does this one like to stay?",
+                "Where did it sleep before we played?",
+                "Put it there, it knows the way,",
+                "home again at the end of the day.",
+              ],
+              ["Something hiding, way down low,", "under the bed, in a corner? Oh!", "Gently find it, bring it out,", "take it home – that's what it's about."],
+              [
+                "Halfway done, let's stop and see,",
+                "breathe in deep, one, two, three.",
+                "Breathe out slow and stretch up high,",
+                "then we carry on, you and I.",
+              ],
+              ["See the floor come peeking through,", "room for me and room for you.", "Step by step and bit by bit,", "every thing knows where to sit."],
+              ["Pick up this and pick up that,", "put it down and pat, pat, pat.", "Side by side and in a row,", "that's the place where things should go."],
+              ["Nearly finished, look and see", "how tidy all our things can be.", "Just a few are left to go,", "nice and easy, nice and slow."],
+              [
+                "One last thing and one last look,",
+                "every thing in its own little nook.",
+                "So much room, the floor is clear –",
+                "listen, the end of the song is near.",
+              ],
+            ],
+            countdown: "Five, four, three, two, one.",
+            end: ["We did it, we did it, the tidy-up's done,", "everything's home – and that was fun."],
+          },
+          de: {
+            start: ["Aufräumzeit, nun ist's so weit,", "was liegt denn da herum?", "Jedes Ding hat seinen Platz –", "komm, wir schau'n uns um."],
+            chorus: (left) => ["Heb es auf und räum es ein,", "Stück für Stück, mal groß, mal klein.", `${left}, ganz sacht,`, "bis wir alles heimgebracht."],
+            left: DE_LEFT,
+            verses: [
+              ["Schau dich um, was liegt denn da?", "Dinge fern und Dinge nah.", "Ohne Eile, ohne Hast,", "jedes Ding hat seinen Platz."],
+              ["Kleine Hände, große Hände", "räumen auf bis an die Wände.", "Hier ein Ding und dort ein Ding,", "sanft getragen wie ein Schmetterling."],
+              ["Nimm ein Ding und trag es hin", "an den Platz, da wohnt es drin.", "Eins nach dem andern, ganz in Ruh',", "und noch eins, und noch eins dazu."],
+              ["Weißt du, wo es hingehört?", "Bring es hin, ganz ungestört.", "Jedes Ding kennt seinen Ort,", "trag es hin, dann bleibt es dort."],
+              ["Liegt da etwas, ganz versteckt,", "unterm Bett, in einer Eck'?", "Hol es sacht hervor ans Licht,", "bring es heim, vergiss es nicht."],
+              ["Halb geschafft – wir halten an,", "atmen tief, so tief man kann.", "Atme ein und atme aus,", "weiter geht's – nach Haus, nach Haus."],
+              ["Sieh, der Boden kommt hervor,", "Platz zum Sitzen, wie zuvor.", "Stück für Stück, ganz ohne Krach,", "Ding für Ding und nach und nach."],
+              ["Dies nach hier und das nach dort,", "Seit' an Seit' an seinen Ort.", "Schön in einer Reihe stehn", "alle Dinge – schau, wie schön."],
+              ["Fast geschafft, ein letztes Stück,", "schau dich um und schau zurück:", "Nur noch wenig, schau mal her,", "bald ist auch der Boden leer."],
+              ["Jedes Ding an seinem Ort,", "eins noch hin – und dann ist's fort.", "Platz im Zimmer, Boden frei –", "hör, gleich ist das Lied vorbei."],
+            ],
+            countdown: "Fünf, vier, drei, zwei, eins.",
+            end: ["Geschafft, geschafft, wir sind so weit,", "alles daheim – vorbei die Aufräumzeit."],
+          },
+        },
       },
-    },
-    styles: [
-      { ...FAST, recommended: true },
-      { ...CALM, postponed: CALM_POSTPONED },
     ],
-  },
-  {
-    id: "alles-hat-ein-zuhaus",
-    postponed: CALM_POSTPONED,
-    emoji: "🏡",
-    title: "Aufräumlied „Alles hat ein Zuhaus“ (ruhig)",
-    ideas: ["H-152"],
-    about:
-      "Das ruhige Aufräumlied für Kinder, die ein flottes Lied eher aufdreht, oder für den Abend: Stück für Stück findet jedes Ding heim, Groß und Klein räumen zusammen, einmal tief atmen, ein leises Fünf bis Eins. Gleicher Aufbau wie das Aufräum-Rennen, nur sanfte Worte.",
-    names: { en: "Everything Has a Home", de: "Alles hat ein Zuhaus" },
-    words: {
-      en: {
-        start: ["Tidy time, it's tidy time,", "look around, so much to see.", "Every thing goes home, one at a time –", "come and tidy up with me."],
-        chorus: (left) => ["Everything has a home, a home,", "nothing has to stay alone.", `${left}, here we go,`, "step by step and row by row."],
-        left: EN_LEFT,
-        verses: [
-          ["Little hands can lift and bring", "one more thing and one more thing.", "Big hands helping, side by side,", "putting every thing inside."],
-          ["Let's take one and carry it near", "to its place – it's happy here.", "One more here and one more there,", "gently, gently, with such care."],
-          ["Something hiding, way down low,", "under the bed, in a corner? Oh!", "Gently find it, bring it out,", "take it home – that's what it's about."],
-          ["See the floor come peeking through,", "room for me and room for you.", "Breathe in deep and breathe out slow,", "on we go, and on we go."],
-          ["Nearly finished, look and see", "how tidy all our things can be.", "One last thing and one last look,", "every toy in its own little nook."],
-        ],
-        countdown: "Five, four, three, two, one.",
-        end: ["All done, all done, the room is neat,", "time to rest our hands and feet."],
-      },
-      de: {
-        start: ["Aufräumzeit, nun ist es so weit,", "schau dich um, was wartet da?", "Komm, wir räumen auf, zu zweit,", "Stück für Stück, mal fern, mal nah."],
-        chorus: (left) => ["Jedes Ding hat ein Zuhaus,", "keins bleibt liegen, keins bleibt draus.", `${left}, Stück für Stück,`, "alles findet heim zurück."],
-        left: DE_LEFT,
-        verses: [
-          ["Kleine Hände, große Hände", "räumen auf bis an die Wände.", "Hier ein Ding und dort ein Ding,", "sanft getragen wie ein Schmetterling."],
-          ["Nimm ein Ding und trag es hin", "an den Platz, da wohnt es drin.", "Eins nach dem andern, ganz in Ruh',", "und noch eins, und noch eins dazu."],
-          ["Liegt da etwas, ganz versteckt,", "unterm Bett, in einer Eck'?", "Hol es sacht hervor ans Licht,", "bring es heim, vergiss es nicht."],
-          ["Sieh, der Boden kommt hervor,", "Platz zum Sitzen, wie zuvor.", "Atme ein und atme aus,", "weiter geht's – nach Haus, nach Haus."],
-          ["Fast geschafft, ein letztes Stück,", "schau dich um und schau zurück:", "Jedes Ding an seinem Ort,", "eins noch hin – und dann ist's fort."],
-        ],
-        countdown: "Fünf, vier, drei, zwei, eins.",
-        end: ["Fertig, fertig, alles fein,", "jetzt darf alles ruhig sein."],
-      },
-    },
-    styles: [{ ...CALM, recommended: true }],
   },
 ];
 
@@ -231,32 +271,34 @@ export const SONG_GUIDE: GuideSection[] = [
     id: "suno",
     title: "So geht's bei Suno",
     points: [
-      "Suno macht mit den Modellen v6, v6-wild und v6-mini bis zu 8 Minuten in einem Durchgang (Suno-Hilfe „How long will my song be?“, gelesen am 26. November 2026); 5 Minuten gehen also auf einmal, länger mit „Extend“ (macht an einer gewählten Stelle weiter).",
-      "Eine Länge auf die Sekunde lässt sich nicht bestellen (der Längen-Regler von v5.5 gilt als veraltet), und gesungene Lieder halten keine Takte ein. Darum folgt der Timer dem Lied: die Strophen werden gemessen (`bun run song:verses`), ein Lied von 5:07 ist ein Timer von 5:07.",
+      "Suno macht mit den Modellen v6, v6-wild und v6-mini bis zu 8 Minuten in einem Durchgang (Suno-Hilfe „How long will my song be?“, gelesen am 26. November 2026); 5 Minuten gehen also auf einmal, 10 Minuten mit „Extend“ (macht an einer gewählten Stelle weiter).",
+      "Eine Länge auf die Sekunde lässt sich nicht bestellen (den Längen-Regler gab es nur für v5.5, das Suno eingestellt hat), und gesungene Lieder halten keine Takte ein. Darum folgt der Timer dem Lied: die Strophen werden gemessen (`bun run song:verses`), ein Lied von 5:07 ist ein Timer von 5:07.",
       "Nur mit Pro oder Premier: Herunterladen geht nur im Abo, und nur dann darf das Lied auch auf YouTube (Recherche „YouTube: Was dürfen wir zeigen?“). Ein Lied aus dem Gratis-Plan wird durch ein späteres Abo nicht nutzbar.",
-      "Create → Custom, „Instrumental“ aus. Die Blöcke unten einfügen: Lyrics, Style of Music, Exclude Styles, Title. Jede Sprache ist ein eigenes Lied.",
-      "Mehrere Fassungen erzeugen und anhören: Wird jede Minute deutlich gesungen? Hält das Tempo? Kommt am Ende Fünf bis Eins und ein Schlussakkord? Ist es ungefähr 5 Minuten lang? Zu kurz → „Extend“ ab dem letzten Refrain; zu lang → „Crop“.",
+      "Create → Custom, „Instrumental“ aus. Die Blöcke unten einfügen: Lyrics, Style of Music, Exclude Styles, Title. Jede Fassung und jede Sprache ist ein eigenes Lied.",
+      "Mehrere Takes erzeugen und anhören: Wird jede Minute deutlich gesungen? Hält das Tempo? Kommt am Ende Fünf bis Eins und ein Schlussakkord? Ist es ungefähr 5 bzw. 10 Minuten lang? Zu kurz → „Extend“ ab dem letzten Refrain; zu lang → „Crop“.",
+      "Ist nur eine Zeile oder eine Minute falsch gesungen, nicht das ganze Lied neu machen: „Replace Section“ singt den markierten Abschnitt mit geändertem Text neu, „Crop“ schneidet ein zu langes Ende ab. Was Suno sonst noch kann (Cover, Stems, Style Persona, MCP), steht in der Recherche „Suno: Was kann es heute?“ auf /management/recherchen/.",
       "Die beste als WAV herunterladen und einer neuen Claude-Session mit /musik-erzeugen den Pfad geben: Sie misst das Lied und baut es in den Timer ein.",
     ],
   },
   {
     id: "laengen",
-    title: "2, 3, 5 oder 10 Minuten",
+    title: "5 oder 10 Minuten",
     points: [
-      "Jede Minute ist ein Block: Refrain mit der verbleibenden Zeit („Noch drei Minuten …“), eine Strophe, eine Pause zum Weiterräumen. So hört das Kind, wie weit es ist, lange bevor es eine Uhr lesen kann.",
-      "Ein Lied von 5 Minuten reicht für 1 bis 5 Minuten: Der Timer spielt immer den Anfang („Aufräumzeit!“) und dann die letzten Blöcke – 3 Minuten beginnen mit „Noch drei Minuten“, 2 Minuten mit „Noch zwei Minuten“. Darum wissen nur der Anfang und die letzte Strophe, wo im Lauf sie stehen; die Strophen dazwischen passen an jede Stelle.",
-      "10 Minuten wären ein eigenes Lied mit zehn Blöcken (etwa 8 Minuten erzeugen, dann „Extend“), das dann auch alle Längen von 1 bis 10 Minuten abdeckt. Lange Lieder wiederholen sich bei Suno leicht; erst wenn ein 5-Minuten-Lied gut ist, die Strophen für 10 bis 6 dazuschreiben.",
-      "Kein Lied pro Länge: Das spart Downloads (Pro: 20 im Monat). Ein Lied in sieben Sprachen sind schon 7.",
+      "Es gibt ein Aufräumlied, und der Timer läuft damit 5 oder 10 Minuten (Entscheidung des Nutzers, 29. November 2026): 5 Minuten schnell, 10 Minuten ruhiger. Jede Fassung ist bei Suno ein eigenes Lied, das von Anfang bis Ende spielt – keine anderen Längen, kein späterer Einstieg.",
+      "Jede Minute ist ein Block: Refrain mit der verbleibenden Zeit („Noch drei Minuten …“), eine Strophe, eine Pause zum Weiterräumen. So hört das Kind, wie weit es ist, lange bevor es eine Uhr lesen kann. Die 5-Minuten-Fassung hat fünf Blöcke, die 10-Minuten-Fassung zehn.",
+      "Die 10 Minuten gehen nicht in einem Durchgang (Suno macht höchstens 8): etwa 8 Minuten erzeugen, dann mit „Extend“ ab dem Refrain „Noch zwei Minuten“ oder „Noch eine Minute“ weitermachen und die Lyrics ab dort einfügen. Lange Lieder wiederholen sich bei Suno leicht – beim Anhören prüfen, dass jede Minute ihre eigene Strophe singt.",
+      "Zwei Lieder pro Sprache: Das spart Downloads (Pro: 20 im Monat), sieben Sprachen sind 14.",
     ],
   },
   {
     id: "tempo",
-    title: "Schnell oder ruhig, und welche Sprachen",
+    title: "Schnell und ruhig, und welche Sprachen",
     points: [
-      "Gemacht wird erst die schnelle Fassung (128 BPM, Ukulele, Klatschen, wie ein Wettlauf): ein Aufräumlied, bei dem das Kind flink aufräumt (Entscheidung des Nutzers, 26. November 2026). Ein allgemeines Countdown-Lied ohne Aufgabe gibt es nicht: Ein Timer-Lied gehört immer zu dem, was das Kind tut (Entscheidung des Nutzers, 26. November 2026, H-134 verworfen; Recherche „youtube-timer-themen“). Die ruhige Fassung (96 BPM, Gitarre, Marimba) und das ruhige Aufräumlied „Alles hat ein Zuhaus“ sind zurückgestellt, nicht abgelehnt: Sie stehen eingeklappt unten bzw. unter „Zurückgestellt“ und werden erst mit „mach die ruhige Fassung der Timer-Lieder“ gemacht (H-152).",
-      "Das Kind soll flink sein (Wunsch des Nutzers, 26. November 2026): Die schnelle Fassung macht das über die Musik und den Wettlauf mit dem Lied – „Wir sind schneller!“, „flink wie ein Fuchs“ –, nie mit Schimpfen oder „schnell, schnell“.",
-      "Die Aufräumlieder sind allgemein (Wunsch des Nutzers, 26. November 2026): Niemand weiß, was im Kinderzimmer liegt, also singen sie von Sachen, Dingen und ihrem Platz, nie von Bausteinen, Autos oder Kuscheltieren.",
-      "Die Texte stehen erst auf Englisch (die erste Sprache für Neues) und Deutsch. Sobald ein Lied gewählt ist, schreibt die Session, die es macht, die anderen fünf Sprachen dazu – singbar nachgedichtet, nicht wörtlich übersetzt.",
+      "Die 5 Minuten sind schnell (128 BPM, Ukulele, Klatschen, wie ein Wettlauf): Das Kind soll flink sein, und die Fassung macht das über die Musik und den Wettlauf mit dem Lied – „Wir sind schneller!“ –, nie mit Schimpfen oder „schnell, schnell“.",
+      "Die 10 Minuten sind ruhiger (96 BPM, Gitarre, Marimba): Stück für Stück, ohne Eile, in der Mitte einmal tief atmen. Anfang, die ersten zwei Zeilen des Refrains und der Schluss sind in beiden Fassungen gleich, damit das Kind es als ein Lied kennt.",
+      "Ein allgemeines Countdown-Lied ohne Aufgabe gibt es nicht: Ein Timer-Lied gehört immer zu dem, was das Kind tut (Entscheidung des Nutzers, 26. November 2026, H-134 verworfen; Recherche „youtube-timer-themen“).",
+      "Das Aufräumlied ist allgemein (Wunsch des Nutzers, 26. November 2026): Niemand weiß, was im Kinderzimmer liegt, also singt es von Sachen, Dingen und ihrem Platz, nie von Bausteinen, Autos oder Kuscheltieren.",
+      "Die Texte stehen erst auf Englisch (die erste Sprache für Neues) und Deutsch. Sobald das Lied gemacht wird, schreibt die Session die anderen fünf Sprachen dazu – singbar nachgedichtet, nicht wörtlich übersetzt.",
     ],
   },
 ];
