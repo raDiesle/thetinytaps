@@ -27,8 +27,12 @@ import { StoryHead, StoryShoulders } from "./storyChild";
 
 /** One beat of the song (112 BPM). */
 const BEAT_MS = 60000 / 112;
-/** How many beats the lion's scene lasts: the lion and the first line, then three rounds of a call and a roar. */
-export const LION_BEATS = 37;
+/**
+ * How many beats the lion's scene lasts: the lion and the first line, then three rounds of a call and a roar. It grew
+ * from 37 to 50 once the lines were recorded (user decision, 29 November 2026): every call has to end before its roar,
+ * and the scene was too short for that – the still time between the rounds grew, never the roars.
+ */
+export const LION_BEATS = 50;
 /** How long the lion's scene lasts. */
 export const LION_MS = LION_BEATS * BEAT_MS;
 /** When the camera has drawn back from the lion alone to the lion and the child (`teeth-lion-camera`). */
@@ -48,17 +52,22 @@ export interface RoarRound {
   child: string;
 }
 
-/** How many beats before its roar a round's call is said: room for the longest recording to end first. */
-export const CALL_BEATS = 4;
+/**
+ * How many beats before its roar a round's call is said: room for its longest recording, in any app language, to end
+ * first (4.1 s in Hindi; 4 beats were 2.1 s, and the voice still spoke as the lion roared). `lion.test.ts` measures the
+ * recordings.
+ */
+export const CALL_BEATS = 8;
 
 /**
  * The three rounds, each roar louder and a little longer than the one before (user request, November 2026). The first
- * call comes once the scene's first line (about 4 s) is over; each later one once the mouths of the round before closed.
+ * call waits for the scene's first line (up to 5.6 s, Arabic) and still ends before the first roar; each later one comes
+ * once the mouths of the round before closed.
  */
 export const ROUNDS: RoarRound[] = [
-  { roar: 13, open: 3, gain: 0.5, lion: "lion-roar-1", child: "child-roar-1" },
-  { roar: 21, open: 4, gain: 0.72, lion: "lion-roar-2", child: "child-roar-2" },
-  { roar: 30, open: 5, gain: 1, lion: "lion-roar-3", child: "child-roar-3" },
+  { roar: 18, open: 3, gain: 0.5, lion: "lion-roar-1", child: "child-roar-1" },
+  { roar: 30, open: 4, gain: 0.72, lion: "lion-roar-2", child: "child-roar-2" },
+  { roar: 43, open: 5, gain: 1, lion: "lion-roar-3", child: "child-roar-3" },
 ];
 
 /** When each round's call is said, in ms from the scene's start. */

@@ -2024,7 +2024,7 @@
   }
 }
 
-/* ---------- Roaring like a lion (X-26, lion.tsx): one phase of 37 beats (LION_MS), the lion and the first line, then
+/* ---------- Roaring like a lion (X-26, lion.tsx): one phase of 50 beats (LION_MS), the lion and the first line, then
    three rounds (ROUNDS) ---------- */
 
 .lion-scene {
@@ -2056,15 +2056,15 @@
 .lion-camera {
   transform-origin: 0 0;
   transform: translate(var(--zoom-x), var(--zoom-y)) scale(var(--zoom));
-  animation: teeth-lion-camera 19.821s ease-in-out forwards;
+  animation: teeth-lion-camera 26.786s ease-in-out forwards;
 }
 
 @keyframes teeth-lion-camera {
   0%,
-  2.7027% {
+  2% {
     transform: translate(var(--zoom-x), var(--zoom-y)) scale(var(--zoom));
   }
-  8.1081%,
+  6%,
   100% {
     transform: translate(0, 0) scale(1);
   }
@@ -2072,31 +2072,31 @@
 
 /* The child's smile gives way to its mouth wide open in each round, and is gone after the last roar. */
 .lion-kid-smile {
-  animation: teeth-lion-kid-smile 19.821s ease-in-out forwards;
+  animation: teeth-lion-kid-smile 26.786s ease-in-out forwards;
 }
 
 @keyframes teeth-lion-kid-smile {
   0%,
-  32.4324% {
+  34% {
     opacity: 1;
   }
-  33.5135%,
-  44.5946% {
+  34.8%,
+  43% {
     opacity: 0;
   }
-  45.9459%,
-  54.0541% {
+  44%,
+  58% {
     opacity: 1;
   }
-  55.1351%,
-  68.9189% {
+  58.8%,
+  69% {
     opacity: 0;
   }
-  70.2703%,
-  78.3784% {
+  70%,
+  84% {
     opacity: 1;
   }
-  79.4595%,
+  84.8%,
   100% {
     opacity: 0;
   }
@@ -2106,64 +2106,64 @@
    after the last roar it stays open to the end, as it comes back in the mirror. */
 .lion-kid-roar {
   opacity: 0;
-  animation: teeth-lion-kid-roar 19.821s ease-in-out forwards;
+  animation: teeth-lion-kid-roar 26.786s ease-in-out forwards;
 }
 
 @keyframes teeth-lion-kid-roar {
   0%,
-  32.4324% {
+  34% {
     transform: scale(0.4, 0.2);
     opacity: 0;
   }
-  33.2432% {
+  34.6% {
     opacity: 1;
   }
-  35.1351% {
+  36% {
     transform: scale(1);
     opacity: 1;
   }
-  36.7568% {
+  37.2% {
     transform: scale(1.03, 1.06);
   }
-  43.2432% {
+  42% {
     transform: scale(1);
     opacity: 1;
   }
-  45.9459%,
-  54.0541% {
+  44%,
+  58% {
     transform: scale(0.4, 0.2);
     opacity: 0;
   }
-  54.8649% {
+  58.6% {
     opacity: 1;
   }
-  56.7568% {
+  60% {
     transform: scale(1);
     opacity: 1;
   }
-  58.3784% {
+  61.2% {
     transform: scale(1.05, 1.1);
   }
-  67.5676% {
+  68% {
     transform: scale(1);
     opacity: 1;
   }
-  70.2703%,
-  78.3784% {
+  70%,
+  84% {
     transform: scale(0.4, 0.2);
     opacity: 0;
   }
-  79.1892% {
+  84.6% {
     opacity: 1;
   }
-  81.0811% {
+  86% {
     transform: scale(1);
     opacity: 1;
   }
-  82.7027% {
+  87.2% {
     transform: scale(1.07, 1.14);
   }
-  94.5946%,
+  96%,
   100% {
     transform: scale(1);
     opacity: 1;
@@ -2172,32 +2172,32 @@
 
 /* The lion stands beside the child from the start and leans into each roar, a little more each round. */
 .lion-lion {
-  animation: teeth-lion-lean 19.821s ease-in-out forwards;
+  animation: teeth-lion-lean 26.786s ease-in-out forwards;
 }
 
 @keyframes teeth-lion-lean {
   0%,
-  35.1351% {
+  36% {
     transform: scale(1);
   }
-  36.7568% {
+  37.2% {
     transform: scale(1.02);
   }
-  43.2432%,
-  56.7568% {
+  42%,
+  60% {
     transform: scale(1);
   }
-  58.3784% {
+  61.2% {
     transform: scale(1.04);
   }
-  67.5676%,
-  81.0811% {
+  68%,
+  86% {
     transform: scale(1);
   }
-  82.7027% {
+  87.2% {
     transform: scale(1.06);
   }
-  94.5946%,
+  96%,
   100% {
     transform: scale(1);
   }
@@ -2205,35 +2205,35 @@
 
 /* Its mouth opens with the child's in each round and closes again after the last roar. */
 .lion-lion-shut {
-  animation: teeth-lion-shut 19.821s ease-in-out forwards;
+  animation: teeth-lion-shut 26.786s ease-in-out forwards;
 }
 
 @keyframes teeth-lion-shut {
   0%,
-  32.4324% {
+  34% {
     opacity: 1;
   }
-  33.5135%,
-  44.5946% {
+  34.8%,
+  43% {
     opacity: 0;
   }
-  45.9459%,
-  54.0541% {
+  44%,
+  58% {
     opacity: 1;
   }
-  55.1351%,
-  68.9189% {
+  58.8%,
+  69% {
     opacity: 0;
   }
-  70.2703%,
-  78.3784% {
+  70%,
+  84% {
     opacity: 1;
   }
-  79.4595%,
-  95.9459% {
+  84.8%,
+  97% {
     opacity: 0;
   }
-  97.2973%,
+  98%,
   100% {
     opacity: 1;
   }
@@ -2241,68 +2241,68 @@
 
 .lion-lion-jaw {
   opacity: 0;
-  animation: teeth-lion-jaw 19.821s ease-in-out forwards;
+  animation: teeth-lion-jaw 26.786s ease-in-out forwards;
 }
 
 @keyframes teeth-lion-jaw {
   0%,
-  32.4324% {
+  34% {
     transform: scale(0.4, 0.2);
     opacity: 0;
   }
-  33.2432% {
+  34.6% {
     opacity: 1;
   }
-  35.1351% {
+  36% {
     transform: scale(1);
     opacity: 1;
   }
-  36.7568% {
+  37.2% {
     transform: scale(1.03, 1.06);
   }
-  43.2432% {
+  42% {
     transform: scale(1);
     opacity: 1;
   }
-  45.9459%,
-  54.0541% {
+  44%,
+  58% {
     transform: scale(0.4, 0.2);
     opacity: 0;
   }
-  54.8649% {
+  58.6% {
     opacity: 1;
   }
-  56.7568% {
+  60% {
     transform: scale(1);
     opacity: 1;
   }
-  58.3784% {
+  61.2% {
     transform: scale(1.05, 1.1);
   }
-  67.5676% {
+  68% {
     transform: scale(1);
     opacity: 1;
   }
-  70.2703%,
-  78.3784% {
+  70%,
+  84% {
     transform: scale(0.4, 0.2);
     opacity: 0;
   }
-  79.1892% {
+  84.6% {
     opacity: 1;
   }
-  81.0811% {
+  86% {
     transform: scale(1);
     opacity: 1;
   }
-  82.7027% {
+  87.2% {
     transform: scale(1.07, 1.14);
   }
-  94.5946% {
+  96% {
     transform: scale(1);
     opacity: 1;
   }
-  97.2973%,
+  98%,
   100% {
     transform: scale(0.4, 0.2);
     opacity: 0;
@@ -2312,46 +2312,46 @@
 /* The roar seen: soft arcs going out from both mouths while they are open, one calm swell a round. */
 .lion-waves {
   opacity: 0;
-  animation: teeth-lion-waves 19.821s ease-out forwards;
+  animation: teeth-lion-waves 26.786s ease-out forwards;
 }
 
 @keyframes teeth-lion-waves {
   0%,
-  35.1351% {
+  36% {
     transform: scale(0.75);
     opacity: 0;
   }
-  36.2162% {
+  36.8% {
     transform: scale(0.9);
     opacity: 1;
   }
-  43.2432% {
+  42% {
     transform: scale(1.25);
     opacity: 0;
   }
-  43.7838%,
-  56.7568% {
+  42.4%,
+  60% {
     transform: scale(0.75);
     opacity: 0;
   }
-  57.8378% {
+  60.8% {
     transform: scale(0.9);
     opacity: 1;
   }
-  67.5676% {
+  68% {
     transform: scale(1.25);
     opacity: 0;
   }
-  68.1081%,
-  81.0811% {
+  68.4%,
+  86% {
     transform: scale(0.75);
     opacity: 0;
   }
-  82.1622% {
+  86.8% {
     transform: scale(0.9);
     opacity: 1;
   }
-  94.5946%,
+  96%,
   100% {
     transform: scale(1.25);
     opacity: 0;

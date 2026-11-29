@@ -272,14 +272,14 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🍎 Essen am Anfang",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die Geschichte isst zu jeder Tageszeit dasselbe, einen Apfel und einen Lolli (27. November 2026, die Banane ging, damit die Geschichte kürzer ist): der Name auf der Leiste „🍎 Essen“ und der neue Satz „Mmh, lecker! Ein bisschen Zucker bleibt an den Zähnen.“ (PRELUDE_TEXTS.sweets in lines.ts), gleich in allen sieben Sprachen. Aufnahme bestellt (voiceQueue.ts, zaehne-loewe), bis dahin bleibt der Satz stumm.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Die Geschichte isst zu jeder Tageszeit dasselbe, einen Apfel und einen Lolli (27. November 2026, die Banane ging, damit die Geschichte kürzer ist): der Name auf der Leiste „🍎 Essen“ und der neue Satz „Mmh, lecker! Ein bisschen Zucker bleibt an den Zähnen.“ (PRELUDE_TEXTS.sweets in lines.ts), gleich in allen sieben Sprachen. Von ElevenLabs gesprochen am 29. November 2026 mit den Klonen von Tapsis Stimme (zweites Konto; das erste hatte keine Credits mehr, Wunsch der Nutzerin): Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „(Klon ru)“, die anderen mit dem englischen Klon – die ganze Geschichte in einer Stimme, die Sätze danach am Waschbecken noch mit Tapsis eigener.",
       },
       {
         label: "🦁 Brüllen mit dem Löwen und Zuckermonster-Satz",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Neue Sätze vor dem Putzen (27. November 2026), gleich in allen sieben Sprachen, Englisch zuerst: „Before we brush, let's roar like a lion – three times!“ zu Beginn der einen Löwen-Phase, dann vor jedem der drei Brüller ein Ruf, wann gebrüllt wird („Open wide – and roar!“, „Once more – even louder!“, „And one last time – really loud!“; LION_CALLS in lines.ts), und „Aus dem Zucker wachsen kleine Zuckermonster.“ (PRELUDE_TEXTS). Aufnahme bestellt (voiceQueue.ts, zaehne-loewe), bis dahin bleiben sie stumm.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Neue Sätze vor dem Putzen (27. November 2026), gleich in allen sieben Sprachen, Englisch zuerst: „Before we brush, let's roar like a lion – three times!“ zu Beginn der einen Löwen-Phase, dann vor jedem der drei Brüller ein Ruf, wann gebrüllt wird („Open wide – and roar!“, „Once more – even louder!“, „And one last time – really loud!“; LION_CALLS in lines.ts), und „Aus dem Zucker wachsen kleine Zuckermonster.“ (PRELUDE_TEXTS). Von ElevenLabs gesprochen am 29. November 2026 mit den Klonen von Tapsis Stimme (zweites Konto, wie die Geschichte darüber): die ganze Löwen-Szene in einer Stimme. Die Szene wuchs dafür von 37 auf 50 Takte, damit jeder Ruf vor seinem Brüller zu Ende ist.",
       },
       {
         label: "🎵 Zahnputzlied (gesungen)",
