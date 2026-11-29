@@ -532,7 +532,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
 
   const again = useCallback(() => {
     const t = performance.now();
-    // „Von vorn“ or Space at the end: should a page still turn, the new brushing waits for it to lie still, like the first one.
+    // Space at the end, or a phase switched behind ⚙️ during the prelude: should a page still turn, the new brushing waits for it to lie still, like the first one.
     const moving = pageMoving();
     setHeld(moving);
     setClock({ banked: 0, since: moving ? null : t, until: song.ready ? undefined : waitAt(preludeOf(settings)) });
@@ -797,16 +797,10 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
           {/* The week waits for the end: beside the sink it took the picture's room, and beside the first look in the
               mirror it pushed the face aside, which jumped to the middle as the brushing began (user feedback, November 2026). */}
           <div className="teeth-controls">
-            <button type="button" className="teeth-button" onClick={togglePause} aria-label={paused ? t(GO_ON) : t(PAUSE)}>
+            {/* Pause alone: a button to start the brushing again was taken out (user request, 29 November 2026) – a tap
+                on the bar's first groove does it, and Space at the end. */}
+            <button type="button" className="teeth-button teeth-pause" onClick={togglePause} aria-label={paused ? t(GO_ON) : t(PAUSE)}>
               <ControlIcon kind={paused ? "play" : "pause"} className="teeth-button-icon" />
-            </button>
-            <button
-              type="button"
-              className="teeth-button"
-              onClick={again}
-              aria-label={t({ de: "Von vorn", en: "Start again", zh: "重新开始", hi: "फिर से शुरू", es: "Otra vez", ar: "من جديد", ru: "Сначала" })}
-            >
-              <ControlIcon kind="again" className="teeth-button-icon" />
             </button>
             <div
               className="teeth-progress"
@@ -860,6 +854,9 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
               {spit && <PhaseTile phase="spit" now={ending === "cheer" || ending === "spit"} done={share(spitPart)} title={t(SPIT_TITLE)} />}
               {tidy && <PhaseTile phase="tidy" now={ending === "tidy" || (!spit && ending === "cheer")} done={share(tidyPart)} title={t(TIDY_SAY)} />}
             </div>
+            {/* Which phases are shown, kept for every brushing: held, like ⚙️ in other games, so a child's tap opens nothing.
+                Before the time (user request, 29 November 2026: the two swapped places), so the time stands under pause. */}
+            {options && <PlayOptions inline={{ button: "teeth-button teeth-options", icon: "teeth-button-icon teeth-gear" }}>{options}</PlayOptions>}
             {/* For the grown-up, only where the screen is wide enough (teeth.css): before the brushing the time until it
                 starts, then the brushing time left – two clocks in one place. */}
             {before ? (
@@ -893,8 +890,6 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
                 {formatTime(totalMs - Math.max(0, Math.min(brushed, totalMs)))}
               </span>
             )}
-            {/* Which phases are shown, kept for every brushing: held, like ⚙️ in other games, so a child's tap opens nothing. */}
-            {options && <PlayOptions inline={{ button: "teeth-button teeth-options", icon: "teeth-button-icon teeth-gear" }}>{options}</PlayOptions>}
           </div>
         </>
       )}

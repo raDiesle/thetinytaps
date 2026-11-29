@@ -15,6 +15,20 @@ test("the controls are drawn, with no emoji", () => {
   for (const emoji of ["⏸️", "▶️", "🔁", "⏯️"]) expect(play.includes(emoji) ? emoji : "").toBe("");
 });
 
+// The button to start the brushing again was taken out, and ⚙️ and the time swapped places (user request, 29 November
+// 2026): pause on top, ⚙️ and the time at the bottom, the time under pause – on an upright screen ⚙️ before the time.
+test("the strip holds pause, the bar, ⚙️ and the time, in that order, with no button to start again", () => {
+  const strip = play.slice(play.indexOf('<div className="teeth-controls">'), play.indexOf("{/* Under the pause screen. */}"));
+  expect(strip).not.toContain('kind="again"');
+  expect(strip.match(/<button\b/g)?.length).toBe(1);
+  const order = ["teeth-pause", "teeth-progress", "<PlayOptions", 'className="teeth-time'].map((part) => strip.indexOf(part));
+  expect(order.every((at) => at >= 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  const wide = css.slice(css.indexOf("@media (orientation: landscape) {\n  .teeth-play {"));
+  expect(wide).toMatch(/\.teeth-options \{\s*grid-column: 1;/);
+  expect(wide).toMatch(/\.teeth-time \{\s*grid-column: 2;/);
+});
+
 test("the progress bar shows the time before the brushing as its first part", () => {
   expect(play).toContain("teeth-time intro");
 });
@@ -72,9 +86,9 @@ test("on a wide screen the strip runs the screen's whole height, the same gap fr
   expect(rule).toContain("align-self: stretch;");
   expect(rule).toContain("--teeth-edge: calc(var(--frame, 0px) + var(--teeth-gap));");
   expect(rule).toMatch(/margin: calc\(var\(--teeth-edge\) - max\(10px, env\(safe-area-inset-top\)\)\)/);
-  // Its buttons stand at its very top (user request, 28 November 2026), the first beside the ✕'s fold lying over it.
+  // Pause stands at its very top (user request, 28 November 2026), in the right column, clear of the ✕'s fold lying over it.
   expect(rule).toMatch(/padding: 6px /);
-  expect(wide).toMatch(/\.teeth-controls > \.teeth-button:first-child \{\s*margin-left: calc\(var\(--play-corner, 0px\) \* 0\.62 - var\(--teeth-edge\)\);/);
+  expect(wide).toMatch(/\.teeth-pause \{\s*grid-column: 2;/);
   expect(rule.match(/max\(var\(--teeth-edge\)/g)?.length).toBe(1);
   // On the left it lies at the paper margin even beside a camera's cut-out (user feedback, November 2026).
   expect(rule).toContain("calc(var(--teeth-edge) - max(6px, env(safe-area-inset-left)))");

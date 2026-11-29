@@ -438,7 +438,7 @@
     0 8px 18px -6px #2a1e5c59;
 }
 
-/* Pause (or go on) and start again: round paper discs with drawn signs in the game's ink, no emoji. */
+/* Pause (or go on): a round paper disc with drawn signs in the game's ink, no emoji. */
 .teeth-button {
   flex: none;
   display: grid;
@@ -468,7 +468,7 @@
   height: 64%;
 }
 
-/* ⚙️ at the end of the strip (`PlayOptions inline`): which phases are shown. A smaller disc than pause and „Von vorn“,
+/* ⚙️ at the end of the strip (`PlayOptions inline`): which phases are shown. A smaller disc than pause,
    for grown-ups, held like ✕ – the ink fills round it while it is held, so a child's tap opens nothing. */
 .teeth-button.teeth-options {
   width: clamp(34px, 6vmin, 46px);
@@ -686,7 +686,7 @@
     gap: clamp(6px, 1.4vmin, 14px);
   }
 
-  /* The two buttons side by side on top, the bar under them, the time at the bottom: beside a picture held sideways
+  /* Pause on top, the bar under it, ⚙️ and the time at the bottom: beside a picture held sideways
      the strip may be a little wider, and the bar gets the height. It runs the whole height from the top, the ✕'s corner
      lying over its top left, to the bottom, the same gap (`--teeth-gap`) from the ✕'s corner, the picture's left edge and its bottom edge – inside
      the book's paper margin (`--frame`), which once hid its left side on a tablet (user feedback, November 2026: on
@@ -720,22 +720,23 @@
     grid-column: 1 / -1;
   }
 
-  /* Pause and „Von vorn“ stand at the very top of the strip (user request, 28 November 2026: under the ✕'s corner they
-     took the bars' height), beside the corner's drawn fold, which lies over the strip's top left: the first one steps
-     right of its diagonal. */
-  .teeth-controls > .teeth-button:first-child {
-    margin-left: calc(var(--play-corner, 0px) * 0.62 - var(--teeth-edge));
-  }
-
-  /* The time and ⚙️ share the last row, like the two buttons on top: each row of its own took the height the brushing's
-     steps need, which shrank to 4 px on a phone once roaring like a lion became a phase of its own (November 2026). */
-  .teeth-time {
-    grid-column: 1;
-    align-self: center;
+  /* Two columns: pause stands at the very top of the right one (user request, 28 November 2026: under the ✕'s corner it
+     took the bars' height), so the ✕'s drawn fold over the strip's top left keeps the left one; the time stands under it
+     at the bottom, ⚙️ beside the time on the left (user request, 29 November 2026: the button to start again went, and
+     ⚙️ and the time swapped places, so pause and the time it runs stand in one column, ⚙️ apart for the grown-up). Both
+     share the last row: each in a row of its own took the height the brushing's steps need, which shrank to 4 px on a
+     phone once roaring like a lion became a phase of its own (November 2026). */
+  .teeth-pause {
+    grid-column: 2;
   }
 
   .teeth-options {
+    grid-column: 1;
+  }
+
+  .teeth-time {
     grid-column: 2;
+    align-self: center;
   }
 
   .teeth-button {
