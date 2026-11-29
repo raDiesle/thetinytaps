@@ -7,8 +7,10 @@ import { restPose } from "./guide";
 import { awayFromRest, routePoses } from "./routePoses";
 
 describe("the route's figures", () => {
-  for (const story of [TREASURE_ISLAND, CLOUD_TRIP, FIRE_RESCUE]) {
-    test(`${story.sequence.id}: one moving pose per step, standing in its picture`, () => {
+  // Die Schatzinsel's shorter lengths are stories of their own, with their own steps on the route.
+  const versions = Object.values(TREASURE_ISLAND.versions ?? {}).filter((v) => v !== TREASURE_ISLAND);
+  for (const [n, story] of [TREASURE_ISLAND, ...versions, CLOUD_TRIP, FIRE_RESCUE].entries()) {
+    test(`${n} ${story.sequence.id} (${story.sequence.steps.length} steps): one moving pose per step, standing in its picture`, () => {
       const poses = routePoses(story);
       expect(poses).toHaveLength(story.sequence.steps.length);
       for (const pose of poses) {

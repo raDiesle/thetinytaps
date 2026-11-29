@@ -238,6 +238,10 @@ heavyTest("in Die Schatzinsel Kiki flies round things", () => {
   expect(companionTrouble(TREASURE_ISLAND, "Kiki", { seen: false })).toEqual([]);
 });
 
+heavyTest("in the shorter Schatzinsel versions Kiki flies round things", () => {
+  for (const length of ["normal", "kurz"] as const) expect(companionTrouble(TREASURE_ISLAND.versions![length]!, "Kiki", { seen: false })).toEqual([]);
+});
+
 heavyTest("in Die Wolkenreise Kiki flies round things", () => {
   expect(companionTrouble(CLOUD_TRIP, "Kiki", { seen: false })).toEqual([]);
 });
