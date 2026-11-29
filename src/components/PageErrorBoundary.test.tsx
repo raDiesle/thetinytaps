@@ -37,7 +37,9 @@ test("the error page shows the loading paper and two pictures, nothing to read",
   const html = renderToStaticMarkup(<PageErrorView shelfLabel="Back to the bookshelf" againLabel="Again" onAgain={() => undefined} />);
   expect(html).toContain('class="boot page-error"');
   expect(html.match(/<button/g)?.length).toBe(2);
-  expect(html).toContain("shelf-label-art");
+  // The way back onto the shelf is the corner's ✕, as every way back.
+  expect(html).toContain('class="page-corner"');
+  expect(html).toContain("page-corner-art");
   // Both are read out, and no word stands on the page.
   expect(html.match(/aria-label="[^"]+"/g)?.length).toBe(2);
   expect(html.replace(/<[^>]*>/g, "").trim()).toBe("");

@@ -113,6 +113,14 @@ test("a copy of the screen points its references at its own ids", () => {
   expect(renameIdRefs("#fff", ids, "--copy1", "fill")).toBe("#fff");
 });
 
+// A copy laid out in a box of another size moves its svgs but not the HTML layers on them: on a phone, `100vh` and
+// fullscreen starting mid-flight put the brushing child's eyes beside its face on the book's page (user feedback,
+// November 2026). The copy keeps the screen's size in px from the moment it is made.
+test("a copy of the screen keeps the screen's size in px", async () => {
+  const source = await Bun.file("src/lib/bookTravel.ts").text();
+  expect(/function copyScreen[\s\S]*?\n}/.exec(source)?.[0]).toMatch(/width: `\$\{innerWidth\}px`, height: `\$\{innerHeight\}px`/);
+});
+
 test("every copy of the screen gets ids of its own", async () => {
   const source = await Bun.file("src/lib/bookTravel.ts").text();
   expect(/function seenCopy[\s\S]*?\n}/.exec(source)?.[0]).toContain("ownIds(copy)");

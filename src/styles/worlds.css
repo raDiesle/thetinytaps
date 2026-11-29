@@ -111,39 +111,6 @@
     #e3efff;
 }
 
-.world-window {
-  position: absolute;
-  top: -30px;
-  left: -30px;
-  /* Like the sky's sun: small enough that the way back next to a long title stays clear of it. */
-  width: clamp(140px, 19vw, 250px);
-  overflow: visible;
-}
-
-.world-glass {
-  fill: #a8e6ff;
-}
-
-.world-cloud {
-  fill: #fff;
-}
-
-.world-frame-edge,
-.world-frame {
-  fill: none;
-  stroke-linejoin: round;
-}
-
-.world-frame-edge {
-  stroke: var(--ink);
-  stroke-width: 22;
-}
-
-.world-frame {
-  stroke: #fff;
-  stroke-width: 14;
-}
-
 /* Zuordnen: a table with toys on it. */
 .world-table {
   position: absolute;

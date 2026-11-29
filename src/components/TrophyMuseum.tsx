@@ -2,7 +2,7 @@ import { type CSSProperties, memo, useEffect, useLayoutEffect, useMemo, useRef, 
 import { useLocation, useNavigate } from "react-router";
 import { ControlIcon } from "@/components/ControlIcon";
 import { FullscreenButton } from "@/components/FullscreenButton";
-import { ShelfLabelArt } from "@/components/PageCornerArt";
+import { PageCornerArt } from "@/components/PageCornerArt";
 import { Trophy } from "@/components/Trophy";
 import { useLevelNames } from "@/components/trophyNames";
 import { trophyPicture } from "@/components/trophyPictures";
@@ -187,8 +187,8 @@ export function TrophyMuseum() {
         )}
         <Door layout={layout} label={backLabel} name={backName} onWalk={walkBack} />
       </div>
-      <button type="button" className="museum-exit" aria-label={shelfLabel} title={shelfLabel} onClick={toShelf}>
-        <ShelfLabelArt />
+      <button type="button" className="page-corner" aria-label={shelfLabel} title={shelfLabel} onClick={toShelf} data-tap>
+        <PageCornerArt />
       </button>
       <button
         type="button"

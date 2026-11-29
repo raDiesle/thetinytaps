@@ -124,10 +124,16 @@ export function playSwirl() {
   for (let i = 0; i < 12; i++) note({ from: 1000 - i * 55, to: 940 - i * 55, duration: 0.1, type: "sine", volume: 0.07, delay: i * (0.16 - i * 0.006) });
 }
 
-/** "Bumm!" – a big toy drum. */
+/**
+ * "Bumm!" – a big toy drum. The low boom alone (150 → 48 Hz) is what headphones hear, but a phone's speaker plays
+ * nothing under about 400 Hz: there it was 20 dB under a bird's chirp and nobody heard the drums of Die Schatzinsel
+ * (user feedback, November 2026). So a drum's body sounds in the middle too – a falling tone rich in overtones – with
+ * the skin's slap on top, about 13 dB louder through a phone's speaker and just as full on headphones.
+ */
 export function playDrum() {
-  note({ from: 150, to: 48, duration: 0.6, type: "sine", volume: 0.55 });
-  hiss({ from: 900, to: 200, duration: 0.25, volume: 0.18, q: 0.6 });
+  note({ from: 150, to: 48, duration: 0.6, type: "sine", volume: 0.35 });
+  note({ from: 220, to: 110, duration: 0.4, type: "sawtooth", volume: 0.6, lowpass: 2000 });
+  hiss({ from: 1800, to: 600, duration: 0.12, volume: 0.3, q: 0.8 });
 }
 
 /** One second of a snare drum roll, louder with each `i` (0, 1, 2 …): "trrrrr" building up to something. */

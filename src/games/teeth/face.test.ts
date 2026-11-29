@@ -32,3 +32,18 @@ test("the upper lid lies on the eye's outline, never inside its white", async ()
     expect(((Number(x) - 100) / 22) ** 2 + ((Number(y) - 100) / 26) ** 2).toBeCloseTo(1, 5);
   }
 });
+
+// The story's eyes looked creepy (user feedback, November 2026): white showed all round a small iris and above it, in a
+// thick violet ring. At rest the iris fills most of the eye and lies up under the lid, so no white shows above it.
+test("at rest the iris fills the eye and no white shows above it", async () => {
+  const { EYE_INK, eyeOpening, FACE, INK, IRIS_REST, LID_LINE } = await import("./face");
+  const { rx, ry, iris } = FACE.eyes;
+  const opening = eyeOpening(rx, ry);
+  const rest = IRIS_REST * 2 * ry;
+  // The lid's inner half covers the eye's top: the iris reaches up to it.
+  expect(rest - iris).toBeLessThanOrEqual(-ry + LID_LINE / 2 + 0.5);
+  // Big: nearly as wide as the opening, with only a little white below it.
+  expect(iris).toBeGreaterThanOrEqual(0.85 * opening.rx);
+  expect(rest + iris).toBeLessThan(opening.ry);
+  expect(EYE_INK).not.toBe(INK);
+});

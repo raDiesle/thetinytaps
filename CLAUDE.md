@@ -503,7 +503,7 @@ In a fresh worktree run `bun install` first.
   taped on beside it and the drawn play sign over it, which opens that very level (`trophyHref`; user request, November
   2026) – and ✕ there leads back into the room, the trophy still big: a page that opens a game to come back to it
   passes `BackVisit` (`src/lib/goBack.ts`), which `GameShell` follows before its own menu. The way back to the shelf
-  is always there, in the top left (the ribbon's shelf label); the left doorway leads one room back, the hall's to the shelf.
+  is always there, the ✕ corner in the top left as everywhere; the left doorway leads one room back, the hall's to the shelf.
   Every door says where it leads (a sign over the left doorway: „← Hall“, the wing, the shelf; the hall's doors carry the
   category's name), and a plan of all rooms behind the map note beside the fullscreen one shows where one is and walks to
   any room with one tap (`Plan`; user request, November 2026) – a new kind of room or door gets its place there.
@@ -610,39 +610,29 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   show its „how to leave fullscreen“ note again: no new fullscreen request when already in it, and the keyboard lock
   (which re-shows the note on lock and unlock) only on computers (`enterKidMode`, `fullscreen.test.ts`). ✕ and the fullscreen button
   lie over every game's picture, also dark ones (night, space), findable on both: the ✕ is the page's corner and the
-  fullscreen button and ⚙️ are paper notes clipped on (see below); a game never restyles them. Only Impressum,
-  Datenschutz and the management page, which are no book's pages, go back by a big yellow round arrow without words
-  (`MenuTop`, its target only as tooltip and read out), close to their title – never far off in the screen's corner,
-  where grown-ups on a big monitor didn't find it. A menu's title goes into `MenuHead`, which puts the fullscreen button
-  on the right and the way back as the page's corner turned up in its top left, at the outer edge of the left page seen
-  (`PageCorner`, user feedback, October 2026), and a tap lifts that very page there and turns it back over the spine to
-  the right: what is touched must be what moves, like a real book – a corner in the top right turned the other page, and
-  grown-ups didn't look there for the way back. Back onto the shelf (a menu whose way back is the home page) no page
-  turns: the book closes and goes back, so there the way back is the book's ribbon (Lesebändchen) coming out over the
-  page's top edge and lying on the page with its shadow, a big round paper label on it with a tall, slim bookshelf in
-  colour and the yellow round arrow of the way back – a plain arrow, a straight shaft and an even head
-  (`PageCornerArt sign="shelf"`, user feedback, October 2026) – never a page's corner, nor a cover's corner lying over
-  the page, which floated where no cover can be: what stands for a part of the book lies where that part really is. It
-  is much bigger than a page's corner (`--corner`; a shelf stamped small in gold, then a small label with a squat shelf,
-  were not seen), and where a wide screen leaves a broad margin beside the table of contents it lies in that margin
-  right next to the lines, as big as the margin allows (in the far corner it stayed small, with empty room between it
-  and the lines). It never lies over a card, a title or the text below: it scrolls with the paper, and where it
-  hangs above the cards the menu's head grows down past it (`--ribbon-reach`, `--menu-pad`) – making it bigger means
-  keeping that room free with it (`MenuTop.test.ts`). The one exception is a book's table of contents on a phone or
-  tablet (shorter side below `TABLET_SCREEN`, narrower than the wide screens that lay it beside the lines): there the
-  lines take the whole page, from right under its top margin (a tablet's title) to its foot and out to its sides, and
-  the ribbon, moved close to the page's outer edge, and the fullscreen note lie over the first row's corners, so the
-  games' pictures come out as big as they can (user request, 26 November 2026; a phone's pictures grew from 125 to 210
-  px wide at 844×390). A line wastes no room round its picture there either: thin paper round it and its name in one
-  line, all names shrunk alike (`fitNames`).
-  Only what is drawn of a corner is tapped, never the empty rest of its square, which reaches the first line. No round arrow stands beside the title for it (`MenuTop.test.ts`), the sun or a room's window step aside, and nothing
-  else goes into that corner. A menu deeper in a book (its way back is not the shelf: a game's cards, Lebendige Bilder's
-  pictures) has the book's ribbon too, as high as the corner right beside it (`ShelfRibbon` in `MenuHead`,
-  `.shelf-ribbon`), which closes the book onto the shelf in one tap – never only one page back from there (user
-  request, 28 November 2026); `goBack` steps back over the pages between in the history, so the phone's back button
-  then doesn't lead into the book again (`goBack.test.ts`). Every way back inside a book is that corner: while playing, the ✕ that leaves is the
-  same corner at the top left with a ✕ on it (`PageCornerArt`), tapped or held just like the ✕ – held, it lifts further
-  instead of a ring filling – alone in that corner; a game's ⚙️ (`PlayOptions`) moves to the top right for it, beside the fullscreen button, and a game's own buttons and signs in the top
+  fullscreen button and ⚙️ are paper notes clipped on (see below); a game never restyles them. Impressum,
+  Datenschutz and the management page, which are no book's pages, go back by the same ✕ corner (`MenuTop`, its target
+  only as tooltip and read out). A menu's title goes into `MenuHead`, which puts the fullscreen button
+  on the right and the way back in the top left. **Every way back and every way out of a game is one and the same ✕
+  corner** (user requests, 29 November 2026: „jedes zurück … gleiche Größe, gleiche Position, gleiches Aussehen“): the
+  page's corner turned up with a ✕ on it, drawn by `PageCornerArt` (no props, one drawing) inside an element of class
+  `page-corner`, which alone gives it its box – flush in the screen's very top left corner, `var(--corner)` square,
+  growing by the safe area instead of stepping in by it, so a camera cut-out or a rounded corner never cuts it (`:root
+  .page-corner` in `book.css`) – in every menu, every game, the end of a level, the trophy room and the error page alike.
+  Never a ribbon (Lesebändchen), a shelf label, a round arrow, a cover's corner or a second way back beside it, and no
+  rule sizes or moves it for one page (`MenuTop.test.ts`). It goes exactly one step back – one page in a book, out of a
+  game to the screen before it, and from a book's first page back onto the shelf, where no page turns but the book
+  closes and goes back into its gap (user request, 29 November 2026: a ribbon closing the book from deeper menus beside
+  the corner was a second way back and was taken out again); `goBack` steps back in the history. A tap lifts that very
+  page at its corner and turns it back over the spine to the right: what is touched is what moves, like a real book (user
+  feedback, October 2026). A book's table of contents on a phone or tablet (shorter side below `TABLET_SCREEN`) gives
+  its lines the whole page, from right under its top margin to its foot and out to its sides, the corner and the
+  fullscreen note lying over the first row's corners, so the games' pictures come out as big as they can (user request,
+  26 November 2026). A line wastes no room round its picture there either: thin paper round it and its name in one line,
+  all names shrunk alike (`fitNames`). Only what is drawn of the corner is tapped, never the empty rest of its square,
+  and nothing else goes into that corner (no sun, no window: the menus' backdrop has neither since 29 November 2026).
+  While playing, the ✕ is tapped or held (see leaving a game) – held, the corner lifts further instead of a ring
+  filling – alone in that corner; a game's ⚙️ (`PlayOptions`) moves to the top right for it, beside the fullscreen button, and a game's own buttons and signs in the top
   left keep below it with `top: calc(… + var(--corner-clear, 0px))` (Schatten finden's picture choice lay under the ✕,
   user feedback, October 2026; `css.test.ts` checks).
 - The home page is a bookshelf, one picture book per category (D-20, user decision, October 2026; `Bookshelf`): one first picks a book, and only inside it, on its first page, its table of contents,
@@ -778,7 +768,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   at once would leave pictures too small to make out (`MIN_PICTURE`), the menu scrolls instead (`fitGrid.test.ts`). On a phone or tablet (shorter
   side below `TABLET_SCREEN`) the cards take all the room down to the page's bottom margin, over the families, never capped at a height, and a
   table of contents measures where its lines begin (`--toc-top`, `BookContents`) rather than guessing it from the
-  ribbon, with a name strip of one line: no room given away (user request, November 2026; only a big screen keeps
+  corner, with a name strip of one line: no room given away (user request, November 2026; only a big screen keeps
   `MAX_PICTURE_ROW`). A cut shows what the game is about, close enough to be recognised and whole: the figure and the thing
   it is about (an animal with the right food and at least one wrong one), the letter, picture and word together, the
   number with all its things, several sock pairs on the line, a dancer mid-move (`WHOLE`, `ALONE`, `PLAYS` – a moment
@@ -804,8 +794,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   made, whose tap slides a sheet in from the right edge (`levelFold`, `LevelMenu`; on phones and touch tablets, while a
   computer has it beside the title; Gefühle's „Geschichten“, user request, 29 November 2026) –, and the
   cards get smaller and flat (emoji beside the title; too narrow for that, emoji above a small title without ▶) – but a
-  card with a picture never goes flat (see „Menus show pictures from the games“). The sun sits in the top
-  left corner, stepped aside for the page's corner (not on a phone, where it only crowds the cards); buttons for grown-ups never cover it. „Einstellungen“ (where a game still has them) is a
+  card with a picture never goes flat (see „Menus show pictures from the games“). „Einstellungen“ (where a game still has them) is a
   small sign without words (⚙️; the name as tooltip and read out) – a paper
   note clipped beside the fullscreen note, see the picture book below – so it takes no row of its own; a panel opens right under the top row. A
   menu has no „Über das Spiel“ (user decision, October 2026: „wir brauchen keine Infos im Menü“). When a menu fits on one screen, the free room goes around its cards (or „Los geht’s!“, `data-spread`) –
@@ -865,12 +854,11 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   `GameShell tool` and its address in `PlaytimeLock`.
 - Every end of a level or story shows the shared `GameEnd` (`src/components/GameEnd.tsx`): „Nochmal“ and „Weiter“
   (the next level in the game's order, after the last the first, so there is always one). It has no „Menü“ button
-  (user feedback, November 2026): the way back is the page's corner in the top left, as in every menu – the ✕, which
-  leads to the game's own start screen or the page before it, and where that is the shelf the book's ribbon instead of
-  the ✕ while the end is shown (`useEndShown`, GameShell); there it takes one tap even where ✕ is held while playing.
-  The one exception are Zähne putzen and Aufs Töpfchen, done once played: they show „Menü“ instead of „Nochmal“
-  (`GameEnd menu`), a paper slip with the ribbon's round shelf label beside the word, so it looks like the way back in
-  the corner (user request, November 2026; `GameEnd.test.ts` keeps it to those two). They are drawn, never words nor an emoji, since children don't read (🔁, ▶ and the
+  (user feedback, November 2026): the way back is the ✕ corner in the top left, as everywhere, which leads to the
+  game's own start screen or the page before it (the shelf too) and takes one tap while the end is shown even where ✕
+  is held while playing (`useEndShown`, GameShell). Zähne putzen and Aufs Töpfchen, done once played, pass `once`: no
+  „Nochmal“ there and nothing in its place – the ✕ is their way back too (user request, 29 November 2026: their „Menü“
+  slip was a second way back; `GameEnd.test.ts` keeps `once` to those two). The buttons are drawn, never words nor an emoji, since children don't read (🔁, ▶ and the
   level's emoji looked bad, user feedback, November 2026; words were the next try, user request, 22 November 2026, for
   every game; `GameEnd.test.ts`): „Nochmal“ is the drawn round arrow (`ControlIcon`) on a small paper slip, and „Weiter“,
   what most want next, the next level's picture taped onto the page (`next.picture`, its menu card's cut from
@@ -879,7 +867,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   one** (user request, 23 November 2026, first for the Timer: „Weiter“ shows what comes next in every game;
   `GameEnd.test.ts` fails on a `next` without either) – with the drawn arrow pointing on (`ControlIcon kind="next"`)
   in a round of the world's colour inside the picture, so it reads as „on to this one“, and that arrow alone on a big
-  painted label only while a picture is missing; only „Menü“ keeps its word. Over the picture's foot „Weiter“ stands
+  painted label only while a picture is missing. Over the picture's foot „Weiter“ stands
   at the far right, „Nochmal“ just left of it and the trophy in the bottom left, the room between them free for the
   picture – never the buttons in the middle of it (user request, November 2026; `GameEnd.test.ts`). So a start screen has no „all in turn“ card (`GameMode` has no such kind):
   the picked level plays first and „Weiter“ goes on from there. A game with only one level or story leaves „Weiter“ out (`next` is optional):
@@ -912,13 +900,13 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   playing), skips it with `startMode` and plays at once. A game without cards or a `level` row to pick from never has a
   start screen with only „Los geht’s!“: it plays at once, and the options it keeps go behind ⚙️ while playing
   (`PlayOptions`; Zähne putzen had such a screen, user feedback, November 2026; `GameShell.test.ts` checks). A game that
-  plays at once goes back with ✕ and Esc (and the end's „Menü“ in the two games that show one) to the page before it, the book's table of contents (or the shelf),
+  plays at once goes back with ✕ and Esc to the page before it, the book's table of contents (or the shelf),
   never to a start screen the child didn't see on the way in – neither one with only „Los geht’s!“ nor one with cards
   whose choice is made while playing (user feedback, October and November 2026; `GameShell` does it by itself). A game whose menu is
   the page before it (a picture of Lebendige Bilder, its mode chosen in the row on `/bilder/`) has no start screen at all:
   `leaveTo` sends ✕ and Esc back to that page. A game a routine opens for one of its steps (the Tagesplan's
-  🪥 card, `{ returnTo }` in the router state, `src/lib/routine.ts`) plays at once too, outside play time, and ✕ or
-  its end's „Menü“ go back to the routine.
+  🪥 card, `{ returnTo }` in the router state, `src/lib/routine.ts`) plays at once too, outside play time, and ✕
+  goes back to the routine.
   **Aim for no settings and no description**, so start screens stay clear: a game should explain itself by playing
   (a glow, the pointing hand, a reaction to every tap), and what a switch would choose is decided once, the way that
   plays best, instead of being left to grown-ups. `GameShell` has no `info` („ℹ️ Über das Spiel“, removed from every
@@ -935,6 +923,10 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   What a game saves besides its settings (a week's stars, a day's mood) is read and written with `readStored` /
   `writeStored` of `src/lib/storage.ts`, never `localStorage` by hand, and dates that several games share (the day's
   key, its week, morning or evening) come from `src/lib/days.ts`, never from another game's folder (`days.test.ts`).
+- Sounds must be heard through a phone's speaker, which plays nothing under about 400 Hz: a synthesized sound is
+  never only bass (a sine falling from 150 Hz) but has its body in the middle too, overtones and an attack (the drums
+  of Die Schatzinsel were 20 dB under a bird's chirp on a phone and nobody heard them, user feedback, November 2026;
+  `playDrum`). Judge a sound's loudness through a 500 Hz high-pass, not by its full-range level.
 - Sounds: `src/lib/sfx/` synthesizes everything (Web Audio), one file per topic (animals, vehicles, music, home; helpers in `core.ts`), all imported from `@/lib/sfx`; `playRecorded(name, fallback)`
   plays `src/lib/sounds/<name>.mp3` when there is one (CC0, source in its README). A new file replaces the sound at every
   `playRecorded(name, …)` in every game, so grep the name first and pick a new one unless all of them should change.
@@ -1047,7 +1039,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   its world's colour and all of it the tap, never cards. The lines stand side by side in columns and share the page's
   room (`contentsGrid`: up to three in a row, more in two rows, two columns upright), never one long column of flat
   lines, so the pictures are big (user request, November 2026) – and on a wide computer screen the lines take its whole
-  width but the ribbon's margin (`--toc-w`, never 900 px in the middle of a wide page: user feedback, 29 November 2026,
+  width but a margin on each side (`--toc-w`, never 900 px in the middle of a wide page: user feedback, 29 November 2026,
   Gefühle's pictures grew from 272 to 441 px wide at 1920×1080); a tall line has its picture above the name, a flat one
   beside it, whichever leaves the picture bigger, and the name never cut off (two or three lines beside it, look at
   844×390 with six games); every
@@ -1080,7 +1072,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   copy gets ids of its own (`ownIds`, its `url(#…)` and `href` following them): with the page's ids each stood twice in
   the document, and Zähne putzen's face, clipped by one of them, vanished but for its eyes and mouth (user feedback,
   November 2026, reported twice; `bookTravel.test.ts`). A picture as big as the screen is cut to its frame by CSS
-  (`clip-path: inset(…)`), not by an svg `<clipPath>` found by its id. Every face of the flying book that must
+  (`clip-path: inset(…)`), not by an svg `<clipPath>` found by its id. The copy keeps the screen's size in px from the
+  moment it is made (`copyScreen`), never `100vw`/`100vh`: laid out in a box of another size its svgs grow with the box
+  while the HTML layers on them keep their px, and on a phone (`100vh` without the browser's bar, fullscreen starting
+  mid-flight) Zähne putzen's eyes lay beside the face until the real page came (user feedback, November 2026, reported
+  several times; `bookTravel.test.ts`). To see such a thing, change the window's size while the book flies, not only
+  its first frame. Every face of the flying book that must
   hide while turned away is hidden by an opacity step at the moment it stands edge on (`face`, `halfwayAt`), never by
   `backface-visibility` or depth alone: WebKit (Safari) honours neither inside the turning cover, and the left page's
   print lay over the cover, mirrored and dark, all the way out of the shelf (November 2026). Check a change to the flight
@@ -1166,7 +1163,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   `MenuTop.test.ts`). The world's things that stood there (blocks, toys) are left out; wider pages have them on the
   margins beside the cards. Never in
   the top row beside the title, where they were too small and in the way (user feedback, October 2026); the cards move
-  up into the room the top row leaves. On a phone the sun, clouds and a room's window are left out too. A new kind of button gets its paper look in `book.css` with the others, never shiny plastic; a card is a picture taped onto the page without a ▶ on it (the whole card is tapped, so it is lower than its row), and the level row's choices are slips of paper lying askew, the chosen one yellow and taped down like a card (user feedback, October 2026). The fullscreen button and ⚙️ are
+  up into the room the top row leaves. On a phone the clouds are left out too. A new kind of button gets its paper look in `book.css` with the others, never shiny plastic; a card is a picture taped onto the page without a ▶ on it (the whole card is tapped, so it is lower than its row), and the level row's choices are slips of paper lying askew, the chosen one yellow and taped down like a card (user feedback, October 2026). The fullscreen button and ⚙️ are
   small notes of plain paper with a paperclip over the edge they hang from – the page's top edge in a menu's top right
   corner, the picture's top edge while playing (user decision, October 2026: quieter than buttons or taped tabs, and
   findable on dark pictures). While playing, ⚙️'s note looks exactly like the fullscreen note beside it – the same size, paper and clip, its gear
@@ -1187,7 +1184,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   paper's grain over them, `book.css`). While playing, the ✕ is the page's corner, lying flush in the screen's very corner with no gap to either edge, also
   on a phone with a camera cut-out or rounded corners: it never steps in by the safe area (that left a strip of the
   picture beside it), it grows by it instead (`--play-corner`, user feedback, November 2026; `MenuTop.test.ts`). Pictures of the fox and the bear family reading with their
-  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the trophy sign's two glints, see trophies): the sky's clouds and rays stand still in the book – a tap on the sun turns its rays once round clockwise (user request, November 2026; `spinSunAt` in `Sky.tsx`, asked by `MenuRipples`, since the sky lies behind the page), with the rays a layer of their own.
+  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the trophy sign's two glints, see trophies): the sky's clouds stand still in the book, and it has no sun (user request, 29 November 2026).
   Fox and bear, the app's mascots, are never a lone animal but a grown-up with a child – Mama, Papa, Oma or Opa Fuchs
   or Bär with its child (user feedback, October 2026): the book is about grown-up and child experiencing it together,
   with the child at the centre. Wherever they turn up (a menu, a game, an idea in `d-book.ts` or `mascotStatus.ts`), the

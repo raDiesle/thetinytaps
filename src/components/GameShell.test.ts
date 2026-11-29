@@ -73,7 +73,7 @@ test("a folded level row is a note on phones and touch tablets and stands beside
   expect(await Bun.file("src/games/feelings/FeelingsGame.tsx").text()).toMatch(/<GameShell\s(?:(?!<\/GameShell|\/>\n)[\s\S])*?\slevelFold=/);
   const css = (await Bun.file("src/components/levelMenu.css").text()).replace(/\/\*[\s\S]*?\*\//g, "");
   expect(css).toMatch(/\.level-menu-button \{\s*display: none;/);
-  const fold = css.match(/@media \(max-width: 599\.98px\), \(max-height: 599\.98px\), \(hover: none\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  const fold = css.match(/@media not all and \(min-width: 600px\) and \(min-height: 600px\) and \(hover: hover\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
   expect(fold).toMatch(/\.level-menu-button \{\s*display: flex;/);
   expect(fold).toMatch(/\.menu-head > \.mode-level\.level-beside \{\s*display: none;/);
   // Its layers have names, as every page-wide layer does.
