@@ -1369,7 +1369,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     for (let n = 0; n < beats; n++) {
       if (step === S.drums && atClip(beatAt(n))) {
         cue("drum");
-        if (n % 2 === 0) cue("tweet");
+        // The birds flutter off without a chirp each: only the first one chirps.
+        if (n === 0) cue("tweet");
       }
     }
     birds.forEach((b, n) => {
@@ -1736,10 +1737,40 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     const watch = v3(g.x + 1.0 + Math.sin(time * 1.3) * 0.12, g.y + 2.0 + Math.sin(time * 2.3) * 0.1, g.z - 3.4);
     // On the way there it crosses over far ahead of Tapsi, once the camera has come round behind.
     const crossing = v3(g.x + 0.6, g.y + 2.4, g.z - 3.2);
-    // High above the bow, leading the way to the island out of the paddle's reach.
-    const leading = v3(g.x + 0.3 + Math.sin(time * 1.3) * 0.3, g.y + 2.6 + Math.sin(time * 2.3) * 0.15, g.z - 4.5);
+    // High above the bow, leading the way to the island out of the paddle's reach, and right of the first star box,
+    // which hangs over the beach where Ole lands: in the middle Ole carried Kiki into it.
+    const leading = v3(g.x + 1.1 + Math.sin(time * 1.3) * 0.2, g.y + 2.6 + Math.sin(time * 2.3) * 0.15, g.z - 4.5);
     // Beyond the webs on the left, beside the spider hanging in the middle.
     const beyond = v3(g.x - 0.75, g.y + 1.75 + Math.sin(time * 2.3) * 0.08, g.z - 1.1 + Math.sin(time * 1.3) * 0.1);
+    // Where something hangs over the way, Kiki never circles over Tapsi, where it flew through it (user feedback,
+    // 29 November 2026; `three/companions.test.ts`): it waits beside it, low, clear of everything.
+    // Beyond the left end of the swinging log, where neither the log, its leaves nor its ropes ever come.
+    const aside = v3(g.x - 2.4, g.y + 1.3 + Math.sin(time * 2.3) * 0.08, g.z - 0.6 + Math.sin(time * 1.3) * 0.15);
+    // Left of the apples, below the bough and above the basket: on the right it was under the dancer's box.
+    const byApples = v3(g.x - 1.1 + Math.sin(time * 1.3) * 0.08, g.y + 1.5 + Math.sin(time * 2.3) * 0.08, g.z - 0.4);
+    // Ahead on the right, high, clear of the star box hanging over the beach (in front of Tapsi it hid behind the
+    // fox for the stomping).
+    const onRight = v3(g.x + 1.1 + Math.sin(time * 1.3) * 0.1, g.y + 2.0 + Math.sin(time * 2.3) * 0.1, g.z - 1.4);
+    // At the gate on Tapsi's right, the other side from the crank, and on this side of the gate until Tapsi is through;
+    // then low ahead (`ahead`) through the gate with Tapsi, under the stakes pulled up.
+    const atGate = v3(g.x + 1.2, g.y + 1.5 + Math.sin(time * 2.3) * 0.08, Math.max(g.z - 0.3, GATE_Z + 0.6));
+    /** Where Kiki is in a step of the walk: circling over Tapsi, or waiting beside it where something hangs over the way. */
+    const placeOf = (s: number) =>
+      s === S.paddle
+        ? leading
+        : s === S.stand || s === S.stomp
+          ? onRight
+          : s === S.jump || s === S.roll
+            ? ahead
+            : s === S.duck
+              ? aside
+              : s === S.gate
+                ? atGate
+                : s === S.apples
+                  ? byApples
+                  : s === S.webs
+                    ? beyond
+                    : around;
     const perch = chest.group.getWorldPosition(new THREE.Vector3()).add(v3(0.3, 1.0, 0));
     let flying = true;
     let circling = false;
@@ -1750,7 +1781,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       // A little hop in the air whenever Tapsi waves.
       if (step === S.hello && act + f.demo > 0) p.y += Math.abs(Math.sin(time * 4.5)) * 0.15;
     } else if (step === S.fish || step === S.sit) {
-      const k = step === S.fish ? smooth((f.local - 0.8) / 2.2) : 1;
+      // Off at once: the rod is taken up round Tapsi's left side, through where Kiki waited for the hello.
+      const k = step === S.fish ? smooth(f.local / 1.6) : 1;
       p.copy(beside)
         .multiplyScalar((1 - k) ** 2)
         .addScaledVector(crossing, 2 * k * (1 - k))
@@ -1763,19 +1795,22 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       const over = v3(keyX + 0.15, g.y + 1.45 + Math.sin(time * 4) * 0.08, keyZ - 0.8);
       p.copy(around).lerp(over, smooth(f.local / 0.8) * (1 - smooth((f.local - 1.4) / 1.2)));
       circling = f.local > 2.6;
-    } else if (step === S.jump) {
-      p.copy(around).lerp(ahead, smooth(f.local / 1.5));
     } else if (step === S.webs) {
       // Waiting to the left beyond the webs, out of the way of the camera close behind Tapsi.
       p.copy(around).lerp(beyond, smooth(f.local / 1.5));
     } else if (step < S.coins) {
-      circling = true;
-      const from = step === S.stand ? leading : step === S.duck ? ahead : step === S.rope ? beyond : around;
-      p.copy(from).lerp(around, smooth(f.local / 2));
+      const here = placeOf(step);
+      circling = here === around;
+      p.copy(placeOf(step - 1)).lerp(here, smooth(f.local / 2));
     } else if (step === S.bye) {
       const away = v3(1.2 + Math.sin(time * 0.9) * 0.5, 2.5 + Math.sin(time * 1.7) * 0.25, SHORE.z - 5 + Math.cos(time * 0.9) * 0.5);
       const k = smooth((f.local - 0.3) / 3);
-      p.copy(perch).lerp(away, k);
+      // Up first, then away: straight off the chest it flew through the open lid behind it.
+      const up = tmpB.copy(perch).add(v3(0.8, 1.5, 0));
+      p.copy(perch)
+        .multiplyScalar((1 - k) ** 2)
+        .addScaledVector(up, 2 * k * (1 - k))
+        .addScaledVector(away, k * k);
       flying = k > 0.02;
     } else {
       const settle = step === S.coins ? smooth((f.local - 1) / 1.5) : 1;
@@ -1793,10 +1828,11 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
     parrot.group.rotation.set(0, face, 0);
     parrot.flap(time, flying || step >= S.coins);
     if (step === S.hello) {
-      for (const at of [1.2, TRAVEL[S.hello] + 0.6, LEAD[S.hello] + 1, LEAD[S.hello] + 4]) if (crossed(f, at)) cue("tweet");
+      // Kiki chirps rarely and softly (user feedback, 29 November 2026): once as it comes in, once when Tapsi waves to it.
+      for (const at of [TRAVEL[S.hello] + 0.6, LEAD[S.hello] + 1]) if (crossed(f, at)) cue("tweet");
     } else if (step === S.bye) {
-      if (crossed(f, LEAD[S.bye] + 0.5) || crossed(f, LEAD[S.bye] + 3)) cue("tweet");
-    } else if (step > S.hello && step < S.coins && crossed(f, 2)) cue("tweet");
+      if (crossed(f, LEAD[S.bye] + 0.5)) cue("tweet");
+    } else if (step === S.key && crossed(f, 0.6)) cue("tweet");
 
     // Sunset during the coins, the hooray and the goodbye.
     const dusk =

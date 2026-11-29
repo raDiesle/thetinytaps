@@ -42,11 +42,15 @@ export function makeWorld(scene: THREE.Scene) {
     for (let k = 0; k < 4; k++) sky.add(cloudAt(300 + n * 4 + k, side * (7 + rnd() * 1.5), ALT - 10 + k * 5, z, 0.45, Math.PI / 2 + (rnd() - 0.5) * 0.4));
   }
   for (let i = 0; i < 8; i++) sky.add(cloudAt(500 + i, (rnd() - 0.5) * 50, ALT - 9 - rnd() * 3, 20 - i * 12, 0.6 + rnd() * 0.4, rnd() * 3));
-  scene.add(mergeStatic(sky));
+  const clouds = mergeStatic(sky);
+  // Kiki may fly through a cloud as it comes in (`three/companions.test.ts`).
+  clouds.userData.passable = true;
+  scene.add(clouds);
 
   const wolle = makeWolle();
   scene.add(wolle.group);
   const parrot = makeParrot();
+  parrot.group.name = "Kiki";
   scene.add(parrot.group);
 
   const planes = Array.from({ length: goes(S.duck) }, (_, n) => {
