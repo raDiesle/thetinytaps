@@ -270,7 +270,20 @@ Fehler in späteren Leveln nicht wieder passiert.
   er unter dem Kasten mit der Tänzerfigur. Auch woher er am Anfang kommt, ist freie Luft.
   `three/companions.test.ts` spielt die Geschichte Bild für Bild durch und prüft, dass sein Weg durch
   nichts geht und er nie länger als einen Moment verdeckt, außerhalb des Bildes oder unter dem Kasten
-  ist; eine neue Geschichte mit Begleiter kommt dort dazu (sein Objekt bekommt einen Namen).
+  ist; eine neue Geschichte mit Begleiter kommt dort dazu (sein Objekt bekommt einen Namen). Das gilt
+  für jede Geschichte, auch die älteren: In der Schatzinsel flog Kiki durch Angel, Sternkisten, den
+  schwingenden Baumstamm, die Äpfel, das Tor und den offenen Deckel der Truhe (Rückmeldung, 29. November
+  2026), weil er über Tapsi im Kreis flog, genau dort, wo Dinge über dem Weg hängen. Wo etwas über dem
+  Weg hängt oder schwingt, kreist der Begleiter nicht über dem Fuchs, sondern wartet daneben, tief und
+  frei von allem (hinter dem Ende des Stamms, links der Äpfel, vor dem Tor auf dieser Seite); wo er
+  weiterfliegt, steigt er erst auf, bevor er wegfliegt, und durch ein offenes Tor fliegt er tief unter
+  den hochgezogenen Pfählen. Wolken dürfen durchflogen werden (`userData.passable`). Was neu verdeckt
+  oder aus dem Bild ist, wird mit dem alten Stand verglichen, bevor ein neuer Platz bleibt.
+- **Der Begleiter piepst selten und leise** (Schatzinsel, Rückmeldung 29. November 2026: viel zu laut
+  und zu oft). Ein Piepsen beim Ankommen, eins beim Zuwinken, eins beim Abschied, in der Schatzinsel
+  noch eins mit dem Schlüssel – nicht in jeder Station, und Vögel, die auffliegen, piepsen noch
+  leiser und nur bei jedem vierten Trommelschlag (`startle`). `AdventurePlay.tsx` spielt es leise
+  (`TWEET_VOLUME`) und höchstens alle `TWEET_GAP_MS`, wie oft eine Geschichte auch danach fragt.
 - **Die Kamera steht frei, auch am Anfang**: Nicht in oder knapp vor Wolken oder Bergen starten. Das,
   was gezeigt werden soll (die Regenwolke), sieht man aus Abstand ganz. Ein grauer Himmel hat keinen
   hellen Sonnenschein.

@@ -207,6 +207,7 @@ export function makeWorld(scene: THREE.Scene) {
   });
 
   const parrot = makeParrot();
+  parrot.group.name = "Kiki";
   scene.add(parrot.group);
 
   // A scorpion for every stomp of the clip, also the last ones; they crawl up onto Ole's shell.
