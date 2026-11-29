@@ -173,6 +173,8 @@ import { makeWorld } from "./world";
 // together in world.ts, the steps and their timing in script.ts; here they move.
 
 const UP = new THREE.Vector3(0, 1, 0);
+/** How long after the beat that scared them the birds at the drums chirp (s): the beat is heard first and alone. */
+const STARTLE_AFTER = 0.25;
 /** How high over Tapsi the camera follows through the gorge. */
 const GORGE_CAM = new THREE.Vector3(0, 2.0, 0);
 
@@ -1366,11 +1368,12 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
       for (let n = side; n < beats; n += 2) if (step === S.drums && clip >= beatAt(n)) since = clip - beatAt(n);
       drums.set(side, since);
     }
+    // The birds chirp a moment after the beat that scared them, softly: with it and at full loudness, the chirp was
+    // all a phone played of the drums (user feedback, November 2026).
     for (let n = 0; n < beats; n++) {
-      if (step === S.drums && atClip(beatAt(n))) {
-        cue("drum");
-        if (n % 2 === 0) cue("tweet");
-      }
+      if (step !== S.drums) break;
+      if (atClip(beatAt(n))) cue("drum");
+      if (n % 2 === 0 && atClip(beatAt(n) + STARTLE_AFTER)) cue("startle");
     }
     birds.forEach((b, n) => {
       const t = step === S.drums ? clip - beatAt(b.beat) : step > S.drums ? 99 : -1;

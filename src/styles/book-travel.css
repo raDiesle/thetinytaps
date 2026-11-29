@@ -58,7 +58,8 @@
   background: linear-gradient(270deg, #00000059, #00000014 4%, #0000 8%), var(--paper-mottle, none), linear-gradient(var(--sky-top), var(--paper, #fbf4e3) 72%);
 }
 
-/* A still copy of the screen, printed on the page; or at first, on the way back, the screen itself. */
+/* A still copy of the screen, printed on the page; or at first, on the way back, the screen itself. Its size in px is
+   set when it is copied (copyScreen): the vw and vh here only stand in until then. */
 .bt-print {
   position: absolute;
   top: 0;
