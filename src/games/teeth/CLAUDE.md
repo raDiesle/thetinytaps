@@ -156,6 +156,13 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   below (user feedback, November 2026: six above and four below were too few): each row is the mirror's arch seen from
   the front (`rowOf`, `TOOTH_ARCS` in `jaw.ts`), so the teeth narrow towards the corners as the row curves away and the
   molars are a little shorter, the lower row inside the upper one – never ten equal teeth in a line. `story.test.ts` checks.
+  Teeth and lips are the mirror's (user feedback, 29 November 2026: tall, uneven teeth and thin lips looked creepy and
+  unlike the song's mouth): short, wide milk teeth with rounded biting corners, each front tooth showing less than it
+  is wide, in the mirror's white (`TOOTH_FILLS`) with a thin ink line, their length falling off evenly towards the
+  corners (`STORY_LENGTHS`, `toothBox`), each growing out of a slim gum of the mirror's pink with its darker rim
+  (`Gums`), never a canine longer than its neighbours nor teeth hanging from an uneven line; round the opening a full
+  lip band (`LIP_BAND`, `Lips`) drawn outside it, so it never covers a tooth, with a soft light on the lower lip –
+  never a thin line of lip. The stained teeth of the monsters' growing are the same teeth (`StainedTeeth`).
 - A sweet flies as a thing really flies (user feedback, November 2026): an arc – it lifts a little, then swoops down
   into the mouth faster at the end, turned the way it goes (`.origin-sweet-x` across, `.origin-sweet` up and down, two
   nested `Piece`s) – and at the bite it is squeezed and gone before the lips close over it, while a few bits in its
@@ -167,7 +174,11 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   began. `controls.test.ts` checks.
 - The child's eyes are a picture book's, never staring (user feedback, November 2026: the story's face looked creepy):
   a big warm brown iris filling most of the eye (`FACE.eyes.iris`), a dark brown rim and pupil (never the ink's violet),
-  a big light up on the outside; the upper lid (`EyeLid`) is an arc of the eye's own outline, never a line through
+  a big light up on the outside. At rest the iris sits up under the lid (`IRIS_REST`), so no white shows above it:
+  white above the iris made a staring look (user feedback, 29 November 2026). The eye's outline is thin and warm brown
+  (`EYE_INK`, `EYE_LINE`) round a warm white (`EYE_WHITE`) – a thick violet ring round a stark white looked cold and
+  creepy – and the lid is the one strong line (`LID_LINE`), as are the lashes and the happy closed arcs in `EYE_INK`.
+  `face.test.ts` checks. The upper lid (`EyeLid`) is an arc of the eye's own outline, never a line through
   the white, which met the outline in a dark crescent over the pupil (user feedback, November 2026; `face.test.ts`); the iris is clipped to the eye's white (`eyeOpening`; an HTML clip, `.origin-eye-clip`,
   in the story, a clipPath in the mirror) and the lid (`EyeLid`) lies over it, so it never swims free in the white or
   pokes out. Its looks are small and calm, and it goes back to rest only while the eyes are closed happily over the

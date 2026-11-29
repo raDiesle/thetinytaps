@@ -131,19 +131,35 @@ export function Ear({ x, y, r, side, k = 1, fill = SKIN }: { x: number; y: numbe
   );
 }
 
-/** An eye's white with its outline, `rx` already narrowed where the head is turned; its lid (`EyeLid`) goes over the iris. */
+/**
+ * An eye's white with its outline, `rx` already narrowed where the head is turned; its lid (`EyeLid`) goes over the iris.
+ * A warm white and a thin outline: a thick dark ring all round a stark white made the eyes bulge and stare (user
+ * feedback, November 2026) – the lid above is the strong line.
+ */
 export function EyeBall({ x, y, rx, ry, k = 1 }: { x: number; y: number; rx: number; ry: number; k?: number }) {
-  return <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#fff" stroke={INK} strokeWidth={4 * k} />;
+  return <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={EYE_WHITE} stroke={EYE_INK} strokeWidth={EYE_LINE * k} />;
 }
+
+/**
+ * The eyes' lines – outline, lid, lashes and the happy closed arcs – in a deep warm brown, as the iris's rim: the
+ * picture's violet ink round the eyes looked cold and strange on a child's face (user feedback, November 2026).
+ */
+export const EYE_INK = "#3d2416";
+/** The eye's white, a little warm, and its thin outline (the lid over the top is drawn stronger). */
+const EYE_WHITE = "#fffaf3";
+const EYE_LINE = 2.5;
 
 /**
  * The eye's white less its outline, where the iris shows: the iris is clipped to it, so however it looks round it never
  * reaches past the eye (a small iris swimming free in a big white looked staring and creepy, user feedback, November 2026).
  */
-export const eyeOpening = (rx: number, ry: number, k = 1) => ({ rx: rx - 2 * k, ry: ry - 2 * k });
+export const eyeOpening = (rx: number, ry: number, k = 1) => ({ rx: rx - (EYE_LINE / 2) * k, ry: ry - (EYE_LINE / 2) * k });
+
+/** How thick the upper lid is drawn, in head units: half of it lies inside the eye, over the iris's top. */
+export const LID_LINE = 7;
 
 /** How far down the eye's sides the lid's line reaches: from this angle above the middle on one side to the other. */
-const LID_FROM = (25 * Math.PI) / 180;
+const LID_FROM = (12 * Math.PI) / 180;
 
 /**
  * The upper lid: the eye's own outline drawn a little stronger over the top, as drawn eyes with lashes have. It runs
@@ -152,7 +168,9 @@ const LID_FROM = (25 * Math.PI) / 180;
  */
 export function EyeLid({ x, y, rx, ry, k = 1 }: { x: number; y: number; rx: number; ry: number; k?: number }) {
   const [dx, dy] = [rx * Math.cos(LID_FROM), ry * Math.sin(LID_FROM)];
-  return <path d={`M${x - dx} ${y - dy} A${rx} ${ry} 0 0 1 ${x + dx} ${y - dy}`} fill="none" stroke={INK} strokeWidth={6 * k} strokeLinecap="round" />;
+  return (
+    <path d={`M${x - dx} ${y - dy} A${rx} ${ry} 0 0 1 ${x + dx} ${y - dy}`} fill="none" stroke={EYE_INK} strokeWidth={LID_LINE * k} strokeLinecap="round" />
+  );
 }
 
 /** The girl's three lashes at the outer top of each eye, in head units from the eye's middle: from x, y to x, y. */
@@ -171,8 +189,8 @@ export function Iris({ x, y, r, sx = 1 }: { x: number; y: number; r: number; sx?
   return (
     <g>
       <ellipse cx={x} cy={y} rx={r * sx} ry={r} fill={IRIS} stroke={IRIS_RIM} strokeWidth={r * 0.12} />
-      <ellipse cx={x} cy={y + r * 0.08} rx={r * 0.5 * sx} ry={r * 0.5} fill={PUPIL} />
-      <circle cx={x + r * 0.32 * sx} cy={y - r * 0.38} r={r * 0.3} fill="#fff" />
+      <ellipse cx={x} cy={y + r * 0.06} rx={r * 0.56 * sx} ry={r * 0.56} fill={PUPIL} />
+      <circle cx={x + r * 0.3 * sx} cy={y - r * 0.34} r={r * 0.33} fill="#fff" />
       <circle cx={x - r * 0.36 * sx} cy={y + r * 0.42} r={r * 0.13} fill="#fff" opacity={0.85} />
     </g>
   );
@@ -195,9 +213,16 @@ export function Nose({ x, y, r, sx = 1, k = 1 }: { x: number; y: number; r: numb
   );
 }
 
+/**
+ * Where the iris rests, below the eye's middle, as a share of the eye's height: up under the lid, so no white shows
+ * above it – white above the iris made the eyes stare and look creepy (user feedback, November 2026) – and only a
+ * little below it, the warm look of a picture book's child (`face.test.ts`).
+ */
+export const IRIS_REST = -0.04;
+
 /** Where the face's parts sit on the head, in head units round its middle (y down): the story's child. */
 export const FACE = {
-  eyes: { x: 60, y: -29, rx: 22, ry: 26, iris: 17.5 },
+  eyes: { x: 60, y: -29, rx: 23, ry: 25, iris: 19.5 },
   brows: { x: 60, y: -68 },
   nose: { y: 10, r: 9 },
   ears: { x: 165, y: 13, r: 26 },

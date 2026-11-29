@@ -37,7 +37,26 @@ import {
   profileOf,
   viewedLips,
 } from "./jaw";
-import { BROW, Ear, EyeBall, EyeLid, eyeOpening, FACE, HAIR, Hair, HEAD_UNITS, type HeadMap, INK, Iris, LASHES, LIP, Nose, SkinGradient } from "./face";
+import {
+  BROW,
+  Ear,
+  EyeBall,
+  EYE_INK,
+  EyeLid,
+  eyeOpening,
+  FACE,
+  HAIR,
+  Hair,
+  HEAD_UNITS,
+  type HeadMap,
+  INK,
+  Iris,
+  IRIS_REST,
+  LASHES,
+  LIP,
+  Nose,
+  SkinGradient,
+} from "./face";
 import { Brush, lerp3, squeezeOut, type BrushAnchor } from "./brush";
 import type { Motion } from "./steps";
 import { faceKey } from "./stains";
@@ -1734,7 +1753,7 @@ function KidFace({ project, head, happy, open, lips }: { project: Project; head:
               key={s}
               d={`M${eye.x - eyes.rx * k * sx} ${eye.y + 6 * k} Q${eye.x} ${eye.y - 18 * k} ${eye.x + eyes.rx * k * sx} ${eye.y + 6 * k}`}
               fill="none"
-              stroke={INK}
+              stroke={EYE_INK}
               strokeWidth={6 * w}
               strokeLinecap="round"
             />
@@ -1745,18 +1764,18 @@ function KidFace({ project, head, happy, open, lips }: { project: Project; head:
             {girl && (
               <path
                 d={LASHES.map(([x1, y1, x2, y2]) => `M${eye.x + s * x1 * k * sx} ${eye.y + y1 * k} L${eye.x + s * x2 * k * sx} ${eye.y + y2 * k}`).join(" ")}
-                stroke={INK}
+                stroke={EYE_INK}
                 strokeWidth={4 * w}
                 strokeLinecap="round"
               />
             )}
             <EyeBall x={eye.x} y={eye.y} rx={eyes.rx * k * sx} ry={eyes.ry * k} k={w} />
-            {/* Looking a little down, at the mouth in the mirror; clipped to the eye's white, with the lid over it. */}
+            {/* Up under the lid as in the story (`IRIS_REST`), a touch lower, at the mouth in the mirror; clipped to the eye's white, with the lid over it. */}
             <clipPath id={`kid-eye-${s}`}>
               <ellipse cx={eye.x} cy={eye.y} {...eyeOpening(eyes.rx * k * sx, eyes.ry * k, w)} />
             </clipPath>
             <g clipPath={`url(#kid-eye-${s})`}>
-              <Iris x={eye.x + 2 * k * sx} y={eye.y + 5 * k} r={eyes.iris * k} sx={sx} />
+              <Iris x={eye.x + 2 * k * sx} y={eye.y + (IRIS_REST * 2 * eyes.ry + 1.5) * k} r={eyes.iris * k} sx={sx} />
             </g>
             <EyeLid x={eye.x} y={eye.y} rx={eyes.rx * k * sx} ry={eyes.ry * k} k={w} />
           </g>

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { TEETH_PER_SIDE } from "./jaw";
 import { PRELUDE_TEXTS } from "./lines";
 import { FACE } from "./face";
-import { FRAMINGS, framingFor, freeSeen, HEAD, MOUTH, STORY_TEETH, SWEET_REACH, sweetPlace } from "./origin";
+import { FRAMINGS, framingFor, freeSeen, HEAD, LIP_BAND, MOUTH, STORY_LENGTHS, STORY_TEETH, SWEET_REACH, sweetPlace, toothBox } from "./origin";
 
 // The story's mouth once showed six teeth above and four below, and the face stood small in the middle of a wide
 // screen (user feedback, November 2026: show the right number of teeth and the mouth bigger).
@@ -22,6 +22,25 @@ describe("the story's teeth", () => {
       expect(t.x - t.width / 2).toBeGreaterThan(MOUTH.left);
       expect(t.x + t.width / 2).toBeLessThan(MOUTH.right);
     }
+  });
+
+  // The story's teeth were far too tall and uneven, and its lips a thin line, unlike the mouth in the song (user
+  // feedback, November 2026): short, wide milk teeth whose length falls off evenly, and full lips like the mirror's.
+  test.each(Object.entries(STORY_TEETH))("%s row: short milk teeth, evenly shorter towards the corners", (jaw, row) => {
+    for (let n = 1; n < STORY_LENGTHS.length; n++) {
+      expect(STORY_LENGTHS[n]).toBeLessThan(STORY_LENGTHS[n - 1]);
+      expect(STORY_LENGTHS[n - 1] - STORY_LENGTHS[n]).toBeLessThan(0.1);
+    }
+    const front = row.slice(TEETH_PER_SIDE - 1, TEETH_PER_SIDE + 1);
+    for (const tooth of front) {
+      const { root, edge } = toothBox(tooth, jaw === "upper");
+      // What shows of a front tooth (its root lies 8 units up under the gum) is shorter than the tooth is wide.
+      expect(Math.abs(edge - root) - 8).toBeLessThan(tooth.width);
+    }
+  });
+
+  test("the lips are a full band like the mirror's, never a thin line", () => {
+    expect(LIP_BAND).toBeGreaterThanOrEqual(7);
   });
 
   test("the lower row stands inside the upper one", () => {
