@@ -18,7 +18,7 @@ export const BOTTLE_STORY_TITLE: EnglishFirst = {
 /** The name of its book on the shelf, among the Alltagshelfer beside „Abstillen“: what parents look for. */
 export const BOTTLE_STORY_BOOK: EnglishFirst = {
   en: "Bottle to Cup",
-  de: "Flasche abgewöhnen",
+  de: "Fläschchen stoppen",
   zh: "从奶瓶到杯子",
   hi: "बोतल से कप तक",
   es: "Del biberón al vaso",

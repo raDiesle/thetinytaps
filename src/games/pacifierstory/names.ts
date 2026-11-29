@@ -19,7 +19,7 @@ export const PACIFIER_STORY_TITLE: Localized = {
  * it helps with, not for the fairy, since it holds the pacifier tree too (user request, 28 November 2026).
  */
 export const PACIFIER_STORY_BOOK: Localized = {
-  de: "Schnuller abgewöhnen",
+  de: "Schnuller stoppen",
   en: "Goodbye Pacifier",
   zh: "戒奶嘴",
   hi: "चुसनी छुड़ाना",

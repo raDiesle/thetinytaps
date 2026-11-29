@@ -165,13 +165,13 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/flaeschchen/",
-    note: 'Das Buch „Flasche abgewöhnen“ mit „Tschüss, Fläschchen!“, einer Geschichte in Kapiteln vom Fläschchen zum Becher (bottleStory.ts, Idee H-105, 21. November 2026), Englisch zuerst geschrieben (ChapterBook first="en") und am selben Tag auf Wunsch in alle Sprachen übersetzt, Deutsch als eine davon (de.ts, geladen mit texts-de.ts): Name, Satz fürs Regal (names.ts), Kapitel und Sätze. Tapsis Stimme liest jede Seite vor, vorgelesen am 23. November 2026 von ElevenLabs gesprochen mit den Klonen von Tapsis Stimme im zweiten Konto: Englisch, Chinesisch, Hindi, Spanisch und Arabisch mit „Tapsi Coach (Klon)“, Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „Tapsi Coach (Klon ru)“, jede Geschichte ganz aus einer Stimme. Die Wörter des Buchs selbst (Kapitel, Weiter) kommen aus ChapterBook; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
+    note: 'Das Buch „Fläschchen stoppen“ mit „Tschüss, Fläschchen!“, einer Geschichte in Kapiteln vom Fläschchen zum Becher (bottleStory.ts, Idee H-105, 21. November 2026), Englisch zuerst geschrieben (ChapterBook first="en") und am selben Tag auf Wunsch in alle Sprachen übersetzt, Deutsch als eine davon (de.ts, geladen mit texts-de.ts): Name, Satz fürs Regal (names.ts), Kapitel und Sätze. Tapsis Stimme liest jede Seite vor, vorgelesen am 23. November 2026 von ElevenLabs gesprochen mit den Klonen von Tapsis Stimme im zweiten Konto: Englisch, Chinesisch, Hindi, Spanisch und Arabisch mit „Tapsi Coach (Klon)“, Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „Tapsi Coach (Klon ru)“, jede Geschichte ganz aus einer Stimme. Die Wörter des Buchs selbst (Kapitel, Weiter) kommen aus ChapterBook; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
     recorded: true,
     languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
   },
   {
     href: "/schnullerfee/",
-    note: "Das Buch „Schnuller abgewöhnen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; unten rechts über ▶ schaltet ein Lautsprecher sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
+    note: "Das Buch „Schnuller stoppen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; unten rechts über ▶ schaltet ein Lautsprecher sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
     parts: [
       {
         label: "🧚 Tapsi und die Schnullerfee",

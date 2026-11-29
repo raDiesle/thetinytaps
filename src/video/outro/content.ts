@@ -25,7 +25,7 @@ export const VIDEO_PAGES = [
   ["/zaehne/", "Zähne putzen"],
   ["/toepfchen/", "Aufs Töpfchen"],
   ["/timer/", "Timer"],
-  ["/schnullerfee/", "Schnuller abgewöhnen"],
+  ["/schnullerfee/", "Schnuller stoppen"],
   ["/abstillen/", "Abstillen"],
   ["/kita/", "Kita-Start"],
 ] as const;

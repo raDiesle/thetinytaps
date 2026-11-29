@@ -2,7 +2,7 @@
 
 Route `/flaeschchen/` · idea H-105 · research „flasche-abgewoehnen“.
 
-The book „Bottle to Cup“ („Flasche abgewöhnen“) among the Alltagshelfer (`BOTTLE_STORY_BOOK`, a spine book of its own, playing at once): a
+The book „Bottle to Cup“ („Fläschchen stoppen“, until 29 November 2026 „Flasche abgewöhnen“) among the Alltagshelfer (`BOTTLE_STORY_BOOK`, a spine book of its own, playing at once): a
 story in chapters like „Abstillen“, but for the bottle, and shorter (idea H-105, user request, 21 November 2026: „setze
 um in hoher Qualität Idee H-105“). It is read by a grown-up with the child over the days the bottles go: one chapter
 per step, the bedtime chapter on the evening the bedtime bottle goes.
