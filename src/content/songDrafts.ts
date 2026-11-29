@@ -272,10 +272,11 @@ export const SONG_GUIDE: GuideSection[] = [
     title: "So geht's bei Suno",
     points: [
       "Suno macht mit den Modellen v6, v6-wild und v6-mini bis zu 8 Minuten in einem Durchgang (Suno-Hilfe „How long will my song be?“, gelesen am 26. November 2026); 5 Minuten gehen also auf einmal, 10 Minuten mit „Extend“ (macht an einer gewählten Stelle weiter).",
-      "Eine Länge auf die Sekunde lässt sich nicht bestellen (der Längen-Regler von v5.5 gilt als veraltet), und gesungene Lieder halten keine Takte ein. Darum folgt der Timer dem Lied: die Strophen werden gemessen (`bun run song:verses`), ein Lied von 5:07 ist ein Timer von 5:07.",
+      "Eine Länge auf die Sekunde lässt sich nicht bestellen (den Längen-Regler gab es nur für v5.5, das Suno eingestellt hat), und gesungene Lieder halten keine Takte ein. Darum folgt der Timer dem Lied: die Strophen werden gemessen (`bun run song:verses`), ein Lied von 5:07 ist ein Timer von 5:07.",
       "Nur mit Pro oder Premier: Herunterladen geht nur im Abo, und nur dann darf das Lied auch auf YouTube (Recherche „YouTube: Was dürfen wir zeigen?“). Ein Lied aus dem Gratis-Plan wird durch ein späteres Abo nicht nutzbar.",
       "Create → Custom, „Instrumental“ aus. Die Blöcke unten einfügen: Lyrics, Style of Music, Exclude Styles, Title. Jede Fassung und jede Sprache ist ein eigenes Lied.",
       "Mehrere Takes erzeugen und anhören: Wird jede Minute deutlich gesungen? Hält das Tempo? Kommt am Ende Fünf bis Eins und ein Schlussakkord? Ist es ungefähr 5 bzw. 10 Minuten lang? Zu kurz → „Extend“ ab dem letzten Refrain; zu lang → „Crop“.",
+      "Ist nur eine Zeile oder eine Minute falsch gesungen, nicht das ganze Lied neu machen: „Replace Section“ singt den markierten Abschnitt mit geändertem Text neu, „Crop“ schneidet ein zu langes Ende ab. Was Suno sonst noch kann (Cover, Stems, Style Persona, MCP), steht in der Recherche „Suno: Was kann es heute?“ auf /management/recherchen/.",
       "Die beste als WAV herunterladen und einer neuen Claude-Session mit /musik-erzeugen den Pfad geben: Sie misst das Lied und baut es in den Timer ein.",
     ],
   },
