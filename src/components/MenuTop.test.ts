@@ -147,6 +147,23 @@ test("on a phone or tablet the table of contents takes the whole page", async ()
   expect(css).toMatch(/:root \.toc \{[^}]*--toc-bottom: calc\(var\(--page-bottom\) \+ 8px\);[^}]*width: 100%;/);
 });
 
+// On a computer's wide screen the table of contents keeps a column of its own, but never 900 px in the middle of a page
+// twice as wide (user feedback, 29 November 2026: Gefühle's pictures were a quarter of the screen's height): the lines
+// take the page's width but a margin on each side (`--toc-w`), and on every narrower screen they take the whole page.
+test("on a wide screen the table of contents takes the page's width, at least 900 px", () => {
+  const css = read("src/styles/book.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  expect(css).toMatch(/\.toc \{[^}]*width: min\(100%, var\(--toc-w, 900px\)\);/);
+  const wide = css.match(/@media \(min-width: (\d+)px\), \(min-width: (\d+)px\) and \(min-height: (\d+)px\) \{\s*:root \.home:has\(> \.toc\) \{([^}]*)\}/);
+  const narrow = css.match(
+    /@media \(max-width: ([\d.]+)px\), \(max-width: ([\d.]+)px\) and \(max-height: ([\d.]+)px\) \{\s*:root \.home:has\(> \.toc\) > \.menu-head/,
+  );
+  // The wide rule begins exactly where the phone's and tablet's whole page ends.
+  const [, w1, w2, h2] = (wide ?? []).map(Number);
+  const [, n1, n2, nh] = (narrow ?? []).map(Number);
+  expect([w2, w1, h2]).toEqual([(n1 ?? 0) + 0.02, (n2 ?? 0) + 0.02, (nh ?? 0) + 0.02]);
+  expect(wide?.[4]).toMatch(/--toc-w: max\(900px, 100vw - 2 \* \(var\(--page-left\) \+ \d+px\)\);/);
+  expect(wide?.[4]).toContain("max-width: none;");
+});
 // User decision, October 2026: menus need no „Über das Spiel“. GameShell has no `info`, no game passes one, and no
 // game's own menu has an ℹ️ panel either (the Belohnungstafel's „Über die Tafel“ went too).
 test("no start screen has an „Über das Spiel“", () => {

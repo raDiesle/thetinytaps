@@ -58,7 +58,13 @@ for the catch; in front for the hello, the hooray and the goodbye. Kiki has a pl
 `index.ts`, with how far it loops), clear of every thing, in the picture and away from the dancer's box:
 `three/companions.test.ts` plays the story without a screen and fails when Kiki flies through a thing or stays hidden,
 out of the picture or under the box for longer than a moment (user feedback, November 2026: Kiki flew through the house
-and hovered behind the bell's post). `fireRescue.test.ts` checks whole goes, lengths, one kitten per go, where the lines
+and hovered behind the bell's post); for Die Schatzinsel and Die Wolkenreise it checks that Kiki flies through nothing
+(user feedback, 29 November 2026: in the treasure island Kiki circled over Tapsi right through the star boxes, the log,
+the apples and the gate – where something hangs over the way, Kiki waits beside it, `placeOf` in its `index.ts`). The
+check tests only triangles near Kiki's way (`gridOf`): three.js's raycast tested every triangle of the baked scenery and
+took over two minutes for the treasure island. Kiki chirps rarely and softly: a few moments per story, played at
+`TWEET_VOLUME` and at most every `TWEET_GAP_MS` (`AdventurePlay.tsx`; user feedback, 29 November 2026, far too loud and
+too often). `fireRescue.test.ts` checks whole goes, lengths, one kitten per go, where the lines
 hang and the gate's height. The card's and the trophy's picture show Tapsi spraying on Robo (`PLAYS` in
 `tools/previews.ts`; every story's picture is a station in play, without the dancer's box or the route, `HIDE_ALSO`). Die Schatzinsel's card is the whole screen's width at the moment 6:44 are left (0.75 s into that second: Tapsi's arm out
 to the side, waving to Kiki), with the dark dancer of that very moment cut out of its box and set a little smaller into

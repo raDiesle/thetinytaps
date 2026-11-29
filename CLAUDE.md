@@ -759,8 +759,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   pictures) – never a frame of the card's paper round the picture again, never a name broken into lines; the Timer's
   cards, which are the picture without a name (`GameMode.art`), fill their card alike. Such cards stand closer than other
   cards (`PICTURE_GAP`), their start screen keeps a small top margin and a smaller title, takes the page's whole width
-  below 1400 px and all but the families' room above it, and the grid leaves cells empty only for clearly bigger
-  pictures (`EMPTY_CELLS_GAIN`). A preview's cut keeps what matters clear of its bottom sixth, where the name lies.
+  on every screen, a computer's too, with the families behind the cards as on a tablet (user feedback, 29 November
+  2026: on a computer Gefühle's cards kept to the middle beside the families, 297 px pictures where 357 fit), and the
+  grid leaves cells empty only for clearly bigger pictures (`EMPTY_CELLS_GAIN`). A preview's cut keeps what matters clear of its bottom sixth, where the name lies.
   `useFitGrid(…, PICTURE_CARDS)` picks the grid
   with the biggest pictures and shrinks all names of a menu alike until the longest fits (`fitNames`, a table of contents' names too: a long name
   never pushes its line off the page); where all cards
@@ -788,7 +789,10 @@ A game may give it before its end where reaching the goal once is enough (Ketten
 - Menus show as many cards as possible without scrolling, on phones too (shorter side < 600 px – the same limit
   in `useFitGrid` and in the styles' `(max-width: 599.98px), (max-height: 599.98px)`): there a menu shows no title
   either (only read out; the home logo stays), a start screen with many cards puts its `level` row into the head beside
-  the corner (`levelInHead`, like Lebendige Bilder's menu), and the
+  the corner (`levelInHead`, like Lebendige Bilder's menu) – or, where the row is a few big choices that would take a
+  whole row from the cards, folds it into a paper note in the top right beside the fullscreen note, naming the choice
+  made, whose tap slides a sheet in from the right edge (`levelFold`, `LevelMenu`; on phones and touch tablets, while a
+  computer has it beside the title; Gefühle's „Geschichten“, user request, 29 November 2026) –, and the
   cards get smaller and flat (emoji beside the title; too narrow for that, emoji above a small title without ▶) – but a
   card with a picture never goes flat (see „Menus show pictures from the games“). „Einstellungen“ (where a game still has them) is a
   small sign without words (⚙️; the name as tooltip and read out) – a paper
@@ -1034,7 +1038,9 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   word – the dots and number squeezed beside a short name looked odd there, user feedback, November 2026) – each line a soft wash of
   its world's colour and all of it the tap, never cards. The lines stand side by side in columns and share the page's
   room (`contentsGrid`: up to three in a row, more in two rows, two columns upright), never one long column of flat
-  lines, so the pictures are big (user request, November 2026); a tall line has its picture above the name, a flat one
+  lines, so the pictures are big (user request, November 2026) – and on a wide computer screen the lines take its whole
+  width but a margin on each side (`--toc-w`, never 900 px in the middle of a wide page: user feedback, 29 November 2026,
+  Gefühle's pictures grew from 272 to 441 px wide at 1920×1080); a tall line has its picture above the name, a flat one
   beside it, whichever leaves the picture bigger, and the name never cut off (two or three lines beside it, look at
   844×390 with six games); every
   menu is a paper page, and the game's picture lies inside the page's paper margin (`.book-frame`). The page seen is
@@ -1152,7 +1158,8 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   must not swell past the screen (keep the eye far: `perspective(320vw)`), and its keyframes run `linear` – an easing
   restarts at every keyframe, so the page would stop and start.
   The fox and the bear family stand at the bottom of every menu's page (`BookFamilies`, in `Sky`), the foxes in the left
-  corner and the bears in the right, at their full size (never shrunk), and below 1400 × 640 the page keeps no room
+  corner and the bears in the right, at their full size (never shrunk), and below 1400 × 640 – on a start screen of
+  picture cards on every screen – the page keeps no room
   free for them: the cards take all the room down to the page's bottom margin and may lie over them (user decision, 25
   November 2026: the pictures' size comes first – a reserved strip under the cards took a quarter of a phone's height;
   `MenuTop.test.ts`). The world's things that stood there (blocks, toys) are left out; wider pages have them on the
