@@ -13,6 +13,7 @@ import {
   PIN_COLORS,
   PIN_SLOTS,
   type PressPose,
+  pawShown,
   pawStrength,
   type Slot,
   stampPose,
@@ -80,10 +81,11 @@ const TOES: readonly (readonly [number, number, number, number])[] = [
 ];
 
 /**
- * The paw tracks under the address's start: a big and a small track coming from its first letter and fading out after
- * a few steps, as in the app's title – there from the first frame, never walking in (user request, 29 November 2026).
+ * The paw tracks under the address's start at `t`: a big and a small track walking in from its first letter, one print
+ * after another, each coming a little bigger and settling, and fading out after a few steps (user requests, 29 November
+ * 2026: the tracks walk in while the rest stands still, and only that short stretch).
  */
-function Tracks() {
+function Tracks({ t }: { t: number }) {
   return (
     <svg
       className="vp-tracks"
@@ -91,19 +93,24 @@ function Tracks() {
       aria-hidden
       style={{ "--track-ems": TRACK_EMS, "--track-depth": TRACK_DEPTH } as CSSProperties}
     >
-      {PAW_PRINTS.map((paw, k) => (
-        <g
-          key={k}
-          opacity={pawStrength(k).toFixed(3)}
-          fill={paw.big ? "#d9692a" : "#e8914f"}
-          transform={`translate(${paw.x} ${paw.y}) rotate(${90 + paw.turn}) scale(${paw.big ? 1.35 : 0.95})`}
-        >
-          <path d={PAW} />
-          {TOES.map(([cx, cy, rx, ry]) => (
-            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} />
-          ))}
-        </g>
-      ))}
+      {PAW_PRINTS.map((paw, k) => {
+        const shown = pawShown(k, t);
+        if (shown <= 0) return null;
+        const size = (paw.big ? 1.35 : 0.95) * (1 + 0.5 * (1 - shown));
+        return (
+          <g
+            key={k}
+            opacity={(Math.min(1, shown * 1.6) * pawStrength(k)).toFixed(3)}
+            fill={paw.big ? "#d9692a" : "#e8914f"}
+            transform={`translate(${paw.x} ${paw.y}) rotate(${90 + paw.turn}) scale(${size.toFixed(4)})`}
+          >
+            <path d={PAW} />
+            {TOES.map(([cx, cy, rx, ry]) => (
+              <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} />
+            ))}
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -140,9 +147,9 @@ function PhotoPicture({ photo }: { photo: PinnedPhoto }) {
  * One frame of the outro „Pinnwand“ at second `t` (user requests, 27 and 28 November 2026): a cork board filling the
  * picture with every game's photo pinned on it, each in a white frame with a word for what it is, and in the middle a
  * sheet torn from a spiral pad, taped on, with what the site holds over the address and Papa Fox and his child sitting
- * on the o of „.com“, the address marked with a highlighter and paw tracks under its start – all of it there from the
- * first frame. Only a small red „Free“ stamp comes down into the sheet's corner (user request, 29 November 2026: fewer
- * animations) – one picture to take in, its words in `language`.
+ * on the o of „.com“ and the address marked with a highlighter – all of it there from the first frame. Only a short
+ * stretch of paw tracks walks in under the address's start and a small red „Free“ stamp comes down into the sheet's corner
+ * (user requests, 29 November 2026) – one picture to take in, its words in `language`.
  */
 export function PinboardScene({ t, language }: { t: number; language: SeoLanguage }) {
   return (
@@ -179,7 +186,7 @@ export function PinboardScene({ t, language }: { t: number; language: SeoLanguag
             <span className="vp-o">
               o
               <span className="vp-o-anchor">
-                <Tracks />
+                <Tracks t={t} />
                 <img src={FOX_O} alt="" />
               </span>
             </span>

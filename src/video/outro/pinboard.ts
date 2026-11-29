@@ -1,11 +1,11 @@
 // The motion of the outro „Pinnwand“ as plain numbers of its time, like every video's: each frame is a function of its
 // second. A cork board fills the picture with every game's photo and the sheet with the address pinned on it from the
 // first frame (user requests, 27 and 28 November 2026: pinned one after another, the board took too long to fill, and
-// the sheet came too late), the address marked and the paw tracks under its start there too (user request, 29 November
-// 2026: fewer animations); only a small red „Free“ stamp comes down into the sheet's corner, and everything stands
-// still long enough to read it.
+// the sheet came too late), the address marked there too (user request, 29 November 2026: fewer animations); a short
+// stretch of paw tracks walks in under the address's start one print after another, a small red „Free“ stamp comes down
+// into the sheet's corner, and everything stands still long enough to read it.
 
-import { progress } from "../intro/timeline";
+import { easeOut, progress } from "../intro/timeline";
 import { PINBOARD } from "./content";
 
 /** How many photos hang on the board. */
@@ -63,12 +63,14 @@ export const PIN_SLOTS: readonly Slot[] = [
 export const NOTE = { x: 960, y: 540, width: 1000, height: 300, turn: -1 };
 
 /**
- * When things happen, in seconds from the start: everything stands from the first frame on, the address marked and its
- * tracks there too; only the stamp moves (user request, 29 November 2026: fewer animations).
+ * When things happen, in seconds from the start: everything stands from the first frame on, the address marked too;
+ * only the tracks and the stamp move (user requests, 29 November 2026: fewer animations, but the paws walking in).
  */
 export const PINBOARD_BEATS = {
+  /** The paw prints appear one after another under the address's start, fading out there – quickly. */
+  paws: [0.3, 1.1],
   /** The red „Free“ stamp comes down into the sheet's corner and lands. */
-  stamp: [1.1, 1.3],
+  stamp: [1.3, 1.5],
 } as const satisfies Record<string, readonly [number, number]>;
 
 /** How long this outro lasts: the whole board stands still long enough to read the address (10 s, user request, 28 November 2026: a little longer). */
@@ -95,8 +97,9 @@ export const TRACK_EMS = 12.2;
 export const TRACK_DEPTH = 0.85;
 
 /**
- * How far the tracks run under the address, in its units from its first letter: only under its start, fading out
- * there, so the sheet stays calm round the address (user request, 29 November 2026: „nur am Anfang“, not too full).
+ * How far the tracks run under the address, in its units from its first letter: only under its start („www.Little“),
+ * fading out there, so the sheet stays calm round the address (user requests, 29 November 2026: „nur am Anfang“, not
+ * too full – and kept that short when they walk in, never the whole width).
  */
 export const TRACK_REACH = 420;
 
@@ -113,17 +116,29 @@ const walk = (big: boolean, start: number, step: number, y: number, spread: numb
   }));
 
 /**
- * Every print of the tracks, from the address's start on: few and big, the feet set clearly apart (user request, 28
- * November 2026: the many small prints in one thin band were hardly seen) – the grown-up's long steps above, the
- * child's short ones below – and only under the address's start (`TRACK_REACH`).
+ * Every print of the tracks, in the order they appear: from the address's start on, only as far as `TRACK_REACH`. Few
+ * and big, the feet set clearly apart (user request, 28 November 2026: the many small prints in one thin band were
+ * hardly seen) – the grown-up's long steps above, the child's short ones below.
  */
 export const PAW_PRINTS: readonly PawPrint[] = [...walk(true, 34, 104, 18, 24, 7), ...walk(false, 66, 68, 60, 18, 10)].sort((a, b) => a.x - b.x);
 
-/** How strong print `k` of `PAW_PRINTS` is: full at the address's start, fading out towards the end of the tracks. */
+/** How strong print `k` of `PAW_PRINTS` is once there: full at the address's start, fading out towards the tracks' end. */
 export const pawStrength = (k: number) => Math.min(1, 1.6 * (1 - PAW_PRINTS[k]!.x / (TRACK_REACH + 60)));
 
+/** How long one print takes to appear, in seconds. */
+const PAW_APPEAR = 0.12;
+
+/** When print `k` of `PAW_PRINTS` begins to appear, in seconds: one after another, evenly; its sound comes with it. */
+export const pawLands = (k: number) => {
+  const [from, to] = PINBOARD_BEATS.paws;
+  return from + (k * (to - from - PAW_APPEAR)) / (PAW_PRINTS.length - 1);
+};
+
+/** How far print `k` has appeared at `t`: 0 not yet, 1 there. Each comes quickly, one after another. */
+export const pawShown = (k: number, t: number) => easeOut(progress(t, [pawLands(k), pawLands(k) + PAW_APPEAR]));
+
 /**
- * The red „Free“ stamp at `t`, the outro's one motion: nothing before it comes, then falling onto the sheet from above (bigger, nearer the eye)
+ * The red „Free“ stamp at `t`: nothing before it comes, then falling onto the sheet from above (bigger, nearer the eye)
  * faster and faster, squashed a little as it lands, then still.
  */
 export function stampPose(t: number): { opacity: number; scale: number } {

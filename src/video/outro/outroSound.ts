@@ -1,7 +1,7 @@
 import { COVERS } from "../intro/IntroScene";
 import { A5, bell, C4, C5, C6, D5, E5, G5, knock, rush } from "../sound";
 import { GALLERY_BEATS, HELPER_COUNT, PICTURE_COUNT, STEP } from "./gallery";
-import { PINBOARD_BEATS } from "./pinboard";
+import { PAW_PRINTS, PINBOARD_BEATS, pawLands } from "./pinboard";
 import { type CardBeats, OUTRO_BEATS } from "./timeline";
 
 /** Two notes below C5 the gallery's games rise from. */
@@ -92,23 +92,32 @@ export function scheduleGallerySound(ac: BaseAudioContext, out: AudioNode, at: n
 /** The last moment any of the gallery outro's sounds still rings, in seconds from its start. */
 export const GALLERY_SOUND_END = cardSoundEnd(GALLERY_BEATS);
 
+/** How many soft pats the paw tracks make as they walk in: a patter, never one per print. */
+const PAW_PATS = 5;
+
 /**
  * Lays the sound of the outro „Pinnwand“ onto `ac`: board and sheet stand from the first frame, so Fun – for – Both
- * rings at once, the small red stamp comes down into the sheet's corner with a soft rush and lands with a dull thud, and
- * a warm chord follows it.
+ * rings at once, the paws pat along the tracks as they appear, the big one lower, the small one higher, a warm chord
+ * sounds as the last print is there, and the small red stamp comes down into the sheet's
+ * corner with a soft rush and lands with a dull thud.
  */
 export function schedulePinboardSound(ac: BaseAudioContext, out: AudioNode, at: number) {
+  for (let i = 0; i < PAW_PATS; i++) {
+    const big = i % 2 === 0;
+    const k = Math.round((i * (PAW_PRINTS.length - 1)) / (PAW_PATS - 1));
+    knock(ac, out, at + pawLands(k) + 0.08, big ? 330 : 480, big ? 220 : 330, 0.12, 0.06);
+  }
   const [stampFrom, stampLands] = PINBOARD_BEATS.stamp;
   rush(ac, out, at + stampFrom, stampLands - stampFrom, 900, 300, 0.05);
   knock(ac, out, at + stampLands, 150, 70, 0.32, 0.16);
   cardSound(ac, out, at, PINBOARD_CARD);
 }
 
-/** When the pin board's card sound plays: its bells from the first frame, its chord as the stamp has landed. */
+/** When the pin board's card sound plays: its bells from the first frame, its chord as the last paw print is there. */
 const PINBOARD_CARD: CardBeats = {
-  card: [0, PINBOARD_BEATS.stamp[0]],
-  signs: PINBOARD_BEATS.stamp,
-  code: [PINBOARD_BEATS.stamp[1], PINBOARD_BEATS.stamp[1] + 0.1],
+  card: [0, PINBOARD_BEATS.paws[0]],
+  signs: PINBOARD_BEATS.paws,
+  code: [PINBOARD_BEATS.paws[1] - 0.1, PINBOARD_BEATS.paws[1]],
 };
 
 /** The last moment any of the pin board outro's sounds still rings, in seconds from its start. */
