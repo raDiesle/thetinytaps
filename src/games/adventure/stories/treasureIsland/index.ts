@@ -495,9 +495,11 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void): StoryWorld {
         look.set(at.x, at.y + 1.1, at.z - 1.2);
         return;
       case S.apples:
-        // Centred behind Tapsi and well back, looking up a little into the tree: so the apples hang clear above
-        // Tapsi's head and paws, not behind them.
-        overHead(at, pos, look, 1.6, 3.3, 1.2);
+        // Centred behind Tapsi and far back, at chest height: the whole body stretching from Ole's shell up to
+        // the paws, the apples clear above them under the bough and the basket on the ground beside Ole. Closer
+        // and looking up into the tree, only the stretched arms showed, cut at the waist, and no basket.
+        rear(at, pos, look, 0, 1.25, 2.1);
+        look.set(at.x - 0.2, at.y + 0.95, at.z - 0.4);
         return;
       case S.riddle:
         // Further back, so the three pictures over the door show above Tapsi.

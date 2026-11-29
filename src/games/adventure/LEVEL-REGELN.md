@@ -210,6 +210,11 @@ Fehler in späteren Leveln nicht wieder passiert.
 - **Was über dem Fuchs hängt** (Äpfel), sieht man mittig von hinten mit Abstand und etwas erhöht: Die
   Äpfel hängen frei über Kopf und Pfoten, nie hinter dem Kopf. Jeder Apfel hängt sichtbar an einem
   Stiel unter einem Ast, mit Blatt.
+- **Streckt sich der Fuchs nach oben** (Äpfel pflücken), steht die Kamera so weit weg, dass der ganze
+  Körper im Bild ist, von den Füßen auf dem Träger bis zu den Pfoten oben – und wohin das Gepflückte
+  kommt (der Korb), auch. Nah und nach oben in den Baum schauend sah man nur die gestreckten Arme, ab
+  der Hüfte abgeschnitten, und keinen Korb (Rückmeldung 29. November 2026): Das Kind soll sehen, wie
+  sich der ganze Körper streckt.
 - **Nichts hängt zwischen Kamera und dem, worum es geht.** Was eine Station gebraucht hat und danach
   noch in der Luft hängt (die Sternkisten über dem Weg), verschwindet, bevor eine spätere Kamera durch
   es hindurchschaut: Es fliegt davon.
