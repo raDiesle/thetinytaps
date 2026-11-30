@@ -122,8 +122,8 @@ export const SONG_DRAFTS: SongDraft[] = [
         label: "schnell",
         bpm: 128,
         style:
-          "upbeat children's sing-along, 128 BPM, steady driving beat, C major, one warm friendly lead voice, ukulele, glockenspiel, marimba, hand claps, toy piano, bouncy bass, playful like a fun race, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a sung count from five to one and a big happy final chord, about 5 minutes",
-        exclude: "choir, rap, electric guitar, tempo changes",
+          "upbeat children's sing-along, 128 BPM, steady driving beat, C major, one warm natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child, ukulele, glockenspiel, marimba, hand claps, toy piano, bouncy bass, playful like a fun race, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a sung count from five to one and a big happy final chord, about 5 minutes",
+        exclude: "choir, child vocals, auto-tune, tempo changes",
         names: { en: "Tidy-Up Time (5 minutes)", de: "Aufräumzeit (5 Minuten)" },
         words: {
           en: {
@@ -177,8 +177,8 @@ export const SONG_DRAFTS: SongDraft[] = [
         label: "ruhig",
         bpm: 96,
         style:
-          "gentle children's song, 96 BPM, calm steady pulse, F major, one soft warm lead voice, fingerpicked acoustic guitar, marimba, soft glockenspiel, light shaker, cozy and reassuring, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a soft count from five to one and a warm final chord, about 10 minutes",
-        exclude: "choir, loud drums, electric guitar, tempo changes",
+          "gentle children's song, 96 BPM, calm steady pulse, F major, one soft warm natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child, fingerpicked acoustic guitar, marimba, soft glockenspiel, light shaker, cozy and reassuring, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a soft count from five to one and a warm final chord, about 10 minutes",
+        exclude: "choir, child vocals, auto-tune, tempo changes",
         names: { en: "Tidy-Up Time (10 minutes)", de: "Aufräumzeit (10 Minuten)" },
         words: {
           en: {
@@ -245,15 +245,38 @@ export const SONG_DRAFTS: SongDraft[] = [
   },
 ];
 
+/** Bars a chorus or a verse of four lines takes, as Suno sings them (measured on the first takes, 30 November 2026). */
+const SUNG_BARS = 8;
+
+/** The longest instrumental break Suno keeps: asked for 16 bars, as one tag or as two of 8, it played about 8. */
+const KEPT_BREAK_BARS = 8;
+
+/**
+ * How a block fills one minute at `bpm` in 4/4: a chorus, a verse, the chorus again where a minute holds more than
+ * chorus, verse and a break Suno keeps, and an instrumental break of what is left. At 96 BPM (24 bars a minute) that is
+ * chorus, verse and 8 bars of break; at 128 BPM (32 bars) chorus, verse, chorus and 8 bars. A longer break is never
+ * asked for: the German five minutes' first takes, with 8 and then 16 bars asked, sang every word but played each break
+ * as about 8 bars, so their blocks lasted 43–51 s and „Geschafft!“ came at 3:36 and 4:15 (30 November 2026).
+ */
+export function blockPlan(bpm: number): { chorusAgain: boolean; breakBars: number } {
+  const bars = Math.round(bpm / 4);
+  const chorusAgain = bars - 2 * SUNG_BARS > KEPT_BREAK_BARS;
+  return { chorusAgain, breakBars: Math.max(4, Math.min(KEPT_BREAK_BARS, bars - (chorusAgain ? 3 : 2) * SUNG_BARS)) };
+}
+
 /**
  * The words of a song as they go into Suno's „Lyrics“ field: sections in [brackets], which Suno reads as directions
- * and does not sing (Instrumental off, see /musik-erzeugen).
+ * and does not sing (Instrumental off, see /musik-erzeugen); each block as `blockPlan` fills its minute.
  */
-export function lyricsOf(words: SongWords): string {
+export function lyricsOf(words: SongWords, bpm: number): string {
   const section = (tag: string, lines: string[]) => [`[${tag}]`, ...lines].join("\n");
-  const blocks = words.verses.map((verse, i) =>
-    [section(`Chorus – ${words.left[i]}`, words.chorus(words.left[i])), section(`Verse ${i + 1}`, verse), "[Instrumental Break – 8 bars]"].join("\n\n"),
-  );
+  const plan = blockPlan(bpm);
+  const blocks = words.verses.map((verse, i) => {
+    const chorus = section(`Chorus – ${words.left[i]}`, words.chorus(words.left[i]));
+    const parts = [chorus, section(`Verse ${i + 1}`, verse)];
+    if (plan.chorusAgain) parts.push(chorus);
+    return [...parts, `[Instrumental Break – ${plan.breakBars} bars]`].join("\n\n");
+  });
   return [
     "[Steady tempo, no tempo changes]",
     "[Intro – 2 bars]",
@@ -286,7 +309,7 @@ export const SONG_GUIDE: GuideSection[] = [
     title: "5 oder 10 Minuten",
     points: [
       "Es gibt ein Aufräumlied, und der Timer läuft damit 5 oder 10 Minuten (Entscheidung des Nutzers, 29. November 2026): 5 Minuten schnell, 10 Minuten ruhiger. Jede Fassung ist bei Suno ein eigenes Lied, das von Anfang bis Ende spielt – keine anderen Längen, kein späterer Einstieg.",
-      "Jede Minute ist ein Block: Refrain mit der verbleibenden Zeit („Noch drei Minuten …“), eine Strophe, eine Pause zum Weiterräumen. So hört das Kind, wie weit es ist, lange bevor es eine Uhr lesen kann. Die 5-Minuten-Fassung hat fünf Blöcke, die 10-Minuten-Fassung zehn.",
+      "Jede Minute ist ein Block: Refrain mit der verbleibenden Zeit („Noch drei Minuten …“), eine Strophe, in der schnellen Fassung noch einmal der Refrain, dann eine Pause zum Weiterräumen. Eine längere Pause als etwa 8 Takte spielt Suno nicht – die Minute füllt darum der zweite Refrain. So hört das Kind, wie weit es ist, lange bevor es eine Uhr lesen kann. Die 5-Minuten-Fassung hat fünf Blöcke, die 10-Minuten-Fassung zehn.",
       "Die 10 Minuten gehen nicht in einem Durchgang (Suno macht höchstens 8): etwa 8 Minuten erzeugen, dann mit „Extend“ ab dem Refrain „Noch zwei Minuten“ oder „Noch eine Minute“ weitermachen und die Lyrics ab dort einfügen. Lange Lieder wiederholen sich bei Suno leicht – beim Anhören prüfen, dass jede Minute ihre eigene Strophe singt.",
       "Zwei Lieder pro Sprache: Das spart Downloads (Pro: 20 im Monat), sieben Sprachen sind 14.",
     ],

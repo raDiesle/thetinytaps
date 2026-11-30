@@ -66,7 +66,7 @@ function VersionBlocks({ version }: { version: SongVersion }) {
             <PasteBlock field="Title" text={version.names[language.id]} />
             <PasteBlock field="Style of Music" text={`${version.style}, ${language.sungIn}`} />
             <PasteBlock field="Exclude Styles" text={version.exclude} />
-            <PasteBlock field="Lyrics" text={lyricsOf(version.words[language.id])} />
+            <PasteBlock field="Lyrics" text={lyricsOf(version.words[language.id], version.bpm)} />
           </div>
         ))}
       </div>

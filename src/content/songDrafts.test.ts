@@ -35,7 +35,7 @@ test("each version sings one block per minute, the minutes left counting down to
       const words = version.words[id];
       expect(words.left.length, `${name} ${id}`).toBe(version.minutes);
       expect(words.verses.length, `${name} ${id}`).toBe(version.minutes);
-      const lyrics = lyricsOf(words);
+      const lyrics = lyricsOf(words, version.bpm);
       let from = 0;
       for (const left of words.left) {
         const at = lyrics.indexOf(`[Chorus – ${left}]`, from);
@@ -54,7 +54,8 @@ test("each version sings one block per minute, the minutes left counting down to
 test("the songs name no kinds of toys", () => {
   const toys =
     /\b(blocks?|bricks?|lego|cars?|trucks?|balls?|books?|teddy|teddies|dolls?|puzzles?|crayons?|bausteine?|klötze|autos?|bälle|ball|bücher|buch|kuscheltier\w*|teddys?|puppen?|puzzles?|stifte?)\b/i;
-  for (const { version, name } of VERSIONS) for (const { id } of DRAFT_LANGUAGES) expect(lyricsOf(version.words[id]), `${name} ${id}`).not.toMatch(toys);
+  for (const { version, name } of VERSIONS)
+    for (const { id } of DRAFT_LANGUAGES) expect(lyricsOf(version.words[id], version.bpm), `${name} ${id}`).not.toMatch(toys);
 });
 
 // One tidying song that runs 5 or 10 minutes: the five fast, the ten calmer (user decision, 29 November 2026). Both
@@ -88,4 +89,31 @@ test("no song draft belongs to a rejected idea", () => {
   const rejected = new Set(IDEA_AREAS.flatMap((area) => area.ideas.filter((idea) => ideaStatus(idea) === "rejected").map((idea) => idea.id)));
   expect(rejected.has("H-134")).toBe(true);
   for (const song of SONG_DRAFTS) for (const id of song.ideas) expect(rejected.has(id), `${song.id}: ${id}`).toBe(false);
+});
+
+// A block lasts a minute: choruses and verses take 8 bars each, the break the rest. Suno plays no break longer than about
+// 8 bars, so a fast version sings its chorus again instead (the German five minutes' first takes, 30 November 2026).
+test("each block's bars fill one minute at the version's tempo, with no break Suno would shorten", () => {
+  for (const { version, name } of VERSIONS) {
+    const lyrics = lyricsOf(version.words.de, version.bpm);
+    const first = lyrics.indexOf("[Chorus");
+    const block = lyrics.slice(first, lyrics.indexOf("[Verse 2]"));
+    const sung = (block.match(/\[(Chorus|Verse)/g) ?? []).length - 1;
+    const breaks = [...block.matchAll(/\[Instrumental Break – (\d+) bars\]/g)].map((m) => Number(m[1]));
+    expect(breaks.length, name).toBe(1);
+    expect(breaks[0], name).toBeLessThanOrEqual(8);
+    const seconds = ((sung * 8 + breaks[0]) * 4 * 60) / version.bpm;
+    expect(Math.abs(seconds - 60), `${name}: ${seconds} s a block`).toBeLessThan(5);
+  }
+});
+
+// The first German takes sang high and sounded artificial (user feedback, 30 November 2026): a song for small children
+// asks for one warm natural adult voice in a middle range and keeps child voices and auto-tune out (study
+// `singstimme-kinderlieder`), never leaving the voice to Suno.
+test("every song asks for one natural adult voice in a middle range, never a child's voice", () => {
+  for (const { version, name } of VERSIONS) {
+    expect(version.style, name).toMatch(/one [a-z ]*natural adult lead voice in a relaxed middle range/);
+    expect(version.exclude, name).toContain("child vocals");
+    expect(version.exclude, name).toContain("auto-tune");
+  }
 });

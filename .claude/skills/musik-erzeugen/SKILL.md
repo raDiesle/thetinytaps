@@ -72,6 +72,12 @@ parts change exactly with the brushing steps, a finale on the end screen.
   (look round, carry, peek in corners, the floor shows, nearly done), never of blocks, cars or teddies
   (`src/content/songDrafts.test.ts`). The same for any helper whose things differ from home to home.
 - **A timer song is built of one-minute blocks**: a chorus singing the minutes left, a verse, an instrumental break.
+  **Suno sings every word but keeps no break longer than about 8 bars**: the German five minutes asked for 8 and then
+  16 bars of break (one tag or two of 8) and played about 8 each time, so the blocks lasted 43–51 s and „Geschafft!“
+  came at 3:36 and 4:15 (30 November 2026). So a minute is filled with sung parts, never a longer break: where chorus,
+  verse and 8 bars don't fill the minute's bars (`bpm / 4`), the chorus is sung again after the verse (`blockPlan` in
+  `src/content/songDrafts.ts`; the five minutes at 128 BPM: chorus, verse, chorus, 8 bars – 5:13 at once).
+  Check a take's blocks with `audio-lyrics-alignment` (the chorus's first word each minute) before anyone listens.
   The tidying song runs 5 or 10 minutes and no other length, each version a Suno song of its own played from start to
   end: 5 minutes fast, 10 minutes calmer, sharing their start, the chorus's first lines and the end so the child knows
   them as one song (user decision, 29 November 2026: „nur ein Aufräumlied, das 5 oder 10 Minuten geht“). Never more
@@ -93,6 +99,15 @@ parts change exactly with the brushing steps, a finale on the end screen.
   **Max Mode on** on suno.com for a song over about 2 minutes and for every Cover (it costs twice the credits, which
   we have plenty of; downloads are what runs out). Through the MCP only when the user asks for Max Mode by name for
   that song – the tool's own rule –, so ask once for a long song.
+- **One warm natural adult voice in a relaxed middle range sings a children's song** (user feedback, 30 November
+  2026: the first German takes of the Tidy-Up Song sang high and sounded artificial; study `singstimme-kinderlieder`).
+  Warmth matters most to small children, vowels sung high lose their sense, and toddlers sing along best from about d'
+  to a' – a grown-up's voice in that range, like a parent singing with the child. So the style names it („one warm
+  natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child“),
+  Exclude Styles keeps `child vocals` and `auto-tune` out, and the voice's gender is chosen, never left to Suno: Vocal
+  Gender under More Options on suno.com, `vocal_gender` through the MCP – a woman's voice sings in the children's own
+  range and is matched best, a man's sings an octave lower (`songDrafts.test.ts`). Once a voice is good, keep it for
+  every song and language (a Style Persona, H-157).
 - **Exclude Styles holds 2–4 bare elements** (`choir`, `electric guitar` – never `no choir`): it only shifts the odds,
   and a long list dilutes it. Pick what Suno really adds unasked or what would break the game (singing in an
   instrumental, choirs, tempo changes in a timed song). **Never write „no …“ in the Style of Music**: v6 ignores it,
