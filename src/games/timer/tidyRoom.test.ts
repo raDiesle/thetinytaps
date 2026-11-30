@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { PAINTED_PARTS, PLACE_IDS } from "./tidyPainted";
+import { hasPainted, PAINTED_PARTS, PLACE_IDS } from "./tidyPainted";
 import { PLACES, ROOM_TOY, roomPlan } from "./tidyRoom";
 import { FLOOR_BLOCK, plannedTimeline, REST_BLOCK, SONG_BLOCKS, type SongVersion, UNDER_BED_BLOCK } from "./tidySong";
 import { MEASURED_SONGS } from "./tidySongFiles";
@@ -81,6 +81,8 @@ describe("Tidy-Up Song", () => {
     expect([...PLACE_IDS]).toEqual(PLACES.map((p) => p.id));
     expect(PAINTED_PARTS).toHaveLength(1 + PLACES.length + 2 + PLACES.length * 4);
     expect(new Set(PAINTED_PARTS).size).toBe(PAINTED_PARTS.length);
+    // Every part is painted: the room draws no stand-ins, so a missing one would leave a hole in the picture.
+    for (const name of PAINTED_PARTS) expect(hasPainted(name), name).toBe(true);
   });
 
   test("a measured song has one block a minute, in order, with its count and „Geschafft!“ after them", () => {

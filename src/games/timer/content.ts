@@ -9,7 +9,6 @@ import { JAR_NAME } from "./jarNames";
 import { MARBLE_NAME } from "./marbleNames";
 import { RACE_NAME } from "./raceNames";
 import { TIDY_NAME } from "./tidyNames";
-import { ROOM_PAINTED } from "./tidyPainted";
 import { TIDY_SONG_MADE } from "./tidySongFiles";
 import { TIDY_SONG5_NAME, TIDY_SONG10_NAME } from "./tidySongNames";
 
@@ -44,11 +43,10 @@ export const tomorrowAt = (at: string): Localized => ({
 /** The pictures in their order on the start screen; „Weiter“ at the end goes on with the next, after the last the first. */
 /**
  * The Tidy-Up Song's two cards, first on the start screen in a group of their own (H-119): shown to players only once
- * Gemini has painted its room and its song is sung in English at least (players never see a picture not made yet);
- * the dev server shows them with their drawn stand-ins.
+ * its song is sung in English at least (its room is painted, `tidyRoom.test.ts`); the dev server shows them already.
  */
 export const SONG_PICTURES: { id: SongPicture; emoji: string; name: Texts }[] =
-  !PROD || (ROOM_PAINTED && TIDY_SONG_MADE)
+  !PROD || TIDY_SONG_MADE
     ? [
         { id: "tidysong5", emoji: "🎶", name: TIDY_SONG5_NAME },
         { id: "tidysong10", emoji: "🌙", name: TIDY_SONG10_NAME },

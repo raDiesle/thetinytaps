@@ -1,7 +1,6 @@
-import { memo, useMemo, type CSSProperties, type ReactNode } from "react";
+import { memo, useMemo, type CSSProperties } from "react";
 import { type Frame, keyframes } from "./keyframes";
-import { Draw, INK, Layer, LeftGlow, STAGE_H, STAGE_W } from "./scenes";
-import { ToyArt, type ToyKind } from "./tidy";
+import { Draw, Layer, LeftGlow, STAGE_H, STAGE_W } from "./scenes";
 import { PLACE_IDS, type PlaceId, painted } from "./tidyPainted";
 import { FLOOR_BLOCK, REST_BLOCK, SONG_BLOCKS, type SongTimeline, type SongVersion, UNDER_BED_BLOCK } from "./tidySong";
 
@@ -13,8 +12,7 @@ import { FLOOR_BLOCK, REST_BLOCK, SONG_BLOCKS, type SongTimeline, type SongVersi
 // is pulled up. The ten calm minutes take two blocks a place, with a rest halfway where only the light breathes. The
 // verse peeking under the bed brings a toy out from under the doll's bed, the verse of the floor peeking through lays
 // light on the free rug, and the count from five to one lights the places one by one. Every painted part is a cut-out
-// of its own on a layer of its own, moved only by transform and opacity on keyframes written for the run; until
-// Gemini has painted them (src/content/pictureQueue.ts), the dev server shows drawn stand-ins.
+// of its own on a layer of its own, moved only by transform and opacity on keyframes written for the run.
 
 /** A toy's size lying on the floor (its layer is TOY × TOY, its bottom on the floor). */
 export const ROOM_TOY = 96;
@@ -44,21 +42,12 @@ const slots = (xs: number[], y: number | number[], scale: number): Slot[] => xs.
 
 /** The five places, side by side along the wall (stage x 270–1330, so a 4:3 tablet with the bar shows all of them). */
 export const PLACES: Place[] = [
-  { id: "box", x: 379, w: 206, h: 170, bottom: 612, front: 505, slots: slots([318, 359, 400, 442], 538, 0.62) },
-  { id: "basket", x: 598, w: 170, h: 150, bottom: 612, front: 512, slots: slots([549, 583, 617, 651], [540, 530, 540, 530], 0.58) },
-  { id: "bed", x: 813, w: 224, h: 160, bottom: 612, front: 520, slots: slots([748, 793, 838, 882], 548, 0.66) },
-  { id: "garage", x: 1035, w: 215, h: 220, bottom: 612, front: 0, slots: slots([990, 1076, 990, 1076], [497, 497, 604, 604], 0.62) },
-  { id: "shelf", x: 1241, w: 179, h: 360, bottom: 612, front: 0, slots: slots([1201, 1280, 1201, 1280], [377, 377, 496, 496], 0.78) },
+  { id: "box", x: 379, w: 232, h: 140, bottom: 612, front: 504, slots: slots([318, 359, 400, 442], 538, 0.62) },
+  { id: "basket", x: 598, w: 180, h: 150, bottom: 612, front: 512, slots: slots([549, 583, 617, 651], [540, 530, 540, 530], 0.58) },
+  { id: "bed", x: 813, w: 224, h: 163, bottom: 612, front: 520, slots: slots([748, 793, 838, 882], 548, 0.66) },
+  { id: "garage", x: 1035, w: 188, h: 220, bottom: 612, front: 0, slots: slots([990, 1076, 990, 1076], [497, 497, 604, 604], 0.62) },
+  { id: "shelf", x: 1241, w: 196, h: 360, bottom: 612, front: 0, slots: slots([1201, 1280, 1201, 1280], [377, 377, 496, 496], 0.78) },
 ];
-
-/** The drawn stand-ins' toys per place, until Gemini paints them; the same kind comes in other colours. */
-const STAND_IN: Record<PlaceId, ToyKind[]> = {
-  box: ["block", "rings", "top", "drum"],
-  basket: ["ball", "ball", "ball", "ball"],
-  bed: ["duck", "duck", "duck", "duck"],
-  garage: ["car", "car", "car", "car"],
-  shelf: ["book", "book", "book", "book"],
-};
 
 /** Where the twenty toys lie on the floor before tidying: two loose rows on the rug, each place's toys spread over the room. */
 const FLOOR_SPOTS: { x: number; y: number; tilt: number }[] = [
@@ -284,106 +273,20 @@ function RoomKeyframes({ plan, total }: { plan: RoomPlan; total: number }) {
   return <style>{rules.join("\n")}</style>;
 }
 
-/** The room behind everything: the painted one, or a drawn stand-in on the dev server; drawn once. */
+/** The room behind everything, painted once; on a screen wider than the stage its edges go on mirrored (`bleed`). */
 const RoomBackdrop = memo(function RoomBackdrop() {
-  const url = painted("zimmer");
   return (
     <Layer x={0} y={0} w={STAGE_W} h={STAGE_H} className="tm-back">
       <Draw w={STAGE_W} h={STAGE_H} bleed>
-        {url ? (
-          <image href={url} width={STAGE_W} height={STAGE_H} preserveAspectRatio="xMidYMid slice" />
-        ) : (
-          <>
-            <rect width={STAGE_W} height={FLOOR} fill="#fbe9cf" />
-            {Array.from({ length: 16 }, (_, i) => (
-              <path key={i} d={`M${i * 100 + 50} 0 V${FLOOR}`} stroke="#f4dcb8" strokeWidth="26" />
-            ))}
-            <rect x="620" y="90" width="360" height="230" rx="14" fill="#bfe3f7" stroke="#c48a4f" strokeWidth="14" />
-            <path d="M800 90 V320 M620 205 H980" stroke="#c48a4f" strokeWidth="10" />
-            <rect y={FLOOR} width={STAGE_W} height={STAGE_H - FLOOR} fill="#d9a66c" />
-            {[640, 720, 810].map((y) => (
-              <path key={y} d={`M0 ${y} H${STAGE_W}`} stroke="#c48f55" strokeWidth="4" />
-            ))}
-            <rect y={FLOOR - 18} width={STAGE_W} height="22" fill="#fff8ec" stroke="#e0cdb0" strokeWidth="3" />
-            {/* The rug with a little road on it, where the toys lie. */}
-            <rect x="200" y="650" width="1200" height="220" rx="40" fill="#9fd3a8" stroke="#7cb886" strokeWidth="8" />
-            <path d="M260 760 H1340" stroke="#8a9199" strokeWidth="44" strokeLinecap="round" />
-            <path d="M280 760 H1320" stroke="#fff" strokeWidth="5" strokeDasharray="30 26" />
-          </>
-        )}
+        <image href={painted("zimmer")} width={STAGE_W} height={STAGE_H} preserveAspectRatio="xMidYMid slice" />
       </Draw>
     </Layer>
   );
 });
 
-/** A place's drawn stand-in, in its own w × h box, until Gemini paints it. */
-function PlaceStandIn({ place }: { place: Place }) {
-  const { w, h } = place;
-  const line = { stroke: INK, strokeWidth: 6, strokeLinejoin: "round" as const };
-  const rim = h - (place.bottom - place.front);
-  if (place.id === "box")
-    return (
-      <>
-        <path d={`M8 ${rim} L24 ${rim - 26} H${w - 24} L${w - 8} ${rim} Z`} fill="#8a4b25" {...line} />
-        <rect x="6" y={rim} width={w - 12} height={h - rim - 4} rx="10" fill="#e8413a" {...line} />
-        <path d={`M${w / 2} ${rim + 22} l12 26 28 3 -21 18 7 28 -26 -15 -26 15 7 -28 -21 -18 28 -3 Z`} fill="#ffd43b" stroke={INK} strokeWidth="3" />
-      </>
-    );
-  if (place.id === "basket")
-    return (
-      <>
-        <ellipse cx={w / 2} cy={rim} rx={w / 2 - 8} ry="18" fill="#7a5230" {...line} />
-        <path d={`M8 ${rim} L24 ${h - 4} H${w - 24} L${w - 8} ${rim} Z`} fill="#d9a35a" {...line} />
-        {[0.35, 0.6, 0.85].map((f) => (
-          <path key={f} d={`M${14 + f * 10} ${rim + (h - rim) * f} H${w - 14 - f * 10}`} stroke="#b07c3a" strokeWidth="5" />
-        ))}
-      </>
-    );
-  if (place.id === "bed")
-    return (
-      <>
-        <rect x="6" y="10" width="30" height={h - 14} rx="10" fill="#f3a6c8" {...line} />
-        <rect x={w - 36} y="40" width="30" height={h - 44} rx="10" fill="#f3a6c8" {...line} />
-        <rect x="30" y={rim - 22} width={w - 60} height="24" rx="10" fill="#fff" {...line} />
-        {/* The frilled valance down to the floor, which hides what lies under the bed. */}
-        <path
-          d={`M26 ${rim} H${w - 26} V${h - 8} Q${w - 50} ${h + 4} ${w - 74} ${h - 8} T${w / 2} ${h - 8} T74 ${h - 8} T26 ${h - 8} Z`}
-          fill="#ffc9de"
-          {...line}
-        />
-      </>
-    );
-  if (place.id === "garage")
-    return (
-      <>
-        <rect x="8" y="30" width={w - 16} height={h - 34} rx="8" fill="#4dabf7" {...line} />
-        <path d={`M0 36 L${w / 2} 4 L${w} 36 Z`} fill="#fa5252" {...line} />
-        <rect x="20" y="44" width={w - 40} height="62" rx="6" fill="#e7f5ff" {...line} />
-        <rect x="20" y="124" width={w - 40} height={h - 130} rx="6" fill="#e7f5ff" {...line} />
-        <path d={`M8 ${h - 2} H${w - 8}`} stroke={INK} strokeWidth="6" />
-      </>
-    );
-  return (
-    <>
-      <rect x="6" y="4" width={w - 12} height={h - 8} rx="8" fill="#c48a4f" {...line} />
-      <rect x="22" y="20" width={w - 44} height={h - 40} fill="#f1d3ab" />
-      {[0.38, 0.71].map((f) => (
-        <rect key={f} x="18" y={h * f - 6} width={w - 36} height="12" fill="#a86f3c" stroke={INK} strokeWidth="4" />
-      ))}
-    </>
-  );
-}
-
-/** A place's picture filling its box: painted, or drawn while it is not. */
+/** A place's painted picture filling its box. */
 function PlaceArt({ place }: { place: Place }) {
-  const url = painted(`platz-${place.id}`);
-  return url ? (
-    <img src={url} alt="" draggable={false} />
-  ) : (
-    <Draw w={place.w} h={place.h}>
-      <PlaceStandIn place={place} />
-    </Draw>
-  );
+  return <img src={painted(`platz-${place.id}`)} alt="" draggable={false} />;
 }
 
 /** The places' own pictures, behind the toys in them, and each place's warm light behind it; drawn once. */
@@ -435,15 +338,9 @@ const Fronts = memo(function Fronts() {
   );
 });
 
-/** One toy: painted, or the stand-in of its place in its own colour. */
+/** One toy's painted cut-out. */
 function RoomToyArt({ toy }: { toy: RoomToy }) {
-  const url = painted(`spielzeug-${toy.place}-${toy.n}`);
-  if (url) return <img src={url} alt="" draggable={false} />;
-  return (
-    <div className="tm-room-stand-in" style={{ filter: toy.n ? `hue-rotate(${toy.n * 90}deg)` : undefined }}>
-      <ToyArt kind={STAND_IN[toy.place][toy.n]} />
-    </div>
-  );
+  return <img src={painted(`spielzeug-${toy.place}-${toy.n}`)} alt="" draggable={false} />;
 }
 
 /**
@@ -483,16 +380,9 @@ const Toys = memo(function Toys({ plan, glow }: { plan: RoomPlan; glow: number }
   );
 });
 
-/** A cover closing over a place on its last bars: the box's lid, the doll's bed's blanket; painted, or drawn while not. */
-function Cover({ name, w, h, children }: { name: string; w: number; h: number; children: ReactNode }) {
-  const url = painted(name);
-  return url ? (
-    <img src={url} alt="" draggable={false} />
-  ) : (
-    <Draw w={w} h={h}>
-      {children}
-    </Draw>
-  );
+/** A cover closing over a place on its last bars: the box's lid, the doll's bed's blanket. */
+function Cover({ name }: { name: string }) {
+  return <img src={painted(name)} alt="" draggable={false} />;
 }
 
 /**
@@ -503,24 +393,18 @@ function Cover({ name, w, h, children }: { name: string; w: number; h: number; c
 const Covers = memo(function Covers() {
   const box = PLACES[0];
   const bed = PLACES[2];
-  const lid = { w: box.w + 10, h: 48 };
-  const blanket = { w: bed.w - 56, h: 54 };
+  // The painted lid squashed a little to the height a plank lying on the box shows at a small child's eye height.
+  const lid = { w: box.w + 10, h: 64 };
+  const blanket = { w: bed.w - 56, h: 66 };
   return (
     <>
-      <Layer x={box.x - lid.w / 2} y={box.front - 28} w={lid.w} h={lid.h} className="tm-room-lid" style={{ "--tm-anim": "tm-room-lid" } as CSSProperties}>
-        <Cover name="deckel" w={lid.w} h={lid.h}>
-          <rect x="3" y="3" width={lid.w - 6} height={lid.h - 6} rx="10" fill="#c92a2a" stroke={INK} strokeWidth="6" />
-        </Cover>
+      <Layer x={box.x - lid.w / 2} y={box.bottom - box.h} w={lid.w} h={lid.h} className="tm-room-lid" style={{ "--tm-anim": "tm-room-lid" } as CSSProperties}>
+        <Cover name="deckel" />
       </Layer>
       <Layer x={bed.x - blanket.w / 2} y={bed.front - 26} w={blanket.w} h={blanket.h} className="tm-room-blanket">
         <div className="tm-room-blanket-in" style={{ "--tm-anim": "tm-room-blanket-in" } as CSSProperties}>
           <div className="tm-room-blanket-pull" style={{ "--tm-anim": "tm-room-blanket" } as CSSProperties}>
-            <Cover name="bettdecke" w={blanket.w} h={blanket.h}>
-              <rect x="3" y="3" width={blanket.w - 6} height={blanket.h - 6} rx="16" fill="#91a7ff" stroke={INK} strokeWidth="5" />
-              {[0.25, 0.5, 0.75].map((f) => (
-                <circle key={f} cx={blanket.w * f} cy={blanket.h / 2} r="7" fill="#fff" />
-              ))}
-            </Cover>
+            <Cover name="bettdecke" />
           </div>
         </div>
       </Layer>

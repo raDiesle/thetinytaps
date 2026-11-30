@@ -3661,15 +3661,14 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  /* Standing on the floor, or lying in a slot, whatever the cut-out's shape. */
+  object-position: 50% 100%;
   pointer-events: none;
 }
 
-.tm-room-stand-in,
-.tm-room-stand-in > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+/* The lid's plank, squashed to the height it shows lying on the box (`Covers`). */
+.tm-room-lid > img {
+  object-fit: fill;
 }
 
 /* A place's front seen through a still window over the toys in it, so they sit inside it. */
@@ -3681,12 +3680,6 @@
   position: absolute;
   left: 0;
   width: 100%;
-}
-
-.tm-room-front > div > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 /* The calm ten minutes lie in the evening's light: a still veil over the room, under the places' lights. */
