@@ -20,7 +20,7 @@ export const SONG = (() => {
 export const ROOM_TIMELINE: SongTimeline = measuredTimeline(SONG.measured);
 
 /** Length of the song's file in seconds (ffprobe, 30 November 2026): it rings out this long after its start. */
-export const SONG_SECONDS = 314.32;
+export const SONG_SECONDS = 331.56;
 
 /** The room begins as the intro ends, and the song with it. */
 export const ROOM_START = INTRO_SECONDS;

@@ -2,7 +2,7 @@ import type { SaidLine } from "../captions";
 
 // The German five-minute Tidy-Up Song („Aufräumzeit“, `src/content/songDrafts.ts`) line by line, as Suno sang it in
 // `src/games/timer/musik/musik-aufraeumzeit-5-de.mp3`: each line's first word to its last, in seconds of the file, from
-// Suno's own lyrics alignment of the clip (30 November 2026). The video's subtitles (.srt) are made from them.
+// Suno's own lyrics alignment of the clip (`eb9f61dd`, the woman's take chosen for the video, 30 November 2026). The video's subtitles (.srt) are made from them.
 
 /** A sung line: from `from` to `to` seconds of the song. */
 interface Sung {
@@ -25,11 +25,11 @@ const verse = (lines: readonly string[], starts: readonly number[], end: number)
 
 /** Every sung line of the German five-minute song, in order. */
 export const SUNG_LINES: readonly Sung[] = [
-  { from: 12.49, to: 17.34, text: "Aufräumzeit! Aufräumzeit!" },
-  { from: 18.93, to: 21.28, text: "Was liegt denn da herum?" },
-  { from: 22.37, to: 24.93, text: "Jedes Ding hat seinen Platz –" },
-  { from: 26.28, to: 28.59, text: "Achtung, fertig – los!" },
-  ...chorus("Noch fünf Minuten", [30.95, 34.28, 37.64, 41.1], 43.64),
+  { from: 15.18, to: 18.08, text: "Aufräumzeit! Aufräumzeit!" },
+  { from: 18.33, to: 20.41, text: "Was liegt denn da herum?" },
+  { from: 21.91, to: 24.65, text: "Jedes Ding hat seinen Platz –" },
+  { from: 25.28, to: 27.51, text: "Achtung, fertig – los!" },
+  ...chorus("Noch fünf Minuten", [33.23, 36.49, 39.76, 43.29], 45.77),
   ...verse(
     [
       "Eins liegt hier und eins liegt dort,",
@@ -37,43 +37,43 @@ export const SUNG_LINES: readonly Sung[] = [
       "Jedes Ding will heim, ganz schnell –",
       "bring es hin, zur rechten Stell'!",
     ],
-    [48.53, 51.86, 55.4, 58.75],
-    61.63,
+    [50.47, 53.72, 57.19, 60.45],
+    63.25,
   ),
-  ...chorus("Noch fünf Minuten", [63.5, 66.83, 70.19, 73.6], 76.12),
-  ...chorus("Noch vier Minuten", [90.93, 94.22, 97.55, 101.02], 103.45),
+  ...chorus("Noch fünf Minuten", [66.81, 70.09, 73.28, 76.8], 79.14),
+  ...chorus("Noch vier Minuten", [93.62, 96.89, 100.09, 103.58], 105.91),
   ...verse(
     ["Große Sachen, kleine Sachen,", "aufheben und weiterlachen!", "Trag es hin, eins, zwei und drei,", "flinke Hände sind dabei!"],
-    [104.96, 108.43, 111.79, 115.15],
-    117.94,
+    [107.4, 110.79, 114.03, 117.36],
+    120.06,
   ),
-  ...chorus("Noch vier Minuten", [119.89, 123.17, 126.48, 129.93], 132.41),
-  ...chorus("Noch drei Minuten", [147.02, 150.29, 153.53, 156.96], 159.39),
+  ...chorus("Noch vier Minuten", [123.68, 126.96, 130.16, 133.6], 135.93),
+  ...chorus("Noch drei Minuten", [150.34, 153.53, 156.72, 160.22], 162.52),
   ...verse(
     ["Guck in Ecken, guck ganz tief,", "unters Bett, ob da was schlief!", "Ist da noch was, groß und klein?", "Bring es heim und räum es ein!"],
-    [160.91, 164.33, 167.68, 170.98],
-    173.71,
+    [163.99, 167.32, 170.67, 173.89],
+    176.59,
   ),
-  ...chorus("Noch drei Minuten", [175.57, 178.86, 182.09, 185.48], 187.91),
-  ...chorus("Noch zwei Minuten", [189.01, 192.22, 195.48, 198.84], 201.29),
+  ...chorus("Noch drei Minuten", [180.11, 183.3, 186.47, 189.98], 192.27),
+  ...chorus("Noch zwei Minuten", [206.5, 209.69, 212.79, 216.23], 218.57),
   ...verse(
     ["Guck, der Boden kommt heraus,", "Platz zum Spielen, Platz im Haus!", "Weiter, weiter, hopp, hopp, hopp,", "flitzen, tragen, ohne Stopp!"],
-    [202.77, 206.12, 209.46, 212.68],
-    215.47,
+    [220.0, 223.3, 226.56, 229.76],
+    232.52,
   ),
-  ...chorus("Noch zwei Minuten", [217.32, 220.61, 223.79, 227.15], 229.74),
-  ...chorus("Noch eine Minute", [243.92, 247.1, 250.11, 253.64], 256.08),
+  ...chorus("Noch zwei Minuten", [236.03, 239.23, 242.37, 245.82], 248.1),
+  ...chorus("Noch eine Minute", [268.8, 271.93, 274.72, 278.54], 282.49),
   ...verse(
     ["Fast geschafft, nur noch ein Stück,", "die letzten Sachen – zack, zurück!", "Flinke Hände, Zimmer hell,", "alles da, und das ging schnell!"],
-    [257.5, 260.66, 264.05, 267.47],
-    270.23,
+    [285.45, 288.62, 291.99, 295.35],
+    298.11,
   ),
-  ...chorus("Noch eine Minute", [271.97, 275.17, 278.12, 281.65], 284.07),
-  { from: 288.82, to: 291.9, text: "Fünf, vier, drei, zwei, eins –" },
-  { from: 294.4, to: 298.4, text: "Geschafft! Geschafft!" },
-  { from: 300.62, to: 301.69, text: "Wir sind so weit," },
-  { from: 303.89, to: 304.93, text: "alles daheim –" },
-  { from: 306.07, to: 309.08, text: "vorbei die Aufräumzeit!" },
+  ...chorus("Noch eine Minute", [301.44, 304.66, 307.43, 311.2], 315.25),
+  { from: 318.17, to: 321.05, text: "Fünf, vier, drei, zwei, eins –" },
+  { from: 321.28, to: 322.72, text: "Geschafft! Geschafft!" },
+  { from: 322.88, to: 324.06, text: "Wir sind so weit," },
+  { from: 324.17, to: 325.13, text: "alles daheim –" },
+  { from: 325.52, to: 328.64, text: "vorbei die Aufräumzeit!" },
 ];
 
 /** A subtitle stays on screen at least this long, and a little after its line is sung, so it can be read. */

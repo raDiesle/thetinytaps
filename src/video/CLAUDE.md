@@ -94,7 +94,10 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   picture). Its sound (`sound.ts`) is the intro's, the song at the Timer's own loudness (`songGain`), a soft plop as a
   toy lands spaced as the Timer spaces them, and the pin board's – nothing over the song, which sings everything.
   A video of another length or language takes its song from `tidySongFiles.ts` and its lines from the clip's alignment
-  the same way; `timeline.test.ts` checks chapters, lines, seams and plops.
+  the same way; `timeline.test.ts` checks chapters, lines, seams and plops. A new take of the song (the woman's
+  `eb9f61dd` replaced the first take while the video was made) brings new times: align its clip again, write its lines
+  into `lyrics.ts` and its length (ffprobe) into `SONG_SECONDS` – the test fails while „Geschafft!“ and the measured end
+  disagree.
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the
