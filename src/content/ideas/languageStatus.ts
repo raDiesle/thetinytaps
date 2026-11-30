@@ -87,7 +87,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🎶 Aufräumlied",
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         recorded: true,
-        note: "Die zwei Bilder des Aufräumlieds im Timer (H-119 mit H-135, tidyRoom.tsx, 30. November 2026), Englisch zuerst geschrieben und gleich in alle Sprachen übersetzt: der Name der Gruppe („Aufräumlied“), die Namen der zwei Karten (schnell, 5 Minuten; ruhig, 10 Minuten) und zwei Sätze am Anfang und am Ende, die nur gesagt werden, solange das Lied fehlt (tidySongNames.ts). Die Sätze sind noch nicht aufgenommen. Das Lied „Aufräumzeit“ selbst kommt von Suno, je Fassung und Sprache eine Datei, und ist noch nicht gemacht.",
+        note: "Die zwei Bilder des Aufräumlieds im Timer (H-119 mit H-135, tidyRoom.tsx, 30. November 2026), Englisch zuerst geschrieben und gleich in alle Sprachen übersetzt: der Name der Gruppe („Aufräumlied“), die Namen der zwei Karten (schnell, 5 Minuten; ruhig, 10 Minuten) und zwei Sätze am Anfang und am Ende, die nur gesagt werden, solange das Lied fehlt (tidySongNames.ts). Die Sätze sind noch nicht aufgenommen. Das Lied „Aufräumzeit“ selbst kommt von Suno, je Fassung und Sprache eine Datei: gemacht ist die schnelle Fassung (5 Minuten) auf Deutsch (30. November 2026, musik/musik-aufraeumzeit-5-de.mp3); die ruhige Fassung und die anderen Sprachen fehlen noch, und Spieler sehen die Karten erst, wenn beide Fassungen auf Englisch da sind.",
         files: ["src/games/timer/tidySongNames.ts"],
       },
       {

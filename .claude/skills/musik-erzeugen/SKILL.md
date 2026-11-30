@@ -78,6 +78,10 @@ parts change exactly with the brushing steps, a finale on the end screen.
   verse and 8 bars don't fill the minute's bars (`bpm / 4`), the chorus is sung again after the verse (`blockPlan` in
   `src/content/songDrafts.ts`; the five minutes at 128 BPM: chorus, verse, chorus, 8 bars – 5:13 at once).
   Check a take's blocks with `audio-lyrics-alignment` (the chorus's first word each minute) before anyone listens.
+  „About“ is enough (user decision, 30 November 2026): a song of about five or ten minutes whose choruses come about
+  each minute is fine – the user chose by ear a take that left one break out and sings „Geschafft!“ at 4:54 over one
+  with even blocks. Drop a take only for lines missing or out of order or a length more than a tenth off; show the
+  user both takes with what the alignment found and let the ear decide, never remake a take only to hit the second.
   The tidying song runs 5 or 10 minutes and no other length, each version a Suno song of its own played from start to
   end: 5 minutes fast, 10 minutes calmer, sharing their start, the chorus's first lines and the end so the child knows
   them as one song (user decision, 29 November 2026: „nur ein Aufräumlied, das 5 oder 10 Minuten geht“). Never more

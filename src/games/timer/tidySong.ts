@@ -8,8 +8,9 @@ import { type MeasuredSong, tidySong } from "./tidySongFiles";
 // The Tidy-Up Song (H-119 with H-135): the song „Aufräumzeit“ from Suno (/musik-erzeugen; its words on
 // /management/lieder/, `src/content/songDrafts.ts`) in two versions, five minutes quick and ten minutes calm, sung in
 // the app language – in English where it has none, and not at all where neither is there yet. Each version is one block
-// a minute: a chorus singing the minutes left, a verse, an instrumental break; then a count from five to one and the
-// end. The picture follows the song, not the other way round (sung songs keep no bars): its blocks are measured into a
+// about a minute: a chorus singing the minutes left, a verse (the quick version sings its chorus again after it, since
+// Suno plays no break long enough to fill the minute, `blockPlan`), an instrumental break; then a count from five to
+// one and the end. A song runs about its five or ten minutes, never to the second (user decision, 30 November 2026). The picture follows the song, not the other way round (sung songs keep no bars): its blocks are measured into a
 // .json beside the song, `musik/musik-aufraeumzeit-<5|10>-<language>.mp3` with `….json`, and the run lasts until the
 // song sings „Geschafft!“. Until a song is there, the picture plans its blocks evenly over five or ten minutes.
 

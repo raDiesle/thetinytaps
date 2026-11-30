@@ -97,6 +97,8 @@ describe("Tidy-Up Song", () => {
       }
       expect(song.countdown, file).toBeGreaterThan(at);
       expect(song.done, file).toBeGreaterThan(song.countdown);
+      // About five or ten minutes is enough (user decision, 30 November 2026): a tenth off at most, never remade for less.
+      expect(Math.abs(song.done - version * 60), file).toBeLessThanOrEqual(version * 6);
     }
   });
 
