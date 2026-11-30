@@ -84,14 +84,15 @@ parts change exactly with the brushing steps, a finale on the end screen.
   again there, or Suno's release notes, before relying on a feature): only v6, v6-wild and v6-mini, up to 8 minutes a
   take; v5.5 and its length slider are gone. A take is two songs for 10 credits; Pro has 2,500 credits but only 20
   downloads a month, so downloads, not credits, are what runs out – plan a song's versions and languages against them.
-  Open question: a measured guide (bitwize-music-studio's `mcp-api-mapping.md`, November 2026) says v6 still takes a
-  Duration (15–360 s, a hard cut) under More Options and through the MCP – check it in Suno itself before relying on
-  it, and correct this skill and the study whichever way it comes out.
+  A length can still be asked for, though: `audio-create` of Suno's MCP takes `duration`, 15–360 s, a target that
+  by default hard-caps the song (read in the tool's own definition, 30 November 2026; whether suno.com shows it under
+  More Options is not checked). Longer than 6 minutes takes Extend.
 - **Every take is made with Variety „Off“** (Advanced Mode → More Options): on any other step, the default „Normal“
   on v6 and v6-mini included, Suno rewrites the Style of Music before the model sees it, so the asked tempo, key and
   instruments may never arrive. Tell the user in the steps, and send it through the MCP as `controls.variety: 0`.
-  **Max Mode on** for a song over about 2 minutes and for every Cover (it costs twice the credits, which we have
-  plenty of; downloads are what runs out).
+  **Max Mode on** on suno.com for a song over about 2 minutes and for every Cover (it costs twice the credits, which
+  we have plenty of; downloads are what runs out). Through the MCP only when the user asks for Max Mode by name for
+  that song – the tool's own rule –, so ask once for a long song.
 - **Exclude Styles holds 2–4 bare elements** (`choir`, `electric guitar` – never `no choir`): it only shifts the odds,
   and a long list dilutes it. Pick what Suno really adds unasked or what would break the game (singing in an
   instrumental, choirs, tempo changes in a timed song). **Never write „no …“ in the Style of Music**: v6 ignores it,
@@ -157,31 +158,40 @@ For a plain loop (no timing): Instrumental **on**, no lyrics, style ending in
 `same energy all the way through, seamless loop, starts right on the beat`, Exclude Styles `intro, fade out`. Keep
 songs of one game in the same key and instruments, so they fit together.
 
-### Through Suno's MCP (H-159, only when the user set it up and asks)
+Tell the user what to listen for: no singing or humming, the changes clearly
+audible, about the asked length. Then: download as WAV and tell you the path.
+
+### Through Suno's MCP (H-159, only when the user asks: it spends credits)
 
 Suno's own server stands in the repo's `.mcp.json` (project scope, so only this repository has it – never add it with
 `--scope user`, the user's work projects must not get it; user decision, 30 November 2026) and is approved in
-`.claude/settings.json` (`enabledMcpjsonServers`). The user signs in once with `/mcp` (never ask for the login). This
-Mac reaches it (checked 30 November 2026: it answered „sign in to Suno to use
-this server“, Zscaler lets it through), so no cloud session is needed for it. Find its tools by searching for
-`suno audio-create` – the server may have another name than `suno`. First `account-usage` once: credits, download
-credits left, plan, and whether `controls.advanced` is granted (without it `negative_style`, `vocal_gender` and the
-sliders must be left out – say so). Then:
+`.claude/settings.json` (`enabledMcpjsonServers`). The user signed in on 30 November 2026 (`claude mcp list` shows
+„suno … ✔ Connected“; never ask for the login – when a call says it isn't signed in, the user runs `/mcp` in `claude`
+in a terminal). This Mac reaches it (Zscaler lets api.suno.com through), so no cloud session is needed. A session
+started before the sign-in doesn't see its tools: a new one does, and a read-only question meanwhile goes through
+`claude -p "…" --allowedTools mcp__suno__account-usage`. Find the tools by searching for `suno audio-create` (the
+server may have another name). Their own descriptions are the authority – Suno changes them, so send only what the
+live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, models v6, v6-wild and v6-mini,
+`controls.advanced` granted, 2,500 credits and 20 downloads a month). Then:
 
-- `audio-create` makes two takes for 10 credits: `lyrics`, `style`, `negative_style` (the Exclude Styles), `title`,
-  `model`, `max_mode`, `controls.variety: 0` always – left out, Suno applies Normal and rewrites the style.
-  `audio-wait` waits for them. Send only arguments the live tool lists; Suno changes them.
+- `audio-create` makes two takes for 10 credits: `lyrics`, `style`, `negative_style` (the Exclude Styles),
+  `title`, `model` (say which), `instrumental` for a plain loop, and `controls.variety: 0` always – left out, the
+  model's default (Normal) rewrites the style. `max_mode` only when the user asked for it (see above). Leave
+  `duration` out for a sung song, whose words set its length: by default (`duration_strict`) it cuts a song that
+  runs over, which then ends abruptly without its final chord; where a length matters, send `duration_strict: false`
+  so it is only a target. `audio-wait` waits for the takes.
 - `audio-extensions-create` (`id`, `continue_at` in seconds, the next `lyrics`) for the 10-minute song, then
   `audio-full-song` (free) joins it to what came before.
 - A line sung wrong: `audio-create` with the take in `reference_audio_ids` and a `description` like „In Tidy-Up Time,
-  change „…“ to „…“.“ – nothing else beside it, or Suno makes the whole song again.
+  change „…“ to „…“.“ – no `duration`, `instrumental` or `vocal_gender` beside it, or Suno makes the whole song again.
+- **Check a take for free before anyone listens**: `audio-analysis` (beats, BPM, key, sections) and
+  `audio-lyrics-alignment` (the time of every sung word) tell whether the tempo held and every line was sung; drop a
+  take that fails. Whether they can replace our own measuring (`bun run song`, Whisper) is H-161 – until compared,
+  measure the downloaded file as below.
 - **The user listens in the browser** (suno.com, the library – free); `audio-download` spends one of the month's
   download credits for a song's first download. It answers `requires_credit` first: ask the user, then call again
   with `confirm: true`, and only for the take they chose. Only that downloaded file may be used (terms, see above).
 - Measure, convert and build it in as below, as with a song the user downloaded.
-
-Tell the user what to listen for: no singing or humming, the changes clearly
-audible, about the asked length. Then: download as WAV and tell you the path.
 
 ## 2. Measure
 
