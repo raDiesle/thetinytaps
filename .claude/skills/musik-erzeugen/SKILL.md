@@ -79,8 +79,8 @@ parts change exactly with the brushing steps, a finale on the end screen.
   `src/content/songDrafts.ts`; the five minutes at 128 BPM: chorus, verse, chorus, 8 bars – 5:13 at once).
   Check a take's blocks with `audio-lyrics-alignment` (the chorus's first word each minute) before anyone listens.
   „About“ is enough (user decision, 30 November 2026): a song of about five or ten minutes whose choruses come about
-  each minute is fine – the user chose by ear a take that left one break out and sings „Geschafft!“ at 4:54 over one
-  with even blocks. Drop a take only for lines missing or out of order or a length more than a tenth off; show the
+  each minute is fine – the user first chose by ear a take that left one break out („Geschafft!“ at 4:54) over one
+  with even blocks, and then a woman's take of 5:32 („Geschafft!“ at 5:21) for its voice. Drop a take only for lines missing or out of order or a length more than a tenth off; show the
   user both takes with what the alignment found and let the ear decide, never remake a take only to hit the second.
   Takes made only to compare something (a voice, a style) are made in a language whose song is still missing –
   English first, which players need before the song is published – never again in one already made (user feedback,

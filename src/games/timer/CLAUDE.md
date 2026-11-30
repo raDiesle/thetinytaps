@@ -120,8 +120,8 @@ taken out (user request, November 2026). The pictures:
   „Aufräumzeit“ (Suno, words on /management/lieder/), never the row's length: one block a minute (chorus singing the
   minutes left, verse – in the quick version the chorus again –, instrumental break), then the count from five to one
   and „Geschafft!“. A song runs _about_ five or ten minutes, and its blocks about a minute each: a take is chosen by
-  ear, never remade to hit the second (user decision, 30 November 2026: the German five minutes sing „Geschafft!“ at
-  4:54 and left out one break; `tidyRoom.test.ts` allows a tenth off). A painted children's room
+  ear, never remade to hit the second (user decision, 30 November 2026: the German five minutes, a woman's take since the
+  first one's high voice sounded like a child's, sing „Geschafft!“ at 5:21 of 5:32; `tidyRoom.test.ts` allows a tenth off). A painted children's room
   (Gemini, `bilder/aufraeumlied/`, queued in `tidySongPictures.ts`) with five places along the wall – toy box, ball
   basket, doll's bed, toy garage, bookshelf (`PLACES`) – and four toys each lying on the rug (`FLOOR_SPOTS`). Block i
   tidies place ⌊i · 5 / blocks⌋ (`roomPlan`): its chorus lights the place, in its verse its toys hop one by one in an
