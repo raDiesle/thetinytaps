@@ -108,8 +108,8 @@ parts change exactly with the brushing steps, a finale on the end screen.
   Warmth matters most to small children, vowels sung high lose their sense, and toddlers sing along best from about d'
   to a' – a grown-up's voice in that range, like a parent singing with the child. So the style names it („one warm
   natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child“),
-  Exclude Styles keeps `child vocals` and `auto-tune` out, and the voice's gender is chosen, never left to Suno: Vocal
-  Gender under More Options on suno.com, `vocal_gender` through the MCP – a woman's voice sings in the children's own
+  Exclude Styles keeps `child vocals` and `auto-tune` out, and the voice's gender is chosen, never left to Suno: the draft's `voice` (the Tidy-Up Song: `female`, user decision,
+  30 November 2026), set as Vocal Gender under More Options on suno.com, `vocal_gender` through the MCP – a woman's voice sings in the children's own
   range and is matched best, a man's sings an octave lower (`songDrafts.test.ts`). Once a voice is good, keep it for
   every song and language (a Style Persona, H-157).
 - **Exclude Styles holds 2–4 bare elements** (`choir`, `electric guitar` – never `no choir`): it only shifts the odds,
