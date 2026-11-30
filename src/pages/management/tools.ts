@@ -39,6 +39,13 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
     pages: [
       { to: "/management/video-intro/", emoji: "📖", label: "Intro", about: "das Buch kommt aus dem Regal, 7,5 s", ideas: ["Y-01"] },
       { to: "/management/video-outro/", emoji: "📚", label: "Abspann", about: "das Buch geht zurück, Adresse und QR-Code, 12 s", ideas: ["Y-04", "Y-05"] },
+      {
+        to: "/management/video-aufraeumlied/",
+        emoji: "🧺",
+        label: "Aufräumlied 5 Minuten",
+        about: "das erste ganze Video: Intro, das Zimmer zum deutschen Lied, Pinnwand – mit Untertiteln, Kapiteln und Vorschaubild",
+        ideas: ["Y-09", "Y-36"],
+      },
       { to: "/management/video-zaehne/", emoji: "🪥", label: "Zähne putzen", about: "das ganze Zähneputzen zum Mitputzen aufnehmen", ideas: ["Y-06"] },
       {
         to: "/management/video-haende/",

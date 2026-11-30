@@ -18,6 +18,8 @@ export interface VideoRenderApi {
   seek: (t: number) => Promise<void>;
   /** The video's sound rendered without playing, as a WAV file in base64. */
   sound: () => Promise<string>;
+  /** Files to write beside the video, by their ending (`srt`, `youtube.txt`): what YouTube Studio takes with it. */
+  files?: () => Record<string, string>;
 }
 
 /** Whether the page is opened by `bun run video` to be stepped through (`?render`). */
@@ -170,11 +172,11 @@ export async function renderSound(seconds: number, schedule: Clip["schedule"]): 
 }
 
 /** For `bun run video`: the window is the canvas, and the tool steps through it frame by frame. */
-export function RenderPlay({ seconds, scene, schedule, pictures }: Clip & { pictures: readonly string[] }) {
+export function RenderPlay({ seconds, scene, schedule, pictures, files }: Clip & { pictures: readonly string[]; files?: VideoRenderApi["files"] }) {
   const [t, setT] = useState(0);
-  const clip = useRef({ seconds, schedule, pictures });
+  const clip = useRef({ seconds, schedule, pictures, files });
   useEffect(() => {
-    const { seconds, schedule, pictures } = clip.current;
+    const { seconds, schedule, pictures, files } = clip.current;
     const api: VideoRenderApi = {
       seconds,
       seek: async (second) => {
@@ -188,6 +190,7 @@ export function RenderPlay({ seconds, scene, schedule, pictures }: Clip & { pict
         for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
         return btoa(text);
       },
+      files,
     };
     (window as unknown as { __video?: VideoRenderApi }).__video = api;
   }, []);
