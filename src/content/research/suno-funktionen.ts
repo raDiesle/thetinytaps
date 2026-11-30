@@ -11,7 +11,7 @@ export const sunoFunktionen: Research = {
   method:
     "Am 29. November 2026 selbst gelesen: Sunos Release Notes (September 2025 bis November 2026, wörtlich), die Nutzungsbedingungen (Stand 10. August 2026, gültig seit 3. September 2026, ganz), die Preisseite (während eines Black-Friday-Angebots, die Preise können Angebotspreise sein), die MCP-Seite und die Hilfe-Artikel zu Modellen (v6, Länge, Custom Models), Cover, Personas, Voices, Speech, Sounds, Stems, Replace Section, Crop, Add Vocals, Remaster, MIDI und Audio-Upload. Daneben Suchtreffer von Musik-Blogs, nur wo Suno selbst schweigt (so gekennzeichnet). Nicht gelesen: der Hilfe-Artikel „Voices FAQ“ und „Sharing Custom Models“. Was Suno nicht sagt (Credits von Cover, Replace Section, Sounds; ob Beta-Funktionen kommerziell genutzt werden dürfen), steht hier als offen, nicht geraten.",
   findings: [
-    "Modelle: Es gibt nur noch v6 (ausgewogen), v6-wild (experimenteller) und v6-mini (für alle, auch gratis); alle älteren Modelle sind eingestellt, auch v5.5 – damit auch der Längen-Regler (Duration Slider) vom Juli 2026, den es nur für v5.5 gab.",
+    "Modelle: Es gibt nur noch v6 (ausgewogen), v6-wild (experimenteller) und v6-mini (für alle, auch gratis); alle älteren Modelle sind eingestellt, auch v5.5 – damit auch der Längen-Regler (Duration Slider) vom Juli 2026, den es nur für v5.5 gab. Über den MCP nimmt `audio-create` aber eine Länge (siehe unten).",
     "Länge: Jedes v6-Modell macht bis zu 8 Minuten in einem Durchgang; das 10-Minuten-Aufräumlied braucht also „Extend“ (macht ab einer gewählten Stelle mit neuem Text weiter, „Get Whole Song“ fügt beides zusammen).",
     "Kosten: Ein Durchgang macht zwei Lieder für zusammen 10 Credits; Pro hat 2.500 Credits und 20 Downloads im Monat, Premier 10.000 und 60, Platinum 15.000 und 120. Credits verfallen am Monatsende. Der Engpass sind die Downloads, nicht die Credits.",
     "Kommerzielle Nutzung (Bedingungen ab 3. September 2026): nur für Lieder, die im Abo über einen erlaubten Download heruntergeladen wurden, im Monatskontingent – „You may not commercially exploit Output that has not been downloaded“. Zwei Fassungen des Aufräumlieds in sieben Sprachen sind 14 Downloads, also fast ein ganzer Pro-Monat.",
@@ -23,7 +23,9 @@ export const sunoFunktionen: Research = {
     "Gleiche Stimme in allen Liedern: Personas (speichern Stimme und Stil eines Liedes für neue) sind in „Voices“ aufgegangen und dort als „Style Personas“ noch da. „Voices“ selbst ist nur die eigene Stimme (ab 18, mit vorgelesenem Prüfsatz; „You agree that you can only create a Voice Model resembling your own voice“) – Tapsis Stimme von ElevenLabs kann darum nicht singen.",
     "Custom Models (Pro und höher, seit v5.5, jetzt auf v6): ein eigenes Modell aus mindestens 6 eigenen Liedern, das ihren Stil trifft – passend zum Lied-Baukasten, sobald es sechs gute Mitsing-Lieder gibt.",
     "MIDI (Pro/Premier, am Computer): Eine .mid-Datei gibt in Create das Gerüst vor („Your MIDI shapes the bones of the song“) – eine Melodie, einmal geschrieben, könnte so in jeder Sprache gleich bleiben. Studio (Premier) exportiert Stems auch als MIDI.",
-    "Suno MCP (seit 28. Oktober 2026, alle Pläne, ohne API-Schlüssel, Anmeldung mit dem Suno-Konto): Claude Code kann Lieder erstellen, Cover, Mashups und Extends machen und eigene Aufnahmen hochladen; die Lieder landen in der Bibliothek und kosten die Credits des Abos. Herunterladen steht nicht auf der Seite – das bleibt der Download im Abo.",
+    "Suno MCP (seit 28. Oktober 2026, alle Pläne, ohne API-Schlüssel, Anmeldung mit dem Suno-Konto): Claude Code kann Lieder erstellen, Cover, Mashups und Extends machen und eigene Aufnahmen hochladen; die Lieder landen in der Bibliothek und kosten die Credits des Abos. Herunterladen geht mit `audio-download` und kostet beim ersten Mal einen der Downloads im Abo.",
+    "Sunos MCP von innen (am 30. November 2026 angemeldet, die Beschreibungen seiner 70 Werkzeuge selbst gelesen): `audio-create` nimmt eine Länge von 15 bis 360 Sekunden als Ziel, das ein zu langes Lied standardmäßig hart abschneidet – dann ohne Schlussakkord; Variety von 0 (Off, der Stil wie geschrieben) bis 4, weggelassen gilt die Voreinstellung des Modells, Normal, die den Stil umschreibt; Max Mode nur, wenn der Nutzer ihn ausdrücklich verlangt (Regel des Werkzeugs selbst). Kostenlos sind `audio-analysis` (Takte, BPM, Tonart, Abschnitte) und `audio-lyrics-alignment` (die Zeit jedes gesungenen Worts) – sie könnten einen Take vor dem Anhören prüfen und unser Messen ergänzen (H-161). Das Konto: Pro (jährlich), v6, v6-wild und v6-mini, die erweiterten Regler freigeschaltet.",
+    "Variety (gemessene Anleitung eines anderen Projekts, bitwize-music-studio, CC0): Auf jeder Stufe außer Off schreibt Suno das Feld „Style of Music“ um, bevor das Modell es sieht; Exclude Styles wirkt nur als Neigung und am besten mit 2–4 Begriffen ohne „no“, und ein „no …“ im Stil-Feld überliest v6.",
     "Weitere: Speech (Beta, alle Pläne) spricht ein Skript mit oder ohne Musik darunter; Visuals macht aus einem Lied ein Video oder Lyrics-Video; Add Vocals legt Gesang auf ein eigenes Instrumental (Beta); Remaster macht kleine Klangvarianten; Audio-Upload bis 30 Minuten im Abo; Studio 2.0 (Premier) ist eine ganze Musik-Werkstatt mit MIDI und Synthesizer.",
   ],
   topics: [],
@@ -47,15 +49,19 @@ export const sunoFunktionen: Research = {
     },
     {
       title: "Den Längen-Regler nutzen",
-      why: "Gab es nur für v5.5, und v5.5 ist eingestellt; die Länge kommt aus den Strophen und aus Extend.",
+      why: "Auf suno.com gab es ihn nur für v5.5. Über den MCP nimmt `audio-create` zwar 15–360 Sekunden, schneidet ein zu langes Lied aber standardmäßig ohne Schlussakkord ab; bei gesungenen Liedern kommt die Länge darum aus den Strophen und aus Extend.",
     },
   ],
-  ideas: ["H-155", "H-156", "H-157", "H-158", "H-159", "H-160", "H-119", "H-140"],
+  ideas: ["H-155", "H-156", "H-157", "H-158", "H-159", "H-160", "H-161", "H-119", "H-140"],
   sources: [
     { label: "Suno: Release Notes", url: "https://suno.com/release-notes" },
     { label: "Suno: Terms of Service (gültig seit 3. September 2026)", url: "https://suno.com/terms" },
     { label: "Suno: Preise (Black-Friday-Angebot, 29. November 2026)", url: "https://suno.com/pricing" },
     { label: "Suno: MCP", url: "https://suno.com/mcp" },
+    {
+      label: "bitwize-music-studio: Suno MCP, gemessen (CC0)",
+      url: "https://github.com/bitwize-music-studio/claude-ai-music-skills/blob/main/reference/suno/mcp-api-mapping.md",
+    },
     { label: "Suno Hilfe: Modelle (v6)", url: "https://help.suno.com/en/categories/2828161" },
     { label: "Suno Hilfe: v6 FAQ", url: "https://help.suno.com/en/articles/13924481" },
     { label: "Suno Hilfe: Wie lang wird mein Lied?", url: "https://help.suno.com/en/articles/13924929" },
