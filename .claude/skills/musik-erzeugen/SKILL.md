@@ -8,7 +8,7 @@ description: Background music for a Little Steps to Grow game made with Suno –
 Suno has no API key we use: **the user makes the song on suno.com**, Claude writes
 what to type there and builds the downloaded file into the game. Never ask for the
 user's Suno login. (Suno has an MCP since October 2026 that lets a Claude session make takes with the user's own
-sign-in, idea H-159 – only once the user sets it up and asks; it spends credits.)
+sign-in, idea H-159 – only once the user sets it up and asks; it spends credits. See „Through Suno's MCP“ below.)
 
 Reference: Zähne putzen (`src/games/teeth/music.ts`, `musik/`) – a song whose
 parts change exactly with the brushing steps, a finale on the end screen.
@@ -84,6 +84,19 @@ parts change exactly with the brushing steps, a finale on the end screen.
   again there, or Suno's release notes, before relying on a feature): only v6, v6-wild and v6-mini, up to 8 minutes a
   take; v5.5 and its length slider are gone. A take is two songs for 10 credits; Pro has 2,500 credits but only 20
   downloads a month, so downloads, not credits, are what runs out – plan a song's versions and languages against them.
+  Open question: a measured guide (bitwize-music-studio's `mcp-api-mapping.md`, November 2026) says v6 still takes a
+  Duration (15–360 s, a hard cut) under More Options and through the MCP – check it in Suno itself before relying on
+  it, and correct this skill and the study whichever way it comes out.
+- **Every take is made with Variety „Off“** (Advanced Mode → More Options): on any other step, the default „Normal“
+  on v6 and v6-mini included, Suno rewrites the Style of Music before the model sees it, so the asked tempo, key and
+  instruments may never arrive. Tell the user in the steps, and send it through the MCP as `controls.variety: 0`.
+  **Max Mode on** for a song over about 2 minutes and for every Cover (it costs twice the credits, which we have
+  plenty of; downloads are what runs out).
+- **Exclude Styles holds 2–4 bare elements** (`choir`, `electric guitar` – never `no choir`): it only shifts the odds,
+  and a long list dilutes it. Pick what Suno really adds unasked or what would break the game (singing in an
+  instrumental, choirs, tempo changes in a timed song). **Never write „no …“ in the Style of Music**: v6 ignores it,
+  and a „no drums“ there may even ask for drums; what must stay out goes into Exclude Styles, everything else by not
+  naming it. (Both from the measured guide above; `songDrafts.test.ts` checks the drafts.)
 - **Only a song downloaded on a paid plan may be used** in the app or a video: Suno's terms (from 3 September 2026)
   allow commercial use only of output „downloaded by you“ within the plan's monthly downloads, never of a free-plan
   song. Remind the user once. Beta features (Cover, Sounds, Add Vocals, Speech) are not excluded by the terms but not
@@ -99,7 +112,8 @@ parts change exactly with the brushing steps, a finale on the end screen.
 Ask what the music is for (steps with fixed times, or just a loop) and adapt
 tempo, number of parts and instruments. Template for a timed game (Zähne putzen):
 
-**Create → Custom**, Instrumental **off**.
+**Create → Custom** (Advanced), Instrumental **off**; under More Options Variety **Off**, Max Mode **on** for over
+2 minutes.
 
 Lyrics:
 
@@ -128,20 +142,43 @@ Lyrics:
 Style of Music:
 
 ```text
-cheerful children's instrumental, 112 BPM, C major, steady bouncy beat, seven clearly different 8-bar sections, ukulele, glockenspiel, marimba, whistling flute, toy piano, light hand claps, bright and happy, no vocals, no intro, no fade out, about 2 minutes
+cheerful children's instrumental, 112 BPM, C major, steady bouncy beat, seven clearly different 8-bar sections, ukulele, glockenspiel, marimba, whistling flute, toy piano, light hand claps, bright and happy, starts right on the beat, ends on a clear final chord, about 2 minutes
 ```
 
 Exclude Styles (if the field is there):
 
 ```text
-vocals, singing, voice, choir, humming, rap, heavy drums, electric guitar, distortion, sad, tempo changes
+vocals, humming, choir, tempo changes
 ```
 
 Title: a short name for the game's song.
 
 For a plain loop (no timing): Instrumental **on**, no lyrics, style ending in
-`same energy all the way through, seamless loop, no intro, no fade out`. Keep songs
-of one game in the same key and instruments, so they fit together.
+`same energy all the way through, seamless loop, starts right on the beat`, Exclude Styles `intro, fade out`. Keep
+songs of one game in the same key and instruments, so they fit together.
+
+### Through Suno's MCP (H-159, only when the user set it up and asks)
+
+Suno's own server stands in the repo's `.mcp.json` (project scope, so only this repository has it – never add it with
+`--scope user`, the user's work projects must not get it; user decision, 30 November 2026) and is approved in
+`.claude/settings.json` (`enabledMcpjsonServers`). The user signs in once with `/mcp` (never ask for the login). This
+Mac reaches it (checked 30 November 2026: it answered „sign in to Suno to use
+this server“, Zscaler lets it through), so no cloud session is needed for it. Find its tools by searching for
+`suno audio-create` – the server may have another name than `suno`. First `account-usage` once: credits, download
+credits left, plan, and whether `controls.advanced` is granted (without it `negative_style`, `vocal_gender` and the
+sliders must be left out – say so). Then:
+
+- `audio-create` makes two takes for 10 credits: `lyrics`, `style`, `negative_style` (the Exclude Styles), `title`,
+  `model`, `max_mode`, `controls.variety: 0` always – left out, Suno applies Normal and rewrites the style.
+  `audio-wait` waits for them. Send only arguments the live tool lists; Suno changes them.
+- `audio-extensions-create` (`id`, `continue_at` in seconds, the next `lyrics`) for the 10-minute song, then
+  `audio-full-song` (free) joins it to what came before.
+- A line sung wrong: `audio-create` with the take in `reference_audio_ids` and a `description` like „In Tidy-Up Time,
+  change „…“ to „…“.“ – nothing else beside it, or Suno makes the whole song again.
+- **The user listens in the browser** (suno.com, the library – free); `audio-download` spends one of the month's
+  download credits for a song's first download. It answers `requires_credit` first: ask the user, then call again
+  with `confirm: true`, and only for the take they chose. Only that downloaded file may be used (terms, see above).
+- Measure, convert and build it in as below, as with a song the user downloaded.
 
 Tell the user what to listen for: no singing or humming, the changes clearly
 audible, about the asked length. Then: download as WAV and tell you the path.

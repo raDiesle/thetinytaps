@@ -123,7 +123,7 @@ export const SONG_DRAFTS: SongDraft[] = [
         bpm: 128,
         style:
           "upbeat children's sing-along, 128 BPM, steady driving beat, C major, one warm friendly lead voice, ukulele, glockenspiel, marimba, hand claps, toy piano, bouncy bass, playful like a fun race, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a sung count from five to one and a big happy final chord, about 5 minutes",
-        exclude: "rap, heavy drums, electric guitar, distortion, dubstep, choir, sad, scary, tempo changes, long intro, fade out",
+        exclude: "choir, rap, electric guitar, tempo changes",
         names: { en: "Tidy-Up Time (5 minutes)", de: "Aufräumzeit (5 Minuten)" },
         words: {
           en: {
@@ -178,7 +178,7 @@ export const SONG_DRAFTS: SongDraft[] = [
         bpm: 96,
         style:
           "gentle children's song, 96 BPM, calm steady pulse, F major, one soft warm lead voice, fingerpicked acoustic guitar, marimba, soft glockenspiel, light shaker, cozy and reassuring, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a soft count from five to one and a warm final chord, about 10 minutes",
-        exclude: "rap, loud drums, electric guitar, distortion, fast tempo, choir, sad, scary, tempo changes, long intro, fade out",
+        exclude: "choir, loud drums, electric guitar, tempo changes",
         names: { en: "Tidy-Up Time (10 minutes)", de: "Aufräumzeit (10 Minuten)" },
         words: {
           en: {
@@ -275,6 +275,7 @@ export const SONG_GUIDE: GuideSection[] = [
       "Eine Länge auf die Sekunde lässt sich nicht bestellen (den Längen-Regler gab es nur für v5.5, das Suno eingestellt hat), und gesungene Lieder halten keine Takte ein. Darum folgt der Timer dem Lied: die Strophen werden gemessen (`bun run song:verses`), ein Lied von 5:07 ist ein Timer von 5:07.",
       "Nur mit Pro oder Premier: Herunterladen geht nur im Abo, und nur dann darf das Lied auch auf YouTube (Recherche „YouTube: Was dürfen wir zeigen?“). Ein Lied aus dem Gratis-Plan wird durch ein späteres Abo nicht nutzbar.",
       "Create → Custom, „Instrumental“ aus. Die Blöcke unten einfügen: Lyrics, Style of Music, Exclude Styles, Title. Jede Fassung und jede Sprache ist ein eigenes Lied.",
+      "Unter „More Options“ Variety auf Off stellen – auf jeder anderen Stufe, auch dem voreingestellten „Normal“, schreibt Suno den Style of Music um, und Tempo, Tonart und Instrumente kommen womöglich nie an – und Max Mode an (Lieder über 2 Minuten; kostet doppelt so viele Credits, von denen genug da sind). Exclude Styles hält nur wenige Begriffe ohne „no“, und im Style of Music steht kein „no …“: v6 überliest es (gemessene Anleitung von bitwize-music-studio, November 2026).",
       "Mehrere Takes erzeugen und anhören: Wird jede Minute deutlich gesungen? Hält das Tempo? Kommt am Ende Fünf bis Eins und ein Schlussakkord? Ist es ungefähr 5 bzw. 10 Minuten lang? Zu kurz → „Extend“ ab dem letzten Refrain; zu lang → „Crop“.",
       "Ist nur eine Zeile oder eine Minute falsch gesungen, nicht das ganze Lied neu machen: „Replace Section“ singt den markierten Abschnitt mit geändertem Text neu, „Crop“ schneidet ein zu langes Ende ab. Was Suno sonst noch kann (Cover, Stems, Style Persona, MCP), steht in der Recherche „Suno: Was kann es heute?“ auf /management/recherchen/.",
       "Die beste als WAV herunterladen und einer neuen Claude-Session mit /musik-erzeugen den Pfad geben: Sie misst das Lied und baut es in den Timer ein.",

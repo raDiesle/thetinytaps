@@ -15,6 +15,18 @@ test("every song draft has unique ids, real ideas and a tempo in its style", () 
   for (const { version, name } of VERSIONS) expect(version.style, name).toContain(`${version.bpm} BPM`);
 });
 
+// Exclude Styles only shifts the odds and a long list dilutes it, and v6 ignores a „no …“ in the Style of Music
+// (or even asks for the thing named): a few bare elements there, nothing negated in the style (`/musik-erzeugen`).
+test("Exclude Styles holds 2–4 bare elements and the style negates nothing", () => {
+  for (const { version, name } of VERSIONS) {
+    const excluded = version.exclude.split(",").map((item) => item.trim());
+    expect(excluded.length, name).toBeGreaterThanOrEqual(2);
+    expect(excluded.length, name).toBeLessThanOrEqual(4);
+    for (const item of excluded) expect(item, name).not.toMatch(/^(no|without|non)\b/i);
+    expect(version.style, name).not.toMatch(/\b(no|without)\s/i);
+  }
+});
+
 // Every minute is a block whose chorus sings the minutes left, counting down to one, in every language.
 test("each version sings one block per minute, the minutes left counting down to one", () => {
   for (const { version, name } of VERSIONS) {
