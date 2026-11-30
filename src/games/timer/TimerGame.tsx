@@ -2,10 +2,12 @@ import { useState } from "react";
 import { GameShell } from "@/components/GameShell";
 import { Choice } from "@/components/SettingControls";
 import { useGameSettings } from "@/lib/common";
-import { useT } from "@/lib/language";
+import { useAppLanguage, useT } from "@/lib/language";
 import { TimerCardArt } from "./cardArt";
-import { isTurns, PICTURES, SWAP_NOTE, TIMER_TITLE } from "./content";
+import { isSong, isTurns, PICTURES, songVersion, SWAP_NOTE, TIMER_TITLE } from "./content";
 import { TURNS_GROUP } from "./playersNames";
+import { loadTidySong } from "./tidySong";
+import { TIDY_SONG_GROUP } from "./tidySongNames";
 import { OwnTimeSheet } from "./OwnTimeSheet";
 import { DEFAULT_TIMER_SETTINGS, TIMER_SECONDS, TIMER_SETTINGS_KEY, type TimerPicture } from "./settings";
 import { lengthWords, type OwnTime } from "./time";
@@ -25,6 +27,7 @@ let visitLength = { seconds: DEFAULT_TIMER_SETTINGS.seconds, useOwn: DEFAULT_TIM
 
 export function TimerGame() {
   const t = useT();
+  const language = useAppLanguage().id;
   const [settings, update] = useGameSettings(TIMER_SETTINGS_KEY, DEFAULT_TIMER_SETTINGS);
   const [sheet, setSheet] = useState(false);
   const [length, setLength] = useState(visitLength);
@@ -34,13 +37,14 @@ export function TimerGame() {
   };
   // Each card is its picture as it looks at the end, with no words on it (user request, November 2026); its name, and
   // for „Abwechseln“ the line saying it goes on and on, are only read out and its tooltip. „Abwechseln“ is a category
-  // of its own, named on its frame after all the pictures, which share a frame with no name (user request, November 2026).
+  // of its own, named on its frame after all the pictures, which share a frame with no name (user request, November 2026);
+  // the Tidy-Up Song's two cards are one too, „Aufräumlied“, at the very front (H-119).
   const modes = PICTURES.map((p) => ({
     id: p.id,
     emoji: p.emoji,
     title: t(p.name),
     note: isTurns(p.id) ? t(SWAP_NOTE) : undefined,
-    kind: isTurns(p.id) ? t(TURNS_GROUP) : undefined,
+    kind: isSong(p.id) ? t(TIDY_SONG_GROUP) : isTurns(p.id) ? t(TURNS_GROUP) : undefined,
     art: <TimerCardArt picture={p.id} kids={settings.kids} players={settings.players} />,
   }));
   // A picture kept from before may since have been taken out („Eimer“, „Kuchen“): then the first one is marked.
@@ -67,6 +71,11 @@ export function TimerGame() {
       // A tool for the day like the Belohnungstafel: it counts no play time and still runs when play time is over.
       tool
       modes={modes}
+      // The Tidy-Up Song's song starts loading as the finger lands on its card, so the run rarely waits for it.
+      prepare={(id) => {
+        const p = PICTURES.find((p) => p.id === id)?.id;
+        return p && isSong(p) ? loadTidySong(songVersion(p), language) : Promise.resolve();
+      }}
       mode={picture}
       onMode={(picture) => update({ picture: picture as TimerPicture })}
       levelInHead

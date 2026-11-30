@@ -365,6 +365,26 @@ export const SCENARIOS: Scenario[] = [
   { name: "flaeschchen", path: "/flaeschchen/", parts: [{ label: "Inhalt, dann Geschichte blättern", before: [{ wait: 1500 }], ms: 8000, tap: TAPS }] },
   { name: "grosses-bett", path: "/grosses-bett/", parts: [{ label: "Inhalt, dann Geschichte blättern", before: [{ wait: 1500 }], ms: 8000, tap: TAPS }] },
   { name: "belohnungstafel", path: "/belohnungstafel/", parts: [{ label: "Sterne kleben", before: [START, { wait: 1500 }], ms: 6000, tap: TAPS }] },
+  // The Tidy-Up Song (H-119): the toys hopping one by one into their places and the place's light, quick and calm. The
+  // built site has neither card until Gemini's room and the song are made (`content.ts`), so the tap is optional there:
+  // until then these stretches measure the start screen.
+  ...(
+    [
+      ["aufraeumlied-schnell", "Aufräumlied, schnell"],
+      ["aufraeumlied-ruhig", "Aufräumlied, ruhig"],
+    ] as const
+  ).map(([name, title]) => ({
+    name: `timer-${name}`,
+    path: "/timer/",
+    parts: [
+      {
+        label: "Läuft",
+        before: [{ tap: `.mode-card[title^="${title}"]`, optional: true }, { wait: 1500 }],
+        ms: 8000,
+        tap: { selector: ".tm-play", every: 1500 },
+      },
+    ],
+  })),
   // The timer's pictures in their order on its start screen, each running for a while with a tap now and then (the
   // twinkling, the flame, what is left lighting up), the moon setting and the sun rising, the pizza's slices
   // lifted off, the ladybug crawling round the red disc, the alarm clock's digits ticking, the toy crane carrying toys

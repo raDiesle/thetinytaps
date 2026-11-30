@@ -227,6 +227,13 @@ ffmpeg -i Song.wav -af "loudnorm=I=-16:TP=-1.5:LRA=11" -ar 44100 -c:a libmp3lame
   or that a game runs along (Zähneputzen-Lied) keep 128 kbit/s stereo.
 - `musik/README.md` in the game folder: file, source (Suno, date), terms. Commit the
   MP3, never the WAV.
+- **The Timer's Tidy-Up Song „Aufräumzeit“** (H-119): one file per version and language,
+  `src/games/timer/musik/musik-aufraeumzeit-<5|10>-<language>.mp3` (128 kbit/s stereo, it is sung), and beside each a
+  `.json` of the same name measured from it, which the picture follows (`MeasuredSong` in `src/games/timer/tidySongFiles.ts`):
+  `{ "blocks": [{ "chorus": s, "verse": s, "break": s }, …], "countdown": s, "done": s, "lufs": n }` – one block a
+  minute (5 or 10), each with where its chorus, its verse and its instrumental break begin, then where the count from
+  five begins and where „Geschafft!“ is sung, all in seconds of the file, and the file's integrated loudness.
+  `tidyRoom.test.ts` checks the format. Once the English pair is there and the room is painted, the cards are published.
 
 ## 4. Play it in the game
 

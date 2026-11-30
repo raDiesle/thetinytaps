@@ -3647,3 +3647,119 @@
   font-size: 0.85rem;
   opacity: 0.75;
 }
+
+/* The Tidy-Up Song (H-119 with H-135, tidyRoom.tsx): a painted children's room tidied place by place along the song.
+   Every moving part is a layer on keyframes written for the run (`RoomKeyframes`): the toys hop (`.tm-hop`, the next
+   one wiggling a second at a time), each place's warm light and the light on the free floor fade, the box's lid shuts
+   and the doll's bed's blanket is pulled up. At the end each stands where it landed. */
+.tm-room-place > img,
+.tm-room-front img,
+.tm-room-toy img,
+.tm-room-lid > img,
+.tm-room-blanket img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.tm-room-stand-in,
+.tm-room-stand-in > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A place's front seen through a still window over the toys in it, so they sit inside it. */
+.tm-room-front {
+  overflow: hidden;
+}
+
+.tm-room-front > div {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.tm-room-front > div > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The calm ten minutes lie in the evening's light: a still veil over the room, under the places' lights. */
+.tm-room-evening {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(48 40 110 / 0.3), rgb(90 50 40 / 0.2));
+  pointer-events: none;
+}
+
+/* The light of the place whose turn it is, and the light on the floor as it comes free. */
+.tm-room-light,
+.tm-room-floor,
+.tm-room-blanket-in {
+  will-change: opacity;
+  animation: var(--tm-anim) var(--tm-ms) linear both;
+}
+
+.tm-room-light {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 226 140 / 0.85), rgb(255 205 110 / 0.4) 60%, transparent);
+}
+
+.tm-room-floor {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 244 200 / 0.75), rgb(255 230 160 / 0.3) 65%, transparent);
+}
+
+/* The box's lid, hinged at its left end; the blanket, pulled up from the bed's foot. */
+.tm-room-lid,
+.tm-room-blanket-pull {
+  will-change: transform;
+  animation: var(--tm-anim) var(--tm-ms) linear both;
+}
+
+.tm-room-lid {
+  transform-origin: 50% 0%;
+}
+
+.tm-room-blanket-in,
+.tm-room-blanket-pull {
+  position: absolute;
+  inset: 0;
+}
+
+.tm-room-blanket-pull {
+  transform-origin: 50% 100%;
+}
+
+.tm-room-blanket-pull > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tm-done .tm-room-light,
+.tm-done .tm-room-floor,
+.tm-done .tm-room-blanket-in,
+.tm-done .tm-room-lid,
+.tm-done .tm-room-blanket-pull {
+  animation: none;
+}
+
+.tm-done .tm-room-light {
+  opacity: 0.35;
+}
+
+.tm-done .tm-room-floor,
+.tm-done .tm-room-blanket-in {
+  opacity: 1;
+}
+
+.tm-done .tm-room-lid,
+.tm-done .tm-room-blanket-pull {
+  transform: none;
+}

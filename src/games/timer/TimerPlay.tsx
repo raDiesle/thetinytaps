@@ -42,7 +42,7 @@ import { JarScene, jarPlan, MAX_MARBLES } from "./jar";
 import { FINAL_NOTES, FinalLight, finalMs, TimeBar, TimeBarChoice, TimeUp } from "./bar";
 import { CaterpillarScene } from "./caterpillar";
 import { ClockScene } from "./clock";
-import { isTurns, nextPicture, OTHER_TIME, PICTURES, tomorrowAt } from "./content";
+import { isSong, isTurns, nextPicture, OTHER_TIME, PICTURES, songVersion, tomorrowAt } from "./content";
 import { TimerCardArt } from "./cardArt";
 import { DiscScene } from "./disc";
 import { FlowerScene } from "./flower";
@@ -50,11 +50,14 @@ import { appleTimes, ladybugLaps, MAX_APPLES, pieceMoments, soonMs } from "./pie
 import { PauseControls, RunClockProvider, usePausableClock, useRunClock } from "./pause";
 import { PizzaScene, SLICES } from "./pizza";
 import { CandleBackdrop, candlePlan, Candles, Hourglass, SandBackdrop } from "./scenes";
-import type { Players, TimeShown, TimerPicture, TimerSettings, TurnCount } from "./settings";
+import type { Players, SongPicture, TimeShown, TimerPicture, TimerSettings, TurnCount } from "./settings";
 import { noteRoom, TimeShownChoice, TimeShownNote } from "./shown";
 import { SunsetScene } from "./sunset";
 import { SwapRun } from "./SwapPlay";
 import { MAX_TOYS, TidyScene, tidyTimes } from "./tidy";
+import { roomPlan, TidyRoomScene } from "./tidyRoom";
+import { measuredTimeline, plannedTimeline, type SongTimeline, type SongVersion, useTidySong, waitForTidySong } from "./tidySong";
+import { tidySong } from "./tidySongFiles";
 import { clockOn, digits, ownTimeMs } from "./time";
 import { PICTURE_LINES, SOON_LINE, type TimedPicture, timerLoad, timerSay } from "./voice";
 
@@ -152,6 +155,9 @@ function TimerStart({
   const [minutes] = useState(() => planMs(settings, 0));
   const until = settings.useOwn && settings.own?.kind === "until" ? settings.own.at : undefined;
 
+  // The Tidy-Up Song (H-119) runs as long as its song, whatever time is set.
+  if (isSong(settings.picture))
+    return <SongStart picture={settings.picture} settings={settings} onAgain={onAgain} onPicture={onPicture} onShown={onShown} onBar={onBar} />;
   if (total === "past" && until) {
     return (
       <div className="tm-play tm-asking">
@@ -210,6 +216,72 @@ function TimerStart({
       total={ms}
       set={set}
       until={until}
+      shown={settings.timeNote}
+      onShown={onShown}
+      bar={settings.bar}
+      onBar={onBar}
+      onAgain={onAgain}
+      onPicture={onPicture}
+    />
+  );
+}
+
+/** What a run of the Tidy-Up Song needs of its song: the version, where its parts lie, and the decoded song if it plays. */
+interface SongRun {
+  version: SongVersion;
+  timeline: SongTimeline;
+  /** The decoded song, or null while it is not made (or `?sekunden=` shortens the run): then the picture runs alone. */
+  buffer: AudioBuffer | null;
+  /** Its measured loudness, which sets its volume. */
+  lufs?: number;
+}
+
+/**
+ * A run of the Tidy-Up Song (H-119): it waits for its song first – the paw track shows while it comes, never longer
+ * than SOUND_WAIT_MS – so the song starts with the picture and is never switched in while it moves. It lasts until the
+ * song sings „Geschafft!“, or five or ten minutes while the song is not made; `?sekunden=` shortens it, then silent.
+ */
+function SongStart({
+  picture,
+  settings,
+  onAgain,
+  onPicture,
+  onShown,
+  onBar,
+}: {
+  picture: SongPicture;
+  settings: TimerSettings;
+  onAgain: () => void;
+  onPicture: (picture: TimerPicture) => void;
+  onShown: (shown: TimeShown) => void;
+  onBar: (bar: boolean) => void;
+}) {
+  const language = useAppLanguage().id;
+  const version = songVersion(picture);
+  const [dev] = useState(() => devMs());
+  const [song] = useState(() => (dev ? null : tidySong(version, language)));
+  const [buffer, setBuffer] = useState<AudioBuffer | null | undefined>(song ? undefined : null);
+  useEffect(() => {
+    if (!song) return;
+    let on = true;
+    waitForTidySong(version, language).then((b) => on && setBuffer(b));
+    return () => {
+      on = false;
+    };
+  }, [song, version, language]);
+  const run = useMemo((): SongRun | null => {
+    if (buffer === undefined) return null;
+    if (buffer && song) return { version, timeline: measuredTimeline(song.measured), buffer, lufs: song.measured.lufs };
+    const total = dev || version * 60_000;
+    return { version, timeline: plannedTimeline(version, total), buffer: null };
+  }, [buffer, song, version, dev]);
+  if (!run) return <div className="tm-play" />;
+  return (
+    <TimerRun
+      picture={picture}
+      total={run.timeline.done}
+      set={run.timeline.done}
+      song={run}
       shown={settings.timeNote}
       onShown={onShown}
       bar={settings.bar}
@@ -290,6 +362,7 @@ function TimerRun({
   onBar,
   onAgain,
   onPicture,
+  song,
 }: {
   picture: TimedPicture;
   /** How long it runs, in ms. */
@@ -306,6 +379,8 @@ function TimerRun({
   onBar: (bar: boolean) => void;
   onAgain: () => void;
   onPicture: (picture: TimerPicture) => void;
+  /** The Tidy-Up Song's song and parts (H-119), for its two pictures. */
+  song?: SongRun;
 }) {
   const t = useT();
   // The run's own clock: real time less every pause (`pause.tsx`), so a phone put to sleep in between still ends when
@@ -328,6 +403,11 @@ function TimerRun({
   const { effects, ripple, glow } = useTapFeedback();
   useWakeLock(phase === "running" && !paused);
   useEffect(() => loadRecordings(["cheer"]), []);
+  // While the Tidy-Up Song plays, it is what is heard: it sings the start, the minutes left, the count and „Geschafft!“,
+  // so no line, bell, rising note or cheer is said or played over it.
+  const sings = song?.buffer != null;
+  const elapsed = useCallback(() => now() - (endsAt - total), [now, endsAt, total]);
+  useTidySong(song?.buffer ?? null, song?.lufs, phase !== "running" ? "done" : paused ? "paused" : "running", elapsed);
 
   // The voice (H-72): where the picture goes as it starts – once the page lies still, as `say` waits for that – the
   // bell's „Gleich ist es so weit!“ and what is there at the end, queued so no line cuts another off. Silent until
@@ -336,9 +416,10 @@ function TimerRun({
   const lines = PICTURE_LINES[picture];
   const say = useCallback((line: Texts, queue = false) => timerSay(line, language, queue), [language]);
   useEffect(() => {
+    if (sings) return;
     timerLoad([lines.start, SOON_LINE, lines.end], language);
     say(lines.start);
-  }, [lines, language, say]);
+  }, [lines, language, say, sings]);
   useEffect(() => hush, []);
 
   // Piece by piece (H-45): many apples landing in the cart, the pizza's slices – each with its plop or its munch.
@@ -381,8 +462,13 @@ function TimerRun({
         .sort((a, b) => a - b);
     // The ladybug leaves a dot as it is back at the top (H-67).
     if (picture === "disc") return pieceMoments(total, ladybugLaps(set).dots);
+    // The Tidy-Up Song (H-119): each toy landing in its place.
+    if (song)
+      return roomPlan(song.version, song.timeline)
+        .toys.map((toy) => toy.land)
+        .sort((a, b) => a - b);
     return [];
-  }, [picture, total, set]);
+  }, [picture, total, set, song]);
   const nextMoment = useRef(0);
   const soonRang = useRef(false);
   const finalOn = useRef(false);
@@ -409,8 +495,10 @@ function TimerRun({
       if (at >= soonAt && !soonRang.current) {
         soonRang.current = true;
         setSoon(true);
-        playDing();
-        say(SOON_LINE, true);
+        if (!sings) {
+          playDing();
+          say(SOON_LINE, true);
+        }
       }
       if (at >= finalAt && !finalOn.current) {
         finalOn.current = true;
@@ -433,6 +521,7 @@ function TimerRun({
           // A floor passed: a soft plink, the same each floor; arriving at the top: the lift's ding.
           else if (picture === "jump") arrived ? playDing() : playPlink(2);
           else if (picture === "disc" || picture === "jar") playPlink(nextMoment.current);
+          else if (song) playPlop();
           else playDing();
         }
       }
@@ -451,12 +540,12 @@ function TimerRun({
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [phase, paused, now, endsAt, total, picture, moments, soonAt, finalAt, say, set]);
+  }, [phase, paused, now, endsAt, total, picture, moments, soonAt, finalAt, say, set, sings, song]);
 
   // The last seconds rise note by note, softly, the last one a second before the end, so the end's own sound follows.
   // A pause drops the notes still waiting, and going on sets the rest again from the run's clock.
   useEffect(() => {
-    if (!final || paused) return;
+    if (!final || paused || sings) return;
     const notes = Math.min(FINAL_NOTES, Math.floor(lastMs / 1000));
     const waiting: ReturnType<typeof later>[] = [];
     for (let k = notes; k >= 1; k--) {
@@ -464,7 +553,7 @@ function TimerRun({
       if (wait >= 0) waiting.push(later(() => playChimeNote(notes - k + 2), wait));
     }
     return () => waiting.forEach(clearTimeout);
-  }, [final, paused, now, endsAt, lastMs, later]);
+  }, [final, paused, now, endsAt, lastMs, later, sings]);
 
   useEffect(() => {
     if (phase === "blow") {
@@ -475,6 +564,8 @@ function TimerRun({
       return () => clearTimeout(timer);
     }
     if (phase === "done") {
+      // The song sings „Geschafft!“ and rings out: nothing else then.
+      if (sings) return;
       if (picture === "apple") playPlop();
       else if (picture === "caterpillar") playTwinkle();
       else if (picture === "sand" || picture === "disc") playChime();
@@ -487,6 +578,7 @@ function TimerRun({
       else if (picture === "tunnel") playTwinkle();
       else if (picture === "jump") playTwinkle();
       else if (picture === "jar") playChime();
+      else if (song) playChime();
       say(lines.end, true);
       // The time is up, plain to see and hear (user feedback, November 2026): children cheer, the picture
       // lights up warmly, then the friendly tune – and the trophy with the end's buttons, nothing rising (user decision).
@@ -497,7 +589,7 @@ function TimerRun({
         clearTimeout(tune);
       };
     }
-  }, [phase, picture, say, lines]);
+  }, [phase, picture, say, lines, sings, song]);
 
   /**
    * A tap or a key: twinkling sand, the flame flaring, a munch – and what is still left lights up softly
@@ -567,7 +659,7 @@ function TimerRun({
         aria-label={name ? t(name) : undefined}
       >
         <div className={`tm-stage tm-${phase}${far ? " tm-far" : ""}`} style={stageStyle(total)}>
-          <SceneParts picture={picture} phase={phase} total={total} set={set} poke={poke} startedAt={endsAt - total} />
+          <SceneParts picture={picture} phase={phase} total={total} set={set} poke={poke} startedAt={endsAt - total} timeline={song?.timeline} />
           {phase === "done" && <div className="tm-done-light" />}
         </div>
         {final && <FinalLight endsAt={endsAt} />}
@@ -613,6 +705,7 @@ export function SceneParts({
   poke,
   startedAt,
   still,
+  timeline,
 }: {
   picture: TimerPicture;
   phase: Phase;
@@ -623,9 +716,14 @@ export function SceneParts({
   startedAt: number;
   /** A menu's card: the picture at this moment, with nothing that counts on by itself. */
   still?: boolean;
+  /** The Tidy-Up Song's parts in the run; planned evenly over `total` where none is given (a card). */
+  timeline?: SongTimeline;
 }) {
+  const song = isSong(picture) ? songVersion(picture) : null;
+  const parts = useMemo(() => (song ? (timeline ?? plannedTimeline(song, total)) : null), [song, timeline, total]);
   return (
     <>
+      {song && parts && <TidyRoomScene version={song} total={total} timeline={parts} glow={poke} />}
       {picture === "apple" && <AppleScene count={MAX_APPLES} total={total} glow={poke} />}
       {picture === "caterpillar" && <CaterpillarScene glow={poke} startedAt={startedAt} total={total} done={phase === "done"} still={still} />}
       {picture === "disc" && <DiscScene glow={poke} total={total} set={set} />}

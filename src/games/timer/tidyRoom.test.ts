@@ -1,0 +1,107 @@
+import { describe, expect, test } from "bun:test";
+import { PAINTED_PARTS, PLACE_IDS } from "./tidyPainted";
+import { PLACES, ROOM_TOY, roomPlan } from "./tidyRoom";
+import { FLOOR_BLOCK, plannedTimeline, REST_BLOCK, SONG_BLOCKS, type SongVersion, UNDER_BED_BLOCK } from "./tidySong";
+import { MEASURED_SONGS } from "./tidySongFiles";
+import { TIDY_SONG_GROUP, TIDY_SONG_LINES, TIDY_SONG5_NAME, TIDY_SONG10_NAME } from "./tidySongNames";
+import { APP_LANGUAGES } from "@/lib/language";
+
+// The Tidy-Up Song (H-119 with H-135): a children's room tidied place by place along the song „Aufräumzeit“.
+
+const VERSIONS: SongVersion[] = [5, 10];
+
+describe("Tidy-Up Song", () => {
+  test("each place's toys land in its own blocks, one after the other, all before the count from five", () => {
+    for (const version of VERSIONS) {
+      const total = version * 60_000;
+      const timeline = plannedTimeline(version, total);
+      const plan = roomPlan(version, timeline);
+      expect(plan.toys).toHaveLength(PLACES.length * 4);
+      expect(timeline.blocks).toHaveLength(SONG_BLOCKS[version]);
+      for (const [p, place] of PLACES.entries()) {
+        const toys = plan.toys.filter((t) => t.place === place.id);
+        expect(toys.map((t) => t.n)).toEqual([0, 1, 2, 3]);
+        const times = plan.places[p];
+        for (const [i, toy] of toys.entries()) {
+          // A toy hops after it waited, lands after its hop, and never before its place's first verse.
+          expect(toy.waitFrom).toBeLessThanOrEqual(toy.hop);
+          expect(toy.hop).toBeLessThan(toy.land);
+          expect(toy.hop).toBeGreaterThanOrEqual(times.blocks[0]);
+          expect(toy.land).toBeLessThanOrEqual(times.done);
+          expect(toy.land).toBeLessThan(timeline.countdown);
+          if (i > 0) expect(toy.hop).toBeGreaterThanOrEqual(toys[i - 1].land);
+        }
+        // Places are tidied in turn: this one starts after the last one is done.
+        if (p > 0) expect(times.lit).toBeGreaterThanOrEqual(plan.places[p - 1].lit);
+        if (p > 0) expect(toys[0].hop).toBeGreaterThanOrEqual(plan.places[p - 1].last);
+      }
+    }
+  });
+
+  test("the ten minutes' rest block has nothing hop, only the light breathing; the bed's toy comes out from under it in its verse", () => {
+    const timeline = plannedTimeline(10, 600_000);
+    const plan = roomPlan(10, timeline);
+    const rest = timeline.blocks[REST_BLOCK[10] ?? -1];
+    expect(plan.rest).toEqual({ from: rest.chorus, to: rest.end, place: 2 });
+    for (const toy of plan.toys) expect(toy.hop >= rest.chorus && toy.hop < rest.end).toBe(false);
+    expect(roomPlan(5, plannedTimeline(5, 300_000)).rest).toBeUndefined();
+    for (const version of VERSIONS) {
+      const tl = plannedTimeline(version, version * 60_000);
+      const p = roomPlan(version, tl);
+      const peeking = p.toys.filter((t) => t.peek !== undefined);
+      expect(peeking).toHaveLength(1);
+      expect(peeking[0].place).toBe("bed");
+      expect(peeking[0].peek).toBe(tl.blocks[UNDER_BED_BLOCK[version]].verse);
+      expect(p.floor).toBe(tl.blocks[FLOOR_BLOCK[version]].verse);
+    }
+  });
+
+  test("every place, slot and toy stays where a 4:3 tablet with the bar shows it (x 250–1340, y 80–820)", () => {
+    const plan = roomPlan(5, plannedTimeline(5, 300_000));
+    for (const place of PLACES) {
+      expect(place.x - place.w / 2, place.id).toBeGreaterThanOrEqual(250);
+      expect(place.x + place.w / 2, place.id).toBeLessThanOrEqual(1340);
+      expect(place.bottom - place.h, place.id).toBeGreaterThanOrEqual(80);
+      for (const slot of place.slots) {
+        const half = (ROOM_TOY * slot.scale) / 2;
+        expect(slot.x - half, place.id).toBeGreaterThanOrEqual(place.x - place.w / 2);
+        expect(slot.x + half, place.id).toBeLessThanOrEqual(place.x + place.w / 2);
+      }
+    }
+    for (const toy of plan.toys) {
+      expect(toy.from.x - ROOM_TOY / 2).toBeGreaterThanOrEqual(250);
+      expect(toy.from.x + ROOM_TOY / 2).toBeLessThanOrEqual(1340);
+      expect(toy.from.y).toBeLessThanOrEqual(820 + ROOM_TOY / 2);
+    }
+    // No two toys lie on the same spot of the floor.
+    expect(new Set(plan.toys.map((t) => `${t.from.x},${t.from.y}`)).size).toBe(plan.toys.length);
+  });
+
+  test("the painted parts are named by place and toy, as the picture queue makes them", () => {
+    expect([...PLACE_IDS]).toEqual(PLACES.map((p) => p.id));
+    expect(PAINTED_PARTS).toHaveLength(1 + PLACES.length + 2 + PLACES.length * 4);
+    expect(new Set(PAINTED_PARTS).size).toBe(PAINTED_PARTS.length);
+  });
+
+  test("a measured song has one block a minute, in order, with its count and „Geschafft!“ after them", () => {
+    for (const [file, song] of Object.entries(MEASURED_SONGS)) {
+      const version = Number(file.match(/^musik-aufraeumzeit-(5|10)-[a-z]{2}\.json$/)?.[1]) as SongVersion;
+      expect(SONG_BLOCKS[version], file).toBeDefined();
+      expect(song.blocks, file).toHaveLength(SONG_BLOCKS[version]);
+      let at = 0;
+      for (const block of song.blocks) {
+        expect(block.chorus, file).toBeGreaterThanOrEqual(at);
+        expect(block.verse, file).toBeGreaterThan(block.chorus);
+        expect(block.break, file).toBeGreaterThan(block.verse);
+        at = block.break;
+      }
+      expect(song.countdown, file).toBeGreaterThan(at);
+      expect(song.done, file).toBeGreaterThan(song.countdown);
+    }
+  });
+
+  test("its names and lines are there in every app language", () => {
+    for (const text of [TIDY_SONG_GROUP, TIDY_SONG5_NAME, TIDY_SONG10_NAME, TIDY_SONG_LINES.start, TIDY_SONG_LINES.end])
+      for (const language of APP_LANGUAGES) expect(text[language], `${text.en} ${language}`).toBeTruthy();
+  });
+});

@@ -1,5 +1,7 @@
 import type { Localized, Texts } from "@/lib/language";
-import type { TimerPicture, TurnPicture } from "./settings";
+import { PROD } from "@/lib/buildInfo";
+import type { SongPicture, TimerPicture, TurnPicture } from "./settings";
+import type { SongVersion } from "./tidySong";
 import { BLOCKS_NAME } from "./blocksNames";
 import { TUNNEL_NAME } from "./tunnelNames";
 import { LIFT_NAME } from "./liftNames";
@@ -7,6 +9,9 @@ import { JAR_NAME } from "./jarNames";
 import { MARBLE_NAME } from "./marbleNames";
 import { RACE_NAME } from "./raceNames";
 import { TIDY_NAME } from "./tidyNames";
+import { ROOM_PAINTED } from "./tidyPainted";
+import { TIDY_SONG_MADE } from "./tidySongFiles";
+import { TIDY_SONG5_NAME, TIDY_SONG10_NAME } from "./tidySongNames";
 
 /** The game's name, on its start screen, its spine on the shelf and in the browser tab. */
 export const TIMER_TITLE: Localized = { de: "Timer", en: "Timer", zh: "计时器", hi: "टाइमर", es: "Temporizador", ar: "المؤقّت", ru: "Таймер" };
@@ -37,7 +42,21 @@ export const tomorrowAt = (at: string): Localized => ({
 });
 
 /** The pictures in their order on the start screen; „Weiter“ at the end goes on with the next, after the last the first. */
+/**
+ * The Tidy-Up Song's two cards, first on the start screen in a group of their own (H-119): shown to players only once
+ * Gemini has painted its room and its song is sung in English at least (players never see a picture not made yet);
+ * the dev server shows them with their drawn stand-ins.
+ */
+export const SONG_PICTURES: { id: SongPicture; emoji: string; name: Texts }[] =
+  !PROD || (ROOM_PAINTED && TIDY_SONG_MADE)
+    ? [
+        { id: "tidysong5", emoji: "🎶", name: TIDY_SONG5_NAME },
+        { id: "tidysong10", emoji: "🌙", name: TIDY_SONG10_NAME },
+      ]
+    : [];
+
 export const PICTURES: { id: TimerPicture; emoji: string; name: Texts }[] = [
+  ...SONG_PICTURES,
   // The order the user asked for (November 2026, last changed 25 November 2026): the red disc Kitas know first, then the
   // hourglass, the apple tree, the alarm clock (H-70), the flower, Lift to the Top, the pizza, the candle, Tidy Up and
   // the rest; „Abwechseln“ last, in a group of its own on the start screen (`TimerGame`).
@@ -101,14 +120,24 @@ export const SWAP_NOTE: Localized = {
 /** Whether a picture is one of taking turns, running on without end (`TurnPicture`). */
 export const isTurns = (id: TimerPicture): id is TurnPicture => id === "swap" || id === "marblerun" || id === "race";
 
+/** Whether a picture is the Tidy-Up Song's, which runs as long as its song (`SongPicture`). */
+export const isSong = (id: TimerPicture): id is SongPicture => id === "tidysong5" || id === "tidysong10";
+
+/** The song's version a picture of the Tidy-Up Song plays: five minutes quick or ten minutes calm. */
+export const songVersion = (id: SongPicture): SongVersion => (id === "tidysong5" ? 5 : 10);
+
 /** The pictures that run until the time is up, in their order: all but those of taking turns. */
 export const TIMED_PICTURES = PICTURES.filter((p) => !isTurns(p.id));
 
+/** The pictures „Weiter“ goes round: those that run for the time set, neither the Tidy-Up Song nor those of taking turns. */
+const NEXT_ROUND = TIMED_PICTURES.filter((p) => !isSong(p.id));
+
 /**
- * The picture after `id` for „Weiter“: the next one that runs until the time is up, after the last the first – never
- * „Abwechseln“, the Kugelbahn or the Rennstrecke, which go on without an end; from them the first.
+ * The picture after `id` for „Weiter“: the next one that runs for the time set, after the last the first – never
+ * „Abwechseln“, the Kugelbahn or the Rennstrecke, which go on without an end, nor the Tidy-Up Song, which has a length
+ * of its own; from them the first.
  */
 export function nextPicture(id: TimerPicture): TimerPicture {
-  const i = TIMED_PICTURES.findIndex((p) => p.id === id);
-  return TIMED_PICTURES[(i + 1) % TIMED_PICTURES.length].id;
+  const i = NEXT_ROUND.findIndex((p) => p.id === id);
+  return NEXT_ROUND[(i + 1) % NEXT_ROUND.length].id;
 }

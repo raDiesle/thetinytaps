@@ -9,6 +9,7 @@ import { TUNNEL_LINES } from "./tunnelNames";
 import { LIFT_LINES } from "./liftNames";
 import { JAR_LINES } from "./jarNames";
 import { TIDY_LINES } from "./tidyNames";
+import { TIDY_SONG_LINES } from "./tidySongNames";
 import voiceFiles from "./stimme/**/*.mp3?glob";
 
 // What the Timer says (H-72, November 2026): where a picture goes as it starts, „Gleich ist es so weit!“ with the bell a
@@ -218,6 +219,8 @@ export const PICTURE_LINES: Record<TimedPicture, { start: Texts; end: Texts }> =
     },
   },
   tidy: TIDY_LINES,
+  tidysong5: TIDY_SONG_LINES,
+  tidysong10: TIDY_SONG_LINES,
   blocks: BLOCKS_LINES,
   tunnel: TUNNEL_LINES,
   jump: LIFT_LINES,

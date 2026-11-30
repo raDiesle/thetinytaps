@@ -114,6 +114,34 @@ taken out (user request, November 2026). The pictures:
   front from an hour on). The digits are the time left, so it shows no note in the corner and has no „Zeit im Bild“
   behind ⚙️. Under them a row of `CLOCK_BLOCKS` light blocks goes out one by one from the right, so a child who can't
   read digits sees the time go too. A tap presses the snooze bar with a click; at the end it beeps and rings on its feet.
+- **The Tidy-Up Song** 🎶 🌙 (`tidyRoom.tsx`, `tidySong.ts`, H-119 with H-135, 30 November 2026): two cards in a group of
+  their own at the very front, „Aufräumlied“ (`TIDY_SONG_GROUP`, the cards first in `PICTURES`, `SONG_PICTURES`, while a
+  first visit still has the red disc marked), quick (5 minutes) and calm (10 minutes). They run as long as the song
+  „Aufräumzeit“ (Suno, words on /management/lieder/), never the row's length: one block a minute (chorus singing the
+  minutes left, verse, instrumental break), then the count from five to one and „Geschafft!“. A painted children's room
+  (Gemini, `bilder/aufraeumlied/`, queued in `tidySongPictures.ts`) with five places along the wall – toy box, ball
+  basket, doll's bed, toy garage, bookshelf (`PLACES`) – and four toys each lying on the rug (`FLOOR_SPOTS`). Block i
+  tidies place ⌊i · 5 / blocks⌋ (`roomPlan`): its chorus lights the place, in its verse its toys hop one by one in an
+  arc into their slots behind the place's front (an `overflow: hidden` window, `Fronts`, so they sink in), the next one
+  wiggling each second, and its last bars close the box's lid (hinged at its back edge, flipped up while open) or pull
+  the blanket over the doll's bed. The verse peeking under the bed brings a toy out from under its valance
+  (`UNDER_BED_BLOCK`), the verse of the floor showing lights the free rug (`FLOOR_BLOCK`), the count lights the places
+  one by one, the end lies warm. The calm version has an evening veil and, in its sixth block („halfway, take a
+  breath“, `REST_BLOCK`), a rest where nothing hops and only the light breathes. Everything that moves is a small HTML
+  layer on keyframes written for the run (`RoomKeyframes`); places and toys stay within x 250–1340, a 4:3 tablet's cut
+  with the bar (`tidyRoom.test.ts`).
+  The song (`musik/musik-aufraeumzeit-<5|10>-<language>.mp3`, in the app language, else English) comes with a `.json`
+  of the same name measured from it (`MeasuredSong` in `tidySongFiles.ts`: each block's chorus, verse and break, the
+  count and „Geschafft!“ in seconds, and its LUFS), which the picture follows; until it is made the blocks are planned
+  evenly over 5 or 10 minutes (`plannedTimeline`) and the two lines of `TIDY_SONG_LINES` are said. It starts loading as
+  the finger lands on the card (`prepare`) and the run waits for it (`SongStart`, the paw track, `waitForTidySong`), so
+  it is never switched in mid-run; it plays with Musik off, pauses and goes on with the run (`useTidySong`), and while it
+  sings nothing is said or played over it (no lines, no soon bell, no rising notes, no cheer or tune at the end). Each
+  toy landing gives a soft plop (spaced). `?sekunden=` shortens a run, silent. The built site shows neither card until
+  every painted part (`ROOM_PAINTED`, `tidyPainted.ts`) and the English song (`TIDY_SONG_MADE`) are there; the dev server
+  draws stand-ins meanwhile. „Weiter“ after it goes to the first picture of the round (`NEXT_ROUND`), never into a song.
+  `tidyPainted.ts` and `tidySongFiles.ts` hold only the globs, so `content.ts` (which the trophy room's names load) stays
+  free of the picture's and the song's code – keep it so.
 - „Tidy Up“ 🧸 (`tidy.tsx`, H-118, user request, 21 November 2026: a timer for tidying up, best at five minutes): toys
   lie on the rug of a children's room (`TOY_PLACES`, two rows, block, ball, car, duck, ring pyramid, drum, book and
   spinning top, `TOY_KINDS`), the open toy box stands at the right, and a red and yellow toy gantry crane spans the
@@ -127,9 +155,9 @@ taken out (user request, November 2026). The pictures:
   sways a little every second. A tap makes the motor whirr and lights the toys still on the floor. Its name and lines
   were written English first and translated into every app language on 22 November 2026 (`tidyNames.ts`, their own
   part in `languageStatus.ts`); its lines wait for their recordings. The
-  Aufräumlied (H-119, a Suno song) is an idea of its own, not built: one song, „Aufräumzeit“, that runs 5 or 10 minutes
-  and no other length – the five fast, the ten calmer (user decision, 29 November 2026; the calm song of H-152 went
-  into the ten) –; its words wait on `/management/lieder/` (`src/content/songDrafts.ts`).
+  Aufräumlied (H-119) is a picture of its own, the Tidy-Up Song above: one song, „Aufräumzeit“, that runs 5 or 10
+  minutes and no other length – the five fast, the ten calmer (user decision, 29 November 2026; the calm song of H-152
+  went into the ten) –; its words wait on `/management/lieder/` (`src/content/songDrafts.ts`).
 - „Block House“ 🧱 (`blocks.tsx`, H-125, user request, 22 November 2026: timers that look like a well-known kind of game
   played by itself, like a video, the first a block-building game for tidying up): on a meadow of square grass a
   jumble of blocks lies in three rows (`JUMBLE`, each a little tilted), beside a house's plan drawn in dashed outlines
@@ -337,7 +365,7 @@ Files: `TimerGame.tsx` (start screen: cards, minutes and the own time's slip), `
 run: working out its length, the question when a clock time is past, the clock, the phases `running` →
 `blow` (candle only) → `done`, taps, the end, the sounds of the pieces), `pieces.ts` (how a run is cut into pieces, where
 the apples hang; tested), `SwapPlay.tsx` and `swap.tsx` („Abwechseln“: its turns, and its room,
-lamps and cushions), `players.tsx` (the children's names and photos: the rows behind ⚙️, `PlayerPatch` on their places; `playersNames.ts` its texts and the group's name), `marbleRun.tsx` (the Kugelbahn's run, cups and marbles; `marbleNames.ts` its texts), `race.tsx` (the Rennstrecke's track, kart, start light and children; `raceNames.ts` its name), `apples.tsx`, `caterpillar.tsx`, `clock.tsx`, `disc.tsx`, `flower.tsx`, `sunset.tsx`, `pizza.tsx`, `tidy.tsx`, `blocks.tsx`, `tunnel.tsx`, `lift.tsx`, `jar.tsx` (one picture each; `tidyNames.ts`, `blocksNames.ts`, `tunnelNames.ts`, `liftNames.ts` and `jarNames.ts` their texts), `pause.tsx` (the run's clock, pause and start over), `keyframes.ts` (keyframes written for a run), `shown.tsx`
+lamps and cushions), `players.tsx` (the children's names and photos: the rows behind ⚙️, `PlayerPatch` on their places; `playersNames.ts` its texts and the group's name), `marbleRun.tsx` (the Kugelbahn's run, cups and marbles; `marbleNames.ts` its texts), `race.tsx` (the Rennstrecke's track, kart, start light and children; `raceNames.ts` its name), `apples.tsx`, `caterpillar.tsx`, `clock.tsx`, `disc.tsx`, `flower.tsx`, `sunset.tsx`, `pizza.tsx`, `tidy.tsx`, `tidyRoom.tsx` (the Tidy-Up Song's room; `tidySong.ts` its song and timeline, `tidySongFiles.ts` and `tidyPainted.ts` what is made, `tidySongNames.ts` its texts, `tidySongPictures.ts` its queued pictures), `blocks.tsx`, `tunnel.tsx`, `lift.tsx`, `jar.tsx` (one picture each; `tidyNames.ts`, `blocksNames.ts`, `tunnelNames.ts`, `liftNames.ts` and `jarNames.ts` their texts), `pause.tsx` (the run's clock, pause and start over), `keyframes.ts` (keyframes written for a run), `shown.tsx`
 
 („Zeit im Bild“: its choice, the note with digits or tally marks), `scenes.tsx` (the other drawings
 and the shared `Layer`, `Draw`, `LeftGlow`), `timer.css`, `content.ts`

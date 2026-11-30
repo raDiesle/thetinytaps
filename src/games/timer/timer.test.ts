@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { SCENARIOS } from "../../../tools/perfScenarios";
 import { APP_LANGUAGES, firstLanguage, pick } from "@/lib/language";
-import { nextPicture, PICTURES, TIMED_PICTURES } from "./content";
+import { isSong, nextPicture, PICTURES, TIMED_PICTURES } from "./content";
 import { APPLE_FLOOR, appleRadius, BEE, BEES, CART, CART_MIDDLE, CROWN, HEAP_R, HEAP_ROWS, heapSlot, treeApples } from "./apples";
 import { BAR, CLOCK, CLOCK_FLOOR, clockText, DIGITS } from "./clock";
 import {
@@ -137,27 +137,32 @@ describe("Timer", () => {
     // Moon brought to the start of the second row of five, 25 November 2026): Rote Scheibe, Sanduhr, Apfelbaum, Wecker,
     // Blume, Up to the Moon (Lift to the Top since 26 November 2026), Pizza, Kerze, Tidy Up, and Abwechseln, the Kugelbahn (H-117) and the Rennstrecke last, in a group of their
     // own. Tennis (H-71) and the Wippe (H-109) stood there and were taken out (user requests, 21 and 25 November 2026).
-    expect(PICTURES.slice(0, 9).map((p) => p.id)).toEqual(["disc", "sand", "apple", "clock", "flower", "jump", "pizza", "candle", "tidy"]);
+    // The Tidy-Up Song's two cards come first, in a group of their own (H-119, 30 November 2026), while the red disc
+    // stays the picture a first visit has marked.
+    expect(PICTURES.slice(0, 2).map((p) => p.id)).toEqual(["tidysong5", "tidysong10"]);
+    expect(PICTURES.slice(2, 11).map((p) => p.id)).toEqual(["disc", "sand", "apple", "clock", "flower", "jump", "pizza", "candle", "tidy"]);
     expect(PICTURES.slice(-3).map((p) => p.id)).toEqual(["swap", "marblerun", "race"]);
     expect(PICTURES.map((p) => p.id as string)).not.toContain("tennis");
     expect(PICTURES.map((p) => p.id as string)).not.toContain("seesaw");
-    expect(DEFAULT_TIMER_SETTINGS.picture).toBe(PICTURES[0].id);
+    expect(DEFAULT_TIMER_SETTINGS.picture).toBe("disc");
     // Taking turns runs without end, so „Weiter“ never leads into it.
     expect(TIMED_PICTURES.map((p) => p.id)).not.toContain("swap");
     expect(TIMED_PICTURES.map((p) => p.id)).not.toContain("marblerun");
     expect(TIMED_PICTURES.map((p) => p.id)).not.toContain("race");
     expect(TIMED_PICTURES).toHaveLength(PICTURES.length - 3);
+    // „Weiter“ goes round the pictures that run for the time set: the Tidy-Up Song runs as long as its song, so it is
+    // never the next one, and after it comes the first of the round.
+    const round = TIMED_PICTURES.filter((p) => !isSong(p.id));
+    expect(round).toHaveLength(TIMED_PICTURES.length - 2);
     const seen = new Set<string>();
-    let id = TIMED_PICTURES[0].id;
-    for (let i = 0; i < TIMED_PICTURES.length; i++) {
+    let id = round[0].id;
+    for (let i = 0; i < round.length; i++) {
       seen.add(id);
       id = nextPicture(id);
     }
-    expect(seen.size).toBe(TIMED_PICTURES.length);
-    expect(id).toBe(TIMED_PICTURES[0].id);
-    expect(nextPicture("swap")).toBe(TIMED_PICTURES[0].id);
-    expect(nextPicture("marblerun")).toBe(TIMED_PICTURES[0].id);
-    expect(nextPicture("race")).toBe(TIMED_PICTURES[0].id);
+    expect(seen.size).toBe(round.length);
+    expect(id).toBe(round[0].id);
+    for (const from of ["swap", "marblerun", "race", "tidysong5", "tidysong10"] as const) expect(nextPicture(from)).toBe(round[0].id);
   });
 
   test("the alarm clock shows the time left on a screen whose digits never shift, starting on the time set and ending on 0:00", () => {

@@ -11,6 +11,8 @@
  */
 export const LEVEL_IDS: Record<string, readonly string[]> = {
   "/timer/": [
+    "tidysong5",
+    "tidysong10",
     "disc",
     "sand",
     "apple",

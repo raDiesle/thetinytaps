@@ -6,6 +6,7 @@ import type { OwnTime } from "./time";
  * two to four children taking turns, turn after turn, at an hourglass, on a marble run (H-117) or a race track.
  */
 export type TimerPicture =
+  | SongPicture
   | "apple"
   | "sand"
   | "caterpillar"
@@ -21,6 +22,12 @@ export type TimerPicture =
   | "jump"
   | "jar"
   | TurnPicture;
+
+/**
+ * The Tidy-Up Song's room (H-119 with H-135), tidied along the song „Aufräumzeit“: five minutes quick or ten minutes
+ * calm, no other length – the run lasts as long as its song.
+ */
+export type SongPicture = "tidysong5" | "tidysong10";
 
 /**
  * The pictures of taking turns, which run on without end: the hourglass between the children's cushions (Tennis,
