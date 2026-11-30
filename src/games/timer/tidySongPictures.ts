@@ -1,12 +1,13 @@
 import type { QueuedPicture } from "@/content/pictureQueue";
-import { PLACE_IDS, type PlaceId } from "./tidyPainted";
+import { PAINTED_PARTS, PLACE_IDS, type PlaceId } from "./tidyPainted";
 
 // The painted parts of the Tidy-Up Song's room (H-135 with H-119), as the picture queue takes them until they are made
 // (`/bild-erzeugen`, in a Claude cloud session: Zscaler blocks Gemini on the Mac). The room is one painted backdrop,
 // empty along its wall; the five places, the box's lid, the doll's blanket and the twenty toys are cut-outs laid over it
-// as layers of their own (`tidyRoom.tsx`), so each toy can hop into its place and a phone only moves small layers. Until
-// all are there the dev server draws stand-ins and the built site leaves the two cards out (`tidyPainted.ts`). Plain
-// data, no picture imports. A made picture goes on `MADE`, so it leaves the queue.
+// as layers of their own (`tidyRoom.tsx`), so each toy can hop into its place and a phone only moves small layers. All
+// were made on 30 November 2026 (the box and the garage a second time: the first box came with its lid painted on, the
+// first garage with cars in it – their prompts below say so now). Plain data, no picture imports. A made picture goes
+// on `MADE`, so it leaves the queue; the prompts stay, so a picture can be made again from them.
 
 const DIR = "src/games/timer/bilder/aufraeumlied";
 
@@ -19,12 +20,12 @@ const THING =
 
 /** The five places along the wall, each painted empty (the toys come as cut-outs of their own). */
 const PLACES: Record<PlaceId, string> = {
-  box: "An open toy chest without its lid: a wide, low wooden box painted bright red with a big yellow star on its front, its open top seen a little from above so its dark empty inside shows as a band along its back rim. Empty.",
+  box: "An open toy chest WITHOUT ANY LID: a wide, low wooden box painted bright red with a big yellow star on its front, its open top seen a little from above so its dark empty inside shows as a band along its back rim. There is no lid at all – nothing stands up behind the box, its back rim is the top edge of the picture of it. Empty.",
   basket:
     "A round woven wicker laundry-style basket for balls, light honey brown, a little wider at the top than at the bottom, its open top seen a little from above as a dark oval. Empty.",
   bed: "A doll's bed of light pink painted wood: a taller headboard on the left, a lower footboard on the right, a white pillow at the head end, and a frilled light-pink valance hanging from the mattress all the way down to the floor, so nothing under the bed can be seen. No blanket, no doll, nothing lying on it.",
   garage:
-    "A toy garage of two floors one above the other, light blue painted wood with a red pointed roof, each floor an open bay for two small toy cars, both bays empty.",
+    "A toy garage of two floors one above the other, light blue painted wood with a red pointed roof, each floor an open bay. COMPLETELY EMPTY: no cars, no vehicles, nothing standing in either floor – only the bare painted floors and back walls.",
   shelf:
     "A tall narrow open bookshelf of light wood with two shelf boards, the top board at a third of its height and the second at two thirds, every board empty.",
 };
@@ -66,8 +67,8 @@ const TOYS: Record<PlaceId, string[]> = {
 const TOY =
   "One small toy of a children's room, seen from the front and a little from above, whole and centred with a little empty room on every side, nothing else in the picture, no shadow on the ground:";
 
-/** The pictures made so far; the prompts stay here, so a picture can be made again from them. */
-const MADE = new Set<string>();
+/** The pictures made so far (all of them, 30 November 2026); the prompts stay here, so a picture can be made again from them. */
+const MADE = new Set<string>(PAINTED_PARTS.map((name) => `aufraeumlied-${name}`));
 
 /** What is left once every part is there, written on each entry so whichever comes last finishes it. */
 const AFTER =

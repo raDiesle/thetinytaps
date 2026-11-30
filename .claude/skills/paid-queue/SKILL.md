@@ -21,7 +21,11 @@ retries of a picture or sound that came out wrong (step 4).
 1. Latest main: `git fetch origin main && git merge --no-edit origin/main` on the session's branch (or start the branch
    from `origin/main`), then `bun install`. Read the `CLAUDE.md` of every game a queued thing belongs to.
 2. `bun run paid --dry`. „nothing to make“ → stop and say nothing is open: no commit, no push. Pictures that only wait
-   for partners on their sheet are not open; never make them early unless the user says so.
+   for partners on their sheet are not open; never make them early unless the user says so. When some wait whose
+   feature can only be finished with them (an `after` that needs every part), ask before step 3 (AskUserQuestion, with
+   what forcing costs). Made now, they go in the same run: `bun run image queue --make --force <id,…>` sends the cheap
+   sheets too, so it replaces `bun run paid`'s picture part – never run it beside or after a `bun run paid` that already
+   sent them (30 November 2026: both sent the six cheap sheets, paid twice, the second overwriting the first).
 3. Check the three keys are set (only that they are set – never print them), then `bun run paid` (in the background;
    it records, then makes the pictures). The voice script refuses unlicensed models and free accounts
    (`requireLicense`): never work round that. Sound effects (`soundQueue.ts`, listed by the run): before the first one,
