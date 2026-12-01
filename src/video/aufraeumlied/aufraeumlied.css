@@ -1,0 +1,77 @@
+/* The Tidy-Up Song video (`TidySongScene`): the parts on the 1920 × 1080 canvas, the paper over each seam, and the
+   thumbnail's words. */
+
+.vt-scene {
+  position: relative;
+  overflow: hidden;
+  background: #fffaf0;
+}
+
+/* The parts lie on each other at the canvas's corner; the Timer's run fills its own box (`.tm-play` is absolute). */
+.vt-scene > .vi-scene,
+.vt-room {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.vt-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The thumbnail: the series' words in one band over the room's wall, big enough to read on a phone's small picture,
+   every place and toy below them still seen; the name small in the bottom right corner. */
+.vt-thumb-words {
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 28px 48px 34px;
+  translate: -50% 0;
+  rotate: -1.5deg;
+  background: #fffaf0;
+  border-radius: 32px;
+  box-shadow:
+    0 0 0 7px #3b2a20,
+    0 16px 0 7px rgb(59 42 32 / 0.3);
+  font-family: var(--font-rounded);
+  white-space: nowrap;
+}
+
+.vt-thumb-words p {
+  margin: 0;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.vt-thumb-big {
+  color: #d8402f;
+  font-size: 176px;
+}
+
+.vt-thumb-time {
+  padding: 14px 40px 22px;
+  border-radius: 999px;
+  background: #ffd84a;
+  box-shadow: 0 0 0 6px #3b2a20;
+  color: #2e2236;
+  font-size: 132px;
+}
+
+.vt-thumb-logo {
+  position: absolute;
+  bottom: 34px;
+  right: 44px;
+  padding: 14px 26px 10px;
+  background: rgb(255 250 240 / 0.92);
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.vt-thumb-logo .logo {
+  font-size: 54px;
+}

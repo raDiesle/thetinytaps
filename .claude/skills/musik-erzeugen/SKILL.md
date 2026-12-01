@@ -79,9 +79,12 @@ parts change exactly with the brushing steps, a finale on the end screen.
   `src/content/songDrafts.ts`; the five minutes at 128 BPM: chorus, verse, chorus, 8 bars – 5:13 at once).
   Check a take's blocks with `audio-lyrics-alignment` (the chorus's first word each minute) before anyone listens.
   „About“ is enough (user decision, 30 November 2026): a song of about five or ten minutes whose choruses come about
-  each minute is fine – the user chose by ear a take that left one break out and sings „Geschafft!“ at 4:54 over one
-  with even blocks. Drop a take only for lines missing or out of order or a length more than a tenth off; show the
+  each minute is fine – the user first chose by ear a take that left one break out („Geschafft!“ at 4:54) over one
+  with even blocks, and then a woman's take of 5:32 („Geschafft!“ at 5:21) for its voice. Drop a take only for lines missing or out of order or a length more than a tenth off; show the
   user both takes with what the alignment found and let the ear decide, never remake a take only to hit the second.
+  Takes made only to compare something (a voice, a style) are made in a language whose song is still missing –
+  English first, which players need before the song is published – never again in one already made (user feedback,
+  30 November 2026: a German woman's and man's take were made after the German song was chosen).
   The tidying song runs 5 or 10 minutes and no other length, each version a Suno song of its own played from start to
   end: 5 minutes fast, 10 minutes calmer, sharing their start, the chorus's first lines and the end so the child knows
   them as one song (user decision, 29 November 2026: „nur ein Aufräumlied, das 5 oder 10 Minuten geht“). Never more
@@ -108,8 +111,8 @@ parts change exactly with the brushing steps, a finale on the end screen.
   Warmth matters most to small children, vowels sung high lose their sense, and toddlers sing along best from about d'
   to a' – a grown-up's voice in that range, like a parent singing with the child. So the style names it („one warm
   natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child“),
-  Exclude Styles keeps `child vocals` and `auto-tune` out, and the voice's gender is chosen, never left to Suno: Vocal
-  Gender under More Options on suno.com, `vocal_gender` through the MCP – a woman's voice sings in the children's own
+  Exclude Styles keeps `child vocals` and `auto-tune` out, and the voice's gender is chosen, never left to Suno: the draft's `voice` (the Tidy-Up Song: `female`, user decision,
+  30 November 2026), set as Vocal Gender under More Options on suno.com, `vocal_gender` through the MCP – a woman's voice sings in the children's own
   range and is matched best, a man's sings an octave lower (`songDrafts.test.ts`). Once a voice is good, keep it for
   every song and language (a Style Persona, H-157).
 - **Exclude Styles holds 2–4 bare elements** (`choir`, `electric guitar` – never `no choir`): it only shifts the odds,
