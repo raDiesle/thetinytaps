@@ -131,20 +131,22 @@ interface Monster {
 
 const randomIndex = (count: number) => Math.floor(Math.random() * count);
 
-/** A monster on every tooth of every step, two on a molar's chewing surface, in the order the brush visits them. */
-function placeMonsters(): Monster[] {
+/**
+ * One monster on every tooth of every step, in the middle of its face, in the order the brush visits them – never two
+ * on a tooth: the first step brushes four molars, so four monsters (user feedback, December 2026: two on each chewing
+ * surface crowded it).
+ */
+export function placeMonsters(): Monster[] {
   return STEPS.flatMap((step, s) =>
-    step.teeth
-      .flatMap((tooth) => (step.surface === "top" ? [1, 3] : [2]).map((spot) => ({ tooth, spot })))
-      .map(({ tooth, spot }, order) => ({
-        id: s * 100 + order,
-        tooth,
-        spot,
-        color: MONSTER_COLORS[randomIndex(MONSTER_COLORS.length)],
-        variant: randomIndex(MONSTER_VARIANTS),
-        step: s,
-        order,
-      })),
+    step.teeth.map((tooth, order) => ({
+      id: s * 100 + order,
+      tooth,
+      spot: 2,
+      color: MONSTER_COLORS[randomIndex(MONSTER_COLORS.length)],
+      variant: randomIndex(MONSTER_VARIANTS),
+      step: s,
+      order,
+    })),
   );
 }
 

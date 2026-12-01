@@ -10,10 +10,8 @@ const css = await Bun.file("src/games/teeth/teeth.css").text();
 const mouth = await Bun.file("src/games/teeth/mouth.tsx").text();
 const origin = await Bun.file("src/games/teeth/origin.tsx").text();
 
-/** One monster on every tooth of every step, as `placeMonsters` sets them (a chewing surface has two). */
-const MONSTERS: MonsterOnTooth[] = STEPS.flatMap((step, s) =>
-  step.teeth.flatMap((tooth) => (step.surface === "top" ? [1, 3] : [2]).map(() => ({ step: s, tooth }))),
-);
+/** One monster on every tooth of every step, as `placeMonsters` sets them. */
+const MONSTERS: MonsterOnTooth[] = STEPS.flatMap((step, s) => step.teeth.map((tooth) => ({ step: s, tooth })));
 const EVERY_FACE = STEPS.flatMap((step) => step.teeth.map((tooth) => faceKey(tooth, step.surface)));
 
 test("every face a step brushes is stained before the brushing and white once it is done", () => {
@@ -26,9 +24,7 @@ test("a face turns white once the brush has taken all of its monsters off, and o
   const first = STEPS[0];
   const tooth = first.teeth[0];
   const onIt = MONSTERS.filter((m) => m.step === 0 && m.tooth === tooth);
-  // A chewing surface has two monsters: with one gone the face is still stained.
-  expect(onIt.length).toBe(2);
-  expect(dirtyFaces(0, MONSTERS, (m) => m === onIt[0])).toContain(faceKey(tooth, first.surface));
+  expect(dirtyFaces(0, MONSTERS, () => false)).toContain(faceKey(tooth, first.surface));
   const left = dirtyFaces(0, MONSTERS, (m) => onIt.includes(m));
   expect(left).not.toContain(faceKey(tooth, first.surface));
   expect(left.length).toBe(EVERY_FACE.length - 1);

@@ -11,7 +11,7 @@ import {
   cornerStretch,
   glideStretch,
   insideBy,
-  lipSideOnly,
+  gumAsShown,
   MIN_FACING,
   NO_STRETCH,
   projectors,
@@ -226,6 +226,37 @@ function mouthFocus(lips: Point2[], zoom: number, open: number): Box {
   return { x: (left + right - width) / 2, y: (top + bottom - height) / 2, width, height };
 }
 
+/** From how far a jaw is tipped (degrees) the camera looks at its row alone: a chewing step tips it 60, an inner step 72. */
+const ROW_TIP = 60;
+/** Room round a tipped row that always shows, in model units: the monsters standing on its teeth, its gum and the brush's head. */
+const ROW_ROOM = { x: 20, y: 30 };
+/** A tipped row never zooms in so far that it shows less of the picture than this, in picture units. */
+const MIN_ROW_FOCUS = { width: 200, height: 90 };
+
+/**
+ * The part of the picture to show while a jaw is tipped open to show its chewing or tongue side (`view.tilt`): its
+ * whole row with the monsters on it, zoomed in as far as the screen allows – framed round the lips, the row was a slim
+ * band across the bottom or top of the screen and its teeth small, the tongue side's above all (user feedback, December
+ * 2026). As a jaw tips the camera moves in from the lips with it (`tipped`, 0 to 1), so nothing jumps; with both
+ * jaws part tipped (gliding from the lower row to the upper one) it goes between their rows. Null with no jaw tipped.
+ */
+export function rowFocus(model: MouthModel, all: ReturnType<typeof projectors>, view: View): { box: Box; tipped: number } | null {
+  const weight = (jaw: Jaw) => Math.min(1, Math.abs(view.tilt[jaw]) / ROW_TIP) * Math.min(1, view.open);
+  const [lower, upper] = [weight("lower"), weight("upper")];
+  if (lower + upper < 0.001) return null;
+  const rowOf = (jaw: Jaw): Box => {
+    const points = model.teeth.filter((t) => t.id.jaw === jaw).flatMap((t) => t.faces.flatMap((f) => f.points.map(all[jaw].point)));
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const width = Math.max(MIN_ROW_FOCUS.width, right - left + 2 * ROW_ROOM.x * view.zoom);
+    const height = Math.max(MIN_ROW_FOCUS.height, bottom - top + 2 * ROW_ROOM.y * view.zoom);
+    return { x: (left + right - width) / 2, y: (top + bottom - height) / 2, width, height };
+  };
+  const box = lower < 0.001 ? rowOf("upper") : upper < 0.001 ? rowOf("lower") : blendBox(rowOf("lower"), rowOf("upper"), upper / (lower + upper));
+  return { box, tipped: Math.max(lower, upper) };
+}
+
 /**
  * The whole head with its ears: what the end shows, so the clean grin comes with the happy eyes and glowing cheeks
  * (zoomed onto the lips alone, the end showed a mouth and a nose).
@@ -252,7 +283,7 @@ export interface MonsterSpot {
   id: number;
   tooth: ToothId;
   surface: Surface;
-  /** Where along the tooth: 2 is the middle, 1 and 3 nearer its ends (molars have room for two). */
+  /** Where along the tooth: 2 is the middle, where every monster sits (one on a tooth); 1 and 3 nearer its ends. */
   spot: number;
   color: string;
   /** Horns, feelers or spiky hair. */
@@ -460,9 +491,10 @@ const wallFaces = (gum: MouthModel["gums"][number], kind: "outer" | "inner", pro
 
 function GumFaces({ gum, project, top }: { gum: MouthModel["gums"][number]; project: Project; top: boolean }) {
   const p = project.point;
-  // A tipped row's walls lie under its crown too (`wallsUnder`), so no gum covers the tooth's side.
-  const here = (kind: FaceKind) => (gum.wallsUnder ? top : (kind === "top") === top);
-  const rims = here("outer") ? (["outer", "inner"] as const).filter((kind) => wallFaces(gum, kind, project)) : [];
+  // A tipped row's walls lie under its crown too (`wallsUnder`, or the cheek side's alone, `outerUnder`), so no gum covers the tooth's side.
+  const under = (kind: FaceKind) => kind === "top" || gum.wallsUnder === true || (kind === "outer" && gum.outerUnder === true);
+  const here = (kind: FaceKind) => under(kind) === top;
+  const rims = (["outer", "inner"] as const).filter((kind) => here(kind) && wallFaces(gum, kind, project));
   return (
     <>
       {gum.faces
@@ -616,7 +648,9 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
   // At the end the camera zooms out from the lips to the whole laughing head, along with the head's glide to the grin.
   // In a profile the lips' far half is not seen: the camera looks at the near half and the front teeth past it.
   const ringFocus = mouthFocus(lipPoints, project.zoom, view.open);
-  const lipFocus = side ? blendBox(ringFocus, mouthFocus([...side.near, ...side.front], project.zoom, view.open), profile) : ringFocus;
+  const sideFocus = side ? blendBox(ringFocus, mouthFocus([...side.near, ...side.front], project.zoom, view.open), profile) : ringFocus;
+  const row = useMemo(() => rowFocus(model, all, view), [model, all, view]);
+  const lipFocus = row ? blendBox(sideFocus, row.box, row.tipped) : sideFocus;
   const focus = happy ? blendBox(lipFocus, faceFocus(project), gliding ? glide.k : 1) : lipFocus;
   const { box, unit } = fitBox(room, focus);
   const frame = screenFrame(box, unit);
@@ -658,7 +692,8 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
   );
 
   // A row tipped to show its chewing surfaces shows no gum on the tongue side of its teeth (`lipSideOnly`); only
-  // brushing the tongue side shows it, where the inner faces grow out of it.
+  // brushing the tongue side shows it, where the inner faces grow out of it – with its cheek-side wall short and under
+  // the crowns there too (`tongueSideShown`), never over the back molars.
   const brushingInside = zone?.surface === "inner";
   // The teeth in the order the still picture draws them: jaw by jaw, far teeth first.
   const painted = useMemo(
@@ -666,13 +701,12 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
       jawOrder(view).flatMap((jaw) => {
         const project = all[jaw];
         const p = project.point;
-        const lipSideOnlyHere = !brushingInside && (jaw === "lower" ? view.tilt.lower > 0.01 : view.tilt.upper < -0.01);
         return model.teeth
           .filter((t) => t.id.jaw === jaw)
           .sort((a, b) => p(a.center).depth - p(b.center).depth)
           .map((t) => {
             const gum = gumsByKey.get(t.key)!;
-            return { tooth: t, gum: lipSideOnlyHere ? lipSideOnly(gum) : gum, project };
+            return { tooth: t, gum: gumAsShown(gum, view, brushingInside), project };
           });
       }),
     [view, all, model, gumsByKey, brushingInside],
@@ -968,7 +1002,15 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
       <div className="mouth-sprites">
         {/* The ones being brushed now on top. */}
         {monsters.filter((m) => !m.waiting).map(placed)}
-        {action && <LipArrows action={action} lips={lipPoints} zoom={project.zoom} onScreen={onScreen} />}
+        {action && (
+          <LipArrows
+            action={action}
+            lips={lipPoints}
+            zoom={project.zoom}
+            onScreen={onScreen}
+            seen={room && { top: room.free.y - room.height / 2, bottom: room.free.y + room.free.height - room.height / 2 }}
+          />
+        )}
         {/* The teeth of this view the brush left last sparkle softly, one small glint each coming and going in turn
             (`sparkles`). */}
         {sparkles.map((g, j) => {
@@ -1641,6 +1683,8 @@ const unitOf = (a: Vec3): Vec3 => {
 };
 
 const ARROW_PATH = "M0 -28 L22 -4 L9 -4 L9 24 L-9 24 L-9 -4 L-22 -4 Z";
+/** How far the arrow reaches from its middle, with its ink line and a little room to the edge. */
+const ARROW_REACH = 34;
 
 /** Big arrows on the lips that nudge the way the mouth should move. */
 function LipArrows({
@@ -1648,11 +1692,14 @@ function LipArrows({
   lips,
   zoom,
   onScreen,
+  seen,
 }: {
   action: MouthAction;
   lips: Point2[];
   zoom: number;
   onScreen: (at: { x: number; y: number }, scale: number) => SpriteSpot;
+  /** The free room's top and bottom in screen px from the screen's middle, as `onScreen` measures. */
+  seen: { top: number; bottom: number } | null;
 }) {
   const xs = lips.map((p) => p.x);
   const ys = lips.map((p) => p.y);
@@ -1664,8 +1711,15 @@ function LipArrows({
     { y: top - off, turn: action === "open" ? 0 : 180 },
     { y: bottom + off, turn: action === "open" ? 180 : 0 },
   ];
+  // Zoomed in onto a tipped row while the mouth opens (`rowFocus`), a lip may lie past the screen's edge: its arrow
+  // then stays at that edge, whole, so it still shows the way.
+  const keep = (spot: SpriteSpot): SpriteSpot => {
+    if (!seen) return spot;
+    const r = ARROW_REACH * spot.scale;
+    return { ...spot, y: Math.max(seen.top + r, Math.min(seen.bottom - r, spot.y)) };
+  };
   return arrows.map((a, i) => (
-    <Sprite key={i} spot={onScreen({ x, y: a.y }, Math.min(1.1, zoom))} reach={44} className="lip-arrow-sprite">
+    <Sprite key={i} spot={keep(onScreen({ x, y: a.y }, Math.min(1.1, zoom)))} reach={44} className="lip-arrow-sprite">
       <div style={{ transform: `rotate(${a.turn}deg)` }}>
         <svg className="lip-arrow" viewBox={spriteBox(44)}>
           <path d={ARROW_PATH} fill="#ffd23f" stroke={INK} strokeWidth={4} strokeLinejoin="round" />

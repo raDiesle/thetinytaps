@@ -5,6 +5,7 @@ import {
   CHEWING_DEPTHS,
   cornerStretch,
   glideStretch,
+  gumAsShown,
   innerGumAt,
   insideBy,
   lerpView,
@@ -293,4 +294,24 @@ describe("a row tipped to show its chewing surfaces", () => {
       expect(depth(wall)).toBeLessThan(depth(full) / 4);
     }
   });
+});
+
+// Tipped to show its tongue side, the full cheek-side wall of the back molars swung up over their crowns and lay on them
+// like flesh, in the inner steps as before in the chewing steps (user feedback, December 2026).
+test.each(STEPS.map((s) => [s.id, s] as const))("%s: no gum wall of a tipped row lies over its crowns", (_, step) => {
+  const model = buildMouth(step.view.open);
+  const depth = (points: readonly (readonly number[])[]) => Math.max(...points.map((p) => p[1])) - Math.min(...points.map((p) => p[1]));
+  for (const gum of model.gums) {
+    const tipped = gum.jaw === "lower" ? step.view.tilt.lower > 0.01 : step.view.tilt.upper < -0.01;
+    const shown = gumAsShown(gum, step.view, step.surface === "inner");
+    if (!tipped) {
+      expect(shown).toBe(gum);
+      continue;
+    }
+    const outer = shown.faces.find((f) => f.kind === "outer")!;
+    expect({ gum: gum.key, under: shown.wallsUnder === true || shown.outerUnder === true }).toEqual({ gum: gum.key, under: true });
+    expect(depth(outer.points)).toBeLessThan(depth(gum.faces.find((f) => f.kind === "outer")!.points) / 4);
+    // Brushing the tongue side keeps the gum there, which the inner faces grow out of.
+    if (step.surface === "inner") expect(shown.faces.map((f) => f.kind).sort()).toEqual(["inner", "outer", "top"]);
+  }
 });
