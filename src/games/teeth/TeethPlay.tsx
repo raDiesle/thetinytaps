@@ -19,6 +19,7 @@ import { type Daytime, daytimeOf } from "@/lib/days";
 import { addBrushing, daytimeText, loadWeek, saveWeek, type WeekLog } from "./daytime";
 import { lerpView, type ToothId, type View } from "./jaw";
 import { Mouth, type MonsterSpot, type MouthAction } from "./mouth";
+import { brushStopAt, catchTimes } from "./catching";
 import { dirtyFaces } from "./stains";
 import { SUNG_LANGUAGES, songEndMs, sungSteps, useBrushingMusic, useSongLoad } from "./music";
 import type { Cue } from "./cues";
@@ -392,8 +393,9 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const before = brushed < 0 ? preludeAt(prelude, elapsed, lengths) : null;
   /** Prelude parts first, then the steps, then the end: what the arrow keys step through. */
   const part = before ? prelude.indexOf(before) : prelude.length + phase;
-  // The last one goes a moment before the step's time is up, so it's gone when the brush moves on.
-  const isGone = (m: Monster) => brushed >= stepStarts[m.step] + ((m.order + 1) / perStep[m.step] - 0.04) * stepLength(m.step);
+  // Each is squeezed the moment the brush lies on it (`catchTimes`, the same timetable the brush follows).
+  const catches = useMemo(() => perStep.map((n, k) => catchTimes(n, stepStarts[k + 1] - stepStarts[k])), [perStep, stepStarts]);
+  const isGone = (m: Monster) => elapsed >= introMs + stepStarts[m.step] + catches[m.step][m.order];
   const step = phase >= 0 && !done ? STEPS[phase] : null;
   const cue = before ? preludeCue(before) : step && stepText(step, "cue", language);
   /** In the last seconds before the brushing: 3, 2, 1. */
@@ -729,11 +731,10 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const target = roaring ? ROAR_VIEW : (step?.view ?? GRIN_VIEW);
   const { view, gliding, k: glided } = useGlidingView(target, mouthMoves ? MOUTH_MS : TURN_MS);
 
-  // The brush glides along the step's teeth and reaches each monster just as it goes.
+  // The brush glides along the step's teeth and holds on each monster as it squeezes it (`brushStopAt`).
   const inStep = monsters.filter((m) => m.step === phase);
   const brushAt = inStep.find((m) => !isGone(m));
-  const stepDone = step ? (brushed - stepStarts[phase]) / stepLength(phase) : 0;
-  const brushStop = Math.max(0, Math.min(inStep.length - 1, stepDone * inStep.length - 0.6));
+  const brushStop = step ? brushStopAt(brushed - stepStarts[phase], inStep.length, stepLength(phase)) : 0;
   // Every face a step brushes is stained until the brush has taken all of its monsters off: then it turns white.
   const dirty = dirtyFaces(phase, monsters, isGone);
   // Before the brushing every monster sits on its tooth; while brushing only the step's own show (`monsterShown`): the
