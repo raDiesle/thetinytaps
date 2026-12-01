@@ -528,9 +528,11 @@
 
 .teeth-progress {
   --gap: clamp(4px, 0.9vmin, 8px);
-  --symbol: clamp(24px, 4.6vmin, 44px);
+  /* Small enough on a phone held upright that the brushing's steps keep some room beside the phases' symbols. */
+  --symbol: clamp(18px, 4.6vmin, 44px);
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   /* Wider between the phases than between the brushing's steps, so the phases read apart. */
@@ -561,6 +563,36 @@
   transform: scaleX(var(--done, 0));
   transform-origin: left;
   transition: transform 0.2s linear;
+}
+
+/* The bar's three frames: the phases before the song, the song's brushing and the phases after it, each a soft tray its
+   grooves lie in (user request, 1 December 2026: the phases before and after the song got a frame like the song's). A
+   press on a frame's surface beside its grooves plays its first one (`pressedSection` in `seekBar.ts`). */
+.teeth-frame {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  margin: -4px 0;
+  border: 2px solid #3d304540;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px #3d30451f;
+}
+
+/* Before the song, in the intro's lilac (its clock's colour), and after it in the sink's blue. Each grows with its
+   phases' two shares (`--n` of them). */
+.teeth-before,
+.teeth-after {
+  flex: calc(2 * var(--n)) 1 calc(var(--n) * (var(--symbol) + var(--gap) * 2) + 4px);
+  gap: var(--gap);
+  padding: 2px 4px;
+}
+
+.teeth-before {
+  background: #ece5ff;
+}
+
+.teeth-after {
+  background: #dcedfa;
 }
 
 /* A phase outside the brushing (eating sweets, getting the brush, putting it away): its symbol beside one groove.
@@ -611,16 +643,9 @@
 /* The brushing itself: its steps in a frame of their own, a soft green tray they lie in, the clean tooth at its end. */
 .teeth-brushing {
   flex: 12 1 calc(var(--symbol) + var(--gap) + 16px);
-  min-width: 0;
-  display: flex;
-  align-items: center;
   gap: var(--gap);
-  margin: -4px 0;
   padding: 3px 4px 3px 8px;
-  border: 2px solid #3d304540;
-  border-radius: 999px;
   background: #dff3e7;
-  box-shadow: inset 0 1px 2px #3d30451f;
 }
 
 /* The steps, equally wide: the riding toothbrush measures their row's width in cqw. */
@@ -686,7 +711,7 @@
     gap: clamp(6px, 1.4vmin, 14px);
   }
 
-  /* Pause on top, the bar under it, ⚙️ and the time at the bottom: beside a picture held sideways
+  /* The bar on top, ⚙️, pause and the time at the bottom: beside a picture held sideways
      the strip may be a little wider, and the bar gets the height. It runs the whole height from the top, the ✕'s corner
      lying over its top left, to the bottom, the same gap (`--teeth-gap`) from the ✕'s corner, the picture's left edge and its bottom edge – inside
      the book's paper margin (`--frame`), which once hid its left side on a tablet (user feedback, November 2026: on
@@ -700,8 +725,8 @@
     --teeth-gap: clamp(4px, 1vmin, 10px);
     --teeth-edge: calc(var(--frame, 0px) + var(--teeth-gap));
     display: grid;
-    grid-template-columns: auto auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto auto auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     justify-items: center;
     align-self: stretch;
     gap: clamp(5px, 1.2vmin, 10px) clamp(4px, 0.8vmin, 8px);
@@ -716,26 +741,26 @@
     box-shadow: 0 4px 12px -6px #2a1e5c40;
   }
 
+  /* As wide as the last row under it: the frames' surface, a tap on which plays their first groove, gets the room. */
   .teeth-progress {
     grid-column: 1 / -1;
+    justify-self: stretch;
   }
 
-  /* Two columns: pause stands at the very top of the right one (user request, 28 November 2026: under the ✕'s corner it
-     took the bars' height), so the ✕'s drawn fold over the strip's top left keeps the left one; the time stands under it
-     at the bottom, ⚙️ beside the time on the left (user request, 29 November 2026: the button to start again went, and
-     ⚙️ and the time swapped places, so pause and the time it runs stand in one column, ⚙️ apart for the grown-up). Both
-     share the last row: each in a row of its own took the height the brushing's steps need, which shrank to 4 px on a
-     phone once roaring like a lion became a phase of its own (November 2026). */
-  .teeth-pause {
-    grid-column: 2;
-  }
-
+  /* The bar takes the strip's whole height from its top, and ⚙️, pause and the time share its last row, side by side
+     (user request, 1 December 2026: the phases as tall as they can be – pause on top took a row of its own). ⚙️ stands
+     first, apart for the grown-up, then pause beside the time it runs. A row of its own for any of them took the height
+     the brushing's steps need, which shrank to 4 px on a phone once roaring like a lion became a phase (November 2026). */
   .teeth-options {
     grid-column: 1;
   }
 
-  .teeth-time {
+  .teeth-pause {
     grid-column: 2;
+  }
+
+  .teeth-time {
+    grid-column: 3;
     align-self: center;
   }
 
@@ -769,10 +794,22 @@
   .teeth-tile {
     flex: 1 1 calc(var(--symbol) + 4px);
     min-height: calc(var(--symbol) + 4px);
+    justify-content: center;
     padding: 0 4px 0 3px;
-    /* Only at the sides, where it lines the symbols up with the brushing's frame: above and below it widened the gaps. */
-    border: solid transparent;
-    border-width: 0 2px;
+  }
+
+  /* Upright, the frames before and after the song hold their phases one over the other, lined up with the brushing's
+     frame; each is at least its phases' symbols high and grows with one share for each. */
+  .teeth-before,
+  .teeth-after {
+    flex: var(--n) 1 calc(var(--n) * (var(--symbol) + 4px) + (var(--n) - 1) * 3px + 8px);
+    min-height: calc(var(--n) * (var(--symbol) + 4px) + (var(--n) - 1) * 3px + 8px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    margin: 0;
+    padding: 2px 0;
+    border-radius: 20px;
   }
 
   .teeth-lane {
@@ -791,6 +828,7 @@
     padding: 4px 4px 4px 3px;
     border-radius: 20px;
     align-items: stretch;
+    justify-content: center;
   }
 
   /* The clean tooth stands in the symbols' column, at the end of the brushing. */
