@@ -677,6 +677,31 @@
   gap: 10px;
 }
 
+/* „Fotorahmen“ in the band: each frame a small drawn photo in its segment, its colours small dots beside them. */
+.rw-opt-photo-frame .rw-pe-swatch {
+  width: 24px;
+  height: 24px;
+}
+
+.rw-opt-photo-frame[aria-busy="true"] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.rw-pe-colors.rw-opt-colors {
+  gap: 6px;
+}
+
+.rw-opt-colors .rw-pe-color {
+  width: 26px;
+  height: 26px;
+}
+
+.rw-opt-colors .rw-pe-color.selected {
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+
 .rw-opt-name {
   font-size: 0.85rem;
   font-weight: 700;
@@ -1550,6 +1575,62 @@
 
   .rw-edit-dialog-wide .rw-pick-emoji {
     font-size: 3rem;
+  }
+
+  /*
+   * A window of pictures on a phone keeps its room for the pictures (user request, 1 December 2026): no heading with the
+   * picture chosen before – the search and ✕ share the top line, the tiles start right under them.
+   */
+  .rw-edit-dialog {
+    width: calc(100vw - 12px);
+    max-height: calc(100dvh - 12px);
+    padding: 8px 10px 10px;
+  }
+
+  .rw-edit-dialog[open] {
+    gap: 8px;
+  }
+
+  .rw-edit-dialog-wide {
+    min-height: 0;
+  }
+
+  .rw-edit-dialog-pic {
+    display: none;
+  }
+
+  .rw-edit-dialog-head h3 {
+    font-size: 1rem;
+  }
+
+  .rw-edit-dialog-wide.rw-pick-dialog[open] {
+    flex-flow: row wrap;
+    align-content: flex-start;
+  }
+
+  .rw-pick-dialog > * {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .rw-pick-dialog > .rw-pick-search {
+    flex: 1 1 0;
+    order: 1;
+    min-height: 40px;
+  }
+
+  .rw-pick-dialog > .rw-edit-dialog-head {
+    flex: none;
+    order: 2;
+  }
+
+  .rw-pick-dialog > .rw-edit-dialog-head h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

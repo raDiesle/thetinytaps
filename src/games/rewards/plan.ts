@@ -1,4 +1,5 @@
 import { dayKey, weekOf } from "@/lib/days";
+import type { PhotoStyle } from "./photoEdit";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { pick } from "@/lib/language";
 import { type BoardReward, cellKey, type LinkedDays, newId, type StarLog, weekday } from "./board";
@@ -108,6 +109,8 @@ export interface Plan {
   signs?: ChartSigns;
   /** A part's own sign (a picture or an own photo), swapped on the sheet in place of the set's. */
   partSigns?: Partial<Record<Slot, PartSign>>;
+  /** The frame of every own photo on its cards (`photoEdit.ts`), chosen once for the chart; missing: a photo print's white one. */
+  photoStyle?: PhotoStyle;
 }
 
 /** How a counting week is drawn: a card per row, or a picture over every day's circles. */

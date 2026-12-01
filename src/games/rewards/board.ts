@@ -1,4 +1,5 @@
 import { type ChartSigns, type DayParts, PARTS_OF, type PartSign } from "./daySigns";
+import type { PhotoStyle } from "./photoEdit";
 import { dayKey, weekOf } from "@/lib/days";
 import { type BoardKind, type LinkedGame, REWARD_BY_ID, type Slot, SLOTS, TASK_BY_ID, type Template } from "./catalog";
 import type { TargetLanguageId } from "@/content/targetLanguages";
@@ -82,6 +83,8 @@ export interface Board {
   signs?: ChartSigns;
   /** A part's own sign (a picture or an own photo), swapped on the sheet in place of the set's. */
   partSigns?: Partial<Record<Slot, PartSign>>;
+  /** The frame of every own photo on its cards (`photoEdit.ts`), chosen once for the chart; missing: a photo print's white one. */
+  photoStyle?: PhotoStyle;
 }
 
 /** A month board's time: four weeks without dates, or a calendar month. */

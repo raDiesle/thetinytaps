@@ -573,6 +573,25 @@
   height: 1.3em;
 }
 
+/*
+ * A card's picture as big as the card leaves room for, in its middle (user feedback, 1 December 2026: a small picture
+ * sat high in its card): the room is a container of its own and the picture its shorter side.
+ */
+.pl-card > .pl-card-pic {
+  container-type: size;
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pl-card > .pl-card-pic .pl-pic-art .rw-pic {
+  width: 100cqmin;
+  height: 100cqmin;
+}
+
 /* ---------- The Zähler: star fields on the cards, and the reward at the sheet's end ---------- */
 
 /*
@@ -890,7 +909,38 @@
   color: #fff;
 }
 
-/* The picture and its ⇄ on its top right corner, a little over its edge, so it reads as the picture's own. */
+/* ⇄ „Bild austauschen“: the same tab at the frame's top right, never on the picture (user feedback, 1 December 2026). */
+:is(.pl-card, .pl-whead) > .rw-act-swap {
+  top: auto;
+  right: calc(10cqmin - var(--pl-frame));
+  bottom: calc(100% + var(--pl-frame));
+  height: calc(var(--rw-act) * 0.9);
+  padding-inline: calc(var(--rw-act) * 0.22) calc(var(--rw-act) * 0.34);
+  border: 0;
+  border-radius: calc(var(--rw-act) * 0.36) calc(var(--rw-act) * 0.36) 0 0;
+  background: var(--rw-main);
+  box-shadow: none;
+  color: var(--rw-ink);
+}
+
+.pl-card.now > .rw-act-swap {
+  background: var(--rw-ink);
+  color: #fff;
+}
+
+:is(.pl-card, .pl-whead) > .rw-act-swap:is(:hover, :focus-visible) {
+  background: var(--rw-ink);
+  color: #fff;
+}
+
+/* A narrow card keeps only the signs of its two tabs, their words in the tooltip: side by side they would overlap. */
+@container (max-width: 190px) {
+  :is(.pl-card, .pl-whead) > :is(.rw-act-swap, .rw-act-delete) > .rw-act-text {
+    display: none;
+  }
+}
+
+/* The picture, the box its own photo's words and sticker are laid over while it is made (`PhotoOnCard`). */
 .pl-pic {
   position: relative;
   display: inline-grid;
@@ -902,10 +952,167 @@
   place-items: center;
 }
 
-.pl-pic > .rw-act {
-  top: calc(var(--rw-act) * -0.3);
-  right: calc(var(--rw-act) * -0.6);
+/*
+ * An own photo's sticker and words, changed on the card (`PhotoOnCard`): two places lying where the drawn photo has them
+ * (`drawEdited`: the sticker's round in the top right corner inside the frame, the words' band at the foot), placed by
+ * the frame's share `--pl-photo-f`. Pale and dashed while empty, clear over what is drawn.
+ */
+.pl-photo-tools {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.pl-photo-tools > * {
+  pointer-events: auto;
+}
+
+.pl-photo-tools.busy {
+  opacity: 0.4;
+}
+
+.pl-photo-tools.busy > * {
+  pointer-events: none;
+}
+
+.pl-photo-sticker,
+.pl-photo-words {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: max(1.5px, 1cqw) dashed rgb(255 255 255 / 0.95);
+  background: rgb(0 0 0 / 0.22);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pl-photo-sticker {
+  top: calc((var(--pl-photo-f) + 0.03) * 100%);
+  right: calc((var(--pl-photo-f) + 0.03) * 100%);
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+}
+
+.pl-photo-words {
+  right: calc((var(--pl-photo-f) + 0.03) * 100%);
+  bottom: calc((var(--pl-photo-f) + 0.035) * 100%);
+  left: calc((var(--pl-photo-f) + 0.03) * 100%);
+  height: 13.5%;
+  border-radius: 999px;
   font-family: var(--font-rounded);
+  font-size: 8cqh;
+  font-weight: 700;
+}
+
+.pl-photo-sticker > .rw-plus-sign {
+  width: 45%;
+  height: 45%;
+}
+
+.pl-photo-words > .rw-plus-sign {
+  width: 7cqh;
+  height: 7cqh;
+  flex: none;
+}
+
+/* Once set, the place is the drawn sticker or words themselves: only a ring under the mouse says it can be changed. */
+.pl-photo-sticker.set,
+.pl-photo-words.set {
+  border-color: transparent;
+  background: none;
+}
+
+:is(.pl-photo-sticker, .pl-photo-words):is(:hover, :focus-visible) {
+  border-style: solid;
+  border-color: var(--rw-main, #fff);
+  background: rgb(0 0 0 / 0.12);
+  outline: none;
+}
+
+.pl-photo-words.pl-photo-typing {
+  padding: 0 4cqw;
+  border: max(1.5px, 0.8cqw) solid var(--rw-main, #fff);
+  background: #fff;
+  color: #3a2a1e;
+  font-size: 8.5cqh;
+  text-align: center;
+  cursor: text;
+}
+
+/* A small card keeps only the ＋, the words in its tooltip. */
+@container (max-width: 110px) {
+  .pl-photo-words-name {
+    display: none;
+  }
+}
+
+/* The stickers to pick, in a small sheet of paper over the page beside the photo's round. */
+.pl-photo-pop {
+  position: fixed;
+  z-index: var(--z-menu-sheet-panel);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  border-radius: 12px;
+  background: #fffdf6;
+  box-shadow:
+    0 0 0 1px rgb(90 60 30 / 0.18),
+    0 8px 24px rgb(60 40 20 / 0.25);
+}
+
+.pl-photo-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 68px;
+  padding: 5px 2px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: #3a2a1e;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pl-photo-pick .rw-pe-swatch {
+  width: 44px;
+  height: 44px;
+}
+
+.pl-photo-pick .rw-pe-none {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.pl-photo-pick:is(:hover, :focus-visible) {
+  background: rgb(255 214 90 / 0.3);
+  outline: none;
+}
+
+.pl-photo-pick[aria-pressed="true"] {
+  border-color: #e0a200;
+  background: rgb(255 214 90 / 0.45);
+}
+
+.pl-photo-pick-name {
+  font-size: 12px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .pl-editing :is(.pl-card, .pl-whead, .pl-goal):has(.rw-act:hover, .rw-act:focus-visible, .pl-insert:hover, .pl-insert:focus-visible) {
@@ -989,44 +1196,91 @@
   pointer-events: auto;
 }
 
-/* A plain plan's card: ＋⭐ at its foot, its first star turning the plan into one that counts. */
+/*
+ * A card's first circle while it is made (user feedback, 1 December 2026: a lone ＋ said nothing): the circle pale and
+ * dashed where the first one will stand, in the middle of the card's foot, its ＋ inside and „Belohnungsfeld
+ * hinzufügen“ small beside it. On a plain plan's card the row is lower, so the picture keeps most of the card.
+ */
+.pl-stars-add {
+  position: relative;
+  align-items: center;
+}
+
+.pl-stars-add.plain {
+  height: 22cqh;
+}
+
 .pl-star-add {
-  position: absolute;
-  bottom: 3cqmin;
-  left: 50%;
-  padding: 0.1em 0.6em;
-  border: max(2px, 0.8cqmin) dashed var(--rw-ink);
-  border-radius: 999px;
-  background: #fff;
-  font-size: max(12px, 9cqmin);
-  font-weight: 800;
-  white-space: nowrap;
-  opacity: 0.6;
-  translate: -50% 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  aspect-ratio: 1;
   cursor: pointer;
 }
 
-.pl-star-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15em;
-  line-height: 1;
+.pl-star-add-ring {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 84%;
+  height: 84%;
+  border: max(2px, 1cqmin) dashed var(--rw-ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rw-ink);
+  opacity: 0.45;
 }
 
-.pl-star-add > .rw-plus-sign {
-  width: 0.85em;
-  height: 0.85em;
+.pl-star-add-ring > .rw-plus-sign {
+  width: 45%;
+  height: 45%;
+}
+
+/* The words beside the circle, never moving it out of the middle. */
+.pl-star-add-text {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 0.5 * var(--pl-ring, 30cqh) + 1.5cqmin);
+  max-width: calc(50% - 0.5 * var(--pl-ring, 30cqh) - 2cqmin);
+  color: var(--rw-ink);
+  font-family: var(--font-rounded);
+  font-size: clamp(9px, 6cqmin, 13px);
+  font-weight: 700;
+  line-height: 1.1;
+  opacity: 0.7;
+  translate: 0 -50%;
+  text-wrap: balance;
+}
+
+.pl-stars-add {
+  --pl-ring: 34cqh;
+}
+
+.pl-stars-add.plain {
+  --pl-ring: 22cqh;
+}
+
+.pl-star-add:is(:hover, :focus-visible) > .pl-star-add-ring {
+  background: var(--rw-main);
+  opacity: 1;
+}
+
+.pl-star-add:is(:hover, :focus-visible) > .pl-star-add-text {
+  opacity: 1;
+}
+
+/* Too narrow a card for the words keeps only the circle, its words in the tooltip. */
+@container (max-width: 170px) {
+  .pl-star-add-text {
+    display: none;
+  }
 }
 
 .pl-star-step > .rw-plus-sign {
   width: 70%;
   height: 70%;
-}
-
-.pl-star-add:hover,
-.pl-star-add:focus-visible {
-  background: var(--rw-main);
-  opacity: 1;
 }
 
 /* ---------- A week of stars: a row per card, a column per day, as a reward chart always was ---------- */
