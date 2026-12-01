@@ -1,7 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { SCENE_MODES } from "@/games/scenes/settings";
-import { APP_LANGUAGES, pick } from "./language";
 import { MIN_ROW_FIT, rowFit } from "./oneLine";
 
 describe("rowFit", () => {
@@ -16,7 +14,7 @@ describe("rowFit", () => {
     expect(fit).toBeGreaterThan(639 / 775 - 0.02);
   });
 
-  test("never below the smallest size: past it the words go, then the row scrolls sideways", () => {
+  test("never below the smallest size: past it the row scrolls sideways", () => {
     expect(rowFit(1000, 300)).toBe(MIN_ROW_FIT);
   });
 });
@@ -28,15 +26,7 @@ test("Lebendige Bilder's ways to play stand in one line that never wraps (user f
   const rule = css.match(/\.mode-level\.one-line \.choice \{[^}]*\}/)?.[0] ?? "";
   expect(rule).toContain("flex-wrap: nowrap");
   expect(rule).toContain("var(--row-fit");
-  // Too narrow even so, the ways not chosen keep their emoji only.
-  expect(css).toMatch(/\.one-line\[data-compact\] \.choice button:not\(\.selected\) \.one-line-words \{/);
-  expect(menu).toContain('className="one-line-words"');
-});
-
-test("every way to play's label starts with its emoji and a space, so a narrow row can show the emoji alone", () => {
-  for (const { label } of SCENE_MODES)
-    for (const language of APP_LANGUAGES) {
-      const text = pick(label, language);
-      expect(text).toMatch(/^\p{Extended_Pictographic}\S* \S/u);
-    }
+  // Smaller words, never hidden ones: no choice shows its emoji alone (user decision, December 2026).
+  expect(css).not.toMatch(/\.one-line\[data-compact\]|one-line-words/);
+  expect(menu).not.toMatch(/one-line-words|data-compact/);
 });

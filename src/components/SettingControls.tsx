@@ -35,7 +35,7 @@ export function Choice<T extends string>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: ReactNode }[];
+  options: { value: T; label: string }[];
   onChange: (value: T) => void;
 }) {
   return (

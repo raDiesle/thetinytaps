@@ -18,21 +18,6 @@ const CATEGORY = categoryOf("/bilder/");
 
 carryOverScenesSettings();
 
-/**
- * A way to play's label, its emoji and its words apart: where the row is too narrow (`useOneLine`), the ways not chosen
- * show only their emoji, their words still read out.
- */
-function ModeLabel({ text }: { text: string }) {
-  const space = text.indexOf(" ");
-  if (space < 0) return text;
-  return (
-    <>
-      <span className="one-line-icon">{text.slice(0, space)}</span>
-      <span className="one-line-words">{text.slice(space)}</span>
-    </>
-  );
-}
-
 export function ScenesMenu() {
   const language = useAppLanguage();
   const t = useT();
@@ -77,7 +62,7 @@ export function ScenesMenu() {
             })}
             value={settings.mode}
             onChange={(mode) => update({ mode })}
-            options={SCENE_MODES.map(({ value, label }) => ({ value, label: <ModeLabel text={t(label)} /> }))}
+            options={SCENE_MODES.map(({ value, label }) => ({ value, label: t(label) }))}
           />
         </div>
       </MenuHead>

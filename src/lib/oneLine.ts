@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef } from "react";
 
 /**
- * The smallest a one-line row's choices are shrunk to (`--row-fit`, about 10 px on a phone). Where its words don't fit
- * even so, only the chosen one keeps them (`data-compact`), the others show their picture alone; and where that is
- * still too wide (a phone held upright) the row scrolls sideways, still in one line.
+ * The smallest a one-line row's choices are shrunk to (`--row-fit`, about 7 px on a phone): enough for German, the
+ * longest, on a 640 px wide phone on its side. Where even that is too wide (a phone held upright) the row scrolls
+ * sideways, still in one line. Every choice always shows its words, never only its emoji (user decision, December
+ * 2026: smaller words rather than hidden ones).
  */
-export const MIN_ROW_FIT = 0.75;
+export const MIN_ROW_FIT = 0.5;
 
 /**
  * The font scale that lets a row `need` px wide at full size stand in `room` px: its gaps and paddings are in `em`, so
@@ -19,8 +20,7 @@ export function rowFit(need: number, room: number) {
 
 /**
  * Keeps a row of choices in a menu's head in one line (class `one-line`): its font, gaps and paddings shrink alike until
- * the row fits (`--row-fit`), and past `MIN_ROW_FIT` the choices not chosen drop their words (`.one-line-words`) and
- * keep their picture (`.one-line-icon`). Measured again when its width or its words change (the screen turned, another
+ * the row fits (`--row-fit`). Measured again when its width or its words change (the screen turned, another
  * language, a choice made). Lebendige Bilder's seven ways to play broke into two lines on a phone and pushed the
  * pictures down (user feedback, December 2026).
  */
@@ -31,7 +31,7 @@ export function useOneLine<T extends HTMLElement>() {
     const choices = row?.firstElementChild;
     if (!row || !(choices instanceof HTMLElement)) return;
     const setFit = (fit: number) => row.style.setProperty("--row-fit", String(fit));
-    /** Shrinks the row from full size until it fits or is as small as it gets; whether it fits. */
+    /** Shrinks the row from full size until it fits or is as small as it gets. */
     const shrink = (room: number) => {
       setFit(1);
       let fit = rowFit(choices.scrollWidth, room);
@@ -42,16 +42,10 @@ export function useOneLine<T extends HTMLElement>() {
         fit = Math.max(MIN_ROW_FIT, Math.floor(((fit * room) / choices.scrollWidth) * 100) / 100 - 0.01);
         setFit(fit);
       }
-      return choices.scrollWidth <= room;
     };
     const refit = () => {
       const style = getComputedStyle(row);
-      const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      // With all words first, then without the words of the ways not chosen where even the smallest size is too wide.
-      delete row.dataset.compact;
-      if (shrink(room)) return;
-      row.dataset.compact = "";
-      shrink(room);
+      shrink(row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     };
     refit();
     let frame = 0;

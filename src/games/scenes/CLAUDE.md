@@ -132,12 +132,12 @@ trophy and the end's buttons (`curtainEndAt`). The bedtime picture goes dark ins
   „🔊 Sounds“, kept in the mode's own file so its part of the language status covers it), and a part there saying
   what it has. The row always stands in one line, never two, on every screen and in every language (user feedback,
   December 2026: on a phone it broke into two lines and pushed the pictures down): it is `one-line` with `useOneLine`
-  (`src/lib/oneLine.ts`), which shrinks its font, gaps and paddings alike until it fits, down to `MIN_ROW_FIT`; where
-  even that is too wide (German, Russian, Spanish below about 800 px) the ways not chosen show only their emoji
-  (`data-compact`, their words still read out), and only past that (a phone held upright) the row scrolls sideways –
-  never `flex-wrap` back on (`oneLine.test.ts`). So every label starts with its emoji and a space (`ModeLabel` in
-  `ScenesMenu.tsx` splits there), and stays short („Straße malen“ is „🛣️ Straßen“). After adding a mode or changing a
-  label, check the row at 640 × 360, 740 × 360 and 844 × 390 in German, Russian and Chinese.
+  (`src/lib/oneLine.ts`), which shrinks its font, gaps and paddings alike until it fits, down to `MIN_ROW_FIT`, and
+  only past that (a phone held upright) lets it scroll sideways – never `flex-wrap` back on. Every way to play always
+  shows its words: smaller words, never an emoji alone for the ways not chosen (user decision, December 2026, after a
+  version that hid them on narrow phones; `oneLine.test.ts`). So keep labels short („Straße malen“ is „🛣️ Straßen“):
+  German, the longest, is about 0.8 of its size at 844 × 390 and about 0.55 at 640 × 360. After adding a mode or
+  changing a label, check the row at 640 × 360 and 844 × 390 in German, Russian and Spanish.
 - `ScenePlay.tsx` is the engine and is shared by every picture (sounds in `sounds.ts`, the marks drawn over a picture in `marks.tsx`): keep scene-specific things in the
   scene's folder and its CSS, and prefix CSS classes and SVG ids by the scene (CSS is global).
 - Music is the background song of all games (`src/lib/backgroundMusic.ts`, played once for the whole app by
