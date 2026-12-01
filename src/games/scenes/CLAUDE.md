@@ -130,9 +130,14 @@ trophy and the end's buttons (`curtainEndAt`). The bedtime picture goes dark ins
   `languageStatus.ts`; a new mode comes with its label written English first and translated into every app
   language at once, German included (root `CLAUDE.md`, user decision, 22 November 2026; `label` is a `Texts`, as
   „🔊 Sounds“, kept in the mode's own file so its part of the language status covers it), and a part there saying
-  what it has. Keep labels
-  short: all modes must fit in one row on a phone on its side (844 × 390), or the row wraps and pushes the pictures down
-  („Straße malen“ is „🛣️ Straßen“ there for this). Check the row there after adding a mode.
+  what it has. The row always stands in one line, never two, on every screen and in every language (user feedback,
+  December 2026: on a phone it broke into two lines and pushed the pictures down): it is `one-line` with `useOneLine`
+  (`src/lib/oneLine.ts`), which shrinks its font, gaps and paddings alike until it fits, down to `MIN_ROW_FIT`; where
+  even that is too wide (German, Russian, Spanish below about 800 px) the ways not chosen show only their emoji
+  (`data-compact`, their words still read out), and only past that (a phone held upright) the row scrolls sideways –
+  never `flex-wrap` back on (`oneLine.test.ts`). So every label starts with its emoji and a space (`ModeLabel` in
+  `ScenesMenu.tsx` splits there), and stays short („Straße malen“ is „🛣️ Straßen“). After adding a mode or changing a
+  label, check the row at 640 × 360, 740 × 360 and 844 × 390 in German, Russian and Chinese.
 - `ScenePlay.tsx` is the engine and is shared by every picture (sounds in `sounds.ts`, the marks drawn over a picture in `marks.tsx`): keep scene-specific things in the
   scene's folder and its CSS, and prefix CSS classes and SVG ids by the scene (CSS is global).
 - Music is the background song of all games (`src/lib/backgroundMusic.ts`, played once for the whole app by
