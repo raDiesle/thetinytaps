@@ -2,7 +2,7 @@ import { type CSSProperties, memo, type ReactNode, type RefObject, useRef } from
 import { useFigure } from "@/lib/common";
 import type { Daytime } from "@/lib/days";
 import { useT } from "@/lib/language";
-import { playLittleRoar, playRecorded, playRoar } from "@/lib/sfx";
+import { playCountIn, playLittleRoar, playRecorded, playRoar } from "@/lib/sfx";
 import type { Cue } from "./cues";
 import { EyeBall, EyeLid, INK, Iris, IRIS_REST, LIP } from "./face";
 import { fitBox, FrameStroke, screenFrame, useRoom, type Box } from "./mouth";
@@ -15,36 +15,35 @@ import { StoryHead, StoryShoulders } from "./storyChild";
 // briefly): the lion is seen close up and the camera draws back to the story's child beside it, already in its lion
 // costume (the mane is on from the start, never grown in). Meanwhile the voice tells the child what comes – before
 // brushing, roar like a lion three times (`PRELUDE_TEXTS.lion`) – and before each round a call of its own says to roar
-// (`LION_CALLS` in lines.ts, said `CALL_BEATS` before the roar, so it is over before the roar sounds). Then both roar
-// together, each roar louder and a little longer than the one before, each a recording of its own. Nothing on the
-// picture counts or shows when to roar: three marks between the heads did, and were taken out (user feedback, November
-// 2026) – the voice says it. The child's mouth stays open after the last roar, so the mirror after it shows the mouth
-// already wide open.
+// (`LION_CALLS` in lines.ts). Right after the call three knocks count in, higher and louder each (`playCountIn`), and
+// on the next beat both roar together, each roar louder and a little longer than the one before, each a recording of
+// its own. Nothing on the picture counts or shows when to roar: three marks between the heads did, and were taken out
+// (user feedback, November 2026) – the voice and the knocks say it. The child's mouth stays open after the last roar,
+// so the mirror after it shows the mouth already wide open.
+//
+// No pause without voice, knocks or a roar (user feedback, 1 December 2026: the phase was long): when everything
+// happens follows how long the lines take in the language spoken (`lionTiming`), so the scene is as long as its
+// language needs and no longer.
 //
 // As everywhere in this game the picture is still and every moving thing an HTML layer of its own (`Piece`): the
 // camera, the child's mouths, the lion and its mouths and the roar's waves. Their keyframes are `teeth-lion-…` in
-// teeth.css, all as long as LION_MS. The lion is drawn here in SVG; a painted one may take its place later.
+// teeth.css, one set per round, a whole number of beats long and started by the round's delay (`--round-1` …, set by
+// `Lion` from the timing). The lion is drawn here in SVG; a painted one may take its place later.
 
 /** One beat of the song (112 BPM). */
-const BEAT_MS = 60000 / 112;
-/**
- * How many beats the lion's scene lasts: the lion and the first line, then three rounds of a call and a roar. It grew
- * from 37 to 50 once the lines were recorded (user decision, 29 November 2026): every call has to end before its roar,
- * and the scene was too short for that – the still time between the rounds grew, never the roars.
- */
-export const LION_BEATS = 50;
-/** How long the lion's scene lasts. */
-export const LION_MS = LION_BEATS * BEAT_MS;
+export const BEAT_MS = 60000 / 112;
 /** When the camera has drawn back from the lion alone to the lion and the child (`teeth-lion-camera`). */
 export const BOTH_SEEN_BEAT = 3;
+/** How many knocks count in to each roar, a beat apart, the roar on the beat after the last. */
+export const COUNT_BEATS = 3;
+/** How long before its beat a knock or roar is cued, so the clock's tick (80 ms) finds it in time and it waits the rest. */
+const AHEAD_MS = 120;
 
-/** One round of roaring, in beats of the scene: the voice calls to roar, then both roar. */
+/** One round of roaring: the voice calls to roar, three knocks count in, then both roar. */
 export interface RoarRound {
-  /** The beat both roar on, their mouths just wide open. */
-  roar: number;
-  /** How many beats the mouths stay wide open after it: longer round by round. */
+  /** How many beats the mouths stay wide open after the roar: longer round by round. */
   open: number;
-  /** How loud both roars are played: louder round by round, the last at full loudness. */
+  /** How loud both roars are played: louder round by round, already the first as loud as the voice. */
   gain: number;
   /** The lion's roar of this round, a recording from ElevenLabs. */
   lion: string;
@@ -53,37 +52,92 @@ export interface RoarRound {
 }
 
 /**
- * How many beats before its roar a round's call is said: room for its longest recording, in any app language, to end
- * first (4.1 s in Hindi; 4 beats were 2.1 s, and the voice still spoke as the lion roared). `lion.test.ts` measures the
- * recordings.
- */
-export const CALL_BEATS = 8;
-
-/**
- * The three rounds, each roar louder and a little longer than the one before (user request, November 2026). The first
- * call waits for the scene's first line (up to 5.6 s, Arabic) and still ends before the first roar; each later one comes
- * once the mouths of the round before closed.
+ * The three rounds, each roar louder and a little longer than the one before (user request, November 2026). The
+ * recordings are about −18 LUFS (lion) and −20 (child), the voice −16: played at 0.5 the first roar was no louder than
+ * the background song (user feedback, 1 December 2026: the roaring was not loud enough), so the first is now as loud
+ * as the voice and the last clearly over it; the limiter (`speaker()`) keeps the peaks clean.
  */
 export const ROUNDS: RoarRound[] = [
-  { roar: 18, open: 3, gain: 0.5, lion: "lion-roar-1", child: "child-roar-1" },
-  { roar: 30, open: 4, gain: 0.72, lion: "lion-roar-2", child: "child-roar-2" },
-  { roar: 43, open: 5, gain: 1, lion: "lion-roar-3", child: "child-roar-3" },
+  { open: 3, gain: 1, lion: "lion-roar-1", child: "child-roar-1" },
+  { open: 4, gain: 1.2, lion: "lion-roar-2", child: "child-roar-2" },
+  { open: 5, gain: 1.45, lion: "lion-roar-3", child: "child-roar-3" },
 ];
 
-/** When each round's call is said, in ms from the scene's start. */
-export const CALL_MS = ROUNDS.map((round) => (round.roar - CALL_BEATS) * BEAT_MS);
-
 /**
- * Both roars of a round at once: the round's own ElevenLabs recordings at the round's loudness, loaded before the
- * prelude (synthesized roars only where a recording could not load).
+ * How many seconds the voice's recordings of the scene's lines last in each app language: the part's own line
+ * (`PRELUDE_TEXTS.lion`) and the three calls (`LION_CALLS`), as ffprobe gives them. `prelude.test.ts` checks them
+ * against the files, so a line recorded again fails there until its length is written here.
  */
-const roarTogether = (round: RoarRound) => () => {
-  playRecorded(round.lion, playRoar, round.gain);
-  playRecorded(round.child, playLittleRoar, round.gain);
+export const LION_LINE_SECONDS: Record<string, { intro: number; calls: number[] }> = {
+  de: { intro: 4.08, calls: [3.12, 2.64, 2.88] },
+  en: { intro: 4.64, calls: [2.96, 2.88, 2.96] },
+  zh: { intro: 3.52, calls: [2.64, 2.32, 2.56] },
+  hi: { intro: 4.64, calls: [4.0, 2.96, 2.96] },
+  es: { intro: 4.64, calls: [3.12, 2.8, 2.72] },
+  ar: { intro: 5.44, calls: [3.44, 2.96, 3.84] },
+  ru: { intro: 4.64, calls: [2.8, 2.72, 2.8] },
 };
 
-/** The scene's roars, in ms from its start: both together in each round. No chime over them. */
-export const ROAR_CUES: Cue[] = ROUNDS.map((round) => ({ at: round.roar * BEAT_MS, play: roarTogether(round) }));
+/** When everything in the lion's scene happens, for one language. */
+export interface LionTiming {
+  /** When each round's call is said, in ms from the scene's start (the first is queued after the scene's own line). */
+  calls: number[];
+  /** The beat each round's roar falls on; its three knocks come on the beats before it. */
+  roars: number[];
+  /** How many beats the scene lasts: up to a beat after the last roar's mouths stay open. */
+  beats: number;
+  /** How long the scene lasts, in ms. */
+  ms: number;
+}
+
+/**
+ * When the calls, knocks and roars come in `language` (English's timing where it has no recordings, as its English
+ * lines play then). The scene's line starts with it and the first call is queued after it; each round's knocks begin
+ * on the first beat after its call has ended, and the next call comes as the mouths of the round before start to close
+ * – no beat without voice, knocks or a roar.
+ */
+export function lionTiming(language: string): LionTiming {
+  const lines = LION_LINE_SECONDS[language] ?? LION_LINE_SECONDS.en;
+  const calls: number[] = [];
+  const roars: number[] = [];
+  /** When the voice is free again, in ms: after the scene's own line. */
+  let quiet = lines.intro * 1000;
+  for (let k = 0; k < ROUNDS.length; k++) {
+    const at = k === 0 ? BEAT_MS : (roars[k - 1] + ROUNDS[k - 1].open) * BEAT_MS;
+    calls.push(at);
+    const said = Math.max(at, quiet) + lines.calls[k] * 1000;
+    roars.push(Math.ceil(said / BEAT_MS - 1e-6) + COUNT_BEATS);
+    quiet = said;
+  }
+  const last = ROUNDS.length - 1;
+  const beats = roars[last] + ROUNDS[last].open + 1;
+  return { calls, roars, beats, ms: beats * BEAT_MS };
+}
+
+/** When a round's keyframes start, in seconds from the scene's start: a beat before its roar, on its last knock. */
+export const roundStart = (roar: number) => ((roar - 1) * BEAT_MS) / 1000;
+
+/** The scene's sounds, in ms from its start: each round's call, its three knocks and both roars together. */
+export function lionCues(timing: LionTiming, call: (round: number) => void): Cue[] {
+  return ROUNDS.flatMap((round, k) => {
+    const roar = timing.roars[k];
+    const knocks: Cue[] = Array.from({ length: COUNT_BEATS }, (_, i) => ({
+      at: (roar - COUNT_BEATS + i) * BEAT_MS - AHEAD_MS,
+      play: (late: number) => playCountIn(i, (AHEAD_MS - late) / 1000),
+    }));
+    return [{ at: timing.calls[k], play: () => call(k) }, ...knocks, { at: roar * BEAT_MS - AHEAD_MS, play: roarTogether(round) }];
+  });
+}
+
+/**
+ * Both roars of a round at once, exactly on the beat: the round's own ElevenLabs recordings at the round's loudness,
+ * loaded before the prelude (synthesized roars only where a recording could not load).
+ */
+const roarTogether = (round: RoarRound) => (late: number) => {
+  const delay = (AHEAD_MS - late) / 1000;
+  playRecorded(round.lion, playRoar, round.gain, delay);
+  playRecorded(round.child, playLittleRoar, round.gain, delay);
+};
 
 /** The recordings the step plays, loaded before the prelude: each round's two roars. */
 export const LION_RECORDINGS = ROUNDS.flatMap((r) => [r.lion, r.child]);
@@ -315,7 +369,7 @@ function LionRoar() {
  * The lion's scene, both its parts, filling the screen; `free` is the part between the controls and the edges, where the picture has to
  * fit. Drawn once (`memo`): TeethPlay draws again on every frame of the mouth's glide in the mirror meanwhile.
  */
-export const Lion = memo(function Lion({ daytime, free }: { daytime: Daytime; free: RefObject<HTMLElement | null> }) {
+export const Lion = memo(function Lion({ daytime, free, timing }: { daytime: Daytime; free: RefObject<HTMLElement | null>; timing: LionTiming }) {
   const t = useT();
   const scene = useRef<HTMLDivElement>(null);
   const room = useRoom(scene, free);
@@ -333,6 +387,7 @@ export const Lion = memo(function Lion({ daytime, free }: { daytime: Daytime; fr
     "--zoom-x": `${((box.x - close.box.x) / close.unit).toFixed(1)}px`,
     "--zoom-y": `${((box.y - close.box.y) / close.unit).toFixed(1)}px`,
   } as CSSProperties;
+  const rounds = Object.fromEntries(timing.roars.map((roar, k) => [`--round-${k + 1}`, `${roundStart(roar).toFixed(3)}s`])) as CSSProperties;
   const label = t({
     en: "A lion, and the child in a lion costume beside it: both roar together – three times, louder each time",
     de: "Ein Löwe und daneben das Kind im Löwenkostüm: Beide brüllen zusammen – dreimal, jedes Mal lauter",
@@ -343,7 +398,7 @@ export const Lion = memo(function Lion({ daytime, free }: { daytime: Daytime; fr
     ru: "Лев, а рядом ребёнок в костюме льва: оба рычат вместе – три раза, каждый раз громче",
   });
   return (
-    <div ref={scene} className={`lion-scene ${daytime}`}>
+    <div ref={scene} className={`lion-scene ${daytime}`} style={rounds}>
       <div className="lion-camera" style={camera}>
         {/* A warm sky over a sunny savanna, and the child's shoulders. */}
         <svg className="lion-picture" viewBox={viewBox} role="img" aria-label={label}>

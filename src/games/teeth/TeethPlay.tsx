@@ -5,7 +5,7 @@ import { ControlIcon } from "@/components/ControlIcon";
 import { GameEnd } from "@/components/GameEnd";
 import { PlayOptions } from "@/components/PlayOptions";
 import { GO_ON, PAUSE, SPACE_OR_TAP_TO_GO_ON, TAP_TO_GO_ON } from "@/lib/sharedTexts";
-import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
+import { useNoBackgroundMusic, useQuietBackgroundMusic } from "@/lib/backgroundMusic";
 import { useCommonSettings } from "@/lib/common";
 import { useDevice } from "@/lib/device";
 import { type Texts, useAppLanguage, useT, type Spoken, spokenIn } from "@/lib/language";
@@ -23,7 +23,7 @@ import { dirtyFaces } from "./stains";
 import { SUNG_LANGUAGES, songEndMs, sungSteps, useBrushingMusic, useSongLoad } from "./music";
 import type { Cue } from "./cues";
 import { DONE_SAY, LION_CALLS, type Prelude, PRELUDE_TEXTS, SPIT_TITLE, TIDY_SAY } from "./lines";
-import { CALL_MS, Lion, LION_MS, LION_RECORDINGS, ROAR_CUES } from "./lion";
+import { Lion, lionCues, LION_RECORDINGS, lionTiming } from "./lion";
 import { Origin, ORIGIN_CUES, ORIGIN_MS, ORIGIN_RECORDINGS } from "./origin";
 import { Scenes, type SceneKind } from "./scenes";
 import { Prep, PREP_CUES, PREP_MS, PREP_RECORDINGS, TIDY_RECORDINGS } from "./prep";
@@ -104,15 +104,17 @@ type Ending = "cheer" | "spit" | "tidy" | "rest";
 
 /**
  * The parts before the brushing, the same at any time of day (user request, November 2026). `sounds` play at their
- * moment of the part; titles and lines are in lines.ts.
+ * moment of the part; titles and lines are in lines.ts. `ms` is missing where a part lasts as long as its language's
+ * lines need (the lion, `lionTiming`): `preludeLengths` gives every part's length.
  */
-export const PRELUDE: Record<Prelude, { ms: number; title: Texts; cue?: Texts; sounds?: Cue[] }> = {
+export const PRELUDE: Record<Prelude, { ms?: number; title: Texts; cue?: Texts; sounds?: Cue[] }> = {
   sweets: { ...PRELUDE_TEXTS.sweets, ms: ORIGIN_MS.sweets },
   grow: { ...PRELUDE_TEXTS.grow, ms: ORIGIN_MS.grow },
   brush: { ...PRELUDE_TEXTS.brush, ms: PREP_MS.brush, sounds: PREP_CUES.brush },
   paste: { ...PRELUDE_TEXTS.paste, ms: PREP_MS.paste, sounds: PREP_CUES.paste },
-  // The lion and roaring with it, one part (its calls before each roar are said by TeethPlay, `lionCalls`).
-  lion: { ...PRELUDE_TEXTS.lion, ms: LION_MS, sounds: ROAR_CUES },
+  // The lion and roaring with it, one part, as long as its lines take in the language (its calls, knocks and roars are
+  // cued by TeethPlay, `lionSounds`).
+  lion: { ...PRELUDE_TEXTS.lion },
   // The countdown's 3, 2, 1 are the last seconds of the prelude, so they follow the look in the mirror here.
   monsters: { ...PRELUDE_TEXTS.monsters, ms: MONSTERS_MS + COUNTDOWN * 1000 },
 };
@@ -231,23 +233,32 @@ const preludeOf = ({ origin, prep }: TeethSettings): Prelude[] => [
   "monsters",
 ];
 
+/** How long each part before the brushing lasts in `language`, in ms. */
+export type PartLengths = Record<Prelude, number>;
+
+/** How long each part before the brushing lasts in `language`: the lion's as its lines need there, the others alike in all. */
+export function preludeLengths(language: string): PartLengths {
+  const lion = lionTiming(language).ms;
+  return Object.fromEntries(Object.entries(PRELUDE).map(([p, { ms }]) => [p, ms ?? lion])) as PartLengths;
+}
+
 /** How long the prelude lasts, in ms. */
-const introOf = (prelude: Prelude[]) => prelude.reduce((sum, p) => sum + PRELUDE[p].ms, 0);
+const introOf = (prelude: Prelude[], lengths: PartLengths) => prelude.reduce((sum, p) => sum + lengths[p], 0);
 
 /**
  * Where the clock waits while the song is still loading: just before the lion, so the brushing never starts without its
  * song and the lion, the roars, the open mouth in the mirror and 3, 2, 1 run straight into it.
  */
-const waitAt = (prelude: Prelude[]) => preludeStart(prelude, "lion") - 1;
+const waitAt = (prelude: Prelude[], lengths: PartLengths) => preludeStart(prelude, "lion", lengths) - 1;
 
 /** When a prelude part begins, in ms after the start. */
-const preludeStart = (prelude: Prelude[], p: Prelude) => prelude.slice(0, prelude.indexOf(p)).reduce((sum, q) => sum + PRELUDE[q].ms, 0);
+const preludeStart = (prelude: Prelude[], p: Prelude, lengths: PartLengths) => prelude.slice(0, prelude.indexOf(p)).reduce((sum, q) => sum + lengths[q], 0);
 
 /** The prelude part running `elapsed` ms after the start. */
-function preludeAt(prelude: Prelude[], elapsed: number): Prelude {
+function preludeAt(prelude: Prelude[], elapsed: number, lengths: PartLengths): Prelude {
   let end = 0;
   for (const p of prelude) {
-    end += PRELUDE[p].ms;
+    end += lengths[p];
     if (elapsed < end) return p;
   }
   return prelude[prelude.length - 1];
@@ -306,6 +317,9 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   // Everything shown and said follows the app language; a line without a translation is said in German with the German voice (spoken.ts).
   const language = useAppLanguage();
   const t = useT();
+  // The lion's part lasts as long as its lines take in the language, so every part's length follows it.
+  const lion = useMemo(() => lionTiming(language.id), [language.id]);
+  const lengths = useMemo(() => preludeLengths(language.id), [language.id]);
   // The song began loading in the menu; the story plays meanwhile, and the brushing waits for it (`until`).
   const song = useSongLoad(sungLanguageFor(language.id, SUNG_LANGUAGES));
   // The book opens (or its page turns) onto the brushing: the clock – the story, its sounds and words – starts only once
@@ -315,7 +329,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const [clock, setClock] = useState<Clock>(() => ({
     banked: 0,
     since: still ? performance.now() : null,
-    until: song.ready ? undefined : waitAt(preludeOf(settings)),
+    until: song.ready ? undefined : waitAt(preludeOf(settings), lengths),
   }));
   const [now, setNow] = useState(() => performance.now());
   const [round, setRound] = useState(0);
@@ -344,7 +358,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   // Taken at the start of each brushing, so the clock never jumps: a phase switched on or off behind ⚙️ while the
   // prelude runs starts the brushing again with it (below), and later applies to the next one.
   const prelude = useMemo(() => preludeOf(settings), [round]);
-  const introMs = introOf(prelude);
+  const introMs = introOf(prelude, lengths);
   // The song is sung in the app language; the brushing lasts as long as the song and each step as long as its verse.
   const sungIn = sungLanguageFor(language.id, SUNG_LANGUAGES);
   const stepStarts = useMemo(() => sungSteps(sungIn), [sungIn]);
@@ -375,7 +389,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const ending: Ending | null = !done ? null : pastEnd(endingMs) ? "rest" : !pastEnd(CHEER_MS) ? "cheer" : !pastEnd(tidyAt) ? "spit" : "tidy";
   /** -1 during the prelude, STEPS.length when done. */
   const phase = brushed < 0 ? -1 : done ? STEPS.length : stepStarts.filter((at, k) => k < STEPS.length && elapsed >= introMs + at).length - 1;
-  const before = brushed < 0 ? preludeAt(prelude, elapsed) : null;
+  const before = brushed < 0 ? preludeAt(prelude, elapsed, lengths) : null;
   /** Prelude parts first, then the steps, then the end: what the arrow keys step through. */
   const part = before ? prelude.indexOf(before) : prelude.length + phase;
   // The last one goes a moment before the step's time is up, so it's gone when the brush moves on.
@@ -430,8 +444,11 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
     ]);
   }, [settings.origin, settings.prep]);
 
-  /** The voice's call before each round of roaring with the lion, said when the clock passes it (queued after a line still said). */
-  const lionCalls = useMemo((): Cue[] => CALL_MS.map((at, k) => ({ at, play: () => say(spokenIn(LION_CALLS[k], language), true) })), [say, language]);
+  /**
+   * The lion's sounds: the voice's call before each round (queued after a line still said), the three knocks counting
+   * in and both roars, each when the clock passes it.
+   */
+  const lionSounds = useMemo(() => lionCues(lion, (k) => say(spokenIn(LION_CALLS[k], language), true)), [lion, say, language]);
 
   // The sounds of the story, the sink, the lion, spitting and tidying up, each when the clock passes its moment; none of those a jump skips over.
   const lastElapsed = useRef(elapsed);
@@ -440,8 +457,8 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
     lastElapsed.current = elapsed;
     const sounds = before
       ? {
-          start: preludeStart(prelude, before),
-          cues: before === "sweets" ? ORIGIN_CUES : before === "lion" ? [...ROAR_CUES, ...lionCalls] : (PRELUDE[before].sounds ?? []),
+          start: preludeStart(prelude, before, lengths),
+          cues: before === "sweets" ? ORIGIN_CUES : before === "lion" ? lionSounds : (PRELUDE[before].sounds ?? []),
         }
       : ending === "spit"
         ? { start: introMs + totalMs + CHEER_MS, cues: SPIT_CUES }
@@ -449,13 +466,15 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
           ? { start: introMs + totalMs + tidyAt, cues: PREP_CUES.tidy }
           : null;
     if (!sounds || elapsed <= from || elapsed - from > CUE_GAP_MS) return;
-    for (const cue of sounds.cues) if (sounds.start + cue.at > from && sounds.start + cue.at <= elapsed) cue.play();
+    for (const cue of sounds.cues) if (sounds.start + cue.at > from && sounds.start + cue.at <= elapsed) cue.play(elapsed - (sounds.start + cue.at));
   }, [elapsed]);
 
   // On the way to the sink the shared background song runs on from the menu (while music is on); the brushing has its own song, always.
   const [common] = useCommonSettings();
   const preludeSong = common.music && before !== null && !paused;
   useNoBackgroundMusic(!preludeSong);
+  // While the lion roars the song goes down as under the voice, and up again after it (user feedback, 1 December 2026).
+  useQuietBackgroundMusic(before === "lion");
   // The song sings the steps, so the voice leaves them to it.
   const sung = useBrushingMusic({
     sung: sungIn,
@@ -537,10 +556,10 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
     // Space at the end, or a phase switched behind ⚙️ during the prelude: should a page still turn, the new brushing waits for it to lie still, like the first one.
     const moving = pageMoving();
     setHeld(moving);
-    setClock({ banked: 0, since: moving ? null : t, until: song.ready ? undefined : waitAt(preludeOf(settings)) });
+    setClock({ banked: 0, since: moving ? null : t, until: song.ready ? undefined : waitAt(preludeOf(settings), lengths) });
     setNow(t);
     setRound((r) => r + 1);
-  }, [song.ready, settings.origin, settings.prep]);
+  }, [song.ready, settings.origin, settings.prep, lengths]);
 
   // A phase before the brushing switched on or off behind ⚙️ while that prelude still runs: the brushing starts again
   // with it, as the grown-up expects to see the change. Once the song runs nothing changes until the next brushing.
@@ -569,10 +588,10 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
     (at: number) => {
       const t = performance.now();
       setNow(t);
-      setClock((c) => ({ banked: at, since: c.since === null ? null : t, until: c.until === undefined ? undefined : Math.max(waitAt(prelude), at) }));
+      setClock((c) => ({ banked: at, since: c.since === null ? null : t, until: c.until === undefined ? undefined : Math.max(waitAt(prelude, lengths), at) }));
       setJumps((n) => n + 1);
     },
-    [prelude],
+    [prelude, lengths],
   );
 
   // The pictures before the brushing (the story, the sink) are CSS animations that start with their part, so after a
@@ -581,7 +600,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   useLayoutEffect(() => {
     // Spitting and the sink at the end (tidying up) are such parts too, reached from the bar's last part.
     const into = before
-      ? elapsed - preludeStart(prelude, before)
+      ? elapsed - preludeStart(prelude, before, lengths)
       : ending === "spit"
         ? brushed - totalMs - CHEER_MS
         : ending === "tidy"
@@ -595,8 +614,8 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   /** Jump to the start of a part: the prelude ones first, then the steps, then the end. */
   const jumpTo = useCallback(
     (target: number) =>
-      seek(target < prelude.length ? preludeStart(prelude, prelude[target]) : introMs + stepStarts[Math.min(target - prelude.length, STEPS.length)]),
-    [seek, prelude, introMs, stepStarts],
+      seek(target < prelude.length ? preludeStart(prelude, prelude[target], lengths) : introMs + stepStarts[Math.min(target - prelude.length, STEPS.length)]),
+    [seek, prelude, introMs, stepStarts, lengths],
   );
 
   /**
@@ -606,7 +625,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
    * the clean tooth – and putting the brush away at the end. Each part is [start, length] on the clock, in ms.
    */
   const tiles = preludeTiles(prelude);
-  const tileParts: [number, number][] = tiles.map(({ parts }) => [preludeStart(prelude, parts[0]), parts.reduce((sum, p) => sum + PRELUDE[p].ms, 0)]);
+  const tileParts: [number, number][] = tiles.map(({ parts }) => [preludeStart(prelude, parts[0], lengths), parts.reduce((sum, p) => sum + lengths[p], 0)]);
   const stepParts = STEPS.map((_, k): [number, number] => [introMs + stepStarts[k], stepLength(k)]);
   // The end's phases after the song: the cheer goes with the first one shown, spitting or putting the brush away.
   const spitPart: [number, number] = [introMs + totalMs, tidyAt];
@@ -762,7 +781,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
           ) : scene === "spit" ? (
             <Spit key={round} daytime={daytime} free={room} />
           ) : scene === "lion" ? (
-            <Lion key={round} daytime={daytime} free={room} />
+            <Lion key={round} daytime={daytime} free={room} timing={lion} />
           ) : (
             <Mouth
               key={round}
