@@ -36,6 +36,14 @@
   --page-right: 14px;
   --page-bottom: 26px;
   --page-inset: var(--page-top) var(--page-right) var(--page-bottom) var(--page-left);
+  /*
+   * Where a menu's notes clipped onto the page's top edge hang (the fullscreen note, ⚙️, a folded level row): the
+   * fullscreen note right up in the page's top right corner, the others beside it on its left (user request, 1
+   * December 2026: it stood 16 px in from the corner and 6 px down).
+   */
+  --note-top: calc(var(--page-top) + 1px);
+  --note-right: calc(var(--page-right) + 5px);
+  --note-step: calc(42px + 14px);
   /* The board of the open book's cover reaching out round its pages: how far, and where it lies. */
   --board: -6px 5px 0 10px;
   --board-edge: -7px 6px 0 11px;
@@ -586,11 +594,9 @@
   font-weight: 600;
 }
 
-/* A frame round a group of cards (a game's sorts): a paper panel, stitched on. */
+/* The area under a group of cards (a game's sorts): a sheet of tinted paper laid on the page, in the sort's colour. */
 :root .mode-group-frame {
-  border: 2px dashed #3d304559;
-  border-radius: 22px;
-  background: #fffaf0a6;
+  background: var(--paper-grain), var(--group-bg);
 }
 
 /* ----- Buttons, labels and panels: paper too, nothing glossy or app-like ----- */
@@ -699,7 +705,7 @@
   padding: 2px 22px 2px 12px;
   border: 0;
   border-radius: 3px 0 0 3px;
-  background: var(--paper-grain), var(--accent);
+  background: var(--paper-grain), var(--group-ink, var(--accent));
   color: #fff;
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
   filter: drop-shadow(0 1px 1px #0000004d);
@@ -1519,16 +1525,16 @@
 :root .menu-head > .fullscreen-corner,
 :root .menu-head .panel-icon {
   position: fixed;
-  top: calc(var(--page-top) + 6px);
+  top: var(--note-top);
   z-index: var(--z-page-corner);
 }
 
 :root .menu-head > .fullscreen-corner {
-  right: calc(var(--page-right) + 16px);
+  right: var(--note-right);
 }
 
 :root .menu-head .panel-icon {
-  right: calc(var(--page-right) + 16px + 42px + 14px);
+  right: calc(var(--note-right) + var(--note-step));
 }
 
 /* A phone's slips are a little shorter, so the head's height keeps them clear of what comes below. */
@@ -1923,6 +1929,30 @@
 
 :root .start-screen:has(.game-list:is(.picture-list, .art-list)) .mode-picker {
   max-width: none;
+}
+
+/*
+ * On a phone a menu of picture cards (a start screen's, Lebendige Bilder's) gives the pictures the room the head kept
+ * for the corner and the fullscreen note: the cards begin right under the page's top margin, or under the head's row
+ * of choices where it has one, and the corner and the note may lie a little over the first row's corners, as on a
+ * table of contents (user request, 1 December 2026: nearly no room up to ✕ and the fullscreen note, a little overlap
+ * is fine, and a thinner margin on the left).
+ */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  :root :is(.start-screen, .home):has(> .game-list.picture-list, > .mode-picker > .game-list.picture-list) {
+    padding-top: max(var(--page-top), env(safe-area-inset-top));
+    padding-right: max(calc(var(--page-right) + 4px), env(safe-area-inset-right));
+    padding-left: max(calc(var(--page-left) + 2px), env(safe-area-inset-left));
+  }
+
+  :root :is(.start-screen, .home):has(> .game-list.picture-list, > .mode-picker > .game-list.picture-list) > .menu-head {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  :root .home:has(> .game-list.picture-list) {
+    gap: 4px;
+  }
 }
 
 /* The families stand behind the cards as on a tablet, as tall as there, so only a little of them shows between the rows. */
