@@ -37,17 +37,17 @@
 
 .game-list li[data-world],
 .game-list[data-world] > li:nth-child(3n + 1),
-.game-list .mode-group[data-world] li:nth-child(3n + 1) {
+.game-list .mode-group[data-world] .mode-group-cards > li:nth-child(3n + 1) {
   --card: var(--w1);
 }
 
 .game-list[data-world] > li:nth-child(3n + 2),
-.game-list .mode-group[data-world] li:nth-child(3n + 2) {
+.game-list .mode-group[data-world] .mode-group-cards > li:nth-child(3n + 2) {
   --card: var(--w2);
 }
 
 .game-list[data-world] > li:nth-child(3n + 3),
-.game-list .mode-group[data-world] li:nth-child(3n + 3) {
+.game-list .mode-group[data-world] .mode-group-cards > li:nth-child(3n + 3) {
   --card: var(--w3);
 }
 

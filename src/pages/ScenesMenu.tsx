@@ -8,6 +8,7 @@ import { carryOverScenesSettings, DEFAULT_SCENES_SETTINGS, SCENE_MODES, SCENES_S
 import { useGameSettings } from "@/lib/common";
 import { PICTURE_CARDS, useFitGrid } from "@/lib/fitGrid";
 import { useAppLanguage, useT } from "@/lib/language";
+import { useOneLine } from "@/lib/oneLine";
 import { useUpdateBetweenGames } from "@/lib/pwa";
 import { useTitle } from "@/lib/title";
 import { SeoText } from "@/components/SeoText";
@@ -33,6 +34,7 @@ export function ScenesMenu() {
   useUpdateBetweenGames();
   const [settings, update] = useGameSettings(SCENES_SETTINGS_KEY, DEFAULT_SCENES_SETTINGS);
   const grid = useFitGrid(SCENE_ENTRIES.length + UPCOMING_SCENES.length, undefined, PICTURE_CARDS);
+  const modes = useOneLine<HTMLDivElement>();
   return (
     <main className="home">
       <Sky />
@@ -46,8 +48,8 @@ export function ScenesMenu() {
         title={title}
       >
         {/* How the picture is played, always in sight above the pictures (on a phone in the top row, so they all still
-            fit): a tap on a picture plays it so at once. */}
-        <div className="mode-level">
+            fit), always in one line – shrunk to fit, never wrapped: a tap on a picture plays it so at once. */}
+        <div ref={modes} className="mode-level one-line">
           <Choice<SceneMode>
             label={t({
               de: "Spielart wählen",

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GoodNight } from "@/components/GoodNight";
 import { CardPicture, pictureCard, UNFINISHED_LABEL } from "@/components/GameCard";
 import { EndShown, GameExit, InnerBack, LeaveGame, LeavesToShelf, useInnerBackState, usePlayGuards } from "@/components/gameExit";
@@ -213,7 +213,7 @@ export function GameShell({
   const groups = modes?.some((m) => m.kind) ? byKind(modes) : undefined;
   const grid = useFitGrid(
     modes?.length ?? 0,
-    groups?.map((g) => g.modes.length),
+    groups?.map((g) => ({ size: g.modes.length, named: !!g.kind })),
     // Cards that are a picture come about as wide as a screen, the shape of the picture; cards with a preview picture
     // above their name get the biggest pictures.
     modes?.some((m) => m.art) ? ART_ASPECT : modes?.some((m) => previews?.[`${m.id}.webp`]) ? PICTURE_CARDS : undefined,
@@ -388,9 +388,9 @@ export function GameShell({
     );
 
   /** One mode's card; one still being built stands greyed out where it can't be tested. */
-  const card = (m: GameMode) =>
+  const card = (m: GameMode, place?: CSSProperties) =>
     m.unfinished && !canPlayUnfinished() ? (
-      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined}>
+      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined} style={place}>
         <div
           className={`game-card mode-card disabled${pictureCard(previews?.[`${m.id}.webp`])}`}
           role="button"
@@ -411,7 +411,7 @@ export function GameShell({
         {starts(m, true)}
       </li>
     ) : (
-      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined}>
+      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined} style={place}>
         <button
           type="button"
           className={`game-card mode-card${m.art ? " mode-art-card" : pictureCard(previews?.[`${m.id}.webp`])}`}
@@ -499,15 +499,29 @@ export function GameShell({
           {!levelInHead && !levelFold && level && <div className="mode-level">{level}</div>}
           <ul ref={grid.ref} className={`game-list mode-list ${grid.className}`} style={grid.style}>
             {groups
-              ? groups.map((g, i) => (
-                  <li key={g.kind ?? ""} className="mode-group" style={grid.places?.[i]}>
-                    {g.kind && <span className="mode-group-label">{g.kind}</span>}
-                    <ul className="mode-group-cards" aria-label={g.kind}>
-                      {g.modes.map(card)}
-                    </ul>
-                  </li>
-                ))
-              : modes.map(card)}
+              ? groups.map((g, i) => {
+                  // The cards run on from group to group (flowGroups): each card has its own cell, the frame comes in
+                  // one piece per row the group touches.
+                  const first = groups.slice(0, i).reduce((n, before) => n + before.modes.length, 0);
+                  return (
+                    <li key={g.kind ?? ""} className="mode-group">
+                      {grid.frames
+                        ?.filter((f) => f.group === i)
+                        .map((f) => (
+                          <span key={String(f.style.gridRow)} className="mode-group-frame" style={f.style} aria-hidden />
+                        ))}
+                      {g.kind && (
+                        <span className="mode-group-label" style={grid.labels?.[i]} aria-hidden>
+                          {g.kind}
+                        </span>
+                      )}
+                      <ul className="mode-group-cards" aria-label={g.kind}>
+                        {g.modes.map((m, j) => card(m, grid.cells?.[first + j]))}
+                      </ul>
+                    </li>
+                  );
+                })
+              : modes.map((m) => card(m))}
           </ul>
         </section>
       ) : (

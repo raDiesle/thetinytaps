@@ -182,6 +182,11 @@ export interface GumPiece {
    * (user feedback, November 2026).
    */
   wallsUnder?: boolean;
+  /**
+   * Whether only its cheek-side wall is drawn under its crown with its top (`tongueSideShown`): a row tipped to show
+   * its tongue side keeps its tongue-side wall over the tooth's foot, but the cheek-side one swung over the back molars.
+   */
+  outerUnder?: boolean;
 }
 
 /** Y of the chewing plane and of the gum line for a jaw. */
@@ -329,6 +334,27 @@ function buildGum(jaw: Jaw, side: Side, n: number, open: number): GumPiece {
  */
 export function lipSideOnly(gum: GumPiece): GumPiece {
   return { ...gum, faces: [gum.tippedOuter, gum.bite], rims: { outer: gum.rims.outer, inner: [] }, wallsUnder: true };
+}
+
+/**
+ * A piece of gum of a row tipped to show its tongue side (the inner steps): its whole top and tongue-side wall, so the
+ * inner faces grow out of it, but its cheek-side wall only `GUM_TIPPED` deep and drawn under the crown. Tipped that far,
+ * the full cheek-side wall of the back molars swung up over their crowns and lay on them like flesh (user feedback,
+ * December 2026, as before for the chewing steps, `lipSideOnly`).
+ */
+export function tongueSideShown(gum: GumPiece): GumPiece {
+  return { ...gum, faces: [gum.tippedOuter, ...gum.faces.filter((f) => f.kind !== "outer")], outerUnder: true };
+}
+
+/**
+ * A tooth's gum as a view shows it: a row tipped to show its chewing surfaces with no gum on its tongue side
+ * (`lipSideOnly`), one tipped to show its tongue side (`inside`, the inner steps) with it (`tongueSideShown`) – in both
+ * its cheek-side wall short and under the crowns – and a row not tipped whole.
+ */
+export function gumAsShown(gum: GumPiece, view: View, inside: boolean): GumPiece {
+  const tipped = gum.jaw === "lower" ? view.tilt.lower > 0.01 : view.tilt.upper < -0.01;
+  if (!tipped) return gum;
+  return inside ? tongueSideShown(gum) : lipSideOnly(gum);
 }
 
 export interface MouthModel {

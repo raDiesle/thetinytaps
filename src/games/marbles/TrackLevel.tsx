@@ -66,6 +66,7 @@ import {
   LEFT1,
   LEFT2,
   PIECES,
+  partHeights,
   pointAt,
   ROW1A,
   ROW1B,
@@ -151,6 +152,8 @@ const GLITTER_MS = 900;
 const PEEK_MS = 1700;
 /** The switch flips by itself this long after a marble has taken a way (K-01), so the next one takes the other. */
 const AUTO_FLIP_MS = 700;
+/** How far above or below the screen a part still joins the song's dance (`dance`), in units of the wall. */
+const DANCE_MARGIN = 100;
 /**
  * One tap lets out one thing, never more, and nothing leaves the shelf by itself (user decision, 25 November 2026: the
  * shelf letting out the next every two seconds looked as if one tap dropped several marbles). Once nothing is on the
@@ -300,6 +303,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   // What comes a moment after a landing (its note, the end) is dropped when the run is left before it.
   const { later } = useLevelTimers();
   const routes = useMemo(() => buildRoutes(look.stretch), [look]);
+  const heights = useMemo(() => partHeights(routes), [routes]);
   useEffect(() => loadRealSounds([...Object.values(look.release), look.landSound, look.fullSound]), [look]);
   /** How long the whole run is with the parts it starts with, for how much of it lies behind a thing. */
   const runLength = useMemo(
@@ -415,19 +419,31 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     if (bar === SONG_BARS - 1 && m.line % lines.length === lines.length - 1) dance(t);
   };
 
-  /** The song is over: every part of the run sways, swings, flashes or hops once at the same moment, with a soft twinkle. */
+  /**
+   * The song is over: every part of the run the camera shows sways, swings, flashes or hops once at the same moment,
+   * with a soft twinkle. Only what is in view: the whole wall dancing at once made every part of its lower stretch a
+   * layer of its own and drew them all again for seconds, and the run stuttered hard once five things were let out,
+   * the fifth ending the German song (user feedback, 1 December 2026).
+   */
   const dance = (t: number) => {
+    const cam = camera.current;
+    const inView = (key: string) => (heights.get(key) ?? []).some((y) => y > cam.y - DANCE_MARGIN && y < cam.y + cam.h + DANCE_MARGIN);
+    const stir = (ats: number[], kind: string) => {
+      for (let i = 0; i < ats.length; i++) if (inView(`${kind}:${i}`)) ats[i] = t;
+    };
     stirred.current = t;
-    bars.current.fill(t);
-    drums.current.fill(t);
-    chimes.current.fill(t);
-    cues.current.fill(t);
-    for (const spot of spots.current) spot.hit = t;
-    seesawTapped.current = t;
-    basketTapped.current = t;
-    gateTapped.current = t;
-    flapHit.current = t;
-    looped.current = t;
+    stir(bars.current, "note");
+    stir(drums.current, "drum");
+    stir(chimes.current, "chime");
+    stir(cues.current, "cue");
+    spots.current.forEach((spot, i) => {
+      if (inView(`spot:${i}`)) spot.hit = t;
+    });
+    if (inView("seesaw")) seesawTapped.current = t;
+    if (inView("basket")) basketTapped.current = t;
+    if (inView("gate")) gateTapped.current = t;
+    if (inView("flap")) flapHit.current = t;
+    if (inView("loop")) looped.current = t;
     sound(playTwinkle);
   };
 
@@ -841,8 +857,14 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     filled.current[i] = levelNow();
   };
 
-  /** A key or a tap on the wall: the next thing on the shelf goes, in turn. */
-  const open = () => take(turn.current++ % SHELF.things.length);
+  /**
+   * A key or a tap on the wall: the next thing on the shelf goes, in turn – but only while nothing is on the run (user
+   * request, 1 December 2026: tapping the screen while a marble rolled let out one more at every tap). Only a tap on a
+   * thing on the shelf, or its number key, lets out another beside those already rolling.
+   */
+  const open = () => {
+    if (marbles.current.length === 0) take(turn.current++ % SHELF.things.length);
+  };
 
   /**
    * A key: 1, 2 and 3 let out the thing in that place, any other key the next
@@ -877,7 +899,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     return () => window.removeEventListener("keyup", onKeyUp);
   }, []);
 
-  /** A tap on the bare wall does what a key does first (opens the hopper, or takes the next thing), and sparkles rise there. */
+  /** A tap on the bare wall does what a key does (takes the next thing while the run is empty), and sparkles rise there. */
   const tapWall = (e: PointerEvent) => {
     open();
     const ctm = svg.current?.getScreenCTM();
@@ -919,8 +941,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   };
 
   const layerBox = `0 ${-TOP_ROOM} ${VIEW_W} ${TRACK_H + TOP_ROOM}`;
-  const unit = (Number(cameraLayer(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h }).width) || VIEW_W) / VIEW_W;
   const layerStyle = cameraLayer(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
+  const unit = (Number(layerStyle.width) || VIEW_W) / VIEW_W;
   const at = cameraPoint(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
   const pieceRoom = { back: backPieces, front: frontPieces, unit, top: TOP_ROOM };
   return (

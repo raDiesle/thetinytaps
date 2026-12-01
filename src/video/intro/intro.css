@@ -332,6 +332,14 @@
   object-fit: cover;
 }
 
+/* A video's own first frame, drawn at the canvas's size and scaled onto the page from its corner. */
+.vi-big-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
 .vi-big-cover {
   position: absolute;
   inset: -14px -14px -14px -6px;

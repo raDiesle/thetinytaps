@@ -5,7 +5,7 @@ import { APP_LANGUAGES } from "@/lib/language";
 import { recordingName } from "@/lib/voiceName";
 import { LION_CALLS, PRELUDE_TEXTS } from "./lines";
 import { ROAR_VIEW, STEPS } from "./steps";
-import { PRELUDE, preludeTiles } from "./TeethPlay";
+import { PRELUDE, placeMonsters, preludeTiles } from "./TeethPlay";
 import { PREP_CUES, PREP_MS, PREP_RECORDINGS, TIDY_RECORDINGS } from "./prep";
 import { ORIGIN_CUES, ORIGIN_MS, ORIGIN_RECORDINGS } from "./origin";
 import { SPIT_CUES, SPIT_MS } from "./spit";
@@ -167,5 +167,15 @@ describe("the lion and roaring with it before the song", () => {
     for (const part of ["lion"] as const)
       for (const language of APP_LANGUAGES)
         expect({ part, language, title: Boolean(PRELUDE_TEXTS[part].title[language]) }).toEqual({ part, language, title: true });
+  });
+});
+
+test("one monster on every tooth, never two: the first step's four molars have four (user feedback, December 2026)", () => {
+  const monsters = placeMonsters();
+  expect(monsters.filter((m) => m.step === 0).length).toBe(4);
+  STEPS.forEach((step, s) => {
+    const inStep = monsters.filter((m) => m.step === s);
+    expect({ step: step.id, monsters: inStep.length }).toEqual({ step: step.id, monsters: step.teeth.length });
+    expect(new Set(inStep.map((m) => `${m.tooth.jaw}-${m.tooth.side}-${m.tooth.n}`)).size).toBe(inStep.length);
   });
 });
