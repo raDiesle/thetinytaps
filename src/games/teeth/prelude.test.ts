@@ -1,22 +1,23 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
+const lion = readFileSync("src/games/teeth/lion.tsx", "utf8");
 import { SOUND_QUEUE } from "@/content/soundQueue";
 import { describe, expect, test } from "bun:test";
 import { APP_LANGUAGES } from "@/lib/language";
 import { recordingName } from "@/lib/voiceName";
 import { LION_CALLS, PRELUDE_TEXTS } from "./lines";
 import { ROAR_VIEW, STEPS } from "./steps";
-import { PRELUDE, placeMonsters, preludeTiles } from "./TeethPlay";
+import { PRELUDE, placeMonsters, preludeLengths, preludeTiles } from "./TeethPlay";
 import { PREP_CUES, PREP_MS, PREP_RECORDINGS, TIDY_RECORDINGS } from "./prep";
 import { ORIGIN_CUES, ORIGIN_MS, ORIGIN_RECORDINGS } from "./origin";
 import { SPIT_CUES, SPIT_MS } from "./spit";
-import { CALL_BEATS, CALL_MS, LION_BEATS, LION_MS, LION_RECORDINGS, ROAR_CUES, ROUNDS } from "./lion";
+import { LION_LINE_SECONDS, LION_RECORDINGS, lionCues, lionTiming, ROUNDS } from "./lion";
 
 // The sounds of the prelude and of tidying up at the end fire when the brushing clock passes them, so they must lie inside their part.
 const PARTS = [
   { name: "sweets", cues: ORIGIN_CUES, ms: ORIGIN_MS.sweets },
   { name: "brush", cues: PREP_CUES.brush, ms: PREP_MS.brush },
   { name: "paste", cues: PREP_CUES.paste, ms: PREP_MS.paste },
-  { name: "lion", cues: ROAR_CUES, ms: LION_MS },
+  ...APP_LANGUAGES.map((language) => ({ name: `lion ${language}`, cues: lionCues(lionTiming(language), () => {}), ms: lionTiming(language).ms })),
   { name: "spit", cues: SPIT_CUES, ms: SPIT_MS },
   { name: "tidy", cues: PREP_CUES.tidy, ms: PREP_MS.tidy },
 ];
@@ -69,22 +70,24 @@ test("the story eats an apple and a lollipop, morning and evening alike, without
 // each time – one phase, whose voice tells the child what comes and calls before each roar; nothing on the picture
 // counts. Then the mirror shows the mouth wide open with the monsters and 3, 2, 1, so the song begins on an open mouth.
 describe("the lion and roaring with it before the song", () => {
-  const BEAT = 60000 / 112;
-
-  test("one part, shorter than the two it was, with both roaring in each of three rounds", () => {
-    expect(LION_MS).toBeCloseTo(LION_BEATS * BEAT, 3);
-    // The lion's and the roaring's parts were 48 beats together (user feedback, November 2026: too long), and the one
-    // part 37; it grew to 50 so every recorded call ends before its roar (user decision, 29 November 2026) – only the
-    // still time between the rounds, never more.
-    expect(LION_BEATS).toBeLessThanOrEqual(50);
-    expect(PRELUDE.lion.ms).toBeCloseTo(LION_MS, 3);
-    expect(ROAR_CUES.map((c) => Math.round(c.at / BEAT))).toEqual(ROUNDS.map((r) => r.roar));
-    for (const cue of ROAR_CUES) {
-      // Both at once: the round's lion and child in one cue, nothing said and no count notes.
-      expect(cue.play.toString()).toMatch(/round\.lion/);
-      expect(cue.play.toString()).toMatch(/round\.child/);
-      expect(cue.play.toString()).not.toMatch(/say|speak|Chime|CountNote/);
+  test("one part, as long as its language's lines need, with both roaring in each of three rounds", () => {
+    // The lion's and the roaring's parts were 48 beats together (user feedback, November 2026: too long), the one part
+    // 50 so every call ended before its roar (29 November 2026), with still beats between; now it is as long as the
+    // language's lines, knocks and roars take (user feedback, 1 December 2026), German far under those 50 beats, Arabic, the slowest, at 53.
+    for (const language of APP_LANGUAGES) {
+      const timing = lionTiming(language);
+      expect(preludeLengths(language).lion).toBeCloseTo(timing.ms, 3);
+      expect({ language, beats: timing.beats <= 53 }).toEqual({ language, beats: true });
     }
+    expect(lionTiming("de").beats).toBeLessThan(50);
+    expect(PRELUDE.lion.ms).toBeUndefined();
+    const roars = lionCues(lionTiming("de"), () => {}).filter((c) => c.play.toString().includes("round.lion"));
+    expect(roars).toHaveLength(ROUNDS.length);
+    const roar = lion.match(/const roarTogether = [\s\S]*?\n\};/)?.[0] ?? "";
+    // Both at once: the round's lion and child in one cue, nothing said and no count notes.
+    expect(roar).toMatch(/round\.lion/);
+    expect(roar).toMatch(/round\.child/);
+    expect(roar).not.toMatch(/say|speak|Chime|CountNote/);
   });
 
   test("the voice explains it: what comes as the part begins, and a call before each roar, in every app language", () => {
@@ -93,32 +96,32 @@ describe("the lion and roaring with it before the song", () => {
     expect(LION_CALLS).toHaveLength(ROUNDS.length);
     for (const text of [PRELUDE_TEXTS.lion.cue, ...LION_CALLS])
       for (const language of APP_LANGUAGES) expect({ language, said: Boolean(text?.[language]) }).toEqual({ language, said: true });
-    // Each call ends before its roar sounds and after the mouths of the round before have closed; the first leaves the
-    // part's own line (about 4 s) room.
-    expect(CALL_MS.map((at) => Math.round(at / BEAT))).toEqual(ROUNDS.map((r) => r.roar - CALL_BEATS));
-    expect(CALL_MS[0]).toBeGreaterThan(4500);
-    for (const [k, round] of ROUNDS.entries()) if (k > 0) expect(round.roar - CALL_BEATS).toBeGreaterThanOrEqual(ROUNDS[k - 1].roar + ROUNDS[k - 1].open + 1);
-    // TeethPlay says the calls when the clock passes them, queued after a line still said.
+    // TeethPlay says the calls when the clock passes them, queued after a line still said, with the knocks and roars.
     const play = readFileSync("src/games/teeth/TeethPlay.tsx", "utf8");
-    expect(play).toContain("CALL_MS.map((at, k) => ({ at, play: () => say(spokenIn(LION_CALLS[k], language), true) }))");
-    expect(play).toContain('before === "lion" ? [...ROAR_CUES, ...lionCalls]');
+    expect(play).toContain("lionCues(lion, (k) => say(spokenIn(LION_CALLS[k], language), true))");
+    expect(play).toContain('before === "lion" ? lionSounds');
+    // A knock or roar cued a moment early waits the rest, so the cue loop tells it how late the tick found it.
+    expect(play).toContain("cue.play(elapsed - (sounds.start + cue.at))");
+    // The song goes down under the roars and up again after them (user feedback, 1 December 2026).
+    expect(play).toContain('useQuietBackgroundMusic(before === "lion")');
   });
 
-  test("every call's recording ends before its roar, in every app language, the first after the part's own line", () => {
+  test("the scene's timing knows how long each line's recording lasts, in every app language", () => {
     // The voice records at 32 kbit/s (`mp3_22050_32` in scripts/elevenlabs-voice.mjs), so a file's bytes tell its length
-    // (a little over it, with its tags). The calls once had 4 beats, and the voice still spoke as the lion roared
-    // (29 November 2026): a line about a roar never sounds together with it (root CLAUDE.md).
+    // (a little over it, with its tags). The timing is planned from `LION_LINE_SECONDS`: a line recorded again must be
+    // measured again there, or a call would still be said as the knocks begin – a line about a roar never sounds
+    // together with it (root CLAUDE.md).
     const seconds = (text: string | undefined, language: string) => {
       if (!text) return 0;
       const file = `src/games/teeth/stimme/${language === "de" ? "" : `${language}/`}${recordingName(text, language)}.mp3`;
       return existsSync(file) ? (statSync(file).size * 8) / 32000 : 0;
     };
     for (const language of APP_LANGUAGES) {
-      const intro = seconds(PRELUDE_TEXTS.lion.cue?.[language], language);
-      const calls = LION_CALLS.map((call) => seconds(call[language], language));
-      // The first call is queued after the part's line, which begins with the part.
-      expect({ language, first: intro + calls[0] <= (ROUNDS[0].roar * BEAT) / 1000 }).toEqual({ language, first: true });
-      for (const [k, call] of calls.entries()) expect({ language, k, fits: call <= (CALL_BEATS * BEAT) / 1000 }).toEqual({ language, k, fits: true });
+      const lines = LION_LINE_SECONDS[language];
+      expect({ language, planned: Boolean(lines) }).toEqual({ language, planned: true });
+      const files = [PRELUDE_TEXTS.lion.cue, ...LION_CALLS].map((text) => seconds(text?.[language], language));
+      for (const [k, planned] of [lines.intro, ...lines.calls].entries())
+        expect({ language, k, close: files[k] > 0 && Math.abs(files[k] - planned) < 0.25 }).toEqual({ language, k, close: true });
     }
   });
 
@@ -143,7 +146,7 @@ describe("the lion and roaring with it before the song", () => {
   });
 
   test("the mirror after it is the monsters' look with the mouth open, then the countdown's three seconds", () => {
-    expect(PRELUDE.monsters.ms).toBeCloseTo(9 * BEAT + 3000, 3);
+    expect(PRELUDE.monsters.ms).toBeCloseTo((9 * 60000) / 112 + 3000, 3);
     expect(PRELUDE.monsters.sounds ?? []).toEqual([]);
   });
 

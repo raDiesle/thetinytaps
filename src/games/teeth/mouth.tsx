@@ -226,34 +226,66 @@ function mouthFocus(lips: Point2[], zoom: number, open: number): Box {
   return { x: (left + right - width) / 2, y: (top + bottom - height) / 2, width, height };
 }
 
-/** From how far a jaw is tipped (degrees) the camera looks at its row alone: a chewing step tips it 60, an inner step 72. */
+/** From how far a jaw is tipped (degrees) the camera looks at its row: a chewing step tips it `CHEWING_TIP`, an inner step `INNER_TIP`. */
 const ROW_TIP = 60;
+/** How far a chewing step tips its jaw (`STEPS`): up to this the camera frames both rows whole. */
+const CHEWING_TIP = 60;
+/** How far an inner step tips its jaw (`STEPS`): from this on the camera frames the tipped row alone. */
+const INNER_TIP = 72;
 /** Room round a tipped row that always shows, in model units: the monsters standing on its teeth, its gum and the brush's head. */
 const ROW_ROOM = { x: 20, y: 30 };
+/** Room round the row not tipped in a chewing step, in model units: a little gum round its crowns, so no tooth touches the frame. */
+const OTHER_ROW_ROOM = { x: 8, y: 8 };
 /** A tipped row never zooms in so far that it shows less of the picture than this, in picture units. */
 const MIN_ROW_FOCUS = { width: 200, height: 90 };
 
 /**
- * The part of the picture to show while a jaw is tipped open to show its chewing or tongue side (`view.tilt`): its
- * whole row with the monsters on it, zoomed in as far as the screen allows – framed round the lips, the row was a slim
- * band across the bottom or top of the screen and its teeth small, the tongue side's above all (user feedback, December
- * 2026). As a jaw tips the camera moves in from the lips with it (`tipped`, 0 to 1), so nothing jumps; with both
- * jaws part tipped (gliding from the lower row to the upper one) it goes between their rows. Null with no jaw tipped.
+ * How much the camera frames both rows rather than the tipped one alone, 0 to 1, by how far a jaw is tipped: 1 in the
+ * chewing steps, 0 in the inner steps, and in between while a jaw tips on from one to the other, so nothing jumps.
+ */
+export function bothRowsWeight(view: View): number {
+  const tip = Math.max(Math.abs(view.tilt.lower), Math.abs(view.tilt.upper));
+  return Math.min(1, Math.max(0, (INNER_TIP - tip) / (INNER_TIP - CHEWING_TIP)));
+}
+
+/**
+ * The part of the picture to show while a jaw is tipped open to show its chewing or tongue side (`view.tilt`), zoomed
+ * in as far as the screen allows – framed round the lips, the row was a slim band across the bottom or top of the
+ * screen and its teeth small, the tongue side's above all (user feedback, December 2026). In the inner steps that is
+ * the tipped row alone with the monsters on it; in the chewing steps both rows, every tooth of either whole on the
+ * screen (`bothRowsWeight`; user pick, 1 December 2026: framed round the tipped row alone, the upper teeth and lip were
+ * cut off while the lower chewing surfaces were brushed). As a jaw tips the camera moves in from the lips with it
+ * (`tipped`, 0 to 1), so nothing jumps; with both jaws part tipped (gliding from the lower row to the upper one) it goes
+ * between their rows. Null with no jaw tipped.
  */
 export function rowFocus(model: MouthModel, all: ReturnType<typeof projectors>, view: View): { box: Box; tipped: number } | null {
   const weight = (jaw: Jaw) => Math.min(1, Math.abs(view.tilt[jaw]) / ROW_TIP) * Math.min(1, view.open);
   const [lower, upper] = [weight("lower"), weight("upper")];
   if (lower + upper < 0.001) return null;
-  const rowOf = (jaw: Jaw): Box => {
+  const bounds = (jaw: Jaw) => {
     const points = model.teeth.filter((t) => t.id.jaw === jaw).flatMap((t) => t.faces.flatMap((f) => f.points.map(all[jaw].point)));
     const xs = points.map((p) => p.x);
     const ys = points.map((p) => p.y);
-    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+  };
+  const rowOf = (jaw: Jaw): Box => {
+    const { left, right, top, bottom } = bounds(jaw);
     const width = Math.max(MIN_ROW_FOCUS.width, right - left + 2 * ROW_ROOM.x * view.zoom);
     const height = Math.max(MIN_ROW_FOCUS.height, bottom - top + 2 * ROW_ROOM.y * view.zoom);
     return { x: (left + right - width) / 2, y: (top + bottom - height) / 2, width, height };
   };
-  const box = lower < 0.001 ? rowOf("upper") : upper < 0.001 ? rowOf("lower") : blendBox(rowOf("lower"), rowOf("upper"), upper / (lower + upper));
+  // A chewing step's box: the tipped row's, grown to take in every tooth of the other row with a little gum round it.
+  const withOther = (jaw: Jaw): Box => {
+    const row = rowOf(jaw);
+    const other = bounds(jaw === "lower" ? "upper" : "lower");
+    const [rx, ry] = [OTHER_ROW_ROOM.x * view.zoom, OTHER_ROW_ROOM.y * view.zoom];
+    const x = Math.min(row.x, other.left - rx);
+    const y = Math.min(row.y, other.top - ry);
+    return { x, y, width: Math.max(row.x + row.width, other.right + rx) - x, height: Math.max(row.y + row.height, other.bottom + ry) - y };
+  };
+  const both = bothRowsWeight(view);
+  const framed = (jaw: Jaw) => (both > 0 ? blendBox(rowOf(jaw), withOther(jaw), both) : rowOf(jaw));
+  const box = lower < 0.001 ? framed("upper") : upper < 0.001 ? framed("lower") : blendBox(framed("lower"), framed("upper"), upper / (lower + upper));
   return { box, tipped: Math.max(lower, upper) };
 }
 

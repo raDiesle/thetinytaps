@@ -199,9 +199,11 @@ export function playLoop(
 
 /**
  * Plays the recording `name`, slightly higher or lower each time; `synth` while it is still loading or if there is none.
- * `volume` (1 by default) plays it quieter, where a sound grows from round to round (Zähne putzen's roars).
+ * `volume` (1 by default) plays it quieter or louder, where a sound grows from round to round (Zähne putzen's roars),
+ * and `delay` seconds from now starts it exactly on a beat, where a cue comes a moment before it (the synth then plays
+ * at once).
  */
-export function playRecorded(name: string, synth: () => void, volume = 1) {
+export function playRecorded(name: string, synth: () => void, volume = 1, delay = 0) {
   const ac = audio();
   const buffer = loaded.get(name);
   if (!ac || !buffer) {
@@ -209,11 +211,11 @@ export function playRecorded(name: string, synth: () => void, volume = 1) {
     synth();
     return;
   }
-  playBuffer(buffer, volume);
+  playBuffer(buffer, volume, delay);
 }
 
-/** Plays a recording loaded elsewhere (`loadSound`) as a sound effect, slightly higher or lower each time. */
-export function playBuffer(buffer: AudioBuffer, volume = 1) {
+/** Plays a recording loaded elsewhere (`loadSound`) as a sound effect, slightly higher or lower each time, `delay` seconds from now. */
+export function playBuffer(buffer: AudioBuffer, volume = 1, delay = 0) {
   const ac = audio();
   if (!ac) return;
   const source = ac.createBufferSource();
@@ -222,7 +224,7 @@ export function playBuffer(buffer: AudioBuffer, volume = 1) {
   const gain = ac.createGain();
   gain.gain.value = effect(volume);
   source.connect(gain).connect(speaker(ac));
-  source.start();
+  source.start(ac.currentTime + Math.max(0, delay));
 }
 
 /** `synth` as a recording where there is one, e.g. `recorded("honk", playHonk)`. */
