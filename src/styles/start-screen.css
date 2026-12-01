@@ -363,6 +363,45 @@ kbd {
   padding: 4px 14px;
 }
 
+/*
+ * A row that never wraps (`useOneLine`, Lebendige Bilder's ways to play): font, gaps and paddings shrink alike by
+ * `--row-fit` until it fits, and where even the smallest is too wide (a phone held upright) it scrolls sideways. The
+ * padding keeps the slips' tape and tilted corners clear of the scroll box's edge.
+ */
+:root .menu-head > .mode-level.one-line {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-block: -10px;
+  padding: 10px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root .menu-head > .mode-level.one-line .choice {
+  flex-wrap: nowrap;
+  gap: 0.55em;
+  width: max-content;
+  margin-inline: auto;
+  font-size: calc(100% * var(--row-fit, 1));
+}
+
+:root .menu-head > .mode-level.one-line .choice button {
+  flex: none;
+  padding-inline: 0.6em;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+/* Too narrow even at the smallest size: the choices not chosen keep only their picture, their words still read out. */
+:root .menu-head > .mode-level.one-line[data-compact] .choice button:not(.selected) .one-line-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .mode-list {
   width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
@@ -424,13 +463,14 @@ kbd {
 }
 
 /*
- * Cards of one sort (GameMode.kind) stand together on a pale frame, the sort's name once above them. The group and its
- * list of cards take the menu's columns (subgrid), so all cards keep one size; the frame lies round the cards
- * (--group-pad) without taking room from them.
+ * Cards of one sort (GameMode.kind) stand together on a pale frame, the sort's name once above them. The cards run on
+ * from sort to sort, left to right (flowGroups in useFitGrid): the group and its list of cards take no box of their own
+ * (display: contents), every card sits in the menu's grid, and the frame comes in one piece per row the sort touches
+ * (.mode-group-frame), lying round the cards (--group-pad) without taking room from them.
  */
 .mode-list {
   --group-pad: 8px;
-  /* The track above each line of groups; matches LABEL in useFitGrid. The name reaches down into the gap under it. */
+  /* The track above a row in which a sort starts; matches LABEL in useFitGrid. The name reaches down into the gap under it. */
   --group-label: 12px;
   /* How far the name reaches into that gap (the fitted gap less a little room above the cards). */
   --group-label-drop: 16px;
@@ -438,36 +478,23 @@ kbd {
 
 .mode-group,
 .mode-group-cards {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  gap: inherit;
+  display: contents;
 }
 
-.mode-group {
-  position: relative;
+.mode-group-frame {
   z-index: 0;
-}
-
-.mode-group::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--group-pad));
-  z-index: -1;
+  margin: calc(-1 * var(--group-pad));
   border: 3px solid rgb(42 30 92 / 0.18);
   border-radius: 46px;
   background: rgb(255 255 255 / 0.45);
+  pointer-events: none;
 }
 
-/* A group without a name (the home page's category cards) stands on no frame. */
-.mode-group-bare::before {
-  content: none;
-}
-
-.mode-group-cards {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* The cards and the names lie on their frames. */
+.mode-list .mode-group-cards > li,
+.mode-group-label {
+  position: relative;
+  z-index: 1;
 }
 
 .mode-group-label {
@@ -482,20 +509,7 @@ kbd {
   white-space: nowrap;
 }
 
-/* Fitted: useFitGrid places each group (a track for its name, then its rows), and the rows come from the menu too. */
-.game-list.fit .mode-group,
-.game-list.fit .mode-group-cards {
-  grid-template-rows: subgrid;
-}
-
-.game-list.fit .mode-group {
-  container-type: normal;
-}
-
-.game-list.fit .mode-group-cards {
-  grid-row: 2 / -1;
-}
-
+/* Fitted: useFitGrid places each card, frame and name, and the rows come from the menu too. */
 .game-list.fit .mode-group-label {
   align-self: end;
   margin-bottom: calc(-1 * var(--group-label-drop));
@@ -702,7 +716,14 @@ kbd {
     --group-label-drop: 9px;
   }
 
-  .mode-group::before {
+  /* Picture cards scroll on a phone rather than shrink, so their names get a small track (LABEL_PICTURE_PHONE): lying
+     across the frame's edge with none, a name hid the name on the card above it. */
+  .game-list.fit.picture-list.mode-list {
+    --group-label: 8px;
+    --group-label-drop: 14px;
+  }
+
+  .mode-group-frame {
     border-width: 2px;
     border-radius: 30px;
   }

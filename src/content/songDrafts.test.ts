@@ -117,3 +117,10 @@ test("every song asks for one natural adult voice in a middle range, never a chi
     expect(version.exclude, name).toContain("auto-tune");
   }
 });
+
+// The user chose a woman's voice for the Tidy-Up Song (30 November 2026): every song names its voice, never leaving it
+// to Suno, and the tidying song is sung by a woman in every version and language.
+test("every song names who sings it, the tidying song a woman", () => {
+  for (const song of SONG_DRAFTS) expect(["female", "male"], song.id).toContain(song.voice);
+  expect(SONG_DRAFTS.find((song) => song.ideas.includes("H-119"))?.voice).toBe("female");
+});

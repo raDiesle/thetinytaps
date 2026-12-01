@@ -83,6 +83,28 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
 - In a run of pictures flying past, the one passing fades within a few frames (slowly, it lay over the next as a pale
   double picture), a heading changes by crossfading in place (moving, it crossed the growing picture), and the card
   comes only once the last picture is gone (over it, it looked muddy) – `gallery.test.ts` checks the last two.
+- `aufraeumlied/`: the first whole video (Y-09, Y-36, user request, 30 November 2026), at
+  `/management/video-aufraeumlied/`: the intro, the Timer's Tidy-Up Song room tidied along the German five-minute song
+  (`musik-aufraeumzeit-5-de.mp3`, the room from `TidyRoomScene` with its bar and minutes as in the Timer), the pin board
+  in German – the book's paper fading over each seam (`paperAt`). `bun run video aufraeumlied` writes the MP4, the
+  German subtitles (`.srt`, from `lyrics.ts`: each sung line's start and end from Suno's lyrics alignment of the clip)
+  and `.youtube.txt` (title, description and chapters: one per place the song tidies, named with the minutes it sings,
+  the count and the pin board); `--vorschaubild` writes the thumbnail (1280 × 720 jpg): the room as the song tidies it,
+  the series' words set over its wall by code, the `Logo` small in a corner (Y-16's fixed layout without a paid
+  picture). Its sound (`sound.ts`) is the intro's, the song at the Timer's own loudness (`songGain`), a soft plop as a
+  toy lands spaced as the Timer spaces them, and the pin board's – nothing over the song, which sings everything.
+  A video of another length or language takes its song from `tidySongFiles.ts` and its lines from the clip's alignment
+  the same way; `timeline.test.ts` checks chapters, lines, seams and plops. A new take of the song (the woman's
+  `eb9f61dd` replaced the first take while the video was made) brings new times: align its clip again, write its lines
+  into `lyrics.ts` and its length (ffprobe) into `SONG_SECONDS` – the test fails while „Geschafft!“ and the measured end
+  disagree.
+- A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
+  pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
+  told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the
+  bar and the last seconds' light get clocks of their own pinned at their start – so a `--shots` jump to any second
+  shows the same frame as playing through. A new video of such a game does the same, never a live run filmed.
+- `RenderPlay files` hands the tool text files the page makes (subtitles, the YouTube text), written beside the MP4
+  as `<name>.<ending>` – a new video that has them passes them there, never a download button of its own.
 - `youtubeTexts.ts` (Y-18): title and description of each video for YouTube Studio, shown to copy under „📝 Text für
   YouTube“ on its page (`VideoRecorder youtube`): the title from the YouTube searches looked up (research „youtube-suchen“,
   at most `TITLE_LIMIT` letters, English, German for a German video), the description from the game's texts for search

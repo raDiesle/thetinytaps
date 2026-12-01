@@ -66,6 +66,12 @@ export const YOUTUBE_VIDEOS = {
     song: false,
     title: { en: "5 Minute Visual Timer for Kids – Calm Clean Up Countdown", de: "Timer für Kinder 5 Minuten – ruhiger Aufräum-Countdown" },
   },
+  aufraeumlied: {
+    path: "/timer/",
+    forKids: true,
+    song: true,
+    title: { en: "Clean Up Song for Kids – 5 Minute Tidy Up Timer", de: "Aufräumlied für Kinder – 5 Minuten Aufräumen mit Musik" },
+  },
   schnullerfee: {
     path: "/schnullerfee/",
     forKids: true,

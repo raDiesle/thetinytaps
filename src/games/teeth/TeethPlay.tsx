@@ -1,4 +1,4 @@
-import { sectionStart } from "./seekBar";
+import { type BarFrame, pressedSection } from "./seekBar";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { ControlIcon } from "@/components/ControlIcon";
@@ -131,20 +131,22 @@ interface Monster {
 
 const randomIndex = (count: number) => Math.floor(Math.random() * count);
 
-/** A monster on every tooth of every step, two on a molar's chewing surface, in the order the brush visits them. */
-function placeMonsters(): Monster[] {
+/**
+ * One monster on every tooth of every step, in the middle of its face, in the order the brush visits them – never two
+ * on a tooth: the first step brushes four molars, so four monsters (user feedback, December 2026: two on each chewing
+ * surface crowded it).
+ */
+export function placeMonsters(): Monster[] {
   return STEPS.flatMap((step, s) =>
-    step.teeth
-      .flatMap((tooth) => (step.surface === "top" ? [1, 3] : [2]).map((spot) => ({ tooth, spot })))
-      .map(({ tooth, spot }, order) => ({
-        id: s * 100 + order,
-        tooth,
-        spot,
-        color: MONSTER_COLORS[randomIndex(MONSTER_COLORS.length)],
-        variant: randomIndex(MONSTER_VARIANTS),
-        step: s,
-        order,
-      })),
+    step.teeth.map((tooth, order) => ({
+      id: s * 100 + order,
+      tooth,
+      spot: 2,
+      color: MONSTER_COLORS[randomIndex(MONSTER_COLORS.length)],
+      variant: randomIndex(MONSTER_VARIANTS),
+      step: s,
+      order,
+    })),
   );
 }
 
@@ -628,27 +630,23 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   } as CSSProperties;
 
   /**
-   * Tapping or dragging on the progress bar plays the groove under the finger from its start (`sectionStart`), before,
-   * while or after brushing: eating from the first sweet, getting the brush from the cup, a step, or the end's
-   * cheer and tidying – the groove as it is seen, never a part hidden inside it (a tap low on the sweets' groove once
-   * started only the monsters growing, user feedback, November 2026). Dragging jumps only when it reaches another
-   * groove, so one is never started again and again under a moving finger.
+   * Tapping or dragging on the progress bar plays the groove under the finger from its start, before, while or after
+   * brushing: eating from the first sweet, getting the brush from the cup, a step, or the end's cheer and tidying – the
+   * groove as it is seen, never a part hidden inside it (a tap low on the sweets' groove once started only the monsters
+   * growing, user feedback, November 2026). A press on a frame's surface beside its grooves plays that frame's first
+   * groove: before the song eating, the song's frame its first step, after it spitting (`pressedSection`, user request,
+   * 1 December 2026: the quick way to the song's beginning). Dragging jumps only when it reaches another groove, so one
+   * is never started again and again under a moving finger.
    */
-  const sectionStarts = segments.map(([start]) => start);
   const lastSection = useRef<number | null>(null);
   const seekFromPointer = (e: PointerEvent<HTMLDivElement>, first: boolean) => {
-    const parts = [...e.currentTarget.querySelectorAll(".teeth-segment")];
-    // Standing at the picture's side on a wide screen (teeth.css), the bar runs from top to bottom.
-    const upright = getComputedStyle(e.currentTarget).flexDirection === "column";
-    const along = upright ? e.clientY : e.clientX;
-    const i = parts.findIndex((s, k) => {
-      const r = s.getBoundingClientRect();
-      return k === parts.length - 1 || along < (upright ? r.bottom : r.right);
-    });
-    const rect = parts[i].getBoundingClientRect();
-    const k = Math.max(0, Math.min(1, upright ? (e.clientY - rect.top) / rect.height : (e.clientX - rect.left) / rect.width));
-    const [start, length] = segments[i];
-    const target = sectionStart(Math.min(start + k * length, introMs + totalMs + endingMs - 1), sectionStarts);
+    const box = (el: Element) => el.getBoundingClientRect();
+    const grooves = [...e.currentTarget.querySelectorAll(".teeth-segment")].map(box);
+    const frames: BarFrame[] = [...e.currentTarget.querySelectorAll<HTMLElement>(".teeth-frame")].map((f) => ({
+      box: box(f),
+      first: Number(f.dataset.first),
+    }));
+    const target = segments[pressedSection(e.clientX, e.clientY, grooves, frames)][0];
     if (!first && target === lastSection.current) return;
     lastSection.current = target;
     seek(target);
@@ -797,11 +795,6 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
           {/* The week waits for the end: beside the sink it took the picture's room, and beside the first look in the
               mirror it pushed the face aside, which jumped to the middle as the brushing began (user feedback, November 2026). */}
           <div className="teeth-controls">
-            {/* Pause alone: a button to start the brushing again was taken out (user request, 29 November 2026) – a tap
-                on the bar's first groove does it, and Space at the end. */}
-            <button type="button" className="teeth-button teeth-pause" onClick={togglePause} aria-label={paused ? t(GO_ON) : t(PAUSE)}>
-              <ControlIcon kind={paused ? "play" : "pause"} className="teeth-button-icon" />
-            </button>
             <div
               className="teeth-progress"
               role="slider"
@@ -817,18 +810,23 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
                 if (e.currentTarget.hasPointerCapture(e.pointerId)) seekFromPointer(e, false);
               }}
             >
-              {/* Before the brushing: eating, then getting the brush (the first look in the mirror and 3, 2, 1 end the last of them). */}
-              {tiles.map(({ phase: kind, parts }, i) => (
-                <PhaseTile
-                  key={kind}
-                  phase={kind}
-                  now={before !== null && parts.includes(before)}
-                  done={share(tileParts[i])}
-                  title={parts.map((p) => t(PRELUDE_TEXTS[p].title)).join(" · ")}
-                />
-              ))}
-              {/* The brushing itself: its steps in a frame of their own, the brush riding along them to the clean tooth. */}
-              <div className="teeth-brushing">
+              {/* Before the song: eating, getting the brush and roaring with the lion (the first look in the mirror and
+                  3, 2, 1 end it), in a frame of their own like the song's – a tap on its surface plays eating (user
+                  request, 1 December 2026). */}
+              <div className="teeth-frame teeth-before" data-first={0} style={{ "--n": tiles.length } as CSSProperties}>
+                {tiles.map(({ phase: kind, parts }, i) => (
+                  <PhaseTile
+                    key={kind}
+                    phase={kind}
+                    now={before !== null && parts.includes(before)}
+                    done={share(tileParts[i])}
+                    title={parts.map((p) => t(PRELUDE_TEXTS[p].title)).join(" · ")}
+                  />
+                ))}
+              </div>
+              {/* The brushing itself, to the song: its steps in a frame of their own, the brush riding along them to the
+                  clean tooth – a tap on its surface plays the first step, the song's beginning. */}
+              <div className="teeth-frame teeth-brushing" data-first={tiles.length}>
                 <div className="teeth-lane teeth-track">
                   {STEPS.map((s, i) => (
                     <span
@@ -848,15 +846,29 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
                 </div>
                 <BarSymbol name="zahn" />
               </div>
-              {/* After the brushing: the cheer at the clean teeth and spitting the foam out, a phase of its own, then the brush
-                  rinsed and put back in its cup – each unless left out behind ⚙️; with both left out the cheer ends the
-                  brushing's frame at its clean tooth. */}
-              {spit && <PhaseTile phase="spit" now={ending === "cheer" || ending === "spit"} done={share(spitPart)} title={t(SPIT_TITLE)} />}
-              {tidy && <PhaseTile phase="tidy" now={ending === "tidy" || (!spit && ending === "cheer")} done={share(tidyPart)} title={t(TIDY_SAY)} />}
+              {/* After the song: the cheer at the clean teeth and spitting the foam out, then the brush rinsed and put back
+                  in its cup – each unless left out behind ⚙️ – in a frame of their own, a tap on its surface playing the
+                  first of them; with both left out the cheer ends the brushing's frame at its clean tooth. */}
+              {(spit || tidy) && (
+                <div
+                  className="teeth-frame teeth-after"
+                  data-first={tiles.length + STEPS.length}
+                  style={{ "--n": (spit ? 1 : 0) + (tidy ? 1 : 0) } as CSSProperties}
+                >
+                  {spit && <PhaseTile phase="spit" now={ending === "cheer" || ending === "spit"} done={share(spitPart)} title={t(SPIT_TITLE)} />}
+                  {tidy && <PhaseTile phase="tidy" now={ending === "tidy" || (!spit && ending === "cheer")} done={share(tidyPart)} title={t(TIDY_SAY)} />}
+                </div>
+              )}
             </div>
             {/* Which phases are shown, kept for every brushing: held, like ⚙️ in other games, so a child's tap opens nothing.
-                Before the time (user request, 29 November 2026: the two swapped places), so the time stands under pause. */}
+                First in the strip's last row, apart for the grown-up; pause and the time it runs stand beside it. */}
             {options && <PlayOptions inline={{ button: "teeth-button teeth-options", icon: "teeth-button-icon teeth-gear" }}>{options}</PlayOptions>}
+            {/* Pause alone, at the bottom beside the time it runs, so the bar gets the strip's whole height from the top
+                (user request, 1 December 2026). A button to start the brushing again was taken out (user request, 29
+                November 2026) – a tap on the bar's first frame does it, and Space at the end. */}
+            <button type="button" className="teeth-button teeth-pause" onClick={togglePause} aria-label={paused ? t(GO_ON) : t(PAUSE)}>
+              <ControlIcon kind={paused ? "play" : "pause"} className="teeth-button-icon" />
+            </button>
             {/* For the grown-up, only where the screen is wide enough (teeth.css): before the brushing the time until it
                 starts, then the brushing time left – two clocks in one place. */}
             {before ? (
