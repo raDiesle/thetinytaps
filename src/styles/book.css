@@ -587,7 +587,7 @@
 }
 
 /* A frame round a group of cards (a game's sorts): a paper panel, stitched on. */
-:root .mode-group::before {
+:root .mode-group-frame {
   border: 2px dashed #3d304559;
   border-radius: 22px;
   background: #fffaf0a6;

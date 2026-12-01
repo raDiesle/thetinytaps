@@ -43,7 +43,8 @@ function SongPanel({ song }: { song: SongDraft }) {
         {song.ideas.map((id) => (
           <IdeaLink key={id} id={id} />
         ))}{" "}
-        · Fassungen: {song.versions.map((version) => `${version.minutes} Minuten ${version.label} (${version.bpm} BPM)`).join(", ")}
+        · Stimme: {song.voice === "female" ? "Frau (Vocal Gender: Female)" : "Mann (Vocal Gender: Male)"} · Fassungen:{" "}
+        {song.versions.map((version) => `${version.minutes} Minuten ${version.label} (${version.bpm} BPM)`).join(", ")}
       </p>
       {song.versions.map((version) => (
         <VersionBlocks key={version.id} version={version} />

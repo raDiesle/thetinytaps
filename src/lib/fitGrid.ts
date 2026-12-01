@@ -24,10 +24,11 @@ const FLAT_ASPECT = 2.4;
 /**
  * Cards with a preview picture (`pictureCard`) are always the picture (3 : 2) with its name lying across its foot,
  * never flat: the grid is chosen so the pictures come out biggest. Smaller than this a picture can't be made out, and
- * the menu scrolls instead.
+ * the menu scrolls instead (user feedback, 1 December 2026, from Kleine Abenteuer's twenty cards: at 120 px nothing
+ * could be recognised – better to scroll down).
  */
-const MIN_PICTURE = 120;
-const MIN_PICTURE_PHONE = 84;
+const MIN_PICTURE = 200;
+const MIN_PICTURE_PHONE = 140;
 /**
  * Cards with a picture may grow taller than other cards: the picture is what is looked at. Only a big screen keeps them
  * below this; on a phone or tablet they take all the room there is (user request, November 2026: two or three cards on
@@ -71,59 +72,68 @@ const gapFor = (phone: boolean, shape?: number | typeof PICTURE_CARDS) =>
 /** Extra room above each line of grouped cards for the group's name; matches `--group-label` in the styles. */
 const LABEL = 12;
 const LABEL_PHONE = 0;
+/**
+ * Picture cards scroll on a phone rather than shrink (`bestPictureFit`), so their groups' names get a small track
+ * there: with none, lying across the frame's top edge, a name hid the name on the card above it (Kleine Abenteuer's
+ * „Filme“ over „Das Floß“, December 2026). Matches `--group-label` of `.picture-list.mode-list` on a phone.
+ */
+const LABEL_PICTURE_PHONE = 8;
 /** Room under the last row; matches the page's bottom padding while the cards fit. */
 const BOTTOM = 32;
 const BOTTOM_PHONE = 12;
 
-/** How a menu's cards are laid out: columns, the height of a row, and columns left free (see `packGroups`). */
+/** How a menu's cards are laid out: columns and the height of a row. */
 export interface Fit {
   columns: number;
   row: number;
-  /** Columns a group of several rows leaves free at its right for the one-row groups after it (see `packGroups`). */
-  reserve: number;
 }
 
-/** Where a group of cards sits in the grid: its first column and card row (from 0), and how many of each it takes. */
-export interface GroupPlace {
-  column: number;
+/** A run of cards that belong together (one `GameMode.kind`), in the menu's order; only a named one has a frame and a name. */
+export interface CardGroup {
+  size: number;
+  named: boolean;
+}
+
+/** One row's piece of a group of cards: its row and first column (from 0), how many cards wide, and whether the group starts there. */
+export interface GroupSegment {
+  group: number;
   row: number;
-  /** The line of groups it belongs to; each line has the groups' names above it. */
-  line: number;
+  column: number;
   width: number;
-  height: number;
+  first: boolean;
 }
 
 /**
- * Lays groups of cards out in lines, each group a rectangle of whole rows. A group that fits in one row shares a line
- * with others while there is room (the first line with room, so a small group may sit beside an earlier one);
- * a longer group fills the whole width and has its lines to itself – or, with `reserve`, leaves that many columns free
- * at its right, where shorter groups after it stand, in several rows if need be (the Timer's „Abwechseln“ beside its
- * ten pictures: below them, in a line of its own, it made every card too small to fit on a tablet).
+ * Lays groups of cards out as text runs on: the cards one after the other, left to right and row by row, a group
+ * starting right where the one before it ends – in the same row, never a new row of its own (user feedback, 1 December
+ * 2026, from Kleine Abenteuer: each group as a rectangle of whole rows left half of „Aufzug“'s row empty, „Laufen“
+ * should go on beside it). Each group comes as one piece per row it touches, and a row in which a named group starts
+ * has a track above it for that name (`labelRows`).
  */
-export function packGroups(sizes: number[], columns: number, reserve = 0): { places: GroupPlace[]; lines: number[] } {
-  const lines: { used: number; height: number }[] = [];
-  const places = sizes.map((size, i) => {
-    const room = size > columns && i < sizes.length - 1 && reserve < columns ? columns - reserve : columns;
-    let width = Math.min(size, room);
-    let height = Math.ceil(size / room);
-    let line = height === 1 ? lines.findIndex((l) => l.used + width <= columns) : -1;
-    // A short group with no room in one row may still stand in the columns a longer group left free, in as many rows
-    // as that group has (the Timer's two ways of taking turns, one above the other beside its pictures).
-    if (line < 0 && size <= columns) {
-      line = lines.findIndex((l) => l.used < columns && Math.ceil(size / (columns - l.used)) <= l.height);
-      if (line >= 0) {
-        width = Math.min(size, columns - lines[line].used);
-        height = Math.ceil(size / width);
-      }
+export function flowGroups(groups: CardGroup[], columns: number): { segments: GroupSegment[]; rows: number; labelRows: boolean[] } {
+  const segments: GroupSegment[] = [];
+  const named = new Set<number>();
+  let at = 0;
+  groups.forEach((g, group) => {
+    for (let i = 0; i < g.size; ) {
+      const row = Math.floor((at + i) / columns);
+      const column = (at + i) % columns;
+      const width = Math.min(g.size - i, columns - column);
+      segments.push({ group, row, column, width, first: i === 0 });
+      if (i === 0 && g.named) named.add(row);
+      i += width;
     }
-    if (line < 0) line = lines.push({ used: 0, height }) - 1;
-    const column = lines[line].used;
-    lines[line].used += width;
-    return { column, line, width, height };
+    at += g.size;
   });
-  const heights = lines.map((l) => l.height);
-  const firstRow = (line: number) => heights.slice(0, line).reduce((a, b) => a + b, 0);
-  return { places: places.map((p) => ({ ...p, row: firstRow(p.line) })), lines: heights };
+  const rows = Math.ceil(at / columns);
+  return { segments, rows, labelRows: Array.from({ length: rows }, (_, r) => named.has(r)) };
+}
+
+/** The rows of `count` cards in `columns`, and how many of them carry a group's name above them. */
+function rowsOf(count: number, columns: number, groups?: CardGroup[]) {
+  if (!groups) return { rows: Math.ceil(count / columns), labels: 0 };
+  const { rows, labelRows } = flowGroups(groups, columns);
+  return { rows, labels: labelRows.filter(Boolean).length };
 }
 
 /**
@@ -137,7 +147,7 @@ export function bestFit(
   width: number,
   height: number,
   phone: boolean,
-  groups?: number[],
+  groups?: CardGroup[],
   shape?: number | typeof PICTURE_CARDS,
   bigScreen = true,
   starts = false,
@@ -152,21 +162,18 @@ export function bestFit(
   const gap = gapFor(phone, aspect);
   let best: Fit | null = null;
   let bestSize = 0;
-  for (let columns = 1; columns <= Math.max(1, count); columns++)
-    for (let reserve = 0; reserve < (groups ? columns : 1); reserve++) {
-      const lines = groups ? packGroups(groups, columns, reserve).lines : [Math.ceil(count / columns)];
-      const rows = lines.reduce((a, b) => a + b, 0);
-      // Each line of groups has its names above it: one more track and gap.
-      const labels = groups ? lines.length * ((phone ? LABEL_PHONE : LABEL) + gap) : 0;
-      const cardWidth = (width - (columns - 1) * gap) / columns;
-      const row = (height - labels - (rows - 1) * gap) / rows;
-      if (row < minRow || cardWidth < minWidth) continue;
-      const size = Math.min(cardWidth / (aspect ?? (row < FLAT_ROW ? FLAT_ASPECT : CARD_ASPECT)), row);
-      if (size > bestSize) {
-        bestSize = size;
-        best = { columns, row: Math.floor(Math.min(row, MAX_ROW)), reserve };
-      }
+  for (let columns = 1; columns <= Math.max(1, count); columns++) {
+    const { rows, labels } = rowsOf(count, columns, groups);
+    // A row in which a group starts has its name above it: one more track and gap.
+    const row = (height - labels * ((phone ? LABEL_PHONE : LABEL) + gap) - (rows - 1) * gap) / rows;
+    const cardWidth = (width - (columns - 1) * gap) / columns;
+    if (row < minRow || cardWidth < minWidth) continue;
+    const size = Math.min(cardWidth / (aspect ?? (row < FLAT_ROW ? FLAT_ASPECT : CARD_ASPECT)), row);
+    if (size > bestSize) {
+      bestSize = size;
+      best = { columns, row: Math.floor(Math.min(row, MAX_ROW)) };
     }
+  }
   return best;
 }
 
@@ -178,30 +185,33 @@ const EMPTY_CELLS_GAIN = 1.1;
 
 /**
  * The grid of `bestFit` for cards with a preview picture: the one with the widest pictures. `below` is the room each
- * card keeps under its picture for its start slips, taken from the row before the picture is sized.
+ * card keeps under its picture for its start slips, taken from the row before the picture is sized. Where no grid fits
+ * every card on the screen with pictures that can be made out, the menu scrolls: as many columns as keep each picture
+ * at least `MIN_PICTURE` wide, each row as tall as its pictures need – never a null that leaves the cards unsized.
  */
-function bestPictureFit(count: number, width: number, height: number, phone: boolean, groups: number[] | undefined, maxRow: number, below: number): Fit | null {
+function bestPictureFit(count: number, width: number, height: number, phone: boolean, groups: CardGroup[] | undefined, maxRow: number, below: number): Fit {
   const gap = gapFor(phone, PICTURE_CARDS);
+  const min = phone ? MIN_PICTURE_PHONE : MIN_PICTURE;
   let best: Fit | null = null;
   let bestScore = 0;
-  for (let columns = 1; columns <= Math.max(1, count); columns++)
-    for (let reserve = 0; reserve < (groups ? columns : 1); reserve++) {
-      const lines = groups ? packGroups(groups, columns, reserve).lines : [Math.ceil(count / columns)];
-      const rows = lines.reduce((a, b) => a + b, 0);
-      const labels = groups ? lines.length * ((phone ? LABEL_PHONE : LABEL) + gap) : 0;
-      const cardWidth = (width - (columns - 1) * gap) / columns;
-      const row = Math.min((height - labels - (rows - 1) * gap) / rows, maxRow + below);
-      const size = pictureWidth(cardWidth, row - below);
-      if (size < (phone ? MIN_PICTURE_PHONE : MIN_PICTURE)) continue;
-      // A bigger picture wins, a grid leaving cells empty only when clearly bigger, and of two alike (within a pixel)
-      // the one with fewer empty cells.
-      const score = rows * columns > count ? size / EMPTY_CELLS_GAIN : size;
-      if (score > bestScore + 1) {
-        bestScore = score;
-        best = { columns, row: Math.floor(row), reserve };
-      }
+  for (let columns = 1; columns <= Math.max(1, count); columns++) {
+    const { rows, labels } = rowsOf(count, columns, groups);
+    const cardWidth = (width - (columns - 1) * gap) / columns;
+    const row = Math.min((height - labels * ((phone ? LABEL_PICTURE_PHONE : LABEL) + gap) - (rows - 1) * gap) / rows, maxRow + below);
+    const size = pictureWidth(cardWidth, row - below);
+    if (size < min) continue;
+    // A bigger picture wins, a grid leaving cells empty only when clearly bigger, and of two alike (within a pixel)
+    // the one with fewer empty cells.
+    const score = rows * columns > count ? size / EMPTY_CELLS_GAIN : size;
+    if (score > bestScore + 1) {
+      bestScore = score;
+      best = { columns, row: Math.floor(row) };
     }
-  return best;
+  }
+  if (best) return best;
+  const columns = Math.max(1, Math.min(count, Math.floor((width + gap) / (min + PICTURE_EDGE + gap))));
+  const cardWidth = (width - (columns - 1) * gap) / columns;
+  return { columns, row: Math.floor(Math.min((cardWidth - PICTURE_EDGE) / 1.5 + PICTURE_EDGE, maxRow) + below) };
 }
 
 /** The smallest a menu's names are shrunk to fit their cards (`fitNames`); a longer one is cut with „…“. */
@@ -263,16 +273,17 @@ function roomFor(part: HTMLElement, page: HTMLElement) {
 /**
  * Sizes a menu's card grid so that every card and what is around it fit on
  * one screen without scrolling, on phones too (with smaller, flatter cards).
- * Only when the cards would get too small does the menu keep its scrolling list.
- * What is marked `data-below-fold` (the install hint for grown-ups) is left out:
+ * Only when the cards would get too small does the menu scroll (cards with a preview picture keep their grid then, see
+ * `bestPictureFit`). What is marked `data-below-fold` (the install hint for grown-ups) is left out:
  * it waits below the cards until a grown-up scrolls down.
- * With `groups` (the sizes of runs of cards that belong together, in order) each group is kept in one rectangle
- * with its name above it: `places` gives each group's place in the grid. Cards that are a picture (`GameMode.art`) pass
+ * With `groups` (the runs of cards that belong together, in order) the cards run on from group to group as `flowGroups`
+ * lays them out: `cells` places each card (in the groups' order), `frames` each row's piece of a named group's frame and
+ * `labels` each named group's name above its first card. Cards that are a picture (`GameMode.art`) pass
  * its `aspect`, so they come as wide as the picture; cards with a preview picture pass
  * `PICTURE_CARDS`, and their names are shrunk alike to stand in one line (`fitNames`); `starts` keeps room under each
  * picture card for its start slips (`STARTS_ROOM`).
  */
-export function useFitGrid(count: number, groups?: number[], shape?: number | typeof PICTURE_CARDS, starts = false) {
+export function useFitGrid(count: number, groups?: CardGroup[], shape?: number | typeof PICTURE_CARDS, starts = false) {
   // Kept as state, so a menu shown again (e.g. after playing) is measured anew.
   const [list, setList] = useState<HTMLUListElement | null>(null);
   const [fit, setFit] = useState<Fit | null>(null);
@@ -286,7 +297,7 @@ export function useFitGrid(count: number, groups?: number[], shape?: number | ty
       const phone = isPhone();
       const big = Math.min(window.innerWidth, window.innerHeight) >= TABLET_SCREEN;
       const next = bestFit(count, list.clientWidth, roomFor(list, page), phone, groups, shape, big, starts);
-      setFit((prev) => (prev?.columns === next?.columns && prev?.row === next?.row && prev?.reserve === next?.reserve ? prev : next));
+      setFit((prev) => (prev?.columns === next?.columns && prev?.row === next?.row ? prev : next));
     };
     measure();
     // Also catches late changes above or below the cards, like fonts or the install hint.
@@ -297,7 +308,7 @@ export function useFitGrid(count: number, groups?: number[], shape?: number | ty
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [list, count, groups?.join(), shape, starts]);
+  }, [list, count, groups?.map((g) => `${g.size}${g.named ? "n" : ""}`).join(), shape, starts]);
 
   // The names follow the cards' size: measured again after every new grid, when the list's width changes, and once
   // the font has come.
@@ -323,17 +334,31 @@ export function useFitGrid(count: number, groups?: number[], shape?: number | ty
     };
   }, [list, fit, count]);
 
-  const packed = fit && groups ? packGroups(groups, fit.columns, fit.reserve) : undefined;
-  // A track for the names above each line of groups, then the line's card rows.
-  const rows = packed?.lines.map((height) => `var(--group-label) repeat(${height}, var(--fit-row))`).join(" ");
+  const flow = fit && groups ? flowGroups(groups, fit.columns) : undefined;
+  // The grid line (from 1) each row of cards starts at: a row in which a named group starts has its name's track above it.
+  const lineOf = (row: number) => row + 1 + (flow?.labelRows.slice(0, row + 1).filter(Boolean).length ?? 0);
+  const rows = flow?.labelRows.map((label) => (label ? "var(--group-label) var(--fit-row)" : "var(--fit-row)")).join(" ");
+  const columnsOf = (column: number, width: number) => `${column + 1} / span ${width}`;
   return {
     ref: setList,
     // `picture-list`: every card of the list is sized like a picture card, also one still waiting for its picture.
     // `art-list`: cards that are a picture themselves (`aspect`), standing as close as picture cards.
     className: [fit && "fit", shape === PICTURE_CARDS && "picture-list", typeof shape === "number" && "art-list"].filter(Boolean).join(" "),
     style: fit ? ({ "--fit-columns": fit.columns, "--fit-row": `${fit.row}px`, gridTemplateRows: rows } as CSSProperties) : undefined,
-    places: packed?.places.map(
-      (p): CSSProperties => ({ gridColumn: `${p.column + 1} / span ${p.width}`, gridRow: `${p.row + p.line + 1} / span ${p.height + 1}` }),
-    ),
+    cells:
+      flow &&
+      fit &&
+      Array.from({ length: count }, (_, i): CSSProperties => ({ gridColumn: (i % fit.columns) + 1, gridRow: lineOf(Math.floor(i / fit.columns)) })),
+    frames: flow?.segments
+      .filter((s) => groups?.[s.group].named)
+      .map((s) => ({
+        group: s.group,
+        // The piece where the group starts takes in its name's track, so the name sits on the frame's top edge.
+        style: { gridColumn: columnsOf(s.column, s.width), gridRow: s.first ? `${lineOf(s.row) - 1} / span 2` : lineOf(s.row) } as CSSProperties,
+      })),
+    labels: groups?.map((g, i) => {
+      const s = flow?.segments.find((s) => s.group === i && s.first);
+      return g.named && s ? ({ gridColumn: columnsOf(s.column, s.width), gridRow: lineOf(s.row) - 1 } as CSSProperties) : undefined;
+    }),
   };
 }
