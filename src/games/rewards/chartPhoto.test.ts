@@ -97,14 +97,26 @@ const codeIn = (dir: string): string[] =>
   });
 
 describe("the photo never leaves the device", () => {
-  const photoFiles = ["chartPhoto.ts", "photoStore.ts", "ChildPhoto.tsx", "PhotoEditor.tsx", "photoEdit.ts", "photoHints.ts"].map((name) => join(FOLDER, name));
+  const photoFiles = [
+    "chartPhoto.ts",
+    "photoStore.ts",
+    "ChildPhoto.tsx",
+    "PhotoEditor.tsx",
+    "photoEdit.ts",
+    "photoHints.ts",
+    "photoDraw.ts",
+    "PhotoOnCard.tsx",
+    "photoSwatches.tsx",
+    "ownPhotos.ts",
+  ].map((name) => join(FOLDER, name));
 
-  test("only photoStore.ts touches IndexedDB, and only the photo window, the page and the photo itself use the store", () => {
+  test("only photoStore.ts touches IndexedDB, and only the photo window, its drawing, the page and the photo itself use the store", () => {
     for (const file of codeIn(join(ROOT, "src"))) {
       const code = readFileSync(file, "utf8");
       const name = relative(FOLDER, file);
       if (/\bindexedDB\b/.test(code)) expect(name, "IndexedDB is used only by the photo store").toBe("photoStore.ts");
-      if (/from "\.\/photoStore"|photoStore"/.test(code)) expect(["PhotoEditor.tsx", "RewardsGame.tsx", "ChildPhoto.tsx"], name).toContain(name);
+      if (/from "\.\/photoStore"|photoStore"/.test(code))
+        expect(["PhotoEditor.tsx", "photoDraw.ts", "RewardsGame.tsx", "ChildPhoto.tsx"], name).toContain(name);
     }
   });
 

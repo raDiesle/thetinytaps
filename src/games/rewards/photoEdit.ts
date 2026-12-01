@@ -117,6 +117,24 @@ export const frameFill = (color: string | undefined): string => FRAME_COLORS.fin
  */
 export const FRAME_SHARE: Record<PhotoFrame, number> = { print: 0.06, color: 0.08, dots: 0.09, none: 0 };
 
+/**
+ * The frame every own photo of a chart's cards and tasks gets, chosen once for the whole chart in the band of options
+ * (user feedback, 1 December 2026: the frame is a style of the plan, not of one photo); missing: `DEFAULT_PHOTO_STYLE`.
+ */
+export interface PhotoStyle {
+  frame: PhotoFrame;
+  color: FrameColor;
+}
+
+/** A photo print's white frame, as photos pasted onto a sheet. */
+export const DEFAULT_PHOTO_STYLE: PhotoStyle = { frame: "print", color: "sun" };
+
+/** A chart's frame for its photos, a broken saved value the default. */
+export const photoStyleOf = (style: Partial<PhotoStyle> | undefined): PhotoStyle => ({
+  frame: style?.frame && PHOTO_FRAMES.includes(style.frame) ? style.frame : DEFAULT_PHOTO_STYLE.frame,
+  color: style?.color && FRAME_COLORS.some((c) => c.id === style.color) ? style.color : DEFAULT_PHOTO_STYLE.color,
+});
+
 /** The small pictures a photo can carry in its corner (H: „clipart“, kept to a few, user unsure about it). */
 export type PhotoSticker = "none" | "card" | "star" | "heart" | "sun" | "moon";
 

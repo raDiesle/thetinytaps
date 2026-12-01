@@ -64,8 +64,10 @@ picture of the catalogue for this part alone (`Plan.partSigns`, `withPartSign`; 
 `photoKeysOf`; `daySigns.tsx`). Parts are never added or taken line by line on the sheet, and a task has no switches of its own for
 them (user feedback, November 2026: one layout option instead). On the
 sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a tab in the
-frame's colour growing out of the frame above its top left corner, and ⇄ „Bild austauschen“ on its picture's top right
-corner, part of the picture (`SheetAction.tsx`, `CardPicture`): ⇄ (or a tap on the card) opens its window, which only swaps it for another card –
+frame's colour growing out of the frame above its top left corner, and ⇄ „Bild austauschen“ as the same tab above its
+top right corner (`CardSwap`; user feedback, 1 December 2026: on the picture it hid what it swaps). The picture takes
+all the room the card leaves, in its middle (`.pl-card-pic`, a size container, the picture its shorter side). ⇄ (or a
+tap on the card) opens its window, which only swaps it for another card –
 its stars are its − ＋, its place is where it was put, 🗑️ takes it at once (↶ brings it back): never a second way in
 the window to do what the sheet already does (user feedback, November 2026: „Früher / Später“, „Entfernen“, „Sterne“ and
 „Jeden Tag / Nur Freitag“ went); the reward's ⇄ „Belohnung ändern“ (or a tap on it) opens the rewards, with no 🗑️: „Ohne
@@ -97,8 +99,10 @@ the card's row of star fields, no number between them (the fields are the count)
 card's middle between them – the ghost below has an unseen twin before the first field (`.pl-star-spacer`, user
 request, 27 November 2026: a single field stood left of the middle); under the mouse ＋ shows the next
 field pale and − pales the last – that field keeps its room unseen all the time (`visibility`, never `display`), so
-nothing jumps under the mouse (user feedback, November 2026). A plain plan's card has a small „＋⭐“, which makes it
-count (without a reward). A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it. Cards are not
+nothing jumps under the mouse (user feedback, November 2026). A plain plan's card shows its first star field faintly where it
+would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hinzufügen“ beside it (`StarAdd`; user
+feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where), which makes it count (without a
+reward); on a small card only the ring, its words in the tooltip. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it. Cards are not
 numbered unless „Karten nummerieren“ under „Weitere Einstellungen“ says so (`Plan.numbers`, user feedback, November 2026). The wizard starts on **„Mein Tag“**
 (`defaultDraft`): its cards in one line („Ganzer Tag“), no signs, a Zähler of 1 and no reward; a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
@@ -138,8 +142,19 @@ deleting a chart, 🗑️ on the photo or „Abbrechen“ in the wizard deletes 
 **An own photo for a task or card** (T-13: the child's own potty, toothbrush or Kita door, which a two-year-old knows
 best): the window a card of a plan or a task of a board opens (a tap or its ⚙️) starts its one list of pictures with
 „Foto wählen“ (a drawn camera, `CameraSign`), which opens the same photo window as the child's photo, and once there
-„Anderes Foto“ and „Ohne Foto“, which brings the picture back (`OwnPhotoPicks`, `withCardPhoto`, `withTaskPhoto`) – tiles
-like the others, no heading or note of their own (below). The photo
+the photo on it and every photo of „Meine Fotos“ as tiles of their own, right after „Foto wählen“ and before the
+pictures we offer (user request, 1 December 2026: an uploaded photo is used again with one tap, cut and framed as the
+chart's photos are, `bakePhoto`), and „Ohne Foto“, which brings the picture back (`OwnPhotoPicks`, `withCardPhoto`,
+`withTaskPhoto`) – tiles like the others, no heading or note of their own (below).
+**Words and sticker are changed on the card, the frame once for the chart** (user request, 1 December 2026: WYSIWYG on
+the card, never in the window that swaps the picture): while a plan is made, two places lie over an own photo where
+the drawn photo has them (`PhotoOnCard`, given `PhotoTools` by `ChartEditor`) – the sticker's round in its top right
+corner (a tap opens none, the card's picture, star, heart, sun or moon beside it) and the words' band at its foot
+(a tap types there, Enter or a tap away keeps it) – pale and dashed while empty. The frame and its colour are the
+chart's „Fotorahmen“ in „Stil“ (`Plan.photoStyle`, `Board.photoStyle`, `photoStyleOf`; only on a chart
+with an own photo), which draws every own photo of its cards, tasks and signs anew at once (`ownPhotos.ts`,
+`withPhotosRedrawn`), one step for ↶. The board's task strip is too small for the places: a task's words and sticker
+stay in the photo window, its frame the chart's too; the child's photo keeps a frame of its own. The photo
 window knows where a photo goes by `pickPhoto(target, apply)` in `ChartEditor` (`PhotoTarget`: the child, a card, a part's sign). The card keeps its name, stars and
 place; only its key is new on it (`PlanStep.photo`, `BoardTask.photo`, a key in the same store, read by the same
 `photoStore`). `ItemPic` draws it wherever the picture stood – screen, A4, cut-out cards, poster, Urkunde – as a square
@@ -159,10 +174,11 @@ Fotos“**: every original ever chosen, kept shrunk to `LIBRARY_MAX_SIDE` in the
 and listed in `LIBRARY_KEY` (`readLibrary`, `withLibraryPhoto`), so a photo is chosen once and used on every chart and
 poster; 🗑️ on its tile is the only thing that removes one. A picked photo opens the edit step: a canvas preview of the
 finished picture, dragged to move the cut (`movedCrop`), zoomed by two fingers, the wheel or a slider (`zoomedCrop`,
-`MAX_ZOOM`); for the child its shape (portrait, square, landscape, `SHAPE_RATIO`); a frame (`PHOTO_FRAMES`: none, white
-print, colour or dots) in a colour of the sheet; one line of words on a paper strip (`photoText`,
-`TEXT_MAX`); and a small sticker in a corner (a star, heart, sun or moon, or the card's own picture so the photo still
-reads as its card). „Foto übernehmen“ draws it all into one JPEG (`drawEdited`, `editedSize`) stored under a new key
+`MAX_ZOOM`); for the child its shape (portrait, square, landscape, `SHAPE_RATIO`) and a frame (`PHOTO_FRAMES`: none,
+white print, colour or dots) in a colour of the sheet; one line of words on a paper strip (`photoText`, `TEXT_MAX`)
+and a small sticker in a corner (a star, heart, sun or moon, or the card's own picture so the photo still reads as its
+card) – for a plan's card only cut there, its words and sticker on the card (above), and every other photo's frame the
+chart's. „Foto übernehmen“ draws it all into one JPEG (`drawEdited`, `editedSize`) stored under a new key
 (`newEditedKey`, `EDITED_PREFIX`) – that key is what the chart names, so sheet, A4, photo prints and poster draw it as
 any photo – and keeps the recipe (original's key, cut, frame, words, sticker; `EDITS_KEY`), so opening the window on it
 again starts from the original with every choice as it was. Cleaning (`RewardsGame`, only while nothing is edited)
@@ -231,7 +247,10 @@ targets) – keep it that way.
 - `BoardScreen.tsx` – the sheet on screen and the star flow (below).
 - `Editor.tsx` – „✏️ Bearbeiten“ (and `SlotChips`, how often a day a task gets a star); `PrintPanel.tsx` – „🖨️ Drucken“
   with the preview and the print pages; `openEditor.ts` – `OPEN_EDITOR`, the router state of the shelf's calendar;
-  `ChartEditor.tsx` – the one editor of „＋ Neu“ and „Bearbeiten“ (above), `SheetAction.tsx` – its actions with their
+  `ChartEditor.tsx` – the one editor of „＋ Neu“ and „Bearbeiten“ (above), `PhotoEditor.tsx` – the photo window,
+  `photoDraw.ts` – drawing an own photo with its recipe (`drawEdited`, `bakePhoto`, `inStyle`), `photoSwatches.tsx` –
+  the small drawn frames and stickers to pick, `PhotoOnCard.tsx` – words and sticker on the card, `ownPhotos.ts` – a
+  chart's own photos and their keys swapped, `SheetAction.tsx` – its actions with their
   words (🗑️ „Löschen“, ⇄ „Bild austauschen“, ⚙️ „Ändern“) and the drawn `PlusSign`, `Wizard.tsx` – „＋ Neu“ around it; `Review.tsx` – „📜 Rückblick“ (and
   `usePeriodLabel`, „Letzte Woche“, shared with the ‹ › on top); `Certificate.tsx` – „🏅 Urkunde“ (below);
   `RewardsGame.tsx` – the page for boards and plans
@@ -426,7 +445,9 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   splitting it („Eigenes Foto“, „Rituale …“, „Bilder für den Tag“, „Tauschen gegen“ went) and no note in it (the note on
   the own potty's photo went); a search over their names on top (case and accents ignored, focused at once only with a
   mouse, never popping a phone's keyboard over the pictures), and the window as wide as the screen with big pictures
-  (`EditDialog wide`). A new window of pictures uses the same (`rewards.test.ts`).
+  (`EditDialog wide`). A new window of pictures uses the same (`rewards.test.ts`). On a phone such a window keeps its
+  room for the pictures: no heading with the picture chosen before, the search and ✕ share the top line
+  (`.rw-pick-dialog`, user request, 1 December 2026).
 - Every action on the sheet and in the edit bar says what it does under the mouse (`title`): ⚙️, 🗑️, ＋, − ＋ at the
   stars, the reward's tag, the kinds, the Zeitraum, the frames, the tabs' 🗑️, the window's ✕ (user request, 27 November 2026).
 - While a chart is made its circles are empty, also on a chart with stars or examples
@@ -437,7 +458,7 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   `label` of its own such as „Belohnung ändern“; an add „＋ Schritt hinzufügen“, „＋ Foto“, „＋ Zeichen“), never an
   emoji in a ring, which cut through the bin; under the mouse each still says its question („„Anziehen“ löschen?“) and
   a 🗑️ marks in red what it would take. Each sits on what it acts on: a card's 🗑️ as a tab joined to its frame at the
-  top left, a picture's ⇄ on the picture's top right corner. A new thing that can be removed or changed on the sheet
+  top left, its ⇄ as the same tab at the top right – never on the picture, which it hid. A new thing that can be removed or changed on the sheet
   gets the same with a `data-edit` of its own in `ChartEditor`, not a button somewhere else. Where words don't fit
   they are left out whole (the ＋ stays, the words in the tooltip), never cut to „Schri…“.
 - **Every ＋ and − to tap while a chart is made is the drawn `PlusSign`** (user feedback, 27 November 2026: a typed ＋

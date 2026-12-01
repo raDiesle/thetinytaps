@@ -32,7 +32,23 @@ import {
 import { BoardSheet, SCREEN_LOOK, useRewardLabel, useTaskLabel } from "./BoardSheet";
 import { type ChartPhoto, DEFAULT_PHOTO_PLACE, PHOTO_PLACES, photoPlaceOf } from "./chartPhoto";
 import { PHOTO_NAME, PHOTO_PLACE_NAMES, PHOTO_STAYS, PhotoPlacePic } from "./ChildPhoto";
+import { boardPhotos, boardWithPhotos, type OwnPhoto, planPhotos, planWithPhotos } from "./ownPhotos";
+import { bakePhoto, inStyle, recipeFor } from "./photoDraw";
+import {
+  EDITED_PREFIX,
+  FRAME_COLORS,
+  type FrameColor,
+  freshRecipe,
+  PHOTO_FRAMES,
+  type PhotoFrame,
+  type PhotoRecipe,
+  type PhotoStyle,
+  photoStyleOf,
+  readLibrary,
+} from "./photoEdit";
 import { type PhotoTarget, PhotoEditor } from "./PhotoEditor";
+import { type PhotoCardTools, PhotoTools } from "./PhotoOnCard";
+import { FRAME_COLOR_NAMES, FRAME_NAMES, FrameSwatch } from "./photoSwatches";
 import {
   ACTIVITIES,
   type BoardKind,
@@ -160,11 +176,12 @@ export function defaultDraft(language: TargetLanguageId): Draft {
 const rewardOf = (draft: Draft): BoardReward | null => (draft.type === "board" ? draft.board.reward : (draft.plan.reward ?? null));
 
 /**
- * A draft in another span, in the wizard: the span's first Vorlage, keeping the child's name and photo, the colours and frame,
- * the reward and the Zähler – a board counts a star a field, so a plan made from one counts one a card.
+ * A draft in another span, in the wizard: the span's first Vorlage, keeping the child's name and photo, the colours,
+ * the sheet's frame, the photos' frame, the reward and the Zähler – a board counts a star a field, so a plan made from
+ * one counts one a card.
  */
 export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId): Draft {
-  const { childName, theme, frame, photo } = from.type === "board" ? from.board : from.plan;
+  const { childName, theme, frame, photo, photoStyle } = from.type === "board" ? from.board : from.plan;
   const reward = rewardOf(from);
   // The Tageszeiten and their signs go along: „Ganzer Tag“ stays the whole day in every span (user feedback, November 2026).
   const parts = from.type === "board" ? boardDayParts(from.board) : dayPartsOf(from.plan);
@@ -173,7 +190,7 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
     const template = PLAN_TEMPLATES.find((tpl) => tpl.view === span.id) ?? PLAN_TEMPLATES[0];
     // A Countdown counts nights, not stars: its card has no Zähler (the reward stays kept for a span that counts).
     const stars = span.id === "countdown" ? 0 : from.type === "plan" ? counterOf(from.plan) : 1;
-    const made = { ...planFromTemplate(template, language), childName, theme, frame, photo };
+    const made = { ...planFromTemplate(template, language), childName, theme, frame, photo, photoStyle };
     // A week that counts stars is a reward chart's week: the same tasks every day, a row each (`WeekStars`), not the
     // Kita's Wochenplan, whose days differ.
     const week = span.id === "week" && stars > 0 ? rewardWeek(made) : made;
@@ -181,7 +198,7 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
     return { type: "plan", plan: { ...withCounter(inParts, stars), reward } };
   }
   const template = TEMPLATES.find((tpl) => tpl.kind === span.id) ?? TEMPLATES[0];
-  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, reward, photo };
+  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, reward, photo, photoStyle };
   return { type: "board", board: span.id === "collect" ? board : { ...withBoardDayParts(board, parts), signs } };
 }
 
@@ -259,6 +276,15 @@ const FRAME: Localized = { de: "Rahmen", en: "Frame", zh: "边框", hi: "फ़�
 /** A draft with another photo of the child, or none. */
 const withChartPhoto = (draft: Draft, photo: ChartPhoto | undefined): Draft =>
   draft.type === "board" ? { type: "board", board: { ...draft.board, photo } } : { type: "plan", plan: { ...draft.plan, photo } };
+
+/** The own photos of a draft's cards, tasks and signs: what the chart's frame applies to. */
+const ownPhotosOf = (draft: Draft): OwnPhoto[] => (draft.type === "board" ? boardPhotos(draft.board) : planPhotos(draft.plan));
+
+/** A draft with some own photos swapped for the ones drawn anew from them, and its frame for them where given. */
+const withPhotosRedrawn = (draft: Draft, rename: ReadonlyMap<string, string>, photoStyle?: PhotoStyle): Draft =>
+  draft.type === "board"
+    ? { type: "board", board: { ...boardWithPhotos(draft.board, rename), ...(photoStyle ? { photoStyle } : {}) } }
+    : { type: "plan", plan: { ...planWithPhotos(draft.plan, rename), ...(photoStyle ? { photoStyle } : {}) } };
 
 /** The chart itself of a draft: what changes when anything on it changes (the draft around it is made anew on every render). */
 const chartOf = (draft: Draft): Board | Plan => (draft.type === "board" ? draft.board : draft.plan);
@@ -380,7 +406,53 @@ export function ChartEditor({
   latest.current = draft;
   // The photo window open, and where its photo goes: the child's (no `apply`), or a card's, task's or sign's own (T-13).
   const [photoEdit, setPhotoEdit] = useState<{ target: PhotoTarget; apply?: (draft: Draft, key: string) => Draft } | null>(null);
-  const pickPhoto = (target: PhotoTarget, apply?: (draft: Draft, key: string) => Draft) => setPhotoEdit({ target, apply });
+  // `from`: a photo of „Meine Fotos“ tapped in a window of pictures, put on at once – its middle cut square in the
+  // chart's frame – without opening the photo window.
+  const pickPhoto = (target: PhotoTarget, apply?: (draft: Draft, key: string) => Draft, from?: string) => {
+    if (!from || !apply) return setPhotoEdit({ target, apply });
+    bakePhoto(inStyle(freshRecipe(from, "square"), photoStyleOf(chartOf(latest.current).photoStyle)), target.card).then((made) => {
+      if (made) onChange(apply(latest.current, made.key));
+    });
+  };
+  // The chart's frame for every own photo of its cards, tasks and signs (user request, 1 December 2026), and the photos
+  // being drawn anew – with other words or another sticker on a card (`PhotoOnCard`), or all of them in a new frame.
+  const photoStyle = photoStyleOf(chartOf(draft).photoStyle);
+  const [redrawing, setRedrawing] = useState<{ keys: ReadonlySet<string>; style?: PhotoStyle }>({ keys: new Set() });
+  const redrawingNow = useRef(false);
+  const redraw = async (photos: OwnPhoto[], recipe: (photo: OwnPhoto) => PhotoRecipe | undefined, style?: PhotoStyle) => {
+    // One at a time: a second change while the photos are drawn would start from the keys about to be replaced.
+    if (redrawingNow.current) return;
+    redrawingNow.current = true;
+    setRedrawing({ keys: new Set(photos.map((p) => p.key)), style });
+    const rename = new Map<string, string>();
+    for (const photo of photos) {
+      const next = recipe(photo);
+      const made = next ? await bakePhoto(next, photo.card) : undefined;
+      if (made) rename.set(photo.key, made.key);
+    }
+    setRedrawing({ keys: new Set() });
+    redrawingNow.current = false;
+    // One change of the draft for all of them, so ↶ takes it back at once.
+    if (rename.size > 0 || style) onChange(withPhotosRedrawn(latest.current, rename, style));
+  };
+  const photoTools: PhotoCardTools = {
+    busy: redrawing.keys,
+    restyle: (key, card, patch) => {
+      const recipe = recipeFor(key);
+      if (recipe) redraw([{ key, card }], () => inStyle({ ...recipe, ...patch }, photoStyleOf(chartOf(latest.current).photoStyle)));
+    },
+  };
+  const setPhotoStyle = (style: PhotoStyle) =>
+    redraw(
+      ownPhotosOf(latest.current),
+      (photo) => {
+        const recipe = recipeFor(photo.key);
+        return recipe && inStyle(recipe, style);
+      },
+      style,
+    );
+  const shownStyle = redrawing.style ?? photoStyle;
+  const hasPhotos = ownPhotosOf(draft).length > 0;
   const takePhoto = (key: string, ratio: number) => {
     const apply = photoEdit?.apply;
     setPhotoEdit(null);
@@ -765,6 +837,8 @@ export function ChartEditor({
               ))}
             </span>
           </div>
+          {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
+          {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
         </section>
       </div>
       {/* Over the sheet only ↶ ↷: printing is the page's „Drucken“, deleting a chart its tab's 🗑️ (user request, 1 December 2026). */}
@@ -812,33 +886,35 @@ export function ChartEditor({
               2026): a star is stuck on or coloured in, never part of what is printed – the sheet shows what the paper
               will.
             */}
-            <div className="rw-edit-sheet">
-              {draft.type === "plan" ? (
-                <PlanSheet
-                  plan={draft.plan}
-                  ticks={undefined}
-                  linked={NO_LINKED}
-                  today={today}
-                  day={day}
-                  look={PLAN_SCREEN}
-                  aspect={aspect}
-                  edit
-                  onTitle={(title) => setPlan({ ...draft.plan, title })}
-                />
-              ) : (
-                <BoardSheet
-                  board={draft.board}
-                  stars={undefined}
-                  linked={NO_LINKED}
-                  today={today}
-                  day={day}
-                  look={SCREEN_LOOK}
-                  aspect={aspect}
-                  edit
-                  onTitle={(title) => setBoard({ ...draft.board, title })}
-                />
-              )}
-            </div>
+            <PhotoTools.Provider value={photoTools}>
+              <div className="rw-edit-sheet">
+                {draft.type === "plan" ? (
+                  <PlanSheet
+                    plan={draft.plan}
+                    ticks={undefined}
+                    linked={NO_LINKED}
+                    today={today}
+                    day={day}
+                    look={PLAN_SCREEN}
+                    aspect={aspect}
+                    edit
+                    onTitle={(title) => setPlan({ ...draft.plan, title })}
+                  />
+                ) : (
+                  <BoardSheet
+                    board={draft.board}
+                    stars={undefined}
+                    linked={NO_LINKED}
+                    today={today}
+                    day={day}
+                    look={SCREEN_LOOK}
+                    aspect={aspect}
+                    edit
+                    onTitle={(title) => setBoard({ ...draft.board, title })}
+                  />
+                )}
+              </div>
+            </PhotoTools.Provider>
           </div>
         </div>
       </div>
@@ -867,10 +943,14 @@ export function ChartEditor({
           cellKey={editing.key}
           every={editing.every}
           onChange={setPlan}
-          onOwnPhoto={(card, current) => {
+          onOwnPhoto={(card, current, from) => {
             const { key: cell, every: all = false } = editing;
             setEditing(null);
-            pickPhoto({ card, current }, (now, key) => (now.type === "plan" ? { type: "plan", plan: withCardPhoto(now.plan, cell, all, key) } : now));
+            pickPhoto(
+              { card, current, style: photoStyle, onCard: true },
+              (now, key) => (now.type === "plan" ? { type: "plan", plan: withCardPhoto(now.plan, cell, all, key) } : now),
+              from,
+            );
           }}
           onClose={() => setEditing(null)}
         />
@@ -893,10 +973,14 @@ export function ChartEditor({
           draft={draft}
           part={editing.part}
           onChange={onChange}
-          onOwnPhoto={(current) => {
+          onOwnPhoto={(current, from) => {
             const { part } = editing;
             setEditing(null);
-            pickPhoto({ part, current }, (now, key) => withSigned(now, (chart) => withPartSign(chart, part, { emoji: SLOT_EMOJI[part], photo: key })));
+            pickPhoto(
+              { part, current, style: photoStyle },
+              (now, key) => withSigned(now, (chart) => withPartSign(chart, part, { emoji: SLOT_EMOJI[part], photo: key })),
+              from,
+            );
           }}
           onClose={() => setEditing(null)}
         />
@@ -921,9 +1005,13 @@ export function ChartEditor({
           board={draft.board}
           taskId={editing.what === "task" ? editing.id : undefined}
           onChange={(board) => onChange({ type: "board", board })}
-          onOwnPhoto={(id, card, current) => {
+          onOwnPhoto={(id, card, current, from) => {
             setEditing(null);
-            pickPhoto({ card, current }, (now, key) => (now.type === "board" ? { type: "board", board: withTaskPhoto(now.board, id, key) } : now));
+            pickPhoto(
+              { card, current, style: photoStyle },
+              (now, key) => (now.type === "board" ? { type: "board", board: withTaskPhoto(now.board, id, key) } : now),
+              from,
+            );
           }}
           onClose={() => setEditing(null)}
         />
@@ -1222,8 +1310,11 @@ const withTaskPhoto = (board: Board, id: string, photo: string | undefined): Boa
 });
 
 /**
- * A card's or task's own photo (T-13), as the first tiles of its window's one list of pictures: „Foto wählen“, or once
- * there „Anderes Foto“ and „Ohne Foto“ – no heading and no note round them (user request, 27 November 2026).
+ * A card's or task's own photo (T-13), as the first tiles of its window's one list of pictures: „Foto wählen“, then
+ * every photo of „Meine Fotos“ (user request, 1 December 2026: an uploaded photo is offered right there, before the
+ * pictures we make), the one on it marked, and „Ohne Foto“ once there is one – no heading and no note round them (user
+ * request, 27 November 2026). A tap on another photo puts it on at once, its middle cut square in the chart's frame
+ * (`onChoose(key)`); a tap on the marked one or on „Foto wählen“ opens the photo window (`onChoose()`).
  */
 function OwnPhotoPicks({
   item,
@@ -1231,22 +1322,41 @@ function OwnPhotoPicks({
   onRemove,
 }: {
   item: { emoji: string; catalog?: string; photo?: string };
-  onChoose: () => void;
+  onChoose: (from?: string) => void;
   onRemove: () => void;
 }) {
   const t = useT();
+  const [library] = useState(() => (readLibrary() ?? []).filter((p) => !p.key.startsWith(EDITED_PREFIX)));
+  const current = item.photo ? (recipeFor(item.photo)?.source ?? item.photo) : undefined;
+  const own = t({ en: "My photo", de: "Mein Foto", zh: "我的照片", hi: "मेरी फ़ोटो", es: "Mi foto", ar: "صورتي", ru: "Моё фото" });
+  const crop = t({
+    en: "Crop the photo",
+    de: "Foto zuschneiden",
+    zh: "裁剪照片",
+    hi: "फ़ोटो काटें",
+    es: "Recortar la foto",
+    ar: "قصّ الصورة",
+    ru: "Обрезать фото",
+  });
   return (
     <>
       <Pick
-        selected={!!item.photo}
-        onClick={onChoose}
-        emoji={item.photo ? <ItemPic item={item} /> : <CameraSign />}
-        label={
-          item.photo
-            ? t({ de: "Foto ändern", en: "Change photo", zh: "更改照片", hi: "फ़ोटो बदलें", es: "Cambiar la foto", ar: "تغيير الصورة", ru: "Изменить фото" })
-            : t({ de: "Foto wählen", en: "Choose a photo", zh: "选择照片", hi: "फ़ोटो चुनें", es: "Elegir una foto", ar: "اختاروا صورة", ru: "Выбрать фото" })
-        }
+        selected={false}
+        onClick={() => onChoose()}
+        emoji={<CameraSign />}
+        label={t({ de: "Foto wählen", en: "Choose a photo", zh: "选择照片", hi: "फ़ोटो चुनें", es: "Elegir una foto", ar: "اختاروا صورة", ru: "Выбрать фото" })}
       />
+      {/* The photo on it, where it is no longer among „Meine Fotos“. */}
+      {item.photo && !library.some((p) => p.key === current) && <Pick selected onClick={() => onChoose()} emoji={<ItemPic item={item} />} label={crop} />}
+      {library.map((p) => (
+        <Pick
+          key={p.key}
+          selected={p.key === current}
+          onClick={() => (p.key === current ? onChoose() : onChoose(p.key))}
+          emoji={<ItemPic item={{ emoji: item.emoji, photo: p.key }} />}
+          label={p.key === current ? crop : own}
+        />
+      ))}
       {item.photo && (
         <Pick
           selected={false}
@@ -1317,6 +1427,44 @@ function PickGrid({ lead, items }: { lead?: ReactNode; items: PickItem[] }) {
   );
 }
 
+/**
+ * „Fotorahmen“ in „Stil“ (user request, 1 December 2026: the frame is a style of the whole chart): one
+ * frame, and its colour where it has one, for every own photo of the chart's cards, tasks and signs, drawn into each of
+ * them anew. Only on a chart with such a photo; the child's photo keeps the frame chosen in its own window.
+ */
+function PhotoFrameOption({ style, busy, onPick }: { style: PhotoStyle; busy: boolean; onPick: (style: PhotoStyle) => void }) {
+  const t = useT();
+  const name = t({ en: "Photo frame", de: "Fotorahmen", zh: "照片相框", hi: "फ़ोटो फ़्रेम", es: "Marco de las fotos", ar: "إطار الصور", ru: "Рамка фото" });
+  const colour = t({ en: "Frame colour", de: "Farbe des Rahmens", zh: "相框颜色", hi: "फ़्रेम का रंग", es: "Color del marco", ar: "لون الإطار", ru: "Цвет рамки" });
+  return (
+    <span className="rw-opt-group rw-opt-photo-frame" aria-busy={busy}>
+      <span className="rw-opt-name">{name}</span>
+      <Segments<PhotoFrame>
+        label={name}
+        selected={style.frame}
+        items={PHOTO_FRAMES.map((id) => ({ id, label: t(FRAME_NAMES[id]), pic: <FrameSwatch frame={id} color={style.color} /> }))}
+        onPick={(frame) => onPick({ ...style, frame })}
+      />
+      {(style.frame === "color" || style.frame === "dots") && (
+        <span className="rw-pe-colors rw-opt-colors" role="group" aria-label={colour}>
+          {FRAME_COLORS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`rw-pe-color${c.id === style.color ? " selected" : ""}`}
+              aria-pressed={c.id === style.color}
+              aria-label={t(FRAME_COLOR_NAMES[c.id])}
+              title={`${colour}: ${t(FRAME_COLOR_NAMES[c.id])}`}
+              style={{ background: c.fill }}
+              onClick={() => onPick({ ...style, color: c.id as FrameColor })}
+            />
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** A small drawn camera for „Foto wählen“, in the line of the child's photo's pale place. */
 function CameraSign() {
   return (
@@ -1352,7 +1500,7 @@ function CardDialog({
   every?: boolean;
   onChange: (plan: Plan) => void;
   /** Opens the photo window for the card's own photo (T-13), with its catalogue card and the photo on it now. */
-  onOwnPhoto: (card: string | undefined, current: string | undefined) => void;
+  onOwnPhoto: (card: string | undefined, current: string | undefined, from?: string) => void;
   onClose: () => void;
 }) {
   const stepLabel = useStepLabel();
@@ -1379,7 +1527,7 @@ function CardDialog({
         lead={
           <OwnPhotoPicks
             item={step}
-            onChoose={() => onOwnPhoto(step.catalog, step.photo)}
+            onChoose={(from) => onOwnPhoto(step.catalog, step.photo, from)}
             onRemove={() => {
               onChange(withCardPhoto(plan, cellKey, every, undefined));
               onClose();
@@ -1640,7 +1788,7 @@ function SignDialog({
   draft: Draft;
   part: Slot;
   onChange: (draft: Draft) => void;
-  onOwnPhoto: (current: string | undefined) => void;
+  onOwnPhoto: (current: string | undefined, from?: string) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -1690,7 +1838,7 @@ function SignDialog({
           <>
             <OwnPhotoPicks
               item={own ?? { emoji: SLOT_EMOJI[part] }}
-              onChoose={() => onOwnPhoto(own?.photo)}
+              onChoose={(from) => onOwnPhoto(own?.photo, from)}
               onRemove={() => done((c) => withPartSign(c, part, undefined))}
             />
             <Pick
@@ -1804,7 +1952,7 @@ function TaskDialog({
   taskId?: string;
   onChange: (board: Board) => void;
   /** Opens the photo window for the task's own photo (T-13), with its catalogue card and the photo on it now. */
-  onOwnPhoto: (id: string, card: string | undefined, current: string | undefined) => void;
+  onOwnPhoto: (id: string, card: string | undefined, current: string | undefined, from?: string) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -1843,7 +1991,7 @@ function TaskDialog({
           task && (
             <OwnPhotoPicks
               item={task}
-              onChoose={() => onOwnPhoto(task.id, task.catalog, task.photo)}
+              onChoose={(from) => onOwnPhoto(task.id, task.catalog, task.photo, from)}
               onRemove={() => {
                 onChange(withTaskPhoto(board, task.id, undefined));
                 onClose();

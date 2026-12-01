@@ -23,6 +23,7 @@ import {
 import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
 import { ItemPic, MarkPic, NightPic, SheetStrip } from "./pictures";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
+import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
 import { ADD_REWARD, GhostNote, NOT_PRINTED_TIP, PlusSign, RewardActions, SheetAction } from "./SheetAction";
 import {
@@ -298,13 +299,12 @@ function StepCard({
   /** The ＋ at its edges put the new card into every day (a week alike every day). */
   every?: boolean;
 }) {
-  const t = useT();
   const label = useStepLabel()(step);
   const key = cellKey(day, step.id);
   const stars = starsOf(step);
   return (
     <div
-      className={`pl-card ${state}${small ? " small" : ""}${stars || counts ? " has-stars" : ""}${fresh === key ? " fresh" : ""}`}
+      className={`pl-card ${state}${small ? " small" : ""}${stars || counts || edit ? " has-stars" : ""}${fresh === key ? " fresh" : ""}`}
       data-step={look.print ? undefined : key}
       data-state={look.print ? undefined : state}
       data-tap={look.print ? undefined : tapState({ goal: state === "now", done: state === "done" })}
@@ -314,19 +314,19 @@ function StepCard({
     >
       {number !== undefined && <span className="pl-number">{number}</span>}
       {edit && <CardActions cell={key} label={label} />}
+      {edit && <CardSwap cell={key} label={label} />}
       {edit && insert && <InsertCard cell={key} axis={insert.axis} first={insert.first} every={every} />}
-      <span className="pl-emoji">
-        <CardPicture item={step} lines={look.print && !look.color} swap={edit ? { cell: key, label, every: false } : undefined} />
+      <span className="pl-emoji pl-card-pic">
+        <CardPicture item={step} lines={look.print && !look.color} edit={edit} />
       </span>
-      {(stars > 0 || counts) && <StarFields stars={stars} got={look.print ? 0 : got} edit={edit ? { cell: key } : undefined} />}
-      {/* A plain plan's card: its first star turns the plan into one that counts. */}
-      {edit && !counts && (
-        <span className="pl-star-add" data-edit="stars" data-cell={key} data-by={1} role="button" tabIndex={0} title={t(MORE_STARS)} aria-label={t(MORE_STARS)}>
-          <PlusSign />
-          <span className="pl-star-add-star" aria-hidden>
-            ⭐
-          </span>
+      {edit && !stars ? (
+        // No circle yet: a pale one where the first would stand, its ＋ inside and its words beside it (user feedback, 1
+        // December 2026: a lone ＋ said nothing). On a plain plan's card the first one turns the plan into one that counts.
+        <span className={`pl-stars pl-stars-edit pl-stars-add${counts ? "" : " plain"}`}>
+          <StarAdd cell={key} />
         </span>
+      ) : (
+        (stars > 0 || counts) && <StarFields stars={stars} got={look.print ? 0 : got} edit={edit ? { cell: key } : undefined} />
       )}
       {state === "done" && !stars && (
         <span className="pl-tick" aria-hidden>
@@ -423,6 +423,36 @@ function StarStep({ cell, by, off, every = false }: { cell: string; by: 1 | -1; 
 }
 
 /**
+ * A card's first circle while it is made: the circle itself, pale and dashed where it would stand, with the drawn ＋
+ * inside it and „Belohnungsfeld hinzufügen“ beside it – one tap adds it (`data-edit="stars"`).
+ */
+function StarAdd({ cell }: { cell: string }) {
+  const t = useT();
+  const words = t(ADD_STAR_FIELD);
+  return (
+    <span className="pl-star-add" data-edit="stars" data-cell={cell} data-by={1} role="button" tabIndex={0} title={words} aria-label={words}>
+      <span className="pl-star-add-ring">
+        <PlusSign />
+      </span>
+      <span className="pl-star-add-text" aria-hidden>
+        {words}
+      </span>
+    </span>
+  );
+}
+
+/** The words beside a card's first, pale circle. */
+const ADD_STAR_FIELD: EnglishFirst = {
+  en: "Add a reward field",
+  de: "Belohnungsfeld hinzufügen",
+  zh: "添加奖励格",
+  hi: "इनाम का खाना जोड़ें",
+  es: "Añadir casilla de premio",
+  ar: "إضافة خانة مكافأة",
+  ru: "Добавить поле для награды",
+};
+
+/**
  * 🗑️ „Löschen“ of a card while it is made, a tab growing out of its frame above its top left corner (user request, 27
  * November 2026) – with `every` the week grid's row, every day's card alike. Its ⇄ „Bild austauschen“ sits on its
  * picture (`CardPicture`).
@@ -439,33 +469,41 @@ function CardActions({ cell, label, every = false }: { cell: string; label: stri
 }
 
 /**
- * A card's picture; while it is made with ⇄ „Bild austauschen“ on its top right corner, part of the picture (user
- * request, 27 November 2026: the swap belongs to the picture, not to the card's corner). The box hugs the picture, so
- * the sign lands on its corner whatever the card's shape.
+ * A card's picture, as big as its card allows and in its middle (user feedback, 1 December 2026). While it is made an
+ * own photo carries its words and sticker to change right there (`PhotoOnCard`).
  */
-function CardPicture({ item, lines, swap }: { item: PlanStep; lines: boolean; swap?: { cell: string; label: string; every: boolean } }) {
-  const t = useT();
+function CardPicture({ item, lines, edit = false }: { item: PlanStep; lines: boolean; edit?: boolean }) {
   return (
     <span className="pl-pic">
       <span className="pl-pic-art" aria-hidden>
         <ItemPic item={item} lines={lines} />
       </span>
-      {swap && (
-        <SheetAction
-          act="swap"
-          ask={t({
-            de: "„{name}“ austauschen",
-            en: "Swap “{name}”",
-            zh: "更换“{name}”",
-            hi: "“{name}” बदलें",
-            es: "Cambiar «{name}»",
-            ar: "تبديل «{name}»",
-            ru: "Заменить «{name}»",
-          }).replace("{name}", swap.label)}
-          data={{ "data-edit": "card", "data-cell": swap.cell, "data-every": swap.every ? "" : undefined }}
-        />
-      )}
+      {edit && item.photo && <PhotoOnCard photo={item.photo} card={item.catalog} />}
     </span>
+  );
+}
+
+/**
+ * ⇄ „Bild austauschen“ of a card while it is made: a tab growing out of the card's frame above its top right corner,
+ * across from the 🗑️ tab – never on the picture, which it hid (user feedback, 1 December 2026). With `every` the week
+ * grid's row, every day's card alike.
+ */
+function CardSwap({ cell, label, every = false }: { cell: string; label: string; every?: boolean }) {
+  const t = useT();
+  return (
+    <SheetAction
+      act="swap"
+      ask={t({
+        de: "„{name}“ austauschen",
+        en: "Swap “{name}”",
+        zh: "更换“{name}”",
+        hi: "“{name}” बदलें",
+        es: "Cambiar «{name}»",
+        ar: "تبديل «{name}»",
+        ru: "Заменить «{name}»",
+      }).replace("{name}", label)}
+      data={{ "data-edit": "card", "data-cell": cell, "data-every": every ? "" : undefined }}
+    />
   );
 }
 
@@ -1311,6 +1349,7 @@ function WeekStars(props: StepsProps) {
                   data={{ "data-edit": "delete-card", "data-cell": keyOf(row), "data-every": "" }}
                 />
               )}
+              {edit && <CardSwap cell={keyOf(row)} label={label(row)} every />}
               {edit && rows.length < MAX_STEPS && <InsertCard cell={keyOf(row)} axis="column" first={i === 0} every />}
               {tinted && signSetOf(plan.signs) && (
                 <span
@@ -1323,7 +1362,7 @@ function WeekStars(props: StepsProps) {
                 </span>
               )}
               <span className="pl-emoji" data-edit={edit ? "swap" : undefined} data-cell={edit ? keyOf(row) : undefined}>
-                <CardPicture item={row} lines={look.print && !look.color} swap={edit ? { cell: keyOf(row), label: label(row), every: true } : undefined} />
+                <CardPicture item={row} lines={look.print && !look.color} edit={edit} />
               </span>
             </div>
           )}

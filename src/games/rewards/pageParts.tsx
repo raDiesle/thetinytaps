@@ -94,8 +94,11 @@ export function EditDialog({
 }) {
   const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
+  // A window whose first thing is a search over pictures (`PickGrid`): on a phone its heading steps aside for them.
+  const [picks, setPicks] = useState(false);
   useEffect(() => {
     const dialog = ref.current;
+    setPicks(!!dialog?.querySelector(":scope > .rw-pick-search"));
     if (dialog && !dialog.open) dialog.showModal();
     // With a mouse the search takes the keys at once; on a touch screen the keyboard would cover the pictures.
     if (dialog && matchMedia("(pointer: fine)").matches) dialog.querySelector<HTMLInputElement>(".rw-pick-search")?.focus();
@@ -104,7 +107,7 @@ export function EditDialog({
     // biome-ignore lint/a11y/useKeyWithClickEvents: a tap beside the window closes it; Esc does the same
     <dialog
       ref={ref}
-      className={`rw-edit-dialog${wide ? " rw-edit-dialog-wide" : ""}`}
+      className={`rw-edit-dialog${wide ? " rw-edit-dialog-wide" : ""}${picks ? " rw-pick-dialog" : ""}`}
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && ref.current?.close()}
     >
