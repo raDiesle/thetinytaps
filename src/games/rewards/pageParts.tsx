@@ -1,5 +1,5 @@
-import { type ReactNode, useEffect, useState } from "react";
-import type { Localized } from "@/lib/language";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type Localized, useT } from "@/lib/language";
 
 // Parts the page and the wizard share, for the Belohnungstafel and the Tagesplan alike.
 
@@ -76,5 +76,51 @@ export function Pick({
       </span>
       <span className="rw-pick-label">{label}</span>
     </button>
+  );
+}
+
+/** A window over the chart for one thing on it, closed by ✕, Esc or a tap beside it. */
+export function EditDialog({
+  title,
+  wide = false,
+  onClose,
+  children,
+}: {
+  title: ReactNode;
+  /** A window of pictures to pick: the screen's whole width on a computer, so the pictures are big (user request, 27 November 2026). */
+  wide?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const t = useT();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    // With a mouse the search takes the keys at once; on a touch screen the keyboard would cover the pictures.
+    if (dialog && matchMedia("(pointer: fine)").matches) dialog.querySelector<HTMLInputElement>(".rw-pick-search")?.focus();
+  }, []);
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a tap beside the window closes it; Esc does the same
+    <dialog
+      ref={ref}
+      className={`rw-edit-dialog${wide ? " rw-edit-dialog-wide" : ""}`}
+      onClose={onClose}
+      onClick={(event) => event.target === event.currentTarget && ref.current?.close()}
+    >
+      <div className="rw-edit-dialog-head">
+        <h3>{title}</h3>
+        <button
+          type="button"
+          className="rw-edit-close"
+          aria-label={t({ de: "Schließen", ru: "Закрыть", en: "Close", zh: "关闭", hi: "बंद करें", es: "Cerrar", ar: "إغلاق" })}
+          title={t({ de: "Schließen", ru: "Закрыть", en: "Close", zh: "关闭", hi: "बंद करें", es: "Cerrar", ar: "إغلاق" })}
+          onClick={() => ref.current?.close()}
+        >
+          ✕
+        </button>
+      </div>
+      {children}
+    </dialog>
   );
 }

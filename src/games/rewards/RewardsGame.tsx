@@ -13,6 +13,7 @@ import { BoardScreen } from "./BoardScreen";
 import { useBoardTitle } from "./BoardSheet";
 import { Certificate, CERTIFICATE } from "./Certificate";
 import { photoKeysOf } from "./chartPhoto";
+import { keepOnlyEdits, readLibrary, seedLibrary } from "./photoEdit";
 import { keepOnlyPhotos } from "./photoStore";
 import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
 import { Editor } from "./Editor";
@@ -131,13 +132,18 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     if ((log[planId]?.[key] ?? 0) < most) setLog({ ...log, [planId]: { ...log[planId], [key]: most } });
   }, []);
 
-  // The photos of the child kept on this device belong to the charts: one taken off a chart, of a chart deleted, or
-  // chosen in a wizard left without making the chart goes once nothing is being made – not before, so ↶ can still
-  // bring a photo back while the chart is changed.
+  // The photos kept on this device belong to the charts and to „Meine Fotos“: an edited photo taken off a chart, of a
+  // chart deleted, or made in a wizard left without making the chart goes once nothing is being made – not before, so ↶
+  // can still bring a photo back while the chart is changed – and with it its recipe; an original stays while „Meine
+  // Fotos“ lists it. The first visit with „Meine Fotos“ puts the photos already on the charts into it.
   const photoKeys = [...photoKeysOf([...boards.boards, ...allPlans])].sort().join(" ");
   const making = !!wizard || designing;
   useEffect(() => {
-    if (!making) keepOnlyPhotos(new Set(photoKeys.split(" ").filter(Boolean)));
+    if (making) return;
+    const onCharts = new Set(photoKeys.split(" ").filter(Boolean));
+    const library = readLibrary() ?? seedLibrary(onCharts, Date.now());
+    keepOnlyEdits(onCharts);
+    keepOnlyPhotos(new Set([...onCharts, ...library.map((p) => p.key)]));
   }, [photoKeys, making]);
 
   // Another board, plan or view starts at today again.

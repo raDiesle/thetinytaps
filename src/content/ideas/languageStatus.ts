@@ -340,6 +340,11 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "Alles übersetzt am 3. November 2026, auch Urkunde, „Jetzt – Dann“, das Bearbeiten auf der Tafel und der Countdown „Wie oft noch schlafen?“.",
       },
       {
+        label: "✂️ Fotofenster und Poster hoch/quer",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Seit 1. Dezember 2026: Zuschneiden, Rahmen, Text, Sticker, „Meine Fotos“, die Foto-Ideen zu jeder Karte und „Format: Hoch / Quer“ und „Hintergrund“ beim Fotoposter, gleich in allen sieben Sprachen.",
+      },
+      {
         label: "🖍️ Schwarz-weiß zum Ausmalen beworben",
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
         note: "Seit 4. November 2026: die Wahl „🎨 In Farbe / 🖍️ Schwarz-weiß zum Ausmalen“ beim Drucken und die Zeile im Druck-Stempel des Assistenten, übersetzt am 5. November 2026.",

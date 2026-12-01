@@ -8,6 +8,7 @@ import {
   posterFormat,
   posterFormatsFor,
   posterPx,
+  posterBackdrop,
   posterSize,
   seasonalDecor,
 } from "./poster";
@@ -112,5 +113,25 @@ describe("decoration by the season (T-40)", () => {
     expect(seasonalDecor(9)).toBe("autumn");
     expect(seasonalDecor(11)).toBe("advent");
     expect(seasonalDecor(6)).toBe("vines");
+  });
+});
+
+describe("the painted ground behind a poster", () => {
+  const made =
+    (...names: string[]) =>
+    (name: string) =>
+      names.includes(name);
+
+  test("the picture book's ground where it is painted, else the soft one, else none", () => {
+    expect(posterBackdrop("meer", undefined, false, made("poster-meer", "poster-meer-bild"))).toBe("poster-meer-bild");
+    expect(posterBackdrop("meer", "soft", false, made("poster-meer", "poster-meer-bild"))).toBe("poster-meer");
+    expect(posterBackdrop("meer", "scene", false, made("poster-meer"))).toBe("poster-meer");
+    expect(posterBackdrop("meer", undefined, false, made())).toBeUndefined();
+  });
+
+  test("a lying poster takes the lying picture where it is painted, else the standing one", () => {
+    expect(posterBackdrop("nacht", undefined, true, made("poster-nacht-bild", "poster-nacht-bild-quer"))).toBe("poster-nacht-bild-quer");
+    expect(posterBackdrop("nacht", undefined, true, made("poster-nacht-bild"))).toBe("poster-nacht-bild");
+    expect(posterBackdrop("nacht", "soft", true, made("poster-nacht-quer", "poster-nacht-bild-quer"))).toBe("poster-nacht-quer");
   });
 });

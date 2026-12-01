@@ -164,6 +164,30 @@ export interface PosterOptions {
   decor?: PosterDecor;
   /** Another chart printed under or over this one on 40 × 60 (T-39), by its id; missing: this chart alone. */
   companion?: string;
+  /**
+   * Whether a standard poster stands or lies (user request, 1 December 2026: „Hoch“ or „Quer“ chosen on the poster
+   * itself); missing: as the A4 page. Two charts on one poster always stand, a panorama always lies, a square is both.
+   */
+  turn?: "landscape" | "portrait";
+  /** The painted ground behind a decorated poster: the soft one, or the picture book's (once made); missing: the book's where made. */
+  ground?: PosterGround;
+}
+
+/** A poster's painted ground: soft watercolour colour (T-33), or a little picture-book world round the edges (1 December 2026). */
+export type PosterGround = "soft" | "scene";
+
+/**
+ * The name of the picture behind a poster (`bilder/poster-<theme>[-bild][-quer].webp`): the ground chosen, the scene
+ * only where it is made, and the lying picture for a lying poster where it is made, else the standing one cut to it.
+ * `has` tells whether a picture is there.
+ */
+export function posterBackdrop(theme: string, ground: PosterGround | undefined, landscape: boolean, has: (name: string) => boolean): string | undefined {
+  const grounds = ground === "soft" ? [`poster-${theme}`] : [`poster-${theme}-bild`, `poster-${theme}`];
+  for (const name of grounds) {
+    const found = (landscape ? [`${name}-quer`, name] : [name]).find(has);
+    if (found) return found;
+  }
+  return undefined;
 }
 
 /** How far the decoration reaches in from the poster's edge, in layout millimetres; the sheet keeps inside it. */

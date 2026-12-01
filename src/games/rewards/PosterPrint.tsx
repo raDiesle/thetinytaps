@@ -15,6 +15,8 @@ import {
   POSTER_SAFE_MM,
   type PosterDecor,
   type PosterFormat,
+  posterBackdrop,
+  type PosterGround,
   type PosterOptions,
   type PosterPicture,
   posterFormat,
@@ -177,8 +179,9 @@ export function PosterPrint({
   const format = posterFormat(formats, options.poster);
   const decor = options.decor ?? seasonalDecor(new Date().getMonth());
   const companion = format.id === COMPANION_FORMAT ? companions.find((c) => c.id === options.companion) : undefined;
-  // Two charts stand one over the other: the poster stands.
-  const turn = companion ? "portrait" : orientation;
+  // Two charts stand one over the other: the poster stands. Otherwise as the grown-up turned it, else as the A4 page.
+  const turnable = format.shape === "standard" && !companion;
+  const turn = companion ? "portrait" : (options.turn ?? orientation);
   const real = posterSize(format, turn);
   const layout = layoutSize(format, turn);
   const fancy = decor !== "plain";
@@ -186,7 +189,12 @@ export function PosterPrint({
   const inner = { width: layout.width - 2 * pad, height: layout.height - 2 * pad };
   // Room for the heading and the goal, as on A4: what a collecting way's path and the plan's cards fit into.
   const aspectOf = (height: number) => inner.width / Math.max(20, height - 40);
-  const backdrop = fancy ? picture(`poster-${theme.id}`) : undefined;
+  const landscape = real.width > real.height;
+  const backdropName = fancy ? posterBackdrop(theme.id, options.ground, landscape, (n) => !!picture(n)) : undefined;
+  const backdrop = backdropName ? picture(backdropName) : undefined;
+  // „Bilderbuch“ is offered once this theme's picture-book ground is painted; until then the soft one is all there is.
+  const scenes = !!picture(`poster-${theme.id}-bild`);
+  const ground: PosterGround = scenes && options.ground !== "soft" ? "scene" : "soft";
 
   const own = sheet(aspectOf(companion ? (inner.height - 6) / 2 : inner.height));
   const other = companion?.sheet(aspectOf((inner.height - 6) / 2));
@@ -194,7 +202,7 @@ export function PosterPrint({
   // The routine goes on top, the chart of stars below; two of a kind keep this one on top.
   const sheets = companion ? (!plan && companion.kind === "plan" ? [other, own] : [own, other]) : [own];
 
-  const key = JSON.stringify([format.id, turn, decor, companion?.id ?? "", theme.id]);
+  const key = JSON.stringify([format.id, turn, decor, companion?.id ?? "", theme.id, backdropName ?? ""]);
   const page = useRef<HTMLDivElement>(null);
   const drawn = useDrawn(page, key, format, real);
   const ready = drawn?.key === key;
@@ -240,6 +248,17 @@ export function PosterPrint({
         options={formats.map((f) => ({ value: f.id, label: sizeName(f) }))}
       />
       <p className="setting-note">{t(FORMAT_USE[format.id])}</p>
+      {turnable && (
+        <Choice
+          label={t({ en: "Orientation", de: "Format", zh: "方向", hi: "दिशा", es: "Orientación", ar: "الاتجاه", ru: "Ориентация" })}
+          value={turn}
+          onChange={(value) => onChange({ turn: value })}
+          options={[
+            { value: "portrait", label: t({ en: "Portrait", de: "Hoch", zh: "竖版", hi: "खड़ा", es: "Vertical", ar: "طولي", ru: "Вертикально" }) },
+            { value: "landscape", label: t({ en: "Landscape", de: "Quer", zh: "横版", hi: "लेटा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" }) },
+          ]}
+        />
+      )}
       <fieldset className="choice rw-poster-decors">
         <legend>{t({ en: "Decoration", de: "Schmuck", zh: "装饰", hi: "सजावट", es: "Adornos", ar: "الزينة", ru: "Украшение" })}</legend>
         {POSTER_DECORS.map((d) => (
@@ -249,6 +268,31 @@ export function PosterPrint({
           </button>
         ))}
       </fieldset>
+      {fancy && scenes && (
+        <Choice
+          label={t({ en: "Background", de: "Hintergrund", zh: "背景", hi: "पृष्ठभूमि", es: "Fondo", ar: "الخلفية", ru: "Фон" })}
+          value={ground}
+          onChange={(value) => onChange({ ground: value })}
+          options={[
+            {
+              value: "scene",
+              label: t({
+                en: "Picture book",
+                de: "Bilderbuch",
+                zh: "绘本",
+                hi: "चित्र-पुस्तक",
+                es: "Libro ilustrado",
+                ar: "كتاب مصوّر",
+                ru: "Книжка с картинками",
+              }),
+            },
+            {
+              value: "soft",
+              label: t({ en: "Soft colours", de: "Sanfte Farben", zh: "柔和色彩", hi: "हल्के रंग", es: "Colores suaves", ar: "ألوان هادئة", ru: "Мягкие цвета" }),
+            },
+          ]}
+        />
+      )}
       {companions.length > 0 && format.id === COMPANION_FORMAT && (
         <Choice
           label={t({

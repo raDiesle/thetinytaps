@@ -96,7 +96,7 @@ export function photoHead(photo: ChartPhoto | undefined): { className: string; s
  * made: a print with a white rim, a little askew, held by a strip of tape – still, no animation. While the chart is
  * made it carries the sheet's ⚙️ / 🗑️ (`SheetAction`), and a tap on it opens its window like ⚙️ (`data-edit="photo"`).
  * Without a photo, while the chart is made, a pale ＋ place beside the heading's sign keeps its place
- * (`data-edit="add-photo"`, which opens the file picker) – never on paper.
+ * (`data-edit="add-photo"`, which opens the photo window) – never on paper.
  */
 export function ChildPhoto({ photo, editing }: { photo: ChartPhoto | undefined; editing: boolean }) {
   const t = useT();

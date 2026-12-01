@@ -30,9 +30,9 @@ import {
   NO_TITLE_MARK,
 } from "./board";
 import { BoardSheet, SCREEN_LOOK, useRewardLabel, useTaskLabel } from "./BoardSheet";
-import { type ChartPhoto, DEFAULT_PHOTO_PLACE, newPhotoKey, PHOTO_PLACES, photoPlaceOf } from "./chartPhoto";
+import { type ChartPhoto, DEFAULT_PHOTO_PLACE, PHOTO_PLACES, photoPlaceOf } from "./chartPhoto";
 import { PHOTO_NAME, PHOTO_PLACE_NAMES, PHOTO_STAYS, PhotoPlacePic } from "./ChildPhoto";
-import { putPhoto, shrinkPhoto } from "./photoStore";
+import { type PhotoTarget, PhotoEditor } from "./PhotoEditor";
 import {
   ACTIVITIES,
   type BoardKind,
@@ -70,7 +70,7 @@ import {
 import { RITUALS } from "./rituals";
 import { emptyHistory, type History, record, redo, undo } from "./history";
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "./names";
-import { Pick } from "./pageParts";
+import { EditDialog, Pick } from "./pageParts";
 import { ItemPic, LazyPictures, MarkPic, NightPic, Pic, picture } from "./pictures";
 import {
   allStars,
@@ -363,39 +363,19 @@ export function ChartEditor({
   const { canUndo, canRedo, back, forward } = useDraftHistory(draft, onChange);
   const setPlan = (next: Plan) => onChange({ type: "plan", plan: next });
   const setBoard = (next: Board) => onChange({ type: "board", board: next });
-  // The child's photo: a file chosen on this device, made small and kept only here (`photoStore`), the chart holding its key.
-  const filePicker = useRef<HTMLInputElement>(null);
+  // The child's photo: chosen on this device, cut and framed in the photo window (`PhotoEditor`), kept only here
+  // (`photoStore`), the chart holding its key.
   const latest = useRef(draft);
   latest.current = draft;
-  // Where the next photo chosen goes: the child's (null), or a card's or task's own (T-13), set as its window asks.
-  const photoFor = useRef<((draft: Draft, key: string) => Draft) | null>(null);
-  const pickPhoto = (target: ((draft: Draft, key: string) => Draft) | null = null) => {
-    photoFor.current = target;
-    filePicker.current?.click();
-  };
-  const takePhoto = async (file: File | undefined) => {
-    const target = photoFor.current;
-    photoFor.current = null;
-    if (!file) return;
-    const made = await shrinkPhoto(file);
-    const key = newPhotoKey();
-    if (!made || !(await putPhoto(key, made.blob))) {
-      window.alert(
-        t({
-          en: "This photo could not be used. Please choose another one.",
-          de: "Dieses Foto ließ sich nicht verwenden. Bitte wählen Sie ein anderes.",
-          zh: "这张照片无法使用。请选择另一张。",
-          hi: "यह फ़ोटो इस्तेमाल नहीं हो सकी। कृपया कोई दूसरी चुनें।",
-          es: "Esta foto no se ha podido usar. Elija otra, por favor.",
-          ar: "تعذّر استخدام هذه الصورة. يُرجى اختيار صورة أخرى.",
-          ru: "Не удалось использовать это фото. Пожалуйста, выберите другое.",
-        }),
-      );
-      return;
-    }
+  // The photo window open, and where its photo goes: the child's (no `apply`), or a card's, task's or sign's own (T-13).
+  const [photoEdit, setPhotoEdit] = useState<{ target: PhotoTarget; apply?: (draft: Draft, key: string) => Draft } | null>(null);
+  const pickPhoto = (target: PhotoTarget, apply?: (draft: Draft, key: string) => Draft) => setPhotoEdit({ target, apply });
+  const takePhoto = (key: string, ratio: number) => {
+    const apply = photoEdit?.apply;
+    setPhotoEdit(null);
     const now = latest.current;
-    if (target) return onChange(target(now, key));
-    onChange(withChartPhoto(now, { key, place: chartOf(now).photo?.place ?? DEFAULT_PHOTO_PLACE, ratio: Math.round(made.ratio * 1000) / 1000 }));
+    if (apply) return onChange(apply(now, key));
+    onChange(withChartPhoto(now, { key, place: chartOf(now).photo?.place ?? DEFAULT_PHOTO_PLACE, ratio }));
   };
 
   useEffect(() => {
@@ -442,7 +422,7 @@ export function ChartEditor({
     } else if (edit === "title-mark") setEditing({ what: "title-mark" });
     else if (edit === "part-sign" && part) setEditing({ what: "part-sign", part: part as Slot });
     else if (edit === "hide-signs" || edit === "show-signs") onChange(withSigned(draft, (chart) => withSignsShown(chart, edit === "show-signs")));
-    else if (edit === "add-photo") pickPhoto();
+    else if (edit === "add-photo") pickPhoto({ child: true });
     else if (edit === "photo") setEditing({ what: "photo" });
     else if (edit === "delete-photo") onChange(withChartPhoto(draft, undefined));
     else if (edit === "add")
@@ -936,10 +916,10 @@ export function ChartEditor({
           cellKey={editing.key}
           every={editing.every}
           onChange={setPlan}
-          onOwnPhoto={() => {
+          onOwnPhoto={(card, current) => {
             const { key: cell, every: all = false } = editing;
             setEditing(null);
-            pickPhoto((now, key) => (now.type === "plan" ? { type: "plan", plan: withCardPhoto(now.plan, cell, all, key) } : now));
+            pickPhoto({ card, current }, (now, key) => (now.type === "plan" ? { type: "plan", plan: withCardPhoto(now.plan, cell, all, key) } : now));
           }}
           onClose={() => setEditing(null)}
         />
@@ -962,10 +942,10 @@ export function ChartEditor({
           draft={draft}
           part={editing.part}
           onChange={onChange}
-          onOwnPhoto={() => {
+          onOwnPhoto={(current) => {
             const { part } = editing;
             setEditing(null);
-            pickPhoto((now, key) => withSigned(now, (chart) => withPartSign(chart, part, { emoji: SLOT_EMOJI[part], photo: key })));
+            pickPhoto({ part, current }, (now, key) => withSigned(now, (chart) => withPartSign(chart, part, { emoji: SLOT_EMOJI[part], photo: key })));
           }}
           onClose={() => setEditing(null)}
         />
@@ -976,26 +956,13 @@ export function ChartEditor({
           onChange={onChange}
           onReplace={() => {
             setEditing(null);
-            pickPhoto();
+            pickPhoto({ child: true, current: chartOf(draft).photo?.key });
           }}
           onClose={() => setEditing(null)}
         />
       )}
-      {/* A photo is chosen on this device (a phone offers its camera or gallery) and never leaves it. */}
-      <input
-        ref={filePicker}
-        type="file"
-        accept="image/*"
-        hidden
-        tabIndex={-1}
-        aria-hidden
-        onChange={(event) => {
-          const input = event.currentTarget;
-          takePhoto(input.files?.[0]).finally(() => {
-            input.value = "";
-          });
-        }}
-      />
+      {/* A photo is chosen on this device (a phone offers its camera or gallery), cut and framed there, and never leaves it. */}
+      {photoEdit && <PhotoEditor target={photoEdit.target} onDone={takePhoto} onClose={() => setPhotoEdit(null)} />}
       {editing && plan && editing.what === "big-day" && <BigDayDialog plan={plan} onChange={setPlan} onClose={() => setEditing(null)} />}
       {editing && plan && editing.what === "night" && <NightDialog plan={plan} onChange={setPlan} onClose={() => setEditing(null)} />}
       {editing && draft.type === "board" && (editing.what === "task" || editing.what === "add-task") && (
@@ -1003,9 +970,9 @@ export function ChartEditor({
           board={draft.board}
           taskId={editing.what === "task" ? editing.id : undefined}
           onChange={(board) => onChange({ type: "board", board })}
-          onOwnPhoto={(id) => {
+          onOwnPhoto={(id, card, current) => {
             setEditing(null);
-            pickPhoto((now, key) => (now.type === "board" ? { type: "board", board: withTaskPhoto(now.board, id, key) } : now));
+            pickPhoto({ card, current }, (now, key) => (now.type === "board" ? { type: "board", board: withTaskPhoto(now.board, id, key) } : now));
           }}
           onClose={() => setEditing(null)}
         />
@@ -1311,52 +1278,6 @@ function Counter({
   );
 }
 
-/** A window over the chart for one thing on it, closed by ✕, Esc or a tap beside it. */
-function EditDialog({
-  title,
-  wide = false,
-  onClose,
-  children,
-}: {
-  title: ReactNode;
-  /** A window of pictures to pick: the screen's whole width on a computer, so the pictures are big (user request, 27 November 2026). */
-  wide?: boolean;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const t = useT();
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    // With a mouse the search takes the keys at once; on a touch screen the keyboard would cover the pictures.
-    if (dialog && matchMedia("(pointer: fine)").matches) dialog.querySelector<HTMLInputElement>(".rw-pick-search")?.focus();
-  }, []);
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a tap beside the window closes it; Esc does the same
-    <dialog
-      ref={ref}
-      className={`rw-edit-dialog${wide ? " rw-edit-dialog-wide" : ""}`}
-      onClose={onClose}
-      onClick={(event) => event.target === event.currentTarget && ref.current?.close()}
-    >
-      <div className="rw-edit-dialog-head">
-        <h3>{title}</h3>
-        <button
-          type="button"
-          className="rw-edit-close"
-          aria-label={t({ de: "Schließen", ru: "Закрыть", en: "Close", zh: "关闭", hi: "बंद करें", es: "Cerrar", ar: "إغلاق" })}
-          title={t({ de: "Schließen", ru: "Закрыть", en: "Close", zh: "关闭", hi: "बंद करें", es: "Cerrar", ar: "إغلاق" })}
-          onClick={() => ref.current?.close()}
-        >
-          ✕
-        </button>
-      </div>
-      {children}
-    </dialog>
-  );
-}
-
 /** A card taken off by its 🗑️: from the day it is on, or with `every` (a week's grid) from every day. */
 function withoutCard(plan: Plan, cell: string, every: boolean): Plan {
   const { day, taskId } = parseCellKey(cell);
@@ -1405,7 +1326,7 @@ function OwnPhotoPicks({
         emoji={item.photo ? <ItemPic item={item} /> : <CameraSign />}
         label={
           item.photo
-            ? t({ de: "Anderes Foto", en: "Another photo", zh: "换一张照片", hi: "दूसरी फ़ोटो", es: "Otra foto", ar: "صورة أخرى", ru: "Другое фото" })
+            ? t({ de: "Foto ändern", en: "Change photo", zh: "更改照片", hi: "फ़ोटो बदलें", es: "Cambiar la foto", ar: "تغيير الصورة", ru: "Изменить фото" })
             : t({ de: "Foto wählen", en: "Choose a photo", zh: "选择照片", hi: "फ़ोटो चुनें", es: "Elegir una foto", ar: "اختاروا صورة", ru: "Выбрать фото" })
         }
       />
@@ -1513,8 +1434,8 @@ function CardDialog({
   /** Tapped at the head of a week's grid: the card of every day changes alike. */
   every?: boolean;
   onChange: (plan: Plan) => void;
-  /** Opens the file picker for the card's own photo (T-13). */
-  onOwnPhoto: () => void;
+  /** Opens the photo window for the card's own photo (T-13), with its catalogue card and the photo on it now. */
+  onOwnPhoto: (card: string | undefined, current: string | undefined) => void;
   onClose: () => void;
 }) {
   const stepLabel = useStepLabel();
@@ -1541,7 +1462,7 @@ function CardDialog({
         lead={
           <OwnPhotoPicks
             item={step}
-            onChoose={onOwnPhoto}
+            onChoose={() => onOwnPhoto(step.catalog, step.photo)}
             onRemove={() => {
               onChange(withCardPhoto(plan, cellKey, every, undefined));
               onClose();
@@ -1802,7 +1723,7 @@ function SignDialog({
   draft: Draft;
   part: Slot;
   onChange: (draft: Draft) => void;
-  onOwnPhoto: () => void;
+  onOwnPhoto: (current: string | undefined) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -1850,7 +1771,11 @@ function SignDialog({
       <PickGrid
         lead={
           <>
-            <OwnPhotoPicks item={own ?? { emoji: SLOT_EMOJI[part] }} onChoose={onOwnPhoto} onRemove={() => done((c) => withPartSign(c, part, undefined))} />
+            <OwnPhotoPicks
+              item={own ?? { emoji: SLOT_EMOJI[part] }}
+              onChoose={() => onOwnPhoto(own?.photo)}
+              onRemove={() => done((c) => withPartSign(c, part, undefined))}
+            />
             <Pick
               selected={!set}
               onClick={() => done((c) => withSignsShown(c, false))}
@@ -1933,15 +1858,15 @@ function PhotoDialog({ draft, onChange, onReplace, onClose }: { draft: Draft; on
       </div>
       <div className="rw-edit-row rw-portrait-row">
         <button type="button" className="rw-portrait-replace" onClick={onReplace}>
-          <span aria-hidden>🖼️</span>{" "}
+          <span aria-hidden>✂️</span>{" "}
           {t({
-            en: "Choose another photo",
-            de: "Anderes Foto wählen",
-            zh: "选择另一张照片",
-            hi: "दूसरी फ़ोटो चुनें",
-            es: "Elegir otra foto",
-            ar: "اختيار صورة أخرى",
-            ru: "Выбрать другое фото",
+            en: "Cut, frame or change the photo",
+            de: "Foto zuschneiden, rahmen oder wechseln",
+            zh: "裁剪、加框或更换照片",
+            hi: "फ़ोटो काटें, फ़्रेम लगाएँ या बदलें",
+            es: "Recortar, enmarcar o cambiar la foto",
+            ar: "قصّ الصورة أو تأطيرها أو تغييرها",
+            ru: "Обрезать, оформить или заменить фото",
           })}
         </button>
         <span className="rw-portrait-note">{t(PHOTO_STAYS)}</span>
@@ -1961,8 +1886,8 @@ function TaskDialog({
   board: Board;
   taskId?: string;
   onChange: (board: Board) => void;
-  /** Opens the file picker for the task's own photo (T-13). */
-  onOwnPhoto: (id: string) => void;
+  /** Opens the photo window for the task's own photo (T-13), with its catalogue card and the photo on it now. */
+  onOwnPhoto: (id: string, card: string | undefined, current: string | undefined) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -2001,7 +1926,7 @@ function TaskDialog({
           task && (
             <OwnPhotoPicks
               item={task}
-              onChoose={() => onOwnPhoto(task.id)}
+              onChoose={() => onOwnPhoto(task.id, task.catalog, task.photo)}
               onRemove={() => {
                 onChange(withTaskPhoto(board, task.id, undefined));
                 onClose();

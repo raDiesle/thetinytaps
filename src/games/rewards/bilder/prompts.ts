@@ -368,3 +368,62 @@ export const POSTER_PICTURE_QUEUE: QueuedPicture[] = THEMES.map((theme) => ({
 }))
   // A made picture leaves the queue by itself.
   .filter((p) => !picture(p.id));
+
+/**
+ * What each colour theme's picture-book poster ground shows (user request, 1 December 2026: a lovely, child-friendly
+ * background with pictures that fit, not only colour): a little world of its own all round the edges, so the poster
+ * looks like a page of a picture book. No people and no fox or bear – a mascot standing by would only be decoration.
+ */
+const POSTER_SCENES: Record<string, string> = {
+  sonne:
+    "a sunny summer day: rolling hills with a few small round houses and trees along the bottom, sunflowers and poppies in the corners, two hot-air balloons and a kite in the sky at the sides, a soft rainbow arching over one top corner and a plain round sun without a face",
+  meer: "a friendly seaside: soft waves with two small sailing boats along the bottom, a striped lighthouse on rocks at one side, sand with shells and a starfish in a bottom corner, a few seagulls and small clouds at the top",
+  wiese:
+    "a flowering meadow: tall grass, daisies, tulips and dandelions along the bottom, a small apple tree at one side, a wooden garden fence, butterflies, a ladybird and a bee near the edges",
+  beere:
+    "a berry garden: strawberry plants with red berries along the bottom, a branch of cherries and blossoms over one top corner, a woven picnic basket with raspberries in a bottom corner, a few bees and small pink flowers",
+  nacht:
+    "a cosy night: a big soft crescent moon in one top corner, stars and a paper star garland along the top, small sleeping houses with warm lit windows and round trees along the bottom, a few soft clouds",
+};
+
+/** The shapes a poster ground is painted in: a standing poster's and, with „-quer“, a lying one's (`posterBackdrop`). */
+const POSTER_SHAPES = [
+  { suffix: "", aspect: "3:4", size: "1200x1600", words: "upright" },
+  { suffix: "-quer", aspect: "4:3", size: "1600x1200", words: "wide" },
+] as const;
+
+/**
+ * More poster grounds (user request, 1 December 2026): the soft one lying as well as standing, so a poster turned
+ * „Quer“ keeps its motifs at the edges instead of a cut of the standing one, and a picture-book ground of each theme
+ * („Bilderbuch“) in both shapes. The poster offers „Bilderbuch“ only once its picture is there (`PosterPrint`).
+ */
+export const POSTER_SCENE_QUEUE: QueuedPicture[] = THEMES.flatMap((theme) =>
+  POSTER_SHAPES.flatMap((shape) => [
+    ...(shape.suffix
+      ? [
+          {
+            id: `poster-${theme.id}${shape.suffix}`,
+            file: `${DIR}/poster-${theme.id}${shape.suffix}.webp`,
+            use: `Belohnungstafel & Zeitplan: sanfter Hintergrund des Fotoposters „${theme.id}“, quer`,
+            prompt: `A soft ${shape.words} watercolour background for a children's wall poster, ${POSTER_GROUNDS[theme.id]}. The whole middle is calm, light and almost plain, as a chart will lie over it; the little motifs stay near the edges. Gentle paper texture, no outlines, no figures, no animals, no text, no letters, no numbers, no frame.`,
+            style: "",
+            aspect: shape.aspect,
+            size: shape.size,
+            date: "2026-12-01",
+          },
+        ]
+      : []),
+    {
+      id: `poster-${theme.id}-bild${shape.suffix}`,
+      file: `${DIR}/poster-${theme.id}-bild${shape.suffix}.webp`,
+      use: `Belohnungstafel & Zeitplan: Bilderbuch-Hintergrund des Fotoposters „${theme.id}“, ${shape.suffix ? "quer" : "hoch"}`,
+      prompt: `A ${shape.words} picture-book illustration as the background of a children's wall poster, in the colours of the theme (${POSTER_GROUNDS[theme.id].split(",")[0]}): ${POSTER_SCENES[theme.id]}. All the motifs stand round the edges and corners like a border, small enough to stay calm; the middle – about two thirds of the width and of the height – is light, soft and almost plain sky or paper, as a chart will lie over it. Warm, friendly watercolour and coloured pencil, gentle paper texture. No people, no foxes, no bears, no faces on things, no text, no letters, no numbers, no frame line.`,
+      style: "",
+      aspect: shape.aspect,
+      size: shape.size,
+      after:
+        "Look at it on a poster in Druckansicht → Fotoposter with „Hintergrund: Bilderbuch“ in this theme, standing and lying: the chart must cover only the calm middle.",
+      date: "2026-12-01",
+    },
+  ]),
+).filter((p) => !picture(p.id));

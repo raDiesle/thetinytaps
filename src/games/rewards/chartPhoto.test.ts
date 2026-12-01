@@ -97,14 +97,14 @@ const codeIn = (dir: string): string[] =>
   });
 
 describe("the photo never leaves the device", () => {
-  const photoFiles = ["chartPhoto.ts", "photoStore.ts", "ChildPhoto.tsx"].map((name) => join(FOLDER, name));
+  const photoFiles = ["chartPhoto.ts", "photoStore.ts", "ChildPhoto.tsx", "PhotoEditor.tsx", "photoEdit.ts", "photoHints.ts"].map((name) => join(FOLDER, name));
 
-  test("only photoStore.ts touches IndexedDB, and only the editor, the page and the photo itself use the store", () => {
+  test("only photoStore.ts touches IndexedDB, and only the photo window, the page and the photo itself use the store", () => {
     for (const file of codeIn(join(ROOT, "src"))) {
       const code = readFileSync(file, "utf8");
       const name = relative(FOLDER, file);
       if (/\bindexedDB\b/.test(code)) expect(name, "IndexedDB is used only by the photo store").toBe("photoStore.ts");
-      if (/from "\.\/photoStore"|photoStore"/.test(code)) expect(["ChartEditor.tsx", "RewardsGame.tsx", "ChildPhoto.tsx"], name).toContain(name);
+      if (/from "\.\/photoStore"|photoStore"/.test(code)) expect(["PhotoEditor.tsx", "RewardsGame.tsx", "ChildPhoto.tsx"], name).toContain(name);
     }
   });
 
@@ -137,6 +137,6 @@ describe("the photo never leaves the device", () => {
   });
 
   test("the file picker takes only pictures", () => {
-    expect(readFileSync(join(FOLDER, "ChartEditor.tsx"), "utf8")).toMatch(/type="file"[^>]*accept="image\/\*"/);
+    expect(readFileSync(join(FOLDER, "PhotoEditor.tsx"), "utf8")).toMatch(/type="file"[^>]*accept="image\/\*"/);
   });
 });

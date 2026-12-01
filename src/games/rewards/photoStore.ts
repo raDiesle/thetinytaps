@@ -1,4 +1,4 @@
-import { PHOTO_QUALITY, scaledSize } from "./chartPhoto";
+import { PHOTO_MAX_SIDE, PHOTO_QUALITY, scaledSize } from "./chartPhoto";
 
 /**
  * The photos of the child on the charts, kept only in this browser on this device (IndexedDB – Local Storage holds a
@@ -79,14 +79,15 @@ export async function keepOnlyPhotos(keep: ReadonlySet<string>): Promise<void> {
 
 /**
  * A photo chosen by the grown-up, made ready to keep: turned upright by its own orientation, its longest side at most
- * `PHOTO_MAX_SIDE` and drawn anew as a JPEG on a canvas – which also leaves out everything the camera wrote into the
- * file besides the picture (place, time, device). Undefined where it is no picture the browser can read.
+ * `max` (`PHOTO_MAX_SIDE`, or more for an original kept in „Meine Fotos“ to be cut later) and drawn anew as a JPEG on a
+ * canvas – which also leaves out everything the camera wrote into the file besides the picture (place, time, device).
+ * Undefined where it is no picture the browser can read.
  */
-export async function shrinkPhoto(file: Blob): Promise<{ blob: Blob; ratio: number } | undefined> {
+export async function shrinkPhoto(file: Blob, max = PHOTO_MAX_SIDE): Promise<{ blob: Blob; ratio: number } | undefined> {
   try {
     // "from-image" turns it as the camera meant it (a phone's portrait photo is often stored lying on its side).
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const { width, height } = scaledSize(bitmap.width, bitmap.height);
+    const { width, height } = scaledSize(bitmap.width, bitmap.height, max);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;

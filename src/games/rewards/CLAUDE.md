@@ -108,10 +108,10 @@ starts on that kind's first chart. While the wizard is open nothing on top or be
 
 **A photo of the child** (user request, November 2026) goes on any board or plan, every Zeitraum: while the chart is
 made a pale ＋ place with a drawn portrait stands beside the heading's sign (`ChildPhoto`, `data-edit="add-photo"`), and
-a tap on it opens the file picker (`accept="image/*"`) – the one way in. Once there the photo is a print with a white
+a tap on it opens the photo window (below) – the one way in. Once there the photo is a print with a white
 rim, a little askew, held by a strip of tape, still (no animation), greyed with the rest in the grey print; it carries
 ⚙️ and 🗑️ like a card, and ⚙️ (or a tap on it) opens its window: its place – **oben links** (default), **oben rechts**
-or **neben der Überschrift** (`PhotoPlace`, each a small drawn sheet) – and „Anderes Foto wählen“. Nothing else, never a
+or **neben der Überschrift** (`PhotoPlace`, each a small drawn sheet) – and „✂️ Foto zuschneiden, rahmen oder wechseln“, which opens the photo window on it. Nothing else, never a
 second way to do what the sheet does. In a corner the photo makes the head as tall as itself (`photoHead`,
 `.rw-head-portrait-*`), so the cards are set out below it and never lie under it; beside the heading it is small and
 sits in the title's line. The place is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
@@ -128,10 +128,10 @@ deleting a chart, 🗑️ on the photo or „Abbrechen“ in the wizard deletes 
 
 **An own photo for a task or card** (T-13: the child's own potty, toothbrush or Kita door, which a two-year-old knows
 best): the window a card of a plan or a task of a board opens (a tap or its ⚙️) starts its one list of pictures with
-„Foto wählen“ (a drawn camera, `CameraSign`), which opens the same file picker as the child's photo, and once there
+„Foto wählen“ (a drawn camera, `CameraSign`), which opens the same photo window as the child's photo, and once there
 „Anderes Foto“ and „Ohne Foto“, which brings the picture back (`OwnPhotoPicks`, `withCardPhoto`, `withTaskPhoto`) – tiles
-like the others, no heading or note of their own (below). The file
-picker knows where a photo goes by `photoFor` in `ChartEditor` (null: the child's). The card keeps its name, stars and
+like the others, no heading or note of their own (below). The photo
+window knows where a photo goes by `pickPhoto(target, apply)` in `ChartEditor` (`PhotoTarget`: the child, a card, a part's sign). The card keeps its name, stars and
 place; only its key is new on it (`PlanStep.photo`, `BoardTask.photo`, a key in the same store, read by the same
 `photoStore`). `ItemPic` draws it wherever the picture stood – screen, A4, cut-out cards, poster, Urkunde – as a square
 cut of its middle with soft corners (`.rw-item-photo`, grey on a grey print), its place empty while it is read and the
@@ -140,6 +140,26 @@ picture or emoji where it is not on this device; the photo prints draw it on the
 Einstellungen“ takes it off, and `photoKeysOf` keeps every task's and card's photo when the store is cleaned – a new
 place that can hold a photo key joins it there, or its photo is deleted at the next visit (`chartPhoto.test.ts`). Only
 tasks and cards have one: not the reward nor the Countdown's big day (the idea names tasks).
+
+**The photo window** (`PhotoEditor.tsx`, user request, 1 December 2026; T-41 to T-46): every way to an own photo – the
+child's, a card's or task's, a part's sign – opens it. First it says what to photograph for this very card
+(`photoHintFor`, `photoHints.ts`: the laid dining table with the child's own plate for the meal, the own toothbrush in
+its cup; every catalogue card, part of the day, the child and an own card, in all seven languages, `photoEdit.test.ts`)
+with three short tips, then „Foto auswählen“, „Jetzt fotografieren“ (the camera, only on touch screens) and **„Meine
+Fotos“**: every original ever chosen, kept shrunk to `LIBRARY_MAX_SIDE` in the same IndexedDB store under its own key
+and listed in `LIBRARY_KEY` (`readLibrary`, `withLibraryPhoto`), so a photo is chosen once and used on every chart and
+poster; 🗑️ on its tile is the only thing that removes one. A picked photo opens the edit step: a canvas preview of the
+finished picture, dragged to move the cut (`movedCrop`), zoomed by two fingers, the wheel or a slider (`zoomedCrop`,
+`MAX_ZOOM`); for the child its shape (portrait, square, landscape, `SHAPE_RATIO`); a frame (`PHOTO_FRAMES`: none, white
+print, colour or dots) in a colour of the sheet; one line of words on a paper strip (`photoText`,
+`TEXT_MAX`); and a small sticker in a corner (a star, heart, sun or moon, or the card's own picture so the photo still
+reads as its card). „Foto übernehmen“ draws it all into one JPEG (`drawEdited`, `editedSize`) stored under a new key
+(`newEditedKey`, `EDITED_PREFIX`) – that key is what the chart names, so sheet, A4, photo prints and poster draw it as
+any photo – and keeps the recipe (original's key, cut, frame, words, sticker; `EDITS_KEY`), so opening the window on it
+again starts from the original with every choice as it was. Cleaning (`RewardsGame`, only while nothing is edited)
+keeps every key a saved chart names or „Meine Fotos“ lists, and only the recipes of photos still on a chart
+(`keepOnlyEdits`); the first visit after this came takes the originals already on charts into „Meine Fotos“
+(`seedLibrary`). Classes `rw-pe-*`.
 
 The page is one tall page of the book that carries everything and scrolls with it (user feedback,
 November 2026): `<Sky />` lies in the page's box (`position: absolute`), not fixed to the window, the text for search
@@ -310,6 +330,12 @@ once the stage has stood still `SETTLE_MS` (the child's photo arrives later from
 season by default (`seasonalDecor`) or all year, the heading on a ribbon, the sheet lifted with a shadow; the painted
 grounds `poster-<theme>` (made 27 November 2026), a gradient of the theme where one is missing. On 40 × 60 another chart may
 join it (T-39, `PosterCompanion`, built in `RewardsGame`): the poster stands upright, the plan above, the board below.
+A standard format is turned by „Format: Hoch / Quer“ (`PosterOptions.turn`, T-47; default the sheet's own orientation,
+never on a panorama, a square or with a companion). Behind the sheet lies the theme's painted ground, chosen by
+`posterBackdrop`: „Bilderbuch“ (`poster-<theme>-bild`, pictures round the edge and a calm middle, T-48) or „Sanfte
+Farben“ (`poster-<theme>`, `PosterOptions.ground`), each with a `-quer` twin for a landscape poster, falling back to
+the upright one; the choice shows only once a theme's picture-book ground is made (`POSTER_SCENE_QUEUE` in
+`bilder/prompts.ts`, its `after` says what is left).
 The preview dashes the `POSTER_SAFE_MM` margin, warns where a picture prints under `SHARP_DPI` and names the largest
 sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the poster at true size beside a child of
 90 cm (`PosterWall`, the figure by „Junge / Mädchen“). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
@@ -328,6 +354,13 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   (`rewards.test.ts` checks `reviewPeriods`).
 - Few tasks: the editor advises one to three and allows `MAX_TASKS`; templates use at most three.
 - The child's name stays in localStorage only – never in a URL, a log or a picture prompt.
+- **An own photo never leaves the device, edited or not**: crop, frame, words and sticker are drawn in a canvas in the
+  browser, and the result is a new photo in the same store – never a server, a picture prompt, `track()` or an address.
+  An edited photo is a raster drawn by `drawEdited`, never a layer of CSS over the original, so every print and the
+  poster show it alike. Never delete an original „Meine Fotos“ still lists, and never one a recipe of a photo on a
+  chart needs (`keepOnlyPhotos` is given both; `chartPhoto.test.ts` lists the files allowed to touch the store).
+- A sticker on a photo stays small, in a corner: it ties the photo to its card, it never covers what the child knows
+  the photo by.
 - What is printed and what is on screen come from the same `BoardSheet`; never give print its own layout. The photo
   poster too: it rasterizes that sheet with a decoration round it, never a poster layout of its own – a new poster idea
   is a layer round the sheet (`posterDecor.tsx`) or a size (`POSTER_FORMATS`, checked in `poster.test.ts`).
