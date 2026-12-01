@@ -66,9 +66,28 @@ const GAP_PHONE = 14;
  */
 const PICTURE_GAP = 14;
 const PICTURE_GAP_PHONE = 10;
-/** The gap between the cards of a list of this shape. */
-const gapFor = (phone: boolean, shape?: number | typeof PICTURE_CARDS) =>
-  shape === undefined ? (phone ? GAP_PHONE : GAP) : phone ? PICTURE_GAP_PHONE : PICTURE_GAP;
+/**
+ * Picture cards in named groups stand a little further apart: each group's coloured area lies round its cards in that
+ * gap, and two groups' areas keep a strip of the page between them (user request, 1 December 2026). Matches
+ * `.grouped-list` in `start-screen.css`.
+ */
+const GROUPED_PICTURE_GAP = 22;
+const GROUPED_PICTURE_GAP_PHONE = 16;
+/** The gap between the cards of a list of this shape, `grouped` when it has named groups. */
+const gapFor = (phone: boolean, shape?: number | typeof PICTURE_CARDS, grouped = false) =>
+  shape === undefined
+    ? phone
+      ? GAP_PHONE
+      : GAP
+    : shape === PICTURE_CARDS && grouped
+      ? phone
+        ? GROUPED_PICTURE_GAP_PHONE
+        : GROUPED_PICTURE_GAP
+      : phone
+        ? PICTURE_GAP_PHONE
+        : PICTURE_GAP;
+/** Whether some of these groups have a name, and so a coloured area. */
+const anyNamed = (groups?: CardGroup[]) => !!groups?.some((g) => g.named);
 /** Extra room above each line of grouped cards for the group's name; matches `--group-label` in the styles. */
 const LABEL = 12;
 const LABEL_PHONE = 0;
@@ -129,6 +148,17 @@ export function flowGroups(groups: CardGroup[], columns: number): { segments: Gr
   return { segments, rows, labelRows: Array.from({ length: rows }, (_, r) => named.has(r)) };
 }
 
+/**
+ * The pieces of the same group in the rows right above and below `s` that share at least one column with it: their
+ * frames join `s`'s into one area (a bridge over the gap where they share columns), with no gap between the rows (user request, 1 December 2026: a group running on into
+ * the next row is one coloured area, as it is one group).
+ */
+export function joins(s: GroupSegment, segments: GroupSegment[]) {
+  const touches = (o: GroupSegment) => o.column < s.column + s.width && s.column < o.column + o.width;
+  const near = (row: number) => segments.find((o) => o.group === s.group && o.row === row && touches(o));
+  return { above: near(s.row - 1), below: near(s.row + 1) };
+}
+
 /** The rows of `count` cards in `columns`, and how many of them carry a group's name above them. */
 function rowsOf(count: number, columns: number, groups?: CardGroup[]) {
   if (!groups) return { rows: Math.ceil(count / columns), labels: 0 };
@@ -186,11 +216,12 @@ const EMPTY_CELLS_GAIN = 1.1;
 /**
  * The grid of `bestFit` for cards with a preview picture: the one with the widest pictures. `below` is the room each
  * card keeps under its picture for its start slips, taken from the row before the picture is sized. Where no grid fits
- * every card on the screen with pictures that can be made out, the menu scrolls: as many columns as keep each picture
- * at least `MIN_PICTURE` wide, each row as tall as its pictures need – never a null that leaves the cards unsized.
+ * every card on the screen with pictures that can be made out, the menu scrolls: one column fewer than would keep each
+ * picture at least `MIN_PICTURE` wide (where that leaves two or more), each row as tall as its pictures need – never a
+ * null that leaves the cards unsized.
  */
 function bestPictureFit(count: number, width: number, height: number, phone: boolean, groups: CardGroup[] | undefined, maxRow: number, below: number): Fit {
-  const gap = gapFor(phone, PICTURE_CARDS);
+  const gap = gapFor(phone, PICTURE_CARDS, anyNamed(groups));
   const min = phone ? MIN_PICTURE_PHONE : MIN_PICTURE;
   let best: Fit | null = null;
   let bestScore = 0;
@@ -209,7 +240,10 @@ function bestPictureFit(count: number, width: number, height: number, phone: boo
     }
   }
   if (best) return best;
-  const columns = Math.max(1, Math.min(count, Math.floor((width + gap) / (min + PICTURE_EDGE + gap))));
+  // One column fewer than would still keep each picture `min` wide: a menu that scrolls anyway shows its pictures big
+  // (user request, 1 December 2026, from Lebendige Bilder's 23 pictures: five small ones in a row on a phone).
+  const fits = Math.floor((width + gap) / (min + PICTURE_EDGE + gap));
+  const columns = Math.max(1, Math.min(count, fits > 2 ? fits - 1 : fits));
   const cardWidth = (width - (columns - 1) * gap) / columns;
   return { columns, row: Math.floor(Math.min((cardWidth - PICTURE_EDGE) / 1.5 + PICTURE_EDGE, maxRow) + below) };
 }
@@ -343,7 +377,15 @@ export function useFitGrid(count: number, groups?: CardGroup[], shape?: number |
     ref: setList,
     // `picture-list`: every card of the list is sized like a picture card, also one still waiting for its picture.
     // `art-list`: cards that are a picture themselves (`aspect`), standing as close as picture cards.
-    className: [fit && "fit", shape === PICTURE_CARDS && "picture-list", typeof shape === "number" && "art-list"].filter(Boolean).join(" "),
+    // `grouped-list`: picture cards in named groups, standing a little further apart (GROUPED_PICTURE_GAP).
+    className: [
+      fit && "fit",
+      shape === PICTURE_CARDS && "picture-list",
+      shape === PICTURE_CARDS && anyNamed(groups) && "grouped-list",
+      typeof shape === "number" && "art-list",
+    ]
+      .filter(Boolean)
+      .join(" "),
     style: fit ? ({ "--fit-columns": fit.columns, "--fit-row": `${fit.row}px`, gridTemplateRows: rows } as CSSProperties) : undefined,
     cells:
       flow &&
@@ -351,11 +393,43 @@ export function useFitGrid(count: number, groups?: CardGroup[], shape?: number |
       Array.from({ length: count }, (_, i): CSSProperties => ({ gridColumn: (i % fit.columns) + 1, gridRow: lineOf(Math.floor(i / fit.columns)) })),
     frames: flow?.segments
       .filter((s) => groups?.[s.group].named)
-      .map((s) => ({
-        group: s.group,
-        // The piece where the group starts takes in its name's track, so the name sits on the frame's top edge.
-        style: { gridColumn: columnsOf(s.column, s.width), gridRow: s.first ? `${lineOf(s.row) - 1} / span 2` : lineOf(s.row) } as CSSProperties,
-      })),
+      .flatMap((s) => {
+        const { above, below } = joins(s, flow.segments);
+        const corner = (square: boolean) => (square ? "0" : "var(--group-r)");
+        const piece = {
+          key: `${s.group}-${s.row}`,
+          group: s.group,
+          style: {
+            gridColumn: columnsOf(s.column, s.width),
+            // The piece where the group starts takes in its name's track, so the name sits on the frame's top edge.
+            gridRow: s.first ? `${lineOf(s.row) - 1} / span 2` : lineOf(s.row),
+            // Square where the piece above or below goes on past this corner.
+            borderRadius: [
+              corner(!!above && above.column <= s.column),
+              corner(!!above && above.column + above.width >= s.column + s.width),
+              corner(!!below && below.column + below.width >= s.column + s.width),
+              corner(!!below && below.column <= s.column),
+            ].join(" "),
+          } as CSSProperties,
+        };
+        if (!below) return [piece];
+        // A bridge over the gap to the row below, only over the columns both rows share, from the middle of one row of
+        // cards to the middle of the next: the two pieces become one area, while the gap to another group's area beside
+        // them stays as wide as anywhere.
+        const from = Math.max(s.column, below.column);
+        const to = Math.min(s.column + s.width, below.column + below.width);
+        const bridge = {
+          key: `${s.group}-${s.row}-bridge`,
+          group: s.group,
+          style: {
+            gridColumn: columnsOf(from, to - from),
+            gridRow: `${lineOf(s.row)} / ${lineOf(below.row) + 1}`,
+            margin: "calc(var(--fit-row) / 2) calc(-1 * var(--group-pad))",
+            borderRadius: 0,
+          } as CSSProperties,
+        };
+        return [piece, bridge];
+      }),
     labels: groups?.map((g, i) => {
       const s = flow?.segments.find((s) => s.group === i && s.first);
       return g.named && s ? ({ gridColumn: columnsOf(s.column, s.width), gridRow: lineOf(s.row) - 1 } as CSSProperties) : undefined;

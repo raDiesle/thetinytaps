@@ -1,12 +1,26 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { bestFit, flowGroups, PICTURE_CARDS, pictureWidth } from "./fitGrid";
+import { bestFit, flowGroups, joins, PICTURE_CARDS, pictureWidth } from "./fitGrid";
 
 const named = (...sizes: number[]) => sizes.map((size) => ({ size, named: true }));
 
 // User feedback, 1 December 2026, from Kleine Abenteuer: each group as a rectangle of whole rows left room empty
 // beside „Aufzug“'s three cards – „Laufen“ goes on in the same row, left to right.
 describe("flowGroups", () => {
+  // User request, 1 December 2026: a sort running on into the next row is one coloured area.
+  test("join a sort's pieces in rows one under the other where they share columns", () => {
+    // Kleine Abenteuer in four columns: „Laufen“ starts in the first row's last column and fills the next two rows.
+    const { segments } = flowGroups(named(3, 9, 8), 4);
+    const walks = segments.filter((s) => s.group === 1);
+    expect(joins(walks[0], segments)).toEqual({ above: undefined, below: walks[1] });
+    expect(joins(walks[1], segments)).toEqual({ above: walks[0], below: walks[2] });
+    // „Aufzug“ beside it in the first row joins nothing: it is a sort of its own.
+    expect(joins(segments[0], segments)).toEqual({ above: undefined, below: undefined });
+    // Pieces in two rows that share no column stay apart: two cards at a row's end, two at the next one's start.
+    const apart = flowGroups(named(2, 4), 4).segments.filter((s) => s.group === 1);
+    expect(joins(apart[0], apart)).toEqual({ above: undefined, below: undefined });
+  });
+
   test("a group starts right where the one before it ends, in the same row", () => {
     // Kleine Abenteuer: three lift stories, nine walks, eight to do, in five columns.
     const { segments, rows, labelRows } = flowGroups(named(3, 9, 8), 5);
@@ -83,15 +97,27 @@ describe("cards with a preview picture", () => {
     // Kleine Abenteuer at 1280 × 800: five columns, four rows and two names' tracks fit, each picture over 200 px wide.
     const computer = bestFit(20, 1204, 700, false, named(3, 9, 8), PICTURE_CARDS) ?? { columns: 0, row: 0 };
     expect(computer.columns).toBe(5);
-    expect(pictureWidth((1204 - 4 * 14) / 5, computer.row)).toBeGreaterThanOrEqual(200);
+    expect(pictureWidth((1204 - 4 * 22) / 5, computer.row)).toBeGreaterThanOrEqual(200);
     // On a tablet they would not: the menu scrolls, its pictures still at least 200 px wide and whole.
     const tablet = bestFit(20, 969, 600, false, named(3, 9, 8), PICTURE_CARDS, false) ?? { columns: 0, row: 0 };
-    const width = (969 - (tablet.columns - 1) * 14) / tablet.columns;
+    // Picture cards in named groups stand 22 px apart (GROUPED_PICTURE_GAP), so their areas keep a strip between them.
+    const width = (969 - (tablet.columns - 1) * 22) / tablet.columns;
     expect(pictureWidth(width, tablet.row)).toBeGreaterThanOrEqual(200);
     expect(pictureWidth(width, tablet.row)).toBeGreaterThan(width - 6);
     // Kettenreaktion's 21 machines on a phone on its side: pictures 140 px wide or more, scrolling.
     const phone = bestFit(21, 805, 313, true, undefined, PICTURE_CARDS) ?? { columns: 0, row: 0 };
     expect(pictureWidth((805 - (phone.columns - 1) * 10) / phone.columns, phone.row)).toBeGreaterThanOrEqual(140);
+  });
+
+  // User request, 1 December 2026, from Lebendige Bilder: a menu that scrolls anyway shows one picture fewer in a row,
+  // so they come out bigger.
+  test("that scroll take one column fewer than the smallest picture would allow", () => {
+    // Lebendige Bilder's 23 pictures on a phone on its side: 140 px would fit five in a row, they stand four.
+    const phone = bestFit(23, 790, 290, true, undefined, PICTURE_CARDS) ?? { columns: 0, row: 0 };
+    expect(phone.columns).toBe(4);
+    expect(pictureWidth((790 - 3 * 10) / 4, phone.row)).toBeGreaterThan(180);
+    // Never fewer than two where two fit.
+    expect(bestFit(23, 320, 200, true, undefined, PICTURE_CARDS)?.columns).toBe(2);
   });
 
   // User request, 28 November 2026, from Kettenreaktion's and the Timer's menus: the card is the picture, with no paper

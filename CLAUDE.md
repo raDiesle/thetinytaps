@@ -602,7 +602,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   nearest – use `tapState({ goal, done })`. Targets react on `onPointerDown` (only that is sent on), and a finger never drags what it can pick: a press on it picks it at once, only a mouse may drag it there (`mayDrag`; user feedback, November 2026 – a child's finger moves a little while tapping, and the tap became a drag that picked nothing; `touchPicks.test.ts`);
   overlays inside a game get `data-tap-root`, drawing/dragging surfaces `data-tap-keep`.
 - The fullscreen button is always there to get back into fullscreen, which a phone leaves whenever another app was
-  opened in between: in every menu in the top right (`MenuHead`; on the home page a little sign nailed onto the shelf's top right corner,
+  opened in between: in every menu right up in the page's top right corner (`MenuHead`, `--note-top`/`--note-right` in
+  `book.css`, the menu's other notes beside it on its left; user request, 1 December 2026: 16 px in from the corner it
+  looked lost; on the home page a little sign nailed onto the shelf's top right corner,
   `.shelf-fullscreen`) and while playing in the far top
   right, with ⚙️ right beside it on its left (beside ✕ it hung on its own up there, user feedback, November 2026). A game shows it
   only while out of fullscreen, on every device, to get back in – never to leave it, so a child's tap can't end it and a
@@ -720,10 +722,15 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   switched on and off one by one (user feedback, November 2026: Was gehört zum Tier? and Was gehört zusammen? had a
   toggle per kind; Schatten finden's picture choice already worked so).
   Where a game's cards come in sorts (`GameMode.kind`: lift stories, walks), the sort is named once above its group of
-  cards on a shared frame (`GameShell`, `flowGroups` in `useFitGrid`), never as a tag on every card. The cards run on
+  cards on a shared area (`GameShell`, `flowGroups` in `useFitGrid`), never as a tag on every card. The cards run on
   left to right, row by row, from sort to sort: a sort starts right where the one before it ends, in the same row, its
-  frame one piece per row it touches – never a rectangle of whole rows of its own, which left half a row empty beside
-  a short sort (user feedback, 1 December 2026, from Kleine Abenteuer: „Laufen“ goes on beside „Aufzug“).
+  area one piece per row it touches – never a rectangle of whole rows of its own, which left half a row empty beside
+  a short sort (user feedback, 1 December 2026, from Kleine Abenteuer: „Laufen“ goes on beside „Aufzug“). Each sort's
+  area has a colour of its own and its name a darker shade of it (`--group-bg`, `--group-ink` in `start-screen.css`);
+  a sort's pieces in rows one under the other are one area, bridged over the gap where they share columns (`joins`),
+  never pieces with a strip of page between them, while two sorts' areas always keep such a strip (the pad less than
+  half the gap; picture cards in sorts stand a little further apart for it, `GROUPED_PICTURE_GAP`; user request, 1
+  December 2026).
 - Headings carry no emoji (user feedback, October 2026): a menu's title is plain words („Lebendige Welten“, never
   „🌳 Lebendige Welten“; `MenuHead` takes a string), and so is every heading inside a page – the emoji stays on the
   card or the book, not over it (`MenuTop.test.ts` checks).
@@ -754,8 +761,11 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   never pushes its line off the page); where all cards
   at once would leave pictures too small to make out (`MIN_PICTURE`: 200 px wide, 140 on a phone – at 120 and 84
   Kleine Abenteuer's twenty pictures could not be recognised, user feedback, 1 December 2026: better to scroll), the
-  menu scrolls instead, its pictures as big as that or bigger in as many columns as keep them so (`bestPictureFit`,
-  `fitGrid.test.ts`). On a phone or tablet (shorter
+  menu scrolls instead, in one column fewer than would keep them that big, so they come out bigger (user request, 1
+  December 2026, from Lebendige Bilder: five in a row on a phone were too small; `bestPictureFit`, `fitGrid.test.ts`).
+  On a phone such a menu of pictures keeps no room for the corner and the fullscreen note above its cards: they begin
+  right under the page's top margin (or the head's row of choices), the corner and the notes may lie a little over the
+  first row's corners, and the side margins are thin (user request, 1 December 2026). On a phone or tablet (shorter
   side below `TABLET_SCREEN`) the cards take all the room down to the page's bottom margin, over the families, never capped at a height, and a
   table of contents measures where its lines begin (`--toc-top`, `BookContents`) rather than guessing it from the
   corner, with a name strip of one line: no room given away (user request, November 2026; only a big screen keeps
@@ -795,7 +805,8 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   bottom left (an envelope, never a speech bubble, which looked like a chat), which opens a few words from us before the mail button (`RoomFeedback`; never the bare address, whose tap
   went straight to writing a mail, user request, November 2026). On a phone the home
   page's option menus cover the whole screen, with name and ✕ on top and a „Weiter unten gibt es mehr“ bar
-  while there is more to scroll to. Buttons and cards in a menu never touch or overlap, also not with a tilted card's
+  while there is more to scroll to. Buttons and cards in a menu never touch or overlap (but a phone's picture cards
+  under the corner and the notes, see „Menus show pictures from the games“), also not with a tilted card's
   corner or a button's shadow: keep clear room between the menu's head (its rows of buttons) and the cards
   (`.home > .menu-head` margin in `menus.css`) and between buttons in a row.
   Check menus at 844×390 and 390×844 as well as tablet and computer.

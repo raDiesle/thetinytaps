@@ -13,8 +13,8 @@
   .level-menu-button {
     display: flex;
     position: fixed;
-    top: calc(var(--page-top) + 6px);
-    right: calc(var(--page-right) + 16px + 42px + 14px);
+    top: var(--note-top);
+    right: calc(var(--note-right) + var(--note-step));
     z-index: var(--z-page-corner);
     isolation: isolate;
     align-items: center;
@@ -40,7 +40,7 @@
 
   /* With a game's ⚙️ there too, it hangs left of that. */
   .menu-head:has(.panel-icon) .level-menu-button {
-    right: calc(var(--page-right) + 16px + 2 * (42px + 14px));
+    right: calc(var(--note-right) + 2 * var(--note-step));
   }
 
   /* The paperclip over the page's edge. */
