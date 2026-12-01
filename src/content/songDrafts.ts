@@ -63,6 +63,12 @@ export interface SongDraft {
   about: string;
   /** Its name per language, the same for every version. */
   names: Record<DraftLanguage, string>;
+  /**
+   * Who sings it, in every version and language: Suno's Vocal Gender (More Options; `vocal_gender` through the MCP),
+   * never left to Suno. A woman's voice sings in the children's own range (user decision, 30 November 2026, study
+   * `singstimme-kinderlieder`).
+   */
+  voice: "female" | "male";
   versions: SongVersion[];
 }
 
@@ -115,6 +121,7 @@ export const SONG_DRAFTS: SongDraft[] = [
     about:
       "Das eine Aufräumlied des Timers, in zwei Fassungen: 5 Minuten schnell – das Kind räumt um die Wette mit dem Lied („Wir sind schneller!“), ohne dass jemand schimpft oder drängt – und 10 Minuten ruhig, Stück für Stück, mit einmal tief Atmen in der Mitte. Anfang, Refrain-Anfang und Schluss sind in beiden gleich, damit es ein Lied bleibt. Es singt von Sachen und ihrem Platz, nie von bestimmten Spielsachen, und folgt dem Aufräumen: umschauen, tragen, in Ecken gucken, der Boden kommt hervor, fast geschafft, fünf bis eins, geschafft.",
     names: { en: "Tidy-Up Time", de: "Aufräumzeit" },
+    voice: "female",
     versions: [
       {
         id: "5-minuten",
@@ -298,7 +305,7 @@ export const SONG_GUIDE: GuideSection[] = [
       "Eine Länge auf die Sekunde lässt sich nicht bestellen: Über Sunos MCP nimmt ein Lied zwar 15–360 Sekunden als Ziel, schneidet ein zu langes aber standardmäßig ohne Schlussakkord ab, und gesungene Lieder halten keine Takte ein. Darum folgt der Timer dem Lied: die Strophen werden gemessen (`bun run song:verses`), ein Lied von 5:07 ist ein Timer von 5:07.",
       "Nur mit Pro oder Premier: Herunterladen geht nur im Abo, und nur dann darf das Lied auch auf YouTube (Recherche „YouTube: Was dürfen wir zeigen?“). Ein Lied aus dem Gratis-Plan wird durch ein späteres Abo nicht nutzbar.",
       "Create → Custom, „Instrumental“ aus. Die Blöcke unten einfügen: Lyrics, Style of Music, Exclude Styles, Title. Jede Fassung und jede Sprache ist ein eigenes Lied.",
-      "Unter „More Options“ Variety auf Off stellen – auf jeder anderen Stufe, auch dem voreingestellten „Normal“, schreibt Suno den Style of Music um, und Tempo, Tonart und Instrumente kommen womöglich nie an – und Max Mode an (Lieder über 2 Minuten; kostet doppelt so viele Credits, von denen genug da sind). Exclude Styles hält nur wenige Begriffe ohne „no“, und im Style of Music steht kein „no …“: v6 überliest es (gemessene Anleitung von bitwize-music-studio, November 2026).",
+      "Unter „More Options“ Variety auf Off stellen – auf jeder anderen Stufe, auch dem voreingestellten „Normal“, schreibt Suno den Style of Music um, und Tempo, Tonart und Instrumente kommen womöglich nie an –, dort Vocal Gender auf die Stimme des Lieds stellen (beim Aufräumlied „Female“: eine Frauenstimme singt in der Lage der Kinder, Recherche „singstimme-kinderlieder“) – und Max Mode an (Lieder über 2 Minuten; kostet doppelt so viele Credits, von denen genug da sind). Exclude Styles hält nur wenige Begriffe ohne „no“, und im Style of Music steht kein „no …“: v6 überliest es (gemessene Anleitung von bitwize-music-studio, November 2026).",
       "Mehrere Takes erzeugen und anhören: Wird jede Minute deutlich gesungen? Hält das Tempo? Kommt am Ende Fünf bis Eins und ein Schlussakkord? Ist es ungefähr 5 bzw. 10 Minuten lang? Zu kurz → „Extend“ ab dem letzten Refrain; zu lang → „Crop“.",
       "Ist nur eine Zeile oder eine Minute falsch gesungen, nicht das ganze Lied neu machen: „Replace Section“ singt den markierten Abschnitt mit geändertem Text neu, „Crop“ schneidet ein zu langes Ende ab. Was Suno sonst noch kann (Cover, Stems, Style Persona, MCP), steht in der Recherche „Suno: Was kann es heute?“ auf /management/recherchen/.",
       "Die beste als WAV herunterladen und einer neuen Claude-Session mit /musik-erzeugen den Pfad geben: Sie misst das Lied und baut es in den Timer ein.",

@@ -13,12 +13,19 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                     leads to the home page, so one outro per language serves every video
 //   bun run video outro --variante bilder    the outro's other ways: the pictures one after another (bilder) or the
 //                                            shelf (regal) instead of the pin board
+//   bun run video aufraeumlied               the whole German five-minute Tidy-Up Song video, with its subtitles (.srt)
+//                     and its text for YouTube Studio (.youtube.txt) beside it – what a page's `files` gives
+//   bun run video aufraeumlied --vorschaubild   only its thumbnail, as a 1280 × 720 JPEG for YouTube
 //   --fps 30          frames per second (default 60)
 //   --shots 0.9,2.8   only pictures of these seconds, as PNG, to look at (no video)
 //   --out <folder>    where the files go (default video-out/, not in git)
 
 /** The videos this tool can make, by name: the page that draws them. */
-const VIDEOS: Record<string, string> = { intro: "/management/video-intro/", outro: "/management/video-outro/" };
+const VIDEOS: Record<string, string> = {
+  intro: "/management/video-intro/",
+  outro: "/management/video-outro/",
+  aufraeumlied: "/management/video-aufraeumlied/",
+};
 
 const args = process.argv.slice(2);
 const option = (name: string) => {
@@ -39,6 +46,8 @@ const variant = option("variante");
 const query = new URLSearchParams({ render: "" });
 if (language) query.set("sprache", language);
 if (variant) query.set("variante", variant);
+const thumbnail = args.includes("--vorschaubild");
+if (thumbnail) query.set("vorschaubild", "");
 const fileName = [name, variant, language].filter(Boolean).join("-");
 const outDir = option("out") ?? join(import.meta.dir, "..", "video-out");
 mkdirSync(outDir, { recursive: true });
@@ -60,7 +69,24 @@ try {
   for (let tries = 0; tries < 100 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);
   const seconds = await evaluate<number>(cdp, "window.__video.seconds");
 
-  if (shots) {
+  // Subtitles and the text for YouTube Studio, where the page has them.
+  const files = await evaluate<Record<string, string> | null>(cdp, "window.__video.files ? window.__video.files() : null");
+  for (const [ending, text] of Object.entries(files ?? {})) {
+    const file = join(outDir, `${fileName}.${ending}`);
+    writeFileSync(file, text);
+    console.log(file);
+  }
+
+  if (thumbnail) {
+    // YouTube takes a thumbnail of 1280 × 720 up to 2 MB: the frame scaled down, as a JPEG.
+    await seek(0);
+    const png = join(outDir, `${fileName}-vorschaubild.png`);
+    writeFileSync(png, await capture());
+    const jpg = png.replace(/\.png$/, ".jpg");
+    const scale = Bun.spawnSync(["ffmpeg", "-y", "-loglevel", "error", "-i", png, "-vf", "scale=1280:720:flags=lanczos", "-q:v", "2", jpg]);
+    if (scale.exitCode !== 0) throw new Error(`ffmpeg failed: ${scale.stderr}`);
+    console.log(jpg);
+  } else if (shots) {
     for (const t of shots) {
       await seek(t);
       const file = join(outDir, `${fileName}-${t.toFixed(2)}s.png`);

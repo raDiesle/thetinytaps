@@ -15,18 +15,21 @@ test("the controls are drawn, with no emoji", () => {
   for (const emoji of ["⏸️", "▶️", "🔁", "⏯️"]) expect(play.includes(emoji) ? emoji : "").toBe("");
 });
 
-// The button to start the brushing again was taken out, and ⚙️ and the time swapped places (user request, 29 November
-// 2026): pause on top, ⚙️ and the time at the bottom, the time under pause – on an upright screen ⚙️ before the time.
-test("the strip holds pause, the bar, ⚙️ and the time, in that order, with no button to start again", () => {
+// The button to start the brushing again was taken out (user request, 29 November 2026), and pause went from the top to
+// the bottom beside the time it runs, so the bar takes the strip's whole height (user request, 1 December 2026): the
+// bar, then ⚙️, pause and the time side by side in the last row.
+test("the strip holds the bar, ⚙️, pause and the time, in that order, with no button to start again", () => {
   const strip = play.slice(play.indexOf('<div className="teeth-controls">'), play.indexOf("{/* Under the pause screen. */}"));
   expect(strip).not.toContain('kind="again"');
   expect(strip.match(/<button\b/g)?.length).toBe(1);
-  const order = ["teeth-pause", "teeth-progress", "<PlayOptions", 'className="teeth-time'].map((part) => strip.indexOf(part));
+  const order = ["teeth-progress", "<PlayOptions", "teeth-pause", 'className="teeth-time'].map((part) => strip.indexOf(part));
   expect(order.every((at) => at >= 0)).toBe(true);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const wide = css.slice(css.indexOf("@media (orientation: landscape) {\n  .teeth-play {"));
+  expect(wide).toMatch(/grid-template-rows: minmax\(0, 1fr\) auto;/);
   expect(wide).toMatch(/\.teeth-options \{\s*grid-column: 1;/);
-  expect(wide).toMatch(/\.teeth-time \{\s*grid-column: 2;/);
+  expect(wide).toMatch(/\.teeth-pause \{\s*grid-column: 2;/);
+  expect(wide).toMatch(/\.teeth-time \{\s*grid-column: 3;/);
 });
 
 test("the progress bar shows the time before the brushing as its first part", () => {
@@ -41,13 +44,12 @@ test("the progress bar marks eating, getting the brush, roaring, brushing, spitt
   expect(play).toContain(
     'const PHASE_SYMBOL: Record<BarPhase, TeethSymbol> = { eat: "bonbon", fetch: "zahnpasta", lion: "bruellen", spit: "spucken", tidy: "becher" };',
   );
-  expect(play).toMatch(/<div className="teeth-brushing">\s*<div className="teeth-lane teeth-track">\s*\{STEPS\.map/);
+  expect(play).toMatch(/<div className="teeth-frame teeth-brushing" data-first=\{tiles\.length\}>\s*<div className="teeth-lane teeth-track">\s*\{STEPS\.map/);
   expect(play).toContain('{tidy && <PhaseTile phase="tidy"');
   expect(play).toContain('ending === "rest" ? (');
   // Spitting and putting away are sections of the bar too: a tap on one starts it.
   expect(play).toContain('{spit && <PhaseTile phase="spit"');
   expect(play).toMatch(/const segments: \[number, number\]\[\] = \[[^\n]*\.\.\.\(spit \? \[spitPart\] : \[\]\)[^\n]*\.\.\.\(tidy \? \[tidyPart\] : \[\]\)\];/);
-  expect(play).toContain("introMs + totalMs + endingMs - 1");
   expect(css).toMatch(/\.teeth-brushing \{[^}]*background: #dff3e7;/);
 });
 
@@ -72,7 +74,8 @@ test("on a wide screen the controls stand at the side, with the bar running from
   expect(wide).toMatch(/^@media \(orientation: landscape\) \{\s*\.teeth-play \{\s*flex-direction: row;/);
   expect(wide).toMatch(/\.teeth-controls \{\s*order: -1;\s*flex-direction: column;/);
   expect(wide).toMatch(/\.teeth-progress \{\s*flex-direction: column;/);
-  expect(play).toContain('getComputedStyle(e.currentTarget).flexDirection === "column"');
+  // A press is found by its point among the grooves and frames as they lie, whichever way the bar runs.
+  expect(play).toContain("pressedSection(e.clientX, e.clientY, grooves, frames)");
 });
 
 // On tablets and phones the strip stood off the edge, its left side under the book's paper margin and short of the
@@ -86,9 +89,8 @@ test("on a wide screen the strip runs the screen's whole height, the same gap fr
   expect(rule).toContain("align-self: stretch;");
   expect(rule).toContain("--teeth-edge: calc(var(--frame, 0px) + var(--teeth-gap));");
   expect(rule).toMatch(/margin: calc\(var\(--teeth-edge\) - max\(10px, env\(safe-area-inset-top\)\)\)/);
-  // Pause stands at its very top (user request, 28 November 2026), in the right column, clear of the ✕'s fold lying over it.
+  // The bar starts at its very top (user request, 1 December 2026), the ✕'s fold lying over its first frame's corner.
   expect(rule).toMatch(/padding: 6px /);
-  expect(wide).toMatch(/\.teeth-pause \{\s*grid-column: 2;/);
   expect(rule.match(/max\(var\(--teeth-edge\)/g)?.length).toBe(1);
   // On the left it lies at the paper margin even beside a camera's cut-out (user feedback, November 2026).
   expect(rule).toContain("calc(var(--teeth-edge) - max(6px, env(safe-area-inset-left)))");
@@ -143,4 +145,14 @@ test("the phases are chosen behind ⚙️ on the strip, the brushing always stay
   expect(play).not.toMatch(/settings\.\w+[^;]*STEPS|STEPS[^;]*settings\./);
   // Held, so a child's tap on the strip opens nothing.
   expect(readFileSync("src/components/PlayOptions.tsx", "utf8")).toMatch(/if \(inline\)[\s\S]*className=\{`hold-exit /);
+});
+
+// The phases before and after the song got a frame like the song's, a tap on its surface playing its first part (user
+// request, 1 December 2026): three frames, each saying which groove it starts with.
+test("the bar's phases lie in three frames – before the song, the song, after it – each starting at its first groove", () => {
+  expect(play).toContain('<div className="teeth-frame teeth-before" data-first={0}');
+  expect(play).toMatch(/<div\s+className="teeth-frame teeth-after"\s+data-first=\{tiles\.length \+ STEPS\.length\}/);
+  expect(play).toMatch(/\{\(spit \|\| tidy\) && \(\s*<div\s+className="teeth-frame teeth-after"/);
+  expect(css).toMatch(/\.teeth-before \{\s*background: #ece5ff;/);
+  expect(css).toMatch(/\.teeth-after \{\s*background: #dcedfa;/);
 });

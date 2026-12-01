@@ -720,7 +720,10 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   switched on and off one by one (user feedback, November 2026: Was gehört zum Tier? and Was gehört zusammen? had a
   toggle per kind; Schatten finden's picture choice already worked so).
   Where a game's cards come in sorts (`GameMode.kind`: lift stories, walks), the sort is named once above its group of
-  cards on a shared frame (`GameShell`, `packGroups` in `useFitGrid`), never as a tag on every card.
+  cards on a shared frame (`GameShell`, `flowGroups` in `useFitGrid`), never as a tag on every card. The cards run on
+  left to right, row by row, from sort to sort: a sort starts right where the one before it ends, in the same row, its
+  frame one piece per row it touches – never a rectangle of whole rows of its own, which left half a row empty beside
+  a short sort (user feedback, 1 December 2026, from Kleine Abenteuer: „Laufen“ goes on beside „Aufzug“).
 - Headings carry no emoji (user feedback, October 2026): a menu's title is plain words („Lebendige Welten“, never
   „🌳 Lebendige Welten“; `MenuHead` takes a string), and so is every heading inside a page – the emoji stays on the
   card or the book, not over it (`MenuTop.test.ts` checks).
@@ -749,7 +752,10 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   `useFitGrid(…, PICTURE_CARDS)` picks the grid
   with the biggest pictures and shrinks all names of a menu alike until the longest fits (`fitNames`, a table of contents' names too: a long name
   never pushes its line off the page); where all cards
-  at once would leave pictures too small to make out (`MIN_PICTURE`), the menu scrolls instead (`fitGrid.test.ts`). On a phone or tablet (shorter
+  at once would leave pictures too small to make out (`MIN_PICTURE`: 200 px wide, 140 on a phone – at 120 and 84
+  Kleine Abenteuer's twenty pictures could not be recognised, user feedback, 1 December 2026: better to scroll), the
+  menu scrolls instead, its pictures as big as that or bigger in as many columns as keep them so (`bestPictureFit`,
+  `fitGrid.test.ts`). On a phone or tablet (shorter
   side below `TABLET_SCREEN`) the cards take all the room down to the page's bottom margin, over the families, never capped at a height, and a
   table of contents measures where its lines begin (`--toc-top`, `BookContents`) rather than guessing it from the
   corner, with a name strip of one line: no room given away (user request, November 2026; only a big screen keeps
