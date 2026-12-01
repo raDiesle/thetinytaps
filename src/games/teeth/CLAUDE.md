@@ -116,7 +116,12 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   `squeezedBy` in `mouth.tsx` turns that back through the monster's lean and asks for enough stretch to reach
   `SQUEEZE_PAST` of its half-width beyond the head) – never a squeeze so small that the brush hides it. It stays a
   transform of the sprite's HTML (`--squeeze-a`, `--squeeze-k`), and its grains come loose only after that beat.
-  `squeeze.test.ts` checks.
+  `squeeze.test.ts` checks. The squeeze comes the moment the brush lies on the monster, never after it has moved on
+  (user feedback, December 2026: it came when the brush was a third of the way to the next tooth, over a second late
+  on the molars): when a monster goes and where the brush is come from one timetable (`catchTimes`, `brushStopAt` in
+  `catching.ts`) – the brush glides to a monster, arrives `ARRIVE_EARLY_MS` before its catch (its layer's 0.4 s glide
+  and the 200 ms tick), holds on it through the squeeze and only then glides on. Never time the two apart again
+  (`catching.test.ts`).
 - Toothpaste foam grows with the brushing as at home (X-31, user's idea, November 2026): bubbles on the bristles first
   (`FOAM` in `brush.tsx`), and white foam on the gum of each tooth brushed – between the lips and the teeth, along the
   tooth's gum line, never on the lips (clumps on the lips' corners and middle looked odd, user feedback, November 2026)
