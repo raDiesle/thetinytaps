@@ -11,6 +11,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //   bun run video intro --url http://localhost:3000   uses a running dev server instead
 //   bun run video outro --sprache en        the outro in that language (default: the browser's); its code always
 //                     leads to the home page, so one outro per language serves every video
+//   bun run video intro --video aufraeumlied-5 --sprache de   the intro for that video (its name on the book's cover,
+//                                            `INTRO_VIDEOS` in src/video/intro/videos.ts) in that language
 //   bun run video outro --variante bilder    the outro's other ways: the pictures one after another (bilder) or the
 //                                            shelf (regal) instead of the pin board
 //   --fps 30          frames per second (default 60)
@@ -33,13 +35,15 @@ const shots = option("shots")
   ?.split(",")
   .map(Number)
   .filter((n) => Number.isFinite(n));
-/** The outro's choices, passed on to its page; they also name the file. */
+/** The video's choices (the language, the outro's way, the intro's video), passed on to its page; they also name the file. */
 const language = option("sprache");
 const variant = option("variante");
+const video = option("video");
 const query = new URLSearchParams({ render: "" });
 if (language) query.set("sprache", language);
 if (variant) query.set("variante", variant);
-const fileName = [name, variant, language].filter(Boolean).join("-");
+if (video) query.set("video", video);
+const fileName = [name, variant, video, language].filter(Boolean).join("-");
 const outDir = option("out") ?? join(import.meta.dir, "..", "video-out");
 mkdirSync(outDir, { recursive: true });
 

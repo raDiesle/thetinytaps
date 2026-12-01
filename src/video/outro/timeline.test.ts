@@ -2,13 +2,13 @@ import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { CATEGORIES } from "@/content/games";
 import { read } from "@/testSources";
-import { bookPose, BEATS as INTRO_BEATS, INTRO_SECONDS } from "../intro/timeline";
+import { bookPose, BEATS as INTRO_BEATS, SHELF_BOOK_SECONDS } from "../intro/timeline";
 import { addressFor, codeAddress, SIGNS, shortAddress, VIDEO_PAGES } from "./content";
 import { OUTRO_SOUND_END } from "./outroSound";
 import { cardPose, glows, OUTRO_BEATS, OUTRO_SECONDS, outroBookPose, titleLeft } from "./timeline";
 
 test("the outro starts on the page the intro ends on, and ends with the book closed and upright in its gap", () => {
-  expect(outroBookPose(0)).toEqual(bookPose(INTRO_SECONDS));
+  expect(outroBookPose(0)).toEqual(bookPose(SHELF_BOOK_SECONDS));
   expect(outroBookPose(OUTRO_SECONDS)).toEqual(bookPose(0));
   expect(titleLeft(0)).toBe(1);
 });
@@ -54,7 +54,7 @@ test("everything happens, the card stands whole for a while to scan its code, an
   expect(whole.code).toBe(1);
   for (const sign of whole.signs) expect(sign).toBe(1);
   expect(OUTRO_SOUND_END).toBeLessThanOrEqual(OUTRO_SECONDS);
-  expect(INTRO_BEATS.address[1]).toBeLessThanOrEqual(INTRO_SECONDS);
+  expect(INTRO_BEATS.address[1]).toBeLessThanOrEqual(SHELF_BOOK_SECONDS);
 });
 
 test("the code always leads to the home page in the video's language, so one outro serves every video", () => {

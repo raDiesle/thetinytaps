@@ -324,109 +324,11 @@
   height: 52px;
 }
 
-/*
- * The address on the sheet (user requests, 28 and 29 November 2026), in the app's clear rounded letters, big and dark
- * in the sheet's middle – the one thing on it to read, the line over it and the stamp in the corner small beside it –,
- * marked with a highlighter from the first frame; Papa Fox and his child sit on the o of „.com“ as on the o of the
- * title, and paw tracks come from under its start.
- */
-.vp-address {
-  /* Room under it for the tracks (`TRACK_DEPTH`), so the address stands in the sheet's middle with them. */
-  margin: 0 0 0.85em;
-  color: #2e2236;
-  font-size: 68px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
+/* The address, its line, tracks and stamp are the videos' shared words: `src/video/siteWords.css`. Their place on the sheet: */
 
-/* Each word's first letter, a capital in the book's red, so the words of the address are told apart at a glance. */
-.vp-capital {
-  color: #c0392b;
-  font-weight: 800;
-}
-
-.vp-mark {
-  padding: 0 0.18em;
-  background: linear-gradient(176deg, transparent 38%, #ffd84d 40%, #ffd84d 88%, transparent 90%) no-repeat;
-}
-
-.vp-o {
-  position: relative;
-  display: inline-block;
-}
-
-.vp-o-anchor {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  height: 0;
-}
-
-/* The foxes as in the title (`.logo-o img`), moved to sit on this rounder, lighter o. */
-.vp-o img {
-  position: absolute;
-  right: -0.07em;
-  bottom: -0.2em;
-  width: 0.92em;
-  max-width: none;
-}
-
-/* The tracks end under the o, as the title's do (`.logo-tracks`): `--track-ems` long, `--track-depth` deep. */
-.vp-tracks {
-  position: absolute;
-  top: 0.16em;
-  right: 0.3em;
-  width: calc(var(--track-ems) * 1em);
-  height: calc(var(--track-depth) * 1em);
-  overflow: visible;
-}
-
-/* Over the address: what the site holds, small and quiet beside it, between two short strokes in the tracks' orange. */
-.vp-line {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 0 0 10px;
-  color: #8a6a58;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.vp-line::before,
-.vp-line::after {
-  content: "";
-  width: 44px;
-  height: 4px;
-  border-radius: 3px;
-  background: #e8914f;
-}
-
-/*
- * A small rubber stamp in red ink pressed into the sheet's bottom right corner (user request, 29 November 2026: smaller
- * and in the corner, so the address is what one reads): a double frame round the word in capitals, the ink a little
- * patchy where the paper's grain took less of it (`stampPose` lets it come down, the outro's one motion).
- */
-.vp-stamp {
-  position: absolute;
+.vp-note .vw-stamp {
   right: 26px;
   bottom: 20px;
-  padding: 1px 12px 3px;
-  border: 4px solid #c8202f;
-  border-radius: 8px;
-  box-shadow:
-    inset 0 0 0 2px #fffdf6,
-    inset 0 0 0 4px #c8202f;
-  color: #c8202f;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  mix-blend-mode: multiply;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23s)'/%3E%3C/svg%3E");
-  mask-size: 180px 180px;
-  transform-origin: 50% 50%;
 }
 
 /*

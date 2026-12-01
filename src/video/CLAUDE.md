@@ -11,12 +11,18 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   description (`chapterList`: the first at 0:00, one shorter than 10 s joined to the one before, since YouTube shows
   chapters only when there are three of at least 10 s) and saves the lines as an .srt. A new video calls `chapter` where
   its parts begin, with names a parent would look for, never one per few seconds.
-- `intro/`: the videos' intro (Y-01), at `/management/video-intro/`: the shelf of picture books, the Little Steps to Grow book
-  (the families' picture `buch-cover.webp` as its cover) coming out and opening, its first page filling the screen,
-  and the app's own `Logo` printed on it letter by letter, the paw tracks walking to the o and Papa Fox with his child
-  sitting down on it, then „littlestepstogrow.com“. 7.5 s with a sound of its own (`introSound.ts`: a knock, the rush out of
-  the shelf, the page-turn, Fun – for – Both as three rising bell notes, paws patting, a warm chord). No voice yet:
-  Tapsi saying „Little Steps to Grow!“ would be a paid recording, made only when the user asks.
+- `intro/`: the videos' intro (Y-01), at `/management/video-intro/` (user request, 1 December 2026): **one big book
+  alone** on a warm wall (`bookIntro.ts`, `BookIntroScene`), 16 : 9 like the video, its cover cream linen with the
+  **same words and pictures as the outro's sheet, without the sheet** – „Alltagshelfer & Lernspiele“, the address with
+  Papa Fox and his child on the o, the paw tracks walking in, the „Kostenlos“ stamp (`SiteWords.tsx`, the same beats as
+  `PINBOARD_BEATS`) – and under them on a paper label **what this video shows** („Aufräumlied – 5 Minuten“,
+  `INTRO_VIDEOS` in `videos.ts`, in every app language; a new video adds its line). The cover stands over four seconds,
+  then swings open and the camera goes into the first page until it is exactly the picture, and the intro ends there:
+  **the video starts at once, never a screen about the site after the book opens** (`timeline.test.ts`). The first
+  page holds the picture the video begins on where it has one (the Tidy-Up Song's painted room), else paper. About 5.9 s,
+  its sound the outro sheet's (bells, paws, chord, stamp) and the page-turn (`introSound.ts`). One intro per video and
+  language: `bun run video intro --video aufraeumlied-5 --sprache de`. The shelf with the book coming out
+  (`IntroScene.tsx`, `timeline.ts`) was the intro until then; only the outro „Regal“ still plays it backwards.
 - `outro/`: the videos' outro (Y-04, Y-05), at `/management/video-outro/`: the intro backwards (it starts on the page
   the intro ends on, the name fades, the book closes and goes back into its gap – `introSecond` maps its time onto the
   intro's, so both stay one motion), the four picture books lighting up one after another with a menu picture of one of
@@ -37,11 +43,12 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   middle, and in the middle a sheet torn from a spiral pad (its holes along the top, faintly squared, taped across its
   top corners) with one line of what the site holds, „Alltagshelfer & Lernspiele“ (`boardLine`, the shelf's two groups,
   between two short orange strokes), and under it the address „www.LittleStepsToGrow.com“ in the app's rounded letters
-  – each word's first letter a capital in the book's red, so the long run of letters reads as words (`BOARD_ADDRESS`,
-  `.vp-capital`) –, Papa Fox and his child sitting on the o of „.com“ as on the title's o (`FOX_O` from `Logo`) – **all
+  – **in one calm ink, never a red letter in it** (user feedback, 1 December 2026: the red capitals looked like a
+  spelling mistake): the capitals alone tell the words apart, the name dark, „www.“ and „.com“ softer, on a pale round
+  band of highlighter like a crayon stroke (`SiteAddress`, `siteWords.css`; `pinboard.test.ts`) –, Papa Fox and his child sitting on the o of „.com“ as on the title's o (`FOX_O` from `Logo`) – **all
   of it there from the first frame** (user requests, 27 and 28 November 2026: pinned one after another it took too long,
   and the sheet came too late; the site's name over the address was taken out, the sheet made no taller than its
-  words need, and the line put over the address). The address is marked by a highlighter from the first frame too
+  words need, and the line put over the address). The address is marked from the first frame too
   (user request, 29 November 2026: never drawn on). **The address is what one reads**: big, dark and in the sheet's
   middle, the line over it small and quiet, and a small red rubber stamp „Kostenlos“ (`FREE`) in the sheet's bottom
   right corner (same request). **Only two things move** (same day: fewer animations, then the paws asked back): right

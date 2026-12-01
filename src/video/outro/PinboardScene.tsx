@@ -3,26 +3,9 @@ import { FOX_O } from "@/components/Logo";
 import type { SeoLanguage } from "@/content/seo";
 import { pick } from "@/lib/language";
 import { CANVAS } from "../canvas";
-import { BOARD_ADDRESS, boardLine, FREE, PINBOARD, type PinnedPhoto, photoWord } from "./content";
-import {
-  FLAT,
-  FRAME,
-  NOTE,
-  PAW_PRINTS,
-  PHOTO,
-  PIN_COLORS,
-  PIN_SLOTS,
-  type PressPose,
-  pawShown,
-  pawStrength,
-  type Slot,
-  stampPose,
-  TAPE_COLORS,
-  TAPED,
-  TRACK_DEPTH,
-  TRACK_EMS,
-  TRACK_UNITS,
-} from "./pinboard";
+import { FreeStamp, fitted, SiteAddress, SiteLine } from "../SiteWords";
+import { PINBOARD, type PinnedPhoto, photoWord } from "./content";
+import { FLAT, FRAME, NOTE, PHOTO, PIN_COLORS, PIN_SLOTS, type PressPose, type Slot, TAPE_COLORS, TAPED } from "./pinboard";
 
 /** A thing pressed onto the board at `slot`, `width` × `height`, as `pose` says: higher, it is bigger and its shadow longer. */
 function pressedStyle(slot: Slot, width: number, height: number, pose: PressPose): CSSProperties {
@@ -36,12 +19,6 @@ function pressedStyle(slot: Slot, width: number, height: number, pose: PressPose
     "--lift": pose.lift.toFixed(3),
   } as CSSProperties;
 }
-
-/**
- * A font size that keeps `text` on one line within its paper: `size` px for a short text, smaller as it grows longer
- * than `room` letters (a Spanish line is half again as long as the German one).
- */
-const fitted = (text: string, size: number, room: number) => `${Math.min(size, Math.floor((size * room) / [...text].length))}px`;
 
 /** A pushpin seen from above: a round coloured head with light on it, its shadow falling to the lower right; `left` is where it goes through its paper. */
 function Pin({ color, pose, left = "50%" }: { color: string; pose: PressPose; left?: string }) {
@@ -70,65 +47,6 @@ function Tape({ color, turn, at = "top" }: { color: string; turn: number; at?: "
     <span className={`vp-tape vp-tape-${at}`} aria-hidden style={{ "--tape": color, transform: `translate(-50%, -50%) rotate(${turn}deg)` } as CSSProperties} />
   );
 }
-
-/** A paw print of the app's tracks (`.logo-tracks`), its toes pointing along them. */
-const PAW = "M-9 4C-9-4-3-6 0-6S9-4 9 4 4 10 0 9-9 9-9 4Z";
-const TOES: readonly (readonly [number, number, number, number])[] = [
-  [-10.5, -8, 3.3, 4.3],
-  [-3.8, -13.5, 3.3, 4.6],
-  [3.8, -13.5, 3.3, 4.6],
-  [10.5, -8, 3.3, 4.3],
-];
-
-/**
- * The paw tracks under the address's start at `t`: a big and a small track walking in from its first letter, one print
- * after another, each coming a little bigger and settling, and fading out after a few steps (user requests, 29 November
- * 2026: the tracks walk in while the rest stands still, and only that short stretch).
- */
-function Tracks({ t }: { t: number }) {
-  return (
-    <svg
-      className="vp-tracks"
-      viewBox={`0 0 ${TRACK_EMS * TRACK_UNITS} ${TRACK_DEPTH * TRACK_UNITS}`}
-      aria-hidden
-      style={{ "--track-ems": TRACK_EMS, "--track-depth": TRACK_DEPTH } as CSSProperties}
-    >
-      {PAW_PRINTS.map((paw, k) => {
-        const shown = pawShown(k, t);
-        if (shown <= 0) return null;
-        const size = (paw.big ? 1.35 : 0.95) * (1 + 0.5 * (1 - shown));
-        return (
-          <g
-            key={k}
-            opacity={(Math.min(1, shown * 1.6) * pawStrength(k)).toFixed(3)}
-            fill={paw.big ? "#d9692a" : "#e8914f"}
-            transform={`translate(${paw.x} ${paw.y}) rotate(${90 + paw.turn}) scale(${size.toFixed(4)})`}
-          >
-            <path d={PAW} />
-            {TOES.map(([cx, cy, rx, ry]) => (
-              <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} />
-            ))}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-/** The address with each word's first capital set apart, so its words can be told apart at a glance. */
-const lettered = (text: string) =>
-  [...text].map((letter, k) =>
-    /[A-Z]/.test(letter) ? (
-      <span key={k} className="vp-capital">
-        {letter}
-      </span>
-    ) : (
-      letter
-    ),
-  );
-
-/** Where the o of „.com“ stands in the address: Papa Fox and his child sit on it. */
-const O_AT = BOARD_ADDRESS.lastIndexOf("o");
 
 /** A photo's picture: whole, or only the part `crop` names (a page's sofa, not the whole room). */
 function PhotoPicture({ photo }: { photo: PinnedPhoto }) {
@@ -177,36 +95,14 @@ export function PinboardScene({ t, language }: { t: number; language: SeoLanguag
       ))}
       <div className="vp-note" style={pressedStyle(NOTE, NOTE.width, NOTE.height, FLAT)}>
         <div className="vp-note-holes" />
-        <p className="vp-line" style={{ fontSize: fitted(boardLine(language), 28, 40) }}>
-          {boardLine(language)}
-        </p>
-        <p className="vp-address">
-          <span className="vp-mark">
-            {lettered(BOARD_ADDRESS.slice(0, O_AT))}
-            <span className="vp-o">
-              o
-              <span className="vp-o-anchor">
-                <Tracks t={t} />
-                <img src={FOX_O} alt="" />
-              </span>
-            </span>
-            {BOARD_ADDRESS.slice(O_AT + 1)}
-          </span>
-        </p>
-        <span className="vp-stamp" style={stampStyle(t)}>
-          {pick(FREE, language)}
-        </span>
+        <SiteLine language={language} size={28} />
+        <SiteAddress t={t} />
+        <FreeStamp t={t} language={language} />
         <Tape color={TAPE_COLORS[0]} turn={-38} at="left" />
         <Tape color={TAPE_COLORS[1]} turn={36} at="right" />
       </div>
     </div>
   );
-}
-
-/** The stamp's look at `t` (`stampPose`): falling onto the sheet, turned as a stamp is pressed on by hand. */
-function stampStyle(t: number): CSSProperties {
-  const { opacity, scale } = stampPose(t);
-  return { opacity, transform: `rotate(-8deg) scale(${scale.toFixed(4)})` };
 }
 
 /** A photo with its picture in `language`, where its picture has words in it (Gefühle's page with its choices). */

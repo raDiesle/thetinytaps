@@ -47,7 +47,8 @@ test("only the tracks and the stamp move: the sheet and the address's mark are t
   // The scene draws photos and sheet flat and pinned at every second, and the mark whole.
   const scene = read(join(import.meta.dir, "PinboardScene.tsx"));
   expect(scene).toContain('className="vp-note" style={pressedStyle(NOTE, NOTE.width, NOTE.height, FLAT)}');
-  expect(scene).toContain('<span className="vp-mark">');
+  expect(scene).toContain("<SiteAddress t={t} />");
+  expect(read(join(import.meta.dir, "../SiteWords.tsx"))).toContain('<span className="vw-mark">');
   expect(Object.keys(PINBOARD_BEATS).sort()).toEqual(["paws", "stamp"]);
   expect(read(join(import.meta.dir, "outro.css"))).not.toContain("var(--mark)");
 });
@@ -90,10 +91,18 @@ test("the paw prints are few and big, their feet set apart, only under the addre
   expect(pawStrength(PAW_PRINTS.length - 1)).toBeLessThan(0.6);
 });
 
+test("the address is in one calm ink, never a red letter in it (user request, 1 December 2026: the red capitals looked like a mistake)", () => {
+  const css = read(join(import.meta.dir, "../siteWords.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/\.vw-(address|quiet|name|mark|o)\b[^{]*\{[^}]*\}/g)].map((m) => m[0]);
+  expect(rules.length).toBeGreaterThan(3);
+  for (const rule of rules) expect(rule).not.toMatch(/#c0392b|#c8202f/i);
+  expect(read(join(import.meta.dir, "../SiteWords.tsx"))).not.toContain("vw-capital");
+});
+
 test("the address shows each word's capital, the line over it says what the site holds, and the free stamp in the corner lands and stays", () => {
   // User request, 28 November 2026: „Alltagshelfer & Lernspiele“ over the address; 29 November: the stamp small in the corner.
   const scene = read(join(import.meta.dir, "PinboardScene.tsx"));
-  const [line, address, stamp] = ['className="vp-line"', 'className="vp-address"', 'className="vp-stamp"'].map((c) => scene.indexOf(c));
+  const [line, address, stamp] = ["<SiteLine", "<SiteAddress", "<FreeStamp"].map((c) => scene.indexOf(c));
   expect(line).toBeGreaterThan(0);
   expect(line).toBeLessThan(address!);
   expect(address).toBeLessThan(stamp!);

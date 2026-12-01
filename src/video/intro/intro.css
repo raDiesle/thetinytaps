@@ -281,3 +281,141 @@
   background: #fffaf0;
   pointer-events: none;
 }
+
+/* ----- The intro: one big book alone, its cover with the site's words, opening into the video (`BookIntroScene`) ----- */
+
+.vi-big-scene {
+  perspective: 3200px;
+}
+
+/* A warm wall with a soft light in the middle, behind the book: nothing else to look at. */
+.vi-big-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, #fff6e2 0%, #0000 62%),
+    radial-gradient(circle at 12px 12px, #e6d3ad 3px, #0000 3.5px) 0 0 / 48px 48px,
+    linear-gradient(#f4e7cd, #ecdcbc);
+}
+
+.vi-big {
+  position: absolute;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+/* The block of pages showing below and right of the cover, and the book's shadow on the wall. */
+.vi-big-edges {
+  position: absolute;
+  inset: 8px -24px -22px 6px;
+  border-radius: 4px 12px 12px 4px;
+  background:
+    repeating-linear-gradient(90deg, #fffaf0 0 2px, #dccbaa 2px 3px) right / 26px 100% no-repeat,
+    repeating-linear-gradient(0deg, #fffaf0 0 2px, #dccbaa 2px 3px) bottom / 100% 24px no-repeat,
+    #fffaf0;
+  box-shadow:
+    0 30px 60px #3a26144d,
+    0 8px 18px #3a261433;
+}
+
+/* The first page: the picture the video begins on, filling it edge to edge, so it fills the picture at the end. */
+.vi-big-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 60% 40%, #fffdf6, #fff6e2);
+}
+
+.vi-big-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vi-big-cover {
+  position: absolute;
+  inset: -14px -14px -14px -6px;
+  transform: rotateY(var(--cover, 0deg));
+  transform-origin: 6px 50%;
+  transform-style: preserve-3d;
+}
+
+.vi-big-front,
+.vi-big-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px 22px 22px 8px;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/*
+ * The cover: warm cream linen with a darker band along the spine and a thin frame pressed in, like a picture book's –
+ * the site's words on it as on the outro's sheet, but on the book itself, no sheet behind them (user request).
+ */
+.vi-big-front {
+  --paper: #fbf0d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 58px;
+  background:
+    repeating-linear-gradient(0deg, #0000 0 3px, #7a4f2a08 3px 4px), repeating-linear-gradient(90deg, #0000 0 3px, #7a4f2a07 3px 4px),
+    radial-gradient(ellipse at 55% 45%, #fdf6e6, #f4e3c2);
+  box-shadow:
+    inset 58px 0 0 #d9b27a,
+    inset 62px 0 0 #c99d62,
+    inset 0 0 0 2px #e2c79a;
+}
+
+/* The frame pressed into the cover, a little in from its edges. */
+.vi-big-front::after {
+  content: "";
+  position: absolute;
+  inset: 34px 34px 34px 92px;
+  border: 3px solid #dfc08f;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.vi-big-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vi-big-front .vw-address {
+  font-size: 92px;
+}
+
+/* What this video shows, under the address: a paper label stuck on the cover, as a book's title is. */
+.vi-big-video {
+  margin: 6px 0 0;
+  padding: 12px 46px 16px;
+  border-radius: 14px;
+  background: #fffcf3;
+  box-shadow:
+    0 3px 10px #7a4f2a33,
+    inset 0 0 0 3px #ecd6ae;
+  color: #5b4038;
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.vi-big-front .vw-stamp {
+  right: 70px;
+  bottom: 62px;
+  font-size: 34px;
+}
+
+/* The cover's inside: a warm endpaper with little paw tracks. */
+.vi-big-inside {
+  transform: rotateY(180deg);
+  border-radius: 22px 8px 8px 22px;
+  background:
+    linear-gradient(270deg, #3a261433, #0000 10%),
+    radial-gradient(circle at 24px 24px, #e8a56a66 5px, #0000 5.5px) 0 0 / 48px 48px,
+    #f6dcaf;
+}

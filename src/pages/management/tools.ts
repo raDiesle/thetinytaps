@@ -37,7 +37,13 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
   {
     title: "🎬 Videos für YouTube",
     pages: [
-      { to: "/management/video-intro/", emoji: "📖", label: "Intro", about: "das Buch kommt aus dem Regal, 7,5 s", ideas: ["Y-01"] },
+      {
+        to: "/management/video-intro/",
+        emoji: "📖",
+        label: "Intro",
+        about: "ein großes Buch mit der Adresse und dem Videonamen, schlägt auf ins Video, 6 s",
+        ideas: ["Y-01"],
+      },
       { to: "/management/video-outro/", emoji: "📚", label: "Abspann", about: "das Buch geht zurück, Adresse und QR-Code, 12 s", ideas: ["Y-04", "Y-05"] },
       { to: "/management/video-zaehne/", emoji: "🪥", label: "Zähne putzen", about: "das ganze Zähneputzen zum Mitputzen aufnehmen", ideas: ["Y-06"] },
       {

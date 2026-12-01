@@ -1,12 +1,14 @@
-// The intro's motion as plain numbers of its time: every frame is a function of the second it shows, so the page can
-// play it live and `bun run video intro` can step through it frame by frame and get the same picture each time.
+// The shelf book's motion as plain numbers of its time: the Little Steps to Grow book coming out of the shelf, opening
+// and its first page filling the picture with the name printed on it. It was the intro until 1 December 2026 (now one
+// big book, `bookIntro.ts`); the outro „Regal“ still plays it backwards. Every frame is a function of its second, and
+// the easings and `progress` here are what every video's time line uses.
 
 import { CANVAS } from "../canvas";
 
 export { CANVAS };
 
-/** How long the intro lasts, in seconds; the sound rings out within it. */
-export const INTRO_SECONDS = 7.5;
+/** How long the shelf book's motion lasts, in seconds: the outro „Regal“ starts on its last frame. */
+export const SHELF_BOOK_SECONDS = 7.5;
 
 /** The Little Steps to Grow book on the shelf, closed: its pages' box on the canvas (its cover lies over it). */
 export const HERO = { x: 750, y: 410, width: 420, height: 315 };
@@ -107,16 +109,3 @@ export interface TitlePose {
   foxes: number;
   address: number;
 }
-
-/** How far each part of the title has come, 0 to 1. */
-export function titlePose(t: number): TitlePose {
-  return {
-    letters: progress(t, BEATS.letters),
-    tracks: easeInOut(progress(t, BEATS.tracks)),
-    foxes: easeOut(progress(t, BEATS.foxes)),
-    address: easeOut(progress(t, BEATS.address)),
-  };
-}
-
-/** How much of the picture shows through the paper it fades in from. */
-export const fadeIn = (t: number) => easeOut(progress(t, BEATS.fadeIn));

@@ -1,7 +1,7 @@
 import { type CSSProperties, memo } from "react";
 import { Logo } from "@/components/Logo";
 import pictures from "../../components/bilder/*.webp?glob";
-import { type BookPose, bookPose, CANVAS, fadeIn, HERO, type ShelfPose, shelfPose, type TitlePose, titlePose } from "./timeline";
+import { type BookPose, HERO, type ShelfPose, type TitlePose } from "./timeline";
 
 /** The picture books standing cover out beside the Little Steps to Grow book, two on each side, as on the home page's shelf, from left to right. */
 export const COVERS = ["cover-lebendige-welten", "cover-zuordnen", "cover-buchstaben-zahlen", "cover-gefuehle"];
@@ -143,22 +143,7 @@ export function PrintedTitle({ title, opacity = 1 }: { title: TitlePose; opacity
   );
 }
 
-/**
- * One frame of the intro at second `t`: a shelf of picture books, the Little Steps to Grow book coming out and opening, and on
- * its first page the name printed with Papa Fox and his child sitting down on the o. Everything is a function of `t`.
- */
-export function IntroScene({ t }: { t: number }) {
-  const title = titlePose(t);
-  return (
-    <div className="vi-scene" style={{ width: CANVAS.width, height: CANVAS.height }}>
-      <ShelfAndBook shelf={shelfPose(t)} book={bookPose(t)} />
-      {title.letters > 0 && <PrintedTitle title={title} />}
-      <div className="vi-paper-fade" style={{ opacity: 1 - fadeIn(t) }} />
-    </div>
-  );
-}
-
-/** Every picture the intro shows, so it can wait until all are decoded before its first frame. */
+/** Every picture the shelf and its book show, so the outro „Regal“ can wait until all are decoded before its first frame. */
 export const INTRO_PICTURES = [
   pictures["buch-cover.webp"],
   pictures["logo-fuchs-o.webp"],

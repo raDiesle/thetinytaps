@@ -1,41 +1,66 @@
-import { VideoRecorder } from "@/components/VideoRecorder";
+import { useState } from "react";
+import { VideoChoice, VideoRecorder } from "@/components/VideoRecorder";
+import { SEO_LANGUAGES, type SeoLanguage } from "@/content/seo";
+import { OWN_NAMES, pick, useAppLanguage } from "@/lib/language";
 import { isRender, LivePlay, RenderPlay, usePicturesDecoded } from "../frames";
-import { INTRO_PICTURES, IntroScene } from "./IntroScene";
+import { BOOK_INTRO_PICTURES, BookIntroScene } from "./BookIntroScene";
+import { BOOK_INTRO_SECONDS } from "./bookIntro";
 import { scheduleIntroSound } from "./introSound";
-import { INTRO_SECONDS } from "./timeline";
+import { INTRO_VIDEOS, introVideo } from "./videos";
 import "./intro.css";
 
-const scene = (t: number) => <IntroScene t={t} />;
+/** What `bun run video intro` asks for in the address: `sprache` (`en`) and `video` (`aufraeumlied-5`). */
+function renderChoice(fallback: SeoLanguage) {
+  const query = new URLSearchParams(location.search);
+  return { language: SEO_LANGUAGES.find((id) => id === query.get("sprache")) ?? fallback, video: introVideo(query.get("video")) };
+}
 
 /**
- * The intro of the YouTube videos (Y-01, user request, November 2026), reached from /management/ only: a shelf of
- * picture books, the Little Steps to Grow book coming out and opening, and on its first page the name with Papa Fox and his
- * child sitting down on the o, with a sound of its own. It plays and records in the shared `VideoRecorder` like the
- * games' videos; `bun run video intro` makes the sharp file frame by frame through `?render`.
+ * The intro of the YouTube videos (Y-01; user request, 1 December 2026), reached from /management/ only: one big book,
+ * its cover with the site's words as on the outro's sheet and the video's name under them, shown a good while; then it
+ * opens and the camera goes into its first page, where the video begins. It plays and records in the shared
+ * `VideoRecorder` like the games' videos; `bun run video intro` makes the sharp file frame by frame through `?render`.
+ * Its words follow the shelf's language (🌐).
  */
 export function IntroVideo() {
-  const ready = usePicturesDecoded(INTRO_PICTURES);
-  if (isRender()) return <RenderPlay seconds={INTRO_SECONDS} scene={scene} schedule={scheduleIntroSound} pictures={INTRO_PICTURES} />;
+  const appLanguage = useAppLanguage().id;
+  const language = SEO_LANGUAGES.find((id) => id === appLanguage) ?? "en";
+  const [videoId, setVideoId] = useState(INTRO_VIDEOS[0]!.id);
+  const ready = usePicturesDecoded(BOOK_INTRO_PICTURES);
+  if (isRender()) {
+    const chosen = renderChoice(language);
+    const scene = (t: number) => <BookIntroScene t={t} language={chosen.language} video={chosen.video} />;
+    return <RenderPlay seconds={BOOK_INTRO_SECONDS} scene={scene} schedule={scheduleIntroSound} pictures={BOOK_INTRO_PICTURES} />;
+  }
+  const video = introVideo(videoId);
+  const scene = (t: number) => <BookIntroScene t={t} language={language} video={video} />;
   return (
     <VideoRecorder
       title="Intro für die Videos"
       about={
         <>
-          Das Bücherregal, das Buch „Little Steps to Grow“ kommt heraus und schlägt auf, auf seiner ersten Seite der Name mit Papa Fuchs und seinem Kind auf dem
-          o von „Grow“. Noch nirgends auf der Seite zu sehen, nur hier. Gestochen scharf in 1920 × 1080 bei 60 Bildern pro Sekunde macht es{" "}
-          <code>bun run video intro</code> im Projekt, Bild für Bild.
+          Ein großes Buch allein: Auf seinem Umschlag stehen „Alltagshelfer & Lernspiele“, die Adresse mit Papa Fuchs und seinem Kind auf dem o und den Tapsen
+          und der Stempel „Kostenlos“ wie im Abspann, darunter, was das Video zeigt. Nach gut vier Sekunden schlägt es auf, und die Kamera geht in die erste
+          Seite, wo das Video beginnt – ohne einen Bildschirm über die Seite dazwischen. Gestochen scharf in 1920 × 1080 bei 60 Bildern pro Sekunde macht es{" "}
+          <code>
+            bun run video intro --video {video.id} --sprache {language}
+          </code>{" "}
+          im Projekt, Bild für Bild.
         </>
       }
       facts={[
-        ["Länge", `${INTRO_SECONDS.toLocaleString("de")} Sekunden`],
-        ["Ton", "eigener Klang (Klopfen, Umblättern, drei Glockentöne, Pfoten, Akkord), noch ohne Stimme"],
+        ["Länge", `${BOOK_INTRO_SECONDS.toLocaleString("de")} Sekunden`],
+        ["Sprache", `${OWN_NAMES[language]} (wie im Regal)`],
+        ["Auf dem Buch", pick(video.title, language)],
+        ["Ton", "die drei Glockentöne, Tapsen, Akkord und Stempel des Abspanns, dann das Umblättern; noch ohne Stimme"],
       ]}
+      options={<VideoChoice label="Video" value={videoId} options={INTRO_VIDEOS.map((v) => [v.id, pick(v.title, "de")] as const)} onChange={setVideoId} />}
       ready={ready}
       loading="Bilder …"
-      fileName={(extension) => `intro-little-steps-to-grow.${extension}`}
+      fileName={(extension) => `intro-${video.id}-${language}.${extension}`}
       // The paper the intro fades in from, so the lead-in before it is not black.
       stageStyle={{ background: "#fffaf0" }}
-      play={(onFinished) => <LivePlay seconds={INTRO_SECONDS} scene={scene} schedule={scheduleIntroSound} onFinished={onFinished} />}
+      play={(onFinished) => <LivePlay key={videoId} seconds={BOOK_INTRO_SECONDS} scene={scene} schedule={scheduleIntroSound} onFinished={onFinished} />}
     />
   );
 }

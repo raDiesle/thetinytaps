@@ -11,13 +11,13 @@ export const youtubeIdeas: IdeaArea = {
     {
       id: "Y-01",
       emoji: "📖",
-      title: "Intro: das Buch kommt aus dem Regal",
+      title: "Intro: ein Buch, das aufschlägt",
       text: "Jedes Video beginnt gleich, 3–4 Sekunden: das Bücherregal der Startseite, ein Buch kippt nach vorn, kommt heraus, schlägt auf – und auf der Seite steht schon das Spiel. Dazu ein kurzer eigener Klang (drei Töne plus Seitenrascheln) und Tapsi sagt „Little Steps to Grow!“ in der Sprache des Videos. Das ist die Bewegung, die es nur bei uns gibt (`takeOutBook`), und dieselbe Bewegung wie in der App: Wer die Seite danach öffnet, erkennt sie sofort wieder.",
       why: "Wiedererkennung in den ersten Sekunden, ohne ein fremdes Logo-Feuerwerk – und das Intro ist zugleich die erste Werbung für die Seite.",
       effort: "M",
       done: true,
       partial:
-        "Unter /management/video-intro/ (nur dort, noch nicht auf der Seite): Regal, das Buch mit dem Familienbild als Cover kommt heraus und schlägt auf, auf der ersten Seite das Logo Buchstabe für Buchstabe, die Pfotenspur läuft zum o, Papa Fuchs setzt sich darauf, darunter littlestepstogrow.com – 7,5 s mit eigenem Klang aus Glöckchen, Rascheln und Pfoten. `bun run video intro` macht daraus das MP4 in 1920 × 1080 bei 60 fps, ohne Remotion und ohne Kosten. Tapsis „Little Steps to Grow!“ fehlt noch, die Aufnahme wäre bezahlt.",
+        "Unter /management/video-intro/ (nur dort, noch nicht auf der Seite): ein großes Buch allein, auf dem Umschlag „Alltagshelfer & Lernspiele“, die Adresse in ruhiger Tinte mit Papa Fuchs und Kind auf dem o und den Tapsen, der Stempel „Kostenlos“ wie im Abspann und darunter, was das Video zeigt („Aufräumlied – 5 Minuten“); nach gut vier Sekunden schlägt es auf und die Kamera geht in die erste Seite, wo das Video sofort beginnt – 5,9 s mit dem Klang des Abspanns und Umblättern (1. Dezember 2026; vorher kam das Buch aus dem Regal). `bun run video intro --video <id> --sprache <de>` macht daraus das MP4 in 1920 × 1080 bei 60 fps, ohne Remotion und ohne Kosten. Tapsis „Little Steps to Grow!“ fehlt noch, die Aufnahme wäre bezahlt.",
     },
     {
       id: "Y-02",

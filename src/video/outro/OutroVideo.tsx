@@ -77,15 +77,15 @@ export function OutroVideo() {
       about={
         <>
           „Pinnwand“: Ein Korkbrett mit zwölf Fotos aus den Spielen, jedes im weißen Rahmen mit einem Wort, was es zeigt, und in der Mitte ein Blatt vom
-          Spiralblock mit „Alltagshelfer & Lernspiele“ und darunter www.LittleStepsToGrow.com (die Anfangsbuchstaben rot, Papa Fuchs mit Kind auf dem o) – alles
-          von Anfang an da. Dann wird die Adresse gelb markiert, Tapsen laufen darunter zu den Füchsen, und unter ihnen landet ein roter Stempel „Kostenlos“ –
-          ein einziges Bild, ohne Karte danach. Leertaste oder Klick ins Bild hält an und spielt weiter. „Bilder aus den Spielen“: erst die zwei Kategorien
-          Alltagshelfer und Lernspiele nebeneinander, dann kommt ein Bild nach dem anderen aus der Tiefe groß in die Mitte, mit dem Namen des Spiels darunter,
-          und fliegt weiter, wenn das nächste kommt. „Regal“: Das Buch klappt zu und geht zurück ins Regal, die anderen Bilderbücher leuchten nacheinander auf.
-          Diese beiden enden mit derselben Karte: littlestepstogrow.com, fünf kleine Zeichen und ein QR-Code zur Startseite – in jedem Video derselbe Abspann,
-          nur in seiner Sprache. Weil YouTube bei Kindervideos keine Links im Abspann zeigt, steht alles im Bild. Gestochen scharf macht es{" "}
-          <code>bun run video outro --sprache en</code> im Projekt, Bild für Bild (<code>--variante bilder</code> oder <code>--variante regal</code> für die
-          anderen).
+          Spiralblock mit „Alltagshelfer & Lernspiele“ und darunter www.LittleStepsToGrow.com (in ruhiger Tinte auf einem hellen Textmarker-Streifen, Papa Fuchs
+          mit Kind auf dem o) – alles von Anfang an da. Dann wird die Adresse gelb markiert, Tapsen laufen darunter zu den Füchsen, und unter ihnen landet ein
+          roter Stempel „Kostenlos“ – ein einziges Bild, ohne Karte danach. Leertaste oder Klick ins Bild hält an und spielt weiter. „Bilder aus den Spielen“:
+          erst die zwei Kategorien Alltagshelfer und Lernspiele nebeneinander, dann kommt ein Bild nach dem anderen aus der Tiefe groß in die Mitte, mit dem
+          Namen des Spiels darunter, und fliegt weiter, wenn das nächste kommt. „Regal“: Das Buch klappt zu und geht zurück ins Regal, die anderen Bilderbücher
+          leuchten nacheinander auf. Diese beiden enden mit derselben Karte: littlestepstogrow.com, fünf kleine Zeichen und ein QR-Code zur Startseite – in
+          jedem Video derselbe Abspann, nur in seiner Sprache. Weil YouTube bei Kindervideos keine Links im Abspann zeigt, steht alles im Bild. Gestochen scharf
+          macht es <code>bun run video outro --sprache en</code> im Projekt, Bild für Bild (<code>--variante bilder</code> oder <code>--variante regal</code>{" "}
+          für die anderen).
         </>
       }
       facts={[

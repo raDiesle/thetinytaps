@@ -1,0 +1,86 @@
+import type { EnglishFirst } from "@/lib/language";
+import tidyRoom from "../../games/timer/bilder/aufraeumlied/*.webp?glob";
+
+// What the intro's cover names under the address: the video that follows it (user request, 1 December 2026), so the
+// intro is made once per video and language. Written English first and translated into every app language.
+
+/** A video the intro can lead into: its name on the cover and, where it begins on a painted picture, that picture. */
+export interface IntroVideoInfo {
+  id: string;
+  /** What the video shows, under the address on the cover („Tidy-Up Song – 5 Minutes“). */
+  title: EnglishFirst;
+  /**
+   * The picture the video begins on (16 : 9), lying on the book's first page: the camera goes into it as the book
+   * opens, so the video seems to start out of the book. Without it the page is plain paper.
+   */
+  picture?: string;
+}
+
+/** The videos there are an intro for, in the order the intro's page offers them. */
+export const INTRO_VIDEOS: readonly IntroVideoInfo[] = [
+  {
+    id: "aufraeumlied-5",
+    title: {
+      en: "Tidy-Up Song – 5 Minutes",
+      de: "Aufräumlied – 5 Minuten",
+      zh: "收拾歌 – 5分钟",
+      hi: "सफ़ाई का गाना – 5 मिनट",
+      es: "Canción de recoger – 5 minutos",
+      ar: "أغنية الترتيب – 5 دقائق",
+      ru: "Песенка уборки – 5 минут",
+    },
+    picture: tidyRoom["zimmer.webp"],
+  },
+  {
+    id: "aufraeumlied-10",
+    title: {
+      en: "Tidy-Up Song – 10 Minutes",
+      de: "Aufräumlied – 10 Minuten",
+      zh: "收拾歌 – 10分钟",
+      hi: "सफ़ाई का गाना – 10 मिनट",
+      es: "Canción de recoger – 10 minutos",
+      ar: "أغنية الترتيب – 10 دقائق",
+      ru: "Песенка уборки – 10 минут",
+    },
+    picture: tidyRoom["zimmer.webp"],
+  },
+  {
+    id: "zaehne",
+    title: {
+      en: "Brush Your Teeth Song",
+      de: "Zahnputzlied",
+      zh: "刷牙歌",
+      hi: "दाँत साफ़ करने का गाना",
+      es: "Canción para lavarse los dientes",
+      ar: "أغنية تنظيف الأسنان",
+      ru: "Песенка про чистку зубов",
+    },
+  },
+  {
+    id: "toepfchen",
+    title: {
+      en: "Potty Song",
+      de: "Töpfchenlied",
+      zh: "便盆歌",
+      hi: "पॉटी का गाना",
+      es: "Canción del orinal",
+      ar: "أغنية النونيّة",
+      ru: "Песенка про горшок",
+    },
+  },
+  {
+    id: "haende",
+    title: {
+      en: "Hand Washing Song",
+      de: "Händewaschlied",
+      zh: "洗手歌",
+      hi: "हाथ धोने का गाना",
+      es: "Canción para lavarse las manos",
+      ar: "أغنية غسل اليدين",
+      ru: "Песенка про мытьё рук",
+    },
+  },
+];
+
+/** The video named `id`, or the first one. */
+export const introVideo = (id: string | null | undefined) => INTRO_VIDEOS.find((video) => video.id === id) ?? INTRO_VIDEOS[0]!;
