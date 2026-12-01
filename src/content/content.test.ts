@@ -110,6 +110,20 @@ describe("home menu", () => {
     }
   });
 
+  // The name on a book's spine is short, one plain word where the language has one, so it is read at a glance and set
+  // bigger (user request, 1 December 2026: „Schnuller“, „Töpfchen“, „Schlafen“ for „Schlaf gut“) – in every app language.
+  test("every book spine out has a short name on its spine in every app language, never longer than its title", () => {
+    for (const entry of SHELF.filter((e) => e.game && !e.game.calendar)) {
+      const game = entry.game!;
+      expect(game.spine, entry.href).toBeDefined();
+      for (const language of APP_LANGUAGES) {
+        const short = game.spine?.[language];
+        expect(short, `${entry.href} ${language}`).toBeDefined();
+        expect([...short!].length, `${entry.href} ${language}`).toBeLessThanOrEqual([...pick(game.title, language)].length);
+      }
+    }
+  });
+
   // Taken out, a book spine out shows its spine picture big as its cover: at 160 px Zähne putzen's crop of a face
   // looked like a half-drawn page still loading (user feedback, November 2026).
   test("every spine picture is big enough to be the book's cover", () => {
@@ -440,9 +454,9 @@ describe("the app's name", () => {
   });
 
   // In two or three lines the sign over the shelf stood tall and looked odd (user request, 29 November 2026): the name
-  // stands in one line, never broken, on a sign hanging at the shelf's far left, and „mehr …“ hangs from it on a little
-  // sign of its own – no words are carved beside the everyday helpers any more.
-  test("the title stands in one line on its sign at the shelf's far left, „mehr …“ a small link under its left end, no carved words", () => {
+  // stands in one line, never broken, on a sign hanging at the shelf's far left, and „mehr …“ hangs from it as a small
+  // quiet link – no words are carved beside the everyday helpers any more.
+  test("the title stands in one line on its sign at the shelf's far left, „mehr …“ a small quiet link under its right end, no carved words", () => {
     expect(LOGO_WORDS.join(" ")).toBe(SITE_NAME);
     expect(LOGO_WORDS.at(-1)).toContain("o");
     const logo = readFileSync("src/components/Logo.tsx", "utf8");
@@ -455,9 +469,13 @@ describe("the app's name", () => {
     expect(rule(".shelf-sign")).not.toContain("translate");
     const shelf = readFileSync("src/components/Bookshelf.tsx", "utf8");
     expect(shelf).toMatch(/<Logo secretProps=\{secretProps\} \/>\s*<div className="shelf-sign-more">\s*<RoomNotes \/>/);
-    // „mehr …“ looks like a link: small, underlined, at the sign's left end (user request, 29 November 2026).
-    expect(rule(".shelf-sign-more")).toContain("left: 0;");
-    expect(rule(".shelf-sign-more .room-thing")).toContain("text-decoration: underline");
+    // „mehr …“ looks like a link: small, underlined (user request, 29 November 2026) – but quiet, in the sign's brown, never
+    // a link's blue, and at the sign's right end, so the calendar under its left end stands tall (user request, 1 December 2026).
+    expect(rule(".shelf-sign-more")).toContain("right: 0;");
+    const more = rule(".shelf-sign-more .room-thing");
+    expect(more).toContain("text-decoration: underline");
+    expect(more).toContain("font-weight: 400");
+    expect(more).not.toMatch(/color: #1f5f9e|color: blue/);
     const books = readFileSync("src/styles/bookshelf-books.css", "utf8");
     for (const text of [shelf, css, books]) expect(text).not.toContain("shelf-carving");
   });
@@ -784,8 +802,11 @@ test("games labelled „in Bearbeitung“ stand in their book's table of content
   }
 });
 
-/** The books spine out whose spine picture is cut from their game's svg with the child in it (Zähne putzen's face). */
-const SPINES_SHOWING_THE_CHILD = ["zaehne"];
+/**
+ * The books spine out whose spine picture is cut from their game's svg with the child in it. None since 1 December 2026,
+ * when Zähne putzen's face gave way to its mouth seen from the side, the same for boy and girl (user request).
+ */
+const SPINES_SHOWING_THE_CHILD: string[] = [];
 
 /** The width and height a webp file says in its header (VP8X, lossy VP8 or lossless VP8L). */
 function webpSize(bytes: Buffer) {

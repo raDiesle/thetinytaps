@@ -328,18 +328,22 @@ test("the ring calendar stands first at the left wall turned right, its stand to
   expect(rule(".shelf-daily-books > .shelf-calendar")).toContain("margin-left: var(--wall-room");
   expect(tsx).toContain('calendar.style.setProperty("--wall-room"');
   expect(tsx).toContain('querySelector<HTMLElement>(".shelf-wall.left")');
-  // First in its group, and low enough that „mehr …“ under the name lies clear of it.
+  // First in its group, and low enough that the name's sign and „mehr …“ under it lie clear of it.
   expect(tsx).toContain("{inShelfOrder(books).map((book) =>");
   expect(tsx).toContain('calendar.style.setProperty("--calendar-h"');
+  // As tall as the name's sign above it allows, no lower (user request, 1 December 2026: „etwas mehr nach oben“).
+  expect(tsx).toContain('[".shelf-sign", ".shelf-sign-more"]');
   expect(rule(".shelf-calendar")).toContain("height: var(--calendar-h,");
   expect(tsx).toMatch(/className="shelf-calendar-title"[^>]*>\s*\{t\(CALENDAR_TITLE\)\}\s*<\/span>\s*<CalendarGear \/>/);
-  // Its name set as the picture books' titles are (user request, 27 November 2026): same weight and size, two lines.
+  // Its name set as the picture books' titles are (user request, 27 November 2026): same weight, two balanced lines.
   const bookTitle = rule(".shelf-book-title");
   const title = rule(".shelf-calendar-title");
   for (const prop of ["font-weight", "line-height", "text-wrap"]) {
     expect(title).toContain(bookTitle.match(new RegExp(`${prop}: [^;]+;`))?.[0] ?? "missing");
   }
-  expect(title).toContain("font-size: min(10cqh, 12cqw,");
+  // In black and bigger, so it is read at a glance (user request, 1 December 2026).
+  expect(title).toContain("font-size: min(14cqh, 16cqw,");
+  expect(title).toContain("color: #1c1512");
   expect(title).not.toContain("font-family");
   expect(title).not.toContain("nowrap");
   // The part's name centred between the two stars on their line, never a row of its own under them.

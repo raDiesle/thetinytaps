@@ -24,7 +24,7 @@ import {
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "@/games/rewards/names";
 import { SHADOWS_BLURB, SHADOWS_TITLE } from "@/games/shadows/names";
 import { TOGETHER_BLURB, TOGETHER_TITLE } from "@/games/together/names";
-import type { Texts } from "@/lib/language";
+import type { EnglishFirst, Texts } from "@/lib/language";
 
 export interface Game {
   href: string;
@@ -35,6 +35,12 @@ export interface Game {
   title: Texts;
   /** One short line for grown-ups under the name, what the game is; shown only on tablets and computers. */
   blurb: Texts;
+  /**
+   * The short name on its book's spine on the shelf, where it stands as a book of its own (`Category.apart`): one plain
+   * word where the language has one („Schnuller“, „Töpfchen“), so it is read at a glance and set bigger (user request,
+   * 1 December 2026: „Schlaf gut“ became „Schlafen“). The full `title` stays its name everywhere else and is read out.
+   */
+  spine?: EnglishFirst;
   /**
    * On the shelf the game stands as these books side by side, tied with a ribbon, one for each part it opens on
    * (`also`), each with its own name on its spine.
@@ -122,6 +128,7 @@ export const CATEGORIES: Category[] = [
     games: [
       {
         href: "/timer/",
+        spine: { en: "Timer", de: "Timer", zh: "计时器", hi: "टाइमर", es: "Reloj", ar: "المؤقّت", ru: "Таймер" },
         emoji: "⏳",
         title: { de: "Timer", ru: "Таймер", en: "Timer", zh: "计时器", hi: "टाइमर", es: "Temporizador", ar: "المؤقّت" },
         blurb: {
@@ -143,6 +150,7 @@ export const CATEGORIES: Category[] = [
         // day also the Milchkette's short version and „Three More Sleeps“ (src/games/milkgoodbye) for weaning on one
         // day with a goodbye party, each at an address of its own.
         href: "/abstillen/",
+        spine: { en: "Weaning", de: "Abstillen", zh: "断奶", hi: "दूध छुड़ाना", es: "Destete", ar: "الفطام", ru: "Отлучение" },
         also: ["/abstillen/kurz/", "/abstillen/abschied/", "/abstillen/nachts/"],
         emoji: "🤱",
         title: MILK_CHAIN_BOOK,
@@ -154,6 +162,7 @@ export const CATEGORIES: Category[] = [
         // bottle, breastfed or not (src/games/bottlestory), English first. Published once its pictures were made (21
         // November 2026).
         href: "/flaeschchen/",
+        spine: { en: "Bottle", de: "Fläschchen", zh: "奶瓶", hi: "बोतल", es: "Biberón", ar: "الرضّاعة", ru: "Бутылочка" },
         // Its short version, from the story's own pages, opened from the book's choice (StoryChoice.tsx).
         also: ["/flaeschchen/kurz/"],
         emoji: "🍼",
@@ -164,6 +173,7 @@ export const CATEGORIES: Category[] = [
         // The book „Schnullerfee“ beside „Abstillen“ (user request, 10 November 2026): „Tapsi und die Schnullerfee“, a
         // story in chapters along the steps of a gentle goodbye to the pacifier (src/games/pacifierstory).
         href: "/schnullerfee/",
+        spine: { en: "Pacifier", de: "Schnuller", zh: "奶嘴", hi: "चुसनी", es: "Chupete", ar: "اللهاية", ru: "Пустышка" },
         // Its short version, from the story's own pages, and „Tapsi and the Pacifier Tree“ (src/games/pacifiertree, idea
         // H-145) whole and short, for families who want no fairy, all opened from the book's choice (StoryChoice.tsx).
         also: ["/schnullerfee/kurz/", "/schnullerfee/baum/", "/schnullerfee/baum/kurz/"],
@@ -176,6 +186,7 @@ export const CATEGORIES: Category[] = [
         // Abstillen“): „Tapsi geht in die Kita“, a story in chapters along the steps of settling in and the morning's
         // goodbye ritual (src/games/kitastory).
         href: "/kita/",
+        spine: { en: "Daycare", de: "Kita", zh: "托儿所", hi: "डेकेयर", es: "Guardería", ar: "الحضانة", ru: "Садик" },
         // Its short version, from the story's own pages, and „Tapsi Goes to Lotta's“ (src/games/childminder, idea H-147)
         // whole and short, for families whose child goes to a childminder (Tagesmutter), all opened from the book's choice
         // (StoryChoice.tsx).
@@ -189,6 +200,7 @@ export const CATEGORIES: Category[] = [
         // Stillen oder Kita oder Schnullerfee“): „Tapsi and the Foam Crown“, a story in chapters along the steps the guides
         // give for washing a small child's hair calmly (src/games/hairstory), English first.
         href: "/haare-waschen/",
+        spine: { en: "Hair", de: "Haare", zh: "洗头", hi: "शैम्पू", es: "Pelo", ar: "الشعر", ru: "Шампунь" },
         // Its short version, from the story's own pages, and „Tapsi and the Warm Rain“ (src/games/hairshower, idea H-146)
         // whole and short, for families with a shower and no bathtub, all opened from the book's choice (StoryChoice.tsx).
         also: ["/haare-waschen/kurz/", "/haare-waschen/dusche/", "/haare-waschen/dusche/kurz/"],
@@ -202,6 +214,7 @@ export const CATEGORIES: Category[] = [
         // into a bed of its own (src/games/bedstory), English first. Its pictures were made on 21 November 2026, and it
         // was published on the user's word on 23 November 2026.
         href: "/grosses-bett/",
+        spine: { en: "Sleep", de: "Schlafen", zh: "睡觉", hi: "नींद", es: "Dormir", ar: "النوم", ru: "Сон" },
         // „Tapsi's Own Bed“ (src/games/ownbed, user request, 24 November 2026): out of Mama and Papa's bed into Tapsi's own,
         // opened from the book's choice (StoryChoice.tsx) – left out of the built site until its pictures are made.
         also: ["/grosses-bett/eigenes-bett/"],
@@ -211,6 +224,7 @@ export const CATEGORIES: Category[] = [
       },
       {
         href: "/zaehne/",
+        spine: { en: "Teeth", de: "Zähne", zh: "刷牙", hi: "दाँत", es: "Dientes", ar: "الأسنان", ru: "Зубы" },
         emoji: "🦷",
         title: { de: "Zähne putzen", ru: "Чистим зубы", en: "Brushing Teeth", zh: "刷牙", hi: "दाँत साफ़ करना", es: "Lavarse los dientes", ar: "تنظيف الأسنان" },
         blurb: {
@@ -228,6 +242,7 @@ export const CATEGORIES: Category[] = [
         // step by step to the beat (src/games/handwash). Still being built until its song is made with Suno (H-142): until
         // then it plays to a placeholder tune and is found only under „🚧 In Arbeit“ on /management/.
         href: "/haende-waschen/",
+        spine: { en: "Hands", de: "Hände", zh: "洗手", hi: "हाथ", es: "Manos", ar: "اليدين", ru: "Руки" },
         emoji: "🧼",
         title: HANDWASH_TITLE,
         blurb: HANDWASH_BLURB,
@@ -235,6 +250,7 @@ export const CATEGORIES: Category[] = [
       },
       {
         href: "/toepfchen/",
+        spine: { en: "Potty", de: "Töpfchen", zh: "便盆", hi: "पॉटी", es: "Orinal", ar: "النونية", ru: "Горшок" },
         emoji: "🚽",
         title: { de: "Aufs Töpfchen", ru: "На горшок", en: "Potty Time", zh: "坐便盆", hi: "पॉटी पर चलो", es: "Al orinal", ar: "إلى النونية" },
         blurb: {

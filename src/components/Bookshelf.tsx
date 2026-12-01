@@ -50,6 +50,8 @@ interface ShelfBook {
   href: string;
   world: WorldId;
   title: Texts;
+  /** The short name on its spine (`Game.spine`), where it stands spine out; else its title. */
+  spineTitle?: Texts;
   blurb: Texts;
   emoji: string;
   /** The picture pasted on its cover (`bilder/cover-<category>.webp`); without one a piece of its world and its emoji. */
@@ -128,6 +130,7 @@ for (const entry of SHELF) {
     href: entry.href,
     world: c.id as WorldId,
     title: entry.game?.title ?? c.title,
+    spineTitle: entry.game?.spine,
     blurb: entry.game?.blurb ?? c.blurb,
     emoji: entry.game?.emoji ?? c.emoji,
     cover: entry.game ? undefined : pictures[`cover-${c.id}.webp`],
@@ -141,6 +144,7 @@ for (const entry of SHELF) {
       id: bookIdOf(v.href),
       href: v.href,
       title: v.title,
+      spineTitle: undefined,
       emoji: v.emoji,
       colour: DAILY_COLOURS[i % DAILY_COLOURS.length],
       spine: pictures[`spine-${bookIdOf(v.href)}.webp`],
@@ -481,26 +485,26 @@ function ShelfCalendar({ book, onClick }: { book: ShelfBook; onClick: (e: MouseE
   // Turned to face right, its stand swings out to the left by as much as the shelf's perspective makes of it, which
   // differs with every screen: so the room before the left wall is measured in the page, until the stand's left edge
   // meets the wall's inner face (`WALL_TOUCH`) – touching it, never cut off by the post (user requests, 27 and 29
-  // November 2026). Standing under the app's name, it is also kept low enough that „mehr …“ under the name lies clear
-  // of its top (`--calendar-h`; on a phone it covered the rings). Measured again when the compartment changes size.
+  // November 2026). Standing under the app's name, it is as tall as it can be with its rings and name clear below the
+  // name's sign and „mehr …“ under it (`--calendar-h`; on a phone the slip covered the rings) – no lower: kept clear of
+  // „mehr …“ at the sign's left end it stood too low (user request, 1 December 2026), so that slip hangs at the right
+  // end now. Measured again when the compartment changes size.
   useLayoutEffect(() => {
     const calendar = link.current;
     const cell = calendar?.closest<HTMLElement>(".shelf-cell");
     const wall = cell?.querySelector<HTMLElement>(".shelf-wall.left");
     const stand = calendar?.querySelector<HTMLElement>(".shelf-calendar-stand");
-    const more = calendar?.closest(".shelf")?.querySelector<HTMLElement>(".shelf-sign-more");
+    const above = [".shelf-sign", ".shelf-sign-more"].flatMap((s) => calendar?.closest(".shelf")?.querySelector<HTMLElement>(s) ?? []);
     if (!calendar || !cell || !wall || !stand) return;
     const fit = () => {
       calendar.style.removeProperty("--calendar-h");
-      if (more) {
-        const scale = cell.getBoundingClientRect().width / cell.offsetWidth || 1;
-        const slip = more.getBoundingClientRect();
-        const top = stand.getBoundingClientRect();
-        const over = (slip.bottom + 4 * scale - top.top) / scale;
-        if (over > 0 && slip.right > top.left && slip.left < top.right) {
-          calendar.style.setProperty("--calendar-h", `${calendar.offsetHeight - over}px`);
-        }
-      }
+      const scale = cell.getBoundingClientRect().width / cell.offsetWidth || 1;
+      const top = stand.getBoundingClientRect();
+      const over = Math.max(
+        0,
+        ...above.map((e) => e.getBoundingClientRect()).map((r) => (r.right > top.left && r.left < top.right ? (r.bottom + 4 * scale - top.top) / scale : 0)),
+      );
+      if (over > 0) calendar.style.setProperty("--calendar-h", `${calendar.offsetHeight - over}px`);
       // A few steps, since the room taken from the left moves the calendar's page and so its perspective too.
       for (let step = 0; step < 3; step++) {
         const scale = cell.getBoundingClientRect().width / cell.offsetWidth || 1;
@@ -1106,7 +1110,7 @@ function SpineBook({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent
       onClick={onClick}
     >
       <span className="box-front">
-        <SpineLabel title={t(book.title)} picture={spine} />
+        <SpineLabel title={t(book.spineTitle ?? book.title)} picture={spine} />
       </span>
       <span className="box-left" />
       <span className="box-right" />
@@ -1146,7 +1150,7 @@ function BookFaces({ book, spine }: { book: ShelfBook; spine?: boolean }) {
   const picture = useSpine(book);
   return (
     <>
-      <span className="box-left">{spine && <SpineLabel title={t(book.title)} picture={picture} />}</span>
+      <span className="box-left">{spine && <SpineLabel title={t(book.spineTitle ?? book.title)} picture={picture} />}</span>
       <span className="box-right" />
       <span className="box-top" />
       {spine && picture ? (
