@@ -363,6 +363,45 @@ kbd {
   padding: 4px 14px;
 }
 
+/*
+ * A row that never wraps (`useOneLine`, Lebendige Bilder's ways to play): font, gaps and paddings shrink alike by
+ * `--row-fit` until it fits, and where even the smallest is too wide (a phone held upright) it scrolls sideways. The
+ * padding keeps the slips' tape and tilted corners clear of the scroll box's edge.
+ */
+:root .menu-head > .mode-level.one-line {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-block: -10px;
+  padding: 10px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root .menu-head > .mode-level.one-line .choice {
+  flex-wrap: nowrap;
+  gap: 0.55em;
+  width: max-content;
+  margin-inline: auto;
+  font-size: calc(100% * var(--row-fit, 1));
+}
+
+:root .menu-head > .mode-level.one-line .choice button {
+  flex: none;
+  padding-inline: 0.6em;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+/* Too narrow even at the smallest size: the choices not chosen keep only their picture, their words still read out. */
+:root .menu-head > .mode-level.one-line[data-compact] .choice button:not(.selected) .one-line-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .mode-list {
   width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
