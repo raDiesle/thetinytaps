@@ -453,13 +453,17 @@ kbd {
 }
 
 /*
- * Cards of one sort (GameMode.kind) stand together on a pale frame, the sort's name once above them. The cards run on
- * from sort to sort, left to right (flowGroups in useFitGrid): the group and its list of cards take no box of their own
- * (display: contents), every card sits in the menu's grid, and the frame comes in one piece per row the sort touches
- * (.mode-group-frame), lying round the cards (--group-pad) without taking room from them.
+ * Cards of one sort (GameMode.kind) stand together on an area of their own colour, the sort's name once above them in a
+ * darker shade of it (user request, 1 December 2026: the sorts told apart at a glance). The cards run on from sort to
+ * sort, left to right (flowGroups in useFitGrid): the group and its list of cards take no box of their own
+ * (display: contents), every card sits in the menu's grid, and the area comes in one piece per row the sort touches
+ * (.mode-group-frame), lying round the cards (--group-pad) without taking room from them. A sort's pieces in rows one
+ * under the other join into one area, a bridge over the gap where they share columns (`joins` in useFitGrid), while two
+ * sorts' areas keep a strip of the page between them: the frame reaches less than half the gap past the cards.
  */
 .mode-list {
   --group-pad: 8px;
+  --group-r: 22px;
   /* The track above a row in which a sort starts; matches LABEL in useFitGrid. The name reaches down into the gap under it. */
   --group-label: 12px;
   /* How far the name reaches into that gap (the fitted gap less a little room above the cards). */
@@ -471,12 +475,37 @@ kbd {
   display: contents;
 }
 
+/* The sorts' colours in turn: a soft tint for the area, a darker shade of it for the name. */
+.mode-list > .mode-group:nth-child(5n + 1) {
+  --group-bg: #b9dbea;
+  --group-ink: #2f7393;
+}
+
+.mode-list > .mode-group:nth-child(5n + 2) {
+  --group-bg: #bfe3cb;
+  --group-ink: #337a54;
+}
+
+.mode-list > .mode-group:nth-child(5n + 3) {
+  --group-bg: #f4d995;
+  --group-ink: #9a6a0e;
+}
+
+.mode-list > .mode-group:nth-child(5n + 4) {
+  --group-bg: #d6c6ec;
+  --group-ink: #6b4b9a;
+}
+
+.mode-list > .mode-group:nth-child(5n + 5) {
+  --group-bg: #f1bfb2;
+  --group-ink: #a74c39;
+}
+
+/* Its corners come from useFitGrid, which knows which rows of the sort it joins (and bridges them). */
 .mode-group-frame {
   z-index: 0;
   margin: calc(-1 * var(--group-pad));
-  border: 3px solid rgb(42 30 92 / 0.18);
-  border-radius: 46px;
-  background: rgb(255 255 255 / 0.45);
+  background: var(--group-bg);
   pointer-events: none;
 }
 
@@ -514,15 +543,29 @@ kbd {
 }
 
 .game-list.fit {
+  /* The gap between the cards, which useFitGrid reckons with (GAP, PICTURE_GAP); a group's frame reaches half into it to join its rows. */
+  --fit-gap: 24px;
   grid-template-columns: repeat(var(--fit-columns), minmax(0, 1fr));
   grid-auto-rows: var(--fit-row);
-  gap: 24px;
+  gap: var(--fit-gap);
 }
 
 /* Cards that are or show a picture stand closer (PICTURE_GAP in useFitGrid), so the pictures get the room. */
 .game-list.fit:is(.picture-list, .art-list) {
   --group-label-drop: 8px;
-  gap: 14px;
+  --fit-gap: 14px;
+}
+
+/* Cards that are a picture (the Timer's) stand close: their sorts' areas reach less far past them, so two never touch. */
+.game-list.fit.art-list {
+  --group-pad: 5px;
+}
+
+/* Picture cards in named groups stand further apart (GROUPED_PICTURE_GAP): their sort's colour shows round them, and
+   two sorts' areas keep a strip of the page between them (the gap less twice the pad). */
+.game-list.fit.picture-list.grouped-list {
+  --group-pad: 7px;
+  --fit-gap: 22px;
 }
 
 .game-list.fit li {
@@ -690,18 +733,28 @@ kbd {
   }
 
   .game-list.fit {
-    gap: 14px;
+    --fit-gap: 14px;
   }
 
   .game-list.fit:is(.picture-list, .art-list) {
     --group-label-drop: 6px;
-    gap: 10px;
+    --fit-gap: 10px;
+  }
+
+  .game-list.fit.picture-list.grouped-list {
+    --group-pad: 5px;
+    --fit-gap: 16px;
+  }
+
+  .game-list.fit.art-list {
+    --group-pad: 3px;
   }
 
   /* A phone's names take no track of their own: they lie across the frame's top edge, so a few groups of cards still fit
      on one screen (the Timer's two did not). */
   .mode-list {
     --group-pad: 4px;
+    --group-r: 14px;
     --group-label: 0px;
     --group-label-drop: 9px;
   }
@@ -711,11 +764,6 @@ kbd {
   .game-list.fit.picture-list.mode-list {
     --group-label: 8px;
     --group-label-drop: 14px;
-  }
-
-  .mode-group-frame {
-    border-width: 2px;
-    border-radius: 30px;
   }
 
   .mode-group-label {

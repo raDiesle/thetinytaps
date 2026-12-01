@@ -59,6 +59,8 @@ const hidden = () => typeof document !== "undefined" && document.hidden;
 
 // How many mounted parts of the game want the song off (see useNoBackgroundMusic).
 const hushes = createStore(0);
+// How many mounted parts of the game want the song quiet, as while the voice speaks (see useQuietBackgroundMusic).
+const lowers = createStore(0);
 // Whether anyone has tapped or pressed a key in this visit: the browser lets the song play only after that.
 const tapped = createStore(false);
 
@@ -74,6 +76,22 @@ export function useNoBackgroundMusic(when = true) {
     return () => hushes.set(hushes.get() - 1);
   }, [when]);
 }
+
+/**
+ * Keeps the background song as quiet as while the voice speaks, for as long as the calling component is mounted (and
+ * `when` holds), and brings it back up after: for a part whose sounds are the point and must stand out, as the roars
+ * of Zähne putzen's lion (user feedback, 1 December 2026: the roaring was not loud enough over the song).
+ */
+export function useQuietBackgroundMusic(when = true) {
+  useEffect(() => {
+    if (!when) return;
+    lowers.set(lowers.get() + 1);
+    return () => lowers.set(lowers.get() - 1);
+  }, [when]);
+}
+
+/** Whether the song plays quiet now: while the voice speaks (recorded or the browser's, voice.ts) or a part asks for it. */
+const low = () => talking() || lowers.get() > 0;
 
 if (typeof window !== "undefined") {
   const onFirst = () => {
@@ -155,15 +173,14 @@ export function useBackgroundMusic({ enabled }: { enabled: boolean }) {
       const from = stoppedAt;
       const loop = playLoop(buffer, {
         offset: from,
-        volume: talking() ? DUCKED : VOLUME,
+        volume: low() ? DUCKED : VOLUME,
         loopStart: SONG.start,
         loopEnd: SONG.loopEnd,
         fadeIn: 1.5,
       });
-      // `talking` is true for a recorded line and for the browser's voice alike (voice.ts).
-      let ducked = talking();
+      let ducked = low();
       const timer = setInterval(() => {
-        if (talking() === ducked) return;
+        if (low() === ducked) return;
         ducked = !ducked;
         loop?.fade(ducked ? DUCKED : VOLUME, ducked ? 0.25 : 0.8);
       }, DUCK_CHECK_MS);

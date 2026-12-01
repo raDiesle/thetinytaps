@@ -508,7 +508,7 @@ export function GameShell({
                       {grid.frames
                         ?.filter((f) => f.group === i)
                         .map((f) => (
-                          <span key={String(f.style.gridRow)} className="mode-group-frame" style={f.style} aria-hidden />
+                          <span key={f.key} className="mode-group-frame" style={f.style} aria-hidden />
                         ))}
                       {g.kind && (
                         <span className="mode-group-label" style={grid.labels?.[i]} aria-hidden>

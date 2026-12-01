@@ -146,6 +146,21 @@ export function playDrumRoll(i: number) {
   }
 }
 
+/**
+ * The `i`-th knock (0, 1, 2) of a count-in to something big on the next beat (Zähne putzen's lion roars on the beat
+ * after the third): a wooden toy drum, each knock higher and louder than the one before, and a short rising rush under
+ * the last, so the child hears exactly when it comes and the tension grows. Its body lies between 400 Hz and 2 kHz, so a
+ * phone's speaker plays it. `delay` seconds from now.
+ */
+export function playCountIn(i: number, delay = 0) {
+  const pitch = [392, 494, 587][Math.min(i, 2)];
+  const volume = 0.3 + 0.08 * Math.min(i, 2);
+  note({ from: pitch * 1.5, to: pitch, duration: 0.22, type: "triangle", volume, delay });
+  note({ from: pitch * 0.75, to: pitch * 0.5, duration: 0.18, type: "sawtooth", volume: volume * 0.8, lowpass: 2200, delay });
+  hiss({ from: 2600, to: 1400, duration: 0.05, volume: volume * 0.6, delay, q: 0.9 });
+  if (i >= 2) hiss({ from: 900, to: 4200, duration: 0.5, volume: 0.1, delay: delay + 0.04, q: 0.6 });
+}
+
 /** "Tusch!" – the end of a drum roll: a big drum, a cymbal and a bright chord. */
 export function playTusch() {
   note({ from: 140, to: 45, duration: 0.7, type: "sine", volume: 0.55 });
