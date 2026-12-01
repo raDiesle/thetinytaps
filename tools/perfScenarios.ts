@@ -560,6 +560,21 @@ export const SCENARIOS: Scenario[] = [
     ],
   },
   {
+    // Five things let out from the shelf one right after the other, as a child taps them: with five on the wall the
+    // wooden run stuttered hard on a phone (user feedback, 1 December 2026) while the three of „kugelbahn“ passed – the
+    // fifth thing ends the German song, and its dance stirred every part of the whole wall at once.
+    name: "kugelbahn-fuenf",
+    path: "/kettenreaktion/track/",
+    parts: [
+      {
+        label: "Fünf Kugeln oben",
+        before: [{ wait: 1500 }, ...[1, 2, 3, 4, 5].flatMap(() => [{ tap: ".run-shelf-thing" }, { wait: 500 }] as Step[])],
+        ms: 12000,
+      },
+      { label: "Fünf Kugeln Mitte", ms: 12000 },
+    ],
+  },
+  {
     // A machine: one tap, and the camera follows what moves through a wide room for 40 seconds.
     name: "maschine",
     path: "/kettenreaktion/",

@@ -15,7 +15,11 @@ to it: one tap to start, then it plays through; never a place that waits for the
 looked as if one tap on a phone had dropped several marbles; asked, the user chose one ball per tap over the levels
 running through). So the marble runs and the Nagelbrett wait for a tap for each ball: once a run is empty its camera
 goes back up to the shelf (`LOOK_UP_AFTER_MS`), and once no marble falls the Nagelbrett's hint marks the top again, each
-with the shared `TapHint`. A key is one tap too (`useAnyKey` skips a held key's repeats). `oneBallPerTap.test.ts` fails
+with the shared `TapHint`. A key is one tap too (`useAnyKey` skips a held key's repeats). On the marble runs only a tap on a thing on the shelf (or
+its number key, 1–3) lets out another while things roll – as many as the child likes –, while a tap anywhere else on the
+wall, or any other key, lets out a thing only while the run is empty (user request, 1 December 2026: tapping the screen
+while a marble rolled let out more and more; `open`, checked in `oneBallPerTap.test.ts`). The Nagelbrett keeps a marble
+for every tap. `oneBallPerTap.test.ts` fails
 when anything a level's frame step reaches lets a ball out; a new level that lets out balls joins its list.
 Only the level's end waits: `GameEnd`'s „Weiter“ is never pressed for the child – the next level never starts by itself
 (user decision, 24 November 2026, asked when the levels began to run through).
@@ -385,7 +389,12 @@ a tune); the iron ball plays its line two octaves deeper and slower, the tennis 
 before has struck bar `SONG_HANDOVER` starts its line on the beat after the last one ends (let out every two seconds,
 lines sounded half into each other); since each thing waits for its own tap (see the top), a child tapping fast hears
 lines overlap – that is the child's play, never held back. When the song's last line is through,
-every part of the run sways, swings or flashes once at the same moment with a soft twinkle (`dance`), nothing rising.
+every part of the run the camera shows (and `DANCE_MARGIN` round it) sways, swings or flashes once at the same moment with
+a soft twinkle (`dance`), nothing rising; parts further away stay still, found by the height of their events on the wall
+(`partHeights` in `track.ts`). The whole wall dancing turned every part of the lower wall into a layer and drew its
+stretch again in every frame for seconds, so the run stuttered badly just as the fifth thing ended the German song (user
+feedback, 1 December 2026: „wenn mehrere Kugeln rollen, ruckelt es sehr stark“): something set off for the whole wall at
+once only ever reaches what is in view.
 German children hear „Alle meine Entchen“ (five lines), every other app language „Twinkle, Twinkle, Little Star“ (six
 lines; 小星星, „Estrellita“, the alphabet song), both traditional tunes; a tap on a bar still plays the bar's own note.
 - A song's line has exactly eight beats, one per bar, and starts on a note (`song.test.ts`); a new song for a language
@@ -395,7 +404,8 @@ lines; 小星星, „Estrellita“, the alphabet song), both traditional tunes; 
 
 „Was rollt denn da?“ (K-07, always on): a shelf over the first row holds
 three of five things (marble, tennis ball, iron ball, apple, soap bubble; `ROLLER` in `track.ts`); tapping one flies it into
-the hopper and something else pops up in its place, a key or a tap on the wall takes them in turn. On a computer the keys
+the hopper and something else pops up in its place, a key or a tap on the wall takes them in turn – but only while
+nothing is on the run (see the top). On a computer the keys
 1, 2 and 3 hang under the shelf and let out the thing in that place (`ShelfKeys`). A sunny glow behind each place
 marks the three things as what to tap, and before the first one the `TapHint` marks the last thing, its hand on the free wall to its right (above, it left a phone's screen; below, it covered row 1's xylophone).
 Once the camera has followed the things down, a round yellow ⬆ button in the bottom left corner (or the up arrow key)
@@ -566,5 +576,6 @@ Rules:
   riding along uses `carry` and `Carrier`, a thing shrinking into the distance `scale`.
 - `bun run perf ketten-<run>` measures each run's top („Anfang“, „Mitte“) and its lower wall („Unten“, added 26 November
   2026 after the planet's stutter, which no stretch had caught); `bun run perf kugelbahn` still measures only the top
-  12 s of the wooden run. A heavy new section further down shows in „Unten“; look at its `--shots` too, since the
+  12 s of the wooden run, and `bun run perf kugelbahn-fuenf` five things let out from the shelf one after the other, in
+  German, so the song's end and its dance fall into it (1 December 2026: busy 76 → 63 % once the dance stayed in view). A heavy new section further down shows in „Unten“; look at its `--shots` too, since the
   camera has gone back up to the shelf by the end of it.

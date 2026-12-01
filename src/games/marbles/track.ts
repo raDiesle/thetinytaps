@@ -574,6 +574,50 @@ export function buildRoutes(stretch: Stretch): Routes {
   };
 }
 
+/** A part of the run that a passing thing sets off, as a key: a bar, drum, chime or cue by its number, a spot by its slot. */
+export function partKey(event: TrackEvent): string {
+  switch (event.kind) {
+    case "note":
+      return `note:${event.bar}`;
+    case "bump":
+      return `bump:${event.turn}`;
+    case "drum":
+      return `drum:${event.drum}`;
+    case "chime":
+      return `chime:${event.chime}`;
+    case "cue":
+      return `cue:${event.cue}`;
+    case "bell":
+    case "trampoline":
+    case "funnel":
+    case "wheel":
+      return `spot:${event.slot}`;
+    default:
+      return event.kind;
+  }
+}
+
+/**
+ * How high on the wall each part a passing thing sets off lies (`partKey` → the heights of its events on every way
+ * through the run), so the song's dance stirs only what the camera shows (`TrackLevel`'s `dance`).
+ */
+export function partHeights(routes: Routes): Map<string, number[]> {
+  const every = [
+    ...routes.sections.flatMap((sec) => (sec.kind === "fixed" ? [sec.route] : [])),
+    ...routes.pieces.flatMap((parts) => Object.values(parts)),
+    ...Object.values(routes.ways),
+  ];
+  // The basket (or a world's end standing in its place) is where a run ends, with no event of its own on the way.
+  const heights = new Map<string, number[]>([["basket", [BASKET.rimY]]]);
+  for (const route of every) {
+    for (const { s, event } of route.events) {
+      const key = partKey(event);
+      heights.set(key, [...(heights.get(key) ?? []), pointAt(route, s).pt.y]);
+    }
+  }
+  return heights;
+}
+
 /** Spot and downhill slope (dy/ds) at distance `d`. */
 export function pointAt(route: Route, d: number): { pt: Pt; slope: number } {
   const i = Math.min(indexAt(route, d), route.pts.length - 2);

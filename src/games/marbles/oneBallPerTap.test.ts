@@ -48,6 +48,16 @@ const LEVELS: [file: string, letsOut: string[]][] = [
   ["PegsLevel.tsx", ["drop"]],
 ];
 
+// A tap on the marble run's wall, or a key, lets out a thing only while nothing rolls (user request, 1 December 2026:
+// tapping the screen while a marble rolled let out more and more); only the things on the shelf, tapped or by their
+// number key, let out as many as the child likes.
+test("TrackLevel.tsx: a tap on the wall lets out a thing only while the run is empty", () => {
+  const src = readFileSync(join(import.meta.dir, "TrackLevel.tsx"), "utf8");
+  expect(helperBody(src, "open")).toMatch(/if \(marbles\.current\.length === 0\) take\(/);
+  expect(helperBody(src, "tapWall")).toContain("open()");
+  expect(helperBody(src, "tapWall")).not.toMatch(/\btake\(|\brelease\(/);
+});
+
 for (const [file, letsOut] of LEVELS) {
   test(`${file}: no ball is let out without a tap`, () => {
     const src = readFileSync(join(import.meta.dir, file), "utf8");

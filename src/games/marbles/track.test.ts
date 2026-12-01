@@ -5,12 +5,14 @@ import {
   BASKET_FULL,
   BASKET_IN,
   BASKET_SLOTS,
+  BARS,
   buildRoutes,
   DEFAULT_BUILD,
   GATE,
   HOPPER,
   JOIN,
   PIECES,
+  partHeights,
   pointAt,
   ROLLER,
   ROLLERS,
@@ -234,4 +236,32 @@ test("every world's stretch is its own", () => {
   const all = Object.values(STRETCHES);
   const shapes = all.map((st) => st.parts.map((p) => `${Math.round(p.pts[p.pts.length - 1].x)},${Math.round(p.pts[p.pts.length - 1].y)}`).join(" "));
   expect(new Set(shapes).size).toBe(all.length);
+});
+
+// The song's dance stirs only the parts the camera shows, found by where their events lie on the wall (`partHeights`):
+// a part it can't find would never dance, and one found far from where it is drawn would dance off the screen.
+test("the song's dance finds every part a thing sets off, at its height on the wall", () => {
+  for (const [name, stretch] of Object.entries(STRETCHES)) {
+    const heights = partHeights(buildRoutes(stretch));
+    const keys = [
+      ...BARS.map((_, i) => `note:${i}`),
+      ...SLOTS.map((_, i) => `spot:${i}`),
+      ...Array.from({ length: stretch.cues }, (_, i) => `cue:${i}`),
+      "seesaw",
+      "loop",
+      "gate",
+      "flap",
+      "basket",
+    ];
+    expect(
+      keys.filter((key) => !heights.get(key)?.length),
+      name,
+    ).toEqual([]);
+    const ys = [...heights.values()].flat();
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(TRACK_H);
+    // Row 1's first bar lies at the top, and the stretch's last cue far down the wall.
+    expect(Math.max(...(heights.get("note:0") ?? []))).toBeLessThan(200);
+    expect(Math.min(...(heights.get(`cue:${stretch.cues - 1}`) ?? []))).toBeGreaterThan(TRACK_H / 2);
+  }
 });
