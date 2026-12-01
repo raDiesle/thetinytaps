@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { dayKey } from "@/lib/days";
 import { useFigure } from "@/lib/common";
@@ -47,6 +47,8 @@ import {
   PLAN_VIEWS,
   type PlanView,
   REWARDS,
+  type SheetFrame,
+  SHEET_FRAMES,
   type Slot,
   SLOT_BY_ID,
   TASKS,
@@ -106,10 +108,6 @@ import {
   withSteps,
 } from "./plan";
 import { BIG_DAY, PaperArrow, PLAN_SCREEN, PlanSheet, useStepLabel } from "./PlanSheet";
-import { planOrientation } from "./PlanPrint";
-import { DEFAULT_PLANNER_SETTINGS } from "./planSettings";
-import { A4, orientationOf } from "./PrintPanel";
-import { DEFAULT_REWARDS_SETTINGS } from "./settings";
 
 /** A chart while it is made or changed: a board or a plan. */
 export type Draft = { type: "board"; board: Board } | { type: "plan"; plan: Plan };
@@ -162,11 +160,11 @@ export function defaultDraft(language: TargetLanguageId): Draft {
 const rewardOf = (draft: Draft): BoardReward | null => (draft.type === "board" ? draft.board.reward : (draft.plan.reward ?? null));
 
 /**
- * A draft in another span, in the wizard: the span's first Vorlage, keeping the child's name and photo, the colours,
+ * A draft in another span, in the wizard: the span's first Vorlage, keeping the child's name and photo, the colours and frame,
  * the reward and the Zähler – a board counts a star a field, so a plan made from one counts one a card.
  */
 export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId): Draft {
-  const { childName, theme, photo } = from.type === "board" ? from.board : from.plan;
+  const { childName, theme, frame, photo } = from.type === "board" ? from.board : from.plan;
   const reward = rewardOf(from);
   // The Tageszeiten and their signs go along: „Ganzer Tag“ stays the whole day in every span (user feedback, November 2026).
   const parts = from.type === "board" ? boardDayParts(from.board) : dayPartsOf(from.plan);
@@ -175,7 +173,7 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
     const template = PLAN_TEMPLATES.find((tpl) => tpl.view === span.id) ?? PLAN_TEMPLATES[0];
     // A Countdown counts nights, not stars: its card has no Zähler (the reward stays kept for a span that counts).
     const stars = span.id === "countdown" ? 0 : from.type === "plan" ? counterOf(from.plan) : 1;
-    const made = { ...planFromTemplate(template, language), childName, theme, photo };
+    const made = { ...planFromTemplate(template, language), childName, theme, frame, photo };
     // A week that counts stars is a reward chart's week: the same tasks every day, a row each (`WeekStars`), not the
     // Kita's Wochenplan, whose days differ.
     const week = span.id === "week" && stars > 0 ? rewardWeek(made) : made;
@@ -183,7 +181,7 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
     return { type: "plan", plan: { ...withCounter(inParts, stars), reward } };
   }
   const template = TEMPLATES.find((tpl) => tpl.kind === span.id) ?? TEMPLATES[0];
-  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, reward, photo };
+  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, reward, photo };
   return { type: "board", board: span.id === "collect" ? board : { ...withBoardDayParts(board, parts), signs } };
 }
 
@@ -244,6 +242,19 @@ const MONTH_LOOK_NAMES: Record<MonthLook, Localized> = {
 
 /** „Zeitraum“: what time the chart covers. */
 const SPAN: Localized = { de: "Zeitraum", en: "Time span", zh: "时间范围", hi: "समय-अवधि", es: "Periodo", ar: "المدة", ru: "Период" };
+const KIND_OF_CHART: Localized = {
+  de: "Art der Tafel",
+  en: "Kind of chart",
+  zh: "表的类型",
+  hi: "चार्ट का प्रकार",
+  es: "Tipo de tabla",
+  ar: "نوع اللوحة",
+  ru: "Вид таблицы",
+};
+/** The box of the chart's looks: colours and frame now, more later (ideas in area T). */
+const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
+const COLOURS: Localized = { de: "Farben", en: "Colours", zh: "颜色", hi: "रंग", es: "Colores", ar: "الألوان", ru: "Цвета" };
+const FRAME: Localized = { de: "Rahmen", en: "Frame", zh: "边框", hi: "फ़्रेम", es: "Marco", ar: "الإطار", ru: "Рамка" };
 
 /** A draft with another photo of the child, or none. */
 const withChartPhoto = (draft: Draft, photo: ChartPhoto | undefined): Draft =>
@@ -251,6 +262,10 @@ const withChartPhoto = (draft: Draft, photo: ChartPhoto | undefined): Draft =>
 
 /** The chart itself of a draft: what changes when anything on it changes (the draft around it is made anew on every render). */
 const chartOf = (draft: Draft): Board | Plan => (draft.type === "board" ? draft.board : draft.plan);
+
+/** The draft with some of the fields a board and a plan share changed (its colours, its frame). */
+const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "frame">>): Draft =>
+  draft.type === "board" ? { type: "board", board: { ...draft.board, ...change } } : { type: "plan", plan: { ...draft.plan, ...change } };
 
 /** The draft with its chart's signs changed alike, a plan's or a board's. */
 const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T): Draft =>
@@ -316,19 +331,20 @@ function useDraftHistory(draft: Draft, onChange: (draft: Draft) => void) {
 }
 
 /**
- * A chart as it will look, changed right on it – the same in the wizard and under „Gestalten“ (user decision,
- * November 2026: „exakt gleiche Seite für Assistent und Seite“). On top the quick choice of the three things the page
- * makes (Zeitplan, Belohnungstafel, Wie lange warten?: in the wizard it turns the draft into that one, under
- * „Gestalten“ `onKind` shows that kind's chart), then only what the sheet has no place to tap for: first the Zeitraum
- * (in the wizard any span, a new chart from its first template; on the page only views of the same kind, its cards
- * kept) with the colours, then the Tageszeiten and what moves where nothing counts – what a tap on the sheet changes
+ * A chart as it will look, changed right on it – the same in the wizard and under „Bearbeiten“ (user decision,
+ * November 2026: „exakt gleiche Seite für Assistent und Seite“). On top two boxes (user request, 1 December 2026): the
+ * chart's – the three things the page makes as its tabs (Zeitplan, Belohnungstafel, Wie lange warten?: in the wizard a
+ * tab turns the draft into that one, under „Bearbeiten“ `onKind` shows that kind's chart), and under them only what the
+ * sheet has no place to tap for: first the Zeitraum (in the wizard any span, a new chart from its first template; on the
+ * page only views of the same kind, its cards kept), then the Tageszeiten and what moves where nothing counts – and
+ * „Stil“, the colours and the frame – what a tap on the sheet changes
  * (stars, reward, cards, the day's parts) is never there twice (user feedback, November 2026). Below, the sheet itself
  * in edit mode: each card and the reward have ⚙️ and 🗑️ in their corners (`SheetAction`), a card − ＋ at its stars; a
  * tap on a card swaps it, sets its stars for a day, moves or removes it; ＋ adds one; a part's sign takes its line
  * away (the last one only its sign, which ☀️ / 🌙 bring back); the reward is swapped, removed (the stars stay) or its
  * goal set; a plan's heading is typed where it stands. `more` holds only what needs typing and has no place on the sheet
  * („Weitere Einstellungen“: own words, own emoji, weekdays) – a Countdown has none (user feedback, November 2026: what
- * the sheet changes is never asked a second time below it). `onRemove` deletes the chart from the edit bar.
+ * the sheet changes is never asked a second time below it). Deleting a chart is its tab's 🗑️ on the page, never here.
  */
 export function ChartEditor({
   draft,
@@ -336,7 +352,6 @@ export function ChartEditor({
   making,
   day = new Date(),
   more,
-  onRemove,
   onKind,
 }: {
   draft: Draft;
@@ -347,9 +362,7 @@ export function ChartEditor({
   day?: Date;
   /** „Weitere Einstellungen“, under the sheet. */
   more?: ReactNode;
-  /** Deletes the chart (after asking); missing in the wizard and for the only chart. */
-  onRemove?: () => void;
-  /** Under „Gestalten“: show the chart of another of the three kinds (the wizard turns the draft itself). */
+  /** Under „Bearbeiten“: show the chart of another of the three kinds (the wizard turns the draft itself). */
   onKind?: (kind: ChartKind) => void;
 }) {
   const t = useT();
@@ -357,8 +370,6 @@ export function ChartEditor({
   const box = useRef<HTMLDivElement>(null);
   const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
-  // „Bearbeiten“ or „Druckansicht“ (user request, 27 November 2026): the sheet with its places to tap, or as it prints.
-  const [printView, setPrintView] = useState(false);
   const today = new Date();
   const { canUndo, canRedo, back, forward } = useDraftHistory(draft, onChange);
   const setPlan = (next: Plan) => onChange({ type: "plan", plan: next });
@@ -387,7 +398,6 @@ export function ChartEditor({
   }, []);
 
   const onClick = (event: React.MouseEvent) => {
-    if (printView) return;
     const el = (event.target as Element).closest<HTMLElement>("[data-edit], [data-step]");
     if (!el) return;
     const { edit, part, day: dayId, task, step, cell, by, every, row, side, way } = el.dataset;
@@ -470,50 +480,295 @@ export function ChartEditor({
         ? { n: boardDayParts(draft.board), set: (n) => setBoard(withBoardDayParts(draft.board, n)) }
         : undefined;
 
-  // The Druckansicht's page: A4 turned as the print panel turns it by default (`orientationOf`, `planOrientation`).
-  const portrait =
-    draft.type === "board"
-      ? orientationOf(draft.board, DEFAULT_REWARDS_SETTINGS.print) === "portrait"
-      : planOrientation(draft.plan, DEFAULT_PLANNER_SETTINGS.print, day) === "portrait";
-  const paperAspect = portrait ? A4.short / A4.long : A4.long / A4.short;
-
   // Only what the chart has: without any option the band is left out.
   const hasOptions =
     (plan?.view === "day" && !counts) || (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!parts;
   return (
     <div className="rw-chart-editor">
-      {/* The three things the page makes, on top of the editor (user request, 26 November 2026: one calendar on the shelf for all three). */}
-      {(making || onKind) && (
-        <div
-          className="rw-chart-kinds"
-          role="group"
+      {/*
+        The chart's setup and its style, side by side above the sheet (user request, 1 December 2026): the three kinds as
+        big tabs on top of one box that holds what belongs to them – the Zeitraum and, right under it, the Tageszeiten and
+        the other options of that chart –, and beside it „Stil“, the colours and the frame, where later looks join.
+      */}
+      <div className="rw-setup">
+        <section
+          className="rw-box rw-box-chart"
           aria-label={t({
-            en: "Kind of chart",
-            de: "Art der Tafel",
-            zh: "表的类型",
-            hi: "चार्ट का प्रकार",
-            es: "Tipo de tabla",
-            ar: "نوع اللوحة",
-            ru: "Вид таблицы",
+            en: "Kind of chart and time span",
+            de: "Art der Tafel und Zeitraum",
+            zh: "表的类型和时间范围",
+            hi: "चार्ट का प्रकार और समय-अवधि",
+            es: "Tipo de tabla y periodo",
+            ar: "نوع اللوحة والمدة",
+            ru: "Вид таблицы и период",
           })}
         >
-          {CHART_KINDS.map((choice) => (
-            <button
-              key={choice.id}
-              type="button"
-              className="rw-chart-kind"
-              aria-pressed={choice.id === kind}
-              title={t(choice.label)}
-              onClick={() => pickKind(choice.id)}
+          {(making || onKind) && (
+            <div className="rw-chart-kinds" role="group" aria-label={t(KIND_OF_CHART)}>
+              {CHART_KINDS.map((choice) => (
+                <button
+                  key={choice.id}
+                  type="button"
+                  className="rw-chart-kind"
+                  aria-pressed={choice.id === kind}
+                  title={t(choice.label)}
+                  onClick={() => pickKind(choice.id)}
+                >
+                  <KindPic id={choice.id} />
+                  <span className="rw-chart-kind-name">{t(choice.label)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {(spans.length > 0 || hasOptions) && (
+            <div className="rw-box-body">
+              {spans.length > 0 && (
+                <div className="rw-spans" role="group" aria-label={t(SPAN)}>
+                  <span className="rw-band-label">{t(SPAN)}</span>
+                  {spans.map((span) => (
+                    <button
+                      key={span.id}
+                      type="button"
+                      className="rw-span"
+                      aria-pressed={span.id === spanOf(draft)}
+                      title={span.hint ? t(span.hint) : undefined}
+                      onClick={() => pickSpan(span)}
+                    >
+                      <SpanPic id={span.id} />
+                      <span className="rw-span-name">{t(span.label)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {hasOptions && (
+                <div className="rw-options">
+                  {/* The Tageszeiten first, right under the Zeitraum they belong to (user request, 1 December 2026). */}
+                  {parts && (
+                    <span className="rw-opt-group">
+                      <span className="rw-opt-name">
+                        {t({
+                          de: "Tageszeiten",
+                          en: "Times of day",
+                          zh: "时段",
+                          hi: "दिन के समय",
+                          es: "Momentos del día",
+                          ar: "أوقات اليوم",
+                          ru: "Время суток",
+                        })}
+                      </span>
+                      <Segments<`${DayParts}`>
+                        label={t({
+                          de: "Tageszeiten",
+                          en: "Times of day",
+                          zh: "时段",
+                          hi: "दिन के समय",
+                          es: "Momentos del día",
+                          ar: "أوقات اليوم",
+                          ru: "Время суток",
+                        })}
+                        selected={`${parts.n}`}
+                        items={DAY_PARTS_CHOICES.map((choice) => ({ id: `${choice.id}`, label: t(choice.label), pic: <PartsPic n={choice.id} /> }))}
+                        onPick={(id) => parts.set(Number(id) as DayParts)}
+                      />
+                    </span>
+                  )}
+                  {/* Only where nothing counts: with star fields the stars show what is done, and nothing moves. */}
+                  {plan?.view === "day" && !counts && (
+                    <span
+                      className="rw-opt-segments"
+                      role="group"
+                      aria-label={t({
+                        de: "Was wandert?",
+                        en: "What moves along?",
+                        zh: "移动的是什么？",
+                        hi: "क्या आगे बढ़ता है?",
+                        es: "¿Qué se mueve?",
+                        ar: "ما الذي يتحرّك؟",
+                        ru: "Что передвигается?",
+                      })}
+                    >
+                      {NOW_WAYS.map((way) => (
+                        <button
+                          key={way.emoji}
+                          type="button"
+                          aria-pressed={way.field === !!plan.nowField}
+                          title={t(way.print)}
+                          onClick={() => setPlan({ ...plan, nowField: way.field })}
+                        >
+                          <span className="rw-opt-pic" aria-hidden>
+                            {way.field ? way.emoji : <PaperArrow />}
+                          </span>
+                          {t(way.label)}
+                          <span className="rw-opt-print" aria-hidden>
+                            {way.field ? "✂️" : "🖨️"}
+                          </span>
+                        </button>
+                      ))}
+                    </span>
+                  )}
+                  {draft.type === "board" && draft.board.kind === "month" && (
+                    <>
+                      <span className="rw-opt-group">
+                        <span className="rw-opt-name">
+                          {t({ de: "Monat als", en: "Month as", zh: "月份显示为", hi: "महीना इस रूप में", es: "Mes como", ar: "الشهر على شكل", ru: "Месяц как" })}
+                        </span>
+                        <Segments<MonthSpan>
+                          label={t({
+                            de: "Zeitraum des Monats",
+                            en: "Span of the month",
+                            zh: "月份的范围",
+                            hi: "महीने की अवधि",
+                            es: "Periodo del mes",
+                            ar: "مدة الشهر",
+                            ru: "Период месяца",
+                          })}
+                          selected={draft.board.span ?? "weeks"}
+                          items={[
+                            {
+                              id: "weeks",
+                              label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
+                              pic: <LookPic id="weeks" />,
+                            },
+                            {
+                              id: "month",
+                              label: t({
+                                de: "Kalendermonat",
+                                en: "Calendar month",
+                                zh: "日历月",
+                                hi: "कैलेंडर का महीना",
+                                es: "Mes del calendario",
+                                ar: "شهر تقويمي",
+                                ru: "Календарный месяц",
+                              }),
+                              pic: <LookPic id="month" />,
+                            },
+                          ]}
+                          onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
+                        />
+                      </span>
+                      <span className="rw-opt-group">
+                        <span className="rw-opt-name">
+                          {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
+                        </span>
+                        <Segments<MonthLook>
+                          label={t({
+                            de: "Darstellung des Monats",
+                            en: "Display of the month",
+                            zh: "月份的显示方式",
+                            hi: "महीने की दिखावट",
+                            es: "Presentación del mes",
+                            ar: "عرض الشهر",
+                            ru: "Вид месяца",
+                          })}
+                          selected={draft.board.look ?? "calendar"}
+                          items={MONTH_LOOKS.map((id) => ({ id, label: t(MONTH_LOOK_NAMES[id]), pic: <LookPic id={id} /> }))}
+                          onPick={(look) => setBoard({ ...draft.board, look: look === "calendar" ? undefined : look })}
+                        />
+                      </span>
+                    </>
+                  )}
+                  {plan?.view === "week" && counts && (
+                    <span className="rw-opt-group">
+                      <span className="rw-opt-name">
+                        {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
+                      </span>
+                      <Segments<WeekLook>
+                        label={t({
+                          de: "Darstellung der Woche",
+                          en: "Display of the week",
+                          zh: "周的显示方式",
+                          hi: "हफ़्ते की दिखावट",
+                          es: "Presentación de la semana",
+                          ar: "عرض الأسبوع",
+                          ru: "Вид недели",
+                        })}
+                        selected={plan.weekLook ?? "compact"}
+                        items={[
+                          {
+                            id: "compact",
+                            label: t({
+                              de: "Eine Karte je Zeile",
+                              en: "One card per row",
+                              zh: "每行一张卡片",
+                              hi: "हर पंक्ति में एक कार्ड",
+                              es: "Una tarjeta por fila",
+                              ar: "بطاقة واحدة في كل صف",
+                              ru: "По одной карточке в строке",
+                            }),
+                            pic: <LookPic id="compact" />,
+                          },
+                          {
+                            id: "pictures",
+                            label: t({
+                              de: "Bild über jedem Kreis",
+                              en: "Picture above each circle",
+                              zh: "每个圆圈上方有图片",
+                              hi: "हर गोले के ऊपर तस्वीर",
+                              es: "Imagen sobre cada círculo",
+                              ar: "صورة فوق كل دائرة",
+                              ru: "Картинка над каждым кружком",
+                            }),
+                            pic: <LookPic id="pictures" />,
+                          },
+                        ]}
+                        onPick={(look) => setPlan({ ...plan, weekLook: look === "compact" ? undefined : look })}
+                      />
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+        <section className="rw-box rw-box-style" aria-label={t(STYLE)}>
+          <h3 className="rw-box-title">{t(STYLE)}</h3>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(COLOURS)}</span>
+            <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
+              {THEMES.map((theme) => {
+                const on = chartOf(draft).theme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    className="rw-swatch"
+                    aria-pressed={on}
+                    aria-label={t(theme.label)}
+                    title={t(theme.label)}
+                    style={{ background: theme.paper, borderColor: theme.ink, boxShadow: `inset 0 0 0 5px ${theme.main}` }}
+                    onClick={() => onChange(withChart(draft, { theme: theme.id }))}
+                  />
+                );
+              })}
+            </span>
+          </div>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(FRAME)}</span>
+            <span
+              className="rw-frames"
+              role="group"
+              aria-label={t(FRAME)}
+              style={{ "--rw-frame-main": (THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]).main } as CSSProperties}
             >
-              <KindPic id={choice.id} />
-              <span className="rw-chart-kind-name">{t(choice.label)}</span>
-            </button>
-          ))}
-        </div>
-      )}
+              {SHEET_FRAMES.map((frame) => (
+                <button
+                  key={frame.id}
+                  type="button"
+                  className="rw-frame"
+                  aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
+                  aria-label={t(frame.label)}
+                  title={`${t(FRAME)}: ${t(frame.label)}`}
+                  onClick={() => onChange(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
+                >
+                  <FramePic id={frame.id} />
+                </button>
+              ))}
+            </span>
+          </div>
+        </section>
+      </div>
+      {/* Over the sheet only ↶ ↷: printing is the page's „Drucken“, deleting a chart its tab's 🗑️ (user request, 1 December 2026). */}
       <div className="rw-edit-bar">
-        <ViewSwitch print={printView} onChange={setPrintView} />
         <span
           className="rw-history"
           role="group"
@@ -540,311 +795,7 @@ export function ChartEditor({
             onClick={forward}
           />
         </span>
-        <p className="rw-wysiwyg" hidden={printView}>
-          <span className="rw-wysiwyg-pic" aria-hidden>
-            ✏️
-          </span>
-          <span>
-            <strong>
-              {t({
-                de: "Direkt auf der Tafel ändern:",
-                en: "Change it right on the chart:",
-                zh: "直接在表上修改：",
-                hi: "सीधे चार्ट पर बदलें:",
-                es: "Cambie directamente en la tabla:",
-                ar: "عدّلوا مباشرة على اللوحة:",
-                ru: "Меняйте прямо в таблице:",
-              })}
-            </strong>{" "}
-            {t({
-              de: "Tippen Sie auf Karten, Sterne und Belohnung. So wie Sie die Tafel hier sehen, wird sie auch gedruckt.",
-              en: "Tap cards, stars and the reward. The chart prints just as you see it here.",
-              zh: "点按卡片、星星和奖励。您在这里看到的样子，就是打印出来的样子。",
-              hi: "कार्ड, सितारों और इनाम पर टैप करें। चार्ट जैसा यहाँ दिखता है, वैसा ही प्रिंट होता है।",
-              es: "Toque las tarjetas, las estrellas y el premio. La tabla se imprime tal como la ve aquí.",
-              ar: "انقروا على البطاقات والنجوم والمكافأة. تُطبع اللوحة تمامًا كما ترونها هنا.",
-              ru: "Нажимайте на карточки, звёзды и награду. Таблица напечатается такой, какой вы видите её здесь.",
-            })}
-          </span>
-        </p>
-        {onRemove && (
-          <button
-            type="button"
-            className="rw-remove-chart"
-            title={
-              draft.type === "board"
-                ? t({
-                    de: "Tafel löschen",
-                    en: "Delete chart",
-                    zh: "删除奖励表",
-                    hi: "चार्ट मिटाएँ",
-                    es: "Borrar tabla",
-                    ar: "حذف اللوحة",
-                    ru: "Удалить таблицу",
-                  })
-                : t({ de: "Plan löschen", en: "Delete plan", zh: "删除日程表", hi: "योजना मिटाएँ", es: "Borrar plan", ar: "حذف الخطة", ru: "Удалить план" })
-            }
-            onClick={() =>
-              window.confirm(
-                draft.type === "board"
-                  ? t({
-                      de: "Diese Tafel ganz löschen?",
-                      en: "Delete this chart completely?",
-                      zh: "彻底删除这张奖励表吗？",
-                      hi: "यह चार्ट पूरी तरह मिटाएँ?",
-                      es: "¿Borrar esta tabla por completo?",
-                      ar: "حذف هذه اللوحة نهائيًا؟",
-                      ru: "Удалить эту таблицу полностью?",
-                    })
-                  : t({
-                      de: "Diesen Plan ganz löschen?",
-                      en: "Delete this plan completely?",
-                      zh: "彻底删除这个日程表吗？",
-                      hi: "यह योजना पूरी तरह मिटाएँ?",
-                      es: "¿Borrar este plan por completo?",
-                      ar: "حذف هذه الخطة نهائيًا؟",
-                      ru: "Удалить этот план полностью?",
-                    }),
-              ) && onRemove()
-            }
-          >
-            <span aria-hidden>🗑️</span>{" "}
-            {draft.type === "board"
-              ? t({ de: "Tafel löschen", en: "Delete chart", zh: "删除奖励表", hi: "चार्ट मिटाएँ", es: "Borrar tabla", ar: "حذف اللوحة", ru: "Удалить таблицу" })
-              : t({ de: "Plan löschen", en: "Delete plan", zh: "删除日程表", hi: "योजना मिटाएँ", es: "Borrar plan", ar: "حذف الخطة", ru: "Удалить план" })}
-          </button>
-        )}
       </div>
-
-      {/* The first step, right under the edit bar (user request, 26 November 2026): the Zeitraum on the left, the colours on the right. */}
-      <div className="rw-span-row">
-        {spans.length > 0 && (
-          <div className="rw-spans" role="group" aria-label={t(SPAN)}>
-            <span className="rw-band-label">{t(SPAN)}</span>
-            {spans.map((span) => (
-              <button
-                key={span.id}
-                type="button"
-                className="rw-span"
-                aria-pressed={span.id === spanOf(draft)}
-                title={span.hint ? t(span.hint) : undefined}
-                onClick={() => pickSpan(span)}
-              >
-                <SpanPic id={span.id} />
-                <span className="rw-span-name">{t(span.label)}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        <span
-          className="rw-swatches"
-          role="group"
-          aria-label={t({ de: "Farben", en: "Colours", zh: "颜色", hi: "रंग", es: "Colores", ar: "الألوان", ru: "Цвета" })}
-        >
-          {THEMES.map((theme) => {
-            const on = (draft.type === "board" ? draft.board.theme : draft.plan.theme) === theme.id;
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                className="rw-swatch"
-                aria-pressed={on}
-                aria-label={t(theme.label)}
-                title={t(theme.label)}
-                style={{ background: theme.paper, borderColor: theme.ink, boxShadow: `inset 0 0 0 5px ${theme.main}` }}
-                onClick={() =>
-                  onChange(
-                    draft.type === "board"
-                      ? { type: "board", board: { ...draft.board, theme: theme.id } }
-                      : { type: "plan", plan: { ...draft.plan, theme: theme.id } },
-                  )
-                }
-              />
-            );
-          })}
-        </span>
-      </div>
-      {hasOptions && (
-        <section
-          className="rw-options-band"
-          aria-label={t({
-            de: "Art der Tafel und Einstellungen",
-            en: "Kind of chart and settings",
-            zh: "表的类型和设置",
-            hi: "चार्ट का प्रकार और सेटिंग",
-            es: "Tipo de tabla y ajustes",
-            ar: "نوع اللوحة والإعدادات",
-            ru: "Вид таблицы и настройки",
-          })}
-        >
-          <div className="rw-options">
-            {/* Only where nothing counts: with star fields the stars show what is done, and nothing moves. */}
-            {plan?.view === "day" && !counts && (
-              <span
-                className="rw-opt-segments"
-                role="group"
-                aria-label={t({
-                  de: "Was wandert?",
-                  en: "What moves along?",
-                  zh: "移动的是什么？",
-                  hi: "क्या आगे बढ़ता है?",
-                  es: "¿Qué se mueve?",
-                  ar: "ما الذي يتحرّك؟",
-                  ru: "Что передвигается?",
-                })}
-              >
-                {NOW_WAYS.map((way) => (
-                  <button
-                    key={way.emoji}
-                    type="button"
-                    aria-pressed={way.field === !!plan.nowField}
-                    title={t(way.print)}
-                    onClick={() => setPlan({ ...plan, nowField: way.field })}
-                  >
-                    <span className="rw-opt-pic" aria-hidden>
-                      {way.field ? way.emoji : <PaperArrow />}
-                    </span>
-                    {t(way.label)}
-                    <span className="rw-opt-print" aria-hidden>
-                      {way.field ? "✂️" : "🖨️"}
-                    </span>
-                  </button>
-                ))}
-              </span>
-            )}
-            {draft.type === "board" && draft.board.kind === "month" && (
-              <>
-                <span className="rw-opt-group">
-                  <span className="rw-opt-name">
-                    {t({ de: "Monat als", en: "Month as", zh: "月份显示为", hi: "महीना इस रूप में", es: "Mes como", ar: "الشهر على شكل", ru: "Месяц как" })}
-                  </span>
-                  <Segments<MonthSpan>
-                    label={t({
-                      de: "Zeitraum des Monats",
-                      en: "Span of the month",
-                      zh: "月份的范围",
-                      hi: "महीने की अवधि",
-                      es: "Periodo del mes",
-                      ar: "مدة الشهر",
-                      ru: "Период месяца",
-                    })}
-                    selected={draft.board.span ?? "weeks"}
-                    items={[
-                      {
-                        id: "weeks",
-                        label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
-                        pic: <LookPic id="weeks" />,
-                      },
-                      {
-                        id: "month",
-                        label: t({
-                          de: "Kalendermonat",
-                          en: "Calendar month",
-                          zh: "日历月",
-                          hi: "कैलेंडर का महीना",
-                          es: "Mes del calendario",
-                          ar: "شهر تقويمي",
-                          ru: "Календарный месяц",
-                        }),
-                        pic: <LookPic id="month" />,
-                      },
-                    ]}
-                    onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
-                  />
-                </span>
-                <span className="rw-opt-group">
-                  <span className="rw-opt-name">
-                    {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
-                  </span>
-                  <Segments<MonthLook>
-                    label={t({
-                      de: "Darstellung des Monats",
-                      en: "Display of the month",
-                      zh: "月份的显示方式",
-                      hi: "महीने की दिखावट",
-                      es: "Presentación del mes",
-                      ar: "عرض الشهر",
-                      ru: "Вид месяца",
-                    })}
-                    selected={draft.board.look ?? "calendar"}
-                    items={MONTH_LOOKS.map((id) => ({ id, label: t(MONTH_LOOK_NAMES[id]), pic: <LookPic id={id} /> }))}
-                    onPick={(look) => setBoard({ ...draft.board, look: look === "calendar" ? undefined : look })}
-                  />
-                </span>
-              </>
-            )}
-            {plan?.view === "week" && counts && (
-              <span className="rw-opt-group">
-                <span className="rw-opt-name">
-                  {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
-                </span>
-                <Segments<WeekLook>
-                  label={t({
-                    de: "Darstellung der Woche",
-                    en: "Display of the week",
-                    zh: "周的显示方式",
-                    hi: "हफ़्ते की दिखावट",
-                    es: "Presentación de la semana",
-                    ar: "عرض الأسبوع",
-                    ru: "Вид недели",
-                  })}
-                  selected={plan.weekLook ?? "compact"}
-                  items={[
-                    {
-                      id: "compact",
-                      label: t({
-                        de: "Eine Karte je Zeile",
-                        en: "One card per row",
-                        zh: "每行一张卡片",
-                        hi: "हर पंक्ति में एक कार्ड",
-                        es: "Una tarjeta por fila",
-                        ar: "بطاقة واحدة في كل صف",
-                        ru: "По одной карточке в строке",
-                      }),
-                      pic: <LookPic id="compact" />,
-                    },
-                    {
-                      id: "pictures",
-                      label: t({
-                        de: "Bild über jedem Kreis",
-                        en: "Picture above each circle",
-                        zh: "每个圆圈上方有图片",
-                        hi: "हर गोले के ऊपर तस्वीर",
-                        es: "Imagen sobre cada círculo",
-                        ar: "صورة فوق كل دائرة",
-                        ru: "Картинка над каждым кружком",
-                      }),
-                      pic: <LookPic id="pictures" />,
-                    },
-                  ]}
-                  onPick={(look) => setPlan({ ...plan, weekLook: look === "compact" ? undefined : look })}
-                />
-              </span>
-            )}
-            {parts && (
-              <span className="rw-opt-group">
-                <span className="rw-opt-name">
-                  {t({ de: "Tageszeiten", en: "Times of day", zh: "时段", hi: "दिन के समय", es: "Momentos del día", ar: "أوقات اليوم", ru: "Время суток" })}
-                </span>
-                <Segments<`${DayParts}`>
-                  label={t({
-                    de: "Tageszeiten",
-                    en: "Times of day",
-                    zh: "时段",
-                    hi: "दिन के समय",
-                    es: "Momentos del día",
-                    ar: "أوقات اليوم",
-                    ru: "Время суток",
-                  })}
-                  selected={`${parts.n}`}
-                  items={DAY_PARTS_CHOICES.map((choice) => ({ id: `${choice.id}`, label: t(choice.label), pic: <PartsPic n={choice.id} /> }))}
-                  onPick={(id) => parts.set(Number(id) as DayParts)}
-                />
-              </span>
-            )}
-          </div>
-        </section>
-      )}
       {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
       <div className="rw-main">
         <div className="rw-screen">
@@ -852,16 +803,16 @@ export function ChartEditor({
           {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
           <div
             ref={box}
-            className={`rw-screen-box ${printView ? "rw-print-view" : "rw-edit-box"}`}
+            className="rw-screen-box rw-edit-box"
             onClick={onClick}
             onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
           >
             {/*
               No stars in the circles while the chart is made, examples and real ones alike (user request, 27 November
               2026): a star is stuck on or coloured in, never part of what is printed – the sheet shows what the paper
-              will. The Druckansicht shows the sheet on an A4 page as it prints, with nothing to tap.
+              will.
             */}
-            <div className={printView ? `rw-print-paper${portrait ? " portrait" : ""}` : "rw-edit-sheet"}>
+            <div className="rw-edit-sheet">
               {draft.type === "plan" ? (
                 <PlanSheet
                   plan={draft.plan}
@@ -869,9 +820,9 @@ export function ChartEditor({
                   linked={NO_LINKED}
                   today={today}
                   day={day}
-                  look={printView ? PRINT_VIEW : PLAN_SCREEN}
-                  aspect={printView ? paperAspect : aspect}
-                  edit={!printView}
+                  look={PLAN_SCREEN}
+                  aspect={aspect}
+                  edit
                   onTitle={(title) => setPlan({ ...draft.plan, title })}
                 />
               ) : (
@@ -881,9 +832,9 @@ export function ChartEditor({
                   linked={NO_LINKED}
                   today={today}
                   day={day}
-                  look={printView ? { ...PRINT_VIEW, colorIn: false } : SCREEN_LOOK}
-                  aspect={printView ? paperAspect : aspect}
-                  edit={!printView}
+                  look={SCREEN_LOOK}
+                  aspect={aspect}
+                  edit
                   onTitle={(title) => setBoard({ ...draft.board, title })}
                 />
               )}
@@ -985,63 +936,6 @@ export function ChartEditor({
  * ↶ or ↷ with its word. With nothing to undo it is hidden but keeps its place, so the other doesn't jump (a button that
  * can do nothing is never shown greyed).
  */
-/** The sheet as it prints, in colour, without the editor's ⚙️, 🗑️, ＋ and − (the Druckansicht). */
-const PRINT_VIEW = { print: true, color: true } as const;
-
-/**
- * Bearbeiten or Druckansicht, first in the edit bar and always there (user request, 27 November 2026): the grown-up
- * sees at any time what the paper will show, and goes back to changing it with one tap.
- */
-function ViewSwitch({ print, onChange }: { print: boolean; onChange: (print: boolean) => void }) {
-  const t = useT();
-  const views = [
-    {
-      print: false,
-      sign: "✏️",
-      label: t({ en: "Edit", de: "Bearbeiten", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" }),
-      tip: t({
-        en: "Change the chart right on the sheet",
-        de: "Die Tafel direkt auf dem Blatt ändern",
-        zh: "直接在表上修改",
-        hi: "चार्ट को सीधे पन्ने पर बदलें",
-        es: "Cambiar el cuadro directamente en la hoja",
-        ar: "غيّروا اللوحة مباشرة على الورقة",
-        ru: "Менять таблицу прямо на листе",
-      }),
-    },
-    {
-      print: true,
-      sign: "🖨️",
-      label: t({ en: "Print view", de: "Druckansicht", zh: "打印预览", hi: "प्रिंट झलक", es: "Vista de impresión", ar: "معاينة الطباعة", ru: "Вид для печати" }),
-      tip: t({
-        en: "See the page as it is printed",
-        de: "Die Seite so sehen, wie sie gedruckt wird",
-        zh: "查看打印出来的样子",
-        hi: "पन्ना वैसा देखें जैसा वह छपेगा",
-        es: "Ver la página tal como se imprime",
-        ar: "شاهدوا الصفحة كما تُطبع",
-        ru: "Посмотреть страницу такой, какой она будет напечатана",
-      }),
-    },
-  ];
-  return (
-    <span className="rw-view-switch" role="group">
-      {views.map((view) => (
-        <button
-          key={view.label}
-          type="button"
-          className="rw-view-switch-button"
-          aria-pressed={print === view.print}
-          title={view.tip}
-          onClick={() => onChange(view.print)}
-        >
-          <span aria-hidden>{view.sign}</span> {view.label}
-        </button>
-      ))}
-    </span>
-  );
-}
-
 function UndoButton({ sign, label, on, onClick }: { sign: string; label: string; on: boolean; onClick: () => void }) {
   return (
     <button type="button" className={`rw-history-button${on ? "" : " off"}`} tabIndex={on ? 0 : -1} aria-hidden={!on} title={label} onClick={onClick}>
@@ -1136,6 +1030,29 @@ function KindPic({ id }: { id: ChartKind }) {
           <path d="M38 10.5V25 M38 10.5c-1.5-4-6-4-4.5-1 M38 10.5c1.5-4 6-4 4.5-1" fill="none" />
         </>
       )}
+    </svg>
+  );
+}
+
+/** A frame's small picture: a sheet with that border, in the ink and the main colour of the chosen colours. */
+function FramePic({ id }: { id: SheetFrame }) {
+  const sheet = { x: 4, y: 3, width: 32, height: 24, rx: 4, fill: "#fff" };
+  return (
+    <svg className="rw-frame-pic" viewBox="0 0 40 30" aria-hidden>
+      {id === "line" && <rect {...sheet} stroke="currentColor" strokeWidth={1.6} />}
+      {id === "double" && (
+        <>
+          <rect {...sheet} stroke="currentColor" strokeWidth={1.2} />
+          <rect x={6.6} y={5.6} width={26.8} height={18.8} rx={2.6} fill="none" stroke="currentColor" strokeWidth={1.2} />
+        </>
+      )}
+      {id === "dashed" && <rect {...sheet} stroke="currentColor" strokeWidth={1.6} strokeDasharray="4 2.6" />}
+      {id === "dots" && <rect {...sheet} stroke="currentColor" strokeWidth={2.2} strokeDasharray="0 3.4" strokeLinecap="round" />}
+      {id === "wide" && <rect x={5.5} y={4.5} width={29} height={21} rx={3.5} fill="#fff" stroke="var(--rw-frame-main, #f6c453)" strokeWidth={3.4} />}
+      {id === "none" && <rect {...sheet} stroke="currentColor" strokeWidth={0.8} strokeDasharray="1 2" opacity={0.35} />}
+      <rect x={11} y={10} width={18} height={2.6} rx={1} fill="currentColor" opacity={0.55} />
+      <rect x={11} y={15.5} width={7} height={6} rx={1} fill="currentColor" opacity={0.25} />
+      <rect x={22} y={15.5} width={7} height={6} rx={1} fill="currentColor" opacity={0.25} />
     </svg>
   );
 }

@@ -422,8 +422,35 @@ export const POSTER_SCENE_QUEUE: QueuedPicture[] = THEMES.flatMap((theme) =>
       aspect: shape.aspect,
       size: shape.size,
       after:
-        "Look at it on a poster in Druckansicht → Fotoposter with „Hintergrund: Bilderbuch“ in this theme, standing and lying: the chart must cover only the calm middle.",
+        "Look at it on a poster under „Drucken“ → Fotoposter with „Hintergrund: Bilderbuch“ in this theme, standing and lying: the chart must cover only the calm middle.",
       date: "2026-12-01",
     },
   ]),
 ).filter((p) => !picture(p.id));
+
+/**
+ * The example photo of a child that stands where a chart being made has none (user request, 1 December 2026: an
+ * example picture of a real-looking boy's or girl's face top left, `ChildPhoto`'s `ExamplePortrait`, by „Wer spielt?“),
+ * pale and marked „wird nicht gedruckt“ – never on paper. Until it is made a drawn head stands there. A made child, no
+ * real one: the prompt asks for a generic, friendly face, and the picture never leaves the editor.
+ */
+export const EXAMPLE_PHOTO_QUEUE: QueuedPicture[] = (
+  [
+    { id: "beispiel-kind-junge", who: "a cheerful little boy of about three years with short light-brown hair" },
+    { id: "beispiel-kind-maedchen", who: "a cheerful little girl of about three years with shoulder-length dark-blonde hair in two small pigtails" },
+  ] as const
+)
+  .map((child) => ({
+    id: child.id,
+    file: `${DIR}/${child.id}.webp`,
+    use: `Belohnungstafel & Zeitplan: Beispielfoto des Kindes oben links, solange kein eigenes gewählt ist (${child.id.endsWith("junge") ? "Junge" : "Mädchen"})`,
+    prompt: `A natural, realistic photo portrait of ${child.who}, head and shoulders, looking into the camera with a warm smile, in a plain colourful T-shirt. Soft daylight at home, a calm softly blurred light background. Framed like a family snapshot, the face in the upper middle with room around the head. Not a real or famous person, no text, no letters, no logo, no frame, no border.`,
+    style: "",
+    aspect: "4:5",
+    size: "480x600",
+    after:
+      "Look at it on /belohnungstafel/ under „Bearbeiten“ on a chart without a photo, with „Wer spielt?“ on the boy and on the girl: the face must sit whole in the pale print top left, not cut by the slip „Beispiel – wird nicht gedruckt“ across its foot.",
+    date: "2026-12-01",
+  }))
+  // A made picture leaves the queue by itself.
+  .filter((p) => !picture(p.id));

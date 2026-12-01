@@ -302,6 +302,12 @@ export const REWARDS: CatalogReward[] = [
   },
 ];
 
+/**
+ * The reward a chart without one shows as its placeholder while it is made (user request, 1 December 2026): the first
+ * of the catalogue, pale and marked „wird nicht gedruckt“ – never saved on the chart and never on paper.
+ */
+export const EXAMPLE_REWARD: { emoji: string; catalog: string } = { emoji: REWARDS[0].emoji, catalog: REWARDS[0].id };
+
 /** What fills a field: an emoji on screen and on colour prints, an outline to colour in where there is one. */
 export interface CatalogMark {
   id: string;
@@ -393,6 +399,28 @@ export const THEMES: Theme[] = [
     ink: "#3d2f8f",
   },
 ];
+
+/**
+ * The sheet's frame, the second choice of the editor's „Stil“ beside the colours (user request, 1 December 2026): the
+ * line round the whole sheet, on screen and on every print alike (`rw-frame-*` in rewards.css). Missing: `"line"`.
+ */
+export type SheetFrame = "line" | "double" | "dashed" | "dots" | "wide" | "none";
+
+/** The frames in the order „Stil“ offers them; the first is the default. */
+export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
+  { id: "line", label: { en: "Line", de: "Linie", zh: "细线", hi: "रेखा", es: "Línea", ar: "خط", ru: "Линия" } },
+  { id: "double", label: { en: "Double", de: "Doppelt", zh: "双线", hi: "दोहरी", es: "Doble", ar: "مزدوج", ru: "Двойная" } },
+  { id: "dashed", label: { en: "Dashed", de: "Gestrichelt", zh: "虚线", hi: "डैश वाली", es: "Discontinua", ar: "متقطّع", ru: "Пунктир" } },
+  { id: "dots", label: { en: "Dotted", de: "Gepunktet", zh: "点线", hi: "बिंदुदार", es: "De puntos", ar: "منقّط", ru: "Точки" } },
+  {
+    id: "wide",
+    label: { en: "Wide, in colour", de: "Breit in Farbe", zh: "宽彩色边", hi: "चौड़ी रंगीन", es: "Ancho de color", ar: "عريض ملوّن", ru: "Широкая цветная" },
+  },
+  { id: "none", label: { en: "No frame", de: "Ohne Rahmen", zh: "无边框", hi: "बिना फ़्रेम", es: "Sin marco", ar: "بلا إطار", ru: "Без рамки" } },
+];
+
+/** The class of a sheet's frame: nothing for the default line, so older charts and prints stay as they were. */
+export const frameClass = (frame: SheetFrame | undefined): string => (frame && frame !== "line" ? ` rw-frame-${frame}` : "");
 
 /** The kinds of board, which are also the views of one board: day, week and month share its stars. */
 export type BoardKind = "day" | "week" | "month" | "collect";
@@ -901,7 +929,7 @@ export interface NowWay {
   label: Localized;
   /** What it costs to print, in a few words inside its button in the wizard (`🖨️` or `✂️` before it). */
   print: Localized;
-  /** What it means for the paper at home, in a line or two for grown-ups (under Gestalten). */
+  /** What it means for the paper at home, in a line or two for grown-ups (under Bearbeiten). */
   note: Localized;
 }
 

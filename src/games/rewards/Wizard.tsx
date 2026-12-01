@@ -16,7 +16,7 @@ const ready = (draft: Draft) =>
 
 /**
  * „＋ Neu“, for a Belohnungstafel and a Zeitplan alike: the very chart that will be made, changed right on it with the
- * same `ChartEditor` as „Gestalten“ on the page (user decision, November 2026), so the wizard and the page look and work
+ * same `ChartEditor` as „Bearbeiten“ on the page (user decision, November 2026), so the wizard and the page look and work
  * the same. It starts on „Mein Tag“ – its cards in one line, a star a card and no reward (`defaultDraft`) –
  * and its Zeitraum makes it a week, a month, an Erst – Dann or a path to collect on, the quick choice on top a Zeitplan,
  * a Belohnungstafel or a Countdown. „✓ Anlegen“ makes it. Opened on a kind it starts on that kind's first chart.

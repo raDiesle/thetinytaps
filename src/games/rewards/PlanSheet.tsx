@@ -5,12 +5,26 @@ import { useFigure } from "@/lib/common";
 import { tapState } from "@/lib/tapTargets";
 import { AUTO_TITLES, cellKey, isTemplateTitle, type LinkedDays, weekday } from "./board";
 import { useRewardLabel } from "./BoardSheet";
-import { DAY_NAMES, MARK_BY_ID, MARKS, type NightLook, nightLookOf, PLAN_TEMPLATES, SLOT_BY_ID, type Slot, STEP_BY_ID, THEME_BY_ID, THEMES } from "./catalog";
+import {
+  DAY_NAMES,
+  EXAMPLE_REWARD,
+  frameClass,
+  MARK_BY_ID,
+  MARKS,
+  type NightLook,
+  nightLookOf,
+  PLAN_TEMPLATES,
+  SLOT_BY_ID,
+  type Slot,
+  STEP_BY_ID,
+  THEME_BY_ID,
+  THEMES,
+} from "./catalog";
 import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
 import { ItemPic, MarkPic, NightPic, SheetStrip } from "./pictures";
-import { ChildPhoto, photoHead, photoInCorner } from "./ChildPhoto";
+import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
-import { ADD_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
+import { ADD_REWARD, GhostNote, NOT_PRINTED_TIP, PlusSign, RewardActions, SheetAction } from "./SheetAction";
 import {
   bigDayCome,
   bigDayStep,
@@ -130,7 +144,7 @@ const STAR_CARD = 0.8;
  * up to four on a page) or the week in seven columns with moons for the nights until each day. Where the cards count
  * stars (a Zähler above 0, `counting`), each card has its row of star fields and the arrow is left out – the stars show
  * what is done –, and the reward stands at the sheet's end with how many stars are there. With `edit` (the wizard and
- * „Gestalten“) the same sheet shows where to add a card (＋), ⚙️ and 🗑️ on each card, the reward and a part's sign, − ＋
+ * „Bearbeiten“) the same sheet shows where to add a card (＋), ⚙️ and 🗑️ on each card, the reward and a part's sign, − ＋
  * at a card's stars, or where to set a reward, and its cards and reward are taps of `ChartEditor`. Pure markup – PlanScreen and ChartEditor add the taps through
  * `data-step` and `data-edit` – sized in container units like BoardSheet.
  */
@@ -178,13 +192,15 @@ export function PlanSheet({
   const props: StepsProps = { plan, ticks: shown, linked, today, day, look, fresh, counts: counting(plan), edit: editing };
 
   // The child's photo (user request, November 2026): in a corner of the head, which grows to hold it, or beside the heading.
-  const head = photoHead(plan.photo);
-  const corner = photoInCorner(plan.photo);
+  // While it is made without a photo, an example stands in the top left corner and the head makes room for it.
+  const framed = framedPhoto(plan.photo, editing);
+  const head = photoHead(framed);
+  const corner = photoInCorner(framed);
   const photo = <ChildPhoto photo={plan.photo} editing={editing} />;
 
   return (
     <div
-      className={`rw-sheet pl-sheet pl-view-${plan.view}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
+      className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
       style={style}
     >
       {look.print && look.color && <SheetStrip theme={theme} />}
@@ -200,9 +216,6 @@ export function PlanSheet({
           photo={corner ? undefined : photo}
         />
         {sub && <span className="rw-blank">{sub}</span>}
-        {/* No reward by default, and none takes room on the sheet (user feedback, November 2026): while it is made a
-            small „＋ Belohnung“ in the heading's corner adds one. */}
-        {editing && props.counts && plan.view !== "countdown" && !plan.reward && <AddReward />}
       </header>
       <div className="rw-body">
         {plan.view === "countdown" ? (
@@ -214,7 +227,9 @@ export function PlanSheet({
         ) : (
           <DaySteps {...props} aspect={aspect} />
         )}
-        {props.counts && plan.view !== "countdown" && plan.reward && <PlanGoal {...props} />}
+        {/* No reward by default, and none on paper (user feedback, November 2026); while it is made an example stands
+            in its place, pale and marked „wird nicht gedruckt“ (user request, 1 December 2026). */}
+        {props.counts && plan.view !== "countdown" && (plan.reward || editing) && <PlanGoal {...props} />}
       </div>
     </div>
   );
@@ -468,18 +483,26 @@ const DELETE_ASK: Localized = {
 /**
  * The reward at the end of a plan that counts stars: its picture and its name – no count of stars under it (user
  * feedback, November 2026: on paper it is in the way, and the fields show the stars anyway). While the plan is made it
- * is a tap to change it, with ⚙️ and 🗑️ in its corners, and where it has none a dashed „＋ Belohnung“ to add one –
- * without it the stars stay, only the picture goes.
+ * is a tap to change it; where it has none an example stands there, pale and marked „wird nicht gedruckt“
+ * (`GhostNote`, user request, 1 December 2026) – on paper nothing.
  */
 function PlanGoal({ plan, ticks, linked, day, look, edit }: StepsProps) {
+  const t = useT();
   const rewardLabel = useRewardLabel();
   const { count, goal } = planProgress(plan, ticks, linked, day);
-  const reward = plan.reward;
+  // Without a reward, while it is made: the example in its place (`EXAMPLE_REWARD`), pale, never on paper.
+  const ghost = !plan.reward;
+  const reward = plan.reward ?? (edit ? EXAMPLE_REWARD : null);
   if (!reward) return null;
   const label = rewardLabel(reward);
   return (
-    <div className={`pl-goal${!look.print && count >= goal ? " reached" : ""}`} data-edit={edit ? "reward" : undefined} title={label}>
+    <div
+      className={`pl-goal${!look.print && count >= goal && !ghost ? " reached" : ""}${ghost ? " rw-ghost" : ""}`}
+      data-edit={edit ? "reward" : undefined}
+      title={ghost ? `${t(ADD_REWARD)} – ${t(NOT_PRINTED_TIP)}` : label}
+    >
       {edit && <RewardActions />}
+      {ghost && <GhostNote />}
       <span className="pl-goal-pic" aria-hidden>
         <ItemPic item={reward} kind="reward" lines={look.print && !look.color} />
       </span>
@@ -500,13 +523,13 @@ function NoSteps() {
   return (
     <p className="pl-empty">
       {t({
-        de: "Noch keine Schritte – unter „Gestalten“ hinzufügen.",
-        en: "No steps yet – add some under “Design”.",
-        zh: "还没有步骤——请在“设计”里添加。",
-        hi: "अभी कोई क़दम नहीं – „डिज़ाइन“ में जोड़ें।",
-        es: "Aún no hay pasos: añádalos en «Diseñar».",
-        ar: "لا توجد خطوات بعد – أضيفوها في «تصميم».",
-        ru: "Пока нет шагов – добавьте их в разделе «Оформление».",
+        de: "Noch keine Schritte – unter „Bearbeiten“ hinzufügen.",
+        en: "No steps yet – add some under “Edit”.",
+        zh: "还没有步骤——请在“编辑”里添加。",
+        hi: "अभी कोई क़दम नहीं – „बदलें“ में जोड़ें।",
+        es: "Aún no hay pasos: añádalos en «Editar».",
+        ar: "لا توجد خطوات بعد – أضيفوها في «تعديل».",
+        ru: "Пока нет шагов – добавьте их в разделе «Редактировать».",
       })}
     </p>
   );
@@ -734,16 +757,6 @@ function InsertCard({ cell, axis, first, every }: { cell: string; axis: "row" | 
   );
 }
 
-/** While a plan that counts is made and has no reward: a small „＋ 🎁 Belohnung“ in the heading's corner, taking no room of the sheet. */
-function AddReward() {
-  const t = useT();
-  return (
-    <span className="pl-reward-add" data-edit="reward" role="button" tabIndex={0} title={t(ADD_REWARD)}>
-      <PlusSign /> <span aria-hidden>🎁</span> {t({ de: "Belohnung", en: "Reward", zh: "奖励", hi: "इनाम", es: "Premio", ar: "المكافأة", ru: "Награда" })}
-    </span>
-  );
-}
-
 /**
  * The marker of a Jetzt – Dann on screen: an arrow cut out of red card, a strip of tape on its tail, as a grown-up would
  * cut one at home (user feedback, November 2026) – it points up at the card to do from below it. Its edges are a little
@@ -789,7 +802,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   const signs = named && (edit || !!signSetOf(plan.signs));
   const box = field ? dayBox(props, steps, done, open) : null;
   // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column, the reward and the signs; each part a row of it.
-  const width = (lead ? 0.62 : 1) * (counts && plan.reward ? 0.82 : 1) * (signs ? 0.9 : 1);
+  const width = (lead ? 0.62 : 1) * (counts && (plan.reward || edit) ? 0.82 : 1) * (signs ? 0.9 : 1);
   const card = (step: PlanStep, line: PlanStep[]) => (
     <StepCard
       day={day}

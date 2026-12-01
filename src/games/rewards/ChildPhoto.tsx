@@ -1,8 +1,10 @@
 import { type CSSProperties, useEffect, useState } from "react";
+import { type Figure, useFigure } from "@/lib/common";
 import { type Texts, useT } from "@/lib/language";
-import { type ChartPhoto, frameRatio, type PhotoPlace, photoPlaceOf } from "./chartPhoto";
+import { type ChartPhoto, DEFAULT_PHOTO_PLACE, frameRatio, type PhotoPlace, photoPlaceOf } from "./chartPhoto";
 import { photoUrl } from "./photoStore";
-import { PlusSign, SheetAction } from "./SheetAction";
+import { picture } from "./pictures";
+import { GhostNote, NOT_PRINTED_TIP, SheetAction } from "./SheetAction";
 
 /** „Foto des Kindes“: the photo's name, its window's heading and what a screen reader says of it. */
 export const PHOTO_NAME: Texts = {
@@ -92,33 +94,27 @@ export function photoHead(photo: ChartPhoto | undefined): { className: string; s
 }
 
 /**
+ * The photo the head is laid out for: the chart's own, or – while the chart is made and has none – the example's in
+ * the top left corner (user request, 1 December 2026), so the head keeps the room a photo would take.
+ */
+export const framedPhoto = (photo: ChartPhoto | undefined, editing: boolean): ChartPhoto | undefined => photo ?? (editing ? EXAMPLE_PHOTO : undefined);
+
+/** Where the example stands and its shape: a portrait in the top left corner, where a new photo goes. */
+const EXAMPLE_PHOTO: ChartPhoto = { key: "", place: DEFAULT_PHOTO_PLACE, ratio: 4 / 5 };
+
+/** The example photos of a made-up child (painted by Gemini, `EXAMPLE_PHOTO_QUEUE`), the boy's and the girl's by „Wer spielt?“. */
+const EXAMPLE_PICTURES: Record<Figure, string> = { boy: "beispiel-kind-junge", girl: "beispiel-kind-maedchen" };
+
+/**
  * The photo of the child on a sheet (user request, November 2026), the same on screen, on paper and while the chart is
  * made: a print with a white rim, a little askew, held by a strip of tape – still, no animation. While the chart is
  * made it carries the sheet's ⚙️ / 🗑️ (`SheetAction`), and a tap on it opens its window like ⚙️ (`data-edit="photo"`).
- * Without a photo, while the chart is made, a pale ＋ place beside the heading's sign keeps its place
- * (`data-edit="add-photo"`, which opens the photo window) – never on paper.
+ * Without a photo, while the chart is made, an example stands in its place (`ExamplePortrait`) – never on paper.
  */
 export function ChildPhoto({ photo, editing }: { photo: ChartPhoto | undefined; editing: boolean }) {
   const t = useT();
   const url = usePhotoUrl(photo?.key);
-  if (!photo || url === null) {
-    if (!editing) return null;
-    const add = t({
-      en: "Add a photo of the child",
-      de: "Foto des Kindes hinzufügen",
-      zh: "添加孩子的照片",
-      hi: "बच्चे की फ़ोटो जोड़ें",
-      es: "Añadir una foto de su peque",
-      ar: "أضيفوا صورة الطفل",
-      ru: "Добавить фото ребёнка",
-    });
-    return (
-      <span className="rw-portrait-add" data-edit="add-photo" role="button" tabIndex={0} title={add} aria-label={add}>
-        <PortraitSign />
-        <span className="rw-add-text">{t({ en: "Photo", de: "Foto", zh: "照片", hi: "फ़ोटो", es: "Foto", ar: "صورة", ru: "Фото" })}</span>
-      </span>
-    );
-  }
+  if (!photo || url === null) return editing ? <ExamplePortrait place={photoPlaceOf(photo)} /> : null;
   const place = photoPlaceOf(photo);
   return (
     <span
@@ -158,21 +154,54 @@ export function ChildPhoto({ photo, editing }: { photo: ChartPhoto | undefined; 
 }
 
 /**
- * A small drawn portrait – head and shoulders in a frame – with a ＋ in a round badge on its corner, for the pale place
- * where a photo can go (user feedback, 27 November 2026: the ＋ drawn into the frame's corner looked off).
+ * Where a chart being made has no photo of the child: an example photo in its place, as if one were chosen (user
+ * request, 1 December 2026) – a real-looking child of the figure „Wer spielt?“ chose, or a drawn portrait until that
+ * picture is made –, pale, dashed and marked „wird nicht gedruckt“ (`GhostNote`). A tap on it, or on „Foto wählen“,
+ * opens the photo window (`data-edit="add-photo"`).
  */
-function PortraitSign() {
+function ExamplePortrait({ place }: { place: PhotoPlace }) {
+  const t = useT();
+  const figure = useFigure();
+  const src = picture(EXAMPLE_PICTURES[figure]);
+  const add = t({
+    en: "Add a photo of the child",
+    de: "Foto des Kindes hinzufügen",
+    zh: "添加孩子的照片",
+    hi: "बच्चे की फ़ोटो जोड़ें",
+    es: "Añadir una foto de su peque",
+    ar: "أضيفوا صورة الطفل",
+    ru: "Добавить фото ребёнка",
+  });
   return (
-    <span className="rw-portrait-add-sign" aria-hidden>
-      <svg viewBox="0 0 24 24">
-        <rect x="4" y="3" width="16" height="18" rx="1.8" />
-        <circle cx="12" cy="10" r="3.2" />
-        <path d="M6.4 20.4c1-3.4 3-5.1 5.6-5.1s4.6 1.7 5.6 5.1" />
-      </svg>
-      <span className="rw-portrait-add-badge">
-        <PlusSign />
-      </span>
+    <span
+      className={`rw-portrait rw-portrait-${place} rw-ghost`}
+      style={{ "--rw-portrait-ratio": frameRatio(EXAMPLE_PHOTO) } as CSSProperties}
+      data-edit="add-photo"
+      role="button"
+      tabIndex={0}
+      title={`${add} – ${t(NOT_PRINTED_TIP)}`}
+      aria-label={add}
+    >
+      <SheetAction
+        act="swap"
+        ask={add}
+        label={t({ en: "Choose photo", de: "Foto wählen", zh: "选择照片", hi: "फ़ोटो चुनें", es: "Elegir foto", ar: "اختيار صورة", ru: "Выбрать фото" })}
+        data={{ "data-edit": "add-photo" }}
+      />
+      <span className="rw-portrait-print">{src ? <img className="rw-portrait-img" src={src} alt="" draggable={false} /> : <ExampleFace />}</span>
+      <span className="rw-portrait-tape" aria-hidden />
+      <GhostNote />
     </span>
+  );
+}
+
+/** A drawn head and shoulders, the example photo's stand-in until its picture is made. */
+function ExampleFace() {
+  return (
+    <svg className="rw-portrait-face" viewBox="0 0 40 50" aria-hidden>
+      <circle cx="20" cy="19" r="9" />
+      <path d="M4 50c1.5-10 7.5-15.5 16-15.5S34.5 40 36 50" />
+    </svg>
   );
 }
 

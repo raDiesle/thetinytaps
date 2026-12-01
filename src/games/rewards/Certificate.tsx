@@ -44,7 +44,7 @@ export function Certificate({
   /** In colour, or grey to save ink: the board's print option. */
   color: boolean;
   onChange: (patch: Partial<Board>) => void;
-  /** Opens „Gestalten“, to pick the task that comes next. */
+  /** Opens „Bearbeiten“, to pick the task that comes next. */
   onEdit: () => void;
   onClose: () => void;
 }) {
@@ -56,7 +56,7 @@ export function Certificate({
   const page = task && <CertificatePage board={board} task={task} color={color} />;
 
   const setTask = (patch: Partial<BoardTask>) => onChange({ tasks: board.tasks.map((own) => (own.id === task?.id ? { ...own, ...patch } : own)) });
-  // The task goes from the board; Gestalten opens to pick the next one.
+  // The task goes from the board; Bearbeiten opens to pick the next one.
   const letGo = () => {
     if (!task) return;
     onChange({ tasks: board.tasks.filter((own) => own.id !== task.id) });
@@ -191,13 +191,13 @@ export function Certificate({
       ) : (
         <p className="rw-review-empty">
           {t({
-            de: "Die Tafel hat noch keine Aufgabe – unter „Gestalten“ kommt eine dazu.",
-            en: "The chart has no task yet – add one under “Design”.",
-            zh: "奖励表还没有任务——在“设计”里添加一个。",
-            hi: "चार्ट में अभी कोई काम नहीं है – “डिज़ाइन” में एक जोड़ें।",
-            es: "La tabla aún no tiene ninguna tarea: añada una en «Diseñar».",
-            ar: "لا توجد في اللوحة أي مهمة بعد – أضيفوا واحدة في «تصميم».",
-            ru: "В таблице ещё нет заданий – добавьте одно в разделе «Оформление».",
+            de: "Die Tafel hat noch keine Aufgabe – unter „Bearbeiten“ kommt eine dazu.",
+            en: "The chart has no task yet – add one under “Edit”.",
+            zh: "奖励表还没有任务——在“编辑”里添加一个。",
+            hi: "चार्ट में अभी कोई काम नहीं है – “बदलें” में एक जोड़ें।",
+            es: "La tabla aún no tiene ninguna tarea: añada una en «Editar».",
+            ar: "لا توجد في اللوحة أي مهمة بعد – أضيفوا واحدة في «تعديل».",
+            ru: "В таблице ещё нет заданий – добавьте одно в разделе «Редактировать».",
           })}
         </p>
       )}

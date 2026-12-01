@@ -31,6 +31,7 @@ import { NO_STARS, pageStart, REWARDS_SETTINGS_KEY, REWARDS_STARS_KEY, rewardsDe
 import { ChartEditor, type ChartKind, kindOf } from "./ChartEditor";
 import { opensEditor } from "./openEditor";
 import { type Draft, Wizard, type WizardStart } from "./Wizard";
+import { ActSign } from "./SheetAction";
 import "./rewards.css";
 import "./planner.css";
 
@@ -45,8 +46,40 @@ export const REWARDS_TITLE: Localized = {
   ru: "Таблица наград и расписание",
 };
 
-/** „✏️ Gestalten“: the button on top and the heading of the editor below the chart. */
-const DESIGN: Localized = { de: "Gestalten", en: "Design", zh: "设计", hi: "डिज़ाइन", es: "Diseñar", ar: "تصميم", ru: "Оформление" };
+/**
+ * „✏️ Bearbeiten“, the button on top that opens the editor on the chart shown – one of the page's two actions with
+ * „🖨️ Drucken“ (user request, 1 December 2026: „Gestalten“, „Bearbeiten“, „Druckansicht“ and „Drucken“ were too alike).
+ */
+const DESIGN: Localized = { de: "Bearbeiten", en: "Edit", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
+
+/** „Tafel löschen“ / „Plan löschen“ and their questions, on a tab's 🗑️. */
+const DELETE_BOARD: Localized = {
+  de: "Tafel löschen",
+  en: "Delete chart",
+  zh: "删除奖励表",
+  hi: "चार्ट मिटाएँ",
+  es: "Borrar tabla",
+  ar: "حذف اللوحة",
+  ru: "Удалить таблицу",
+};
+const DELETE_PLAN: Localized = {
+  de: "Plan löschen",
+  en: "Delete plan",
+  zh: "删除日程表",
+  hi: "योजना मिटाएँ",
+  es: "Borrar plan",
+  ar: "حذف الخطة",
+  ru: "Удалить план",
+};
+const ASK_DELETE_BOARD: Localized = {
+  de: "„{name}“ ganz löschen?",
+  en: "Delete “{name}” completely?",
+  zh: "彻底删除“{name}”吗？",
+  hi: "„{name}“ पूरी तरह मिटाएँ?",
+  es: "¿Borrar «{name}» por completo?",
+  ar: "حذف «{name}» نهائيًا؟",
+  ru: "Удалить «{name}» полностью?",
+};
 
 type Panel = "print" | "review" | "certificate";
 
@@ -63,7 +96,7 @@ export type PageKind = ChartKind;
 /**
  * The Belohnungstafel and the Tagesplan on one page: the grown-up's boards (stars to collect) and plans (the day in
  * pictures) side by side in one row on top, the one chosen as big as the screen allows. „＋ Neu“ opens the wizard,
- * the chart itself changed right on it (`ChartEditor`, the same as „Gestalten“); with nothing made yet (a first visit)
+ * the chart itself changed right on it (`ChartEditor`, the same as „Bearbeiten“); with nothing made yet (a first visit)
  * the page is the wizard. Above the chart arrows to earlier days. On a computer „Drucken“ lies open below (scroll
  * down); on phones and tablets it opens from its button on top. Not a game: no GameShell, no play time counted, so the
  * evening routine and its star still work when play time is over. `/tagesplan/` opens the same page on a plan,
@@ -80,7 +113,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const [linked] = useState(loadLinkedDays);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [wizardState, setWizard] = useState<WizardState>(null);
-  /** „Gestalten“: the chart changed right on it, with the wizard's own editor – at once where the shelf's calendar asks for it. */
+  /** „Bearbeiten“: the chart changed right on it, with the wizard's own editor – at once where the shelf's calendar asks for it. */
   const [designing, setDesigning] = useState(() => opensEditor(location.state));
   /** Weeks (days, months) back from the current one on a board, days from today on a plan; 0 is now. */
   const [back, setBack] = useState(0);
@@ -185,14 +218,19 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     updatePlans({ current: id });
     show("plan");
   };
-  // On a computer printing is always open below the chart: its button on top only scrolls there.
+  // On a computer printing is always open below the chart: its button on top only scrolls there – from the editor too,
+  // which it closes first, so the print panel below (shown only outside the editor) is there to scroll to.
+  const [toPrint, setToPrint] = useState(0);
+  useEffect(() => {
+    if (toPrint) document.getElementById("rw-print")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [toPrint]);
   const toggle = (which: Panel) => {
     setWizard(null);
     setDesigning(false);
-    if (computer && which === "print") document.getElementById("rw-print")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (computer && which === "print") setToPrint((n) => n + 1);
     else setPanel(panel === which ? null : which);
   };
-  /** „Gestalten“ (also from the Urkunde): the chart in place, changed right on it. */
+  /** „Bearbeiten“ (also from the Urkunde): the chart in place, changed right on it. */
   const openEditor = () => {
     setPanel(null);
     setDesigning(true);
@@ -205,7 +243,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   // Closing the wizard shows the chart behind it: where none of the kind asked for is made, the other kind's.
   const closeWizard = () => show(waiting && !countdownPlan && !lastPlan ? "board" : type);
   /**
-   * The editor's quick choice under „Gestalten“: the chart of that kind shown last (the current board, else the plan
+   * The editor's quick choice under „Bearbeiten“: the chart of that kind shown last (the current board, else the plan
    * shown or the newest of the kind), in the editor too – or the wizard on that kind where none is made yet.
    */
   const designKind = (kind: ChartKind) => {
@@ -224,19 +262,25 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     // The wizard may have been scrolled far down: the new chart starts at the top of the page.
     window.scrollTo({ top: 0 });
   };
+  /**
+   * Deleting a chart from its tab's 🗑️ (user request, 1 December 2026: never the one open in the editor): its stars go
+   * with it, and where it was shown the first of the rest takes its place – or, with nothing left, the wizard.
+   */
   const removeBoard = (gone: Board) => {
     const rest = boards.boards.filter((b) => b.id !== gone.id);
     setLog(Object.fromEntries(Object.entries(log).filter(([id]) => id !== gone.id)));
-    updateBoards({ boards: rest, current: rest[0].id });
-    setPanel(null);
-    setDesigning(false);
+    updateBoards({ boards: rest, current: boards.current === gone.id ? (rest[0]?.id ?? "") : boards.current });
+    if (type === "board" && board?.id === gone.id) setPanel(null);
   };
   const removePlan = (gone: Plan) => {
     const rest = allPlans.filter((p) => p.id !== gone.id);
     setLog(Object.fromEntries(Object.entries(log).filter(([id]) => id !== gone.id)));
-    updatePlans({ plans: rest, current: rest[0].id });
-    setPanel(null);
-    setDesigning(false);
+    updatePlans({ plans: rest, current: plans.current === gone.id ? (rest[0]?.id ?? "") : plans.current });
+    if (type === "plan" && plan?.id === gone.id) setPanel(null);
+  };
+  /** The tab's 🗑️: asks first, naming the chart. */
+  const askRemove = (name: string, remove: () => void) => {
+    if (window.confirm(t(ASK_DELETE_BOARD).replace("{name}", name))) remove();
   };
 
   const editor =
@@ -247,7 +291,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         plan.view !== "countdown" && (
           <PlanEditor key={plan.id} plan={plan} day={planDay} onChange={changePlan} onRestartToday={() => setLog(restartDay(log, plan.id, today))} />
         );
-  const remove = type === "board" ? board && boards.boards.length > 1 && (() => removeBoard(board)) : plan && allPlans.length > 1 && (() => removePlan(plan));
   // The other charts that may share the big poster (T-39): a routine goes on top of a chart of stars.
   const posterCharts = [
     ...boards.boards.map((b) => ({ id: b.id, label: boardTab(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),
@@ -302,7 +345,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       making={false}
       day={type === "board" ? boardDay : planDay}
       more={editor || undefined}
-      onRemove={remove || undefined}
       onKind={designKind}
     />
   ) : !computer && panel === "print" ? (
@@ -344,7 +386,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         {/* Nothing made yet: no row of tabs, the wizard has the page. */}
         {!empty && (
           <div className="rw-pickers">
-            {/* The view is chosen under „Gestalten“ (its Zeitraum); here only the way to earlier days. */}
+            {/* The view is chosen under „Bearbeiten“ (its Zeitraum); here only the way to earlier days. */}
             {!wizard && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
               <div className="rw-switch">
                 <PeriodNav board={board} day={boardDay} back={back} setBack={setBack} />
@@ -367,28 +409,32 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                 ru: "Таблицы и планы",
               })}
             >
-              {boards.boards.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  className={type === "board" && b.id === board?.id && !wizard ? "selected" : undefined}
-                  aria-pressed={type === "board" && b.id === board?.id}
-                  onClick={() => showBoard(b.id)}
-                >
-                  <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
-                </button>
-              ))}
-              {allPlans.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={type === "plan" && p.id === plan?.id && !wizard ? "selected" : undefined}
-                  aria-pressed={type === "plan" && p.id === plan?.id}
-                  onClick={() => showPlan(p.id)}
-                >
-                  <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
-                </button>
-              ))}
+              {boards.boards.map((b) => {
+                const shown = type === "board" && b.id === board?.id;
+                return (
+                  <span key={b.id} className="rw-tab">
+                    <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
+                      <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
+                    </button>
+                    {!(designing && shown) && (
+                      <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
+                    )}
+                  </span>
+                );
+              })}
+              {allPlans.map((p) => {
+                const shown = type === "plan" && p.id === plan?.id;
+                return (
+                  <span key={p.id} className="rw-tab">
+                    <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
+                      <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
+                    </button>
+                    {!(designing && shown) && (
+                      <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
+                    )}
+                  </span>
+                );
+              })}
               <button type="button" className="rw-add" aria-pressed={!!wizard && !wizard.start} onClick={() => openWizard()}>
                 ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
               </button>
@@ -408,6 +454,18 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       )}
       <SeoText />
     </main>
+  );
+}
+
+/**
+ * A tab's 🗑️: a small round button on its right end, drawn bin in red under the mouse. Never on the chart open in the
+ * editor, which can't delete itself while it is changed (user request, 1 December 2026).
+ */
+function TabDelete({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className="rw-tab-delete" title={label} aria-label={label} onClick={onClick}>
+      <ActSign act="delete" />
+    </button>
   );
 }
 

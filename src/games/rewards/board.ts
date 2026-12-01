@@ -1,6 +1,6 @@
 import { type ChartSigns, type DayParts, PARTS_OF, type PartSign } from "./daySigns";
 import { dayKey, weekOf } from "@/lib/days";
-import { type BoardKind, type LinkedGame, REWARD_BY_ID, type Slot, SLOTS, TASK_BY_ID, type Template } from "./catalog";
+import { type BoardKind, type LinkedGame, REWARD_BY_ID, type SheetFrame, type Slot, SLOTS, TASK_BY_ID, type Template } from "./catalog";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { type Localized, pick } from "@/lib/language";
 import type { ChartPhoto } from "./chartPhoto";
@@ -62,6 +62,8 @@ export interface Board {
   mark: string;
   /** Catalogue theme id. */
   theme: string;
+  /** The line round the sheet („Stil“, `SHEET_FRAMES`); missing: the plain line. */
+  frame?: SheetFrame;
   /** The ready-made board it was made from (its tab's name and emoji until it has a heading). */
   template?: string;
   /** Shows example stars (Monday and Tuesday filled), so a new board looks like one in use; gone with the first real star. */

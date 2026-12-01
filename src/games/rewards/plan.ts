@@ -2,7 +2,7 @@ import { dayKey, weekOf } from "@/lib/days";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { pick } from "@/lib/language";
 import { type BoardReward, cellKey, type LinkedDays, newId, type StarLog, weekday } from "./board";
-import { type LinkedGame, type PlanTemplate, type PlanView, type Slot, STEP_BY_ID } from "./catalog";
+import { type LinkedGame, type PlanTemplate, type PlanView, type SheetFrame, type Slot, STEP_BY_ID } from "./catalog";
 import { type ChartSigns, type DayParts, PARTS_OF, type PartSign } from "./daySigns";
 import { ritualOf } from "./rituals";
 import type { ChartPhoto } from "./chartPhoto";
@@ -54,6 +54,8 @@ export interface Plan {
   same: boolean;
   /** Catalogue theme id. */
   theme: string;
+  /** The line round the sheet („Stil“, `SHEET_FRAMES`); missing: the plain line. */
+  frame?: SheetFrame;
   /** The ready-made plan it came from. */
   template?: string;
   /** Shows example ticks until the first real one, so a new plan looks like one in use. */

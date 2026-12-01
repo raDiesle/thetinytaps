@@ -63,6 +63,8 @@ import {
   MARK_BY_ID,
   REWARD_BY_ID,
   THEME_BY_ID,
+  SHEET_FRAMES,
+  frameClass,
 } from "./catalog";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
@@ -701,9 +703,64 @@ describe("the editor's windows and sheet (user request, 27 November 2026)", () =
     expect(sheet).toContain('first ? ["before", "after"] : ["after"]');
   });
 
-  test("the editor never shows stars in the circles, and switches to the print view at any time", () => {
+  test("the editor never shows stars in the circles", () => {
     expect(editor).toContain("ticks={undefined}");
     expect(editor).toContain("stars={undefined}");
-    expect(editor).toContain("<ViewSwitch");
+  });
+});
+
+describe("the editor's boxes and the page's two actions (user request, 1 December 2026)", () => {
+  const editor = readFileSync(new URL("./ChartEditor.tsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("./RewardsGame.tsx", import.meta.url), "utf8");
+  const top = editor.slice(editor.indexOf('<div className="rw-setup">'), editor.indexOf('<div className="rw-edit-bar">'));
+
+  test("the kinds are tabs on the box with the Zeitraum, the Tageszeiten right under it, and the colours and frame in „Stil“", () => {
+    const at = (text: string) => {
+      const i = top.indexOf(text);
+      expect(i).toBeGreaterThan(-1);
+      return i;
+    };
+    expect(at('className="rw-chart-kinds"')).toBeLessThan(at('className="rw-box-body"'));
+    expect(at('className="rw-box-body"')).toBeLessThan(at('className="rw-spans"'));
+    expect(at('className="rw-spans"')).toBeLessThan(at("{parts && ("));
+    expect(at("{parts && (")).toBeLessThan(at("NOW_WAYS.map"));
+    expect(at("NOW_WAYS.map")).toBeLessThan(at('className="rw-box rw-box-style"'));
+    expect(at('className="rw-box rw-box-style"')).toBeLessThan(at("THEMES.map"));
+    expect(at("THEMES.map")).toBeLessThan(at("SHEET_FRAMES.map"));
+  });
+
+  test("printing and deleting are not the editor's: no print view, no note on how to change, no delete in the edit bar", () => {
+    for (const gone of ["ViewSwitch", "printView", "rw-wysiwyg", "rw-remove-chart", "onRemove?: () => void"]) expect(editor).not.toContain(gone);
+  });
+
+  test("a chart is deleted on its tab, never the one open in the editor", () => {
+    expect(page.match(/!\(designing && shown\) && \(?\s*<TabDelete/g)?.length).toBe(2);
+    expect(page).not.toContain("onRemove=");
+  });
+
+  test("the page has two actions for the chart, „Bearbeiten“ and „Drucken“", () => {
+    expect(page).toContain('const DESIGN: Localized = { de: "Bearbeiten"');
+    expect(page).not.toMatch(/de: "Gestalten"/);
+  });
+});
+
+describe("examples while a chart is made (user request, 1 December 2026)", () => {
+  const source = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+
+  test("never on paper: the sheets show them only while editing, which a print never is", () => {
+    for (const file of ["./BoardSheet.tsx", "./PlanSheet.tsx"]) expect(source(file)).toContain("const editing = edit && !look.print");
+    expect(source("./BoardSheet.tsx")).toContain("board.reward ?? (editing ? EXAMPLE_REWARD : null)");
+    expect(source("./PlanSheet.tsx")).toMatch(/plan\.reward \?\? \(edit \? EXAMPLE_REWARD : null\)/);
+    expect(source("./ChildPhoto.tsx")).toContain("return editing ? <ExamplePortrait");
+    expect(source("./SheetTitle.tsx")).toContain("editing && !mark && <GhostNote short />");
+  });
+
+  test("each frame of the „Stil“ box has its class and its look", () => {
+    const css = source("./rewards.css");
+    for (const frame of SHEET_FRAMES) {
+      expect(frameClass(frame.id)).toBe(frame.id === "line" ? "" : ` rw-frame-${frame.id}`);
+      if (frame.id !== "line") expect(css).toContain(`.rw-sheet.rw-frame-${frame.id} {`);
+      expect(frame.label.en && frame.label.de && frame.label.zh && frame.label.hi && frame.label.es && frame.label.ar && frame.label.ru).toBeTruthy();
+    }
   });
 });

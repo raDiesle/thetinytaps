@@ -125,6 +125,48 @@
   border-style: dashed;
 }
 
+/*
+ * A chart's tab and its 🗑️ (`TabDelete`, user request, 1 December 2026: deleting is done on the tabs of the charts
+ * made, never on the one open in the editor): a small round button joined to the tab's right end.
+ */
+.rw-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.rw-tab > button:has(+ .rw-tab-delete) {
+  padding-right: 22px;
+}
+
+.rw-boards .rw-tab-delete {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  min-height: 0;
+  height: 30px;
+  margin-left: -18px;
+  padding: 0;
+  border-width: 2px;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.rw-tab-delete > svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rw-boards .rw-tab-delete:is(:hover, :focus-visible) {
+  border-color: #c62828;
+  background: #fff0f0;
+  color: #c62828;
+}
+
 /* Phones: views and boards in one row that scrolls sideways, so the board keeps the screen. */
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .rw-first {
@@ -497,7 +539,7 @@
   font-weight: 700;
 }
 
-/* ---------- The chart changed right on it (`ChartEditor`): the wizard and „Gestalten“ alike ---------- */
+/* ---------- The chart changed right on it (`ChartEditor`): the wizard and „Bearbeiten“ alike ---------- */
 
 .rw-chart-editor {
   display: flex;
@@ -518,18 +560,97 @@
 }
 
 /*
- * The options stand out as a band of their own (user feedback, November 2026: grown-ups didn't see that they lead to
- * the other charts they came for): the Zeitraum as big picture buttons under a visible name, the rest in a row below.
+ * Above the sheet two boxes side by side, wrapping where narrow (user request, 1 December 2026): the chart's – its three
+ * kinds as big tabs on top of a box holding the Zeitraum and, under it, the Tageszeiten and the other options of that
+ * chart, which belong together – and „Stil“, the colours and the frame.
  */
-.rw-options-band {
+.rw-setup {
   display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 14px;
+}
+
+.rw-box {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rw-box-chart {
+  flex: 3 1 460px;
+}
+
+.rw-box-style {
+  flex: 1 1 200px;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper-grain, none), var(--paper, #fff);
+}
+
+.rw-box-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+/* The options the kind chosen above has, in the tabs' box: the Zeitraum first, the Tageszeiten right under it. */
+.rw-box-body {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border: 3px solid var(--ink);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--sunshine) 18%, #fff);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--sunshine) 22%, var(--paper, #fff));
+}
+
+/* The tab chosen joins the box: it stands on its top edge, the others behind it. */
+.rw-chart-kinds + .rw-box-body {
+  border-top-left-radius: 0;
+}
+
+.rw-style-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.rw-frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rw-frame {
+  display: grid;
+  place-items: center;
+  padding: 2px 4px;
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rw-frame:hover:not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--sunshine) 35%, #fff);
+}
+
+.rw-frame[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--sunshine);
+}
+
+.rw-frame-pic {
+  display: block;
+  width: 40px;
+  height: 30px;
 }
 
 .rw-spans {
@@ -673,8 +794,10 @@
 
 .rw-opt-group {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
+  max-width: 100%;
 }
 
 .rw-opt-name {
@@ -722,44 +845,32 @@
 }
 
 /*
- * The first step, right under the edit bar (user request, 26 November 2026: first the Zeitraum, then the Tageszeiten):
- * the Zeitraum's big picture buttons on the left, the colours on the right.
- */
-.rw-span-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-}
-
-.rw-span-row .rw-spans {
-  justify-content: flex-start;
-}
-
-/*
- * On top of the editor, the three things the page makes (user request, 26 November 2026): paper buttons with a small
- * drawing and the name, the one being edited marked by the book's highlighter stroke on its name.
+ * The three things the page makes, the big categories (user requests, 26 November and 1 December 2026): tabs on top of
+ * the box of their options, each a small drawing and its name; the one being edited stands on the box in its colour,
+ * its name under the book's highlighter stroke.
  */
 .rw-chart-kinds {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 12px;
+  align-items: flex-end;
+  gap: 6px;
+  margin-bottom: -2px;
 }
 
 .rw-chart-kind {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 14px 4px 8px;
+  gap: 10px;
+  padding: 6px 18px 8px 10px;
   border: 2px solid var(--ink);
-  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
-  background: var(--paper-grain, none), var(--paper, #fff);
-  box-shadow: 0 2px 0 #3d304559;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--paper-grain, none), color-mix(in srgb, var(--ink) 6%, var(--paper, #fff));
   color: inherit;
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -770,8 +881,8 @@
 
 .rw-chart-kind-pic {
   flex: none;
-  width: 46px;
-  height: 31px;
+  width: 56px;
+  height: 38px;
   fill: color-mix(in srgb, var(--ink) 12%, #fff);
   stroke: var(--ink);
   stroke-width: 1.6;
@@ -780,8 +891,20 @@
 }
 
 .rw-chart-kind[aria-pressed="true"] {
+  padding-bottom: 10px;
+  background: color-mix(in srgb, var(--sunshine) 22%, var(--paper, #fff));
   font-weight: 800;
   cursor: default;
+}
+
+/* Without a box of options under them (a Countdown being changed) the tabs stand as buttons of their own. */
+.rw-chart-kinds:last-child {
+  margin-bottom: 0;
+}
+
+.rw-chart-kinds:last-child .rw-chart-kind {
+  border-bottom: 2px solid var(--ink);
+  border-radius: 16px;
 }
 
 /* The highlighter of the grown-ups' choices (`book.css`): more ink where the stroke starts and ends, drawn as it comes on. */
@@ -799,9 +922,9 @@
 
 .rw-swatches {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
 }
 
 .rw-swatch {
@@ -818,10 +941,7 @@
   outline-offset: 2px;
 }
 
-/*
- * Over the sheet: that it is changed right on it (user feedback, November 2026: on opening it must be clear that the
- * chart is edited as it is seen), and ↶ ↷.
- */
+/* Over the sheet only ↶ ↷ (user request, 1 December 2026: the note „Direkt auf der Tafel ändern“ went). */
 .rw-edit-bar {
   display: flex;
   align-items: center;
@@ -829,48 +949,10 @@
   gap: 8px 16px;
 }
 
-.rw-wysiwyg {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.3;
-  text-align: left;
-}
-
-.rw-wysiwyg-pic {
-  flex: none;
-  font-family: var(--font-emoji);
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
 .rw-history {
   display: flex;
   flex: none;
   gap: 8px;
-}
-
-/* Deleting the whole chart: at the edit bar's end, red, and it asks first. */
-.rw-remove-chart {
-  flex: none;
-  margin-left: auto;
-  min-height: 40px;
-  padding: 2px 14px;
-  border: 2px solid #c92a2a;
-  border-radius: 999px;
-  background: #fff;
-  color: #c92a2a;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-remove-chart:hover,
-.rw-remove-chart:focus-visible {
-  background: #fff0f0;
 }
 
 .rw-history-button {
@@ -902,69 +984,11 @@
   line-height: 1;
 }
 
-/*
- * Bearbeiten or Druckansicht (`ViewSwitch`), first in the edit bar: two joined paper buttons, big enough to be seen at
- * once, the one shown yellow (user request, 27 November 2026).
- */
-.rw-view-switch {
-  display: inline-flex;
-  flex: none;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--paper, #fffdf6);
-}
-.rw-view-switch-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 16px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.rw-view-switch-button + .rw-view-switch-button {
-  border-left: 2px solid var(--ink);
-}
-.rw-view-switch-button[aria-pressed="true"] {
-  background: #ffd84d;
-}
-.rw-view-switch-button:hover:not([aria-pressed="true"]) {
-  background: color-mix(in srgb, #ffd84d 35%, transparent);
-}
-
 /* The sheet in the edit view, as big as its box. */
 .rw-edit-sheet {
   display: flex;
   flex: 1;
   min-width: 0;
-}
-
-/* The Druckansicht: the sheet on an A4 page of white paper, as big as the box allows, turned as it prints. */
-.rw-print-view {
-  container-type: size;
-  align-items: center;
-  justify-content: center;
-}
-.rw-print-paper {
-  display: flex;
-  box-sizing: border-box;
-  width: min(100cqw, 100cqh * 297 / 210);
-  aspect-ratio: 297 / 210;
-  padding: 3cqmin;
-  background: #fff;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.18),
-    0 6px 18px rgb(0 0 0 / 0.16);
-}
-.rw-print-paper.portrait {
-  width: min(100cqw, 100cqh * 210 / 297);
-  aspect-ratio: 210 / 297;
 }
 
 /* The sheet while it is changed: it carries a dashed edge, a sign that it can be tapped anywhere. */
@@ -1468,13 +1492,11 @@
     font-size: 1.05rem;
   }
 
-  .rw-print-badge,
-  .rw-wysiwyg {
+  .rw-print-badge {
     font-size: 0.78rem;
   }
 
-  .rw-print-badge-pic,
-  .rw-wysiwyg-pic {
+  .rw-print-badge-pic {
     font-size: 1.2rem;
   }
 
@@ -1491,7 +1513,8 @@
     padding: 2px 10px 2px 6px;
   }
 
-  .rw-options-band {
+  .rw-box-body,
+  .rw-box-style {
     gap: 6px;
     padding: 6px 8px;
   }
@@ -1507,10 +1530,17 @@
     height: 22px;
   }
 
+  /* The Tageszeiten in one line beside their name where the box allows, else under it – never cut at the box's edge. */
+  .rw-opt-segments button {
+    min-height: 30px;
+    padding: 2px 8px;
+    font-size: 0.82rem;
+  }
+
   .rw-chart-kind {
     gap: 4px;
-    padding: 2px 10px 2px 4px;
-    font-size: 0.85rem;
+    padding: 4px 10px 4px 6px;
+    font-size: 0.9rem;
   }
 
   .rw-chart-kind-pic {
@@ -1553,7 +1583,7 @@
   }
 }
 
-/* On a computer: Gestalten and Drucken open below the first screen, side by side when there is room. */
+/* On a computer: Bearbeiten and Drucken open below the first screen, side by side when there is room. */
 .rw-below {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
@@ -1651,6 +1681,32 @@
   color: var(--rw-ink, #222);
 }
 
+/*
+ * The sheet's frame, chosen in the editor's „Stil“ box (`Board.frame`, `Plan.frame`, `SHEET_FRAMES`; user request,
+ * 1 December 2026): the plain line is the default and has no class; the others change only the sheet's own border, so
+ * screen, A4 and poster draw it alike.
+ */
+.rw-sheet.rw-frame-double {
+  border: 1.6cqmin double var(--rw-ink, #222);
+}
+
+.rw-sheet.rw-frame-dashed {
+  border-style: dashed;
+}
+
+.rw-sheet.rw-frame-dots {
+  border: 1cqmin dotted var(--rw-ink, #222);
+}
+
+.rw-sheet.rw-frame-wide {
+  border: 1.8cqmin solid var(--rw-main, #f6c453);
+  box-shadow: inset 0 0 0 0.5cqmin var(--rw-ink, #222);
+}
+
+.rw-sheet.rw-frame-none {
+  border-color: transparent;
+}
+
 .rw-grey {
   --rw-paper: #fff;
   --rw-main: #a0a0a0;
@@ -1739,39 +1795,16 @@
   line-height: 1;
 }
 
-/*
- * The places of what a chart has not got yet, while it is made – the heading's sign, the child's photo: pale dashed
- * slips, each with its drawn ＋ (or portrait) and a word, centred in one line (user feedback, 27 November 2026: the
- * typed ＋ sat off the middle of its circle).
- */
-.rw-title-mark-none,
-.rw-portrait-add {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 0.3em;
-  box-sizing: border-box;
-  height: 1.9em;
-  padding: 0 0.6em 0 0.35em;
-  border: max(2px, 0.35cqmin) dashed color-mix(in srgb, var(--rw-ink) 55%, transparent);
-  border-radius: 999px;
-  color: color-mix(in srgb, var(--rw-ink) 70%, transparent);
-  font-family: var(--font-rounded);
-  font-size: max(11px, 2.6cqmin);
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
+/* While it is made the sign is a tap: under the mouse it lights up in the sheet's colour. */
+.rw-editing .rw-title-mark,
+.pl-editing .rw-title-mark {
+  position: relative;
+  border-radius: 1cqmin;
+  cursor: pointer;
 }
 
-.rw-title-mark-none > .rw-plus-sign {
-  width: 1.3em;
-  height: 1.3em;
-}
-
-.rw-title-mark-none:hover,
-.rw-title-mark-none:focus-visible {
-  background: var(--rw-main);
-  color: var(--rw-ink);
+:is(.rw-editing, .pl-editing) .rw-title-mark:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--rw-main) 45%, transparent);
 }
 
 .rw-title {
@@ -1905,19 +1938,57 @@
   opacity: 0.6;
 }
 
-/* Without a photo, while the chart is made: a pale place for one beside the heading's sign, never on paper. */
-.rw-portrait-add-sign {
+/*
+ * Placeholders (user request, 1 December 2026): where a chart being made has no reward, photo or heading's sign, an
+ * example stands in its place – pale behind a dashed line, its action and its slip „Beispiel – wird nicht gedruckt“
+ * (`GhostNote`) fully seen. Only while it is made: on paper and on the screen in use there is none.
+ */
+.rw-ghost {
   position: relative;
-  display: block;
-  flex: none;
-  width: 1.4em;
-  height: 1.4em;
+  outline: max(2px, 0.4cqmin) dashed color-mix(in srgb, var(--rw-ink, #222) 55%, transparent);
+  outline-offset: max(2px, 0.5cqmin);
+  cursor: pointer;
 }
 
-.rw-portrait-add-sign > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.rw-ghost > :not(.rw-act, .rw-ghost-note, .rw-swap-badge),
+.rw-ghost > .rw-reward > :not(.rw-act) {
+  opacity: 0.38;
+}
+
+.rw-ghost:is(:hover, :focus-visible) {
+  outline-color: var(--rw-ink, #222);
+}
+
+.rw-ghost:is(:hover, :focus-visible) > :not(.rw-act, .rw-ghost-note, .rw-swap-badge) {
+  opacity: 0.6;
+}
+
+.rw-ghost-note {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.15em 0.55em 0.15em 0.35em;
+  border: 1px solid color-mix(in srgb, var(--rw-ink, #222) 40%, transparent);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rw-ink, #222);
+  font-family: var(--font-rounded);
+  font-size: max(10px, 2cqmin);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  translate: -50% -55%;
+  pointer-events: none;
+}
+
+.rw-ghost-note-sign {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -1925,29 +1996,76 @@
   stroke-linejoin: round;
 }
 
-.rw-portrait-add-badge {
+.rw-ghost-note-strike {
+  stroke: #c62828;
+  stroke-width: 2.4;
+}
+
+/* On the photo the slip lies across the picture's foot, wrapping inside it, so it never leaves the sheet. */
+.rw-portrait > .rw-ghost-note {
+  top: auto;
+  right: 6%;
+  bottom: 7%;
+  left: 6%;
+  justify-content: center;
+  padding-inline: 0.35em;
+  white-space: normal;
+  text-align: center;
+  translate: none;
+}
+
+.rw-portrait.rw-ghost {
+  box-shadow: none;
+}
+
+/* The drawn head and shoulders while the example photo is not made yet. */
+.rw-portrait-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #cfc6b6;
+}
+
+/* On the heading's sign only the struck printer, on its top left corner; the words are in its tooltip. */
+.rw-ghost-note-short {
+  top: 0;
+  left: 0;
+  padding: 0.1em;
+  font-size: max(9px, 1.8cqmin);
+  translate: -40% -40%;
+}
+
+/* ⇄ on the heading's sign: small and round on its bottom right corner, saying it can be swapped. */
+.rw-swap-badge {
   position: absolute;
-  top: -0.2em;
+  z-index: 2;
   right: -0.3em;
+  bottom: -0.25em;
   display: grid;
   place-items: center;
-  width: 0.75em;
-  height: 0.75em;
+  box-sizing: border-box;
+  width: max(18px, 0.46em);
+  height: max(18px, 0.46em);
+  padding: 2px;
+  border: 1.5px solid var(--rw-ink, #222);
   border-radius: 50%;
-  background: currentColor;
+  background: #fff;
+  color: var(--rw-ink, #222);
 }
 
-.rw-portrait-add-badge > .rw-plus-sign {
-  width: 0.6em;
-  height: 0.6em;
-  color: #fff;
-  stroke-width: 4;
+.rw-swap-badge > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.rw-portrait-add:hover,
-.rw-portrait-add:focus-visible {
-  background: var(--rw-main);
-  color: var(--rw-ink);
+:is(.rw-editing, .pl-editing) .rw-title-mark:is(:hover, :focus-visible) > .rw-swap-badge {
+  background: var(--rw-main, var(--sunshine));
 }
 
 /* The photo's window: the places as small sheets, then another photo and the note that it stays on this device. */
@@ -2807,7 +2925,7 @@
   font-weight: 800;
 }
 
-/* ---------- Gestalten ---------- */
+/* ---------- Bearbeiten ---------- */
 
 .rw-input {
   display: flex;
@@ -3212,12 +3330,6 @@
   border-radius: 0 0 10px 10px;
   background: var(--paper-grain), var(--paper);
   box-shadow: 0 6px 10px -8px #3d304566;
-}
-
-:root .rw-options-band {
-  border-width: 2px;
-  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
-  background: color-mix(in srgb, var(--sunshine) 22%, var(--paper));
 }
 
 :root :is(.rw-span, .rw-history-button, .rw-wizard-actions button) {

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { useT } from "@/lib/language";
+import { type Localized, useT } from "@/lib/language";
 import { NO_TITLE_MARK } from "./board";
-import { MARK_BY_ID } from "./catalog";
+import { MARK_BY_ID, MARKS } from "./catalog";
 import { MarkPic } from "./pictures";
-import { PlusSign } from "./SheetAction";
+import { GhostNote, NOT_PRINTED_TIP, SwapBadge } from "./SheetAction";
 
 /** The sign before a heading: `titleMark` if set, else the chart's own (a board's mark; a plan has none). */
 export const titleMarkOf = (titleMark: string | undefined, own: string | undefined) => {
@@ -11,12 +11,24 @@ export const titleMarkOf = (titleMark: string | undefined, own: string | undefin
   return id && id !== NO_TITLE_MARK ? MARK_BY_ID.get(id) : undefined;
 };
 
+/** The tooltip and read-out name of the heading's sign while the chart is made. */
+const CHANGE_SIGN: Localized = {
+  de: "Zeichen vor der Überschrift ändern",
+  en: "Change the sign before the heading",
+  zh: "更换标题前的标志",
+  hi: "शीर्षक से पहले का चिह्न बदलें",
+  es: "Cambiar el símbolo antes del título",
+  ar: "تغيير العلامة قبل العنوان",
+  ru: "Сменить знак перед заголовком",
+};
+
 /**
  * A chart's heading, the same on a board and a plan (user feedback, November 2026): while it is made it is typed right
  * where it stands, its automatic title as the placeholder – so no field for the child's name is needed – and its sign
- * before it is a tap of its own (`data-edit="title-mark"`), to change it or take it away. Without a sign a pale ＋ keeps
- * its place while the chart is made, never on paper. `photo` is the child's photo where it stands beside the heading
- * (`ChildPhoto`), or its pale ＋ place while the chart is made.
+ * before it is a tap of its own (`data-edit="title-mark"`), to change it or take it away, with a small ⇄ on its corner
+ * saying so (`SwapBadge`). Without a sign an example (the star) stands there while the chart is made, pale and marked
+ * not printed – never on paper. `photo` is the child's photo where it stands beside the heading
+ * (`ChildPhoto`), or its pale example while the chart is made.
  */
 export function SheetTitle({
   title,
@@ -46,46 +58,18 @@ export function SheetTitle({
     <span className="rw-title-line">
       {(mark || editing) && (
         <span
-          className={`rw-title-mark${mark ? "" : " rw-title-mark-none"}`}
+          className={`rw-title-mark${mark ? "" : " rw-ghost"}`}
           aria-hidden={!editing}
           data-edit={editing ? "title-mark" : undefined}
           role={editing ? "button" : undefined}
           tabIndex={editing ? 0 : undefined}
-          title={
-            editing
-              ? t({
-                  de: "Zeichen vor der Überschrift ändern",
-                  en: "Change the sign before the heading",
-                  zh: "更换标题前的标志",
-                  hi: "शीर्षक से पहले का चिह्न बदलें",
-                  es: "Cambiar el símbolo antes del título",
-                  ar: "تغيير العلامة قبل العنوان",
-                  ru: "Сменить знак перед заголовком",
-                })
-              : undefined
-          }
-          aria-label={
-            editing
-              ? t({
-                  de: "Zeichen vor der Überschrift ändern",
-                  en: "Change the sign before the heading",
-                  zh: "更换标题前的标志",
-                  hi: "शीर्षक से पहले का चिह्न बदलें",
-                  es: "Cambiar el símbolo antes del título",
-                  ar: "تغيير العلامة قبل العنوان",
-                  ru: "Сменить знак перед заголовком",
-                })
-              : undefined
-          }
+          title={editing ? `${t(CHANGE_SIGN)}${mark ? "" : ` – ${t(NOT_PRINTED_TIP)}`}` : undefined}
+          aria-label={editing ? t(CHANGE_SIGN) : undefined}
         >
-          {mark ? (
-            <MarkPic mark={mark} />
-          ) : (
-            <>
-              <PlusSign />
-              <span className="rw-add-text">{t({ en: "Sign", de: "Zeichen", zh: "标志", hi: "चिह्न", es: "Símbolo", ar: "علامة", ru: "Знак" })}</span>
-            </>
-          )}
+          {/* Without a sign, while it is made: an example in its place, pale and not printed (user request, 1 December 2026). */}
+          <MarkPic mark={mark ?? MARKS[0]} />
+          {editing && <SwapBadge />}
+          {editing && !mark && <GhostNote short />}
         </span>
       )}
       {photo}

@@ -28,10 +28,23 @@ import {
   weekday,
 } from "./board";
 import { PartSignPic, signSetOf, type WithSigns } from "./daySigns";
-import { type CatalogMark, DAY_NAMES, MARK_BY_ID, MARKS, REWARD_BY_ID, type Slot, TASK_BY_ID, TEMPLATES, THEME_BY_ID, THEMES } from "./catalog";
+import {
+  type CatalogMark,
+  DAY_NAMES,
+  EXAMPLE_REWARD,
+  frameClass,
+  MARK_BY_ID,
+  MARKS,
+  REWARD_BY_ID,
+  type Slot,
+  TASK_BY_ID,
+  TEMPLATES,
+  THEME_BY_ID,
+  THEMES,
+} from "./catalog";
 import { ItemPic, MarkPic, Pic, picture, SheetStrip } from "./pictures";
-import { ADD_REWARD, CHANGE_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
-import { ChildPhoto, photoHead, photoInCorner } from "./ChildPhoto";
+import { ADD_REWARD, CHANGE_REWARD, GhostNote, NOT_PRINTED_TIP, PlusSign, RewardActions, SheetAction } from "./SheetAction";
+import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
 
 /** „Woche vom ____“: the line on a printed week to write its first day on. */
@@ -164,13 +177,17 @@ export function BoardSheet({
   const dateFormat = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(speechLang, options);
 
   // The child's photo (user request, November 2026): in a corner of the head, which grows to hold it, or beside the heading.
-  const head = photoHead(board.photo);
-  const corner = photoInCorner(board.photo);
+  // While it is made without a photo, an example stands in the top left corner and the head makes room for it.
+  const framed = framedPhoto(board.photo, editing);
+  const head = photoHead(framed);
+  const corner = photoInCorner(framed);
   const photo = <ChildPhoto photo={board.photo} editing={editing} />;
+  const ghost = !board.reward && editing;
+  const reward = board.reward ?? (editing ? EXAMPLE_REWARD : null);
 
   return (
     <div
-      className={`rw-sheet rw-kind-${board.kind}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
+      className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
       style={style}
     >
       {look.print && look.color && <SheetStrip theme={theme} />}
@@ -191,12 +208,6 @@ export function BoardSheet({
         )}
         {!look.print && board.kind === "day" && <span className="rw-blank">{dateFormat({ weekday: "long", day: "numeric", month: "long" }).format(day)}</span>}
         {board.kind === "month" && !fourWeeks(board) && <span className="rw-blank">{dateFormat({ month: "long", year: "numeric" }).format(day)}</span>}
-        {/* No reward by default, and no room kept for one: only this small tag while the board is made (user feedback, November 2026). */}
-        {editing && board.kind !== "collect" && !board.reward && (
-          <span className="rw-reward-add" data-edit="reward" role="button" tabIndex={0} title={t(ADD_REWARD)}>
-            <PlusSign /> <span aria-hidden>🎁</span> {t({ de: "Belohnung", en: "Reward", zh: "奖励", hi: "इनाम", es: "Premio", ar: "المكافأة", ru: "Награда" })}
-          </span>
-        )}
       </header>
       {/* A collecting board's task stands big at the start of its own way, and is changed there. */}
       {editing && board.kind !== "collect" && <EditTasks board={board} />}
@@ -208,17 +219,22 @@ export function BoardSheet({
           <CollectWays board={board} shown={shown} real={real} aspect={aspect} rewardLabel={rewardLabel} edit={editing} {...fieldProps} />
         )}
       </div>
-      {board.kind !== "collect" && board.reward && (
-        <footer className="rw-goal" data-edit={editing ? "reward" : undefined} title={editing ? t(CHANGE_REWARD) : undefined}>
-          {board.reward && (
-            <span className="rw-reward">
-              {editing && <RewardActions />}
-              <span className="rw-reward-emoji" aria-hidden>
-                <ItemPic item={board.reward} kind="reward" lines={grey} />
-              </span>
-              <span className="rw-reward-label">{rewardLabel(board.reward)}</span>
+      {/* No reward by default, and none on paper (user feedback, November 2026); while the board is made an example
+          stands in its place, pale and marked „wird nicht gedruckt“ (user request, 1 December 2026). */}
+      {board.kind !== "collect" && reward && (
+        <footer
+          className={`rw-goal${ghost ? " rw-ghost" : ""}`}
+          data-edit={editing ? "reward" : undefined}
+          title={editing ? (ghost ? `${t(ADD_REWARD)} – ${t(NOT_PRINTED_TIP)}` : t(CHANGE_REWARD)) : undefined}
+        >
+          {ghost && <GhostNote />}
+          <span className="rw-reward">
+            {editing && <RewardActions />}
+            <span className="rw-reward-emoji" aria-hidden>
+              <ItemPic item={reward} kind="reward" lines={grey} />
             </span>
-          )}
+            <span className="rw-reward-label">{rewardLabel(reward)}</span>
+          </span>
           {goal <= MAX_DOTS ? (
             <span className="rw-dots" role="img" aria-label={`${count} / ${goal}`}>
               {Array.from({ length: goal }, (_, i) => (

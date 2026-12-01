@@ -46,7 +46,7 @@ export function SheetAction({
 }
 
 /** The drawn sign of an action: a bin, two arrows going round, or a gear. */
-function ActSign({ act }: { act: SheetAct }) {
+export function ActSign({ act }: { act: SheetAct }) {
   return (
     <svg viewBox="0 0 24 24">
       {act === "delete" ? (
@@ -117,3 +117,59 @@ export const ADD_REWARD: Localized = {
   ar: "إضافة مكافأة",
   ru: "Добавить награду",
 };
+
+/**
+ * „Beispiel – wird nicht gedruckt“: the slip on a placeholder (user request, 1 December 2026) – where a chart has no
+ * reward, no photo of the child or no sign before its heading yet, the sheet being made shows an example in its place,
+ * pale and dashed, so the grown-up sees where it would go, and says on it that it is not printed.
+ */
+export const NOT_PRINTED: EnglishFirst = {
+  en: "Example – not printed",
+  de: "Beispiel – wird nicht gedruckt",
+  zh: "示例——不会打印",
+  hi: "उदाहरण – प्रिंट नहीं होगा",
+  es: "Ejemplo: no se imprime",
+  ar: "مثال – لا يُطبع",
+  ru: "Пример – не печатается",
+};
+
+/** The placeholder's tooltip and read-out name: what it is and how to make it real. */
+export const NOT_PRINTED_TIP: EnglishFirst = {
+  en: "Only an example while nothing is chosen – it is not printed. Tap to choose.",
+  de: "Nur ein Beispiel, solange nichts ausgewählt ist – es wird nicht gedruckt. Zum Auswählen tippen.",
+  zh: "还没有选择时只是示例——不会打印。点按即可选择。",
+  hi: "जब तक कुछ नहीं चुना गया, यह बस एक उदाहरण है – यह प्रिंट नहीं होगा। चुनने के लिए टैप करें।",
+  es: "Solo es un ejemplo mientras no se elija nada: no se imprime. Toque para elegir.",
+  ar: "هذا مجرد مثال ما دام لم يُختر شيء – ولا يُطبع. انقروا للاختيار.",
+  ru: "Это только пример, пока ничего не выбрано, – он не печатается. Нажмите, чтобы выбрать.",
+};
+
+/**
+ * The slip on a placeholder: a drawn printer struck through and „Beispiel – wird nicht gedruckt“ (`NOT_PRINTED`), always
+ * fully seen while the example under it is pale. `short` keeps only the struck printer, for a small placeholder (the
+ * heading's sign), the words then only in the tooltip.
+ */
+export function GhostNote({ short = false }: { short?: boolean }) {
+  const t = useT();
+  return (
+    <span className={`rw-ghost-note${short ? " rw-ghost-note-short" : ""}`} aria-hidden>
+      <svg className="rw-ghost-note-sign" viewBox="0 0 24 24">
+        <path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17M7 14h10v6.5H7z" />
+        <path className="rw-ghost-note-strike" d="M3 21L21 3" />
+      </svg>
+      {!short && <span>{t(NOT_PRINTED)}</span>}
+    </span>
+  );
+}
+
+/**
+ * A small round ⇄ on the corner of something swapped by a tap on it (the heading's sign), where a pill with words
+ * would cover it: it says at a glance that the thing can be changed for another (user request, 1 December 2026).
+ */
+export function SwapBadge() {
+  return (
+    <span className="rw-swap-badge" aria-hidden>
+      <ActSign act="swap" />
+    </span>
+  );
+}

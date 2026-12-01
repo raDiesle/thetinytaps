@@ -1862,53 +1862,6 @@
   height: 5px;
 }
 
-/* No reward until one is chosen, and no room kept for it: only this small tag in the heading while it is made – on a
-   plan at the heading's right end, over the line of the centred title, so it takes no line of its own. */
-.pl-sheet > .rw-head {
-  position: relative;
-}
-
-.pl-reward-add {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  translate: 0 -50%;
-}
-
-/* Beside a photo in the top right corner, never over it (`ChildPhoto`; 19cqmin is its height). */
-.rw-head-portrait-top-right > .pl-reward-add {
-  right: calc(19cqmin * var(--rw-portrait-ratio, 0.8) + 3cqmin);
-}
-
-.pl-reward-add,
-.rw-reward-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 0.2em 0.8em;
-  border: max(2px, 0.4cqmin) dashed var(--rw-ink);
-  border-radius: 999px;
-  background: #fff;
-  font-size: clamp(0.75rem, 2.6cqmin, 1.1rem);
-  font-weight: 700;
-  white-space: nowrap;
-  opacity: 0.7;
-  cursor: pointer;
-}
-
-:is(.pl-reward-add, .rw-reward-add) > .rw-plus-sign {
-  width: 1.1em;
-  height: 1.1em;
-}
-
-.pl-reward-add:hover,
-.pl-reward-add:focus-visible,
-.rw-reward-add:hover,
-.rw-reward-add:focus-visible {
-  background: var(--rw-main);
-  opacity: 1;
-}
-
 /* A part of the day on its tint (rewards.css), so the lines tell themselves apart also without signs. */
 .pl-row.pl-row-part {
   padding: 1cqmin;
