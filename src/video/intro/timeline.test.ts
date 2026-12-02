@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { CANVAS } from "../canvas";
 import { PINBOARD_BEATS } from "../outro/pinboard";
 import { BOOK, BOOK_BEATS, BOOK_INTRO_SECONDS, bookIntroPose } from "./bookIntro";
+import { cloudDrift, SKY_CLOUDS } from "./CoverFront";
 import { INTRO_SOUND_END } from "./introSound";
 import { BEATS, bookPose, HERO, SHELF_BOOK_SECONDS } from "./timeline";
 
@@ -49,4 +50,16 @@ test("the shelf book starts in its place on the shelf, closed and upright", () =
     expect(from).toBeLessThan(to);
     expect(to).toBeLessThanOrEqual(SHELF_BOOK_SECONDS);
   }
+});
+
+test("the sky cover's clouds drift only slightly, from where they stand at the start, and never together", () => {
+  for (const cloud of SKY_CLOUDS) {
+    expect(cloudDrift(cloud, 0).dx).toBe(0);
+    const end = cloudDrift(cloud, BOOK_INTRO_SECONDS);
+    // Very slightly (user request, 2 December 2026): well under a cloud's own width over the whole intro.
+    expect(end.dx).toBeGreaterThan(10);
+    expect(end.dx).toBeLessThan(60);
+    expect(Math.abs(end.dy)).toBeLessThanOrEqual(3);
+  }
+  expect(new Set(SKY_CLOUDS.map((cloud) => cloud.speed)).size).toBe(SKY_CLOUDS.length);
 });

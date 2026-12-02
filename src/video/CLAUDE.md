@@ -30,7 +30,10 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   label), „zimmer“ (the song's own room with toys on its rug, so the book opens into that room tidied) and „himmel“
   (sky, the fox and bear families `buch-fuechse`/`buch-baeren` on a hill, the address on a white band, „himmel-wolke“
   on a cloud or „himmel-schrift“ in the title's white letters). **„himmel-wolke“ is every intro's cover**
-  (`DEFAULT_COVER`, user decision, 2 December 2026), the Aufräumlied video's too; the others stay to compare. The
+  (`DEFAULT_COVER`, user decision, 2 December 2026), the Aufräumlied video's too; the others stay to compare. Its
+  sky's four clouds drift very slightly while the cover stands – a few px a second sideways at speeds of their own and a
+  slow bob, by `cloudDrift` of the second, never a CSS animation – in sky the words leave free, so none passes behind a
+  word (`SKY_CLOUDS`; user request, 2 December 2026: the intro a little livelier). The
   coloured covers show the address without „www.“ (`SiteAddress short`), „.com“ then in the name's own ink (two inks
   in the short address looked odd), on paper always wider than the address and its tracks – a band narrower than the
   address left its letters standing out over its ends (user feedback, 2 December 2026) – and the stamp under „.com“,
