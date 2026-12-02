@@ -278,7 +278,7 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   and the time share the strip's last row side by side, ⚙️ first and apart for the grown-up, then pause beside the time
   it runs (user request, 1 December 2026; upright, the strip runs bar, ⚙️, pause, time) – never a button above the bar
   or a row of its own for any of them: each in a row of its own, the steps shrank to 4 px on a phone once the lion
-  became a phase. The bar is as wide as that row, so its frames' surfaces are big to tap. A class a bar's tile carries (its phase, `eat`, `lion` …) is never a scene's own class
+  became a phase. The bar is as wide as that row, so its frames' surfaces are big to tap – and so nothing in that row may change its width while playing: the time keeps the width of its widest value (`0:00`, `width: calc(3ch + 0.25em)`), since the game's font has no digits of one width and `tabular-nums` does nothing there – sized by its text, the strip and the bar's phases grew and shrank by up to 5 px as the time ran (user feedback, 2 December 2026). A class a bar's tile carries (its phase, `eat`, `lion` …) is never a scene's own class
   too: the lion scene's root `.lion` laid the lion tile over the sweets' (`lion.test.ts`). `controls.test.ts` checks.
 - What the child should see stays still long enough to be seen (at least two beats, 1.07 s) before it moves on, and no longer: a pause with nothing new is cut (user feedback, November 2026, on the story and the sink); nothing whizzes across.
 - Every motion goes with the song (112 BPM): durations are beats (0.536 s), two beats or bars, and nothing loops faster than a beat (a tapped giggle may be quicker). Write new timings that way (`STROKE_S` in `brush.tsx`, the beat comment in `teeth.css`).

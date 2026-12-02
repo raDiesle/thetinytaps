@@ -156,3 +156,13 @@ test("the bar's phases lie in three frames – before the song, the song, after 
   expect(css).toMatch(/\.teeth-before \{\s*background: #ece5ff;/);
   expect(css).toMatch(/\.teeth-after \{\s*background: #dcedfa;/);
 });
+
+// The game's font has no digits of one width, so a time sized by its text made the strip – as wide as its last row –
+// and the bar's phases grow and shrink as the time ran (user feedback, 2 December 2026).
+test("the time keeps one width whatever its digits, so the strip and the bar never change width while playing", () => {
+  const rule = css.slice(css.indexOf("\n.teeth-time {"), css.indexOf("}", css.indexOf("\n.teeth-time {")));
+  expect(rule).toMatch(/box-sizing: content-box;/);
+  expect(rule).toMatch(/width: calc\(3ch \+ 0\.25em\);/);
+  // No later rule lets the text set the width again.
+  expect(css).not.toMatch(/\.teeth-time[^{]*\{[^}]*\bwidth: (auto|fit-content|max-content)/);
+});

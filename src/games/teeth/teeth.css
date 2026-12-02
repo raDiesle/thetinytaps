@@ -499,10 +499,16 @@
 }
 
 /* The time right of the bar: before the brushing the time until it starts (in the intro's lilac), then the brushing time
-   left. On a narrow screen the bar keeps the room. */
+   left. On a narrow screen the bar keeps the room. Its width never follows its digits: the strip beside the picture is as
+   wide as its last row, and the game's font has no digits of one width (`tabular-nums` does nothing there: „1:13“ was
+   5 px narrower than „0:42“), so the whole strip and the bar's phases grew and shrank as the time ran (user feedback,
+   2 December 2026). Its text box is always as wide as the widest time, three zeros and a colon (`0` is the widest digit). */
 .teeth-time {
   flex: none;
+  box-sizing: content-box;
+  width: calc(3ch + 0.25em);
   min-width: 3.2em;
+  white-space: nowrap;
   padding: 0.1em 0.55em;
   border: 2.5px solid var(--ink);
   border-radius: 999px;
