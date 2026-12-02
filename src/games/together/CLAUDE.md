@@ -18,7 +18,9 @@ zu. Wir wollen rein.“ – so the child thinks what it is for. In every languag
 the line under the picture for grown-ups (`RoundTopic.tsx`). Each choice has its name small below it. The child taps a
 choice (with a mouse it may also drag its partner up onto the picture, user request, November 2026). The right one flies up into the picture and the two set to
 work (`.working`, `WORK_MS`). A wrong pick stays still on its plate, and the one it belongs to peeks up over its plate
-for a moment (`.tg-owner`) – never shown as wrong.
+(`.tg-owner`) – never shown as wrong – and stays there long enough to be looked at while the voice says whom it belongs
+to (`WRONG_MS`, 3.5 s; user feedback, December 2026: at 1.4 s it was gone before a child saw it). Never shorten it to
+a flash again; its peek takes its length from `WRONG_MS` (`--peek`).
 
 ## The pairs
 
