@@ -70,6 +70,120 @@
   width: 100%;
 }
 
+/*
+ * Right under the heading (user request, 2 December 2026): the charts made and „＋ Neu“ on the left, the modes on the
+ * right, wrapping under each other where the page is narrow.
+ */
+.rw-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  width: 100%;
+}
+
+.rw-topbar > .rw-boards {
+  justify-content: flex-start;
+}
+
+.rw-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* The three modes as joined tabs: the one on is filled and pressed in, the others raised paper. */
+.rw-modes {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
+  box-shadow: 0 2px 0 #3d304559;
+  overflow: hidden;
+}
+
+.rw-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 14px;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rw-mode:first-child {
+  border-left: 0;
+}
+
+.rw-mode:hover {
+  background: color-mix(in srgb, var(--sunshine) 25%, transparent);
+}
+
+.rw-mode[aria-pressed="true"] {
+  background: var(--sunshine);
+  box-shadow: inset 0 3px 6px #3d304540;
+  cursor: default;
+}
+
+.rw-mode:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: -5px;
+}
+
+.rw-mode-emoji {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.rw-mode-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.rw-mode-label {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.rw-mode-hint {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+/* The Rückblick and the Urkunde: plain paper buttons beside the modes, pressed in while open. */
+.rw-panel-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
+  box-shadow: 0 2px 0 #3d304559;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rw-panel-button[aria-pressed="true"] {
+  background-color: var(--sunshine);
+  box-shadow: inset 0 3px 6px #3d304540;
+}
+
 /* The views: Tag, Woche, Monat as one big switch, Sammeln beside it, then the arrows to earlier days. */
 .rw-switch {
   display: flex;
@@ -178,6 +292,22 @@
     justify-content: flex-start;
     overflow-x: auto;
     scrollbar-width: thin;
+  }
+
+  .rw-topbar {
+    flex: none;
+    flex-wrap: nowrap;
+    width: auto;
+  }
+
+  .rw-mode-hint {
+    display: none;
+  }
+
+  .rw-mode {
+    min-height: 36px;
+    padding: 2px 10px;
+    white-space: nowrap;
   }
 
   .rw-switch,
@@ -755,17 +885,10 @@
   font-weight: 800;
 }
 
-.rw-opt-pic {
-  display: inline-grid;
-  place-items: center;
-  width: 1.5em;
-  height: 1.4em;
-  font-family: var(--font-emoji);
-}
-
-.rw-opt-pic .pl-paper-arrow {
-  width: 100%;
-  height: 100%;
+/* The paper arrow in its print way's button („Was wandert?“ under „Drucken“). */
+.rw-print-way-emoji .pl-paper-arrow {
+  width: 0.9em;
+  height: 1.05em;
 }
 
 .rw-look-pic {
@@ -785,11 +908,6 @@
   stroke: none;
   font-size: 4.5px;
   font-weight: 800;
-}
-
-.rw-opt-print {
-  font-family: var(--font-emoji);
-  font-size: 0.85em;
 }
 
 .rw-opt-group {
@@ -1664,29 +1782,6 @@
   }
 }
 
-/* On a computer: Bearbeiten and Drucken open below the first screen, side by side when there is room. */
-.rw-below {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
-  align-items: start;
-  gap: 20px;
-  width: 100%;
-}
-
-.rw-below-part {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  scroll-margin-top: 90px;
-}
-
-.rw-below-part > .settings {
-  width: 100%;
-  max-width: none;
-  box-sizing: border-box;
-}
-
 /* Fills the room the page leaves below the rows (the page is at least the screen's height). */
 .rw-screen {
   display: flex;
@@ -1764,8 +1859,9 @@
 
 /*
  * The sheet's frame, chosen in the editor's „Stil“ box (`Board.frame`, `Plan.frame`, `SHEET_FRAMES`; user request,
- * 1 December 2026): the plain line is the default and has no class; the others change only the sheet's own border, so
- * screen, A4 and poster draw it alike.
+ * 1 December 2026): the plain line is the default and has no class. Each other frame is a whole look – the sheet's
+ * border and, above all, the frames of its cards and of their action tabs (user request, 2 December 2026: changing only
+ * the sheet's edge was hardly seen), some with the cards laid a little askew – on screen, A4 and poster alike.
  */
 .rw-sheet.rw-frame-double {
   border: 1.6cqmin double var(--rw-ink, #222);
@@ -1786,6 +1882,130 @@
 
 .rw-sheet.rw-frame-none {
   border-color: transparent;
+}
+
+.rw-sheet.rw-frame-taped {
+  border: 0.4cqmin solid color-mix(in srgb, var(--rw-ink, #222) 30%, transparent);
+}
+
+/* The cards and their tabs in each frame's look (the selectors outweigh `planner.css`, which loads in either order). */
+.rw-sheet.rw-frame-double :is(.pl-card, .pl-pair, .rw-task) {
+  border-style: double;
+  border-width: max(4px, 5cqmin);
+  border-radius: 4cqmin;
+}
+
+.rw-sheet.rw-frame-double :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap),
+.rw-sheet.rw-frame-double .pl-insert {
+  border-radius: 0.15em 0.15em 0 0;
+  box-shadow:
+    inset 0 0 0 2px var(--rw-paper, #fff),
+    inset 0 0 0 3px var(--rw-ink, #222);
+}
+
+.rw-sheet.rw-frame-dashed :is(.pl-card, .pl-pair, .pl-whead, .rw-task) {
+  border-style: dashed;
+}
+
+.rw-sheet.rw-frame-dashed :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap),
+.rw-sheet.rw-frame-dashed .pl-insert {
+  outline: 2px dashed var(--rw-ink, #222);
+  outline-offset: -3px;
+}
+
+.rw-sheet.rw-frame-dots :is(.pl-card, .pl-pair, .pl-whead, .rw-task) {
+  border-style: dotted;
+  border-width: max(3px, 4cqmin);
+}
+
+.rw-sheet.rw-frame-dots :is(.pl-card, .rw-task) {
+  border-radius: 24cqmin;
+}
+
+.rw-sheet.rw-frame-dots :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap) {
+  bottom: calc(100% + var(--pl-frame) + 2px);
+  border-radius: 999px;
+}
+
+.rw-sheet.rw-frame-dots .pl-insert {
+  border-radius: 999px;
+}
+
+.rw-sheet.rw-frame-wide :is(.pl-card, .pl-pair, .rw-task) {
+  border-width: max(5px, 6cqmin);
+  outline: max(1px, 0.8cqmin) solid var(--rw-ink, #222);
+  outline-offset: calc(-1 * max(5px, 6cqmin));
+  border-radius: 8cqmin;
+}
+
+.rw-sheet.rw-frame-wide :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap),
+.rw-sheet.rw-frame-wide .pl-insert {
+  border: 2px solid var(--rw-ink, #222);
+  border-bottom: 0;
+}
+
+/* „Aufgeklebt“: every card a print taped onto the sheet, white with a thin line and a strip of tape, each a little askew. */
+.rw-sheet.rw-frame-taped :is(.pl-card, .rw-task) {
+  border: max(1px, 1cqmin) solid color-mix(in srgb, var(--rw-ink, #222) 25%, transparent);
+  border-radius: 2cqmin;
+  box-shadow: 0 max(1px, 1cqmin) max(2px, 2cqmin) rgb(0 0 0 / 0.18);
+}
+
+.rw-sheet.rw-frame-taped :is(.pl-card, .rw-task)::after {
+  content: "";
+  position: absolute;
+  top: -5%;
+  left: 33%;
+  width: 34%;
+  height: 10%;
+  rotate: -4deg;
+  background: rgb(246 226 160 / 0.8);
+  pointer-events: none;
+}
+
+:is(.rw-grey .rw-frame-taped, .rw-grey.rw-frame-taped) :is(.pl-card, .rw-task)::after {
+  background: rgb(215 215 215 / 0.8);
+}
+
+.rw-sheet.rw-frame-taped :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap),
+.rw-sheet.rw-frame-taped .pl-insert {
+  border-radius: 0.1em;
+  background: rgb(246 226 160);
+  color: var(--rw-ink, #222);
+}
+
+/* „Ohne Rahmen“: the cards lie on the sheet like photos, no line, a soft shadow, a little askew too. */
+.rw-sheet.rw-frame-none :is(.pl-card, .pl-pair, .rw-task) {
+  border-color: transparent;
+  box-shadow: 0 max(1px, 1cqmin) max(3px, 3cqmin) rgb(0 0 0 / 0.2);
+}
+
+.rw-sheet.rw-frame-none :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap),
+.rw-sheet.rw-frame-none .pl-insert {
+  border-radius: 999px;
+  background: var(--rw-paper, #fff);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  color: var(--rw-ink, #222);
+}
+
+/* The card to do keeps its lit ring in every frame. */
+.rw-sheet:is(.rw-frame-taped, .rw-frame-none) .pl-card.now {
+  box-shadow:
+    0 0 0 max(3px, 3.5cqmin) var(--rw-main),
+    0 max(3px, 3cqmin) 0 max(3px, 3.5cqmin) var(--rw-ink);
+}
+
+/* Askew in a fixed pattern, never at random: the same card lies the same way on screen, on paper and on the poster. */
+.rw-sheet:is(.rw-frame-taped, .rw-frame-none) :is(.pl-card, .rw-task):nth-child(3n + 1) {
+  rotate: -1.8deg;
+}
+
+.rw-sheet:is(.rw-frame-taped, .rw-frame-none) :is(.pl-card, .rw-task):nth-child(3n + 2) {
+  rotate: 1.3deg;
+}
+
+.rw-sheet:is(.rw-frame-taped, .rw-frame-none) :is(.pl-card, .rw-task):nth-child(3n) {
+  rotate: -0.7deg;
 }
 
 .rw-grey {
@@ -2021,8 +2241,8 @@
 
 /*
  * Placeholders (user request, 1 December 2026): where a chart being made has no reward, photo or heading's sign, an
- * example stands in its place – pale behind a dashed line, its action and its slip „Beispiel – wird nicht gedruckt“
- * (`GhostNote`) fully seen. Only while it is made: on paper and on the screen in use there is none.
+ * example stands in its place – pale behind a dashed line, its action and the struck printer on its corner (`GhostNote`)
+ * fully seen. Only while it is made: on paper and on the screen in use there is none.
  */
 .rw-ghost {
   position: relative;
@@ -2048,21 +2268,17 @@
   position: absolute;
   z-index: 2;
   top: 0;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 0.15em 0.55em 0.15em 0.35em;
+  left: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.12em;
   border: 1px solid color-mix(in srgb, var(--rw-ink, #222) 40%, transparent);
   border-radius: 999px;
   background: #fff;
   color: var(--rw-ink, #222);
-  font-family: var(--font-rounded);
   font-size: max(10px, 2cqmin);
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-  translate: -50% -55%;
+  line-height: 1;
+  translate: -40% -40%;
   pointer-events: none;
 }
 
@@ -2082,16 +2298,10 @@
   stroke-width: 2.4;
 }
 
-/* On the photo the slip lies across the picture's foot, wrapping inside it, so it never leaves the sheet. */
+/* On the photo the mark sits inside its corner, the face beside it seen whole. */
 .rw-portrait > .rw-ghost-note {
-  top: auto;
-  right: 6%;
-  bottom: 7%;
-  left: 6%;
-  justify-content: center;
-  padding-inline: 0.35em;
-  white-space: normal;
-  text-align: center;
+  top: 5%;
+  left: 5%;
   translate: none;
 }
 
@@ -2105,15 +2315,6 @@
   width: 100%;
   height: 100%;
   fill: #cfc6b6;
-}
-
-/* On the heading's sign only the struck printer, on its top left corner; the words are in its tooltip. */
-.rw-ghost-note-short {
-  top: 0;
-  left: 0;
-  padding: 0.1em;
-  font-size: max(9px, 1.8cqmin);
-  translate: -40% -40%;
 }
 
 /* ⇄ on the heading's sign: small and round on its bottom right corner, saying it can be swapped. */
@@ -2320,6 +2521,46 @@
   --rw-tint-morning: #f4f4f4;
   --rw-tint-day: #fff;
   --rw-tint-evening: #e2e2e2;
+}
+
+/*
+ * Saturday and Sunday set apart on a week's sheet, on screen and paper (user request, 2 December 2026): a warm wash
+ * behind the day and its name in a deeper ink – a grey wash on a black-and-white print, still plain to see.
+ */
+.rw-sheet,
+.pl-sheet {
+  --rw-weekend: #ffe3cf;
+  --rw-weekend-ink: #b4472a;
+}
+
+.rw-grey,
+.rw-grey .rw-sheet,
+.rw-grey .pl-sheet {
+  --rw-weekend: #e9e9e9;
+  --rw-weekend-ink: #000;
+}
+
+:is(.rw-day, .pl-col, .pl-wday).rw-weekend:not(.today) {
+  background: var(--rw-weekend);
+}
+
+/* A weekend's field keeps the tint of its time of day and gets the weekend's colour as its edge. */
+:is(.rw-cell, .pl-wcell).rw-weekend:not(.today) {
+  box-shadow: inset 0 0 0 max(2px, 0.5cqmin) color-mix(in srgb, var(--rw-weekend-ink) 40%, transparent);
+}
+
+:is(.rw-day, .pl-col, .pl-wday).rw-weekend :is(.pl-day-name),
+.rw-day.rw-weekend {
+  color: var(--rw-weekend-ink);
+}
+
+/* Whole names („Donnerstag“) need a smaller letter than two to stay inside their day. */
+.rw-day.rw-day-long {
+  font-size: 2.5cqmin;
+}
+
+.pl-day-name.long {
+  font-size: max(0.55rem, 10.5cqi);
 }
 
 .rw-tint-morning {
@@ -3268,6 +3509,7 @@
 }
 
 .rw-cut-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3278,6 +3520,18 @@
   background: var(--rw-paper, #fff);
   outline: 0.3mm dashed #999;
   outline-offset: 2mm;
+}
+
+/* Scissors on the dashed cut line of each card (user request, 2 December 2026), on white so the line breaks for them. */
+.rw-cut-scissors {
+  position: absolute;
+  top: calc(-2mm - 2.3mm);
+  left: 5mm;
+  padding: 0 0.8mm;
+  background: #fff;
+  color: #666;
+  font-size: 4.2mm;
+  line-height: 1;
 }
 
 .rw-cut-pic {
@@ -4007,4 +4261,32 @@
 
 .rw-poster-fancy .rw-pic {
   filter: drop-shadow(0 0.5mm 0.6mm #2a1e5c40);
+}
+
+/* Under a week's sheet while it is made: its day names short or whole, each button written as the sheet will show them. */
+.rw-daynames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+.rw-daynames-way {
+  padding: 6px 14px;
+  border: 2px solid var(--rw-main, #f5b301);
+  border-radius: 10px;
+  background: #fffdf6;
+  color: #3b2a1a;
+  font: 700 0.95rem var(--font-rounded);
+  cursor: pointer;
+}
+
+.rw-daynames-way[aria-pressed="true"] {
+  border-color: #3b2a1a;
+  background: #fff3c4;
+}
+
+.rw-daynames-way:is(:hover, :focus-visible) {
+  background: #fff3c4;
 }

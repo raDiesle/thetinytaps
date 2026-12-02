@@ -449,7 +449,7 @@ export const EXAMPLE_PHOTO_QUEUE: QueuedPicture[] = (
     aspect: "4:5",
     size: "480x600",
     after:
-      "Look at it on /belohnungstafel/ under „Bearbeiten“ on a chart without a photo, with „Wer spielt?“ on the boy and on the girl: the face must sit whole in the pale print top left, not cut by the slip „Beispiel – wird nicht gedruckt“ across its foot.",
+      "Look at it on /belohnungstafel/ under „Bearbeiten“ on a chart without a photo, with „Wer spielt?“ on the boy and on the girl: the face must sit whole in the pale print top left, beside the struck printer in its corner.",
     date: "2026-12-01",
   }))
   // A made picture leaves the queue by itself.

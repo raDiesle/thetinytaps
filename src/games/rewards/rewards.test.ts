@@ -45,7 +45,7 @@ import {
   withWayReward,
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
-import { dayPartsOf } from "./plan";
+import { dayPartsOf, withDayParts } from "./plan";
 import { CHART_KINDS, defaultDraft, draftInSpan, draftOfKind, kindOf, SPANS } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
 import {
@@ -65,7 +65,13 @@ import {
   THEME_BY_ID,
   SHEET_FRAMES,
   frameClass,
+  DAY_NAMES,
+  DAY_NAMES_LONG,
+  DEFAULT_REWARD,
+  dayNamesIn,
+  isWeekend,
 } from "./catalog";
+import { PAGE_MODES } from "./pageParts";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { REWARDS_PICTURE_PROMPTS } from "./bilder/prompts";
@@ -518,21 +524,24 @@ describe("one page for boards and plans", () => {
     }
   });
 
-  // The wizard starts on „Mein Tag“ with a star a card (user decision, November 2026) – the whole day in one line and no
-  // reward, which takes no room until one is added (user feedback, November 2026) – and a new Zeitraum keeps the
-  // child's name, the colours and the reward.
-  test("the wizard starts on Mein Tag, its cards in one line with a Zähler and no reward, and a span keeps name and reward", () => {
+  // The wizard starts on „Mein Tag“ with a star a card (user decision, November 2026), in „Früh & Abend“ and with the
+  // ice cream as its reward (user request, 2 December 2026, replacing one line and no reward) – and a new Zeitraum
+  // keeps the child's name, the colours and the reward.
+  test("the wizard starts on Mein Tag, morning and evening with a Zähler and the ice cream, and a span keeps name and reward", () => {
     const draft = defaultDraft("de");
     if (draft.type !== "plan") throw new Error("Mein Tag is a plan");
     expect(draft.plan.view).toBe("day");
     expect(draft.plan.days[0]).toHaveLength(6);
-    expect(draft.plan.days[0].every((step) => step.part === undefined)).toBe(true);
-    expect(dayPartsOf(draft.plan)).toBe(1);
-    expect(draft.plan.signs).toBeUndefined();
+    expect(dayPartsOf(draft.plan)).toBe(2);
     expect(draft.plan.days[0].every((step) => step.stars === 1)).toBe(true);
     expect(draft.plan.numbers).toBeFalsy();
-    expect(draft.plan.reward ?? null).toBeNull();
-    const named: typeof draft = { type: "plan", plan: { ...draft.plan, childName: "Lena", theme: "meer", reward: rewardFromCatalog("spielplatz") } };
+    expect(draft.plan.reward?.catalog).toBe(DEFAULT_REWARD);
+    expect(DEFAULT_REWARD).toBe("eis");
+    // In one line („Ganzer Tag“), to see that no span splits a day the grown-up kept whole.
+    const named: typeof draft = {
+      type: "plan",
+      plan: { ...withDayParts(draft.plan, 1), childName: "Lena", theme: "meer", reward: rewardFromCatalog("spielplatz") },
+    };
     for (const span of SPANS) {
       const moved = draftInSpan(span, named, "de");
       const chart = moved.type === "board" ? moved.board : moved.plan;
@@ -723,8 +732,9 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(at('className="rw-chart-kinds"')).toBeLessThan(at('className="rw-box-body"'));
     expect(at('className="rw-box-body"')).toBeLessThan(at('className="rw-spans"'));
     expect(at('className="rw-spans"')).toBeLessThan(at("{parts && ("));
-    expect(at("{parts && (")).toBeLessThan(at("NOW_WAYS.map"));
-    expect(at("NOW_WAYS.map")).toBeLessThan(at('className="rw-box rw-box-style"'));
+    expect(at("{parts && (")).toBeLessThan(at('className="rw-box rw-box-style"'));
+    // Arrow or card is chosen in „Drucken“, never while editing (user request, 2 December 2026).
+    expect(top).not.toContain("NOW_WAYS");
     expect(at('className="rw-box rw-box-style"')).toBeLessThan(at("THEMES.map"));
     expect(at("THEMES.map")).toBeLessThan(at("SHEET_FRAMES.map"));
   });
@@ -738,9 +748,21 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(page).not.toContain("onRemove=");
   });
 
-  test("the page has two actions for the chart, „Bearbeiten“ and „Drucken“", () => {
-    expect(page).toContain('const DESIGN: Localized = { de: "Bearbeiten"');
+  // Three modes on one switch (user request, 2 December 2026, replacing the two actions): „Am Bildschirm“, „Bearbeiten“
+  // and „Drucken“, each its emoji over its name, never an arrow in a button.
+  test("the page has three modes, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch", () => {
+    const parts = readFileSync(new URL("./pageParts.tsx", import.meta.url), "utf8");
+    expect(PAGE_MODES.map((m) => m.id)).toEqual(["screen", "edit", "print"]);
+    expect(parts).toContain('export const DESIGN: Localized = { de: "Bearbeiten"');
+    expect(page).toContain("<ModeSwitch");
     expect(page).not.toMatch(/de: "Gestalten"/);
+    for (const m of PAGE_MODES) expect(Object.keys(m.label).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
+  });
+
+  test("arrow or card is chosen in „Drucken“, with what it means drawn under it", () => {
+    const print = readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8");
+    expect(print).toContain("NOW_WAYS.map");
+    expect(print).toContain("<CutArrow");
   });
 });
 
@@ -752,7 +774,23 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
     expect(source("./BoardSheet.tsx")).toContain("board.reward ?? (editing ? EXAMPLE_REWARD : null)");
     expect(source("./PlanSheet.tsx")).toMatch(/plan\.reward \?\? \(edit \? EXAMPLE_REWARD : null\)/);
     expect(source("./ChildPhoto.tsx")).toContain("return editing ? <ExamplePortrait");
-    expect(source("./SheetTitle.tsx")).toContain("editing && !mark && <GhostNote short />");
+    expect(source("./SheetTitle.tsx")).toContain("editing && !mark && <GhostNote />");
+    // Only the struck printer in its corner, no words (user request, 2 December 2026: the slip hid the placeholder).
+    expect(source("./SheetAction.tsx")).not.toContain("NOT_PRINTED:");
+  });
+
+  test("no „Heute“, no past and no moons while a week is made: what is made is printed", () => {
+    expect(source("./PlanSheet.tsx")).toContain("const live = !look.print && !edit;");
+    expect(source("./BoardSheet.tsx")).toContain("const isToday = (d: Date) => !look.print && !editing && dayKey(d) === todayKey;");
+  });
+
+  test("Saturday and Sunday are set apart, and the day names are short or whole", () => {
+    expect(isWeekend(5) && isWeekend(6) && !isWeekend(4)).toBe(true);
+    for (const language of ["de", "en", "zh", "hi", "es", "ar", "ru"] as const) {
+      expect(DAY_NAMES_LONG[language]).toHaveLength(7);
+      expect(dayNamesIn(undefined)[language]).toEqual(DAY_NAMES[language]);
+    }
+    expect(source("./rewards.css")).toContain(".rw-weekend");
   });
 
   test("each frame of the „Stil“ box has its class and its look", () => {

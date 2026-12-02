@@ -6,7 +6,8 @@ import { tapState } from "@/lib/tapTargets";
 import { AUTO_TITLES, cellKey, isTemplateTitle, type LinkedDays, weekday } from "./board";
 import { useRewardLabel } from "./BoardSheet";
 import {
-  DAY_NAMES,
+  dayNamesIn,
+  isWeekend,
   EXAMPLE_REWARD,
   frameClass,
   MARK_BY_ID,
@@ -254,8 +255,9 @@ interface StepsProps {
  * The state of each step of a day: today done, now or later; another day's are done where ticked, else later. Where
  * the cards count stars every open card of today is „now“ – the stars, not an order, show what is done.
  */
-function statesOf({ plan, ticks, linked, today, look, counts }: StepsProps, day: Date, steps: PlanStep[]): StepState[] {
-  if (look.print) return steps.map(() => "later");
+function statesOf({ plan, ticks, linked, today, look, counts, edit }: StepsProps, day: Date, steps: PlanStep[]): StepState[] {
+  // On paper, and while it is made (which is what will be printed), no day is today (user request, 2 December 2026).
+  if (look.print || edit) return steps.map(() => "later");
   const isToday = dayKey(day) === dayKey(today);
   const now = !isToday ? [] : counts ? steps.map((_, i) => i) : nowSteps(plan.view, steps, ticks, linked, day);
   return steps.map((step, i) => (stepDone(ticks, linked, day, step) ? "done" : now.includes(i) ? "now" : "later"));
@@ -1063,13 +1065,17 @@ function DoneBox({ day, done, example, fresh, full }: { day: Date; done: PlanSte
  * A day's head in the week: its name (or „Heute“), and on screen moons for the nights until it. A tap says them
  * (`data-day`, PlanScreen).
  */
-function DayHead({ d, today, look }: { d: Date; today: Date; look: PlanLook }) {
+function DayHead({ d, today, look, edit, plan }: { d: Date; today: Date; look: PlanLook; edit: boolean; plan: Plan }) {
   const t = useT();
-  const nights = look.print ? 0 : nightsUntil(today, d);
-  const isToday = !look.print && nights === 0;
+  // „Heute“ and the moons belong to the screen in use: on paper and while it is made (what will be printed) none.
+  const live = !look.print && !edit;
+  const nights = live ? nightsUntil(today, d) : 0;
+  const isToday = live && nights === 0;
   return (
-    <span className={`pl-day${isToday ? " today" : ""}`} data-day={look.print ? undefined : dayKey(d)} data-tap={look.print ? undefined : ""}>
-      <span className="pl-day-name">{isToday ? t(TODAY) : t(DAY_NAMES)[weekday(d)]}</span>
+    <span className={`pl-day${isToday ? " today" : ""}`} data-day={live ? dayKey(d) : undefined} data-tap={live ? "" : undefined}>
+      <span className={`pl-day-name${plan.dayNames === "long" && !isToday ? " long" : ""}`}>
+        {isToday ? t(TODAY) : t(dayNamesIn(plan.dayNames))[weekday(d)]}
+      </span>
       {nights > 0 && nights <= MAX_MOONS && (
         <span className="pl-moons" role="img" aria-label={t(SLEEPS_LEFT)(nights)}>
           {"🌙".repeat(nights)}
@@ -1130,15 +1136,15 @@ function WeekCell({ plan, d, row, props, picture }: { plan: Plan; d: Date; row: 
   const key = cellKey(d, row.id);
   const [state] = own ? statesOf(props, d, [own]) : ["later" as StepState];
   const stars = own ? starsOf(own) : 0;
-  const isToday = !look.print && dayKey(d) === dayKey(today);
+  const isToday = !look.print && !edit && dayKey(d) === dayKey(today);
   // As big as the cell allows: a cell about as tall as wide stacks two in a column, under a picture (wider) up to three in a row.
   const rings = Math.max(1, stars);
   const cols = picture && rings <= 3 ? rings : Math.ceil(rings / 2);
-  const dayName = t(DAY_NAMES)[weekday(d)];
+  const dayName = t(dayNamesIn(plan.dayNames))[weekday(d)];
   const tappable = !look.print && !edit && !!own;
   return (
     <div
-      className={`pl-wcell ${own ? state : "none"}${isToday ? " today" : ""}${fresh === key ? " fresh" : ""}${picture ? " with-pic" : ""}`}
+      className={`pl-wcell ${own ? state : "none"}${isToday ? " today" : ""}${isWeekend(weekday(d)) ? " rw-weekend" : ""}${fresh === key ? " fresh" : ""}${picture ? " with-pic" : ""}`}
       data-step={tappable ? key : undefined}
       data-state={tappable ? state : undefined}
       data-row={row.id}
@@ -1316,7 +1322,7 @@ function WeekStars(props: StepsProps) {
   const week = weekOf(day);
   const rows = weekRows(plan);
   const pictures = plan.weekLook === "pictures";
-  const isToday = (d: Date) => !look.print && dayKey(d) === dayKey(today);
+  const isToday = (d: Date) => !look.print && !edit && dayKey(d) === dayKey(today);
   const n = dayPartsOf(plan);
   const tinted = n > 1;
   // The first day that has a row's card names it in the keys of the row's own actions.
@@ -1332,8 +1338,8 @@ function WeekStars(props: StepsProps) {
     <div className={`pl-wgrid${pictures ? " pl-wgrid-pics" : ""}`} style={{ gridTemplateColumns: columns, gridTemplateRows: template }}>
       {!pictures && <span />}
       {week.map((d) => (
-        <span key={dayKey(d)} className={`pl-wday${isToday(d) ? " today" : ""}`}>
-          <DayHead d={d} today={today} look={look} />
+        <span key={dayKey(d)} className={`pl-wday${isToday(d) ? " today" : ""}${isWeekend(weekday(d)) ? " rw-weekend" : ""}`}>
+          <DayHead d={d} today={today} look={look} edit={edit} plan={plan} />
         </span>
       ))}
       {edit && <span className="pl-wtools-head">{t({ de: "Kreise", en: "Circles", zh: "圆圈", hi: "गोले", es: "Círculos", ar: "الدوائر", ru: "Кружки" })}</span>}
@@ -1384,11 +1390,14 @@ function WeekColumns(props: StepsProps) {
   return props.counts && weekRows(props.plan).length > 0 ? <WeekStars {...props} /> : <DayColumns {...props} />;
 }
 
-/** A column per day with its steps; today's marked, and moons over the days to come – one per night until then. */
+/**
+ * A column per day with its steps; on the screen in use today's marked and moons over the days to come – one per night
+ * until then (a „banana“ to a grown-up who didn't know: never while it is made); Saturday and Sunday on a tint of their own.
+ */
 function DayColumns(props: StepsProps) {
   const { today, day, look, fresh, edit, plan } = props;
   const t = useT();
-  const names = t(DAY_NAMES);
+  const names = t(dayNamesIn(plan.dayNames));
   const week = weekOf(day);
   const most = Math.max(1, ...week.map((d) => stepsOn(plan, d).length));
   return (
@@ -1396,12 +1405,15 @@ function DayColumns(props: StepsProps) {
       {week.map((d) => {
         const steps = stepsOn(plan, d);
         const states = statesOf(props, d, steps);
-        const nights = look.print ? 0 : nightsUntil(today, d);
-        const isToday = !look.print && nights === 0;
+        // „Heute“, the past and the moons belong to the screen in use: not on paper, and not while it is made (user
+        // request, 2 December 2026: what is made is printed, and „Heute“ there was wrong on paper).
+        const live = !look.print && !edit;
+        const nights = live ? nightsUntil(today, d) : 0;
+        const isToday = live && nights === 0;
         return (
-          <div key={dayKey(d)} className={`pl-col${isToday ? " today" : ""}${nights < 0 ? " past" : ""}`}>
-            <span className="pl-day" data-day={look.print ? undefined : dayKey(d)} data-tap={look.print ? undefined : ""}>
-              <span className="pl-day-name">{isToday ? t(TODAY) : names[weekday(d)]}</span>
+          <div key={dayKey(d)} className={`pl-col${isToday ? " today" : ""}${nights < 0 ? " past" : ""}${isWeekend(weekday(d)) ? " rw-weekend" : ""}`}>
+            <span className="pl-day" data-day={live ? dayKey(d) : undefined} data-tap={live ? "" : undefined}>
+              <span className={`pl-day-name${plan.dayNames === "long" && !isToday ? " long" : ""}`}>{isToday ? t(TODAY) : names[weekday(d)]}</span>
               {nights > 0 && nights <= MAX_MOONS && (
                 <span className="pl-moons" role="img" aria-label={t(SLEEPS_LEFT)(nights)}>
                   {"🌙".repeat(nights)}

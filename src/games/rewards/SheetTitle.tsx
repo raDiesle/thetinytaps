@@ -69,7 +69,7 @@ export function SheetTitle({
           {/* Without a sign, while it is made: an example in its place, pale and not printed (user request, 1 December 2026). */}
           <MarkPic mark={mark ?? MARKS[0]} />
           {editing && <SwapBadge />}
-          {editing && !mark && <GhostNote short />}
+          {editing && !mark && <GhostNote />}
         </span>
       )}
       {photo}

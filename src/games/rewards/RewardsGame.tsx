@@ -18,7 +18,7 @@ import { keepOnlyPhotos } from "./photoStore";
 import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
 import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
-import { PanelButton, PRINT, useComputer } from "./pageParts";
+import { ModeSwitch, type PageMode, PanelButton, useComputer } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, restartDay, starsOf, stepsOn } from "./plan";
 import { PlanEditor } from "./PlanEditor";
 import { PlanPrint, planPosterSheet } from "./PlanPrint";
@@ -45,12 +45,6 @@ export const REWARDS_TITLE: Localized = {
   ar: "لوحة المكافآت والجدول الزمني",
   ru: "Таблица наград и расписание",
 };
-
-/**
- * „✏️ Bearbeiten“, the button on top that opens the editor on the chart shown – one of the page's two actions with
- * „🖨️ Drucken“ (user request, 1 December 2026: „Gestalten“, „Bearbeiten“, „Druckansicht“ and „Drucken“ were too alike).
- */
-const DESIGN: Localized = { de: "Bearbeiten", en: "Edit", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
 
 /** „Tafel löschen“ / „Plan löschen“ and their questions, on a tab's 🗑️. */
 const DELETE_BOARD: Localized = {
@@ -97,8 +91,8 @@ export type PageKind = ChartKind;
  * The Belohnungstafel and the Tagesplan on one page: the grown-up's boards (stars to collect) and plans (the day in
  * pictures) side by side in one row on top, the one chosen as big as the screen allows. „＋ Neu“ opens the wizard,
  * the chart itself changed right on it (`ChartEditor`, the same as „Bearbeiten“); with nothing made yet (a first visit)
- * the page is the wizard. Above the chart arrows to earlier days. On a computer „Drucken“ lies open below (scroll
- * down); on phones and tablets it opens from its button on top. Not a game: no GameShell, no play time counted, so the
+ * the page is the wizard. Above the chart arrows to earlier days. Three modes on top (`ModeSwitch`): „Am Bildschirm“,
+ * the chart in use, „Bearbeiten“ and „Drucken“, each showing its own in the chart's place. Not a game: no GameShell, no play time counted, so the
  * evening routine and its star still work when play time is over. `/tagesplan/` opens the same page on a plan,
  * `/wie-lange-warten/` on a Countdown, and the router state `OPEN_EDITOR` (the shelf's ring calendar) straight in the editor.
  */
@@ -218,17 +212,17 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     updatePlans({ current: id });
     show("plan");
   };
-  // On a computer printing is always open below the chart: its button on top only scrolls there – from the editor too,
-  // which it closes first, so the print panel below (shown only outside the editor) is there to scroll to.
-  const [toPrint, setToPrint] = useState(0);
-  useEffect(() => {
-    if (toPrint) document.getElementById("rw-print")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [toPrint]);
   const toggle = (which: Panel) => {
     setWizard(null);
     setDesigning(false);
-    if (computer && which === "print") setToPrint((n) => n + 1);
-    else setPanel(panel === which ? null : which);
+    setPanel(panel === which ? null : which);
+  };
+  /** The mode on: the editor, the print panel, or the chart in use (a Rückblick or Urkunde open counts as in use). */
+  const mode: PageMode = designing ? "edit" : panel === "print" ? "print" : "screen";
+  const switchMode = (next: PageMode) => {
+    setWizard(null);
+    setDesigning(next === "edit");
+    setPanel(next === "print" ? "print" : null);
   };
   /** „Bearbeiten“ (also from the Urkunde): the chart in place, changed right on it. */
   const openEditor = () => {
@@ -315,6 +309,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             options={plans.print}
             companions={companions}
             onChange={(patch) => updatePlans({ print: { ...plans.print, ...patch } })}
+            onPlan={changePlan}
           />
         );
   const screen =
@@ -347,7 +342,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       more={editor || undefined}
       onKind={designKind}
     />
-  ) : !computer && panel === "print" ? (
+  ) : panel === "print" ? (
     print
   ) : panel === "certificate" && certificate && board ? (
     <Certificate key={board.id} board={board} color={boards.print.color} onChange={changeBoard} onEdit={openEditor} onClose={() => setPanel(null)} />
@@ -371,87 +366,80 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
               : t({ de: "Alle Spiele", en: "All games", zh: "全部游戏", hi: "सभी खेल", es: "Todos los juegos", ar: "كل الألعاب", ru: "Все игры" })
           }
           title={t(REWARDS_TITLE)}
-        >
-          {/* While the wizard is open, nothing on top belongs to the chart behind it. */}
-          {!wizard && (
-            <div className="panel-buttons">
-              <PanelButton open={designing} onClick={() => (designing ? setDesigning(false) : openEditor())} emoji="✏️" label={t(DESIGN)} />
-              <PanelButton open={!computer && panel === "print"} onClick={() => toggle("print")} emoji="🖨️" label={t(PRINT)} />
-              {review && <PanelButton open={panel === "review"} onClick={() => toggle("review")} emoji="📜" label={t(REVIEW)} />}
-              {certificate && <PanelButton open={panel === "certificate"} onClick={() => toggle("certificate")} emoji="🏅" label={t(CERTIFICATE)} />}
-            </div>
-          )}
-        </MenuHead>
+        />
 
         {/* Nothing made yet: no row of tabs, the wizard has the page. */}
         {!empty && (
           <div className="rw-pickers">
+            {/* Under the heading on the left the charts made and „＋ Neu“, the modes on the right (user request, 2 December 2026). */}
+            <div className="rw-topbar">
+              <nav
+                className="rw-boards"
+                aria-label={t({
+                  de: "Tafeln und Pläne",
+                  en: "Charts and plans",
+                  zh: "奖励表和日程表",
+                  hi: "चार्ट और योजनाएँ",
+                  es: "Tablas y planes",
+                  ar: "اللوحات والخطط",
+                  ru: "Таблицы и планы",
+                })}
+              >
+                {boards.boards.map((b) => {
+                  const shown = type === "board" && b.id === board?.id;
+                  return (
+                    <span key={b.id} className="rw-tab">
+                      <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
+                        <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
+                      </button>
+                      {!(designing && shown) && (
+                        <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
+                      )}
+                    </span>
+                  );
+                })}
+                {allPlans.map((p) => {
+                  const shown = type === "plan" && p.id === plan?.id;
+                  return (
+                    <span key={p.id} className="rw-tab">
+                      <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
+                        <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
+                      </button>
+                      {!(designing && shown) && (
+                        <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
+                      )}
+                    </span>
+                  );
+                })}
+                <button type="button" className="rw-add" aria-pressed={!!wizard && !wizard.start} onClick={() => openWizard()}>
+                  ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
+                </button>
+              </nav>
+              {/* While the wizard is open, no mode belongs to the chart behind it. */}
+              {!wizard && (
+                <div className="rw-mode-row">
+                  <ModeSwitch mode={mode} onMode={switchMode} />
+                  {review && <PanelButton open={panel === "review"} onClick={() => toggle("review")} emoji="📜" label={t(REVIEW)} />}
+                  {certificate && <PanelButton open={panel === "certificate"} onClick={() => toggle("certificate")} emoji="🏅" label={t(CERTIFICATE)} />}
+                </div>
+              )}
+            </div>
             {/* The view is chosen under „Bearbeiten“ (its Zeitraum); here only the way to earlier days. */}
-            {!wizard && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
+            {mode === "screen" && !wizard && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
               <div className="rw-switch">
                 <PeriodNav board={board} day={boardDay} back={back} setBack={setBack} />
               </div>
             )}
-            {!wizard && type === "plan" && plan && plan.view !== "week" && (
+            {mode === "screen" && !wizard && type === "plan" && plan && plan.view !== "week" && (
               <div className="rw-switch">
                 <DayNav day={planDay} shift={-back} setShift={(shift) => setBack(-shift)} />
               </div>
             )}
-            <nav
-              className="rw-boards"
-              aria-label={t({
-                de: "Tafeln und Pläne",
-                en: "Charts and plans",
-                zh: "奖励表和日程表",
-                hi: "चार्ट और योजनाएँ",
-                es: "Tablas y planes",
-                ar: "اللوحات والخطط",
-                ru: "Таблицы и планы",
-              })}
-            >
-              {boards.boards.map((b) => {
-                const shown = type === "board" && b.id === board?.id;
-                return (
-                  <span key={b.id} className="rw-tab">
-                    <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
-                      <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
-                    </button>
-                    {!(designing && shown) && (
-                      <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
-                    )}
-                  </span>
-                );
-              })}
-              {allPlans.map((p) => {
-                const shown = type === "plan" && p.id === plan?.id;
-                return (
-                  <span key={p.id} className="rw-tab">
-                    <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
-                      <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
-                    </button>
-                    {!(designing && shown) && (
-                      <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
-                    )}
-                  </span>
-                );
-              })}
-              <button type="button" className="rw-add" aria-pressed={!!wizard && !wizard.start} onClick={() => openWizard()}>
-                ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
-              </button>
-            </nav>
           </div>
         )}
 
         {main}
       </div>
-      {/* The Urkunde prints on its own: the board's print pages below would go to the printer with it. */}
-      {computer && !wizard && !designing && !(panel === "certificate" && certificate) && (
-        <div className="rw-below">
-          <section id="rw-print" className="rw-below-part">
-            {print}
-          </section>
-        </div>
-      )}
       <SeoText />
     </main>
   );

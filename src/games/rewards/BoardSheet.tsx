@@ -31,6 +31,8 @@ import { PartSignPic, signSetOf, type WithSigns } from "./daySigns";
 import {
   type CatalogMark,
   DAY_NAMES,
+  dayNamesIn,
+  isWeekend,
   EXAMPLE_REWARD,
   frameClass,
   MARK_BY_ID,
@@ -212,8 +214,12 @@ export function BoardSheet({
       {/* A collecting board's task stands big at the start of its own way, and is changed there. */}
       {editing && board.kind !== "collect" && <EditTasks board={board} />}
       <div className="rw-body">
-        {board.kind === "week" && <WeekGrid board={board} stars={shown} real={real} linked={linked} today={today} day={day} {...fieldProps} />}
-        {board.kind === "month" && <MonthSheet board={board} stars={shown} real={real} linked={linked} today={today} day={day} {...fieldProps} />}
+        {board.kind === "week" && (
+          <WeekGrid board={board} stars={shown} real={real} linked={linked} today={today} day={day} editing={editing} {...fieldProps} />
+        )}
+        {board.kind === "month" && (
+          <MonthSheet board={board} stars={shown} real={real} linked={linked} today={today} day={day} editing={editing} {...fieldProps} />
+        )}
         {board.kind === "day" && <DayCards board={board} stars={shown} real={real} linked={linked} today={today} day={day} {...fieldProps} />}
         {board.kind === "collect" && (
           <CollectWays board={board} shown={shown} real={real} aspect={aspect} rewardLabel={rewardLabel} edit={editing} {...fieldProps} />
@@ -399,6 +405,8 @@ type GridProps = FieldLook & {
   linked: LinkedDays;
   today: Date;
   day: Date;
+  /** Being made: what is made is printed, so no day is marked as today (user request, 2 December 2026). */
+  editing?: boolean;
 };
 
 /** The state of a task's field on a day, and whether only an example star fills it. */
@@ -415,13 +423,13 @@ const fieldLook = ({ mark, look, fresh, example, signs }: GridProps): FieldLook 
 
 /** Tasks in rows (a row per time of day where a task has several), the chosen weekdays in columns, today's column marked on screen. */
 function WeekGrid(props: GridProps) {
-  const { board, today, day, look } = props;
+  const { board, today, day, look, editing } = props;
   const t = useT();
-  const names = t(DAY_NAMES);
+  const names = t(dayNamesIn(board.dayNames));
   const days = boardDays(board, day);
   const todayKey = dayKey(today);
   const rows = board.tasks.flatMap((task) => taskSlots(task).map((slot, i) => ({ task, slot, first: i === 0, span: taskSlots(task).length })));
-  const isToday = (d: Date) => !look.print && dayKey(d) === todayKey;
+  const isToday = (d: Date) => !look.print && !editing && dayKey(d) === todayKey;
   // A row is never much taller than a day column is wide: with one or two tasks the field can't grow
   // beyond its column anyway, so the rows stay together in the middle instead of stretching.
   const rowMax = `${(110 / (1.7 + days.length)).toFixed(1)}cqw`;
@@ -435,7 +443,10 @@ function WeekGrid(props: GridProps) {
     >
       <span />
       {days.map((d) => (
-        <span key={dayKey(d)} className={`rw-day${isToday(d) ? " today" : ""}`}>
+        <span
+          key={dayKey(d)}
+          className={`rw-day${isToday(d) ? " today" : ""}${isWeekend(weekday(d)) ? " rw-weekend" : ""}${board.dayNames === "long" ? " rw-day-long" : ""}`}
+        >
           {names[weekday(d)]}
         </span>
       ))}
@@ -444,7 +455,7 @@ function WeekGrid(props: GridProps) {
           {/* A task with several times of day has one head over all its rows. */}
           {first && <TaskHead task={task} look={look} span={span} />}
           {days.map((d) => (
-            <div key={dayKey(d)} className={`rw-cell${isToday(d) ? " today" : ""}`}>
+            <div key={dayKey(d)} className={`rw-cell${isToday(d) ? " today" : ""}${isWeekend(weekday(d)) ? " rw-weekend" : ""}`}>
               <Field id={cellKey(d, task.id, slot)} slot={slot} {...fieldOf(props, d, task, slot)} {...fieldLook(props)} />
             </div>
           ))}
@@ -496,7 +507,7 @@ function MonthField({ props, d, field }: { props: GridProps; d: Date; field: Day
 
 /** A calendar: weekdays in columns, a box per day with its fields in the day's order, each part on its own tint. */
 function MonthCalendar(props: GridProps) {
-  const { board, today, day, look } = props;
+  const { board, today, day, look, editing } = props;
   const t = useT();
   const names = t(DAY_NAMES);
   const { days, lead, dated } = monthDays(board, day);
@@ -513,7 +524,7 @@ function MonthCalendar(props: GridProps) {
       ))}
       {days.map((d, i) => {
         const on = board.days.includes(weekday(d));
-        const isToday = !look.print && dayKey(d) === todayKey;
+        const isToday = !look.print && !editing && dayKey(d) === todayKey;
         return (
           <div key={dayKey(d)} className={`rw-mday${isToday ? " today" : ""}${on ? "" : " off"}`} style={i === 0 ? { gridColumnStart: lead + 1 } : undefined}>
             {dated && <span className="rw-mnum">{d.getDate()}</span>}
@@ -557,7 +568,7 @@ function FieldHead({ field, look, tinted }: { field: DayField; look: SheetLook; 
 
 /** A table: a row per task and time of day (the morning's first), a column per day, the weeks parted by a line. */
 function MonthTable(props: GridProps) {
-  const { board, today, day, look } = props;
+  const { board, today, day, look, editing } = props;
   const t = useT();
   const names = t(DAY_NAMES);
   const { days, dated } = monthDays(board, day);
@@ -566,7 +577,7 @@ function MonthTable(props: GridProps) {
   const groups = dayGroups(board);
   const tinted = groups.length > 1;
   const fields = groups.flatMap((group) => group.fields);
-  const col = (d: Date) => `rw-tcol${weekday(d) === 6 ? " wk-end" : ""}${!look.print && dayKey(d) === todayKey ? " today" : ""}`;
+  const col = (d: Date) => `rw-tcol${weekday(d) === 6 ? " wk-end" : ""}${!look.print && !editing && dayKey(d) === todayKey ? " today" : ""}`;
   return (
     <div
       className="rw-table"
@@ -598,7 +609,7 @@ function MonthTable(props: GridProps) {
 
 /** Week blocks: each week a small chart of its own (a row per task and time of day, a column per day), two side by side. */
 function MonthBlocks(props: GridProps) {
-  const { board, today, day, look } = props;
+  const { board, today, day, look, editing } = props;
   const t = useT();
   const names = t(DAY_NAMES);
   const { days, lead, dated } = monthDays(board, day);
@@ -637,7 +648,7 @@ function MonthBlocks(props: GridProps) {
           {weekdays.map((wd) => {
             const d = week[wd];
             return (
-              <span key={wd} className={`rw-tday${d && !look.print && dayKey(d) === todayKey ? " today" : ""}`}>
+              <span key={wd} className={`rw-tday${d && !look.print && !editing && dayKey(d) === todayKey ? " today" : ""}`}>
                 {names[wd].slice(0, 2)}
                 {dated && d && <b>{d.getDate()}</b>}
               </span>
@@ -649,7 +660,7 @@ function MonthBlocks(props: GridProps) {
               {weekdays.map((wd) => {
                 const d = week[wd];
                 return d ? (
-                  <span key={wd} className={`rw-cell${!look.print && dayKey(d) === todayKey ? " today" : ""}`}>
+                  <span key={wd} className={`rw-cell${!look.print && !editing && dayKey(d) === todayKey ? " today" : ""}`}>
                     <Field id={cellKey(d, field.task.id, field.slot)} slot={field.slot} {...fieldOf(props, d, field.task, field.slot)} {...fieldLook(props)} />
                   </span>
                 ) : (

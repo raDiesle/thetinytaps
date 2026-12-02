@@ -409,6 +409,10 @@ export function CutCardPages({ cards, orientation, color, theme }: { cards: CutC
     >
       {page.map((card) => (
         <span key={card.key} className="rw-cut-card">
+          {/* Scissors on the dashed line round each card: it is plain at once that these are cut out. */}
+          <span className="rw-cut-scissors" aria-hidden>
+            ✂
+          </span>
           <span className="rw-cut-pic" aria-hidden>
             {card.picture}
           </span>

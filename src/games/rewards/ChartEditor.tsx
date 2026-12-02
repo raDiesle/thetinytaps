@@ -53,12 +53,14 @@ import {
   ACTIVITIES,
   type BoardKind,
   type CatalogTask,
+  type DayNames,
+  dayNamesIn,
   type ChartType,
+  DEFAULT_REWARD,
   KINDS,
   MARKS,
   NIGHT_LOOKS,
   nightLookOf,
-  NOW_WAYS,
   PLAN_TEMPLATES,
   PLAN_VIEWS,
   type PlanView,
@@ -123,7 +125,7 @@ import {
   withStepStars,
   withSteps,
 } from "./plan";
-import { BIG_DAY, PaperArrow, PLAN_SCREEN, PlanSheet, useStepLabel } from "./PlanSheet";
+import { BIG_DAY, PLAN_SCREEN, PlanSheet, useStepLabel } from "./PlanSheet";
 
 /** A chart while it is made or changed: a board or a plan. */
 export type Draft = { type: "board"; board: Board } | { type: "plan"; plan: Plan };
@@ -164,12 +166,13 @@ export const SPANS: Span[] = [
 const spanOf = (draft: Draft): SpanId => (draft.type === "board" ? draft.board.kind : draft.plan.view);
 
 /**
- * The first chart of the wizard (user decision, November 2026): „Mein Tag“, a star a card – its day in one line with no
- * signs and no reward (user feedback, November 2026: parts of the day, signs and a reward only where chosen).
+ * The first chart of the wizard (user decision, November 2026): „Mein Tag“, a star a card, in two lines, morning and
+ * evening (user request, 2 December 2026: „Früh & Abend“ by default), with the ice cream as its reward (same request:
+ * a Belohnungstafel is „ein Eis“, chosen and printed, never the pale example).
  */
 export function defaultDraft(language: TargetLanguageId): Draft {
   const template = PLAN_TEMPLATES.find((tpl) => tpl.view === "day") ?? PLAN_TEMPLATES[0];
-  return { type: "plan", plan: { ...withDayParts(withCounter(planFromTemplate(template, language), 1), 1), reward: null } };
+  return { type: "plan", plan: { ...withDayParts(withCounter(planFromTemplate(template, language), 1), 2), reward: rewardFromCatalog(DEFAULT_REWARD) } };
 }
 
 /** The reward of a draft, null where there is none. */
@@ -225,7 +228,12 @@ export function draftOfKind(kind: ChartKind, from: Draft, language: TargetLangua
   const span = SPANS.find((s) => s.id === (kind === "countdown" ? "countdown" : "day")) ?? SPANS[0];
   const made = draftInSpan(span, from, language);
   if (kind === "countdown" || made.type !== "plan") return made;
-  return { type: "plan", plan: withCounter(made.plan, kind === "board" ? Math.max(1, counterOf(made.plan)) : 0) };
+  if (kind !== "board") return { type: "plan", plan: withCounter(made.plan, 0) };
+  // A Belohnungstafel made from a plan without a reward starts with the ice cream, as a new one does (`defaultDraft`).
+  return {
+    type: "plan",
+    plan: { ...withCounter(made.plan, Math.max(1, counterOf(made.plan))), reward: made.plan.reward ?? rewardFromCatalog(DEFAULT_REWARD) },
+  };
 }
 
 /** The Belohnungstafel's week as a plan: the board Vorlage „woche“'s tasks, the same every day. */
@@ -644,40 +652,6 @@ export function ChartEditor({
                       />
                     </span>
                   )}
-                  {/* Only where nothing counts: with star fields the stars show what is done, and nothing moves. */}
-                  {plan?.view === "day" && !counts && (
-                    <span
-                      className="rw-opt-segments"
-                      role="group"
-                      aria-label={t({
-                        de: "Was wandert?",
-                        en: "What moves along?",
-                        zh: "移动的是什么？",
-                        hi: "क्या आगे बढ़ता है?",
-                        es: "¿Qué se mueve?",
-                        ar: "ما الذي يتحرّك؟",
-                        ru: "Что передвигается?",
-                      })}
-                    >
-                      {NOW_WAYS.map((way) => (
-                        <button
-                          key={way.emoji}
-                          type="button"
-                          aria-pressed={way.field === !!plan.nowField}
-                          title={t(way.print)}
-                          onClick={() => setPlan({ ...plan, nowField: way.field })}
-                        >
-                          <span className="rw-opt-pic" aria-hidden>
-                            {way.field ? way.emoji : <PaperArrow />}
-                          </span>
-                          {t(way.label)}
-                          <span className="rw-opt-print" aria-hidden>
-                            {way.field ? "✂️" : "🖨️"}
-                          </span>
-                        </button>
-                      ))}
-                    </span>
-                  )}
                   {draft.type === "board" && draft.board.kind === "month" && (
                     <>
                       <span className="rw-opt-group">
@@ -918,6 +892,16 @@ export function ChartEditor({
           </div>
         </div>
       </div>
+      {spanOf(draft) === "week" && (
+        <DayNamesChoice
+          way={draft.type === "plan" ? draft.plan.dayNames : draft.board.dayNames}
+          onPick={(way) => {
+            const dayNames = way === "short" ? undefined : way;
+            if (draft.type === "plan") setPlan({ ...draft.plan, dayNames });
+            else setBoard({ ...draft.board, dayNames });
+          }}
+        />
+      )}
 
       {more && (
         <details className="rw-more">
@@ -1122,9 +1106,17 @@ function KindPic({ id }: { id: ChartKind }) {
   );
 }
 
-/** A frame's small picture: a sheet with that border, in the ink and the main colour of the chosen colours. */
+/** A frame's small picture: a sheet with that border and two cards in its look, in the ink and the main colour of the chosen colours. */
 function FramePic({ id }: { id: SheetFrame }) {
   const sheet = { x: 4, y: 3, width: 32, height: 24, rx: 4, fill: "#fff" };
+  // The two small cards inside show the frame's cards too, as the frame changes them most (user request, 2 December 2026).
+  const askew = id === "taped" || id === "none";
+  const card = {
+    rx: id === "dots" ? 3.5 : id === "double" ? 0.8 : 1.6,
+    stroke: id === "wide" ? "var(--rw-frame-main, #f6c453)" : "currentColor",
+    width: id === "wide" ? 1.8 : id === "dots" ? 1.1 : 0.8,
+    dash: id === "dashed" ? "1.6 1" : id === "dots" ? "0 1.8" : undefined,
+  };
   return (
     <svg className="rw-frame-pic" viewBox="0 0 40 30" aria-hidden>
       {id === "line" && <rect {...sheet} stroke="currentColor" strokeWidth={1.6} />}
@@ -1138,9 +1130,47 @@ function FramePic({ id }: { id: SheetFrame }) {
       {id === "dots" && <rect {...sheet} stroke="currentColor" strokeWidth={2.2} strokeDasharray="0 3.4" strokeLinecap="round" />}
       {id === "wide" && <rect x={5.5} y={4.5} width={29} height={21} rx={3.5} fill="#fff" stroke="var(--rw-frame-main, #f6c453)" strokeWidth={3.4} />}
       {id === "none" && <rect {...sheet} stroke="currentColor" strokeWidth={0.8} strokeDasharray="1 2" opacity={0.35} />}
-      <rect x={11} y={10} width={18} height={2.6} rx={1} fill="currentColor" opacity={0.55} />
-      <rect x={11} y={15.5} width={7} height={6} rx={1} fill="currentColor" opacity={0.25} />
-      <rect x={22} y={15.5} width={7} height={6} rx={1} fill="currentColor" opacity={0.25} />
+      {id === "taped" && <rect {...sheet} stroke="currentColor" strokeWidth={0.7} opacity={0.6} />}
+      <rect x={11} y={8.5} width={18} height={2.6} rx={1} fill="currentColor" opacity={0.55} />
+      {askew ? (
+        <>
+          <rect x={10.5} y={14} width={8} height={8} rx={0.6} fill="#fff" stroke="currentColor" strokeWidth={0.6} transform="rotate(-6 14.5 18)" />
+          <rect x={21.5} y={14} width={8} height={8} rx={0.6} fill="#fff" stroke="currentColor" strokeWidth={0.6} transform="rotate(5 25.5 18)" />
+          {id === "taped" && (
+            <>
+              <rect x={12.3} y={12.6} width={4.4} height={2} fill="#f0d98a" opacity={0.9} transform="rotate(-8 14.5 13.6)" />
+              <rect x={23.3} y={12.6} width={4.4} height={2} fill="#f0d98a" opacity={0.9} transform="rotate(6 25.5 13.6)" />
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <rect
+            x={11}
+            y={14}
+            width={7.5}
+            height={7.5}
+            rx={card.rx}
+            fill="#fff"
+            stroke={card.stroke}
+            strokeWidth={card.width}
+            strokeDasharray={card.dash}
+            strokeLinecap="round"
+          />
+          <rect
+            x={21.5}
+            y={14}
+            width={7.5}
+            height={7.5}
+            rx={card.rx}
+            fill="#fff"
+            stroke={card.stroke}
+            strokeWidth={card.width}
+            strokeDasharray={card.dash}
+            strokeLinecap="round"
+          />
+        </>
+      )}
     </svg>
   );
 }
@@ -2016,5 +2046,66 @@ function TaskDialog({
         }))}
       />
     </EditDialog>
+  );
+}
+
+/** The two ways to write the week's days, each shown as it will stand on the sheet. */
+const DAY_NAME_WAYS: { id: DayNames; tip: Localized<string> }[] = [
+  {
+    id: "short",
+    tip: {
+      de: "Wochentage kurz: Mo, Di, Mi …",
+      en: "Weekdays short: Mon, Tue, Wed …",
+      zh: "星期简写：一、二、三……",
+      hi: "दिन छोटे में: सोम, मंगल, बुध …",
+      es: "Días abreviados: lun, mar, mié…",
+      ar: "أيام الأسبوع مختصرة",
+      ru: "Дни кратко: пн, вт, ср …",
+    },
+  },
+  {
+    id: "long",
+    tip: {
+      de: "Wochentage ganz: Montag, Dienstag …",
+      en: "Weekdays in full: Monday, Tuesday …",
+      zh: "星期全称：星期一、星期二……",
+      hi: "दिन पूरे नाम से: सोमवार, मंगलवार …",
+      es: "Días completos: lunes, martes…",
+      ar: "أيام الأسبوع كاملة: الاثنين، الثلاثاء …",
+      ru: "Дни полностью: понедельник, вторник …",
+    },
+  },
+];
+
+/**
+ * Right under a week's sheet, where its day names stand: short („Mo“) or whole („Montag“), each button written the way
+ * it will look (user request, 2 December 2026: chosen WYSIWYG below the week).
+ */
+function DayNamesChoice({ way, onPick }: { way: DayNames | undefined; onPick: (way: DayNames) => void }) {
+  const t = useT();
+  const chosen = way ?? "short";
+  return (
+    <div
+      className="rw-daynames"
+      role="group"
+      aria-label={t({
+        de: "Wochentage",
+        en: "Weekdays",
+        zh: "星期名称",
+        hi: "दिनों के नाम",
+        es: "Días de la semana",
+        ar: "أيام الأسبوع",
+        ru: "Дни недели",
+      })}
+    >
+      {DAY_NAME_WAYS.map(({ id, tip }) => {
+        const names = t(dayNamesIn(id));
+        return (
+          <button key={id} type="button" className="rw-daynames-way" aria-pressed={chosen === id} title={t(tip)} onClick={() => onPick(id)}>
+            <span className="choice-label">{`${names[0]} · ${names[1]} · ${names[2]} …`}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
