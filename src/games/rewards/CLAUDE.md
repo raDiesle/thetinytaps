@@ -34,7 +34,7 @@ Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu�
 component, the very sheet that will be used, changed right on it (WYSIWYG). From the top (user request, 1 December 2026): two boxes side
 by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the three kinds
 as big tabs on its top edge, and in the box under them the Zeitraum and the Tageszeiten with the other options of that
-chart, which belong together) and **„Stil“** (`.rw-box-style`: Farben and Rahmen) –, then the edit bar with only ↶ ↷,
+chart, which belong together) and **„Stil“** (`.rw-box-style`: Farben, Rahmen and Hintergrund) –, then the edit bar with only ↶ ↷,
 then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain) is a row of three paper tabs, each a small ink drawing (`KindPic`,
@@ -237,6 +237,7 @@ targets) – keep it that way.
 - `settings.ts` – boards, the current one and the print options (`tinytaps.rewards.v1`); stars live apart
   (`tinytaps.rewards.stars.v1`), so changing a board never loses them. The first board has the fixed id `erste`, so
   its stars stay before anything was saved.
+- `SheetGround.tsx` – the sheet's painted ground behind its cards (`SheetGround`, `groundClass`, `groundsOffered`; above).
 - `SheetTitle.tsx` – the heading of a board and a plan alike, typed on the sheet, with its sign (`titleMarkOf`).
 - `chartPhoto.ts` – the photo of the child on a chart as data (`ChartPhoto` on `Board.photo` and `Plan.photo`: its
   key, `place`, frame `ratio`), its places (`PHOTO_PLACES`), the size it is shrunk to and its keys, pure functions;
@@ -451,6 +452,16 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   it draws the cards' borders and the actions' tabs alike (double, dashed, dotted with round tabs, wide, „Aufgeklebt“
   with white cards held by tape, „Ohne“ with shadows), and the two loose ones set the cards a little askew so the chart
   looks made by hand; its `FramePic` shows two cards in that look. The frames stay plainly different from each other.
+- A painted ground („Hintergrund“, user request, 2 December 2026: „mit mehr Liebe“, so a chart is more than its cards)
+  is a picture-book border of motifs round the sheet's edges with a calm, almost white middle where the cards lie
+  (`SHEET_GROUNDS`, `Board.ground`, `Plan.ground`; „Schlicht“ is the default and saved as none). It is the sheet's first
+  child (`SheetGround`, `.rw-grounded` holds it behind everything, laid over the theme's paper by multiply), painted twice
+  – `grund-<id>` lying, `grund-<id>-hoch` standing, chosen by the sheet's own shape (`@container (orientation:
+  portrait)`) – so screen, A4 and poster draw it alike; a grey print greys and lightens it. Its „Stil“ button shows
+  `grund-<id>-klein` (180 × 120, cut from the lying one so the editor never fetches the big pictures) or its emoji. In the
+  built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
+  its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
+  `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
 - The wizard and „Bearbeiten“ are one editor (`ChartEditor`), the chart itself changed in place: a new choice joins
   it on the sheet (a tap on what it changes, opening a window of picture cards) or as an option in the chart's box or „Stil“,
   never as a step, a page or a second editor of its own (user decision, November 2026). Only what needs typing stays

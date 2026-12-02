@@ -1,7 +1,18 @@
 import { type ChartSigns, type DayParts, PARTS_OF, type PartSign } from "./daySigns";
 import type { PhotoStyle } from "./photoEdit";
 import { dayKey, weekOf } from "@/lib/days";
-import { type BoardKind, type LinkedGame, REWARD_BY_ID, type DayNames, type SheetFrame, type Slot, SLOTS, TASK_BY_ID, type Template } from "./catalog";
+import {
+  type BoardKind,
+  type LinkedGame,
+  REWARD_BY_ID,
+  type DayNames,
+  type SheetFrame,
+  type SheetGround,
+  type Slot,
+  SLOTS,
+  TASK_BY_ID,
+  type Template,
+} from "./catalog";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { type Localized, pick } from "@/lib/language";
 import type { ChartPhoto } from "./chartPhoto";
@@ -67,6 +78,8 @@ export interface Board {
   frame?: SheetFrame;
   /** How a week names its days, chosen under the week (`DayNames`); missing: their first letters. */
   dayNames?: DayNames;
+  /** The painted ground round the sheet's edges („Stil“, `SHEET_GROUNDS`); missing: none. */
+  ground?: SheetGround;
   /** The ready-made board it was made from (its tab's name and emoji until it has a heading). */
   template?: string;
   /** Shows example stars (Monday and Tuesday filled), so a new board looks like one in use; gone with the first real star. */

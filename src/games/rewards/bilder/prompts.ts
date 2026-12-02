@@ -1,6 +1,6 @@
 import type { PicturePrompt, PicturePromptSet } from "@/content/picturePrompts";
 import type { QueuedPicture } from "@/content/pictureQueue";
-import { ACTIVITIES, MARKS, REWARDS, TASKS, THEMES } from "../catalog";
+import { ACTIVITIES, MARKS, REWARDS, SHEET_GROUNDS, type SheetGround, TASKS, THEMES } from "../catalog";
 import { picture } from "../pictures";
 import { RITUALS } from "../rituals";
 
@@ -453,4 +453,52 @@ export const EXAMPLE_PHOTO_QUEUE: QueuedPicture[] = (
     date: "2026-12-01",
   }))
   // A made picture leaves the queue by itself.
+  .filter((p) => !picture(p.id));
+
+/**
+ * What each painted ground of a sheet shows round its edges („Stil“ → „Hintergrund“, `SHEET_GROUNDS`; user request,
+ * 2 December 2026: the chart should look loved, not only its cards). A small world of its own along the border, never a
+ * figure: no people, no fox or bear standing by.
+ */
+const SHEET_GROUND_MOTIFS: Record<Exclude<SheetGround, "none">, string> = {
+  meadow:
+    "a flowering meadow: soft grass with daisies, tulips, dandelions and clover along the bottom edge, a few flowers climbing up the sides, small butterflies and a ladybird near the top corners",
+  sea: "a gentle seaside: soft waves along the bottom edge with shells, a starfish and pebbles in the sand, a small sailing boat at one side, a few seagulls and little clouds along the top",
+  sky: "a sky of balloons: colourful round balloons on curly strings rising along the sides and corners, a few soft clouds and small paper stars along the top, a light breeze of tiny confetti dots near the edges",
+  forest:
+    "a friendly forest edge: small round fir and leaf trees along the bottom, red-capped mushrooms, ferns and acorns in the corners, a few autumn leaves and pine cones drifting along the sides",
+  garden:
+    "a berry garden: strawberry plants with red berries along the bottom, branches of raspberries and blueberries reaching in from the corners, small white blossoms and a few bees along the sides",
+  stars:
+    "a calm starry night: small soft stars and dots of light scattered along all four edges, a round crescent moon in one top corner, a few soft clouds and a paper star garland along the top",
+};
+
+/** The two shapes a sheet's ground is painted in: a lying sheet's and, with „-hoch“, a standing one's (`SheetGround.tsx`). */
+const SHEET_GROUND_SHAPES = [
+  { suffix: "", aspect: "3:2", size: "1536x1024", words: "wide", where: "Bearbeiten (quer)" },
+  { suffix: "-hoch", aspect: "2:3", size: "1024x1536", words: "tall", where: "Bearbeiten (hochkant)" },
+] as const;
+
+/**
+ * The painted grounds of a chart's sheet, one per motif in both shapes (user request, 2 December 2026). „Stil“ offers a
+ * ground only once both shapes are made (`groundsOffered`); until then the dev server shows its emoji in the corners.
+ */
+export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground) => ground.id !== "none")
+  .flatMap((ground) =>
+    SHEET_GROUND_SHAPES.map((shape) => ({
+      id: `grund-${ground.id}${shape.suffix}`,
+      file: `${DIR}/grund-${ground.id}${shape.suffix}.webp`,
+      use: `Belohnungstafel & Zeitplan: gemalter Hintergrund des Blatts „${ground.label.de}“ (Stil → Hintergrund), ${shape.suffix ? "hochkant" : "quer"}`,
+      prompt: `A ${shape.words} children's picture-book border in warm watercolour and coloured pencil, as the background of a printable daily schedule for small children: ${SHEET_GROUND_MOTIFS[ground.id as Exclude<SheetGround, "none">]}. The motifs stand only along the edges and in the corners, small and calm like a border; the whole middle – about three quarters of the width and of the height – is plain, light, almost white paper, as picture cards will lie over it. Gentle paper texture, soft light colours. No people, no foxes, no bears, no faces on things, no text, no letters, no numbers, no frame line.`,
+      style: "",
+      aspect: shape.aspect,
+      size: shape.size,
+      after: `${
+        shape.suffix
+          ? ""
+          : `Also cut its small picture for the „Stil“ button: \`sharp(file).resize(180, 120).webp({ quality: 80 })\` into ${DIR}/grund-${ground.id}-klein.webp. Where the search texts of /tagesplan/ and /belohnungstafel/ (seo.ts and every seo.<lang>.ts) don't name the painted backgrounds yet, add one sentence on them in all seven languages, naming only the grounds now made. `
+      }Look at it on /tagesplan/ and /belohnungstafel/ under „Bearbeiten“ → Stil → Hintergrund „${ground.label.de}“ (${shape.where}, at 1400×900 and 844×390), then under „Drucken“ in the A4 preview (colour and grey) and on a Fotoposter: the cards must lie on the calm middle, the motifs only round them.`,
+      date: "2026-12-02",
+    })),
+  )
   .filter((p) => !picture(p.id));

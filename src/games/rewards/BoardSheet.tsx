@@ -48,6 +48,7 @@ import { ItemPic, MarkPic, Pic, picture, SheetStrip } from "./pictures";
 import { ADD_REWARD, CHANGE_REWARD, GhostNote, NOT_PRINTED_TIP, PlusSign, RewardActions, SheetAction } from "./SheetAction";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
+import { groundClass, SheetGround } from "./SheetGround";
 
 /** „Woche vom ____“: the line on a printed week to write its first day on. */
 export const WEEK_OF: Localized = { de: "Woche vom", en: "Week of", zh: "起始日期", hi: "हफ़्ता शुरू", es: "Semana del", ar: "أسبوع يبدأ في", ru: "Неделя с" };
@@ -189,9 +190,10 @@ export function BoardSheet({
 
   return (
     <div
-      className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
+      className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${groundClass(board.ground)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
       style={style}
     >
+      <SheetGround ground={board.ground} />
       {look.print && look.color && <SheetStrip theme={theme} />}
       <header className={head.className} style={head.style}>
         {corner && photo}

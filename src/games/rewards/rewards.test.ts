@@ -64,6 +64,7 @@ import {
   REWARD_BY_ID,
   THEME_BY_ID,
   SHEET_FRAMES,
+  SHEET_GROUNDS,
   frameClass,
   DAY_NAMES,
   DAY_NAMES_LONG,
@@ -74,7 +75,7 @@ import {
 import { PAGE_MODES } from "./pageParts";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
-import { REWARDS_PICTURE_PROMPTS } from "./bilder/prompts";
+import { REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
 import { itemPicture, markPicture, picture } from "./pictures";
 import { DEFAULT_REWARDS_SETTINGS, pageStart, rewardsDefaults } from "./settings";
 import { STICKER_EXAMPLE, VELCRO_EXAMPLE } from "./shopLinks";
@@ -800,5 +801,21 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
       if (frame.id !== "line") expect(css).toContain(`.rw-sheet.rw-frame-${frame.id} {`);
       expect(frame.label.en && frame.label.de && frame.label.zh && frame.label.hi && frame.label.es && frame.label.ar && frame.label.ru).toBeTruthy();
     }
+  });
+
+  test("each painted ground of „Stil“ has seven names and its two pictures, made or queued", () => {
+    const queued = new Set(SHEET_GROUND_QUEUE.map((entry) => entry.id));
+    expect(SHEET_GROUNDS[0].id).toBe("none");
+    for (const ground of SHEET_GROUNDS) {
+      const { label } = ground;
+      expect(label.en && label.de && label.zh && label.hi && label.es && label.ar && label.ru, ground.id).toBeTruthy();
+      for (const text of [label.zh, label.hi, label.ar, label.ru]) expect(text, ground.id).not.toMatch(/[A-Za-z]/);
+      if (ground.id === "none") continue;
+      for (const name of [`grund-${ground.id}`, `grund-${ground.id}-hoch`]) expect(!!picture(name) || queued.has(name), name).toBe(true);
+    }
+    // Both sheets draw the ground behind everything on them, and the editor offers it in „Stil“ after the frames.
+    for (const sheet of ["./PlanSheet.tsx", "./BoardSheet.tsx"]) expect(source(sheet)).toMatch(/groundClass\(\w+\.ground\)[\s\S]*<SheetGround ground=/);
+    const editor = source("./ChartEditor.tsx");
+    expect(editor.indexOf("SHEET_FRAMES.map")).toBeLessThan(editor.indexOf("groundsOffered().map"));
   });
 });
