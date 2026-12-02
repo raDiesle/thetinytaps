@@ -119,6 +119,11 @@
   transform-origin: 50% 50%;
 }
 
+/* Without „www.“ „.com“ is the name's own ink (user request, 2 December 2026: two inks in a short address looked odd). */
+.vw-short .vw-quiet {
+  color: inherit;
+}
+
 /* Without „www.“ the tracks still begin under the address's first letter: moved on by what „www.“ took. */
 .vw-short .vw-tracks {
   right: -2.1em;

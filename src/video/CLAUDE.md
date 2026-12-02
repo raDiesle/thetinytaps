@@ -28,9 +28,13 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   looked plain): „schlicht“ (the first cover, still the default until the user picks), „familien“ (petrol linen, the
   picnic picture `buch-cover.webp` pasted on as a photo), „spielzeug“ (coral, the Timer room's toys lying round a
   label), „zimmer“ (the song's own room with toys on its rug, so the book opens into that room tidied) and „himmel“
-  (sky, the fox and bear families `buch-fuechse`/`buch-baeren` on a hill). The coloured covers show the address
-  without „www.“ (`SiteAddress short`), always on cream paper so its calm ink stays readable, and the video's name big
-  with its length on a yellow badge (split at „ – “, so every language keeps that dash).
+  (sky, the fox and bear families `buch-fuechse`/`buch-baeren` on a hill; the user's favourite, 2 December 2026, with
+  the address on a white band, „himmel-wolke“ on a cloud or „himmel-schrift“ in the title's white letters). The
+  coloured covers show the address without „www.“ (`SiteAddress short`), „.com“ then in the name's own ink (two inks
+  in the short address looked odd), on paper always wider than the address and its tracks – a band narrower than the
+  address left its letters standing out over its ends (user feedback, 2 December 2026) – and the stamp under „.com“,
+  never over Papa Fox on its o; the video's name big with its length on a yellow badge (split at „ – “, so every
+  language keeps that dash).
 - `outro/`: the videos' outro (Y-04, Y-05), at `/management/video-outro/`: the intro backwards (it starts on the page
   the intro ends on, the name fades, the book closes and goes back into its gap – `introSecond` maps its time onto the
   intro's, so both stay one motion), the four picture books lighting up one after another with a menu picture of one of

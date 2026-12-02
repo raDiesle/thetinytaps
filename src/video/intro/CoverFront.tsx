@@ -10,7 +10,7 @@ import "./covers.css";
 // look is one still layout: only the tracks and the stamp move, as before (`BOOK_BEATS`).
 
 /** The looks the intro's cover comes in; „schlicht“ is the first cover, kept to compare. */
-export const COVER_STYLES = ["schlicht", "familien", "spielzeug", "zimmer", "himmel"] as const;
+export const COVER_STYLES = ["schlicht", "familien", "spielzeug", "zimmer", "himmel", "himmel-wolke", "himmel-schrift"] as const;
 /** One look of the intro's cover. */
 export type CoverStyle = (typeof COVER_STYLES)[number];
 
@@ -21,6 +21,8 @@ export const COVER_NAMES: Record<CoverStyle, string> = {
   spielzeug: "Spielzeug-Chaos auf Koralle",
   zimmer: "Unaufgeräumtes Zimmer",
   himmel: "Himmel mit Fuchs & Bär",
+  "himmel-wolke": "Himmel, Adresse auf einer Wolke",
+  "himmel-schrift": "Himmel, Adresse in weißer Schrift",
 };
 
 /** The look a `?variante=` names, else the first one. */
@@ -166,8 +168,11 @@ export function CoverFront({ style, t, language, title }: { style: CoverStyle; t
         </div>
       </div>
     );
+  // The sky in three ways to set the address (user request, 2 December 2026: the white band was narrower than the
+  // address, so its letters stood out over its ends): on a white band round it, on a cloud, or in white letters alone.
+  const look = style === "himmel-wolke" ? "vi-cv-on-cloud" : style === "himmel-schrift" ? "vi-cv-on-sky" : "vi-cv-on-band";
   return (
-    <div className="vi-big-front vi-cv vi-cv-himmel">
+    <div className={`vi-big-front vi-cv vi-cv-himmel ${look}`}>
       <div className="vi-cv-sun" />
       <div className="vi-cv-cloud" style={{ "--x": "300px", "--y": "90px", "--s": 1 } as CSSProperties} />
       <div className="vi-cv-cloud" style={{ "--x": "1180px", "--y": "70px", "--s": 0.8 } as CSSProperties} />
@@ -178,9 +183,12 @@ export function CoverFront({ style, t, language, title }: { style: CoverStyle; t
         <SiteLine language={language} size={30} />
         <Title title={title} size={136} room={11} />
       </div>
-      <div className="vi-cv-cloudband">
-        <SiteAddress t={t} short />
-        <FreeStamp t={t} language={language} />
+      <div className="vi-cv-address-row">
+        <div className="vi-cv-address-paper">
+          {style === "himmel-wolke" && <span className="vi-cv-puffs" aria-hidden />}
+          <SiteAddress t={t} short />
+          <FreeStamp t={t} language={language} />
+        </div>
       </div>
     </div>
   );

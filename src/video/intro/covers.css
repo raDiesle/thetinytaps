@@ -292,26 +292,103 @@
   text-shadow: 0 8px 0 #3b2b45;
 }
 
-.vi-cv-himmel .vi-cv-cloudband {
-  left: 430px;
-  right: 340px;
-  top: 430px;
+/* The address's row between the two families; its paper is only as wide as the address, never narrower. */
+.vi-cv-himmel .vi-cv-address-row {
+  left: 58px;
+  right: 0;
+  top: 372px;
   display: flex;
   justify-content: center;
-  padding: 22px 0 0;
+}
+
+.vi-cv-address-paper {
+  position: relative;
+  isolation: isolate;
+  padding: 24px 54px 0;
+}
+
+.vi-cv-himmel .vw-address {
+  font-size: 68px;
+}
+
+.vi-cv-himmel .vw-stamp {
+  --paper: #fffdf6;
+  /* Under „.com“, where the tracks leave room – over it, it hid Papa Fox on the o. */
+  right: 44px;
+  bottom: 16px;
+  font-size: 28px;
+}
+
+/* „Himmel“: a white band round the whole address and its tracks. */
+.vi-cv-on-band .vi-cv-address-paper {
   border-radius: 999px;
   background: #fffdf6;
   box-shadow: 0 10px 22px #1f5d8c40;
 }
 
-.vi-cv-himmel .vw-address {
-  font-size: 70px;
+/* „Himmel, Wolke“: the address on a white cloud, round puffs rising from its top behind the letters. */
+.vi-cv-on-cloud .vi-cv-address-paper {
+  border-radius: 999px;
+  background: #fff;
+  filter: drop-shadow(0 10px 12px #1f5d8c40);
 }
 
-.vi-cv-himmel .vw-stamp {
-  --paper: #fffdf6;
+.vi-cv-on-cloud .vi-cv-address-row {
+  top: 388px;
+}
+
+/* Two puffs rising beside the title's badge, each with a smaller one beside it (its shadow, unblurred). */
+.vi-cv-puffs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.vi-cv-puffs::before,
+.vi-cv-puffs::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.vi-cv-puffs::before {
+  left: 40px;
+  top: -62px;
+  width: 170px;
+  height: 150px;
+  box-shadow: 104px 30px 0 -22px #fff;
+}
+
+.vi-cv-puffs::after {
+  right: 70px;
+  top: -70px;
+  width: 190px;
+  height: 160px;
+  box-shadow: -110px 34px 0 -26px #fff;
+}
+
+/* „Himmel, Schrift“: no paper, the address in the title's white letters with their plum outline. */
+.vi-cv-on-sky .vi-cv-address-row {
+  top: 346px;
+}
+
+.vi-cv-on-sky .vw-address {
+  color: #fff;
+  font-size: 78px;
+  -webkit-text-stroke: 12px #3b2b45;
+  paint-order: stroke fill;
+  text-shadow: 0 7px 0 #3b2b45;
+}
+
+.vi-cv-on-sky .vw-mark::before {
+  content: none;
+}
+
+.vi-cv-on-sky .vw-stamp {
+  --paper: #a6d9f6;
   right: 30px;
-  top: -34px;
-  bottom: auto;
-  font-size: 28px;
+  bottom: 6px;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
 }
