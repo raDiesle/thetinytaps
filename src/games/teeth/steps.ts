@@ -30,8 +30,11 @@ export interface Step extends StepTexts {
   view: View;
 }
 
-/** How long the monsters of later steps take to shrink away as the brushing begins: two beats of the song (112 BPM). */
-export const LEAVE_MS = 2 * (60000 / 112);
+/**
+ * How long the monsters of later steps take to shrink away as the brushing begins: one beat of the song (112 BPM) –
+ * two beats were too slow (user feedback, December 2026).
+ */
+export const LEAVE_MS = 60000 / 112;
 
 /**
  * Whether a monster of step `monsterStep` shows while step `phase` runs (-1 the prelude, `STEPS.length` the end),

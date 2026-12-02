@@ -3347,7 +3347,8 @@
 /* A monster's sprite holds its body in one more layer, which grows it in as its step comes and shrinks it away as the
    brushing begins (mouth.tsx `PlacedMonster` `arrive`): only the step running now shows its monsters (user request,
    November 2026). */
-.monster-arrive > * {
+.monster-arrive > *,
+.monster-stuck > * {
   position: absolute;
   inset: 0;
 }
@@ -3373,7 +3374,8 @@
 }
 
 /* Smaller and smaller until gone, drifting back towards the middle of the mouth as if into the distance (--away-x,
-   --away-y), fading only at the very end: two beats (`LEAVE_MS` in steps.ts). It stands still meanwhile. */
+   --away-y), fading only at the very end: one beat (`LEAVE_MS` in steps.ts; two beats were too slow, user feedback,
+   December 2026). It stands still meanwhile. */
 .monster-sprite.leaving .monster-body {
   pointer-events: none;
 }
@@ -3384,7 +3386,7 @@
 
 .monster-arrive.leaves {
   transform-origin: 50% 60%;
-  animation: teeth-monster-leave 1.072s ease-in both;
+  animation: teeth-monster-leave 0.536s ease-in both;
 }
 
 @keyframes teeth-monster-leave {
@@ -3447,7 +3449,8 @@
   animation: teeth-monster-jelly 2.144s ease-in-out infinite;
 }
 
-.monster-goo {
+.monster-goo,
+.monster-stuck {
   transform-origin: 50% 50%;
 }
 
@@ -3494,8 +3497,8 @@
 /* Brushed away, it dissolves the moment the brush lies on it: it swells out evenly in every direction, blurs and
    fades, while it bursts apart into sugar grains and foam bubbles flying out all round (`.monster-dust`), in two beats –
    never only upwards, where the brush covered most of it (user request, December 2026). The sugar it was stuck with
-   melts away a little after it. Never squeezed flat under the brush first: that squeeze did not always fit the brush
-   and was taken out (user request, December 2026). Only the HTML layers' transform, opacity and filter change, which a
+   melts away with it, gone in the same moment. Never squeezed flat under the brush first: that squeeze did not always
+   fit the brush and was taken out (user request, December 2026). Only the HTML layers' transform, opacity and filter change, which a
    phone does on the small layers alone. */
 .monster-sprite.gone .sprite-body {
   pointer-events: none;
@@ -3503,8 +3506,10 @@
   animation: teeth-monster-dissolve 1.072s ease-in-out forwards;
 }
 
-.monster-sprite.gone .monster-goo {
-  animation: teeth-monster-goo-melt 1.072s ease-in forwards;
+/* Goo and body fade together as one layer (`.monster-stuck`): the goo melting by an animation of its own started apart
+   from the body's and stayed on after the monster had gone (user feedback, December 2026). */
+.monster-sprite.gone .monster-stuck {
+  animation: teeth-monster-goo-melt 1.072s ease-out forwards;
 }
 
 @keyframes teeth-monster-dissolve {
@@ -3514,7 +3519,7 @@
     opacity: 1;
   }
   33% {
-    transform: scale(1.25);
+    transform: scale(1.4);
     filter: blur(1px);
     opacity: 0.85;
   }
@@ -3525,17 +3530,20 @@
   }
 }
 
+/* The goo goes with its monster, in the same moment – gone by the time the body is (user feedback, December 2026: melting
+   after it, the goo stayed long after the monster was gone). */
 @keyframes teeth-monster-goo-melt {
   0% {
     transform: scale(1);
     opacity: 1;
   }
-  40% {
-    transform: scale(1.12);
-    opacity: 0.8;
+  33% {
+    transform: scale(1.04);
+    opacity: 0.6;
   }
+  70%,
   to {
-    transform: scale(1.45);
+    transform: scale(1.08);
     opacity: 0;
   }
 }
@@ -3592,7 +3600,7 @@
 }
 
 .teeth-play.paused .sprite-body,
-.teeth-play.paused .monster-goo,
+.teeth-play.paused .monster-stuck,
 .teeth-play.paused .monster-arrive,
 .teeth-play.paused .gum-foam,
 .teeth-play.paused .monster-dust > i,
@@ -3618,10 +3626,13 @@
     animation: fade-out 0.536s ease-out forwards;
   }
 
-  /* Still, a brushed monster goes: it only fades. */
-  .monster-sprite.gone .sprite-body,
-  .monster-sprite.gone .monster-goo {
+  /* Still, a brushed monster goes: it only fades, goo and body as one. */
+  .monster-sprite.gone .monster-stuck {
     animation: fade-out 0.536s ease-out forwards;
+  }
+
+  .monster-sprite.gone .sprite-body {
+    animation: none;
   }
 
   .monster-dust {

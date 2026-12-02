@@ -47,7 +47,8 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   `quietFront`, which hid only those on the front teeth in the chewing steps – the green and blue on the lower front
   teeth and the ones over the upper teeth still crowded the picture): in the mirror before the brushing every monster
   sits on its tooth; as the first step begins, all the others shrink away smaller and smaller, back towards the middle
-  of the mouth as if into the distance, fading only at the very end (`"leaving"`, `LEAVE_MS`, `teeth-monster-leave`);
+  of the mouth as if into the distance, fading only at the very end, in one beat – two were too slow (user feedback,
+  December 2026) – (`"leaving"`, `LEAVE_MS`, `teeth-monster-leave`, `stains.test.ts`);
   and each later step's monsters grow out of their teeth, small to big with a little overshoot, as their step comes
   (`grows`, `teeth-monster-grow`) – never popping up or vanishing at once, and never waiting monsters of other steps on
   the teeth while brushing (`monsterShown` in `steps.ts`). Both are the sprite's own layer round the body
@@ -112,10 +113,13 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   (`layers.test.ts`), and the grains are few and calm – sugar and foam of the picture, no stars or confetti. It
   dissolves in every direction, never only upwards (user request, December 2026: upwards it went mostly under the brush
   and was hardly seen): the body swells evenly round its middle as it blurs and fades, the grains fly straight out from
-  the middle past its edge – up, down and to both sides alike (`MONSTER_DUST`) – and its sticky sugar melts away after
-  it (`teeth-monster-goo-melt`). It is big enough to be seen round the brush (user request, December 2026: a little
-  bigger): the body swells to about twice its size, the grains fly out 44–68 % of the sprite from its middle – never
-  back to the smaller 1.6× and 30–48 %. `layers.test.ts` checks.
+  the middle past its edge – up, down and to both sides alike (`MONSTER_DUST`) – and its sticky sugar goes with it in
+  the same moment: goo and body lie in one layer (`.monster-stuck`) that fades as one (`teeth-monster-goo-melt`), never
+  a melt of the goo's own (user feedback, December 2026: melting by its own animation, after the body's, the goo stayed
+  long after the monster was gone). It is big enough to be seen round the brush (user request, December 2026: a little
+  bigger): the body swells fast to about twice its size (1.4× after a third, while that layer still shows it), the
+  grains fly out 44–68 % of the sprite from its middle – never back to the smaller 1.6× and 30–48 %. `layers.test.ts`
+  checks.
 - A monster the brush reaches dissolves at once, never squeezed flat under the brush first (user request, December
   2026: the squeeze, stretched past the head's edges to show the brush had caught it, did not always fit the brush and
   was taken out completely – never bring back a squeeze, squash or bulge under the brush). It dissolves the moment the
