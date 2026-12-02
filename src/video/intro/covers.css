@@ -1,0 +1,317 @@
+/* ---------- The intro book's covers to choose from (`CoverFront.tsx`), the front 1460 × 838 px ---------- */
+
+/* Every coloured cover: linen grain over its colour, a darker band along the spine, the frame pressed in lighter. */
+.vi-cv {
+  --linen: repeating-linear-gradient(0deg, #0000 0 3px, #0000000d 3px 4px), repeating-linear-gradient(90deg, #0000 0 3px, #0000000a 3px 4px);
+  box-shadow:
+    inset 58px 0 0 var(--spine),
+    inset 62px 0 0 var(--spine-edge),
+    inset 0 0 0 2px var(--spine-edge);
+}
+
+.vi-cv::after {
+  border-color: var(--pressed);
+}
+
+.vi-cv > *,
+.vi-cv-toy {
+  position: absolute;
+}
+
+.vi-cv-toy {
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px #2a14082e);
+}
+
+/* The video's name: big rounded letters, its length on a sunny round badge under it. */
+.vi-cv-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vi-cv-main {
+  margin: 0;
+  color: var(--title, #3b2b45);
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.vi-cv-sub {
+  margin: 14px 0 0;
+  padding: 6px 34px 10px;
+  border-radius: 999px;
+  background: #ffcf4a;
+  box-shadow: 0 4px 0 #e0a92a;
+  color: #4a2e1c;
+  font-family: var(--font-rounded);
+  font-size: 54px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* A cream ribbon running across the whole cover, the address on it. */
+.vi-cv-ribbon {
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 22px 0 0;
+  background: linear-gradient(#0000 7px, #0000 calc(100% - 7px)), #fff6e2;
+  box-shadow:
+    0 6px 14px #2a140840,
+    inset 0 5px 0 #f1d9ad,
+    inset 0 -5px 0 #f1d9ad;
+}
+
+.vi-cv-ribbon .vw-address {
+  font-size: 92px;
+}
+
+/* ----- „Familien“: deep petrol linen, the picnic picture pasted on as a photo, the name beside it ----- */
+.vi-cv-familien {
+  --spine: #164c55;
+  --spine-edge: #0f3c44;
+  --pressed: #ffffff2b;
+  --title: #fff6e2;
+  background: var(--linen), radial-gradient(ellipse at 60% 35%, #3a8a92, #1f5f69 70%);
+}
+
+.vi-cv-familien .vi-cv-photo {
+  left: 128px;
+  top: 74px;
+  width: 640px;
+  height: 470px;
+  border: 14px solid #fffaf0;
+  border-radius: 6px;
+  background: #fffaf0;
+  box-shadow: 0 14px 30px #0a222866;
+  transform: rotate(-2.5deg);
+}
+
+.vi-cv-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.vi-cv-familien .vw-stamp {
+  --paper: #e9f0e4;
+  right: -40px;
+  bottom: -26px;
+  font-size: 34px;
+}
+
+.vi-cv-familien .vi-cv-side {
+  left: 790px;
+  right: 50px;
+  top: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vi-cv-familien .vw-line {
+  color: #cfe6e3;
+}
+
+.vi-cv-familien .vi-cv-main {
+  text-shadow: 0 5px 0 #0f3c44;
+}
+
+.vi-cv-familien .vi-cv-ribbon {
+  bottom: 50px;
+  height: 214px;
+}
+
+/* ----- „Spielzeug“: warm coral linen, toys lying all round a cream label with every word on it ----- */
+.vi-cv-spielzeug {
+  --spine: #c4472f;
+  --spine-edge: #a93a25;
+  --pressed: #ffffff3d;
+  background: var(--linen), radial-gradient(ellipse at 50% 45%, #ff9a72, #ec6a4b 72%);
+}
+
+.vi-cv-spielzeug .vi-cv-label {
+  left: 290px;
+  right: 230px;
+  top: 190px;
+  bottom: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 34px;
+  background: radial-gradient(ellipse at 50% 30%, #fffdf6, #fff3da);
+  box-shadow:
+    0 16px 34px #7a2a1659,
+    inset 0 0 0 6px #fff,
+    inset 0 0 0 9px #f3c9a8;
+}
+
+.vi-cv-spielzeug .vw-address {
+  margin: 18px 0 0.7em;
+  font-size: 72px;
+}
+
+.vi-cv-spielzeug .vw-stamp {
+  --paper: #fff3da;
+  right: -30px;
+  top: -28px;
+  bottom: auto;
+  font-size: 32px;
+}
+
+/* ----- „Zimmer“: the very room the song tidies, toys on its rug, a poster on its wall, the address on a ribbon ----- */
+.vi-cv-zimmer {
+  --spine: #8a5a32;
+  --spine-edge: #74492a;
+  --pressed: #fff0;
+  background: #f4e7cd;
+}
+
+.vi-cv-zimmer .vi-cv-room {
+  inset: 0 0 0 58px;
+  width: calc(100% - 58px);
+  height: 100%;
+  object-fit: cover;
+}
+
+.vi-cv-zimmer .vi-cv-poster {
+  left: 330px;
+  right: 270px;
+  top: 34px;
+  height: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #fffaf0;
+  box-shadow:
+    0 12px 26px #4a2e1a55,
+    inset 0 0 0 10px #ffcf4a,
+    inset 0 0 0 13px #e0a92a;
+  transform: rotate(-1deg);
+}
+
+.vi-cv-zimmer .vw-stamp {
+  --paper: #fffaf0;
+  right: 34px;
+  bottom: 26px;
+  font-size: 28px;
+}
+
+.vi-cv-zimmer .vi-cv-ribbon {
+  top: 400px;
+  height: 214px;
+  left: 58px;
+}
+
+/* ----- „Himmel“: a bright sky, the fox family and the bear family on a green hill, the address on a cloud band ----- */
+.vi-cv-himmel {
+  --spine: #3b86c4;
+  --spine-edge: #2f71a8;
+  --pressed: #ffffff40;
+  --title: #fff;
+  background: var(--linen), linear-gradient(#7cc6f2, #bfe6fb 70%);
+}
+
+.vi-cv-himmel .vi-cv-sun {
+  right: 90px;
+  top: -70px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3a8 0 45%, #ffe06a 46% 60%, #ffe06a00 61%);
+}
+
+.vi-cv-cloud {
+  left: var(--x);
+  top: var(--y);
+  width: 220px;
+  height: 64px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0.9;
+  transform: scale(var(--s));
+}
+
+.vi-cv-cloud::before {
+  content: "";
+  position: absolute;
+  left: 40px;
+  top: -40px;
+  width: 110px;
+  height: 90px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.vi-cv-himmel .vi-cv-hill {
+  left: -100px;
+  right: -100px;
+  bottom: -420px;
+  height: 640px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 20%, #9ed27a, #6fb35a 60%);
+}
+
+.vi-cv-himmel .vi-cv-foxes {
+  left: 64px;
+  bottom: 18px;
+  width: 470px;
+}
+
+.vi-cv-himmel .vi-cv-bears {
+  right: 22px;
+  bottom: 14px;
+  width: 360px;
+}
+
+.vi-cv-himmel .vi-cv-sky-words {
+  left: 58px;
+  right: 0;
+  top: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vi-cv-himmel .vw-line {
+  color: #1f5d8c;
+}
+
+.vi-cv-himmel .vi-cv-main {
+  -webkit-text-stroke: 14px #3b2b45;
+  paint-order: stroke fill;
+  text-shadow: 0 8px 0 #3b2b45;
+}
+
+.vi-cv-himmel .vi-cv-cloudband {
+  left: 430px;
+  right: 340px;
+  top: 430px;
+  display: flex;
+  justify-content: center;
+  padding: 22px 0 0;
+  border-radius: 999px;
+  background: #fffdf6;
+  box-shadow: 0 10px 22px #1f5d8c40;
+}
+
+.vi-cv-himmel .vw-address {
+  font-size: 70px;
+}
+
+.vi-cv-himmel .vw-stamp {
+  --paper: #fffdf6;
+  right: 30px;
+  top: -34px;
+  bottom: auto;
+  font-size: 28px;
+}
