@@ -21,12 +21,15 @@ export const COVER_NAMES: Record<CoverStyle, string> = {
   spielzeug: "Spielzeug-Chaos auf Koralle",
   zimmer: "Unaufgeräumtes Zimmer",
   himmel: "Himmel mit Fuchs & Bär",
-  "himmel-wolke": "Himmel, Adresse auf einer Wolke",
+  "himmel-wolke": "Himmel, Adresse auf einer Wolke (Standard)",
   "himmel-schrift": "Himmel, Adresse in weißer Schrift",
 };
 
-/** The look a `?variante=` names, else the first one. */
-export const coverStyle = (id: string | null | undefined): CoverStyle => COVER_STYLES.find((style) => style === id) ?? "schlicht";
+/** The look every intro shows unless another is chosen: the sky with the address on a cloud (user decision, 2 December 2026). */
+export const DEFAULT_COVER: CoverStyle = "himmel-wolke";
+
+/** The look a `?variante=` names, else the default one. */
+export const coverStyle = (id: string | null | undefined): CoverStyle => COVER_STYLES.find((style) => style === id) ?? DEFAULT_COVER;
 
 const FAMILIES = pictures["buch-cover.webp"]!;
 const FOXES = pictures["buch-fuechse.webp"]!;

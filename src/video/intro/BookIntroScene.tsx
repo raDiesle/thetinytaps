@@ -4,7 +4,7 @@ import type { SeoLanguage } from "@/content/seo";
 import { pick } from "@/lib/language";
 import { CANVAS } from "../canvas";
 import { BOOK, bookFadeIn, bookIntroPose } from "./bookIntro";
-import { COVER_PICTURES, CoverFront, type CoverStyle } from "./CoverFront";
+import { COVER_PICTURES, CoverFront, type CoverStyle, DEFAULT_COVER } from "./CoverFront";
 import { INTRO_VIDEOS, type IntroVideoInfo } from "./videos";
 
 /** How much smaller than the canvas the page is: a frame drawn at 1920 × 1080 fits it at this scale. */
@@ -41,7 +41,7 @@ export function BookIntroScene({
   language,
   video,
   page,
-  cover = "schlicht",
+  cover = DEFAULT_COVER,
 }: {
   t: number;
   language: SeoLanguage;
