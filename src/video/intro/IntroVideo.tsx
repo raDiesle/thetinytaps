@@ -5,7 +5,7 @@ import { OWN_NAMES, pick, useAppLanguage } from "@/lib/language";
 import { isRender, LivePlay, RenderPlay, usePicturesDecoded } from "../frames";
 import { BOOK_INTRO_PICTURES, BookIntroScene } from "./BookIntroScene";
 import { BOOK_INTRO_SECONDS } from "./bookIntro";
-import { COVER_NAMES, COVER_STYLES, type CoverStyle, coverStyle } from "./CoverFront";
+import { COVER_NAMES, COVER_STYLES, type CoverStyle, coverStyle, DEFAULT_COVER } from "./CoverFront";
 import { scheduleIntroSound } from "./introSound";
 import { INTRO_VIDEOS, introVideo } from "./videos";
 import "./intro.css";
@@ -31,7 +31,7 @@ export function IntroVideo() {
   const appLanguage = useAppLanguage().id;
   const language = SEO_LANGUAGES.find((id) => id === appLanguage) ?? "en";
   const [videoId, setVideoId] = useState(INTRO_VIDEOS[0]!.id);
-  const [cover, setCover] = useState<CoverStyle>("schlicht");
+  const [cover, setCover] = useState<CoverStyle>(DEFAULT_COVER);
   const ready = usePicturesDecoded(BOOK_INTRO_PICTURES);
   if (isRender()) {
     const chosen = renderChoice(language);

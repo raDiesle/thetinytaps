@@ -25,11 +25,12 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   (`IntroScene.tsx`, `timeline.ts`) was the intro until then; only the outro „Regal“ still plays it backwards.
   The cover comes in looks to choose from (`CoverFront.tsx`, `covers.css`, `COVER_STYLES`; „Umschlag“ on the page,
   `--variante <id>` for the tool; user request, 2 December 2026: the cream cover with everything in one pale colour
-  looked plain): „schlicht“ (the first cover, still the default until the user picks), „familien“ (petrol linen, the
+  looked plain): „schlicht“ (the first cover, kept to compare), „familien“ (petrol linen, the
   picnic picture `buch-cover.webp` pasted on as a photo), „spielzeug“ (coral, the Timer room's toys lying round a
   label), „zimmer“ (the song's own room with toys on its rug, so the book opens into that room tidied) and „himmel“
-  (sky, the fox and bear families `buch-fuechse`/`buch-baeren` on a hill; the user's favourite, 2 December 2026, with
-  the address on a white band, „himmel-wolke“ on a cloud or „himmel-schrift“ in the title's white letters). The
+  (sky, the fox and bear families `buch-fuechse`/`buch-baeren` on a hill, the address on a white band, „himmel-wolke“
+  on a cloud or „himmel-schrift“ in the title's white letters). **„himmel-wolke“ is every intro's cover**
+  (`DEFAULT_COVER`, user decision, 2 December 2026), the Aufräumlied video's too; the others stay to compare. The
   coloured covers show the address without „www.“ (`SiteAddress short`), „.com“ then in the name's own ink (two inks
   in the short address looked odd), on paper always wider than the address and its tracks – a band narrower than the
   address left its letters standing out over its ends (user feedback, 2 December 2026) – and the stamp under „.com“,
