@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { ARRIVE_EARLY_MS, brushStopAt, catchTimes } from "./catching";
+import { ARRIVE_EARLY_MS, brushStopAt, catchTimes, LEAVE_AFTER_MS } from "./catching";
 import { SUNG_LANGUAGES, sungSteps } from "./music";
 import { STEPS } from "./steps";
 
 const BEAT_MS = 60000 / 112;
 
-describe("each monster dissolves as the brush lies on it", () => {
+describe("each monster dissolves right before the brush moves on", () => {
   for (const language of SUNG_LANGUAGES) {
     const starts = sungSteps(language);
     STEPS.forEach((step, k) => {
@@ -16,7 +16,18 @@ describe("each monster dissolves as the brush lies on it", () => {
       test(`${language} ${step.id}: the brush lies on each monster from before its catch until after it`, () => {
         times.forEach((t, i) => {
           expect(brushStopAt(t - ARRIVE_EARLY_MS, n, length)).toBe(i);
-          expect(brushStopAt(t, n, length)).toBe(i);
+          expect(brushStopAt(t + LEAVE_AFTER_MS, n, length)).toBe(i);
+        });
+      });
+
+      test(`${language} ${step.id}: the brush scrubs on a monster first, and moves on right after it dissolves`, () => {
+        times.forEach((t, i) => {
+          if (i === n - 1) return;
+          // The brush arrived on it at least half of the time since it left the one before (the rest is the glide).
+          const since = i === 0 ? t : t - times[i - 1] - LEAVE_AFTER_MS;
+          expect(brushStopAt(t - since / 2 + 1, n, length)).toBe(i);
+          // …and leaves it at once after its catch.
+          expect(brushStopAt(t + LEAVE_AFTER_MS + 50, n, length)).toBeGreaterThan(i);
         });
       });
 

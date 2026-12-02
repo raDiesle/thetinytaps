@@ -3494,7 +3494,7 @@
   animation: wiggle 0.4s ease-in-out infinite;
 }
 
-/* Brushed away, it dissolves the moment the brush lies on it: it swells out evenly in every direction, blurs and
+/* Brushed away, it dissolves right before the brush moves on from it (`catchTimes`): it swells out evenly in every direction, blurs and
    fades, while it bursts apart into sugar grains and foam bubbles flying out all round (`.monster-dust`), in two beats –
    never only upwards, where the brush covered most of it (user request, December 2026). The sugar it was stuck with
    melts away with it, gone in the same moment. Never squeezed flat under the brush first: that squeeze did not always
