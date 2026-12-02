@@ -3,7 +3,7 @@ import { PAINTED_PARTS, PLACE_IDS, type PlaceId } from "./tidyPainted";
 
 // The painted parts of the Tidy-Up Song's room (H-135 with H-119), as the picture queue takes them until they are made
 // (`/bild-erzeugen`, in a Claude cloud session: Zscaler blocks Gemini on the Mac). The room is one painted backdrop,
-// empty along its wall; the five places, the box's lid, the doll's blanket and the twenty toys are cut-outs laid over it
+// empty along its wall; the five places, the box's lid and the twenty toys are cut-outs laid over it
 // as layers of their own (`tidyRoom.tsx`), so each toy can hop into its place and a phone only moves small layers. All
 // were made on 30 November 2026 (the box and the garage a second time: the first box came with its lid painted on, the
 // first garage with cars in it – their prompts below say so now). Plain data, no picture imports. A made picture goes
@@ -30,17 +30,12 @@ const PLACES: Record<PlaceId, string> = {
     "A tall narrow open bookshelf of light wood with two shelf boards, the top board at a third of its height and the second at two thirds, every board empty.",
 };
 
-/** The covers that close two places at their end. */
+/** The cover that closes the box at its end (the doll's blanket was taken out on 2 December 2026: the cuddly toys sit whole on the bed). */
 const COVERS: { name: string; prompt: string }[] = [
   {
     name: "deckel",
     prompt:
       "The flat lid of a toy chest seen straight from the front: a thick, wide red wooden plank with rounded corners and a yellow star painted in its middle, lying flat, seen edge on so it is about four times as wide as it is high.",
-  },
-  {
-    name: "bettdecke",
-    prompt:
-      "A small light-blue doll's blanket with white dots, folded softly along its top edge, as it lies pulled up over a doll's bed, seen straight from the front: wide and low.",
   },
 ];
 
@@ -72,7 +67,7 @@ const MADE = new Set<string>(PAINTED_PARTS.map((name) => `aufraeumlied-${name}`)
 
 /** What is left once every part is there, written on each entry so whichever comes last finishes it. */
 const AFTER =
-  "Once every part of `bilder/aufraeumlied/` is there (`PAINTED_PARTS` in `tidyPainted.ts`): trim each cut-out to its object with no empty margin, so it fills its layer (`object-fit: contain`), then look at `/timer/tidysong5/?sekunden=60` and `/timer/tidysong10/?sekunden=60` in the dev server at 844×390 and 1024×768: each place's rim must lie where `PLACES` in `tidyRoom.tsx` puts its `front` (the toys sink in behind it), the toys sit inside their places' slots, the lid lies on the box and the blanket on the bed – move `front`, `slots` or the covers' sizes there if not. Take the stand-ins out of `tidyRoom.tsx` (`PlaceStandIn`, `STAND_IN`, the drawn backdrop and covers) once the built site no longer needs them. Then, if the song is made too (`TIDY_SONG_MADE`), the two cards are published: mark it in the Timer's `CLAUDE.md`, in H-119 and H-135, and name the Tidy-Up Song in the Timer's search texts (`seo.ts` and `seo.<lang>.ts`) in all seven languages.";
+  "Once every part of `bilder/aufraeumlied/` is there (`PAINTED_PARTS` in `tidyPainted.ts`): trim each cut-out to its object with no empty margin, so it fills its layer (`object-fit: contain`), then look at `/timer/tidysong5/?sekunden=60` and `/timer/tidysong10/?sekunden=60` in the dev server at 844×390 and 1024×768: each place's rim must lie where `PLACES` in `tidyRoom.tsx` puts its `front` (the toys sink in behind it), the toys sit inside their places' slots, the lid lies on the box – move `front`, `slots` or the covers' sizes there if not. Take the stand-ins out of `tidyRoom.tsx` (`PlaceStandIn`, `STAND_IN`, the drawn backdrop and covers) once the built site no longer needs them. Then, if the song is made too (`TIDY_SONG_MADE`), the two cards are published: mark it in the Timer's `CLAUDE.md`, in H-119 and H-135, and name the Tidy-Up Song in the Timer's search texts (`seo.ts` and `seo.<lang>.ts`) in all seven languages.";
 
 const DATE = "2026-11-30";
 

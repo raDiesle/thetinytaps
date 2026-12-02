@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { hasPainted, PAINTED_PARTS, PLACE_IDS } from "./tidyPainted";
 import { PLACES, ROOM_TOY, roomPlan } from "./tidyRoom";
-import { FLOOR_BLOCK, plannedTimeline, REST_BLOCK, SONG_BLOCKS, type SongVersion, UNDER_BED_BLOCK } from "./tidySong";
+import { FLOOR_BLOCK, plannedTimeline, REST_BLOCK, SONG_BLOCKS, type SongVersion } from "./tidySong";
 import { MEASURED_SONGS } from "./tidySongFiles";
 import { TIDY_SONG_GROUP, TIDY_SONG_LINES, TIDY_SONG5_NAME, TIDY_SONG10_NAME } from "./tidySongNames";
 import { APP_LANGUAGES } from "@/lib/language";
@@ -38,7 +38,7 @@ describe("Tidy-Up Song", () => {
     }
   });
 
-  test("the ten minutes' rest block has nothing hop, only the light breathing; the bed's toy comes out from under it in its verse", () => {
+  test("the ten minutes' rest block has nothing hop, only the light breathing; the floor's verse lights the rug", () => {
     const timeline = plannedTimeline(10, 600_000);
     const plan = roomPlan(10, timeline);
     const rest = timeline.blocks[REST_BLOCK[10] ?? -1];
@@ -48,10 +48,6 @@ describe("Tidy-Up Song", () => {
     for (const version of VERSIONS) {
       const tl = plannedTimeline(version, version * 60_000);
       const p = roomPlan(version, tl);
-      const peeking = p.toys.filter((t) => t.peek !== undefined);
-      expect(peeking).toHaveLength(1);
-      expect(peeking[0].place).toBe("bed");
-      expect(peeking[0].peek).toBe(tl.blocks[UNDER_BED_BLOCK[version]].verse);
       expect(p.floor).toBe(tl.blocks[FLOOR_BLOCK[version]].verse);
     }
   });
@@ -75,11 +71,33 @@ describe("Tidy-Up Song", () => {
     }
     // No two toys lie on the same spot of the floor.
     expect(new Set(plan.toys.map((t) => `${t.from.x},${t.from.y}`)).size).toBe(plan.toys.length);
+    // Every toy lies out on the rug in front of the places, never half behind one of them (the teddy once lay half
+    // under the doll's bed's valance and looked as if it were in the bed, user feedback, 2 December 2026).
+    for (const toy of plan.toys) expect(toy.from.y - ROOM_TOY, `${toy.place} ${toy.n}`).toBeGreaterThanOrEqual(Math.max(...PLACES.map((p) => p.bottom)));
+  });
+
+  test("what lies in a place shows only where its opening is: inside the basket's dark oval, whole on the doll's bed", () => {
+    // A round opening: each ball's top stays inside the oval, so its rim covers the rest (user feedback, 2 December
+    // 2026: balls showed over the basket's woven front, cut by a straight line).
+    for (const place of PLACES.filter((p) => p.hole)) {
+      const hole = place.hole ?? { x: 0, y: 0, rx: 0, ry: 0 };
+      expect(place.front, place.id).toBe(hole.y);
+      for (const slot of place.slots) {
+        const top = slot.y - ROOM_TOY * slot.scale;
+        const dy = (top - hole.y) / hole.ry;
+        expect(Math.abs(dy), `${place.id} slot top ${top}`).toBeLessThan(1);
+        expect(Math.abs(slot.x - hole.x), place.id).toBeLessThan(hole.rx * Math.sqrt(1 - dy * dy));
+      }
+    }
+    // The cuddly toys sit on the bed, never cut off by its front or a blanket.
+    const bed = PLACES.find((p) => p.id === "bed");
+    expect(bed?.front).toBe(0);
+    expect(PAINTED_PARTS).not.toContain("bettdecke");
   });
 
   test("the painted parts are named by place and toy, as the picture queue makes them", () => {
     expect([...PLACE_IDS]).toEqual(PLACES.map((p) => p.id));
-    expect(PAINTED_PARTS).toHaveLength(1 + PLACES.length + 2 + PLACES.length * 4);
+    expect(PAINTED_PARTS).toHaveLength(1 + PLACES.length + 1 + PLACES.length * 4);
     expect(new Set(PAINTED_PARTS).size).toBe(PAINTED_PARTS.length);
     // Every part is painted: the room draws no stand-ins, so a missing one would leave a hole in the picture.
     for (const name of PAINTED_PARTS) expect(hasPainted(name), name).toBe(true);

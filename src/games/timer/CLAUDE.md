@@ -127,10 +127,18 @@ taken out (user request, November 2026). The pictures:
   basket, doll's bed, toy garage, bookshelf (`PLACES`) – and four toys each lying on the rug (`FLOOR_SPOTS`). Block i
   tidies place ⌊i · 5 / blocks⌋ (`roomPlan`): its chorus lights the place, in its verse its toys hop one by one in an
   arc into their slots behind the place's front (an `overflow: hidden` window, `Fronts`, so they sink in), the next one
-  wiggling each second, and its last bars close the box's lid (hinged at its back edge, flipped up while open) or pull
-  the blanket over the doll's bed. The verse peeking under the bed brings a toy out from under its valance
-  (`UNDER_BED_BLOCK`), the verse of the floor showing lights the free rug (`FLOOR_BLOCK`), the count lights the places
-  one by one, the end lies warm. The calm version has an evening veil and, in its sixth block („halfway, take a
+  wiggling each second, and its last bars close the box's lid (hinged at its back edge, flipped up while open). The
+  verse of the floor showing lights the free rug (`FLOOR_BLOCK`), the count lights the places one by one, the end lies
+  warm. Rules for where things lie (user feedback, 2 December 2026; `tidyRoom.test.ts` checks the first three): every
+  toy starts wholly on the rug in front of the places, never half behind one (the teddy lay half under the doll's bed's
+  valance and looked as if it were in the bed); what sinks into a place with a round opening shows only inside its dark
+  oval – the front starts at the oval's middle and leaves its near half open by a still mask (`hole`, `holeMask`), and
+  the slots keep each toy's top inside the oval (a straight cut showed the balls over the basket's woven front); the
+  cuddly toys sit whole on the doll's bed, uncovered (no blanket, no front: cut off by them they made no sense); and a
+  toy on a shelf or floor of a place stands on it, its bottom between the board's back and front edge as measured in
+  the place's picture – never on the back edge, where it seems to float (the garage's upper cars). A new place or slot
+  is measured in its painted picture (a few lines of `sharp` over its pixels) and looked at in `bun run video
+  aufraeumlied --shots`, zoomed in. The calm version has an evening veil and, in its sixth block („halfway, take a
   breath“, `REST_BLOCK`), a rest where nothing hops and only the light breathes. Everything that moves is a small HTML
   layer on keyframes written for the run (`RoomKeyframes`); places and toys stay within x 250–1340, a 4:3 tablet's cut
   with the bar (`tidyRoom.test.ts`).

@@ -26,9 +26,6 @@ export const SONG_BLOCKS: Record<SongVersion, number> = { 5: 5, 10: 10 };
  */
 export const REST_BLOCK: Partial<Record<SongVersion, number>> = { 10: 5 };
 
-/** The verse singing of peeking under the bed (5 minutes: the third, 10 minutes: the fifth): a toy comes out from under the doll's bed. */
-export const UNDER_BED_BLOCK: Record<SongVersion, number> = { 5: 2, 10: 4 };
-
 /** The verse singing of the floor peeking through (5 minutes: the fourth, 10 minutes: the seventh): light falls on the free rug. */
 export const FLOOR_BLOCK: Record<SongVersion, number> = { 5: 3, 10: 6 };
 
