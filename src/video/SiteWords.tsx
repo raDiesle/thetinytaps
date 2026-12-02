@@ -81,12 +81,13 @@ export function SiteLine({ language, size }: { language: SeoLanguage; size: numb
  * The address, calm and in one ink (user request, 1 December 2026: the red capitals looked like a spelling mistake):
  * the name „LittleStepsToGrow“ dark, its capitals alone telling the words apart, „www.“ and „.com“ softer round it, all
  * of it on a soft round band of highlighter as a child's crayon would draw it; the tracks walk in under its start at `t`.
+ * `short` leaves „www.“ out (the intro's covers, user request, 2 December 2026: the name reads sooner without it).
  */
-export function SiteAddress({ t }: { t: number }) {
+export function SiteAddress({ t, short }: { t: number; short?: boolean }) {
   return (
-    <p className="vw-address">
+    <p className={short ? "vw-address vw-short" : "vw-address"}>
       <span className="vw-mark">
-        <span className="vw-quiet">{BOARD_ADDRESS.slice(0, NAME_FROM)}</span>
+        {!short && <span className="vw-quiet">{BOARD_ADDRESS.slice(0, NAME_FROM)}</span>}
         <span className="vw-name">{BOARD_ADDRESS.slice(NAME_FROM, NAME_TO)}</span>
         <span className="vw-quiet">
           {BOARD_ADDRESS.slice(NAME_TO, O_AT)}

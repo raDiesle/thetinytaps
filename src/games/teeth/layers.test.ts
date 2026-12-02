@@ -113,6 +113,9 @@ test("a brushed monster dissolves as HTML layers: its sprite's body and the grai
   // The old puff and spin inside the svg are gone, and nothing animates the svg's body once it is brushed.
   expect(css).not.toMatch(/\.sugar-monster\.gone \.monster-(body|puff) \{[^}]*animation/);
   expect(mouth).not.toContain("monster-puff");
+  // Never squeezed flat under the brush first: that squeeze didn't always fit the brush (user request, December 2026).
+  expect(css).not.toContain("--squeeze");
+  expect(mouth).not.toMatch(/squeez/i);
 });
 
 // While brushing only the song is heard (user feedback, November 2026): the monsters once fizzed as they dissolved,

@@ -3484,49 +3484,29 @@
   animation: wiggle 0.4s ease-in-out infinite;
 }
 
-/* Brushed away, it is caught first: for a beat it is squeezed flat under the brush, bulging out past the head's edges
-   on both sides along --squeeze-a by --squeeze-k (`squeezedBy` in mouth.tsx), so it is seen that the brush has it
-   although the brush lies in front of it (user request, November 2026). Then it springs back, is stretched upwards,
-   blurs and fades, while it falls apart into sugar grains and foam bubbles (`.monster-dust`): three beats in all.
-   Only the HTML layer's transform, opacity and filter change, which a phone does on the small layer alone. Every
-   keyframe has the same list of functions, so they blend one into the other. */
+/* Brushed away, it dissolves the moment the brush lies on it: it is stretched upwards, blurs and fades, while it falls
+   apart into sugar grains and foam bubbles (`.monster-dust`), in two beats. Never squeezed flat under the brush first:
+   that squeeze did not always fit the brush and was taken out (user request, December 2026). Only the HTML layer's
+   transform, opacity and filter change, which a phone does on the small layer alone. */
 .monster-sprite.gone .sprite-body {
   pointer-events: none;
   transform-origin: 50% 50%;
-  animation: teeth-monster-dissolve 1.608s ease-in-out forwards;
+  animation: teeth-monster-dissolve 1.072s ease-in-out forwards;
 }
 
 @keyframes teeth-monster-dissolve {
   0% {
-    transform: translateY(0) scale(1, 1) rotate(var(--squeeze-a, 0deg)) scale(1, 1) rotate(calc(-1 * var(--squeeze-a, 0deg)));
-    filter: blur(0);
-    opacity: 1;
-  }
-  10% {
-    transform: translateY(0) scale(1, 1) rotate(var(--squeeze-a, 0deg)) scale(var(--squeeze-k, 1.6), var(--squeeze-s, 0.8))
-      rotate(calc(-1 * var(--squeeze-a, 0deg)));
-    filter: blur(0);
-    opacity: 1;
-  }
-  22% {
-    transform: translateY(0) scale(1, 1) rotate(var(--squeeze-a, 0deg)) scale(calc(var(--squeeze-k, 1.6) * 1.08), calc(var(--squeeze-s, 0.8) * 0.92))
-      rotate(calc(-1 * var(--squeeze-a, 0deg)));
+    transform: translateY(0) scale(1, 1);
     filter: blur(0);
     opacity: 1;
   }
   33% {
-    transform: translateY(0) scale(1, 1) rotate(var(--squeeze-a, 0deg)) scale(var(--squeeze-k, 1.6), var(--squeeze-s, 0.8))
-      rotate(calc(-1 * var(--squeeze-a, 0deg)));
-    filter: blur(0);
-    opacity: 1;
-  }
-  55% {
-    transform: translateY(-6%) scale(0.92, 1.12) rotate(var(--squeeze-a, 0deg)) scale(1, 1) rotate(calc(-1 * var(--squeeze-a, 0deg)));
+    transform: translateY(-6%) scale(0.92, 1.12);
     filter: blur(1px);
     opacity: 0.75;
   }
   to {
-    transform: translateY(-22%) scale(0.55, 1.3) rotate(var(--squeeze-a, 0deg)) scale(1, 1) rotate(calc(-1 * var(--squeeze-a, 0deg)));
+    transform: translateY(-22%) scale(0.55, 1.3);
     filter: blur(6px);
     opacity: 0;
   }

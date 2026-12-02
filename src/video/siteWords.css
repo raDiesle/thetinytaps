@@ -118,3 +118,8 @@
   mask-size: 180px 180px;
   transform-origin: 50% 50%;
 }
+
+/* Without „www.“ the tracks still begin under the address's first letter: moved on by what „www.“ took. */
+.vw-short .vw-tracks {
+  right: -2.1em;
+}

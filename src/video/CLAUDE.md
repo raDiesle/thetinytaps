@@ -23,6 +23,14 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   its sound the outro sheet's (bells, paws, chord, stamp) and the page-turn (`introSound.ts`). One intro per video and
   language: `bun run video intro --video aufraeumlied-5 --sprache de`. The shelf with the book coming out
   (`IntroScene.tsx`, `timeline.ts`) was the intro until then; only the outro „Regal“ still plays it backwards.
+  The cover comes in looks to choose from (`CoverFront.tsx`, `covers.css`, `COVER_STYLES`; „Umschlag“ on the page,
+  `--variante <id>` for the tool; user request, 2 December 2026: the cream cover with everything in one pale colour
+  looked plain): „schlicht“ (the first cover, still the default until the user picks), „familien“ (petrol linen, the
+  picnic picture `buch-cover.webp` pasted on as a photo), „spielzeug“ (coral, the Timer room's toys lying round a
+  label), „zimmer“ (the song's own room with toys on its rug, so the book opens into that room tidied) and „himmel“
+  (sky, the fox and bear families `buch-fuechse`/`buch-baeren` on a hill). The coloured covers show the address
+  without „www.“ (`SiteAddress short`), always on cream paper so its calm ink stays readable, and the video's name big
+  with its length on a yellow badge (split at „ – “, so every language keeps that dash).
 - `outro/`: the videos' outro (Y-04, Y-05), at `/management/video-outro/`: the intro backwards (it starts on the page
   the intro ends on, the name fades, the book closes and goes back into its gap – `introSecond` maps its time onto the
   intro's, so both stay one motion), the four picture books lighting up one after another with a menu picture of one of

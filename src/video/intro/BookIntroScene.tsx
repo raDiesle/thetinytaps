@@ -3,8 +3,8 @@ import { FOX_O } from "@/components/Logo";
 import type { SeoLanguage } from "@/content/seo";
 import { pick } from "@/lib/language";
 import { CANVAS } from "../canvas";
-import { FreeStamp, fitted, SiteAddress, SiteLine } from "../SiteWords";
 import { BOOK, bookFadeIn, bookIntroPose } from "./bookIntro";
+import { COVER_PICTURES, CoverFront, type CoverStyle } from "./CoverFront";
 import { INTRO_VIDEOS, type IntroVideoInfo } from "./videos";
 
 /** How much smaller than the canvas the page is: a frame drawn at 1920 × 1080 fits it at this scale. */
@@ -36,7 +36,20 @@ const FirstPage = memo(function FirstPage({ picture, page }: { picture?: string;
  * its first frame as `page` (keep it the same element from frame to frame), so the page the camera goes into is the
  * very picture the video goes on with – nothing pops in at the cut.
  */
-export function BookIntroScene({ t, language, video, page }: { t: number; language: SeoLanguage; video: IntroVideoInfo; page?: ReactNode }) {
+export function BookIntroScene({
+  t,
+  language,
+  video,
+  page,
+  cover = "schlicht",
+}: {
+  t: number;
+  language: SeoLanguage;
+  video: IntroVideoInfo;
+  page?: ReactNode;
+  /** The cover's look (`COVER_STYLES`). */
+  cover?: CoverStyle;
+}) {
   const pose = bookIntroPose(t);
   const title = pick(video.title, language);
   const bookStyle = {
@@ -54,16 +67,7 @@ export function BookIntroScene({ t, language, video, page }: { t: number; langua
         <div className="vi-big-edges" />
         <FirstPage picture={video.picture} page={page} />
         <div className="vi-big-cover">
-          <div className="vi-big-front">
-            <div className="vi-big-words">
-              <SiteLine language={language} size={36} />
-              <SiteAddress t={t} />
-              <p className="vi-big-video" dir="auto" style={{ fontSize: fitted(title, 58, 30) }}>
-                {title}
-              </p>
-            </div>
-            <FreeStamp t={t} language={language} />
-          </div>
+          <CoverFront style={cover} t={t} language={language} title={title} />
           <div className="vi-big-inside" />
         </div>
       </div>
@@ -73,4 +77,4 @@ export function BookIntroScene({ t, language, video, page }: { t: number; langua
 }
 
 /** Every picture the intro may show, so it can wait until all are decoded before its first frame. */
-export const BOOK_INTRO_PICTURES = [FOX_O, ...new Set(INTRO_VIDEOS.map((video) => video.picture))].filter((url): url is string => !!url);
+export const BOOK_INTRO_PICTURES = [FOX_O, ...COVER_PICTURES, ...new Set(INTRO_VIDEOS.map((video) => video.picture))].filter((url): url is string => !!url);
