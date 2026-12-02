@@ -2,7 +2,7 @@ import { type CSSProperties, memo, type ReactNode, type RefObject, useRef } from
 import { useFigure } from "@/lib/common";
 import type { Daytime } from "@/lib/days";
 import { useT } from "@/lib/language";
-import { playCountIn, playLittleRoar, playRecorded, playRoar } from "@/lib/sfx";
+import { playCountIn, playLittleRoar, playMeterBoom, playRecorded, playRoar } from "@/lib/sfx";
 import type { Cue } from "./cues";
 import { EyeBall, EyeLid, INK, Iris, IRIS_REST, LIP } from "./face";
 import { fitBox, FrameStroke, screenFrame, useRoom, type Box } from "./mouth";
@@ -52,16 +52,29 @@ export interface RoarRound {
 }
 
 /**
- * The three rounds, each roar louder and a little longer than the one before (user request, November 2026). The
- * recordings are about −18 LUFS (lion) and −20 (child), the voice −16: played at 0.5 the first roar was no louder than
- * the background song (user feedback, 1 December 2026: the roaring was not loud enough), so the first is now as loud
- * as the voice and the last clearly over it; the limiter (`speaker()`) keeps the peaks clean.
+ * How loud the six roar recordings are, in LUFS (`src/lib/sounds/README.md`): compressed and limited to about −12 (peaks
+ * at −1 dBFS), since at −18 and −20 even played at 1.45 the roaring stayed too quiet (user feedback, 1 and 2 December
+ * 2026) – a gain over 1 only pushes a quiet file into the limiter, a loud file is loud.
+ */
+export const ROAR_LUFS = -11.8;
+
+/**
+ * The three rounds, each roar louder and a little longer than the one before (user request, November 2026): each roar
+ * of the first round plays about 2 dB over the voice, the last about 6 dB over it (`lion.test.ts` computes it from
+ * `ROAR_LUFS`); the limiter (`speaker()`) keeps the last round's two roars together clean.
  */
 export const ROUNDS: RoarRound[] = [
-  { open: 3, gain: 1, lion: "lion-roar-1", child: "child-roar-1" },
-  { open: 4, gain: 1.2, lion: "lion-roar-2", child: "child-roar-2" },
-  { open: 5, gain: 1.45, lion: "lion-roar-3", child: "child-roar-3" },
+  { open: 3, gain: 0.75, lion: "lion-roar-1", child: "child-roar-1" },
+  { open: 4, gain: 0.95, lion: "lion-roar-2", child: "child-roar-2" },
+  { open: 5, gain: 1.15, lion: "lion-roar-3", child: "child-roar-3" },
 ];
+
+/**
+ * When the loudness meter bursts in the last round, in beats after its roar: the meter has climbed to its top with the
+ * roar (beat 0.6) and shaken there for a moment (`teeth-lion-meter-3`, `teeth-lion-boom-…` at 34.2857 % of the round's
+ * seven beats, a beat before the roar plus this).
+ */
+export const BOOM_AFTER_ROAR = 1.4;
 
 /**
  * How many seconds the voice's recordings of the scene's lines last in each app language: the part's own line
@@ -125,7 +138,11 @@ export function lionCues(timing: LionTiming, call: (round: number) => void): Cue
       at: (roar - COUNT_BEATS + i) * BEAT_MS - AHEAD_MS,
       play: (late: number) => playCountIn(i, (AHEAD_MS - late) / 1000),
     }));
-    return [{ at: timing.calls[k], play: () => call(k) }, ...knocks, { at: roar * BEAT_MS - AHEAD_MS, play: roarTogether(round) }];
+    const cues: Cue[] = [{ at: timing.calls[k], play: () => call(k) }, ...knocks, { at: roar * BEAT_MS - AHEAD_MS, play: roarTogether(round) }];
+    // The last roar is too much for the meter: it bursts with a bang, a spring's boing and its bits clattering down.
+    if (k === ROUNDS.length - 1)
+      cues.push({ at: (roar + BOOM_AFTER_ROAR) * BEAT_MS - AHEAD_MS, play: (late: number) => playMeterBoom((AHEAD_MS - late) / 1000) });
+    return cues;
   });
 }
 
@@ -144,8 +161,8 @@ export const LION_RECORDINGS = ROUNDS.flatMap((r) => [r.lion, r.child]);
 
 /** The lion alone: what the camera shows first. */
 const FOCUS_LION: Box = { x: 440, y: 10, width: 480, height: 470 };
-/** The child and the lion beside it: what the camera draws back to. */
-const FOCUS_BOTH: Box = { x: -20, y: 0, width: 920, height: 480 };
+/** The child, the lion beside it and the loudness meter beside the lion: what the camera draws back to. */
+const FOCUS_BOTH: Box = { x: -20, y: 0, width: 1050, height: 480 };
 
 /** The lion's head's middle, beside the child's at about its height. */
 const LION = { x: 680, y: 238 };
@@ -317,6 +334,207 @@ function RoarArcs({ x, y, from, gap, count, width }: { x: number; y: number; fro
   );
 }
 
+// The loudness meter (user request, 2 December 2026: a funny meter showing that each roar is louder than the one
+// before, and the last one bursts it): a toy level meter standing right of the lion, a loudspeaker at its foot and a
+// red cap on top. Its lights climb with each roar – a little, then most of the way, then to the top – and fall back as
+// the mouths close; at the last roar it shakes at its top and bursts: a flash and a cloud, its cap, a spring and three
+// of its lights flying off, and only its scorched foot left, smoking a little. Its lights are lit by a window over the
+// lit column moving down while the column inside it moves up as much (`teeth-lion-level-…`, `teeth-lion-lit-…`), so
+// they light up where they stand and the phone only moves layers.
+
+/** The meter's middle, its body (housing) and the column of its ten lights. */
+const METER_X = 950;
+const METER_BODY: Box = { x: 906, y: 144, width: 88, height: 326 };
+const METER_COLUMN: Box = { x: 920, y: 158, width: 60, height: 250 };
+/** The meter's layer: its body with the cap on top. */
+const METER_AREA: Box = { x: 896, y: 106, width: 108, height: 370 };
+/** How many lights it has, a light's pitch and its height. */
+const LIGHTS = 10;
+const LIGHT_PITCH = METER_COLUMN.height / LIGHTS;
+const LIGHT_H = 19;
+/** The lights' colours from the bottom: green, then yellow, orange and red at the top. */
+const LIGHT_COLORS = ["#6cc24a", "#6cc24a", "#6cc24a", "#6cc24a", "#ffd23f", "#ffd23f", "#ffd23f", "#ff9a3c", "#ff9a3c", "#ff4d4d"];
+const LIGHT_OFF = "#4c3f57";
+const METER_SHELL = "#fff3dc";
+const METER_RED = "#e5484d";
+/** Where the light `i` (0 at the bottom) lies. */
+const lightBox = (i: number): Box => ({
+  x: METER_COLUMN.x + 4,
+  y: METER_COLUMN.y + METER_COLUMN.height - (i + 1) * LIGHT_PITCH + (LIGHT_PITCH - LIGHT_H) / 2,
+  width: METER_COLUMN.width - 8,
+  height: LIGHT_H,
+});
+
+/** The meter's lights, all off or all lit. */
+function MeterLights({ lit }: { lit: boolean }) {
+  return (
+    <g stroke={INK} strokeWidth={2.5}>
+      {LIGHT_COLORS.map((color, i) => {
+        const b = lightBox(i);
+        return <rect key={i} {...b} rx={6} fill={lit ? color : LIGHT_OFF} />;
+      })}
+      {lit &&
+        LIGHT_COLORS.map((_, i) => {
+          const b = lightBox(i);
+          return <rect key={`s${i}`} x={b.x + 6} y={b.y + 4} width={b.width * 0.35} height={5} rx={2.5} fill="#fff" stroke="none" opacity={0.55} />;
+        })}
+    </g>
+  );
+}
+
+/** The loudspeaker printed on the meter's foot, with its two sound waves: the sign for loudness grown-ups know. */
+function MeterSpeaker() {
+  const y = 440;
+  const x = METER_X - 10;
+  return (
+    <g stroke={INK} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round">
+      <path d={`M${x - 16} ${y - 8} H${x - 6} L${x + 8} ${y - 20} V${y + 20} L${x - 6} ${y + 8} H${x - 16} Z`} fill={INK} />
+      <path d={`M${x + 16} ${y - 9} Q${x + 23} ${y} ${x + 16} ${y + 9}`} fill="none" />
+      <path d={`M${x + 24} ${y - 17} Q${x + 36} ${y} ${x + 24} ${y + 17}`} fill="none" />
+    </g>
+  );
+}
+
+/** The meter's red cap on top. */
+function MeterCap() {
+  return (
+    <g stroke={INK} strokeWidth={4} strokeLinejoin="round">
+      <path d={`M${METER_X - 34} 148 Q${METER_X - 34} 120 ${METER_X} 120 Q${METER_X + 34} 120 ${METER_X + 34} 148 Z`} fill={METER_RED} />
+      <circle cx={METER_X} cy={118} r={8} fill={METER_RED} />
+      <path d={`M${METER_X - 20} 134 Q${METER_X - 14} 126 ${METER_X - 4} 125`} fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.6} />
+    </g>
+  );
+}
+
+/** The whole meter before it bursts: body, lights off, loudspeaker and cap (the lit lights are a layer over it). */
+function Meter() {
+  const { x, y, width, height } = METER_BODY;
+  return (
+    <g strokeLinejoin="round">
+      <rect x={x} y={y} width={width} height={height} rx={24} fill={METER_SHELL} stroke={INK} strokeWidth={5} />
+      <rect {...METER_COLUMN} rx={10} fill="#2f2538" stroke={INK} strokeWidth={3} />
+      <MeterLights lit={false} />
+      <MeterSpeaker />
+      <MeterCap />
+    </g>
+  );
+}
+
+/** The column of lit lights, which the level's window shows from the bottom up. */
+function MeterLit() {
+  return <MeterLights lit />;
+}
+
+/** What is left of the meter after it burst: its scorched foot with the loudspeaker and three green lights. */
+const STUMP_TOP = 340;
+const STUMP_AREA: Box = { x: 896, y: 320, width: 108, height: 156 };
+function MeterStump() {
+  const { x, width } = METER_BODY;
+  const bottom = METER_BODY.y + METER_BODY.height;
+  // Its broken edge: jagged, scorched dark below it.
+  const teeth = [0, 12, 26, 38, 50, 62, 76, 88].map((dx, i) => `L${x + dx} ${STUMP_TOP + (i % 2 ? -14 : 6)}`).join(" ");
+  const shell = `M${x} ${bottom - 24} V${STUMP_TOP} ${teeth} L${x + width} ${STUMP_TOP} V${bottom - 24} Q${x + width} ${bottom} ${x + width - 24} ${bottom} H${x + 24} Q${x} ${bottom} ${x} ${bottom - 24} Z`;
+  return (
+    <g strokeLinejoin="round">
+      <path d={shell} fill={METER_SHELL} />
+      <path d={`M${x} ${STUMP_TOP + 36} V${STUMP_TOP} ${teeth} L${x + width} ${STUMP_TOP} V${STUMP_TOP + 36} Z`} fill="#3a2e33" opacity={0.3} />
+      <path d={shell} fill="none" stroke={INK} strokeWidth={5} />
+      <rect
+        x={METER_COLUMN.x}
+        y={STUMP_TOP + 12}
+        width={METER_COLUMN.width}
+        height={METER_COLUMN.y + METER_COLUMN.height - STUMP_TOP - 12}
+        rx={8}
+        fill="#2f2538"
+        stroke={INK}
+        strokeWidth={3}
+      />
+      <g stroke={INK} strokeWidth={2.5}>
+        {[0, 1, 2].map((i) => (
+          <rect key={i} {...lightBox(i)} rx={6} fill={LIGHT_COLORS[i]} />
+        ))}
+      </g>
+      <MeterSpeaker />
+    </g>
+  );
+}
+
+/** The burst: a jagged flash, warm yellow with an orange heart. */
+const FLASH_AREA: Box = { x: 830, y: 140, width: 240, height: 240 };
+function BoomFlash() {
+  const c = { x: METER_X, y: 260 };
+  const points = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * 2 * Math.PI;
+    const r = i % 2 ? 62 : 116 - (i % 4) * 14;
+    return `${(c.x + r * Math.sin(a)).toFixed(1)},${(c.y - r * Math.cos(a)).toFixed(1)}`;
+  }).join(" ");
+  return (
+    <g strokeLinejoin="round">
+      <polygon points={points} fill="#ffd23f" stroke={INK} strokeWidth={4} />
+      <circle cx={c.x} cy={c.y} r={46} fill="#ff9a3c" />
+    </g>
+  );
+}
+
+/** The burst's cloud: round white puffs with grey shadows, a cartoon's "poof". */
+const CLOUD_AREA: Box = { x: 825, y: 150, width: 220, height: 220 };
+const CLOUD_PUFFS = [
+  { x: 935, y: 218, r: 48 },
+  { x: 887, y: 250, r: 40 },
+  { x: 983, y: 248, r: 42 },
+  { x: 905, y: 302, r: 40 },
+  { x: 967, y: 304, r: 40 },
+  { x: 935, y: 272, r: 50 },
+];
+function BoomCloud() {
+  return (
+    <g>
+      {CLOUD_PUFFS.map((p, i) => (
+        <circle key={`o${i}`} cx={p.x} cy={p.y} r={p.r + 4} fill={INK} />
+      ))}
+      {CLOUD_PUFFS.map((p, i) => (
+        <circle key={`f${i}`} cx={p.x} cy={p.y} r={p.r} fill="#f4f1f7" />
+      ))}
+      {CLOUD_PUFFS.map((p, i) => (
+        <circle key={`s${i}`} cx={p.x + p.r * 0.25} cy={p.y + p.r * 0.3} r={p.r * 0.55} fill="#d9d2e2" />
+      ))}
+    </g>
+  );
+}
+
+/** A coiled spring, what pops out of every cartoon machine that breaks. */
+const SPRING_AREA: Box = { x: 926, y: 172, width: 48, height: 84 };
+function BoomSpring() {
+  const { x, y, width, height } = SPRING_AREA;
+  const turns = 6;
+  const d = Array.from({ length: turns * 2 + 1 }, (_, i) => `${i ? "L" : "M"}${x + (i % 2 ? width - 8 : 8)} ${y + 6 + (i * (height - 12)) / (turns * 2)}`).join(
+    " ",
+  );
+  return <path d={d} fill="none" stroke="#8d95a3" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />;
+}
+
+/** A light of the meter flying off when it bursts, `i` from the bottom (5, 8 and 9 fly, each its own way: `.lion-boom-light-<i>`). */
+function BoomLight({ i }: { i: number }) {
+  return <rect {...lightBox(i)} rx={6} fill={LIGHT_COLORS[i]} stroke={INK} strokeWidth={2.5} />;
+}
+const boomLightArea = (i: number): Box => {
+  const b = lightBox(i);
+  return { x: b.x - 4, y: b.y - 4, width: b.width + 8, height: b.height + 8 };
+};
+const CAP_AREA: Box = { x: 912, y: 106, width: 76, height: 46 };
+
+/** A little smoke rising from the stump after the burst. */
+const SMOKE_AREA: Box = { x: 910, y: 236, width: 80, height: 110 };
+function StumpSmoke() {
+  return (
+    <g fill="#c9c2d1" stroke={INK} strokeWidth={3}>
+      <circle cx={950} cy={318} r={16} />
+      <circle cx={962} cy={286} r={13} />
+      <circle cx={946} cy={258} r={10} />
+    </g>
+  );
+}
+
 /** The lion's muzzle and nose, over its mouths. */
 function Muzzle() {
   const { x } = LION;
@@ -389,13 +607,13 @@ export const Lion = memo(function Lion({ daytime, free, timing }: { daytime: Day
   } as CSSProperties;
   const rounds = Object.fromEntries(timing.roars.map((roar, k) => [`--round-${k + 1}`, `${roundStart(roar).toFixed(3)}s`])) as CSSProperties;
   const label = t({
-    en: "A lion, and the child in a lion costume beside it: both roar together – three times, louder each time",
-    de: "Ein Löwe und daneben das Kind im Löwenkostüm: Beide brüllen zusammen – dreimal, jedes Mal lauter",
-    zh: "一只狮子，旁边是穿着狮子服的孩子：两个一起吼——吼三次，一次比一次响",
-    hi: "एक शेर, और उसके पास शेर की पोशाक में बच्चा: दोनों साथ दहाड़ते हैं – तीन बार, हर बार और ज़ोर से",
-    es: "Un león y, a su lado, el niño disfrazado de león: los dos rugen juntos, tres veces, cada vez más fuerte",
-    ar: "أسد، وبجانبه الطفل في زيّ الأسد: يزأران معًا – ثلاث مرات، وكل مرة أعلى من سابقتها",
-    ru: "Лев, а рядом ребёнок в костюме льва: оба рычат вместе – три раза, каждый раз громче",
+    en: "A lion, and the child in a lion costume beside it: both roar together – three times, louder each time. A loudness meter beside them climbs higher with every roar, and the last one bursts it",
+    de: "Ein Löwe und daneben das Kind im Löwenkostüm: Beide brüllen zusammen – dreimal, jedes Mal lauter. Ein Lautstärkemesser daneben steigt bei jedem Brüllen höher, und beim letzten platzt er",
+    zh: "一只狮子，旁边是穿着狮子服的孩子：两个一起吼——吼三次，一次比一次响。旁边的音量表每吼一次就升得更高，最后一次把它震爆了",
+    hi: "एक शेर, और उसके पास शेर की पोशाक में बच्चा: दोनों साथ दहाड़ते हैं – तीन बार, हर बार और ज़ोर से। पास का आवाज़-मीटर हर दहाड़ पर और ऊपर चढ़ता है, और आख़िरी दहाड़ पर फट जाता है",
+    es: "Un león y, a su lado, el niño disfrazado de león: los dos rugen juntos, tres veces, cada vez más fuerte. Un medidor de volumen a su lado sube más con cada rugido, y el último lo hace estallar",
+    ar: "أسد، وبجانبه الطفل في زيّ الأسد: يزأران معًا – ثلاث مرات، وكل مرة أعلى من سابقتها. ومقياس للصوت بجانبهما يرتفع أكثر مع كل زئير، والزئير الأخير يفجّره",
+    ru: "Лев, а рядом ребёнок в костюме льва: оба рычат вместе – три раза, каждый раз громче. Измеритель громкости рядом поднимается выше с каждым рыком, а от последнего лопается",
   });
   return (
     <div ref={scene} className={`lion-scene ${daytime}`} style={rounds}>
@@ -468,6 +686,54 @@ export const Lion = memo(function Lion({ daytime, free, timing }: { daytime: Day
             <Grown>
               <LionHead />
             </Grown>
+          </Piece>
+
+          {/* The loudness meter: its lights climb higher with each roar, and the last one bursts it. */}
+          <Piece area={STUMP_AREA} className="lion-boom-stump">
+            <MeterStump />
+          </Piece>
+          <Piece
+            area={METER_AREA}
+            pivot={{ x: METER_X, y: METER_BODY.y + METER_BODY.height }}
+            className="lion-meter"
+            over={
+              <Piece
+                area={METER_COLUMN}
+                within={METER_AREA}
+                className="lion-meter-level"
+                over={
+                  <Piece area={METER_COLUMN} within={METER_COLUMN} className="lion-meter-lit">
+                    <MeterLit />
+                  </Piece>
+                }
+              />
+            }
+          >
+            <Meter />
+          </Piece>
+          <Piece area={SMOKE_AREA} pivot={{ x: METER_X, y: 330 }} className="lion-boom-smoke">
+            <StumpSmoke />
+          </Piece>
+          <Piece area={FLASH_AREA} className="lion-boom-flash">
+            <BoomFlash />
+          </Piece>
+          <Piece area={CLOUD_AREA} className="lion-boom-cloud">
+            <BoomCloud />
+          </Piece>
+          <Piece area={CAP_AREA} className="lion-boom-cap">
+            <MeterCap />
+          </Piece>
+          <Piece area={SPRING_AREA} className="lion-boom-spring">
+            <BoomSpring />
+          </Piece>
+          <Piece area={boomLightArea(5)} className="lion-boom-light-5">
+            <BoomLight i={5} />
+          </Piece>
+          <Piece area={boomLightArea(8)} className="lion-boom-light-8">
+            <BoomLight i={8} />
+          </Piece>
+          <Piece area={boomLightArea(9)} className="lion-boom-light-9">
+            <BoomLight i={9} />
           </Piece>
         </div>
       </div>
