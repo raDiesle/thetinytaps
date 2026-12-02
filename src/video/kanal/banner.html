@@ -1,0 +1,180 @@
+<!doctype html>
+<!--
+  The YouTube channel's banner (user request, 2 December 2026): 2560 × 1440 as YouTube asks. A phone shows only the
+  middle 1546 × 423 (x 507–2053, y 508–931), a computer the whole width of that band, a television all of it: so the
+  name with Papa Fox on its o and the address stand in the middle band, the fox and the bear family on the hill only
+  beside it, where a computer and a television show them. Words only the site's name and address, which are the same
+  in every language. Render: `src/video/kanal/README.md`.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Fredoka Variable";
+        font-weight: 300 700;
+        src: url("../../../node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2") format("woff2-variations");
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 2560px;
+        height: 1440px;
+        overflow: hidden;
+      }
+
+      .bn {
+        position: relative;
+        width: 2560px;
+        height: 1440px;
+        overflow: hidden;
+        background: linear-gradient(#7cc6f2, #bfe6fb 62%);
+      }
+
+      .bn > * {
+        position: absolute;
+      }
+
+      /* Only while checking: the part every phone shows (`?safe`). */
+      .bn-safe {
+        left: 507px;
+        top: 508px;
+        width: 1546px;
+        height: 423px;
+        outline: 4px dashed #e0245e;
+        display: none;
+      }
+
+      .show-safe .bn-safe {
+        display: block;
+      }
+
+      .bn-sun {
+        left: 2240px;
+        top: 250px;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff3a8 0 45%, #ffe06a 46% 60%, #ffe06a00 61%);
+      }
+
+      .bn-cloud {
+        left: var(--x);
+        top: var(--y);
+        width: 220px;
+        height: 64px;
+        border-radius: 999px;
+        background: #fff;
+        opacity: 0.92;
+        transform: scale(var(--s));
+      }
+
+      .bn-cloud::before {
+        content: "";
+        position: absolute;
+        left: 40px;
+        top: -40px;
+        width: 110px;
+        height: 90px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .bn-hill {
+        left: -1500px;
+        right: -1500px;
+        top: 870px;
+        height: 1400px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at 50% 10%, #9ed27a, #6fb35a 40%);
+      }
+
+      .bn-foxes {
+        left: 60px;
+        top: 686px;
+        width: 450px;
+      }
+
+      .bn-bears {
+        left: 2150px;
+        top: 656px;
+        width: 330px;
+      }
+
+      /* The name as `Logo` sets it in the book (book.css): Georgia bold in ink, the small „to“ in italics and accent. */
+      .bn-name {
+        left: 0;
+        right: 0;
+        top: 610px;
+        text-align: center;
+        font: bold 150px / 1 Georgia, "Times New Roman", serif;
+        color: #3d3045;
+        letter-spacing: 0.01em;
+        text-shadow: 0 0.04em 0 #3d304522;
+        white-space: nowrap;
+      }
+
+      .bn-to {
+        color: #d9715f;
+        font-size: 0.62em;
+        font-style: italic;
+        font-weight: 400;
+      }
+
+      .bn-o {
+        position: relative;
+        display: inline-block;
+      }
+
+      .bn-anchor {
+        position: relative;
+        display: inline-block;
+        width: 0;
+        height: 0;
+      }
+
+      .bn-anchor img {
+        position: absolute;
+        right: -0.065em;
+        bottom: -0.23em;
+        width: 0.943em;
+      }
+
+      .bn-address {
+        left: 0;
+        right: 0;
+        top: 836px;
+        text-align: center;
+        font: 600 58px / 1 "Fredoka Variable", sans-serif;
+        color: #3d3045;
+      }
+
+      .bn-address span {
+        padding: 0.08em 0.5em 0.12em;
+        border-radius: 999px;
+        background: #fffdf4e6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bn">
+      <div class="bn-sun"></div>
+      <div class="bn-cloud" style="--x: 300px; --y: 560px; --s: 0.9"></div>
+      <div class="bn-cloud" style="--x: 2080px; --y: 470px; --s: 0.7"></div>
+      <div class="bn-cloud" style="--x: 640px; --y: 300px; --s: 1.2"></div>
+      <div class="bn-cloud" style="--x: 1700px; --y: 220px; --s: 1"></div>
+      <div class="bn-hill"></div>
+      <img class="bn-foxes" src="../../components/bilder/buch-fuechse.webp" alt="" />
+      <img class="bn-bears" src="../../components/bilder/buch-baeren.webp" alt="" />
+      <div class="bn-name">
+        Little Steps <span class="bn-to">to</span> Gr<span class="bn-o">o<span class="bn-anchor"><img src="../../components/bilder/logo-fuchs-o.webp" alt="" /></span></span>w
+      </div>
+      <div class="bn-address"><span>LittleStepsToGrow.com</span></div>
+      <div class="bn-safe"></div>
+    </div>
+    <script>
+      if (location.search.includes("safe")) document.body.classList.add("show-safe");
+    </script>
+  </body>
+</html>

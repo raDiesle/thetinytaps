@@ -139,6 +139,9 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   at most `TITLE_LIMIT` letters, English, German for a German video), the description from the game's texts for search
   engines in the shelf's language with the game's address. A new video adds its line to `YOUTUBE_VIDEOS`, with
   `forKids` and `song` (a Suno song is to be marked as AI-made on YouTube; research „youtube-rechte“).
+- `kanal/`: the channel's „Kanalanpassung“ (user request, 2 December 2026): profile picture, banner and watermark drawn in
+  HTML from the app's own pictures and rendered by headless Chrome, and name, handle, description in every app language,
+  links and keywords in `channelTexts.ts`, checked against YouTube's limits – its README says where each goes.
 - `frames.tsx`, `sound.ts`, `canvas.ts`: what both share – the 1920 × 1080 canvas fitted to its stage, the live play
   (`LivePlay`), the render handle (`RenderPlay`, `window.__video`), and the notes and noises of their sounds.
   Space or a click on the picture pauses the live play and goes on (user request, 27 November 2026, to look at a moment
