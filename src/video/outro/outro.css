@@ -326,6 +326,11 @@
 
 /* The address, its line, tracks and stamp are the videos' shared words: `src/video/siteWords.css`. Their place on the sheet: */
 
+/* Without „www.“ the o of „.com“ stands further left, under a long line's end (es): room for Papa Fox's ears. */
+.vp-note .vw-line {
+  margin-bottom: 30px;
+}
+
 .vp-note .vw-stamp {
   right: 26px;
   bottom: 20px;

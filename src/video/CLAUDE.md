@@ -30,10 +30,11 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   label), „zimmer“ (the song's own room with toys on its rug, so the book opens into that room tidied) and „himmel“
   (sky, the fox and bear families `buch-fuechse`/`buch-baeren` on a hill, the address on a white band, „himmel-wolke“
   on a cloud or „himmel-schrift“ in the title's white letters). **„himmel-wolke“ is every intro's cover**
-  (`DEFAULT_COVER`, user decision, 2 December 2026), the Aufräumlied video's too; the others stay to compare. Its
-  sky's four clouds drift very slightly while the cover stands – a few px a second sideways at speeds of their own and a
-  slow bob, by `cloudDrift` of the second, never a CSS animation – in sky the words leave free, so none passes behind a
-  word (`SKY_CLOUDS`; user request, 2 December 2026: the intro a little livelier). The
+  (`DEFAULT_COVER`, user decision, 2 December 2026), the Aufräumlied video's too; the others stay to compare.
+  **Until the cover opens everything stands in its place from the very first frame** (user feedback, 2 December 2026):
+  no fade in from paper – the video's first frame, the one YouTube shows before it plays, is the book, never white –,
+  no camera coming closer (the book seemed to grow oddly) and no drifting clouds (`SKY_CLOUDS` stand still); only the
+  paw tracks and the „Kostenlos“ stamp move (`timeline.test.ts`). The
   coloured covers show the address without „www.“ (`SiteAddress short`), „.com“ then in the name's own ink (two inks
   in the short address looked odd), on paper always wider than the address and its tracks – a band narrower than the
   address left its letters standing out over its ends (user feedback, 2 December 2026) – and the stamp under „.com“,
@@ -58,9 +59,10 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   pushpin or a strip of washi tape (`TAPED`: a board pinned by hand mixes both), on cork lit a little brighter in its
   middle, and in the middle a sheet torn from a spiral pad (its holes along the top, faintly squared, taped across its
   top corners) with one line of what the site holds, „Alltagshelfer & Lernspiele“ (`boardLine`, the shelf's two groups,
-  between two short orange strokes), and under it the address „www.LittleStepsToGrow.com“ in the app's rounded letters
+  between two short orange strokes), and under it the address „LittleStepsToGrow.com“ in the app's rounded letters
   – **in one calm ink, never a red letter in it** (user feedback, 1 December 2026: the red capitals looked like a
-  spelling mistake): the capitals alone tell the words apart, the name dark, „www.“ and „.com“ softer, on a pale round
+  spelling mistake): the capitals alone tell the words apart, **set as on the intro's cover** – without „www.“, „.com“
+  in the name's own dark ink, never paler (`SiteAddress short`; user feedback, 2 December 2026) –, on a pale round
   band of highlighter like a crayon stroke (`SiteAddress`, `siteWords.css`; `pinboard.test.ts`) –, Papa Fox and his child sitting on the o of „.com“ as on the title's o (`FOX_O` from `Logo`) – **all
   of it there from the first frame** (user requests, 27 and 28 November 2026: pinned one after another it took too long,
   and the sheet came too late; the site's name over the address was taken out, the sheet made no taller than its
@@ -70,7 +72,7 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   right corner (same request). **Only two things move** (same day: fewer animations, then the paws asked back): right
   at the start a short stretch of paw tracks walks in under the address quickly, one print after another – few and big,
   the grown-up's long steps above the child's short ones, each foot set apart and turned a little, **only under
-  „www.Little“ and fading out there, never the whole width** (`PAW_PRINTS`, `TRACK_REACH`, `pawStrength`, `pawShown`;
+  „Little“ and fading out there, never the whole width** (`PAW_PRINTS`, `TRACK_REACH`, `pawStrength`, `pawShown`;
   84 tiny prints in one thin band were hardly seen, and tracks along the whole address made the sheet too full, also
   walking in) – with a soft patter and a warm chord as the last is there,
   then the stamp comes down with a thud (`stampPose`), and the board stands still for over six seconds

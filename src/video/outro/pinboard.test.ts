@@ -47,7 +47,8 @@ test("only the tracks and the stamp move: the sheet and the address's mark are t
   // The scene draws photos and sheet flat and pinned at every second, and the mark whole.
   const scene = read(join(import.meta.dir, "PinboardScene.tsx"));
   expect(scene).toContain('className="vp-note" style={pressedStyle(NOTE, NOTE.width, NOTE.height, FLAT)}');
-  expect(scene).toContain("<SiteAddress t={t} />");
+  // The address as on the intro's cover: without „www.“, „.com“ in the name's own ink (user feedback, 2 December 2026).
+  expect(scene).toContain("<SiteAddress t={t} short />");
   expect(read(join(import.meta.dir, "../SiteWords.tsx"))).toContain('<span className="vw-mark">');
   expect(Object.keys(PINBOARD_BEATS).sort()).toEqual(["paws", "stamp"]);
   expect(read(join(import.meta.dir, "outro.css"))).not.toContain("var(--mark)");

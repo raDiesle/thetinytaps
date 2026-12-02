@@ -96,7 +96,7 @@ export function PinboardScene({ t, language }: { t: number; language: SeoLanguag
       <div className="vp-note" style={pressedStyle(NOTE, NOTE.width, NOTE.height, FLAT)}>
         <div className="vp-note-holes" />
         <SiteLine language={language} size={28} />
-        <SiteAddress t={t} />
+        <SiteAddress t={t} short />
         <FreeStamp t={t} language={language} />
         <Tape color={TAPE_COLORS[0]} turn={-38} at="left" />
         <Tape color={TAPE_COLORS[1]} turn={36} at="right" />
