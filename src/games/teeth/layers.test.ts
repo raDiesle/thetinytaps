@@ -225,6 +225,24 @@ test("a brushed monster dissolves in every direction", () => {
   for (const d of MONSTER_DUST) expect(Math.hypot(d.dx, d.dy)).toBeGreaterThanOrEqual(28);
 });
 
+// The goo a brushed monster was stuck with goes in the same moment as the monster (user feedback, December 2026: it
+// melted by an animation of its own, after the body, and stayed long after the monster was gone): goo and body lie in
+// one layer that fades as one, gone before the body's dissolve ends, and the goo has no animation of its own.
+test("a brushed monster's goo goes with it", () => {
+  expect(mouth).toMatch(/<div className="monster-stuck">\s*<div className="monster-goo">[\s\S]*?<div className="sprite-body">/);
+  const stuck = css.match(/\.monster-sprite\.gone \.monster-stuck \{[^}]*\}/)?.[0] ?? "";
+  const body = css.match(/\.monster-sprite\.gone \.sprite-body \{[^}]*\}/)?.[0] ?? "";
+  const seconds = (rule: string) => Number(rule.match(/animation: [\w-]+ ([\d.]+)s/)?.[1]);
+  expect(stuck).toContain("teeth-monster-goo-melt");
+  expect(seconds(stuck)).toBeLessThanOrEqual(seconds(body));
+  expect(css).not.toMatch(/\.monster-goo \{[^}]*animation/);
+  expect(css).not.toMatch(/\.gone \.monster-goo/);
+  // Its opacity reaches 0 by 70% at the latest.
+  const melt = css.match(/@keyframes teeth-monster-goo-melt \{[\s\S]*?\n\}/)?.[0] ?? "";
+  const zero = melt.match(/(\d+)%,?\s*(to )?\{[^}]*opacity: 0;/);
+  expect(Number(zero?.[1])).toBeLessThanOrEqual(70);
+});
+
 // Along the upright bar the brush lies across the steps, its head pointing from the side at the step running now
 // (user request, November 2026): turned head down (90°) it hid the groove.
 test("the riding brush points across the upright bar", () => {

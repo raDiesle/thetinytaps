@@ -130,5 +130,9 @@ test("while brushing only the step's own monsters show", () => {
 test("a monster grows in and shrinks away by its sprite's layer", () => {
   expect(css).toMatch(/\.monster-arrive\.grows \{[^}]*animation: teeth-monster-grow/);
   expect(css).toMatch(/\.monster-arrive\.leaves \{[^}]*animation: teeth-monster-leave/);
+  // Shrinking away takes one beat, as long as `LEAVE_MS` (user feedback, December 2026: two beats were too slow).
+  const leave = Number(css.match(/\.monster-arrive\.leaves \{[^}]*animation: teeth-monster-leave ([\d.]+)s/)?.[1]);
+  expect(Math.round(leave * 1000)).toBe(Math.round(LEAVE_MS));
+  expect(LEAVE_MS).toBeLessThanOrEqual(60000 / 112 + 1);
   expect(mouth).toMatch(/className=\{`monster-arrive/);
 });

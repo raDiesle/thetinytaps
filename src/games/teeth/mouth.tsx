@@ -1195,10 +1195,13 @@ const PlacedMonster = memo(function PlacedMonster({
           className={`monster-arrive${arrive && ` ${arrive}`}`}
           style={arrive === "leaves" ? ({ "--away-x": `${round(-x * AWAY)}px`, "--away-y": `${round(-y * AWAY)}px` } as CSSProperties) : undefined}
         >
-          {/* Stuck to the tooth, the sticky sugar stays still while the body wobbles over it. */}
-          <div className="monster-goo">{goo}</div>
-          <div className="sprite-body">
-            <svg viewBox={spriteBox(MONSTER_REACH)}>{drawn}</svg>
+          {/* Stuck to the tooth, the sticky sugar stays still while the body wobbles over it. Both lie in one layer
+              that fades as the monster is brushed away, so the goo goes in the same moment as its monster. */}
+          <div className="monster-stuck">
+            <div className="monster-goo">{goo}</div>
+            <div className="sprite-body">
+              <svg viewBox={spriteBox(MONSTER_REACH)}>{drawn}</svg>
+            </div>
           </div>
         </div>
         {gone && <MonsterDust color={color} />}
