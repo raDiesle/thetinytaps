@@ -215,14 +215,16 @@ test("the monsters are stuck to the tooth with their whole body", () => {
 test("a brushed monster dissolves in every direction", () => {
   const dissolve = css.match(/@keyframes teeth-monster-dissolve \{[\s\S]*?\n\}/)?.[0] ?? "";
   expect(dissolve).not.toMatch(/translate/);
-  expect(dissolve).toMatch(/scale\(1\.\d+\)\s*;\s*filter: blur\(6px\)/);
+  expect(dissolve).toMatch(/scale\(\d\.\d+\)\s*;\s*filter: blur\(6px\)/);
+  // It grows to twice its size, so the dissolve is seen round the brush (user request, December 2026: a little bigger).
+  expect(Number(dissolve.match(/to \{\s*transform: scale\(([\d.]+)\)/)?.[1])).toBeGreaterThanOrEqual(2);
   const up = MONSTER_DUST.filter((d) => d.dy < -10).length;
   const down = MONSTER_DUST.filter((d) => d.dy > 10).length;
   const left = MONSTER_DUST.filter((d) => d.dx < -10).length;
   const right = MONSTER_DUST.filter((d) => d.dx > 10).length;
   for (const n of [up, down, left, right]) expect(n).toBeGreaterThanOrEqual(MONSTER_DUST.length / 4);
   // Each flies past the body's edge, so it is seen beside the brush.
-  for (const d of MONSTER_DUST) expect(Math.hypot(d.dx, d.dy)).toBeGreaterThanOrEqual(28);
+  for (const d of MONSTER_DUST) expect(Math.hypot(d.dx, d.dy)).toBeGreaterThanOrEqual(42);
 });
 
 // Along the upright bar the brush lies across the steps, its head pointing from the side at the step running now

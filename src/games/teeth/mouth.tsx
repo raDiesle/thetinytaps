@@ -1236,14 +1236,14 @@ export const MONSTER_DUST = Array.from({ length: 20 }, (_, i) => {
   const angle = i * 2.39996;
   const r = Math.sqrt((i + 0.5) / 20);
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  const out = 30 + (i % 4) * 6;
+  const out = 44 + (i % 4) * 8;
   return {
     sx: Math.round(19 * r * cos),
     sy: Math.round(17 * r * sin),
     dx: Math.round(out * cos),
     dy: Math.round(out * sin),
     delay: Math.round((0.1 + (1 - r) * 0.5) * 100) / 100,
-    size: 6 + (i % 3) * 2.5,
+    size: 8 + (i % 3) * 3,
     foam: i % 3 === 1,
   };
 });

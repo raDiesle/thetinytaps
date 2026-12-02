@@ -113,7 +113,9 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   dissolves in every direction, never only upwards (user request, December 2026: upwards it went mostly under the brush
   and was hardly seen): the body swells evenly round its middle as it blurs and fades, the grains fly straight out from
   the middle past its edge – up, down and to both sides alike (`MONSTER_DUST`) – and its sticky sugar melts away after
-  it (`teeth-monster-goo-melt`). `layers.test.ts` checks.
+  it (`teeth-monster-goo-melt`). It is big enough to be seen round the brush (user request, December 2026: a little
+  bigger): the body swells to about twice its size, the grains fly out 44–68 % of the sprite from its middle – never
+  back to the smaller 1.6× and 30–48 %. `layers.test.ts` checks.
 - A monster the brush reaches dissolves at once, never squeezed flat under the brush first (user request, December
   2026: the squeeze, stretched past the head's edges to show the brush had caught it, did not always fit the brush and
   was taken out completely – never bring back a squeeze, squash or bulge under the brush). It dissolves the moment the
