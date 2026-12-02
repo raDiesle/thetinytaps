@@ -2,17 +2,18 @@ import { memo, useMemo, type CSSProperties } from "react";
 import { type Frame, keyframes } from "./keyframes";
 import { Draw, Layer, LeftGlow, STAGE_H, STAGE_W } from "./scenes";
 import { PLACE_IDS, type PlaceId, painted } from "./tidyPainted";
-import { FLOOR_BLOCK, REST_BLOCK, SONG_BLOCKS, type SongTimeline, type SongVersion, UNDER_BED_BLOCK } from "./tidySong";
+import { FLOOR_BLOCK, REST_BLOCK, SONG_BLOCKS, type SongTimeline, type SongVersion } from "./tidySong";
 
 // The Tidy-Up Song's picture (H-135 with H-119, 30 November 2026): a children's room painted by Gemini, its five places
 // along the wall – the toy box, the basket, the doll's bed, the toy garage and the shelf – and twenty toys lying about
 // on the floor in front of them. The song tidies it place by place, one block a minute: its chorus lights the place
 // whose turn it is, in its verse and break the place's toys hop into it one after the other in a high arc (the next one
-// wiggling once a second while it waits), and on the block's last bars the box's lid shuts and the doll's bed's blanket
-// is pulled up. The ten calm minutes take two blocks a place, with a rest halfway where only the light breathes. The
-// verse peeking under the bed brings a toy out from under the doll's bed, the verse of the floor peeking through lays
-// light on the free rug, and the count from five to one lights the places one by one. Every painted part is a cut-out
-// of its own on a layer of its own, moved only by transform and opacity on keyframes written for the run.
+// wiggling once a second while it waits), and on the block's last bars the box's lid shuts. The cuddly toys sit whole on
+// the doll's bed, with no blanket over them (user feedback, 2 December 2026: half of them cut off by the blanket and the
+// bed's front made no sense). The ten calm minutes take two blocks a place, with a rest halfway where only the light
+// breathes. The verse of the floor peeking through lays light on the free rug, and the count from five to one lights the
+// places one by one. Every painted part is a cut-out of its own on a layer of its own, moved only by transform and
+// opacity on keyframes written for the run.
 
 /** A toy's size lying on the floor (its layer is TOY × TOY, its bottom on the floor). */
 export const ROOM_TOY = 96;
@@ -24,7 +25,20 @@ interface Slot {
   scale: number;
 }
 
-/** A place: its middle and size standing on the floor at `bottom`, where its front starts covering what is in it (`front`, none at 0), and its four slots. */
+/** An opening seen from a little above, an ellipse in stage units: its middle and its two radii. */
+interface Opening {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+}
+
+/**
+ * A place: its middle and size standing on the floor at `bottom`, where its front starts covering what is in it
+ * (`front`, none at 0), and its four slots. A place with a round opening (the basket) has its front start at the
+ * opening's middle and leaves the opening's near half open (`hole`), so what is in it shows only inside the dark oval,
+ * never over the woven rim in front of it.
+ */
 export interface Place {
   id: PlaceId;
   x: number;
@@ -32,6 +46,7 @@ export interface Place {
   h: number;
   bottom: number;
   front: number;
+  hole?: Opening;
   slots: Slot[];
 }
 
@@ -43,9 +58,22 @@ const slots = (xs: number[], y: number | number[], scale: number): Slot[] => xs.
 /** The five places, side by side along the wall (stage x 270–1330, so a 4:3 tablet with the bar shows all of them). */
 export const PLACES: Place[] = [
   { id: "box", x: 379, w: 232, h: 140, bottom: 612, front: 504, slots: slots([318, 359, 400, 442], 538, 0.62) },
-  { id: "basket", x: 598, w: 180, h: 150, bottom: 612, front: 512, slots: slots([549, 583, 617, 651], [540, 530, 540, 530], 0.58) },
-  { id: "bed", x: 813, w: 224, h: 163, bottom: 612, front: 520, slots: slots([748, 793, 838, 882], 548, 0.66) },
-  { id: "garage", x: 1035, w: 188, h: 220, bottom: 612, front: 0, slots: slots([990, 1076, 990, 1076], [497, 497, 604, 604], 0.62) },
+  // The basket's dark oval, measured in its picture, lies at y 472–505: the balls sink in deep enough that their tops
+  // stay inside it.
+  {
+    id: "basket",
+    x: 598,
+    w: 180,
+    h: 150,
+    bottom: 612,
+    front: 488,
+    hole: { x: 598, y: 488, rx: 72, ry: 15 },
+    slots: slots([556, 584, 614, 644], [526, 522, 522, 526], 0.5),
+  },
+  // The cuddly toys sit whole on the mattress, between the pillow and the footboard (its top's front edge at y 532).
+  { id: "bed", x: 813, w: 224, h: 163, bottom: 612, front: 0, slots: slots([748, 782, 816, 848], 528, 0.5) },
+  // The cars stand on the garage's two floors, between each floor's back and front edge (517 above, 594 below).
+  { id: "garage", x: 1035, w: 188, h: 220, bottom: 612, front: 0, slots: slots([990, 1076, 990, 1076], [517, 517, 594, 594], 0.62) },
   { id: "shelf", x: 1241, w: 196, h: 360, bottom: 612, front: 0, slots: slots([1201, 1280, 1201, 1280], [377, 377, 496, 496], 0.78) },
 ];
 
@@ -64,17 +92,10 @@ const SPOT_OF: number[][] = [
   [7, 10, 15, 4],
 ];
 
-/** Where the toy hiding under the doll's bed lies: half under its frilled valance, half peeking out. */
-const UNDER_BED = { x: 712, y: 606, tilt: 0 };
-/** Where it comes out to, in front of the bed, when the verse peeks under the bed. */
-const OUT_FROM_BED = { x: 666, y: 690 };
-
 /** How long a toy's hop takes at most, in ms; a short run's toys hop quicker. */
 const HOP_MS = 1300;
-/** How long the lid or the blanket takes to close, in ms, on the block's last bars. */
+/** How long the lid takes to close, in ms, on the block's last bars (every place's last toy lands that early). */
 const CLOSE_MS = 1100;
-/** How long the toy under the bed takes to come out. */
-const PEEK_MS = 1400;
 
 /** One toy of a run: where it lies, where it goes and when. */
 export interface RoomToy {
@@ -88,8 +109,6 @@ export interface RoomToy {
   land: number;
   /** From when it is the next one and wiggles, once a second, until its hop. */
   waitFrom: number;
-  /** The toy under the bed: when it comes out from there, before its hop. */
-  peek?: number;
 }
 
 /** A place's moments in a run: lit in its first chorus, its toys in, closed, all in ms. */
@@ -98,7 +117,7 @@ export interface PlaceTimes {
   lit: number;
   /** Its blocks' verses begin (its light stays on until it is done). */
   blocks: number[];
-  /** Its last toy is in, and the lid or blanket closes until `done`. */
+  /** Its last toy is in, and the box's lid closes until `done`. */
   last: number;
   done: number;
 }
@@ -140,17 +159,7 @@ export function roomPlan(version: SongVersion, timeline: SongTimeline): RoomPlan
         const land = block.verse + ((k + 1) * span) / count;
         const hop = land - Math.min(HOP_MS, (span / count) * 0.6);
         const t = first + k;
-        const underBed = place.id === "bed" && t === 0 && b === UNDER_BED_BLOCK[version];
-        toys.push({
-          place: place.id,
-          n: t,
-          from: underBed ? UNDER_BED : FLOOR_SPOTS[SPOT_OF[p][t]],
-          slot: place.slots[t],
-          hop,
-          land,
-          waitFrom: previous,
-          peek: underBed ? block.verse : undefined,
-        });
+        toys.push({ place: place.id, n: t, from: FLOOR_SPOTS[SPOT_OF[p][t]], slot: place.slots[t], hop, land, waitFrom: previous });
         previous = land;
       }
     });
@@ -189,20 +198,16 @@ function inOrder<T extends { at: number }>(frames: T[]): T[] {
     .map(({ f }) => f);
 }
 
-/** The keyframes of the run: each toy's way, each place's light, the lid, the blanket and the light on the free floor. */
+/** The keyframes of the run: each toy's way, each place's light, the lid and the light on the free floor. */
 function RoomKeyframes({ plan, total }: { plan: RoomPlan; total: number }) {
   const rules: string[] = [];
   plan.toys.forEach((toy, k) => {
     const start = `translate(0%, 0%) rotate(${toy.from.tilt}deg) scale(1)`;
-    const frames: Frame[] = [{ at: 0, transform: start }];
-    let at = toy.from;
-    if (toy.peek !== undefined) {
-      // Out from under the bed, sliding forwards, before its hop.
-      const out = Math.min(toy.peek + PEEK_MS, toy.hop - 100);
-      const moved = `translate(${(((OUT_FROM_BED.x - toy.from.x) / ROOM_TOY) * 100).toFixed(2)}%, ${(((OUT_FROM_BED.y - toy.from.y) / ROOM_TOY) * 100).toFixed(2)}%) rotate(0deg) scale(1)`;
-      frames.push({ at: toy.peek, transform: start }, { at: out, transform: moved }, { at: toy.hop, transform: moved });
-      at = { ...OUT_FROM_BED, tilt: 0 };
-    } else frames.push({ at: toy.hop, transform: start });
+    const frames: Frame[] = [
+      { at: 0, transform: start },
+      { at: toy.hop, transform: start },
+    ];
+    const at = toy.from;
     // A high arc: up to above both ends, then down into its slot.
     const peakY = Math.min(at.y, toy.slot.y) - 200;
     const midX = (at.x + toy.slot.x) / 2;
@@ -255,21 +260,6 @@ function RoomKeyframes({ plan, total }: { plan: RoomPlan; total: number }) {
       { at: total, transform: "scaleY(1)" },
     ]),
   );
-  const bed = plan.places[PLACE_IDS.indexOf("bed")];
-  rules.push(
-    keyframes("tm-room-blanket", total, [
-      { at: 0, transform: "translateY(70%) scaleY(0.2)" },
-      { at: bed.last, transform: "translateY(70%) scaleY(0.2)", ease: "ease-out" },
-      { at: bed.done, transform: "translateY(0%) scaleY(1)" },
-      { at: total, transform: "translateY(0%) scaleY(1)" },
-    ]),
-    fades("tm-room-blanket-in", total, [
-      { at: 0, opacity: 0 },
-      { at: bed.last, opacity: 0 },
-      { at: bed.last + 200, opacity: 1 },
-      { at: total, opacity: 1 },
-    ]),
-  );
   return <style>{rules.join("\n")}</style>;
 }
 
@@ -317,9 +307,20 @@ const Places = memo(function Places({ calm }: { calm: boolean }) {
 
 /**
  * The places' fronts, over the toys in them: the same picture again, seen only from `front` down through a window
- * (overflow hidden, still – never a clip path, which drops out while the page turns), so a toy sits in the box, the
- * basket or the bed, and the one under the bed hides behind its valance; drawn once.
+ * (overflow hidden, still – never a clip path, which drops out while the page turns), so a toy sits in the box or the
+ * basket; drawn once. A round opening (`hole`) is left open by a still mask, so the basket's balls show inside its dark
+ * oval and its woven rim curves over them – a straight cut showed them over the rim's front.
  */
+/** A mask leaving a place's round opening open in its front's window (`seen` high from `front` down), or none. */
+function holeMask(place: Place, seen: number): CSSProperties | undefined {
+  const hole = place.hole;
+  if (!hole) return undefined;
+  const left = place.x - place.w / 2;
+  const pct = (v: number) => `${v.toFixed(2)}%`;
+  const mask = `radial-gradient(ellipse ${pct((hole.rx / place.w) * 100)} ${pct((hole.ry / seen) * 100)} at ${pct(((hole.x - left) / place.w) * 100)} ${pct(((hole.y - place.front) / seen) * 100)}, transparent 97%, #000 100%)`;
+  return { maskImage: mask, WebkitMaskImage: mask };
+}
+
 const Fronts = memo(function Fronts() {
   return (
     <>
@@ -327,7 +328,7 @@ const Fronts = memo(function Fronts() {
         const top = place.bottom - place.h;
         const seen = place.bottom - place.front;
         return (
-          <Layer key={place.id} x={place.x - place.w / 2} y={place.front} w={place.w} h={seen} className="tm-room-front">
+          <Layer key={place.id} x={place.x - place.w / 2} y={place.front} w={place.w} h={seen} className="tm-room-front" style={holeMask(place, seen)}>
             <div style={{ top: `${(-(place.front - top) / seen) * 100}%`, height: `${(place.h / seen) * 100}%` }}>
               <PlaceArt place={place} />
             </div>
@@ -380,35 +381,23 @@ const Toys = memo(function Toys({ plan, glow }: { plan: RoomPlan; glow: number }
   );
 });
 
-/** A cover closing over a place on its last bars: the box's lid, the doll's bed's blanket. */
+/** The cover closing over a place on its last bars: the box's lid. */
 function Cover({ name }: { name: string }) {
   return <img src={painted(name)} alt="" draggable={false} />;
 }
 
 /**
  * The box's lid, hinged at its back edge: open it stands up behind the toys (flipped up about its top edge), and once the
- * box's last toy is in it swings over and lies on the box, covering what pokes out over the rim; the bed's blanket,
- * pulled up then.
+ * box's last toy is in it swings over and lies on the box, covering what pokes out over the rim.
  */
 const Covers = memo(function Covers() {
   const box = PLACES[0];
-  const bed = PLACES[2];
   // The painted lid squashed a little to the height a plank lying on the box shows at a small child's eye height.
   const lid = { w: box.w + 10, h: 64 };
-  const blanket = { w: bed.w - 56, h: 66 };
   return (
-    <>
-      <Layer x={box.x - lid.w / 2} y={box.bottom - box.h} w={lid.w} h={lid.h} className="tm-room-lid" style={{ "--tm-anim": "tm-room-lid" } as CSSProperties}>
-        <Cover name="deckel" />
-      </Layer>
-      <Layer x={bed.x - blanket.w / 2} y={bed.front - 26} w={blanket.w} h={blanket.h} className="tm-room-blanket">
-        <div className="tm-room-blanket-in" style={{ "--tm-anim": "tm-room-blanket-in" } as CSSProperties}>
-          <div className="tm-room-blanket-pull" style={{ "--tm-anim": "tm-room-blanket" } as CSSProperties}>
-            <Cover name="bettdecke" />
-          </div>
-        </div>
-      </Layer>
-    </>
+    <Layer x={box.x - lid.w / 2} y={box.bottom - box.h} w={lid.w} h={lid.h} className="tm-room-lid" style={{ "--tm-anim": "tm-room-lid" } as CSSProperties}>
+      <Cover name="deckel" />
+    </Layer>
   );
 });
 

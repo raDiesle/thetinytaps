@@ -3650,13 +3650,12 @@
 
 /* The Tidy-Up Song (H-119 with H-135, tidyRoom.tsx): a painted children's room tidied place by place along the song.
    Every moving part is a layer on keyframes written for the run (`RoomKeyframes`): the toys hop (`.tm-hop`, the next
-   one wiggling a second at a time), each place's warm light and the light on the free floor fade, the box's lid shuts
-   and the doll's bed's blanket is pulled up. At the end each stands where it landed. */
+   one wiggling a second at a time), each place's warm light and the light on the free floor fade and the box's lid
+   shuts. At the end each stands where it landed. */
 .tm-room-place > img,
 .tm-room-front img,
 .tm-room-toy img,
-.tm-room-lid > img,
-.tm-room-blanket img {
+.tm-room-lid > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -3692,8 +3691,7 @@
 
 /* The light of the place whose turn it is, and the light on the floor as it comes free. */
 .tm-room-light,
-.tm-room-floor,
-.tm-room-blanket-in {
+.tm-room-floor {
   will-change: opacity;
   animation: var(--tm-anim) var(--tm-ms) linear both;
 }
@@ -3708,38 +3706,16 @@
   background: radial-gradient(closest-side, rgb(255 244 200 / 0.75), rgb(255 230 160 / 0.3) 65%, transparent);
 }
 
-/* The box's lid, hinged at its left end; the blanket, pulled up from the bed's foot. */
-.tm-room-lid,
-.tm-room-blanket-pull {
+/* The box's lid, hinged at its back edge. */
+.tm-room-lid {
   will-change: transform;
   animation: var(--tm-anim) var(--tm-ms) linear both;
-}
-
-.tm-room-lid {
   transform-origin: 50% 0%;
-}
-
-.tm-room-blanket-in,
-.tm-room-blanket-pull {
-  position: absolute;
-  inset: 0;
-}
-
-.tm-room-blanket-pull {
-  transform-origin: 50% 100%;
-}
-
-.tm-room-blanket-pull > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .tm-done .tm-room-light,
 .tm-done .tm-room-floor,
-.tm-done .tm-room-blanket-in,
-.tm-done .tm-room-lid,
-.tm-done .tm-room-blanket-pull {
+.tm-done .tm-room-lid {
   animation: none;
 }
 
@@ -3747,12 +3723,10 @@
   opacity: 0.35;
 }
 
-.tm-done .tm-room-floor,
-.tm-done .tm-room-blanket-in {
+.tm-done .tm-room-floor {
   opacity: 1;
 }
 
-.tm-done .tm-room-lid,
-.tm-done .tm-room-blanket-pull {
+.tm-done .tm-room-lid {
   transform: none;
 }

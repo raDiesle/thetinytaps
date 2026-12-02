@@ -14,11 +14,10 @@ export const painted = (name: string): string => paintedFiles[`${name}.webp`] ??
 /** Whether a painted part is there. */
 export const hasPainted = (name: string): boolean => `${name}.webp` in paintedFiles;
 
-/** The painted parts the picture needs, by file name (`bilder/aufraeumlied/<name>.webp`): the room, the places, the lid, the blanket and the toys. */
+/** The painted parts the picture needs, by file name (`bilder/aufraeumlied/<name>.webp`): the room, the places, the lid and the toys. */
 export const PAINTED_PARTS: string[] = [
   "zimmer",
   ...PLACE_IDS.map((id) => `platz-${id}`),
   "deckel",
-  "bettdecke",
   ...PLACE_IDS.flatMap((id) => [0, 1, 2, 3].map((n) => `spielzeug-${id}-${n}`)),
 ];
