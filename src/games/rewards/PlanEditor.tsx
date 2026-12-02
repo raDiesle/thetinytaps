@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Choice, SettingsGroup, Toggle } from "@/components/SettingControls";
 import { useT } from "@/lib/language";
 import { newId, weekday } from "./board";
-import { ACTIVITIES, DAY_NAMES, NOW_WAYS, SLOTS, STEP_BY_ID, TASKS } from "./catalog";
+import { ACTIVITIES, DAY_NAMES, SLOTS, STEP_BY_ID, TASKS } from "./catalog";
 import { ItemPic } from "./pictures";
 import { RITUALS } from "./rituals";
 import { joinLastPart, type Plan, type PlanStep, stepFromCatalog, stepLimit, stepsOn, withSame, withSteps } from "./plan";
@@ -53,36 +53,6 @@ export function PlanEditor({
 
   return (
     <section className="settings rw-editor pl-editor">
-      {plan.view === "day" && (
-        <SettingsGroup
-          title={t({
-            de: "Was wandert?",
-            en: "What moves along?",
-            zh: "移动的是什么？",
-            hi: "क्या आगे बढ़ता है?",
-            es: "¿Qué se mueve?",
-            ar: "ما الذي يتحرّك؟",
-            ru: "Что передвигается?",
-          })}
-        >
-          <Choice
-            label={t({
-              de: "Was wandert?",
-              en: "What moves along?",
-              zh: "移动的是什么？",
-              hi: "क्या आगे बढ़ता है?",
-              es: "¿Qué se mueve?",
-              ar: "ما الذي يتحرّك؟",
-              ru: "Что передвигается?",
-            })}
-            value={plan.nowField ? "field" : "marker"}
-            onChange={(value) => onChange({ ...plan, nowField: value === "field" })}
-            options={NOW_WAYS.map((way) => ({ value: way.field ? "field" : "marker", label: `${way.emoji} ${t(way.label)}` }))}
-          />
-          <p className="setting-note">{t((NOW_WAYS.find((way) => way.field === !!plan.nowField) ?? NOW_WAYS[0]).note)}</p>
-        </SettingsGroup>
-      )}
-
       {/* A Countdown has one card, its big day, chosen with its date by a tap on the sheet. */}
       {plan.view !== "countdown" && (
         <SettingsGroup title={t({ de: "Schritte", en: "Steps", zh: "步骤", hi: "कदम", es: "Pasos", ar: "الخطوات", ru: "Шаги" })}>

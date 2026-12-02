@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { type Localized, useT } from "@/lib/language";
+import { type Localized, type Texts, useT } from "@/lib/language";
 
 // Parts the page and the wizard share, for the Belohnungstafel and the Tagesplan alike.
 
@@ -42,12 +42,101 @@ export function useComputer() {
   return computer;
 }
 
-/** A button on top that opens (or, on a computer, scrolls to) a panel for grown-ups. */
+/** A button on top that opens a panel for grown-ups in place of the chart (the Rückblick, the Urkunde). */
 export function PanelButton({ open, onClick, emoji, label }: { open: boolean; onClick: () => void; emoji: string; label: string }) {
   return (
-    <button type="button" className="panel-button" aria-expanded={open} onClick={onClick}>
+    <button type="button" className="rw-panel-button" aria-pressed={open} onClick={onClick}>
       <span aria-hidden>{emoji}</span> {label}
     </button>
+  );
+}
+
+/**
+ * The page's three modes (user request, 2 December 2026): the chart used on the device, changed on the sheet, or made
+ * ready for paper. One of them is always on; the rest of the page follows it.
+ */
+export type PageMode = "screen" | "edit" | "print";
+
+/** „Bearbeiten“: the mode that turns the chart itself into the editor (`ChartEditor`). */
+export const DESIGN: Localized = { de: "Bearbeiten", en: "Edit", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
+
+/** „Am Bildschirm“: the chart in use on the device, where the child taps its stars and cards. */
+export const ON_SCREEN: Texts = {
+  en: "On screen",
+  de: "Am Bildschirm",
+  zh: "在屏幕上用",
+  hi: "स्क्रीन पर",
+  es: "En pantalla",
+  ar: "على الشاشة",
+  ru: "На экране",
+};
+
+/** Each mode with its sign, its name and a few words on what it is for, so it is plain which one is on. */
+export const PAGE_MODES: { id: PageMode; emoji: string; label: Texts; hint: Texts }[] = [
+  {
+    id: "screen",
+    emoji: "👆",
+    label: ON_SCREEN,
+    hint: {
+      en: "Your child taps on the device",
+      de: "Das Kind tippt am Gerät",
+      zh: "孩子在设备上点",
+      hi: "बच्चा डिवाइस पर छूता है",
+      es: "Se toca en el dispositivo",
+      ar: "يلمس الطفل الشاشة",
+      ru: "Ребёнок нажимает на экране",
+    },
+  },
+  {
+    id: "edit",
+    emoji: "✏️",
+    label: DESIGN,
+    hint: {
+      en: "Change it right on the chart",
+      de: "Direkt auf der Tafel ändern",
+      zh: "直接在表上修改",
+      hi: "चार्ट पर ही बदलें",
+      es: "Se cambia sobre la tabla",
+      ar: "التعديل على اللوحة مباشرة",
+      ru: "Меняется прямо на таблице",
+    },
+  },
+  {
+    id: "print",
+    emoji: "🖨️",
+    label: PRINT,
+    hint: {
+      en: "On paper, as photos or a poster",
+      de: "Auf Papier, als Foto oder Poster",
+      zh: "打印在纸上、照片或海报上",
+      hi: "कागज़, फ़ोटो या पोस्टर पर",
+      es: "En papel, foto o póster",
+      ar: "على ورق أو صورة أو ملصق",
+      ru: "На бумаге, фото или постере",
+    },
+  },
+];
+
+/**
+ * The three modes as one row of joined tabs, the one on filled and pressed in (user request, 2 December 2026: buttons
+ * with a ▾ didn't say which mode was on).
+ */
+export function ModeSwitch({ mode, onMode }: { mode: PageMode; onMode: (mode: PageMode) => void }) {
+  const t = useT();
+  return (
+    <div className="rw-modes" role="group" aria-label={t({ en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" })}>
+      {PAGE_MODES.map((m) => (
+        <button key={m.id} type="button" className="rw-mode" aria-pressed={mode === m.id} title={t(m.hint)} onClick={() => onMode(m.id)}>
+          <span className="rw-mode-emoji" aria-hidden>
+            {m.emoji}
+          </span>
+          <span className="rw-mode-text">
+            <span className="rw-mode-label">{t(m.label)}</span>
+            <span className="rw-mode-hint">{t(m.hint)}</span>
+          </span>
+        </button>
+      ))}
+    </div>
   );
 }
 

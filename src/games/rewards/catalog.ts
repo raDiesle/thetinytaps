@@ -1,4 +1,4 @@
-import type { Localized } from "@/lib/language";
+import type { EnglishFirst, Localized } from "@/lib/language";
 import { RITUALS } from "./rituals";
 
 // What grown-ups pick from when they make a board: tasks, rewards, the mark that
@@ -51,6 +51,29 @@ export const DAY_NAMES: Localized<string[]> = {
   ar: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
   ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
 };
+
+/** The weekdays' full names, Monday first: a week's sheet shows them where grown-ups chose so (`Plan.dayNames`). */
+export const DAY_NAMES_LONG: Localized<string[]> = {
+  de: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+  en: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  zh: ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"],
+  hi: ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
+  es: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+  ar: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
+  ru: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"],
+};
+
+/**
+ * How a week's sheet names its days (user request, 2 December 2026): their first letters („Mo“, the default) or the
+ * whole word („Montag“), chosen right under the week while it is made.
+ */
+export type DayNames = "short" | "long";
+
+/** The names of the weekdays in that way, Monday first. */
+export const dayNamesIn = (way: DayNames | undefined): Localized<string[]> => (way === "long" ? DAY_NAMES_LONG : DAY_NAMES);
+
+/** Saturday and Sunday (`weekday`: Monday 0), set apart on a week's sheet as the weekend (user request, 2 December 2026). */
+export const isWeekend = (weekdayIndex: number): boolean => weekdayIndex >= 5;
 
 /** A habit a board can ask for. */
 export interface CatalogTask {
@@ -302,11 +325,18 @@ export const REWARDS: CatalogReward[] = [
   },
 ];
 
+/** The reward a new Belohnungstafel starts with, chosen and printed (user request, 2 December 2026: „ein Eis“). */
+export const DEFAULT_REWARD = "eis";
+
 /**
- * The reward a chart without one shows as its placeholder while it is made (user request, 1 December 2026): the first
- * of the catalogue, pale and marked „wird nicht gedruckt“ – never saved on the chart and never on paper.
+ * The reward a chart without one shows as its placeholder while it is made (user request, 1 December 2026): the
+ * Belohnungstafel's own first reward, the ice cream, pale and marked with the struck printer – never saved on the chart
+ * and never on paper.
  */
-export const EXAMPLE_REWARD: { emoji: string; catalog: string } = { emoji: REWARDS[0].emoji, catalog: REWARDS[0].id };
+export const EXAMPLE_REWARD: { emoji: string; catalog: string } = {
+  emoji: REWARDS.find((reward) => reward.id === DEFAULT_REWARD)?.emoji ?? REWARDS[0].emoji,
+  catalog: DEFAULT_REWARD,
+};
 
 /** What fills a field: an emoji on screen and on colour prints, an outline to colour in where there is one. */
 export interface CatalogMark {
@@ -402,9 +432,10 @@ export const THEMES: Theme[] = [
 
 /**
  * The sheet's frame, the second choice of the editor's „Stil“ beside the colours (user request, 1 December 2026): the
- * line round the whole sheet, on screen and on every print alike (`rw-frame-*` in rewards.css). Missing: `"line"`.
+ * line round the whole sheet and, as much, the frames of its cards and of their action tabs (user request, 2 December
+ * 2026), on screen and on every print alike (`rw-frame-*` in rewards.css). Missing: `"line"`.
  */
-export type SheetFrame = "line" | "double" | "dashed" | "dots" | "wide" | "none";
+export type SheetFrame = "line" | "double" | "dashed" | "dots" | "wide" | "taped" | "none";
 
 /** The frames in the order „Stil“ offers them; the first is the default. */
 export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
@@ -416,7 +447,33 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
     id: "wide",
     label: { en: "Wide, in colour", de: "Breit in Farbe", zh: "宽彩色边", hi: "चौड़ी रंगीन", es: "Ancho de color", ar: "عريض ملوّن", ru: "Широкая цветная" },
   },
+  {
+    id: "taped",
+    label: { en: "Taped on", de: "Aufgeklebt", zh: "贴上去的", hi: "चिपकाए हुए", es: "Pegadas", ar: "ملصقة", ru: "Наклеенные" },
+  },
   { id: "none", label: { en: "No frame", de: "Ohne Rahmen", zh: "无边框", hi: "बिना फ़्रेम", es: "Sin marco", ar: "بلا إطار", ru: "Без рамки" } },
+];
+
+/**
+ * The sheet's painted ground, the third choice of „Stil“ (user request, 2 December 2026: „mit mehr Liebe“, so a chart
+ * is more than its cards): a picture-book border of motifs round the sheet's edges, the middle light where the cards
+ * lie (`SheetGround.tsx`, pictures `bilder/grund-<id>.webp` and `-hoch`). Missing: `"none"`.
+ */
+export type SheetGround = "none" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars";
+
+/** The grounds in the order „Stil“ offers them, each with its emoji (the dev server's stand-in until its picture is made). */
+export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirst }[] = [
+  { id: "none", emoji: "⬜", label: { en: "Plain", de: "Schlicht", zh: "素色", hi: "सादा", es: "Liso", ar: "سادة", ru: "Без фона" } },
+  { id: "meadow", emoji: "🌼", label: { en: "Meadow", de: "Blumenwiese", zh: "花草地", hi: "फूलों का मैदान", es: "Prado", ar: "مرج", ru: "Луг" } },
+  { id: "sea", emoji: "🐚", label: { en: "Seaside", de: "Am Meer", zh: "海边", hi: "समुद्र किनारा", es: "Playa", ar: "البحر", ru: "Море" } },
+  { id: "sky", emoji: "🎈", label: { en: "Balloons", de: "Ballons", zh: "气球", hi: "गुब्बारे", es: "Globos", ar: "بالونات", ru: "Шарики" } },
+  { id: "forest", emoji: "🍄", label: { en: "Forest", de: "Wald", zh: "森林", hi: "जंगल", es: "Bosque", ar: "غابة", ru: "Лес" } },
+  { id: "garden", emoji: "🍓", label: { en: "Berry garden", de: "Beerengarten", zh: "浆果园", hi: "बेरी बाग़", es: "Huerto", ar: "حديقة توت", ru: "Ягоды" } },
+  {
+    id: "stars",
+    emoji: "⭐",
+    label: { en: "Starry night", de: "Sternennacht", zh: "星空", hi: "तारों भरी रात", es: "Estrellas", ar: "ليلة النجوم", ru: "Звёзды" },
+  },
 ];
 
 /** The class of a sheet's frame: nothing for the default line, so older charts and prints stay as they were. */

@@ -5,7 +5,7 @@ import { NO_LINKED } from "./board";
 import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn } from "./plan";
-import { PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
+import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
 import { MIN_CARD_MM, type PhotoFormat } from "./photo";
 import { PhotoPrint } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
@@ -67,10 +67,29 @@ export const printsCards = (plan: Plan): "never" | "always" | "choice" =>
  * with its cards, every other one fixed on its sheet.
  */
 export const planWay = (plan: Plan, options: PlanPrintOptions): PrintWay =>
-  printsCards(plan) === "never" ? "fixed" : (options.way ?? (printsCards(plan) === "always" ? "cards" : "fixed"));
+  plan.view === "day"
+    ? plan.nowField
+      ? "cards"
+      : "fixed"
+    : printsCards(plan) === "never"
+      ? "fixed"
+      : (options.way ?? (printsCards(plan) === "always" ? "cards" : "fixed"));
+
+/**
+ * Whether a plan chooses in „Drucken“ what moves along, the arrow or the card (`NowWayChoice`): a Jetzt – Dann
+ * without a Zähler, where the stars don't show what is done (user request, 2 December 2026: a choice of how it is made
+ * at home, so it stands where it is printed, never in the editor).
+ */
+export const choosesNowWay = (plan: Plan) => plan.view === "day" && !counting(plan);
+
+/** A Jetzt – Dann whose paper arrow is printed to cut out above its sheet. */
+export const printsArrow = (plan: Plan) => choosesNowWay(plan) && !plan.nowField;
 
 /** The plan as made the fixed way: every card on the sheet, the paper arrow showing the one to do, nothing to cut out. */
 export const fixedPlan = (plan: Plan): Plan => (plan.nowField ? { ...plan, nowField: false } : plan);
+
+/** The strip above a Jetzt – Dann's sheet that holds its arrow to cut out, in mm (`.pl-arrow-page` in `planner.css`). */
+const ARROW_STRIP_MM = 22;
 
 /** A photo service prints in colour. */
 const POSTER_LOOK: PlanLook = { print: true, color: true };
@@ -122,6 +141,7 @@ export function PlanPrint({
   options,
   companions,
   onChange,
+  onPlan,
 }: {
   plan: Plan;
   day: Date;
@@ -129,12 +149,15 @@ export function PlanPrint({
   /** The other charts that may share the big poster with it (T-39). */
   companions: PosterCompanion[];
   onChange: (patch: Partial<PlanPrintOptions>) => void;
+  /** The plan changed here: what moves along (`nowField`), which the screen follows too. */
+  onPlan: (plan: Plan) => void;
 }) {
   const t = useT();
   const label = useStepLabel();
   // The cards' own photos (T-13), read from this device for the photo prints' canvas.
   const photos = usePhotoUrls(distinctSteps(shown).flatMap((step) => (step.photo ? [step.photo] : [])));
-  const offered = printsCards(shown) !== "never";
+  // A Jetzt – Dann chooses arrow or card instead (`NowWayChoice`), which is its way.
+  const offered = printsCards(shown) !== "never" && !choosesNowWay(shown);
   const way = planWay(shown, options);
   // Fixed: the plan printed with every card on its sheet, whatever it shows on screen.
   const plan = way === "fixed" ? fixedPlan(shown) : shown;
@@ -165,18 +188,13 @@ export function PlanPrint({
   );
   return (
     <section className="settings rw-print-panel">
+      {choosesNowWay(shown) && (
+        <SettingsGroup title={t(YOUR_WAY)}>
+          <NowWayChoice field={!!shown.nowField} onChange={(field) => onPlan({ ...shown, nowField: field })} />
+        </SettingsGroup>
+      )}
       {offered && (
-        <SettingsGroup
-          title={t({
-            en: "Your way",
-            de: "Ihr Weg",
-            zh: "您的方式",
-            hi: "आपका तरीका",
-            es: "Su manera",
-            ar: "طريقتكم",
-            ru: "Ваш способ",
-          })}
-        >
+        <SettingsGroup title={t(YOUR_WAY)}>
           <PrintWayChoice way={way} onChange={(next) => onChange({ way: next })} />
         </SettingsGroup>
       )}
@@ -279,6 +297,82 @@ export function PlanPrint({
   );
 }
 
+/** „Ihr Weg“: the heading over how the plan is made at home. */
+const YOUR_WAY: Localized = { en: "Your way", de: "Ihr Weg", zh: "您的方式", hi: "आपका तरीका", es: "Su manera", ar: "طريقتكم", ru: "Ваш способ" };
+
+/** „Was wandert?“: the question over the arrow and the card. */
+const WHAT_MOVES: Localized = {
+  de: "Was wandert?",
+  en: "What moves along?",
+  zh: "移动的是什么？",
+  hi: "क्या आगे बढ़ता है?",
+  es: "¿Qué se mueve?",
+  ar: "ما الذي يتحرّك؟",
+  ru: "Что передвигается?",
+};
+
+/**
+ * Arrow or card, as big buttons like the print ways: each with its picture, what it prints and what it asks of the
+ * grown-up – and the preview under it shows it at once, the arrow to cut out above the sheet or the cards with their
+ * scissors (user request, 2 December 2026).
+ */
+function NowWayChoice({ field, onChange }: { field: boolean; onChange: (field: boolean) => void }) {
+  const t = useT();
+  const chosen = NOW_WAYS.find((way) => way.field === field) ?? NOW_WAYS[0];
+  return (
+    <>
+      <fieldset className="choice rw-print-ways">
+        <legend>{t(WHAT_MOVES)}</legend>
+        {NOW_WAYS.map((way) => (
+          <button
+            key={way.emoji}
+            type="button"
+            className={way.field === field ? "selected" : undefined}
+            aria-pressed={way.field === field}
+            onClick={() => onChange(way.field)}
+          >
+            <span className="rw-print-way-emoji" aria-hidden>
+              {way.field ? "✂️" : <PaperArrow />}
+            </span>
+            <span className="choice-label">{t(way.label)}</span>
+            <span className="rw-print-way-line">{t(way.print)}</span>
+          </button>
+        ))}
+      </fieldset>
+      <p className="setting-note">{t(chosen.note)}</p>
+    </>
+  );
+}
+
+/**
+ * The paper arrow to cut out, printed above a Jetzt – Dann's sheet: its outline dashed with scissors on it, and a line
+ * for the grown-up on where it goes.
+ */
+function CutArrow() {
+  const t = useT();
+  return (
+    <div className="pl-cut-arrow">
+      <span className="pl-cut-arrow-shape">
+        <span className="pl-cut-arrow-scissors" aria-hidden>
+          ✂
+        </span>
+        <PaperArrow />
+      </span>
+      <span className="pl-cut-arrow-words">
+        {t({
+          en: "Cut out the arrow and put it under the card that’s up – your child moves it along.",
+          de: "Pfeil ausschneiden und unter die Karte legen, die dran ist – Ihr Kind schiebt ihn weiter.",
+          zh: "剪下箭头，放在现在要做的卡片下面——孩子自己把它往前移。",
+          hi: "तीर काटें और उस कार्ड के नीचे रखें जिसकी बारी है – बच्चा उसे आगे खिसकाता है।",
+          es: "Recorte la flecha y póngala bajo la tarjeta que toca: su peque la va moviendo.",
+          ar: "قصّوا السهم وضعوه تحت البطاقة التي حان دورها – ويحرّكه طفلكم إلى الأمام.",
+          ru: "Вырежьте стрелку и положите под текущую карточку – ребёнок передвигает её дальше.",
+        })}
+      </span>
+    </div>
+  );
+}
+
 /** The rituals on a plan's cards, each once, in the order of the day: their words are printed after the plan (H-58). */
 export const ritualsOf = (plan: Plan): Ritual[] => [
   ...new Set(
@@ -313,11 +407,22 @@ function PlanPages({
     wanted === "always" || (wanted === "choice" && options.cards)
       ? distinctSteps(plan).map((step) => ({ key: step.id, picture: <ItemPic item={step} lines={!look.color} />, label: label(step) }))
       : [];
+  // A plan whose arrow wanders gets it to cut out in a strip above the sheet, which is that much lower.
+  const arrow = printsArrow(plan);
   return (
     <>
       <style>{`@page { size: A4 ${orientation}; margin: 0; }`}</style>
-      <div className="rw-page" style={{ width: `${width}mm`, height: `${height}mm` }}>
-        <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={(width - 20) / (height - 40)} />
+      <div className={`rw-page${arrow ? " pl-arrow-page" : ""}`} style={{ width: `${width}mm`, height: `${height}mm` }}>
+        {arrow && <CutArrow />}
+        <PlanSheet
+          plan={plan}
+          ticks={undefined}
+          linked={NO_LINKED}
+          today={day}
+          day={day}
+          look={look}
+          aspect={(width - 20) / (height - 40 - (arrow ? ARROW_STRIP_MM : 0))}
+        />
       </div>
       <CutCardPages cards={cards} orientation={orientation} color={look.color} theme={theme} />
       <RitualPages rituals={ritualsOf(plan)} orientation={orientation} color={look.color} theme={theme} />

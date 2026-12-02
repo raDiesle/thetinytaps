@@ -118,21 +118,6 @@ export const ADD_REWARD: Localized = {
   ru: "Добавить награду",
 };
 
-/**
- * „Beispiel – wird nicht gedruckt“: the slip on a placeholder (user request, 1 December 2026) – where a chart has no
- * reward, no photo of the child or no sign before its heading yet, the sheet being made shows an example in its place,
- * pale and dashed, so the grown-up sees where it would go, and says on it that it is not printed.
- */
-export const NOT_PRINTED: EnglishFirst = {
-  en: "Example – not printed",
-  de: "Beispiel – wird nicht gedruckt",
-  zh: "示例——不会打印",
-  hi: "उदाहरण – प्रिंट नहीं होगा",
-  es: "Ejemplo: no se imprime",
-  ar: "مثال – لا يُطبع",
-  ru: "Пример – не печатается",
-};
-
 /** The placeholder's tooltip and read-out name: what it is and how to make it real. */
 export const NOT_PRINTED_TIP: EnglishFirst = {
   en: "Only an example while nothing is chosen – it is not printed. Tap to choose.",
@@ -145,19 +130,17 @@ export const NOT_PRINTED_TIP: EnglishFirst = {
 };
 
 /**
- * The slip on a placeholder: a drawn printer struck through and „Beispiel – wird nicht gedruckt“ (`NOT_PRINTED`), always
- * fully seen while the example under it is pale. `short` keeps only the struck printer, for a small placeholder (the
- * heading's sign), the words then only in the tooltip.
+ * The mark on a placeholder: a drawn printer struck through in its top left corner, saying it is not printed – only
+ * the sign, never words (user feedback, 2 December 2026: „Beispiel – wird nicht gedruckt“ covered the example portrait);
+ * what it means is in the placeholder's tooltip (`NOT_PRINTED_TIP`).
  */
-export function GhostNote({ short = false }: { short?: boolean }) {
-  const t = useT();
+export function GhostNote() {
   return (
-    <span className={`rw-ghost-note${short ? " rw-ghost-note-short" : ""}`} aria-hidden>
+    <span className="rw-ghost-note" aria-hidden>
       <svg className="rw-ghost-note-sign" viewBox="0 0 24 24">
         <path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17M7 14h10v6.5H7z" />
         <path className="rw-ghost-note-strike" d="M3 21L21 3" />
       </svg>
-      {!short && <span>{t(NOT_PRINTED)}</span>}
     </span>
   );
 }

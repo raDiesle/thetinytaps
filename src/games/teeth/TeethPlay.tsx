@@ -393,7 +393,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const before = brushed < 0 ? preludeAt(prelude, elapsed, lengths) : null;
   /** Prelude parts first, then the steps, then the end: what the arrow keys step through. */
   const part = before ? prelude.indexOf(before) : prelude.length + phase;
-  // Each dissolves the moment the brush lies on it (`catchTimes`, the same timetable the brush follows).
+  // Each dissolves right before the brush glides on from it (`catchTimes`, the same timetable the brush follows).
   const catches = useMemo(() => perStep.map((n, k) => catchTimes(n, stepStarts[k + 1] - stepStarts[k])), [perStep, stepStarts]);
   const isGone = (m: Monster) => elapsed >= introMs + stepStarts[m.step] + catches[m.step][m.order];
   const step = phase >= 0 && !done ? STEPS[phase] : null;
@@ -731,7 +731,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const target = roaring ? ROAR_VIEW : (step?.view ?? GRIN_VIEW);
   const { view, gliding, k: glided } = useGlidingView(target, mouthMoves ? MOUTH_MS : TURN_MS);
 
-  // The brush glides along the step's teeth and holds on each monster as it dissolves (`brushStopAt`).
+  // The brush glides along the step's teeth, scrubs on each monster and moves on right after it dissolves (`brushStopAt`).
   const inStep = monsters.filter((m) => m.step === phase);
   const brushAt = inStep.find((m) => !isGone(m));
   const brushStop = step ? brushStopAt(brushed - stepStarts[phase], inStep.length, stepLength(phase)) : 0;

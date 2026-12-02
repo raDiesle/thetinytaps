@@ -34,7 +34,7 @@ Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu�
 component, the very sheet that will be used, changed right on it (WYSIWYG). From the top (user request, 1 December 2026): two boxes side
 by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the three kinds
 as big tabs on its top edge, and in the box under them the Zeitraum and the Tageszeiten with the other options of that
-chart, which belong together) and **„Stil“** (`.rw-box-style`: Farben and Rahmen) –, then the edit bar with only ↶ ↷,
+chart, which belong together) and **„Stil“** (`.rw-box-style`: Farben, Rahmen and Hintergrund) –, then the edit bar with only ↶ ↷,
 then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain) is a row of three paper tabs, each a small ink drawing (`KindPic`,
@@ -48,10 +48,10 @@ shown last, in the editor too, or opens the wizard on that kind where none is ma
 **Zeitraum** comes first (user request, 26 November 2026: first the Zeitraum, then the Tageszeiten, which belong after
 it), as big picture buttons (`.rw-spans`, `SpanPic`: Tag, Woche, Monat, Countdown, Erst – Dann, Sammeln, `SPANS`; on the
 page only the views of the chart's own kind, since a plan's Tag and a board's Monat are different charts, and none on a
-Countdown, which is a chart of its own), then the options (`.rw-options`): the Tageszeiten first, then „Pfeil wandert“ / „Karte wandert“ (only
-without a Zähler) – nothing the sheet already does with a tap (user feedback, November
+Countdown, which is a chart of its own), then the options (`.rw-options`): the Tageszeiten – „Pfeil wandert“ / „Karte wandert“ is no option here but chosen
+in „Drucken“, since it decides what is cut out (below) – nothing the sheet already does with a tap (user feedback, November
 2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went), and the
-**Tageszeiten** – „Ganzer Tag“ (default), „Früh & Abend“ or „Früh, Mittag & Abend“, one, two or three lines (or a
+**Tageszeiten** – „Ganzer Tag“, „Früh & Abend“ (default, user request, 2 December 2026) or „Früh, Mittag & Abend“, one, two or three lines (or a
 board's fields per day) for the whole chart (`Plan.dayParts`, `withDayParts`; a board's from its tasks' slots,
 `withBoardDayParts`). The band's choices stand left-aligned under their names (user request, 27 November 2026). From two
 parts on each part has its **sign**, the Tagesplan's pictures by default (`DEFAULT_SIGN_SET`, `signSetOf`), changed
@@ -104,7 +104,8 @@ would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hi
 feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where), which makes it count (without a
 reward); on a small card only the ring, its words in the tooltip. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it. Cards are not
 numbered unless „Karten nummerieren“ under „Weitere Einstellungen“ says so (`Plan.numbers`, user feedback, November 2026). The wizard starts on **„Mein Tag“**
-(`defaultDraft`): its cards in one line („Ganzer Tag“), no signs, a Zähler of 1 and no reward; a Zeitraum keeps
+(`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
+(`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day), „✓ Tafel anlegen“ / „✓ Plan anlegen“ makes it. The wizard's head (`.rw-wizard-head`, sticky on top) holds, from
 the left, that button big and yellow, „Abbrechen“ and the stamp „🖨️ Zum Ausdrucken – auf A4, als Fotoabzug oder als Fotoposter“ – the
@@ -113,10 +114,11 @@ buttons say it (the note with an arrow went, user feedback, November 2026). Open
 starts on that kind's first chart. While the wizard is open nothing on top or below belongs to the chart behind it.
 
 **Placeholders** (user request, 1 December 2026): while a chart is made, what it has not got yet shows as an example
-in its place, so the sheet looks as it will in use – the reward (`EXAMPLE_REWARD`, the playground), the child's photo
+in its place, so the sheet looks as it will in use – the reward (`EXAMPLE_REWARD`, the ice cream; a new chart already has it as its real one), the child's photo
 (`ExamplePortrait`: a made-up child's face, `EXAMPLE_PICTURES` by „Junge / Mädchen“, drawn `ExampleFace` until its
 picture is made) and the heading's sign (the star). Each is pale (`.rw-ghost`), dashed round, carries its ⇄ action and
-the slip „Beispiel – wird nicht gedruckt“ (`GhostNote`, `NOT_PRINTED`), and is never on paper or the poster: only where
+only a small struck printer in its corner (`GhostNote`, its words in the tooltip `NOT_PRINTED_TIP`; user request, 2
+December 2026: the slip „Beispiel – wird nicht gedruckt“ hid the placeholder's figure), and is never on paper or the poster: only where
 `editing` (`edit && !look.print`) – `rewards.test.ts` checks the sheets.
 
 **A photo of the child** (user request, November 2026) goes on any board or plan, every Zeitraum: while the chart is
@@ -235,6 +237,7 @@ targets) – keep it that way.
 - `settings.ts` – boards, the current one and the print options (`tinytaps.rewards.v1`); stars live apart
   (`tinytaps.rewards.stars.v1`), so changing a board never loses them. The first board has the fixed id `erste`, so
   its stars stay before anything was saved.
+- `SheetGround.tsx` – the sheet's painted ground behind its cards (`SheetGround`, `groundClass`, `groundsOffered`; above).
 - `SheetTitle.tsx` – the heading of a board and a plan alike, typed on the sheet, with its sign (`titleMarkOf`).
 - `chartPhoto.ts` – the photo of the child on a chart as data (`ChartPhoto` on `Board.photo` and `Plan.photo`: its
   key, `place`, frame `ratio`), its places (`PHOTO_PLACES`), the size it is shrunk to and its keys, pure functions;
@@ -299,10 +302,17 @@ on a collecting board the next size; not on a day board), „nur noch einmal am 
 `suggestsCertificate`), a line under the board asks „Klappt es schon von selbst?“ and opens the Urkunde – a grown-up's
 line, never a party a child taps into. The certificate prints in colour or grey as the board does.
 
-„✏️ Bearbeiten“ turns the chart itself into the editor (above), in place, on every screen; „🖨️ Drucken“ closes the
-editor and goes to the print panel, the page's other action. On a computer (≥ 900 px,
-mouse) „🖨️ Drucken“ lies open below the board, reached by scrolling; on phones and tablets it opens as a panel in place
-of the board.
+**Three modes** on one switch on top (`ModeSwitch`, `PAGE_MODES` in `pageParts.tsx`; user request, 2 December 2026:
+the modes were unclear as buttons with an arrow in them): „👆 Am Bildschirm“ (the chart in use, the child taps it),
+„✏️ Bearbeiten“ (the chart itself turned into the editor, above) and „🖨️ Drucken“ (the print panel in place of the
+chart) – each its emoji over its name and a line under it, the chosen one joined to the page. The chart's name and „＋
+Neu“ stand top left right under the page's heading (`.rw-topbar`), its tabs beside them.
+
+**Pfeil oder Karte wandert** (`NOW_WAYS`, `Plan.nowField`) is chosen in „Drucken“ (`NowWayChoice` in `PlanPrint.tsx`,
+only a Jetzt – Dann without a Zähler, `choosesNowWay`), never while editing: it decides what is cut out – the paper
+arrow (drawn under its choice with a dashed cut line, `CutArrow`, and printed to cut out, `printsArrow`) or every card
+(scissors at their dashed edges). The screen follows the same choice: the arrow moves along, or the card flies into
+the Fertig-Kiste.
 
 ## Times of day
 
@@ -418,18 +428,40 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   after the Zeitraum, never above it; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The quick
   choice's names are the shelf's names of the three (`names.ts`, all seven languages, `rewards.test.ts`).
-- **The page has two actions, „✏️ Bearbeiten“ and „🖨️ Drucken“** (user request, 1 December 2026: „Gestalten“,
-  „Bearbeiten“, „Druckansicht“ and „Drucken“ were too alike): never a third button or a switch for what one of them does
-  (a view switch, a „Druckansicht“), and every text names them by these words.
+- **The page has three modes, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch** (user request, 2 December
+  2026, replacing the two actions of 1 December): never a fourth button or a second switch for what one of them does,
+  every text names them by these words, and what only matters for paper (arrow or card, cut-outs) is chosen in
+  „Drucken“, never in „Bearbeiten“ (`rewards.test.ts`).
+- **While a chart is made nothing is „today“** (user request, 2 December 2026: what is made is mostly printed): no
+  „Heute“, no lit day, no pale past days and no moons for the nights until a day – only „Am Bildschirm“ shows them,
+  paper never.
+- **A week names its days short („Mo“) or whole („Montag“)**, chosen right under the week's sheet while it is made,
+  each choice written as the sheet will show it (`DayNamesChoice`, `Plan.dayNames`, `Board.dayNames`, `dayNamesIn`;
+  user request, 2 December 2026), and **Saturday and Sunday are set apart** on every week, screen and paper: a warm
+  wash behind the day (`.rw-weekend`, `--rw-weekend`, grey on a black-and-white print), a field keeping its time of
+  day's tint and getting the weekend's colour as its edge.
 - A chart is deleted from its tab only, and never the one being edited (user request, 1 December 2026): no „löschen“ in
   the editor or the edit bar, and the tab of the chart open in the editor shows no 🗑️ (`TabDelete`, `rewards.test.ts`).
 - **What a chart has not got yet shows as a pale example while it is made, never on paper** (user request, 1 December
-  2026): the reward, the child's photo, the heading's sign – each `.rw-ghost`, with its ⇄ and the slip „Beispiel – wird
-  nicht gedruckt“ (`GhostNote`), only where `editing`. A new thing a chart may lack gets the same, never an empty frame
+  2026): the reward, the child's photo, the heading's sign – each `.rw-ghost`, with its ⇄ and only the struck printer
+  in its corner (`GhostNote`, never words that cover the placeholder; 2 December 2026), only where `editing`. A new thing a chart may lack gets the same, never an empty frame
   or a lone ＋. An example picture is a made-up face, never a real child's photo (`EXAMPLE_PHOTO_QUEUE`).
 - A frame is a class on the sheet (`frameClass`, `.rw-sheet.rw-frame-<id>`), so screen, A4 and poster draw it alike; a
   new frame joins `SHEET_FRAMES` with its picture and seven names (`rewards.test.ts`). „Linie“ is the default and saved
-  as no frame at all.
+  as no frame at all. A frame is the whole chart's style, not only the sheet's edge (user request, 2 December 2026):
+  it draws the cards' borders and the actions' tabs alike (double, dashed, dotted with round tabs, wide, „Aufgeklebt“
+  with white cards held by tape, „Ohne“ with shadows), and the two loose ones set the cards a little askew so the chart
+  looks made by hand; its `FramePic` shows two cards in that look. The frames stay plainly different from each other.
+- A painted ground („Hintergrund“, user request, 2 December 2026: „mit mehr Liebe“, so a chart is more than its cards)
+  is a picture-book border of motifs round the sheet's edges with a calm, almost white middle where the cards lie
+  (`SHEET_GROUNDS`, `Board.ground`, `Plan.ground`; „Schlicht“ is the default and saved as none). It is the sheet's first
+  child (`SheetGround`, `.rw-grounded` holds it behind everything, laid over the theme's paper by multiply), painted twice
+  – `grund-<id>` lying, `grund-<id>-hoch` standing, chosen by the sheet's own shape (`@container (orientation:
+  portrait)`) – so screen, A4 and poster draw it alike; a grey print greys and lightens it. Its „Stil“ button shows
+  `grund-<id>-klein` (180 × 120, cut from the lying one so the editor never fetches the big pictures) or its emoji. In the
+  built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
+  its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
+  `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
 - The wizard and „Bearbeiten“ are one editor (`ChartEditor`), the chart itself changed in place: a new choice joins
   it on the sheet (a tap on what it changes, opening a window of picture cards) or as an option in the chart's box or „Stil“,
   never as a step, a page or a second editor of its own (user decision, November 2026). Only what needs typing stays
@@ -460,7 +492,8 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   a 🗑️ marks in red what it would take. Each sits on what it acts on: a card's 🗑️ as a tab joined to its frame at the
   top left, its ⇄ as the same tab at the top right – never on the picture, which it hid. A new thing that can be removed or changed on the sheet
   gets the same with a `data-edit` of its own in `ChartEditor`, not a button somewhere else. Where words don't fit
-  they are left out whole (the ＋ stays, the words in the tooltip), never cut to „Schri…“.
+  they are left out whole (the ＋ stays, the words in the tooltip), never cut to „Schri…“, and two tabs side by side
+  always keep room between them (a week's narrow cards keep only their signs, user feedback, 2 December 2026).
 - **Every ＋ and − to tap while a chart is made is the drawn `PlusSign`** (user feedback, 27 November 2026: a typed ＋
   sat off the middle of its button): strokes in the middle of their box, in the sheet's corner place, the child's
   portrait's badge, the insert tabs, the stars' and ways' − ＋ alike.
@@ -511,8 +544,8 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   weekday only (`withStepStars`, two stars on Monday for brushing), set right on the card with the − ＋ at its stars; in a
   week's grid the row's − ＋, ⚙️, 🗑️ and its picture change the card of every day alike (`withEveryDay`, `data-every`). A plan with a Zähler is a Belohnungstafel: „✓ Tafel
   anlegen“, and the Belohnungstafel's book opens it.
-- **One reward** for the whole chart (each way on a collecting board), none by default, and none takes room (user
-  feedback, November 2026): without one the paper has no goal line and no footer; while it is made the example reward stands
+- **One reward** for the whole chart (each way on a collecting board), a new chart starting with the ice cream
+  (`DEFAULT_REWARD`, user request, 2 December 2026), and none takes room (user feedback, November 2026): without one the paper has no goal line and no footer; while it is made the example reward stands
   in the goal's place, pale and not printed (placeholders, above); a collecting way ends in Tapsi in confetti instead.
   „Ohne Belohnung“ is a choice like any reward, the first in the reward's window with that picture, and one is always
   chosen: no 🗑️ on a reward (`RewardActions`). It takes away only the reward (`Plan.reward` null) – the stars stay.
@@ -606,7 +639,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   (`CutCardPages`) – what comes besides the sheet is `printsCards`: a marker's plan nothing, the field's always its
   cards, the other views as chosen;
   `planSettings.ts` – plans, current one, print options
-  (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, `Pick` (a picture card to choose in the editor's windows);
+  (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, `Pick`, the modes (`ModeSwitch`, `PAGE_MODES`) (a picture card to choose in the editor's windows);
   `planner.css` – classes `pl-`.
 - `rituals.ts` – the rituals (H-58, research „rituale“): catalogue cards like the activities (`STEP_BY_ID` finds them,
   `ritualOf(step)` tells one), each with when it belongs, its words for the grown-up in parts (what they ask, say, or
@@ -681,7 +714,7 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   – on screen a paper arrow cut by hand, red card with a strip of tape, as one a family would make (user feedback,
   November 2026), and on paper the room under every card where the real one goes – that is the default, since nothing is cut out and one sheet is the whole plan (user feedback, November 2026). The
   card that moves into a „Jetzt“ field is a variant (`nowField`), and its cost is said plainly wherever it is chosen
-  (wizard, Bearbeiten) and printed: its cards are printed separately, cut out and fixed with Velcro (`NOW_WAYS`'
+  (in „Drucken“) and printed: its cards are printed separately, cut out and fixed with Velcro (`NOW_WAYS`'
   `print` and notes, `printsCards`). With the field, „Jetzt“ stands apart: its card big on a lit panel under a 👇 on a
   banner edged in the ink's colour, parted from the smaller cards to come by a line, so it is plain which card matters now (user feedback,
   October 2026). Erst – Dann is a view of a plan, like the week; it holds up to four pairs, a page of them

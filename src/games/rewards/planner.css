@@ -933,9 +933,20 @@
   color: #fff;
 }
 
-/* A narrow card keeps only the signs of its two tabs, their words in the tooltip: side by side they would overlap. */
+/*
+ * Where both tabs' words don't fit side by side, „Bild austauschen“ keeps only its sign first, and a narrow card both:
+ * words left out whole, in the tooltip, never cut or overlapping (user feedback, 2 December 2026: on a Belohnungstafel
+ * „Löschen“ ran under „Bild austauschen“). The tabs' words grow with the card up to `--rw-act`'s cap, so the widths
+ * are the ones where both, at that size, still leave room between them.
+ */
+@container (max-width: 300px) {
+  :is(.pl-card, .pl-whead) > .rw-act-swap > .rw-act-text {
+    display: none;
+  }
+}
+
 @container (max-width: 190px) {
-  :is(.pl-card, .pl-whead) > :is(.rw-act-swap, .rw-act-delete) > .rw-act-text {
+  :is(.pl-card, .pl-whead) > .rw-act-delete > .rw-act-text {
     display: none;
   }
 }
@@ -2041,6 +2052,14 @@
   }
 }
 
+/* A narrow card in a week's column keeps only the ＋ of its tabs: its words beside the 🗑️ tab were cut to „Schritt
+   hinzu…“ and touched it (user feedback, 2 December 2026) – words are left out whole, never cut. */
+@container (max-width: 260px) {
+  .pl-card > .pl-insert-column > .pl-insert-text {
+    display: none;
+  }
+}
+
 /* A narrow row head keeps only the ＋ of its tab, its words in the tooltip: cut to „Schri…“ they said nothing. */
 @container (max-width: 200px) {
   .pl-whead > .pl-insert > .pl-insert-text {
@@ -2124,4 +2143,52 @@
 
 .pl-row.pl-row-part + .pl-row.pl-row-part {
   border-top: none;
+}
+
+/*
+ * A Jetzt – Dann's paper arrow printed to cut out above its sheet (`CutArrow`, user request, 2 December 2026): its
+ * outline dashed, scissors on it, and a line for the grown-up beside it. The strip's height is `ARROW_STRIP_MM`.
+ */
+.rw-page.pl-arrow-page {
+  flex-direction: column;
+  gap: 2mm;
+}
+
+.pl-cut-arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5mm;
+  height: 20mm;
+  font-size: 3.4mm;
+  color: #555;
+}
+
+.pl-cut-arrow-shape {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 17mm;
+  height: 19mm;
+  border: 0.35mm dashed #777;
+  border-radius: 2mm;
+}
+
+.pl-cut-arrow-shape > .pl-paper-arrow {
+  width: 12mm;
+  height: 15mm;
+}
+
+.pl-cut-arrow-scissors {
+  position: absolute;
+  top: -2.6mm;
+  left: 2mm;
+  padding: 0 0.6mm;
+  background: #fff;
+  font-size: 4mm;
+  line-height: 1;
+}
+
+.pl-cut-arrow-words {
+  max-width: 120mm;
 }
