@@ -238,8 +238,8 @@
   border-radius: 999px;
   background: #fff;
   opacity: 0.9;
-  /* Drifts with the intro's second (`cloudDrift`), never by a CSS animation: every frame is a function of its second. */
-  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s));
+  /* Still, like everything on the cover but the tracks and the stamp. */
+  transform: scale(var(--s));
 }
 
 .vi-cv-cloud::before {

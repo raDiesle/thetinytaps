@@ -28,33 +28,23 @@ export const COVER_NAMES: Record<CoverStyle, string> = {
 /** The look every intro shows unless another is chosen: the sky with the address on a cloud (user decision, 2 December 2026). */
 export const DEFAULT_COVER: CoverStyle = "himmel-wolke";
 
-/** A cloud in the sky cover's sky: where it starts (px of the cover), how big, how fast it drifts and when it bobs. */
+/** A cloud in the sky cover's sky: where it stands (px of the cover) and how big it is. */
 export interface SkyCloud {
   x: number;
   y: number;
   scale: number;
-  /** Px a second to the right: a smaller cloud lies further back and drifts slower. */
-  speed: number;
-  /** Where in its slow rise and fall it starts, in radians, so the clouds never bob together. */
-  phase: number;
 }
 
 /**
- * The sky cover's clouds (user request, 2 December 2026: the intro a little livelier, the clouds moving very slightly).
- * Far apart from each other and in the sky the words leave free, so none drifts into another or behind a word within
- * the intro's seconds.
+ * The sky cover's clouds, standing still in the sky the words leave free (user feedback, 2 December 2026: moving, they
+ * looked restless – only the tracks and the stamp move on the cover).
  */
 export const SKY_CLOUDS: readonly SkyCloud[] = [
-  { x: 300, y: 90, scale: 1, speed: 9, phase: 0 },
-  { x: 1180, y: 70, scale: 0.8, speed: 6.5, phase: 4.2 },
-  { x: 70, y: 300, scale: 0.5, speed: 4, phase: 2.1 },
-  { x: 1230, y: 330, scale: 0.45, speed: 3.5, phase: 5.3 },
+  { x: 300, y: 90, scale: 1 },
+  { x: 1180, y: 70, scale: 0.8 },
+  { x: 70, y: 300, scale: 0.5 },
+  { x: 1230, y: 330, scale: 0.45 },
 ];
-
-/** How far a cloud has drifted at second `t`: steadily sideways and a few px up and down, as a function of its second. */
-export function cloudDrift(cloud: SkyCloud, t: number) {
-  return { dx: cloud.speed * t, dy: 3 * cloud.scale * Math.sin((2 * Math.PI * t) / 5 + cloud.phase) };
-}
 
 /** The look a `?variante=` names, else the default one. */
 export const coverStyle = (id: string | null | undefined): CoverStyle => COVER_STYLES.find((style) => style === id) ?? DEFAULT_COVER;
@@ -206,8 +196,7 @@ export function CoverFront({ style, t, language, title }: { style: CoverStyle; t
     <div className={`vi-big-front vi-cv vi-cv-himmel ${look}`}>
       <div className="vi-cv-sun" />
       {SKY_CLOUDS.map((cloud, index) => {
-        const { dx, dy } = cloudDrift(cloud, t);
-        const style = { "--x": `${cloud.x}px`, "--y": `${cloud.y}px`, "--s": cloud.scale, "--dx": `${dx.toFixed(2)}px`, "--dy": `${dy.toFixed(2)}px` };
+        const style = { "--x": `${cloud.x}px`, "--y": `${cloud.y}px`, "--s": cloud.scale };
         return <div key={index} className="vi-cv-cloud" style={style as CSSProperties} />;
       })}
       <div className="vi-cv-hill" />

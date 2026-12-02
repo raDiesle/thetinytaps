@@ -3,7 +3,7 @@ import { FOX_O } from "@/components/Logo";
 import type { SeoLanguage } from "@/content/seo";
 import { pick } from "@/lib/language";
 import { CANVAS } from "../canvas";
-import { BOOK, bookFadeIn, bookIntroPose } from "./bookIntro";
+import { BOOK, bookIntroPose } from "./bookIntro";
 import { COVER_PICTURES, CoverFront, type CoverStyle, DEFAULT_COVER } from "./CoverFront";
 import { INTRO_VIDEOS, type IntroVideoInfo } from "./videos";
 
@@ -71,7 +71,6 @@ export function BookIntroScene({
           <div className="vi-big-inside" />
         </div>
       </div>
-      <div className="vi-paper-fade" style={{ opacity: 1 - bookFadeIn(t) }} />
     </div>
   );
 }

@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { CANVAS } from "../canvas";
 import { PINBOARD_BEATS } from "../outro/pinboard";
 import { BOOK, BOOK_BEATS, BOOK_INTRO_SECONDS, bookIntroPose } from "./bookIntro";
-import { cloudDrift, SKY_CLOUDS } from "./CoverFront";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { INTRO_SOUND_END } from "./introSound";
 import { BEATS, bookPose, HERO, SHELF_BOOK_SECONDS } from "./timeline";
 
@@ -52,14 +53,12 @@ test("the shelf book starts in its place on the shelf, closed and upright", () =
   }
 });
 
-test("the sky cover's clouds drift only slightly, from where they stand at the start, and never together", () => {
-  for (const cloud of SKY_CLOUDS) {
-    expect(cloudDrift(cloud, 0).dx).toBe(0);
-    const end = cloudDrift(cloud, BOOK_INTRO_SECONDS);
-    // Very slightly (user request, 2 December 2026): well under a cloud's own width over the whole intro.
-    expect(end.dx).toBeGreaterThan(10);
-    expect(end.dx).toBeLessThan(60);
-    expect(Math.abs(end.dy)).toBeLessThanOrEqual(3);
-  }
-  expect(new Set(SKY_CLOUDS.map((cloud) => cloud.speed)).size).toBe(SKY_CLOUDS.length);
+test("until it opens, the book stands still from the very first frame: no fade from paper, no camera coming closer, no drifting clouds (user feedback, 2 December 2026)", () => {
+  for (let t = 0; t < BOOK_BEATS.open[0]; t += 0.05) expect(bookIntroPose(t)).toEqual({ scale: 1, cover: 0 });
+  const read = (file: string) => readFileSync(join(import.meta.dir, file), "utf8");
+  // The first frame – the one YouTube shows before the video plays – is the book, never white paper.
+  expect(read("BookIntroScene.tsx")).not.toContain("vi-paper-fade");
+  expect(Object.keys(BOOK_BEATS).sort()).toEqual(["open", "paws", "stamp", "zoom"]);
+  // The clouds stand where they are: nothing on the cover moves with `t` but the tracks and the stamp.
+  expect(read("CoverFront.tsx")).not.toMatch(/--d[xy]|drift/i);
 });
