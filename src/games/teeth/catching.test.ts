@@ -5,7 +5,7 @@ import { STEPS } from "./steps";
 
 const BEAT_MS = 60000 / 112;
 
-describe("the brush squeezes each monster as it lies on it", () => {
+describe("each monster dissolves as the brush lies on it", () => {
   for (const language of SUNG_LANGUAGES) {
     const starts = sungSteps(language);
     STEPS.forEach((step, k) => {
@@ -20,7 +20,7 @@ describe("the brush squeezes each monster as it lies on it", () => {
         });
       });
 
-      test(`${language} ${step.id}: catches come in order, after the monsters grew in, and the squeeze's beat ends in the step`, () => {
+      test(`${language} ${step.id}: catches come in order, after the monsters grew in, and a beat after the last lies in the step`, () => {
         expect(times).toHaveLength(n);
         expect(times[0]).toBeGreaterThanOrEqual(Math.min(2 * BEAT_MS, length / 3));
         for (let i = 1; i < n; i++) expect(times[i]).toBeGreaterThan(times[i - 1] + ARRIVE_EARLY_MS);
