@@ -36,7 +36,7 @@ function useSong() {
 
 /**
  * The first whole YouTube video (Y-36, user request, 30 November 2026): the intro, the Timer's Tidy-Up Song room tidied
- * along the German five-minute song – the very picture of a run, with its bar and digits –, and the pin board, with
+ * along the German five-minute song – the very picture of a run, without the Timer's bar and digits (YouTube shows the time) –, and the pin board, with
  * German subtitles of the song, chapters and the text for YouTube Studio. Reached from /management/ only;
  * `bun run video aufraeumlied` makes the file frame by frame, and `--vorschaubild` the thumbnail.
  */

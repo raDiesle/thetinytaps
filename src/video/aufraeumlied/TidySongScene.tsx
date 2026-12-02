@@ -42,7 +42,7 @@ export const THUMBNAIL_SONG_MS = 112_000;
 export function TidySongThumbnail() {
   return (
     <div className="vt-scene vt-thumb" style={{ width: CANVAS.width, height: CANVAS.height }}>
-      <RoomPart ms={THUMBNAIL_SONG_MS} bare />
+      <RoomPart ms={THUMBNAIL_SONG_MS} />
       <div className="vt-thumb-words">
         <p className="vt-thumb-big">Aufräumlied</p>
         <p className="vt-thumb-time">5 Minuten</p>

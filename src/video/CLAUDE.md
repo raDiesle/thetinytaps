@@ -112,8 +112,9 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   `/management/video-aufraeumlied/`: the intro's book with „Aufräumlied – 5 Minuten“ on its cover, whose first page is
   the room's very first frame (`BookIntroScene page`), so the song starts as the book lies open and nothing pops in at
   the cut, no paper between them (user request, 1 December 2026) – then the Timer's Tidy-Up Song room tidied along the
-  German five-minute song (`musik-aufraeumzeit-5-de.mp3`, the room from `TidyRoomScene` with its bar and minutes as in
-  the Timer), the pin board in German – the book's paper fading over into it (`paperAt`). A new whole video passes its
+  German five-minute song (`musik-aufraeumzeit-5-de.mp3`, the room from `TidyRoomScene` filling the picture – **never the
+  Timer's bar or its digits in a video**: YouTube's player shows the time already, user request, 2 December 2026;
+  `timeline.test.ts`), the pin board in German – the book's paper fading over into it (`paperAt`). A new whole video passes its
   own first frame as the intro's `page` the same way. `bun run video aufraeumlied` writes the MP4, the
   German subtitles (`.srt`, from `lyrics.ts`: each sung line's start and end from Suno's lyrics alignment of the clip)
   and `.youtube.txt` (title, description and chapters: one per place the song tidies, named with the minutes it sings,
@@ -129,7 +130,7 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the
-  bar and the last seconds' light get clocks of their own pinned at their start – so a `--shots` jump to any second
+  last seconds' light gets a clock of its own pinned at its start – so a `--shots` jump to any second
   shows the same frame as playing through. A new video of such a game does the same, never a live run filmed.
 - `RenderPlay files` hands the tool text files the page makes (subtitles, the YouTube text), written beside the MP4
   as `<name>.<ending>` – a new video that has them passes them there, never a download button of its own.

@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { chapterList, MIN_CHAPTER_SECONDS, MIN_CHAPTERS, srt } from "../captions";
 import { sungLines, SUNG_LINES } from "./lyrics";
 import { PLOPS } from "./sound";
@@ -65,4 +67,9 @@ test("the toys' plops come as in the Timer: spaced, and only while the room is t
   expect(PLOPS.length).toBeGreaterThan(10);
   for (let i = 1; i < PLOPS.length; i++) expect(PLOPS[i] - PLOPS[i - 1]).toBeGreaterThanOrEqual(2.5);
   expect(PLOPS.at(-1)!).toBeLessThanOrEqual(SONG.measured.done);
+});
+
+test("the room fills the picture without the Timer's bar and digits: YouTube's player shows the time (user request, 2 December 2026)", () => {
+  const room = readFileSync(join(import.meta.dir, "RoomPart.tsx"), "utf8");
+  for (const part of ["TimeBar", "TimeShownNote", "tm-with-bar"]) expect(room).not.toContain(part);
 });
