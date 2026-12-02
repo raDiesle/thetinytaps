@@ -158,6 +158,9 @@ Not yet heard by ear (Claude checked only spectrum and loudness): listen to them
 
 The six roars of Zähne putzen's lion phase (X-26, `src/games/teeth/lion.tsx`, 27 November 2026) were checked by loudness
 and spectrum only (the child's centred near 2 kHz, the lion's near 1 kHz), not yet by ear.
+On 2 December 2026 they were mastered louder (user feedback: too quiet beside the voice), from −18 and −20 LUFS to
+about −11.3 to −12.2 LUFS with ffmpeg's `acompressor`, gain and `alimiter` (peaks at −1 dBFS), three passes, then encoded again as mono, 22.05 kHz, 32 kbit/s like the others; the LUFS in the
+table above are those of the files as ElevenLabs made them.
 
 The animal calls added for „Wer macht das Geräusch?“ in Was gehört zum Tier? (November 2026) were picked by their
 pages and levels, not yet by ear: `llama.mp3` is an alpaca, `boar.mp3` a domestic pig's rough grunt,

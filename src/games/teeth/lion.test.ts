@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { APP_LANGUAGES } from "@/lib/language";
-import { BEAT_MS, BOTH_SEEN_BEAT, COUNT_BEATS, LION_LINE_SECONDS, lionCues, lionTiming, ROUNDS, roundStart } from "./lion";
+import { EFFECTS_GAIN, VOICE_LUFS } from "@/lib/loudness";
+import { BEAT_MS, BOOM_AFTER_ROAR, BOTH_SEEN_BEAT, COUNT_BEATS, LION_LINE_SECONDS, lionCues, lionTiming, ROAR_LUFS, ROUNDS, roundStart } from "./lion";
 
 // The lion (X-26, user requests, November 2026): first the lion is seen briefly, then the child beside it already in its
 // lion costume, and both roar together three times, each roar louder and a little longer than the one before – one
@@ -36,9 +37,11 @@ test("every part of it moves only as an HTML layer, each round's animations as l
       expect(animations).toEqual([{ frames: "teeth-lion-camera", s: seconds(BOTH_SEEN_BEAT), delay: "forwards" }]);
       continue;
     }
+    // What the loudness meter's burst leaves and throws acts in the last round only.
+    const rounds = name.startsWith("lion-boom-") ? ROUNDS.map((r, k) => ({ r, k })).slice(-1) : ROUNDS.map((r, k) => ({ r, k }));
     expect({ name, rounds: animations.map((a) => [a.s, a.delay]) }).toEqual({
       name,
-      rounds: ROUNDS.map((r, k) => [seconds(r.open + 2), `var(--round-${k + 1})`]),
+      rounds: rounds.map(({ r, k }) => [seconds(r.open + 2), `var(--round-${k + 1})`]),
     });
     const tags = [...lion.matchAll(new RegExp(`<(\\w+)\\b[^<>]*?className="${name}"`, "g"))].map((m) => m[1]);
     expect({ name, tags: tags.length > 0 && tags.every((t) => t === "Piece") }).toEqual({ name, tags: true });
@@ -82,8 +85,13 @@ test("three rounds of both roaring together, each louder and a little longer, no
     expect(round.gain).toBeGreaterThan(before.gain);
     expect(round.open).toBeGreaterThan(before.open);
   }
-  // Loud enough (user feedback, 1 December 2026): the first roar already as loud as the voice, never quieter.
-  expect(ROUNDS[0].gain).toBeGreaterThanOrEqual(1);
+  // Loud enough (user feedback, 1 and 2 December 2026): each roar of the first round clearly over the voice, the last
+  // round's far over it – from loud recordings (`ROAR_LUFS`), never a quiet file pushed into the limiter by its gain.
+  const played = ROUNDS.map((r) => ROAR_LUFS + 20 * Math.log10(r.gain * EFFECTS_GAIN));
+  expect(played[0]).toBeGreaterThanOrEqual(VOICE_LUFS + 2);
+  expect(played[2]).toBeGreaterThanOrEqual(VOICE_LUFS + 5);
+  expect(ROAR_LUFS).toBeGreaterThanOrEqual(-12);
+  for (const r of ROUNDS) expect(r.gain).toBeLessThanOrEqual(1.2);
   // Every roar is a recording of its own.
   const names = ROUNDS.flatMap((r) => [r.lion, r.child]);
   expect(new Set(names).size).toBe(names.length);
@@ -91,6 +99,35 @@ test("three rounds of both roaring together, each louder and a little longer, no
   expect(css).toMatch(/\.lion-kid-roar \{[^}]*teeth-lion-mouth-stay [^}]*var\(--round-3\)/);
   expect(keyframes("teeth-lion-mouth-stay")).toMatch(/,\s*100% \{\s*transform: scale\(1\);\s*opacity: 1;\s*\}\s*$/);
   expect(keyframes("teeth-lion-mouth-3")).toMatch(/\s*100% \{\s*transform: scale\(0\.4, 0\.2\);\s*opacity: 0;\s*\}\s*$/);
+});
+
+// A loudness meter beside the lion shows each roar louder than the one before, and the last one bursts it (user
+// request, 2 December 2026). It shows how loud, never when: dark until a roar, lit only while the mouths are open.
+test("the loudness meter climbs higher with each roar and bursts at the last", () => {
+  /** Each keyframe's percent and the translateY it gives, of a level's (or the lit column's) keyframes. */
+  const levels = (name: string) =>
+    [...keyframes(name).matchAll(/((?:[\d.]+%,?\s*)+)\{\s*transform: translateY\((-?[\d.]+)%\);/g)].flatMap(([, at, y]) =>
+      at.split(",").map((p) => [Number.parseFloat(p), Number(y)]),
+    );
+  const peaks = ROUNDS.map((_, k) => {
+    const level = levels(`teeth-lion-level-${k + 1}`);
+    // The lit column moves up exactly as far as its window moves down, so the lights light up where they stand.
+    expect(levels(`teeth-lion-lit-${k + 1}`)).toEqual(level.map(([p, y]) => [p, y === 0 ? 0 : -y]));
+    // Dark until the roar, a beat into the round.
+    const roar = Number.parseFloat(percentIn(1, k));
+    for (const [p, y] of level) if (p <= roar) expect(y).toBe(100);
+    return Math.min(...level.map(([, y]) => y));
+  });
+  // Higher each round, to the very top at the last.
+  expect(peaks[0]).toBeGreaterThan(peaks[1]);
+  expect(peaks[1]).toBeGreaterThan(peaks[2]);
+  expect(peaks[2]).toBe(0);
+  // It bursts when the burst's sound plays: the meter is gone and its bits fly from that moment.
+  const boom = percentIn(1 + BOOM_AFTER_ROAR, 2);
+  expect(keyframes("teeth-lion-meter-3")).toContain(`${boom} {`);
+  expect(keyframes("teeth-lion-boom-flash")).toContain(`${boom} {`);
+  expect(keyframes("teeth-lion-meter-3")).toMatch(/100% \{\s*transform: [^;]+;\s*opacity: 0;\s*\}\s*$/);
+  expect(keyframes("teeth-lion-boom-stump")).toMatch(/100% \{\s*opacity: 1;\s*\}\s*$/);
 });
 
 // The phase was long (user feedback, 1 December 2026): no pause without voice, knocks or a roar, in any language.
@@ -121,7 +158,11 @@ test("three knocks count in to each roar, a beat apart, higher and louder, the r
   const timing = lionTiming("de");
   const calls: number[] = [];
   const cues = lionCues(timing, (k) => calls.push(k));
-  expect(cues).toHaveLength(ROUNDS.length * (COUNT_BEATS + 2));
+  // Each round's call, knocks and roar, and after the last roar the meter's burst.
+  expect(cues).toHaveLength(ROUNDS.length * (COUNT_BEATS + 2) + 1);
+  const boom = cues[cues.length - 1];
+  expect((boom.at + 120) / BEAT_MS).toBeCloseTo(timing.roars[ROUNDS.length - 1] + BOOM_AFTER_ROAR, 6);
+  expect(boom.play.toString()).toContain("playMeterBoom");
   expect([...cues.map((c) => c.at)]).toEqual([...cues.map((c) => c.at)].sort((a, b) => a - b));
   for (const [k, roar] of timing.roars.entries()) {
     const round = cues.slice(k * (COUNT_BEATS + 2), (k + 1) * (COUNT_BEATS + 2));

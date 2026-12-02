@@ -150,12 +150,20 @@ const TUFT_ROWS: [number, number][] = [
   [14.5, 20.5],
 ];
 
+/**
+ * Half the head's width across the bristles, in brush units: slim, so the monsters behind it show beside it (user
+ * request, December 2026: 9.5 hid too much of the monster being brushed). The tufts stick out a little past it.
+ */
+export const HALF_HEAD = 6.5;
+/** Half the width of the bristle tufts across the head. */
+export const HALF_TUFTS = 7.5;
+
 // The bristles stick out a little round the head, so it reads as a brush even from the back.
 // Two tufts per row with a gap between them; the tip row is the longest, as on a real brush.
 const TUFTS: Box[] = TUFT_ROWS.flatMap((u, row) =>
   [
-    [-11.5, -0.8],
-    [0.8, 11.5],
+    [-HALF_TUFTS, -0.6],
+    [0.6, HALF_TUFTS],
   ].map((w): Box => ({ u, w: w as [number, number], b: [-11, row === 0 ? 0 : -1.5 - (row % 2)], fills: row % 2 ? SKY : WHITE, line: 1.5 })),
 );
 
@@ -163,13 +171,13 @@ const TUFTS: Box[] = TUFT_ROWS.flatMap((u, row) =>
 export const BOXES: Box[] = [
   ...TUFTS,
   // Head, with a rounded-off tip.
-  { u: [-21, 22], w: [-9.5, 9.5], b: [-17, -11], fills: BLUE },
-  { u: [-25, -21], w: [-6.5, 6.5], b: [-16.5, -11.5], fills: BLUE },
+  { u: [-21, 22], w: [-HALF_HEAD, HALF_HEAD], b: [-17, -11], fills: BLUE },
+  { u: [-25, -21], w: [-4.5, 4.5], b: [-16.5, -11.5], fills: BLUE },
   // A thin neck, then the handle: blue, a soft green grip for the thumb, a blue end.
-  { u: [22, 60], w: [-3.5, 3.5], b: [-16, -11], fills: BLUE },
-  { u: [60, 84], w: [-6, 6], b: [-17.5, -10.5], fills: BLUE },
-  { u: [84, 118], w: [-7.5, 7.5], b: [-19, -9], fills: GRIP },
-  { u: [118, 142], w: [-6, 6], b: [-17.5, -10.5], fills: BLUE },
+  { u: [22, 60], w: [-2.5, 2.5], b: [-16, -11], fills: BLUE },
+  { u: [60, 84], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
+  { u: [84, 118], w: [-5.5, 5.5], b: [-19, -9], fills: GRIP },
+  { u: [118, 142], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
 ];
 
 /**
@@ -190,16 +198,16 @@ export interface Fleck {
  * ride on the bristles with every stroke and circle.
  */
 export const FOAM: Fleck[] = [
-  { at: [-15, 8, -3], r: 3, kind: "clump" },
-  { at: [-3, -9, -2], r: 2, kind: "bubble" },
-  { at: [9, 9, -4], r: 2.4, kind: "clump" },
-  { at: [16, -7, -2], r: 1, kind: "dot" },
-  { at: [2, 2, 1], r: 1.6, kind: "bubble" },
-  { at: [-20, -6, -1], r: 2, kind: "clump" },
-  { at: [-9, 11, 0], r: 0.9, kind: "dot" },
-  { at: [-11, -1, 1], r: 3.4, kind: "clump" },
-  { at: [12, 2, -1], r: 1.3, kind: "bubble" },
-  { at: [5, -11, -1], r: 1.2, kind: "dot" },
+  { at: [-15, 5.4, -3], r: 3, kind: "clump" },
+  { at: [-3, -6.1, -2], r: 2, kind: "bubble" },
+  { at: [9, 6.1, -4], r: 2.4, kind: "clump" },
+  { at: [16, -4.8, -2], r: 1, kind: "dot" },
+  { at: [2, 1.4, 1], r: 1.6, kind: "bubble" },
+  { at: [-20, -4.1, -1], r: 2, kind: "clump" },
+  { at: [-9, 7.5, 0], r: 0.9, kind: "dot" },
+  { at: [-11, -0.7, 1], r: 3.4, kind: "clump" },
+  { at: [12, 1.4, -1], r: 1.3, kind: "bubble" },
+  { at: [5, -7.5, -1], r: 1.2, kind: "dot" },
 ];
 /** The foam's faint edge, so it still shows on white teeth. */
 export const FOAM_EDGE = "#d6e9f5";

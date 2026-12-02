@@ -1159,9 +1159,27 @@ const PlacedMonster = memo(function PlacedMonster({
   const { color, variant, still, gone, scared, tickled, blinkMs } = monster;
   const drawn = useMemo(
     () => (
-      <Monster color={color} variant={variant} still={still} gone={gone} scared={scared} tickled={tickled} blinkMs={blinkMs} onTickle={() => onTickle(id)} />
+      <Monster
+        color={color}
+        variant={variant}
+        still={still}
+        gone={gone}
+        scared={scared}
+        tickled={tickled}
+        blinkMs={blinkMs}
+        goo={!sprite}
+        onTickle={() => onTickle(id)}
+      />
     ),
-    [id, color, variant, still, gone, scared, tickled, blinkMs, onTickle],
+    [id, color, variant, still, gone, scared, tickled, blinkMs, onTickle, sprite],
+  );
+  const goo = useMemo(
+    () => (
+      <svg viewBox={spriteBox(MONSTER_REACH)}>
+        <MonsterGoo color={color} variant={variant} />
+      </svg>
+    ),
+    [color, variant],
   );
   if (sprite)
     return (
@@ -1177,6 +1195,8 @@ const PlacedMonster = memo(function PlacedMonster({
           className={`monster-arrive${arrive && ` ${arrive}`}`}
           style={arrive === "leaves" ? ({ "--away-x": `${round(-x * AWAY)}px`, "--away-y": `${round(-y * AWAY)}px` } as CSSProperties) : undefined}
         >
+          {/* Stuck to the tooth, the sticky sugar stays still while the body wobbles over it. */}
+          <div className="monster-goo">{goo}</div>
           <div className="sprite-body">
             <svg viewBox={spriteBox(MONSTER_REACH)}>{drawn}</svg>
           </div>
@@ -1206,36 +1226,37 @@ export function leanOn(away: { x: number; y: number }, facing: number): string {
 }
 
 /**
- * The grains a brushed monster falls apart into: where each lies on its body and where it drifts, in % of its sprite
- * from the sprite's middle, when it comes loose in beats (the top first, so it dissolves from the top down), its size
- * in % and whether it is a foam bubble (a white ring) or a sugar grain in the monster's colour. Spread over the body
- * by the golden angle and fixed, so every monster dissolves alike.
+ * The grains a brushed monster bursts into: where each lies on its body and where it flies, in % of its sprite from
+ * the sprite's middle, when it comes loose in beats (the edge first, then inwards), its size in % and whether it is a
+ * foam bubble (a white ring) or a sugar grain in the monster's colour. Spread round the body by the golden angle, each
+ * flies straight out from the middle past its edge – up, down and to both sides alike, never only upwards, where the
+ * brush lay over most of them (user request, December 2026) – and fixed, so every monster dissolves alike.
  */
-const DUST = Array.from({ length: 16 }, (_, i) => {
+export const MONSTER_DUST = Array.from({ length: 20 }, (_, i) => {
   const angle = i * 2.39996;
-  const r = Math.sqrt((i + 0.5) / 16);
-  const sx = Math.round(19 * r * Math.cos(angle));
-  const sy = Math.round(17 * r * Math.sin(angle));
+  const r = Math.sqrt((i + 0.5) / 20);
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const out = 30 + (i % 4) * 6;
   return {
-    sx,
-    sy,
-    dx: Math.round(sx * 1.8 + (i % 2 ? 6 : -6)),
-    dy: Math.round(sy * 1.2 - 34 - (i % 3) * 8),
-    delay: Math.round((0.15 + ((sy + 17) / 34) * 0.7) * 100) / 100,
-    size: 6 + (i % 3) * 2,
+    sx: Math.round(19 * r * cos),
+    sy: Math.round(17 * r * sin),
+    dx: Math.round(out * cos),
+    dy: Math.round(out * sin),
+    delay: Math.round((0.1 + (1 - r) * 0.5) * 100) / 100,
+    size: 6 + (i % 3) * 2.5,
     foam: i % 3 === 1,
   };
 });
 
 /**
- * A brushed monster dissolves: its body stretches, blurs and fades upwards while it falls apart into sugar grains and
- * foam bubbles that drift off and melt away. Each grain is a small HTML element moved by CSS (`teeth-dust`), never
+ * A brushed monster dissolves: its body swells, blurs and fades while it bursts into sugar grains and foam bubbles that
+ * fly out all round and melt away. Each grain is a small HTML element moved by CSS (`teeth-dust`), never
  * something animated inside an svg.
  */
 function MonsterDust({ color }: { color: string }) {
   return (
     <div className="monster-dust" aria-hidden>
-      {DUST.map((d, i) => (
+      {MONSTER_DUST.map((d, i) => (
         <i
           key={i}
           className={d.foam ? "foam" : undefined}
@@ -1872,8 +1893,99 @@ const MONSTER_DRIPS = [
   ],
 ];
 
-/** Little paws on both sides, pressed flat onto the tooth where the monster clings to it. */
-const MONSTER_PAWS = "M-14.5 1 C-18 0 -20.5 2 -20.5 4.5 C-20.5 7 -18 8 -15 7 Z M14.5 1 C18 0 20.5 2 20.5 4.5 C20.5 7 18 8 15 7 Z";
+/**
+ * Four little paws spread flat on the tooth, two up at its shoulders and two down at its hips, as if it hugged the
+ * tooth with its whole body – not only standing on it.
+ */
+const MONSTER_PAWS = [
+  "M-13 -6 C-16 -10 -20.5 -10.5 -22 -7.5 C-23.2 -4.8 -20.5 -2.6 -15 -1.5 Z",
+  "M13 -6 C16 -10 20.5 -10.5 22 -7.5 C23.2 -4.8 20.5 -2.6 15 -1.5 Z",
+  "M-14.5 5 C-18.5 4.5 -21.5 7 -21 9.8 C-20.5 12.4 -17.4 12.8 -14 10.5 Z",
+  "M14.5 5 C18.5 4.5 21.5 7 21 9.8 C20.5 12.4 17.4 12.8 14 10.5 Z",
+].join(" ");
+
+/**
+ * The sticky sugar a monster is stuck to its tooth with, under its whole body (user feedback, December 2026: with a
+ * puddle under its foot only, it looked as if it hung on the tooth by its feet): a wet sheet of its colour a little
+ * bigger than the body all round, with a wobbly edge of its own per kind, running out into short runs ending in drops
+ * on every side – up, down and sideways – all one blob with one outline.
+ */
+export const MONSTER_GOO = [0, 1, 2].map((variant) => {
+  const n = 16;
+  const points = Array.from({ length: n }, (_, k) => {
+    const a = (k / n) * 2 * Math.PI;
+    const r = 1 + 0.06 * Math.sin(4 * a + variant * 1.7) + 0.04 * Math.cos(7 * a + variant * 2.3);
+    return { x: 20.5 * r * Math.cos(a), y: 1.5 + 18.5 * r * Math.sin(a) };
+  });
+  // A closed, smooth line through the points (Catmull-Rom as cubic curves).
+  const f = (v: number) => v.toFixed(1);
+  const at = (k: number) => points[(k + n) % n];
+  const sheet = `M${f(at(0).x)} ${f(at(0).y)} ${points
+    .map((_, k) => {
+      const [p0, p1, p2, p3] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+      const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+      const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+      return `C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`;
+    })
+    .join(" ")} Z`;
+  // Runs of goo out of the sheet: their angle on the screen (0 to the right, 90 down) and how far out they reach.
+  const threads = [
+    [-128, 25],
+    [-58, 24],
+    [-5, 25],
+    [40, 25],
+    [138, 26],
+    [190, 24],
+  ].map(([angle, reach], i) => ({ angle: angle + variant * 9 * (i % 2 ? 1 : -1), reach: reach - ((variant + i) % 3) }));
+  return { sheet, threads };
+});
+
+/** One run of goo out of the sheet along +x to `reach`, thick where it leaves the sheet and thin before its drop. */
+const gooThread = (reach: number) => `M15 -4 C19 -2.6 ${reach - 3} -1.4 ${reach} -1.1 L${reach} 1.1 C${reach - 3} 1.4 19 2.6 15 4 Z`;
+
+/**
+ * What sticks a monster to its tooth: the wet sheet, its threads and drops, the paws and the drips under its foot,
+ * drawn under its body. A monster being brushed draws it in a still layer of its own under the dancing body
+ * (`.monster-goo`), so it stays stuck on the tooth while the body wobbles over it.
+ */
+export function MonsterGoo({ color, variant }: { color: string; variant: number }) {
+  const goo = MONSTER_GOO[variant % MONSTER_GOO.length];
+  // Sheet, runs and drops are one blob of goo: drawn once in ink a little wider, then filled over it, so a single
+  // outline runs round all of them and none between them.
+  const shapes = (
+    <>
+      <path d={goo.sheet} />
+      {goo.threads.map((t) => (
+        <g key={t.angle} transform={`rotate(${t.angle})`}>
+          <path d={gooThread(t.reach)} />
+          <circle cx={t.reach + 0.6} cy={0} r={2.2} />
+        </g>
+      ))}
+    </>
+  );
+  return (
+    <g className="monster-goo-drawing">
+      <g opacity={0.8}>
+        <g fill={INK} stroke={INK} strokeWidth={2} strokeLinejoin="round" opacity={0.55}>
+          {shapes}
+        </g>
+        <g fill={color}>{shapes}</g>
+      </g>
+      {/* The goo is wet: a few lights on it. */}
+      <g fill="#fff" opacity={0.7}>
+        <ellipse cx={-15} cy={-11} rx={2.6} ry={1.1} transform="rotate(-45 -15 -11)" />
+        <ellipse cx={18} cy={5} rx={2} ry={0.9} transform="rotate(75 18 5)" />
+        <ellipse cx={-8} cy={17.5} rx={2.2} ry={0.9} />
+      </g>
+      <g fill={color} stroke={INK} strokeWidth={1.6} strokeLinejoin="round">
+        {MONSTER_DRIPS[variant % MONSTER_DRIPS.length].map((d) => (
+          <path key={d} d={d} />
+        ))}
+        <path d={MONSTER_PAWS} />
+      </g>
+    </g>
+  );
+}
 
 /** A wet light on the top of a monster's head. */
 const MONSTER_SHINE = "M-10.5 -7.5 C-10 -11 -7 -13 -4 -13 C-6 -11.6 -8 -9.8 -8.6 -7.4 C-9 -6.4 -10.6 -6.4 -10.5 -7.5 Z";
@@ -1889,10 +2001,13 @@ export function Monster({
   tickled,
   blinkMs,
   still,
+  goo = true,
   onTickle,
 }: {
   color: string;
   variant: number;
+  /** Draws what sticks it to its tooth (`MonsterGoo`) under it; a sprite draws that in a still layer of its own instead. */
+  goo?: boolean;
   /** Stands still, not even blinking: in the mirror only the ones to brush now move, so a phone keeps up. */
   still?: boolean;
   gone: boolean;
@@ -1913,15 +2028,9 @@ export function Monster({
       style={{ "--blink": `${-(blinkMs % 3700)}ms` } as CSSProperties}
     >
       <g className="monster-body" data-tap={gone ? "done" : ""} onPointerDown={stop}>
-        {/* Sticky: the monster has melted a little onto its tooth – a puddle of its sugar under it, drips hanging from
-            its foot and little paws stuck to the tooth on both sides (user feedback, November 2026). */}
-        <ellipse cx={0} cy={13} rx={18} ry={4.5} fill={color} opacity={0.5} />
-        <g fill={color} stroke={INK} strokeWidth={1.6} strokeLinejoin="round">
-          {MONSTER_DRIPS[variant % MONSTER_DRIPS.length].map((d) => (
-            <path key={d} d={d} />
-          ))}
-          <path d={MONSTER_PAWS} />
-        </g>
+        {/* Sticky: the monster is stuck to its tooth with its whole body – a wet sheet of its sugar under all of it,
+            threads and drops on every side, four paws spread flat (user feedback, November and December 2026). */}
+        {goo && <MonsterGoo color={color} variant={variant} />}
         <path d={MONSTER_TOPS[variant % MONSTER_TOPS.length]} fill={color} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {variant % MONSTER_TOPS.length === 1 && (
           <g fill={color} stroke={INK} strokeWidth={2}>

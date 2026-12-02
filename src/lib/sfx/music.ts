@@ -161,6 +161,22 @@ export function playCountIn(i: number, delay = 0) {
   if (i >= 2) hiss({ from: 900, to: 4200, duration: 0.5, volume: 0.1, delay: delay + 0.04, q: 0.6 });
 }
 
+/**
+ * "Peng – boiing!" – a loudness meter bursting, `delay` seconds from now (Zähne putzen's lion): a pop and a bang, a
+ * spring wobbling out of it, then its bits clattering down. Its body is in the middle, so a phone's speaker plays it.
+ */
+export function playMeterBoom(delay = 0) {
+  note({ from: 280, to: 1300, duration: 0.12, type: "sine", volume: 0.45, delay });
+  hiss({ from: 2400, to: 500, duration: 0.45, volume: 0.5, q: 0.5, delay });
+  note({ from: 220, to: 90, duration: 0.35, type: "triangle", volume: 0.4, lowpass: 1600, delay });
+  for (let i = 0; i < 7; i++)
+    note({ from: i % 2 ? 760 : 520, to: i % 2 ? 520 : 760, duration: 0.08, type: "triangle", volume: 0.26 - i * 0.03, delay: delay + 0.14 + i * 0.075 });
+  [0.7, 0.82, 0.9, 1.05, 1.2].forEach((at, i) => {
+    hiss({ from: 3200 + i * 400, duration: 0.03, volume: 0.16, q: 3, delay: delay + at });
+    note({ from: PENTATONIC[(i * 3) % PENTATONIC.length] * 2, duration: 0.12, type: "sine", volume: 0.07, delay: delay + at });
+  });
+}
+
 /** "Tusch!" – the end of a drum roll: a big drum, a cymbal and a bright chord. */
 export function playTusch() {
   note({ from: 140, to: 45, duration: 0.7, type: "sine", volume: 0.55 });

@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { MONSTER_DUST, MONSTER_GOO } from "./mouth";
 
 // Phones must keep up (CLAUDE.md): a CSS animation of something inside an svg has the phone paint that whole svg again
 // in every frame. The story once moved its sweets, pupils, brows, cheeks, hearts and chewing mouth inside one picture
@@ -185,12 +186,43 @@ test("no gold frame or glow marks the teeth to brush or their monsters", () => {
   expect(css).not.toMatch(/monster-glow|sprite-glow|glow-breathe/);
 });
 
-// The monsters cling to their teeth, a little sticky (user feedback, November 2026): drips under their foot and paws
-// stuck to the tooth, drawn with the monster itself, so the story's monsters are sticky too.
-test("the monsters look sticky", () => {
+// The monsters cling to their teeth, a little sticky (user feedback, November 2026), and with their whole body, not
+// only by their feet (user feedback, December 2026): a sheet of sugar under all of the body, threads on every side,
+// four paws, drawn with the monster itself, so the story's monsters are sticky too.
+test("the monsters are stuck to the tooth with their whole body", () => {
   const monster = mouth.match(/export function Monster\([\s\S]*?\n\}\n/)?.[0] ?? "";
-  expect(monster).toContain("MONSTER_DRIPS");
-  expect(monster).toContain("MONSTER_PAWS");
+  expect(monster).toContain("<MonsterGoo");
+  const goo = mouth.match(/export function MonsterGoo\([\s\S]*?\n\}\n/)?.[0] ?? "";
+  for (const part of ["goo.sheet", "goo.threads", "MONSTER_DRIPS", "MONSTER_PAWS"]) expect(goo).toContain(part);
+  for (const { threads } of MONSTER_GOO) {
+    // Threads reach out up, down, left and right.
+    const sides = threads.map(({ angle }) => [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)]);
+    expect(sides.some(([, y]) => y < -0.5)).toBe(true);
+    expect(sides.some(([, y]) => y > 0.3)).toBe(true);
+    expect(sides.some(([x]) => x < -0.5)).toBe(true);
+    expect(sides.some(([x]) => x > 0.5)).toBe(true);
+  }
+  // A brushed monster's goo is a still layer under its dancing body, and the dance never tips over the foot.
+  expect(mouth).toMatch(/<div className="monster-goo">/);
+  expect(css).toMatch(/\.sprite-body \{[^}]*transform-origin: 50% 50%/);
+  expect(css).toMatch(/\.origin-monster > svg \{[^}]*transform-origin: 50% (5|6)\d%/);
+  const jelly = css.match(/@keyframes teeth-monster-jelly \{[\s\S]*?\n\}/)?.[0] ?? "";
+  expect(jelly).not.toContain("rotate");
+});
+
+// A brushed monster dissolved upwards, mostly under the brush (user request, December 2026): it swells evenly and its
+// grains fly out on every side.
+test("a brushed monster dissolves in every direction", () => {
+  const dissolve = css.match(/@keyframes teeth-monster-dissolve \{[\s\S]*?\n\}/)?.[0] ?? "";
+  expect(dissolve).not.toMatch(/translate/);
+  expect(dissolve).toMatch(/scale\(1\.\d+\)\s*;\s*filter: blur\(6px\)/);
+  const up = MONSTER_DUST.filter((d) => d.dy < -10).length;
+  const down = MONSTER_DUST.filter((d) => d.dy > 10).length;
+  const left = MONSTER_DUST.filter((d) => d.dx < -10).length;
+  const right = MONSTER_DUST.filter((d) => d.dx > 10).length;
+  for (const n of [up, down, left, right]) expect(n).toBeGreaterThanOrEqual(MONSTER_DUST.length / 4);
+  // Each flies past the body's edge, so it is seen beside the brush.
+  for (const d of MONSTER_DUST) expect(Math.hypot(d.dx, d.dy)).toBeGreaterThanOrEqual(28);
 });
 
 // Along the upright bar the brush lies across the steps, its head pointing from the side at the step running now
