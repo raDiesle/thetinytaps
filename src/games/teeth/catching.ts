@@ -1,22 +1,22 @@
 /**
  * When the brush catches each monster of a step, and where the brush is meanwhile: one timetable for both, so a monster
- * is squeezed the moment the brush lies on it (user feedback, December 2026: the squeeze came when the brush was already
- * a third of the way on to the next tooth, over a second late on the molars). The brush glides to a monster, holds on it
- * while it is squeezed and scrubs on there, then glides on to the next.
+ * dissolves the moment the brush lies on it (user feedback, December 2026: it went when the brush was already a third of
+ * the way on to the next tooth, over a second late on the molars). The brush glides to a monster, holds on it while it
+ * dissolves and scrubs on there, then glides on to the next.
  */
 
 const BEAT_MS = 60000 / 112;
 /** Before the first catch: the step's monsters have grown in (`teeth-monster-grow`, two beats) and the brush has turned into place. */
 export const FIRST_CATCH_MS = 2 * BEAT_MS;
-/** After the last catch, so its dissolve (`teeth-monster-dissolve`, three beats) ends before the step's monsters go. */
+/** After the last catch, so its dissolve (`teeth-monster-dissolve`, two beats) and its grains end before the step's monsters go. */
 const LAST_LEFT_MS = 3 * BEAT_MS;
-/** A short step leaves less after the last catch, but at least the squeeze's beat. */
+/** A short step leaves less after the last catch, but at least a beat. */
 const LAST_LEFT_MIN_MS = BEAT_MS;
 /** A short step's catches stand at least this far apart where it can, taking it from the time after the last one. */
 const MIN_GAP_MS = 800;
 /**
  * The brush's target arrives this long before the catch: its layer glides there by a CSS transition (`.brush-layer`,
- * 0.4 s ease-out) and the clock ticks every 200 ms, so the brush seen on the screen lies on the monster as it is squeezed.
+ * 0.4 s ease-out) and the clock ticks every 200 ms, so the brush seen on the screen lies on the monster as it dissolves.
  */
 export const ARRIVE_EARLY_MS = 250;
 /** The glide from one monster to the next takes at most this long; the rest of the time between them the brush holds. */

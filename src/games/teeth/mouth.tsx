@@ -57,7 +57,7 @@ import {
   Nose,
   SkinGradient,
 } from "./face";
-import { Brush, lerp3, squeezeOut, type BrushAnchor } from "./brush";
+import { Brush, lerp3, type BrushAnchor } from "./brush";
 import type { Motion } from "./steps";
 import { faceKey } from "./stains";
 import { MouthInside } from "./inside";
@@ -861,7 +861,6 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
     // The ones being brushed move, so each lies in a layer of its own (Sprite), placed on the screen.
     const spot = m.waiting ? { x: at.x, y: at.y, scale: MONSTER_SIZE * project.zoom } : onScreen(at, MONSTER_SIZE * project.zoom);
     const lean = leanOn(jaw.direction(face.normal), facing);
-    const squeeze = m.gone && !m.waiting ? squeezedBy(squeezeOut(anchorAt(m, m.surface), m.surface, m.tooth, jaw), lean, MONSTER_SIZE * project.zoom) : null;
     return (
       <PlacedMonster
         key={m.id}
@@ -876,8 +875,6 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
         variant={m.variant}
         still={m.waiting || m.leaving}
         gone={m.gone}
-        squeezeAngle={squeeze?.angle ?? 0}
-        squeezeBy={squeeze?.by ?? 1}
         scared={m.scared}
         tickled={m.tickled}
         blinkMs={m.blinkMs}
@@ -1143,8 +1140,6 @@ const PlacedMonster = memo(function PlacedMonster({
   lean,
   sprite,
   arrive,
-  squeezeAngle,
-  squeezeBy,
   onTickle,
   ...monster
 }: {
@@ -1158,9 +1153,6 @@ const PlacedMonster = memo(function PlacedMonster({
   sprite: boolean;
   /** A sprite growing in as its step comes, or shrinking away into the mouth as the brushing begins; "" staying. */
   arrive: "" | "grows" | "leaves";
-  /** Caught by the brush (`gone`): which way it is squeezed out in its sprite, in degrees, and how far (`squeezedBy`). */
-  squeezeAngle: number;
-  squeezeBy: number;
   onTickle: (id: number) => void;
 } & Omit<Parameters<typeof Monster>[0], "onTickle">) {
   // While the head turns only the place changes: the monster itself is kept, so React doesn't draw it again.
@@ -1185,18 +1177,7 @@ const PlacedMonster = memo(function PlacedMonster({
           className={`monster-arrive${arrive && ` ${arrive}`}`}
           style={arrive === "leaves" ? ({ "--away-x": `${round(-x * AWAY)}px`, "--away-y": `${round(-y * AWAY)}px` } as CSSProperties) : undefined}
         >
-          <div
-            className="sprite-body"
-            style={
-              gone
-                ? ({
-                    "--squeeze-a": `${squeezeAngle}deg`,
-                    "--squeeze-k": squeezeBy,
-                    "--squeeze-s": round(1 / Math.sqrt(squeezeBy), 100),
-                  } as CSSProperties)
-                : undefined
-            }
-          >
+          <div className="sprite-body">
             <svg viewBox={spriteBox(MONSTER_REACH)}>{drawn}</svg>
           </div>
         </div>
@@ -1208,32 +1189,6 @@ const PlacedMonster = memo(function PlacedMonster({
 
 /** How far a monster shrinking away goes towards the middle of the mouth, a share of its way there. */
 const AWAY = 0.25;
-
-/** How far a monster reaches from its middle across, in its own units (`Monster`, about 30 wide). */
-const MONSTER_HALF = 15;
-/** How far a squeezed monster shows past the brush's head on each side, in its own half-widths. */
-const SQUEEZE_PAST = 1;
-
-/**
- * How a monster the brush catches is squeezed: so flat under the head that it bulges out past the head's edges on
- * both sides, where the head is thinnest on the screen (`squeezeOut`) – the brush lies in front of it, and only so is
- * it seen that the brush has caught it (user request, November 2026). The squeeze is done inside the sprite, under its
- * lean (`leanOn`), so the screen's direction is turned back through the lean first. `size` is how big one of the
- * monster's units is in the picture; `angle` in degrees in the sprite, `by` how much longer it gets that way.
- */
-export function squeezedBy(head: { angle: number; reach: number }, lean: string, size: number): { angle: number; by: number } {
-  const a = (head.angle * Math.PI) / 180;
-  let d = { x: Math.cos(a), y: Math.sin(a) };
-  if (lean) {
-    const [m11, m12, m21, m22] = lean.split(" ").map(Number);
-    // CSS matrix(a, b, c, d): x' = a x + c y, y' = b x + d y; solved for the sprite's own direction.
-    const det = m11 * m22 - m21 * m12 || 1;
-    d = { x: (m22 * d.x - m21 * d.y) / det, y: (-m12 * d.x + m11 * d.y) / det };
-  }
-  const stretch = Math.hypot(d.x, d.y);
-  const by = Math.min(3.4, Math.max(1.8, (head.reach / (MONSTER_HALF * size) + SQUEEZE_PAST) * stretch));
-  return { angle: Math.round((Math.atan2(d.y, d.x) * 180) / Math.PI / 5) * 5, by: round(by) };
-}
 
 /**
  * A monster lies on its tooth's face, not upright in front of it (user feedback, November 2026: on the teeth seen from
@@ -1273,7 +1228,7 @@ const DUST = Array.from({ length: 16 }, (_, i) => {
 });
 
 /**
- * A brushed monster dissolves: its body squeezes, blurs and fades upwards while it falls apart into sugar grains and
+ * A brushed monster dissolves: its body stretches, blurs and fades upwards while it falls apart into sugar grains and
  * foam bubbles that drift off and melt away. Each grain is a small HTML element moved by CSS (`teeth-dust`), never
  * something animated inside an svg.
  */
@@ -1292,8 +1247,7 @@ function MonsterDust({ color }: { color: string }) {
               "--dy": `${d.dy}%`,
               "--size": `${d.size}%`,
               "--grain": color,
-              // After the beat it is held squeezed under the brush.
-              animationDelay: `${((1 + d.delay) * 0.536).toFixed(3)}s`,
+              animationDelay: `${(d.delay * 0.536).toFixed(3)}s`,
             } as CSSProperties
           }
         />
