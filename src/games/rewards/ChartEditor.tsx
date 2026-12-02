@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { dayKey } from "@/lib/days";
 import { useFigure } from "@/lib/common";
-import { type Localized, useAppLanguage, useT } from "@/lib/language";
+import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/language";
 import {
   type Board,
   type BoardReward,
@@ -64,6 +64,7 @@ import {
   type PlanView,
   REWARDS,
   type SheetFrame,
+  type SheetGround,
   SHEET_FRAMES,
   type Slot,
   SLOT_BY_ID,
@@ -124,6 +125,7 @@ import {
   withSteps,
 } from "./plan";
 import { BIG_DAY, PaperArrow, PLAN_SCREEN, PlanSheet, useStepLabel } from "./PlanSheet";
+import { groundsOffered, groundThumb } from "./SheetGround";
 
 /** A chart while it is made or changed: a board or a plan. */
 export type Draft = { type: "board"; board: Board } | { type: "plan"; plan: Plan };
@@ -272,6 +274,7 @@ const KIND_OF_CHART: Localized = {
 const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
 const COLOURS: Localized = { de: "Farben", en: "Colours", zh: "颜色", hi: "रंग", es: "Colores", ar: "الألوان", ru: "Цвета" };
 const FRAME: Localized = { de: "Rahmen", en: "Frame", zh: "边框", hi: "फ़्रेम", es: "Marco", ar: "الإطار", ru: "Рамка" };
+const GROUND: EnglishFirst = { en: "Background", de: "Hintergrund", zh: "背景", hi: "पृष्ठभूमि", es: "Fondo", ar: "الخلفية", ru: "Фон" };
 
 /** A draft with another photo of the child, or none. */
 const withChartPhoto = (draft: Draft, photo: ChartPhoto | undefined): Draft =>
@@ -289,8 +292,8 @@ const withPhotosRedrawn = (draft: Draft, rename: ReadonlyMap<string, string>, ph
 /** The chart itself of a draft: what changes when anything on it changes (the draft around it is made anew on every render). */
 const chartOf = (draft: Draft): Board | Plan => (draft.type === "board" ? draft.board : draft.plan);
 
-/** The draft with some of the fields a board and a plan share changed (its colours, its frame). */
-const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "frame">>): Draft =>
+/** The draft with some of the fields a board and a plan share changed (its colours, its frame, its ground). */
+const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "frame" | "ground">>): Draft =>
   draft.type === "board" ? { type: "board", board: { ...draft.board, ...change } } : { type: "plan", plan: { ...draft.plan, ...change } };
 
 /** The draft with its chart's signs changed alike, a plan's or a board's. */
@@ -837,6 +840,24 @@ export function ChartEditor({
               ))}
             </span>
           </div>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(GROUND)}</span>
+            <span className="rw-frames" role="group" aria-label={t(GROUND)}>
+              {groundsOffered().map((ground) => (
+                <button
+                  key={ground.id}
+                  type="button"
+                  className="rw-frame"
+                  aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
+                  aria-label={t(ground.label)}
+                  title={`${t(GROUND)}: ${t(ground.label)}`}
+                  onClick={() => onChange(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
+                >
+                  <GroundPic id={ground.id} emoji={ground.emoji} />
+                </button>
+              ))}
+            </span>
+          </div>
           {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
           {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
         </section>
@@ -1141,6 +1162,22 @@ function FramePic({ id }: { id: SheetFrame }) {
       <rect x={11} y={10} width={18} height={2.6} rx={1} fill="currentColor" opacity={0.55} />
       <rect x={11} y={15.5} width={7} height={6} rx={1} fill="currentColor" opacity={0.25} />
       <rect x={22} y={15.5} width={7} height={6} rx={1} fill="currentColor" opacity={0.25} />
+    </svg>
+  );
+}
+
+/** A ground's small picture: its cut once made, else a small sheet with its emoji (plain for none). */
+function GroundPic({ id, emoji }: { id: SheetGround; emoji: string }) {
+  const thumb = groundThumb(id);
+  if (thumb) return <img className="rw-frame-pic rw-ground-pic" src={thumb} alt="" loading="lazy" decoding="async" />;
+  return (
+    <svg className="rw-frame-pic" viewBox="0 0 40 30" aria-hidden>
+      <rect x={4} y={3} width={32} height={24} rx={4} fill="#fff" stroke="currentColor" strokeWidth={1.2} />
+      {id !== "none" && (
+        <text x={20} y={21} fontSize={15} textAnchor="middle">
+          {emoji}
+        </text>
+      )}
     </svg>
   );
 }

@@ -52,6 +52,7 @@ import {
   stepLimit,
   stepsOn,
 } from "./plan";
+import { groundClass, SheetGround } from "./SheetGround";
 
 /** Over the first of an Erst–Dann pair. */
 const FIRST: Localized = { de: "Erst", en: "First", zh: "先", hi: "पहले", es: "Primero", ar: "أولًا", ru: "Сначала" };
@@ -201,9 +202,10 @@ export function PlanSheet({
 
   return (
     <div
-      className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
+      className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${groundClass(plan.ground)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
       style={style}
     >
+      <SheetGround ground={plan.ground} />
       {look.print && look.color && <SheetStrip theme={theme} />}
       <header className={head.className} style={head.style}>
         {corner && photo}

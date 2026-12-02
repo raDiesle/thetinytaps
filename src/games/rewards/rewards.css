@@ -1788,6 +1788,67 @@
   border-color: transparent;
 }
 
+/*
+ * The sheet's painted ground („Stil“ → „Hintergrund“, `SheetGround.tsx`; user request, 2 December 2026): motifs round
+ * the edges behind everything on the sheet, the lying picture on a wide sheet and the standing one on a tall sheet
+ * (the sheet is the size container), laid over the theme's paper by multiply so its colour still shows in the middle.
+ */
+.rw-sheet.rw-grounded {
+  position: relative;
+  isolation: isolate;
+}
+
+.rw-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--rw-ground-wide) center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+@container (orientation: portrait) {
+  .rw-ground {
+    background-image: var(--rw-ground-tall);
+  }
+}
+
+/* A grey print keeps the motifs as soft grey, to colour in or to leave. */
+.rw-grey .rw-ground {
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.55;
+}
+
+/* The dev server's stand-in until the pictures are made: the motif's emoji in each corner. */
+.rw-ground-corner {
+  position: absolute;
+  font-size: 9cqmin;
+  line-height: 1;
+  opacity: 0.45;
+}
+
+.rw-ground-tl {
+  top: 1.5cqmin;
+  left: 1.5cqmin;
+}
+
+.rw-ground-tr {
+  top: 1.5cqmin;
+  right: 1.5cqmin;
+}
+
+.rw-ground-bl {
+  bottom: 1.5cqmin;
+  left: 1.5cqmin;
+}
+
+.rw-ground-br {
+  right: 1.5cqmin;
+  bottom: 1.5cqmin;
+}
+
 .rw-grey {
   --rw-paper: #fff;
   --rw-main: #a0a0a0;
