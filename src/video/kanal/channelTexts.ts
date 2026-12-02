@@ -12,8 +12,16 @@ export const CHANNEL_SITE = "https://www.littlestepstogrow.com/";
 /** The channel's name: the site's, the same in every language (YouTube allows at most 50 letters). */
 export const CHANNEL_NAME = SITE_NAME;
 
-/** The handle, as Y-03 planned it (3–30 letters: a–z, digits, „.“, „_“, „-“). */
-export const CHANNEL_HANDLE = "@littlestepstogrow";
+/**
+ * The handle to set in YouTube Studio (3–30 letters: a–z, digits, „.“, „_“, „-“). Y-03 planned `@littlestepstogrow`, but
+ * that one belongs to another channel („Max Mustermann“, checked 2 December 2026), and YouTube gave the operator's channel
+ * the made-up `@LittleStepsToGrow-p9m` (`CHANNEL_CREATED`); `@littlestepstogrowapp` was free that day and keeps the name
+ * whole. YouTube Studio shows whether it still is.
+ */
+export const CHANNEL_HANDLE = "@littlestepstogrowapp";
+
+/** The channel as the operator created it (2 December 2026), under the handle YouTube made up for it. */
+export const CHANNEL_CREATED = "https://www.youtube.com/@LittleStepsToGrow-p9m";
 
 /**
  * The language the channel's name and description are first written in (English, as everything new); the others are
