@@ -109,7 +109,11 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   November 2026), drawn in the brush's own layer so they ride on the bristles with every stroke and circle.
 - A brushed monster dissolves, never just pops away (user request, November 2026): body and grains are HTML layers of
   its sprite (`MonsterDust`), moved by transform, opacity and filter, never an animation inside its svg
-  (`layers.test.ts`), and the grains are few and calm – sugar and foam of the picture, no stars or confetti.
+  (`layers.test.ts`), and the grains are few and calm – sugar and foam of the picture, no stars or confetti. It
+  dissolves in every direction, never only upwards (user request, December 2026: upwards it went mostly under the brush
+  and was hardly seen): the body swells evenly round its middle as it blurs and fades, the grains fly straight out from
+  the middle past its edge – up, down and to both sides alike (`MONSTER_DUST`) – and its sticky sugar melts away after
+  it (`teeth-monster-goo-melt`). `layers.test.ts` checks.
 - A monster the brush reaches dissolves at once, never squeezed flat under the brush first (user request, December
   2026: the squeeze, stretched past the head's edges to show the brush had caught it, did not always fit the brush and
   was taken out completely – never bring back a squeeze, squash or bulge under the brush). It dissolves the moment the
@@ -137,7 +141,9 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   basin into the tidying (`.prep-spat`). `foam.test.ts` and `spit.test.ts` check.
 - While brushing only the song is heard: a monster dissolves silently, no fizz or other sound of its own (user
   feedback, November 2026; `layers.test.ts` checks `TeethPlay`). A tapped monster's giggle stays, since the child set it off.
-- The brush is a child's brush, its head about a milk molar long (`SIZE` in `brush.tsx`, at most 0.75, `brush.test.ts`),
+- The brush is a child's brush, its head about a milk molar long (`SIZE` in `brush.tsx`, at most 0.75, `brush.test.ts`)
+  and slim across, so the monster being brushed shows beside it (`HALF_HEAD`, `HALF_TUFTS`; user request, December
+  2026: a head 19 units wide hid too much of it – nothing of the brush is wider than its tufts, its foam included),
   and on the back teeth' outside its handle comes out of the corner of the mouth towards the viewer (`CHEEK_ANGLE`), so
   it hides as few teeth and monsters as it can: a bigger brush lying along the row covered the molars being brushed
   (user feedback, November 2026, asked twice – the brush was made smaller two times).
@@ -219,10 +225,15 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   moves in as the jaw tips and out as it comes back (`tipped`), so it follows the glide and never jumps; the lips may
   then lie past the screen's edge, and an arrow on them stays whole at that edge (`LipArrows`' `seen`). Look at a new
   open view at 844×390 and at 4:3, where the row's width sets the zoom.
-- A monster clings to its tooth, a little sticky (user feedback, November 2026): a puddle of its sugar under it, drips
-  in its colour hanging from its foot (`MONSTER_DRIPS`, a little different per kind), little paws pressed flat onto
-  the tooth on both sides (`MONSTER_PAWS`) and a wet shine on its head – all drawn in `Monster`, so the story's are the
-  same. `layers.test.ts` checks.
+- A monster clings to its tooth, a little sticky, and with its whole body – never as if it hung on the tooth by its
+  feet (user feedback, November and December 2026: a puddle under its foot only and a dance tipping over the foot looked
+  so): under all of it lies a blob of its sugar a little bigger than the body, its edge wobbly per kind and running out
+  into short runs ending in drops on every side, one outline round the whole blob (`MONSTER_GOO`, `MonsterGoo`), with
+  wet lights on it, four paws spread flat (two at its shoulders, two at its hips, `MONSTER_PAWS`), drips under its foot
+  (`MONSTER_DRIPS`) and a wet shine on its head – drawn in `Monster`, so the story's are the same. Never thin threads
+  with an outlined drop each: they read as a germ's spikes. A monster being brushed draws the goo in a still layer of
+  its own under its dancing body (`.monster-goo`), and the body wobbles like jelly round its middle (squashed, stretched,
+  leaning by a skew), never rotating over its foot; the story's monsters wobble alike. `layers.test.ts` checks.
 - Nothing yellow marks the teeth to brush (user feedback, November 2026): a gold frame pulsing on each of them was
   taken out – their grey-yellow stain and their monsters say which they are. No glow lies
   behind the monsters either (user feedback, November 2026: a glow round each was taken out) – the monsters dancing to the

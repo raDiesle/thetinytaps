@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { BOXES, drawOrder, FOAM, FOAM_EDGE, FOAM_FIRST, SIZE, turnLeft, type Facing } from "./brush";
+import { BOXES, drawOrder, FOAM, FOAM_EDGE, FOAM_FIRST, HALF_HEAD, HALF_TUFTS, SIZE, turnLeft, type Facing } from "./brush";
 
 // The bristle tufts stand on the bristle side of the head (b above -11), the head, neck and handle behind them.
 const isTuft = (i: number) => BOXES[i].b[0] >= -11;
@@ -60,6 +60,15 @@ describe("brush size", () => {
   // A bigger brush hid the teeth being brushed and their monsters (user feedback, November 2026, asked twice).
   test("the brush stays small, about a milk molar's head", () => {
     expect(SIZE).toBeLessThanOrEqual(0.75);
+  });
+
+  // A wide head hid the monster being brushed (user request, December 2026): the head is slim, nothing of the brush is
+  // wider than its tufts, and the foam stays on the bristles.
+  test("the head is slim, so the monster behind it shows beside it", () => {
+    expect(HALF_HEAD).toBeLessThanOrEqual(6.5);
+    expect(HALF_TUFTS).toBeLessThanOrEqual(HALF_HEAD + 1);
+    for (const box of BOXES) expect(Math.max(-box.w[0], box.w[1])).toBeLessThanOrEqual(HALF_TUFTS);
+    for (const fleck of FOAM) expect(Math.abs(fleck.at[1])).toBeLessThanOrEqual(HALF_TUFTS);
   });
 });
 
