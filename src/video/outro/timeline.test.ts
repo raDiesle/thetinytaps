@@ -63,6 +63,11 @@ test("the code always leads to the home page in the video's language, so one out
   expect(read(join(import.meta.dir, "../../../tools/video.ts"))).not.toContain("ziel");
 });
 
+test("a quick preview (--schnell) or a stretch (--von, --bis) never takes the real video's file name", () => {
+  const tool = read(join(import.meta.dir, "../../../tools/video.ts"));
+  expect(tool).toMatch(/const fileName = \[[^\]]*stretch[^\]]*fast && "schnell"\]/);
+});
+
 test("every page a video links to is a page of the site, German at the root and the others under their prefix", () => {
   const pages = new Set(["/", ...CATEGORIES.flatMap((category) => category.games.map((game) => game.href))]);
   for (const [path] of VIDEO_PAGES) expect(pages.has(path)).toBe(true);

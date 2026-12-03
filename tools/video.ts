@@ -19,6 +19,9 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                     and its text for YouTube Studio (.youtube.txt) beside it – what a page's `files` gives
 //   bun run video aufraeumlied --vorschaubild   only its thumbnail, as a 1280 × 720 JPEG for YouTube
 //   --fps 30          frames per second (default 60)
+//   --schnell         a quick look while working, never for YouTube: half the size (960 × 540), 15 frames a second
+//                     (unless --fps), JPEG frames and a fast encoder, into <name>-schnell.mp4 beside the real one
+//   --von 30 --bis 60 only that stretch of the video, in seconds (its sound too), into <name>-30-60s.mp4
 //   --shots 0.9,2.8   only pictures of these seconds, as PNG, to look at (no video)
 //   --out <folder>    where the files go (default video-out/, not in git)
 
@@ -37,7 +40,14 @@ const option = (name: string) => {
 const name = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")) ?? "intro";
 const path = VIDEOS[name];
 if (!path) throw new Error(`Unknown video „${name}“: ${Object.keys(VIDEOS).join(", ")}`);
-const fps = Number(option("fps") ?? 60);
+/** A quick look while working: smaller, fewer frames, cheaper pictures and encoding – never the file for YouTube. */
+const fast = args.includes("--schnell");
+const fps = Number(option("fps") ?? (fast ? 15 : 60));
+/** The window, and so the video's size: the page fits the 1920 × 1080 canvas into it. */
+const size = fast ? { width: 960, height: 540 } : { width: 1920, height: 1080 };
+/** Only a stretch of the video (`--von`, `--bis`, seconds). */
+const from = Number(option("von") ?? 0);
+const until = option("bis") === undefined ? undefined : Number(option("bis"));
 const shots = option("shots")
   ?.split(",")
   .map(Number)
@@ -52,22 +62,24 @@ if (variant) query.set("variante", variant);
 if (video) query.set("video", video);
 const thumbnail = args.includes("--vorschaubild");
 if (thumbnail) query.set("vorschaubild", "");
-const fileName = [name, variant, video, language].filter(Boolean).join("-");
+const stretch = from > 0 || until !== undefined ? `${from}-${until ?? "ende"}s` : undefined;
+const fileName = [name, variant, video, language, stretch, fast && "schnell"].filter(Boolean).join("-");
 const outDir = option("out") ?? join(import.meta.dir, "..", "video-out");
 mkdirSync(outDir, { recursive: true });
 
 const site = await siteUrl({ url: option("url") });
-const { cdp, stop } = await launchChrome({ width: 1920, height: 1080, scale: 1 });
+const { cdp, stop } = await launchChrome({ ...size, scale: 1 });
 
-/** A picture of the page as it is now. */
-const capture = async () => Buffer.from((await cdp.send<{ data: string }>("Page.captureScreenshot", { format: "png" })).data, "base64");
+/** A picture of the page as it is now: a PNG, or for `--schnell` a JPEG, which Chrome encodes several times quicker. */
+const capture = async (format: "png" | "jpeg" = "png") =>
+  Buffer.from((await cdp.send<{ data: string }>("Page.captureScreenshot", format === "jpeg" ? { format, quality: 85 } : { format })).data, "base64");
 
 /** Shows the frame at second `t`: the page draws it and waits for it to be painted. */
 const seek = (t: number) => evaluate(cdp, `window.__video.seek(${t})`);
 
 try {
   await cdp.send("Page.enable");
-  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await cdp.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
   await open(cdp, `${site.url}${path}?${query}`);
   // The page's code may still be loading after the load event (a lazy page): wait for its handle.
   for (let tries = 0; tries < 100 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);
@@ -109,18 +121,21 @@ try {
         "error",
         "-f",
         "image2pipe",
+        "-c:v",
+        fast ? "mjpeg" : "png",
         "-framerate",
         String(fps),
         "-i",
         "-",
+        ...(stretch ? ["-ss", String(from), ...(until === undefined ? [] : ["-t", String(until - from)])] : []),
         "-i",
         wav,
         "-c:v",
         "libx264",
         "-preset",
-        "slow",
+        fast ? "veryfast" : "slow",
         "-crf",
-        "14",
+        fast ? "23" : "14",
         "-pix_fmt",
         "yuv420p",
         "-c:a",
@@ -137,16 +152,19 @@ try {
       ],
       { stdin: "pipe", stdout: "inherit", stderr: "inherit" },
     );
-    const frames = Math.round(seconds * fps);
-    for (let frame = 0; frame < frames; frame++) {
+    const first = Math.round(from * fps);
+    const end = Math.round(Math.min(until ?? seconds, seconds) * fps);
+    const frames = end - first;
+    const started = performance.now();
+    for (let frame = first; frame < end; frame++) {
       await seek(frame / fps);
-      ffmpeg.stdin.write(await capture());
+      ffmpeg.stdin.write(await capture(fast ? "jpeg" : "png"));
       if (frame % fps === 0) process.stdout.write(`\r${name}: ${(frame / fps).toFixed(0)} / ${seconds} s`);
     }
     await ffmpeg.stdin.end();
     if ((await ffmpeg.exited) !== 0) throw new Error("ffmpeg failed.");
     rmSync(wav);
-    console.log(`\r${mp4} (${frames} frames at ${fps} fps)`);
+    console.log(`\r${mp4} (${frames} frames at ${fps} fps, ${((performance.now() - started) / 1000).toFixed(0)} s)`);
   }
 } finally {
   stop();
