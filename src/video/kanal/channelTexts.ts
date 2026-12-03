@@ -20,6 +20,9 @@ export const CHANNEL_NAME = SITE_NAME;
  */
 export const CHANNEL_HANDLE = "@littlestepstogrowapp";
 
+/** The channel's id, for direct links into YouTube Studio (its profile: `studio.youtube.com/channel/<id>/editing/profile`). */
+export const CHANNEL_ID = "UCnOosj8AkzLYZrL-HuFM4Xw";
+
 /** The channel as the operator created it (2 December 2026), under the handle YouTube made up for it. */
 export const CHANNEL_CREATED = "https://www.youtube.com/@LittleStepsToGrow-p9m";
 
@@ -83,28 +86,45 @@ export const CHANNEL_LINKS: ChannelLink[] = [
 ];
 
 /**
- * Keywords for „Einstellungen → Kanal“ (at most 500 letters with their quotes and commas): the words parents type
- * into YouTube for the series of Y-03 and the first videos, English and German – never another product's name.
+ * Keywords for „Einstellungen → Kanal“: one field for the whole channel, which YouTube can't translate, so
+ * it holds the words parents type in every app language (user question, 3 December 2026) – the name and Tapsi first,
+ * then the songs and helpers of the first videos, a few per language. At most 500 letters with quotes and commas.
+ * YouTube weighs them little (a video is found by its own title and description, Y-18), so they stay few and plain –
+ * never another product's name.
  */
 export const CHANNEL_KEYWORDS = [
   SITE_NAME,
+  "Tapsi",
+  // English
   "kids songs",
   "clean up song",
   "brush teeth song",
-  "potty training song",
+  "potty training",
   "visual timer for kids",
-  "toddler songs",
-  "stories for toddlers",
-  "Tapsi",
+  // German
   "Kinderlieder",
   "Aufräumlied",
   "Zähneputzlied",
   "Töpfchen",
   "Timer für Kinder",
-  "Kleinkind",
-  "Vorlesegeschichten",
-  "Kita-Start",
-  "Schnullerfee",
+  // Chinese
+  "儿歌",
+  "收拾歌",
+  "刷牙歌",
+  // Hindi
+  "बच्चों के गाने",
+  "दाँत साफ़ करना",
+  // Spanish
+  "canciones infantiles",
+  "canción para recoger",
+  "cepillarse los dientes",
+  // Arabic
+  "أغاني أطفال",
+  "تنظيف الأسنان",
+  // Russian
+  "детские песни",
+  "песенка про уборку",
+  "чистим зубы",
 ];
 
 /** The keywords as YouTube takes them: comma-separated, a keyword of several words in quotes. */
@@ -117,9 +137,24 @@ export const CHANNEL_SETTINGS = [
     choice: "Für jedes Video einzeln festlegen",
     why: "Die Lieder und Geschichten sind „speziell für Kinder“, die Videos für Eltern (Y-11, `toepfchen-eltern`) nicht – ein ganzer Kinderkanal schlösse sie mit ein.",
   },
-  { setting: "Land", choice: "Deutschland", why: "Dort sitzt, wer die Seite betreibt (Impressum)." },
+  { setting: "Land (Einstellungen → Kanal)", choice: "Deutschland", why: "Dort sitzt, wer die Seite betreibt (Impressum)." },
   {
-    setting: "Kontakt-E-Mail (Kanalanpassung → Basisinfo)",
+    setting: "Sprache des Kanalnamens und der Beschreibung (Anpassung → Profil)",
+    choice: "Englisch, die anderen sechs unter „Sprache hinzufügen“",
+    why: "Englisch zuerst wie alles Neue; jeder Zuschauer sieht die Beschreibung in seiner Sprache.",
+  },
+  {
+    setting: "Standardeinstellungen für Uploads → Kategorie",
+    choice: "Bildung",
+    why: "Lieder und Geschichten zum Mitmachen für den Alltag; dieselbe Kategorie für jedes Video, ob für Kinder oder Eltern.",
+  },
+  {
+    setting: "Standardeinstellungen für Uploads → Videosprache",
+    choice: "Leer lassen, bei jedem Video setzen",
+    why: "Jedes Video hat seine Sprache (oder mehrere Tonspuren, Y-17); eine falsche Voreinstellung führte YouTube bei der Empfehlung in die Irre.",
+  },
+  {
+    setting: "Kontakt-E-Mail (Anpassung → Profil)",
     choice: "Die Kontaktadresse aus dem Impressum (`CONTACT_EMAIL` in src/content/legal.ts)",
     why: "Eine Adresse für alles; sie steht für Eltern schon im Impressum.",
   },
