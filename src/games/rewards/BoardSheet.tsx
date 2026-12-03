@@ -222,7 +222,7 @@ export function BoardSheet({
         {board.kind === "month" && (
           <MonthSheet board={board} stars={shown} real={real} linked={linked} today={today} day={day} editing={editing} {...fieldProps} />
         )}
-        {board.kind === "day" && <DayCards board={board} stars={shown} real={real} linked={linked} today={today} day={day} {...fieldProps} />}
+        {board.kind === "day" && <DayCards board={board} stars={shown} real={real} linked={linked} today={today} day={day} editing={editing} {...fieldProps} />}
         {board.kind === "collect" && (
           <CollectWays board={board} shown={shown} real={real} aspect={aspect} rewardLabel={rewardLabel} edit={editing} {...fieldProps} />
         )}
@@ -412,11 +412,12 @@ type GridProps = FieldLook & {
 };
 
 /** The state of a task's field on a day, and whether only an example star fills it. */
-function fieldOf({ stars, real, linked, today, look }: GridProps, day: Date, task: BoardTask, slot: Slot | undefined) {
+function fieldOf({ stars, real, linked, today, look, editing }: GridProps, day: Date, task: BoardTask, slot: Slot | undefined) {
   // On paper every day is just a day: no today, no future.
   if (look.print) return { state: "open" as FieldState, isExample: false };
   const filled = isFilled(stars, linked, day, task, slot);
-  const state: FieldState = filled ? "filled" : dayKey(day) > dayKey(today) ? "future" : "open";
+  // Being made, no day lies ahead either: what is made is printed, and faded days would print no differently.
+  const state: FieldState = filled ? "filled" : !editing && dayKey(day) > dayKey(today) ? "future" : "open";
   return { state, isExample: filled && !isFilled(real, linked, day, task, slot) };
 }
 
