@@ -1,10 +1,17 @@
-import type { ReactNode } from "react";
-import type { Theme } from "./catalog";
-import { DECOR_MM, type PosterDecor } from "./poster";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import type { DrawnGround, Theme } from "./catalog";
 
-// The drawn decoration round a photo poster (T-33, T-40): a frame in the band of `DECOR_MM` along the poster's edge,
-// drawn in the poster's layout millimetres so its motifs keep their shape on every format (a panorama gets more of
-// them, never wider ones). Still, like everything on paper; the sheet itself stays exactly as on A4 inside it.
+// The drawn grounds of „Stil“ → „Hintergrund“ (T-33, T-40; user request, 3 December 2026: the photo poster's „Schmuck“
+// was the same thing as the sheet's ground and moved there): a border of motifs in a band of `DECOR_MM` along the
+// sheet's edge, drawn in units of a sheet whose short side is `SHORT_UNITS`, so the motifs keep their shape on every
+// sheet (a wide one gets more of them, never wider ones). Still, like everything on paper, and the same on screen, A4
+// and the photo poster, since it lies on the sheet itself.
+
+/** How far the border reaches in from the sheet's edge, in drawing units. */
+export const DECOR_MM = 14;
+
+/** The short side of a sheet in drawing units: about an A4 sheet's inside in millimetres. */
+const SHORT_UNITS = 190;
 
 /** Centres of `n` motifs spread evenly along a length, at least `gap` apart, starting half a gap in. */
 function along(length: number, gap: number): number[] {
@@ -153,12 +160,10 @@ function Grass({ width, height }: { width: number; height: number }) {
   );
 }
 
-/** The frame's motifs for one decoration on a poster `width` × `height` layout millimetres. */
-function motifs(decor: PosterDecor, width: number, height: number, theme: Theme): ReactNode {
+/** The border's motifs for one drawn ground on a sheet of `width` × `height` drawing units. */
+function motifs(decor: DrawnGround, width: number, height: number, theme: Theme): ReactNode {
   const colors = party(theme);
   switch (decor) {
-    case "plain":
-      return null;
     case "vines": {
       const d = DECOR_MM / 2;
       // A stem waving gently from `from` to `to` along a line at `fixed`.
@@ -278,24 +283,48 @@ function motifs(decor: PosterDecor, width: number, height: number, theme: Theme)
   }
 }
 
-/** The frame laid over the poster's edge: a drawing of `width` × `height` layout millimetres. */
-export function PosterFrame({ decor, width, height, theme }: { decor: PosterDecor; width: number; height: number; theme: Theme }) {
-  if (decor === "plain") return null;
+/**
+ * A drawn ground behind a sheet's cards: it measures its own box and draws its border in units of it, so the motifs stay
+ * round on a wide screen and on a tall page alike. A page in the print layer (hidden until printed) can't be measured:
+ * there the A4 page round it gives the shape.
+ */
+export function DrawnGroundLayer({ ground, theme }: { ground: DrawnGround; theme: Theme }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ width: 297, height: 210 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const page = el.closest<HTMLElement>(".rw-page");
+    const mm = (value: string | undefined) => (value?.endsWith("mm") ? Number.parseFloat(value) : 0);
+    const measure = () => {
+      if (el.clientWidth > 0 && el.clientHeight > 0) setBox({ width: el.clientWidth, height: el.clientHeight });
+      else if (page && mm(page.style.width) > 0) setBox({ width: mm(page.style.width) - 20, height: mm(page.style.height) - 20 });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const scale = SHORT_UNITS / Math.max(1, Math.min(box.width, box.height));
+  const width = box.width * scale;
+  const height = box.height * scale;
   return (
-    <svg className="rw-poster-frame" viewBox={`0 0 ${width} ${height}`} aria-hidden>
-      {motifs(decor, width, height, theme)}
-    </svg>
+    <div ref={ref} className="rw-ground rw-ground-drawn" aria-hidden>
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+        {motifs(ground, width, height, theme)}
+      </svg>
+    </div>
   );
 }
 
-/** A small square of a decoration, for its choice: the frame's top left corner. */
-export function DecorPic({ decor, theme }: { decor: PosterDecor; theme: Theme }) {
+/** A small square of a drawn ground for its „Stil“ button: the border's top left corner. */
+export function DrawnGroundPic({ ground, theme }: { ground: DrawnGround; theme: Theme }) {
   const size = 44;
   return (
-    <svg className="rw-poster-decor-pic" viewBox={`0 0 ${size} ${size}`} aria-hidden>
+    <svg className="rw-ground-pic" viewBox={`0 0 ${size} ${size}`} aria-hidden>
       <rect width={size} height={size} fill={theme.paper} />
       <rect x={DECOR_MM} y={DECOR_MM} width={size - DECOR_MM} height={size - DECOR_MM} rx="3" fill="#fff" stroke={theme.ink} strokeWidth="0.6" />
-      {motifs(decor, size * 2, size * 2, theme)}
+      {motifs(ground, size * 2, size * 2, theme)}
     </svg>
   );
 }

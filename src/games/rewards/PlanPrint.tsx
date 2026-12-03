@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
-import { Choice, SettingsGroup, Toggle } from "@/components/SettingControls";
-import { type Localized, useT } from "@/lib/language";
+import { Choice, SettingsGroup } from "@/components/SettingControls";
+import { type EnglishFirst, type Localized, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
 import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
@@ -11,10 +11,11 @@ import { PhotoPrint } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint } from "./PosterPrint";
-import { A4, CutCardPages, InkChoice, PRINT_WORDS, PrintWayChoice, Preview } from "./PrintPanel";
+import { A4, a4Cm, CutCardPages, InkChoice, PRINT_WORDS, Preview, usePosterCm } from "./PrintPanel";
+import { MediumStep, type PrintStep, StepWithPreview, WayStep } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
-import type { PrintWay } from "./settings";
+import type { CardsMedium, PrintMedium, PrintWay } from "./settings";
 import { VelcroLink } from "./shopLinks";
 
 /** How a plan is printed. */
@@ -22,12 +23,14 @@ export interface PlanPrintOptions {
   /** "auto": landscape, but portrait for a Jetzt – Dann of one or two cards. */
   orientation: "auto" | "landscape" | "portrait";
   color: boolean;
-  /** A page (or more) of the plan's pictures as cards to cut out, for a Velcro board. */
-  cards: boolean;
   /** The photo size the cards are laid out on; missing in options saved before photo prints. */
   photo?: PhotoFormat["id"];
-  /** How the plan is made at home (T-31); missing: as `planWay` tells. */
+  /** How the plan is made at home (T-31): its cards fixed on the sheet or to swap; missing: as `planWay` tells. */
   way?: PrintWay;
+  /** What the sheet goes on; missing: A4. */
+  medium?: PrintMedium;
+  /** What the cards to swap go on; missing: A4. */
+  cardsOn?: CardsMedium;
   /** The photo poster's size, decoration and companion (T-32). */
   poster?: PosterOptions;
 }
@@ -55,30 +58,23 @@ const CARDS_NOTE: Localized = {
 };
 
 /**
- * What a plan prints besides its sheet: a Jetzt – Dann with a marker none (every card stands on the sheet, the marker
- * is made at home), one with the „Jetzt“ field always its cards (its sheet is empty frames for them), a Countdown none
- * (its moons are coloured in on the sheet), the others as the grown-up chose.
+ * Whether a plan may have cards to swap (user request, 3 December 2026: „man will die Karten flexibel austauschen
+ * können“, not only where the card moves into the „Jetzt“ field): a Countdown never (its moons are coloured in on the
+ * sheet), one with the „Jetzt“ field always (its sheet is empty frames for them), every other as the grown-up chose.
  */
 export const printsCards = (plan: Plan): "never" | "always" | "choice" =>
-  plan.view === "countdown" ? "never" : plan.view !== "day" ? "choice" : plan.nowField ? "always" : "never";
+  plan.view === "countdown" ? "never" : plan.view === "day" && plan.nowField ? "always" : "choice";
+
+/** A plan's way (T-31): the one chosen where it may choose, else what it can only be; fixed by default. */
+export const planWay = (plan: Plan, options: PlanPrintOptions): PrintWay => {
+  const cards = printsCards(plan);
+  return cards === "never" ? "fixed" : cards === "always" ? "cards" : (options.way ?? "fixed");
+};
 
 /**
- * A plan's way (T-31): the one chosen where its view has cards to make, else fixed – a plan with the „Jetzt“ field starts
- * with its cards, every other one fixed on its sheet.
- */
-export const planWay = (plan: Plan, options: PlanPrintOptions): PrintWay =>
-  plan.view === "day"
-    ? plan.nowField
-      ? "cards"
-      : "fixed"
-    : printsCards(plan) === "never"
-      ? "fixed"
-      : (options.way ?? (printsCards(plan) === "always" ? "cards" : "fixed"));
-
-/**
- * Whether a plan chooses in „Drucken“ what moves along, the arrow or the card (`NowWayChoice`): a Jetzt – Dann
- * without a Zähler, where the stars don't show what is done (user request, 2 December 2026: a choice of how it is made
- * at home, so it stands where it is printed, never in the editor).
+ * Whether a plan with cards to swap also chooses what shows the card that is up, the arrow or the „Jetzt“ field: a
+ * Jetzt – Dann without a Zähler, where the stars don't show what is done (a choice of how it is made at home, so it
+ * stands in the print wizard, never in the editor).
  */
 export const choosesNowWay = (plan: Plan) => plan.view === "day" && !counting(plan);
 
@@ -129,17 +125,29 @@ export const planOrientation = (plan: Plan, options: PlanPrintOptions, day: Date
       ? "portrait"
       : "landscape";
 
+/** The question over what a plan's cards go on, in the wizard's third step. */
+const PLAN_CARDS_ON: EnglishFirst = {
+  en: "What do the cards go on?",
+  de: "Worauf kommen die Karten?",
+  zh: "卡片印在什么上？",
+  hi: "कार्ड किस पर छपें?",
+  es: "¿Dónde van las tarjetas?",
+  ar: "على ماذا تُطبع البطاقات؟",
+  ru: "На чём будут карточки?",
+};
+
 /**
- * Printing a plan. First the cards as photo prints (PhotoPrint): firm, wipeable photo paper from any drugstore is
- * what Velcro cards are best made of, so that comes first. Then the same way as a board (PrintPanel): the plan as on
- * screen but without ticks on A4, and if wanted every picture as a card to cut out of plain paper. A Jetzt – Dann with
- * a marker is only its sheet: every card is printed on it, so there are no cards to make (`printsCards`).
+ * Printing a plan, as the steps of the wizard after „Bearbeiten“ (user request, 3 December 2026), the same as a board's
+ * (`PrintPanel`): „way“ – every card fixed on the sheet, or cards to swap, and on a Jetzt – Dann what shows the card
+ * that is up; „medium“ – the sheet on A4 or as a photo poster, the cards on A4 or as photo prints; „print“ – only what
+ * was chosen. A Countdown has no cards and skips „way“.
  */
 export function PlanPrint({
   plan: shown,
   day,
   options,
   companions,
+  step,
   onChange,
   onPlan,
 }: {
@@ -148,6 +156,8 @@ export function PlanPrint({
   options: PlanPrintOptions;
   /** The other charts that may share the big poster with it (T-39). */
   companions: PosterCompanion[];
+  /** The wizard's step shown. */
+  step: PrintStep;
   onChange: (patch: Partial<PlanPrintOptions>) => void;
   /** The plan changed here: what moves along (`nowField`), which the screen follows too. */
   onPlan: (plan: Plan) => void;
@@ -156,18 +166,57 @@ export function PlanPrint({
   const label = useStepLabel();
   // The cards' own photos (T-13), read from this device for the photo prints' canvas.
   const photos = usePhotoUrls(distinctSteps(shown).flatMap((step) => (step.photo ? [step.photo] : [])));
-  // A Jetzt – Dann chooses arrow or card instead (`NowWayChoice`), which is its way.
-  const offered = printsCards(shown) !== "never" && !choosesNowWay(shown);
   const way = planWay(shown, options);
+  const medium = options.medium ?? "a4";
+  const cardsOn = options.cardsOn ?? "a4";
   // Fixed: the plan printed with every card on its sheet, whatever it shows on screen.
   const plan = way === "fixed" ? fixedPlan(shown) : shown;
   const orientation = planOrientation(plan, options, day);
-  const cards = way === "fixed" ? "never" : printsCards(plan);
-  const pages = <PlanPages plan={plan} day={day} options={options} cards={cards} orientation={orientation} />;
+  const cards = way === "cards";
+  const onPaper = cards && cardsOn === "a4";
+  const rituals = ritualsOf(plan).length > 0;
+  const pages = <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} />;
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
+  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: dayPartsOf(plan), cards: mostCards(plan, day) });
+  const posterCm = usePosterCm(formats, options.poster ?? {}, orientation);
+
+  if (step === "way" || step === "medium")
+    return (
+      <StepWithPreview
+        preview={
+          <Preview orientation={orientation}>
+            <PlanPages plan={plan} day={day} options={options} cards={cards} orientation={orientation} sheet />
+          </Preview>
+        }
+      >
+        {step === "way" ? (
+          <WayStep
+            way={way}
+            onWay={(next) => {
+              // Fixed: every card on the sheet, so the „Jetzt“ field, which needs cards, goes.
+              if (next === "fixed" && shown.nowField) onPlan({ ...shown, nowField: false });
+              onChange({ way: next });
+            }}
+            nowWay={choosesNowWay(shown) ? { field: !!shown.nowField, onField: (field) => onPlan({ ...shown, nowField: field }) } : undefined}
+          />
+        ) : (
+          <MediumStep
+            medium={medium}
+            onMedium={(next) => onChange({ medium: next })}
+            cards={cards}
+            cardsTitle={t(PLAN_CARDS_ON)}
+            cardsOn={cardsOn}
+            onCardsOn={(next) => onChange({ cardsOn: next })}
+            page={a4Cm(orientation)}
+            poster={posterCm}
+          />
+        )}
+      </StepWithPreview>
+    );
+
   const poster = (
     <PosterPrint
-      formats={posterFormatsFor({ kind: "plan", view: plan.view, parts: dayPartsOf(plan), cards: mostCards(plan, day) })}
+      formats={formats}
       orientation={orientation}
       theme={theme}
       name={t({
@@ -186,21 +235,12 @@ export function PlanPrint({
       onChange={(patch) => onChange({ poster: { ...options.poster, ...patch } })}
     />
   );
+  // On A4 come the sheet where it goes there, the cards where they go on paper, and the rituals' words in any case.
+  const a4 = medium === "a4" || onPaper || rituals;
   return (
     <section className="settings rw-print-panel">
-      {choosesNowWay(shown) && (
-        <SettingsGroup title={t(YOUR_WAY)}>
-          <NowWayChoice field={!!shown.nowField} onChange={(field) => onPlan({ ...shown, nowField: field })} />
-        </SettingsGroup>
-      )}
-      {offered && (
-        <SettingsGroup title={t(YOUR_WAY)}>
-          <PrintWayChoice way={way} onChange={(next) => onChange({ way: next })} />
-        </SettingsGroup>
-      )}
-      {/* The fixed way's best print first: the photo poster; the cut-out way's: the cards as photo prints. */}
-      {way === "fixed" && poster}
-      {cards !== "never" && (
+      {medium === "poster" && poster}
+      {cards && cardsOn === "photo" && (
         <PhotoPrint
           title={t({
             de: "Bildkarten als Fotoabzug",
@@ -212,13 +252,13 @@ export function PlanPrint({
             ru: "Карточки с картинками как фотоотпечатки",
           })}
           note={t({
-            de: "Jedes Bild des Plans einmal, von allen Tagen, als Karte für eine Klett-Tafel.",
-            en: "Every picture of the plan once, from all days, as a card for a Velcro board.",
-            zh: "日程表里的每张图片各一张（包括所有日子），做成魔术贴板用的卡片。",
-            hi: "योजना की हर तस्वीर एक बार, सभी दिनों की, वेल्क्रो बोर्ड के कार्ड के रूप में।",
-            es: "Cada imagen del plan una vez, de todos los días, como tarjeta para un tablero de velcro.",
-            ar: "كل صورة في الخطة مرة واحدة، من كل الأيام، كبطاقة للوحة فيلكرو.",
-            ru: "Каждая картинка плана по одному разу, со всех дней, – карточкой для доски на липучках.",
+            de: "Jedes Bild des Plans einmal, von allen Tagen, als Karte zum Tauschen mit Klett.",
+            en: "Every picture of the plan once, from all days, as a card to swap with Velcro.",
+            zh: "日程表里的每张图片各一张（包括所有日子），做成用魔术贴更换的卡片。",
+            hi: "योजना की हर तस्वीर एक बार, सभी दिनों की, वेल्क्रो से बदलने वाले कार्ड के रूप में।",
+            es: "Cada imagen del plan una vez, de todos los días, como tarjeta para cambiar con velcro.",
+            ar: "كل صورة في الخطة مرة واحدة، من كل الأيام، كبطاقة تُبدّل بالفيلكرو.",
+            ru: "Каждая картинка плана по одному разу, со всех дней, – карточкой, которую меняют на липучке.",
           })}
           cards={distinctSteps(plan).map((step) => {
             const own = step.photo ? photos.get(step.photo) : undefined;
@@ -239,108 +279,39 @@ export function PlanPrint({
           onFormat={(photo) => onChange({ photo })}
         />
       )}
-      <SettingsGroup
-        title={t({
-          de: "Auf A4 drucken",
-          en: "Print on A4",
-          zh: "打印在 A4 纸上",
-          hi: "A4 पर प्रिंट करें",
-          es: "Imprimir en A4",
-          ar: "الطباعة على A4",
-          ru: "Печать на A4",
-        })}
-      >
-        <Choice
-          label={t(PRINT_WORDS.page)}
-          value={options.orientation}
-          onChange={(value) => onChange({ orientation: value })}
-          options={[
-            { value: "auto", label: t(PRINT_WORDS.auto) },
-            { value: "landscape", label: t(PRINT_WORDS.landscape) },
-            { value: "portrait", label: t(PRINT_WORDS.portrait) },
-          ]}
-        />
-        <InkChoice color={options.color} onChange={(color) => onChange({ color })} />
-        {cards === "choice" && (
-          <Toggle
-            label={t({
-              de: "Dazu: alle Bilder als Karten zum Ausschneiden",
-              en: "Also: all pictures as cards to cut out",
-              zh: "另外：所有图片做成可剪下的卡片",
-              hi: "साथ में: सभी तस्वीरें काटने वाले कार्ड के रूप में",
-              es: "Además: todas las imágenes como tarjetas para recortar",
-              ar: "إضافة: كل الصور كبطاقات للقص",
-              ru: "Плюс: все картинки карточками для вырезания",
-            })}
-            checked={options.cards}
-            onChange={(on) => onChange({ cards: on })}
+      {a4 && (
+        <SettingsGroup
+          title={`📄 ${t({ en: "On A4 paper", de: "Auf A4-Papier", zh: "打印在纸上", hi: "कागज़ पर", es: "En papel A4", ar: "على الورق", ru: "На бумаге А4" })}`}
+        >
+          <Choice
+            label={t(PRINT_WORDS.page)}
+            value={options.orientation}
+            onChange={(value) => onChange({ orientation: value })}
+            options={[
+              { value: "auto", label: t(PRINT_WORDS.auto) },
+              { value: "landscape", label: t(PRINT_WORDS.landscape) },
+              { value: "portrait", label: t(PRINT_WORDS.portrait) },
+            ]}
           />
-        )}
-        <p className="setting-note">
-          {plan.view !== "week" && !plan.same && `${t(SHOWN_DAY)} `}
-          {/* A marker's plan: nothing to cut out; the „Jetzt“ field's: its cards always come, the note says why. */}
-          {plan.view === "countdown"
-            ? t(COUNTDOWN_NOTE)
-            : plan.view === "day"
-              ? t(cards === "never" ? NOW_WAYS[0].note : NOW_WAYS[1].note)
-              : cards !== "never" && t(CARDS_NOTE)}
-          {cards !== "never" && <VelcroLink />}
-        </p>
-        <button type="button" className="rw-print-button" onClick={() => window.print()}>
-          🖨️ {t(PRINT_WORDS.now)}
-        </button>
-      </SettingsGroup>
-      <Preview orientation={orientation}>{pages}</Preview>
-      {way === "cards" && poster}
+          <InkChoice color={options.color} onChange={(color) => onChange({ color })} />
+          <p className="setting-note">
+            {medium === "a4" && plan.view !== "week" && !plan.same && `${t(SHOWN_DAY)} `}
+            {/* The Countdown's nights, the arrow or field of a Jetzt – Dann, else the cards to swap. */}
+            {plan.view === "countdown"
+              ? t(COUNTDOWN_NOTE)
+              : choosesNowWay(plan) && medium === "a4"
+                ? t(NOW_WAYS.find((w) => w.field === !!plan.nowField)?.note ?? NOW_WAYS[0].note)
+                : onPaper && t(CARDS_NOTE)}
+            {onPaper && <VelcroLink />}
+          </p>
+          <button type="button" className="rw-print-button" onClick={() => window.print()}>
+            🖨️ {t(PRINT_WORDS.now)}
+          </button>
+        </SettingsGroup>
+      )}
+      {a4 && <Preview orientation={orientation}>{pages}</Preview>}
       {createPortal(<div className="rw-print-root">{pages}</div>, document.body)}
     </section>
-  );
-}
-
-/** „Ihr Weg“: the heading over how the plan is made at home. */
-const YOUR_WAY: Localized = { en: "Your way", de: "Ihr Weg", zh: "您的方式", hi: "आपका तरीका", es: "Su manera", ar: "طريقتكم", ru: "Ваш способ" };
-
-/** „Was wandert?“: the question over the arrow and the card. */
-const WHAT_MOVES: Localized = {
-  de: "Was wandert?",
-  en: "What moves along?",
-  zh: "移动的是什么？",
-  hi: "क्या आगे बढ़ता है?",
-  es: "¿Qué se mueve?",
-  ar: "ما الذي يتحرّك؟",
-  ru: "Что передвигается?",
-};
-
-/**
- * Arrow or card, as big buttons like the print ways: each with its picture, what it prints and what it asks of the
- * grown-up – and the preview under it shows it at once, the arrow to cut out above the sheet or the cards with their
- * scissors (user request, 2 December 2026).
- */
-function NowWayChoice({ field, onChange }: { field: boolean; onChange: (field: boolean) => void }) {
-  const t = useT();
-  const chosen = NOW_WAYS.find((way) => way.field === field) ?? NOW_WAYS[0];
-  return (
-    <>
-      <fieldset className="choice rw-print-ways">
-        <legend>{t(WHAT_MOVES)}</legend>
-        {NOW_WAYS.map((way) => (
-          <button
-            key={way.emoji}
-            type="button"
-            className={way.field === field ? "selected" : undefined}
-            aria-pressed={way.field === field}
-            onClick={() => onChange(way.field)}
-          >
-            <span className="rw-print-way-emoji" aria-hidden>
-              {way.field ? "✂️" : <PaperArrow />}
-            </span>
-            <span className="choice-label">{t(way.label)}</span>
-            <span className="rw-print-way-line">{t(way.print)}</span>
-          </button>
-        ))}
-      </fieldset>
-      <p className="setting-note">{t(chosen.note)}</p>
-    </>
   );
 }
 
@@ -389,13 +360,16 @@ function PlanPages({
   options,
   cards: wanted,
   orientation,
+  sheet,
 }: {
   plan: Plan;
   day: Date;
   options: PlanPrintOptions;
-  /** Whether cards to cut out come with it (`printsCards`, none on the fixed way). */
-  cards: "never" | "always" | "choice";
+  /** Whether its cards to cut out come with it (the way with cards, on paper). */
+  cards: boolean;
   orientation: "landscape" | "portrait";
+  /** Whether the sheet itself is printed: not where it goes on a poster. */
+  sheet: boolean;
 }) {
   const label = useStepLabel();
   const landscape = orientation === "landscape";
@@ -403,27 +377,26 @@ function PlanPages({
   const height = landscape ? A4.short : A4.long;
   const look: PlanLook = { print: true, color: options.color };
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
-  const cards =
-    wanted === "always" || (wanted === "choice" && options.cards)
-      ? distinctSteps(plan).map((step) => ({ key: step.id, picture: <ItemPic item={step} lines={!look.color} />, label: label(step) }))
-      : [];
+  const cards = wanted ? distinctSteps(plan).map((step) => ({ key: step.id, picture: <ItemPic item={step} lines={!look.color} />, label: label(step) })) : [];
   // A plan whose arrow wanders gets it to cut out in a strip above the sheet, which is that much lower.
   const arrow = printsArrow(plan);
   return (
     <>
       <style>{`@page { size: A4 ${orientation}; margin: 0; }`}</style>
-      <div className={`rw-page${arrow ? " pl-arrow-page" : ""}`} style={{ width: `${width}mm`, height: `${height}mm` }}>
-        {arrow && <CutArrow />}
-        <PlanSheet
-          plan={plan}
-          ticks={undefined}
-          linked={NO_LINKED}
-          today={day}
-          day={day}
-          look={look}
-          aspect={(width - 20) / (height - 40 - (arrow ? ARROW_STRIP_MM : 0))}
-        />
-      </div>
+      {sheet && (
+        <div className={`rw-page${arrow ? " pl-arrow-page" : ""}`} style={{ width: `${width}mm`, height: `${height}mm` }}>
+          {arrow && <CutArrow />}
+          <PlanSheet
+            plan={plan}
+            ticks={undefined}
+            linked={NO_LINKED}
+            today={day}
+            day={day}
+            look={look}
+            aspect={(width - 20) / (height - 40 - (arrow ? ARROW_STRIP_MM : 0))}
+          />
+        </div>
+      )}
       <CutCardPages cards={cards} orientation={orientation} color={look.color} theme={theme} />
       <RitualPages rituals={ritualsOf(plan)} orientation={orientation} color={look.color} theme={theme} />
     </>

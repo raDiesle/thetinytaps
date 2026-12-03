@@ -142,26 +142,10 @@ export function largestSharp(
     .find((f) => !blurriest(pictures, f, orientation));
 }
 
-/** The decoration round a poster (T-33, T-40): none (as on A4), a frame that suits all year, or one for a season. */
-export type PosterDecor = "plain" | "vines" | "pennants" | "clouds" | "autumn" | "advent" | "easter" | "birthday";
-
-/** The decorations in the order offered: plain first, then all year, then the seasons through the year. */
-export const POSTER_DECORS: PosterDecor[] = ["plain", "vines", "pennants", "clouds", "easter", "birthday", "autumn", "advent"];
-
-/** The decoration that suits a month (0 January): Easter in March and April, autumn leaves from September, Advent in December. */
-export function seasonalDecor(month: number): PosterDecor {
-  if (month === 2 || month === 3) return "easter";
-  if (month >= 8 && month <= 10) return "autumn";
-  if (month === 11) return "advent";
-  return "vines";
-}
-
 /** What the grown-up chose for the poster, saved with the print options. */
 export interface PosterOptions {
   /** The poster size (`POSTER_FORMATS`); missing: 30 × 40. */
   poster?: PosterFormat["id"];
-  /** The decoration round it; missing: the season's (`seasonalDecor`). */
-  decor?: PosterDecor;
   /** Another chart printed under or over this one on 40 × 60 (T-39), by its id; missing: this chart alone. */
   companion?: string;
   /**
@@ -169,12 +153,16 @@ export interface PosterOptions {
    * itself); missing: as the A4 page. Two charts on one poster always stand, a panorama always lies, a square is both.
    */
   turn?: "landscape" | "portrait";
-  /** The painted ground behind a decorated poster: the soft one, or the picture book's (once made); missing: the book's where made. */
+  /**
+   * The poster's margin round the sheet („Rand“): white, or a painted ground (T-33, T-48); missing: the picture book's
+   * where made, else the soft one. The motifs round the sheet itself are its „Hintergrund“ in „Stil“ (user request,
+   * 3 December 2026: the poster's „Schmuck“ was the same and moved there).
+   */
   ground?: PosterGround;
 }
 
-/** A poster's painted ground: soft watercolour colour (T-33), or a little picture-book world round the edges (1 December 2026). */
-export type PosterGround = "soft" | "scene";
+/** A poster's margin: plain white, soft watercolour colour (T-33), or a little picture-book world round the edges (1 December 2026). */
+export type PosterGround = "white" | "soft" | "scene";
 
 /**
  * The name of the picture behind a poster (`bilder/poster-<theme>[-bild][-quer].webp`): the ground chosen, the scene
@@ -182,6 +170,7 @@ export type PosterGround = "soft" | "scene";
  * `has` tells whether a picture is there.
  */
 export function posterBackdrop(theme: string, ground: PosterGround | undefined, landscape: boolean, has: (name: string) => boolean): string | undefined {
+  if (ground === "white") return undefined;
   const grounds = ground === "soft" ? [`poster-${theme}`] : [`poster-${theme}-bild`, `poster-${theme}`];
   for (const name of grounds) {
     const found = (landscape ? [`${name}-quer`, name] : [name]).find(has);
@@ -189,6 +178,3 @@ export function posterBackdrop(theme: string, ground: PosterGround | undefined, 
   }
   return undefined;
 }
-
-/** How far the decoration reaches in from the poster's edge, in layout millimetres; the sheet keeps inside it. */
-export const DECOR_MM = 14;

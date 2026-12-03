@@ -52,12 +52,12 @@ export function PanelButton({ open, onClick, emoji, label }: { open: boolean; on
 }
 
 /**
- * The page's three modes (user request, 2 December 2026): the chart used on the device, changed on the sheet, or made
- * ready for paper. One of them is always on; the rest of the page follows it.
+ * The page's two worlds (user request, 3 December 2026: „das Bearbeiten und Drucken separat vom Verwenden digital des
+ * Plans“): the chart used on the device, or made – changed on the sheet and then printed step by step (`StepBar`).
  */
-export type PageMode = "screen" | "edit" | "print";
+export type PageWorld = "use" | "make";
 
-/** „Bearbeiten“: the mode that turns the chart itself into the editor (`ChartEditor`). */
+/** „Bearbeiten“: the first step of making, the chart itself turned into the editor (`ChartEditor`). */
 export const DESIGN: Localized = { de: "Bearbeiten", en: "Edit", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
 
 /** „Am Bildschirm“: the chart in use on the device, where the child taps its stars and cards. */
@@ -71,10 +71,21 @@ export const ON_SCREEN: Texts = {
   ru: "На экране",
 };
 
-/** Each mode with its sign, its name and a few words on what it is for, so it is plain which one is on. */
-export const PAGE_MODES: { id: PageMode; emoji: string; label: Texts; hint: Texts }[] = [
+/** „Bearbeiten & Drucken“: the world where the chart is made. */
+export const MAKE: Texts = {
+  en: "Edit & print",
+  de: "Bearbeiten & Drucken",
+  zh: "编辑和打印",
+  hi: "बदलें और प्रिंट करें",
+  es: "Editar e imprimir",
+  ar: "التعديل والطباعة",
+  ru: "Изменить и напечатать",
+};
+
+/** Each world with its signs, its name and a few words on what it is for, so it is plain which one is on. */
+export const PAGE_WORLDS: { id: PageWorld; emoji: string; label: Texts; hint: Texts }[] = [
   {
-    id: "screen",
+    id: "use",
     emoji: "👆",
     label: ON_SCREEN,
     hint: {
@@ -88,51 +99,37 @@ export const PAGE_MODES: { id: PageMode; emoji: string; label: Texts; hint: Text
     },
   },
   {
-    id: "edit",
-    emoji: "✏️",
-    label: DESIGN,
+    id: "make",
+    emoji: "✏️🖨️",
+    label: MAKE,
     hint: {
-      en: "Change it right on the chart",
-      de: "Direkt auf der Tafel ändern",
-      zh: "直接在表上修改",
-      hi: "चार्ट पर ही बदलें",
-      es: "Se cambia sobre la tabla",
-      ar: "التعديل على اللوحة مباشرة",
-      ru: "Меняется прямо на таблице",
-    },
-  },
-  {
-    id: "print",
-    emoji: "🖨️",
-    label: PRINT,
-    hint: {
-      en: "On paper, as photos or a poster",
-      de: "Auf Papier, als Foto oder Poster",
-      zh: "打印在纸上、照片或海报上",
-      hi: "कागज़, फ़ोटो या पोस्टर पर",
-      es: "En papel, foto o póster",
-      ar: "على ورق أو صورة أو ملصق",
-      ru: "На бумаге, фото или постере",
+      en: "Change it, then print it step by step",
+      de: "Erst ändern, dann Schritt für Schritt drucken",
+      zh: "先修改，再一步步打印",
+      hi: "पहले बदलें, फिर कदम-दर-कदम प्रिंट करें",
+      es: "Primero cambiar, luego imprimir paso a paso",
+      ar: "عدّلوا أولًا ثم اطبعوا خطوة بخطوة",
+      ru: "Сначала изменить, потом печатать шаг за шагом",
     },
   },
 ];
 
 /**
- * The three modes as one row of joined tabs, the one on filled and pressed in (user request, 2 December 2026: buttons
- * with a ▾ didn't say which mode was on).
+ * The two worlds as two big halves of one switch, in a row of their own under the tabs, the one on filled and joined
+ * to what follows (user request, 3 December 2026: the modes and the way to print were not seen enough).
  */
-export function ModeSwitch({ mode, onMode }: { mode: PageMode; onMode: (mode: PageMode) => void }) {
+export function WorldSwitch({ world, onWorld }: { world: PageWorld; onWorld: (world: PageWorld) => void }) {
   const t = useT();
   return (
-    <div className="rw-modes" role="group" aria-label={t({ en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" })}>
-      {PAGE_MODES.map((m) => (
-        <button key={m.id} type="button" className="rw-mode" aria-pressed={mode === m.id} title={t(m.hint)} onClick={() => onMode(m.id)}>
-          <span className="rw-mode-emoji" aria-hidden>
-            {m.emoji}
+    <div className="rw-worlds" role="group" aria-label={t({ en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" })}>
+      {PAGE_WORLDS.map((w) => (
+        <button key={w.id} type="button" className="rw-world" aria-pressed={world === w.id} title={t(w.hint)} onClick={() => onWorld(w.id)}>
+          <span className="rw-world-emoji" aria-hidden>
+            {w.emoji}
           </span>
-          <span className="rw-mode-text">
-            <span className="rw-mode-label">{t(m.label)}</span>
-            <span className="rw-mode-hint">{t(m.hint)}</span>
+          <span className="rw-world-text">
+            <span className="rw-world-label">{t(w.label)}</span>
+            <span className="rw-world-hint">{t(w.hint)}</span>
           </span>
         </button>
       ))}

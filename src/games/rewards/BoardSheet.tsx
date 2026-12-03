@@ -193,7 +193,7 @@ export function BoardSheet({
       className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${groundClass(board.ground)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
       style={style}
     >
-      <SheetGround ground={board.ground} />
+      <SheetGround ground={board.ground} theme={theme} />
       {look.print && look.color && <SheetStrip theme={theme} />}
       <header className={head.className} style={head.style}>
         {corner && photo}

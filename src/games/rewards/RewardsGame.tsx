@@ -18,10 +18,11 @@ import { keepOnlyPhotos } from "./photoStore";
 import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
 import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
-import { ModeSwitch, type PageMode, PanelButton, useComputer } from "./pageParts";
+import { PanelButton, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, restartDay, starsOf, stepsOn } from "./plan";
 import { PlanEditor } from "./PlanEditor";
-import { PlanPrint, planPosterSheet } from "./PlanPrint";
+import { PlanPrint, planPosterSheet, printsCards } from "./PlanPrint";
+import { type MakeStep, makeSteps, StepBar, StepNav } from "./PrintSteps";
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
@@ -75,7 +76,7 @@ const ASK_DELETE_BOARD: Localized = {
   ru: "Удалить «{name}» полностью?",
 };
 
-type Panel = "print" | "review" | "certificate";
+type Panel = "review" | "certificate";
 
 /** How far a plan's day view goes back and ahead: a week either way. */
 const DAYS_BACK = 7;
@@ -91,8 +92,8 @@ export type PageKind = ChartKind;
  * The Belohnungstafel and the Tagesplan on one page: the grown-up's boards (stars to collect) and plans (the day in
  * pictures) side by side in one row on top, the one chosen as big as the screen allows. „＋ Neu“ opens the wizard,
  * the chart itself changed right on it (`ChartEditor`, the same as „Bearbeiten“); with nothing made yet (a first visit)
- * the page is the wizard. Above the chart arrows to earlier days. Three modes on top (`ModeSwitch`): „Am Bildschirm“,
- * the chart in use, „Bearbeiten“ and „Drucken“, each showing its own in the chart's place. Not a game: no GameShell, no play time counted, so the
+ * the page is the wizard. Above the chart arrows to earlier days. Two worlds on top (`WorldSwitch`): „Am Bildschirm“,
+ * the chart in use, and „Bearbeiten & Drucken“, its steps on a bar (`StepBar`): the editor, then the print wizard. Not a game: no GameShell, no play time counted, so the
  * evening routine and its star still work when play time is over. `/tagesplan/` opens the same page on a plan,
  * `/wie-lange-warten/` on a Countdown, and the router state `OPEN_EDITOR` (the shelf's ring calendar) straight in the editor.
  */
@@ -107,8 +108,13 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const [linked] = useState(loadLinkedDays);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [wizardState, setWizard] = useState<WizardState>(null);
-  /** „Bearbeiten“: the chart changed right on it, with the wizard's own editor – at once where the shelf's calendar asks for it. */
-  const [designing, setDesigning] = useState(() => opensEditor(location.state));
+  /**
+   * The step of „Bearbeiten & Drucken“ shown, none while the chart is used on screen: „Bearbeiten“ (the chart changed
+   * right on it, with the wizard's own editor – at once where the shelf's calendar asks for it), then the print wizard.
+   */
+  const [step, setStep] = useState<MakeStep | null>(() => (opensEditor(location.state) ? "edit" : null));
+  /** The step last shown, where switching back to „Bearbeiten & Drucken“ goes on. */
+  const [lastStep, setLastStep] = useState<MakeStep>("edit");
   /** Weeks (days, months) back from the current one on a board, days from today on a plan; 0 is now. */
   const [back, setBack] = useState(0);
   const boardTitle = useBoardTitle();
@@ -164,7 +170,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   // can still bring a photo back while the chart is changed – and with it its recipe; an original stays while „Meine
   // Fotos“ lists it. The first visit with „Meine Fotos“ puts the photos already on the charts into it.
   const photoKeys = [...photoKeysOf([...boards.boards, ...allPlans])].sort().join(" ");
-  const making = !!wizard || designing;
+  const making = !!wizard || !!step;
   useEffect(() => {
     if (making) return;
     const onCharts = new Set(photoKeys.split(" ").filter(Boolean));
@@ -200,7 +206,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   };
   const show = (shown: ChartType) => {
     setWizard(null);
-    setDesigning(false);
+    setStep(null);
     setType(shown);
     setChosen(true);
   };
@@ -214,24 +220,31 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   };
   const toggle = (which: Panel) => {
     setWizard(null);
-    setDesigning(false);
+    setStep(null);
     setPanel(panel === which ? null : which);
   };
-  /** The mode on: the editor, the print panel, or the chart in use (a Rückblick or Urkunde open counts as in use). */
-  const mode: PageMode = designing ? "edit" : panel === "print" ? "print" : "screen";
-  const switchMode = (next: PageMode) => {
+  // A Countdown has no cards and skips the step that asks for them; a step it lacks shows the next.
+  const hasWay = type === "board" || (!!plan && printsCards(plan) !== "never");
+  const steps = makeSteps(hasWay);
+  const shownStep = step && !steps.includes(step) ? "medium" : step;
+  /** A step of „Bearbeiten & Drucken“, from the step bar or „Weiter“: shown from its top. */
+  const goStep = (next: MakeStep) => {
     setWizard(null);
-    setDesigning(next === "edit");
-    setPanel(next === "print" ? "print" : null);
+    setPanel(null);
+    setStep(next);
+    setLastStep(next);
+    window.scrollTo({ top: 0 });
   };
+  /** The world switch: the chart in use, or making it again where it was left. */
+  const switchWorld = (world: "use" | "make") => (world === "make" ? goStep(lastStep) : show(type));
   /** „Bearbeiten“ (also from the Urkunde): the chart in place, changed right on it. */
   const openEditor = () => {
     setPanel(null);
-    setDesigning(true);
+    setStep("edit");
   };
   const openWizard = (start?: WizardStart) => {
     setPanel(null);
-    setDesigning(false);
+    setStep(null);
     setWizard({ start });
   };
   // Closing the wizard shows the chart behind it: where none of the kind asked for is made, the other kind's.
@@ -246,7 +259,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     if (kind === "board" && board) showBoard(board.id);
     else if (made) showPlan(made.id);
     else return openWizard({ kind });
-    setDesigning(true);
+    setStep("edit");
   };
   /** What the wizard made: it is added and shown. */
   const add = (draft: Draft) => {
@@ -292,13 +305,14 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
-  const print =
+  const print = (step: Exclude<MakeStep, "edit">) =>
     type === "board"
       ? board && (
           <PrintPanel
             board={board}
             options={boards.print}
             companions={companions}
+            step={step}
             onChange={(patch) => updateBoards({ print: { ...boards.print, ...patch } })}
           />
         )
@@ -308,6 +322,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             day={planDay}
             options={plans.print}
             companions={companions}
+            step={step}
             onChange={(patch) => updatePlans({ print: { ...plans.print, ...patch } })}
             onPlan={changePlan}
           />
@@ -332,7 +347,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const certificate = type === "board" && !!board && board.tasks.length > 0;
   const main = wizard ? (
     <Wizard key={wizard.start?.kind ?? "new"} start={wizard.start} onDone={add} onCancel={empty ? undefined : closeWizard} />
-  ) : designing && (type === "board" ? board : plan) ? (
+  ) : shownStep === "edit" && (type === "board" ? board : plan) ? (
     <ChartEditor
       key={type === "board" ? board?.id : plan?.id}
       draft={type === "board" && board ? { type: "board", board } : { type: "plan", plan: plan as Plan }}
@@ -342,8 +357,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       more={editor || undefined}
       onKind={designKind}
     />
-  ) : panel === "print" ? (
-    print
+  ) : shownStep && shownStep !== "edit" ? (
+    print(shownStep)
   ) : panel === "certificate" && certificate && board ? (
     <Certificate key={board.id} board={board} color={boards.print.color} onChange={changeBoard} onEdit={openEditor} onClose={() => setPanel(null)} />
   ) : panel === "review" && review && board ? (
@@ -392,7 +407,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                       <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
                         <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
                       </button>
-                      {!(designing && shown) && (
+                      {!(shownStep === "edit" && shown) && (
                         <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
                       )}
                     </span>
@@ -405,7 +420,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                       <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
                         <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
                       </button>
-                      {!(designing && shown) && (
+                      {!(shownStep === "edit" && shown) && (
                         <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
                       )}
                     </span>
@@ -415,22 +430,28 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                   ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
                 </button>
               </nav>
-              {/* While the wizard is open, no mode belongs to the chart behind it. */}
-              {!wizard && (
+              {/* A board's looks back belong to its use on screen. */}
+              {!wizard && !step && (review || certificate) && (
                 <div className="rw-mode-row">
-                  <ModeSwitch mode={mode} onMode={switchMode} />
                   {review && <PanelButton open={panel === "review"} onClick={() => toggle("review")} emoji="📜" label={t(REVIEW)} />}
                   {certificate && <PanelButton open={panel === "certificate"} onClick={() => toggle("certificate")} emoji="🏅" label={t(CERTIFICATE)} />}
                 </div>
               )}
             </div>
+            {/* While the wizard is open, neither world belongs to the chart behind it. */}
+            {!wizard && (
+              <div className="rw-world-row">
+                <WorldSwitch world={step ? "make" : "use"} onWorld={switchWorld} />
+                {shownStep && <StepBar steps={steps} step={shownStep} onStep={goStep} />}
+              </div>
+            )}
             {/* The view is chosen under „Bearbeiten“ (its Zeitraum); here only the way to earlier days. */}
-            {mode === "screen" && !wizard && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
+            {!step && !wizard && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
               <div className="rw-switch">
                 <PeriodNav board={board} day={boardDay} back={back} setBack={setBack} />
               </div>
             )}
-            {mode === "screen" && !wizard && type === "plan" && plan && plan.view !== "week" && (
+            {!step && !wizard && type === "plan" && plan && plan.view !== "week" && (
               <div className="rw-switch">
                 <DayNav day={planDay} shift={-back} setShift={(shift) => setBack(-shift)} />
               </div>
@@ -439,6 +460,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         )}
 
         {main}
+        {shownStep && !wizard && <StepNav steps={steps} step={shownStep} onStep={goStep} />}
       </div>
       <SeoText />
     </main>

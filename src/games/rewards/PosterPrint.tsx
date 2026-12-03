@@ -1,19 +1,15 @@
 import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Mascot } from "@/components/Mascot";
 import { Choice, SettingsGroup } from "@/components/SettingControls";
-import { useFigure } from "@/lib/common";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import type { Theme } from "./catalog";
+import { DoorScale, useBesideDoor } from "./DoorScale";
 import { picture } from "./pictures";
 import {
   blurriest,
-  DECOR_MM,
   largestSharp,
   layoutSize,
-  POSTER_DECORS,
   POSTER_SAFE_MM,
-  type PosterDecor,
   type PosterFormat,
   posterBackdrop,
   type PosterGround,
@@ -22,9 +18,7 @@ import {
   posterFormat,
   posterPx,
   posterSize,
-  seasonalDecor,
 } from "./poster";
-import { DecorPic, PosterFrame } from "./posterDecor";
 
 /** Another chart that may share the poster (T-39): the routine goes on top, the chart of stars below. */
 export interface PosterCompanion {
@@ -98,33 +92,13 @@ const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
   },
 };
 
-/** The decorations' names. */
-const DECOR_NAMES: Record<PosterDecor, EnglishFirst> = {
-  plain: {
-    en: "None (as on A4)",
-    de: "Ohne (wie auf A4)",
-    zh: "无装饰",
-    hi: "बिना सजावट",
-    es: "Sin adornos (como en A4)",
-    ar: "بلا زينة",
-    ru: "Без украшений",
-  },
-  vines: { en: "🌿 Vines", de: "🌿 Ranken", zh: "🌿 藤蔓", hi: "🌿 बेलें", es: "🌿 Enredaderas", ar: "🌿 أغصان", ru: "🌿 Вьюнок" },
-  pennants: { en: "🎏 Pennants", de: "🎏 Wimpel", zh: "🎏 彩旗", hi: "🎏 झंडियाँ", es: "🎏 Banderines", ar: "🎏 رايات", ru: "🎏 Флажки" },
-  clouds: { en: "☁️ Clouds", de: "☁️ Wolken", zh: "☁️ 云朵", hi: "☁️ बादल", es: "☁️ Nubes", ar: "☁️ غيوم", ru: "☁️ Облака" },
-  easter: { en: "🥚 Easter", de: "🥚 Ostern", zh: "🥚 复活节", hi: "🥚 ईस्टर", es: "🥚 Pascua", ar: "🥚 عيد الفصح", ru: "🥚 Пасха" },
-  birthday: { en: "🎂 Birthday", de: "🎂 Geburtstag", zh: "🎂 生日", hi: "🎂 जन्मदिन", es: "🎂 Cumpleaños", ar: "🎂 عيد ميلاد", ru: "🎂 День рождения" },
-  autumn: { en: "🍂 Autumn", de: "🍂 Herbst", zh: "🍂 秋天", hi: "🍂 पतझड़", es: "🍂 Otoño", ar: "🍂 الخريف", ru: "🍂 Осень" },
-  advent: { en: "🎄 Advent", de: "🎄 Advent", zh: "🎄 圣诞季", hi: "🎄 क्रिसमस", es: "🎄 Adviento", ar: "🎄 الميلاد", ru: "🎄 Рождество" },
-};
-
 /** „💾 Speichern“. */
 const SAVE: EnglishFirst = { en: "Save", de: "Speichern", zh: "保存", hi: "सेव करें", es: "Guardar", ar: "حفظ", ru: "Сохранить" };
 /** „📤 Teilen“. */
 const SHARE: EnglishFirst = { en: "Share", de: "Teilen", zh: "分享", hi: "शेयर करें", es: "Compartir", ar: "مشاركة", ru: "Поделиться" };
 
 /** A poster size as shops write it in the language: centimetres, inches first in English. */
-function useSizeName() {
+export function useSizeName() {
   const { id } = useAppLanguage();
   const t = useT();
   const cm = t({ en: "cm", de: "cm", zh: "厘米", hi: "सेमी", es: "cm", ar: "سم", ru: "см" });
@@ -142,8 +116,9 @@ interface Drawn {
 
 /**
  * The whole chart as one photo poster (T-32): the grown-up picks a size every photo service prints, sees the poster as
- * it will come (the 5 mm the service trims marked dashed, T-37, and on a wall beside a door and a child, T-38), picks a
- * decoration (T-33, T-40), saves it as JPG or shares it to the photo app, and orders it. The very sheet of the screen
+ * it will come (the 5 mm the service trims marked dashed, T-37, and on a wall beside a door, T-38), picks its margin
+ * (T-33, T-48; the motifs round the sheet are the chart's „Hintergrund“ in „Stil“), saves it as JPG or shares it to the
+ * photo app, and orders it. The very sheet of the screen
  * and the A4 print is drawn – laid out on a box of the poster's shape, then painted onto a canvas at the format's
  * pixels – so the poster never has a layout of its own.
  */
@@ -177,24 +152,25 @@ export function PosterPrint({
   const t = useT();
   const sizeName = useSizeName();
   const format = posterFormat(formats, options.poster);
-  const decor = options.decor ?? seasonalDecor(new Date().getMonth());
   const companion = format.id === COMPANION_FORMAT ? companions.find((c) => c.id === options.companion) : undefined;
   // Two charts stand one over the other: the poster stands. Otherwise as the grown-up turned it, else as the A4 page.
   const turnable = format.shape === "standard" && !companion;
   const turn = companion ? "portrait" : (options.turn ?? orientation);
   const real = posterSize(format, turn);
   const layout = layoutSize(format, turn);
-  const fancy = decor !== "plain";
-  const pad = fancy ? DECOR_MM + 3 : 10;
+  const landscape = real.width > real.height;
+  // „Bilderbuch“ is offered once this theme's picture-book ground is painted; until then the soft one is the default.
+  const scenes = !!picture(`poster-${theme.id}-bild`);
+  const ground: PosterGround = options.ground === "white" || options.ground === "soft" ? options.ground : scenes ? "scene" : "soft";
+  const backdropName = posterBackdrop(theme.id, ground, landscape, (n) => !!picture(n));
+  const backdrop = backdropName ? picture(backdropName) : undefined;
+  // A coloured margin needs a little more room round the sheet than plain white paper.
+  const fancy = ground !== "white";
+  const pad = fancy ? 12 : 10;
   const inner = { width: layout.width - 2 * pad, height: layout.height - 2 * pad };
   // Room for the heading and the goal, as on A4: what a collecting way's path and the plan's cards fit into.
   const aspectOf = (height: number) => inner.width / Math.max(20, height - 40);
-  const landscape = real.width > real.height;
-  const backdropName = fancy ? posterBackdrop(theme.id, options.ground, landscape, (n) => !!picture(n)) : undefined;
-  const backdrop = backdropName ? picture(backdropName) : undefined;
-  // „Bilderbuch“ is offered once this theme's picture-book ground is painted; until then the soft one is all there is.
-  const scenes = !!picture(`poster-${theme.id}-bild`);
-  const ground: PosterGround = scenes && options.ground !== "soft" ? "scene" : "soft";
+  const besideDoor = useBesideDoor();
 
   const own = sheet(aspectOf(companion ? (inner.height - 6) / 2 : inner.height));
   const other = companion?.sheet(aspectOf((inner.height - 6) / 2));
@@ -202,7 +178,7 @@ export function PosterPrint({
   // The routine goes on top, the chart of stars below; two of a kind keep this one on top.
   const sheets = companion ? (!plan && companion.kind === "plan" ? [other, own] : [own, other]) : [own];
 
-  const key = JSON.stringify([format.id, turn, decor, companion?.id ?? "", theme.id, backdropName ?? ""]);
+  const key = JSON.stringify([format.id, turn, companion?.id ?? "", theme.id, backdropName ?? ""]);
   const page = useRef<HTMLDivElement>(null);
   const drawn = useDrawn(page, key, format, real);
   const ready = drawn?.key === key;
@@ -259,40 +235,34 @@ export function PosterPrint({
           ]}
         />
       )}
-      <fieldset className="choice rw-poster-decors">
-        <legend>{t({ en: "Decoration", de: "Schmuck", zh: "装饰", hi: "सजावट", es: "Adornos", ar: "الزينة", ru: "Украшение" })}</legend>
-        {POSTER_DECORS.map((d) => (
-          <button key={d} type="button" className={d === decor ? "selected" : undefined} aria-pressed={d === decor} onClick={() => onChange({ decor: d })}>
-            <DecorPic decor={d} theme={theme} />
-            <span className="choice-label">{t(DECOR_NAMES[d])}</span>
-          </button>
-        ))}
-      </fieldset>
-      {fancy && scenes && (
-        <Choice
-          label={t({ en: "Background", de: "Hintergrund", zh: "背景", hi: "पृष्ठभूमि", es: "Fondo", ar: "الخلفية", ru: "Фон" })}
-          value={ground}
-          onChange={(value) => onChange({ ground: value })}
-          options={[
-            {
-              value: "scene",
-              label: t({
-                en: "Picture book",
-                de: "Bilderbuch",
-                zh: "绘本",
-                hi: "चित्र-पुस्तक",
-                es: "Libro ilustrado",
-                ar: "كتاب مصوّر",
-                ru: "Книжка с картинками",
-              }),
-            },
-            {
-              value: "soft",
-              label: t({ en: "Soft colours", de: "Sanfte Farben", zh: "柔和色彩", hi: "हल्के रंग", es: "Colores suaves", ar: "ألوان هادئة", ru: "Мягкие цвета" }),
-            },
-          ]}
-        />
-      )}
+      <Choice
+        label={t({ en: "Margin", de: "Rand", zh: "边框", hi: "किनारा", es: "Margen", ar: "الحافة", ru: "Поля" })}
+        value={ground}
+        onChange={(value) => onChange({ ground: value })}
+        options={[
+          { value: "white", label: t({ en: "White", de: "Weiß", zh: "白色", hi: "सफ़ेद", es: "Blanco", ar: "أبيض", ru: "Белые" }) },
+          {
+            value: "soft",
+            label: t({ en: "Soft colours", de: "Sanfte Farben", zh: "柔和色彩", hi: "हल्के रंग", es: "Colores suaves", ar: "ألوان هادئة", ru: "Мягкие цвета" }),
+          },
+          ...(scenes
+            ? [
+                {
+                  value: "scene" as const,
+                  label: t({
+                    en: "Picture book",
+                    de: "Bilderbuch",
+                    zh: "绘本",
+                    hi: "चित्र-पुस्तक",
+                    es: "Libro ilustrado",
+                    ar: "كتاب مصوّر",
+                    ru: "Книжка с картинками",
+                  }),
+                },
+              ]
+            : []),
+        ]}
+      />
       {companions.length > 0 && format.id === COMPANION_FORMAT && (
         <Choice
           label={t({
@@ -385,7 +355,14 @@ export function PosterPrint({
             </span>
           )}
         </figure>
-        <PosterWall format={format} size={real} url={drawn?.url} theme={theme} />
+        <DoorScale
+          width={real.width / 10}
+          height={real.height / 10}
+          picture={drawn?.url}
+          paper={theme.paper}
+          ink={theme.ink}
+          label={besideDoor(sizeName(format))}
+        />
       </div>
       {ready && drawn && (
         <p className="rw-poster-buttons">
@@ -417,7 +394,6 @@ export function PosterPrint({
               } as CSSProperties
             }
           >
-            <PosterFrame decor={decor} width={layout.width} height={layout.height} theme={theme} />
             <div className="rw-poster-sheets">
               {sheets.map((s, i) => (
                 <div key={i} className="rw-poster-sheet">
@@ -571,76 +547,6 @@ function inlineSvgStyles(root: HTMLElement): () => void {
       if (style === null) el.removeAttribute("style");
       else el.setAttribute("style", style);
     });
-}
-
-/** The room the poster is shown in (T-38), in centimetres: a wall 3.2 m wide with the floor at 2.5 m. */
-const ROOM = { width: 320, floor: 250 };
-/** A small child of about two, standing beside the bed. */
-const CHILD_CM = 90;
-
-/**
- * A small drawn child's room with the poster at its real size on the wall (T-38): a door 2 m high, a child's bed and a
- * child of about 90 cm – the fox girl or the bear boy of „Junge / Mädchen“ – so 30 × 40 cm means something. The poster
- * hangs over the bed, its lower edge at the child's eye.
- */
-function PosterWall({ format, size, url, theme }: { format: PosterFormat; size: { width: number; height: number }; url: string | undefined; theme: Theme }) {
-  const t = useT();
-  const girl = useFigure() === "girl";
-  const bottom = ROOM.floor - 75;
-  const x = 245 - size.width / 20;
-  const y = bottom - size.height / 10;
-  const w = size.width / 10;
-  const h = size.height / 10;
-  return (
-    <figure className="rw-poster-wall">
-      <svg
-        viewBox={`0 0 ${ROOM.width} ${ROOM.floor + 10}`}
-        role="img"
-        aria-label={t({
-          en: "The poster on a child’s wall, true to size",
-          de: "Das Poster an der Wand eines Kinderzimmers, in echter Größe",
-          zh: "海报挂在儿童房墙上，按真实大小显示",
-          hi: "बच्चे के कमरे की दीवार पर पोस्टर, असली साइज़ में",
-          es: "El póster en la pared de un cuarto infantil, a tamaño real",
-          ar: "الملصق على جدار غرفة طفل بحجمه الحقيقي",
-          ru: "Постер на стене детской в настоящем размере",
-        })}
-      >
-        <rect width={ROOM.width} height={ROOM.floor} fill="#f6efe3" />
-        <rect y={ROOM.floor} width={ROOM.width} height="10" fill="#d9b98c" />
-        {/* The door, 80 × 200 cm, with its handle. */}
-        <rect x="14" y={ROOM.floor - 200} width="80" height="200" fill="#fff" stroke="#c9b9a0" strokeWidth="1.5" />
-        <circle cx="84" cy={ROOM.floor - 100} r="2.5" fill="#b0a08a" />
-        {/* A child's bed, 140 cm long, with its headboard. */}
-        <rect x="175" y={ROOM.floor - 62} width="8" height="62" rx="2" fill="#c08a5a" />
-        <rect x="183" y={ROOM.floor - 38} width="132" height="26" rx="4" fill="#fff" stroke="#c9b9a0" />
-        <rect x="183" y={ROOM.floor - 46} width="34" height="10" rx="4" fill="#eaf2ff" stroke="#c9b9a0" />
-        <rect x="183" y={ROOM.floor - 14} width="132" height="14" fill="#c08a5a" />
-        {/* The poster, true to size, with a little shadow. */}
-        <rect x={x + 0.8} y={y + 1.2} width={w} height={h} fill="#00000022" />
-        {url ? (
-          <image href={url} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />
-        ) : (
-          <rect x={x} y={y} width={w} height={h} fill={theme.paper} stroke={theme.ink} strokeWidth="0.6" />
-        )}
-        {/* The child, about 90 cm, beside the bed. */}
-        <svg x="112" y={ROOM.floor - CHILD_CM * (300 / 280)} width={CHILD_CM * (200 / 280)} height={CHILD_CM * (300 / 280)}>
-          <Mascot kind={girl ? "fox" : "bear"} child lashes={girl} />
-        </svg>
-      </svg>
-      <figcaption>
-        {t({
-          en: `${format.inches} next to a door (2 m) and a child of about 90 cm`,
-          de: `${format.cm} cm neben einer Tür (2 m) und einem Kind von etwa 90 cm`,
-          zh: `${format.cm} 厘米，旁边是一扇门（2 米）和一个约 90 厘米高的孩子`,
-          hi: `${format.cm} सेमी, एक दरवाज़े (2 मीटर) और लगभग 90 सेमी के बच्चे के पास`,
-          es: `${format.cm} cm junto a una puerta (2 m) y un peque de unos 90 cm`,
-          ar: `${format.cm} سم بجانب باب (2 م) وطفل طوله نحو 90 سم`,
-          ru: `${format.cm} см рядом с дверью (2 м) и ребёнком ростом около 90 см`,
-        })}
-      </figcaption>
-    </figure>
-  );
 }
 
 /**

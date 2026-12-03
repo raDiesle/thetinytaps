@@ -6,6 +6,12 @@ import type { PosterOptions } from "./poster";
 /** How a chart is made at home (T-31): its cards cut out and moved with Velcro, or all fixed on one sheet or poster. */
 export type PrintWay = "cards" | "fixed";
 
+/** What the chart itself goes on (user request, 3 December 2026: chosen as a step of its own): A4 at home or a photo poster. */
+export type PrintMedium = "a4" | "poster";
+
+/** What a chart's cards to cut out (or a board's stars) go on: plain A4 at home or photo prints from a shop. */
+export type CardsMedium = "a4" | "photo";
+
 /** How the board is printed. */
 export interface PrintOptions {
   /** "auto": landscape for most boards, portrait for a day board with one or two tasks. */
@@ -24,7 +30,11 @@ export interface PrintOptions {
   photo?: PhotoFormat["id"];
   /** How the board is made at home (T-31); missing: as `boardWay` tells from the older choices. */
   way?: PrintWay;
-  /** The photo poster's size, decoration and companion (T-32). */
+  /** What the board goes on; missing: A4. */
+  medium?: PrintMedium;
+  /** What the stars to stick on go on, on the way with cards; missing: A4. */
+  cardsOn?: CardsMedium;
+  /** The photo poster's size, margin and companion (T-32). */
   poster?: PosterOptions;
 }
 

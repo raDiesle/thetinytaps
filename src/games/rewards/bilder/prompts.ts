@@ -1,6 +1,6 @@
 import type { PicturePrompt, PicturePromptSet } from "@/content/picturePrompts";
 import type { QueuedPicture } from "@/content/pictureQueue";
-import { ACTIVITIES, MARKS, REWARDS, SHEET_GROUNDS, type SheetGround, TASKS, THEMES } from "../catalog";
+import { ACTIVITIES, type DrawnGround, MARKS, REWARDS, SHEET_GROUNDS, type SheetGround, TASKS, THEMES } from "../catalog";
 import { picture } from "../pictures";
 import { RITUALS } from "../rituals";
 
@@ -455,12 +455,15 @@ export const EXAMPLE_PHOTO_QUEUE: QueuedPicture[] = (
   // A made picture leaves the queue by itself.
   .filter((p) => !picture(p.id));
 
+/** A ground painted by Gemini: not „Schlicht“, and not one of the motifs drawn in code (`drawnGround.tsx`). */
+type PaintedGround = Exclude<SheetGround, "none" | DrawnGround>;
+
 /**
  * What each painted ground of a sheet shows round its edges („Stil“ → „Hintergrund“, `SHEET_GROUNDS`; user request,
  * 2 December 2026: the chart should look loved, not only its cards). A small world of its own along the border, never a
  * figure: no people, no fox or bear standing by.
  */
-const SHEET_GROUND_MOTIFS: Record<Exclude<SheetGround, "none">, string> = {
+const SHEET_GROUND_MOTIFS: Record<PaintedGround, string> = {
   meadow:
     "a flowering meadow: soft grass with daisies, tulips, dandelions and clover along the bottom edge, a few flowers climbing up the sides, small butterflies and a ladybird near the top corners",
   sea: "a gentle seaside: soft waves along the bottom edge with shells, a starfish and pebbles in the sand, a small sailing boat at one side, a few seagulls and little clouds along the top",
@@ -483,13 +486,13 @@ const SHEET_GROUND_SHAPES = [
  * The painted grounds of a chart's sheet, one per motif in both shapes (user request, 2 December 2026). „Stil“ offers a
  * ground only once both shapes are made (`groundsOffered`); until then the dev server shows its emoji in the corners.
  */
-export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground) => ground.id !== "none")
+export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground) => ground.id !== "none" && !ground.drawn)
   .flatMap((ground) =>
     SHEET_GROUND_SHAPES.map((shape) => ({
       id: `grund-${ground.id}${shape.suffix}`,
       file: `${DIR}/grund-${ground.id}${shape.suffix}.webp`,
       use: `Belohnungstafel & Zeitplan: gemalter Hintergrund des Blatts „${ground.label.de}“ (Stil → Hintergrund), ${shape.suffix ? "hochkant" : "quer"}`,
-      prompt: `A ${shape.words} children's picture-book border in warm watercolour and coloured pencil, as the background of a printable daily schedule for small children: ${SHEET_GROUND_MOTIFS[ground.id as Exclude<SheetGround, "none">]}. The motifs stand only along the edges and in the corners, small and calm like a border; the whole middle – about three quarters of the width and of the height – is plain, light, almost white paper, as picture cards will lie over it. Gentle paper texture, soft light colours. No people, no foxes, no bears, no faces on things, no text, no letters, no numbers, no frame line.`,
+      prompt: `A ${shape.words} children's picture-book border in warm watercolour and coloured pencil, as the background of a printable daily schedule for small children: ${SHEET_GROUND_MOTIFS[ground.id as PaintedGround]}. The motifs stand only along the edges and in the corners, small and calm like a border; the whole middle – about three quarters of the width and of the height – is plain, light, almost white paper, as picture cards will lie over it. Gentle paper texture, soft light colours. No people, no foxes, no bears, no faces on things, no text, no letters, no numbers, no frame line.`,
       style: "",
       aspect: shape.aspect,
       size: shape.size,

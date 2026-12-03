@@ -16,7 +16,7 @@ Monat, Countdown, Erst – Dann, Sammeln) is the „Zeitraum“ option of the ed
 chart takes the page's whole width: **there are no Vorlagen any more** – no gallery beside the chart and no „🧩
 Vorlagen“ button (user request, 26 November 2026); a new chart starts in the wizard, its Zeitraum and the quick choice
 of the three kinds (below) leading to every other. The template data stays in `catalog.ts`: `defaultDraft`,
-`draftInSpan` and `draftOfKind` build charts from it. „Bearbeiten“, „Drucken“ (and a board's „Rückblick“) work on the one
+`draftInSpan` and `draftOfKind` build charts from it. „Bearbeiten & Drucken“ (and a board's „Rückblick“) work on the one
 shown. Each address opens its own kind: `/belohnungstafel/` a board or a plan with a Zähler (below), `/tagesplan/` a
 plan of the day, never a Countdown (so the teeth card's return and a search visitor land there), `/wie-lange-warten/` a
 Countdown (H-05, user request, November 2026) – the wizard on its kind where none is made yet (a Countdown: `{ kind:
@@ -48,8 +48,8 @@ shown last, in the editor too, or opens the wizard on that kind where none is ma
 **Zeitraum** comes first (user request, 26 November 2026: first the Zeitraum, then the Tageszeiten, which belong after
 it), as big picture buttons (`.rw-spans`, `SpanPic`: Tag, Woche, Monat, Countdown, Erst – Dann, Sammeln, `SPANS`; on the
 page only the views of the chart's own kind, since a plan's Tag and a board's Monat are different charts, and none on a
-Countdown, which is a chart of its own), then the options (`.rw-options`): the Tageszeiten – „Pfeil wandert“ / „Karte wandert“ is no option here but chosen
-in „Drucken“, since it decides what is cut out (below) – nothing the sheet already does with a tap (user feedback, November
+Countdown, which is a chart of its own), then the options (`.rw-options`): the Tageszeiten – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
+in the print wizard, since they decide what is cut out (below) – nothing the sheet already does with a tap (user feedback, November
 2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went), and the
 **Tageszeiten** – „Ganzer Tag“, „Früh & Abend“ (default, user request, 2 December 2026) or „Früh, Mittag & Abend“, one, two or three lines (or a
 board's fields per day) for the whole chart (`Plan.dayParts`, `withDayParts`; a board's from its tasks' slots,
@@ -93,7 +93,7 @@ What needs typing besides (own words, own emoji, times of day,
 has no „Weitere Einstellungen“ at all. The edit bar holds only ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
 `history.ts`, also Ctrl/⌘+Z, Ctrl+Shift+Z, Ctrl+Y outside a box for words; letters typed in a row undo as one word): the
 „Bearbeiten / Druckansicht“ switch and the note „Direkt auf der Tafel ändern“ went (user request, 1 December 2026) – the
-page has two actions, „✏️ Bearbeiten“ and „🖨️ Drucken“, and the print panel's preview is the Druckansicht;
+page's world „Bearbeiten & Drucken“ starts with this editor, and the print wizard's preview is the Druckansicht;
 the sheet has a dashed edge while it is changed. The stars are set where they are seen: − and ＋ stand at the ends of
 the card's row of star fields, no number between them (the fields are the count), and the fields stand in the
 card's middle between them – the ghost below has an unseen twin before the first field (`.pl-star-spacer`, user
@@ -248,7 +248,7 @@ targets) – keep it that way.
   four week blocks (`MonthCalendar`, `MonthTable`, `MonthBlocks`), day cards or a snaking path
   (`snakeLayout`) to the reward, and the goal below. Sized in container units (`cq*`), so it fits any box.
 - `BoardScreen.tsx` – the sheet on screen and the star flow (below).
-- `Editor.tsx` – „✏️ Bearbeiten“ (and `SlotChips`, how often a day a task gets a star); `PrintPanel.tsx` – „🖨️ Drucken“
+- `Editor.tsx` – „✏️ Bearbeiten“ (and `SlotChips`, how often a day a task gets a star); `PrintPanel.tsx` – the board's print wizard (steps 2 to 4)
   with the preview and the print pages; `openEditor.ts` – `OPEN_EDITOR`, the router state of the shelf's calendar;
   `ChartEditor.tsx` – the one editor of „＋ Neu“ and „Bearbeiten“ (above), `PhotoEditor.tsx` – the photo window,
   `photoDraw.ts` – drawing an own photo with its recipe (`drawEdited`, `bakePhoto`, `inStyle`), `photoSwatches.tsx` –
@@ -302,17 +302,30 @@ on a collecting board the next size; not on a day board), „nur noch einmal am 
 `suggestsCertificate`), a line under the board asks „Klappt es schon von selbst?“ and opens the Urkunde – a grown-up's
 line, never a party a child taps into. The certificate prints in colour or grey as the board does.
 
-**Three modes** on one switch on top (`ModeSwitch`, `PAGE_MODES` in `pageParts.tsx`; user request, 2 December 2026:
-the modes were unclear as buttons with an arrow in them): „👆 Am Bildschirm“ (the chart in use, the child taps it),
-„✏️ Bearbeiten“ (the chart itself turned into the editor, above) and „🖨️ Drucken“ (the print panel in place of the
-chart) – each its emoji over its name and a line under it, the chosen one joined to the page. The chart's name and „＋
-Neu“ stand top left right under the page's heading (`.rw-topbar`), its tabs beside them.
+**Two worlds** on one big switch on top (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
+„das Bearbeiten und Drucken separat vom Verwenden digital des Plans“, and the modes and the way to print were not seen
+enough): „👆 Am Bildschirm“ (the chart in use, the child taps it – nothing of paper there) and „✏️🖨️ Bearbeiten &
+Drucken“, where the chart is made in numbered steps on a bar beside the switch (`StepBar`, `makeSteps` in
+`PrintSteps.tsx`): **1 ✏️ Bearbeiten** (the chart itself turned into the editor, above), **2 🧩 Fest oder
+austauschbar?**, **3 📄 Worauf?** and **4 🖨️ Drucken** – a wizard, „← Zurück“ and a big „Weiter: …“ under every step
+(`StepNav`), any step reached at once by its number. Steps 2 and 3 offer their choices as cards (`OptionCard`): a small
+drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
+and its name highlighted, and beside them „So sieht es aus“, the print as it will come (`StepWithPreview`). Step 2 asks
+whether the cards are fixed on one picture or swappable – for any reason, to change or add to the day, not only for
+„Karte wandert“ – and, for a Jetzt – Dann with cards, whether an arrow or the „Jetzt“ field shows the card to do
+(`WayStep`); a Countdown has no step 2 (`printsCards` never). Step 3 asks what the sheet goes on, A4 or the photo
+poster, each beside a door to show its size (`DoorScale`), and with swappable cards what they go on, paper to cut or
+photo prints (`MediumStep`). Step 4 holds only what is left of the choices made: the poster's panel, the cards' photo
+prints, or the A4 group with its own options (orientation, ink, the note) and „Drucken“. Switching back to the world
+„Bearbeiten & Drucken“ returns to the step left last. The chart's name and „＋ Neu“ stand top left right under the
+page's heading (`.rw-topbar`), its tabs beside them; on a phone the tabs keep their sideways row and the switch and the
+steps a line of their own.
 
-**Pfeil oder Karte wandert** (`NOW_WAYS`, `Plan.nowField`) is chosen in „Drucken“ (`NowWayChoice` in `PlanPrint.tsx`,
-only a Jetzt – Dann without a Zähler, `choosesNowWay`), never while editing: it decides what is cut out – the paper
-arrow (drawn under its choice with a dashed cut line, `CutArrow`, and printed to cut out, `printsArrow`) or every card
-(scissors at their dashed edges). The screen follows the same choice: the arrow moves along, or the card flies into
-the Fertig-Kiste.
+**Pfeil oder Karte wandert** (`NOW_WAYS`, `Plan.nowField`) is chosen in the print wizard's step 2 (`WayStep`, only a
+Jetzt – Dann without a Zähler whose cards are swappable, `choosesNowWay`), never while editing: it decides what is cut
+out – the paper arrow (drawn under the sheet with a dashed cut line, `CutArrow`, and printed to cut out, `printsArrow`)
+or every card (scissors at their dashed edges). Choosing fixed cards takes the field away. The screen follows the same
+choice: the arrow moves along, or the card flies into the Fertig-Kiste.
 
 ## Times of day
 
@@ -355,29 +368,31 @@ files, so a phone hands it to the photo app or a shop's app). Below it the guide
 save, order like holiday photos (matt, „ganzes Bild“), cut and round the corners, 20 mm Velcro dots (soft side on the
 card), safety. The Tagesplan shows it first, before A4; the board after its A4 page.
 
-**Two ways** (T-31, `PrintWayChoice` in `PrintPanel.tsx`, `PrintOptions.way`, `PlanPrintOptions.way`): „🖼️ Alles fest
-auf einem Bild“ (nothing to cut: no sticker or card pages, no photo print of cards, a plan without the „Jetzt“ field)
-and „✂️ Karten zum Ausschneiden“. A chart's old options pick its way until one is chosen (stickers or cards on: cards).
-A plan that can only be one (`printsCards`: a marker's plan fixed, the field's cards) shows no choice.
+**Fixed or swappable** (T-31, the wizard's step 2, `PrintOptions.way`, `PlanPrintOptions.way`): „Alles fest auf einem
+Bild“ (nothing to cut: no sticker or card pages, no photo print of cards, a plan without the „Jetzt“ field) and
+„Austauschbare Karten“ (Velcro cards, swapped, added or moved whenever a day is different). A board picking cards with
+neither stickers nor cards on gets both. A chart's old options pick its way until one is chosen (stickers or cards on:
+cards). What the sheet and the cards go on is step 3 (`PrintOptions.medium`, `cardsOn`).
 
-**Fotoposter** (T-32 to T-40; `poster.ts` the formats and arithmetic, `posterDecor.tsx` the frames, `PosterPrint.tsx`
-the panel): the very sheet of screen and A4, laid out with its short side at 210 mm (`layoutSize`) in an offscreen
+**Fotoposter** (T-32 to T-40; `poster.ts` the formats and arithmetic, `PosterPrint.tsx` the panel): the very sheet of screen and A4, laid out with its short side at 210 mm (`layoutSize`) in an offscreen
 stage (`.rw-poster-stage`, portalled to `body`) and rasterized by `html-to-image` (imported when needed) into a JPG at
 the format's pixels – 20 × 30, 30 × 40 (default), 40 × 60, a panorama 30 × 90 / 40 × 120 for a day in one or two rows,
 a square 30 × 30 for a Countdown and a collecting board (`posterFormatsFor`). English names them in inches. It redraws
-once the stage has stood still `SETTLE_MS` (the child's photo arrives later from IndexedDB). Round it a frame of the
-season by default (`seasonalDecor`) or all year, the heading on a ribbon, the sheet lifted with a shadow; the painted
-grounds `poster-<theme>` (made 27 November 2026), a gradient of the theme where one is missing. On 40 × 60 another chart may
+once the stage has stood still `SETTLE_MS` (the child's photo arrives later from IndexedDB). No decoration of its own lies
+round it any more (user request, 3 December 2026: its „Schmuck“ was the same as the sheet's „Hintergrund“ and moved
+there): the seasonal and all-year borders – vines, pennants, clouds, Easter, birthday, autumn, Advent – are drawn
+grounds of „Stil“ (`drawnGround.tsx`, `drawn: true` in `SHEET_GROUNDS`), so screen, A4 and poster show them alike. On 40 × 60 another chart may
 join it (T-39, `PosterCompanion`, built in `RewardsGame`): the poster stands upright, the plan above, the board below.
 A standard format is turned by „Format: Hoch / Quer“ (`PosterOptions.turn`, T-47; default the sheet's own orientation,
-never on a panorama, a square or with a companion). Behind the sheet lies the theme's painted ground, chosen by
-`posterBackdrop`: „Bilderbuch“ (`poster-<theme>-bild`, pictures round the edge and a calm middle, T-48) or „Sanfte
-Farben“ (`poster-<theme>`, `PosterOptions.ground`), each with a `-quer` twin for a landscape poster, falling back to
-the upright one; the choice shows only once a theme's picture-book ground is made (`POSTER_SCENE_QUEUE` in
+never on a panorama, a square or with a companion). Its margin, „Rand“ (`PosterOptions.ground`, `posterBackdrop`), is
+„Weiß“, „Sanfte Farben“ (`poster-<theme>`, made 27 November 2026) or „Bilderbuch“ (`poster-<theme>-bild`, pictures round
+the edge and a calm middle, T-48), each with a `-quer` twin for a landscape poster, falling back to the upright one;
+„Bilderbuch“ shows only once a theme's picture-book ground is made (`POSTER_SCENE_QUEUE` in
 `bilder/prompts.ts`, its `after` says what is left).
 The preview dashes the `POSTER_SAFE_MM` margin, warns where a picture prints under `SHARP_DPI` and names the largest
-sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the poster at true size beside a child of
-90 cm (`PosterWall`, the figure by „Junge / Mädchen“). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
+sharp format (`blurriest`, `largestSharp`), and a door of 2 m shows the poster at true size beside it (`DoorScale`, the
+one everyday thing used as a measure, user request, 3 December 2026: a door, bed and child at once were too much – the
+wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
 „ganzes Bild“, an acrylic frame and a whiteboard marker or stickers, a clothes peg for a plan.
 
 ## Rules
@@ -401,12 +416,16 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
 - A sticker on a photo stays small, in a corner: it ties the photo to its card, it never covers what the child knows
   the photo by.
 - What is printed and what is on screen come from the same `BoardSheet`; never give print its own layout. The photo
-  poster too: it rasterizes that sheet with a decoration round it, never a poster layout of its own – a new poster idea
-  is a layer round the sheet (`posterDecor.tsx`) or a size (`POSTER_FORMATS`, checked in `poster.test.ts`).
+  poster too: it rasterizes that sheet on its margin, never a poster layout of its own – a new look for the poster is a
+  ground of the sheet in „Stil“ (`SHEET_GROUNDS`, so screen and A4 get it too), never a decoration only the poster
+  has (user request, 3 December 2026), and a new size joins `POSTER_FORMATS` (checked in `poster.test.ts`).
 - No fox, bear or Tapsi as decoration on a poster (T-33 asked for them at the edge): mascots stand only where they do
-  something (root `CLAUDE.md`); the poster's room may draw the child as the measure of size (`Mascot.test.ts`).
+  something (root `CLAUDE.md`).
+- **One everyday thing shows a print's size: a door of 2 m** (`DoorScale`, user request, 3 December 2026): the poster's
+  panel and the wizard's „Worauf?“ show the sheet at true size beside it, with a caption „… neben einer Tür (2 m)“
+  (`useBesideDoor`) – never a room of several things or a child beside it.
 - A row of choices styled for itself overrides the shared `.choice` as `.choice.rw-…`: its legend floats left
-  (`start-screen.css`), and big picture buttons wrapped beside it until `.choice.rw-print-ways` set it on a line of its own.
+  (`start-screen.css`), and big picture buttons wrapped beside it until a rule of their own set it on a line of its own.
 - html-to-image copies an svg's children without their stylesheet: a collecting board's dotted way (`fill: none` by
   class) came out as a black shape. `inlineSvgStyles` writes their computed styles on for the drawing and takes them
   off again; a new style an svg on the sheet needs from CSS joins `SVG_STYLES`. Look at the poster of every Zeitraum
@@ -428,10 +447,19 @@ sharp format (`blurriest`, `largestSharp`), and a drawn child's room shows the p
   after the Zeitraum, never above it; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The quick
   choice's names are the shelf's names of the three (`names.ts`, all seven languages, `rewards.test.ts`).
-- **The page has three modes, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch** (user request, 2 December
-  2026, replacing the two actions of 1 December): never a fourth button or a second switch for what one of them does,
-  every text names them by these words, and what only matters for paper (arrow or card, cut-outs) is chosen in
-  „Drucken“, never in „Bearbeiten“ (`rewards.test.ts`).
+- **The page has two worlds, „Am Bildschirm“ and „Bearbeiten & Drucken“, on one big switch** (user request, 3 December
+  2026, replacing the three modes of 2 December): using the chart on the device is apart from making it, and nothing
+  of paper (preview, way, medium) shows „Am Bildschirm“. Making is a wizard of numbered steps – Bearbeiten, Fest oder
+  austauschbar?, Worauf?, Drucken (`makeSteps`) – never a fourth button or a second switch; what only matters for
+  paper (fixed or swappable cards, arrow or field, A4 or poster, paper or photo cards) is a step of it, never an option
+  while editing (`rewards.test.ts`).
+- **A choice of the print wizard shows what it makes** (user request, 3 December 2026): a card with a small drawing of
+  the result, its name, and in a few words what speaks for and against it (`OptionCard`, ✓ and – at the start of each
+  line), with the print as it comes beside the cards (`StepWithPreview`) – never a bare toggle or a paragraph of notes.
+  A new print choice joins a step as such a card, in all seven languages.
+- **Cards to swap are a choice of every chart that has cards** (user request, 3 December 2026: „man will einfach die
+  Karten flexibel austauschen können“, not only for „Karte wandert“): `printsCards` is „choice“ for every view but the
+  Countdown, whose one card has nothing to swap; a Jetzt – Dann with the field must have its cards.
 - **While a chart is made nothing is „today“** (user request, 2 December 2026: what is made is mostly printed): no
   „Heute“, no lit day, no pale past days and no moons for the nights until a day – only „Am Bildschirm“ shows them,
   paper never.
@@ -635,11 +663,13 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   each the night's picture `NightPic` over one `StarFields` ring, ➜ the big day's card; once the big day has come only the card, big and golden). No date on the sheet: only a printed
   plan whose weekdays differ names its weekday.
 - `PlanScreen.tsx` – the sheet on screen and the tick flow (below); `PlanEditor.tsx` – „✏️ Bearbeiten“;
-  `PlanPrint.tsx` – „🖨️ Drucken“: the cards as photo prints (`PhotoPrint`), then A4 with the cards to cut out
-  (`CutCardPages`) – what comes besides the sheet is `printsCards`: a marker's plan nothing, the field's always its
-  cards, the other views as chosen;
+  `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
+  A4 with the cards to cut out (`CutCardPages`) – whether cards come is `printsCards`: a Countdown never, a Jetzt – Dann
+  with the field always, every other plan as chosen; `PrintSteps.tsx` – the wizard's parts shared by board and plan
+  (`StepBar`, `StepNav`, `WayStep`, `MediumStep`, `StepWithPreview`, the option cards and their drawings);
+  `DoorScale.tsx` – a print beside a door at true size;
   `planSettings.ts` – plans, current one, print options
-  (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, `Pick`, the modes (`ModeSwitch`, `PAGE_MODES`) (a picture card to choose in the editor's windows);
+  (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, the two worlds (`WorldSwitch`, `PAGE_WORLDS`), `Pick` (a picture card to choose in the editor's windows);
   `planner.css` – classes `pl-`.
 - `rituals.ts` – the rituals (H-58, research „rituale“): catalogue cards like the activities (`STEP_BY_ID` finds them,
   `ritualOf(step)` tells one), each with when it belongs, its words for the grown-up in parts (what they ask, say, or
@@ -714,8 +744,8 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   – on screen a paper arrow cut by hand, red card with a strip of tape, as one a family would make (user feedback,
   November 2026), and on paper the room under every card where the real one goes – that is the default, since nothing is cut out and one sheet is the whole plan (user feedback, November 2026). The
   card that moves into a „Jetzt“ field is a variant (`nowField`), and its cost is said plainly wherever it is chosen
-  (in „Drucken“) and printed: its cards are printed separately, cut out and fixed with Velcro (`NOW_WAYS`'
-  `print` and notes, `printsCards`). With the field, „Jetzt“ stands apart: its card big on a lit panel under a 👇 on a
+  (the print wizard's step 2) and printed: its cards are printed separately, cut out and fixed with Velcro (`NOW_WAYS`'
+  notes, `printsCards`). With the field, „Jetzt“ stands apart: its card big on a lit panel under a 👇 on a
   banner edged in the ink's colour, parted from the smaller cards to come by a line, so it is plain which card matters now (user feedback,
   October 2026). Erst – Dann is a view of a plan, like the week; it holds up to four pairs, a page of them
   (`plan.test.ts`).

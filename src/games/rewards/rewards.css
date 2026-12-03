@@ -94,25 +94,38 @@
   gap: 8px 12px;
 }
 
-/* The three modes as joined tabs: the one on is filled and pressed in, the others raised paper. */
-.rw-modes {
+/*
+ * The page's two worlds (`WorldSwitch`, user request, 3 December 2026: the modes and the way to print were not seen
+ * enough): two big halves of one switch, the one on filled yellow and pressed in, and beside it, while making, the
+ * steps from editing to printing (`StepBar`).
+ */
+.rw-world-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  width: 100%;
+}
+
+.rw-worlds {
   display: inline-flex;
-  border: 2px solid var(--ink);
-  border-radius: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
   background: var(--paper, #fff);
   background-image: var(--paper-grain);
-  box-shadow: 0 2px 0 #3d304559;
+  box-shadow: 0 3px 0 #3d304566;
   overflow: hidden;
 }
 
-.rw-mode {
+.rw-world {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 4px 14px;
+  gap: 10px;
+  min-height: 60px;
+  padding: 6px 20px;
   border: 0;
-  border-left: 2px solid var(--ink);
+  border-inline-start: 3px solid var(--ink);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -120,44 +133,324 @@
   cursor: pointer;
 }
 
-.rw-mode:first-child {
-  border-left: 0;
+.rw-world:first-child {
+  border-inline-start: 0;
 }
 
-.rw-mode:hover {
-  background: color-mix(in srgb, var(--sunshine) 25%, transparent);
+.rw-world:hover {
+  background: color-mix(in srgb, var(--sunshine) 30%, transparent);
 }
 
-.rw-mode[aria-pressed="true"] {
+.rw-world[aria-pressed="true"] {
   background: var(--sunshine);
-  box-shadow: inset 0 3px 6px #3d304540;
+  box-shadow: inset 0 3px 8px #3d304540;
   cursor: default;
 }
 
-.rw-mode:focus-visible {
+.rw-world:focus-visible {
   outline: 3px solid var(--ocean);
-  outline-offset: -5px;
+  outline-offset: -6px;
 }
 
-.rw-mode-emoji {
-  font-size: 1.4rem;
+.rw-world-emoji {
+  font-family: var(--font-emoji);
+  font-size: 1.8rem;
   line-height: 1;
 }
 
-.rw-mode-text {
+.rw-world-text {
   display: flex;
   flex-direction: column;
   line-height: 1.15;
 }
 
-.rw-mode-label {
-  font-size: 1rem;
+.rw-world-label {
+  font-size: 1.15rem;
   font-weight: 800;
 }
 
-.rw-mode-hint {
-  font-size: 0.75rem;
+.rw-world-hint {
+  font-size: 0.8rem;
   opacity: 0.75;
+}
+
+/* The steps of making, numbered as in a shop's checkout: the one on is yellow, the ones passed ticked. */
+.rw-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rw-steps > li + li::before {
+  content: "›";
+  font-size: 1.3rem;
+  font-weight: 800;
+  opacity: 0.45;
+}
+
+.rw-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 12px 4px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rw-step:hover {
+  background-color: color-mix(in srgb, var(--sunshine) 30%, var(--paper, #fff));
+}
+
+.rw-step[aria-current="step"] {
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 #3d304566;
+  cursor: default;
+}
+
+.rw-step:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper, #fff);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.rw-step[data-done="true"] .rw-step-number {
+  background: var(--grass, #3f9b4b);
+}
+
+.rw-step-emoji {
+  font-family: var(--font-emoji);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.rw-step-label {
+  font-size: 0.95rem;
+}
+
+/* Back and on under each step: on is the big one, so the way to the printer is never hidden. */
+.rw-step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 18px 0 8px;
+}
+
+.rw-step-back,
+.rw-step-next {
+  min-height: 48px;
+  padding: 6px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rw-step-next {
+  margin-inline-start: auto;
+  padding: 8px 26px;
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 #3d304566;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.rw-step-back:hover,
+.rw-step-next:hover {
+  filter: brightness(1.04);
+}
+
+/* A step's choices on the left and, beside them, the print as it comes out; under each other where narrow. */
+.rw-step-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px 28px;
+  width: 100%;
+}
+
+.rw-step-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.rw-step-preview {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+}
+
+.rw-step-preview > h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+@media (max-width: 899.98px) {
+  .rw-step-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rw-step-preview {
+    position: static;
+  }
+}
+
+/* A question and its answers as cards: a picture of what comes out, its name, and what speaks for and against it. */
+.rw-options-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.rw-options-row > legend {
+  float: none;
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: start;
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.rw-options-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+
+.rw-option {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 16px;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rw-option:hover {
+  border-color: var(--ink);
+}
+
+.rw-option[aria-pressed="true"] {
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 0 #3d304566;
+  cursor: default;
+}
+
+.rw-option:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-option-pic {
+  display: grid;
+  place-items: center;
+  min-height: 90px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.rw-option-pic > svg {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+}
+
+.rw-option-pic > .rw-door-scale {
+  flex: none;
+  width: 100%;
+  max-width: 220px;
+}
+
+.rw-option-pic > .rw-door-scale svg {
+  width: auto;
+  max-width: 100%;
+  max-height: 170px;
+  margin-inline: auto;
+}
+
+.rw-option-note {
+  opacity: 0.85;
+}
+
+.rw-option-title {
+  align-self: flex-start;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+/* The chosen card's name gets the book's highlighter, as every choice that is on (`book-highlight-words`). */
+.rw-option[aria-pressed="true"] .rw-option-title {
+  margin: 0 -0.2em;
+  padding: 0.04em 0.2em;
+  border-radius: 3px 8px 4px 7px / 6px 8px 5px 8px;
+  background:
+    left / 100% 100% no-repeat linear-gradient(90deg, #f5c800 0 3px, #0000 7px calc(100% - 7px), #f5c800 calc(100% - 3px)),
+    left / 100% 100% no-repeat linear-gradient(var(--highlighter), var(--highlighter));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: book-highlight-words 0.4s ease-out both;
+}
+
+.rw-option-points {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.rw-option-pro {
+  color: #2a6b33;
+}
+
+.rw-option-con {
+  color: #9c3c27;
 }
 
 /* The Rückblick and the Urkunde: plain paper buttons beside the modes, pressed in while open. */
@@ -300,14 +593,49 @@
     width: auto;
   }
 
-  .rw-mode-hint {
+  /* The tabs keep their sideways row; the switch and the steps start a line of their own, always in sight. */
+  .rw-pickers {
+    flex-wrap: wrap;
+  }
+
+  .rw-pickers > .rw-topbar {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .rw-world-row {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    min-width: 0;
+    width: auto;
+    gap: 8px;
+  }
+
+  .rw-world {
+    min-height: 40px;
+    padding: 2px 12px;
+    white-space: nowrap;
+  }
+
+  .rw-world-hint,
+  .rw-step-label {
     display: none;
   }
 
-  .rw-mode {
+  .rw-world-emoji {
+    font-size: 1.3rem;
+  }
+
+  .rw-steps {
+    flex-wrap: nowrap;
+  }
+
+  .rw-step {
     min-height: 36px;
-    padding: 2px 10px;
-    white-space: nowrap;
+    padding: 2px 8px 2px 4px;
   }
 
   .rw-switch,
@@ -783,6 +1111,15 @@
   height: 30px;
 }
 
+/* A drawn ground's corner, square in the same button. */
+svg.rw-ground-pic {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 5px;
+  border-radius: 4px;
+}
+
 .rw-spans {
   display: flex;
   flex-wrap: wrap;
@@ -856,6 +1193,14 @@
   background: #fff;
 }
 
+/* In the narrow „Stil“ box a row of segments wraps rather than pushing the page wider (the Fotorahmen did). */
+.rw-box-style .rw-opt-segments {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
+  border-radius: 14px;
+}
+
 .rw-opt-segments button {
   display: inline-flex;
   align-items: center;
@@ -883,12 +1228,6 @@
 .rw-opt-segments button[aria-pressed="true"] {
   background: var(--sunshine);
   font-weight: 800;
-}
-
-/* The paper arrow in its print way's button („Was wandert?“ under „Drucken“). */
-.rw-print-way-emoji .pl-paper-arrow {
-  width: 0.9em;
-  height: 1.05em;
 }
 
 .rw-look-pic {
@@ -2033,6 +2372,18 @@
   .rw-ground {
     background-image: var(--rw-ground-tall);
   }
+}
+
+/* A drawn ground (the poster's former „Schmuck“) is drawn in its own colours on top of the paper, never multiplied. */
+.rw-ground.rw-ground-drawn {
+  mix-blend-mode: normal;
+  background: none;
+}
+
+.rw-ground-drawn > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* A grey print keeps the motifs as soft grey, to colour in or to leave. */
@@ -4108,66 +4459,7 @@
   line-height: 1;
 }
 
-/* ---------- The ways (T-31) and the photo poster (PosterPrint, T-32 to T-40) ---------- */
-
-/* Two big picture buttons, each with a line on what its way means. */
-.choice.rw-print-ways {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 12px;
-}
-
-/* The label over both buttons, not floating beside the first. */
-.choice.rw-print-ways > legend {
-  float: none;
-  grid-column: 1 / -1;
-  margin-bottom: 4px;
-}
-
-.choice.rw-print-ways button {
-  display: grid;
-  border-radius: 18px;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 10px;
-  padding: 10px 14px;
-  text-align: start;
-}
-
-.rw-print-way-emoji {
-  grid-row: span 2;
-  font-family: var(--font-emoji);
-  font-size: 2.2em;
-  line-height: 1;
-}
-
-.rw-print-way-line {
-  font-size: 0.85em;
-  font-weight: 400;
-  opacity: 0.85;
-}
-
-/* The decorations, each as a small drawn frame above its name. */
-.rw-poster-decors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.choice.rw-poster-decors button {
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
-}
-
-.rw-poster-decor-pic {
-  display: block;
-  width: 54px;
-  height: 40px;
-}
+/* ---------- The photo poster (PosterPrint, T-32 to T-40) ---------- */
 
 .rw-poster-warning {
   padding: 8px 12px;
@@ -4177,7 +4469,7 @@
   font-weight: 600;
 }
 
-/* The poster as it will come, and beside it the wall with the poster at its real size. */
+/* The poster as it will come, and beside it a door with the poster at its real size. */
 .rw-poster-result {
   display: flex;
   flex-wrap: wrap;
@@ -4226,13 +4518,14 @@
   text-align: center;
 }
 
-.rw-poster-wall {
-  flex: 1 1 260px;
-  max-width: 460px;
+/* A print true to size beside a door (T-38), in the poster's panel and the print steps alike. */
+.rw-door-scale {
+  flex: 1 1 200px;
+  max-width: 320px;
   margin: 0;
 }
 
-.rw-poster-wall svg {
+.rw-door-scale svg {
   display: block;
   width: 100%;
   height: auto;
@@ -4240,7 +4533,7 @@
   box-shadow: 0 1px 6px #2a1e5c30;
 }
 
-.rw-poster-wall figcaption {
+.rw-door-scale figcaption {
   margin-top: 6px;
   font-size: 0.85em;
   text-align: center;
@@ -4282,13 +4575,6 @@
   display: flex;
   flex: 1;
   min-height: 0;
-}
-
-.rw-poster-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 /* A poster's look (T-33): a soft painted ground (or the theme's colours where its painting isn't made yet), a grain of

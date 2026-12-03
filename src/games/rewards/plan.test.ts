@@ -117,12 +117,12 @@ describe("plan catalogue", () => {
     expect(steps.filter((s) => s.linked === "teeth").map((s) => s.slot)).toEqual(["morning", "evening"]);
   });
 
-  // The old two-card „Jetzt – Dann“ view is now a Jetzt – Dann with the „Jetzt“ field; a marker's plan prints no cards.
-  test("an older plan's view reads as today's, and only the „Jetzt“ field needs cards to cut out", () => {
+  // The old two-card „Jetzt – Dann“ view is now a Jetzt – Dann with the „Jetzt“ field, whose cards always come; any other may have cards to swap.
+  test("an older plan's view reads as today's, and the „Jetzt“ field always needs its cards", () => {
     const old = { ...template("mein-tag"), view: "now-next" } as unknown as ReturnType<typeof template>;
     expect(fromOlder(old)).toMatchObject({ view: "day", nowField: true });
     expect(fromOlder(template("mein-tag"))).toEqual(expect.objectContaining({ view: "day" }));
-    expect(printsCards(template("mein-tag"))).toBe("never");
+    expect(printsCards(template("mein-tag"))).toBe("choice");
     expect(printsCards({ ...template("mein-tag"), nowField: true })).toBe("always");
     expect(printsCards(template("wochenplan"))).toBe("choice");
   });
