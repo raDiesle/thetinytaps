@@ -1,4 +1,4 @@
-import { createContext, type PointerEvent, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type PointerEvent, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ControlIcon } from "@/components/ControlIcon";
 import { type EnglishFirst, useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
@@ -9,7 +9,8 @@ import { PAUSE } from "@/lib/sharedTexts";
 // the bar, the note in the corner, the pieces' sounds – and a veil over it then offers the big ▶ to go on and the round
 // arrow to start the same timer over. The run keeps its own clock (`RunClock`): the real clock minus the time spent
 // paused, so everything worked out from the clock (the end, the caterpillar's bites, the alarm clock's digits, whose
-// turn it is) stands still while paused and goes on from there, while the CSS animations simply stand still too.
+// turn it is) stands still while paused and goes on from there, while the CSS animations are held still too
+// (`useFrozenWhilePaused`).
 
 /** „Go on“: read out on the big ▶ in the pause. */
 export const RESUME: EnglishFirst = {
@@ -53,8 +54,9 @@ export function useRunClock() {
 }
 
 /**
- * A run's clock that can be paused: `clock` for the run and its pictures, `pause` and `resume` for the controls, and
- * `pausedOnce` telling whether it ever stopped (a clock time set, „bis 17:30“, is then no longer where it ends).
+ * A run's clock that can be paused: `clock` for the run and its pictures, `pause` and `resume` for the controls,
+ * `pausedOnce` telling whether it ever stopped (a clock time set, „bis 17:30“, is then no longer where it ends), and
+ * `root` for the run's `.tm-play`, whose picture's animations are held still while paused (`useFrozenWhilePaused`).
  */
 export function usePausableClock() {
   const state = useRef<{ off: number; at: number | null }>({ off: 0, at: null });
@@ -73,7 +75,44 @@ export function usePausableClock() {
     setPaused(false);
   }, []);
   const clock = useMemo<RunClock>(() => ({ now, paused }), [now, paused]);
-  return { clock, pause, resume, pausedOnce: paused || state.current.off > 0 };
+  const root = useRef<HTMLDivElement>(null);
+  useFrozenWhilePaused(root, paused);
+  return { clock, pause, resume, pausedOnce: paused || state.current.off > 0, root };
+}
+
+/** What stands still while a run is paused: the picture, the bar and the last moments' light – never the veil's own taps. */
+const FROZEN_PARTS = ".tm-stage, .tm-bar, .tm-final-light";
+
+/**
+ * Holds every animation of the run's picture still while `paused`, and lets each go on from where it stood afterwards.
+ * Through the Web Animations API, never a CSS rule over the whole picture: `.tm-paused .tm-stage *` set
+ * `animation-play-state` on every element of the picture at once, and each pause or resume cost the old phone a
+ * 117–200 ms frame (A-63, `bun run perf timer-schatztunnel`, November 2026). An animation is held by a playback rate of
+ * 0, not `pause()`: once `pause()`/`play()` is called, the CSS `animation-play-state` no longer reaches that animation
+ * (the waiting hourglass's `.tm-wait` sand, the book's `data-page-moving`), while the rate is one CSS never sets.
+ * What starts while paused (a grown-up switching the bar on behind ⚙️) is held too, by watching the run for changes.
+ */
+export function useFrozenWhilePaused(root: RefObject<HTMLElement | null>, paused: boolean) {
+  useLayoutEffect(() => {
+    const run = root.current;
+    if (!paused || !run) return;
+    const held = new Set<Animation>();
+    const hold = () => {
+      for (const part of run.querySelectorAll(FROZEN_PARTS))
+        for (const animation of part.getAnimations({ subtree: true })) {
+          if (held.has(animation) || animation.playbackRate !== 1) continue;
+          animation.playbackRate = 0;
+          held.add(animation);
+        }
+    };
+    hold();
+    const watch = new MutationObserver(hold);
+    watch.observe(run, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
+    return () => {
+      watch.disconnect();
+      for (const animation of held) animation.playbackRate = 1;
+    };
+  }, [root, paused]);
 }
 
 /**

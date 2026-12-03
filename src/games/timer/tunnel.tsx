@@ -1,5 +1,6 @@
-import { type CSSProperties, memo, useMemo } from "react";
+import { type CSSProperties, memo, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { type Frame, holdToEnd, keyframes } from "./keyframes";
+import { useRunClock } from "./pause";
 import { Draw, INK, Layer, LeftGlow, STAGE_H, STAGE_W } from "./scenes";
 
 // The treasure tunnel (H-126, user request, 22 November 2026: a second timer like a block world played by itself): a
@@ -403,11 +404,19 @@ const Cracks = memo(function Cracks({ blocks, unit }: { blocks: DugBlock[]; unit
 });
 
 /** The pickaxe swinging at the block being dug, once a second, from its hand on the handle; it jumps on with the cracks. */
-const Pickaxe = memo(function Pickaxe({ blocks }: { blocks: DugBlock[] }) {
+const Pickaxe = memo(function Pickaxe({ blocks, anchor }: { blocks: DugBlock[]; anchor: RefObject<HTMLDivElement | null> }) {
   const corner = pickCorner(blocks[0].k);
   const { size, hand } = PICK;
   return (
-    <Layer x={corner.x} y={corner.y} w={size} h={size} className="tm-hop tm-tunnel-pick" style={{ "--tm-anim": "tm-tunnel-pick" } as CSSProperties}>
+    <Layer
+      ref={anchor}
+      x={corner.x}
+      y={corner.y}
+      w={size}
+      h={size}
+      className="tm-hop tm-tunnel-pick"
+      style={{ "--tm-anim": "tm-tunnel-pick" } as CSSProperties}
+    >
       <div className="tm-tunnel-swing" style={{ transformOrigin: `${(hand.x / size) * 100}% ${(hand.y / size) * 100}%` }}>
         <svg viewBox="0 0 120 120">
           {/* The wooden handle, from the hand up to the head. */}
@@ -422,55 +431,86 @@ const Pickaxe = memo(function Pickaxe({ blocks }: { blocks: DugBlock[] }) {
   );
 });
 
-/** Little square crumbs springing off a block as it crumbles away: one small layer per block, at its moment. */
-const AllCrumbs = memo(function AllCrumbs({ blocks }: { blocks: DugBlock[] }) {
+/** The crumbs' places in their layer, two squares wide round the block. */
+const CRUMB_SPOTS: readonly (readonly [number, number])[] = [
+  [30, 60],
+  [52, 34],
+  [124, 30],
+  [146, 58],
+  [44, 76],
+  [132, 74],
+];
+
+/** Little square crumbs springing off one block as it crumbles away, `at` ms after the layer comes. */
+const Crumbs = memo(function Crumbs({ block, at }: { block: DugBlock; at: number }) {
+  const corner = spotCorner(block.k);
+  const c = KIND_COLORS[block.kind];
   return (
-    <>
-      {blocks.map((b) => {
-        const corner = spotCorner(b.k);
-        const c = KIND_COLORS[b.kind];
-        return (
-          <Layer
-            key={b.k}
-            x={corner.x - S / 2}
-            y={corner.y}
-            w={2 * S}
-            h={S}
-            className="tm-blocks-crumbs"
-            style={{ "--tm-at": `${b.crumble}ms` } as CSSProperties}
-          >
-            <svg viewBox={`0 0 ${2 * S} ${S}`}>
-              {[
-                [30, 60],
-                [52, 34],
-                [124, 30],
-                [146, 58],
-                [44, 76],
-                [132, 74],
-              ].map(([x, y], i) => (
-                <rect
-                  key={i}
-                  x={x}
-                  y={y}
-                  width="13"
-                  height="13"
-                  fill={b.kind === "gold" && i % 3 === 0 ? "#ffd43b" : i % 2 ? c.dark : c.light}
-                  stroke={INK}
-                  strokeWidth="2"
-                />
-              ))}
-            </svg>
-          </Layer>
-        );
-      })}
-    </>
+    <Layer x={corner.x - S / 2} y={corner.y} w={2 * S} h={S} className="tm-blocks-crumbs" style={{ "--tm-at": `${at}ms` } as CSSProperties}>
+      <svg viewBox={`0 0 ${2 * S} ${S}`}>
+        {CRUMB_SPOTS.map(([x, y], i) => (
+          <rect
+            key={i}
+            x={x}
+            y={y}
+            width="13"
+            height="13"
+            fill={block.kind === "gold" && i % 3 === 0 ? "#ffd43b" : i % 2 ? c.dark : c.light}
+            stroke={INK}
+            strokeWidth="2"
+          />
+        ))}
+      </svg>
+    </Layer>
   );
 });
 
+/** How long before its block crumbles a crumb layer comes, and how long after that it goes (its animation is 0.7 s). */
+const CRUMBS_AHEAD_MS = 2000;
+const CRUMBS_AFTER_MS = 1000;
+
+/**
+ * The crumbs of each block, each layer there only shortly before and after its block crumbles (A-63): mounted all from
+ * the start, twenty layers waited on their delays the whole run. Timed by the pickaxe's own animation (`anchor`), which
+ * runs the whole run from the stage's start, not by the run's clock: the picture's CSS waits while the page turns in
+ * (`data-page-moving` in book.css), so the clock is ahead of it by the turn, and the crumbs would spring off a block
+ * still standing. Checked twice a second on the run's clock, none while paused; a menu's card (`still`) shows them all.
+ */
+function AllCrumbs({ blocks, anchor, still }: { blocks: DugBlock[]; anchor: RefObject<HTMLDivElement | null>; still?: boolean }) {
+  const clock = useRunClock();
+  // Each block's crumbs on the screen, by its key, with the moment of the picture's animations they came at.
+  const [shown, setShown] = useState<ReadonlyMap<number, number>>(new Map());
+  useEffect(() => {
+    if (still || clock.paused) return;
+    const tick = () => {
+      const t = anchor.current?.getAnimations()[0]?.currentTime;
+      if (typeof t !== "number") return;
+      setShown((before) => {
+        const near = blocks.filter((b) => b.crumble - CRUMBS_AHEAD_MS <= t && t <= b.crumble + CRUMBS_AFTER_MS);
+        if (near.length === before.size && near.every((b) => before.has(b.k))) return before;
+        return new Map(near.map((b) => [b.k, before.get(b.k) ?? t]));
+      });
+    };
+    tick();
+    const timer = setInterval(tick, 500);
+    return () => clearInterval(timer);
+  }, [still, clock, blocks, anchor]);
+  return (
+    <>
+      {blocks.map((b) => {
+        if (still) return <Crumbs key={b.k} block={b} at={b.crumble} />;
+        const came = shown.get(b.k);
+        return came === undefined ? null : <Crumbs key={b.k} block={b} at={b.crumble - came} />;
+      })}
+    </>
+  );
+}
+
 /** The whole picture: the hill cut open, the chest in its room, the blocks still to dig, the cracks and the pickaxe. */
-export function TunnelScene({ count, total, glow }: { count: number; total: number; glow: number }) {
+export function TunnelScene({ count, total, glow, still }: { count: number; total: number; glow: number; still?: boolean }) {
   // Worked out once for the run, so the memoised parts are not drawn again when a tap lights the blocks.
   const { unit, blocks } = useMemo(() => tunnelPlan(total, count), [total, count]);
+  const pick = useRef<HTMLDivElement>(null);
   return (
     <>
       <TunnelBackdrop />
@@ -480,8 +520,8 @@ export function TunnelScene({ count, total, glow }: { count: number; total: numb
       <ChestLid />
       <DigBlocks blocks={blocks} glow={glow} />
       <Cracks blocks={blocks} unit={unit} />
-      <Pickaxe blocks={blocks} />
-      <AllCrumbs blocks={blocks} />
+      <Pickaxe blocks={blocks} anchor={pick} />
+      <AllCrumbs blocks={blocks} anchor={pick} still={still} />
     </>
   );
 }

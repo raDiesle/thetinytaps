@@ -20,6 +20,8 @@ const wayTo = (from: SceneKind, to: SceneKind) => (to === "sink" || to === "spit
 /** A picture still sliding out. */
 export interface Leaving {
   key: string;
+  /** Which picture it is, so its pause can be told (`held`). */
+  kind: SceneKind;
   node: ReactNode;
   move: string;
 }
@@ -36,15 +38,24 @@ export interface SceneState {
  * paused it comes at once, with nothing sliding: a paused slide stands still on its first frame, so a phase tapped on
  * the bar while paused showed the picture before it until the game went on (user feedback, November 2026).
  */
-export function sceneAfter(scene: SceneState, id: string, way: string, last: ReactNode, paused: boolean): SceneState {
+export function sceneAfter(scene: SceneState, id: string, way: string, last: { kind: SceneKind; node: ReactNode }, paused: boolean): SceneState {
   if (paused) return { key: id, move: "", leaving: [] };
   // Kept in front of the new one in the list, so React never moves its element (that would restart its animations).
   return {
     key: id,
     move: `enter-${way}`,
-    leaving: [...scene.leaving.filter((s) => s.key !== id), { key: scene.key, node: last, move: `leave-${way}` }],
+    leaving: [...scene.leaving.filter((s) => s.key !== id), { key: scene.key, kind: last.kind, node: last.node, move: `leave-${way}` }],
   };
 }
+
+/**
+ * Whether a picture's wrapper carries the pause of its own (`teeth-scene-held`): the story, the sink, the lion and the
+ * spitting pause every animation inside them with a rule ending in `*`, and a class toggled before such a rule has the
+ * browser restyle everything below the element it changes on. On the game's root that was the whole mirror, about 1300
+ * elements, 30 ms on an old phone at each tap that paused or went on (`bun run perf zaehne`, December 2026). So that
+ * class sits only on the wrappers of the small pictures that need it, never on the mirror's.
+ */
+export const held = (kind: SceneKind, paused: boolean) => paused && kind !== "mirror";
 
 /**
  * Shows `children` as the picture `kind`, and when `id` changes slides the old picture out and the new one in.
@@ -54,7 +65,7 @@ export function Scenes({ id, kind, paused, children }: { id: string; kind: Scene
   // The picture as it was last shown, to keep showing while it slides out.
   const last = useRef({ kind, node: children });
   const [scene, setScene] = useState<SceneState>({ key: id, move: "", leaving: [] });
-  if (scene.key !== id) setScene(sceneAfter(scene, id, wayTo(last.current.kind, kind), last.current.node, paused));
+  if (scene.key !== id) setScene(sceneAfter(scene, id, wayTo(last.current.kind, kind), last.current, paused));
   useLayoutEffect(() => {
     last.current = { kind, node: children };
   });
@@ -68,10 +79,10 @@ export function Scenes({ id, kind, paused, children }: { id: string; kind: Scene
     return () => clearTimeout(timer);
   }, [scene.leaving, paused]);
 
-  return [...scene.leaving, { key: id, node: children, move: scene.key === id ? scene.move : "" }].map((s) => (
+  return [...scene.leaving, { key: id, kind, node: children, move: scene.key === id ? scene.move : "" }].map((s) => (
     <div
       key={s.key}
-      className={`teeth-scene ${s.move}`}
+      className={`teeth-scene ${s.move}${held(s.kind, paused) ? " teeth-scene-held" : ""}`}
       onAnimationEnd={(e) => {
         if (e.target === e.currentTarget && s.key !== id) gone(s.key);
       }}

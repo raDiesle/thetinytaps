@@ -3551,14 +3551,9 @@
   translate: 0 2px;
 }
 
-/* Paused, everything that moves with the run stands still with its clock: the picture, the bar and the last moments'
-   light. The veil's own taps (`FeedbackLayer`) still answer. */
-.tm-paused :is(.tm-stage, .tm-bar, .tm-final-light),
-.tm-paused :is(.tm-stage, .tm-bar) *,
-.tm-paused :is(.tm-stage, .tm-bar) *::before,
-.tm-paused :is(.tm-stage, .tm-bar) *::after {
-  animation-play-state: paused !important;
-}
+/* Paused, everything that moves with the run stands still with its clock – the picture, the bar and the last moments'
+   light – held by `useFrozenWhilePaused` (`pause.tsx`), never by a rule here: `.tm-paused .tm-stage *` restyled every
+   element of the picture at each pause and resume, a 117–200 ms frame on an old phone (A-63, `css.test.ts`). */
 
 /*
  * Behind ⚙️: a row for each child taking turns – its animal, its photo (a tap picks one), its name and ✕ for the photo

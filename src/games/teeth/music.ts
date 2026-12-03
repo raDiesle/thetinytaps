@@ -121,12 +121,22 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** How far the song sung in `sung` has loaded; `ready` also when it can't be loaded (then the stand-in tune plays). */
-export function useSongLoad(sung: string): { ready: boolean; progress: number; buffer: AudioBuffer | null } {
+/**
+ * Whether the song sung in `sung` is there (`ready` also when it can't be loaded: then the stand-in tune plays). It
+ * changes once, when the song comes – never with each piece downloaded: the game drew itself again with every piece,
+ * tens of times while the book flew out of the shelf, and stuttered (`bun run perf zaehne-vom-regal`, December 2026).
+ * How far it is comes from `useSongProgress`, read only by the small loading bar.
+ */
+export function useSongLoad(sung: string): { ready: boolean; buffer: AudioBuffer | null } {
   const song = SUNG[sung];
   useEffect(() => loadSong(song), [song]);
-  const load = useSyncExternalStore(subscribe, () => loads.get(song.file) ?? LOADING);
-  return { ready: load.buffer !== undefined, progress: load.progress, buffer: load.buffer ?? null };
+  const buffer = useSyncExternalStore(subscribe, () => loads.get(song.file)?.buffer);
+  return { ready: buffer !== undefined, buffer: buffer ?? null };
+}
+
+/** How far the song sung in `sung` has downloaded, 0–1: for the loading bar alone, which draws itself again with each piece. */
+export function useSongProgress(sung: string): number {
+  return useSyncExternalStore(subscribe, () => (loads.get(SUNG[sung].file) ?? LOADING).progress);
 }
 
 /** Where in `song` the brushing is after `ms`, going round the repeating parts. */

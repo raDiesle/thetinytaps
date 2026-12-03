@@ -441,7 +441,14 @@ and the shared `Layer`, `Draw`, `LeftGlow`), `timer.css`, `content.ts`
   watching. **Everything counts on the run's own clock** (`RunClock`,
   `usePausableClock`, `useRunClock`): the real clock less every pause, standing still while paused – the end, the
   pieces' sounds, the last notes, the caterpillar's bites, the alarm clock's digits, the note in the corner, the bar's
-  whose turn it is. CSS animations stand still under `.tm-paused` and go on in step with it.
+  whose turn it is. The picture's CSS animations (stage, bar, last moments' light) are held by the Web Animations API
+  while paused (`useFrozenWhilePaused` in `pause.tsx`, a playback rate of 0, also for what starts while paused) and go on
+  in step with it – never by a CSS rule like `.tm-paused .tm-stage *`, which restyled every element of the picture at
+  each tap and cost the old phone a 117–200 ms frame per pause in the Schatztunnel and the Klötzchenhaus (A-63,
+  `timer.test.ts`); never `pause()`/`play()` either, after which CSS `animation-play-state` (`.tm-wait`, the book's
+  `data-page-moving`) no longer reaches that animation. Layers that only matter for a moment (the tunnel's crumbs) are
+  mounted shortly before it, not all from the run's start (`AllCrumbs`), and are timed by an animation of the picture
+  (the pickaxe's), never the run's clock, which runs ahead of the CSS by the page turn the run started in.
   A new picture or anything new worked out from the time reads `useRunClock().now()`, never `Date.now()`
   (`timer.test.ts` checks every file of a run). A clock time set („bis 17:30“) is no longer named behind ⚙️ once
   paused, since it ends later now. `.tm-play` is `overflow: clip`, never `hidden`: focusing the button at its foot

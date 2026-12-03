@@ -102,7 +102,7 @@
   pointer-events: none;
 }
 
-.teeth-play.paused .teeth-scene {
+.teeth-play.teeth-on-hold .teeth-scene {
   animation-play-state: paused;
 }
 
@@ -285,8 +285,8 @@
   }
 }
 
-.teeth-play.paused .brush-move,
-.teeth-play.paused .brush-move-across {
+.teeth-play.teeth-on-hold .brush-move,
+.teeth-play.teeth-on-hold .brush-move-across {
   animation-play-state: paused;
 }
 
@@ -414,8 +414,8 @@
   }
 }
 
-.teeth-play.paused .tooth-stain.clean,
-.teeth-play.paused .tooth-glint.brushed > div {
+.teeth-play.teeth-on-hold .tooth-stain.clean,
+.teeth-play.teeth-on-hold .glint-flash {
   animation-play-state: paused;
 }
 
@@ -900,7 +900,7 @@
 }
 
 /* Pause: brush and monsters stand still under a big button that goes on. */
-.teeth-play.paused .monster-body {
+.teeth-play.teeth-on-hold .monster-body {
   animation-play-state: paused;
 }
 
@@ -1449,8 +1449,8 @@
 
 /* Important: a part's rules set their animation with the shorthand (`.origin.at-grow .origin-brow.left`), which is more
    specific and would reset the play state, so the sky and the brows ran on while paused. */
-.teeth-play.paused .origin,
-.teeth-play.paused .origin * {
+.teeth-scene-held .origin,
+.teeth-scene-held .origin * {
   animation-play-state: paused !important;
 }
 
@@ -2900,11 +2900,11 @@
 }
 
 /* Important for the same reason as the story's: `.prep.at-paste .prep-tube-squeeze` outranks it. */
-.teeth-play.paused .teeth-count,
-.teeth-play.paused .prep *,
-.teeth-play.paused .spit-scene *,
-.teeth-play.paused .lion-scene *,
-.teeth-play.paused .lip-arrow {
+.teeth-play.teeth-on-hold .teeth-count,
+.teeth-scene-held .prep *,
+.teeth-scene-held .spit-scene *,
+.teeth-scene-held .lion-scene *,
+.teeth-play.teeth-on-hold .lip-arrow {
   animation-play-state: paused !important;
 }
 
@@ -3599,12 +3599,12 @@
   }
 }
 
-.teeth-play.paused .sprite-body,
-.teeth-play.paused .monster-stuck,
-.teeth-play.paused .monster-arrive,
-.teeth-play.paused .gum-foam,
-.teeth-play.paused .monster-dust > i,
-.teeth-play.paused .lip-arrow {
+.teeth-play.teeth-on-hold .sprite-body,
+.teeth-play.teeth-on-hold .monster-stuck,
+.teeth-play.teeth-on-hold .monster-arrive,
+.teeth-play.teeth-on-hold .gum-foam,
+.teeth-play.teeth-on-hold .dust-grain,
+.teeth-play.teeth-on-hold .lip-arrow {
   animation-play-state: paused;
 }
 

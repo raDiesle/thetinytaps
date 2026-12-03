@@ -37,3 +37,17 @@ test("every sung song says where its verses begin: one per step, then the finale
     expect(brushing, lang).toBeLessThan(160);
   }
 });
+
+// The song streamed in pieces, and each piece drew the whole game again: tens of times while the book flew out of the
+// shelf, which stuttered on an old phone (`bun run perf zaehne-vom-regal`, December 2026). The game follows only whether
+// the song is there; how far it is reaches the small loading card alone.
+test("the game draws itself again only when the song is there, not with each piece downloaded", async () => {
+  const play = await Bun.file("src/games/teeth/TeethPlay.tsx").text();
+  const music = await Bun.file("src/games/teeth/music.ts").text();
+  expect(play).not.toMatch(/song\.progress/);
+  const load = music.slice(music.indexOf("export function useSongLoad"), music.indexOf("export function useSongProgress"));
+  expect(load).not.toContain("progress");
+  const progressReaders = play.split("useSongProgress(").length - 1;
+  expect(progressReaders).toBe(1);
+  expect(play.slice(play.indexOf("function SongLoading"), play.indexOf("export function TeethPlay"))).toContain("useSongProgress(");
+});
