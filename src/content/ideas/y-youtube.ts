@@ -365,6 +365,9 @@ export const youtubeIdeas: IdeaArea = {
       text: "Die Seite heißt seit dem 27. November 2026 „Little Steps to Grow“ und liegt nur noch unter www.littlestepstogrow.com. Wie für @funforboth (Recherche „YouTube-Kanal“) nachsehen, ob es @littlestepstogrow und einen Kanal „Little Steps to Grow“ schon gibt, und den Kanal (Y-03) unter diesem Namen anlegen.",
       why: "Der Kanal soll zur Adresse führen: Name und Handle wie die Seite, sonst finden Eltern vom Video nicht zu ihr.",
       effort: "S",
+      done: true,
+      partial:
+        "Geprüft am 2. Dezember 2026: @littlestepstogrow gehört einem fremden Kanal („Max Mustermann“). Der Betreiber hat den Kanal angelegt, YouTube gab ihm das Handle @LittleStepsToGrow-p9m und den Namen „LittleStepsToGrow“. Vorgeschlagen ist @littlestepstogrowapp (an dem Tag frei) und der Name mit Leerzeichen, „Little Steps to Grow“; beides steht mit Beschreibung in sieben Sprachen, Links, Keywords, Profilbild, Banner und Wasserzeichen in src/video/kanal/ (`channelTexts.ts`, README).",
     },
   ],
 };

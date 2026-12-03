@@ -451,7 +451,7 @@
   width: calc(var(--size) * 1.5);
   translate: -50% 0;
   pointer-events: none;
-  animation: tg-peek 1.3s ease-in-out forwards;
+  animation: tg-peek var(--peek, 3.4s) ease-in-out forwards;
 }
 
 .tg-owner .tg-box {
@@ -918,13 +918,14 @@
   }
 }
 
+/* Comes up and goes in about a third of a second each, staying still in between (`WRONG_MS`). */
 @keyframes tg-peek {
   0% {
     opacity: 0;
     transform: translateY(30%) scale(0.4);
   }
-  25%,
-  80% {
+  10%,
+  92% {
     opacity: 1;
     transform: translateY(-10%) scale(1);
   }

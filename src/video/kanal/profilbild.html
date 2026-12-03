@@ -1,0 +1,134 @@
+<!doctype html>
+<!--
+  The YouTube channel's profile picture (user request, 2 December 2026): Papa Fox reading to his child on the o of
+  „Grow“, as in the app's title (`Logo`, `logo-fuchs-o.webp`), under the sky of the intros' cover „himmel-wolke“, on its
+  green hill, a big and a small paw track walking up to them. 800 × 800, as YouTube asks; YouTube cuts it round, so
+  everything that matters stays inside the circle. Render: `src/video/kanal/README.md`.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 800px;
+        height: 800px;
+        overflow: hidden;
+      }
+
+      .pb {
+        position: relative;
+        width: 800px;
+        height: 800px;
+        overflow: hidden;
+        background: linear-gradient(#7cc6f2, #bfe6fb 72%);
+      }
+
+      .pb > * {
+        position: absolute;
+      }
+
+      .pb-sun {
+        left: 150px;
+        top: 118px;
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff3a8 0 45%, #ffe06a 46% 60%, #ffe06a00 61%);
+      }
+
+      .pb-cloud {
+        left: var(--x);
+        top: var(--y);
+        width: 170px;
+        height: 50px;
+        border-radius: 999px;
+        background: #fff;
+        opacity: 0.92;
+        transform: scale(var(--s));
+      }
+
+      .pb-cloud::before {
+        content: "";
+        position: absolute;
+        left: 32px;
+        top: -32px;
+        width: 86px;
+        height: 70px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .pb-hill {
+        left: -160px;
+        right: -160px;
+        top: 600px;
+        height: 700px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at 50% 18%, #9ed27a, #6fb35a 55%);
+      }
+
+      /* The o and the foxes exactly as `Logo` lays them (menus.css: `.logo-o img`), in the book's Georgia and ink. */
+      .pb-o {
+        left: 303px;
+        top: 273px;
+        font: bold 470px / 1 Georgia, "Times New Roman", serif;
+        color: #3d3045;
+        text-shadow: 0 0.04em 0 #3d304522;
+      }
+
+      .pb-anchor {
+        position: relative;
+        display: inline-block;
+        width: 0;
+        height: 0;
+      }
+
+      .pb-anchor img {
+        position: absolute;
+        right: -0.065em;
+        bottom: -0.23em;
+        width: 0.943em;
+      }
+
+      .pb-tracks {
+        left: 130px;
+        top: 650px;
+        width: 330px;
+        height: 110px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pb">
+      <div class="pb-sun"></div>
+      <div class="pb-cloud" style="--x: 112px; --y: 440px; --s: 0.8"></div>
+      <div class="pb-hill"></div>
+      <svg class="pb-tracks" viewBox="0 0 330 110" aria-hidden="true">
+        <defs>
+          <g id="paw">
+            <path d="M-9 4C-9-4-3-6 0-6S9-4 9 4 4 10 0 9-9 9-9 4Z" />
+            <ellipse cx="-10.5" cy="-8" rx="3.3" ry="4.3" />
+            <ellipse cx="-3.8" cy="-13.5" rx="3.3" ry="4.6" />
+            <ellipse cx="3.8" cy="-13.5" rx="3.3" ry="4.6" />
+            <ellipse cx="10.5" cy="-8" rx="3.3" ry="4.3" />
+          </g>
+        </defs>
+        <!-- The grown-up's long steps above, the child's short ones below, both walking right, up to the o. -->
+        <g fill="#d9692a">
+          <use href="#paw" transform="translate(70 52) rotate(80) scale(1.25)" />
+          <use href="#paw" transform="translate(150 34) rotate(78) scale(1.25)" />
+          <use href="#paw" transform="translate(232 22) rotate(76) scale(1.25)" />
+        </g>
+        <g fill="#e8914f">
+          <use href="#paw" transform="translate(96 92) rotate(82) scale(0.85)" />
+          <use href="#paw" transform="translate(150 84) rotate(80) scale(0.85)" />
+          <use href="#paw" transform="translate(204 74) rotate(78) scale(0.85)" />
+          <use href="#paw" transform="translate(258 64) rotate(76) scale(0.85)" />
+        </g>
+      </svg>
+      <div class="pb-o">o<span class="pb-anchor"><img src="../../components/bilder/logo-fuchs-o.webp" alt="" /></span></div>
+    </div>
+  </body>
+</html>

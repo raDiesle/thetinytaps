@@ -104,6 +104,22 @@ test("every story is in exactly one group", () => {
   expect(grouped.toSorted()).toEqual(STORIES.map((s) => s.id).toSorted());
 });
 
+// Every card the built site shows on the start screen has its picture in vorschau/ (`bun run previews /gefuehle/`):
+// Tag 9 to Tag 15 and „Frust & Warten“ went live with their pictures made and stood in the menu with only their names
+// (December 2026). A day or group whose pictures still wait is not on the built site, so it needs none yet.
+test("every day and group the built site shows has its menu picture", () => {
+  const made = (storyId: string) => {
+    const story = STORIES.find((s) => s.id === storyId);
+    return !!story && (story.kind === "home" || situationImages(story.situation).every(imageFor));
+  };
+  const shown = [
+    ...DAYS.filter((day) => dayImages(day).every(imageFor) && day.scenes.every((scene) => made(scene.story))),
+    ...GROUPS.filter((group) => group.stories.some(made)),
+  ];
+  const missing = shown.map((card) => card.id).filter((id) => !existsSync(`src/games/feelings/vorschau/${id}.webp`));
+  expect(missing, "run `bun run previews /gefuehle/` and look at the new pictures").toEqual([]);
+});
+
 // Only the last step of a story shows its happy end.
 test("every story ends on its last step", () => {
   for (const story of STORIES) {

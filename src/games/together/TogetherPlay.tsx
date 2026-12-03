@@ -1,4 +1,4 @@
-import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { choiceRows } from "@/lib/rounds";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { playChime, playPop, playRandomNote } from "@/lib/sfx";
@@ -12,8 +12,12 @@ import { togetherVoice } from "./voice";
 
 /** The picked partner's flight up into the picture, before the two set to work. */
 const FLIGHT_MS = 500;
-/** Time the one a wrong pick belongs to shows before the child can try again. */
-const WRONG_MS = 1400;
+/**
+ * Time the one a wrong pick belongs to shows before the child can try again: long enough to look at it while the voice
+ * says whom it belongs to (user feedback, December 2026: at 1.4 s it was gone before it was seen). Its peek
+ * (`tg-peek`) lasts as long, from `--peek`.
+ */
+const WRONG_MS = 3500;
 /** A finger that moves less than this is a tap on its plate, not a drag. */
 const TAP_PX = 12;
 
@@ -273,7 +277,7 @@ export function TogetherPlay({ round, onSolved, onNext, topic, back }: TogetherP
                 onPointerDown={onChoiceDown(i)}
               >
                 {shown && !outcome.ok && (
-                  <span className="tg-owner" aria-hidden>
+                  <span className="tg-owner" style={{ "--peek": `${WRONG_MS - 100}ms` } as CSSProperties} aria-hidden>
                     <PairPicture pair={p} />
                   </span>
                 )}

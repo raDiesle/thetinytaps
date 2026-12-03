@@ -14,6 +14,7 @@ import gamePreviews from "../games/*/vorschau/*.webp?glob";
 import gameGirlPreviews from "../games/*/vorschau-maedchen/*.webp?glob";
 import videoPictures from "../video/*/bilder/*.webp?glob";
 import videoPins from "../video/*/pinnwand/*.webp?glob";
+import channelPictures from "../video/kanal/*.png?glob";
 
 /** One picture file. */
 export interface GalleryPicture {
@@ -106,6 +107,7 @@ export const PICTURE_SOURCES: Record<string, PictureSource> = {
   socks: { title: "Socken-Paare", hrefs: ["/socken/"] },
   letters: { title: "Buchstaben & Zahlen, Mitmachen", hrefs: ["/buchstaben/", "/mitmachen/"], numberedFrames: true },
   outro: { title: "Videos: Abspann", hrefs: ["/management/video-outro/"] },
+  kanal: { title: "YouTube-Kanal: Profilbild, Banner, Wasserzeichen", hrefs: [] },
 };
 
 /** How each kind is named on the page. */
@@ -139,7 +141,7 @@ export function allPictures(): GalleryPicture[] {
       const girl = parts.includes("vorschau-maedchen");
       // The outro's pin board photos (`pinnwand/`) are cut from the games by `bun run previews`, as the menus' are.
       const kind: PictureKind = parts.includes("teile") ? "teile" : girl || parts.includes("vorschau") || parts.includes("pinnwand") ? "vorschau" : "bilder";
-      const stem = (parts.at(-1) as string).replace(/\.webp$/, "");
+      const stem = (parts.at(-1) as string).replace(/\.(webp|png)$/, "");
       found.push({ path, url, source, kind, stem: girl ? `${stem}${GIRL_SUFFIX}` : stem });
     }
   };
@@ -151,6 +153,8 @@ export function allPictures(): GalleryPicture[] {
   add(gameGirlPreviews, "src/games");
   add(videoPictures, "src/video");
   add(videoPins, "src/video");
+  // The channel's pictures to upload to YouTube (`src/video/kanal/README.md`), rendered as PNG by Chrome.
+  add(channelPictures, "src/video/kanal");
   return found.sort((a, b) => a.path.localeCompare(b.path));
 }
 
