@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { VideoRecorder } from "@/components/VideoRecorder";
+import { loadTexts } from "@/content/texts";
 import { OWN_NAMES, useAppLanguage } from "@/lib/language";
 import { chapterList, chapterText, srt } from "../captions";
 import { isRender, LivePlay, RenderPlay, usePicturesDecoded } from "../frames";
@@ -34,12 +35,19 @@ function useVideoLanguage(): VideoLanguage {
   return VIDEO_LANGUAGES.find((id) => id === asked) ?? VIDEO_LANGUAGES.find((id) => id === app) ?? "de";
 }
 
-/** The decoded song of `video`, once it is fetched (null if it can't be). */
+/**
+ * The decoded song of `video`, once it is fetched (null if it can't be) – and the texts of its language with it: the
+ * page's words for YouTube come from that language's chunk, which the page doesn't load by itself when the app plays
+ * another language (3 December 2026: the Chinese, Hindi and Arabic videos' descriptions came out in English).
+ */
 function useSong(video: TidyVideo) {
   const [song, setSong] = useState<AudioBuffer | null | undefined>(undefined);
   useEffect(() => {
     setSong(undefined);
-    loadSong(video).then(setSong, () => setSong(null));
+    Promise.all([loadSong(video), loadTexts(video.language)]).then(
+      ([decoded]) => setSong(decoded),
+      () => setSong(null),
+    );
   }, [video]);
   return song;
 }

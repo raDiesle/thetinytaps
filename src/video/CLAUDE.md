@@ -124,7 +124,7 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   sung line's start and end from Suno's lyrics alignment of the clip named in the song's README – Russian's from the
   joined clip – a syllable the aligner gave no length taken from the last one sung, and no line running into the next)
   and `.youtube.txt` (title in the video's language, description and chapters: one per place the song tidies, named
-  with the minutes it sings, the count and the pin board); `--vorschaubild` writes the thumbnail (1280 × 720 jpg): the
+  with the minutes it sings, the count and the pin board – all of it in the video's language: the rendered page waits for that language's texts with its song, since a page loads only the app language's by itself and the Chinese, Hindi and Arabic descriptions came out in English, 3 December 2026; a rendered page that writes texts of another language loads them first, `timeline.test.ts`, and the tests, which load every language, can't see it otherwise); `--vorschaubild` writes the thumbnail (1280 × 720 jpg): the
   room as the song tidies it, the intro's title split at „ – “ set over its wall by code (in Arabic right to left), its
   letters shrunk where a language's words would leave the picture (measured in the page, `useThumbnailFit`), the `Logo`
   small in a corner (Y-16's fixed layout without a paid picture). Its sound (`sound.ts`) is the intro's, the song at the

@@ -95,3 +95,18 @@ test("the room fills the picture without the Timer's bar and digits: YouTube's p
   const room = readFileSync(join(import.meta.dir, "RoomPart.tsx"), "utf8");
   for (const part of ["TimeBar", "TimeShownNote", "tm-with-bar"]) expect(room).not.toContain(part);
 });
+
+// Tests load every language's texts up front, the rendered page only the app language's: the video's description for
+// YouTube came out in English for Chinese, Hindi and Arabic until the page loaded its video's language (3 December 2026).
+test("the video page loads its language's texts before the render starts", () => {
+  const page = readFileSync(join(import.meta.dir, "TidySongVideo.tsx"), "utf8");
+  expect(page).toContain("loadTexts(video.language)");
+});
+
+test.each(VIDEOS)("$language: the text for YouTube is all in its language", async (video) => {
+  const { tidySongFiles } = await import("./TidySongVideo");
+  const text = tidySongFiles(video)["youtube.txt"];
+  const prefix = video.language === "de" ? "" : `/${video.language}`;
+  expect(text).toContain(`▶ https://www.littlestepstogrow.com${prefix}/timer/`);
+  if (video.language !== "en") expect(text).not.toContain("A five-minute tidy-up song");
+});
