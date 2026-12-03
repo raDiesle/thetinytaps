@@ -121,6 +121,8 @@ export class Stage {
         return true;
       },
       intersectsSprite: (sprite: THREE.Sprite) => box.intersectsSprite(sprite),
+      // Meshes that only throw a shadow are drawn in this picture alone (`shadowCasters` in props.ts).
+      shadows: true,
     };
     this.sun.shadow.getFrustum = () => cull as unknown as THREE.Frustum;
 

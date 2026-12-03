@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import * as THREE from "three";
+import { Guide } from "./guide";
+import { mergeParts, solid } from "./props";
 import { type RigidSkin, skinRigid } from "./skin";
 
 /** Where a vertex of a plain mesh lies in the world, and where its ink line reaches (contour.ts: along the normal, in the mesh's own space). */
@@ -75,4 +77,65 @@ test("skinned parts lie and outline where the meshes did, whatever the pose", ()
       expect(ink.distanceTo(before[k][j][1])).toBeLessThan(1e-6);
     });
   }
+});
+
+/** A frustum as the stage hands the sun's shadow pass (stage.ts), and one as every other picture's. */
+const shadowPicture = Object.assign(new THREE.Frustum(), { shadows: true });
+const otherPicture = new THREE.Frustum();
+
+test("the fox throws its shadow with one skinned mesh per side, drawn nowhere else and left out when it is measured", () => {
+  const guide = new Guide();
+  const shadows: THREE.SkinnedMesh[] = [];
+  let others = 0;
+  guide.root.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.castShadow) o.userData.shadowOnly ? shadows.push(o as THREE.SkinnedMesh) : others++;
+  });
+  expect(others, "meshes still throwing a shadow of their own").toBe(0);
+  expect(shadows.length).toBeGreaterThan(0);
+  expect(shadows.length).toBeLessThanOrEqual(2);
+  for (const shadow of shadows) {
+    expect(shadow.intersectsFrustum(shadowPicture)).toBe(true);
+    expect(shadow.intersectsFrustum(otherPicture)).toBe(false);
+  }
+  // Measured once before (three.js keeps a skinned mesh's first bounds), then moved.
+  guide.root.updateMatrixWorld(true);
+  new THREE.Box3().setFromObject(guide.root);
+  guide.root.rotation.set(0.3, 1.1, 0);
+  guide.root.position.set(2, 1, -3);
+  guide.root.updateMatrixWorld(true);
+  const measured = new THREE.Box3().setFromObject(guide.root);
+  for (const shadow of shadows) shadow.removeFromParent();
+  // Fire Rescue hangs its washing by the measured head: measured with the shadow, it hung elsewhere.
+  expect(new THREE.Box3().setFromObject(guide.root).equals(measured), "the measured figure").toBe(true);
+  // Its vertices lie on the figure, wherever their joints have taken them.
+  const around = measured.clone().expandByScalar(0.05);
+  const at = new THREE.Vector3();
+  for (const shadow of shadows)
+    for (let i = 0; i < shadow.geometry.attributes.position.count; i += 37) {
+      shadow.getVertexPosition(i, at);
+      expect(around.containsPoint(at), `shadow vertex ${i}`).toBe(true);
+    }
+});
+
+test("a prop's shadow is one mesh seen only by the sun, and its parts in other colours bake together", () => {
+  const prop = new THREE.Group();
+  const red = new THREE.MeshStandardMaterial({ color: "#ff0000", roughness: 0.8 });
+  const blue = new THREE.MeshStandardMaterial({ color: "#0000ff", roughness: 0.8 });
+  const a = solid(new THREE.BoxGeometry(1, 1, 1), red);
+  const b = solid(new THREE.BoxGeometry(1, 2, 1), blue);
+  b.position.x = 2;
+  const c = solid(new THREE.SphereGeometry(0.3, 8, 6), red, false);
+  c.position.y = 1;
+  prop.add(a, b, c);
+  const triangles = (g: THREE.BufferGeometry) => (g.index ?? g.attributes.position).count / 3;
+  const throwing = triangles(a.geometry) + triangles(b.geometry);
+  mergeParts(prop);
+  const meshes = prop.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh);
+  const casters = meshes.filter((m) => m.castShadow);
+  expect(casters.length).toBe(1);
+  expect(casters[0].userData.shadowOnly).toBe(true);
+  expect(triangles(casters[0].geometry)).toBe(throwing);
+  expect(casters[0].intersectsFrustum(shadowPicture)).toBe(true);
+  expect(casters[0].intersectsFrustum(otherPicture)).toBe(false);
+  expect(meshes.filter((m) => !m.userData.shadowOnly).length, "drawn meshes").toBe(1);
 });

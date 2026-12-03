@@ -106,3 +106,71 @@ export function skinRigid(roots: THREE.Object3D[]): Map<THREE.Mesh, RigidSkin> {
   for (const mesh of replaced.keys()) mesh.removeFromParent();
   return replaced;
 }
+
+/**
+ * The shadow of everything under `root` that throws one, as one skinned mesh per side drawn only into the sun's shadow
+ * (`shadows` on the stage's shadow frustum, as `shadowCasters` in props.ts): the fox threw its shadow with 25 draws,
+ * one per look. Parts skinned before keep their joints; a plain mesh is a joint of its own, so it follows whatever
+ * moves it. Call it after the ink line and the glow are made (contour.ts outlines what throws a shadow).
+ */
+export function shadowSkin(root: THREE.Object3D) {
+  const casters: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.castShadow && o.visible && !Array.isArray(o.material)) casters.push(o);
+  });
+  const skinned = casters.find((o): o is THREE.SkinnedMesh => o instanceof THREE.SkinnedMesh);
+  // The joints of the parts skinned before keep their places, so their vertices' joint numbers stay right.
+  const bones: THREE.Object3D[] = [...(skinned?.skeleton.bones ?? [])];
+  const sides = new Map<string, THREE.BufferGeometry[]>();
+  for (const o of casters) {
+    if (o instanceof THREE.SkinnedMesh && o.skeleton !== skinned?.skeleton) continue;
+    const shape = new THREE.BufferGeometry();
+    shape.setAttribute("position", o.geometry.attributes.position.clone());
+    if (o.geometry.index) shape.setIndex(o.geometry.index.clone());
+    if (o instanceof THREE.SkinnedMesh) {
+      shape.setAttribute("skinIndex", o.geometry.attributes.skinIndex.clone());
+      shape.setAttribute("skinWeight", o.geometry.attributes.skinWeight.clone());
+    } else {
+      const count = shape.attributes.position.count;
+      const index = new Uint16Array(count * 4).fill(0);
+      const weight = new Float32Array(count * 4).fill(0);
+      for (let i = 0; i < count; i++) {
+        index[i * 4] = bones.length;
+        weight[i * 4] = 1;
+      }
+      bones.push(o);
+      shape.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(index, 4));
+      shape.setAttribute("skinWeight", new THREE.Float32BufferAttribute(weight, 4));
+    }
+    const m = o.material as THREE.Material;
+    const key = `${m.side} ${m.shadowSide}`;
+    sides.set(key, [...(sides.get(key) ?? []), shape]);
+    o.castShadow = false;
+  }
+  const skeleton = new THREE.Skeleton(
+    bones as THREE.Bone[],
+    bones.map(() => new THREE.Matrix4()),
+  );
+  for (const [key, shapes] of sides) {
+    const indexed = shapes.every((g) => g.index);
+    const geometry = mergeGeometries(indexed ? shapes : shapes.map((g) => (g.index ? g.toNonIndexed() : g)));
+    for (const shape of shapes) shape.dispose();
+    const [side, shadowSide] = key.split(" ");
+    const material = new THREE.MeshBasicMaterial({ side: Number(side) as THREE.Side, colorWrite: false, depthWrite: false });
+    material.shadowSide = shadowSide === "null" ? null : (Number(shadowSide) as THREE.Side);
+    const shadow = new THREE.SkinnedMesh(geometry, material);
+    shadow.bindMode = THREE.DetachedBindMode;
+    shadow.bind(skeleton, new THREE.Matrix4());
+    shadow.matrixAutoUpdate = false;
+    shadow.matrixWorldAutoUpdate = false;
+    shadow.castShadow = true;
+    shadow.userData.shadowOnly = true;
+    // Never culled in the shadow (its bounds would have to be skinned on the CPU), never drawn anywhere else.
+    shadow.intersectsFrustum = (frustum) => (frustum as THREE.Frustum & { shadows?: boolean }).shadows === true;
+    // Empty bounds: measuring the figure (`Box3.setFromObject`, which keeps a skinned mesh's first bounds for good)
+    // and rays see only the meshes drawn. Measured with it, Fire Rescue's washing hung at another height.
+    shadow.boundingBox = new THREE.Box3();
+    shadow.boundingSphere = new THREE.Sphere();
+    root.add(shadow);
+  }
+}

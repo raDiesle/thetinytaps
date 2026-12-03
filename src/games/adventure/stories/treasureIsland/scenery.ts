@@ -641,6 +641,67 @@ export function makeFlock(birds: Bird[]) {
 }
 
 /**
+ * The apples hanging from the bough, each a fruit with a stalk `stalks[n]` long up to the bough and a leaf: every part
+ * once for all of them, an `InstancedMesh` like `makeFlock`'s (twelve apples of three meshes were 48 draws in the
+ * picture and the shadow, also seen far off at the drums; now they are four). Each apple's `group` is moved as a lone
+ * apple was, its `stem.visible` hides its stalk once picked, and `update()` after moving them puts the parts there.
+ */
+export function makeApples(stalks: number[]) {
+  const group = new THREE.Group();
+  const apples = stalks.map((length) => {
+    const apple = new THREE.Object3D();
+    const stem = new THREE.Object3D();
+    stem.position.y = 0.1 + length / 2;
+    stem.scale.y = length;
+    stem.updateMatrix();
+    return { group: apple, stem };
+  });
+  const fruit = new THREE.SphereGeometry(0.12, 16, 12).scale(1, 0.9, 1);
+  const leaf = new THREE.SphereGeometry(0.06, 8, 6).scale(1, 0.3, 0.5).translate(0.06, 0.16, 0);
+  // Each part, its material, what it hangs on and whether it casts a shadow.
+  const parts: [THREE.BufferGeometry, THREE.Material, "apple" | "stem", boolean][] = [
+    [fruit, mat("#e3262f", 0.3), "apple", true],
+    [new THREE.CylinderGeometry(0.012, 0.012, 1, 5), mat("#5a3a1f", 0.9), "stem", false],
+    [leaf, mat("#4ea640", 0.8), "apple", false],
+  ];
+  const meshes = parts.map(([geometry, material, , shadow]) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, apples.length);
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    geometry.computeBoundingSphere();
+    mesh.boundingSphere = new THREE.Sphere();
+    group.add(mesh);
+    return mesh;
+  });
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  const matrix = new THREE.Matrix4();
+  const sphere = new THREE.Sphere();
+  const update = () => {
+    for (const mesh of meshes) mesh.boundingSphere!.makeEmpty();
+    apples.forEach((a, i) => {
+      a.group.updateMatrix();
+      meshes.forEach((mesh, n) => {
+        const onStem = parts[n][2] === "stem";
+        if (onStem && !a.stem.visible) {
+          mesh.setMatrixAt(i, hidden);
+          return;
+        }
+        if (onStem) matrix.multiplyMatrices(a.group.matrix, a.stem.matrix);
+        else matrix.copy(a.group.matrix);
+        mesh.setMatrixAt(i, matrix);
+        mesh.boundingSphere!.union(sphere.copy(mesh.geometry.boundingSphere!).applyMatrix4(matrix));
+      });
+    });
+    for (const mesh of meshes) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.visible = !mesh.boundingSphere!.isEmpty();
+    }
+  };
+  update();
+  return { group, apples, update };
+}
+
+/**
  * Two drums hanging on vines from a bamboo pole between two palms, one beside each of
  * Tapsi's paws where they come down on a beat; `set(n, since)` lets drum n bounce and
  * swing `since` seconds after a beat.

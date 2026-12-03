@@ -16,29 +16,147 @@ export function solid(geometry: THREE.BufferGeometry, material: THREE.Material, 
 }
 
 /**
+ * The look of a material apart from its colour, or nothing where its colour can't go into the vertices: parts whose
+ * materials share such a look bake into one mesh with their colours in a vertex colour (`bakeColours`), one draw
+ * in every pass instead of one per colour. Not for what a story changes while it plays (`live`), nor for what
+ * shines, shows through or has pictures on it, whose material a story may well change.
+ */
+function colourLook(m: THREE.Material): string | null {
+  const c = m as THREE.MeshStandardMaterial;
+  if (!(c.color instanceof THREE.Color) || (m as THREE.ShaderMaterial).isShaderMaterial || m.vertexColors || m.transparent || m.userData.live) return null;
+  if (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return null;
+  if (c.emissive && c.emissive.getHex() !== 0) return null;
+  for (const value of Object.values(m)) if ((value as THREE.Texture | null)?.isTexture) return null;
+  const { uuid: _uuid, color: _color, name: _name, metadata: _metadata, ...rest } = m.toJSON() as unknown as Record<string, unknown>;
+  return JSON.stringify(rest);
+}
+
+/**
+ * Marks a material a story changes while it plays (its colour, how it shines or fades): its parts are baked only
+ * with parts of the very same material, never by colour into the vertices, where the change would no longer show.
+ */
+export function live<T extends THREE.Material>(material: T): T {
+  material.userData.live = true;
+  return material;
+}
+
+/** Materials that took the colours of others into their vertices, with what they took them from (for the tests). */
+export const bakedFrom = new WeakMap<THREE.Material, THREE.Material[]>();
+
+/**
+ * One material for parts that differ only in colour: `parts` get their mesh's colour as a vertex colour, and the
+ * material is the first one's in white, using it. Looks the same: three.js multiplies the colour by the vertex colour.
+ */
+function bakeColours(meshes: THREE.Mesh[], parts: THREE.BufferGeometry[]) {
+  const materials = meshes.map((m) => m.material as THREE.MeshStandardMaterial);
+  if (materials.every((m) => m === materials[0])) return materials[0];
+  parts.forEach((part, i) => {
+    const { r, g, b } = materials[i].color;
+    const colours = new Float32Array(part.attributes.position.count * 3);
+    for (let v = 0; v < colours.length; v += 3) colours.set([r, g, b], v);
+    part.setAttribute("color", new THREE.BufferAttribute(colours, 3));
+  });
+  const white = materials[0].clone();
+  white.color.setRGB(1, 1, 1);
+  white.vertexColors = true;
+  bakedFrom.set(white, [...new Set(materials)]);
+  return white;
+}
+
+/**
+ * Meshes that only throw a shadow (`shadowCaster`): the sun's shadow pass draws one mesh per caster, whatever it looks
+ * like, so a prop of five colours threw five shadows. The stage hands the shadow pass a frustum marked `shadows`
+ * (stage.ts); every other picture – the camera's, the glow's depth – culls such a mesh, so it is never drawn there.
+ */
+export function isShadowCaster(o: THREE.Object3D) {
+  return o.userData.shadowOnly === true;
+}
+
+/** Whether a mesh's shadow is its bare shape, which another mesh can throw for it (nothing cut out or pushed). */
+function plainShadow(o: THREE.Mesh) {
+  const m = o.material as THREE.MeshStandardMaterial;
+  // A mirrored part's triangles turn inside out once baked (three.js turns them back only while drawing the mesh).
+  return (
+    o.castShadow &&
+    !Array.isArray(m) &&
+    !m.alphaTest &&
+    !m.displacementMap &&
+    !m.clippingPlanes?.length &&
+    !(o instanceof THREE.InstancedMesh) &&
+    o.matrixWorld.determinant() > 0
+  );
+}
+
+const shadowMaterials = new Map<string, THREE.Material>();
+
+/**
+ * One mesh per side drawn into the shadow, throwing the shadows of `meshes` (their shapes in `toRoot`'s space, from
+ * their world matrices), which throw none any more. Looks the same: the shadow pass draws the same triangles.
+ */
+function shadowCasters(meshes: THREE.Mesh[], toRoot: THREE.Matrix4) {
+  const sides = new Map<string, THREE.BufferGeometry[]>();
+  for (const mesh of meshes) {
+    const m = mesh.material as THREE.Material;
+    const key = `${m.side} ${m.shadowSide}`;
+    const shape = new THREE.BufferGeometry();
+    shape.setAttribute("position", mesh.geometry.attributes.position.clone());
+    if (mesh.geometry.index) shape.setIndex(mesh.geometry.index.clone());
+    shape.applyMatrix4(new THREE.Matrix4().multiplyMatrices(toRoot, mesh.matrixWorld));
+    sides.set(key, [...(sides.get(key) ?? []), shape]);
+    mesh.castShadow = false;
+  }
+  return [...sides].map(([key, shapes]) => {
+    const indexed = shapes.every((g) => g.index);
+    const geometry = mergeGeometries(indexed ? shapes : shapes.map((g) => (g.index ? g.toNonIndexed() : g)));
+    for (const shape of shapes) shape.dispose();
+    if (!shadowMaterials.has(key)) {
+      const [side, shadowSide] = key.split(" ");
+      const material = new THREE.MeshBasicMaterial({ side: Number(side) as THREE.Side, colorWrite: false, depthWrite: false });
+      material.shadowSide = shadowSide === "null" ? null : (Number(shadowSide) as THREE.Side);
+      shadowMaterials.set(key, material);
+    }
+    const caster = new THREE.Mesh(geometry, shadowMaterials.get(key));
+    caster.castShadow = true;
+    caster.userData.shadowOnly = true;
+    caster.intersectsFrustum = (frustum) => (frustum as THREE.Frustum & { shadows?: boolean }).shadows === true && frustum.intersectsObject(caster);
+    return caster;
+  });
+}
+
+/**
  * Bakes the meshes of scenery that never moves into one mesh per look
- * (colour, roughness, shadows), so a tablet draws a whole jungle in a few
+ * (roughness, shadows; colours into the vertices), so a tablet draws a whole jungle in a few
  * calls instead of a thousand.
  */
 export function mergeStatic(root: THREE.Object3D) {
   root.updateMatrixWorld(true);
-  const looks = new Map<string, { mesh: THREE.Mesh; parts: THREE.BufferGeometry[] }>();
+  const looks = new Map<string, { meshes: THREE.Mesh[]; parts: THREE.BufferGeometry[] }>();
+  // Nothing here moves, so one mesh per side throws all the shadows, and the looks are baked whether they throw one or not.
+  const casters: THREE.Mesh[] = [];
   root.traverse((o) => {
     if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
+    if (isShadowCaster(o) || plainShadow(o)) casters.push(o);
+    if (isShadowCaster(o)) return;
     const m = o.material as THREE.MeshStandardMaterial;
-    const key = [m.type, m.color?.getHexString(), m.roughness, m.metalness, m.flatShading, m.side, o.castShadow, o.receiveShadow].join();
+    const look = colourLook(m) ?? [m.type, m.color?.getHexString(), m.roughness, m.metalness, m.flatShading, m.side, m.vertexColors].join();
+    const key = [look, o.castShadow && !plainShadow(o), o.receiveShadow].join();
     const part = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-    for (const name of Object.keys(part.attributes)) if (name !== "position" && name !== "normal") part.deleteAttribute(name);
+    // A part baked before keeps its colours.
+    const keep = m.vertexColors ? ["position", "normal", "color"] : ["position", "normal"];
+    for (const name of Object.keys(part.attributes)) if (!keep.includes(name)) part.deleteAttribute(name);
     part.applyMatrix4(o.matrixWorld);
-    const look = looks.get(key) ?? { mesh: o, parts: [] as THREE.BufferGeometry[] };
-    looks.set(key, look);
-    look.parts.push(part);
+    const same = looks.get(key) ?? { meshes: [], parts: [] };
+    looks.set(key, same);
+    same.meshes.push(o);
+    same.parts.push(part);
   });
   const merged = new THREE.Group();
-  for (const { mesh, parts } of looks.values()) {
-    const one = new THREE.Mesh(mergeGeometries(parts), mesh.material);
-    one.castShadow = mesh.castShadow;
-    one.receiveShadow = mesh.receiveShadow;
+  if (casters.length > 0) merged.add(...shadowCasters(casters, new THREE.Matrix4()));
+  for (const { meshes, parts } of looks.values()) {
+    const material = bakeColours(meshes, parts);
+    const one = new THREE.Mesh(mergeGeometries(parts), material);
+    one.castShadow = meshes[0].castShadow;
+    one.receiveShadow = meshes[0].receiveShadow;
     merged.add(one);
     for (const part of parts) part.dispose();
   }
@@ -58,21 +176,41 @@ export function mergeParts<T extends THREE.Object3D>(root: T, keep: THREE.Object
   const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const looks = new Map<string, THREE.Mesh[]>();
   const kept = new Set(keep);
+  // Shadow casters of parts baked before (a prop inside this one) join this one's.
+  const casters: THREE.Mesh[] = [];
   const visit = (o: THREE.Object3D) => {
     for (const child of o.children) {
       if (kept.has(child) || !child.visible) continue;
-      if (child instanceof THREE.Mesh && child.constructor === THREE.Mesh && child.children.length === 0 && !Array.isArray(child.material)) {
+      if (isShadowCaster(child)) casters.push(child as THREE.Mesh);
+      else if (child instanceof THREE.Mesh && child.constructor === THREE.Mesh && child.children.length === 0 && !Array.isArray(child.material)) {
         const g = child.geometry;
         if (child.matrixWorld.determinant() < 0 || Object.keys(g.morphAttributes).length > 0) continue;
         const attributes = Object.keys(g.attributes).sort().join();
-        const key = [child.material.uuid, child.castShadow, child.receiveShadow, child.renderOrder, child.layers.mask, g.index !== null, attributes].join("|");
+        const look = colourLook(child.material) ?? child.material.uuid;
+        // A plain shadow is thrown by the casters below, so parts with and without one bake together.
+        const key = [
+          look,
+          child.castShadow && (outlined || !plainShadow(child)),
+          child.receiveShadow,
+          child.renderOrder,
+          child.layers.mask,
+          g.index !== null,
+          attributes,
+        ].join("|");
         looks.set(key, [...(looks.get(key) ?? []), child]);
       } else if (!(child instanceof THREE.Mesh)) visit(child);
     }
   };
   visit(root);
-  for (const meshes of looks.values()) {
-    if (meshes.length < 2) continue;
+  // Only parts that bake throw their shadow through the casters: one left as it is may still be moved or hidden. The
+  // fox (`outlined`) keeps its own, since its ink line and glow follow the meshes that throw one.
+  const baking = [...looks.values()].filter((meshes) => meshes.length > 1);
+  if (!outlined) casters.push(...baking.flat().filter(plainShadow));
+  if (casters.length > 0) {
+    root.add(...shadowCasters(casters, toRoot));
+    for (const caster of casters) if (isShadowCaster(caster)) removeEmpty(caster, root);
+  }
+  for (const meshes of baking) {
     const parts = meshes.map((m) => {
       const matrix = new THREE.Matrix4().multiplyMatrices(toRoot, m.matrixWorld);
       const part = m.geometry.clone();
@@ -83,7 +221,9 @@ export function mergeParts<T extends THREE.Object3D>(root: T, keep: THREE.Object
       }
       return part.applyMatrix4(matrix);
     });
-    const merged = new THREE.Mesh(mergeGeometries(parts), meshes[0].material);
+    // The colours first: they go into the parts.
+    const material = bakeColours(meshes, parts);
+    const merged = new THREE.Mesh(mergeGeometries(parts), material);
     for (const part of parts) part.dispose();
     const first = meshes[0];
     merged.castShadow = first.castShadow;
@@ -91,18 +231,20 @@ export function mergeParts<T extends THREE.Object3D>(root: T, keep: THREE.Object
     merged.renderOrder = first.renderOrder;
     merged.layers.mask = first.layers.mask;
     root.add(merged);
-    for (const m of meshes) {
-      // Groups this leaves empty go too.
-      let parent = m.parent;
-      m.removeFromParent();
-      while (parent && parent !== root && parent.children.length === 0) {
-        const up: THREE.Object3D | null = parent.parent;
-        parent.removeFromParent();
-        parent = up;
-      }
-    }
+    for (const m of meshes) removeEmpty(m, root);
   }
   return root;
+}
+
+/** Takes `o` out of `root`, and the groups that leaves empty with it. */
+function removeEmpty(o: THREE.Object3D, root: THREE.Object3D) {
+  let parent = o.parent;
+  o.removeFromParent();
+  while (parent && parent !== root && parent.children.length === 0) {
+    const up: THREE.Object3D | null = parent.parent;
+    parent.removeFromParent();
+    parent = up;
+  }
 }
 
 /** A pseudo-random number in 0..1 from a seed, so every run looks the same. */
