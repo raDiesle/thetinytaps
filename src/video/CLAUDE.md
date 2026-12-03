@@ -162,6 +162,10 @@ Rules:
   file (`ffmpeg -af ebur128`), never by playing it on this Mac – and say so.
 - The Browser pane, when hidden, throttles frames and `seek` never resolves there: look at frames with
   `bun run video intro --shots 0.9,2.8,4.4` (PNGs in `video-out/`, which git ignores) instead.
+- To watch a video in motion while working, render it with `--schnell` (960 × 540, 15 fps, JPEG frames, a fast
+  encoder: the five-minute Tidy-Up Song in about six minutes instead of an hour and a half) and, where only a part
+  changed, `--von 30 --bis 60`; both go to files of their own (`…-30-60s-schnell.mp4`), so they never take the real
+  file's name (user request, 3 December 2026). The file for YouTube is always rendered without them.
 - A picture shown in a video has no words in it (the outro shows counting, not the letters game's „Affe“): one picture
   serves the video in every language, and its words are the video's own, in its language.
 - A QR code is checked by decoding the rendered frame, also scaled down to 480 × 270 as on a television across the room
