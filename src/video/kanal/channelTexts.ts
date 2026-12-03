@@ -20,6 +20,9 @@ export const CHANNEL_NAME = SITE_NAME;
  */
 export const CHANNEL_HANDLE = "@littlestepstogrowapp";
 
+/** The channel's id, for direct links into YouTube Studio (its profile: `studio.youtube.com/channel/<id>/editing/profile`). */
+export const CHANNEL_ID = "UCnOosj8AkzLYZrL-HuFM4Xw";
+
 /** The channel as the operator created it (2 December 2026), under the handle YouTube made up for it. */
 export const CHANNEL_CREATED = "https://www.youtube.com/@LittleStepsToGrow-p9m";
 
@@ -83,7 +86,7 @@ export const CHANNEL_LINKS: ChannelLink[] = [
 ];
 
 /**
- * Keywords for „Einstellungen → Kanal → Basisinfo“: one field for the whole channel, which YouTube can't translate, so
+ * Keywords for „Einstellungen → Kanal“: one field for the whole channel, which YouTube can't translate, so
  * it holds the words parents type in every app language (user question, 3 December 2026) – the name and Tapsi first,
  * then the songs and helpers of the first videos, a few per language. At most 500 letters with quotes and commas.
  * YouTube weighs them little (a video is found by its own title and description, Y-18), so they stay few and plain –
@@ -134,9 +137,9 @@ export const CHANNEL_SETTINGS = [
     choice: "Für jedes Video einzeln festlegen",
     why: "Die Lieder und Geschichten sind „speziell für Kinder“, die Videos für Eltern (Y-11, `toepfchen-eltern`) nicht – ein ganzer Kinderkanal schlösse sie mit ein.",
   },
-  { setting: "Land (Einstellungen → Kanal → Basisinfo)", choice: "Deutschland", why: "Dort sitzt, wer die Seite betreibt (Impressum)." },
+  { setting: "Land (Einstellungen → Kanal)", choice: "Deutschland", why: "Dort sitzt, wer die Seite betreibt (Impressum)." },
   {
-    setting: "Sprache des Kanalnamens und der Beschreibung (Kanalanpassung → Basisinfo)",
+    setting: "Sprache des Kanalnamens und der Beschreibung (Anpassung → Profil)",
     choice: "Englisch, die anderen sechs unter „Sprache hinzufügen“",
     why: "Englisch zuerst wie alles Neue; jeder Zuschauer sieht die Beschreibung in seiner Sprache.",
   },
@@ -151,7 +154,7 @@ export const CHANNEL_SETTINGS = [
     why: "Jedes Video hat seine Sprache (oder mehrere Tonspuren, Y-17); eine falsche Voreinstellung führte YouTube bei der Empfehlung in die Irre.",
   },
   {
-    setting: "Kontakt-E-Mail (Kanalanpassung → Basisinfo)",
+    setting: "Kontakt-E-Mail (Anpassung → Profil)",
     choice: "Die Kontaktadresse aus dem Impressum (`CONTACT_EMAIL` in src/content/legal.ts)",
     why: "Eine Adresse für alles; sie steht für Eltern schon im Impressum.",
   },
