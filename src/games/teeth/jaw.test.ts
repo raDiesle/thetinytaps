@@ -3,6 +3,7 @@ import {
   brushedPoints,
   buildMouth,
   CHEWING_DEPTHS,
+  cornerReach,
   cornerStretch,
   glideStretch,
   gumAsShown,
@@ -138,21 +139,38 @@ describe("the lips while the head turns or the mouth opens", () => {
   ];
   const glides = stops.slice(1).map((to, i) => [`${stops[i].name} → ${to.name}`, stops[i], to] as const);
 
-  test.each(glides)("%s: the mouth widens or narrows smoothly, never jumps open", (_, from, to) => {
-    const start = stretchAt(from.view, from.zone);
-    const end = stretchAt(to.view, to.zone);
+  const glideFrames = (from: (typeof stops)[number], to: (typeof stops)[number]) => {
+    const plainAt = (view: View) => viewedLips(buildMouth(view.open).lips, view).map(projectors(view).face.point);
+    const start = cornerReach(plainAt(from.view), stretchAt(from.view, from.zone), from.view.zoom);
+    const end = cornerReach(plainAt(to.view), stretchAt(to.view, to.zone), to.view.zoom);
     const FRAMES = 40;
-    const frames = Array.from({ length: FRAMES + 1 }, (_, i) => {
-      const k = ease(i / FRAMES);
-      const view = lerpView(from.view, to.view, k);
-      const lips = viewedLips(buildMouth(view.open).lips, view).map(projectors(view).face.point);
-      return { plain: width(lips), stretched: width(stretchLips(lips, glideStretch(start, end, k))) };
-    });
+    return {
+      start,
+      end,
+      frames: Array.from({ length: FRAMES + 1 }, (_, i) => {
+        const k = ease(i / FRAMES);
+        const view = lerpView(from.view, to.view, k);
+        const lips = plainAt(view);
+        return { view, plain: width(lips), stretched: width(stretchLips(lips, glideStretch(lips, view.zoom, start, end, k))) };
+      }),
+    };
+  };
+
+  test.each(glides)("%s: the mouth widens or narrows smoothly, never jumps open", (_, from, to) => {
+    const { frames } = glideFrames(from, to);
     const biggest = (widths: number[]) => Math.max(...widths.slice(1).map((w, i) => Math.abs(w - widths[i])));
     // Worked out from each in-between picture, the turn onto the left outside jumped by 76 picture units in one frame.
     // The corners' stretch adds next to nothing to how fast the lips change as the head turns: a turn to the side
     // narrows them by itself, the further the faster.
     expect(biggest(frames.map((f) => f.stretched))).toBeLessThan(biggest(frames.map((f) => f.plain)) + 12);
+  });
+
+  // A factor blended between the ends, worked out for the narrow side view, pulled the still wide half-turned lips far
+  // out past the cheek (December 2026, from the front outside to the right one).
+  test.each(glides)("%s: the corners never reach further out than at either end", (_, from, to) => {
+    const { start, end, frames } = glideFrames(from, to);
+    const most = Math.max(start.left + start.right, end.left + end.right);
+    for (const f of frames) expect((f.stretched - f.plain) / f.view.zoom).toBeLessThanOrEqual(most + 0.5);
   });
 });
 

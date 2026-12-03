@@ -664,16 +664,38 @@ export function cornerStretch(lips: Point2[], keep: { x: number; y: number }[], 
 /** The lips with their corners pulled out as far as the teeth being brushed need (`cornerStretch`). */
 export const openCorners = (lips: Point2[], keep: { x: number; y: number }[], margin: number): Point2[] => stretchLips(lips, cornerStretch(lips, keep, margin));
 
+/** How far each corner of the mouth is pulled out past where it would be, in the face's own units (picture units / zoom). */
+export interface CornerReach {
+  left: number;
+  right: number;
+}
+
+/** Each side's half width of the lips, from their middle to that corner. */
+const halfWidths = (lips: Point2[]) => {
+  const xs = lips.map((p) => p.x);
+  const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
+  return { left: middle - Math.min(...xs), right: Math.max(...xs) - middle };
+};
+
+/** How far `stretch` pulls the corners of these lips (not stretched yet, seen at `zoom`) out. */
+export function cornerReach(lips: Point2[], stretch: CornerStretch, zoom: number): CornerReach {
+  const half = halfWidths(lips);
+  return { left: ((stretch.left - 1) * half.left) / zoom, right: ((stretch.right - 1) * half.right) / zoom };
+}
+
 /**
- * The corners while the head turns or the mouth opens: from where they were to where the next step needs them, as far
- * as the glide has come (`k`, 0 to 1). Worked out from each in-between picture instead, the half turned, half open
- * mouth asked for corners far wider than either end, and the lips jumped open and shut within a few frames (user
- * feedback, November 2026, from the turn onto the left outside; `jaw.test.ts`).
+ * The corners while the head turns or the mouth opens: each pulled out as far as it was, blended to as far as the next
+ * step needs it, by how far the glide has come (`k`, 0 to 1) – measured as a reach on the face (`CornerReach`), never as a
+ * factor of the lips' width. Worked out from each in-between picture, the half turned, half open mouth asked for
+ * corners far wider than either end, and the lips jumped open and shut within a few frames (user feedback, November
+ * 2026, from the turn onto the left outside); and a factor blended between the ends, worked out for the narrow side view,
+ * stretched the still wide half-turned lips past the cheek (December 2026). `jaw.test.ts` checks every glide.
  */
-export const glideStretch = (from: CornerStretch, to: CornerStretch, k: number): CornerStretch => ({
-  left: from.left + (to.left - from.left) * k,
-  right: from.right + (to.right - from.right) * k,
-});
+export function glideStretch(lips: Point2[], zoom: number, from: CornerReach, to: CornerReach, k: number): CornerStretch {
+  const half = halfWidths(lips);
+  const side = (reach: number, width: number) => (width <= 0 ? 1 : Math.min(MAX_STRETCH, 1 + (reach * zoom) / width));
+  return { left: side(from.left + (to.left - from.left) * k, half.left), right: side(from.right + (to.right - from.right) * k, half.right) };
+}
 
 /** Turns 3D points into picture coordinates for a view. */
 export function projector(view: View) {
@@ -686,9 +708,16 @@ export function projector(view: View) {
     return { x: x1, y: -y * cp + z1 * sp, depth: z1 * cp + y * sp };
   };
   const origin = turn(view.look);
+  const zoom = view.zoom;
+  const left = PICTURE.width / 2 - origin.x * zoom;
+  const top = PICTURE.height / 2 - origin.y * zoom;
+  // Worked out inline, with no point made on the way: a glide projects every corner of every tooth in each frame.
   const point = (p: Vec3): Point2 => {
-    const r = turn(p);
-    return { x: PICTURE.width / 2 + (r.x - origin.x) * view.zoom, y: PICTURE.height / 2 + (r.y - origin.y) * view.zoom, depth: r.depth };
+    const x = p[0];
+    const y = p[1];
+    const z = p[2];
+    const z1 = -x * sy + z * cy;
+    return { x: left + (x * cy + z * sy) * zoom, y: top + (-y * cp + z1 * sp) * zoom, depth: z1 * cp + y * sp };
   };
   /** How much a surface with normal `n` faces the viewer, -1 to 1. */
   const facing = (n: Vec3) => turn(n).depth;

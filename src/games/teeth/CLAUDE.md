@@ -215,7 +215,10 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   50°, never at once, and only with the teeth together – never by fading its opacity: half see-through, its glass and
   lips lay over the front view's lips and gum for a moment and looked broken (user feedback, November 2026). Its
   outline slides in from the head's own edge on the far side, where it covers nothing, to the face's front
-  (`profileParts`), so the far cheek goes behind it as if the head turned on. The face's outline stops at the upper lip
+  (`profileParts`), slowing as it arrives, so the far cheek goes behind it as if the head turned on. While it slides,
+  the near lips end exactly where they meet that outline (`lipsBefore`, the crossing found on the lips' own curve) –
+  never a round end of their own somewhere along the lips, which showed as a second, doubled lip end in the middle of
+  the mouth halfway through the turn (December 2026). The face's outline stops at the upper lip
   and goes on from the lower one, never drawn across the mouth between them (`profileOutline`): a straight ink line
   from lip to lip lay as a black contour in front of the teeth (user feedback, November 2026). `jaw.test.ts` checks the
   lips end in front of the front teeth, `layers.test.ts` that the cut has no opacity and the outline is broken at the mouth.
@@ -231,7 +234,8 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   it (`bothRowsWeight`, `OTHER_ROW_ROOM`; user pick, 1 December 2026: framed round the tipped row alone, the upper teeth
   and the upper lip were cut off while the lower chewing surfaces were brushed) – the lips may still lie past the edge,
   and the back teeth hide behind the lips' corners as in a real mouth. `rowFocus.test.ts` checks. It
-  moves in as the jaw tips and out as it comes back (`tipped`), so it follows the glide and never jumps; the lips may
+  moves in with the glide to a tipped step and out with the glide away from it (`cameraFocus`, see the camera rule), so it
+  never jumps; the lips may
   then lie past the screen's edge, and an arrow on them stays whole at that edge (`LipArrows`' `seen`). Look at a new
   open view at 844×390 and at 4:3, where the row's width sets the zoom.
 - A monster clings to its tooth, a little sticky, and with its whole body – never as if it hung on the tooth by its
@@ -388,8 +392,17 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
 - The lips never jump while the head turns or the mouth opens: how far the corners are pulled open is worked out for
   where the glide is going and blended from where they were (`glideStretch`, `glide` in `Mouth`), never worked out
   from each in-between picture – the half turned, half open mouth asked for far wider corners than either end, and on
-  the turn onto the left outside the lips sprang open and shut (user feedback, November 2026; `jaw.test.ts` checks
-  every glide).
+  the turn onto the left outside the lips sprang open and shut (user feedback, November 2026). What is blended is how
+  far each corner reaches past the plain lips, in face units (`cornerReach`), never the stretch factor: a factor made
+  for the narrow side view, put on the still wide half-turned lips, pulled them past the cheek (December 2026). A glide
+  that changes its goal midway starts from what is on the screen then (`shown`, `start` in `Mouth`). `jaw.test.ts`
+  checks every glide moves smoothly and never reaches further out than either end, `glide.test.ts` that `Mouth` does it so.
+- The camera moves as calmly as the head (user request, December 2026: the change of perspective between the phases
+  must look fluid and harmonious): during a glide it goes from where it was to where the next step settles
+  (`cameraFocus` of the glide's goal, `blendBox` by the glide's eased `k`), never framing each in-between picture – the
+  half turned, half tipped mouth asked for a camera of its own, and the picture zoomed in and out again while the head
+  turned. A new kind of framing (`rowFocus`, the side view's) goes into `cameraFocus`, so both ends of every glide have
+  it (`glide.test.ts`).
 - A monster only sits where its tooth shows through the lip opening, at least `LIP_EDGE` inside it (`insideBy`, tested in `jaw.test.ts`); never on the lips. And the teeth being brushed always show whole, with their monsters: seen from the side the near corner of the mouth would hide the back teeth, so the corners are pulled open sideways as far as the step needs, as the brush pulls a cheek (`openCorners`, `TOOTH_CLEAR` in `jaw.ts`; `jaw.test.ts` checks every step – the corner once hid them, user feedback, November 2026). Never draw the lips so a step's teeth hide behind them.
 - The week chart always makes clear which day it is and whether it is morning or evening. The days' names are a little
   bigger than their sun and moon (`.teeth-day-name`) in broad columns, never small print under them, and today stands
@@ -411,8 +424,11 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   scene slides, the story's camera. Never redraw the brush, a monster or a picture per frame from React, and never
   animate an SVG attribute or a big svg's group. Only the monster being brushed now moves; the waiting ones stand
   still (no blink, no sway). The one per-frame redraw is the mirror while the head turns or the mouth opens (`gliding`): keep it
-  cheap – the model is built once per step of opening (`mouthAt`), points are formatted by rounding (`fmt`), and a
-  monster's drawing is kept while only its place changes (`PlacedMonster`). Every layer with the picture's viewBox is
+  cheap – the model is built once per step of opening (`mouthAt`), points are written to a tenth by whole-number
+  arithmetic (`tenth`, `fmt`), the paths of every tooth's faces (`roundedPath`) and the projection (`projector`'s
+  `point`) are plain loops and arithmetic that make no object on the way (they were the costliest functions in
+  `bun run perf zaehne --profile`, December 2026), and a monster's drawing is kept while only its place changes
+  (`PlacedMonster`). Every layer with the picture's viewBox is
   painted whole in each of those frames, so as few as possible are drawn then: the stains' layers and the sparkles wait
   until the head holds still, and the lips with the waiting monsters join the still picture meanwhile (one screen per frame
   instead of four, November 2026). Nothing that stays put on the screen (the mirror's frame and glass) takes the

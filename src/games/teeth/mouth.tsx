@@ -8,8 +8,11 @@ import {
   buildMouth,
   convexHullOf,
   DARK_FROM,
+  cornerReach,
   cornerStretch,
   glideStretch,
+  type CornerReach,
+  type CornerStretch,
   insideBy,
   gumAsShown,
   MIN_FACING,
@@ -369,8 +372,21 @@ interface MouthProps {
 
 type Project = Projector;
 
+/** A number for a path, to a tenth: tenths counted as a whole number and the point put in by hand, a quarter quicker than
+ * dividing and letting the engine print the fraction, and the mouth writes thousands of them in each frame of a glide. */
+export function tenth(v: number) {
+  let t = Math.round(v * 10);
+  let sign = "";
+  if (t < 0) {
+    sign = "-";
+    t = -t;
+  }
+  const rest = t % 10;
+  return rest === 0 ? sign + t / 10 : `${sign}${(t - rest) / 10}.${rest}`;
+}
+
 /** A point for a path, to a tenth (rounding is quicker than `toFixed`, and the mouth formats thousands per frame while it moves). */
-const fmt = (p: { x: number; y: number }) => `${Math.round(p.x * 10) / 10} ${Math.round(p.y * 10) / 10}`;
+const fmt = (p: { x: number; y: number }) => `${tenth(p.x)} ${tenth(p.y)}`;
 
 /** How finely the opening mouth's model is built: a hundred steps from shut to wide open, each built once. */
 const OPEN_STEPS = 100;
@@ -385,20 +401,25 @@ function mouthAt(open: number) {
   return model;
 }
 
-/** A polygon with its corners rounded off by up to `radius`. */
+/** A polygon with its corners rounded off by up to `radius`. Plain loops and numbers, no closures or points made on the
+ * way: it draws every face of every tooth in each frame of a glide, and was the costliest function there (`bun run perf`). */
 function roundedPath(points: { x: number; y: number }[], radius = 3) {
   const n = points.length;
   let d = "";
-  points.forEach((cur, i) => {
-    const toward = (other: { x: number; y: number }) => {
-      const length = Math.hypot(other.x - cur.x, other.y - cur.y) || 1;
-      const k = Math.min(0.5, radius / length);
-      return { x: cur.x + (other.x - cur.x) * k, y: cur.y + (other.y - cur.y) * k };
-    };
-    const a = toward(points[(i - 1 + n) % n]);
-    const b = toward(points[(i + 1) % n]);
-    d += `${i === 0 ? "M" : "L"}${fmt(a)} Q${fmt(cur)} ${fmt(b)} `;
-  });
+  for (let i = 0; i < n; i++) {
+    const cur = points[i];
+    const before = points[i === 0 ? n - 1 : i - 1];
+    const after = points[i === n - 1 ? 0 : i + 1];
+    let dx = before.x - cur.x;
+    let dy = before.y - cur.y;
+    let k = Math.min(0.5, radius / (Math.sqrt(dx * dx + dy * dy) || 1));
+    const ax = cur.x + dx * k;
+    const ay = cur.y + dy * k;
+    dx = after.x - cur.x;
+    dy = after.y - cur.y;
+    k = Math.min(0.5, radius / (Math.sqrt(dx * dx + dy * dy) || 1));
+    d += `${i === 0 ? "M" : "L"}${tenth(ax)} ${tenth(ay)} Q${tenth(cur.x)} ${tenth(cur.y)} ${tenth(cur.x + dx * k)} ${tenth(cur.y + dy * k)} `;
+  }
   return `${d}Z`;
 }
 
@@ -413,10 +434,11 @@ function smoothPart(points: { x: number; y: number }[], from: number, count: num
   const at = (i: number) => points[((i % n) + n) % n];
   let d = `M${fmt(at(from))}`;
   for (let i = from; i < from + count; i++) {
-    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
-    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
-    d += ` C${fmt(c1)} ${fmt(c2)} ${fmt(p2)}`;
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    d += ` C${tenth(p1.x + (p2.x - p0.x) / 6)} ${tenth(p1.y + (p2.y - p0.y) / 6)} ${tenth(p2.x - (p3.x - p1.x) / 6)} ${tenth(p2.y - (p3.y - p1.y) / 6)} ${fmt(p2)}`;
   }
   return d;
 }
@@ -568,10 +590,12 @@ interface ProfileParts {
   /** The region past the face's front, not seen: as a path, and its outline. */
   beyond: string;
   ring: { x: number; y: number }[];
-  /** The near half of the lips, from the upper lip's end round the near corner to the lower one's: its index and pieces. */
-  nearFrom: number;
-  nearCount: number;
-  /** The near half's points and the front teeth's, for the camera. */
+  /**
+   * The lips as far as they show before the face's outline, round the near corner, with round ends where they pass
+   * behind it: null while all of them show.
+   */
+  shown: string | null;
+  /** The near half of the lips (from the upper lip's end round the near corner to the lower one's) and the front teeth, for the camera. */
   near: Point2[];
   front: Point2[];
 }
@@ -591,12 +615,15 @@ function profileParts(lips3d: Vec3[], lips: Point2[], face: Project, front: Poin
   const head = face.point(HEAD_MIDDLE);
   const radius = HEAD_RADIUS * face.zoom;
   const side = Math.sign(out.x) || 1;
+  // The outline comes in ahead of the lips' own change (eased out): it passes over the far half of the lips while they
+  // still bend towards the front, which otherwise stood beside it for a moment as a boxy end (December 2026).
+  const slide = 1 - (1 - k) ** 2;
   const line = profileLine(lips3d)
     .map(face.point)
     .map((p) => {
       const dy = Math.max(-radius, Math.min(radius, p.y - head.y));
       const edge = head.x + side * Math.sqrt(radius * radius - dy * dy);
-      return { ...p, x: edge + (p.x - edge) * k };
+      return { ...p, x: edge + (p.x - edge) * slide };
     });
   const length = Math.hypot(out.x, out.y) || 1;
   const far = 6000;
@@ -611,10 +638,67 @@ function profileParts(lips3d: Vec3[], lips: Point2[], face: Project, front: Poin
   const leftNear = lips[n / 2].depth > lips[0].depth;
   const nearFrom = leftNear ? quarter : 3 * quarter;
   const near = Array.from({ length: n / 2 + 1 }, (_, i) => lips[(nearFrom + i) % n]);
-  return { line, beyond, ring, nearFrom, nearCount: n / 2, near, front };
+  return { line, beyond, ring, shown: lipsBefore(lips, nearFrom + quarter, ring), near, front };
 }
 
 const surfaceFace = (faces: Face[], surface: Surface) => faces.find((f) => f.kind === surface)!;
+
+/**
+ * The lips from their near corner (`corner`, an index of `lips`) round both ways to where they pass behind the face's
+ * outline into `beyond` (the region past it), as a path ending there: the lips' round ends ride on the outline as it
+ * slides in, and reach the face's front with it. Ending at the front from the first moment of the turn, they stood as
+ * a second pair of ends in the middle of the lips still seen whole, a boxy double mouth (December 2026). Null while
+ * none of the lips lies past the outline.
+ */
+function lipsBefore(lips: Point2[], corner: number, beyond: { x: number; y: number }[]): string | null {
+  const n = lips.length;
+  const at = (i: number) => lips[((i % n) + n) % n];
+  const past = (p: { x: number; y: number }) => insideBy(p, beyond, 0);
+  if (past(at(corner))) return null;
+  let [first, last] = [corner, corner];
+  while (last - corner < n / 2 && !past(at(last + 1))) last++;
+  while (corner - first < n / 2 && !past(at(first - 1))) first--;
+  if (last - first >= n - 1) return null;
+  // Where the lip crosses the outline, between a point before it and one past it.
+  const crossing = (before: Point2, after: Point2) => {
+    let [low, high] = [0, 1];
+    for (let i = 0; i < 8; i++) {
+      const k = (low + high) / 2;
+      if (past({ x: before.x + (after.x - before.x) * k, y: before.y + (after.y - before.y) * k })) high = k;
+      else low = k;
+    }
+    return { x: before.x + (after.x - before.x) * low, y: before.y + (after.y - before.y) * low };
+  };
+  const start = crossing(at(first), at(first - 1));
+  const end = crossing(at(last), at(last + 1));
+  return `M${fmt(start)} L${smoothPart(lips, first, last - first).slice(1)} L${fmt(end)}`;
+}
+
+/** The front teeth's outer corners on the screen: a profile's camera keeps them in sight past the lips. */
+const frontTeeth = (model: MouthModel, all: ReturnType<typeof projectors>) =>
+  model.teeth.filter((t) => t.id.n <= 1).flatMap((t) => surfaceFace(t.faces, "outer").points.map(all[t.id.jaw].point));
+
+/**
+ * The part of the picture the camera frames for a view held still, its corners pulled out by `stretch`: the lips with
+ * the arrows on them (`mouthFocus`), in a profile their near half and the front teeth past it, the rows while a jaw is
+ * tipped open (`rowFocus`), and the whole laughing head at the end (`happy`). While the head glides the camera goes
+ * from what it framed last to this for where the glide goes, by the glide's own eased share (`Mouth`), never from each
+ * in-between picture: framed round the half turned, half tipped mouth, it zoomed out and in again within one glide
+ * (December 2026, from the lower row's chewing surfaces to the upper's and on to the left outside).
+ */
+export function cameraFocus(view: View, stretch: CornerStretch, happy: boolean): Box {
+  const model = mouthAt(view.open);
+  const all = projectors(view);
+  if (happy) return faceFocus(all.face);
+  const lips3d = viewedLips(model.lips, view);
+  const lipPoints = stretchLips(lips3d.map(all.face.point), stretch);
+  const ring = mouthFocus(lipPoints, view.zoom, view.open);
+  const profile = profileOf(view);
+  const side = profile > 0 ? profileParts(lips3d, lipPoints, all.face, frontTeeth(model, all), profile) : null;
+  const sideFocus = side ? blendBox(ring, mouthFocus([...side.near, ...side.front], view.zoom, view.open), profile) : ring;
+  const row = rowFocus(model, all, view);
+  return row ? blendBox(sideFocus, row.box, row.tipped) : sideFocus;
+}
 
 /** A tipped jaw goes on top; otherwise the far one first (looking down, the upper teeth are nearer). */
 const jawOrder = (view: View): Jaw[] => {
@@ -655,35 +739,41 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
   // The corners of the mouth open as far as the teeth being brushed need, so seen from the side none hides behind them.
   // Worked out for where the view is going; while it glides there they go from where they were (`glideStretch`).
   const settled = useMemo(() => {
-    if (!zone) return NO_STRETCH;
+    if (!zone) return { stretch: NO_STRETCH, reach: { left: 0, right: 0 } };
     const to = projectors(glide.to);
     const target = mouthAt(glide.to.open);
-    return cornerStretch(viewedLips(target.lips, glide.to).map(to.face.point), brushedPoints(target, to, zone), TOOTH_CLEAR);
+    const lips = viewedLips(target.lips, glide.to).map(to.face.point);
+    const stretch = cornerStretch(lips, brushedPoints(target, to, zone), TOOTH_CLEAR);
+    return { stretch, reach: cornerReach(lips, stretch, glide.to.zoom) };
   }, [glide.to, zone?.teeth, zone?.surface]);
-  // The stretch shown last while the head held still: where the corners start from when it glides again.
-  const heldStretch = useRef(settled);
-  if (!gliding) heldStretch.current = settled;
-  const stretch = gliding ? glideStretch(heldStretch.current, settled, glide.k) : settled;
+  // What the camera frames where the view is going (`cameraFocus`); held still, that is the view shown.
+  const settledFocus = useMemo(() => cameraFocus(glide.to, settled.stretch, happy), [glide.to, settled, happy]);
+  // What the mirror showed last, and where a glide starts from: the corners' reach and the camera's box at the moment
+  // the view set off for where it glides now – also when it changes course in the middle of a glide.
+  const shown = useRef<{ reach: CornerReach; focus: Box } | null>(null);
+  const start = useRef<{ to: View; reach: CornerReach; focus: Box } | null>(null);
+  if (!gliding) start.current = null;
+  else if (start.current?.to !== glide.to && shown.current) start.current = { to: glide.to, ...shown.current };
+  const from = start.current;
   const lips3d = useMemo(() => viewedLips(model.lips, view), [model, view]);
-  const lipPoints = useMemo(() => stretchLips(lips3d.map(project.point), stretch), [lips3d, project, stretch.left, stretch.right]);
+  const plainLips = useMemo(() => lips3d.map(project.point), [lips3d, project]);
+  const stretch = from ? glideStretch(plainLips, view.zoom, from.reach, settled.reach, glide.k) : settled.stretch;
+  const lipPoints = useMemo(() => stretchLips(plainLips, stretch), [plainLips, stretch.left, stretch.right]);
   const lipsPath = useMemo(() => smoothPath(lipPoints), [lipPoints]);
   // Seen from the side the head is a profile: what lies past the face's front is not seen (`profileOf`, `Profile`).
   const profile = profileOf(view);
-  const side = useMemo(() => {
-    if (profile <= 0) return null;
-    const front = model.teeth.filter((t) => t.id.n <= 1).flatMap((t) => surfaceFace(t.faces, "outer").points.map(all[t.id.jaw].point));
-    return profileParts(lips3d, lipPoints, all.face, front, profile);
-  }, [profile, model, lips3d, lipPoints, all]);
+  const side = useMemo(
+    () => (profile > 0 ? profileParts(lips3d, lipPoints, all.face, frontTeeth(model, all), profile) : null),
+    [profile, model, lips3d, lipPoints, all],
+  );
 
   const svg = useRef<SVGSVGElement>(null);
   const room = useRoom(svg, free);
-  // At the end the camera zooms out from the lips to the whole laughing head, along with the head's glide to the grin.
-  // In a profile the lips' far half is not seen: the camera looks at the near half and the front teeth past it.
-  const ringFocus = mouthFocus(lipPoints, project.zoom, view.open);
-  const sideFocus = side ? blendBox(ringFocus, mouthFocus([...side.near, ...side.front], project.zoom, view.open), profile) : ringFocus;
-  const row = useMemo(() => rowFocus(model, all, view), [model, all, view]);
-  const lipFocus = row ? blendBox(sideFocus, row.box, row.tipped) : sideFocus;
-  const focus = happy ? blendBox(lipFocus, faceFocus(project), gliding ? glide.k : 1) : lipFocus;
+  // The camera frames the view held still (`cameraFocus`); while the view glides it goes from what it framed as the
+  // glide set off to what it frames where it goes, as far as the glide has come – at the end out from the lips to the
+  // whole laughing head along with the head's glide to the grin.
+  const focus = from ? blendBox(from.focus, settledFocus, glide.k) : settledFocus;
+  shown.current = { reach: cornerReach(plainLips, stretch, view.zoom), focus };
   const { box, unit } = fitBox(room, focus);
   const frame = screenFrame(box, unit);
   // The mirror's glass and frame stay where they are on the screen however the picture zooms, so they are drawn in
@@ -890,15 +980,15 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
   // in from the head's far edge (`profileParts`).
   const profileCut = useMemo(() => {
     if (!side) return null;
-    const near = smoothPart(lipPoints, side.nearFrom, side.nearCount);
+    const near = side.shown;
     return (
       <g>
         <path d={side.beyond} fill={MIRROR_GLASS} />
         {/* Two lines, down to the upper lip and on from the lower one: the outline never runs across the mouth between
             the lips, where it lay as a black stroke in front of the teeth (user feedback, November 2026). */}
         <path d={profileOutline(side.line)} fill="none" stroke={INK} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" />
-        <path d={near} fill="none" stroke={INK} strokeWidth={LIP_STROKE.closed + 7} strokeLinejoin="round" strokeLinecap="round" />
-        <path d={near} fill="none" stroke={LIP} strokeWidth={LIP_STROKE.closed} strokeLinejoin="round" strokeLinecap="round" />
+        {near && <path d={near} fill="none" stroke={INK} strokeWidth={LIP_STROKE.closed + 7} strokeLinejoin="round" strokeLinecap="round" />}
+        {near && <path d={near} fill="none" stroke={LIP} strokeWidth={LIP_STROKE.closed} strokeLinejoin="round" strokeLinecap="round" />}
       </g>
     );
   }, [side, lipPoints]);
