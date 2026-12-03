@@ -196,14 +196,20 @@ October 2026: 2,186 objects, 79 % busy, budget 60 %). So:
   `three/bake.test.ts` plays every story and fails on a baked material that changes. Code that bakes makes the
   material (which writes the colours into the parts) before `mergeGeometries`, and `mergeStatic` keeps a part's `color`
   attribute: merged first, or stripped of it, the parts came out black. Code that looks for a part (the palm's top) runs
-  before the bake. Scenery that never moves at all goes through `mergeStatic`. The fox's rigid parts are baked per
+  before the bake. Scenery that never moves at all goes through `mergeStatic` – also what a station sets up beside its
+  moving things, gathered into a group of its own: the monkeys' two palms and their ten coconuts, each nut a mesh of its
+  own, were 40 draws at the drums until baked together (December 2026). The fox's rigid parts are baked per
   joint with `outlined`, so the ink line keeps its width.
 - The sun's shadow pass draws one mesh per caster, whatever it looks like, so a baked prop's shadow is thrown by one
   mesh per side of its own (`shadowCasters` in `three/props.ts`, made by `mergeParts` and `mergeStatic`) and the fox's
   by one skinned mesh (`shadowSkin` in `three/skin.ts`), both drawn only into the shadow: the stage marks the frustum it
   hands the shadow pass (`shadows` in `three/stage.ts`) and such a mesh's `intersectsFrustum` answers only that one
   (the fox's shadow went from 25 draws to 1). A part left alone by the bake keeps its own shadow, since code may still
-  move or hide it, and so does a mirrored part (its triangles would turn inside out). A shadow-only skinned mesh has
+  move or hide it, and so does a mirrored part (its triangles would turn inside out). A thing with moving parts (the
+  monkeys, Kiki, the drums, the gate) ends its builder with `shadowSkin(group)` after `mergeParts`: each part is a joint
+  of its own, a part hidden or taken off the thing later folds to nothing in the shadow too, and the skin is culled by
+  a sphere round the thing (December 2026: the drums' shadow pass went from 84 draws to about 55). Never for a part
+  whose vertices change while it plays (a sagging line, a stretching cloud): the skin keeps the shape it was made with. A shadow-only skinned mesh has
   empty bounds: `Box3.setFromObject` keeps a skinned mesh's first bounds for good, and with the fox's shadow in it
   Fire Rescue's washing hung at another height (`skin.test.ts`).
 - Parts that move against each other but look alike are skinned: the fox's arms and legs with fingers and toes are one
@@ -233,7 +239,8 @@ October 2026: 2,186 objects, 79 % busy, budget 60 %). So:
   pixels with the same code. Surest is two players in one page: put the change behind a passing `localStorage` switch,
   build two `new __adventure.constructor(canvas, __adventure.story, …)` on hidden 844×390 canvases, one with it and one
   without, and for each time `seek`, `tick(1/60)` twenty times and `readPixels` both; two players without the change
-  differ by 0 values there, so anything above a few dozen edge values is real. Check every story, not only the one
+  differ by 0 values there, so anything above a few dozen edge values is real. Across reloads the glow and the clouds
+  follow the clock, not the story: compare such shots by where they differ, never by the count alone. Check every story, not only the one
   changed (Fire Rescue's washing moved, December 2026, while both other stories stayed pixel-equal), and count draws
   with `renderer.info.render.calls` (`info.autoReset = false` around one `tick`). Measure perf with the preview on an idle page (a story playing there costs the measured
   browser a fifth of its time) and compare two versions back to back, as other programs change the numbers too.
@@ -248,9 +255,12 @@ October 2026: 2,186 objects, 79 % busy, budget 60 %). So:
   measured with `bun run perf abenteuer` and `feuerwehr` before it is committed: the time bar added in November 2026
   changed how Chrome grouped the overlays, the figure's repaint landed in a shared layer, and the drums rastered 47
   screens a second instead of 18 (Schlauch 37) until the figure got its own layer.
-- Where it stands (November 2026): the opening about 45–50 % busy, the glowing drums 84–95 % (accepted, its own limit
-  95 %; both hold 60 fps) at about 24 screens rastered a second; about a quarter of the busy time is the headless
-  browser's GL work on the CPU (SwiftShader), which a phone's graphics chip does.
+- Where it stands (3 December 2026, measured with other programs loading the computer, load 7–8): the glowing drums
+  draw 239 times a frame (453 before baking colours, shadow-only casters and the monkeys' palms) and are 88–98 % busy,
+  medians 93–95 %, at 60 fps (p95 17 ms), where `main` before was 98–99 % at 53–57 fps (p95 33 ms); the opening 50–61 %,
+  medians 54–58 %, as before. What is left is three.js's work per draw and per object (`renderBufferDirect`,
+  `projectObject`, `setProgram`), and about a sixth of the busy time is the headless browser's GL work on the CPU
+  (SwiftShader), which a phone's graphics chip does.
 
 ## Working on levels
 

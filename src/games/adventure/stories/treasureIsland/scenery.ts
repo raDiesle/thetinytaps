@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { makeBush, makePalm, makeRock, mat, mergeParts, seeded, solid, TURTLE_BACK } from "../../three/props";
+import { shadowSkin } from "../../three/skin";
 import {
   BOAT_END,
   BOAT_START,
@@ -764,6 +765,7 @@ export function makeDrums() {
     group,
     drums.map((d) => d.pivot),
   );
+  shadowSkin(group);
   return {
     group,
     /** Where the top of drum n is, in the group's space (n = 0 left, 1 right). */
@@ -1011,6 +1013,7 @@ export function makeGate() {
   mergeParts(crank, [bar]);
   mergeParts(winch, [crank]);
   mergeParts(group, [gate, winch, ...ropes]);
+  shadowSkin(group);
   const drumTop = v3(WINCH_X, CRANK_Y + 0.13, WINCH_Z - GATE_Z - WINCH_POST + 0.3);
   const overPulley = v3(WINCH_X + 0.45, GATE_BEAM - 0.1, 0.2);
   return {

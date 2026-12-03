@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { shadowSkin } from "./skin";
 
 // Things for the stories, modelled from simple shapes: soft, round and
 // friendly, with a little hand-made wobble so nothing looks too perfect.
@@ -684,6 +685,7 @@ export function makeMonkey() {
   tail.rotation.y = Math.PI / 2;
   group.add(tail);
   mergeParts(group, [head, ...arms]);
+  shadowSkin(group);
   const right = arms[1];
   return {
     group,
@@ -851,6 +853,7 @@ export function makeParrot() {
     group.add(feather);
   }
   mergeParts(group, [head, ...wings]);
+  shadowSkin(group);
   return {
     group,
     flap(time: number, flying: boolean) {

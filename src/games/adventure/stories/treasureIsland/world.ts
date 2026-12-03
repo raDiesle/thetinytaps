@@ -17,7 +17,6 @@ import {
   makeScorpion,
   makeTurtle,
   mat,
-  mergeParts,
   mergeStatic,
   seeded,
   solid,
@@ -289,7 +288,9 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     }),
   );
 
-  // Two monkeys up in palms on either side of the path, a little ahead.
+  // Two monkeys up in palms on either side of the path, a little ahead. Palms and the coconuts beside the monkeys
+  // never move: baked together (`mergeStatic`), the twenty draws of their ten nuts and the palms' own are a few.
+  const monkeyTrees = new THREE.Group();
   const monkeys = [-1, 1].map((side) => {
     const palm = makePalm(4.6, side > 0 ? 610 : 620);
     const x = side * 2.5;
@@ -297,7 +298,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     palm.position.set(x, groundHeight(x, z) - 0.1, z);
     // The palm leans along its own x: towards the path.
     palm.rotation.y = side > 0 ? Math.PI : 0;
-    scene.add(palm);
+    monkeyTrees.add(palm);
     palm.updateMatrixWorld(true);
     const top = new THREE.Vector3(x, -1, z);
     palm.traverse((o) => {
@@ -306,7 +307,6 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
         if (at.y > top.y) top.copy(at);
       }
     });
-    mergeParts(palm);
     // A bunch of coconuts under the leaves beside the monkey, on the side of the path, where it takes the
     // ones it drops.
     for (let i = 0; i < 5; i++) {
@@ -314,7 +314,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
       nut.scale.setScalar((ROLL_RADIUS * 1.4) / 0.5);
       const a = (i / 5) * TAU;
       nut.position.set(top.x - side * 0.4 + Math.cos(a) * 0.13, top.y - 0.2 - (i % 2) * 0.13, top.z + 0.3 + Math.sin(a) * 0.13);
-      scene.add(nut);
+      monkeyTrees.add(nut);
     }
     const monkey = makeMonkey();
     const holder = new THREE.Group();
@@ -324,6 +324,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     scene.add(holder);
     return monkey;
   });
+  scene.add(mergeStatic(monkeyTrees));
   const ringMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   const RING_TIMES = [-0.5, -0.32, -0.18, -0.07, 0.05, 0.17];
   const throws = Array.from({ length: goes(S.monkeys) * 2 }, (_, i) => {

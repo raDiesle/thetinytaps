@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import * as THREE from "three";
 import { Guide } from "./guide";
 import { mergeParts, solid } from "./props";
-import { type RigidSkin, skinRigid } from "./skin";
+import { type RigidSkin, shadowSkin, skinRigid } from "./skin";
 
 /** Where a vertex of a plain mesh lies in the world, and where its ink line reaches (contour.ts: along the normal, in the mesh's own space). */
 const plain = (mesh: THREE.Mesh, i: number, ink: number) => {
@@ -138,4 +138,48 @@ test("a prop's shadow is one mesh seen only by the sun, and its parts in other c
   expect(casters[0].intersectsFrustum(shadowPicture)).toBe(true);
   expect(casters[0].intersectsFrustum(otherPicture)).toBe(false);
   expect(meshes.filter((m) => !m.userData.shadowOnly).length, "drawn meshes").toBe(1);
+});
+
+test("a moving thing's shadow is one skin whose hidden or removed parts throw none, culled round the thing", () => {
+  const thing = new THREE.Group();
+  const stuff = new THREE.MeshStandardMaterial({ color: "#ff0000" });
+  const body = solid(new THREE.BoxGeometry(1, 1, 1), stuff);
+  const lid = solid(new THREE.BoxGeometry(1, 0.1, 1), stuff);
+  lid.position.y = 0.6;
+  const arm = new THREE.Group();
+  const paw = solid(new THREE.SphereGeometry(0.2, 8, 6), stuff);
+  arm.add(paw);
+  arm.position.x = 0.8;
+  // Mirrored, its triangles would turn inside out in the skin: it keeps its own shadow.
+  const mirrored = solid(new THREE.BoxGeometry(0.3, 0.3, 0.3), stuff);
+  mirrored.scale.x = -1;
+  mirrored.position.x = -0.8;
+  thing.add(body, lid, arm, mirrored);
+  shadowSkin(thing);
+  const skins = thing.children.filter((o): o is THREE.SkinnedMesh => o instanceof THREE.SkinnedMesh && o.userData.shadowOnly);
+  expect(skins.length).toBe(1);
+  expect([body.castShadow, lid.castShadow, paw.castShadow, mirrored.castShadow]).toEqual([false, false, false, true]);
+  const skeleton = skins[0].skeleton;
+  const folded = (part: THREE.Object3D) => {
+    skeleton.update();
+    const i = skeleton.bones.indexOf(part as THREE.Bone);
+    return skeleton.boneMatrices!.subarray(i * 16, i * 16 + 16).every((v) => v === 0);
+  };
+  expect([folded(body), folded(lid), folded(paw)]).toEqual([false, false, false]);
+  lid.visible = false;
+  arm.removeFromParent();
+  expect([folded(body), folded(lid), folded(paw)], "hidden lid, paw let go").toEqual([false, true, true]);
+  // Seen by the sun only where its shadow can fall into the picture: round the thing, wherever it went.
+  const sun = (x: number) => {
+    const camera = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
+    camera.position.set(x, 0, 20);
+    camera.updateMatrixWorld();
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse));
+    return Object.assign(frustum, { shadows: true });
+  };
+  thing.position.x = 30;
+  thing.updateMatrixWorld(true);
+  expect(skins[0].intersectsFrustum(sun(30))).toBe(true);
+  expect(skins[0].intersectsFrustum(sun(0))).toBe(false);
+  expect(skins[0].intersectsFrustum(otherPicture)).toBe(false);
 });
