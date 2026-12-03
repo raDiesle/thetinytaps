@@ -39,6 +39,7 @@
     0 0 0 7px #3b2a20,
     0 16px 0 7px rgb(59 42 32 / 0.3);
   font-family: var(--font-rounded);
+  font-size: 176px;
   white-space: nowrap;
 }
 
@@ -50,7 +51,7 @@
 
 .vt-thumb-big {
   color: #d8402f;
-  font-size: 176px;
+  font-size: 1em;
 }
 
 .vt-thumb-time {
@@ -59,7 +60,7 @@
   background: #ffd84a;
   box-shadow: 0 0 0 6px #3b2a20;
   color: #2e2236;
-  font-size: 132px;
+  font-size: 0.75em;
 }
 
 .vt-thumb-logo {
