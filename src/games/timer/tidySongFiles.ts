@@ -39,8 +39,13 @@ export function tidySong(version: SongVersion, language: string): TidySong | nul
   return null;
 }
 
-/** Whether both versions are sung in English at least: until then, players never see the Tidy-Up Song (`content.ts`). */
-export const TIDY_SONG_MADE = ([5, 10] as const).every((v) => tidySong(v, "en") !== null);
+/**
+ * Whether a version is sung in some language (its song and its measured parts): until then, players never see its card
+ * (`content.ts`), and then only where it plays (`tidySong` in the app language or English, `TimerGame`; user request, 3
+ * December 2026: the five German minutes, the YouTube video's timer, in the menu).
+ */
+export const songMade = (version: SongVersion) =>
+  Object.keys(songFiles).some((file) => file.startsWith(`musik-aufraeumzeit-${version}-`) && timingFiles[file.replace(/\.mp3$/, ".json")] !== undefined);
 
 /** The measured songs there are, by file name: checked by the tests (`timer.test.ts`). */
 export const MEASURED_SONGS = timingFiles as unknown as Record<string, MeasuredSong>;

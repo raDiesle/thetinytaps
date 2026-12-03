@@ -111,6 +111,12 @@ export interface Fit {
 export interface CardGroup {
   size: number;
   named: boolean;
+  /**
+   * Stands apart as one column at the grid's right edge, its cards one under the other from the top, while the other
+   * groups run on in the columns left of it (the Timer's ways of taking turns, `GameMode.aside`; user request, 3 December
+   * 2026). Only the last group may be one; with a single column it runs on after the others.
+   */
+  aside?: boolean;
 }
 
 /** One row's piece of a group of cards: its row and first column (from 0), how many cards wide, and whether the group starts there. */
@@ -127,24 +133,34 @@ export interface GroupSegment {
  * starting right where the one before it ends – in the same row, never a new row of its own (user feedback, 1 December
  * 2026, from Kleine Abenteuer: each group as a rectangle of whole rows left half of „Aufzug“'s row empty, „Laufen“
  * should go on beside it). Each group comes as one piece per row it touches, and a row in which a named group starts
- * has a track above it for that name (`labelRows`).
+ * has a track above it for that name (`labelRows`). A last group that is `aside` takes the last column from the top
+ * instead, one card a row, and the others run on in the columns left of it.
  */
 export function flowGroups(groups: CardGroup[], columns: number): { segments: GroupSegment[]; rows: number; labelRows: boolean[] } {
+  const last = groups.length - 1;
+  const aside = columns > 1 && last > 0 && groups[last].aside ? groups[last] : undefined;
+  const runs = aside ? groups.slice(0, last) : groups;
+  const across = aside ? columns - 1 : columns;
   const segments: GroupSegment[] = [];
   const named = new Set<number>();
   let at = 0;
-  groups.forEach((g, group) => {
+  runs.forEach((g, group) => {
     for (let i = 0; i < g.size; ) {
-      const row = Math.floor((at + i) / columns);
-      const column = (at + i) % columns;
-      const width = Math.min(g.size - i, columns - column);
+      const row = Math.floor((at + i) / across);
+      const column = (at + i) % across;
+      const width = Math.min(g.size - i, across - column);
       segments.push({ group, row, column, width, first: i === 0 });
       if (i === 0 && g.named) named.add(row);
       i += width;
     }
     at += g.size;
   });
-  const rows = Math.ceil(at / columns);
+  let rows = Math.ceil(at / across);
+  if (aside) {
+    for (let row = 0; row < aside.size; row++) segments.push({ group: last, row, column: across, width: 1, first: row === 0 });
+    if (aside.named) named.add(0);
+    rows = Math.max(rows, aside.size);
+  }
   return { segments, rows, labelRows: Array.from({ length: rows }, (_, r) => named.has(r)) };
 }
 
@@ -342,7 +358,7 @@ export function useFitGrid(count: number, groups?: CardGroup[], shape?: number |
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [list, count, groups?.map((g) => `${g.size}${g.named ? "n" : ""}`).join(), shape, starts]);
+  }, [list, count, groups?.map((g) => `${g.size}${g.named ? "n" : ""}${g.aside ? "a" : ""}`).join(), shape, starts]);
 
   // The names follow the cards' size: measured again after every new grid, when the list's width changes, and once
   // the font has come.
@@ -387,10 +403,8 @@ export function useFitGrid(count: number, groups?: CardGroup[], shape?: number |
       .filter(Boolean)
       .join(" "),
     style: fit ? ({ "--fit-columns": fit.columns, "--fit-row": `${fit.row}px`, gridTemplateRows: rows } as CSSProperties) : undefined,
-    cells:
-      flow &&
-      fit &&
-      Array.from({ length: count }, (_, i): CSSProperties => ({ gridColumn: (i % fit.columns) + 1, gridRow: lineOf(Math.floor(i / fit.columns)) })),
+    // Each card's cell, in the groups' order: the pieces come group by group, each left to right.
+    cells: flow?.segments.flatMap((s) => Array.from({ length: s.width }, (_, i): CSSProperties => ({ gridColumn: s.column + i + 1, gridRow: lineOf(s.row) }))),
     frames: flow?.segments
       .filter((s) => groups?.[s.group].named)
       .flatMap((s) => {

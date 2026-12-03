@@ -87,7 +87,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🎶 Aufräumlied",
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         recorded: true,
-        note: "Die zwei Bilder des Aufräumlieds im Timer (H-119 mit H-135, tidyRoom.tsx, 30. November 2026), Englisch zuerst geschrieben und gleich in alle Sprachen übersetzt: der Name der Gruppe („Aufräumlied“), die Namen der zwei Karten (schnell, 5 Minuten; ruhig, 10 Minuten) und zwei Sätze am Anfang und am Ende, die nur gesagt werden, solange das Lied fehlt (tidySongNames.ts). Die Sätze sind noch nicht aufgenommen. Das Lied „Aufräumzeit“ selbst kommt von Suno, je Fassung und Sprache eine Datei: gemacht ist die schnelle Fassung (5 Minuten) auf Deutsch (30. November 2026, musik/musik-aufraeumzeit-5-de.mp3); die ruhige Fassung und die anderen Sprachen fehlen noch, und Spieler sehen die Karten erst, wenn beide Fassungen auf Englisch da sind.",
+        note: "Die zwei Bilder des Aufräumlieds im Timer (H-119 mit H-135, tidyRoom.tsx, 30. November 2026), Englisch zuerst geschrieben und gleich in alle Sprachen übersetzt: die Namen der zwei Karten (schnell, 5 Minuten; ruhig, 10 Minuten) und zwei Sätze am Anfang und am Ende, die nur gesagt werden, solange das Lied fehlt (tidySongNames.ts). Die Sätze sind noch nicht aufgenommen. Das Lied „Aufräumzeit“ selbst kommt von Suno, je Fassung und Sprache eine Datei: gemacht ist die schnelle Fassung (5 Minuten) auf Deutsch (30. November 2026, musik/musik-aufraeumzeit-5-de.mp3); die ruhige Fassung und die anderen Sprachen fehlen noch, und Spieler sehen eine Karte, sobald ihre Fassung in der App-Sprache oder auf Englisch gesungen ist – seit 3. Dezember 2026 also die schnelle auf Deutsch.",
         files: ["src/games/timer/tidySongNames.ts"],
       },
       {
@@ -130,6 +130,12 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
         note: "Das Bild „Rennstrecke“ in der Gruppe Abwechseln (race.tsx, 24. November 2026): Fuchskind und Bärenkind fahren abwechselnd eine Runde im Kart auf einer Achterstrecke mit Brücke. Nur sein Name („Race Track“, Tooltip und Vorlesen) ist neuer Text, englisch zuerst und gleich in alle Sprachen übersetzt (raceNames.ts). Es sagt dieselben Sätze wie Abwechseln, die schon aufgenommen sind. Die Texte für Suchmaschinen nennen es in allen sieben Sprachen.",
         files: ["src/games/timer/raceNames.ts"],
+      },
+      {
+        label: "🗂️ Gruppen im Menü",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Die Gruppen der Karten im Menü wie bei Kleine Abenteuer (Wunsch 3. Dezember 2026): „Aufräumen“, „Klassisch“, „Natur“, „Spiele“ (die Gruppe „Aufräumlied“ ging darin auf) und der Zettel „5 Minuten“ auf der Karte des Aufräumlieds, Englisch zuerst geschrieben und gleich in alle Sprachen übersetzt (groupNames.ts). Nichts davon wird gesprochen.",
+        files: ["src/games/timer/groupNames.ts"],
       },
       {
         label: "👥 Mitspieler",

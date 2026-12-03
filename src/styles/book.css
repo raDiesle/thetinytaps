@@ -1900,6 +1900,29 @@
   border-radius: inherit;
 }
 
+/*
+ * A card's label (`GameMode.tag`, the Tidy-Up Song's „5 minutes“): a slip of the page's paper lying on the picture's
+ * bottom left corner, inside the card – at the top the „zuletzt“ marker covered it on a phone's narrow card, and the
+ * group's name lies there. Sized by the card, readable on any picture.
+ */
+:root .game-card > .mode-tag {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  padding: 0.1em 0.55em 0.15em;
+  border-top: 1px solid #3d304533;
+  border-right: 1px solid #3d304533;
+  border-radius: 0 10px 0 9px;
+  background: color-mix(in srgb, var(--paper) 92%, #0000);
+  color: var(--ink);
+  font-size: clamp(11px, 12cqh, 1.05rem);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 @media (hover: hover) {
   :root .picture-card:hover .game-emoji {
     animation: none;
@@ -1973,6 +1996,12 @@
   :root :is(.start-screen, .home):has(> .game-list.picture-list, > .mode-picker > .game-list.picture-list) > .menu-head {
     min-height: 0;
     margin-bottom: 0;
+  }
+
+  /* A row of choices in the head (Lebendige Bilder's ways to play) keeps clear room above the cards: its slips' shadows
+     and tilted corners lay on the cards' tape (user feedback, December 2026; `oneLine.test.ts`). */
+  :root :is(.start-screen, .home):has(> .game-list.picture-list, > .mode-picker > .game-list.picture-list) > .menu-head:has(> .mode-level.one-line) {
+    margin-bottom: 20px;
   }
 
   :root .home:has(> .game-list.picture-list) {

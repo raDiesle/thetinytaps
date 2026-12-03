@@ -61,6 +61,16 @@ export interface GameMode {
    * frame, with the sort's name once above them.
    */
   kind?: string;
+  /**
+   * Its sort (`kind`) stands apart as one column at the menu's right edge, its cards one under the other, while the other
+   * sorts run on left of it (the Timer's ways of taking turns, user request, 3 December 2026). Only for the last sort.
+   */
+  aside?: true;
+  /**
+   * A short label lying on the card's picture at its bottom left, for what a grown-up must know before tapping (the Timer's
+   * Tidy-Up Song: „5 minutes“, since it runs as long as its song, whatever length is set; user request, 3 December 2026).
+   */
+  tag?: string;
   /** A short line for grown-ups under the card's name (what is special about it), shown only where the card has room. */
   note?: string;
   /**
@@ -85,7 +95,7 @@ const ART_ASPECT = 1.6;
 function byKind(modes: GameMode[]) {
   const groups = new Map<string | undefined, GameMode[]>();
   for (const m of modes) groups.set(m.kind, [...(groups.get(m.kind) ?? []), m]);
-  return [...groups].map(([kind, modes]) => ({ kind, modes }));
+  return [...groups].map(([kind, modes]) => ({ kind, modes, aside: modes.every((m) => m.aside) }));
 }
 
 interface GameShellProps {
@@ -213,7 +223,7 @@ export function GameShell({
   const groups = modes?.some((m) => m.kind) ? byKind(modes) : undefined;
   const grid = useFitGrid(
     modes?.length ?? 0,
-    groups?.map((g) => ({ size: g.modes.length, named: !!g.kind })),
+    groups?.map((g) => ({ size: g.modes.length, named: !!g.kind, aside: g.aside })),
     // Cards that are a picture come about as wide as a screen, the shape of the picture; cards with a preview picture
     // above their name get the biggest pictures.
     modes?.some((m) => m.art) ? ART_ASPECT : modes?.some((m) => previews?.[`${m.id}.webp`]) ? PICTURE_CARDS : undefined,
@@ -432,6 +442,7 @@ export function GameShell({
               </span>
             </>
           )}
+          {m.tag && <span className="mode-tag">{m.tag}</span>}
           {m.unfinished
             ? unfinishedBadge
             : m.id === mode &&

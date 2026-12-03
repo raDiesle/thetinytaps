@@ -70,8 +70,8 @@ describe("Kleine Abenteuer's start screen stays small", () => {
   test("the catalog lists every story, level and film once, in play order, with its title", () => {
     const all = [
       ...STORIES.map((s) => ({ id: s.id, title: s.title, first: undefined, kind: "lift" })),
-      ...TRAIL_LEVELS.map((l) => ({ id: l.id, title: l.title, first: undefined, kind: "trail" })),
       ...FILMS.map((f) => ({ id: f.id, title: f.title, first: f.first, kind: "film" })),
+      ...TRAIL_LEVELS.map((l) => ({ id: l.id, title: l.title, first: undefined, kind: "trail" })),
     ];
     expect(CARDS.map((c) => ({ id: c.id, title: c.title, first: c.first, kind: c.kind as string }))).toEqual(all);
   });
