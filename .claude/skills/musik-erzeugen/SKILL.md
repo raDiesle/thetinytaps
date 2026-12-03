@@ -202,6 +202,15 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   `duration` out for a sung song, whose words set its length: by default (`duration_strict`) it cuts a song that
   runs over, which then ends abruptly without its final chord; where a length matters, send `duration_strict: false`
   so it is only a target. `audio-wait` waits for the takes.
+  A song that must last a set time does need `duration` in Max Mode, and a target above it (3 December 2026, the
+  Tidy-Up Song in six more languages): without one the takes ran 175–265 s at 136 BPM instead of 128, and with
+  `duration: 315` they ran 284–315 s but Suno shortened or skipped most 8-bar breaks, so „Geschafft!“ came at
+  254–271 s instead of about 300 – only 2 of 12 passed. Ask for the length you need plus the outro and some 10 %
+  (the song's end, not its file, is what must land), and measure every take before downloading one. At 345 s, 6 of
+  10 takes passed. A longer `duration` lengthens the file, not the singing: Russian at 345 still raced through its
+  blocks or sang block 4 twice in all of its takes, so a language that fails twice needs another way (its words, or
+  the song made block by block with Extend), not a third round of the same request. The free stream
+  (`cdn1.suno.ai/<id>.mp3`) is closed to the MCP's songs; only a download lets you hear a take.
 - `audio-extensions-create` (`id`, `continue_at` in seconds, the next `lyrics`) for the 10-minute song, then
   `audio-full-song` (free) joins it to what came before.
 - A line sung wrong: `audio-create` with the take in `reference_audio_ids` and a `description` like „In Tidy-Up Time,

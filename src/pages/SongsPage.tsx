@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MenuTop } from "@/components/MenuTop";
-import { DRAFT_LANGUAGES, lyricsOf, SONG_DRAFTS, SONG_GUIDE, type SongDraft, type SongVersion } from "@/content/songDrafts";
+import { languagesOf, lyricsOf, SONG_DRAFTS, SONG_GUIDE, type SongDraft, type SongVersion } from "@/content/songDrafts";
 import { useTitle } from "@/lib/title";
 import "@/styles/ideas.css";
 import { BackToContents, Contents, goToPlace, useHashPlace } from "./management/Contents";
@@ -61,13 +61,13 @@ function VersionBlocks({ version }: { version: SongVersion }) {
         {version.minutes} Minuten, {version.label}, {version.bpm} BPM
       </h3>
       <div className="ideas-song-languages">
-        {DRAFT_LANGUAGES.map((language) => (
+        {languagesOf(version).map((language) => (
           <div key={language.id} lang={language.id}>
             <h4>{language.label}</h4>
             <PasteBlock field="Title" text={version.names[language.id]} />
             <PasteBlock field="Style of Music" text={`${version.style}, ${language.sungIn}`} />
             <PasteBlock field="Exclude Styles" text={version.exclude} />
-            <PasteBlock field="Lyrics" text={lyricsOf(version.words[language.id], version.bpm)} />
+            <PasteBlock field="Lyrics" text={lyricsOf(version.words[language.id] ?? version.words.en, version.bpm)} />
           </div>
         ))}
       </div>
@@ -93,7 +93,7 @@ export function SongsPage() {
       </h1>
       <p className="home-subtitle">
         Entwürfe für Timer-Lieder, fertig zum Einfügen auf suno.com: das eine Aufräumlied, 5 Minuten schnell und 10 Minuten ruhiger, mit seinen Worten auf
-        Englisch und Deutsch. In Ruhe lesen, dann in einer neuen Claude-Session mit /musik-erzeugen weitermachen.
+        Englisch und Deutsch, die schnelle Fassung in allen sieben Sprachen. In Ruhe lesen, dann in einer neuen Claude-Session mit /musik-erzeugen weitermachen.
       </p>
 
       <Contents

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { IDEA_AREAS, ideaStatus } from "@/content/ideas";
-import { DRAFT_LANGUAGES, lyricsOf, SONG_DRAFTS } from "./songDrafts";
+import { DRAFT_LANGUAGES, languagesOf, lyricsOf, SONG_DRAFTS } from "./songDrafts";
 
 const IDEAS = new Set(IDEA_AREAS.flatMap((area) => area.ideas.map((idea) => idea.id)));
 
@@ -31,8 +31,9 @@ test("Exclude Styles holds 2–4 bare elements and the style negates nothing", (
 test("each version sings one block per minute, the minutes left counting down to one", () => {
   for (const { version, name } of VERSIONS) {
     expect(version.style, name).toContain(`about ${version.minutes} minutes`);
-    for (const { id } of DRAFT_LANGUAGES) {
+    for (const { id } of languagesOf(version)) {
       const words = version.words[id];
+      if (!words) continue;
       expect(words.left.length, `${name} ${id}`).toBe(version.minutes);
       expect(words.verses.length, `${name} ${id}`).toBe(version.minutes);
       const lyrics = lyricsOf(words, version.bpm);
@@ -55,7 +56,10 @@ test("the songs name no kinds of toys", () => {
   const toys =
     /\b(blocks?|bricks?|lego|cars?|trucks?|balls?|books?|teddy|teddies|dolls?|puzzles?|crayons?|bausteine?|klötze|autos?|bälle|ball|bücher|buch|kuscheltier\w*|teddys?|puppen?|puzzles?|stifte?)\b/i;
   for (const { version, name } of VERSIONS)
-    for (const { id } of DRAFT_LANGUAGES) expect(lyricsOf(version.words[id], version.bpm), `${name} ${id}`).not.toMatch(toys);
+    for (const { id } of languagesOf(version)) {
+      const words = version.words[id];
+      if (words) expect(lyricsOf(words, version.bpm), `${name} ${id}`).not.toMatch(toys);
+    }
 });
 
 // One tidying song that runs 5 or 10 minutes: the five fast, the ten calmer (user decision, 29 November 2026). Both
@@ -75,11 +79,14 @@ test("one tidying song: 5 minutes fast, 10 minutes calmer", () => {
         .replace(/[^\p{L} ]/gu, "")
         .trim(),
     );
-  for (const { id } of DRAFT_LANGUAGES) {
-    expect(plain(ten.words[id].start).slice(1, 3), id).toEqual(plain(five.words[id].start).slice(1, 3));
-    expect(ten.words[id].chorus("x")[0], id).toBe(five.words[id].chorus("x")[0]);
-    expect(plain(ten.words[id].end), id).toEqual(plain(five.words[id].end));
-    expect(ten.words[id].left.slice(-5), id).toEqual(five.words[id].left);
+  for (const { id } of languagesOf(ten)) {
+    const fast = five.words[id];
+    const calm = ten.words[id];
+    if (!fast || !calm) continue;
+    expect(plain(calm.start).slice(1, 3), id).toEqual(plain(fast.start).slice(1, 3));
+    expect(calm.chorus("x")[0], id).toBe(fast.chorus("x")[0]);
+    expect(plain(calm.end), id).toEqual(plain(fast.end));
+    expect(calm.left.slice(-5), id).toEqual(fast.left);
   }
 });
 
@@ -123,4 +130,12 @@ test("every song asks for one natural adult voice in a middle range, never a chi
 test("every song names who sings it, the tidying song a woman", () => {
   for (const song of SONG_DRAFTS) expect(["female", "male"], song.id).toContain(song.voice);
   expect(SONG_DRAFTS.find((song) => song.ideas.includes("H-119"))?.voice).toBe("female");
+});
+
+// Once a version is made in a language, its words stand here in that language (the five minutes in all seven, 3 December
+// 2026), so every song in the app has its words beside it; a version's title is there in every app language.
+test("the tidying song's five minutes are written in every app language, each version named in all of them", () => {
+  const five = SONG_DRAFTS.find((song) => song.ideas.includes("H-119"))?.versions.find((version) => version.minutes === 5);
+  expect(five && languagesOf(five).map((language) => language.id)).toEqual(DRAFT_LANGUAGES.map((language) => language.id));
+  for (const { version, name } of VERSIONS) for (const { id } of DRAFT_LANGUAGES) expect(version.names[id], `${name} ${id}`).toBeTruthy();
 });
