@@ -1139,6 +1139,13 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   and its shadow slides across the page beneath with its edge; never a quick flick, never a stiff board. A lifted page
   must not swell past the screen (keep the eye far: `perspective(320vw)`), and its keyframes run `linear` – an easing
   restarts at every keyframe, so the page would stop and start.
+  What a turn takes as its pictures stays small, or a phone short of graphics memory drops tiles and parts of the page
+  stay white while it turns (user feedback, December 2026: Kleine Abenteuer's trail turning back to the menu, on
+  Android): the game left is taken flat – its layers let go (`data-leaving` in `book.css`) and its endless animations
+  ended (`stopLoops` in `look.ts`) for that one frame – and a menu's turning page only as tall as the screen (its words
+  for search engines below cut off while the page is at its top). Never give a turning page a layer of its own or more
+  height. Such a fault shows only with little graphics memory: headless Chrome at 3× pixels with
+  `--force-gpu-mem-available-mb=112` (or 96), the turn's animations paused mid-turn and compared with a run at 1024.
   The fox and the bear family stand at the bottom of every menu's page (`BookFamilies`, in `Sky`), the foxes in the left
   corner and the bears in the right, at their full size (never shrunk), and below 1400 × 640 – on a start screen of
   picture cards on every screen – the page keeps no room

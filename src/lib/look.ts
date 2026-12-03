@@ -73,10 +73,17 @@ export function turnPageWith(direction: TurnDirection, update: () => void, pages
   const show = (on: boolean) => {
     if (on) html.dataset.turning = "";
     else delete html.dataset.turning;
+    // A page scrolled down keeps its whole height for the turn (book.css cuts it to the screen only at its top).
+    html.toggleAttribute("data-scrolled", on && window.scrollY > 0);
     for (const sheet of sheets) on ? document.body.append(sheet) : sheet.remove();
   };
   show(direction === "back");
+  // The page left is taken as one flat picture (`data-leaving` in book.css, `stopLoops`): a phone short of graphics
+  // memory left parts of a game's picture white on the page turning back to the menu (user feedback, December 2026).
+  html.dataset.leaving = "";
+  stopLoops();
   const transition = document.startViewTransition(async () => {
+    delete html.dataset.leaving;
     flushSync(update);
     show(direction === "forward");
     // The new page is taken for the turn with its pictures decoded, so none comes in while it turns.
@@ -86,9 +93,25 @@ export function turnPageWith(direction: TurnDirection, update: () => void, pages
   transition.ready.catch(() => {});
   transition.finished.finally(() => {
     for (const sheet of sheets) sheet.remove();
-    if (turn === turning) delete html.dataset.turning;
+    if (turn === turning) {
+      delete html.dataset.leaving;
+      delete html.dataset.turning;
+      delete html.dataset.scrolled;
+    }
     still();
   });
+}
+
+/**
+ * Ends the game's endless animations (rain falling, a glow breathing) on the page being left, before the turn takes its
+ * picture: running or paused, each keeps a layer of its own, and the things drawn over it get layers too. Only endless
+ * ones: they look the same on any frame, while a finished entrance holds its last frame and must stay.
+ */
+function stopLoops() {
+  for (const animation of document.getAnimations()) {
+    const target = (animation.effect as KeyframeEffect | null)?.target;
+    if (target?.closest(".play-area") && animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY) animation.cancel();
+  }
 }
 
 /**

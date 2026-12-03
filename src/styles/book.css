@@ -821,6 +821,19 @@
 }
 
 /*
+ * The game a page turns away from is taken for the turn as one flat picture (`data-leaving`, set by `turnPageWith` in
+ * look.ts only for the frame that takes it): its layers are let go, so only what is on the screen is rastered. A layer
+ * kept for a world that scrolls (Kleine Abenteuer's trail, several screens wide) is rastered far beyond the screen, and
+ * with the surfaces the turn takes on top, a phone short of graphics memory dropped tiles: parts of the game's picture
+ * turned white on the page turning back to the menu (user feedback, December 2026, Android; in headless Chrome at 3×
+ * pixels the trail lost 17 % of its picture at 112 MB of graphics memory and none with this).
+ */
+:root[data-leaving] .play-area,
+:root[data-leaving] .play-area * {
+  will-change: auto !important;
+}
+
+/*
  * The page that turns is the app (`#root`) in the state that turns, a picture of its own over the rest of the screen
  * (`turnPageWith` in look.ts), so the table stays where it is; the page beneath is the screen of the other state.
  */
@@ -828,6 +841,18 @@
   view-transition-name: turn-page;
   /* While playing everything in it is fixed and it has no height: its picture would turn as a line, unseen. */
   min-height: 100dvh;
+}
+
+/*
+ * The turning page is taken only as big as the screen: a menu's page goes on below it (its words for search engines,
+ * nearly three screens on a phone), and taken whole at 3× pixels it left a phone short of graphics memory, so whole
+ * cards stayed white on the turning page (December 2026; in headless Chrome at 3× pixels a start screen of picture
+ * cards broke below 128 MB and holds at 96 MB with this). Not while the page is scrolled (`data-scrolled`, look.ts):
+ * cut shorter, it would jump to its top for the turn.
+ */
+:root[data-turning]:not([data-scrolled]) #root {
+  max-height: 100dvh;
+  overflow: clip;
 }
 
 :root::view-transition-group(turn-page) {

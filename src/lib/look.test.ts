@@ -104,3 +104,23 @@ test("⚙️ while playing is a note just like the fullscreen one and lights up 
   // A number of times, never `infinite`: after it, nothing idles.
   expect(glow).toMatch(/\s[1-3]$/);
 });
+
+// A phone short of graphics memory dropped tiles of what the turn takes, and parts of a game's picture stayed white on
+// the page turning back to the menu (user feedback, December 2026, Kleine Abenteuer on Android): the page left is taken
+// flat, its layers let go and its endless animations ended, and a menu's page only as tall as the screen.
+test("a page turns with as little to raster as it can", () => {
+  const look = read("src/lib/look.ts");
+  const body = look.slice(look.indexOf("export function turnPageWith"), look.indexOf("function stopLoops"));
+  const start = body.indexOf("document.startViewTransition(");
+  expect(body.indexOf('html.dataset.leaving = ""')).toBeGreaterThan(-1);
+  expect(body.indexOf('html.dataset.leaving = ""')).toBeLessThan(start);
+  expect(body.indexOf("stopLoops()")).toBeLessThan(start);
+  // The new page keeps its layers: `data-leaving` goes before the change, inside the callback.
+  expect(body.indexOf("delete html.dataset.leaving")).toBeGreaterThan(start);
+  expect(look).toMatch(/function stopLoops\(\)[\s\S]*?Number\.POSITIVE_INFINITY[\s\S]*?\.cancel\(\)/);
+  expect(rule(":root[data-leaving] .play-area *")).toMatch(/will-change:\s*auto !important/);
+  const page = rule(":root[data-turning]:not([data-scrolled]) #root");
+  expect(page).toMatch(/max-height:\s*100dvh/);
+  expect(page).toMatch(/overflow:\s*clip/);
+  expect(look).toContain('toggleAttribute("data-scrolled"');
+});
