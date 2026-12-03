@@ -153,7 +153,9 @@ taken out (user request, November 2026). The pictures:
   toy landing gives a soft plop (spaced). `?sekunden=` shortens a run, silent. The built site shows a card once its
   version is sung in some language (`songMade`), and then only where that song plays – in the app language or
   English (`tidySong`, filtered in `TimerGame`), never a German song under another language's menus; the dev server
-  shows both already (user request, 3 December 2026: the five German minutes, the YouTube video's timer, in the menu). The room draws no stand-ins any more:
+  shows both already (user request, 3 December 2026: the five German minutes, the YouTube video's timer, in the menu).
+  The five minutes are sung in every app language but Russian (3 December 2026), which plays the English song until a
+  take of its own passes `tidyRoom.test.ts` (`musik/README.md` says why none did); the ten minutes in none yet. The room draws no stand-ins any more:
   a part is a painted cut-out or nothing, so a remade one keeps its file name, and a new place, toy or cover gets its
   picture with it. Painted parts lie at the bottom of their box (`object-position: 50% 100%`), the lid squashed to a
   plank's height (`object-fit: fill`, hinged at the box's back rim). „Weiter“ after it goes to the first picture of the round (`NEXT_ROUND`), never into a song.

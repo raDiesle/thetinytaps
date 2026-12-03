@@ -3,14 +3,25 @@
 // picks one before a session makes it with /musik-erzeugen (user request, 26 November 2026). Nothing here plays in the
 // app yet: once a song is chosen and made, its words go into the game in every app language like any other text.
 
-/** A language a draft is written in so far: English first, German to read and to sing. */
-export type DraftLanguage = "en" | "de";
+/**
+ * A language a song is written in: English first, German, and the other app languages once a version is made in them
+ * (sung, not translated word for word: the Tidy-Up Song's five minutes in all seven, 3 December 2026).
+ */
+export type DraftLanguage = "en" | "de" | "zh" | "hi" | "es" | "ar" | "ru";
 
-/** The languages of the drafts, in the order the page shows them. */
+/** The languages of the drafts, in the order the page shows them; `sungIn` ends Suno's „Style of Music“. */
 export const DRAFT_LANGUAGES: { id: DraftLanguage; label: string; sungIn: string }[] = [
   { id: "en", label: "English", sungIn: "sung in English" },
   { id: "de", label: "Deutsch", sungIn: "sung in German" },
+  { id: "zh", label: "中文", sungIn: "sung in Mandarin Chinese" },
+  { id: "hi", label: "हिन्दी", sungIn: "sung in Hindi" },
+  { id: "es", label: "Español", sungIn: "sung in Spanish" },
+  { id: "ar", label: "العربية", sungIn: "sung in Arabic" },
+  { id: "ru", label: "Русский", sungIn: "sung in Russian" },
 ];
+
+/** The languages a version's words are written in, in the page's order. */
+export const languagesOf = (version: SongVersion) => DRAFT_LANGUAGES.filter((language) => version.words[language.id] !== undefined);
 
 /**
  * The words of one version of a song in one language, built as the timer needs them: a start sung first, then one
@@ -48,7 +59,8 @@ export interface SongVersion {
   exclude: string;
   /** Suno's „Title“ field per language. */
   names: Record<DraftLanguage, string>;
-  words: Record<DraftLanguage, SongWords>;
+  /** Its words: English and German always, the other languages once the version is made in them. */
+  words: Record<"en" | "de", SongWords> & Partial<Record<DraftLanguage, SongWords>>;
 }
 
 /** A song drafted for the timer, in one version per length it runs. */
@@ -120,7 +132,7 @@ export const SONG_DRAFTS: SongDraft[] = [
     ideas: ["H-119", "H-135"],
     about:
       "Das eine Aufräumlied des Timers, in zwei Fassungen: 5 Minuten schnell – das Kind räumt um die Wette mit dem Lied („Wir sind schneller!“), ohne dass jemand schimpft oder drängt – und 10 Minuten ruhig, Stück für Stück, mit einmal tief Atmen in der Mitte. Anfang, Refrain-Anfang und Schluss sind in beiden gleich, damit es ein Lied bleibt. Es singt von Sachen und ihrem Platz, nie von bestimmten Spielsachen, und folgt dem Aufräumen: umschauen, tragen, in Ecken gucken, der Boden kommt hervor, fast geschafft, fünf bis eins, geschafft.",
-    names: { en: "Tidy-Up Time", de: "Aufräumzeit" },
+    names: { en: "Tidy-Up Time", de: "Aufräumzeit", zh: "收拾时间", hi: "सफ़ाई का समय", es: "¡A recoger!", ar: "وقت الترتيب", ru: "Время уборки" },
     voice: "female",
     versions: [
       {
@@ -131,7 +143,15 @@ export const SONG_DRAFTS: SongDraft[] = [
         style:
           "upbeat children's sing-along, 128 BPM, steady driving beat, C major, one warm natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child, ukulele, glockenspiel, marimba, hand claps, toy piano, bouncy bass, playful like a fun race, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a sung count from five to one and a big happy final chord, about 5 minutes",
         exclude: "choir, child vocals, auto-tune, tempo changes",
-        names: { en: "Tidy-Up Time (5 minutes)", de: "Aufräumzeit (5 Minuten)" },
+        names: {
+          en: "Tidy-Up Time (5 minutes)",
+          de: "Aufräumzeit (5 Minuten)",
+          zh: "收拾时间（5分钟）",
+          hi: "सफ़ाई का समय (5 मिनट)",
+          es: "¡A recoger! (5 minutos)",
+          ar: "وقت الترتيب (5 دقائق)",
+          ru: "Время уборки (5 минут)",
+        },
         words: {
           en: {
             start: ["Tidy-up time! Tidy-up time!", "What's on the floor? Let's see!", "Everything has a place to go –", "ready, steady – go!"],
@@ -176,6 +196,76 @@ export const SONG_DRAFTS: SongDraft[] = [
             countdown: "Fünf, vier, drei, zwei, eins –",
             end: ["Geschafft! Geschafft! Wir sind so weit,", "alles daheim – vorbei die Aufräumzeit!"],
           },
+          zh: {
+            start: ["收拾时间到！收拾时间到！", "地上有什么？看一看！", "每样东西都有家，", "预备——开始啦！"],
+            chorus: (left) => ["捡起来，放回家，", "小手快快，嘀嗒嗒！", `${left}啦，`, "我们比钟还快呀！"],
+            left: ["还有五分钟", "还有四分钟", "还有三分钟", "还有两分钟", "还有一分钟"],
+            verses: [
+              ["这里一个，那里一个，", "地毯上，椅子旁，", "每样东西捡起来，", "快快送它回家乡。"],
+              ["大的小的，软的圆的，", "从地上捡起来！", "搬呀搬，一二三，", "小手多么快！"],
+              ["看看角落，看看下面，", "床底下，踮踮脚！", "还有东西没找到？", "送它回家别忘掉！"],
+              ["看，地板露出来，", "你我玩耍有地方！", "跳跳跳，往前走，", "搬呀搬，不停留！"],
+              ["差不多啦，再一点，", "最后的东西捡一捡，", "小手快，屋子亮堂堂，", "东西都回原地方！"],
+            ],
+            countdown: "五，四，三，二，一——",
+            end: ["完成啦！完成啦！收拾好啦！", "东西都回家——真好玩呀！"],
+          },
+          hi: {
+            start: ["सफ़ाई का समय! सफ़ाई का समय!", "नीचे क्या पड़ा है? चलो देखें!", "हर चीज़ का अपना ठिकाना –", "एक, दो, तीन – चलो शुरू करें!"],
+            chorus: (left) => ["उठाओ और रख दो वहाँ,", "नन्हे हाथ, फटाफट, हाँ!", `घड़ी कहे: ${left} –`, "चलो घड़ी से तेज़ चलें!"],
+            left: ["पाँच मिनट बाकी", "चार मिनट बाकी", "तीन मिनट बाकी", "दो मिनट बाकी", "एक मिनट बाकी"],
+            verses: [
+              ["एक चीज़ यहाँ, एक चीज़ वहाँ,", "दरी पे, कुर्सी के पास जहाँ,", "जो भी चीज़ उठाएँ हम,", "झटपट घर पहुँचाएँ हम!"],
+              ["बड़ी चीज़ें, छोटी चीज़ें,", "नरम-नरम और गोल-गोल,", "उठाओ सब, एक, दो, तीन,", "हाथ चलें जैसे मशीन!"],
+              ["कोनों में झाँको, नीचे देखो,", "पलंग के नीचे, पंजों पे देखो!", "कुछ रह गया क्या ढूँढने को?", "घर ले चलो, मत छोड़ो उसको!"],
+              ["देखो, फ़र्श नज़र आया,", "सबके लिए जगह लाया!", "चलते रहो, कूदो, हॉप, हॉप,", "आगे बढ़ो, नहीं है स्टॉप!"],
+              ["बस थोड़ा सा और बचा,", "आख़िरी सामान उठा लो ज़रा,", "हाथ तेज़, कमरा चमकता,", "हर चीज़ का घर अब सजता!"],
+            ],
+            countdown: "पाँच, चार, तीन, दो, एक –",
+            end: ["हो गया! हो गया! सफ़ाई पूरी हो गई!", "हर चीज़ घर पहुँची – कितनी मज़ेदार रही!"],
+          },
+          es: {
+            start: ["¡A recoger! ¡A recoger!", "¿Qué hay por el suelo? ¡A ver!", "Cada cosa tiene su lugar,", "¡a la una, a las dos, a las tres!"],
+            chorus: (left) => ["Recoger y a guardar,", "manitas rápidas, ¡zas, zas, zas!", `${left} en el reloj,`, "¡le ganamos al tic-tac!"],
+            left: ["Quedan cinco minutos", "Quedan cuatro minutos", "Quedan tres minutos", "Quedan dos minutos", "Queda un minuto"],
+            verses: [
+              ["Una cosa aquí, otra allá,", "junto a la silla y más allá,", "cada cosa que encontramos", "a su casa la llevamos."],
+              ["Cosas grandes, cosas chiquitas,", "cosas blandas y redonditas,", "llevamos una, dos y tres,", "¡mira qué rápido es!"],
+              ["Busca en rincones, busca abajo,", "bajo la cama, paso a paso.", "¿Queda algo por encontrar?", "¡Llévalo a su lugar!"],
+              ["Mira, el suelo ya se ve,", "hay más sitio, ¡olé, olé!", "Hop, hop, hop, sin parar,", "¡seguimos a guardar!"],
+              ["Ya casi, casi, un poco más,", "lo último del suelo, ¡zas!", "Cada cosa en su lugar,", "¡qué bonito va a quedar!"],
+            ],
+            countdown: "Cinco, cuatro, tres, dos, uno…",
+            end: ["¡Lo logramos, lo logramos, todo está en su lugar!", "Todo en casa – ¡qué bonito fue recoger!"],
+          },
+          ar: {
+            start: ["وقت الترتيب! وقت الترتيب!", "ماذا على الأرض؟ هيّا نرى!", "لكلِّ شيءٍ مكانٌ قريب،", "واحد، اثنان، ثلاثة – هيّا بنا!"],
+            chorus: (left) => ["نرفع الأشياء ونعيدها،", "أيدينا سريعة، تك تك تك!", `${left} في الساعة،`, "نحن أسرع من التك تك!"],
+            left: ["بقيت خمس دقائق", "بقيت أربع دقائق", "بقيت ثلاث دقائق", "بقيت دقيقتان", "بقيت دقيقة واحدة"],
+            verses: [
+              ["شيءٌ هنا وشيءٌ هناك،", "على السجادة وقرب الشبّاك،", "كلُّ شيءٍ نلتقطه سريعًا", "يعود إلى بيته جميعًا!"],
+              ["أشياء كبيرة وصغيرة،", "ناعمة ومستديرة،", "هيّا نحمل: واحد، اثنان، ثلاثة،", "أيدينا سريعة ونشيطة!"],
+              ["هيّا ننظر في الزوايا،", "تحت السرير وفي الخبايا،", "هل بقي شيءٌ لم نجده؟", "هيّا نعيده إلى بيته!"],
+              ["ها هي الأرض تظهر الآن،", "صار لنا واسع المكان،", "هيّا نكمل، هوب هوب هوب،", "نحمل ونمشي بلا تعب!"],
+              ["اقتربنا، بقي قليل،", "نرفع آخر شيءٍ جميل،", "الغرفة تلمع والأيدي سريعة،", "كلُّ شيءٍ في مكانه، يا لها من روعة!"],
+            ],
+            countdown: "خمسة، أربعة، ثلاثة، اثنان، واحد –",
+            end: ["نجحنا! نجحنا! انتهى الترتيب!", "كلُّ شيءٍ في بيته – يا له من وقتٍ عجيب!"],
+          },
+          ru: {
+            start: ["Убираем! Убираем!", "Что на полу? Поглядим!", "Всем вещам – своё местечко,", "раз, два, три – бежим!"],
+            chorus: (left) => ["Подними и положи,", "ручки, ручки, поспеши!", `${left} на часах –`, "мы быстрей, чем тик-так!"],
+            left: ["Ещё пять минут", "Ещё четыре минуты", "Ещё три минуты", "Ещё две минуты", "Ещё одна минута"],
+            verses: [
+              ["Здесь одна и там одна,", "у ковра и у окна,", "каждую мы поднимаем", "и домой их провожаем!"],
+              ["Что большое, что малое,", "мягкое и круглое –", "раз, два, три – несём, несём,", "всё на место отнесём!"],
+              ["Заглянем в каждый уголок,", "под кровать и на порог!", "Что ещё осталось там?", "Отнесём по местам!"],
+              ["Пол уже видать, гляди,", "места больше впереди!", "Прыг да скок, не стоим,", "дальше, дальше мы спешим!"],
+              ["Почти всё, ещё чуть-чуть,", "с пола последнее – и в путь!", "Ручки быстрые, светло,", "всё на месте, как должно!"],
+            ],
+            countdown: "Пять, четыре, три, два, один –",
+            end: ["Получилось! Получилось! Всё на месте у нас!", "Всё вернулось домой – как весело сейчас!"],
+          },
         },
       },
       {
@@ -186,7 +276,15 @@ export const SONG_DRAFTS: SongDraft[] = [
         style:
           "gentle children's song, 96 BPM, calm steady pulse, F major, one soft warm natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child, fingerpicked acoustic guitar, marimba, soft glockenspiel, light shaker, cozy and reassuring, clear simple words, every chorus and verse block about one minute, short instrumental breaks, same tempo all the way, ends with a soft count from five to one and a warm final chord, about 10 minutes",
         exclude: "choir, child vocals, auto-tune, tempo changes",
-        names: { en: "Tidy-Up Time (10 minutes)", de: "Aufräumzeit (10 Minuten)" },
+        names: {
+          en: "Tidy-Up Time (10 minutes)",
+          de: "Aufräumzeit (10 Minuten)",
+          zh: "收拾时间（10分钟）",
+          hi: "सफ़ाई का समय (10 मिनट)",
+          es: "¡A recoger! (10 minutos)",
+          ar: "وقت الترتيب (10 دقائق)",
+          ru: "Время уборки (10 минут)",
+        },
         words: {
           en: {
             start: ["Tidy-up time, it's tidy-up time,", "what's on the floor? Let's see.", "Everything has a place to go –", "come and tidy up with me."],
@@ -329,7 +427,7 @@ export const SONG_GUIDE: GuideSection[] = [
       "Die 10 Minuten sind ruhiger (96 BPM, Gitarre, Marimba): Stück für Stück, ohne Eile, in der Mitte einmal tief atmen. Anfang, die ersten zwei Zeilen des Refrains und der Schluss sind in beiden Fassungen gleich, damit das Kind es als ein Lied kennt.",
       "Ein allgemeines Countdown-Lied ohne Aufgabe gibt es nicht: Ein Timer-Lied gehört immer zu dem, was das Kind tut (Entscheidung des Nutzers, 26. November 2026, H-134 verworfen; Recherche „youtube-timer-themen“).",
       "Das Aufräumlied ist allgemein (Wunsch des Nutzers, 26. November 2026): Niemand weiß, was im Kinderzimmer liegt, also singt es von Sachen, Dingen und ihrem Platz, nie von Bausteinen, Autos oder Kuscheltieren.",
-      "Die Texte stehen erst auf Englisch (die erste Sprache für Neues) und Deutsch. Sobald das Lied gemacht wird, schreibt die Session die anderen fünf Sprachen dazu – singbar nachgedichtet, nicht wörtlich übersetzt.",
+      "Die Texte stehen erst auf Englisch (die erste Sprache für Neues) und Deutsch. Sobald eine Fassung gemacht wird, schreibt die Session die anderen fünf Sprachen dazu – singbar nachgedichtet, nicht wörtlich übersetzt: die schnelle Fassung steht seit 3. Dezember 2026 in allen sieben Sprachen, die ruhige bekommt sie, wenn sie gemacht wird.",
     ],
   },
 ];

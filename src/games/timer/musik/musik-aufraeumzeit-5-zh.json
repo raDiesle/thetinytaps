@@ -1,0 +1,12 @@
+{
+  "blocks": [
+    { "chorus": 23.3, "verse": 38.2, "break": 66.5 },
+    { "chorus": 82.9, "verse": 97.7, "break": 125.7 },
+    { "chorus": 142.0, "verse": 156.8, "break": 184.6 },
+    { "chorus": 193.5, "verse": 208.2, "break": 235.2 },
+    { "chorus": 237.4, "verse": 251.9, "break": 279.4 }
+  ],
+  "countdown": 281.0,
+  "done": 288.2,
+  "lufs": -15.6
+}
