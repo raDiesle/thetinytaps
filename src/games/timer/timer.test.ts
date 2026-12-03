@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { SCENARIOS } from "../../../tools/perfScenarios";
 import { APP_LANGUAGES, firstLanguage, pick } from "@/lib/language";
-import { isSong, nextPicture, PICTURES, TIMED_PICTURES } from "./content";
+import { isSong, isTurns, nextPicture, PICTURES, TIMED_PICTURES } from "./content";
 import { APPLE_FLOOR, appleRadius, BEE, BEES, CART, CART_MIDDLE, CROWN, HEAP_R, HEAP_ROWS, heapSlot, treeApples } from "./apples";
 import { BAR, CLOCK, CLOCK_FLOOR, clockText, DIGITS } from "./clock";
 import {
@@ -133,14 +133,35 @@ describe("Timer", () => {
       // The older pictures are named German first, a new one (Tidy Up) English first.
       expect(pick(p.name, firstLanguage(p.name)).trim()).not.toBe("");
     }
-    // The order the user asked for (November 2026; Wecker and Apfelbaum, then Apfelbaum and Kerze swapped and Up to the
-    // Moon brought to the start of the second row of five, 25 November 2026): Rote Scheibe, Sanduhr, Apfelbaum, Wecker,
-    // Blume, Up to the Moon (Lift to the Top since 26 November 2026), Pizza, Kerze, Tidy Up, and Abwechseln, the Kugelbahn (H-117) and the Rennstrecke last, in a group of their
-    // own. Tennis (H-71) and the Wippe (H-109) stood there and were taken out (user requests, 21 and 25 November 2026).
-    // The Tidy-Up Song's two cards come first, in a group of their own (H-119, 30 November 2026), while the red disc
-    // stays the picture a first visit has marked.
-    expect(PICTURES.slice(0, 2).map((p) => p.id)).toEqual(["tidysong5", "tidysong10"]);
-    expect(PICTURES.slice(2, 11).map((p) => p.id)).toEqual(["disc", "sand", "apple", "clock", "flower", "jump", "pizza", "candle", "tidy"]);
+    // Sorts like Kleine Abenteuer's (user request, 3 December 2026): the Tidy-Up Song first – the YouTube video's timer
+    // – with the toy crane in „Tidying Up“, then „Classic“, „Nature“ and „Games“, each keeping the order the user chose
+    // before (November 2026, last changed 25 November 2026); the ways of taking turns last, a column at the right.
+    // Tennis (H-71) and the Wippe (H-109) stood there and were taken out (user requests, 21 and 25 November 2026).
+    expect(PICTURES.map((p) => p.id)).toEqual([
+      "tidysong5",
+      "tidysong10",
+      "tidy",
+      "disc",
+      "sand",
+      "clock",
+      "pizza",
+      "candle",
+      "apple",
+      "flower",
+      "caterpillar",
+      "sunset",
+      "jump",
+      "blocks",
+      "tunnel",
+      "jar",
+      "swap",
+      "marblerun",
+      "race",
+    ]);
+    // Every timed picture has its sort, the ways of taking turns none, and each sort's cards stand together.
+    const groups = PICTURES.map((p) => p.group ?? "turns");
+    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(["tidy", "classic", "nature", "games", "turns"]);
+    for (const p of PICTURES) expect(p.group === undefined).toBe(isTurns(p.id));
     expect(PICTURES.slice(-3).map((p) => p.id)).toEqual(["swap", "marblerun", "race"]);
     expect(PICTURES.map((p) => p.id as string)).not.toContain("tennis");
     expect(PICTURES.map((p) => p.id as string)).not.toContain("seesaw");

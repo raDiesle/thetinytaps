@@ -9,7 +9,8 @@ import { JAR_NAME } from "./jarNames";
 import { MARBLE_NAME } from "./marbleNames";
 import { RACE_NAME } from "./raceNames";
 import { TIDY_NAME } from "./tidyNames";
-import { TIDY_SONG_MADE } from "./tidySongFiles";
+import { songMade } from "./tidySongFiles";
+import type { TimerGroup } from "./groupNames";
 import { TIDY_SONG5_NAME, TIDY_SONG10_NAME } from "./tidySongNames";
 
 /** The game's name, on its start screen, its spine on the shelf and in the browser tab. */
@@ -40,59 +41,80 @@ export const tomorrowAt = (at: string): Localized => ({
   ru: `До завтра, ${at}`,
 });
 
-/** The pictures in their order on the start screen; „Weiter“ at the end goes on with the next, after the last the first. */
 /**
- * The Tidy-Up Song's two cards, first on the start screen in a group of their own (H-119): shown to players only once
- * its song is sung in English at least (its room is painted, `tidyRoom.test.ts`); the dev server shows them already.
+ * The Tidy-Up Song's two cards, first on the start screen (H-119; user request, 3 December 2026: the YouTube video's
+ * timer first in the menu). A version stands for players once its song is sung in some language
+ * (`songMade`) – the menu then shows it only where that song plays, in the app language or English (`TimerGame`); the
+ * dev server shows both already.
  */
-export const SONG_PICTURES: { id: SongPicture; emoji: string; name: Texts }[] =
-  !PROD || TIDY_SONG_MADE
-    ? [
-        { id: "tidysong5", emoji: "🎶", name: TIDY_SONG5_NAME },
-        { id: "tidysong10", emoji: "🌙", name: TIDY_SONG10_NAME },
-      ]
-    : [];
+export const SONG_PICTURES: { id: SongPicture; emoji: string; name: Texts; group: TimerGroup }[] = [
+  { id: "tidysong5" as const, emoji: "🎶", name: TIDY_SONG5_NAME, group: "tidy" as const },
+  { id: "tidysong10" as const, emoji: "🌙", name: TIDY_SONG10_NAME, group: "tidy" as const },
+].filter((p) => !PROD || songMade(p.id === "tidysong5" ? 5 : 10));
 
-export const PICTURES: { id: TimerPicture; emoji: string; name: Texts }[] = [
+/**
+ * The pictures in their order on the start screen; „Weiter“ at the end goes on with the next, after the last the first.
+ * Each timed picture belongs to a sort (`group`, `TIMER_GROUPS`; user request, 3 December 2026: „Kategorien wie bei
+ * Kleine Abenteuer, z. B. klassisch, aufräumen, spiele“), named once on its area: Tidying Up, Classic, Nature, Games;
+ * the ways of taking turns have none of these and stand as a column at the right (`TimerGame`).
+ */
+export const PICTURES: { id: TimerPicture; emoji: string; name: Texts; group?: TimerGroup }[] = [
   ...SONG_PICTURES,
-  // The order the user asked for (November 2026, last changed 25 November 2026): the red disc Kitas know first, then the
-  // hourglass, the apple tree, the alarm clock (H-70), the flower, Lift to the Top, the pizza, the candle, Tidy Up and
-  // the rest; „Abwechseln“ last, in a group of its own on the start screen (`TimerGame`).
+  // Tidy Up (H-118): a toy crane puts the toys into the box, best at five minutes; written English first, translated on 22 November 2026.
+  { id: "tidy", emoji: "🧸", name: TIDY_NAME, group: "tidy" },
+  // Within each sort the order the user chose before (November 2026, last changed 25 November 2026): the red disc Kitas
+  // know first, then the hourglass, the alarm clock (H-70), the pizza and the candle.
   {
     id: "disc",
     emoji: "🔴",
     name: { de: "Rote Scheibe", en: "Red Disc", zh: "红色圆盘", hi: "लाल चक्र", es: "Disco rojo", ar: "القرص الأحمر", ru: "Красный круг" },
+    group: "classic",
   },
   {
     id: "sand",
     emoji: "⏳",
     name: { de: "Sanduhr", en: "Hourglass", zh: "沙漏", hi: "रेत घड़ी", es: "Reloj de arena", ar: "الساعة الرملية", ru: "Песочные часы" },
+    group: "classic",
   },
-  { id: "apple", emoji: "🍎", name: { de: "Apfelbaum", en: "Apple Tree", zh: "苹果树", hi: "सेब का पेड़", es: "Manzano", ar: "شجرة التفاح", ru: "Яблоня" } },
-  { id: "clock", emoji: "⏰", name: { de: "Wecker", en: "Alarm Clock", zh: "闹钟", hi: "अलार्म घड़ी", es: "Despertador", ar: "المنبّه", ru: "Будильник" } },
-  { id: "flower", emoji: "🌸", name: { de: "Blume", en: "Flower", zh: "小花", hi: "फूल", es: "Flor", ar: "الزهرة", ru: "Цветок" } },
-  // Lift to the Top (H-127, id `jump`: „Up to the Moon“ until 26 November 2026; sixth, so it starts the second row of five most screens show, user request, 25 November 2026): one tower with a big glass lift riding up, its red dot-matrix display counting the floors up to a hundred, never more than one a second, and the top floor's door opening at the end (its flag taken out, 27 November 2026).
-  { id: "jump", emoji: "🛗", name: LIFT_NAME },
-  { id: "pizza", emoji: "🍕", name: { de: "Pizza", en: "Pizza", zh: "披萨", hi: "पिज़्ज़ा", es: "Pizza", ar: "البيتزا", ru: "Пицца" } },
-  { id: "candle", emoji: "🕯️", name: { de: "Kerze", en: "Candle", zh: "蜡烛", hi: "मोमबत्ती", es: "Vela", ar: "الشمعة", ru: "Свеча" } },
-  // Tidy Up (H-118): a toy crane puts the toys into the box, best at five minutes; written English first, translated on 22 November 2026.
-  { id: "tidy", emoji: "🧸", name: TIDY_NAME },
-  // Five Boxes (H-120) stood here and was taken out again (user request, 25 November 2026).
-  // The block house (H-125, 22 November 2026), the first timer like a game played by itself: blocks hop out of a jumble into a house.
-  { id: "blocks", emoji: "🧱", name: BLOCKS_NAME },
-  // The treasure tunnel (H-126, 22 November 2026), the second like a block world played by itself: a tunnel dug block by block to a chest.
-  { id: "tunnel", emoji: "⛏️", name: TUNNEL_NAME },
-  // „Zug zum Bahnhof“ stood here and was taken out (user request, 25 November 2026).
-  { id: "caterpillar", emoji: "🐛", name: { de: "Raupe", en: "Caterpillar", zh: "毛毛虫", hi: "इल्ली", es: "Oruga", ar: "اليرقة", ru: "Гусеница" } },
+  {
+    id: "clock",
+    emoji: "⏰",
+    name: { de: "Wecker", en: "Alarm Clock", zh: "闹钟", hi: "अलार्म घड़ी", es: "Despertador", ar: "المنبّه", ru: "Будильник" },
+    group: "classic",
+  },
+  { id: "pizza", emoji: "🍕", name: { de: "Pizza", en: "Pizza", zh: "披萨", hi: "पिज़्ज़ा", es: "Pizza", ar: "البيتزا", ru: "Пицца" }, group: "classic" },
+  { id: "candle", emoji: "🕯️", name: { de: "Kerze", en: "Candle", zh: "蜡烛", hi: "मोमबत्ती", es: "Vela", ar: "الشمعة", ru: "Свеча" }, group: "classic" },
+  {
+    id: "apple",
+    emoji: "🍎",
+    name: { de: "Apfelbaum", en: "Apple Tree", zh: "苹果树", hi: "सेब का पेड़", es: "Manzano", ar: "شجرة التفاح", ru: "Яблоня" },
+    group: "nature",
+  },
+  { id: "flower", emoji: "🌸", name: { de: "Blume", en: "Flower", zh: "小花", hi: "फूल", es: "Flor", ar: "الزهرة", ru: "Цветок" }, group: "nature" },
+  {
+    id: "caterpillar",
+    emoji: "🐛",
+    name: { de: "Raupe", en: "Caterpillar", zh: "毛毛虫", hi: "इल्ली", es: "Oruga", ar: "اليرقة", ru: "Гусеница" },
+    group: "nature",
+  },
   {
     id: "sunset",
     emoji: "🌅",
     // Renamed from „Sonnenuntergang“ when the picture turned into a sunrise (November 2026); its id stays, so a kept choice
     // still finds it. The old translations meant a sunset and were dropped; translated anew on 10 November 2026.
     name: { de: "Sonnenaufgang", en: "Sunrise", zh: "日出", hi: "सूर्योदय", es: "Amanecer", ar: "شروق الشمس", ru: "Восход" },
+    group: "nature",
   },
+  // Lift to the Top (H-127, id `jump`: „Up to the Moon“ until 26 November 2026): one tower with a big glass lift riding up, its red dot-matrix display counting the floors up to a hundred, never more than one a second, and the top floor's door opening at the end (its flag taken out, 27 November 2026).
+  { id: "jump", emoji: "🛗", name: LIFT_NAME, group: "games" },
+  // Five Boxes (H-120) stood here and was taken out again (user request, 25 November 2026).
+  // The block house (H-125, 22 November 2026), the first timer like a game played by itself: blocks hop out of a jumble into a house.
+  { id: "blocks", emoji: "🧱", name: BLOCKS_NAME, group: "games" },
+  // The treasure tunnel (H-126, 22 November 2026), the second like a block world played by itself: a tunnel dug block by block to a chest.
+  { id: "tunnel", emoji: "⛏️", name: TUNNEL_NAME, group: "games" },
+  // „Zug zum Bahnhof“ stood here and was taken out (user request, 25 November 2026).
   // Marble Jar (H-149, 24 November 2026): marbles bounce down a pegboard like Kettenreaktion's and fill a glass jar.
-  { id: "jar", emoji: "🫙", name: JAR_NAME },
+  { id: "jar", emoji: "🫙", name: JAR_NAME, group: "games" },
   { id: "swap", emoji: "🔁", name: SWAP_NAME },
   // Tennis (H-71) and the Wippe (H-109) stood here and were taken out again (user requests, 21 and 25 November 2026).
   // The Kugelbahn (H-117 with H-115, 24 November 2026): two to four children, a marble rolling into the next one's cup.

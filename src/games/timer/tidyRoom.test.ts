@@ -2,8 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { hasPainted, PAINTED_PARTS, PLACE_IDS } from "./tidyPainted";
 import { PLACES, ROOM_TOY, roomPlan } from "./tidyRoom";
 import { FLOOR_BLOCK, plannedTimeline, REST_BLOCK, SONG_BLOCKS, type SongVersion } from "./tidySong";
-import { MEASURED_SONGS } from "./tidySongFiles";
-import { TIDY_SONG_GROUP, TIDY_SONG_LINES, TIDY_SONG5_NAME, TIDY_SONG10_NAME } from "./tidySongNames";
+import { MEASURED_SONGS, songMade, tidySong } from "./tidySongFiles";
+import { songLength } from "./groupNames";
+import { TIDY_SONG_LINES, TIDY_SONG5_NAME, TIDY_SONG10_NAME } from "./tidySongNames";
 import { APP_LANGUAGES } from "@/lib/language";
 
 // The Tidy-Up Song (H-119 with H-135): a children's room tidied place by place along the song „Aufräumzeit“.
@@ -11,6 +12,17 @@ import { APP_LANGUAGES } from "@/lib/language";
 const VERSIONS: SongVersion[] = [5, 10];
 
 describe("Tidy-Up Song", () => {
+  // User request, 3 December 2026: the YouTube video's timer, the five German minutes, stands in the menu for players
+  // too, labelled with its length – where its song plays (the app language or English), never under another language.
+  test("a version is shown to players once its song is sung somewhere, labelled with its minutes", () => {
+    expect(songMade(5)).toBe(true);
+    expect(songMade(10)).toBe(Object.keys(MEASURED_SONGS).some((f) => f.startsWith("musik-aufraeumzeit-10-")));
+    expect(tidySong(5, "de")).not.toBeNull();
+    // A language with neither its own song nor the English one plays none.
+    if (!tidySong(5, "en")) expect(tidySong(5, "ru")).toBeNull();
+    for (const minutes of [5, 10]) for (const l of APP_LANGUAGES) expect(songLength(minutes)[l]).toContain(String(minutes));
+  });
+
   test("each place's toys land in its own blocks, one after the other, all before the count from five", () => {
     for (const version of VERSIONS) {
       const total = version * 60_000;
@@ -123,7 +135,7 @@ describe("Tidy-Up Song", () => {
   });
 
   test("its names and lines are there in every app language", () => {
-    for (const text of [TIDY_SONG_GROUP, TIDY_SONG5_NAME, TIDY_SONG10_NAME, TIDY_SONG_LINES.start, TIDY_SONG_LINES.end])
+    for (const text of [TIDY_SONG5_NAME, TIDY_SONG10_NAME, TIDY_SONG_LINES.start, TIDY_SONG_LINES.end])
       for (const language of APP_LANGUAGES) expect(text[language], `${text.en} ${language}`).toBeTruthy();
   });
 });

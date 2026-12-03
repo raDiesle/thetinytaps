@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { GameShell } from "@/components/GameShell";
 import { Choice } from "@/components/SettingControls";
+import { PROD } from "@/lib/buildInfo";
 import { useGameSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
 import { TimerCardArt } from "./cardArt";
 import { isSong, isTurns, PICTURES, songVersion, SWAP_NOTE, TIMER_TITLE } from "./content";
 import { TURNS_GROUP } from "./playersNames";
 import { loadTidySong } from "./tidySong";
-import { TIDY_SONG_GROUP } from "./tidySongNames";
+import { songLength, TIMER_GROUPS } from "./groupNames";
+import { tidySong } from "./tidySongFiles";
 import { OwnTimeSheet } from "./OwnTimeSheet";
 import { DEFAULT_TIMER_SETTINGS, TIMER_SECONDS, TIMER_SETTINGS_KEY, type TimerPicture } from "./settings";
 import { lengthWords, type OwnTime } from "./time";
@@ -29,26 +31,32 @@ export function TimerGame() {
   const t = useT();
   const language = useAppLanguage().id;
   const [settings, update] = useGameSettings(TIMER_SETTINGS_KEY, DEFAULT_TIMER_SETTINGS);
+  // The built site shows a version of the Tidy-Up Song only where its song plays, in the app language or English – never
+  // a German song under another language's menus; the dev server shows both, the song missing planned evenly.
+  const shown = PICTURES.filter((p) => !PROD || !isSong(p.id) || tidySong(songVersion(p.id), language) !== null);
   const [sheet, setSheet] = useState(false);
   const [length, setLength] = useState(visitLength);
   const choose = (next: typeof visitLength) => {
     visitLength = next;
     setLength(next);
   };
-  // Each card is its picture as it looks at the end, with no words on it (user request, November 2026); its name, and
-  // for „Abwechseln“ the line saying it goes on and on, are only read out and its tooltip. „Abwechseln“ is a category
-  // of its own, named on its frame after all the pictures, which share a frame with no name (user request, November 2026);
-  // the Tidy-Up Song's two cards are one too, „Aufräumlied“, at the very front (H-119).
-  const modes = PICTURES.map((p) => ({
+  // Each card is its picture halfway through, with no words on it (user request, November 2026); its name, and for the
+  // ways of taking turns the line saying they go on and on, are only read out and its tooltip. The timed pictures stand
+  // in sorts named on their areas, like Kleine Abenteuer's (`TIMER_GROUPS`, user request, 3 December 2026), the Tidy-Up
+  // Song first with its length on a label, since it runs as long as its song; „Abwechseln (bis 4)“ stands as one column
+  // at the very right (`aside`, same request).
+  const modes = shown.map((p) => ({
     id: p.id,
     emoji: p.emoji,
     title: t(p.name),
     note: isTurns(p.id) ? t(SWAP_NOTE) : undefined,
-    kind: isSong(p.id) ? t(TIDY_SONG_GROUP) : isTurns(p.id) ? t(TURNS_GROUP) : undefined,
+    kind: p.group ? t(TIMER_GROUPS[p.group]) : t(TURNS_GROUP),
+    aside: isTurns(p.id) ? (true as const) : undefined,
+    tag: isSong(p.id) ? t(songLength(songVersion(p.id))) : undefined,
     art: <TimerCardArt picture={p.id} kids={settings.kids} players={settings.players} />,
   }));
   // A picture kept from before may since have been taken out („Eimer“, „Kuchen“): then the first one is marked.
-  const picture = PICTURES.some((p) => p.id === settings.picture) ? settings.picture : DEFAULT_TIMER_SETTINGS.picture;
+  const picture = shown.some((p) => p.id === settings.picture) ? settings.picture : DEFAULT_TIMER_SETTINGS.picture;
   const seconds = TIMER_SECONDS.includes(length.seconds as (typeof TIMER_SECONDS)[number]) ? length.seconds : DEFAULT_TIMER_SETTINGS.seconds;
   const own = settings.own;
   const useOwn = length.useOwn && own !== null;

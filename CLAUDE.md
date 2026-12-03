@@ -727,7 +727,11 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   cards on a shared area (`GameShell`, `flowGroups` in `useFitGrid`), never as a tag on every card. The cards run on
   left to right, row by row, from sort to sort: a sort starts right where the one before it ends, in the same row, its
   area one piece per row it touches – never a rectangle of whole rows of its own, which left half a row empty beside
-  a short sort (user feedback, 1 December 2026, from Kleine Abenteuer: „Laufen“ goes on beside „Aufzug“). Each sort's
+  a short sort (user feedback, 1 December 2026, from Kleine Abenteuer: „Laufen“ goes on beside „Aufzug“). A last sort
+  marked `GameMode.aside` stands apart instead, as one column at the menu's right edge, its cards one under the other,
+  the others running on left of it (the Timer's ways of taking turns, user request, 3 December 2026); and what a
+  grown-up must know about a card before tapping it (the Tidy-Up Song's „5 minutes“) lies on its picture as
+  `GameMode.tag`, a small paper slip in the bottom left corner, clear of the „zuletzt“ marker. Each sort's
   area has a colour of its own and its name a darker shade of it (`--group-bg`, `--group-ink` in `start-screen.css`);
   a sort's pieces in rows one under the other are one area, bridged over the gap where they share columns (`joins`),
   never pieces with a strip of page between them, while two sorts' areas always keep such a strip (the pad less than

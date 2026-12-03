@@ -24,18 +24,18 @@ The start screen's cards are the pictures themselves as they look halfway throug
 request, November 2026; the middle rather than the end, user feedback, November 2026; `TimerCardArt` in `cardArt.tsx`,
 `GameMode.art`): the very drawing of a run (`SceneParts`), cut as for 5 minutes and started half of it ago, every
 animation in it put at that moment and then stopped (`holdAt`, `.tm-card-art.tm-still`), so the menu stands still. The cards come as wide as
-the picture (`ART_ASPECT`). Names are only read out and their tooltip. They stand in the order the user chose (November
-2026, `PICTURES`; last changed 25 November 2026): Rote Scheibe, Sanduhr, Apfelbaum, Wecker, Blume, Lift to the Top (sixth, so it starts the second row where five cards stand in a row, as at 1280×800, 1440×900 and on a tablet), Pizza, Kerze, then Tidy Up, Block House, Treasure Tunnel and the others, the Marble Jar last, on one
-frame with no name; after all of them Abwechseln is a category of its own, named on its frame „Abwechseln (bis 4)“
-(`TURNS_GROUP` in `playersNames.ts`, `GameMode.kind`; user request, 25 November 2026: the menu says that up to four
-children can play): its children's cushions, the lamps and the hourglass, then the Kugelbahn and the Rennstrecke, each
-card with as many children as set and their names or photos, and that they run on without end is said in their tooltip (`SWAP_NOTE`). Where there is
-
-room, its frame stands beside the pictures' rather than in a row of its own below (`packGroups`' `reserve`), so all
-cards still fit on one screen (with the Marble Jar's sixteenth picture and the Rennstrecke, the fourth way of taking
-turns, on a tablet and a 1280×800 screen only in eight columns of about 100 px, the group of turns in a line of its own
-below, which a picture card may take: `MIN_PICTURE_WIDTH` in `src/lib/fitGrid.ts`; on a phone on its side the menu
-scrolls, as it did before). The row of lengths stands in the menu's head (`levelInHead`), on a phone on its side
+the picture (`ART_ASPECT`). Names are only read out and their tooltip. They stand in sorts like Kleine Abenteuer's, each named once on its
+coloured area (`GameMode.kind`, `TIMER_GROUPS` in `groupNames.ts`, each picture's `group` in `PICTURES`; user request,
+3 December 2026: „Kategorien wie bei Kleine Abenteuer, z. B. klassisch, aufräumen, spiele“): „Aufräumen“ first – the
+Tidy-Up Song, the YouTube video's timer, then Tidy Up –, „Klassisch“ (Rote Scheibe, Sanduhr, Wecker, Pizza, Kerze),
+„Natur“ (Apfelbaum, Blume, Raupe, Sonnenaufgang) and „Spiele“ (Lift to the Top, Block House, Treasure Tunnel, Marble
+Jar), running on from sort to sort (`flowGroups`), each keeping the order the user chose before. „Abwechseln (bis 4)“
+(`TURNS_GROUP` in `playersNames.ts`; the menu says that up to four children can play, user request, 25 November 2026)
+always stands as one column at the very right, its cards one under the other from the top (`GameMode.aside`, `CardGroup.aside`
+in `fitGrid.ts`; same request: „die Abwechseln-Timer immer ganz rechts in vertikaler Linie“): its children's cushions,
+the lamps and the hourglass, then the Kugelbahn and the Rennstrecke, each card with as many children as set and their
+names or photos, and that they run on without end is said in their tooltip (`SWAP_NOTE`). At 1280×800 and on a tablet
+all cards fit on one screen in five columns; on a phone on its side the menu scrolls, as it did before. The row of lengths stands in the menu's head (`levelInHead`), on a phone on its side
 beside the corner: under the head it left the cards too little room there, and the Abwechseln group fell below the
 screen (November 2026; `timer.test.ts` checks). The Ameisenstraße (H-68) was
 taken out (user request, November 2026). The pictures:
@@ -114,9 +114,10 @@ taken out (user request, November 2026). The pictures:
   front from an hour on). The digits are the time left, so it shows no note in the corner and has no „Zeit im Bild“
   behind ⚙️. Under them a row of `CLOCK_BLOCKS` light blocks goes out one by one from the right, so a child who can't
   read digits sees the time go too. A tap presses the snooze bar with a click; at the end it beeps and rings on its feet.
-- **The Tidy-Up Song** 🎶 🌙 (`tidyRoom.tsx`, `tidySong.ts`, H-119 with H-135, 30 November 2026): two cards in a group of
-  their own at the very front, „Aufräumlied“ (`TIDY_SONG_GROUP`, the cards first in `PICTURES`, `SONG_PICTURES`, while a
-  first visit still has the red disc marked), quick (5 minutes) and calm (10 minutes). They run as long as the song
+- **The Tidy-Up Song** 🎶 🌙 (`tidyRoom.tsx`, `tidySong.ts`, H-119 with H-135, 30 November 2026): two cards at the very
+  front of the sort „Aufräumen“ (the cards first in `PICTURES`, `SONG_PICTURES`, while a first visit still has the red
+  disc marked), quick (5 minutes) and calm (10 minutes), each with its length on a label on its picture's bottom left
+  (`GameMode.tag`, `songLength`; user request, 3 December 2026: it runs as long as its song, whatever the row says). They run as long as the song
   „Aufräumzeit“ (Suno, words on /management/lieder/), never the row's length: one block a minute (chorus singing the
   minutes left, verse – in the quick version the chorus again –, instrumental break), then the count from five to one
   and „Geschafft!“. A song runs _about_ five or ten minutes, and its blocks about a minute each: a take is chosen by
@@ -149,8 +150,10 @@ taken out (user request, November 2026). The pictures:
   the finger lands on the card (`prepare`) and the run waits for it (`SongStart`, the paw track, `waitForTidySong`), so
   it is never switched in mid-run; it plays with Musik off, pauses and goes on with the run (`useTidySong`), and while it
   sings nothing is said or played over it (no lines, no soon bell, no rising notes, no cheer or tune at the end). Each
-  toy landing gives a soft plop (spaced). `?sekunden=` shortens a run, silent. The built site shows neither card until
-  the English song (`TIDY_SONG_MADE`) is there; the dev server shows them already. The room draws no stand-ins any more:
+  toy landing gives a soft plop (spaced). `?sekunden=` shortens a run, silent. The built site shows a card once its
+  version is sung in some language (`songMade`), and then only where that song plays – in the app language or
+  English (`tidySong`, filtered in `TimerGame`), never a German song under another language's menus; the dev server
+  shows both already (user request, 3 December 2026: the five German minutes, the YouTube video's timer, in the menu). The room draws no stand-ins any more:
   a part is a painted cut-out or nothing, so a remade one keeps its file name, and a new place, toy or cover gets its
   picture with it. Painted parts lie at the bottom of their box (`object-position: 50% 100%`), the lid squashed to a
   plank's height (`object-fit: fill`, hinged at the box's back rim). „Weiter“ after it goes to the first picture of the round (`NEXT_ROUND`), never into a song.
@@ -521,10 +524,10 @@ and the shared `Layer`, `Draw`, `LeftGlow`), `timer.css`, `content.ts`
   all four places within x 245–1340 (a tablet's 4:3 cut, where three children's first cushion was cut off) and fair (`timer.test.ts` checks the cushions), and the menu's group says „(bis 4)“.
 - **One drawing for one thing**: a thing two pictures show (the hourglass) is one component both use, never copied and
   drawn again with its own sizes (user request, November 2026; `timer.test.ts` checks the hourglass).
-- **The cards' order is the user's** (November 2026, last changed 25 November 2026: Rote Scheibe, Sanduhr, Apfelbaum,
-  Wecker, Blume, Lift to the Top, Pizza, Kerze, then Tidy Up, Block House, Treasure Tunnel, the Raupe and Sonnenaufgang,
-  then the Marble Jar; Abwechseln, Kugelbahn and Rennstrecke last): keep it when adding a picture (a new one goes after these, before Abwechseln, unless the
-  user says otherwise), and add it to the perf scenarios' list in `tools/perfScenarios.ts`, which taps each card by its
+- **The cards' order is the user's** (sorts since 3 December 2026: Aufräumen – Tidy-Up Song, Tidy Up –, Klassisch –
+  Rote Scheibe, Sanduhr, Wecker, Pizza, Kerze –, Natur – Apfelbaum, Blume, Raupe, Sonnenaufgang –, Spiele – Lift to the
+  Top, Block House, Treasure Tunnel, Marble Jar –; Abwechseln, Kugelbahn and Rennstrecke as the column at the right):
+  a new picture joins the sort it belongs to, at its end (`group`; a new sort only when the user asks), and add it to the perf scenarios' list in `tools/perfScenarios.ts`, which taps each card by its
   name (`timer.test.ts` checks the order). Abwechseln is another thing to do than the pictures that run until the time
   is up – taking turns without end – so it stands in a group of its own after them (`GameMode.kind`, user request,
   November 2026), its tooltip says so (`SWAP_NOTE`) and „Weiter“ never leads into it (`TIMED_PICTURES`, `nextPicture`).

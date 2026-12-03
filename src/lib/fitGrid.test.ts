@@ -43,6 +43,33 @@ describe("flowGroups", () => {
     expect(labelRows).toEqual([false, false, true]);
   });
 
+  // User request, 3 December 2026, from the Timer: its ways of taking turns always stand at the very right, one under the other.
+  test("a last group that is aside takes the last column from the top, the others run on left of it", () => {
+    const groups = [...named(3, 5, 4, 4), { size: 3, named: true, aside: true }];
+    const { segments, rows, labelRows } = flowGroups(groups, 6);
+    const aside = segments.filter((s) => s.group === 4);
+    expect(aside).toEqual([
+      { group: 4, row: 0, column: 5, width: 1, first: true },
+      { group: 4, row: 1, column: 5, width: 1, first: false },
+      { group: 4, row: 2, column: 5, width: 1, first: false },
+    ]);
+    // Sixteen cards in the five columns left of it: four rows, and no other card reaches the last column.
+    expect(rows).toBe(4);
+    for (const s of segments.filter((s) => s.group < 4)) expect(s.column + s.width).toBeLessThanOrEqual(5);
+    expect(labelRows[0]).toBe(true);
+    // Its pieces join into one column.
+    expect(joins(aside[1], segments)).toEqual({ above: aside[0], below: aside[2] });
+    // Taller than the others, it sets the rows; with one column it runs on after them.
+    expect(flowGroups([...named(2), { size: 5, named: true, aside: true }], 3).rows).toBe(5);
+    expect(flowGroups([...named(2), { size: 3, named: true, aside: true }], 1).segments.at(-1)).toEqual({
+      group: 1,
+      row: 4,
+      column: 0,
+      width: 1,
+      first: false,
+    });
+  });
+
   test("every card has exactly one cell, in order", () => {
     for (const sizes of [[3, 8, 1], [1, 1, 1, 1, 1], [7], [2, 5, 2, 1], [10, 1], [10, 2, 1], [3, 9, 8]])
       for (let columns = 1; columns <= 8; columns++) {

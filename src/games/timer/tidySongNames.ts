@@ -5,17 +5,6 @@ import type { EnglishFirst } from "@/lib/language";
 // language in the same commit; its texts stand here on their own, so the language table (`languageStatus.ts`) can name
 // them as a part of their own.
 
-/** The group of its two cards at the very front of the start screen (H-119), named on its frame like „Abwechseln“. */
-export const TIDY_SONG_GROUP: EnglishFirst = {
-  en: "Tidy-Up Song",
-  de: "Aufräumlied",
-  zh: "收拾歌",
-  hi: "सफ़ाई का गाना",
-  es: "Canción de recoger",
-  ar: "أغنية الترتيب",
-  ru: "Песенка уборки",
-};
-
 /** The quick five minutes' name, read out and as the card's tooltip. */
 export const TIDY_SONG5_NAME: EnglishFirst = {
   en: "Tidy-Up Song, quick (5 minutes)",
