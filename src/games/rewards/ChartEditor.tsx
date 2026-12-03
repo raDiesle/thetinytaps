@@ -72,6 +72,7 @@ import {
   SLOT_BY_ID,
   TASKS,
   TEMPLATES,
+  type Theme,
   THEMES,
 } from "./catalog";
 import {
@@ -127,7 +128,8 @@ import {
   withSteps,
 } from "./plan";
 import { BIG_DAY, PLAN_SCREEN, PlanSheet, useStepLabel } from "./PlanSheet";
-import { groundsOffered, groundThumb } from "./SheetGround";
+import { groundsOffered, groundThumb, isDrawn } from "./SheetGround";
+import { DrawnGroundPic } from "./drawnGround";
 
 /** A chart while it is made or changed: a board or a plan. */
 export type Draft = { type: "board"; board: Board } | { type: "plan"; plan: Plan };
@@ -827,7 +829,7 @@ export function ChartEditor({
                   title={`${t(GROUND)}: ${t(ground.label)}`}
                   onClick={() => onChange(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
                 >
-                  <GroundPic id={ground.id} emoji={ground.emoji} />
+                  <GroundPic id={ground.id} emoji={ground.emoji} theme={THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]} />
                 </button>
               ))}
             </span>
@@ -1196,8 +1198,9 @@ function FramePic({ id }: { id: SheetFrame }) {
   );
 }
 
-/** A ground's small picture: its cut once made, else a small sheet with its emoji (plain for none). */
-function GroundPic({ id, emoji }: { id: SheetGround; emoji: string }) {
+/** A ground's small picture: a corner of a drawn one, a painted one's cut once made, else a small sheet with its emoji (plain for none). */
+function GroundPic({ id, emoji, theme }: { id: SheetGround; emoji: string; theme: Theme }) {
+  if (isDrawn(id)) return <DrawnGroundPic ground={id} theme={theme} />;
   const thumb = groundThumb(id);
   if (thumb) return <img className="rw-frame-pic rw-ground-pic" src={thumb} alt="" loading="lazy" decoding="async" />;
   return (

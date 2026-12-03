@@ -206,7 +206,7 @@ export function PlanSheet({
       className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${groundClass(plan.ground)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
       style={style}
     >
-      <SheetGround ground={plan.ground} />
+      <SheetGround ground={plan.ground} theme={theme} />
       {look.print && look.color && <SheetStrip theme={theme} />}
       <header className={head.className} style={head.style}>
         {corner && photo}

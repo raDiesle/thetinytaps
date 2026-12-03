@@ -10,7 +10,6 @@ import {
   posterPx,
   posterBackdrop,
   posterSize,
-  seasonalDecor,
 } from "./poster";
 
 const plan = (view: string, parts: number, cards: number) => ({ kind: "plan" as const, view, parts, cards });
@@ -107,15 +106,6 @@ describe("sharpness before ordering (T-37)", () => {
   });
 });
 
-describe("decoration by the season (T-40)", () => {
-  test("Easter in spring, leaves in autumn, Advent in December, vines the rest of the year", () => {
-    expect(seasonalDecor(3)).toBe("easter");
-    expect(seasonalDecor(9)).toBe("autumn");
-    expect(seasonalDecor(11)).toBe("advent");
-    expect(seasonalDecor(6)).toBe("vines");
-  });
-});
-
 describe("the painted ground behind a poster", () => {
   const made =
     (...names: string[]) =>
@@ -127,6 +117,8 @@ describe("the painted ground behind a poster", () => {
     expect(posterBackdrop("meer", "soft", false, made("poster-meer", "poster-meer-bild"))).toBe("poster-meer");
     expect(posterBackdrop("meer", "scene", false, made("poster-meer"))).toBe("poster-meer");
     expect(posterBackdrop("meer", undefined, false, made())).toBeUndefined();
+    // „Weiß“: no painted margin at all, whatever is made.
+    expect(posterBackdrop("meer", "white", false, made("poster-meer", "poster-meer-bild"))).toBeUndefined();
   });
 
   test("a lying poster takes the lying picture where it is painted, else the standing one", () => {

@@ -279,7 +279,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Gebaut (25. November 2026): unter „🖨️ Drucken“ von Tafel und Plan zwei große Bildknöpfe, „🖼️ Alles fest auf einem Bild“ (nichts zu schneiden, A4 oder Fotoposter) und „✂️ Karten zum Ausschneiden“ (Klett, die Karten wandern), je mit einem Satz (`PrintWayChoice`, `PrintOptions.way`, `PlanPrintOptions.way`). Fest heißt: keine Sticker- und Kartenseiten, kein Fotoabzug der Karten, beim Plan kein „Jetzt“-Feld; ein Plan mit Pfeil kennt nur den festen Weg, einer mit „Jetzt“-Feld nur die Karten. Bewusst anders als gedacht: kein eigener Schritt am Ende von „＋ Neu“ – der Assistent ist das Blatt selbst (ChartEditor), und die Wahl gehört dahin, wo gedruckt wird; der Druck-Stempel des Assistenten nennt das Fotoposter.",
+        "Gebaut (25. November 2026): unter „🖨️ Drucken“ von Tafel und Plan zwei große Bildknöpfe, „🖼️ Alles fest auf einem Bild“ (nichts zu schneiden, A4 oder Fotoposter) und „✂️ Karten zum Ausschneiden“ (Klett, die Karten wandern), je mit einem Satz (`PrintWayChoice`, `PrintOptions.way`, `PlanPrintOptions.way`). Fest heißt: keine Sticker- und Kartenseiten, kein Fotoabzug der Karten, beim Plan kein „Jetzt“-Feld; ein Plan mit Pfeil kennt nur den festen Weg, einer mit „Jetzt“-Feld nur die Karten. Bewusst anders als gedacht: kein eigener Schritt am Ende von „＋ Neu“ – der Assistent ist das Blatt selbst (ChartEditor), und die Wahl gehört dahin, wo gedruckt wird; der Druck-Stempel des Assistenten nennt das Fotoposter. Seit 3. Dezember 2026 ist die Wahl Schritt 2 des Druck-Assistenten unter „Bearbeiten & Drucken“ („🧩 Fest oder austauschbar?“: Auswahlkarten mit Bild, Vor- und Nachteilen und der Vorschau daneben, `WayStep` in `PrintSteps.tsx`) und gilt für jede Ansicht außer dem Countdown – Karten zum Tauschen sind nicht nur für „Karte wandert“ gut, sondern auch, um den Tag zu ändern oder zu ergänzen. Pfeil oder Jetzt-Feld wird im selben Schritt gewählt.",
     },
     {
       id: "T-32",
@@ -301,7 +301,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "L",
       done: true,
       partial:
-        "Gebaut (25. November 2026): eine Schmuck-Ebene um dasselbe Blatt (`posterDecor.tsx`): Rahmen aus Ranken, Wimpeln oder Wolken, die Überschrift auf einem Band, die Blätter mit weichem Schatten, Bilder wie aufgeklebt und eine feine Papierstruktur; bis die gemalten Hintergründe je Farbthema da sind (fünf Bilder `poster-<thema>` in der Bilder-Warteschlange), trägt ein weicher Verlauf des Themas. „Ohne (wie auf A4)“ bleibt wählbar. Bewusst weggelassen: Tapsi und die Fuchs- und Bärenkinder am Rand – Maskottchen nur, wo sie etwas tun, nie als Schmuck (CLAUDE.md). Die Kartenbilder (768 px) reichen bei 30 × 40 für gut 270 dpi; wo ein Bild zu klein wird, warnt T-37.",
+        "Gebaut (25. November 2026): eine Schmuck-Ebene um dasselbe Blatt (`posterDecor.tsx`): Rahmen aus Ranken, Wimpeln oder Wolken, die Überschrift auf einem Band, die Blätter mit weichem Schatten, Bilder wie aufgeklebt und eine feine Papierstruktur; bis die gemalten Hintergründe je Farbthema da sind (fünf Bilder `poster-<thema>` in der Bilder-Warteschlange), trägt ein weicher Verlauf des Themas. „Ohne (wie auf A4)“ bleibt wählbar. Bewusst weggelassen: Tapsi und die Fuchs- und Bärenkinder am Rand – Maskottchen nur, wo sie etwas tun, nie als Schmuck (CLAUDE.md). Die Kartenbilder (768 px) reichen bei 30 × 40 für gut 270 dpi; wo ein Bild zu klein wird, warnt T-37. Seit 3. Dezember 2026 gibt es keine Schmuck-Ebene mehr: Ranken, Wimpel und Wolken sind Hintergründe in „Stil“ → „Hintergrund“ (`drawnGround.tsx`), die das Blatt am Bildschirm, auf A4 und auf dem Poster gleich zeigt; Band und Schatten gingen, das Poster ist das Blatt selbst.",
     },
     {
       id: "T-34",
@@ -356,7 +356,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "S",
       done: true,
       partial:
-        "Gebaut (25. November 2026): neben den Formaten ein gezeichnetes Kinderzimmer (Tür, Bett, ein Kind von etwa 90 cm nach „Junge / Mädchen“) mit dem Poster in echter Größe an der Wand; ein anderes Format ändert seine Größe dort.",
+        "Gebaut (25. November 2026): neben den Formaten ein gezeichnetes Kinderzimmer (Tür, Bett, ein Kind von etwa 90 cm nach „Junge / Mädchen“) mit dem Poster in echter Größe an der Wand; ein anderes Format ändert seine Größe dort. Seit 3. Dezember 2026 nur noch ein Gegenstand des Alltags als Maßstab: eine Tür von 2 m, daneben das Blatt in echter Größe (`DoorScale`), beim Poster und im Druck-Assistenten auch für A4 („A4 (21 × 29,7 cm) neben einer Tür (2 m)“); das Zimmer mit Bett und Kind ging.",
     },
     {
       id: "T-39",
@@ -378,7 +378,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Gebaut (25. November 2026): zu den Rahmen fürs ganze Jahr Ostern, Geburtstag, Herbst und Advent (Lichterkette, Schnee); voreingestellt ist der Rahmen der Jahreszeit (`seasonalDecor`: Ostern im März und April, Herbst von September bis November, Advent im Dezember, sonst Ranken).",
+        "Gebaut (25. November 2026): zu den Rahmen fürs ganze Jahr Ostern, Geburtstag, Herbst und Advent (Lichterkette, Schnee); voreingestellt ist der Rahmen der Jahreszeit (`seasonalDecor`: Ostern im März und April, Herbst von September bis November, Advent im Dezember, sonst Ranken). Seit 3. Dezember 2026 sind Ostern, Geburtstag, Herbst und Advent Hintergründe in „Stil“ (`drawnGround.tsx`), von Hand gewählt wie jeder Hintergrund; der Rahmen der Jahreszeit von selbst (`seasonalDecor`) ging mit dem Poster-Schmuck.",
     },
     {
       id: "T-41",

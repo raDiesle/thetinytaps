@@ -1,4 +1,4 @@
-import type { EnglishFirst, Localized } from "@/lib/language";
+import type { EnglishFirst, Localized, Texts } from "@/lib/language";
 import { RITUALS } from "./rituals";
 
 // What grown-ups pick from when they make a board: tasks, rewards, the mark that
@@ -459,10 +459,16 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
  * is more than its cards): a picture-book border of motifs round the sheet's edges, the middle light where the cards
  * lie (`SheetGround.tsx`, pictures `bilder/grund-<id>.webp` and `-hoch`). Missing: `"none"`.
  */
-export type SheetGround = "none" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars";
+export type SheetGround = "none" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | DrawnGround;
+
+/**
+ * The grounds drawn in code rather than painted (`drawnGround.tsx`): the photo poster's former „Schmuck“ (T-33, T-40),
+ * moved into „Hintergrund“ (user request, 3 December 2026), so they lie on screen, A4 and poster alike.
+ */
+export type DrawnGround = "vines" | "pennants" | "clouds" | "easter" | "birthday" | "autumn" | "advent";
 
 /** The grounds in the order „Stil“ offers them, each with its emoji (the dev server's stand-in until its picture is made). */
-export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirst }[] = [
+export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirst; drawn?: true }[] = [
   { id: "none", emoji: "⬜", label: { en: "Plain", de: "Schlicht", zh: "素色", hi: "सादा", es: "Liso", ar: "سادة", ru: "Без фона" } },
   { id: "meadow", emoji: "🌼", label: { en: "Meadow", de: "Blumenwiese", zh: "花草地", hi: "फूलों का मैदान", es: "Prado", ar: "مرج", ru: "Луг" } },
   { id: "sea", emoji: "🐚", label: { en: "Seaside", de: "Am Meer", zh: "海边", hi: "समुद्र किनारा", es: "Playa", ar: "البحر", ru: "Море" } },
@@ -474,6 +480,18 @@ export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirs
     emoji: "⭐",
     label: { en: "Starry night", de: "Sternennacht", zh: "星空", hi: "तारों भरी रात", es: "Estrellas", ar: "ليلة النجوم", ru: "Звёзды" },
   },
+  { id: "vines", emoji: "🌿", drawn: true, label: { en: "Vines", de: "Ranken", zh: "藤蔓", hi: "बेलें", es: "Enredaderas", ar: "أغصان", ru: "Вьюнок" } },
+  { id: "pennants", emoji: "🎏", drawn: true, label: { en: "Pennants", de: "Wimpel", zh: "彩旗", hi: "झंडियाँ", es: "Banderines", ar: "رايات", ru: "Флажки" } },
+  { id: "clouds", emoji: "☁️", drawn: true, label: { en: "Clouds", de: "Wolken", zh: "云朵", hi: "बादल", es: "Nubes", ar: "غيوم", ru: "Облака" } },
+  { id: "easter", emoji: "🥚", drawn: true, label: { en: "Easter", de: "Ostern", zh: "复活节", hi: "ईस्टर", es: "Pascua", ar: "عيد الفصح", ru: "Пасха" } },
+  {
+    id: "birthday",
+    emoji: "🎂",
+    drawn: true,
+    label: { en: "Birthday", de: "Geburtstag", zh: "生日", hi: "जन्मदिन", es: "Cumpleaños", ar: "عيد ميلاد", ru: "День рождения" },
+  },
+  { id: "autumn", emoji: "🍂", drawn: true, label: { en: "Autumn", de: "Herbst", zh: "秋天", hi: "पतझड़", es: "Otoño", ar: "الخريف", ru: "Осень" } },
+  { id: "advent", emoji: "🎄", drawn: true, label: { en: "Advent", de: "Advent", zh: "圣诞季", hi: "क्रिसमस", es: "Adviento", ar: "الميلاد", ru: "Рождество" } },
 ];
 
 /** The class of a sheet's frame: nothing for the default line, so older charts and prints stay as they were. */
@@ -978,80 +996,64 @@ export const NIGHT_LOOKS: NightLook[] = [
 export const nightLookOf = (id: string | undefined, figure: "boy" | "girl"): NightLook =>
   NIGHT_LOOKS.find((look) => look.id === id) ?? NIGHT_LOOKS[figure === "girl" ? 0 : 1];
 
-/** How the child follows a Jetzt – Dann plan (`Plan.nowField`), chosen beside its picture on the wizard's first step. */
+/**
+ * What shows the card that is up on a Jetzt – Dann plan (`Plan.nowField`): an arrow (or a clothes peg) moving over cards
+ * that stay, or the card itself moving into a „Jetzt“ field. Chosen in the print wizard's step „Fest oder austauschbar?“
+ * (user request, 3 December 2026: swappable cards are a choice of their own, the arrow goes with both ways).
+ */
 export interface NowWay {
   /** The card to do moves into a „Jetzt“ field, rather than a marker moving over cards that stay. */
   field: boolean;
   emoji: string;
-  label: Localized;
-  /** What it costs to print, in a few words inside its button in the wizard (`🖨️` or `✂️` before it). */
-  print: Localized;
-  /** What it means for the paper at home, in a line or two for grown-ups (under Bearbeiten). */
-  note: Localized;
+  label: Texts;
+  /** What it means at home, in a line for grown-ups under its button. */
+  note: Texts;
 }
 
-/** The marker first: one printed sheet and something to move is far less work than cards to cut out and move. */
+/** The arrow first: it works with cards fixed on the sheet and with cards to swap alike. */
 export const NOW_WAYS: NowWay[] = [
   {
     field: false,
     emoji: "⬆️",
     label: {
-      de: "Pfeil wandert",
-      en: "Arrow moves",
-      zh: "箭头移动",
-      hi: "तीर आगे बढ़ता है",
-      es: "Se mueve la flecha",
-      ar: "السهم يتحرّك",
-      ru: "Двигается стрелка",
-    },
-    print: {
-      de: "Nur eine Seite drucken",
-      en: "Print just one page",
-      zh: "只打印一页",
-      hi: "सिर्फ़ एक पेज प्रिंट करें",
-      es: "Imprimir solo una página",
-      ar: "طباعة صفحة واحدة فقط",
-      ru: "Печать одной страницы",
+      en: "An arrow shows what’s up",
+      de: "Ein Pfeil zeigt, was dran ist",
+      zh: "箭头指出现在做什么",
+      hi: "तीर बताता है कि अभी क्या है",
+      es: "Una flecha señala lo que toca",
+      ar: "سهم يُظهر ما حان دوره",
+      ru: "Стрелка показывает, что сейчас",
     },
     note: {
-      de: "Alle Karten stehen fest auf einem Blatt. Ein Pfeil aus Pappe, eine Wäscheklammer oder ein bunter Klebezettel zeigt, was gerade dran ist – Ihr Kind schiebt ihn weiter. Nichts zum Ausschneiden.",
-      en: "All cards stay fixed on one sheet. A cardboard arrow, a clothes peg or a bright sticky note shows what’s next – your child moves it along. Nothing to cut out.",
-      zh: "所有卡片都固定在一张纸上。用纸板箭头、晾衣夹或彩色便利贴指出现在该做什么——孩子自己把它往前移。不用剪任何东西。",
-      hi: "सारे कार्ड एक ही पन्ने पर टिके रहते हैं। गत्ते का तीर, कपड़े की चिमटी या रंगीन चिपकने वाली पर्ची दिखाती है कि अभी क्या करना है – बच्चे उसे आगे खिसकाते हैं। कुछ भी काटना नहीं है।",
-      es: "Todas las tarjetas quedan fijas en una hoja. Una flecha de cartón, una pinza de la ropa o una nota adhesiva de color muestra lo que toca ahora, y su peque la va moviendo. No hay nada que recortar.",
-      ar: "تبقى كل البطاقات ثابتة على ورقة واحدة. سهم من الكرتون أو ملقط غسيل أو ورقة لاصقة ملونة يُظهر ما حان دوره – ويحرّكه طفلكم إلى الأمام. لا شيء للقص.",
-      ru: "Все карточки закреплены на одном листе. Стрелка из картона, прищепка или яркий стикер показывает, что сейчас, – ребёнок передвигает её дальше. Ничего не нужно вырезать.",
+      en: "The cards stay in their place. A paper arrow (printed to cut out) or a clothes peg points at the card that’s up – your child moves it along.",
+      de: "Die Karten bleiben an ihrem Platz. Ein Papierpfeil (wird zum Ausschneiden mitgedruckt) oder eine Wäscheklammer zeigt auf die Karte, die dran ist – Ihr Kind schiebt ihn weiter.",
+      zh: "卡片留在原位。一个纸箭头（会一起打印出来供剪下）或一个晾衣夹指着现在要做的卡片——孩子自己把它往前移。",
+      hi: "कार्ड अपनी जगह पर रहते हैं। कागज़ का तीर (काटने के लिए साथ में छपता है) या कपड़े की चिमटी उस कार्ड को दिखाती है जिसकी बारी है – बच्चा उसे आगे खिसकाता है।",
+      es: "Las tarjetas se quedan en su sitio. Una flecha de papel (se imprime para recortar) o una pinza de la ropa señala la tarjeta que toca, y su peque la va moviendo.",
+      ar: "تبقى البطاقات في مكانها. سهم من الورق (يُطبع معها للقص) أو ملقط غسيل يشير إلى البطاقة التي حان دورها – ويحرّكه طفلكم إلى الأمام.",
+      ru: "Карточки остаются на месте. Бумажная стрелка (печатается для вырезания) или прищепка показывает текущую карточку – ребёнок передвигает её дальше.",
     },
   },
   {
     field: true,
     emoji: "🃏",
     label: {
-      de: "Karte wandert",
-      en: "Card moves",
-      zh: "卡片移动",
-      hi: "कार्ड आगे बढ़ता है",
-      es: "Se mueve la tarjeta",
-      ar: "البطاقة تتحرّك",
-      ru: "Двигается карточка",
-    },
-    print: {
-      de: "Karten auch drucken und ausschneiden",
-      en: "Also print and cut out cards",
-      zh: "另外打印并剪下卡片",
-      hi: "कार्ड भी प्रिंट करके काटें",
-      es: "Imprimir y recortar también las tarjetas",
-      ar: "طباعة البطاقات وقصّها أيضًا",
-      ru: "Ещё напечатать и вырезать карточки",
+      en: "The card goes into a “Now” field",
+      de: "Die Karte kommt ins Jetzt-Feld",
+      zh: "卡片放进“现在”格",
+      hi: "कार्ड “अभी” वाले खाने में जाता है",
+      es: "La tarjeta va al recuadro «Ahora»",
+      ar: "توضع البطاقة في خانة «الآن»",
+      ru: "Карточка идёт в поле «Сейчас»",
     },
     note: {
-      de: "Mehr Bastelarbeit: Die Karten werden extra gedruckt, ausgeschnitten und mit Klett aufgeklebt. Die Karte, die dran ist, kommt ins Jetzt-Feld, fertige in eine Tasche – dafür hat Ihr Kind sie selbst in der Hand.",
-      en: "More crafting: the cards are printed separately, cut out and stuck on with Velcro. The card that’s up goes into the Now field, finished ones into a pocket – and your child holds them in their own hands.",
-      zh: "手工更多：卡片要另外打印、剪下，再用魔术贴贴上。轮到的卡片放进“现在”格，做完的放进袋子里——这样孩子能亲手拿着它们。",
-      hi: "ज़्यादा कारीगरी: कार्ड अलग से प्रिंट होते हैं, काटे जाते हैं और वेल्क्रो से चिपकाए जाते हैं। जिस कार्ड की बारी है वह “अभी” वाले खाने में जाता है, पूरे हुए एक जेब में – इसके बदले कार्ड बच्चे के अपने हाथ में होते हैं।",
-      es: "Más manualidades: las tarjetas se imprimen aparte, se recortan y se pegan con velcro. La tarjeta que toca va al recuadro «Ahora», y las hechas, a una bolsita; a cambio, su peque las tiene en la mano.",
-      ar: "عمل يدوي أكثر: تُطبع البطاقات منفصلة وتُقص وتُثبَّت بالفيلكرو. البطاقة التي حان دورها توضع في خانة «الآن»، والمنجزة في جيب – وفي المقابل يمسكها طفلكم بيده.",
-      ru: "Больше рукоделия: карточки печатаются отдельно, вырезаются и крепятся на липучки. Текущая карточка идёт в поле «Сейчас», выполненные – в кармашек; зато ребёнок держит их в руках сам.",
+      en: "The sheet has empty frames. The card that’s up goes into the big Now field, finished ones into a pocket – your child holds every card in their own hands.",
+      de: "Das Blatt hat leere Felder. Die Karte, die dran ist, kommt ins große Jetzt-Feld, fertige in eine Tasche – Ihr Kind hat jede Karte selbst in der Hand.",
+      zh: "纸上是空格子。现在要做的卡片放进大的“现在”格，做完的放进袋子里——每张卡片孩子都能亲手拿着。",
+      hi: "पन्ने पर खाली खाने होते हैं। जिस कार्ड की बारी है वह बड़े “अभी” वाले खाने में जाता है, पूरे हुए एक जेब में – हर कार्ड बच्चे के अपने हाथ में होता है।",
+      es: "La hoja tiene recuadros vacíos. La tarjeta que toca va al recuadro grande «Ahora», y las hechas, a una bolsita: su peque tiene cada tarjeta en la mano.",
+      ar: "في الورقة خانات فارغة. البطاقة التي حان دورها توضع في خانة «الآن» الكبيرة، والمنجزة في جيب – فيمسك طفلكم كل بطاقة بيده.",
+      ru: "На листе пустые поля. Текущая карточка идёт в большое поле «Сейчас», выполненные – в кармашек: ребёнок держит каждую карточку в руках сам.",
     },
   },
 ];

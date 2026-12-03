@@ -72,7 +72,8 @@ import {
   dayNamesIn,
   isWeekend,
 } from "./catalog";
-import { PAGE_MODES } from "./pageParts";
+import { PAGE_WORLDS } from "./pageParts";
+import { makeSteps } from "./PrintSteps";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -745,25 +746,31 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   });
 
   test("a chart is deleted on its tab, never the one open in the editor", () => {
-    expect(page.match(/!\(designing && shown\) && \(?\s*<TabDelete/g)?.length).toBe(2);
+    expect(page.match(/!\(shownStep === "edit" && shown\) && \(?\s*<TabDelete/g)?.length).toBe(2);
     expect(page).not.toContain("onRemove=");
   });
 
-  // Three modes on one switch (user request, 2 December 2026, replacing the two actions): „Am Bildschirm“, „Bearbeiten“
-  // and „Drucken“, each its emoji over its name, never an arrow in a button.
-  test("the page has three modes, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch", () => {
+  // Two worlds on one switch (user request, 3 December 2026, replacing the three modes): „Am Bildschirm“ to use the
+  // chart, „Bearbeiten & Drucken“ to make it – the editor, then the print wizard step by step.
+  test("the page has two worlds, „Am Bildschirm“ and „Bearbeiten & Drucken“, and making goes step by step", () => {
     const parts = readFileSync(new URL("./pageParts.tsx", import.meta.url), "utf8");
-    expect(PAGE_MODES.map((m) => m.id)).toEqual(["screen", "edit", "print"]);
+    expect(PAGE_WORLDS.map((w) => w.id)).toEqual(["use", "make"]);
+    expect(PAGE_WORLDS[1].label.de).toBe("Bearbeiten & Drucken");
     expect(parts).toContain('export const DESIGN: Localized = { de: "Bearbeiten"');
-    expect(page).toContain("<ModeSwitch");
+    expect(page).toContain("<WorldSwitch");
+    expect(page).toContain("<StepBar");
     expect(page).not.toMatch(/de: "Gestalten"/);
-    for (const m of PAGE_MODES) expect(Object.keys(m.label).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
+    for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
+    expect(makeSteps(true)).toEqual(["edit", "way", "medium", "print"]);
+    expect(makeSteps(false)).toEqual(["edit", "medium", "print"]);
+    // Rückblick, Urkunde and ‹ › belong to the chart in use, never to its making.
+    expect(page).toContain("{!wizard && !step && (review || certificate) && (");
   });
 
-  test("arrow or card is chosen in „Drucken“, with what it means drawn under it", () => {
-    const print = readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8");
-    expect(print).toContain("NOW_WAYS.map");
-    expect(print).toContain("<CutArrow");
+  test("arrow or card is chosen in the print wizard, drawn as what it makes, and the arrow still printed to cut out", () => {
+    const steps = readFileSync(new URL("./PrintSteps.tsx", import.meta.url), "utf8");
+    expect(steps).toContain("NOW_WAYS.map");
+    expect(readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8")).toContain("<CutArrow");
   });
 });
 
@@ -810,7 +817,7 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
       const { label } = ground;
       expect(label.en && label.de && label.zh && label.hi && label.es && label.ar && label.ru, ground.id).toBeTruthy();
       for (const text of [label.zh, label.hi, label.ar, label.ru]) expect(text, ground.id).not.toMatch(/[A-Za-z]/);
-      if (ground.id === "none") continue;
+      if (ground.id === "none" || ground.drawn) continue;
       for (const name of [`grund-${ground.id}`, `grund-${ground.id}-hoch`]) expect(!!picture(name) || queued.has(name), name).toBe(true);
     }
     // Both sheets draw the ground behind everything on them, and the editor offers it in „Stil“ after the frames.

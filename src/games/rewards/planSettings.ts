@@ -40,7 +40,7 @@ const OLD_FIRST: Plan = {
 export const DEFAULT_PLANNER_SETTINGS: PlannerSettings = {
   plans: [],
   current: "",
-  print: { orientation: "auto", color: true, cards: true },
+  print: { orientation: "auto", color: true },
 };
 
 /** The defaults on this device: none, or the old first plan while its ticks are kept and nothing was saved over it. */
