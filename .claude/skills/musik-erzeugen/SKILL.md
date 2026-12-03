@@ -212,7 +212,16 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   the song made block by block with Extend), not a third round of the same request. The free stream
   (`cdn1.suno.ai/<id>.mp3`) is closed to the MCP's songs; only a download lets you hear a take.
 - `audio-extensions-create` (`id`, `continue_at` in seconds, the next `lyrics`) for the 10-minute song, then
-  `audio-full-song` (free) joins it to what came before.
+  `audio-full-song` (free) joins it to what came before. It also makes a song a language won't sing in one go
+  (Russian Tidy-Up Song, 3 December 2026): keep the first take's good blocks and extend one block at a time – one
+  block's lyrics and its „[Instrumental Break – 8 bars]“, `duration` about 72–78 s (at 60 only the first chorus was
+  sung), the same style and Max Mode; the count and the outro in an extension of their own, without the ending in the
+  style of the block before (asked for together, both takes skipped the verse and went straight to the count).
+  `continue_at` lies in the clip you extend (an extension's clip holds only what it added) and decides what the next
+  one may sing: continued 13 s after the last sung word, Suno filled the break with a third chorus the alignment
+  could not see, since it only places the clip's own words – so continue about a second after the last word and ask
+  for the break in the lyrics. Check each extension's alignment before the next one, and the joined file with Whisper
+  before building it in.
 - A line sung wrong: `audio-create` with the take in `reference_audio_ids` and a `description` like „In Tidy-Up Time,
   change „…“ to „…“.“ – no `duration`, `instrumental` or `vocal_gender` beside it, or Suno makes the whole song again.
 - **Check a take for free before anyone listens**: `audio-analysis` (beats, BPM, key, sections) and
