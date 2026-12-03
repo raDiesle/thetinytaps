@@ -1,9 +1,12 @@
 // Title and description of a YouTube video made from a game (Y-18): the title from the YouTube searches looked up for
-// it (research „youtube-suchen“ on /management/recherchen/), the description from the game's texts for search engines
-// (`seo.ts`, `seo.<lang>.ts`) in the video's language, with the game's address on top.
+// it (research „youtube-suchen“ on /management/recherchen/), the description the video's own words (`about`): what this
+// one video shows, never the game's whole text for search engines (the Timer's ran through every picture, kart race and
+// marble run, while the video is only the Tidy-Up Song; user feedback, 3 December 2026), then the game's address and
+// what the whole site promises, in the video's language.
 
 import type { SeoLanguage } from "@/content/seo";
 import type { TargetLanguageId } from "@/content/targetLanguages";
+import type { EnglishFirst } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
 import { addressFor, type VideoPage } from "./outro/content";
 
@@ -26,6 +29,12 @@ export interface YouTubeVideo {
    * the English one until it gets its own (German was looked up with it).
    */
   title: { en: string; de?: string };
+  /**
+   * What this video shows, in a few sentences for parents, in every app language: the description's first words, so
+   * the search result tells what plays. A video gets it before its text is handed over (`youtubeTexts.test.ts`); until
+   * then its description is the game's short line only, never the game's whole text.
+   */
+  about?: EnglishFirst;
 }
 
 /** The videos there are or will be (ideas Y-06 to Y-11, the potty's sitting-only song Y-23 and its story when nothing came Y-24), by name. */
@@ -71,6 +80,15 @@ export const YOUTUBE_VIDEOS = {
     forKids: true,
     song: true,
     title: { en: "Clean Up Song for Kids – 5 Minute Tidy Up Timer", de: "Aufräumlied für Kinder – 5 Minuten Aufräumen mit Musik" },
+    about: {
+      en: "A five-minute tidy-up song for toddlers. While the song counts down the minutes, the toys in a painted children's room hop into their places one after another: into the toy box, the ball basket, the doll's bed, the garage and the bookshelf. Play it and tidy up together – when the song sings „done!“, your room is tidy too, with no clock to read and nothing to hurry. The song is also in the Timer on our website.",
+      de: "Ein Aufräumlied für Kleinkinder, fünf Minuten lang. Während das Lied die Minuten herunterzählt, hüpfen die Spielsachen in einem gemalten Kinderzimmer eins nach dem anderen an ihren Platz: in die Spielzeugkiste, den Ballkorb, das Puppenbett, die Garage und ins Bücherregal. Einfach abspielen und zusammen aufräumen – wenn das Lied „geschafft!“ singt, ist auch Ihr Zimmer ordentlich, ohne Uhr und ohne Hetze. Das Lied gibt es auch im Timer auf unserer Webseite.",
+      zh: "一首五分钟的幼儿收拾歌。歌曲一分钟一分钟地倒数，画出来的儿童房里的玩具一个接一个跳回自己的位置：玩具箱、球筐、娃娃床、车库和书架。播放它，和孩子一起收拾——当歌里唱到“完成啦！”，您家的房间也收拾好了，不用看钟，也不用催。这首歌也在我们网站的计时器里。",
+      hi: "छोटे बच्चों के लिए पाँच मिनट का सफ़ाई गीत। जब गीत मिनट-मिनट गिनता है, तो एक बने हुए बच्चों के कमरे के खिलौने एक-एक करके अपनी जगह पर कूद जाते हैं: खिलौनों के डिब्बे में, गेंद की टोकरी में, गुड़िया के पलंग पर, गैराज में और किताबों की अलमारी में। इसे चलाइए और साथ मिलकर सफ़ाई कीजिए – जब गीत „हो गया!“ गाता है, तो आपका कमरा भी साफ़ हो जाता है, बिना घड़ी देखे और बिना जल्दबाज़ी के। यह गीत हमारी वेबसाइट के टाइमर में भी है।",
+      es: "Una canción para recoger de cinco minutos para niños pequeños. Mientras la canción cuenta los minutos hacia atrás, los juguetes de un cuarto infantil dibujado saltan uno tras otro a su sitio: al baúl de juguetes, a la cesta de pelotas, a la cama de la muñeca, al garaje y a la estantería. Póngala y recojan juntos: cuando la canción canta «¡listo!», su cuarto también está ordenado, sin reloj que leer y sin prisas. La canción también está en el temporizador de nuestra web.",
+      ar: "أغنية ترتيب مدتها خمس دقائق للأطفال الصغار. بينما تعدّ الأغنية الدقائق تنازليًا، تقفز الألعاب في غرفة أطفال مرسومة واحدةً تلو الأخرى إلى أماكنها: إلى صندوق الألعاب وسلة الكرات وسرير الدمية والمرآب ورف الكتب. شغّلوها ورتّبوا معًا – وعندما تغني الأغنية «انتهينا!» تكون غرفتكم مرتبة أيضًا، بلا ساعة تُقرأ وبلا عجلة. الأغنية موجودة أيضًا في المؤقت على موقعنا.",
+      ru: "Песенка для уборки на пять минут для малышей. Пока песня отсчитывает минуты, игрушки в нарисованной детской одна за другой прыгают на свои места: в ящик для игрушек, в корзину для мячей, в кукольную кроватку, в гараж и на книжную полку. Включите её и убирайте вместе: когда песня поёт «готово!», ваша комната тоже убрана – без часов и без спешки. Эта песня есть и в таймере на нашем сайте.",
+    },
   },
   schnullerfee: {
     path: "/schnullerfee/",
@@ -108,13 +126,15 @@ export interface YouTubeText {
 
 /**
  * Title and description of a video in `language`: the description's first lines are what the search result shows, so
- * the game's short description comes first, then its address, then the longer text and what the whole site promises.
+ * what the video shows comes first (its `about`, else the game's short line), then the game's address and what the
+ * whole site promises – never the game's long text for search engines, which tells about everything else in the game.
  */
 export function youtubeText(id: YouTubeVideoId, language: TargetLanguageId): YouTubeText {
   const video: YouTubeVideo = YOUTUBE_VIDEOS[id];
   const words = seoWords(video.path, language) ?? seoWords(video.path, "en") ?? seoWords(video.path, "de");
   const spoken = (words?.language ?? "de") as SeoLanguage;
   const title = (language === "de" && video.title.de) || video.title.en;
-  const description = [words?.description, `▶ ${addressFor(video.path, spoken)}`, words?.text, words?.promise].filter(Boolean).join("\n\n");
+  const about = video.about?.[spoken] ?? words?.description;
+  const description = [about, `▶ ${addressFor(video.path, spoken)}`, words?.promise].filter(Boolean).join("\n\n");
   return { title, description, language: spoken };
 }

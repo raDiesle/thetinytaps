@@ -136,9 +136,18 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   as `<name>.<ending>` – a new video that has them passes them there, never a download button of its own.
 - `youtubeTexts.ts` (Y-18): title and description of each video for YouTube Studio, shown to copy under „📝 Text für
   YouTube“ on its page (`VideoRecorder youtube`): the title from the YouTube searches looked up (research „youtube-suchen“,
-  at most `TITLE_LIMIT` letters, English, German for a German video), the description from the game's texts for search
-  engines in the shelf's language with the game's address. A new video adds its line to `YOUTUBE_VIDEOS`, with
-  `forKids` and `song` (a Suno song is to be marked as AI-made on YouTube; research „youtube-rechte“).
+  at most `TITLE_LIMIT` letters, English, German for a German video), the description **what this one video shows**
+  (`about`, a few sentences for parents in every app language), then the game's address and the site's promise – never
+  the game's whole text for search engines (user feedback, 3 December 2026: the Tidy-Up Song's description told of
+  every Timer picture, kart race and marble run; `youtubeTexts.test.ts`). A new video adds its line to `YOUTUBE_VIDEOS`,
+  with `forKids`, `song` (a Suno song is to be marked as AI-made on YouTube; research „youtube-rechte“) and its `about`
+  before its text is handed over.
+- **A finished video is handed over in the chat with every field of YouTube Studio filled in** (user request, 3 December
+  2026), ready to copy, never only as files to look into: title and description (with the chapters) as code blocks, then
+  thumbnail, playlist, audience („made for kids“) and age restriction, altered or synthetic content, subtitles (file and
+  language), end screen and cards (none on a video made for kids), category, video language, tags, licence, comments
+  and visibility. Claude can't fill them in itself: YouTube Studio is blocked for its Chrome by the company's policy,
+  and its upload takes no file over 10 MB.
 - `kanal/`: the channel's „Kanalanpassung“ (user request, 2 December 2026): profile picture, banner and watermark drawn in
   HTML from the app's own pictures and rendered by headless Chrome, and name, handle, description in every app language,
   links and keywords in `channelTexts.ts`, checked against YouTube's limits – its README says where each goes.
