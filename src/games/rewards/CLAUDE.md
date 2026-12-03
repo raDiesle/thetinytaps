@@ -461,8 +461,11 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   Karten flexibel austauschen können“, not only for „Karte wandert“): `printsCards` is „choice“ for every view but the
   Countdown, whose one card has nothing to swap; a Jetzt – Dann with the field must have its cards.
 - **While a chart is made nothing is „today“** (user request, 2 December 2026: what is made is mostly printed): no
-  „Heute“, no lit day, no pale past days and no moons for the nights until a day – only „Am Bildschirm“ shows them,
-  paper never.
+  „Heute“, no lit day, no pale past days, no faded later days (`fieldOf`'s `editing`) and no moons for the nights until
+  a day – only „Am Bildschirm“ shows them, paper never. And making is about the current period: a day, week or month
+  looked back at with ‹ › while using the chart stays for the way back, but the editor and the print take today's
+  (`shift` in `RewardsGame`, code review, December 2026: the hidden day was printed while the note said „the day on
+  screen“).
 - **A week names its days short („Mo“) or whole („Montag“)**, chosen right under the week's sheet while it is made,
   each choice written as the sheet will show it (`DayNamesChoice`, `Plan.dayNames`, `Board.dayNames`, `dayNamesIn`;
   user request, 2 December 2026), and **Saturday and Sunday are set apart** on every week, screen and paper: a warm
@@ -577,6 +580,8 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   in the goal's place, pale and not printed (placeholders, above); a collecting way ends in Tapsi in confetti instead.
   „Ohne Belohnung“ is a choice like any reward, the first in the reward's window with that picture, and one is always
   chosen: no 🗑️ on a reward (`RewardActions`). It takes away only the reward (`Plan.reward` null) – the stars stay.
+  Null (chosen) and missing (never had one) stay apart through every switch of kind or Zeitraum: only a chart that
+  never had one gets the ice cream when it becomes a Belohnungstafel (`draftOfKind`; code review, December 2026).
 - **Sammeln is one way per task** (user feedback, November 2026): each task starts its own row of circles to its own
   reward (`BoardTask.goal`, `BoardTask.reward`, `collectWays`), up to `MAX_WAYS` on a page, so several fit one sheet
   instead of one huge one. A way starts with its task as a big picture – no small chip with picture and words above it
