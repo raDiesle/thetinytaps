@@ -594,6 +594,17 @@ export const allGamesIdeas: IdeaArea = {
       text: "Wochenmessung vom 30. November 2026 (altes Android nachgebildet, `bun run perf timer-schatztunnel`, dreimal): 56,7–57,3 Bilder pro Sekunde mit 5 Hängern von 117–133 ms in 8 s (Rahmen 0,5 je Sekunde), sonst nur 19–23 % beschäftigt. Die Hänger fallen genau auf die Tipper, mit denen das Messstück alle 1,5 s aufs Bild tippt (0,5 / 1,8 / 3,4 / 5,1 / 6,7 s; das langsamste Skript ist `dispatchDiscreteEvent`, der Stil 7 %): jeder Tipp hält den Timer an oder lässt ihn weiterlaufen, und die Regel `.tm-paused :is(.tm-stage, .tm-bar) *` (samt `::before`/`::after`) in `src/games/timer/timer.css` setzt dann `animation-play-state` an jedem Element des Bilds neu – im Schatztunnel sind das alle Blöcke samt einer Krümel-Ebene je Block (`AllCrumbs` in `src/games/timer/tunnel.tsx`), auf einmal neu berechnet. Das Klötzchenhaus zeigte dasselbe einmal (6 Hänger bis 200 ms, im zweiten Durchgang 1). Lösung: nur anhalten, was wirklich läuft – die animierten Teile mit einer Klasse markieren und nur diese mit `animation-play-state` treffen statt `*`, oder beim Anhalten `getAnimations({ subtree: true })` der Bühne pausieren –, und die Krümel-Ebenen erst kurz vor ihrem Block einhängen statt alle von Anfang an. Danach `bun run perf timer-` messen, vorher `main` am selben Tag gleich.",
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; dort sehen sie das Bild bei jedem Tippen kurz hängen.",
       effort: "S",
+      done: true,
+      partial:
+        "Umgesetzt am 3. Dezember 2026: eine Pause hält die Animationen des Bilds über die Web Animations API an (`useFrozenWhilePaused` in `src/games/timer/pause.tsx`, Wiedergaberate 0 für jede Animation von Bühne, Leiste und Schlusslicht, auch für solche, die während der Pause dazukommen), die CSS-Regel über jedes Element ist weg; die Krümel des Schatztunnels hängen nur noch von 2 s vor bis 1 s nach ihrem Block im Bild, getaktet an der Animation der Spitzhacke. Gemessen `main` und der Zweig direkt nacheinander mit `--repeat 3` (altes Android): Schatztunnel 6 → 1 Hänger (längster 133 → 83 ms, über dem Rahmen → darin), Klötzchenhaus 4 → 1 (117 → 67 ms), Kugelglas, Rennstrecke, Apfelbaum 2–4 → 1; alle 24 Timer-Messstücke im Rahmen. Dasselbe Muster in anderen Spielen ist A-64.",
+    },
+    {
+      id: "A-64",
+      emoji: "🐢",
+      title: "Leistung: Händewaschen und Murmelbahn halten beim Anhalten jedes Element an",
+      text: "Gefunden bei A-63 (3. Dezember 2026): `.hw-play.paused .hw-stage *` in `src/games/handwash/handwash.css` und `.marble-play.paused :is(.marble-level, .run-level) *` in `src/games/marbles/marbles.css` setzen beim Anhalten und Weiterlaufen `animation-play-state` an jedem Element des Bilds neu – im Timer kostete genau das jedem Tipp einen Hänger von 117–200 ms auf dem alten Android. Ob es hier auch hängt, ist nicht gemessen. Lösung wie im Timer: die Animationen über `getAnimations({ subtree: true })` mit Wiedergaberate 0 halten (`useFrozenWhilePaused` in `src/games/timer/pause.tsx`, ggf. nach `src/lib/` holen) statt einer Regel mit `*`; vorher und nachher mit `bun run perf` messen, `main` am selben Tag gleich.",
+      why: "Kleinkinder spielen oft auf alten Handys der Eltern; dort sehen sie das Bild beim Anhalten kurz hängen.",
+      effort: "S",
     },
   ],
 };
