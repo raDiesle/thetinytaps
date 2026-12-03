@@ -26,9 +26,10 @@ export interface YouTubeVideo {
   song: boolean;
   /**
    * Titles of at most 60 letters with the words parents type into YouTube, English first; another language uses
-   * the English one until it gets its own (German was looked up with it).
+   * the English one until it gets its own (German was looked up with it; a video made in a language gets its title
+   * there, as the Tidy-Up Song's did in all seven, 3 December 2026).
    */
-  title: { en: string; de?: string };
+  title: { en: string } & Partial<Record<TargetLanguageId, string>>;
   /**
    * What this video shows, in a few sentences for parents, in every app language: the description's first words, so
    * the search result tells what plays. A video gets it before its text is handed over (`youtubeTexts.test.ts`); until
@@ -79,7 +80,15 @@ export const YOUTUBE_VIDEOS = {
     path: "/timer/",
     forKids: true,
     song: true,
-    title: { en: "Clean Up Song for Kids – 5 Minute Tidy Up Timer", de: "Aufräumlied für Kinder – 5 Minuten Aufräumen mit Musik" },
+    title: {
+      en: "Clean Up Song for Kids – 5 Minute Tidy Up Timer",
+      de: "Aufräumlied für Kinder – 5 Minuten Aufräumen mit Musik",
+      zh: "儿童收拾玩具歌 – 5分钟收拾计时",
+      hi: "बच्चों के लिए सफ़ाई गीत – 5 मिनट में खिलौने समेटें",
+      es: "Canción para recoger juguetes – 5 minutos para niños",
+      ar: "أغنية ترتيب الألعاب للأطفال – 5 دقائق",
+      ru: "Песенка для уборки игрушек – 5 минут для детей",
+    },
     about: {
       en: "A five-minute tidy-up song for toddlers. While the song counts down the minutes, the toys in a painted children's room hop into their places one after another: into the toy box, the ball basket, the doll's bed, the garage and the bookshelf. Play it and tidy up together – when the song sings „done!“, your room is tidy too, with no clock to read and nothing to hurry. The song is also in the Timer on our website.",
       de: "Ein Aufräumlied für Kleinkinder, fünf Minuten lang. Während das Lied die Minuten herunterzählt, hüpfen die Spielsachen in einem gemalten Kinderzimmer eins nach dem anderen an ihren Platz: in die Spielzeugkiste, den Ballkorb, das Puppenbett, die Garage und ins Bücherregal. Einfach abspielen und zusammen aufräumen – wenn das Lied „geschafft!“ singt, ist auch Ihr Zimmer ordentlich, ohne Uhr und ohne Hetze. Das Lied gibt es auch im Timer auf unserer Webseite.",
@@ -133,7 +142,7 @@ export function youtubeText(id: YouTubeVideoId, language: TargetLanguageId): You
   const video: YouTubeVideo = YOUTUBE_VIDEOS[id];
   const words = seoWords(video.path, language) ?? seoWords(video.path, "en") ?? seoWords(video.path, "de");
   const spoken = (words?.language ?? "de") as SeoLanguage;
-  const title = (language === "de" && video.title.de) || video.title.en;
+  const title = video.title[language] ?? video.title.en;
   const about = video.about?.[spoken] ?? words?.description;
   const description = [about, `▶ ${addressFor(video.path, spoken)}`, words?.promise].filter(Boolean).join("\n\n");
   return { title, description, language: spoken };
