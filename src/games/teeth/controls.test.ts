@@ -63,7 +63,7 @@ test("a jump moves the story's and the sink's animations to where the clock is",
 
 test("pausing stops every animation of the story and the sink, also those a part's more specific rule sets", () => {
   for (const scene of ["origin", "prep"]) {
-    expect(css).toMatch(new RegExp(`\\.teeth-play\\.paused \\.${scene} \\*[^{]*\\{\\s*animation-play-state: paused !important;`));
+    expect(css).toMatch(new RegExp(`\\.teeth-scene-held \\.${scene} \\*[^{]*\\{\\s*animation-play-state: paused !important;`));
   }
 });
 

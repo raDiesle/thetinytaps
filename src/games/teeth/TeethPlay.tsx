@@ -21,7 +21,7 @@ import { lerpView, type ToothId, type View } from "./jaw";
 import { Mouth, type MonsterSpot, type MouthAction } from "./mouth";
 import { brushStopAt, catchTimes } from "./catching";
 import { dirtyFaces } from "./stains";
-import { SUNG_LANGUAGES, songEndMs, sungSteps, useBrushingMusic, useSongLoad } from "./music";
+import { SUNG_LANGUAGES, songEndMs, sungSteps, useBrushingMusic, useSongLoad, useSongProgress } from "./music";
 import type { Cue } from "./cues";
 import { DONE_SAY, LION_CALLS, type Prelude, PRELUDE_TEXTS, SPIT_TITLE, TIDY_SAY } from "./lines";
 import { Lion, lionCues, LION_RECORDINGS, lionTiming } from "./lion";
@@ -314,6 +314,29 @@ function PhaseTile({ phase, now, done, title }: { phase: BarPhase; now: boolean;
  * one by one. Arrow keys skip ahead or back, Space or the pause button pauses,
  * and tapping the progress bar jumps there.
  */
+/** The calm card while the brushing waits for its song: the one part that follows each piece downloaded (`useSongProgress`). */
+function SongLoading({ sung }: { sung: string }) {
+  const t = useT();
+  const progress = useSongProgress(sung);
+  return (
+    <div className="teeth-loading" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+      🎵{" "}
+      {t({
+        de: "Musik lädt …",
+        en: "Music is loading …",
+        zh: "音乐加载中……",
+        hi: "संगीत लोड हो रहा है …",
+        es: "Cargando la música …",
+        ar: "الموسيقى قيد التحميل …",
+        ru: "Музыка загружается …",
+      })}
+      <span className="teeth-loading-bar">
+        <span style={{ width: `${progress * 100}%` }} />
+      </span>
+    </div>
+  );
+}
+
 export function TeethPlay({ settings, video, options }: { settings: TeethSettings; video?: VideoRun; options?: ReactNode }) {
   // Everything shown and said follows the app language; a line without a translation is said in German with the German voice (spoken.ts).
   const language = useAppLanguage();
@@ -761,7 +784,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
     }));
 
   return (
-    <div className={`teeth-play ${daytime}${done ? " done" : ""}${paused ? " paused" : ""}${video ? " video" : ""}`}>
+    <div className={`teeth-play ${daytime}${done ? " done" : ""}${paused ? " teeth-on-hold" : ""}${video ? " video" : ""}`}>
       {/* Before the picture, so it is there when the picture measures it. */}
       <div className="teeth-room" ref={room} />
       {/* A tap on the picture pauses, like the pause button (user request, November 2026); a tapped monster only giggles,
@@ -939,23 +962,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
       )}
 
       {/* Only when the song is still not there after the story: the brushing waits for it. */}
-      {waiting && (
-        <div className="teeth-loading" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(song.progress * 100)}>
-          🎵{" "}
-          {t({
-            de: "Musik lädt …",
-            en: "Music is loading …",
-            zh: "音乐加载中……",
-            hi: "संगीत लोड हो रहा है …",
-            es: "Cargando la música …",
-            ar: "الموسيقى قيد التحميل …",
-            ru: "Музыка загружается …",
-          })}
-          <span className="teeth-loading-bar">
-            <span style={{ width: `${song.progress * 100}%` }} />
-          </span>
-        </div>
-      )}
+      {waiting && <SongLoading sung={sungLanguageFor(language.id, SUNG_LANGUAGES)} />}
 
       {paused && (
         <button type="button" className="teeth-paused" onClick={togglePause}>
