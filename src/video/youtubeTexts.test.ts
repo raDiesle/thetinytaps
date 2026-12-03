@@ -8,8 +8,7 @@ const IDS = Object.keys(YOUTUBE_VIDEOS) as YouTubeVideoId[];
 
 describe("the texts for YouTube (Y-18)", () => {
   test.each(IDS)("%s: titles fit a search result", (id) => {
-    const { en, de } = YOUTUBE_VIDEOS[id].title as { en: string; de?: string };
-    for (const title of [en, de ?? ""]) expect(title.length, title).toBeLessThanOrEqual(TITLE_LIMIT);
+    for (const title of Object.values(YOUTUBE_VIDEOS[id].title as Record<string, string>)) expect(title.length, title).toBeLessThanOrEqual(TITLE_LIMIT);
   });
 
   test.each(IDS)("%s: the description leads to the game in every language, its own words first", (id) => {
@@ -45,8 +44,11 @@ describe("the texts for YouTube (Y-18)", () => {
     expect(YOUTUBE_VIDEOS.aufraeumlied.about).toBeDefined();
   });
 
-  test("a German video gets its German title, every other language the English one", () => {
+  test("a video gets its title in its language where it has one, else the English one", () => {
     expect(youtubeText("zaehne", "de").title).toBe(YOUTUBE_VIDEOS.zaehne.title.de);
     expect(youtubeText("zaehne", "ru").title).toBe(YOUTUBE_VIDEOS.zaehne.title.en);
+    // The Tidy-Up Song is made in every app language (3 December 2026), so each video has its title in its language.
+    for (const language of APP_LANGUAGES)
+      expect(youtubeText("aufraeumlied", language).title).toBe((YOUTUBE_VIDEOS.aufraeumlied.title as Record<string, string>)[language]);
   });
 });

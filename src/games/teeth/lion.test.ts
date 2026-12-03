@@ -184,7 +184,7 @@ test("no words on the picture, and the step is a scene of its own in the camera'
   expect(play).toMatch(/before === "lion"\s*\?\s*"lion"/);
   expect(play).toContain("<Lion ");
   // Its pause follows the game's.
-  expect(css).toContain(".teeth-play.paused .lion-scene *");
+  expect(css).toContain(".teeth-scene-held .lion-scene *");
 });
 
 test("the bar's phase names are classes of its tiles, so no rule styles one of them alone", () => {

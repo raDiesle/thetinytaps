@@ -189,7 +189,9 @@ const rewardOf = (draft: Draft): BoardReward | null => (draft.type === "board" ?
  */
 export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId): Draft {
   const { childName, theme, frame, photo, photoStyle } = from.type === "board" ? from.board : from.plan;
-  const reward = rewardOf(from);
+  // Null is „Ohne Belohnung“ chosen, missing a plan that never had one: kept apart, so that turning the chart into a
+  // Belohnungstafel again later knows whether to bring the ice cream (`draftOfKind`).
+  const reward = from.type === "board" ? from.board.reward : from.plan.reward;
   // The Tageszeiten and their signs go along: „Ganzer Tag“ stays the whole day in every span (user feedback, November 2026).
   const parts = from.type === "board" ? boardDayParts(from.board) : dayPartsOf(from.plan);
   const signs = from.type === "board" ? from.board.signs : from.plan.signs;
@@ -205,7 +207,7 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
     return { type: "plan", plan: { ...withCounter(inParts, stars), reward } };
   }
   const template = TEMPLATES.find((tpl) => tpl.kind === span.id) ?? TEMPLATES[0];
-  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, reward, photo, photoStyle };
+  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, reward: reward ?? null, photo, photoStyle };
   return { type: "board", board: span.id === "collect" ? board : { ...withBoardDayParts(board, parts), signs } };
 }
 
@@ -233,11 +235,10 @@ export function draftOfKind(kind: ChartKind, from: Draft, language: TargetLangua
   const made = draftInSpan(span, from, language);
   if (kind === "countdown" || made.type !== "plan") return made;
   if (kind !== "board") return { type: "plan", plan: withCounter(made.plan, 0) };
-  // A Belohnungstafel made from a plan without a reward starts with the ice cream, as a new one does (`defaultDraft`).
-  return {
-    type: "plan",
-    plan: { ...withCounter(made.plan, Math.max(1, counterOf(made.plan))), reward: made.plan.reward ?? rewardFromCatalog(DEFAULT_REWARD) },
-  };
+  // A Belohnungstafel made from a plan that never had a reward starts with the ice cream, as a new one does
+  // (`defaultDraft`); „Ohne Belohnung“ chosen before (null) stays chosen, through a Zeitplan or a Countdown in between.
+  const reward = made.plan.reward === undefined ? rewardFromCatalog(DEFAULT_REWARD) : made.plan.reward;
+  return { type: "plan", plan: { ...withCounter(made.plan, Math.max(1, counterOf(made.plan))), reward } };
 }
 
 /** The Belohnungstafel's week as a plan: the board Vorlage „woche“'s tasks, the same every day. */

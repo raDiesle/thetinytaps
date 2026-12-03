@@ -149,8 +149,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const log = stored.log;
   const setLog = (next: StarLog) => setStored({ log: next });
   const today = new Date();
-  const boardDay = back === 0 || !board ? today : boardShift(board, today, -back);
-  const planDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (plan && plan.view !== "week" ? -back : 0), 12);
+  // Making a chart (its steps, where ‹ › don't show) is about the current period: a day or week looked back at while
+  // using it stays for the way back, but is never what the editor shows or the print takes.
+  const shift = step ? 0 : back;
+  const boardDay = shift === 0 || !board ? today : boardShift(board, today, -shift);
+  const planDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (plan && plan.view !== "week" ? -shift : 0), 12);
 
   // Back from a game a plan's card opened (the brushing): that card gets its tick, whatever time of day the game counted.
   useEffect(() => {
