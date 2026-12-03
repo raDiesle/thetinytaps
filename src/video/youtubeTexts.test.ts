@@ -48,6 +48,7 @@ describe("the texts for YouTube (Y-18)", () => {
     expect(youtubeText("zaehne", "de").title).toBe(YOUTUBE_VIDEOS.zaehne.title.de);
     expect(youtubeText("zaehne", "ru").title).toBe(YOUTUBE_VIDEOS.zaehne.title.en);
     // The Tidy-Up Song is made in every app language (3 December 2026), so each video has its title in its language.
-    for (const language of APP_LANGUAGES) expect(youtubeText("aufraeumlied", language).title).toBe(YOUTUBE_VIDEOS.aufraeumlied.title[language] ?? "");
+    for (const language of APP_LANGUAGES)
+      expect(youtubeText("aufraeumlied", language).title).toBe((YOUTUBE_VIDEOS.aufraeumlied.title as Record<string, string>)[language]);
   });
 });
