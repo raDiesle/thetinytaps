@@ -15,7 +15,7 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                                            `INTRO_VIDEOS` in src/video/intro/videos.ts) in that language
 //   bun run video outro --variante bilder    the outro's other ways: the pictures one after another (bilder) or the
 //                                            shelf (regal) instead of the pin board
-//   bun run video aufraeumlied               the whole German five-minute Tidy-Up Song video, with its subtitles (.srt)
+//   bun run video aufraeumlied --sprache ru  the whole five-minute Tidy-Up Song video in that language (default German), with its subtitles (.srt)
 //                     and its text for YouTube Studio (.youtube.txt) beside it – what a page's `files` gives
 //   bun run video aufraeumlied --vorschaubild   only its thumbnail, as a 1280 × 720 JPEG for YouTube
 //   --fps 30          frames per second (default 60)

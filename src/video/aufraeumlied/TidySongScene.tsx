@@ -1,31 +1,41 @@
+import { type ReactElement, useLayoutEffect, useRef } from "react";
 import { Logo } from "@/components/Logo";
+import { pick } from "@/lib/language";
 import { PAINTED_PARTS, painted } from "@/games/timer/tidyPainted";
 import { CANVAS } from "../canvas";
 import { BOOK_INTRO_PICTURES, BookIntroScene } from "../intro/BookIntroScene";
 import { introVideo } from "../intro/videos";
 import { PINBOARD_PICTURES, PinboardScene } from "../outro/PinboardScene";
 import { RoomPart } from "./RoomPart";
-import { PAPER, paperAt, partAt } from "./timeline";
+import { PAPER, paperAt, partAt, type TidyVideo, type VideoLanguage } from "./timeline";
 
 /** The book on the intro: this video's name on its cover. */
 const INTRO = introVideo("aufraeumlied-5");
 
-/** The room's first frame, the intro's first page: one element, so React leaves it as it is from frame to frame. */
-const FIRST_FRAME = <RoomPart ms={0} />;
+/** The room's first frame, the intro's first page: one element per video, so React leaves it as it is from frame to frame. */
+const firstFrames = new WeakMap<TidyVideo, ReactElement>();
+function firstFrame(video: TidyVideo) {
+  let frame = firstFrames.get(video);
+  if (!frame) {
+    frame = <RoomPart ms={0} timeline={video.timeline} />;
+    firstFrames.set(video, frame);
+  }
+  return frame;
+}
 
 /**
  * One frame of the video at second `t`: the intro – the book whose first page is the room as the song begins, so the
- * song starts as it opens –, the room tidied along the song, or the pin board in German, with the book's paper fading
- * over into the pin board.
+ * song starts as it opens –, the room tidied along the song, or the pin board, all in the video's language, with the
+ * book's paper fading over into the pin board.
  */
-export function TidySongScene({ t }: { t: number }) {
-  const at = partAt(t);
-  const paper = paperAt(t);
+export function TidySongScene({ t, video }: { t: number; video: TidyVideo }) {
+  const at = partAt(video, t);
+  const paper = paperAt(video, t);
   return (
     <div className="vt-scene" style={{ width: CANVAS.width, height: CANVAS.height }}>
-      {at.part === "intro" && <BookIntroScene t={at.t} language="de" video={INTRO} page={FIRST_FRAME} />}
-      {at.part === "room" && <RoomPart ms={at.t * 1000} />}
-      {at.part === "outro" && <PinboardScene t={at.t} language="de" />}
+      {at.part === "intro" && <BookIntroScene t={at.t} language={video.language} video={INTRO} page={firstFrame(video)} />}
+      {at.part === "room" && <RoomPart ms={at.t * 1000} timeline={video.timeline} />}
+      {at.part === "outro" && <PinboardScene t={at.t} language={video.language} />}
       {paper > 0 && <div className="vt-paper" style={{ background: PAPER, opacity: paper }} />}
     </div>
   );
@@ -39,19 +49,51 @@ export const THUMBNAIL_SONG_MS = 112_000;
  * picture is paid for – with the series' words in a band over its wall in the video's language, set by code over the picture
  * (never painted into it), and the name small in a corner.
  */
-export function TidySongThumbnail() {
+export function TidySongThumbnail({ video }: { video: TidyVideo }) {
+  const [name, time] = thumbnailWords(video.language);
+  const band = useThumbnailFit();
   return (
-    <div className="vt-scene vt-thumb" style={{ width: CANVAS.width, height: CANVAS.height }}>
-      <RoomPart ms={THUMBNAIL_SONG_MS} />
-      <div className="vt-thumb-words">
-        <p className="vt-thumb-big">Aufräumlied</p>
-        <p className="vt-thumb-time">5 Minuten</p>
+    <div className="vt-scene vt-thumb" style={{ width: CANVAS.width, height: CANVAS.height }} dir="ltr">
+      <RoomPart ms={THUMBNAIL_SONG_MS} timeline={video.timeline} />
+      <div ref={band} className="vt-thumb-words" dir={video.language === "ar" ? "rtl" : "ltr"}>
+        <p className="vt-thumb-big" lang={video.language}>
+          {name}
+        </p>
+        <p className="vt-thumb-time" lang={video.language}>
+          {time}
+        </p>
       </div>
       <div className="vt-thumb-logo">
         <Logo />
       </div>
     </div>
   );
+}
+
+/** The thumbnail's two words, the song's name and its length: the intro's cover's title, split at its „ – “. */
+export function thumbnailWords(language: VideoLanguage): [string, string] {
+  const [name = "", time = ""] = pick(INTRO.title, language).split(" – ");
+  return [name, time];
+}
+
+/** The thumbnail's band is at most this wide, so it keeps room on both sides of the picture in every language. */
+const THUMB_BAND = 1720;
+
+/**
+ * Sets the band's letters as big as the German words were (176 px), smaller where a language's words are longer:
+ * measured in the page, since letters of every script are as wide as they are.
+ */
+function useThumbnailFit() {
+  const band = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = band.current;
+    if (!el) return;
+    el.style.fontSize = "";
+    // Its layout width, in the canvas's own pixels whatever the stage scales it to.
+    const wide = el.offsetWidth;
+    if (wide > THUMB_BAND) el.style.fontSize = `${Math.floor(176 * (THUMB_BAND / wide))}px`;
+  });
+  return band;
 }
 
 /** Every picture the video shows, so no frame shows one missing. */

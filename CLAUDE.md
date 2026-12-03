@@ -324,8 +324,11 @@ In a fresh worktree run `bun install` first.
   nor `*` after it (`.row:has(…) > *`): while such a rule is loaded Chrome restyles the whole page at every change of the
   DOM, and the shelf preloads every game's CSS, so two games' rules made the book's take-out stutter (November 2026;
   `css.test.ts`) – mark the element with a class, put the attribute on the element that carries `:has()`, and name what
-  the rule styles. Nothing heavy runs while a book flies or a page turns: a new page is drawn before the motion starts, its pictures decoded (`picturesReady`: the menus' pictures arriving mid-flight cost a stutter),
-  never in its middle, and loading other pages' code waits (`holdPreloads` in `src/lib/preloadPages.ts`).
+  the rule styles. Likewise a class toggled while playing (a pause, a state) is prefixed by its game and never followed
+  by `*` or a bare tag (`.x.paused .stage *`): Chrome restyles every element under it at each toggle, and since it keys
+  such rules by the class's name across all loaded CSS, one game's `.paused … *` restyled another's whole picture
+  (Zähne putzen's 1300 elements at every pause, December 2026). Nothing heavy runs while a book flies or a page turns: a new page is drawn before the motion starts, its pictures decoded (`picturesReady`: the menus' pictures arriving mid-flight cost a stutter),
+  never in its middle, and loading other pages' code waits (`holdPreloads` in `src/lib/preloadPages.ts`); what a game downloads meanwhile (a song in pieces) never draws the whole game again per piece – only the small part showing how far it is follows it (Zähne putzen, December 2026).
   `bun run perf` measures it: it plays each game in headless
   Chrome as a ten-year-old Android phone (6× slower CPU, 640×360 at 3× pixels) and fails a stretch over the budget
   (`tools/perfScenarios.ts`: p95 frame ≤ 34 ms, ≤ 0.5 frames over 50 ms a second, main thread ≤ 60 % busy, and ≤ 30

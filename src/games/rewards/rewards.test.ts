@@ -45,7 +45,7 @@ import {
   withWayReward,
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
-import { dayPartsOf, withDayParts } from "./plan";
+import { dayPartsOf, withCounter, withDayParts } from "./plan";
 import { CHART_KINDS, defaultDraft, draftInSpan, draftOfKind, kindOf, SPANS } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
 import {
@@ -586,6 +586,38 @@ describe("one page for boards and plans", () => {
       // From each kind back to every other.
       for (const back of CHART_KINDS) expect(kindOf(draftOfKind(back.id, made, "de")), `${kind.id} → ${back.id}`).toBe(back.id);
     }
+  });
+
+  // „Ohne Belohnung“ is a choice like any reward: a Belohnungstafel without one, turned into a Zeitplan or a Countdown
+  // and back, came back with the ice cream (code review, December 2026).
+  test("switching the kind keeps „Ohne Belohnung“ and brings the ice cream only where none was ever chosen", () => {
+    const start = defaultDraft("de");
+    if (start.type !== "plan") throw new Error("Mein Tag is a plan");
+    const none: typeof start = { type: "plan", plan: { ...start.plan, reward: null } };
+    for (const between of ["plan", "countdown"] as const) {
+      const back = draftOfKind("board", draftOfKind(between, none, "de"), "de");
+      expect(back.type === "plan" ? back.plan.reward : back.board.reward, between).toBeNull();
+    }
+    // A Zeitplan that never had a reward (none stored).
+    const never = withCounter({ ...start.plan, reward: undefined }, 0);
+    const made = draftOfKind("board", { type: "plan", plan: never }, "de");
+    expect(made.type === "plan" ? made.plan.reward?.catalog : undefined).toBe(DEFAULT_REWARD);
+  });
+
+  // Making a chart is about the current period, and its steps show no ‹ ›: a day looked back at while using the chart
+  // was printed and edited unseen, while the print said the day on screen is printed (code review, December 2026).
+  test("the make world shows and prints the current period, whatever day was looked at before", () => {
+    const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
+    expect(page).toContain("const shift = step ? 0 : back;");
+    expect(page).not.toMatch(/boardShift\(board, today, -back\)|getDate\(\) \+ \(plan && plan\.view !== "week" \? -back/);
+  });
+
+  // While a chart is made nothing is today, and nothing lies ahead either: the later days' rings were faded on the
+  // sheet being made (code review, December 2026).
+  test("a board being made fades no later days", () => {
+    const sheet = readFileSync("src/games/rewards/BoardSheet.tsx", "utf8");
+    expect(sheet).toContain('!editing && dayKey(day) > dayKey(today) ? "future"');
+    expect(sheet).toMatch(/<DayCards [^>]*editing=\{editing\}/);
   });
 
   test("the Vorlagen gallery is gone, and the shelf's router state opens the editor", () => {

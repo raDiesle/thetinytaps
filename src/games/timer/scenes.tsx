@@ -1,4 +1,4 @@
-import { memo, useId, type CSSProperties, type ReactNode } from "react";
+import { memo, useId, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useRunClock } from "./pause";
 
 // Everything is drawn on a stage of STAGE_W × STAGE_H that covers the screen (`.tm-stage`): what matters stays within
@@ -20,6 +20,7 @@ export function Layer({
   className,
   style,
   children,
+  ref,
 }: {
   x: number;
   y: number;
@@ -28,9 +29,12 @@ export function Layer({
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;
+  /** The layer's element, for a picture that reads where its own animation is (the tunnel's crumbs). */
+  ref?: Ref<HTMLDivElement>;
 }) {
   return (
     <div
+      ref={ref}
       className={`tm-layer${className ? ` ${className}` : ""}`}
       style={{ left: `${(x / STAGE_W) * 100}%`, top: `${(y / STAGE_H) * 100}%`, width: `${(w / STAGE_W) * 100}%`, height: `${(h / STAGE_H) * 100}%`, ...style }}
       aria-hidden

@@ -5,7 +5,7 @@ import type { Daytime } from "@/lib/days";
 import { daytimeOf } from "@/lib/days";
 import { useAppLanguage } from "@/lib/language";
 import { TARGET_LANGUAGES } from "@/content/targetLanguages";
-import { preloadSong, SUNG_LANGUAGES, useSongLoad } from "./music";
+import { preloadSong, SUNG_LANGUAGES, useSongLoad, useSongProgress } from "./music";
 import { DEFAULT_TEETH_SETTINGS, type TeethSettings } from "./settings";
 import { sungLanguageFor } from "./sung";
 import { preloadBrushing, TeethPlay } from "./TeethPlay";
@@ -26,6 +26,7 @@ export function TeethVideo() {
   const figure = useFigure();
   const sung = sungLanguageFor(language.id, SUNG_LANGUAGES);
   const song = useSongLoad(sung);
+  const progress = useSongProgress(sung);
   const [daytime, setDaytime] = useState<Daytime>(daytimeOf);
 
   // Everything the brushing plays is fetched while the grown-up reads this page, so nothing comes late in the video.
@@ -58,7 +59,7 @@ export function TeethVideo() {
         />
       }
       ready={song.ready}
-      loading={`Lied ${Math.round(song.progress * 100)} %`}
+      loading={`Lied ${Math.round(progress * 100)} %`}
       fileName={(extension) =>
         `zaehne-putzen-${language.id}-${daytime === "morning" ? "morgens" : "abends"}-${figure === "girl" ? "maedchen" : "junge"}.${extension}`
       }

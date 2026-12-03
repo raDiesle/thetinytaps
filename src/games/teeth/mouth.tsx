@@ -1136,7 +1136,7 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
           const at = onScreen(g.sparkle, GLINT_SIZE * SPARKLE_SIZE);
           return (
             <Sprite key={g.key} spot={{ x: round(at.x), y: round(at.y), scale: round(at.scale, 1000) }} reach={GLINT_REACH} className="tooth-glint brushed">
-              <div style={{ "--turn": 2 * j } as CSSProperties}>
+              <div className="glint-flash" style={{ "--turn": 2 * j } as CSSProperties}>
                 <svg viewBox={spriteBox(GLINT_REACH)} aria-hidden>
                   <Flash />
                 </svg>
@@ -1150,7 +1150,7 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
             const at = onScreen(g.at, GLINT_SIZE);
             return (
               <Sprite key={g.key} spot={{ x: round(at.x), y: round(at.y), scale: round(at.scale, 1000) }} reach={GLINT_REACH} className="tooth-glint">
-                <div style={{ "--turn": g.turn } as CSSProperties}>
+                <div className="glint-flash" style={{ "--turn": g.turn } as CSSProperties}>
                   <svg viewBox={spriteBox(GLINT_REACH)} aria-hidden>
                     <Glint />
                   </svg>
@@ -1352,7 +1352,7 @@ function MonsterDust({ color }: { color: string }) {
       {MONSTER_DUST.map((d, i) => (
         <i
           key={i}
-          className={d.foam ? "foam" : undefined}
+          className={d.foam ? "dust-grain foam" : "dust-grain"}
           style={
             {
               "--sx": `${d.sx}%`,

@@ -1352,6 +1352,20 @@ describe("pause and start over", () => {
     }
   });
 
+  // A-63 (November 2026): `.tm-paused .tm-stage *` set `animation-play-state` on every element of the picture at once,
+  // and each pause or resume cost the old phone a 117–200 ms frame. The run's root holds them by the Web Animations API.
+  test("a pause holds the picture's animations by the Web Animations API, never a CSS rule over every element", async () => {
+    for (const file of ["./TimerPlay.tsx", "./SwapPlay.tsx"]) {
+      const code = await Bun.file(new URL(file, import.meta.url)).text();
+      expect(code).toContain("const { clock, pause, resume, pausedOnce, root } = usePausableClock();");
+      expect(code).toMatch(/<div\s+ref=\{root\}\s+className=\{`tm-play/);
+    }
+    const css = await Bun.file(new URL("./timer.css", import.meta.url)).text();
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g);
+    const wide = [...rules].filter(([, selector, body]) => body.includes("animation-play-state") && (selector.includes("*") || selector.includes("tm-paused")));
+    expect(wide.map(([, selector]) => selector.trim())).toEqual([]);
+  });
+
   // What a picture works out from the clock (bites, digits, turns, the bar) reads the run's clock, never the real one,
   // or it went on while paused. Only the start screen, the own time's sheet, a menu's card and the clock itself may.
   test("nothing in a run reads the real clock but the run's clock", async () => {
