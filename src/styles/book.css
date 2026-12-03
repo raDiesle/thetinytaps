@@ -1950,6 +1950,12 @@
     margin-bottom: 0;
   }
 
+  /* A row of choices in the head (Lebendige Bilder's ways to play) keeps clear room above the cards: its slips' shadows
+     and tilted corners lay on the cards' tape (user feedback, December 2026; `oneLine.test.ts`). */
+  :root :is(.start-screen, .home):has(> .game-list.picture-list, > .mode-picker > .game-list.picture-list) > .menu-head:has(> .mode-level.one-line) {
+    margin-bottom: 20px;
+  }
+
   :root .home:has(> .game-list.picture-list) {
     gap: 4px;
   }
