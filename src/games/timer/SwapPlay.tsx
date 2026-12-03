@@ -107,7 +107,7 @@ export function SwapRun({
 }) {
   const t = useT();
   // The run's own clock (`pause.tsx`): real time less every pause, so a paused turn goes on where it stood.
-  const { clock, pause, resume, pausedOnce } = usePausableClock();
+  const { clock, pause, resume, pausedOnce, root } = usePausableClock();
   const { now, paused } = clock;
   const [endsAt] = useState(() => (totalMs === undefined ? undefined : now() + totalMs));
   /** The turns, once the page lies still (null while it still turns). */
@@ -280,6 +280,7 @@ export function SwapRun({
   return (
     <RunClockProvider value={clock}>
       <div
+        ref={root}
         className={`tm-play${bar ? " tm-with-bar" : ""}${paused ? " tm-paused" : ""}${room.className}`}
         style={room.style}
         data-picture={picture}

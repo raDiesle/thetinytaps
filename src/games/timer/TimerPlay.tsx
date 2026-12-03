@@ -385,7 +385,7 @@ function TimerRun({
   const t = useT();
   // The run's own clock: real time less every pause (`pause.tsx`), so a phone put to sleep in between still ends when
   // the minutes are over, and a grown-up's pause holds everything worked out from it.
-  const { clock, pause, resume, pausedOnce } = usePausableClock();
+  const { clock, pause, resume, pausedOnce, root } = usePausableClock();
   const { now, paused } = clock;
   const [endsAt] = useState(() => now() + total);
   const [phase, setPhase] = useState<Phase>("running");
@@ -651,6 +651,7 @@ function TimerRun({
   return (
     <RunClockProvider value={clock}>
       <div
+        ref={root}
         className={`tm-play${bar ? " tm-with-bar" : ""}${paused ? " tm-paused" : ""}${room.className}`}
         style={room.style}
         data-picture={picture}
@@ -730,7 +731,7 @@ export function SceneParts({
       {picture === "pizza" && <PizzaScene glow={poke} />}
       {picture === "tidy" && <TidyScene count={MAX_TOYS} total={total} glow={poke} />}
       {picture === "blocks" && <BlocksScene count={MAX_BLOCKS} total={total} glow={poke} />}
-      {picture === "tunnel" && <TunnelScene count={MAX_DIG} total={total} glow={poke} />}
+      {picture === "tunnel" && <TunnelScene count={MAX_DIG} total={total} glow={poke} still={still} />}
       {picture === "jump" && <LiftScene total={total} startedAt={startedAt} glow={poke} still={still} />}
       {picture === "jar" && <JarScene count={MAX_MARBLES} total={total} glow={poke} />}
       {picture === "clock" && <ClockScene glow={poke} endsAt={startedAt + total} total={total} running={phase === "running"} still={still} />}
