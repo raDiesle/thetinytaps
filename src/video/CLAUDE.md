@@ -11,6 +11,14 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   description (`chapterList`: the first at 0:00, one shorter than 10 s joined to the one before, since YouTube shows
   chapters only when there are three of at least 10 s) and saves the lines as an .srt. A new video calls `chapter` where
   its parts begin, with names a parent would look for, never one per few seconds.
+  **The subtitles hold everything said and sung in the video, in its language** (user feedback, 4 December 2026: the
+  Zähne putzen videos had subtitles only for the song, none for Tapsi's lines of the story, the sink and the lion
+  before it): a video rendered frame by frame writes its voice's lines into the .srt too, from where its sound lays
+  them (`teethSongFiles(video, sound.lines)`), never the song's lines alone. And a video page lays out what is said
+  only once its language's texts are loaded (`useSound(video, ready)`): texts from a language's chunk (Zähne putzen's
+  „Good morning!“) fall back to German before it, find no recording and are left out – six of seven videos lost their
+  greeting that way and were rendered again (4 December 2026). Check a new video's first line with `--shots 0` and its
+  .srt in a language other than German before the long render.
 - `intro/`: the videos' intro (Y-01), at `/management/video-intro/` (user request, 1 December 2026): **one big book
   alone** on a warm wall (`bookIntro.ts`, `BookIntroScene`), 16 : 9 like the video, its cover cream linen with the
   **same words and pictures as the outro's sheet, without the sheet** – „Alltagshelfer & Lernspiele“, the address with
@@ -138,8 +146,9 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   first frame, then Zähne putzen's whole routine as the game plays it – the sugar monsters' story, the sink, roaring
   like a lion, the seven sung steps, the cheer, spitting and tidying – with nothing to tap, no controls, week chart or
   trophy (`TeethPlay video`), then the pin board. `bun run video zaehne --sprache <language>` writes the MP4, the
-  subtitles of the song (`.srt`, from `sung/sung-<language>.json`: each line's start and end from Whisper,
-  `scripts/song-lines.mjs`), `.youtube.txt` with chapters (`chapters` in `timeline.ts`: the story, the sink, the lion,
+  subtitles (`.srt`: Tapsi's lines before the brushing where the sound lays them, then the song's from
+  `sung/sung-<language>.json`, each line's start and end from Whisper, `scripts/song-lines.mjs`; `--shots 0` writes
+  them and the YouTube text anew in a minute, without rendering the video again), `.youtube.txt` with chapters (`chapters` in `timeline.ts`: the story, the sink, the lion,
   each step by the teeth it brushes, the end, the pin board, all in `CHAPTER_WORDS`) and with `--vorschaubild` the
   thumbnail (`TeethSongThumbnail`); `--tageszeit abends` and `--kind maedchen` make the other ways (morning and the boy
   by default). The game itself runs on the video's clock: `TeethPlay video={{ daytime, at }}` reads the routine's ms

@@ -10,7 +10,7 @@ import "../intro/intro.css";
 import "../outro/outro.css";
 import { youtubeText } from "../youtubeTexts";
 import { sungLines } from "./lyrics";
-import { loadTeethVideoSound, scheduleTeethVideoSound, type TeethVideoSound } from "./sound";
+import { loadTeethVideoSound, type PlacedLine, scheduleTeethVideoSound, type TeethVideoSound } from "./sound";
 import { TEETH_SONG_VIDEO_PICTURES, TeethSongScene, TeethSongThumbnail } from "./TeethSongScene";
 import { chapters, chaptersHeading, routineToVideo, type TeethVideo, teethVideo, VIDEO_LANGUAGES, type VideoChild, type VideoLanguage } from "./timeline";
 import "./zaehne.css";
@@ -19,13 +19,16 @@ import "./zaehne.css";
 const chapterMarks = (video: TeethVideo) => chapterList(chapters(video), video.videoSeconds);
 
 /**
- * The files `bun run video zaehne --sprache <language>` writes beside the video, by their ending: subtitles of the song
- * in its language and the text for YouTube Studio with its chapters.
+ * The files `bun run video zaehne --sprache <language>` writes beside the video, by their ending: subtitles in its
+ * language of everything said and sung – Tapsi's lines before the brushing (`voice`, as the sound lays them) and the
+ * song's lines – and the text for YouTube Studio with its chapters.
  */
-export function teethSongFiles(video: TeethVideo): Record<string, string> {
+export function teethSongFiles(video: TeethVideo, voice: readonly PlacedLine[]): Record<string, string> {
   const text = youtubeText("zaehne", video.language);
+  // The voice's lines too, not only the song's (user feedback, 4 December 2026: the story, the sink and the lion had none).
+  const said = voice.map((line) => ({ at: routineToVideo(line.from), seconds: (line.to - line.from) / 1000, text: line.text }));
   return {
-    srt: srt(sungLines(video.language, routineToVideo(video.routine.introMs) - video.songStart), video.videoSeconds),
+    srt: srt([...said, ...sungLines(video.language, routineToVideo(video.routine.introMs) - video.songStart)], video.videoSeconds),
     "youtube.txt": `${text.title}\n\n${text.description}\n\n${chaptersHeading(video.language)}:\n${chapterText(chapterMarks(video))}\n`,
   };
 }
@@ -63,17 +66,30 @@ function useSetUp(video: TeethVideo) {
   return texts && app === video.language && common.figure === video.child;
 }
 
-/** Everything the sound needs, once it is fetched and decoded (null if it can't be). */
-function useSound(video: TeethVideo) {
+/**
+ * Everything the sound needs, once it is fetched and decoded (null if it can't be) – only once the video's language is
+ * set up (`ready`): the morning's and evening's lines come from the language's chunk, and laid out before it had come,
+ * the greeting fell back to German, found no recording and left „Good morning!“ out of every video but the German one
+ * (4 December 2026).
+ */
+function useSound(video: TeethVideo, ready: boolean) {
   const [sound, setSound] = useState<TeethVideoSound | null | undefined>(undefined);
   useEffect(() => {
     setSound(undefined);
-    loadTeethVideoSound(video).then(setSound, (error: unknown) => {
-      // The tool waits for the handle in vain then: its console says why.
-      console.error("The teeth video's sound could not be loaded:", error);
-      setSound(null);
-    });
-  }, [video]);
+    if (!ready) return;
+    let current = true;
+    loadTeethVideoSound(video).then(
+      (loaded) => current && setSound(loaded),
+      (error: unknown) => {
+        // The tool waits for the handle in vain then: its console says why.
+        console.error("The teeth video's sound could not be loaded:", error);
+        if (current) setSound(null);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [video, ready]);
   return sound;
 }
 
@@ -93,7 +109,7 @@ export function TeethSongVideo() {
   const child: VideoChild = isRender() ? (asked.get("kind") === "maedchen" ? "girl" : "boy") : figure;
   const video = teethVideo(language, daytime, child);
   const ready = useSetUp(video);
-  const sound = useSound(video);
+  const sound = useSound(video, ready);
   const decoded = usePicturesDecoded(TEETH_SONG_VIDEO_PICTURES);
   const schedule = useMemo(() => (sound ? scheduleTeethVideoSound(video, sound) : null), [video, sound]);
   const scene = (t: number) => <TeethSongScene t={t} video={video} />;
@@ -104,9 +120,15 @@ export function TeethSongVideo() {
     if (asked.has("vorschaubild"))
       return <RenderPlay seconds={0} scene={() => <TeethSongThumbnail video={video} />} schedule={() => undefined} pictures={TEETH_SONG_VIDEO_PICTURES} />;
     // The tool waits for the handle, so it comes only with the sound decoded.
-    if (!schedule) return null;
+    if (!schedule || !sound) return null;
     return (
-      <RenderPlay seconds={video.videoSeconds} scene={scene} schedule={schedule} pictures={TEETH_SONG_VIDEO_PICTURES} files={() => teethSongFiles(video)} />
+      <RenderPlay
+        seconds={video.videoSeconds}
+        scene={scene}
+        schedule={schedule}
+        pictures={TEETH_SONG_VIDEO_PICTURES}
+        files={() => teethSongFiles(video, sound.lines)}
+      />
     );
   }
   const minutes = Math.floor(video.videoSeconds / 60);
