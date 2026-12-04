@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { languagePrefix } from "@/content/seo";
 import { chapterList, MIN_CHAPTER_SECONDS, MIN_CHAPTERS, srt } from "../captions";
 import { MAX_TOYS, tidyTimes } from "@/games/timer/tidy";
 import { SUNG_LINES, SUNG_LINES_10, sungLines } from "./lyrics";
@@ -107,7 +108,7 @@ test("the video page loads its language's texts before the render starts", () =>
 test.each(VIDEOS)("$language: the text for YouTube is all in its language", async (video) => {
   const { tidySongFiles } = await import("./TidySongVideo");
   const text = tidySongFiles(video)["youtube.txt"];
-  const prefix = video.language === "de" ? "" : `/${video.language}`;
+  const prefix = languagePrefix(video.language);
   expect(text).toContain(`▶ https://www.littlestepstogrow.com${prefix}/timer/`);
   if (video.language !== "en") expect(text).not.toContain("A five-minute tidy-up song");
 });
@@ -218,7 +219,7 @@ test.each(LONG)("$language, 10 minutes: the thumbnail says ten minutes over the 
 test.each(LONG)("$language, 10 minutes: the text for YouTube is its own, in its language", async (video) => {
   const { tidySongFiles } = await import("./TidySongVideo");
   const text = tidySongFiles(video)["youtube.txt"];
-  const prefix = video.language === "de" ? "" : `/${video.language}`;
+  const prefix = languagePrefix(video.language);
   expect(text).toContain(`▶ https://www.littlestepstogrow.com${prefix}/timer/`);
   expect(text).toContain("10");
   expect(text).not.toContain("A five-minute tidy-up song");
