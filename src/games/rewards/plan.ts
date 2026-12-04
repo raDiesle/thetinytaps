@@ -108,6 +108,16 @@ export interface Plan {
   /** Countdown only: how a night looks (`NIGHT_LOOKS`); where missing the child in bed follows „Junge / Mädchen“. */
   night?: string;
   /**
+   * Countdown only: its „Zeitraum“ (user request, 4 December 2026) – hours on one day („in three hours Grandma comes“),
+   * the nights of a week („in six days we go to the zoo“) or a month's calendar („Christmas is on the 24th“). Missing
+   * (made before): the week, or the month where its nights don't fit one (`waitOf`).
+   */
+  wait?: WaitSpan;
+  /** A Countdown in hours only: the hour its waiting began on `since` (0–23); a clock for every hour after it. */
+  fromHour?: number;
+  /** A Countdown in hours only: the hour of the big moment on `since` (up to 24, midnight). */
+  toHour?: number;
+  /**
    * A counting week's look (user feedback, November 2026): one card at the start of each row (`"compact"`, the
    * default) or the card's picture over the circles of every day (`"pictures"`). Chosen in the band, never changed by
    * what the cards are.
@@ -219,6 +229,31 @@ export const COUNTDOWN_NIGHTS = 5;
 /** The most nights a Countdown counts: a month of moons still fits a sheet, and is as far as a child looks ahead. */
 export const MAX_NIGHTS = 31;
 
+/** The most nights a Countdown on a week counts: one bed for each night of a week. */
+export const WEEK_NIGHTS = 7;
+
+/** The nights a Countdown on a month's calendar starts with where it had none: two weeks, which want a calendar. */
+export const MONTH_NIGHTS = 14;
+
+/** The hours a Countdown in hours starts with. */
+export const COUNTDOWN_HOURS = 3;
+
+/** The most hours a Countdown in hours counts: half a day of clocks still fits a sheet. */
+export const MAX_HOURS = 12;
+
+/** How a Countdown counts its waiting, its „Zeitraum“: clocks for the hours today, beds for a week's nights, a month's calendar. */
+export type WaitSpan = "hours" | "week" | "month";
+
+/** The Zeitraum of a Countdown: the one chosen, or for one made before the week – the month where its nights don't fit one. */
+export function waitOf(plan: Plan): WaitSpan {
+  if (plan.wait) return plan.wait;
+  if (!plan.since || !plan.bigDay) return "week";
+  return nightsUntil(new Date(`${plan.since}T12:00`), new Date(`${plan.bigDay}T12:00`)) > WEEK_NIGHTS ? "month" : "week";
+}
+
+/** The most a Countdown of a Zeitraum counts: hours on one day, the nights of a week or of a month. */
+export const waitMost = (span: WaitSpan): number => (span === "hours" ? MAX_HOURS : span === "week" ? WEEK_NIGHTS : MAX_NIGHTS);
+
 /** A day `n` days after `day`, at noon (no trouble with the clock change). */
 export const daysLater = (day: Date, n: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate() + n, 12);
 
@@ -228,8 +263,14 @@ export const bigDayOf = (plan: Plan, today: Date): Date => (plan.bigDay ? new Da
 /** The card of a Countdown: the picture of its big day (Geburtstag, Urlaub, Oma kommt). */
 export const bigDayStep = (plan: Plan): PlanStep | undefined => plan.days[0]?.[0];
 
-/** Moons left on a day: one for every night until the big day, none on the day itself and after, at most `MAX_NIGHTS`. */
-export const moonsLeft = (plan: Plan, day: Date): number => Math.min(MAX_NIGHTS, Math.max(0, nightsUntil(day, bigDayOf(plan, day))));
+/**
+ * What is left to wait at a moment: one for every night until the big day (none on the day itself and after, at most
+ * `MAX_NIGHTS`), or on a Countdown in hours one for every hour still to come.
+ */
+export const moonsLeft = (plan: Plan, day: Date): number =>
+  waitOf(plan) === "hours"
+    ? hoursOf(plan, day, undefined).filter((hour) => hour.state === "later").length
+    : Math.min(MAX_NIGHTS, Math.max(0, nightsUntil(day, bigDayOf(plan, day))));
 
 /**
  * One night of a Countdown's waiting (H-05, „Wie oft noch schlafen?“), drawn as a card of the child asleep in bed with
@@ -240,6 +281,10 @@ export const moonsLeft = (plan: Plan, day: Date): number => Math.min(MAX_NIGHTS,
 export interface Night {
   key: string;
   state: "done" | "now" | "later";
+  /** Its morning: the day whose tap fills it (a calendar's day); on a Countdown in hours the day of the waiting. */
+  morning: Date;
+  /** On a Countdown in hours: the hour on the clock from which it may be tapped (1–24). */
+  hour?: number;
 }
 
 /** The task id of a night's tick, whatever the big day's picture: choosing another one keeps the suns. */
@@ -254,13 +299,55 @@ export function withBigDay(plan: Plan, key: string, today: Date): Plan {
   return { ...plan, bigDay: key, since: over ? dayKey(today) : plan.since };
 }
 
+/** The moment an hour of a waiting in hours ends: `hour` o'clock on its day (24 is the midnight after it). */
+const hourAt = (day: string, hour: number): Date => {
+  const at = new Date(`${day}T00:00`);
+  at.setHours(hour);
+  return at;
+};
+
 /**
- * A Countdown with a night more or fewer to wait (＋ and 🗑️ on the sheet while it is made): the big day moves, the
- * nights still to come stay between none and `MAX_NIGHTS`, and the suns tapped so far stay (`withBigDay`).
+ * A Countdown in hours given a new big moment, `hour` o'clock today: a waiting already over (another day, or its
+ * moment come) begins anew at this hour; one only moved keeps the clocks tapped so far. It never counts more than
+ * `MAX_HOURS` clocks.
+ */
+export function withBigHour(plan: Plan, hour: number, now: Date): Plan {
+  const today = dayKey(now);
+  const over = plan.since !== today || plan.fromHour === undefined || plan.toHour === undefined || now >= hourAt(today, plan.toHour);
+  const to = Math.max(now.getHours(), Math.min(24, hour));
+  const from = over ? now.getHours() : Math.min(plan.fromHour ?? now.getHours(), to);
+  return { ...plan, since: today, bigDay: today, fromHour: Math.max(from, to - MAX_HOURS), toHour: to };
+}
+
+/**
+ * A Countdown with a night (or an hour) more or fewer to wait (＋ and 🗑️ on the sheet while it is made): the big day
+ * moves, what is still to come stays between none and the most its Zeitraum counts (`waitMost`), and the suns tapped so
+ * far stay (`withBigDay`, `withBigHour`).
  */
 export function withNightsLeft(plan: Plan, by: number, today: Date): Plan {
-  const left = Math.max(0, Math.min(MAX_NIGHTS, moonsLeft(plan, today) + by));
+  const span = waitOf(plan);
+  const left = Math.max(0, Math.min(waitMost(span), moonsLeft(plan, today) + by));
+  if (span === "hours") return withBigHour(plan, today.getHours() + left, today);
   return withBigDay(plan, dayKey(daysLater(today, left)), today);
+}
+
+/**
+ * A Countdown in another Zeitraum (the editor's choice; user request, 4 December 2026): in hours it waits from this
+ * hour for `COUNTDOWN_HOURS` today; on a week or a month it keeps its big day where that fits, else the big day comes
+ * `COUNTDOWN_NIGHTS` (a week) or `MONTH_NIGHTS` (a month) from today, or as far as the week reaches. It stays a Countdown.
+ */
+export function withWait(plan: Plan, span: WaitSpan, now: Date): Plan {
+  if (span === "hours") {
+    const hour = now.getHours();
+    return { ...plan, wait: span, since: dayKey(now), bigDay: dayKey(now), fromHour: hour, toHour: Math.min(24, hour + COUNTDOWN_HOURS) };
+  }
+  const { fromHour: _from, toHour: _to, ...rest } = plan;
+  const days: Plan = { ...rest, wait: span };
+  const left = plan.wait === "hours" ? 0 : moonsLeft(days, now);
+  const most = waitMost(span);
+  if (left >= 1 && left <= most) return days;
+  const nights = left > most ? most : span === "week" ? COUNTDOWN_NIGHTS : MONTH_NIGHTS;
+  return withBigDay(days, dayKey(daysLater(now, nights)), now);
 }
 
 /** When a Countdown's waiting began (`Plan.since`), or yesterday for one made before. */
@@ -273,17 +360,51 @@ const sinceOf = (plan: Plan, today: Date): Date => (plan.since ? new Date(`${pla
  */
 export function nightsOf(plan: Plan, today: Date, ticks: Record<string, number> | undefined): Night[] {
   if (!bigDayStep(plan)) return [];
+  if (waitOf(plan) === "hours") return hoursOf(plan, today, ticks);
   const big = bigDayOf(plan, today);
   const count = Math.min(MAX_NIGHTS, Math.max(0, nightsUntil(sinceOf(plan, today), big)));
   return Array.from({ length: count }, (_, i) => {
     const morning = daysLater(big, i - count + 1);
     const key = cellKey(morning, NIGHT);
-    return { key, state: nightsUntil(today, morning) > 0 ? "later" : ticks?.[key] ? "done" : "now" };
+    return { key, morning, state: nightsUntil(today, morning) > 0 ? "later" : ticks?.[key] ? "done" : "now" };
   });
 }
 
-/** Whether the big day has come for the child: it is here and the last morning tapped, or it is over. */
+/**
+ * The moment a Countdown in hours is seen at, for a day shown (the page keeps its day at noon): today the real time, so
+ * the hours light up as the clock reaches them; another day as it is.
+ */
+export function momentOn(day: Date, now = new Date()): Date {
+  return dayKey(day) === dayKey(now) ? now : day;
+}
+
+/** The task id of an hour's tick on a Countdown in hours, followed by its hour. */
+const HOUR = "stunde";
+
+/**
+ * A Countdown's hours at a moment (`now`, the real time): a clock for every hour from `fromHour` to the big moment,
+ * at most `MAX_HOURS`. Once the clock has reached an hour its field glows (`now`) until the child taps it (`done`);
+ * hours still to come are `later`.
+ */
+function hoursOf(plan: Plan, now: Date, ticks: Record<string, number> | undefined): Night[] {
+  const day = plan.since ?? dayKey(now);
+  const to = Math.min(24, plan.toHour ?? now.getHours());
+  const from = Math.max(0, to - MAX_HOURS, Math.min(plan.fromHour ?? to, to));
+  const morning = new Date(`${day}T12:00`);
+  return Array.from({ length: to - from }, (_, i) => {
+    const hour = from + i + 1;
+    const key = cellKey(morning, `${HOUR}${hour}`);
+    return { key, morning, hour, state: now < hourAt(day, hour) ? "later" : ticks?.[key] ? "done" : "now" };
+  });
+}
+
+/** Whether the big day has come for the child: it is here and the last morning tapped, or it is over. In hours: its moment. */
 export function bigDayCome(plan: Plan, today: Date, ticks: Record<string, number> | undefined): boolean {
+  if (waitOf(plan) === "hours") {
+    const day = plan.since ?? dayKey(today);
+    if (dayKey(today) !== day) return dayKey(today) > day;
+    return today >= hourAt(day, plan.toHour ?? 0) && hoursOf(plan, today, ticks).every((hour) => hour.state === "done");
+  }
   const nights = nightsUntil(today, bigDayOf(plan, today));
   return nights < 0 || (nights === 0 && nightsOf(plan, today, ticks).every((night) => night.state === "done"));
 }

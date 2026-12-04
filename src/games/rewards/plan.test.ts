@@ -16,8 +16,10 @@ import {
   fromOlder,
   exampleTicks,
   gameOf,
+  MAX_HOURS,
   MAX_NIGHTS,
   MAX_STEPS,
+  momentOn,
   moonsLeft,
   nightsOf,
   nightsUntil,
@@ -47,8 +49,12 @@ import {
   withSame,
   withStepStars,
   withBigDay,
+  waitOf,
+  WEEK_NIGHTS,
+  withBigHour,
   withNightsLeft,
   withSteps,
+  withWait,
 } from "./plan";
 import { planFields, printsArrow, printsCards, ritualsOf } from "./PlanPrint";
 import { RITUALS, ritualOf } from "./rituals";
@@ -537,7 +543,56 @@ describe("a week's grid of stars", () => {
     expect(nightsOf(more, thu, log)[0].state).toBe("done");
     expect(moonsLeft(withNightsLeft(plan, -1, thu), thu)).toBe(moonsLeft(plan, thu) - 1);
     expect(moonsLeft(withNightsLeft(plan, -99, thu), thu)).toBe(0);
-    expect(moonsLeft(withNightsLeft(plan, 99, thu), thu)).toBe(MAX_NIGHTS);
+    // A week's waiting stays within a week, a month's within a month.
+    expect(moonsLeft(withNightsLeft(plan, 99, thu), thu)).toBe(WEEK_NIGHTS);
+    const month = withWait(plan, "month", thu);
+    expect(waitOf(month)).toBe("month");
+    expect(moonsLeft(withNightsLeft(month, 99, thu), thu)).toBe(MAX_NIGHTS);
+  });
+
+  // User request, 4 December 2026: „Wie lange warten?“ waits hours within a day, nights of a week or days of a month.
+  test("a Countdown waits in hours, a week or a month, and switching keeps it a Countdown", () => {
+    const tpl = PLAN_TEMPLATES.find((t) => t.view === "countdown");
+    if (!tpl) throw new Error("no Countdown template");
+    const plan = planFromTemplate(tpl, "de", WED);
+    const nine = new Date("2026-10-28T09:20");
+    const hours = withWait(plan, "hours", nine);
+    expect([hours.view, waitOf(hours), hours.fromHour, hours.toHour]).toEqual(["countdown", "hours", 9, 12]);
+    // Three clocks: 10, 11 and 12 o'clock, none reached yet.
+    const clocks = nightsOf(hours, nine, {});
+    expect(clocks.map((clock) => [clock.hour, clock.state])).toEqual([
+      [10, "later"],
+      [11, "later"],
+      [12, "later"],
+    ]);
+    expect(moonsLeft(hours, nine)).toBe(3);
+    // At 10:05 the first glows; its tap fills it, keyed by its hour, never by a night.
+    const ten = new Date("2026-10-28T10:05");
+    const first = nightsOf(hours, ten, {})[0];
+    expect(first.state).toBe("now");
+    expect(first.key).toBe(cellKey(ten, "stunde10"));
+    const log = addStar({}, hours.id, first.key, ten)[hours.id];
+    expect(nightsOf(hours, ten, log)[0].state).toBe("done");
+    expect(bigDayCome(hours, ten, log)).toBe(false);
+    // At noon every hour tapped: the big moment has come; the next day it is over.
+    const noon = new Date("2026-10-28T12:01");
+    const all = Object.fromEntries(nightsOf(hours, noon, {}).map((clock) => [clock.key, 1]));
+    expect(bigDayCome(hours, noon, all)).toBe(true);
+    expect(bigDayCome(hours, new Date("2026-10-29T08:00"), {})).toBe(true);
+    // ＋ and 🗑️ add and take an hour, never more than MAX_HOURS nor past midnight.
+    expect(moonsLeft(withNightsLeft(hours, 1, nine), nine)).toBe(4);
+    expect(moonsLeft(withNightsLeft(hours, -1, nine), nine)).toBe(2);
+    expect(moonsLeft(withNightsLeft(hours, 99, nine), nine)).toBe(MAX_HOURS);
+    expect(withBigHour(hours, 40, new Date("2026-10-28T20:00")).toHour).toBeLessThanOrEqual(24);
+    // Back to a week or a month: nights again, the hours forgotten, still a Countdown.
+    for (const span of ["week", "month"] as const) {
+      const back = withWait(hours, span, nine);
+      expect([back.view, waitOf(back), back.fromHour, back.toHour], span).toEqual(["countdown", span, undefined, undefined]);
+      expect(moonsLeft(back, nine), span).toBeGreaterThan(0);
+    }
+    // The page keeps its day at noon: today the sheet asks the real time.
+    expect(momentOn(new Date("2026-10-28T12:00"), nine)).toBe(nine);
+    expect(momentOn(new Date("2026-10-27T12:00"), nine).getHours()).toBe(12);
   });
 
   test("every look of the nights has its picture and line-art twin, and follows „Junge / Mädchen“ until one is picked", () => {

@@ -46,7 +46,7 @@ import {
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
 import { dayPartsOf, withCounter, withDayParts } from "./plan";
-import { CHART_KINDS, defaultDraft, draftInSpan, draftOfKind, kindOf, SPANS } from "./ChartEditor";
+import { CHART_KINDS, defaultDraft, draftInSpan, draftOfKind, kindOf, SPANS, spansOf } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
 import {
   ACTIVITIES,
@@ -588,11 +588,12 @@ describe("one page for boards and plans", () => {
     }
   });
 
-  // One calendar on the shelf opens the editor, whose quick choice on top leads to the three things the page makes
-  // (user request, 26 November 2026): named in every app language, and in the wizard each turns the draft into its kind
+  // One calendar on the shelf opens the editor, whose quick choice on top leads to the five kinds the page makes
+  // (user requests, 26 November and 4 December 2026): named in every app language, and in the wizard each turns the draft into its kind
   // – a day's plan without a Zähler, the same with one, a Countdown – keeping name, colours and reward.
-  test("the editor's quick choice names Zeitplan, Belohnungstafel and Wie lange warten? and turns the draft into each", () => {
-    expect(CHART_KINDS.map((kind) => kind.id)).toEqual(["plan", "board", "countdown"]);
+  test("the editor's quick choice names the five kinds in their order and turns the draft into each", () => {
+    // User request, 4 December 2026: Sammeln third after the Belohnungstafel, then Erst – Dann, then the Countdown.
+    expect(CHART_KINDS.map((kind) => kind.id)).toEqual(["plan", "board", "collect", "first-then", "countdown"]);
     for (const kind of CHART_KINDS) for (const language of APP_LANGUAGES) expect(kind.label[language], `${kind.id} ${language}`).toBeTruthy();
     const start = defaultDraft("de");
     if (start.type !== "plan") throw new Error("Mein Tag is a plan");
@@ -604,6 +605,28 @@ describe("one page for boards and plans", () => {
       expect([chart.childName, chart.theme, chart.reward?.catalog], kind.id).toEqual(["Lena", "meer", "spielplatz"]);
       // From each kind back to every other.
       for (const back of CHART_KINDS) expect(kindOf(draftOfKind(back.id, made, "de")), `${kind.id} → ${back.id}`).toBe(back.id);
+    }
+  });
+
+  // User request, 4 December 2026: a Zeitraum picked never turns the chart into another kind – each kind offers only
+  // the spans that fit it, a Countdown its own three (hours, a week, a month) and no other.
+  test("each kind offers only its own Zeiträume, and picking one never changes the kind", () => {
+    const start = defaultDraft("de");
+    for (const kind of CHART_KINDS) {
+      const draft = draftOfKind(kind.id, start, "de");
+      const spans = spansOf(draft, true);
+      if (kind.id === "countdown") expect(spans.map((span) => span.id)).toEqual(["wait-hours", "wait-week", "wait-month"]);
+      else
+        expect(
+          spans.some((span) => span.id === "countdown" || span.id.startsWith("wait-")),
+          kind.id,
+        ).toBe(false);
+      if (kind.id === "collect" || kind.id === "first-then") expect(spans, kind.id).toEqual([]);
+      for (const span of spans) {
+        if (span.id.startsWith("wait-")) continue;
+        expect(kindOf(draftInSpan(span, draft, "de")), `${kind.id} in ${span.id}`).toBe(kind.id);
+      }
+      for (const language of APP_LANGUAGES) for (const span of spans) expect(span.label[language], `${span.id} ${language}`).toBeTruthy();
     }
   });
 

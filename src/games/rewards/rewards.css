@@ -1341,18 +1341,25 @@ svg.rw-ground-pic {
   margin-bottom: -2px;
 }
 
+/* Five kinds side by side (user request, 4 December 2026): each its drawing over its name, so the row stays one row. */
 .rw-chart-kind {
   display: inline-flex;
+  flex: 1 1 0;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 6px 18px 8px 10px;
+  gap: 2px;
+  min-width: 0;
+  max-width: 11em;
+  padding: 6px 8px 6px;
+  text-align: center;
   border: 2px solid var(--ink);
   border-bottom: 0;
   border-radius: 16px 16px 0 0;
   background: var(--paper-grain, none), color-mix(in srgb, var(--ink) 6%, var(--paper, #fff));
   color: inherit;
   font: inherit;
-  font-size: 1.15rem;
+  font-size: 1rem;
+  line-height: 1.1;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1363,8 +1370,8 @@ svg.rw-ground-pic {
 
 .rw-chart-kind-pic {
   flex: none;
-  width: 56px;
-  height: 38px;
+  width: 48px;
+  height: 32px;
   fill: color-mix(in srgb, var(--ink) 12%, #fff);
   stroke: var(--ink);
   stroke-width: 1.6;
@@ -1373,7 +1380,7 @@ svg.rw-ground-pic {
 }
 
 .rw-chart-kind[aria-pressed="true"] {
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   background: color-mix(in srgb, var(--sunshine) 22%, var(--paper, #fff));
   font-weight: 800;
   cursor: default;
