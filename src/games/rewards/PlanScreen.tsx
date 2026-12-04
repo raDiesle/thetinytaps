@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { dayKey } from "@/lib/days";
 import { useT } from "@/lib/language";
-import { playChime, playCountNote, playPop, playTusch, playTwinkle, unlockAudio } from "@/lib/sfx";
+import { playChime, playCountNote, playDing, playPop, playTusch, playTwinkle, unlockAudio } from "@/lib/sfx";
 import { type RoutineVisit, waitForStep } from "@/lib/routine";
 import { loadRealSounds, playCrow } from "@/lib/realSounds";
 import { forwardNearTaps } from "@/lib/tapTargets";
@@ -18,6 +18,7 @@ import {
   currentStep,
   exampleTicks,
   gameOf,
+  momentOn,
   moonsLeft,
   nightsOf,
   pairsOf,
@@ -28,6 +29,7 @@ import {
   starsOf,
   stepDone,
   stepsOn,
+  waitOf,
 } from "./plan";
 import { RitualDialog } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
@@ -105,6 +107,8 @@ export function PlanScreen({
   /** A ritual's card open over the plan (H-58), for the card of that field key; „Gemacht“ ticks it. */
   const [ritual, setRitual] = useState<{ ritual: Ritual; key: string } | null>(null);
   const bigDay = plan.view === "countdown" ? bigDayStep(plan) : undefined;
+  /** A Countdown in hours: its hours light up by the clock. */
+  const hours = plan.view === "countdown" && waitOf(plan) === "hours";
   /** The party is the reward's, its stars all there (else the day's, every card done). */
   const [won, setWon] = useState(false);
   const rewardLabel = useRewardLabel();
@@ -157,6 +161,16 @@ export function PlanScreen({
   useEffect(() => {
     if (plan.view === "countdown") loadRealSounds([playCrow]);
   }, [plan.view]);
+
+  // A Countdown in hours: the next hour lights up when the clock reaches it, so the sheet is drawn again then.
+  const [, setHourShown] = useState(0);
+  useEffect(() => {
+    if (!hours) return;
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0, 1);
+    const timer = timers.later(() => setHourShown(next.getTime()), next.getTime() - now.getTime());
+    return () => clearTimeout(timer);
+  });
 
   // A card that just went into the box or came out of it flies there from where it was (only after a tap).
   useLayoutEffect(() => {
@@ -227,9 +241,9 @@ export function PlanScreen({
     const step = bigDayStep(plan);
     if (!root || !step) return;
     moonTimers.current.forEach(clearTimeout);
-    const card = root.querySelector(".pl-big-day");
+    const card = root.querySelector(".pl-big-day, .pl-cd-big");
     const waiting = root.querySelector("[data-night='now']");
-    const moons = moonsLeft(plan, day);
+    const moons = moonsLeft(plan, hours ? momentOn(day) : day);
     if (moons === 0) {
       if (waiting) {
         poke(waiting, "wiggle");
@@ -275,7 +289,9 @@ export function PlanScreen({
     setLog(next);
     setFresh(key);
     setUndo(key);
-    playCrow();
+    // A morning crows like a rooster; an hour of a Countdown in hours rings like a little clock.
+    if (hours) playDing();
+    else playCrow();
     const rect = el.getBoundingClientRect();
     glow(rect.left + rect.width / 2, rect.top + rect.height / 2);
     // The last morning: its sun rises, then the big day's picture comes big with its party.

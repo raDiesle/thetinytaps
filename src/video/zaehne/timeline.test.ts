@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { languagePrefix } from "@/content/seo";
 import { STEPS } from "@/games/teeth/steps";
-import { videoElapsed } from "@/games/teeth/TeethPlay";
+import { videoElapsed, videoHearing } from "@/games/teeth/TeethPlay";
+import { targetLanguageFor } from "@/content/targetLanguages";
 import { chapterList, MIN_CHAPTER_SECONDS, MIN_CHAPTERS, srt } from "../captions";
 import { SUNG_LINES, sungLines } from "./lyrics";
 import { lowSpans, type PlacedLine, placeLines } from "./sound";
@@ -160,9 +161,39 @@ test("the background song is fetched afresh for the video, never the visit's one
 
 test.each(VIDEOS)("$language: the text for YouTube is all in its language, with the chapters", async (video) => {
   const { teethSongFiles } = await import("./TeethSongVideo");
-  const text = teethSongFiles(video)["youtube.txt"];
+  const text = teethSongFiles(video, [])["youtube.txt"];
   const prefix = languagePrefix(video.language);
   expect(text).toContain(`▶ https://www.littlestepstogrow.com${prefix}/zaehne/`);
   expect(text).toContain("0:00 ");
   if (video.language !== "en") expect(text).not.toContain("A brushing song for toddlers");
+});
+
+// The subtitles showed only the song, while Tapsi's lines before it – the story, the sink, the lion – had none (user
+// feedback, 4 December 2026): every line said is in them, in the video's language.
+test.each(VIDEOS)("$language: the subtitles have Tapsi's lines before the brushing, in the video's language, then the song's", async (video) => {
+  const { teethSongFiles } = await import("./TeethSongVideo");
+  const language = targetLanguageFor(video.language);
+  const hearing = videoHearing(video.routine, video.daytime, language);
+  for (const l of hearing.lines) expect(l.line.lang).toBe(language.speechLang);
+  const voice = placeLines(hearing.lines.map((l) => ({ at: l.at, buffer: recording(1.5), text: l.line.text, queue: l.queue })));
+  expect(voice.length).toBeGreaterThan(3);
+  const file = teethSongFiles(video, voice).srt;
+  for (const line of voice) expect(file).toContain(line.text.trim());
+  const blocks = file.split("\n\n").filter(Boolean);
+  expect(blocks[0]).toContain(voice[0].text.trim());
+  // The song's first line follows the voice's last.
+  const firstSung = SUNG_LINES[video.language][0].text.trim();
+  expect(file.indexOf(firstSung)).toBeGreaterThan(file.indexOf(voice.at(-1)!.text.trim()));
+});
+
+test("the rendered page writes the voice's lines into the subtitles", () => {
+  expect(readFileSync(join(import.meta.dir, "TeethSongVideo.tsx"), "utf8")).toContain("teethSongFiles(video, sound.lines)");
+});
+
+// The greeting comes from the language's chunk: laid out before it was loaded, every video but the German one lost its
+// „Good morning!“ (4 December 2026).
+test("the page lays out its sound only once the language's texts are loaded", () => {
+  const page = readFileSync(join(import.meta.dir, "TeethSongVideo.tsx"), "utf8");
+  expect(page).toContain("const sound = useSound(video, ready);");
+  expect(page).toMatch(/if \(!ready\) return;\s+let current = true;\s+loadTeethVideoSound\(video\)/);
 });

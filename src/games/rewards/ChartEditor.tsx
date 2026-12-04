@@ -106,9 +106,13 @@ import {
   counting,
   dayPartsOf,
   daysLater,
-  MAX_NIGHTS,
   withBigDay,
+  withBigHour,
   withNightsLeft,
+  withWait,
+  waitMost,
+  waitOf,
+  type WaitSpan,
   MAX_STARS,
   type Plan,
   type PlanStep,
@@ -138,8 +142,8 @@ import { DrawnGroundPic } from "./drawnGround";
 /** A chart while it is made or changed: a board or a plan. */
 export type Draft = { type: "board"; board: Board } | { type: "plan"; plan: Plan };
 
-/** The time a chart covers, by the id of its view of either kind. */
-export type SpanId = "day" | "week" | "month" | "countdown" | "first-then" | "collect";
+/** A view a chart can be made in, of either kind; and the three Zeiträume of a Countdown (`WAIT_SPANS`). */
+export type SpanId = "day" | "week" | "month" | "countdown" | "first-then" | "collect" | `wait-${WaitSpan}`;
 
 /** A time span of the „Zeitraum“ switch, and the kind of chart and view it makes in the wizard. */
 interface Span {
@@ -156,10 +160,10 @@ const planLabel = (id: PlanView) => PLAN_VIEWS.find((view) => view.id === id)?.l
 const planHint = (id: PlanView) => PLAN_VIEWS.find((view) => view.id === id)?.hint;
 
 /**
- * „Zeitraum“ in the wizard, by the time a chart covers (user feedback, November 2026): a day, a week, a month, the
- * Countdown to a big day (H-41), then Erst – Dann, seldom used, and Sammeln last, which counts stars whatever the day.
- * Tag, Woche, Countdown and Erst – Dann are plans (Tag, Woche and Erst – Dann with a Zähler a Belohnungstafel), Monat
- * and Sammeln boards.
+ * Every view a new chart can be made in (`draftInSpan`): a day, a week, a month, the Countdown to a big day (H-41),
+ * Erst – Dann and Sammeln. Tag, Woche, Countdown and Erst – Dann are plans (Tag, Woche and Erst – Dann with a Zähler
+ * count stars), Monat and Sammeln boards. Only some of them are a „Zeitraum“ to choose: those of the chart's kind
+ * (`spansOf`) – Countdown, Erst – Dann and Sammeln are kinds of their own (user request, 4 December 2026).
  */
 export const SPANS: Span[] = [
   { id: "day", label: kindLabel("day"), type: "plan", hint: kindHint("day") },
@@ -170,8 +174,58 @@ export const SPANS: Span[] = [
   { id: "collect", label: kindLabel("collect"), type: "board", hint: kindHint("collect") },
 ];
 
-/** The span a draft is in: its view, of either kind. */
-const spanOf = (draft: Draft): SpanId => (draft.type === "board" ? draft.board.kind : draft.plan.view);
+/**
+ * The Zeitraum of „Wie lange warten?“ (user request, 4 December 2026: waiting happens within a day, a week and a month
+ * too): clocks for the hours today, beds for the nights of a week, a month's calendar – each still a Countdown.
+ */
+export const WAIT_SPANS: Span[] = [
+  {
+    id: "wait-hours",
+    label: kindLabel("day"),
+    type: "plan",
+    hint: {
+      en: "Today: a clock for every hour until the big moment",
+      de: "Heute: eine Uhr für jede Stunde bis zum großen Moment",
+      zh: "今天：离重要时刻的每个小时一个钟",
+      hi: "आज: बड़े पल तक हर घंटे के लिए एक घड़ी",
+      es: "Hoy: un reloj por cada hora hasta el gran momento",
+      ar: "اليوم: ساعة لكل ساعة حتى اللحظة الكبيرة",
+      ru: "Сегодня: часы на каждый час до важного момента",
+    },
+  },
+  {
+    id: "wait-week",
+    label: kindLabel("week"),
+    type: "plan",
+    hint: {
+      en: "A bed for every night until the big day – up to a week",
+      de: "Ein Bett für jede Nacht bis zum großen Tag – bis zu einer Woche",
+      zh: "离重要日子的每个晚上一张床——最多一周",
+      hi: "बड़े दिन तक हर रात के लिए एक बिस्तर – एक हफ़्ते तक",
+      es: "Una cama por cada noche hasta el gran día, hasta una semana",
+      ar: "سرير لكل ليلة حتى اليوم الكبير – حتى أسبوع",
+      ru: "Кроватка на каждую ночь до важного дня – до недели",
+    },
+  },
+  {
+    id: "wait-month",
+    label: kindLabel("month"),
+    type: "plan",
+    hint: {
+      en: "A calendar up to the big day – say, until Christmas",
+      de: "Ein Kalender bis zum großen Tag – zum Beispiel bis Weihnachten",
+      zh: "一直到重要日子的日历——比如到圣诞节",
+      hi: "बड़े दिन तक एक कैलेंडर – जैसे क्रिसमस तक",
+      es: "Un calendario hasta el gran día, por ejemplo hasta Navidad",
+      ar: "تقويم حتى اليوم الكبير – مثلًا حتى عيد الميلاد",
+      ru: "Календарь до важного дня – например, до Рождества",
+    },
+  },
+];
+
+/** The span a draft is in: its view, of either kind, or a Countdown's Zeitraum. */
+const spanOf = (draft: Draft): SpanId =>
+  draft.type === "board" ? draft.board.kind : draft.plan.view === "countdown" ? `wait-${waitOf(draft.plan)}` : draft.plan.view;
 
 /**
  * The first chart of the wizard (user decision, November 2026): „Mein Tag“, a star a card, in two lines, morning and
@@ -216,30 +270,65 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
   return { type: "board", board: span.id === "collect" ? board : { ...withBoardDayParts(board, parts), signs } };
 }
 
-/** The three things the page makes, as the shelf names them: a Zeitplan, a Belohnungstafel and a Countdown („Wie lange warten?“). */
-export type ChartKind = "plan" | "board" | "countdown";
+/**
+ * The kinds of chart the page makes (user request, 4 December 2026, after the shelf's three): a Zeitplan, a
+ * Belohnungstafel, Sammeln, Erst – Dann and a Countdown („Wie lange warten?“) – each keeps its kind whatever Zeitraum
+ * is chosen.
+ */
+export type ChartKind = "plan" | "board" | "collect" | "first-then" | "countdown";
 
-/** Which of the three a draft is: a board, and a plan whose cards count stars, are a Belohnungstafel. */
-export const kindOf = (draft: Draft): ChartKind =>
-  draft.type === "board" ? "board" : draft.plan.view === "countdown" ? "countdown" : counting(draft.plan) ? "board" : "plan";
+/**
+ * Which kind a draft is: a collecting board is Sammeln, a plan of pairs Erst – Dann and a Countdown its own, with or
+ * without stars; any other board, and a plan whose cards count stars, are a Belohnungstafel.
+ */
+export const kindOf = (draft: Draft): ChartKind => {
+  if (draft.type === "board") return draft.board.kind === "collect" ? "collect" : "board";
+  const view = draft.plan.view;
+  return view === "countdown" || view === "first-then" ? view : counting(draft.plan) ? "board" : "plan";
+};
 
-/** The quick choice on top of the editor (user request, 26 November 2026): the three, by the names of their books. */
+/**
+ * The quick choice on top of the editor (user requests, 26 November and 4 December 2026): the five kinds, the shelf's
+ * three by the names of their books, with Sammeln third after the Belohnungstafel and Erst – Dann before the Countdown.
+ */
 export const CHART_KINDS: { id: ChartKind; label: Localized }[] = [
   { id: "plan", label: SCHEDULE_BOOK },
   { id: "board", label: REWARD_BOOK },
+  { id: "collect", label: kindLabel("collect") },
+  { id: "first-then", label: planLabel("first-then") },
   { id: "countdown", label: WAIT_BOOK },
 ];
 
+/** The view a new chart of a kind is made in: a day's, or the kind's own. */
+const KIND_VIEW: Record<ChartKind, SpanId> = { plan: "day", board: "day", collect: "collect", "first-then": "first-then", countdown: "countdown" };
+
 /**
- * A draft turned into another of the three, in the wizard: a day's plan without a Zähler, the same with one, or a
- * Countdown – keeping name, photo, colours and reward like any other Zeitraum (`draftInSpan`).
+ * The Zeitraum a chart offers: only spans that keep its kind (user request, 4 December 2026: choosing another span
+ * never turns a Countdown into a Belohnungstafel). A Zeitplan is a day or a week, a Belohnungstafel a day, a week or a
+ * month, a Countdown hours, a week or a month; Sammeln and Erst – Dann have none. Under „Bearbeiten“ a plan stays a
+ * plan and a board a board, so there a plan has no month and a board its own views.
+ */
+export function spansOf(draft: Draft, making: boolean): Span[] {
+  const kind = kindOf(draft);
+  if (kind === "countdown") return WAIT_SPANS;
+  if (kind === "collect" || kind === "first-then") return [];
+  if (draft.type === "board" && !making)
+    return KINDS.filter((view) => view.id !== "collect").map((view): Span => ({ id: view.id, label: view.label, type: "board", hint: view.hint }));
+  const ids: SpanId[] = kind === "board" && making ? ["day", "week", "month"] : ["day", "week"];
+  return SPANS.filter((span) => ids.includes(span.id));
+}
+
+/**
+ * A draft turned into another kind, in the wizard: a day's plan without a Zähler, the same with one, a collecting
+ * board, an Erst – Dann or a Countdown – keeping name, photo, colours and reward like any other Zeitraum (`draftInSpan`).
  */
 export function draftOfKind(kind: ChartKind, from: Draft, language: TargetLanguageId): Draft {
   if (kindOf(from) === kind) return from;
-  const span = SPANS.find((s) => s.id === (kind === "countdown" ? "countdown" : "day")) ?? SPANS[0];
+  const span = SPANS.find((s) => s.id === KIND_VIEW[kind]) ?? SPANS[0];
   const made = draftInSpan(span, from, language);
-  if (kind === "countdown" || made.type !== "plan") return made;
-  if (kind !== "board") return { type: "plan", plan: withCounter(made.plan, 0) };
+  if (kind !== "plan" && kind !== "board") return made;
+  if (made.type !== "plan") return made;
+  if (kind === "plan") return { type: "plan", plan: withCounter(made.plan, 0) };
   // A Belohnungstafel made from a plan that never had a reward starts with the ice cream, as a new one does
   // (`defaultDraft`); „Ohne Belohnung“ chosen before (null) stays chosen, through a Zeitplan or a Countdown in between.
   const reward = made.plan.reward === undefined ? rewardFromCatalog(DEFAULT_REWARD) : made.plan.reward;
@@ -415,10 +504,9 @@ function useDraftHistory(draft: Draft, onChange: (draft: Draft) => void) {
 /**
  * A chart as it will look, changed right on it – the same in the wizard and under „Bearbeiten“ (user decision,
  * November 2026: „exakt gleiche Seite für Assistent und Seite“). On top two boxes (user request, 1 December 2026): the
- * chart's – the three things the page makes as its tabs (Zeitplan, Belohnungstafel, Wie lange warten?: in the wizard a
- * tab turns the draft into that one, under „Bearbeiten“ `onKind` shows that kind's chart), and under them only what the
- * sheet has no place to tap for: first the Zeitraum (in the wizard any span, a new chart from its first template; on the
- * page only views of the same kind, its cards kept), then the Tageszeiten and what moves where nothing counts – and
+ * chart's – the five kinds the page makes as its tabs (`CHART_KINDS`: in the wizard a tab turns the draft into that
+ * one, under „Bearbeiten“ `onKind` shows that kind's chart), and under them only what the sheet has no place to tap
+ * for: first the Zeitraum (only the spans of the chart's own kind, `spansOf`, so a span never changes the kind), then the Tageszeiten and what moves where nothing counts – and
  * „Stil“, the colours and the frame – what a tap on the sheet changes
  * (stars, reward, cards, the day's parts) is never there twice (user feedback, November 2026). Below, the sheet itself
  * in edit mode: each card and the reward have ⚙️ and 🗑️ in their corners (`SheetAction`), a card − ＋ at its stars; a
@@ -444,7 +532,7 @@ export function ChartEditor({
   day?: Date;
   /** „Weitere Einstellungen“, under the sheet. */
   more?: ReactNode;
-  /** Under „Bearbeiten“: show the chart of another of the three kinds (the wizard turns the draft itself). */
+  /** Under „Bearbeiten“: show the chart of another kind (the wizard turns the draft itself). */
   onKind?: (kind: ChartKind) => void;
 }) {
   const t = useT();
@@ -599,17 +687,12 @@ export function ChartEditor({
     else if (step) setEditing({ what: "card", key: step, every: all });
   };
 
-  // A Countdown is a chart of its own, like a board beside a plan: on the page it never turns into a day's plan or back.
-  const spans = making
-    ? SPANS
-    : draft.type === "plan"
-      ? draft.plan.view === "countdown"
-        ? []
-        : SPANS.filter((span) => span.type === "plan" && span.id !== "countdown")
-      : KINDS.map((kind): Span => ({ id: kind.id, label: kind.label, type: "board" }));
+  // Only the spans that keep the chart's kind: a Countdown stays a Countdown, whatever its Zeitraum.
+  const spans = spansOf(draft, making);
   const pickSpan = (span: Span) => {
     if (span.id === spanOf(draft)) return;
-    if (making) onChange(draftInSpan(span, draft, language));
+    if (draft.type === "plan" && span.id.startsWith("wait-")) setPlan(withWait(draft.plan, span.id.slice(5) as WaitSpan, new Date()));
+    else if (making) onChange(draftInSpan(span, draft, language));
     else if (draft.type === "plan") onChange({ type: "plan", plan: { ...draft.plan, view: span.id as PlanView } });
     else onChange({ type: "board", board: withKind(draft.board, span.id as BoardKind) });
   };
@@ -638,7 +721,7 @@ export function ChartEditor({
   return (
     <div className="rw-chart-editor">
       {/*
-        The chart's setup and its style, side by side above the sheet (user request, 1 December 2026): the three kinds as
+        The chart's setup and its style, side by side above the sheet (user request, 1 December 2026): the five kinds as
         big tabs on top of one box that holds what belongs to them – the Zeitraum and, right under it, the Tageszeiten and
         the other options of that chart –, and beside it „Stil“, the colours and the frame, where later looks join.
       */}
@@ -1202,13 +1285,33 @@ function SpanPic({ id }: { id: SpanId }) {
           {box(30, 8, 15, 16)}
         </>
       )}
-      {id === "countdown" && (
+      {(id === "countdown" || id === "wait-week") && (
         <>
           {[5, 14, 23].map((x) => (
             <path key={x} d={`M${x + 4} 10.5a5 5 0 1 0 0 9 5.5 5.5 0 0 1 0-9z`} />
           ))}
           <path d="M30 15h3m-1.5-1.5 1.5 1.5-1.5 1.5" fill="none" />
           {box(36, 8, 9, 14)}
+        </>
+      )}
+      {/* Two clocks up to the big moment. */}
+      {id === "wait-hours" && (
+        <>
+          {[9, 23].map((x, i) => (
+            <g key={x}>
+              <circle cx={x} cy={16} r={5.6} fill="none" />
+              <path d={`M${x} 16v-3.6 M${x} 16${i ? "l-2.6 1.6" : "l3 1"}`} fill="none" />
+            </g>
+          ))}
+          <path d="M31 16h3m-1.5-1.5 1.5 1.5-1.5 1.5" fill="none" />
+          {box(37, 9, 8, 14)}
+        </>
+      )}
+      {/* A month's calendar with the big day's star in it. */}
+      {id === "wait-month" && (
+        <>
+          {Array.from({ length: 19 }, (_, i) => box(4 + (i % 5) * 8.2, 4 + Math.floor(i / 5) * 6.2, 6.4, 4.8, i))}
+          <path d={starPath(40.8, 25, 3.6)} />
         </>
       )}
       {/* Two rings joined by the way, and a cup at its end (user feedback, November 2026). */}
@@ -1235,8 +1338,9 @@ function starPath(cx: number, cy: number, r: number) {
 }
 
 /**
- * The small drawing of each of the three kinds, in the Zeitraum's ink: cards in a row with the paper arrow under the
- * one to do (Zeitplan), cards with a star under each (Belohnungstafel), nights as moons up to a present (Wie lange warten?).
+ * The small drawing of each kind, in the Zeitraum's ink: cards in a row with the paper arrow under the one to do
+ * (Zeitplan), cards with a star under each (Belohnungstafel), rings along a way to a cup (Sammeln), two cards with an
+ * arrow (Erst – Dann), nights as moons up to a present (Wie lange warten?).
  */
 function KindPic({ id }: { id: ChartKind }) {
   const box = (x: number, y: number, w: number, h: number, key?: string | number) => <rect key={key} x={x} y={y} width={w} height={h} rx={1.5} />;
@@ -1254,6 +1358,21 @@ function KindPic({ id }: { id: ChartKind }) {
           {[10, 24, 38].map((x) => (
             <path key={x} d={starPath(x, 24.5, 5)} />
           ))}
+        </>
+      )}
+      {id === "collect" && (
+        <>
+          <path d="M11 16h21" fill="none" strokeDasharray="2 2.2" />
+          <circle cx={7} cy={16} r={4.6} />
+          <circle cx={20} cy={16} r={4.6} />
+          <path d="M33.5 8h11v4.5a5.5 5.5 0 0 1-11 0z M33.5 10h-2.2a2.4 2.4 0 0 0 2.6 4 M44.5 10h2.2a2.4 2.4 0 0 1-2.6 4 M39 18v4 M35.5 24.5h7v-2.5h-7z" />
+        </>
+      )}
+      {id === "first-then" && (
+        <>
+          {box(4, 8, 15, 16)}
+          <path d="M22 16h6m-3-3 3 3-3 3" fill="none" />
+          {box(30, 8, 15, 16)}
         </>
       )}
       {id === "countdown" && (
@@ -1894,22 +2013,42 @@ function BigDayDialog({ plan, onChange, onClose }: { plan: Plan; onChange: (plan
   const t = useT();
   const today = new Date();
   const step = bigDayStep(plan);
+  const span = waitOf(plan);
   const on = (key: string) => onChange(withBigDay(plan, key, today));
+  // In hours the big moment is an hour today, from the next one on, as far as `MAX_HOURS` reach (24 is midnight).
+  const hours = Array.from({ length: Math.min(24, today.getHours() + waitMost("hours")) - today.getHours() }, (_, i) => today.getHours() + i + 1);
+  const { id: language } = useAppLanguage();
+  const at = (hour: number) => new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(new Date(2026, 0, 1, hour % 24));
   return (
     <EditDialog title={t(BIG_DAY)} wide onClose={onClose}>
       <div className="rw-edit-row">
-        <label className="rw-opt-counter">
-          <span aria-hidden>📅</span>
-          <span className="rw-opt-name">{t({ de: "Datum", en: "Date", zh: "日期", hi: "तारीख़", es: "Fecha", ar: "التاريخ", ru: "Дата" })}</span>
-          <input
-            className="rw-big-day-date"
-            type="date"
-            value={dayKey(bigDayOf(plan, today))}
-            min={dayKey(today)}
-            max={dayKey(daysLater(today, MAX_NIGHTS))}
-            onChange={(e) => e.target.value && on(e.target.value)}
-          />
-        </label>
+        {span === "hours" ? (
+          <label className="rw-opt-counter">
+            <span aria-hidden>🕒</span>
+            <span className="rw-opt-name">{t({ en: "Time", de: "Uhrzeit", zh: "时间", hi: "समय", es: "Hora", ar: "الوقت", ru: "Время" })}</span>
+            <select className="rw-big-day-date" value={plan.toHour ?? ""} onChange={(e) => onChange(withBigHour(plan, Number(e.target.value), new Date()))}>
+              {plan.toHour !== undefined && !hours.includes(plan.toHour) && <option value={plan.toHour}>{at(plan.toHour)}</option>}
+              {hours.map((hour) => (
+                <option key={hour} value={hour}>
+                  {at(hour)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <label className="rw-opt-counter">
+            <span aria-hidden>📅</span>
+            <span className="rw-opt-name">{t({ de: "Datum", en: "Date", zh: "日期", hi: "तारीख़", es: "Fecha", ar: "التاريخ", ru: "Дата" })}</span>
+            <input
+              className="rw-big-day-date"
+              type="date"
+              value={dayKey(bigDayOf(plan, today))}
+              min={dayKey(today)}
+              max={dayKey(daysLater(today, waitMost(span)))}
+              onChange={(e) => e.target.value && on(e.target.value)}
+            />
+          </label>
+        )}
       </div>
       <h4 className="rw-edit-sub">
         {t({

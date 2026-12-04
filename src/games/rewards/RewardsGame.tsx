@@ -19,7 +19,7 @@ import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog
 import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
 import { PanelButton, useComputer, WorldSwitch } from "./pageParts";
-import { counting, fromOlder, type Plan, parseRoutineStep, restartDay, starsOf, stepsOn } from "./plan";
+import { counting, fromOlder, type Plan, parseRoutineStep, restartDay, starsOf, stepsOn, waitOf } from "./plan";
 import { PlanEditor } from "./PlanEditor";
 import { PlanPrint, planPosterSheet, printsCards } from "./PlanPrint";
 import { type MakeStep, makeSteps, StepBar, StepNav } from "./PrintSteps";
@@ -82,10 +82,10 @@ type Panel = "review" | "certificate";
 const DAYS_BACK = 7;
 const DAYS_AHEAD = 6;
 
-/** The wizard: closed, open on its first chart, or on one of the three kinds. */
+/** The wizard: closed, open on its first chart, or on one of the kinds (`CHART_KINDS`). */
 type WizardState = null | { start?: WizardStart };
 
-/** What an address opens: a board, a plan of the day, or a Countdown to a big day („Wie lange warten?“, H-05) – the editor's three kinds. */
+/** What an address opens: a board, a plan of the day, or a Countdown to a big day („Wie lange warten?“, H-05) – three of the editor's kinds. */
 export type PageKind = ChartKind;
 
 /**
@@ -193,7 +193,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   };
   const planTab = (p: Plan) => {
     const template = PLAN_TEMPLATES.find((tpl) => tpl.id === p.template);
-    return p.childName.trim() || !template ? planTitle(p) : t(template.label);
+    // A Countdown in hours counts hours: its own heading, never the template's „Wie oft noch schlafen?“.
+    return p.childName.trim() || !template || (p.view === "countdown" && waitOf(p) === "hours") ? planTitle(p) : t(template.label);
   };
 
   const changeBoard = (patch: Partial<Board>) => updateBoards({ boards: boards.boards.map((b) => (b.id === board?.id ? { ...b, ...patch } : b)) });
@@ -257,9 +258,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
    * shown or the newest of the kind), in the editor too – or the wizard on that kind where none is made yet.
    */
   const designKind = (kind: ChartKind) => {
+    const boardOf = (b: Board) => kindOf({ type: "board", board: b }) === kind;
     const planOf = (p: Plan) => kindOf({ type: "plan", plan: p }) === kind;
+    const madeBoard = board && boardOf(board) ? board : boards.boards.findLast(boardOf);
     const made = lastPlan && planOf(lastPlan) ? lastPlan : allPlans.findLast(planOf);
-    if (kind === "board" && board) showBoard(board.id);
+    if (madeBoard) showBoard(madeBoard.id);
     else if (made) showPlan(made.id);
     else return openWizard({ kind });
     setStep("edit");

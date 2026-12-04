@@ -23,7 +23,7 @@ import {
   themeVars,
 } from "./catalog";
 import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
-import { ItemPic, MarkPic, NightPic, PartyPic, SheetStrip } from "./pictures";
+import { HourPic, ItemPic, MarkPic, NightPic, PartyPic, SheetStrip } from "./pictures";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
@@ -34,9 +34,10 @@ import {
   bigDayStep,
   counting,
   dayPartsOf,
+  daysLater,
   MAX_STARS,
-  MAX_NIGHTS,
   MAX_STEPS,
+  momentOn,
   type Night,
   nightsOf,
   nightsUntil,
@@ -54,6 +55,8 @@ import {
   stepDone,
   stepLimit,
   stepsOn,
+  waitMost,
+  waitOf,
 } from "./plan";
 import { groundClass, SheetGround } from "./SheetGround";
 
@@ -133,12 +136,24 @@ export function useStepLabel() {
   };
 }
 
+/** The heading of a Countdown in hours where none was typed: it counts hours, not sleeps. */
+const HOURS_TITLE: EnglishFirst<(name: string) => string> = {
+  en: (n) => (n ? `How many more hours for ${n}?` : "How many more hours?"),
+  de: (n) => (n ? `Wie viele Stunden wartet ${n} noch?` : "Wie viele Stunden noch?"),
+  zh: (n) => `${n}还要等几个小时？`,
+  hi: (n) => (n ? `${n} को और कितने घंटे?` : "और कितने घंटे?"),
+  es: (n) => (n ? `¿Cuántas horas le faltan a ${n}?` : "¿Cuántas horas faltan?"),
+  ar: (n) => (n ? `كم ساعة باقية لـ ${n}؟` : "كم ساعة باقية؟"),
+  ru: (n) => (n ? `${n}: сколько ещё часов?` : "Сколько ещё часов?"),
+};
+
 /** The heading: the grown-up's own, or one made from the child's name. */
 export function usePlanTitle() {
   const t = useT();
   return (plan: Plan) => {
     const own = plan.title.trim();
     const template = PLAN_TEMPLATES.find((tpl) => tpl.id === plan.template)?.title;
+    if (plan.view === "countdown" && waitOf(plan) === "hours" && (!own || isTemplateTitle(own, template))) return t(HOURS_TITLE)(plan.childName.trim());
     if (own) return isTemplateTitle(own, template) ? t(template) : own;
     return t(AUTO_TITLES[plan.view === "week" ? "planWeek" : plan.view === "countdown" ? "planCountdown" : "day"])(plan.childName.trim());
   };
@@ -1510,6 +1525,18 @@ export const BIG_DAY: Localized = {
 
 /** A night's name: its tooltip and what is read out. */
 const NIGHT_NAME: Localized = { de: "Einmal schlafen", en: "One sleep", zh: "睡一觉", hi: "एक बार सोना", es: "Una noche", ar: "نومة واحدة", ru: "Одна ночь" };
+/** An hour's name on a Countdown in hours. */
+const HOUR_NAME: EnglishFirst = { en: "One hour", de: "Eine Stunde", zh: "一小时", hi: "एक घंटा", es: "Una hora", ar: "ساعة واحدة", ru: "Один час" };
+/** The ＋ after the hours while a Countdown in hours is made. */
+const ONE_MORE_HOUR: EnglishFirst = {
+  en: "One more hour",
+  de: "Eine Stunde mehr",
+  zh: "多一个小时",
+  hi: "एक घंटा और",
+  es: "Una hora más",
+  ar: "ساعة أخرى",
+  ru: "Ещё один час",
+};
 
 /**
  * One night of the Countdown as a card of its own (user feedback, November 2026: each night plainly a field): the child
@@ -1541,7 +1568,10 @@ function NightCard({
   addAfter?: boolean;
 }) {
   const t = useT();
-  const name = t(NIGHT_NAME);
+  // A Countdown in hours shows a clock per hour, one look for all: no picture of the nights to choose.
+  const hour = night.hour;
+  const name = hour === undefined ? t(NIGHT_NAME) : t(HOUR_NAME);
+  const more = hour === undefined ? t(ONE_MORE_NIGHT) : t(ONE_MORE_HOUR);
   return (
     <span className="pl-night-cell">
       <span
@@ -1560,50 +1590,57 @@ function NightCard({
         )}
         {edit && (
           <>
-            <SheetAction
-              act="swap"
-              ask={t({
-                de: "Bild der Nächte ändern",
-                en: "Change the picture of the nights",
-                zh: "更换夜晚的图片",
-                hi: "रातों की तस्वीर बदलें",
-                es: "Cambiar la imagen de las noches",
-                ar: "تغيير صورة الليالي",
-                ru: "Сменить картинку ночей",
-              })}
-              data={{ "data-edit": "night" }}
-            />
+            {hour === undefined && (
+              <SheetAction
+                act="swap"
+                ask={t({
+                  de: "Bild der Nächte ändern",
+                  en: "Change the picture of the nights",
+                  zh: "更换夜晚的图片",
+                  hi: "रातों की तस्वीर बदलें",
+                  es: "Cambiar la imagen de las noches",
+                  ar: "تغيير صورة الليالي",
+                  ru: "Сменить картинку ночей",
+                })}
+                data={{ "data-edit": "night" }}
+              />
+            )}
             {night.state === "later" && (
               <SheetAction
                 act="delete"
-                ask={t({
-                  de: "Eine Nacht weniger?",
-                  en: "One night fewer?",
-                  zh: "少一个晚上？",
-                  hi: "एक रात कम?",
-                  es: "¿Una noche menos?",
-                  ar: "ليلة أقل؟",
-                  ru: "На одну ночь меньше?",
-                })}
+                ask={
+                  hour === undefined
+                    ? t({
+                        de: "Eine Nacht weniger?",
+                        en: "One night fewer?",
+                        zh: "少一个晚上？",
+                        hi: "एक रात कम?",
+                        es: "¿Una noche menos?",
+                        ar: "ليلة أقل؟",
+                        ru: "На одну ночь меньше?",
+                      })
+                    : t({
+                        en: "One hour fewer?",
+                        de: "Eine Stunde weniger?",
+                        zh: "少一个小时？",
+                        hi: "एक घंटा कम?",
+                        es: "¿Una hora menos?",
+                        ar: "ساعة أقل؟",
+                        ru: "На один час меньше?",
+                      })
+                }
                 data={{ "data-edit": "delete-night" }}
               />
             )}
             {addAfter && (
-              <span
-                className="pl-insert pl-insert-row after"
-                data-edit="add-night"
-                role="button"
-                tabIndex={0}
-                aria-label={t(ONE_MORE_NIGHT)}
-                title={t(ONE_MORE_NIGHT)}
-              >
-                <InsertTab label={t(ONE_MORE_NIGHT)} />
+              <span className="pl-insert pl-insert-row after" data-edit="add-night" role="button" tabIndex={0} aria-label={more} title={more}>
+                <InsertTab label={more} />
               </span>
             )}
           </>
         )}
         <span className="pl-emoji" aria-hidden>
-          <NightPic look={look} lines={grey} />
+          {hour === undefined ? <NightPic look={look} lines={grey} /> : <HourPic hour={hour} lines={grey} />}
         </span>
         <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />
       </span>
@@ -1638,15 +1675,20 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
   const figure = useFigure();
   const step = bigDayStep(plan);
   const nightLook = nightLookOf(plan.night, figure);
-  const nights = look.print ? nightsOf(plan, day, undefined).filter((night) => night.state === "later") : nightsOf(plan, day, ticks);
+  const span = waitOf(plan);
+  // In hours the clock decides which hour may be tapped: today the real time, not the page's noon.
+  const at = span === "hours" ? momentOn(day) : day;
+  const nights = look.print ? nightsOf(plan, at, undefined).filter((night) => night.state === "later") : nightsOf(plan, at, ticks);
   // The last morning just tapped: its star lands first, then the picture comes big (PlanScreen's party). While it is
   // made the nights stay, so a night can be added after the big day.
-  const come = !edit && (look.print ? nights.length === 0 : bigDayCome(plan, day, ticks) && !nights.some((night) => night.key === fresh));
+  const come = !edit && (look.print ? nights.length === 0 : bigDayCome(plan, at, ticks) && !nights.some((night) => night.key === fresh));
   const shown = come ? [] : nights;
   const moons = nights.filter((night) => night.state === "later").length;
   const first = shown.findIndex((night) => night.state === "now");
   const tappable = !look.print && !edit;
-  const adds = edit && moons < MAX_NIGHTS;
+  const adds = edit && moons < waitMost(span);
+  if (span === "month" && step && !come)
+    return <MonthNights plan={plan} nights={shown} day={day} step={step} look={look} edit={edit} fresh={fresh} tappable={tappable} first={first} adds={adds} />;
   // No empty place kept for the ＋ (user feedback, November 2026): it sits on the last night's edge, alone only with no night.
   const cells = Math.max(shown.length, adds ? 1 : 0);
   // Upright, the picture goes under the nights; wide, beside them – the nights get the room the picture leaves (the
@@ -1654,7 +1696,8 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
   // night is a card taller than wide (`STAR_CARD`), so the rows are planned in its widths.
   const tall = aspect < 1.25;
   const { cols, rows } = planLayout(cells, (tall ? aspect / 0.55 : Math.max(0.4, aspect * 1.2 - 0.85)) / STAR_CARD);
-  const sleeps = t(SLEEPS_LEFT)(moons);
+  const sleeps = t(span === "hours" ? HOURS_LEFT : SLEEPS_LEFT)(moons);
+  const more = span === "hours" ? t(ONE_MORE_HOUR) : t(ONE_MORE_NIGHT);
   return (
     <div className={`pl-countdown${tall ? " tall" : ""}${come ? " arrived" : ""}`}>
       {cells > 0 && (
@@ -1682,9 +1725,9 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
             ))}
             {adds && shown.length === 0 && (
               <span className="pl-night-cell">
-                <span className="pl-add pl-night-add" data-edit="add-night" role="button" tabIndex={0} aria-label={t(ONE_MORE_NIGHT)} title={t(ONE_MORE_NIGHT)}>
+                <span className="pl-add pl-night-add" data-edit="add-night" role="button" tabIndex={0} aria-label={more} title={more}>
                   <PlusSign />
-                  <span className="pl-add-text">{t(ONE_MORE_NIGHT)}</span>
+                  <span className="pl-add-text">{more}</span>
                 </span>
               </span>
             )}
@@ -1717,6 +1760,136 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
       ) : (
         <NoSteps />
       )}
+    </div>
+  );
+}
+
+/** „Noch 3 Stunden“: what the hours of a Countdown in hours say for grown-ups (the tooltip, read out). */
+const HOURS_LEFT: Localized<(hours: number) => string> = {
+  de: (n) => (n === 1 ? "Noch 1 Stunde" : `Noch ${n} Stunden`),
+  en: (n) => (n === 1 ? "1 more hour" : `${n} more hours`),
+  zh: (n) => `还有${n}个小时`,
+  hi: (n) => (n === 1 ? "1 घंटा और" : `${n} घंटे और`),
+  es: (n) => (n === 1 ? "Falta 1 hora" : `Faltan ${n} horas`),
+  ar: (n) => (n === 1 ? "بقيت ساعة واحدة" : `بقيت ${n} ساعات`),
+  ru: (n) => {
+    const form = new Intl.PluralRules("ru").select(n);
+    return `Ещё ${n} ${form === "one" ? "час" : form === "few" ? "часа" : "часов"}`;
+  },
+};
+
+/** The ＋ after the big day in a month's calendar while it is made. */
+const ONE_MORE_DAY: EnglishFirst = {
+  en: "One more day",
+  de: "Ein Tag mehr",
+  zh: "多一天",
+  hi: "एक दिन और",
+  es: "Un día más",
+  ar: "يوم آخر",
+  ru: "Ещё один день",
+};
+
+/**
+ * A Countdown in a month (user request, 4 December 2026: „ist Weihnachten am 24.“): a calendar of the weeks up to the
+ * big day, Monday first, each day its number for the grown-up and – from the first morning of the waiting – a star
+ * field the child fills that morning, as the nights' cards do; the big day's own field is golden and holds its picture.
+ * The days before the waiting stay plain, and nothing comes after the big day but, while it is made, its ＋.
+ */
+function MonthNights({
+  plan,
+  nights,
+  day,
+  step,
+  look,
+  edit,
+  fresh,
+  tappable,
+  first,
+  adds,
+}: {
+  plan: Plan;
+  nights: Night[];
+  day: Date;
+  step: PlanStep;
+  look: StepsProps["look"];
+  edit: boolean;
+  fresh: string | null | undefined;
+  tappable: boolean;
+  first: number;
+  adds: boolean;
+}) {
+  const t = useT();
+  const label = useStepLabel();
+  const { speechLang } = useAppLanguage();
+  const names = t(dayNamesIn(plan.dayNames));
+  const big = nights.at(-1)?.morning ?? daysLater(day, 0);
+  const start = nights[0]?.morning ?? big;
+  const monday = daysLater(start, -weekday(start));
+  const last = adds ? daysLater(big, 1) : big;
+  const count = (Math.floor((last.getTime() - monday.getTime()) / 86_400_000 / 7) + 1) * 7;
+  const days = Array.from({ length: count }, (_, i) => daysLater(monday, i));
+  const byDay = new Map(nights.map((night, i) => [dayKey(night.morning), { night, i }]));
+  const month = new Intl.DateTimeFormat(speechLang, { month: "long" });
+  const months = [...new Set([start, big].map((d) => month.format(d)))].join(" – ");
+  const sleeps = t(SLEEPS_LEFT)(nights.filter((night) => night.state === "later").length);
+  const grey = look.print && !look.color;
+  return (
+    <div className="pl-cd-month" role="group" aria-label={sleeps} title={look.print || edit ? undefined : sleeps}>
+      <div className="pl-cd-month-name">{months}</div>
+      <div className="pl-cd-cal" style={{ gridTemplateRows: `auto repeat(${count / 7}, minmax(0, 1fr))` }}>
+        {names.map((name) => (
+          <span key={name} className="pl-cd-cal-head">
+            {name}
+          </span>
+        ))}
+        {days.map((d, i) => {
+          const key = dayKey(d);
+          const isBig = key === dayKey(big);
+          const found = byDay.get(key);
+          const night = found?.night;
+          if (adds && i > 0 && dayKey(daysLater(d, -1)) === dayKey(big))
+            return (
+              <span
+                key={key}
+                className="pl-cd-day pl-add"
+                data-edit="add-night"
+                role="button"
+                tabIndex={0}
+                aria-label={t(ONE_MORE_DAY)}
+                title={t(ONE_MORE_DAY)}
+              >
+                <PlusSign />
+              </span>
+            );
+          const inside = night || isBig;
+          return (
+            <span
+              key={key}
+              className={`pl-cd-day${inside ? " in" : ""}${isBig ? " pl-cd-big" : ""}${weekday(d) > 4 ? " rw-weekend" : ""}${night ? ` pl-night ${night.state}` : ""}${night && night.key === fresh ? " fresh" : ""}`}
+              data-night={tappable && night ? night.state : undefined}
+              data-key={tappable && night ? night.key : undefined}
+              data-tap={tappable && night ? tapState({ goal: night.state === "now", done: night.state === "done" }) : undefined}
+              {...(isBig && tappable && !night ? { "data-big-day": "" } : {})}
+              {...(isBig && edit ? BIG_DAY_EDIT : {})}
+              title={look.print ? undefined : isBig ? (edit ? t(BIG_DAY) : label(step)) : undefined}
+            >
+              <span className="pl-cd-num">{d.getDate()}</span>
+              {found && found.i === first && (
+                <span className="pl-night-hand" aria-hidden>
+                  👇
+                </span>
+              )}
+              {isBig && (
+                <span className="pl-cd-big-pic" aria-hidden>
+                  <ItemPic item={step} lines={grey} />
+                </span>
+              )}
+              {isBig && edit && <SheetAction act="configure" ask={t(BIG_DAY)} data={{ "data-edit": "big-day" }} />}
+              {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }

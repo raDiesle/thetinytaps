@@ -4,7 +4,7 @@ import { type EnglishFirst, type Localized, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
 import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
-import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn } from "./plan";
+import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
 import { MIN_CARD_MM, type PhotoFormat } from "./photo";
 import { PhotoPrint } from "./PhotoPrint";
@@ -130,6 +130,17 @@ const COUNTDOWN_NOTE: Localized = {
   es: "Se imprimen las noches a partir de hoy. Cada mañana su peque pega una estrella en el círculo de la noche o lo colorea: así ve cómo se acerca el gran día.",
   ar: "تُطبع الليالي ابتداءً من اليوم. كل صباح يُلصق طفلكم نجمة في دائرة الليلة أو يلوّنها – فيرى كيف يقترب اليوم الكبير.",
   ru: "Печатаются ночи, начиная с сегодняшней. Каждое утро ваш ребёнок наклеивает звёздочку в кружок ночи или раскрашивает его – так он видит, как приближается большой день.",
+};
+
+/** The same for a Countdown in hours: a clock for every hour still to come. */
+const HOURS_NOTE: EnglishFirst = {
+  en: "A clock is printed for every hour still to come. Each time the clock strikes the hour, your child sticks a star into its circle or colors it in – so the waiting gets shorter, hour by hour.",
+  de: "Gedruckt wird eine Uhr für jede Stunde, die noch kommt. Jedes Mal, wenn eine volle Stunde vorbei ist, klebt Ihr Kind einen Stern in ihren Kreis oder malt ihn aus – so wird das Warten Stunde um Stunde kürzer.",
+  zh: "每个还没到来的小时都会打印一个钟面。每到整点，您的孩子就在它的圆圈里贴一颗星星或把它涂上颜色——这样等待一小时一小时地变短。",
+  hi: "आने वाले हर घंटे के लिए एक घड़ी छापी जाती है। हर बार जब पूरा घंटा होता है, आपका बच्चा उसके गोले में एक तारा चिपकाता है या उसमें रंग भरता है – इस तरह इंतज़ार घंटे-दर-घंटे छोटा होता है।",
+  es: "Se imprime un reloj por cada hora que falta. Cada vez que el reloj marca la hora en punto, su peque pega una estrella en su círculo o lo colorea: así la espera se acorta hora a hora.",
+  ar: "تُطبع ساعة لكل ساعة باقية. وكلما اكتملت ساعة، يُلصق طفلكم نجمة في دائرتها أو يلوّنها – فيقصر الانتظار ساعة بعد ساعة.",
+  ru: "Печатаются часы для каждого оставшегося часа. Каждый раз, когда проходит час, ваш ребёнок наклеивает звёздочку в его кружок или раскрашивает его – так ожидание становится короче час за часом.",
 };
 
 /** The page's orientation: the grown-up's choice, or what suits the plan. */
@@ -327,7 +338,9 @@ export function PlanPrint({
             {medium === "a4" && plan.view !== "week" && !plan.same && `${t(SHOWN_DAY)} `}
             {/* The Countdown's nights, the rings, arrow or field of a Jetzt – Dann, else the cards to swap. */}
             {plan.view === "countdown"
-              ? t(COUNTDOWN_NOTE)
+              ? waitOf(plan) === "hours"
+                ? t(HOURS_NOTE)
+                : t(COUNTDOWN_NOTE)
               : fields > 0 && medium === "a4"
                 ? t(TICK_NOTES[options.tick ?? "sticker"]).replace("{n}", String(fields))
                 : choosesNowWay(plan) && medium === "a4"
