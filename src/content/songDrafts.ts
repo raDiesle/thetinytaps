@@ -41,6 +41,12 @@ export interface SongWords {
   countdown: string;
   /** Sung as the time is up, then the final chord. */
   end: string[];
+  /**
+   * The whole chorus is sung again after each verse, in place of its last two lines, where Suno drops the breaks in
+   * this language: the first ten-minute takes in Chinese, Arabic and Russian went straight from one block into the
+   * next, so their blocks lasted 47–49 s and the outro came at 8:33–9:00 (4 December 2026).
+   */
+  chorusAgain?: true;
 }
 
 /**
@@ -288,36 +294,41 @@ export const SONG_DRAFTS: SongDraft[] = [
         words: {
           en: {
             start: ["Tidy-up time, it's tidy-up time,", "what's on the floor? Let's see.", "Everything has a place to go –", "come and tidy up with me."],
-            chorus: (left) => ["Pick it up and put it back,", "every thing finds its way back.", `${left} to go,`, "nice and easy, nice and slow."],
+            chorus: (left) => [
+              "Pick it up and put it back,",
+              "gentle hands, tick-tack, tick-tack.",
+              `${left}, nice and slow,`,
+              "thing by thing, and home they go.",
+            ],
             left: EN_LEFT,
             verses: [
+              ["Look around and see it all,", "things so big and things so small.", "We don't hurry, we don't race,", "every thing goes to its place."],
+              ["Big things first – let's lift and bring,", "I can help with a heavy thing.", "Hand in hand and side by side,", "two of us, and in they glide."],
+              ["Little things, so very small,", "let's go gather one and all.", "One and two and three and four –", "come on home, there's room for more."],
               [
-                "Look around and see it all,",
-                "things that are big and things that are small.",
-                "We don't hurry, we don't race,",
-                "every thing goes to its place.",
+                "Where does this live? Where does that?",
+                "Do you know? Let's take it back.",
+                "Things that match go side by side,",
+                "home again, with room inside.",
               ],
-              ["Little hands can lift and bring", "one more thing and one more thing.", "Big hands helping, side by side,", "putting every thing inside."],
-              ["Let's take one and carry it near", "to its place – it's happy here.", "One more here and one more there,", "gently, gently, with such care."],
               [
-                "Where does this one like to stay?",
-                "Where did it sleep before we played?",
-                "Put it there, it knows the way,",
-                "home again at the end of the day.",
+                "Something's hiding, way down low –",
+                "under the bed? I think I know!",
+                "Gently find it, bring it out,",
+                "take it home – that's what it's about.",
               ],
-              ["Something hiding, way down low,", "under the bed, in a corner? Oh!", "Gently find it, bring it out,", "take it home – that's what it's about."],
               [
-                "Halfway done, let's stop and see,",
+                "Halfway there, let's stop and see,",
                 "breathe in deep, one, two, three.",
                 "Breathe out slow and stretch up high,",
-                "then we carry on, you and I.",
+                "reach your fingers to the sky.",
               ],
-              ["See the floor come peeking through,", "room for me and room for you.", "Step by step and bit by bit,", "every thing knows where to sit."],
-              ["Pick up this and pick up that,", "put it down and pat, pat, pat.", "Side by side and in a row,", "that's the place where things should go."],
-              ["Nearly finished, look and see", "how tidy all our things can be.", "Just a few are left to go,", "nice and easy, nice and slow."],
+              ["See the floor come peeking through,", "room for me and room for you.", "Room to sit and room to spin,", "room for all the fun we're in."],
+              ["Put it down and pat, pat, pat,", "nice and neat, and that is that.", "Bend and lift and carry slow,", "every thing knows where to go."],
+              ["Nearly finished, look and see", "how tidy all our things can be.", "Just a few are left down there,", "soon the floor is clean and bare."],
               [
-                "One last thing and one last look,",
-                "every thing in its own little nook.",
+                "One last thing is left right here,",
+                "bring it home – thank you, my dear!",
                 "So much room, the floor is clear –",
                 "listen, the end of the song is near.",
               ],
@@ -327,22 +338,169 @@ export const SONG_DRAFTS: SongDraft[] = [
           },
           de: {
             start: ["Aufräumzeit, nun ist's so weit,", "was liegt denn da herum?", "Jedes Ding hat seinen Platz –", "komm, wir schau'n uns um."],
-            chorus: (left) => ["Heb es auf und räum es ein,", "Stück für Stück, mal groß, mal klein.", `${left}, ganz sacht,`, "bis wir alles heimgebracht."],
+            chorus: (left) => [
+              "Heb es auf und räum es ein,",
+              "Stück für Stück, mal groß, mal klein.",
+              `${left}, ganz in Ruh',`,
+              "Ding für Ding, nur ich und du.",
+            ],
             left: DE_LEFT,
             verses: [
-              ["Schau dich um, was liegt denn da?", "Dinge fern und Dinge nah.", "Ohne Eile, ohne Hast,", "jedes Ding hat seinen Platz."],
-              ["Kleine Hände, große Hände", "räumen auf bis an die Wände.", "Hier ein Ding und dort ein Ding,", "sanft getragen wie ein Schmetterling."],
-              ["Nimm ein Ding und trag es hin", "an den Platz, da wohnt es drin.", "Eins nach dem andern, ganz in Ruh',", "und noch eins, und noch eins dazu."],
-              ["Weißt du, wo es hingehört?", "Bring es hin, ganz ungestört.", "Jedes Ding kennt seinen Ort,", "trag es hin, dann bleibt es dort."],
-              ["Liegt da etwas, ganz versteckt,", "unterm Bett, in einer Eck'?", "Hol es sacht hervor ans Licht,", "bring es heim, vergiss es nicht."],
-              ["Halb geschafft – wir halten an,", "atmen tief, so tief man kann.", "Atme ein und atme aus,", "weiter geht's – nach Haus, nach Haus."],
-              ["Sieh, der Boden kommt hervor,", "Platz zum Sitzen, wie zuvor.", "Stück für Stück, ganz ohne Krach,", "Ding für Ding und nach und nach."],
-              ["Dies nach hier und das nach dort,", "Seit' an Seit' an seinen Ort.", "Schön in einer Reihe stehn", "alle Dinge – schau, wie schön."],
+              ["Schau dich um, was liegt denn da?", "Dinge fern und Dinge nah.", "Ohne Eile, ohne Hast –", "jedes Ding hat seinen Platz."],
+              ["Fangen wir mit Großem an,", "alles, was man tragen kann.", "Ist es schwer? Ich helfe mit,", "Hand in Hand und Schritt für Schritt."],
+              ["Jetzt die Kleinen, klitzeklein,", "sammeln wir ganz sachte ein.", "Eins und zwei und drei und vier –", "kommt nach Hause, kommt mit mir!"],
+              ["Wo wohnt dies? Und wo wohnt das?", "Weißt du's noch? Das macht uns Spaß!", "Was zusammengehört, kommt hin", "an den Platz, da wohnt es drin."],
+              ["Hat sich da was gut versteckt?", "Unterm Bett – ich hab's entdeckt!", "Hol es sacht hervor ans Licht,", "bring es heim, vergiss es nicht."],
+              ["Halb geschafft! Wir halten an,", "atmen tief, so tief man kann.", "Atme ein – und atme aus,", "streck dich hoch bis übers Haus!"],
+              ["Sieh, der Boden kommt heraus,", "Stück für Stück sieht's freier aus.", "Platz zum Sitzen und zum Drehn,", "Platz zum Spielen – wunderschön!"],
+              ["Leg es hin und streich es glatt,", "bis jed's Ding sein Plätzchen hat.", "Bücken, heben, tragen, gehn –", "alles ordentlich, wie schön!"],
               ["Fast geschafft, ein letztes Stück,", "schau dich um und schau zurück:", "Nur noch wenig, schau mal her,", "bald ist auch der Boden leer."],
-              ["Jedes Ding an seinem Ort,", "eins noch hin – und dann ist's fort.", "Platz im Zimmer, Boden frei –", "hör, gleich ist das Lied vorbei."],
+              ["Noch ein Ding, das letzte hier,", "bring es hin – ich danke dir!", "Platz im Zimmer, Boden frei –", "hör, gleich ist das Lied vorbei."],
             ],
             countdown: "Fünf, vier, drei, zwei, eins.",
             end: ["Geschafft, geschafft, wir sind so weit,", "alles daheim – vorbei die Aufräumzeit."],
+          },
+          zh: {
+            start: ["收拾时间到，慢慢来，", "地上有什么？看一看！", "每样东西都有家，", "我们一起来收拾。"],
+            chorusAgain: true,
+            chorus: (left) => ["捡起来，放回家，", "小手轻轻，慢慢拿。", `${left}，不着急，`, "一件一件送回家。"],
+            left: ["还有十分钟", "还有九分钟", "还有八分钟", "还有七分钟", "还有六分钟", "还有五分钟", "还有四分钟", "还有三分钟", "还有两分钟", "还有一分钟"],
+            verses: [
+              ["我们四处看一看，", "大的小的都看见。", "不着急呀不着忙，", "每样都有好地方。"],
+              ["先把大的搬一搬，", "很重的话我来帮。", "手拉着手肩并肩，", "两个一起慢慢搬。"],
+              ["再找小的捡一捡，", "一个一个拿手里。", "一个两个三四个，", "回到家里在一起。"],
+              ["这个住在哪里呀？", "那个家又在哪里？", "一样的呀放一起，", "排排站好回家去。"],
+              ["有个东西藏起来，", "床底下？我知道啦！", "轻轻把它找出来，", "送它回家笑哈哈。"],
+              ["做了一半停一停，", "深深吸气，一二三。", "慢慢呼气伸伸腰，", "小手举高碰蓝天。"],
+              ["看呀地板露出来，", "你有地方我也有。", "可以坐呀可以转，", "一起玩耍多自在。"],
+              ["放下来呀拍一拍，", "整整齐齐摆得好。", "弯弯腰呀慢慢搬，", "东西回家都知道。"],
+              ["快完成啦瞧一瞧，", "整整齐齐真好看。", "地上只剩一点点，", "地板很快就空啦。"],
+              ["最后一样在这里，", "送它回家，谢谢你！", "屋子宽宽地板空，", "听，歌儿快要唱完啦。"],
+            ],
+            countdown: "五，四，三，二，一。",
+            end: ["完成啦！完成啦！收拾好啦！", "东西都回家——真好玩呀！"],
+          },
+          hi: {
+            start: ["सफ़ाई का समय, धीरे-धीरे,", "नीचे क्या पड़ा है? चलो देखें!", "हर चीज़ का अपना ठिकाना –", "आओ, मिलकर सफ़ाई करें।"],
+            chorus: (left) => ["उठाओ और रख दो वहाँ,", "धीरे-धीरे, प्यार से, हाँ।", `${left}, धीरे चलें,`, "एक-एक चीज़ घर ले चलें।"],
+            left: [
+              "दस मिनट बाकी",
+              "नौ मिनट बाकी",
+              "आठ मिनट बाकी",
+              "सात मिनट बाकी",
+              "छह मिनट बाकी",
+              "पाँच मिनट बाकी",
+              "चार मिनट बाकी",
+              "तीन मिनट बाकी",
+              "दो मिनट बाकी",
+              "एक मिनट बाकी",
+            ],
+            verses: [
+              ["चारों ओर ज़रा देखो,", "बड़ी-छोटी चीज़ें देखो।", "न जल्दी है, न भागना,", "हर चीज़ को घर पहुँचाना।"],
+              ["पहले बड़ी चीज़ें उठाएँ,", "भारी हो तो मिलकर लाएँ।", "हाथ में हाथ, साथ-साथ,", "दोनों के हैं चार हाथ।"],
+              ["अब छोटी चीज़ें प्यारी,", "चुन लें चलो सारी-सारी।", "एक, दो, तीन और चार –", "घर चलो, है जगह तैयार।"],
+              ["ये कहाँ रहती है? वो कहाँ?", "याद है? चलो रखें वहाँ।", "जो चीज़ें हैं एक जैसी,", "साथ रखें, जोड़ी कैसी!"],
+              ["कुछ छुपा है, कहाँ, कहाँ?", "पलंग के नीचे – मिला यहाँ!", "धीरे से उसे निकालो,", "घर पहुँचाओ, मुस्कुरा लो।"],
+              ["आधा हो गया, थोड़ा रुकें,", "साँस भरें – एक, दो, तीन।", "साँस छोड़ें, ऊपर तक,", "हाथ उठाएँ आसमान तक।"],
+              ["देखो, फ़र्श नज़र आया,", "सबके लिए जगह लाया।", "बैठने को, घूमने को,", "खेलने को, झूमने को।"],
+              ["धीरे रख दो, थप-थप-थप,", "साफ़-सुथरा, सुंदर सब।", "झुको, उठाओ, ले जाओ,", "हर चीज़ को घर पहुँचाओ।"],
+              ["लगभग पूरा, ज़रा देखो,", "कितना सुंदर सब, देखो!", "नीचे बस कुछ चीज़ें बचीं,", "फ़र्श अब खाली होगा अभी।"],
+              ["एक आख़िरी चीज़ यहाँ,", "घर भेजो – शुक्रिया, हाँ!", "फ़र्श साफ़, जगह है ढेरों,", "सुनो, गीत पूरा होने को।"],
+            ],
+            countdown: "पाँच, चार, तीन, दो, एक।",
+            end: ["हो गया! हो गया! सफ़ाई पूरी हो गई!", "हर चीज़ घर पहुँची – कितनी मज़ेदार रही!"],
+          },
+          es: {
+            start: ["A recoger, despacito,", "¿qué hay por el suelo? A ver.", "Cada cosa tiene su lugar,", "ven, vamos a recoger."],
+            chorus: (left) => ["Recoger y a guardar,", "manos suaves, tic, tac, tac.", `${left}, sin correr,`, "cosa a cosa, a su lugar."],
+            left: [
+              "Quedan diez minutos",
+              "Quedan nueve minutos",
+              "Quedan ocho minutos",
+              "Quedan siete minutos",
+              "Quedan seis minutos",
+              "Quedan cinco minutos",
+              "Quedan cuatro minutos",
+              "Quedan tres minutos",
+              "Quedan dos minutos",
+              "Queda un minuto",
+            ],
+            verses: [
+              ["Miramos alrededor,", "lo grande y lo pequeñito.", "Sin prisa y sin carrera,", "cada cosa a su sitio."],
+              ["Primero lo más grande,", "si pesa, te ayudo yo.", "Mano a mano, lado a lado,", "entre los dos, ¡ya entró!"],
+              ["Ahora lo chiquitito,", "lo juntamos despacito.", "Uno, dos, tres y cuatro,", "cada cual a su sitio."],
+              ["¿Dónde vive esto? ¿Y aquello?", "¿Lo sabes? Vamos allá.", "Lo que va junto, juntito,", "en su casa ya está."],
+              ["Algo se escondió allá abajo,", "¿bajo la cama? ¡Ya sé!", "Lo sacamos despacito,", "y a su casa, ¡olé, olé!"],
+              ["Ya vamos por la mitad,", "respira hondo: uno, dos, tres.", "Suelta el aire despacito,", "estírate hasta el cielo, ¿ves?"],
+              ["Mira, el suelo ya se asoma,", "sitio para ti y para mí.", "Sitio para sentarse y girar,", "sitio para jugar aquí."],
+              ["Lo dejamos, pam, pam, pam,", "bien ordenado, ¡y ya está!", "Agacharse, levantar,", "cada cosa sabe adónde va."],
+              ["Casi, casi terminamos,", "mira qué ordenado está.", "Quedan pocas por el suelo,", "pronto libre quedará."],
+              ["Queda una, la última aquí,", "llévala a casa, ¡gracias a ti!", "Cuánto sitio, qué lugar –", "escucha, ya va a acabar."],
+            ],
+            countdown: "Cinco, cuatro, tres, dos, uno.",
+            end: ["¡Lo logramos, lo logramos, todo está en su lugar!", "Todo en casa – ¡qué bonito fue recoger!"],
+          },
+          ar: {
+            start: ["وقت الترتيب، على مهل،", "ماذا على الأرض؟ هيّا نرى!", "لكلِّ شيءٍ مكانٌ قريب،", "هيّا نرتّب معًا."],
+            chorusAgain: true,
+            chorus: (left) => ["نرفع الأشياء ونعيدها،", "بهدوءٍ ولطف، تك تك تك.", `${left}، على مهل،`, "شيئًا فشيئًا نعيدها."],
+            left: [
+              "بقيت عشر دقائق",
+              "بقيت تسع دقائق",
+              "بقيت ثماني دقائق",
+              "بقيت سبع دقائق",
+              "بقيت ست دقائق",
+              "بقيت خمس دقائق",
+              "بقيت أربع دقائق",
+              "بقيت ثلاث دقائق",
+              "بقيت دقيقتان",
+              "بقيت دقيقة واحدة",
+            ],
+            verses: [
+              ["هيّا ننظر حولنا،", "ماذا هنا وماذا هناك؟", "بلا عجلةٍ ولا سباق،", "كلُّ شيءٍ إلى مكانه هناك."],
+              ["نبدأ بالكبير أوّلًا،", "ثقيل؟ نحمله معًا.", "يدًا بيدٍ، جنبًا لجنب،", "اثنان نحن، وها قد رجعا."],
+              ["والآن الأشياء الصغيرة،", "نجمعها واحدةً واحدة،", "واحد، اثنان، ثلاثة، أربعة،", "إلى البيت، فالمكان واسع."],
+              ["أين يسكن هذا؟ وذاك؟", "هل نذكر؟ هيّا نعيده هناك.", "ما يتشابه نضعه معًا،", "جنبًا إلى جنب، ما أحلى ذاك!"],
+              ["شيءٌ مختبئ في الأسفل،", "تحت السرير؟ نعم، نعرفه!", "نخرجه بلطفٍ وهدوء،", "ونعيده إلى بيته."],
+              ["وصلنا إلى النصف، نتوقّف،", "نتنفّس بعمق: واحد، اثنان، ثلاثة.", "نُخرج الهواء ببطءٍ ونتمدّد،", "نمدّ أيدينا إلى السماء."],
+              ["ها هي الأرض تظهر،", "مكانٌ لنا جميعًا،", "مكانٌ للجلوس والدوران،", "مكانٌ للّعب بديعًا."],
+              ["نضعه ونربّت: طب، طب، طب،", "مرتّبٌ وجميل، وهكذا انتهى.", "ننحني، نرفع، ونحمل ببطء،", "كلُّ شيءٍ يعرف طريقه."],
+              ["اقتربنا، هيّا ننظر،", "كم صارت أشياؤنا مرتّبة!", "بقي القليل على الأرض،", "وقريبًا تصير نظيفة."],
+              ["آخر شيءٍ بقي هنا،", "نعيده إلى بيته – شكرًا جزيلًا!", "الغرفة واسعة والأرض فارغة،", "هيّا نسمع: الأغنية قاربت أن تنتهي."],
+            ],
+            countdown: "خمسة، أربعة، ثلاثة، اثنان، واحد.",
+            end: ["نجحنا! نجحنا! انتهى الترتيب!", "كلُّ شيءٍ في بيته – يا له من وقتٍ عجيب!"],
+          },
+          ru: {
+            start: ["Убираем, не спеша,", "Что на полу? Поглядим!", "Всем вещам – своё местечко,", "вместе все их разместим."],
+            chorusAgain: true,
+            chorus: (left) => ["Подними и положи,", "тихо, бережно, не спеши.", `${left} у нас,`, "вещи по местам сейчас."],
+            left: [
+              "Ещё десять минут",
+              "Ещё девять минут",
+              "Ещё восемь минут",
+              "Ещё семь минут",
+              "Ещё шесть минут",
+              "Ещё пять минут",
+              "Ещё четыре минуты",
+              "Ещё три минуты",
+              "Ещё две минуты",
+              "Ещё одна минута",
+            ],
+            verses: [
+              ["Посмотри вокруг себя:", "вещи там и вещи тут.", "Не торопимся, друзья,", "все свои места найдут."],
+              ["Что большое – понесём,", "тяжело? Возьмём вдвоём!", "За руку, за шагом шаг,", "вот и место – вот так, так."],
+              ["А теперь – что поменьше,", "соберём по одному.", "Раз, и два, и три, четыре –", "всем местечко есть в дому."],
+              ["Где живёт вот это? Где?", "Помнишь? Ну-ка, отнеси!", "Что похоже – рядом ставим,", "вот и место, погляди!"],
+              ["Что-то спряталось внизу –", "под кроватью? Вижу я!", "Осторожно достаём", "и домой несём, друзья."],
+              ["Половина! Отдохнём,", "вдох поглубже: раз, два, три.", "Выдох – тянемся наверх,", "ручки к небу, посмотри!"],
+              ["Видишь, пол уже видать,", "места много – красота!", "Можно сесть и покружиться,", "поиграть – вот это да!"],
+              ["Положи и хлоп-хлоп-хлоп,", "аккуратно – вот и всё.", "Наклонись, возьми, неси,", "всё на место, хорошо."],
+              ["Почти всё – ну, погляди,", "как красиво стало тут!", "На полу совсем чуть-чуть,", "скоро вещи все уйдут."],
+              ["Вот последняя – одна,", "отнеси – тебе спасибо!", "Пол свободен, всё красиво –", "слышишь, песенка кончается."],
+            ],
+            countdown: "Пять, четыре, три, два, один.",
+            end: ["Получилось! Получилось! Всё на месте у нас!", "Всё вернулось домой – как весело сейчас!"],
           },
         },
       },
@@ -356,17 +514,26 @@ const SUNG_BARS = 8;
 /** The longest instrumental break Suno keeps: asked for 16 bars, as one tag or as two of 8, it played about 8. */
 const KEPT_BREAK_BARS = 8;
 
+/** Bars the chorus's last two lines take, sung again after the verse where a minute is a little longer than chorus and verse. */
+const TAIL_BARS = 4;
+
 /**
- * How a block fills one minute at `bpm` in 4/4: a chorus, a verse, the chorus again where a minute holds more than
- * chorus, verse and a break Suno keeps, and an instrumental break of what is left. At 96 BPM (24 bars a minute) that is
- * chorus, verse and 8 bars of break; at 128 BPM (32 bars) chorus, verse, chorus and 8 bars. A longer break is never
- * asked for: the German five minutes' first takes, with 8 and then 16 bars asked, sang every word but played each break
- * as about 8 bars, so their blocks lasted 43–51 s and „Geschafft!“ came at 3:36 and 4:15 (30 November 2026).
+ * How a block fills one minute at `bpm` in 4/4: a chorus, a verse, then what the minute still holds – the whole chorus
+ * again where that is more than a break Suno keeps, its last two lines where it is more than a short break – and an
+ * instrumental break of what is left. At 128 BPM (32 bars a minute) that is chorus, verse, chorus and 8 bars; at 96 BPM
+ * (24 bars) chorus, verse, the chorus's last two lines and 4 bars. A longer break is never asked for: the German five
+ * minutes' first takes, with 8 and then 16 bars asked, sang every word but played each break as about 8 bars, so their
+ * blocks lasted 43–51 s and „Geschafft!“ came at 3:36 and 4:15 (30 November 2026); the German ten minutes, asked for
+ * chorus, verse and 8 bars, played every break after the first as about 4, so its blocks lasted 49.5 s and „Geschafft!“
+ * came at 8:48 (4 December 2026).
  */
-export function blockPlan(bpm: number): { chorusAgain: boolean; breakBars: number } {
+export function blockPlan(bpm: number): { chorusAgain: boolean; tailAgain: boolean; breakBars: number } {
   const bars = Math.round(bpm / 4);
-  const chorusAgain = bars - 2 * SUNG_BARS > KEPT_BREAK_BARS;
-  return { chorusAgain, breakBars: Math.max(4, Math.min(KEPT_BREAK_BARS, bars - (chorusAgain ? 3 : 2) * SUNG_BARS)) };
+  const left = bars - 2 * SUNG_BARS;
+  const chorusAgain = left > KEPT_BREAK_BARS;
+  const tailAgain = !chorusAgain && left > TAIL_BARS;
+  const sung = 2 * SUNG_BARS + (chorusAgain ? SUNG_BARS : 0) + (tailAgain ? TAIL_BARS : 0);
+  return { chorusAgain, tailAgain, breakBars: Math.max(4, Math.min(KEPT_BREAK_BARS, bars - sung)) };
 }
 
 /**
@@ -379,7 +546,8 @@ export function lyricsOf(words: SongWords, bpm: number): string {
   const blocks = words.verses.map((verse, i) => {
     const chorus = section(`Chorus – ${words.left[i]}`, words.chorus(words.left[i]));
     const parts = [chorus, section(`Verse ${i + 1}`, verse)];
-    if (plan.chorusAgain) parts.push(chorus);
+    if (plan.chorusAgain || words.chorusAgain) parts.push(chorus);
+    else if (plan.tailAgain) parts.push(section("Post-Chorus", words.chorus(words.left[i]).slice(-2)));
     return [...parts, `[Instrumental Break – ${plan.breakBars} bars]`].join("\n\n");
   });
   return [
