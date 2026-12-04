@@ -33,7 +33,7 @@ export const VIDEO_PAGES = [
 /** One of the pages a video links to. */
 export type VideoPage = (typeof VIDEO_PAGES)[number][0];
 
-/** The page `path` in `language` on the site: German at the root, every other language under its prefix (/en/zaehne/). */
+/** The page `path` in `language` on the site: English at the root, every other language under its prefix (/de/zaehne/). */
 export const addressFor = (path: VideoPage, language: SeoLanguage) => `${SITE}${languagePrefix(language)}${path}`;
 
 /**
@@ -42,7 +42,7 @@ export const addressFor = (path: VideoPage, language: SeoLanguage) => `${SITE}${
  */
 export const codeAddress = (language: SeoLanguage) => addressFor("/", language);
 
-/** The address as people say and type it: no https, no www, no slash at the end („littlestepstogrow.com/en/zaehne“). */
+/** The address as people say and type it: no https, no www, no slash at the end („littlestepstogrow.com/de/zaehne“). */
 export const shortAddress = (url: string) => url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 /**

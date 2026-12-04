@@ -1,8 +1,8 @@
 {
-  "name": "Little Steps to Grow – Spiele für die Kleinsten",
+  "name": "Little Steps to Grow – Games for the Little Ones",
   "short_name": "Little Steps to Grow",
-  "description": "Lernspiele und Alltagshelfer für Groß und Klein – kostenlos, ohne Werbung, offline.",
-  "lang": "de",
+  "description": "Learning games and everyday helpers for little ones and grown-ups together – free, no ads, offline.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

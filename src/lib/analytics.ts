@@ -84,7 +84,7 @@ export function PageTime() {
       const step = stepOf(pathname);
       track("seite", {
         ...(step && { schritt: step.step, schritte: step.count }),
-        // Below the router's base (/en/…), so the same game is one page in every language; `sprache` tells them apart.
+        // Below the router's base (/de/…), so the same game is one page in every language; `sprache` tells them apart.
         seite: pathname,
         dauer: durationStep(ms),
         sekunden: Math.round(ms / 1000),

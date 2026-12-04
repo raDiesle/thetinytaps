@@ -1,10 +1,10 @@
 import { DEV } from "@/lib/buildInfo";
 // Which language a language choice starts on, before a grown-up picks one: the
-// browser's own language when the game has it, otherwise English, which more
-// players understand than German. While developing (`bun run dev`) it is always
-// German, the language the app is written and checked in. Search engines get the language
-// of the page's address (German, or English under /en/, Russian under /ru/ …, src/content/seo.ts): Googlebot renders
-// pages in an English browser, so it would see English menus under a German title and description.
+// browser's own language when the app has it, otherwise English – the site's own language, at its plain addresses
+// (user decision, 4 December 2026). While developing (`bun run dev`) it is always German, the language the user
+// checks it in. Search engines get the language of the page's address (English, or German under /de/, Russian under
+// /ru/ …, src/content/seo.ts): Googlebot renders pages in an English browser, so it would see English menus under a
+// Russian title and description.
 
 /** The first of the `wanted` languages ("de-AT", "zh-Hans-CN", "en") that is `supported`, by its two-letter code. */
 export function pickLanguage<T extends string>(supported: readonly T[], wanted: readonly string[]): T | undefined {
@@ -44,11 +44,11 @@ export function isCrawler(userAgent = typeof navigator === "undefined" ? "" : na
 }
 
 /**
- * The default of a language choice offering `supported`: for search engines and while developing the
- * language of the page's address (`page`, German unless /en/, /ru/ …), for players the browser's language,
+ * The default of a language choice offering `supported`: German while developing, for search engines the language of
+ * the page's address (`page`, English unless /de/, /ru/ …), for players the first of the browser's languages offered,
  * else English, else the first one offered.
  */
-export function playLanguage<T extends string>(supported: readonly T[], dev = DEV, crawler = isCrawler(), page = "de"): T {
-  const wanted = dev || crawler ? [page] : [...browserLanguages(), "en"];
+export function playLanguage<T extends string>(supported: readonly T[], dev = DEV, crawler = isCrawler(), page = "en", browser = browserLanguages()): T {
+  const wanted = dev ? ["de"] : crawler ? [page] : [...browser, "en"];
   return pickLanguage(supported, wanted) ?? supported[0];
 }

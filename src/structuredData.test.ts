@@ -36,11 +36,11 @@ test("a page's breadcrumbs lead from the home page over its book to the game, an
   expect(trailOf("/spiele/zuordnen/")).toEqual(["/", "/spiele/zuordnen/"]);
   expect(trailOf("/zaehne/")).toEqual(["/", "/zaehne/"]);
   expect(trailOf("/timer/")).toEqual(["/", "/timer/"]);
-  expect(crumbs("/bilder/zoo/", "en")).toEqual([
-    [`${SITE}/en/`, SITE_NAME],
-    [`${SITE}/en/spiele/lebendige-welten/`, "title of /spiele/lebendige-welten/"],
-    [`${SITE}/en/bilder/`, "title of /bilder/"],
-    [`${SITE}/en/bilder/zoo/`, "title of /bilder/zoo/"],
+  expect(crumbs("/bilder/zoo/", "ru")).toEqual([
+    [`${SITE}/ru/`, SITE_NAME],
+    [`${SITE}/ru/spiele/lebendige-welten/`, "title of /spiele/lebendige-welten/"],
+    [`${SITE}/ru/bilder/`, "title of /bilder/"],
+    [`${SITE}/ru/bilder/zoo/`, "title of /bilder/zoo/"],
   ]);
 });
 

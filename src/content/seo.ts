@@ -3,8 +3,9 @@
 // so Google gets a real page with status 200 instead of 404.html, and the app sets
 // the same title and description while it runs (src/lib/title.ts, SeoHead) and shows
 // the text below the first screen of a menu (SeoText).
-// German pages have the plain address (/zaehne/); every other language of SEO_LANGUAGES
-// has the same pages under its prefix (/en/zaehne/), its texts in seo.<id>.ts by German address.
+// English pages have the plain address (/zaehne/, ROOT_LANGUAGE); every other language of SEO_LANGUAGES has the same
+// pages under its prefix (/de/zaehne/, /ru/zaehne/). The texts are still written German first here and translated in
+// seo.<id>.ts by German address – which language a page's address leaves out is only ROOT_LANGUAGE's business.
 // No `@/` imports here: tools/build.ts reads this file too.
 import { isUnfinished } from "./games";
 import { pageOfLevel } from "./levelPages";
@@ -36,7 +37,7 @@ export const PREVIEW_IMAGE = {
 };
 
 /**
- * Languages with pages of their own for search engines, German first (it has no prefix): every language of the app
+ * Languages with pages of their own for search engines, German first (its texts are the base of seo.ts): every language of the app
  * (APP_LANGUAGES), so parents searching in their own language find it there (A-22; all seven since November 2026).
  */
 export const SEO_LANGUAGES = ["de", "en", "zh", "hi", "es", "ar", "ru"] as const;
@@ -59,16 +60,29 @@ export interface SeoTranslation {
   imageAlt: string;
 }
 
-/** The start of the addresses of a language's pages: none for German, "/en" for English. */
-export const languagePrefix = (language: SeoLanguage) => (language === "de" ? "" : `/${language}`);
+/**
+ * The language of the plain addresses (/zaehne/, the site's root): English, which most visitors understand (user
+ * decision, 4 December 2026 – German had them until then and moved under /de/). Players still get their browser's
+ * language whatever the address (playLanguage); the address only says which language a search engine reads there.
+ */
+export const ROOT_LANGUAGE: SeoLanguage = "en";
 
-/** The language an address is in, and the address without its prefix: "/en/zaehne/" → English, "/zaehne/". */
+/**
+ * Where English pages lived before ROOT_LANGUAGE became English: every page under it sends on to its plain address
+ * (tools/build.ts), so links, bookmarks, search results and the addresses in published videos keep working.
+ */
+export const OLD_ENGLISH_PREFIX = "/en";
+
+/** The start of the addresses of a language's pages: none for English (ROOT_LANGUAGE), "/de" for German. */
+export const languagePrefix = (language: SeoLanguage) => (language === ROOT_LANGUAGE ? "" : `/${language}`);
+
+/** The language an address is in, and the address without its prefix: "/de/zaehne/" → German, "/zaehne/". */
 export function splitLanguage(pathname: string): { language: SeoLanguage; path: string } {
   for (const language of SEO_LANGUAGES) {
     const prefix = languagePrefix(language);
     if (prefix && (pathname === prefix || pathname.startsWith(`${prefix}/`))) return { language, path: pathname.slice(prefix.length) || "/" };
   }
-  return { language: "de", path: pathname };
+  return { language: ROOT_LANGUAGE, path: pathname };
 }
 
 /** What every page says about the whole site, after its own text. */
