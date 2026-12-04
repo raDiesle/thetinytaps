@@ -12,6 +12,18 @@ export type PrintMedium = "a4" | "poster";
 /** What a chart's cards to cut out (or a board's stars) go on: plain A4 at home or photo prints from a shop. */
 export type CardsMedium = "a4" | "photo";
 
+/** How the child marks a printed step of the day as done: a sticker in its ring, or the ring crossed or coloured with a pen. */
+export type TickWay = "sticker" | "pen";
+
+/** What shows on a printed Jetzt – Dann what is up or done: the arrow, the „Jetzt“ field, or rings for stickers or a pen. */
+export type NowMark = "arrow" | "field" | TickWay;
+
+/** Rings per card where none were chosen: a week of Kita days. */
+export const TICK_FIELDS = 5;
+
+/** The most rings per card: a whole week, in two rows still big enough for a sticker. */
+export const MAX_TICK_FIELDS = 7;
+
 /** How the board is printed. */
 export interface PrintOptions {
   /** "auto": landscape for most boards, portrait for a day board with one or two tasks. */

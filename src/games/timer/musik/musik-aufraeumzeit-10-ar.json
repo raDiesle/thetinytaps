@@ -1,0 +1,17 @@
+{
+  "blocks": [
+    { "chorus": 34.4, "verse": 53.9, "break": 91.9 },
+    { "chorus": 103.0, "verse": 122.6, "break": 160.5 },
+    { "chorus": 161.7, "verse": 181.0, "break": 219.2 },
+    { "chorus": 220.5, "verse": 239.6, "break": 278.0 },
+    { "chorus": 279.3, "verse": 298.8, "break": 337.0 },
+    { "chorus": 343.1, "verse": 364.8, "break": 403.1 },
+    { "chorus": 404.2, "verse": 423.9, "break": 461.9 },
+    { "chorus": 463.0, "verse": 482.6, "break": 521.0 },
+    { "chorus": 521.8, "verse": 541.4, "break": 579.5 },
+    { "chorus": 580.6, "verse": 600.5, "break": 638.1 }
+  ],
+  "countdown": 639.1,
+  "done": 646.4,
+  "lufs": -16.0
+}

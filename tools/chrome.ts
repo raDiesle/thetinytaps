@@ -47,15 +47,16 @@ export class Cdp {
     return new Cdp(socket);
   }
 
-  send<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}): Promise<T> {
+  /** Sends a call and waits for its answer, at most `limitMs` (30 s unless a call is known to take longer). */
+  send<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}, limitMs = 30000): Promise<T> {
     const id = this.next++;
     this.socket.send(JSON.stringify({ id, method, params }));
     // A call that never answers (a tap gesture on a page that hangs) fails after a while instead of stopping the run.
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.waiting.delete(id);
-        reject(new Error(`${method} did not answer within 30 s`));
-      }, 30000);
+        reject(new Error(`${method} did not answer within ${limitMs / 1000} s`));
+      }, limitMs);
       this.waiting.set(id, {
         resolve: (v: unknown) => {
           clearTimeout(timer);
@@ -187,13 +188,13 @@ export async function siteUrl({
   return { url: text.match(/http:\/\/\S+/)![0].replace(/\/$/, ""), stop: () => server.kill() };
 }
 
-/** Runs `expression` in the page and returns its value (awaited, as JSON). */
-export async function evaluate<T>(cdp: Cdp, expression: string): Promise<T> {
-  const result = await cdp.send<{ result: { value: T }; exceptionDetails?: { text: string } }>("Runtime.evaluate", {
-    expression,
-    awaitPromise: true,
-    returnByValue: true,
-  });
+/** Runs `expression` in the page and returns its value (awaited, as JSON), waiting at most `limitMs`. */
+export async function evaluate<T>(cdp: Cdp, expression: string, limitMs?: number): Promise<T> {
+  const result = await cdp.send<{ result: { value: T }; exceptionDetails?: { text: string } }>(
+    "Runtime.evaluate",
+    { expression, awaitPromise: true, returnByValue: true },
+    limitMs,
+  );
   if (result.exceptionDetails) throw new Error(`${result.exceptionDetails.text}: ${expression}`);
   return result.result.value;
 }

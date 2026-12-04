@@ -16,7 +16,7 @@ import { talking } from "@/lib/voice";
  * every 8 bars (19.79 s); it goes round the first eight parts, right before the
  * break Suno put after them. Measure again for a new song.
  */
-const SONG = {
+export const BACKGROUND_SONG = {
   /** First beat of the first part. */
   start: 0.46,
   /** End of the eighth part: the song goes back to `start` here. */
@@ -27,7 +27,8 @@ const SONG = {
  * Loudness of the song: matched to the voice by its measured −17.3 LUFS (see src/lib/loudness.ts; measure a new song
  * again), then lowered by `BACKGROUND_GAIN`, so words and sounds stand clearly above it.
  */
-const VOLUME = songGain(-17.3) * BACKGROUND_GAIN;
+export const BACKGROUND_VOLUME = songGain(-17.3) * BACKGROUND_GAIN;
+const VOLUME = BACKGROUND_VOLUME;
 /** Loudness while the voice speaks, so it can be understood. */
 const DUCKED = VOLUME * DUCK;
 /** How often to look whether the voice is speaking. */
@@ -50,10 +51,11 @@ const loadSong = () => {
 
 // Where the song was when it last stopped, so in the next game (or after a trip
 // into another picture) it goes on there instead of starting over.
-let stoppedAt = SONG.start;
+let stoppedAt = BACKGROUND_SONG.start;
 
 /** Where in the song it is `seconds` after starting from `from`, going round the parts. */
-const songAt = (from: number, seconds: number) => SONG.start + ((from - SONG.start + seconds) % (SONG.loopEnd - SONG.start));
+const songAt = (from: number, seconds: number) =>
+  BACKGROUND_SONG.start + ((from - BACKGROUND_SONG.start + seconds) % (BACKGROUND_SONG.loopEnd - BACKGROUND_SONG.start));
 
 const hidden = () => typeof document !== "undefined" && document.hidden;
 
@@ -174,8 +176,8 @@ export function useBackgroundMusic({ enabled }: { enabled: boolean }) {
       const loop = playLoop(buffer, {
         offset: from,
         volume: low() ? DUCKED : VOLUME,
-        loopStart: SONG.start,
-        loopEnd: SONG.loopEnd,
+        loopStart: BACKGROUND_SONG.start,
+        loopEnd: BACKGROUND_SONG.loopEnd,
         fadeIn: 1.5,
       });
       let ducked = low();

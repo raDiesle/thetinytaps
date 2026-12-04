@@ -67,6 +67,8 @@ import {
   REWARDS,
   type SheetFrame,
   type SheetGround,
+  REWARD_FRAMES,
+  type RewardFrame,
   SHEET_FRAMES,
   type Slot,
   SLOT_BY_ID,
@@ -74,6 +76,7 @@ import {
   TEMPLATES,
   type Theme,
   THEMES,
+  themeVars,
 } from "./catalog";
 import {
   DAY_PARTS_CHOICES,
@@ -93,7 +96,8 @@ import { RITUALS } from "./rituals";
 import { emptyHistory, type History, record, redo, undo } from "./history";
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "./names";
 import { EditDialog, Pick } from "./pageParts";
-import { ItemPic, LazyPictures, MarkPic, NightPic, Pic, picture } from "./pictures";
+import { ItemPic, LazyPictures, MarkPic, NightPic, PartyPic } from "./pictures";
+import { NO_REWARD } from "./SheetAction";
 import {
   allStars,
   bigDayOf,
@@ -288,9 +292,42 @@ const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false };
 
 /** The box of the chart's looks: colours and frame now, more later (ideas in area T). */
 const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
-const COLOURS: Localized = { de: "Farben", en: "Colours", zh: "颜色", hi: "रंग", es: "Colores", ar: "الألوان", ru: "Цвета" };
+const COLOURS: Localized = {
+  de: "Farbschema",
+  en: "Colour scheme",
+  zh: "配色",
+  hi: "रंग योजना",
+  es: "Combinación de colores",
+  ar: "نظام الألوان",
+  ru: "Цветовая схема",
+};
 const FRAME: Localized = { de: "Rahmen", en: "Frame", zh: "边框", hi: "फ़्रेम", es: "Marco", ar: "الإطار", ru: "Рамка" };
 const GROUND: EnglishFirst = { en: "Background", de: "Hintergrund", zh: "背景", hi: "पृष्ठभूमि", es: "Fondo", ar: "الخلفية", ru: "Фон" };
+const PRIZE: EnglishFirst = {
+  en: "Reward field",
+  de: "Belohnungsfeld",
+  zh: "奖励格",
+  hi: "इनाम का खाना",
+  es: "Casilla del premio",
+  ar: "خانة المكافأة",
+  ru: "Поле награды",
+};
+
+/**
+ * Whether the chart has a reward's field to style: a plan with a Zähler (not a Countdown), every board. „Ohne
+ * Belohnung“ has one too – Tapsi in confetti (user request, 4 December 2026).
+ */
+const hasReward = (draft: Draft): boolean => (draft.type === "board" ? true : draft.plan.view !== "countdown" && counting(draft.plan));
+
+/** A draft with an own photo on its reward – a collecting way's (`way`) or the chart's – keeping its words, or making one. */
+const withRewardPhoto = (draft: Draft, way: number | undefined, photo: string | undefined): Draft => {
+  const own = (reward: BoardReward | null | undefined): BoardReward | null =>
+    photo ? { ...(reward ?? { emoji: "🎁" }), photo } : reward ? { ...reward, photo: undefined } : null;
+  if (draft.type === "plan") return { type: "plan", plan: { ...draft.plan, reward: own(draft.plan.reward) } };
+  const board = draft.board;
+  const collect = board.kind === "collect" ? collectWays(board)[way ?? 0] : undefined;
+  return { type: "board", board: collect ? withWayReward(board, collect.index, own(collect.reward)) : { ...board, reward: own(board.reward) } };
+};
 
 /** A draft with another photo of the child, or none. */
 const withChartPhoto = (draft: Draft, photo: ChartPhoto | undefined): Draft =>
@@ -309,7 +346,7 @@ const withPhotosRedrawn = (draft: Draft, rename: ReadonlyMap<string, string>, ph
 const chartOf = (draft: Draft): Board | Plan => (draft.type === "board" ? draft.board : draft.plan);
 
 /** The draft with some of the fields a board and a plan share changed (its colours, its frame, its ground). */
-const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "frame" | "ground">>): Draft =>
+const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "frame" | "ground" | "rewardFrame">>): Draft =>
   draft.type === "board" ? { type: "board", board: { ...draft.board, ...change } } : { type: "plan", plan: { ...draft.plan, ...change } };
 
 /** The draft with its chart's signs changed alike, a plan's or a board's. */
@@ -511,6 +548,8 @@ export function ChartEditor({
   const onClick = (event: React.MouseEvent) => {
     // In the print view a tap on the sheet only brings the editor back, so it never changes what it lands on unseen.
     if (proof) return setProof(false);
+    // Typing on the sheet (the heading, the reward's words) opens nothing.
+    if ((event.target as Element).closest("input, textarea")) return;
     const el = (event.target as Element).closest<HTMLElement>("[data-edit], [data-step]");
     if (!el) return;
     const { edit, part, day: dayId, task, step, cell, by, every, row, side, way } = el.dataset;
@@ -815,8 +854,8 @@ export function ChartEditor({
                     aria-pressed={on}
                     aria-label={t(theme.label)}
                     title={t(theme.label)}
-                    // Only the colour that sets the sheet's look, never paper, ink and fields side by side (user feedback,
-                    // 4 December 2026: one representative colour reads at a glance).
+                    // Only the scheme's dominant colour, never all its colours side by side (user feedback, 4 December
+                    // 2026: one representative colour reads at a glance).
                     style={{ background: theme.main }}
                     onClick={() => styled(withChart(draft, { theme: theme.id }))}
                   />
@@ -847,6 +886,32 @@ export function ChartEditor({
               ))}
             </span>
           </div>
+          {/* The reward's field set apart from the cards (user request, 4 December 2026), on every chart with a reward. */}
+          {hasReward(draft) && (
+            <div className="rw-style-row">
+              <span className="rw-opt-name">{t(PRIZE)}</span>
+              <span
+                className="rw-frames"
+                role="group"
+                aria-label={t(PRIZE)}
+                style={themeVars(THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]) as CSSProperties}
+              >
+                {REWARD_FRAMES.map((frame) => (
+                  <button
+                    key={frame.id}
+                    type="button"
+                    className="rw-frame"
+                    aria-pressed={(chartOf(draft).rewardFrame ?? REWARD_FRAMES[0].id) === frame.id}
+                    aria-label={t(frame.label)}
+                    title={`${t(PRIZE)}: ${t(frame.label)}`}
+                    onClick={() => onChange(withChart(draft, { rewardFrame: frame.id === REWARD_FRAMES[0].id ? undefined : frame.id }))}
+                  >
+                    <PrizePic id={frame.id} />
+                  </button>
+                ))}
+              </span>
+            </div>
+          )}
           <div className="rw-style-row">
             <span className="rw-opt-name">{t(GROUND)}</span>
             <span className="rw-frames" role="group" aria-label={t(GROUND)}>
@@ -958,6 +1023,7 @@ export function ChartEditor({
                     aspect={aspect}
                     edit
                     onTitle={(title) => setPlan({ ...draft.plan, title })}
+                    onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}
                   />
                 ) : (
                   <BoardSheet
@@ -970,6 +1036,7 @@ export function ChartEditor({
                     aspect={aspect}
                     edit
                     onTitle={(title) => setBoard({ ...draft.board, title })}
+                    onRewardWords={(label) => draft.board.reward && setBoard({ ...draft.board, reward: { ...draft.board.reward, label } })}
                   />
                 )}
               </div>
@@ -1035,7 +1102,20 @@ export function ChartEditor({
           onClose={() => setEditing(null)}
         />
       )}
-      {editing && editing.what === "reward" && <RewardDialog draft={draft} way={editing.way} day={day} onChange={onChange} onClose={() => setEditing(null)} />}
+      {editing && editing.what === "reward" && (
+        <RewardDialog
+          draft={draft}
+          way={editing.way}
+          day={day}
+          onChange={onChange}
+          onOwnPhoto={(current, from) => {
+            const { way } = editing;
+            setEditing(null);
+            pickPhoto({ reward: true, current, style: photoStyle }, (now, key) => withRewardPhoto(now, way, key), from);
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {editing && editing.what === "title-mark" && <TitleMarkDialog draft={draft} onChange={onChange} onClose={() => setEditing(null)} />}
       {editing && editing.what === "part-sign" && (
         <SignDialog
@@ -1187,6 +1267,63 @@ function KindPic({ id }: { id: ChartKind }) {
           <path d="M38 10.5V25 M38 10.5c-1.5-4-6-4-4.5-1 M38 10.5c1.5-4 6-4 4.5-1" fill="none" />
         </>
       )}
+    </svg>
+  );
+}
+
+/**
+ * A reward field's look as a small picture for „Stil“: two small cards and the reward's box beside them in that look –
+ * a gift with its bow, a gold frame with stars, a rosette, rays, or a card like the others – in the chosen colours.
+ */
+function PrizePic({ id }: { id: RewardFrame }) {
+  const main = "var(--rw-prize, #e5484d)";
+  const ribbon = "var(--rw-ribbon, #ffd23f)";
+  const gold = "#c9a227";
+  const box = { x: 21, y: 8, width: 15, height: 17, rx: 2 };
+  return (
+    <svg className="rw-frame-pic" viewBox="0 0 40 30" aria-hidden>
+      <rect x={3} y={11} width={7.5} height={7.5} rx={1.4} fill="#fff" stroke="currentColor" strokeWidth={0.8} />
+      <rect x={12} y={11} width={7.5} height={7.5} rx={1.4} fill="#fff" stroke="currentColor" strokeWidth={0.8} />
+      {id === "gift" && (
+        <>
+          <rect {...box} fill={main} stroke="currentColor" strokeWidth={0.6} />
+          <rect x={26.8} y={8} width={3.4} height={17} fill={ribbon} />
+          <rect x={21} y={14.8} width={15} height={3.4} fill={ribbon} />
+          <circle cx={28.5} cy={16.5} r={3.6} fill="#fff" stroke="currentColor" strokeWidth={0.5} />
+          <path
+            d="M28.5 8c-2.5-4-6.5-4-6-1.3.3 1.6 3.2 2 6 1.3Zm0 0c2.5-4 6.5-4 6-1.3-.3 1.6-3.2 2-6 1.3Z"
+            fill={ribbon}
+            stroke="currentColor"
+            strokeWidth={0.6}
+          />
+        </>
+      )}
+      {id === "gold" && (
+        <>
+          <rect {...box} fill="#fffbea" stroke={gold} strokeWidth={1.2} />
+          <rect x={22.8} y={9.8} width={11.4} height={13.4} rx={1.2} fill="none" stroke={gold} strokeWidth={0.7} />
+          <path d="M21 6.4l.8 1.6 1.7.2-1.3 1.2.3 1.7-1.5-.8-1.5.8.3-1.7-1.3-1.2 1.7-.2Z" fill={gold} />
+          <path d="M36 6.4l.8 1.6 1.7.2-1.3 1.2.3 1.7-1.5-.8-1.5.8.3-1.7-1.3-1.2 1.7-.2Z" fill={gold} />
+        </>
+      )}
+      {id === "rosette" && (
+        <>
+          <path d="M25.5 19l-2.5 8 2.6-1.4 2 1.7 1.5-7.5Z M31.5 19l2.5 8-2.6-1.4-2 1.7-1.5-7.5Z" fill={main} stroke="currentColor" strokeWidth={0.5} />
+          <circle cx={28.5} cy={15} r={7} fill={main} stroke="currentColor" strokeWidth={0.6} strokeDasharray="1.4 0.6" />
+          <circle cx={28.5} cy={15} r={4.6} fill="#fff" stroke="currentColor" strokeWidth={0.5} />
+        </>
+      )}
+      {id === "rays" && (
+        <>
+          <rect {...box} fill="#fff" stroke={main} strokeWidth={1.2} />
+          {Array.from({ length: 12 }, (_, i) => (
+            <path key={i} d="M28.5 16.5l-1 -7h2Z" fill={main} transform={`rotate(${i * 30} 28.5 16.5)`} />
+          ))}
+          <circle cx={28.5} cy={16.5} r={3.3} fill="#fff" stroke="currentColor" strokeWidth={0.5} />
+        </>
+      )}
+      {id === "card" && <rect {...box} fill="#fff" stroke="currentColor" strokeWidth={0.8} />}
+      {id !== "rosette" && id !== "rays" && <circle cx={28.5} cy={16.5} r={3.3} fill="#fff" stroke="currentColor" strokeWidth={0.5} />}
     </svg>
   );
 }
@@ -1844,12 +1981,15 @@ function RewardDialog({
   way,
   day,
   onChange,
+  onOwnPhoto,
   onClose,
 }: {
   draft: Draft;
   way?: number;
   day: Date;
   onChange: (draft: Draft) => void;
+  /** An own photo for the reward (user request, 4 December 2026): the photo window, or one of „Meine Fotos“ put on at once (`from`). */
+  onOwnPhoto: (current: string | undefined, from?: string) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -1862,7 +2002,7 @@ function RewardDialog({
     else onChange({ type: "plan", plan: { ...draft.plan, reward: next } });
     onClose();
   };
-  const none = t({ de: "Ohne Belohnung", en: "No reward", zh: "不要奖励", hi: "बिना इनाम", es: "Sin premio", ar: "دون مكافأة", ru: "Без награды" });
+  const none = t(NO_REWARD);
   const goal =
     draft.type === "plan"
       ? { value: planGoal(draft.plan, day), max: allStars(draft.plan, day), set: (n: number) => onChange({ type: "plan", plan: { ...draft.plan, goal: n } }) }
@@ -1870,7 +2010,7 @@ function RewardDialog({
   return (
     <EditDialog title={reward ? rewardLabel(reward) : none} wide onClose={onClose}>
       {/* A reward is reached after so many stars: set here only where the sheet has no ＋ − for it (a collecting way has). */}
-      {reward && !collect && (draft.type !== "board" || draft.board.kind !== "day") && (
+      {!collect && (draft.type !== "board" || draft.board.kind !== "day") && (
         <div className="rw-edit-row">
           <Counter
             emoji="⭐"
@@ -1892,12 +2032,22 @@ function RewardDialog({
         </div>
       )}
       <PickGrid
-        lead={<Pick selected={!reward} onClick={() => set(null)} emoji={<Pic src={picture("fest")} emoji="🎉" />} label={none} />}
+        lead={
+          <>
+            {/* An own photo first, like a card's (user request, 4 December 2026), then „Ohne Belohnung“, Tapsi in confetti. */}
+            <OwnPhotoPicks
+              item={reward ?? { emoji: "🎁" }}
+              onChoose={(from) => onOwnPhoto(reward?.photo, from)}
+              onRemove={() => set(reward ? { ...reward, photo: undefined } : null)}
+            />
+            <Pick selected={!reward} onClick={() => set(null)} emoji={<PartyPic />} label={none} />
+          </>
+        }
         items={REWARDS.map((item) => ({
           id: item.id,
           label: t(item.label),
           picture: <ItemPic item={{ emoji: item.emoji, catalog: item.id }} kind="reward" />,
-          selected: item.id === reward?.catalog,
+          selected: item.id === reward?.catalog && !reward?.photo,
           onPick: () => set(rewardFromCatalog(item.id)),
         }))}
       />
