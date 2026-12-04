@@ -3,6 +3,7 @@ import type { PhotoStyle } from "./photoEdit";
 import { dayKey, weekOf } from "@/lib/days";
 import {
   type BoardKind,
+  DEFAULT_SHEET_FRAME,
   type LinkedGame,
   REWARD_BY_ID,
   type DayNames,
@@ -257,6 +258,7 @@ function madeFromTemplate(template: Template, language: TargetLanguageId): Board
     reward: template.reward ? rewardFromCatalog(template.reward) : null,
     mark: template.mark,
     theme: template.theme,
+    frame: DEFAULT_SHEET_FRAME,
     examples: true,
   };
 }

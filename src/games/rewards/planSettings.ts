@@ -34,6 +34,8 @@ const OLD_FIRST: Plan = {
     hint: { de: "", en: "", zh: "", hi: "", es: "", ar: "", ru: "" },
   }),
   id: "erster-plan",
+  // Older versions drew it with the plain line, before new charts started with a frame of their own.
+  frame: undefined,
 };
 
 /** No plan yet: the page opens with the wizard until a board or plan is made. */

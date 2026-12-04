@@ -29,7 +29,7 @@ import {
   withWayReward,
   NO_TITLE_MARK,
 } from "./board";
-import { BoardSheet, SCREEN_LOOK, useRewardLabel, useTaskLabel } from "./BoardSheet";
+import { BoardSheet, SCREEN_LOOK, type SheetLook, useRewardLabel, useTaskLabel } from "./BoardSheet";
 import { type ChartPhoto, DEFAULT_PHOTO_PLACE, PHOTO_PLACES, photoPlaceOf } from "./chartPhoto";
 import { PHOTO_NAME, PHOTO_PLACE_NAMES, PHOTO_STAYS, PhotoPlacePic } from "./ChildPhoto";
 import { boardPhotos, boardWithPhotos, type OwnPhoto, planPhotos, planWithPhotos } from "./ownPhotos";
@@ -127,7 +127,7 @@ import {
   withStepStars,
   withSteps,
 } from "./plan";
-import { BIG_DAY, PLAN_SCREEN, PlanSheet, useStepLabel } from "./PlanSheet";
+import { BIG_DAY, PLAN_SCREEN, type PlanLook, PlanSheet, useStepLabel } from "./PlanSheet";
 import { groundsOffered, groundThumb, isDrawn } from "./SheetGround";
 import { DrawnGroundPic } from "./drawnGround";
 
@@ -184,11 +184,12 @@ const rewardOf = (draft: Draft): BoardReward | null => (draft.type === "board" ?
 
 /**
  * A draft in another span, in the wizard: the span's first Vorlage, keeping the child's name and photo, the colours,
- * the sheet's frame, the photos' frame, the reward and the Zähler – a board counts a star a field, so a plan made from
+ * the sheet's frame and ground, the photos' frame, the reward and the Zähler – a board counts a star a field, so a plan made from
  * one counts one a card.
  */
 export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId): Draft {
-  const { childName, theme, frame, photo, photoStyle } = from.type === "board" ? from.board : from.plan;
+  // The whole „Stil“ goes along, its ground too (a Zeitraum once dropped the ground chosen, December 2026).
+  const { childName, theme, frame, ground, photo, photoStyle } = from.type === "board" ? from.board : from.plan;
   // Null is „Ohne Belohnung“ chosen, missing a plan that never had one: kept apart, so that turning the chart into a
   // Belohnungstafel again later knows whether to bring the ice cream (`draftOfKind`).
   const reward = from.type === "board" ? from.board.reward : from.plan.reward;
@@ -199,7 +200,7 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
     const template = PLAN_TEMPLATES.find((tpl) => tpl.view === span.id) ?? PLAN_TEMPLATES[0];
     // A Countdown counts nights, not stars: its card has no Zähler (the reward stays kept for a span that counts).
     const stars = span.id === "countdown" ? 0 : from.type === "plan" ? counterOf(from.plan) : 1;
-    const made = { ...planFromTemplate(template, language), childName, theme, frame, photo, photoStyle };
+    const made = { ...planFromTemplate(template, language), childName, theme, frame, ground, photo, photoStyle };
     // A week that counts stars is a reward chart's week: the same tasks every day, a row each (`WeekStars`), not the
     // Kita's Wochenplan, whose days differ.
     const week = span.id === "week" && stars > 0 ? rewardWeek(made) : made;
@@ -207,7 +208,7 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
     return { type: "plan", plan: { ...withCounter(inParts, stars), reward } };
   }
   const template = TEMPLATES.find((tpl) => tpl.kind === span.id) ?? TEMPLATES[0];
-  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, reward: reward ?? null, photo, photoStyle };
+  const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, ground, reward: reward ?? null, photo, photoStyle };
   return { type: "board", board: span.id === "collect" ? board : { ...withBoardDayParts(board, parts), signs } };
 }
 
@@ -281,6 +282,10 @@ const KIND_OF_CHART: Localized = {
   ar: "نوع اللوحة",
   ru: "Вид таблицы",
 };
+/** The print view of the editor's sheet: the A4 print in colour, empty fields and no examples, as the print wizard shows it. */
+const PLAN_PROOF: PlanLook = { print: true, color: true };
+const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false };
+
 /** The box of the chart's looks: colours and frame now, more later (ideas in area T). */
 const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
 const COLOURS: Localized = { de: "Farben", en: "Colours", zh: "颜色", hi: "रंग", es: "Colores", ar: "الألوان", ru: "Цвета" };
@@ -410,6 +415,24 @@ export function ChartEditor({
   const box = useRef<HTMLDivElement>(null);
   const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
+  // The print view („Druckansicht“): a tap on a style shows the sheet as it will be printed, without the editor's tabs,
+  // examples and dashed edge, until „Weiter bearbeiten“, a tap on the sheet or any other choice (user request, 4
+  // December 2026: while trying looks one wants to judge the paper, not the editor round it).
+  const [proof, setProof] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  const showProof = () => {
+    setProof(true);
+    // Where the sheet lies below the screen (a phone on its side, the Stil box filling it), the page goes down to it:
+    // the print view is what the tap was for. Where its top is already well in sight nothing moves.
+    const top = bar.current?.getBoundingClientRect().top;
+    if (top === undefined || top < window.innerHeight * 0.6) return;
+    const head = Math.max(0, document.querySelector(".rw-wizard-head")?.getBoundingClientRect().bottom ?? 0);
+    window.scrollBy({ top: top - head - 8, behavior: "smooth" });
+  };
+  const styled = (next: Draft) => {
+    onChange(next);
+    showProof();
+  };
   const today = new Date();
   const { canUndo, canRedo, back, forward } = useDraftHistory(draft, onChange);
   const setPlan = (next: Plan) => onChange({ type: "plan", plan: next });
@@ -456,8 +479,9 @@ export function ChartEditor({
       if (recipe) redraw([{ key, card }], () => inStyle({ ...recipe, ...patch }, photoStyleOf(chartOf(latest.current).photoStyle)));
     },
   };
-  const setPhotoStyle = (style: PhotoStyle) =>
-    redraw(
+  const setPhotoStyle = (style: PhotoStyle) => {
+    showProof();
+    return redraw(
       ownPhotosOf(latest.current),
       (photo) => {
         const recipe = recipeFor(photo.key);
@@ -465,6 +489,7 @@ export function ChartEditor({
       },
       style,
     );
+  };
   const shownStyle = redrawing.style ?? photoStyle;
   const hasPhotos = ownPhotosOf(draft).length > 0;
   const takePhoto = (key: string, ratio: number) => {
@@ -484,6 +509,8 @@ export function ChartEditor({
   }, []);
 
   const onClick = (event: React.MouseEvent) => {
+    // In the print view a tap on the sheet only brings the editor back, so it never changes what it lands on unseen.
+    if (proof) return setProof(false);
     const el = (event.target as Element).closest<HTMLElement>("[data-edit], [data-step]");
     if (!el) return;
     const { edit, part, day: dayId, task, step, cell, by, every, row, side, way } = el.dataset;
@@ -579,6 +606,7 @@ export function ChartEditor({
       <div className="rw-setup">
         <section
           className="rw-box rw-box-chart"
+          onClickCapture={() => setProof(false)}
           aria-label={t({
             en: "Kind of chart and time span",
             de: "Art der Tafel und Zeitraum",
@@ -787,8 +815,10 @@ export function ChartEditor({
                     aria-pressed={on}
                     aria-label={t(theme.label)}
                     title={t(theme.label)}
-                    style={{ background: theme.paper, borderColor: theme.ink, boxShadow: `inset 0 0 0 5px ${theme.main}` }}
-                    onClick={() => onChange(withChart(draft, { theme: theme.id }))}
+                    // Only the colour that sets the sheet's look, never paper, ink and fields side by side (user feedback,
+                    // 4 December 2026: one representative colour reads at a glance).
+                    style={{ background: theme.main }}
+                    onClick={() => styled(withChart(draft, { theme: theme.id }))}
                   />
                 );
               })}
@@ -810,7 +840,7 @@ export function ChartEditor({
                   aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
                   aria-label={t(frame.label)}
                   title={`${t(FRAME)}: ${t(frame.label)}`}
-                  onClick={() => onChange(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
+                  onClick={() => styled(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
                 >
                   <FramePic id={frame.id} />
                 </button>
@@ -828,7 +858,7 @@ export function ChartEditor({
                   aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
                   aria-label={t(ground.label)}
                   title={`${t(GROUND)}: ${t(ground.label)}`}
-                  onClick={() => onChange(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
+                  onClick={() => styled(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
                 >
                   <GroundPic id={ground.id} emoji={ground.emoji} theme={THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]} />
                 </button>
@@ -839,8 +869,11 @@ export function ChartEditor({
           {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
         </section>
       </div>
-      {/* Over the sheet only ↶ ↷: printing is the page's „Drucken“, deleting a chart its tab's 🗑️ (user request, 1 December 2026). */}
-      <div className="rw-edit-bar">
+      {/*
+        Over the sheet only ↶ ↷: printing is the page's „Drucken“, deleting a chart its tab's 🗑️ (user request, 1 December
+        2026) – and, while a style is tried, the print view's label and the way back to editing.
+      */}
+      <div ref={bar} className={`rw-edit-bar${proof ? " rw-proof-bar" : ""}`}>
         <span
           className="rw-history"
           role="group"
@@ -867,6 +900,34 @@ export function ChartEditor({
             onClick={forward}
           />
         </span>
+        {proof && (
+          <>
+            <span className="rw-proof-label">
+              <span aria-hidden>🖨️</span>{" "}
+              {t({
+                en: "Print view",
+                de: "Druckansicht",
+                zh: "打印预览",
+                hi: "प्रिंट में कैसा दिखेगा",
+                es: "Vista de impresión",
+                ar: "معاينة الطباعة",
+                ru: "Как при печати",
+              })}
+            </span>
+            <button type="button" className="rw-proof-back" onClick={() => setProof(false)}>
+              <span aria-hidden>✏️</span>{" "}
+              {t({
+                en: "Keep editing",
+                de: "Weiter bearbeiten",
+                zh: "继续编辑",
+                hi: "बदलाव जारी रखें",
+                es: "Seguir editando",
+                ar: "متابعة التعديل",
+                ru: "Продолжить правку",
+              })}
+            </button>
+          </>
+        )}
       </div>
       {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
       <div className="rw-main">
@@ -875,7 +936,7 @@ export function ChartEditor({
           {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
           <div
             ref={box}
-            className="rw-screen-box rw-edit-box"
+            className={`rw-screen-box rw-edit-box${proof ? " rw-proof" : ""}`}
             onClick={onClick}
             onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
           >
@@ -893,7 +954,7 @@ export function ChartEditor({
                     linked={NO_LINKED}
                     today={today}
                     day={day}
-                    look={PLAN_SCREEN}
+                    look={proof ? PLAN_PROOF : PLAN_SCREEN}
                     aspect={aspect}
                     edit
                     onTitle={(title) => setPlan({ ...draft.plan, title })}
@@ -905,7 +966,7 @@ export function ChartEditor({
                     linked={NO_LINKED}
                     today={today}
                     day={day}
-                    look={SCREEN_LOOK}
+                    look={proof ? BOARD_PROOF : SCREEN_LOOK}
                     aspect={aspect}
                     edit
                     onTitle={(title) => setBoard({ ...draft.board, title })}

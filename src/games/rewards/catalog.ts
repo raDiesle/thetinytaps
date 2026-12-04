@@ -437,7 +437,15 @@ export const THEMES: Theme[] = [
  */
 export type SheetFrame = "line" | "double" | "dashed" | "dots" | "wide" | "taped" | "none";
 
-/** The frames in the order „Stil“ offers them; the first is the default. */
+/**
+ * The frame a new chart starts with (user request, 4 December 2026, decided by looking at every frame in the print
+ * view): the wide one in the chart's colour – its cards read as cards from across the room and on a fridge, a frame
+ * round a picture card forgives a crooked cut, and the sheet looks finished as printed charts for children do. A chart
+ * without a frame of its own keeps the plain line, so charts made before stay as they were.
+ */
+export const DEFAULT_SHEET_FRAME: SheetFrame = "wide";
+
+/** The frames in the order „Stil“ offers them; the first is what a chart without one has (see `DEFAULT_SHEET_FRAME`). */
 export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
   { id: "line", label: { en: "Line", de: "Linie", zh: "细线", hi: "रेखा", es: "Línea", ar: "خط", ru: "Линия" } },
   { id: "double", label: { en: "Double", de: "Doppelt", zh: "双线", hi: "दोहरी", es: "Doble", ar: "مزدوج", ru: "Двойная" } },

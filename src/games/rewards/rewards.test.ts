@@ -46,7 +46,7 @@ import {
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
 import { dayPartsOf, withCounter, withDayParts } from "./plan";
-import { CHART_KINDS, defaultDraft, draftInSpan, draftOfKind, kindOf, SPANS } from "./ChartEditor";
+import { CHART_KINDS, type Draft, defaultDraft, draftInSpan, draftOfKind, kindOf, SPANS } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
 import {
   ACTIVITIES,
@@ -69,6 +69,7 @@ import {
   DAY_NAMES,
   DAY_NAMES_LONG,
   DEFAULT_REWARD,
+  DEFAULT_SHEET_FRAME,
   dayNamesIn,
   isWeekend,
 } from "./catalog";
@@ -755,7 +756,7 @@ describe("the editor's windows and sheet (user request, 27 November 2026)", () =
 describe("the editor's boxes and the page's two actions (user request, 1 December 2026)", () => {
   const editor = readFileSync(new URL("./ChartEditor.tsx", import.meta.url), "utf8");
   const page = readFileSync(new URL("./RewardsGame.tsx", import.meta.url), "utf8");
-  const top = editor.slice(editor.indexOf('<div className="rw-setup">'), editor.indexOf('<div className="rw-edit-bar">'));
+  const top = editor.slice(editor.indexOf('<div className="rw-setup">'), editor.indexOf("className={`rw-edit-bar"));
 
   test("the kinds are tabs on the box with the Zeitraum, the Tageszeiten right under it, and the colours and frame in „Stil“", () => {
     const at = (text: string) => {
@@ -773,8 +774,41 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(at("THEMES.map")).toBeLessThan(at("SHEET_FRAMES.map"));
   });
 
-  test("printing and deleting are not the editor's: no print view, no note on how to change, no delete in the edit bar", () => {
+  test("printing and deleting are not the editor's: no view switch, no note on how to change, no delete in the edit bar", () => {
+    expect(editor.indexOf('<div className="rw-setup">')).toBeGreaterThan(-1);
+    expect(editor.indexOf("className={`rw-edit-bar")).toBeGreaterThan(-1);
     for (const gone of ["ViewSwitch", "printView", "rw-wysiwyg", "rw-remove-chart", "onRemove?: () => void"]) expect(editor).not.toContain(gone);
+  });
+
+  // User request, 4 December 2026: while looks are tried one wants to judge the paper, not the editor round it.
+  test("a tap on a style shows the print view until „Weiter bearbeiten“, a tap on the sheet or another choice", () => {
+    const style = top.slice(top.indexOf('className="rw-box rw-box-style"'));
+    for (const choice of ["theme: theme.id", "frame: frame.id", "ground: ground.id"])
+      expect(style).toContain(`onClick={() => styled(withChart(draft, { ${choice}`);
+    expect(editor).toContain("const setPhotoStyle = (style: PhotoStyle) => {\n    showProof();");
+    expect(top).toContain("onClickCapture={() => setProof(false)}");
+    expect(editor).toContain("if (proof) return setProof(false);");
+    expect(editor).toContain("look={proof ? PLAN_PROOF : PLAN_SCREEN}");
+    expect(editor).toContain("look={proof ? BOARD_PROOF : SCREEN_LOOK}");
+    expect(editor).toMatch(/const PLAN_PROOF: PlanLook = \{ print: true, color: true \}/);
+  });
+
+  // User feedback, 4 December 2026: a colour's swatch shows its one representative colour, not paper, ink and fields.
+  test("a colour's swatch is its main colour alone", () => {
+    expect(top).toContain("style={{ background: theme.main }}");
+  });
+
+  test("a new chart starts with the default frame and keeps the whole style through every Zeitraum", () => {
+    const first = defaultDraft("de");
+    expect(first.type === "plan" && first.plan.theme).toBe("sonne");
+    expect(first.type === "plan" && first.plan.frame).toBe(DEFAULT_SHEET_FRAME);
+    expect(first.type === "plan" && first.plan.ground).toBeUndefined();
+    const styled: Draft = first.type === "plan" ? { type: "plan", plan: { ...first.plan, theme: "meer", frame: "taped", ground: "clouds" } } : first;
+    for (const span of SPANS) {
+      const made = draftInSpan(span, styled, "de");
+      const chart = made.type === "plan" ? made.plan : made.board;
+      expect([chart.theme, chart.frame, chart.ground], span.id).toEqual(["meer", "taped", "clouds"]);
+    }
   });
 
   test("a chart is deleted on its tab, never the one open in the editor", () => {

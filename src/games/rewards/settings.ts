@@ -49,7 +49,7 @@ export interface RewardsSettings {
  * The board that older versions showed before anything was saved (a week of brushing teeth, fixed id): no longer made,
  * a first visit starts with the wizard, but kept where it already has stars, so they are never lost.
  */
-const OLD_FIRST: Board = { ...boardFromTemplate(TEMPLATES[0]), id: "erste" };
+const OLD_FIRST: Board = { ...boardFromTemplate(TEMPLATES[0]), id: "erste", frame: undefined };
 
 /** No board yet: the page opens with the wizard until one is made. */
 export const DEFAULT_REWARDS_SETTINGS: RewardsSettings = {

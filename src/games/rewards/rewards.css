@@ -1409,11 +1409,12 @@ svg.rw-ground-pic {
   gap: 6px;
 }
 
+/* A colour's swatch is that colour alone, its dominant one (`theme.main`), with a quiet edge for the light ones. */
 .rw-swatch {
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 2px solid;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
   border-radius: 50%;
   cursor: pointer;
 }
@@ -1464,6 +1465,33 @@ svg.rw-ground-pic {
 .rw-history-sign {
   font-size: 1.3rem;
   line-height: 1;
+}
+
+/*
+ * The print view while a style is tried (user request, 4 December 2026): its label and the way back to editing beside
+ * ↶ ↷, the sheet drawn as paper without the dashed edge of the editor. The button is the bar's one strong thing.
+ */
+.rw-proof-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.rw-proof-back {
+  min-height: 40px;
+  padding: 2px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sunshine);
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rw-edit-box.rw-proof {
+  outline: none;
+  cursor: pointer;
 }
 
 /* The sheet in the edit view, as big as its box. */

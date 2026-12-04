@@ -3,7 +3,17 @@ import type { PhotoStyle } from "./photoEdit";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { pick } from "@/lib/language";
 import { type BoardReward, cellKey, type LinkedDays, newId, type StarLog, weekday } from "./board";
-import { type LinkedGame, type PlanTemplate, type PlanView, type DayNames, type SheetFrame, type SheetGround, type Slot, STEP_BY_ID } from "./catalog";
+import {
+  DEFAULT_SHEET_FRAME,
+  type LinkedGame,
+  type PlanTemplate,
+  type PlanView,
+  type DayNames,
+  type SheetFrame,
+  type SheetGround,
+  type Slot,
+  STEP_BY_ID,
+} from "./catalog";
 import { type ChartSigns, type DayParts, PARTS_OF, type PartSign } from "./daySigns";
 import { ritualOf } from "./rituals";
 import type { ChartPhoto } from "./chartPhoto";
@@ -196,6 +206,7 @@ export function planFromTemplate(template: PlanTemplate, language: TargetLanguag
     days,
     same: days.length === 1,
     theme: template.theme,
+    frame: DEFAULT_SHEET_FRAME,
     // A Countdown has nothing to tick, so nothing to show as an example: its moons are there from the start.
     ...(template.view === "countdown" ? { bigDay: dayKey(daysLater(today, COUNTDOWN_NIGHTS)), since: dayKey(today) } : { examples: true }),
   };

@@ -94,7 +94,22 @@ has no „Weitere Einstellungen“ at all. The edit bar holds only ↶ Rückgän
 `history.ts`, also Ctrl/⌘+Z, Ctrl+Shift+Z, Ctrl+Y outside a box for words; letters typed in a row undo as one word): the
 „Bearbeiten / Druckansicht“ switch and the note „Direkt auf der Tafel ändern“ went (user request, 1 December 2026) – the
 page's world „Bearbeiten & Drucken“ starts with this editor, and the print wizard's preview is the Druckansicht;
-the sheet has a dashed edge while it is changed. The stars are set where they are seen: − and ＋ stand at the ends of
+the sheet has a dashed edge while it is changed. **A tap on a style shows the print view** (user request, 4 December
+2026: while trying looks one wants to judge the paper, not the editor round it): any choice of „Stil“ – Farben, Rahmen,
+Hintergrund, Fotorahmen – draws the sheet as the A4 colour print (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
+examples, no dashed edge, the theme's strip on top), with „🖨️ Druckansicht“ and a yellow „✏️ Weiter bearbeiten“ beside
+↶ ↷; it stays while further styles are tried and ↶ ↷ undo them, and ends with that button, a tap on the sheet (which
+then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below the screen (a phone on
+its side) the page goes down to it (`showProof`). Never a permanent view switch again – the print view comes with a
+style and goes when editing goes on. A colour's swatch in „Stil“ shows its one dominant colour (`theme.main`), never
+paper, ink and fields together (user feedback, 4 December 2026: one representative colour reads at a glance).
+**Defaults of „Stil“** (decided 4 December 2026 by looking at every frame and ground in the print view): ☀️ Sonne
+(warm, neither a boy's nor a girl's colour, the app's own yellow; „Mein Tag“'s theme, which the wizard keeps through
+every Zeitraum), **Breit in Farbe** (`DEFAULT_SHEET_FRAME`, set by `planFromTemplate` / `boardFromTemplate`: cards read
+as cards from across the room, a frame round a cut-out card forgives a crooked cut, the sheet looks finished; a chart
+without a frame keeps the plain line, so older ones stay as they were) and **Schlicht** (no ground: a painted border
+costs ink on every home print and adds busy pictures round the cards a toddler should find – it stays a choice). A
+Zeitraum keeps the whole style, ground included (`draftInSpan`). The stars are set where they are seen: − and ＋ stand at the ends of
 the card's row of star fields, no number between them (the fields are the count), and the fields stand in the
 card's middle between them – the ghost below has an unseen twin before the first field (`.pl-star-spacer`, user
 request, 27 November 2026: a single field stood left of the middle); under the mouse ＋ shows the next
