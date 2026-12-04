@@ -162,13 +162,19 @@ taken out (user request, November 2026). The pictures:
   `tidyPainted.ts` and `tidySongFiles.ts` hold only the globs, so `content.ts` (which the trophy room's names load) stays
   free of the picture's and the song's code – keep it so.
 - „Tidy Up“ 🧸 (`tidy.tsx`, H-118, user request, 21 November 2026: a timer for tidying up, best at five minutes): toys
-  lie on the rug of a children's room (`TOY_PLACES`, two rows, block, ball, car, duck, ring pyramid, drum, book and
-  spinning top, `TOY_KINDS`), the open toy box stands at the right, and a red and yellow toy gantry crane spans the
-  picture above them (`BEAM`, `POSTS`). One toy after the other its trolley drives over a toy, the rope grows, the claw
+  lie on the rug of the Tidy-Up Song's painted children's room (`zimmer`, `TOY_PLACES`, three rows, each half a toy
+  aside from the one behind), the painted toy box stands at the right, its front a window over the heap, and a red and
+  yellow toy gantry crane spans the picture above them (`BEAM`, `POSTS`: braced posts on wheeled feet, a beam with bolt
+  holes and red corner plates, an orange trolley, a yellow pulley block and steel fingers with rubber pads). **Every toy
+  is a different one** (user request, 4 December 2026: the old drawn toys came twice each): the twenty painted toys of
+  the Tidy-Up Song (`TOY_PICTURES`, from `tidyPainted.ts`, one of each – `timer.test.ts` checks), never a drawn toy or
+  one twice. One toy after the other its trolley drives over a toy, the rope grows, the claw
   opens, goes down, grips, lifts it, carries it over the box and opens, and the toy falls straight down onto its own
   place in the heap (`heapSlot`, `HEAP_ROWS`, smaller there, `HEAP_SCALE`), its top showing over the rim, with a clonk
-  (spaced) – nearest the box first, so the empty floor grows from the box outwards (`tidyToys`). All fifteen toys
-  at any length, one every 20 seconds at five minutes (`MAX_TOYS`), each toy's turn the same
+  (spaced) – nearest the box first, so the empty floor grows from the box outwards (`tidyToys`). A toy lifted rises
+  over the others (`tm-tidy-z-*`, its z-index stepping up as it leaves; the toys share one isolated layer) and leaves
+  its soft shadow on the rug. All twenty toys at any length, one every 15 seconds at five minutes and every 30 at ten
+  (`MAX_TOYS`), each toy's turn the same
   share of the time and the last landing as it is up (`tidyTimes`, `CYCLE`). Trolley, rope, claw, its two fingers and
   each toy move on keyframes written for the run from that one plan (`TidyKeyframes`), so they stay in step; the claw
   sways a little every second. A tap makes the motor whirr and lights the toys still on the floor. Its name and lines

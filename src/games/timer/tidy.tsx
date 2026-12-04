@@ -1,6 +1,7 @@
-import { memo, useMemo, type CSSProperties, type ReactNode } from "react";
+import { memo, useMemo, type CSSProperties } from "react";
 import { type Frame, holdToEnd, keyframes } from "./keyframes";
 import { Draw, INK, Layer, LeftGlow, STAGE_H, STAGE_W } from "./scenes";
+import { PLACE_IDS, painted } from "./tidyPainted";
 
 // Tidy Up (H-118, user request, 21 November 2026: a timer for tidying up, best at five minutes): toys lie on the rug
 // of a children's room, the open toy box stands at the right, and a toy gantry crane runs along its beam above them.
@@ -10,39 +11,44 @@ import { Draw, INK, Layer, LeftGlow, STAGE_H, STAGE_W } from "./scenes";
 // the time left. Everything that moves is a small layer on keyframes written once for the run (`TidyKeyframes`): the
 // trolley, the rope, the claw and its fingers, and each toy, all from one plan (`tidyTimes`), so they move in step.
 
-/** A toy's size on the floor (its layer is TOY × TOY, its bottom on the floor). */
-export const TOY = 96;
+/** A toy's size on the floor (its layer is TOY × TOY, its painted picture standing on its bottom edge). */
+export const TOY = 112;
 
 /**
- * Where the toys lie on the floor, from left to right: `x` the middle, `y` the bottom. Two rows on the rug, the back
- * row half a toy apart from the front row, so none hides another and the claw reaches each from above.
+ * Where the toys lie on the rug: `x` the middle, `y` the bottom. Three rows, each half a toy aside from the next, so a
+ * toy in front covers at most a corner of one behind and the claw reaches each from above.
  */
 export const TOY_PLACES: { x: number; y: number }[] = [
-  ...[250, 355, 465, 575, 685, 795, 905, 1015].map((x) => ({ x, y: 790 })),
-  ...[300, 410, 520, 630, 740, 850, 960].map((x) => ({ x, y: 680 })),
-].sort((a, b) => a.x - b.x);
+  ...[336, 441, 546, 651, 756, 861, 966].map((x) => ({ x, y: 680 })),
+  ...[288, 393, 498, 603, 708, 813, 918].map((x) => ({ x, y: 748 })),
+  ...[340, 445, 550, 655, 760, 865].map((x) => ({ x, y: 816 })),
+];
 
 /**
- * How many toys lie on the floor, for a run of any length: one on every place. Five minutes tidies one every 20 seconds;
- * a shorter or longer run tidies all of them, only faster or slower (user request, 24 November 2026).
+ * How many toys lie on the floor, for a run of any length: one on every place, twenty, each a toy of its own.
+ * Five minutes tidies one every 15 seconds, ten minutes (the Tidy-Up Song's long video) one every 30; a shorter or
+ * longer run tidies all of them, only faster or slower (user request, 24 November 2026).
  */
 export const MAX_TOYS = TOY_PLACES.length;
 
-/** The toys there are, each drawn on its own (`ToyArt`). */
-export const TOY_KINDS = ["block", "ball", "car", "duck", "rings", "drum", "book", "top"] as const;
-export type ToyKind = (typeof TOY_KINDS)[number];
+/**
+ * The toys, painted (the Tidy-Up Song's twenty cut-outs, `bilder/aufraeumlied/spielzeug-*`): every one different, so no
+ * toy lies twice on the rug (user request, 4 December 2026: the drawn eight kinds repeated). In the order the crane
+ * takes them, the places' sorts taking turns, so two toys of a sort never follow each other.
+ */
+export const TOY_PICTURES: string[] = [0, 1, 2, 3].flatMap((n) => PLACE_IDS.map((place) => `spielzeug-${place}-${(n + PLACE_IDS.indexOf(place)) % 4}`));
 
-/** The toy box: its front's left and right edge, its rim and the floor it stands on. */
-export const BOX = { left: 1070, right: 1310, rim: 590, bottom: 790 } as const;
+/** The toy box, painted (the song's `platz-box`): its left and right edge, its top, where its front starts covering what is in it (`rim`), and the floor it stands on. */
+export const BOX = { left: 1024, right: 1304, top: 632, rim: 670, bottom: 800 } as const;
 
 /** The box's middle: the trolley waits above it before the first toy. */
 export const BOX_MIDDLE = (BOX.left + BOX.right) / 2;
 
 /** How big a toy lies in the heap, as a share of its size on the floor, so all of them fit in the box. */
-export const HEAP_SCALE = 0.6;
+export const HEAP_SCALE = 0.45;
 
 /** How many toys lie in each row of the heap, from the bottom up: as many as `MAX_TOYS`. */
-export const HEAP_ROWS = [4, 4, 4, 3] as const;
+export const HEAP_ROWS = [5, 5, 5, 5] as const;
 
 /**
  * Where the n-th toy to land lies in the box: `x` its middle, `y` its bottom. Rows from the bottom up, each row on the
@@ -53,9 +59,10 @@ export function heapSlot(n: number): { x: number; y: number } {
   let i = n;
   while (row < HEAP_ROWS.length - 1 && i >= HEAP_ROWS[row]) i -= HEAP_ROWS[row++];
   const inRow = HEAP_ROWS[row];
-  // A small stagger, so the heap looks thrown in, not set in a grid.
+  // A small stagger, so the heap looks thrown in, not set in a grid; every other row shifted half a toy.
   const wobble = ((n * 7) % 5) - 2;
-  return { x: BOX_MIDDLE + (i - (inRow - 1) / 2) * 46 + 3 * wobble, y: BOX.rim + 12 - row * 40 + Math.abs(wobble) };
+  const shift = row % 2 ? 10 : -10;
+  return { x: BOX_MIDDLE + shift + (i - (inRow - 1) / 2) * 44 + 2 * wobble, y: BOX.rim + 22 - row * 34 + Math.abs(wobble) };
 }
 
 /** The crane's beam, from its left post to its right one: its top and height. */
@@ -74,7 +81,7 @@ const ROPE_TOP = TROLLEY.y + TROLLEY.h;
  * The claw: its box, where a toy's top lies in it when gripped (`grip` below its top), and its top at rest, high
  * enough that a toy it carries passes over the full heap.
  */
-export const CLAW = { w: 140, h: 100, grip: 50, rest: 234 } as const;
+export const CLAW = { w: 140, h: 100, grip: 30, rest: 234 } as const;
 
 /** The bottom of a toy the claw carries: above the heap's top, so it never passes through it. */
 export const CARRY_BOTTOM = CLAW.rest + CLAW.grip + TOY;
@@ -91,28 +98,25 @@ const ropeScale = (top: number) => (top - ROPE_TOP + 6) / ROPE_MAX;
 /** How far the claw's fingers turn out when open, in degrees. */
 const OPEN_DEG = 24;
 
-/** A toy on the floor, where it lies in the heap, and what it is. */
+/** A toy on the floor, where it lies in the heap, and its painted picture. */
 export interface TidyToy {
   x: number;
   y: number;
-  kind: ToyKind;
+  picture: string;
   slot: { x: number; y: number };
 }
 
 /**
  * The toys of a run with `count` of them, in the order the crane takes them: spread over the places, the one
- * nearest the box first, so the empty floor grows from the box outwards.
+ * nearest the box first (of two above each other the front one), so the empty floor grows from the box outwards.
  */
 export function tidyToys(count: number): TidyToy[] {
   const n = TOY_PLACES.length;
   const picked = Array.from({ length: count }, (_, i) => (count === 1 ? n - 1 : Math.round((i * (n - 1)) / (count - 1))));
-  return (
-    picked
-      // Kinds by the n-th toy picked, so even six toys are six different ones and neighbours never match.
-      .map((i, n) => ({ ...TOY_PLACES[i], kind: TOY_KINDS[(n * 3) % TOY_KINDS.length] }))
-      .sort((a, b) => b.x - a.x)
-      .map((toy, k) => ({ ...toy, slot: heapSlot(k) }))
-  );
+  return picked
+    .map((i) => TOY_PLACES[i])
+    .sort((a, b) => b.x - a.x || b.y - a.y)
+    .map((place, k) => ({ ...place, picture: TOY_PICTURES[k % TOY_PICTURES.length], slot: heapSlot(k) }));
 }
 
 /**
@@ -221,6 +225,12 @@ function TidyKeyframes({ total, toys, times }: { total: number; toys: TidyToy[];
       { at: total, transform: inBox(toy) },
     ]);
   });
+  // Which toy covers which: on the rug the rows in front cover those behind, in the box each toy landing lies over
+  // those already in it (it changes as it starts falling, high above the others).
+  const stackFrames = toys.map((toy, k) => {
+    const at = ((times[k].open / total) * 100).toFixed(3);
+    return `@keyframes tm-tidy-z-${k} {0% { z-index: ${rowOf(toy)}; animation-timing-function: step-end; } ${at}% { z-index: ${10 + k}; } 100% { z-index: ${10 + k}; }}`;
+  });
   return (
     <style>
       {[
@@ -229,207 +239,167 @@ function TidyKeyframes({ total, toys, times }: { total: number; toys: TidyToy[];
         keyframes("tm-tidy-rope", total, end(rope)),
         keyframes("tm-tidy-fingers", total, end(fingers)),
         ...toyFrames,
+        ...stackFrames,
       ].join("\n")}
     </style>
   );
 }
 
-/** The room: wall, floor, rug, the crane's posts and beam, and the inside of the toy box; drawn once. */
+/** A toy's row on the rug, from the back (1) to the front (3), so the rows in front cover those behind. */
+const rowOf = (toy: { y: number }) => [...new Set(TOY_PLACES.map((p) => p.y))].sort((a, b) => a - b).indexOf(toy.y) + 1;
+
+/** The crane's red, its light and shaded sides, and the yellow beam's (a toy building set's colours). */
+const RED = { face: "#e8483c", light: "#f47f72", dark: "#b8332a", hole: "#7d1d17" };
+const YELLOW = { face: "#ffd43b", light: "#ffe98a", dark: "#e3a008", hole: "#b9800a" };
+
+/**
+ * The room (the Tidy-Up Song's painted room: window, wallpaper, floorboards, the green rug), the crane's frame – two
+ * red posts on little wheeled feet, braced to a yellow beam with holes like a toy building set's, the rail the trolley
+ * runs on under it – and the soft shadows on the floor; drawn once.
+ */
 const TidyBackdrop = memo(function TidyBackdrop() {
-  const floor = 540;
+  const rail = BEAM.y + BEAM.h;
   return (
     <Layer x={0} y={0} w={STAGE_W} h={STAGE_H} className="tm-back">
       <Draw w={STAGE_W} h={STAGE_H} bleed>
-        <rect width={STAGE_W} height={floor} fill="#e3f0fb" />
-        {/* A soft pattern of dots on the wallpaper. */}
-        {Array.from({ length: 9 }, (_, row) =>
-          Array.from({ length: 17 }, (_, col) => <circle key={`${row}-${col}`} cx={col * 100 + (row % 2) * 50 + 20} cy={row * 60 + 30} r="6" fill="#cfe3f5" />),
-        )}
-        <rect y={floor} width={STAGE_W} height={STAGE_H - floor} fill="#e8b980" />
-        {[620, 700, 790, 880].map((y) => (
-          <path key={y} d={`M0 ${y} H${STAGE_W}`} stroke="#d39e62" strokeWidth="4" />
+        <image href={painted("zimmer")} width={STAGE_W} height={STAGE_H} preserveAspectRatio="xMidYMid slice" />
+        {/* Shadows on the floor: under the box and the posts' feet. */}
+        <ellipse cx={BOX_MIDDLE} cy={BOX.bottom - 2} rx={(BOX.right - BOX.left) * 0.56} ry="16" fill="#3b2a20" opacity="0.2" />
+        {POSTS.xs.map((x) => (
+          <ellipse key={x} cx={x + POSTS.w / 2} cy={POSTS.foot + 10} rx="58" ry="9" fill="#3b2a20" opacity="0.2" />
         ))}
-        <rect y={floor - 24} width={STAGE_W} height="28" fill="#fff" stroke="#d8c8b4" strokeWidth="3" />
-        {/* The rug the toys lie on. */}
-        <ellipse cx="630" cy="735" rx="500" ry="125" fill="#f3cfe2" stroke="#e2a9c8" strokeWidth="8" />
-        <ellipse cx="630" cy="735" rx="440" ry="96" fill="none" stroke="#fff" strokeWidth="5" strokeDasharray="16 14" />
-        {/* The inside of the toy box, behind the toys falling into it. */}
+        {/* The posts, each with its brace to the beam, lit from the left. */}
+        {POSTS.xs.map((x, i) => {
+          const inward = i === 0 ? 1 : -1;
+          const edge = i === 0 ? x + POSTS.w : x;
+          const brace = `M${edge} ${rail + 96} L${edge + inward * 96} ${rail}`;
+          return (
+            <g key={x}>
+              <path d={brace} stroke={INK} strokeWidth="18" strokeLinecap="round" />
+              <path d={brace} stroke={RED.face} strokeWidth="9" strokeLinecap="round" />
+              <rect x={x} y={BEAM.y} width={POSTS.w} height={POSTS.foot - BEAM.y - 18} fill={RED.face} />
+              <rect x={x} y={BEAM.y} width="7" height={POSTS.foot - BEAM.y - 18} fill={RED.light} />
+              <rect x={x + POSTS.w - 7} y={BEAM.y} width="7" height={POSTS.foot - BEAM.y - 18} fill={RED.dark} />
+              <rect x={x} y={BEAM.y} width={POSTS.w} height={POSTS.foot - BEAM.y - 18} fill="none" stroke={INK} strokeWidth="5" />
+              {Array.from({ length: 10 }, (_, k) => (
+                <circle key={k} cx={x + POSTS.w / 2} cy={rail + 40 + k * 60} r="5" fill={RED.hole} />
+              ))}
+              {/* The foot: a little carriage on two wheels. */}
+              <rect x={x - 26} y={POSTS.foot - 30} width={POSTS.w + 52} height="22" rx="9" fill={RED.dark} stroke={INK} strokeWidth="5" />
+              <rect x={x - 20} y={POSTS.foot - 27} width={POSTS.w + 40} height="6" rx="3" fill={RED.light} opacity="0.7" />
+              {[x - 8, x + POSTS.w + 8].map((cx) => (
+                <g key={cx}>
+                  <circle cx={cx} cy={POSTS.foot - 2} r="12" fill="#495057" stroke={INK} strokeWidth="4" />
+                  <circle cx={cx} cy={POSTS.foot - 2} r="4" fill="#ced4da" />
+                </g>
+              ))}
+            </g>
+          );
+        })}
+        {/* The beam: its top seen a little from above, its front with holes, its shaded underside and the rail below. */}
         <path
-          d={`M${BOX.left} ${BOX.rim} L${BOX.left + 18} ${BOX.rim - 34} H${BOX.right - 18} L${BOX.right} ${BOX.rim} Z`}
-          fill="#2f5f96"
+          d={`M${BEAM.left} ${BEAM.y} L${BEAM.left + 14} ${BEAM.y - 12} H${BEAM.right - 14} L${BEAM.right} ${BEAM.y} Z`}
+          fill={YELLOW.light}
           stroke={INK}
-          strokeWidth="6"
+          strokeWidth="5"
           strokeLinejoin="round"
         />
-        {/* The crane: two red posts on feet and a yellow beam with holes, like a toy building set. */}
+        <rect x={BEAM.left} y={BEAM.y} width={BEAM.right - BEAM.left} height={BEAM.h} fill={YELLOW.face} />
+        <rect x={BEAM.left} y={rail - 9} width={BEAM.right - BEAM.left} height="9" fill={YELLOW.dark} />
+        {Array.from({ length: 19 }, (_, i) => (
+          <circle key={i} cx={BEAM.left + 40 + i * 61} cy={BEAM.y + BEAM.h / 2 - 2} r="7" fill={YELLOW.hole} />
+        ))}
+        <rect x={BEAM.left} y={BEAM.y} width={BEAM.right - BEAM.left} height={BEAM.h} fill="none" stroke={INK} strokeWidth="5" />
+        <rect x={BEAM.left + 24} y={rail} width={BEAM.right - BEAM.left - 48} height="7" rx="3" fill="#868e96" stroke={INK} strokeWidth="3" />
+        {/* Red plates holding beam and posts together, a bolt in each corner. */}
         {POSTS.xs.map((x) => (
           <g key={x}>
-            <rect x={x} y={BEAM.y} width={POSTS.w} height={POSTS.foot - BEAM.y} fill="#e8413a" stroke={INK} strokeWidth="6" />
-            <rect x={x - 22} y={POSTS.foot - 12} width={POSTS.w + 44} height="22" rx="8" fill="#c92a2a" stroke={INK} strokeWidth="6" />
+            <rect x={x - 10} y={BEAM.y - 6} width={POSTS.w + 20} height={BEAM.h + 12} rx="7" fill={RED.face} stroke={INK} strokeWidth="5" />
+            {[
+              [x - 2, BEAM.y + 2],
+              [x + POSTS.w + 2, BEAM.y + 2],
+              [x - 2, rail - 2],
+              [x + POSTS.w + 2, rail - 2],
+            ].map(([cx, cy]) => (
+              <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3.5" fill={RED.light} stroke={INK} strokeWidth="1.5" />
+            ))}
           </g>
-        ))}
-        <rect x={BEAM.left} y={BEAM.y} width={BEAM.right - BEAM.left} height={BEAM.h} rx="6" fill="#ffd43b" stroke={INK} strokeWidth="6" />
-        {Array.from({ length: 19 }, (_, i) => (
-          <circle key={i} cx={BEAM.left + 40 + i * 61} cy={BEAM.y + BEAM.h / 2} r="7" fill="#e8a400" />
         ))}
       </Draw>
     </Layer>
   );
 });
 
-/** One toy in a 100 × 100 box standing on its bottom edge. */
-export function ToyArt({ kind }: { kind: ToyKind }) {
-  const line = { stroke: INK, strokeWidth: 4, strokeLinejoin: "round" as const };
-  let art: ReactNode;
-  if (kind === "block")
-    art = (
-      <>
-        <path d="M14 34 L30 18 H90 L74 34 Z" fill="#ff8787" {...line} />
-        <path d="M74 34 L90 18 V80 L74 96 Z" fill="#c92a2a" {...line} />
-        <rect x="14" y="34" width="60" height="62" fill="#fa5252" {...line} />
-        <path d="M44 48 L49 60 L62 61 L52 69 L56 82 L44 74 L32 82 L36 69 L26 61 L39 60 Z" fill="#ffe066" stroke={INK} strokeWidth="2.5" />
-      </>
-    );
-  else if (kind === "ball")
-    art = (
-      <>
-        <circle cx="50" cy="56" r="40" fill="#4dabf7" {...line} />
-        <path d="M14 40 Q50 62 86 40 L90 56 Q50 80 10 56 Z" fill="#ffd43b" />
-        <path d="M50 16 Q32 56 50 96 Q68 56 50 16 Z" fill="#ff6b6b" />
-        <circle cx="50" cy="56" r="40" fill="none" {...line} />
-        <ellipse cx="36" cy="36" rx="9" ry="6" fill="#fff" opacity="0.8" transform="rotate(-30 36 36)" />
-      </>
-    );
-  else if (kind === "car")
-    art = (
-      <>
-        <path d="M28 52 L36 30 H66 L76 52 Z" fill="#a5d8ff" {...line} />
-        <path d="M50 30 V52" stroke={INK} strokeWidth="4" />
-        <rect x="6" y="50" width="88" height="30" rx="12" fill="#40c057" {...line} />
-        <circle cx="94" cy="62" r="4" fill="#ffe066" />
-        {[28, 72].map((x) => (
-          <g key={x}>
-            <circle cx={x} cy="82" r="13" fill="#495057" {...line} />
-            <circle cx={x} cy="82" r="5" fill="#dee2e6" />
-          </g>
-        ))}
-      </>
-    );
-  else if (kind === "duck")
-    art = (
-      <>
-        <path d="M10 66 Q12 96 50 96 Q86 96 90 70 Q80 76 66 70 Q60 52 44 60 Q26 66 10 66 Z" fill="#ffd43b" {...line} />
-        <circle cx="62" cy="40" r="22" fill="#ffd43b" {...line} />
-        <path d="M80 40 Q96 42 92 50 Q86 54 78 50 Z" fill="#fd7e14" {...line} />
-        <circle cx="66" cy="34" r="4" fill={INK} />
-        <path d="M30 74 Q44 84 58 72" fill="none" stroke="#e8a400" strokeWidth="4" strokeLinecap="round" />
-      </>
-    );
-  else if (kind === "rings")
-    art = (
-      <>
-        <rect x="46" y="8" width="8" height="80" rx="4" fill="#c48a4f" {...line} />
-        {[
-          ["#fa5252", 80, 84],
-          ["#fd7e14", 66, 70],
-          ["#fcc419", 54, 56],
-          ["#51cf66", 42, 42],
-          ["#4dabf7", 30, 28],
-        ].map(([color, w, y]) => (
-          <ellipse key={String(color)} cx="50" cy={Number(y)} rx={Number(w) / 2} ry="9" fill={String(color)} {...line} />
-        ))}
-        <rect x="14" y="88" width="72" height="9" rx="4" fill="#c48a4f" {...line} />
-        <circle cx="50" cy="12" r="7" fill="#cc5de8" {...line} />
-      </>
-    );
-  else if (kind === "drum")
-    art = (
-      <>
-        <path d="M12 38 V82 Q50 100 88 82 V38 Z" fill="#e64980" {...line} />
-        <path d="M12 46 L24 76 L36 50 L50 80 L64 50 L76 76 L88 46" fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
-        <ellipse cx="50" cy="38" rx="38" ry="13" fill="#fff4e6" {...line} />
-        <path d="M30 26 L62 6 M70 26 L44 4" stroke="#c48a4f" strokeWidth="6" strokeLinecap="round" />
-      </>
-    );
-  else if (kind === "book")
-    art = (
-      <>
-        <path d="M22 18 H84 V92 H22 Z" fill="#fff" {...line} />
-        <path d="M14 12 H78 V88 H14 Z" fill="#7950f2" {...line} />
-        <rect x="14" y="12" width="12" height="76" fill="#5f3dc4" stroke={INK} strokeWidth="4" />
-        <circle cx="52" cy="46" r="14" fill="#ffd43b" stroke={INK} strokeWidth="3" />
-        <path d="M78 88 L84 92" stroke={INK} strokeWidth="4" />
-      </>
-    );
-  else
-    art = (
-      <>
-        <rect x="45" y="6" width="10" height="20" rx="4" fill="#c48a4f" {...line} />
-        <path d="M50 96 L8 52 Q50 14 92 52 Z" fill="#20c997" {...line} />
-        <path d="M23 37 Q50 22 77 37 L84 44 Q50 26 16 44 Z" fill="#ffd43b" />
-        <path d="M13 56 Q50 40 87 56 L78 66 Q50 54 22 66 Z" fill="#ff6b6b" />
-        <path d="M50 96 L8 52 Q50 14 92 52 Z" fill="none" {...line} />
-      </>
-    );
-  return <svg viewBox="0 0 100 100">{art}</svg>;
+/** A toy's painted picture, standing on the bottom of its layer. */
+function ToyPicture({ name }: { name: string }) {
+  return <img src={painted(name)} alt="" draggable={false} />;
 }
 
 /**
- * The toys, each a small layer on its own keyframes (`tm-tidy-toy-<n>`): it lies on the floor until the claw has it,
- * goes up and across with the claw and falls straight down onto its place in the heap. While it lies on the floor a tap
- * lights it (H-51: what is left); once it is taken, that light is gone with it.
+ * The toys, each a small layer on its own keyframes (`tm-tidy-toy-<n>`, its stacking `tm-tidy-z-<n>`): it lies on the
+ * floor until the claw has it, goes up and across with the claw and falls straight down onto its place in the heap.
+ * While it lies on the floor it has a soft shadow, and a tap lights it (H-51: what is left); once it is taken, both
+ * are gone with it.
  */
 const TidyToys = memo(function TidyToys({ toys, times, glow }: { toys: TidyToy[]; times: ToyTimes[]; glow: number }) {
   return (
-    <>
-      {toys.map((toy, k) => (
-        <Layer
-          key={k}
-          x={toy.x - TOY / 2}
-          y={toy.y - TOY}
-          w={TOY}
-          h={TOY}
-          className="tm-toy"
-          style={{ "--tm-anim": `tm-tidy-toy-${k}`, "--tm-end": inBox(toy) } as CSSProperties}
-        >
-          <ToyArt kind={toy.kind} />
-          <div className="tm-toy-left" style={{ "--tm-at": `${times[k].gripped}ms` } as CSSProperties}>
-            <LeftGlow n={glow} />
-          </div>
-        </Layer>
-      ))}
-    </>
+    <div className="tm-tidy-toys">
+      {toys.map((toy, k) => {
+        const taken = { "--tm-at": `${times[k].gripped}ms` } as CSSProperties;
+        return (
+          <Layer
+            key={k}
+            x={toy.x - TOY / 2}
+            y={toy.y - TOY}
+            w={TOY}
+            h={TOY}
+            className="tm-toy tm-tidy-toy"
+            style={{ "--tm-anim": `tm-tidy-toy-${k}`, "--tm-z": `tm-tidy-z-${k}`, "--tm-end": inBox(toy), "--tm-z-end": 10 + k } as CSSProperties}
+          >
+            <div className="tm-tidy-shadow" style={taken} />
+            <ToyPicture name={toy.picture} />
+            <div className="tm-toy-left" style={taken}>
+              <LeftGlow n={glow} />
+            </div>
+          </Layer>
+        );
+      })}
+    </div>
   );
 });
 
-/** The box's front, over the toys that fell in: painted planks and a big star; drawn once. */
-const BoxFront = memo(function BoxFront() {
-  const w = BOX.right - BOX.left;
-  const h = BOX.bottom - BOX.rim + 6;
+/** The painted toy box's size in its layer, the same picture behind the toys and in front of them. */
+const BOX_W = BOX.right - BOX.left;
+const BOX_H = BOX.bottom - BOX.top;
+
+/** The box as painted, behind the toys: its dark inside shows over its front's rim; drawn once. */
+const BoxBack = memo(function BoxBack() {
   return (
-    <Layer x={BOX.left} y={BOX.rim - 4} w={w} h={h}>
-      <Draw w={w} h={h}>
-        <rect x="3" y="6" width={w - 6} height={h - 9} rx="10" fill="#4c8fd6" stroke={INK} strokeWidth="6" />
-        {[0.33, 0.66].map((f) => (
-          <path key={f} d={`M10 ${h * f} H${w - 10}`} stroke="#3b78bd" strokeWidth="5" />
-        ))}
-        <rect x="0" y="0" width={w} height="22" rx="10" fill="#74b0ee" stroke={INK} strokeWidth="6" />
-        <path
-          d={`M${w / 2} ${h * 0.3} l14 30 32 3 -24 21 8 32 -30 -17 -30 17 8 -32 -24 -21 32 -3 Z`}
-          fill="#ffd43b"
-          stroke={INK}
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-      </Draw>
+    <Layer x={BOX.left} y={BOX.top} w={BOX_W} h={BOX_H} className="tm-tidy-box">
+      <img src={painted("platz-box")} alt="" draggable={false} />
     </Layer>
   );
 });
 
 /**
- * The crane's moving part: the trolley running along the beam, its rope growing down and the claw at its end, whose
- * two fingers open and close (each a small layer turning round its pivot). The claw sways a little every second, so
- * even a long run never looks stuck (H-63).
+ * The box's front, over the toys that fell in: the same picture again, seen only from its rim down through a window
+ * (overflow hidden, still – never a clip path, which drops out while the page turns), so the toys sink in; drawn once.
+ */
+const BoxFront = memo(function BoxFront() {
+  const seen = BOX.bottom - BOX.rim;
+  return (
+    <Layer x={BOX.left} y={BOX.rim} w={BOX_W} h={seen} className="tm-tidy-box tm-tidy-front">
+      <div style={{ top: `${(-(BOX.rim - BOX.top) / seen) * 100}%`, height: `${(BOX_H / seen) * 100}%` }}>
+        <img src={painted("platz-box")} alt="" draggable={false} />
+      </div>
+    </Layer>
+  );
+});
+
+/**
+ * The crane's moving part: the trolley running along the beam's rail, its rope growing down and the claw at its end – a
+ * yellow pulley block with two steel fingers, each a small layer turning round its pivot, rubber pads at their tips.
+ * The claw sways a little every second, so even a long run never looks stuck (H-63).
  */
 const Crane = memo(function Crane({ end }: { end: string }) {
   const part = (x: number, y: number, w: number, h: number): CSSProperties => ({
@@ -439,10 +409,13 @@ const Crane = memo(function Crane({ end }: { end: string }) {
     height: `${(h / TROLLEY.h) * 100}%`,
   });
   // One finger, drawn on the left; the right one is the same mirrored, each turning round its own pivot.
+  const bend = "M46 34 Q20 52 16 74 Q16 88 28 95";
   const finger = (mirror: boolean) => (
     <svg viewBox={`0 0 ${CLAW.w} ${CLAW.h}`} style={mirror ? { transform: "scaleX(-1)" } : undefined}>
-      <path d="M46 34 Q20 52 16 74 Q16 90 30 97" fill="none" stroke={INK} strokeWidth="15" strokeLinecap="round" />
-      <path d="M46 34 Q20 52 16 74 Q16 90 30 97" fill="none" stroke="#adb5bd" strokeWidth="7" strokeLinecap="round" />
+      <path d={bend} fill="none" stroke={INK} strokeWidth="16" strokeLinecap="round" />
+      <path d={bend} fill="none" stroke="#9aa3ab" strokeWidth="8" strokeLinecap="round" />
+      <path d="M42 38 Q22 54 19 72" fill="none" stroke="#e9ecef" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="29" cy="96" r="7.5" fill="#e8590c" stroke={INK} strokeWidth="3.5" />
     </svg>
   );
   return (
@@ -470,16 +443,36 @@ const Crane = memo(function Crane({ end }: { end: string }) {
             {finger(true)}
           </div>
           <svg viewBox={`0 0 ${CLAW.w} ${CLAW.h}`}>
-            <rect x="36" y="2" width="68" height="36" rx="12" fill="#fd7e14" stroke={INK} strokeWidth="5" />
-            <circle cx="70" cy="20" r="8" fill="#ffd43b" stroke={INK} strokeWidth="3" />
+            <rect x="34" y="28" width="72" height="14" rx="6" fill="#868e96" stroke={INK} strokeWidth="4" />
+            <rect x="42" y="0" width="56" height="34" rx="11" fill={YELLOW.face} stroke={INK} strokeWidth="5" />
+            <path d="M47 7 H93" stroke={YELLOW.light} strokeWidth="4" strokeLinecap="round" />
+            <circle cx="70" cy="17" r="9" fill="#495057" stroke={INK} strokeWidth="3" />
+            <circle cx="70" cy="17" r="3" fill="#ced4da" />
+            {[46, 94].map((cx) => (
+              <circle key={cx} cx={cx} cy="35" r="4" fill="#dee2e6" stroke={INK} strokeWidth="2" />
+            ))}
           </svg>
         </div>
       </div>
       <Draw w={TROLLEY.w} h={TROLLEY.h}>
-        {[24, 76].map((cx) => (
-          <circle key={cx} cx={cx} cy="4" r="11" fill="#495057" stroke={INK} strokeWidth="4" />
+        {[22, 78].map((cx) => (
+          <g key={cx}>
+            <circle cx={cx} cy="2" r="10" fill="#495057" stroke={INK} strokeWidth="4" />
+            <circle cx={cx} cy="2" r="3.5" fill="#ced4da" />
+          </g>
         ))}
-        <rect x="6" y="10" width={TROLLEY.w - 12} height={TROLLEY.h - 12} rx="10" fill="#fd7e14" stroke={INK} strokeWidth="5" />
+        <rect x="6" y="9" width={TROLLEY.w - 12} height={TROLLEY.h - 11} rx="10" fill="#fd7e14" />
+        <rect x="10" y="12" width={TROLLEY.w - 20} height="7" rx="3.5" fill="#ffa94d" />
+        <rect x="6" y={TROLLEY.h - 10} width={TROLLEY.w - 12} height="8" rx="4" fill="#d9480f" />
+        <rect x="6" y="9" width={TROLLEY.w - 12} height={TROLLEY.h - 11} rx="10" fill="none" stroke={INK} strokeWidth="5" />
+        {/* The drum the rope winds onto. */}
+        <rect x="34" y="20" width="32" height="16" rx="5" fill="#ffe8cc" stroke={INK} strokeWidth="3" />
+        {[40, 46, 52, 58].map((x) => (
+          <path key={x} d={`M${x} 21 L${x + 4} 35`} stroke="#8a6a52" strokeWidth="2.5" />
+        ))}
+        {[16, 84].map((cx) => (
+          <circle key={cx} cx={cx} cy="27" r="3.5" fill="#ffd8a8" stroke={INK} strokeWidth="2" />
+        ))}
       </Draw>
     </Layer>
   );
@@ -494,7 +487,7 @@ function trolleyEnd(toys: TidyToy[]) {
   return `${((((last ? last.slot.x : BOX_MIDDLE) - BOX_MIDDLE) / TROLLEY.w) * 100).toFixed(2)}%`;
 }
 
-/** The whole picture: the room, the toys, the box's front and the crane. */
+/** The whole picture: the room, the box, the toys, the box's front and the crane. */
 export function TidyScene({ count, total, glow }: { count: number; total: number; glow: number }) {
   // Worked out once for the run, so the memoised parts are not drawn again when a tap lights the toys.
   const toys = useMemo(() => tidyToys(count), [count]);
@@ -503,6 +496,7 @@ export function TidyScene({ count, total, glow }: { count: number; total: number
     <>
       <TidyBackdrop />
       <TidyKeyframes total={total} toys={toys} times={times} />
+      <BoxBack />
       <TidyToys toys={toys} times={times} glow={glow} />
       <BoxFront />
       <Crane end={trolleyEnd(toys)} />
