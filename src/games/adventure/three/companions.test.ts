@@ -36,7 +36,7 @@ function solids(scene: THREE.Scene, companion: THREE.Object3D) {
   const out: THREE.Mesh[] = [];
   const skip = new Set<THREE.Object3D>([companion]);
   scene.traverse((o) => {
-    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh) return;
+    if (!(o instanceof THREE.Mesh)) return;
     for (let at: THREE.Object3D | null = o; at; at = at.parent) if (skip.has(at) || at.userData.passable) return;
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     if (materials.some((m: THREE.Material) => m.transparent || m.opacity < 1)) return;
@@ -96,18 +96,19 @@ function gridOf(geometry: THREE.BufferGeometry): Grid {
 
 const [a, b, c, hitAt, localFrom, localTo, way] = Array.from({ length: 7 }, () => new THREE.Vector3());
 const inverse = new THREE.Matrix4();
+const placed = new THREE.Matrix4();
 const localRay = new THREE.Ray();
 
-/** Where the line from `from` to `to` (world) first passes through `mesh`, in the world; undefined where it doesn't. */
-function meshHit(mesh: THREE.Mesh, from: THREE.Vector3, to: THREE.Vector3) {
-  inverse.copy(mesh.matrixWorld).invert();
+/** Where the line from `from` to `to` (world) first passes through `geometry` placed by `matrix`, in the world; undefined where it doesn't. */
+function meshHit(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4, from: THREE.Vector3, to: THREE.Vector3) {
+  inverse.copy(matrix).invert();
   localFrom.copy(from).applyMatrix4(inverse);
   localTo.copy(to).applyMatrix4(inverse);
   const length = localFrom.distanceTo(localTo);
   if (length < 1e-9) return undefined;
   localRay.set(localFrom, way.subVectors(localTo, localFrom).divideScalar(length));
-  const { cells, corners } = gridOf(mesh.geometry);
-  const position = mesh.geometry.getAttribute("position");
+  const { cells, corners } = gridOf(geometry);
+  const position = geometry.getAttribute("position");
   span.makeEmpty().expandByPoint(localFrom).expandByPoint(localTo);
   const tested = new Set<number>();
   let best = Number.POSITIVE_INFINITY;
@@ -125,7 +126,7 @@ function meshHit(mesh: THREE.Mesh, from: THREE.Vector3, to: THREE.Vector3) {
           if (d <= length && d < best) best = d;
         }
   if (best === Number.POSITIVE_INFINITY) return undefined;
-  return localRay.at(best, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+  return localRay.at(best, new THREE.Vector3()).applyMatrix4(matrix);
 }
 
 /**
@@ -139,21 +140,30 @@ function through(ray: THREE.Raycaster, meshes: THREE.Mesh[], from: THREE.Vector3
   let found: { object: THREE.Object3D; point: THREE.Vector3; distance: number } | undefined;
   for (const mesh of meshes) {
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-    if (
-      !box
-        .copy(mesh.geometry.boundingBox as THREE.Box3)
-        .applyMatrix4(mesh.matrixWorld)
-        .intersectsBox(line)
-    )
-      continue;
-    let point: THREE.Vector3 | undefined;
-    if (mesh instanceof THREE.SkinnedMesh) {
-      ray.set(from, way.subVectors(to, from).normalize());
-      ray.far = from.distanceTo(to);
-      point = ray.intersectObject(mesh, false)[0]?.point;
-    } else point = meshHit(mesh, from, to);
-    const distance = point ? point.distanceTo(from) : Number.POSITIVE_INFINITY;
-    if (point && (!found || distance < found.distance)) found = { object: mesh, point, distance };
+    // Each copy of an InstancedMesh (the apples) is a thing of its own; one scaled to nothing is hidden.
+    const copies = mesh instanceof THREE.InstancedMesh ? mesh.count : 1;
+    for (let i = 0; i < copies; i++) {
+      if (mesh instanceof THREE.InstancedMesh) {
+        mesh.getMatrixAt(i, placed);
+        if (placed.determinant() === 0) continue;
+        placed.premultiply(mesh.matrixWorld);
+      } else placed.copy(mesh.matrixWorld);
+      if (
+        !box
+          .copy(mesh.geometry.boundingBox as THREE.Box3)
+          .applyMatrix4(placed)
+          .intersectsBox(line)
+      )
+        continue;
+      let point: THREE.Vector3 | undefined;
+      if (mesh instanceof THREE.SkinnedMesh) {
+        ray.set(from, way.subVectors(to, from).normalize());
+        ray.far = from.distanceTo(to);
+        point = ray.intersectObject(mesh, false)[0]?.point;
+      } else point = meshHit(mesh.geometry, placed, from, to);
+      const distance = point ? point.distanceTo(from) : Number.POSITIVE_INFINITY;
+      if (point && (!found || distance < found.distance)) found = { object: mesh, point, distance };
+    }
   }
   return found;
 }

@@ -106,3 +106,130 @@ export function skinRigid(roots: THREE.Object3D[]): Map<THREE.Mesh, RigidSkin> {
   for (const mesh of replaced.keys()) mesh.removeFromParent();
   return replaced;
 }
+
+/**
+ * The shadow of everything under `root` that throws one, as one skinned mesh per side drawn only into the sun's shadow
+ * (`shadows` on the stage's shadow frustum, as `shadowCasters` in props.ts): the fox threw its shadow with 25 draws,
+ * one per look, a monkey with 7. Parts skinned before keep their joints; a plain mesh is a joint of its own, so it
+ * follows whatever moves it, and while it is hidden or taken off the thing (a part hidden in the story, a thing let
+ * go) its joint folds to nothing, so its shadow goes with it. A part that throws its shadow otherwise (mirrored, with
+ * holes, many at once) keeps its own. Call it after the thing is built and baked, and on the fox after the ink line and
+ * the glow are made (contour.ts outlines what throws a shadow).
+ */
+export function shadowSkin(root: THREE.Object3D) {
+  root.updateWorldMatrix(true, true);
+  const casters: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.castShadow && o.visible && skinsShadow(o)) casters.push(o);
+  });
+  const skinned = casters.find((o): o is THREE.SkinnedMesh => o instanceof THREE.SkinnedMesh);
+  // The joints of the parts skinned before keep their places, so their vertices' joint numbers stay right.
+  const bones: THREE.Object3D[] = [...(skinned?.skeleton.bones ?? [])];
+  const firstPart = bones.length;
+  const sides = new Map<string, THREE.BufferGeometry[]>();
+  // Round everything under the thing, in its own space, for leaving its shadow out where it can't be seen.
+  const toRoot = root.matrixWorld.clone().invert();
+  const bounds = new THREE.Box3();
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh && !(o instanceof THREE.SkinnedMesh) && o.visible) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld).applyMatrix4(toRoot));
+    }
+  });
+  for (const o of casters) {
+    if (o instanceof THREE.SkinnedMesh && o.skeleton !== skinned?.skeleton) continue;
+    const shape = new THREE.BufferGeometry();
+    shape.setAttribute("position", o.geometry.attributes.position.clone());
+    if (o.geometry.index) shape.setIndex(o.geometry.index.clone());
+    if (o instanceof THREE.SkinnedMesh) {
+      shape.setAttribute("skinIndex", o.geometry.attributes.skinIndex.clone());
+      shape.setAttribute("skinWeight", o.geometry.attributes.skinWeight.clone());
+    } else {
+      const count = shape.attributes.position.count;
+      const index = new Uint16Array(count * 4).fill(0);
+      const weight = new Float32Array(count * 4).fill(0);
+      for (let i = 0; i < count; i++) {
+        index[i * 4] = bones.length;
+        weight[i * 4] = 1;
+      }
+      bones.push(o);
+      shape.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(index, 4));
+      shape.setAttribute("skinWeight", new THREE.Float32BufferAttribute(weight, 4));
+    }
+    const m = o.material as THREE.Material;
+    const key = `${m.side} ${m.shadowSide}`;
+    sides.set(key, [...(sides.get(key) ?? []), shape]);
+    o.castShadow = false;
+  }
+  if (sides.size === 0) return;
+  const skeleton = new PartSkeleton(root, firstPart, bones);
+  const sphere = new THREE.Sphere();
+  if (!bounds.isEmpty()) bounds.getBoundingSphere(sphere);
+  // Parts swing out of where they were built (an arm, a lid, a drum): a little more round it.
+  sphere.radius = sphere.radius * 1.25 + 0.3;
+  const reach = { boundingSphere: sphere, geometry: { boundingSphere: sphere }, matrixWorld: root.matrixWorld } as unknown as THREE.Mesh;
+  const seen = !bounds.isEmpty() && !skinned;
+  for (const [key, shapes] of sides) {
+    const indexed = shapes.every((g) => g.index);
+    const geometry = mergeGeometries(indexed ? shapes : shapes.map((g) => (g.index ? g.toNonIndexed() : g)));
+    for (const shape of shapes) shape.dispose();
+    const [side, shadowSide] = key.split(" ");
+    const material = new THREE.MeshBasicMaterial({ side: Number(side) as THREE.Side, colorWrite: false, depthWrite: false });
+    material.shadowSide = shadowSide === "null" ? null : (Number(shadowSide) as THREE.Side);
+    const shadow = new THREE.SkinnedMesh(geometry, material);
+    shadow.bindMode = THREE.DetachedBindMode;
+    shadow.bind(skeleton, new THREE.Matrix4());
+    shadow.matrixAutoUpdate = false;
+    shadow.matrixWorldAutoUpdate = false;
+    shadow.castShadow = true;
+    shadow.userData.shadowOnly = true;
+    // Never drawn anywhere but in the shadow, and there culled by the sphere round the thing (the fox is always seen).
+    shadow.intersectsFrustum = (frustum) => {
+      const shadows = frustum as THREE.Frustum & { shadows?: boolean };
+      return shadows.shadows === true && (!seen || frustum.intersectsObject(reach));
+    };
+    // Empty bounds: measuring the figure (`Box3.setFromObject`, which keeps a skinned mesh's first bounds for good)
+    // and rays see only the meshes drawn. Measured with it, Fire Rescue's washing hung at another height.
+    shadow.boundingBox = new THREE.Box3();
+    shadow.boundingSphere = new THREE.Sphere();
+    root.add(shadow);
+  }
+}
+
+/** Whether a mesh's shadow can be thrown by a skin: one material, solid, not mirrored, one copy. */
+function skinsShadow(o: THREE.Mesh) {
+  const m = o.material as THREE.MeshStandardMaterial;
+  // A mirrored part's triangles turn inside out in the skin (three.js turns them back only while drawing the mesh).
+  return (
+    !Array.isArray(m) &&
+    !m.alphaTest &&
+    !m.displacementMap &&
+    !m.clippingPlanes?.length &&
+    !(o instanceof THREE.InstancedMesh) &&
+    !o.morphTargetInfluences &&
+    (o instanceof THREE.SkinnedMesh || o.matrixWorld.determinant() > 0)
+  );
+}
+
+/** A skeleton whose plain parts (joints from `first` on) fold to nothing while hidden or no longer on `root`. */
+class PartSkeleton extends THREE.Skeleton {
+  constructor(
+    private readonly root: THREE.Object3D,
+    private readonly first: number,
+    bones: THREE.Object3D[],
+  ) {
+    super(
+      bones as THREE.Bone[],
+      bones.map(() => new THREE.Matrix4()),
+    );
+  }
+
+  update() {
+    super.update();
+    for (let i = this.first; i < this.bones.length; i++) {
+      let o: THREE.Object3D | null = this.bones[i];
+      while (o && o !== this.root && o.visible) o = o.parent;
+      if (o !== this.root) this.boneMatrices?.fill(0, i * 16, i * 16 + 16);
+    }
+  }
+}

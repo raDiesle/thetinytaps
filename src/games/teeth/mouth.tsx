@@ -141,8 +141,13 @@ export function useRoom(svg: RefObject<Element | null>, free: RefObject<HTMLElem
     const area = free.current;
     if (!element || !area) return;
     const measure = () => {
-      const s = element.getBoundingClientRect();
-      const f = area.getBoundingClientRect();
+      const r = element.getBoundingClientRect();
+      // In its own size, never as a scale round it shows it: a video's intro sets the routine's first frame onto a
+      // book's page, scaled down, and the story measured there drew its eyes beside the face.
+      const k = element instanceof HTMLElement && element.offsetWidth ? r.width / element.offsetWidth : 1;
+      const s = { left: r.left / k, top: r.top / k, width: r.width / k, height: r.height / k };
+      const a = area.getBoundingClientRect();
+      const f = { left: a.left / k, top: a.top / k, width: a.width / k, height: a.height / k };
       if (!s.width || !s.height) return;
       const whole = { x: 0, y: 0, width: s.width, height: s.height };
       setRoom({

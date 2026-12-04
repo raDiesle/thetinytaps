@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { Contour, CONTOUR_PARTS, GLOW_LAYER, type ContourPart } from "./contour";
-import { skinRigid } from "./skin";
+import { shadowSkin, skinRigid } from "./skin";
 import { mergeParts } from "./props";
 
 // Tapsi, the guide: a little fox explorer with a red bandana, built from
@@ -755,6 +755,8 @@ export class Guide {
     ]);
     // Arms and legs, fingers and toes: one skinned mesh per look each, instead of a mesh for every part in every pass.
     this.contour.adopt(skinRigid(parts.slice(0, 4).map(([group]) => group)));
+    // Its shadow: one draw instead of one per look.
+    shadowSkin(this.root);
     this.root.scale.setScalar(GUIDE_SIZE);
   }
 

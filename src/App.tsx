@@ -49,6 +49,7 @@ const HandwashVideoPage = page(() => import("@/pages/HandwashVideoPage"), "Handw
 const IntroVideoPage = page(() => import("@/pages/IntroVideoPage"), "IntroVideoPage");
 const OutroVideoPage = page(() => import("@/pages/OutroVideoPage"), "OutroVideoPage");
 const TidySongVideoPage = page(() => import("@/pages/TidySongVideoPage"), "TidySongVideoPage");
+const TidySong10VideoPage = page(() => import("@/pages/TidySongVideoPage"), "TidySong10VideoPage");
 const PottyVideoPage = page(() => import("@/pages/PottyVideoPage"), "PottyVideoPage");
 const PottyParentsVideoPage = page(() => import("@/pages/PottyParentsVideoPage"), "PottyParentsVideoPage");
 const MoodPage = page(() => import("@/pages/MoodPage"), "MoodPage", "/wie-gehts-dir/");
@@ -188,6 +189,7 @@ export function App() {
           <Route path="management/video-intro" element={<IntroVideoPage />} />
           <Route path="management/video-outro" element={<OutroVideoPage />} />
           <Route path="management/video-aufraeumlied" element={<TidySongVideoPage />} />
+          <Route path="management/video-aufraeumlied-10" element={<TidySong10VideoPage />} />
           <Route path="management/video-toepfchen" element={<PottyVideoPage />} />
           <Route path="management/video-toepfchen-eltern" element={<PottyParentsVideoPage />} />
           {/* Its old name and address, for bookmarks. */}

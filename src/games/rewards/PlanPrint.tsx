@@ -15,8 +15,8 @@ import { A4, a4Cm, CutCardPages, InkChoice, PRINT_WORDS, Preview, usePosterCm } 
 import { MediumStep, type PrintStep, StepWithPreview, WayStep } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
-import type { CardsMedium, PrintMedium, PrintWay } from "./settings";
-import { VelcroLink } from "./shopLinks";
+import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, TICK_FIELDS, type TickWay } from "./settings";
+import { StickerLink, VelcroLink } from "./shopLinks";
 
 /** How a plan is printed. */
 export interface PlanPrintOptions {
@@ -33,7 +33,21 @@ export interface PlanPrintOptions {
   cardsOn?: CardsMedium;
   /** The photo poster's size, decoration and companion (T-32). */
   poster?: PosterOptions;
+  /**
+   * A Jetzt – Dann marked on paper with stickers or a pen instead of the arrow: rings under every card (user request, 4
+   * December 2026); missing: the arrow (or the „Jetzt“ field, `Plan.nowField`).
+   */
+  tick?: TickWay;
+  /** How many rings each card gets, alike for the whole sheet (`TICK_FIELDS` where missing). */
+  tickFields?: number;
 }
+
+/**
+ * The rings under every printed card, or 0: only a Jetzt – Dann without a Zähler (a Belohnungstafel has its own star
+ * fields, set per card) and without the „Jetzt“ field, whose cards leave the sheet.
+ */
+export const planFields = (plan: Plan, options: PlanPrintOptions): number =>
+  options.tick && choosesNowWay(plan) && !plan.nowField ? Math.min(MAX_TICK_FIELDS, Math.max(1, Math.round(options.tickFields ?? TICK_FIELDS))) : 0;
 
 /** Over the print options of a plan whose days differ: only the day on screen is printed. */
 const SHOWN_DAY: Localized = {
@@ -90,10 +104,11 @@ const ARROW_STRIP_MM = 22;
 /** A photo service prints in colour. */
 const POSTER_LOOK: PlanLook = { print: true, color: true };
 
-/** A plan as it stands on a poster, in colour, laid out for the box it gets. */
-export const planPosterSheet = (plan: Plan, day: Date) => (aspect: number) => (
-  <PlanSheet plan={fixedPlan(plan)} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={POSTER_LOOK} aspect={aspect} />
-);
+/** A plan as it stands on a poster, in colour, laid out for the box it gets – with its rings to stick or tick, if any. */
+export const planPosterSheet = (plan: Plan, day: Date, fields = 0) => {
+  const look: PlanLook = { ...POSTER_LOOK, fields };
+  return (aspect: number) => <PlanSheet plan={fixedPlan(plan)} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={aspect} />;
+};
 
 /** The most cards in one part of the day shown: whether a day fits a panorama (T-35). */
 function mostCards(plan: Plan, day: Date): number {
@@ -186,6 +201,7 @@ export function PlanPrint({
   const cards = way === "cards";
   const onPaper = cards && cardsOn === "a4";
   const rituals = ritualsOf(plan).length > 0;
+  const fields = planFields(plan, options);
   const pages = <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} />;
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: dayPartsOf(plan), cards: mostCards(plan, day) });
@@ -208,7 +224,20 @@ export function PlanPrint({
               if (next === "fixed" && shown.nowField) onPlan({ ...shown, nowField: false });
               onChange({ way: next });
             }}
-            nowWay={choosesNowWay(shown) ? { field: !!shown.nowField, onField: (field) => onPlan({ ...shown, nowField: field }) } : undefined}
+            nowWay={
+              choosesNowWay(shown)
+                ? {
+                    mark: shown.nowField ? "field" : (options.tick ?? "arrow"),
+                    onMark: (mark: NowMark) => {
+                      // The „Jetzt“ field moves the cards off the sheet; the arrow and the rings keep them on it.
+                      if ((mark === "field") !== !!shown.nowField) onPlan({ ...shown, nowField: mark === "field" });
+                      onChange({ tick: mark === "sticker" || mark === "pen" ? mark : undefined });
+                    },
+                    fields: options.tickFields ?? TICK_FIELDS,
+                    onFields: (tickFields) => onChange({ tickFields }),
+                  }
+                : undefined
+            }
           />
         ) : (
           <MediumStep
@@ -239,7 +268,7 @@ export function PlanPrint({
         ar: "خطة-اليوم-ملصق",
         ru: "план-дня-постер",
       })}
-      sheet={planPosterSheet(plan, day)}
+      sheet={planPosterSheet(plan, day, fields)}
       companions={companions}
       plan={!counting(plan)}
       options={options.poster ?? {}}
@@ -307,14 +336,17 @@ export function PlanPrint({
           <InkChoice color={options.color} onChange={(color) => onChange({ color })} />
           <p className="setting-note">
             {medium === "a4" && plan.view !== "week" && !plan.same && `${t(SHOWN_DAY)} `}
-            {/* The Countdown's nights, the arrow or field of a Jetzt – Dann, else the cards to swap. */}
+            {/* The Countdown's nights, the rings, arrow or field of a Jetzt – Dann, else the cards to swap. */}
             {plan.view === "countdown"
               ? waitOf(plan) === "hours"
                 ? t(HOURS_NOTE)
                 : t(COUNTDOWN_NOTE)
-              : choosesNowWay(plan) && medium === "a4"
-                ? t(NOW_WAYS.find((w) => w.field === !!plan.nowField)?.note ?? NOW_WAYS[0].note)
-                : onPaper && t(CARDS_NOTE)}
+              : fields > 0 && medium === "a4"
+                ? t(TICK_NOTES[options.tick ?? "sticker"]).replace("{n}", String(fields))
+                : choosesNowWay(plan) && medium === "a4"
+                  ? t(NOW_WAYS.find((w) => w.field === !!plan.nowField)?.note ?? NOW_WAYS[0].note)
+                  : onPaper && t(CARDS_NOTE)}
+            {fields > 0 && medium === "a4" && options.tick === "sticker" && <StickerLink />}
             {onPaper && <VelcroLink />}
           </p>
           <button type="button" className="rw-print-button" onClick={() => window.print()}>
@@ -357,6 +389,28 @@ function CutArrow() {
   );
 }
 
+/** Under the A4 print of a plan with rings: what they are for, with `{n}` for how many each card has. */
+const TICK_NOTES: Record<TickWay, EnglishFirst> = {
+  sticker: {
+    en: "Under every card stand {n} circles, one for each day. When your child has done a step, they stick a sticker into its next circle – the stickers show what is done, no arrow needed.",
+    de: "Unter jeder Karte stehen {n} Kreise, einer für jeden Tag. Hat Ihr Kind einen Schritt geschafft, klebt es einen Aufkleber in den nächsten Kreis – die Aufkleber zeigen, was erledigt ist, ein Pfeil ist nicht nötig.",
+    zh: "每张卡片下面有 {n} 个圆圈，每天一个。孩子做完一步，就在下一个圆圈里贴一张贴纸——贴纸会显示做完了什么，不需要箭头。",
+    hi: "हर कार्ड के नीचे {n} गोले हैं, हर दिन के लिए एक। बच्चा जब कोई कदम पूरा कर ले, तो अगले गोले में एक स्टिकर चिपकाए – स्टिकर दिखाते हैं कि क्या हो गया, तीर की ज़रूरत नहीं।",
+    es: "Debajo de cada tarjeta hay {n} círculos, uno por día. Cuando su peque termina un paso, pega una pegatina en el siguiente círculo: las pegatinas muestran lo que está hecho, sin necesidad de flecha.",
+    ar: "تحت كل بطاقة {n} دوائر، دائرة لكل يوم. عندما يُنهي طفلكم خطوة يُلصق ملصقًا في الدائرة التالية – تُظهر الملصقات ما أُنجز، ولا حاجة إلى سهم.",
+    ru: "Под каждой карточкой {n} кружков, по одному на каждый день. Когда ребёнок выполнил шаг, он наклеивает наклейку в следующий кружок – наклейки показывают, что сделано, стрелка не нужна.",
+  },
+  pen: {
+    en: "Under every card stand {n} circles, one for each day. When your child has done a step, they cross out or colour in its next circle with a pen – laminated, a whiteboard marker wipes off again.",
+    de: "Unter jeder Karte stehen {n} Kreise, einer für jeden Tag. Hat Ihr Kind einen Schritt geschafft, kreuzt es den nächsten Kreis mit einem Stift an oder malt ihn aus – laminiert lässt sich ein Whiteboard-Stift wieder abwischen.",
+    zh: "每张卡片下面有 {n} 个圆圈，每天一个。孩子做完一步，就用笔在下一个圆圈里打个叉或涂满颜色——过塑后用白板笔写的还能擦掉。",
+    hi: "हर कार्ड के नीचे {n} गोले हैं, हर दिन के लिए एक। बच्चा जब कोई कदम पूरा कर ले, तो अगले गोले पर पेन से क्रॉस लगाए या उसमें रंग भरे – लैमिनेट करने पर व्हाइटबोर्ड मार्कर फिर से मिट जाता है।",
+    es: "Debajo de cada tarjeta hay {n} círculos, uno por día. Cuando su peque termina un paso, tacha o colorea el siguiente círculo con un rotulador; si está plastificado, el rotulador de pizarra se borra.",
+    ar: "تحت كل بطاقة {n} دوائر، دائرة لكل يوم. عندما يُنهي طفلكم خطوة يشطب الدائرة التالية أو يلوّنها بقلم – وإذا كانت مغلّفة يُمسح قلم السبورة من جديد.",
+    ru: "Под каждой карточкой {n} кружков, по одному на каждый день. Когда ребёнок выполнил шаг, он зачёркивает или закрашивает ручкой следующий кружок – на заламинированном листе маркер для доски снова стирается.",
+  },
+};
+
 /** The rituals on a plan's cards, each once, in the order of the day: their words are printed after the plan (H-58). */
 export const ritualsOf = (plan: Plan): Ritual[] => [
   ...new Set(
@@ -388,11 +442,13 @@ function PlanPages({
   const landscape = orientation === "landscape";
   const width = landscape ? A4.long : A4.short;
   const height = landscape ? A4.short : A4.long;
-  const look: PlanLook = { print: true, color: options.color };
+  const fields = planFields(plan, options);
+  const look: PlanLook = { print: true, color: options.color, fields };
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const cards = wanted ? distinctSteps(plan).map((step) => ({ key: step.id, picture: <ItemPic item={step} lines={!look.color} />, label: label(step) })) : [];
-  // A plan whose arrow wanders gets it to cut out in a strip above the sheet, which is that much lower.
-  const arrow = printsArrow(plan);
+  // A plan whose arrow wanders gets it to cut out in a strip above the sheet, which is that much lower; one with rings to
+  // stick or tick needs none.
+  const arrow = printsArrow(plan) && !fields;
   return (
     <>
       <style>{`@page { size: A4 ${orientation}; margin: 0; }`}</style>

@@ -56,11 +56,12 @@ import {
   withSteps,
   withWait,
 } from "./plan";
-import { printsCards, ritualsOf } from "./PlanPrint";
+import { planFields, printsArrow, printsCards, ritualsOf } from "./PlanPrint";
 import { RITUALS, ritualOf } from "./rituals";
 import { PICTURE_QUEUE } from "@/content/pictureQueue";
 import { existsSync } from "node:fs";
-import { planLayout } from "./PlanSheet";
+import { planLayout, tickRows } from "./PlanSheet";
+import { MAX_TICK_FIELDS, TICK_FIELDS } from "./settings";
 import { DEFAULT_PLANNER_SETTINGS, plannerDefaults } from "./planSettings";
 
 /** A ready-made plan by its id. */
@@ -131,6 +132,26 @@ describe("plan catalogue", () => {
     expect(printsCards(template("mein-tag"))).toBe("choice");
     expect(printsCards({ ...template("mein-tag"), nowField: true })).toBe("always");
     expect(printsCards(template("wochenplan"))).toBe("choice");
+  });
+
+  // Stickers or a pen mark what is done on paper (user request, 4 December 2026): one count of circles for the whole
+  // sheet, only on a Jetzt – Dann without a Zähler (a Belohnungstafel has its own star fields) and without the „Jetzt“
+  // field, and never the arrow beside them.
+  test("circles for stickers or a pen come only on a plain Jetzt – Dann, one count for the sheet within its range", () => {
+    const day = template("mein-tag");
+    expect(planFields(day, { orientation: "auto", color: true })).toBe(0);
+    expect(planFields(day, { orientation: "auto", color: true, tick: "sticker" })).toBe(TICK_FIELDS);
+    expect(planFields(day, { orientation: "auto", color: true, tick: "pen", tickFields: 3 })).toBe(3);
+    expect(planFields(day, { orientation: "auto", color: true, tick: "pen", tickFields: 0 })).toBe(1);
+    expect(planFields(day, { orientation: "auto", color: true, tick: "pen", tickFields: 99 })).toBe(MAX_TICK_FIELDS);
+    expect(planFields({ ...day, nowField: true }, { orientation: "auto", color: true, tick: "sticker" })).toBe(0);
+    const counting = withEveryDay(day, (steps) => steps.map((s) => ({ ...s, stars: 1 })));
+    expect(planFields(counting, { orientation: "auto", color: true, tick: "sticker" })).toBe(0);
+    expect(planFields(template("wochenplan"), { orientation: "auto", color: true, tick: "sticker" })).toBe(0);
+    expect(printsArrow(day)).toBe(true);
+    // A week's worth of circles goes into two rows, so each stays big enough for a sticker.
+    expect(tickRows(MAX_TICK_FIELDS)).toBe(2);
+    expect(tickRows(3)).toBe(1);
   });
 
   test("every activity and ritual has a picture prompt, and a line-art twin to colour in", () => {

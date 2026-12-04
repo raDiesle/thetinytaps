@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { BOXES, drawOrder, FOAM, FOAM_EDGE, FOAM_FIRST, HALF_HEAD, HALF_TUFTS, SIZE, turnLeft, type Facing } from "./brush";
+import { BOXES, drawOrder, FOAM, FOAM_EDGE, FOAM_FIRST, HALF_HEAD, HALF_TUFTS, HANDLE_END, SIZE, turnLeft, type Facing } from "./brush";
 
 // The bristle tufts stand on the bristle side of the head (b above -11), the head, neck and handle behind them.
 const isTuft = (i: number) => BOXES[i].b[0] >= -11;
@@ -60,6 +60,17 @@ describe("brush size", () => {
   // A bigger brush hid the teeth being brushed and their monsters (user feedback, November 2026, asked twice).
   test("the brush stays small, about a milk molar's head", () => {
     expect(SIZE).toBeLessThanOrEqual(0.75);
+  });
+
+  // A handle under three heads long looked like a toy (user request, December 2026): a real child's brush is about
+  // 15 cm with a 2 cm head, so the whole brush is six to eight heads long – longer, never wider.
+  test("the handle is as long as a real child's brush", () => {
+    const head = BOXES.filter((box) => box.u[1] <= 22 && box.b[0] < -11);
+    const headLength = Math.max(...head.map((box) => box.u[1])) - Math.min(...head.map((box) => box.u[0]));
+    const length = Math.max(...BOXES.map((box) => box.u[1])) - Math.min(...BOXES.map((box) => box.u[0]));
+    expect(Math.max(...BOXES.map((box) => box.u[1]))).toBe(HANDLE_END);
+    expect(length / headLength).toBeGreaterThanOrEqual(6);
+    expect(length / headLength).toBeLessThanOrEqual(8);
   });
 
   // A wide head hid the monster being brushed (user request, December 2026): the head is slim, nothing of the brush is

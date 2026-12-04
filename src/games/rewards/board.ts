@@ -6,6 +6,7 @@ import {
   type LinkedGame,
   REWARD_BY_ID,
   type DayNames,
+  type RewardFrame,
   type SheetFrame,
   type SheetGround,
   type Slot,
@@ -49,6 +50,8 @@ export interface BoardReward {
   emoji: string;
   label?: string;
   catalog?: string;
+  /** The grown-up's own photo of it, a key of the photo store (user request, 4 December 2026), drawn before its picture. */
+  photo?: string;
 }
 
 /** A board as it is shown and printed. */
@@ -76,6 +79,8 @@ export interface Board {
   theme: string;
   /** The line round the sheet („Stil“, `SHEET_FRAMES`); missing: the plain line. */
   frame?: SheetFrame;
+  /** How the reward's field is set apart from the cards („Stil“, `REWARD_FRAMES`); missing: the gift. */
+  rewardFrame?: RewardFrame;
   /** How a week names its days, chosen under the week (`DayNames`); missing: their first letters. */
   dayNames?: DayNames;
   /** The painted ground round the sheet's edges („Stil“, `SHEET_GROUNDS`); missing: none. */

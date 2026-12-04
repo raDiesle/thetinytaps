@@ -232,6 +232,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     throws,
     basketAt,
     apples,
+    appleBunch,
     REACH_TOP,
     door,
     riddle,
@@ -1590,6 +1591,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
         if (atClip(pick + 0.75)) cue("knock");
       }
     });
+    appleBunch.update();
 
     // The riddle, twice round: the picture of the shape that comes next blinks, and lights up once the
     // shape is made, brighter in the second round.

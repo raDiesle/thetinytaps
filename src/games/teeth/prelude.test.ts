@@ -103,7 +103,8 @@ describe("the lion and roaring with it before the song", () => {
     // A knock or roar cued a moment early waits the rest, so the cue loop tells it how late the tick found it.
     expect(play).toContain("cue.play(elapsed - (sounds.start + cue.at))");
     // The song goes down under the roars and up again after them (user feedback, 1 December 2026).
-    expect(play).toContain('useQuietBackgroundMusic(before === "lion")');
+    // (A video lays the background song on its own time line, low under the lion there too: `src/video/zaehne/sound.ts`.)
+    expect(play).toContain('useQuietBackgroundMusic(before === "lion" && !video)');
   });
 
   test("the scene's timing knows how long each line's recording lasts, in every app language", () => {

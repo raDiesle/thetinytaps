@@ -10,8 +10,11 @@ export const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.6
 let ctx: AudioContext | null = null;
 let masterVolume = 1;
 let limiter: DynamicsCompressorNode | null = null;
+/** While `soundsAt` runs: the context its sounds go to, whose clock stands at that moment, and where they go. */
+let captured: { ac: AudioContext; out: AudioNode } | null = null;
 
 function audio(): AudioContext | null {
+  if (captured) return captured.ac;
   if (typeof window === "undefined" || !("AudioContext" in window)) return null;
   // Silent: the context runs (timing, microphone) but has no speaker to play to.
   // (`sinkId` is not in TypeScript's types yet.)
@@ -29,6 +32,7 @@ export function audioContext(): AudioContext | null {
  * voice (src/lib/loudness.ts) with a sound on top never goes past full scale and crackles on a phone's speaker.
  */
 export function speaker(ac: AudioContext): AudioNode {
+  if (captured && ac === captured.ac) return captured.out;
   if (!limiter || limiter.context !== ac) {
     limiter = ac.createDynamicsCompressor();
     limiter.threshold.value = -3;
@@ -60,6 +64,31 @@ export function softly(share: number, play: () => void) {
     play();
   } finally {
     masterVolume = before;
+  }
+}
+
+/**
+ * Lays what `play` starts onto `ac` at second `at` of its clock into `out`, instead of playing it now: a video drawn frame
+ * by frame (`bun run video zaehne`) puts a game's own sounds on its time line this way, rendered into its file by an
+ * OfflineAudioContext. Its random pitches come from `random`, so every rendering sounds alike. Recordings must be loaded
+ * before (`recordingReady`), or the synthesized stand-in is laid down.
+ */
+export function soundsAt(ac: BaseAudioContext, out: AudioNode, at: number, play: () => void, random: () => number) {
+  const timed = new Proxy(ac, {
+    get: (target, key) => {
+      if (key === "currentTime") return at;
+      const value = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  }) as AudioContext;
+  const before = Math.random;
+  captured = { ac: timed, out };
+  Math.random = random;
+  try {
+    play();
+  } finally {
+    captured = null;
+    Math.random = before;
   }
 }
 

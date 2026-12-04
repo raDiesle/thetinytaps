@@ -17,7 +17,6 @@ import {
   makeScorpion,
   makeTurtle,
   mat,
-  mergeParts,
   mergeStatic,
   seeded,
   solid,
@@ -58,6 +57,7 @@ import {
   cobwebTexture,
   makeAppleTree,
   makeBird,
+  makeApples,
   makeFlock,
   makeBobber,
   makeBridge,
@@ -288,7 +288,9 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     }),
   );
 
-  // Two monkeys up in palms on either side of the path, a little ahead.
+  // Two monkeys up in palms on either side of the path, a little ahead. Palms and the coconuts beside the monkeys
+  // never move: baked together (`mergeStatic`), the twenty draws of their ten nuts and the palms' own are a few.
+  const monkeyTrees = new THREE.Group();
   const monkeys = [-1, 1].map((side) => {
     const palm = makePalm(4.6, side > 0 ? 610 : 620);
     const x = side * 2.5;
@@ -296,7 +298,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     palm.position.set(x, groundHeight(x, z) - 0.1, z);
     // The palm leans along its own x: towards the path.
     palm.rotation.y = side > 0 ? Math.PI : 0;
-    scene.add(palm);
+    monkeyTrees.add(palm);
     palm.updateMatrixWorld(true);
     const top = new THREE.Vector3(x, -1, z);
     palm.traverse((o) => {
@@ -305,7 +307,6 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
         if (at.y > top.y) top.copy(at);
       }
     });
-    mergeParts(palm);
     // A bunch of coconuts under the leaves beside the monkey, on the side of the path, where it takes the
     // ones it drops.
     for (let i = 0; i < 5; i++) {
@@ -313,7 +314,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
       nut.scale.setScalar((ROLL_RADIUS * 1.4) / 0.5);
       const a = (i / 5) * TAU;
       nut.position.set(top.x - side * 0.4 + Math.cos(a) * 0.13, top.y - 0.2 - (i % 2) * 0.13, top.z + 0.3 + Math.sin(a) * 0.13);
-      scene.add(nut);
+      monkeyTrees.add(nut);
     }
     const monkey = makeMonkey();
     const holder = new THREE.Group();
@@ -323,6 +324,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     scene.add(holder);
     return monkey;
   });
+  scene.add(mergeStatic(monkeyTrees));
   const ringMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   const RING_TIMES = [-0.5, -0.32, -0.18, -0.07, 0.05, 0.17];
   const throws = Array.from({ length: goes(S.monkeys) * 2 }, (_, i) => {
@@ -351,30 +353,15 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
   const basketAt = v3(-1.3, groundHeight(-1.3, APPLE_Z - 0.5), APPLE_Z - 0.5);
   basket.position.copy(basketAt);
   scene.add(basket);
-  const appleMat = mat("#e3262f", 0.3);
-  const stemMat = mat("#5a3a1f", 0.9);
-  const leafMat = mat("#4ea640", 0.8);
-  const apples = Array.from({ length: goes(S.apples) * 2 }, (_, i) => {
-    const group = new THREE.Group();
-    // Big and bright red, so each one shows hanging on its stalk.
-    const apple = solid(new THREE.SphereGeometry(0.12, 16, 12), appleMat);
-    apple.scale.set(1, 0.9, 1);
-    group.add(apple);
+  const jitters = Array.from({ length: goes(S.apples) * 2 }, (_, i) => {
     // A little bunch at each paw's highest point; the paw reaches into it.
     const r = seeded(70 + i);
-    const jitter = v3((r() - 0.5) * 0.24, r() * 0.12, (r() - 0.5) * 0.2);
-    // The stalk goes up from the apple to the bough.
-    const length = APPLE_BOUGH - (REACH_TOP.y + 0.07 + jitter.y) - 0.1;
-    const stem = solid(new THREE.CylinderGeometry(0.012, 0.012, length, 5), stemMat, false);
-    stem.position.y = 0.1 + length / 2;
-    group.add(stem);
-    const leaf = solid(new THREE.SphereGeometry(0.06, 8, 6), leafMat, false);
-    leaf.scale.set(1, 0.3, 0.5);
-    leaf.position.set(0.06, 0.16, 0);
-    group.add(leaf);
-    scene.add(group);
-    return { group, stem, leaf, jitter };
+    return v3((r() - 0.5) * 0.24, r() * 0.12, (r() - 0.5) * 0.2);
   });
+  // Big and bright red, so each one shows hanging on its stalk, which goes up from the apple to the bough.
+  const appleBunch = makeApples(jitters.map((jitter) => APPLE_BOUGH - (REACH_TOP.y + 0.07 + jitter.y) - 0.1));
+  scene.add(appleBunch.group);
+  const apples = appleBunch.apples.map((apple, i) => ({ ...apple, jitter: jitters[i] }));
 
   const door = makeDoor();
   door.group.position.set(0, groundHeight(0, DOOR_Z), DOOR_Z);
@@ -486,6 +473,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     throws,
     basketAt,
     apples,
+    appleBunch,
     REACH_TOP,
     door,
     riddle,

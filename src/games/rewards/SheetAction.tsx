@@ -107,15 +107,15 @@ export const CHANGE_REWARD: Localized = {
   ru: "Изменить награду",
 };
 
-/** The tooltip of the small „＋ 🎁 Belohnung“ tag while a chart without a reward is made. */
-export const ADD_REWARD: Localized = {
-  en: "Add a reward",
-  de: "Belohnung hinzufügen",
-  zh: "添加奖励",
-  hi: "इनाम जोड़ें",
-  es: "Añadir un premio",
-  ar: "إضافة مكافأة",
-  ru: "Добавить награду",
+/** „Ohne Belohnung“: the reward's choice of none, a party together with Tapsi in confetti as its picture (`PartyPic`). */
+export const NO_REWARD: Localized = {
+  de: "Ohne Belohnung",
+  en: "No reward",
+  zh: "不要奖励",
+  hi: "बिना इनाम",
+  es: "Sin premio",
+  ar: "دون مكافأة",
+  ru: "Без награды",
 };
 
 /** The placeholder's tooltip and read-out name: what it is and how to make it real. */

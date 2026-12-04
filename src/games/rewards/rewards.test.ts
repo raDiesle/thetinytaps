@@ -66,17 +66,21 @@ import {
   SHEET_FRAMES,
   SHEET_GROUNDS,
   frameClass,
+  prizeClass,
+  REWARD_FRAMES,
   DAY_NAMES,
   DAY_NAMES_LONG,
   DEFAULT_REWARD,
   dayNamesIn,
   isWeekend,
+  motifClass,
+  themeVars,
 } from "./catalog";
 import { PAGE_WORLDS } from "./pageParts";
 import { makeSteps } from "./PrintSteps";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
-import { REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
+import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
 import { itemPicture, markPicture, picture } from "./pictures";
 import { DEFAULT_REWARDS_SETTINGS, pageStart, rewardsDefaults } from "./settings";
 import { STICKER_EXAMPLE, VELCRO_EXAMPLE } from "./shopLinks";
@@ -87,6 +91,21 @@ const promptIds = new Set(prompts.map((p) => p.id));
 describe("catalogue", () => {
   test("ids are unique within each list", () => {
     for (const list of [TASKS, REWARDS, MARKS, THEMES]) expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
+  });
+
+  test("a colour scheme offers matched colours, never one colour for everything (user request, 4 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    const hex = /^#[0-9a-f]{6}$/;
+    for (const theme of THEMES) {
+      const vars = themeVars(theme);
+      for (const [name, value] of Object.entries(vars)) expect(value, `${theme.id} ${name}`).toMatch(hex);
+      // The reward stands apart from the cards: its gift has a colour of its own, not the sheet's main colour.
+      expect(theme.prize, theme.id).not.toBe(theme.main);
+      // The parts of the day are told apart by their tints.
+      expect(new Set(Object.values(theme.tints)).size, theme.id).toBe(3);
+      expect(css, theme.id).toContain(`.rw-motif-${theme.pattern} .rw-prize-gift::before`);
+      expect(motifClass(theme, true), theme.id).toBe("");
+    }
   });
 
   test("templates name only what the catalogue has", () => {
@@ -822,10 +841,21 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(page).toContain("{!wizard && !step && (review || certificate) && (");
   });
 
-  test("arrow or card is chosen in the print wizard, drawn as what it makes, and the arrow still printed to cut out", () => {
+  test("arrow, card, stickers or pen are chosen in the print wizard, drawn as what they make, and the arrow still printed to cut out", () => {
     const steps = readFileSync(new URL("./PrintSteps.tsx", import.meta.url), "utf8");
-    expect(steps).toContain("NOW_WAYS.map");
-    expect(readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8")).toContain("<CutArrow");
+    expect(steps).toContain("NOW_WAYS.filter");
+    expect(steps).toContain("TICK_WAYS.map");
+    // The circles' count is set by ▼ ▲ for the whole sheet (user request, 4 December 2026), never per card.
+    expect(steps).toContain("<FieldCount");
+    const print = readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8");
+    expect(print).toContain("<CutArrow");
+    expect(print).toContain("const arrow = printsArrow(plan) && !fields;");
+  });
+
+  // A Zeitplan counts nothing: „Belohnungsfeld hinzufügen“ is a Belohnungstafel's alone (user request, 4 December 2026).
+  test("only a counting plan's card offers its first star field", () => {
+    const sheet = readFileSync(new URL("./PlanSheet.tsx", import.meta.url), "utf8");
+    expect(sheet).toContain("edit && counts && !stars ? (");
   });
 });
 
@@ -834,8 +864,6 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
 
   test("never on paper: the sheets show them only while editing, which a print never is", () => {
     for (const file of ["./BoardSheet.tsx", "./PlanSheet.tsx"]) expect(source(file)).toContain("const editing = edit && !look.print");
-    expect(source("./BoardSheet.tsx")).toContain("board.reward ?? (editing ? EXAMPLE_REWARD : null)");
-    expect(source("./PlanSheet.tsx")).toMatch(/plan\.reward \?\? \(edit \? EXAMPLE_REWARD : null\)/);
     expect(source("./ChildPhoto.tsx")).toContain("return editing ? <ExamplePortrait");
     expect(source("./SheetTitle.tsx")).toContain("editing && !mark && <GhostNote />");
     // Only the struck printer in its corner, no words (user request, 2 December 2026: the slip hid the placeholder).
@@ -854,6 +882,36 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
       expect(dayNamesIn(undefined)[language]).toEqual(DAY_NAMES[language]);
     }
     expect(source("./rewards.css")).toContain(".rw-weekend");
+  });
+
+  test("„Ohne Belohnung“ is printed too: Tapsi in confetti stands in the reward's field, no example reward any more (user request, 4 December 2026)", () => {
+    expect(source("./catalog.ts")).not.toContain("EXAMPLE_REWARD");
+    expect(source("./BoardSheet.tsx")).toContain(": <PartyPic lines={grey} />}");
+    expect(source("./PlanSheet.tsx")).toContain(": <PartyPic lines={lines} />}");
+    // The plan's goal stands whenever the plan counts, with or without a reward.
+    expect(source("./PlanSheet.tsx")).toContain(`{props.counts && plan.view !== "countdown" && <PlanGoal`);
+    // Its line-art twin is made or waits in the queue; until then the colour picture is greyed.
+    expect(existsSync(new URL("./bilder/fest-linie.webp", import.meta.url)) || FEST_LINE_QUEUE.some((p) => p.id === "fest-linie")).toBe(true);
+  });
+
+  test("the reward's field has looks of its own in „Stil“, set apart from the cards (user request, 4 December 2026)", () => {
+    const css = source("./rewards.css");
+    expect(REWARD_FRAMES[0].id).toBe("gift");
+    for (const frame of REWARD_FRAMES) {
+      const { label } = frame;
+      expect(label.en && label.de && label.zh && label.hi && label.es && label.ar && label.ru, frame.id).toBeTruthy();
+      expect(prizeClass(frame.id)).toBe(` rw-prize rw-prize-${frame.id}`);
+      if (frame.id !== "card") expect(css).toContain(`.rw-reward.rw-prize-${frame.id}`);
+    }
+    expect(prizeClass(undefined)).toBe(prizeClass("gift"));
+    // One look for both sheets, chosen in „Stil“ after the frames.
+    expect(source("./BoardSheet.tsx")).toContain("prizeClass(board.rewardFrame)");
+    expect(source("./PlanSheet.tsx")).toContain("prizeClass(plan.rewardFrame)");
+    const editor = source("./ChartEditor.tsx");
+    expect(editor.indexOf("SHEET_FRAMES.map")).toBeLessThan(editor.indexOf("REWARD_FRAMES.map"));
+    expect(editor.indexOf("REWARD_FRAMES.map")).toBeLessThan(editor.indexOf("groundsOffered().map"));
+    // The drawn parts' classes are prefixed apart from the data classes, which they once restyled.
+    expect(source("./RewardField.tsx")).not.toMatch(/className="rw-prize/);
   });
 
   test("each frame of the „Stil“ box has its class and its look", () => {

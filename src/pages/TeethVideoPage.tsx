@@ -1,8 +1,8 @@
-import { TeethVideo } from "@/games/teeth/TeethVideo";
 import { useTitle } from "@/lib/title";
+import { TeethSongVideo } from "@/video/zaehne/TeethSongVideo";
 
-/** Hidden page for grown-ups, reached from /management/: Zähne putzen played for a video recording. */
+/** Hidden page for grown-ups, reached from /management/: the Brush Your Teeth Song video, drawn frame by frame for `bun run video zaehne`. */
 export function TeethVideoPage() {
-  useTitle("Zähne putzen fürs Video");
-  return <TeethVideo />;
+  useTitle("Zahnputzlied fürs Video");
+  return <TeethSongVideo />;
 }

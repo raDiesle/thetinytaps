@@ -334,6 +334,12 @@
   min-width: 0;
 }
 
+/* A part's line shorter than the sheet is wide: its cards spread over it, never all on the left with the sheet's right
+   empty (user request, 4 December 2026 – that room is the reward's only on a Belohnungstafel). */
+.pl-steps.pl-line {
+  justify-content: space-evenly;
+}
+
 .pl-part {
   flex: none;
   font-family: var(--font-emoji);
@@ -631,6 +637,22 @@
   gap: 1.5cqw;
   width: 100%;
   height: 34cqh;
+}
+
+/* A printed card's rings to stick or tick (`TickFields`): a grid of one row, or two where there are more than four, each
+   cell as big as the card's width allows. */
+.pl-stars.pl-ticks {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1.5cqw;
+}
+
+.pl-stars.pl-ticks.two {
+  height: 48cqh;
+}
+
+.pl-ticks > .pl-star {
+  max-width: none;
 }
 
 /* Each field is a container, so the board's ring (84cqmin) fits it, whether a card holds one star or five. */
@@ -1210,15 +1232,11 @@
 /*
  * A card's first circle while it is made (user feedback, 1 December 2026: a lone ＋ said nothing): the circle pale and
  * dashed where the first one will stand, in the middle of the card's foot, its ＋ inside and „Belohnungsfeld
- * hinzufügen“ small beside it. On a plain plan's card the row is lower, so the picture keeps most of the card.
+ * hinzufügen“ small beside it – only on a Belohnungstafel's card: a Zeitplan's has none.
  */
 .pl-stars-add {
   position: relative;
   align-items: center;
-}
-
-.pl-stars-add.plain {
-  height: 22cqh;
 }
 
 .pl-star-add {
@@ -1267,10 +1285,6 @@
 
 .pl-stars-add {
   --pl-ring: 34cqh;
-}
-
-.pl-stars-add.plain {
-  --pl-ring: 22cqh;
 }
 
 .pl-star-add:is(:hover, :focus-visible) > .pl-star-add-ring {
@@ -2158,6 +2172,18 @@
 .pl-insert-column.after {
   top: calc(100% + var(--pl-frame));
   border-radius: 0 0 0.6em 0.6em;
+}
+
+/*
+ * While a plan is made its cards stand further apart than in use or on paper (user feedback, 4 December 2026: the
+ * editor need not match the result exactly, but must look tidy): every ＋ tab stands in clear room of its own, with air
+ * on both sides – never touching the next card – and the first card's tab before it keeps clear of the part's sign.
+ * The same room above a card holds its 🗑️ and ⇄ tabs, clear of the card above in a grid.
+ */
+.pl-editing .pl-steps {
+  --pl-insert-room: clamp(30px, 4.5cqw, 52px);
+  gap: var(--pl-insert-room);
+  padding-inline: var(--pl-insert-room);
 }
 
 /* A counting week's row heads while it is made: the rows part a tab's height, so the 🗑️ tab of a row (left) and the

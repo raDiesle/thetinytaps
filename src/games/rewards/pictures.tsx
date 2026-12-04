@@ -65,6 +65,15 @@ export function ItemPic({ item, kind = "task", lines = false }: { item: Item; ki
   return <Pic src={itemPicture(item, kind, lines)} emoji={item.emoji} />;
 }
 
+/**
+ * Tapsi jumping for joy in confetti (`fest`): the reward's picture where a chart has none („Ohne Belohnung“, user
+ * request, 4 December 2026 – printed like any reward), a collecting way's end without one, and the party. `lines`: its
+ * twin to colour in on a grey print, once made (`FEST_LINE_QUEUE`), else the colour picture greyed with the sheet.
+ */
+export function PartyPic({ lines = false, emoji = "🎉" }: { lines?: boolean; emoji?: string }) {
+  return <Pic src={(lines && PICTURES.get("fest-linie")) || PICTURES.get("fest")} emoji={emoji} />;
+}
+
 /** A colour print's strip of pictures along the top, in the board's or plan's theme. */
 export function SheetStrip({ theme }: { theme: Theme }) {
   const src = PICTURES.get(`streifen-${theme.id}`);

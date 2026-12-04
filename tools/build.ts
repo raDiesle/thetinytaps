@@ -5,6 +5,8 @@ import {
   fullTitle,
   languagePrefix,
   MOVED_PATHS,
+  OLD_ENGLISH_PREFIX,
+  ROOT_LANGUAGE,
   NO_INDEX_PATHS,
   type PageSeo,
   type PageText,
@@ -363,8 +365,9 @@ function headTags({ language, page, text }: BuiltPage) {
 // Search engines: GitHub Pages answers every address but the start page with 404.html and status 404,
 // which Google does not index. So every page of src/content/seo.ts gets an index.html of its own (status
 // 200) with its title, description, canonical link, preview tags and its text in #root, which the app
-// replaces when it starts – once in German at its plain address and once in every other language of
-// SEO_LANGUAGES under its prefix (/en/zaehne/), linked to each other with hreflang. Then sitemap.xml and
+// replaces when it starts – once in English at its plain address (ROOT_LANGUAGE) and once in every other language of
+// SEO_LANGUAGES under its prefix (/de/zaehne/), linked to each other with hreflang. The English pages' old addresses
+// under /en/ (OLD_ENGLISH_PREFIX, until December 2026) send on to the plain ones. Then sitemap.xml and
 // robots.txt, which names the sitemap (robots.txt only counts at the root of a domain, so under a folder the
 // sitemap has to be given to the Search Console by hand).
 // The pages for grown-ups only (NO_INDEX_PATHS) get a page too, with a noindex tag: Google has to be let in to
@@ -375,13 +378,13 @@ function headTags({ language, page, text }: BuiltPage) {
 // is shared and bookmarked: it gets the game's page as it is, canonical link and hreflang naming the game's address,
 // so it opens with status 200 and Google counts it as the game's page. It stays out of the sitemap, which lists only
 // the addresses to be found.
-// 404.html stays the plain start page, so any other deep link still boots the app.
+// 404.html stays the plain (English) start page, so any other deep link still boots the app.
 async function writePages(template: string, out: Built) {
   const { preloadsOf, textsOf } = await pagePreloads(template, out);
-  await put("404.html", textsOf(template, "de"));
+  await put("404.html", textsOf(template, ROOT_LANGUAGE));
   const built = SEO_LANGUAGES.flatMap((language) => SEO_PAGES.map((page): BuiltPage => ({ language, page, text: textIn(page, language) })));
   for (const one of built) {
-    let html = replaceOnce(textsOf(template, one.language, one.page.path), '<html lang="de">', `<html lang="${one.language}">`);
+    let html = replaceOnce(textsOf(template, one.language, one.page.path), '<html lang="en">', `<html lang="${one.language}">`);
     html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escapeHtml(fullTitle(one.text, one.page.path))}</title>`);
     html = replaceOnce(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(one.text.description)}" />`);
     html = replaceOnce(html, "</head>", `  ${[headTags(one), ...(await preloadsOf(one))].join("\n    ")}\n  </head>`);
@@ -392,21 +395,21 @@ async function writePages(template: string, out: Built) {
   }
   for (const language of SEO_LANGUAGES) {
     for (const path of NO_INDEX_PATHS) {
-      const html = replaceOnce(textsOf(template, language), '<html lang="de">', `<html lang="${language}">`);
+      const html = replaceOnce(textsOf(template, language), '<html lang="en">', `<html lang="${language}">`);
       await put(`${languagePrefix(language)}${path}index.html`.slice(1), replaceOnce(html, "</head>", '<meta name="robots" content="noindex" /></head>'));
     }
   }
   // A moved page sends on to its new address in the same language: GitHub Pages can't answer 301, and Google takes a
   // meta refresh at once with a canonical link as one (MOVED_PATHS).
   for (const language of SEO_LANGUAGES) {
-    for (const [from, to] of Object.entries(MOVED_PATHS)) {
-      const target = urlOf(to, language);
-      await put(
-        `${languagePrefix(language)}${from}index.html`.slice(1),
-        `<!doctype html>\n<html lang="${language}">\n<head>\n<meta charset="utf-8" />\n<title>${SITE_NAME}</title>\n<link rel="canonical" href="${target}" />\n<meta http-equiv="refresh" content="0; url=${target}" />\n</head>\n<body><a href="${target}">${target}</a></body>\n</html>\n`,
-      );
-    }
+    for (const [from, to] of Object.entries(MOVED_PATHS))
+      await put(`${languagePrefix(language)}${from}index.html`.slice(1), sendOn(language, urlOf(to, language)));
   }
+  // Every address the English pages had under /en/ sends on to the same page at its plain address, so the links in
+  // search results, bookmarks and the published videos (littlestepstogrow.com/en/zaehne) keep working.
+  const english = [...SEO_PAGES.flatMap((page) => [page.path, ...levelPaths(page.path)]), ...NO_INDEX_PATHS];
+  for (const path of english) await put(`${OLD_ENGLISH_PREFIX}${path}index.html`.slice(1), sendOn("en", urlOf(path, "en")));
+  for (const [from, to] of Object.entries(MOVED_PATHS)) await put(`${OLD_ENGLISH_PREFIX}${from}index.html`.slice(1), sendOn("en", urlOf(to, "en")));
   const urls = built.map(({ language, page }) => `  <url><loc>${urlOf(page.path, language)}</loc></url>`);
   await put(
     "sitemap.xml",
@@ -414,6 +417,10 @@ async function writePages(template: string, out: Built) {
   );
   await put("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 }
+
+/** A page that sends on to `target` at once: GitHub Pages can't answer 301, and Google takes this as one. */
+const sendOn = (language: SeoLanguage, target: string) =>
+  `<!doctype html>\n<html lang="${language}">\n<head>\n<meta charset="utf-8" />\n<title>${SITE_NAME}</title>\n<link rel="canonical" href="${target}" />\n<meta http-equiv="refresh" content="0; url=${target}" />\n</head>\n<body><a href="${target}">${target}</a></body>\n</html>\n`;
 
 /**
  * The chunks a page needs beyond the start's, as `<link rel="modulepreload">` tags (`preloadsOf`): its own page's code,

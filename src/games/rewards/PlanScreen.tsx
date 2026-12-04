@@ -10,7 +10,7 @@ import { forwardNearTaps } from "@/lib/tapTargets";
 import { useTimers } from "@/lib/timers";
 import { addStar, type LinkedDays, parseCellKey, type StarLog, takeBackStar } from "./board";
 import { useRewardLabel } from "./BoardSheet";
-import { ItemPic, Pic, picture } from "./pictures";
+import { ItemPic, PartyPic } from "./pictures";
 import {
   bigDayCome,
   bigDayStep,
@@ -497,13 +497,7 @@ export function PlanScreen({
         <button type="button" className="rw-party" onClick={() => setParty(null)}>
           {/* A Countdown's party is its big day, never „Alles geschafft!“: nothing was done, the day has come. */}
           <span className="rw-party-emoji" aria-hidden>
-            {won && plan.reward ? (
-              <ItemPic item={plan.reward} kind="reward" />
-            ) : bigDay ? (
-              <ItemPic item={bigDay} kind="task" />
-            ) : (
-              <Pic src={picture("fest")} emoji={party} />
-            )}
+            {won && plan.reward ? <ItemPic item={plan.reward} kind="reward" /> : bigDay ? <ItemPic item={bigDay} kind="task" /> : <PartyPic emoji={party} />}
           </span>
           <span className="rw-party-text">
             {won && plan.reward

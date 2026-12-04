@@ -43,6 +43,12 @@
   white-space: nowrap;
 }
 
+/* The ten minutes' crane runs along the top of the picture: the band hangs below its beam and trolley, over the wall
+   its rope passes, so the crane is seen whole above and its claw with the toy below. */
+.vt-thumb-10 .vt-thumb-words {
+  top: 250px;
+}
+
 .vt-thumb-words p {
   margin: 0;
   line-height: 1;

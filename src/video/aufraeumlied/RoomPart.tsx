@@ -2,13 +2,15 @@ import { type CSSProperties, useLayoutEffect, useMemo, useRef } from "react";
 import { FinalLight, finalMs, TimeUp } from "@/games/timer/bar";
 import { RunClockProvider } from "@/games/timer/pause";
 import { soonMs } from "@/games/timer/pieces";
+import { MAX_TOYS, TidyScene } from "@/games/timer/tidy";
 import { TidyRoomScene } from "@/games/timer/tidyRoom";
-import type { SongTimeline } from "@/games/timer/tidySong";
+import type { SongTimeline, SongVersion } from "@/games/timer/tidySong";
 import "@/games/timer/timer.css";
 import { CANVAS } from "../canvas";
 
-// The Timer's Tidy-Up Song as the video shows it: the very picture of a run (`TidyRoomScene`, the last moments' light
-// and the golden end), as the Timer draws it – only held at the video's second instead of running on the clock, and
+// The Timer's Tidy-Up Song as the video shows it: the very picture of a run (`TidyRoomScene` for the five minutes, Tidy
+// Up's toy crane `TidyScene` for the ten – all twenty toys, the last landing as the song sings „Geschafft!“ –, the last
+// moments' light and the golden end), as the Timer draws it – only held at the video's second instead of running on the clock, and
 // without the Timer's bar along the bottom and its digits in the corner: YouTube's player shows the time already (user
 // request, 2 December 2026), so the room fills the whole picture. Its motion is CSS keyframes written for
 // the run; here every animation in it is paused and set to the moment it would stand at (`useLayoutEffect` below), so
@@ -40,8 +42,11 @@ function startOf(animation: Animation, ms: number, run: ReturnType<typeof runMom
   return FROM_FINAL.has(name) ? run.final : FROM_END.has(name) ? run.total : 0;
 }
 
-/** The room at `ms` of the song whose parts lie at `timeline`, filling the picture: no bar, no digits. */
-export function RoomPart({ ms, timeline }: { ms: number; timeline: SongTimeline }) {
+/**
+ * The room at `ms` of the song whose parts lie at `timeline`, filling the picture: no bar, no digits. `minutes` picks
+ * the picture: the five minutes' room tidied place by place, or the ten minutes' crane.
+ */
+export function RoomPart({ ms, timeline, minutes = 5 }: { ms: number; timeline: SongTimeline; minutes?: SongVersion }) {
   const run = useMemo(() => runMoments(timeline), [timeline]);
   const total = run.total;
   const elapsed = useRef(ms);
@@ -68,9 +73,9 @@ export function RoomPart({ ms, timeline }: { ms: number; timeline: SongTimeline 
   return (
     <RunClockProvider value={clock}>
       <div className="vt-room" style={{ width: CANVAS.width, height: CANVAS.height }}>
-        <div ref={root} className="tm-play" data-picture="tidysong5">
+        <div ref={root} className="tm-play" data-picture={minutes === 10 ? "tidy" : "tidysong5"}>
           <div className={`tm-stage tm-${done ? "done" : "running"}`} style={{ "--tm-ms": `${total}ms` } as CSSProperties}>
-            <TidyRoomScene version={5} total={total} timeline={timeline} glow={0} />
+            {minutes === 10 ? <TidyScene count={MAX_TOYS} total={total} glow={0} /> : <TidyRoomScene version={5} total={total} timeline={timeline} glow={0} />}
             {done && <div className="tm-done-light" />}
           </div>
           <RunClockProvider value={finalClock}>{ms >= run.final && <FinalLight endsAt={START + total} />}</RunClockProvider>

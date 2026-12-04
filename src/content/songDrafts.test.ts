@@ -98,14 +98,16 @@ test("no song draft belongs to a rejected idea", () => {
   for (const song of SONG_DRAFTS) for (const id of song.ideas) expect(rejected.has(id), `${song.id}: ${id}`).toBe(false);
 });
 
-// A block lasts a minute: choruses and verses take 8 bars each, the break the rest. Suno plays no break longer than about
-// 8 bars, so a fast version sings its chorus again instead (the German five minutes' first takes, 30 November 2026).
+// A block lasts a minute: choruses and verses take 8 bars each, a post-chorus (the chorus's last two lines) 4, the break
+// the rest. Suno plays no break longer than about 8 bars, so a fast version sings its chorus again instead (the German
+// five minutes' first takes, 30 November 2026), and in a long song it shortened the slow version's 8 bars to 4, so that
+// one sings the chorus's last two lines again (the German ten minutes, 4 December 2026).
 test("each block's bars fill one minute at the version's tempo, with no break Suno would shorten", () => {
   for (const { version, name } of VERSIONS) {
     const lyrics = lyricsOf(version.words.de, version.bpm);
     const first = lyrics.indexOf("[Chorus");
     const block = lyrics.slice(first, lyrics.indexOf("[Verse 2]"));
-    const sung = (block.match(/\[(Chorus|Verse)/g) ?? []).length - 1;
+    const sung = (block.match(/\[(Chorus|Verse)/g) ?? []).length - 1 + (block.match(/\[Post-Chorus\]/g) ?? []).length / 2;
     const breaks = [...block.matchAll(/\[Instrumental Break – (\d+) bars\]/g)].map((m) => Number(m[1]));
     expect(breaks.length, name).toBe(1);
     expect(breaks[0], name).toBeLessThanOrEqual(8);
@@ -138,4 +140,17 @@ test("the tidying song's five minutes are written in every app language, each ve
   const five = SONG_DRAFTS.find((song) => song.ideas.includes("H-119"))?.versions.find((version) => version.minutes === 5);
   expect(five && languagesOf(five).map((language) => language.id)).toEqual(DRAFT_LANGUAGES.map((language) => language.id));
   for (const { version, name } of VERSIONS) for (const { id } of DRAFT_LANGUAGES) expect(version.names[id], `${name} ${id}`).toBeTruthy();
+});
+
+// Where Suno drops a language's breaks, its words sing the whole chorus again after each verse, which fills the minute
+// (Chinese, Arabic and Russian ten minutes, 4 December 2026: blocks of 47–49 s without it).
+test("words marked chorusAgain sing the whole chorus twice in every block", () => {
+  for (const { version, name } of VERSIONS)
+    for (const { id } of languagesOf(version)) {
+      const words = version.words[id];
+      if (!words?.chorusAgain) continue;
+      const lyrics = lyricsOf(words, version.bpm);
+      for (const left of words.left) expect(lyrics.split(`[Chorus – ${left}]`).length - 1, `${name} ${id} ${left}`).toBe(2);
+      expect(lyrics, `${name} ${id}`).not.toContain("[Post-Chorus]");
+    }
 });
