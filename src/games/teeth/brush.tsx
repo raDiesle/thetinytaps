@@ -1,6 +1,7 @@
-import { useRef, type CSSProperties } from "react";
+import { useContext, useRef, type CSSProperties } from "react";
 import type { Projector, Surface, ToothId, Vec3 } from "./jaw";
 import type { Motion } from "./steps";
+import { VideoClock } from "./videoClock";
 
 // The toothbrush as a few small 3D boxes (bristles, head, neck, grip), held
 // the way dentists teach it for each side of the teeth, so it turns and
@@ -360,11 +361,13 @@ export function Brush({
 }) {
   const target = poseFor(anchor, surface, tooth);
   const current = useRef<{ pose: Pose; at: number } | null>(null);
-  const since = useRef(performance.now());
+  // A video's clock where it plays (`VideoClock`), so its frame depends on its second alone.
+  const clock = useContext(VideoClock);
+  const since = useRef(clock ?? performance.now());
 
   // Turn to the new hold smoothly when the step changes (the head turns then, drawing every frame).
   // On the wall clock, so it still arrives when animation frames stop (paused, or a background tab).
-  const now = performance.now();
+  const now = clock ?? performance.now();
   let pose = target;
   if (current.current) {
     const dt = Math.max(0, now - current.current.at) / 1000;

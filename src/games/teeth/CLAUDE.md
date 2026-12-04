@@ -17,15 +17,17 @@ Languages: everything follows the app language (German, English, Chinese, Hindi,
 The Tagesplan (`/tagesplan/`) opens this game for its 🪥 card (`src/lib/routine.ts`): the brushing starts at once,
 outside play time, and ✕ goes back to the plan, which the finished brushing ticks.
 
-For a YouTube video (user request, November 2026) `/management/video-zaehne/` (linked at the top of `/management/`,
-`TeethVideo.tsx`, noindex, in the shared frame `VideoRecorder` of `src/components/`, which Aufs Töpfchen's video uses too) plays the whole routine once on a 16 : 9 stage: `TeethPlay video` shows only the picture – no
-controls, week chart, end buttons or trophy, a click on the picture pauses nothing – and keeps nothing (no star, no
-routine step, no play time: a `/management` address is a tool for `PlaytimeLock`). Morning or evening is chosen there
-(`VideoRun.daytime`), language and child follow the shelf. In Chrome „🎬 Aufnehmen“ records its own tab with its sound
-(`getDisplayMedia` with `preferCurrentTab`, cut to the stage by Region Capture, `MediaRecorder` as MP4, else WebM) and
-saves the file once the sung finale has rung out (`songEndMs`); „▶ Nur abspielen“ plays in fullscreen for a recorder of
-one's own; Esc stops. Voice, sounds and song are fetched while the page is read (`preloadBrushing`), so nothing comes
-late in the video. A new thing shown beside the picture (a control, a chart, a button) stays out of the video.
+For the YouTube videos (Y-06, user request, November 2026; rendered since 4 December 2026, `src/video/zaehne/` and its
+part of `src/video/CLAUDE.md`) `TeethPlay video={{ daytime, at }}` plays the whole routine on the video's clock: only
+the picture – no controls, week chart, end buttons or trophy, a click pauses nothing – and it keeps nothing (no star, no
+routine step, no play time). Its clock is `at` (ms of the routine), quantized to the game's own ticks (`videoElapsed`),
+and `videoRoutine(language)` gives each part's start, `videoHearing` what it says and sounds when – so a new part of the
+routine, a new cue or line is seen and heard in the video by itself, as long as it goes through `PRELUDE`, the cues and
+`say` as the rest does. `bun run video zaehne --sprache <language>` renders it frame by frame (`--tageszeit abends`,
+`--kind maedchen`, `--vorschaubild`); `/management/video-zaehne/` still records it live in Chrome (`VideoRecorder`).
+`useRoom` measures in the element's own size, divided by any scale round it: the intro shows the routine's first frame
+on a scaled book page, where the story's eyes once lay beside the face. A new thing shown beside the picture (a
+control, a chart, a button) stays out of the video.
 
 ## Rules
 

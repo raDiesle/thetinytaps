@@ -132,6 +132,36 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   nothing over the song, which sings everything. `timeline.test.ts` checks every language's chapters, lines, seams and
   plops. A new take of a song brings new times: align its clip again, write its lines into its `sung-<language>.json`
   and its length (ffprobe) into `SONG_SECONDS` – the test fails while „Geschafft!“ and the measured end disagree.
+- `zaehne/`: the Brush Your Teeth Song videos (Y-06, Y-32, Y-37; user request, 4 December 2026), at
+  `/management/video-zaehne/`, **one per app language**, each along that language's sung song (`teethVideo` throws where
+  it is missing): the intro's book with „Zahnputzlied“'s `INTRO_VIDEOS` title, whose first page is the routine's very
+  first frame, then Zähne putzen's whole routine as the game plays it – the sugar monsters' story, the sink, roaring
+  like a lion, the seven sung steps, the cheer, spitting and tidying – with nothing to tap, no controls, week chart or
+  trophy (`TeethPlay video`), then the pin board. `bun run video zaehne --sprache <language>` writes the MP4, the
+  subtitles of the song (`.srt`, from `sung/sung-<language>.json`: each line's start and end from Whisper,
+  `scripts/song-lines.mjs`), `.youtube.txt` with chapters (`chapters` in `timeline.ts`: the story, the sink, the lion,
+  each step by the teeth it brushes, the end, the pin board, all in `CHAPTER_WORDS`) and with `--vorschaubild` the
+  thumbnail (`TeethSongThumbnail`); `--tageszeit abends` and `--kind maedchen` make the other ways (morning and the boy
+  by default). The game itself runs on the video's clock: `TeethPlay video={{ daytime, at }}` reads the routine's ms
+  from `at`, quantized to the game's own ticks (`videoElapsed`: 80 ms before and after the brushing, 200 ms while
+  brushing), and `videoRoutine` gives every part's start for the language, so frame and sound come from the same
+  numbers. `RoutinePart` holds every CSS animation still and sets it to where it stands (`holdAnimations`): a part's
+  pictures count from their part's start (`data-part-start`), anything else from the frame it first showed.
+  Its sound (`sound.ts`) is the game's own: the voice's lines placed as `say` places them (`placeLines`: a queued line
+  after the one before, any other cutting it off and dropping what waits), the background song on the way to the sink,
+  low under the voice and the lion (`lowSpans`), the game's sounds from the very functions the game calls, laid on the
+  time line (`soundsAt` in `src/lib/sfx/core.ts`, `videoHearing`), and the brushing song at its in-game loudness
+  (`SONG_VOLUME`) from the first verse. A new take of a song brings its file length (`SONG_SECONDS`), its first verse
+  (`SONG_START`) and its lines again; `timeline.test.ts` checks every language's order, chapters, lines and seams.
+  Rules learned making it (4 December 2026):
+  - A video fetches its songs by their own address (`?glob`), never through `downloadMusic()`: that is one buffer for
+    the whole visit, and the first decode detaches it – decoded a second time, the sound never loaded and the tool
+    waited in vain for the page (`timeline.test.ts`).
+  - A game shown on a scaled page (the intro's book page holds the routine's first frame scaled down) measures in its
+    own size: Zähne putzen's `useRoom` divides by the scale round it, or the story drew its eyes beside the face there.
+  - The game slides the old picture out for two beats after a change of scene (`SCENE_MS`), so a `--shots` jump right
+    into a new scene still shows the old one – only the jump does that, a continuous render is right. To look at a
+    part, take a pair of shots (`--shots 40,41.5`) and judge the second.
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the

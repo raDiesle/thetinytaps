@@ -18,6 +18,10 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //   bun run video aufraeumlied --sprache ru  the whole five-minute Tidy-Up Song video in that language (default German), with its subtitles (.srt)
 //                     and its text for YouTube Studio (.youtube.txt) beside it – what a page's `files` gives
 //   bun run video aufraeumlied --vorschaubild   only its thumbnail, as a 1280 × 720 JPEG for YouTube
+//   bun run video zaehne --sprache es        Zähne putzen's whole routine along the Brush Your Teeth Song in that language,
+//                     with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail like the Tidy-Up Song's
+//   --tageszeit abends   the routine in the evening (default morning; zaehne only)
+//   --kind maedchen      the girl brushing (default the boy, junge; zaehne only)
 //   --fps 30          frames per second (default 60)
 //   --schnell         a quick look while working, never for YouTube: half the size (960 × 540), 15 frames a second
 //                     (unless --fps), JPEG frames and a fast encoder, into <name>-schnell.mp4 beside the real one
@@ -30,6 +34,7 @@ const VIDEOS: Record<string, string> = {
   intro: "/management/video-intro/",
   outro: "/management/video-outro/",
   aufraeumlied: "/management/video-aufraeumlied/",
+  zaehne: "/management/video-zaehne/",
 };
 
 const args = process.argv.slice(2);
@@ -56,14 +61,18 @@ const shots = option("shots")
 const language = option("sprache");
 const variant = option("variante");
 const video = option("video");
+const daytime = option("tageszeit");
+const child = option("kind");
 const query = new URLSearchParams({ render: "" });
 if (language) query.set("sprache", language);
 if (variant) query.set("variante", variant);
 if (video) query.set("video", video);
+if (daytime) query.set("tageszeit", daytime);
+if (child) query.set("kind", child);
 const thumbnail = args.includes("--vorschaubild");
 if (thumbnail) query.set("vorschaubild", "");
 const stretch = from > 0 || until !== undefined ? `${from}-${until ?? "ende"}s` : undefined;
-const fileName = [name, variant, video, language, stretch, fast && "schnell"].filter(Boolean).join("-");
+const fileName = [name, variant, video, language, daytime, child, stretch, fast && "schnell"].filter(Boolean).join("-");
 const outDir = option("out") ?? join(import.meta.dir, "..", "video-out");
 mkdirSync(outDir, { recursive: true });
 
@@ -81,8 +90,9 @@ try {
   await cdp.send("Page.enable");
   await cdp.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
   await open(cdp, `${site.url}${path}?${query}`);
-  // The page's code may still be loading after the load event (a lazy page): wait for its handle.
-  for (let tries = 0; tries < 100 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);
+  // The page's code may still be loading after the load event (a lazy page), and a page whose sound is a game's
+  // (the teeth video: its voice, two songs and the game's recordings) decodes it all first: wait up to a minute for its handle.
+  for (let tries = 0; tries < 600 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);
   const seconds = await evaluate<number>(cdp, "window.__video.seconds");
 
   // Subtitles and the text for YouTube Studio, where the page has them.
