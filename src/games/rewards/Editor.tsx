@@ -77,7 +77,7 @@ export function Editor({
     tasks.splice(index + by, 0, task);
     onChange({ tasks });
   };
-  // Own words for each reward: a collecting board's ways each have one, the other boards one (chosen on the sheet).
+  // Each reward's own emoji, and a collecting way's own words (another board's words are typed on the sheet).
   const rewards: { reward: BoardReward; set: (reward: BoardReward) => void }[] =
     board.kind === "collect"
       ? collectWays(board).flatMap((way) =>
@@ -385,23 +385,26 @@ export function Editor({
               })}
               onChange={(e) => set({ ...reward, emoji: e.target.value })}
             />
-            <input
-              type="text"
-              className="rw-label-input"
-              value={reward.label ?? ""}
-              maxLength={32}
-              placeholder={rewardLabel(reward)}
-              aria-label={t({
-                de: "Eigene Worte für die Belohnung",
-                en: "Own words for the reward",
-                zh: "奖励的自定义文字",
-                hi: "इनाम के लिए अपने शब्द",
-                es: "Palabras propias para el premio",
-                ar: "كلمات خاصة للمكافأة",
-                ru: "Свои слова для награды",
-              })}
-              onChange={(e) => set({ emoji: reward.emoji, catalog: reward.catalog, label: e.target.value || undefined })}
-            />
+            {/* A collecting way's words are typed here; the one reward of another board on the sheet (`RewardWords`). */}
+            {board.kind === "collect" && (
+              <input
+                type="text"
+                className="rw-label-input"
+                value={reward.label ?? ""}
+                maxLength={32}
+                placeholder={rewardLabel(reward)}
+                aria-label={t({
+                  de: "Eigene Worte für die Belohnung",
+                  en: "Own words for the reward",
+                  zh: "奖励的自定义文字",
+                  hi: "इनाम के लिए अपने शब्द",
+                  es: "Palabras propias para el premio",
+                  ar: "كلمات خاصة للمكافأة",
+                  ru: "Свои слова для награды",
+                })}
+                onChange={(e) => set({ ...reward, label: e.target.value || undefined })}
+              />
+            )}
           </div>
         ))}
         <p className="setting-note">

@@ -114,7 +114,7 @@ buttons say it (the note with an arrow went, user feedback, November 2026). Open
 starts on that kind's first chart. While the wizard is open nothing on top or below belongs to the chart behind it.
 
 **Placeholders** (user request, 1 December 2026): while a chart is made, what it has not got yet shows as an example
-in its place, so the sheet looks as it will in use – the reward (`EXAMPLE_REWARD`, the ice cream; a new chart already has it as its real one), the child's photo
+in its place, so the sheet looks as it will in use – the child's photo
 (`ExamplePortrait`: a made-up child's face, `EXAMPLE_PICTURES` by „Junge / Mädchen“, drawn `ExampleFace` until its
 picture is made) and the heading's sign (the star). Each is pale (`.rw-ghost`), dashed round, carries its ⇄ action and
 only a small struck printer in its corner (`GhostNote`, its words in the tooltip `NOT_PRINTED_TIP`; user request, 2
@@ -165,7 +165,9 @@ picture or emoji where it is not on this device; the photo prints draw it on the
 (`PhotoCard.photo`, `usePhotoUrls` in `PlanPrint`). Swapping the card, „Ohne Foto“ or an emoji typed under „Weitere
 Einstellungen“ takes it off, and `photoKeysOf` keeps every task's and card's photo when the store is cleaned – a new
 place that can hold a photo key joins it there, or its photo is deleted at the next visit (`chartPhoto.test.ts`). Only
-tasks and cards have one: not the reward nor the Countdown's big day (the idea names tasks).
+tasks, cards, signs and the reward have one (the reward since 4 December 2026, user request: „man kann auch selbst ein
+Bild für die Belohnung hochladen und bearbeiten“ – „Foto wählen“ and „Meine Fotos“ lead the reward's window,
+`withRewardPhoto`, its hint `REWARD_HINT`, and a collecting way's reward too); not the Countdown's big day.
 
 **The photo window** (`PhotoEditor.tsx`, user request, 1 December 2026; T-41 to T-46): every way to an own photo – the
 child's, a card's or task's, a part's sign – opens it. First it says what to photograph for this very card
@@ -239,6 +241,8 @@ targets) – keep it that way.
   its stars stay before anything was saved.
 - `SheetGround.tsx` – the sheet's painted ground behind its cards (`SheetGround`, `groundClass`, `groundsOffered`; above).
 - `SheetTitle.tsx` – the heading of a board and a plan alike, typed on the sheet, with its sign (`titleMarkOf`).
+- `RewardField.tsx` – the reward's field's drawn looks (`PrizeDeco`, `PrizeBack`) and its words typed on the sheet
+  (`RewardWords`).
 - `chartPhoto.ts` – the photo of the child on a chart as data (`ChartPhoto` on `Board.photo` and `Plan.photo`: its
   key, `place`, frame `ratio`), its places (`PHOTO_PLACES`), the size it is shrunk to and its keys, pure functions;
   `photoStore.ts` – the photos themselves in IndexedDB (`tinytaps-photos`), shrunk and re-encoded first
@@ -261,7 +265,7 @@ targets) – keep it that way.
   decision, October 2026): the chart explains itself by its pictures, the wizard and „Bearbeiten“.
 - `pictures.tsx` – the pictures of `bilder/` in place of the catalogue's emoji (`ItemPic`, `MarkPic`, `Pic`): tasks,
   plan cards, rewards and marks on screen, in the wizard and the editor's chips, on paper and on the photo prints
-  (`PhotoCard.picture`, drawn on the canvas); Tapsi celebrating (`fest`) at a party without a reward and at the end of a
+  (`PhotoCard.picture`, drawn on the canvas); Tapsi celebrating (`fest`, `PartyPic`) in the field of a chart „Ohne Belohnung“, at a party without a reward and at the end of a
   plan, Tapsi with the star (`stern-halten`, unused since „Über die Tafel“ went, waiting for a new place), a theme's strip (`SheetStrip`) along the top of a
   colour print, and the `-linie` twins on grey prints. An `<img class="rw-pic">` takes its size from the font size the
   emoji had (`1.2em`, more where there is room). `tafel.webp` waits for pages with their own og:image (idea V-10).
@@ -474,9 +478,20 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - A chart is deleted from its tab only, and never the one being edited (user request, 1 December 2026): no „löschen“ in
   the editor or the edit bar, and the tab of the chart open in the editor shows no 🗑️ (`TabDelete`, `rewards.test.ts`).
 - **What a chart has not got yet shows as a pale example while it is made, never on paper** (user request, 1 December
-  2026): the reward, the child's photo, the heading's sign – each `.rw-ghost`, with its ⇄ and only the struck printer
+  2026): the child's photo, the heading's sign (the reward no longer: „Ohne Belohnung“ is printed, below) – each `.rw-ghost`, with its ⇄ and only the struck printer
   in its corner (`GhostNote`, never words that cover the placeholder; 2 December 2026), only where `editing`. A new thing a chart may lack gets the same, never an empty frame
   or a lone ＋. An example picture is a made-up face, never a real child's photo (`EXAMPLE_PHOTO_QUEUE`).
+- **The reward's field is set apart from the cards it is earned by** (user request, 4 December 2026: „damit klar ist,
+  dass das die Belohnung ist, und die anderen Felder das, was man dafür tun muss … mehrere Varianten … als Teil der
+  Rahmen-Stile“): „Stil“ → „Belohnungsfeld“, right after „Rahmen“, picks its look (`REWARD_FRAMES`, `Board.rewardFrame`,
+  `Plan.rewardFrame`, each with a small `PrizePic`): a gift wrapped in the sheet's colour with a ribbon and a bow
+  (default), a double gold frame with a star in each corner, a rosette behind the picture with its words on a band, sun
+  rays behind it, or plainly like the cards. Its class is `prizeClass` on `.pl-goal` and `.rw-reward` (`.rw-prize-<id>`),
+  its drawn parts still svgs in `RewardField.tsx` (`PrizeDeco`, `PrizeBack`) with classes `rw-pz-*` – never
+  `rw-prize-…`, which the data classes take (a rosette's svg once got the box's rules). Grey on a grey print
+  (`--rw-gold`), nothing moves. A new look joins `REWARD_FRAMES` with seven names, its CSS and its `PrizePic`
+  (`rewards.test.ts`); look at it on a plan and on a board (where the low field's action hangs from its foot) and in the
+  print preview.
 - A frame is a class on the sheet (`frameClass`, `.rw-sheet.rw-frame-<id>`), so screen, A4 and poster draw it alike; a
   new frame joins `SHEET_FRAMES` with its picture and seven names (`rewards.test.ts`). „Linie“ is the default and saved
   as no frame at all. A frame is the whole chart's style, not only the sheet's edge (user request, 2 December 2026):
@@ -576,10 +591,14 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   week's grid the row's − ＋, ⚙️, 🗑️ and its picture change the card of every day alike (`withEveryDay`, `data-every`). A plan with a Zähler is a Belohnungstafel: „✓ Tafel
   anlegen“, and the Belohnungstafel's book opens it.
 - **One reward** for the whole chart (each way on a collecting board), a new chart starting with the ice cream
-  (`DEFAULT_REWARD`, user request, 2 December 2026), and none takes room (user feedback, November 2026): without one the paper has no goal line and no footer; while it is made the example reward stands
-  in the goal's place, pale and not printed (placeholders, above); a collecting way ends in Tapsi in confetti instead.
-  „Ohne Belohnung“ is a choice like any reward, the first in the reward's window with that picture, and one is always
-  chosen: no 🗑️ on a reward (`RewardActions`). It takes away only the reward (`Plan.reward` null) – the stars stay.
+  (`DEFAULT_REWARD`, user request, 2 December 2026). **„Ohne Belohnung“ is printed like any reward** (user request, 4
+  December 2026: „soll sie auch ausgedruckt werden mit dem Bild, das wir vorgesehen haben – das Kind springt in die
+  Luft“): the reward's field shows Tapsi jumping in confetti (`PartyPic`, `fest`, its line-art twin `fest-linie` on a
+  grey print once made, `FEST_LINE_QUEUE`), on screen, A4 and poster alike, and a collecting way ends in it too – never
+  a sheet without its goal, never a pale example reward. „Ohne Belohnung“ is a choice like any reward, after „Foto
+  wählen“ and the own photos in the reward's window, and one is always chosen: no 🗑️ on a reward (`RewardActions`).
+  The reward's words are typed right on its field while the chart is made (`RewardWords`, the catalogue's name as the
+  placeholder, `reward.label`); a collecting way's under „Weitere Einstellungen“. It takes away only the reward (`Plan.reward` null) – the stars stay.
   Null (chosen) and missing (never had one) stay apart through every switch of kind or Zeitraum: only a chart that
   never had one gets the ice cream when it becomes a Belohnungstafel (`draftOfKind`; code review, December 2026).
 - **Sammeln is one way per task** (user feedback, November 2026): each task starts its own row of circles to its own

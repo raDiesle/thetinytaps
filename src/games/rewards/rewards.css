@@ -2426,7 +2426,7 @@ svg.rw-ground-pic {
   --rw-ink: #222;
 }
 
-.rw-grey :is(.rw-title-mark, .rw-task-emoji, .rw-reward-emoji, .rw-mark, .rw-path-start, .rw-sky-sign, .rw-slot, .pl-part-sign, .pl-whead-part),
+.rw-grey :is(.rw-title-mark, .rw-task-emoji, .rw-reward-emoji, .pl-goal-pic, .rw-mark, .rw-path-start, .rw-sky-sign, .rw-slot, .pl-part-sign, .pl-whead-part),
 .rw-grey.rw-sticker-page .rw-sticker {
   filter: grayscale(1) contrast(1.15);
 }
@@ -3569,6 +3569,205 @@ svg.rw-ground-pic {
 .rw-goal .rw-reward-label {
   font-size: 4.4cqmin;
   font-weight: 800;
+}
+
+/* ---------- The reward's field, set apart from the cards (`REWARD_FRAMES`, „Stil“; user request, 4 December 2026) ----------
+   One look for a plan's goal (`.pl-goal`), a board's footer (`.rw-reward`) and a collecting way's end alike. Two classes
+   at least, so it wins over `.pl-goal` and `.rw-reward` whichever of the two sheets loads first. Still, never moving:
+   the bow, stars and rosette are svgs in the markup (`RewardField.tsx`), the rays a gradient. */
+.rw-sheet {
+  --rw-gold: #c9a227;
+}
+
+.rw-grey {
+  --rw-gold: #8a8a8a;
+}
+
+.rw-prize {
+  position: relative;
+}
+
+:is(.rw-prize > .pl-goal-pic, .rw-prize > .rw-reward-emoji) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.rw-pz-fill {
+  fill: color-mix(in srgb, var(--rw-main) 70%, #fff);
+  stroke: var(--rw-ink, #222);
+  stroke-width: 1;
+}
+
+/* Gift: the box wrapped in the sheet's colour, a bow on its top edge. */
+.pl-goal.rw-prize-gift,
+.rw-reward.rw-prize-gift {
+  border: max(3px, 0.9cqmin) solid var(--rw-main);
+  border-radius: 2.4cqmin;
+  background:
+    linear-gradient(90deg, transparent 45%, color-mix(in srgb, var(--rw-main) 50%, #fff) 45% 55%, transparent 55%),
+    linear-gradient(0deg, transparent 47%, color-mix(in srgb, var(--rw-main) 50%, #fff) 47% 53%, transparent 53%), color-mix(in srgb, var(--rw-main) 18%, #fff);
+}
+
+.rw-reward.rw-prize-gift {
+  background: color-mix(in srgb, var(--rw-main) 18%, #fff);
+}
+
+.rw-pz-bow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 12cqmin;
+  translate: -50% -62%;
+  pointer-events: none;
+}
+
+.pl-goal > .rw-pz-bow {
+  width: 64%;
+}
+
+.rw-reward.rw-prize-gift > .rw-act {
+  /* A board's reward is low: its action over the top edge hid the bow, so it hangs from the foot instead. */
+  top: auto;
+  bottom: -14px;
+}
+
+.rw-pz-knot {
+  fill: var(--rw-main);
+  stroke: var(--rw-ink, #222);
+  stroke-width: 1;
+}
+
+/* Gold frame: a double gold line on cream, a star in each corner. */
+.pl-goal.rw-prize-gold,
+.rw-reward.rw-prize-gold {
+  border: max(4px, 1.2cqmin) double var(--rw-gold);
+  border-radius: 1.6cqmin;
+  background: #fffbea;
+  box-shadow: inset 0 0 0 max(1px, 0.3cqmin) color-mix(in srgb, var(--rw-gold) 45%, #fff);
+}
+
+.rw-grey :is(.pl-goal, .rw-reward).rw-prize-gold {
+  background: #fff;
+}
+
+.rw-pz-star {
+  position: absolute;
+  z-index: 1;
+  width: clamp(8px, 4cqmin, 26px);
+  fill: var(--rw-gold);
+  stroke: var(--rw-ink, #222);
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+
+.pl-goal > .rw-pz-star {
+  /* The goal is a container of its width: cqmin inside it measured a few pixels. */
+  width: clamp(12px, 15cqi, 30px);
+}
+
+.rw-pz-star-tl {
+  top: 0;
+  left: 0;
+  translate: -45% -45%;
+}
+
+.rw-pz-star-tr {
+  top: 0;
+  right: 0;
+  translate: 45% -45%;
+}
+
+.rw-pz-star-bl {
+  bottom: 0;
+  left: 0;
+  translate: -45% 45%;
+}
+
+.rw-pz-star-br {
+  right: 0;
+  bottom: 0;
+  translate: 45% 45%;
+}
+
+/* Rosette: no box, the picture on a scalloped round with two ribbon tails, its words on a band. */
+.pl-goal.rw-prize-rosette,
+.rw-reward.rw-prize-rosette {
+  border-color: transparent;
+  background: none;
+}
+
+.rw-pz-badge {
+  position: absolute;
+  top: -22%;
+  left: -22%;
+  z-index: -1;
+  width: 144%;
+  pointer-events: none;
+}
+
+.rw-pz-ring {
+  fill: #fff;
+  stroke: var(--rw-ink, #222);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 1.2;
+}
+
+.pl-goal.rw-prize-rosette > .pl-goal-pic {
+  font-size: 46cqi;
+  margin-bottom: 18cqi;
+}
+
+.rw-reward.rw-prize-rosette > .rw-reward-emoji {
+  margin: 0 1.6cqmin 1.6cqmin;
+}
+
+:is(.pl-goal, .rw-reward).rw-prize-rosette :is(.pl-goal-label, .rw-reward-label) {
+  position: relative;
+  padding: 0 0.5em;
+  border: max(1px, 0.3cqmin) solid var(--rw-ink, #222);
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--rw-main) 35%, #fff);
+}
+
+/* Rays: a round of sun rays in the sheet's colour behind the picture, in a box of the sheet's colour. */
+.pl-goal.rw-prize-rays,
+.rw-reward.rw-prize-rays {
+  border: max(2px, 0.6cqmin) solid var(--rw-main);
+  border-radius: 2.4cqmin;
+  background: #fff;
+}
+
+:is(.pl-goal, .rw-reward).rw-prize-rays > :is(.pl-goal-pic, .rw-reward-emoji) {
+  padding: 0.12em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 28%, transparent 30%),
+    repeating-conic-gradient(color-mix(in srgb, var(--rw-main) 75%, #fff) 0 10deg, color-mix(in srgb, var(--rw-main) 18%, #fff) 10deg 22.5deg);
+}
+
+/* Like the cards: the plain box of before (`.pl-goal`, the board's pill) – nothing more. */
+
+/* The reward's words typed on the sheet while it is made, like the heading. */
+.rw-reward-words {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 3em;
+  padding: 0 0.15em;
+  border: none;
+  border-bottom: max(2px, 0.4cqmin) dashed var(--rw-ink, var(--ink));
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
+}
+
+.rw-reward-words::placeholder {
+  color: inherit;
+  opacity: 0.5;
 }
 
 .rw-dots {

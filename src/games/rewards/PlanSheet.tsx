@@ -4,12 +4,11 @@ import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/l
 import { useFigure } from "@/lib/common";
 import { tapState } from "@/lib/tapTargets";
 import { AUTO_TITLES, cellKey, isTemplateTitle, type LinkedDays, weekday } from "./board";
-import { useRewardLabel } from "./BoardSheet";
 import {
   dayNamesIn,
   isWeekend,
-  EXAMPLE_REWARD,
   frameClass,
+  prizeClass,
   MARK_BY_ID,
   MARKS,
   type NightLook,
@@ -22,11 +21,12 @@ import {
   THEMES,
 } from "./catalog";
 import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
-import { ItemPic, MarkPic, NightPic, SheetStrip } from "./pictures";
+import { ItemPic, MarkPic, NightPic, PartyPic, SheetStrip } from "./pictures";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
-import { ADD_REWARD, GhostNote, NOT_PRINTED_TIP, PlusSign, RewardActions, SheetAction } from "./SheetAction";
+import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
+import { CHANGE_REWARD, NO_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
 import {
   bigDayCome,
   bigDayStep,
@@ -162,6 +162,7 @@ export function PlanSheet({
   fresh,
   edit = false,
   onTitle,
+  onRewardWords,
 }: {
   plan: Plan;
   /** Ticks shown: real ones and examples. */
@@ -180,6 +181,8 @@ export function PlanSheet({
   edit?: boolean;
   /** While it is made: the heading is typed right where it stands (the child's name makes it where it is empty). */
   onTitle?: (title: string) => void;
+  /** While it is made: the reward's own words typed right on the sheet (`RewardWords`). */
+  onRewardWords?: (label: string | undefined) => void;
 }) {
   const { speechLang } = useAppLanguage();
   const planTitle = usePlanTitle();
@@ -231,9 +234,9 @@ export function PlanSheet({
         ) : (
           <DaySteps {...props} aspect={aspect} />
         )}
-        {/* No reward by default, and none on paper (user feedback, November 2026); while it is made an example stands
-            in its place, pale and marked „wird nicht gedruckt“ (user request, 1 December 2026). */}
-        {props.counts && plan.view !== "countdown" && (plan.reward || editing) && <PlanGoal {...props} />}
+        {/* The reward is always there where the cards count stars, on paper too: „Ohne Belohnung“ shows Tapsi jumping in
+            confetti (user request, 4 December 2026, replacing „none on paper“). */}
+        {props.counts && plan.view !== "countdown" && <PlanGoal {...props} onWords={onRewardWords} />}
       </div>
     </div>
   );
@@ -524,31 +527,30 @@ const DELETE_ASK: Localized = {
 
 /**
  * The reward at the end of a plan that counts stars: its picture and its name – no count of stars under it (user
- * feedback, November 2026: on paper it is in the way, and the fields show the stars anyway). While the plan is made it
- * is a tap to change it; where it has none an example stands there, pale and marked „wird nicht gedruckt“
- * (`GhostNote`, user request, 1 December 2026) – on paper nothing.
+ * feedback, November 2026: on paper it is in the way, and the fields show the stars anyway) – in its look of „Stil“
+ * (`REWARD_FRAMES`), so it is plainly not one of the cards. „Ohne Belohnung“ is Tapsi jumping in confetti, printed like
+ * any reward (user request, 4 December 2026). While the plan is made it is a tap to change it, its words typed on it.
  */
-function PlanGoal({ plan, ticks, linked, day, look, edit }: StepsProps) {
+function PlanGoal({ plan, ticks, linked, day, look, edit: making, onWords }: StepsProps & { onWords?: (label: string | undefined) => void }) {
   const t = useT();
-  const rewardLabel = useRewardLabel();
+  // Never a tap or a box for words on paper.
+  const edit = making && !look.print;
   const { count, goal } = planProgress(plan, ticks, linked, day);
-  // Without a reward, while it is made: the example in its place (`EXAMPLE_REWARD`), pale, never on paper.
-  const ghost = !plan.reward;
-  const reward = plan.reward ?? (edit ? EXAMPLE_REWARD : null);
-  if (!reward) return null;
-  const label = rewardLabel(reward);
+  const reward = plan.reward ?? null;
+  const lines = look.print && !look.color;
   return (
     <div
-      className={`pl-goal${!look.print && count >= goal && !ghost ? " reached" : ""}${ghost ? " rw-ghost" : ""}`}
+      className={`pl-goal${prizeClass(plan.rewardFrame)}${!look.print && count >= goal ? " reached" : ""}`}
       data-edit={edit ? "reward" : undefined}
-      title={ghost ? `${t(ADD_REWARD)} – ${t(NOT_PRINTED_TIP)}` : label}
+      title={edit ? t(CHANGE_REWARD) : reward ? undefined : t(NO_REWARD)}
     >
       {edit && <RewardActions />}
-      {ghost && <GhostNote />}
+      <PrizeDeco frame={plan.rewardFrame} />
       <span className="pl-goal-pic" aria-hidden>
-        <ItemPic item={reward} kind="reward" lines={look.print && !look.color} />
+        <PrizeBack frame={plan.rewardFrame} />
+        {reward ? <ItemPic item={reward} kind="reward" lines={lines} /> : <PartyPic lines={lines} />}
       </span>
-      <span className="pl-goal-label">{label}</span>
+      {reward && <RewardWords reward={reward} className="pl-goal-label" editing={edit} onWords={onWords} />}
     </div>
   );
 }

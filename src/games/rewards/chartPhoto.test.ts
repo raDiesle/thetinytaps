@@ -66,6 +66,11 @@ describe("the photo of the child on a chart", () => {
     expect([...keys]).toEqual(["foto-m-1"]);
   });
 
+  test("a reward's own photo is kept too: a chart's, and each collecting way's (user request, 4 December 2026)", () => {
+    const keys = photoKeysOf([{ reward: { photo: "foto-r-1" } }, { reward: null, tasks: [{ reward: { photo: "foto-r-2" } }, { reward: null }] }]);
+    expect([...keys].sort()).toEqual(["foto-r-1", "foto-r-2"]);
+  });
+
   test("a card with its own photo is printed as a card of its own, beside the same card without", () => {
     const start = defaultDraft("de");
     if (start.type !== "plan") throw new Error("the wizard starts on a plan");
