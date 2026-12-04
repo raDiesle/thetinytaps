@@ -241,7 +241,13 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   before building it in. An extension tends to sing on what its source sang after `continue_at`, with nearly the same
   word times (Russian ten minutes, 4 December 2026: cut before a doubled block, four takes sang it again, also at
   `audio_influence` 0.25): to drop what follows, first extend with `instrumental: true` from inside the break and
-  continue from that clip, where nothing sung follows. With no break before its chorus, a block's extension of 75 s
+  continue from that clip, where nothing sung follows. The same insert helps where an extension skips the chorus its
+  lyrics open with and starts on the verse, as if the chorus had just been sung (the Chinese, Arabic and Russian ten
+  minutes, 4 December 2026: every take of the block after a long first take, in all three, also with the break tag left
+  out): extend about 20 s with `instrumental: true`, continue from it at a bar line 4–6 s in, and the chorus comes.
+  Ask for one or two blocks per extension, never three: at three, Suno kept merging or dropping one of two choruses in
+  a row, and Whisper's base model can't follow sung Arabic or Hindi (Suno's alignment and `audio-listen` judge
+  those). With no break before its chorus, a block's extension of 75 s
   was sung at half speed; about 70 s worked.
 - A line sung wrong: `audio-create` with the take in `reference_audio_ids` and a `description` like „In Tidy-Up Time,
   change „…“ to „…“.“ – no `duration`, `instrumental` or `vocal_gender` beside it, or Suno makes the whole song again.

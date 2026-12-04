@@ -155,7 +155,7 @@ taken out (user request, November 2026). The pictures:
   English (`tidySong`, filtered in `TimerGame`), never a German song under another language's menus; the dev server
   shows both already (user request, 3 December 2026: the five German minutes, the YouTube video's timer, in the menu).
   The five minutes are sung in every app language (3 December 2026; Russian built block by block with Suno's Extend,
-  `musik/README.md`); the ten minutes in German, English, Spanish and Hindi (4 December 2026, each in pieces with Extend, `musik/README.md`), Chinese, Arabic and Russian being made again with the whole chorus sung twice a block (`chorusAgain`). The room draws no stand-ins any more:
+  `musik/README.md`); the ten minutes in German, English, Spanish, Hindi and Arabic (4 December 2026, each in pieces with Extend, `musik/README.md`; Arabic with the whole chorus sung twice a block, `chorusAgain`), Chinese and Russian being made again with the whole chorus sung twice a block (`chorusAgain`). The room draws no stand-ins any more:
   a part is a painted cut-out or nothing, so a remade one keeps its file name, and a new place, toy or cover gets its
   picture with it. Painted parts lie at the bottom of their box (`object-position: 50% 100%`), the lid squashed to a
   plank's height (`object-fit: fill`, hinged at the box's back rim). „Weiter“ after it goes to the first picture of the round (`NEXT_ROUND`), never into a song.
