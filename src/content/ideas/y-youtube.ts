@@ -69,7 +69,7 @@ export const youtubeIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Gebaut am 21. November 2026 als `/management/video-zaehne/` (`TeethVideo.tsx` im geteilten `VideoRecorder`, Y-25): die ganze Routine einmal – Geschichte mit den Süßigkeiten, Waschbecken, die sieben gesungenen Schritte, das Ende – auf der 16 : 9-Bühne, nur das Bild, nichts gezählt. Sprache und Kind (Junge oder Mädchen) folgen dem Regal, Morgen oder Abend wählt man auf der Seite; wo es das Lied in einer Sprache nicht gibt, sagt die Seite, welches singt. Untertitel kommen von selbst (Y-26). Offen sind nur die Kapitelmarken der Schritte (Y-32).",
+        "Gebaut am 21. November 2026 als `/management/video-zaehne/` (`TeethVideo.tsx` im geteilten `VideoRecorder`, Y-25): die ganze Routine einmal – Geschichte mit den Süßigkeiten, Waschbecken, die sieben gesungenen Schritte, das Ende – auf der 16 : 9-Bühne, nur das Bild, nichts gezählt. Sprache und Kind (Junge oder Mädchen) folgen dem Regal, Morgen oder Abend wählt man auf der Seite; wo es das Lied in einer Sprache nicht gibt, sagt die Seite, welches singt. Untertitel kommen von selbst (Y-26). Seit dem 4. Dezember 2026 (Wunsch des Nutzers) macht `bun run video zaehne --sprache <Sprache>` das Video in jeder der sieben App-Sprachen Bild für Bild in Headless Chrome (`src/video/zaehne/`, Y-37): das Intro-Buch, dessen erste Seite das erste Bild der Geschichte ist, die ganze Routine mit Löwe, Ausspucken und Aufräumen, die Pinnwand; dazu Untertitel des gesungenen Lieds (.srt), Kapitel je Strophe (Y-32), der Text für YouTube und mit `--vorschaubild` das Vorschaubild. `--tageszeit abends` und `--kind maedchen` machen die anderen Fassungen; die Seite `/management/video-zaehne/` nimmt weiter live auf.",
     },
     {
       id: "Y-07",
@@ -317,6 +317,9 @@ export const youtubeIdeas: IdeaArea = {
       text: "Das Zähneputz-Video meldet dem `VideoRecorder` seine Teile als Kapitel, wie Aufs Töpfchen (Y-26): die Geschichte mit den Süßigkeiten, am Waschbecken, dann die Strophen des Lieds – oben, unten, vorn, hinten … – mit Namen, nach denen Eltern suchen (englisch zuerst). Die Untertitel kommen schon von selbst, soweit Tapsi Zeilen sagt; das gesungene Lied selbst hat keine.",
       why: "Kapitel lassen Eltern direkt zum Putzen springen, wenn die Geschichte davor schon bekannt ist.",
       effort: "S",
+      done: true,
+      partial:
+        "Umgesetzt am 4. Dezember 2026 mit dem gerenderten Video (`chapters` in `src/video/zaehne/timeline.ts`): Geschichte, Zahnbürste und Zahnpasta, Löwe, je Strophe die Zähne, die sie putzt (Kauflächen unten und oben, außen links, vorne, rechts, innen unten und oben), „Blitzeblank! Ausspucken und aufräumen“ und die Pinnwand – in der Sprache des Videos, in `.youtube.txt` neben dem MP4. Und das gesungene Lied hat jetzt Untertitel: jede Zeile mit Anfang und Ende aus Whisper (`sung/sung-<Sprache>.json`, `scripts/song-lines.mjs`).",
     },
     {
       id: "Y-33",
@@ -357,6 +360,9 @@ export const youtubeIdeas: IdeaArea = {
       text: "Was von Y-12 und Y-13 übrig ist: Die Video-Seiten der Spiele (Zähne putzen, Aufs Töpfchen, Hände waschen) laufen bisher nur, wenn ein Erwachsener in Chrome auf Aufnehmen drückt und den Tab teilt – je Sprache, Kind und Länge einmal. `bun run video zaehne --sprache es --kind maedchen` soll sie wie Intro und Abspann in Headless Chrome Bild für Bild machen: die Seite bekommt eine eigene Uhr (`?render`, wie `src/video/frames.tsx`), an der Animationen, Ablauf und Lied hängen, und schreibt mit, welche Aufnahme, welches Lied und welches Geräusch wann beginnt; das Werkzeug mischt die Tonspur danach aus den Dateien (ffmpeg, `OfflineAudioContext` für die synthetisierten), gleich laut wie in der App und auf −14 LUFS für YouTube. Erst lohnend, wenn viele Fassungen gebraucht werden (Y-17, Y-36).",
       why: "Sieben Sprachen mal Junge und Mädchen mal Längen sind Dutzende Aufnahmen von Hand; mit dem Werkzeug ist jede ein Befehl, nach jeder Änderung am Spiel neu und ohne verlorenes Bild.",
       effort: "L",
+      done: true,
+      partial:
+        "Für Zähne putzen umgesetzt am 4. Dezember 2026 (`src/video/zaehne/`): `TeethPlay video` steht auf der Sekunde, die das Video fragt (`videoElapsed`, in den Ticks des Spiels), jede CSS-Animation wird angehalten und auf ihren Stand gesetzt (`RoutinePart`), und der ganze Ton liegt auf einer Zeitleiste im `OfflineAudioContext`: Stimme, Hintergrundlied, das Zahnputzlied und die Geräusche des Spiels aus genau den Funktionen, die das Spiel ruft (`soundsAt`, `videoHearing`). Aufs Töpfchen und Hände waschen fehlen noch: Y-39.",
     },
     {
       id: "Y-38",
@@ -368,6 +374,14 @@ export const youtubeIdeas: IdeaArea = {
       done: true,
       partial:
         "Geprüft am 2. Dezember 2026: @littlestepstogrow gehört einem fremden Kanal („Max Mustermann“). Der Betreiber hat den Kanal angelegt, YouTube gab ihm das Handle @LittleStepsToGrow-p9m und den Namen „LittleStepsToGrow“. Vorgeschlagen ist @littlestepstogrowapp (an dem Tag frei) und der Name mit Leerzeichen, „Little Steps to Grow“; beides steht mit Beschreibung in sieben Sprachen, Links, Keywords, Profilbild, Banner und Wasserzeichen in src/video/kanal/ (`channelTexts.ts`, README).",
+    },
+    {
+      id: "Y-39",
+      emoji: "🤖",
+      title: "Aufs Töpfchen und Hände waschen Bild für Bild rendern",
+      text: "Wie das Zähneputz-Video (Y-37): die Video-Seiten von Aufs Töpfchen (Y-07, Y-23, Y-24) und Hände waschen bekommen einen `?render`-Weg, an dem Ablauf, Animationen und Ton an der Sekunde des Videos hängen, und einen Eintrag in `VIDEOS` von `tools/video.ts` – mit Intro-Buch, Pinnwand, Untertiteln, Kapiteln, Text für YouTube und Vorschaubild in jeder App-Sprache. Die Geschichte des Töpfchens wartet im Spiel auf Tippen; die Seite gibt schon einen festen Ablauf vor, der dann von der Uhr des Videos kommt.",
+      why: "Dann ist jedes Kindervideo ein Befehl je Sprache und Fassung, nach jeder Änderung am Spiel neu, statt einer Aufnahme von Hand im Tab.",
+      effort: "M",
     },
   ],
 };

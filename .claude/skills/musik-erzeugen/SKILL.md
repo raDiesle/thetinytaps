@@ -71,17 +71,33 @@ parts change exactly with the brushing steps, a finale on the end screen.
   what lies in a child's room, so a tidying song sings of things, everything and its place, following the task itself
   (look round, carry, peek in corners, the floor shows, nearly done), never of blocks, cars or teddies
   (`src/content/songDrafts.test.ts`). The same for any helper whose things differ from home to home.
+- **Each verse is one step of the task, in an even meter** (user request, 4 December 2026, rethinking the ten-minute
+  Tidy-Up Song before it was made): every line about 7–8 syllables in the same stress pattern, so Suno sings it in two
+  bars and a block keeps its minute; plain rhymes a child hears (an – kann, mit – Schritt), never a line stretched to
+  reach one („sanft getragen wie ein Schmetterling“) nor a stock phrase that says little („ganz ungestört“); and the
+  verses tell different steps (look round, big things, small things, where things live, hidden things, a halfway
+  breath, the floor showing, neat, nearly done, the last thing), never the same step twice in other words. Write the
+  lyrics anew this way before a long version is made, not only translate the draft.
 - **A timer song is built of one-minute blocks**: a chorus singing the minutes left, a verse, an instrumental break.
   **Suno sings every word but keeps no break longer than about 8 bars**: the German five minutes asked for 8 and then
   16 bars of break (one tag or two of 8) and played about 8 each time, so the blocks lasted 43–51 s and „Geschafft!“
   came at 3:36 and 4:15 (30 November 2026). So a minute is filled with sung parts, never a longer break: where chorus,
   verse and 8 bars don't fill the minute's bars (`bpm / 4`), the chorus is sung again after the verse (`blockPlan` in
-  `src/content/songDrafts.ts`; the five minutes at 128 BPM: chorus, verse, chorus, 8 bars – 5:13 at once).
+  `src/content/songDrafts.ts`; the five minutes at 128 BPM: chorus, verse, chorus, 8 bars – 5:13 at once). In a long
+  slow song Suno shortened even 8 bars to about 4 after the first block (the German ten minutes at 96 BPM, 4 December
+  2026: blocks of 49.5 s, „Geschafft!“ at 8:48), so there the chorus's last two lines are sung again after the verse
+  (`[Post-Chorus]`) before a break of 4 bars. German, English and Spanish then kept their breaks (blocks of 52–59 s),
+  but Chinese, Arabic and Russian dropped even the 4 bars after the first block and went straight into the next chorus
+  (blocks of 47–49 s, the outro at 8:53, 9:00 and 8:33 instead of about 10:00) – so in those languages the whole chorus is sung again after
+  the verse (`chorusAgain` on the language's words in `songDrafts.ts`) rather than asking for a break. An extension stops at 240 s whatever `duration` asks: a song's second
+  half goes in pieces of at most about three blocks, the count and outro last.
   Check a take's blocks with `audio-lyrics-alignment` (the chorus's first word each minute) before anyone listens.
   „About“ is enough (user decision, 30 November 2026): a song of about five or ten minutes whose choruses come about
   each minute is fine – the user first chose by ear a take that left one break out („Geschafft!“ at 4:54) over one
-  with even blocks, and then a woman's take of 5:32 („Geschafft!“ at 5:21) for its voice. Drop a take only for lines missing or out of order or a length more than a tenth off; show the
-  user both takes with what the alignment found and let the ear decide, never remake a take only to hit the second.
+  with even blocks, and then a woman's take of 5:32 („Geschafft!“ at 5:21) for its voice. Drop a take only for lines missing or out of order or a length more than a tenth off, never remake a take only
+  to hit the second. **Claude picks the take itself** (user decision, 4 December 2026: „You decide which song version
+  to take without me“): from the alignment – every line in order, blocks even and about a minute long, a short clean
+  ending –, it says which take it chose and why, and gives the user the suno.com link to listen to.
   Takes made only to compare something (a voice, a style) are made in a language whose song is still missing –
   English first, which players need before the song is published – never again in one already made (user feedback,
   30 November 2026: a German woman's and man's take were made after the German song was chosen).
@@ -213,7 +229,8 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   (`cdn1.suno.ai/<id>.mp3`) is closed to the MCP's songs; only a download lets you hear a take.
 - `audio-extensions-create` (`id`, `continue_at` in seconds, the next `lyrics`) for the 10-minute song, then
   `audio-full-song` (free) joins it to what came before. It also makes a song a language won't sing in one go
-  (Russian Tidy-Up Song, 3 December 2026): keep the first take's good blocks and extend one block at a time – one
+  (Russian Tidy-Up Song, 3 December 2026; Hindi ten minutes, 4 December 2026, whose four takes of three blocks at once
+  all mixed up minutes and verses – so in Hindi and Russian extend block by block from the start): keep the first take's good blocks and extend one block at a time – one
   block's lyrics and its „[Instrumental Break – 8 bars]“, `duration` about 72–78 s (at 60 only the first chorus was
   sung), the same style and Max Mode; the count and the outro in an extension of their own, without the ending in the
   style of the block before (asked for together, both takes skipped the verse and went straight to the count).
@@ -221,16 +238,32 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   one may sing: continued 13 s after the last sung word, Suno filled the break with a third chorus the alignment
   could not see, since it only places the clip's own words – so continue about a second after the last word and ask
   for the break in the lyrics. Check each extension's alignment before the next one, and the joined file with Whisper
-  before building it in.
+  before building it in. An extension tends to sing on what its source sang after `continue_at`, with nearly the same
+  word times (Russian ten minutes, 4 December 2026: cut before a doubled block, four takes sang it again, also at
+  `audio_influence` 0.25): to drop what follows, first extend with `instrumental: true` from inside the break and
+  continue from that clip, where nothing sung follows. The same insert helps where an extension skips the chorus its
+  lyrics open with and starts on the verse, as if the chorus had just been sung (the Chinese, Arabic and Russian ten
+  minutes, 4 December 2026: every take of the block after a long first take, in all three, also with the break tag left
+  out): extend about 20 s with `instrumental: true`, continue from it at a bar line 4–6 s in, and the chorus comes.
+  Ask for one or two blocks per extension, never three: at three, Suno kept merging or dropping one of two choruses in
+  a row, and Whisper's base model can't follow sung Arabic or Hindi (Suno's alignment and `audio-listen` judge
+  those). With no break before its chorus, a block's extension of 75 s
+  was sung at half speed; about 70 s worked.
 - A line sung wrong: `audio-create` with the take in `reference_audio_ids` and a `description` like „In Tidy-Up Time,
   change „…“ to „…“.“ – no `duration`, `instrumental` or `vocal_gender` beside it, or Suno makes the whole song again.
 - **Check a take for free before anyone listens**: `audio-analysis` (beats, BPM, key, sections) and
   `audio-lyrics-alignment` (the time of every sung word) tell whether the tempo held and every line was sung; drop a
-  take that fails. Whether they can replace our own measuring (`bun run song`, Whisper) is H-161 – until compared,
+  take that fails. The alignment only times the words it is given, so it never sees a word sung wrong: the Russian ten
+  minutes sang «семь» for «шесть» in one chorus and the alignment placed «шесть» there all the same (4 December 2026).
+  So ask `audio-listen` for the words that change from block to block (the minute, the verse's first line) on every
+  extension and on the joined song. One wrong line in a finished song is sung again by Replace Section (`audio-create`
+  with the song in `reference_audio_ids` and the change in `description`, v6, no Max Mode, which the API refuses
+  there): it kept the rest and its times within half a second, but an edited take has no alignment, so its times come
+  from the clips it was joined from. Whether they can replace our own measuring (`bun run song`, Whisper) is H-161 – until compared,
   measure the downloaded file as below.
 - **The user listens in the browser** (suno.com, the library – free); `audio-download` spends one of the month's
   download credits for a song's first download. It answers `requires_credit` first: ask the user, then call again
-  with `confirm: true`, and only for the take they chose. Only that downloaded file may be used (terms, see above).
+  with `confirm: true`, and only for the take chosen. Only that downloaded file may be used (terms, see above).
 - Measure, convert and build it in as below, as with a song the user downloaded.
 
 ## 2. Measure

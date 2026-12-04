@@ -18,6 +18,12 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //   bun run video aufraeumlied --sprache ru  the whole five-minute Tidy-Up Song video in that language (default German), with its subtitles (.srt)
 //                     and its text for YouTube Studio (.youtube.txt) beside it – what a page's `files` gives
 //   bun run video aufraeumlied --vorschaubild   only its thumbnail, as a 1280 × 720 JPEG for YouTube
+//   bun run video aufraeumlied-10 --sprache es  the ten-minute Tidy-Up Song video: Tidy Up's toy crane lifting the toys
+//                     into the box along the ten-minute song, with its subtitles, text and (--vorschaubild) thumbnail
+//   bun run video zaehne --sprache es        Zähne putzen's whole routine along the Brush Your Teeth Song in that language,
+//                     with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail like the Tidy-Up Song's
+//   --tageszeit abends   the routine in the evening (default morning; zaehne only)
+//   --kind maedchen      the girl brushing (default the boy, junge; zaehne only)
 //   --fps 30          frames per second (default 60)
 //   --schnell         a quick look while working, never for YouTube: half the size (960 × 540), 15 frames a second
 //                     (unless --fps), JPEG frames and a fast encoder, into <name>-schnell.mp4 beside the real one
@@ -25,11 +31,16 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //   --shots 0.9,2.8   only pictures of these seconds, as PNG, to look at (no video)
 //   --out <folder>    where the files go (default video-out/, not in git)
 
+/** How many base64 letters of the sound one call to the page hands over (a multiple of 4). */
+const SOUND_PIECE = 32 * 1024 * 1024;
+
 /** The videos this tool can make, by name: the page that draws them. */
 const VIDEOS: Record<string, string> = {
   intro: "/management/video-intro/",
   outro: "/management/video-outro/",
   aufraeumlied: "/management/video-aufraeumlied/",
+  "aufraeumlied-10": "/management/video-aufraeumlied-10/",
+  zaehne: "/management/video-zaehne/",
 };
 
 const args = process.argv.slice(2);
@@ -56,14 +67,18 @@ const shots = option("shots")
 const language = option("sprache");
 const variant = option("variante");
 const video = option("video");
+const daytime = option("tageszeit");
+const child = option("kind");
 const query = new URLSearchParams({ render: "" });
 if (language) query.set("sprache", language);
 if (variant) query.set("variante", variant);
 if (video) query.set("video", video);
+if (daytime) query.set("tageszeit", daytime);
+if (child) query.set("kind", child);
 const thumbnail = args.includes("--vorschaubild");
 if (thumbnail) query.set("vorschaubild", "");
 const stretch = from > 0 || until !== undefined ? `${from}-${until ?? "ende"}s` : undefined;
-const fileName = [name, variant, video, language, stretch, fast && "schnell"].filter(Boolean).join("-");
+const fileName = [name, variant, video, language, daytime, child, stretch, fast && "schnell"].filter(Boolean).join("-");
 const outDir = option("out") ?? join(import.meta.dir, "..", "video-out");
 mkdirSync(outDir, { recursive: true });
 
@@ -81,8 +96,9 @@ try {
   await cdp.send("Page.enable");
   await cdp.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
   await open(cdp, `${site.url}${path}?${query}`);
-  // The page's code may still be loading after the load event (a lazy page): wait for its handle.
-  for (let tries = 0; tries < 100 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);
+  // The page's code may still be loading after the load event (a lazy page), and a page whose sound is a game's
+  // (the teeth video: its voice, two songs and the game's recordings) decodes it all first: wait up to a minute for its handle.
+  for (let tries = 0; tries < 600 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);
   const seconds = await evaluate<number>(cdp, "window.__video.seconds");
 
   // Subtitles and the text for YouTube Studio, where the page has them.
@@ -111,7 +127,15 @@ try {
     }
   } else {
     const wav = join(outDir, `${fileName}.wav`);
-    writeFileSync(wav, Buffer.from(await evaluate<string>(cdp, "window.__video.sound()"), "base64"));
+    // The sound comes over in pieces: ten minutes at 48 kHz are about 156 MB of base64, and an answer that big never
+    // arrived (the ten-minute Tidy-Up Song waited in vain), while 32 MB pieces take a moment each. A piece's length is a
+    // multiple of 4, so each decodes on its own.
+    const length = await evaluate<number>(cdp, "window.__video.sound().then((s) => (window.__sound = s).length)", 120000);
+    const pieces: Buffer[] = [];
+    for (let at = 0; at < length; at += SOUND_PIECE)
+      pieces.push(Buffer.from(await evaluate<string>(cdp, `window.__sound.slice(${at}, ${at + SOUND_PIECE})`, 120000), "base64"));
+    await evaluate(cdp, "delete window.__sound");
+    writeFileSync(wav, Buffer.concat(pieces));
     const mp4 = join(outDir, `${fileName}.mp4`);
     const ffmpeg = Bun.spawn(
       [
