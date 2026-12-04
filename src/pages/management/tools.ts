@@ -52,6 +52,14 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
         about: "das erste ganze Video: Intro, das Zimmer zum deutschen Lied, Pinnwand – mit Untertiteln, Kapiteln und Vorschaubild",
         ideas: ["Y-09", "Y-36"],
       },
+      {
+        to: "/management/video-aufraeumlied-10/",
+        emoji: "🏗️",
+        label: "Aufräumlied 10 Minuten",
+        about:
+          "Intro, der Spielzeugkran hebt zum ruhigen Lied alle zwanzig Spielsachen in die Kiste, Pinnwand – in jeder Sprache, mit Untertiteln, Kapiteln und Vorschaubild",
+        ideas: ["Y-09", "Y-36"],
+      },
       { to: "/management/video-zaehne/", emoji: "🪥", label: "Zähne putzen", about: "das ganze Zähneputzen zum Mitputzen aufnehmen", ideas: ["Y-06"] },
       {
         to: "/management/video-haende/",

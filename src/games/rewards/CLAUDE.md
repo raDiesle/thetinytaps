@@ -75,7 +75,11 @@ Belohnung“ is the first of them, a reward like any other, with Tapsi in confet
 growing out of a card's frame (`InsertCard`, `InsertTab`, `withInserted`; user request, 27 November 2026: merged with the
 frame, never a loose round ＋): the first card carries two, before and after it, every other card one after it (the two
 belong to the first card, never the last), left and right in a line with its words running down the tab, above and
-below in a week's column across it – under the mouse a blue bar shows where it goes, in that card's part. Where a card
+below in a week's column across it – under the mouse a blue bar shows where it goes, in that card's part. The editor
+need not place things exactly as the finished chart does, but must look tidy (user feedback, 4 December 2026): while a
+plan is made its cards stand further apart (`--pl-insert-room` on `.pl-editing .pl-steps`), so every ＋ tab has clear
+room on both sides, never touching or covering the next card, and the first card's tab keeps clear of the part's sign
+(„Früh“) – a new tab or action on the sheet gets room of its own there too, never lies over a card or sign. Where a card
 or a week's row head is too small for the words (a phone on its side) the tab keeps only its ＋, the words in its
 tooltip (container queries in `planner.css`); a counting week's rows part a tab's height while it is made, its row's
 🗑️ tab on the left and the ＋ tab under the row above on the right. No empty ＋ card keeps a place:
@@ -99,10 +103,11 @@ the card's row of star fields, no number between them (the fields are the count)
 card's middle between them – the ghost below has an unseen twin before the first field (`.pl-star-spacer`, user
 request, 27 November 2026: a single field stood left of the middle); under the mouse ＋ shows the next
 field pale and − pales the last – that field keeps its room unseen all the time (`visibility`, never `display`), so
-nothing jumps under the mouse (user feedback, November 2026). A plain plan's card shows its first star field faintly where it
+nothing jumps under the mouse (user feedback, November 2026). On a Belohnungstafel a card without stars shows its first star field faintly where it
 would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hinzufügen“ beside it (`StarAdd`; user
-feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where), which makes it count (without a
-reward); on a small card only the ring, its words in the tooltip. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it. Cards are not
+feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where); on a small card only the ring, its words
+in the tooltip. A Zeitplan's card never shows it (user request, 4 December 2026): a Zeitplan counts nothing, and the
+circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it. Cards are not
 numbered unless „Karten nummerieren“ under „Weitere Einstellungen“ says so (`Plan.numbers`, user feedback, November 2026). The wizard starts on **„Mein Tag“**
 (`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
@@ -325,11 +330,20 @@ prints, or the A4 group with its own options (orientation, ink, the note) and �
 page's heading (`.rw-topbar`), its tabs beside them; on a phone the tabs keep their sideways row and the switch and the
 steps a line of their own.
 
-**Pfeil oder Karte wandert** (`NOW_WAYS`, `Plan.nowField`) is chosen in the print wizard's step 2 (`WayStep`, only a
-Jetzt – Dann without a Zähler whose cards are swappable, `choosesNowWay`), never while editing: it decides what is cut
-out – the paper arrow (drawn under the sheet with a dashed cut line, `CutArrow`, and printed to cut out, `printsArrow`)
-or every card (scissors at their dashed edges). Choosing fixed cards takes the field away. The screen follows the same
-choice: the arrow moves along, or the card flies into the Fertig-Kiste.
+**Pfeil, Karte wandert, Aufkleber oder Stift** (`NOW_WAYS`, `Plan.nowField`, `PlanPrintOptions.tick`) is chosen in the
+print wizard's step 2 (`WayStep`, only a Jetzt – Dann without a Zähler, `choosesNowWay`), never while editing: it decides
+what is cut out – the paper arrow (drawn under the sheet with a dashed cut line, `CutArrow`, and printed to cut out,
+`printsArrow`), every card (scissors at their dashed edges; the field only with swappable cards, and choosing fixed
+cards takes it away) – or nothing: **„Aufkleber zeigen, was geschafft ist“ and „Mit dem Stift ankreuzen“** (user
+request, 4 December 2026: like a Belohnungstafel, only without a reward) print empty circles under every card, the
+same round rings as the Belohnungstafel's (`TickFields`, `PlanLook.fields`, only on paper and the poster), and no
+arrow. How many is one number for the whole sheet, set by ▼ ▲ under the cards (`FieldCount`, 1 to `MAX_TICK_FIELDS`,
+`TICK_FIELDS` = 5 by default, `planFields`): the circles count the days a sheet hangs, and each card stands once in its
+part of the day, so a count per card would only ask the same thing again – a card that needs more is a Belohnungstafel's
+− ＋. Above four they go in two rows (`tickRows`), so a week's seven stay big enough for a sticker, and the preview beside
+the choice shows them at once. The A4 note says what they are for, with the sticker link on German screens
+(`TICK_NOTES`). The screen follows the arrow or the field: the arrow moves along, or the card flies into the
+Fertig-Kiste.
 
 ## Times of day
 
@@ -799,6 +813,10 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   first“): `planLayout` counts only the cards, never a ＋ place, so no empty place is kept, and a card added may set
   them out anew (`plan.test.ts`). New cards come from the ＋ on a card's edge (`InsertCard`), a new night from the ＋ at
   the last night's edge.
+- A Jetzt – Dann's parts share the sheet's width, never leaving it empty on one side (user request, 4 December 2026:
+  the room on the right is the reward's, and only a Belohnungstafel has one): each part's line is laid out on its own
+  (`planLayout` per line in `DaySteps`), and a line in one row spreads its cards evenly across it (`.pl-line`,
+  `space-evenly`), so a part of three cards beside one of four stands as wide as it.
 - A card standing alone in the row (the others in the Fertig-Kiste) keeps a card's shape: a day's slot is never wider
   than tall, or the last card stretched across the whole sheet.
 

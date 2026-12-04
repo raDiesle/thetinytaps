@@ -801,10 +801,21 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(page).toContain("{!wizard && !step && (review || certificate) && (");
   });
 
-  test("arrow or card is chosen in the print wizard, drawn as what it makes, and the arrow still printed to cut out", () => {
+  test("arrow, card, stickers or pen are chosen in the print wizard, drawn as what they make, and the arrow still printed to cut out", () => {
     const steps = readFileSync(new URL("./PrintSteps.tsx", import.meta.url), "utf8");
-    expect(steps).toContain("NOW_WAYS.map");
-    expect(readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8")).toContain("<CutArrow");
+    expect(steps).toContain("NOW_WAYS.filter");
+    expect(steps).toContain("TICK_WAYS.map");
+    // The circles' count is set by ▼ ▲ for the whole sheet (user request, 4 December 2026), never per card.
+    expect(steps).toContain("<FieldCount");
+    const print = readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8");
+    expect(print).toContain("<CutArrow");
+    expect(print).toContain("const arrow = printsArrow(plan) && !fields;");
+  });
+
+  // A Zeitplan counts nothing: „Belohnungsfeld hinzufügen“ is a Belohnungstafel's alone (user request, 4 December 2026).
+  test("only a counting plan's card offers its first star field", () => {
+    const sheet = readFileSync(new URL("./PlanSheet.tsx", import.meta.url), "utf8");
+    expect(sheet).toContain("edit && counts && !stars ? (");
   });
 });
 

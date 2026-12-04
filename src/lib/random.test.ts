@@ -1,20 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pick, shuffle } from "./random";
+import { pick, seeded, shuffle } from "./random";
 
 const realRandom = Math.random;
 
-/** The same row of chances in every run (mulberry32), so a count below can never fail by bad luck. */
-function seededRandom(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+/** The same row of chances in every run, so a count below can never fail by bad luck. */
+const seededRandom = seeded;
 
 afterEach(() => {
   Math.random = realRandom;

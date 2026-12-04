@@ -607,7 +607,8 @@ export const SCENARIOS: Scenario[] = [
       // The arrow keys skip from the first movement to the drums: the busiest place, and the arms glow.
       // It stays busier than the budget: user decision, October 2026 – it keeps 60 fps (p95 17 ms), never drops to 30 fps
       // on slow phones, and a quarter of the busy time is SwiftShader's WebGL work on the CPU, which a phone's GPU does.
-      // Measured 85–90 % busy (up to 98 % while other programs load the computer); more than 95 % is a real regression.
+      // Measured 88–98 % busy, medians 93–95 %, at 60 fps while other programs loaded the computer (3 December 2026, 239
+      // draws a frame, `main` before 99 %); more than 95 % on a quiet computer is a real regression.
       {
         label: "Trommeln (leuchtet)",
         before: [...key("ArrowRight", 8), { wait: 4000 }],

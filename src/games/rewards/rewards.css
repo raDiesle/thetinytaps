@@ -4836,3 +4836,58 @@ svg.rw-ground-pic {
 .rw-daynames-way:is(:hover, :focus-visible) {
   background: #fff3c4;
 }
+
+/* The print wizard's count of circles under every card: ▼ number ▲, with what the number means beside it. */
+.rw-field-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+
+.rw-field-count-name {
+  font-weight: 800;
+}
+
+.rw-field-count-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper, #fff);
+  overflow: hidden;
+}
+
+.rw-field-count-stepper > button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.rw-field-count-stepper > button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* At the end of its range an arrow can do nothing, so it is left out, never greyed – its room kept, so nothing jumps. */
+.rw-field-count-stepper > button:disabled {
+  visibility: hidden;
+}
+
+.rw-field-count-stepper > output {
+  min-width: 2.2em;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.rw-field-count-hint {
+  flex: 1 1 260px;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}

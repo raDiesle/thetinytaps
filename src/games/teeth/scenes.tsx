@@ -31,6 +31,8 @@ export interface SceneState {
   key: string;
   move: string;
   leaving: Leaving[];
+  /** In a video, when the picture was asked for (`now`), so the ones sliding out go after `SCENE_MS` of its clock. */
+  since?: number;
 }
 
 /**
@@ -60,12 +62,15 @@ export const held = (kind: SceneKind, paused: boolean) => paused && kind !== "mi
 /**
  * Shows `children` as the picture `kind`, and when `id` changes slides the old picture out and the new one in.
  * Each picture is a layer of its own that only moves (transform), so the slide costs the phone no painting.
+ * In a video `now` is its clock in ms: its animations are held at their frame and end no slide, so the pictures sliding
+ * out go when that clock has passed `SCENE_MS` since the change.
  */
-export function Scenes({ id, kind, paused, children }: { id: string; kind: SceneKind; paused: boolean; children: ReactNode }) {
+export function Scenes({ id, kind, paused, now, children }: { id: string; kind: SceneKind; paused: boolean; now?: number; children: ReactNode }) {
   // The picture as it was last shown, to keep showing while it slides out.
   const last = useRef({ kind, node: children });
   const [scene, setScene] = useState<SceneState>({ key: id, move: "", leaving: [] });
-  if (scene.key !== id) setScene(sceneAfter(scene, id, wayTo(last.current.kind, kind), last.current, paused));
+  if (scene.key !== id) setScene({ ...sceneAfter(scene, id, wayTo(last.current.kind, kind), last.current, paused), since: now });
+  const leaving = now !== undefined && scene.since !== undefined && now - scene.since >= SCENE_MS ? [] : scene.leaving;
   useLayoutEffect(() => {
     last.current = { kind, node: children };
   });
@@ -74,12 +79,12 @@ export function Scenes({ id, kind, paused, children }: { id: string; kind: Scene
   // A picture goes when its slide ends (which waits while the game is paused); in case no animation runs at all
   // (reduced motion), a little later anyway.
   useEffect(() => {
-    if (!scene.leaving.length || paused) return;
+    if (!scene.leaving.length || paused || now !== undefined) return;
     const timer = setTimeout(() => setScene((s) => ({ ...s, leaving: [] })), SCENE_MS + 400);
     return () => clearTimeout(timer);
-  }, [scene.leaving, paused]);
+  }, [scene.leaving, paused, now === undefined]);
 
-  return [...scene.leaving, { key: id, kind, node: children, move: scene.key === id ? scene.move : "" }].map((s) => (
+  return [...leaving, { key: id, kind, node: children, move: scene.key === id ? scene.move : "" }].map((s) => (
     <div
       key={s.key}
       className={`teeth-scene ${s.move}${held(s.kind, paused) ? " teeth-scene-held" : ""}`}

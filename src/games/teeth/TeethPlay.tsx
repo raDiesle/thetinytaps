@@ -9,6 +9,7 @@ import { useNoBackgroundMusic, useQuietBackgroundMusic } from "@/lib/backgroundM
 import { useCommonSettings } from "@/lib/common";
 import { useDevice } from "@/lib/device";
 import { type Texts, useAppLanguage, useT, type Spoken, spokenIn } from "@/lib/language";
+import type { TargetLanguage } from "@/content/targetLanguages";
 import { loadRecordings, playChime, playCountNote, playDrumRoll, playRecorded, playSqueak, playTusch } from "@/lib/sfx";
 import { pageMoving, usePageStill } from "@/lib/pageMotion";
 import { finishRoutineStep } from "@/lib/routine";
@@ -21,7 +22,7 @@ import { lerpView, type ToothId, type View } from "./jaw";
 import { Mouth, type MonsterSpot, type MouthAction } from "./mouth";
 import { brushStopAt, catchTimes } from "./catching";
 import { dirtyFaces } from "./stains";
-import { SUNG_LANGUAGES, songEndMs, sungSteps, useBrushingMusic, useSongLoad, useSongProgress } from "./music";
+import { SUNG_LANGUAGES, sungSteps, useBrushingMusic, useSongLoad, useSongProgress } from "./music";
 import type { Cue } from "./cues";
 import { DONE_SAY, LION_CALLS, type Prelude, PRELUDE_TEXTS, SPIT_TITLE, TIDY_SAY } from "./lines";
 import { Lion, lionCues, LION_RECORDINGS, lionTiming } from "./lion";
@@ -38,6 +39,9 @@ import voiceFiles from "./stimme/**/*.mp3?glob";
 import "./teeth.css";
 import { useStepAddress } from "@/lib/stepAddress";
 import { DEV } from "@/lib/buildInfo";
+import { seeded } from "@/lib/random";
+import { DEFAULT_TEETH_SETTINGS } from "./settings";
+import { VideoClock } from "./videoClock";
 
 /** The recorded voice of the prelude and the end (`bun run voice make`, src/content/recordedLines.ts). */
 const voice = recordedVoice(voiceFiles);
@@ -81,23 +85,120 @@ const tidyFrom = (spit: boolean) => CHEER_MS + (spit ? SPIT_MS : 0);
 const endingOf = (spit: boolean, tidy: boolean) => (tidy ? tidyFrom(spit) + PREP_MS.tidy : tidyFrom(spit));
 /** On the dev server ← and → jump the clock this far back or on, anywhere in the game (user request, November 2026). */
 const DEV_SKIP_MS = 5000;
-/** A video recording ends at least this long after the brush is put away, so the last grin stays a moment. */
-const VIDEO_TAIL_MS = 3000;
-/** After the sung finale has rung out, the recording keeps the still grin this much longer, so the video doesn't end on the last note. */
-const VIDEO_AFTER_SONG_MS = 1000;
 
-/** The brushing played for a video (`TeethVideo`): the picture alone, with nothing to tap and nothing kept. */
+/**
+ * The brushing played for a YouTube video (`src/video/zaehne/`): the picture alone at the second the video asks for –
+ * nothing to tap, nothing kept, and nothing that runs by itself: no timer, no sound, no voice, no song (the video lays
+ * all of that on a timeline of its own, `src/video/zaehne/sound.ts`), so every frame is a function of its second.
+ */
 export interface VideoRun {
   /** Morning or evening, chosen for the video instead of read from the clock. */
   daytime: Daytime;
-  /** The brush is put away and the song has rung out: the recording can end. */
-  onFinished: () => void;
+  /** Where the routine stands, in ms from the story's first frame. */
+  at: number;
 }
 
-/** Loads the voice and the sounds of a whole brushing ahead, for a video recording, where nothing may come late. */
-export function preloadBrushing(language: string) {
-  voice.loadAll(language);
-  loadRecordings([...ORIGIN_RECORDINGS, ...PREP_RECORDINGS, ...TIDY_RECORDINGS, ...LION_RECORDINGS, "cheer", "laugh"]);
+/** A video shows the whole routine: the sweets story and the sink before, spitting and tidying after, never the week chart. */
+export const VIDEO_SETTINGS: TeethSettings = { ...DEFAULT_TEETH_SETTINGS, origin: true, prep: true, spit: true, tidy: true, week: false };
+
+/**
+ * The clock a video's frame shows at `at` ms: the game's own clock ticks (every 80 ms before and after the brushing,
+ * every 200 ms while brushing), and its pictures follow those ticks with CSS transitions sized for them (the brush's
+ * glide, `catching.ts`), so a frame shows the tick a real run would be at, never a clock running smoother than the game's.
+ */
+export function videoElapsed(at: number, introMs: number, totalMs: number): number {
+  if (at < introMs) return Math.floor(at / PRELUDE_TICK_MS) * PRELUDE_TICK_MS;
+  if (at < introMs + totalMs) return introMs + Math.floor((at - introMs) / TICK_MS) * TICK_MS;
+  return introMs + totalMs + Math.floor((at - introMs - totalMs) / PRELUDE_TICK_MS) * PRELUDE_TICK_MS;
+}
+
+/** The picture of the part on screen whose CSS animations all start with that part (the story, the sink, the lion, spitting). */
+export const PART_PICTURE = ":scope > .teeth-scene:last-child :is(.origin, .prep, .lion-scene, .spit)";
+
+/** When each part of the routine begins, in ms from the story's first frame, as a video plays it (`VIDEO_SETTINGS`). */
+export interface VideoRoutine {
+  /** The parts before the brushing and when each begins. */
+  prelude: { part: Prelude; at: number; ms: number }[];
+  /** When the brushing begins: the song's first verse. */
+  introMs: number;
+  /** When each of the seven steps begins, then when the brushing ends (the finale's start). */
+  steps: number[];
+  /** When spitting and tidying begin, and when the brush is put away. */
+  spitAt: number;
+  tidyAt: number;
+  endAt: number;
+  /** The language the song is sung in. */
+  sung: string;
+}
+
+/** The routine of a video in `language`: the same parts and lengths the game plays, so the video's sound and chapters lie on its pictures. */
+export function videoRoutine(language: string): VideoRoutine {
+  const prelude = preludeOf(VIDEO_SETTINGS);
+  const lengths = preludeLengths(language);
+  const introMs = introOf(prelude, lengths);
+  const sung = sungLanguageFor(language, SUNG_LANGUAGES);
+  const steps = sungSteps(sung).map((at) => introMs + at);
+  const done = steps[STEPS.length];
+  return {
+    prelude: prelude.map((part) => ({ part, at: preludeStart(prelude, part, lengths), ms: lengths[part] })),
+    introMs,
+    steps,
+    spitAt: done + CHEER_MS,
+    tidyAt: done + tidyFrom(true),
+    endAt: done + endingOf(true, true),
+    sung,
+  };
+}
+
+/** A sound of a video's routine: what the game plays when its clock passes `at` ms, laid onto the video's time line (`soundsAt`). */
+export interface VideoSound {
+  at: number;
+  play: () => void;
+}
+
+/** A line the voice says in a video's routine at `at` ms: after the line still said (`queue`), or cutting it off. */
+export interface VideoLine {
+  at: number;
+  line: Spoken;
+  queue: boolean;
+}
+
+/** What a video of the routine hears, besides the songs: the game's sounds, the voice's lines and the recordings to load first. */
+export interface VideoHearing {
+  sounds: VideoSound[];
+  lines: VideoLine[];
+  recordings: string[];
+}
+
+/**
+ * Every sound and line of `routine` at `daytime` in `language`, at the moments the game plays them as its clock passes
+ * them (the part-change effect, the cue effect and the drum roll below): the song sings the steps and the end, so the
+ * voice speaks only before the brushing.
+ */
+export function videoHearing(routine: VideoRoutine, daytime: Daytime, language: TargetLanguage): VideoHearing {
+  const sounds: VideoSound[] = [];
+  const lines: VideoLine[] = [];
+  const lion = lionTiming(language.id);
+  const cued = (start: number, cues: Cue[]) => {
+    for (const cue of cues) sounds.push({ at: start + cue.at, play: () => cue.play(0) });
+  };
+  routine.prelude.forEach(({ part, at }, i) => {
+    if (i > 0) sounds.push({ at, play: playChime });
+    else lines.push({ at, line: daytimeText(daytime, "hello", language), queue: false });
+    const cue = PRELUDE_TEXTS[part].cue;
+    if (cue) lines.push({ at, line: spokenIn(cue, language), queue: i === 0 });
+    if (part === "lion") lion.calls.forEach((call, k) => lines.push({ at: at + call, line: spokenIn(LION_CALLS[k], language), queue: true }));
+    cued(at, part === "sweets" ? ORIGIN_CUES : part === "lion" ? lionCues(lion, () => undefined) : (PRELUDE[part].sounds ?? []));
+  });
+  for (let i = 0; i < COUNTDOWN; i++) sounds.push({ at: routine.introMs - (COUNTDOWN - i) * 1000, play: () => playDrumRoll(i) });
+  routine.steps.slice(0, STEPS.length).forEach((at, k) => sounds.push({ at, play: k === 0 ? playTusch : playChime }));
+  const done = routine.steps[STEPS.length];
+  for (let i = 0; i < 6; i++) sounds.push({ at: done + i * 120, play: () => playCountNote(i) });
+  sounds.push({ at: done + 700, play: () => playRecorded("cheer", playTusch) });
+  cued(routine.spitAt, SPIT_CUES);
+  cued(routine.tidyAt, PREP_CUES.tidy);
+  sounds.sort((a, b) => a.at - b.at);
+  return { sounds, lines, recordings: [...ORIGIN_RECORDINGS, ...PREP_RECORDINGS, ...TIDY_RECORDINGS, ...LION_RECORDINGS, "cheer"] };
 }
 
 /** The parts of the end: cheering at the clean teeth, spitting the foam out, tidying the brush away, and resting with the week chart and the buttons. */
@@ -132,21 +233,21 @@ interface Monster {
   order: number;
 }
 
-const randomIndex = (count: number) => Math.floor(Math.random() * count);
+const randomIndex = (count: number, random: () => number) => Math.floor(random() * count);
 
 /**
  * One monster on every tooth of every step, in the middle of its face, in the order the brush visits them – never two
  * on a tooth: the first step brushes four molars, so four monsters (user feedback, December 2026: two on each chewing
  * surface crowded it).
  */
-export function placeMonsters(): Monster[] {
+export function placeMonsters(random: () => number = Math.random): Monster[] {
   return STEPS.flatMap((step, s) =>
     step.teeth.map((tooth, order) => ({
       id: s * 100 + order,
       tooth,
       spot: 2,
-      color: MONSTER_COLORS[randomIndex(MONSTER_COLORS.length)],
-      variant: randomIndex(MONSTER_VARIANTS),
+      color: MONSTER_COLORS[randomIndex(MONSTER_COLORS.length, random)],
+      variant: randomIndex(MONSTER_VARIANTS, random),
       step: s,
       order,
     })),
@@ -176,10 +277,14 @@ const PACED_GAP_MS = 28;
  * zaehne`, „Putzen: springen“, November 2026). A device that keeps up draws every frame. Each picture is drawn inside
  * its animation frame (`flushSync`), so it shows in that frame and its cost can be measured.
  */
-function useGlidingView(target: View, ms: number): { view: View; gliding: boolean; k: number } {
+function useGlidingView(target: View, ms: number, clock?: { since: number; now: number }): { view: View; gliding: boolean; k: number } {
   const [glide, setGlide] = useState({ view: target, k: 1, to: target });
   const current = useRef(target);
+  // A video's frame: the glide is a function of the video's clock, set off at the tick the target changed (`since`).
+  const run = useRef({ from: target, to: target, start: -Infinity });
+  const clocked = clock !== undefined;
   useEffect(() => {
+    if (clocked) return;
     const from = current.current;
     const start = performance.now();
     let frame = 0;
@@ -209,7 +314,14 @@ function useGlidingView(target: View, ms: number): { view: View; gliding: boolea
       cancelAnimationFrame(frame);
       clearTimeout(arrive);
     };
-  }, [target, ms]);
+  }, [target, ms, clocked]);
+  if (clock) {
+    const kAt = (now: number) => (ms <= 0 ? 1 : Math.max(0, Math.min(1, (now - run.current.start) / ms)));
+    const viewAt = (now: number) => (kAt(now) >= 1 ? run.current.to : lerpView(run.current.from, run.current.to, ease(kAt(now))));
+    if (run.current.to !== target) run.current = { from: viewAt(clock.now), to: target, start: clock.since };
+    const k = kAt(clock.now);
+    return { view: viewAt(clock.now), gliding: k < 1, k: ease(k) };
+  }
   const gliding = glide.view !== target;
   // Right after the target changed, the last frame still belongs to the glide before: this one has not begun yet.
   return { view: glide.view, gliding, k: !gliding ? 1 : glide.to === target ? glide.k : 0 };
@@ -371,7 +483,8 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const [jumps, setJumps] = useState(0);
 
   // A fresh set of monsters for every round, and a fresh look at the clock.
-  const monsters = useMemo(placeMonsters, [round]);
+  // A video's monsters are the same in every frame and every rendering.
+  const monsters = useMemo(() => placeMonsters(video ? seeded(round + 7) : Math.random), [round]);
   const daytime = useMemo(() => video?.daytime ?? daytimeOf(), [round]);
   /** What the voice says in a part before the brushing: its line, nothing where it has none. */
   const preludeCue = (p: Prelude): Spoken | null => {
@@ -388,10 +501,11 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const stepStarts = useMemo(() => sungSteps(sungIn), [sungIn]);
   const stepLength = (k: number) => stepStarts[k + 1] - stepStarts[k];
   const totalMs = stepStarts[STEPS.length];
-  const paused = clock.since === null && !held;
-  const elapsed = readClock(clock, now);
+  // A video stands at the second it asks for: never paused, held or waiting for its song (the video brings its own).
+  const paused = !video && clock.since === null && !held;
+  const elapsed = video ? videoElapsed(video.at, introMs, totalMs) : readClock(clock, now);
   /** The clock stands at `until` until the song is there. */
-  const waiting = !paused && clock.until !== undefined && elapsed >= clock.until;
+  const waiting = !video && !paused && clock.until !== undefined && elapsed >= clock.until;
   const brushed = elapsed - introMs;
   /**
    * Whether the clock has reached `at` ms after the song's end – compared on the clock, summed as the bar's sections and
@@ -429,10 +543,10 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   /** Says a line from its recording: in the app language, or the German line where it has no translation. */
   const say = useCallback(({ text, english }: Spoken, queue = false) => voice.say(text, language.id, { queue, english }), [language.id]);
 
-  useWakeLock(ending !== "rest");
+  useWakeLock(ending !== "rest" && !video);
 
   // The clock runs on through the end until the brush is put away; the story, the sink and tidying up tick faster for their sounds.
-  const ticking = ending !== "rest" && !waiting;
+  const ticking = ending !== "rest" && !waiting && !video;
   const fastTick = before !== null || done;
   useEffect(() => {
     if (!held || !still) return;
@@ -456,9 +570,12 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
     setClock((c) => (c.until === undefined ? c : { banked: readClock(c, t), since: c.since === null ? null : t }));
   }, [song.ready]);
 
-  useEffect(() => voice.loadAll(language.id), [language.id]);
+  useEffect(() => {
+    if (!video) voice.loadAll(language.id);
+  }, [language.id]);
 
   useEffect(() => {
+    if (video) return;
     loadRecordings([
       ...(settings.origin ? ORIGIN_RECORDINGS : []),
       ...(settings.prep ? PREP_RECORDINGS : []),
@@ -490,27 +607,28 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
         : ending === "tidy"
           ? { start: introMs + totalMs + tidyAt, cues: PREP_CUES.tidy }
           : null;
-    if (!sounds || elapsed <= from || elapsed - from > CUE_GAP_MS) return;
+    if (video || !sounds || elapsed <= from || elapsed - from > CUE_GAP_MS) return;
     for (const cue of sounds.cues) if (sounds.start + cue.at > from && sounds.start + cue.at <= elapsed) cue.play(elapsed - (sounds.start + cue.at));
   }, [elapsed]);
 
   // On the way to the sink the shared background song runs on from the menu (while music is on); the brushing has its own song, always.
   const [common] = useCommonSettings();
-  const preludeSong = common.music && before !== null && !paused;
+  const preludeSong = common.music && before !== null && !paused && !video;
   useNoBackgroundMusic(!preludeSong);
   // While the lion roars the song goes down as under the voice, and up again after it (user feedback, 1 December 2026).
-  useQuietBackgroundMusic(before === "lion");
+  useQuietBackgroundMusic(before === "lion" && !video);
   // The song sings the steps, so the voice leaves them to it.
   const sung = useBrushingMusic({
     sung: sungIn,
-    playing: step !== null && !paused,
-    finished: done,
+    playing: step !== null && !paused && !video,
+    finished: done && !video,
     sync: clock,
     at: brushed,
   });
 
-  // What to say and play when a new part begins.
+  // What to say and play when a new part begins (a video lays its sounds on a timeline of its own).
   useEffect(() => {
+    if (video) return;
     if (before) {
       if (part > 0) playChime();
       if (part === 0) say(daytimeText(daytime, "hello", language));
@@ -526,8 +644,6 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
       later(() => playRecorded("cheer", playTusch), 700);
       // The sung finale sings "Fertig, blitzeblank" itself; the voice would talk over it.
       if (!sung) say(spokenIn(DONE_SAY, language));
-      // A video's brushing is no child's: nothing goes on the week chart or the routine.
-      if (video) return;
       // A star on the week chart, whether or not it is shown, so it is complete when turned on.
       const next = addBrushing(loadWeek(), new Date(), daytime);
       saveWeek(next);
@@ -540,23 +656,15 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
 
   // Rinsing the brush, and the daytime's goodbye when all is tidy; the sung finale needs no voice.
   useEffect(() => {
-    if (sung) return;
+    if (sung || video) return;
     if (ending === "tidy") say(spokenIn(TIDY_SAY, language), true);
     if (ending === "rest") say(daytimeText(daytime, "after", language), true);
     // Only when the end moves on.
   }, [ending]);
 
-  // A video ends once the brush is put away and the sung finale has rung out (most finales last longer than the tidying; Hindi's ends before it).
-  useEffect(() => {
-    if (!video || ending !== "rest") return;
-    const songLeft = (songEndMs(sungIn, song.buffer) ?? 0) + VIDEO_AFTER_SONG_MS - (totalMs + endingMs);
-    later(video.onFinished, Math.max(VIDEO_TAIL_MS, songLeft));
-    // Only when the end moves on.
-  }, [ending]);
-
   // A drum roll under the countdown, louder each second.
   useEffect(() => {
-    if (count !== null && !paused) playDrumRoll(COUNTDOWN - count);
+    if (count !== null && !paused && !video) playDrumRoll(COUNTDOWN - count);
     // Only when the number changes.
   }, [count, round]);
 
@@ -622,18 +730,18 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   // The pictures before the brushing (the story, the sink) are CSS animations that start with their part, so after a
   // jump into the middle of a part they would play it from its start while the clock, the song and the bar are further
   // on. Each of their animations belongs to the part shown (`at-<part>`), so all of them are set to where the clock is in it.
+  // Spitting and the sink at the end (tidying up) are such parts too, reached from the bar's last part.
+  const partStart = before
+    ? preludeStart(prelude, before, lengths)
+    : ending === "spit"
+      ? introMs + totalMs + CHEER_MS
+      : ending === "tidy"
+        ? introMs + totalMs + tidyAt
+        : null;
   useLayoutEffect(() => {
-    // Spitting and the sink at the end (tidying up) are such parts too, reached from the bar's last part.
-    const into = before
-      ? elapsed - preludeStart(prelude, before, lengths)
-      : ending === "spit"
-        ? brushed - totalMs - CHEER_MS
-        : ending === "tidy"
-          ? brushed - totalMs - tidyAt
-          : null;
-    if (!jumps || into === null) return;
-    const picture = stage.current?.querySelector(":scope > .teeth-scene:last-child :is(.origin, .prep, .lion-scene, .spit)");
-    for (const animation of picture?.getAnimations({ subtree: true }) ?? []) animation.currentTime = into;
+    if (!jumps || partStart === null) return;
+    const picture = stage.current?.querySelector(PART_PICTURE);
+    for (const animation of picture?.getAnimations({ subtree: true }) ?? []) animation.currentTime = elapsed - partStart;
   }, [jumps]);
 
   /** Jump to the start of a part: the prelude ones first, then the steps, then the end. */
@@ -701,6 +809,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   elapsedNow.current = elapsed;
 
   useEffect(() => {
+    if (video) return;
     const onKeyDown = (e: KeyboardEvent) => {
       // On the dev server ← and → jump five seconds back or on, held too, so any moment can be looked at quickly; ↑ and
       // ↓ still jump by parts there. For players the arrows jump by parts, as below.
@@ -752,7 +861,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
             ? "lion"
             : "mirror";
   const target = roaring ? ROAR_VIEW : (step?.view ?? GRIN_VIEW);
-  const { view, gliding, k: glided } = useGlidingView(target, mouthMoves ? MOUTH_MS : TURN_MS);
+  const { view, gliding, k: glided } = useGlidingView(target, mouthMoves ? MOUTH_MS : TURN_MS, video && { since: elapsed, now: video.at });
 
   // The brush glides along the step's teeth, scrubs on each monster and moves on right after it dissolves (`brushStopAt`).
   const inStep = monsters.filter((m) => m.step === phase);
@@ -792,38 +901,42 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
       <div
         className="teeth-stage"
         ref={stage}
+        // For a video: when the part on screen began, where its picture's animations stand (`PART_PICTURE`).
+        data-part-start={video && partStart !== null ? partStart : undefined}
         onPointerDown={() => {
           // In a video nothing on the picture answers a click: the recording must not stop by chance.
           if (!video && !done && !paused) togglePause();
         }}
       >
-        <Scenes id={`${round}-${scene}`} kind={scene} paused={paused}>
-          {scene === "story" ? (
-            <Origin key={round} part={before === "sweets" ? "sweets" : "grow"} daytime={daytime} tickled={tickled} onTickle={tickle} free={room} />
-          ) : scene === "sink" ? (
-            <Prep key={round} part={before === "brush" || before === "paste" ? before : "tidy"} daytime={daytime} free={room} />
-          ) : scene === "spit" ? (
-            <Spit key={round} daytime={daytime} free={room} />
-          ) : scene === "lion" ? (
-            <Lion key={round} daytime={daytime} free={room} timing={lion} />
-          ) : (
-            <Mouth
-              key={round}
-              view={view}
-              zone={step && { surface: step.surface, teeth: step.teeth }}
-              monsters={spots}
-              dirty={dirty}
-              brush={step && { stops: inStep.map((m) => ({ tooth: m.tooth, spot: m.spot })), at: brushStop, surface: step.surface, motion: step.motion }}
-              happy={done}
-              spat={ending === "tidy" || ending === "rest"}
-              action={action}
-              gliding={gliding}
-              glide={{ to: target, k: glided }}
-              free={room}
-              onTickle={tickle}
-            />
-          )}
-        </Scenes>
+        <VideoClock value={video ? video.at : null}>
+          <Scenes id={`${round}-${scene}`} kind={scene} paused={paused} now={video?.at}>
+            {scene === "story" ? (
+              <Origin key={round} part={before === "sweets" ? "sweets" : "grow"} daytime={daytime} tickled={tickled} onTickle={tickle} free={room} />
+            ) : scene === "sink" ? (
+              <Prep key={round} part={before === "brush" || before === "paste" ? before : "tidy"} daytime={daytime} free={room} />
+            ) : scene === "spit" ? (
+              <Spit key={round} daytime={daytime} free={room} />
+            ) : scene === "lion" ? (
+              <Lion key={round} daytime={daytime} free={room} timing={lion} />
+            ) : (
+              <Mouth
+                key={round}
+                view={view}
+                zone={step && { surface: step.surface, teeth: step.teeth }}
+                monsters={spots}
+                dirty={dirty}
+                brush={step && { stops: inStep.map((m) => ({ tooth: m.tooth, spot: m.spot })), at: brushStop, surface: step.surface, motion: step.motion }}
+                happy={done}
+                spat={ending === "tidy" || ending === "rest"}
+                action={action}
+                gliding={gliding}
+                glide={{ to: target, k: glided }}
+                free={room}
+                onTickle={tickle}
+              />
+            )}
+          </Scenes>
+        </VideoClock>
       </div>
 
       {/* The buttons and the week's new star wait until the brush is put away. A video shows only the picture: no
