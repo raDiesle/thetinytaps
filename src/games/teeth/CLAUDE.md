@@ -155,7 +155,11 @@ late in the video. A new thing shown beside the picture (a control, a chart, a b
   2026: a head 19 units wide hid too much of it – nothing of the brush is wider than its tufts, its foam included),
   and on the back teeth' outside its handle comes out of the corner of the mouth towards the viewer (`CHEEK_ANGLE`), so
   it hides as few teeth and monsters as it can: a bigger brush lying along the row covered the molars being brushed
-  (user feedback, November 2026, asked twice – the brush was made smaller two times).
+  (user feedback, November 2026, asked twice – the brush was made smaller two times). Its handle is as long as a real
+  child's brush, the whole brush six to eight heads long (`HANDLE_END`; user request, 4 December 2026: under three heads
+  it looked like a toy) – made longer, never wider, and out of the picture where it points away, as a real one would.
+  The sink's brush (`Toothbrush` in `prep.tsx`) is still the short one: longer, its handle would go through the
+  counter in the cup, so it needs the cup and its moves changed with it.
 - Circling, the brush turns counter-clockwise on the screen (user request, November 2026): the circle is two swings,
   the second a quarter ahead (`.brush-move-across`), and `turnLeft` in `brush.tsx` turns the second's direction so the
   path runs counter-clockwise whatever way the head and the brush lie (`brush.test.ts`).

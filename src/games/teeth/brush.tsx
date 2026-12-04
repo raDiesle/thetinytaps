@@ -167,17 +167,22 @@ const TUFTS: Box[] = TUFT_ROWS.flatMap((u, row) =>
   ].map((w): Box => ({ u, w: w as [number, number], b: [-11, row === 0 ? 0 : -1.5 - (row % 2)], fills: row % 2 ? SKY : WHITE, line: 1.5 })),
 );
 
+/** Where the handle ends, in brush units from the head's middle: a real child's brush is about 15 cm long with a 2 cm head. */
+export const HANDLE_END = 300;
+
 /** The brush's parts, all apart from each other along one of its axes, so `drawOrder` can stack them. */
 export const BOXES: Box[] = [
   ...TUFTS,
   // Head, with a rounded-off tip.
   { u: [-21, 22], w: [-HALF_HEAD, HALF_HEAD], b: [-17, -11], fills: BLUE },
   { u: [-25, -21], w: [-4.5, 4.5], b: [-16.5, -11.5], fills: BLUE },
-  // A thin neck, then the handle: blue, a soft green grip for the thumb, a blue end.
-  { u: [22, 60], w: [-2.5, 2.5], b: [-16, -11], fills: BLUE },
-  { u: [60, 84], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
-  { u: [84, 118], w: [-5.5, 5.5], b: [-19, -9], fills: GRIP },
-  { u: [118, 142], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
+  // A thin neck, then the handle: blue, a soft green grip for the thumb, a blue end. As long as a real child's brush
+  // (`HANDLE_END`): about seven heads in all, never wider than before (user request, December 2026: the short handle,
+  // under three heads long, looked like a toy rather than a real brush).
+  { u: [22, 80], w: [-2.5, 2.5], b: [-16, -11], fills: BLUE },
+  { u: [80, 115], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
+  { u: [115, 215], w: [-5.5, 5.5], b: [-19, -9], fills: GRIP },
+  { u: [215, HANDLE_END], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
 ];
 
 /**
