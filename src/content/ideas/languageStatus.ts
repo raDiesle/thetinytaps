@@ -371,6 +371,11 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "Seit 5. November 2026: jede Nacht ein Feld mit dem Kind im Bett und einem Sternkreis, „Einmal schlafen“, „Eine Nacht mehr / weniger?“, „Bild der Nächte“ mit seinen fünf Bildern, „Diesen Plan ganz löschen?“, der Druckhinweis und die Zeile der Vorlage „Wie oft noch schlafen?“ (deren alte Übersetzungen sprachen von Monden und sind gelöscht). Übersetzt am 7. November 2026.",
       },
       {
+        label: "⏰ Countdown in Stunden, Woche oder Monat; Sammeln und Erst – Dann als eigene Arten",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Seit 4. Dezember 2026: der Zeitraum des Countdowns (Stunden, Woche, Monat), die Uhrzeit des großen Moments, „Noch eine Stunde“, „Wie viele Stunden noch?“, der Druckhinweis für Stunden, die Monatsnamen des Kalenders und die fünf Reiter der Schnellwahl – englisch zuerst, gleich in alle sieben Sprachen übersetzt, auch die Suchtexte von „Wie lange warten?“. Gesprochen wird davon nichts.",
+      },
+      {
         label: "📆 Woche und Monat direkt auf dem Blatt (4 Wochen, Darstellungen, Tageszeiten, Kreise je Tag)",
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
         note: "Seit 6. November 2026: „Monat als: 4 Wochen / Kalendermonat“, „Darstellung“ (Kalender, Tabelle, Wochen; „Eine Karte je Zeile“, „Bild über jedem Kreis“), „1. Woche“ bis „4. Woche“, die Spalte „Kreise“ und „Tauschen gegen“. Übersetzt am 7. November 2026.",

@@ -12,10 +12,10 @@ row of tabs and one wizard.
 
 `RewardsGame.tsx` is the page for both. On top the grown-up's boards and plans side by side in one row (boards first)
 and „＋ Neu“; above that row only ‹ › to go back in time – no switch of views there any more: the view (Tag, Woche,
-Monat, Countdown, Erst – Dann, Sammeln) is the „Zeitraum“ option of the editor (user feedback, November 2026). The
+Monat; a Countdown's Stunden, Woche or Monat) is the „Zeitraum“ option of the editor (user feedback, November 2026). The
 chart takes the page's whole width: **there are no Vorlagen any more** – no gallery beside the chart and no „🧩
-Vorlagen“ button (user request, 26 November 2026); a new chart starts in the wizard, its Zeitraum and the quick choice
-of the three kinds (below) leading to every other. The template data stays in `catalog.ts`: `defaultDraft`,
+Vorlagen“ button (user request, 26 November 2026); a new chart starts in the wizard, the quick choice of the five kinds
+(below) leading to every other, and each kind's Zeitraum to its other shapes. The template data stays in `catalog.ts`: `defaultDraft`,
 `draftInSpan` and `draftOfKind` build charts from it. „Bearbeiten & Drucken“ (and a board's „Rückblick“) work on the one
 shown. Each address opens its own kind: `/belohnungstafel/` a board or a plan with a Zähler (below), `/tagesplan/` a
 plan of the day, never a Countdown (so the teeth card's return and a search visitor land there), `/wie-lange-warten/` a
@@ -32,23 +32,26 @@ remembers which was shown last.
 **One editor, on the chart itself** (`ChartEditor.tsx`, user decision, November 2026: „exakt gleiche Seite für
 Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu“ (`Wizard.tsx`) and „✏️ Bearbeiten“ are the same
 component, the very sheet that will be used, changed right on it (WYSIWYG). From the top (user request, 1 December 2026): two boxes side
-by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the three kinds
+by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the five kinds
 as big tabs on its top edge, and in the box under them the Zeitraum and the Tageszeiten with the other options of that
 chart, which belong together) and **„Stil“** (`.rw-box-style`: Farben, Rahmen and Hintergrund) –, then the edit bar with only ↶ ↷,
 then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
-categories, so they are the box's tabs, big and plain) is a row of three paper tabs, each a small ink drawing (`KindPic`,
-in `SpanPic`'s style) with its name – **Zeitplan** (a plan of the day without stars), **Belohnungstafel** (a chart that
-counts stars: a board, or a plan with a Zähler) and **Wie lange warten?** (the Countdown) – named as the shelf named
-their books (`names.ts`). The one being edited (`kindOf`) stands joined to the box in its colour, marked by the book's
+categories, so they are the box's tabs, big and plain; 4 December 2026: Sammeln and Erst – Dann are kinds of their
+own, no longer Zeiträume) is a row of five paper tabs in one line (`.rw-chart-kind`, picture over name), each a small
+ink drawing (`KindPic`, in `SpanPic`'s style) with its name, in this order – **Zeitplan** (a plan of the day without
+stars), **Belohnungstafel** (a chart that counts stars: a board, or a plan with a Zähler), **Sammeln** (a collecting
+board), **Erst – Dann** (a plan of pairs) and **Wie lange warten?** (the Countdown) – the shelf's three named as the
+shelf named their books (`names.ts`). The one being edited (`kindOf`) stands joined to the box in its colour, marked by the book's
 highlighter on its name (`aria-pressed`). In the wizard a tap turns the draft into that kind (`draftOfKind`: the day's span without a Zähler,
-with one, or the Countdown, keeping name, photo, colours and reward); under „Bearbeiten“ it shows the chart of that kind
-shown last, in the editor too, or opens the wizard on that kind where none is made (`onKind`, `designKind` in
+with one, a collecting board, pairs or the Countdown, keeping name, photo, colours and reward); under „Bearbeiten“ it
+shows the chart of that kind shown last (the one shown if it is of that kind), in the editor too, or opens the wizard on that kind where none is made (`onKind`, `designKind` in
 `RewardsGame`). In the box under the tabs (`.rw-box-body`, only where a chart has a Zeitraum or an option) the
 **Zeitraum** comes first (user request, 26 November 2026: first the Zeitraum, then the Tageszeiten, which belong after
-it), as big picture buttons (`.rw-spans`, `SpanPic`: Tag, Woche, Monat, Countdown, Erst – Dann, Sammeln, `SPANS`; on the
-page only the views of the chart's own kind, since a plan's Tag and a board's Monat are different charts, and none on a
-Countdown, which is a chart of its own), then the options (`.rw-options`): the Tageszeiten – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
+it), as big picture buttons (`.rw-spans`, `SpanPic`), **only the spans of the chart's own kind** (`spansOf`, user request,
+4 December 2026: a Zeitraum picked on „Wie lange warten?“ turned it into a Belohnungstafel) – a Zeitplan Tag and Woche,
+a Belohnungstafel Tag, Woche and Monat, a Countdown Stunden, Woche and Monat (`WAIT_SPANS`), Sammeln and Erst – Dann
+none (no Zeitraum row then); a span never changes the kind (`rewards.test.ts`), then the options (`.rw-options`): the Tageszeiten – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
 in the print wizard, since they decide what is cut out (below) – nothing the sheet already does with a tap (user feedback, November
 2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went), and the
 **Tageszeiten** – „Ganzer Tag“, „Früh & Abend“ (default, user request, 2 December 2026) or „Früh, Mittag & Abend“, one, two or three lines (or a
@@ -439,14 +442,18 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   „monthly reward chart“), every view has at least one template for the Zeitraum to start from, and so has every view
   of a plan (`rewards.test.ts` checks), and switching a view never loses stars. The view is an option of the editor,
   never a row of view pictures or a switch on top of the page (user feedback, November 2026). Never bring back a
-  gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the Zeitraum and the quick choice of
-  the three kinds are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
+  gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the quick choice of the five kinds and
+  each kind's Zeitraum are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
 - The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): the chart's box – the
-  three kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options – and „Stil“ beside it,
+  five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options – and „Stil“ beside it,
   then the edit bar with ↶ ↷ only, then the sheet (`rewards.test.ts`). A new option of a chart joins the chart's box
   after the Zeitraum, never above it; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The quick
-  choice's names are the shelf's names of the three (`names.ts`, all seven languages, `rewards.test.ts`).
+  choice's names are the shelf's names of its three (`names.ts`) and the kinds' own names, all in seven languages
+  (`rewards.test.ts`).
+- **A Zeitraum never changes the kind** (user request, 4 December 2026): each kind offers only the spans that fit it
+  (`spansOf`), so picking one keeps a Countdown a Countdown and a Zeitplan a Zeitplan. A shape that is a different
+  chart (pairs, collecting, waiting) is a kind of its own in the quick choice, never a span of another kind.
 - **The page has two worlds, „Am Bildschirm“ and „Bearbeiten & Drucken“, on one big switch** (user request, 3 December
   2026, replacing the three modes of 2 December): using the chart on the device is apart from making it, and nothing
   of paper (preview, way, medium) shows „Am Bildschirm“. Making is a wizard of numbered steps – Bearbeiten, Fest oder
@@ -638,7 +645,8 @@ or, as a variant, `nowField`, the card to do stands big on a panel of its own un
 „Dann“, and done cards go into the Fertig-Kiste), **Erst – Dann** (pairs of two, each a small board of its own, up to four on a
 page to cut apart) and the **Woche** (a column per day); the **Countdown** (H-41, H-05, „Wie oft noch schlafen?“, „Wie lange
 warten?“ in the editor's quick choice) is a chart of its own: one card, the picture of a big day (Geburtstag, Urlaub, Oma
-und Opa), and a field for every night of the waiting – the fox or bear child asleep in its bed (`NIGHT_LOOKS`, picked
+und Opa), and a field for every night of the waiting – or every hour, or the nights as a month's calendar, its Zeitraum
+(below) – – the fox or bear child asleep in its bed (`NIGHT_LOOKS`, picked
 on the sheet, else following „Junge / Mädchen“) with a star field under it like the Belohnungstafel's, which the child
 fills in the morning. Like the Belohnungstafel a tool, not a game: no `GameShell`, `PlaytimeLock` lets it through, and it
 shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star log).
@@ -654,7 +662,9 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `splitDone` (the row and the Fertig-Kiste), `exampleTicks`, `restartDay` (a day, or only some of its steps),
   `nightsUntil`, the Countdown's `bigDayOf`, `bigDayStep`, `moonsLeft`, `nightsOf` (its nights and their state),
   `bigDayCome`, `withBigDay`, `withNightsLeft` (＋ and 🗑️ on the sheet; `Plan.bigDay`, `Plan.since`, `Plan.night`,
-  `COUNTDOWN_NIGHTS`, `MAX_NIGHTS`), `withSteps`, `withSame`, `joinLastPart` (a new card joins the last part), `distinctSteps` (the cards
+  `COUNTDOWN_NIGHTS`, `MAX_NIGHTS`; its Zeitraum `Plan.wait`, `WaitSpan`, `waitOf`, `waitMost`, `withWait`, the hours
+  `Plan.fromHour`/`toHour`, `hoursOf`, `withBigHour`, `COUNTDOWN_HOURS`, `MAX_HOURS`, `WEEK_NIGHTS`, `MONTH_NIGHTS`, and
+  `momentOn`, the real time when the day shown is today), `withSteps`, `withSame`, `joinLastPart` (a new card joins the last part), `distinctSteps` (the cards
   to print, a card twice where one day has it twice).
 - `catalog.ts` – `ACTIVITIES` (the day's parts, beside the board's `TASKS`), `PLAN_VIEWS`, `NOW_WAYS` (marker or
   „Jetzt“ field, each with the note that says what it means to make) and `PLAN_TEMPLATES`: Mein Tag (Jetzt – Dann:
@@ -729,18 +739,30 @@ beside it close it without a tick. The plan prints every ritual it has as a card
 - Few steps: three to six for two- and three-year-olds, `MAX_STEPS` at most, or `MAX_PART_STEPS` in each part of a day
   in two parts (`stepLimit`); a template and every shape the wizard offers stay within it (`plan.test.ts`).
 - A Countdown is a chart of its own, never a view the Zeitraum switches into or out of on the page (its one card is
-  a day, not a routine), and has its own name and address („Wie lange warten?“, `/wie-lange-warten/`), reached in the editor by the quick choice of the three kinds. Everything
+  a day, not a routine), and has its own name and address („Wie lange warten?“, `/wie-lange-warten/`), reached in the editor by its tab in the quick choice. Everything
   of it is changed on the sheet (user feedback, November 2026): ＋ after the nights adds one, 🗑️ on a night still to
   come takes one (`withNightsLeft`), ⚙️ on a night picks the picture of every night (`NightDialog`, `NIGHT_LOOKS`), and a
   tap on the big day's card opens its date and picture (`BigDayDialog`) – never in the band. It has no Zähler, no
-  examples and no cards to cut out, and it never counts more than `MAX_NIGHTS` nights (a month fits a sheet). Each night
+  examples and no cards to cut out, and it never counts more than its Zeitraum allows (`waitMost`). Each night
   is a card of its own, plainly a field, with the Belohnungstafel's star ring under it; on paper only the nights from
   the day of printing, the rings empty for a sticker or a crayon (`plan.test.ts`).
+- **A Countdown waits in Stunden, a Woche or a Monat** (`Plan.wait`, its Zeitraum, user request, 4 December 2026:
+  „während eines Tages … stundenbasiert“, „in 6 Tagen gehen wir in den Zoo“, „Weihnachten am 24.“): **Stunden** – a
+  field per hour from `fromHour` to the big hour `toHour` (`COUNTDOWN_HOURS` by default, at most `MAX_HOURS`), each a
+  drawn clock with its hour's hand in red and no digits (`HourPic`), ticked `stunde<hour>` on today's key, an hour
+  reached glows and its tap plays a ding (`playDing`), the page redraws at each full hour (`timers.later`), and
+  `BigDayDialog` picks the hour instead of a date, the heading saying „Wie viele Stunden noch?“ (`HOURS_TITLE`);
+  **Woche** – the nights as before, up to `WEEK_NIGHTS`; **Monat** – the nights as a calendar of the month(s), Monday
+  first, its day numbers and the month's name for the grown-up, the big day a golden cell with its picture
+  (`MonthNights`), up to `MAX_NIGHTS`. Switching keeps it a Countdown and fits the big day into the new span
+  (`withWait`).
 - A Countdown's night gets its star only by the child's tap on its morning (H-05), never by itself: the waiting is
   the child's to count. Each night of the waiting stays on the sheet (from `Plan.since`), so the stars grow as the nights
   to come get fewer; a new big day after the old one is over starts a new waiting, a big day moved keeps the suns (`withBigDay`).
 - No clock times and no dates on a plan's sheet: order, „Jetzt – Dann“ and moons for the days to come; toddlers read
-  no clock (the date in the corner was removed, user feedback, October 2026).
+  no clock (the date in the corner was removed, user feedback, October 2026). The one exception is a Countdown's
+  Zeitraum: its hours are clock faces without digits, and its month a calendar whose numbers and name are for the
+  grown-up – the child still counts the fields.
 - No words for the child on a plan's sheet (user feedback, November 2026): a card is its picture only (its word is the
   tooltip and what is read out), a part of the day is its ☀️ or 🌙, „Jetzt“ is a 👇, an Erst – Dann pair is card ➜ card.
   Only what grown-ups need stays written: the heading and the week's day names. The cards are square, with little room

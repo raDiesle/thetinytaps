@@ -78,6 +78,36 @@ export function MarkPic({ mark }: { mark: CatalogMark }) {
 }
 
 /**
+ * An hour of a Countdown in hours: a clock face whose short hand points at that hour, the long one at twelve – no
+ * digits, the child sees the clocks get fewer, a grown-up can read the hour. `lines` draws it white to colour in.
+ */
+export function HourPic({ hour, lines = false }: { hour: number; lines?: boolean }) {
+  const angle = ((hour % 12) / 12) * 2 * Math.PI;
+  const ink = "#4e342e";
+  return (
+    <svg className="rw-pic rw-hour-pic" viewBox="0 0 40 40" aria-hidden>
+      <circle cx={20} cy={20} r={17} fill={lines ? "#fff" : "#fff8e1"} stroke={ink} strokeWidth={2.4} />
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * 2 * Math.PI;
+        const r = i % 3 ? 14 : 12.6;
+        return (
+          <path
+            key={i}
+            d={`M${20 + r * Math.sin(a)} ${20 - r * Math.cos(a)}L${20 + 15.2 * Math.sin(a)} ${20 - 15.2 * Math.cos(a)}`}
+            stroke={ink}
+            strokeWidth={i % 3 ? 1.2 : 2}
+            strokeLinecap="round"
+          />
+        );
+      })}
+      <path d="M20 20V7.5" stroke={ink} strokeWidth={1.8} strokeLinecap="round" />
+      <path d={`M20 20L${20 + 8.5 * Math.sin(angle)} ${20 - 8.5 * Math.cos(angle)}`} stroke={lines ? ink : "#c62828"} strokeWidth={3.2} strokeLinecap="round" />
+      <circle cx={20} cy={20} r={1.9} fill={ink} />
+    </svg>
+  );
+}
+
+/**
  * A Countdown's night (`NIGHT_LOOKS`): the fox child's is the Tagesplan's „Schlafen“, the others `nacht-<id>`; `lines`
  * its twin to colour in. Its emoji until the picture is made.
  */

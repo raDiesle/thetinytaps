@@ -1801,6 +1801,134 @@
   box-shadow: none;
 }
 
+/* A Countdown in a month: the month's name, then a calendar of its weeks up to the big day, Monday first. Each day of
+   the waiting is a field of its own with its number for the grown-up and the star field the child fills that morning;
+   the big day is golden and holds its picture. */
+.pl-cd-month {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1cqmin;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.pl-cd-month-name {
+  font-weight: 800;
+  font-size: 4.2cqmin;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.pl-cd-cal {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.9cqmin;
+  min-height: 0;
+  padding: 1.2cqmin;
+  border-radius: 3cqmin;
+  background: color-mix(in srgb, var(--rw-main) 30%, #fff);
+}
+
+.rw-on-paper .pl-cd-cal {
+  background: none;
+}
+
+.pl-cd-cal-head {
+  font-size: 3cqmin;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pl-cd-day {
+  container-type: size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.6cqmin;
+  border: 1px dashed color-mix(in srgb, var(--rw-ink) 30%, transparent);
+  border-radius: 1.4cqmin;
+  color: color-mix(in srgb, var(--rw-ink) 45%, transparent);
+}
+
+.pl-cd-day.in {
+  border: max(1px, 0.35cqmin) solid var(--rw-ink);
+  background: #fff;
+  color: var(--rw-ink);
+}
+
+.pl-cd-day.rw-weekend:not(.in) {
+  background: color-mix(in srgb, var(--rw-weekend, #ffe0b2) 45%, transparent);
+}
+
+.pl-cd-num {
+  align-self: flex-start;
+  font-weight: 700;
+  margin: 5cqh 0 0 6cqw;
+  font-size: min(24cqh, 20cqw);
+  line-height: 1;
+}
+
+.pl-cd-day .pl-stars {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+.pl-cd-day.pl-cd-big {
+  background: color-mix(in srgb, var(--rw-main) 35%, #fff);
+  box-shadow: 0 0 0 max(3px, 0.9cqmin) #ffd43b;
+}
+
+.rw-on-paper .pl-cd-day.pl-cd-big {
+  box-shadow: none;
+}
+
+.pl-cd-big-pic {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  font-size: min(50cqh, 60cqw);
+  line-height: 1;
+}
+
+.pl-cd-day.pl-cd-big .pl-stars {
+  flex: none;
+  height: 30cqh;
+}
+
+.pl-cd-day .pl-night-hand {
+  top: -18cqh;
+  right: -6cqw;
+  font-size: min(50cqh, 50cqw);
+}
+
+/* The morning waiting for its tap glows like a night's card does. */
+.pl-cd-day.pl-night.now {
+  z-index: 1;
+  background: color-mix(in srgb, var(--rw-main) 35%, #fff);
+  box-shadow: 0 0 0 max(3px, 0.8cqmin) var(--rw-main);
+}
+
+.pl-cd-day.pl-add {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--rw-ink);
+  cursor: pointer;
+}
+
+.pl-cd-day.twinkle .pl-stars {
+  animation: pl-night-count 0.55s ease-out;
+}
+
 /* A ritual's card (RitualCard.tsx, H-58): picture and name, then the words for the grown-up. Sized in em, so the screen's
    window and the printed page each give it their own font size. */
 .pl-ritual {
