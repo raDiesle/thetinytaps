@@ -132,6 +132,24 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   nothing over the song, which sings everything. `timeline.test.ts` checks every language's chapters, lines, seams and
   plops. A new take of a song brings new times: align its clip again, write its lines into its `sung-<language>.json`
   and its length (ffprobe) into `SONG_SECONDS` – the test fails while „Geschafft!“ and the measured end disagree.
+- **The ten-minute Tidy-Up Song** (user request, 4 December 2026), at `/management/video-aufraeumlied-10/`, one per app
+  language, is the same video along that language's ten-minute song (`tidyVideo(language, 10)`, `TidyVideo.minutes`;
+  file lengths in `SONG_SECONDS_10`): the intro's book with „Aufräumlied – 10 Minuten“ (`INTRO_VIDEOS`'
+  `aufraeumlied-10`), whose first page is the crane's very first frame, then **Tidy Up's toy crane** (`TidyScene` of
+  `src/games/timer/tidy.tsx`, `RoomPart minutes={10}`) lifting all twenty painted toys off the rug into the box, its
+  run as long as the song to „Geschafft!“ (`tidyTimes(done, MAX_TOYS)`: a toy about every 30 s, the last landing as
+  it is sung) – the run's keyframes are written for that length, so `RoomPart` holds them like the room's –, then the
+  pin board. `bun run video aufraeumlied-10 --sprache <language>` writes `aufraeumlied-10-<language>.mp4`, its `.srt`
+  (from `sung/sung-10-<language>.json`) and `.youtube.txt` (`YOUTUBE_VIDEOS["aufraeumlied-10"]`; chapters: the start,
+  one per block named by the minutes left alone – „noch 10 Minuten“ … „noch 1 Minute“, `more` and `left` in
+  `CHAPTER_WORDS`, since the crane fills one box and the five's places say nothing there –, the count, the pin board).
+  Its sound is the Timer's crane's: the song at its loudness and the Timer's own `playClonk` laid on the time line
+  (`soundsAt`) as each toy lands, by the same numbers as the picture, spaced like the Timer's pieces. Its thumbnail
+  (`thumbnailMs`) is the crane lifting its sixth toy (`THUMBNAIL_TOY`) off the rug, the title's band hung below its beam
+  (`.vt-thumb-10`): carried to the box, the claw hangs up by the beam, and the band over it hid all but its fingers.
+  Its sound is 156 MB of base64: `tools/video.ts` fetches a video's sound from the page in pieces (`SOUND_PIECE`), since
+  an answer that big never arrived over the DevTools socket and the render waited in vain. A change to `tidy.tsx`
+  shows in it: render a few frames (`--shots`) after one. `timeline.test.ts` checks both lengths in every language.
 - `zaehne/`: the Brush Your Teeth Song videos (Y-06, Y-32, Y-37; user request, 4 December 2026), at
   `/management/video-zaehne/`, **one per app language**, each along that language's sung song (`teethVideo` throws where
   it is missing): the intro's book with „Zahnputzlied“'s `INTRO_VIDEOS` title, whose first page is the routine's very
