@@ -253,7 +253,13 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   change „…“ to „…“.“ – no `duration`, `instrumental` or `vocal_gender` beside it, or Suno makes the whole song again.
 - **Check a take for free before anyone listens**: `audio-analysis` (beats, BPM, key, sections) and
   `audio-lyrics-alignment` (the time of every sung word) tell whether the tempo held and every line was sung; drop a
-  take that fails. Whether they can replace our own measuring (`bun run song`, Whisper) is H-161 – until compared,
+  take that fails. The alignment only times the words it is given, so it never sees a word sung wrong: the Russian ten
+  minutes sang «семь» for «шесть» in one chorus and the alignment placed «шесть» there all the same (4 December 2026).
+  So ask `audio-listen` for the words that change from block to block (the minute, the verse's first line) on every
+  extension and on the joined song. One wrong line in a finished song is sung again by Replace Section (`audio-create`
+  with the song in `reference_audio_ids` and the change in `description`, v6, no Max Mode, which the API refuses
+  there): it kept the rest and its times within half a second, but an edited take has no alignment, so its times come
+  from the clips it was joined from. Whether they can replace our own measuring (`bun run song`, Whisper) is H-161 – until compared,
   measure the downloaded file as below.
 - **The user listens in the browser** (suno.com, the library – free); `audio-download` spends one of the month's
   download credits for a song's first download. It answers `requires_credit` first: ask the user, then call again
