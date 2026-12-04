@@ -4,12 +4,11 @@ import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/l
 import { useFigure } from "@/lib/common";
 import { tapState } from "@/lib/tapTargets";
 import { AUTO_TITLES, cellKey, isTemplateTitle, type LinkedDays, weekday } from "./board";
-import { useRewardLabel } from "./BoardSheet";
 import {
   dayNamesIn,
   isWeekend,
-  EXAMPLE_REWARD,
   frameClass,
+  prizeClass,
   MARK_BY_ID,
   MARKS,
   type NightLook,
@@ -22,11 +21,12 @@ import {
   THEMES,
 } from "./catalog";
 import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
-import { ItemPic, MarkPic, NightPic, SheetStrip } from "./pictures";
+import { ItemPic, MarkPic, NightPic, PartyPic, SheetStrip } from "./pictures";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
-import { ADD_REWARD, GhostNote, NOT_PRINTED_TIP, PlusSign, RewardActions, SheetAction } from "./SheetAction";
+import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
+import { CHANGE_REWARD, NO_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
 import {
   bigDayCome,
   bigDayStep,
@@ -85,6 +85,39 @@ export type StepState = "done" | "now" | "later";
 export interface PlanLook {
   print: boolean;
   color: boolean;
+  /**
+   * On paper only: empty rings under every card of a Jetzt – Dann, so many each, for a sticker or a pen stroke when the
+   * step is done – chosen in the print wizard (`planFields`), never while the plan is made (not WYSIWYG, user request, 4
+   * December 2026). The arrow is then left out: the rings show what is done.
+   */
+  fields?: number;
+}
+
+/** The rings to stick or tick per card in one row; more go into a second row, so each stays big enough for a sticker. */
+const TICK_ROW = 4;
+
+/** The rows of a card's rings to stick or tick: one up to `TICK_ROW`, else two. */
+export const tickRows = (count: number): number => (count > TICK_ROW ? 2 : 1);
+
+/**
+ * A printed card's rings for stickers or a pen (`PlanLook.fields`): the Belohnungstafel's big empty rings, in one row or
+ * two – no star or number in them, the child fills one each day the step is done.
+ */
+function TickFields({ count }: { count: number }) {
+  const rows = tickRows(count);
+  return (
+    <span
+      className={`pl-stars pl-ticks${rows > 1 ? " two" : ""}`}
+      style={{ gridTemplateColumns: `repeat(${Math.ceil(count / rows)}, minmax(0, 1fr))` }}
+      aria-hidden
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} className="pl-star rw-field">
+          <span className="rw-ring" />
+        </span>
+      ))}
+    </span>
+  );
 }
 
 export const PLAN_SCREEN: PlanLook = { print: false, color: true };
@@ -140,6 +173,9 @@ const ROW_GAIN = 1.15;
 /** Width / height of a card with star fields: taller than wide, the picture on top and the big fields below it. */
 const STAR_CARD = 0.8;
 
+/** Width / height of a printed card with two rows of rings to stick or tick (`TickFields`). */
+const TICK_CARD_TWO = 0.68;
+
 /**
  * A plan as one picture, the same on screen, on paper and while it is made or changed: the heading (no date – the
  * switch above says the day), and the cards in the plan's view: Jetzt – Dann (every step in its order, the day's parts
@@ -162,6 +198,7 @@ export function PlanSheet({
   fresh,
   edit = false,
   onTitle,
+  onRewardWords,
 }: {
   plan: Plan;
   /** Ticks shown: real ones and examples. */
@@ -180,6 +217,8 @@ export function PlanSheet({
   edit?: boolean;
   /** While it is made: the heading is typed right where it stands (the child's name makes it where it is empty). */
   onTitle?: (title: string) => void;
+  /** While it is made: the reward's own words typed right on the sheet (`RewardWords`). */
+  onRewardWords?: (label: string | undefined) => void;
 }) {
   const { speechLang } = useAppLanguage();
   const planTitle = usePlanTitle();
@@ -231,9 +270,9 @@ export function PlanSheet({
         ) : (
           <DaySteps {...props} aspect={aspect} />
         )}
-        {/* No reward by default, and none on paper (user feedback, November 2026); while it is made an example stands
-            in its place, pale and marked „wird nicht gedruckt“ (user request, 1 December 2026). */}
-        {props.counts && plan.view !== "countdown" && (plan.reward || editing) && <PlanGoal {...props} />}
+        {/* The reward is always there where the cards count stars, on paper too: „Ohne Belohnung“ shows Tapsi jumping in
+            confetti (user request, 4 December 2026, replacing „none on paper“). */}
+        {props.counts && plan.view !== "countdown" && <PlanGoal {...props} onWords={onRewardWords} />}
       </div>
     </div>
   );
@@ -306,9 +345,11 @@ function StepCard({
   const label = useStepLabel()(step);
   const key = cellKey(day, step.id);
   const stars = starsOf(step);
+  // Rings on paper for stickers or a pen (`PlanLook.fields`): the card is laid out like one that counts stars.
+  const fields = look.print ? (look.fields ?? 0) : 0;
   return (
     <div
-      className={`pl-card ${state}${small ? " small" : ""}${stars || counts || edit ? " has-stars" : ""}${fresh === key ? " fresh" : ""}`}
+      className={`pl-card ${state}${small ? " small" : ""}${stars || counts || fields ? " has-stars" : ""}${fresh === key ? " fresh" : ""}`}
       data-step={look.print ? undefined : key}
       data-state={look.print ? undefined : state}
       data-tap={look.print ? undefined : tapState({ goal: state === "now", done: state === "done" })}
@@ -323,10 +364,13 @@ function StepCard({
       <span className="pl-emoji pl-card-pic">
         <CardPicture item={step} lines={look.print && !look.color} edit={edit} />
       </span>
-      {edit && !stars ? (
-        // No circle yet: a pale one where the first would stand, its ＋ inside and its words beside it (user feedback, 1
-        // December 2026: a lone ＋ said nothing). On a plain plan's card the first one turns the plan into one that counts.
-        <span className={`pl-stars pl-stars-edit pl-stars-add${counts ? "" : " plain"}`}>
+      {fields > 0 ? (
+        <TickFields count={fields} />
+      ) : edit && counts && !stars ? (
+        // No circle yet on a Belohnungstafel's card: a pale one where the first would stand, its ＋ inside and its words
+        // beside it (user feedback, 1 December 2026: a lone ＋ said nothing). A Zeitplan's card has none (user request, 4
+        // December 2026): stars make a Belohnungstafel, chosen with the kind's tab; the paper's rings come in the print wizard.
+        <span className="pl-stars pl-stars-edit pl-stars-add">
           <StarAdd cell={key} />
         </span>
       ) : (
@@ -524,31 +568,30 @@ const DELETE_ASK: Localized = {
 
 /**
  * The reward at the end of a plan that counts stars: its picture and its name – no count of stars under it (user
- * feedback, November 2026: on paper it is in the way, and the fields show the stars anyway). While the plan is made it
- * is a tap to change it; where it has none an example stands there, pale and marked „wird nicht gedruckt“
- * (`GhostNote`, user request, 1 December 2026) – on paper nothing.
+ * feedback, November 2026: on paper it is in the way, and the fields show the stars anyway) – in its look of „Stil“
+ * (`REWARD_FRAMES`), so it is plainly not one of the cards. „Ohne Belohnung“ is Tapsi jumping in confetti, printed like
+ * any reward (user request, 4 December 2026). While the plan is made it is a tap to change it, its words typed on it.
  */
-function PlanGoal({ plan, ticks, linked, day, look, edit }: StepsProps) {
+function PlanGoal({ plan, ticks, linked, day, look, edit: making, onWords }: StepsProps & { onWords?: (label: string | undefined) => void }) {
   const t = useT();
-  const rewardLabel = useRewardLabel();
+  // Never a tap or a box for words on paper.
+  const edit = making && !look.print;
   const { count, goal } = planProgress(plan, ticks, linked, day);
-  // Without a reward, while it is made: the example in its place (`EXAMPLE_REWARD`), pale, never on paper.
-  const ghost = !plan.reward;
-  const reward = plan.reward ?? (edit ? EXAMPLE_REWARD : null);
-  if (!reward) return null;
-  const label = rewardLabel(reward);
+  const reward = plan.reward ?? null;
+  const lines = look.print && !look.color;
   return (
     <div
-      className={`pl-goal${!look.print && count >= goal && !ghost ? " reached" : ""}${ghost ? " rw-ghost" : ""}`}
+      className={`pl-goal${prizeClass(plan.rewardFrame)}${!look.print && count >= goal ? " reached" : ""}`}
       data-edit={edit ? "reward" : undefined}
-      title={ghost ? `${t(ADD_REWARD)} – ${t(NOT_PRINTED_TIP)}` : label}
+      title={edit ? t(CHANGE_REWARD) : reward ? undefined : t(NO_REWARD)}
     >
       {edit && <RewardActions />}
-      {ghost && <GhostNote />}
+      <PrizeDeco frame={plan.rewardFrame} />
       <span className="pl-goal-pic" aria-hidden>
-        <ItemPic item={reward} kind="reward" lines={look.print && !look.color} />
+        <PrizeBack frame={plan.rewardFrame} />
+        {reward ? <ItemPic item={reward} kind="reward" lines={lines} /> : <PartyPic lines={lines} />}
       </span>
-      <span className="pl-goal-label">{label}</span>
+      {reward && <RewardWords reward={reward} className="pl-goal-label" editing={edit} onWords={onWords} />}
     </div>
   );
 }
@@ -859,10 +902,12 @@ function DaySteps(props: StepsProps & { aspect: number }) {
       insert={edit && steps.length < stepLimit(steps) ? { axis: "row", first: step === line[0] } : undefined}
     />
   );
-  // Cards with star fields stand taller than wide, so the fields under the picture are big (`STAR_CARD`).
-  const cardAspect = counts ? STAR_CARD : 1;
+  // Cards with star fields stand taller than wide, so the fields under the picture are big (`STAR_CARD`); so do printed
+  // cards with rings to stick or tick, taller still with two rows of them.
+  const fields = look.print ? (look.fields ?? 0) : 0;
+  const cardAspect = fields ? (tickRows(fields) > 1 ? TICK_CARD_TWO : STAR_CARD) : counts ? STAR_CARD : 1;
   return (
-    <div className={`pl-dayview${field ? "" : " pl-marked"}${counts ? " pl-counts" : ""}`}>
+    <div className={`pl-dayview${field ? "" : " pl-marked"}${counts || fields ? " pl-counts" : ""}${fields && tickRows(fields) > 1 ? " pl-ticks-two" : ""}`}>
       {steps.length === 0 &&
         (edit ? (
           <ol className="pl-steps pl-line">
@@ -884,8 +929,12 @@ function DaySteps(props: StepsProps & { aspect: number }) {
           {lines.length > 0 && (
             <div className="pl-then">
               {lines.map(({ part, steps: row }) => {
-                // Several parts (morning, evening): each a line of cards as tall as its row, from the left, on its own tint.
-                const { cols, rows } = planLayout(Math.max(1, row.length), (aspect * (box ? 1.5 : 1.12) * width) / cardAspect);
+                // Several parts (morning, evening): each a line of cards as tall as its row, on its own tint, spread over
+                // its width – or, where its cards come out clearly bigger so (a long part on an upright sheet), in two rows
+                // of its own (user request, 4 December 2026: never the right of the sheet left empty).
+                const share = lines.length > 1 ? lines.length : 1;
+                const { cols, rows } = planLayout(Math.max(1, row.length), (aspect * (box ? 1.5 : 1.12) * width * share) / cardAspect);
+                const inLine = lines.length > 1 && rows === 1;
                 return (
                   <div
                     key={part ?? "day"}
@@ -893,11 +942,9 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                   >
                     {part && signs && <PartName plan={plan} part={part} lines={look.print && !look.color} edit={edit} />}
                     <ol
-                      className={`pl-steps${lines.length > 1 ? " pl-line" : ""}`}
+                      className={`pl-steps${inLine ? " pl-line" : ""}`}
                       style={
-                        lines.length > 1
-                          ? undefined
-                          : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
+                        inLine ? undefined : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
                       }
                     >
                       {row.map((step) => (

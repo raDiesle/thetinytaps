@@ -155,20 +155,26 @@ taken out (user request, November 2026). The pictures:
   English (`tidySong`, filtered in `TimerGame`), never a German song under another language's menus; the dev server
   shows both already (user request, 3 December 2026: the five German minutes, the YouTube video's timer, in the menu).
   The five minutes are sung in every app language (3 December 2026; Russian built block by block with Suno's Extend,
-  `musik/README.md`); the ten minutes in none yet. The room draws no stand-ins any more:
+  `musik/README.md`); the ten minutes in all seven app languages (4 December 2026, each in pieces with Extend, `musik/README.md`; Chinese, Arabic and Russian with the whole chorus sung twice a block, `chorusAgain`). The room draws no stand-ins any more:
   a part is a painted cut-out or nothing, so a remade one keeps its file name, and a new place, toy or cover gets its
   picture with it. Painted parts lie at the bottom of their box (`object-position: 50% 100%`), the lid squashed to a
   plank's height (`object-fit: fill`, hinged at the box's back rim). „Weiter“ after it goes to the first picture of the round (`NEXT_ROUND`), never into a song.
   `tidyPainted.ts` and `tidySongFiles.ts` hold only the globs, so `content.ts` (which the trophy room's names load) stays
   free of the picture's and the song's code – keep it so.
 - „Tidy Up“ 🧸 (`tidy.tsx`, H-118, user request, 21 November 2026: a timer for tidying up, best at five minutes): toys
-  lie on the rug of a children's room (`TOY_PLACES`, two rows, block, ball, car, duck, ring pyramid, drum, book and
-  spinning top, `TOY_KINDS`), the open toy box stands at the right, and a red and yellow toy gantry crane spans the
-  picture above them (`BEAM`, `POSTS`). One toy after the other its trolley drives over a toy, the rope grows, the claw
+  lie on the rug of the Tidy-Up Song's painted children's room (`zimmer`, `TOY_PLACES`, three rows, each half a toy
+  aside from the one behind), the painted toy box stands at the right, its front a window over the heap, and a red and
+  yellow toy gantry crane spans the picture above them (`BEAM`, `POSTS`: braced posts on wheeled feet, a beam with bolt
+  holes and red corner plates, an orange trolley, a yellow pulley block and steel fingers with rubber pads). **Every toy
+  is a different one** (user request, 4 December 2026: the old drawn toys came twice each): the twenty painted toys of
+  the Tidy-Up Song (`TOY_PICTURES`, from `tidyPainted.ts`, one of each – `timer.test.ts` checks), never a drawn toy or
+  one twice. One toy after the other its trolley drives over a toy, the rope grows, the claw
   opens, goes down, grips, lifts it, carries it over the box and opens, and the toy falls straight down onto its own
   place in the heap (`heapSlot`, `HEAP_ROWS`, smaller there, `HEAP_SCALE`), its top showing over the rim, with a clonk
-  (spaced) – nearest the box first, so the empty floor grows from the box outwards (`tidyToys`). All fifteen toys
-  at any length, one every 20 seconds at five minutes (`MAX_TOYS`), each toy's turn the same
+  (spaced) – nearest the box first, so the empty floor grows from the box outwards (`tidyToys`). A toy lifted rises
+  over the others (`tm-tidy-z-*`, its z-index stepping up as it leaves; the toys share one isolated layer) and leaves
+  its soft shadow on the rug. All twenty toys at any length, one every 15 seconds at five minutes and every 30 at ten
+  (`MAX_TOYS`), each toy's turn the same
   share of the time and the last landing as it is up (`tidyTimes`, `CYCLE`). Trolley, rope, claw, its two fingers and
   each toy move on keyframes written for the run from that one plan (`TidyKeyframes`), so they stay in step; the claw
   sways a little every second. A tap makes the motor whirr and lights the toys still on the floor. Its name and lines
@@ -397,8 +403,9 @@ and the shared `Layer`, `Draw`, `LeftGlow`), `timer.css`, `content.ts`
   played under any picture (H-134, rejected: „allgemeine Timer-Lieder für Kinder sind Quatsch“). A video of a timer is
   named by its task and length too („5 Minute Clean Up Timer“), the way parents search (study `youtube-timer-themen`).
   The Tidy-Up Song's five German minutes are the first whole video (`src/video/aufraeumlied/`, `bun run video
-  aufraeumlied`): a change to `TidyRoomScene`, the bar or the song's files shows in it too, so render a few frames
-  there (`--shots`) after changing them.
+  aufraeumlied`), and Tidy Up's crane along the ten-minute song the second (`bun run video aufraeumlied-10`): a change
+  to `TidyRoomScene`, `TidyScene`, the bar or the song's files shows in them too, so render a few frames there
+  (`--shots`) after changing them.
 - The row of lengths stays one line on a phone on its side (844×390), with the own time's slip too: when it wraps, the
   last row of cards falls off the screen. A new length means narrower slips (`.tm-lengths`), never a second line.
 - **Progress is seen every second** (user feedback, November 2026): every picture moves a step a second that a child

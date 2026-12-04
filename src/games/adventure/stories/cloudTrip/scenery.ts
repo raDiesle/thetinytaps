@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { makeBush, mat, mergeParts, seeded, solid } from "../../three/props";
+import { live, makeBush, mat, mergeParts, seeded, solid } from "../../three/props";
 import { ARC, arcAngle, arcRadius } from "../../three/clips";
 import { groundHeight, PUFF_RADIUS, RAINBOW_COLORS, SUN_RADIUS, TAU, WOLLE_REST, WOLLE_TOP } from "./layout";
 
@@ -146,7 +146,7 @@ export function makeBucket(height: number, radius: number) {
   handle.position.y = height;
   handle.rotation.y = 0.5;
   group.add(handle);
-  const paint = solid(new THREE.CircleGeometry(radius * 0.97, 28), mat("#ff4d4d", 0.3), false);
+  const paint = solid(new THREE.CircleGeometry(radius * 0.97, 28), live(mat("#ff4d4d", 0.3)), false);
   paint.rotation.x = -Math.PI / 2;
   paint.position.y = height - radius * 0.25;
   group.add(paint);
@@ -177,7 +177,7 @@ export function makeBrush() {
   group.add(ferrule);
   const bristles = new THREE.CylinderGeometry(0.023, 0.016, bristleLength, 12);
   bristles.translate(0, -(BRUSH_REACH - bristleLength / 2), 0);
-  const tip = solid(bristles, mat("#ff4d4d", 0.6), false);
+  const tip = solid(bristles, live(mat("#ff4d4d", 0.6)), false);
   group.add(tip);
   return { group: mergeParts(group, [tip]), tip: tip as THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial> };
 }
@@ -202,7 +202,7 @@ export function makeStar() {
  */
 export function makeSun() {
   const group = new THREE.Group();
-  const yellow = new THREE.MeshBasicMaterial({ color: "#ffd84a", fog: false });
+  const yellow = live(new THREE.MeshBasicMaterial({ color: "#ffd84a", fog: false }));
   group.add(new THREE.Mesh(new THREE.SphereGeometry(SUN_RADIUS, 32, 24), yellow));
   const ink = new THREE.MeshBasicMaterial({ color: "#7a4a12", fog: false });
   const face = new THREE.Group();

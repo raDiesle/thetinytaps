@@ -328,16 +328,6 @@ export const REWARDS: CatalogReward[] = [
 /** The reward a new Belohnungstafel starts with, chosen and printed (user request, 2 December 2026: „ein Eis“). */
 export const DEFAULT_REWARD = "eis";
 
-/**
- * The reward a chart without one shows as its placeholder while it is made (user request, 1 December 2026): the
- * Belohnungstafel's own first reward, the ice cream, pale and marked with the struck printer – never saved on the chart
- * and never on paper.
- */
-export const EXAMPLE_REWARD: { emoji: string; catalog: string } = {
-  emoji: REWARDS.find((reward) => reward.id === DEFAULT_REWARD)?.emoji ?? REWARDS[0].emoji,
-  catalog: DEFAULT_REWARD,
-};
-
 /** What fills a field: an emoji on screen and on colour prints, an outline to colour in where there is one. */
 export interface CatalogMark {
   id: string;
@@ -493,6 +483,40 @@ export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirs
   { id: "autumn", emoji: "🍂", drawn: true, label: { en: "Autumn", de: "Herbst", zh: "秋天", hi: "पतझड़", es: "Otoño", ar: "الخريف", ru: "Осень" } },
   { id: "advent", emoji: "🎄", drawn: true, label: { en: "Advent", de: "Advent", zh: "圣诞季", hi: "क्रिसमस", es: "Adviento", ar: "الميلاد", ru: "Рождество" } },
 ];
+
+/**
+ * How the reward's field is set apart from the cards (user request, 4 December 2026: it should be plain which field is
+ * the reward and which are the tasks for it): a gift with a bow, a gold frame with stars, a rosette or rays round its
+ * picture, or the cards' own look. A choice of „Stil“ beside the sheet's frame, drawn alike on screen, A4 and poster
+ * (`prizeClass`, `.rw-prize-<id>`). The first is the default, saved as none.
+ */
+export type RewardFrame = "gift" | "gold" | "rosette" | "rays" | "card";
+
+/** The reward's looks in the order „Stil“ offers them. */
+export const REWARD_FRAMES: { id: RewardFrame; label: EnglishFirst }[] = [
+  {
+    id: "gift",
+    label: {
+      en: "Gift with a bow",
+      de: "Geschenk mit Schleife",
+      zh: "带蝴蝶结的礼物",
+      hi: "रिबन वाला तोहफ़ा",
+      es: "Regalo con lazo",
+      ar: "هدية بشريطة",
+      ru: "Подарок с бантом",
+    },
+  },
+  { id: "gold", label: { en: "Gold frame", de: "Goldrahmen", zh: "金色边框", hi: "सुनहरा फ़्रेम", es: "Marco dorado", ar: "إطار ذهبي", ru: "Золотая рамка" } },
+  { id: "rosette", label: { en: "Rosette", de: "Rosette", zh: "奖章花结", hi: "रोज़ेट", es: "Escarapela", ar: "وسام", ru: "Розетка" } },
+  { id: "rays", label: { en: "Sun rays", de: "Strahlen", zh: "光芒", hi: "किरणें", es: "Rayos", ar: "أشعة", ru: "Лучи" } },
+  {
+    id: "card",
+    label: { en: "Like the cards", de: "Wie die Karten", zh: "和卡片一样", hi: "कार्डों जैसा", es: "Como las tarjetas", ar: "مثل البطاقات", ru: "Как карточки" },
+  },
+];
+
+/** The class of the reward's look on the sheet: ` rw-prize rw-prize-<id>`, the gift where none is saved. */
+export const prizeClass = (frame: RewardFrame | undefined): string => ` rw-prize rw-prize-${frame ?? REWARD_FRAMES[0].id}`;
 
 /** The class of a sheet's frame: nothing for the default line, so older charts and prints stay as they were. */
 export const frameClass = (frame: SheetFrame | undefined): string => (frame && frame !== "line" ? ` rw-frame-${frame}` : "");

@@ -57,7 +57,7 @@ test("the progress bar marks eating, getting the brush, roaring, brushing, spitt
 // clock and the song were further on, and pausing there left the sky and the brows running (user feedback, November 2026).
 
 test("a jump moves the story's and the sink's animations to where the clock is", () => {
-  expect(play).toMatch(/getAnimations\(\{ subtree: true \}\)[^\n]*animation\.currentTime = into/);
+  expect(play).toMatch(/getAnimations\(\{ subtree: true \}\)[^\n]*animation\.currentTime = elapsed - partStart/);
   expect(play).toContain("setJumps((n) => n + 1)");
 });
 

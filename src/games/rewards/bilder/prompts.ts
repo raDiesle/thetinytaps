@@ -225,6 +225,19 @@ const lineArt = (picture: PicturePrompt): PicturePrompt => ({
   ref: [picture.file],
 });
 
+/**
+ * Tapsi jumping for joy in confetti: the party when a goal is reached, and the reward's picture of a chart „Ohne
+ * Belohnung“, printed like any reward (user request, 4 December 2026).
+ */
+const FEST_PROMPT: PicturePrompt = {
+  id: "fest",
+  file: `${DIR}/fest.webp`,
+  use: "Das große Fest, wenn das Ziel erreicht ist, und das Bild im Belohnungsfeld „Ohne Belohnung“",
+  prompt: `${REF_ONLY}${STYLE} ${TAPSI}, jumps for joy with both arms up, mouth wide open laughing, colourful confetti and small golden stars falling all around. Tapsi is the only character.`,
+  options: "--transparent --size 768",
+  ref: [TAPSI_REF],
+};
+
 /** The prompts with the URL of each picture already in bilder/. */
 const withPictures = (set: PicturePromptSet): PicturePromptSet => ({
   ...set,
@@ -275,14 +288,7 @@ export const REWARDS_PICTURE_PROMPTS: PicturePromptSet = withPictures({
     {
       title: "Tapsi feiert",
       prompts: [
-        {
-          id: "fest",
-          file: `${DIR}/fest.webp`,
-          use: "Das große Fest, wenn das Ziel erreicht ist (statt 🎉 ohne Belohnung)",
-          prompt: `${REF_ONLY}${STYLE} ${TAPSI}, jumps for joy with both arms up, mouth wide open laughing, colourful confetti and small golden stars falling all around. Tapsi is the only character.`,
-          options: "--transparent --size 768",
-          ref: [TAPSI_REF],
-        },
+        FEST_PROMPT,
         {
           id: "stern-halten",
           file: `${DIR}/stern-halten.webp`,
@@ -315,7 +321,7 @@ export const REWARDS_PICTURE_PROMPTS: PicturePromptSet = withPictures({
     {
       title: "Zum Ausmalen (Schwarz-weiß-Druck)",
       note: "Jedes Aufgaben-, Tagesplan- und Belohnungsbild noch einmal als Ausmalbild, mit dem farbigen als einziger Referenz – erst nachdem das farbige gelungen ist.",
-      prompts: [...TASK_PROMPTS, ...STEP_PROMPTS, ...RITUAL_PROMPTS, ...NIGHT_PROMPTS, ...REWARD_PROMPTS].map(lineArt),
+      prompts: [...TASK_PROMPTS, ...STEP_PROMPTS, ...RITUAL_PROMPTS, ...NIGHT_PROMPTS, ...REWARD_PROMPTS, FEST_PROMPT].map(lineArt),
     },
   ],
 });
@@ -451,6 +457,28 @@ export const EXAMPLE_PHOTO_QUEUE: QueuedPicture[] = (
     after:
       "Look at it on /belohnungstafel/ under „Bearbeiten“ on a chart without a photo, with „Wer spielt?“ on the boy and on the girl: the face must sit whole in the pale print top left, beside the struck printer in its corner.",
     date: "2026-12-01",
+  }))
+  // A made picture leaves the queue by itself.
+  .filter((p) => !picture(p.id));
+
+/**
+ * The line-art twin of Tapsi jumping for joy (`fest-linie`): since a chart „Ohne Belohnung“ prints Tapsi in confetti in
+ * its reward's field (user request, 4 December 2026), a black-and-white print to colour in needs it like every reward.
+ * Until it is made `PartyPic` greys the colour picture with the sheet.
+ */
+export const FEST_LINE_QUEUE: QueuedPicture[] = [lineArt(FEST_PROMPT)]
+  .map((p) => ({
+    id: p.id,
+    file: p.file,
+    use: `Belohnungstafel & Zeitplan: ${p.use} – im Belohnungsfeld „Ohne Belohnung“ auf dem Schwarz-weiß-Druck zum Ausmalen`,
+    prompt: p.prompt,
+    style: "",
+    aspect: "1:1",
+    size: "768",
+    ref: [`${DIR}/fest.webp`],
+    after:
+      "Flatten fest.webp onto white for the reference (its transparent parts may come out black). Then look at a chart „Ohne Belohnung“ under „Bearbeiten & Drucken“ → Drucken with „Schwarz-weiß zum Ausmalen“: the reward's field shows the outlines, not the greyed colour picture.",
+    date: "2026-12-04",
   }))
   // A made picture leaves the queue by itself.
   .filter((p) => !picture(p.id));

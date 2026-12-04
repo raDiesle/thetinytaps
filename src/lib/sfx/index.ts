@@ -17,6 +17,7 @@ export {
   recordingSeconds,
   setSfxVolume,
   softly,
+  soundsAt,
   unlockAudio,
 } from "./core";
 export * from "./animals";

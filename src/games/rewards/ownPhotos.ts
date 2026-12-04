@@ -16,16 +16,31 @@ export interface OwnPhoto {
 const signPhotos = (chart: WithSigns): OwnPhoto[] =>
   Object.values(chart.partSigns ?? {}).flatMap((sign) => (sign?.photo ? [{ key: sign.photo, card: sign.catalog }] : []));
 
+/** A reward's own photo, a board's, a plan's or a collecting way's. */
+const rewardPhotos = (reward: { photo?: string } | null | undefined): OwnPhoto[] => (reward?.photo ? [{ key: reward.photo }] : []);
+
+/** A reward with its photo swapped. */
+const rewardRenamed = <T extends { photo?: string }>(reward: T | null | undefined, rename: ReadonlyMap<string, string>): T | null | undefined =>
+  reward?.photo ? { ...reward, photo: renamed(rename, reward.photo) } : reward;
+
 /** Each key once, the first card naming it giving its catalogue card. */
 const once = (photos: OwnPhoto[]): OwnPhoto[] => photos.filter((p, i) => photos.findIndex((q) => q.key === p.key) === i);
 
-/** The own photos of a board's tasks and signs: everything the chart's frame applies to (never the child's photo). */
+/** The own photos of a board's tasks, rewards and signs: everything the chart's frame applies to (never the child's photo). */
 export const boardPhotos = (board: Board): OwnPhoto[] =>
-  once([...board.tasks.flatMap((task) => (task.photo ? [{ key: task.photo, card: task.catalog }] : [])), ...signPhotos(board)]);
+  once([
+    ...board.tasks.flatMap((task) => [...(task.photo ? [{ key: task.photo, card: task.catalog }] : []), ...rewardPhotos(task.reward)]),
+    ...rewardPhotos(board.reward),
+    ...signPhotos(board),
+  ]);
 
-/** The own photos of a plan's cards, every day's, and its signs. */
+/** The own photos of a plan's cards, every day's, its reward and its signs. */
 export const planPhotos = (plan: Plan): OwnPhoto[] =>
-  once([...plan.days.flatMap((steps) => steps.flatMap((step) => (step.photo ? [{ key: step.photo, card: step.catalog }] : []))), ...signPhotos(plan)]);
+  once([
+    ...plan.days.flatMap((steps) => steps.flatMap((step) => (step.photo ? [{ key: step.photo, card: step.catalog }] : []))),
+    ...rewardPhotos(plan.reward),
+    ...signPhotos(plan),
+  ]);
 
 /** A key swapped where the map names it, else kept. */
 const renamed = (rename: ReadonlyMap<string, string>, key: string) => rename.get(key) ?? key;
@@ -42,10 +57,27 @@ function signsRenamed<T extends WithSigns>(chart: T, rename: ReadonlyMap<string,
   return { ...chart, partSigns };
 }
 
-/** The board with its tasks' and signs' photos swapped by `rename` (old key → new key); every other photo kept. */
+/** The board with its tasks', rewards' and signs' photos swapped by `rename` (old key → new key); every other photo kept. */
 export const boardWithPhotos = (board: Board, rename: ReadonlyMap<string, string>): Board =>
-  signsRenamed({ ...board, tasks: board.tasks.map((task) => (task.photo ? { ...task, photo: renamed(rename, task.photo) } : task)) }, rename);
+  signsRenamed(
+    {
+      ...board,
+      reward: rewardRenamed(board.reward, rename) ?? null,
+      tasks: board.tasks.map((task) => {
+        const own = task.photo ? { ...task, photo: renamed(rename, task.photo) } : task;
+        return task.reward?.photo ? { ...own, reward: rewardRenamed(task.reward, rename) } : own;
+      }),
+    },
+    rename,
+  );
 
-/** The plan with its cards' and signs' photos swapped by `rename`, on every day alike. */
+/** The plan with its cards', reward's and signs' photos swapped by `rename`, on every day alike. */
 export const planWithPhotos = (plan: Plan, rename: ReadonlyMap<string, string>): Plan =>
-  signsRenamed({ ...plan, days: plan.days.map((steps) => steps.map((step) => (step.photo ? { ...step, photo: renamed(rename, step.photo) } : step))) }, rename);
+  signsRenamed(
+    {
+      ...plan,
+      reward: rewardRenamed(plan.reward, rename),
+      days: plan.days.map((steps) => steps.map((step) => (step.photo ? { ...step, photo: renamed(rename, step.photo) } : step))),
+    },
+    rename,
+  );

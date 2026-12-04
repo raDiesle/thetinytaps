@@ -23,7 +23,7 @@ import {
   wayCount,
 } from "./board";
 import { BoardSheet, type FieldState, SCREEN_LOOK, useRewardLabel } from "./BoardSheet";
-import { ItemPic, Pic, picture } from "./pictures";
+import { ItemPic, PartyPic } from "./pictures";
 
 /** How long „Stern zurück“ stays after a star, for a grown-up who tapped the wrong field. */
 const UNDO_MS = 8000;
@@ -271,7 +271,7 @@ export function BoardScreen({
       {party && (
         <button type="button" className="rw-party" onClick={() => setParty(null)}>
           <span className="rw-party-emoji" aria-hidden>
-            {party.reward ? <ItemPic item={party.reward} kind="reward" /> : <Pic src={picture("fest")} emoji="🎉" />}
+            {party.reward ? <ItemPic item={party.reward} kind="reward" /> : <PartyPic />}
           </span>
           <span className="rw-party-text">
             {party.reward

@@ -39,15 +39,17 @@ describe("the texts for YouTube (Y-18)", () => {
     }
   });
 
-  test("a video the tool renders has its own words (the Tidy-Up Song)", () => {
+  test("a video the tool renders has its own words (the Tidy-Up Song, the Brush Your Teeth Song)", () => {
     expect(YOUTUBE_VIDEOS.aufraeumlied.about).toBeDefined();
+    expect(YOUTUBE_VIDEOS["aufraeumlied-10"].about).toBeDefined();
+    expect(YOUTUBE_VIDEOS.zaehne.about).toBeDefined();
   });
 
   test("a video gets its title in its language where it has one, else the English one", () => {
-    expect(youtubeText("zaehne", "de").title).toBe(YOUTUBE_VIDEOS.zaehne.title.de);
-    expect(youtubeText("zaehne", "ru").title).toBe(YOUTUBE_VIDEOS.zaehne.title.en);
-    // The Tidy-Up Song is made in every app language (3 December 2026), so each video has its title in its language.
-    for (const language of APP_LANGUAGES)
-      expect(youtubeText("aufraeumlied", language).title).toBe((YOUTUBE_VIDEOS.aufraeumlied.title as Record<string, string>)[language]);
+    expect(youtubeText("toepfchen", "ru").title).toBe(YOUTUBE_VIDEOS.toepfchen.title.en);
+    // The Tidy-Up Song and the Brush Your Teeth Song are made in every app language (3 and 4 December 2026), so each
+    // of their videos has its title in its language.
+    for (const id of ["aufraeumlied", "aufraeumlied-10", "zaehne"] as const)
+      for (const language of APP_LANGUAGES) expect(youtubeText(id, language).title).toBe((YOUTUBE_VIDEOS[id].title as Record<string, string>)[language]);
   });
 });

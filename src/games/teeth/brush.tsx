@@ -1,6 +1,7 @@
-import { useRef, type CSSProperties } from "react";
+import { useContext, useRef, type CSSProperties } from "react";
 import type { Projector, Surface, ToothId, Vec3 } from "./jaw";
 import type { Motion } from "./steps";
+import { VideoClock } from "./videoClock";
 
 // The toothbrush as a few small 3D boxes (bristles, head, neck, grip), held
 // the way dentists teach it for each side of the teeth, so it turns and
@@ -167,17 +168,22 @@ const TUFTS: Box[] = TUFT_ROWS.flatMap((u, row) =>
   ].map((w): Box => ({ u, w: w as [number, number], b: [-11, row === 0 ? 0 : -1.5 - (row % 2)], fills: row % 2 ? SKY : WHITE, line: 1.5 })),
 );
 
+/** Where the handle ends, in brush units from the head's middle: a real child's brush is about 15 cm long with a 2 cm head. */
+export const HANDLE_END = 300;
+
 /** The brush's parts, all apart from each other along one of its axes, so `drawOrder` can stack them. */
 export const BOXES: Box[] = [
   ...TUFTS,
   // Head, with a rounded-off tip.
   { u: [-21, 22], w: [-HALF_HEAD, HALF_HEAD], b: [-17, -11], fills: BLUE },
   { u: [-25, -21], w: [-4.5, 4.5], b: [-16.5, -11.5], fills: BLUE },
-  // A thin neck, then the handle: blue, a soft green grip for the thumb, a blue end.
-  { u: [22, 60], w: [-2.5, 2.5], b: [-16, -11], fills: BLUE },
-  { u: [60, 84], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
-  { u: [84, 118], w: [-5.5, 5.5], b: [-19, -9], fills: GRIP },
-  { u: [118, 142], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
+  // A thin neck, then the handle: blue, a soft green grip for the thumb, a blue end. As long as a real child's brush
+  // (`HANDLE_END`): about seven heads in all, never wider than before (user request, December 2026: the short handle,
+  // under three heads long, looked like a toy rather than a real brush).
+  { u: [22, 80], w: [-2.5, 2.5], b: [-16, -11], fills: BLUE },
+  { u: [80, 115], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
+  { u: [115, 215], w: [-5.5, 5.5], b: [-19, -9], fills: GRIP },
+  { u: [215, HANDLE_END], w: [-4.5, 4.5], b: [-17.5, -10.5], fills: BLUE },
 ];
 
 /**
@@ -355,11 +361,13 @@ export function Brush({
 }) {
   const target = poseFor(anchor, surface, tooth);
   const current = useRef<{ pose: Pose; at: number } | null>(null);
-  const since = useRef(performance.now());
+  // A video's clock where it plays (`VideoClock`), so its frame depends on its second alone.
+  const clock = useContext(VideoClock);
+  const since = useRef(clock ?? performance.now());
 
   // Turn to the new hold smoothly when the step changes (the head turns then, drawing every frame).
   // On the wall clock, so it still arrives when animation frames stop (paused, or a background tab).
-  const now = performance.now();
+  const now = clock ?? performance.now();
   let pose = target;
   if (current.current) {
     const dt = Math.max(0, now - current.current.at) / 1000;

@@ -2530,7 +2530,8 @@
 .tm-tidy-rope {
   position: absolute;
   border-radius: 3px;
-  background: #3b2a20;
+  /* A round rope, lit from the left. */
+  background: linear-gradient(90deg, #2e2018, #7a624f 40%, #3b2a20 80%);
   transform-origin: top;
 }
 
@@ -2580,6 +2581,50 @@
   transform-origin: 67.14% 34%;
 }
 
+/* The toys stack by the rows on the rug, then by landing in the box (`tm-tidy-z-<n>`), among themselves only. */
+.tm-tidy-toys {
+  isolation: isolate;
+}
+
+.tm-tidy-toy {
+  animation:
+    var(--tm-anim) var(--tm-ms) linear both,
+    var(--tm-z) var(--tm-ms) linear both;
+}
+
+.tm-tidy-toy > img,
+.tm-tidy-box img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+}
+
+/* A soft shadow under each toy on the rug, gone with the toy when the claw takes it. */
+.tm-tidy-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -7%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(59 42 32 / 0.35), rgb(59 42 32 / 0));
+  animation: tm-toy-taken 1ms linear var(--tm-at) forwards;
+}
+
+.tm-tidy-front {
+  overflow: hidden;
+}
+
+.tm-tidy-front > div {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
 /* What still lies on the floor lights at a tap (H-51); a toy the claw has taken no longer does. */
 .tm-toy-left {
   position: absolute;
@@ -2612,7 +2657,12 @@
   transform: var(--tm-end);
 }
 
-.tm-done .tm-toy-left {
+.tm-done .tm-tidy-toy {
+  z-index: var(--tm-z-end);
+}
+
+.tm-done .tm-toy-left,
+.tm-done .tm-tidy-shadow {
   visibility: hidden;
 }
 
