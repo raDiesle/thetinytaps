@@ -1,6 +1,6 @@
 import type { PageText, SeoTranslation } from "./seo";
 
-// The search engine texts in English, for the pages under /en/ (see seo.ts), by German address. Written for what
+// The search engine texts in English, for the pages at the plain addresses (/zaehne/, see seo.ts), by German address. Written for what
 // English-speaking parents search: "toddler games", "free", "no ads", "offline" (see the
 // domain research on /management/). Imported only by texts-en.ts and tools/build.ts. No `@/` imports: the build reads it.
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SEO_LANGUAGES, seoFor } from "@/content/seo";
+import { languagePrefix, SEO_LANGUAGES, seoFor } from "@/content/seo";
 import { APP_LANGUAGES } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
 import { TITLE_LIMIT, YOUTUBE_VIDEOS, type YouTubeVideoId, youtubeText } from "./youtubeTexts";
@@ -16,8 +16,7 @@ describe("the texts for YouTube (Y-18)", () => {
     for (const language of SEO_LANGUAGES) {
       const text = youtubeText(id, language);
       expect(text.language, `${id} ${language}`).toBe(language);
-      const prefix = language === "de" ? "" : `/${language}`;
-      expect(text.description).toContain(`▶ https://www.littlestepstogrow.com${prefix}${YOUTUBE_VIDEOS[id].path}`);
+      expect(text.description).toContain(`▶ https://www.littlestepstogrow.com${languagePrefix(language)}${YOUTUBE_VIDEOS[id].path}`);
       expect(text.description.split("\n\n").length, `${id} ${language}`).toBe(3);
     }
   });

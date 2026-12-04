@@ -34,7 +34,7 @@ Wire it up (the tests in `src/content/content.test.ts` fail if one is missing):
    And its entry in `src/content/seo.ts`: a title with what parents search for (see the research
    on `/management/`), a description of 80–160 characters and a short text; true to what the game does.
    The same three in English in `src/content/seo.en.ts` (what English-speaking parents search for), for the
-   page under `/en/`, and in the other five app languages in `seo.<lang>.ts` (search texts always come in all seven).
+   page at the plain address (English is the root), and in the other five app languages in `seo.<lang>.ts` (search texts always come in all seven).
 4. One line in the README structure table and the roadmap.
 5. Written English first and translated at once into all seven app languages, German as one of them (root
    `CLAUDE.md`, user decision, 22 November 2026): the title and blurb in the game's `names.ts` as
