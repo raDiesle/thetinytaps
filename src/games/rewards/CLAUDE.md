@@ -75,7 +75,11 @@ Belohnung“ is the first of them, a reward like any other, with Tapsi in confet
 growing out of a card's frame (`InsertCard`, `InsertTab`, `withInserted`; user request, 27 November 2026: merged with the
 frame, never a loose round ＋): the first card carries two, before and after it, every other card one after it (the two
 belong to the first card, never the last), left and right in a line with its words running down the tab, above and
-below in a week's column across it – under the mouse a blue bar shows where it goes, in that card's part. Where a card
+below in a week's column across it – under the mouse a blue bar shows where it goes, in that card's part. The editor
+need not place things exactly as the finished chart does, but must look tidy (user feedback, 4 December 2026): while a
+plan is made its cards stand further apart (`--pl-insert-room` on `.pl-editing .pl-steps`), so every ＋ tab has clear
+room on both sides, never touching or covering the next card, and the first card's tab keeps clear of the part's sign
+(„Früh“) – a new tab or action on the sheet gets room of its own there too, never lies over a card or sign. Where a card
 or a week's row head is too small for the words (a phone on its side) the tab keeps only its ＋, the words in its
 tooltip (container queries in `planner.css`); a counting week's rows part a tab's height while it is made, its row's
 🗑️ tab on the left and the ＋ tab under the row above on the right. No empty ＋ card keeps a place:

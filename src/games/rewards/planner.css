@@ -2032,6 +2032,18 @@
   border-radius: 0 0 0.6em 0.6em;
 }
 
+/*
+ * While a plan is made its cards stand further apart than in use or on paper (user feedback, 4 December 2026: the
+ * editor need not match the result exactly, but must look tidy): every ＋ tab stands in clear room of its own, with air
+ * on both sides – never touching the next card – and the first card's tab before it keeps clear of the part's sign.
+ * The same room above a card holds its 🗑️ and ⇄ tabs, clear of the card above in a grid.
+ */
+.pl-editing .pl-steps {
+  --pl-insert-room: clamp(30px, 4.5cqw, 52px);
+  gap: var(--pl-insert-room);
+  padding-inline: var(--pl-insert-room);
+}
+
 /* A counting week's row heads while it is made: the rows part a tab's height, so the 🗑️ tab of a row (left) and the
    ＋ tab under the row above (right) share that gap side by side, never covered by the next row. */
 .pl-editing .pl-wgrid {
