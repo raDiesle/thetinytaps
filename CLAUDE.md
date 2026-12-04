@@ -235,9 +235,10 @@ In a fresh worktree run `bun install` first.
   words games speak it (`language.test.ts` checks the pack); until then packs and recordings in other languages wait
   in the code. No second language next to the first either (a „Zweite Sprache“, „Bär – bear“, was removed), and
   grown-ups choose exactly one language, in one place: 🌐. The app language starts on
-  `playLanguage(…)` (`src/lib/locale.ts`): German while developing (new English-first texts show in English there
-  until translated), for players the browser's language if offered,
-  else the first one – never a hard-coded `"de"`. Where a game lacks the language, it plays in English, then German.
+  `playLanguage(…)` (`src/lib/locale.ts`): German while developing, whatever the browser says (new English-first
+  texts show in English there until translated) – German is only the user's language for prompts and testing –, for
+  players the first of the browser's languages the app speaks, else English (user decision, 4 December 2026: English
+  is the site's own language, at its root) – never a hard-coded `"de"`. Where a game lacks the language, it plays in English, then German.
   Code, comments, docs and commit messages are English, except
   the German names of the older games, modes and content.
 - **The whole app speaks German, English, Chinese, Hindi, Spanish, Arabic and Russian** (🌐 on the home page,
@@ -1246,9 +1247,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   languages, and the book's and the home page's entries where they sum up what is there (`content.test.ts` checks every
   language has every page, lengths – Chinese half, Hindi more, since Google cuts by width – and no Latin letters in
   Russian, Chinese, Hindi and Arabic but the site's name). The build writes an own `index.html` per entry and
-  language – German at `/zaehne/`, the others at `/en/zaehne/`, `/zh/zaehne/` …, joined by hreflang (GitHub
+  language – English at the plain address `/zaehne/` (`ROOT_LANGUAGE` in `seo.ts`; German had it until 4 December
+  2026, user decision), the others at `/de/zaehne/`, `/zh/zaehne/` …, joined by hreflang, and every old English
+  address under `/en/` sends on to its plain one (`OLD_ENGLISH_PREFIX`; never let those go: search results, bookmarks
+  and the published videos' descriptions and codes lead there) (GitHub
   Pages would answer with 404.html and status 404, which Google skips), plus `sitemap.xml`; the app keeps title
-  and head in step (`useTitle`, `SeoHead`). Under `/en/`, `/ru/` … the router runs below the prefix (`routerBase()`,
+  and head in step (`useTitle`, `SeoHead`). Under `/de/`, `/ru/` … the router runs below the prefix (`routerBase()`,
   `src/lib/pageAddress.ts`), so links stay in that language's pages and routes need no change; players still get their
   browser's language. A level's address (`/abenteuer/schatzinsel/`) gets the game's built page too, with the game's canonical link and out of the sitemap, and `seoFor` gives it the game's entry – GitHub Pages answered a shared level link with 404 before: a new game with levels, or a new level, is listed in `LEVEL_IDS` (`src/content/levelPages.ts`, ids only, since the build must not load a game; `levelPages.test.ts` checks it against the games). A title leaves „ | Little Steps to Grow“ out where both would be cut off in a search result (`fullTitle`, 60 letters wide; the home page keeps it), and every page but the home pages carries its way from the home page as a BreadcrumbList (`tools/structuredData.ts`). Each page's text tells in sentences of its own what is on that page (a scene: what is in its picture and what happens there), never only a template shared with its siblings – the scene pages had one template's 45 words each and stood among Google's pages „gecrawlt – zurzeit nicht indexiert“ (November 2026; `content.test.ts`). Texts say only what the page really does, and keep saying it: a change that adds, removes or
   renames something a page offers (a picture, a mode, a kind of round, a game moving to another book) updates that page's

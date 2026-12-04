@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { languagePrefix } from "@/content/seo";
 import { STEPS } from "@/games/teeth/steps";
 import { videoElapsed, videoHearing } from "@/games/teeth/TeethPlay";
 import { targetLanguageFor } from "@/content/targetLanguages";
@@ -161,7 +162,7 @@ test("the background song is fetched afresh for the video, never the visit's one
 test.each(VIDEOS)("$language: the text for YouTube is all in its language, with the chapters", async (video) => {
   const { teethSongFiles } = await import("./TeethSongVideo");
   const text = teethSongFiles(video, [])["youtube.txt"];
-  const prefix = video.language === "de" ? "" : `/${video.language}`;
+  const prefix = languagePrefix(video.language);
   expect(text).toContain(`▶ https://www.littlestepstogrow.com${prefix}/zaehne/`);
   expect(text).toContain("0:00 ");
   if (video.language !== "en") expect(text).not.toContain("A brushing song for toddlers");

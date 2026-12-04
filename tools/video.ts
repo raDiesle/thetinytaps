@@ -18,6 +18,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //   bun run video aufraeumlied --sprache ru  the whole five-minute Tidy-Up Song video in that language (default German), with its subtitles (.srt)
 //                     and its text for YouTube Studio (.youtube.txt) beside it – what a page's `files` gives
 //   bun run video aufraeumlied --vorschaubild   only its thumbnail, as a 1280 × 720 JPEG for YouTube
+//   bun run video aufraeumlied-10 --sprache es  the ten-minute Tidy-Up Song video: Tidy Up's toy crane lifting the toys
+//                     into the box along the ten-minute song, with its subtitles, text and (--vorschaubild) thumbnail
 //   bun run video zaehne --sprache es        Zähne putzen's whole routine along the Brush Your Teeth Song in that language,
 //                     with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail like the Tidy-Up Song's
 //   --tageszeit abends   the routine in the evening (default morning; zaehne only)
@@ -29,11 +31,15 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //   --shots 0.9,2.8   only pictures of these seconds, as PNG, to look at (no video)
 //   --out <folder>    where the files go (default video-out/, not in git)
 
+/** How many base64 letters of the sound one call to the page hands over (a multiple of 4). */
+const SOUND_PIECE = 32 * 1024 * 1024;
+
 /** The videos this tool can make, by name: the page that draws them. */
 const VIDEOS: Record<string, string> = {
   intro: "/management/video-intro/",
   outro: "/management/video-outro/",
   aufraeumlied: "/management/video-aufraeumlied/",
+  "aufraeumlied-10": "/management/video-aufraeumlied-10/",
   zaehne: "/management/video-zaehne/",
 };
 
@@ -121,7 +127,15 @@ try {
     }
   } else {
     const wav = join(outDir, `${fileName}.wav`);
-    writeFileSync(wav, Buffer.from(await evaluate<string>(cdp, "window.__video.sound()"), "base64"));
+    // The sound comes over in pieces: ten minutes at 48 kHz are about 156 MB of base64, and an answer that big never
+    // arrived (the ten-minute Tidy-Up Song waited in vain), while 32 MB pieces take a moment each. A piece's length is a
+    // multiple of 4, so each decodes on its own.
+    const length = await evaluate<number>(cdp, "window.__video.sound().then((s) => (window.__sound = s).length)", 120000);
+    const pieces: Buffer[] = [];
+    for (let at = 0; at < length; at += SOUND_PIECE)
+      pieces.push(Buffer.from(await evaluate<string>(cdp, `window.__sound.slice(${at}, ${at + SOUND_PIECE})`, 120000), "base64"));
+    await evaluate(cdp, "delete window.__sound");
+    writeFileSync(wav, Buffer.concat(pieces));
     const mp4 = join(outDir, `${fileName}.mp4`);
     const ffmpeg = Bun.spawn(
       [

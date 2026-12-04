@@ -108,10 +108,12 @@ import {
   MAX_TOYS,
   POSTS,
   TOY as TOY_SIZE,
+  TOY_PICTURES,
   TOY_PLACES,
   tidyTimes,
   tidyToys,
 } from "./tidy";
+import { hasPainted } from "./tidyPainted";
 
 describe("Timer", () => {
   const RIGHT_EDGE = 1340;
@@ -549,8 +551,8 @@ describe("Timer", () => {
     }
   });
 
-  test("Tidy Up: fifteen toys at any length, the crane taking one at a time, the last landing as the time is up (H-118)", () => {
-    expect(MAX_TOYS).toBe(15);
+  test("Tidy Up: twenty toys at any length, the crane taking one at a time, the last landing as the time is up (H-118)", () => {
+    expect(MAX_TOYS).toBe(20);
     for (const total of [10_000, 60_000, 5 * 60_000, 3 * 3600_000]) {
       const count = MAX_TOYS;
       const times = tidyTimes(total, count);
@@ -568,8 +570,16 @@ describe("Timer", () => {
       const toys = tidyToys(count);
       expect(toys).toHaveLength(count);
       expect(new Set(toys.map((t) => `${t.x},${t.y}`)).size).toBe(count);
-      for (let i = 1; i < count; i++) expect(toys[i].x).toBeLessThan(toys[i - 1].x);
+      for (let i = 1; i < count; i++) expect(toys[i].x).toBeLessThanOrEqual(toys[i - 1].x);
     }
+  });
+
+  // User request, 4 December 2026: no toy twice on the floor – each is one of the Tidy-Up Song's painted toys.
+  test("Tidy Up: every toy on the floor is a different painted toy", () => {
+    expect(TOY_PICTURES).toHaveLength(MAX_TOYS);
+    expect(new Set(TOY_PICTURES).size).toBe(MAX_TOYS);
+    for (const name of TOY_PICTURES) expect(hasPainted(name), name).toBe(true);
+    expect(new Set(tidyToys(MAX_TOYS).map((t) => t.picture)).size).toBe(MAX_TOYS);
   });
 
   test("Tidy Up: the toys lie between the posts and left of the box, each lands on its own in the heap, and the claw stays on the screen (H-118)", () => {

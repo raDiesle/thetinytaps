@@ -22,6 +22,8 @@ import {
   NO_INDEX_PATHS,
   PREVIEW_IMAGE,
   SEO_LANGUAGES,
+  ROOT_LANGUAGE,
+  OLD_ENGLISH_PREFIX,
   SEO_PAGES,
   SEO_TEXTS,
   SITE_NAME,
@@ -347,16 +349,22 @@ describe("search engine texts (seo.ts)", () => {
     expect(readFileSync("src/lib/title.ts", "utf8")).toContain("fullTitle(seo, seo.path)");
   });
 
-  test("an address finds its language and page", () => {
-    expect(splitLanguage("/en/zaehne/")).toEqual({ language: "en", path: "/zaehne/" });
-    expect(splitLanguage("/en/")).toEqual({ language: "en", path: "/" });
-    expect(splitLanguage("/en")).toEqual({ language: "en", path: "/" });
+  test("an address finds its language and page: English at the root, the others under their prefix", () => {
+    expect(ROOT_LANGUAGE).toBe("en");
+    expect(splitLanguage("/de/zaehne/")).toEqual({ language: "de", path: "/zaehne/" });
+    expect(splitLanguage("/de/")).toEqual({ language: "de", path: "/" });
+    expect(splitLanguage("/de")).toEqual({ language: "de", path: "/" });
     expect(splitLanguage("/zh/timer/")).toEqual({ language: "zh", path: "/timer/" });
     expect(splitLanguage("/ar/")).toEqual({ language: "ar", path: "/" });
-    expect(splitLanguage("/zaehne/")).toEqual({ language: "de", path: "/zaehne/" });
-    // A German address that merely starts with the letters of a prefix stays German.
-    expect(splitLanguage("/entdecken/")).toEqual({ language: "de", path: "/entdecken/" });
-    for (const path of paths) expect(splitLanguage(path).language, path).toBe("de");
+    expect(splitLanguage("/zaehne/")).toEqual({ language: "en", path: "/zaehne/" });
+    expect(splitLanguage("/")).toEqual({ language: "en", path: "/" });
+    // An address that merely starts with the letters of a prefix stays English.
+    expect(splitLanguage("/deutsch/")).toEqual({ language: "en", path: "/deutsch/" });
+    for (const path of paths) expect(splitLanguage(path).language, path).toBe("en");
+    // No page's own address starts like a language's prefix, or the old English addresses (/en/…), which send on.
+    for (const path of paths) expect(path.startsWith(`${OLD_ENGLISH_PREFIX}/`), path).toBe(false);
+    // …and the build writes those pages that send on, for every page, level and page for grown-ups.
+    expect(readFileSync("tools/build.ts", "utf8")).toContain("`${OLD_ENGLISH_PREFIX}${path}index.html`");
   });
 
   test("the picture for link previews is there, in the size the tags give", async () => {

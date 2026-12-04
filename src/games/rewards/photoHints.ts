@@ -458,6 +458,17 @@ export const CHILD_HINT: EnglishFirst = {
   ru: "Ребёнок смеётся, крупно, на спокойном фоне",
 };
 
+/** For the reward's own photo (user request, 4 December 2026): what the child is looking forward to, as it knows it. */
+export const REWARD_HINT: EnglishFirst = {
+  en: "What your child is looking forward to: the playground, the favourite book, the ice cream café – just as your child knows it",
+  de: "Worauf sich Ihr Kind freut: der Spielplatz, das Lieblingsbuch, die Eisdiele – so, wie Ihr Kind es kennt",
+  zh: "孩子期待的东西：游乐场、最喜欢的书、冰淇淋店——就像孩子熟悉的那样",
+  hi: "जिसका आपका बच्चा इंतज़ार करता है: खेल का मैदान, पसंदीदा किताब, आइसक्रीम की दुकान – वैसा ही जैसा बच्चा उसे जानता है",
+  es: "Lo que su peque espera con ilusión: el parque, el libro favorito, la heladería, tal como su peque lo conoce",
+  ar: "ما ينتظره طفلكم بفرح: الملعب، الكتاب المفضّل، محلّ البوظة – كما يعرفه طفلكم",
+  ru: "То, чего ребёнок ждёт с радостью: площадка, любимая книжка, кафе-мороженое – такими, какими ребёнок их знает",
+};
+
 /** For a card of its own: the general rule. */
 export const OWN_CARD_HINT: EnglishFirst = {
   en: "The real thing as your child knows it",
@@ -480,9 +491,10 @@ export const PHOTO_TIPS: EnglishFirst = {
   ru: "С высоты ребёнка, близко, по одной вещи, при дневном свете и на спокойном фоне.",
 };
 
-/** What the photo window shows for a card of the catalogue, for a part's sign, or for the child's photo. */
-export function photoHintFor(target: { card?: string; part?: Slot; child?: boolean }): EnglishFirst {
+/** What the photo window shows for a card of the catalogue, for a part's sign, the reward, or the child's photo. */
+export function photoHintFor(target: { card?: string; part?: Slot; child?: boolean; reward?: boolean }): EnglishFirst {
   if (target.child) return CHILD_HINT;
+  if (target.reward) return REWARD_HINT;
   if (target.part) return PART_HINTS[target.part];
   return (target.card && PHOTO_HINTS[target.card]) || OWN_CARD_HINT;
 }

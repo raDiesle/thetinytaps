@@ -33,8 +33,8 @@ import {
   DAY_NAMES,
   dayNamesIn,
   isWeekend,
-  EXAMPLE_REWARD,
   frameClass,
+  prizeClass,
   MARK_BY_ID,
   MARKS,
   REWARD_BY_ID,
@@ -43,9 +43,12 @@ import {
   TEMPLATES,
   THEME_BY_ID,
   THEMES,
+  motifClass,
+  themeVars,
 } from "./catalog";
-import { ItemPic, MarkPic, Pic, picture, SheetStrip } from "./pictures";
-import { ADD_REWARD, CHANGE_REWARD, GhostNote, NOT_PRINTED_TIP, PlusSign, RewardActions, SheetAction } from "./SheetAction";
+import { ItemPic, MarkPic, PartyPic, SheetStrip } from "./pictures";
+import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
+import { CHANGE_REWARD, NO_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
 import { groundClass, SheetGround } from "./SheetGround";
@@ -138,6 +141,7 @@ export function BoardSheet({
   fresh,
   edit = false,
   onTitle,
+  onRewardWords,
 }: {
   board: Board;
   stars: Record<string, number> | undefined;
@@ -157,6 +161,8 @@ export function BoardSheet({
   edit?: boolean;
   /** While it is made: the heading typed right on the sheet. */
   onTitle?: (title: string) => void;
+  /** While it is made: the reward's own words typed right on the sheet (`RewardWords`). */
+  onRewardWords?: (label: string | undefined) => void;
 }) {
   const t = useT();
   const { speechLang } = useAppLanguage();
@@ -175,7 +181,7 @@ export function BoardSheet({
   const realCount = example ? progress(board, real, linked, day).count : count;
   // Grey prints take their colours from .rw-grey; inline ones would win over it.
   const grey = greyPrint(look);
-  const style = grey ? undefined : ({ "--rw-paper": theme.paper, "--rw-main": theme.main, "--rw-ink": theme.ink } as CSSProperties);
+  const style = grey ? undefined : (themeVars(theme) as CSSProperties);
   const fieldProps = { mark, look, fresh, example, signs: board as WithSigns };
   const dateFormat = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(speechLang, options);
 
@@ -185,12 +191,11 @@ export function BoardSheet({
   const head = photoHead(framed);
   const corner = photoInCorner(framed);
   const photo = <ChildPhoto photo={board.photo} editing={editing} />;
-  const ghost = !board.reward && editing;
-  const reward = board.reward ?? (editing ? EXAMPLE_REWARD : null);
+  const reward = board.reward;
 
   return (
     <div
-      className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${groundClass(board.ground)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
+      className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${groundClass(board.ground)}${motifClass(theme, grey)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
       style={style}
     >
       <SheetGround ground={board.ground} theme={theme} />
@@ -227,21 +232,18 @@ export function BoardSheet({
           <CollectWays board={board} shown={shown} real={real} aspect={aspect} rewardLabel={rewardLabel} edit={editing} {...fieldProps} />
         )}
       </div>
-      {/* No reward by default, and none on paper (user feedback, November 2026); while the board is made an example
-          stands in its place, pale and marked „wird nicht gedruckt“ (user request, 1 December 2026). */}
-      {board.kind !== "collect" && reward && (
-        <footer
-          className={`rw-goal${ghost ? " rw-ghost" : ""}`}
-          data-edit={editing ? "reward" : undefined}
-          title={editing ? (ghost ? `${t(ADD_REWARD)} – ${t(NOT_PRINTED_TIP)}` : t(CHANGE_REWARD)) : undefined}
-        >
-          {ghost && <GhostNote />}
-          <span className="rw-reward">
+      {/* The reward is always there, on paper too: „Ohne Belohnung“ shows Tapsi jumping in confetti, a party together
+          (user request, 4 December 2026, replacing „none on paper“), set apart from the fields in its look of „Stil“. */}
+      {board.kind !== "collect" && (
+        <footer className="rw-goal" data-edit={editing ? "reward" : undefined} title={editing ? t(CHANGE_REWARD) : reward ? undefined : t(NO_REWARD)}>
+          <span className={`rw-reward${prizeClass(board.rewardFrame)}`}>
             {editing && <RewardActions />}
+            <PrizeDeco frame={board.rewardFrame} />
             <span className="rw-reward-emoji" aria-hidden>
-              <ItemPic item={reward} kind="reward" lines={grey} />
+              <PrizeBack frame={board.rewardFrame} />
+              {reward ? <ItemPic item={reward} kind="reward" lines={grey} /> : <PartyPic lines={grey} />}
             </span>
-            <span className="rw-reward-label">{rewardLabel(reward)}</span>
+            {reward && <RewardWords reward={reward} className="rw-reward-label" editing={editing} onWords={onRewardWords} />}
           </span>
           {goal <= MAX_DOTS ? (
             <span className="rw-dots" role="img" aria-label={`${count} / ${goal}`}>
@@ -930,7 +932,7 @@ function CollectPath({
         style={{ gridRow: end.row + 1, gridColumn: end.col + 1 }}
       >
         <span className="rw-reward-emoji" aria-hidden>
-          {way.reward ? <ItemPic item={way.reward} kind="reward" lines={lines} /> : <Pic src={picture("fest")} emoji="🎉" />}
+          {way.reward ? <ItemPic item={way.reward} kind="reward" lines={lines} /> : <PartyPic lines={lines} />}
         </span>
         {way.reward && <span className="rw-reward-label">{rewardLabel(way.reward)}</span>}
         {edit && <SwapVeil />}

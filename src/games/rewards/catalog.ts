@@ -328,16 +328,6 @@ export const REWARDS: CatalogReward[] = [
 /** The reward a new Belohnungstafel starts with, chosen and printed (user request, 2 December 2026: „ein Eis“). */
 export const DEFAULT_REWARD = "eis";
 
-/**
- * The reward a chart without one shows as its placeholder while it is made (user request, 1 December 2026): the
- * Belohnungstafel's own first reward, the ice cream, pale and marked with the struck printer – never saved on the chart
- * and never on paper.
- */
-export const EXAMPLE_REWARD: { emoji: string; catalog: string } = {
-  emoji: REWARDS.find((reward) => reward.id === DEFAULT_REWARD)?.emoji ?? REWARDS[0].emoji,
-  catalog: DEFAULT_REWARD,
-};
-
 /** What fills a field: an emoji on screen and on colour prints, an outline to colour in where there is one. */
 export interface CatalogMark {
   id: string;
@@ -380,16 +370,40 @@ export const MARKS: CatalogMark[] = [
   { id: "smiley", emoji: "😊", label: { de: "Lachgesicht", en: "Smiley face", zh: "笑脸", hi: "मुस्कान", es: "Carita feliz", ar: "وجه ضاحك", ru: "Улыбка" } },
 ];
 
-/** Colours of a board, on screen and in colour prints. */
+/** The motif printed on the gift's wrapping paper, one per colour scheme (`.rw-motif-<id>` in rewards.css). */
+export type GiftMotif = "dots" | "waves" | "flowers" | "hearts" | "stars";
+
+/**
+ * A colour scheme of a chart, on screen and in colour prints (user request, 4 December 2026: „die Wahl eines Themes soll
+ * nicht konsequent die Farbe vorgeben … Farbschemas, die gut aufeinander abgestimmte Farben anbieten“): never one colour
+ * for everything, but a few that go together – the sheet's paper, the cards' colour, the tints of the day's parts and of
+ * the weekend, and the reward in a colour set off against the cards (the gift red on a sunny chart), its ribbon and its
+ * wrapping paper's motif. `themeVars` hands them to the sheet as CSS variables.
+ */
 export interface Theme {
   id: string;
   label: Localized;
   /** The page behind the board. */
   paper: string;
-  /** Fields, headings, the goal. */
+  /** Fields, headings, the cards' frames. */
   main: string;
   /** Lines and text on `main`. */
   ink: string;
+  /** The reward's box (the gift's wrapping, the rosette, the rays): a colour of its own, set apart from `main`. */
+  prize: string;
+  /** The gift's ribbon and bow, going with `prize`. */
+  ribbon: string;
+  /** The small motif on the gift's paper, a lighter or contrasting shade of `prize`. */
+  motif: string;
+  /** Outlines on `prize` and `ribbon`. */
+  prizeInk: string;
+  /** What the wrapping paper shows. */
+  pattern: GiftMotif;
+  /** The day's parts behind their lines and fields: morning, day, evening. */
+  tints: { morning: string; day: string; evening: string };
+  /** Saturday and Sunday: their wash and the ink of their names. */
+  weekend: string;
+  weekendInk: string;
 }
 
 export const THEMES: Theme[] = [
@@ -399,27 +413,59 @@ export const THEMES: Theme[] = [
     paper: "#fff8e1",
     main: "#ffd23f",
     ink: "#7a4b00",
+    prize: "#e5484d",
+    ribbon: "#ffd23f",
+    motif: "#f57f82",
+    prizeInk: "#7f1d1d",
+    pattern: "dots",
+    tints: { morning: "#ffe0c2", day: "#dcf1e3", evening: "#d9e3fb" },
+    weekend: "#ffe0cc",
+    weekendInk: "#b4472a",
   },
   {
     id: "meer",
     label: { de: "🌊 Meer", en: "🌊 Sea", zh: "🌊 大海", hi: "🌊 समुद्र", es: "🌊 Mar", ar: "🌊 بحر", ru: "🌊 Море" },
-    paper: "#e8f6ff",
+    paper: "#eef8ff",
     main: "#7cc8f2",
     ink: "#0f4c81",
+    prize: "#ff7f50",
+    ribbon: "#2f80c0",
+    motif: "#ffb08f",
+    prizeInk: "#7a2a12",
+    pattern: "waves",
+    tints: { morning: "#fdecc8", day: "#d3f1f0", evening: "#d6dcf5" },
+    weekend: "#ffe0d6",
+    weekendInk: "#c0472b",
   },
   {
     id: "wiese",
     label: { de: "🌿 Wiese", en: "🌿 Meadow", zh: "🌿 草地", hi: "🌿 घास का मैदान", es: "🌿 Prado", ar: "🌿 مرج", ru: "🌿 Луг" },
-    paper: "#eefbe6",
+    paper: "#f3fbe9",
     main: "#9bd77a",
     ink: "#2f6b1f",
+    prize: "#e8524a",
+    ribbon: "#ffd84d",
+    motif: "#ffffff",
+    prizeInk: "#7a1f17",
+    pattern: "flowers",
+    tints: { morning: "#fff2bf", day: "#e0f3d2", evening: "#dfe5f6" },
+    weekend: "#ffe3cc",
+    weekendInk: "#b0532a",
   },
   {
     id: "beere",
     label: { de: "🍓 Beere", en: "🍓 Berry", zh: "🍓 莓果", hi: "🍓 स्ट्रॉबेरी", es: "🍓 Frutos rojos", ar: "🍓 توت", ru: "🍓 Ягода" },
-    paper: "#fff0f6",
+    paper: "#fff3f8",
     main: "#ffa8cc",
     ink: "#8c1b4f",
+    prize: "#c8245e",
+    ribbon: "#7fd1a0",
+    motif: "#e8679a",
+    prizeInk: "#5c0b2c",
+    pattern: "hearts",
+    tints: { morning: "#ffe9d6", day: "#e3f6ea", evening: "#efe0f7" },
+    weekend: "#fde2cf",
+    weekendInk: "#a8342a",
   },
   {
     id: "nacht",
@@ -427,8 +473,41 @@ export const THEMES: Theme[] = [
     paper: "#f1efff",
     main: "#b3a8ff",
     ink: "#3d2f8f",
+    prize: "#4b3ba8",
+    ribbon: "#ffc933",
+    motif: "#ffd966",
+    prizeInk: "#1f1650",
+    pattern: "stars",
+    tints: { morning: "#ffe8c4", day: "#dbeaff", evening: "#d8d1f6" },
+    weekend: "#ffe3cf",
+    weekendInk: "#a3452a",
   },
 ];
+
+/**
+ * A scheme's colours as the CSS variables of a sheet (`--rw-paper`, `--rw-main`, `--rw-ink`, the reward's
+ * `--rw-prize`, `--rw-ribbon`, `--rw-motif`, `--rw-prize-ink`, the parts' `--rw-tint-*` and the weekend's), set inline on
+ * the sheet or page, so they win over the defaults in rewards.css – never on a grey print, whose `.rw-grey` sets greys.
+ */
+export function themeVars(theme: Theme): Record<string, string> {
+  return {
+    "--rw-paper": theme.paper,
+    "--rw-main": theme.main,
+    "--rw-ink": theme.ink,
+    "--rw-prize": theme.prize,
+    "--rw-ribbon": theme.ribbon,
+    "--rw-motif": theme.motif,
+    "--rw-prize-ink": theme.prizeInk,
+    "--rw-tint-morning": theme.tints.morning,
+    "--rw-tint-day": theme.tints.day,
+    "--rw-tint-evening": theme.tints.evening,
+    "--rw-weekend": theme.weekend,
+    "--rw-weekend-ink": theme.weekendInk,
+  };
+}
+
+/** The class naming a scheme's gift motif on a sheet (` rw-motif-<pattern>`), nothing on a grey print. */
+export const motifClass = (theme: Theme, grey: boolean): string => (grey ? "" : ` rw-motif-${theme.pattern}`);
 
 /**
  * The sheet's frame, the second choice of the editor's „Stil“ beside the colours (user request, 1 December 2026): the
@@ -493,6 +572,40 @@ export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirs
   { id: "autumn", emoji: "🍂", drawn: true, label: { en: "Autumn", de: "Herbst", zh: "秋天", hi: "पतझड़", es: "Otoño", ar: "الخريف", ru: "Осень" } },
   { id: "advent", emoji: "🎄", drawn: true, label: { en: "Advent", de: "Advent", zh: "圣诞季", hi: "क्रिसमस", es: "Adviento", ar: "الميلاد", ru: "Рождество" } },
 ];
+
+/**
+ * How the reward's field is set apart from the cards (user request, 4 December 2026: it should be plain which field is
+ * the reward and which are the tasks for it): a gift with a bow, a gold frame with stars, a rosette or rays round its
+ * picture, or the cards' own look. A choice of „Stil“ beside the sheet's frame, drawn alike on screen, A4 and poster
+ * (`prizeClass`, `.rw-prize-<id>`). The first is the default, saved as none.
+ */
+export type RewardFrame = "gift" | "gold" | "rosette" | "rays" | "card";
+
+/** The reward's looks in the order „Stil“ offers them. */
+export const REWARD_FRAMES: { id: RewardFrame; label: EnglishFirst }[] = [
+  {
+    id: "gift",
+    label: {
+      en: "Gift with a bow",
+      de: "Geschenk mit Schleife",
+      zh: "带蝴蝶结的礼物",
+      hi: "रिबन वाला तोहफ़ा",
+      es: "Regalo con lazo",
+      ar: "هدية بشريطة",
+      ru: "Подарок с бантом",
+    },
+  },
+  { id: "gold", label: { en: "Gold frame", de: "Goldrahmen", zh: "金色边框", hi: "सुनहरा फ़्रेम", es: "Marco dorado", ar: "إطار ذهبي", ru: "Золотая рамка" } },
+  { id: "rosette", label: { en: "Rosette", de: "Rosette", zh: "奖章花结", hi: "रोज़ेट", es: "Escarapela", ar: "وسام", ru: "Розетка" } },
+  { id: "rays", label: { en: "Sun rays", de: "Strahlen", zh: "光芒", hi: "किरणें", es: "Rayos", ar: "أشعة", ru: "Лучи" } },
+  {
+    id: "card",
+    label: { en: "Like the cards", de: "Wie die Karten", zh: "和卡片一样", hi: "कार्डों जैसा", es: "Como las tarjetas", ar: "مثل البطاقات", ru: "Как карточки" },
+  },
+];
+
+/** The class of the reward's look on the sheet: ` rw-prize rw-prize-<id>`, the gift where none is saved. */
+export const prizeClass = (frame: RewardFrame | undefined): string => ` rw-prize rw-prize-${frame ?? REWARD_FRAMES[0].id}`;
 
 /** The class of a sheet's frame: nothing for the default line, so older charts and prints stay as they were. */
 export const frameClass = (frame: SheetFrame | undefined): string => (frame && frame !== "line" ? ` rw-frame-${frame}` : "");

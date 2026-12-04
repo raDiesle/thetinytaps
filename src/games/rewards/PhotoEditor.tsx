@@ -39,13 +39,15 @@ import { FRAME_COLOR_NAMES, FRAME_NAMES, FrameSwatch, STICKER_NAMES, StickerSwat
 // shape by dragging and zooming, set in a frame, with a few words and a small sticker if wanted – all seen as it will
 // be, drawn by the very function that draws the finished picture. Nothing here leaves the browser.
 
-/** What the photo is for: a card or task (its catalogue id), a part of the day's sign, or the child's photo. */
+/** What the photo is for: a card or task (its catalogue id), a part of the day's sign, the reward, or the child's photo. */
 export interface PhotoTarget {
   /** The catalogue card the photo stands for, for its hint and the „card“ sticker. */
   card?: string;
   part?: Slot;
   /** The child's photo: its shape may stand, lie or be square; every other photo is square. */
   child?: boolean;
+  /** The reward's own photo (user request, 4 December 2026): square in the chart's frame, words and sticker here. */
+  reward?: boolean;
   /** The photo on it now, whose edit opens again where its recipe is known. */
   current?: string;
   /** A plan's card: its words and sticker are changed on the card itself (`PhotoOnCard`), not here. */
