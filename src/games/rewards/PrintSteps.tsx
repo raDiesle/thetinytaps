@@ -3,7 +3,7 @@ import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { NOW_WAYS } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
 import { DESIGN, PRINT } from "./pageParts";
-import type { CardsMedium, PrintMedium, PrintWay } from "./settings";
+import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, type TickWay } from "./settings";
 
 // „Bearbeiten & Drucken“ as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
 // Hilfen bei jedem Schritt … und wie das finale Produkt aussieht, ggf. mit Vor- und Nachteilen der Wahl“): the chart is
@@ -195,6 +195,39 @@ function ArrowPic() {
 }
 
 /** The card that is up in a big „Jetzt“ field, the others smaller beside it: the card moves along. */
+/** Rings under every card: a sticker star in the first of each, or a pen's cross. */
+function TickPic({ pen }: { pen: boolean }) {
+  return (
+    <svg viewBox="0 0 120 80">
+      {[10, 44, 78].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y="8" width="30" height="30" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+          {[0, 1, 2].map((r) => {
+            const cx = x + 5 + r * 10;
+            const done = r < 2 - i;
+            return (
+              <g key={r}>
+                <circle cx={cx} cy="50" r="4.2" fill={PAPER} stroke={INK} strokeWidth="0.9" strokeDasharray="1.6 1.2" />
+                {done &&
+                  (pen ? (
+                    <path d={`M${cx - 3} 47 l6 6 M${cx + 3} 47 l-6 6`} stroke="#2f6fc0" strokeWidth="1.4" strokeLinecap="round" />
+                  ) : (
+                    <path d={`M${cx} 45.6 l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4z`} fill={MAIN} stroke="#c98a00" strokeWidth="0.5" />
+                  ))}
+              </g>
+            );
+          })}
+        </g>
+      ))}
+      {pen ? (
+        <path d="M84 72 l22 -14 4 5 -22 14 -6 1z" fill="#6fa8e8" stroke={INK} strokeWidth="1" />
+      ) : (
+        <rect x="86" y="62" width="26" height="12" rx="2" fill="#fff" stroke={INK} strokeWidth="0.8" transform="rotate(-8 99 68)" />
+      )}
+    </svg>
+  );
+}
+
 function FieldPic() {
   return (
     <svg viewBox="0 0 120 80">
@@ -424,16 +457,166 @@ const A4_SIZE: EnglishFirst = {
   ru: "А4 (21 × 29,7 см)",
 };
 
-/** The way step's own choice of what shows the card that is up, on a plan of the day without a Zähler. */
+/** The way step's own choice of what shows the card that is up or done, on a plan of the day without a Zähler. */
 export interface NowWayPick {
-  field: boolean;
-  onField: (field: boolean) => void;
+  /** The arrow, the „Jetzt“ field (only with cards to swap) or rings for stickers or a pen. */
+  mark: NowMark;
+  onMark: (mark: NowMark) => void;
+  /** How many rings every card gets, alike for the whole sheet. */
+  fields: number;
+  onFields: (fields: number) => void;
+}
+
+/** The two ways of marking a step done on paper, as option cards. */
+const TICK_WAYS: { id: TickWay; title: EnglishFirst; pros: Point[]; cons: Point[] }[] = [
+  {
+    id: "sticker",
+    title: {
+      en: "Stickers mark what’s done",
+      de: "Aufkleber zeigen, was geschafft ist",
+      zh: "用贴纸标出做完的事",
+      hi: "स्टिकर दिखाते हैं कि क्या हो गया",
+      es: "Las pegatinas marcan lo hecho",
+      ar: "الملصقات تُظهر ما أُنجز",
+      ru: "Наклейки отмечают, что сделано",
+    },
+    pros: [
+      {
+        en: "✓ Children love sticking – like a reward chart, without a reward",
+        de: "✓ Kinder kleben gern – wie eine Belohnungstafel, nur ohne Belohnung",
+        zh: "✓ 孩子爱贴贴纸——像奖励表，只是没有奖励",
+        hi: "✓ बच्चों को चिपकाना पसंद है – इनाम चार्ट जैसा, बस बिना इनाम के",
+        es: "✓ A los peques les encanta pegar: como una tabla de premios, pero sin premio",
+        ar: "✓ يحب الأطفال اللصق – كلوحة مكافآت لكن بلا مكافأة",
+        ru: "✓ Дети любят клеить – как таблица наград, только без награды",
+      },
+      {
+        en: "✓ Nothing to cut out",
+        de: "✓ Nichts zum Ausschneiden",
+        zh: "✓ 不用剪任何东西",
+        hi: "✓ कुछ भी काटना नहीं",
+        es: "✓ Nada que recortar",
+        ar: "✓ لا شيء للقص",
+        ru: "✓ Ничего не нужно вырезать",
+      },
+    ],
+    cons: [
+      {
+        en: "– A sheet lasts as many days as it has circles",
+        de: "– Ein Blatt reicht für so viele Tage, wie es Kreise hat",
+        zh: "– 一张纸有几个圆圈就只能用几天",
+        hi: "– एक पन्ना उतने ही दिन चलता है जितने उसमें गोले हैं",
+        es: "– Una hoja dura tantos días como círculos tiene",
+        ar: "– تكفي الورقة أيامًا بعدد دوائرها",
+        ru: "– Лист служит столько дней, сколько на нём кружков",
+      },
+    ],
+  },
+  {
+    id: "pen",
+    title: {
+      en: "Crossed off with a pen",
+      de: "Mit dem Stift ankreuzen",
+      zh: "用笔打叉",
+      hi: "पेन से क्रॉस लगाना",
+      es: "Tachar con un rotulador",
+      ar: "الشطب بالقلم",
+      ru: "Отмечать ручкой",
+    },
+    pros: [
+      {
+        en: "✓ Laminated, it wipes clean and starts again",
+        de: "✓ Laminiert wieder abwischbar, und es geht von vorn los",
+        zh: "✓ 过塑后能擦掉，重新开始",
+        hi: "✓ लैमिनेट हो तो पोंछकर फिर से शुरू",
+        es: "✓ Plastificada se borra y se empieza de nuevo",
+        ar: "✓ إذا غُلّفت تُمسح ويبدأ من جديد",
+        ru: "✓ Заламинированный лист стирается – и всё сначала",
+      },
+      {
+        en: "✓ No stickers to buy",
+        de: "✓ Keine Aufkleber nötig",
+        zh: "✓ 不用买贴纸",
+        hi: "✓ स्टिकर खरीदने की ज़रूरत नहीं",
+        es: "✓ No hace falta comprar pegatinas",
+        ar: "✓ لا حاجة لشراء ملصقات",
+        ru: "✓ Наклейки покупать не нужно",
+      },
+    ],
+    cons: [
+      {
+        en: "– Little hands need help with the pen",
+        de: "– Kleine Hände brauchen beim Stift etwas Hilfe",
+        zh: "– 小手用笔需要一点帮助",
+        hi: "– छोटे हाथों को पेन में थोड़ी मदद चाहिए",
+        es: "– Las manos pequeñas necesitan algo de ayuda con el rotulador",
+        ar: "– تحتاج الأيدي الصغيرة بعض المساعدة مع القلم",
+        ru: "– Маленьким рукам с ручкой нужна помощь",
+      },
+    ],
+  },
+];
+
+/**
+ * How many circles every card gets, by ▲ ▼ – one number for the whole sheet: the circles count the days a sheet is
+ * used, and each card stands once in its part of the day (user request, 4 December 2026).
+ */
+function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: number) => void }) {
+  const t = useT();
+  const step = (by: number) => onFields(Math.min(MAX_TICK_FIELDS, Math.max(1, fields + by)));
+  return (
+    <div className="rw-field-count">
+      <span className="rw-field-count-name" id="rw-field-count-name">
+        {t({
+          en: "Circles under every card",
+          de: "Kreise unter jeder Karte",
+          zh: "每张卡片下的圆圈",
+          hi: "हर कार्ड के नीचे गोले",
+          es: "Círculos bajo cada tarjeta",
+          ar: "الدوائر تحت كل بطاقة",
+          ru: "Кружков под каждой карточкой",
+        })}
+      </span>
+      <span className="rw-field-count-stepper" role="group" aria-labelledby="rw-field-count-name">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          disabled={fields <= 1}
+          aria-label={t({ en: "Fewer", de: "Weniger", zh: "少一个", hi: "कम", es: "Menos", ar: "أقل", ru: "Меньше" })}
+        >
+          ▼
+        </button>
+        <output aria-live="polite">{fields}</output>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          disabled={fields >= MAX_TICK_FIELDS}
+          aria-label={t({ en: "More", de: "Mehr", zh: "多一个", hi: "ज़्यादा", es: "Más", ar: "أكثر", ru: "Больше" })}
+        >
+          ▲
+        </button>
+      </span>
+      <span className="rw-field-count-hint">
+        {t({
+          en: "One per day the sheet hangs: 5 for a week of Kita, 7 for a whole week. Morning and evening have their own cards.",
+          de: "Einer für jeden Tag, den das Blatt hängt: 5 für eine Kita-Woche, 7 für eine ganze Woche. Morgen und Abend haben ihre eigenen Karten.",
+          zh: "纸挂几天就要几个：幼儿园一周 5 个，整周 7 个。早上和晚上各有自己的卡片。",
+          hi: "पन्ना जितने दिन टँगा रहे, हर दिन का एक: किंडरगार्टन के हफ़्ते के लिए 5, पूरे हफ़्ते के लिए 7। सुबह और शाम के अपने कार्ड हैं।",
+          es: "Uno por cada día que cuelga la hoja: 5 para una semana de guardería, 7 para la semana entera. Mañana y tarde tienen sus propias tarjetas.",
+          ar: "دائرة لكل يوم تُعلَّق فيه الورقة: 5 لأسبوع الحضانة، و7 لأسبوع كامل. للصباح والمساء بطاقاتهما الخاصة.",
+          ru: "По одному на каждый день, что висит лист: 5 – на неделю садика, 7 – на всю неделю. У утра и вечера свои карточки.",
+        })}
+      </span>
+    </div>
+  );
 }
 
 /**
  * Step 2: whether the chart's cards stay printed on it or can be swapped (user request, 3 December 2026: „man will eben
- * einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). With swappable cards a plan of the
- * day then picks what shows the card that is up: the paper arrow or the card moving into the „Jetzt“ field.
+ * einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). A plan of the day without a Zähler
+ * then picks what shows the card that is up or done: the paper arrow, the card moving into the „Jetzt“ field (only with
+ * cards to swap), or circles under every card for stickers or a pen, their number chosen by ▲ ▼ (user request, 4
+ * December 2026).
  */
 export function WayStep({ way, onWay, nowWay }: { way: PrintWay; onWay: (way: PrintWay) => void; nowWay?: NowWayPick }) {
   const t = useT();
@@ -484,30 +667,43 @@ export function WayStep({ way, onWay, nowWay }: { way: PrintWay; onWay: (way: Pr
           cons={all(CARDS_CONS)}
         />
       </OptionRow>
-      {way === "cards" && nowWay && (
+      {nowWay && (
         <OptionRow
           question={t({
-            en: "What shows which card is up?",
-            de: "Was zeigt, welche Karte dran ist?",
-            zh: "用什么表示现在轮到哪张卡？",
-            hi: "क्या दिखाता है कि किस कार्ड की बारी है?",
-            es: "¿Qué muestra qué tarjeta toca?",
-            ar: "ما الذي يُظهر البطاقة التي حان دورها؟",
-            ru: "Что показывает, какая карточка сейчас?",
+            en: "What shows which card is up – or what’s done?",
+            de: "Was zeigt, welche Karte dran ist – oder was geschafft ist?",
+            zh: "用什么表示现在轮到哪张卡——或者哪些做完了？",
+            hi: "क्या दिखाता है कि किस कार्ड की बारी है – या क्या हो गया?",
+            es: "¿Qué muestra qué tarjeta toca, o qué está hecho?",
+            ar: "ما الذي يُظهر البطاقة التي حان دورها – أو ما أُنجز؟",
+            ru: "Что показывает, какая карточка сейчас – или что уже сделано?",
           })}
         >
-          {NOW_WAYS.map((w) => (
+          {/* The „Jetzt“ field moves the cards themselves, so it is offered only with cards to swap. */}
+          {NOW_WAYS.filter((w) => !w.field || way === "cards").map((w) => (
             <OptionCard
               key={w.emoji}
-              selected={w.field === nowWay.field}
-              onClick={() => nowWay.onField(w.field)}
+              selected={nowWay.mark === (w.field ? "field" : "arrow")}
+              onClick={() => nowWay.onMark(w.field ? "field" : "arrow")}
               picture={w.field ? <FieldPic /> : <ArrowPic />}
               title={t(w.label)}
               note={t(w.note)}
             />
           ))}
+          {TICK_WAYS.map((w) => (
+            <OptionCard
+              key={w.id}
+              selected={nowWay.mark === w.id}
+              onClick={() => nowWay.onMark(w.id)}
+              picture={<TickPic pen={w.id === "pen"} />}
+              title={t(w.title)}
+              pros={all(w.pros)}
+              cons={all(w.cons)}
+            />
+          ))}
         </OptionRow>
       )}
+      {nowWay && (nowWay.mark === "sticker" || nowWay.mark === "pen") && <FieldCount fields={nowWay.fields} onFields={nowWay.onFields} />}
     </>
   );
 }
