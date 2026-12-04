@@ -73,6 +73,8 @@ import {
   DEFAULT_REWARD,
   dayNamesIn,
   isWeekend,
+  motifClass,
+  themeVars,
 } from "./catalog";
 import { PAGE_WORLDS } from "./pageParts";
 import { makeSteps } from "./PrintSteps";
@@ -89,6 +91,21 @@ const promptIds = new Set(prompts.map((p) => p.id));
 describe("catalogue", () => {
   test("ids are unique within each list", () => {
     for (const list of [TASKS, REWARDS, MARKS, THEMES]) expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
+  });
+
+  test("a colour scheme offers matched colours, never one colour for everything (user request, 4 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    const hex = /^#[0-9a-f]{6}$/;
+    for (const theme of THEMES) {
+      const vars = themeVars(theme);
+      for (const [name, value] of Object.entries(vars)) expect(value, `${theme.id} ${name}`).toMatch(hex);
+      // The reward stands apart from the cards: its gift has a colour of its own, not the sheet's main colour.
+      expect(theme.prize, theme.id).not.toBe(theme.main);
+      // The parts of the day are told apart by their tints.
+      expect(new Set(Object.values(theme.tints)).size, theme.id).toBe(3);
+      expect(css, theme.id).toContain(`.rw-motif-${theme.pattern} .rw-prize-gift::before`);
+      expect(motifClass(theme, true), theme.id).toBe("");
+    }
   });
 
   test("templates name only what the catalogue has", () => {

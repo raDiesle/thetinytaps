@@ -43,6 +43,8 @@ import {
   TEMPLATES,
   THEME_BY_ID,
   THEMES,
+  motifClass,
+  themeVars,
 } from "./catalog";
 import { ItemPic, MarkPic, PartyPic, SheetStrip } from "./pictures";
 import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
@@ -179,7 +181,7 @@ export function BoardSheet({
   const realCount = example ? progress(board, real, linked, day).count : count;
   // Grey prints take their colours from .rw-grey; inline ones would win over it.
   const grey = greyPrint(look);
-  const style = grey ? undefined : ({ "--rw-paper": theme.paper, "--rw-main": theme.main, "--rw-ink": theme.ink } as CSSProperties);
+  const style = grey ? undefined : (themeVars(theme) as CSSProperties);
   const fieldProps = { mark, look, fresh, example, signs: board as WithSigns };
   const dateFormat = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(speechLang, options);
 
@@ -193,7 +195,7 @@ export function BoardSheet({
 
   return (
     <div
-      className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${groundClass(board.ground)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
+      className={`rw-sheet rw-kind-${board.kind}${frameClass(board.frame)}${groundClass(board.ground)}${motifClass(theme, grey)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${example ? " rw-with-examples" : ""}${editing ? " rw-editing" : ""}`}
       style={style}
     >
       <SheetGround ground={board.ground} theme={theme} />

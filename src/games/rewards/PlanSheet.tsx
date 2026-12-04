@@ -19,6 +19,8 @@ import {
   STEP_BY_ID,
   THEME_BY_ID,
   THEMES,
+  motifClass,
+  themeVars,
 } from "./catalog";
 import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
 import { ItemPic, MarkPic, NightPic, PartyPic, SheetStrip } from "./pictures";
@@ -225,7 +227,7 @@ export function PlanSheet({
   const title = planTitle(plan);
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const grey = look.print && !look.color;
-  const style = grey ? undefined : ({ "--rw-paper": theme.paper, "--rw-main": theme.main, "--rw-ink": theme.ink } as CSSProperties);
+  const style = grey ? undefined : (themeVars(theme) as CSSProperties);
   const shown = look.print ? undefined : ticks;
   // Only a printed day of a plan whose weekdays differ says which day it is; the screen has the switch above.
   const sub =
@@ -242,7 +244,7 @@ export function PlanSheet({
 
   return (
     <div
-      className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${groundClass(plan.ground)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
+      className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${groundClass(plan.ground)}${motifClass(theme, grey)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
       style={style}
     >
       <SheetGround ground={plan.ground} theme={theme} />

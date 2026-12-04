@@ -2920,13 +2920,14 @@ svg.rw-ground-pic {
 
 /*
  * The parts of a day on a month board and a week's rows (user feedback, November 2026): the morning's fields first on
- * a warm tint, then the day's on a light sky, then the evening's on lavender; greys on a grey print.
+ * a warm tint, then the day's, then the evening's; greys on a grey print. Each colour scheme brings its own three
+ * (`Theme.tints`, set inline by `themeVars`); these are the sun's, for anything drawn outside a sheet.
  */
 .rw-sheet,
 .pl-sheet {
-  --rw-tint-morning: #fff1c2;
-  --rw-tint-day: #ddeffc;
-  --rw-tint-evening: #e5ddf6;
+  --rw-tint-morning: #ffe0c2;
+  --rw-tint-day: #dcf1e3;
+  --rw-tint-evening: #d9e3fb;
 }
 
 .rw-grey {
@@ -3574,13 +3575,23 @@ svg.rw-ground-pic {
 /* ---------- The reward's field, set apart from the cards (`REWARD_FRAMES`, „Stil“; user request, 4 December 2026) ----------
    One look for a plan's goal (`.pl-goal`), a board's footer (`.rw-reward`) and a collecting way's end alike. Two classes
    at least, so it wins over `.pl-goal` and `.rw-reward` whichever of the two sheets loads first. Still, never moving:
-   the bow, stars and rosette are svgs in the markup (`RewardField.tsx`), the rays a gradient. */
+   the bow, stars and rosette are svgs in the markup (`RewardField.tsx`), the rays a gradient, the gift's motif a mask.
+   Its colours are the colour scheme's (`themeVars`): the reward in a colour of its own, set apart from the cards' –
+   the sun's gift red with a yellow ribbon (user request, 4 December 2026: „deutlicher farblich unterscheiden, z. B. rot“). */
 .rw-sheet {
   --rw-gold: #c9a227;
+  --rw-prize: #e5484d;
+  --rw-ribbon: #ffd23f;
+  --rw-motif: #f57f82;
+  --rw-prize-ink: #7f1d1d;
 }
 
 .rw-grey {
   --rw-gold: #8a8a8a;
+  --rw-prize: #ededed;
+  --rw-ribbon: #fff;
+  --rw-motif: #d6d6d6;
+  --rw-prize-ink: #222;
 }
 
 .rw-prize {
@@ -3596,37 +3607,179 @@ svg.rw-ground-pic {
 }
 
 .rw-pz-fill {
-  fill: color-mix(in srgb, var(--rw-main) 70%, #fff);
-  stroke: var(--rw-ink, #222);
+  fill: var(--rw-prize);
+  stroke: var(--rw-prize-ink, #222);
   stroke-width: 1;
 }
 
-/* Gift: the box wrapped in the sheet's colour, a bow on its top edge. */
-.pl-goal.rw-prize-gift,
-.rw-reward.rw-prize-gift {
-  border: max(3px, 0.9cqmin) solid var(--rw-main);
+/*
+ * Gift: a box wrapped in the scheme's paper – its colour with a small motif (dots, waves, flowers, hearts or stars,
+ * `.rw-motif-<id>` on the sheet) –, a lid, a ribbon crossing it and a bow on top. The reward's picture lies big on a
+ * white round where the ribbons cross, exactly in the box's middle, and its words on a white tag below (user request,
+ * 4 December 2026: the picture bigger, the empty room above and under it filled rather than plain).
+ */
+.pl-goal.rw-prize.rw-prize-gift {
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: max(3px, 0.8cqmin) solid color-mix(in srgb, var(--rw-prize) 55%, var(--rw-prize-ink));
   border-radius: 2.4cqmin;
   background:
-    linear-gradient(90deg, transparent 45%, color-mix(in srgb, var(--rw-main) 50%, #fff) 45% 55%, transparent 55%),
-    linear-gradient(0deg, transparent 47%, color-mix(in srgb, var(--rw-main) 50%, #fff) 47% 53%, transparent 53%), color-mix(in srgb, var(--rw-main) 18%, #fff);
+    linear-gradient(180deg, transparent 13%, color-mix(in srgb, var(--rw-prize-ink) 40%, transparent) 13% 14.2%, transparent 14.2%),
+    linear-gradient(180deg, color-mix(in srgb, var(--rw-prize) 82%, var(--rw-prize-ink)) 0 13%, transparent 13%), var(--rw-prize);
 }
 
-.rw-reward.rw-prize-gift {
-  background: color-mix(in srgb, var(--rw-main) 18%, #fff);
+.rw-reward.rw-prize.rw-prize-gift {
+  border: max(2px, 0.6cqmin) solid color-mix(in srgb, var(--rw-prize) 55%, var(--rw-prize-ink));
+  border-radius: 2.4cqmin;
+  background: var(--rw-prize);
+}
+
+/* The wrapping paper's motif and the ribbons, two layers under the picture and its words. */
+.rw-prize-gift::before,
+.rw-prize-gift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.rw-prize-gift::before {
+  background: var(--rw-motif);
+  mask-size: 5cqmin 5cqmin;
+  mask-repeat: repeat;
+}
+
+.pl-goal.rw-prize-gift::before {
+  mask-size: 34cqi 34cqi;
+}
+
+/* Without a motif (a grey print) the paper stays plain. */
+.rw-sheet:not([class*="rw-motif-"]) .rw-prize-gift::before {
+  display: none;
+}
+
+.rw-motif-dots .rw-prize-gift::before {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='5' cy='5' r='2.2'/><circle cx='15' cy='15' r='2.2'/></svg>");
+}
+
+.rw-motif-waves .rw-prize-gift::before {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M0 6q5-4 10 0t10 0M0 16q5-4 10 0t10 0' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/></svg>");
+}
+
+.rw-motif-flowers .rw-prize-gift::before {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><g transform='translate(7 7)'><circle cy='-2.6' r='1.7'/><circle cx='2.5' cy='-0.8' r='1.7'/><circle cx='1.5' cy='2.1' r='1.7'/><circle cx='-1.5' cy='2.1' r='1.7'/><circle cx='-2.5' cy='-0.8' r='1.7'/></g><g transform='translate(21 21)'><circle cy='-2.6' r='1.7'/><circle cx='2.5' cy='-0.8' r='1.7'/><circle cx='1.5' cy='2.1' r='1.7'/><circle cx='-1.5' cy='2.1' r='1.7'/><circle cx='-2.5' cy='-0.8' r='1.7'/></g></svg>");
+}
+
+.rw-motif-hearts .rw-prize-gift::before {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 9.5C3.2 7.6 2 6.2 2 4.6 2 3.2 3 2.2 4.2 2.2c.8 0 1.4.5 1.8 1.1.4-.6 1-1.1 1.8-1.1C9 2.2 10 3.2 10 4.6c0 1.6-1.2 3-4 4.9ZM18 21.5c-2.8-1.9-4-3.3-4-4.9 0-1.4 1-2.4 2.2-2.4.8 0 1.4.5 1.8 1.1.4-.6 1-1.1 1.8-1.1 1.2 0 2.2 1 2.2 2.4 0 1.6-1.2 3-4 4.9Z'/></svg>");
+}
+
+.rw-motif-stars .rw-prize-gift::before {
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 1.5l1.3 2.8 3 .4-2.2 2.1.6 3L6 8.3 3.3 9.8l.6-3L1.7 4.7l3-.4ZM18 13.5l1.3 2.8 3 .4-2.2 2.1.6 3-2.7-1.5-2.7 1.5.6-3-2.2-2.1 3-.4Z'/></svg>");
+}
+
+/* The ribbons: across the middle and down it on a plan's tall box, across the middle on a board's low one. */
+.pl-goal.rw-prize-gift::after {
+  background:
+    linear-gradient(90deg, transparent 41%, var(--rw-prize-ink) 41% 42%, transparent 42% 58%, var(--rw-prize-ink) 58% 59%, transparent 59%),
+    linear-gradient(
+      180deg,
+      transparent calc(50% - 8cqi),
+      var(--rw-prize-ink) calc(50% - 8cqi) calc(50% - 7cqi),
+      transparent calc(50% - 7cqi) calc(50% + 7cqi),
+      var(--rw-prize-ink) calc(50% + 7cqi) calc(50% + 8cqi),
+      transparent calc(50% + 8cqi)
+    ),
+    linear-gradient(90deg, transparent 42%, var(--rw-ribbon) 42% 58%, transparent 58%),
+    linear-gradient(180deg, transparent calc(50% - 7cqi), var(--rw-ribbon) calc(50% - 7cqi) calc(50% + 7cqi), transparent calc(50% + 7cqi));
+}
+
+.rw-reward.rw-prize-gift::after {
+  background: linear-gradient(180deg, transparent 38%, var(--rw-ribbon) 38% 62%, transparent 62%);
+}
+
+/* The picture on its white round where the ribbons cross, as big as the box allows. */
+.pl-goal.rw-prize-gift > .pl-goal-pic {
+  z-index: 1;
+  grid-row: 2;
+  box-sizing: border-box;
+  width: min(82cqi, 52cqh);
+  height: min(82cqi, 52cqh);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 max(2px, 3cqi) var(--rw-ribbon),
+    0 0 0 calc(max(2px, 3cqi) + 1.5px) var(--rw-prize-ink);
+  font-size: min(48cqi, 30cqh);
+}
+
+.pl-goal.rw-prize-gift > .pl-goal-pic .rw-pic {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+
+/* The words on a white tag below the picture, on the ribbon. */
+.pl-goal.rw-prize-gift > .pl-goal-label {
+  z-index: 1;
+  grid-row: 3;
+  box-sizing: border-box;
+  max-width: 90cqi;
+  padding: 0.1em 0.5em;
+  border: 1.5px solid var(--rw-prize-ink);
+  border-radius: 0.4em;
+  background: #fff;
+  color: var(--rw-ink, #222);
+  font-size: clamp(0.7rem, min(12cqi, 7cqh), 1.6rem);
+}
+
+.pl-goal.rw-prize-gift.reached {
+  box-shadow: 0 0 0 max(3px, 1cqmin) var(--rw-ribbon);
+}
+
+/* A board's gift is low: its picture and words each on white, over the ribbon running across. */
+.rw-reward.rw-prize-gift > :is(.rw-reward-emoji, .rw-reward-label) {
+  z-index: 1;
+}
+
+.rw-reward.rw-prize-gift > .rw-reward-emoji {
+  padding: 0.08em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 max(2px, 0.5cqmin) var(--rw-ribbon);
+}
+
+.rw-reward.rw-prize-gift > .rw-reward-label {
+  position: relative;
+  padding: 0 0.4em;
+  border: 1.5px solid var(--rw-prize-ink);
+  border-radius: 0.3em;
+  background: #fff;
+  color: var(--rw-ink, #222);
 }
 
 .rw-pz-bow {
   position: absolute;
   top: 0;
   left: 50%;
-  z-index: 1;
+  z-index: 2;
   width: 12cqmin;
   translate: -50% -62%;
   pointer-events: none;
 }
 
+.rw-pz-bow .rw-pz-fill {
+  fill: var(--rw-ribbon);
+}
+
 .pl-goal > .rw-pz-bow {
-  width: 64%;
+  width: 64cqi;
 }
 
 .rw-reward.rw-prize-gift > .rw-act {
@@ -3636,8 +3789,8 @@ svg.rw-ground-pic {
 }
 
 .rw-pz-knot {
-  fill: var(--rw-main);
-  stroke: var(--rw-ink, #222);
+  fill: color-mix(in srgb, var(--rw-ribbon) 75%, var(--rw-prize-ink));
+  stroke: var(--rw-prize-ink, #222);
   stroke-width: 1;
 }
 
@@ -3730,13 +3883,13 @@ svg.rw-ground-pic {
   padding: 0 0.5em;
   border: max(1px, 0.3cqmin) solid var(--rw-ink, #222);
   border-radius: 0.3em;
-  background: color-mix(in srgb, var(--rw-main) 35%, #fff);
+  background: color-mix(in srgb, var(--rw-ribbon) 45%, #fff);
 }
 
-/* Rays: a round of sun rays in the sheet's colour behind the picture, in a box of the sheet's colour. */
+/* Rays: a round of sun rays in the reward's colour behind the picture, in a box of that colour. */
 .pl-goal.rw-prize-rays,
 .rw-reward.rw-prize-rays {
-  border: max(2px, 0.6cqmin) solid var(--rw-main);
+  border: max(2px, 0.6cqmin) solid var(--rw-prize);
   border-radius: 2.4cqmin;
   background: #fff;
 }
@@ -3746,7 +3899,7 @@ svg.rw-ground-pic {
   border-radius: 50%;
   background:
     radial-gradient(circle, #fff 0 28%, transparent 30%),
-    repeating-conic-gradient(color-mix(in srgb, var(--rw-main) 75%, #fff) 0 10deg, color-mix(in srgb, var(--rw-main) 18%, #fff) 10deg 22.5deg);
+    repeating-conic-gradient(color-mix(in srgb, var(--rw-prize) 75%, #fff) 0 10deg, color-mix(in srgb, var(--rw-prize) 15%, #fff) 10deg 22.5deg);
 }
 
 /* Like the cards: the plain box of before (`.pl-goal`, the board's pill) – nothing more. */

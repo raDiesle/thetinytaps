@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, 
 import { createPortal } from "react-dom";
 import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
-import type { Theme } from "./catalog";
+import { type Theme, themeVars } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
 import { picture } from "./pictures";
 import {
@@ -387,9 +387,7 @@ export function PosterPrint({
                 width: `${layout.width}mm`,
                 height: `${layout.height}mm`,
                 padding: `${pad}mm`,
-                "--rw-paper": theme.paper,
-                "--rw-main": theme.main,
-                "--rw-ink": theme.ink,
+                ...themeVars(theme),
                 ...(backdrop ? { backgroundImage: `url("${backdrop}")` } : {}),
               } as CSSProperties
             }

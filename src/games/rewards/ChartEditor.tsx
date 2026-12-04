@@ -76,6 +76,7 @@ import {
   TEMPLATES,
   type Theme,
   THEMES,
+  themeVars,
 } from "./catalog";
 import {
   DAY_PARTS_CHOICES,
@@ -286,7 +287,15 @@ const KIND_OF_CHART: Localized = {
 };
 /** The box of the chart's looks: colours and frame now, more later (ideas in area T). */
 const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
-const COLOURS: Localized = { de: "Farben", en: "Colours", zh: "颜色", hi: "रंग", es: "Colores", ar: "الألوان", ru: "Цвета" };
+const COLOURS: Localized = {
+  de: "Farbschema",
+  en: "Colour scheme",
+  zh: "配色",
+  hi: "रंग योजना",
+  es: "Combinación de colores",
+  ar: "نظام الألوان",
+  ru: "Цветовая схема",
+};
 const FRAME: Localized = { de: "Rahmen", en: "Frame", zh: "边框", hi: "फ़्रेम", es: "Marco", ar: "الإطار", ru: "Рамка" };
 const GROUND: EnglishFirst = { en: "Background", de: "Hintergrund", zh: "背景", hi: "पृष्ठभूमि", es: "Fondo", ar: "الخلفية", ru: "Фон" };
 const PRIZE: EnglishFirst = {
@@ -817,7 +826,7 @@ export function ChartEditor({
                     aria-pressed={on}
                     aria-label={t(theme.label)}
                     title={t(theme.label)}
-                    style={{ background: theme.paper, borderColor: theme.ink, boxShadow: `inset 0 0 0 5px ${theme.main}` }}
+                    style={{ background: swatchOf(theme), borderColor: theme.ink }}
                     onClick={() => onChange(withChart(draft, { theme: theme.id }))}
                   />
                 );
@@ -855,7 +864,7 @@ export function ChartEditor({
                 className="rw-frames"
                 role="group"
                 aria-label={t(PRIZE)}
-                style={{ "--rw-frame-main": (THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]).main } as CSSProperties}
+                style={themeVars(THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]) as CSSProperties}
               >
                 {REWARD_FRAMES.map((frame) => (
                   <button
@@ -1205,8 +1214,18 @@ function KindPic({ id }: { id: ChartKind }) {
  * A reward field's look as a small picture for „Stil“: two small cards and the reward's box beside them in that look –
  * a gift with its bow, a gold frame with stars, a rosette, rays, or a card like the others – in the chosen colours.
  */
+/**
+ * A colour scheme's swatch: a round of its colours side by side – the cards', the reward's and its ribbon, the day's
+ * tints – on its paper, so a grown-up sees the colours that go together, not one colour (user request, 4 December 2026).
+ */
+function swatchOf(theme: Theme): string {
+  const { main, prize, ribbon, tints } = theme;
+  return `conic-gradient(${main} 0 30%, ${prize} 0 52%, ${ribbon} 0 64%, ${tints.morning} 0 76%, ${tints.day} 0 88%, ${tints.evening} 0)`;
+}
+
 function PrizePic({ id }: { id: RewardFrame }) {
-  const main = "var(--rw-frame-main, #f6c453)";
+  const main = "var(--rw-prize, #e5484d)";
+  const ribbon = "var(--rw-ribbon, #ffd23f)";
   const gold = "#c9a227";
   const box = { x: 21, y: 8, width: 15, height: 17, rx: 2 };
   return (
@@ -1215,10 +1234,13 @@ function PrizePic({ id }: { id: RewardFrame }) {
       <rect x={12} y={11} width={7.5} height={7.5} rx={1.4} fill="#fff" stroke="currentColor" strokeWidth={0.8} />
       {id === "gift" && (
         <>
-          <rect {...box} fill={main} fillOpacity={0.3} stroke={main} strokeWidth={1.8} />
+          <rect {...box} fill={main} stroke="currentColor" strokeWidth={0.6} />
+          <rect x={26.8} y={8} width={3.4} height={17} fill={ribbon} />
+          <rect x={21} y={14.8} width={15} height={3.4} fill={ribbon} />
+          <circle cx={28.5} cy={16.5} r={3.6} fill="#fff" stroke="currentColor" strokeWidth={0.5} />
           <path
             d="M28.5 8c-2.5-4-6.5-4-6-1.3.3 1.6 3.2 2 6 1.3Zm0 0c2.5-4 6.5-4 6-1.3-.3 1.6-3.2 2-6 1.3Z"
-            fill={main}
+            fill={ribbon}
             stroke="currentColor"
             strokeWidth={0.6}
           />

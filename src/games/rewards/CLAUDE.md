@@ -34,7 +34,7 @@ Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu�
 component, the very sheet that will be used, changed right on it (WYSIWYG). From the top (user request, 1 December 2026): two boxes side
 by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the three kinds
 as big tabs on its top edge, and in the box under them the Zeitraum and the Tageszeiten with the other options of that
-chart, which belong together) and **„Stil“** (`.rw-box-style`: Farben, Rahmen and Hintergrund) –, then the edit bar with only ↶ ↷,
+chart, which belong together) and **„Stil“** (`.rw-box-style`: Farbschema, Rahmen, Belohnungsfeld and Hintergrund) –, then the edit bar with only ↶ ↷,
 then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain) is a row of three paper tabs, each a small ink drawing (`KindPic`,
@@ -224,7 +224,7 @@ targets) – keep it that way.
 - `catalog.ts` – `CHART_TYPES` (Belohnungstafel, Zeitplan) and what grown-ups pick from: tasks (with `linked` for Zähne putzen and Töpfchen, and `slots` for the
   times of day they come with – Zähne putzen: morning and evening), the times of day (`SLOTS`: ☀️ morgens, 🌤️ mittags,
   🌙 abends), rewards (time together first, the ice cream last), marks for a field (with an outline to colour in for
-  some), colours, the four views (`KINDS`: Tag, Woche, Monat, Sammeln, each with a line for grown-ups) and the
+  some), the colour schemes (`THEMES`, below; `themeVars`, `motifClass`), the four views (`KINDS`: Tag, Woche, Monat, Sammeln, each with a line for grown-ups) and the
   templates (each with a `hint`, and `slots` where a task has other times than in the catalogue: „Mein Tag“ dresses in
   the morning, bathes in the evening and brushes at both). Each entry has an
   emoji; its picture comes from `pictures.tsx`.
@@ -498,14 +498,26 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - **The reward's field is set apart from the cards it is earned by** (user request, 4 December 2026: „damit klar ist,
   dass das die Belohnung ist, und die anderen Felder das, was man dafür tun muss … mehrere Varianten … als Teil der
   Rahmen-Stile“): „Stil“ → „Belohnungsfeld“, right after „Rahmen“, picks its look (`REWARD_FRAMES`, `Board.rewardFrame`,
-  `Plan.rewardFrame`, each with a small `PrizePic`): a gift wrapped in the sheet's colour with a ribbon and a bow
-  (default), a double gold frame with a star in each corner, a rosette behind the picture with its words on a band, sun
+  `Plan.rewardFrame`, each with a small `PrizePic`): a gift (default) wrapped in the scheme's own reward colour (red on
+  „Sonne“) with the scheme's motif on its paper, a lid, a ribbon crossing it and a bow, the reward's picture big on a
+  white round in its middle and its words on a white tag below, so the room above and below the picture is the gift's
+  and never empty (user request, 4 December 2026: the picture was small in a big empty field), a double gold frame with a star in each corner, a rosette behind the picture with its words on a band, sun
   rays behind it, or plainly like the cards. Its class is `prizeClass` on `.pl-goal` and `.rw-reward` (`.rw-prize-<id>`),
   its drawn parts still svgs in `RewardField.tsx` (`PrizeDeco`, `PrizeBack`) with classes `rw-pz-*` – never
   `rw-prize-…`, which the data classes take (a rosette's svg once got the box's rules). Grey on a grey print
   (`--rw-gold`), nothing moves. A new look joins `REWARD_FRAMES` with seven names, its CSS and its `PrizePic`
   (`rewards.test.ts`); look at it on a plan and on a board (where the low field's action hangs from its foot) and in the
   print preview.
+- **A colour scheme is a set of matched colours, never one colour for everything** (user request, 4 December 2026:
+  „die Wahl eines Themes soll nicht konsequent die Farbe vorgeben … Farbschemas, die gut aufeinander abgestimmte Farben
+  anbieten … auch Hintergrundfarben“): each of `THEMES` („Farbschema“ in „Stil“) gives the paper, the main colour and the
+  ink, the three day parts' tints, the weekend's wash and its edge, and the reward's own colour, ribbon, motif colour and
+  ink with a motif for the gift's paper (`pattern`: dots, waves, flowers, hearts, stars). `themeVars` sets them all as
+  `--rw-*` on the sheet (screen, A4 and poster alike) and `motifClass` adds `.rw-motif-<pattern>`; a grey print sets
+  neither, so `.rw-grey` keeps its greys and the gift is white with outlines. The reward's colour is always another than
+  the main one, so the reward stands apart from the cards; the swatch in „Stil“ shows the scheme's colours together
+  (`swatchOf`), never one plain colour. A new scheme gives every field and, with a new motif, its mask in `rewards.css`
+  (`rewards.test.ts`); look at it on a plan and a board, and its tints side by side, before adding it.
 - A frame is a class on the sheet (`frameClass`, `.rw-sheet.rw-frame-<id>`), so screen, A4 and poster draw it alike; a
   new frame joins `SHEET_FRAMES` with its picture and seven names (`rewards.test.ts`). „Linie“ is the default and saved
   as no frame at all. A frame is the whole chart's style, not only the sheet's edge (user request, 2 December 2026):

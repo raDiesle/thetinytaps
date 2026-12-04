@@ -370,16 +370,40 @@ export const MARKS: CatalogMark[] = [
   { id: "smiley", emoji: "😊", label: { de: "Lachgesicht", en: "Smiley face", zh: "笑脸", hi: "मुस्कान", es: "Carita feliz", ar: "وجه ضاحك", ru: "Улыбка" } },
 ];
 
-/** Colours of a board, on screen and in colour prints. */
+/** The motif printed on the gift's wrapping paper, one per colour scheme (`.rw-motif-<id>` in rewards.css). */
+export type GiftMotif = "dots" | "waves" | "flowers" | "hearts" | "stars";
+
+/**
+ * A colour scheme of a chart, on screen and in colour prints (user request, 4 December 2026: „die Wahl eines Themes soll
+ * nicht konsequent die Farbe vorgeben … Farbschemas, die gut aufeinander abgestimmte Farben anbieten“): never one colour
+ * for everything, but a few that go together – the sheet's paper, the cards' colour, the tints of the day's parts and of
+ * the weekend, and the reward in a colour set off against the cards (the gift red on a sunny chart), its ribbon and its
+ * wrapping paper's motif. `themeVars` hands them to the sheet as CSS variables.
+ */
 export interface Theme {
   id: string;
   label: Localized;
   /** The page behind the board. */
   paper: string;
-  /** Fields, headings, the goal. */
+  /** Fields, headings, the cards' frames. */
   main: string;
   /** Lines and text on `main`. */
   ink: string;
+  /** The reward's box (the gift's wrapping, the rosette, the rays): a colour of its own, set apart from `main`. */
+  prize: string;
+  /** The gift's ribbon and bow, going with `prize`. */
+  ribbon: string;
+  /** The small motif on the gift's paper, a lighter or contrasting shade of `prize`. */
+  motif: string;
+  /** Outlines on `prize` and `ribbon`. */
+  prizeInk: string;
+  /** What the wrapping paper shows. */
+  pattern: GiftMotif;
+  /** The day's parts behind their lines and fields: morning, day, evening. */
+  tints: { morning: string; day: string; evening: string };
+  /** Saturday and Sunday: their wash and the ink of their names. */
+  weekend: string;
+  weekendInk: string;
 }
 
 export const THEMES: Theme[] = [
@@ -389,27 +413,59 @@ export const THEMES: Theme[] = [
     paper: "#fff8e1",
     main: "#ffd23f",
     ink: "#7a4b00",
+    prize: "#e5484d",
+    ribbon: "#ffd23f",
+    motif: "#f57f82",
+    prizeInk: "#7f1d1d",
+    pattern: "dots",
+    tints: { morning: "#ffe0c2", day: "#dcf1e3", evening: "#d9e3fb" },
+    weekend: "#ffe0cc",
+    weekendInk: "#b4472a",
   },
   {
     id: "meer",
     label: { de: "🌊 Meer", en: "🌊 Sea", zh: "🌊 大海", hi: "🌊 समुद्र", es: "🌊 Mar", ar: "🌊 بحر", ru: "🌊 Море" },
-    paper: "#e8f6ff",
+    paper: "#eef8ff",
     main: "#7cc8f2",
     ink: "#0f4c81",
+    prize: "#ff7f50",
+    ribbon: "#2f80c0",
+    motif: "#ffb08f",
+    prizeInk: "#7a2a12",
+    pattern: "waves",
+    tints: { morning: "#fdecc8", day: "#d3f1f0", evening: "#d6dcf5" },
+    weekend: "#ffe0d6",
+    weekendInk: "#c0472b",
   },
   {
     id: "wiese",
     label: { de: "🌿 Wiese", en: "🌿 Meadow", zh: "🌿 草地", hi: "🌿 घास का मैदान", es: "🌿 Prado", ar: "🌿 مرج", ru: "🌿 Луг" },
-    paper: "#eefbe6",
+    paper: "#f3fbe9",
     main: "#9bd77a",
     ink: "#2f6b1f",
+    prize: "#e8524a",
+    ribbon: "#ffd84d",
+    motif: "#ffffff",
+    prizeInk: "#7a1f17",
+    pattern: "flowers",
+    tints: { morning: "#fff2bf", day: "#e0f3d2", evening: "#dfe5f6" },
+    weekend: "#ffe3cc",
+    weekendInk: "#b0532a",
   },
   {
     id: "beere",
     label: { de: "🍓 Beere", en: "🍓 Berry", zh: "🍓 莓果", hi: "🍓 स्ट्रॉबेरी", es: "🍓 Frutos rojos", ar: "🍓 توت", ru: "🍓 Ягода" },
-    paper: "#fff0f6",
+    paper: "#fff3f8",
     main: "#ffa8cc",
     ink: "#8c1b4f",
+    prize: "#c8245e",
+    ribbon: "#7fd1a0",
+    motif: "#e8679a",
+    prizeInk: "#5c0b2c",
+    pattern: "hearts",
+    tints: { morning: "#ffe9d6", day: "#e3f6ea", evening: "#efe0f7" },
+    weekend: "#fde2cf",
+    weekendInk: "#a8342a",
   },
   {
     id: "nacht",
@@ -417,8 +473,41 @@ export const THEMES: Theme[] = [
     paper: "#f1efff",
     main: "#b3a8ff",
     ink: "#3d2f8f",
+    prize: "#4b3ba8",
+    ribbon: "#ffc933",
+    motif: "#ffd966",
+    prizeInk: "#1f1650",
+    pattern: "stars",
+    tints: { morning: "#ffe8c4", day: "#dbeaff", evening: "#d8d1f6" },
+    weekend: "#ffe3cf",
+    weekendInk: "#a3452a",
   },
 ];
+
+/**
+ * A scheme's colours as the CSS variables of a sheet (`--rw-paper`, `--rw-main`, `--rw-ink`, the reward's
+ * `--rw-prize`, `--rw-ribbon`, `--rw-motif`, `--rw-prize-ink`, the parts' `--rw-tint-*` and the weekend's), set inline on
+ * the sheet or page, so they win over the defaults in rewards.css – never on a grey print, whose `.rw-grey` sets greys.
+ */
+export function themeVars(theme: Theme): Record<string, string> {
+  return {
+    "--rw-paper": theme.paper,
+    "--rw-main": theme.main,
+    "--rw-ink": theme.ink,
+    "--rw-prize": theme.prize,
+    "--rw-ribbon": theme.ribbon,
+    "--rw-motif": theme.motif,
+    "--rw-prize-ink": theme.prizeInk,
+    "--rw-tint-morning": theme.tints.morning,
+    "--rw-tint-day": theme.tints.day,
+    "--rw-tint-evening": theme.tints.evening,
+    "--rw-weekend": theme.weekend,
+    "--rw-weekend-ink": theme.weekendInk,
+  };
+}
+
+/** The class naming a scheme's gift motif on a sheet (` rw-motif-<pattern>`), nothing on a grey print. */
+export const motifClass = (theme: Theme, grey: boolean): string => (grey ? "" : ` rw-motif-${theme.pattern}`);
 
 /**
  * The sheet's frame, the second choice of the editor's „Stil“ beside the colours (user request, 1 December 2026): the
