@@ -1,139 +1,256 @@
-import { type CSSProperties, type ReactNode, type Ref, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { NOW_WAYS } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
 import { DESIGN, PRINT } from "./pageParts";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, type TickWay } from "./settings";
+import { AcrylicLink, MarkerLink, StickerLink } from "./shopLinks";
 
-// „Bearbeiten & Drucken“ as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
-// Hilfen bei jedem Schritt … und wie das finale Produkt aussieht, ggf. mit Vor- und Nachteilen der Wahl“): the chart is
-// changed, then it is decided whether its cards stay fixed or can be swapped, then what it goes on, then it is printed.
-// Each choice is a card with a small drawing of what it makes, its pros (✓) and cons (–), and beside the choices the
-// pages as they will come out.
+// Making a chart as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
+// Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“; reshaped 5 December 2026: „biete nur einen
+// Weiter-Knopf an, nicht die Schritte“): the chart is changed, then it is decided whether it is printed or used on the
+// screen, and for paper whether its cards stay fixed or can be swapped, where it is printed, how it is marked, and
+// last it is printed – the pages as they come out shown only there, at the end of the questions. Each choice is a card
+// with a small drawing of what it makes and its pros (✓) and cons (–).
 
-/** The steps of making a chart for paper, in their order. */
-export type MakeStep = "edit" | "way" | "medium" | "print";
+/** The steps of making a chart, in their order. */
+export type MakeStep = "edit" | "output" | "way" | "medium" | "finish" | "print";
 
-/** A step after the editor: what the print panels show. */
-export type PrintStep = Exclude<MakeStep, "edit">;
+/** A step for paper after the question „print or on screen?“: what the print panels show. */
+export type PrintStep = Exclude<MakeStep, "edit" | "output">;
 
-/** Each step's sign and name on the step bar. */
-const STEP_NAMES: Record<MakeStep, { emoji: string; label: Texts }> = {
-  edit: { emoji: "✏️", label: DESIGN },
+/** „Erstellen“: step 1 of a chart not made yet (user request, 5 December 2026: „Bearbeiten“ only once it exists). */
+export const CREATE: EnglishFirst = { en: "Create", de: "Erstellen", zh: "创建", hi: "बनाएँ", es: "Crear", ar: "إنشاء", ru: "Создать" };
+
+/** Each step's name, said by „Zurück“ and „Weiter“ under the mouse and read out. */
+const STEP_NAMES: Record<MakeStep, Texts> = {
+  edit: DESIGN,
+  output: {
+    en: "Print or use on screen?",
+    de: "Drucken oder am Bildschirm?",
+    zh: "打印还是在屏幕上用？",
+    hi: "प्रिंट करें या स्क्रीन पर इस्तेमाल करें?",
+    es: "¿Imprimir o usar en pantalla?",
+    ar: "طباعة أم استخدام على الشاشة؟",
+    ru: "Печатать или на экране?",
+  },
   way: {
-    emoji: "🧩",
-    label: {
-      en: "Fixed or swappable?",
-      de: "Fest oder austauschbar?",
-      zh: "固定还是可换？",
-      hi: "पक्का या बदलने लायक?",
-      es: "¿Fijo o intercambiable?",
-      ar: "ثابت أم قابل للتبديل؟",
-      ru: "Неизменно или сменно?",
-    },
+    en: "Fixed or swappable?",
+    de: "Fest oder austauschbar?",
+    zh: "固定还是可换？",
+    hi: "पक्का या बदलने लायक?",
+    es: "¿Fijo o intercambiable?",
+    ar: "ثابت أم قابل للتبديل؟",
+    ru: "Неизменно или сменно?",
   },
   medium: {
-    emoji: "📄",
-    label: { en: "On what?", de: "Worauf?", zh: "印在什么上？", hi: "किस पर?", es: "¿En qué?", ar: "على ماذا؟", ru: "На чём?" },
+    en: "Where to print?",
+    de: "Wo drucken?",
+    zh: "在哪里打印？",
+    hi: "कहाँ प्रिंट करें?",
+    es: "¿Dónde imprimir?",
+    ar: "أين تُطبع؟",
+    ru: "Где печатать?",
   },
-  print: { emoji: "🖨️", label: PRINT },
+  finish: {
+    en: "Frame & marking",
+    de: "Rahmen & Markieren",
+    zh: "相框和标记",
+    hi: "फ़्रेम और निशान",
+    es: "Marco y marcas",
+    ar: "الإطار والعلامات",
+    ru: "Рамка и отметки",
+  },
+  print: PRINT,
 };
 
-/** The steps a chart goes through: the way only where it may have cards (a Countdown has none). */
-export const makeSteps = (cards: boolean): MakeStep[] => (cards ? ["edit", "way", "medium", "print"] : ["edit", "medium", "print"]);
-
-/** The numbered steps as one bar of joined tabs, each a tap to go there; the ones done ticked. */
-export function StepBar({ steps, step, onStep, disabled }: { steps: MakeStep[]; step: MakeStep; onStep: (step: MakeStep) => void; disabled?: boolean }) {
-  const t = useT();
-  const at = steps.indexOf(step);
-  return (
-    <ol className="rw-steps" aria-label={t({ en: "Steps", de: "Schritte", zh: "步骤", hi: "चरण", es: "Pasos", ar: "الخطوات", ru: "Шаги" })}>
-      {steps.map((s, i) => (
-        <li key={s}>
-          <button
-            type="button"
-            className="rw-step"
-            aria-current={s === step ? "step" : undefined}
-            data-done={i < at || undefined}
-            disabled={disabled && s !== step}
-            onClick={() => s !== step && onStep(s)}
-          >
-            <span className="rw-step-number" aria-hidden>
-              {i < at ? "✓" : i + 1}
-            </span>
-            <span className="rw-step-emoji" aria-hidden>
-              {STEP_NAMES[s].emoji}
-            </span>
-            <span className="rw-step-label">{t(STEP_NAMES[s].label)}</span>
-          </button>
-        </li>
-      ))}
-    </ol>
-  );
-}
+/**
+ * The steps a chart goes through: after the editor the question „print or on screen?“, then for paper the way where
+ * it may have cards (a Countdown has none), where it is printed, the frame and marking where there is something to
+ * choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow, field, stickers or pen), and the print.
+ */
+export const makeSteps = (cards: boolean, finish: boolean): MakeStep[] => [
+  "edit",
+  "output",
+  ...(cards ? (["way"] as const) : []),
+  "medium",
+  ...(finish ? (["finish"] as const) : []),
+  "print",
+];
 
 /**
- * The steps of making a chart with „Zurück“ and the big „Weiter: …“ right beside them, sticking on top while the page
- * scrolls (user feedback, 5 December 2026: „Weiter“ at the page's bottom right was hardly seen). The same row heads the
- * wizard (＋ Neu, step 1 of the same steps, `children` adding „Digital verwenden“ and „Abbrechen“) and „Bearbeiten &
- * Drucken“ of a chart made, so both look and work alike. `nextHint` says what „Weiter“ does beyond going on (the
- * wizard saves the chart first); `disabled` holds every way on while the chart can't be made yet.
+ * „← Zurück“ and „Weiter →“, small and on the left above the step (user request, 5 December 2026: „nur einen
+ * Weiter-Knopf, nicht die Schritte“, „Zurück und Weiter mehr links und kompakter“, not sticky) – the same row in the
+ * wizard (＋ Neu) and while a chart made is changed or printed. The step's own question says where one is. On the
+ * question „print or on screen?“ there is no „Weiter“: a tap on a choice goes on. `creating` names step 1 „Erstellen“;
+ * `nextHint` says what „Weiter“ does beyond going on (the wizard saves the chart first); `disabled` holds it while the
+ * chart can't be made yet; `children` follow the buttons.
  */
 export function StepRow({
   steps,
   step,
   onStep,
+  creating,
   nextHint,
   disabled,
   children,
-  ref,
 }: {
   steps: MakeStep[];
   step: MakeStep;
   onStep: (step: MakeStep) => void;
+  creating?: boolean;
   nextHint?: string;
   disabled?: boolean;
   children?: ReactNode;
-  ref?: Ref<HTMLElement>;
 }) {
   const t = useT();
   const at = steps.indexOf(step);
   const before = steps[at - 1];
-  const after = steps[at + 1];
+  const after = step === "output" ? undefined : steps[at + 1];
+  const name = (s: MakeStep) => t(s === "edit" && creating ? CREATE : STEP_NAMES[s]);
   return (
-    <header ref={ref} className="rw-step-row">
-      <StepBar steps={steps} step={step} onStep={onStep} disabled={disabled} />
-      <nav className="rw-step-nav">
-        {before && (
-          <button type="button" className="rw-step-back" title={t(STEP_NAMES[before].label)} onClick={() => onStep(before)}>
-            ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
-          </button>
-        )}
-        {after && (
-          <button type="button" className="rw-step-next" title={nextHint} disabled={disabled} onClick={() => onStep(after)}>
-            {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })}:{" "}
-            <span aria-hidden>{STEP_NAMES[after].emoji}</span> <span className="rw-step-label">{t(STEP_NAMES[after].label)}</span> →
-          </button>
-        )}
-        {children}
-      </nav>
-    </header>
+    <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
+      {before && (
+        <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
+          ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
+        </button>
+      )}
+      {after && (
+        <button
+          type="button"
+          className="rw-step-next"
+          title={nextHint ? `${name(after)} – ${nextHint}` : name(after)}
+          disabled={disabled}
+          onClick={() => onStep(after)}
+        >
+          {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })} →
+        </button>
+      )}
+      {children}
+    </nav>
   );
 }
 
-/** How tall a sticky head is, as `--rw-head-h` for what sticks right under it (the editor's ↶ ↷ bar). */
-export function useHeadHeight() {
-  // A callback ref: the head comes and goes with the steps, and the observer follows the element there is.
-  const [head, ref] = useState<HTMLElement | null>(null);
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    if (!head) return setHeight(0);
-    const observer = new ResizeObserver(() => setHeight(head.offsetHeight));
-    observer.observe(head);
-    return () => observer.disconnect();
-  }, [head]);
-  return { ref, style: { "--rw-head-h": `${height}px` } as CSSProperties };
+/** Where „print or on screen?“ leads: on to the print's steps, or the chart in use on the screen. */
+export type Output = "print" | "screen";
+
+/** A printer with a sheet coming out of it, the chart's cards on it. */
+function PrinterPic() {
+  return (
+    <svg viewBox="0 0 120 80">
+      <rect x="36" y="6" width="48" height="26" rx="2" fill={PAPER} stroke={INK} strokeWidth="1.5" />
+      <rect x="20" y="28" width="80" height="30" rx="6" fill="#d9d2c6" stroke={INK} strokeWidth="1.5" />
+      <circle cx="88" cy="38" r="2.5" fill="#5cb85c" />
+      <rect x="34" y="50" width="52" height="26" rx="1.5" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+      {[40, 54, 68].map((x) => (
+        <rect key={x} x={x} y="56" width="11" height="11" rx="1.5" fill={CARD} stroke={INK} strokeWidth="0.8" />
+      ))}
+    </svg>
+  );
 }
+
+/** A tablet with the chart's cards on it and a finger tapping one. */
+function ScreenPic() {
+  return (
+    <svg viewBox="0 0 120 80">
+      <rect x="16" y="8" width="88" height="62" rx="7" fill="#3d3045" />
+      <rect x="22" y="14" width="76" height="50" rx="2" fill={PAPER} />
+      {[28, 52, 76].map((x, i) => (
+        <rect key={x} x={x} y="26" width="16" height="16" rx="2" fill={i === 0 ? MAIN : CARD} stroke={INK} strokeWidth="0.8" />
+      ))}
+      <path d="M60 78 v-20 a4 4 0 0 1 8 0 v8 a4 4 0 0 1 8 2 v10" fill="#f2c9a5" stroke={INK} strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+/**
+ * Step 2: printed or used on the screen (user request, 5 December 2026: „der zweite Schritt fragt, ob man es drucken
+ * will oder digital verwenden“). A tap on either goes on at once – to the print's steps or to the chart in use. The
+ * card for paper says from the start that the grown-up picks where it is printed: no service is set by the page.
+ */
+export function OutputStep({ onOutput }: { onOutput: (output: Output) => void }) {
+  const t = useT();
+  return (
+    <section className="rw-step-body">
+      <OptionRow question={t(STEP_NAMES.output)}>
+        <OptionCard
+          selected={false}
+          onClick={() => onOutput("print")}
+          picture={<PrinterPic />}
+          title={t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" })}
+          pros={[
+            t({
+              en: "✓ It hangs where your child sees it all day",
+              de: "✓ Hängt da, wo Ihr Kind es den ganzen Tag sieht",
+              zh: "✓ 挂在孩子整天都能看到的地方",
+              hi: "✓ वहाँ टँगता है जहाँ बच्चा उसे दिन भर देखता है",
+              es: "✓ Cuelga donde su peque lo ve todo el día",
+              ar: "✓ يُعلّق حيث يراه طفلكم طوال اليوم",
+              ru: "✓ Висит там, где ребёнок видит его весь день",
+            }),
+            t(YOUR_CHOICE),
+          ]}
+        />
+        <OptionCard
+          selected={false}
+          onClick={() => onOutput("screen")}
+          picture={<ScreenPic />}
+          title={t({
+            en: "Use on screen",
+            de: "Am Bildschirm verwenden",
+            zh: "在屏幕上使用",
+            hi: "स्क्रीन पर इस्तेमाल करें",
+            es: "Usar en pantalla",
+            ar: "الاستخدام على الشاشة",
+            ru: "Пользоваться на экране",
+          })}
+          pros={[
+            t({
+              en: "✓ Ready at once, nothing to print",
+              de: "✓ Sofort fertig, nichts zu drucken",
+              zh: "✓ 马上就能用，不用打印",
+              hi: "✓ तुरंत तैयार, कुछ छापना नहीं",
+              es: "✓ Listo al momento, nada que imprimir",
+              ar: "✓ جاهز فورًا، لا شيء للطباعة",
+              ru: "✓ Готово сразу, ничего не печатать",
+            }),
+            t({
+              en: "✓ Your child taps the stars and cards with a sound",
+              de: "✓ Ihr Kind tippt Sterne und Karten an, mit Klang",
+              zh: "✓ 孩子点星星和卡片，还有声音",
+              hi: "✓ बच्चा सितारों और कार्डों को छूता है, आवाज़ के साथ",
+              es: "✓ Su peque toca estrellas y tarjetas, con sonido",
+              ar: "✓ يلمس طفلكم النجوم والبطاقات مع صوت",
+              ru: "✓ Ребёнок нажимает на звёзды и карточки – со звуком",
+            }),
+          ]}
+          cons={[
+            t({
+              en: "– The device has to be at hand",
+              de: "– Das Gerät muss griffbereit sein",
+              zh: "– 设备要放在手边",
+              hi: "– डिवाइस पास में होना चाहिए",
+              es: "– El dispositivo tiene que estar a mano",
+              ar: "– يجب أن يكون الجهاز في متناول اليد",
+              ru: "– Устройство должно быть под рукой",
+            }),
+          ]}
+        />
+      </OptionRow>
+    </section>
+  );
+}
+
+/** Said where printing starts: the grown-up picks where to print, the page sets no service (user request, 5 December 2026). */
+const YOUR_CHOICE: EnglishFirst = {
+  en: "✓ You choose where to print: at home or at any photo service you like – this site ties you to none",
+  de: "✓ Sie wählen selbst, wo Sie drucken: zu Hause oder bei einem Fotoservice Ihrer Wahl – diese Seite gibt keinen vor",
+  zh: "✓ 在哪里打印由您决定：在家或任何您喜欢的冲印服务——本网站不指定任何一家",
+  hi: "✓ कहाँ प्रिंट करें, यह आप तय करते हैं: घर पर या अपनी पसंद की किसी भी फ़ोटो सेवा में – यह साइट कोई सेवा तय नहीं करती",
+  es: "✓ Usted elige dónde imprimir: en casa o en el servicio de fotos que prefiera; esta web no le ata a ninguno",
+  ar: "✓ أنتم تختارون مكان الطباعة: في البيت أو لدى أي خدمة صور تفضّلونها – هذا الموقع لا يفرض أيّ خدمة",
+  ru: "✓ Где печатать, решаете вы: дома или в любом фотосервисе на ваш выбор – сайт ни к какому не привязывает",
+};
 
 /** A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. */
 function OptionCard({
@@ -144,6 +261,7 @@ function OptionCard({
   pros = [],
   cons = [],
   note,
+  badge,
 }: {
   selected: boolean;
   onClick: () => void;
@@ -155,9 +273,12 @@ function OptionCard({
   cons?: string[];
   /** A plain line on what it means, where it has no pros and cons. */
   note?: string;
+  /** A small label over its top edge, as „Empfohlen“ on the choice that suits most. */
+  badge?: string;
 }) {
   return (
     <button type="button" className="rw-option" aria-pressed={selected} onClick={onClick}>
+      {badge && <span className="rw-option-badge">{badge}</span>}
       <span className="rw-option-pic" aria-hidden>
         {picture}
       </span>
@@ -448,13 +569,13 @@ const POSTER_PROS: Point[] = [
 ];
 const POSTER_CONS: Point[] = [
   {
-    en: "– Ordered from a photo service: a few days and a few euros",
-    de: "– Beim Fotodienst bestellt: ein paar Tage und ein paar Euro",
-    zh: "– 要在冲印服务下单：要等几天，花一点钱",
-    hi: "– फ़ोटो सेवा से मँगाना: कुछ दिन और थोड़े पैसे",
-    es: "– Se pide a un servicio de fotos: unos días y algo de dinero",
-    ar: "– يُطلب من خدمة صور: بضعة أيام وبعض المال",
-    ru: "– Заказывается в фотосервисе: несколько дней и немного денег",
+    en: "– A few days until it comes, and it costs a little",
+    de: "– Ein paar Tage, bis es da ist, und es kostet etwas",
+    zh: "– 要等几天，也要花一点钱",
+    hi: "– आने में कुछ दिन लगते हैं, और थोड़ा खर्च होता है",
+    es: "– Unos días hasta que llega, y cuesta algo",
+    ar: "– بضعة أيام حتى يصل، ويكلّف قليلًا",
+    ru: "– Несколько дней ожидания и небольшие расходы",
   },
 ];
 const PAPER_CARDS_PROS: Point[] = [A4_PROS[0]];
@@ -472,13 +593,13 @@ const PAPER_CARDS_CONS: Point[] = [
 const PHOTO_CARDS_PROS: Point[] = [
   POSTER_PROS[1],
   {
-    en: "✓ Ordered like holiday photos, from any drugstore",
-    de: "✓ Bestellt wie Urlaubsfotos, in jeder Drogerie",
-    zh: "✓ 像洗旅行照片一样，任何冲印店都行",
-    hi: "✓ छुट्टियों की फ़ोटो की तरह, किसी भी दुकान से",
-    es: "✓ Se piden como fotos de vacaciones, en cualquier tienda",
-    ar: "✓ تُطلب كصور العطلة من أي متجر",
-    ru: "✓ Заказываются как фото из отпуска, в любом фотосалоне",
+    en: "✓ Ordered like holiday photos, at any photo service you like",
+    de: "✓ Bestellt wie Urlaubsfotos, bei jedem Fotoservice Ihrer Wahl",
+    zh: "✓ 像洗旅行照片一样，任何您喜欢的冲印服务都行",
+    hi: "✓ छुट्टियों की फ़ोटो की तरह, अपनी पसंद की किसी भी फ़ोटो सेवा से",
+    es: "✓ Se piden como fotos de vacaciones, en el servicio de fotos que prefiera",
+    ar: "✓ تُطلب كصور العطلة من أي خدمة صور تفضّلونها",
+    ru: "✓ Заказываются как фото из отпуска, в любом фотосервисе на ваш выбор",
   },
 ];
 const PHOTO_CARDS_CONS: Point[] = [
@@ -658,18 +779,28 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
   );
 }
 
+/** „Empfohlen“: the choice that suits most families, labelled on its card. */
+const RECOMMENDED: EnglishFirst = {
+  en: "Recommended",
+  de: "Empfohlen",
+  zh: "推荐",
+  hi: "सुझाया गया",
+  es: "Recomendado",
+  ar: "مُوصى به",
+  ru: "Рекомендуем",
+};
+
 /**
- * Step 2: whether the chart's cards stay printed on it or can be swapped (user request, 3 December 2026: „man will eben
- * einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). A plan of the day without a Zähler
- * then picks what shows the card that is up or done: the paper arrow, the card moving into the „Jetzt“ field (only with
- * cards to swap), or circles under every card for stickers or a pen, their number chosen by ▲ ▼ (user request, 4
- * December 2026).
+ * The way step: whether the chart's cards stay printed on it or can be swapped (user request, 3 December 2026: „man
+ * will eben einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). „Alles fest auf einem
+ * Bild“ is labelled „Empfohlen“ (user request, 5 December 2026): nothing to cut, it hangs at once. What shows the card
+ * that is up is asked later, with the frame (`FinishStep`), as it depends on where and how it is printed.
  */
-export function WayStep({ way, onWay, nowWay }: { way: PrintWay; onWay: (way: PrintWay) => void; nowWay?: NowWayPick }) {
+export function WayStep({ way, onWay }: { way: PrintWay; onWay: (way: PrintWay) => void }) {
   const t = useT();
   const all = (points: Point[]) => points.map((p) => t(p));
   return (
-    <>
+    <section className="rw-step-body">
       <OptionRow
         question={t({
           en: "Are the cards printed on the chart, or can they be swapped?",
@@ -685,6 +816,7 @@ export function WayStep({ way, onWay, nowWay }: { way: PrintWay; onWay: (way: Pr
           selected={way === "fixed"}
           onClick={() => onWay("fixed")}
           picture={<FixedPic />}
+          badge={t(RECOMMENDED)}
           title={t({
             en: "All fixed in one picture",
             de: "Alles fest auf einem Bild",
@@ -714,6 +846,206 @@ export function WayStep({ way, onWay, nowWay }: { way: PrintWay; onWay: (way: Pr
           cons={all(CARDS_CONS)}
         />
       </OptionRow>
+    </section>
+  );
+}
+
+/** An acrylic frame over the sheet, its glare and a pen's cross on it. */
+function AcrylicPic() {
+  return (
+    <svg viewBox="0 0 120 80">
+      <rect x="14" y="6" width="92" height="68" rx="4" fill="#dff1fb" stroke={INK} strokeWidth="1.5" />
+      <rect x="20" y="12" width="80" height="56" rx="1.5" fill={PAPER} stroke={INK} strokeWidth="0.8" />
+      {[28, 52, 76].map((x) => (
+        <rect key={x} x={x} y="22" width="16" height="16" rx="2" fill={CARD} stroke={INK} strokeWidth="0.8" />
+      ))}
+      <path d="M31 47 l10 10 M41 47 l-10 10" stroke="#2f6fc0" strokeWidth="2" strokeLinecap="round" />
+      <path d="M22 66 L56 12 h12 L34 66 z" fill="#ffffff" opacity="0.55" />
+    </svg>
+  );
+}
+
+/** The sheet bare, its corner curling a little. */
+function BarePic() {
+  return (
+    <svg viewBox="0 0 120 80">
+      <path d="M20 8 h80 v52 l-14 12 h-66 z" fill={PAPER} stroke={INK} strokeWidth="1.5" />
+      <path d="M100 60 l-14 0 0 12" fill="#e9e1d3" stroke={INK} strokeWidth="1" />
+      {[28, 52, 76].map((x) => (
+        <rect key={x} x={x} y="20" width="16" height="16" rx="2" fill={CARD} stroke={INK} strokeWidth="0.8" />
+      ))}
+    </svg>
+  );
+}
+
+const ACRYLIC_PROS: Point[] = [
+  {
+    en: "✓ A pen wipes off and stickers peel off again – the same sheet every day",
+    de: "✓ Stift wischt sich ab, Aufkleber lösen sich wieder – jeden Tag dasselbe Blatt",
+    zh: "✓ 笔迹能擦掉，贴纸也能揭下——同一张纸天天用",
+    hi: "✓ पेन मिट जाता है और स्टिकर फिर से उतर जाते हैं – हर दिन वही पन्ना",
+    es: "✓ El rotulador se borra y las pegatinas se despegan: la misma hoja cada día",
+    ar: "✓ يُمسح القلم وتُنزع الملصقات من جديد – الورقة نفسها كل يوم",
+    ru: "✓ Маркер стирается, наклейки снимаются – один лист на каждый день",
+  },
+  {
+    en: "✓ Protects the print, looks like a bought one",
+    de: "✓ Schützt den Druck, sieht aus wie gekauft",
+    zh: "✓ 保护打印品，看起来像买来的",
+    hi: "✓ छपाई को बचाता है, खरीदा हुआ लगता है",
+    es: "✓ Protege la impresión y parece comprada",
+    ar: "✓ يحمي المطبوع ويبدو كأنه مشترى",
+    ru: "✓ Защищает печать, выглядит как купленный",
+  },
+];
+const ACRYLIC_CONS: Point[] = [
+  {
+    en: "– A frame the size of the print costs a little – or have it printed behind acrylic right away",
+    de: "– Ein Rahmen in der Größe des Drucks kostet etwas – oder gleich hinter Acrylglas drucken lassen",
+    zh: "– 要买一个和打印品一样大的相框——或者直接印在亚克力后面",
+    hi: "– छपाई के नाप का फ़्रेम थोड़ा खर्च माँगता है – या सीधे ऐक्रिलिक के पीछे छपवाएँ",
+    es: "– Un marco del tamaño de la impresión cuesta algo; o se imprime directamente tras metacrilato",
+    ar: "– إطار بمقاس المطبوع يكلّف قليلًا – أو اطبعوه مباشرة خلف الأكريليك",
+    ru: "– Рамка по размеру печати стоит денег – или сразу закажите печать под акрилом",
+  },
+];
+const BARE_PROS: Point[] = [
+  {
+    en: "✓ Nothing more to buy",
+    de: "✓ Nichts weiter zu kaufen",
+    zh: "✓ 不用再买别的",
+    hi: "✓ और कुछ खरीदना नहीं",
+    es: "✓ Nada más que comprar",
+    ar: "✓ لا حاجة لشراء شيء آخر",
+    ru: "✓ Больше ничего покупать не нужно",
+  },
+];
+const BARE_CONS: Point[] = [
+  {
+    en: "– Paper creases, and a pen stays: print a new sheet now and then",
+    de: "– Papier knittert, und Stift bleibt: ab und zu ein neues Blatt drucken",
+    zh: "– 纸会皱，笔迹擦不掉：隔段时间要重新打印",
+    hi: "– कागज़ मुड़ता है और पेन नहीं मिटता: कभी-कभी नया पन्ना छापें",
+    es: "– El papel se arruga y el rotulador no se borra: imprima una hoja nueva de vez en cuando",
+    ar: "– يتجعّد الورق ولا يُمسح القلم: اطبعوا ورقة جديدة من حين لآخر",
+    ru: "– Бумага мнётся, ручка не стирается: время от времени печатайте новый лист",
+  },
+];
+
+/** On acrylic the pen and the stickers come off again: said on their cards instead of what speaks against paper. */
+const ON_ACRYLIC: Record<TickWay, Point> = {
+  pen: {
+    en: "✓ On the acrylic a whiteboard marker wipes off, and it starts again",
+    de: "✓ Auf dem Acryl wischt sich ein Whiteboard-Stift ab, und es geht von vorn los",
+    zh: "✓ 在亚克力上白板笔能擦掉，重新开始",
+    hi: "✓ ऐक्रिलिक पर व्हाइटबोर्ड मार्कर मिट जाता है, और फिर से शुरू",
+    es: "✓ Sobre el metacrilato el rotulador de pizarra se borra y se empieza de nuevo",
+    ar: "✓ على الأكريليك يُمسح قلم السبورة ويبدأ من جديد",
+    ru: "✓ С акрила маркер для доски стирается – и всё сначала",
+  },
+  sticker: {
+    en: "✓ On the acrylic they peel off again: one sheet lasts and lasts",
+    de: "✓ Vom Acryl lösen sie sich wieder: ein Blatt hält und hält",
+    zh: "✓ 贴在亚克力上还能揭下：一张纸能一直用",
+    hi: "✓ ऐक्रिलिक से वे फिर उतर जाते हैं: एक पन्ना चलता रहता है",
+    es: "✓ Del metacrilato se despegan otra vez: una hoja dura y dura",
+    ar: "✓ تُنزع عن الأكريليك من جديد: تدوم الورقة طويلًا",
+    ru: "✓ С акрила они снова снимаются: один лист служит долго",
+  },
+};
+
+/** What a frame step decides: whether a fixed sheet goes behind acrylic. */
+/** Over the print step where the sheet goes behind acrylic: what to do with it, and where a frame is found. */
+export function AcrylicNote() {
+  const t = useT();
+  return (
+    <p className="rw-shop-line">
+      {t({
+        en: "Behind acrylic: print the sheet, lay it in the frame, and mark on the glass with a whiteboard marker or stickers.",
+        de: "Hinter Acryl: das Blatt drucken, in den Rahmen legen und auf dem Glas mit Whiteboard-Stift oder Stickern markieren.",
+        zh: "放在亚克力后面：打印出来放进相框，在亚克力上用白板笔或贴纸做标记。",
+        hi: "ऐक्रिलिक के पीछे: शीट प्रिंट करें, फ़्रेम में रखें, और ऊपर व्हाइटबोर्ड मार्कर या स्टिकर से निशान लगाएँ।",
+        es: "Tras metacrilato: imprima la hoja, póngala en el marco y marque encima con rotulador de pizarra o pegatinas.",
+        ar: "خلف الأكريليك: اطبعوا الورقة وضعوها في الإطار، وضعوا العلامات على السطح بقلم سبورة أو ملصقات.",
+        ru: "Под акрилом: напечатайте лист, вложите в рамку и отмечайте поверх маркером для доски или наклейками.",
+      })}
+      <AcrylicLink />
+    </p>
+  );
+}
+
+export interface AcrylicPick {
+  on: boolean;
+  onAcrylic: (on: boolean) => void;
+}
+
+/**
+ * The frame and marking step (user request, 5 December 2026: „mit Acryl (und sein Vorteil) oder ohne … bei dieser
+ * Variante kann man dann entweder einen Pfeil wandern lassen (z. B. Tesafilm), oder auf Acryl mit Stift oder mit
+ * Sticker“): a sheet with every card fixed goes behind acrylic or not, and a Jetzt – Dann then picks what shows the card
+ * that is up or done – the paper arrow held by tape, the „Jetzt“ field (only with cards to swap), or circles for a pen or
+ * stickers, their number chosen by ▲ ▼ (user request, 4 December 2026). Under each question a search for what it needs
+ * at the Amazon store of the visitor's country (`shopLinks.tsx`).
+ */
+export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: AcrylicPick; nowWay?: NowWayPick }) {
+  const t = useT();
+  const all = (points: Point[]) => points.map((p) => t(p));
+  const onAcrylic = !!acrylic?.on;
+  return (
+    <section className="rw-step-body">
+      {acrylic && (
+        <>
+          <OptionRow
+            question={t({
+              en: "Behind acrylic, or as it is?",
+              de: "Hinter Acryl oder ohne?",
+              zh: "放在亚克力后面，还是直接用？",
+              hi: "ऐक्रिलिक के पीछे या ऐसे ही?",
+              es: "¿Tras metacrilato o tal cual?",
+              ar: "خلف الأكريليك أم كما هو؟",
+              ru: "Под акрилом или без?",
+            })}
+          >
+            <OptionCard
+              selected={acrylic.on}
+              onClick={() => acrylic.onAcrylic(true)}
+              picture={<AcrylicPic />}
+              title={t({
+                en: "In an acrylic frame",
+                de: "Im Acrylrahmen",
+                zh: "装进亚克力相框",
+                hi: "ऐक्रिलिक फ़्रेम में",
+                es: "En un marco de metacrilato",
+                ar: "في إطار أكريليك",
+                ru: "В акриловой рамке",
+              })}
+              pros={all(ACRYLIC_PROS)}
+              cons={all(ACRYLIC_CONS)}
+            />
+            <OptionCard
+              selected={!acrylic.on}
+              onClick={() => acrylic.onAcrylic(false)}
+              picture={<BarePic />}
+              title={t({
+                en: "Without a frame",
+                de: "Ohne Rahmen",
+                zh: "不用相框",
+                hi: "बिना फ़्रेम के",
+                es: "Sin marco",
+                ar: "بلا إطار",
+                ru: "Без рамки",
+              })}
+              pros={all(BARE_PROS)}
+              cons={all(BARE_CONS)}
+            />
+          </OptionRow>
+          {acrylic.on && (
+            <p className="rw-shop-line">
+              <AcrylicLink />
+            </p>
+          )}
+        </>
+      )}
       {nowWay && (
         <OptionRow
           question={t({
@@ -744,20 +1076,28 @@ export function WayStep({ way, onWay, nowWay }: { way: PrintWay; onWay: (way: Pr
               onClick={() => nowWay.onMark(w.id)}
               picture={<TickPic pen={w.id === "pen"} />}
               title={t(w.title)}
-              pros={all(w.pros)}
-              cons={all(w.cons)}
+              // Behind acrylic the pen wipes off and the stickers peel off: that replaces what speaks against paper.
+              pros={onAcrylic ? [t(ON_ACRYLIC[w.id]), ...all(w.pros.slice(1))] : all(w.pros)}
+              cons={onAcrylic ? all(w.cons.filter((c) => !c.en.startsWith("– A sheet lasts"))) : all(w.cons)}
             />
           ))}
         </OptionRow>
       )}
-      {nowWay && (nowWay.mark === "sticker" || nowWay.mark === "pen") && <FieldCount fields={nowWay.fields} onFields={nowWay.onFields} />}
-    </>
+      {nowWay && (nowWay.mark === "sticker" || nowWay.mark === "pen") && (
+        <>
+          <FieldCount fields={nowWay.fields} onFields={nowWay.onFields} />
+          <p className="rw-shop-line">{nowWay.mark === "pen" ? <MarkerLink /> : <StickerLink />}</p>
+        </>
+      )}
+    </section>
   );
 }
 
 /**
- * Step 3: what the chart goes on – A4 at home or a photo poster – and, with cards, what they go on. Each choice shows
- * the print true to size beside a door (`DoorScale`; user request, 3 December 2026: one everyday thing as the measure).
+ * The step „Wo drucken?“: only where the chart is printed (user request, 5 December 2026: „der Schritt fragt nur ab, wo
+ * man drucken will“) – at home on A4, or at a photo service of the grown-up's own choice as a poster, each with its
+ * pros and cons and beside a door to show its size (`DoorScale`) – and, with cards, where they are printed. No shop is
+ * named: they differ from country to country.
  */
 export function MediumStep({
   medium,
@@ -786,16 +1126,16 @@ export function MediumStep({
   const besideDoor = useBesideDoor();
   const all = (points: Point[]) => points.map((p) => t(p));
   return (
-    <>
+    <section className="rw-step-body">
       <OptionRow
         question={t({
-          en: "What does the chart go on?",
-          de: "Worauf kommt die Tafel?",
-          zh: "表印在什么上？",
-          hi: "चार्ट किस पर छपे?",
-          es: "¿Dónde va la tabla?",
-          ar: "على ماذا تُطبع اللوحة؟",
-          ru: "На чём будет таблица?",
+          en: "Where would you like to print the chart?",
+          de: "Wo möchten Sie die Tafel drucken?",
+          zh: "您想在哪里打印这张表？",
+          hi: "आप चार्ट कहाँ प्रिंट करना चाहते हैं?",
+          es: "¿Dónde quiere imprimir la tabla?",
+          ar: "أين تريدون طباعة اللوحة؟",
+          ru: "Где вы хотите напечатать таблицу?",
         })}
       >
         <OptionCard
@@ -803,13 +1143,13 @@ export function MediumStep({
           onClick={() => onMedium("a4")}
           picture={<DoorScale width={page.width} height={page.height} label={besideDoor(t(A4_SIZE))} />}
           title={t({
-            en: "Paper, printed at home",
-            de: "Papier, zu Hause gedruckt",
+            en: "At home, on paper",
+            de: "Zu Hause auf Papier",
             zh: "在家用纸打印",
-            hi: "कागज़, घर पर छपा",
-            es: "Papel, impreso en casa",
-            ar: "ورق يُطبع في البيت",
-            ru: "Бумага, печать дома",
+            hi: "घर पर, कागज़ पर",
+            es: "En casa, en papel",
+            ar: "في البيت على الورق",
+            ru: "Дома на бумаге",
           })}
           pros={all(A4_PROS)}
           cons={all(A4_CONS)}
@@ -819,13 +1159,13 @@ export function MediumStep({
           onClick={() => onMedium("poster")}
           picture={<DoorScale width={poster.width} height={poster.height} label={besideDoor(poster.name)} />}
           title={t({
-            en: "Photo poster",
-            de: "Fotoposter",
-            zh: "照片海报",
-            hi: "फ़ोटो पोस्टर",
-            es: "Póster fotográfico",
-            ar: "ملصق صور",
-            ru: "Фотопостер",
+            en: "As a photo poster, at a photo service of your choice",
+            de: "Als Fotoposter, beim Fotoservice Ihrer Wahl",
+            zh: "做成照片海报，在您选的冲印服务",
+            hi: "फ़ोटो पोस्टर के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
+            es: "Como póster fotográfico, en el servicio de fotos que elija",
+            ar: "كملصق صور لدى خدمة الصور التي تختارونها",
+            ru: "Фотопостером, в фотосервисе на ваш выбор",
           })}
           pros={all(POSTER_PROS)}
           cons={all(POSTER_CONS)}
@@ -838,13 +1178,13 @@ export function MediumStep({
             onClick={() => onCardsOn("a4")}
             picture={<PaperCardsPic />}
             title={t({
-              en: "Paper, to cut out",
-              de: "Papier, zum Ausschneiden",
-              zh: "纸，自己剪",
-              hi: "कागज़, काटने के लिए",
-              es: "Papel, para recortar",
-              ar: "ورق للقص",
-              ru: "Бумага, вырезать",
+              en: "At home, on paper to cut out",
+              de: "Zu Hause auf Papier, zum Ausschneiden",
+              zh: "在家用纸打印，自己剪",
+              hi: "घर पर, काटने वाले कागज़ पर",
+              es: "En casa, en papel para recortar",
+              ar: "في البيت على ورق للقص",
+              ru: "Дома на бумаге, вырезать",
             })}
             pros={all(PAPER_CARDS_PROS)}
             cons={all(PAPER_CARDS_CONS)}
@@ -854,43 +1194,19 @@ export function MediumStep({
             onClick={() => onCardsOn("photo")}
             picture={<PhotoCardsPic />}
             title={t({
-              en: "Photo prints",
-              de: "Fotoabzüge",
-              zh: "冲印照片",
-              hi: "फ़ोटो प्रिंट",
-              es: "Copias fotográficas",
-              ar: "صور مطبوعة",
-              ru: "Фотоотпечатки",
+              en: "As photo prints, at a photo service of your choice",
+              de: "Als Fotoabzüge, beim Fotoservice Ihrer Wahl",
+              zh: "冲印成照片，在您选的冲印服务",
+              hi: "फ़ोटो प्रिंट के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
+              es: "Como copias fotográficas, en el servicio de fotos que elija",
+              ar: "كصور مطبوعة لدى خدمة الصور التي تختارونها",
+              ru: "Фотоотпечатками, в фотосервисе на ваш выбор",
             })}
             pros={all(PHOTO_CARDS_PROS)}
             cons={all(PHOTO_CARDS_CONS)}
           />
         </OptionRow>
       )}
-    </>
-  );
-}
-
-/** A step's choices on the left and, beside them, the pages as they will come out. */
-export function StepWithPreview({ children, preview }: { children: ReactNode; preview: ReactNode }) {
-  const t = useT();
-  return (
-    <section className="rw-step-split">
-      <div className="rw-step-choices">{children}</div>
-      <aside className="rw-step-preview">
-        <h3>
-          {t({
-            en: "This is how it comes out",
-            de: "So sieht es aus",
-            zh: "成品效果",
-            hi: "ऐसा दिखेगा",
-            es: "Así queda",
-            ar: "هكذا سيبدو",
-            ru: "Так это будет выглядеть",
-          })}
-        </h3>
-        {preview}
-      </aside>
     </section>
   );
 }
