@@ -53,3 +53,18 @@ test("the local servers never resolve an address outside their folder", () => {
   expect(safePath(root, "/en/index.html")).toEqual({ path: join(root, "en/index.html") });
   expect(safePath(root, "/")).toEqual({ path: root });
 });
+
+test("`bun run dev:restart` finds only the main checkout's dev servers, never a worktree's", async () => {
+  const { devServersOf } = await import("../tools/restartDev");
+  const ps = [
+    "  PID  PPID COMMAND",
+    "  100     1 bun tools/dev.ts",
+    "  101   100 bun /repo/tools/devServer.ts --port 3002",
+    "  200     1 bun tools/dev.ts",
+    "  201   200 bun /repo/.claude/worktrees/x/tools/devServer.ts --port 3000",
+    "  300     1 bun tools/preview.ts --port 3200",
+    "  301   300 bun /repo/tools/devServer.ts --port 3005",
+  ].join("\n");
+  expect(devServersOf("/repo", ps)).toEqual([{ pid: 100, server: 101, port: 3002 }]);
+  expect(devServersOf("/elsewhere", ps)).toEqual([]);
+});

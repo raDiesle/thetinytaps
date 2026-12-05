@@ -1,5 +1,7 @@
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Subprocess } from "bun";
+import { restartMarker } from "./restartDev";
 import { askedPort } from "./serve";
 import { isThere, stillImported, type UnresolvedImport, unresolvedImportReader } from "./staleImports";
 
@@ -64,9 +66,10 @@ async function buildFails() {
   }
 }
 
-async function restart(missing: string[]) {
+async function restart(why: string) {
+  if (restarting) return;
   restarting = true;
-  console.log(`\nBun still can't find ${missing.join(", ")}, which are there now: restarting the dev server.\n`);
+  console.log(`\n${why}: restarting the dev server.\n`);
   server.kill();
   await server.exited;
   restarting = false;
@@ -89,7 +92,7 @@ setInterval(async () => {
   for (const [key, found] of unresolved) if (!arrivedAt.has(key) && isThere(found)) arrivedAt.set(key, Date.now());
   const arrived = [...unresolved].filter(([key]) => Date.now() - (arrivedAt.get(key) ?? Date.now()) >= 2000).map(([, found]) => found);
   if (arrived.length > 0) {
-    if (await buildFails()) await restart([...new Set(arrived.map(({ specifier }) => specifier))]);
+    if (await buildFails()) await restart(`Bun still can't find ${[...new Set(arrived.map(({ specifier }) => specifier))].join(", ")}, which are there now`);
     else {
       unresolved.clear();
       arrivedAt.clear();
@@ -99,5 +102,11 @@ setInterval(async () => {
 }, 1000);
 
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, () => server.kill(signal));
+// `bun run dev:restart` (tools/restartDev.ts) sends this after a merge into main: the server starts again on its
+// port, while this process – and the terminal or preview running it – stays. The marker tells it this process
+// listens: SIGUSR2 would end a dev server started before this existed.
+process.on("SIGUSR2", () => restart("A merge came in (bun run dev:restart)"));
+writeFileSync(restartMarker(process.pid), "");
+process.on("exit", () => rmSync(restartMarker(process.pid), { force: true }));
 
 start();
