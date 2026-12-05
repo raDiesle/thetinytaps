@@ -928,7 +928,7 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
     expect(existsSync(new URL("./bilder/fest-linie.webp", import.meta.url)) || FEST_LINE_QUEUE.some((p) => p.id === "fest-linie")).toBe(true);
   });
 
-  test("the reward's field has looks of its own in „Stil“, set apart from the cards (user request, 4 December 2026)", () => {
+  test("the reward's field has looks of its own, set apart from the cards, chosen on the field (user requests, 4 and 5 December 2026)", () => {
     const css = source("./rewards.css");
     expect(REWARD_FRAMES[0].id).toBe("gift");
     for (const frame of REWARD_FRAMES) {
@@ -938,14 +938,33 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
       if (frame.id !== "card") expect(css).toContain(`.rw-reward.rw-prize-${frame.id}`);
     }
     expect(prizeClass(undefined)).toBe(prizeClass("gift"));
-    // One look for both sheets, chosen in „Stil“ after the frames.
+    // One look for both sheets, chosen by the brush on the reward itself, in a window drawing each look as it will
+    // stand on the sheet – never a row in „Stil“ (one place for each change).
     expect(source("./BoardSheet.tsx")).toContain("prizeClass(board.rewardFrame)");
     expect(source("./PlanSheet.tsx")).toContain("prizeClass(plan.rewardFrame)");
+    expect(source("./SheetAction.tsx")).toContain(`act="look" side="left" ask={t(CHANGE_REWARD_LOOK)} data={{ "data-edit": "reward-look" }}`);
     const editor = source("./ChartEditor.tsx");
-    expect(editor.indexOf("SHEET_FRAMES.map")).toBeLessThan(editor.indexOf("REWARD_FRAMES.map"));
-    expect(editor.indexOf("REWARD_FRAMES.map")).toBeLessThan(editor.indexOf("groundsOffered().map"));
+    expect(editor).toContain(`edit === "reward-look"`);
+    const dialog = editor.slice(editor.indexOf("function RewardLookDialog"));
+    expect(dialog.indexOf("REWARD_FRAMES.map")).toBeGreaterThan(0);
+    expect(dialog.slice(0, dialog.indexOf("\n}\n"))).toContain("<PrizeBack frame={frame.id} />");
+    expect(editor.match(/REWARD_FRAMES\.map/g)?.length).toBe(1);
     // The drawn parts' classes are prefixed apart from the data classes, which they once restyled.
     expect(source("./RewardField.tsx")).not.toMatch(/className="rw-prize/);
+  });
+
+  test("the rosette keeps every petal inside its viewBox (user feedback, 5 December 2026: cut off at its edges)", () => {
+    const field = source("./RewardField.tsx");
+    const [x, y, w, h] = (field.match(/className="rw-pz-badge" viewBox="([^"]+)"/)?.[1] ?? "").split(" ").map(Number);
+    // The petals: r=7 round a round of 24 about (30, 30), each with a line of 1 (half of it outside).
+    const reach = 24 + 7 + 0.5;
+    expect(x).toBeLessThanOrEqual(30 - reach);
+    expect(y).toBeLessThanOrEqual(30 - reach);
+    expect(x + w).toBeGreaterThanOrEqual(30 + reach);
+    // The ribbon tails reach down to y = 77.
+    expect(y + h).toBeGreaterThanOrEqual(77.5);
+    expect(field).toContain("cx: 30 + Math.cos(a) * 24, cy: 30 + Math.sin(a) * 24");
+    expect(field).toContain("r={7}");
   });
 
   test("each frame of the „Stil“ box has its class and its look", () => {
@@ -1040,6 +1059,6 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     const css = read("planner.css");
     expect(css).toMatch(/@container \(max-width: 90px\) \{[\s\S]*?\.rw-act-delete \{\s*right: calc\(50% \+ 1px\);/);
     expect(css).toMatch(/@container \(max-width: 52px\) \{[\s\S]*?\.rw-act-delete \{\s*top: calc\(100% \+ var\(--pl-frame\)\);/);
-    expect(css).toMatch(/@container \(max-width: 200px\) \{\s*\.pl-goal > \.rw-act-swap > \.rw-act-text \{\s*display: none;/);
+    expect(css).toMatch(/@container \(max-width: 280px\) \{\s*\.pl-goal > :is\(\.rw-act-swap, \.rw-act-look\) > \.rw-act-text \{\s*display: none;/);
   });
 });

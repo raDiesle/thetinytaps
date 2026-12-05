@@ -1002,11 +1002,12 @@
 }
 
 /*
- * The reward's „Belohnung ändern“ keeps only its sign where its words would reach past the reward over the cards beside
- * it (user feedback, 5 December 2026: on an upright phone the reward is a narrow column and the pill lay over a card).
+ * The reward's „Belohnung ändern“ and „Aussehen“, top right and top left, keep only their signs where their words would
+ * reach past the reward over the cards beside it or into each other (user feedback, 5 December 2026: on an upright
+ * phone the reward is a narrow column and the pill lay over a card).
  */
-@container (max-width: 200px) {
-  .pl-goal > .rw-act-swap > .rw-act-text {
+@container (max-width: 280px) {
+  .pl-goal > :is(.rw-act-swap, .rw-act-look) > .rw-act-text {
     display: none;
   }
 }

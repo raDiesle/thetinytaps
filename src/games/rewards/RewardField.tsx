@@ -56,11 +56,15 @@ const PETALS = Array.from({ length: 16 }, (_, i) => {
   return { cx: 30 + Math.cos(a) * 24, cy: 30 + Math.sin(a) * 24 };
 });
 
-/** What lies behind the reward's picture: the rosette with its two ribbon tails, in the sheet's colour. */
+/**
+ * What lies behind the reward's picture: the rosette with its two ribbon tails, in the sheet's colour. Its viewBox
+ * holds every petal with its line, 2 units round the round of 24 + 7 (user feedback, 5 December 2026: with a viewBox of
+ * 0 0 60 78 the outer petals reached past it and were cut off at the left, right and top).
+ */
 export function PrizeBack({ frame }: { frame: RewardFrame | undefined }) {
   if (frame !== "rosette") return null;
   return (
-    <svg className="rw-pz-badge" viewBox="0 0 60 78" aria-hidden>
+    <svg className="rw-pz-badge" viewBox="-2 -2 64 82" aria-hidden>
       <path d="M18 46 10 76l9-5 7 6 6-28Z M42 46l8 30-9-5-7 6-6-28Z" className="rw-pz-fill" />
       {PETALS.map((p, i) => (
         <circle key={i} cx={p.cx} cy={p.cy} r={7} className="rw-pz-fill" />

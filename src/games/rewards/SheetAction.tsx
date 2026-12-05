@@ -1,7 +1,7 @@
 import { type EnglishFirst, type Localized, useT } from "@/lib/language";
 
-/** What an action on the sheet does: take its thing away, swap its picture, or open the window to change it. */
-export type SheetAct = "delete" | "swap" | "configure";
+/** What an action on the sheet does: take its thing away, swap its picture, open the window to change it, or its look. */
+export type SheetAct = "delete" | "swap" | "configure" | "look";
 
 /**
  * While a chart is made: a small action on what it acts on, a drawn sign with a few small words beside it, always seen
@@ -53,6 +53,9 @@ export function ActSign({ act }: { act: SheetAct }) {
         <path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5M10.2 10.5v6M13.8 10.5v6" />
       ) : act === "swap" ? (
         <path d="M4.5 9.5a7.5 7.5 0 0 1 13.4-3.2M19.5 14.5a7.5 7.5 0 0 1-13.4 3.2M18.6 2.8v3.9h-3.9M5.4 21.2v-3.9h3.9" />
+      ) : act === "look" ? (
+        // A brush: its handle, the band round its hairs, and the hairs' tip with a stroke of paint.
+        <path d="M20.5 3.5l-7.4 7.4M10.4 10.6l3 3M10.4 10.6c-2.6-.4-4.6 1.2-4.9 3.6-.3 2.1-1.1 3.5-2.5 4.4 3 1 6.5.6 8.3-1.4 1.2-1.3 1.6-2.8 1.1-3.6" />
       ) : (
         <>
           <circle cx="12" cy="12" r="5.4" />
@@ -72,6 +75,7 @@ const ACT_LABELS: Record<SheetAct, EnglishFirst> = {
   delete: { en: "Delete", de: "Löschen", zh: "删除", hi: "मिटाएँ", es: "Borrar", ar: "حذف", ru: "Удалить" },
   swap: { en: "Swap picture", de: "Bild austauschen", zh: "换图片", hi: "तस्वीर बदलें", es: "Cambiar imagen", ar: "تبديل الصورة", ru: "Сменить картинку" },
   configure: { en: "Change", de: "Ändern", zh: "修改", hi: "बदलें", es: "Cambiar", ar: "تغيير", ru: "Изменить" },
+  look: { en: "Look", de: "Aussehen", zh: "样式", hi: "रूप", es: "Aspecto", ar: "المظهر", ru: "Вид" },
 };
 
 /**
@@ -88,13 +92,31 @@ export function PlusSign({ minus = false }: { minus?: boolean }) {
 }
 
 /**
- * ⇄ „Belohnung ändern“ on the reward while the chart is made, the plan's and the board's alike. No 🗑️ (user feedback,
- * November 2026): „Ohne Belohnung“ is a reward to pick in its window like the others, so a chart always has one chosen.
+ * ⇄ „Belohnung ändern“ on the reward while the chart is made, the plan's and the board's alike, and beside it the brush
+ * „Aussehen“, which opens the reward field's looks drawn as they will stand on the sheet (user request, 5 December
+ * 2026: chosen on the field itself, no longer in „Stil“). No 🗑️ (user feedback, November 2026): „Ohne Belohnung“ is a
+ * reward to pick in its window like the others, so a chart always has one chosen.
  */
 export function RewardActions() {
   const t = useT();
-  return <SheetAction act="swap" ask={t(CHANGE_REWARD)} label={t(CHANGE_REWARD)} data={{ "data-edit": "reward" }} />;
+  return (
+    <>
+      <SheetAction act="swap" ask={t(CHANGE_REWARD)} label={t(CHANGE_REWARD)} data={{ "data-edit": "reward" }} />
+      <SheetAction act="look" side="left" ask={t(CHANGE_REWARD_LOOK)} data={{ "data-edit": "reward-look" }} />
+    </>
+  );
 }
+
+/** The tooltip and read-out name of the brush on the reward that opens its looks. */
+export const CHANGE_REWARD_LOOK: EnglishFirst = {
+  en: "Change how the reward field looks",
+  de: "Aussehen des Belohnungsfelds ändern",
+  zh: "修改奖励格的样式",
+  hi: "इनाम के खाने का रूप बदलें",
+  es: "Cambiar el aspecto de la casilla del premio",
+  ar: "تغيير مظهر خانة المكافأة",
+  ru: "Изменить вид поля награды",
+};
 
 /** The tooltip and read-out name of a tap that opens the rewards on a chart being made. */
 export const CHANGE_REWARD: Localized = {
