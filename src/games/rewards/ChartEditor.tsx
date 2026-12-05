@@ -573,8 +573,7 @@ export function ChartEditor({
     // the print view is what the tap was for. Where its top is already well in sight nothing moves.
     const top = bar.current?.getBoundingClientRect().top;
     if (top === undefined || top < window.innerHeight * 0.6) return;
-    const head = Math.max(0, document.querySelector(".rw-step-row")?.getBoundingClientRect().bottom ?? 0);
-    window.scrollBy({ top: top - head - 8, behavior: "smooth" });
+    window.scrollBy({ top: top - 8, behavior: "smooth" });
   };
   const styled = (next: Draft) => {
     onChange(next);

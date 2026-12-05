@@ -96,8 +96,7 @@
 
 /*
  * The page's two worlds (`WorldSwitch`, user request, 3 December 2026: the modes and the way to print were not seen
- * enough): two big halves of one switch, the one on filled yellow and pressed in, and beside it, while making, the
- * steps from editing to printing (`StepBar`).
+ * enough): two big halves of one switch, the one on filled yellow and pressed in.
  */
 .rw-world-row {
   display: flex;
@@ -174,118 +173,26 @@
   opacity: 0.75;
 }
 
-/* The steps of making, numbered as in a shop's checkout: the one on is yellow, the ones passed ticked. */
-.rw-steps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rw-steps > li {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.rw-steps > li + li::before {
-  content: "›";
-  font-size: 1.3rem;
-  font-weight: 800;
-  opacity: 0.45;
-}
-
-.rw-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 4px 12px 4px 6px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--paper, #fff);
-  background-image: var(--paper-grain);
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-step:hover {
-  background-color: color-mix(in srgb, var(--sunshine) 30%, var(--paper, #fff));
-}
-
-.rw-step[aria-current="step"] {
-  background: var(--sunshine);
-  box-shadow: 0 3px 0 #3d304566;
-  cursor: default;
-}
-
-.rw-step:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 2px;
-}
-
-.rw-step-number {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper, #fff);
-  font-size: 0.9rem;
-  font-weight: 800;
-}
-
-.rw-step[data-done="true"] .rw-step-number {
-  background: var(--grass, #3f9b4b);
-}
-
-.rw-step-emoji {
-  font-family: var(--font-emoji);
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.rw-step-label {
-  font-size: 0.95rem;
-}
-
 /*
- * The steps with „Zurück“ and the big „Weiter: …“ right beside them (`StepRow`, user feedback, 5 December 2026:
- * „Weiter“ at the page's bottom right was hardly seen), on top and in sight while the page scrolls – the same row in
- * the wizard (＋ Neu) and in „Bearbeiten & Drucken“. It lies over everything on the sheet that scrolls under it, the ⚙️ /
- * 🗑️ in the cards' corners (`.rw-act`, 3, or 4 while one is under the mouse) too.
+ * „← Zurück“ and „Weiter →“ (`StepRow`, user request, 5 December 2026: one „Weiter“ instead of the numbered steps, more
+ * to the left and compact, never sticky) – the same row in the wizard (＋ Neu) and while a chart is changed or printed.
+ * The step's own question below says where one is.
  */
 .rw-step-row {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px 18px;
+  justify-content: flex-start;
+  gap: 8px;
   width: 100%;
-  padding: 8px 0;
-  background: #fff;
+  padding: 4px 0;
 }
 
-/* Its buttons are the row's own items, so where the row is too narrow the wizard's „Digital verwenden“ and „Abbrechen“
-   go to a line of their own and „Weiter“ stays right beside the steps. */
-.rw-step-nav {
-  display: contents;
-}
-
-.rw-step-nav button {
-  min-height: 48px;
-  padding: 6px 18px;
+.rw-step-row button {
+  min-height: 40px;
+  padding: 4px 14px;
   border: 2px solid var(--ink);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--paper, #fff);
   background-image: var(--paper-grain);
   color: inherit;
@@ -294,64 +201,35 @@
   cursor: pointer;
 }
 
-/* „Weiter“ is the big one, yellow and raised, so the way on is never missed; „Digital verwenden“ as big beside it. */
-.rw-step-nav :is(.rw-step-next, .rw-wizard-digital) {
-  min-height: 54px;
-  padding: 6px 24px;
-  font-size: 1.15rem;
-  font-weight: 800;
-  box-shadow: 0 4px 0 var(--ink);
-}
-
-.rw-step-nav .rw-step-next {
+/* „Weiter“ is yellow and raised, so the way on is never missed. */
+.rw-step-row .rw-step-next {
   background: var(--sunshine);
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--ink);
 }
 
-.rw-step-nav button:hover:not(:disabled) {
+.rw-step-row button:hover:not(:disabled) {
   filter: brightness(1.04);
 }
 
-.rw-step-nav button:disabled,
-.rw-step:disabled {
+.rw-step-row button:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-/* A step's choices on the left and, beside them, the print as it comes out; under each other where narrow. */
-.rw-step-split {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: start;
-  gap: 20px 28px;
-  width: 100%;
-}
-
-.rw-step-choices {
+/* A step's questions one under the other, the print as it comes out only at the end (user request, 5 December 2026). */
+.rw-step-body {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  width: 100%;
   min-width: 0;
 }
 
-.rw-step-preview {
-  position: sticky;
-  top: 12px;
-  min-width: 0;
-}
-
-.rw-step-preview > h3 {
-  margin: 0 0 8px;
-  font-size: 1rem;
-}
-
-@media (max-width: 899.98px) {
-  .rw-step-split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rw-step-preview {
-    position: static;
-  }
+/* A line after a choice with where to find what it needs („Acrylrahmen gibt es zum Beispiel hier.“). */
+.rw-shop-line {
+  margin: 0;
+  font-size: 0.95rem;
 }
 
 /* A question and its answers as cards: a picture of what comes out, its name, and what speaks for and against it. */
@@ -379,6 +257,7 @@
 }
 
 .rw-option {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -396,6 +275,19 @@
 
 .rw-option:hover {
   border-color: var(--ink);
+}
+
+/* „Empfohlen“ on the choice that suits most homes: a small green label on the card's top right edge. */
+.rw-option-badge {
+  position: absolute;
+  top: -11px;
+  inset-inline-end: 12px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--grass, #3f9b4b);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
 }
 
 .rw-option[aria-pressed="true"] {
@@ -702,22 +594,12 @@
     white-space: nowrap;
   }
 
-  .rw-world-hint,
-  .rw-step-label {
+  .rw-world-hint {
     display: none;
   }
 
   .rw-world-emoji {
     font-size: 1.3rem;
-  }
-
-  .rw-steps {
-    flex-wrap: nowrap;
-  }
-
-  .rw-step {
-    min-height: 36px;
-    padding: 2px 8px 2px 4px;
   }
 
   .rw-switch,
@@ -1506,13 +1388,10 @@
 
 /*
  * Over the sheet only ↶ ↷ and the switch of views (user request, 1 December 2026: the note „Direkt auf der Tafel
- * ändern“ went; 5 December 2026: the switch always there). It sticks to the top while the sheet scrolls under it, in the
- * wizard right under its head (`--rw-head-h`), on a strip of the page's paper; above the cards' ⚙️ / 🗑️ like that head.
+ * ändern“ went; 5 December 2026: the switch always there). Never sticky (user request, 5 December 2026: the buttons on
+ * top while editing scroll away with the page).
  */
 .rw-edit-bar {
-  position: sticky;
-  top: var(--rw-head-h, 0px);
-  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4605,13 +4484,30 @@
   box-shadow: none;
 }
 
-/* Its head stays in sight on a strip of the page's paper, clear of the fullscreen note clipped on the top right. */
-:root .rw-step-row {
-  margin-inline: -8px;
-  padding-inline: 8px 64px;
-  border-radius: 0 0 10px 10px;
-  background: var(--paper-grain), var(--paper);
-  box-shadow: 0 6px 10px -8px #3d304566;
+/*
+ * Phones while a chart is made (user request, 5 December 2026: „der Abstand nach oben soll minimal sein, keinen Platz
+ * verschenken“): the menu's head holds only the fixed corner and fullscreen note, so it takes no room, and the first
+ * row starts at the page's top, clear of the ✕ corner on its left and the note on its right.
+ */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  :root .rw-making .rw-first > .menu-head {
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root .rw-making .rw-first {
+    padding-top: 0;
+  }
+
+  /* Only the first line keeps clear of them: the world switch on the line below has the page's whole width. */
+  :root .rw-making .rw-first > .menu-head + .rw-pickers > .rw-topbar,
+  :root .rw-making .rw-first > .menu-head + .rw-step-row,
+  :root .rw-making .rw-first > .menu-head + .rw-wizard > .rw-step-row {
+    box-sizing: border-box;
+    padding-inline: calc(var(--corner, 54px) + 4px) 52px;
+  }
 }
 
 :root :is(.rw-span, .rw-history-button) {

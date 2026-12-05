@@ -11,7 +11,7 @@ import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint } from "./PhotoPrint";
 import { type PosterFormat, type PosterOptions, posterFormat, posterFormatsFor, posterSize } from "./poster";
 import { type PosterCompanion, PosterPrint, useSizeName } from "./PosterPrint";
-import { MediumStep, type PrintStep, StepWithPreview, WayStep } from "./PrintSteps";
+import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep } from "./PrintSteps";
 import type { PrintOptions, PrintWay } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
 
@@ -76,15 +76,15 @@ const STICKERS_PER_PAGE = 35;
 export const orientationOf = (board: Board, options: PrintOptions): "landscape" | "portrait" =>
   options.orientation !== "auto" ? options.orientation : board.kind === "day" && board.tasks.length <= 2 ? "portrait" : "landscape";
 
-/** The question over what a board's stars and cards go on, in the wizard's third step. */
+/** The question where a board's stars and cards to cut out are printed, in the step „Wo drucken?“. */
 const BOARD_CARDS_ON: EnglishFirst = {
-  en: "What do the stars and cards go on?",
-  de: "Worauf kommen Sterne und Karten?",
-  zh: "星星和卡片印在什么上？",
-  hi: "सितारे और कार्ड किस पर छपें?",
-  es: "¿Dónde van las estrellas y las tarjetas?",
-  ar: "على ماذا تُطبع النجوم والبطاقات؟",
-  ru: "На чём будут звёзды и карточки?",
+  en: "Where are the stars and cards printed?",
+  de: "Wo werden Sterne und Karten gedruckt?",
+  zh: "星星和卡片在哪里打印？",
+  hi: "सितारे और कार्ड कहाँ प्रिंट हों?",
+  es: "¿Dónde se imprimen las estrellas y las tarjetas?",
+  ar: "أين تُطبع النجوم والبطاقات؟",
+  ru: "Где печатать звёзды и карточки?",
 };
 
 /** An A4 page in centimetres as it lies or stands, for the size beside a door. */
@@ -100,11 +100,12 @@ export function usePosterCm(formats: PosterFormat[], options: PosterOptions, ori
 }
 
 /**
- * Printing a board, as the steps of the wizard after „Bearbeiten“ (user request, 3 December 2026): „way“ – the stars and
- * cards fixed on the sheet or to cut out and swap; „medium“ – the sheet on A4 or as a photo poster, the cut-outs on A4 or
- * as photo prints; „print“ – only what was chosen, each with its button. The A4 pages go into a layer at the end of
- * <body> that only shows when printing (`rw-print-root` in rewards.css), so the browser prints exactly them and nothing
- * of the app – straight from the browser, offline too, no PDF.
+ * Printing a board, as the steps after „Drucken oder am Bildschirm?“ (user requests, 3 and 5 December 2026): „way“ –
+ * the stars and cards fixed on the sheet or to cut out and swap; „medium“ – where it is printed: at home on A4 or as a
+ * photo poster at a service of one's choice, the cut-outs alike; „finish“ – a fixed sheet behind acrylic or not;
+ * „print“ – only what was chosen, with the print as it comes, each with its button. The A4 pages go into a layer at the
+ * end of <body> that only shows when printing (`rw-print-root` in rewards.css), so the browser prints exactly them and
+ * nothing of the app – straight from the browser, offline too, no PDF.
  */
 export function PrintPanel({
   board,
@@ -142,37 +143,32 @@ export function PrintPanel({
   const posterCm = usePosterCm(formats, options.poster ?? {}, orientation);
   const photos = usePhotoUrls(board.tasks.flatMap((task) => (task.photo ? [task.photo] : [])));
 
-  if (step === "way" || step === "medium")
+  // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
+  if (step === "way")
     return (
-      <StepWithPreview
-        preview={
-          <Preview orientation={orientation}>
-            <PrintPages board={board} options={options} look={look} orientation={orientation} sheet />
-          </Preview>
+      <WayStep
+        way={way}
+        onWay={(next) =>
+          // Swappable with nothing to cut out ticked yet: the stars and the cards both come.
+          onChange(next === "cards" && !chosen.stickers && !chosen.cards ? { way: next, stickers: true, cards: true } : { way: next })
         }
-      >
-        {step === "way" ? (
-          <WayStep
-            way={way}
-            onWay={(next) =>
-              // Swappable with nothing to cut out ticked yet: the stars and the cards both come.
-              onChange(next === "cards" && !chosen.stickers && !chosen.cards ? { way: next, stickers: true, cards: true } : { way: next })
-            }
-          />
-        ) : (
-          <MediumStep
-            medium={medium}
-            onMedium={(next) => onChange({ medium: next })}
-            cards={way === "cards"}
-            cardsTitle={t(BOARD_CARDS_ON)}
-            cardsOn={cardsOn}
-            onCardsOn={(next) => onChange({ cardsOn: next })}
-            page={a4Cm(orientation)}
-            poster={posterCm}
-          />
-        )}
-      </StepWithPreview>
+      />
     );
+  if (step === "medium")
+    return (
+      <MediumStep
+        medium={medium}
+        onMedium={(next) => onChange({ medium: next })}
+        cards={way === "cards"}
+        cardsTitle={t(BOARD_CARDS_ON)}
+        cardsOn={cardsOn}
+        onCardsOn={(next) => onChange({ cardsOn: next })}
+        page={a4Cm(orientation)}
+        poster={posterCm}
+      />
+    );
+  if (step === "finish")
+    return <FinishStep way={way} acrylic={way === "fixed" ? { on: !!chosen.acrylic, onAcrylic: (acrylic) => onChange({ acrylic }) } : undefined} />;
 
   const poster = (
     <PosterPrint
@@ -196,6 +192,7 @@ export function PrintPanel({
   );
   return (
     <section className="settings rw-print-panel">
+      {way === "fixed" && chosen.acrylic && <AcrylicNote />}
       {medium === "poster" && poster}
       {(medium === "a4" || onPaper) && (
         <SettingsGroup

@@ -84,7 +84,7 @@ import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
 import { itemPicture, markPicture, picture } from "./pictures";
 import { DEFAULT_REWARDS_SETTINGS, pageStart, rewardsDefaults } from "./settings";
-import { STICKER_EXAMPLE, VELCRO_EXAMPLE } from "./shopLinks";
+import { amazonSearch, amazonStore, QUERIES, STICKER_EXAMPLE, VELCRO_EXAMPLE } from "./shopLinks";
 
 const prompts = REWARDS_PICTURE_PROMPTS.groups.flatMap((g) => g.prompts);
 const promptIds = new Set(prompts.map((p) => p.id));
@@ -92,6 +92,31 @@ const promptIds = new Set(prompts.map((p) => p.id));
 describe("catalogue", () => {
   test("ids are unique within each list", () => {
     for (const list of [TASKS, REWARDS, MARKS, THEMES]) expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
+  });
+
+  test("a plan's reward field is as big as a card, in the middle of the sheet's height (user feedback, 5 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/planner.css", "utf8");
+    const goal = css.match(/\n\.pl-goal \{([^}]*)\}/)?.[1] ?? "";
+    expect(goal).toContain("align-self: center;");
+    expect(goal).toMatch(/aspect-ratio: \d+ \/ \d+;/);
+  });
+
+  test("＋ „Schritt hinzufügen“ is a round button, never a tab with words down a card's edge (user feedback, 5 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/planner.css", "utf8");
+    expect(css).not.toContain("writing-mode");
+    const round = css.match(/\n\.pl-insert:is\(\.pl-insert-row, \.pl-insert-column\) \{([^}]*)\}/)?.[1] ?? "";
+    expect(round).toContain("border-radius: 50%;");
+    expect(css).toMatch(/\n\.pl-insert:is\(\.pl-insert-row, \.pl-insert-column\) > \.pl-insert-text \{\s*display: none;/);
+  });
+
+  test("a plan's part tints let a painted ground show, never a solid band (user feedback, 5 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/planner.css", "utf8");
+    const washes = [...css.matchAll(/\.pl-row\.pl-row-part:is\([^)]*\) \{([^}]*)\}/g)].map((m) => m[1] ?? "");
+    expect(washes.length).toBeGreaterThan(0);
+    for (const wash of washes) {
+      const share = wash.match(/background: color-mix\(in srgb, var\(--pl-tint\) (\d+)%, transparent\)/)?.[1];
+      expect(Number(share)).toBeLessThanOrEqual(50);
+    }
   });
 
   test("a colour scheme offers matched colours, never one colour for everything (user request, 4 December 2026)", () => {
@@ -749,6 +774,24 @@ test("the print instructions link the user's stickers and Velcro dots", () => {
   for (const file of ["PrintPanel.tsx", "PhotoPrint.tsx", "PlanPrint.tsx"]) expect(source(file)).toContain("<VelcroLink />");
 });
 
+// A shop is the visitor's country's (user request, 5 December 2026: „Link zu Amazon dieses Landes für die Suche“), and no
+// print text names a photo service of one country: grown-ups pick where they print.
+test("shop links go to the visitor's country's store, and no text names a photo service", () => {
+  expect(amazonStore(["de-AT", "en"], "en")).toBe("amazon.de");
+  expect(amazonStore(["en-GB"], "en")).toBe("amazon.co.uk");
+  expect(amazonStore(["en"], "en")).toBe("amazon.com");
+  expect(amazonStore(["hi-IN"], "hi")).toBe("amazon.in");
+  expect(amazonStore(["ru-RU"], "ru")).toBeUndefined();
+  expect(amazonStore(["zh-CN"], "zh")).toBeUndefined();
+  expect(amazonSearch("amazon.es", QUERIES.acrylic)).toBe("https://www.amazon.es/s?k=marco+metacrilato");
+  expect(amazonSearch("amazon.co.uk", QUERIES.marker)).toBe("https://www.amazon.co.uk/s?k=whiteboard+markers");
+  for (const file of ["PrintPanel.tsx", "PhotoPrint.tsx", "PlanPrint.tsx", "PosterPrint.tsx", "PrintSteps.tsx"]) {
+    const text = readFileSync(`${import.meta.dir}/${file}`, "utf8");
+    for (const shop of ["Rossmann", "CEWE", "Pixum", "Müller", "dm-"]) expect(text).not.toContain(shop);
+    expect(text).not.toMatch(/\bdm\b/);
+  }
+});
+
 describe("the black-and-white print to colour in is advertised", () => {
   // Every picture has a `-linie` twin drawn for colouring in: a strength few charts have, so it is named where
   // grown-ups decide – the search texts, the print step's A4 choice and the print panel (CLAUDE.md, Rules).
@@ -863,18 +906,19 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   });
 
   // Two worlds on one switch (user request, 3 December 2026, replacing the three modes): „Am Bildschirm“ to use the
-  // chart, „Bearbeiten & Drucken“ to make it – the editor, then the print wizard step by step.
-  test("the page has two worlds, „Am Bildschirm“ and „Bearbeiten & Drucken“, and making goes step by step", () => {
+  // chart, „Bearbeiten“ to make it (named so since 5 December 2026) – the editor, then one question at a time.
+  test("the page has two worlds, „Am Bildschirm“ and „Bearbeiten“, and making goes one question at a time", () => {
     const parts = readFileSync(new URL("./pageParts.tsx", import.meta.url), "utf8");
     expect(PAGE_WORLDS.map((w) => w.id)).toEqual(["use", "make"]);
-    expect(PAGE_WORLDS[1].label.de).toBe("Bearbeiten & Drucken");
+    expect(PAGE_WORLDS[1].label.de).toBe("Bearbeiten");
     expect(parts).toContain('export const DESIGN: Localized = { de: "Bearbeiten"');
     expect(page).toContain("<WorldSwitch");
     expect(page).toContain("<StepRow");
     expect(page).not.toMatch(/de: "Gestalten"/);
     for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
-    expect(makeSteps(true)).toEqual(["edit", "way", "medium", "print"]);
-    expect(makeSteps(false)).toEqual(["edit", "medium", "print"]);
+    // After editing: print or on screen, then fixed or swappable, where to print, acrylic and marking – the preview last.
+    expect(makeSteps(true, true)).toEqual(["edit", "output", "way", "medium", "finish", "print"]);
+    expect(makeSteps(false, false)).toEqual(["edit", "output", "medium", "print"]);
     // Rückblick, Urkunde and ‹ › belong to the chart in use, never to its making.
     expect(page).toContain("{!wizard && !step && (review || certificate) && (");
   });
@@ -1003,21 +1047,37 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
 describe("the wizard's end, the views and the sky (user feedback, 5 December 2026)", () => {
   const read = (file: string) => readFileSync(`src/games/rewards/${file}`, "utf8");
 
-  test("the wizard and the editor share one row of steps with „Weiter“ beside them, and the wizard can be used digitally", () => {
+  test("the wizard and the editor share one compact row with „Zurück“ and „Weiter“, no steps and no „Abbrechen“", () => {
     const wizard = read("Wizard.tsx");
     const page = read("RewardsGame.tsx");
-    // The same steps and the same big „Weiter: …“ on top, in the wizard and under „Bearbeiten & Drucken“ (user feedback,
-    // 5 December 2026: the buttons at the page's foot were not seen, and the two looked different).
+    // The same row on top, in the wizard and under „Bearbeiten“ (user feedback, 5 December 2026): only „← Zurück“ and
+    // „Weiter →“, compact at the left, never sticky, never the numbered steps, and no „Abbrechen“ (user request, 5
+    // December 2026).
     expect(wizard).toContain("<StepRow");
     expect(page).toContain("<StepRow");
     expect(read("PrintSteps.tsx")).not.toContain("function StepNav");
-    expect(wizard).toContain("onDone(draft, next)");
-    expect(wizard).toContain('onDone(draft, "use")');
-    for (const gone of ["rw-print-badge", "PrintBadge", "✓ Tafel anlegen", "rw-wizard-head"]) expect(wizard).not.toContain(gone);
+    expect(read("PrintSteps.tsx")).not.toContain("rw-steps");
+    expect(wizard).toContain("onDone(draft)");
+    for (const gone of ["rw-print-badge", "PrintBadge", "✓ Tafel anlegen", "rw-wizard-head", "onCancel", 'de: "Abbrechen"']) expect(wizard).not.toContain(gone);
     expect(read("rewards.css")).not.toContain("rw-print-badge");
-    expect(read("rewards.css")).toMatch(/\.rw-step-row \{[^}]*position: sticky;/);
-    // A step chosen in the wizard opens the chart at that step; „Digital verwenden“ shows it in use.
-    expect(page).toMatch(/if \(next !== "use"\) \{[\s\S]*?setStep\(next\)/);
+    expect(read("rewards.css")).not.toMatch(/\.rw-step-row \{[^}]*position: sticky;/);
+    // The wizard's „Weiter“ saves the chart and asks next: print, or use it on screen?
+    expect(page).toContain('setStep("output")');
+    expect(page).toContain("<OutputStep onOutput={output} />");
+    // „＋ Neu“ stands first, left of the charts' tabs.
+    expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<TabDelete"));
+  });
+
+  test("print or on screen, then fixed (recommended) or swappable: a tap goes on by itself, the preview comes last", () => {
+    const steps = read("PrintSteps.tsx");
+    expect(steps).toContain("badge={t(RECOMMENDED)}");
+    expect(steps).toMatch(/de: "Empfohlen"/);
+    // Where to print is the grown-up's own choice, said right at the first question about printing.
+    expect(steps).toMatch(/Sie wählen selbst, wo Sie drucken/);
+    for (const file of ["PrintPanel.tsx", "PlanPrint.tsx"]) {
+      expect(read(file)).not.toContain("StepWithPreview");
+      expect(read(file)).toContain("<FinishStep");
+    }
   });
 
   test("in daily use the tabs and options wait behind one fold, closed on every visit", () => {
@@ -1033,8 +1093,8 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     const editor = read("ChartEditor.tsx");
     expect(editor).toContain("<ProofSwitch proof={proof}");
     expect(editor).not.toMatch(/\{proof && \(?\s*<ProofSwitch/);
-    // The edit bar stays in sight under the wizard's head while the sheet scrolls.
-    expect(read("rewards.css")).toMatch(/\.rw-edit-bar \{[^}]*position: sticky;[^}]*top: var\(--rw-head-h/);
+    // Nothing on top sticks while the page scrolls (user request, 5 December 2026).
+    expect(read("rewards.css")).not.toMatch(/\.rw-edit-bar \{[^}]*position: sticky;/);
   });
 
   test("the sky with the sun is a ground of its own, never laid over another ground", () => {

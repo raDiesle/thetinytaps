@@ -20,17 +20,17 @@ import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
 import { PanelButton, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
-import { PlanPrint, planPosterSheet, printsCards } from "./PlanPrint";
-import { type MakeStep, makeSteps, StepRow, useHeadHeight } from "./PrintSteps";
+import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
+import { type MakeStep, makeSteps, type Output, OutputStep, StepRow } from "./PrintSteps";
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
-import { boardPosterSheet, PrintPanel } from "./PrintPanel";
+import { boardPosterSheet, boardWay, PrintPanel } from "./PrintPanel";
 import { EARLIER, LATER, REVIEW, Review, usePeriodLabel, YESTERDAY } from "./Review";
 import { NO_STARS, pageStart, REWARDS_SETTINGS_KEY, REWARDS_STARS_KEY, rewardsDefaults } from "./settings";
 import { ChartEditor, type ChartKind, kindOf } from "./ChartEditor";
 import { opensEditor } from "./openEditor";
-import { type Draft, Wizard, type WizardNext, type WizardStart } from "./Wizard";
+import { type Draft, Wizard, type WizardStart } from "./Wizard";
 import { ActSign } from "./SheetAction";
 import "./rewards.css";
 import "./planner.css";
@@ -92,7 +92,8 @@ export type PageKind = ChartKind;
  * pictures) side by side in one row on top, the one chosen as big as the screen allows. „＋ Neu“ opens the wizard,
  * the chart itself changed right on it (`ChartEditor`, the same as „Bearbeiten“); with nothing made yet (a first visit)
  * the page is the wizard. Above the chart arrows to earlier days. Two worlds on top (`WorldSwitch`): „Am Bildschirm“,
- * the chart in use, and „Bearbeiten & Drucken“, its steps on a bar (`StepBar`): the editor, then the print wizard. Not a game: no GameShell, no play time counted, so the
+ * the chart in use, and „Bearbeiten“, one step after the other with „Zurück“ and „Weiter“ (`StepRow`): the editor, the
+ * question „print or on screen?“, then the print's questions and the print. Not a game: no GameShell, no play time counted, so the
  * evening routine and its star still work when play time is over. `/tagesplan/` opens the same page on a plan,
  * `/wie-lange-warten/` on a Countdown, and the router state `OPEN_EDITOR` (the shelf's ring calendar) straight in the editor.
  */
@@ -119,8 +120,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   // The chart in daily use keeps its tabs and options folded away (user request, 5 December 2026): not stored, so
   // every visit opens on the chart alone.
   const [optionsOpen, setOptionsOpen] = useState(false);
-  // The steps' row, so the editor's ↶ ↷ bar sticks right under it while the page scrolls.
-  const head = useHeadHeight();
   const boardTitle = useBoardTitle();
   const planTitle = usePlanTitle();
 
@@ -231,10 +230,12 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setStep(null);
     setPanel(panel === which ? null : which);
   };
-  // A Countdown has no cards and skips the step that asks for them; a step it lacks shows the next.
+  // A Countdown has no cards and skips the step that asks for them; „finish“ only where there is something to choose –
+  // a fixed sheet's acrylic, a Jetzt – Dann's marking. A step the chart lacks shows the next one it has.
   const hasWay = type === "board" || (!!plan && printsCards(plan) !== "never");
-  const steps = makeSteps(hasWay);
-  const shownStep = step && !steps.includes(step) ? "medium" : step;
+  const finish = type === "board" ? boardWay(boards.print) === "fixed" : !!plan && (planWay(plan, plans.print) === "fixed" || choosesNowWay(plan));
+  const steps = makeSteps(hasWay, finish);
+  const shownStep = step && !steps.includes(step) ? (step === "way" ? "medium" : "print") : step;
   /** A step of „Bearbeiten & Drucken“, from the step bar or „Weiter“: shown from its top. */
   const goStep = (next: MakeStep) => {
     setWizard(null);
@@ -262,8 +263,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setStep(null);
     setWizard({ start });
   };
-  // Closing the wizard shows the chart behind it: where none of the kind asked for is made, the other kind's.
-  const closeWizard = () => show(waiting && !countdownPlan && !lastPlan ? "board" : type);
   /**
    * The editor's quick choice under „Bearbeiten“: the chart of that kind shown last (the current board, else the plan
    * shown or the newest of the kind), in the editor too – or the wizard on that kind where none is made yet.
@@ -278,19 +277,22 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     else return openWizard({ kind });
     setStep("edit");
   };
-  /**
-   * What the wizard made: it is added and shown – „Weiter“ (or a later step tapped) on that print step (a Countdown's
-   * own steps have no cards), „Digital verwenden“ in use on the screen.
-   */
-  const add = (draft: Draft, next: WizardNext) => {
+  /** What the wizard made: it is added and shown at the question „print or on screen?“. */
+  const add = (draft: Draft) => {
     if (draft.type === "board") updateBoards({ boards: [...boards.boards, draft.board], current: draft.board.id });
     else updatePlans({ plans: [...allPlans, draft.plan], current: draft.plan.id });
     show(draft.type);
-    if (next !== "use") {
-      setStep(next);
-      setLastStep(next);
-    } else setOptionsOpen(false);
+    setStep("output");
+    setLastStep("output");
     // The wizard may have been scrolled far down: the new chart starts at the top of the page.
+    window.scrollTo({ top: 0 });
+  };
+  /** „Print or on screen?“ answered: on to the print's first question, or the chart in use, its options folded away. */
+  const output = (to: Output) => {
+    if (to === "print") return goStep(steps[steps.indexOf("output") + 1]);
+    setLastStep("edit");
+    show(type);
+    setOptionsOpen(false);
     window.scrollTo({ top: 0 });
   };
   /**
@@ -324,7 +326,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
-  const print = (step: Exclude<MakeStep, "edit">) =>
+  const print = (step: Exclude<MakeStep, "edit" | "output">) =>
     type === "board"
       ? board && (
           <PrintPanel
@@ -355,7 +357,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const review = type === "board" && !!board && board.kind !== "collect";
   const certificate = type === "board" && !!board && board.tasks.length > 0;
   const main = wizard ? (
-    <Wizard key={wizard.start?.kind ?? "new"} start={wizard.start} onDone={add} onCancel={empty ? undefined : closeWizard} />
+    <Wizard key={wizard.start?.kind ?? "new"} start={wizard.start} onDone={add} />
   ) : shownStep === "edit" && (type === "board" ? board : plan) ? (
     <ChartEditor
       key={type === "board" ? board?.id : plan?.id}
@@ -366,6 +368,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       more={editor || undefined}
       onKind={designKind}
     />
+  ) : shownStep === "output" ? (
+    <OutputStep onOutput={output} />
   ) : shownStep && shownStep !== "edit" ? (
     print(shownStep)
   ) : panel === "certificate" && certificate && board ? (
@@ -377,11 +381,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   );
 
   return (
-    <main className={`start-screen rw-page-screen${computer ? " rw-computer" : ""}`}>
+    <main className={`start-screen rw-page-screen${computer ? " rw-computer" : ""}${daily ? "" : " rw-making"}`}>
       {/* The page of the book and the families reading at its foot, as on every menu. */}
       <Sky />
       {/* The first screen: everything down to the chart, which fills what is left of it. */}
-      <div className="rw-first" style={head.style}>
+      <div className="rw-first">
         <MenuHead
           to={category ? categoryHref(category) : "/"}
           back={
@@ -427,6 +431,10 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                   ru: "Таблицы и планы",
                 })}
               >
+                {/* „＋ Neu“ first, far left (user request, 5 December 2026). */}
+                <button type="button" className="rw-add" aria-pressed={!!wizard && !wizard.start} onClick={() => openWizard()}>
+                  ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
+                </button>
                 {boards.boards.map((b) => {
                   const shown = type === "board" && b.id === board?.id;
                   return (
@@ -453,9 +461,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                     </span>
                   );
                 })}
-                <button type="button" className="rw-add" aria-pressed={!!wizard && !wizard.start} onClick={() => openWizard()}>
-                  ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
-                </button>
               </nav>
               {/* A board's looks back belong to its use on screen. */}
               {!wizard && !step && (review || certificate) && (
@@ -485,8 +490,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
           </div>
         )}
 
-        {/* The steps with „Zurück“ and „Weiter“ beside them, on top and in sight while the page scrolls, as in the wizard. */}
-        {shownStep && !wizard && <StepRow ref={head.ref} steps={steps} step={shownStep} onStep={goStep} />}
+        {/* „Zurück“ and „Weiter“ above the step, as in the wizard; not sticky (user request, 5 December 2026). */}
+        {shownStep && !wizard && <StepRow steps={steps} step={shownStep} onStep={goStep} />}
         {main}
       </div>
       <SeoText />

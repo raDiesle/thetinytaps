@@ -3,7 +3,7 @@ import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { type ChartKind, ChartEditor, type Draft, defaultDraft, draftOfKind } from "./ChartEditor";
 import { Editor } from "./Editor";
 import { printsCards } from "./PlanPrint";
-import { makeSteps, type PrintStep, StepRow, useHeadHeight } from "./PrintSteps";
+import { makeSteps, StepRow } from "./PrintSteps";
 
 export type { Draft } from "./ChartEditor";
 
@@ -14,51 +14,28 @@ export type WizardStart = { kind: ChartKind };
 const ready = (draft: Draft) =>
   draft.type === "board" ? draft.board.tasks.length > 0 || draft.board.kind === "collect" : draft.plan.days.some((day) => day.length > 0);
 
-/** Where „Weiter“ (or a later step tapped) or „Digital verwenden“ goes once the chart is made: that step of the print wizard, or the chart in use on the screen. */
-export type WizardNext = PrintStep | "use";
-
 /**
  * „＋ Neu“, for a Belohnungstafel and a Zeitplan alike: the very chart that will be made, changed right on it with the
  * same `ChartEditor` as „Bearbeiten“ on the page (user decision, November 2026), so the wizard and the page look and work
  * the same. It starts on „Mein Tag“ – its cards in one line, a star a card and no reward (`defaultDraft`) –
  * and its Zeitraum makes it a week, a month, an Erst – Dann or a path to collect on, the quick choice on top a Zeitplan,
- * a Belohnungstafel or a Countdown. Opened on a kind it starts on that kind's first chart. On top the same row of steps
- * as „Bearbeiten & Drucken“ (`StepRow`, user feedback, 5 December 2026: the wizard and the editor of a chart made look
- * alike), on its step 1: „Weiter“ – or a later step tapped – saves the chart and goes on to that print step, „Digital
- * verwenden“ beside it saves it and shows it on the screen. Without `onCancel` (nothing made yet) it can't be closed:
- * the page has nothing else to show.
+ * a Belohnungstafel or a Countdown. Opened on a kind it starts on that kind's first chart. On top the same small row as
+ * while a chart made is changed or printed (`StepRow`), on its step 1 „Erstellen“: its one „Weiter“ saves the chart and
+ * asks whether it is printed or used on the screen (user request, 5 December 2026: one „Weiter“, no „Abbrechen“ and no
+ * „Digital verwenden“ beside it – a tab on top leads to another chart).
  */
-export function Wizard({ start, onDone, onCancel }: { start?: WizardStart; onDone: (draft: Draft, next: WizardNext) => void; onCancel?: () => void }) {
+export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft: Draft) => void }) {
   const t = useT();
   const { id: language } = useAppLanguage();
   const [draft, setDraft] = useState<Draft>(() => (start ? draftOfKind(start.kind, defaultDraft(language), language) : defaultDraft(language)));
-  // The head's height, so the editor's bar (↶ ↷ and the view switch) sticks right under it while the page scrolls.
-  const head = useHeadHeight();
-  const steps = makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never");
+  // Only to count the steps in the row's name: what comes after „print or on screen?“ is decided there.
+  const steps = makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never", false);
   return (
     <section
       className="rw-wizard"
       aria-label={t({ de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" })}
-      style={head.style}
     >
-      {/* On top and in sight while the page scrolls (user feedback, November 2026): the steps and the ways on. */}
-      <StepRow
-        ref={head.ref}
-        steps={steps}
-        step="edit"
-        onStep={(next) => next !== "edit" && onDone(draft, next)}
-        nextHint={t(TO_PRINT_HINT)}
-        disabled={!ready(draft)}
-      >
-        <button type="button" className="rw-wizard-digital" title={t(DIGITAL_HINT)} disabled={!ready(draft)} onClick={() => onDone(draft, "use")}>
-          <span aria-hidden>👆</span> {t(DIGITAL)}
-        </button>
-        {onCancel && (
-          <button type="button" className="rw-step-back" onClick={onCancel}>
-            {t({ de: "Abbrechen", en: "Cancel", zh: "取消", hi: "रद्द करें", es: "Cancelar", ar: "إلغاء", ru: "Отмена" })}
-          </button>
-        )}
-      </StepRow>
+      <StepRow steps={steps} step="edit" creating onStep={() => onDone(draft)} nextHint={t(SAVES_HINT)} disabled={!ready(draft)} />
       <ChartEditor
         draft={draft}
         onChange={setDraft}
@@ -74,31 +51,12 @@ export function Wizard({ start, onDone, onCancel }: { start?: WizardStart; onDon
 }
 
 /** What „Weiter“ does in the wizard beyond going on: it saves the chart first. */
-const TO_PRINT_HINT: EnglishFirst = {
-  en: "Saves the chart, then choose paper, photo prints or a poster",
-  de: "Speichert die Tafel, dann Papier, Fotoabzüge oder Poster wählen",
-  zh: "先保存，再选择纸张、冲印照片或海报",
-  hi: "चार्ट सहेजता है, फिर कागज़, फ़ोटो प्रिंट या पोस्टर चुनें",
-  es: "Guarda la tabla; después se elige papel, copias fotográficas o póster",
-  ar: "يحفظ اللوحة، ثم اختاروا الورق أو الصور المطبوعة أو الملصق",
-  ru: "Сохраняет таблицу, потом выберите бумагу, фотоотпечатки или постер",
-};
-/** „Digital verwenden“: makes the chart and shows it in use on the screen. */
-const DIGITAL: EnglishFirst = {
-  en: "Use on screen",
-  de: "Digital verwenden",
-  zh: "在屏幕上使用",
-  hi: "स्क्रीन पर इस्तेमाल करें",
-  es: "Usar en pantalla",
-  ar: "الاستخدام على الشاشة",
-  ru: "Пользоваться на экране",
-};
-const DIGITAL_HINT: EnglishFirst = {
-  en: "Saves the chart; your child taps it on the device",
-  de: "Speichert die Tafel; das Kind tippt am Gerät",
-  zh: "先保存，孩子在设备上点",
-  hi: "चार्ट सहेजता है; बच्चा डिवाइस पर छूता है",
-  es: "Guarda la tabla; se toca en el dispositivo",
-  ar: "يحفظ اللوحة، ويلمسها الطفل على الجهاز",
-  ru: "Сохраняет таблицу; ребёнок нажимает на экране",
+const SAVES_HINT: EnglishFirst = {
+  en: "Saves the chart",
+  de: "Speichert die Tafel",
+  zh: "先保存",
+  hi: "चार्ट सहेजता है",
+  es: "Guarda la tabla",
+  ar: "يحفظ اللوحة",
+  ru: "Сохраняет таблицу",
 };
