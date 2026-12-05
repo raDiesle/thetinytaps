@@ -128,18 +128,22 @@ nothing jumps under the mouse (user feedback, November 2026). On a Belohnungstaf
 would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hinzufügen“ beside it (`StarAdd`; user
 feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where); on a small card only the ring, its words
 in the tooltip. A Zeitplan's card never shows it (user request, 4 December 2026): a Zeitplan counts nothing, and the
-circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it. Cards are not
+circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it: its column is as tall as the line
+and the sign a square of most of that height (less while the chart is made, for the actions under it), a little room
+on its left and little on its right, the picture, sky or emoji filling it (user feedback, 5 December 2026: small,
+with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`). Cards are not
 numbered unless „Nummern“ in „Stil“ says so (`Plan.numbers`, user feedback, November 2026; a look of the sheet, shown as
 two small sheets without and with numbers, `NumbersPic`, since 5 December 2026). The wizard starts on **„Mein Tag“**
 (`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
-day). Two buttons make it and say where it goes on (`WizardNext`, user request, 5 December 2026, replacing „✓ Tafel
-anlegen“ and a stamp „Zum Ausdrucken – auf A4 …“): „🖨️ Weiter zum Drucken“, big and yellow, saves it and opens it at its
-first print step (`makeSteps(…)[1]`), where A4, photo prints and poster are chosen and explained – that step, never the
-wizard, says what printing offers –, and „👆 Digital verwenden“ saves it and shows it on the screen to tap. The wizard's
-head (`.rw-wizard-head`, sticky on top) holds, from the left, those two and „Abbrechen“ – the editor's buttons all start
-on the left (user feedback, November 2026). No note explains the Zeitraum: its picture
+day). **The wizard's head is the same row of steps as „Bearbeiten & Drucken“** (`StepRow` in `PrintSteps.tsx`, user
+feedback, 5 December 2026: „das Visuelle der Wizard-Steps und des Buttons sollte genauso sein“), on its step 1, sticky
+on top: the numbered steps and right beside them the big yellow „Weiter: 🧩 Fest oder austauschbar? →“, which – like a
+later step tapped – saves the chart and opens it at that print step, where A4, photo prints and poster are chosen and
+explained (that step, never the wizard, says what printing offers); under them „👆 Digital verwenden“, which saves it
+and shows it on the screen to tap (`WizardNext` `"use"`), and „Abbrechen“. Never a „Weiter“ at the page's foot again:
+it was not seen there (same feedback). No note explains the Zeitraum: its picture
 buttons say it (the note with an arrow went, user feedback, November 2026). Opened on a kind (`WizardStart`) it
 starts on that kind's first chart. While the wizard is open nothing on top or below belongs to the chart behind it.
 
@@ -340,8 +344,9 @@ line, never a party a child taps into. The certificate prints in colour or grey 
 enough): „👆 Am Bildschirm“ (the chart in use, the child taps it – nothing of paper there) and „✏️🖨️ Bearbeiten &
 Drucken“, where the chart is made in numbered steps on a bar beside the switch (`StepBar`, `makeSteps` in
 `PrintSteps.tsx`): **1 ✏️ Bearbeiten** (the chart itself turned into the editor, above), **2 🧩 Fest oder
-austauschbar?**, **3 📄 Worauf?** and **4 🖨️ Drucken** – a wizard, „← Zurück“ and a big „Weiter: …“ under every step
-(`StepNav`), any step reached at once by its number. Steps 2 and 3 offer their choices as cards (`OptionCard`): a small
+austauschbar?**, **3 📄 Worauf?** and **4 🖨️ Drucken** – a wizard, „← Zurück“ and a big yellow „Weiter: …“ right beside
+the steps on top, in one sticky row with them (`StepRow`, the same as the wizard's; user feedback, 5 December 2026: at
+the page's foot it was not seen), any step reached at once by its number. Steps 2 and 3 offer their choices as cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
 and its name highlighted, and beside them „So sieht es aus“, the print as it will come (`StepWithPreview`). Step 2 asks
 whether the cards are fixed on one picture or swappable – for any reason, to change or add to the day, not only for
@@ -640,10 +645,19 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   print step's A4 choice („auch schwarz-weiß zum Ausmalen“, `PrintSteps.tsx`), in both search texts (`seo.ts`, `seo.en.ts`) and in the
   print panel as a choice named for what it gives, „🖍️ Schwarz-weiß zum Ausmalen“ beside „🎨 In Farbe“ (`InkChoice`),
   never as a switch „In Farbe“ that only says what is lost when off.
-- The first screen says, without scrolling, that the chart prints (the wizard's „🖨️ Weiter zum Drucken“, never
+- The first screen says, without scrolling, that the chart prints (the steps on top with their „Weiter: …“, never
   „kostenlos“) and that it is changed right on the sheet (its actions' words and the pale examples, never a note above
-  it); the Zeitraum's picture buttons show the kinds without a note; „Weiter zum Drucken“ is the biggest button there,
-  first on the left, „Digital verwenden“ beside it, and both stay in sight while the page scrolls.
+  it); the Zeitraum's picture buttons show the kinds without a note; „Weiter“ is the biggest button there, yellow beside
+  the steps, „Digital verwenden“ under them, and both stay in sight while the page scrolls.
+- **In daily use the chart is the page** (user request, 5 December 2026: „wenn man eine Tafel angelegt hat, sollte per
+  Default alle Optionen … mehr versteckt werden … der Fokus liegt auf die Bedienung des Plans für das Kind“): „Am
+  Bildschirm“ shows only the chart; its tabs, „＋ Neu“, the two worlds, Rückblick and Urkunde and ‹ Heute › wait behind
+  one paper note „Tafeln & Optionen ▾“ clipped beside the fullscreen note (`.rw-options-fold`, `daily` and
+  `optionsOpen` in `RewardsGame`), closed on every visit (not stored), after „Digital verwenden“ and on the way back to
+  „Am Bildschirm“; folding it brings the chart back to today and closes a panel. While a chart is made, the wizard and
+  the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
+- A kind's drawing in the quick choice (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
+  so far left that their arcs were cut (user feedback, 5 December 2026).
 - Every change in the editor can be undone and redone (↶ ↷, keys); a new kind of change needs nothing more as long as it
   goes through the draft (`onChange`).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made
@@ -756,7 +770,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `planFromTemplate`, `templateLists`,
   `stepsOn`, `stepDone` (a tick in the log, or the linked game – brushing only for the step's `slot`), `currentStep`,
   `nowSteps` (the cards to do now: one, or on an Erst–Dann the first open one of every pair), `partsOf`, `pairsOf`,
-  `splitDone` (the row and the Fertig-Kiste), `exampleTicks`, `restartDay` (a day, or only some of its steps),
+  `splitDone` (the row and the Fertig-Kiste), `restartDay` (a day, or only some of its steps),
   `nightsUntil`, the Countdown's `bigDayOf`, `bigDayStep`, `moonsLeft`, `nightsOf` (its nights and their state),
   `bigDayCome`, `withBigDay`, `withNightsLeft` (＋ and 🗑️ on the sheet; `Plan.bigDay`, `Plan.since`, `Plan.night`,
   `COUNTDOWN_NIGHTS`, `MAX_NIGHTS`; its Zeitraum `Plan.wait`, `WaitSpan`, `waitOf`, `waitMost`, `withWait`, the hours
@@ -778,7 +792,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
   A4 with the cards to cut out (`CutCardPages`) – whether cards come is `printsCards`: a Countdown never, a Jetzt – Dann
   with the field always, every other plan as chosen; `PrintSteps.tsx` – the wizard's parts shared by board and plan
-  (`StepBar`, `StepNav`, `WayStep`, `MediumStep`, `StepWithPreview`, the option cards and their drawings);
+  (`StepBar`, `StepRow` with `useHeadHeight`, `WayStep`, `MediumStep`, `StepWithPreview`, the option cards and their drawings);
   `DoorScale.tsx` – a print beside a door at true size;
   `planSettings.ts` – plans, current one, print options
   (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, the two worlds (`WorldSwitch`, `PAGE_WORLDS`), `Pick` (a picture card to choose in the editor's windows);
@@ -810,8 +824,10 @@ them all, and the reward's party comes when its goal is reached. A key wiggles t
 never ticks it. „↶ Zurück“ shows for a moment after a tick; when the day is done „↺ Von vorn“ starts it again and
 every card flies back out of the box (the marker back to the first). On an Erst – Dann each pair stands on its own: the first open card of every
 pair is „now“, done cards keep their place with a tick, and „↺ Von vorn“ (shown once a pair is done) clears only the
-finished pairs, so the pair can be used again. A new plan shows example ticks (the first steps of today,
-never all; with the field pale cards in the box), and the first tap only ends them.
+finished pairs, so the pair can be used again. A new plan starts with nothing ticked: no example ticks and no
+note about them (user request, 5 December 2026 – the print view shows what paper looks like; a board's example stars
+stay). A card done is plain for a child who can't read: its picture pales, the card keeps its frame, and a big green
+tick lands on the picture's middle (`.pl-tick`), never a small badge in a corner (same request).
 
 The teeth card, when it is the one to do, opens Zähne putzen instead of ticking (`gameOf`, `GAME_ROUTES` in `plan.ts`): the plan
 navigates there with `{ returnTo }` in the router state (`src/lib/routine.ts`), `GameShell` plays at once without the

@@ -572,7 +572,7 @@ export function ChartEditor({
     // the print view is what the tap was for. Where its top is already well in sight nothing moves.
     const top = bar.current?.getBoundingClientRect().top;
     if (top === undefined || top < window.innerHeight * 0.6) return;
-    const head = Math.max(0, document.querySelector(".rw-wizard-head")?.getBoundingClientRect().bottom ?? 0);
+    const head = Math.max(0, document.querySelector(".rw-step-row")?.getBoundingClientRect().bottom ?? 0);
     window.scrollBy({ top: top - head - 8, behavior: "smooth" });
   };
   const styled = (next: Draft) => {
@@ -1390,7 +1390,9 @@ function KindPic({ id }: { id: ChartKind }) {
       )}
       {id === "countdown" && (
         <>
-          {[3, 13].map((x) => (
+          {/* The moons' arcs reach 6 units left of where they start: the first starts at 9, so it stays whole (user
+              feedback, 5 December 2026: started at 7 it was cut at the picture's left edge). */}
+          {[5, 14.5].map((x) => (
             <path key={x} d={`M${x + 4} 11a5.5 5.5 0 1 0 0 10 6 6 0 0 1 0-10z`} />
           ))}
           <path d="M23 16h4m-2-2 2 2-2 2" fill="none" />

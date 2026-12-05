@@ -16,7 +16,6 @@ import {
   bigDayStep,
   counting,
   currentStep,
-  exampleTicks,
   gameOf,
   momentOn,
   moonsLeft,
@@ -72,8 +71,7 @@ function flyFrom(el: Element, from: DOMRect, scale: number, delay = 0) {
  * is a party, and „↺ Von vorn“ starts the day again (after an Erst–Dann, the next one). On a Jetzt – Dann the marker
  * slides on to the next card, as the child moves the paper one; with its „Jetzt“ field a done card flies into the
  * Fertig-Kiste instead of getting a tick, and „Von vorn“ takes them all out again. The teeth card under
- * „Jetzt“ opens Zähne putzen instead, which comes back here with the card done. A new plan shows example ticks until
- * the first tap. Where the cards count stars (a Zähler above 0), any open card of today takes a tap: one star per tap
+ * „Jetzt“ opens Zähne putzen instead, which comes back here with the card done. Where the cards count stars (a Zähler above 0), any open card of today takes a tap: one star per tap
  * pops into its fields until it has its Zähler's stars, and the reward's party comes when the goal is reached. On a
  * Countdown each morning's bed glows, and the child's tap turns its moon into a sun (H-05); a tap on a moon still to come,
  * the big day's picture (or a key) counts the moons one by one, each with a rising note, and the picture jumps at the
@@ -85,7 +83,6 @@ export function PlanScreen({
   setLog,
   linked,
   day,
-  onExamplesOff,
 }: {
   plan: Plan;
   log: StarLog;
@@ -93,7 +90,6 @@ export function PlanScreen({
   linked: LinkedDays;
   /** The day shown: today, or another one a grown-up looks at (only today's cards can be ticked). */
   day: Date;
-  onExamplesOff: () => void;
 }) {
   const t = useT();
   const stepLabel = useStepLabel();
@@ -123,7 +119,6 @@ export function PlanScreen({
   const markerFrom = useRef<DOMRect | null>(null);
   const today = new Date();
   const ticks = log[plan.id];
-  const shown = plan.examples ? { ...exampleTicks(plan, today), ...ticks } : ticks;
   const todaySteps = stepsOn(plan, today);
   const allDone = todaySteps.length > 0 && currentStep(todaySteps, ticks, linked, today) === -1;
   /** A Jetzt – Dann with the „Jetzt“ field puts done cards into the Fertig-Kiste; the others keep them in place with a tick. */
@@ -317,15 +312,6 @@ export function PlanScreen({
     const el = (e.target as Element).closest<HTMLElement>("[data-step]");
     const doneBox = el ? null : (e.target as Element).closest<HTMLElement>("[data-box]");
     if (!el && !doneBox) return;
-    // The first tap ends the examples and shows the plan as it really is.
-    if (plan.examples) {
-      const from = boxRect();
-      if (from) move.current = { key: "", from, into: false };
-      keepMarker();
-      onExamplesOff();
-      playPop();
-      return;
-    }
     if (doneBox) return pokeBox(doneBox);
     if (!el) return;
     const key = el.dataset.step as string;
@@ -442,38 +428,9 @@ export function PlanScreen({
   return (
     <div className="rw-screen">
       <div ref={box} className="rw-screen-box" onPointerDown={onPointerDown}>
-        <PlanSheet plan={plan} ticks={shown} linked={linked} today={today} day={day} look={PLAN_SCREEN} aspect={aspect} fresh={fresh} />
+        <PlanSheet plan={plan} ticks={ticks} linked={linked} today={today} day={day} look={PLAN_SCREEN} aspect={aspect} fresh={fresh} />
       </div>
-      {plan.examples && (
-        <div className="rw-example-note">
-          <span>
-            ✨{" "}
-            {boxed
-              ? t({
-                  de: "Die Karten in der Kiste sind nur ein Beispiel – mit dem ersten Tippen kommen sie wieder heraus.",
-                  en: "The cards in the box are only an example – the first tap brings them back out.",
-                  zh: "盒子里的卡片只是示例——第一次点按后它们就会回来。",
-                  hi: "डिब्बे के कार्ड सिर्फ़ उदाहरण हैं – पहली बार टैप करते ही ये बाहर आ जाएँगे।",
-                  es: "Las tarjetas de la caja son solo un ejemplo: con el primer toque vuelven a salir.",
-                  ar: "البطاقات في الصندوق مجرد مثال – تخرج منه مع أول نقرة.",
-                  ru: "Карточки в коробке – только пример: при первом касании они вернутся обратно.",
-                })
-              : t({
-                  de: "Die Haken sind nur ein Beispiel – mit dem ersten Tippen gehen sie weg.",
-                  en: "The ticks are only an example – they go away with the first tap.",
-                  zh: "这些勾只是示例——第一次点按后就会消失。",
-                  hi: "ये सही के निशान सिर्फ़ उदाहरण हैं – पहली बार टैप करते ही हट जाएँगे।",
-                  es: "Las marcas son solo un ejemplo: desaparecen con el primer toque.",
-                  ar: "علامات الصح مجرد مثال – تختفي مع أول نقرة.",
-                  ru: "Галочки – только пример: они исчезнут при первом касании.",
-                })}
-          </span>
-          <button type="button" onClick={onExamplesOff}>
-            {t({ de: "Ausblenden", en: "Hide", zh: "隐藏", hi: "छिपाएँ", es: "Ocultar", ar: "إخفاء", ru: "Скрыть" })}
-          </button>
-        </div>
-      )}
-      {!plan.examples && (allDone || pairsDone.length > 0) && dayKey(day) === dayKey(today) && (
+      {(allDone || pairsDone.length > 0) && dayKey(day) === dayKey(today) && (
         <button type="button" className="pl-again" onClick={startOver}>
           ↺ {t({ de: "Von vorn", en: "Start again", zh: "重新开始", hi: "फिर से शुरू", es: "Otra vez", ar: "من جديد", ru: "Сначала" })}
         </button>

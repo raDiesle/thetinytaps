@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "bun tools/dev.ts",
+    "dev:restart": "bun tools/restartDev.ts",
     "build": "bun tools/build.ts",
     "verify": "bun tools/verify.ts",
     "test": "bun test",

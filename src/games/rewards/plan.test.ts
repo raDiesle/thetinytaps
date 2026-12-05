@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { CATEGORIES } from "@/content/games";
 import { finishRoutineStep, routineReturn, takeFinishedStep, waitForStep } from "@/lib/routine";
 import { addStar, cellKey, type LinkedDays, NO_LINKED, type StarLog } from "./board";
@@ -14,7 +15,6 @@ import {
   currentStep,
   distinctSteps,
   fromOlder,
-  exampleTicks,
   gameOf,
   MAX_HOURS,
   MAX_NIGHTS,
@@ -176,7 +176,7 @@ describe("plans", () => {
     expect(DEFAULT_PLANNER_SETTINGS.plans).toEqual([]);
     expect(plannerDefaults({})).toBe(DEFAULT_PLANNER_SETTINGS);
     const old = plannerDefaults({ "erster-plan": { "2026-10-28|zaehne": 1 } });
-    expect(old.plans.map((p) => [p.id, p.examples])).toEqual([["erster-plan", true]]);
+    expect(old.plans.map((p) => p.id)).toEqual(["erster-plan"]);
   });
 
   test("a week plan has each weekday's steps, a routine the same every day", () => {
@@ -224,19 +224,12 @@ describe("plans", () => {
     expect(stepDone(undefined, both, WED, { ...teeth, slot: undefined })).toBe(true);
   });
 
-  test("example ticks show a plan in use, but never all of a day", () => {
-    for (const tpl of PLAN_TEMPLATES) {
-      const plan = planFromTemplate(tpl);
-      // A Countdown has nothing to tick: its moons go by themselves, one a night.
-      if (tpl.view === "countdown") {
-        expect(plan.examples, tpl.id).toBeFalsy();
-        continue;
-      }
-      const ticks = exampleTicks(plan, WED);
-      const steps = stepsOn(plan, WED);
-      expect(Object.keys(ticks).length, tpl.id).toBeGreaterThan(0);
-      expect(currentStep(steps, ticks, NO_LINKED, WED), tpl.id).toBeGreaterThan(0);
-    }
+  // No example ticks (user feedback, 5 December 2026): a new plan in use shows what is really done, so the child's first
+  // tap is a real tick and no note on the screen has to explain pale ones.
+  test("a new plan starts with nothing ticked and no examples", () => {
+    for (const tpl of PLAN_TEMPLATES) expect(Object.keys(planFromTemplate(tpl)), tpl.id).not.toContain("examples");
+    const screen = readFileSync(new URL("./PlanScreen.tsx", import.meta.url), "utf8");
+    expect(screen).not.toContain("rw-example-note");
   });
 
   test("each weekday its own steps copies the list; every day the same keeps the day looked at", () => {
