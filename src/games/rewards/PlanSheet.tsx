@@ -218,7 +218,7 @@ export function PlanSheet({
   onRewardWords,
 }: {
   plan: Plan;
-  /** Ticks shown: real ones and examples. */
+  /** Ticks shown. */
   ticks: Record<string, number> | undefined;
   linked: LinkedDays;
   /** The real today: its column is marked, and only its cards can be ticked. */
@@ -613,9 +613,9 @@ function PlanGoal({ plan, ticks, linked, day, look, edit: making, onWords }: Ste
 }
 
 /** The Fertig-Kiste of a day on screen, or nothing on paper and on a day without steps. */
-function dayBox({ plan, look, day, fresh }: StepsProps, steps: PlanStep[], done: PlanStep[], open: PlanStep[]) {
+function dayBox({ look, day, fresh }: StepsProps, steps: PlanStep[], done: PlanStep[], open: PlanStep[]) {
   if (look.print || steps.length === 0) return null;
-  return <DoneBox day={day} done={done} example={plan.examples} fresh={fresh} full={open.length === 0} />;
+  return <DoneBox day={day} done={done} fresh={fresh} full={open.length === 0} />;
 }
 
 /** „Noch keine Schritte“: a plan with nothing on this day yet. */
@@ -1099,7 +1099,7 @@ function FirstThen(props: StepsProps & { aspect: number }) {
  * done. When every card is in it, it fills the sheet. A card in it can be tapped (it twinkles and says itself), the box
  * too (it names what is done).
  */
-function DoneBox({ day, done, example, fresh, full }: { day: Date; done: PlanStep[]; example?: boolean; fresh?: string | null; full: boolean }) {
+function DoneBox({ day, done, fresh, full }: { day: Date; done: PlanStep[]; fresh?: string | null; full: boolean }) {
   const stepLabel = useStepLabel();
   return (
     <div className={`pl-box${full ? " full" : ""}`} data-box="" data-tap="done">
@@ -1109,7 +1109,7 @@ function DoneBox({ day, done, example, fresh, full }: { day: Date; done: PlanSte
           return (
             <span
               key={step.id}
-              className={`pl-box-card${fresh === key ? " fresh" : ""}${example ? " example" : ""}`}
+              className={`pl-box-card${fresh === key ? " fresh" : ""}`}
               data-step={key}
               data-state="done"
               data-tap="done"

@@ -866,7 +866,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(PAGE_WORLDS[1].label.de).toBe("Bearbeiten & Drucken");
     expect(parts).toContain('export const DESIGN: Localized = { de: "Bearbeiten"');
     expect(page).toContain("<WorldSwitch");
-    expect(page).toContain("<StepBar");
+    expect(page).toContain("<StepRow");
     expect(page).not.toMatch(/de: "Gestalten"/);
     for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
     expect(makeSteps(true)).toEqual(["edit", "way", "medium", "print"]);
@@ -980,14 +980,30 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
 describe("the wizard's end, the views and the sky (user feedback, 5 December 2026)", () => {
   const read = (file: string) => readFileSync(`src/games/rewards/${file}`, "utf8");
 
-  test("the wizard ends with „Weiter zum Drucken“ or „Digital verwenden“, both saving, and no A4 stamp", () => {
+  test("the wizard and the editor share one row of steps with „Weiter“ beside them, and the wizard can be used digitally", () => {
     const wizard = read("Wizard.tsx");
-    expect(wizard).toContain('onDone(draft, "print")');
+    const page = read("RewardsGame.tsx");
+    // The same steps and the same big „Weiter: …“ on top, in the wizard and under „Bearbeiten & Drucken“ (user feedback,
+    // 5 December 2026: the buttons at the page's foot were not seen, and the two looked different).
+    expect(wizard).toContain("<StepRow");
+    expect(page).toContain("<StepRow");
+    expect(read("PrintSteps.tsx")).not.toContain("function StepNav");
+    expect(wizard).toContain("onDone(draft, next)");
     expect(wizard).toContain('onDone(draft, "use")');
-    for (const gone of ["rw-print-badge", "PrintBadge", "✓ Tafel anlegen"]) expect(wizard).not.toContain(gone);
+    for (const gone of ["rw-print-badge", "PrintBadge", "✓ Tafel anlegen", "rw-wizard-head"]) expect(wizard).not.toContain(gone);
     expect(read("rewards.css")).not.toContain("rw-print-badge");
-    // „Weiter zum Drucken“ opens the chart at its first print step.
-    expect(read("RewardsGame.tsx")).toMatch(/if \(next === "print"\) \{[\s\S]*?setStep\(printStep\)/);
+    expect(read("rewards.css")).toMatch(/\.rw-step-row \{[^}]*position: sticky;/);
+    // A step chosen in the wizard opens the chart at that step; „Digital verwenden“ shows it in use.
+    expect(page).toMatch(/if \(next !== "use"\) \{[\s\S]*?setStep\(next\)/);
+  });
+
+  test("in daily use the tabs and options wait behind one fold, closed on every visit", () => {
+    const page = read("RewardsGame.tsx");
+    expect(page).toContain("const [optionsOpen, setOptionsOpen] = useState(false);");
+    expect(page).toContain("const daily = !empty && !wizard && !step;");
+    expect(page).toContain("{!empty && (!daily || optionsOpen) && (");
+    expect(page).toContain('className="rw-options-fold"');
+    expect(page).toContain("aria-expanded={optionsOpen}");
   });
 
   test("the switch between the edit view and the print view is always there, not only while the print view shows", () => {

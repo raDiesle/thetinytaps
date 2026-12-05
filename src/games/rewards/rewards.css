@@ -255,19 +255,33 @@
   font-size: 0.95rem;
 }
 
-/* Back and on under each step: on is the big one, so the way to the printer is never hidden. */
-.rw-step-nav {
+/*
+ * The steps with „Zurück“ and the big „Weiter: …“ right beside them (`StepRow`, user feedback, 5 December 2026:
+ * „Weiter“ at the page's bottom right was hardly seen), on top and in sight while the page scrolls – the same row in
+ * the wizard (＋ Neu) and in „Bearbeiten & Drucken“. It lies over everything on the sheet that scrolls under it, the ⚙️ /
+ * 🗑️ in the cards' corners (`.rw-act`, 3, or 4 while one is under the mouse) too.
+ */
+.rw-step-row {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  gap: 8px 18px;
   width: 100%;
-  margin: 18px 0 8px;
+  padding: 8px 0;
+  background: #fff;
 }
 
-.rw-step-back,
-.rw-step-next {
+/* Its buttons are the row's own items, so where the row is too narrow the wizard's „Digital verwenden“ and „Abbrechen“
+   go to a line of their own and „Weiter“ stays right beside the steps. */
+.rw-step-nav {
+  display: contents;
+}
+
+.rw-step-nav button {
   min-height: 48px;
   padding: 6px 18px;
   border: 2px solid var(--ink);
@@ -280,18 +294,27 @@
   cursor: pointer;
 }
 
-.rw-step-next {
-  margin-inline-start: auto;
-  padding: 8px 26px;
-  background: var(--sunshine);
-  box-shadow: 0 3px 0 #3d304566;
+/* „Weiter“ is the big one, yellow and raised, so the way on is never missed; „Digital verwenden“ as big beside it. */
+.rw-step-nav :is(.rw-step-next, .rw-wizard-digital) {
+  min-height: 54px;
+  padding: 6px 24px;
   font-size: 1.15rem;
   font-weight: 800;
+  box-shadow: 0 4px 0 var(--ink);
 }
 
-.rw-step-back:hover,
-.rw-step-next:hover {
+.rw-step-nav .rw-step-next {
+  background: var(--sunshine);
+}
+
+.rw-step-nav button:hover:not(:disabled) {
   filter: brightness(1.04);
+}
+
+.rw-step-nav button:disabled,
+.rw-step:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* A step's choices on the left and, beside them, the print as it comes out; under each other where narrow. */
@@ -451,6 +474,65 @@
 
 .rw-option-con {
   color: #9c3c27;
+}
+
+/*
+ * The fold over tabs and options while a chart is used on the screen (user request, 5 December 2026: daily use is the
+ * point, so the grown-up's things stay out of the child's way): a note of plain paper clipped onto the page's top edge
+ * left of the fullscreen note, as a folded level row's is (`levelMenu.css`), so it takes no row from the chart.
+ */
+.rw-options-fold {
+  position: fixed;
+  top: var(--note-top);
+  right: calc(var(--note-right) + var(--note-step));
+  z-index: var(--z-page-corner);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  max-width: 40vw;
+  padding: 8px 12px 0 10px;
+  border: 1px solid #3d304566;
+  border-radius: 2px 3px 2px 4px;
+  background: var(--paper-grain), color-mix(in srgb, var(--paper) 55%, #fff);
+  box-shadow:
+    1px 2px 0 #5a3c1f26,
+    2px 4px 6px -2px #00000040;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  rotate: -2deg;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The paperclip over the page's edge. */
+.rw-options-fold::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 8px;
+  width: 13px;
+  height: 39px;
+  rotate: -6deg;
+  background: var(--paperclip) center / contain no-repeat;
+  filter: drop-shadow(1px 1px 0.5px #00000033);
+  pointer-events: none;
+}
+
+.rw-options-fold:active {
+  translate: 0 2px;
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-options-fold {
+    height: 40px;
+    padding-top: 6px;
+    font-size: 0.85rem;
+  }
 }
 
 /* The Rückblick and the Urkunde: plain paper buttons beside the modes, pressed in while open. */
@@ -915,64 +997,6 @@
   font-size: 0.92rem;
   font-weight: 800;
   line-height: 1.15;
-}
-
-/*
- * The wizard's head, on top and in sight while the page scrolls (user feedback, November 2026): „🖨️ Weiter zum Drucken“
- * big and yellow and „👆 Digital verwenden“ beside it (user request, 5 December 2026), no longer small at the foot. It lies
- * over everything on the sheet that scrolls under it, the ⚙️ / 🗑️ in the cards' corners (`.rw-act`, 3, or 4 while one
- * is under the mouse) too.
- */
-.rw-wizard-head {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px 16px;
-  padding: 8px 0;
-  background: #fff;
-}
-
-/* Buttons on the left, where the eye starts (user feedback, November 2026): „Weiter zum Drucken“ first. */
-.rw-wizard-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.rw-wizard-actions button {
-  min-height: 48px;
-  padding: 4px 22px;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-wizard-actions .rw-wizard-done {
-  min-height: 58px;
-  padding: 6px 30px;
-  background: var(--sunshine);
-  font-size: 1.3rem;
-  font-weight: 800;
-  box-shadow: 0 5px 0 var(--ink);
-}
-
-.rw-wizard-done:hover {
-  translate: 0 -1px;
-  box-shadow: 0 6px 0 var(--ink);
-}
-
-/* „Digital verwenden“ as big as „Weiter zum Drucken“ beside it, on white: printing is the yellow one. */
-.rw-wizard-actions .rw-wizard-digital {
-  background: #fff;
 }
 
 /* ---------- The chart changed right on it (`ChartEditor`): the wizard and „Bearbeiten“ alike ---------- */
@@ -2068,20 +2092,6 @@
     gap: 8px;
     padding: 8px 10px;
     border-radius: 16px;
-  }
-
-  .rw-wizard-actions button {
-    min-height: 40px;
-  }
-
-  .rw-wizard-actions .rw-wizard-done {
-    min-height: 44px;
-    padding: 4px 18px;
-    font-size: 1.05rem;
-  }
-
-  .rw-wizard-head {
-    padding-block: 4px;
   }
 
   .rw-box-body,
@@ -4529,7 +4539,7 @@
 }
 
 /* Its head stays in sight on a strip of the page's paper, clear of the fullscreen note clipped on the top right. */
-:root .rw-wizard-head {
+:root .rw-step-row {
   margin-inline: -8px;
   padding-inline: 8px 64px;
   border-radius: 0 0 10px 10px;
@@ -4537,7 +4547,7 @@
   box-shadow: 0 6px 10px -8px #3d304566;
 }
 
-:root :is(.rw-span, .rw-history-button, .rw-wizard-actions button) {
+:root :is(.rw-span, .rw-history-button) {
   border-width: 2px;
 }
 

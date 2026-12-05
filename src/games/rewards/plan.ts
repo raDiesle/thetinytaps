@@ -76,8 +76,6 @@ export interface Plan {
   ground?: SheetGround;
   /** The ready-made plan it came from. */
   template?: string;
-  /** Shows example ticks until the first real one, so a new plan looks like one in use. */
-  examples?: boolean;
   /**
    * Jetzt – Dann only: the card to do moves into a „Jetzt“ field and done cards into the Fertig-Kiste, so on paper the
    * cards are cut out and moved. Without it every card stays in its place on one sheet and a marker shows the one to do.
@@ -220,8 +218,9 @@ export function planFromTemplate(template: PlanTemplate, language: TargetLanguag
     same: days.length === 1,
     theme: template.theme,
     frame: DEFAULT_SHEET_FRAME,
-    // A Countdown has nothing to tick, so nothing to show as an example: its moons are there from the start.
-    ...(template.view === "countdown" ? { bigDay: dayKey(daysLater(today, COUNTDOWN_NIGHTS)), since: dayKey(today) } : { examples: true }),
+    // No example ticks (user feedback, 5 December 2026): the plan in use shows what is really done, and the first tap
+    // is the child's tick; how a plan looks in use is the print view's to show.
+    ...(template.view === "countdown" ? { bigDay: dayKey(daysLater(today, COUNTDOWN_NIGHTS)), since: dayKey(today) } : {}),
   };
 }
 
@@ -588,13 +587,6 @@ export function splitDone(steps: PlanStep[], ticks: Record<string, number> | und
   const done: PlanStep[] = [];
   for (const step of steps) (stepDone(ticks, linked, day, step) ? done : open).push(step);
   return { open, done };
-}
-
-/** Example ticks so a new plan looks like one in use: today's first step or two (an Erst–Dann's first card), never all of them. */
-export function exampleTicks(plan: Plan, today: Date): Record<string, number> {
-  const steps = stepsOn(plan, today);
-  const count = plan.view === "first-then" ? 1 : Math.min(steps.length - 1, Math.max(1, Math.floor(steps.length / 3)));
-  return Object.fromEntries(steps.slice(0, Math.max(0, count)).map((step) => [cellKey(today, step.id), tapsFor(step)]));
 }
 
 /** The log without a day's ticks – or only those of some steps: the routine starts over (a tick by mistake, an Erst–Dann done). */

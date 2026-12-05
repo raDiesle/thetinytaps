@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useEffect, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { NOW_WAYS } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
@@ -43,14 +43,21 @@ const STEP_NAMES: Record<MakeStep, { emoji: string; label: Texts }> = {
 export const makeSteps = (cards: boolean): MakeStep[] => (cards ? ["edit", "way", "medium", "print"] : ["edit", "medium", "print"]);
 
 /** The numbered steps as one bar of joined tabs, each a tap to go there; the ones done ticked. */
-export function StepBar({ steps, step, onStep }: { steps: MakeStep[]; step: MakeStep; onStep: (step: MakeStep) => void }) {
+export function StepBar({ steps, step, onStep, disabled }: { steps: MakeStep[]; step: MakeStep; onStep: (step: MakeStep) => void; disabled?: boolean }) {
   const t = useT();
   const at = steps.indexOf(step);
   return (
     <ol className="rw-steps" aria-label={t({ en: "Steps", de: "Schritte", zh: "步骤", hi: "चरण", es: "Pasos", ar: "الخطوات", ru: "Шаги" })}>
       {steps.map((s, i) => (
         <li key={s}>
-          <button type="button" className="rw-step" aria-current={s === step ? "step" : undefined} data-done={i < at || undefined} onClick={() => onStep(s)}>
+          <button
+            type="button"
+            className="rw-step"
+            aria-current={s === step ? "step" : undefined}
+            data-done={i < at || undefined}
+            disabled={disabled && s !== step}
+            onClick={() => s !== step && onStep(s)}
+          >
             <span className="rw-step-number" aria-hidden>
               {i < at ? "✓" : i + 1}
             </span>
@@ -65,27 +72,67 @@ export function StepBar({ steps, step, onStep }: { steps: MakeStep[]; step: Make
   );
 }
 
-/** „Zurück“ and „Weiter“ under a step, each naming where it leads. */
-export function StepNav({ steps, step, onStep }: { steps: MakeStep[]; step: MakeStep; onStep: (step: MakeStep) => void }) {
+/**
+ * The steps of making a chart with „Zurück“ and the big „Weiter: …“ right beside them, sticking on top while the page
+ * scrolls (user feedback, 5 December 2026: „Weiter“ at the page's bottom right was hardly seen). The same row heads the
+ * wizard (＋ Neu, step 1 of the same steps, `children` adding „Digital verwenden“ and „Abbrechen“) and „Bearbeiten &
+ * Drucken“ of a chart made, so both look and work alike. `nextHint` says what „Weiter“ does beyond going on (the
+ * wizard saves the chart first); `disabled` holds every way on while the chart can't be made yet.
+ */
+export function StepRow({
+  steps,
+  step,
+  onStep,
+  nextHint,
+  disabled,
+  children,
+  ref,
+}: {
+  steps: MakeStep[];
+  step: MakeStep;
+  onStep: (step: MakeStep) => void;
+  nextHint?: string;
+  disabled?: boolean;
+  children?: ReactNode;
+  ref?: Ref<HTMLElement>;
+}) {
   const t = useT();
   const at = steps.indexOf(step);
   const before = steps[at - 1];
   const after = steps[at + 1];
   return (
-    <nav className="rw-step-nav">
-      {before && (
-        <button type="button" className="rw-step-back" onClick={() => onStep(before)}>
-          ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}: {t(STEP_NAMES[before].label)}
-        </button>
-      )}
-      {after && (
-        <button type="button" className="rw-step-next" onClick={() => onStep(after)}>
-          {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })}: {STEP_NAMES[after].emoji}{" "}
-          {t(STEP_NAMES[after].label)} →
-        </button>
-      )}
-    </nav>
+    <header ref={ref} className="rw-step-row">
+      <StepBar steps={steps} step={step} onStep={onStep} disabled={disabled} />
+      <nav className="rw-step-nav">
+        {before && (
+          <button type="button" className="rw-step-back" title={t(STEP_NAMES[before].label)} onClick={() => onStep(before)}>
+            ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
+          </button>
+        )}
+        {after && (
+          <button type="button" className="rw-step-next" title={nextHint} disabled={disabled} onClick={() => onStep(after)}>
+            {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })}:{" "}
+            <span aria-hidden>{STEP_NAMES[after].emoji}</span> <span className="rw-step-label">{t(STEP_NAMES[after].label)}</span> →
+          </button>
+        )}
+        {children}
+      </nav>
+    </header>
   );
+}
+
+/** How tall a sticky head is, as `--rw-head-h` for what sticks right under it (the editor's ↶ ↷ bar). */
+export function useHeadHeight() {
+  // A callback ref: the head comes and goes with the steps, and the observer follows the element there is.
+  const [head, ref] = useState<HTMLElement | null>(null);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (!head) return setHeight(0);
+    const observer = new ResizeObserver(() => setHeight(head.offsetHeight));
+    observer.observe(head);
+    return () => observer.disconnect();
+  }, [head]);
+  return { ref, style: { "--rw-head-h": `${height}px` } as CSSProperties };
 }
 
 /** A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. */
