@@ -53,7 +53,9 @@ export function PanelButton({ open, onClick, emoji, label }: { open: boolean; on
 
 /**
  * The page's two worlds (user request, 3 December 2026: „das Bearbeiten und Drucken separat vom Verwenden digital des
- * Plans“): the chart used on the device, or made – changed on the sheet and then printed step by step (`StepBar`).
+ * Plans“): the chart used on the device, or made – changed on the sheet, then printed or used on the screen, one
+ * question at a time (`StepRow`). The world of making is called only „Bearbeiten“ (user request, 5 December 2026: not
+ * „Bearbeiten & Drucken“, since a chart made may as well stay on the screen); a new chart's first step says „Erstellen“.
  */
 export type PageWorld = "use" | "make";
 
@@ -69,17 +71,6 @@ export const ON_SCREEN: Texts = {
   es: "En pantalla",
   ar: "على الشاشة",
   ru: "На экране",
-};
-
-/** „Bearbeiten & Drucken“: the world where the chart is made. */
-export const MAKE: Texts = {
-  en: "Edit & print",
-  de: "Bearbeiten & Drucken",
-  zh: "编辑和打印",
-  hi: "बदलें और प्रिंट करें",
-  es: "Editar e imprimir",
-  ar: "التعديل والطباعة",
-  ru: "Изменить и напечатать",
 };
 
 /** Each world with its signs, its name and a few words on what it is for, so it is plain which one is on. */
@@ -100,16 +91,16 @@ export const PAGE_WORLDS: { id: PageWorld; emoji: string; label: Texts; hint: Te
   },
   {
     id: "make",
-    emoji: "✏️🖨️",
-    label: MAKE,
+    emoji: "✏️",
+    label: DESIGN,
     hint: {
-      en: "Change it, then print it step by step",
-      de: "Erst ändern, dann Schritt für Schritt drucken",
-      zh: "先修改，再一步步打印",
-      hi: "पहले बदलें, फिर कदम-दर-कदम प्रिंट करें",
-      es: "Primero cambiar, luego imprimir paso a paso",
-      ar: "عدّلوا أولًا ثم اطبعوا خطوة بخطوة",
-      ru: "Сначала изменить, потом печатать шаг за шагом",
+      en: "Change it, then print it or use it on screen",
+      de: "Ändern, dann drucken oder am Bildschirm nutzen",
+      zh: "修改后打印，或在屏幕上用",
+      hi: "बदलें, फिर प्रिंट करें या स्क्रीन पर इस्तेमाल करें",
+      es: "Cambiar y luego imprimir o usar en pantalla",
+      ar: "عدّلوا ثم اطبعوا أو استخدموا الشاشة",
+      ru: "Изменить, потом напечатать или открыть на экране",
     },
   },
 ];

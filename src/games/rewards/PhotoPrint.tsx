@@ -165,9 +165,9 @@ function PhotoGuide({ size, inches, cm }: { size: string; inches: string; cm: st
         ar: "اطلبوها مثل صور العطلة",
         ru: "Закажите, как фото из отпуска",
       }),
-      // German screens name German shops; the others say where such shops are.
+      // No shop is named: they differ from country to country (user request, 5 December 2026).
       text: t({
-        de: `Format ${size} – das gibt es überall: am Fotoautomaten in der Drogerie (dm, Rossmann, Müller), im Fotogeschäft oder online (CEWE, Pixum …). Wählen Sie „matt“: Es spiegelt nicht und zeigt keine Fingerabdrücke. Fragt der Dienst nach dem Ausschnitt, nehmen Sie „ganzes Bild“ – der weiße Rand fängt ab, was trotzdem abgeschnitten wird.`,
+        de: `Format ${size} – das gibt es überall: am Fotoautomaten in der Drogerie, im Fotogeschäft oder online, bei einem Fotoservice Ihrer Wahl. Wählen Sie „matt“: Es spiegelt nicht und zeigt keine Fingerabdrücke. Fragt der Dienst nach dem Ausschnitt, nehmen Sie „ganzes Bild“ – der weiße Rand fängt ab, was trotzdem abgeschnitten wird.`,
         en: `Size ${inches} (${size}) is available everywhere: at a photo kiosk in a drugstore, at a photo shop or online. Choose “matte”: it doesn’t reflect and shows no fingerprints. If the service asks about cropping, choose “full image” – the white border catches whatever is cut off anyway.`,
         zh: `${size}（${inches}）这个尺寸到处都能冲印：商场或药妆店的自助冲印机、照相馆或网上冲印。请选“哑光”：不反光，也不留指纹。如果要选裁剪方式，请选“完整图片”——白边会接住仍被裁掉的部分。`,
         hi: `${size} (${inches}) का साइज़ हर जगह मिलता है: फ़ोटो कियोस्क पर, फ़ोटो स्टूडियो में या ऑनलाइन। „मैट“ चुनें: इसमें चमक नहीं आती और उँगलियों के निशान नहीं दिखते। अगर सेवा क्रॉप के बारे में पूछे, तो „पूरी तस्वीर“ चुनें – सफ़ेद किनारा वह हिस्सा सँभाल लेता है जो फिर भी कट जाए।`,

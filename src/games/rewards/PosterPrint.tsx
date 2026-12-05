@@ -589,7 +589,7 @@ function PosterGuide({ size, plan }: { size: string; plan: boolean }) {
       }),
       text: t({
         en: `Upload the picture at a photo service, choose a poster of ${size} and “matte” (it doesn’t reflect and shows fewer fingerprints). Don’t let it be cropped (“fit the whole picture”): nothing that matters lies within 5 mm of the edge.`,
-        de: `Laden Sie das Bild beim Fotodienst hoch (dm, Rossmann, CEWE, Pixum …), wählen Sie ein Poster ${size} und „matt“ – es spiegelt nicht und zeigt weniger Fingerabdrücke. Nicht zuschneiden lassen („ganzes Bild“): Nichts Wichtiges liegt näher als 5 mm am Rand.`,
+        de: `Laden Sie das Bild bei einem Fotoservice Ihrer Wahl hoch, wählen Sie ein Poster ${size} und „matt“ – es spiegelt nicht und zeigt weniger Fingerabdrücke. Nicht zuschneiden lassen („ganzes Bild“): Nichts Wichtiges liegt näher als 5 mm am Rand.`,
         zh: `在冲印服务上传图片，选择 ${size} 的海报和“哑光”（不反光，指纹少）。不要裁剪（选“完整图片”）：重要的内容都离边缘 5 毫米以上。`,
         hi: `तस्वीर किसी फ़ोटो सेवा पर अपलोड करें, ${size} का पोस्टर और „मैट“ चुनें (चमकता नहीं, उँगलियों के निशान कम दिखते हैं)। कटवाएँ नहीं („पूरी तस्वीर“): कोई ज़रूरी चीज़ किनारे से 5 मिमी के अंदर नहीं है।`,
         es: `Suba la imagen a un servicio de fotos, elija un póster de ${size} y «mate» (no refleja y se notan menos las huellas). Que no la recorten («imagen completa»): nada importante está a menos de 5 mm del borde.`,
