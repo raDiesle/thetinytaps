@@ -92,7 +92,7 @@ export interface Plan {
   goal?: number;
   /**
    * Each card of a day shows its number in the day's order. Off by default (user feedback, November 2026: the pictures
-   * say the order), switched on under „Weitere Einstellungen“.
+   * say the order), switched on in the editor's „Stil“ box.
    */
   numbers?: boolean;
   /**

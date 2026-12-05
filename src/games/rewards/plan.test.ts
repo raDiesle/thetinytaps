@@ -169,7 +169,7 @@ describe("plans", () => {
       const b = planFromTemplate(tpl);
       expect({ ...a, id: "" }).toEqual({ ...b, id: "" });
       for (const day of a.days) expect(new Set(day.map((s) => s.id)).size).toBe(day.length);
-      // Cards are numbered only when a grown-up asks for it under „Weitere Einstellungen“.
+      // Cards are numbered only when a grown-up asks for it in „Stil“.
       expect(a.numbers).toBeFalsy();
     }
     // No plan before the wizard made one; an old first plan with ticks stays.

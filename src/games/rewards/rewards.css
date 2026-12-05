@@ -1035,6 +1035,23 @@
   min-width: 0;
 }
 
+/*
+ * On phones and tablets „Stil“ stands under the chart's box, as wide as it and folded (`STYLE_FOLDS` in
+ * `ChartEditor.tsx`; user request, 5 December 2026): beside it, it left an empty space under the chart's options that
+ * had to be scrolled past to reach the sheet. Only a wide computer screen keeps it beside.
+ */
+@media (max-width: 1099.98px) {
+  .rw-setup {
+    flex-direction: column;
+    /* One line: a wrapping column stretches its boxes to the widest one's content, past the screen's edge. */
+    flex-wrap: nowrap;
+  }
+
+  .rw-setup > .rw-box {
+    flex: none;
+  }
+}
+
 .rw-box-chart {
   flex: 3 1 460px;
 }
@@ -1070,6 +1087,51 @@
 /* The tab chosen joins the box: it stands on its top edge, the others behind it. */
 .rw-chart-kinds + .rw-box-body {
   border-top-left-radius: 0;
+}
+
+/* „Stil“ folded on a phone: its name, what is chosen (the colour, the frame) and a sign that it opens. */
+.rw-box-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rw-box-fold-sign {
+  display: inline-block;
+  transition: rotate 0.2s;
+}
+
+.rw-box-fold[aria-expanded="true"] .rw-box-fold-sign {
+  rotate: 90deg;
+}
+
+.rw-box-fold-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.rw-box-fold[aria-expanded="true"] .rw-box-fold-now {
+  display: none;
+}
+
+.rw-box-fold-now > .rw-swatch {
+  width: 22px;
+  height: 22px;
+  cursor: inherit;
+}
+
+.rw-box-fold-now > .rw-frame {
+  cursor: inherit;
 }
 
 .rw-style-row {
@@ -1193,8 +1255,9 @@ svg.rw-ground-pic {
   background: #fff;
 }
 
-/* In the narrow „Stil“ box a row of segments wraps rather than pushing the page wider (the Fotorahmen did). */
-.rw-box-style .rw-opt-segments {
+/* In the narrow „Stil“ box, or the chart's on an upright phone, a row of segments wraps rather than pushing the page
+   wider (the Fotorahmen did, and the Tageszeiten ran past the screen's edge). */
+:is(.rw-box-style, .rw-box-body) .rw-opt-segments {
   flex: 0 1 auto;
   flex-wrap: wrap;
   max-width: 100%;
@@ -1335,21 +1398,25 @@ svg.rw-ground-pic {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: flex-end;
   gap: 6px;
   margin-bottom: -2px;
+  /* Never a second line and never a name over its tab's edge (user feedback, 5 December 2026): where the five don't fit
+     the box (a phone held upright) the row scrolls sideways, as the page's tabs do on a phone. */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* Five kinds side by side (user request, 4 December 2026): each its drawing over its name, so the row stays one row. */
 .rw-chart-kind {
   display: inline-flex;
-  flex: 1 1 0;
+  flex: 1 0 auto;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 0;
-  max-width: 11em;
+  max-width: 13em;
+  white-space: nowrap;
   padding: 6px 8px 6px;
   text-align: center;
   border: 2px solid var(--ink);
@@ -2036,6 +2103,15 @@ svg.rw-ground-pic {
     padding: 6px 8px;
   }
 
+  /* The sheet as wide as the page and as tall as the paper's shape makes it, never squeezed into the screen's height
+     (user feedback, 5 December 2026: a flat sheet set the cards in one row, their pictures small and the edit tabs
+     crowded – a computer and the print show it in about this shape). A4 lying, as the print does, also on a phone
+     held upright: standing, Erst – Dann's rows shrank its cards to 35 px. The page scrolls to it. */
+  .rw-chart-editor > .rw-main {
+    height: auto;
+    aspect-ratio: 297 / 210;
+  }
+
   .rw-span {
     min-width: 0;
     padding: 2px 8px 4px;
@@ -2055,9 +2131,9 @@ svg.rw-ground-pic {
   }
 
   .rw-chart-kind {
-    gap: 4px;
-    padding: 4px 10px 4px 6px;
-    font-size: 0.9rem;
+    gap: 2px;
+    padding: 4px 8px;
+    font-size: 0.85rem;
   }
 
   .rw-chart-kind-pic {

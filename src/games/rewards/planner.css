@@ -557,18 +557,6 @@
   cursor: pointer;
 }
 
-.pl-day-count {
-  font-family: var(--font-emoji);
-  font-size: 0.8em;
-  letter-spacing: -0.2em;
-}
-
-.pl-edit-number {
-  min-width: 1.6em;
-  font-weight: 800;
-  text-align: center;
-}
-
 .rw-grey :is(.pl-emoji) {
   filter: grayscale(1) contrast(1.15);
 }
@@ -969,6 +957,56 @@
 
 @container (max-width: 190px) {
   :is(.pl-card, .pl-whead) > .rw-act-delete > .rw-act-text {
+    display: none;
+  }
+}
+
+/*
+ * A card too narrow for both signs side by side (a phone held upright, Erst – Dann's small cards): the two tabs meet in
+ * the middle of its top edge, 🗑️ left of it and ⇄ right, reaching past the card's sides into the room between the cards
+ * rather than over each other (user feedback, 5 December 2026: „wysiwyg dürfen nicht überlappen auf mobile“).
+ */
+@container (max-width: 90px) {
+  /* A little smaller there, so the pair of a neighbour a narrow gap away keeps clear of it too. */
+  :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap) {
+    --rw-act: clamp(16px, 22cqi, 20px);
+  }
+
+  :is(.pl-card, .pl-whead) > .rw-act-delete {
+    right: calc(50% + 1px);
+    left: auto;
+  }
+
+  :is(.pl-card, .pl-whead) > .rw-act-swap {
+    right: auto;
+    left: calc(50% + 1px);
+  }
+}
+
+/* Narrower still (Erst – Dann's cards with stars on a phone held upright, 26 px): ⇄ stays on top, in the middle, and
+   🗑️ hangs from the frame's foot, so even two cards a hand's breadth apart keep their tabs clear of each other. */
+@container (max-width: 52px) {
+  :is(.pl-card, .pl-whead) > .rw-act-swap {
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  :is(.pl-card, .pl-whead) > .rw-act-delete {
+    top: calc(100% + var(--pl-frame));
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    translate: -50% 0;
+    border-radius: 0 0 calc(var(--rw-act) * 0.36) calc(var(--rw-act) * 0.36);
+  }
+}
+
+/*
+ * The reward's „Belohnung ändern“ keeps only its sign where its words would reach past the reward over the cards beside
+ * it (user feedback, 5 December 2026: on an upright phone the reward is a narrow column and the pill lay over a card).
+ */
+@container (max-width: 200px) {
+  .pl-goal > .rw-act-swap > .rw-act-text {
     display: none;
   }
 }

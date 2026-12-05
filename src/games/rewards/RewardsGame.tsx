@@ -19,8 +19,7 @@ import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog
 import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
 import { PanelButton, useComputer, WorldSwitch } from "./pageParts";
-import { counting, fromOlder, type Plan, parseRoutineStep, restartDay, starsOf, stepsOn, waitOf } from "./plan";
-import { PlanEditor } from "./PlanEditor";
+import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { PlanPrint, planPosterSheet, printsCards } from "./PlanPrint";
 import { type MakeStep, makeSteps, StepBar, StepNav } from "./PrintSteps";
 import { PlanScreen } from "./PlanScreen";
@@ -296,14 +295,9 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     if (window.confirm(t(ASK_DELETE_BOARD).replace("{name}", name))) remove();
   };
 
-  const editor =
-    type === "board"
-      ? board && <Editor board={board} onChange={changeBoard} onStartOver={() => setLog(startOver(log, board, boardDay))} />
-      : plan &&
-        // A Countdown is changed wholly on its sheet: nothing under it (user feedback, November 2026).
-        plan.view !== "countdown" && (
-          <PlanEditor key={plan.id} plan={plan} day={planDay} onChange={changePlan} onRestartToday={() => setLog(restartDay(log, plan.id, today))} />
-        );
+  // Only a board keeps „Weitere Einstellungen“ under its sheet: a plan is changed wholly on its sheet and in the boxes
+  // above it (user request, 5 December 2026: its numbers went to „Stil“, „Welche Tage?“ is the Woche's columns).
+  const editor = type === "board" && board && <Editor board={board} onChange={changeBoard} onStartOver={() => setLog(startOver(log, board, boardDay))} />;
   // The other charts that may share the big poster (T-39): a routine goes on top of a chart of stars.
   const posterCharts = [
     ...boards.boards.map((b) => ({ id: b.id, label: boardTab(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),

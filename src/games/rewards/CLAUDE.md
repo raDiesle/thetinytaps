@@ -95,9 +95,11 @@ own to change it or take it away (`titleMark`, „Ohne Zeichen“), with a small
 can be swapped; without one an example sign (the star, `MARKS[0]`) stands there while the chart is made (placeholders,
 below). A chart is deleted only from its tab on top (`TabDelete`, 🗑️ beside its name, asking first), never in the
 editor, and never the chart open in the editor: its tab has no 🗑️ while it is edited (user request, 1 December 2026).
-What needs typing besides (own words, own emoji, times of day,
-„Von vorn“) stays below under „Weitere Einstellungen“ (`Editor`, `PlanEditor`) – and a Countdown has none of it, so it
-has no „Weitere Einstellungen“ at all. The edit bar holds only ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
+Only a board keeps „Weitere Einstellungen“ below the sheet (`Editor`: own words, own emoji, times of day, „Von vorn“);
+a plan and a Countdown have none (user request, 5 December 2026: `PlanEditor` went – its „Welche Tage?“ is the Woche's
+own columns, where a day's card changed makes the days differ, „Heute von vorn“ stands on the plan's screen, the teeth
+card's „Zähne putzen“ or „Nur abhaken“ is a choice in that card's window, `CardDialog`, and „Karten nummerieren“ went to
+„Stil“). The edit bar holds only ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
 `history.ts`, also Ctrl/⌘+Z, Ctrl+Shift+Z, Ctrl+Y outside a box for words; letters typed in a row undo as one word): the
 „Bearbeiten / Druckansicht“ switch and the note „Direkt auf der Tafel ändern“ went (user request, 1 December 2026) – the
 page's world „Bearbeiten & Drucken“ starts with this editor, and the print wizard's preview is the Druckansicht;
@@ -126,7 +128,8 @@ would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hi
 feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where); on a small card only the ring, its words
 in the tooltip. A Zeitplan's card never shows it (user request, 4 December 2026): a Zeitplan counts nothing, and the
 circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it. Cards are not
-numbered unless „Karten nummerieren“ under „Weitere Einstellungen“ says so (`Plan.numbers`, user feedback, November 2026). The wizard starts on **„Mein Tag“**
+numbered unless „Nummern“ in „Stil“ says so (`Plan.numbers`, user feedback, November 2026; a look of the sheet, shown as
+two small sheets without and with numbers, `NumbersPic`, since 5 December 2026). The wizard starts on **„Mein Tag“**
 (`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
@@ -560,14 +563,26 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
 - The wizard and „Bearbeiten“ are one editor (`ChartEditor`), the chart itself changed in place: a new choice joins
   it on the sheet (a tap on what it changes, opening a window of picture cards) or as an option in the chart's box or „Stil“,
-  never as a step, a page or a second editor of its own (user decision, November 2026). Only what needs typing stays
-  under „Weitere Einstellungen“.
+  never as a step, a page or a second editor of its own (user decision, November 2026). Only what a board needs typed
+  stays under „Weitere Einstellungen“; a plan has none.
 - Never put into the band what a tap on the sheet does (user feedback, November 2026): one place for each change, the
   one where its result is seen. The same goes for „Weitere Einstellungen“: nothing there that the sheet, the band or
   the edit bar already does (the name, the colours, the heading and „löschen“ stood there twice and went, user feedback,
   November 2026); a chart with nothing left to type there shows no „Weitere Einstellungen“. And so for every window a
   tap opens: it offers only what is not on the sheet already (the reward's window lost its goal on a collecting board,
   whose circles have their own − ＋, and its 🗑️; user feedback, November 2026). A count that the sheet shows (star fields) is never written beside its − ＋ as well.
+- **The editor works on phones and tablets as on a computer** (user feedback, 5 December 2026: „nicht mobile friendly“).
+  The kinds' tabs stand in one line and never break or spill out of their frame: where they don't fit they scroll
+  sideways (`.rw-chart-kinds`). „Stil“ stands beside the chart's box only on a wide computer screen; below 1100 px wide
+  (phones on their side included) it lies folded under it, its bar showing the colour and frame chosen (`STYLE_FOLDS`, `useStyleFolds`) –
+  beside it, it left an empty space under the chart's options that had to be scrolled past. On a phone the sheet is as
+  wide as the page and A4 lying in shape (`aspect-ratio: 297 / 210`), as the print and a computer show it, also on a
+  phone held upright – never squeezed into the screen's height, which set the cards in one flat row with small
+  pictures, nor A4 standing, where Erst – Dann's cards shrank to 35 px. The sheet's edit actions never lie over each
+  other or over a card, at any size (check 844×390, 375×812, 1024×768 and a computer, every kind, with and without
+  stars): where a card is too narrow for both tabs side by side they meet at its top's middle, narrower still 🗑️
+  hangs from its foot (`planner.css`, `@container (max-width: 90px)` and `52px`), and a pill's words go where they
+  would reach past what it acts on – the reward keeps only ⇄ below 200 px.
 - **A window of pictures to pick is one list** (`PickGrid`, user request, 27 November 2026): every picture in its
   order – the own photo's tiles or „Ohne Belohnung“ first, then the rituals, then the day's pictures – with no headings
   splitting it („Eigenes Foto“, „Rituale …“, „Bilder für den Tag“, „Tauschen gegen“ went) and no note in it (the note on
@@ -739,7 +754,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `FirstThen` (`pairLayout`), `WeekColumns` (moons for the nights until a day), `Countdown` (a field of `NightCard`s,
   each the night's picture `NightPic` over one `StarFields` ring, ➜ the big day's card; once the big day has come only the card, big and golden). No date on the sheet: only a printed
   plan whose weekdays differ names its weekday.
-- `PlanScreen.tsx` – the sheet on screen and the tick flow (below); `PlanEditor.tsx` – „✏️ Bearbeiten“;
+- `PlanScreen.tsx` – the sheet on screen and the tick flow (below);
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
   A4 with the cards to cut out (`CutCardPages`) – whether cards come is `printsCards`: a Countdown never, a Jetzt – Dann
   with the field always, every other plan as chosen; `PrintSteps.tsx` – the wizard's parts shared by board and plan

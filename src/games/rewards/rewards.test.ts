@@ -809,10 +809,10 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(at('className="rw-chart-kinds"')).toBeLessThan(at('className="rw-box-body"'));
     expect(at('className="rw-box-body"')).toBeLessThan(at('className="rw-spans"'));
     expect(at('className="rw-spans"')).toBeLessThan(at("{parts && ("));
-    expect(at("{parts && (")).toBeLessThan(at('className="rw-box rw-box-style"'));
+    expect(at("{parts && (")).toBeLessThan(at("rw-box rw-box-style"));
     // Arrow or card is chosen in „Drucken“, never while editing (user request, 2 December 2026).
     expect(top).not.toContain("NOW_WAYS");
-    expect(at('className="rw-box rw-box-style"')).toBeLessThan(at("THEMES.map"));
+    expect(at("rw-box rw-box-style")).toBeLessThan(at("THEMES.map"));
     expect(at("THEMES.map")).toBeLessThan(at("SHEET_FRAMES.map"));
   });
 
@@ -824,7 +824,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
 
   // User request, 4 December 2026: while looks are tried one wants to judge the paper, not the editor round it.
   test("a tap on a style shows the print view until „Weiter bearbeiten“, a tap on the sheet or another choice", () => {
-    const style = top.slice(top.indexOf('className="rw-box rw-box-style"'));
+    const style = top.slice(top.indexOf("rw-box rw-box-style"));
     for (const choice of ["theme: theme.id", "frame: frame.id", "ground: ground.id"])
       expect(style).toContain(`onClick={() => styled(withChart(draft, { ${choice}`);
     expect(editor).toContain("const setPhotoStyle = (style: PhotoStyle) => {\n    showProof();");
@@ -971,5 +971,38 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
     for (const sheet of ["./PlanSheet.tsx", "./BoardSheet.tsx"]) expect(source(sheet)).toMatch(/groundClass\(\w+\.ground\)[\s\S]*<SheetGround ground=/);
     const editor = source("./ChartEditor.tsx");
     expect(editor.indexOf("SHEET_FRAMES.map")).toBeLessThan(editor.indexOf("groundsOffered().map"));
+  });
+});
+
+describe("the editor on phones and tablets (user feedback, 5 December 2026)", () => {
+  const read = (file: string) => readFileSync(`src/games/rewards/${file}`, "utf8");
+
+  test("a plan has no „Weitere Einstellungen“: its numbers are in „Stil“, the rest on the sheet", () => {
+    expect(existsSync("src/games/rewards/PlanEditor.tsx")).toBe(false);
+    const editor = read("ChartEditor.tsx");
+    expect(editor).toMatch(/plan: \{ \.\.\.plan, numbers: on \|\| undefined \}/);
+    for (const file of ["RewardsGame.tsx", "Wizard.tsx"]) expect(read(file)).not.toContain("PlanEditor");
+  });
+
+  test("„Stil“ folds where its stylesheet stacks it under the chart's box", () => {
+    const query = read("ChartEditor.tsx").match(/const STYLE_FOLDS = "([^"]+)"/)?.[1];
+    expect(query).toBeTruthy();
+    const css = read("rewards.css");
+    const block = css.slice(css.indexOf(`@media ${query} {`));
+    expect(block.length).toBeLessThan(css.length);
+    expect(block.slice(0, block.indexOf("\n}\n"))).toMatch(/\.rw-setup \{\s*flex-direction: column;/);
+  });
+
+  test("the kinds' tabs stay in one line, scrolling sideways where they don't fit", () => {
+    const css = read("rewards.css");
+    expect(css).toMatch(/\.rw-chart-kinds \{[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/);
+    expect(css).toMatch(/\.rw-chart-kind \{[^}]*white-space: nowrap;/);
+  });
+
+  test("a narrow card's tabs and the reward's pill keep clear of each other and of the cards", () => {
+    const css = read("planner.css");
+    expect(css).toMatch(/@container \(max-width: 90px\) \{[\s\S]*?\.rw-act-delete \{\s*right: calc\(50% \+ 1px\);/);
+    expect(css).toMatch(/@container \(max-width: 52px\) \{[\s\S]*?\.rw-act-delete \{\s*top: calc\(100% \+ var\(--pl-frame\)\);/);
+    expect(css).toMatch(/@container \(max-width: 200px\) \{\s*\.pl-goal > \.rw-act-swap > \.rw-act-text \{\s*display: none;/);
   });
 });

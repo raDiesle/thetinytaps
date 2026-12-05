@@ -3,7 +3,6 @@ import { useAppLanguage, useT } from "@/lib/language";
 import { type ChartKind, ChartEditor, type Draft, defaultDraft, draftOfKind } from "./ChartEditor";
 import { Editor } from "./Editor";
 import { counting } from "./plan";
-import { PlanEditor } from "./PlanEditor";
 
 export type { Draft } from "./ChartEditor";
 
@@ -58,9 +57,7 @@ export function Wizard({ start, onDone, onCancel }: { start?: WizardStart; onDon
         more={
           draft.type === "board" ? (
             <Editor board={draft.board} onChange={(patch) => setDraft({ type: "board", board: { ...draft.board, ...patch } })} />
-          ) : draft.plan.view === "countdown" ? undefined : (
-            <PlanEditor plan={draft.plan} day={new Date()} onChange={(plan) => setDraft({ type: "plan", plan })} />
-          )
+          ) : undefined
         }
       />
     </section>

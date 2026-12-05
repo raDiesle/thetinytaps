@@ -390,6 +390,25 @@ const COLOURS: Localized = {
   ar: "نظام الألوان",
   ru: "Цветовая схема",
 };
+const NUMBERS: EnglishFirst = { en: "Numbers", de: "Nummern", zh: "编号", hi: "नंबर", es: "Números", ar: "الأرقام", ru: "Номера" };
+const NUMBERED: EnglishFirst = {
+  en: "Number the cards",
+  de: "Karten nummerieren",
+  zh: "给卡片编号",
+  hi: "कार्ड पर नंबर लगाएँ",
+  es: "Numerar las tarjetas",
+  ar: "ترقيم البطاقات",
+  ru: "Пронумеровать карточки",
+};
+const UNNUMBERED: EnglishFirst = {
+  en: "Without numbers",
+  de: "Ohne Nummern",
+  zh: "不编号",
+  hi: "बिना नंबर",
+  es: "Sin números",
+  ar: "بدون أرقام",
+  ru: "Без номеров",
+};
 const FRAME: Localized = { de: "Rahmen", en: "Frame", zh: "边框", hi: "फ़्रेम", es: "Marco", ar: "الإطار", ru: "Рамка" };
 const GROUND: EnglishFirst = { en: "Background", de: "Hintergrund", zh: "背景", hi: "पृष्ठभूमि", es: "Fondo", ar: "الخلفية", ru: "Фон" };
 const PRIZE: EnglishFirst = {
@@ -513,8 +532,8 @@ function useDraftHistory(draft: Draft, onChange: (draft: Draft) => void) {
  * tap on a card swaps it, sets its stars for a day, moves or removes it; ＋ adds one; a part's sign takes its line
  * away (the last one only its sign, which ☀️ / 🌙 bring back); the reward is swapped, removed (the stars stay) or its
  * goal set; a plan's heading is typed where it stands. `more` holds only what needs typing and has no place on the sheet
- * („Weitere Einstellungen“: own words, own emoji, weekdays) – a Countdown has none (user feedback, November 2026: what
- * the sheet changes is never asked a second time below it). Deleting a chart is its tab's 🗑️ on the page, never here.
+ * („Weitere Einstellungen“) – only a board has it: a plan and a Countdown have none (user feedback, November 2026: what
+ * the sheet changes is never asked a second time below it; a plan's numbers went to „Stil“, 5 December 2026). Deleting a chart is its tab's 🗑️ on the page, never here.
  */
 export function ChartEditor({
   draft,
@@ -530,7 +549,7 @@ export function ChartEditor({
   making: boolean;
   /** The day the sheet shows. */
   day?: Date;
-  /** „Weitere Einstellungen“, under the sheet. */
+  /** „Weitere Einstellungen“, under the sheet: a board's only. */
   more?: ReactNode;
   /** Under „Bearbeiten“: show the chart of another kind (the wizard turns the draft itself). */
   onKind?: (kind: ChartKind) => void;
@@ -544,6 +563,10 @@ export function ChartEditor({
   // examples and dashed edge, until „Weiter bearbeiten“, a tap on the sheet or any other choice (user request, 4
   // December 2026: while trying looks one wants to judge the paper, not the editor round it).
   const [proof, setProof] = useState(false);
+  // „Stil“ folded on phones and tablets until opened; beside the chart's box on a wide computer screen, always open.
+  const folds = useStyleFolds();
+  const [styleOpen, setStyleOpen] = useState(false);
+  const styleShown = !folds || styleOpen;
   const bar = useRef<HTMLDivElement>(null);
   const showProof = () => {
     setProof(true);
@@ -706,6 +729,7 @@ export function ChartEditor({
 
   const plan = draft.type === "plan" ? draft.plan : undefined;
   const counts = plan ? counting(plan) : true;
+  const theme = THEMES.find((own) => own.id === chartOf(draft).theme) ?? THEMES[0];
   // „Tageszeiten“ and their signs, chosen once for the whole chart (user feedback, November 2026): a day's plan, a
   // week of rings, and a board of fields – never a reason to collect, which has no days.
   const parts: { n: DayParts; set: (n: DayParts) => void } | undefined =
@@ -922,99 +946,135 @@ export function ChartEditor({
             </div>
           )}
         </section>
-        <section className="rw-box rw-box-style" aria-label={t(STYLE)}>
-          <h3 className="rw-box-title">{t(STYLE)}</h3>
-          <div className="rw-style-row">
-            <span className="rw-opt-name">{t(COLOURS)}</span>
-            <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
-              {THEMES.map((theme) => {
-                const on = chartOf(draft).theme === theme.id;
-                return (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    className="rw-swatch"
-                    aria-pressed={on}
-                    aria-label={t(theme.label)}
-                    title={t(theme.label)}
-                    // Only the scheme's dominant colour, never all its colours side by side (user feedback, 4 December
-                    // 2026: one representative colour reads at a glance).
-                    style={{ background: theme.main }}
-                    onClick={() => styled(withChart(draft, { theme: theme.id }))}
-                  />
-                );
-              })}
-            </span>
-          </div>
-          <div className="rw-style-row">
-            <span className="rw-opt-name">{t(FRAME)}</span>
-            <span
-              className="rw-frames"
-              role="group"
-              aria-label={t(FRAME)}
-              style={{ "--rw-frame-main": (THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]).main } as CSSProperties}
-            >
-              {SHEET_FRAMES.map((frame) => (
-                <button
-                  key={frame.id}
-                  type="button"
-                  className="rw-frame"
-                  aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
-                  aria-label={t(frame.label)}
-                  title={`${t(FRAME)}: ${t(frame.label)}`}
-                  onClick={() => styled(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
-                >
-                  <FramePic id={frame.id} />
-                </button>
-              ))}
-            </span>
-          </div>
-          {/* The reward's field set apart from the cards (user request, 4 December 2026), on every chart with a reward. */}
-          {hasReward(draft) && (
-            <div className="rw-style-row">
-              <span className="rw-opt-name">{t(PRIZE)}</span>
-              <span
-                className="rw-frames"
-                role="group"
-                aria-label={t(PRIZE)}
-                style={themeVars(THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]) as CSSProperties}
-              >
-                {REWARD_FRAMES.map((frame) => (
-                  <button
-                    key={frame.id}
-                    type="button"
-                    className="rw-frame"
-                    aria-pressed={(chartOf(draft).rewardFrame ?? REWARD_FRAMES[0].id) === frame.id}
-                    aria-label={t(frame.label)}
-                    title={`${t(PRIZE)}: ${t(frame.label)}`}
-                    onClick={() => onChange(withChart(draft, { rewardFrame: frame.id === REWARD_FRAMES[0].id ? undefined : frame.id }))}
-                  >
-                    <PrizePic id={frame.id} />
-                  </button>
-                ))}
-              </span>
-            </div>
+        {/*
+          On phones and tablets „Stil“ stands under the chart's box, folded until tapped (user request, 5 December 2026: beside it
+          the long box left an empty space under the chart's options before the sheet came) – showing what is chosen.
+        */}
+        <section className={`rw-box rw-box-style${styleShown ? "" : " rw-folded"}`} aria-label={t(STYLE)}>
+          {folds ? (
+            <h3 className="rw-box-title">
+              <button type="button" className="rw-box-fold" aria-expanded={styleShown} onClick={() => setStyleOpen(!styleOpen)}>
+                <span className="rw-box-fold-sign" aria-hidden>
+                  ▸
+                </span>
+                {t(STYLE)}
+                <span className="rw-box-fold-now" aria-hidden>
+                  <span className="rw-swatch" style={{ background: theme.main }} />
+                  <span className="rw-frame" style={{ "--rw-frame-main": theme.main } as CSSProperties}>
+                    <FramePic id={chartOf(draft).frame ?? "line"} />
+                  </span>
+                </span>
+              </button>
+            </h3>
+          ) : (
+            <h3 className="rw-box-title">{t(STYLE)}</h3>
           )}
-          <div className="rw-style-row">
-            <span className="rw-opt-name">{t(GROUND)}</span>
-            <span className="rw-frames" role="group" aria-label={t(GROUND)}>
-              {groundsOffered().map((ground) => (
-                <button
-                  key={ground.id}
-                  type="button"
-                  className="rw-frame"
-                  aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
-                  aria-label={t(ground.label)}
-                  title={`${t(GROUND)}: ${t(ground.label)}`}
-                  onClick={() => styled(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
-                >
-                  <GroundPic id={ground.id} emoji={ground.emoji} theme={THEMES.find((theme) => theme.id === chartOf(draft).theme) ?? THEMES[0]} />
-                </button>
-              ))}
-            </span>
-          </div>
-          {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
-          {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
+          {styleShown && (
+            <>
+              <div className="rw-style-row">
+                <span className="rw-opt-name">{t(COLOURS)}</span>
+                <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
+                  {THEMES.map((theme) => {
+                    const on = chartOf(draft).theme === theme.id;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        className="rw-swatch"
+                        aria-pressed={on}
+                        aria-label={t(theme.label)}
+                        title={t(theme.label)}
+                        // Only the scheme's dominant colour, never all its colours side by side (user feedback, 4 December
+                        // 2026: one representative colour reads at a glance).
+                        style={{ background: theme.main }}
+                        onClick={() => styled(withChart(draft, { theme: theme.id }))}
+                      />
+                    );
+                  })}
+                </span>
+              </div>
+              <div className="rw-style-row">
+                <span className="rw-opt-name">{t(FRAME)}</span>
+                <span className="rw-frames" role="group" aria-label={t(FRAME)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
+                  {SHEET_FRAMES.map((frame) => (
+                    <button
+                      key={frame.id}
+                      type="button"
+                      className="rw-frame"
+                      aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
+                      aria-label={t(frame.label)}
+                      title={`${t(FRAME)}: ${t(frame.label)}`}
+                      onClick={() => styled(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
+                    >
+                      <FramePic id={frame.id} />
+                    </button>
+                  ))}
+                </span>
+              </div>
+              {/* The reward's field set apart from the cards (user request, 4 December 2026), on every chart with a reward. */}
+              {hasReward(draft) && (
+                <div className="rw-style-row">
+                  <span className="rw-opt-name">{t(PRIZE)}</span>
+                  <span className="rw-frames" role="group" aria-label={t(PRIZE)} style={themeVars(theme) as CSSProperties}>
+                    {REWARD_FRAMES.map((frame) => (
+                      <button
+                        key={frame.id}
+                        type="button"
+                        className="rw-frame"
+                        aria-pressed={(chartOf(draft).rewardFrame ?? REWARD_FRAMES[0].id) === frame.id}
+                        aria-label={t(frame.label)}
+                        title={`${t(PRIZE)}: ${t(frame.label)}`}
+                        onClick={() => onChange(withChart(draft, { rewardFrame: frame.id === REWARD_FRAMES[0].id ? undefined : frame.id }))}
+                      >
+                        <PrizePic id={frame.id} />
+                      </button>
+                    ))}
+                  </span>
+                </div>
+              )}
+              <div className="rw-style-row">
+                <span className="rw-opt-name">{t(GROUND)}</span>
+                <span className="rw-frames" role="group" aria-label={t(GROUND)}>
+                  {groundsOffered().map((ground) => (
+                    <button
+                      key={ground.id}
+                      type="button"
+                      className="rw-frame"
+                      aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
+                      aria-label={t(ground.label)}
+                      title={`${t(GROUND)}: ${t(ground.label)}`}
+                      onClick={() => styled(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
+                    >
+                      <GroundPic id={ground.id} emoji={ground.emoji} theme={theme} />
+                    </button>
+                  ))}
+                </span>
+              </div>
+              {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
+              {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
+              {/* Numbers on a plan's cards are a look of the sheet (user request, 5 December 2026: from „Weitere Einstellungen“). */}
+              {plan && plan.view !== "countdown" && (
+                <div className="rw-style-row">
+                  <span className="rw-opt-name">{t(NUMBERS)}</span>
+                  <span className="rw-frames" role="group" aria-label={t(NUMBERS)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
+                    {[false, true].map((on) => (
+                      <button
+                        key={`${on}`}
+                        type="button"
+                        className="rw-frame"
+                        aria-pressed={!!plan.numbers === on}
+                        aria-label={t(on ? NUMBERED : UNNUMBERED)}
+                        title={`${t(NUMBERS)}: ${t(on ? NUMBERED : UNNUMBERED)}`}
+                        onClick={() => styled({ type: "plan", plan: { ...plan, numbers: on || undefined } })}
+                      >
+                        <NumbersPic on={on} />
+                      </button>
+                    ))}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
         </section>
       </div>
       {/*
@@ -1516,6 +1576,43 @@ function FramePic({ id }: { id: SheetFrame }) {
   );
 }
 
+/** Numbered cards or not: a sheet with three cards, a small number on each where they are numbered. */
+function NumbersPic({ on }: { on: boolean }) {
+  return (
+    <svg className="rw-frame-pic" viewBox="0 0 40 30" aria-hidden>
+      <rect x={4} y={3} width={32} height={24} rx={4} fill="#fff" stroke="currentColor" strokeWidth={1.2} />
+      {[8, 17, 26].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y={10} width={7} height={9} rx={1.4} fill="#fff" stroke="currentColor" strokeWidth={0.8} />
+          {on && (
+            <>
+              <circle cx={x + 1.2} cy={10.4} r={2.6} fill="var(--rw-frame-main, #f6c453)" stroke="currentColor" strokeWidth={0.5} />
+              <text x={x + 1.2} y={11.8} fontSize={3.8} fontWeight={800} textAnchor="middle" fill="currentColor">
+                {i + 1}
+              </text>
+            </>
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Where „Stil“ stands folded under the chart's box: phones (every one on its side is narrower) and tablets – the same query as `.rw-setup`'s in `rewards.css`. */
+const STYLE_FOLDS = "(max-width: 1099.98px)";
+
+/** Whether the screen is one where „Stil“ folds (`STYLE_FOLDS`), following the window as it turns or resizes. */
+function useStyleFolds(): boolean {
+  const [folds, setFolds] = useState(() => typeof matchMedia !== "undefined" && matchMedia(STYLE_FOLDS).matches);
+  useEffect(() => {
+    const list = matchMedia(STYLE_FOLDS);
+    const follow = () => setFolds(list.matches);
+    list.addEventListener("change", follow);
+    return () => list.removeEventListener("change", follow);
+  }, []);
+  return folds;
+}
+
 /** A ground's small picture: a corner of a drawn one, a painted one's cut once made, else a small sheet with its emoji (plain for none). */
 function GroundPic({ id, emoji, theme }: { id: SheetGround; emoji: string; theme: Theme }) {
   if (isDrawn(id)) return <DrawnGroundPic ground={id} theme={theme} />;
@@ -1891,6 +1988,7 @@ function CardDialog({
   onOwnPhoto: (card: string | undefined, current: string | undefined, from?: string) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const stepLabel = useStepLabel();
   const { day, taskId } = parseCellKey(cellKey);
   const steps = stepsOn(plan, day);
@@ -1911,6 +2009,43 @@ function CardDialog({
       wide
       onClose={onClose}
     >
+      {/*
+        What a tap on the teeth card does on the screen, for every teeth card of the plan alike: the only thing of a card
+        the sheet doesn't show (it stood under „Weitere Einstellungen“ until 5 December 2026).
+      */}
+      {step.linked === "teeth" && (
+        <Segments<"game" | "tick">
+          label={t({
+            de: "Was macht ein Tippen auf die Karte?",
+            en: "What does tapping the card do?",
+            zh: "点卡片会怎样？",
+            hi: "कार्ड पर टैप करने से क्या होता है?",
+            es: "¿Qué hace un toque en la tarjeta?",
+            ar: "ماذا يفعل النقر على البطاقة؟",
+            ru: "Что делает касание карточки?",
+          })}
+          selected={step.noGame ? "tick" : "game"}
+          items={[
+            {
+              id: "game",
+              label: `🦷 ${t({
+                de: "Öffnet „Zähne putzen“",
+                en: "Opens “Brushing Teeth”",
+                zh: "打开“刷牙”",
+                hi: "“दाँत साफ़ करना” खोलता है",
+                es: "Abre «Lavarse los dientes»",
+                ar: "يفتح «تنظيف الأسنان»",
+                ru: "Открывает «Чистим зубы»",
+              })}`,
+            },
+            {
+              id: "tick",
+              label: `✓ ${t({ de: "Nur abhaken", en: "Just tick off", zh: "只打勾", hi: "सिर्फ़ निशान लगाएँ", es: "Solo marcar", ar: "وضع علامة فقط", ru: "Только отметить" })}`,
+            },
+          ]}
+          onPick={(way) => onChange(withEveryDay(plan, (list) => list.map((s) => (s.linked === "teeth" ? { ...s, noGame: way === "tick" || undefined } : s))))}
+        />
+      )}
       <CardPicks
         lead={
           <OwnPhotoPicks
