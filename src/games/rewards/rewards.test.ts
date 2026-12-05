@@ -94,6 +94,13 @@ describe("catalogue", () => {
     for (const list of [TASKS, REWARDS, MARKS, THEMES]) expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
   });
 
+  test("a plan's reward field is as big as a card, in the middle of the sheet's height (user feedback, 5 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/planner.css", "utf8");
+    const goal = css.match(/\n\.pl-goal \{([^}]*)\}/)?.[1] ?? "";
+    expect(goal).toContain("align-self: center;");
+    expect(goal).toMatch(/aspect-ratio: \d+ \/ \d+;/);
+  });
+
   test("a colour scheme offers matched colours, never one colour for everything (user request, 4 December 2026)", () => {
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     const hex = /^#[0-9a-f]{6}$/;
