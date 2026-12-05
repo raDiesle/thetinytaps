@@ -19,6 +19,7 @@ bun run song ...   # measure a song from Suno, see /musik-erzeugen
 bun run perf ...   # how smoothly the games run on a ten-year-old Android phone, see Language and style
 bun run video intro # the YouTube videos' intro as an MP4 into video-out/, frame by frame, see src/video/CLAUDE.md
 bun run ship       # in a Claude cloud session after every finished task: merge into main, push, delete the branch, see Working here
+bun run dev:restart # after every merge into local main: restarts the repo root's dev server if one runs, see Working here
 bun run frames     # do the two frames of each moving picture stay the same scene? --scenes: every picture of a story
 ```
 
@@ -71,13 +72,13 @@ In a fresh worktree run `bun install` first.
   verify, a conflict or a refused push and changes nothing then: fix it and run it again, or, where pushing `main` is
   refused, leave the pushed branch and tell the user to merge it. It never forces or rewrites history (`ship.test.ts`). Other sessions merge into `main` all the time: merge `main` into your branch and verify there first, and when the merge into `main` still conflicts, `git merge --abort` it there at once and resolve on your branch – never resolve conflicts in the main checkout or leave it half-merged. Each session may run a dev server on its own
   port, so when you hand merged work over, name the URL of the one running from the repo root (local `main`) –
-  the user once checked another session's server by mistake. Look at that server before naming it: a running dev server
-  does not pick up a merge that brings new files, a changed `index.html` (it kept showing the old name after a rename)
-  new exports between modules (a reload still threw „plannerDefaults is not a function“) or rules changed in a game's
-  CSS (a merged `rewards.css` stayed old after a reload while its new JS came through – test a class's computed style
-  there, not only that the page loads) or changed data in a module (a merged new order of `games.ts`'s `volumes` stayed
-  old after reloads while the new CSS and components came through – check the changed thing itself),
-  so when it still shows the old state, say it must be restarted (`bun run dev` in the repo root) instead of handing over a stale URL.
+  the user once checked another session's server by mistake. **After every merge into local `main`, run `bun run
+  dev:restart`** (`tools/restartDev.ts`; user request, 5 December 2026): it restarts the repo root's dev server on its
+  port if one runs and does nothing when none does – never start one there, and never check first whether the merge
+  already shows (a running dev server misses new files, a changed `index.html`, new exports between modules, changed
+  CSS rules and changed data in a module, so checking cost time and still handed over stale URLs). Name the URL it
+  prints. A server started before `dev:restart` existed is left alone and named by it: tell the user to restart that
+  one once by hand (`bun run dev` in the repo root).
   Shared files many branches touch (`ScenePlay.tsx`, `src/lib/sfx/`, `src/styles/`,
   `src/content/ideas/`): keep edits there small and local, so merges stay easy.
   Before building something bigger in a game, merge local `main` into your branch and read the game's latest
