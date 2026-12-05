@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { MIN_TILE, phaseState, ROUTE_GAP, ROUTE_PAD, routeGrid, routePhase } from "./routeGrid";
+import { MIN_TILE, partPlayed, phaseState, ROUTE_GAP, ROUTE_PAD, routeGrid, routePhase } from "./routeGrid";
 
 const tile = (steps: number, height: number) => {
   const { rows } = routeGrid(steps, height);
@@ -36,5 +36,26 @@ describe("the route along the left edge", () => {
     const route = source.slice(source.indexOf('className="adventure-route"'), source.indexOf("</ol>"));
     expect(route).toContain("{i + 1}");
     for (const scenic of [".icon", "Silhouette", "Pose", "<img", "<svg"]) expect(route).not.toContain(scenic);
+  });
+
+  test("a part's groove fills from its start to its end and stays full", () => {
+    const bounds = [0, 10, 30];
+    expect([-1, 0, 5, 10, 40].map((t) => partPlayed(bounds, 0, t))).toEqual([0, 0, 0.5, 1, 1]);
+    expect(partPlayed(bounds, 1, 20)).toBe(0.5);
+  });
+
+  // The progress and the buttons follow Zähne putzen's (user request, December 2026): one strip of paper along the left
+  // edge, the route on top and pause beside the time under it, drawn signs and no emoji, no buttons to skip.
+  test("the strip holds the route, pause and the time, in that order, with drawn signs only", () => {
+    const source = readFileSync(new URL("./AdventurePlay.tsx", import.meta.url), "utf8");
+    const strip = source.slice(source.indexOf('<div className="adventure-controls"'), source.indexOf("{ended && <GameEnd"));
+    const order = ['className="adventure-route"', "adventure-pause", 'className="adventure-time"'].map((part) => strip.indexOf(part));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(strip).toContain("<ControlIcon");
+    for (const emoji of ["⏮", "⏭", "⏸", "▶"]) expect(source.includes(emoji) ? emoji : "").toBe("");
+    const css = readFileSync(new URL("./adventure.css", import.meta.url), "utf8");
+    // Shown on phones too, as Zähne putzen's: never hidden by the screen's height.
+    expect(css).not.toMatch(/max-height[^{]*\{\s*\.adventure-(route|controls)/);
   });
 });

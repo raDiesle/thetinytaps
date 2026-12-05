@@ -10,7 +10,6 @@ import {
   makeCrab,
   makeKey,
   makeMonkey,
-  makePaddle,
   makePalm,
   makeParrot,
   makeRock,
@@ -43,6 +42,7 @@ import {
   MONKEY_Z,
   PARTY,
   ROD_LENGTH,
+  ROLL_MIDDLE_RADIUS,
   ROLL_RADIUS,
   ROLL_Z,
   SWING_PIVOT_Z,
@@ -182,8 +182,6 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
   // --- Things of the story -------------------------------------------------
   const turtle = makeTurtle();
   scene.add(turtle.group);
-  const paddle = makePaddle();
-  scene.add(paddle);
 
   // The fishing: the rod in Tapsi's paws, the float on its line, and a fish that leaps at every cast.
   const rod = makeRod();
@@ -281,7 +279,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
   const rollers = [S.roll, S.rollLeft, S.rollMiddle].flatMap((step) =>
     Array.from({ length: goes(step) }, (_, n) => {
       const nut = makeCoconut(step * 10 + n);
-      nut.scale.setScalar(ROLL_RADIUS / 0.5);
+      nut.scale.setScalar((step === S.rollMiddle ? ROLL_MIDDLE_RADIUS : ROLL_RADIUS) / 0.5);
       nut.visible = false;
       scene.add(nut);
       return { nut, step, n };
@@ -448,7 +446,6 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     sea,
     clouds,
     turtle,
-    paddle,
     parrot,
     scorpions,
     bridge,

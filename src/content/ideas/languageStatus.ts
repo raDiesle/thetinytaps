@@ -514,7 +514,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🏝️ Die Schatzinsel",
         recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done", it: "done" },
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text", it: "text" },
+        note: "Am 5. Dezember 2026 paddelt Tapsi mit den Pfoten statt mit dem Doppelpaddel: die Zeige-Anweisung des Paddelns („Schau: Hand nach vorn – und platsch ins Wasser! Rechts, und links.“) neu in allen Sprachen, auf Hindi auch „Jetzt du“ (ohne „Paddel“), noch nicht aufgenommen; bis dahin bleiben diese Sätze ohne Aufnahme, alles andere ist gesprochen.",
       },
       {
         label: "☁️ Die Wolkenreise",

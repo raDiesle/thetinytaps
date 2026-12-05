@@ -20,6 +20,8 @@ import {
   DRUM_HIT,
   DRUM_PERIOD,
   FLAP_PERIOD,
+  HAND_PADDLE_DIP,
+  HAND_PADDLE_PERIOD,
   hold,
   TAP_PERIOD,
   tapReach,
@@ -43,7 +45,7 @@ import {
   TOSS_PERIOD,
 } from "./motion";
 
-// Clips about the arms: only the arms glow while they move (the crank, the paddle, waving).
+// Clips about the arms: only the arms glow while they move (the crank, the paddles, waving).
 // Where a clip is decides which part of Tapsi glows (`clipFocus` in index.ts).
 
 export const ARM_CLIPS = clips({
@@ -219,6 +221,35 @@ export const ARM_CLIPS = clips({
     p.armL.elbow = 0.9 - s * 0.45;
     p.armR.elbow = 0.9 + s * 0.45;
     p.headYaw = -s * 0.2;
+  },
+
+  hand_paddle: (t, p) => {
+    // Sitting, paddling with the paws: the right paw reaches out in front, then sweeps straight down along one line
+    // into the water beside the body, stays a moment and comes back to rest; then the left. One arm at a time and
+    // the same line up and down, so a toddler sitting on the floor can copy it (rowing with a double paddle was too
+    // hard to follow, user feedback, December 2026). The body leans a little to the stroking side, so the paw
+    // reaches the water beside the shell.
+    const half = HAND_PADDLE_PERIOD / 2;
+    const right = phase(t, HAND_PADDLE_PERIOD) < 0.5;
+    const u = phase(t, half);
+    const part = (from: number, to: number) => smooth(clamp01((u - from) / (to - from)));
+    const dip = HAND_PADDLE_DIP / half;
+    const reach = part(0.04, 0.38);
+    const sweep = part(0.44, dip);
+    const back = part(dip + 0.16, 0.98);
+    const REST: ArmPose = { raise: 0.15, spread: 0.3, elbow: 0.55, twist: 0 };
+    const FRONT: ArmPose = { raise: 1.6, spread: 0.3, elbow: 0.1, twist: 0 };
+    const WATER: ArmPose = { raise: -0.3, spread: 1.3, elbow: 0.05, twist: 0 };
+    const stroke = sweep > 0 ? (back > 0 ? lerpArm(WATER, REST, back) : lerpArm(FRONT, WATER, sweep)) : lerpArm(REST, FRONT, reach);
+    // Over to the stroking side as the paw goes down, and back up straight; the resting arm keeps hanging down
+    // beside the body meanwhile instead of turning up and out with the leaning shoulders.
+    const over = sweep * (1 - back);
+    const resting = { ...REST, spread: REST.spread - 0.6 * over };
+    p.armL = { ...p.armL, ...(right ? resting : stroke) };
+    p.armR = { ...p.armR, ...(right ? stroke : resting) };
+    p.lean = (right ? -1 : 1) * over * 0.7;
+    p.headYaw = (right ? -1 : 1) * (0.25 * reach * (1 - back));
+    p.headPitch = 0.15 + over * 0.2;
   },
 
   row: (t, p) => {

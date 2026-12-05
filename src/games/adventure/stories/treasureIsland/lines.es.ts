@@ -30,9 +30,9 @@ export const TRANSLATION: StoryTranslation = {
     { name: "Sentarse", instruction: "Siéntate conmigo, ¡así!", praise: "¡Nos vamos!" },
     // 🛶
     {
-      name: "Remar",
+      name: "Remar con las manos",
       situation: "¡Ole se va nadando a la Isla del Tesoro!",
-      instruction: "Mira: el remo al agua por la derecha, y por la izquierda.",
+      instruction: "Mira: la mano adelante, ¡y plaf, al agua! A la derecha, y a la izquierda.",
       turn: "¡Rema conmigo!",
       again: "Rema, rema, ¡la isla está más cerca!",
       praise: "¡Llegamos! Ole está en la playa.",

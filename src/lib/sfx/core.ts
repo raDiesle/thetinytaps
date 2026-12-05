@@ -297,6 +297,42 @@ export function note({ from, to = from, duration, type, volume, delay = 0, lowpa
 }
 
 /**
+ * Something struck that rings out – a drum's skin, a wooden shell: a tone starting `bend` times higher that falls to
+ * `freq` within its first 40 ms, as a struck skin does, sounds at once (2 ms) and dies away over `duration` seconds.
+ * `note` glides over its whole length and swells in for 10 ms, which makes a hit sound like a sweep.
+ */
+export function struck({
+  freq,
+  bend = 1,
+  duration,
+  volume,
+  delay = 0,
+  type = "sine",
+}: {
+  freq: number;
+  bend?: number;
+  duration: number;
+  volume: number;
+  delay?: number;
+  type?: OscillatorType;
+}) {
+  const ac = audio();
+  if (!ac) return;
+  const start = ac.currentTime + delay;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq * bend, start);
+  osc.frequency.exponentialRampToValueAtTime(freq, start + Math.min(0.04, duration / 2));
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(effect(volume), start + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  osc.connect(gain).connect(speaker(ac));
+  osc.start(start);
+  osc.stop(start + duration);
+}
+
+/**
  * A voice saying vowels one after another: a buzzing tone through two band-pass filters at the
  * vowel's first two formants (Hz), e.g. "a" [1000, 1600] → "u" [450, 1000] → "a" for „Aua!“.
  * `pitch` and `vowels` are points spread evenly over `duration`, glided between.

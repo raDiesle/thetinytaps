@@ -98,11 +98,6 @@ export const rodElbowL = (back: number, out: THREE.Vector3) => out.set(0.25, -1 
 export const LINE_PIECES = 12;
 /** Where the rod lies on Ole's back after the fishing (Ole's own space, x to Ole's left): along its left side, behind Tapsi. */
 export const ROD_REST = v3(0.5, 0, -0.05);
-/**
- * Where the paddle lies while Tapsi waves, fishes and sits (Ole's own space): along the right side of the
- * shell, low, so it hides neither the island nor the rod and the float from a camera on Tapsi's right.
- */
-export const PADDLE_REST = v3(-0.55, 0.47, -0.1);
 export const BOAT_END = 35;
 /** Where Ole has crawled up the beach after the paddling, with Tapsi still on its back. */
 export const BEACH_Z = 32.2;
@@ -195,8 +190,13 @@ export const ROLL_Z = 6.6;
  */
 export const ROLL_BANK = 0.38;
 export const ROLL_BANK_END = ROLL_Z - 1.6;
-/** How big the rolling coconuts are: small enough to roll under Tapsi's lifted foot and between its feet. */
+/** How big the rolling coconuts are: small enough to roll under Tapsi's lifted foot. */
 export const ROLL_RADIUS = 0.11;
+/**
+ * How big the coconuts rolling between Tapsi's feet are: bigger, so they are plainly seen from the low camera behind
+ * Tapsi (user feedback, December 2026), yet clear of the straddled legs (`treasureIsland.test.ts` measures the gap).
+ */
+export const ROLL_MIDDLE_RADIUS = 0.2;
 /** Seconds from when a monkey holds a coconut up until it rolls past Tapsi. */
 export const ROLL_LEAD = 3;
 export const MONKEY_Z = 2.4;

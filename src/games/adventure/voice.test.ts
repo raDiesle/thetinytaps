@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { expect, test } from "bun:test";
+import { LANGUAGE_STATUS } from "@/content/ideas/languageStatus";
 import { TARGET_LANGUAGES } from "@/content/targetLanguages";
 import { CLOUD_TRIP } from "./stories/cloudTrip";
 import { FIRE_RESCUE } from "./stories/fireRescue";
@@ -10,17 +11,19 @@ import { recordingName } from "@/lib/voiceName";
 import { spokenLines } from "./voiceId";
 
 // Recordings are named by the hash of their line (voice.ts, `bun run voice make`).
+// `part` is the story's row on /management/ (languageStatus.ts).
 const STORIES = [
-  { dir: "src/games/adventure/stories/treasureIsland", story: TREASURE_ISLAND },
-  { dir: "src/games/adventure/stories/cloudTrip", story: CLOUD_TRIP },
-  { dir: "src/games/adventure/stories/fireRescue", story: FIRE_RESCUE },
+  { dir: "src/games/adventure/stories/treasureIsland", story: TREASURE_ISLAND, part: "🏝️ Die Schatzinsel" },
+  { dir: "src/games/adventure/stories/cloudTrip", story: CLOUD_TRIP, part: "☁️ Die Wolkenreise" },
+  { dir: "src/games/adventure/stories/fireRescue", story: FIRE_RESCUE, part: "🚒 Fire Rescue" },
 ];
 
 /** The story in every language it has, with the folder of its recordings. */
 const voices = () =>
-  STORIES.flatMap(({ dir, story }) =>
+  STORIES.flatMap(({ dir, story, part }) =>
     TARGET_LANGUAGES.filter((l) => toldIn(story, l.id)).map((l) => ({
       language: l.id,
+      part,
       folder: l.id === "de" ? `${dir}/stimme` : `${dir}/stimme/${l.id}`,
       story: storyIn(story, l.id),
     })),
@@ -64,15 +67,17 @@ test("no two lines of a story share a recording", () => {
   }
 });
 
-test("a story with recordings has one for every line and none left over (bun run voice make)", () => {
-  for (const { folder, story, language } of voices()) {
+// Recordings are made only when the user asks (root CLAUDE.md): a line changed after its story was recorded waits for
+// its own, and the story is "text" in that language on /management/ until it comes (`bun run voice make`), "done" once
+// every line has one. The recording of the line as it was goes with the change: no line plays it any more.
+test("a story with recordings has one for every line, or is marked „text“ while some wait, and none left over", () => {
+  for (const { folder, story, language, part } of voices()) {
     if (!existsSync(folder)) continue;
     const wanted = linesOf(story).map((l) => `${recordingName(l.text, language)}.mp3`);
     const files = readdirSync(folder).filter((f) => f.endsWith(".mp3"));
-    expect(
-      wanted.filter((f) => !files.includes(f)),
-      `${language}: lines without a recording`,
-    ).toEqual([]);
+    const missing = wanted.filter((f) => !files.includes(f));
+    const state = LANGUAGE_STATUS.find((r) => r.href === "/abenteuer/")?.parts?.find((p) => p.label === part)?.languages[language];
+    expect(state, `${part}, ${language}: ${missing.length} lines without a recording (${missing.join(", ")})`).toBe(missing.length > 0 ? "text" : "done");
     expect(
       files.filter((f) => !wanted.includes(f)),
       `${language}: recordings no line uses`,

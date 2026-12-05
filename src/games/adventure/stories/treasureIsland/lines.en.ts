@@ -30,9 +30,9 @@ export const TRANSLATION: StoryTranslation = {
     { name: "Sit down", instruction: "Sit down with me – like this!", praise: "Off we go!" },
     // 🛶
     {
-      name: "Paddle",
+      name: "Paddle with your hands",
       situation: "Ole swims off – to Treasure Island!",
-      instruction: "Look: the paddle in the water on the right – and on the left.",
+      instruction: "Look: hand out in front – and splash into the water! Right, and left.",
       turn: "Paddle with me!",
       again: "Paddle, paddle – the island comes closer!",
       praise: "We made it! Ole is on the beach.",

@@ -1,6 +1,6 @@
 // Tunes, notes and game sounds (jumps, pops, chimes, sparkles).
 
-import { PENTATONIC, hiss, note, tone } from "./core";
+import { PENTATONIC, hiss, note, struck, tone } from "./core";
 
 /** A springy jump. */
 export function playBoing() {
@@ -125,15 +125,34 @@ export function playSwirl() {
 }
 
 /**
- * "Bumm!" – a big toy drum. The low boom alone (150 → 48 Hz) is what headphones hear, but a phone's speaker plays
- * nothing under about 400 Hz: there it was 20 dB under a bird's chirp and nobody heard the drums of Die Schatzinsel
- * (user feedback, November 2026). So a drum's body sounds in the middle too – a falling tone rich in overtones – with
- * the skin's slap on top, about 13 dB louder through a phone's speaker and just as full on headphones.
+ * The modes of a struck drum skin, as ratios to its lowest one, with how loud and how long each rings: a skin's
+ * overtones are not a tone's (2, 3, 4 …) but these uneven ones, which is what makes it a drum and not a note.
+ */
+const SKIN_MODES = [
+  { ratio: 1, volume: 0.38, seconds: 0.42 },
+  { ratio: 1.59, volume: 0.3, seconds: 0.3 },
+  { ratio: 2.14, volume: 0.3, seconds: 0.24 },
+  { ratio: 2.3, volume: 0.24, seconds: 0.2 },
+  { ratio: 2.65, volume: 0.22, seconds: 0.17 },
+  { ratio: 2.92, volume: 0.18, seconds: 0.14 },
+  { ratio: 3.16, volume: 0.15, seconds: 0.12 },
+];
+
+/**
+ * "Bumm!" – a hand drum struck with the flat paw: the skin's modes (`SKIN_MODES`) on a 160 Hz drum, each bent down a
+ * little in the first moment as a struck skin is, a short slap of the paw on top, and nothing that hums on. It once was
+ * a falling sine with a buzzing sawtooth over it, which sounded like a laser, not a drum (user feedback, December 2026).
+ * A phone's speaker plays nothing under about 400 Hz, so the drum's body must sound in the middle too (the drums of Die
+ * Schatzinsel were once 20 dB under a bird's chirp there, November 2026): the upper modes from 340 to 510 Hz and the
+ * slap carry it on a phone – through a 500 Hz high-pass as loud in its first 150 ms as the old drum, measured with an
+ * OfflineAudioContext – and the low ones fill it out on headphones.
  */
 export function playDrum() {
-  note({ from: 150, to: 48, duration: 0.6, type: "sine", volume: 0.35 });
-  note({ from: 220, to: 110, duration: 0.4, type: "sawtooth", volume: 0.6, lowpass: 2000 });
-  hiss({ from: 1800, to: 600, duration: 0.12, volume: 0.3, q: 0.8 });
+  const skin = 160;
+  for (const mode of SKIN_MODES) struck({ freq: skin * mode.ratio, bend: 1.25, duration: mode.seconds, volume: mode.volume });
+  // The paw's slap on the skin: a short burst of noise in the middle, and a dry knock of the shell.
+  hiss({ from: 1800, to: 900, duration: 0.05, volume: 0.4, q: 0.9 });
+  struck({ freq: 620, bend: 1.4, duration: 0.07, volume: 0.22, type: "triangle" });
 }
 
 /** One second of a snare drum roll, louder with each `i` (0, 1, 2 …): "trrrrr" building up to something. */

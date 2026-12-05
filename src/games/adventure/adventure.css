@@ -1,10 +1,4 @@
 .adventure {
-  /* The controls' button size, the time pill's text size and where both lie: the route stands between them. */
-  --adv-button: clamp(34px, 4.4vw, 48px);
-  --adv-time-text: clamp(11px, 1.15vw, 14px);
-  --adv-controls-top: calc(max(14px, env(safe-area-inset-top)) + var(--corner-clear, 0px));
-  --adv-time-bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--frame, 0px));
-  --adv-left: calc(max(12px, env(safe-area-inset-left)) + var(--frame, 0px));
   position: absolute;
   inset: 0;
   background: #bfe6ff;
@@ -59,35 +53,60 @@
   }
 }
 
-/* The way through the story, for grown-ups to see where it is and to jump: a slim strip of paper along the left edge,
-   from under the controls down to the time (user request, November 2026: along the left edge like Zähne putzen's bar,
-   using the whole height). Each step is its pause – grey stripes with the pause sign, nothing for the child to do –
-   over its number on colour, where the child moves along; nothing in it belongs to one scene (user request, 29 November
-   2026: numbers, no pictures of the movements). The steps share that height, in as many columns as keep each big
-   enough to read (`routeGrid`). */
+/* The grown-ups' strip along the left edge, Zähne putzen's (user request, December 2026: the progress and the buttons
+   should follow its rules and look): one slim strip of paper from the top to the bottom, inside the book's paper margin
+   (`--frame`) and the same gap from the picture's left, top and bottom edge, the ✕'s corner lying over its top left –
+   the route starts below it. The route takes the strip's whole height, pause and the time still to come share its last
+   row, side by side. No backdrop blur: over the 3D picture it would be drawn again in every frame. */
+.adventure-controls {
+  --adv-gap: clamp(4px, 1vmin, 10px);
+  --adv-edge: calc(var(--frame, 0px) + var(--adv-gap));
+  position: absolute;
+  top: var(--adv-edge);
+  bottom: max(var(--adv-edge), env(safe-area-inset-bottom));
+  left: var(--adv-edge);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(5px, 1.2vmin, 10px) clamp(4px, 0.8vmin, 8px);
+  padding: max(6px, var(--corner-clear, 0px) - var(--adv-edge)) 6px 6px;
+  border: 1px solid #3d304533;
+  border-radius: 24px;
+  background: var(--paper-grain), color-mix(in srgb, var(--paper, #fbf4e3) 55%, #fff0);
+  box-shadow: 0 4px 12px -6px #2a1e5c40;
+}
+
+.adventure-controls[hidden] {
+  display: none;
+}
+
+/* The way through the story: each step its number beside its two grooves, its pause over the step itself. The steps
+   share the strip's height, top to bottom and then on in the next column, in as many columns as keep each big enough to
+   tap (`routeGrid`). A press on a step jumps to it, and sliding along jumps on (`touch-action: none`). Played left to
+   right and top to bottom in every language. */
 .adventure-route {
-  --route-top: calc(var(--adv-controls-top) + var(--adv-button) + 12px + 8px);
-  --route-bottom: calc(var(--adv-time-bottom) + var(--adv-time-text) + 8px + 8px);
   /* As `ROUTE_PAD` and `ROUTE_GAP` in `routeGrid.ts`, which picks the columns (`--cols`, `--rows`). */
   --route-pad: 4px;
   --route-gap: 3px;
-  --tile: calc((100cqh - var(--route-top) - var(--route-bottom) - 2 * var(--route-pad) - (var(--rows) - 1) * var(--route-gap)) / var(--rows));
-  position: absolute;
-  top: var(--route-top);
-  bottom: var(--route-bottom);
-  left: var(--adv-left);
-  z-index: 1;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 0;
   display: grid;
-  /* Top to bottom, then the next column, like reading the story on. */
   grid-auto-flow: column;
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  grid-template-columns: repeat(var(--cols), clamp(28px, var(--tile) * 0.8, 46px));
-  gap: var(--route-gap);
+  grid-template-columns: repeat(var(--cols), auto);
+  justify-content: space-evenly;
+  gap: var(--route-gap) clamp(4px, 1vmin, 8px);
   margin: 0;
-  padding: var(--route-pad);
+  padding: var(--route-pad) 0;
   list-style: none;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 80%);
+  direction: ltr;
+  touch-action: none;
+  cursor: pointer;
 }
 
 .adventure-route li {
@@ -96,166 +115,185 @@
 
 .adventure-route button {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
+  align-items: stretch;
+  gap: 3px;
   height: 100%;
   padding: 0;
   border: none;
   background: none;
+  color: var(--ink);
   cursor: pointer;
 }
 
-.adventure-route-pause,
-.adventure-route-act {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  border-radius: 5px;
-  transition: opacity 0.4s;
-}
-
-/* The pause: a third of the step, grey stripes and the pause sign's two bars. */
-.adventure-route-pause {
-  flex: 1;
-  background: repeating-linear-gradient(135deg, #cfd4dc 0 3px, #eceef2 3px 6px);
-}
-
-.adventure-route-pause-sign {
-  width: 7px;
-  height: min(60%, 10px);
-  border-inline: 2px solid #5f6878;
-}
-
-/* The step itself: its number, white on warm orange, so a moving part stands out from every pause at a glance. */
-.adventure-route-act {
-  flex: 2;
-  background: #f07b2a;
-  color: #fff;
+/* The step's number, in the strip's symbols' column: in the book's ink, paler for what is still to come. */
+.adventure-route-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 1.4em;
   font-family: var(--font-rounded);
-  font-size: clamp(11px, var(--tile) * 0.34, 18px);
+  font-size: clamp(10px, 2.4vmin, 15px);
   font-weight: 800;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Still to come pale, played a little paler than now; the part playing now at full strength with a ring in the
-   book's ink, never grown, which would push into its neighbours. */
-.adventure-route .next {
+.adventure-route .next .adventure-route-number {
   opacity: 0.5;
 }
 
-.adventure-route .done {
+.adventure-route .done .adventure-route-number {
   opacity: 0.75;
 }
 
-.adventure-route .now {
-  opacity: 1;
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 4px var(--ink);
-}
-
-.adventure-route-pause.now {
-  background: repeating-linear-gradient(135deg, #b4bcc8 0 3px, #e4e8ee 3px 6px);
-}
-
-.adventure-route-pause.now .adventure-route-pause-sign {
-  border-color: var(--ink);
-}
-
-/* Too low for the steps even side by side (a phone on its side): the fox needs the picture, and ⏮ ⏭ still jump. */
-@media (max-height: 520px) {
-  .adventure-route {
-    display: none;
-  }
-}
-
-/* How far the story is, for grown-ups: a small bar (played filled, still to come empty) and the time left,
-   bottom left, under the route and clear of the dancer on the right. No backdrop blur: over the 3D picture it
-   would be drawn again in every frame. Played left to right like a clock in every language. */
-.adventure-time {
-  position: absolute;
-  bottom: var(--adv-time-bottom);
-  left: var(--adv-left);
-  z-index: 1;
+/* Every groove in one lane, so the route runs straight beside its numbers. */
+.adventure-route-lane {
+  flex: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 4px 9px;
+  gap: 2px;
+  width: clamp(14px, 2.8vmin, 20px);
+  min-height: 0;
+}
+
+/* Each part a groove pressed into the paper, filled with its colour as its time goes by (`--done`, written by
+   `AdventurePlay` from the player's frame): the pause a third of the step, the step itself two. */
+.adventure-groove {
+  flex: 1;
+  width: clamp(11px, 2.2vmin, 16px);
+  min-height: 0;
+  border: 1.5px solid var(--ink);
   border-radius: 999px;
-  background: rgb(255 255 255 / 70%);
-  color: #23395d;
-  font-size: var(--adv-time-text);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  direction: ltr;
-  pointer-events: none;
-}
-
-.adventure-time[hidden] {
-  display: none;
-}
-
-.adventure-time-bar {
-  width: clamp(64px, 11vw, 150px);
-  height: clamp(5px, 0.6vw, 7px);
+  background: #fffaf0;
+  box-shadow: inset 0 2px 3px #3d304529;
   overflow: hidden;
-  border-radius: 999px;
-  background: rgb(35 57 93 / 18%);
 }
 
-.adventure-time-played {
+.adventure-groove.act {
+  flex: 2;
+}
+
+.adventure-groove > span {
+  display: block;
+  width: 100%;
   height: 100%;
-  border-radius: inherit;
-  background: #e8742c;
-  transform: scaleX(0);
-  transform-origin: left;
+  /* Nothing for the child to do: the grey stripes of a pause. */
+  background: repeating-linear-gradient(135deg, #b4bcc8 0 3px, #dde2ea 3px 6px);
+  /* Grows by scaling, never by its height, which would lay the strip out again in every frame. */
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+/* The child moves along: warm orange with a soft shine, so a moving part stands out from every pause at a glance. */
+.adventure-groove.act > span {
+  background: linear-gradient(90deg, #ffffff73 0 30%, #fff0 55%), #f07b2a;
+}
+
+/* The part playing now stands a little wider with a golden ring, still – never pulsing; only its fill is a layer of
+   its own, since only it changes while the story plays. */
+.adventure-groove.now {
+  width: clamp(14px, 2.8vmin, 20px);
+  border-width: 2px;
+  box-shadow:
+    inset 0 2px 3px #3d304529,
+    0 0 0 3px #ffc61a,
+    0 2px 6px 2px #2a1e5c40;
+}
+
+.adventure-groove.now > span {
   will-change: transform;
 }
 
-.adventure-time-left {
-  min-width: 3.4em;
-}
-
-/* For grown-ups: back, pause and forward, small and out of the way. */
-.adventure-controls {
-  position: absolute;
-  top: var(--adv-controls-top);
-  left: max(14px, env(safe-area-inset-left));
-  z-index: 1;
-  display: flex;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 80%);
-}
-
-.adventure-controls button {
+/* Pause (or go on): a round paper disc with drawn signs in the game's ink, no emoji. */
+.adventure-button {
+  flex: none;
   display: grid;
   place-items: center;
-  width: var(--adv-button);
-  height: var(--adv-button);
+  width: clamp(38px, 7vmin, 52px);
+  height: clamp(38px, 7vmin, 52px);
   padding: 0;
-  border: none;
+  border: 2px solid var(--ink);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
-  color: #23395d;
-  font-size: clamp(15px, 2vw, 22px);
+  background: radial-gradient(circle at 38% 30%, #fff 45%, #f1e8d4);
+  box-shadow:
+    inset 0 -3px 0 #3d30451f,
+    0 2px 3px #2a1e5c33;
+  color: var(--ink);
   cursor: pointer;
 }
 
+.adventure-button:active {
+  translate: 0 1px;
+  box-shadow:
+    inset 0 -1px 0 #3d30451f,
+    0 1px 2px #2a1e5c33;
+}
+
+.adventure-button-icon {
+  display: block;
+  width: 64%;
+  height: 64%;
+}
+
+/* The time still to come, beside pause. Its width never follows its digits – the strip is as wide as its last row, and
+   the font has no digits of one width –: its box is always as wide as the widest time, three zeros and a colon. */
+.adventure-time {
+  flex: none;
+  box-sizing: content-box;
+  width: calc(3ch + 0.25em);
+  white-space: nowrap;
+  padding: 0.1em 0.3em;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 -2px 0 #3d30451a;
+  text-align: center;
+  color: var(--ink);
+  font-size: clamp(0.8rem, 2.8vmin, 1.2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+/* Pause: the story stands still under a veil with a big sign, a tap anywhere goes on; the strip stays over it. */
 .adventure-paused {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-content: center;
-  border: none;
-  background: rgb(10 30 60 / 35%);
-  color: #fff;
-  font-size: clamp(64px, 12vw, 128px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1vmin;
+  border: 0;
+  background: #ffffffb0;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(2.4rem, 10vmin, 5rem);
+  font-weight: 700;
   cursor: pointer;
+  animation: pop-in 0.3s ease-out;
+}
+
+.adventure-paused-icon {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.adventure-paused-icon .adventure-button-icon {
+  width: 60%;
+  height: 60%;
+}
+
+.adventure-paused small {
+  font-size: 0.35em;
+  font-weight: 500;
 }
 
 .adventure-failed {

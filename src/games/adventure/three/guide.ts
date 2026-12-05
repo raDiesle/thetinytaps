@@ -167,6 +167,8 @@ export function hipsHeight(p: Pose) {
 
 /** The fox is built in the units below and shown this much bigger; the story scales what it measured on the fox with it. */
 export const GUIDE_SIZE = 1.15;
+/** How far a leg reaches out from its middle line (`Guide.legLine`) at most, in fox units: the thigh at the hip. */
+export const LEG_THICKNESS = 0.075;
 /** How solid the body and head stay where they hide an arm or a leg. */
 const SEE_THROUGH = 0.4;
 
@@ -384,11 +386,9 @@ export class Guide {
   private readonly armR: Arm;
   private readonly legL: Leg;
   private readonly legR: Leg;
-  /** The hands, e.g. to hold a paddle or a rope. */
+  /** The hands, e.g. to hold a rope or a crank bar. */
   readonly handL = new THREE.Group();
   readonly handR = new THREE.Group();
-  /** On top of the thighs while sitting, e.g. for a paddle lying across them; x to the fox's left. */
-  readonly lap = new THREE.Group();
   private talking = false;
   private readonly contour: Contour;
   /** How much moving body parts glow (0..1); the story turns it up during a movement. */
@@ -717,9 +717,6 @@ export class Guide {
     };
     this.legL = makeLeg(1);
     this.legR = makeLeg(-1);
-    // Over the thighs halfway to the knees, as they lie when sitting (thighs forward).
-    this.lap.position.set(0, 0.075, 0.19);
-    this.hips.add(this.lap);
 
     // What does not move against its joint is one mesh per material: a third fewer objects to draw and
     // outline in every frame. Joints, fingers, toes, eyes, ears and the moving face stay apart.
@@ -1005,6 +1002,17 @@ export class Guide {
     const elbow = (hand === "L" ? this.armL : this.armR).elbow;
     elbow.updateWorldMatrix(true, false);
     return out.copy(elbow.matrixWorld);
+  }
+
+  /**
+   * The middle line of a leg right now, in world space: hip, knee, ankle and the sole under the ball of the foot, e.g.
+   * to tell that what rolls between the feet stays clear of the legs (treasureIsland.test.ts). The leg is at most
+   * `LEG_THICKNESS` (fox units) from this line.
+   */
+  legLine(side: "L" | "R") {
+    const leg = side === "L" ? this.legL : this.legR;
+    leg.foot.updateWorldMatrix(true, false);
+    return [leg.hip, leg.knee, leg.foot].map((g) => g.getWorldPosition(new THREE.Vector3())).concat(leg.foot.localToWorld(new THREE.Vector3(0, -0.04, 0.05)));
   }
 
   /** Where a paw would hold a bar right now, in world space. */

@@ -36,7 +36,7 @@ export const LINES: StepLines[] = [
   {
     icon: "🛶",
     situation: "Ole schwimmt los – zur Schatzinsel!",
-    instruction: "Schau: das Paddel rechts ins Wasser – und links.",
+    instruction: "Schau: Hand nach vorn – und platsch ins Wasser! Rechts, und links.",
     turn: "Paddel mit!",
     again: "Paddeln, paddeln – die Insel kommt näher!",
     praise: "Geschafft! Ole ist am Strand.",

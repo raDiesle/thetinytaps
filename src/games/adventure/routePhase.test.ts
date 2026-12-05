@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test";
 import { heavyTest } from "@/heavyTest";
-import { routePhase } from "./routeGrid";
+import { routeBounds, routePhase } from "./routeGrid";
 import { TREASURE_ISLAND } from "./stories/treasureIsland";
 import { storyFrame, storyTimes } from "./three/player";
 
@@ -24,5 +24,21 @@ describe("the route through a whole story", () => {
     const seen: number[] = [];
     for (let t = 0; t <= total; t += 0.1) if (seen.at(-1) !== at(t)) seen.push(at(t));
     expect(seen).toEqual(Array.from({ length: 2 * starts.length + 1 }, (_, i) => i));
+  });
+
+  heavyTest("each part's groove fills exactly while that part plays", () => {
+    for (const story of [TREASURE_ISLAND, ...Object.values(TREASURE_ISLAND.versions ?? {})]) {
+      const { starts, total } = storyTimes(story);
+      const bounds = routeBounds(story);
+      expect(bounds.length).toBe(2 * starts.length + 1);
+      for (let t = 0; t < total; t += 0.25) {
+        const part = routePhase(storyFrame(story, starts, t, t - 0.01, 0.01));
+        if (part === 2 * starts.length) expect(t).toBeGreaterThanOrEqual(bounds.at(-1)! - 1e-9);
+        else {
+          expect(t).toBeGreaterThanOrEqual(bounds[part] - 1e-9);
+          expect(t).toBeLessThan(bounds[part + 1] + 1e-9);
+        }
+      }
+    }
   });
 });

@@ -15,6 +15,13 @@ Fehler in späteren Leveln nicht wieder passiert.
   dreht sich höchstens mit kleinen Schritten auf ihm um.
   Steht die Figur dadurch höher, muss alles, was sie erreichen soll (Kurbel, Äpfel, Spinnweben,
   Schloss), mit hoch, und alles, was über sie hinweg soll (Baumstamm, Kisten), höher hängen.
+- **Jede Bewegung ist für ein Kleinkind leicht nachzumachen** (Rückmeldung Dezember 2026: Rudern mit dem
+  Doppelpaddel, beide Arme im Bogen über Kreuz, war zu schwer zum Mitmachen): ein Arm nach dem anderen,
+  in einer geraden Linie und in einer Richtung (Schatzinsel: die Pfote nach vorn, dann in einem Zug nach
+  unten ins Wasser neben Ole, rechts, dann links), nie beide Arme in verschiedenen Bahnen zugleich,
+  keine Kreise oder Achten in der Luft und kein Werkzeug, dessen Griff das Kind im Zimmer erst
+  verstehen müsste. Lässt sich eine Bewegung nicht so einfach sagen („Hand nach vorn – und platsch!“),
+  ist sie zu schwer.
 - **Nichts verlangen, wofür das Kind im Zimmer kein Gegenüber hat**: kein Drücken gegen eine Tür
   (stattdessen Spinnweben wegwedeln), kein Balancieren auf Schienen, kein schnelles Drehen.
 - **Nur zeigen, was zur Bewegung gehört.** Teile, die nicht Teil der Bewegung sind, sollen nicht
@@ -60,7 +67,11 @@ Fehler in späteren Leveln nicht wieder passiert.
   rechnen, nicht von Hand (`CYCLES` in der Geschichte, ein Test prüft die ganzen Runden).
 - **Was auf den Fuchs zukommt, kommt nah und klein**: Kokosnüsse rollen genau durch die Stelle, an der
   der Fuchs eben noch stand, und sind deutlich kleiner als er; der Schritt zur Seite ist groß. Man
-  sieht, woher sie kommen (Affen werfen sie vom Baum).
+  sieht, woher sie kommen (Affen werfen sie vom Baum). **Rollt es aber zwischen den Beinen hindurch**,
+  ist es so groß, wie die Lücke zwischen den gespreizten Beinen erlaubt (Rückmeldung Dezember 2026: die
+  Kokosnuss durch die Mitte war zu klein, man sah sie kaum): an den Beinen gemessen, nicht geschätzt,
+  mit etwas Luft zu Knie und Fuß, damit keine Nuss durch ein Bein rollt (`ROLL_MIDDLE_RADIUS`, ein Test
+  misst den Abstand zu den Beinen).
 - **Eine Station hat Abwandlungen statt immer gleich**: erst von rechts (Schritt zur Seite), dann von
   links (linkes Bein hoch, die Nuss rollt darunter durch), dann durch die Mitte (Beine breit).
 - **Was ankommt, kommt nur, solange der Fuchs zieht**: Am Seil zieht er Hand über Hand, ruckweise,
@@ -161,7 +172,7 @@ Fehler in späteren Leveln nicht wieder passiert.
   der Kurbel, am Paddel und am Schlüssel drückten die Arme in die Brust) – ein Arm, der vor dem Körper
   hinübergreift, bekommt eine Ellbogenrichtung (`guide.hold(…, elbow)`: nach vorn oder nach außen),
   sonst knickt er nach hinten durch Brust und Hals. Ändert die Richtung eine Bewegung, die schon frei
-  ist (Paddeln, Auswerfen), lenkt sie nur beim Aufheben und Ablegen (`elbowWeight`). Wo ein Arm hinter dem Körper ist, scheint er durch; er geht aber nie in den Körper hinein.
+  ist (Auswerfen), lenkt sie nur beim Aufheben und Ablegen (`elbowWeight`). Wo ein Arm hinter dem Körper ist, scheint er durch; er geht aber nie in den Körper hinein.
   Das Ding in der Hand legt fest, wo die Pfoten sind, nicht umgekehrt, und der Clip nimmt die Winkel an,
   in die der Griff die Arme bringt, damit die Kinderfigur dasselbe zeigt.
 - **Wer weggescheucht wird, ist im Bild**: Viele und groß (die Vögel dreimal so groß wie gebaut, zwei
@@ -187,7 +198,10 @@ Fehler in späteren Leveln nicht wieder passiert.
   (auch auf dem Handy, 844×390): Was vor dem Fuchs gemalt wird, sieht sie von hinten und oben tiefer
   liegen, als es ist. `arc.test.ts` misst die Spitze am Gerüst.
 - **Kommt etwas auf den Fuchs zu** (rollende Kokosnüsse, Sterne), steht die Kamera genau mittig hinter ihm
-  und etwas tiefer, damit man sieht, wie es heranrollt. Weicht er aus, dann schnell und weit genug zur
+  und etwas tiefer, damit man sieht, wie es heranrollt. **Geht es zwischen den Beinen durch**, kommt sie
+  näher und tief, etwa auf Kniehöhe, und schaut etwas nach oben durch die Beine (Rückmeldung Dezember
+  2026: von weiter oben ging die Kokosnuss in der Mitte zwischen den Beinen unter); so füllen Beine und
+  Nuss das Bild und man sieht sie unter dem Fuchs hindurchrollen. Weicht er aus, dann schnell und weit genug zur
   Seite, dass das, was kommt, frei neben ihm vorbeizieht und man es sieht (Wolkenreise: Wolle springt
   zur Seite, die Kamera geht nur halb mit, der Stern fliegt durch die Mitte des Bildes).
 - **Duckt sich der Fuchs unter etwas** (Flugzeuge), steht die Kamera weiter weg, tiefer und schaut
@@ -232,9 +246,9 @@ Fehler in späteren Leveln nicht wieder passiert.
   neue Ding in Tapsis Pfoten kommt in `held()` der Geschichte. **Aufheben und Ablegen gehen um den
   Körper herum**: erst zur Seite neben den Körper, dann nach vorn in die Pfoten; die zweite Pfote greift
   erst zu, wenn das Ding vor der Brust ist, und lässt beim Ablegen zuerst los. Dreht sich etwas Langes
-  dabei (das Paddel aufs Ufer), dreht es sich erst weit draußen und so herum, dass das nahe Ende vom
+  dabei (früher das Paddel aufs Ufer), dreht es sich erst weit draußen und so herum, dass das nahe Ende vom
   Körper weg schwingt. Und ein Clip spielt nicht ins Lob weiter, während schon abgelegt wird: Ein
-  zweites Ausholen beim Ablegen schlug die Angel in den Körper. Was auf dem Panzer abgelegt ist (die Angel beim Paddeln, das Paddel davor),
+  zweites Ausholen beim Ablegen schlug die Angel in den Körper. Was auf dem Panzer abgelegt ist (die Angel beim Paddeln),
   liegt oben auf und folgt seiner Wölbung, statt hineinzustecken, und liegt dort, wo es keiner Kamera
   im Weg steht: Ein aufrecht im Wasser stehendes Paddel versperrte die Sicht auf den Schwimmer.
 - Der Schwanz ist klein und verdeckt keine Beine.
@@ -246,8 +260,9 @@ Fehler in späteren Leveln nicht wieder passiert.
 - **Aufstehen und Hinsetzen wie ein Kind**: über die Hocke mit den Füßen unter der Hüfte, Knie
   angezogen, Oberkörper vorgebeugt über die Füße, dann hochdrücken. Nicht steif aus dem Sitzen
   hochklappen.
-- **Auf dem Handy gehört das Bild dem Fuchs**: Die Wegleiste unten ist klein und auf schmalen oder
-  niedrigen Bildschirmen ganz weg; Springen geht weiter über ⏮ ⏭ oben.
+- **Auf dem Handy gehört das Bild dem Fuchs**: Die Leiste für Erwachsene ist ein schmaler Papierstreifen
+  am linken Rand wie bei „Zähne putzen“ (Stationen als Rillen, Pause, Restzeit), auf jedem Bildschirm
+  gleich; was die Station zeigt, steht rechts davon frei – nichts Wichtiges ganz links unter den Streifen legen.
 - **Neigen geht mit dem Kopf**: Beim Ausweichen zur Seite (Nüsse von oben) neigt sich der Kopf
   deutlich mit, nicht nur der Körper.
 - **Hinter durchsichtigen Dingen sieht man durch** (Spinnweben): keine weiße oder helle Fläche

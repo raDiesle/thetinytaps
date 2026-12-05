@@ -28,14 +28,15 @@ export const SEQUENCES: Sequence[] = [
         seconds: 4.5,
         energy: "calm",
         situation: "Tapsi setzt sich auf Oles Panzer, das Kind gleich mit; sobald beide sitzen, geht es weiter.",
-        transition: "Tapsi nimmt das Paddel: „Ole schwimmt los!“",
+        transition: "Tapsi ist bereit: „Ole schwimmt los!“",
       },
       {
-        movement: "canoe_paddle",
+        movement: "hand_paddle",
         seconds: 19.5,
         energy: "medium",
-        situation: "Im Sitzen paddeln, Ole schwimmt mit, mit jedem Schlag spritzt das Wasser, die Insel kommt näher.",
-        transition: "Ole krabbelt auf den Sand, Tapsi legt das Paddel ab.",
+        situation:
+          "Im Sitzen mit den Pfoten paddeln, eine nach der anderen nach vorn und runter ins Wasser neben Ole; bei jedem Platsch schwimmt Ole ein Stück voran, die Insel kommt näher.",
+        transition: "Ole krabbelt auf den Sand.",
       },
       {
         movement: "stand_up",

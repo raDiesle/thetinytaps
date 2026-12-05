@@ -29,7 +29,7 @@ export const TRANSLATION: StoryTranslation = {
     // 🛶
     {
       situation: "Ole nuota verso l'Isola del Tesoro!",
-      instruction: "Guarda: la pagaia nell'acqua a destra, e a sinistra.",
+      instruction: "Guarda: la mano avanti, e splash nell'acqua! A destra, e a sinistra.",
       turn: "Rema con me!",
       again: "Rema, rema, l'isola è più vicina!",
       praise: "Ce l'abbiamo fatta! Ole è sulla spiaggia.",

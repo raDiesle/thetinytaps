@@ -14,15 +14,15 @@ und wie die Welt antwortet.
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `types.ts`                  | Datenmodell (Bewegung, Welt, Szenario, Ablauf)                                                                                                  |
 | `categories.ts`             | **Ergebnis A**: 15 Kategorien, jeweils mit dem, was _nicht_ dazugehört                                                                          |
-| `movements/*.ts`            | **Ergebnis B**: 106 Bewegungen, eine Datei pro Kategorie; `movement(id)` findet eine                                                            |
+| `movements/*.ts`            | **Ergebnis B**: 107 Bewegungen, eine Datei pro Kategorie; `movement(id)` findet eine                                                            |
 | `worlds.ts`, `scenarios.ts` | **Ergebnis C**: 18 Welten, jede mit 7–9 Momenten; jede Bewegung kommt in mindestens einer Welt vor                                              |
 | `sequences.ts`              | **Ergebnis D**: 5 Abläufe mit 9–22 Bewegungen und Sekunden, 153–359 s lang                                                                      |
-| `situations.ts`             | **Ergebnis F**: Situationskatalog, je 6 typische Situationen für jede der 76 Körperbewegungen; `situationsFor(id)` findet sie für eine Bewegung |
+| `situations.ts`             | **Ergebnis F**: Situationskatalog, je 6 typische Situationen für jede der 78 Körperbewegungen; `situationsFor(id)` findet sie für eine Bewegung |
 | diese Datei                 | **Ergebnis E**: Qualitätskontrolle                                                                                                              |
 
 Die IDs (`wave_hello`, `canoe_paddle` …) bleiben fest. Umbenennen heißt: neue ID, die alte
 bleibt bis zum Aufräumen. Jede Bewegung nennt einen `motion`-Clip; die Clips für den Fuchs
-stehen in `../three/clips/` (77 Clips, keiner fehlt): eine Datei je Körperteil (`arms.ts`, `legs.ts`,
+stehen in `../three/clips/` (79 Clips, keiner fehlt): eine Datei je Körperteil (`arms.ts`, `legs.ts`,
 `body.ts`, `whole.ts`), Bausteine und Takte in `motion.ts`.
 
 ## Neue Bewegung
@@ -50,16 +50,16 @@ Bewegungen mit diesem Clip (`push_forward` passt zu Zaubertür, Schneeball und G
 - **Welten** (`worlds`): Wo die Idee hinpasst. Bauen sich daraus neue Szenarien oder
   Abläufe, steht der Moment danach in `scenarios.ts` bzw. `sequences.ts`.
 
-Stand: 76 Clips (alle außer `idle`), 456 Situationen, davon 200 aus dem Alltag, jeder Clip mit
+Stand: 78 Clips (alle außer `idle`), 466 Situationen, davon 204 aus dem Alltag, jeder Clip mit
 mindestens zwei. Am wenigsten Ideen haben Baustelle (5) und Eisenbahn (6). Keine Idee
 verlangt mehr, als die Bewegung schon erlaubt: Es gibt kein schnelles Drehen und kein Drücken
 gegen echte Möbel, und auf Schienen balanciert niemand.
 
 ## Ergebnis E: Qualitätskontrolle
 
-Stand: 106 Bewegungen, keine doppelte ID, kein doppelter Name. Jedes Szenario und jeder Ablauf
+Stand: 107 Bewegungen, keine doppelte ID, kein doppelter Name. Jedes Szenario und jeder Ablauf
 verweist nur auf vorhandene Bewegungen, und jede Bewegung hat eine Sitz-Variante
-(`adaptations.seated`). 84 Bewegungen sind „leicht“, 21 „mittel“, keine ist „schwer“.
+(`adaptations.seated`). 86 Bewegungen sind „leicht“, 21 „mittel“, keine ist „schwer“.
 
 ### Bewegungen, die sich sehr ähnlich sind
 
@@ -150,7 +150,7 @@ noch ein ruhiger Abschied dazukommen.
   Tapsi macht alles auf der Stelle (siehe `../LEVEL-REGELN.md`).
 - **Jede Bewegung hat ein Gegenüber.** Tapsi steht auf Ole und wirft die Angel aus (bei jedem Wurf springt ein
   Fisch über den Schwimmer), setzt sich, winkt Kiki zu (Kiki fliegt am Anfang heran und am
-  Ende davon), paddelt auf Ole sitzend, stampft Skorpione platt, hüpft auf Ole über die Brücke und stößt
+  Ende davon), paddelt auf Ole sitzend mit den Pfoten (rechts, links, jeder Platsch schiebt Ole an), stampft Skorpione platt, hüpft auf Ole über die Brücke und stößt
   mit dem Kopf an schwebende Sternkisten (von der Seite gefilmt wie ein Jump-and-Run), duckt sich unter dem
   schaukelnden Baumstamm, schlägt abwechselnd auf zwei hängende Trommeln (jeder Schlag scheucht einen Vogel vom Weg),
   kurbelt das Holztor hoch (beide Pfoten am Griff), macht den
@@ -165,7 +165,7 @@ noch ein ruhiger Abschied dazukommen.
   zwar über die Brücke, das Kind aber auf der Stelle (`stone_jump`, leichter: auf die Zehenspitzen
   und den Kopf hochstrecken). Sonst gibt es nur kleine Schritte zur Seite und zurück.
 - **Clips nur teilweise angeschaut.** Im Browser geprüft sind die Clips der Schatzinsel
-  (`cast`, `wave`, `paddle`, `stomp`, `jump`, `duck`, `drum`, `crank`, `step_side`, `lean_side`,
+  (`cast`, `wave`, `hand_paddle`, `stomp`, `jump`, `duck`, `drum`, `crank`, `step_side`, `lean_side`,
   `reach_up`, `shapes`, `brush_away`, `pull_rope`, `turn_key`, `cheer`, `push_up`). Die übrigen sind
   programmiert und typgeprüft, aber noch nicht angesehen.
 - **Zeiten sind geschätzt.** Die Sekunden der Abläufe sind nicht mit Kindern gemessen. Wird

@@ -108,6 +108,7 @@ export type MotionClipId =
   | "arms_wide"
   | "flap"
   | "paddle"
+  | "hand_paddle"
   | "row"
   | "swim"
   | "steer"

@@ -53,8 +53,8 @@ export function storyOverlaps(story: Story) {
     for (const hand of ["L", "R"] as const) {
       note(`paw ${hand}`, inside(guide.gripPoint(hand, point)), t, f.step);
       // The arm along its middle line, from below the shoulder through the elbow to the wrist, against the whole body:
-      // an arm reaching across in front of the chest (the crank, the key, picking up or laying down the rod and the
-      // paddle) went into the torso with the usual bend of its elbow, though its paw stayed clear.
+      // an arm reaching across in front of the chest (the crank, the key, picking up or laying down the rod) went into
+      // the torso with the usual bend of its elbow, though its paw stayed clear.
       const shoulder = guide.bodyPoint(a.set(SHOULDER.x * (hand === "L" ? 1 : -1), SHOULDER.y, 0), a);
       const forearm = guide.forearm(hand, new THREE.Matrix4());
       const elbow = new THREE.Vector3().setFromMatrixPosition(forearm);

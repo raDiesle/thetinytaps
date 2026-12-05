@@ -31,9 +31,9 @@ export const TRANSLATION: StoryTranslation = {
     { name: "坐下", instruction: "跟我一起坐下——像这样！", praise: "出发啦！" },
     // 🛶
     {
-      name: "划桨",
+      name: "用手划水",
       situation: "奥乐游起来啦——游向宝藏岛！",
-      instruction: "看：桨在右边划水——再在左边。",
+      instruction: "看：手往前伸——扑通，拍进水里！右边，再左边。",
       turn: "跟我一起划！",
       again: "划呀划——小岛越来越近！",
       praise: "到啦！奥乐到沙滩上了。",

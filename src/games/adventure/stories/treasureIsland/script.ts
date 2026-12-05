@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import { SEQUENCES } from "../../library/sequences";
 import {
   BRUSH_PERIOD,
@@ -6,6 +5,7 @@ import {
   CRANK_PERIOD,
   DODGE_PERIOD,
   DRUM_PERIOD,
+  HAND_PADDLE_PERIOD,
   JUMP_PEAK,
   JUMP_PERIOD,
   KEY_PICKUP,
@@ -15,7 +15,7 @@ import {
   TOSS_AT,
   TOSS_PERIOD,
 } from "../../three/clips";
-import { BEACH_Z, JUMP_FROM, JUMP_TO, clamp01, smooth, v3 } from "./layout";
+import { JUMP_FROM, JUMP_TO, clamp01, smooth } from "./layout";
 
 // The steps of the story and when they happen: the step indices, travel and demo
 // times, and the periods the world is timed to. Used by world.ts and build() in index.ts.
@@ -48,8 +48,6 @@ export const S = {
   bye: 21,
 } as const;
 
-/** Seconds of one paddle stroke cycle, as in the paddle clip. */
-export const PADDLE_PERIOD = 2.8;
 /** The stomp clip: a foot comes down every half period, the left one first. */
 export const STOMP_PERIOD = 1.6;
 export const LEAN_PERIOD = 3.4;
@@ -59,9 +57,8 @@ export const SWING_PERIOD = 6;
 
 /**
  * Seconds of travel before each step: walking or paddling there, or the camera coming in. Kiki flies in
- * for the hello while the camera comes round to Tapsi's front; before the paddling Tapsi takes the paddle;
- * before the coins the lid opens, Ole turns round, the crabs carry the chest up the beach behind Ole and Tapsi
- * turns round to it on Ole's back (`CARRY`, `HOP_FROM`); before the hooray Tapsi turns round to us.
+ * for the hello while the camera comes round to Tapsi's front; before the coins the lid opens, Ole turns round,
+ * the crabs carry the chest up the beach behind Ole and Tapsi turns round to it on Ole's back (`CARRY`, `HOP_FROM`); before the hooray Tapsi turns round to us.
  */
 export const TRAVEL = [4, 3, 1.2, 3, 1, 2, 2.5, 3, 3, 3, 4, 2, 2, 3, 3, 3.5, 2, 6, 2.5, 7.5, 1.5, 1.5];
 /**
@@ -73,7 +70,7 @@ export const DEMO = [
   2.5,
   CAST_PERIOD,
   0,
-  PADDLE_PERIOD,
+  HAND_PADDLE_PERIOD,
   0,
   STOMP_PERIOD,
   2 * JUMP_PERIOD,
@@ -102,7 +99,7 @@ export const CYCLES: ({ seconds: number; from: number } | null)[] = [
   null,
   { seconds: CAST_PERIOD, from: 0 },
   null,
-  { seconds: PADDLE_PERIOD, from: 0 },
+  { seconds: HAND_PADDLE_PERIOD, from: 0 },
   null,
   { seconds: STOMP_PERIOD, from: 0 },
   // A star box over every jump.
@@ -164,13 +161,3 @@ export const CARRY = { up: 1.6, lift: 2.1, off: 2.6, down: 5.4, set: 5.8, gone: 
 /** In the coins step (seconds into it): Tapsi steps to the edge of Ole's back and turns round to the chest behind Ole, and stands. */
 export const HOP_FROM = 5.9;
 export const HOP_LAND = 6.7;
-
-/** How much more the paddle tips than the line between the hands. */
-export const PADDLE_TILT = 1.3;
-/** How far from its middle each paw holds the paddle while it lies on the lap (m). */
-export const PADDLE_GRIP = 0.22;
-/** The paddle lying across Tapsi's lap: its shaft (y) along x, the blades flat (z up); and along z, on Ole's back or on the sand. */
-export const ACROSS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(0, 0, 1), v3(1, 0, 0), v3(0, 1, 0)));
-export const ON_SAND = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(-1, 0, 0), v3(0, 0, 1), v3(0, 1, 0)));
-/** Where Tapsi lets the paddle fall onto the beach, beside Ole on the right. */
-export const PADDLE_DROP = v3(1.35, 0, BEACH_Z + 0.3);

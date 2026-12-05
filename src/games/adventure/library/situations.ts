@@ -564,6 +564,14 @@ export const SITUATIONS: Record<Exclude<MotionClipId, "idle">, SituationIdea[]> 
     { situation: "In der Höhle liegt ein stiller See.", reaction: "Kristalle spiegeln sich im Wasser.", worlds: ["crystal_cave"] },
     { situation: "Ein Wolkenboot liegt bereit.", reaction: "Es schwebt durch Regenbogenfarben.", worlds: ["cloud_world"] },
   ],
+  hand_paddle: [
+    { situation: "In der Badewanne schwimmt das Quietscheentchen weg.", reaction: "Die Wellen schieben es zurück.", everyday: true },
+    { situation: "Auf der Luftmatratze im Planschbecken.", reaction: "Sie dreht sich langsam zum Rand.", everyday: true },
+    { situation: "Auf Oles Panzer, drüben liegt die Insel.", reaction: "Ole schwimmt los, die Insel kommt näher.", worlds: ["pirate_island"] },
+    { situation: "Auf einem großen Seerosenblatt im Teich.", reaction: "Ein Frosch hüpft mit hinüber.", worlds: ["garden"] },
+    { situation: "Auf einem Brett zwischen Korallen.", reaction: "Bunte Fische schwimmen neben uns her.", worlds: ["underwater"] },
+    { situation: "In einer Wolke wie in einem Boot.", reaction: "Sie schwebt sanft über die Stadt.", worlds: ["cloud_world"] },
+  ],
   row: [
     { situation: "Im Park liegt ein Ruderboot am See.", reaction: "Es gleitet los, Enten folgen.", everyday: true },
     { situation: "„Ruderboot“ mit Mama: gegenüber sitzen, Hände halten.", reaction: "Hin und her wie auf Wellen.", everyday: true },

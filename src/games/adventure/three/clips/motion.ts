@@ -324,6 +324,13 @@ export const DRUM_HIT = 0.4;
  */
 export const DODGE_PERIOD = 3;
 export const DODGE_PASS = 1.4;
+/**
+ * Seconds of one go of hand_paddle: the right paw reaches forwards and strokes down into the water beside the body in
+ * the first half, the left paw in the second.
+ */
+export const HAND_PADDLE_PERIOD = 2.8;
+/** Seconds into each half of hand_paddle when the stroking paw comes down into the water. */
+export const HAND_PADDLE_DIP = 0.95;
 /** Seconds of one pull of each paw on the rope, hand over hand: the left paw pulls in the first half, the right in the second. */
 export const PULL_PERIOD = 1.8;
 /** How far out the left paw is on the rope `t` s into pull_rope: 0 at the body, 1 reached out; the right paw is at 1 minus this. */

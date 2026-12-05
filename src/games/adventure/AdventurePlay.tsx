@@ -1,17 +1,21 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
+import { ControlIcon } from "@/components/ControlIcon";
 import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import type { TargetLanguage, TargetLanguageId } from "@/content/targetLanguages";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import type { CommonSettings } from "@/lib/common";
+import { useDevice } from "@/lib/device";
 import { useAppLanguage, useT } from "@/lib/language";
 import { afterPageMotion } from "@/lib/pageMotion";
 import { playChime, playDing, playDrum, playKnock, playPop, playRecorded, playRumble, playTwinkle, playWhoosh, softly } from "@/lib/sfx";
 import { loadRealSounds, playMeow, playSplash, playTweet } from "@/lib/realSounds";
+import { noPointerClick } from "@/lib/press";
+import { GO_ON, PAUSE, SPACE_OR_TAP_TO_GO_ON, TAP_TO_GO_ON } from "@/lib/sharedTexts";
 import { spaced } from "@/lib/spacing";
 import { screenTap } from "@/lib/tapGuard";
 import { useWakeLock } from "@/lib/wakeLock";
 import { clock } from "./clock";
-import { phaseState, routeGrid, routePhase } from "./routeGrid";
+import { partPlayed, phaseState, routeBounds, routeGrid, routePhase } from "./routeGrid";
 import { movement } from "./library/movements";
 import { type Cue, firstLanguage, type Story, type StoryFrame, storyTitle } from "./stories/story";
 import { Music } from "./three/music";
@@ -79,9 +83,10 @@ function stepScene(story: Story, i: number, language: TargetLanguageId) {
  * A 3D movement story: the fox Tapsi shows each movement and the child does
  * it along in front of the screen; the world answers on its own time. Nobody
  * has to tap, and nothing has to be read – Tapsi says everything. A tap anywhere
- * on the picture pauses (and a tap on the big ▶ goes on); grown-ups also pause and
- * jump between steps with the buttons in the corner, by tapping a step on the
- * route, or with the keys (arrows jump, Space pauses).
+ * on the picture pauses (and a tap on the pause screen goes on); grown-ups also
+ * pause with the paper disc under the route and jump to a step by tapping or
+ * sliding along the route on the strip at the left edge, or with the keys (arrows
+ * jump, Space pauses) – the same strip as Zähne putzen's.
  */
 export function AdventurePlay({
   story,
@@ -102,7 +107,6 @@ export function AdventurePlay({
   const playerRef = useRef<StoryPlayer | null>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const outlineRef = useRef<HTMLDivElement>(null);
-  const playedRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLSpanElement>(null);
   const [step, setStep] = useState(0);
   // The story's step on screen, from 1, in the address (stepAddress.ts).
@@ -117,6 +121,7 @@ export function AdventurePlay({
   const musicRef = useRef<Music | null>(null);
   const t = useT();
   const app = useAppLanguage();
+  const { touchOnly } = useDevice();
   const steps = story.sequence.steps.length;
   // The route's columns follow its height: as many as keep each step big enough to read (`routeGrid`).
   const routeRef = useRef<HTMLOListElement>(null);
@@ -146,19 +151,22 @@ export function AdventurePlay({
     const silhouette = new Silhouette();
     outlineRef.current?.append(silhouette.svg);
     let player: StoryPlayer;
-    // How far the story is, for grown-ups: written straight into the bar and the number, never through React, since it
-    // changes in every frame – the bar by a transform (no repaint), the number only when its second changes.
-    let shownPart = -1;
+    // How far the story is, for grown-ups: written straight into the route's grooves and the time, never through React,
+    // since it changes in every frame – each groove's fill by a transform, and only where its share changed (the one
+    // playing now, or all of them after a jump), the time only when its second changes.
+    const bounds = routeBounds(story);
+    const fills = [...(routeRef.current?.querySelectorAll<HTMLElement>(".adventure-groove > span") ?? [])];
+    const shownFill = fills.map(() => -1);
     let shownClock = "";
     let shownPhase = -1;
     const showTime = (time: number) => {
-      const total = player.duration;
-      const part = Math.round(Math.min(1, Math.max(0, time / total)) * 1000) / 1000;
-      if (part !== shownPart && playedRef.current) {
-        shownPart = part;
-        playedRef.current.style.transform = `scaleX(${part})`;
-      }
-      const left = `−${clock(total - time)}`;
+      fills.forEach((fill, part) => {
+        const played = Math.round(partPlayed(bounds, part, time) * 200) / 200;
+        if (played === shownFill[part]) return;
+        shownFill[part] = played;
+        fill.style.transform = `scaleY(${played})`;
+      });
+      const left = clock(player.duration - time);
       if (left !== shownClock && leftRef.current) {
         shownClock = left;
         leftRef.current.textContent = left;
@@ -264,6 +272,9 @@ export function AdventurePlay({
     to(player);
   };
 
+  /** The step a finger sliding along the route jumped to last. */
+  const slid = useRef<number | null>(null);
+
   const keys = useRef({ togglePause, jump });
   keys.current = { togglePause, jump };
   useEffect(() => {
@@ -303,15 +314,24 @@ export function AdventurePlay({
   }
 
   const scene = stepScene(story, step, app.id);
-  const back = t({ de: "Zurück", en: "Back", zh: "后退", hi: "पीछे", es: "Atrás", ar: "رجوع", ru: "Назад" });
-  const forward = t({ de: "Vor", en: "Forward", zh: "前进", hi: "आगे", es: "Adelante", ar: "تقدّم", ru: "Вперёд" });
-  const resume = t({ de: "Weiter", en: "Go on", zh: "继续", hi: "जारी रखें", es: "Seguir", ar: "متابعة", ru: "Дальше" });
-  const pause = t({ de: "Pause", en: "Pause", zh: "暂停", hi: "रुकें", es: "Pausa", ar: "إيقاف مؤقت", ru: "Пауза" });
-  const space = t({ de: "Leertaste", en: "Space", zh: "空格键", hi: "स्पेस", es: "Espacio", ar: "مسافة", ru: "Пробел" });
+
+  /** The step under a finger or mouse on the route, if any. */
+  const stepUnder = (e: PointerEvent) => {
+    const at = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-step]");
+    return at && routeRef.current?.contains(at) ? Number(at.dataset.step) : null;
+  };
+  // A press on a step jumps to its start, its pause, and sliding along the route jumps on from step to step, like
+  // Zähne putzen's bar; the step jumped to last is not jumped to again while the finger rests on it.
+  const slide = (e: PointerEvent, first: boolean) => {
+    const at = stepUnder(e);
+    if (at === null || (!first && at === slid.current)) return;
+    slid.current = at;
+    jump((p) => p.jump(at));
+  };
 
   return (
     <div className="adventure">
-      {/* A tap on the picture pauses (user request, November 2026); the ▶ over it goes on. */}
+      {/* A tap on the picture pauses (user request, November 2026); the pause screen over it goes on. */}
       <canvas
         ref={canvasRef}
         className="adventure-canvas"
@@ -321,54 +341,77 @@ export function AdventurePlay({
       />
       <div ref={flashRef} className="adventure-flash" aria-hidden />
       <div ref={outlineRef} className="adventure-outline" aria-hidden />
-      {/* The way through the story along the left edge, top to bottom: each step its pause over its number. */}
-      <ol
-        ref={routeRef}
-        className="adventure-route"
-        aria-label={storyTitle(story, app.id)}
-        style={{ "--cols": grid.cols, "--rows": grid.rows } as CSSProperties}
-      >
-        {story.sequence.steps.map((_, i) => {
-          const name = `${i + 1}. ${stepName(story, i, app.id)}`;
-          return (
-            <li key={i} aria-current={phase === 2 * i || phase === 2 * i + 1 ? "step" : undefined}>
-              <button type="button" title={name} aria-label={name} onClick={() => jump((p) => p.jump(i))}>
-                {/* Nothing to do: travelling there and Tapsi showing the movement – grey stripes and the pause sign. */}
-                <span className={`adventure-route-pause ${phaseState(2 * i, phase)}`} aria-hidden>
-                  <span className="adventure-route-pause-sign" />
-                </span>
-                {/* The child moves along: the step's number on colour. */}
-                <span className={`adventure-route-act ${phaseState(2 * i + 1, phase)}`} aria-hidden>
-                  {i + 1}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      {/* How far the story is: the bar filled as far as it has played, the time still to come beside it. For grown-ups, small. */}
-      <div className="adventure-time" hidden={ended} aria-hidden>
-        <div className="adventure-time-bar">
-          <div ref={playedRef} className="adventure-time-played" />
-        </div>
-        <span ref={leftRef} className="adventure-time-left" />
-      </div>
-      <div className="adventure-controls">
-        <button type="button" onClick={() => jump((p) => p.skip(-1))} aria-label={back} title={`${back} (←)`}>
-          ⏮
-        </button>
-        <button type="button" onClick={togglePause} aria-label={paused ? resume : pause} title={`${paused ? resume : pause} (${space})`}>
-          {paused ? "▶" : "⏸"}
-        </button>
-        <button type="button" onClick={() => jump((p) => p.skip(1))} aria-label={forward} title={`${forward} (→)`}>
-          ⏭
-        </button>
-      </div>
+      {/* Over the picture, under the strip, so a grown-up can still jump while paused – as in Zähne putzen. */}
       {paused && (
-        <button type="button" className="adventure-paused" onClick={togglePause} aria-label={resume}>
-          ▶
+        <button type="button" className="adventure-paused" onClick={togglePause}>
+          <span className="adventure-paused-icon" aria-hidden>
+            <ControlIcon kind="pause" className="adventure-button-icon" />
+          </span>
+          {t(PAUSE)}
+          <small>{t(touchOnly ? TAP_TO_GO_ON : SPACE_OR_TAP_TO_GO_ON)}</small>
         </button>
       )}
+      {/* The grown-ups' strip along the left edge, Zähne putzen's (user request, December 2026): the route on top, pause
+          and the time still to come side by side under it. Hidden at the end, where GameEnd takes the picture's foot. */}
+      <div className="adventure-controls" hidden={ended}>
+        {/* The way through the story, top to bottom: each step its number beside its two grooves, its pause over the
+            step itself, each filled as it plays. */}
+        <ol
+          ref={routeRef}
+          className="adventure-route"
+          aria-label={storyTitle(story, app.id)}
+          style={{ "--cols": grid.cols, "--rows": grid.rows } as CSSProperties}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            slide(e, true);
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) slide(e, false);
+          }}
+        >
+          {story.sequence.steps.map((_, i) => {
+            const name = `${i + 1}. ${stepName(story, i, app.id)}`;
+            const now = phase === 2 * i || phase === 2 * i + 1;
+            const state = phase > 2 * i + 1 ? "done" : now ? "now" : "next";
+            return (
+              <li key={i} data-step={i} aria-current={now ? "step" : undefined}>
+                <button type="button" className={state} title={name} aria-label={name} onClick={noPointerClick(() => jump((p) => p.jump(i)))}>
+                  <span className="adventure-route-number" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span className="adventure-route-lane" aria-hidden>
+                    {/* Nothing to do: travelling there and Tapsi showing the movement. */}
+                    <span className={`adventure-groove pause ${phaseState(2 * i, phase)}`}>
+                      <span />
+                    </span>
+                    {/* The child moves along. */}
+                    <span className={`adventure-groove act ${phaseState(2 * i + 1, phase)}`}>
+                      <span />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <button type="button" className="adventure-button adventure-pause" onClick={togglePause} aria-label={paused ? t(GO_ON) : t(PAUSE)}>
+          <ControlIcon kind={paused ? "play" : "pause"} className="adventure-button-icon" />
+        </button>
+        {/* The time still to come, the story's opening included; its box as wide as the widest time („0:00“). */}
+        <span
+          ref={leftRef}
+          className="adventure-time"
+          aria-label={t({
+            de: "Restzeit",
+            en: "Time left",
+            zh: "剩余时间",
+            hi: "बाकी समय",
+            es: "Tiempo restante",
+            ar: "الوقت المتبقي",
+            ru: "Осталось времени",
+          })}
+        />
+      </div>
       {ended && <GameEnd level={storyId} onAgain={again} next={next} />}
       <p className="adventure-sr-only">{scene}</p>
     </div>

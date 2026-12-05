@@ -939,6 +939,10 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   never only bass (a sine falling from 150 Hz) but has its body in the middle too, overtones and an attack (the drums
   of Die Schatzinsel were 20 dB under a bird's chirp on a phone and nobody heard them, user feedback, November 2026;
   `playDrum`). Judge a sound's loudness through a 500 Hz high-pass, not by its full-range level.
+  A synthesized hit sounds struck, like the thing itself (user feedback, December 2026: Die Schatzinsel's drums "sound
+  nothing like drums"): it starts at once, bends its pitch only in its first moment and rings with the thing's own
+  overtones – a drum skin's uneven modes (`SKIN_MODES`, `struck` in `src/lib/sfx/`) – never a tone gliding over its whole
+  length or a buzzing sawtooth, which sounded like a laser.
 - Sounds: `src/lib/sfx/` synthesizes everything (Web Audio), one file per topic (animals, vehicles, music, home; helpers in `core.ts`), all imported from `@/lib/sfx`; `playRecorded(name, fallback)`
   plays `src/lib/sounds/<name>.mp3` when there is one (CC0, source in its README). A new file replaces the sound at every
   `playRecorded(name, …)` in every game, so grep the name first and pick a new one unless all of them should change.
