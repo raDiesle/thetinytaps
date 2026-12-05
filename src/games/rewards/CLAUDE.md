@@ -34,7 +34,7 @@ Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu�
 component, the very sheet that will be used, changed right on it (WYSIWYG). From the top (user request, 1 December 2026): two boxes side
 by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the five kinds
 as big tabs on its top edge, and in the box under them the Zeitraum and the Tageszeiten with the other options of that
-chart, which belong together) and **„Stil“** (`.rw-box-style`: Farbschema, Rahmen, Belohnungsfeld and Hintergrund) –, then the edit bar with only ↶ ↷,
+chart, which belong together) and **„Stil“** (`.rw-box-style`: Farbschema, Rahmen and Hintergrund; the reward field's look is chosen on the field itself, see below) –, then the edit bar with only ↶ ↷,
 then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain; 4 December 2026: Sammeln and Erst – Dann are kinds of their
@@ -532,17 +532,24 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   or a lone ＋. An example picture is a made-up face, never a real child's photo (`EXAMPLE_PHOTO_QUEUE`).
 - **The reward's field is set apart from the cards it is earned by** (user request, 4 December 2026: „damit klar ist,
   dass das die Belohnung ist, und die anderen Felder das, was man dafür tun muss … mehrere Varianten … als Teil der
-  Rahmen-Stile“): „Stil“ → „Belohnungsfeld“, right after „Rahmen“, picks its look (`REWARD_FRAMES`, `Board.rewardFrame`,
-  `Plan.rewardFrame`, each with a small `PrizePic`): a gift (default) wrapped in the scheme's own reward colour (red on
+  Rahmen-Stile“): its look (`REWARD_FRAMES`, `Board.rewardFrame`, `Plan.rewardFrame`) is chosen on the field itself, by
+  the brush „Aussehen“ beside ⇄ „Belohnung ändern“ (`RewardActions`; on a plan's field top left with ⇄ top right, both
+  only signs where the field is narrow; on a board's low field over its ends, from the foot on the gift), which opens a
+  window of the looks (`RewardLookDialog`), each drawn WYSIWYG as the real field on a little piece of this sheet – its
+  colours, wrapping paper, reward and words, tall like a plan's or low like a board's (user request, 5 December 2026:
+  no longer a row of small pictures in „Stil“, never both): a gift (default) wrapped in the scheme's own reward colour (red on
   „Sonne“) with the scheme's motif on its paper, a lid, a ribbon crossing it and a bow, the reward's picture big on a
   white round in its middle and its words on a white tag below, so the room above and below the picture is the gift's
   and never empty (user request, 4 December 2026: the picture was small in a big empty field), a double gold frame with a star in each corner, a rosette behind the picture with its words on a band, sun
   rays behind it, or plainly like the cards. Its class is `prizeClass` on `.pl-goal` and `.rw-reward` (`.rw-prize-<id>`),
   its drawn parts still svgs in `RewardField.tsx` (`PrizeDeco`, `PrizeBack`) with classes `rw-pz-*` – never
   `rw-prize-…`, which the data classes take (a rosette's svg once got the box's rules). Grey on a grey print
-  (`--rw-gold`), nothing moves. A new look joins `REWARD_FRAMES` with seven names, its CSS and its `PrizePic`
-  (`rewards.test.ts`); look at it on a plan and on a board (where the low field's action hangs from its foot) and in the
-  print preview.
+  (`--rw-gold`), nothing moves. A new look joins `REWARD_FRAMES` with seven names and its CSS, and
+  shows in the window by itself (`rewards.test.ts`); look at it on a plan and on a board (where the low field's actions
+  hang from its foot), in its window and in the print preview. A drawn part keeps every shape with its line inside its
+  svg's viewBox (user feedback, 5 December 2026: the rosette's outer petals reached past `0 0 60 78` and were cut off at
+  the left, right and top; its viewBox is now `-2 -2 64 82`, checked in `rewards.test.ts`) – never count on the svg's
+  overflow.
 - **A colour scheme is a set of matched colours, never one colour for everything** (user request, 4 December 2026:
   „die Wahl eines Themes soll nicht konsequent die Farbe vorgeben … Farbschemas, die gut aufeinander abgestimmte Farben
   anbieten … auch Hintergrundfarben“): each of `THEMES` („Farbschema“ in „Stil“) gives the paper, the main colour and the

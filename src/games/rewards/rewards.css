@@ -3904,6 +3904,72 @@
   bottom: -14px;
 }
 
+/*
+ * The reward field's looks in their window (`RewardLookDialog`): each a small piece of the sheet in the chart's colours
+ * with the reward's field on it as it will stand there – tall like a plan's beside its cards, a low strip like a
+ * board's at its foot. A size container of its own, so the field's cq sizes are measured on this little sheet.
+ */
+.rw-look-picks {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+
+.rw-look-picks-board {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.rw-look-picks .rw-pick-emoji {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+}
+
+.rw-sheet.rw-look-sheet {
+  /* The sheet's letters, not the emoji font of the tile it lies in. */
+  font-family: var(--font-rounded);
+  aspect-ratio: 3 / 4;
+  height: auto;
+  padding: 16% 12% 10%;
+  border: none;
+  border-radius: 10px;
+}
+
+.rw-look-picks-board .rw-sheet.rw-look-sheet {
+  aspect-ratio: 2 / 1;
+  justify-content: center;
+  align-items: center;
+  padding: 8% 4% 4%;
+}
+
+.rw-look-sheet > .pl-goal {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* A board's field drawn bigger on its little sheet: what is a strip at the foot of a whole sheet fills this one. */
+.rw-look-sheet > .rw-reward {
+  gap: 5cqmin;
+  padding: 2cqmin 7cqmin;
+  border-width: max(2px, 1.6cqmin);
+  white-space: nowrap;
+}
+
+.rw-look-sheet > .rw-reward > .rw-reward-emoji {
+  font-size: 34cqmin;
+}
+
+.rw-look-sheet > .rw-reward > .rw-reward-label {
+  font-size: 15cqmin;
+  font-weight: 800;
+}
+
+.rw-look-sheet > .rw-reward > .rw-pz-bow {
+  width: 40cqmin;
+}
+
+.rw-look-sheet > .rw-reward > .rw-pz-star {
+  width: 13cqmin;
+}
+
 .rw-pz-knot {
   fill: color-mix(in srgb, var(--rw-ribbon) 75%, var(--rw-prize-ink));
   stroke: var(--rw-prize-ink, #222);
@@ -3969,12 +4035,13 @@
   background: none;
 }
 
+/* 2.4 % of the picture's width per unit of its viewBox (-2 -2 64 82), the round's middle (30, 30) over the picture's. */
 .rw-pz-badge {
   position: absolute;
-  top: -22%;
-  left: -22%;
+  top: -26.8%;
+  left: -26.8%;
   z-index: -1;
-  width: 144%;
+  width: 153.6%;
   pointer-events: none;
 }
 
@@ -4841,8 +4908,8 @@
   color: #c62828;
 }
 
-.rw-act:is(.rw-act-configure, .rw-act-swap):hover,
-.rw-act:is(.rw-act-configure, .rw-act-swap):focus-visible {
+.rw-act:is(.rw-act-configure, .rw-act-swap, .rw-act-look):hover,
+.rw-act:is(.rw-act-configure, .rw-act-swap, .rw-act-look):focus-visible {
   background: var(--rw-main, var(--sunshine));
 }
 
