@@ -317,14 +317,30 @@ export function DrawnGroundLayer({ ground, theme }: { ground: DrawnGround; theme
   );
 }
 
-/** A small square of a drawn ground for its „Stil“ button: the border's top left corner. */
+/** Where each drawn ground's button looks into a whole sheet: the part that stands for it, 4 : 3 (x and y of its top left, its width). */
+const PIC_WINDOW: Record<DrawnGround, [number, number, number]> = {
+  vines: [0, 0, 26],
+  pennants: [122, 0, 26],
+  clouds: [0, 0, 30],
+  easter: [122, 170.5, 26],
+  birthday: [0, 0, 28],
+  autumn: [0, 0, 26],
+  advent: [0, 0, 30],
+};
+
+/**
+ * A drawn ground for its „Stil“ button: the motifs of a whole sheet, seen closely through a window on the part that
+ * stands for it (the pennants' middle, the eggs in the grass), big enough to tell the grounds apart (user feedback, 5
+ * December 2026: a corner of the whole border was too small to recognise).
+ */
 export function DrawnGroundPic({ ground, theme }: { ground: DrawnGround; theme: Theme }) {
-  const size = 44;
+  const width = 270;
+  const height = SHORT_UNITS;
+  const [x, y, w] = PIC_WINDOW[ground];
   return (
-    <svg className="rw-ground-pic" viewBox={`0 0 ${size} ${size}`} aria-hidden>
-      <rect width={size} height={size} fill={theme.paper} />
-      <rect x={DECOR_MM} y={DECOR_MM} width={size - DECOR_MM} height={size - DECOR_MM} rx="3" fill="#fff" stroke={theme.ink} strokeWidth="0.6" />
-      {motifs(ground, size * 2, size * 2, theme)}
+    <svg className="rw-frame-pic rw-style-pic rw-ground-pic" viewBox={`${x} ${y} ${w} ${(w * 3) / 4}`} aria-hidden>
+      <rect width={width} height={height} fill={theme.paper} />
+      {motifs(ground, width, height, theme)}
     </svg>
   );
 }

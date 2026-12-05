@@ -918,8 +918,8 @@
 }
 
 /*
- * The wizard's head, on top and in sight while the page scrolls (user feedback, November 2026): that the chart prints,
- * and „✓ Tafel anlegen“ big and yellow on the right, where the eye ends the row – no longer small at the foot. It lies
+ * The wizard's head, on top and in sight while the page scrolls (user feedback, November 2026): „🖨️ Weiter zum Drucken“
+ * big and yellow and „👆 Digital verwenden“ beside it (user request, 5 December 2026), no longer small at the foot. It lies
  * over everything on the sheet that scrolls under it, the ⚙️ / 🗑️ in the cards' corners (`.rw-act`, 3, or 4 while one
  * is under the mouse) too.
  */
@@ -936,10 +936,10 @@
   background: #fff;
 }
 
-/* Buttons on the left, where the eye starts (user feedback, November 2026): „✓ Tafel anlegen“ first. */
+/* Buttons on the left, where the eye starts (user feedback, November 2026): „Weiter zum Drucken“ first. */
 .rw-wizard-actions {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -970,31 +970,9 @@
   box-shadow: 0 6px 0 var(--ink);
 }
 
-/* „Zum Ausdrucken“: a stamp, not a button – nothing prints before the chart is made. */
-.rw-print-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 6px 16px 6px 10px;
-  border: 2px dashed color-mix(in srgb, var(--ink) 60%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--sunshine) 22%, #fff);
-  font-size: 0.98rem;
-  line-height: 1.25;
-  text-align: left;
-}
-
-.rw-print-badge-pic {
-  font-family: var(--font-emoji);
-  font-size: 1.8rem;
-  line-height: 1;
-}
-
-/* The black-and-white print to colour in, named on its own line and kept on phones (the rest of the stamp goes there). */
-.rw-print-badge-ink {
-  display: block;
-  font-weight: 700;
+/* „Digital verwenden“ as big as „Weiter zum Drucken“ beside it, on white: printing is the yellow one. */
+.rw-wizard-actions .rw-wizard-digital {
+  background: #fff;
 }
 
 /* ---------- The chart changed right on it (`ChartEditor`): the wizard and „Bearbeiten“ alike ---------- */
@@ -1173,13 +1151,17 @@
   height: 30px;
 }
 
-/* A drawn ground's corner, square in the same button. */
-svg.rw-ground-pic {
-  display: block;
-  width: 30px;
-  height: 30px;
-  margin: 0 5px;
-  border-radius: 4px;
+/* A frame's or ground's picture: big enough to tell them apart at a glance (user feedback, 5 December 2026), a frame's
+   line as a cross, a ground as a close cut of the thing that stands for it. */
+.rw-frame-pic.rw-style-pic {
+  width: 64px;
+  height: 48px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.rw-ground-pic {
+  object-fit: cover;
 }
 
 .rw-spans {
@@ -1498,12 +1480,22 @@ svg.rw-ground-pic {
   outline-offset: 2px;
 }
 
-/* Over the sheet only ↶ ↷ (user request, 1 December 2026: the note „Direkt auf der Tafel ändern“ went). */
+/*
+ * Over the sheet only ↶ ↷ and the switch of views (user request, 1 December 2026: the note „Direkt auf der Tafel
+ * ändern“ went; 5 December 2026: the switch always there). It sticks to the top while the sheet scrolls under it, in the
+ * wizard right under its head (`--rw-head-h`), on a strip of the page's paper; above the cards' ⚙️ / 🗑️ like that head.
+ */
 .rw-edit-bar {
+  position: sticky;
+  top: var(--rw-head-h, 0px);
+  z-index: 5;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
   gap: 8px 16px;
+  padding-block: 4px;
+  background: var(--paper-grain, none), var(--paper, #fff);
 }
 
 .rw-history {
@@ -1541,26 +1533,38 @@ svg.rw-ground-pic {
   line-height: 1;
 }
 
-/*
- * The print view while a style is tried (user request, 4 December 2026): its label and the way back to editing beside
- * ↶ ↷, the sheet drawn as paper without the dashed edge of the editor. The button is the bar's one strong thing.
- */
-.rw-proof-label {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.rw-proof-back {
-  min-height: 40px;
-  padding: 2px 16px;
+/* „✏️ Bearbeiten | 🖨️ Druckansicht“: two halves of one pill, the view on filled yellow. */
+.rw-proof-switch {
+  display: inline-flex;
+  flex: none;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  background: var(--sunshine);
+  overflow: hidden;
+  background: #fff;
+}
+
+.rw-proof-switch button {
+  min-height: 40px;
+  padding: 2px 16px;
+  border: 0;
+  background: none;
   color: inherit;
   font: inherit;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.rw-proof-switch button + button {
+  border-left: 2px solid var(--ink);
+}
+
+.rw-proof-switch button[aria-pressed="true"] {
+  background: var(--sunshine);
+}
+
+.rw-proof-switch button[aria-pressed="false"]:hover {
+  background: color-mix(in srgb, var(--sunshine) 30%, #fff);
 }
 
 .rw-edit-box.rw-proof {
@@ -2076,25 +2080,8 @@ svg.rw-ground-pic {
     font-size: 1.05rem;
   }
 
-  .rw-print-badge {
-    font-size: 0.78rem;
-  }
-
-  .rw-print-badge-pic {
-    font-size: 1.2rem;
-  }
-
-  /* The head in one line, so the sheet keeps the screen: the print stamp says only that it prints. */
-  .rw-print-badge-more {
-    display: none;
-  }
-
   .rw-wizard-head {
     padding-block: 4px;
-  }
-
-  .rw-print-badge {
-    padding: 2px 10px 2px 6px;
   }
 
   .rw-box-body,
@@ -2497,6 +2484,24 @@ svg.rw-ground-pic {
   height: 100%;
 }
 
+/* The sunny sky (`SheetGround.tsx`): its strip from edge to edge along the sheet's top, in its own colours, and the
+   sheet's heading and cards moved down below it, so the chosen ground is the whole sheet's and nothing else lies over it. */
+.rw-ground.rw-ground-sky {
+  mix-blend-mode: normal;
+  background: none;
+}
+
+.rw-strip {
+  display: block;
+  width: 100%;
+  height: 13cqmin;
+  object-fit: cover;
+}
+
+.rw-sheet.rw-sky-top {
+  padding-top: 15cqmin;
+}
+
 /* A grey print keeps the motifs as soft grey, to colour in or to leave. */
 .rw-grey .rw-ground {
   filter: grayscale(1) contrast(0.9);
@@ -2579,16 +2584,6 @@ svg.rw-ground-pic {
 
 .rw-grey .rw-item-photo {
   filter: grayscale(1);
-}
-
-/* The strip of pictures along the top of a colour print, from edge to edge over the sheet's padding. */
-.rw-strip {
-  flex: none;
-  width: calc(100% + 6cqmin);
-  height: 13cqmin;
-  margin: -2.5cqmin -3cqmin 0;
-  border-radius: 3.3cqmin 3.3cqmin 0 0;
-  object-fit: cover;
 }
 
 .rw-head {

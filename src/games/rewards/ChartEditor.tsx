@@ -559,9 +559,10 @@ export function ChartEditor({
   const box = useRef<HTMLDivElement>(null);
   const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
-  // The print view („Druckansicht“): a tap on a style shows the sheet as it will be printed, without the editor's tabs,
-  // examples and dashed edge, until „Weiter bearbeiten“, a tap on the sheet or any other choice (user request, 4
-  // December 2026: while trying looks one wants to judge the paper, not the editor round it).
+  // The print view („Druckansicht“): the sheet as it will be printed, without the editor's tabs, examples and dashed edge.
+  // The switch over the sheet shows it at any time (user request, 5 December 2026), and a tap on a style shows it by
+  // itself (user request, 4 December 2026: while trying looks one wants to judge the paper, not the editor round it) –
+  // until „Bearbeiten“, a tap on the sheet or any choice in the chart's box.
   const [proof, setProof] = useState(false);
   // „Stil“ folded on phones and tablets until opened; beside the chart's box on a wide computer screen, always open.
   const folds = useStyleFolds();
@@ -1078,8 +1079,9 @@ export function ChartEditor({
         </section>
       </div>
       {/*
-        Over the sheet only ↶ ↷: printing is the page's „Drucken“, deleting a chart its tab's 🗑️ (user request, 1 December
-        2026) – and, while a style is tried, the print view's label and the way back to editing.
+        Over the sheet only ↶ ↷ and the switch between the edit view and the print view (user request, 5 December 2026:
+        always there, in the wizard too, sticking to the top while the page scrolls): printing is the page's „Drucken“,
+        deleting a chart its tab's 🗑️ (user request, 1 December 2026).
       */}
       <div ref={bar} className={`rw-edit-bar${proof ? " rw-proof-bar" : ""}`}>
         <span
@@ -1108,34 +1110,7 @@ export function ChartEditor({
             onClick={forward}
           />
         </span>
-        {proof && (
-          <>
-            <span className="rw-proof-label">
-              <span aria-hidden>🖨️</span>{" "}
-              {t({
-                en: "Print view",
-                de: "Druckansicht",
-                zh: "打印预览",
-                hi: "प्रिंट में कैसा दिखेगा",
-                es: "Vista de impresión",
-                ar: "معاينة الطباعة",
-                ru: "Как при печати",
-              })}
-            </span>
-            <button type="button" className="rw-proof-back" onClick={() => setProof(false)}>
-              <span aria-hidden>✏️</span>{" "}
-              {t({
-                en: "Keep editing",
-                de: "Weiter bearbeiten",
-                zh: "继续编辑",
-                hi: "बदलाव जारी रखें",
-                es: "Seguir editando",
-                ar: "متابعة التعديل",
-                ru: "Продолжить правку",
-              })}
-            </button>
-          </>
-        )}
+        <ProofSwitch proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
       </div>
       {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
       <div className="rw-main">
@@ -1507,71 +1482,82 @@ function PrizePic({ id }: { id: RewardFrame }) {
   );
 }
 
-/** A frame's small picture: a sheet with that border and two cards in its look, in the ink and the main colour of the chosen colours. */
-function FramePic({ id }: { id: SheetFrame }) {
-  const sheet = { x: 4, y: 3, width: 32, height: 24, rx: 4, fill: "#fff" };
-  // The two small cards inside show the frame's cards too, as the frame changes them most (user request, 2 December 2026).
-  const askew = id === "taped" || id === "none";
-  const card = {
-    rx: id === "dots" ? 3.5 : id === "double" ? 0.8 : 1.6,
-    stroke: id === "wide" ? "var(--rw-frame-main, #f6c453)" : "currentColor",
-    width: id === "wide" ? 1.8 : id === "dots" ? 1.1 : 0.8,
-    dash: id === "dashed" ? "1.6 1" : id === "dots" ? "0 1.8" : undefined,
-  };
+/** The edit view's and the print view's names, on the switch over the sheet. */
+const EDIT_VIEW: EnglishFirst = { en: "Edit", de: "Bearbeiten", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
+const PRINT_VIEW: EnglishFirst = {
+  en: "Print view",
+  de: "Druckansicht",
+  zh: "打印预览",
+  hi: "प्रिंट में कैसा दिखेगा",
+  es: "Vista de impresión",
+  ar: "معاينة الطباعة",
+  ru: "Как при печати",
+};
+
+/**
+ * „✏️ Bearbeiten | 🖨️ Druckansicht“ over the sheet, always there (user request, 5 December 2026): two halves of one
+ * switch, the view on filled, so a grown-up can look at the paper and go back to changing it at any time.
+ */
+function ProofSwitch({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
+  const t = useT();
   return (
-    <svg className="rw-frame-pic" viewBox="0 0 40 30" aria-hidden>
-      {id === "line" && <rect {...sheet} stroke="currentColor" strokeWidth={1.6} />}
-      {id === "double" && (
+    <span className="rw-proof-switch" role="group" aria-label={`${t(EDIT_VIEW)} / ${t(PRINT_VIEW)}`}>
+      <button type="button" aria-pressed={!proof} onClick={() => onProof(false)}>
+        <span aria-hidden>✏️</span> {t(EDIT_VIEW)}
+      </button>
+      <button type="button" aria-pressed={proof} onClick={() => onProof(true)}>
+        <span aria-hidden>🖨️</span> {t(PRINT_VIEW)}
+      </button>
+    </span>
+  );
+}
+
+/**
+ * A frame's small picture: only its line, drawn big as a cross through the button (user feedback, 5 December 2026: the
+ * little sheets with cards could not be told apart) – solid, double, dashed, dotted, a wide band in the chart's colour
+ * with dark edges, two strips of tape, and for no frame four cards lying loose without a line.
+ */
+function FramePic({ id }: { id: SheetFrame }) {
+  const cross = "M32 3V45 M3 24H61";
+  const ink = { fill: "none", stroke: "currentColor" } as const;
+  return (
+    <svg className="rw-frame-pic rw-style-pic" viewBox="0 0 64 48" aria-hidden>
+      <rect width={64} height={48} rx={5} fill="#fff" />
+      {id === "line" && <path d={cross} {...ink} strokeWidth={2.6} />}
+      {id === "double" && <path d="M29 3V45 M35 3V45 M3 21H61 M3 27H61" {...ink} strokeWidth={1.8} />}
+      {id === "dashed" && <path d={cross} {...ink} strokeWidth={2.6} strokeDasharray="6 4" />}
+      {id === "dots" && <path d={cross} {...ink} strokeWidth={3.6} strokeDasharray="0 6" strokeLinecap="round" />}
+      {id === "wide" && (
         <>
-          <rect {...sheet} stroke="currentColor" strokeWidth={1.2} />
-          <rect x={6.6} y={5.6} width={26.8} height={18.8} rx={2.6} fill="none" stroke="currentColor" strokeWidth={1.2} />
+          <path d={cross} {...ink} strokeWidth={10} />
+          <path d={cross} fill="none" stroke="var(--rw-frame-main, #f6c453)" strokeWidth={7.6} />
         </>
       )}
-      {id === "dashed" && <rect {...sheet} stroke="currentColor" strokeWidth={1.6} strokeDasharray="4 2.6" />}
-      {id === "dots" && <rect {...sheet} stroke="currentColor" strokeWidth={2.2} strokeDasharray="0 3.4" strokeLinecap="round" />}
-      {id === "wide" && <rect x={5.5} y={4.5} width={29} height={21} rx={3.5} fill="#fff" stroke="var(--rw-frame-main, #f6c453)" strokeWidth={3.4} />}
-      {id === "none" && <rect {...sheet} stroke="currentColor" strokeWidth={0.8} strokeDasharray="1 2" opacity={0.35} />}
-      {id === "taped" && <rect {...sheet} stroke="currentColor" strokeWidth={0.7} opacity={0.6} />}
-      <rect x={11} y={8.5} width={18} height={2.6} rx={1} fill="currentColor" opacity={0.55} />
-      {askew ? (
+      {id === "taped" && (
         <>
-          <rect x={10.5} y={14} width={8} height={8} rx={0.6} fill="#fff" stroke="currentColor" strokeWidth={0.6} transform="rotate(-6 14.5 18)" />
-          <rect x={21.5} y={14} width={8} height={8} rx={0.6} fill="#fff" stroke="currentColor" strokeWidth={0.6} transform="rotate(5 25.5 18)" />
-          {id === "taped" && (
-            <>
-              <rect x={12.3} y={12.6} width={4.4} height={2} fill="#f0d98a" opacity={0.9} transform="rotate(-8 14.5 13.6)" />
-              <rect x={23.3} y={12.6} width={4.4} height={2} fill="#f0d98a" opacity={0.9} transform="rotate(6 25.5 13.6)" />
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <rect
-            x={11}
-            y={14}
-            width={7.5}
-            height={7.5}
-            rx={card.rx}
-            fill="#fff"
-            stroke={card.stroke}
-            strokeWidth={card.width}
-            strokeDasharray={card.dash}
-            strokeLinecap="round"
-          />
-          <rect
-            x={21.5}
-            y={14}
-            width={7.5}
-            height={7.5}
-            rx={card.rx}
-            fill="#fff"
-            stroke={card.stroke}
-            strokeWidth={card.width}
-            strokeDasharray={card.dash}
-            strokeLinecap="round"
-          />
+          <rect x={28} y={3} width={8} height={42} fill="#f0d98a" opacity={0.85} transform="rotate(4 32 24)" />
+          <rect x={3} y={20} width={58} height={8} fill="#f0d98a" opacity={0.85} transform="rotate(-3 32 24)" />
         </>
       )}
+      {id === "none" &&
+        [
+          [6, 5, -4],
+          [35, 6, 3],
+          [7, 27, 3],
+          [36, 27, -3],
+        ].map(([x, y, turn]) => (
+          <rect
+            key={x * 100 + y}
+            x={x}
+            y={y}
+            width={22}
+            height={16}
+            rx={2}
+            fill="currentColor"
+            opacity={0.13}
+            transform={`rotate(${turn} ${x + 11} ${y + 8})`}
+          />
+        ))}
     </svg>
   );
 }
@@ -1613,14 +1599,14 @@ function useStyleFolds(): boolean {
   return folds;
 }
 
-/** A ground's small picture: a corner of a drawn one, a painted one's cut once made, else a small sheet with its emoji (plain for none). */
+/** A ground's small picture: a close cut of a drawn one, a painted one's cut once made, else its emoji on white (plain white for none). */
 function GroundPic({ id, emoji, theme }: { id: SheetGround; emoji: string; theme: Theme }) {
   if (isDrawn(id)) return <DrawnGroundPic ground={id} theme={theme} />;
   const thumb = groundThumb(id);
-  if (thumb) return <img className="rw-frame-pic rw-ground-pic" src={thumb} alt="" loading="lazy" decoding="async" />;
+  if (thumb) return <img className="rw-frame-pic rw-style-pic rw-ground-pic" src={thumb} alt="" loading="lazy" decoding="async" />;
   return (
-    <svg className="rw-frame-pic" viewBox="0 0 40 30" aria-hidden>
-      <rect x={4} y={3} width={32} height={24} rx={4} fill="#fff" stroke="currentColor" strokeWidth={1.2} />
+    <svg className="rw-frame-pic rw-style-pic" viewBox="0 0 40 30" aria-hidden>
+      <rect width={40} height={30} rx={3} fill="#fff" />
       {id !== "none" && (
         <text x={20} y={21} fontSize={15} textAnchor="middle">
           {emoji}

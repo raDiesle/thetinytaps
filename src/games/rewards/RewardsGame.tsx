@@ -30,7 +30,7 @@ import { EARLIER, LATER, REVIEW, Review, usePeriodLabel, YESTERDAY } from "./Rev
 import { NO_STARS, pageStart, REWARDS_SETTINGS_KEY, REWARDS_STARS_KEY, rewardsDefaults } from "./settings";
 import { ChartEditor, type ChartKind, kindOf } from "./ChartEditor";
 import { opensEditor } from "./openEditor";
-import { type Draft, Wizard, type WizardStart } from "./Wizard";
+import { type Draft, Wizard, type WizardNext, type WizardStart } from "./Wizard";
 import { ActSign } from "./SheetAction";
 import "./rewards.css";
 import "./planner.css";
@@ -266,11 +266,19 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     else return openWizard({ kind });
     setStep("edit");
   };
-  /** What the wizard made: it is added and shown. */
-  const add = (draft: Draft) => {
+  /**
+   * What the wizard made: it is added and shown – „Weiter zum Drucken“ on the print wizard's first step after the editor
+   * (its own steps: a Countdown has no cards), „Digital verwenden“ in use on the screen.
+   */
+  const add = (draft: Draft, next: WizardNext) => {
     if (draft.type === "board") updateBoards({ boards: [...boards.boards, draft.board], current: draft.board.id });
     else updatePlans({ plans: [...allPlans, draft.plan], current: draft.plan.id });
     show(draft.type);
+    if (next === "print") {
+      const printStep = makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never")[1];
+      setStep(printStep);
+      setLastStep(printStep);
+    }
     // The wizard may have been scrolled far down: the new chart starts at the top of the page.
     window.scrollTo({ top: 0 });
   };

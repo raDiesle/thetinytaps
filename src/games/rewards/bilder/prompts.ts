@@ -483,8 +483,8 @@ export const FEST_LINE_QUEUE: QueuedPicture[] = [lineArt(FEST_PROMPT)]
   // A made picture leaves the queue by itself.
   .filter((p) => !picture(p.id));
 
-/** A ground painted by Gemini: not „Schlicht“, and not one of the motifs drawn in code (`drawnGround.tsx`). */
-type PaintedGround = Exclude<SheetGround, "none" | DrawnGround>;
+/** A ground painted by Gemini: not „Schlicht“, not the sunny sky (the strip `streifen-sonne`), and not one of the motifs drawn in code (`drawnGround.tsx`). */
+type PaintedGround = Exclude<SheetGround, "none" | "sunny" | DrawnGround>;
 
 /**
  * What each painted ground of a sheet shows round its edges („Stil“ → „Hintergrund“, `SHEET_GROUNDS`; user request,
@@ -514,7 +514,7 @@ const SHEET_GROUND_SHAPES = [
  * The painted grounds of a chart's sheet, one per motif in both shapes (user request, 2 December 2026). „Stil“ offers a
  * ground only once both shapes are made (`groundsOffered`); until then the dev server shows its emoji in the corners.
  */
-export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground) => ground.id !== "none" && !ground.drawn)
+export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground) => ground.id !== "none" && ground.id !== "sunny" && !ground.drawn)
   .flatMap((ground) =>
     SHEET_GROUND_SHAPES.map((shape) => ({
       id: `grund-${ground.id}${shape.suffix}`,

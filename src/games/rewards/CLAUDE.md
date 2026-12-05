@@ -106,11 +106,12 @@ page's world „Bearbeiten & Drucken“ starts with this editor, and the print w
 the sheet has a dashed edge while it is changed. **A tap on a style shows the print view** (user request, 4 December
 2026: while trying looks one wants to judge the paper, not the editor round it): any choice of „Stil“ – Farben, Rahmen,
 Hintergrund, Fotorahmen – draws the sheet as the A4 colour print (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
-examples, no dashed edge, the theme's strip on top), with „🖨️ Druckansicht“ and a yellow „✏️ Weiter bearbeiten“ beside
-↶ ↷; it stays while further styles are tried and ↶ ↷ undo them, and ends with that button, a tap on the sheet (which
-then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below the screen (a phone on
-its side) the page goes down to it (`showProof`). Never a permanent view switch again – the print view comes with a
-style and goes when editing goes on. A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
+examples, no dashed edge); it stays while further styles are tried and ↶ ↷ undo them, and ends with „✏️ Bearbeiten“,
+a tap on the sheet (which then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below
+the screen (a phone on its side) the page goes down to it (`showProof`). **The switch „✏️ Bearbeiten | 🖨️ Druckansicht“
+is always there** beside ↶ ↷ (`ProofSwitch`, user request, 5 December 2026, replacing „only while the print view
+shows“), in the wizard too, the view on yellow: a grown-up goes to the paper and back at any time. The bar holding it
+sticks under the wizard's head while the page scrolls (`.rw-edit-bar`, `--rw-head-h`). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
 **Defaults of „Stil“** (decided 4 December 2026 by looking at every frame and ground in the print view): ☀️ Sonne
 (warm, neither a boy's nor a girl's colour, the app's own yellow; „Mein Tag“'s theme, which the wizard keeps through
@@ -133,9 +134,12 @@ two small sheets without and with numbers, `NumbersPic`, since 5 December 2026).
 (`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
-day), „✓ Tafel anlegen“ / „✓ Plan anlegen“ makes it. The wizard's head (`.rw-wizard-head`, sticky on top) holds, from
-the left, that button big and yellow, „Abbrechen“ and the stamp „🖨️ Zum Ausdrucken – auf A4, als Fotoabzug oder als Fotoposter“ – the
-editor's buttons all start on the left (user feedback, November 2026). No note explains the Zeitraum: its picture
+day). Two buttons make it and say where it goes on (`WizardNext`, user request, 5 December 2026, replacing „✓ Tafel
+anlegen“ and a stamp „Zum Ausdrucken – auf A4 …“): „🖨️ Weiter zum Drucken“, big and yellow, saves it and opens it at its
+first print step (`makeSteps(…)[1]`), where A4, photo prints and poster are chosen and explained – that step, never the
+wizard, says what printing offers –, and „👆 Digital verwenden“ saves it and shows it on the screen to tap. The wizard's
+head (`.rw-wizard-head`, sticky on top) holds, from the left, those two and „Abbrechen“ – the editor's buttons all start
+on the left (user feedback, November 2026). No note explains the Zeitraum: its picture
 buttons say it (the note with an arrow went, user feedback, November 2026). Opened on a kind (`WizardStart`) it
 starts on that kind's first chart. While the wizard is open nothing on top or below belongs to the chart behind it.
 
@@ -292,8 +296,7 @@ targets) – keep it that way.
 - `pictures.tsx` – the pictures of `bilder/` in place of the catalogue's emoji (`ItemPic`, `MarkPic`, `Pic`): tasks,
   plan cards, rewards and marks on screen, in the wizard and the editor's chips, on paper and on the photo prints
   (`PhotoCard.picture`, drawn on the canvas); Tapsi celebrating (`fest`, `PartyPic`) in the field of a chart „Ohne Belohnung“, at a party without a reward and at the end of a
-  plan, Tapsi with the star (`stern-halten`, unused since „Über die Tafel“ went, waiting for a new place), a theme's strip (`SheetStrip`) along the top of a
-  colour print, and the `-linie` twins on grey prints. An `<img class="rw-pic">` takes its size from the font size the
+  plan, Tapsi with the star (`stern-halten`, unused since „Über die Tafel“ went, waiting for a new place), and the `-linie` twins on grey prints. An `<img class="rw-pic">` takes its size from the font size the
   emoji had (`1.2em`, more where there is room). `tafel.webp` waits for pages with their own og:image (idea V-10).
 - `bilder/prompts.ts` – every picture of the chart as its Gemini prompt (made on 30 October 2026). A changed or
   new prompt goes into the picture queue (`/bild-erzeugen`); `/management/` shows no prompts to review, only what waits. Card pictures are
@@ -550,14 +553,24 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   „Stil““ above). A frame is the whole chart's style, not only the sheet's edge (user request, 2 December 2026):
   it draws the cards' borders and the actions' tabs alike (double, dashed, dotted with round tabs, wide, „Aufgeklebt“
   with white cards held by tape, „Ohne“ with shadows), and the two loose ones set the cards a little askew so the chart
-  looks made by hand; its `FramePic` shows two cards in that look. The frames stay plainly different from each other.
+  looks made by hand. Its button (`FramePic`) shows only the line, big, as a cross through it – solid, double, dashed,
+  dotted, the wide band in the chart's colour, two strips of tape, loose cards for none (user feedback, 5 December 2026:
+  little sheets with two cards each could not be told apart). The frames stay plainly different from each other.
 - A painted ground („Hintergrund“, user request, 2 December 2026: „mit mehr Liebe“, so a chart is more than its cards)
   is a picture-book border of motifs round the sheet's edges with a calm, almost white middle where the cards lie
   (`SHEET_GROUNDS`, `Board.ground`, `Plan.ground`; „Schlicht“ is the default and saved as none). It is the sheet's first
   child (`SheetGround`, `.rw-grounded` holds it behind everything, laid over the theme's paper by multiply), painted twice
   – `grund-<id>` lying, `grund-<id>-hoch` standing, chosen by the sheet's own shape (`@container (orientation:
-  portrait)`) – so screen, A4 and poster draw it alike; a grey print greys and lightens it. Its „Stil“ button shows
-  `grund-<id>-klein` (180 × 120, cut from the lying one so the editor never fetches the big pictures) or its emoji. In the
+  portrait)`) – so screen, A4 and poster draw it alike; a grey print greys and lightens it. Its „Stil“ button (64 × 48)
+  shows a close cut of the one thing that stands for it, never the whole sheet shrunk (user feedback, 5 December 2026:
+  too small to recognise): `grund-<id>-klein`, 192 × 144 cut from the lying picture (the meadow's daisy with the
+  ladybug, the sea's starfish in the wave, the balloons, the forest's trees and mushrooms, the raspberries, the moon), so
+  the editor never fetches the big pictures; a drawn ground looks through `PIC_WINDOW` (`drawnGround.tsx`) at its part of
+  a whole sheet. **The chosen ground is the whole sheet's**: nothing of another lies over it (user feedback, 5 December
+  2026: every colour print had the theme's strip of sky over its top, whatever ground was chosen). The sky with the sun
+  is a ground of its own, „☀️ Sonnenhimmel“ (`"sunny"`, the picture `streifen-sonne` along the top, the heading moved
+  below it by `.rw-sky-top`, on screen and paper alike); the other themes' strips (`streifen-meer`, `-wiese`, `-beere`,
+  `-nacht`) wait unused. In the
   built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
   its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
   `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
@@ -617,13 +630,13 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   never a paragraph of notes under it.
 - What sets the charts apart is said where grown-ups decide, not only found deep in an option (user feedback, November
   2026): the black-and-white print, whose every picture has its `-linie` twin drawn to colour in, is named in the
-  wizard's print stamp on every screen (`rw-print-badge-ink`), in both search texts (`seo.ts`, `seo.en.ts`) and in the
+  print step's A4 choice („auch schwarz-weiß zum Ausmalen“, `PrintSteps.tsx`), in both search texts (`seo.ts`, `seo.en.ts`) and in the
   print panel as a choice named for what it gives, „🖍️ Schwarz-weiß zum Ausmalen“ beside „🎨 In Farbe“ (`InkChoice`),
   never as a switch „In Farbe“ that only says what is lost when off.
-- The first screen says, without scrolling, that the chart prints (the stamp in the wizard's head, never „kostenlos“)
-  and that it is changed right on the sheet (its actions' words and the pale examples, never a note above it); the Zeitraum's picture buttons show the
-  kinds without a note; „✓ Tafel anlegen“ is the biggest button there, first on the left, and stays in sight while the
-  page scrolls.
+- The first screen says, without scrolling, that the chart prints (the wizard's „🖨️ Weiter zum Drucken“, never
+  „kostenlos“) and that it is changed right on the sheet (its actions' words and the pale examples, never a note above
+  it); the Zeitraum's picture buttons show the kinds without a note; „Weiter zum Drucken“ is the biggest button there,
+  first on the left, „Digital verwenden“ beside it, and both stay in sight while the page scrolls.
 - Every change in the editor can be undone and redone (↶ ↷, keys); a new kind of change needs nothing more as long as it
   goes through the draft (`onChange`).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made

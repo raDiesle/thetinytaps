@@ -544,9 +544,11 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
 /**
  * The sheet's painted ground, the third choice of „Stil“ (user request, 2 December 2026: „mit mehr Liebe“, so a chart
  * is more than its cards): a picture-book border of motifs round the sheet's edges, the middle light where the cards
- * lie (`SheetGround.tsx`, pictures `bilder/grund-<id>.webp` and `-hoch`). Missing: `"none"`.
+ * lie (`SheetGround.tsx`, pictures `bilder/grund-<id>.webp` and `-hoch`). Missing: `"none"`. `"sunny"` is the sky with
+ * the sun along the sheet's top (`streifen-sonne`), which every colour print once had over any ground and is a ground
+ * of its own since 5 December 2026 (user feedback: whatever ground was chosen, the sky stood over its top).
  */
-export type SheetGround = "none" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | DrawnGround;
+export type SheetGround = "none" | "sunny" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | DrawnGround;
 
 /**
  * The grounds drawn in code rather than painted (`drawnGround.tsx`): the photo poster's former „Schmuck“ (T-33, T-40),
@@ -557,6 +559,11 @@ export type DrawnGround = "vines" | "pennants" | "clouds" | "easter" | "birthday
 /** The grounds in the order „Stil“ offers them, each with its emoji (the dev server's stand-in until its picture is made). */
 export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirst; drawn?: true }[] = [
   { id: "none", emoji: "⬜", label: { en: "Plain", de: "Schlicht", zh: "素色", hi: "सादा", es: "Liso", ar: "سادة", ru: "Без фона" } },
+  {
+    id: "sunny",
+    emoji: "☀️",
+    label: { en: "Sunny sky", de: "Sonnenhimmel", zh: "晴朗天空", hi: "धूप वाला आसमान", es: "Cielo soleado", ar: "سماء مشمسة", ru: "Солнечное небо" },
+  },
   { id: "meadow", emoji: "🌼", label: { en: "Meadow", de: "Blumenwiese", zh: "花草地", hi: "फूलों का मैदान", es: "Prado", ar: "مرج", ru: "Луг" } },
   { id: "sea", emoji: "🐚", label: { en: "Seaside", de: "Am Meer", zh: "海边", hi: "समुद्र किनारा", es: "Playa", ar: "البحر", ru: "Море" } },
   { id: "sky", emoji: "🎈", label: { en: "Balloons", de: "Ballons", zh: "气球", hi: "गुब्बारे", es: "Globos", ar: "بالونات", ru: "Шарики" } },

@@ -23,7 +23,7 @@ import {
   themeVars,
 } from "./catalog";
 import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
-import { HourPic, ItemPic, MarkPic, NightPic, PartyPic, SheetStrip } from "./pictures";
+import { HourPic, ItemPic, MarkPic, NightPic, PartyPic } from "./pictures";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
@@ -263,7 +263,6 @@ export function PlanSheet({
       style={style}
     >
       <SheetGround ground={plan.ground} theme={theme} />
-      {look.print && look.color && <SheetStrip theme={theme} />}
       <header className={head.className} style={head.style}>
         {corner && photo}
         <SheetTitle

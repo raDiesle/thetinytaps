@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import pictureFiles from "./bilder/*.webp?glob";
-import { type CatalogMark, type NightLook, REWARD_BY_ID, STEP_BY_ID, TASK_BY_ID, type Theme } from "./catalog";
+import { type CatalogMark, type NightLook, REWARD_BY_ID, STEP_BY_ID, TASK_BY_ID } from "./catalog";
 import { usePhotoUrl } from "./ChildPhoto";
 
 // The pictures of bilder/ (made with Gemini, prompts in bilder/prompts.ts) in place of the catalogue's emoji: a task,
@@ -72,13 +72,6 @@ export function ItemPic({ item, kind = "task", lines = false }: { item: Item; ki
  */
 export function PartyPic({ lines = false, emoji = "🎉" }: { lines?: boolean; emoji?: string }) {
   return <Pic src={(lines && PICTURES.get("fest-linie")) || PICTURES.get("fest")} emoji={emoji} />;
-}
-
-/** A colour print's strip of pictures along the top, in the board's or plan's theme. */
-export function SheetStrip({ theme }: { theme: Theme }) {
-  const src = PICTURES.get(`streifen-${theme.id}`);
-  const thumb = useContext(LazyPictures);
-  return src ? <img className="rw-strip" src={src} alt="" loading={thumb ? "lazy" : undefined} /> : null;
 }
 
 /** A mark's sticker, or its emoji. */

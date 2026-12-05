@@ -46,7 +46,7 @@ import {
   motifClass,
   themeVars,
 } from "./catalog";
-import { ItemPic, MarkPic, PartyPic, SheetStrip } from "./pictures";
+import { ItemPic, MarkPic, PartyPic } from "./pictures";
 import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
 import { CHANGE_REWARD, NO_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
@@ -199,7 +199,6 @@ export function BoardSheet({
       style={style}
     >
       <SheetGround ground={board.ground} theme={theme} />
-      {look.print && look.color && <SheetStrip theme={theme} />}
       <header className={head.className} style={head.style}>
         {corner && photo}
         <SheetTitle

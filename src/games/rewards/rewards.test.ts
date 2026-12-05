@@ -747,7 +747,7 @@ test("the print instructions link the user's stickers and Velcro dots", () => {
 
 describe("the black-and-white print to colour in is advertised", () => {
   // Every picture has a `-linie` twin drawn for colouring in: a strength few charts have, so it is named where
-  // grown-ups decide – the search texts, the wizard's print stamp and the print panel (CLAUDE.md, Rules).
+  // grown-ups decide – the search texts, the print step's A4 choice and the print panel (CLAUDE.md, Rules).
   test("both search entries name it, in German and English", async () => {
     const { SEO_TEXTS } = await import("@/content/seo");
     const { SEO_EN } = await import("@/content/seo.en");
@@ -761,8 +761,8 @@ describe("the black-and-white print to colour in is advertised", () => {
     }
   });
 
-  test("the wizard's stamp and the print panel name it", () => {
-    expect(readFileSync(new URL("./Wizard.tsx", import.meta.url), "utf8")).toContain("rw-print-badge-ink");
+  test("the print step and the print panel name it", () => {
+    expect(readFileSync(new URL("./PrintSteps.tsx", import.meta.url), "utf8")).toContain("schwarz-weiß zum Ausmalen");
     const panel = readFileSync(new URL("./PrintPanel.tsx", import.meta.url), "utf8");
     expect(panel).toContain("Schwarz-weiß zum Ausmalen");
     expect(readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8")).toContain("<InkChoice");
@@ -816,14 +816,14 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(at("THEMES.map")).toBeLessThan(at("SHEET_FRAMES.map"));
   });
 
-  test("printing and deleting are not the editor's: no view switch, no note on how to change, no delete in the edit bar", () => {
+  test("printing and deleting are not the editor's: no old view switch, no note on how to change, no delete in the edit bar", () => {
     expect(editor.indexOf('<div className="rw-setup">')).toBeGreaterThan(-1);
     expect(editor.indexOf("className={`rw-edit-bar")).toBeGreaterThan(-1);
     for (const gone of ["ViewSwitch", "printView", "rw-wysiwyg", "rw-remove-chart", "onRemove?: () => void"]) expect(editor).not.toContain(gone);
   });
 
   // User request, 4 December 2026: while looks are tried one wants to judge the paper, not the editor round it.
-  test("a tap on a style shows the print view until „Weiter bearbeiten“, a tap on the sheet or another choice", () => {
+  test("a tap on a style shows the print view until „Bearbeiten“, a tap on the sheet or another choice", () => {
     const style = top.slice(top.indexOf("rw-box rw-box-style"));
     for (const choice of ["theme: theme.id", "frame: frame.id", "ground: ground.id"])
       expect(style).toContain(`onClick={() => styled(withChart(draft, { ${choice}`);
@@ -965,12 +965,49 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
       expect(label.en && label.de && label.zh && label.hi && label.es && label.ar && label.ru, ground.id).toBeTruthy();
       for (const text of [label.zh, label.hi, label.ar, label.ru]) expect(text, ground.id).not.toMatch(/[A-Za-z]/);
       if (ground.id === "none" || ground.drawn) continue;
+      // Each made one has its close cut for the button (user feedback, 5 December 2026: the shrunken sheets were unrecognisable).
+      if (ground.id === "sunny" || picture(`grund-${ground.id}`)) expect(picture(`grund-${ground.id}-klein`), ground.id).toBeDefined();
+      if (ground.id === "sunny") continue;
       for (const name of [`grund-${ground.id}`, `grund-${ground.id}-hoch`]) expect(!!picture(name) || queued.has(name), name).toBe(true);
     }
     // Both sheets draw the ground behind everything on them, and the editor offers it in „Stil“ after the frames.
     for (const sheet of ["./PlanSheet.tsx", "./BoardSheet.tsx"]) expect(source(sheet)).toMatch(/groundClass\(\w+\.ground\)[\s\S]*<SheetGround ground=/);
     const editor = source("./ChartEditor.tsx");
     expect(editor.indexOf("SHEET_FRAMES.map")).toBeLessThan(editor.indexOf("groundsOffered().map"));
+  });
+});
+
+describe("the wizard's end, the views and the sky (user feedback, 5 December 2026)", () => {
+  const read = (file: string) => readFileSync(`src/games/rewards/${file}`, "utf8");
+
+  test("the wizard ends with „Weiter zum Drucken“ or „Digital verwenden“, both saving, and no A4 stamp", () => {
+    const wizard = read("Wizard.tsx");
+    expect(wizard).toContain('onDone(draft, "print")');
+    expect(wizard).toContain('onDone(draft, "use")');
+    for (const gone of ["rw-print-badge", "PrintBadge", "✓ Tafel anlegen"]) expect(wizard).not.toContain(gone);
+    expect(read("rewards.css")).not.toContain("rw-print-badge");
+    // „Weiter zum Drucken“ opens the chart at its first print step.
+    expect(read("RewardsGame.tsx")).toMatch(/if \(next === "print"\) \{[\s\S]*?setStep\(printStep\)/);
+  });
+
+  test("the switch between the edit view and the print view is always there, not only while the print view shows", () => {
+    const editor = read("ChartEditor.tsx");
+    expect(editor).toContain("<ProofSwitch proof={proof}");
+    expect(editor).not.toMatch(/\{proof && \(?\s*<ProofSwitch/);
+    // The edit bar stays in sight under the wizard's head while the sheet scrolls.
+    expect(read("rewards.css")).toMatch(/\.rw-edit-bar \{[^}]*position: sticky;[^}]*top: var\(--rw-head-h/);
+  });
+
+  test("the sky with the sun is a ground of its own, never laid over another ground", () => {
+    for (const sheet of ["PlanSheet.tsx", "BoardSheet.tsx"]) expect(read(sheet)).not.toContain("SheetStrip");
+    expect(read("pictures.tsx")).not.toContain("streifen-");
+    expect(SHEET_GROUNDS.some((ground) => ground.id === "sunny")).toBe(true);
+    expect(read("SheetGround.tsx")).toContain('picture("streifen-sonne")');
+    expect(picture("streifen-sonne")).toBeDefined();
+  });
+
+  test("a frame's button shows its line as a cross", () => {
+    expect(read("ChartEditor.tsx")).toContain('const cross = "M32 3V45 M3 24H61";');
   });
 });
 
