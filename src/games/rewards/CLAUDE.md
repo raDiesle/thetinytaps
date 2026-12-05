@@ -536,7 +536,7 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   the brush „Aussehen“ beside ⇄ „Belohnung ändern“ (`RewardActions`; on a plan's field top left with ⇄ top right, both
   only signs where the field is narrow; on a board's low field over its ends, from the foot on the gift), which opens a
   window of the looks (`RewardLookDialog`), each drawn WYSIWYG as the real field on a little piece of this sheet – its
-  colours, wrapping paper, reward and words, tall like a plan's or low like a board's (user request, 5 December 2026:
+  colours, wrapping paper, reward and words, card-shaped like a plan's or low like a board's (user request, 5 December 2026:
   no longer a row of small pictures in „Stil“, never both): a gift (default) wrapped in the scheme's own reward colour (red on
   „Sonne“) with the scheme's motif on its paper, a lid, a ribbon crossing it and a bow, the reward's picture big on a
   white round in its middle and its words on a white tag below, so the room above and below the picture is the gift's
@@ -549,7 +549,9 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   hang from its foot), in its window and in the print preview. A drawn part keeps every shape with its line inside its
   svg's viewBox (user feedback, 5 December 2026: the rosette's outer petals reached past `0 0 60 78` and were cut off at
   the left, right and top; its viewBox is now `-2 -2 64 82`, checked in `rewards.test.ts`) – never count on the svg's
-  overflow.
+  overflow. On a plan the field is as big as one card and stands in the middle of the sheet's height beside them
+  (`.pl-goal`: `align-self: center`, `aspect-ratio: 4 / 5`; user feedback, 5 December 2026: stretched over every row
+  it looked odd) – never grown to the sheet's whole height again.
 - **A colour scheme is a set of matched colours, never one colour for everything** (user request, 4 December 2026:
   „die Wahl eines Themes soll nicht konsequent die Farbe vorgeben … Farbschemas, die gut aufeinander abgestimmte Farben
   anbieten … auch Hintergrundfarben“): each of `THEMES` („Farbschema“ in „Stil“) gives the paper, the main colour and the
