@@ -88,8 +88,6 @@ export interface Board {
   ground?: SheetGround;
   /** The ready-made board it was made from (its tab's name and emoji until it has a heading). */
   template?: string;
-  /** Shows example stars (Monday and Tuesday filled), so a new board looks like one in use; gone with the first real star. */
-  examples?: boolean;
   /**
    * A month board's time (user feedback, November 2026): four weeks with no date on them (`"weeks"`, the default – a
    * chart is rarely begun on the 1st), or a calendar month with its name and day numbers (`"month"`).
@@ -264,7 +262,6 @@ function madeFromTemplate(template: Template, language: TargetLanguageId): Board
     mark: template.mark,
     theme: template.theme,
     frame: DEFAULT_SHEET_FRAME,
-    examples: true,
   };
 }
 
@@ -460,9 +457,10 @@ export function progress(board: Board, stars: Record<string, number> | undefined
 }
 
 /**
- * Example stars, so a new board looks like one in use: on a week the first two days of the board (Monday and
+ * Example stars, so a board being made looks like one in use: on a week the first two days of the board (Monday and
  * Tuesday), the second one short of its last field; on a month its first four days alike; on a day all but the last
- * field; two on a collecting board. Shown pale until the first real star, never saved and never printed.
+ * field; two on a collecting board. Shown pale only in the editor's edit view (`ChartEditor`), never on the screen in
+ * use, in the print view or on paper, and never saved (user request, 5 December 2026).
  */
 export function exampleStars(board: Board, today: Date): Record<string, number> {
   if (board.kind === "collect") return Object.fromEntries(collectWays(board).map((way) => [way.key, Math.min(2, way.goal - 1)]));
@@ -535,10 +533,9 @@ const SETTLED_DAYS = 7;
 /**
  * Whether the board asks if something works by itself now, and offers its certificate (T-15): its goal reached
  * (this week's, this month's, the path's end), or on a day board every one of the last `SETTLED_DAYS` days full.
- * Never while it shows examples, which are no one's success.
  */
 export function suggestsCertificate(board: Board, stars: Record<string, number> | undefined, linked: LinkedDays, today: Date): boolean {
-  if (board.examples || board.tasks.length === 0) return false;
+  if (board.tasks.length === 0) return false;
   if (board.kind === "day") {
     return Array.from({ length: SETTLED_DAYS }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1 - i)).every((day) =>
       dayFull(board, stars, linked, day),

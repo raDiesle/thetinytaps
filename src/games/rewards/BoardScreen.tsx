@@ -12,7 +12,6 @@ import {
   type CollectWay,
   collectWays,
   dayFull,
-  exampleStars,
   type LinkedDays,
   parseCellKey,
   progress,
@@ -45,7 +44,7 @@ interface Landing {
  * pops in with a sound – one tap is enough (user decision, November 2026: no grown-up's hold, no big star to send off
  * first). A star already there twinkles, a later day's field wiggles. A full day, and the reward reached, are
  * celebrated. Stars are never taken away – „Stern zurück“ only undoes a wrong tap right after it.
- * A new board shows example stars (`Board.examples`) until its first real star.
+ * No example stars here: they belong to the editor's edit view alone (user request, 5 December 2026).
  */
 export function BoardScreen({
   board,
@@ -53,7 +52,6 @@ export function BoardScreen({
   setLog,
   linked,
   day,
-  onExamplesOff,
   onCertificate,
 }: {
   board: Board;
@@ -62,8 +60,6 @@ export function BoardScreen({
   linked: LinkedDays;
   /** A day of the week, month or day shown: today, or an earlier one a grown-up went back to. */
   day: Date;
-  /** The example stars go: with the first real star, or when a grown-up hides them. */
-  onExamplesOff: () => void;
   /** Opens „🏅 Urkunde“, which the board offers once its goal is reached (T-15). */
   onCertificate: () => void;
 }) {
@@ -163,7 +159,6 @@ export function BoardScreen({
     const next = pending.way ? addWayStar(log, board, pending.way) : addStar(log, board.id, pending.key, today);
     const after = progress(board, next[board.id], linked, day);
     setLog(next);
-    if (board.examples) onExamplesOff();
     setFresh(pending.field);
     setUndo({ key: pending.key, way: pending.way });
     playChime();
@@ -203,37 +198,8 @@ export function BoardScreen({
     <div className="rw-screen">
       {/* The fields inside are the targets; one listener for all of them. */}
       <div ref={box} className="rw-screen-box" onPointerDown={onPointerDown}>
-        <BoardSheet
-          board={board}
-          stars={stars}
-          examples={board.examples ? exampleStars(board, day) : null}
-          linked={linked}
-          today={today}
-          day={day}
-          look={SCREEN_LOOK}
-          aspect={aspect}
-          fresh={fresh}
-        />
+        <BoardSheet board={board} stars={stars} linked={linked} today={today} day={day} look={SCREEN_LOOK} aspect={aspect} fresh={fresh} />
       </div>
-      {board.examples && (
-        <div className="rw-example-note">
-          <span>
-            ✨{" "}
-            {t({
-              de: "Blasse Sterne sind nur ein Beispiel – mit dem ersten echten Stern gehen sie weg.",
-              en: "Pale stars are only an example – they go away with the first real star.",
-              zh: "浅色星星只是示例——放上第一颗真星星后就会消失。",
-              hi: "हल्के सितारे सिर्फ़ उदाहरण हैं – पहला असली सितारा मिलते ही ये हट जाएँगे।",
-              es: "Las estrellas pálidas son solo un ejemplo: desaparecen con la primera estrella de verdad.",
-              ar: "النجوم الباهتة مجرد مثال – تختفي مع أول نجمة حقيقية.",
-              ru: "Бледные звёзды – только пример: они исчезнут с первой настоящей звездой.",
-            })}
-          </span>
-          <button type="button" onClick={onExamplesOff}>
-            {t({ de: "Ausblenden", en: "Hide", zh: "隐藏", hi: "छिपाएँ", es: "Ocultar", ar: "إخفاء", ru: "Скрыть" })}
-          </button>
-        </div>
-      )}
       {/* A line for grown-ups, never a tap a child sets off by chance: it only opens the panel. */}
       {!undo && suggestsCertificate(board, stars, linked, today) && (
         <div className="rw-example-note rw-cert-note">

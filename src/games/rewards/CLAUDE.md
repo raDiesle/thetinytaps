@@ -316,10 +316,12 @@ rows share one line that scrolls sideways, so the board keeps the screen.
 
 The board takes the page's whole width: no gallery of Vorlagen beside it (taken out, user request, 26 November 2026).
 
-A new board (from the wizard or the default) shows example stars (`Board.examples`, `exampleStars`): the
-first two days of a week (Monday and Tuesday, the second short of one), the first four days of a month, all but the
-last card of a day, two on a path – pale, with a line under the board saying so and „Ausblenden“. They are never in
-the log and never printed; the first real star or „Ausblenden“ ends them. An example field is open: a tap gives the real star.
+A board shows example stars only while it is made, in the editor's edit view (`exampleStars`, passed by
+`ChartEditor` unless its print view shows; user request, 5 December 2026): the first two days of a week (Monday and
+Tuesday, the second short of one), the first four days of a month, all but the last card of a day, two on a path –
+pale and dashed, with no note about them. They are never in the log, never on the screen in use („Am Bildschirm“
+starts empty, the line „Blasse Sterne sind nur ein Beispiel … Ausblenden“ went), never in the print view and never on
+paper.
 
 „📜 Rückblick“ (not on a collecting board) shows in place of the board the last weeks to look at together with the
 child – what already worked (T-18): one big, newest first, and all of them below as small pictures in a strip that
@@ -611,9 +613,9 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   (`.rw-pick-dialog`, user request, 1 December 2026).
 - Every action on the sheet and in the edit bar says what it does under the mouse (`title`): ⚙️, 🗑️, ＋, − ＋ at the
   stars, the reward's tag, the kinds, the Zeitraum, the frames, the tabs' 🗑️, the window's ✕ (user request, 27 November 2026).
-- While a chart is made its circles are empty, also on a chart with stars or examples
-  (`ticks`/`stars` `undefined` in `ChartEditor`): a star is stuck on or coloured in, never printed (user request, 27
-  November 2026); the stars are seen on the chart itself.
+- While a chart is made its circles hold no real stars (`ticks`/`stars` `undefined` in `ChartEditor`): a star is
+  stuck on or coloured in, never printed (user request, 27 November 2026); the stars are seen on the chart itself. A
+  board's edit view shows only its pale example stars, its print view none (user request, 5 December 2026).
 - **Every action on the sheet says in a few small words what it does** (user request, 27 November 2026): a drawn sign
   with its words beside it on a small pill (`SheetAction`: 🗑️ „Löschen“, ⇄ „Bild austauschen“, ⚙️ „Ändern“, or a
   `label` of its own such as „Belohnung ändern“; an add „＋ Schritt hinzufügen“, „＋ Foto“, „＋ Zeichen“), never an
@@ -716,8 +718,9 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   a first visit always starts with the wizard (`rewards.test.ts`, `plan.test.ts` check the empty defaults).
 - Boards and plans are one page: never a second page, menu card or wizard for one of them; a new kind of chart joins
   `CHART_TYPES` and the wizard's first step, its views placed in the time spans (`SPANS`).
-- A board is never shown empty the first time: templates and new boards show example stars as if in use, but never a
-  full board (`rewards.test.ts` checks), pale and named as examples, never saved and never printed.
+- A board is never made on an empty sheet: the editor's edit view shows example stars as if in use, but never a full
+  board (`rewards.test.ts` checks), pale, never saved, never on the screen in use, in the print view or on paper, and
+  with no note explaining them (user request, 5 December 2026).
 - What is done more than once a day gets a field each time, marked with its time of day (Zähne putzen: morning and
   evening); a linked game fills the field of the time it was played, never every field of the day.
 - Class names built from data get a prefix of their own (`rw-kind-${kind}`), never plain `rw-${id}`: `rw-day` and

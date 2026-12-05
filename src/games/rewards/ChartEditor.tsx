@@ -15,6 +15,7 @@ import {
   MONTH_LOOKS,
   type MonthLook,
   type MonthSpan,
+  exampleStars,
   NO_LINKED,
   newId,
   parseCellKey,
@@ -1124,9 +1125,9 @@ export function ChartEditor({
             onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
           >
             {/*
-              No stars in the circles while the chart is made, examples and real ones alike (user request, 27 November
-              2026): a star is stuck on or coloured in, never part of what is printed – the sheet shows what the paper
-              will.
+              No real stars in the circles while the chart is made (user request, 27 November 2026): a star is stuck on
+              or coloured in, never part of what is printed. A board's edit view shows pale example stars, so it looks
+              as in use; the print view shows none (user request, 5 December 2026).
             */}
             <PhotoTools.Provider value={photoTools}>
               <div className="rw-edit-sheet">
@@ -1147,6 +1148,7 @@ export function ChartEditor({
                   <BoardSheet
                     board={draft.board}
                     stars={undefined}
+                    examples={proof ? null : exampleStars(draft.board, day)}
                     linked={NO_LINKED}
                     today={today}
                     day={day}

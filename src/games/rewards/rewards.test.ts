@@ -427,11 +427,10 @@ describe("times of day", () => {
 describe("example stars", () => {
   const wednesday = new Date(2026, 9, 28);
 
-  // A new board looks like one in use, but never full: the user asked for Monday and Tuesday with stars.
-  test("every template starts with example stars on its first days, and none fills the board", () => {
+  // A board being made looks like one in use, but never full: the user asked for Monday and Tuesday with stars.
+  test("every template has example stars on its first days, and none fills the board", () => {
     for (const tpl of TEMPLATES) {
       const board = boardFromTemplate(tpl);
-      expect(board.examples, tpl.id).toBe(true);
       const examples = exampleStars(board, wednesday);
       const { count, goal } = progress(board, examples, NO_LINKED, wednesday);
       expect(count, tpl.id).toBeGreaterThan(0);
@@ -441,8 +440,14 @@ describe("example stars", () => {
     expect(Object.keys(week).map((k) => k.slice(0, 10))).toEqual(["2026-10-26", "2026-10-26", "2026-10-27"]);
   });
 
-  test("a board from a template shows them", () => {
-    for (const tpl of TEMPLATES) expect(boardFromTemplate(tpl).examples, tpl.id).toBe(true);
+  // Only the editor's edit view shows them (user request, 5 December 2026): never the screen in use, its note gone,
+  // never the print view.
+  test("only the editor's edit view shows them, never the screen in use or the print view", () => {
+    const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+    expect(read("./ChartEditor.tsx")).toContain("examples={proof ? null : exampleStars(draft.board, day)}");
+    const screen = read("./BoardScreen.tsx");
+    for (const gone of ["exampleStars", 'className="rw-example-note">', "onExamplesOff"]) expect(screen).not.toContain(gone);
+    for (const tpl of TEMPLATES) expect(Object.keys(boardFromTemplate(tpl)), tpl.id).not.toContain("examples");
   });
 });
 
@@ -460,7 +465,7 @@ describe("looking back", () => {
   });
 
   test("the Rückblick shows the weeks with stars, newest first, and leaves an empty week out", () => {
-    const week = { ...boardFromTemplate(TEMPLATES.find((t) => t.id === "woche") ?? TEMPLATES[0]), id: "w", examples: false };
+    const week = { ...boardFromTemplate(TEMPLATES.find((t) => t.id === "woche") ?? TEMPLATES[0]), id: "w" };
     const task = (week.tasks.find((t) => !t.slots) ?? week.tasks[0]).id;
     let log: StarLog = {};
     for (const day of [new Date(2026, 9, 27), new Date(2026, 9, 28), new Date(2026, 9, 6), new Date(2026, 7, 1)])
@@ -504,12 +509,11 @@ describe("Urkunde und Ausklingen (T-15)", () => {
     Object.fromEntries(days.flatMap((day) => slots.map((slot) => [cellKey(day, "z", slot), 1])));
   const dayBefore = (n: number) => new Date(2026, 9, 28 - n);
 
-  test("the board offers the certificate once its goal is reached, a day board after a full week, never with examples", () => {
+  test("the board offers the certificate once its goal is reached, a day board after a full week", () => {
     const four = starsOn([dayBefore(0), dayBefore(1)], ["morning", "evening"]);
     expect(suggestsCertificate(board, four, NO_LINKED, today)).toBe(false);
     const five = { ...four, [cellKey(dayBefore(2), "z", "morning")]: 1 };
     expect(suggestsCertificate(board, five, NO_LINKED, today)).toBe(true);
-    expect(suggestsCertificate({ ...board, examples: true }, five, NO_LINKED, today)).toBe(false);
     const day = { ...board, kind: "day" as const };
     const week = starsOn([1, 2, 3, 4, 5, 6, 7].map(dayBefore), ["morning", "evening"]);
     expect(suggestsCertificate(day, week, NO_LINKED, today)).toBe(true);

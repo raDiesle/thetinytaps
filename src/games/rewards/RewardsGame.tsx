@@ -348,17 +348,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         );
   const screen =
     type === "board"
-      ? board && (
-          <BoardScreen
-            board={board}
-            log={log}
-            setLog={setLog}
-            linked={linked}
-            day={boardDay}
-            onExamplesOff={() => changeBoard({ examples: false })}
-            onCertificate={() => setPanel("certificate")}
-          />
-        )
+      ? board && <BoardScreen board={board} log={log} setLog={setLog} linked={linked} day={boardDay} onCertificate={() => setPanel("certificate")} />
       : plan && <PlanScreen plan={plan} log={log} setLog={setLog} linked={linked} day={planDay} />;
   // The chart in use on the screen, neither made nor printed: what the child taps every day.
   const daily = !empty && !wizard && !step;
