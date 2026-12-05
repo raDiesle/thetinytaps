@@ -74,18 +74,20 @@ tap on the card) opens its window, which only swaps it for another card –
 its stars are its − ＋, its place is where it was put, 🗑️ takes it at once (↶ brings it back): never a second way in
 the window to do what the sheet already does (user feedback, November 2026: „Früher / Später“, „Entfernen“, „Sterne“ and
 „Jeden Tag / Nur Freitag“ went); the reward's ⇄ „Belohnung ändern“ (or a tap on it) opens the rewards, with no 🗑️: „Ohne
-Belohnung“ is the first of them, a reward like any other, with Tapsi in confetti as its picture (below). A new card comes from a tab „＋ Schritt hinzufügen“
-growing out of a card's frame (`InsertCard`, `InsertTab`, `withInserted`; user request, 27 November 2026: merged with the
-frame, never a loose round ＋): the first card carries two, before and after it, every other card one after it (the two
-belong to the first card, never the last), left and right in a line with its words running down the tab, above and
-below in a week's column across it – under the mouse a blue bar shows where it goes, in that card's part. The editor
-need not place things exactly as the finished chart does, but must look tidy (user feedback, 4 December 2026): while a
-plan is made its cards stand further apart (`--pl-insert-room` on `.pl-editing .pl-steps`), so every ＋ tab has clear
-room on both sides, never touching or covering the next card, and the first card's tab keeps clear of the part's sign
-(„Früh“) – a new tab or action on the sheet gets room of its own there too, never lies over a card or sign. Where a card
-or a week's row head is too small for the words (a phone on its side) the tab keeps only its ＋, the words in its
-tooltip (container queries in `planner.css`); a counting week's rows part a tab's height while it is made, its row's
-🗑️ tab on the left and the ＋ tab under the row above on the right. No empty ＋ card keeps a place:
+Belohnung“ is the first of them, a reward like any other, with Tapsi in confetti as its picture (below). A new card comes from a round ＋ „Schritt hinzufügen“
+(`InsertButton`, `InsertGap`, `withInserted`; user feedback, 5 December 2026: the tabs with their words running down a
+card's edge were cut off at the sheet's edges and looked stuck on – never bring such a tab back): in a line of one part's
+cards it stands between them as an item of its own (`.pl-gap`), one before the first card and one after every card,
+with „Schritt hinzufügen“ small under it where the gap is wide enough (a computer) and only the ＋ where it is not, the
+words then in its tooltip – words left out whole, never cut; in a grid of rows it is the same circle centred in the
+room beside the card, and in a week's column on the middle of a card's foot (over the first card on the middle of its
+top edge, between 🗑️ and ⇄; on a card too narrow for that, at its right corners) – never over a tab or a card's
+picture. Under the mouse a blue bar shows where the card goes, in that part. The editor need not place things exactly
+as the finished chart does, but must look tidy (user feedback, 4 December 2026): while a plan is made its cards stand
+further apart (`--pl-insert-room` on `.pl-editing .pl-steps`), so every ＋ has clear room of its own, never touching
+or covering a card or the part's sign („Früh“) – a new button or action on the sheet gets room of its own there too;
+a counting week's rows part a tab's height while it is made, its row's 🗑️ and ⇄ tabs and the ＋ on the foot of the row
+above sharing that gap. No empty ＋ card keeps a place:
 the cards always take the best layout, and are set out anew when one comes (user feedback, November 2026); only an
 empty day, line or column shows a ＋ place. A board of days shows its tasks as a strip of cards over the sheet (`EditTasks`): a
 tap swaps one, its 🗑️ takes it (never the last), ＋ adds one in the board's times of day; a collecting board has no
@@ -387,7 +389,9 @@ field carries the sign of its time on its edge, filled or not, on screen and on 
 (`Board.signs`, the pictures by default, or a part's own `partSigns`), none where 🗑️ hid them. A day is full with every time.
 A day always runs in its order – the morning's fields first, then the day's (midday or once a day), then the
 evening's (`dayFields`, `weekRows`) – each part on its own tint (`--rw-tint-morning`, `-day`, `-evening`, grey on a
-black-and-white print) where a sheet has more than one.
+black-and-white print) where a sheet has more than one. On a plan's lines the tint is a light wash with an edge in it,
+on a painted ground almost clear (`.rw-grounded`), so the ground shows behind the cards – never a solid band over it
+(user feedback, 5 December 2026: the morning and evening bands hid the meadow).
 
 ## The star flow
 

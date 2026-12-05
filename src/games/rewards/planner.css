@@ -2161,11 +2161,13 @@
 }
 
 /*
- * ＋ „Schritt hinzufügen“ at a card's edge while a plan is made: a new card right there, before it or after it (user
- * feedback, November 2026: WYSIWYG instead of an empty ＋ card keeping a place). A tab of the card's frame, in its
- * colour, growing out of its edge (user request, 27 November 2026: merged with the frame, never a loose round button
- * over the gap): beside a card in a line its words run down the tab, under a card in a column across it. Under the
- * mouse a bar along the edge shows where the card will go.
+ * ＋ „Schritt hinzufügen“ while a plan is made: a new card right there, before a card or after it (user feedback,
+ * November 2026: WYSIWYG instead of an empty ＋ card keeping a place). Across a line or a grid of rows it is a round ＋
+ * standing in the middle of the room beside the card, where the new card will go – never a tab with its words running
+ * down the card's edge, which was cut off at the sheet's edges and looked stuck on (user feedback, 5 December 2026); a
+ * line of cards even puts it between them as an item of its own, its words under it where the room is wide enough
+ * (`.pl-gap`, below). In a week's column the same round ＋ sits on the middle of a card's foot. Under the mouse a bar
+ * shows where the card will go.
  */
 .pl-insert {
   --pl-frame: max(2px, 3cqmin);
@@ -2194,53 +2196,71 @@
   color: #fff;
 }
 
-.pl-insert-row {
-  top: 50%;
-  flex-direction: column;
-  translate: 0 -50%;
+/*
+ * The round ＋ itself, beside a card in a line or a grid and under or over a card in a week's column: a circle of the
+ * chart's colour with a white rim, its words only in the tooltip.
+ */
+.pl-insert:is(.pl-insert-row, .pl-insert-column) {
+  justify-content: center;
+  width: var(--pl-plus);
+  height: var(--pl-plus);
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rw-ink) 30%, transparent),
+    0 1px 3px rgb(0 0 0 / 0.2);
 }
 
-.pl-insert-row > .pl-insert-text {
-  writing-mode: vertical-rl;
+.pl-insert:is(.pl-insert-row, .pl-insert-column) > .pl-insert-text {
+  display: none;
+}
+
+.pl-insert:is(.pl-insert-row, .pl-insert-column) > .pl-insert-sign {
+  width: 70%;
+  height: 70%;
+  background: none;
+  color: inherit;
+  font-size: calc(var(--pl-plus) * 0.6);
+}
+
+/* Beside a card: centred in the room between it and the next (`--pl-insert-room`), never wider than it. */
+.pl-insert-row {
+  --pl-plus: clamp(24px, calc(var(--pl-insert-room, 40px) - 8px), 38px);
+  top: 50%;
 }
 
 .pl-insert-row.before {
-  right: calc(100% + var(--pl-frame));
-  border-radius: 0.6em 0 0 0.6em;
-}
-
-.pl-insert-row.before > .pl-insert-text {
-  rotate: 180deg;
+  right: calc(100% + var(--pl-insert-room, 40px) / 2);
+  translate: 50% -50%;
 }
 
 .pl-insert-row.after {
-  left: calc(100% + var(--pl-frame));
-  border-radius: 0 0.6em 0.6em 0;
+  left: calc(100% + var(--pl-insert-room, 40px) / 2);
+  translate: -50% -50%;
 }
 
-/* Under a card in a column in its middle; over the first one at its right end, leaving its left to the 🗑️ tab. */
+/* In a week's column: on the middle of the card's foot, between it and the card below, and over the first card on the
+   middle of its top edge – between its 🗑️ and ⇄ tabs, never over one of them (the tab at the right end covered ⇄). */
 .pl-insert-column {
+  --pl-plus: clamp(20px, 20cqi, 30px);
   left: 50%;
-  padding: 0.3em 0.5em;
-  font-size: clamp(9px, 6cqmin, 13px);
-  translate: -50% 0;
+  translate: -50% -50%;
 }
 
 .pl-insert-column.before {
-  right: 4%;
-  left: auto;
-  max-width: 56%;
-  translate: none;
-}
-
-.pl-insert-column.before {
-  bottom: calc(100% + var(--pl-frame));
-  border-radius: 0.6em 0.6em 0 0;
+  top: calc(-1 * var(--pl-frame));
 }
 
 .pl-insert-column.after {
   top: calc(100% + var(--pl-frame));
-  border-radius: 0 0 0.6em 0.6em;
+}
+
+/* Where the 🗑️ and ⇄ tabs meet in the top edge's middle (below), the ＋ moves to the card's right corners. */
+@container (max-width: 90px) {
+  .pl-card > .pl-insert-column {
+    left: 100%;
+  }
 }
 
 /*
@@ -2255,39 +2275,10 @@
   padding-inline: var(--pl-insert-room);
 }
 
-/* A counting week's row heads while it is made: the rows part a tab's height, so the 🗑️ tab of a row (left) and the
-   ＋ tab under the row above (right) share that gap side by side, never covered by the next row. */
+/* A counting week's row heads while it is made: the rows part a tab's height, so the 🗑️ and ⇄ tabs of a row and the
+   round ＋ on the foot of the row above (in the middle between them) share that gap, never covered by the next row. */
 .pl-editing .pl-wgrid {
   row-gap: clamp(22px, 3.4cqw, 34px);
-}
-
-.pl-whead > .pl-insert-column {
-  right: 4%;
-  left: auto;
-  max-width: 56%;
-  translate: none;
-}
-
-/* A low card in a line keeps only the ＋ of its tab beside it, its words in the tooltip (a phone on its side). */
-@container (max-height: 150px) {
-  .pl-card > .pl-insert-row > .pl-insert-text {
-    display: none;
-  }
-}
-
-/* A narrow card in a week's column keeps only the ＋ of its tabs: its words beside the 🗑️ tab were cut to „Schritt
-   hinzu…“ and touched it (user feedback, 2 December 2026) – words are left out whole, never cut. */
-@container (max-width: 260px) {
-  .pl-card > .pl-insert-column > .pl-insert-text {
-    display: none;
-  }
-}
-
-/* A narrow row head keeps only the ＋ of its tab, its words in the tooltip: cut to „Schri…“ they said nothing. */
-@container (max-width: 200px) {
-  .pl-whead > .pl-insert > .pl-insert-text {
-    display: none;
-  }
 }
 
 .pl-insert-sign {
@@ -2332,16 +2323,118 @@
 
 .pl-editing .pl-card:has(> .pl-insert-row.after:is(:hover, :focus-visible))::after {
   top: 5%;
-  right: calc(-1 * var(--pl-frame) - 4px);
+  right: calc(var(--pl-insert-room, 40px) / -2 - 2.5px);
   width: 5px;
   height: 90%;
 }
 
 .pl-editing .pl-card:has(> .pl-insert-row.before:is(:hover, :focus-visible))::after {
   top: 5%;
-  left: calc(-1 * var(--pl-frame) - 4px);
+  left: calc(var(--pl-insert-room, 40px) / -2 - 2.5px);
   width: 5px;
   height: 90%;
+}
+
+/*
+ * A line of cards being made puts its ＋ between them, each in an item of its own (`InsertGap`): the room before the
+ * first card and after every card, spread with the cards, so the ＋ stands exactly between two cards. It grows into
+ * free room up to `max-width`; where it is wide enough (a computer's screen) „Schritt hinzufügen“ stands under the ＋,
+ * where not, only the ＋ with its words in the tooltip.
+ */
+.pl-editing .pl-steps.pl-line.pl-gapped {
+  gap: 0;
+  padding-inline: 0;
+}
+
+/* A part of several rows being made: each row a line of its own (`DaySteps`), one under the other. */
+.pl-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2cqmin;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pl-lines > .pl-steps {
+  flex: 1;
+  min-height: 0;
+}
+
+.pl-gap {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex: 1 1 88px;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  min-width: var(--pl-insert-room);
+  max-width: 120px;
+}
+
+.pl-gap-add {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 2px;
+  color: var(--rw-ink);
+  font-family: var(--font-rounded);
+  font-size: clamp(10px, 12cqi, 13px);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pl-gap-add > .pl-insert-sign {
+  box-sizing: border-box;
+  width: clamp(26px, 42cqi, 40px);
+  height: clamp(26px, 42cqi, 40px);
+  border: 2px solid #fff;
+  background: var(--rw-main);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rw-ink) 30%, transparent),
+    0 1px 3px rgb(0 0 0 / 0.2);
+  color: var(--rw-ink);
+  font-size: clamp(16px, 26cqi, 24px);
+}
+
+.pl-gap-add > .pl-insert-text {
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #fff 85%, transparent);
+}
+
+.pl-gap-add:is(:hover, :focus-visible) > .pl-insert-sign {
+  background: var(--rw-ink);
+  color: #fff;
+}
+
+/* Too narrow for the words: they are left out whole, never cut. */
+@container (max-width: 74px) {
+  .pl-gap-add > .pl-insert-text {
+    display: none;
+  }
+}
+
+/* The bar where the new card will go, behind the ＋. */
+.pl-gap:has(> .pl-gap-add:is(:hover, :focus-visible))::before {
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  left: 50%;
+  width: 5px;
+  border-radius: 999px;
+  background: #1c7ed6;
+  box-shadow: 0 0 0 2px #fff;
+  content: "";
+  translate: -50% 0;
+  pointer-events: none;
 }
 
 .pl-editing .pl-card:has(> .pl-insert-column.after:is(:hover, :focus-visible))::after {
@@ -2358,10 +2451,30 @@
   height: 5px;
 }
 
-/* A part of the day on its tint (rewards.css), so the lines tell themselves apart also without signs. */
+/* A part of the day on its tint (rewards.css), so the lines tell themselves apart also without signs: a light wash and
+   an edge in the tint, never a solid fill – on a painted ground almost clear, so the ground shows behind the cards
+   (user feedback, 5 December 2026: the solid morning and evening bands hid the meadow and every other ground). */
 .pl-row.pl-row-part {
+  --pl-tint: var(--rw-tint-day);
   padding: 1cqmin;
   border-radius: 2cqmin;
+}
+
+.pl-row.pl-row-part.rw-tint-morning {
+  --pl-tint: var(--rw-tint-morning);
+}
+
+.pl-row.pl-row-part.rw-tint-evening {
+  --pl-tint: var(--rw-tint-evening);
+}
+
+.pl-row.pl-row-part:is(.rw-tint-morning, .rw-tint-day, .rw-tint-evening) {
+  background: color-mix(in srgb, var(--pl-tint) 50%, transparent);
+  box-shadow: inset 0 0 0 max(2px, 0.5cqmin) var(--pl-tint);
+}
+
+.rw-grounded .pl-row.pl-row-part:is(.rw-tint-morning, .rw-tint-day, .rw-tint-evening) {
+  background: color-mix(in srgb, var(--pl-tint) 15%, transparent);
 }
 
 .pl-row.pl-row-part + .pl-row.pl-row-part {

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, Fragment } from "react";
 import { dayKey, weekOf } from "@/lib/days";
 import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/language";
 import { useFigure } from "@/lib/common";
@@ -785,76 +785,111 @@ function AddCard({ part, day, small = false, every = false }: { part?: Slot; day
   );
 }
 
+/** What each insert says under the mouse and reads out: where the new card goes. */
+const INSERT_NAMES: Record<"row" | "column", Record<"before" | "after", Localized>> = {
+  row: {
+    before: {
+      de: "Karte links davor einfügen",
+      en: "Insert a card on the left",
+      zh: "在左边插入卡片",
+      hi: "बाईं ओर कार्ड जोड़ें",
+      es: "Insertar una tarjeta a la izquierda",
+      ar: "إدراج بطاقة على اليسار",
+      ru: "Вставить карточку слева",
+    },
+    after: {
+      de: "Karte rechts dahinter einfügen",
+      en: "Insert a card on the right",
+      zh: "在右边插入卡片",
+      hi: "दाईं ओर कार्ड जोड़ें",
+      es: "Insertar una tarjeta a la derecha",
+      ar: "إدراج بطاقة على اليمين",
+      ru: "Вставить карточку справа",
+    },
+  },
+  column: {
+    before: {
+      de: "Karte darüber einfügen",
+      en: "Insert a card above",
+      zh: "在上面插入卡片",
+      hi: "ऊपर कार्ड जोड़ें",
+      es: "Insertar una tarjeta arriba",
+      ar: "إدراج بطاقة في الأعلى",
+      ru: "Вставить карточку выше",
+    },
+    after: {
+      de: "Karte darunter einfügen",
+      en: "Insert a card below",
+      zh: "在下面插入卡片",
+      hi: "नीचे कार्ड जोड़ें",
+      es: "Insertar una tarjeta abajo",
+      ar: "إدراج بطاقة في الأسفل",
+      ru: "Вставить карточку ниже",
+    },
+  },
+};
+
 /**
- * While a plan is made: a small round ＋ on a card's edge – after it, and on the first card before it too, so the first
- * card carries two – that puts a new card right there (user feedback, November 2026: WYSIWYG, left or right of any card;
- * user request, 27 November 2026: the two ＋ on the first card, not on the last). Under the mouse a bar shows where the
- * card goes. `axis` says whether the cards run across (a line) or down (a week's column).
+ * One insert while a plan is made: a ＋ that puts a new card right before or after `cell` (user feedback, November
+ * 2026: WYSIWYG, left or right of any card). `gap` makes it the round ＋ standing in the room between two cards of a
+ * line, its words under it where that room is wide enough (user feedback, 5 December 2026: the tabs on the cards' edges
+ * were cut off at the sheet's edges and looked stuck on); otherwise it is a round ＋ on the card's edge, centred in the
+ * room beside it (`InsertCard`).
+ */
+function InsertButton({
+  cell,
+  axis,
+  side,
+  every,
+  gap = false,
+}: {
+  cell: string;
+  axis: "row" | "column";
+  side: "before" | "after";
+  every: boolean;
+  gap?: boolean;
+}) {
+  const t = useT();
+  return (
+    <span
+      className={gap ? "pl-gap-add" : `pl-insert pl-insert-${axis} ${side}`}
+      data-edit="insert"
+      data-cell={cell}
+      data-side={side}
+      data-every={every ? "" : undefined}
+      role="button"
+      tabIndex={0}
+      aria-label={t(INSERT_NAMES[axis][side])}
+      title={t(INSERT_NAMES[axis][side])}
+    >
+      <InsertTab label={t(ADD_STEP)} />
+    </span>
+  );
+}
+
+/**
+ * While a plan is made, where its cards don't stand in one line: the ＋ on a card's edge – after it, and on the first
+ * card before it too, so the first card carries two (user request, 27 November 2026: the two ＋ on the first card, not
+ * on the last). Under the mouse a bar shows where the card goes. `axis` says whether the cards run across (a grid of
+ * rows) or down (a week's column). A line of cards puts its ＋ between the cards instead (`InsertGap`).
  */
 function InsertCard({ cell, axis, first, every }: { cell: string; axis: "row" | "column"; first: boolean; every: boolean }) {
-  const t = useT();
   const sides: ("before" | "after")[] = first ? ["before", "after"] : ["after"];
-  const names: Record<"before" | "after", Localized> = {
-    before:
-      axis === "row"
-        ? {
-            de: "Karte links davor einfügen",
-            en: "Insert a card on the left",
-            zh: "在左边插入卡片",
-            hi: "बाईं ओर कार्ड जोड़ें",
-            es: "Insertar una tarjeta a la izquierda",
-            ar: "إدراج بطاقة على اليسار",
-            ru: "Вставить карточку слева",
-          }
-        : {
-            de: "Karte darüber einfügen",
-            en: "Insert a card above",
-            zh: "在上面插入卡片",
-            hi: "ऊपर कार्ड जोड़ें",
-            es: "Insertar una tarjeta arriba",
-            ar: "إدراج بطاقة في الأعلى",
-            ru: "Вставить карточку выше",
-          },
-    after:
-      axis === "row"
-        ? {
-            de: "Karte rechts dahinter einfügen",
-            en: "Insert a card on the right",
-            zh: "在右边插入卡片",
-            hi: "दाईं ओर कार्ड जोड़ें",
-            es: "Insertar una tarjeta a la derecha",
-            ar: "إدراج بطاقة على اليمين",
-            ru: "Вставить карточку справа",
-          }
-        : {
-            de: "Karte darunter einfügen",
-            en: "Insert a card below",
-            zh: "在下面插入卡片",
-            hi: "नीचे कार्ड जोड़ें",
-            es: "Insertar una tarjeta abajo",
-            ar: "إدراج بطاقة في الأسفل",
-            ru: "Вставить карточку ниже",
-          },
-  };
   return (
     <>
       {sides.map((side) => (
-        <span
-          key={side}
-          className={`pl-insert pl-insert-${axis} ${side}`}
-          data-edit="insert"
-          data-cell={cell}
-          data-side={side}
-          data-every={every ? "" : undefined}
-          role="button"
-          tabIndex={0}
-          aria-label={t(names[side])}
-          title={t(names[side])}
-        >
-          <InsertTab label={t(ADD_STEP)} />
-        </span>
+        <InsertButton key={side} cell={cell} axis={axis} side={side} every={every} />
       ))}
     </>
+  );
+}
+
+/** The room between two cards of a line while it is made, holding the ＋ that puts a new card there (`InsertButton gap`). */
+function InsertGap({ cell, side }: { cell: string; side: "before" | "after" }) {
+  return (
+    <li className="pl-gap">
+      <InsertButton cell={cell} axis="row" side={side} every={false} gap />
+    </li>
   );
 }
 
@@ -904,7 +939,9 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   const box = field ? dayBox(props, steps, done, open) : null;
   // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column, the reward and the signs; each part a row of it.
   const width = (lead ? 0.62 : 1) * (counts && (plan.reward || edit) ? 0.82 : 1) * (signs ? 0.9 : 1);
-  const card = (step: PlanStep, line: PlanStep[]) => (
+  const insertable = edit && steps.length < stepLimit(steps);
+  // `gaps`: the line puts its ＋ between its cards (`InsertGap`), so the card carries none of its own.
+  const card = (step: PlanStep, line: PlanStep[], gaps = false) => (
     <StepCard
       day={day}
       step={step}
@@ -915,7 +952,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
       got={starsGot(ticks, linked, day, step)}
       counts={counts}
       edit={edit}
-      insert={edit && steps.length < stepLimit(steps) ? { axis: "row", first: step === line[0] } : undefined}
+      insert={insertable && !gaps ? { axis: "row", first: step === line[0] } : undefined}
     />
   );
   // Cards with star fields stand taller than wide, so the fields under the picture are big (`STAR_CARD`); so do printed
@@ -951,33 +988,64 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                 const share = lines.length > 1 ? lines.length : 1;
                 const { cols, rows } = planLayout(Math.max(1, row.length), (aspect * (box ? 1.5 : 1.12) * width * share) / cardAspect);
                 const inLine = lines.length > 1 && rows === 1;
+                // A part being made with room for more cards puts its ＋ between them (`InsertGap`): each of its rows a
+                // line of its own then, so a ＋ always stands in the middle between two cards, never glued to one card's
+                // edge (user feedback, 5 December 2026) – the editor need not place the cards exactly as the chart does.
+                const gaps = insertable && row.length > 0;
+                const slot = (step: PlanStep) => (
+                  <li className="pl-slot">
+                    {/* The marker the child moves on, under the card to do (never printed: on paper it is a real one) –
+                        only where the cards count no stars, which show what is done by themselves. */}
+                    {!field && !counts && !edit && !look.print && states[steps.indexOf(step)] === "now" && <PaperArrow className="pl-marker" />}
+                    {card(step, row, gaps)}
+                  </li>
+                );
+                const gapped = (chunk: PlanStep[], first: boolean) => (
+                  <ol className="pl-steps pl-line pl-gapped">
+                    {chunk.map((step, i) => (
+                      <Fragment key={step.id}>
+                        {first && i === 0 && <InsertGap cell={cellKey(day, step.id)} side="before" />}
+                        {slot(step)}
+                        <InsertGap cell={cellKey(day, step.id)} side="after" />
+                      </Fragment>
+                    ))}
+                  </ol>
+                );
+                const chunks = Array.from({ length: Math.ceil(row.length / cols) }, (_, i) => row.slice(i * cols, (i + 1) * cols));
                 return (
                   <div
                     key={part ?? "day"}
                     className={`pl-row${signs ? " pl-row-named" : ""}${named ? ` pl-row-part rw-tint-${part === "noon" ? "day" : part}` : ""}`}
                   >
                     {part && signs && <PartName plan={plan} part={part} lines={look.print && !look.color} edit={edit} />}
-                    <ol
-                      className={`pl-steps${inLine ? " pl-line" : ""}`}
-                      style={
-                        inLine ? undefined : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
-                      }
-                    >
-                      {row.map((step) => (
-                        <li key={step.id} className="pl-slot">
-                          {/* The marker the child moves on, under the card to do (never printed: on paper it is a real
-                              one) – only where the cards count no stars, which show what is done by themselves. */}
-                          {!field && !counts && !edit && !look.print && states[steps.indexOf(step)] === "now" && <PaperArrow className="pl-marker" />}
-                          {card(step, row)}
-                        </li>
-                      ))}
-                      {/* An empty part of the day: the one place to put its first card. */}
-                      {row.length === 0 && (
-                        <li className="pl-slot">
-                          <AddCard part={part} />
-                        </li>
-                      )}
-                    </ol>
+                    {gaps ? (
+                      chunks.length === 1 ? (
+                        gapped(row, true)
+                      ) : (
+                        <div className="pl-lines">
+                          {chunks.map((chunk, i) => (
+                            <Fragment key={chunk[0].id}>{gapped(chunk, i === 0)}</Fragment>
+                          ))}
+                        </div>
+                      )
+                    ) : (
+                      <ol
+                        className={`pl-steps${inLine ? " pl-line" : ""}`}
+                        style={
+                          inLine ? undefined : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
+                        }
+                      >
+                        {row.map((step) => (
+                          <Fragment key={step.id}>{slot(step)}</Fragment>
+                        ))}
+                        {/* An empty part of the day: the one place to put its first card. */}
+                        {row.length === 0 && (
+                          <li className="pl-slot">
+                            <AddCard part={part} />
+                          </li>
+                        )}
+                      </ol>
+                    )}
                   </div>
                 );
               })}

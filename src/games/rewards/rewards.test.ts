@@ -101,6 +101,24 @@ describe("catalogue", () => {
     expect(goal).toMatch(/aspect-ratio: \d+ \/ \d+;/);
   });
 
+  test("＋ „Schritt hinzufügen“ is a round button, never a tab with words down a card's edge (user feedback, 5 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/planner.css", "utf8");
+    expect(css).not.toContain("writing-mode");
+    const round = css.match(/\n\.pl-insert:is\(\.pl-insert-row, \.pl-insert-column\) \{([^}]*)\}/)?.[1] ?? "";
+    expect(round).toContain("border-radius: 50%;");
+    expect(css).toMatch(/\n\.pl-insert:is\(\.pl-insert-row, \.pl-insert-column\) > \.pl-insert-text \{\s*display: none;/);
+  });
+
+  test("a plan's part tints let a painted ground show, never a solid band (user feedback, 5 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/planner.css", "utf8");
+    const washes = [...css.matchAll(/\.pl-row\.pl-row-part:is\([^)]*\) \{([^}]*)\}/g)].map((m) => m[1] ?? "");
+    expect(washes.length).toBeGreaterThan(0);
+    for (const wash of washes) {
+      const share = wash.match(/background: color-mix\(in srgb, var\(--pl-tint\) (\d+)%, transparent\)/)?.[1];
+      expect(Number(share)).toBeLessThanOrEqual(50);
+    }
+  });
+
   test("a colour scheme offers matched colours, never one colour for everything (user request, 4 December 2026)", () => {
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     const hex = /^#[0-9a-f]{6}$/;
