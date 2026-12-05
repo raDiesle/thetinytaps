@@ -535,6 +535,25 @@ export function makeTurtle() {
   };
 }
 
+/** Half the length of the double paddle, from the middle to the tip of a blade. */
+export const PADDLE_REACH = 1.45;
+
+/** A double paddle: the shaft along y with a blade at each end, the blades facing ±z. */
+export function makePaddle() {
+  const group = new THREE.Group();
+  const wood = mat("#c98d52", 0.6);
+  group.add(solid(new THREE.CylinderGeometry(0.025, 0.025, PADDLE_REACH * 2 - 0.3, 8), wood));
+  const bladeGeo = new THREE.SphereGeometry(0.15, 16, 10);
+  bladeGeo.scale(0.85, 1.6, 0.16);
+  const bladeMat = mat("#e0a464", 0.6);
+  for (const end of [1, -1]) {
+    const blade = solid(bladeGeo, bladeMat);
+    blade.position.y = end * (PADDLE_REACH - 0.24);
+    group.add(blade);
+  }
+  return mergeParts(group);
+}
+
 /**
  * A little cartoon scorpion, about 0.4 m long, looking along +z: round body,
  * two claws and the tail curled up over its back. `walk(t)` wiggles its legs.

@@ -161,6 +161,22 @@ export const SEQUENCES: Sequence[] = [
         transition: "Es wird Abend, alle werden ruhig.",
       },
       {
+        movement: "sit_down",
+        seconds: 7.8,
+        energy: "calm",
+        situation:
+          "Nur in der langen Fassung: Zwei Krebse graben ein Paddel aus dem Sand und legen es auf Oles Panzer, Tapsi dreht sich nach vorn und setzt sich, das Kind gleich mit.",
+        transition: "Tapsi nimmt das Paddel auf, Ole krabbelt ins Wasser.",
+      },
+      {
+        movement: "canoe_paddle",
+        seconds: 17.2,
+        energy: "medium",
+        situation:
+          "Nur in der langen Fassung, spät, wenn das Kind schon mit den Pfoten gepaddelt hat: im Sitzen mit dem Doppelpaddel rudern, rechts und links; bei jedem Schlag spritzt das Wasser und Ole schwimmt ein Stück weiter hinaus, der Strand mit der offenen Truhe bleibt zurück.",
+        transition: "Tapsi legt das Paddel wieder auf Oles Rücken, die Sonne geht unter.",
+      },
+      {
         movement: "wave_hello",
         seconds: 13.5,
         energy: "calm",

@@ -184,6 +184,22 @@ export const TRANSLATION: StoryTranslation = {
       again: "耶，找到宝藏啦！",
       praise: "好多金子！我们发财啦！",
     },
+    // 🪑
+    {
+      name: "再坐下",
+      situation: "看，螃蟹给我们送来一把桨！",
+      instruction: "跟我一起坐下——像这样！",
+      praise: "出发啦！",
+    },
+    // 🚣
+    {
+      name: "用桨划船",
+      situation: "我们拿着桨，划到水上去。",
+      instruction: "看：桨在右边划水——再在左边。",
+      turn: "跟我一起划！",
+      again: "右边，左边——越划越远！",
+      praise: "划得真棒！宝藏岛在后面啦。",
+    },
     // 🌅
     {
       name: "挥手告别",

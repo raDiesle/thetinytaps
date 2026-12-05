@@ -183,6 +183,22 @@ export const TRANSLATION: StoryTranslation = {
       again: "¡Hurra, un tesoro!",
       praise: "¡Cuánto oro! ¡Somos ricos!",
     },
+    // 🪑
+    {
+      name: "Sentarse otra vez",
+      situation: "¡Mira, los cangrejos nos traen un remo!",
+      instruction: "Siéntate conmigo, ¡así!",
+      praise: "¡Nos vamos!",
+    },
+    // 🚣
+    {
+      name: "Remar con el remo",
+      situation: "Con el remo salimos al agua.",
+      instruction: "Mira: el remo al agua por la derecha, y por la izquierda.",
+      turn: "¡Rema conmigo!",
+      again: "Derecha, izquierda, ¡cada vez más lejos!",
+      praise: "¡Qué bien remamos! Allí atrás queda la Isla del Tesoro.",
+    },
     // 🌅
     {
       name: "Decir adiós",

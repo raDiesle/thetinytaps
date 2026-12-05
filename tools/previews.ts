@@ -364,7 +364,7 @@ const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
   },
   // The other stories likewise show a station in the middle of play, not their empty opening: Tapsi paddling on Ole
   // (Die Schatzinsel's fourth step), Tapsi on Wolle tapping the balloons (Die Wolkenreise's fourth).
-  // Die Schatzinsel: the whole screen 13.55 s in, where the long version shows 6:44 still to come (user request, 28
+  // Die Schatzinsel: the whole screen 13.55 s in, where the long version shows 7:11 still to come (6:44 before it rowed away; user request, 28
   // November 2026: the card and the outro's board show this moment) – opening and hello are alike in all three lengths,
   // so the moment is too, whichever length is stored. Only the dev server has `__adventure` to jump there: a built site
   // keeps the card's picture. Tapsi's arm is out to the side there, waving to Kiki, as on the picture the user chose.

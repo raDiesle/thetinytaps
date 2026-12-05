@@ -21,7 +21,11 @@ Fehler in späteren Leveln nicht wieder passiert.
   unten ins Wasser neben Ole, rechts, dann links), nie beide Arme in verschiedenen Bahnen zugleich,
   keine Kreise oder Achten in der Luft und kein Werkzeug, dessen Griff das Kind im Zimmer erst
   verstehen müsste. Lässt sich eine Bewegung nicht so einfach sagen („Hand nach vorn – und platsch!“),
-  ist sie zu schwer.
+  ist sie zu schwer. **Eine schwerere Abwandlung kommt spät und nur in der langen Fassung**, nach der
+  leichten, nie statt ihr (Wunsch Dezember 2026: was schon gebaut war, wiederverwenden): Die Schatzinsel
+  paddelt früh mit den Pfoten und rudert erst ganz am Ende der langen Fassung, nach der Truhe, mit dem
+  Doppelpaddel von der Insel weg – dann hat das Kind das Paddeln schon gemacht, und wer nicht mitkommt,
+  verliert nichts mehr von der Geschichte. Kurze und normale Fassung haben so eine Station nie.
 - **Nichts verlangen, wofür das Kind im Zimmer kein Gegenüber hat**: kein Drücken gegen eine Tür
   (stattdessen Spinnweben wegwedeln), kein Balancieren auf Schienen, kein schnelles Drehen.
 - **Nur zeigen, was zur Bewegung gehört.** Teile, die nicht Teil der Bewegung sind, sollen nicht
@@ -52,7 +56,10 @@ Fehler in späteren Leveln nicht wieder passiert.
   stellen sie direkt hinter Ole ab, Tapsi dreht sich auf Oles Rücken zu ihr um, greift tief hinein und
   wirft die Münzen mit beiden Armen hoch über sich – ein Goldregen.
 - **Das Ende hat eine feste Reihenfolge**: erst mit dem Schlüssel die Truhe öffnen, dann das Gold
-  werfen, dann freuen (zu uns umdrehen und jubeln), zum Schluss winken. Wird eine Station umgestellt,
+  werfen, dann freuen (zu uns umdrehen und jubeln), zum Schluss winken. In der langen Fassung liegt
+  zwischen Freuen und Winken das Wegrudern: Krebse graben das Paddel aus und legen es auf Oles Rücken,
+  Tapsi setzt sich dabei hin, rudert mit Ole hinaus in die Bucht und winkt von dort, Insel und offene
+  Truhe hinter sich. Wird eine Station umgestellt,
   wandert alles mit, was zu ihr gehört (Krebse, Deckel, Papagei, Abenddämmerung, Sätze).
 
 ## Die Welt antwortet im Takt
@@ -246,8 +253,9 @@ Fehler in späteren Leveln nicht wieder passiert.
   neue Ding in Tapsis Pfoten kommt in `held()` der Geschichte. **Aufheben und Ablegen gehen um den
   Körper herum**: erst zur Seite neben den Körper, dann nach vorn in die Pfoten; die zweite Pfote greift
   erst zu, wenn das Ding vor der Brust ist, und lässt beim Ablegen zuerst los. Dreht sich etwas Langes
-  dabei (früher das Paddel aufs Ufer), dreht es sich erst weit draußen und so herum, dass das nahe Ende vom
-  Körper weg schwingt. Und ein Clip spielt nicht ins Lob weiter, während schon abgelegt wird: Ein
+  dabei (das Paddel vom Panzer auf den Schoß und zurück), dreht es sich erst weit draußen über Oles Seite und so herum, dass das nahe Ende vom
+  Körper weg schwingt; auch sein Weg dorthin bleibt vor dem Bauch, nie zwischen Schoß und Seite hindurch nach
+  hinten (beim Aufheben des Paddels steckte sonst sein Schaft im Bauch). Und ein Clip spielt nicht ins Lob weiter, während schon abgelegt wird: Ein
   zweites Ausholen beim Ablegen schlug die Angel in den Körper. Was auf dem Panzer abgelegt ist (die Angel beim Paddeln),
   liegt oben auf und folgt seiner Wölbung, statt hineinzustecken, und liegt dort, wo es keiner Kamera
   im Weg steht: Ein aufrecht im Wasser stehendes Paddel versperrte die Sicht auf den Schwimmer.

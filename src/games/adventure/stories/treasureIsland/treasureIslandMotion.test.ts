@@ -5,8 +5,8 @@ import { HAND_PADDLE_DIP, HAND_PADDLE_PERIOD } from "../../three/clips";
 import { GUIDE_SIZE, Guide, LEG_THICKNESS } from "../../three/guide";
 import { quietStage, withoutScreen } from "../../three/headless";
 import { storyFrame, storyPose, storyTimes, worldPose } from "../../three/player";
-import { TURTLE_BACK, TURTLE_HALF_WIDTH, turtleTop } from "../../three/props";
-import type { StoryFrame } from "../story";
+import { PADDLE_REACH, TURTLE_BACK, TURTLE_HALF_WIDTH, turtleTop } from "../../three/props";
+import type { StoryFrame, StoryWorld } from "../story";
 import { TREASURE_ISLAND } from ".";
 import { ROLL_MIDDLE_RADIUS, ROLL_RADIUS, SIT_DROP, TURTLE_FLOAT } from "./layout";
 import { goes, S } from "./script";
@@ -18,7 +18,7 @@ import { goes, S } from "./script";
  * Plays the whole Schatzinsel without a screen, as the player does, and calls `look` with every frame of step `step`
  * once Tapsi is posed (every `every` s there; coarser before).
  */
-function playStep(step: number, every: number, look: (f: StoryFrame, guide: Guide, scene: THREE.Scene) => void) {
+function playStep(step: number, every: number, look: (f: StoryFrame, guide: Guide, scene: THREE.Scene, world: StoryWorld) => void) {
   const stage = quietStage();
   const guide = new Guide();
   stage.scene.add(guide.root);
@@ -31,7 +31,7 @@ function playStep(step: number, every: number, look: (f: StoryFrame, guide: Guid
     const result = world.update(f);
     guide.apply(worldPose(storyPose(TREASURE_ISLAND, f, result.walking ? 1 : 0), result), t);
     world.afterPose?.(f);
-    if (f.step === step && f.opening === null) look(f, guide, stage.scene);
+    if (f.step === step && f.opening === null) look(f, guide, stage.scene, world);
   }
 }
 
@@ -63,6 +63,41 @@ heavyTest("paddling with the paws, each paw comes down into the water beside Ole
     expect(above, `stroke ${n}: above the water`).toBeLessThan(0.08);
   }
   expect(deepest, "a paw in Ole's shell").toBeGreaterThan(-0.02);
+});
+
+// The double paddle comes back late and only in the long version (user request, December 2026): after the treasure
+// Tapsi rows away from the island with it. Each blade dips into the water once a go, and neither the blades nor the
+// shaft ever go into Ole's shell.
+heavyTest("rowing away in the long version, each blade dips into the water once a go and the paddle stays out of Ole's shell", () => {
+  const dips = [0, 0];
+  const wasAbove = [true, true];
+  let deepest = 0;
+  playStep(S.row, 0.025, (f, guide, _scene, world) => {
+    const paddle = world.held!()[1];
+    if (!paddle.visible) return;
+    // Tapsi sits in the middle of the shell facing Ole's head, so its own space is Ole's, up by its seat.
+    const ole = guide.root.getWorldPosition(new THREE.Vector3());
+    ole.y -= TURTLE_BACK - SIT_DROP;
+    const toOle = guide.root.quaternion.clone().invert();
+    paddle.updateWorldMatrix(true, false);
+    for (let k = -1; k <= 1; k += 0.05) {
+      const at = paddle
+        .localToWorld(new THREE.Vector3(0, k * (PADDLE_REACH - 0.15), 0))
+        .sub(ole)
+        .applyQuaternion(toOle);
+      deepest = Math.min(deepest, at.y - turtleTop(at.x, at.z));
+    }
+    const clip = f.act + f.demo;
+    if (clip < 0 || f.praise >= 0) return;
+    for (const [i, end] of [1, -1].entries()) {
+      const tip = paddle.localToWorld(new THREE.Vector3(0, end * (PADDLE_REACH - 0.15), 0));
+      const above = tip.y - (ole.y + TURTLE_FLOAT) > 0.12;
+      if (wasAbove[i] && !above) dips[i]++;
+      wasAbove[i] = above;
+    }
+  });
+  expect(dips, "dips of each blade").toEqual([goes(S.row), goes(S.row)]);
+  expect(deepest, "the paddle in Ole's shell").toBeGreaterThan(-0.02);
 });
 
 // From the low camera behind Tapsi the small coconuts were hard to see between the legs (user feedback, December

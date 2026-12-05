@@ -183,6 +183,22 @@ export const TRANSLATION: StoryTranslation = {
       again: "Hooray, a treasure!",
       praise: "So much gold! We're rich!",
     },
+    // 🪑
+    {
+      name: "Sit down again",
+      situation: "Look, the crabs are bringing us a paddle!",
+      instruction: "Sit down with me – like this!",
+      praise: "Off we go!",
+    },
+    // 🚣
+    {
+      name: "Row with the paddle",
+      situation: "With the paddle we row out onto the water.",
+      instruction: "Look: the paddle in the water on the right – and on the left.",
+      turn: "Paddle with me!",
+      again: "Right, left – further and further out!",
+      praise: "Great rowing! Treasure Island is back there.",
+    },
     // 🌅
     {
       name: "Wave goodbye",

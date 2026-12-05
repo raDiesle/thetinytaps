@@ -54,7 +54,7 @@ export const STORIES: StoryEntry[] = [
     sizes: [
       { length: "kurz", stations: 12, seconds: 209 },
       { length: "normal", stations: 16, seconds: 285 },
-      { length: "lang", stations: 22, seconds: 417 },
+      { length: "lang", stations: 24, seconds: 445 },
     ],
     load: () => import("./stories/treasureIsland").then((m) => m.TREASURE_ISLAND),
   },

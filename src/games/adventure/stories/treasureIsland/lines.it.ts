@@ -164,6 +164,20 @@ export const TRANSLATION: StoryTranslation = {
       again: "Urrà, un tesoro!",
       praise: "Quanto oro! Siamo ricchi!",
     },
+    // 🪑
+    {
+      situation: "Guarda, i granchi ci portano una pagaia!",
+      instruction: "Siediti con me, così!",
+      praise: "Si parte!",
+    },
+    // 🚣
+    {
+      situation: "Con la pagaia remiamo sull'acqua.",
+      instruction: "Guarda: la pagaia nell'acqua a destra, e a sinistra.",
+      turn: "Rema con me!",
+      again: "Destra, sinistra, sempre più lontano!",
+      praise: "Che bella remata! Laggiù c'è l'Isola del Tesoro.",
+    },
     // 🌅
     {
       situation: "Il sole tramonta.",

@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { SEQUENCES } from "../../library/sequences";
 import {
   BRUSH_PERIOD,
@@ -15,7 +16,7 @@ import {
   TOSS_AT,
   TOSS_PERIOD,
 } from "../../three/clips";
-import { JUMP_FROM, JUMP_TO, clamp01, smooth } from "./layout";
+import { JUMP_FROM, JUMP_TO, clamp01, smooth, v3 } from "./layout";
 
 // The steps of the story and when they happen: the step indices, travel and demo
 // times, and the periods the world is timed to. Used by world.ts and build() in index.ts.
@@ -45,8 +46,15 @@ export const S = {
   key: 18,
   coins: 19,
   hooray: 20,
-  bye: 21,
+  /** Only in the long version (versions.ts): the crabs bring the paddle, Tapsi sits down on Ole again … */
+  sitBack: 21,
+  /** … and rows away from the island with the double paddle. */
+  row: 22,
+  bye: 23,
 } as const;
+
+/** Seconds of one stroke cycle with the double paddle, as in the paddle clip: right, then left. */
+export const PADDLE_PERIOD = 2.8;
 
 /** The stomp clip: a foot comes down every half period, the left one first. */
 export const STOMP_PERIOD = 1.6;
@@ -59,8 +67,10 @@ export const SWING_PERIOD = 6;
  * Seconds of travel before each step: walking or paddling there, or the camera coming in. Kiki flies in
  * for the hello while the camera comes round to Tapsi's front; before the coins the lid opens, Ole turns round,
  * the crabs carry the chest up the beach behind Ole and Tapsi turns round to it on Ole's back (`CARRY`, `HOP_FROM`); before the hooray Tapsi turns round to us.
+ * Before sitting down again the crabs dig up the paddle and lay it on Ole's back (`PADDLE_CARRY`) while Tapsi turns
+ * forwards; before the rowing Tapsi takes it up and Ole crawls down into the water.
  */
-export const TRAVEL = [4, 3, 1.2, 3, 1, 2, 2.5, 3, 3, 3, 4, 2, 2, 3, 3, 3.5, 2, 6, 2.5, 7.5, 1.5, 1.5];
+export const TRAVEL = [4, 3, 1.2, 3, 1, 2, 2.5, 3, 3, 3, 4, 2, 2, 3, 3, 3.5, 2, 6, 2.5, 7.5, 1.5, 4.5, 3.5, 1.5];
 /**
  * Seconds Tapsi shows each movement alone first: whole loops of its clip, so the world stays in step.
  * Sitting down and getting up are not shown first: Tapsi and the child do them together, once, and the
@@ -88,6 +98,8 @@ export const DEMO = [
   KEY_PICKUP + KEY_TURN,
   TOSS_PERIOD,
   2,
+  0,
+  PADDLE_PERIOD,
   2,
 ];
 /**
@@ -120,10 +132,13 @@ export const CYCLES: ({ seconds: number; from: number } | null)[] = [
   { seconds: TOSS_PERIOD, from: 0 },
   null,
   null,
+  // A splash of each blade, and Ole further out.
+  { seconds: PADDLE_PERIOD, from: 0 },
+  null,
 ];
 export const LEAD = TRAVEL.map((t, i) => t + DEMO[i]);
 /** Seconds of praise at the end of each step; short after sitting down and getting up, so nobody waits sitting or standing. */
-export const PRAISE = sequence.steps.map((_, i) => (i === S.sit || i === S.stand ? 0.8 : 2.5));
+export const PRAISE = sequence.steps.map((_, i) => (i === S.sit || i === S.stand || i === S.sitBack ? 0.8 : 2.5));
 /** Seconds the child moves along in a step, after Tapsi has shown it. */
 export const actLength = (step: number) => sequence.steps[step].seconds - TRAVEL[step] - PRAISE[step];
 /** Seconds of a step's clip that the world follows: from when Tapsi shows it until the praise. */
@@ -161,3 +176,19 @@ export const CARRY = { up: 1.6, lift: 2.1, off: 2.6, down: 5.4, set: 5.8, gone: 
 /** In the coins step (seconds into it): Tapsi steps to the edge of Ole's back and turns round to the chest behind Ole, and stands. */
 export const HOP_FROM = 5.9;
 export const HOP_LAND = 6.7;
+
+/** How much more the paddle tips than the line between the hands. */
+export const PADDLE_TILT = 1.3;
+/** How far from its middle each paw holds the paddle while it lies on the lap (m). */
+export const PADDLE_GRIP = 0.22;
+/** The paddle lying across Tapsi's lap: its shaft (y) along x, the blades flat (z up); and along z, on Ole's back. */
+export const ACROSS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(0, 0, 1), v3(1, 0, 0), v3(0, 1, 0)));
+export const ALONG = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(-1, 0, 0), v3(0, 0, 1), v3(0, 1, 0)));
+/**
+ * In the sitBack step's travel (seconds into it): two crabs come up out of the sand beside Ole with the paddle, carry it
+ * to Ole's side, lift it onto the shell and dig themselves in again; meanwhile Tapsi turns round to face forwards.
+ */
+export const PADDLE_CARRY = { up: 0.3, risen: 1.1, at: 2.1, lifted: 3.1, gone: 4.1 };
+/** In the row step: Tapsi takes the paddle up off Ole's back (seconds into the step), and lays it down again (seconds into the praise). */
+export const PADDLE_TAKE = { from: 0.6, soft: 1.3 };
+export const PADDLE_LAY = { from: 1.0, soft: 1.2 };

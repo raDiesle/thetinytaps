@@ -16,7 +16,7 @@ und wie die Welt antwortet.
 | `categories.ts`             | **Ergebnis A**: 15 Kategorien, jeweils mit dem, was _nicht_ dazugehört                                                                          |
 | `movements/*.ts`            | **Ergebnis B**: 107 Bewegungen, eine Datei pro Kategorie; `movement(id)` findet eine                                                            |
 | `worlds.ts`, `scenarios.ts` | **Ergebnis C**: 18 Welten, jede mit 7–9 Momenten; jede Bewegung kommt in mindestens einer Welt vor                                              |
-| `sequences.ts`              | **Ergebnis D**: 5 Abläufe mit 9–22 Bewegungen und Sekunden, 153–359 s lang                                                                      |
+| `sequences.ts`              | **Ergebnis D**: 5 Abläufe mit 9–24 Bewegungen und Sekunden, 153–378 s lang                                                                      |
 | `situations.ts`             | **Ergebnis F**: Situationskatalog, je 6 typische Situationen für jede der 78 Körperbewegungen; `situationsFor(id)` findet sie für eine Bewegung |
 | diese Datei                 | **Ergebnis E**: Qualitätskontrolle                                                                                                              |
 
@@ -99,15 +99,16 @@ erzählt. Im selben Ablauf sollten sie aber nicht beide vorkommen:
 
 ### Abläufe (Ergebnis D)
 
-| Ablauf                       | Bewegungen | Dauer | Energie (r = ruhig, m = mittel, l = lebhaft) |
-| ---------------------------- | ---------- | ----- | -------------------------------------------- |
-| `treasure_island` (spielbar) | 22         | 359 s | r m r m r l l l l m m m m l r r m m r l l r  |
-| `space_trip`                 | 9          | 160 s | r m l m m m l r l                            |
-| `underwater_dive`            | 9          | 158 s | r m m m m l r m l                            |
-| `winter_forest_walk`         | 9          | 156 s | r m m m l r r l m                            |
-| `farm_morning`               | 9          | 153 s | r r m l m l m r m                            |
+| Ablauf                       | Bewegungen | Dauer | Energie (r = ruhig, m = mittel, l = lebhaft)    |
+| ---------------------------- | ---------- | ----- | ----------------------------------------------- |
+| `treasure_island` (spielbar) | 24         | 378 s | r m r m r l l l l m m m m l r r m m r l l r m r |
+| `space_trip`                 | 9          | 160 s | r m l m m m l r l                               |
+| `underwater_dive`            | 9          | 158 s | r m m m m l r m l                               |
+| `winter_forest_walk`         | 9          | 156 s | r m m m l r r l m                               |
+| `farm_morning`               | 9          | 153 s | r r m l m l m r m                               |
 
-Die 3D-Geschichte der Schatzinsel dauert länger als die 359 s der Tabelle, gut 6 Minuten. Vorher
+Die 3D-Geschichte der Schatzinsel dauert länger als die 378 s der Tabelle, in der langen Fassung gut 7 Minuten (die
+beiden letzten Bewegungen, Hinsetzen und Wegrudern mit dem Doppelpaddel, nur dort). Vorher
 zeigt eine rote Punktspur wie auf einer Schatzkarte den Weg bis zur Truhe (8 s). Danach macht
 Tapsi jede Bewegung erst einmal allein vor, bevor das Kind mitmacht (eine bis drei Runden der Bewegung, 2–5 s). Jede
 Bewegung läuft eine ganze Zahl von Runden, und zu jeder Runde gibt es ein Ziel (`CYCLES` in

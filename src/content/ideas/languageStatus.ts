@@ -515,7 +515,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🏝️ Die Schatzinsel",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text", it: "text" },
-        note: "Am 5. Dezember 2026 paddelt Tapsi mit den Pfoten statt mit dem Doppelpaddel: die Zeige-Anweisung des Paddelns („Schau: Hand nach vorn – und platsch ins Wasser! Rechts, und links.“) neu in allen Sprachen, auf Hindi auch „Jetzt du“ (ohne „Paddel“), noch nicht aufgenommen; bis dahin bleiben diese Sätze ohne Aufnahme, alles andere ist gesprochen.",
+        note: "Am 5. Dezember 2026 paddelt Tapsi mit den Pfoten statt mit dem Doppelpaddel: die Zeige-Anweisung des Paddelns („Schau: Hand nach vorn – und platsch ins Wasser! Rechts, und links.“) neu in allen Sprachen, auf Hindi auch „Jetzt du“ (ohne „Paddel“), noch nicht aufgenommen; bis dahin bleiben diese Sätze ohne Aufnahme, alles andere ist gesprochen. Am selben Tag kam in der langen Fassung nach der Schatztruhe das Wegrudern mit dem Doppelpaddel dazu (🪑 „Schau, die Krebse bringen uns ein Paddel!“, 🚣 „Mit dem Paddel rudern wir hinaus aufs Wasser.“, „Rechts, links – immer weiter hinaus!“, „Toll gerudert! Da hinten liegt die Schatzinsel.“): in allen Sprachen übersetzt, noch nicht aufgenommen; die Zeige-Anweisung „Schau: das Paddel rechts ins Wasser – und links.“, „Setz dich mit mir hin – so!“, „Los geht's!“ und „Paddel mit!“ sind die früheren Sätze und behalten ihre Aufnahmen.",
       },
       {
         label: "☁️ Die Wolkenreise",

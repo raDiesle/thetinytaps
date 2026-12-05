@@ -94,7 +94,7 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   November 2026), so a photo swapped keeps its place and the board stays one picture to take in at a glance, never a
   run of pictures again. A photo is a game's painted picture (whole, or the part `crop` names: Abstillen's first page
   cut to the child and Mama on the sofa), a menu's picture (Bewegungsabenteuer's treasure island card, the whole screen
-  0.75 s after 6:44 to go, with the dark dancer of that moment cut out and set back a little smaller into its bottom
+  13.55 s in (7:11 to go in the long version), with the dark dancer of that moment cut out and set back a little smaller into its bottom
   right corner, `INSETS`), or one of the board's own in `outro/pinnwand/`, made by `bun run previews --pinnwand` (`PIN_PHOTOS`):
   Zähne putzen's mouth from the side, the Timer's red disc a quarter round, the campfire round the menu shows
   (the same seed, `SEEDS`, without their words), the Tagesplan's day in two parts with a tick and its arrow, named

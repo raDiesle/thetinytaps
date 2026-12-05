@@ -10,6 +10,7 @@ import {
   makeCrab,
   makeKey,
   makeMonkey,
+  makePaddle,
   makePalm,
   makeParrot,
   makeRock,
@@ -182,6 +183,10 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
   // --- Things of the story -------------------------------------------------
   const turtle = makeTurtle();
   scene.add(turtle.group);
+  // The double paddle the crabs dig up at the end of the long version, for rowing away (hidden until then).
+  const paddle = makePaddle();
+  paddle.visible = false;
+  scene.add(paddle);
 
   // The fishing: the rod in Tapsi's paws, the float on its line, and a fish that leaps at every cast.
   const rod = makeRod();
@@ -446,6 +451,7 @@ export function makeWorld(scene: THREE.Scene, trailEnd?: number) {
     sea,
     clouds,
     turtle,
+    paddle,
     parrot,
     scorpions,
     bridge,

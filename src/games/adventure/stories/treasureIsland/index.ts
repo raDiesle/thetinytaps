@@ -26,7 +26,7 @@ import {
 } from "../../three/clips";
 import { GUIDE_SIZE, type Guide } from "../../three/guide";
 import { updateMoved } from "../../three/matrices";
-import { TURTLE_BACK, TURTLE_HALF_WIDTH, turtleTop } from "../../three/props";
+import { PADDLE_REACH, TURTLE_BACK, TURTLE_HALF_WIDTH, turtleTop } from "../../three/props";
 import { DAY, SUNSET, type Stage } from "../../three/stage";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { crossed, type Cue, type Story, type StoryFrame, type StoryTranslation, type StoryWorld } from "../story";
@@ -64,6 +64,8 @@ import {
   LAGOON_LEVEL,
   LOCK,
   MONKEY_Z,
+  PADDLE_REST,
+  PADDLE_SAND,
   PARTY,
   RAFT_FROM,
   RAFT_TO,
@@ -97,12 +99,16 @@ import {
   v3,
   WEB_GAP,
   WEB_STAND,
+  ROW_LAND,
+  ROW_WATER,
   WEB_Z,
   WINCH_X,
   WINCH_Z,
 } from "./layout";
 import {
+  ACROSS,
   actLength,
+  ALONG,
   bumpTime,
   CARRY,
   CAST_LANDS,
@@ -120,6 +126,12 @@ import {
   HOP_LAND,
   OPENING,
   OPENING_CUT,
+  PADDLE_CARRY,
+  PADDLE_GRIP,
+  PADDLE_LAY,
+  PADDLE_PERIOD,
+  PADDLE_TAKE,
+  PADDLE_TILT,
   PRAISE,
   REACH_PERIOD,
   REEL,
@@ -203,6 +215,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     sea,
     clouds,
     turtle,
+    paddle,
     parrot,
     scorpions,
     bridge,
@@ -277,6 +290,13 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
   const restQ = new THREE.Quaternion();
   const heldQ = new THREE.Quaternion();
   const sideQ = new THREE.Quaternion();
+  const lapQ = new THREE.Quaternion();
+  const paddleQ = new THREE.Quaternion();
+  const paddleRestQ = new THREE.Quaternion();
+  const tmpQ = new THREE.Quaternion();
+  const basis = new THREE.Matrix4();
+  /** How high each blade's tip was over the water in the frame before, to splash once as it dips in. */
+  const bladeY = [1, 1];
   let sunsetDone = -1;
   let lastTime = 0;
   let lastOpening = -1;
@@ -378,8 +398,11 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
         return [BAY.x, BAY.z];
       case S.hooray:
       case S.coins:
+      case S.sitBack:
       case S.bye:
         return [party.x, party.z];
+      case S.row:
+        return ROW_WATER[ROW_WATER.length - 1];
       default:
         return [SHORE.x, SHORE.z];
     }
@@ -424,7 +447,13 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
   const turtleY = (x: number, z: number, time: number) => Math.max(groundHeight(x, z), bridgeTop(x, z), waterAt(x, z, time) - TURTLE_FLOAT);
 
   /** Where Tapsi's feet are while showing and doing a step's movement, for the cameras: on Ole's back. */
-  function actSpot(step: number, act: number, out: THREE.Vector3) {
+  function actSpot(step: number, f: { local: number; act: number; praise: number }, out: THREE.Vector3) {
+    const { act } = f;
+    // Rowing away: sitting on Ole as it crawls down into the water and swims out into the bay.
+    if (step === S.row || (step === S.bye && has(S.row))) {
+      rowPlace(step, f);
+      return out.set(rowAt.x, turtleY(rowAt.x, rowAt.z, 0) + TURTLE_BACK - SIT_DROP, rowAt.z);
+    }
     if (step <= S.paddle) return out.set(0, TURTLE_BACK - TURTLE_FLOAT - (step >= S.sit ? SIT_DROP : 0), boatZ(step, act));
     // At the end Tapsi stands on Ole's back: at its edge by the chest behind Ole, then in its middle again.
     if (step >= S.coins) {
@@ -447,7 +476,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
 
   /** The camera of a step from when Tapsi shows the movement until the praise: position and point looked at. */
   function actShot(step: number, f: { local: number; act: number; demo: number; praise: number; time: number }, pos: THREE.Vector3, look: THREE.Vector3) {
-    const at = actSpot(step, f.act, spot);
+    const at = actSpot(step, f, spot);
     const clip = f.act + DEMO[step];
     switch (step) {
       case S.fish:
@@ -585,15 +614,40 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
         }
         return;
       }
+      case S.sitBack:
+        // From the beach on Tapsi's left and a little ahead: the crabs bring the paddle up out of the sand to Ole's
+        // side, Tapsi turns round to face the way Ole looks and sits down, where sitting down shows best.
+        rear(at, pos, look, -0.35, 1.3, 1.35);
+        look.y -= 0.05;
+        return;
+      case S.row: {
+        // Straight behind Tapsi, the way Ole swims, as for the paddling at sea: left is left, both blades dip into
+        // the water at Ole's sides and the whole shell shows below. In the praise round to the front, where the beach
+        // with the open chest and the island lie behind Tapsi (actSpot has just placed Ole: rowAt).
+        const { yaw } = rowAt;
+        rear(at, pos, look, yaw - ISLAND, 1.15, 1.3);
+        look.y -= 0.2;
+        const k = smooth((f.praise - 0.3) / 2);
+        if (k > 0) {
+          rowFront(at, yaw, tmpA, tmpB);
+          orbitBlend(at, pos, look, tmpA, tmpB, k, pos, look);
+        }
+        return;
+      }
       case S.hooray:
         // In front: Tapsi has turned round to us and jumps for joy, the gold glittering out of the chest behind.
         rear(at, pos, look, 0.1, 1.5, 1.25);
         look.y += 0.45;
         return;
       case S.bye: {
-        // In front; at the end the camera rises and flies back to show the whole island at sunset.
-        rear(at, pos, look, 0, 1.6, 1.3);
-        look.y += 0.6;
+        // In front; at the end the camera rises and flies back to show the whole island at sunset. Rowed out into the
+        // bay, in front of Tapsi out on the water, the beach and the island behind.
+        if (whole) {
+          rowFront(at, rowAt.yaw, pos, look);
+        } else {
+          rear(at, pos, look, 0, 1.6, 1.3);
+          look.y += 0.6;
+        }
         const k = smooth((f.act - actLength(step) + 1.5) / 7);
         if (whole) {
           pos.lerp(tmpA.set(-12, 21, SHORE.z - 26), k);
@@ -608,6 +662,12 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
       default:
         rear(at, pos, look, 0, 1.6);
     }
+  }
+
+  /** In front of Tapsi rowing away, looking back at it: Tapsi and Ole big, the beach with the open chest and the island behind. */
+  function rowFront(at: THREE.Vector3, yaw: number, pos: THREE.Vector3, look: THREE.Vector3) {
+    rear(at, pos, look, yaw - ISLAND + Math.PI, 1.2, 1.45);
+    look.y += 0.3;
   }
 
   /**
@@ -710,6 +770,52 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
   /** 0 → 1 → 0 over a walk that takes k from 0 to 1: Ole starts and stops its steps softly. */
   const walkingAt = (k: number) => (k > 0 && k < 1 ? ss(0, 0.08, k) * ss(1, 0.9, k) : 0);
 
+  /** The way Ole goes when Tapsi rows away: head first down the beach into the bay, then out into it. */
+  const ROW: [number, number][] = [...ROW_LAND, ...ROW_WATER.slice(1)];
+  const ROW_LENGTH = routeLength(ROW);
+  /** How far along `ROW` (0..1) Ole has crawled down into the water, where the rowing starts. */
+  const ROW_SHORE = routeLength(ROW_LAND) / ROW_LENGTH;
+  /** Ole side on where Tapsi cheered, its head along the beach: where the rowing away starts. */
+  const ROW_YAW = ISLAND - Math.PI * 1.5;
+  /** Where Ole is while Tapsi rows away (`rowPlace`), which way it looks and how much it walks. */
+  const rowAt = { x: 0, z: 0, yaw: ROW_YAW, walking: 0, stride: 0 };
+
+  /**
+   * Ole while Tapsi rows away, at a moment of the row step (or after it, in the goodbye): head first along the beach
+   * and down into the water while Tapsi takes up the paddle; then out into the bay, gliding on steadily and surging a
+   * little more after every stroke, so each stroke is seen to push it; and on to a stop in the praise.
+   */
+  function rowPlace(step: number, f: { local: number; act: number; praise: number }) {
+    rowAt.walking = 0;
+    let e = 1;
+    if (step === S.row && f.act < -DEMO[S.row]) {
+      const k = clamp01((f.local - 0.2) / (TRAVEL[S.row] - 0.4));
+      e = (smooth(k) * 0.5 + k * 0.5) * ROW_SHORE;
+      rowAt.walking = walkingAt(k);
+    } else if (step === S.row && f.praise < 0) {
+      const len = clipLength(S.row);
+      const half = PADDLE_PERIOD / 2;
+      const strokes = 2 * goes(S.row);
+      const c = Math.min(f.act + DEMO[S.row], len);
+      const n = Math.floor(c / half);
+      const push = (x: number) => 1 - (1 - clamp01(x)) ** 2;
+      const pushed = Math.min(strokes, n + push((c - n * half - 0.25) / (half - 0.25)));
+      e = ROW_SHORE + (1 - ROW_SHORE) * 0.9 * ((c / len) * 0.6 + (pushed / strokes) * 0.4);
+    } else if (step === S.row) {
+      e = ROW_SHORE + (1 - ROW_SHORE) * (0.9 + 0.1 * (1 - (1 - clamp01(f.praise / 2.2)) ** 2));
+    }
+    [rowAt.x, rowAt.z] = along(ROW, e);
+    rowAt.stride = ((e * ROW_LENGTH) / STRIDE) * TAU;
+    // Facing the way it goes, from the way it stood side on.
+    const d = 0.4 / ROW_LENGTH;
+    const [ax, az] = along(ROW, Math.max(0, e - d));
+    const [bx, bz] = along(ROW, Math.min(1, e + d));
+    let turn = Math.atan2(bx - ax, bz - az) - ROW_YAW;
+    turn -= Math.round(turn / TAU) * TAU;
+    rowAt.yaw = ROW_YAW + turn * ss(0, 0.06, e);
+    return rowAt;
+  }
+
   /**
    * Ole carries Tapsi through the story: swimming at sea, up the beach, along
    * the routes between the stations and across the bridge, through the door
@@ -779,6 +885,20 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
       ride.yaw = ISLAND - Math.PI / 2 - Math.PI * e;
       ride.walking = walkingAt(k);
       ride.stride = e * 5 * TAU;
+    } else if (step === S.sitBack) {
+      // Still where Tapsi cheered while the crabs bring the paddle; Tapsi turns round from us to face the way Ole looks.
+      [ride.x, ride.z] = standAt(step);
+      ride.yaw = ROW_YAW;
+      ride.side = 1 - smooth((f.local - 0.4) / 1.6);
+    } else if (step === S.row || (step === S.bye && has(S.row))) {
+      // Rowing away from the island, out into the bay.
+      rowPlace(step, f);
+      ride.x = rowAt.x;
+      ride.z = rowAt.z;
+      ride.yaw = rowAt.yaw;
+      ride.walking = rowAt.walking;
+      ride.stride = rowAt.stride;
+      ride.side = 0;
     } else if (step > S.coins) {
       [ride.x, ride.z] = standAt(step);
       ride.yaw = ISLAND - Math.PI * 1.5;
@@ -823,6 +943,186 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     turtle.group.worldToLocal(out.set(x, turtle.group.position.y, z));
     out.y = turtleTop(out.x, out.z);
     return turtle.group.localToWorld(out);
+  }
+
+  /** The paddle lying along the left side of Ole's shell, the blades flat. */
+  function paddleResting(pos: THREE.Vector3, q: THREE.Quaternion) {
+    turtle.group.localToWorld(pos.copy(PADDLE_REST));
+    return q.copy(turtle.group.quaternion).multiply(ALONG);
+  }
+
+  /**
+   * Which way the elbows point as the paddle is laid down (body space, the left arm's; the right one's mirrored): out
+   * to their own side, forwards and down, so the arms bend round the body, never into it.
+   */
+  /**
+   * The way point between the lap and the paddle's place on Ole's back: up and out to the side, but no nearer the
+   * tummy than the lap, so the shaft passes in front of it.
+   */
+  function overTheSide(lap: THREE.Vector3, rest: THREE.Vector3, out: THREE.Vector3) {
+    const forward = tmpD.set(0, 0, 1).applyQuaternion(guide.root.quaternion).setY(0).normalize();
+    out.copy(lap).lerp(rest, 0.4);
+    out.addScaledVector(forward, Math.max(0, lap.dot(forward) + 0.08 - out.dot(forward)));
+    out.y = lap.y + 0.3;
+    return out;
+  }
+
+  /** The paddle turned end for end about its blades' normal, so it looks the same (`holdPaddle` lays it down so). */
+  const TURNED = new THREE.Quaternion().setFromAxisAngle(v3(0, 0, 1), Math.PI);
+  const PADDLE_ELBOW_L = v3(1, -0.6, 0.4);
+  const PADDLE_ELBOW_R = v3(-1, -0.6, 0.4);
+
+  /**
+   * Only in the long version, before sitting down again: two crabs come up out of the sand beside Ole with the paddle
+   * on their backs, carry it to Ole's left side, lift it up onto the shell and dig themselves in again (`PADDLE_CARRY`).
+   */
+  function carryPaddle(f: StoryFrame) {
+    if (!whole || f.step !== S.sitBack || f.opening !== null) return;
+    const t = f.local;
+    const C = PADDLE_CARRY;
+    if (t < C.up || t > C.gone + 0.3) return;
+    updateMoved(turtle.group);
+    const out = turtle.group.localToWorld(tmpA.copy(PADDLE_SAND).setX(PADDLE_SAND.x + 0.75));
+    const beside = turtle.group.localToWorld(tmpB.copy(PADDLE_SAND));
+    out.y = groundHeight(out.x, out.z) + 0.32;
+    beside.y = groundHeight(beside.x, beside.z) + 0.32;
+    const rise = smooth((t - C.up) / (C.risen - C.up));
+    const walk = smooth((t - C.risen) / (C.at - C.risen));
+    const lift = smooth((t - C.at) / (C.lifted - C.at));
+    const dig = smooth((t - C.lifted - 0.1) / (C.gone - C.lifted - 0.1));
+    // Up out of the sand on the crabs' backs, carried to Ole's side, and up over the shell's edge onto it.
+    const p = paddle.position.lerpVectors(out, beside, walk);
+    p.y -= 0.75 * (1 - rise) - (walk > 0 && walk < 1 ? Math.abs(Math.sin(f.time * 9)) * 0.03 : 0);
+    if (lift > 0) {
+      p.lerp(turtle.group.localToWorld(tmpC.copy(PADDLE_REST)), lift);
+      p.y += Math.sin(lift * Math.PI) * 0.25;
+    }
+    paddle.quaternion.copy(turtle.group.quaternion).multiply(ALONG);
+    updateMoved(paddle);
+    // Under the paddle's two ends while carrying it; beside Ole they stay where they are while lifting it up, then go.
+    const along = tmpD.set(0, 1, 0).applyQuaternion(paddle.quaternion);
+    porters.forEach((crab, i) => {
+      crab.group.visible = true;
+      const at = crab.group.position.copy(lift > 0 ? beside : p).addScaledVector(along, (i ? 1 : -1) * (PADDLE_REACH - 0.35));
+      at.y = groundHeight(at.x, at.z) - 0.6 * (1 - rise) - 0.6 * dig;
+      crab.group.rotation.y = Math.atan2(turtle.group.position.x - at.x, turtle.group.position.z - at.z);
+      crab.dance(f.time * 1.5 + i, 0.3);
+    });
+    if (crossed(f, C.up)) sand.burst(out, 18, 2);
+    if (crossed(f, C.lifted)) cue("knock");
+    if (crossed(f, C.lifted + 0.2)) sand.burst(beside, 14, 2);
+  }
+
+  /**
+   * The paddle in the long version's ending: on Ole's back once the crabs have put it there. Before the rowing Tapsi
+   * lifts it onto the lap, the left paw first (it lies on Ole's left); rowing, its shaft runs through both paws, tipped
+   * a little more, so the low blade reaches the water and splashes as it dips in; in the praise it goes back across the
+   * lap and Tapsi lays it on Ole's back again, the right paw letting go first, so the paws are free to wave goodbye.
+   */
+  function holdPaddle(f: StoryFrame) {
+    const { step, praise } = f;
+    paddle.visible = whole && f.opening === null && (step > S.sitBack || (step === S.sitBack && f.local >= PADDLE_CARRY.up));
+    // Carried by the crabs (carryPaddle).
+    if (!paddle.visible || (step === S.sitBack && f.local < PADDLE_CARRY.lifted)) return;
+    updateMoved(guide.root);
+    if (step !== S.row) {
+      paddleResting(paddle.position, paddle.quaternion);
+      updateMoved(paddle);
+      return;
+    }
+    const clip = f.act + f.demo;
+    // Across the lap, the blades flat; the paddle's own y (the shaft) to Tapsi's left.
+    const lapPos = guide.lap.getWorldPosition(tmpA);
+    lapQ.copy(guide.lap.getWorldQuaternion(tmpQ)).multiply(ACROSS);
+    const pick = smooth((f.local - PADDLE_TAKE.from) / PADDLE_TAKE.soft);
+    const grabL = smooth((f.local - 0.1) / 0.5);
+    const grabR = smooth((f.local - (PADDLE_TAKE.from + 0.7)) / 0.5);
+    const hold = smooth(clip / 0.7) * (1 - smooth(praise / 0.9));
+    const lay = smooth((praise - PADDLE_LAY.from) / PADDLE_LAY.soft);
+    const left = guide.gripPoint("L", new THREE.Vector3());
+    const right = guide.gripPoint("R", new THREE.Vector3());
+    const mid = left.clone().add(right).multiplyScalar(0.5);
+    if (lay > 0) {
+      // Up and out to the left, over the side of the shell, and down onto it.
+      const rest = paddleResting(tmpC, paddleRestQ);
+      const over = overTheSide(lapPos, tmpC, tmpB);
+      const u = 1 - lay;
+      paddle.position
+        .set(0, 0, 0)
+        .addScaledVector(lapPos, u * u)
+        .addScaledVector(over, 2 * u * lay)
+        .addScaledVector(tmpC, lay * lay);
+      // Turned along Ole only once it is out over the side, its inner end swinging forwards, away from Tapsi: turned
+      // the other way round (the paddle looks the same either way) that end swept back through the tummy.
+      paddle.quaternion.slerpQuaternions(lapQ, rest.multiply(TURNED), smooth((lay - 0.35) / 0.65));
+    } else if (hold > 0) {
+      // The shaft runs from paw to paw; tipped a little more than the paws, so the low blade reaches the water.
+      // Worked out in Ole's own space, which turns as Ole swims out.
+      const shaftAlong = left.clone().sub(right).applyQuaternion(tmpQ.copy(turtle.group.quaternion).invert());
+      const flat = Math.hypot(shaftAlong.x, shaftAlong.z);
+      let tilt = Math.atan2(shaftAlong.y, flat) * PADDLE_TILT;
+      // But never so much that the shaft goes through Ole: on the low side it has to pass over the shell.
+      const lowX = (shaftAlong.x / flat) * (tilt > 0 ? -1 : 1);
+      if (Math.abs(lowX) > 0.2) {
+        const m = turtle.group.worldToLocal(mid.clone());
+        let most = Infinity;
+        for (const k of [0.3, 0.55, 0.8, 1]) {
+          const x = Math.sign(lowX) * TURTLE_HALF_WIDTH * k;
+          const toShell = (x - m.x) / lowX;
+          if (toShell > 0.05) most = Math.min(most, Math.atan2(m.y - (turtleTop(x, 0) + 0.08), toShell));
+        }
+        tilt = Math.sign(tilt) * Math.min(Math.abs(tilt), Math.max(0, most));
+      }
+      const shaft = v3((shaftAlong.x / flat) * Math.cos(tilt), Math.sin(tilt), (shaftAlong.z / flat) * Math.cos(tilt)).applyQuaternion(turtle.group.quaternion);
+      // The blades face the way Ole swims.
+      const ahead = v3(Math.sin(guide.root.rotation.y), 0, Math.cos(guide.root.rotation.y));
+      ahead.addScaledVector(shaft, -ahead.dot(shaft)).normalize();
+      paddleQ.setFromRotationMatrix(basis.makeBasis(new THREE.Vector3().crossVectors(shaft, ahead), shaft, ahead));
+      // Lifted clear of the thighs while it turns from lying flat to upright.
+      paddle.position.lerpVectors(lapPos, mid, hold).y += Math.sin(hold * Math.PI) * 0.1;
+      paddle.quaternion.slerpQuaternions(lapQ, paddleQ, hold);
+    } else if (pick < 1) {
+      // Lifted off Ole's back, turned across while still out over the side, and laid across the lap.
+      const rest = paddleResting(tmpC, paddleRestQ);
+      const over = overTheSide(lapPos, tmpC, tmpB);
+      const u = 1 - pick;
+      paddle.position
+        .set(0, 0, 0)
+        .addScaledVector(tmpC, u * u)
+        .addScaledVector(over, 2 * u * pick)
+        .addScaledVector(lapPos, pick * pick);
+      paddle.quaternion.slerpQuaternions(rest.multiply(TURNED), lapQ, smooth(pick / 0.65));
+    } else {
+      paddle.position.copy(lapPos);
+      paddle.quaternion.copy(lapQ);
+    }
+    updateMoved(paddle);
+
+    // The paws on the shaft: a shoulder's width apart on the lap, where they are when rowing.
+    const along = tmpC.set(0, 1, 0).applyQuaternion(paddle.quaternion);
+    const center = paddle.position;
+    const letR = smooth((praise - PADDLE_LAY.from) / 0.3);
+    const letL = smooth((praise - (PADDLE_LAY.from + PADDLE_LAY.soft) + 0.1) / 0.3);
+    const steer = smooth((praise - 0.9) / 0.4);
+    for (const [hand, at, lap, weight, elbow] of [
+      ["L", left, PADDLE_GRIP, (1 - letL) * grabL, PADDLE_ELBOW_L],
+      ["R", right, -PADDLE_GRIP, (1 - letR) * grabR, PADDLE_ELBOW_R],
+    ] as const) {
+      const s = lap + (at.clone().sub(center).dot(along) - lap) * hold;
+      guide.hold(hand, center.clone().addScaledVector(along, s), along, weight, elbow, steer);
+    }
+    if (crossed(f, LEAD[S.row] + actLength(S.row) + PADDLE_LAY.from + PADDLE_LAY.soft)) cue("knock");
+
+    // A splash whenever a blade dips into the water.
+    for (const [i, end] of [1, -1].entries()) {
+      const tip = paddle.localToWorld(tmpB.set(0, end * (PADDLE_REACH - 0.15), 0));
+      const water = waterAt(tip.x, tip.z, f.time);
+      if (hold > 0.9 && bladeY[i] >= 0.12 && tip.y - water < 0.12) {
+        spray.burst(v3(tip.x, water + 0.1, tip.z), 22, 3);
+        cue("splash");
+      }
+      bladeY[i] = tip.y - water;
+    }
   }
 
   /**
@@ -1147,11 +1447,16 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     tube([far.clone().addScaledVector(along, 0.1), ...held, ...tail], 32);
   }
 
-  /** How far Tapsi leans forward: picking up and laying down the rod. */
+  /** How far Tapsi leans forward: picking up and laying down the rod, taking up and laying down the paddle. */
   function bendAt(f: StoryFrame) {
     if (f.opening !== null) return 0;
     const bump = (t: number, from: number, to: number, soft: number) => smooth((t - from) / soft) * (1 - smooth((t - to) / soft));
     if (f.step === S.fish) return 0.3 * (bump(f.local, 0.3, 1.2, 0.4) + bump(f.praise, 0.2, 0.9, 0.4));
+    if (f.step === S.row) {
+      const take = PADDLE_TAKE.from + PADDLE_TAKE.soft;
+      const lay = PADDLE_LAY.from + PADDLE_LAY.soft;
+      return 0.2 * (bump(f.local, PADDLE_TAKE.from - 0.1, take - 0.3, 0.4) + bump(f.praise, PADDLE_LAY.from - 0.1, lay - 0.2, 0.4));
+    }
     return 0;
   }
 
@@ -1162,7 +1467,14 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
   function placeGuide(f: StoryFrame) {
     const { step } = f;
     const clip = f.act + f.demo;
-    const sitting = step === S.sit ? sitProgress(clip) : step === S.paddle ? 1 : step === S.stand ? 1 - sitProgress(clip) : 0;
+    const sitting =
+      step === S.sit || step === S.sitBack
+        ? sitProgress(clip)
+        : step === S.paddle || step === S.row || (step === S.bye && has(S.row))
+          ? 1
+          : step === S.stand
+            ? 1 - sitProgress(clip)
+            : 0;
     // The ears fold back flat when the head bumps a star box.
     const bumpNow = step === S.jump ? Math.round((clip - JUMP_PEAK) / JUMP_PERIOD) : -1;
     guide.earsBack = bumpNow >= 0 && bumpNow < boxes.length ? clamp01(1.4 - Math.abs(clip - bumpTime(bumpNow)) / 0.3) : 0;
@@ -1243,6 +1555,14 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
       crab.dance(time * 1.5 + i, 0.3);
     });
   }
+
+  /** The steps after the hooray this version plays, while the sun sets (the long one rows away first). */
+  const AFTER_HOORAY: number[] = [S.sitBack, S.row, S.bye].filter(has);
+  /** How far the sun has set (0.7..1) in a step after the hooray: a share of the dusk for each. */
+  const afterHooray = (step: number, local: number) => {
+    const share = 0.3 / AFTER_HOORAY.length;
+    return 0.7 + share * (AFTER_HOORAY.indexOf(step) + smooth(local / Math.min(6, stepSeconds(step))));
+  };
 
   /** Where the star boxes float over the jumps, before they fly off. */
   const boxHome = boxes.map((box) => box.group.position.y);
@@ -1652,6 +1972,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     }
     chest.open(lid);
     placeChest(f);
+    carryPaddle(f);
     if (whole && step === S.coins && crossed(f, CARRY.set)) {
       sand.burst(tmpA.set(CHEST_SAND.x, groundHeight(CHEST_SAND.x, CHEST_SAND.z), CHEST_SAND.z), 20, 2);
       cue("knock");
@@ -1788,6 +2109,11 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
       p.copy(placeOf(before(step))).lerp(here, smooth(f.local / 2));
     } else if (step === S.bye) {
       const away = v3(1.2 + Math.sin(time * 0.9) * 0.5, 2.5 + Math.sin(time * 1.7) * 0.25, SHORE.z - 5 + party.z - PARTY.z + Math.cos(time * 0.9) * 0.5);
+      if (has(S.row)) {
+        // Rowed out into the bay: Kiki flies out from the chest to Tapsi to say goodbye, and flutters beside it on its right.
+        const yaw = guide.root.rotation.y;
+        away.set(g.x - Math.cos(yaw) * 1.1 + Math.sin(yaw) * 0.6, g.y + 1.5 + Math.sin(time * 1.7) * 0.15, g.z + Math.sin(yaw) * 1.1 + Math.cos(yaw) * 0.6);
+      }
       const k = smooth((f.local - 0.3) / 3);
       // Up first, then away: straight off the chest it flew through the open lid behind it.
       const up = tmpB.copy(perch).add(v3(0.8, 1.5, 0));
@@ -1826,7 +2152,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
         : step === S.hooray
           ? 0.45 + clamp01(f.local / (stepSeconds(S.hooray) + DEMO[S.hooray])) * 0.25
           : step > S.hooray
-            ? 0.7 + smooth(f.local / 6) * 0.3
+            ? afterHooray(step, f.local)
             : 0;
     stage.setSky(DAY, SUNSET, dusk);
     const band = Math.floor(dusk * 4);
@@ -1890,7 +2216,7 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
         midLook.copy(fromLook);
         // Not at sea or on the beach before the walk: there the camera swings round Tapsi, e.g. from the
         // greeting in front to behind for the fishing.
-        const chase = travel >= 3 && f.step > S.stand && (f.step !== S.coins || !whole);
+        const chase = travel >= 3 && f.step > S.stand && f.step !== S.sitBack && f.step !== S.row && (f.step !== S.coins || !whole);
         if (chase && f.step === S.rope) {
           // In the narrow gorge close behind Tapsi, the way it looks, so the camera never goes into the rock.
           tmpC.set(Math.sin(guide.root.rotation.y), 0, Math.cos(guide.root.rotation.y));
@@ -1937,12 +2263,13 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     afterPose(frame) {
       const f = full(frame);
       paddleSplash(f);
+      holdPaddle(f);
       holdRod(f);
       holdCrank(f);
       holdKey(f);
       holdRope(f);
     },
-    held: () => [rod, key, gate.bar, ...ropeParts],
+    held: () => [rod, paddle, key, gate.bar, ...ropeParts],
   };
 }
 

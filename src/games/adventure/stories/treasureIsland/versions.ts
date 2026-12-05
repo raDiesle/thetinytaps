@@ -7,6 +7,8 @@ import { S, TRAVEL } from "./script";
 // goes up to the coconuts the monkeys throw, and the short one leaves out the coconuts' second and third round and the
 // crank as well. Neither of them has the star boxes over the bridge. Both end where the coconuts stopped: the chest
 // stands right in the way there, Ole walks up to it, Tapsi throws the gold up out of it, cheers and waves goodbye.
+// Only the long one rows away from the island after the cheering (user request, December 2026): rowing with the
+// double paddle is harder than paddling with the paws, so it comes only there, late, once the child has warmed up.
 
 /** Which steps a version of the story plays and how Ole gets from one to the next. */
 export interface IslandPlan {
@@ -17,7 +19,7 @@ export interface IslandPlan {
   travel: number[];
   /** Where Ole stands for the treasure and Tapsi cheers (as `PARTY` in the whole story). */
   party: THREE.Vector3;
-  /** False where the chest stands in the way: no raft, no key, no crabs carrying it up. */
+  /** False where the chest stands in the way: no raft, no key, no crabs carrying it up, no rowing away. */
   whole: boolean;
 }
 
@@ -32,8 +34,8 @@ function plan(length: StoryLength, leave: number[], longer: Longer, party: THREE
 /** Where the treasure is in the shorter versions: on the path a little past the monkeys' palms, before the apple tree. */
 const IN_THE_WAY = v3(0, 0, MONKEY_Z - 1.4);
 
-/** The steps after the coconuts, up to the treasure: left out in the normal and the short version. */
-const AFTER_THE_COCONUTS = [S.apples, S.riddle, S.webs, S.rope, S.key];
+/** The steps after the coconuts, up to the treasure, and the rowing away after it: left out in the normal and the short version. */
+const AFTER_THE_COCONUTS = [S.apples, S.riddle, S.webs, S.rope, S.key, S.sitBack, S.row];
 
 /** The three versions, by length. */
 export const PLANS: Record<StoryLength, IslandPlan> = {

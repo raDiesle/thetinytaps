@@ -386,9 +386,11 @@ export class Guide {
   private readonly armR: Arm;
   private readonly legL: Leg;
   private readonly legR: Leg;
-  /** The hands, e.g. to hold a rope or a crank bar. */
+  /** The hands, e.g. to hold a paddle, a rope or a crank bar. */
   readonly handL = new THREE.Group();
   readonly handR = new THREE.Group();
+  /** On top of the thighs while sitting, e.g. for a paddle lying across them; x to the fox's left. */
+  readonly lap = new THREE.Group();
   private talking = false;
   private readonly contour: Contour;
   /** How much moving body parts glow (0..1); the story turns it up during a movement. */
@@ -717,6 +719,9 @@ export class Guide {
     };
     this.legL = makeLeg(1);
     this.legR = makeLeg(-1);
+    // Over the thighs halfway to the knees, as they lie when sitting (thighs forward).
+    this.lap.position.set(0, 0.075, 0.19);
+    this.hips.add(this.lap);
 
     // What does not move against its joint is one mesh per material: a third fewer objects to draw and
     // outline in every frame. Joints, fingers, toes, eyes, ears and the moving face stay apart.

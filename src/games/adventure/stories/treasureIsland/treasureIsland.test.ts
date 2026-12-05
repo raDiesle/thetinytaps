@@ -58,6 +58,21 @@ test("Die Schatzinsel comes in three lengths: the shorter ones without the star 
   expect(length(middle)).toBeLessThan(length(TREASURE_ISLAND));
 });
 
+// The double paddle was too hard to copy early on (user feedback, December 2026): it comes back only at the long
+// version's end, after the treasure and the hooray, once the child has paddled with its paws.
+test("only the long version rows away with the double paddle, after the hooray and long after paddling with the paws", () => {
+  expect(PLANS.lang.order.slice(-4)).toEqual([S.hooray, S.sitBack, S.row, S.bye]);
+  expect(PLANS.lang.order.indexOf(S.paddle)).toBeLessThan(PLANS.lang.order.indexOf(S.row));
+  for (const plan of [PLANS.normal, PLANS.kurz]) {
+    expect(plan.order).not.toContain(S.row);
+    expect(plan.order).not.toContain(S.sitBack);
+  }
+  for (const length of ["normal", "kurz"] as const) {
+    const moves = TREASURE_ISLAND.versions![length]!.sequence.steps.map((step) => step.movement);
+    expect(moves, length).not.toContain("canoe_paddle");
+  }
+});
+
 test("in the shorter versions every movement lasts as long as in the whole story, so its goes still meet their targets", () => {
   for (const length of ["normal", "kurz"] as const) {
     const story = TREASURE_ISLAND.versions![length]!;

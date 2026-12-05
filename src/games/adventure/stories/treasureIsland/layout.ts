@@ -262,6 +262,30 @@ export const CARRY_PATH: [number, number][] = [
   [CHEST_SAND.x + 0.2, CHEST_SAND.z - 0.8],
   [CHEST_SAND.x, CHEST_SAND.z],
 ];
+/**
+ * Where the paddle lies on Ole's back in the long version's ending (Ole's own space): along the left side of the shell,
+ * low, the side away from the chest, where the crabs lift it up from the sand and Tapsi's left paw finds it.
+ */
+export const PADDLE_REST = v3(0.55, 0.47, -0.1);
+/** Where the crabs carry the paddle before lifting it onto the shell (Ole's own space): in the sand beside its left side. */
+export const PADDLE_SAND = v3(1.15, 0, -0.1);
+/**
+ * The way Ole goes when Tapsi rows away from the island (x, z): from where Tapsi cheered, head first along the beach
+ * and down into the bay (while Tapsi takes up the paddle), …
+ */
+export const ROW_LAND: [number, number][] = [
+  [PARTY.x, PARTY.z],
+  [-1.3, -21.4],
+  [-2.6, -22.3],
+  [-3.3, -23.5],
+];
+/** … then swimming out into the bay with every stroke, the beach with the open chest falling behind. */
+export const ROW_WATER: [number, number][] = [
+  [-3.3, -23.5],
+  [-3.6, -25.3],
+  [-3.1, -27.3],
+  [-2.1, -29.1],
+];
 /** Coins at every throw at the end; they fall this fast (m/s²), slower than real, so they can be seen. */
 export const COINS_PER_TOSS = 8;
 export const COIN_FALL = 6;

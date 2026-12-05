@@ -181,6 +181,20 @@ export const LINES: StepLines[] = [
     praise: "So viel Gold! Wir sind reich!",
   },
   {
+    icon: "🪑",
+    situation: "Schau, die Krebse bringen uns ein Paddel!",
+    instruction: "Setz dich mit mir hin – so!",
+    praise: "Los geht's!",
+  },
+  {
+    icon: "🚣",
+    situation: "Mit dem Paddel rudern wir hinaus aufs Wasser.",
+    instruction: "Schau: das Paddel rechts ins Wasser – und links.",
+    turn: "Paddel mit!",
+    again: "Rechts, links – immer weiter hinaus!",
+    praise: "Toll gerudert! Da hinten liegt die Schatzinsel.",
+  },
+  {
     icon: "🌅",
     situation: "Die Sonne geht unter.",
     instruction: "Ich winke Kiki Tschüss – so!",
