@@ -267,8 +267,8 @@ export function BoardSheet({
 /**
  * While a board is made or changed, its tasks as small slips at the head's right end, beside the heading – a tap on the
  * picture swaps it, 🗑️ in its corner takes it – and ＋ for one more. In the head, never a row of their own under it, so
- * the fields below keep the size they have on paper (user request, 6 December 2026). The times of day are the band's „Tageszeiten“, the same for every task
- * (user feedback, November 2026: no switches under each card).
+ * the fields below keep the size they have on paper (user request, 6 December 2026). The times of day are the board's,
+ * the same for every task, one taken off in its sign's window (user feedback, November 2026: no switches under each card).
  */
 function EditTasks({ board }: { board: Board }) {
   const t = useT();

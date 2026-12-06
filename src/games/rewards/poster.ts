@@ -48,7 +48,7 @@ export interface PosterChart {
   kind: "board" | "plan";
   /** The board's kind („collect“) or the plan's view („day“, „countdown“). */
   view: string;
-  /** How many parts the day has (1 whole day, 2 morning and evening, 3 with midday); boards have 1. */
+  /** How many lines of times of day the day has (1 a whole day or one time of day, up to 3); boards have 1. */
   parts: number;
   /** The most cards in one part of the day (a plan's day), 0 where it doesn't apply. */
   cards: number;

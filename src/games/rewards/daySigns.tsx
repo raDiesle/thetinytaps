@@ -7,36 +7,44 @@ import { ItemPic } from "./pictures";
 // rows then told apart by their tints alone, and ⇄ „Bild austauschen“ picks another set, a picture or an own photo for
 // one part. Never a choice in the band.
 
-/** How many parts a day has on a chart: the whole day in one, morning and evening, or morning, midday and evening. */
-export type DayParts = 1 | 2 | 3;
+/**
+ * The times of day a chart's day is parted into, in the day's order (morning, midday, evening): any of them, taken away
+ * one by one and given back right on the sheet (user request, 6 December 2026: never a choice of layouts in the band);
+ * none is the whole day in one.
+ */
+export type DayParts = readonly Slot[];
 
-/** The parts of a day in each layout, in the day's order; one part means none at all. */
-export const PARTS_OF: Record<DayParts, (Slot | undefined)[]> = {
-  1: [undefined],
-  2: ["morning", "evening"],
-  3: ["morning", "noon", "evening"],
+/** Every time of day, in the day's order: a new chart's parts (user request, 6 December 2026: three by default). */
+export const ALL_PARTS: DayParts = ["morning", "noon", "evening"];
+
+/** The whole day in one: no times of day. */
+export const WHOLE_DAY: DayParts = [];
+
+/** Where a time of day stands in the day; a card without one counts as midday. */
+const orderOf = (slot: Slot | undefined): number => (slot === "morning" ? 0 : slot === "evening" ? 2 : 1);
+
+/** Parts in the day's order, each once. */
+export const inPartOrder = (parts: Iterable<Slot | undefined>): DayParts => {
+  const set = new Set(parts);
+  return ALL_PARTS.filter((part) => set.has(part));
 };
 
-/** The choices of „Tageszeiten“, in the order of their switch. */
-export const DAY_PARTS_CHOICES: { id: DayParts; label: Localized }[] = [
-  { id: 1, label: { de: "Ganzer Tag", en: "Whole day", zh: "整天", hi: "पूरा दिन", es: "Todo el día", ar: "اليوم كله", ru: "Весь день" } },
-  {
-    id: 2,
-    label: { de: "Früh & Abend", en: "Morning & evening", zh: "早上和晚上", hi: "सुबह और शाम", es: "Mañana y noche", ar: "صباحًا ومساءً", ru: "Утро и вечер" },
-  },
-  {
-    id: 3,
-    label: {
-      de: "Früh, Mittag & Abend",
-      en: "Morning, midday & evening",
-      zh: "早上、中午和晚上",
-      hi: "सुबह, दोपहर और शाम",
-      es: "Mañana, mediodía y noche",
-      ar: "صباحًا وظهرًا ومساءً",
-      ru: "Утро, день и вечер",
-    },
-  },
-];
+/** The parts with one taken away, or given back in its place. */
+export const withoutPart = (parts: DayParts, part: Slot): DayParts => parts.filter((own) => own !== part);
+export const withPart = (parts: DayParts, part: Slot): DayParts => inPartOrder([...parts, part]);
+
+/**
+ * The part of `parts` a time of day falls into: itself where the chart has it, else the nearest, the earlier one where
+ * two are as near (a midday card on a day of morning and evening joins the morning); none on a whole day.
+ */
+export function nearestPart(parts: DayParts, slot: Slot | undefined): Slot | undefined {
+  if (parts.length === 0) return undefined;
+  const at = orderOf(slot);
+  return parts.reduce((best, part) => (Math.abs(orderOf(part) - at) < Math.abs(orderOf(best) - at) ? part : best), parts[0]);
+}
+
+/** The parts a chart kept before December 2026 as a number: two were morning and evening, three all of them. */
+export const partsFromCount = (n: number): DayParts => (n >= 3 ? ALL_PARTS : n === 2 ? ["morning", "evening"] : WHOLE_DAY);
 
 /** A set of signs for the times of day. */
 export type DaySignSet = "sky" | "sun" | "landscape" | "routine" | "pictures";

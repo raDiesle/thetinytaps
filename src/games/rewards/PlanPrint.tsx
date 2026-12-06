@@ -12,7 +12,7 @@ import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint } from "./PosterPrint";
 import { A4, a4Cm, CutCardPages, InkChoice, PRINT_WORDS, Preview, usePosterCm } from "./PrintPanel";
-import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep } from "./PrintSteps";
+import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, WhereRow } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, TICK_FIELDS, type TickWay } from "./settings";
@@ -176,6 +176,7 @@ export function PlanPrint({
   options,
   companions,
   step,
+  onAnswered,
   onChange,
   onPlan,
 }: {
@@ -184,8 +185,10 @@ export function PlanPrint({
   options: PlanPrintOptions;
   /** The other charts that may share the big poster with it (T-39). */
   companions: PosterCompanion[];
-  /** The wizard's step shown. */
-  step: PrintStep;
+  /** The wizard's step shown, or „where“: only the question where the sheet is printed, asked under „Drucken“. */
+  step: PrintStep | "where";
+  /** Called once „where“ or „way“ is answered: a tap on either goes on by itself. */
+  onAnswered?: () => void;
   onChange: (patch: Partial<PlanPrintOptions>) => void;
   /** The plan changed here: what moves along (`nowField`), which the screen follows too. */
   onPlan: (plan: Plan) => void;
@@ -206,7 +209,7 @@ export function PlanPrint({
   const fields = planFields(plan, options);
   const pages = <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} />;
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
-  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: dayPartsOf(plan), cards: mostCards(plan, day) });
+  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) });
   const posterCm = usePosterCm(formats, options.poster ?? {}, orientation);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
@@ -218,22 +221,23 @@ export function PlanPrint({
           // Fixed: every card on the sheet, so the „Jetzt“ field, which needs cards, goes.
           if (next === "fixed" && shown.nowField) onPlan({ ...shown, nowField: false });
           onChange({ way: next });
+          onAnswered?.();
         }}
       />
     );
-  if (step === "medium")
+  if (step === "where")
     return (
-      <MediumStep
-        medium={medium}
-        onMedium={(next) => onChange({ medium: next })}
-        cards={cards}
-        cardsTitle={t(PLAN_CARDS_ON)}
-        cardsOn={cardsOn}
-        onCardsOn={(next) => onChange({ cardsOn: next })}
+      <WhereRow
+        medium={options.medium}
+        onMedium={(next) => {
+          onChange({ medium: next });
+          onAnswered?.();
+        }}
         page={a4Cm(orientation)}
         poster={posterCm}
       />
     );
+  if (step === "medium") return <MediumStep cardsTitle={t(PLAN_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} />;
   if (step === "finish")
     return (
       <FinishStep

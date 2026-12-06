@@ -24,6 +24,7 @@ import {
   taskInParts,
   weekday,
   withBoardDayParts,
+  withoutBoardPart,
   withKind,
   withStart,
   withWayGoal,
@@ -81,18 +82,19 @@ import {
   themeVars,
 } from "./catalog";
 import {
-  DAY_PARTS_CHOICES,
+  ALL_PARTS,
   DAY_SIGN_SETS,
   DaySign,
   DEFAULT_SIGN_SET,
-  type DayParts,
   PartSignPic,
   SLOT_EMOJI,
   signSetOf,
   type WithSigns,
   withPartSign,
   withSignSet,
+  withPart,
   withSignsShown,
+  withoutPart,
 } from "./daySigns";
 import { RITUALS } from "./rituals";
 import { emptyHistory, type History, record, redo, undo } from "./history";
@@ -113,6 +115,8 @@ import {
   withBigHour,
   withNightsLeft,
   withWait,
+  withWaitStart,
+  startKey,
   waitMost,
   waitOf,
   type WaitSpan,
@@ -138,7 +142,7 @@ import {
   withStepStars,
   withSteps,
 } from "./plan";
-import { BIG_DAY, PLAN_SCREEN, type PlanLook, PlanSheet, useStepLabel } from "./PlanSheet";
+import { BIG_DAY, PLAN_SCREEN, type PlanLook, PlanSheet, TODAY, useStepLabel } from "./PlanSheet";
 import { groundsOffered, groundThumb, isDrawn } from "./SheetGround";
 import { DrawnGroundPic } from "./drawnGround";
 
@@ -201,13 +205,13 @@ export const WAIT_SPANS: Span[] = [
     label: kindLabel("week"),
     type: "plan",
     hint: {
-      en: "A bed for every night until the big day – up to a week",
-      de: "Ein Bett für jede Nacht bis zum großen Tag – bis zu einer Woche",
-      zh: "离重要日子的每个晚上一张床——最多一周",
-      hi: "बड़े दिन तक हर रात के लिए एक बिस्तर – एक हफ़्ते तक",
-      es: "Una cama por cada noche hasta el gran día, hasta una semana",
-      ar: "سرير لكل ليلة حتى اليوم الكبير – حتى أسبوع",
-      ru: "Кроватка на каждую ночь до важного дня – до недели",
+      en: "A bed with its weekday for every night, from the day you choose – a week or two",
+      de: "Ein Bett mit Wochentag für jede Nacht, ab dem Tag Ihrer Wahl – eine Woche oder zwei",
+      zh: "从您选的那天起，每个晚上一张标着星期几的床——一周或两周",
+      hi: "आपके चुने दिन से हर रात के लिए वार के साथ एक बिस्तर – एक या दो हफ़्ते",
+      es: "Una cama con su día de la semana por cada noche, desde el día que elija: una semana o dos",
+      ar: "سرير مع يوم الأسبوع لكل ليلة، من اليوم الذي تختارونه – أسبوع أو أسبوعان",
+      ru: "Кроватка с днём недели на каждую ночь, с выбранного вами дня – неделя или две",
     },
   },
   {
@@ -215,13 +219,13 @@ export const WAIT_SPANS: Span[] = [
     label: kindLabel("month"),
     type: "plan",
     hint: {
-      en: "A calendar up to the big day – say, until Christmas",
-      de: "Ein Kalender bis zum großen Tag – zum Beispiel bis Weihnachten",
-      zh: "一直到重要日子的日历——比如到圣诞节",
-      hi: "बड़े दिन तक एक कैलेंडर – जैसे क्रिसमस तक",
-      es: "Un calendario hasta el gran día, por ejemplo hasta Navidad",
-      ar: "تقويم حتى اليوم الكبير – مثلًا حتى عيد الميلاد",
-      ru: "Календарь до важного дня – например, до Рождества",
+      en: "A calendar of every day, from today or a day you choose – over one month or several",
+      de: "Ein Kalender mit jedem Tag, ab heute oder einem Tag Ihrer Wahl – über einen Monat oder mehrere",
+      zh: "从今天或您选的那天起，每一天都在的日历——一个月或几个月",
+      hi: "आज से या आपके चुने दिन से हर दिन वाला कैलेंडर – एक महीना या कई",
+      es: "Un calendario con cada día, desde hoy o el día que elija: un mes o varios",
+      ar: "تقويم بكل يوم، من اليوم أو من يوم تختارونه – شهر أو عدة أشهر",
+      ru: "Календарь со всеми днями, с сегодняшнего или выбранного вами дня – на месяц или несколько",
     },
   },
 ];
@@ -231,13 +235,17 @@ export const spanOf = (draft: Draft): SpanId =>
   draft.type === "board" ? draft.board.kind : draft.plan.view === "countdown" ? `wait-${waitOf(draft.plan)}` : draft.plan.view;
 
 /**
- * The first chart of the wizard (user decision, November 2026): „Mein Tag“, a star a card, in two lines, morning and
- * evening (user request, 2 December 2026: „Früh & Abend“ by default), with the ice cream as its reward (same request:
- * a Belohnungstafel is „ein Eis“, chosen and printed, never the pale example).
+ * The first chart of the wizard (user decision, November 2026): „Mein Tag“, a star a card, in three lines, morning,
+ * midday and evening (user request, 6 December 2026: three times of day by default, each taken away on the sheet), with
+ * the ice cream as its reward (user request, 2 December 2026: a Belohnungstafel is „ein Eis“, chosen and printed, never
+ * the pale example).
  */
 export function defaultDraft(language: TargetLanguageId): Draft {
   const template = PLAN_TEMPLATES.find((tpl) => tpl.view === "day") ?? PLAN_TEMPLATES[0];
-  return { type: "plan", plan: { ...withDayParts(withCounter(planFromTemplate(template, language), 1), 2), reward: rewardFromCatalog(DEFAULT_REWARD) } };
+  return {
+    type: "plan",
+    plan: { ...withDayParts(withCounter(planFromTemplate(template, language), 1), ALL_PARTS), reward: rewardFromCatalog(DEFAULT_REWARD) },
+  };
 }
 
 /** The reward of a draft, null where there is none. */
@@ -465,6 +473,15 @@ const chartOf = (draft: Draft): Board | Plan => (draft.type === "board" ? draft.
 const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "frame" | "ground" | "rewardFrame">>): Draft =>
   draft.type === "board" ? { type: "board", board: { ...draft.board, ...change } } : { type: "plan", plan: { ...draft.plan, ...change } };
 
+/**
+ * A draft with one time of day taken off (its 🗑️ on a day's line, or its sign's window; user request, 6 December 2026):
+ * a plan's cards of that part join the nearest part left, a board's tasks lose their field at that time.
+ */
+const withoutTimeOfDay = (draft: Draft, part: Slot): Draft =>
+  draft.type === "board"
+    ? { type: "board", board: withoutBoardPart(draft.board, part) }
+    : { type: "plan", plan: withDayParts(draft.plan, withoutPart(dayPartsOf(draft.plan), part)) };
+
 /** The draft with its chart's signs changed alike, a plan's or a board's. */
 const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T): Draft =>
   draft.type === "board" ? { type: "board", board: change(draft.board) } : { type: "plan", plan: change(draft.plan) };
@@ -550,6 +567,7 @@ export function ChartEditor({
   day = new Date(),
   more,
   onKind,
+  stage = "edit",
 }: {
   draft: Draft;
   onChange: (draft: Draft) => void;
@@ -561,6 +579,8 @@ export function ChartEditor({
   more?: ReactNode;
   /** Under „Bearbeiten“: show the chart of another kind (the wizard turns the draft itself). */
   onKind?: (kind: ChartKind) => void;
+  /** The step: the chart's content (its box and the sheet in the edit view), or its style (the sheet as it prints). */
+  stage?: "edit" | "style";
 }) {
   const t = useT();
   const { id: language } = useAppLanguage();
@@ -568,18 +588,15 @@ export function ChartEditor({
   const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
   // The print view („Druckansicht“): the sheet as it will be printed, without the editor's tabs, examples and dashed edge.
-  // The switch over the sheet shows it at any time (user request, 5 December 2026), and a tap on a style shows it by
-  // itself (user request, 4 December 2026: while trying looks one wants to judge the paper, not the editor round it) –
-  // until „Bearbeiten“, a tap on the sheet or any choice in the chart's box.
-  const [proof, setProof] = useState(false);
-  // „Stil“ folded on phones and tablets until opened; beside the chart's box on a wide computer screen, always open.
-  const folds = useStyleFolds();
-  const [styleOpen, setStyleOpen] = useState(false);
-  const styleShown = !folds || styleOpen;
+  // The step „Stil“ starts in it (user request, 4 December 2026: while trying looks one wants to judge the paper, not
+  // the editor round it), the content in the edit view; the tab on the sheet switches to the other at any time (user
+  // request, 5 and 6 December 2026), and a tap on the sheet or a choice in the chart's box brings the editor back.
+  const [proof, setProof] = useState(stage === "style");
+  useEffect(() => setProof(stage === "style"), [stage]);
   const bar = useRef<HTMLDivElement>(null);
   const showProof = () => {
     setProof(true);
-    // Where the sheet lies below the screen (a phone on its side, the Stil box filling it), the page goes down to it:
+    // Where the sheet lies below the screen (a phone on its side, the Stil rows filling it), the page goes down to it:
     // the print view is what the tap was for. Where its top is already well in sight nothing moves.
     const top = bar.current?.getBoundingClientRect().top;
     if (top === undefined || top < window.innerHeight * 0.6) return;
@@ -690,7 +707,9 @@ export function ChartEditor({
       setPlan(withCellStars(draft.plan, weekday(cellDay), taskId, Number(by)));
     } else if (draft.type === "plan" && edit === "row-stars" && row) setPlan(withRowStars(draft.plan, row, Number(by)));
     else if (draft.type === "plan" && edit === "row-move" && row) setPlan(withRowMoved(draft.plan, row, Number(by) < 0 ? -1 : 1));
-    else if (draft.type === "plan" && edit === "row-part" && row && part) setPlan(withRowPart(draft.plan, row, part as Slot));
+    else if (draft.type === "plan" && edit === "row-part" && row && part)
+      // A time of day the chart doesn't have comes back with this row in it.
+      setPlan(withRowPart(withDayParts(draft.plan, withPart(dayPartsOf(draft.plan), part as Slot)), row, part as Slot));
     else if (draft.type === "plan" && edit === "swap" && cell) setEditing({ what: "card", key: cell, every: true });
     else if (draft.type === "plan" && edit === "insert" && cell && (side === "before" || side === "after"))
       setEditing({ what: "add", day: cell.split("|")[0], every: all, at: { cell, side } });
@@ -702,7 +721,9 @@ export function ChartEditor({
       if (own) setBoard(withWayGoal(draft.board, own.index, own.goal + Number(by)));
     } else if (edit === "title-mark") setEditing({ what: "title-mark" });
     else if (edit === "part-sign" && part) setEditing({ what: "part-sign", part: part as Slot });
-    else if (edit === "hide-signs" || edit === "show-signs") onChange(withSigned(draft, (chart) => withSignsShown(chart, edit === "show-signs")));
+    else if (edit === "show-signs") onChange(withSigned(draft, (chart) => withSignsShown(chart, true)));
+    else if (edit === "remove-part" && part) onChange(withoutTimeOfDay(draft, part as Slot));
+    else if (draft.type === "plan" && edit === "add-part") setPlan(withDayParts(draft.plan, part ? withPart(dayPartsOf(draft.plan), part as Slot) : ALL_PARTS));
     else if (edit === "add-photo") pickPhoto({ child: true });
     else if (edit === "photo") setEditing({ what: "photo" });
     else if (edit === "delete-photo") onChange(withChartPhoto(draft, undefined));
@@ -739,26 +760,20 @@ export function ChartEditor({
   const plan = draft.type === "plan" ? draft.plan : undefined;
   const counts = plan ? counting(plan) : true;
   const theme = THEMES.find((own) => own.id === chartOf(draft).theme) ?? THEMES[0];
-  // „Tageszeiten“ and their signs, chosen once for the whole chart (user feedback, November 2026): a day's plan, a
-  // week of rings, and a board of fields – never a reason to collect, which has no days.
-  const parts: { n: DayParts; set: (n: DayParts) => void } | undefined =
-    plan && (plan.view === "day" || (plan.view === "week" && counts))
-      ? { n: dayPartsOf(plan), set: (n) => setPlan(withDayParts(plan, n)) }
-      : draft.type === "board" && draft.board.kind !== "collect"
-        ? { n: boardDayParts(draft.board), set: (n) => setBoard(withBoardDayParts(draft.board, n)) }
-        : undefined;
-
+  // A Countdown on a week or a month begins on a day chosen (user request, 6 December 2026), by default today.
+  const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
   // Only what the chart has: without any option the band is left out.
-  const hasOptions =
-    (plan?.view === "day" && !counts) || (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!parts;
+  const hasOptions = (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!waits;
   return (
     <div className="rw-chart-editor">
       {/*
-        The chart's setup and its style, side by side above the sheet (user request, 1 December 2026): the five kinds as
-        big tabs on top of one box that holds what belongs to them – the Zeitraum and, right under it, the Tageszeiten and
-        the other options of that chart –, and beside it „Stil“, the colours and the frame, where later looks join.
+        The step „Inhalt“: the five kinds as big tabs on top of one box that holds what belongs to them – the Zeitraum and,
+        right under it, the other options of that chart (user request, 1 December 2026; the Tageszeiten are changed on the
+        sheet since 6 December 2026, never here). „Stil“ is a
+        step of its own (user request, 6 December 2026: beside this box it made the editor tall and looked odd), its
+        choices in a few low rows above the sheet shown as it prints.
       */}
-      <div className="rw-setup">
+      {stage === "edit" ? (
         <section
           className="rw-box rw-box-chart"
           onClickCapture={() => setProof(false)}
@@ -811,36 +826,7 @@ export function ChartEditor({
               )}
               {hasOptions && (
                 <div className="rw-options">
-                  {/* The Tageszeiten first, right under the Zeitraum they belong to (user request, 1 December 2026). */}
-                  {parts && (
-                    <span className="rw-opt-group">
-                      <span className="rw-opt-name">
-                        {t({
-                          de: "Tageszeiten",
-                          en: "Times of day",
-                          zh: "时段",
-                          hi: "दिन के समय",
-                          es: "Momentos del día",
-                          ar: "أوقات اليوم",
-                          ru: "Время суток",
-                        })}
-                      </span>
-                      <Segments<`${DayParts}`>
-                        label={t({
-                          de: "Tageszeiten",
-                          en: "Times of day",
-                          zh: "时段",
-                          hi: "दिन के समय",
-                          es: "Momentos del día",
-                          ar: "أوقات اليوم",
-                          ru: "Время суток",
-                        })}
-                        selected={`${parts.n}`}
-                        items={DAY_PARTS_CHOICES.map((choice) => ({ id: `${choice.id}`, label: t(choice.label), pic: <PartsPic n={choice.id} /> }))}
-                        onPick={(id) => parts.set(Number(id) as DayParts)}
-                      />
-                    </span>
-                  )}
+                  {waits && <WaitStart plan={waits} onChange={setPlan} />}
                   {draft.type === "board" && draft.board.kind === "month" && (
                     <>
                       <span className="rw-opt-group">
@@ -955,213 +941,201 @@ export function ChartEditor({
             </div>
           )}
         </section>
-        {/*
-          On phones and tablets „Stil“ stands under the chart's box, folded until tapped (user request, 5 December 2026: beside it
-          the long box left an empty space under the chart's options before the sheet came) – showing what is chosen.
-        */}
-        <section className={`rw-box rw-box-style${styleShown ? "" : " rw-folded"}`} aria-label={t(STYLE)}>
-          {folds ? (
-            <h3 className="rw-box-title">
-              <button type="button" className="rw-box-fold" aria-expanded={styleShown} onClick={() => setStyleOpen(!styleOpen)}>
-                <span className="rw-box-fold-sign" aria-hidden>
-                  ▸
-                </span>
-                {t(STYLE)}
-                <span className="rw-box-fold-now" aria-hidden>
-                  <span className="rw-swatch" style={{ background: theme.main }} />
-                  <span className="rw-frame" style={{ "--rw-frame-main": theme.main } as CSSProperties}>
-                    <FramePic id={chartOf(draft).frame ?? "line"} />
-                  </span>
-                </span>
-              </button>
-            </h3>
-          ) : (
-            <h3 className="rw-box-title">{t(STYLE)}</h3>
-          )}
-          {styleShown && (
-            <>
-              <div className="rw-style-row">
-                <span className="rw-opt-name">{t(COLOURS)}</span>
-                <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
-                  {THEMES.map((theme) => {
-                    const on = chartOf(draft).theme === theme.id;
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        className="rw-swatch"
-                        aria-pressed={on}
-                        aria-label={t(theme.label)}
-                        title={t(theme.label)}
-                        // Only the scheme's dominant colour, never all its colours side by side (user feedback, 4 December
-                        // 2026: one representative colour reads at a glance).
-                        style={{ background: theme.main }}
-                        onClick={() => styled(withChart(draft, { theme: theme.id }))}
-                      />
-                    );
-                  })}
-                </span>
-              </div>
-              <div className="rw-style-row">
-                <span className="rw-opt-name">{t(FRAME)}</span>
-                <span className="rw-frames" role="group" aria-label={t(FRAME)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
-                  {SHEET_FRAMES.map((frame) => (
-                    <button
-                      key={frame.id}
-                      type="button"
-                      className="rw-frame"
-                      aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
-                      aria-label={t(frame.label)}
-                      title={`${t(FRAME)}: ${t(frame.label)}`}
-                      onClick={() => styled(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
-                    >
-                      <FramePic id={frame.id} />
-                    </button>
-                  ))}
-                </span>
-              </div>
-              <div className="rw-style-row">
-                <span className="rw-opt-name">{t(GROUND)}</span>
-                <span className="rw-frames" role="group" aria-label={t(GROUND)}>
-                  {groundsOffered().map((ground) => (
-                    <button
-                      key={ground.id}
-                      type="button"
-                      className="rw-frame"
-                      aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
-                      aria-label={t(ground.label)}
-                      title={`${t(GROUND)}: ${t(ground.label)}`}
-                      onClick={() => styled(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
-                    >
-                      <GroundPic id={ground.id} emoji={ground.emoji} theme={theme} />
-                    </button>
-                  ))}
-                </span>
-              </div>
-              {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
-              {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
-              {/* Numbers on a plan's cards are a look of the sheet (user request, 5 December 2026: from „Weitere Einstellungen“). */}
-              {plan && plan.view !== "countdown" && (
-                <div className="rw-style-row">
-                  <span className="rw-opt-name">{t(NUMBERS)}</span>
-                  <span className="rw-frames" role="group" aria-label={t(NUMBERS)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
-                    {[false, true].map((on) => (
-                      <button
-                        key={`${on}`}
-                        type="button"
-                        className="rw-frame"
-                        aria-pressed={!!plan.numbers === on}
-                        aria-label={t(on ? NUMBERED : UNNUMBERED)}
-                        title={`${t(NUMBERS)}: ${t(on ? NUMBERED : UNNUMBERED)}`}
-                        onClick={() => styled({ type: "plan", plan: { ...plan, numbers: on || undefined } })}
-                      >
-                        <NumbersPic on={on} />
-                      </button>
-                    ))}
-                  </span>
-                </div>
-              )}
-            </>
+      ) : (
+        <section className="rw-box rw-box-style" aria-label={t(STYLE)}>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(COLOURS)}</span>
+            <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
+              {THEMES.map((theme) => {
+                const on = chartOf(draft).theme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    className="rw-swatch"
+                    aria-pressed={on}
+                    aria-label={t(theme.label)}
+                    title={t(theme.label)}
+                    // Only the scheme's dominant colour, never all its colours side by side (user feedback, 4 December
+                    // 2026: one representative colour reads at a glance).
+                    style={{ background: theme.main }}
+                    onClick={() => styled(withChart(draft, { theme: theme.id }))}
+                  />
+                );
+              })}
+            </span>
+          </div>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(FRAME)}</span>
+            <span className="rw-frames" role="group" aria-label={t(FRAME)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
+              {SHEET_FRAMES.map((frame) => (
+                <button
+                  key={frame.id}
+                  type="button"
+                  className="rw-frame"
+                  aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
+                  aria-label={t(frame.label)}
+                  title={`${t(FRAME)}: ${t(frame.label)}`}
+                  onClick={() => styled(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
+                >
+                  <FramePic id={frame.id} />
+                </button>
+              ))}
+            </span>
+          </div>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(GROUND)}</span>
+            <span className="rw-frames" role="group" aria-label={t(GROUND)}>
+              {groundsOffered().map((ground) => (
+                <button
+                  key={ground.id}
+                  type="button"
+                  className="rw-frame"
+                  aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
+                  aria-label={t(ground.label)}
+                  title={`${t(GROUND)}: ${t(ground.label)}`}
+                  onClick={() => styled(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
+                >
+                  <GroundPic id={ground.id} emoji={ground.emoji} theme={theme} />
+                </button>
+              ))}
+            </span>
+          </div>
+          {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
+          {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
+          {/* Numbers on a plan's cards are a look of the sheet (user request, 5 December 2026: from „Weitere Einstellungen“). */}
+          {plan && plan.view !== "countdown" && (
+            <div className="rw-style-row">
+              <span className="rw-opt-name">{t(NUMBERS)}</span>
+              <span className="rw-frames" role="group" aria-label={t(NUMBERS)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
+                {[false, true].map((on) => (
+                  <button
+                    key={`${on}`}
+                    type="button"
+                    className="rw-frame"
+                    aria-pressed={!!plan.numbers === on}
+                    aria-label={t(on ? NUMBERED : UNNUMBERED)}
+                    title={`${t(NUMBERS)}: ${t(on ? NUMBERED : UNNUMBERED)}`}
+                    onClick={() => styled({ type: "plan", plan: { ...plan, numbers: on || undefined } })}
+                  >
+                    <NumbersPic on={on} />
+                  </button>
+                ))}
+              </span>
+            </div>
           )}
         </section>
-      </div>
+      )}
       {/*
-        Over the sheet only ↶ ↷ and the switch between the edit view and the print view (user request, 5 December 2026:
-        always there, in the wizard too, sticking to the top while the page scrolls): printing is the page's „Drucken“,
-        deleting a chart its tab's 🗑️ (user request, 1 December 2026).
+        The sheet with its two tabs docked on its top edge (user request, 6 December 2026: „mehr integriert andocken an
+        den Plan darunter“): ↶ ↷ on the left, and on the right the one view not shown – „🖨️ Druckansicht“ while it is
+        edited, „✏️ Bearbeiten“ while it shows as printed. Printing is the step „Drucken“, deleting a chart its tab's 🗑️.
       */}
-      <div ref={bar} className={`rw-edit-bar${proof ? " rw-proof-bar" : ""}`}>
-        <span
-          className="rw-history"
-          role="group"
-          aria-label={t({
-            de: "Rückgängig und Wiederholen",
-            en: "Undo and redo",
-            zh: "撤销和重做",
-            hi: "पहले जैसा करें और फिर से करें",
-            es: "Deshacer y rehacer",
-            ar: "تراجع وإعادة",
-            ru: "Отменить и повторить",
-          })}
-        >
-          <UndoButton
-            sign="↶"
-            label={t({ de: "Rückgängig", en: "Undo", zh: "撤销", hi: "पहले जैसा करें", es: "Deshacer", ar: "تراجع", ru: "Отменить" })}
-            on={canUndo}
-            onClick={back}
-          />
-          <UndoButton
-            sign="↷"
-            label={t({ de: "Wiederholen", en: "Redo", zh: "重做", hi: "फिर से करें", es: "Rehacer", ar: "إعادة", ru: "Повторить" })}
-            on={canRedo}
-            onClick={forward}
-          />
-        </span>
-        <ProofSwitch proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
-      </div>
-      {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
-      <div className="rw-main">
-        <div className="rw-screen">
-          {/* The sheet's own places to tap: one listener for all of them. */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
-          <div
-            ref={box}
-            className={`rw-screen-box rw-edit-box${proof ? " rw-proof" : ""}`}
-            onClick={onClick}
-            onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
+      <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
+        <div ref={bar} className="rw-edit-bar">
+          <span
+            className="rw-history"
+            role="group"
+            aria-label={t({
+              de: "Rückgängig und Wiederholen",
+              en: "Undo and redo",
+              zh: "撤销和重做",
+              hi: "पहले जैसा करें और फिर से करें",
+              es: "Deshacer y rehacer",
+              ar: "تراجع وإعادة",
+              ru: "Отменить и повторить",
+            })}
           >
-            {/*
+            <UndoButton
+              sign="↶"
+              label={t({ de: "Rückgängig", en: "Undo", zh: "撤销", hi: "पहले जैसा करें", es: "Deshacer", ar: "تراجع", ru: "Отменить" })}
+              on={canUndo}
+              onClick={back}
+            />
+            <UndoButton
+              sign="↷"
+              label={t({ de: "Wiederholen", en: "Redo", zh: "重做", hi: "फिर से करें", es: "Rehacer", ar: "إعادة", ru: "Повторить" })}
+              on={canRedo}
+              onClick={forward}
+            />
+          </span>
+          <ViewTab proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
+        </div>
+        {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
+        <div className="rw-main">
+          <div className="rw-screen">
+            {/* The sheet's own places to tap: one listener for all of them. */}
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
+            <div
+              ref={box}
+              className={`rw-screen-box rw-edit-box${proof ? " rw-proof" : ""}`}
+              onClick={onClick}
+              onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
+            >
+              {/*
               No real stars in the circles while the chart is made (user request, 27 November 2026): a star is stuck on
               or coloured in, never part of what is printed. A board's edit view shows pale example stars, so it looks
               as in use; the print view shows none (user request, 5 December 2026).
             */}
-            <PhotoTools.Provider value={photoTools}>
-              <div className="rw-edit-sheet">
-                {draft.type === "plan" ? (
-                  <PlanSheet
-                    plan={draft.plan}
-                    ticks={undefined}
-                    linked={NO_LINKED}
-                    today={today}
-                    day={day}
-                    look={proof ? PLAN_PROOF : PLAN_SCREEN}
-                    aspect={aspect}
-                    edit
-                    onTitle={(title) => setPlan({ ...draft.plan, title })}
-                    onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}
-                  />
-                ) : (
-                  <BoardSheet
-                    board={draft.board}
-                    stars={undefined}
-                    examples={proof ? null : exampleStars(draft.board, day)}
-                    linked={NO_LINKED}
-                    today={today}
-                    day={day}
-                    look={proof ? BOARD_PROOF : SCREEN_LOOK}
-                    aspect={aspect}
-                    edit
-                    onTitle={(title) => setBoard({ ...draft.board, title })}
-                    onRewardWords={(label) => draft.board.reward && setBoard({ ...draft.board, reward: { ...draft.board.reward, label } })}
-                  />
-                )}
-              </div>
-            </PhotoTools.Provider>
+              <PhotoTools.Provider value={photoTools}>
+                <div className="rw-edit-sheet">
+                  {draft.type === "plan" ? (
+                    <PlanSheet
+                      plan={draft.plan}
+                      ticks={undefined}
+                      linked={NO_LINKED}
+                      today={today}
+                      day={day}
+                      look={proof ? PLAN_PROOF : PLAN_SCREEN}
+                      aspect={aspect}
+                      edit
+                      onTitle={(title) => setPlan({ ...draft.plan, title })}
+                      onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}
+                    />
+                  ) : (
+                    <BoardSheet
+                      board={draft.board}
+                      stars={undefined}
+                      examples={proof ? null : exampleStars(draft.board, day)}
+                      linked={NO_LINKED}
+                      today={today}
+                      day={day}
+                      look={proof ? BOARD_PROOF : SCREEN_LOOK}
+                      aspect={aspect}
+                      edit
+                      onTitle={(title) => setBoard({ ...draft.board, title })}
+                      onRewardWords={(label) => draft.board.reward && setBoard({ ...draft.board, reward: { ...draft.board.reward, label } })}
+                    />
+                  )}
+                </div>
+              </PhotoTools.Provider>
+            </div>
           </div>
         </div>
       </div>
-      {spanOf(draft) === "week" && (
+      {stage === "edit" && spanOf(draft) === "week" && (
         <DayNamesChoice
           way={draft.type === "plan" ? draft.plan.dayNames : draft.board.dayNames}
           onPick={(way) => {
-            const dayNames = way === "short" ? undefined : way;
+            const dayNames = way === "short" || way === "none" ? undefined : way;
             if (draft.type === "plan") setPlan({ ...draft.plan, dayNames });
             else setBoard({ ...draft.board, dayNames });
           }}
         />
       )}
+      {/* A Countdown's week names its nights' weekdays by default, „Ohne“ leaves them out (user request, 6 December 2026). */}
+      {draft.type === "plan" && spanOf(draft) === "wait-week" && (
+        <DayNamesChoice
+          way={draft.plan.noDayNames ? "none" : draft.plan.dayNames}
+          none
+          onPick={(way) => {
+            const { noDayNames: _, ...rest } = draft.plan;
+            setPlan(way === "none" ? { ...rest, noDayNames: true } : { ...rest, dayNames: way === "short" ? undefined : way });
+          }}
+        />
+      )}
 
-      {more && (
+      {stage === "edit" && more && (
         <details className="rw-more">
           <summary>
             {t({
@@ -1429,20 +1403,16 @@ const PRINT_VIEW: EnglishFirst = {
 };
 
 /**
- * „✏️ Bearbeiten | 🖨️ Druckansicht“ over the sheet, always there (user request, 5 December 2026): two halves of one
- * switch, the view on filled, so a grown-up can look at the paper and go back to changing it at any time.
+ * The sheet's tab to the other view (user request, 6 December 2026: „nur zur jeweiligen Ansicht wechseln, die nicht
+ * aktiv ist“): „🖨️ Druckansicht“ while the sheet is edited, „✏️ Bearbeiten“ while it shows as printed – one button
+ * docked on the sheet's top edge, never a switch of two halves standing apart above it.
  */
-function ProofSwitch({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
+function ViewTab({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
   const t = useT();
   return (
-    <span className="rw-proof-switch" role="group" aria-label={`${t(EDIT_VIEW)} / ${t(PRINT_VIEW)}`}>
-      <button type="button" aria-pressed={!proof} onClick={() => onProof(false)}>
-        <span aria-hidden>✏️</span> {t(EDIT_VIEW)}
-      </button>
-      <button type="button" aria-pressed={proof} onClick={() => onProof(true)}>
-        <span aria-hidden>🖨️</span> {t(PRINT_VIEW)}
-      </button>
-    </span>
+    <button type="button" className="rw-view-tab" onClick={() => onProof(!proof)}>
+      <span aria-hidden>{proof ? "✏️" : "🖨️"}</span> {t(proof ? EDIT_VIEW : PRINT_VIEW)}
+    </button>
   );
 }
 
@@ -1518,21 +1488,6 @@ function NumbersPic({ on }: { on: boolean }) {
   );
 }
 
-/** Where „Stil“ stands folded under the chart's box: phones (every one on its side is narrower) and tablets – the same query as `.rw-setup`'s in `rewards.css`. */
-const STYLE_FOLDS = "(max-width: 1099.98px)";
-
-/** Whether the screen is one where „Stil“ folds (`STYLE_FOLDS`), following the window as it turns or resizes. */
-function useStyleFolds(): boolean {
-  const [folds, setFolds] = useState(() => typeof matchMedia !== "undefined" && matchMedia(STYLE_FOLDS).matches);
-  useEffect(() => {
-    const list = matchMedia(STYLE_FOLDS);
-    const follow = () => setFolds(list.matches);
-    list.addEventListener("change", follow);
-    return () => list.removeEventListener("change", follow);
-  }, []);
-  return folds;
-}
-
 /** A ground's small picture: a close cut of a drawn one, a painted one's cut once made, else its emoji on white (plain white for none). */
 function GroundPic({ id, emoji, theme }: { id: SheetGround; emoji: string; theme: Theme }) {
   if (isDrawn(id)) return <DrawnGroundPic ground={id} theme={theme} />;
@@ -1571,24 +1526,6 @@ function Segments<I extends string>({
         </button>
       ))}
     </span>
-  );
-}
-
-/** A small picture of a day in one, two or three parts: as many tinted rows of rings. */
-function PartsPic({ n }: { n: DayParts }) {
-  const tints = n === 1 ? ["#e9ecef"] : n === 2 ? ["#ffe8a3", "#c5cae9"] : ["#ffe8a3", "#c8e6c9", "#c5cae9"];
-  const h = 20 / n;
-  return (
-    <svg className="rw-look-pic" viewBox="0 0 32 22" aria-hidden>
-      {tints.map((tint, row) => (
-        <g key={tint}>
-          <rect x={1} y={1 + row * h} width={30} height={h - 0.8} rx={1.5} fill={tint} stroke="none" />
-          {Array.from({ length: 5 }, (_, i) => (
-            <circle key={i} cx={5 + i * 5.5} cy={1 + row * h + (h - 0.8) / 2} r={Math.min(1.8, h / 4)} />
-          ))}
-        </g>
-      ))}
-    </svg>
   );
 }
 
@@ -2099,7 +2036,7 @@ function BigDayDialog({ plan, onChange, onClose }: { plan: Plan; onChange: (plan
               type="date"
               value={dayKey(bigDayOf(plan, today))}
               min={dayKey(today)}
-              max={dayKey(daysLater(today, waitMost(span)))}
+              max={dayKey(daysLater(new Date(`${startKey(plan, today)}T12:00`), waitMost(span)))}
               onChange={(e) => e.target.value && on(e.target.value)}
             />
           </label>
@@ -2309,7 +2246,8 @@ function RewardDialog({
 
 /**
  * A part's sign tapped (or its ⇄): one list of pictures (`PickGrid`) – an own photo first, then „Ohne Zeichen“, which
- * hides the signs of every part, then the sets (a set's sign picked: every part follows that set, as a set's signs belong
+ * hides the signs of every part, on a week or a board „„Mittags“ entfernen“, which takes the time of day off the chart
+ * (user request, 6 December 2026; a day's line has its 🗑️ on the sheet instead), then the sets (a set's sign picked: every part follows that set, as a set's signs belong
  * together), then the day's pictures for this part alone (user request, 27 November 2026).
  */
 function SignDialog({
@@ -2381,6 +2319,18 @@ function SignDialog({
               emoji="∅"
               label={t({ en: "No signs", de: "Ohne Zeichen", zh: "不要标志", hi: "बिना चिह्न", es: "Sin símbolos", ar: "بدون علامات", ru: "Без знаков" })}
             />
+            {/* A day's line has its own 🗑️ on the sheet; a week's rows and a board's fields have no place for one. */}
+            {!(draft.type === "plan" && draft.plan.view === "day") && (
+              <Pick
+                selected={false}
+                onClick={() => {
+                  onChange(withoutTimeOfDay(draft, part));
+                  onClose();
+                }}
+                emoji="🗑️"
+                label={t(REMOVE_PART_SHORT).replace("{name}", name ? t(name.label) : "")}
+              />
+            )}
           </>
         }
         items={items}
@@ -2388,6 +2338,17 @@ function SignDialog({
     </EditDialog>
   );
 }
+
+/** The time of day's own 🗑️ in its sign's window; `{name}` is the part („Mittags“). */
+const REMOVE_PART_SHORT: EnglishFirst = {
+  en: "Remove “{name}”",
+  de: "„{name}“ entfernen",
+  zh: "去掉“{name}”",
+  hi: "“{name}” हटाएँ",
+  es: "Quitar «{name}»",
+  ar: "إزالة «{name}»",
+  ru: "Убрать «{name}»",
+};
 
 /** The sign before the heading tapped: one of the marks, or none (user feedback, November 2026). */
 function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange: (draft: Draft) => void; onClose: () => void }) {
@@ -2581,11 +2542,75 @@ const DAY_NAME_WAYS: { id: DayNames; tip: Localized<string> }[] = [
   },
 ];
 
+/** „Ohne“: a Countdown's nights without their weekdays' names. */
+const NO_DAY_NAMES: EnglishFirst = { en: "None", de: "Ohne", zh: "不显示", hi: "बिना नाम", es: "Sin nombres", ar: "بدون أسماء", ru: "Без названий" };
+
+/** What „Ohne“ does, its tooltip. */
+const NO_DAY_NAMES_TIP: EnglishFirst = {
+  en: "No weekday names on the nights",
+  de: "Keine Wochentage an den Nächten",
+  zh: "夜晚上不显示星期",
+  hi: "रातों पर दिनों के नाम नहीं",
+  es: "Sin días de la semana en las noches",
+  ar: "بدون أسماء أيام الأسبوع على الليالي",
+  ru: "Без дней недели у ночей",
+};
+
+/** „Beginnt“: the day a Countdown's waiting begins. */
+const STARTS: EnglishFirst = { en: "Starts", de: "Beginnt", zh: "开始", hi: "शुरुआत", es: "Empieza", ar: "يبدأ", ru: "Начало" };
+
+/**
+ * When a Countdown on a week or a month begins (user request, 6 December 2026: „ab welchen wochentag es anfängt“, „ab
+ * wann es losgeht. default ist auch ab heute“): a week picks today or one of the six weekdays after it, a month any
+ * date from today on. It keeps its nights, so the big day moves along (`withWaitStart`).
+ */
+function WaitStart({ plan, onChange }: { plan: Plan; onChange: (plan: Plan) => void }) {
+  const t = useT();
+  const today = new Date();
+  const chosen = startKey(plan, today);
+  const names = t(dayNamesIn(undefined));
+  const pick = (key: string) => onChange(withWaitStart(plan, key, new Date()));
+  return (
+    <span className="rw-opt-group">
+      <span className="rw-opt-name">{t(STARTS)}</span>
+      {waitOf(plan) === "week" ? (
+        <Segments<string>
+          label={t(STARTS)}
+          selected={chosen}
+          items={Array.from({ length: 7 }, (_, i) => {
+            const d = daysLater(today, i);
+            return { id: dayKey(d), label: i === 0 ? t(TODAY) : names[weekday(d)] };
+          })}
+          onPick={pick}
+        />
+      ) : (
+        <input
+          className="rw-big-day-date"
+          type="date"
+          aria-label={t(STARTS)}
+          value={chosen}
+          min={dayKey(today)}
+          onChange={(e) => e.target.value && pick(e.target.value)}
+        />
+      )}
+    </span>
+  );
+}
+
 /**
  * Right under a week's sheet, where its day names stand: short („Mo“) or whole („Montag“), each button written the way
  * it will look (user request, 2 December 2026: chosen WYSIWYG below the week).
  */
-function DayNamesChoice({ way, onPick }: { way: DayNames | undefined; onPick: (way: DayNames) => void }) {
+function DayNamesChoice({
+  way,
+  onPick,
+  none = false,
+}: {
+  way: DayNames | "none" | undefined;
+  onPick: (way: DayNames | "none") => void;
+  /** A Countdown's week may show no day names at all: „Ohne“ first. */
+  none?: boolean;
+}) {
   const t = useT();
   const chosen = way ?? "short";
   return (
@@ -2602,6 +2627,11 @@ function DayNamesChoice({ way, onPick }: { way: DayNames | undefined; onPick: (w
         ru: "Дни недели",
       })}
     >
+      {none && (
+        <button type="button" className="rw-daynames-way" aria-pressed={chosen === "none"} title={t(NO_DAY_NAMES_TIP)} onClick={() => onPick("none")}>
+          <span className="choice-label">{t(NO_DAY_NAMES)}</span>
+        </button>
+      )}
       {DAY_NAME_WAYS.map(({ id, tip }) => {
         const names = t(dayNamesIn(id));
         return (

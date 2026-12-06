@@ -174,9 +174,9 @@
 }
 
 /*
- * „← Zurück“ and „Weiter →“ (`StepRow`, user request, 5 December 2026: one „Weiter“ instead of the numbered steps, more
- * to the left and compact, never sticky) – the same row in the wizard (＋ Neu) and while a chart is changed or printed.
- * The step's own question below says where one is.
+ * The stepper with „← Zurück“ and „Weiter →“ (`StepRow`): the buttons compact at the left (user request, 5 December
+ * 2026), never sticky, the steps beside them, each a number in a round and one word (user request, 6 December 2026) –
+ * the same row in the wizard (＋ Neu) and while a chart is changed or printed.
  */
 .rw-step-row {
   display: flex;
@@ -215,6 +215,97 @@
 .rw-step-row button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* The steps in one line beside the buttons, joined by a thin line; on a narrow screen a line of their own. */
+.rw-stepper {
+  display: flex;
+  flex: 1 1 520px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-stepper-step {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The line to the step before: ink where it is walked already, dashed where it is still to come. */
+.rw-stepper-step + .rw-stepper-step::before {
+  content: "";
+  flex: 1 1 8px;
+  min-width: 6px;
+  margin-inline: 4px;
+  border-top: 2px solid var(--ink);
+}
+
+.rw-stepper-step.rw-stepper-later::before {
+  border-top-style: dashed;
+  opacity: 0.4;
+}
+
+.rw-step-row .rw-stepper-step > :is(button, span) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.rw-step-row .rw-stepper-step > button:hover {
+  background: color-mix(in srgb, var(--sunshine) 30%, transparent);
+}
+
+.rw-stepper-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rw-stepper-done .rw-stepper-dot {
+  background: var(--ink);
+  color: #fff;
+}
+
+.rw-stepper-now .rw-stepper-dot {
+  background: var(--sunshine);
+}
+
+.rw-stepper-now .rw-stepper-word {
+  font-weight: 800;
+}
+
+.rw-stepper-later {
+  opacity: 0.6;
+}
+
+/* Below a wide computer screen there is no room for every word: only the step one is on keeps its word, the others
+   their numbers and the word in their tooltip. */
+@media (max-width: 1099.98px) {
+  .rw-stepper-step:not(.rw-stepper-now) .rw-stepper-word {
+    display: none;
+  }
 }
 
 /* A step's questions one under the other, the print as it comes out only at the end (user request, 5 December 2026). */
@@ -1006,21 +1097,9 @@
  * The sheet as big as the screen, whatever the options above it take: the page scrolls, so the chart never shrinks to a
  * strip under them.
  */
-.rw-chart-editor > .rw-main {
+.rw-sheet-dock > .rw-main {
   flex: none;
   height: clamp(300px, calc(100dvh - 120px), 1000px);
-}
-
-/*
- * Above the sheet two boxes side by side, wrapping where narrow (user request, 1 December 2026): the chart's – its three
- * kinds as big tabs on top of a box holding the Zeitraum and, under it, the Tageszeiten and the other options of that
- * chart, which belong together – and „Stil“, the colours and the frame.
- */
-.rw-setup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 10px 14px;
 }
 
 .rw-box {
@@ -1030,39 +1109,22 @@
 }
 
 /*
- * On phones and tablets „Stil“ stands under the chart's box, as wide as it and folded (`STYLE_FOLDS` in
- * `ChartEditor.tsx`; user request, 5 December 2026): beside it, it left an empty space under the chart's options that
- * had to be scrolled past to reach the sheet. Only a wide computer screen keeps it beside.
+ * The step „Stil“ (user request, 6 December 2026: a step of its own, compact): its choices in low rows that pack side by
+ * side where there is room, above the sheet shown as it prints.
  */
-@media (max-width: 1099.98px) {
-  .rw-setup {
-    flex-direction: column;
-    /* One line: a wrapping column stretches its boxes to the widest one's content, past the screen's edge. */
-    flex-wrap: nowrap;
-  }
-
-  .rw-setup > .rw-box {
-    flex: none;
-  }
-}
-
-.rw-box-chart {
-  flex: 3 1 460px;
-}
-
 .rw-box-style {
-  flex: 1 1 200px;
-  gap: 8px;
-  padding: 10px 14px 12px;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px 22px;
+  padding: 8px 14px;
   border: 2px solid var(--ink);
   border-radius: 16px;
   background: var(--paper-grain, none), var(--paper, #fff);
 }
 
-.rw-box-title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 800;
+.rw-box-style .rw-frame-pic.rw-style-pic {
+  width: 52px;
+  height: 39px;
 }
 
 /* The options the kind chosen above has, in the tabs' box: the Zeitraum first, the Tageszeiten right under it. */
@@ -1081,51 +1143,6 @@
 /* The tab chosen joins the box: it stands on its top edge, the others behind it. */
 .rw-chart-kinds + .rw-box-body {
   border-top-left-radius: 0;
-}
-
-/* „Stil“ folded on a phone: its name, what is chosen (the colour, the frame) and a sign that it opens. */
-.rw-box-fold {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.rw-box-fold-sign {
-  display: inline-block;
-  transition: rotate 0.2s;
-}
-
-.rw-box-fold[aria-expanded="true"] .rw-box-fold-sign {
-  rotate: 90deg;
-}
-
-.rw-box-fold-now {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-inline-start: auto;
-}
-
-.rw-box-fold[aria-expanded="true"] .rw-box-fold-now {
-  display: none;
-}
-
-.rw-box-fold-now > .rw-swatch {
-  width: 22px;
-  height: 22px;
-  cursor: inherit;
-}
-
-.rw-box-fold-now > .rw-frame {
-  cursor: inherit;
 }
 
 .rw-style-row {
@@ -1497,18 +1514,21 @@
 }
 
 /*
- * Over the sheet only ↶ ↷ and the switch of views (user request, 1 December 2026: the note „Direkt auf der Tafel
- * ändern“ went; 5 December 2026: the switch always there). Never sticky (user request, 5 December 2026: the buttons on
- * top while editing scroll away with the page).
+ * The sheet with its tabs docked on its top edge (user request, 6 December 2026): ↶ ↷ on the left, the tab to the view
+ * not shown on the right, both standing on the sheet's dashed edge. Never sticky (user request, 5 December 2026).
  */
+.rw-sheet-dock {
+  display: flex;
+  flex-direction: column;
+}
+
 .rw-edit-bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 8px 16px;
-  padding-block: 4px;
-  background: var(--paper-grain, none), var(--paper, #fff);
+  /* Down onto the sheet's dashed edge, which lies 7 px outside its box. */
+  margin-bottom: 7px;
 }
 
 .rw-history {
@@ -1521,7 +1541,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 32px;
   padding: 2px 14px 2px 10px;
   border: 2px solid var(--ink);
   border-radius: 999px;
@@ -1546,21 +1566,22 @@
   line-height: 1;
 }
 
-/* „✏️ Bearbeiten | 🖨️ Druckansicht“: two halves of one pill, the view on filled yellow. */
-.rw-proof-switch {
-  display: inline-flex;
-  flex: none;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  overflow: hidden;
-  background: #fff;
+/* In the print view the sheet has no dashed edge: the tabs stand right on the paper. */
+.rw-proof-dock > .rw-edit-bar {
+  margin-bottom: 0;
 }
 
-.rw-proof-switch button {
-  min-height: 40px;
+/* The tab to the other view: paper joined to the sheet, open at its foot. */
+.rw-view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
   padding: 2px 16px;
-  border: 0;
-  background: none;
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--sunshine);
   color: inherit;
   font: inherit;
   font-size: 0.95rem;
@@ -1568,16 +1589,8 @@
   cursor: pointer;
 }
 
-.rw-proof-switch button + button {
-  border-left: 2px solid var(--ink);
-}
-
-.rw-proof-switch button[aria-pressed="true"] {
-  background: var(--sunshine);
-}
-
-.rw-proof-switch button[aria-pressed="false"]:hover {
-  background: color-mix(in srgb, var(--sunshine) 30%, #fff);
+.rw-view-tab:hover {
+  filter: brightness(1.04);
 }
 
 .rw-edit-box.rw-proof {
@@ -2098,7 +2111,7 @@
 
   .rw-box-body,
   .rw-box-style {
-    gap: 6px;
+    gap: 6px 12px;
     padding: 6px 8px;
   }
 
@@ -2107,7 +2120,7 @@
      crowded – a computer and the print show it in about this shape). A4 lying, as the print does, also on a phone
      held upright: standing, Erst – Dann's rows shrank its cards to 35 px. The page scrolls to it. A sheet whose least
      height is more (a month's four weeks on a phone held upright) grows it, never running over what follows. */
-  .rw-chart-editor > .rw-main {
+  .rw-sheet-dock > .rw-main {
     height: auto;
     min-height: auto;
     aspect-ratio: 297 / 210;

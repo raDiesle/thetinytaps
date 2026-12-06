@@ -31,11 +31,14 @@ remembers which was shown last.
 
 **One editor, on the chart itself** (`ChartEditor.tsx`, user decision, November 2026: „exakt gleiche Seite für
 Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu“ (`Wizard.tsx`) and „✏️ Bearbeiten“ are the same
-component, the very sheet that will be used, changed right on it (WYSIWYG). From the top (user request, 1 December 2026): two boxes side
-by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the five kinds
-as big tabs on its top edge, and in the box under them the Zeitraum and the Tageszeiten with the other options of that
-chart, which belong together) and **„Stil“** (`.rw-box-style`: Farbschema, Rahmen and Hintergrund; the reward field's look is chosen on the field itself, see below) –, then the edit bar with only ↶ ↷,
-then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
+component, the very sheet that will be used, changed right on it (WYSIWYG). It is two steps of the stepper (user request, 6 December
+2026: the box „Stil“ beside the chart's box looked odd and made the editor tall): **„Inhalt“** (`stage="edit"`) shows
+**the chart's box** (`.rw-box-chart`: the quick choice of the five kinds as big tabs on its top edge, and in the box
+under them the Zeitraum with the other options of that chart, which belong together) above the
+sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
+Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
+itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): ↶ ↷ and
+the tab to the other view standing on the sheet's top edge, then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain; 4 December 2026: Sammeln and Erst – Dann are kinds of their
 own, no longer Zeiträume) is a row of five paper tabs in one line (`.rw-chart-kind`, picture over name), each a small
@@ -51,21 +54,31 @@ shows the chart of that kind shown last (the one shown if it is of that kind), i
 it), as big picture buttons (`.rw-spans`, `SpanPic`), **only the spans of the chart's own kind** (`spansOf`, user request,
 4 December 2026: a Zeitraum picked on „Wie lange warten?“ turned it into a Belohnungstafel) – a Zeitplan Tag and Woche,
 a Belohnungstafel Tag, Woche and Monat, a Countdown Stunden, Woche and Monat (`WAIT_SPANS`), Sammeln and Erst – Dann
-none (no Zeitraum row then); a span never changes the kind (`rewards.test.ts`), then the options (`.rw-options`): the Tageszeiten – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
+none (no Zeitraum row then); a span never changes the kind (`rewards.test.ts`), then the options (`.rw-options`) – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
 in the print wizard, since they decide what is cut out (below) – nothing the sheet already does with a tap (user feedback, November
-2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went), and the
-**Tageszeiten** – „Ganzer Tag“, „Früh & Abend“ (default, user request, 2 December 2026) or „Früh, Mittag & Abend“, one, two or three lines (or a
-board's fields per day) for the whole chart (`Plan.dayParts`, `withDayParts`; a board's from its tasks' slots,
-`withBoardDayParts`). The band's choices stand left-aligned under their names (user request, 27 November 2026). From two
+2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went). The
+**Tageszeiten** are no option in the band either (user request, 6 December 2026: the buttons „Ganzer Tag“, „Früh &
+Abend“, „Früh, Mittag & Abend“ went; never bring a choice of layouts back): a chart's day is parted into any of morning,
+midday and evening (`Plan.dayParts` as a list of `Slot`s, `DayParts` in `daySigns.tsx`; numbers there are plans from
+before, `partsFromCount`; a board's from its tasks' slots, `boardDayParts`), **all three on a new chart**
+(`defaultDraft`, `ALL_PARTS`), and changed right on the sheet, WYSIWYG: on a day's line 🗑️ beside its sign takes that
+time of day off (`remove-part`, `withoutTimeOfDay`; its cards join the nearest part left, the earlier where two are as
+near, `nearestPart`; the line marked red under the mouse), and a thin dashed „＋ Mittag“ (`PartAdd`, `add-part`) keeps
+its place while the plan is made and gives it back empty; one time of day alone is a line of its own (an evening
+routine), the last one taken leaves the whole day, under whose line one „＋ Tageszeiten“ parts it into all three again,
+its cards shared out in order. A week of stars and a board have no line per part: there the sign's window (`SignDialog`)
+offers „„Mittags“ entfernen“ (on a board every task loses that field, `withoutBoardPart`), and a week's row tools show
+all three times of day, the ones the chart lacks pale (`.pl-wpart.absent`) – picking one gives it back with that row in
+it; a board's task gets one back with its `SlotChips` under „Weitere Einstellungen“. From one
 parts on each part has its **sign**, the Tagesplan's pictures by default (`DEFAULT_SIGN_SET`, `signSetOf`), changed
-only on the sheet, never in the band (same request: the one real choice is shown or not): 🗑️ under a sign hides every
-sign (`Plan.signs`/`Board.signs` `"none"`, `withSignsShown`; the lines then told apart by their tints) and a pale
+only on the sheet, never in the band (same request: the one real choice is shown or not): „Ohne Zeichen“ in the sign's
+window hides every sign (`Plan.signs`/`Board.signs` `"none"`, `withSignsShown`; the lines then told apart by their
+tints; the 🗑️ beside a day's sign takes its time of day, see above) and a pale
 „＋ Zeichen“ in its place brings them back; ⇄ „Tauschen“ or a tap on a sign (also a board's small `rw-slot` on a field,
 a week's row head) opens `SignDialog`, one `PickGrid`: an own photo first, „Ohne Zeichen“, then the sets – a drawn sky,
 the pictures, sun and moon, a landscape, cock, plate and bed, which every part follows (`withSignSet`) – and then any
 picture of the catalogue for this part alone (`Plan.partSigns`, `withPartSign`; an own photo's key joins
-`photoKeysOf`; `daySigns.tsx`). Parts are never added or taken line by line on the sheet, and a task has no switches of its own for
-them (user feedback, November 2026: one layout option instead). On the
+`photoKeysOf`; `daySigns.tsx`). On the
 sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a small round
 without words on its top left corner and ⇄ „Bild austauschen“ as the same round on its top right corner, lying on the
 frame's corner and reaching only inwards (`CardSwap`, `SheetAction bare`; user feedback, 6 December 2026: the signs say
@@ -109,7 +122,7 @@ Only a board keeps „Weitere Einstellungen“ below the sheet (`Editor`: own wo
 a plan and a Countdown have none (user request, 5 December 2026: `PlanEditor` went – its „Welche Tage?“ is the Woche's
 own columns, where a day's card changed makes the days differ, „Heute von vorn“ stands on the plan's screen, the teeth
 card's „Zähne putzen“ or „Nur abhaken“ is a choice in that card's window, `CardDialog`, and „Karten nummerieren“ went to
-„Stil“). The edit bar holds only ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
+„Stil“). The edit bar holds ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
 `history.ts`, also Ctrl/⌘+Z, Ctrl+Shift+Z, Ctrl+Y outside a box for words; letters typed in a row undo as one word): the
 „Bearbeiten / Druckansicht“ switch and the note „Direkt auf der Tafel ändern“ went (user request, 1 December 2026) – the
 page's world „Bearbeiten“ starts with this editor, and the print wizard's preview is the Druckansicht;
@@ -118,9 +131,11 @@ the sheet has a dashed edge while it is changed. **A tap on a style shows the pr
 Hintergrund, Fotorahmen – draws the sheet as the A4 colour print (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
 examples, no dashed edge); it stays while further styles are tried and ↶ ↷ undo them, and ends with „✏️ Bearbeiten“,
 a tap on the sheet (which then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below
-the screen (a phone on its side) the page goes down to it (`showProof`). **The switch „✏️ Bearbeiten | 🖨️ Druckansicht“
-is always there** beside ↶ ↷ (`ProofSwitch`, user request, 5 December 2026, replacing „only while the print view
-shows“), in the wizard too, the view on yellow: a grown-up goes to the paper and back at any time. The bar holding it
+the screen (a phone on its side) the page goes down to it (`showProof`). **One tab to
+the view not shown is always there** (`ViewTab`, user request, 6 December 2026, replacing the switch „✏️ Bearbeiten |
+🖨️ Druckansicht“ of 5 December): „🖨️ Druckansicht“ in the edit view, „✏️ Bearbeiten“ in the print view, a folder's
+tab docked on the sheet's top right edge, open at its foot, so it takes no row of its own – never both halves of a
+switch again. The step „Stil“ opens in the print view, „Inhalt“ in the edit view. The bar holding it
 scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart is made (user request, 5 December 2026). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
 **Defaults of „Stil“** (decided 4 December 2026 by looking at every frame and ground in the print view): ☀️ Sonne
@@ -159,9 +174,15 @@ at „Welche Ansicht?“ of that kind, or in the editor where the kind has none.
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `PrintSteps.tsx`, user feedback, 5 December
-2026): only one compact yellow „Weiter →“ at the left, right after the page's corner – no numbered steps, no
-„Abbrechen“ and no „Digital verwenden“ beside it (user request, 5 December 2026; a tab on top leads to another chart).
-It saves the chart and asks the next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
+2026): a compact „← Zurück“ and yellow „Weiter →“ at the left, right after the page's corner, no „Abbrechen“ and no
+„Digital verwenden“ (user request, 5 December 2026; a tab on top leads to another chart), and beside them **the
+stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
+Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
+languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Inhalt, Stil, Nutzung, Karten (where
+cards are a choice), Format, Extras (where there are some), Drucken –, joined by a line, the steps done ticked, the one
+shown yellow, those to come pale. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. Below
+1100 px only the step shown keeps its word, the others their number. „Weiter“ on „Stil“ saves the chart and asks the
+next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
 buttons say it (the note with an arrow went, user feedback, November 2026). While the wizard is open nothing on top or below belongs to the chart behind it.
 
@@ -363,21 +384,24 @@ line, never a party a child taps into. The certificate prints in colour or grey 
 **Two worlds** on one big switch on top (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
 „das Bearbeiten und Drucken separat vom Verwenden digital des Plans“, and the modes and the way to print were not seen
 enough): „👆 Am Bildschirm“ (the chart in use, the child taps it – nothing of paper there) and „✏️ Bearbeiten“ (never
-„Bearbeiten & Drucken“: a chart made may as well stay on the screen; a new chart's first step says „Erstellen“,
-`CREATE`; user request, 5 December 2026), where the chart is made one question at a time (`makeSteps(cards, finish)` in
-`PrintSteps.tsx`): **edit** (the chart itself turned into the editor, above), **output** – „Drucken oder am
+„Bearbeiten & Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), where the chart
+is made one question at a time (`makeSteps(cards, cutOut, finish)` in `PrintSteps.tsx`): **edit** („Inhalt“, the chart itself
+turned into the editor, above), **style** („Stil“, its looks over the print view), **output** – „Drucken oder am
 Bildschirm?“ (`OutputStep`, two picture cards; „Drucken“ says at once that grown-ups pick where they print and the site
-prescribes no service; „Am Bildschirm“ shows the chart in use), **way** – „Fest oder austauschbar?“, „Alles fest auf
+prescribes no service; „Am Bildschirm“ shows the chart in use) – a tap on „Drucken“ marks it and asks right under it,
+in the same step, where the sheet is printed: at home on A4 or the photo poster at a photo service of one's choice,
+each beside a door to show its size (`WhereRow`, rendered by the panels as their step `"where"`, `DoorScale`; user
+request, 6 December 2026: „direkt bei Drucken gefragt, ob man zu Hause drucken will oder mit einem Fotoservice“), and
+that answer goes on –, **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `badge`; a Countdown has no way step, `printsCards` never), **medium** –
-only where to print (`MediumStep`: at home on A4, or the photo poster at a photo service of one's choice, each beside a
-door to show its size, `DoorScale`; with swappable cards what they go on, paper to cut or photo prints), **finish**
+„Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
 where it applies (`FinishStep`: on a fixed sheet acrylic or not, each with what speaks for and against it and a link to
 frames, `AcrylicNote` then in the print step; on a Jetzt – Dann without a Zähler the arrow, the „Jetzt“ field,
 stickers or pen) and **print**, the only step with the preview: the poster's panel, the cards' photo prints, or the A4
 group with its own options (orientation, ink, the note) and „Drucken“. Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
-and its name highlighted. On top of every step one compact row at the left, „← Zurück“ and „Weiter →“ (`StepRow`),
-never the numbered steps, never sticky. A tap on a choice of „output“ or „way“ goes on to the next question by itself;
+and its name highlighted. On top of every step the one row of „← Zurück“, „Weiter →“ and the stepper
+(`StepRow`, above), never sticky. A tap on a choice of „output“ or „way“ goes on to the next question by itself;
 later steps keep their choices and go on with „Weiter“. Switching back to the world „Bearbeiten“ returns to the step
 left last. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
 sideways row and the switch a line of its own.
@@ -399,9 +423,10 @@ Fertig-Kiste.
 
 ## Times of day
 
-A task can have a field per time of day (`BoardTask.slots`: morning, noon, evening; none means once a day), chosen for
-all tasks at once with the band's „Tageszeiten“ (`withBoardDayParts`; a new task gets the board's, `taskInParts`) and
-still per task with `SlotChips` under „Weitere Einstellungen“. A catalogue task has no times of its own; the Vorlage
+A task can have a field per time of day (`BoardTask.slots`: morning, noon, evening; none means once a day): a new
+board's are carried over from the chart it was made from (`withBoardDayParts`; a new task gets the board's,
+`taskInParts`), one is taken off every task in its sign's window (`withoutBoardPart`), and each task's are still set
+with `SlotChips` under „Weitere Einstellungen“. A catalogue task has no times of its own; the Vorlage
 „Zähne-Woche“ brushes morning and evening (`Template.slots`). The week grid
 gives such a task a row per time under one head, the month and day views put its fields side by side; every such
 field carries the sign of its time on its edge, filled or not, on screen and on paper – the board's set
@@ -464,7 +489,7 @@ the edge and a calm middle, T-48), each with a `-quer` twin for a landscape post
 The preview dashes the `POSTER_SAFE_MM` margin, warns where a picture prints under `SHARP_DPI` and names the largest
 sharp format (`blurriest`, `largestSharp`), and a door of 2 m shows the poster at true size beside it (`DoorScale`, the
 one everyday thing used as a measure, user request, 3 December 2026: a door, bed and child at once were too much – the
-wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
+question under „Drucken“ shows A4 beside the same door). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
 „ganzes Bild“, an acrylic frame and a whiteboard marker or stickers, a clothes peg for a plan.
 
 ## Rules
@@ -494,7 +519,7 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - No fox, bear or Tapsi as decoration on a poster (T-33 asked for them at the edge): mascots stand only where they do
   something (root `CLAUDE.md`).
 - **One everyday thing shows a print's size: a door of 2 m** (`DoorScale`, user request, 3 December 2026): the poster's
-  panel and the wizard's „Wo drucken?“ show the sheet at true size beside it, with a caption „… neben einer Tür (2 m)“
+  panel and the question under „Drucken“ (`WhereRow`) show the sheet at true size beside it, with a caption „… neben einer Tür (2 m)“
   (`useBesideDoor`) – never a room of several things or a child beside it.
 - A row of choices styled for itself overrides the shared `.choice` as `.choice.rw-…`: its legend floats left
   (`start-screen.css`), and big picture buttons wrapped beside it until a rule of their own set it on a line of its own.
@@ -514,9 +539,10 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   top of the page (user feedback, November 2026). Never bring back a
   gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the quick choice of the five kinds and
   each kind's Zeitraum are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
-- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): the chart's box – the
-  five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options – and „Stil“ beside it,
-  then the edit bar with ↶ ↷ only, then the sheet (`rewards.test.ts`). A new option of a chart joins the chart's box
+- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on „Inhalt“ the chart's box –
+  the five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options –, on „Stil“ the box of
+  looks alone, never beside the chart's box; under it ↶ ↷ and the view's tab docked on the sheet, then the sheet
+  (`rewards.test.ts`). A new option of a chart joins the chart's box
   after the Zeitraum, never above it; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The quick
   choice's names are the shelf's names of its three (`names.ts`) and the kinds' own names, all in seven languages
@@ -527,9 +553,11 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - **The page has two worlds, „Am Bildschirm“ and „Bearbeiten“, on one big switch** (user request, 3 December 2026,
   replacing the three modes of 2 December; named „Bearbeiten“ since 5 December 2026): using the chart on the device is
   apart from making it, and nothing of paper (preview, way, medium) shows „Am Bildschirm“. Making asks one question at
-  a time – edit, print or on screen?, fixed or swappable?, where to print?, acrylic and marking, print (`makeSteps`) –
-  with only „← Zurück“ and „Weiter →“, compact at the left and never sticky, never the numbered steps, a fourth button
-  or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
+  a time – edit, style, print or on screen? (with „Drucken“ asking at once: at home or at a photo service?, user request,
+  6 December 2026 – never a step of its own later), fixed or swappable?, where to print the cards?, acrylic and marking,
+  print (`makeSteps`) –
+  with „← Zurück“, „Weiter →“ and the stepper of one word a step (user request, 6 December 2026, replacing „never the
+  numbered steps“), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
   photo cards, acrylic) is a step of it, never an option while editing, and the print's preview comes only in the last
   step, after every question (user request, 5 December 2026; `rewards.test.ts`).
 - **No print text names a photo service or shop of one country** (user request, 5 December 2026: they differ by
@@ -632,9 +660,9 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   whose circles have their own − ＋, and its 🗑️; user feedback, November 2026). A count that the sheet shows (star fields) is never written beside its − ＋ as well.
 - **The editor works on phones and tablets as on a computer** (user feedback, 5 December 2026: „nicht mobile friendly“).
   The kinds' tabs stand in one line and never break or spill out of their frame: where they don't fit they scroll
-  sideways (`.rw-chart-kinds`). „Stil“ stands beside the chart's box only on a wide computer screen; below 1100 px wide
-  (phones on their side included) it lies folded under it, its bar showing the colour and frame chosen (`STYLE_FOLDS`, `useStyleFolds`) –
-  beside it, it left an empty space under the chart's options that had to be scrolled past. On a phone the sheet is as
+  sideways (`.rw-chart-kinds`). „Stil“ is a step of its own on every screen, its rows
+  wrapping where narrow (beside the chart's box it left an empty space under the chart's options, and folded under it
+  it was one more bar; user request, 6 December 2026). On a phone the sheet is as
   wide as the page and A4 lying in shape (`aspect-ratio: 297 / 210`), as the print and a computer show it, also on a
   phone held upright – never squeezed into the screen's height, which set the cards in one flat row with small
   pictures, nor A4 standing, where Erst – Dann's cards shrank to 35 px. The sheet's edit actions never lie over each
@@ -816,7 +844,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `nightsUntil`, the Countdown's `bigDayOf`, `bigDayStep`, `moonsLeft`, `nightsOf` (its nights and their state),
   `bigDayCome`, `withBigDay`, `withNightsLeft` (＋ and 🗑️ on the sheet; `Plan.bigDay`, `Plan.since`, `Plan.night`,
   `COUNTDOWN_NIGHTS`, `MAX_NIGHTS`; its Zeitraum `Plan.wait`, `WaitSpan`, `waitOf`, `waitMost`, `withWait`, the hours
-  `Plan.fromHour`/`toHour`, `hoursOf`, `withBigHour`, `COUNTDOWN_HOURS`, `MAX_HOURS`, `WEEK_NIGHTS`, `MONTH_NIGHTS`, and
+  `Plan.fromHour`/`toHour`, `hoursOf`, `withBigHour`, `COUNTDOWN_HOURS`, `MAX_HOURS`, `WEEK_NIGHTS`, `MAX_MONTH_NIGHTS`, `monthLater`, the start `withWaitStart`/`startKey`, `noDayNames`, and
   `momentOn`, the real time when the day shown is today), `withSteps`, `withSame`, `joinLastPart` (a new card joins the last part), `distinctSteps` (the cards
   to print, a card twice where one day has it twice).
 - `catalog.ts` – `ACTIVITIES` (the day's parts, beside the board's `TASKS`), `PLAN_VIEWS`, `NOW_WAYS` (marker or
@@ -897,7 +925,9 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   a day, not a routine), and has its own name and address („Wie lange warten?“, `/wie-lange-warten/`), reached in the editor by its tab in the quick choice. Everything
   of it is changed on the sheet (user feedback, November 2026): ＋ after the nights adds one, 🗑️ on a night still to
   come takes one (`withNightsLeft`), ⚙️ on a night picks the picture of every night (`NightDialog`, `NIGHT_LOOKS`), and a
-  tap on the big day's card opens its date and picture (`BigDayDialog`) – never in the band. It has no Zähler, no
+  tap on the big day's card opens its date and picture (`BigDayDialog`) – never in the band, with one exception: the
+  day the waiting begins, „Beginnt“ in the chart's box (`WaitStart`, user request, 6 December 2026), since no night on
+  the sheet stands for a day not yet on it. It has no Zähler, no
   examples and no cards to cut out, and it never counts more than its Zeitraum allows (`waitMost`). Each night
   is a card of its own, plainly a field, with the Belohnungstafel's star ring under it; on paper only the nights from
   the day of printing, the rings empty for a sticker or a crayon (`plan.test.ts`).
@@ -907,10 +937,21 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   drawn clock with its hour's hand in red and no digits (`HourPic`), ticked `stunde<hour>` on today's key, an hour
   reached glows and its tap plays a ding (`playDing`), the page redraws at each full hour (`timers.later`), and
   `BigDayDialog` picks the hour instead of a date, the heading saying „Wie viele Stunden noch?“ (`HOURS_TITLE`);
-  **Woche** – the nights as before, up to `WEEK_NIGHTS`; **Monat** – the nights as a calendar of the month(s), Monday
-  first, its day numbers and the month's name for the grown-up, the big day a golden cell with its picture
-  (`MonthNights`), up to `MAX_NIGHTS`. Switching keeps it a Countdown and fits the big day into the new span
-  (`withWait`).
+  **Woche** – a bed for every night, as many as it takes up to `MAX_NIGHTS` (31; user request, 6 December 2026: „beliebig
+  viele hinzufügen, also auch z.b. 2 wochen lang von mittwoch aus“), beginning on the day chosen under „Beginnt“ –
+  today or one of the next six weekdays (`withWaitStart`, `startKey`; nights not yet begun stand as „later“) –, more
+  than seven set out in rows of seven (`WEEK_NIGHTS`), each bed with its night's weekday over it, on by default and
+  switched off by „Ohne“ under the sheet beside „Mo“ / „Montag“ (`Plan.noDayNames`, `DayNamesChoice none`, the weekend
+  in its colour); **Monat** – made for several months (same request): one month by default (`monthLater`, from today),
+  from a day chosen with a date under „Beginnt“, up to `MAX_MONTH_NIGHTS` (half a year), every day a cell in rows of
+  weeks, Monday first, its day numbers and the month's name for the grown-up, days outside the waiting empty, the big
+  day a golden cell with its picture (`MonthNights`): up to six weeks one calendar (a 1st names its month), longer one
+  calendar per month side by side (a week belongs to the month of its Thursday), all of one height. Switching keeps it a
+  Countdown and fits the big day into the new span (`withWait`): a week longer than seven nights stays as it is in the
+  month, a month shorter than `MAX_NIGHTS` stays as it is in the week.
+- **Every change of a Countdown's days stores its Zeitraum** (`withBigDay`, `withWaitStart`, `withWait` set
+  `Plan.wait`): an older plan without one has its span guessed from its length (`waitOf`, more than `WEEK_NIGHTS` is a
+  month), so a week grown past seven nights turned into a month by itself (6 December 2026; `plan.test.ts`).
 - A Countdown's night gets its star only by the child's tap on its morning (H-05), never by itself: the waiting is
   the child's to count. Each night of the waiting stays on the sheet (from `Plan.since`), so the stars grow as the nights
   to come get fewer; a new big day after the old one is over starts a new waiting, a big day moved keeps the suns (`withBigDay`).

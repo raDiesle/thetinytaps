@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { NOW_WAYS } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
@@ -7,24 +7,26 @@ import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type
 import { AcrylicLink, MarkerLink, StickerLink } from "./shopLinks";
 
 // Making a chart as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
-// Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“; reshaped 5 December 2026: „biete nur einen
-// Weiter-Knopf an, nicht die Schritte“): the chart is changed, then it is decided whether it is printed or used on the
-// screen, and for paper whether its cards stay fixed or can be swapped, where it is printed, how it is marked, and
-// last it is printed – the pages as they come out shown only there, at the end of the questions. Each choice is a card
-// with a small drawing of what it makes and its pros (✓) and cons (–).
+// Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“): the chart's content is changed, then its style,
+// then it is decided whether it is printed or used on the screen, and for paper whether its cards stay fixed or can be
+// swapped, where it is printed, how it is marked, and last it is printed – the pages as they come out shown only there,
+// at the end of the questions. Each choice is a card with a small drawing of what it makes and its pros (✓) and cons
+// (–). A stepper names every step in one word (user request, 6 December 2026: „einen schönen Wizard-Stepper, der mit
+// einem Wort jeden Schritt beschreibt“, replacing the bare „Weiter“ of 5 December).
 
 /** The steps of making a chart, in their order. */
-export type MakeStep = "edit" | "output" | "way" | "medium" | "finish" | "print";
+export type MakeStep = "edit" | "style" | "output" | "way" | "medium" | "finish" | "print";
+
+/** A step of the stepper: the wizard (＋ Neu) asks the kind and the view before the chart's own steps. */
+export type WizardStep = "kind" | "span" | MakeStep;
 
 /** A step for paper after the question „print or on screen?“: what the print panels show. */
-export type PrintStep = Exclude<MakeStep, "edit" | "output">;
+export type PrintStep = Exclude<MakeStep, "edit" | "style" | "output">;
 
-/** „Erstellen“: step 1 of a chart not made yet (user request, 5 December 2026: „Bearbeiten“ only once it exists). */
-export const CREATE: EnglishFirst = { en: "Create", de: "Erstellen", zh: "创建", hi: "बनाएँ", es: "Crear", ar: "إنشاء", ru: "Создать" };
-
-/** Each step's name, said by „Zurück“ and „Weiter“ under the mouse and read out. */
+/** Each step's question, said by „Zurück“, „Weiter“ and the stepper under the mouse and read out. */
 const STEP_NAMES: Record<MakeStep, Texts> = {
   edit: DESIGN,
+  style: { en: "Style", de: "Stil", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" },
   output: {
     en: "Print or use on screen?",
     de: "Drucken oder am Bildschirm?",
@@ -44,13 +46,13 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
     ru: "Неизменно или сменно?",
   },
   medium: {
-    en: "Where to print?",
-    de: "Wo drucken?",
-    zh: "在哪里打印？",
-    hi: "कहाँ प्रिंट करें?",
-    es: "¿Dónde imprimir?",
-    ar: "أين تُطبع؟",
-    ru: "Где печатать?",
+    en: "Where to print the cards?",
+    de: "Wo die Karten drucken?",
+    zh: "卡片在哪里打印？",
+    hi: "कार्ड कहाँ प्रिंट करें?",
+    es: "¿Dónde imprimir las tarjetas?",
+    ar: "أين تُطبع البطاقات؟",
+    ru: "Где печатать карточки?",
   },
   finish: {
     en: "Frame & marking",
@@ -64,57 +66,93 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
   print: PRINT,
 };
 
+/** The wizard's two questions before the chart's steps, as „Zurück“ and the stepper say them. */
+export const WIZARD_QUESTIONS: Record<"kind" | "span", EnglishFirst> = {
+  kind: {
+    en: "What would you like to make?",
+    de: "Was möchten Sie erstellen?",
+    zh: "您想做什么？",
+    hi: "आप क्या बनाना चाहेंगे?",
+    es: "¿Qué quiere crear?",
+    ar: "ماذا تريدون أن تصنعوا؟",
+    ru: "Что вы хотите сделать?",
+  },
+  span: { en: "Which view?", de: "Welche Ansicht?", zh: "哪种视图？", hi: "कौन-सा रूप?", es: "¿Qué vista?", ar: "أي عرض؟", ru: "Какой вид?" },
+};
+
+/** The stepper's words: one short word for each step (user request, 6 December 2026), in every app language. */
+export const STEP_WORDS: Record<WizardStep, EnglishFirst> = {
+  kind: { en: "Type", de: "Art", zh: "类型", hi: "प्रकार", es: "Tipo", ar: "النوع", ru: "Тип" },
+  span: { en: "View", de: "Ansicht", zh: "视图", hi: "रूप", es: "Vista", ar: "العرض", ru: "Вид" },
+  edit: { en: "Content", de: "Inhalt", zh: "内容", hi: "सामग्री", es: "Contenido", ar: "المحتوى", ru: "Содержание" },
+  style: { en: "Style", de: "Stil", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" },
+  output: { en: "Use", de: "Nutzung", zh: "用途", hi: "उपयोग", es: "Uso", ar: "الاستخدام", ru: "Режим" },
+  way: { en: "Cards", de: "Karten", zh: "卡片", hi: "कार्ड", es: "Tarjetas", ar: "البطاقات", ru: "Карточки" },
+  medium: { en: "Format", de: "Format", zh: "规格", hi: "आकार", es: "Formato", ar: "المقاس", ru: "Формат" },
+  finish: { en: "Extras", de: "Extras", zh: "细节", hi: "अतिरिक्त", es: "Extras", ar: "الإضافات", ru: "Детали" },
+  print: { en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट", es: "Imprimir", ar: "الطباعة", ru: "Печать" },
+};
+
 /**
- * The steps a chart goes through: after the editor the question „print or on screen?“, then for paper the way where
- * it may have cards (a Countdown has none), where it is printed, the frame and marking where there is something to
- * choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow, field, stickers or pen), and the print.
+ * The steps a chart goes through: its content in the editor, its style, the question „print or on screen?“ (which
+ * asks for paper at once where the sheet is printed, user request, 6 December 2026), then the way where it may have
+ * cards (a Countdown has none), where the cards to cut out are printed (`cutOut`: only where they are swapped), the
+ * frame and marking where there is something to choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow,
+ * field, stickers or pen), and the print.
  */
-export const makeSteps = (cards: boolean, finish: boolean): MakeStep[] => [
+export const makeSteps = (cards: boolean, cutOut: boolean, finish: boolean): MakeStep[] => [
   "edit",
+  "style",
   "output",
   ...(cards ? (["way"] as const) : []),
-  "medium",
+  ...(cards && cutOut ? (["medium"] as const) : []),
   ...(finish ? (["finish"] as const) : []),
   "print",
 ];
 
+/** Every step in its order, whatever a chart skips. */
+const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "finish", "print"];
+
+/** The step shown for one the chart lacks (a choice changed it away): the next one it has, else the print. */
+export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "print";
+
+/** The steps on which a tap on a choice goes on by itself, so they have no „Weiter“: the wizard's two questions and „print or on screen?“. */
+const PICKED: ReadonlySet<WizardStep> = new Set(["kind", "span", "output"]);
+
 /**
- * „← Zurück“ and „Weiter →“, small and on the left above the step (user request, 5 December 2026: „nur einen
- * Weiter-Knopf, nicht die Schritte“, „Zurück und Weiter mehr links und kompakter“, not sticky) – the same row in the
- * wizard (＋ Neu) and while a chart made is changed or printed. The step's own question says where one is. On the
- * question „print or on screen?“ there is no „Weiter“: a tap on a choice goes on. `creating` names step 1 „Erstellen“;
- * `nextHint` says what „Weiter“ does beyond going on (the wizard saves the chart first); `disabled` holds it while the
- * chart can't be made yet; `children` follow the buttons.
+ * The stepper with „← Zurück“ and „Weiter →“ in one compact row on top of the step, never sticky – the same row in the
+ * wizard (＋ Neu) and while a chart made is changed or printed. The buttons stand first, at the left (user request, 5
+ * December 2026: „Zurück und Weiter mehr links und kompakter“), the stepper beside them: each step a number in a round
+ * and one word (`STEP_WORDS`), the steps done ticked, the one on yellow (user request, 6 December 2026). A step done can
+ * be tapped to go back to it; `free` lets every step be tapped, where the chart is made already (under „Bearbeiten“),
+ * while the wizard's later steps wait for „Weiter“. On a step where a tap on a choice goes on (`PICKED`) there is no
+ * „Weiter“. `nextHint` says what „Weiter“ does beyond going on (the wizard saves the chart first); `disabled` holds it
+ * while the chart can't be made yet.
  */
 export function StepRow({
   steps,
   step,
   onStep,
-  creating,
+  free,
   nextHint,
   disabled,
-  onBack,
-  children,
 }: {
-  steps: MakeStep[];
-  step: MakeStep;
-  onStep: (step: MakeStep) => void;
-  creating?: boolean;
-  /** A way back before the first step: the wizard's editor back to its question „Welche Art?“ or „Welche Ansicht?“. */
-  onBack?: () => void;
+  steps: WizardStep[];
+  step: WizardStep;
+  onStep: (step: WizardStep) => void;
+  free?: boolean;
   nextHint?: string;
   disabled?: boolean;
-  children?: ReactNode;
 }) {
   const t = useT();
   const at = steps.indexOf(step);
   const before = steps[at - 1];
-  const after = step === "output" ? undefined : steps[at + 1];
-  const name = (s: MakeStep) => t(s === "edit" && creating ? CREATE : STEP_NAMES[s]);
+  const after = PICKED.has(step) ? undefined : steps[at + 1];
+  const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
-      {(before || onBack) && (
-        <button type="button" className="rw-step-back" title={before ? name(before) : undefined} onClick={() => (before ? onStep(before) : onBack?.())}>
+      {before && (
+        <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
           ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
         </button>
       )}
@@ -129,7 +167,31 @@ export function StepRow({
           {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })} →
         </button>
       )}
-      {children}
+      <ol className="rw-stepper">
+        {steps.map((s, i) => {
+          const state = i < at ? "done" : i === at ? "now" : "later";
+          const open = i !== at && (i < at || (free && !disabled));
+          const inner = (
+            <>
+              <span className="rw-stepper-dot" aria-hidden>
+                {state === "done" ? "✓" : i + 1}
+              </span>
+              <span className="rw-stepper-word">{t(STEP_WORDS[s])}</span>
+            </>
+          );
+          return (
+            <li key={s} className={`rw-stepper-step rw-stepper-${state}`} aria-current={state === "now" ? "step" : undefined}>
+              {open ? (
+                <button type="button" title={name(s)} onClick={() => onStep(s)}>
+                  {inner}
+                </button>
+              ) : (
+                <span title={name(s)}>{inner}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }
@@ -168,17 +230,25 @@ function ScreenPic() {
 
 /**
  * Step 2: printed or used on the screen (user request, 5 December 2026: „der zweite Schritt fragt, ob man es drucken
- * will oder digital verwenden“). A tap on either goes on at once – to the print's steps or to the chart in use. The
- * card for paper says from the start that the grown-up picks where it is printed: no service is set by the page.
+ * will oder digital verwenden“). „Am Bildschirm“ goes on at once to the chart in use; „Drucken“ asks right there, under
+ * it, whether the sheet is printed at home or at a photo service (`where`, the panels' `WhereRow`; user request, 6
+ * December 2026: „direkt bei Drucken gefragt“), and that answer goes on to the print's steps. The card for paper says
+ * from the start that the grown-up picks where it is printed: no service is set by the page.
  */
-export function OutputStep({ onOutput }: { onOutput: (output: Output) => void }) {
+export function OutputStep({ onOutput, where }: { onOutput: (output: Output) => void; where?: ReactNode }) {
   const t = useT();
+  const [printing, setPrinting] = useState(false);
+  // The question comes below the two cards, often under the screen's edge: brought into sight as it comes.
+  const whereRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (printing) whereRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [printing]);
   return (
     <section className="rw-step-body">
       <OptionRow question={t(STEP_NAMES.output)}>
         <OptionCard
-          selected={false}
-          onClick={() => onOutput("print")}
+          selected={printing}
+          onClick={() => (where ? setPrinting(true) : onOutput("print"))}
           picture={<PrinterPic />}
           title={t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" })}
           pros={[
@@ -240,6 +310,7 @@ export function OutputStep({ onOutput }: { onOutput: (output: Output) => void })
           ]}
         />
       </OptionRow>
+      {printing && <div ref={whereRef}>{where}</div>}
     </section>
   );
 }
@@ -1097,29 +1168,21 @@ export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: 
 }
 
 /**
- * The step „Wo drucken?“: only where the chart is printed (user request, 5 December 2026: „der Schritt fragt nur ab, wo
- * man drucken will“) – at home on A4, or at a photo service of the grown-up's own choice as a poster, each with its
- * pros and cons and beside a door to show its size (`DoorScale`) – and, with cards, where they are printed. No shop is
+ * Where the sheet is printed, asked right under „Drucken“ in the step „Drucken oder am Bildschirm?“ (user requests, 5
+ * December 2026: „fragt nur ab, wo man drucken will“, and 6 December 2026: „direkt bei Drucken“): at home on A4, or at
+ * a photo service of the grown-up's own choice as a poster, each with its pros and cons and beside a door to show its
+ * size (`DoorScale`). A tap on either goes on. Nothing is marked when it comes up: it is a new question. No shop is
  * named: they differ from country to country.
  */
-export function MediumStep({
+export function WhereRow({
   medium,
   onMedium,
-  cards,
-  cardsTitle,
-  cardsOn,
-  onCardsOn,
   page,
   poster,
 }: {
-  medium: PrintMedium;
+  /** The answer marked, if any. */
+  medium?: PrintMedium;
   onMedium: (medium: PrintMedium) => void;
-  /** Whether the chart comes with cards (or stars) to cut out. */
-  cards: boolean;
-  /** The question over the cards' choice: a plan's cards, a board's stars and cards. */
-  cardsTitle: string;
-  cardsOn: CardsMedium;
-  onCardsOn: (on: CardsMedium) => void;
   /** The A4 page as it lies or stands, in cm. */
   page: { width: number; height: number };
   /** The poster size chosen, in cm, with its name. */
@@ -1129,87 +1192,105 @@ export function MediumStep({
   const besideDoor = useBesideDoor();
   const all = (points: Point[]) => points.map((p) => t(p));
   return (
-    <section className="rw-step-body">
-      <OptionRow
-        question={t({
-          en: "Where would you like to print the chart?",
-          de: "Wo möchten Sie die Tafel drucken?",
-          zh: "您想在哪里打印这张表？",
-          hi: "आप चार्ट कहाँ प्रिंट करना चाहते हैं?",
-          es: "¿Dónde quiere imprimir la tabla?",
-          ar: "أين تريدون طباعة اللوحة؟",
-          ru: "Где вы хотите напечатать таблицу?",
+    <OptionRow
+      question={t({
+        en: "Where would you like to print the chart?",
+        de: "Wo möchten Sie die Tafel drucken?",
+        zh: "您想在哪里打印这张表？",
+        hi: "आप चार्ट कहाँ प्रिंट करना चाहते हैं?",
+        es: "¿Dónde quiere imprimir la tabla?",
+        ar: "أين تريدون طباعة اللوحة؟",
+        ru: "Где вы хотите напечатать таблицу?",
+      })}
+    >
+      <OptionCard
+        selected={medium === "a4"}
+        onClick={() => onMedium("a4")}
+        picture={<DoorScale width={page.width} height={page.height} label={besideDoor(t(A4_SIZE))} />}
+        title={t({
+          en: "At home, on paper",
+          de: "Zu Hause auf Papier",
+          zh: "在家用纸打印",
+          hi: "घर पर, कागज़ पर",
+          es: "En casa, en papel",
+          ar: "في البيت على الورق",
+          ru: "Дома на бумаге",
         })}
-      >
+        pros={all(A4_PROS)}
+        cons={all(A4_CONS)}
+      />
+      <OptionCard
+        selected={medium === "poster"}
+        onClick={() => onMedium("poster")}
+        picture={<DoorScale width={poster.width} height={poster.height} label={besideDoor(poster.name)} />}
+        title={t({
+          en: "As a photo poster, at a photo service of your choice",
+          de: "Als Fotoposter, beim Fotoservice Ihrer Wahl",
+          zh: "做成照片海报，在您选的冲印服务",
+          hi: "फ़ोटो पोस्टर के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
+          es: "Como póster fotográfico, en el servicio de fotos que elija",
+          ar: "كملصق صور لدى خدمة الصور التي تختارونها",
+          ru: "Фотопостером, в фотосервисе на ваш выбор",
+        })}
+        pros={all(POSTER_PROS)}
+        cons={all(POSTER_CONS)}
+      />
+    </OptionRow>
+  );
+}
+
+/**
+ * The step „Wo die Karten drucken?“: only where cards are cut out and swapped – at home on paper or as photo prints at
+ * a photo service. Where the sheet itself goes was asked under „Drucken“ already (`WhereRow`).
+ */
+export function MediumStep({
+  cardsTitle,
+  cardsOn,
+  onCardsOn,
+}: {
+  /** The question over the cards' choice: a plan's cards, a board's stars and cards. */
+  cardsTitle: string;
+  cardsOn: CardsMedium;
+  onCardsOn: (on: CardsMedium) => void;
+}) {
+  const t = useT();
+  const all = (points: Point[]) => points.map((p) => t(p));
+  return (
+    <section className="rw-step-body">
+      <OptionRow question={cardsTitle}>
         <OptionCard
-          selected={medium === "a4"}
-          onClick={() => onMedium("a4")}
-          picture={<DoorScale width={page.width} height={page.height} label={besideDoor(t(A4_SIZE))} />}
+          selected={cardsOn === "a4"}
+          onClick={() => onCardsOn("a4")}
+          picture={<PaperCardsPic />}
           title={t({
-            en: "At home, on paper",
-            de: "Zu Hause auf Papier",
-            zh: "在家用纸打印",
-            hi: "घर पर, कागज़ पर",
-            es: "En casa, en papel",
-            ar: "في البيت على الورق",
-            ru: "Дома на бумаге",
+            en: "At home, on paper to cut out",
+            de: "Zu Hause auf Papier, zum Ausschneiden",
+            zh: "在家用纸打印，自己剪",
+            hi: "घर पर, काटने वाले कागज़ पर",
+            es: "En casa, en papel para recortar",
+            ar: "في البيت على ورق للقص",
+            ru: "Дома на бумаге, вырезать",
           })}
-          pros={all(A4_PROS)}
-          cons={all(A4_CONS)}
+          pros={all(PAPER_CARDS_PROS)}
+          cons={all(PAPER_CARDS_CONS)}
         />
         <OptionCard
-          selected={medium === "poster"}
-          onClick={() => onMedium("poster")}
-          picture={<DoorScale width={poster.width} height={poster.height} label={besideDoor(poster.name)} />}
+          selected={cardsOn === "photo"}
+          onClick={() => onCardsOn("photo")}
+          picture={<PhotoCardsPic />}
           title={t({
-            en: "As a photo poster, at a photo service of your choice",
-            de: "Als Fotoposter, beim Fotoservice Ihrer Wahl",
-            zh: "做成照片海报，在您选的冲印服务",
-            hi: "फ़ोटो पोस्टर के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
-            es: "Como póster fotográfico, en el servicio de fotos que elija",
-            ar: "كملصق صور لدى خدمة الصور التي تختارونها",
-            ru: "Фотопостером, в фотосервисе на ваш выбор",
+            en: "As photo prints, at a photo service of your choice",
+            de: "Als Fotoabzüge, beim Fotoservice Ihrer Wahl",
+            zh: "冲印成照片，在您选的冲印服务",
+            hi: "फ़ोटो प्रिंट के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
+            es: "Como copias fotográficas, en el servicio de fotos que elija",
+            ar: "كصور مطبوعة لدى خدمة الصور التي تختارونها",
+            ru: "Фотоотпечатками, в фотосервисе на ваш выбор",
           })}
-          pros={all(POSTER_PROS)}
-          cons={all(POSTER_CONS)}
+          pros={all(PHOTO_CARDS_PROS)}
+          cons={all(PHOTO_CARDS_CONS)}
         />
       </OptionRow>
-      {cards && (
-        <OptionRow question={cardsTitle}>
-          <OptionCard
-            selected={cardsOn === "a4"}
-            onClick={() => onCardsOn("a4")}
-            picture={<PaperCardsPic />}
-            title={t({
-              en: "At home, on paper to cut out",
-              de: "Zu Hause auf Papier, zum Ausschneiden",
-              zh: "在家用纸打印，自己剪",
-              hi: "घर पर, काटने वाले कागज़ पर",
-              es: "En casa, en papel para recortar",
-              ar: "في البيت على ورق للقص",
-              ru: "Дома на бумаге, вырезать",
-            })}
-            pros={all(PAPER_CARDS_PROS)}
-            cons={all(PAPER_CARDS_CONS)}
-          />
-          <OptionCard
-            selected={cardsOn === "photo"}
-            onClick={() => onCardsOn("photo")}
-            picture={<PhotoCardsPic />}
-            title={t({
-              en: "As photo prints, at a photo service of your choice",
-              de: "Als Fotoabzüge, beim Fotoservice Ihrer Wahl",
-              zh: "冲印成照片，在您选的冲印服务",
-              hi: "फ़ोटो प्रिंट के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
-              es: "Como copias fotográficas, en el servicio de fotos que elija",
-              ar: "كصور مطبوعة لدى خدمة الصور التي تختارونها",
-              ru: "Фотоотпечатками, в фотосервисе на ваш выбор",
-            })}
-            pros={all(PHOTO_CARDS_PROS)}
-            cons={all(PHOTO_CARDS_CONS)}
-          />
-        </OptionRow>
-      )}
     </section>
   );
 }

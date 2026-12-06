@@ -21,15 +21,15 @@ import { Editor } from "./Editor";
 import { EditDialog } from "./pageParts";
 import { printsCards } from "./PlanPrint";
 import { PlanSheet } from "./PlanSheet";
-import { makeSteps, OptionCard, OptionRow, StepRow } from "./PrintSteps";
+import { makeSteps, OptionCard, OptionRow, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
 
 export type { Draft } from "./ChartEditor";
 
 /** Where the wizard starts: on one of the kinds (a Countdown where „Wie lange warten?“ has none, a kind the editor's quick choice asked for). */
 export type WizardStart = { kind: ChartKind };
 
-/** The wizard's questions, one after the other: the kind, the view where the kind has several, then the chart itself. */
-type Stage = "kind" | "span" | "edit";
+/** The wizard's steps before the chart is saved: the kind, the view where the kind has several, the chart's content, its style. */
+type Stage = "kind" | "span" | "edit" | "style";
 
 /** Whether a draft can be made as it is: a board needs a task (a collecting board none), a plan a card. */
 const ready = (draft: Draft) =>
@@ -38,13 +38,14 @@ const ready = (draft: Draft) =>
 /**
  * „＋ Neu“, for a Belohnungstafel and a Zeitplan alike, as a wizard (user request, 6 December 2026): first it asks what
  * to make – Zeitplan, Belohnungstafel, Sammeln, Erst – Dann or Wie lange warten? –, one step later, where that kind has
- * views of its own, which view (Tag, Woche, and Monat where the kind has one), and then the very chart that will be
- * made, changed right on it with the same `ChartEditor` as „Bearbeiten“ on the page (user decision, November 2026).
- * Every choice of the two questions carries a magnifier: a tap shows that chart as it prints (`ChoicePreview`), so a
- * grown-up sees what each one is before picking. Opened on a kind (`WizardStart`, the Countdown's book, the editor's
- * quick choice) it starts at the view. In the editor the same small row as while a chart made is changed or printed
- * (`StepRow`): „← Zurück“ to the last question and its one „Weiter“, which saves the chart and asks whether it is
- * printed or used on the screen.
+ * views of its own, which view (Tag, Woche, and Monat where the kind has one), then the very chart that will be made,
+ * changed right on it with the same `ChartEditor` as „Bearbeiten“ on the page (user decision, November 2026), and then
+ * its style in a step of its own, the sheet shown as it prints (user request, 6 December 2026: „Stil“ beside the chart's
+ * box made it tall and looked odd). Every choice of the two questions carries a magnifier: a tap shows that chart as it
+ * prints (`ChoicePreview`), so a grown-up sees what each one is before picking. Opened on a kind (`WizardStart`, the
+ * Countdown's book, the editor's quick choice) it starts at the view. On top the same row as while a chart made is
+ * changed or printed (`StepRow`): the stepper with a word for every step, „← Zurück“ to the step before and „Weiter“,
+ * which on the style saves the chart and asks whether it is printed or used on the screen.
  */
 export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft: Draft) => void }) {
   const t = useT();
@@ -54,32 +55,41 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
     start ? (spansOf(draftOfKind(start.kind, defaultDraft(language), language), true).length ? "span" : "edit") : "kind",
   );
   const [peek, setPeek] = useState<{ title: string; draft: Draft; pick: () => void } | null>(null);
-  // Only to count the steps in the row's name: what comes after „print or on screen?“ is decided there.
-  const steps = makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never", false);
   // A kind's chart is built from the draft so far, so going back keeps what was already chosen (its colours, a photo).
   const ofKind = (next: ChartKind) => draftOfKind(next, draft, language);
   const spans = spansOf(draft, true);
+  // The stepper's steps: the questions, then the chart's own (what follows „print or on screen?“ is decided there).
+  const steps: WizardStep[] = [
+    "kind",
+    ...(spans.length > 0 ? (["span"] as const) : []),
+    ...makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never", false, false),
+  ];
 
+  const go = (next: Stage) => {
+    setStage(next);
+    window.scrollTo({ top: 0 });
+  };
   const pickKind = (next: ChartKind) => {
     const made = ofKind(next);
     setDraft(made);
-    setStage(spansOf(made, true).length ? "span" : "edit");
-    window.scrollTo({ top: 0 });
+    go(spansOf(made, true).length ? "span" : "edit");
   };
   const pickSpan = (span: Span) => {
     setDraft(draftWithSpan(span, draft, language));
-    setStage("edit");
-    window.scrollTo({ top: 0 });
+    go("edit");
   };
+  // „Weiter“ on the style, or a later step of the stepper: the chart is saved, and the page asks the rest.
+  const onStep = (next: WizardStep) => (next === "kind" || next === "span" || next === "edit" || next === "style" ? go(next) : onDone(draft));
 
   return (
     <section
       className="rw-wizard"
       aria-label={t({ de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" })}
     >
+      <StepRow steps={steps} step={stage} onStep={onStep} nextHint={stage === "style" ? t(SAVES_HINT) : undefined} disabled={!ready(draft)} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
-          <OptionRow question={t(WHICH_KIND)}>
+          <OptionRow question={t(WIZARD_QUESTIONS.kind)}>
             {CHART_KINDS.map((choice) => (
               <Choice
                 key={choice.id}
@@ -95,51 +105,34 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
         </section>
       )}
       {stage === "span" && (
-        <>
-          <nav className="rw-step-row">
-            <button type="button" className="rw-step-back" onClick={() => setStage("kind")}>
-              ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
-            </button>
-          </nav>
-          <section className="rw-step-body rw-wiz-question">
-            <OptionRow question={t(WHICH_VIEW)}>
-              {spans.map((span) => (
-                <Choice
-                  key={span.id}
-                  selected={false}
-                  picture={<SpanPic id={span.id} />}
-                  title={t(span.label)}
-                  note={span.hint ? t(span.hint) : undefined}
-                  onPick={() => pickSpan(span)}
-                  onPeek={() => setPeek({ title: t(span.label), draft: draftWithSpan(span, draft, language), pick: () => pickSpan(span) })}
-                />
-              ))}
-            </OptionRow>
-          </section>
-        </>
+        <section className="rw-step-body rw-wiz-question">
+          <OptionRow question={t(WIZARD_QUESTIONS.span)}>
+            {spans.map((span) => (
+              <Choice
+                key={span.id}
+                selected={false}
+                picture={<SpanPic id={span.id} />}
+                title={t(span.label)}
+                note={span.hint ? t(span.hint) : undefined}
+                onPick={() => pickSpan(span)}
+                onPeek={() => setPeek({ title: t(span.label), draft: draftWithSpan(span, draft, language), pick: () => pickSpan(span) })}
+              />
+            ))}
+          </OptionRow>
+        </section>
       )}
-      {stage === "edit" && (
-        <>
-          <StepRow
-            steps={steps}
-            step="edit"
-            creating
-            onStep={() => onDone(draft)}
-            onBack={() => setStage(spans.length > 0 ? "span" : "kind")}
-            nextHint={t(SAVES_HINT)}
-            disabled={!ready(draft)}
-          />
-          <ChartEditor
-            draft={draft}
-            onChange={setDraft}
-            making
-            more={
-              draft.type === "board" ? (
-                <Editor board={draft.board} onChange={(patch) => setDraft({ type: "board", board: { ...draft.board, ...patch } })} />
-              ) : undefined
-            }
-          />
-        </>
+      {(stage === "edit" || stage === "style") && (
+        <ChartEditor
+          draft={draft}
+          onChange={setDraft}
+          making
+          stage={stage}
+          more={
+            draft.type === "board" ? (
+              <Editor board={draft.board} onChange={(patch) => setDraft({ type: "board", board: { ...draft.board, ...patch } })} />
+            ) : undefined
+          }
+        />
       )}
       {peek && (
         <ChoicePreview
@@ -227,28 +220,6 @@ function ChoicePreview({ title, draft, onPick, onClose }: { title: string; draft
 
 /** The preview's sheet: an A4 page on its side, as most charts print. */
 const PREVIEW_ASPECT = 297 / 210;
-
-/** The wizard's first question. */
-const WHICH_KIND: EnglishFirst = {
-  en: "What would you like to make?",
-  de: "Was möchten Sie erstellen?",
-  zh: "您想做什么？",
-  hi: "आप क्या बनाना चाहेंगे?",
-  es: "¿Qué quiere crear?",
-  ar: "ماذا تريدون أن تصنعوا؟",
-  ru: "Что вы хотите сделать?",
-};
-
-/** The wizard's second question, where the kind has views of its own. */
-const WHICH_VIEW: EnglishFirst = {
-  en: "Which view?",
-  de: "Welche Ansicht?",
-  zh: "哪种视图？",
-  hi: "कौन-सा रूप?",
-  es: "¿Qué vista?",
-  ar: "أي عرض؟",
-  ru: "Какой вид?",
-};
 
 /** The magnifier's name, before the choice it shows. */
 const PREVIEW: EnglishFirst = { en: "Preview", de: "Vorschau", zh: "预览", hi: "झलक", es: "Vista previa", ar: "معاينة", ru: "Предпросмотр" };

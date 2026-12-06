@@ -11,7 +11,7 @@ import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint } from "./PhotoPrint";
 import { type PosterFormat, type PosterOptions, posterFormat, posterFormatsFor, posterSize } from "./poster";
 import { type PosterCompanion, PosterPrint, useSizeName } from "./PosterPrint";
-import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep } from "./PrintSteps";
+import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, WhereRow } from "./PrintSteps";
 import type { PrintOptions, PrintWay } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
 
@@ -112,14 +112,17 @@ export function PrintPanel({
   options: chosen,
   companions,
   step,
+  onAnswered,
   onChange,
 }: {
   board: Board;
   options: PrintOptions;
   /** The other charts that may share the big poster with it (T-39). */
   companions: PosterCompanion[];
-  /** The wizard's step shown. */
-  step: PrintStep;
+  /** The wizard's step shown, or „where“: only the question where the sheet is printed, asked under „Drucken“. */
+  step: PrintStep | "where";
+  /** Called once „where“ or „way“ is answered: a tap on either goes on by itself. */
+  onAnswered?: () => void;
   onChange: (patch: Partial<PrintOptions>) => void;
 }) {
   const t = useT();
@@ -150,23 +153,26 @@ export function PrintPanel({
         way={way}
         onWay={(next) =>
           // Swappable with nothing to cut out ticked yet: the stars and the cards both come.
-          onChange(next === "cards" && !chosen.stickers && !chosen.cards ? { way: next, stickers: true, cards: true } : { way: next })
+          {
+            onChange(next === "cards" && !chosen.stickers && !chosen.cards ? { way: next, stickers: true, cards: true } : { way: next });
+            onAnswered?.();
+          }
         }
       />
     );
-  if (step === "medium")
+  if (step === "where")
     return (
-      <MediumStep
-        medium={medium}
-        onMedium={(next) => onChange({ medium: next })}
-        cards={way === "cards"}
-        cardsTitle={t(BOARD_CARDS_ON)}
-        cardsOn={cardsOn}
-        onCardsOn={(next) => onChange({ cardsOn: next })}
+      <WhereRow
+        medium={chosen.medium}
+        onMedium={(next) => {
+          onChange({ medium: next });
+          onAnswered?.();
+        }}
         page={a4Cm(orientation)}
         poster={posterCm}
       />
     );
+  if (step === "medium") return <MediumStep cardsTitle={t(BOARD_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} />;
   if (step === "finish")
     return <FinishStep way={way} acrylic={way === "fixed" ? { on: !!chosen.acrylic, onAcrylic: (acrylic) => onChange({ acrylic }) } : undefined} />;
 

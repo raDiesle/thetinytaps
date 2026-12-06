@@ -22,7 +22,7 @@ import {
   motifClass,
   themeVars,
 } from "./catalog";
-import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
+import { ALL_PARTS, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
 import { HourPic, ItemPic, MarkPic, NightPic, PartyPic } from "./pictures";
 import { ChildPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
@@ -56,6 +56,7 @@ import {
   stepLimit,
   stepsOn,
   waitMost,
+  WEEK_NIGHTS,
   waitOf,
 } from "./plan";
 import { groundClass, SheetGround } from "./SheetGround";
@@ -640,17 +641,22 @@ function NoSteps() {
 /**
  * A part's sign before its line: the Tagesplan's pictures by default, another set or a picture or photo of its own
  * where one was swapped (`PartSignPic`), big, as it stands for the whole line; its name only read out. While the plan
- * is made it carries 🗑️ on its top left, which hides the signs of every part (the lines then told apart by their
- * tints), and ⇄ on its top right, which opens the part's signs – a tap on the sign does too (user request, 27 November
- * 2026: never a „Zeichen“ choice in the band). Both are small rounds without words on the sign's corners, so the sign is
- * as big as on paper (user feedback, 6 December 2026: „Tauschen“ and „Löschen“ under it took its room). Hidden, a pale „＋ Zeichen“ keeps its place while the plan is made and
- * brings them back. The parts themselves are chosen in the band („Tageszeiten“), never taken away here.
+ * is made it carries ⇄ on its top right, which opens the part's signs – a tap on the sign does too, where „Ohne
+ * Zeichen“ hides the signs of every part (user request, 27 November 2026: never a „Zeichen“ choice in the band) –, and
+ * 🗑️ on its top left, which takes this time of day off the chart, its cards joining the nearest part left (user request,
+ * 6 December 2026: the times of day are changed right on the sheet, never chosen in the band; `PartAdd` gives one
+ * back). Both are small rounds without words on the sign's corners, so the sign is as big as on paper (user feedback,
+ * 6 December 2026: „Tauschen“ and „Löschen“ under it took its room). Hidden signs leave a pale „＋ Zeichen“ in their
+ * place while the plan is made, which brings them back.
  */
 function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: boolean; edit: boolean }) {
   const t = useT();
   const slot = SLOT_BY_ID.get(part);
   if (!slot) return null;
   const name = t(slot.label);
+  const remove = edit && (
+    <SheetAction act="delete" bare ask={t(REMOVE_PART).replace("{name}", name)} data={{ "data-edit": "remove-part", "data-part": part }} />
+  );
   if (!signSetOf(plan.signs))
     return edit ? (
       <span className="pl-part">
@@ -658,6 +664,7 @@ function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: 
           <PlusSign />
           <span className="pl-add-text">{t(SIGN_WORD)}</span>
         </span>
+        {remove}
       </span>
     ) : null;
   return (
@@ -674,7 +681,7 @@ function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: 
         <PartSignPic chart={plan} part={part} lines={lines} />
         {edit && (
           <>
-            <SheetAction act="delete" bare ask={t(HIDE_SIGNS)} data={{ "data-edit": "hide-signs" }} />
+            {remove}
             <SheetAction act="swap" bare ask={t(SWAP_SIGN).replace("{name}", name)} data={{ "data-edit": "part-sign", "data-part": part }} />
           </>
         )}
@@ -683,19 +690,70 @@ function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: 
   );
 }
 
+/**
+ * Where a time of day was taken away, while the plan is made: a thin line in its place, „＋ Mittag“, which gives it
+ * back, empty; on a whole day one „＋ Tageszeiten“ under its line, which parts it into morning, midday and evening again,
+ * its cards shared out in their order (user request, 6 December 2026).
+ */
+function PartAdd({ part }: { part?: Slot }) {
+  const t = useT();
+  const slot = part && SLOT_BY_ID.get(part);
+  const text = slot ? t(slot.label) : t(TIMES_OF_DAY);
+  const ask = slot ? t(ADD_PART).replace("{name}", text) : t(ADD_PARTS);
+  return (
+    <span className="pl-part-add" data-edit="add-part" data-part={part} role="button" tabIndex={0} title={ask} aria-label={ask}>
+      <PlusSign />
+      <span className="pl-add-text">{text}</span>
+    </span>
+  );
+}
+
+/** The times of day of a chart, as a whole. */
+export const TIMES_OF_DAY: EnglishFirst = {
+  en: "Times of day",
+  de: "Tageszeiten",
+  zh: "时段",
+  hi: "दिन के समय",
+  es: "Momentos del día",
+  ar: "أوقات اليوم",
+  ru: "Время суток",
+};
+
+/** 🗑️ on a part: what it asks under the mouse; `{name}` is the part („Mittags“). */
+export const REMOVE_PART: EnglishFirst = {
+  en: "Remove “{name}” from the chart? Its cards join the nearest time of day.",
+  de: "„{name}“ von der Tafel nehmen? Die Karten kommen zur Tageszeit daneben.",
+  zh: "从表上去掉“{name}”吗？它的卡片会移到最近的时段。",
+  hi: "“{name}” को चार्ट से हटाएँ? इसके कार्ड सबसे पास वाले समय में चले जाएँगे।",
+  es: "¿Quitar «{name}» de la tabla? Las tarjetas pasan al momento del día más cercano.",
+  ar: "إزالة «{name}» من اللوحة؟ تنتقل بطاقاتها إلى أقرب وقت من اليوم.",
+  ru: "Убрать «{name}» с таблицы? Карточки перейдут к ближайшему времени суток.",
+};
+
+/** A time of day taken away, given back: `{name}` is the part. */
+const ADD_PART: EnglishFirst = {
+  en: "Add “{name}” again",
+  de: "„{name}“ wieder hinzufügen",
+  zh: "重新加上“{name}”",
+  hi: "“{name}” फिर से जोड़ें",
+  es: "Volver a añadir «{name}»",
+  ar: "إضافة «{name}» من جديد",
+  ru: "Снова добавить «{name}»",
+};
+
+/** A whole day parted again into morning, midday and evening. */
+const ADD_PARTS: EnglishFirst = {
+  en: "Split the day into morning, midday and evening",
+  de: "Den Tag in Früh, Mittag und Abend teilen",
+  zh: "把一天分成早上、中午和晚上",
+  hi: "दिन को सुबह, दोपहर और शाम में बाँटें",
+  es: "Dividir el día en mañana, mediodía y noche",
+  ar: "تقسيم اليوم إلى صباح وظهر ومساء",
+  ru: "Разделить день на утро, день и вечер",
+};
+
 /** The word of a part's sign while the plan is made. */
 export const SIGN_WORD: EnglishFirst = { en: "Sign", de: "Zeichen", zh: "标志", hi: "चिह्न", es: "Símbolo", ar: "علامة", ru: "Знак" };
-
-/** 🗑️ on a part's sign: what it asks under the mouse. */
-const HIDE_SIGNS: EnglishFirst = {
-  en: "Hide the signs of the times of day?",
-  de: "Zeichen der Tageszeiten ausblenden?",
-  zh: "隐藏时段的标志？",
-  hi: "दिन के समय के चिह्न छिपाएँ?",
-  es: "¿Ocultar los símbolos de los momentos del día?",
-  ar: "إخفاء علامات أوقات اليوم؟",
-  ru: "Скрыть знаки времени суток?",
-};
 
 /** The pale place of hidden signs: what a tap does. */
 const SHOW_SIGNS: EnglishFirst = {
@@ -925,13 +983,15 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   const { open, done } = field ? splitDone(steps, ticks, linked, day) : { open: steps, done: [] };
   const lead = field ? open.find((step) => states[steps.indexOf(step)] === "now") : undefined;
   const rest = open.filter((step) => step !== lead);
-  // The day's parts as chosen in the band (`Plan.dayParts`): a line each, also while one is still empty – a part whose
-  // cards are all done stays out on screen, unless the plan is being made.
-  const n = dayPartsOf(plan);
-  const lines = PARTS_OF[n]
-    .map((part) => ({ part, steps: rest.filter((step) => partIn(step, n) === part) }))
+  // The day's times of day (`Plan.dayParts`): a line each, also while one is still empty – a part whose cards are all
+  // done stays out on screen, unless the plan is being made. While it is made, a time of day taken away keeps a thin
+  // „＋ Mittag“ in its place, and a whole day one „＋ Tageszeiten“ under its line (`PartAdd`).
+  const parts = dayPartsOf(plan);
+  const lines = (parts.length > 0 ? parts : [undefined])
+    .map((part) => ({ part, steps: rest.filter((step) => partIn(step, parts) === part) }))
     .filter((line) => line.steps.length > 0 || (edit && steps.length > 0));
-  const named = n > 1;
+  const addable = edit && steps.length > 0;
+  const named = parts.length > 0;
   const signs = named && (edit || !!signSetOf(plan.signs));
   const box = field ? dayBox(props, steps, done, open) : null;
   // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column, the reward and the signs; each part a row of it.
@@ -978,7 +1038,10 @@ function DaySteps(props: StepsProps & { aspect: number }) {
           )}
           {lines.length > 0 && (
             <div className="pl-then">
-              {lines.map(({ part, steps: row }) => {
+              {(parts.length > 0 ? ALL_PARTS : [undefined]).map((at) => {
+                const line = lines.find((own) => own.part === at);
+                if (!line) return at && addable ? <PartAdd key={at} part={at} /> : null;
+                const { part, steps: row } = line;
                 // Several parts (morning, evening): each a line of cards as tall as its row, on its own tint, spread over
                 // its width – or, where its cards come out clearly bigger so (a long part on an upright sheet), in two rows
                 // of its own (user request, 4 December 2026: never the right of the sheet left empty).
@@ -1058,6 +1121,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                   </div>
                 );
               })}
+              {addable && parts.length === 0 && <PartAdd />}
             </div>
           )}
         </div>
@@ -1348,17 +1412,18 @@ function WeekCell({ plan, d, row, props, picture }: { plan: Plan; d: Date; row: 
 /**
  * While a week is made, the tools at a row's end (user feedback, November 2026: the circles' − ＋ never inside the
  * card, but beside it and plainly about circles): − ◯ ＋ for one circle less or more on every day, ▲ ▼ to move the row
- * within its part of the day, and – where the band parts the day („Tageszeiten“) – its time of day among those parts,
- * by the chosen signs or sun and moon. In the look with pictures its 🗑️ and the ＋ to put a row before or after it are
- * here too.
+ * within its part of the day, and its time of day, by the chosen signs or sun and moon: morning, midday and evening
+ * always, the ones the chart has not (taken away in their sign's window) pale – picking one gives it back to the chart
+ * with this row in it (user request, 6 December 2026: the times of day are changed on the sheet, never in the band). In
+ * the look with pictures its 🗑️ and the ＋ to put a row before or after it are here too.
  */
 function RowTools({ plan, row, key0, withDelete, first }: { plan: Plan; row: PlanStep; key0: string; withDelete: boolean; first: boolean }) {
   const t = useT();
   const label = useStepLabel()(row);
   const most = Math.max(0, ...plan.days.map((day) => day.find((s) => s.id === row.id)).map((s) => (s ? starsOf(s) : 0)));
   const least = Math.min(...plan.days.map((day) => day.find((s) => s.id === row.id)).flatMap((s) => (s ? [starsOf(s)] : [])));
-  const n = dayPartsOf(plan);
-  const part = partIn(row, n);
+  const parts = dayPartsOf(plan);
+  const part = partIn(row, parts);
   return (
     <div className="pl-wtools" data-row={row.id}>
       {withDelete && (
@@ -1415,34 +1480,32 @@ function RowTools({ plan, row, key0, withDelete, first }: { plan: Plan; row: Pla
           })}
         </span>
       </span>
-      {n > 1 && (
-        <span
-          className="pl-wtools-line pl-wparts"
-          role="radiogroup"
-          aria-label={t({ de: "Tageszeit", en: "Time of day", zh: "时段", hi: "दिन का समय", es: "Momento del día", ar: "وقت اليوم", ru: "Время суток" })}
-        >
-          {PARTS_OF[n].map((id) => {
-            const slot = id && SLOT_BY_ID.get(id);
-            if (!slot) return null;
-            return (
-              <span
-                key={slot.id}
-                className={`pl-wpart pl-wpart-${slot.id}${slot.id === part ? " on" : ""}`}
-                data-edit={slot.id === part ? undefined : "row-part"}
-                data-row={row.id}
-                data-part={slot.id}
-                role="radio"
-                aria-checked={slot.id === part}
-                tabIndex={0}
-                aria-label={t(slot.label)}
-                title={t(slot.label)}
-              >
-                {signSetOf(plan.signs) ? <PartSignPic chart={plan} part={slot.id} /> : SLOT_EMOJI[slot.id]}
-              </span>
-            );
-          })}
-        </span>
-      )}
+      <span
+        className="pl-wtools-line pl-wparts"
+        role="radiogroup"
+        aria-label={t({ de: "Tageszeit", en: "Time of day", zh: "时段", hi: "दिन का समय", es: "Momento del día", ar: "وقت اليوم", ru: "Время суток" })}
+      >
+        {ALL_PARTS.map((id) => {
+          const slot = SLOT_BY_ID.get(id);
+          if (!slot) return null;
+          return (
+            <span
+              key={slot.id}
+              className={`pl-wpart pl-wpart-${slot.id}${slot.id === part ? " on" : ""}${parts.includes(slot.id) ? "" : " absent"}`}
+              data-edit={slot.id === part ? undefined : "row-part"}
+              data-row={row.id}
+              data-part={slot.id}
+              role="radio"
+              aria-checked={slot.id === part}
+              tabIndex={0}
+              aria-label={t(slot.label)}
+              title={t(slot.label)}
+            >
+              {signSetOf(plan.signs) ? <PartSignPic chart={plan} part={slot.id} /> : SLOT_EMOJI[slot.id]}
+            </span>
+          );
+        })}
+      </span>
     </div>
   );
 }
@@ -1476,8 +1539,8 @@ function WeekStars(props: StepsProps) {
   const rows = weekRows(plan);
   const pictures = plan.weekLook === "pictures";
   const isToday = (d: Date) => !look.print && !edit && dayKey(d) === dayKey(today);
-  const n = dayPartsOf(plan);
-  const tinted = n > 1;
+  const parts = dayPartsOf(plan);
+  const tinted = parts.length > 0;
   // The first day that has a row's card names it in the keys of the row's own actions.
   const keyOf = (row: PlanStep) => cellKey(week.find((d) => stepsOn(plan, d).some((s) => s.id === row.id)) ?? day, row.id);
   const head = pictures ? 0 : 1.5;
@@ -1498,7 +1561,7 @@ function WeekStars(props: StepsProps) {
       {edit && <span className="pl-wtools-head">{t({ de: "Kreise", en: "Circles", zh: "圆圈", hi: "गोले", es: "Círculos", ar: "الدوائر", ru: "Кружки" })}</span>}
       {rows.map((row, i) => (
         // A row as one element for its 🗑️ to mark it whole, its cells still the grid's (display: contents).
-        <div key={row.id} className={`pl-wrow${tinted ? ` pl-tint-${partClass(partIn(row, n))}` : ""}`}>
+        <div key={row.id} className={`pl-wrow${tinted ? ` pl-tint-${partClass(partIn(row, parts))}` : ""}`}>
           {!pictures && (
             <div className="pl-whead" data-row={row.id} role="img" aria-label={label(row)} title={look.print ? undefined : label(row)}>
               {edit && (
@@ -1516,9 +1579,9 @@ function WeekStars(props: StepsProps) {
                   className="pl-whead-part"
                   aria-hidden
                   data-edit={edit ? "part-sign" : undefined}
-                  data-part={edit ? (partIn(row, n) ?? "noon") : undefined}
+                  data-part={edit ? (partIn(row, parts) ?? "noon") : undefined}
                 >
-                  <PartSignPic chart={plan} part={partIn(row, n) ?? "noon"} lines={look.print && !look.color} />
+                  <PartSignPic chart={plan} part={partIn(row, parts) ?? "noon"} lines={look.print && !look.color} />
                 </span>
               )}
               <span className="pl-emoji" data-edit={edit ? "swap" : undefined} data-cell={edit ? keyOf(row) : undefined}>
@@ -1642,6 +1705,7 @@ function NightCard({
   fresh,
   tappable,
   addAfter = false,
+  dayName,
 }: {
   night: Night;
   look: NightLook;
@@ -1654,6 +1718,8 @@ function NightCard({
   tappable: boolean;
   /** While it is made, on the last night: the ＋ on its right edge that adds a night after it. */
   addAfter?: boolean;
+  /** On a week: the name of the night's weekday for the grown-up („Mi“ for Wednesday's night), and whether it is a weekend's. */
+  dayName?: { name: string; weekend: boolean };
 }) {
   const t = useT();
   // A Countdown in hours shows a clock per hour, one look for all: no picture of the nights to choose.
@@ -1729,6 +1795,7 @@ function NightCard({
             )}
           </>
         )}
+        {dayName && <span className={`pl-night-day${dayName.weekend ? " rw-weekend" : ""}`}>{dayName.name}</span>}
         <span className="pl-emoji" aria-hidden>
           {hour === undefined ? <NightPic look={look} lines={grey} /> : <HourPic hour={hour} lines={grey} />}
         </span>
@@ -1737,6 +1804,12 @@ function NightCard({
     </span>
   );
 }
+
+/** A night's weekday: the day whose evening it begins, the one before its morning. */
+const nightDay = (names: string[], night: Night): { name: string; weekend: boolean } => {
+  const evening = weekday(daysLater(night.morning, -1));
+  return { name: names[evening], weekend: isWeekend(evening) };
+};
 
 /** The ＋ after the nights while a Countdown is made. */
 const ONE_MORE_NIGHT: Localized = {
@@ -1761,6 +1834,7 @@ const ONE_MORE_NIGHT: Localized = {
  */
 function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps & { aspect: number }) {
   const t = useT();
+  const dayNames = t(dayNamesIn(plan.dayNames));
   const label = useStepLabel();
   const figure = useFigure();
   const step = bigDayStep(plan);
@@ -1778,14 +1852,32 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
   const tappable = !look.print && !edit;
   const adds = edit && moons < waitMost(span);
   if (span === "month" && step && !come)
-    return <MonthNights plan={plan} nights={shown} day={day} step={step} look={look} edit={edit} fresh={fresh} tappable={tappable} first={first} adds={adds} />;
+    return (
+      <MonthNights
+        plan={plan}
+        nights={shown}
+        day={day}
+        step={step}
+        look={look}
+        edit={edit}
+        fresh={fresh}
+        tappable={tappable}
+        first={first}
+        adds={adds}
+        aspect={aspect}
+      />
+    );
+  // A week names each night's weekday for the grown-up (user request, 6 December 2026), unless „Ohne“ was chosen.
+  const names = span === "week" && !plan.noDayNames ? dayNames : undefined;
   // No empty place kept for the ＋ (user feedback, November 2026): it sits on the last night's edge, alone only with no night.
   const cells = Math.max(shown.length, adds ? 1 : 0);
   // Upright, the picture goes under the nights; wide, beside them – the nights get the room the picture leaves (the
   // sheet's body is wider than the sheet with its heading, and the picture and the arrow take about its height). A
   // night is a card taller than wide (`STAR_CARD`), so the rows are planned in its widths.
   const tall = aspect < 1.25;
-  const { cols, rows } = planLayout(cells, (tall ? aspect / 0.55 : Math.max(0.4, aspect * 1.2 - 0.85)) / STAR_CARD);
+  const fit = planLayout(cells, (tall ? aspect / 0.55 : Math.max(0.4, aspect * 1.2 - 0.85)) / STAR_CARD);
+  // More than a week: a row is a week, so „two weeks from Wednesday“ reads as two rows from Wednesday to Tuesday.
+  const { cols, rows } = span === "week" && !tall && cells > WEEK_NIGHTS ? { cols: WEEK_NIGHTS, rows: Math.ceil(cells / WEEK_NIGHTS) } : fit;
   const sleeps = t(span === "hours" ? HOURS_LEFT : SLEEPS_LEFT)(moons);
   const more = span === "hours" ? t(ONE_MORE_HOUR) : t(ONE_MORE_NIGHT);
   return (
@@ -1811,6 +1903,7 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
                 fresh={night.key === fresh}
                 tappable={tappable}
                 addAfter={adds && i === shown.length - 1}
+                dayName={names && nightDay(names, night)}
               />
             ))}
             {adds && shown.length === 0 && (
@@ -1879,11 +1972,17 @@ const ONE_MORE_DAY: EnglishFirst = {
   ru: "Ещё один день",
 };
 
+/** The most weeks one calendar holds before a waiting over months is set out as a calendar per month. */
+const ONE_CALENDAR_WEEKS = 6;
+
 /**
- * A Countdown in a month (user request, 4 December 2026: „ist Weihnachten am 24.“): a calendar of the weeks up to the
- * big day, Monday first, each day its number for the grown-up and – from the first morning of the waiting – a star
- * field the child fills that morning, as the nights' cards do; the big day's own field is golden and holds its picture.
- * The days before the waiting stay plain, and nothing comes after the big day but, while it is made, its ＋.
+ * A Countdown in a month (user request, 4 December 2026: „ist Weihnachten am 24.“): a calendar of the weeks from its
+ * start to the big day, Monday first, every day with its number for the grown-up and – from the first morning of the
+ * waiting – a star field the child fills that morning, as the nights' cards do; the big day's own field is golden and
+ * holds its picture. The days round the waiting stay plain. Up to `ONE_CALENDAR_WEEKS` weeks it is one calendar, the
+ * 1st of a new month naming it; a longer waiting (user request, 6 December 2026: „für mehrere Monate ausgelegt“) is a
+ * calendar per month side by side, each week in the month that holds its Thursday, all of them with cells of one size.
+ * While it is made a ＋ follows the big day.
  */
 function MonthNights({
   plan,
@@ -1896,6 +1995,7 @@ function MonthNights({
   tappable,
   first,
   adds,
+  aspect,
 }: {
   plan: Plan;
   nights: Night[];
@@ -1907,79 +2007,113 @@ function MonthNights({
   tappable: boolean;
   first: number;
   adds: boolean;
+  aspect: number;
 }) {
   const t = useT();
   const label = useStepLabel();
   const { speechLang } = useAppLanguage();
   const names = t(dayNamesIn(plan.dayNames));
   const big = nights.at(-1)?.morning ?? daysLater(day, 0);
-  const start = nights[0]?.morning ?? big;
+  // From the evening of the first night: the calendar starts with the day the waiting begins (by default today).
+  const start = nights[0] ? daysLater(nights[0].morning, -1) : big;
   const monday = daysLater(start, -weekday(start));
   const last = adds ? daysLater(big, 1) : big;
-  const count = (Math.floor((last.getTime() - monday.getTime()) / 86_400_000 / 7) + 1) * 7;
-  const days = Array.from({ length: count }, (_, i) => daysLater(monday, i));
+  const weeks = Math.floor(nightsUntil(monday, last) / 7) + 1;
+  const mondays = Array.from({ length: weeks }, (_, i) => daysLater(monday, i * 7));
   const byDay = new Map(nights.map((night, i) => [dayKey(night.morning), { night, i }]));
   const month = new Intl.DateTimeFormat(speechLang, { month: "long" });
-  const months = [...new Set([start, big].map((d) => month.format(d)))].join(" – ");
+  const short = new Intl.DateTimeFormat(speechLang, { month: "short" });
   const sleeps = t(SLEEPS_LEFT)(nights.filter((night) => night.state === "later").length);
   const grey = look.print && !look.color;
-  return (
-    <div className="pl-cd-month" role="group" aria-label={sleeps} title={look.print || edit ? undefined : sleeps}>
-      <div className="pl-cd-month-name">{months}</div>
-      <div className="pl-cd-cal" style={{ gridTemplateRows: `auto repeat(${count / 7}, minmax(0, 1fr))` }}>
-        {names.map((name) => (
-          <span key={name} className="pl-cd-cal-head">
-            {name}
+  const today = dayKey(new Date());
+  // One calendar, or one per month: a week belongs to the month of its Thursday.
+  const groups: Date[][] = [];
+  for (const mon of mondays) {
+    const thursday = daysLater(mon, 3).getMonth();
+    const group = groups.at(-1);
+    if (weeks > ONE_CALENDAR_WEEKS && group && daysLater(group[0], 3).getMonth() === thursday) group.push(mon);
+    else if (weeks > ONE_CALENDAR_WEEKS || !group) groups.push([mon]);
+    else group.push(mon);
+  }
+  const rows = Math.max(...groups.map((group) => group.length));
+  // A calendar is about as wide as tall where its weeks are few, flatter with more.
+  const { cols } = planLayout(groups.length, aspect / (7 / (rows + 0.6)));
+  const span = [...new Set([start, big].map((d) => month.format(d)))].join(" – ");
+  const cell = (d: Date, inMonth: boolean) => {
+    const key = dayKey(d);
+    const isBig = key === dayKey(big);
+    if (adds && key === dayKey(daysLater(big, 1)))
+      return (
+        <span key={key} className="pl-cd-day pl-add" data-edit="add-night" role="button" tabIndex={0} aria-label={t(ONE_MORE_DAY)} title={t(ONE_MORE_DAY)}>
+          <PlusSign />
+        </span>
+      );
+    // Another month's day in a calendar of its own month stays empty: it is in that month's calendar.
+    if (!inMonth) return <span key={key} className="pl-cd-day pl-cd-other" aria-hidden />;
+    const found = byDay.get(key);
+    const night = found?.night;
+    const inside = night || isBig;
+    // In one calendar spanning months, a month's 1st names its month for the grown-up.
+    const newMonth = groups.length === 1 && d.getDate() === 1 && d > monday;
+    return (
+      <span
+        key={key}
+        className={`pl-cd-day${inside ? " in" : ""}${isBig ? " pl-cd-big" : ""}${weekday(d) > 4 ? " rw-weekend" : ""}${!look.print && key === today ? " today" : ""}${night ? ` pl-night ${night.state}` : ""}${night && night.key === fresh ? " fresh" : ""}`}
+        data-night={tappable && night ? night.state : undefined}
+        data-key={tappable && night ? night.key : undefined}
+        data-tap={tappable && night ? tapState({ goal: night.state === "now", done: night.state === "done" }) : undefined}
+        {...(isBig && tappable && !night ? { "data-big-day": "" } : {})}
+        {...(isBig && edit ? BIG_DAY_EDIT : {})}
+        title={look.print ? undefined : isBig ? (edit ? t(BIG_DAY) : label(step)) : undefined}
+      >
+        <span className="pl-cd-num">
+          {d.getDate()}
+          {newMonth && <span className="pl-cd-month-start">{short.format(d)}</span>}
+        </span>
+        {found && found.i === first && (
+          <span className="pl-night-hand" aria-hidden>
+            👇
           </span>
-        ))}
-        {days.map((d, i) => {
-          const key = dayKey(d);
-          const isBig = key === dayKey(big);
-          const found = byDay.get(key);
-          const night = found?.night;
-          if (adds && i > 0 && dayKey(daysLater(d, -1)) === dayKey(big))
-            return (
-              <span
-                key={key}
-                className="pl-cd-day pl-add"
-                data-edit="add-night"
-                role="button"
-                tabIndex={0}
-                aria-label={t(ONE_MORE_DAY)}
-                title={t(ONE_MORE_DAY)}
-              >
-                <PlusSign />
-              </span>
-            );
-          const inside = night || isBig;
-          return (
-            <span
-              key={key}
-              className={`pl-cd-day${inside ? " in" : ""}${isBig ? " pl-cd-big" : ""}${weekday(d) > 4 ? " rw-weekend" : ""}${night ? ` pl-night ${night.state}` : ""}${night && night.key === fresh ? " fresh" : ""}`}
-              data-night={tappable && night ? night.state : undefined}
-              data-key={tappable && night ? night.key : undefined}
-              data-tap={tappable && night ? tapState({ goal: night.state === "now", done: night.state === "done" }) : undefined}
-              {...(isBig && tappable && !night ? { "data-big-day": "" } : {})}
-              {...(isBig && edit ? BIG_DAY_EDIT : {})}
-              title={look.print ? undefined : isBig ? (edit ? t(BIG_DAY) : label(step)) : undefined}
-            >
-              <span className="pl-cd-num">{d.getDate()}</span>
-              {found && found.i === first && (
-                <span className="pl-night-hand" aria-hidden>
-                  👇
+        )}
+        {isBig && (
+          <span className="pl-cd-big-pic" aria-hidden>
+            <ItemPic item={step} lines={grey} />
+          </span>
+        )}
+        {isBig && edit && <SheetAction act="configure" ask={t(BIG_DAY)} data={{ "data-edit": "big-day" }} />}
+        {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />}
+      </span>
+    );
+  };
+  return (
+    <div
+      className={`pl-cd-month${groups.length > 1 ? " many" : ""}`}
+      style={groups.length > 1 ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}
+      role="group"
+      aria-label={sleeps}
+      title={look.print || edit ? undefined : sleeps}
+    >
+      {groups.map((group) => {
+        const own = daysLater(group[0], 3).getMonth();
+        return (
+          <div key={dayKey(group[0])} className="pl-cd-block">
+            <div className="pl-cd-month-name">{groups.length === 1 ? span : month.format(daysLater(group[0], 3))}</div>
+            <div className="pl-cd-cal" style={{ gridTemplateRows: `auto repeat(${rows}, minmax(0, 1fr))` }}>
+              {names.map((name) => (
+                <span key={name} className="pl-cd-cal-head">
+                  {name}
                 </span>
+              ))}
+              {group.flatMap((mon) =>
+                Array.from({ length: 7 }, (_, i) => {
+                  const d = daysLater(mon, i);
+                  return cell(d, groups.length === 1 || d.getMonth() === own || (adds && dayKey(d) === dayKey(daysLater(big, 1))));
+                }),
               )}
-              {isBig && (
-                <span className="pl-cd-big-pic" aria-hidden>
-                  <ItemPic item={step} lines={grey} />
-                </span>
-              )}
-              {isBig && edit && <SheetAction act="configure" ask={t(BIG_DAY)} data={{ "data-edit": "big-day" }} />}
-              {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />}
-            </span>
-          );
-        })}
-      </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
