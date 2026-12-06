@@ -1278,26 +1278,31 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(fold).not.toContain("right:");
   });
 
-  // User request, 6 December 2026: docked onto the sheet, one tab to the view not shown – never both halves of a switch.
-  test("one tab docked on the sheet goes to the other view, always there", () => {
+  // User requests, 6 December 2026: docked onto the sheet; then both views named again after „Modus:“, the one on joined
+  // to the folder – one tab to the other view alone did not say which view was on.
+  test("„Modus:“ and two tabs docked on the sheet, the view on joined to it", () => {
     const editor = read("ChartEditor.tsx");
-    expect(editor).toContain("<ViewTab proof={proof}");
-    expect(editor).not.toMatch(/\{proof && \(?\s*<ViewTab/);
+    expect(editor).toContain("<ViewTabs proof={proof}");
+    expect(editor).not.toMatch(/\{proof && \(?\s*<ViewTabs/);
     for (const gone of ["ProofSwitch", "rw-proof-switch"]) {
       expect(editor).not.toContain(gone);
       expect(read("rewards.css")).not.toContain(gone);
     }
-    expect(editor).toContain('{proof ? "✏️" : "🖨️"}');
+    const tabs = editor.slice(editor.indexOf("function ViewTabs"));
+    expect(tabs).toContain("{t(MODE)}:");
+    expect(tabs).toContain("[false, true].map((print)");
+    expect(tabs).toContain('{print ? "🖨️" : "✏️"}');
+    expect(tabs).toContain("aria-pressed={print === proof}");
     // The tab and ↶ ↷ stand on the sheet's top edge, in one dock with it – the tab on the left (user request, 6 December
     // 2026: „Druckansicht soll nach links“).
     const dock = editor.slice(editor.indexOf("className={`rw-sheet-dock"));
     expect(dock.indexOf('className="rw-edit-bar"')).toBeLessThan(dock.indexOf('className="rw-main"'));
-    expect(dock.indexOf("<ViewTab")).toBeLessThan(dock.indexOf('className="rw-history"'));
+    expect(dock.indexOf("<ViewTabs")).toBeLessThan(dock.indexOf('className="rw-history"'));
     // Tab and folder are one shape (same request: „nicht mit der Karte darunter verbunden … man sieht die Kante“): the
     // tab takes the folder's fill and line and lies over its top edge, and the sheet carries no edge of its own round it.
     const css = read("rewards.css");
     const rule = (selector: string) => css.slice(css.indexOf(`${selector} {\n  padding`)).split("}")[0];
-    const tab = css.slice(css.indexOf(".rw-view-tab {")).split("}")[0];
+    const tab = css.slice(css.indexOf(".rw-view-tab.on {")).split("}")[0];
     for (const part of ["background: var(--rw-folder-fill)", "border: var(--rw-folder-line)"]) {
       expect(tab).toContain(part);
       expect(rule(".rw-sheet-dock > .rw-main")).toContain(part);
@@ -1370,12 +1375,35 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
   test("a narrow card's rounds and the reward's keep clear of each other and of the ＋ (user feedback, 6 December 2026)", () => {
     const css = read("planner.css");
     // Too narrow for both side by side: ⇄ on top in the middle, 🗑️ at the foot's middle, stepping in past a column's ＋.
-    expect(css).toMatch(/@container \(max-width: 52px\) \{[\s\S]*?\.rw-act-delete \{\s*top: auto;\s*bottom: calc\(-1 \* var\(--pl-frame\)\);/);
+    expect(css).toMatch(/@container \(max-width: 68px\) \{[\s\S]*?\.rw-act-delete \{\s*top: auto;\s*bottom: calc\(-1 \* var\(--pl-frame\)\);/);
     expect(css).toMatch(/\.pl-col \.pl-card > \.rw-act-swap \{\s*top: calc\(var\(--pl-plus-col\) \/ 2 \+ 1px\);/);
     // The column's ＋ stays on the edge's middle, between the corner rounds, however narrow the card.
     expect(css).not.toMatch(/\.pl-card > \.pl-insert-column \{\s*left: 100%;/);
     // The plan's reward holds its two rounds on its top corners.
     expect(css).toMatch(/\.pl-goal > \.rw-act-left \{\s*left: -2px;/);
     expect(css).toMatch(/\.pl-goal > \.rw-act-right \{\s*right: -2px;/);
+  });
+
+  // User feedback, 6 December 2026: „die Buttons für austauschen und löschen … sind sehr klein. mach größer“.
+  test("the rounds to swap and delete on the sheet are never tiny", () => {
+    const sizes = [...`${read("planner.css")}${read("rewards.css")}`.matchAll(/--rw-act: clamp\((\d+)px, [^,]+, (\d+)px\)/g)];
+    expect(sizes.length).toBeGreaterThan(8);
+    for (const [rule, least, most] of sizes) {
+      expect(Number(least), rule).toBeGreaterThanOrEqual(24);
+      expect(Number(most), rule).toBeGreaterThanOrEqual(28);
+    }
+    // A card's own rounds, the ones seen most: at least 30 px.
+    expect(read("planner.css")).toMatch(/\.pl-editing :is\(\.pl-card, \.pl-whead\) \{\s*--rw-act: clamp\(30px,/);
+  });
+
+  // User request, 6 December 2026: the photo stands before the heading's sign while it is made, as on paper.
+  test("the child's photo comes before the heading's sign, the example photo bigger than the example star", () => {
+    const title = read("SheetTitle.tsx");
+    const line = title.slice(title.indexOf('className="rw-title-line"'));
+    expect(line.indexOf("{photo}")).toBeGreaterThan(-1);
+    expect(line.indexOf("{photo}")).toBeLessThan(line.indexOf("rw-title-mark"));
+    const css = read("rewards.css");
+    expect(css).toMatch(/\.rw-portrait\.rw-portrait-example \{\s*(\/\*[^*]*\*\/\s*)?--rw-portrait-h: max\(58px, 14cqmin\);/);
+    expect(css).toMatch(/\.rw-title-mark\.rw-ghost \{\s*font-size: max\(28px, 5cqmin\);/);
   });
 });

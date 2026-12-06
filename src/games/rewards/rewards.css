@@ -1780,10 +1780,10 @@
 }
 
 /*
- * The sheet lies in a folder with one tab (user request, 6 December 2026: „mehr integriert andocken an den Plan
- * darunter“, then „Druckansicht soll nach links … nicht mit der Karte darunter verbunden“): the tab to the view not
- * shown stands at the folder's top left, flush with its left edge, in the folder's own fill and line and over its top
- * edge, so tab and folder are one shape and no edge runs on under the tab; ↶ ↷ stand on the right. While the sheet is
+ * The sheet lies in a folder with two tabs (user request, 6 December 2026: „mehr integriert andocken an den Plan
+ * darunter“, then „Druckansicht soll nach links … nicht mit der Karte darunter verbunden“, then both views named again
+ * after „Modus:“): the tab of the view on is in the folder's own fill and line and over its top edge, so tab and folder
+ * are one shape and no edge runs on under it, the other a paler tab standing on that edge; ↶ ↷ stand on the right. While the sheet is
  * changed the folder is white with a dashed line, a sign that the sheet can be tapped anywhere; in the print view it is
  * grey with a solid line, as a print preview lays the paper. Never sticky (user request, 5 December 2026).
  */
@@ -1801,15 +1801,21 @@
 
 .rw-edit-bar {
   display: flex;
+  /* where „Modus:“, its tabs and ↶ ↷ don't fit in one row (a phone held upright), ↶ ↷ go up a row: the tabs stay on the folder */
+  flex-wrap: wrap-reverse;
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px 16px;
 }
 
+.rw-edit-bar > .rw-history {
+  margin-inline-start: auto;
+}
+
 .rw-sheet-dock > .rw-main {
   padding: 8px;
   border: var(--rw-folder-line);
-  border-start-start-radius: 0;
+  border-start-start-radius: 14px;
   border-start-end-radius: 14px;
   border-end-start-radius: 14px;
   border-end-end-radius: 14px;
@@ -1851,32 +1857,80 @@
   line-height: 1;
 }
 
+/* „Modus:“ and its two tabs, from the folder's left end, its rounded corner kept clear. */
+.rw-view-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  padding-inline-start: 14px;
+}
+
+.rw-view-mode {
+  align-self: center;
+  margin-inline-end: 2px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
 /*
- * The folder's tab to the other view: the folder's fill and line, open at its foot, laid over the folder's top edge by
- * that line's width (its fill covers the edge there) – never a tab of its own colour standing on a line.
+ * The tab of the view on: the folder's fill and line, open at its foot, laid over the folder's top edge by that line's
+ * width (its fill covers the edge there) – never a tab of its own colour standing on a line. The other tab stands on
+ * the edge, paler and thinner, a tap away.
  */
 .rw-view-tab {
   position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  margin-bottom: -3px;
-  padding: 2px 16px 5px;
-  border: var(--rw-folder-line);
+  min-height: 32px;
+  padding: 2px 14px 3px;
+  border: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
   border-bottom: 0;
   border-radius: 12px 12px 0 0;
-  background: var(--rw-folder-fill);
+  background: color-mix(in srgb, var(--ink) 6%, #f6f3ee);
   color: inherit;
   font: inherit;
   font-size: 0.95rem;
   font-weight: 700;
+  opacity: 0.8;
   cursor: pointer;
 }
 
 .rw-view-tab:hover {
-  filter: brightness(0.97);
+  opacity: 1;
+  background: color-mix(in srgb, var(--sunshine) 30%, #fff);
+}
+
+/* On a phone the tabs are smaller, so „Modus:“ and both stay in one row. */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-view-tabs {
+    gap: 4px;
+    padding-inline-start: 10px;
+  }
+
+  .rw-view-mode,
+  .rw-view-tab {
+    font-size: 0.8rem;
+  }
+
+  .rw-view-tab {
+    gap: 4px;
+    padding-inline: 9px;
+  }
+}
+
+.rw-view-tab.on {
+  z-index: 1;
+  min-height: 38px;
+  margin-bottom: -3px;
+  padding-bottom: 6px;
+  border: var(--rw-folder-line);
+  border-bottom: 0;
+  background: var(--rw-folder-fill);
+  opacity: 1;
+  cursor: default;
 }
 
 /* In the print view a tap on the sheet brings the editor back. */
@@ -1928,7 +1982,7 @@
 }
 
 .rw-edit-task-card {
-  --rw-act: clamp(20px, 4.4cqmin, 30px);
+  --rw-act: clamp(26px, 5.4cqmin, 34px);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -1967,7 +2021,7 @@
 
 .rw-reward > .rw-act {
   /* sized by the sheet, so on a small one they keep off the reward's words between them */
-  --rw-act: clamp(20px, 7cqmin, 30px);
+  --rw-act: clamp(26px, 8cqmin, 34px);
   top: -14px;
 }
 
@@ -1980,7 +2034,7 @@
 }
 
 .rw-path-end > .rw-act {
-  --rw-act: clamp(22px, 16cqmin, 36px);
+  --rw-act: clamp(26px, 18cqmin, 38px);
   top: 2cqmin;
 }
 
@@ -2978,7 +3032,7 @@
 /* A print with a white rim, a little askew, held by a strip of tape – still, nothing moves. */
 .rw-portrait {
   --rw-portrait-h: 19cqmin;
-  --rw-act: clamp(22px, 4.4cqmin, 32px);
+  --rw-act: clamp(30px, 5cqmin, 38px);
   position: relative;
   box-sizing: border-box;
   display: inline-block;
@@ -3150,8 +3204,8 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: max(18px, 0.46em);
-  height: max(18px, 0.46em);
+  width: max(20px, 0.46em);
+  height: max(20px, 0.46em);
   padding: 2px;
   border: 1.5px solid var(--rw-ink, #222);
   border-radius: 50%;
@@ -3803,7 +3857,7 @@
 }
 
 .rw-path-start > .rw-act {
-  --rw-act: clamp(22px, 16cqmin, 36px);
+  --rw-act: clamp(26px, 18cqmin, 38px);
   top: 0;
   right: calc(50% - 50cqmin);
 }
@@ -5566,13 +5620,21 @@
 }
 
 /*
- * The example photo while a chart is made (`ExamplePortrait`): beside the heading, no taller than its line, so the head
- * is as tall as on paper (user request, 6 December 2026: the edit view as close as it can be to the print view).
+ * The example photo while a chart is made (`ExamplePortrait`): before the heading's sign, as a photo stands on paper,
+ * a little taller than the heading's line, so the head grows only a little (user requests, 6 December 2026: the edit
+ * view as close as it can be to the print view, then the photo bigger and the example star smaller).
  */
 .rw-portrait.rw-portrait-example {
-  --rw-portrait-h: 7cqmin;
-  --rw-act: clamp(18px, 3.4cqmin, 24px);
+  /* never so small on a narrow sheet that its ⇄ and struck printer lie over each other */
+  --rw-portrait-h: max(58px, 14cqmin);
+  --rw-act: clamp(30px, 5cqmin, 38px);
   margin-block: 0;
-  /* its ⇄ reaches past its corner: the heading keeps clear of it, where the portrait is smaller than the round */
-  margin-inline-end: calc(var(--rw-act) * 0.4);
+  /* its ⇄ reaches past its corner: the sign after it, and that sign's struck printer, keep clear of it */
+  margin-inline-end: calc(var(--rw-act) * 0.4 + 10px);
+}
+
+/* The example sign (the star) is small beside the example photo (same request): it is not printed, so it takes as little
+   of the head as it can; a sign chosen keeps the heading's size, as on paper. */
+.rw-title-mark.rw-ghost {
+  font-size: max(28px, 5cqmin);
 }

@@ -693,7 +693,7 @@
 /* The reward stands beside the cards as big as one of them – shaped like a card and in the middle of the sheet's
    height, never stretched over every row (user feedback, 5 December 2026: drawn as tall as the sheet it looked odd). */
 .pl-goal {
-  --rw-act: clamp(20px, 16cqi, 36px);
+  --rw-act: clamp(26px, 20cqi, 38px);
   container-type: inline-size;
   position: relative;
   box-sizing: border-box;
@@ -840,7 +840,7 @@
 
 /* While the plan is made: the sign is a tap (its part's signs), ⇄ and 🗑️ on its corners (below). */
 .pl-editing .pl-part {
-  --rw-act: clamp(18px, 3.6cqmin, 26px);
+  --rw-act: clamp(30px, 6cqmin, 38px);
 }
 
 .pl-editing .pl-part-sign {
@@ -971,12 +971,12 @@
  * rows, which made every card smaller). Sized by the card; each comes forward while its question shows.
  */
 .pl-editing :is(.pl-card, .pl-whead) {
-  --rw-act: clamp(18px, 13cqmin, 28px);
+  --rw-act: clamp(30px, 26cqmin, 40px);
   --pl-frame: max(2px, 3cqmin);
 }
 
 .pl-editing .pl-card.small {
-  --rw-act: clamp(16px, 18cqmin, 22px);
+  --rw-act: clamp(24px, 26cqmin, 30px);
 }
 
 .pl-editing .pl-whead {
@@ -1001,7 +1001,7 @@
 
 /* A card too narrow for both rounds side by side (Erst – Dann's small cards on a phone held upright): ⇄ stays on top
    in the middle, and 🗑️ moves to the foot's middle, so the two never lie over each other. */
-@container (max-width: 52px) {
+@container (max-width: 68px) {
   :is(.pl-card, .pl-whead) > .rw-act-swap {
     right: auto;
     left: 50%;
@@ -1656,7 +1656,7 @@
 }
 
 .pl-wtools {
-  --rw-act: clamp(20px, 2.6cqw, 32px);
+  --rw-act: clamp(26px, 3.2cqw, 34px);
   position: relative;
   display: flex;
   flex-direction: column;

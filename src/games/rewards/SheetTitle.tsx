@@ -28,7 +28,8 @@ const CHANGE_SIGN: Localized = {
  * before it is a tap of its own (`data-edit="title-mark"`), to change it or take it away, with a small ⇄ on its corner
  * saying so (`SwapBadge`). Without a sign an example (the star) stands there while the chart is made, pale and marked
  * not printed – never on paper. `photo` is the child's photo where it stands beside the heading
- * (`ChildPhoto`), or its pale example while the chart is made.
+ * (`ChildPhoto`), or its pale example while the chart is made – before the sign, as a photo in the top left corner
+ * stands before it on paper.
  */
 export function SheetTitle({
   title,
@@ -49,13 +50,15 @@ export function SheetTitle({
   mark?: ReturnType<typeof titleMarkOf>;
   editing: boolean;
   onTitle?: (title: string) => void;
-  /** The photo of the child beside the heading, after its sign. */
+  /** The photo of the child beside the heading, before its sign. */
   photo?: ReactNode;
 }) {
   const t = useT();
   const heading = t({ de: "Überschrift", en: "Heading", zh: "标题", hi: "शीर्षक", es: "Título", ar: "العنوان", ru: "Заголовок" });
   return (
     <span className="rw-title-line">
+      {/* The photo first, then the sign: on paper a photo stands left of the heading's sign, so it does here too (user request, 6 December 2026). */}
+      {photo}
       {(mark || editing) && (
         <span
           className={`rw-title-mark${mark ? "" : " rw-ghost"}`}
@@ -72,7 +75,6 @@ export function SheetTitle({
           {editing && !mark && <GhostNote />}
         </span>
       )}
-      {photo}
       {editing && onTitle ? (
         <input
           className="rw-title rw-title-input"

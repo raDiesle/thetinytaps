@@ -85,7 +85,9 @@ sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries 
 without words on its top left corner and ⇄ „Bild austauschen“ as the same round on its top right corner, lying on the
 frame's corner and reaching only inwards (`CardSwap`, `SheetAction bare`; user feedback, 6 December 2026: the signs say
 it, and tabs with words above the cards needed rows of their own that made every card smaller; 1 December 2026: never
-in the picture's middle, where it hid what it swaps). The picture takes
+in the picture's middle, where it hid what it swaps). The rounds are big enough to hit at a glance – a card's at
+least 30 px, every round on the sheet at least 24 px (`--rw-act`; user feedback, 6 December 2026: at 18 px they were
+„sehr klein“; `rewards.test.ts`). The picture takes
 all the room the card leaves, in its middle (`.pl-card-pic`, a size container, the picture its shorter side). ⇄ (or a
 tap on the card) opens its window, which only swaps it for another card –
 its stars are its − ＋, its place is where it was put, 🗑️ takes it at once (↶ brings it back): never a second way in
@@ -133,16 +135,18 @@ the sheet has a dashed edge while it is changed. **A tap on a style shows the pr
 Hintergrund, Fotorahmen – draws the sheet as the A4 colour print (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
 examples, no dashed edge); it stays while further styles are tried and ↶ ↷ undo them, and ends with „✏️ Bearbeiten“,
 a tap on the sheet (which then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below
-the screen (a phone on its side) the page goes down to it (`showProof`). **One tab to
-the view not shown is always there** (`ViewTab`, user request, 6 December 2026, replacing the switch „✏️ Bearbeiten |
-🖨️ Druckansicht“ of 5 December): „🖨️ Druckansicht“ in the edit view, „✏️ Bearbeiten“ in the print view – never both
-halves of a switch again. **Tab and sheet are one shape** (user feedback, 6 December 2026: „Druckansicht soll nach links
+the screen (a phone on its side) the page goes down to it (`showProof`). **„Modus:“
+and two tabs, „✏️ Bearbeiten“ and „🖨️ Druckansicht“, are always there** (`ViewTabs`, user request, 6 December 2026:
+„zeige doch wieder Druckansicht und auch die aktuelle Ansicht Bearbeiten mit Text als Zusatz wie Modus“ – the one tab to
+the view not shown, of earlier that day, did not say which view was on): the view on is the folder's open tab, the
+other a paler tab beside it, a tap away; never a switch of two halves standing apart above the sheet, and never one
+tab alone again. On a phone they are smaller so all three stay in one row, and ↶ ↷ go up a row where they don't fit
+(`flex-wrap: wrap-reverse`), so the tabs stay on the folder. **Tab and sheet are one shape** (user feedback, 6 December 2026: „Druckansicht soll nach links
 … nicht integriert … man sieht die Kante unten rechts vom Tab“ – a yellow tab on the sheet's dashed outline, with the
 outline and the card's edge running on beside and under it): the sheet lies in a folder (`.rw-sheet-dock > .rw-main`,
 its fill and line `--rw-folder-fill` / `--rw-folder-line`: white and dashed while it is changed, grey and solid in the
-print view, as a print preview lays the paper), and the tab is that folder's one tab at its top left, flush with its
-left edge where the folder's corner is square, in the folder's own fill and line, open at its foot and laid over the
-folder's top edge by the line's width, so no edge runs under it. Never a tab of its own colour standing on a line or on
+print view, as a print preview lays the paper), and the tab of the view on (`.rw-view-tab.on`) is in the folder's own
+fill and line, open at its foot and laid over the folder's top edge by the line's width, so no edge runs under it. Never a tab of its own colour standing on a line or on
 the sheet's frame (the sheet's frames change with „Stil“), and nothing on the sheet itself marks the edit view (its
 dashed outline went to the folder). Where `showProof` scrolls down to it, the tab stops below the page's ✕ corner. The step „Stil“ opens in the print view, „Bearbeiten“ in the edit view. The bar holding it
 scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart is made (user request, 5 December 2026). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
@@ -242,8 +246,11 @@ December 2026: the slip „Beispiel – wird nicht gedruckt“ hid the placehold
 `editing` (`edit && !look.print`) – `rewards.test.ts` checks the sheets.
 
 **A photo of the child** (user request, November 2026) goes on any board or plan, every Zeitraum: while the chart is
-made the example portrait stands small beside the heading, no taller than its line, so the head is as tall as on paper
-(`EXAMPLE_PHOTO`, user request, 6 December 2026; `ChildPhoto`, `data-edit="add-photo"`, „Foto wählen“), and
+made the example portrait stands beside the heading, **before its sign**, as a photo in the top left corner stands
+before the sign on paper – a little taller than the heading's line, and the example star after it smaller than a
+chosen sign, since it is not printed (`EXAMPLE_PHOTO`, `.rw-title-mark.rw-ghost`; user requests, 6 December 2026: first
+no taller than the line, so the head is as tall as on paper, then „das Foto zuerst wie beim Druck, der Foto-Platzhalter
+größer und der Stern kleiner“; `SheetTitle` puts the photo first, on paper too; `ChildPhoto`, `data-edit="add-photo"`, „Foto wählen“), and
 a tap on it opens the photo window (below) – the one way in. Once there the photo is a print with a white
 rim, a little askew, held by a strip of tape, still (no animation), greyed with the rest in the grey print; it carries
 ⚙️ and 🗑️ like a card, and ⚙️ (or a tap on it) opens its window: its place – **oben links** (default), **oben rechts**
@@ -728,7 +735,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   pictures, nor A4 standing, where Erst – Dann's cards shrank to 35 px. The sheet's edit actions never lie over each
   other or over a card, at any size (check 844×390, 375×812, 1024×768 and a computer, every kind, with and without
   stars): where a card is too narrow for both rounds side by side ⇄ stays on top in the middle and 🗑️ moves to the
-  foot's middle, stepping in past a week column's ＋ (`planner.css`, `@container (max-width: 52px)`); a counting week's
+  foot's middle, stepping in past a week column's ＋ (`planner.css`, `@container (max-width: 68px)`, wide enough for two 30 px rounds); a counting week's
   cell narrower than its − ＋ side by side stacks them (`max-width: 46px`); a sheet whose least height is more than A4's
   shape grows its box (`min-height: auto`), never lying over „Weitere Einstellungen“ below it.
 - **A window of pictures to pick is one list** (`PickGrid`, user request, 27 November 2026): every picture in its

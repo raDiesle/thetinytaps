@@ -1042,13 +1042,13 @@ export function ChartEditor({
       )}
       {/*
         The sheet in its folder (user request, 6 December 2026: „mehr integriert andocken an den Plan darunter“, then
-        „Druckansicht soll nach links“): the folder's one tab on the left, to the view not shown – „🖨️ Druckansicht“
-        while it is edited, „✏️ Bearbeiten“ while it shows as printed –, ↶ ↷ on the right. Printing is the step
+        „Druckansicht soll nach links“): „Modus:“ and its two tabs on the left – „✏️ Bearbeiten“ and „🖨️ Druckansicht“,
+        the one on joined to the folder –, ↶ ↷ on the right. Printing is the step
         „Drucken“, deleting a chart its tab's 🗑️.
       */}
       <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
         <div ref={bar} className="rw-edit-bar">
-          <ViewTab proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
+          <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
           <span
             className="rw-history"
             role="group"
@@ -1405,7 +1405,7 @@ export function KindPic({ id }: { id: ChartKind }) {
   );
 }
 
-/** The edit view's and the print view's names, on the switch over the sheet. */
+/** The edit view's and the print view's names, on the tabs over the sheet. */
 const EDIT_VIEW: EnglishFirst = { en: "Edit", de: "Bearbeiten", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
 const PRINT_VIEW: EnglishFirst = {
   en: "Print view",
@@ -1417,17 +1417,34 @@ const PRINT_VIEW: EnglishFirst = {
   ru: "Как при печати",
 };
 
+/** „Modus“: the word before the two tabs, so it is plain which view is on (user request, 6 December 2026). */
+const MODE: EnglishFirst = { en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" };
+
 /**
- * The sheet's tab to the other view (user request, 6 December 2026: „nur zur jeweiligen Ansicht wechseln, die nicht
- * aktiv ist“): „🖨️ Druckansicht“ while the sheet is edited, „✏️ Bearbeiten“ while it shows as printed – the one tab
- * of the folder the sheet lies in, at its top left and joined to it, never a switch of two halves standing apart above it.
+ * The sheet's two tabs, „✏️ Bearbeiten“ and „🖨️ Druckansicht“, after the word „Modus“ (user request, 6 December 2026:
+ * „zeige doch wieder Druckansicht und auch die aktuelle Ansicht Bearbeiten mit Text als Zusatz wie Modus“ – one tab to
+ * the other view alone did not say which view was on). The view on is the folder's open tab, joined to the sheet below
+ * it; the other is a paler tab behind it, a tap away.
  */
-function ViewTab({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
+function ViewTabs({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
   const t = useT();
   return (
-    <button type="button" className="rw-view-tab" onClick={() => onProof(!proof)}>
-      <span aria-hidden>{proof ? "✏️" : "🖨️"}</span> {t(proof ? EDIT_VIEW : PRINT_VIEW)}
-    </button>
+    <span className="rw-view-tabs" role="group" aria-label={t(MODE)}>
+      <span className="rw-view-mode" aria-hidden>
+        {t(MODE)}:
+      </span>
+      {[false, true].map((print) => (
+        <button
+          key={String(print)}
+          type="button"
+          className={`rw-view-tab${print === proof ? " on" : ""}`}
+          aria-pressed={print === proof}
+          onClick={() => print !== proof && onProof(print)}
+        >
+          <span aria-hidden>{print ? "🖨️" : "✏️"}</span> {t(print ? PRINT_VIEW : EDIT_VIEW)}
+        </button>
+      ))}
+    </span>
   );
 }
 
