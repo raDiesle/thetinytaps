@@ -21,7 +21,7 @@ import { loadLinkedDays } from "./linked";
 import { PanelButton, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
-import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, StepRow } from "./PrintSteps";
+import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, type PrintStep, StepRow, type WizardStep } from "./PrintSteps";
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
@@ -238,6 +238,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const finish = type === "board" ? way === "fixed" : !!plan && (way === "fixed" || choosesNowWay(plan));
   const steps = makeSteps(hasWay, way === "cards", finish);
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
+  // The editor shows the chart's content and its style, two steps of one editor, so ↶ ↷ reach across both.
+  const inEditor = shownStep === "edit" || shownStep === "style";
   /** A step of „Bearbeiten & Drucken“, from the step bar or „Weiter“: shown from its top. */
   const goStep = (next: MakeStep) => {
     setWizard(null);
@@ -328,7 +330,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
-  const print = (step: Exclude<MakeStep, "edit" | "output"> | "where", onAnswered?: () => void) =>
+  const print = (step: PrintStep | "where", onAnswered?: () => void) =>
     type === "board"
       ? board && (
           <PrintPanel
@@ -362,7 +364,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const certificate = type === "board" && !!board && board.tasks.length > 0;
   const main = wizard ? (
     <Wizard key={wizard.start?.kind ?? "new"} start={wizard.start} onDone={add} />
-  ) : shownStep === "edit" && (type === "board" ? board : plan) ? (
+  ) : inEditor && (type === "board" ? board : plan) ? (
     <ChartEditor
       key={type === "board" ? board?.id : plan?.id}
       draft={type === "board" && board ? { type: "board", board } : { type: "plan", plan: plan as Plan }}
@@ -371,10 +373,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       day={type === "board" ? boardDay : planDay}
       more={editor || undefined}
       onKind={designKind}
+      stage={shownStep === "style" ? "style" : "edit"}
     />
   ) : shownStep === "output" ? (
     <OutputStep onOutput={output} where={print("where", () => output("print"))} />
-  ) : shownStep && shownStep !== "edit" ? (
+  ) : shownStep && shownStep !== "edit" && shownStep !== "style" ? (
     print(shownStep, shownStep === "way" ? () => goStep("medium") : undefined)
   ) : panel === "certificate" && certificate && board ? (
     <Certificate key={board.id} board={board} color={boards.print.color} onChange={changeBoard} onEdit={openEditor} onClose={() => setPanel(null)} />
@@ -446,7 +449,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                       <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
                         <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
                       </button>
-                      {!(shownStep === "edit" && shown) && (
+                      {!(inEditor && shown) && (
                         <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
                       )}
                     </span>
@@ -459,7 +462,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                       <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
                         <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
                       </button>
-                      {!(shownStep === "edit" && shown) && (
+                      {!(inEditor && shown) && (
                         <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
                       )}
                     </span>
@@ -494,8 +497,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
           </div>
         )}
 
-        {/* „Zurück“ and „Weiter“ above the step, as in the wizard; not sticky (user request, 5 December 2026). */}
-        {shownStep && !wizard && <StepRow steps={steps} step={shownStep} onStep={goStep} />}
+        {/* The stepper with „Zurück“ and „Weiter“ above the step, as in the wizard; not sticky (user request, 5 December 2026). */}
+        {shownStep && !wizard && <StepRow steps={steps} step={shownStep} onStep={(next: WizardStep) => goStep(next as MakeStep)} free />}
         {main}
       </div>
       <SeoText />
