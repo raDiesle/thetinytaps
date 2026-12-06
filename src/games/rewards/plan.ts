@@ -112,6 +112,11 @@ export interface Plan {
    * (made before): the week, or the month where its nights don't fit one (`waitOf`).
    */
   wait?: WaitSpan;
+  /**
+   * A Countdown on a week only: its nights carry no weekday's name (user request, 6 December 2026: the names are shown
+   * by default, „Ohne“ under the sheet hides them; `dayNames` says short or whole).
+   */
+  noDayNames?: boolean;
   /** A Countdown in hours only: the hour its waiting began on `since` (0–23); a clock for every hour after it. */
   fromHour?: number;
   /** A Countdown in hours only: the hour of the big moment on `since` (up to 24, midnight). */
@@ -227,14 +232,26 @@ export function planFromTemplate(template: PlanTemplate, language: TargetLanguag
 /** The nights a new Countdown starts with: a big day within the week, which a toddler can still wait for. */
 export const COUNTDOWN_NIGHTS = 5;
 
-/** The most nights a Countdown counts: a month of moons still fits a sheet, and is as far as a child looks ahead. */
+/**
+ * The most nights a Countdown on a week counts (user request, 6 December 2026: „beliebig viele … z.b. 2 wochen lang von
+ * mittwoch aus“): a month of beds, a week to a row, still fits a sheet; longer waits are the month's calendar.
+ */
 export const MAX_NIGHTS = 31;
 
-/** The most nights a Countdown on a week counts: one bed for each night of a week. */
+/** A week's nights: one bed for each night of a week. A Countdown made before its Zeitraum was chosen and longer than this is a month. */
 export const WEEK_NIGHTS = 7;
 
-/** The nights a Countdown on a month's calendar starts with where it had none: two weeks, which want a calendar. */
-export const MONTH_NIGHTS = 14;
+/**
+ * The most nights a Countdown on a month's calendar counts (user request, 6 December 2026: „für mehrere Monate
+ * ausgelegt“): half a year, a calendar per month side by side.
+ */
+export const MAX_MONTH_NIGHTS = 186;
+
+/** A day one calendar month after `day` (the 31st becomes the month's last day), at noon. */
+export function monthLater(day: Date): Date {
+  const last = new Date(day.getFullYear(), day.getMonth() + 2, 0).getDate();
+  return new Date(day.getFullYear(), day.getMonth() + 1, Math.min(day.getDate(), last), 12);
+}
 
 /** The hours a Countdown in hours starts with. */
 export const COUNTDOWN_HOURS = 3;
@@ -252,8 +269,8 @@ export function waitOf(plan: Plan): WaitSpan {
   return nightsUntil(new Date(`${plan.since}T12:00`), new Date(`${plan.bigDay}T12:00`)) > WEEK_NIGHTS ? "month" : "week";
 }
 
-/** The most a Countdown of a Zeitraum counts: hours on one day, the nights of a week or of a month. */
-export const waitMost = (span: WaitSpan): number => (span === "hours" ? MAX_HOURS : span === "week" ? WEEK_NIGHTS : MAX_NIGHTS);
+/** The most a Countdown of a Zeitraum counts: hours on one day, the nights of weeks or of months. */
+export const waitMost = (span: WaitSpan): number => (span === "hours" ? MAX_HOURS : span === "week" ? MAX_NIGHTS : MAX_MONTH_NIGHTS);
 
 /** A day `n` days after `day`, at noon (no trouble with the clock change). */
 export const daysLater = (day: Date, n: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate() + n, 12);
@@ -266,12 +283,14 @@ export const bigDayStep = (plan: Plan): PlanStep | undefined => plan.days[0]?.[0
 
 /**
  * What is left to wait at a moment: one for every night until the big day (none on the day itself and after, at most
- * `MAX_NIGHTS`), or on a Countdown in hours one for every hour still to come.
+ * what its Zeitraum counts, `waitMost`), or on a Countdown in hours one for every hour still to come.
  */
-export const moonsLeft = (plan: Plan, day: Date): number =>
-  waitOf(plan) === "hours"
+export const moonsLeft = (plan: Plan, day: Date): number => {
+  const span = waitOf(plan);
+  return span === "hours"
     ? hoursOf(plan, day, undefined).filter((hour) => hour.state === "later").length
-    : Math.min(MAX_NIGHTS, Math.max(0, nightsUntil(day, bigDayOf(plan, day))));
+    : Math.min(waitMost(span), Math.max(0, nightsUntil(day, bigDayOf(plan, day))));
+};
 
 /**
  * One night of a Countdown's waiting (H-05, „Wie oft noch schlafen?“), drawn as a card of the child asleep in bed with
@@ -293,11 +312,13 @@ const NIGHT = "nacht";
 
 /**
  * A Countdown given a new big day: the beds of a waiting already over (its big day today or gone) go, and the new
- * waiting begins today; a day only moved (the trip a day later) keeps the suns tapped so far.
+ * waiting begins today (so does one whose new big day comes before its start); a day only moved (the trip a day later) keeps the suns tapped so far.
  */
 export function withBigDay(plan: Plan, key: string, today: Date): Plan {
   const over = !plan.since || nightsUntil(today, bigDayOf(plan, today)) <= 0;
-  return { ...plan, bigDay: key, since: over ? dayKey(today) : plan.since };
+  // A big day before a start still to come begins the waiting today.
+  // Its Zeitraum is kept as it was: one made before it was chosen would otherwise turn into a month past a week's nights.
+  return { ...plan, wait: waitOf(plan), bigDay: key, since: over || !plan.since || key <= plan.since ? dayKey(today) : plan.since };
 }
 
 /** The moment an hour of a waiting in hours ends: `hour` o'clock on its day (24 is the midnight after it). */
@@ -322,20 +343,45 @@ export function withBigHour(plan: Plan, hour: number, now: Date): Plan {
 
 /**
  * A Countdown with a night (or an hour) more or fewer to wait (＋ and 🗑️ on the sheet while it is made): the big day
- * moves, what is still to come stays between none and the most its Zeitraum counts (`waitMost`), and the suns tapped so
- * far stay (`withBigDay`, `withBigHour`).
+ * moves, the nights from where the waiting starts (today, or a start still to come, `Plan.since`) stay between none and
+ * the most its Zeitraum counts (`waitMost`), and the suns tapped so far stay (`withBigDay`, `withBigHour`).
  */
 export function withNightsLeft(plan: Plan, by: number, today: Date): Plan {
   const span = waitOf(plan);
-  const left = Math.max(0, Math.min(waitMost(span), moonsLeft(plan, today) + by));
-  if (span === "hours") return withBigHour(plan, today.getHours() + left, today);
-  return withBigDay(plan, dayKey(daysLater(today, left)), today);
+  if (span === "hours") {
+    const left = Math.max(0, Math.min(MAX_HOURS, moonsLeft(plan, today) + by));
+    return withBigHour(plan, today.getHours() + left, today);
+  }
+  const from = startOf(plan, today);
+  const left = Math.max(0, Math.min(waitMost(span), nightsUntil(from, bigDayOf(plan, today)) + by));
+  return withBigDay(plan, dayKey(daysLater(from, left)), today);
+}
+
+/** Where a Countdown's nights are counted from: a start still to come (`Plan.since`), else today. */
+const startOf = (plan: Plan, today: Date): Date => (plan.since && plan.since > dayKey(today) ? new Date(`${plan.since}T12:00`) : daysLater(today, 0));
+
+/** A Countdown's start as the editor shows it: the day its waiting begins, today where it began before. */
+export const startKey = (plan: Plan, today: Date): string => dayKey(startOf(plan, today));
+
+/**
+ * A Countdown on a week or a month that begins on another day (user request, 6 December 2026: „ab welchem Wochentag es
+ * anfängt“, „ab wann es losgeht. default ist auch ab heute“): its first night is that day's, never one gone by, and it
+ * keeps as many nights as it had, so the big day moves with it; a waiting already over gets a new one's nights.
+ */
+export function withWaitStart(plan: Plan, key: string, today: Date): Plan {
+  const start = key < dayKey(today) ? daysLater(today, 0) : new Date(`${key}T12:00`);
+  const span = waitOf(plan);
+  const had = nightsUntil(startOf(plan, today), bigDayOf(plan, today));
+  // A waiting already over starts again with a new one's nights (a month: a month).
+  const nights = Math.min(waitMost(span), had > 0 ? had : span === "month" ? nightsUntil(start, monthLater(start)) : COUNTDOWN_NIGHTS);
+  return { ...plan, wait: span, since: dayKey(start), bigDay: dayKey(daysLater(start, nights)) };
 }
 
 /**
  * A Countdown in another Zeitraum (the editor's choice; user request, 4 December 2026): in hours it waits from this
- * hour for `COUNTDOWN_HOURS` today; on a week or a month it keeps its big day where that fits, else the big day comes
- * `COUNTDOWN_NIGHTS` (a week) or `MONTH_NIGHTS` (a month) from today, or as far as the week reaches. It stays a Countdown.
+ * hour for `COUNTDOWN_HOURS` today; on a week it keeps its big day where that fits, else it comes `COUNTDOWN_NIGHTS`
+ * from its start; on a month it keeps a big day further than a week, else it waits one month (user request, 6 December
+ * 2026: „zeigt per default 1 Monat“), from today or a start still to come. It stays a Countdown.
  */
 export function withWait(plan: Plan, span: WaitSpan, now: Date): Plan {
   if (span === "hours") {
@@ -343,27 +389,28 @@ export function withWait(plan: Plan, span: WaitSpan, now: Date): Plan {
     return { ...plan, wait: span, since: dayKey(now), bigDay: dayKey(now), fromHour: hour, toHour: Math.min(24, hour + COUNTDOWN_HOURS) };
   }
   const { fromHour: _from, toHour: _to, ...rest } = plan;
-  const days: Plan = { ...rest, wait: span };
-  const left = plan.wait === "hours" ? 0 : moonsLeft(days, now);
+  const days: Plan = plan.wait === "hours" ? { ...rest, wait: span, since: dayKey(now), bigDay: undefined } : { ...rest, wait: span };
+  const from = startOf(days, now);
+  const left = days.bigDay ? nightsUntil(from, bigDayOf(days, now)) : 0;
   const most = waitMost(span);
-  if (left >= 1 && left <= most) return days;
-  const nights = left > most ? most : span === "week" ? COUNTDOWN_NIGHTS : MONTH_NIGHTS;
-  return withBigDay(days, dayKey(daysLater(now, nights)), now);
+  if (span === "week" ? left >= 1 && left <= most : left > WEEK_NIGHTS && left <= most) return days;
+  const big = span === "week" ? daysLater(from, Math.min(Math.max(left, 0) > most ? most : COUNTDOWN_NIGHTS, most)) : monthLater(from);
+  return withBigDay(days, dayKey(big), now);
 }
 
 /** When a Countdown's waiting began (`Plan.since`), or yesterday for one made before. */
 const sinceOf = (plan: Plan, today: Date): Date => (plan.since ? new Date(`${plan.since}T12:00`) : daysLater(today, -1));
 
 /**
- * A Countdown's nights on `today`: one bed for every night from `since` to the big day, at most `MAX_NIGHTS` (the last
- * ones). Mornings come and the child taps them, so a night slept is `now` until ticked, then `done`; nights to come are
+ * A Countdown's nights on `today`: one bed for every night from `since` to the big day, at most what its Zeitraum counts
+ * (`waitMost`, the last ones). Mornings come and the child taps them, so a night slept is `now` until ticked, then `done`; nights to come are
  * `later` (as many as `moonsLeft`).
  */
 export function nightsOf(plan: Plan, today: Date, ticks: Record<string, number> | undefined): Night[] {
   if (!bigDayStep(plan)) return [];
   if (waitOf(plan) === "hours") return hoursOf(plan, today, ticks);
   const big = bigDayOf(plan, today);
-  const count = Math.min(MAX_NIGHTS, Math.max(0, nightsUntil(sinceOf(plan, today), big)));
+  const count = Math.min(waitMost(waitOf(plan)), Math.max(0, nightsUntil(sinceOf(plan, today), big)));
   return Array.from({ length: count }, (_, i) => {
     const morning = daysLater(big, i - count + 1);
     const key = cellKey(morning, NIGHT);
