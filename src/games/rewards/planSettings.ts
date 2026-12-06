@@ -29,13 +29,13 @@ const OLD_FIRST: Plan = {
     view: "day",
     days: ["aufstehen", "anziehen", "fruehstueck", "zaehne", "schuhe"],
     slots: { zaehne: "morning" },
-    theme: "sonne",
     title: { de: "Mein Morgen", en: "My morning", zh: "我的早上", hi: "मेरी सुबह", es: "Mi mañana", ar: "صباحي", ru: "Моё утро" },
     hint: { de: "", en: "", zh: "", hi: "", es: "", ar: "", ru: "" },
   }),
   id: "erster-plan",
-  // Older versions drew it with the plain line, before new charts started with a frame of their own.
+  // Older versions drew it with the plain line and no ground, before new charts started with a style of their own.
   frame: undefined,
+  ground: undefined,
 };
 
 /** No plan yet: the page opens with the wizard until a board or plan is made. */

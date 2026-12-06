@@ -133,16 +133,31 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * the round always on the same line, and one unbroken track runs from round to round behind them, green up to the step
  * shown – which is the biggest round, yellow with a halo, its word bold under it.
  */
-export function StepRow({ steps, step, onStep, free }: { steps: WizardStep[]; step: WizardStep; onStep: (step: WizardStep) => void; free?: boolean }) {
+export function StepRow({
+  steps,
+  step,
+  onStep,
+  free,
+  reached,
+}: {
+  steps: WizardStep[];
+  step: WizardStep;
+  onStep: (step: WizardStep) => void;
+  free?: boolean;
+  /** The furthest step reached before (the wizard, back on an earlier step): it and those before it can be tapped too. */
+  reached?: WizardStep;
+}) {
   const t = useT();
   const at = steps.indexOf(step);
+  const upTo = reached ? steps.indexOf(reached) : -1;
   const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
       <ol className="rw-stepper">
         {steps.map((s, i) => {
-          const state = i < at ? "done" : i === at ? "now" : "later";
-          const open = i !== at && (i < at || !!free);
+          // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
+          const state = i === at ? "now" : i < at || i <= upTo ? "done" : "later";
+          const open = i !== at && (i < at || i <= upTo || !!free);
           const inner = (
             <>
               <span className="rw-stepper-dot" aria-hidden>
@@ -319,7 +334,8 @@ const YOUR_CHOICE: EnglishFirst = {
  * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“). Where the step goes on with this answer
  * (`onNext`: the wizard's questions, the cards' medium, the finish) the picked card carries a round yellow arrow on its
  * foot (`.rw-option-next`; user request, 6 December 2026: „zeige wieder einen Pfeil-Button für Weiter an, wenn eine
- * Option im Wizard aktiv ausgewählt ist“ – the arrow alone, no word), and a tap on the card already picked goes on too,
+ * Option im Wizard aktiv ausgewählt ist“), „Weiter“ written beside its arrow and in the bottom left corner (user
+ * request, 6 December 2026: „soll auch "Weiter" im Text haben … links unten“), and a tap on the card already picked goes on too,
  * so a double click on any card picks it and goes on. Both ask `screenTap`, so the second click of a double click that
  * already went on never also takes the next step's answer lying under the pointer.
  */
@@ -393,14 +409,17 @@ export function OptionCard({
           aria-label={`${t(NEXT)}: ${title}`}
           onClick={() => screenTap() && onNext()}
         >
-          <span aria-hidden>→</span>
+          <span aria-hidden>{t(NEXT)}</span>
+          <span className="rw-option-next-arrow" aria-hidden>
+            →
+          </span>
         </button>
       )}
     </div>
   );
 }
 
-/** „Weiter“, the picked card's arrow, in its tooltip and read out. */
+/** „Weiter“, written on the picked card's button beside its arrow. */
 export const NEXT: EnglishFirst = { en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" };
 
 /** The picked answer's tooltip: a second tap on it goes on. */

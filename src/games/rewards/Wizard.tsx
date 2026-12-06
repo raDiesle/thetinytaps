@@ -33,6 +33,12 @@ export type WizardStart = { kind: ChartKind };
 /** The wizard's steps before the chart is saved: the kind, the view where the kind has several, the chart's content, its style. */
 type Stage = "kind" | "span" | "edit" | "style";
 
+/** The stages in their order, to tell how far the wizard was already. */
+const STAGES: Stage[] = ["kind", "span", "edit", "style"];
+
+/** Whether a step of the stepper is one of the wizard's own stages (the steps after the style come once the chart is saved). */
+const isStage = (step: WizardStep): step is Stage => (STAGES as WizardStep[]).includes(step);
+
 /** Whether a draft can be made as it is: a board needs a task (a collecting board none), a plan a card. */
 const ready = (draft: Draft) =>
   draft.type === "board" ? draft.board.tasks.length > 0 || draft.board.kind === "collect" : draft.plan.days.some((day) => day.length > 0);
@@ -66,6 +72,11 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
   // The kind and the view picked on the two questions, shown below their cards until „Weiter“ takes them.
   const [chosen, setChosen] = useState<ChartKind>(() => kindOf(draft));
   const [chosenSpan, setChosenSpan] = useState<SpanId>(() => spanShownFirst(draft, spansOf(draft, true)));
+  // The furthest stage reached (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner
+  // vorherigen Auswahl zum gleichen Schritt springen“): back on a question, the steps reached before stay a tap away as
+  // long as its answer is still the one taken – the draft keeps everything done there. Another answer makes a new chart,
+  // so the steps after it are new again.
+  const [furthest, setFurthest] = useState<Stage>(stage);
   // A kind's chart is built from the draft so far, so going back keeps what was already chosen (its colours, a photo).
   const ofKind = (next: ChartKind) => draftOfKind(next, draft, language);
   // On a question the stepper and the preview already follow the answer picked there.
@@ -80,8 +91,9 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
     ...makeSteps(shown.type === "board" || printsCards(shown.plan) !== "never", false, false),
   ];
 
-  const go = (next: Stage) => {
+  const go = (next: Stage, fresh = false) => {
     setStage(next);
+    setFurthest((was) => (fresh || STAGES.indexOf(next) > STAGES.indexOf(was) ? next : was));
     window.scrollTo({ top: 0 });
   };
   const pickKind = (next: ChartKind) => {
@@ -89,16 +101,20 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
     const madeSpans = spansOf(made, true);
     setDraft(made);
     setChosenSpan(spanShownFirst(made, madeSpans));
-    go(madeSpans.length ? "span" : "edit");
+    go(madeSpans.length ? "span" : "edit", made !== draft);
   };
+  // The question's answer is still the one the draft was made with: the steps reached after it are still that chart's.
+  const unchanged = stage === "kind" ? chosen === kindOf(draft) : stage === "span" ? !span || span.id === spanOf(draft) : true;
+  const reached: Stage = unchanged ? furthest : stage;
   // „Weiter“ on the style, or a later step of the stepper: the chart is saved, and the page asks the rest. „Weiter“ on
-  // a question takes the answer picked there.
+  // a question takes the answer picked there; a step reached before is gone to straight away with it.
   const onStep = (next: WizardStep) => {
-    if (stage === "kind" && next !== "kind") pickKind(chosen);
+    if (isStage(next) && STAGES.indexOf(next) > STAGES.indexOf(stage) && STAGES.indexOf(next) <= STAGES.indexOf(reached)) go(next);
+    else if (stage === "kind" && next !== "kind") pickKind(chosen);
     else if (stage === "span" && next !== "kind" && next !== "span") {
       setDraft(shown);
-      go("edit");
-    } else if (next === "kind" || next === "span" || next === "edit" || next === "style") go(next);
+      go("edit", shown !== draft);
+    } else if (isStage(next)) go(next);
     else onDone(draft);
   };
 
@@ -107,7 +123,7 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
       className="rw-wizard"
       aria-label={t({ de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" })}
     >
-      <StepRow steps={steps} step={stage} onStep={onStep} />
+      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
           <OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>
@@ -150,6 +166,7 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
           onChange={setDraft}
           making
           stage={stage}
+          onEdit={() => go("edit")}
           // „Fertig“ goes on to the style, „Weiter“ there saves the chart and asks whether it is printed.
           onNext={() => onStep(stage === "edit" ? "style" : "output")}
           nextHint={stage === "style" ? t(SAVES_HINT) : undefined}

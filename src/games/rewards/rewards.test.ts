@@ -47,7 +47,7 @@ import {
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
 import { ALL_PARTS } from "./daySigns";
-import { dayPartsOf, withCounter, withDayParts } from "./plan";
+import { dayPartsOf, planFromTemplate, withCounter, withDayParts } from "./plan";
 import { CHART_KINDS, type Draft, defaultDraft, draftInSpan, draftOfKind, draftWithSpan, kindOf, SPANS, spanOf, spansOf } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
 import {
@@ -64,7 +64,6 @@ import {
   THEMES,
   MARK_BY_ID,
   REWARD_BY_ID,
-  THEME_BY_ID,
   SHEET_FRAMES,
   SHEET_GROUNDS,
   frameClass,
@@ -74,13 +73,17 @@ import {
   DAY_NAMES_LONG,
   DEFAULT_REWARD,
   DEFAULT_SHEET_FRAME,
+  DEFAULT_SHEET_GROUND,
+  DEFAULT_THEME,
   dayNamesIn,
   isWeekend,
   motifClass,
   themeVars,
 } from "./catalog";
 import { PAGE_WORLDS } from "./pageParts";
-import { makeSteps, nextStepIn, STEP_WORDS } from "./PrintSteps";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { makeSteps, nextStepIn, STEP_WORDS, StepRow, type WizardStep } from "./PrintSteps";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -141,7 +144,6 @@ describe("catalogue", () => {
       for (const id of t.tasks) expect(TASK_BY_ID.has(id), `${t.id}: ${id}`).toBe(true);
       if (t.reward) expect(REWARD_BY_ID.has(t.reward), `${t.id}: ${t.reward}`).toBe(true);
       expect(MARK_BY_ID.has(t.mark), t.mark).toBe(true);
-      expect(THEME_BY_ID.has(t.theme), t.theme).toBe(true);
     }
   });
 
@@ -925,11 +927,23 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(top).toContain("style={{ background: theme.main }}");
   });
 
-  test("a new chart starts with the default frame and keeps the whole style through every Zeitraum", () => {
+  // User request, 6 December 2026: „default Rahmen … Aufgeklebt“, „default Hintergrund ist Blumenwiese“, and „nicht
+  // jeder Typ hat andere Defaults von Stil“.
+  test("every new chart, of every kind and view, starts in the one default style and keeps the whole style through every Zeitraum", () => {
+    expect([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]).toEqual(["sonne", "taped", "meadow"]);
+    expect(SHEET_FRAMES.slice(0, 3).map((frame) => frame.id)).toEqual(["taped", "none", "line"]);
     const first = defaultDraft("de");
-    expect(first.type === "plan" && first.plan.theme).toBe("sonne");
-    expect(first.type === "plan" && first.plan.frame).toBe(DEFAULT_SHEET_FRAME);
-    expect(first.type === "plan" && first.plan.ground).toBeUndefined();
+    const fresh: Draft[] = [first, ...CHART_KINDS.map((kind) => draftOfKind(kind.id, first, "de"))];
+    fresh.push(
+      ...[
+        ...TEMPLATES.map((tpl) => ({ type: "board", board: boardFromTemplate(tpl) }) as const),
+        ...PLAN_TEMPLATES.map((tpl) => ({ type: "plan", plan: planFromTemplate(tpl) }) as const),
+      ],
+    );
+    for (const draft of fresh) {
+      const chart = draft.type === "plan" ? draft.plan : draft.board;
+      expect([chart.theme, chart.frame, chart.ground], chart.template).toEqual([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]);
+    }
     const styled: Draft = first.type === "plan" ? { type: "plan", plan: { ...first.plan, theme: "meer", frame: "taped", ground: "clouds" } } : first;
     for (const span of SPANS) {
       const made = draftInSpan(span, styled, "de");
@@ -1095,7 +1109,6 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
       if (ground.id === "none" || ground.drawn) continue;
       // Each made one has its close cut for the button (user feedback, 5 December 2026: the shrunken sheets were unrecognisable).
       if (ground.id === "sunny" || picture(`grund-${ground.id}`)) expect(picture(`grund-${ground.id}-klein`), ground.id).toBeDefined();
-      if (ground.id === "sunny") continue;
       for (const name of [`grund-${ground.id}`, `grund-${ground.id}-hoch`]) expect(!!picture(name) || queued.has(name), name).toBe(true);
     }
     // Both sheets draw the ground behind everything on them, and the editor offers it in „Stil“ after the frames.
@@ -1124,7 +1137,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
 
   test("the questions come in order, the view only where the kind has some, and each answer has its preview", () => {
     expect(wizard).toContain('type Stage = "kind" | "span" | "edit" | "style";');
-    expect(wizard).toContain('go(madeSpans.length ? "span" : "edit")');
+    expect(wizard).toContain('go(madeSpans.length ? "span" : "edit"');
     expect(wizard).toContain("CHART_KINDS.map(");
     expect(wizard).toContain("spans.map(");
     // The stepper names the view's step only where the kind has views.
@@ -1141,6 +1154,23 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(wizard).toContain("onClick={() => setChosenSpan(s.id)}");
     expect(wizard.match(/<ChoiceShown /g)).toHaveLength(2);
     expect(wizard).toContain('if (stage === "kind" && next !== "kind") pickKind(chosen);');
+  });
+
+  // User request, 6 December 2026: „wenn ich zurück springe im wizard kann ich wieder mit meiner vorherigen Auswahl der
+  // Option zum gleichen Schritt davor im wizard springen (er merkt sich was ich gewählt hatte)“.
+  test("back on a question, the steps reached before stay a tap away while its answer is unchanged", () => {
+    const steps: WizardStep[] = ["kind", "span", "edit", "style", "output"];
+    const html = renderToStaticMarkup(createElement(StepRow, { steps, step: "kind", reached: "style", onStep: () => {} }));
+    const open = [...html.matchAll(/rw-stepper-step rw-stepper-(\w+)( rw-stepper-open)?/g)].map((m) => `${m[1]}${m[2] ? "+" : ""}`);
+    expect(open).toEqual(["now", "done+", "done+", "done+", "later"]);
+    const fresh = renderToStaticMarkup(createElement(StepRow, { steps, step: "kind", onStep: () => {} }));
+    expect(fresh.match(/rw-stepper-open/g)).toBeNull();
+    // The wizard keeps how far it was, offers it only while the question's answer is the draft's own, and a step
+    // reached is gone to straight away, with the draft as it was; another kind or view starts the steps after it anew.
+    expect(wizard).toContain("const reached: Stage = unchanged ? furthest : stage;");
+    expect(wizard).toContain("<StepRow steps={steps} step={stage} reached={reached} onStep={onStep} />");
+    expect(wizard).toMatch(/STAGES\.indexOf\(next\) <= STAGES\.indexOf\(reached\)\) go\(next\);/);
+    expect(wizard).toContain('go(madeSpans.length ? "span" : "edit", made !== draft);');
   });
 
   // User request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne mehr vertikalen Platz
@@ -1175,15 +1205,19 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
     const card = steps.slice(steps.indexOf("export function OptionCard"), steps.indexOf("export function OptionRow"));
     expect(card).toContain('<span className="rw-option-radio" aria-hidden />');
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     // A tap on the picked card goes on, guarded so a double click takes one step (user request, 6 December 2026:
     // „ein doppelter Klick, wenn schon eine Option aktiv ist, auch weiter“), and the picked card shows the way on as an
     // arrow on its foot (same day: „zeige wieder einen Pfeil-Button für Weiter an, wenn eine Option aktiv ausgewählt
-    // ist“) – the arrow alone, beside the card's button, never inside it.
+    // ist“) – beside the card's button, never inside it –, with „Weiter“ written beside the arrow and in the bottom
+    // left corner (same day: „soll auch "Weiter" im Text haben … nicht rechts unten, sondern links unten“).
     expect(card).toContain("if (!(selected && onNext)) onClick();");
     expect(card).toContain("else if (screenTap()) onNext();");
     expect(card).toMatch(/<\/button>\s*\{\/\*[^*]*\*\/\}\s*\{selected && onNext && \(\s*<button\s+type="button"\s+className="rw-option-next"/);
-    expect(card).toMatch(/className="rw-option-next"[\s\S]*<span aria-hidden>→<\/span>/);
-    expect(card).not.toContain("t(NEXT)}{");
+    expect(card).toMatch(/className="rw-option-next"[\s\S]*<span aria-hidden>\{t\(NEXT\)\}<\/span>\s*<span className="rw-option-next-arrow" aria-hidden>\s*→/);
+    const nextRule = css.match(/\.rw-option-next \{([^}]*)\}/)?.[1] ?? "";
+    expect(nextRule).toContain("inset-inline-start:");
+    expect(nextRule).not.toContain("inset-inline-end");
     expect(steps).toContain("{!bare && <legend>{question}</legend>}");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.span)} bare>");
@@ -1191,7 +1225,6 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(wizard).toContain('onNext={() => onStep("edit")}');
     expect(wizard).not.toContain("scrollIntoView");
     expect(wizard).toContain('el.style.setProperty("--wiz-room"');
-    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).toMatch(/\.rw-wiz-preview-sheet \{[^}]*var\(--wiz-room/);
     expect(css).toMatch(/\.rw-option\[aria-pressed="true"\] \.rw-option-radio \{[^}]*background: var\(--sunshine\);/);
   });
@@ -1307,11 +1340,12 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(tabs).toContain("[false, true].map((print)");
     expect(tabs).toContain('{print ? "🖨️" : "✏️"}');
     expect(tabs).toContain("aria-pressed={print === proof}");
-    // The tab and ↶ ↷ stand on the sheet's top edge, in one dock with it – the tab on the left (user request, 6 December
+    // The tabs stand on the sheet's top edge, in one dock with it – on the left (user request, 6 December
     // 2026: „Druckansicht soll nach links“).
     const dock = editor.slice(editor.indexOf("className={`rw-sheet-dock"));
     expect(dock.indexOf('className="rw-edit-bar"')).toBeLessThan(dock.indexOf('className="rw-main"'));
-    expect(dock.indexOf("<ViewTabs")).toBeLessThan(dock.indexOf('className="rw-history"'));
+    // No ↶ ↷ (user request, 6 December 2026: „rückgängig … brauchen wir doch nicht“).
+    for (const gone of ["rw-history", "useDraftHistory", "UndoButton", "./history"]) expect(editor).not.toContain(gone);
     // Tab and folder are one shape (same request: „nicht mit der Karte darunter verbunden … man sieht die Kante“): the
     // tab takes the folder's fill and line and lies over its top edge, and the sheet carries no edge of its own round it.
     const css = read("rewards.css");
@@ -1328,12 +1362,15 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(read("rewards.css")).not.toMatch(/\.rw-edit-bar \{[^}]*position: sticky;/);
   });
 
-  test("the sky with the sun is a ground of its own, never laid over another ground", () => {
+  // User feedback, 5 and 6 December 2026: the sky stood over every ground's top, then as a ground of its own it still
+  // covered only the sheet's top while every other ground lies round the whole sheet.
+  test("the sky with the sun is a ground of its own, painted round the whole sheet like the others", () => {
     for (const sheet of ["PlanSheet.tsx", "BoardSheet.tsx"]) expect(read(sheet)).not.toContain("SheetStrip");
     expect(read("pictures.tsx")).not.toContain("streifen-");
     expect(SHEET_GROUNDS.some((ground) => ground.id === "sunny")).toBe(true);
-    expect(read("SheetGround.tsx")).toContain('picture("streifen-sonne")');
-    expect(picture("streifen-sonne")).toBeDefined();
+    expect(read("SheetGround.tsx")).not.toContain("streifen-sonne");
+    expect(read("rewards.css")).not.toMatch(/rw-sky-top|rw-strip|rw-ground-sky/);
+    for (const name of ["grund-sunny", "grund-sunny-hoch"]) expect(!!picture(name) || SHEET_GROUND_QUEUE.some((entry) => entry.id === name), name).toBe(true);
   });
 
   test("a frame's button shows its line as a cross", () => {
@@ -1355,7 +1392,10 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     const editor = read("ChartEditor.tsx");
     for (const gone of ["STYLE_FOLDS", "useStyleFolds", "rw-box-fold", "rw-setup"]) expect(editor).not.toContain(gone);
     expect(read("rewards.css")).not.toMatch(/rw-box-fold|rw-setup/);
-    expect(editor).toContain('const [proof, setProof] = useState(stage === "style");');
+    // User request, 6 December 2026: „Stil zeigt immer Druckansicht an“ – its tab „Bearbeiten“ leads to the step „Bearbeiten“.
+    expect(editor).toContain('const proof = stage === "style" || proofShown;');
+    expect(editor).toContain('stage === "style" ? onEdit?.() : setProof(false)');
+    for (const file of ["RewardsGame.tsx", "Wizard.tsx"]) expect(read(file)).toMatch(/onEdit=\{\(\) => go(Step)?\("edit"\)\}/);
   });
 
   // User feedback, 6 December 2026: „Inhalt“ is called „Bearbeiten“; the steps wandered with the step shown, the line

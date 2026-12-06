@@ -96,7 +96,6 @@ import {
   withSignsShown,
 } from "./daySigns";
 import { RITUALS } from "./rituals";
-import { emptyHistory, type History, record, redo, undo } from "./history";
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "./names";
 import { NEXT } from "./PrintSteps";
 import { EditDialog, Pick } from "./pageParts";
@@ -485,65 +484,6 @@ const withoutTimeOfDay = (draft: Draft, part: Slot): Draft =>
 const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T): Draft =>
   draft.type === "board" ? { type: "board", board: change(draft.board) } : { type: "plan", plan: change(draft.plan) };
 
-/** Letters typed within this time join one change, so ↶ takes back a word, not a letter. */
-const TYPING_MS = 1500;
-
-/** Whether the focus is in a box for words, where Ctrl+Z belongs to the browser's own undo of the letters. */
-const inTextBox = (el: Element | null) => el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.type === "text");
-
-/**
- * ↶ and ↷ for a chart being made or changed (user feedback, November 2026): every change of the draft – on the sheet,
- * in the options or under „Weitere Einstellungen“ – is noted, and Ctrl+Z / Ctrl+Shift+Z (⌘ on a Mac) and Ctrl+Y work
- * too, outside a box for words.
- */
-function useDraftHistory(draft: Draft, onChange: (draft: Draft) => void) {
-  const [history, setHistory] = useState<History<Draft>>(emptyHistory);
-  const seen = useRef(draft);
-  const jumped = useRef<Board | Plan | null>(null);
-  const typed = useRef(0);
-
-  useEffect(() => {
-    const before = seen.current;
-    seen.current = draft;
-    if (chartOf(before) === chartOf(draft)) return;
-    if (jumped.current === chartOf(draft)) {
-      jumped.current = null;
-      return;
-    }
-    const typing = inTextBox(document.activeElement);
-    const merge = typing && Date.now() - typed.current < TYPING_MS;
-    typed.current = typing ? Date.now() : 0;
-    setHistory((h) => record(h, before, merge));
-  }, [draft]);
-
-  const jump = (step: { history: History<Draft>; value: Draft } | null) => {
-    if (!step) return;
-    jumped.current = chartOf(step.value);
-    typed.current = 0;
-    setHistory(step.history);
-    onChange(step.value);
-  };
-  const back = () => jump(undo(history, draft));
-  const forward = () => jump(redo(history, draft));
-
-  const keys = useRef({ back, forward });
-  keys.current = { back, forward };
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || inTextBox(document.activeElement)) return;
-      const key = event.key.toLowerCase();
-      if (key === "z" && !event.shiftKey) keys.current.back();
-      else if ((key === "z" && event.shiftKey) || key === "y") keys.current.forward();
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  return { canUndo: history.past.length > 0, canRedo: history.future.length > 0, back, forward };
-}
-
 /**
  * A chart as it will look, changed right on it – the same in the wizard and under „Bearbeiten“ (user decision,
  * November 2026: „exakt gleiche Seite für Assistent und Seite“). On top two boxes (user request, 1 December 2026): the
@@ -567,6 +507,7 @@ export function ChartEditor({
   more,
   onKind,
   stage = "edit",
+  onEdit,
   onNext,
   nextHint,
   nextDisabled,
@@ -583,6 +524,8 @@ export function ChartEditor({
   onKind?: (kind: ChartKind) => void;
   /** The step: the chart's content (its box and the sheet in the edit view), or its style (the sheet as it prints). */
   stage?: "edit" | "style";
+  /** In „Stil“: the tab „Bearbeiten“ goes back to the step „Bearbeiten“, since „Stil“ always shows the print view. */
+  onEdit?: () => void;
   /** On to the next step: „Fertig“ after the content, „Weiter“ after the style, beside the sheet's tabs. */
   onNext?: () => void;
   /** What going on does besides (the wizard saves the chart), in its tooltip and read out. */
@@ -596,11 +539,14 @@ export function ChartEditor({
   const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
   // The print view („Druckansicht“): the sheet as it will be printed, without the editor's tabs, examples and dashed edge.
-  // The step „Stil“ starts in it (user request, 4 December 2026: while trying looks one wants to judge the paper, not
-  // the editor round it), the content in the edit view; the tab on the sheet switches to the other at any time (user
-  // request, 5 and 6 December 2026), and a tap on the sheet or a choice in the chart's box brings the editor back.
-  const [proof, setProof] = useState(stage === "style");
-  useEffect(() => setProof(stage === "style"), [stage]);
+  // The step „Stil“ always shows it (user requests, 4 and 6 December 2026: while trying looks one wants to judge the
+  // paper, not the editor round it – „Stil zeigt immer Druckansicht an“): there its tab „Bearbeiten“ goes back to the
+  // step „Bearbeiten“ (`onEdit`) and a tap on the sheet changes nothing. The content starts in the edit view; its tab
+  // switches to the print view at any time (user request, 5 and 6 December 2026), and a tap on the sheet or a choice in
+  // the chart's box brings the editor back.
+  const [proofShown, setProof] = useState(false);
+  useEffect(() => setProof(false), [stage]);
+  const proof = stage === "style" || proofShown;
   const bar = useRef<HTMLDivElement>(null);
   const showProof = () => {
     setProof(true);
@@ -617,7 +563,6 @@ export function ChartEditor({
     showProof();
   };
   const today = new Date();
-  const { canUndo, canRedo, back, forward } = useDraftHistory(draft, onChange);
   const setPlan = (next: Plan) => onChange({ type: "plan", plan: next });
   const setBoard = (next: Board) => onChange({ type: "board", board: next });
   // The child's photo: chosen on this device, cut and framed in the photo window (`PhotoEditor`), kept only here
@@ -652,7 +597,7 @@ export function ChartEditor({
     }
     setRedrawing({ keys: new Set() });
     redrawingNow.current = false;
-    // One change of the draft for all of them, so ↶ takes it back at once.
+    // One change of the draft for all of them.
     if (rename.size > 0 || style) onChange(withPhotosRedrawn(latest.current, rename, style));
   };
   const photoTools: PhotoCardTools = {
@@ -692,7 +637,8 @@ export function ChartEditor({
   }, []);
 
   const onClick = (event: React.MouseEvent) => {
-    // In the print view a tap on the sheet only brings the editor back, so it never changes what it lands on unseen.
+    // In the print view a tap on the sheet only brings the editor back (in „Stil“ not even that), so it never changes
+    // what it lands on unseen.
     if (proof) return setProof(false);
     // Typing on the sheet (the heading, the reward's words) opens nothing.
     if ((event.target as Element).closest("input, textarea")) return;
@@ -1053,39 +999,13 @@ export function ChartEditor({
       {/*
         The sheet in its folder (user request, 6 December 2026: „mehr integriert andocken an den Plan darunter“, then
         „Druckansicht soll nach links“): „Modus:“ and its two tabs on the left – „✏️ Bearbeiten“ and „🖨️ Druckansicht“,
-        the one on joined to the folder –, ↶ ↷ on the right. Printing is the step
+        the one on joined to the folder –, „Fertig“ or „Weiter“ beside them. Printing is the step
         „Drucken“, deleting a chart its tab's 🗑️.
       */}
       <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
         <div ref={bar} className="rw-edit-bar">
-          <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
+          <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : stage === "style" ? onEdit?.() : setProof(false))} />
           {onNext && <NextButton label={t(stage === "edit" ? DONE : NEXT)} hint={nextHint} disabled={nextDisabled} onClick={onNext} />}
-          <span
-            className="rw-history"
-            role="group"
-            aria-label={t({
-              de: "Rückgängig und Wiederholen",
-              en: "Undo and redo",
-              zh: "撤销和重做",
-              hi: "पहले जैसा करें और फिर से करें",
-              es: "Deshacer y rehacer",
-              ar: "تراجع وإعادة",
-              ru: "Отменить и повторить",
-            })}
-          >
-            <UndoButton
-              sign="↶"
-              label={t({ de: "Rückgängig", en: "Undo", zh: "撤销", hi: "पहले जैसा करें", es: "Deshacer", ar: "تراجع", ru: "Отменить" })}
-              on={canUndo}
-              onClick={back}
-            />
-            <UndoButton
-              sign="↷"
-              label={t({ de: "Wiederholen", en: "Redo", zh: "重做", hi: "फिर से करें", es: "Rehacer", ar: "إعادة", ru: "Повторить" })}
-              on={canRedo}
-              onClick={forward}
-            />
-          </span>
         </div>
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
@@ -1273,21 +1193,6 @@ export function ChartEditor({
         />
       )}
     </div>
-  );
-}
-
-/**
- * ↶ or ↷ with its word. With nothing to undo it is hidden but keeps its place, so the other doesn't jump (a button that
- * can do nothing is never shown greyed).
- */
-function UndoButton({ sign, label, on, onClick }: { sign: string; label: string; on: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className={`rw-history-button${on ? "" : " off"}`} tabIndex={on ? 0 : -1} aria-hidden={!on} title={label} onClick={onClick}>
-      <span className="rw-history-sign" aria-hidden>
-        {sign}
-      </span>
-      <span className="rw-history-name">{label}</span>
-    </button>
   );
 }
 

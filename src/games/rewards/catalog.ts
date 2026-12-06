@@ -485,6 +485,12 @@ export const THEMES: Theme[] = [
 ];
 
 /**
+ * The colours every new chart starts with, whatever its kind (user requests, 4 and 6 December 2026: „nicht jeder Typ
+ * hat andere Defaults von Stil“): ☀️ Sonne, warm, neither a boy's nor a girl's colour, the app's own yellow.
+ */
+export const DEFAULT_THEME = "sonne";
+
+/**
  * A scheme's colours as the CSS variables of a sheet (`--rw-paper`, `--rw-main`, `--rw-ink`, the reward's
  * `--rw-prize`, `--rw-ribbon`, `--rw-motif`, `--rw-prize-ink`, the parts' `--rw-tint-*` and the weekend's), set inline on
  * the sheet or page, so they win over the defaults in rewards.css – never on a grey print, whose `.rw-grey` sets greys.
@@ -517,15 +523,22 @@ export const motifClass = (theme: Theme, grey: boolean): string => (grey ? "" : 
 export type SheetFrame = "line" | "double" | "dashed" | "dots" | "wide" | "taped" | "none";
 
 /**
- * The frame a new chart starts with (user request, 4 December 2026, decided by looking at every frame in the print
- * view): the wide one in the chart's colour – its cards read as cards from across the room and on a fridge, a frame
- * round a picture card forgives a crooked cut, and the sheet looks finished as printed charts for children do. A chart
- * without a frame of its own keeps the plain line, so charts made before stay as they were.
+ * The frame a new chart starts with, whatever its kind (user request, 6 December 2026: „default Rahmen … ist
+ * Aufgeklebt“, after „Breit in Farbe“ from 4 December): white cards held by tape, set a little askew, so the chart looks
+ * made by hand. A chart without a frame of its own keeps the plain line, so charts made before stay as they were.
  */
-export const DEFAULT_SHEET_FRAME: SheetFrame = "wide";
+export const DEFAULT_SHEET_FRAME: SheetFrame = "taped";
 
-/** The frames in the order „Stil“ offers them; the first is what a chart without one has (see `DEFAULT_SHEET_FRAME`). */
+/**
+ * The frames in the order „Stil“ offers them (user request, 6 December 2026): the default first, then „Ohne Rahmen“,
+ * then „Linie“ – what a chart without a frame of its own has, saved as none –, then the rest.
+ */
 export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
+  {
+    id: "taped",
+    label: { en: "Taped on", de: "Aufgeklebt", zh: "贴上去的", hi: "चिपकाए हुए", es: "Pegadas", ar: "ملصقة", ru: "Наклеенные" },
+  },
+  { id: "none", label: { en: "No frame", de: "Ohne Rahmen", zh: "无边框", hi: "बिना फ़्रेम", es: "Sin marco", ar: "بلا إطار", ru: "Без рамки" } },
   { id: "line", label: { en: "Line", de: "Linie", zh: "细线", hi: "रेखा", es: "Línea", ar: "خط", ru: "Линия" } },
   { id: "double", label: { en: "Double", de: "Doppelt", zh: "双线", hi: "दोहरी", es: "Doble", ar: "مزدوج", ru: "Двойная" } },
   { id: "dashed", label: { en: "Dashed", de: "Gestrichelt", zh: "虚线", hi: "डैश वाली", es: "Discontinua", ar: "متقطّع", ru: "Пунктир" } },
@@ -534,19 +547,14 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
     id: "wide",
     label: { en: "Wide, in colour", de: "Breit in Farbe", zh: "宽彩色边", hi: "चौड़ी रंगीन", es: "Ancho de color", ar: "عريض ملوّن", ru: "Широкая цветная" },
   },
-  {
-    id: "taped",
-    label: { en: "Taped on", de: "Aufgeklebt", zh: "贴上去的", hi: "चिपकाए हुए", es: "Pegadas", ar: "ملصقة", ru: "Наклеенные" },
-  },
-  { id: "none", label: { en: "No frame", de: "Ohne Rahmen", zh: "无边框", hi: "बिना फ़्रेम", es: "Sin marco", ar: "بلا إطار", ru: "Без рамки" } },
 ];
 
 /**
  * The sheet's painted ground, the third choice of „Stil“ (user request, 2 December 2026: „mit mehr Liebe“, so a chart
  * is more than its cards): a picture-book border of motifs round the sheet's edges, the middle light where the cards
- * lie (`SheetGround.tsx`, pictures `bilder/grund-<id>.webp` and `-hoch`). Missing: `"none"`. `"sunny"` is the sky with
- * the sun along the sheet's top (`streifen-sonne`), which every colour print once had over any ground and is a ground
- * of its own since 5 December 2026 (user feedback: whatever ground was chosen, the sky stood over its top).
+ * lie (`SheetGround.tsx`, pictures `bilder/grund-<id>.webp` and `-hoch`). Missing: `"none"`. `"sunny"`, the sky with the
+ * sun, once a strip along every colour print's top and then along the top of its own ground (5 December 2026), is
+ * painted round the whole sheet like the others since 6 December 2026 (user feedback: it covered only the top).
  */
 export type SheetGround = "none" | "sunny" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | DrawnGround;
 
@@ -555,6 +563,13 @@ export type SheetGround = "none" | "sunny" | "meadow" | "sea" | "sky" | "forest"
  * moved into „Hintergrund“ (user request, 3 December 2026), so they lie on screen, A4 and poster alike.
  */
 export type DrawnGround = "vines" | "pennants" | "clouds" | "easter" | "birthday" | "autumn" | "advent";
+
+/**
+ * The ground a new chart starts with, whatever its kind (user request, 6 December 2026: „default Hintergrund ist
+ * Blumenwiese“, after „Schlicht“ from 4 December). A chart without one keeps „Schlicht“, so charts made before stay as
+ * they were; where its pictures aren't made yet (the built site) the sheet stays plain.
+ */
+export const DEFAULT_SHEET_GROUND: SheetGround = "meadow";
 
 /** The grounds in the order „Stil“ offers them, each with its emoji (the dev server's stand-in until its picture is made). */
 export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirst; drawn?: true }[] = [
@@ -711,7 +726,6 @@ export interface Template {
   goal: number;
   reward: string | null;
   mark: string;
-  theme: string;
   title?: Localized;
   /** Times of day of a task (Zähne-Woche brushes morning and evening); without: once a day, the board's default. */
   slots?: Record<string, Slot[]>;
@@ -731,7 +745,6 @@ export const TEMPLATES: Template[] = [
     goal: 10,
     reward: "buch",
     mark: "stern",
-    theme: "meer",
     hint: {
       de: "Morgens und abends ein Stern – nach „Zähne putzen“ kommt er von selbst",
       en: "A star morning and evening – after “Brushing Teeth” it comes by itself",
@@ -753,7 +766,6 @@ export const TEMPLATES: Template[] = [
     goal: 3,
     reward: null,
     mark: "sonne",
-    theme: "sonne",
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     hint: {
       de: "Morgens anziehen, abends baden, Zähne putzen bei beidem – auf einer Seite",
@@ -774,7 +786,6 @@ export const TEMPLATES: Template[] = [
     goal: 5,
     reward: "seifenblasen",
     mark: "stern",
-    theme: "wiese",
     hint: {
       de: "Ein Stern an jedem Tag mit Töpfchen",
       en: "A star for every day with the potty",
@@ -802,7 +813,6 @@ export const TEMPLATES: Template[] = [
     goal: 15,
     reward: "zoo",
     mark: "stern",
-    theme: "sonne",
     hint: {
       de: "Zähne morgens und abends, Anziehen, Aufräumen",
       en: "Teeth morning and evening, getting dressed, tidying up",
@@ -822,7 +832,6 @@ export const TEMPLATES: Template[] = [
     goal: 40,
     reward: "zoo",
     mark: "stern",
-    theme: "meer",
     hint: {
       de: "Ein ganzer Monat Zähneputzen, morgens und abends",
       en: "A whole month of brushing, morning and evening",
@@ -850,7 +859,6 @@ export const TEMPLATES: Template[] = [
     goal: 30,
     reward: "schwimmen",
     mark: "herz",
-    theme: "beere",
     hint: {
       de: "Töpfchen und eigenes Bett, für größere Ziele",
       en: "Potty and own bed, for bigger goals",
@@ -878,7 +886,6 @@ export const TEMPLATES: Template[] = [
     goal: 5,
     reward: "spielplatz",
     mark: "stern",
-    theme: "sonne",
     hint: {
       de: "Kurz und bald: für die Kleinsten",
       en: "Short and soon: for the littlest",
@@ -906,7 +913,6 @@ export const TEMPLATES: Template[] = [
     goal: 7,
     reward: "backen",
     mark: "herz",
-    theme: "nacht",
     hint: {
       de: "Jede Nacht im eigenen Bett ein Herz",
       en: "A heart for every night in own bed",
@@ -1206,7 +1212,6 @@ export interface PlanTemplate {
   parts?: PlanTemplatePart[];
   /** The time of day a linked step belongs to: a morning routine's brushing is the morning one. */
   slots?: Record<string, Slot>;
-  theme: string;
   title?: Localized;
   /** One line for grown-ups under its picture. */
   hint: Localized;
@@ -1230,7 +1235,6 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     label: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     view: "day",
     parts: MY_DAY,
-    theme: "sonne",
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     hint: {
       de: "Mein Morgen, mein Mittag und mein Abend auf einer Seite",
@@ -1263,7 +1267,6 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
       { slot: "morning", steps: ["anziehen", "zaehne", "wiegehts", "mutmachen"] },
       { slot: "evening", steps: ["erzaehlen", "zaehne", "wiegehts", "gutenacht"] },
     ],
-    theme: "meer",
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     hint: {
       de: "Mit Mutmach-Sätzen, „Wie geht's dir?“, Erzählen nach der Kita und Gute-Nacht-Sätzen – die Worte stehen auf der Karte",
@@ -1281,7 +1284,6 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     label: { de: "Erst – Dann", en: "First – Then", zh: "先 – 然后", hi: "पहले – फिर", es: "Primero – Después", ar: "أولًا – ثم", ru: "Сначала – потом" },
     view: "first-then",
     days: ["schuhe", "spielplatz", "zaehne", "vorlesen", "anziehen", "draussen", "aufraeumen", "spielen"],
-    theme: "wiese",
     title: { de: "Erst – Dann", en: "First – Then", zh: "先 – 然后", hi: "पहले – फिर", es: "Primero – Después", ar: "أولًا – ثم", ru: "Сначала – потом" },
     hint: {
       de: "Vier Paare auf einer Seite: erst das eine, dann das Schöne",
@@ -1307,7 +1309,6 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
       ["einkaufen", "ausflug"],
       ["oma", "spielplatz"],
     ],
-    theme: "beere",
     title: { de: "Meine Woche", en: "My week", zh: "我的一周", hi: "मेरा हफ़्ता", es: "Mi semana", ar: "أسبوعي", ru: "Моя неделя" },
     hint: {
       de: "Was ist wann? Kita, Oma, Schwimmen – und noch wie oft schlafen",
@@ -1333,7 +1334,6 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     },
     view: "countdown",
     days: ["geburtstag"],
-    theme: "nacht",
     title: {
       de: "Wie oft noch schlafen?",
       en: "How many more sleeps?",
