@@ -175,12 +175,15 @@ two small sheets without and with numbers, `NumbersPic`, since 5 December 2026).
 request, 6 December 2026: „wie ein Wizard“): what to make, the five kinds as the cards of „Drucken
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
-three) – which view, with them (`SpanPic`, each span's `hint`); Sammeln and Erst – Dann go straight to the
-editor. **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
+three) – which view, with them (`SpanPic`, each span's `hint`), and right under the views, in the same step, the
+view's **„Darstellung“** where it has several (`viewLooks`: a counting week „Eine Karte je Zeile“ or „Bild über jedem
+Kreis“, a month Kalender, Tabelle or Wochen; user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2
+‚Ansicht‘ wandern“) – then the way on is the arrow on the picked look, not on the view; Sammeln and Erst – Dann go
+straight to the editor. **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
 Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips. The cards are
 low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
 them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the wizard's step „Bearbeiten“ no longer offers them** (user request, 6 December 2026): no tabs of the
-kinds and no Zeitraum in its box (`showKinds`, `showSpans` in `ChartEditor`, false while `making`) – only the chart's
+kinds, no Zeitraum and no Darstellung in its box (`showKinds`, `showSpans`, `looks` in `ChartEditor`, empty while `making`) – only the chart's
 other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
 „Bearbeiten“ both stay in the chart's box. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
@@ -459,7 +462,7 @@ in the same step, where the sheet is printed: at home on A4 or the photo poster 
 each beside a door to show its size (`WhereRow`, rendered by the panels as their step `"where"`, `DoorScale`; user
 request, 6 December 2026: „direkt bei Drucken gefragt, ob man zu Hause drucken will oder mit einem Fotoservice“), and
 that answer goes on –, **way** – „Fest oder austauschbar?“, „Alles fest auf
-einem Bild“ marked „Empfohlen“ (`OptionCard`'s `badge`; a Countdown has no way step, `printsCards` never), **medium** –
+einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown has no way step, `printsCards` never), **medium** –
 „Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
 where it applies (`FinishStep`: on a fixed sheet acrylic or not, each with what speaks for and against it and a link to
 frames, `AcrylicNote` then in the print step; on a Jetzt – Dann without a Zähler the arrow, the „Jetzt“ field,
@@ -633,7 +636,13 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   printing says that grown-ups choose where they print, the site prescribing none (`rewards.test.ts`).
 - **A choice of the print wizard shows what it makes** (user request, 3 December 2026): a card with a small drawing of
   the result, its name, and in a few words what speaks for and against it (`OptionCard`, ✓ and – at the start of each
-  line), the recommended one marked „Empfohlen“ – never a bare toggle or a paragraph of notes. Every such card has a
+  line) – never a bare toggle or a paragraph of notes.
+- **Every question of the wizards marks its default answer „Empfohlen“** (`OptionCard recommended`, user request, 6
+  December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“): the answer a new
+  chart starts with – the kind of „Mein Tag“ (a Belohnungstafel), the view a new chart of that kind starts in, a view's
+  first look –, the same whatever was picked before, and in the print's questions the first card, which is always the
+  default (no acrylic, so „Ohne Rahmen“ stands before „Im Acrylrahmen“; the arrow, A4 at home, Drucken). A new question
+  marks one too, its default first where nothing else decides it (`rewards.test.ts` fails on a row without). Every such card has a
   big round radio, filled yellow with an ink dot when picked, and the picked card a thick edge on warm paper (user
   request, 6 December 2026: „was aktiv ausgewählt wurde soll deutlicher sein … ein großer Radio-Button, kindgerecht“). The print itself shows
   only in the last step.
@@ -813,9 +822,10 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   right of the grid, headed „Kreise“, with ▲▼, a ＋ for a row above or below, and the row's time of day where the week has parts (`RowTools`). A tap on a circle while
   the chart is made opens nothing; the card's picture swaps it, its 🗑️ takes the row.
 - **The layout is chosen, never changed by what is tapped** (user feedback, November 2026: picking a card turned the
-  week into a picture per day): the band's „Darstellung“ chooses it – a week „Eine Karte je Zeile“ (default) or „Bild
-  über jedem Kreis“ (`Plan.weekLook`), a month Kalender, Tabelle or Wochen (`Board.look`). A new look goes there too,
-  with its small picture (`LookPic`).
+  week into a picture per day): „Darstellung“ chooses it – a week „Eine Karte je Zeile“ (default) or „Bild
+  über jedem Kreis“ (`Plan.weekLook`), a month Kalender, Tabelle or Wochen (`Board.look`) –, for a new chart in the
+  wizard's step „Ansicht“ under its view, for a chart made in the band under „Bearbeiten“ (`viewLooks`, `withLook`). A
+  new look joins `viewLooks`, with its small picture (`LookPic`), its default first.
 - **A month shows its tasks in its fields, not above them** (user feedback, November 2026: tasks over the days and only
   circles per day was unusual): each field carries its task's picture, plainly visible (`.rw-mark.pale` stays bright in
   a month), in the day's order and tints. The tasks are named once – on the sheet's own fields or row heads.

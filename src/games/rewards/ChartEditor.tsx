@@ -387,6 +387,61 @@ const MONTH_LOOK_NAMES: Record<MonthLook, Localized> = {
   blocks: { de: "Wochen", en: "Weeks", zh: "按周", hi: "हफ़्ते", es: "Semanas", ar: "أسابيع", ru: "Недели" },
 };
 
+/** The names of a counting week's looks. */
+const WEEK_LOOK_NAMES: Record<WeekLook, Localized> = {
+  compact: {
+    de: "Eine Karte je Zeile",
+    en: "One card per row",
+    zh: "每行一张卡片",
+    hi: "हर पंक्ति में एक कार्ड",
+    es: "Una tarjeta por fila",
+    ar: "بطاقة واحدة في كل صف",
+    ru: "По одной карточке в строке",
+  },
+  pictures: {
+    de: "Bild über jedem Kreis",
+    en: "Picture above each circle",
+    zh: "每个圆圈上方有图片",
+    hi: "हर गोले के ऊपर तस्वीर",
+    es: "Imagen sobre cada círculo",
+    ar: "صورة فوق كل دائرة",
+    ru: "Картинка над каждым кружком",
+  },
+};
+
+/** The counting week's looks, the default first. */
+const WEEK_LOOKS: WeekLook[] = ["compact", "pictures"];
+
+/** „Darstellung“: how a view is laid out on its sheet. */
+export const DISPLAY: Localized = { de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" };
+
+/** A look a view can be laid out in: a counting week's or a month board's. */
+export type ViewLook = WeekLook | MonthLook;
+
+/**
+ * The looks the draft's view can be laid out in, the default first (a counting week: a card a row or a picture over
+ * every circle; a month board: calendar, table or weeks), none where it has only one. The wizard asks it in its step
+ * „Ansicht“ (user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2 ‚Ansicht‘ wandern“), the editor
+ * under „Bearbeiten“ in the chart's box.
+ */
+export function viewLooks(draft: Draft): { id: ViewLook; label: Localized }[] {
+  if (draft.type === "board") return draft.board.kind === "month" ? MONTH_LOOKS.map((id) => ({ id, label: MONTH_LOOK_NAMES[id] })) : [];
+  return draft.plan.view === "week" && counting(draft.plan) ? WEEK_LOOKS.map((id) => ({ id, label: WEEK_LOOK_NAMES[id] })) : [];
+}
+
+/** The look the draft's view is laid out in now (its default where none was chosen). */
+export const lookOf = (draft: Draft): ViewLook => (draft.type === "board" ? (draft.board.look ?? MONTH_LOOKS[0]) : (draft.plan.weekLook ?? WEEK_LOOKS[0]));
+
+/** The draft laid out in another look; the default is stored as none, as before. */
+export function withLook(draft: Draft, look: ViewLook): Draft {
+  if (draft.type === "board") {
+    const own = (MONTH_LOOKS as ViewLook[]).includes(look) ? (look as MonthLook) : undefined;
+    return own ? { type: "board", board: { ...draft.board, look: own === MONTH_LOOKS[0] ? undefined : own } } : draft;
+  }
+  const own = (WEEK_LOOKS as ViewLook[]).includes(look) ? (look as WeekLook) : undefined;
+  return own ? { type: "plan", plan: { ...draft.plan, weekLook: own === WEEK_LOOKS[0] ? undefined : own } } : draft;
+}
+
 /** „Zeitraum“: what time the chart covers. */
 const SPAN: Localized = { de: "Zeitraum", en: "Time span", zh: "时间范围", hi: "समय-अवधि", es: "Periodo", ar: "المدة", ru: "Период" };
 const KIND_OF_CHART: Localized = {
@@ -768,12 +823,14 @@ export function ChartEditor({
   };
 
   const plan = draft.type === "plan" ? draft.plan : undefined;
-  const counts = plan ? counting(plan) : true;
   const theme = THEMES.find((own) => own.id === chartOf(draft).theme) ?? THEMES[0];
   // A Countdown on a week or a month begins on a day chosen (user request, 6 December 2026), by default today.
   const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
   // Only what the chart has: without any option the band is left out.
-  const hasOptions = (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!waits;
+  // A new chart's „Darstellung“ is asked in the wizard's step „Ansicht“, with its view (user request, 6 December 2026):
+  // the wizard's step „Bearbeiten“ no longer offers it, while „Bearbeiten“ on a chart made keeps it in the chart's box.
+  const looks = making ? [] : viewLooks(draft);
+  const hasOptions = (draft.type === "board" && draft.board.kind === "month") || looks.length > 0 || !!waits;
   // In the wizard the kind and the Zeitraum were its own first steps, answered already: the step „Bearbeiten“ no longer offers them
   // (user request, 6 December 2026) – the stepper's „Art“ and „Ansicht“ lead back to them. Under „Bearbeiten“ they stay.
   const showKinds = !making && !!onKind;
@@ -843,119 +900,61 @@ export function ChartEditor({
                   <div className="rw-options">
                     {waits && <WaitStart plan={waits} onChange={setPlan} />}
                     {draft.type === "board" && draft.board.kind === "month" && (
-                      <>
-                        <span className="rw-opt-group">
-                          <span className="rw-opt-name">
-                            {t({
-                              de: "Monat als",
-                              en: "Month as",
-                              zh: "月份显示为",
-                              hi: "महीना इस रूप में",
-                              es: "Mes como",
-                              ar: "الشهر على شكل",
-                              ru: "Месяц как",
-                            })}
-                          </span>
-                          <Segments<MonthSpan>
-                            label={t({
-                              de: "Zeitraum des Monats",
-                              en: "Span of the month",
-                              zh: "月份的范围",
-                              hi: "महीने की अवधि",
-                              es: "Periodo del mes",
-                              ar: "مدة الشهر",
-                              ru: "Период месяца",
-                            })}
-                            selected={draft.board.span ?? "weeks"}
-                            items={[
-                              {
-                                id: "weeks",
-                                label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
-                                pic: <LookPic id="weeks" />,
-                              },
-                              {
-                                id: "month",
-                                label: t({
-                                  de: "Kalendermonat",
-                                  en: "Calendar month",
-                                  zh: "日历月",
-                                  hi: "कैलेंडर का महीना",
-                                  es: "Mes del calendario",
-                                  ar: "شهر تقويمي",
-                                  ru: "Календарный месяц",
-                                }),
-                                pic: <LookPic id="month" />,
-                              },
-                            ]}
-                            onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
-                          />
-                        </span>
-                        <span className="rw-opt-group">
-                          <span className="rw-opt-name">
-                            {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
-                          </span>
-                          <Segments<MonthLook>
-                            label={t({
-                              de: "Darstellung des Monats",
-                              en: "Display of the month",
-                              zh: "月份的显示方式",
-                              hi: "महीने की दिखावट",
-                              es: "Presentación del mes",
-                              ar: "عرض الشهر",
-                              ru: "Вид месяца",
-                            })}
-                            selected={draft.board.look ?? "calendar"}
-                            items={MONTH_LOOKS.map((id) => ({ id, label: t(MONTH_LOOK_NAMES[id]), pic: <LookPic id={id} /> }))}
-                            onPick={(look) => setBoard({ ...draft.board, look: look === "calendar" ? undefined : look })}
-                          />
-                        </span>
-                      </>
-                    )}
-                    {plan?.view === "week" && counts && (
                       <span className="rw-opt-group">
                         <span className="rw-opt-name">
-                          {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
-                        </span>
-                        <Segments<WeekLook>
-                          label={t({
-                            de: "Darstellung der Woche",
-                            en: "Display of the week",
-                            zh: "周的显示方式",
-                            hi: "हफ़्ते की दिखावट",
-                            es: "Presentación de la semana",
-                            ar: "عرض الأسبوع",
-                            ru: "Вид недели",
+                          {t({
+                            de: "Monat als",
+                            en: "Month as",
+                            zh: "月份显示为",
+                            hi: "महीना इस रूप में",
+                            es: "Mes como",
+                            ar: "الشهر على شكل",
+                            ru: "Месяц как",
                           })}
-                          selected={plan.weekLook ?? "compact"}
+                        </span>
+                        <Segments<MonthSpan>
+                          label={t({
+                            de: "Zeitraum des Monats",
+                            en: "Span of the month",
+                            zh: "月份的范围",
+                            hi: "महीने की अवधि",
+                            es: "Periodo del mes",
+                            ar: "مدة الشهر",
+                            ru: "Период месяца",
+                          })}
+                          selected={draft.board.span ?? "weeks"}
                           items={[
                             {
-                              id: "compact",
-                              label: t({
-                                de: "Eine Karte je Zeile",
-                                en: "One card per row",
-                                zh: "每行一张卡片",
-                                hi: "हर पंक्ति में एक कार्ड",
-                                es: "Una tarjeta por fila",
-                                ar: "بطاقة واحدة في كل صف",
-                                ru: "По одной карточке в строке",
-                              }),
-                              pic: <LookPic id="compact" />,
+                              id: "weeks",
+                              label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
+                              pic: <LookPic id="weeks" />,
                             },
                             {
-                              id: "pictures",
+                              id: "month",
                               label: t({
-                                de: "Bild über jedem Kreis",
-                                en: "Picture above each circle",
-                                zh: "每个圆圈上方有图片",
-                                hi: "हर गोले के ऊपर तस्वीर",
-                                es: "Imagen sobre cada círculo",
-                                ar: "صورة فوق كل دائرة",
-                                ru: "Картинка над каждым кружком",
+                                de: "Kalendermonat",
+                                en: "Calendar month",
+                                zh: "日历月",
+                                hi: "कैलेंडर का महीना",
+                                es: "Mes del calendario",
+                                ar: "شهر تقويمي",
+                                ru: "Календарный месяц",
                               }),
-                              pic: <LookPic id="pictures" />,
+                              pic: <LookPic id="month" />,
                             },
                           ]}
-                          onPick={(look) => setPlan({ ...plan, weekLook: look === "compact" ? undefined : look })}
+                          onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
+                        />
+                      </span>
+                    )}
+                    {looks.length > 0 && (
+                      <span className="rw-opt-group">
+                        <span className="rw-opt-name">{t(DISPLAY)}</span>
+                        <Segments<ViewLook>
+                          label={t(DISPLAY)}
+                          selected={lookOf(draft)}
+                          items={looks.map((look) => ({ id: look.id, label: t(look.label), pic: <LookPic id={look.id} /> }))}
+                          onPick={(look) => onChange(withLook(draft, look))}
                         />
                       </span>
                     )}
@@ -1601,7 +1600,7 @@ type LookPicId = MonthSpan | MonthLook | WeekLook;
  * four rows of weeks without numbers, a month's calendar with its 1, a calendar of rings, a table, four week blocks,
  * a week of cards with rings beside them, or a picture over every ring.
  */
-function LookPic({ id }: { id: LookPicId }) {
+export function LookPic({ id }: { id: LookPicId }) {
   const ring = (x: number, y: number, r: number, key?: string | number) => <circle key={key} cx={x} cy={y} r={r} />;
   const box = (x: number, y: number, w: number, h: number, key?: string | number) => <rect key={key} x={x} y={y} width={w} height={h} rx={1} />;
   return (

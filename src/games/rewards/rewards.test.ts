@@ -1131,7 +1131,8 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(wizard).toContain('...(spans.length > 0 ? (["span"] as const) : [])');
     // The preview is the print view's sheet, of the very chart the answer makes.
     expect(wizard).toContain('const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;');
-    expect(wizard).toContain('const shown = stage === "span" && span ? draftWithSpan(span, draft, language) : ofChosenKind;');
+    expect(wizard).toContain('const inSpan = stage === "span" && span ? draftWithSpan(span, draft, language) : ofChosenKind;');
+    expect(wizard).toContain("const shown = look ? withLook(inSpan, look) : inSpan;");
     expect(wizard).toContain("look={PLAN_PROOF}");
     expect(wizard).toContain("look={BOARD_PROOF}");
     // No magnifier: both questions' previews always stand below their cards, a tap only picks, „Weiter“ goes on.
@@ -1267,7 +1268,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
 
   test("print or on screen, then fixed (recommended) or swappable: a tap goes on by itself, the preview comes last", () => {
     const steps = read("PrintSteps.tsx");
-    expect(steps).toContain("badge={t(RECOMMENDED)}");
+    expect(steps.slice(steps.indexOf("export function WayStep"), steps.indexOf("export function FinishStep"))).toContain("recommended");
     expect(steps).toMatch(/de: "Empfohlen"/);
     // Where to print is the grown-up's own choice, said right at the first question about printing.
     expect(steps).toMatch(/Sie wählen selbst, wo Sie drucken/);
@@ -1275,6 +1276,38 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
       expect(read(file)).not.toContain("StepWithPreview");
       expect(read(file)).toContain("<FinishStep");
     }
+  });
+
+  // User request, 6 December 2026: „jede default empfohlene Option im Wizard soll markiert werden … default ist immer die
+  // erste Option bzw. am Anfang“: the answer a question starts with is marked, and where nothing decides it the first.
+  test("every question of the wizards marks its default answer as recommended", () => {
+    for (const file of ["PrintSteps.tsx", "Wizard.tsx"]) {
+      const rows = read(file).split("<OptionRow").slice(1);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        const body = row.slice(0, row.indexOf("</OptionRow>"));
+        expect(body, `${file}: ${body.slice(0, 160)}`).toMatch(/\n\s+recommended(=\{[^}]+\})?\n/);
+      }
+    }
+    const wizard = read("Wizard.tsx");
+    expect(wizard).toContain("recommended={choice.id === defaultKind}");
+    expect(wizard).toContain("recommended={s.id === defaultSpan}");
+    expect(wizard).toContain("recommended={own.id === lookOf(inSpan)}");
+    // The print's defaults stand first: no acrylic unless chosen, so „Ohne Rahmen“ comes before „Im Acrylrahmen“.
+    const steps = read("PrintSteps.tsx");
+    expect(steps.indexOf("selected={!acrylic.on}")).toBeLessThan(steps.indexOf("selected={acrylic.on}"));
+    expect(steps).not.toContain("badge=");
+  });
+
+  // User request, 6 December 2026: „Darstellung – Eine Karte je Zeile, Bild über jedem Kreis – soll zum Wizard-Schritt 2
+  // ‚Ansicht‘ wandern“.
+  test("a new chart's „Darstellung“ is asked with its view, never again in the wizard's step „Bearbeiten“", () => {
+    const wizard = read("Wizard.tsx");
+    expect(wizard).toContain("<OptionRow question={t(DISPLAY)}>");
+    expect(wizard).toContain("viewLooks(inSpan)");
+    const editor = read("ChartEditor.tsx");
+    expect(editor).toContain("const looks = making ? [] : viewLooks(draft);");
+    expect(editor.match(/de: "Eine Karte je Zeile"/g)).toHaveLength(1);
   });
 
   test("in daily use the tabs and options wait behind one fold, closed on every visit", () => {

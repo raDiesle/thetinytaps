@@ -235,6 +235,7 @@ export function OutputStep({ onOutput, where, printing: printFirst = false }: { 
       <OptionRow question={t(STEP_NAMES.output)}>
         <OptionCard
           selected={printing}
+          recommended
           onClick={() => (where ? setPrinting(true) : onOutput("print"))}
           picture={<PrinterPic />}
           title={t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" })}
@@ -331,7 +332,7 @@ export function OptionCard({
   pros = [],
   cons = [],
   note,
-  badge,
+  recommended = false,
   onNext,
 }: {
   selected: boolean;
@@ -344,8 +345,12 @@ export function OptionCard({
   cons?: string[];
   /** A plain line on what it means, where it has no pros and cons. */
   note?: string;
-  /** A small label over its top edge, as „Empfohlen“ on the choice that suits most. */
-  badge?: string;
+  /**
+   * The question's default answer, „Empfohlen“ on a small label over its top edge: every question of the wizards marks
+   * one, always its first card (user request, 6 December 2026: „jede default empfohlene Option im Wizard soll markiert
+   * werden, damit es leichter für Benutzer ist zu entscheiden“; `rewards.test.ts`).
+   */
+  recommended?: boolean;
   /** Goes on with this answer: the arrow on the picked card, or a tap on the card while it is picked. */
   onNext?: () => void;
 }) {
@@ -362,7 +367,7 @@ export function OptionCard({
           else if (screenTap()) onNext();
         }}
       >
-        {badge && <span className="rw-option-badge">{badge}</span>}
+        {recommended && <span className="rw-option-badge">{t(RECOMMENDED)}</span>}
         <span className="rw-option-head">
           <span className="rw-option-radio" aria-hidden />
           <span className="rw-option-title choice-label">{title}</span>
@@ -399,6 +404,17 @@ export function OptionCard({
     </div>
   );
 }
+
+/** „Empfohlen“: the default answer of a wizard's question, always its first card, labelled on it. */
+const RECOMMENDED: EnglishFirst = {
+  en: "Recommended",
+  de: "Empfohlen",
+  zh: "推荐",
+  hi: "सुझाया गया",
+  es: "Recomendado",
+  ar: "مُوصى به",
+  ru: "Рекомендуем",
+};
 
 /** „Weiter“, the picked card's arrow, in its tooltip and read out. */
 export const NEXT: EnglishFirst = { en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" };
@@ -897,17 +913,6 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
   );
 }
 
-/** „Empfohlen“: the choice that suits most families, labelled on its card. */
-const RECOMMENDED: EnglishFirst = {
-  en: "Recommended",
-  de: "Empfohlen",
-  zh: "推荐",
-  hi: "सुझाया गया",
-  es: "Recomendado",
-  ar: "مُوصى به",
-  ru: "Рекомендуем",
-};
-
 /**
  * The way step: whether the chart's cards stay printed on it or can be swapped (user request, 3 December 2026: „man
  * will eben einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). „Alles fest auf einem
@@ -934,7 +939,7 @@ export function WayStep({ way, onWay }: { way: PrintWay; onWay: (way: PrintWay) 
           selected={way === "fixed"}
           onClick={() => onWay("fixed")}
           picture={<FixedPic />}
-          badge={t(RECOMMENDED)}
+          recommended
           title={t({
             en: "All fixed in one picture",
             de: "Alles fest auf einem Bild",
@@ -1127,6 +1132,24 @@ export function FinishStep({ way, acrylic, nowWay, onNext }: { way: PrintWay; ac
             })}
           >
             <OptionCard
+              selected={!acrylic.on}
+              recommended
+              onClick={() => acrylic.onAcrylic(false)}
+              picture={<BarePic />}
+              title={t({
+                en: "Without a frame",
+                de: "Ohne Rahmen",
+                zh: "不用相框",
+                hi: "बिना फ़्रेम के",
+                es: "Sin marco",
+                ar: "بلا إطار",
+                ru: "Без рамки",
+              })}
+              pros={all(BARE_PROS)}
+              cons={all(BARE_CONS)}
+              onNext={acrylicNext}
+            />
+            <OptionCard
               selected={acrylic.on}
               onClick={() => acrylic.onAcrylic(true)}
               picture={<AcrylicPic />}
@@ -1141,23 +1164,6 @@ export function FinishStep({ way, acrylic, nowWay, onNext }: { way: PrintWay; ac
               })}
               pros={all(ACRYLIC_PROS)}
               cons={all(ACRYLIC_CONS)}
-              onNext={acrylicNext}
-            />
-            <OptionCard
-              selected={!acrylic.on}
-              onClick={() => acrylic.onAcrylic(false)}
-              picture={<BarePic />}
-              title={t({
-                en: "Without a frame",
-                de: "Ohne Rahmen",
-                zh: "不用相框",
-                hi: "बिना फ़्रेम के",
-                es: "Sin marco",
-                ar: "بلا إطار",
-                ru: "Без рамки",
-              })}
-              pros={all(BARE_PROS)}
-              cons={all(BARE_CONS)}
               onNext={acrylicNext}
             />
           </OptionRow>
@@ -1181,9 +1187,10 @@ export function FinishStep({ way, acrylic, nowWay, onNext }: { way: PrintWay; ac
           })}
         >
           {/* The „Jetzt“ field moves the cards themselves, so it is offered only with cards to swap. */}
-          {NOW_WAYS.filter((w) => !w.field || way === "cards").map((w) => (
+          {NOW_WAYS.filter((w) => !w.field || way === "cards").map((w, i) => (
             <OptionCard
               key={w.emoji}
+              recommended={i === 0}
               selected={nowWay.mark === (w.field ? "field" : "arrow")}
               onClick={() => nowWay.onMark(w.field ? "field" : "arrow")}
               picture={w.field ? <FieldPic /> : <ArrowPic />}
@@ -1255,6 +1262,7 @@ export function WhereRow({
     >
       <OptionCard
         selected={medium === "a4"}
+        recommended
         onClick={() => onMedium("a4")}
         picture={<DoorScale width={page.width} height={page.height} label={besideDoor(t(A4_SIZE))} />}
         title={t({
@@ -1313,6 +1321,7 @@ export function MediumStep({
       <OptionRow question={cardsTitle}>
         <OptionCard
           selected={cardsOn === "a4"}
+          recommended
           onClick={() => onCardsOn("a4")}
           picture={<PaperCardsPic />}
           title={t({

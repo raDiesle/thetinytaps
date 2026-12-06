@@ -583,6 +583,23 @@
   line-height: 1.25;
 }
 
+/* The view's „Darstellung“, asked under its view in the same step (user request, 6 December 2026): its question small,
+   close under the views' cards, so the preview below keeps its room; „Empfohlen“ small on the low cards. */
+.rw-wiz-question .rw-options-row + .rw-options-row {
+  margin-top: 6px;
+}
+
+.rw-wiz-question .rw-options-row > legend {
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+
+.rw-wiz-question .rw-option-badge {
+  top: -9px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+}
+
 /* All answers of a question side by side on a screen as wide as a computer's or a phone on its side: five kinds in a
    row, none to scroll to. */
 .rw-wiz-question .rw-options-cards {
