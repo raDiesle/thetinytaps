@@ -944,14 +944,28 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(page).not.toContain("onRemove=");
   });
 
-  // Two worlds on one switch (user request, 3 December 2026, replacing the three modes): „Am Bildschirm“ to use the
-  // chart, „Bearbeiten“ to make it (named so since 5 December 2026) – the editor, then one question at a time.
-  test("the page has two worlds, „Am Bildschirm“ and „Bearbeiten“, and making goes one question at a time", () => {
+  // The worlds on one switch (user request, 3 December 2026, replacing the three modes): „Am Bildschirm“ to use the
+  // chart, „Bearbeiten“ to make it (named so since 5 December 2026) – the editor, then one question at a time – and
+  // „Drucken“, the same steps from the first question about paper (6 December 2026), shown as drawn signs only, in
+  // the row of „＋ Neu“ and the tabs with ‹ Heute ›.
+  test("the page has three worlds, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, and making goes one question at a time", () => {
     const parts = readFileSync(new URL("./pageParts.tsx", import.meta.url), "utf8");
-    expect(PAGE_WORLDS.map((w) => w.id)).toEqual(["use", "make"]);
+    expect(PAGE_WORLDS.map((w) => w.id)).toEqual(["use", "make", "print"]);
     expect(PAGE_WORLDS[1].label.de).toBe("Bearbeiten");
+    expect(PAGE_WORLDS[2].label.de).toBe("Drucken");
     expect(parts).toContain('export const DESIGN: Localized = { de: "Bearbeiten"');
     expect(page).toContain("<WorldSwitch");
+    // Signs only: the switch writes no name or line beside them, both are its tooltip and label.
+    const worldSwitch = parts.slice(parts.indexOf("export function WorldSwitch"), parts.indexOf("export function Pick"));
+    expect(worldSwitch).toContain("aria-label={t(w.label)}");
+    expect(worldSwitch).not.toMatch(/>\s*\{t\(w\.(label|hint)\)\}/);
+    // „Bearbeiten“ starts at the chart's content, „Drucken“ at „print or on screen?“ with „Drucken“ picked.
+    expect(page).toContain('if (world === "make") goStep("edit");');
+    expect(page).toContain('goStep("output");\n      setPrintFirst(true);');
+    expect(page).toContain("printing={printFirst}");
+    // The worlds and the way to earlier days stand in the tabs' row, not in rows of their own.
+    const topbar = page.slice(page.indexOf('<div className="rw-topbar">'), page.indexOf("{/* The stepper with"));
+    for (const part of ["<WorldSwitch", "<DayNav", "<PeriodNav", 'className="rw-boards"']) expect(topbar).toContain(part);
     expect(page).toContain("<StepRow");
     expect(page).not.toMatch(/de: "Gestalten"/);
     for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
@@ -964,7 +978,10 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(nextStepIn(makeSteps(true, false, true), "medium")).toBe("finish");
     expect(nextStepIn(makeSteps(false, false, false), "way")).toBe("print");
     // Rückblick, Urkunde and ‹ › belong to the chart in use, never to its making.
-    expect(page).toContain("{!wizard && !step && (review || certificate) && (");
+    const tools = page.slice(page.indexOf('<div className="rw-topbar-tools">'), page.indexOf("<WorldSwitch"));
+    expect(page).toContain('{!wizard && (\n                <div className="rw-topbar-tools">');
+    expect(tools).toContain("{!step && (review || certificate) && (");
+    expect(tools.match(/\{!step && type === "(board|plan)"/g)?.length).toBe(2);
   });
 
   test("arrow, card, stickers or pen are chosen in the print wizard, drawn as what they make, and the arrow still printed to cut out", () => {
@@ -1214,7 +1231,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(read("rewards.css")).not.toMatch(/\.rw-step-row \{[^}]*position: sticky;/);
     // The wizard's „Weiter“ saves the chart and asks next: print, or use it on screen?
     expect(page).toContain('setStep("output")');
-    expect(page).toContain('<OutputStep onOutput={output} where={print("where", () => output("print"))} />');
+    expect(page).toContain('printing={printFirst} onOutput={output} where={print("where", () => output("print"))} />');
     // „＋ Neu“ stands first, left of the charts' tabs.
     expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<TabDelete"));
   });

@@ -287,15 +287,18 @@ function ScreenPic() {
  * will oder digital verwenden“). „Am Bildschirm“ goes on at once to the chart in use; „Drucken“ asks right there, under
  * it, whether the sheet is printed at home or at a photo service (`where`, the panels' `WhereRow`; user request, 6
  * December 2026: „direkt bei Drucken gefragt“), and that answer goes on to the print's steps. The card for paper says
- * from the start that the grown-up picks where it is printed: no service is set by the page.
+ * from the start that the grown-up picks where it is printed: no service is set by the page. Opened by the page's
+ * world „Drucken“ (`printing`), „Drucken“ is picked already and its question where to print stands there at once.
  */
-export function OutputStep({ onOutput, where }: { onOutput: (output: Output) => void; where?: ReactNode }) {
+export function OutputStep({ onOutput, where, printing: printFirst = false }: { onOutput: (output: Output) => void; where?: ReactNode; printing?: boolean }) {
   const t = useT();
-  const [printing, setPrinting] = useState(false);
-  // The question comes below the two cards, often under the screen's edge: brought into sight as it comes.
+  const [printing, setPrinting] = useState(printFirst && !!where);
+  // The question comes below the two cards, often under the screen's edge: brought into sight as a tap brings it.
+  // Opened with it already there (the world „Drucken“), the page stays at its top, the stepper in sight.
   const whereRef = useRef<HTMLDivElement>(null);
+  const shownAtStart = useRef(printing);
   useEffect(() => {
-    if (printing) whereRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (printing && !shownAtStart.current) whereRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [printing]);
   return (
     <section className="rw-step-body">
