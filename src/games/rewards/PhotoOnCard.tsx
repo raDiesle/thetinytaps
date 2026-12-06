@@ -10,8 +10,7 @@ import { PlusSign } from "./SheetAction";
 // „wysiwyg … direkt im editor auf der aktionskarte“, never in the window that swaps the picture). Two places lie over the
 // photo where the drawn photo has them – the sticker's round in its top right corner, the words' band at its foot – pale
 // and dashed while empty, a tap on either opens its choice there. The change is drawn into a new photo (`bakePhoto`)
-// that takes the old one's place on the chart, so every sheet, print and poster shows it as any photo; ↶ brings back
-// the one before.
+// that takes the old one's place on the chart, so every sheet, print and poster shows it as any photo.
 
 /** What the editor lends the sheet's photos while the chart is made; missing everywhere else, so nothing shows. */
 export interface PhotoCardTools {

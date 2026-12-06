@@ -172,8 +172,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   }, []);
 
   // The photos kept on this device belong to the charts and to „Meine Fotos“: an edited photo taken off a chart, of a
-  // chart deleted, or made in a wizard left without making the chart goes once nothing is being made – not before, so ↶
-  // can still bring a photo back while the chart is changed – and with it its recipe; an original stays while „Meine
+  // chart deleted, or made in a wizard left without making the chart goes once nothing is being made – not before, so a
+  // photo taken off and put on again while the chart is changed is still there – and with it its recipe; an original stays while „Meine
   // Fotos“ lists it. The first visit with „Meine Fotos“ puts the photos already on the charts into it.
   const photoKeys = [...photoKeysOf([...boards.boards, ...allPlans])].sort().join(" ");
   const making = !!wizard || !!step;
@@ -238,7 +238,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const finish = type === "board" ? way === "fixed" : !!plan && (way === "fixed" || choosesNowWay(plan));
   const steps = makeSteps(hasWay, way === "cards", finish);
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
-  // The editor shows the chart's content and its style, two steps of one editor, so ↶ ↷ reach across both.
+  // The editor shows the chart's content and its style, two steps of one editor, sharing one draft.
   const inEditor = shownStep === "edit" || shownStep === "style";
   /** The world the switch shows on: in use, the editor's two steps, or the questions about paper after them. */
   const world: PageWorld = !shownStep ? "use" : inEditor ? "make" : "print";
@@ -385,6 +385,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       more={editor || undefined}
       onKind={designKind}
       stage={shownStep === "style" ? "style" : "edit"}
+      onEdit={() => goStep("edit")}
       onNext={() => goStep(stepAfter(shownStep === "style" ? "style" : "edit"))}
     />
   ) : shownStep === "output" ? (

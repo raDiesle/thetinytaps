@@ -55,7 +55,7 @@ export function scaledSize(width: number, height: number, max = PHOTO_MAX_SIDE):
 /** What a photo's key looks like: `foto-` and random letters and digits, nothing taken from the picture or the child. */
 export const PHOTO_KEY = /^foto-[a-z0-9]+-[a-z0-9]+$/;
 
-/** A new key for a photo just chosen: each upload its own, so ↶ after a replaced photo brings the old one back. */
+/** A new key for a photo just chosen: each upload its own, never one another chart still shows. */
 export const newPhotoKey = (): string => `foto-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10) || "0"}`;
 
 /** A chart as far as its photos go: the child's, and the own photos of a board's tasks or a plan's cards (T-13). */

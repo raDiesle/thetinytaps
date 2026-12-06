@@ -4,6 +4,8 @@ import { dayKey, weekOf } from "@/lib/days";
 import {
   type BoardKind,
   DEFAULT_SHEET_FRAME,
+  DEFAULT_SHEET_GROUND,
+  DEFAULT_THEME,
   type LinkedGame,
   REWARD_BY_ID,
   type DayNames,
@@ -191,7 +193,7 @@ export const withBoardDayParts = (board: Board, parts: DayParts): Board => ({ ..
 /**
  * The board with one time of day taken away (its sign's window, user request, 6 December 2026): every task loses its
  * field at that time, and a task that was only at that time goes with it (user decision, 6 December 2026: what is
- * removed is gone, ↶ brings it back).
+ * removed is gone).
  */
 export const withoutBoardPart = (board: Board, part: Slot): Board => ({
   ...board,
@@ -268,8 +270,10 @@ function madeFromTemplate(template: Template, language: TargetLanguageId): Board
     goal: template.goal,
     reward: template.reward ? rewardFromCatalog(template.reward) : null,
     mark: template.mark,
-    theme: template.theme,
+    // Every new chart starts in the one default „Stil“, whatever its kind (user request, 6 December 2026).
+    theme: DEFAULT_THEME,
     frame: DEFAULT_SHEET_FRAME,
+    ground: DEFAULT_SHEET_GROUND,
   };
 }
 

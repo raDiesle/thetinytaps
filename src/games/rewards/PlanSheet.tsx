@@ -721,7 +721,7 @@ export const TIMES_OF_DAY: EnglishFirst = {
 
 /**
  * 🗑️ on a part: its name under the mouse, read out; `{name}` is the part („Mittags“). A plain name, never a question: a
- * tap removes at once, ↶ brings it back (user feedback, 6 December 2026: no confirmation).
+ * tap removes at once (user feedback, 6 December 2026: no confirmation).
  */
 export const REMOVE_PART: EnglishFirst = {
   en: "Remove “{name}” with its cards",

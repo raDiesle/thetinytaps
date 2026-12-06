@@ -483,8 +483,8 @@ export const FEST_LINE_QUEUE: QueuedPicture[] = [lineArt(FEST_PROMPT)]
   // A made picture leaves the queue by itself.
   .filter((p) => !picture(p.id));
 
-/** A ground painted by Gemini: not „Schlicht“, not the sunny sky (the strip `streifen-sonne`), and not one of the motifs drawn in code (`drawnGround.tsx`). */
-type PaintedGround = Exclude<SheetGround, "none" | "sunny" | DrawnGround>;
+/** A ground painted by Gemini: not „Schlicht“, and not one of the motifs drawn in code (`drawnGround.tsx`). */
+type PaintedGround = Exclude<SheetGround, "none" | DrawnGround>;
 
 /**
  * What each painted ground of a sheet shows round its edges („Stil“ → „Hintergrund“, `SHEET_GROUNDS`; user request,
@@ -492,6 +492,8 @@ type PaintedGround = Exclude<SheetGround, "none" | "sunny" | DrawnGround>;
  * figure: no people, no fox or bear standing by.
  */
 const SHEET_GROUND_MOTIFS: Record<PaintedGround, string> = {
+  sunny:
+    "a sunny sky: a big friendly round sun with soft rays in one top corner, a light blue sky softly fading in along the top edge, small white clouds along the top and down both sides, a few small birds and a soft rainbow arc low in one bottom corner, light green grass tufts along the bottom edge",
   meadow:
     "a flowering meadow: soft grass with daisies, tulips, dandelions and clover along the bottom edge, a few flowers climbing up the sides, small butterflies and a ladybird near the top corners",
   sea: "a gentle seaside: soft waves along the bottom edge with shells, a starfish and pebbles in the sand, a small sailing boat at one side, a few seagulls and little clouds along the top",
@@ -514,7 +516,7 @@ const SHEET_GROUND_SHAPES = [
  * The painted grounds of a chart's sheet, one per motif in both shapes (user request, 2 December 2026). „Stil“ offers a
  * ground only once both shapes are made (`groundsOffered`); until then the dev server shows its emoji in the corners.
  */
-export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground) => ground.id !== "none" && ground.id !== "sunny" && !ground.drawn)
+export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground) => ground.id !== "none" && !ground.drawn)
   .flatMap((ground) =>
     SHEET_GROUND_SHAPES.map((shape) => ({
       id: `grund-${ground.id}${shape.suffix}`,
@@ -529,7 +531,8 @@ export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground)
           ? ""
           : `Also cut its small picture for the „Stil“ button: \`sharp(file).resize(180, 120).webp({ quality: 80 })\` into ${DIR}/grund-${ground.id}-klein.webp. Where the search texts of /tagesplan/ and /belohnungstafel/ (seo.ts and every seo.<lang>.ts) don't name the painted backgrounds yet, add one sentence on them in all seven languages, naming only the grounds now made. `
       }Look at it on /tagesplan/ and /belohnungstafel/ under „Bearbeiten“ → Stil → Hintergrund „${ground.label.de}“ (${shape.where}, at 1400×900 and 844×390), then under „Drucken“ in the A4 preview (colour and grey) and on a Fotoposter: the cards must lie on the calm middle, the motifs only round them.`,
-      date: "2026-12-02",
+      // The sunny sky was a strip along the top until 6 December 2026 (user feedback: it covered only the top).
+      date: ground.id === "sunny" ? "2026-12-06" : "2026-12-02",
     })),
   )
   .filter((p) => !picture(p.id));

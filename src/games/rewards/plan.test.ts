@@ -6,7 +6,7 @@ import { finishRoutineStep, routineReturn, takeFinishedStep, waitForStep } from 
 import { addStar, cellKey, type LinkedDays, NO_LINKED, type StarLog } from "./board";
 import { REWARDS_PICTURE_PROMPTS } from "./bilder/prompts";
 import { ALL_PARTS, nearestPart, withoutPart, withPart } from "./daySigns";
-import { ACTIVITIES, NIGHT_LOOKS, nightLookOf, PLAN_TEMPLATES, PLAN_VIEWS, STEP_BY_ID, TASKS, THEME_BY_ID } from "./catalog";
+import { ACTIVITIES, NIGHT_LOOKS, nightLookOf, PLAN_TEMPLATES, PLAN_VIEWS, STEP_BY_ID, TASKS } from "./catalog";
 import {
   bigDayCome,
   bigDayStep,
@@ -103,7 +103,6 @@ describe("plan catalogue", () => {
       }
       for (const part of tpl.parts ?? []) expect(new Set(part.steps).size, `${tpl.id}: a step twice in ${part.slot}`).toBe(part.steps.length);
       for (const id of Object.keys(tpl.slots ?? {})) expect(STEP_BY_ID.get(id)?.linked, `${tpl.id}: ${id} has a time but no game`).toBeDefined();
-      expect(THEME_BY_ID.has(tpl.theme), tpl.theme).toBe(true);
     }
   });
 

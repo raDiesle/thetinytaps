@@ -38,7 +38,7 @@ under them the Zeitraum with the other options of that chart, which belong toget
 sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
 Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
 itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): the tab
-to the other view on the left and ↶ ↷ on the right, then the sheet lying in its folder. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
+„Modus:“ with its two tabs on the left and „Fertig“ or „Weiter“ beside them, then the sheet lying in its folder. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain; 4 December 2026: Sammeln and Erst – Dann are kinds of their
 own, no longer Zeiträume) is a row of five paper tabs in one line (`.rw-chart-kind`, picture over name), each a small
@@ -63,7 +63,7 @@ midday and evening (`Plan.dayParts` as a list of `Slot`s, `DayParts` in `daySign
 before, `partsFromCount`; a board's from its tasks' slots, `boardDayParts`), **all three on a new chart**
 (`defaultDraft`, `ALL_PARTS`), and changed right on the sheet, WYSIWYG: on a day's line 🗑️ beside its sign takes that
 time of day off **with its cards** (`remove-part`, `withoutTimeOfDay`, `withoutDayPart`; user decision, 6 December
-2026: what is removed is gone and ↶ brings it back – never move a removed part's cards into another part, where nobody
+2026: what is removed is gone – never move a removed part's cards into another part, where nobody
 put them; a tap removes at once with no confirmation, user feedback, 6 December 2026 – its words under the mouse name
 it plainly, never as a question; the line is marked red under the mouse), and a thin dashed „＋ Mittag“ (`PartAdd`, `add-part`) keeps
 its place while the plan is made and gives it back empty; one time of day alone is a line of its own (an evening
@@ -90,7 +90,7 @@ least 30 px, every round on the sheet at least 24 px (`--rw-act`; user feedback,
 „sehr klein“; `rewards.test.ts`). The picture takes
 all the room the card leaves, in its middle (`.pl-card-pic`, a size container, the picture its shorter side). ⇄ (or a
 tap on the card) opens its window, which only swaps it for another card –
-its stars are its − ＋, its place is where it was put, 🗑️ takes it at once (↶ brings it back): never a second way in
+its stars are its − ＋, its place is where it was put, 🗑️ takes it at once: never a second way in
 the window to do what the sheet already does (user feedback, November 2026: „Früher / Später“, „Entfernen“, „Sterne“ and
 „Jeden Tag / Nur Freitag“ went); the reward's ⇄ „Belohnung ändern“ (or a tap on it) opens the rewards, with no 🗑️: „Ohne
 Belohnung“ is the first of them, a reward like any other, with Tapsi in confetti as its picture (below). A new card comes from a round ＋ „Schritt hinzufügen“
@@ -126,21 +126,22 @@ Only a board keeps „Weitere Einstellungen“ below the sheet (`Editor`: own wo
 a plan and a Countdown have none (user request, 5 December 2026: `PlanEditor` went – its „Welche Tage?“ is the Woche's
 own columns, where a day's card changed makes the days differ, „Heute von vorn“ stands on the plan's screen, the teeth
 card's „Zähne putzen“ or „Nur abhaken“ is a choice in that card's window, `CardDialog`, and „Karten nummerieren“ went to
-„Stil“). The edit bar holds ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
-`history.ts`, also Ctrl/⌘+Z, Ctrl+Shift+Z, Ctrl+Y outside a box for words; letters typed in a row undo as one word): the
-„Bearbeiten / Druckansicht“ switch and the note „Direkt auf der Tafel ändern“ went (user request, 1 December 2026) – the
+„Stil“). **There is no ↶ Rückgängig and no ↷ Wiederholen** (user request, 6 December 2026: „‚Rückgängig‘ Button und
+Funktion brauchen wir doch nicht“ – `history.ts`, its buttons and its keys went; never bring undo back, so what the
+editor takes at once, a part or a card by 🗑️, is gone): the „Bearbeiten / Druckansicht“ switch of then and the note
+„Direkt auf der Tafel ändern“ went (user request, 1 December 2026) – the
 page's world „Bearbeiten“ starts with this editor, and the print wizard's preview is the Druckansicht;
 the sheet has a dashed edge while it is changed. **A tap on a style shows the print view** (user request, 4 December
 2026: while trying looks one wants to judge the paper, not the editor round it): any choice of „Stil“ – Farben, Rahmen,
 Hintergrund, Fotorahmen – draws the sheet as the A4 colour print (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
-examples, no dashed edge); it stays while further styles are tried and ↶ ↷ undo them, and ends with „✏️ Bearbeiten“,
+examples, no dashed edge); it stays while further styles are tried, and ends with „✏️ Bearbeiten“,
 a tap on the sheet (which then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below
 the screen (a phone on its side) the page goes down to it (`showProof`). **„Modus:“
 and two tabs, „✏️ Bearbeiten“ and „🖨️ Druckansicht“, are always there** (`ViewTabs`, user request, 6 December 2026:
 „zeige doch wieder Druckansicht und auch die aktuelle Ansicht Bearbeiten mit Text als Zusatz wie Modus“ – the one tab to
 the view not shown, of earlier that day, did not say which view was on): the view on is the folder's open tab, the
 other a paler tab beside it, a tap away; never a switch of two halves standing apart above the sheet, and never one
-tab alone again. On a phone they are smaller so all three stay in one row, and ↶ ↷ go up a row where they don't fit
+tab alone again. On a phone they are smaller so all three stay in one row, and „Fertig“ or „Weiter“ goes up a row where it doesn't fit
 (`flex-wrap: wrap-reverse`), so the tabs stay on the folder. **Tab and sheet are one shape** (user feedback, 6 December 2026: „Druckansicht soll nach links
 … nicht integriert … man sieht die Kante unten rechts vom Tab“ – a yellow tab on the sheet's dashed outline, with the
 outline and the card's edge running on beside and under it): the sheet lies in a folder (`.rw-sheet-dock > .rw-main`,
@@ -148,16 +149,20 @@ its fill and line `--rw-folder-fill` / `--rw-folder-line`: white and dashed whil
 print view, as a print preview lays the paper), and the tab of the view on (`.rw-view-tab.on`) is in the folder's own
 fill and line, open at its foot and laid over the folder's top edge by the line's width, so no edge runs under it. Never a tab of its own colour standing on a line or on
 the sheet's frame (the sheet's frames change with „Stil“), and nothing on the sheet itself marks the edit view (its
-dashed outline went to the folder). Where `showProof` scrolls down to it, the tab stops below the page's ✕ corner. The step „Stil“ opens in the print view, „Bearbeiten“ in the edit view. The bar holding it
+dashed outline went to the folder). Where `showProof` scrolls down to it, the tab stops below the page's ✕ corner. **The step „Stil“ is always the print view** (user request, 6 December 2026: „‚Stil‘ zeigt immer Druckansicht an“;
+`const proof = stage === "style" || proofShown`): its tab „Bearbeiten“ goes back to the step „Bearbeiten“ (`onEdit`),
+never an edit view inside „Stil“; „Bearbeiten“ opens in the edit view. The bar holding it
 scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart is made (user request, 5 December 2026). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
-**Defaults of „Stil“** (decided 4 December 2026 by looking at every frame and ground in the print view): ☀️ Sonne
-(warm, neither a boy's nor a girl's colour, the app's own yellow; „Mein Tag“'s theme, which the wizard keeps through
-every Zeitraum), **Breit in Farbe** (`DEFAULT_SHEET_FRAME`, set by `planFromTemplate` / `boardFromTemplate`: cards read
-as cards from across the room, a frame round a cut-out card forgives a crooked cut, the sheet looks finished; a chart
-without a frame keeps the plain line, so older ones stay as they were) and **Schlicht** (no ground: a painted border
-costs ink on every home print and adds busy pictures round the cards a toddler should find – it stays a choice). A
-Zeitraum keeps the whole style, ground included (`draftInSpan`). The stars are set where they are seen: − and ＋ stand at the ends of
+**Defaults of „Stil“** (user request, 6 December 2026, replacing Breit in Farbe and Schlicht of 4 December): ☀️ Sonne
+(`DEFAULT_THEME`: warm, neither a boy's nor a girl's colour, the app's own yellow), **Aufgeklebt** (`DEFAULT_SHEET_FRAME`)
+and **🌼 Blumenwiese** (`DEFAULT_SHEET_GROUND`) – **one style for every new chart, of every kind, view and Vorlage**
+(same request: „nicht jeder Typ hat andere Defaults von ‚Stil‘“): `defaultDraft`, every kind of the wizard and every
+`planFromTemplate` / `boardFromTemplate` start in it, and no Vorlage carries a theme of its own (`Template` and
+`PlanTemplate` have no `theme`; `rewards.test.ts`). The wizard's preview of a kind or view shows that style too. A chart
+saved without a frame or ground keeps the plain line and no ground, so older ones stay as they were. „Rahmen“ offers
+the default first: Aufgeklebt, Ohne Rahmen, Linie, then the rest (`SHEET_FRAMES`). A Zeitraum keeps the whole style,
+ground included (`draftInSpan`). The stars are set where they are seen: − and ＋ stand at the ends of
 the card's row of star fields, no number between them (the fields are the count), and the fields stand in the
 card's middle between them – the ghost below has an unseen twin before the first field (`.pl-star-spacer`, user
 request, 27 November 2026: a single field stood left of the middle); under the mouse ＋ shows the next
@@ -195,11 +200,12 @@ it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at 
 then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
 scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
-… nicht machen“), and **the picked card goes on**: a round yellow arrow on its foot, the arrow alone and no word
-(`.rw-option-next`, user request, 6 December 2026: „zeige wieder einen Pfeil-Button für Weiter an, wenn eine Option im
-Wizard aktiv ausgewählt ist“, after a day without it), and **a second tap on the card already picked** – so a double
+… nicht machen“), and **the picked card goes on**: a yellow „Weiter“ with its arrow in a white round on the card's
+foot, in its bottom left corner (`.rw-option-next`, user requests, 6 December 2026: „zeige wieder einen Pfeil-Button
+für Weiter an, wenn eine Option im Wizard aktiv ausgewählt ist“, after a day without it, then „soll auch ‚Weiter‘ im
+Text haben … nicht rechts unten, sondern links unten“ – never the arrow alone, never in the right corner), and **a second tap on the card already picked** – so a double
 click on any card picks it and goes on too (`OptionCard onNext`; the picked card's tooltip says „noch einmal klicken:
-weiter“). The arrow covers only the card's padding and hangs into room every card of the question keeps under it
+weiter“). „Weiter“ covers only the card's padding and hangs into room every card of the question keeps under it
 (`.rw-option-goes`), so picking moves nothing. Both ask `screenTap` (`src/lib/tapGuard.ts`), so the second click of a
 double click that already went on never also takes the next step's answer under the pointer – never a picked card
 without its arrow again, never a magnifier or a window for the preview, and never a first tap on an answer that leaves
@@ -237,7 +243,11 @@ direkt klicken kann“): a step done is a green round with a drawn white tick (`
 to it green, the step shown the biggest round, yellow in a halo of yellow, its word bold and dark, those to come a
 white round with a pale edge on a pale track. A step that can be tapped (`.rw-stepper-open`) has its round lifted on a
 shadow and its word underlined, „Springen zu: …“ in its tooltip, the round rising under the mouse; a step that can't be
-tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. Where a column is too
+tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. **The wizard remembers
+how far it was** (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner vorherigen
+Auswahl zum gleichen Schritt springen“): back on a question, every step reached before stays done and a tap away
+(`StepRow reached`, `furthest` in `Wizard`), and a tap there, or „Weiter“, goes on with the draft as it was – while the
+question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again. Where a column is too
 narrow for its word (`@container rw-step`), only the step shown keeps it, reaching over its neighbours' columns. „Weiter“ on „Stil“ saves the chart and asks the
 next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
@@ -269,8 +279,9 @@ bottom corners: the sheets' feet hold the reward, the goal and the Zähler. **Th
 read with its EXIF orientation, shrunk to `PHOTO_MAX_SIDE` and re-encoded as JPEG in a canvas (which drops EXIF: place,
 camera, time), kept in IndexedDB by a random key (`photoStore.ts`, the one file that touches IndexedDB), and shown by an
 object URL – never in a URL or address, `localStorage`, a log, `track()` or a picture prompt (`chartPhoto.test.ts`
-checks the sources). 🗑️ takes it from the chart (↶ brings it back while the editor is open); `RewardsGame` deletes every
-stored photo no saved chart names, but only while neither the wizard nor „Bearbeiten“ is open, so undo still finds it –
+checks the sources). 🗑️ takes it from the chart; `RewardsGame` deletes every
+stored photo no saved chart names, but only while neither the wizard nor „Bearbeiten“ is open, so a photo taken off and
+put on again while the chart is changed is still there –
 deleting a chart, 🗑️ on the photo or leaving the wizard by a tab on top deletes the file. A Zeitraum keeps the photo
 (`draftInSpan`). The Datenschutzerklärung names it (IndexedDB, `tracking.test.ts`). Its classes are `rw-portrait*`:
 `rw-photo*` belongs to the photo prints (`PhotoPrint`).
@@ -289,7 +300,7 @@ corner (a tap opens none, the card's picture, star, heart, sun or moon beside it
 (a tap types there, Enter or a tap away keeps it) – pale and dashed while empty. The frame and its colour are the
 chart's „Fotorahmen“ in „Stil“ (`Plan.photoStyle`, `Board.photoStyle`, `photoStyleOf`; only on a chart
 with an own photo), which draws every own photo of its cards, tasks and signs anew at once (`ownPhotos.ts`,
-`withPhotosRedrawn`), one step for ↶. The board's task strip is too small for the places: a task's words and sticker
+`withPhotosRedrawn`). The board's task strip is too small for the places: a task's words and sticker
 stay in the photo window, its frame the chart's too; the child's photo keeps a frame of its own. The photo
 window knows where a photo goes by `pickPhoto(target, apply)` in `ChartEditor` (`PhotoTarget`: the child, a card, a part's sign). The card keeps its name, stars and
 place; only its key is new on it (`PlanStep.photo`, `BoardTask.photo`, a key in the same store, read by the same
@@ -609,7 +620,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   each kind's Zeitraum are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
 - The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on the step „Bearbeiten“ the chart's box –
   the five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options –, on „Stil“ the box of
-  looks alone, never beside the chart's box; under it ↶ ↷ and the view's tab docked on the sheet, then the sheet
+  looks alone, never beside the chart's box; under it „Modus:“, its tabs and „Fertig“ or „Weiter“ docked on the sheet, then the sheet
   (`rewards.test.ts`). A new option of a chart joins the chart's box
   after the Zeitraum, never above it; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The quick
@@ -702,7 +713,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   (`rewards.test.ts`); look at it on a plan and a board, and its tints side by side, before adding it.
 - A frame is a class on the sheet (`frameClass`, `.rw-sheet.rw-frame-<id>`), so screen, A4 and poster draw it alike; a
   new frame joins `SHEET_FRAMES` with its picture and seven names (`rewards.test.ts`). „Linie“ is saved as no frame at
-  all, what a chart without one has; a new chart starts with `DEFAULT_SHEET_FRAME`, „Breit in Farbe“ (see „Defaults of
+  all, what a chart without one has; a new chart starts with `DEFAULT_SHEET_FRAME`, „Aufgeklebt“ (see „Defaults of
   „Stil““ above). A frame is the whole chart's style, not only the sheet's edge (user request, 2 December 2026):
   it draws the cards' borders and the actions' tabs alike (double, dashed, dotted with round tabs, wide, „Aufgeklebt“
   with white cards held by tape, „Ohne“ with shadows), and the two loose ones set the cards a little askew so the chart
@@ -711,7 +722,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   little sheets with two cards each could not be told apart). The frames stay plainly different from each other.
 - A painted ground („Hintergrund“, user request, 2 December 2026: „mit mehr Liebe“, so a chart is more than its cards)
   is a picture-book border of motifs round the sheet's edges with a calm, almost white middle where the cards lie
-  (`SHEET_GROUNDS`, `Board.ground`, `Plan.ground`; „Schlicht“ is the default and saved as none). It is the sheet's first
+  (`SHEET_GROUNDS`, `Board.ground`, `Plan.ground`; „Schlicht“ is saved as none, „Blumenwiese“ the default). It is the sheet's first
   child (`SheetGround`, `.rw-grounded` holds it behind everything, laid over the theme's paper by multiply), painted twice
   – `grund-<id>` lying, `grund-<id>-hoch` standing, chosen by the sheet's own shape (`@container (orientation:
   portrait)`) – so screen, A4 and poster draw it alike; a grey print greys and lightens it. Its „Stil“ button (64 × 48)
@@ -721,9 +732,10 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   the editor never fetches the big pictures; a drawn ground looks through `PIC_WINDOW` (`drawnGround.tsx`) at its part of
   a whole sheet. **The chosen ground is the whole sheet's**: nothing of another lies over it (user feedback, 5 December
   2026: every colour print had the theme's strip of sky over its top, whatever ground was chosen). The sky with the sun
-  is a ground of its own, „☀️ Sonnenhimmel“ (`"sunny"`, the picture `streifen-sonne` along the top, the heading moved
-  below it by `.rw-sky-top`, on screen and paper alike); the other themes' strips (`streifen-meer`, `-wiese`, `-beere`,
-  `-nacht`) wait unused. In the
+  is a ground of its own, „☀️ Sonnenhimmel“ (`"sunny"`), **painted round the whole sheet like every other ground** (user
+  feedback, 6 December 2026: as the strip `streifen-sonne` along the top it covered only a piece of the sheet) – never a
+  strip along the top again; it waits in `SHEET_GROUND_QUEUE` for its two pictures like the others. The themes' strips
+  (`streifen-sonne`, `-meer`, `-wiese`, `-beere`, `-nacht`) wait unused. In the
   built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
   its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
   `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
@@ -808,8 +820,6 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   its line. While a chart made is changed or printed, the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
 - A kind's drawing in the quick choice (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
   so far left that their arcs were cut (user feedback, 5 December 2026).
-- Every change in the editor can be undone and redone (↶ ↷, keys); a new kind of change needs nothing more as long as it
-  goes through the draft (`onChange`).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made
   one: star fields are the board's big rings with its star sticker (`StarFields`, `rw-field`), a counting card is taller
   than wide (`STAR_CARD`), and a counting week is the old grid – a row per card, a column per day (`WeekStars`,
@@ -833,8 +843,8 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   week's Monday (`withStart`), on and on in blocks of 28 days; „Monat als: Kalendermonat“ in the band makes it a dated
   month (`span: "month"`). The week's sheet shows no dates either, only the weekdays.
 - No count of stars under the reward (user feedback, November 2026): on paper it is in the way, the fields show them.
-- A new class name is checked against the folder first (`grep`): the editor's ↶ ↷ were first called `rw-undo`, the
-  class of „Stern zurück“, and stood fixed in the screen's corner.
+- A new class name is checked against the folder first (`grep`): the editor's undo buttons (removed since) were first
+  called `rw-undo`, the class of „Stern zurück“, and stood fixed in the screen's corner.
 - **The Zähler** (`PlanStep.stars`, user decision, November 2026): above 0 the plan's cards count stars – a star field
   per star under each card, the child taps the card for the next star, and there may be a reward; only at 0 the paper
   arrow (or the „Jetzt“ field) shows the card to do. A card may have more stars than the others, every day or on one

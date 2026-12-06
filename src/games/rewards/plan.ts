@@ -5,6 +5,8 @@ import { pick } from "@/lib/language";
 import { type BoardReward, cellKey, type LinkedDays, newId, type StarLog, weekday } from "./board";
 import {
   DEFAULT_SHEET_FRAME,
+  DEFAULT_SHEET_GROUND,
+  DEFAULT_THEME,
   type LinkedGame,
   type PlanTemplate,
   type PlanView,
@@ -221,8 +223,10 @@ export function planFromTemplate(template: PlanTemplate, language: TargetLanguag
     title: template.title ? pick(template.title, language) : "",
     days,
     same: days.length === 1,
-    theme: template.theme,
+    // Every new chart starts in the one default „Stil“, whatever its kind (user request, 6 December 2026).
+    theme: DEFAULT_THEME,
     frame: DEFAULT_SHEET_FRAME,
+    ground: DEFAULT_SHEET_GROUND,
     // No example ticks (user feedback, 5 December 2026): the plan in use shows what is really done, and the first tap
     // is the child's tick; how a plan looks in use is the print view's to show.
     ...(template.view === "countdown" ? { bigDay: dayKey(daysLater(today, COUNTDOWN_NIGHTS)), since: dayKey(today) } : {}),
@@ -506,7 +510,7 @@ export function withDayParts(plan: Plan, parts: DayParts): Plan {
 
 /**
  * The plan with one time of day taken off (its 🗑️ on the sheet, its sign's window): its cards go with it, on every
- * day (user decision, 6 December 2026: what is removed is gone, ↶ brings it back – moving them to the next part left
+ * day (user decision, 6 December 2026: what is removed is gone – moving them to the next part left
  * cards where nobody put them). The last part taken leaves the whole day.
  */
 export function withoutDayPart(plan: Plan, part: Slot): Plan {
