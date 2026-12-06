@@ -188,11 +188,14 @@ it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at 
 then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
 scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
-… nicht machen“), and **„Weiter“ goes on**: the stepper's, and the „Weiter →“ the picked card carries on its foot
-(`OptionCard onNext`, user request, 6 December 2026: „jede Entscheidung direkt ein Weiter-Button, der erscheint, wenn
-ausgewählt wurde“) – never a magnifier or a window for the preview again, and never a tap on an answer that leaves the
-step by itself. On
-a phone on its side all five kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
+… nicht machen“), and **„Weiter“ goes on**: the stepper's →, and **a second tap on the card already picked** – so a
+double click on any card picks it and goes on (`OptionCard onNext`, user request, 6 December 2026: „ein doppelter
+Klick, wenn schon eine Option aktiv ist, auch weiter … dann braucht man keinen Weiter-Button mehr“, replacing the
+„Weiter →“ on the picked card's foot; the picked card's tooltip says „noch einmal klicken: weiter“). That tap asks
+`screenTap` (`src/lib/tapGuard.ts`), so the second click of a double click that already went on never also takes the
+next step's answer under the pointer – never a „Weiter“ button on a card again, never a magnifier or a window for the
+preview, and never a first tap on an answer that leaves the step by itself. On
+a phone on its side all five kinds stand in one row. In the editor „←“ (Zurück) leads to the last question asked (`StepRow`'s
 `onBack`); an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's book with none made, the editor's quick choice) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
@@ -200,7 +203,9 @@ at „Welche Ansicht?“ of that kind, or in the editor where the kind has none.
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `PrintSteps.tsx`, user feedback, 5 December
-2026): a compact „← Zurück“ and yellow „Weiter →“ at the left, right after the page's corner, **joined into one
+2026): a compact „←“ (Zurück) and yellow „→“ (Weiter) at the left, right after the page's corner, **only the arrows,
+no words** (user request, 6 December 2026: „kompakter, ohne Text“; „Zurück: …“ and „Weiter: …“ with the step they
+lead to are their tooltip and what is read out – never words on them again), **joined into one
 control** (`.rw-step-nav`, user request, 6 December 2026: „verbinde den Zurück- und Weiter-Knopf, damit er cool aussieht
 und zum Wizard zugehörig ist“): one raised capsule in the stepper's ink, its halves parted by an ink line, „Weiter“
 yellow like the round of the step one is on, each arrow in a round like the stepper's numbers – never two loose
@@ -442,7 +447,7 @@ frames, `AcrylicNote` then in the print step; on a Jetzt – Dann without a Zäh
 stickers or pen) and **print**, the only step with the preview: the poster's panel, the cards' photo prints, or the A4
 group with its own options (orientation, ink, the note) and „Drucken“. Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
-and its name highlighted. On top of every step the one row of „← Zurück“, „Weiter →“ and the stepper
+and its name highlighted. On top of every step the one row of „←“, „→“ and the stepper
 (`StepRow`, above), never sticky. A tap on a choice of „output“ or „way“ goes on to the next question by itself;
 later steps keep their choices and go on with „Weiter“. Switching back to the world „Bearbeiten“ returns to the step
 left last. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
@@ -598,7 +603,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   a time – edit, style, print or on screen? (with „Drucken“ asking at once: at home or at a photo service?, user request,
   6 December 2026 – never a step of its own later), fixed or swappable?, where to print the cards?, acrylic and marking,
   print (`makeSteps`) –
-  with „← Zurück“, „Weiter →“ and the stepper of one word a step (user request, 6 December 2026, replacing „never the
+  with the arrows „←“ and „→“ and the stepper of one word a step (user request, 6 December 2026, replacing „never the
   numbered steps“), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
   photo cards, acrylic) is a step of it, never an option while editing, and the print's preview comes only in the last
   step, after every question (user request, 5 December 2026; `rewards.test.ts`).
@@ -756,7 +761,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   print panel as a choice named for what it gives, „🖍️ Schwarz-weiß zum Ausmalen“ beside „🎨 In Farbe“ (`InkChoice`),
   never as a switch „In Farbe“ that only says what is lost when off.
 - The first screen says, without scrolling, that the chart is changed right on the sheet (its actions' words and the
-  pale examples, never a note above it); the Zeitraum's picture buttons show the kinds without a note; „Weiter →“ is
+  pale examples, never a note above it); the Zeitraum's picture buttons show the kinds without a note; „→“ (Weiter) is
   the one yellow button at the top left, and what it leads to (print or on screen) is its next question, never a note.
   On a phone nothing stands above it but the page's corner and notes: the hidden title keeps no room
   (`.rw-making .rw-first > .menu-head`), and the first row starts beside the corner.

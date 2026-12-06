@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
+import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
 import { DESIGN, PRINT } from "./pageParts";
@@ -124,7 +125,7 @@ export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_S
 const PICKED: ReadonlySet<WizardStep> = new Set(["output"]);
 
 /**
- * The stepper with „← Zurück“ and „Weiter →“ in one compact row on top of the step, never sticky – the same row in the
+ * The stepper with „←“ (Zurück) and „→“ (Weiter), arrows without words, in one compact row on top of the step, never sticky – the same row in the
  * wizard (＋ Neu) and while a chart made is changed or printed. The buttons stand first, at the left (user request, 5
  * December 2026: „Zurück und Weiter mehr links und kompakter“), the stepper beside them: each step a number in a round
  * and one word (`STEP_WORDS`), the steps done ticked, the one on yellow (user request, 6 December 2026). A step done can
@@ -160,21 +161,17 @@ export function StepRow({
   const before = steps[at - 1];
   const after = PICKED.has(step) ? undefined : steps[at + 1];
   const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
+  // Only the arrows, no words (user request, 6 December 2026: „kompakter, ohne Text“): their names are the tooltip and
+  // what is read out.
   const backLabel = (
-    <>
-      <span className="rw-step-arrow" aria-hidden>
-        ←
-      </span>{" "}
-      {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
-    </>
+    <span className="rw-step-arrow" aria-hidden>
+      ←
+    </span>
   );
   const nextLabel = (
-    <>
-      {t(NEXT)}{" "}
-      <span className="rw-step-arrow" aria-hidden>
-        →
-      </span>
-    </>
+    <span className="rw-step-arrow" aria-hidden>
+      →
+    </span>
   );
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
@@ -182,7 +179,13 @@ export function StepRow({
         {(before || after) && (
           <div className="rw-step-nav">
             {before && (
-              <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
+              <button
+                type="button"
+                className="rw-step-back"
+                title={`${t(BACK)}: ${name(before)}`}
+                aria-label={`${t(BACK)}: ${name(before)}`}
+                onClick={() => onStep(before)}
+              >
                 {backLabel}
               </button>
             )}
@@ -190,7 +193,8 @@ export function StepRow({
               <button
                 type="button"
                 className="rw-step-next"
-                title={nextHint ? `${name(after)} – ${nextHint}` : name(after)}
+                title={`${t(NEXT)}: ${name(after)}${nextHint ? ` – ${nextHint}` : ""}`}
+                aria-label={`${t(NEXT)}: ${name(after)}${nextHint ? ` – ${nextHint}` : ""}`}
                 disabled={disabled}
                 onClick={() => onStep(after)}
               >
@@ -380,8 +384,11 @@ const YOUR_CHOICE: EnglishFirst = {
  * A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. A big round
  * radio in its top corner says at a glance which is picked (user request, 6 December 2026: „was aktiv ausgewählt wurde
  * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“), and where the step goes on with this one
- * answer (`onNext`, the wizard's questions) the picked card carries its own „Weiter →“ on its foot (same request: „jede
- * Entscheidung direkt ein Weiter-Button, der erscheint, wenn ausgewählt wurde“).
+ * answer (`onNext`, the wizard's questions) a tap on the card already picked goes on, so a double click on any card
+ * picks it and goes on (user request, 6 December 2026: „ein doppelter Klick, wenn schon eine Option aktiv ist, auch
+ * weiter … dann braucht man keinen Weiter-Button mehr“, replacing the „Weiter →“ on the picked card's foot). That tap
+ * asks `screenTap`, so the second click of a double click that already went on never also takes the next step's
+ * answer lying under the pointer.
  */
 export function OptionCard({
   selected,
@@ -406,13 +413,22 @@ export function OptionCard({
   note?: string;
   /** A small label over its top edge, as „Empfohlen“ on the choice that suits most. */
   badge?: string;
-  /** Goes on with this answer: shown as „Weiter →“ on the card while it is picked. */
+  /** Goes on with this answer: a tap on the card while it is picked. */
   onNext?: () => void;
 }) {
   const t = useT();
   return (
     <div className="rw-option-cell">
-      <button type="button" className="rw-option" aria-pressed={selected} onClick={onClick}>
+      <button
+        type="button"
+        className="rw-option"
+        aria-pressed={selected}
+        title={selected && onNext ? `${title} – ${t(TAP_AGAIN)}` : undefined}
+        onClick={() => {
+          if (!(selected && onNext)) onClick();
+          else if (screenTap()) onNext();
+        }}
+      >
         {badge && <span className="rw-option-badge">{badge}</span>}
         <span className="rw-option-head">
           <span className="rw-option-radio" aria-hidden />
@@ -435,20 +451,26 @@ export function OptionCard({
           ))}
         </span>
       </button>
-      {selected && onNext && (
-        <button type="button" className="rw-option-next" title={title} onClick={onNext}>
-          {t(NEXT)}{" "}
-          <span className="rw-step-arrow" aria-hidden>
-            →
-          </span>
-        </button>
-      )}
     </div>
   );
 }
 
-/** „Weiter“, on the stepper's row and on a picked card. */
+/** „Weiter“, the stepper's arrow on, in its tooltip and read out. */
 const NEXT: EnglishFirst = { en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" };
+
+/** „Zurück“, the stepper's arrow back, in its tooltip and read out. */
+const BACK: EnglishFirst = { en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" };
+
+/** The picked answer's tooltip: a second tap on it goes on. */
+const TAP_AGAIN: EnglishFirst = {
+  en: "click again to go on",
+  de: "noch einmal klicken: weiter",
+  zh: "再点一次继续",
+  hi: "आगे बढ़ने के लिए फिर से क्लिक करें",
+  es: "vuelva a hacer clic para seguir",
+  ar: "انقروا مرة أخرى للمتابعة",
+  ru: "нажмите ещё раз, чтобы продолжить",
+};
 
 /**
  * A question over a row of option cards. `bare` leaves the question unseen (only read out), where the cards say it

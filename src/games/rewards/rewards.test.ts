@@ -1132,6 +1132,12 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(steps).toMatch(/<div className="rw-step-nav">\s*\{before && \([\s\S]*className="rw-step-back"[\s\S]*className="rw-step-next"[\s\S]*<\/div>/);
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).toMatch(/\.rw-step-nav \{[^}]*border-radius: 999px;/);
+    // Only the arrows, their names in the tooltip and read out (user request, 6 December 2026: „kompakter, ohne Text“).
+    const row = steps.slice(steps.indexOf("export function StepRow"), steps.indexOf("function StepTick"));
+    expect(row).not.toContain("t(NEXT)}{");
+    expect(row).toContain("aria-label={`${t(BACK)}: ${name(before)}`}");
+    expect(row).toMatch(/const backLabel = \(\s*<span className="rw-step-arrow" aria-hidden>\s*←\s*<\/span>\s*\);/);
+    expect(row).toMatch(/const nextLabel = \(\s*<span className="rw-step-arrow" aria-hidden>\s*→\s*<\/span>\s*\);/);
   });
 
   // User request, 6 December 2026: „jede Entscheidung direkt ein Weiter-Button, der erscheint, wenn ausgewählt wurde“,
@@ -1141,10 +1147,12 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
     const card = steps.slice(steps.indexOf("export function OptionCard"), steps.indexOf("export function OptionRow"));
     expect(card).toContain('<span className="rw-option-radio" aria-hidden />');
-    expect(card).toContain("{selected && onNext && (");
-    expect(card).toContain('className="rw-option-next"');
-    // Never a button inside the card's button.
-    expect(card).toMatch(/<\/button>\s*\{selected && onNext/);
+    // A tap on the picked card goes on, guarded so a double click takes one step (user request, 6 December 2026:
+    // „ein doppelter Klick, wenn schon eine Option aktiv ist, auch weiter … dann braucht man keinen Weiter-Button
+    // mehr“): no „Weiter“ of its own on the card.
+    expect(card).toContain("if (!(selected && onNext)) onClick();");
+    expect(card).toContain("else if (screenTap()) onNext();");
+    expect(card).not.toContain("rw-option-next");
     expect(steps).toContain("{!bare && <legend>{question}</legend>}");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.span)} bare>");

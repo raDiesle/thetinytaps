@@ -195,7 +195,8 @@
 }
 
 /*
- * „← Zurück“ and „Weiter →“ as one control (user request, 6 December 2026: joined, so it looks part of the wizard): a
+ * „←“ (Zurück) and „→“ (Weiter) as one control (user request, 6 December 2026: joined, so it looks part of the wizard;
+ * then „kompakter, ohne Text“: only the arrows, their names in the tooltip): a
  * capsule in the stepper's ink line, raised as a whole, its halves parted by an ink line, „Weiter“ yellow like the
  * round of the step one is on. Alone (the first step has no „Zurück“, a step picked by a tap no „Weiter“) one half is
  * the whole capsule.
@@ -217,9 +218,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  justify-content: center;
+  min-width: 46px;
   min-height: 40px;
   margin: 0;
-  padding: 4px 16px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 0;
   background: none;
@@ -234,7 +237,6 @@
 
 /* „Weiter“ is yellow and bolder, so the way on is never missed. */
 .rw-step-nav > .rw-step-next {
-  padding-inline-end: 18px;
   background: var(--sunshine);
   font-weight: 800;
 }
@@ -561,7 +563,7 @@
   border-color: var(--ink);
 }
 
-/* A card's cell: the card, and on the wizard's questions the „Weiter“ on its foot while it is picked. */
+/* A card's cell, holding the card. */
 .rw-option-cell {
   position: relative;
   display: flex;
@@ -608,38 +610,6 @@
   height: 12px;
   border-radius: 50%;
   background: var(--ink);
-}
-
-/* „Weiter →“ on the picked card's foot, over its edge, as yellow as the stepper's „Weiter“. */
-.rw-option-next {
-  position: absolute;
-  bottom: -22px;
-  inset-inline-end: 12px;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  margin: 0;
-  padding: 2px 8px 2px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--sunshine);
-  box-shadow: 0 3px 0 var(--ink);
-  color: inherit;
-  font: inherit;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.rw-option-next:hover {
-  filter: brightness(1.05);
-}
-
-.rw-option-next:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 2px;
 }
 
 /* The wizard's questions „Was möchten Sie erstellen?“ and „Welche Ansicht?“: the same cards, low (user request, 6
