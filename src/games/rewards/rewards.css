@@ -189,32 +189,88 @@
 }
 
 .rw-step-row button {
-  min-height: 40px;
-  padding: 4px 14px;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  background: var(--paper, #fff);
-  background-image: var(--paper-grain);
   color: inherit;
   font: inherit;
-  font-weight: 700;
   cursor: pointer;
 }
 
-/* „Weiter“ is yellow and raised, so the way on is never missed. */
-.rw-step-row .rw-step-next {
-  background: var(--sunshine);
-  font-weight: 800;
+/*
+ * „← Zurück“ and „Weiter →“ as one control (user request, 6 December 2026: joined, so it looks part of the wizard): a
+ * capsule in the stepper's ink line, raised as a whole, its halves parted by an ink line, „Weiter“ yellow like the
+ * round of the step one is on. Alone (the first step has no „Zurück“, a step picked by a tap no „Weiter“) one half is
+ * the whole capsule.
+ */
+.rw-step-nav {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
   box-shadow: 0 3px 0 var(--ink);
 }
 
-.rw-step-row button:hover:not(:disabled) {
-  filter: brightness(1.04);
+.rw-step-nav > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.rw-step-row button:disabled {
+.rw-step-nav > button + button {
+  border-inline-start: 2px solid var(--ink);
+}
+
+/* „Weiter“ is yellow and bolder, so the way on is never missed. */
+.rw-step-nav > .rw-step-next {
+  padding-inline-end: 18px;
+  background: var(--sunshine);
+  font-weight: 800;
+}
+
+.rw-step-nav > .rw-step-back:hover {
+  background: color-mix(in srgb, var(--sunshine) 30%, transparent);
+}
+
+.rw-step-nav > .rw-step-next:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.rw-step-nav > button:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: -5px;
+}
+
+.rw-step-nav > button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* The arrows in a round of their own, as the stepper's numbers are, pointing the way the steps run. */
+.rw-step-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+:root[lang="ar"] .rw-step-arrow {
+  transform: scaleX(-1);
 }
 
 /* The steps in one line beside the buttons, joined by a thin line; on a narrow screen a line of their own. */
@@ -380,7 +436,7 @@
 }
 
 /* The drawing keeps clear of the magnifier above it: a drawing reaches its box's edges, so the corner is never free. */
-.rw-wiz-question .rw-option-pic {
+.rw-wiz-peekable .rw-option-pic {
   padding: 46px 8px 8px;
 }
 
@@ -432,7 +488,11 @@
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .rw-wiz-question .rw-option-pic {
     min-height: 0;
-    padding: 38px 6px 6px;
+    padding: 6px;
+  }
+
+  .rw-wiz-peekable .rw-option-pic {
+    padding-top: 38px;
   }
 
   .rw-wiz-question .rw-options-cards {
@@ -476,6 +536,18 @@
 
 .rw-wiz-preview-row {
   justify-content: center;
+}
+
+/* The first question's preview, always below the kinds' cards (user request, 6 December 2026): the page's width, no
+   taller than the screen leaves, its name small above it. */
+.rw-wiz-kind-preview .rw-wiz-preview-sheet {
+  width: min(100%, 900px, calc((100dvh - 120px) * 297 / 210));
+}
+
+.rw-wiz-preview-title {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.8;
 }
 
 /* „Empfohlen“ on the choice that suits most homes: a small green label on the card's top right edge. */

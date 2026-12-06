@@ -116,8 +116,12 @@ const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "fini
 /** The step shown for one the chart lacks (a choice changed it away): the next one it has, else the print. */
 export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "print";
 
-/** The steps on which a tap on a choice goes on by itself, so they have no „Weiter“: the wizard's two questions and „print or on screen?“. */
-const PICKED: ReadonlySet<WizardStep> = new Set(["kind", "span", "output"]);
+/**
+ * The steps on which a tap on a choice goes on by itself, so they have no „Weiter“: the wizard's view and „print or on
+ * screen?“. Not the wizard's first question, where a tap picks a kind and shows its preview below, and „Weiter“ goes on
+ * (user request, 6 December 2026).
+ */
+const PICKED: ReadonlySet<WizardStep> = new Set(["span", "output"]);
 
 /**
  * The stepper with „← Zurück“ and „Weiter →“ in one compact row on top of the step, never sticky – the same row in the
@@ -127,7 +131,9 @@ const PICKED: ReadonlySet<WizardStep> = new Set(["kind", "span", "output"]);
  * be tapped to go back to it; `free` lets every step be tapped, where the chart is made already (under „Bearbeiten“),
  * while the wizard's later steps wait for „Weiter“. On a step where a tap on a choice goes on (`PICKED`) there is no
  * „Weiter“. `nextHint` says what „Weiter“ does beyond going on (the wizard saves the chart first); `disabled` holds it
- * while the chart can't be made yet.
+ * while the chart can't be made yet. „Zurück“ and „Weiter“ are one control (`.rw-step-nav`, user request, 6 December
+ * 2026: „verbinde den Zurück- und Weiter-Knopf, damit er cool aussieht und zum Wizard zugehörig ist“): a capsule in the
+ * stepper's ink, its halves parted by a line, „Weiter“ yellow like the step one is on – never two loose buttons.
  */
 export function StepRow({
   steps,
@@ -151,21 +157,31 @@ export function StepRow({
   const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
-      {before && (
-        <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
-          ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
-        </button>
-      )}
-      {after && (
-        <button
-          type="button"
-          className="rw-step-next"
-          title={nextHint ? `${name(after)} – ${nextHint}` : name(after)}
-          disabled={disabled}
-          onClick={() => onStep(after)}
-        >
-          {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })} →
-        </button>
+      {(before || after) && (
+        <div className="rw-step-nav">
+          {before && (
+            <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
+              <span className="rw-step-arrow" aria-hidden>
+                ←
+              </span>{" "}
+              {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
+            </button>
+          )}
+          {after && (
+            <button
+              type="button"
+              className="rw-step-next"
+              title={nextHint ? `${name(after)} – ${nextHint}` : name(after)}
+              disabled={disabled}
+              onClick={() => onStep(after)}
+            >
+              {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })}{" "}
+              <span className="rw-step-arrow" aria-hidden>
+                →
+              </span>
+            </button>
+          )}
+        </div>
       )}
       <ol className="rw-stepper">
         {steps.map((s, i) => {
