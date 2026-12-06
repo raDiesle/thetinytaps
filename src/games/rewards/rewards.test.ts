@@ -1143,18 +1143,29 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(wizard).toContain('if (stage === "kind" && next !== "kind") pickKind(chosen);');
   });
 
-  test("both questions wait for „Weiter“, and „Zurück“ and „Weiter“ are one control", () => {
+  // User request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne mehr vertikalen Platz
+  // zu verschenken)“ and „‚Bearbeiten‘ braucht einen Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“.
+  test("the stepper stands alone, and the way on is in each step: the picked card's arrow, „Fertig“ and „Weiter“ by the tabs", () => {
     const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
-    expect(steps).toContain('const PICKED: ReadonlySet<WizardStep> = new Set(["output"]);');
-    expect(steps).toMatch(/<div className="rw-step-nav">\s*\{before && \([\s\S]*className="rw-step-back"[\s\S]*className="rw-step-next"[\s\S]*<\/div>/);
-    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
-    expect(css).toMatch(/\.rw-step-nav \{[^}]*border-radius: 999px;/);
-    // Only the arrows, their names in the tooltip and read out (user request, 6 December 2026: „kompakter, ohne Text“).
     const row = steps.slice(steps.indexOf("export function StepRow"), steps.indexOf("function StepTick"));
-    expect(row).not.toContain("t(NEXT)}{");
-    expect(row).toContain("aria-label={`${t(BACK)}: ${name(before)}`}");
-    expect(row).toMatch(/const backLabel = \(\s*<span className="rw-step-arrow" aria-hidden>\s*←\s*<\/span>\s*\);/);
-    expect(row).toMatch(/const nextLabel = \(\s*<span className="rw-step-arrow" aria-hidden>\s*→\s*<\/span>\s*\);/);
+    expect(row).not.toContain("rw-step-nav");
+    expect(row).not.toContain("onStep(after)");
+    expect(row).toMatch(/<nav className="rw-step-row"[^>]*>\s*<ol className="rw-stepper">/);
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    expect(css).not.toContain(".rw-step-nav");
+    expect(css).not.toMatch(/\.rw-step-row \{[^}]*flex-wrap: wrap/);
+    // „Fertig“ after the content, „Weiter“ after the style, on the sheet's row beside „Modus“ and its tabs.
+    const editor = readFileSync("src/games/rewards/ChartEditor.tsx", "utf8");
+    expect(editor).toMatch(/<ViewTabs [^\n]*\/>\s*\{onNext && <NextButton label=\{t\(stage === "edit" \? DONE : NEXT\)\}/);
+    expect(editor).toContain('const DONE: EnglishFirst = { en: "Done", de: "Fertig"');
+    expect(wizard).toContain('onNext={() => onStep(stage === "edit" ? "style" : "output")}');
+    const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
+    expect(page).toContain('onNext={() => goStep(stepAfter(shownStep === "style" ? "style" : "edit"))}');
+    // The print's questions without a choice that goes on by itself carry the arrow on their picked card.
+    expect(steps.slice(steps.indexOf("export function MediumStep")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
+    expect(steps.slice(steps.indexOf("export function FinishStep"), steps.indexOf("export function WhereRow"))).toContain("onNext={acrylicNext}");
+    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"])
+      expect(readFileSync(`src/games/rewards/${panel}`, "utf8").match(/onNext=\{onAnswered\}/g)).toHaveLength(2);
   });
 
   // User request, 6 December 2026: „jede Entscheidung direkt ein Weiter-Button, der erscheint, wenn ausgewählt wurde“,
@@ -1165,11 +1176,14 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const card = steps.slice(steps.indexOf("export function OptionCard"), steps.indexOf("export function OptionRow"));
     expect(card).toContain('<span className="rw-option-radio" aria-hidden />');
     // A tap on the picked card goes on, guarded so a double click takes one step (user request, 6 December 2026:
-    // „ein doppelter Klick, wenn schon eine Option aktiv ist, auch weiter … dann braucht man keinen Weiter-Button
-    // mehr“): no „Weiter“ of its own on the card.
+    // „ein doppelter Klick, wenn schon eine Option aktiv ist, auch weiter“), and the picked card shows the way on as an
+    // arrow on its foot (same day: „zeige wieder einen Pfeil-Button für Weiter an, wenn eine Option aktiv ausgewählt
+    // ist“) – the arrow alone, beside the card's button, never inside it.
     expect(card).toContain("if (!(selected && onNext)) onClick();");
     expect(card).toContain("else if (screenTap()) onNext();");
-    expect(card).not.toContain("rw-option-next");
+    expect(card).toMatch(/<\/button>\s*\{\/\*[^*]*\*\/\}\s*\{selected && onNext && \(\s*<button\s+type="button"\s+className="rw-option-next"/);
+    expect(card).toMatch(/className="rw-option-next"[\s\S]*<span aria-hidden>→<\/span>/);
+    expect(card).not.toContain("t(NEXT)}{");
     expect(steps).toContain("{!bare && <legend>{question}</legend>}");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.span)} bare>");
@@ -1346,7 +1360,7 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
 
   // User feedback, 6 December 2026: „Inhalt“ is called „Bearbeiten“; the steps wandered with the step shown, the line
   // broke at every step and the step shown was not plain enough.
-  test("the stepper stays in place: equal columns, one track behind the rounds, room kept for both buttons", () => {
+  test("the stepper stays in place: equal columns, one track behind the rounds", () => {
     expect(STEP_WORDS.edit.de).toBe("Bearbeiten");
     const css = read("rewards.css");
     expect(css).toMatch(/\.rw-stepper \{[^}]*display: grid;[^}]*grid-auto-columns: minmax\(0, 1fr\);/);
@@ -1354,8 +1368,6 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(css).not.toMatch(/\.rw-stepper-step \+ \.rw-stepper-step::before/);
     expect(css).not.toMatch(/\.rw-stepper-now > span \{/);
     expect(css).toMatch(/\.rw-stepper-now \.rw-stepper-dot \{[^}]*--dot: var\(--rw-step-ring\);[^}]*background: var\(--sunshine\);/);
-    expect(css).toMatch(/\.rw-step-nav-room \{[^}]*visibility: hidden;/);
-    expect(read("PrintSteps.tsx")).toContain('<div className="rw-step-nav rw-step-nav-room" aria-hidden inert>');
   });
 
   test("every step of the stepper has one word in every app language", () => {

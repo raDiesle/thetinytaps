@@ -21,7 +21,7 @@ import { loadLinkedDays } from "./linked";
 import { PanelButton, type PageWorld, PencilIcon, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
-import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, type PrintStep, StepRow, type WizardStep } from "./PrintSteps";
+import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, type PrintStep, StepRow, stepAfter, type WizardStep } from "./PrintSteps";
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
@@ -92,7 +92,7 @@ export type PageKind = ChartKind;
  * pictures) side by side in one row on top, the one chosen as big as the screen allows. „＋ Neu“ opens the wizard,
  * the chart itself changed right on it (`ChartEditor`, the same as „Bearbeiten“); with nothing made yet (a first visit)
  * the page is the wizard. Above the chart arrows to earlier days. Two worlds on top (`WorldSwitch`): „Am Bildschirm“,
- * the chart in use, and „Bearbeiten“, one step after the other with „Zurück“ and „Weiter“ (`StepRow`): the editor, the
+ * the chart in use, and „Bearbeiten“, one step after the other under the stepper (`StepRow`): the editor, the
  * question „print or on screen?“, then the print's questions and the print. Not a game: no GameShell, no play time counted, so the
  * evening routine and its star still work when play time is over. `/tagesplan/` opens the same page on a plan,
  * `/wie-lange-warten/` on a Countdown, and the router state `OPEN_EDITOR` (the shelf's ring calendar) straight in the editor.
@@ -385,11 +385,13 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       more={editor || undefined}
       onKind={designKind}
       stage={shownStep === "style" ? "style" : "edit"}
+      onNext={() => goStep(stepAfter(shownStep === "style" ? "style" : "edit"))}
     />
   ) : shownStep === "output" ? (
     <OutputStep key={String(printFirst)} printing={printFirst} onOutput={output} where={print("where", () => output("print"))} />
   ) : shownStep && shownStep !== "edit" && shownStep !== "style" ? (
-    print(shownStep, shownStep === "way" ? () => goStep("medium") : undefined)
+    // Every question goes on to the step after it (the one the chart has, `nextStepIn`); the print is the last.
+    print(shownStep, shownStep === "print" ? undefined : () => goStep(stepAfter(shownStep)))
   ) : panel === "certificate" && certificate && board ? (
     <Certificate key={board.id} board={board} color={boards.print.color} onChange={changeBoard} onEdit={openEditor} onClose={() => setPanel(null)} />
   ) : panel === "review" && review && board ? (
@@ -515,7 +517,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
           </div>
         )}
 
-        {/* The stepper with „Zurück“ and „Weiter“ above the step, as in the wizard; not sticky (user request, 5 December 2026). */}
+        {/* The stepper above the step, as in the wizard; not sticky (user request, 5 December 2026), the way on in the step itself. */}
         {shownStep && !wizard && <StepRow steps={steps} step={shownStep} onStep={(next: WizardStep) => goStep(next as MakeStep)} free />}
         {main}
       </div>

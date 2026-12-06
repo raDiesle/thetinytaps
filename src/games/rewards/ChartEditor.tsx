@@ -98,6 +98,7 @@ import {
 import { RITUALS } from "./rituals";
 import { emptyHistory, type History, record, redo, undo } from "./history";
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "./names";
+import { NEXT } from "./PrintSteps";
 import { EditDialog, Pick } from "./pageParts";
 import { ItemPic, LazyPictures, MarkPic, NightPic, PartyPic } from "./pictures";
 import { PrizeBack, PrizeDeco } from "./RewardField";
@@ -566,6 +567,9 @@ export function ChartEditor({
   more,
   onKind,
   stage = "edit",
+  onNext,
+  nextHint,
+  nextDisabled,
 }: {
   draft: Draft;
   onChange: (draft: Draft) => void;
@@ -579,6 +583,12 @@ export function ChartEditor({
   onKind?: (kind: ChartKind) => void;
   /** The step: the chart's content (its box and the sheet in the edit view), or its style (the sheet as it prints). */
   stage?: "edit" | "style";
+  /** On to the next step: „Fertig“ after the content, „Weiter“ after the style, beside the sheet's tabs. */
+  onNext?: () => void;
+  /** What going on does besides (the wizard saves the chart), in its tooltip and read out. */
+  nextHint?: string;
+  /** Holds it while the chart can't be made yet (no task, no card). */
+  nextDisabled?: boolean;
 }) {
   const t = useT();
   const { id: language } = useAppLanguage();
@@ -1049,6 +1059,7 @@ export function ChartEditor({
       <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
         <div ref={bar} className="rw-edit-bar">
           <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
+          {onNext && <NextButton label={t(stage === "edit" ? DONE : NEXT)} hint={nextHint} disabled={nextDisabled} onClick={onNext} />}
           <span
             className="rw-history"
             role="group"
@@ -1416,6 +1427,27 @@ const PRINT_VIEW: EnglishFirst = {
   ar: "معاينة الطباعة",
   ru: "Как при печати",
 };
+
+/** „Fertig“: the chart's content is done, on to its style. */
+const DONE: EnglishFirst = { en: "Done", de: "Fertig", zh: "完成", hi: "हो गया", es: "Listo", ar: "تمّ", ru: "Готово" };
+
+/**
+ * The way on from the editor's two steps, right beside „Modus“ and its tabs (user request, 6 December 2026: „‚Bearbeiten‘
+ * braucht einen Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“, when the arrows beside the stepper went): „Fertig“
+ * after the content, „Weiter“ after the style – yellow with its arrow, so the way on is never missed, and on the
+ * sheet's own row, so it takes no room of its own.
+ */
+function NextButton({ label, hint, disabled, onClick }: { label: string; hint?: string; disabled?: boolean; onClick: () => void }) {
+  const said = hint ? `${label} – ${hint}` : label;
+  return (
+    <button type="button" className="rw-edit-next" title={said} aria-label={said} disabled={disabled} onClick={onClick}>
+      {label}{" "}
+      <span className="rw-edit-next-arrow" aria-hidden>
+        →
+      </span>
+    </button>
+  );
+}
 
 /** „Modus“: the word before the two tabs, so it is plain which view is on (user request, 6 December 2026). */
 const MODE: EnglishFirst = { en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" };

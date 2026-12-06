@@ -165,16 +165,13 @@
 }
 
 /*
- * The stepper with „← Zurück“ and „Weiter →“ (`StepRow`): the buttons compact at the left (user request, 5 December
- * 2026), never sticky, the steps beside them, each a number in a round and one word (user request, 6 December 2026) –
- * the same row in the wizard (＋ Neu) and while a chart is changed or printed.
+ * The stepper (`StepRow`): never sticky, each step a number in a round and one word (user request, 6 December 2026) –
+ * the same row in the wizard (＋ Neu) and while a chart is changed or printed. No „Zurück“ or „Weiter“ beside it (user
+ * request, 6 December 2026: they went, and the stepper takes the row's whole width, never a row taller for it): back
+ * is a tap on a step done, the way on stands in the step itself.
  */
 .rw-step-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 8px;
   width: 100%;
   padding: 4px 0;
 }
@@ -183,105 +180,6 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-}
-
-/*
- * „←“ (Zurück) and „→“ (Weiter) as one control (user request, 6 December 2026: joined, so it looks part of the wizard;
- * then „kompakter, ohne Text“: only the arrows, their names in the tooltip): a
- * capsule in the stepper's ink line, raised as a whole, its halves parted by an ink line, „Weiter“ yellow like the
- * round of the step one is on. Alone (the first step has no „Zurück“, a step picked by a tap no „Weiter“) one half is
- * the whole capsule.
- */
-.rw-step-nav {
-  display: inline-flex;
-  flex: none;
-  align-items: stretch;
-  overflow: hidden;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--paper, #fff);
-  background-image: var(--paper-grain);
-  box-shadow: 0 3px 0 var(--ink);
-}
-
-.rw-step-nav > button,
-.rw-step-nav-room > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: center;
-  min-width: 46px;
-  min-height: 40px;
-  margin: 0;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.rw-step-nav > button + button,
-.rw-step-nav-room > span + span {
-  border-inline-start: 2px solid var(--ink);
-}
-
-/* „Weiter“ is yellow and bolder, so the way on is never missed. */
-.rw-step-nav > .rw-step-next {
-  background: var(--sunshine);
-  font-weight: 800;
-}
-
-.rw-step-nav > .rw-step-back:hover {
-  background: color-mix(in srgb, var(--sunshine) 30%, transparent);
-}
-
-.rw-step-nav > .rw-step-next:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-
-.rw-step-nav > button:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: -5px;
-}
-
-.rw-step-nav > button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-/* The capsule's box keeps the room of both halves (`.rw-step-nav-room`, unseen) on every step, „Weiter“ at its end, so
-   neither it nor the stepper beside it moves when „Zurück“ comes or goes. */
-.rw-step-navbox {
-  display: grid;
-  flex: none;
-}
-
-.rw-step-navbox > .rw-step-nav {
-  grid-area: 1 / 1;
-  justify-self: end;
-}
-
-.rw-step-nav-room {
-  visibility: hidden;
-}
-
-/* The arrows in a round of their own, as the stepper's numbers are, pointing the way the steps run. */
-.rw-step-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: #fff;
-  font-size: 0.85rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-:root[lang="ar"] .rw-step-arrow {
-  transform: scaleX(-1);
 }
 
 /*
@@ -461,13 +359,6 @@
   }
 }
 
-/* Below a wide computer screen the stepper keeps to the buttons' line, even beside the wizard's fold. */
-@media (max-width: 1099.98px) {
-  .rw-stepper {
-    flex-basis: 300px;
-  }
-}
-
 /* On a phone the rounds are smaller, so the row stays low above the chart. */
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .rw-stepper {
@@ -554,7 +445,7 @@
   border-color: var(--ink);
 }
 
-/* A card's cell, holding the card. */
+/* A card's cell: the card, and on a question that goes on with one answer the arrow on its foot while it is picked. */
 .rw-option-cell {
   position: relative;
   display: flex;
@@ -601,6 +492,50 @@
   height: 12px;
   border-radius: 50%;
   background: var(--ink);
+}
+
+/* The arrow on the picked card's foot, over its edge (user request, 6 December 2026: „wieder einen Pfeil-Button für
+   Weiter“): a yellow round with the arrow alone, raised on the ink's shadow like the stepper's rounds. It covers only
+   the card's padding, never its words: the rest hangs below the card, in room every card of such a question keeps
+   under it (`.rw-option-goes`), so picking one moves nothing. */
+.rw-option-goes {
+  margin-bottom: 26px;
+}
+
+.rw-option-next {
+  position: absolute;
+  bottom: -26px;
+  inset-inline-end: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 var(--ink);
+  color: inherit;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rw-option-next:hover {
+  filter: brightness(1.05);
+}
+
+.rw-option-next:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+:root[lang="ar"] .rw-option-next > span {
+  transform: scaleX(-1);
 }
 
 /* The wizard's questions „Was möchten Sie erstellen?“ and „Welche Ansicht?“: the same cards, low (user request, 6
@@ -653,8 +588,6 @@
 .rw-wiz-question .rw-options-cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: 12px;
-  /* Room under the row for „Weiter“ over the picked card's foot: it covers only the card's padding, never its words. */
-  padding-bottom: 24px;
 }
 
 @media (max-width: 599.98px), (max-height: 599.98px) {
@@ -1806,6 +1739,73 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px 16px;
+}
+
+/* „Fertig“ and „Weiter“ beside „Modus“ and its tabs (`NextButton`): yellow, raised, with its arrow in a round – the way on
+   from the editor's two steps, on the sheet's own row so it takes no room of its own. */
+.rw-edit-next {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin: 0 0 4px;
+  padding: 3px 6px 3px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 var(--ink);
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rw-edit-next:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.rw-edit-next:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-edit-next:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rw-edit-next-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+:root[lang="ar"] .rw-edit-next-arrow {
+  transform: scaleX(-1);
+}
+
+/* On a phone it is as small as the tabs beside it. */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-edit-next {
+    gap: 6px;
+    min-height: 32px;
+    padding-inline-start: 12px;
+    font-size: 0.85rem;
+  }
+
+  .rw-edit-next-arrow {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 .rw-edit-bar > .rw-history {

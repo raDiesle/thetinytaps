@@ -117,102 +117,32 @@ const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "fini
 /** The step shown for one the chart lacks (a choice changed it away): the next one it has, else the print. */
 export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "print";
 
-/**
- * The steps on which a tap on a choice goes on by itself, so they have no „Weiter“: „print or on screen?“. Never the
- * wizard's two questions, where a tap picks an answer and shows its preview below, and „Weiter“ goes on (user request,
- * 6 December 2026).
- */
-const PICKED: ReadonlySet<WizardStep> = new Set(["output"]);
+/** The step after this one in the order of every step: the step shown for it is then the next one the chart has (`nextStepIn`). */
+export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.indexOf(step) + 1] ?? "print";
 
 /**
- * The stepper with „←“ (Zurück) and „→“ (Weiter), arrows without words, in one compact row on top of the step, never sticky – the same row in the
- * wizard (＋ Neu) and while a chart made is changed or printed. The buttons stand first, at the left (user request, 5
- * December 2026: „Zurück und Weiter mehr links und kompakter“), the stepper beside them: each step a number in a round
- * and one word (`STEP_WORDS`), the steps done ticked, the one on yellow (user request, 6 December 2026). A step done can
- * be tapped to go back to it; `free` lets every step be tapped, where the chart is made already (under „Bearbeiten“),
- * while the wizard's later steps wait for „Weiter“. On a step where a tap on a choice goes on (`PICKED`) there is no
- * „Weiter“. `nextHint` says what „Weiter“ does beyond going on (the wizard saves the chart first); `disabled` holds it
- * while the chart can't be made yet. „Zurück“ and „Weiter“ are one control (`.rw-step-nav`, user request, 6 December
- * 2026: „verbinde den Zurück- und Weiter-Knopf, damit er cool aussieht und zum Wizard zugehörig ist“): a capsule in the
- * stepper's ink, its halves parted by a line, „Weiter“ yellow like the step one is on – never two loose buttons.
- * **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die Linie nicht
- * zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the capsule's box always keeps the room of both halves
- * (`.rw-step-nav-room`, unseen), the steps are columns of one width with the round always on the same line, and one
- * unbroken track runs from round to round behind them, green up to the step shown – which is the biggest round, yellow
- * with a halo, its word bold under it.
+ * The stepper, in one compact row on top of the step, never sticky – the same row in the wizard (＋ Neu) and while a
+ * chart made is changed or printed: each step a number in a round and one word (`STEP_WORDS`), the steps done ticked,
+ * the one on yellow (user request, 6 December 2026). A step done can be tapped to go back to it; `free` lets every
+ * step be tapped, where the chart is made already (under „Bearbeiten“). **No „Zurück“ or „Weiter“ beside it** (user
+ * request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard“): back is a tap on a step done,
+ * and the way on stands in the step itself, where the hand already is – the arrow on the picked card (`OptionCard
+ * onNext`), „Fertig“ and „Weiter“ beside the sheet's tabs (`ChartEditor next`); a choice of „output“ or „way“ goes on
+ * by itself. **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die
+ * Linie nicht zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the steps are columns of one width with
+ * the round always on the same line, and one unbroken track runs from round to round behind them, green up to the step
+ * shown – which is the biggest round, yellow with a halo, its word bold under it.
  */
-export function StepRow({
-  steps,
-  step,
-  onStep,
-  free,
-  nextHint,
-  disabled,
-}: {
-  steps: WizardStep[];
-  step: WizardStep;
-  onStep: (step: WizardStep) => void;
-  free?: boolean;
-  nextHint?: string;
-  disabled?: boolean;
-}) {
+export function StepRow({ steps, step, onStep, free }: { steps: WizardStep[]; step: WizardStep; onStep: (step: WizardStep) => void; free?: boolean }) {
   const t = useT();
   const at = steps.indexOf(step);
-  const before = steps[at - 1];
-  const after = PICKED.has(step) ? undefined : steps[at + 1];
   const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
-  // Only the arrows, no words (user request, 6 December 2026: „kompakter, ohne Text“): their names are the tooltip and
-  // what is read out.
-  const backLabel = (
-    <span className="rw-step-arrow" aria-hidden>
-      ←
-    </span>
-  );
-  const nextLabel = (
-    <span className="rw-step-arrow" aria-hidden>
-      →
-    </span>
-  );
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
-      <div className="rw-step-navbox">
-        {(before || after) && (
-          <div className="rw-step-nav">
-            {before && (
-              <button
-                type="button"
-                className="rw-step-back"
-                title={`${t(BACK)}: ${name(before)}`}
-                aria-label={`${t(BACK)}: ${name(before)}`}
-                onClick={() => onStep(before)}
-              >
-                {backLabel}
-              </button>
-            )}
-            {after && (
-              <button
-                type="button"
-                className="rw-step-next"
-                title={`${t(NEXT)}: ${name(after)}${nextHint ? ` – ${nextHint}` : ""}`}
-                aria-label={`${t(NEXT)}: ${name(after)}${nextHint ? ` – ${nextHint}` : ""}`}
-                disabled={disabled}
-                onClick={() => onStep(after)}
-              >
-                {nextLabel}
-              </button>
-            )}
-          </div>
-        )}
-        {/* Both halves unseen, so the box keeps the whole capsule's width on every step and the stepper never moves. */}
-        <div className="rw-step-nav rw-step-nav-room" aria-hidden inert>
-          <span className="rw-step-back">{backLabel}</span>
-          <span className="rw-step-next">{nextLabel}</span>
-        </div>
-      </div>
       <ol className="rw-stepper">
         {steps.map((s, i) => {
           const state = i < at ? "done" : i === at ? "now" : "later";
-          const open = i !== at && (i < at || (free && !disabled));
+          const open = i !== at && (i < at || !!free);
           const inner = (
             <>
               <span className="rw-stepper-dot" aria-hidden>
@@ -386,12 +316,12 @@ const YOUR_CHOICE: EnglishFirst = {
 /**
  * A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. A big round
  * radio in its top corner says at a glance which is picked (user request, 6 December 2026: „was aktiv ausgewählt wurde
- * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“), and where the step goes on with this one
- * answer (`onNext`, the wizard's questions) a tap on the card already picked goes on, so a double click on any card
- * picks it and goes on (user request, 6 December 2026: „ein doppelter Klick, wenn schon eine Option aktiv ist, auch
- * weiter … dann braucht man keinen Weiter-Button mehr“, replacing the „Weiter →“ on the picked card's foot). That tap
- * asks `screenTap`, so the second click of a double click that already went on never also takes the next step's
- * answer lying under the pointer.
+ * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“). Where the step goes on with this answer
+ * (`onNext`: the wizard's questions, the cards' medium, the finish) the picked card carries a round yellow arrow on its
+ * foot (`.rw-option-next`; user request, 6 December 2026: „zeige wieder einen Pfeil-Button für Weiter an, wenn eine
+ * Option im Wizard aktiv ausgewählt ist“ – the arrow alone, no word), and a tap on the card already picked goes on too,
+ * so a double click on any card picks it and goes on. Both ask `screenTap`, so the second click of a double click that
+ * already went on never also takes the next step's answer lying under the pointer.
  */
 export function OptionCard({
   selected,
@@ -416,12 +346,12 @@ export function OptionCard({
   note?: string;
   /** A small label over its top edge, as „Empfohlen“ on the choice that suits most. */
   badge?: string;
-  /** Goes on with this answer: a tap on the card while it is picked. */
+  /** Goes on with this answer: the arrow on the picked card, or a tap on the card while it is picked. */
   onNext?: () => void;
 }) {
   const t = useT();
   return (
-    <div className="rw-option-cell">
+    <div className={`rw-option-cell${onNext ? " rw-option-goes" : ""}`}>
       <button
         type="button"
         className="rw-option"
@@ -454,15 +384,24 @@ export function OptionCard({
           ))}
         </span>
       </button>
+      {/* Beside the card's button, never inside it: a button can't hold another. */}
+      {selected && onNext && (
+        <button
+          type="button"
+          className="rw-option-next"
+          title={`${t(NEXT)}: ${title}`}
+          aria-label={`${t(NEXT)}: ${title}`}
+          onClick={() => screenTap() && onNext()}
+        >
+          <span aria-hidden>→</span>
+        </button>
+      )}
     </div>
   );
 }
 
-/** „Weiter“, the stepper's arrow on, in its tooltip and read out. */
-const NEXT: EnglishFirst = { en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" };
-
-/** „Zurück“, the stepper's arrow back, in its tooltip and read out. */
-const BACK: EnglishFirst = { en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" };
+/** „Weiter“, the picked card's arrow, in its tooltip and read out. */
+export const NEXT: EnglishFirst = { en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" };
 
 /** The picked answer's tooltip: a second tap on it goes on. */
 const TAP_AGAIN: EnglishFirst = {
@@ -1166,8 +1105,10 @@ export interface AcrylicPick {
  * stickers, their number chosen by ▲ ▼ (user request, 4 December 2026). Under each question a search for what it needs
  * at the Amazon store of the visitor's country (`shopLinks.tsx`).
  */
-export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: AcrylicPick; nowWay?: NowWayPick }) {
+export function FinishStep({ way, acrylic, nowWay, onNext }: { way: PrintWay; acrylic?: AcrylicPick; nowWay?: NowWayPick; onNext?: () => void }) {
   const t = useT();
+  // The arrow on goes on the last question's picked card, where the step ends.
+  const acrylicNext = nowWay ? undefined : onNext;
   const all = (points: Point[]) => points.map((p) => t(p));
   const onAcrylic = !!acrylic?.on;
   return (
@@ -1200,6 +1141,7 @@ export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: 
               })}
               pros={all(ACRYLIC_PROS)}
               cons={all(ACRYLIC_CONS)}
+              onNext={acrylicNext}
             />
             <OptionCard
               selected={!acrylic.on}
@@ -1216,6 +1158,7 @@ export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: 
               })}
               pros={all(BARE_PROS)}
               cons={all(BARE_CONS)}
+              onNext={acrylicNext}
             />
           </OptionRow>
           {acrylic.on && (
@@ -1246,6 +1189,7 @@ export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: 
               picture={w.field ? <FieldPic /> : <ArrowPic />}
               title={t(w.label)}
               note={t(w.note)}
+              onNext={onNext}
             />
           ))}
           {TICK_WAYS.map((w) => (
@@ -1258,6 +1202,7 @@ export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: 
               // Behind acrylic the pen wipes off and the stickers peel off: that replaces what speaks against paper.
               pros={onAcrylic ? [t(ON_ACRYLIC[w.id]), ...all(w.pros.slice(1))] : all(w.pros)}
               cons={onAcrylic ? all(w.cons.filter((c) => !c.en.startsWith("– A sheet lasts"))) : all(w.cons)}
+              onNext={onNext}
             />
           ))}
         </OptionRow>
@@ -1352,11 +1297,14 @@ export function MediumStep({
   cardsTitle,
   cardsOn,
   onCardsOn,
+  onNext,
 }: {
   /** The question over the cards' choice: a plan's cards, a board's stars and cards. */
   cardsTitle: string;
   cardsOn: CardsMedium;
   onCardsOn: (on: CardsMedium) => void;
+  /** On to the next step: the arrow on the picked card. */
+  onNext?: () => void;
 }) {
   const t = useT();
   const all = (points: Point[]) => points.map((p) => t(p));
@@ -1378,6 +1326,7 @@ export function MediumStep({
           })}
           pros={all(PAPER_CARDS_PROS)}
           cons={all(PAPER_CARDS_CONS)}
+          onNext={onNext}
         />
         <OptionCard
           selected={cardsOn === "photo"}
@@ -1394,6 +1343,7 @@ export function MediumStep({
           })}
           pros={all(PHOTO_CARDS_PROS)}
           cons={all(PHOTO_CARDS_CONS)}
+          onNext={onNext}
         />
       </OptionRow>
     </section>

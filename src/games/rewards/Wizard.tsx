@@ -51,11 +51,12 @@ const spanShownFirst = (draft: Draft, spans: Span[]): SpanId => {
  * its style in a step of its own, the sheet shown as it prints (user request, 6 December 2026: „Stil“ beside the chart's
  * box made it tall and looked odd). Both questions always show the chart of the answer picked below their cards, as it
  * prints (`ChoiceShown`; user request, 6 December 2026: „im ersten Schritt soll immer die Vorschau angezeigt werden“ –
- * „untendrunter“ –, then „auch dort“ for the view): a tap on a card only picks it and its preview follows, and „Weiter“
- * goes on. Opened on a kind (`WizardStart`, the Countdown's book, the editor's quick choice) it starts at the view. On
- * top the same row as while a chart made is changed or printed (`StepRow`): the stepper with a word for every step,
- * „← Zurück“ to the step before and „Weiter“, which on the style saves the chart and asks whether it is printed or used
- * on the screen.
+ * „untendrunter“ –, then „auch dort“ for the view): a tap on a card only picks it and its preview follows, and the
+ * arrow on the picked card (or a second tap on it) goes on. Opened on a kind (`WizardStart`, the Countdown's book, the
+ * editor's quick choice) it starts at the view. On top the same row as while a chart made is changed or printed
+ * (`StepRow`): the stepper with a word for every step, a step done a tap back to it; beside the sheet's tabs
+ * „Fertig“ goes on from the content and „Weiter“ from the style, which saves the chart and asks whether it is printed
+ * or used on the screen.
  */
 export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft: Draft) => void }) {
   const t = useT();
@@ -106,7 +107,7 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
       className="rw-wizard"
       aria-label={t({ de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" })}
     >
-      <StepRow steps={steps} step={stage} onStep={onStep} nextHint={stage === "style" ? t(SAVES_HINT) : undefined} disabled={!ready(shown)} />
+      <StepRow steps={steps} step={stage} onStep={onStep} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
           <OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>
@@ -149,6 +150,10 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
           onChange={setDraft}
           making
           stage={stage}
+          // „Fertig“ goes on to the style, „Weiter“ there saves the chart and asks whether it is printed.
+          onNext={() => onStep(stage === "edit" ? "style" : "output")}
+          nextHint={stage === "style" ? t(SAVES_HINT) : undefined}
+          nextDisabled={!ready(shown)}
           more={
             draft.type === "board" ? (
               <Editor board={draft.board} onChange={(patch) => setDraft({ type: "board", board: { ...draft.board, ...patch } })} />

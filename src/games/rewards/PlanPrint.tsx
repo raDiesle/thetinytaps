@@ -187,7 +187,7 @@ export function PlanPrint({
   companions: PosterCompanion[];
   /** The wizard's step shown, or „where“: only the question where the sheet is printed, asked under „Drucken“. */
   step: PrintStep | "where";
-  /** Called once „where“ or „way“ is answered: a tap on either goes on by itself. */
+  /** On to the next step: once „where“ or „way“ is answered (a tap on either goes on by itself), or by the arrow on the picked card of „medium“ and „finish“. */
   onAnswered?: () => void;
   onChange: (patch: Partial<PlanPrintOptions>) => void;
   /** The plan changed here: what moves along (`nowField`), which the screen follows too. */
@@ -237,7 +237,8 @@ export function PlanPrint({
         poster={posterCm}
       />
     );
-  if (step === "medium") return <MediumStep cardsTitle={t(PLAN_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} />;
+  if (step === "medium")
+    return <MediumStep cardsTitle={t(PLAN_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} onNext={onAnswered} />;
   if (step === "finish")
     return (
       <FinishStep
@@ -257,6 +258,7 @@ export function PlanPrint({
               }
             : undefined
         }
+        onNext={onAnswered}
       />
     );
 

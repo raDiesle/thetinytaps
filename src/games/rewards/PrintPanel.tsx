@@ -121,7 +121,7 @@ export function PrintPanel({
   companions: PosterCompanion[];
   /** The wizard's step shown, or „where“: only the question where the sheet is printed, asked under „Drucken“. */
   step: PrintStep | "where";
-  /** Called once „where“ or „way“ is answered: a tap on either goes on by itself. */
+  /** On to the next step: once „where“ or „way“ is answered (a tap on either goes on by itself), or by the arrow on the picked card of „medium“ and „finish“. */
   onAnswered?: () => void;
   onChange: (patch: Partial<PrintOptions>) => void;
 }) {
@@ -172,9 +172,16 @@ export function PrintPanel({
         poster={posterCm}
       />
     );
-  if (step === "medium") return <MediumStep cardsTitle={t(BOARD_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} />;
+  if (step === "medium")
+    return <MediumStep cardsTitle={t(BOARD_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} onNext={onAnswered} />;
   if (step === "finish")
-    return <FinishStep way={way} acrylic={way === "fixed" ? { on: !!chosen.acrylic, onAcrylic: (acrylic) => onChange({ acrylic }) } : undefined} />;
+    return (
+      <FinishStep
+        way={way}
+        acrylic={way === "fixed" ? { on: !!chosen.acrylic, onAcrylic: (acrylic) => onChange({ acrylic }) } : undefined}
+        onNext={onAnswered}
+      />
+    );
 
   const poster = (
     <PosterPrint
