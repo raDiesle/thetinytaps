@@ -24,7 +24,7 @@ import {
 } from "./catalog";
 import { ALL_PARTS, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
 import { HourPic, ItemPic, MarkPic, NightPic, PartyPic } from "./pictures";
-import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
+import { ChildPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
 import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
@@ -252,8 +252,8 @@ export function PlanSheet({
   const props: StepsProps = { plan, ticks: shown, linked, today, day, look, fresh, counts: counting(plan), edit: editing };
 
   // The child's photo (user request, November 2026): in a corner of the head, which grows to hold it, or beside the heading.
-  // While it is made without a photo, an example stands in the top left corner and the head makes room for it.
-  const framed = framedPhoto(plan.photo, editing);
+  // While it is made without a photo, a small example stands beside the heading, so the head is as tall as on paper.
+  const framed = plan.photo;
   const head = photoHead(framed);
   const corner = photoInCorner(framed);
   const photo = <ChildPhoto photo={plan.photo} editing={editing} />;
@@ -518,15 +518,15 @@ const ADD_STAR_FIELD: EnglishFirst = {
 };
 
 /**
- * 🗑️ „Löschen“ of a card while it is made, a tab growing out of its frame above its top left corner (user request, 27
- * November 2026) – with `every` the week grid's row, every day's card alike. Its ⇄ „Bild austauschen“ sits on its
- * picture (`CardPicture`).
+ * 🗑️ of a card while it is made, a small round on its top left corner (user feedback, 6 December 2026) – with `every`
+ * the week grid's row, every day's card alike. Its ⇄ sits on the top right corner (`CardSwap`).
  */
 function CardActions({ cell, label, every = false }: { cell: string; label: string; every?: boolean }) {
   const t = useT();
   return (
     <SheetAction
       act="delete"
+      bare
       ask={t(DELETE_ASK).replace("{name}", label)}
       data={{ "data-edit": "delete-card", "data-cell": cell, "data-every": every ? "" : undefined }}
     />
@@ -549,15 +549,16 @@ function CardPicture({ item, lines, edit = false }: { item: PlanStep; lines: boo
 }
 
 /**
- * ⇄ „Bild austauschen“ of a card while it is made: a tab growing out of the card's frame above its top right corner,
- * across from the 🗑️ tab – never on the picture, which it hid (user feedback, 1 December 2026). With `every` the week
- * grid's row, every day's card alike.
+ * ⇄ of a card while it is made: a small round on the card's top right corner, across from the 🗑️, lying on the frame's
+ * corner rather than over the picture's middle (user feedback, 1 and 6 December 2026). With `every` the week grid's row,
+ * every day's card alike.
  */
 function CardSwap({ cell, label, every = false }: { cell: string; label: string; every?: boolean }) {
   const t = useT();
   return (
     <SheetAction
       act="swap"
+      bare
       ask={t({
         de: "„{name}“ austauschen",
         en: "Swap “{name}”",
@@ -640,18 +641,22 @@ function NoSteps() {
 /**
  * A part's sign before its line: the Tagesplan's pictures by default, another set or a picture or photo of its own
  * where one was swapped (`PartSignPic`), big, as it stands for the whole line; its name only read out. While the plan
- * is made it carries ⇄ „Bild austauschen“ on its top right, which opens the part's signs – a tap on the sign does too,
- * where „Ohne Zeichen“ hides the signs of every part (user request, 27 November 2026: never a „Zeichen“ choice in the
- * band) –, and 🗑️, which takes this time of day off the chart, its cards joining the nearest part left (user request,
+ * is made it carries ⇄ on its top right, which opens the part's signs – a tap on the sign does too, where „Ohne
+ * Zeichen“ hides the signs of every part (user request, 27 November 2026: never a „Zeichen“ choice in the band) –, and
+ * 🗑️ on its top left, which takes this time of day off the chart, its cards joining the nearest part left (user request,
  * 6 December 2026: the times of day are changed right on the sheet, never chosen in the band; `PartAdd` gives one
- * back). Hidden signs leave a pale „＋ Zeichen“ in their place while the plan is made, which brings them back.
+ * back). Both are small rounds without words on the sign's corners, so the sign is as big as on paper (user feedback,
+ * 6 December 2026: „Tauschen“ and „Löschen“ under it took its room). Hidden signs leave a pale „＋ Zeichen“ in their
+ * place while the plan is made, which brings them back.
  */
 function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: boolean; edit: boolean }) {
   const t = useT();
   const slot = SLOT_BY_ID.get(part);
   if (!slot) return null;
   const name = t(slot.label);
-  const remove = edit && <SheetAction act="delete" ask={t(REMOVE_PART).replace("{name}", name)} data={{ "data-edit": "remove-part", "data-part": part }} />;
+  const remove = edit && (
+    <SheetAction act="delete" bare ask={t(REMOVE_PART).replace("{name}", name)} data={{ "data-edit": "remove-part", "data-part": part }} />
+  );
   if (!signSetOf(plan.signs))
     return edit ? (
       <span className="pl-part">
@@ -674,16 +679,13 @@ function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: 
         data-part={edit ? part : undefined}
       >
         <PartSignPic chart={plan} part={part} lines={lines} />
+        {edit && (
+          <>
+            {remove}
+            <SheetAction act="swap" bare ask={t(SWAP_SIGN).replace("{name}", name)} data={{ "data-edit": "part-sign", "data-part": part }} />
+          </>
+        )}
       </span>
-      {edit && (
-        <SheetAction
-          act="swap"
-          ask={t(SWAP_SIGN).replace("{name}", name)}
-          label={t({ en: "Swap", de: "Tauschen", zh: "更换", hi: "बदलें", es: "Cambiar", ar: "تبديل", ru: "Сменить" })}
-          data={{ "data-edit": "part-sign", "data-part": part }}
-        />
-      )}
-      {remove}
     </span>
   );
 }
@@ -1049,9 +1051,10 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                 const share = lines.length > 1 ? lines.length : 1;
                 const { cols, rows } = planLayout(Math.max(1, row.length), (aspect * (box ? 1.5 : 1.12) * width * share) / cardAspect);
                 const inLine = lines.length > 1 && rows === 1;
-                // A part being made with room for more cards puts its ＋ between them (`InsertGap`): each of its rows a
-                // line of its own then, so a ＋ always stands in the middle between two cards, never glued to one card's
-                // edge (user feedback, 5 December 2026) – the editor need not place the cards exactly as the chart does.
+                // A part being made with room for more cards puts its ＋ between them (`InsertGap`), so a ＋ always stands
+                // in the middle between two cards, never glued to one card's edge (user feedback, 5 December 2026) – in
+                // items that take no room, so every card keeps the size and place it has on paper (user request, 6
+                // December 2026): a line spreads them as its cards, a grid has a zero-wide column between its card columns.
                 const gaps = insertable && row.length > 0;
                 const slot = (step: PlanStep) => (
                   <li className="pl-slot">
@@ -1083,11 +1086,22 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                       chunks.length === 1 ? (
                         gapped(row, true)
                       ) : (
-                        <div className="pl-lines">
-                          {chunks.map((chunk, i) => (
-                            <Fragment key={chunk[0].id}>{gapped(chunk, i === 0)}</Fragment>
-                          ))}
-                        </div>
+                        <ol
+                          className="pl-steps pl-gapped pl-gap-grid"
+                          style={{ gridTemplateColumns: `repeat(${cols}, 0px minmax(0, 1fr)) 0px`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+                        >
+                          {chunks.map((chunk, c) =>
+                            chunk.map((step, i) => (
+                              <Fragment key={step.id}>
+                                {/* A row's first column: the ＋ before the first card, an empty one before the others (the ＋
+                                    between them is the row above's last). */}
+                                {i === 0 && (c === 0 ? <InsertGap cell={cellKey(day, step.id)} side="before" /> : <li className="pl-gap" aria-hidden />)}
+                                {slot(step)}
+                                <InsertGap cell={cellKey(day, step.id)} side="after" />
+                              </Fragment>
+                            )),
+                          )}
+                        </ol>
                       )
                     ) : (
                       <ol
@@ -1420,6 +1434,7 @@ function RowTools({ plan, row, key0, withDelete, first }: { plan: Plan; row: Pla
           <SheetAction
             act="delete"
             side="right"
+            bare
             ask={t(DELETE_ASK).replace("{name}", label)}
             data={{ "data-edit": "delete-card", "data-cell": key0, "data-every": "" }}
           />
@@ -1499,6 +1514,16 @@ function RowTools({ plan, row, key0, withDelete, first }: { plan: Plan; row: Pla
 }
 
 /**
+ * How wide the row tools' column is while a week is made, in day columns: narrow, its tools one above the other, so the
+ * days keep nearly the width they have on paper (user request, 6 December 2026: „Bearbeiten“ as close to the print view
+ * as it can be).
+ */
+const TOOLS_COLUMN = 0.7;
+
+/** The least the row tools' column takes, so − ＋ and ▲ ▼ still stand side by side in a low row on a phone held upright. */
+const TOOLS_MIN = "60px";
+
+/**
  * A week of stars: a plan with a Zähler drawn as a reward chart always was – a row per card (every card of the week once,
  * `weekRows`, in the day's order: the morning's first, then the day's, then the evening's, each part on its own tint),
  * a column per day, big star fields in each cell, today's column marked. Whether one card stands at each row's start or
@@ -1522,11 +1547,11 @@ function WeekStars(props: StepsProps) {
   // The first day that has a row's card names it in the keys of the row's own actions.
   const keyOf = (row: PlanStep) => cellKey(week.find((d) => stepsOn(plan, d).some((s) => s.id === row.id)) ?? day, row.id);
   const head = pictures ? 0 : 1.5;
-  const tools = edit ? 1.6 : 0;
+  const tools = edit ? TOOLS_COLUMN : 0;
   // A row is never much taller than a day's column is wide, so a week of one card keeps round fields in the middle.
   const colWidth = 100 / (head + week.length + tools);
   const rowMax = colWidth * (pictures ? 2.2 : 1.4);
-  const columns = `${pictures ? "" : "minmax(0, 1.5fr) "}repeat(7, minmax(0, 1fr))${edit ? " minmax(0, 1.6fr)" : ""}`;
+  const columns = `${pictures ? "" : "minmax(0, 1.5fr) "}repeat(7, minmax(0, 1fr))${edit ? ` minmax(${TOOLS_MIN}, ${TOOLS_COLUMN}fr)` : ""}`;
   const template = `auto repeat(${rows.length}, minmax(0, ${rowMax.toFixed(1)}cqw))`;
   return (
     <div className={`pl-wgrid${pictures ? " pl-wgrid-pics" : ""}`} style={{ gridTemplateColumns: columns, gridTemplateRows: template }}>
@@ -1545,6 +1570,7 @@ function WeekStars(props: StepsProps) {
               {edit && (
                 <SheetAction
                   act="delete"
+                  bare
                   ask={t(DELETE_ASK).replace("{name}", label(row))}
                   data={{ "data-edit": "delete-card", "data-cell": keyOf(row), "data-every": "" }}
                 />
@@ -1724,6 +1750,7 @@ function NightCard({
             {hour === undefined && (
               <SheetAction
                 act="swap"
+                bare
                 ask={t({
                   de: "Bild der Nächte ändern",
                   en: "Change the picture of the nights",
@@ -1739,6 +1766,7 @@ function NightCard({
             {night.state === "later" && (
               <SheetAction
                 act="delete"
+                bare
                 ask={
                   hour === undefined
                     ? t({

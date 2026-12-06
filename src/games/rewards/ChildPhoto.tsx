@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { type Figure, useFigure } from "@/lib/common";
 import { type Texts, useT } from "@/lib/language";
-import { type ChartPhoto, DEFAULT_PHOTO_PLACE, frameRatio, type PhotoPlace, photoPlaceOf } from "./chartPhoto";
+import { type ChartPhoto, frameRatio, type PhotoPlace, photoPlaceOf } from "./chartPhoto";
 import { photoUrl } from "./photoStore";
 import { picture } from "./pictures";
 import { GhostNote, NOT_PRINTED_TIP, SheetAction } from "./SheetAction";
@@ -94,13 +94,12 @@ export function photoHead(photo: ChartPhoto | undefined): { className: string; s
 }
 
 /**
- * The photo the head is laid out for: the chart's own, or – while the chart is made and has none – the example's in
- * the top left corner (user request, 1 December 2026), so the head keeps the room a photo would take.
+ * Where the example stands and its shape: beside the heading, as small as the heading's line, so the head takes no room
+ * the print would not take (user request, 6 December 2026: „Bearbeiten“ as close as it can be to the print view – the
+ * example in the top left corner made the head taller and every card below smaller). A chosen photo goes to its own
+ * place (top left by default) and the head makes room for it there, on paper too.
  */
-export const framedPhoto = (photo: ChartPhoto | undefined, editing: boolean): ChartPhoto | undefined => photo ?? (editing ? EXAMPLE_PHOTO : undefined);
-
-/** Where the example stands and its shape: a portrait in the top left corner, where a new photo goes. */
-const EXAMPLE_PHOTO: ChartPhoto = { key: "", place: DEFAULT_PHOTO_PLACE, ratio: 4 / 5 };
+const EXAMPLE_PHOTO: ChartPhoto = { key: "", place: "title", ratio: 4 / 5 };
 
 /** The example photos of a made-up child (painted by Gemini, `EXAMPLE_PHOTO_QUEUE`), the boy's and the girl's by „Wer spielt?“. */
 const EXAMPLE_PICTURES: Record<Figure, string> = { boy: "beispiel-kind-junge", girl: "beispiel-kind-maedchen" };
@@ -114,7 +113,7 @@ const EXAMPLE_PICTURES: Record<Figure, string> = { boy: "beispiel-kind-junge", g
 export function ChildPhoto({ photo, editing }: { photo: ChartPhoto | undefined; editing: boolean }) {
   const t = useT();
   const url = usePhotoUrl(photo?.key);
-  if (!photo || url === null) return editing ? <ExamplePortrait place={photoPlaceOf(photo)} /> : null;
+  if (!photo || url === null) return editing ? <ExamplePortrait /> : null;
   const place = photoPlaceOf(photo);
   return (
     <span
@@ -134,6 +133,7 @@ export function ChildPhoto({ photo, editing }: { photo: ChartPhoto | undefined; 
           />
           <SheetAction
             act="delete"
+            bare
             ask={t({
               en: "Delete the photo?",
               de: "Foto löschen?",
@@ -159,7 +159,7 @@ export function ChildPhoto({ photo, editing }: { photo: ChartPhoto | undefined; 
  * picture is made –, pale, dashed and marked „wird nicht gedruckt“ (`GhostNote`). A tap on it, or on „Foto wählen“,
  * opens the photo window (`data-edit="add-photo"`).
  */
-function ExamplePortrait({ place }: { place: PhotoPlace }) {
+function ExamplePortrait() {
   const t = useT();
   const figure = useFigure();
   const src = picture(EXAMPLE_PICTURES[figure]);
@@ -174,7 +174,7 @@ function ExamplePortrait({ place }: { place: PhotoPlace }) {
   });
   return (
     <span
-      className={`rw-portrait rw-portrait-${place} rw-ghost`}
+      className="rw-portrait rw-portrait-title rw-portrait-example rw-ghost"
       style={{ "--rw-portrait-ratio": frameRatio(EXAMPLE_PHOTO) } as CSSProperties}
       data-edit="add-photo"
       role="button"
@@ -184,6 +184,7 @@ function ExamplePortrait({ place }: { place: PhotoPlace }) {
     >
       <SheetAction
         act="swap"
+        bare
         ask={add}
         label={t({ en: "Choose photo", de: "Foto wählen", zh: "选择照片", hi: "फ़ोटो चुनें", es: "Elegir foto", ar: "اختيار صورة", ru: "Выбрать фото" })}
         data={{ "data-edit": "add-photo" }}

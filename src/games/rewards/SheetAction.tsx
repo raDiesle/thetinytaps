@@ -19,6 +19,7 @@ export function SheetAction({
   label,
   data,
   side = act === "delete" ? "left" : "right",
+  bare = false,
 }: {
   act: SheetAct;
   /** Its question or whole name, shown under the mouse and read out („Zähne putzen löschen?“). */
@@ -29,18 +30,33 @@ export function SheetAction({
   data: Record<`data-${string}`, string | undefined>;
   /** The side it sits on, so its question opens towards the thing and not off the sheet. */
   side?: "left" | "right";
+  /**
+   * Only its sign in a small round, no words: where the sign says it plainly and words would take the room of what it
+   * acts on (a part's sign, a card's corners; user feedback, 6 December 2026). Its question still shows under the mouse.
+   */
+  bare?: boolean;
 }) {
   const t = useT();
   const words = label ?? t(ACT_LABELS[act]);
   return (
     // An empty title keeps the card's own tooltip (its name) from showing over the question.
-    <span className={`rw-act rw-act-${act} rw-act-${side}`} {...data} data-ask={ask} role="button" tabIndex={0} aria-label={ask} title="">
+    <span
+      className={`rw-act rw-act-${act} rw-act-${side}${bare ? " rw-act-bare" : ""}`}
+      {...data}
+      data-ask={ask}
+      role="button"
+      tabIndex={0}
+      aria-label={ask}
+      title=""
+    >
       <span className="rw-act-sign" aria-hidden>
         <ActSign act={act} />
       </span>
-      <span className="rw-act-text" aria-hidden>
-        {words}
-      </span>
+      {!bare && (
+        <span className="rw-act-text" aria-hidden>
+          {words}
+        </span>
+      )}
     </span>
   );
 }
@@ -94,15 +110,16 @@ export function PlusSign({ minus = false }: { minus?: boolean }) {
 /**
  * ⇄ „Belohnung ändern“ on the reward while the chart is made, the plan's and the board's alike, and beside it the brush
  * „Aussehen“, which opens the reward field's looks drawn as they will stand on the sheet (user request, 5 December
- * 2026: chosen on the field itself, no longer in „Stil“). No 🗑️ (user feedback, November 2026): „Ohne Belohnung“ is a
- * reward to pick in its window like the others, so a chart always has one chosen.
+ * 2026: chosen on the field itself, no longer in „Stil“) – both small rounds without words in its corners, so they take
+ * none of the reward's room (user feedback, 6 December 2026); their names show under the mouse. No 🗑️ (user feedback,
+ * November 2026): „Ohne Belohnung“ is a reward to pick in its window like the others, so a chart always has one chosen.
  */
 export function RewardActions() {
   const t = useT();
   return (
     <>
-      <SheetAction act="swap" ask={t(CHANGE_REWARD)} label={t(CHANGE_REWARD)} data={{ "data-edit": "reward" }} />
-      <SheetAction act="look" side="left" ask={t(CHANGE_REWARD_LOOK)} data={{ "data-edit": "reward-look" }} />
+      <SheetAction act="swap" bare ask={t(CHANGE_REWARD)} data={{ "data-edit": "reward" }} />
+      <SheetAction act="look" bare side="left" ask={t(CHANGE_REWARD_LOOK)} data={{ "data-edit": "reward-look" }} />
     </>
   );
 }
