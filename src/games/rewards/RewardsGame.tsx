@@ -21,7 +21,7 @@ import { loadLinkedDays } from "./linked";
 import { PanelButton, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
-import { type MakeStep, makeSteps, type Output, OutputStep, StepRow } from "./PrintSteps";
+import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, StepRow } from "./PrintSteps";
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
@@ -230,12 +230,14 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setStep(null);
     setPanel(panel === which ? null : which);
   };
-  // A Countdown has no cards and skips the step that asks for them; „finish“ only where there is something to choose –
-  // a fixed sheet's acrylic, a Jetzt – Dann's marking. A step the chart lacks shows the next one it has.
+  // A Countdown has no cards and skips the step that asks for them; „medium“ only where cards are cut out, since where
+  // the sheet goes is asked under „Drucken“; „finish“ only where there is something to choose – a fixed sheet's
+  // acrylic, a Jetzt – Dann's marking. A step the chart lacks shows the next one it has.
   const hasWay = type === "board" || (!!plan && printsCards(plan) !== "never");
-  const finish = type === "board" ? boardWay(boards.print) === "fixed" : !!plan && (planWay(plan, plans.print) === "fixed" || choosesNowWay(plan));
-  const steps = makeSteps(hasWay, finish);
-  const shownStep = step && !steps.includes(step) ? (step === "way" ? "medium" : "print") : step;
+  const way = type === "board" ? boardWay(boards.print) : plan ? planWay(plan, plans.print) : "fixed";
+  const finish = type === "board" ? way === "fixed" : !!plan && (way === "fixed" || choosesNowWay(plan));
+  const steps = makeSteps(hasWay, way === "cards", finish);
+  const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
   /** A step of „Bearbeiten & Drucken“, from the step bar or „Weiter“: shown from its top. */
   const goStep = (next: MakeStep) => {
     setWizard(null);
@@ -326,7 +328,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
-  const print = (step: Exclude<MakeStep, "edit" | "output">) =>
+  const print = (step: Exclude<MakeStep, "edit" | "output"> | "where", onAnswered?: () => void) =>
     type === "board"
       ? board && (
           <PrintPanel
@@ -334,6 +336,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             options={boards.print}
             companions={companions}
             step={step}
+            onAnswered={onAnswered}
             onChange={(patch) => updateBoards({ print: { ...boards.print, ...patch } })}
           />
         )
@@ -344,6 +347,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             options={plans.print}
             companions={companions}
             step={step}
+            onAnswered={onAnswered}
             onChange={(patch) => updatePlans({ print: { ...plans.print, ...patch } })}
             onPlan={changePlan}
           />
@@ -369,9 +373,9 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       onKind={designKind}
     />
   ) : shownStep === "output" ? (
-    <OutputStep onOutput={output} />
+    <OutputStep onOutput={output} where={print("where", () => output("print"))} />
   ) : shownStep && shownStep !== "edit" ? (
-    print(shownStep)
+    print(shownStep, shownStep === "way" ? () => goStep("medium") : undefined)
   ) : panel === "certificate" && certificate && board ? (
     <Certificate key={board.id} board={board} color={boards.print.color} onChange={changeBoard} onEdit={openEditor} onClose={() => setPanel(null)} />
   ) : panel === "review" && review && board ? (

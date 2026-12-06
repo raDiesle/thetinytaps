@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { NOW_WAYS } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
@@ -44,13 +44,13 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
     ru: "Неизменно или сменно?",
   },
   medium: {
-    en: "Where to print?",
-    de: "Wo drucken?",
-    zh: "在哪里打印？",
-    hi: "कहाँ प्रिंट करें?",
-    es: "¿Dónde imprimir?",
-    ar: "أين تُطبع؟",
-    ru: "Где печатать?",
+    en: "Where to print the cards?",
+    de: "Wo die Karten drucken?",
+    zh: "卡片在哪里打印？",
+    hi: "कार्ड कहाँ प्रिंट करें?",
+    es: "¿Dónde imprimir las tarjetas?",
+    ar: "أين تُطبع البطاقات؟",
+    ru: "Где печатать карточки?",
   },
   finish: {
     en: "Frame & marking",
@@ -65,18 +65,26 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
 };
 
 /**
- * The steps a chart goes through: after the editor the question „print or on screen?“, then for paper the way where
- * it may have cards (a Countdown has none), where it is printed, the frame and marking where there is something to
- * choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow, field, stickers or pen), and the print.
+ * The steps a chart goes through: after the editor the question „print or on screen?“ (which asks for paper at once
+ * where the sheet is printed, user request, 6 December 2026), then the way where it may have cards (a Countdown has
+ * none), where the cards to cut out are printed (`cutOut`: only where they are swapped), the frame and marking where
+ * there is something to choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow, field, stickers or pen), and
+ * the print.
  */
-export const makeSteps = (cards: boolean, finish: boolean): MakeStep[] => [
+export const makeSteps = (cards: boolean, cutOut: boolean, finish: boolean): MakeStep[] => [
   "edit",
   "output",
   ...(cards ? (["way"] as const) : []),
-  "medium",
+  ...(cards && cutOut ? (["medium"] as const) : []),
   ...(finish ? (["finish"] as const) : []),
   "print",
 ];
+
+/** Every step in its order, whatever a chart skips. */
+const ALL_STEPS: MakeStep[] = ["edit", "output", "way", "medium", "finish", "print"];
+
+/** The step shown for one the chart lacks (a choice changed it away): the next one it has, else the print. */
+export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "print";
 
 /**
  * „← Zurück“ and „Weiter →“, small and on the left above the step (user request, 5 December 2026: „nur einen
@@ -168,17 +176,25 @@ function ScreenPic() {
 
 /**
  * Step 2: printed or used on the screen (user request, 5 December 2026: „der zweite Schritt fragt, ob man es drucken
- * will oder digital verwenden“). A tap on either goes on at once – to the print's steps or to the chart in use. The
- * card for paper says from the start that the grown-up picks where it is printed: no service is set by the page.
+ * will oder digital verwenden“). „Am Bildschirm“ goes on at once to the chart in use; „Drucken“ asks right there, under
+ * it, whether the sheet is printed at home or at a photo service (`where`, the panels' `WhereRow`; user request, 6
+ * December 2026: „direkt bei Drucken gefragt“), and that answer goes on to the print's steps. The card for paper says
+ * from the start that the grown-up picks where it is printed: no service is set by the page.
  */
-export function OutputStep({ onOutput }: { onOutput: (output: Output) => void }) {
+export function OutputStep({ onOutput, where }: { onOutput: (output: Output) => void; where?: ReactNode }) {
   const t = useT();
+  const [printing, setPrinting] = useState(false);
+  // The question comes below the two cards, often under the screen's edge: brought into sight as it comes.
+  const whereRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (printing) whereRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [printing]);
   return (
     <section className="rw-step-body">
       <OptionRow question={t(STEP_NAMES.output)}>
         <OptionCard
-          selected={false}
-          onClick={() => onOutput("print")}
+          selected={printing}
+          onClick={() => (where ? setPrinting(true) : onOutput("print"))}
           picture={<PrinterPic />}
           title={t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" })}
           pros={[
@@ -240,6 +256,7 @@ export function OutputStep({ onOutput }: { onOutput: (output: Output) => void })
           ]}
         />
       </OptionRow>
+      {printing && <div ref={whereRef}>{where}</div>}
     </section>
   );
 }
@@ -1097,29 +1114,21 @@ export function FinishStep({ way, acrylic, nowWay }: { way: PrintWay; acrylic?: 
 }
 
 /**
- * The step „Wo drucken?“: only where the chart is printed (user request, 5 December 2026: „der Schritt fragt nur ab, wo
- * man drucken will“) – at home on A4, or at a photo service of the grown-up's own choice as a poster, each with its
- * pros and cons and beside a door to show its size (`DoorScale`) – and, with cards, where they are printed. No shop is
+ * Where the sheet is printed, asked right under „Drucken“ in the step „Drucken oder am Bildschirm?“ (user requests, 5
+ * December 2026: „fragt nur ab, wo man drucken will“, and 6 December 2026: „direkt bei Drucken“): at home on A4, or at
+ * a photo service of the grown-up's own choice as a poster, each with its pros and cons and beside a door to show its
+ * size (`DoorScale`). A tap on either goes on. Nothing is marked when it comes up: it is a new question. No shop is
  * named: they differ from country to country.
  */
-export function MediumStep({
+export function WhereRow({
   medium,
   onMedium,
-  cards,
-  cardsTitle,
-  cardsOn,
-  onCardsOn,
   page,
   poster,
 }: {
-  medium: PrintMedium;
+  /** The answer marked, if any. */
+  medium?: PrintMedium;
   onMedium: (medium: PrintMedium) => void;
-  /** Whether the chart comes with cards (or stars) to cut out. */
-  cards: boolean;
-  /** The question over the cards' choice: a plan's cards, a board's stars and cards. */
-  cardsTitle: string;
-  cardsOn: CardsMedium;
-  onCardsOn: (on: CardsMedium) => void;
   /** The A4 page as it lies or stands, in cm. */
   page: { width: number; height: number };
   /** The poster size chosen, in cm, with its name. */
@@ -1129,87 +1138,105 @@ export function MediumStep({
   const besideDoor = useBesideDoor();
   const all = (points: Point[]) => points.map((p) => t(p));
   return (
-    <section className="rw-step-body">
-      <OptionRow
-        question={t({
-          en: "Where would you like to print the chart?",
-          de: "Wo möchten Sie die Tafel drucken?",
-          zh: "您想在哪里打印这张表？",
-          hi: "आप चार्ट कहाँ प्रिंट करना चाहते हैं?",
-          es: "¿Dónde quiere imprimir la tabla?",
-          ar: "أين تريدون طباعة اللوحة؟",
-          ru: "Где вы хотите напечатать таблицу?",
+    <OptionRow
+      question={t({
+        en: "Where would you like to print the chart?",
+        de: "Wo möchten Sie die Tafel drucken?",
+        zh: "您想在哪里打印这张表？",
+        hi: "आप चार्ट कहाँ प्रिंट करना चाहते हैं?",
+        es: "¿Dónde quiere imprimir la tabla?",
+        ar: "أين تريدون طباعة اللوحة؟",
+        ru: "Где вы хотите напечатать таблицу?",
+      })}
+    >
+      <OptionCard
+        selected={medium === "a4"}
+        onClick={() => onMedium("a4")}
+        picture={<DoorScale width={page.width} height={page.height} label={besideDoor(t(A4_SIZE))} />}
+        title={t({
+          en: "At home, on paper",
+          de: "Zu Hause auf Papier",
+          zh: "在家用纸打印",
+          hi: "घर पर, कागज़ पर",
+          es: "En casa, en papel",
+          ar: "في البيت على الورق",
+          ru: "Дома на бумаге",
         })}
-      >
+        pros={all(A4_PROS)}
+        cons={all(A4_CONS)}
+      />
+      <OptionCard
+        selected={medium === "poster"}
+        onClick={() => onMedium("poster")}
+        picture={<DoorScale width={poster.width} height={poster.height} label={besideDoor(poster.name)} />}
+        title={t({
+          en: "As a photo poster, at a photo service of your choice",
+          de: "Als Fotoposter, beim Fotoservice Ihrer Wahl",
+          zh: "做成照片海报，在您选的冲印服务",
+          hi: "फ़ोटो पोस्टर के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
+          es: "Como póster fotográfico, en el servicio de fotos que elija",
+          ar: "كملصق صور لدى خدمة الصور التي تختارونها",
+          ru: "Фотопостером, в фотосервисе на ваш выбор",
+        })}
+        pros={all(POSTER_PROS)}
+        cons={all(POSTER_CONS)}
+      />
+    </OptionRow>
+  );
+}
+
+/**
+ * The step „Wo die Karten drucken?“: only where cards are cut out and swapped – at home on paper or as photo prints at
+ * a photo service. Where the sheet itself goes was asked under „Drucken“ already (`WhereRow`).
+ */
+export function MediumStep({
+  cardsTitle,
+  cardsOn,
+  onCardsOn,
+}: {
+  /** The question over the cards' choice: a plan's cards, a board's stars and cards. */
+  cardsTitle: string;
+  cardsOn: CardsMedium;
+  onCardsOn: (on: CardsMedium) => void;
+}) {
+  const t = useT();
+  const all = (points: Point[]) => points.map((p) => t(p));
+  return (
+    <section className="rw-step-body">
+      <OptionRow question={cardsTitle}>
         <OptionCard
-          selected={medium === "a4"}
-          onClick={() => onMedium("a4")}
-          picture={<DoorScale width={page.width} height={page.height} label={besideDoor(t(A4_SIZE))} />}
+          selected={cardsOn === "a4"}
+          onClick={() => onCardsOn("a4")}
+          picture={<PaperCardsPic />}
           title={t({
-            en: "At home, on paper",
-            de: "Zu Hause auf Papier",
-            zh: "在家用纸打印",
-            hi: "घर पर, कागज़ पर",
-            es: "En casa, en papel",
-            ar: "في البيت على الورق",
-            ru: "Дома на бумаге",
+            en: "At home, on paper to cut out",
+            de: "Zu Hause auf Papier, zum Ausschneiden",
+            zh: "在家用纸打印，自己剪",
+            hi: "घर पर, काटने वाले कागज़ पर",
+            es: "En casa, en papel para recortar",
+            ar: "في البيت على ورق للقص",
+            ru: "Дома на бумаге, вырезать",
           })}
-          pros={all(A4_PROS)}
-          cons={all(A4_CONS)}
+          pros={all(PAPER_CARDS_PROS)}
+          cons={all(PAPER_CARDS_CONS)}
         />
         <OptionCard
-          selected={medium === "poster"}
-          onClick={() => onMedium("poster")}
-          picture={<DoorScale width={poster.width} height={poster.height} label={besideDoor(poster.name)} />}
+          selected={cardsOn === "photo"}
+          onClick={() => onCardsOn("photo")}
+          picture={<PhotoCardsPic />}
           title={t({
-            en: "As a photo poster, at a photo service of your choice",
-            de: "Als Fotoposter, beim Fotoservice Ihrer Wahl",
-            zh: "做成照片海报，在您选的冲印服务",
-            hi: "फ़ोटो पोस्टर के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
-            es: "Como póster fotográfico, en el servicio de fotos que elija",
-            ar: "كملصق صور لدى خدمة الصور التي تختارونها",
-            ru: "Фотопостером, в фотосервисе на ваш выбор",
+            en: "As photo prints, at a photo service of your choice",
+            de: "Als Fotoabzüge, beim Fotoservice Ihrer Wahl",
+            zh: "冲印成照片，在您选的冲印服务",
+            hi: "फ़ोटो प्रिंट के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
+            es: "Como copias fotográficas, en el servicio de fotos que elija",
+            ar: "كصور مطبوعة لدى خدمة الصور التي تختارونها",
+            ru: "Фотоотпечатками, в фотосервисе на ваш выбор",
           })}
-          pros={all(POSTER_PROS)}
-          cons={all(POSTER_CONS)}
+          pros={all(PHOTO_CARDS_PROS)}
+          cons={all(PHOTO_CARDS_CONS)}
         />
       </OptionRow>
-      {cards && (
-        <OptionRow question={cardsTitle}>
-          <OptionCard
-            selected={cardsOn === "a4"}
-            onClick={() => onCardsOn("a4")}
-            picture={<PaperCardsPic />}
-            title={t({
-              en: "At home, on paper to cut out",
-              de: "Zu Hause auf Papier, zum Ausschneiden",
-              zh: "在家用纸打印，自己剪",
-              hi: "घर पर, काटने वाले कागज़ पर",
-              es: "En casa, en papel para recortar",
-              ar: "في البيت على ورق للقص",
-              ru: "Дома на бумаге, вырезать",
-            })}
-            pros={all(PAPER_CARDS_PROS)}
-            cons={all(PAPER_CARDS_CONS)}
-          />
-          <OptionCard
-            selected={cardsOn === "photo"}
-            onClick={() => onCardsOn("photo")}
-            picture={<PhotoCardsPic />}
-            title={t({
-              en: "As photo prints, at a photo service of your choice",
-              de: "Als Fotoabzüge, beim Fotoservice Ihrer Wahl",
-              zh: "冲印成照片，在您选的冲印服务",
-              hi: "फ़ोटो प्रिंट के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
-              es: "Como copias fotográficas, en el servicio de fotos que elija",
-              ar: "كصور مطبوعة لدى خدمة الصور التي تختارونها",
-              ru: "Фотоотпечатками, в фотосервисе на ваш выбор",
-            })}
-            pros={all(PHOTO_CARDS_PROS)}
-            cons={all(PHOTO_CARDS_CONS)}
-          />
-        </OptionRow>
-      )}
     </section>
   );
 }

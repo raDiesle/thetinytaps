@@ -55,7 +55,7 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
   );
   const [peek, setPeek] = useState<{ title: string; draft: Draft; pick: () => void } | null>(null);
   // Only to count the steps in the row's name: what comes after „print or on screen?“ is decided there.
-  const steps = makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never", false);
+  const steps = makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never", false, false);
   // A kind's chart is built from the draft so far, so going back keeps what was already chosen (its colours, a photo).
   const ofKind = (next: ChartKind) => draftOfKind(next, draft, language);
   const spans = spansOf(draft, true);

@@ -355,13 +355,16 @@ line, never a party a child taps into. The certificate prints in colour or grey 
 „das Bearbeiten und Drucken separat vom Verwenden digital des Plans“, and the modes and the way to print were not seen
 enough): „👆 Am Bildschirm“ (the chart in use, the child taps it – nothing of paper there) and „✏️ Bearbeiten“ (never
 „Bearbeiten & Drucken“: a chart made may as well stay on the screen; a new chart's first step says „Erstellen“,
-`CREATE`; user request, 5 December 2026), where the chart is made one question at a time (`makeSteps(cards, finish)` in
-`PrintSteps.tsx`): **edit** (the chart itself turned into the editor, above), **output** – „Drucken oder am
+`CREATE`; user request, 5 December 2026), where the chart is made one question at a time (`makeSteps(cards, cutOut,
+finish)` in `PrintSteps.tsx`): **edit** (the chart itself turned into the editor, above), **output** – „Drucken oder am
 Bildschirm?“ (`OutputStep`, two picture cards; „Drucken“ says at once that grown-ups pick where they print and the site
-prescribes no service; „Am Bildschirm“ shows the chart in use), **way** – „Fest oder austauschbar?“, „Alles fest auf
+prescribes no service; „Am Bildschirm“ shows the chart in use) – a tap on „Drucken“ marks it and asks right under it,
+in the same step, where the sheet is printed: at home on A4 or the photo poster at a photo service of one's choice,
+each beside a door to show its size (`WhereRow`, rendered by the panels as their step `"where"`, `DoorScale`; user
+request, 6 December 2026: „direkt bei Drucken gefragt, ob man zu Hause drucken will oder mit einem Fotoservice“), and
+that answer goes on –, **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `badge`; a Countdown has no way step, `printsCards` never), **medium** –
-only where to print (`MediumStep`: at home on A4, or the photo poster at a photo service of one's choice, each beside a
-door to show its size, `DoorScale`; with swappable cards what they go on, paper to cut or photo prints), **finish**
+„Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
 where it applies (`FinishStep`: on a fixed sheet acrylic or not, each with what speaks for and against it and a link to
 frames, `AcrylicNote` then in the print step; on a Jetzt – Dann without a Zähler the arrow, the „Jetzt“ field,
 stickers or pen) and **print**, the only step with the preview: the poster's panel, the cards' photo prints, or the A4
@@ -455,7 +458,7 @@ the edge and a calm middle, T-48), each with a `-quer` twin for a landscape post
 The preview dashes the `POSTER_SAFE_MM` margin, warns where a picture prints under `SHARP_DPI` and names the largest
 sharp format (`blurriest`, `largestSharp`), and a door of 2 m shows the poster at true size beside it (`DoorScale`, the
 one everyday thing used as a measure, user request, 3 December 2026: a door, bed and child at once were too much – the
-wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
+question under „Drucken“ shows A4 beside the same door). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
 „ganzes Bild“, an acrylic frame and a whiteboard marker or stickers, a clothes peg for a plan.
 
 ## Rules
@@ -485,7 +488,7 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - No fox, bear or Tapsi as decoration on a poster (T-33 asked for them at the edge): mascots stand only where they do
   something (root `CLAUDE.md`).
 - **One everyday thing shows a print's size: a door of 2 m** (`DoorScale`, user request, 3 December 2026): the poster's
-  panel and the wizard's „Wo drucken?“ show the sheet at true size beside it, with a caption „… neben einer Tür (2 m)“
+  panel and the question under „Drucken“ (`WhereRow`) show the sheet at true size beside it, with a caption „… neben einer Tür (2 m)“
   (`useBesideDoor`) – never a room of several things or a child beside it.
 - A row of choices styled for itself overrides the shared `.choice` as `.choice.rw-…`: its legend floats left
   (`start-screen.css`), and big picture buttons wrapped beside it until a rule of their own set it on a line of its own.
@@ -518,7 +521,9 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - **The page has two worlds, „Am Bildschirm“ and „Bearbeiten“, on one big switch** (user request, 3 December 2026,
   replacing the three modes of 2 December; named „Bearbeiten“ since 5 December 2026): using the chart on the device is
   apart from making it, and nothing of paper (preview, way, medium) shows „Am Bildschirm“. Making asks one question at
-  a time – edit, print or on screen?, fixed or swappable?, where to print?, acrylic and marking, print (`makeSteps`) –
+  a time – edit, print or on screen? (with „Drucken“ asking at once: at home or at a photo service?, user request, 6
+  December 2026 – never a step of its own later), fixed or swappable?, where to print the cards?, acrylic and marking,
+  print (`makeSteps`) –
   with only „← Zurück“ and „Weiter →“, compact at the left and never sticky, never the numbered steps, a fourth button
   or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
   photo cards, acrylic) is a step of it, never an option while editing, and the print's preview comes only in the last

@@ -78,7 +78,7 @@ import {
   themeVars,
 } from "./catalog";
 import { PAGE_WORLDS } from "./pageParts";
-import { makeSteps } from "./PrintSteps";
+import { makeSteps, nextStepIn } from "./PrintSteps";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -916,9 +916,14 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(page).toContain("<StepRow");
     expect(page).not.toMatch(/de: "Gestalten"/);
     for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
-    // After editing: print or on screen, then fixed or swappable, where to print, acrylic and marking – the preview last.
-    expect(makeSteps(true, true)).toEqual(["edit", "output", "way", "medium", "finish", "print"]);
-    expect(makeSteps(false, false)).toEqual(["edit", "output", "medium", "print"]);
+    // After editing: print or on screen (asking at once where the sheet is printed), then fixed or swappable, where the
+    // cards to cut out are printed, acrylic and marking – the preview last.
+    expect(makeSteps(true, true, true)).toEqual(["edit", "output", "way", "medium", "finish", "print"]);
+    expect(makeSteps(true, false, true)).toEqual(["edit", "output", "way", "finish", "print"]);
+    expect(makeSteps(false, false, false)).toEqual(["edit", "output", "print"]);
+    // A step a choice took away shows the next one there is.
+    expect(nextStepIn(makeSteps(true, false, true), "medium")).toBe("finish");
+    expect(nextStepIn(makeSteps(false, false, false), "way")).toBe("print");
     // Rückblick, Urkunde and ‹ › belong to the chart in use, never to its making.
     expect(page).toContain("{!wizard && !step && (review || certificate) && (");
   });
@@ -1095,9 +1100,24 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(read("rewards.css")).not.toMatch(/\.rw-step-row \{[^}]*position: sticky;/);
     // The wizard's „Weiter“ saves the chart and asks next: print, or use it on screen?
     expect(page).toContain('setStep("output")');
-    expect(page).toContain("<OutputStep onOutput={output} />");
+    expect(page).toContain('<OutputStep onOutput={output} where={print("where", () => output("print"))} />');
     // „＋ Neu“ stands first, left of the charts' tabs.
     expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<TabDelete"));
+  });
+
+  // User request, 6 December 2026: „beim Schritt „Drucken oder am Bildschirm“ wird direkt bei Drucken gefragt, ob man zu
+  // Hause drucken will oder mit einem Fotoservice“.
+  test("„Drucken“ asks right there whether the sheet is printed at home or at a photo service", () => {
+    const steps = read("PrintSteps.tsx");
+    const output = steps.slice(steps.indexOf("export function OutputStep"), steps.indexOf("export function", steps.indexOf("export function OutputStep") + 10));
+    expect(output).toContain("where ? setPrinting(true)");
+    expect(output).toContain("{printing && <div ref={whereRef}>{where}</div>}");
+    const where = steps.slice(steps.indexOf("export function WhereRow"), steps.indexOf("export function MediumStep"));
+    for (const text of ["Zu Hause auf Papier", "Als Fotoposter, beim Fotoservice Ihrer Wahl", "<DoorScale"]) expect(where).toContain(text);
+    // The later step asks only for the cards, and only where they are cut out.
+    const medium = steps.slice(steps.indexOf("export function MediumStep"));
+    expect(medium.slice(0, medium.indexOf("\n}\n"))).not.toContain("<DoorScale");
+    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(read(panel)).toContain('if (step === "where")');
   });
 
   test("print or on screen, then fixed (recommended) or swappable: a tap goes on by itself, the preview comes last", () => {
