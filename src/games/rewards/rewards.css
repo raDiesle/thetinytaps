@@ -1671,12 +1671,23 @@
 }
 
 /*
- * The sheet with its tabs docked on its top edge (user request, 6 December 2026): ↶ ↷ on the left, the tab to the view
- * not shown on the right, both standing on the sheet's dashed edge. Never sticky (user request, 5 December 2026).
+ * The sheet lies in a folder with one tab (user request, 6 December 2026: „mehr integriert andocken an den Plan
+ * darunter“, then „Druckansicht soll nach links … nicht mit der Karte darunter verbunden“): the tab to the view not
+ * shown stands at the folder's top left, flush with its left edge, in the folder's own fill and line and over its top
+ * edge, so tab and folder are one shape and no edge runs on under the tab; ↶ ↷ stand on the right. While the sheet is
+ * changed the folder is white with a dashed line, a sign that the sheet can be tapped anywhere; in the print view it is
+ * grey with a solid line, as a print preview lays the paper. Never sticky (user request, 5 December 2026).
  */
 .rw-sheet-dock {
+  --rw-folder-fill: #fffdf7;
+  --rw-folder-line: 3px dashed color-mix(in srgb, var(--ink) 45%, transparent);
   display: flex;
   flex-direction: column;
+}
+
+.rw-proof-dock {
+  --rw-folder-fill: color-mix(in srgb, var(--ink) 11%, #f4f1ec);
+  --rw-folder-line: 3px solid color-mix(in srgb, var(--ink) 40%, transparent);
 }
 
 .rw-edit-bar {
@@ -1684,8 +1695,16 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px 16px;
-  /* Down onto the sheet's dashed edge, which lies 7 px outside its box. */
-  margin-bottom: 7px;
+}
+
+.rw-sheet-dock > .rw-main {
+  padding: 8px;
+  border: var(--rw-folder-line);
+  border-start-start-radius: 0;
+  border-start-end-radius: 14px;
+  border-end-start-radius: 14px;
+  border-end-end-radius: 14px;
+  background: var(--rw-folder-fill);
 }
 
 .rw-history {
@@ -1723,22 +1742,23 @@
   line-height: 1;
 }
 
-/* In the print view the sheet has no dashed edge: the tabs stand right on the paper. */
-.rw-proof-dock > .rw-edit-bar {
-  margin-bottom: 0;
-}
-
-/* The tab to the other view: paper joined to the sheet, open at its foot. */
+/*
+ * The folder's tab to the other view: the folder's fill and line, open at its foot, laid over the folder's top edge by
+ * that line's width (its fill covers the edge there) – never a tab of its own colour standing on a line.
+ */
 .rw-view-tab {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  padding: 2px 16px;
-  border: 2px solid var(--ink);
+  margin-bottom: -3px;
+  padding: 2px 16px 5px;
+  border: var(--rw-folder-line);
   border-bottom: 0;
   border-radius: 12px 12px 0 0;
-  background: var(--sunshine);
+  background: var(--rw-folder-fill);
   color: inherit;
   font: inherit;
   font-size: 0.95rem;
@@ -1747,11 +1767,11 @@
 }
 
 .rw-view-tab:hover {
-  filter: brightness(1.04);
+  filter: brightness(0.97);
 }
 
+/* In the print view a tap on the sheet brings the editor back. */
 .rw-edit-box.rw-proof {
-  outline: none;
   cursor: pointer;
 }
 
@@ -1760,13 +1780,6 @@
   display: flex;
   flex: 1;
   min-width: 0;
-}
-
-/* The sheet while it is changed: it carries a dashed edge, a sign that it can be tapped anywhere. */
-.rw-edit-box {
-  outline: 3px dashed color-mix(in srgb, var(--ink) 45%, transparent);
-  outline-offset: 4px;
-  border-radius: 6px;
 }
 
 /* The sheet while it is changed: every place to change a tap, outlined under the mouse (a plan's in planner.css). */

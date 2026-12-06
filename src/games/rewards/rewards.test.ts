@@ -1225,9 +1225,23 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
       expect(read("rewards.css")).not.toContain(gone);
     }
     expect(editor).toContain('{proof ? "✏️" : "🖨️"}');
-    // The tab and ↶ ↷ stand on the sheet's top edge, in one dock with it.
+    // The tab and ↶ ↷ stand on the sheet's top edge, in one dock with it – the tab on the left (user request, 6 December
+    // 2026: „Druckansicht soll nach links“).
     const dock = editor.slice(editor.indexOf("className={`rw-sheet-dock"));
     expect(dock.indexOf('className="rw-edit-bar"')).toBeLessThan(dock.indexOf('className="rw-main"'));
+    expect(dock.indexOf("<ViewTab")).toBeLessThan(dock.indexOf('className="rw-history"'));
+    // Tab and folder are one shape (same request: „nicht mit der Karte darunter verbunden … man sieht die Kante“): the
+    // tab takes the folder's fill and line and lies over its top edge, and the sheet carries no edge of its own round it.
+    const css = read("rewards.css");
+    const rule = (selector: string) => css.slice(css.indexOf(`${selector} {\n  padding`)).split("}")[0];
+    const tab = css.slice(css.indexOf(".rw-view-tab {")).split("}")[0];
+    for (const part of ["background: var(--rw-folder-fill)", "border: var(--rw-folder-line)"]) {
+      expect(tab).toContain(part);
+      expect(rule(".rw-sheet-dock > .rw-main")).toContain(part);
+    }
+    expect(tab).toContain("margin-bottom: -3px");
+    expect(tab).toContain("z-index: 1");
+    expect(css).not.toMatch(/\.rw-edit-box \{[^}]*outline:/);
     // Nothing on top sticks while the page scrolls (user request, 5 December 2026).
     expect(read("rewards.css")).not.toMatch(/\.rw-edit-bar \{[^}]*position: sticky;/);
   });
