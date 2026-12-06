@@ -423,10 +423,19 @@ on a collecting board the next size; not on a day board), „nur noch einmal am 
 `suggestsCertificate`), a line under the board asks „Klappt es schon von selbst?“ and opens the Urkunde – a grown-up's
 line, never a party a child taps into. The certificate prints in colour or grey as the board does.
 
-**Two worlds** on one big switch on top (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
-„das Bearbeiten und Drucken separat vom Verwenden digital des Plans“, and the modes and the way to print were not seen
-enough): „👆 Am Bildschirm“ (the chart in use, the child taps it – nothing of paper there) and „✏️ Bearbeiten“ (never
-„Bearbeiten & Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), where the chart
+**Three worlds** on one switch (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
+„das Bearbeiten und Drucken separat vom Verwenden digital des Plans“), **drawn signs only** – a screen, the pencil, a
+printer, their names and a line on each only in the tooltip and read out (user request, 6 December 2026: „zeige nur
+Icons an“) – standing at the right end of the row of „＋ Neu“ and the tabs, together with ‹ Heute › (or a board's ‹ › of
+its weeks) and a board's Rückblick and Urkunde (`.rw-topbar-tools`; same request: „in die gleiche Zeile … damit wir
+Platz sparen“; on a phone held upright they wrap onto a second line rather than hide off the row's end): „Am
+Bildschirm“ (the chart in use, the child taps it – nothing of paper there), „Bearbeiten“ (never „Bearbeiten &
+Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), which always starts at the
+step „Bearbeiten“, the chart's content, as the wizard for a new chart does, and „Drucken“, the same steps entered
+later: at „Drucken oder am Bildschirm?“ with „Drucken“ already picked and its question where to print shown at once
+(`printFirst` in `RewardsGame`, `OutputStep printing`; user request, 6 December 2026: „das Drucken startet den Wizard
+einfach später im Prozess und springt direkt hin zu der ersten Frage, die relevant für das Drucken ist“). The switch
+shows „Bearbeiten“ on during „Bearbeiten“ and „Stil“, „Drucken“ on every step after them. The chart
 is made one question at a time (`makeSteps(cards, cutOut, finish)` in `PrintSteps.tsx`): **edit** („Bearbeiten“, the chart itself
 turned into the editor, above), **style** („Stil“, its looks over the print view), **output** – „Drucken oder am
 Bildschirm?“ (`OutputStep`, two picture cards; „Drucken“ says at once that grown-ups pick where they print and the site
@@ -444,8 +453,7 @@ group with its own options (orientation, ink, the note) and „Drucken“. Choic
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
 and its name highlighted. On top of every step the one row of „← Zurück“, „Weiter →“ and the stepper
 (`StepRow`, above), never sticky. A tap on a choice of „output“ or „way“ goes on to the next question by itself;
-later steps keep their choices and go on with „Weiter“. Switching back to the world „Bearbeiten“ returns to the step
-left last. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
+later steps keep their choices and go on with „Weiter“. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
 sideways row and the switch a line of its own.
 
 **Pfeil, Karte wandert, Aufkleber oder Stift** (`NOW_WAYS`, `Plan.nowField`, `PlanPrintOptions.tick`) is chosen in the
@@ -592,9 +600,12 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
 - **A Zeitraum never changes the kind** (user request, 4 December 2026): each kind offers only the spans that fit it
   (`spansOf`), so picking one keeps a Countdown a Countdown and a Zeitplan a Zeitplan. A shape that is a different
   chart (pairs, collecting, waiting) is a kind of its own in the quick choice, never a span of another kind.
-- **The page has two worlds, „Am Bildschirm“ and „Bearbeiten“, on one big switch** (user request, 3 December 2026,
-  replacing the three modes of 2 December; named „Bearbeiten“ since 5 December 2026): using the chart on the device is
-  apart from making it, and nothing of paper (preview, way, medium) shows „Am Bildschirm“. Making asks one question at
+- **The page has three worlds, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch of drawn signs in the tabs'
+  row** (user request, 3 December 2026, replacing the three modes of 2 December; named „Bearbeiten“ since 5 December
+  2026; „Drucken“ and signs only since 6 December 2026): using the chart on the device is apart from making it, and
+  nothing of paper (preview, way, medium) shows „Am Bildschirm“. „Bearbeiten“ and „Drucken“ are two ways into the
+  same steps, never a second wizard: a new world or shortcut enters `makeSteps` at a step of its own. Nothing on the
+  page above the chart takes a row of its own beside the tabs' row (`rewards.test.ts`). Making asks one question at
   a time – edit, style, print or on screen? (with „Drucken“ asking at once: at home or at a photo service?, user request,
   6 December 2026 – never a step of its own later), fixed or swappable?, where to print the cards?, acrylic and marking,
   print (`makeSteps`) –
@@ -762,7 +773,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   (`.rw-making .rw-first > .menu-head`), and the first row starts beside the corner.
 - **In daily use the chart is the page** (user request, 5 December 2026: „wenn man eine Tafel angelegt hat, sollte per
   Default alle Optionen … mehr versteckt werden … der Fokus liegt auf die Bedienung des Plans für das Kind“): „Am
-  Bildschirm“ shows only the chart; its tabs, „＋ Neu“, the two worlds, Rückblick and Urkunde and ‹ Heute › wait behind
+  Bildschirm“ shows only the chart; its tabs, „＋ Neu“, the three worlds, Rückblick and Urkunde and ‹ Heute › wait behind
   one paper note „Tafeln & Optionen ▾“ with a drawn pencil, clipped at the top left right beside the ✕ corner (user
   request, 6 December 2026: beside the fullscreen note on the right it was not found; `.rw-options-fold`, `daily` and
   `optionsOpen` in `RewardsGame`), closed on every visit (not stored), after „Am Bildschirm“ is chosen and on the way back to

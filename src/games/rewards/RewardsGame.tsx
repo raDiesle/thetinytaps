@@ -18,7 +18,7 @@ import { keepOnlyPhotos } from "./photoStore";
 import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
 import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
-import { PanelButton, useComputer, WorldSwitch } from "./pageParts";
+import { PanelButton, type PageWorld, PencilIcon, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
 import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, type PrintStep, StepRow, type WizardStep } from "./PrintSteps";
@@ -113,8 +113,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
    * right on it, with the wizard's own editor – at once where the shelf's calendar asks for it), then the print wizard.
    */
   const [step, setStep] = useState<MakeStep | null>(() => (opensEditor(location.state) ? "edit" : null));
-  /** The step last shown, where switching back to „Bearbeiten & Drucken“ goes on. */
-  const [lastStep, setLastStep] = useState<MakeStep>("edit");
+  /** Opened by the world „Drucken“: the question „print or on screen?“ starts with „Drucken“ picked, its question where to print shown. */
+  const [printFirst, setPrintFirst] = useState(false);
   /** Weeks (days, months) back from the current one on a board, days from today on a plan; 0 is now. */
   const [back, setBack] = useState(0);
   // The chart in daily use keeps its tabs and options folded away (user request, 5 December 2026): not stored, so
@@ -240,19 +240,27 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
   // The editor shows the chart's content and its style, two steps of one editor, so ↶ ↷ reach across both.
   const inEditor = shownStep === "edit" || shownStep === "style";
+  /** The world the switch shows on: in use, the editor's two steps, or the questions about paper after them. */
+  const world: PageWorld = !shownStep ? "use" : inEditor ? "make" : "print";
   /** A step of „Bearbeiten & Drucken“, from the step bar or „Weiter“: shown from its top. */
   const goStep = (next: MakeStep) => {
     setWizard(null);
     setPanel(null);
     setStep(next);
-    setLastStep(next);
+    setPrintFirst(false);
     window.scrollTo({ top: 0 });
   };
-  /** The world switch: the chart in use, or making it again where it was left. */
+  /**
+   * The world switch: the chart in use; „Bearbeiten“, the wizard from its first step; or „Drucken“, the same wizard
+   * from its first question about paper, „Drucken“ already picked (user request, 6 December 2026).
+   */
   // Back in daily use the options fold away again: the chart is the page.
-  const switchWorld = (world: "use" | "make") => {
-    if (world === "make") goStep(lastStep);
-    else {
+  const switchWorld = (world: PageWorld) => {
+    if (world === "make") goStep("edit");
+    else if (world === "print") {
+      goStep("output");
+      setPrintFirst(true);
+    } else {
       show(type);
       setOptionsOpen(false);
     }
@@ -289,14 +297,12 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     else updatePlans({ plans: [...allPlans, draft.plan], current: draft.plan.id });
     show(draft.type);
     setStep("output");
-    setLastStep("output");
     // The wizard may have been scrolled far down: the new chart starts at the top of the page.
     window.scrollTo({ top: 0 });
   };
   /** „Print or on screen?“ answered: on to the print's first question, or the chart in use, its options folded away. */
   const output = (to: Output) => {
     if (to === "print") return goStep(steps[steps.indexOf("output") + 1]);
-    setLastStep("edit");
     show(type);
     setOptionsOpen(false);
     window.scrollTo({ top: 0 });
@@ -381,7 +387,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       stage={shownStep === "style" ? "style" : "edit"}
     />
   ) : shownStep === "output" ? (
-    <OutputStep onOutput={output} where={print("where", () => output("print"))} />
+    <OutputStep key={String(printFirst)} printing={printFirst} onOutput={output} where={print("where", () => output("print"))} />
   ) : shownStep && shownStep !== "edit" && shownStep !== "style" ? (
     print(shownStep, shownStep === "way" ? () => goStep("medium") : undefined)
   ) : panel === "certificate" && certificate && board ? (
@@ -477,31 +483,35 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                   );
                 })}
               </nav>
-              {/* A board's looks back belong to its use on screen. */}
-              {!wizard && !step && (review || certificate) && (
-                <div className="rw-mode-row">
-                  {review && <PanelButton open={panel === "review"} onClick={() => toggle("review")} emoji="📜" label={t(REVIEW)} />}
-                  {certificate && <PanelButton open={panel === "certificate"} onClick={() => toggle("certificate")} emoji="🏅" label={t(CERTIFICATE)} />}
+              {/*
+                In the same row as „＋ Neu“ and the tabs, at its right end (user request, 6 December 2026: „verschiebe die
+                Optionen in die gleiche Zeile … damit wir Platz sparen“): the way to earlier days, a board's looks back,
+                and the three worlds as signs. While the wizard is open none of them belongs to the chart behind it.
+              */}
+              {!wizard && (
+                <div className="rw-topbar-tools">
+                  {/* The view is chosen under „Bearbeiten“ (its Zeitraum); here only the way to earlier days. */}
+                  {!step && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
+                    <div className="rw-switch">
+                      <PeriodNav board={board} day={boardDay} back={back} setBack={setBack} />
+                    </div>
+                  )}
+                  {!step && type === "plan" && plan && plan.view !== "week" && (
+                    <div className="rw-switch">
+                      <DayNav day={planDay} shift={-back} setShift={(shift) => setBack(-shift)} />
+                    </div>
+                  )}
+                  {/* A board's looks back belong to its use on screen. */}
+                  {!step && (review || certificate) && (
+                    <div className="rw-mode-row">
+                      {review && <PanelButton open={panel === "review"} onClick={() => toggle("review")} emoji="📜" label={t(REVIEW)} />}
+                      {certificate && <PanelButton open={panel === "certificate"} onClick={() => toggle("certificate")} emoji="🏅" label={t(CERTIFICATE)} />}
+                    </div>
+                  )}
+                  <WorldSwitch world={world} onWorld={switchWorld} />
                 </div>
               )}
             </div>
-            {/* While the wizard is open, neither world belongs to the chart behind it. */}
-            {!wizard && (
-              <div className="rw-world-row">
-                <WorldSwitch world={step ? "make" : "use"} onWorld={switchWorld} />
-              </div>
-            )}
-            {/* The view is chosen under „Bearbeiten“ (its Zeitraum); here only the way to earlier days. */}
-            {!step && !wizard && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
-              <div className="rw-switch">
-                <PeriodNav board={board} day={boardDay} back={back} setBack={setBack} />
-              </div>
-            )}
-            {!step && !wizard && type === "plan" && plan && plan.view !== "week" && (
-              <div className="rw-switch">
-                <DayNav day={planDay} shift={-back} setShift={(shift) => setBack(-shift)} />
-              </div>
-            )}
           </div>
         )}
 
@@ -568,18 +578,6 @@ function DayNav({ day, shift, setShift }: { day: Date; shift: number; setShift: 
     </span>
   );
 }
-
-/**
- * A pencil drawn in the ink line of the page's notes, on the fold over the tabs and options: what lies behind it is
- * where the charts are changed (user request, 6 December 2026) – never an emoji beside drawn notes.
- */
-const PencilIcon = () => (
-  <svg className="rw-options-pencil" viewBox="0 0 24 24" aria-hidden>
-    <path d="M4 20 L5.2 15.2 L16.4 4 A2.3 2.3 0 0 1 20 7.6 L8.8 18.8 Z" />
-    <path d="M14.4 6 L18 9.6" />
-    <path d="M5.2 15.2 L8.8 18.8" />
-  </svg>
-);
 
 /** The fold over the tabs and options while a chart is used on the screen. */
 const CHARTS_AND_OPTIONS: EnglishFirst = {

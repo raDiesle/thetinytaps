@@ -52,12 +52,13 @@ export function PanelButton({ open, onClick, emoji, label }: { open: boolean; on
 }
 
 /**
- * The page's two worlds (user request, 3 December 2026: „das Bearbeiten und Drucken separat vom Verwenden digital des
+ * The page's worlds (user request, 3 December 2026: „das Bearbeiten und Drucken separat vom Verwenden digital des
  * Plans“): the chart used on the device, or made – changed on the sheet, then printed or used on the screen, one
- * question at a time (`StepRow`). The world of making is called only „Bearbeiten“ (user request, 5 December 2026: not
- * „Bearbeiten & Drucken“, since a chart made may as well stay on the screen); a new chart's first step says „Erstellen“.
+ * question at a time (`StepRow`). „Bearbeiten“ starts that wizard at its first step, the chart's content; „Drucken“
+ * starts the same wizard later, at its first question about paper (user request, 6 December 2026: „das Drucken startet
+ * den Wizard einfach später im Prozess“).
  */
-export type PageWorld = "use" | "make";
+export type PageWorld = "use" | "make" | "print";
 
 /** „Bearbeiten“: the first step of making, the chart itself turned into the editor (`ChartEditor`). */
 export const DESIGN: Localized = { de: "Bearbeiten", en: "Edit", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
@@ -73,11 +74,14 @@ export const ON_SCREEN: Texts = {
   ru: "На экране",
 };
 
-/** Each world with its signs, its name and a few words on what it is for, so it is plain which one is on. */
-export const PAGE_WORLDS: { id: PageWorld; emoji: string; label: Texts; hint: Texts }[] = [
+/**
+ * Each world with its drawn sign, its name and a few words on what it is for. The switch shows only the signs (user
+ * request, 6 December 2026: „zeige nur Icons an“, so it fits the row of the tabs); name and words are its tooltip and
+ * what is read out.
+ */
+export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
   {
     id: "use",
-    emoji: "👆",
     label: ON_SCREEN,
     hint: {
       en: "Your child taps on the device",
@@ -91,39 +95,89 @@ export const PAGE_WORLDS: { id: PageWorld; emoji: string; label: Texts; hint: Te
   },
   {
     id: "make",
-    emoji: "✏️",
     label: DESIGN,
     hint: {
-      en: "Change it, then print it or use it on screen",
-      de: "Ändern, dann drucken oder am Bildschirm nutzen",
-      zh: "修改后打印，或在屏幕上用",
-      hi: "बदलें, फिर प्रिंट करें या स्क्रीन पर इस्तेमाल करें",
-      es: "Cambiar y luego imprimir o usar en pantalla",
-      ar: "عدّلوا ثم اطبعوا أو استخدموا الشاشة",
-      ru: "Изменить, потом напечатать или открыть на экране",
+      en: "Change content and looks, step by step as for a new chart",
+      de: "Inhalt und Aussehen ändern, Schritt für Schritt wie beim Neuanlegen",
+      zh: "修改内容和外观，像新建时一样一步步来",
+      hi: "सामग्री और रूप बदलें, नया बनाने की तरह कदम-दर-कदम",
+      es: "Cambiar contenido y aspecto, paso a paso como al crear uno nuevo",
+      ar: "تعديل المحتوى والمظهر خطوة بخطوة كما عند الإنشاء",
+      ru: "Изменить содержание и вид – шаг за шагом, как при создании",
+    },
+  },
+  {
+    id: "print",
+    label: PRINT,
+    hint: {
+      en: "Straight to the questions about printing",
+      de: "Direkt zu den Fragen fürs Drucken",
+      zh: "直接进入打印的问题",
+      hi: "सीधे प्रिंट करने के सवालों पर",
+      es: "Directo a las preguntas para imprimir",
+      ar: "مباشرةً إلى أسئلة الطباعة",
+      ru: "Сразу к вопросам о печати",
     },
   },
 ];
 
+/** A pencil drawn in the ink line of the page's notes: where the charts are changed. */
+export const PencilIcon = ({ className = "rw-options-pencil" }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden>
+    <path d="M4 20 L5.2 15.2 L16.4 4 A2.3 2.3 0 0 1 20 7.6 L8.8 18.8 Z" />
+    <path d="M14.4 6 L18 9.6" />
+    <path d="M5.2 15.2 L8.8 18.8" />
+  </svg>
+);
+
+/** A screen on its stand, in the same line: the chart used on the device. */
+const ScreenIcon = () => (
+  <svg className="rw-world-icon" viewBox="0 0 24 24" aria-hidden>
+    <rect x="3" y="4" width="18" height="12.5" rx="1.8" />
+    <path d="M12 16.5 V20 M8 20.5 H16" />
+  </svg>
+);
+
+/** A printer with a sheet coming out, in the same line. */
+const PrinterIcon = () => (
+  <svg className="rw-world-icon" viewBox="0 0 24 24" aria-hidden>
+    <path d="M7 9 V3.5 H17 V9" />
+    <rect x="3" y="9" width="18" height="8" rx="1.8" />
+    <path d="M7 14 H17 V21 H7 Z" />
+    <path d="M9.5 17 H14.5" />
+  </svg>
+);
+
+const WORLD_ICONS: Record<PageWorld, () => ReactNode> = {
+  use: ScreenIcon,
+  make: () => <PencilIcon className="rw-world-icon" />,
+  print: PrinterIcon,
+};
+
 /**
- * The two worlds as two big halves of one switch, in a row of their own under the tabs, the one on filled and joined
- * to what follows (user request, 3 December 2026: the modes and the way to print were not seen enough).
+ * The worlds as one capsule of three drawn signs, the one on filled yellow and pressed in – in the row of „＋ Neu“ and
+ * the tabs, so they take no row of their own (user request, 6 December 2026).
  */
 export function WorldSwitch({ world, onWorld }: { world: PageWorld; onWorld: (world: PageWorld) => void }) {
   const t = useT();
   return (
     <div className="rw-worlds" role="group" aria-label={t({ en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" })}>
-      {PAGE_WORLDS.map((w) => (
-        <button key={w.id} type="button" className="rw-world" aria-pressed={world === w.id} title={t(w.hint)} onClick={() => onWorld(w.id)}>
-          <span className="rw-world-emoji" aria-hidden>
-            {w.emoji}
-          </span>
-          <span className="rw-world-text">
-            <span className="rw-world-label">{t(w.label)}</span>
-            <span className="rw-world-hint">{t(w.hint)}</span>
-          </span>
-        </button>
-      ))}
+      {PAGE_WORLDS.map((w) => {
+        const Icon = WORLD_ICONS[w.id];
+        return (
+          <button
+            key={w.id}
+            type="button"
+            className="rw-world"
+            aria-pressed={world === w.id}
+            aria-label={t(w.label)}
+            title={`${t(w.label)}: ${t(w.hint)}`}
+            onClick={() => onWorld(w.id)}
+          >
+            <Icon />
+          </button>
+        );
+      })}
     </div>
   );
 }

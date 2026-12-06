@@ -95,22 +95,27 @@
 }
 
 /*
- * The page's two worlds (`WorldSwitch`, user request, 3 December 2026: the modes and the way to print were not seen
- * enough): two big halves of one switch, the one on filled yellow and pressed in.
+ * The right end of the tabs' row (user request, 6 December 2026: one row for „＋ Neu“, the charts, ‹ Heute › and the
+ * worlds, to save room): the way to earlier days, the board's looks back and the worlds' signs.
  */
-.rw-world-row {
+.rw-topbar-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 10px 18px;
-  width: 100%;
+  justify-content: flex-end;
+  gap: 8px 14px;
+  margin-inline-start: auto;
 }
 
+/*
+ * The page's worlds (`WorldSwitch`): three drawn signs in one capsule – screen, pencil, printer –, the one on filled
+ * yellow and pressed in; their names only in the tooltip (user request, 6 December 2026: „zeige nur Icons an“).
+ */
 .rw-worlds {
   display: inline-flex;
+  flex: none;
   border: 3px solid var(--ink);
-  border-radius: 18px;
+  border-radius: 999px;
   background: var(--paper, #fff);
   background-image: var(--paper-grain);
   box-shadow: 0 3px 0 #3d304566;
@@ -118,17 +123,16 @@
 }
 
 .rw-world {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 6px 20px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  padding: 0;
   border: 0;
-  border-inline-start: 3px solid var(--ink);
+  border-inline-start: 2px solid var(--ink);
   background: transparent;
-  color: inherit;
+  color: var(--ink);
   font: inherit;
-  text-align: start;
   cursor: pointer;
 }
 
@@ -143,7 +147,6 @@
 .rw-world[aria-pressed="true"] {
   background: var(--sunshine);
   box-shadow: inset 0 3px 8px #3d304540;
-  cursor: default;
 }
 
 .rw-world:focus-visible {
@@ -151,26 +154,14 @@
   outline-offset: -6px;
 }
 
-.rw-world-emoji {
-  font-family: var(--font-emoji);
-  font-size: 1.8rem;
-  line-height: 1;
-}
-
-.rw-world-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.rw-world-label {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-
-.rw-world-hint {
-  font-size: 0.8rem;
-  opacity: 0.75;
+.rw-world-icon {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /*
@@ -1075,27 +1066,20 @@
     scrollbar-width: thin;
   }
 
-  .rw-world-row {
-    flex: 0 1 auto;
+  .rw-topbar-tools {
+    flex: none;
     flex-wrap: nowrap;
-    justify-content: flex-start;
-    min-width: 0;
-    width: auto;
-    gap: 8px;
+    gap: 6px 10px;
   }
 
   .rw-world {
-    min-height: 40px;
-    padding: 2px 12px;
-    white-space: nowrap;
+    width: 42px;
+    height: 36px;
   }
 
-  .rw-world-hint {
-    display: none;
-  }
-
-  .rw-world-emoji {
-    font-size: 1.3rem;
+  .rw-world-icon {
+    width: 22px;
+    height: 22px;
   }
 
   .rw-switch,
@@ -1122,6 +1106,23 @@
     min-width: 0;
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+}
+
+/*
+ * A phone held upright (narrower than any phone lying, so not the shared phone query): the row is too narrow for all of
+ * it, so ‹ Heute › and the worlds wrap onto a line of their own rather than hide off its end.
+ */
+@media (max-width: 540px) {
+  .rw-pickers > .rw-topbar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .rw-topbar > .rw-boards {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-x: auto;
   }
 }
 
@@ -4952,7 +4953,7 @@
     padding-top: 0;
   }
 
-  /* Only the first line keeps clear of them: the world switch on the line below has the page's whole width. */
+  /* The first line keeps clear of them: the tabs, ‹ Heute › and the worlds' signs share it. */
   :root .rw-making .rw-first > .menu-head + .rw-pickers > .rw-topbar,
   :root .rw-making .rw-first > .menu-head + .rw-step-row,
   :root .rw-making .rw-first > .menu-head + .rw-wizard > .rw-step-row {
