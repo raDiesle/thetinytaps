@@ -226,8 +226,10 @@ cards' medium, the finish), **„Fertig“ beside „Modus“ and its tabs „Be
 arrow in a round, on the sheet's own row, so it takes no row of its own; same request: „‚Bearbeiten‘ braucht einen
 Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“), and a choice of „Drucken oder am Bildschirm?“ or „Fest oder
 austauschbar?“ going on by itself; the print, the last step, has none. Never put ← or → beside the stepper again, nor a
-row of its own for a way on. No „Abbrechen“ and no
-„Digital verwenden“ (user request, 5 December 2026; a tab on top leads to another chart), and **the
+row of its own for a way on. The wizard's one way out
+is „Abbrechen“, the note where the fold stands in daily use (`.rw-wizard-cancel`, user request, 6 December 2026:
+„Tafeln & Optionen“ there became „Abbrechen“): it leaves the wizard with nothing made, back to the chart in use, and
+the tabs no longer unfold in the wizard. No „Digital verwenden“ (user request, 5 December 2026), and **the
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
 languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Bearbeiten (the chart's content: user
@@ -814,10 +816,10 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   one paper note „Tafeln & Optionen ▾“ with a drawn pencil, clipped at the top left right beside the ✕ corner (user
   request, 6 December 2026: beside the fullscreen note on the right it was not found; `.rw-options-fold`, `daily` and
   `optionsOpen` in `RewardsGame`), closed on every visit (not stored), after „Am Bildschirm“ is chosen and on the way back to
-  „Am Bildschirm“; folding it brings the chart back to today and closes a panel. **The wizard („＋ Neu“) folds them
+  „Am Bildschirm“; folding it brings the chart back to today and closes a panel. **The wizard („＋ Neu“) hides them
   too** (user request, 6 December 2026: „wenn ich einen neuen anlege … minimiert hinter einem Button“; `folded` in
-  `RewardsGame`), closed each time it opens, on a phone only its pencil and ▾ beside the corner so the stepper keeps
-  its line. While a chart made is changed or printed, the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
+  `RewardsGame`), and there the note says „Abbrechen“ in place of „Tafeln & Optionen“ (same day): a tap leaves the
+  wizard, nothing made, back to the chart in use – never a fold to the tabs inside the wizard again. While a chart made is changed or printed, the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
 - A kind's drawing in the quick choice (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
   so far left that their arcs were cut (user feedback, 5 December 2026).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made

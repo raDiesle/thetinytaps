@@ -418,7 +418,22 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         />
 
         {/* In daily use the chart is the page, and in the wizard the new chart: tabs, worlds and the way back in time wait behind one fold. */}
-        {folded && (
+        {/* In the wizard the same note is „Abbrechen“ (user request, 6 December 2026): it leaves the wizard, nothing made,
+            back to the chart in use. */}
+        {folded && wizard && (
+          <button
+            type="button"
+            className="rw-options-fold rw-wizard-cancel"
+            onClick={() => {
+              setWizard(null);
+              setStep(null);
+              setOptionsOpen(false);
+            }}
+          >
+            {t(CANCEL)}
+          </button>
+        )}
+        {folded && !wizard && (
           <button
             type="button"
             className="rw-options-fold"
@@ -591,4 +606,15 @@ const CHARTS_AND_OPTIONS: EnglishFirst = {
   es: "Tablas y opciones",
   ar: "اللوحات والخيارات",
   ru: "Таблицы и настройки",
+};
+
+/** The wizard's way out, where the fold's note stands in daily use: nothing made, back to the chart in use. */
+const CANCEL: EnglishFirst = {
+  en: "Cancel",
+  de: "Abbrechen",
+  zh: "取消",
+  hi: "रद्द करें",
+  es: "Cancelar",
+  ar: "إلغاء",
+  ru: "Отмена",
 };

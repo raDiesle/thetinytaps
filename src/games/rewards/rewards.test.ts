@@ -1356,6 +1356,10 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     const fold = read("rewards.css").split(".rw-options-fold {")[1].split("}")[0];
     expect(fold).toContain("left: calc(var(--corner)");
     expect(fold).not.toContain("right:");
+    // User request, 6 December 2026: in the wizard the note is „Abbrechen“ and leaves it.
+    expect(page).toContain('className="rw-options-fold rw-wizard-cancel"');
+    expect(page).toContain('de: "Abbrechen"');
+    expect(page).toContain("{folded && !wizard && (");
   });
 
   // User requests, 6 December 2026: docked onto the sheet; then both views named again after „Modus:“, the one on joined
