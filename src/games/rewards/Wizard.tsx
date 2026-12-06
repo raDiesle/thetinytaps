@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
 import { BoardSheet } from "./BoardSheet";
@@ -12,6 +12,7 @@ import {
   draftOfKind,
   draftWithSpan,
   KindPic,
+  kindOf,
   PLAN_PROOF,
   type Span,
   SpanPic,
@@ -41,8 +42,10 @@ const ready = (draft: Draft) =>
  * views of its own, which view (Tag, Woche, and Monat where the kind has one), then the very chart that will be made,
  * changed right on it with the same `ChartEditor` as „Bearbeiten“ on the page (user decision, November 2026), and then
  * its style in a step of its own, the sheet shown as it prints (user request, 6 December 2026: „Stil“ beside the chart's
- * box made it tall and looked odd). Every choice of the two questions carries a magnifier: a tap shows that chart as it
- * prints (`ChoicePreview`), so a grown-up sees what each one is before picking. Opened on a kind (`WizardStart`, the
+ * box made it tall and looked odd). The first question always shows the chart of the kind picked below its cards, as it
+ * prints (`KindPreview`; user request, 6 December 2026: „im ersten Schritt soll immer die Vorschau angezeigt werden“ –
+ * „untendrunter“): a tap on a card only picks it and its preview follows, and „Weiter“ goes on. Every choice of the
+ * view's question carries a magnifier instead, whose tap shows that chart (`ChoicePreview`). Opened on a kind (`WizardStart`, the
  * Countdown's book, the editor's quick choice) it starts at the view. On top the same row as while a chart made is
  * changed or printed (`StepRow`): the stepper with a word for every step, „← Zurück“ to the step before and „Weiter“,
  * which on the style saves the chart and asks whether it is printed or used on the screen.
@@ -55,14 +58,18 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
     start ? (spansOf(draftOfKind(start.kind, defaultDraft(language), language), true).length ? "span" : "edit") : "kind",
   );
   const [peek, setPeek] = useState<{ title: string; draft: Draft; pick: () => void } | null>(null);
+  // The kind picked on the first question, shown below its cards until „Weiter“ takes it.
+  const [chosen, setChosen] = useState<ChartKind>(() => kindOf(draft));
   // A kind's chart is built from the draft so far, so going back keeps what was already chosen (its colours, a photo).
   const ofKind = (next: ChartKind) => draftOfKind(next, draft, language);
-  const spans = spansOf(draft, true);
+  // On the first question the stepper already counts the steps of the kind picked there.
+  const shown = stage === "kind" ? ofKind(chosen) : draft;
+  const spans = spansOf(shown, true);
   // The stepper's steps: the questions, then the chart's own (what follows „print or on screen?“ is decided there).
   const steps: WizardStep[] = [
     "kind",
     ...(spans.length > 0 ? (["span"] as const) : []),
-    ...makeSteps(draft.type === "board" || printsCards(draft.plan) !== "never", false, false),
+    ...makeSteps(shown.type === "board" || printsCards(shown.plan) !== "never", false, false),
   ];
 
   const go = (next: Stage) => {
@@ -78,30 +85,35 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
     setDraft(draftWithSpan(span, draft, language));
     go("edit");
   };
-  // „Weiter“ on the style, or a later step of the stepper: the chart is saved, and the page asks the rest.
-  const onStep = (next: WizardStep) => (next === "kind" || next === "span" || next === "edit" || next === "style" ? go(next) : onDone(draft));
+  // „Weiter“ on the style, or a later step of the stepper: the chart is saved, and the page asks the rest. „Weiter“ on
+  // the first question takes the kind picked there.
+  const onStep = (next: WizardStep) => {
+    if (stage === "kind" && next !== "kind") pickKind(chosen);
+    else if (next === "kind" || next === "span" || next === "edit" || next === "style") go(next);
+    else onDone(draft);
+  };
 
   return (
     <section
       className="rw-wizard"
       aria-label={t({ de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" })}
     >
-      <StepRow steps={steps} step={stage} onStep={onStep} nextHint={stage === "style" ? t(SAVES_HINT) : undefined} disabled={!ready(draft)} />
+      <StepRow steps={steps} step={stage} onStep={onStep} nextHint={stage === "style" ? t(SAVES_HINT) : undefined} disabled={!ready(shown)} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
           <OptionRow question={t(WIZARD_QUESTIONS.kind)}>
             {CHART_KINDS.map((choice) => (
               <Choice
                 key={choice.id}
-                selected={false}
+                selected={choice.id === chosen}
                 picture={<KindPic id={choice.id} />}
                 title={t(choice.label)}
                 note={t(KIND_HINTS[choice.id])}
-                onPick={() => pickKind(choice.id)}
-                onPeek={() => setPeek({ title: t(choice.label), draft: ofKind(choice.id), pick: () => pickKind(choice.id) })}
+                onPick={() => setChosen(choice.id)}
               />
             ))}
           </OptionRow>
+          <KindPreview title={t(CHART_KINDS.find((choice) => choice.id === chosen)?.label ?? CHART_KINDS[0].label)} draft={shown} />
         </section>
       )}
       {stage === "span" && (
@@ -152,7 +164,8 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
 
 /**
  * One answer of the wizard's questions: the card of „Drucken oder am Bildschirm?“ (`OptionCard`: picture, name, a line
- * on what it is), a tap on it picks it, and in its top corner a magnifier of its own that shows its preview.
+ * on what it is), a tap on it picks it, and where it has `onPeek` a magnifier of its own in its top corner that shows its
+ * preview (the view's question; the kinds' preview stands below them).
  */
 function Choice({
   selected,
@@ -167,17 +180,57 @@ function Choice({
   title: string;
   note?: string;
   onPick: () => void;
-  onPeek: () => void;
+  onPeek?: () => void;
 }) {
   const t = useT();
   const label = `${t(PREVIEW)}: ${title}`;
   return (
-    <div className="rw-wiz-choice">
+    <div className={onPeek ? "rw-wiz-choice rw-wiz-peekable" : "rw-wiz-choice"}>
       <OptionCard selected={selected} onClick={onPick} picture={picture} title={title} note={note} />
-      <button type="button" className="rw-wiz-peek" aria-label={label} title={label} onClick={onPeek}>
-        <MagnifierPic />
-      </button>
+      {onPeek && (
+        <button type="button" className="rw-wiz-peek" aria-label={label} title={label} onClick={onPeek}>
+          <MagnifierPic />
+        </button>
+      )}
     </div>
+  );
+}
+
+/** The chart of a draft as the print view draws it: the A4 colour print on its side, no tabs, no examples. */
+function ProofSheet({ draft }: { draft: Draft }) {
+  const day = new Date();
+  return (
+    <div className="rw-wiz-preview-sheet">
+      {draft.type === "plan" ? (
+        <PlanSheet plan={draft.plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={PLAN_PROOF} aspect={PREVIEW_ASPECT} />
+      ) : (
+        <BoardSheet board={draft.board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={PREVIEW_ASPECT} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * The first question's preview, always there below the kinds' cards: the chart of the kind picked, as it prints, under a
+ * small „Vorschau: …“. A tap on another card brings it into sight where it lies below the screen (a phone on its side).
+ */
+function KindPreview({ title, draft }: { title: string; draft: Draft }) {
+  const t = useT();
+  const box = useRef<HTMLElement>(null);
+  // Compared with the kind shown before, not a first-run flag: the dev server's StrictMode runs an effect twice.
+  const shownBefore = useRef(title);
+  useEffect(() => {
+    if (shownBefore.current === title) return;
+    shownBefore.current = title;
+    box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [title]);
+  return (
+    <section ref={box} className="rw-wiz-preview rw-wiz-kind-preview" aria-label={`${t(PREVIEW)}: ${title}`}>
+      <p className="rw-wiz-preview-title">
+        {t(PREVIEW)}: <strong>{title}</strong>
+      </p>
+      <ProofSheet draft={draft} />
+    </section>
   );
 }
 
@@ -197,21 +250,16 @@ function MagnifierPic() {
  */
 function ChoicePreview({ title, draft, onPick, onClose }: { title: string; draft: Draft; onPick: () => void; onClose: () => void }) {
   const t = useT();
-  const day = new Date();
   return (
     <EditDialog title={title} wide onClose={onClose}>
       <div className="rw-wiz-preview">
-        <div className="rw-wiz-preview-sheet">
-          {draft.type === "plan" ? (
-            <PlanSheet plan={draft.plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={PLAN_PROOF} aspect={PREVIEW_ASPECT} />
-          ) : (
-            <BoardSheet board={draft.board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={PREVIEW_ASPECT} />
-          )}
-        </div>
+        <ProofSheet draft={draft} />
         <div className="rw-step-row rw-wiz-preview-row">
-          <button type="button" className="rw-step-next" onClick={onPick}>
-            {t(TAKE_THIS)} →
-          </button>
+          <div className="rw-step-nav">
+            <button type="button" className="rw-step-next" onClick={onPick}>
+              {t(TAKE_THIS)} →
+            </button>
+          </div>
         </div>
       </div>
     </EditDialog>

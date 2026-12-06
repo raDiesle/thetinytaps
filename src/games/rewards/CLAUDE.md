@@ -168,10 +168,15 @@ three) – „Welche Ansicht?“ with them (`SpanPic`, each span's `hint`); Samm
 editor. **Once answered, the wizard's „Inhalt“ no longer offers them** (user request, 6 December 2026): no tabs of the
 kinds and no Zeitraum in its box (`showKinds`, `showSpans` in `ChartEditor`, false while `making`) – only the chart's
 other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
-„Bearbeiten“ both stay in the chart's box. A tap on a card picks it; **every card carries a magnifier** in its top corner (`.rw-wiz-peek`), whose tap
-shows the very chart that answer makes, drawn as the print view (`ChoicePreview`, `PLAN_PROOF` / `BOARD_PROOF`, A4
-on its side) with „Diese nehmen“ under it – the drawing above the card keeps clear of the magnifier, and on a phone on
-its side all five kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
+„Bearbeiten“ both stay in the chart's box. **The first question always shows its preview below the cards** (`KindPreview`, user request, 6 December 2026:
+„im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“): the chart of the kind picked –
+at first the draft's own (`kindOf`) –, drawn as the print view (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side) under a
+small „Vorschau: …“; a tap on a card only picks it (framed, its name highlighted) and the preview follows, brought into
+sight where it lies below the screen, and **„Weiter“ goes on** – no magnifier there, and never a tap on a kind that
+leaves the step by itself. On „Welche Ansicht?“ a tap on a card picks it and goes on, and every card carries a
+magnifier in its top corner (`.rw-wiz-peek`, `.rw-wiz-peekable`), whose tap shows that chart (`ChoicePreview`) with
+„Diese nehmen“ under it – the drawing above such a card keeps clear of the magnifier. On a phone on its side all five
+kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
 `onBack`); an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's book with none made, the editor's quick choice) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
@@ -179,7 +184,11 @@ at „Welche Ansicht?“ of that kind, or in the editor where the kind has none.
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `PrintSteps.tsx`, user feedback, 5 December
-2026): a compact „← Zurück“ and yellow „Weiter →“ at the left, right after the page's corner, no „Abbrechen“ and no
+2026): a compact „← Zurück“ and yellow „Weiter →“ at the left, right after the page's corner, **joined into one
+control** (`.rw-step-nav`, user request, 6 December 2026: „verbinde den Zurück- und Weiter-Knopf, damit er cool aussieht
+und zum Wizard zugehörig ist“): one raised capsule in the stepper's ink, its halves parted by an ink line, „Weiter“
+yellow like the round of the step one is on, each arrow in a round like the stepper's numbers – never two loose
+buttons again; alone, one half is the whole capsule. No „Abbrechen“ and no
 „Digital verwenden“ (user request, 5 December 2026; a tab on top leads to another chart), and beside them **the
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
