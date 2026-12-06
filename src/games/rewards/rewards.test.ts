@@ -1208,6 +1208,11 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(page).toContain("{!empty && (!daily || optionsOpen) && (");
     expect(page).toContain('className="rw-options-fold"');
     expect(page).toContain("aria-expanded={optionsOpen}");
+    // User request, 6 December 2026: at the top left beside the ✕ corner, with a drawn pencil.
+    expect(page).toContain("<PencilIcon />");
+    const fold = read("rewards.css").split(".rw-options-fold {")[1].split("}")[0];
+    expect(fold).toContain("left: calc(var(--corner)");
+    expect(fold).not.toContain("right:");
   });
 
   // User request, 6 December 2026: docked onto the sheet, one tab to the view not shown – never both halves of a switch.

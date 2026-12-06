@@ -418,6 +418,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
               setOptionsOpen(!optionsOpen);
             }}
           >
+            <PencilIcon />
             {t(CHARTS_AND_OPTIONS)} <span aria-hidden>{optionsOpen ? "▴" : "▾"}</span>
           </button>
         )}
@@ -560,6 +561,18 @@ function DayNav({ day, shift, setShift }: { day: Date; shift: number; setShift: 
     </span>
   );
 }
+
+/**
+ * A pencil drawn in the ink line of the page's notes, on the fold over the tabs and options: what lies behind it is
+ * where the charts are changed (user request, 6 December 2026) – never an emoji beside drawn notes.
+ */
+const PencilIcon = () => (
+  <svg className="rw-options-pencil" viewBox="0 0 24 24" aria-hidden>
+    <path d="M4 20 L5.2 15.2 L16.4 4 A2.3 2.3 0 0 1 20 7.6 L8.8 18.8 Z" />
+    <path d="M14.4 6 L18 9.6" />
+    <path d="M5.2 15.2 L8.8 18.8" />
+  </svg>
+);
 
 /** The fold over the tabs and options while a chart is used on the screen. */
 const CHARTS_AND_OPTIONS: EnglishFirst = {

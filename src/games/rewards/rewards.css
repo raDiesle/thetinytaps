@@ -716,12 +716,13 @@
 /*
  * The fold over tabs and options while a chart is used on the screen (user request, 5 December 2026: daily use is the
  * point, so the grown-up's things stay out of the child's way): a note of plain paper clipped onto the page's top edge
- * left of the fullscreen note, as a folded level row's is (`levelMenu.css`), so it takes no row from the chart.
+ * at the left, right beside the ✕ corner (user request, 6 December 2026: at the right beside the fullscreen note it was
+ * not where grown-ups look for changing the chart), with a drawn pencil, so it takes no row from the chart.
  */
 .rw-options-fold {
   position: fixed;
   top: var(--note-top);
-  right: calc(var(--note-right) + var(--note-step));
+  left: calc(var(--corner) + 10px);
   z-index: var(--z-page-corner);
   isolation: isolate;
   display: flex;
@@ -744,6 +745,18 @@
   rotate: -2deg;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The pencil in the same ink line as the fullscreen note's corners and the drawn gear. */
+.rw-options-pencil {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The paperclip over the page's edge. */
