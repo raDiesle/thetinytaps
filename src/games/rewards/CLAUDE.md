@@ -165,7 +165,10 @@ request, 6 December 2026: „wie ein Wizard“): „Was möchten Sie erstellen?�
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
 three) – „Welche Ansicht?“ with them (`SpanPic`, each span's `hint`); Sammeln and Erst – Dann go straight to the
-editor. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
+editor. **Once answered, the wizard's „Inhalt“ no longer offers them** (user request, 6 December 2026): no tabs of the
+kinds and no Zeitraum in its box (`showKinds`, `showSpans` in `ChartEditor`, false while `making`) – only the chart's
+other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
+„Bearbeiten“ both stay in the chart's box. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
 the chart of the answer picked – at first the draft's own (`kindOf`, `spanShownFirst`) –, drawn as the print view
 (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side) under a small „Vorschau: …“; a tap on a card only picks it (framed, its
@@ -188,9 +191,14 @@ buttons again; alone, one half is the whole capsule. No „Abbrechen“ and no
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
 languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Inhalt, Stil, Nutzung, Karten (where
-cards are a choice), Format, Extras (where there are some), Drucken –, joined by a line, the steps done ticked, the one
-shown yellow, those to come pale. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. Below
-1100 px only the step shown keeps its word, the others their number. „Weiter“ on „Stil“ saves the chart and asks the
+cards are a choice), Format, Extras (where there are some), Drucken –, joined by a line. **Done and current are plain
+at a glance, and so is what can be tapped** (user request, 6 December 2026: „grün mit Häkchen“, „visuell klar, dass ich
+… direkt klicken kann“): a step done is a green round with a drawn white tick (`StepTick`, never a typed ✓) and the
+line to it green, the step shown a yellow pill edged in ink, those to come pale with a dashed round and line. A step
+that can be tapped (`.rw-stepper-open`) looks like the paper buttons beside it – an edge, a lift, its word underlined,
+„Springen zu: …“ in its tooltip –, green where it is done, ink where it is still to come; a step that can't be tapped
+has no edge. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. Below 1100 px only the step
+shown keeps its word, the others their round. „Weiter“ on „Stil“ saves the chart and asks the
 next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
 buttons say it (the note with an arrow went, user feedback, November 2026). While the wizard is open nothing on top or below belongs to the chart behind it.
