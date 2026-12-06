@@ -117,11 +117,11 @@ const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "fini
 export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "print";
 
 /**
- * The steps on which a tap on a choice goes on by itself, so they have no „Weiter“: the wizard's view and „print or on
- * screen?“. Not the wizard's first question, where a tap picks a kind and shows its preview below, and „Weiter“ goes on
- * (user request, 6 December 2026).
+ * The steps on which a tap on a choice goes on by itself, so they have no „Weiter“: „print or on screen?“. Never the
+ * wizard's two questions, where a tap picks an answer and shows its preview below, and „Weiter“ goes on (user request,
+ * 6 December 2026).
  */
-const PICKED: ReadonlySet<WizardStep> = new Set(["span", "output"]);
+const PICKED: ReadonlySet<WizardStep> = new Set(["output"]);
 
 /**
  * The stepper with „← Zurück“ and „Weiter →“ in one compact row on top of the step, never sticky – the same row in the

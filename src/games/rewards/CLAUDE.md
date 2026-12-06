@@ -165,15 +165,13 @@ request, 6 December 2026: „wie ein Wizard“): „Was möchten Sie erstellen?�
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
 three) – „Welche Ansicht?“ with them (`SpanPic`, each span's `hint`); Sammeln and Erst – Dann go straight to the
-editor. **The first question always shows its preview below the cards** (`KindPreview`, user request, 6 December 2026:
-„im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“): the chart of the kind picked –
-at first the draft's own (`kindOf`) –, drawn as the print view (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side) under a
-small „Vorschau: …“; a tap on a card only picks it (framed, its name highlighted) and the preview follows, brought into
-sight where it lies below the screen, and **„Weiter“ goes on** – no magnifier there, and never a tap on a kind that
-leaves the step by itself. On „Welche Ansicht?“ a tap on a card picks it and goes on, and every card carries a
-magnifier in its top corner (`.rw-wiz-peek`, `.rw-wiz-peekable`), whose tap shows that chart (`ChoicePreview`) with
-„Diese nehmen“ under it – the drawing above such a card keeps clear of the magnifier. On a phone on its side all five
-kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
+editor. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
+„im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
+the chart of the answer picked – at first the draft's own (`kindOf`, `spanShownFirst`) –, drawn as the print view
+(`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side) under a small „Vorschau: …“; a tap on a card only picks it (framed, its
+name highlighted) and the preview follows, brought into sight where it lies below the screen, and **„Weiter“ goes on**
+– never a magnifier or a window for the preview again, and never a tap on an answer that leaves the step by itself. On
+a phone on its side all five kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
 `onBack`); an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's book with none made, the editor's quick choice) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
