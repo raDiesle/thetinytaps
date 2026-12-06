@@ -1090,7 +1090,7 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
 
 // „＋ Neu“ is a wizard (user request, 6 December 2026): first the kind, then – only where the kind has views of its own –
 // the view, and then the editor. The first question always shows the kind picked below its cards and goes on by
-// „Weiter“ (user request, 6 December 2026); every answer of the view's question has a magnifier showing its chart.
+// „Weiter“, and so does the view's (user request, 6 December 2026).
 describe("the wizard asks the kind, then the view, each with a preview", () => {
   const wizard = readFileSync("src/games/rewards/Wizard.tsx", "utf8");
 
@@ -1107,26 +1107,28 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
 
   test("the questions come in order, the view only where the kind has some, and each answer has its preview", () => {
     expect(wizard).toContain('type Stage = "kind" | "span" | "edit" | "style";');
-    expect(wizard).toContain('go(spansOf(made, true).length ? "span" : "edit")');
+    expect(wizard).toContain('go(madeSpans.length ? "span" : "edit")');
     expect(wizard).toContain("CHART_KINDS.map(");
     expect(wizard).toContain("spans.map(");
     // The stepper names the view's step only where the kind has views.
     expect(wizard).toContain('...(spans.length > 0 ? (["span"] as const) : [])');
     // The preview is the print view's sheet, of the very chart the answer makes.
-    expect(wizard).toContain('const shown = stage === "kind" ? ofKind(chosen) : draft;');
-    expect(wizard).toContain("draft: draftWithSpan(span, draft, language)");
+    expect(wizard).toContain('const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;');
+    expect(wizard).toContain('const shown = stage === "span" && span ? draftWithSpan(span, draft, language) : ofChosenKind;');
     expect(wizard).toContain("look={PLAN_PROOF}");
     expect(wizard).toContain("look={BOARD_PROOF}");
-    // Only the view's answers have a magnifier: the kinds' preview always stands below them.
-    expect(wizard.match(/onPeek=/g)).toHaveLength(1);
+    // No magnifier: both questions' previews always stand below their cards, a tap only picks, „Weiter“ goes on.
+    expect(wizard).not.toContain("onPeek");
+    expect(wizard).not.toContain("EditDialog");
     expect(wizard).toContain("onPick={() => setChosen(choice.id)}");
-    expect(wizard).toContain("<KindPreview ");
+    expect(wizard).toContain("onPick={() => setChosenSpan(s.id)}");
+    expect(wizard.match(/<ChoiceShown /g)).toHaveLength(2);
     expect(wizard).toContain('if (stage === "kind" && next !== "kind") pickKind(chosen);');
   });
 
-  test("the first question waits for „Weiter“, and „Zurück“ and „Weiter“ are one control", () => {
+  test("both questions wait for „Weiter“, and „Zurück“ and „Weiter“ are one control", () => {
     const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
-    expect(steps).toContain('const PICKED: ReadonlySet<WizardStep> = new Set(["span", "output"]);');
+    expect(steps).toContain('const PICKED: ReadonlySet<WizardStep> = new Set(["output"]);');
     expect(steps).toMatch(/<div className="rw-step-nav">\s*\{before && \([\s\S]*className="rw-step-back"[\s\S]*className="rw-step-next"[\s\S]*<\/div>/);
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).toMatch(/\.rw-step-nav \{[^}]*border-radius: 999px;/);
@@ -1237,9 +1239,23 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
       expect(read("rewards.css")).not.toContain(gone);
     }
     expect(editor).toContain('{proof ? "✏️" : "🖨️"}');
-    // The tab and ↶ ↷ stand on the sheet's top edge, in one dock with it.
+    // The tab and ↶ ↷ stand on the sheet's top edge, in one dock with it – the tab on the left (user request, 6 December
+    // 2026: „Druckansicht soll nach links“).
     const dock = editor.slice(editor.indexOf("className={`rw-sheet-dock"));
     expect(dock.indexOf('className="rw-edit-bar"')).toBeLessThan(dock.indexOf('className="rw-main"'));
+    expect(dock.indexOf("<ViewTab")).toBeLessThan(dock.indexOf('className="rw-history"'));
+    // Tab and folder are one shape (same request: „nicht mit der Karte darunter verbunden … man sieht die Kante“): the
+    // tab takes the folder's fill and line and lies over its top edge, and the sheet carries no edge of its own round it.
+    const css = read("rewards.css");
+    const rule = (selector: string) => css.slice(css.indexOf(`${selector} {\n  padding`)).split("}")[0];
+    const tab = css.slice(css.indexOf(".rw-view-tab {")).split("}")[0];
+    for (const part of ["background: var(--rw-folder-fill)", "border: var(--rw-folder-line)"]) {
+      expect(tab).toContain(part);
+      expect(rule(".rw-sheet-dock > .rw-main")).toContain(part);
+    }
+    expect(tab).toContain("margin-bottom: -3px");
+    expect(tab).toContain("z-index: 1");
+    expect(css).not.toMatch(/\.rw-edit-box \{[^}]*outline:/);
     // Nothing on top sticks while the page scrolls (user request, 5 December 2026).
     expect(read("rewards.css")).not.toMatch(/\.rw-edit-bar \{[^}]*position: sticky;/);
   });

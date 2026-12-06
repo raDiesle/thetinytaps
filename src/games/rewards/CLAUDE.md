@@ -37,8 +37,8 @@ component, the very sheet that will be used, changed right on it (WYSIWYG). It i
 under them the Zeitraum with the other options of that chart, which belong together) above the
 sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
 Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
-itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): ↶ ↷ and
-the tab to the other view standing on the sheet's top edge, then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
+itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): the tab
+to the other view on the left and ↶ ↷ on the right, then the sheet lying in its folder. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain; 4 December 2026: Sammeln and Erst – Dann are kinds of their
 own, no longer Zeiträume) is a row of five paper tabs in one line (`.rw-chart-kind`, picture over name), each a small
@@ -135,9 +135,16 @@ examples, no dashed edge); it stays while further styles are tried and ↶ ↷ u
 a tap on the sheet (which then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below
 the screen (a phone on its side) the page goes down to it (`showProof`). **One tab to
 the view not shown is always there** (`ViewTab`, user request, 6 December 2026, replacing the switch „✏️ Bearbeiten |
-🖨️ Druckansicht“ of 5 December): „🖨️ Druckansicht“ in the edit view, „✏️ Bearbeiten“ in the print view, a folder's
-tab docked on the sheet's top right edge, open at its foot, so it takes no row of its own – never both halves of a
-switch again. The step „Stil“ opens in the print view, „Inhalt“ in the edit view. The bar holding it
+🖨️ Druckansicht“ of 5 December): „🖨️ Druckansicht“ in the edit view, „✏️ Bearbeiten“ in the print view – never both
+halves of a switch again. **Tab and sheet are one shape** (user feedback, 6 December 2026: „Druckansicht soll nach links
+… nicht integriert … man sieht die Kante unten rechts vom Tab“ – a yellow tab on the sheet's dashed outline, with the
+outline and the card's edge running on beside and under it): the sheet lies in a folder (`.rw-sheet-dock > .rw-main`,
+its fill and line `--rw-folder-fill` / `--rw-folder-line`: white and dashed while it is changed, grey and solid in the
+print view, as a print preview lays the paper), and the tab is that folder's one tab at its top left, flush with its
+left edge where the folder's corner is square, in the folder's own fill and line, open at its foot and laid over the
+folder's top edge by the line's width, so no edge runs under it. Never a tab of its own colour standing on a line or on
+the sheet's frame (the sheet's frames change with „Stil“), and nothing on the sheet itself marks the edit view (its
+dashed outline went to the folder). Where `showProof` scrolls down to it, the tab stops below the page's ✕ corner. The step „Stil“ opens in the print view, „Inhalt“ in the edit view. The bar holding it
 scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart is made (user request, 5 December 2026). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
 **Defaults of „Stil“** (decided 4 December 2026 by looking at every frame and ground in the print view): ☀️ Sonne
@@ -168,18 +175,16 @@ three) – „Welche Ansicht?“ with them (`SpanPic`, each span's `hint`); Samm
 editor. **Once answered, the wizard's „Inhalt“ no longer offers them** (user request, 6 December 2026): no tabs of the
 kinds and no Zeitraum in its box (`showKinds`, `showSpans` in `ChartEditor`, false while `making`) – only the chart's
 other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
-„Bearbeiten“ both stay in the chart's box. **The first question always shows its preview below the cards** (`KindPreview`, user request, 6 December 2026:
-„im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“): the chart of the kind picked –
-at first the draft's own (`kindOf`) –, drawn as the print view (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A
-preview is the sheet alone** (user feedback, 6 December 2026: „so viel weißer Rand … es soll die Druckvorschau sein und
-Platz möglichst genutzt werden“): no caption over it („Vorschau: …“ went), no white paper or padding round it and no
-fixed cap on its width – the page's whole width, only so tall that it is seen whole on the screen (`.rw-wiz-preview-sheet`,
-the magnifier's `ChoicePreview` alike; `rewards.test.ts`); a tap on a card only picks it (framed, its name highlighted) and the preview follows, brought into
-sight where it lies below the screen, and **„Weiter“ goes on** – no magnifier there, and never a tap on a kind that
-leaves the step by itself. On „Welche Ansicht?“ a tap on a card picks it and goes on, and every card carries a
-magnifier in its top corner (`.rw-wiz-peek`, `.rw-wiz-peekable`), whose tap shows that chart (`ChoicePreview`) with
-„Diese nehmen“ under it – the drawing above such a card keeps clear of the magnifier. On a phone on its side all five
-kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
+„Bearbeiten“ both stay in the chart's box. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
+„im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
+the chart of the answer picked – at first the draft's own (`kindOf`, `spanShownFirst`) –, drawn as the print view
+(`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
+viel weißer Rand … es soll die Druckvorschau sein und Platz möglichst genutzt werden“): no caption over it („Vorschau:
+…“ went), no white paper or padding round it and no fixed cap on its width – the page's whole width, only so tall that
+it is seen whole on the screen (`.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it (framed, its
+name highlighted) and the preview follows, brought into sight where it lies below the screen, and **„Weiter“ goes on**
+– never a magnifier or a window for the preview again, and never a tap on an answer that leaves the step by itself. On
+a phone on its side all five kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
 `onBack`); an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's book with none made, the editor's quick choice) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
