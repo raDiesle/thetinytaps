@@ -265,6 +265,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const openWizard = (start?: WizardStart) => {
     setPanel(null);
     setStep(null);
+    // The wizard starts with the tabs folded away again, its questions and preview right under the stepper.
+    setOptionsOpen(false);
     setWizard({ start });
   };
   /**
@@ -360,6 +362,9 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       : plan && <PlanScreen plan={plan} log={log} setLog={setLog} linked={linked} day={planDay} />;
   // The chart in use on the screen, neither made nor printed: what the child taps every day.
   const daily = !empty && !wizard && !step;
+  // The tabs and „＋ Neu“ fold away while the chart is used and while a new one is made (user request, 6 December 2026:
+  // „wenn ich einen neuen anlege … minimiert hinter einem Button“), so neither loses a row of the page to them.
+  const folded = !empty && (daily || !!wizard);
   const review = type === "board" && !!board && board.kind !== "collect";
   const certificate = type === "board" && !!board && board.tasks.length > 0;
   const main = wizard ? (
@@ -403,12 +408,14 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
           title={t(REWARDS_TITLE)}
         />
 
-        {/* In daily use the chart is the page: tabs, worlds and the way back in time wait behind one fold. */}
-        {daily && (
+        {/* In daily use the chart is the page, and in the wizard the new chart: tabs, worlds and the way back in time wait behind one fold. */}
+        {folded && (
           <button
             type="button"
             className="rw-options-fold"
             aria-expanded={optionsOpen}
+            aria-label={t(CHARTS_AND_OPTIONS)}
+            title={t(CHARTS_AND_OPTIONS)}
             onClick={() => {
               // Folded away again, the chart comes back to today as the child knows it.
               if (optionsOpen) {
@@ -419,11 +426,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             }}
           >
             <PencilIcon />
-            {t(CHARTS_AND_OPTIONS)} <span aria-hidden>{optionsOpen ? "▴" : "▾"}</span>
+            <span className="rw-options-fold-words">{t(CHARTS_AND_OPTIONS)}</span> <span aria-hidden>{optionsOpen ? "▴" : "▾"}</span>
           </button>
         )}
         {/* Nothing made yet: no row of tabs, the wizard has the page. */}
-        {!empty && (!daily || optionsOpen) && (
+        {!empty && (!folded || optionsOpen) && (
           <div className="rw-pickers">
             {/* Under the heading on the left the charts made and „＋ Neu“, the modes on the right (user request, 2 December 2026). */}
             <div className="rw-topbar">

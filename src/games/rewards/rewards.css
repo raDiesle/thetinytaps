@@ -434,6 +434,11 @@
   .rw-step-row .rw-stepper-step:not(.rw-stepper-now) > button {
     padding: 3px;
   }
+
+  /* With one word left the stepper needs far less: it stays on the buttons' line even beside the wizard's fold. */
+  .rw-stepper {
+    flex-basis: 300px;
+  }
 }
 
 /* A step's questions one under the other, the print as it comes out only at the end (user request, 5 December 2026). */
@@ -496,44 +501,175 @@
   border-color: var(--ink);
 }
 
-/* The wizard's questions „Was möchten Sie erstellen?“ and „Welche Ansicht?“: the same cards, a tap picks one, and the
-   chart it makes stands below them (user request, 6 December 2026). */
-.rw-wiz-choice {
+/* A card's cell: the card, and on the wizard's questions the „Weiter“ on its foot while it is picked. */
+.rw-option-cell {
   position: relative;
   display: flex;
+  min-width: 0;
 }
 
-.rw-wiz-choice > .rw-option {
+.rw-option-cell > .rw-option {
   flex: 1;
+  min-width: 0;
+}
+
+/* The radio and the name in one line on the card's top: what is picked is seen at a glance. */
+.rw-option-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/*
+ * The big round radio (user request, 6 December 2026: „ein großer Radio-Button im Feld – kindgerecht“): a thick ring,
+ * picked filled yellow with a fat ink dot, so even a glance from afar tells which card is on.
+ */
+.rw-option-radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border: 3px solid color-mix(in srgb, var(--ink) 50%, transparent);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.rw-option[aria-pressed="true"] .rw-option-radio {
+  border-color: var(--ink);
+  background: var(--sunshine);
+}
+
+.rw-option[aria-pressed="true"] .rw-option-radio::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* „Weiter →“ on the picked card's foot, over its edge, as yellow as the stepper's „Weiter“. */
+.rw-option-next {
+  position: absolute;
+  bottom: -22px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 8px 2px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 var(--ink);
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rw-option-next:hover {
+  filter: brightness(1.05);
+}
+
+.rw-option-next:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+/* The wizard's questions „Was möchten Sie erstellen?“ and „Welche Ansicht?“: the same cards, low (user request, 6
+   December 2026: „nicht so viel Höhe, damit man mehr der Vorschau sieht“) – small drawings, a short line –, a tap picks
+   one, and the chart it makes stands below them. */
+.rw-wiz-question .rw-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  gap: 6px 8px;
+  padding: 8px 10px 10px;
+}
+
+/* The name takes the card's whole width on top, the radio stands beside the drawing under it: no name is broken. */
+.rw-wiz-question .rw-option-head {
+  display: contents;
+}
+
+.rw-wiz-question .rw-option-title {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.rw-wiz-question .rw-option-radio {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.rw-wiz-question .rw-option-pic {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  padding: 4px;
 }
 
 .rw-wiz-question .rw-option-pic > svg {
-  max-height: 110px;
+  max-height: 56px;
+}
+
+.rw-wiz-question .rw-option-points {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  line-height: 1.25;
 }
 
 /* All answers of a question side by side on a screen as wide as a computer's or a phone on its side: five kinds in a
-   row, none to scroll to; their drawings only as tall as the room leaves. */
+   row, none to scroll to. */
 .rw-wiz-question .rw-options-cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 12px;
+  /* Room under the row for „Weiter“ over the picked card's foot: it covers only the card's padding, never its words. */
+  padding-bottom: 24px;
 }
 
 @media (max-width: 599.98px), (max-height: 599.98px) {
-  .rw-wiz-question .rw-option-pic {
-    min-height: 0;
-    padding: 6px;
-  }
-
   .rw-wiz-question .rw-options-cards {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
-    gap: 10px;
+    gap: 8px;
   }
 
   .rw-wiz-question .rw-option {
-    padding: 8px;
+    gap: 4px;
+    padding: 6px 8px 8px;
+  }
+
+  .rw-wiz-question .rw-option-radio {
+    width: 22px;
+    height: 22px;
+    border-width: 2.5px;
+  }
+
+  .rw-wiz-question .rw-option-radio::after {
+    width: 9px;
+    height: 9px;
+  }
+
+  .rw-wiz-question .rw-option-title {
+    min-width: 0;
+    font-size: 0.85rem;
+    line-height: 1.15;
   }
 
   .rw-wiz-question .rw-option-pic > svg {
-    max-height: 56px;
+    max-height: 28px;
+  }
+
+  .rw-wiz-question .rw-option-note {
+    display: none;
   }
 }
 
@@ -550,7 +686,7 @@
 
 .rw-wiz-preview-sheet {
   display: flex;
-  width: min(100%, calc((100dvh - 16px) * 297 / 210));
+  width: min(100%, calc(var(--wiz-room, calc(100dvh - 16px)) * 297 / 210));
   aspect-ratio: 297 / 210;
 }
 
@@ -567,9 +703,11 @@
   font-weight: 800;
 }
 
+/* The picked card: a thick ink edge, lifted, and warm under its grain, besides its filled radio. */
 .rw-option[aria-pressed="true"] {
   border: 3px solid var(--ink);
-  box-shadow: 0 3px 0 #3d304566;
+  background-color: color-mix(in srgb, var(--sunshine) 22%, var(--paper, #fff));
+  box-shadow: 0 3px 0 #3d304599;
   cursor: default;
 }
 
@@ -611,7 +749,7 @@
 }
 
 .rw-option-title {
-  align-self: flex-start;
+  align-self: center;
   font-size: 1.05rem;
   font-weight: 800;
 }
@@ -714,6 +852,14 @@
     height: 40px;
     padding-top: 6px;
     font-size: 0.85rem;
+  }
+}
+
+/* While a new chart is made on a phone the fold shares the first line with the stepper: its pencil and ▾ alone (its
+   words in its tooltip and read out), so the stepper keeps the line. */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-making .rw-options-fold-words {
+    display: none;
   }
 }
 
@@ -4752,6 +4898,13 @@
   :root .rw-making .rw-first > .menu-head + .rw-wizard > .rw-step-row {
     box-sizing: border-box;
     padding-inline: calc(var(--corner, 54px) + 4px) 52px;
+  }
+
+  /* In the wizard the fold's note stands beside the corner too (`.rw-options-fold`): the first line starts after it. */
+  :root .rw-making .rw-first > .menu-head + .rw-options-fold + .rw-pickers > .rw-topbar,
+  :root .rw-making .rw-first > .menu-head + .rw-options-fold + .rw-wizard > .rw-step-row {
+    box-sizing: border-box;
+    padding-inline: calc(var(--corner, 54px) + 80px) 52px;
   }
 }
 

@@ -168,11 +168,14 @@ on its left and little on its right, the picture, sky or emoji filling it (user 
 with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`). Cards are not
 numbered unless „Nummern“ in „Stil“ says so (`Plan.numbers`, user feedback, November 2026; a look of the sheet, shown as
 two small sheets without and with numbers, `NumbersPic`, since 5 December 2026). **The wizard asks first** (user
-request, 6 December 2026: „wie ein Wizard“): „Was möchten Sie erstellen?“ with the five kinds as the cards of „Drucken
+request, 6 December 2026: „wie ein Wizard“): what to make, the five kinds as the cards of „Drucken
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
-three) – „Welche Ansicht?“ with them (`SpanPic`, each span's `hint`); Sammeln and Erst – Dann go straight to the
-editor. **Once answered, the wizard's „Inhalt“ no longer offers them** (user request, 6 December 2026): no tabs of the
+three) – which view, with them (`SpanPic`, each span's `hint`); Sammeln and Erst – Dann go straight to the
+editor. **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
+Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips. The cards are
+low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
+them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the wizard's „Inhalt“ no longer offers them** (user request, 6 December 2026): no tabs of the
 kinds and no Zeitraum in its box (`showKinds`, `showSpans` in `ChartEditor`, false while `making`) – only the chart's
 other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
 „Bearbeiten“ both stay in the chart's box. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
@@ -181,9 +184,14 @@ the chart of the answer picked – at first the draft's own (`kindOf`, `spanShow
 (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
 viel weißer Rand … es soll die Druckvorschau sein und Platz möglichst genutzt werden“): no caption over it („Vorschau:
 …“ went), no white paper or padding round it and no fixed cap on its width – the page's whole width, only so tall that
-it is seen whole on the screen (`.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it (framed, its
-name highlighted) and the preview follows, brought into sight where it lies below the screen, and **„Weiter“ goes on**
-– never a magnifier or a window for the preview again, and never a tap on an answer that leaves the step by itself. On
+it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at least `MIN_PREVIEW`, where a phone
+then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
+scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
+thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
+… nicht machen“), and **„Weiter“ goes on**: the stepper's, and the „Weiter →“ the picked card carries on its foot
+(`OptionCard onNext`, user request, 6 December 2026: „jede Entscheidung direkt ein Weiter-Button, der erscheint, wenn
+ausgewählt wurde“) – never a magnifier or a window for the preview again, and never a tap on an answer that leaves the
+step by itself. On
 a phone on its side all five kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
 `onBack`); an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's book with none made, the editor's quick choice) it starts
@@ -592,7 +600,9 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   printing says that grown-ups choose where they print, the site prescribing none (`rewards.test.ts`).
 - **A choice of the print wizard shows what it makes** (user request, 3 December 2026): a card with a small drawing of
   the result, its name, and in a few words what speaks for and against it (`OptionCard`, ✓ and – at the start of each
-  line), the recommended one marked „Empfohlen“ – never a bare toggle or a paragraph of notes. The print itself shows
+  line), the recommended one marked „Empfohlen“ – never a bare toggle or a paragraph of notes. Every such card has a
+  big round radio, filled yellow with an ink dot when picked, and the picked card a thick edge on warm paper (user
+  request, 6 December 2026: „was aktiv ausgewählt wurde soll deutlicher sein … ein großer Radio-Button, kindgerecht“). The print itself shows
   only in the last step.
   A new print choice joins a step as such a card, in all seven languages.
 - **Cards to swap are a choice of every chart that has cards** (user request, 3 December 2026: „man will einfach die
@@ -749,8 +759,10 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   one paper note „Tafeln & Optionen ▾“ with a drawn pencil, clipped at the top left right beside the ✕ corner (user
   request, 6 December 2026: beside the fullscreen note on the right it was not found; `.rw-options-fold`, `daily` and
   `optionsOpen` in `RewardsGame`), closed on every visit (not stored), after „Am Bildschirm“ is chosen and on the way back to
-  „Am Bildschirm“; folding it brings the chart back to today and closes a panel. While a chart is made, the wizard and
-  the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
+  „Am Bildschirm“; folding it brings the chart back to today and closes a panel. **The wizard („＋ Neu“) folds them
+  too** (user request, 6 December 2026: „wenn ich einen neuen anlege … minimiert hinter einem Button“; `folded` in
+  `RewardsGame`), closed each time it opens, on a phone only its pencil and ▾ beside the corner so the stepper keeps
+  its line. While a chart made is changed or printed, the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
 - A kind's drawing in the quick choice (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
   so far left that their arcs were cut (user feedback, 5 December 2026).
 - Every change in the editor can be undone and redone (↶ ↷, keys); a new kind of change needs nothing more as long as it

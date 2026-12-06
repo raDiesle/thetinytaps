@@ -1120,8 +1120,8 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // No magnifier: both questions' previews always stand below their cards, a tap only picks, „Weiter“ goes on.
     expect(wizard).not.toContain("onPeek");
     expect(wizard).not.toContain("EditDialog");
-    expect(wizard).toContain("onPick={() => setChosen(choice.id)}");
-    expect(wizard).toContain("onPick={() => setChosenSpan(s.id)}");
+    expect(wizard).toContain("onClick={() => setChosen(choice.id)}");
+    expect(wizard).toContain("onClick={() => setChosenSpan(s.id)}");
     expect(wizard.match(/<ChoiceShown /g)).toHaveLength(2);
     expect(wizard).toContain('if (stage === "kind" && next !== "kind") pickKind(chosen);');
   });
@@ -1132,6 +1132,29 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(steps).toMatch(/<div className="rw-step-nav">\s*\{before && \([\s\S]*className="rw-step-back"[\s\S]*className="rw-step-next"[\s\S]*<\/div>/);
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).toMatch(/\.rw-step-nav \{[^}]*border-radius: 999px;/);
+  });
+
+  // User request, 6 December 2026: „jede Entscheidung direkt ein Weiter-Button, der erscheint, wenn ausgewählt wurde“,
+  // „ein großer Radio-Button im Feld – kindgerecht“, „Was möchten Sie erstellen?“ entfernen, the cards low and the
+  // preview small enough to be seen without scrolling, and no scroll to it when a card is picked.
+  test("each picked answer carries its „Weiter“ and a big radio, no question over the cards, the preview fits the screen", () => {
+    const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
+    const card = steps.slice(steps.indexOf("export function OptionCard"), steps.indexOf("export function OptionRow"));
+    expect(card).toContain('<span className="rw-option-radio" aria-hidden />');
+    expect(card).toContain("{selected && onNext && (");
+    expect(card).toContain('className="rw-option-next"');
+    // Never a button inside the card's button.
+    expect(card).toMatch(/<\/button>\s*\{selected && onNext/);
+    expect(steps).toContain("{!bare && <legend>{question}</legend>}");
+    expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>");
+    expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.span)} bare>");
+    expect(wizard).toContain("onNext={() => pickKind(choice.id)}");
+    expect(wizard).toContain('onNext={() => onStep("edit")}');
+    expect(wizard).not.toContain("scrollIntoView");
+    expect(wizard).toContain('el.style.setProperty("--wiz-room"');
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    expect(css).toMatch(/\.rw-wiz-preview-sheet \{[^}]*var\(--wiz-room/);
+    expect(css).toMatch(/\.rw-option\[aria-pressed="true"\] \.rw-option-radio \{[^}]*background: var\(--sunshine\);/);
   });
 
   // User feedback, 6 December 2026: „entferne den Text „Vorschau: …““, „so viel weißer Rand … es soll die Druckvorschau
@@ -1219,7 +1242,8 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     const page = read("RewardsGame.tsx");
     expect(page).toContain("const [optionsOpen, setOptionsOpen] = useState(false);");
     expect(page).toContain("const daily = !empty && !wizard && !step;");
-    expect(page).toContain("{!empty && (!daily || optionsOpen) && (");
+    expect(page).toContain("const folded = !empty && (daily || !!wizard);");
+    expect(page).toContain("{!empty && (!folded || optionsOpen) && (");
     expect(page).toContain('className="rw-options-fold"');
     expect(page).toContain("aria-expanded={optionsOpen}");
     // User request, 6 December 2026: at the top left beside the ✕ corner, with a drawn pencil.

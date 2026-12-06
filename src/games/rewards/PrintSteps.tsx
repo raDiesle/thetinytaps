@@ -175,7 +175,7 @@ export function StepRow({
               disabled={disabled}
               onClick={() => onStep(after)}
             >
-              {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })}{" "}
+              {t(NEXT)}{" "}
               <span className="rw-step-arrow" aria-hidden>
                 →
               </span>
@@ -354,7 +354,13 @@ const YOUR_CHOICE: EnglishFirst = {
   ru: "✓ Где печатать, решаете вы: дома или в любом фотосервисе на ваш выбор – сайт ни к какому не привязывает",
 };
 
-/** A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. */
+/**
+ * A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. A big round
+ * radio in its top corner says at a glance which is picked (user request, 6 December 2026: „was aktiv ausgewählt wurde
+ * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“), and where the step goes on with this one
+ * answer (`onNext`, the wizard's questions) the picked card carries its own „Weiter →“ on its foot (same request: „jede
+ * Entscheidung direkt ein Weiter-Button, der erscheint, wenn ausgewählt wurde“).
+ */
 export function OptionCard({
   selected,
   onClick,
@@ -364,6 +370,7 @@ export function OptionCard({
   cons = [],
   note,
   badge,
+  onNext,
 }: {
   selected: boolean;
   onClick: () => void;
@@ -377,36 +384,59 @@ export function OptionCard({
   note?: string;
   /** A small label over its top edge, as „Empfohlen“ on the choice that suits most. */
   badge?: string;
+  /** Goes on with this answer: shown as „Weiter →“ on the card while it is picked. */
+  onNext?: () => void;
 }) {
+  const t = useT();
   return (
-    <button type="button" className="rw-option" aria-pressed={selected} onClick={onClick}>
-      {badge && <span className="rw-option-badge">{badge}</span>}
-      <span className="rw-option-pic" aria-hidden>
-        {picture}
-      </span>
-      <span className="rw-option-title choice-label">{title}</span>
-      <span className="rw-option-points">
-        {note && <span className="rw-option-note">{note}</span>}
-        {pros.map((p) => (
-          <span key={p} className="rw-option-pro">
-            {p}
+    <div className="rw-option-cell">
+      <button type="button" className="rw-option" aria-pressed={selected} onClick={onClick}>
+        {badge && <span className="rw-option-badge">{badge}</span>}
+        <span className="rw-option-head">
+          <span className="rw-option-radio" aria-hidden />
+          <span className="rw-option-title choice-label">{title}</span>
+        </span>
+        <span className="rw-option-pic" aria-hidden>
+          {picture}
+        </span>
+        <span className="rw-option-points">
+          {note && <span className="rw-option-note">{note}</span>}
+          {pros.map((p) => (
+            <span key={p} className="rw-option-pro">
+              {p}
+            </span>
+          ))}
+          {cons.map((c) => (
+            <span key={c} className="rw-option-con">
+              {c}
+            </span>
+          ))}
+        </span>
+      </button>
+      {selected && onNext && (
+        <button type="button" className="rw-option-next" title={title} onClick={onNext}>
+          {t(NEXT)}{" "}
+          <span className="rw-step-arrow" aria-hidden>
+            →
           </span>
-        ))}
-        {cons.map((c) => (
-          <span key={c} className="rw-option-con">
-            {c}
-          </span>
-        ))}
-      </span>
-    </button>
+        </button>
+      )}
+    </div>
   );
 }
 
-/** A question over a row of option cards. */
-export function OptionRow({ question, children }: { question: string; children: ReactNode }) {
+/** „Weiter“, on the stepper's row and on a picked card. */
+const NEXT: EnglishFirst = { en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" };
+
+/**
+ * A question over a row of option cards. `bare` leaves the question unseen (only read out), where the cards say it
+ * themselves (the wizard's „Was möchten Sie erstellen?“ and „Welche Ansicht?“, user request, 6 December 2026: „ist
+ * selbsterklärend“).
+ */
+export function OptionRow({ question, bare, children }: { question: string; bare?: boolean; children: ReactNode }) {
   return (
-    <fieldset className="rw-options-row">
-      <legend>{question}</legend>
+    <fieldset className="rw-options-row" aria-label={bare ? question : undefined}>
+      {!bare && <legend>{question}</legend>}
       <div className="rw-options-cards">{children}</div>
     </fieldset>
   );

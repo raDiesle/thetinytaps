@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
 import { BoardSheet } from "./BoardSheet";
@@ -109,15 +109,16 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
       <StepRow steps={steps} step={stage} onStep={onStep} nextHint={stage === "style" ? t(SAVES_HINT) : undefined} disabled={!ready(shown)} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
-          <OptionRow question={t(WIZARD_QUESTIONS.kind)}>
+          <OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>
             {CHART_KINDS.map((choice) => (
-              <Choice
+              <OptionCard
                 key={choice.id}
                 selected={choice.id === chosen}
                 picture={<KindPic id={choice.id} />}
                 title={t(choice.label)}
                 note={t(KIND_HINTS[choice.id])}
-                onPick={() => setChosen(choice.id)}
+                onClick={() => setChosen(choice.id)}
+                onNext={() => pickKind(choice.id)}
               />
             ))}
           </OptionRow>
@@ -126,15 +127,16 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
       )}
       {stage === "span" && span && (
         <section className="rw-step-body rw-wiz-question">
-          <OptionRow question={t(WIZARD_QUESTIONS.span)}>
+          <OptionRow question={t(WIZARD_QUESTIONS.span)} bare>
             {spans.map((s) => (
-              <Choice
+              <OptionCard
                 key={s.id}
                 selected={s.id === span.id}
                 picture={<SpanPic id={s.id} />}
                 title={t(s.label)}
                 note={s.hint ? t(s.hint) : undefined}
-                onPick={() => setChosenSpan(s.id)}
+                onClick={() => setChosenSpan(s.id)}
+                onNext={() => onStep("edit")}
               />
             ))}
           </OptionRow>
@@ -158,30 +160,28 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
   );
 }
 
-/** One answer of the wizard's questions: the card of „Drucken oder am Bildschirm?“ (`OptionCard`: picture, name, a line on what it is); a tap picks it. */
-function Choice({ selected, picture, title, note, onPick }: { selected: boolean; picture: React.ReactNode; title: string; note?: string; onPick: () => void }) {
-  return (
-    <div className="rw-wiz-choice">
-      <OptionCard selected={selected} onClick={onPick} picture={picture} title={title} note={note} />
-    </div>
-  );
-}
-
 /**
  * A question's preview, always there below its cards: the chart of the answer picked, drawn as the print view draws it
  * (the A4 colour print on its side, no tabs, no examples), with no caption and no paper round it (its name is only
- * read out). A tap on another card brings it into sight where it lies below the screen (a phone on its side).
+ * read out). It is only as tall as the screen leaves below the cards (`--wiz-room`), so cards and preview are seen
+ * together without scrolling (user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
+ * scrollen“) – and a tap on a card never scrolls the page to it (same day: „den Scroll zum Planer … nicht machen“).
  */
 function ChoiceShown({ title, draft }: { title: string; draft: Draft }) {
   const t = useT();
   const box = useRef<HTMLElement>(null);
-  // Compared with the answer shown before, not a first-run flag: the dev server's StrictMode runs an effect twice.
-  const shownBefore = useRef(title);
-  useEffect(() => {
-    if (shownBefore.current === title) return;
-    shownBefore.current = title;
-    box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [title]);
+  // Measured from the page's top, not the window's, so a scrolled page keeps the same size.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = box.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.setProperty("--wiz-room", `${Math.max(MIN_PREVIEW, window.innerHeight - top - PREVIEW_FOOT)}px`);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  });
   const day = new Date();
   return (
     <section ref={box} className="rw-wiz-preview" aria-label={`${t(PREVIEW)}: ${title}`}>
@@ -195,6 +195,12 @@ function ChoiceShown({ title, draft }: { title: string; draft: Draft }) {
     </section>
   );
 }
+
+/** The least height of the preview, where the screen leaves less below the cards: then the page scrolls. */
+const MIN_PREVIEW = 200;
+
+/** Room kept under the preview to the screen's foot. */
+const PREVIEW_FOOT = 12;
 
 /** The preview's sheet: an A4 page on its side, as most charts print. */
 const PREVIEW_ASPECT = 297 / 210;
