@@ -15,7 +15,7 @@ import {
   type Slot,
   STEP_BY_ID,
 } from "./catalog";
-import { type ChartSigns, type DayParts, PARTS_OF, type PartSign } from "./daySigns";
+import { type ChartSigns, type DayParts, inPartOrder, nearestPart, type PartSign, partsFromCount } from "./daySigns";
 import { ritualOf } from "./rituals";
 import type { ChartPhoto } from "./chartPhoto";
 
@@ -128,12 +128,12 @@ export interface Plan {
    */
   weekLook?: WeekLook;
   /**
-   * How many parts the day has (user feedback, November 2026): the whole day in one line (missing, the default),
-   * morning and evening, or morning, midday and evening – a line (a day) or a group of rows (a week) each, chosen in the
-   * band („Tageszeiten“), never by taking a part's line away on the sheet. Older plans without it tell by their cards'
-   * parts (`dayPartsOf`).
+   * The times of day the day is parted into (user feedback, November 2026), a line (a day) or rows (a week) each: any of
+   * morning, midday and evening, taken away and given back right on the sheet (user request, 6 December 2026); missing,
+   * the whole day in one line. Plans from before December 2026 keep a number here (2: morning and evening, 3: all), and
+   * older ones none, told by their cards' parts (`dayPartsOf`).
    */
-  dayParts?: DayParts;
+  dayParts?: DayParts | number;
   /**
    * The signs of the parts (`DAY_SIGN_SETS`), or `"none"` where 🗑️ hid them, the parts then told apart by their tints;
    * missing: the Tagesplan's pictures (`DEFAULT_SIGN_SET`).
@@ -460,19 +460,16 @@ export function bigDayCome(plan: Plan, today: Date, ticks: Record<string, number
 /** The parts of a day in two, in their order. */
 export const DAY_PARTS: Slot[] = ["morning", "evening"];
 
-/** How many parts a plan's day has: its choice, or for an older plan what its cards say (a midday card makes three). */
+/** The times of day a plan's day has: its choice, or for an older plan what its cards say (a midday card makes three). */
 export function dayPartsOf(plan: Plan): DayParts {
-  if (plan.dayParts) return plan.dayParts;
+  if (Array.isArray(plan.dayParts)) return inPartOrder(plan.dayParts);
+  if (typeof plan.dayParts === "number") return partsFromCount(plan.dayParts);
   const parts = new Set(plan.days.flat().map((step) => step.part));
-  return parts.has("noon") ? 3 : parts.has("morning") || parts.has("evening") ? 2 : 1;
+  return partsFromCount(parts.has("noon") ? 3 : parts.has("morning") || parts.has("evening") ? 2 : 1);
 }
 
-/** The part a card stands in on a day of `n` parts: none on a whole day, the morning's or the evening's on two. */
-export function partIn(step: PlanStep, n: DayParts): Slot | undefined {
-  if (n === 1) return undefined;
-  if (n === 2) return step.part === "evening" ? "evening" : "morning";
-  return step.part ?? "noon";
-}
+/** The part a card stands in on a day of `parts`: its own where the day has it, else the nearest; none on a whole day. */
+export const partIn = (step: PlanStep, parts: DayParts): Slot | undefined => nearestPart(parts, step.part);
 
 /** A card put into a part of the day: a card its game ticks counts for that part's time (brushing in the evening). */
 export function inPart(step: PlanStep, part: Slot | undefined): PlanStep {
@@ -482,24 +479,29 @@ export function inPart(step: PlanStep, part: Slot | undefined): PlanStep {
 }
 
 /**
- * The plan with its day in `n` parts (the band's „Tageszeiten“): one part takes every card's part away; from a whole
- * day the cards are shared out in their order (the first half the morning, the rest the evening – „Mein Tag“ comes back
- * as it was); from two to three the morning and the evening stay and midday starts empty; from three to two the midday
- * cards join the morning. The same card is in the same part on every day.
+ * The plan with its day in `parts`: none takes every card's part away; from a whole day the cards are shared out in
+ * their order (the first third the morning … – „Mein Tag“ comes back as it was); otherwise a card stays in its part, and
+ * the cards of a part taken away join the nearest part left (midday's the morning), while a part given back starts
+ * empty. The same card is in the same part on every day.
  */
-export function withDayParts(plan: Plan, n: DayParts): Plan {
+export function withDayParts(plan: Plan, parts: DayParts): Plan {
   const from = dayPartsOf(plan);
-  const parts = PARTS_OF[n];
   const rows = weekRows(plan);
   const partOf = new Map<string, Slot | undefined>(
     rows.map((row, i) => [
       row.id,
-      n === 1 ? undefined : from === 1 ? parts[Math.min(parts.length - 1, Math.floor((i * parts.length) / Math.max(1, rows.length)))] : partIn(row, n),
+      parts.length === 0
+        ? undefined
+        : from.length === 0
+          ? parts[Math.min(parts.length - 1, Math.floor((i * parts.length) / Math.max(1, rows.length)))]
+          : partIn({ ...row, part: partIn(row, from) }, parts),
     ]),
   );
-  const next = withEveryDay(plan, (steps) => inDayOrder(steps.map((step) => inPart(step, partOf.get(step.id) ?? partIn(step, n)))));
+  const next = withEveryDay(plan, (steps) =>
+    inDayOrder(steps.map((step) => inPart(step, partOf.has(step.id) ? partOf.get(step.id) : partIn({ ...step, part: partIn(step, from) }, parts)))),
+  );
   const { dayParts: _, ...rest } = next;
-  return n === 1 ? rest : { ...rest, dayParts: n };
+  return parts.length === 0 ? rest : { ...rest, dayParts: [...parts] };
 }
 
 /**

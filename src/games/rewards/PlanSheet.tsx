@@ -22,7 +22,7 @@ import {
   motifClass,
   themeVars,
 } from "./catalog";
-import { PARTS_OF, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
+import { ALL_PARTS, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
 import { HourPic, ItemPic, MarkPic, NightPic, PartyPic } from "./pictures";
 import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
@@ -640,16 +640,18 @@ function NoSteps() {
 /**
  * A part's sign before its line: the Tagesplan's pictures by default, another set or a picture or photo of its own
  * where one was swapped (`PartSignPic`), big, as it stands for the whole line; its name only read out. While the plan
- * is made it carries 🗑️, which hides the signs of every part (the lines then told apart by their tints), and ⇄ „Bild
- * austauschen“ on its top right, which opens the part's signs – a tap on the sign does too (user request, 27 November
- * 2026: never a „Zeichen“ choice in the band). Hidden, a pale „＋ Zeichen“ keeps its place while the plan is made and
- * brings them back. The parts themselves are chosen in the band („Tageszeiten“), never taken away here.
+ * is made it carries ⇄ „Bild austauschen“ on its top right, which opens the part's signs – a tap on the sign does too,
+ * where „Ohne Zeichen“ hides the signs of every part (user request, 27 November 2026: never a „Zeichen“ choice in the
+ * band) –, and 🗑️, which takes this time of day off the chart, its cards joining the nearest part left (user request,
+ * 6 December 2026: the times of day are changed right on the sheet, never chosen in the band; `PartAdd` gives one
+ * back). Hidden signs leave a pale „＋ Zeichen“ in their place while the plan is made, which brings them back.
  */
 function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: boolean; edit: boolean }) {
   const t = useT();
   const slot = SLOT_BY_ID.get(part);
   if (!slot) return null;
   const name = t(slot.label);
+  const remove = edit && <SheetAction act="delete" ask={t(REMOVE_PART).replace("{name}", name)} data={{ "data-edit": "remove-part", "data-part": part }} />;
   if (!signSetOf(plan.signs))
     return edit ? (
       <span className="pl-part">
@@ -657,6 +659,7 @@ function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: 
           <PlusSign />
           <span className="pl-add-text">{t(SIGN_WORD)}</span>
         </span>
+        {remove}
       </span>
     ) : null;
   return (
@@ -673,33 +676,82 @@ function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: 
         <PartSignPic chart={plan} part={part} lines={lines} />
       </span>
       {edit && (
-        <>
-          <SheetAction
-            act="swap"
-            ask={t(SWAP_SIGN).replace("{name}", name)}
-            label={t({ en: "Swap", de: "Tauschen", zh: "更换", hi: "बदलें", es: "Cambiar", ar: "تبديل", ru: "Сменить" })}
-            data={{ "data-edit": "part-sign", "data-part": part }}
-          />
-          <SheetAction act="delete" ask={t(HIDE_SIGNS)} data={{ "data-edit": "hide-signs" }} />
-        </>
+        <SheetAction
+          act="swap"
+          ask={t(SWAP_SIGN).replace("{name}", name)}
+          label={t({ en: "Swap", de: "Tauschen", zh: "更换", hi: "बदलें", es: "Cambiar", ar: "تبديل", ru: "Сменить" })}
+          data={{ "data-edit": "part-sign", "data-part": part }}
+        />
       )}
+      {remove}
     </span>
   );
 }
 
+/**
+ * Where a time of day was taken away, while the plan is made: a thin line in its place, „＋ Mittag“, which gives it
+ * back, empty; on a whole day one „＋ Tageszeiten“ under its line, which parts it into morning, midday and evening again,
+ * its cards shared out in their order (user request, 6 December 2026).
+ */
+function PartAdd({ part }: { part?: Slot }) {
+  const t = useT();
+  const slot = part && SLOT_BY_ID.get(part);
+  const text = slot ? t(slot.label) : t(TIMES_OF_DAY);
+  const ask = slot ? t(ADD_PART).replace("{name}", text) : t(ADD_PARTS);
+  return (
+    <span className="pl-part-add" data-edit="add-part" data-part={part} role="button" tabIndex={0} title={ask} aria-label={ask}>
+      <PlusSign />
+      <span className="pl-add-text">{text}</span>
+    </span>
+  );
+}
+
+/** The times of day of a chart, as a whole. */
+export const TIMES_OF_DAY: EnglishFirst = {
+  en: "Times of day",
+  de: "Tageszeiten",
+  zh: "时段",
+  hi: "दिन के समय",
+  es: "Momentos del día",
+  ar: "أوقات اليوم",
+  ru: "Время суток",
+};
+
+/** 🗑️ on a part: what it asks under the mouse; `{name}` is the part („Mittags“). */
+export const REMOVE_PART: EnglishFirst = {
+  en: "Remove “{name}” from the chart? Its cards join the nearest time of day.",
+  de: "„{name}“ von der Tafel nehmen? Die Karten kommen zur Tageszeit daneben.",
+  zh: "从表上去掉“{name}”吗？它的卡片会移到最近的时段。",
+  hi: "“{name}” को चार्ट से हटाएँ? इसके कार्ड सबसे पास वाले समय में चले जाएँगे।",
+  es: "¿Quitar «{name}» de la tabla? Las tarjetas pasan al momento del día más cercano.",
+  ar: "إزالة «{name}» من اللوحة؟ تنتقل بطاقاتها إلى أقرب وقت من اليوم.",
+  ru: "Убрать «{name}» с таблицы? Карточки перейдут к ближайшему времени суток.",
+};
+
+/** A time of day taken away, given back: `{name}` is the part. */
+const ADD_PART: EnglishFirst = {
+  en: "Add “{name}” again",
+  de: "„{name}“ wieder hinzufügen",
+  zh: "重新加上“{name}”",
+  hi: "“{name}” फिर से जोड़ें",
+  es: "Volver a añadir «{name}»",
+  ar: "إضافة «{name}» من جديد",
+  ru: "Снова добавить «{name}»",
+};
+
+/** A whole day parted again into morning, midday and evening. */
+const ADD_PARTS: EnglishFirst = {
+  en: "Split the day into morning, midday and evening",
+  de: "Den Tag in Früh, Mittag und Abend teilen",
+  zh: "把一天分成早上、中午和晚上",
+  hi: "दिन को सुबह, दोपहर और शाम में बाँटें",
+  es: "Dividir el día en mañana, mediodía y noche",
+  ar: "تقسيم اليوم إلى صباح وظهر ومساء",
+  ru: "Разделить день на утро, день и вечер",
+};
+
 /** The word of a part's sign while the plan is made. */
 export const SIGN_WORD: EnglishFirst = { en: "Sign", de: "Zeichen", zh: "标志", hi: "चिह्न", es: "Símbolo", ar: "علامة", ru: "Знак" };
-
-/** 🗑️ on a part's sign: what it asks under the mouse. */
-const HIDE_SIGNS: EnglishFirst = {
-  en: "Hide the signs of the times of day?",
-  de: "Zeichen der Tageszeiten ausblenden?",
-  zh: "隐藏时段的标志？",
-  hi: "दिन के समय के चिह्न छिपाएँ?",
-  es: "¿Ocultar los símbolos de los momentos del día?",
-  ar: "إخفاء علامات أوقات اليوم؟",
-  ru: "Скрыть знаки времени суток?",
-};
 
 /** The pale place of hidden signs: what a tap does. */
 const SHOW_SIGNS: EnglishFirst = {
@@ -929,13 +981,15 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   const { open, done } = field ? splitDone(steps, ticks, linked, day) : { open: steps, done: [] };
   const lead = field ? open.find((step) => states[steps.indexOf(step)] === "now") : undefined;
   const rest = open.filter((step) => step !== lead);
-  // The day's parts as chosen in the band (`Plan.dayParts`): a line each, also while one is still empty – a part whose
-  // cards are all done stays out on screen, unless the plan is being made.
-  const n = dayPartsOf(plan);
-  const lines = PARTS_OF[n]
-    .map((part) => ({ part, steps: rest.filter((step) => partIn(step, n) === part) }))
+  // The day's times of day (`Plan.dayParts`): a line each, also while one is still empty – a part whose cards are all
+  // done stays out on screen, unless the plan is being made. While it is made, a time of day taken away keeps a thin
+  // „＋ Mittag“ in its place, and a whole day one „＋ Tageszeiten“ under its line (`PartAdd`).
+  const parts = dayPartsOf(plan);
+  const lines = (parts.length > 0 ? parts : [undefined])
+    .map((part) => ({ part, steps: rest.filter((step) => partIn(step, parts) === part) }))
     .filter((line) => line.steps.length > 0 || (edit && steps.length > 0));
-  const named = n > 1;
+  const addable = edit && steps.length > 0;
+  const named = parts.length > 0;
   const signs = named && (edit || !!signSetOf(plan.signs));
   const box = field ? dayBox(props, steps, done, open) : null;
   // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column, the reward and the signs; each part a row of it.
@@ -982,7 +1036,10 @@ function DaySteps(props: StepsProps & { aspect: number }) {
           )}
           {lines.length > 0 && (
             <div className="pl-then">
-              {lines.map(({ part, steps: row }) => {
+              {(parts.length > 0 ? ALL_PARTS : [undefined]).map((at) => {
+                const line = lines.find((own) => own.part === at);
+                if (!line) return at && addable ? <PartAdd key={at} part={at} /> : null;
+                const { part, steps: row } = line;
                 // Several parts (morning, evening): each a line of cards as tall as its row, on its own tint, spread over
                 // its width – or, where its cards come out clearly bigger so (a long part on an upright sheet), in two rows
                 // of its own (user request, 4 December 2026: never the right of the sheet left empty).
@@ -1050,6 +1107,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                   </div>
                 );
               })}
+              {addable && parts.length === 0 && <PartAdd />}
             </div>
           )}
         </div>
@@ -1340,17 +1398,18 @@ function WeekCell({ plan, d, row, props, picture }: { plan: Plan; d: Date; row: 
 /**
  * While a week is made, the tools at a row's end (user feedback, November 2026: the circles' − ＋ never inside the
  * card, but beside it and plainly about circles): − ◯ ＋ for one circle less or more on every day, ▲ ▼ to move the row
- * within its part of the day, and – where the band parts the day („Tageszeiten“) – its time of day among those parts,
- * by the chosen signs or sun and moon. In the look with pictures its 🗑️ and the ＋ to put a row before or after it are
- * here too.
+ * within its part of the day, and its time of day, by the chosen signs or sun and moon: morning, midday and evening
+ * always, the ones the chart has not (taken away in their sign's window) pale – picking one gives it back to the chart
+ * with this row in it (user request, 6 December 2026: the times of day are changed on the sheet, never in the band). In
+ * the look with pictures its 🗑️ and the ＋ to put a row before or after it are here too.
  */
 function RowTools({ plan, row, key0, withDelete, first }: { plan: Plan; row: PlanStep; key0: string; withDelete: boolean; first: boolean }) {
   const t = useT();
   const label = useStepLabel()(row);
   const most = Math.max(0, ...plan.days.map((day) => day.find((s) => s.id === row.id)).map((s) => (s ? starsOf(s) : 0)));
   const least = Math.min(...plan.days.map((day) => day.find((s) => s.id === row.id)).flatMap((s) => (s ? [starsOf(s)] : [])));
-  const n = dayPartsOf(plan);
-  const part = partIn(row, n);
+  const parts = dayPartsOf(plan);
+  const part = partIn(row, parts);
   return (
     <div className="pl-wtools" data-row={row.id}>
       {withDelete && (
@@ -1406,34 +1465,32 @@ function RowTools({ plan, row, key0, withDelete, first }: { plan: Plan; row: Pla
           })}
         </span>
       </span>
-      {n > 1 && (
-        <span
-          className="pl-wtools-line pl-wparts"
-          role="radiogroup"
-          aria-label={t({ de: "Tageszeit", en: "Time of day", zh: "时段", hi: "दिन का समय", es: "Momento del día", ar: "وقت اليوم", ru: "Время суток" })}
-        >
-          {PARTS_OF[n].map((id) => {
-            const slot = id && SLOT_BY_ID.get(id);
-            if (!slot) return null;
-            return (
-              <span
-                key={slot.id}
-                className={`pl-wpart pl-wpart-${slot.id}${slot.id === part ? " on" : ""}`}
-                data-edit={slot.id === part ? undefined : "row-part"}
-                data-row={row.id}
-                data-part={slot.id}
-                role="radio"
-                aria-checked={slot.id === part}
-                tabIndex={0}
-                aria-label={t(slot.label)}
-                title={t(slot.label)}
-              >
-                {signSetOf(plan.signs) ? <PartSignPic chart={plan} part={slot.id} /> : SLOT_EMOJI[slot.id]}
-              </span>
-            );
-          })}
-        </span>
-      )}
+      <span
+        className="pl-wtools-line pl-wparts"
+        role="radiogroup"
+        aria-label={t({ de: "Tageszeit", en: "Time of day", zh: "时段", hi: "दिन का समय", es: "Momento del día", ar: "وقت اليوم", ru: "Время суток" })}
+      >
+        {ALL_PARTS.map((id) => {
+          const slot = SLOT_BY_ID.get(id);
+          if (!slot) return null;
+          return (
+            <span
+              key={slot.id}
+              className={`pl-wpart pl-wpart-${slot.id}${slot.id === part ? " on" : ""}${parts.includes(slot.id) ? "" : " absent"}`}
+              data-edit={slot.id === part ? undefined : "row-part"}
+              data-row={row.id}
+              data-part={slot.id}
+              role="radio"
+              aria-checked={slot.id === part}
+              tabIndex={0}
+              aria-label={t(slot.label)}
+              title={t(slot.label)}
+            >
+              {signSetOf(plan.signs) ? <PartSignPic chart={plan} part={slot.id} /> : SLOT_EMOJI[slot.id]}
+            </span>
+          );
+        })}
+      </span>
     </div>
   );
 }
@@ -1457,8 +1514,8 @@ function WeekStars(props: StepsProps) {
   const rows = weekRows(plan);
   const pictures = plan.weekLook === "pictures";
   const isToday = (d: Date) => !look.print && !edit && dayKey(d) === dayKey(today);
-  const n = dayPartsOf(plan);
-  const tinted = n > 1;
+  const parts = dayPartsOf(plan);
+  const tinted = parts.length > 0;
   // The first day that has a row's card names it in the keys of the row's own actions.
   const keyOf = (row: PlanStep) => cellKey(week.find((d) => stepsOn(plan, d).some((s) => s.id === row.id)) ?? day, row.id);
   const head = pictures ? 0 : 1.5;
@@ -1479,7 +1536,7 @@ function WeekStars(props: StepsProps) {
       {edit && <span className="pl-wtools-head">{t({ de: "Kreise", en: "Circles", zh: "圆圈", hi: "गोले", es: "Círculos", ar: "الدوائر", ru: "Кружки" })}</span>}
       {rows.map((row, i) => (
         // A row as one element for its 🗑️ to mark it whole, its cells still the grid's (display: contents).
-        <div key={row.id} className={`pl-wrow${tinted ? ` pl-tint-${partClass(partIn(row, n))}` : ""}`}>
+        <div key={row.id} className={`pl-wrow${tinted ? ` pl-tint-${partClass(partIn(row, parts))}` : ""}`}>
           {!pictures && (
             <div className="pl-whead" data-row={row.id} role="img" aria-label={label(row)} title={look.print ? undefined : label(row)}>
               {edit && (
@@ -1496,9 +1553,9 @@ function WeekStars(props: StepsProps) {
                   className="pl-whead-part"
                   aria-hidden
                   data-edit={edit ? "part-sign" : undefined}
-                  data-part={edit ? (partIn(row, n) ?? "noon") : undefined}
+                  data-part={edit ? (partIn(row, parts) ?? "noon") : undefined}
                 >
-                  <PartSignPic chart={plan} part={partIn(row, n) ?? "noon"} lines={look.print && !look.color} />
+                  <PartSignPic chart={plan} part={partIn(row, parts) ?? "noon"} lines={look.print && !look.color} />
                 </span>
               )}
               <span className="pl-emoji" data-edit={edit ? "swap" : undefined} data-cell={edit ? keyOf(row) : undefined}>

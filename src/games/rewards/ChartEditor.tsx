@@ -24,6 +24,7 @@ import {
   taskInParts,
   weekday,
   withBoardDayParts,
+  withoutBoardPart,
   withKind,
   withStart,
   withWayGoal,
@@ -81,18 +82,19 @@ import {
   themeVars,
 } from "./catalog";
 import {
-  DAY_PARTS_CHOICES,
+  ALL_PARTS,
   DAY_SIGN_SETS,
   DaySign,
   DEFAULT_SIGN_SET,
-  type DayParts,
   PartSignPic,
   SLOT_EMOJI,
   signSetOf,
   type WithSigns,
   withPartSign,
   withSignSet,
+  withPart,
   withSignsShown,
+  withoutPart,
 } from "./daySigns";
 import { RITUALS } from "./rituals";
 import { emptyHistory, type History, record, redo, undo } from "./history";
@@ -233,13 +235,17 @@ export const spanOf = (draft: Draft): SpanId =>
   draft.type === "board" ? draft.board.kind : draft.plan.view === "countdown" ? `wait-${waitOf(draft.plan)}` : draft.plan.view;
 
 /**
- * The first chart of the wizard (user decision, November 2026): „Mein Tag“, a star a card, in two lines, morning and
- * evening (user request, 2 December 2026: „Früh & Abend“ by default), with the ice cream as its reward (same request:
- * a Belohnungstafel is „ein Eis“, chosen and printed, never the pale example).
+ * The first chart of the wizard (user decision, November 2026): „Mein Tag“, a star a card, in three lines, morning,
+ * midday and evening (user request, 6 December 2026: three times of day by default, each taken away on the sheet), with
+ * the ice cream as its reward (user request, 2 December 2026: a Belohnungstafel is „ein Eis“, chosen and printed, never
+ * the pale example).
  */
 export function defaultDraft(language: TargetLanguageId): Draft {
   const template = PLAN_TEMPLATES.find((tpl) => tpl.view === "day") ?? PLAN_TEMPLATES[0];
-  return { type: "plan", plan: { ...withDayParts(withCounter(planFromTemplate(template, language), 1), 2), reward: rewardFromCatalog(DEFAULT_REWARD) } };
+  return {
+    type: "plan",
+    plan: { ...withDayParts(withCounter(planFromTemplate(template, language), 1), ALL_PARTS), reward: rewardFromCatalog(DEFAULT_REWARD) },
+  };
 }
 
 /** The reward of a draft, null where there is none. */
@@ -467,6 +473,15 @@ const chartOf = (draft: Draft): Board | Plan => (draft.type === "board" ? draft.
 const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "frame" | "ground" | "rewardFrame">>): Draft =>
   draft.type === "board" ? { type: "board", board: { ...draft.board, ...change } } : { type: "plan", plan: { ...draft.plan, ...change } };
 
+/**
+ * A draft with one time of day taken off (its 🗑️ on a day's line, or its sign's window; user request, 6 December 2026):
+ * a plan's cards of that part join the nearest part left, a board's tasks lose their field at that time.
+ */
+const withoutTimeOfDay = (draft: Draft, part: Slot): Draft =>
+  draft.type === "board"
+    ? { type: "board", board: withoutBoardPart(draft.board, part) }
+    : { type: "plan", plan: withDayParts(draft.plan, withoutPart(dayPartsOf(draft.plan), part)) };
+
 /** The draft with its chart's signs changed alike, a plan's or a board's. */
 const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T): Draft =>
   draft.type === "board" ? { type: "board", board: change(draft.board) } : { type: "plan", plan: change(draft.plan) };
@@ -692,7 +707,9 @@ export function ChartEditor({
       setPlan(withCellStars(draft.plan, weekday(cellDay), taskId, Number(by)));
     } else if (draft.type === "plan" && edit === "row-stars" && row) setPlan(withRowStars(draft.plan, row, Number(by)));
     else if (draft.type === "plan" && edit === "row-move" && row) setPlan(withRowMoved(draft.plan, row, Number(by) < 0 ? -1 : 1));
-    else if (draft.type === "plan" && edit === "row-part" && row && part) setPlan(withRowPart(draft.plan, row, part as Slot));
+    else if (draft.type === "plan" && edit === "row-part" && row && part)
+      // A time of day the chart doesn't have comes back with this row in it.
+      setPlan(withRowPart(withDayParts(draft.plan, withPart(dayPartsOf(draft.plan), part as Slot)), row, part as Slot));
     else if (draft.type === "plan" && edit === "swap" && cell) setEditing({ what: "card", key: cell, every: true });
     else if (draft.type === "plan" && edit === "insert" && cell && (side === "before" || side === "after"))
       setEditing({ what: "add", day: cell.split("|")[0], every: all, at: { cell, side } });
@@ -704,7 +721,9 @@ export function ChartEditor({
       if (own) setBoard(withWayGoal(draft.board, own.index, own.goal + Number(by)));
     } else if (edit === "title-mark") setEditing({ what: "title-mark" });
     else if (edit === "part-sign" && part) setEditing({ what: "part-sign", part: part as Slot });
-    else if (edit === "hide-signs" || edit === "show-signs") onChange(withSigned(draft, (chart) => withSignsShown(chart, edit === "show-signs")));
+    else if (edit === "show-signs") onChange(withSigned(draft, (chart) => withSignsShown(chart, true)));
+    else if (edit === "remove-part" && part) onChange(withoutTimeOfDay(draft, part as Slot));
+    else if (draft.type === "plan" && edit === "add-part") setPlan(withDayParts(draft.plan, part ? withPart(dayPartsOf(draft.plan), part as Slot) : ALL_PARTS));
     else if (edit === "add-photo") pickPhoto({ child: true });
     else if (edit === "photo") setEditing({ what: "photo" });
     else if (edit === "delete-photo") onChange(withChartPhoto(draft, undefined));
@@ -741,25 +760,16 @@ export function ChartEditor({
   const plan = draft.type === "plan" ? draft.plan : undefined;
   const counts = plan ? counting(plan) : true;
   const theme = THEMES.find((own) => own.id === chartOf(draft).theme) ?? THEMES[0];
-  // „Tageszeiten“ and their signs, chosen once for the whole chart (user feedback, November 2026): a day's plan, a
-  // week of rings, and a board of fields – never a reason to collect, which has no days.
-  const parts: { n: DayParts; set: (n: DayParts) => void } | undefined =
-    plan && (plan.view === "day" || (plan.view === "week" && counts))
-      ? { n: dayPartsOf(plan), set: (n) => setPlan(withDayParts(plan, n)) }
-      : draft.type === "board" && draft.board.kind !== "collect"
-        ? { n: boardDayParts(draft.board), set: (n) => setBoard(withBoardDayParts(draft.board, n)) }
-        : undefined;
-
   // A Countdown on a week or a month begins on a day chosen (user request, 6 December 2026), by default today.
   const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
   // Only what the chart has: without any option the band is left out.
-  const hasOptions =
-    (plan?.view === "day" && !counts) || (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!parts || !!waits;
+  const hasOptions = (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!waits;
   return (
     <div className="rw-chart-editor">
       {/*
         The step „Inhalt“: the five kinds as big tabs on top of one box that holds what belongs to them – the Zeitraum and,
-        right under it, the Tageszeiten and the other options of that chart (user request, 1 December 2026). „Stil“ is a
+        right under it, the other options of that chart (user request, 1 December 2026; the Tageszeiten are changed on the
+        sheet since 6 December 2026, never here). „Stil“ is a
         step of its own (user request, 6 December 2026: beside this box it made the editor tall and looked odd), its
         choices in a few low rows above the sheet shown as it prints.
       */}
@@ -816,36 +826,6 @@ export function ChartEditor({
               )}
               {hasOptions && (
                 <div className="rw-options">
-                  {/* The Tageszeiten first, right under the Zeitraum they belong to (user request, 1 December 2026). */}
-                  {parts && (
-                    <span className="rw-opt-group">
-                      <span className="rw-opt-name">
-                        {t({
-                          de: "Tageszeiten",
-                          en: "Times of day",
-                          zh: "时段",
-                          hi: "दिन के समय",
-                          es: "Momentos del día",
-                          ar: "أوقات اليوم",
-                          ru: "Время суток",
-                        })}
-                      </span>
-                      <Segments<`${DayParts}`>
-                        label={t({
-                          de: "Tageszeiten",
-                          en: "Times of day",
-                          zh: "时段",
-                          hi: "दिन के समय",
-                          es: "Momentos del día",
-                          ar: "أوقات اليوم",
-                          ru: "Время суток",
-                        })}
-                        selected={`${parts.n}`}
-                        items={DAY_PARTS_CHOICES.map((choice) => ({ id: `${choice.id}`, label: t(choice.label), pic: <PartsPic n={choice.id} /> }))}
-                        onPick={(id) => parts.set(Number(id) as DayParts)}
-                      />
-                    </span>
-                  )}
                   {waits && <WaitStart plan={waits} onChange={setPlan} />}
                   {draft.type === "board" && draft.board.kind === "month" && (
                     <>
@@ -1546,24 +1526,6 @@ function Segments<I extends string>({
         </button>
       ))}
     </span>
-  );
-}
-
-/** A small picture of a day in one, two or three parts: as many tinted rows of rings. */
-function PartsPic({ n }: { n: DayParts }) {
-  const tints = n === 1 ? ["#e9ecef"] : n === 2 ? ["#ffe8a3", "#c5cae9"] : ["#ffe8a3", "#c8e6c9", "#c5cae9"];
-  const h = 20 / n;
-  return (
-    <svg className="rw-look-pic" viewBox="0 0 32 22" aria-hidden>
-      {tints.map((tint, row) => (
-        <g key={tint}>
-          <rect x={1} y={1 + row * h} width={30} height={h - 0.8} rx={1.5} fill={tint} stroke="none" />
-          {Array.from({ length: 5 }, (_, i) => (
-            <circle key={i} cx={5 + i * 5.5} cy={1 + row * h + (h - 0.8) / 2} r={Math.min(1.8, h / 4)} />
-          ))}
-        </g>
-      ))}
-    </svg>
   );
 }
 
@@ -2284,7 +2246,8 @@ function RewardDialog({
 
 /**
  * A part's sign tapped (or its ⇄): one list of pictures (`PickGrid`) – an own photo first, then „Ohne Zeichen“, which
- * hides the signs of every part, then the sets (a set's sign picked: every part follows that set, as a set's signs belong
+ * hides the signs of every part, on a week or a board „„Mittags“ entfernen“, which takes the time of day off the chart
+ * (user request, 6 December 2026; a day's line has its 🗑️ on the sheet instead), then the sets (a set's sign picked: every part follows that set, as a set's signs belong
  * together), then the day's pictures for this part alone (user request, 27 November 2026).
  */
 function SignDialog({
@@ -2356,6 +2319,18 @@ function SignDialog({
               emoji="∅"
               label={t({ en: "No signs", de: "Ohne Zeichen", zh: "不要标志", hi: "बिना चिह्न", es: "Sin símbolos", ar: "بدون علامات", ru: "Без знаков" })}
             />
+            {/* A day's line has its own 🗑️ on the sheet; a week's rows and a board's fields have no place for one. */}
+            {!(draft.type === "plan" && draft.plan.view === "day") && (
+              <Pick
+                selected={false}
+                onClick={() => {
+                  onChange(withoutTimeOfDay(draft, part));
+                  onClose();
+                }}
+                emoji="🗑️"
+                label={t(REMOVE_PART_SHORT).replace("{name}", name ? t(name.label) : "")}
+              />
+            )}
           </>
         }
         items={items}
@@ -2363,6 +2338,17 @@ function SignDialog({
     </EditDialog>
   );
 }
+
+/** The time of day's own 🗑️ in its sign's window; `{name}` is the part („Mittags“). */
+const REMOVE_PART_SHORT: EnglishFirst = {
+  en: "Remove “{name}”",
+  de: "„{name}“ entfernen",
+  zh: "去掉“{name}”",
+  hi: "“{name}” हटाएँ",
+  es: "Quitar «{name}»",
+  ar: "إزالة «{name}»",
+  ru: "Убрать «{name}»",
+};
 
 /** The sign before the heading tapped: one of the marks, or none (user feedback, November 2026). */
 function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange: (draft: Draft) => void; onClose: () => void }) {

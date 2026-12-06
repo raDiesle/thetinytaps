@@ -847,10 +847,42 @@
   left: auto;
 }
 
-.pl-part:has(> .rw-act-delete:hover) > .pl-part-sign {
+/* 🗑️ takes the whole time of day off the chart: its line marked red under the mouse, as a row of a week is. */
+.pl-row:has(> .pl-part > .rw-act-delete:hover) {
   outline: max(2px, 0.5cqmin) dashed #c62828;
-  outline-offset: 2px;
-  opacity: 0.6;
+  outline-offset: -1px;
+  background: color-mix(in srgb, #e53935 14%, transparent);
+}
+
+/* A time of day taken away, while the plan is made: a thin dashed line in its place with „＋ Mittag“, never a row of
+   cards' height, so the other parts keep their room. */
+.pl-part-add {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: max(28px, 6cqmin);
+  border: max(2px, 0.5cqmin) dashed color-mix(in srgb, var(--rw-ink) 45%, transparent);
+  border-radius: 2cqmin;
+  color: color-mix(in srgb, var(--rw-ink) 70%, transparent);
+  font-size: clamp(0.9rem, 3.4cqmin, 1.5rem);
+  cursor: pointer;
+}
+
+.pl-part-add > .rw-plus-sign {
+  width: 1em;
+  height: 1em;
+}
+
+.pl-part-add > .pl-add-text {
+  font-size: 0.7em;
+}
+
+.pl-part-add:hover,
+.pl-part-add:focus-visible {
+  background: var(--rw-main);
+  color: var(--rw-ink);
 }
 
 /* Hidden signs while the plan is made: a pale place for them, a tap brings them back. */
@@ -1738,6 +1770,12 @@
 .pl-wpart:not(.on):hover {
   opacity: 1;
   filter: none;
+}
+
+/* A time of day the chart doesn't have: paler still, with no ring – picked, it comes back to the chart. */
+.pl-wpart.absent {
+  border-color: transparent;
+  opacity: 0.25;
 }
 
 .pl-wrow:has(.pl-ring-row.less:hover) .pl-wcell .pl-star-end {

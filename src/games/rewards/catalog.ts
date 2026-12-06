@@ -1202,7 +1202,7 @@ export interface PlanTemplate {
   view: PlanView;
   /** One list for every day, or seven (Monday first); left out where the day comes in `parts`. */
   days?: string[] | string[][];
-  /** The day in parts, the same every day: Morgen and Abend on one page, as nobody wants the one without the other. */
+  /** The day in parts, the same every day: Morgen, Mittag and Abend on one page, as nobody wants the one without the others. */
   parts?: PlanTemplatePart[];
   /** The time of day a linked step belongs to: a morning routine's brushing is the morning one. */
   slots?: Record<string, Slot>;
@@ -1212,9 +1212,13 @@ export interface PlanTemplate {
   hint: Localized;
 }
 
-/** The parts of the day that belong together on one page: the morning and the evening routine. */
-const MORNING_AND_EVENING: PlanTemplatePart[] = [
+/**
+ * The parts of the day that belong together on one page: the morning routine, lunch and the nap, and the evening
+ * routine (user request, 6 December 2026: a new chart shows all three times of day, so midday has its own cards).
+ */
+const MY_DAY: PlanTemplatePart[] = [
   { slot: "morning", steps: ["anziehen", "fruehstueck", "zaehne"] },
+  { slot: "noon", steps: ["mittagessen", "mittagsschlaf"] },
   { slot: "evening", steps: ["zaehne", "vorlesen", "schlafen"] },
 ];
 
@@ -1225,17 +1229,17 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     emoji: "🌅",
     label: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     view: "day",
-    parts: MORNING_AND_EVENING,
+    parts: MY_DAY,
     theme: "sonne",
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     hint: {
-      de: "Mein Morgen und mein Abend auf einer Seite",
-      en: "My morning and my evening on one page",
-      zh: "我的早上和晚上在一页上",
-      hi: "मेरी सुबह और मेरी शाम एक ही पेज पर",
-      es: "Mi mañana y mi noche en una página",
-      ar: "صباحي ومسائي في صفحة واحدة",
-      ru: "Моё утро и мой вечер на одной странице",
+      de: "Mein Morgen, mein Mittag und mein Abend auf einer Seite",
+      en: "My morning, my midday and my evening on one page",
+      zh: "我的早上、中午和晚上在一页上",
+      hi: "मेरी सुबह, मेरी दोपहर और मेरी शाम एक ही पेज पर",
+      es: "Mi mañana, mi mediodía y mi noche en una página",
+      ar: "صباحي وظهري ومسائي في صفحة واحدة",
+      ru: "Моё утро, мой день и мой вечер на одной странице",
     },
   },
   {

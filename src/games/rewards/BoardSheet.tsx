@@ -265,8 +265,8 @@ export function BoardSheet({
 
 /**
  * While a board is made or changed, its tasks as cards in a row over the sheet – a tap on the picture swaps it, 🗑️ in
- * its corner takes it – and ＋ for one more. The times of day are the band's „Tageszeiten“, the same for every task
- * (user feedback, November 2026: no switches under each card).
+ * its corner takes it – and ＋ for one more. The times of day are the board's, the same for every task, one taken off in
+ * its sign's window (user feedback, November 2026: no switches under each card).
  */
 function EditTasks({ board }: { board: Board }) {
   const t = useT();

@@ -1,4 +1,4 @@
-import { type ChartSigns, type DayParts, PARTS_OF, type PartSign } from "./daySigns";
+import { type ChartSigns, type DayParts, inPartOrder, type PartSign } from "./daySigns";
 import type { PhotoStyle } from "./photoEdit";
 import { dayKey, weekOf } from "@/lib/days";
 import {
@@ -172,27 +172,35 @@ export function dayFields(board: Board): DayField[] {
   return DAY_ORDER.flatMap((part) => all.filter((field) => field.part === part));
 }
 
-/** How many parts a board's day has, by its tasks' times of day: none, morning and evening, or with midday. */
-export function boardDayParts(board: Board): DayParts {
-  const slots = new Set(board.tasks.flatMap((task) => task.slots ?? []));
-  return slots.has("noon") ? 3 : slots.size > 0 ? 2 : 1;
-}
+/** The times of day a board's day has, by its tasks' times of day, in the day's order: none on a whole day. */
+export const boardDayParts = (board: Board): DayParts => inPartOrder(board.tasks.flatMap((task) => task.slots ?? []));
 
-/** The times of day a new task gets on a board of `n` parts: every part a field (none on a whole day). */
-export const slotsFor = (n: DayParts): Slot[] | undefined => (n === 1 ? undefined : (PARTS_OF[n] as Slot[]));
+/** The times of day a new task gets on a board of `parts`: every part a field (none on a whole day). */
+export const slotsFor = (parts: DayParts): Slot[] | undefined => (parts.length === 0 ? undefined : [...parts]);
 
-/** A task with the times of day of a board of `n` parts. */
-export function taskInParts(task: BoardTask, n: DayParts): BoardTask {
+/** A task with the times of day of a board of `parts`. */
+export function taskInParts(task: BoardTask, parts: DayParts): BoardTask {
   const { slots: _, ...rest } = task;
-  const slots = slotsFor(n);
-  return slots ? { ...rest, slots: [...slots] } : rest;
+  const slots = slotsFor(parts);
+  return slots ? { ...rest, slots } : rest;
 }
+
+/** The board with every task in `parts` (a new chart's times of day, carried from another Zeitraum): the same for every task. */
+export const withBoardDayParts = (board: Board, parts: DayParts): Board => ({ ...board, tasks: board.tasks.map((task) => taskInParts(task, parts)) });
 
 /**
- * The board with every task in `n` parts of the day (the band's „Tageszeiten“, user feedback, November 2026): one
- * field a day, morning and evening, or morning, midday and evening – the same for every task, chosen once.
+ * The board with one time of day taken away (its sign's window, user request, 6 December 2026): every task loses its
+ * field at that time, and a task left with none is done once a day.
  */
-export const withBoardDayParts = (board: Board, n: DayParts): Board => ({ ...board, tasks: board.tasks.map((task) => taskInParts(task, n)) });
+export const withoutBoardPart = (board: Board, part: Slot): Board => ({
+  ...board,
+  tasks: board.tasks.map((task) => {
+    if (!task.slots?.includes(part)) return task;
+    const { slots, ...rest } = task;
+    const left = slots.filter((own) => own !== part);
+    return left.length ? { ...rest, slots: left } : rest;
+  }),
+});
 
 /** Stars per board: "YYYY-MM-DD|taskId" → 1 on week, month and day boards, "count" → n on a collecting board. */
 export type StarLog = Record<string, Record<string, number>>;

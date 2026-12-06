@@ -5,6 +5,7 @@ import { dayKey } from "@/lib/days";
 import { finishRoutineStep, routineReturn, takeFinishedStep, waitForStep } from "@/lib/routine";
 import { addStar, cellKey, type LinkedDays, NO_LINKED, type StarLog } from "./board";
 import { REWARDS_PICTURE_PROMPTS } from "./bilder/prompts";
+import { ALL_PARTS, nearestPart, withoutPart, withPart } from "./daySigns";
 import { ACTIVITIES, NIGHT_LOOKS, nightLookOf, PLAN_TEMPLATES, PLAN_VIEWS, STEP_BY_ID, TASKS, THEME_BY_ID } from "./catalog";
 import {
   bigDayCome,
@@ -28,6 +29,7 @@ import {
   nightsUntil,
   nowSteps,
   pairsOf,
+  type Plan,
   parseRoutineStep,
   partsOf,
   planFromTemplate,
@@ -119,10 +121,10 @@ describe("plan catalogue", () => {
   });
 
   // Morning and evening belong together: nobody wants one without the other, and they print on one page.
-  test("„Mein Tag“ is the morning and the evening on one plan, each card once per part", () => {
+  test("„Mein Tag“ is the morning, midday and the evening on one plan, each card once per part", () => {
     const plan = template("mein-tag");
     const steps = stepsOn(plan, WED);
-    expect(partsOf(steps).map((p) => p.part)).toEqual(["morning", "evening"]);
+    expect(partsOf(steps).map((p) => p.part)).toEqual(["morning", "noon", "evening"]);
     expect(new Set(steps.map((s) => s.id)).size).toBe(steps.length);
     expect(steps.length).toBeLessThanOrEqual(MAX_STEPS);
     // The teeth card is there twice, each for its own time of day.
@@ -297,29 +299,50 @@ describe("cards of a day", () => {
   });
 });
 
-// „Tageszeiten“ is one choice for the whole plan, never cards' parts added or taken one by one (user feedback,
-// November 2026), and a new card goes where the grown-up's ＋ at a card's edge was.
+// The times of day are taken off and given back one by one right on the sheet (user request, 6 December 2026,
+// replacing one choice of layouts in the band), and a new card goes where the grown-up's ＋ at a card's edge was.
 describe("times of day and new cards", () => {
   const day = planFromTemplate(PLAN_TEMPLATES.find((tpl) => tpl.view === "day") ?? PLAN_TEMPLATES[0]);
-  const whole = withDayParts(day, 1);
+  const whole = withDayParts(day, []);
 
-  test("one part takes every card's part away, two share them out in order, three add an empty midday", () => {
-    expect(dayPartsOf(whole)).toBe(1);
+  test("none takes every card's part away, a whole day is shared out in order, a part given back starts empty", () => {
+    expect(dayPartsOf(whole)).toEqual([]);
     expect(whole.days[0].every((step) => step.part === undefined)).toBe(true);
-    const two = withDayParts(whole, 2);
-    expect(dayPartsOf(two)).toBe(2);
+    const two = withDayParts(whole, ["morning", "evening"]);
+    expect(dayPartsOf(two)).toEqual(["morning", "evening"]);
     const n = two.days[0].length;
     expect(two.days[0].map((step) => step.part)).toEqual(two.days[0].map((_, i) => (i < n / 2 ? "morning" : "evening")));
-    const three = withDayParts(two, 3);
-    expect(dayPartsOf(three)).toBe(3);
+    const three = withDayParts(two, withPart(dayPartsOf(two), "noon"));
+    expect(dayPartsOf(three)).toEqual(ALL_PARTS);
     expect(three.days[0].map((step) => step.part)).toEqual(two.days[0].map((step) => step.part));
-    // Back to two parts: the midday cards join the morning.
-    const noon = { ...three, days: [three.days[0].map((step, i) => (i === 0 ? { ...step, part: "noon" as const } : step))] };
-    expect(withDayParts(noon, 2).days[0].every((step) => step.part === "morning" || step.part === "evening")).toBe(true);
+  });
+
+  test("a part taken off gives its cards to the nearest part left, the earlier one where two are as near", () => {
+    const three = withDayParts(whole, ALL_PARTS);
+    const inPart = (plan: Plan, part: string) => plan.days[0].filter((step) => step.part === part).map((step) => step.id);
+    const noon = inPart(three, "noon");
+    expect(noon.length).toBeGreaterThan(0);
+    const noNoon = withDayParts(three, withoutPart(ALL_PARTS, "noon"));
+    expect(dayPartsOf(noNoon)).toEqual(["morning", "evening"]);
+    expect(inPart(noNoon, "morning")).toEqual([...inPart(three, "morning"), ...noon]);
+    const noMorning = withDayParts(three, withoutPart(ALL_PARTS, "morning"));
+    expect(inPart(noMorning, "noon")).toEqual([...inPart(three, "morning"), ...noon]);
+    // One time of day alone is a line of its own (an evening routine), and the last one taken leaves the whole day.
+    const evening = withDayParts(noNoon, ["evening"]);
+    expect(evening.days[0].every((step) => step.part === "evening")).toBe(true);
+    expect(dayPartsOf(withDayParts(evening, []))).toEqual([]);
+    expect(nearestPart(["morning", "evening"], "noon")).toBe("morning");
+    expect(nearestPart(["noon", "evening"], "morning")).toBe("noon");
+    expect(nearestPart([], "noon")).toBeUndefined();
+  });
+
+  test("plans saved before December 2026 keep their number of parts", () => {
+    expect(dayPartsOf({ ...whole, dayParts: 2 })).toEqual(["morning", "evening"]);
+    expect(dayPartsOf({ ...whole, dayParts: 3 })).toEqual(ALL_PARTS);
   });
 
   test("a card goes beside the card whose ＋ was tapped, in that card's part", () => {
-    const steps = withDayParts(whole, 2).days[0];
+    const steps = withDayParts(whole, ["morning", "evening"]).days[0];
     const card = { id: "neu", emoji: "🧸" };
     const last = steps[steps.length - 1];
     const before = withInserted(steps, card, { id: last.id, side: "before" });

@@ -209,7 +209,7 @@ export function PlanPrint({
   const fields = planFields(plan, options);
   const pages = <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} />;
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
-  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: dayPartsOf(plan), cards: mostCards(plan, day) });
+  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) });
   const posterCm = usePosterCm(formats, options.poster ?? {}, orientation);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).

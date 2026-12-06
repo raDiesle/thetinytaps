@@ -34,7 +34,7 @@ Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu�
 component, the very sheet that will be used, changed right on it (WYSIWYG). It is two steps of the stepper (user request, 6 December
 2026: the box „Stil“ beside the chart's box looked odd and made the editor tall): **„Inhalt“** (`stage="edit"`) shows
 **the chart's box** (`.rw-box-chart`: the quick choice of the five kinds as big tabs on its top edge, and in the box
-under them the Zeitraum and the Tageszeiten with the other options of that chart, which belong together) above the
+under them the Zeitraum with the other options of that chart, which belong together) above the
 sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
 Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
 itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): ↶ ↷ and
@@ -54,21 +54,31 @@ shows the chart of that kind shown last (the one shown if it is of that kind), i
 it), as big picture buttons (`.rw-spans`, `SpanPic`), **only the spans of the chart's own kind** (`spansOf`, user request,
 4 December 2026: a Zeitraum picked on „Wie lange warten?“ turned it into a Belohnungstafel) – a Zeitplan Tag and Woche,
 a Belohnungstafel Tag, Woche and Monat, a Countdown Stunden, Woche and Monat (`WAIT_SPANS`), Sammeln and Erst – Dann
-none (no Zeitraum row then); a span never changes the kind (`rewards.test.ts`), then the options (`.rw-options`): the Tageszeiten – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
+none (no Zeitraum row then); a span never changes the kind (`rewards.test.ts`), then the options (`.rw-options`) – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
 in the print wizard, since they decide what is cut out (below) – nothing the sheet already does with a tap (user feedback, November
-2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went), and the
-**Tageszeiten** – „Ganzer Tag“, „Früh & Abend“ (default, user request, 2 December 2026) or „Früh, Mittag & Abend“, one, two or three lines (or a
-board's fields per day) for the whole chart (`Plan.dayParts`, `withDayParts`; a board's from its tasks' slots,
-`withBoardDayParts`). The band's choices stand left-aligned under their names (user request, 27 November 2026). From two
+2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went). The
+**Tageszeiten** are no option in the band either (user request, 6 December 2026: the buttons „Ganzer Tag“, „Früh &
+Abend“, „Früh, Mittag & Abend“ went; never bring a choice of layouts back): a chart's day is parted into any of morning,
+midday and evening (`Plan.dayParts` as a list of `Slot`s, `DayParts` in `daySigns.tsx`; numbers there are plans from
+before, `partsFromCount`; a board's from its tasks' slots, `boardDayParts`), **all three on a new chart**
+(`defaultDraft`, `ALL_PARTS`), and changed right on the sheet, WYSIWYG: on a day's line 🗑️ beside its sign takes that
+time of day off (`remove-part`, `withoutTimeOfDay`; its cards join the nearest part left, the earlier where two are as
+near, `nearestPart`; the line marked red under the mouse), and a thin dashed „＋ Mittag“ (`PartAdd`, `add-part`) keeps
+its place while the plan is made and gives it back empty; one time of day alone is a line of its own (an evening
+routine), the last one taken leaves the whole day, under whose line one „＋ Tageszeiten“ parts it into all three again,
+its cards shared out in order. A week of stars and a board have no line per part: there the sign's window (`SignDialog`)
+offers „„Mittags“ entfernen“ (on a board every task loses that field, `withoutBoardPart`), and a week's row tools show
+all three times of day, the ones the chart lacks pale (`.pl-wpart.absent`) – picking one gives it back with that row in
+it; a board's task gets one back with its `SlotChips` under „Weitere Einstellungen“. From one
 parts on each part has its **sign**, the Tagesplan's pictures by default (`DEFAULT_SIGN_SET`, `signSetOf`), changed
-only on the sheet, never in the band (same request: the one real choice is shown or not): 🗑️ under a sign hides every
-sign (`Plan.signs`/`Board.signs` `"none"`, `withSignsShown`; the lines then told apart by their tints) and a pale
+only on the sheet, never in the band (same request: the one real choice is shown or not): „Ohne Zeichen“ in the sign's
+window hides every sign (`Plan.signs`/`Board.signs` `"none"`, `withSignsShown`; the lines then told apart by their
+tints; the 🗑️ beside a day's sign takes its time of day, see above) and a pale
 „＋ Zeichen“ in its place brings them back; ⇄ „Tauschen“ or a tap on a sign (also a board's small `rw-slot` on a field,
 a week's row head) opens `SignDialog`, one `PickGrid`: an own photo first, „Ohne Zeichen“, then the sets – a drawn sky,
 the pictures, sun and moon, a landscape, cock, plate and bed, which every part follows (`withSignSet`) – and then any
 picture of the catalogue for this part alone (`Plan.partSigns`, `withPartSign`; an own photo's key joins
-`photoKeysOf`; `daySigns.tsx`). Parts are never added or taken line by line on the sheet, and a task has no switches of its own for
-them (user feedback, November 2026: one layout option instead). On the
+`photoKeysOf`; `daySigns.tsx`). On the
 sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a tab in the
 frame's colour growing out of the frame above its top left corner, and ⇄ „Bild austauschen“ as the same tab above its
 top right corner (`CardSwap`; user feedback, 1 December 2026: on the picture it hid what it swaps). The picture takes
@@ -404,9 +414,10 @@ Fertig-Kiste.
 
 ## Times of day
 
-A task can have a field per time of day (`BoardTask.slots`: morning, noon, evening; none means once a day), chosen for
-all tasks at once with the band's „Tageszeiten“ (`withBoardDayParts`; a new task gets the board's, `taskInParts`) and
-still per task with `SlotChips` under „Weitere Einstellungen“. A catalogue task has no times of its own; the Vorlage
+A task can have a field per time of day (`BoardTask.slots`: morning, noon, evening; none means once a day): a new
+board's are carried over from the chart it was made from (`withBoardDayParts`; a new task gets the board's,
+`taskInParts`), one is taken off every task in its sign's window (`withoutBoardPart`), and each task's are still set
+with `SlotChips` under „Weitere Einstellungen“. A catalogue task has no times of its own; the Vorlage
 „Zähne-Woche“ brushes morning and evening (`Template.slots`). The week grid
 gives such a task a row per time under one head, the month and day views put its fields side by side; every such
 field carries the sign of its time on its edge, filled or not, on screen and on paper – the board's set

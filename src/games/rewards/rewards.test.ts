@@ -38,6 +38,7 @@ import {
   taskFromCatalog,
   taskInParts,
   withBoardDayParts,
+  withoutBoardPart,
   withKind,
   withStart,
   wayCount,
@@ -45,6 +46,7 @@ import {
   withWayReward,
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
+import { ALL_PARTS } from "./daySigns";
 import { dayPartsOf, withCounter, withDayParts } from "./plan";
 import { CHART_KINDS, type Draft, defaultDraft, draftInSpan, draftOfKind, draftWithSpan, kindOf, SPANS, spanOf, spansOf } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
@@ -380,16 +382,21 @@ describe("a month of four weeks (user feedback, November 2026)", () => {
       [b.id, "day"],
       [a.id, "evening"],
     ]);
-    expect(boardDayParts(week)).toBe(1);
-    expect(boardDayParts(board)).toBe(2);
-    const three = withBoardDayParts(board, 3);
-    expect(boardDayParts(three)).toBe(3);
+    expect(boardDayParts(week)).toEqual([]);
+    expect(boardDayParts(board)).toEqual(["morning", "evening"]);
+    const three = withBoardDayParts(board, ALL_PARTS);
+    expect(boardDayParts(three)).toEqual(ALL_PARTS);
     expect(three.tasks.map((t) => t.slots)).toEqual([
       ["morning", "noon", "evening"],
       ["morning", "noon", "evening"],
     ]);
-    expect(withBoardDayParts(three, 1).tasks.every((t) => !("slots" in t))).toBe(true);
-    expect(taskInParts({ ...b, slots: undefined }, 2).slots).toEqual(["morning", "evening"]);
+    expect(withBoardDayParts(three, []).tasks.every((t) => !("slots" in t))).toBe(true);
+    expect(taskInParts({ ...b, slots: undefined }, ["morning", "evening"]).slots).toEqual(["morning", "evening"]);
+    // A time of day taken off in its sign's window (user request, 6 December 2026): every task loses that field, and
+    // a task left with none is done once a day.
+    const noMorning = withoutBoardPart(three, "morning");
+    expect(boardDayParts(noMorning)).toEqual(["noon", "evening"]);
+    expect(withoutBoardPart(withoutBoardPart(noMorning, "noon"), "evening").tasks.every((t) => !("slots" in t))).toBe(true);
   });
 });
 
@@ -575,15 +582,17 @@ describe("one page for boards and plans", () => {
     }
   });
 
-  // The wizard starts on „Mein Tag“ with a star a card (user decision, November 2026), in „Früh & Abend“ and with the
-  // ice cream as its reward (user request, 2 December 2026, replacing one line and no reward) – and a new Zeitraum
-  // keeps the child's name, the colours and the reward.
-  test("the wizard starts on Mein Tag, morning and evening with a Zähler and the ice cream, and a span keeps name and reward", () => {
+  // The wizard starts on „Mein Tag“ with a star a card (user decision, November 2026), in three times of day (user
+  // request, 6 December 2026, replacing „Früh & Abend“) and with the ice cream as its reward (user request, 2 December
+  // 2026) – and a new Zeitraum keeps the child's name, the colours and the reward.
+  test("the wizard starts on Mein Tag, morning, midday and evening with a Zähler and the ice cream, and a span keeps name and reward", () => {
     const draft = defaultDraft("de");
     if (draft.type !== "plan") throw new Error("Mein Tag is a plan");
     expect(draft.plan.view).toBe("day");
-    expect(draft.plan.days[0]).toHaveLength(6);
-    expect(dayPartsOf(draft.plan)).toBe(2);
+    expect(draft.plan.days[0]).toHaveLength(8);
+    expect(dayPartsOf(draft.plan)).toEqual(ALL_PARTS);
+    // Every time of day has its cards: midday is never an empty line on a new chart.
+    for (const part of ALL_PARTS) expect(draft.plan.days[0].some((step) => step.part === part)).toBe(true);
     expect(draft.plan.days[0].every((step) => step.stars === 1)).toBe(true);
     expect(draft.plan.numbers).toBeFalsy();
     expect(draft.plan.reward?.catalog).toBe(DEFAULT_REWARD);
@@ -591,7 +600,7 @@ describe("one page for boards and plans", () => {
     // In one line („Ganzer Tag“), to see that no span splits a day the grown-up kept whole.
     const named: typeof draft = {
       type: "plan",
-      plan: { ...withDayParts(draft.plan, 1), childName: "Lena", theme: "meer", reward: rewardFromCatalog("spielplatz") },
+      plan: { ...withDayParts(draft.plan, []), childName: "Lena", theme: "meer", reward: rewardFromCatalog("spielplatz") },
     };
     for (const span of SPANS) {
       const moved = draftInSpan(span, named, "de");
@@ -848,7 +857,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   const top = editor.slice(editor.indexOf('{stage === "edit" ? ('), editor.indexOf("className={`rw-sheet-dock"));
 
   // „Stil“ is a step of its own after „Inhalt“ (user request, 6 December 2026), never a box beside the chart's.
-  test("the kinds are tabs on the box with the Zeitraum, the Tageszeiten right under it, and the colours and frame in the step „Stil“", () => {
+  test("the kinds are tabs on the box with the Zeitraum and its options under it, and the colours and frame in the step „Stil“", () => {
     const at = (text: string) => {
       const i = top.indexOf(text);
       expect(i).toBeGreaterThan(-1);
@@ -856,8 +865,11 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     };
     expect(at('className="rw-chart-kinds"')).toBeLessThan(at('className="rw-box-body"'));
     expect(at('className="rw-box-body"')).toBeLessThan(at('className="rw-spans"'));
-    expect(at('className="rw-spans"')).toBeLessThan(at("{parts && ("));
-    expect(at("{parts && (")).toBeLessThan(at("rw-box rw-box-style"));
+    expect(at('className="rw-spans"')).toBeLessThan(at('className="rw-options"'));
+    expect(at('className="rw-options"')).toBeLessThan(at("rw-box rw-box-style"));
+    // The Tageszeiten are changed on the sheet (🗑️ on a part, „＋ Mittag“ in its place), never chosen in the band (user
+    // request, 6 December 2026).
+    for (const gone of ["DAY_PARTS_CHOICES", "PartsPic", "{parts && ("]) expect(editor).not.toContain(gone);
     expect(top).not.toContain("rw-setup");
     // Arrow or card is chosen in „Drucken“, never while editing (user request, 2 December 2026).
     expect(top).not.toContain("NOW_WAYS");
