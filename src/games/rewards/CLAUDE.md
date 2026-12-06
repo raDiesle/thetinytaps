@@ -24,8 +24,8 @@ Countdown (H-05, user request, November 2026) – the wizard on its kind where n
 26 November 2026; the shelf's part is documented with `Bookshelf.tsx`): a tap opens `/tagesplan/` with the router state
 `OPEN_EDITOR` (`openEditor.ts`, which imports nothing, so the home page's chunk never pulls in this page), and the page
 opens straight in the editor – the wizard where nothing is made yet, else „Bearbeiten“ on the chart shown
-(`opensEditor`). The wizard opened so starts on „Mein Tag“ like every first visit, though its Zähler makes the quick
-row mark „Belohnungstafel“ – never a Zeitplan without stars instead (user decision, 26 November 2026). Without that state (the teeth card's return, a search visitor, a link) the page opens on the chart as
+(`opensEditor`). The wizard opened so starts at its first question, „Was möchten Sie erstellen?“, like every first
+visit (below). Without that state (the teeth card's return, a search visitor, a link) the page opens on the chart as
 before. Once a tab or the wizard showed another chart, the address no longer picks (`chosen` in `RewardsGame`). Nothing
 remembers which was shown last.
 
@@ -135,8 +135,19 @@ and the sign a square of most of that height (less while the chart is made, for 
 on its left and little on its right, the picture, sky or emoji filling it (user feedback, 5 December 2026: small,
 with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`). Cards are not
 numbered unless „Nummern“ in „Stil“ says so (`Plan.numbers`, user feedback, November 2026; a look of the sheet, shown as
-two small sheets without and with numbers, `NumbersPic`, since 5 December 2026). The wizard starts on **„Mein Tag“**
-(`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
+two small sheets without and with numbers, `NumbersPic`, since 5 December 2026). **The wizard asks first** (user
+request, 6 December 2026: „wie ein Wizard“): „Was möchten Sie erstellen?“ with the five kinds as the cards of „Drucken
+oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
+views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
+three) – „Welche Ansicht?“ with them (`SpanPic`, each span's `hint`); Sammeln and Erst – Dann go straight to the
+editor. A tap on a card picks it; **every card carries a magnifier** in its top corner (`.rw-wiz-peek`), whose tap
+shows the very chart that answer makes, drawn as the print view (`ChoicePreview`, `PLAN_PROOF` / `BOARD_PROOF`, A4
+on its side) with „Diese nehmen“ under it – the drawing above the card keeps clear of the magnifier, and on a phone on
+its side all five kinds stand in one row. In the editor „← Zurück“ leads to the last question asked (`StepRow`'s
+`onBack`); an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
+and photo. Opened on a kind (`WizardStart`: the Countdown's book with none made, the editor's quick choice) it starts
+at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
+**„Mein Tag“** (`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `PrintSteps.tsx`, user feedback, 5 December
@@ -144,8 +155,7 @@ day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `P
 „Abbrechen“ and no „Digital verwenden“ beside it (user request, 5 December 2026; a tab on top leads to another chart).
 It saves the chart and asks the next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
-buttons say it (the note with an arrow went, user feedback, November 2026). Opened on a kind (`WizardStart`) it
-starts on that kind's first chart. While the wizard is open nothing on top or below belongs to the chart behind it.
+buttons say it (the note with an arrow went, user feedback, November 2026). While the wizard is open nothing on top or below belongs to the chart behind it.
 
 **Placeholders** (user request, 1 December 2026): while a chart is made, what it has not got yet shows as an example
 in its place, so the sheet looks as it will in use – the child's photo
@@ -488,10 +498,11 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - Defaults are the same on every load: no random id in anything `rewardsDefaults` gives, since an unsaved
   default is rebuilt on each load and stars are keyed by board and task id (a random task id once lost the stars).
 - The views and the ready-made boards are clear from the first visit, never behind a menu: a first visit opens the
-  wizard on „Mein Tag“ with every Zeitraum named in its first option (parents do ask for months: „belohnungskalender“,
-  „monthly reward chart“), every view has at least one template for the Zeitraum to start from, and so has every view
-  of a plan (`rewards.test.ts` checks), and switching a view never loses stars. The view is an option of the editor,
-  never a row of view pictures or a switch on top of the page (user feedback, November 2026). Never bring back a
+  wizard's question „Was möchten Sie erstellen?“, each kind's views named one step later with a preview of each
+  (parents do ask for months: „belohnungskalender“, „monthly reward chart“), every view has at least one template for the Zeitraum to start from, and so has every view
+  of a plan (`rewards.test.ts` checks), and switching a view never loses stars. Once made, the view is an option of the
+  editor (the wizard's „Welche Ansicht?“ asks it only for a new chart), never a row of view pictures or a switch on
+  top of the page (user feedback, November 2026). Never bring back a
   gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the quick choice of the five kinds and
   each kind's Zeitraum are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
 - The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): the chart's box – the

@@ -277,6 +277,116 @@
   border-color: var(--ink);
 }
 
+/* The wizard's questions „Welche Art?“ and „Welche Ansicht?“: the same cards, each with a magnifier in its top
+   corner that shows the chart it makes (user request, 6 December 2026). */
+.rw-wiz-choice {
+  position: relative;
+  display: flex;
+}
+
+.rw-wiz-choice > .rw-option {
+  flex: 1;
+}
+
+/* The drawing keeps clear of the magnifier above it: a drawing reaches its box's edges, so the corner is never free. */
+.rw-wiz-question .rw-option-pic {
+  padding: 46px 8px 8px;
+}
+
+.rw-wiz-question .rw-option-pic > svg {
+  max-height: 110px;
+}
+
+.rw-wiz-peek {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rw-wiz-peek:hover {
+  background-color: var(--sunshine);
+}
+
+.rw-wiz-peek:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-wiz-peek svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* All answers of a question side by side on a screen as wide as a computer's or a phone on its side: five kinds in a
+   row, none to scroll to; their drawings only as tall as the room leaves. */
+.rw-wiz-question .rw-options-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-wiz-question .rw-option-pic {
+    min-height: 0;
+    padding: 38px 6px 6px;
+  }
+
+  .rw-wiz-question .rw-options-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+    gap: 10px;
+  }
+
+  .rw-wiz-question .rw-option {
+    padding: 8px;
+  }
+
+  .rw-wiz-question .rw-option-pic > svg {
+    max-height: 56px;
+  }
+
+  .rw-wiz-peek {
+    top: 4px;
+    inset-inline-end: 4px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* The preview: the chart's print on a page on its side, as big as the window allows, „Diese nehmen“ under it. */
+.rw-wiz-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.rw-wiz-preview-sheet {
+  display: flex;
+  width: min(100%, calc((100dvh - 140px) * 297 / 210));
+  aspect-ratio: 297 / 210;
+  padding: 3%;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 1mm 5mm #2a1e5c40;
+}
+
+.rw-wiz-preview-row {
+  justify-content: center;
+}
+
 /* „Empfohlen“ on the choice that suits most homes: a small green label on the card's top right edge. */
 .rw-option-badge {
   position: absolute;

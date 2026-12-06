@@ -93,12 +93,15 @@ export function StepRow({
   creating,
   nextHint,
   disabled,
+  onBack,
   children,
 }: {
   steps: MakeStep[];
   step: MakeStep;
   onStep: (step: MakeStep) => void;
   creating?: boolean;
+  /** A way back before the first step: the wizard's editor back to its question „Welche Art?“ or „Welche Ansicht?“. */
+  onBack?: () => void;
   nextHint?: string;
   disabled?: boolean;
   children?: ReactNode;
@@ -110,8 +113,8 @@ export function StepRow({
   const name = (s: MakeStep) => t(s === "edit" && creating ? CREATE : STEP_NAMES[s]);
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
-      {before && (
-        <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
+      {(before || onBack) && (
+        <button type="button" className="rw-step-back" title={before ? name(before) : undefined} onClick={() => (before ? onStep(before) : onBack?.())}>
           ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
         </button>
       )}
@@ -253,7 +256,7 @@ const YOUR_CHOICE: EnglishFirst = {
 };
 
 /** A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. */
-function OptionCard({
+export function OptionCard({
   selected,
   onClick,
   picture,
@@ -301,7 +304,7 @@ function OptionCard({
 }
 
 /** A question over a row of option cards. */
-function OptionRow({ question, children }: { question: string; children: ReactNode }) {
+export function OptionRow({ question, children }: { question: string; children: ReactNode }) {
   return (
     <fieldset className="rw-options-row">
       <legend>{question}</legend>

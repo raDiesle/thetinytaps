@@ -46,7 +46,7 @@ import {
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
 import { dayPartsOf, withCounter, withDayParts } from "./plan";
-import { CHART_KINDS, type Draft, defaultDraft, draftInSpan, draftOfKind, kindOf, SPANS, spansOf } from "./ChartEditor";
+import { CHART_KINDS, type Draft, defaultDraft, draftInSpan, draftOfKind, draftWithSpan, kindOf, SPANS, spanOf, spansOf } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
 import {
   ACTIVITIES,
@@ -1041,6 +1041,38 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
     for (const sheet of ["./PlanSheet.tsx", "./BoardSheet.tsx"]) expect(source(sheet)).toMatch(/groundClass\(\w+\.ground\)[\s\S]*<SheetGround ground=/);
     const editor = source("./ChartEditor.tsx");
     expect(editor.indexOf("SHEET_FRAMES.map")).toBeLessThan(editor.indexOf("groundsOffered().map"));
+  });
+});
+
+// „＋ Neu“ is a wizard (user request, 6 December 2026): first the kind, then – only where the kind has views of its own –
+// the view, and then the editor; every answer of both questions has a magnifier showing the chart it makes as printed.
+describe("the wizard asks the kind, then the view, each with a preview", () => {
+  const wizard = readFileSync("src/games/rewards/Wizard.tsx", "utf8");
+
+  test("the view picked is the chart's span and keeps its kind, a Countdown's too", () => {
+    for (const kind of CHART_KINDS) {
+      const draft = draftOfKind(kind.id, defaultDraft("de"), "de");
+      for (const span of spansOf(draft, true)) {
+        const made = draftWithSpan(span, draft, "de");
+        expect(spanOf(made), `${kind.id} in ${span.id}`).toBe(span.id);
+        expect(kindOf(made), `${kind.id} in ${span.id}`).toBe(kind.id);
+      }
+    }
+  });
+
+  test("the questions come in order, the view only where the kind has some, and each answer has its preview", () => {
+    expect(wizard).toContain('type Stage = "kind" | "span" | "edit";');
+    expect(wizard).toContain('setStage(spansOf(made, true).length ? "span" : "edit")');
+    expect(wizard).toContain("CHART_KINDS.map(");
+    expect(wizard).toContain("spans.map(");
+    // The editor's „Zurück“ leads to the last question asked.
+    expect(wizard).toContain('onBack={() => setStage(spans.length > 0 ? "span" : "kind")}');
+    // The preview is the print view's sheet, of the very chart the answer makes.
+    expect(wizard).toContain("draft: ofKind(choice.id)");
+    expect(wizard).toContain("draft: draftWithSpan(span, draft, language)");
+    expect(wizard).toContain("look={PLAN_PROOF}");
+    expect(wizard).toContain("look={BOARD_PROOF}");
+    expect(wizard.match(/onPeek=/g)).toHaveLength(2);
   });
 });
 

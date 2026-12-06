@@ -149,7 +149,7 @@ export type Draft = { type: "board"; board: Board } | { type: "plan"; plan: Plan
 export type SpanId = "day" | "week" | "month" | "countdown" | "first-then" | "collect" | `wait-${WaitSpan}`;
 
 /** A time span of the „Zeitraum“ switch, and the kind of chart and view it makes in the wizard. */
-interface Span {
+export interface Span {
   id: SpanId;
   label: Localized;
   type: ChartType;
@@ -227,7 +227,7 @@ export const WAIT_SPANS: Span[] = [
 ];
 
 /** The span a draft is in: its view, of either kind, or a Countdown's Zeitraum. */
-const spanOf = (draft: Draft): SpanId =>
+export const spanOf = (draft: Draft): SpanId =>
   draft.type === "board" ? draft.board.kind : draft.plan.view === "countdown" ? `wait-${waitOf(draft.plan)}` : draft.plan.view;
 
 /**
@@ -271,6 +271,16 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
   const template = TEMPLATES.find((tpl) => tpl.kind === span.id) ?? TEMPLATES[0];
   const board = { ...boardFromTemplate(template, language), id: newId(), childName, theme, frame, ground, reward: reward ?? null, photo, photoStyle };
   return { type: "board", board: span.id === "collect" ? board : { ...withBoardDayParts(board, parts), signs } };
+}
+
+/**
+ * A new chart in another Zeitraum of its own kind, in the wizard: a Countdown's hours, week or month (`withWait`), any
+ * other span by `draftInSpan`. The wizard's question „Welche Ansicht?“ and the editor's Zeitraum both make it so.
+ */
+export function draftWithSpan(span: Span, from: Draft, language: TargetLanguageId): Draft {
+  if (span.id === spanOf(from)) return from;
+  if (from.type === "plan" && span.id.startsWith("wait-")) return { type: "plan", plan: withWait(from.plan, span.id.slice(5) as WaitSpan, new Date()) };
+  return draftInSpan(span, from, language);
 }
 
 /**
@@ -380,8 +390,8 @@ const KIND_OF_CHART: Localized = {
   ru: "Вид таблицы",
 };
 /** The print view of the editor's sheet: the A4 print in colour, empty fields and no examples, as the print wizard shows it. */
-const PLAN_PROOF: PlanLook = { print: true, color: true };
-const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false };
+export const PLAN_PROOF: PlanLook = { print: true, color: true };
+export const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false };
 
 /** The box of the chart's looks: colours and frame now, more later (ideas in area T). */
 const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
@@ -714,7 +724,7 @@ export function ChartEditor({
   const pickSpan = (span: Span) => {
     if (span.id === spanOf(draft)) return;
     if (draft.type === "plan" && span.id.startsWith("wait-")) setPlan(withWait(draft.plan, span.id.slice(5) as WaitSpan, new Date()));
-    else if (making) onChange(draftInSpan(span, draft, language));
+    else if (making) onChange(draftWithSpan(span, draft, language));
     else if (draft.type === "plan") onChange({ type: "plan", plan: { ...draft.plan, view: span.id as PlanView } });
     else onChange({ type: "board", board: withKind(draft.board, span.id as BoardKind) });
   };
@@ -1285,7 +1295,7 @@ function UndoButton({ sign, label, on, onClick }: { sign: string; label: string;
  * A Zeitraum's small picture: the shape its chart has – a day's cards in a row, a week's seven columns, a month's
  * calendar, two cards with an arrow, a path of dots to the reward – so the choice reads at a glance as another chart.
  */
-function SpanPic({ id }: { id: SpanId }) {
+export function SpanPic({ id }: { id: SpanId }) {
   const box = (x: number, y: number, w: number, h: number, key?: string | number) => <rect key={key} x={x} y={y} width={w} height={h} rx={1.5} />;
   return (
     <svg className="rw-span-pic" viewBox="0 0 48 32" aria-hidden>
@@ -1356,7 +1366,7 @@ function starPath(cx: number, cy: number, r: number) {
  * (Zeitplan), cards with a star under each (Belohnungstafel), rings along a way to a cup (Sammeln), two cards with an
  * arrow (Erst – Dann), nights as moons up to a present (Wie lange warten?).
  */
-function KindPic({ id }: { id: ChartKind }) {
+export function KindPic({ id }: { id: ChartKind }) {
   const box = (x: number, y: number, w: number, h: number, key?: string | number) => <rect key={key} x={x} y={y} width={w} height={h} rx={1.5} />;
   return (
     <svg className="rw-chart-kind-pic" viewBox="0 0 48 32" aria-hidden>
