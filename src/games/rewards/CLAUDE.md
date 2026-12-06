@@ -66,9 +66,11 @@ the pictures, sun and moon, a landscape, cock, plate and bed, which every part f
 picture of the catalogue for this part alone (`Plan.partSigns`, `withPartSign`; an own photo's key joins
 `photoKeysOf`; `daySigns.tsx`). Parts are never added or taken line by line on the sheet, and a task has no switches of its own for
 them (user feedback, November 2026: one layout option instead). On the
-sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a tab in the
-frame's colour growing out of the frame above its top left corner, and ⇄ „Bild austauschen“ as the same tab above its
-top right corner (`CardSwap`; user feedback, 1 December 2026: on the picture it hid what it swaps). The picture takes
+sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a small round
+without words on its top left corner and ⇄ „Bild austauschen“ as the same round on its top right corner, lying on the
+frame's corner and reaching only inwards (`CardSwap`, `SheetAction bare`; user feedback, 6 December 2026: the signs say
+it, and tabs with words above the cards needed rows of their own that made every card smaller; 1 December 2026: never
+in the picture's middle, where it hid what it swaps). The picture takes
 all the room the card leaves, in its middle (`.pl-card-pic`, a size container, the picture its shorter side). ⇄ (or a
 tap on the card) opens its window, which only swaps it for another card –
 its stars are its − ＋, its place is where it was put, 🗑️ takes it at once (↶ brings it back): never a second way in
@@ -81,15 +83,21 @@ cards it stands between them as an item of its own (`.pl-gap`), one before the f
 with „Schritt hinzufügen“ small under it where the gap is wide enough (a computer) and only the ＋ where it is not, the
 words then in its tooltip – words left out whole, never cut; in a grid of rows it is the same circle centred in the
 room beside the card, and in a week's column on the middle of a card's foot (over the first card on the middle of its
-top edge, between 🗑️ and ⇄; on a card too narrow for that, at its right corners) – never over a tab or a card's
-picture. Under the mouse a blue bar shows where the card goes, in that part. The editor need not place things exactly
-as the finished chart does, but must look tidy (user feedback, 4 December 2026): while a plan is made its cards stand
-further apart (`--pl-insert-room` on `.pl-editing .pl-steps`), so every ＋ has clear room of its own, never touching
-or covering a card or the part's sign („Früh“) – a new button or action on the sheet gets room of its own there too;
-a counting week's rows part a tab's height while it is made, its row's 🗑️ and ⇄ tabs and the ＋ on the foot of the row
-above sharing that gap. No empty ＋ card keeps a place:
+top edge, between the 🗑️ and ⇄ rounds in its corners, however narrow the card; a counting week's row head too low for
+that keeps them at its left end) – never over a round or a card's picture. Under the mouse a blue bar shows where the
+card goes, in that part. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
+editor need not place things exactly as the finished chart does“ of 4 December): every card, part sign, heading and
+reward has the size and place it has in „🖨️ Druckansicht“, and the editor's controls take no room of their own – the
+＋ between a line's cards is an item of no width (`.pl-gap`, so `space-evenly` spreads the cards as on paper), a grid
+of rows gets columns of no width between its card columns (`.pl-gap-grid`), the actions are rounds lying on corners,
+and what needs room anyway takes as little as it can (a counting week's „Kreise“ column, `TOOLS_COLUMN`, `TOOLS_MIN`).
+Yet nothing overlaps (`__overlaps` in the preview: every round, ＋ and − against every other at 844×390, 375×812,
+1024×768 and a computer, every kind): where a card is too small for its rounds, they step aside along its edges, never
+over each other or a ＋. A new control on the sheet follows both. No empty ＋ card keeps a place:
 the cards always take the best layout, and are set out anew when one comes (user feedback, November 2026); only an
-empty day, line or column shows a ＋ place. A board of days shows its tasks as a strip of cards over the sheet (`EditTasks`): a
+empty day, line or column shows a ＋ place. A board of days shows its tasks as a strip of cards at the right end of the
+sheet's head, beside the heading (`EditTasks`, user request, 6 December 2026: over the sheet it pushed the sheet down), and a
+collecting board's „＋ Noch ein Weg“ stands there too (`WayAdd`): a
 tap swaps one, its 🗑️ takes it (never the last), ＋ adds one in the board's times of day; a collecting board has no
 strip, its tasks are its ways (Sammeln, below). The heading of every chart is typed right on the sheet (`SheetTitle`,
 its automatic title as the placeholder – so there is no field for the child's name), its sign before it a tap of its
@@ -130,8 +138,8 @@ nothing jumps under the mouse (user feedback, November 2026). On a Belohnungstaf
 would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hinzufügen“ beside it (`StarAdd`; user
 feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where); on a small card only the ring, its words
 in the tooltip. A Zeitplan's card never shows it (user request, 4 December 2026): a Zeitplan counts nothing, and the
-circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its ⇄ and 🗑️ under it: its column is as tall as the line
-and the sign a square of most of that height (less while the chart is made, for the actions under it), a little room
+circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its 🗑️ and ⇄ small rounds on its top corners (user feedback, 6 December 2026): its column is as tall as the line
+and the sign a square of most of that height, the same while the chart is made as on paper, a little room
 on its left and little on its right, the picture, sky or emoji filling it (user feedback, 5 December 2026: small,
 with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`). Cards are not
 numbered unless „Nummern“ in „Stil“ says so (`Plan.numbers`, user feedback, November 2026; a look of the sheet, shown as
@@ -166,7 +174,8 @@ December 2026: the slip „Beispiel – wird nicht gedruckt“ hid the placehold
 `editing` (`edit && !look.print`) – `rewards.test.ts` checks the sheets.
 
 **A photo of the child** (user request, November 2026) goes on any board or plan, every Zeitraum: while the chart is
-made the example portrait stands in its place (top left; `ChildPhoto`, `data-edit="add-photo"`, „Foto wählen“), and
+made the example portrait stands small beside the heading, no taller than its line, so the head is as tall as on paper
+(`EXAMPLE_PHOTO`, user request, 6 December 2026; `ChildPhoto`, `data-edit="add-photo"`, „Foto wählen“), and
 a tap on it opens the photo window (below) – the one way in. Once there the photo is a print with a white
 rim, a little askew, held by a strip of tape, still (no animation), greyed with the rest in the grey print; it carries
 ⚙️ and 🗑️ like a card, and ⚙️ (or a tap on it) opens its window: its place – **oben links** (default), **oben rechts**
@@ -630,9 +639,10 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   phone held upright – never squeezed into the screen's height, which set the cards in one flat row with small
   pictures, nor A4 standing, where Erst – Dann's cards shrank to 35 px. The sheet's edit actions never lie over each
   other or over a card, at any size (check 844×390, 375×812, 1024×768 and a computer, every kind, with and without
-  stars): where a card is too narrow for both tabs side by side they meet at its top's middle, narrower still 🗑️
-  hangs from its foot (`planner.css`, `@container (max-width: 90px)` and `52px`), and a pill's words go where they
-  would reach past what it acts on – the reward keeps only ⇄ below 200 px.
+  stars): where a card is too narrow for both rounds side by side ⇄ stays on top in the middle and 🗑️ moves to the
+  foot's middle, stepping in past a week column's ＋ (`planner.css`, `@container (max-width: 52px)`); a counting week's
+  cell narrower than its − ＋ side by side stacks them (`max-width: 46px`); a sheet whose least height is more than A4's
+  shape grows its box (`min-height: auto`), never lying over „Weitere Einstellungen“ below it.
 - **A window of pictures to pick is one list** (`PickGrid`, user request, 27 November 2026): every picture in its
   order – the own photo's tiles or „Ohne Belohnung“ first, then the rituals, then the day's pictures – with no headings
   splitting it („Eigenes Foto“, „Rituale …“, „Bilder für den Tag“, „Tauschen gegen“ went) and no note in it (the note on
@@ -646,12 +656,15 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
 - While a chart is made its circles hold no real stars (`ticks`/`stars` `undefined` in `ChartEditor`): a star is
   stuck on or coloured in, never printed (user request, 27 November 2026); the stars are seen on the chart itself. A
   board's edit view shows only its pale example stars, its print view none (user request, 5 December 2026).
-- **Every action on the sheet says in a few small words what it does** (user request, 27 November 2026): a drawn sign
-  with its words beside it on a small pill (`SheetAction`: 🗑️ „Löschen“, ⇄ „Bild austauschen“, ⚙️ „Ändern“, or a
-  `label` of its own such as „Belohnung ändern“; an add „＋ Schritt hinzufügen“, „＋ Foto“, „＋ Zeichen“), never an
-  emoji in a ring, which cut through the bin; under the mouse each still says its question („„Anziehen“ löschen?“) and
-  a 🗑️ marks in red what it would take. Each sits on what it acts on: a card's 🗑️ as a tab joined to its frame at the
-  top left, its ⇄ as the same tab at the top right – never on the picture, which it hid. A new thing that can be removed or changed on the sheet
+- **Every action on the sheet says what it does** (user request, 27 November 2026): a drawn sign (`SheetAction`: 🗑️,
+  ⇄, ⚙️, the brush; an add „＋ Schritt hinzufügen“, „＋ Foto“, „＋ Zeichen“), never an emoji in a ring, which cut
+  through the bin; under the mouse each says its question („„Anziehen“ löschen?“) and a 🗑️ marks in red what it would
+  take. **Swap and delete are small rounds without words** (`SheetAction bare`; user feedback, 6 December 2026: „tauschen“
+  and „löschen“ explain themselves, as on a part of the day's sign, and their words took room): on every card, a part's
+  sign, a week's row head, the reward (⇄ and the brush), the example portrait and a Countdown's night; their question
+  stays in the tooltip and is read out. Only an action whose sign alone would not say it keeps a few words on its pill
+  (⚙️ „Ändern“, an add). Each sits on what it acts on: a card's 🗑️ on its top left corner, its ⇄ on the top right –
+  never in the picture's middle, which it hid. A new thing that can be removed or changed on the sheet
   gets the same with a `data-edit` of its own in `ChartEditor`, not a button somewhere else. Where words don't fit
   they are left out whole (the ＋ stays, the words in the tooltip), never cut to „Schri…“, and two tabs side by side
   always keep room between them (a week's narrow cards keep only their signs, user feedback, 2 December 2026).
@@ -692,7 +705,8 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   `weekRows`), also when single days differ (a day without a row's card leaves its place empty). Look at every
   Zeitraum with and without a Zähler after changing a sheet.
 - **The circles are changed where they are, never inside a card or in a window** (user feedback, November 2026): in a
-  counting week each day's cell has its own small ＋ and − beside its circles (`withCellStars`; − on the last takes the
+  counting week each day's cell has its own small − ＋ in its bottom right corner, where its circles leave it empty, the
+  circles keeping their size from paper (`withCellStars`; − on the last takes the
   card off that day, a big pale ＋ ring brings it back), and the row's ＋ − for every day stand in a column of their own
   right of the grid, headed „Kreise“, with ▲▼, a ＋ for a row above or below, and the row's time of day where the week has parts (`RowTools`). A tap on a circle while
   the chart is made opens nothing; the card's picture swaps it, its 🗑️ takes the row.
@@ -731,7 +745,8 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   instead of one huge one. A way starts with its task as a big picture – no small chip with picture and words above it
   – a tap there only swaps it, and its 🗑️ (only with two ways or more) takes the way. Its circles are changed by the − ＋
   between its last circle and its end (`.rw-way-count`, 1 to `MAX_COLLECT`), the end swaps its reward, and „＋ Noch ein
-  Weg – für eine andere Aufgabe“ under the ways adds one. Under the mouse the way marks all three (a dashed square round
+  Weg – für eine andere Aufgabe“ at the right end of the sheet's head adds one (`WayAdd`; under the ways it took the
+  sheet's room, 6 December 2026). Under the mouse the way marks all three (a dashed square round
   picture and reward, „Kreise“ at the − ＋), and the picture or reward under it gets a light veil with ⇄ „Tauschen“
   (`SwapVeil`, picked from four variants, user decision, November 2026) – a tap there only swaps, deleting is its 🗑️,
   whose square turns red. A new thing on the sheet that a tap swaps shows the same veil. A way's circles take the columns that

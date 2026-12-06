@@ -1609,12 +1609,23 @@
   outline-offset: 2px;
 }
 
-/* A board's tasks in a row under its heading, each a tap, and ＋ for one more. */
+/*
+ * A board's tasks at the head's right end, each a tap, and ＋ for one more: the heading gives them its room, so the head
+ * stays as tall as on paper (user request, 6 December 2026) and only many tasks wrap onto a second line.
+ */
 .rw-edit-tasks {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
-  justify-content: center;
+  align-self: center;
+  justify-content: flex-end;
   gap: 1.2cqmin;
+  margin-left: auto;
+}
+
+.rw-head:has(> :is(.rw-edit-tasks, .rw-way-add)) > .rw-title-line {
+  flex-basis: 0;
+  min-width: 40%;
 }
 
 .rw-edit-task {
@@ -1663,6 +1674,8 @@
 }
 
 .rw-reward > .rw-act {
+  /* sized by the sheet, so on a small one they keep off the reward's words between them */
+  --rw-act: clamp(20px, 7cqmin, 30px);
   top: -14px;
 }
 
@@ -2092,9 +2105,11 @@
   /* The sheet as wide as the page and as tall as the paper's shape makes it, never squeezed into the screen's height
      (user feedback, 5 December 2026: a flat sheet set the cards in one row, their pictures small and the edit tabs
      crowded – a computer and the print show it in about this shape). A4 lying, as the print does, also on a phone
-     held upright: standing, Erst – Dann's rows shrank its cards to 35 px. The page scrolls to it. */
+     held upright: standing, Erst – Dann's rows shrank its cards to 35 px. The page scrolls to it. A sheet whose least
+     height is more (a month's four weeks on a phone held upright) grows it, never running over what follows. */
   .rw-chart-editor > .rw-main {
     height: auto;
+    min-height: auto;
     aspect-ratio: 297 / 210;
   }
 
@@ -3343,9 +3358,10 @@
   line-height: 1;
 }
 
-/* „＋ Noch ein Weg“ under the last way, only while the board is made. */
+/* „＋ Noch ein Weg“ at the head's right end, beside the heading, only while the board is made (`WayAdd`). */
 .rw-way-add {
   align-self: center;
+  margin-left: auto;
   padding: 0.6cqmin 3cqmin;
   border: max(2px, 0.35cqmin) dashed var(--rw-ink);
   border-radius: 999px;
@@ -3888,7 +3904,7 @@
 }
 
 .rw-reward.rw-prize-gift > .rw-act {
-  /* A board's reward is low: its action over the top edge hid the bow, so it hangs from the foot instead. */
+  /* A board's reward is low: its actions over the top edge hid the bow, so they hang from the foot instead. */
   top: auto;
   bottom: -14px;
 }
@@ -4076,9 +4092,13 @@
 
 /* Like the cards: the plain box of before (`.pl-goal`, the board's pill) – nothing more. */
 
-/* The reward's words typed on the sheet while it is made, like the heading. */
+/*
+ * The reward's words typed on the sheet while it is made, like the heading – as wide as its words, so the reward keeps
+ * its printed size (`field-sizing`; where a browser lacks it, `size` in `RewardWords` comes close).
+ */
 .rw-reward-words {
   box-sizing: border-box;
+  field-sizing: content;
   max-width: 100%;
   min-width: 3em;
   padding: 0 0.15em;
@@ -4878,6 +4898,18 @@
   cursor: pointer;
 }
 
+/* Only the sign in a small round (`SheetAction bare`): no words, its question under the mouse. */
+.rw-act.rw-act-bare {
+  justify-content: center;
+  width: var(--rw-act, 30px);
+  padding: 0;
+}
+
+.rw-act-bare > .rw-act-sign {
+  width: 64%;
+  height: 64%;
+}
+
 .rw-act-left {
   left: 4px;
 }
@@ -5232,4 +5264,16 @@
   flex: 1 1 260px;
   font-size: 0.85rem;
   opacity: 0.85;
+}
+
+/*
+ * The example photo while a chart is made (`ExamplePortrait`): beside the heading, no taller than its line, so the head
+ * is as tall as on paper (user request, 6 December 2026: the edit view as close as it can be to the print view).
+ */
+.rw-portrait.rw-portrait-example {
+  --rw-portrait-h: 7cqmin;
+  --rw-act: clamp(18px, 3.4cqmin, 24px);
+  margin-block: 0;
+  /* its ⇄ reaches past its corner: the heading keeps clear of it, where the portrait is smaller than the round */
+  margin-inline-end: calc(var(--rw-act) * 0.4);
 }

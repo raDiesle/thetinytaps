@@ -49,7 +49,7 @@ import {
 import { ItemPic, MarkPic, PartyPic } from "./pictures";
 import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
 import { CHANGE_REWARD, NO_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
-import { ChildPhoto, framedPhoto, photoHead, photoInCorner } from "./ChildPhoto";
+import { ChildPhoto, photoHead, photoInCorner } from "./ChildPhoto";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
 import { groundClass, SheetGround } from "./SheetGround";
 
@@ -186,8 +186,8 @@ export function BoardSheet({
   const dateFormat = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(speechLang, options);
 
   // The child's photo (user request, November 2026): in a corner of the head, which grows to hold it, or beside the heading.
-  // While it is made without a photo, an example stands in the top left corner and the head makes room for it.
-  const framed = framedPhoto(board.photo, editing);
+  // While it is made without a photo, a small example stands beside the heading, so the head is as tall as on paper.
+  const framed = board.photo;
   const head = photoHead(framed);
   const corner = photoInCorner(framed);
   const photo = <ChildPhoto photo={board.photo} editing={editing} />;
@@ -216,9 +216,10 @@ export function BoardSheet({
         )}
         {!look.print && board.kind === "day" && <span className="rw-blank">{dateFormat({ weekday: "long", day: "numeric", month: "long" }).format(day)}</span>}
         {board.kind === "month" && !fourWeeks(board) && <span className="rw-blank">{dateFormat({ month: "long", year: "numeric" }).format(day)}</span>}
+        {/* A collecting board's task stands big at the start of its own way, and is changed there. */}
+        {editing && board.kind !== "collect" && <EditTasks board={board} />}
+        {editing && board.kind === "collect" && collectWays(board).length < MAX_WAYS && <WayAdd />}
       </header>
-      {/* A collecting board's task stands big at the start of its own way, and is changed there. */}
-      {editing && board.kind !== "collect" && <EditTasks board={board} />}
       <div className="rw-body">
         {board.kind === "week" && (
           <WeekGrid board={board} stars={shown} real={real} linked={linked} today={today} day={day} editing={editing} {...fieldProps} />
@@ -264,8 +265,9 @@ export function BoardSheet({
 }
 
 /**
- * While a board is made or changed, its tasks as cards in a row over the sheet – a tap on the picture swaps it, 🗑️ in
- * its corner takes it – and ＋ for one more. The times of day are the band's „Tageszeiten“, the same for every task
+ * While a board is made or changed, its tasks as small slips at the head's right end, beside the heading – a tap on the
+ * picture swaps it, 🗑️ in its corner takes it – and ＋ for one more. In the head, never a row of their own under it, so
+ * the fields below keep the size they have on paper (user request, 6 December 2026). The times of day are the band's „Tageszeiten“, the same for every task
  * (user feedback, November 2026: no switches under each card).
  */
 function EditTasks({ board }: { board: Board }) {
@@ -284,6 +286,7 @@ function EditTasks({ board }: { board: Board }) {
               {board.tasks.length > 1 && (
                 <SheetAction
                   act="delete"
+                  bare
                   ask={t({
                     de: `„${taskLabel(task)}“ löschen?`,
                     en: `Delete “${taskLabel(task)}”?`,
@@ -712,7 +715,8 @@ function maxCounts(example: Record<string, number>, real: Record<string, number>
 
 /**
  * A collecting board's ways, one under the other (user feedback, November 2026): one per task, each to its own reward,
- * so a page holds several without one long path. While the board is made a ＋ under the last adds another.
+ * so a page holds several without one long path. While the board is made „＋ Noch ein Weg“ in the head adds another
+ * (`WayAdd`).
  */
 function CollectWays({
   board,
@@ -733,7 +737,6 @@ function CollectWays({
   /** Being made or changed: the start, the ＋ − and the reward are taps. */
   edit: boolean;
 }) {
-  const t = useT();
   const ways = collectWays(board);
   return (
     <div className="rw-ways">
@@ -745,27 +748,35 @@ function CollectWays({
           many={ways.length > 1}
           count={wayCount(shown, way)}
           real={wayCount(real, way)}
-          aspect={(aspect * ways.length) / (edit && ways.length < MAX_WAYS ? 1.08 : 1)}
+          aspect={aspect * ways.length}
           rewardLabel={rewardLabel}
           edit={edit}
           {...look}
         />
       ))}
-      {edit && ways.length < MAX_WAYS && (
-        <span className="rw-way-add" data-edit="add" role="button" tabIndex={0}>
-          <PlusSign />{" "}
-          {t({
-            de: "Noch ein Weg – für eine andere Aufgabe",
-            en: "One more path – for another task",
-            zh: "再加一条路——给另一个任务",
-            hi: "एक और रास्ता – किसी दूसरे काम के लिए",
-            es: "Otro camino, para otra tarea",
-            ar: "طريق آخر – لمهمة أخرى",
-            ru: "Ещё одна дорожка – для другого задания",
-          })}
-        </span>
-      )}
     </div>
+  );
+}
+
+/**
+ * „＋ Noch ein Weg“ while a collecting board is made: at the head's right end, beside the heading, never a row of its own
+ * under the ways, so they keep the size they have on paper (user request, 6 December 2026).
+ */
+function WayAdd() {
+  const t = useT();
+  return (
+    <span className="rw-way-add" data-edit="add" role="button" tabIndex={0}>
+      <PlusSign />{" "}
+      {t({
+        de: "Noch ein Weg – für eine andere Aufgabe",
+        en: "One more path – for another task",
+        zh: "再加一条路——给另一个任务",
+        hi: "एक और रास्ता – किसी दूसरे काम के लिए",
+        es: "Otro camino, para otra tarea",
+        ar: "طريق آخر – لمهمة أخرى",
+        ru: "Ещё одна дорожка – для другого задания",
+      })}
+    </span>
   );
 }
 
@@ -835,6 +846,7 @@ function CollectPath({
           {edit && many && (
             <SheetAction
               act="delete"
+              bare
               ask={t({
                 de: `„${taskLabel(way.task)}“ mit seinem Weg löschen?`,
                 en: `Delete “${taskLabel(way.task)}” with its path?`,

@@ -836,6 +836,28 @@ describe("the editor's windows and sheet (user request, 27 November 2026)", () =
     expect(sheet).toContain('first ? ["before", "after"] : ["after"]');
   });
 
+  test("swap and delete on the sheet are rounds without words (user feedback, 6 December 2026)", () => {
+    for (const file of ["PlanSheet.tsx", "BoardSheet.tsx", "ChildPhoto.tsx", "SheetAction.tsx"]) {
+      const text = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
+      const actions = [...text.matchAll(/<SheetAction\b[^>]*?act="(delete|swap)"[\s\S]*?\/>/g)].map((m) => m[0]);
+      for (const action of actions) expect(action, `${file}: ${action.slice(0, 80)}`).toMatch(/\sbare\s/);
+    }
+  });
+
+  test("the edit view keeps the print view's layout: the controls take no room of their own (user request, 6 December 2026)", () => {
+    const css = readFileSync(new URL("./planner.css", import.meta.url), "utf8");
+    // The ＋ between a line's cards is an item of no width, and no rule spreads the cards apart while a plan is made.
+    expect(css).toMatch(/\n\.pl-gap \{[^}]*width: 0;/);
+    expect(css).not.toContain("--pl-insert-room: ");
+    expect(css).not.toMatch(/\.pl-editing \.pl-steps \{/);
+    expect(sheet).toContain("pl-gap-grid");
+    // The board's task strip and a collecting board's „＋ Noch ein Weg“ stand in the sheet's head, not above the sheet.
+    const board = readFileSync(new URL("./BoardSheet.tsx", import.meta.url), "utf8");
+    const header = board.slice(board.indexOf("<header"), board.indexOf("</header>"));
+    expect(header).toContain("<EditTasks");
+    expect(header).toContain("<WayAdd");
+  });
+
   test("the editor never shows stars in the circles", () => {
     expect(editor).toContain("ticks={undefined}");
     expect(editor).toContain("stars={undefined}");
@@ -990,7 +1012,7 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
     // stand on the sheet – never a row in „Stil“ (one place for each change).
     expect(source("./BoardSheet.tsx")).toContain("prizeClass(board.rewardFrame)");
     expect(source("./PlanSheet.tsx")).toContain("prizeClass(plan.rewardFrame)");
-    expect(source("./SheetAction.tsx")).toContain(`act="look" side="left" ask={t(CHANGE_REWARD_LOOK)} data={{ "data-edit": "reward-look" }}`);
+    expect(source("./SheetAction.tsx")).toContain(`act="look" bare side="left" ask={t(CHANGE_REWARD_LOOK)} data={{ "data-edit": "reward-look" }}`);
     const editor = source("./ChartEditor.tsx");
     expect(editor).toContain(`edit === "reward-look"`);
     const dialog = editor.slice(editor.indexOf("function RewardLookDialog"));
@@ -1167,10 +1189,15 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(css).toMatch(/\.rw-chart-kind \{[^}]*white-space: nowrap;/);
   });
 
-  test("a narrow card's tabs and the reward's pill keep clear of each other and of the cards", () => {
+  test("a narrow card's rounds and the reward's keep clear of each other and of the ＋ (user feedback, 6 December 2026)", () => {
     const css = read("planner.css");
-    expect(css).toMatch(/@container \(max-width: 90px\) \{[\s\S]*?\.rw-act-delete \{\s*right: calc\(50% \+ 1px\);/);
-    expect(css).toMatch(/@container \(max-width: 52px\) \{[\s\S]*?\.rw-act-delete \{\s*top: calc\(100% \+ var\(--pl-frame\)\);/);
-    expect(css).toMatch(/@container \(max-width: 280px\) \{\s*\.pl-goal > :is\(\.rw-act-swap, \.rw-act-look\) > \.rw-act-text \{\s*display: none;/);
+    // Too narrow for both side by side: ⇄ on top in the middle, 🗑️ at the foot's middle, stepping in past a column's ＋.
+    expect(css).toMatch(/@container \(max-width: 52px\) \{[\s\S]*?\.rw-act-delete \{\s*top: auto;\s*bottom: calc\(-1 \* var\(--pl-frame\)\);/);
+    expect(css).toMatch(/\.pl-col \.pl-card > \.rw-act-swap \{\s*top: calc\(var\(--pl-plus-col\) \/ 2 \+ 1px\);/);
+    // The column's ＋ stays on the edge's middle, between the corner rounds, however narrow the card.
+    expect(css).not.toMatch(/\.pl-card > \.pl-insert-column \{\s*left: 100%;/);
+    // The plan's reward holds its two rounds on its top corners.
+    expect(css).toMatch(/\.pl-goal > \.rw-act-left \{\s*left: -2px;/);
+    expect(css).toMatch(/\.pl-goal > \.rw-act-right \{\s*right: -2px;/);
   });
 });

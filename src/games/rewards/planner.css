@@ -339,11 +339,6 @@
   font-size: 80cqh;
 }
 
-/* While it is made ⇄ and 🗑️ stand under it in the same column. */
-.pl-editing .pl-row-named > .pl-part > .pl-part-sign {
-  height: 60%;
-}
-
 .pl-row-named > .pl-part > .pl-part-sign > :is(.rw-pic, .rw-sky-sign) {
   width: 100%;
   height: 100%;
@@ -698,7 +693,7 @@
 /* The reward stands beside the cards as big as one of them – shaped like a card and in the middle of the sheet's
    height, never stretched over every row (user feedback, 5 December 2026: drawn as tall as the sheet it looked odd). */
 .pl-goal {
-  --rw-act: clamp(22px, 16cqi, 36px);
+  --rw-act: clamp(20px, 16cqi, 36px);
   container-type: inline-size;
   position: relative;
   box-sizing: border-box;
@@ -718,6 +713,19 @@
   border-radius: 3cqmin;
   background: #fff;
   text-align: center;
+}
+
+/* Its ⇄ and brush lie on its top corners like a card's rounds, so a narrow field still holds both apart. */
+.pl-goal > .rw-act {
+  top: -2px;
+}
+
+.pl-goal > .rw-act-left {
+  left: -2px;
+}
+
+.pl-goal > .rw-act-right {
+  right: -2px;
 }
 
 .pl-goal.reached {
@@ -839,17 +847,29 @@
   cursor: pointer;
 }
 
-.pl-part > .rw-act {
+/* ⇄ and 🗑️ as small rounds on the sign's top corners, so the sign keeps its size from paper (user feedback, 6 December 2026). */
+.pl-editing .pl-part-sign {
   position: relative;
-  z-index: 3;
-  top: auto;
-  right: auto;
-  left: auto;
 }
 
-.pl-part:has(> .rw-act-delete:hover) > .pl-part-sign {
+.pl-part-sign > .rw-act {
+  top: calc(var(--rw-act) * -0.3);
+}
+
+.pl-part-sign > .rw-act-left {
+  left: calc(var(--rw-act) * -0.3);
+}
+
+.pl-part-sign > .rw-act-right {
+  right: calc(var(--rw-act) * -0.3);
+}
+
+.pl-part-sign:has(> .rw-act-delete:hover) {
   outline: max(2px, 0.5cqmin) dashed #c62828;
   outline-offset: 2px;
+}
+
+.pl-part-sign:has(> .rw-act-delete:hover) > :is(.rw-pic, .rw-sky-sign) {
   opacity: 0.6;
 }
 
@@ -907,138 +927,76 @@
 }
 
 /*
- * A card's actions while it is made (user request, 27 November 2026): its 🗑️ is a tab growing out of the card's frame
- * above its top left corner, in the frame's colour, and ⇄ „Bild austauschen“ sits on the picture's top right corner,
- * part of the picture (`CardPicture`, `.pl-pic`). Both sized by the card; each comes forward while its question shows.
+ * A card's actions while it is made: 🗑️ and ⇄ „Bild austauschen“ as small rounds without words on its top left and top
+ * right corners, lying on the frame's corner and reaching only inwards (user feedback, 6 December 2026: like the part's
+ * sign, so the card keeps its size and place from paper – the tabs above the cards needed room of their own between the
+ * rows, which made every card smaller). Sized by the card; each comes forward while its question shows.
  */
 .pl-editing :is(.pl-card, .pl-whead) {
-  --rw-act: clamp(20px, 15cqmin, 32px);
+  --rw-act: clamp(18px, 13cqmin, 28px);
   --pl-frame: max(2px, 3cqmin);
 }
 
 .pl-editing .pl-card.small {
-  --rw-act: clamp(16px, 22cqmin, 24px);
-  --pl-frame: max(2px, 3cqmin);
+  --rw-act: clamp(16px, 18cqmin, 22px);
 }
 
 .pl-editing .pl-whead {
   --pl-frame: max(2px, 0.6cqmin);
 }
 
-/* The bin's tab: standing on the frame's top edge at its left, the frame's colour round it, no line between them. */
+:is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap) {
+  top: calc(-1 * var(--pl-frame));
+}
+
 :is(.pl-card, .pl-whead) > .rw-act-delete {
-  top: auto;
-  bottom: calc(100% + var(--pl-frame));
-  left: calc(10cqmin - var(--pl-frame));
-  height: calc(var(--rw-act) * 0.9);
-  padding-inline: calc(var(--rw-act) * 0.22) calc(var(--rw-act) * 0.34);
-  border: 0;
-  border-radius: calc(var(--rw-act) * 0.36) calc(var(--rw-act) * 0.36) 0 0;
-  background: var(--rw-main);
-  box-shadow: none;
-  color: var(--rw-ink);
+  left: calc(-1 * var(--pl-frame));
 }
 
-.pl-card.now > .rw-act-delete {
-  background: var(--rw-ink);
-  color: #fff;
-}
-
-:is(.pl-card, .pl-whead) > .rw-act-delete:is(:hover, :focus-visible) {
-  background: #c62828;
-  color: #fff;
-}
-
-/* ⇄ „Bild austauschen“: the same tab at the frame's top right, never on the picture (user feedback, 1 December 2026). */
 :is(.pl-card, .pl-whead) > .rw-act-swap {
-  top: auto;
-  right: calc(10cqmin - var(--pl-frame));
-  bottom: calc(100% + var(--pl-frame));
-  height: calc(var(--rw-act) * 0.9);
-  padding-inline: calc(var(--rw-act) * 0.22) calc(var(--rw-act) * 0.34);
-  border: 0;
-  border-radius: calc(var(--rw-act) * 0.36) calc(var(--rw-act) * 0.36) 0 0;
-  background: var(--rw-main);
-  box-shadow: none;
-  color: var(--rw-ink);
+  right: calc(-1 * var(--pl-frame));
 }
 
-.pl-card.now > .rw-act-swap {
-  background: var(--rw-ink);
-  color: #fff;
+.pl-card.now > :is(.rw-act-delete, .rw-act-swap) {
+  border-color: var(--rw-ink);
 }
 
-:is(.pl-card, .pl-whead) > .rw-act-swap:is(:hover, :focus-visible) {
-  background: var(--rw-ink);
-  color: #fff;
-}
-
-/*
- * Where both tabs' words don't fit side by side, „Bild austauschen“ keeps only its sign first, and a narrow card both:
- * words left out whole, in the tooltip, never cut or overlapping (user feedback, 2 December 2026: on a Belohnungstafel
- * „Löschen“ ran under „Bild austauschen“). The tabs' words grow with the card up to `--rw-act`'s cap, so the widths
- * are the ones where both, at that size, still leave room between them.
- */
-@container (max-width: 300px) {
-  :is(.pl-card, .pl-whead) > .rw-act-swap > .rw-act-text {
-    display: none;
-  }
-}
-
-@container (max-width: 190px) {
-  :is(.pl-card, .pl-whead) > .rw-act-delete > .rw-act-text {
-    display: none;
-  }
-}
-
-/*
- * A card too narrow for both signs side by side (a phone held upright, Erst – Dann's small cards): the two tabs meet in
- * the middle of its top edge, 🗑️ left of it and ⇄ right, reaching past the card's sides into the room between the cards
- * rather than over each other (user feedback, 5 December 2026: „wysiwyg dürfen nicht überlappen auf mobile“).
- */
-@container (max-width: 90px) {
-  /* A little smaller there, so the pair of a neighbour a narrow gap away keeps clear of it too. */
-  :is(.pl-card, .pl-whead) > :is(.rw-act-delete, .rw-act-swap) {
-    --rw-act: clamp(16px, 22cqi, 20px);
-  }
-
-  :is(.pl-card, .pl-whead) > .rw-act-delete {
-    right: calc(50% + 1px);
-    left: auto;
-  }
-
-  :is(.pl-card, .pl-whead) > .rw-act-swap {
-    right: auto;
-    left: calc(50% + 1px);
-  }
-}
-
-/* Narrower still (Erst – Dann's cards with stars on a phone held upright, 26 px): ⇄ stays on top, in the middle, and
-   🗑️ hangs from the frame's foot, so even two cards a hand's breadth apart keep their tabs clear of each other. */
+/* A card too narrow for both rounds side by side (Erst – Dann's small cards on a phone held upright): ⇄ stays on top
+   in the middle, and 🗑️ moves to the foot's middle, so the two never lie over each other. */
 @container (max-width: 52px) {
   :is(.pl-card, .pl-whead) > .rw-act-swap {
+    right: auto;
     left: 50%;
     translate: -50% 0;
   }
 
   :is(.pl-card, .pl-whead) > .rw-act-delete {
-    top: calc(100% + var(--pl-frame));
-    right: auto;
-    bottom: auto;
+    top: auto;
+    bottom: calc(-1 * var(--pl-frame));
     left: 50%;
     translate: -50% 0;
-    border-radius: 0 0 calc(var(--rw-act) * 0.36) calc(var(--rw-act) * 0.36);
   }
-}
 
-/*
- * The reward's „Belohnung ändern“ and „Aussehen“, top right and top left, keep only their signs where their words would
- * reach past the reward over the cards beside it or into each other (user feedback, 5 December 2026: on an upright
- * phone the reward is a narrow column and the pill lay over a card).
- */
-@container (max-width: 280px) {
-  .pl-goal > :is(.rw-act-swap, .rw-act-look) > .rw-act-text {
-    display: none;
+  /* In a week's column the ＋ already sits on the middle of the top and foot edges (`.pl-insert-column`): the rounds
+     step in below and above it. */
+  .pl-col .pl-card > .rw-act-swap {
+    top: calc(var(--pl-plus-col) / 2 + 1px);
+  }
+
+  .pl-col .pl-card > .rw-act-delete {
+    bottom: calc(var(--pl-plus-col) / 2 + 1px);
+  }
+
+  /* A counting week's row head is too low for that: ⇄ keeps its top right corner, 🗑️ takes the bottom right one, and
+     the ＋ for a row above or below moves to the left end of the row's edges. */
+  .pl-whead > :is(.rw-act-swap, .rw-act-delete) {
+    right: calc(-1 * var(--pl-frame));
+    left: auto;
+    translate: none;
+  }
+
+  .pl-whead > .pl-insert-column {
+    left: 0;
   }
 }
 
@@ -1590,34 +1548,37 @@
   background: #fff;
 }
 
-/* A day's own ＋ and − on the cell's right edge, small, over its circles' corner. */
+/*
+ * A day's own − ＋ side by side in the cell's bottom right corner, small, where its round circles leave the cell empty:
+ * the circles keep the size they have on paper (user request, 6 December 2026), and the two plainly belong to this
+ * cell, never to the row below.
+ */
 .pl-cell-steps {
   position: absolute;
-  top: 0;
   right: 0;
   bottom: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1cqmin;
+  flex-direction: row-reverse;
+  gap: 2px;
   pointer-events: none;
 }
 
 .pl-cell-steps > .pl-ring-step {
-  width: max(18px, 24cqmin);
-  height: max(18px, 24cqmin);
-  font-size: max(12px, 16cqmin);
+  width: max(20px, 22cqmin);
+  height: max(20px, 22cqmin);
+  font-size: max(12px, 15cqmin);
   pointer-events: auto;
+}
+
+/* A cell narrower than both side by side (a phone held upright) puts − over ＋ along its right edge. */
+@container (max-width: 46px) {
+  .pl-cell-steps {
+    flex-direction: column-reverse;
+  }
 }
 
 .pl-wcell:has(.pl-ring-step.less:hover) .pl-star-end {
   opacity: 0.25;
-}
-
-/* While it is made a cell's circles leave room for its ＋ and − on the right. */
-.pl-editing .pl-wcell:has(> .pl-cell-steps) > .pl-wstars {
-  width: calc(100% - max(18px, 24cqmin) * 0.7);
-  justify-self: start;
 }
 
 /* − and ＋ drawn as a dashed circle with its sign: they take or add a circle, plainly. */
@@ -1676,11 +1637,20 @@
   right: -0.6cqw;
 }
 
+/* One above the other in the narrow column (`TOOLS_COLUMN`): − ＋ side by side where they fit, else stacked. */
 .pl-wtools-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.4cqw;
+  gap: 0.3cqw;
+}
+
+/* As small as a cell's own − ＋ at the least, so both and ▲ ▼ stand in one line of a low row (`TOOLS_MIN`). */
+.pl-wtools .pl-ring-step {
+  width: max(20px, 2.6cqw);
+  height: max(20px, 2.6cqw);
+  font-size: max(12px, 1.6cqw);
 }
 
 .pl-wtools-move {
@@ -2241,9 +2211,15 @@
 }
 
 /* In a week's column: on the middle of the card's foot, between it and the card below, and over the first card on the
-   middle of its top edge – between its 🗑️ and ⇄ tabs, never over one of them (the tab at the right end covered ⇄). */
+   middle of its top edge – between its 🗑️ and ⇄ rounds in the corners, never over one of them, however narrow the card
+   (moved to the right corner it covered ⇄; 6 December 2026). */
+/* The size of the ＋ on a card's or a week row's edge, which the corner rounds step clear of on a narrow card. */
+:is(.pl-card, .pl-whead) {
+  --pl-plus-col: clamp(20px, 20cqi, 30px);
+}
+
 .pl-insert-column {
-  --pl-plus: clamp(20px, 20cqi, 30px);
+  --pl-plus: var(--pl-plus-col);
   left: 50%;
   translate: -50% -50%;
 }
@@ -2254,31 +2230,6 @@
 
 .pl-insert-column.after {
   top: calc(100% + var(--pl-frame));
-}
-
-/* Where the 🗑️ and ⇄ tabs meet in the top edge's middle (below), the ＋ moves to the card's right corners. */
-@container (max-width: 90px) {
-  .pl-card > .pl-insert-column {
-    left: 100%;
-  }
-}
-
-/*
- * While a plan is made its cards stand further apart than in use or on paper (user feedback, 4 December 2026: the
- * editor need not match the result exactly, but must look tidy): every ＋ tab stands in clear room of its own, with air
- * on both sides – never touching the next card – and the first card's tab before it keeps clear of the part's sign.
- * The same room above a card holds its 🗑️ and ⇄ tabs, clear of the card above in a grid.
- */
-.pl-editing .pl-steps {
-  --pl-insert-room: clamp(30px, 4.5cqw, 52px);
-  gap: var(--pl-insert-room);
-  padding-inline: var(--pl-insert-room);
-}
-
-/* A counting week's row heads while it is made: the rows part a tab's height, so the 🗑️ and ⇄ tabs of a row and the
-   round ＋ on the foot of the row above (in the middle between them) share that gap, never covered by the next row. */
-.pl-editing .pl-wgrid {
-  row-gap: clamp(22px, 3.4cqw, 34px);
 }
 
 .pl-insert-sign {
@@ -2336,52 +2287,43 @@
 }
 
 /*
- * A line of cards being made puts its ＋ between them, each in an item of its own (`InsertGap`): the room before the
- * first card and after every card, spread with the cards, so the ＋ stands exactly between two cards. It grows into
- * free room up to `max-width`; where it is wide enough (a computer's screen) „Schritt hinzufügen“ stands under the ＋,
- * where not, only the ＋ with its words in the tooltip.
+ * A line of cards being made puts its ＋ between them, each in an item of its own (`InsertGap`) that takes no room: the
+ * line spreads its cards evenly, so a zero-wide item between two cards stands exactly in the middle of the room between
+ * them, and the cards keep the size and place they have on paper (user request, 6 December 2026: „Bearbeiten“ as close
+ * as it can be to the print view – the ＋ in room of its own, with „Schritt hinzufügen“ under it, made every card
+ * narrower). The round ＋ lies on that room, its words only in the tooltip; half the cards' gap on each side of it.
  */
 .pl-editing .pl-steps.pl-line.pl-gapped {
-  gap: 0;
-  padding-inline: 0;
+  gap: 0.5cqmin;
 }
 
-/* A part of several rows being made: each row a line of its own (`DaySteps`), one under the other. */
-.pl-lines {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2cqmin;
-  min-width: 0;
-  min-height: 0;
-}
-
-.pl-lines > .pl-steps {
-  flex: 1;
-  min-height: 0;
+/*
+ * A part of several rows being made: the grid it has on paper, with a zero-wide column before, between and after its
+ * card columns for the ＋ (`DaySteps`) – half the cards' gap on each side of it, and the grid reaching out by that half
+ * at both ends, so the card columns are exactly as wide as printed.
+ */
+.pl-editing .pl-steps.pl-gap-grid {
+  column-gap: 0.5cqmin;
+  margin-inline: -0.5cqmin;
 }
 
 .pl-gap {
-  container-type: inline-size;
   position: relative;
   display: flex;
-  flex: 1 1 88px;
+  flex: 0 0 0;
   align-items: center;
   align-self: stretch;
   justify-content: center;
-  min-width: var(--pl-insert-room);
-  max-width: 120px;
+  width: 0;
 }
 
 .pl-gap-add {
   position: relative;
   z-index: 3;
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 4px 2px;
   color: var(--rw-ink);
   font-family: var(--font-rounded);
   font-size: clamp(10px, 12cqi, 13px);
@@ -2393,33 +2335,24 @@
 
 .pl-gap-add > .pl-insert-sign {
   box-sizing: border-box;
-  width: clamp(26px, 42cqi, 40px);
-  height: clamp(26px, 42cqi, 40px);
+  width: clamp(24px, 4cqmin, 34px);
+  height: clamp(24px, 4cqmin, 34px);
   border: 2px solid #fff;
   background: var(--rw-main);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--rw-ink) 30%, transparent),
     0 1px 3px rgb(0 0 0 / 0.2);
   color: var(--rw-ink);
-  font-size: clamp(16px, 26cqi, 24px);
+  font-size: clamp(15px, 2.6cqmin, 22px);
 }
 
 .pl-gap-add > .pl-insert-text {
-  padding: 2px 5px;
-  border-radius: 6px;
-  background: color-mix(in srgb, #fff 85%, transparent);
+  display: none;
 }
 
 .pl-gap-add:is(:hover, :focus-visible) > .pl-insert-sign {
   background: var(--rw-ink);
   color: #fff;
-}
-
-/* Too narrow for the words: they are left out whole, never cut. */
-@container (max-width: 74px) {
-  .pl-gap-add > .pl-insert-text {
-    display: none;
-  }
 }
 
 /* The bar where the new card will go, behind the ＋. */
