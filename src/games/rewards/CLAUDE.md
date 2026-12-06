@@ -31,11 +31,14 @@ remembers which was shown last.
 
 **One editor, on the chart itself** (`ChartEditor.tsx`, user decision, November 2026: „exakt gleiche Seite für
 Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu“ (`Wizard.tsx`) and „✏️ Bearbeiten“ are the same
-component, the very sheet that will be used, changed right on it (WYSIWYG). From the top (user request, 1 December 2026): two boxes side
-by side (`.rw-setup`, wrapping where narrow) – **the chart's box** (`.rw-box-chart`: the quick choice of the five kinds
-as big tabs on its top edge, and in the box under them the Zeitraum and the Tageszeiten with the other options of that
-chart, which belong together) and **„Stil“** (`.rw-box-style`: Farbschema, Rahmen and Hintergrund; the reward field's look is chosen on the field itself, see below) –, then the edit bar with only ↶ ↷,
-then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
+component, the very sheet that will be used, changed right on it (WYSIWYG). It is two steps of the stepper (user request, 6 December
+2026: the box „Stil“ beside the chart's box looked odd and made the editor tall): **„Inhalt“** (`stage="edit"`) shows
+**the chart's box** (`.rw-box-chart`: the quick choice of the five kinds as big tabs on its top edge, and in the box
+under them the Zeitraum and the Tageszeiten with the other options of that chart, which belong together) above the
+sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
+Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
+itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): ↶ ↷ and
+the tab to the other view standing on the sheet's top edge, then the sheet. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
 books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
 categories, so they are the box's tabs, big and plain; 4 December 2026: Sammeln and Erst – Dann are kinds of their
 own, no longer Zeiträume) is a row of five paper tabs in one line (`.rw-chart-kind`, picture over name), each a small
@@ -101,7 +104,7 @@ Only a board keeps „Weitere Einstellungen“ below the sheet (`Editor`: own wo
 a plan and a Countdown have none (user request, 5 December 2026: `PlanEditor` went – its „Welche Tage?“ is the Woche's
 own columns, where a day's card changed makes the days differ, „Heute von vorn“ stands on the plan's screen, the teeth
 card's „Zähne putzen“ or „Nur abhaken“ is a choice in that card's window, `CardDialog`, and „Karten nummerieren“ went to
-„Stil“). The edit bar holds only ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
+„Stil“). The edit bar holds ↶ Rückgängig and ↷ Wiederholen (↶ ↷:
 `history.ts`, also Ctrl/⌘+Z, Ctrl+Shift+Z, Ctrl+Y outside a box for words; letters typed in a row undo as one word): the
 „Bearbeiten / Druckansicht“ switch and the note „Direkt auf der Tafel ändern“ went (user request, 1 December 2026) – the
 page's world „Bearbeiten“ starts with this editor, and the print wizard's preview is the Druckansicht;
@@ -110,9 +113,11 @@ the sheet has a dashed edge while it is changed. **A tap on a style shows the pr
 Hintergrund, Fotorahmen – draws the sheet as the A4 colour print (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
 examples, no dashed edge); it stays while further styles are tried and ↶ ↷ undo them, and ends with „✏️ Bearbeiten“,
 a tap on the sheet (which then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below
-the screen (a phone on its side) the page goes down to it (`showProof`). **The switch „✏️ Bearbeiten | 🖨️ Druckansicht“
-is always there** beside ↶ ↷ (`ProofSwitch`, user request, 5 December 2026, replacing „only while the print view
-shows“), in the wizard too, the view on yellow: a grown-up goes to the paper and back at any time. The bar holding it
+the screen (a phone on its side) the page goes down to it (`showProof`). **One tab to
+the view not shown is always there** (`ViewTab`, user request, 6 December 2026, replacing the switch „✏️ Bearbeiten |
+🖨️ Druckansicht“ of 5 December): „🖨️ Druckansicht“ in the edit view, „✏️ Bearbeiten“ in the print view, a folder's
+tab docked on the sheet's top right edge, open at its foot, so it takes no row of its own – never both halves of a
+switch again. The step „Stil“ opens in the print view, „Inhalt“ in the edit view. The bar holding it
 scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart is made (user request, 5 December 2026). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
 **Defaults of „Stil“** (decided 4 December 2026 by looking at every frame and ground in the print view): ☀️ Sonne
@@ -151,9 +156,15 @@ at „Welche Ansicht?“ of that kind, or in the editor where the kind has none.
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `PrintSteps.tsx`, user feedback, 5 December
-2026): only one compact yellow „Weiter →“ at the left, right after the page's corner – no numbered steps, no
-„Abbrechen“ and no „Digital verwenden“ beside it (user request, 5 December 2026; a tab on top leads to another chart).
-It saves the chart and asks the next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
+2026): a compact „← Zurück“ and yellow „Weiter →“ at the left, right after the page's corner, no „Abbrechen“ and no
+„Digital verwenden“ (user request, 5 December 2026; a tab on top leads to another chart), and beside them **the
+stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
+Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
+languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Inhalt, Stil, Nutzung, Karten (where
+cards are a choice), Format, Extras (where there are some), Drucken –, joined by a line, the steps done ticked, the one
+shown yellow, those to come pale. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. Below
+1100 px only the step shown keeps its word, the others their number. „Weiter“ on „Stil“ saves the chart and asks the
+next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
 buttons say it (the note with an arrow went, user feedback, November 2026). While the wizard is open nothing on top or below belongs to the chart behind it.
 
@@ -354,9 +365,9 @@ line, never a party a child taps into. The certificate prints in colour or grey 
 **Two worlds** on one big switch on top (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
 „das Bearbeiten und Drucken separat vom Verwenden digital des Plans“, and the modes and the way to print were not seen
 enough): „👆 Am Bildschirm“ (the chart in use, the child taps it – nothing of paper there) and „✏️ Bearbeiten“ (never
-„Bearbeiten & Drucken“: a chart made may as well stay on the screen; a new chart's first step says „Erstellen“,
-`CREATE`; user request, 5 December 2026), where the chart is made one question at a time (`makeSteps(cards, finish)` in
-`PrintSteps.tsx`): **edit** (the chart itself turned into the editor, above), **output** – „Drucken oder am
+„Bearbeiten & Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), where the chart
+is made one question at a time (`makeSteps(cards, finish)` in `PrintSteps.tsx`): **edit** („Inhalt“, the chart itself
+turned into the editor, above), **style** („Stil“, its looks over the print view), **output** – „Drucken oder am
 Bildschirm?“ (`OutputStep`, two picture cards; „Drucken“ says at once that grown-ups pick where they print and the site
 prescribes no service; „Am Bildschirm“ shows the chart in use), **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `badge`; a Countdown has no way step, `printsCards` never), **medium** –
@@ -367,8 +378,8 @@ frames, `AcrylicNote` then in the print step; on a Jetzt – Dann without a Zäh
 stickers or pen) and **print**, the only step with the preview: the poster's panel, the cards' photo prints, or the A4
 group with its own options (orientation, ink, the note) and „Drucken“. Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
-and its name highlighted. On top of every step one compact row at the left, „← Zurück“ and „Weiter →“ (`StepRow`),
-never the numbered steps, never sticky. A tap on a choice of „output“ or „way“ goes on to the next question by itself;
+and its name highlighted. On top of every step the one row of „← Zurück“, „Weiter →“ and the stepper
+(`StepRow`, above), never sticky. A tap on a choice of „output“ or „way“ goes on to the next question by itself;
 later steps keep their choices and go on with „Weiter“. Switching back to the world „Bearbeiten“ returns to the step
 left last. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
 sideways row and the switch a line of its own.
@@ -505,9 +516,10 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   top of the page (user feedback, November 2026). Never bring back a
   gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the quick choice of the five kinds and
   each kind's Zeitraum are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
-- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): the chart's box – the
-  five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options – and „Stil“ beside it,
-  then the edit bar with ↶ ↷ only, then the sheet (`rewards.test.ts`). A new option of a chart joins the chart's box
+- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on „Inhalt“ the chart's box –
+  the five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options –, on „Stil“ the box of
+  looks alone, never beside the chart's box; under it ↶ ↷ and the view's tab docked on the sheet, then the sheet
+  (`rewards.test.ts`). A new option of a chart joins the chart's box
   after the Zeitraum, never above it; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The quick
   choice's names are the shelf's names of its three (`names.ts`) and the kinds' own names, all in seven languages
@@ -519,8 +531,8 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   replacing the three modes of 2 December; named „Bearbeiten“ since 5 December 2026): using the chart on the device is
   apart from making it, and nothing of paper (preview, way, medium) shows „Am Bildschirm“. Making asks one question at
   a time – edit, print or on screen?, fixed or swappable?, where to print?, acrylic and marking, print (`makeSteps`) –
-  with only „← Zurück“ and „Weiter →“, compact at the left and never sticky, never the numbered steps, a fourth button
-  or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
+  with „← Zurück“, „Weiter →“ and the stepper of one word a step (user request, 6 December 2026, replacing „never the
+  numbered steps“), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
   photo cards, acrylic) is a step of it, never an option while editing, and the print's preview comes only in the last
   step, after every question (user request, 5 December 2026; `rewards.test.ts`).
 - **No print text names a photo service or shop of one country** (user request, 5 December 2026: they differ by
@@ -623,9 +635,9 @@ wizard's step 3 shows A4 beside the same door). Then „💾 Speichern“ / „�
   whose circles have their own − ＋, and its 🗑️; user feedback, November 2026). A count that the sheet shows (star fields) is never written beside its − ＋ as well.
 - **The editor works on phones and tablets as on a computer** (user feedback, 5 December 2026: „nicht mobile friendly“).
   The kinds' tabs stand in one line and never break or spill out of their frame: where they don't fit they scroll
-  sideways (`.rw-chart-kinds`). „Stil“ stands beside the chart's box only on a wide computer screen; below 1100 px wide
-  (phones on their side included) it lies folded under it, its bar showing the colour and frame chosen (`STYLE_FOLDS`, `useStyleFolds`) –
-  beside it, it left an empty space under the chart's options that had to be scrolled past. On a phone the sheet is as
+  sideways (`.rw-chart-kinds`). „Stil“ is a step of its own on every screen, its rows
+  wrapping where narrow (beside the chart's box it left an empty space under the chart's options, and folded under it
+  it was one more bar; user request, 6 December 2026). On a phone the sheet is as
   wide as the page and A4 lying in shape (`aspect-ratio: 297 / 210`), as the print and a computer show it, also on a
   phone held upright – never squeezed into the screen's height, which set the cards in one flat row with small
   pictures, nor A4 standing, where Erst – Dann's cards shrank to 35 px. The sheet's edit actions never lie over each

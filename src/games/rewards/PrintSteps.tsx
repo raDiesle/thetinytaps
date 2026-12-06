@@ -7,24 +7,26 @@ import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type
 import { AcrylicLink, MarkerLink, StickerLink } from "./shopLinks";
 
 // Making a chart as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
-// Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“; reshaped 5 December 2026: „biete nur einen
-// Weiter-Knopf an, nicht die Schritte“): the chart is changed, then it is decided whether it is printed or used on the
-// screen, and for paper whether its cards stay fixed or can be swapped, where it is printed, how it is marked, and
-// last it is printed – the pages as they come out shown only there, at the end of the questions. Each choice is a card
-// with a small drawing of what it makes and its pros (✓) and cons (–).
+// Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“): the chart's content is changed, then its style,
+// then it is decided whether it is printed or used on the screen, and for paper whether its cards stay fixed or can be
+// swapped, where it is printed, how it is marked, and last it is printed – the pages as they come out shown only there,
+// at the end of the questions. Each choice is a card with a small drawing of what it makes and its pros (✓) and cons
+// (–). A stepper names every step in one word (user request, 6 December 2026: „einen schönen Wizard-Stepper, der mit
+// einem Wort jeden Schritt beschreibt“, replacing the bare „Weiter“ of 5 December).
 
 /** The steps of making a chart, in their order. */
-export type MakeStep = "edit" | "output" | "way" | "medium" | "finish" | "print";
+export type MakeStep = "edit" | "style" | "output" | "way" | "medium" | "finish" | "print";
+
+/** A step of the stepper: the wizard (＋ Neu) asks the kind and the view before the chart's own steps. */
+export type WizardStep = "kind" | "span" | MakeStep;
 
 /** A step for paper after the question „print or on screen?“: what the print panels show. */
-export type PrintStep = Exclude<MakeStep, "edit" | "output">;
+export type PrintStep = Exclude<MakeStep, "edit" | "style" | "output">;
 
-/** „Erstellen“: step 1 of a chart not made yet (user request, 5 December 2026: „Bearbeiten“ only once it exists). */
-export const CREATE: EnglishFirst = { en: "Create", de: "Erstellen", zh: "创建", hi: "बनाएँ", es: "Crear", ar: "إنشاء", ru: "Создать" };
-
-/** Each step's name, said by „Zurück“ and „Weiter“ under the mouse and read out. */
+/** Each step's question, said by „Zurück“, „Weiter“ and the stepper under the mouse and read out. */
 const STEP_NAMES: Record<MakeStep, Texts> = {
   edit: DESIGN,
+  style: { en: "Style", de: "Stil", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" },
   output: {
     en: "Print or use on screen?",
     de: "Drucken oder am Bildschirm?",
@@ -64,13 +66,42 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
   print: PRINT,
 };
 
+/** The wizard's two questions before the chart's steps, as „Zurück“ and the stepper say them. */
+export const WIZARD_QUESTIONS: Record<"kind" | "span", EnglishFirst> = {
+  kind: {
+    en: "What would you like to make?",
+    de: "Was möchten Sie erstellen?",
+    zh: "您想做什么？",
+    hi: "आप क्या बनाना चाहेंगे?",
+    es: "¿Qué quiere crear?",
+    ar: "ماذا تريدون أن تصنعوا؟",
+    ru: "Что вы хотите сделать?",
+  },
+  span: { en: "Which view?", de: "Welche Ansicht?", zh: "哪种视图？", hi: "कौन-सा रूप?", es: "¿Qué vista?", ar: "أي عرض؟", ru: "Какой вид?" },
+};
+
+/** The stepper's words: one short word for each step (user request, 6 December 2026), in every app language. */
+export const STEP_WORDS: Record<WizardStep, EnglishFirst> = {
+  kind: { en: "Type", de: "Art", zh: "类型", hi: "प्रकार", es: "Tipo", ar: "النوع", ru: "Тип" },
+  span: { en: "View", de: "Ansicht", zh: "视图", hi: "रूप", es: "Vista", ar: "العرض", ru: "Вид" },
+  edit: { en: "Content", de: "Inhalt", zh: "内容", hi: "सामग्री", es: "Contenido", ar: "المحتوى", ru: "Содержание" },
+  style: { en: "Style", de: "Stil", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" },
+  output: { en: "Use", de: "Nutzung", zh: "用途", hi: "उपयोग", es: "Uso", ar: "الاستخدام", ru: "Режим" },
+  way: { en: "Cards", de: "Karten", zh: "卡片", hi: "कार्ड", es: "Tarjetas", ar: "البطاقات", ru: "Карточки" },
+  medium: { en: "Format", de: "Format", zh: "规格", hi: "आकार", es: "Formato", ar: "المقاس", ru: "Формат" },
+  finish: { en: "Extras", de: "Extras", zh: "细节", hi: "अतिरिक्त", es: "Extras", ar: "الإضافات", ru: "Детали" },
+  print: { en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट", es: "Imprimir", ar: "الطباعة", ru: "Печать" },
+};
+
 /**
- * The steps a chart goes through: after the editor the question „print or on screen?“, then for paper the way where
- * it may have cards (a Countdown has none), where it is printed, the frame and marking where there is something to
- * choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow, field, stickers or pen), and the print.
+ * The steps a chart goes through: its content in the editor, its style, the question „print or on screen?“, then for
+ * paper the way where it may have cards (a Countdown has none), where it is printed, the frame and marking where there
+ * is something to choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow, field, stickers or pen), and the
+ * print.
  */
 export const makeSteps = (cards: boolean, finish: boolean): MakeStep[] => [
   "edit",
+  "style",
   "output",
   ...(cards ? (["way"] as const) : []),
   "medium",
@@ -78,43 +109,43 @@ export const makeSteps = (cards: boolean, finish: boolean): MakeStep[] => [
   "print",
 ];
 
+/** The steps on which a tap on a choice goes on by itself, so they have no „Weiter“: the wizard's two questions and „print or on screen?“. */
+const PICKED: ReadonlySet<WizardStep> = new Set(["kind", "span", "output"]);
+
 /**
- * „← Zurück“ and „Weiter →“, small and on the left above the step (user request, 5 December 2026: „nur einen
- * Weiter-Knopf, nicht die Schritte“, „Zurück und Weiter mehr links und kompakter“, not sticky) – the same row in the
- * wizard (＋ Neu) and while a chart made is changed or printed. The step's own question says where one is. On the
- * question „print or on screen?“ there is no „Weiter“: a tap on a choice goes on. `creating` names step 1 „Erstellen“;
- * `nextHint` says what „Weiter“ does beyond going on (the wizard saves the chart first); `disabled` holds it while the
- * chart can't be made yet; `children` follow the buttons.
+ * The stepper with „← Zurück“ and „Weiter →“ in one compact row on top of the step, never sticky – the same row in the
+ * wizard (＋ Neu) and while a chart made is changed or printed. The buttons stand first, at the left (user request, 5
+ * December 2026: „Zurück und Weiter mehr links und kompakter“), the stepper beside them: each step a number in a round
+ * and one word (`STEP_WORDS`), the steps done ticked, the one on yellow (user request, 6 December 2026). A step done can
+ * be tapped to go back to it; `free` lets every step be tapped, where the chart is made already (under „Bearbeiten“),
+ * while the wizard's later steps wait for „Weiter“. On a step where a tap on a choice goes on (`PICKED`) there is no
+ * „Weiter“. `nextHint` says what „Weiter“ does beyond going on (the wizard saves the chart first); `disabled` holds it
+ * while the chart can't be made yet.
  */
 export function StepRow({
   steps,
   step,
   onStep,
-  creating,
+  free,
   nextHint,
   disabled,
-  onBack,
-  children,
 }: {
-  steps: MakeStep[];
-  step: MakeStep;
-  onStep: (step: MakeStep) => void;
-  creating?: boolean;
-  /** A way back before the first step: the wizard's editor back to its question „Welche Art?“ or „Welche Ansicht?“. */
-  onBack?: () => void;
+  steps: WizardStep[];
+  step: WizardStep;
+  onStep: (step: WizardStep) => void;
+  free?: boolean;
   nextHint?: string;
   disabled?: boolean;
-  children?: ReactNode;
 }) {
   const t = useT();
   const at = steps.indexOf(step);
   const before = steps[at - 1];
-  const after = step === "output" ? undefined : steps[at + 1];
-  const name = (s: MakeStep) => t(s === "edit" && creating ? CREATE : STEP_NAMES[s]);
+  const after = PICKED.has(step) ? undefined : steps[at + 1];
+  const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
-      {(before || onBack) && (
-        <button type="button" className="rw-step-back" title={before ? name(before) : undefined} onClick={() => (before ? onStep(before) : onBack?.())}>
+      {before && (
+        <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
           ← {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
         </button>
       )}
@@ -129,7 +160,31 @@ export function StepRow({
           {t({ en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" })} →
         </button>
       )}
-      {children}
+      <ol className="rw-stepper">
+        {steps.map((s, i) => {
+          const state = i < at ? "done" : i === at ? "now" : "later";
+          const open = i !== at && (i < at || (free && !disabled));
+          const inner = (
+            <>
+              <span className="rw-stepper-dot" aria-hidden>
+                {state === "done" ? "✓" : i + 1}
+              </span>
+              <span className="rw-stepper-word">{t(STEP_WORDS[s])}</span>
+            </>
+          );
+          return (
+            <li key={s} className={`rw-stepper-step rw-stepper-${state}`} aria-current={state === "now" ? "step" : undefined}>
+              {open ? (
+                <button type="button" title={name(s)} onClick={() => onStep(s)}>
+                  {inner}
+                </button>
+              ) : (
+                <span title={name(s)}>{inner}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }

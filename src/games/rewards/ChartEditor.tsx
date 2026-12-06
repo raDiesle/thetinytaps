@@ -550,6 +550,7 @@ export function ChartEditor({
   day = new Date(),
   more,
   onKind,
+  stage = "edit",
 }: {
   draft: Draft;
   onChange: (draft: Draft) => void;
@@ -561,6 +562,8 @@ export function ChartEditor({
   more?: ReactNode;
   /** Under „Bearbeiten“: show the chart of another kind (the wizard turns the draft itself). */
   onKind?: (kind: ChartKind) => void;
+  /** The step: the chart's content (its box and the sheet in the edit view), or its style (the sheet as it prints). */
+  stage?: "edit" | "style";
 }) {
   const t = useT();
   const { id: language } = useAppLanguage();
@@ -568,18 +571,15 @@ export function ChartEditor({
   const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
   // The print view („Druckansicht“): the sheet as it will be printed, without the editor's tabs, examples and dashed edge.
-  // The switch over the sheet shows it at any time (user request, 5 December 2026), and a tap on a style shows it by
-  // itself (user request, 4 December 2026: while trying looks one wants to judge the paper, not the editor round it) –
-  // until „Bearbeiten“, a tap on the sheet or any choice in the chart's box.
-  const [proof, setProof] = useState(false);
-  // „Stil“ folded on phones and tablets until opened; beside the chart's box on a wide computer screen, always open.
-  const folds = useStyleFolds();
-  const [styleOpen, setStyleOpen] = useState(false);
-  const styleShown = !folds || styleOpen;
+  // The step „Stil“ starts in it (user request, 4 December 2026: while trying looks one wants to judge the paper, not
+  // the editor round it), the content in the edit view; the tab on the sheet switches to the other at any time (user
+  // request, 5 and 6 December 2026), and a tap on the sheet or a choice in the chart's box brings the editor back.
+  const [proof, setProof] = useState(stage === "style");
+  useEffect(() => setProof(stage === "style"), [stage]);
   const bar = useRef<HTMLDivElement>(null);
   const showProof = () => {
     setProof(true);
-    // Where the sheet lies below the screen (a phone on its side, the Stil box filling it), the page goes down to it:
+    // Where the sheet lies below the screen (a phone on its side, the Stil rows filling it), the page goes down to it:
     // the print view is what the tap was for. Where its top is already well in sight nothing moves.
     const top = bar.current?.getBoundingClientRect().top;
     if (top === undefined || top < window.innerHeight * 0.6) return;
@@ -754,11 +754,12 @@ export function ChartEditor({
   return (
     <div className="rw-chart-editor">
       {/*
-        The chart's setup and its style, side by side above the sheet (user request, 1 December 2026): the five kinds as
-        big tabs on top of one box that holds what belongs to them – the Zeitraum and, right under it, the Tageszeiten and
-        the other options of that chart –, and beside it „Stil“, the colours and the frame, where later looks join.
+        The step „Inhalt“: the five kinds as big tabs on top of one box that holds what belongs to them – the Zeitraum and,
+        right under it, the Tageszeiten and the other options of that chart (user request, 1 December 2026). „Stil“ is a
+        step of its own (user request, 6 December 2026: beside this box it made the editor tall and looked odd), its
+        choices in a few low rows above the sheet shown as it prints.
       */}
-      <div className="rw-setup">
+      {stage === "edit" ? (
         <section
           className="rw-box rw-box-chart"
           onClickCapture={() => setProof(false)}
@@ -955,202 +956,179 @@ export function ChartEditor({
             </div>
           )}
         </section>
-        {/*
-          On phones and tablets „Stil“ stands under the chart's box, folded until tapped (user request, 5 December 2026: beside it
-          the long box left an empty space under the chart's options before the sheet came) – showing what is chosen.
-        */}
-        <section className={`rw-box rw-box-style${styleShown ? "" : " rw-folded"}`} aria-label={t(STYLE)}>
-          {folds ? (
-            <h3 className="rw-box-title">
-              <button type="button" className="rw-box-fold" aria-expanded={styleShown} onClick={() => setStyleOpen(!styleOpen)}>
-                <span className="rw-box-fold-sign" aria-hidden>
-                  ▸
-                </span>
-                {t(STYLE)}
-                <span className="rw-box-fold-now" aria-hidden>
-                  <span className="rw-swatch" style={{ background: theme.main }} />
-                  <span className="rw-frame" style={{ "--rw-frame-main": theme.main } as CSSProperties}>
-                    <FramePic id={chartOf(draft).frame ?? "line"} />
-                  </span>
-                </span>
-              </button>
-            </h3>
-          ) : (
-            <h3 className="rw-box-title">{t(STYLE)}</h3>
-          )}
-          {styleShown && (
-            <>
-              <div className="rw-style-row">
-                <span className="rw-opt-name">{t(COLOURS)}</span>
-                <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
-                  {THEMES.map((theme) => {
-                    const on = chartOf(draft).theme === theme.id;
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        className="rw-swatch"
-                        aria-pressed={on}
-                        aria-label={t(theme.label)}
-                        title={t(theme.label)}
-                        // Only the scheme's dominant colour, never all its colours side by side (user feedback, 4 December
-                        // 2026: one representative colour reads at a glance).
-                        style={{ background: theme.main }}
-                        onClick={() => styled(withChart(draft, { theme: theme.id }))}
-                      />
-                    );
-                  })}
-                </span>
-              </div>
-              <div className="rw-style-row">
-                <span className="rw-opt-name">{t(FRAME)}</span>
-                <span className="rw-frames" role="group" aria-label={t(FRAME)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
-                  {SHEET_FRAMES.map((frame) => (
-                    <button
-                      key={frame.id}
-                      type="button"
-                      className="rw-frame"
-                      aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
-                      aria-label={t(frame.label)}
-                      title={`${t(FRAME)}: ${t(frame.label)}`}
-                      onClick={() => styled(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
-                    >
-                      <FramePic id={frame.id} />
-                    </button>
-                  ))}
-                </span>
-              </div>
-              <div className="rw-style-row">
-                <span className="rw-opt-name">{t(GROUND)}</span>
-                <span className="rw-frames" role="group" aria-label={t(GROUND)}>
-                  {groundsOffered().map((ground) => (
-                    <button
-                      key={ground.id}
-                      type="button"
-                      className="rw-frame"
-                      aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
-                      aria-label={t(ground.label)}
-                      title={`${t(GROUND)}: ${t(ground.label)}`}
-                      onClick={() => styled(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
-                    >
-                      <GroundPic id={ground.id} emoji={ground.emoji} theme={theme} />
-                    </button>
-                  ))}
-                </span>
-              </div>
-              {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
-              {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
-              {/* Numbers on a plan's cards are a look of the sheet (user request, 5 December 2026: from „Weitere Einstellungen“). */}
-              {plan && plan.view !== "countdown" && (
-                <div className="rw-style-row">
-                  <span className="rw-opt-name">{t(NUMBERS)}</span>
-                  <span className="rw-frames" role="group" aria-label={t(NUMBERS)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
-                    {[false, true].map((on) => (
-                      <button
-                        key={`${on}`}
-                        type="button"
-                        className="rw-frame"
-                        aria-pressed={!!plan.numbers === on}
-                        aria-label={t(on ? NUMBERED : UNNUMBERED)}
-                        title={`${t(NUMBERS)}: ${t(on ? NUMBERED : UNNUMBERED)}`}
-                        onClick={() => styled({ type: "plan", plan: { ...plan, numbers: on || undefined } })}
-                      >
-                        <NumbersPic on={on} />
-                      </button>
-                    ))}
-                  </span>
-                </div>
-              )}
-            </>
+      ) : (
+        <section className="rw-box rw-box-style" aria-label={t(STYLE)}>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(COLOURS)}</span>
+            <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
+              {THEMES.map((theme) => {
+                const on = chartOf(draft).theme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    className="rw-swatch"
+                    aria-pressed={on}
+                    aria-label={t(theme.label)}
+                    title={t(theme.label)}
+                    // Only the scheme's dominant colour, never all its colours side by side (user feedback, 4 December
+                    // 2026: one representative colour reads at a glance).
+                    style={{ background: theme.main }}
+                    onClick={() => styled(withChart(draft, { theme: theme.id }))}
+                  />
+                );
+              })}
+            </span>
+          </div>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(FRAME)}</span>
+            <span className="rw-frames" role="group" aria-label={t(FRAME)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
+              {SHEET_FRAMES.map((frame) => (
+                <button
+                  key={frame.id}
+                  type="button"
+                  className="rw-frame"
+                  aria-pressed={(chartOf(draft).frame ?? "line") === frame.id}
+                  aria-label={t(frame.label)}
+                  title={`${t(FRAME)}: ${t(frame.label)}`}
+                  onClick={() => styled(withChart(draft, { frame: frame.id === "line" ? undefined : frame.id }))}
+                >
+                  <FramePic id={frame.id} />
+                </button>
+              ))}
+            </span>
+          </div>
+          <div className="rw-style-row">
+            <span className="rw-opt-name">{t(GROUND)}</span>
+            <span className="rw-frames" role="group" aria-label={t(GROUND)}>
+              {groundsOffered().map((ground) => (
+                <button
+                  key={ground.id}
+                  type="button"
+                  className="rw-frame"
+                  aria-pressed={(chartOf(draft).ground ?? "none") === ground.id}
+                  aria-label={t(ground.label)}
+                  title={`${t(GROUND)}: ${t(ground.label)}`}
+                  onClick={() => styled(withChart(draft, { ground: ground.id === "none" ? undefined : ground.id }))}
+                >
+                  <GroundPic id={ground.id} emoji={ground.emoji} theme={theme} />
+                </button>
+              ))}
+            </span>
+          </div>
+          {/* The own photos' frame is a style of the whole chart too (user request, 1 December 2026), only where it has one. */}
+          {hasPhotos && <PhotoFrameOption style={shownStyle} busy={redrawing.keys.size > 0} onPick={setPhotoStyle} />}
+          {/* Numbers on a plan's cards are a look of the sheet (user request, 5 December 2026: from „Weitere Einstellungen“). */}
+          {plan && plan.view !== "countdown" && (
+            <div className="rw-style-row">
+              <span className="rw-opt-name">{t(NUMBERS)}</span>
+              <span className="rw-frames" role="group" aria-label={t(NUMBERS)} style={{ "--rw-frame-main": theme.main } as CSSProperties}>
+                {[false, true].map((on) => (
+                  <button
+                    key={`${on}`}
+                    type="button"
+                    className="rw-frame"
+                    aria-pressed={!!plan.numbers === on}
+                    aria-label={t(on ? NUMBERED : UNNUMBERED)}
+                    title={`${t(NUMBERS)}: ${t(on ? NUMBERED : UNNUMBERED)}`}
+                    onClick={() => styled({ type: "plan", plan: { ...plan, numbers: on || undefined } })}
+                  >
+                    <NumbersPic on={on} />
+                  </button>
+                ))}
+              </span>
+            </div>
           )}
         </section>
-      </div>
+      )}
       {/*
-        Over the sheet only ↶ ↷ and the switch between the edit view and the print view (user request, 5 December 2026:
-        always there, in the wizard too, sticking to the top while the page scrolls): printing is the page's „Drucken“,
-        deleting a chart its tab's 🗑️ (user request, 1 December 2026).
+        The sheet with its two tabs docked on its top edge (user request, 6 December 2026: „mehr integriert andocken an
+        den Plan darunter“): ↶ ↷ on the left, and on the right the one view not shown – „🖨️ Druckansicht“ while it is
+        edited, „✏️ Bearbeiten“ while it shows as printed. Printing is the step „Drucken“, deleting a chart its tab's 🗑️.
       */}
-      <div ref={bar} className={`rw-edit-bar${proof ? " rw-proof-bar" : ""}`}>
-        <span
-          className="rw-history"
-          role="group"
-          aria-label={t({
-            de: "Rückgängig und Wiederholen",
-            en: "Undo and redo",
-            zh: "撤销和重做",
-            hi: "पहले जैसा करें और फिर से करें",
-            es: "Deshacer y rehacer",
-            ar: "تراجع وإعادة",
-            ru: "Отменить и повторить",
-          })}
-        >
-          <UndoButton
-            sign="↶"
-            label={t({ de: "Rückgängig", en: "Undo", zh: "撤销", hi: "पहले जैसा करें", es: "Deshacer", ar: "تراجع", ru: "Отменить" })}
-            on={canUndo}
-            onClick={back}
-          />
-          <UndoButton
-            sign="↷"
-            label={t({ de: "Wiederholen", en: "Redo", zh: "重做", hi: "फिर से करें", es: "Rehacer", ar: "إعادة", ru: "Повторить" })}
-            on={canRedo}
-            onClick={forward}
-          />
-        </span>
-        <ProofSwitch proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
-      </div>
-      {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
-      <div className="rw-main">
-        <div className="rw-screen">
-          {/* The sheet's own places to tap: one listener for all of them. */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
-          <div
-            ref={box}
-            className={`rw-screen-box rw-edit-box${proof ? " rw-proof" : ""}`}
-            onClick={onClick}
-            onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
+      <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
+        <div ref={bar} className="rw-edit-bar">
+          <span
+            className="rw-history"
+            role="group"
+            aria-label={t({
+              de: "Rückgängig und Wiederholen",
+              en: "Undo and redo",
+              zh: "撤销和重做",
+              hi: "पहले जैसा करें और फिर से करें",
+              es: "Deshacer y rehacer",
+              ar: "تراجع وإعادة",
+              ru: "Отменить и повторить",
+            })}
           >
-            {/*
+            <UndoButton
+              sign="↶"
+              label={t({ de: "Rückgängig", en: "Undo", zh: "撤销", hi: "पहले जैसा करें", es: "Deshacer", ar: "تراجع", ru: "Отменить" })}
+              on={canUndo}
+              onClick={back}
+            />
+            <UndoButton
+              sign="↷"
+              label={t({ de: "Wiederholen", en: "Redo", zh: "重做", hi: "फिर से करें", es: "Rehacer", ar: "إعادة", ru: "Повторить" })}
+              on={canRedo}
+              onClick={forward}
+            />
+          </span>
+          <ViewTab proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
+        </div>
+        {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
+        <div className="rw-main">
+          <div className="rw-screen">
+            {/* The sheet's own places to tap: one listener for all of them. */}
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
+            <div
+              ref={box}
+              className={`rw-screen-box rw-edit-box${proof ? " rw-proof" : ""}`}
+              onClick={onClick}
+              onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
+            >
+              {/*
               No real stars in the circles while the chart is made (user request, 27 November 2026): a star is stuck on
               or coloured in, never part of what is printed. A board's edit view shows pale example stars, so it looks
               as in use; the print view shows none (user request, 5 December 2026).
             */}
-            <PhotoTools.Provider value={photoTools}>
-              <div className="rw-edit-sheet">
-                {draft.type === "plan" ? (
-                  <PlanSheet
-                    plan={draft.plan}
-                    ticks={undefined}
-                    linked={NO_LINKED}
-                    today={today}
-                    day={day}
-                    look={proof ? PLAN_PROOF : PLAN_SCREEN}
-                    aspect={aspect}
-                    edit
-                    onTitle={(title) => setPlan({ ...draft.plan, title })}
-                    onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}
-                  />
-                ) : (
-                  <BoardSheet
-                    board={draft.board}
-                    stars={undefined}
-                    examples={proof ? null : exampleStars(draft.board, day)}
-                    linked={NO_LINKED}
-                    today={today}
-                    day={day}
-                    look={proof ? BOARD_PROOF : SCREEN_LOOK}
-                    aspect={aspect}
-                    edit
-                    onTitle={(title) => setBoard({ ...draft.board, title })}
-                    onRewardWords={(label) => draft.board.reward && setBoard({ ...draft.board, reward: { ...draft.board.reward, label } })}
-                  />
-                )}
-              </div>
-            </PhotoTools.Provider>
+              <PhotoTools.Provider value={photoTools}>
+                <div className="rw-edit-sheet">
+                  {draft.type === "plan" ? (
+                    <PlanSheet
+                      plan={draft.plan}
+                      ticks={undefined}
+                      linked={NO_LINKED}
+                      today={today}
+                      day={day}
+                      look={proof ? PLAN_PROOF : PLAN_SCREEN}
+                      aspect={aspect}
+                      edit
+                      onTitle={(title) => setPlan({ ...draft.plan, title })}
+                      onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}
+                    />
+                  ) : (
+                    <BoardSheet
+                      board={draft.board}
+                      stars={undefined}
+                      examples={proof ? null : exampleStars(draft.board, day)}
+                      linked={NO_LINKED}
+                      today={today}
+                      day={day}
+                      look={proof ? BOARD_PROOF : SCREEN_LOOK}
+                      aspect={aspect}
+                      edit
+                      onTitle={(title) => setBoard({ ...draft.board, title })}
+                      onRewardWords={(label) => draft.board.reward && setBoard({ ...draft.board, reward: { ...draft.board.reward, label } })}
+                    />
+                  )}
+                </div>
+              </PhotoTools.Provider>
+            </div>
           </div>
         </div>
       </div>
-      {spanOf(draft) === "week" && (
+      {stage === "edit" && spanOf(draft) === "week" && (
         <DayNamesChoice
           way={draft.type === "plan" ? draft.plan.dayNames : draft.board.dayNames}
           onPick={(way) => {
@@ -1161,7 +1139,7 @@ export function ChartEditor({
         />
       )}
 
-      {more && (
+      {stage === "edit" && more && (
         <details className="rw-more">
           <summary>
             {t({
@@ -1429,20 +1407,16 @@ const PRINT_VIEW: EnglishFirst = {
 };
 
 /**
- * „✏️ Bearbeiten | 🖨️ Druckansicht“ over the sheet, always there (user request, 5 December 2026): two halves of one
- * switch, the view on filled, so a grown-up can look at the paper and go back to changing it at any time.
+ * The sheet's tab to the other view (user request, 6 December 2026: „nur zur jeweiligen Ansicht wechseln, die nicht
+ * aktiv ist“): „🖨️ Druckansicht“ while the sheet is edited, „✏️ Bearbeiten“ while it shows as printed – one button
+ * docked on the sheet's top edge, never a switch of two halves standing apart above it.
  */
-function ProofSwitch({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
+function ViewTab({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
   const t = useT();
   return (
-    <span className="rw-proof-switch" role="group" aria-label={`${t(EDIT_VIEW)} / ${t(PRINT_VIEW)}`}>
-      <button type="button" aria-pressed={!proof} onClick={() => onProof(false)}>
-        <span aria-hidden>✏️</span> {t(EDIT_VIEW)}
-      </button>
-      <button type="button" aria-pressed={proof} onClick={() => onProof(true)}>
-        <span aria-hidden>🖨️</span> {t(PRINT_VIEW)}
-      </button>
-    </span>
+    <button type="button" className="rw-view-tab" onClick={() => onProof(!proof)}>
+      <span aria-hidden>{proof ? "✏️" : "🖨️"}</span> {t(proof ? EDIT_VIEW : PRINT_VIEW)}
+    </button>
   );
 }
 
@@ -1516,21 +1490,6 @@ function NumbersPic({ on }: { on: boolean }) {
       ))}
     </svg>
   );
-}
-
-/** Where „Stil“ stands folded under the chart's box: phones (every one on its side is narrower) and tablets – the same query as `.rw-setup`'s in `rewards.css`. */
-const STYLE_FOLDS = "(max-width: 1099.98px)";
-
-/** Whether the screen is one where „Stil“ folds (`STYLE_FOLDS`), following the window as it turns or resizes. */
-function useStyleFolds(): boolean {
-  const [folds, setFolds] = useState(() => typeof matchMedia !== "undefined" && matchMedia(STYLE_FOLDS).matches);
-  useEffect(() => {
-    const list = matchMedia(STYLE_FOLDS);
-    const follow = () => setFolds(list.matches);
-    list.addEventListener("change", follow);
-    return () => list.removeEventListener("change", follow);
-  }, []);
-  return folds;
 }
 
 /** A ground's small picture: a close cut of a drawn one, a painted one's cut once made, else its emoji on white (plain white for none). */
