@@ -1136,6 +1136,22 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
 describe("the wizard's end, the views and the sky (user feedback, 5 December 2026)", () => {
   const read = (file: string) => readFileSync(`src/games/rewards/${file}`, "utf8");
 
+  // User request, 6 December 2026: once the kind and the view are answered, „Inhalt“ no longer offers them, and the
+  // stepper shows plainly which steps are done (green, a tick), which is shown and which can be tapped.
+  test("the wizard's „Inhalt“ leaves out kind and Zeitraum, and the stepper marks done steps green and tappable", () => {
+    const editor = read("ChartEditor.tsx");
+    expect(editor).toContain("const showKinds = !making && !!onKind;");
+    expect(editor).toContain("const showSpans = !making && spans.length > 0;");
+    expect(editor).toContain("{showKinds && (");
+    expect(editor).toContain("{showSpans && (");
+    const steps = read("PrintSteps.tsx");
+    expect(steps).toContain("<StepTick />");
+    expect(steps).toContain("rw-stepper-open");
+    const css = read("rewards.css");
+    expect(css).toMatch(/\.rw-stepper-done \.rw-stepper-dot \{[^}]*background: var\(--rw-step-done\);/);
+    expect(css).toMatch(/\.rw-stepper-open > button \{[^}]*cursor: pointer;/);
+  });
+
   test("the wizard and the editor share one compact row with „Zurück“, „Weiter“ and the stepper, no „Abbrechen“", () => {
     const wizard = read("Wizard.tsx");
     const page = read("RewardsGame.tsx");
