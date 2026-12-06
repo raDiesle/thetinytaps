@@ -113,6 +113,8 @@ import {
   withBigHour,
   withNightsLeft,
   withWait,
+  withWaitStart,
+  startKey,
   waitMost,
   waitOf,
   type WaitSpan,
@@ -138,7 +140,7 @@ import {
   withStepStars,
   withSteps,
 } from "./plan";
-import { BIG_DAY, PLAN_SCREEN, type PlanLook, PlanSheet, useStepLabel } from "./PlanSheet";
+import { BIG_DAY, PLAN_SCREEN, type PlanLook, PlanSheet, TODAY, useStepLabel } from "./PlanSheet";
 import { groundsOffered, groundThumb, isDrawn } from "./SheetGround";
 import { DrawnGroundPic } from "./drawnGround";
 
@@ -201,13 +203,13 @@ export const WAIT_SPANS: Span[] = [
     label: kindLabel("week"),
     type: "plan",
     hint: {
-      en: "A bed for every night until the big day – up to a week",
-      de: "Ein Bett für jede Nacht bis zum großen Tag – bis zu einer Woche",
-      zh: "离重要日子的每个晚上一张床——最多一周",
-      hi: "बड़े दिन तक हर रात के लिए एक बिस्तर – एक हफ़्ते तक",
-      es: "Una cama por cada noche hasta el gran día, hasta una semana",
-      ar: "سرير لكل ليلة حتى اليوم الكبير – حتى أسبوع",
-      ru: "Кроватка на каждую ночь до важного дня – до недели",
+      en: "A bed with its weekday for every night, from the day you choose – a week or two",
+      de: "Ein Bett mit Wochentag für jede Nacht, ab dem Tag Ihrer Wahl – eine Woche oder zwei",
+      zh: "从您选的那天起，每个晚上一张标着星期几的床——一周或两周",
+      hi: "आपके चुने दिन से हर रात के लिए वार के साथ एक बिस्तर – एक या दो हफ़्ते",
+      es: "Una cama con su día de la semana por cada noche, desde el día que elija: una semana o dos",
+      ar: "سرير مع يوم الأسبوع لكل ليلة، من اليوم الذي تختارونه – أسبوع أو أسبوعان",
+      ru: "Кроватка с днём недели на каждую ночь, с выбранного вами дня – неделя или две",
     },
   },
   {
@@ -215,13 +217,13 @@ export const WAIT_SPANS: Span[] = [
     label: kindLabel("month"),
     type: "plan",
     hint: {
-      en: "A calendar up to the big day – say, until Christmas",
-      de: "Ein Kalender bis zum großen Tag – zum Beispiel bis Weihnachten",
-      zh: "一直到重要日子的日历——比如到圣诞节",
-      hi: "बड़े दिन तक एक कैलेंडर – जैसे क्रिसमस तक",
-      es: "Un calendario hasta el gran día, por ejemplo hasta Navidad",
-      ar: "تقويم حتى اليوم الكبير – مثلًا حتى عيد الميلاد",
-      ru: "Календарь до важного дня – например, до Рождества",
+      en: "A calendar of every day, from today or a day you choose – over one month or several",
+      de: "Ein Kalender mit jedem Tag, ab heute oder einem Tag Ihrer Wahl – über einen Monat oder mehrere",
+      zh: "从今天或您选的那天起，每一天都在的日历——一个月或几个月",
+      hi: "आज से या आपके चुने दिन से हर दिन वाला कैलेंडर – एक महीना या कई",
+      es: "Un calendario con cada día, desde hoy o el día que elija: un mes o varios",
+      ar: "تقويم بكل يوم، من اليوم أو من يوم تختارونه – شهر أو عدة أشهر",
+      ru: "Календарь со всеми днями, с сегодняшнего или выбранного вами дня – на месяц или несколько",
     },
   },
 ];
@@ -748,9 +750,11 @@ export function ChartEditor({
         ? { n: boardDayParts(draft.board), set: (n) => setBoard(withBoardDayParts(draft.board, n)) }
         : undefined;
 
+  // A Countdown on a week or a month begins on a day chosen (user request, 6 December 2026), by default today.
+  const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
   // Only what the chart has: without any option the band is left out.
   const hasOptions =
-    (plan?.view === "day" && !counts) || (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!parts;
+    (plan?.view === "day" && !counts) || (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!parts || !!waits;
   return (
     <div className="rw-chart-editor">
       {/*
@@ -842,6 +846,7 @@ export function ChartEditor({
                       />
                     </span>
                   )}
+                  {waits && <WaitStart plan={waits} onChange={setPlan} />}
                   {draft.type === "board" && draft.board.kind === "month" && (
                     <>
                       <span className="rw-opt-group">
@@ -1132,9 +1137,20 @@ export function ChartEditor({
         <DayNamesChoice
           way={draft.type === "plan" ? draft.plan.dayNames : draft.board.dayNames}
           onPick={(way) => {
-            const dayNames = way === "short" ? undefined : way;
+            const dayNames = way === "short" || way === "none" ? undefined : way;
             if (draft.type === "plan") setPlan({ ...draft.plan, dayNames });
             else setBoard({ ...draft.board, dayNames });
+          }}
+        />
+      )}
+      {/* A Countdown's week names its nights' weekdays by default, „Ohne“ leaves them out (user request, 6 December 2026). */}
+      {draft.type === "plan" && spanOf(draft) === "wait-week" && (
+        <DayNamesChoice
+          way={draft.plan.noDayNames ? "none" : draft.plan.dayNames}
+          none
+          onPick={(way) => {
+            const { noDayNames: _, ...rest } = draft.plan;
+            setPlan(way === "none" ? { ...rest, noDayNames: true } : { ...rest, dayNames: way === "short" ? undefined : way });
           }}
         />
       )}
@@ -2058,7 +2074,7 @@ function BigDayDialog({ plan, onChange, onClose }: { plan: Plan; onChange: (plan
               type="date"
               value={dayKey(bigDayOf(plan, today))}
               min={dayKey(today)}
-              max={dayKey(daysLater(today, waitMost(span)))}
+              max={dayKey(daysLater(new Date(`${startKey(plan, today)}T12:00`), waitMost(span)))}
               onChange={(e) => e.target.value && on(e.target.value)}
             />
           </label>
@@ -2540,11 +2556,75 @@ const DAY_NAME_WAYS: { id: DayNames; tip: Localized<string> }[] = [
   },
 ];
 
+/** „Ohne“: a Countdown's nights without their weekdays' names. */
+const NO_DAY_NAMES: EnglishFirst = { en: "None", de: "Ohne", zh: "不显示", hi: "बिना नाम", es: "Sin nombres", ar: "بدون أسماء", ru: "Без названий" };
+
+/** What „Ohne“ does, its tooltip. */
+const NO_DAY_NAMES_TIP: EnglishFirst = {
+  en: "No weekday names on the nights",
+  de: "Keine Wochentage an den Nächten",
+  zh: "夜晚上不显示星期",
+  hi: "रातों पर दिनों के नाम नहीं",
+  es: "Sin días de la semana en las noches",
+  ar: "بدون أسماء أيام الأسبوع على الليالي",
+  ru: "Без дней недели у ночей",
+};
+
+/** „Beginnt“: the day a Countdown's waiting begins. */
+const STARTS: EnglishFirst = { en: "Starts", de: "Beginnt", zh: "开始", hi: "शुरुआत", es: "Empieza", ar: "يبدأ", ru: "Начало" };
+
+/**
+ * When a Countdown on a week or a month begins (user request, 6 December 2026: „ab welchen wochentag es anfängt“, „ab
+ * wann es losgeht. default ist auch ab heute“): a week picks today or one of the six weekdays after it, a month any
+ * date from today on. It keeps its nights, so the big day moves along (`withWaitStart`).
+ */
+function WaitStart({ plan, onChange }: { plan: Plan; onChange: (plan: Plan) => void }) {
+  const t = useT();
+  const today = new Date();
+  const chosen = startKey(plan, today);
+  const names = t(dayNamesIn(undefined));
+  const pick = (key: string) => onChange(withWaitStart(plan, key, new Date()));
+  return (
+    <span className="rw-opt-group">
+      <span className="rw-opt-name">{t(STARTS)}</span>
+      {waitOf(plan) === "week" ? (
+        <Segments<string>
+          label={t(STARTS)}
+          selected={chosen}
+          items={Array.from({ length: 7 }, (_, i) => {
+            const d = daysLater(today, i);
+            return { id: dayKey(d), label: i === 0 ? t(TODAY) : names[weekday(d)] };
+          })}
+          onPick={pick}
+        />
+      ) : (
+        <input
+          className="rw-big-day-date"
+          type="date"
+          aria-label={t(STARTS)}
+          value={chosen}
+          min={dayKey(today)}
+          onChange={(e) => e.target.value && pick(e.target.value)}
+        />
+      )}
+    </span>
+  );
+}
+
 /**
  * Right under a week's sheet, where its day names stand: short („Mo“) or whole („Montag“), each button written the way
  * it will look (user request, 2 December 2026: chosen WYSIWYG below the week).
  */
-function DayNamesChoice({ way, onPick }: { way: DayNames | undefined; onPick: (way: DayNames) => void }) {
+function DayNamesChoice({
+  way,
+  onPick,
+  none = false,
+}: {
+  way: DayNames | "none" | undefined;
+  onPick: (way: DayNames | "none") => void;
+  /** A Countdown's week may show no day names at all: „Ohne“ first. */
+  none?: boolean;
+}) {
   const t = useT();
   const chosen = way ?? "short";
   return (
@@ -2561,6 +2641,11 @@ function DayNamesChoice({ way, onPick }: { way: DayNames | undefined; onPick: (w
         ru: "Дни недели",
       })}
     >
+      {none && (
+        <button type="button" className="rw-daynames-way" aria-pressed={chosen === "none"} title={t(NO_DAY_NAMES_TIP)} onClick={() => onPick("none")}>
+          <span className="choice-label">{t(NO_DAY_NAMES)}</span>
+        </button>
+      )}
       {DAY_NAME_WAYS.map(({ id, tip }) => {
         const names = t(dayNamesIn(id));
         return (

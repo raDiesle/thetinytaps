@@ -813,7 +813,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `nightsUntil`, the Countdown's `bigDayOf`, `bigDayStep`, `moonsLeft`, `nightsOf` (its nights and their state),
   `bigDayCome`, `withBigDay`, `withNightsLeft` (＋ and 🗑️ on the sheet; `Plan.bigDay`, `Plan.since`, `Plan.night`,
   `COUNTDOWN_NIGHTS`, `MAX_NIGHTS`; its Zeitraum `Plan.wait`, `WaitSpan`, `waitOf`, `waitMost`, `withWait`, the hours
-  `Plan.fromHour`/`toHour`, `hoursOf`, `withBigHour`, `COUNTDOWN_HOURS`, `MAX_HOURS`, `WEEK_NIGHTS`, `MONTH_NIGHTS`, and
+  `Plan.fromHour`/`toHour`, `hoursOf`, `withBigHour`, `COUNTDOWN_HOURS`, `MAX_HOURS`, `WEEK_NIGHTS`, `MAX_MONTH_NIGHTS`, `monthLater`, the start `withWaitStart`/`startKey`, `noDayNames`, and
   `momentOn`, the real time when the day shown is today), `withSteps`, `withSame`, `joinLastPart` (a new card joins the last part), `distinctSteps` (the cards
   to print, a card twice where one day has it twice).
 - `catalog.ts` – `ACTIVITIES` (the day's parts, beside the board's `TASKS`), `PLAN_VIEWS`, `NOW_WAYS` (marker or
@@ -894,7 +894,9 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   a day, not a routine), and has its own name and address („Wie lange warten?“, `/wie-lange-warten/`), reached in the editor by its tab in the quick choice. Everything
   of it is changed on the sheet (user feedback, November 2026): ＋ after the nights adds one, 🗑️ on a night still to
   come takes one (`withNightsLeft`), ⚙️ on a night picks the picture of every night (`NightDialog`, `NIGHT_LOOKS`), and a
-  tap on the big day's card opens its date and picture (`BigDayDialog`) – never in the band. It has no Zähler, no
+  tap on the big day's card opens its date and picture (`BigDayDialog`) – never in the band, with one exception: the
+  day the waiting begins, „Beginnt“ in the chart's box (`WaitStart`, user request, 6 December 2026), since no night on
+  the sheet stands for a day not yet on it. It has no Zähler, no
   examples and no cards to cut out, and it never counts more than its Zeitraum allows (`waitMost`). Each night
   is a card of its own, plainly a field, with the Belohnungstafel's star ring under it; on paper only the nights from
   the day of printing, the rings empty for a sticker or a crayon (`plan.test.ts`).
@@ -904,10 +906,21 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   drawn clock with its hour's hand in red and no digits (`HourPic`), ticked `stunde<hour>` on today's key, an hour
   reached glows and its tap plays a ding (`playDing`), the page redraws at each full hour (`timers.later`), and
   `BigDayDialog` picks the hour instead of a date, the heading saying „Wie viele Stunden noch?“ (`HOURS_TITLE`);
-  **Woche** – the nights as before, up to `WEEK_NIGHTS`; **Monat** – the nights as a calendar of the month(s), Monday
-  first, its day numbers and the month's name for the grown-up, the big day a golden cell with its picture
-  (`MonthNights`), up to `MAX_NIGHTS`. Switching keeps it a Countdown and fits the big day into the new span
-  (`withWait`).
+  **Woche** – a bed for every night, as many as it takes up to `MAX_NIGHTS` (31; user request, 6 December 2026: „beliebig
+  viele hinzufügen, also auch z.b. 2 wochen lang von mittwoch aus“), beginning on the day chosen under „Beginnt“ –
+  today or one of the next six weekdays (`withWaitStart`, `startKey`; nights not yet begun stand as „later“) –, more
+  than seven set out in rows of seven (`WEEK_NIGHTS`), each bed with its night's weekday over it, on by default and
+  switched off by „Ohne“ under the sheet beside „Mo“ / „Montag“ (`Plan.noDayNames`, `DayNamesChoice none`, the weekend
+  in its colour); **Monat** – made for several months (same request): one month by default (`monthLater`, from today),
+  from a day chosen with a date under „Beginnt“, up to `MAX_MONTH_NIGHTS` (half a year), every day a cell in rows of
+  weeks, Monday first, its day numbers and the month's name for the grown-up, days outside the waiting empty, the big
+  day a golden cell with its picture (`MonthNights`): up to six weeks one calendar (a 1st names its month), longer one
+  calendar per month side by side (a week belongs to the month of its Thursday), all of one height. Switching keeps it a
+  Countdown and fits the big day into the new span (`withWait`): a week longer than seven nights stays as it is in the
+  month, a month shorter than `MAX_NIGHTS` stays as it is in the week.
+- **Every change of a Countdown's days stores its Zeitraum** (`withBigDay`, `withWaitStart`, `withWait` set
+  `Plan.wait`): an older plan without one has its span guessed from its length (`waitOf`, more than `WEEK_NIGHTS` is a
+  month), so a week grown past seven nights turned into a month by itself (6 December 2026; `plan.test.ts`).
 - A Countdown's night gets its star only by the child's tap on its morning (H-05), never by itself: the waiting is
   the child's to count. Each night of the waiting stays on the sheet (from `Plan.since`), so the stars grow as the nights
   to come get fewer; a new big day after the old one is over starts a new waiting, a big day moved keeps the suns (`withBigDay`).

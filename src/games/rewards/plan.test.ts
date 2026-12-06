@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { CATEGORIES } from "@/content/games";
+import { dayKey } from "@/lib/days";
 import { finishRoutineStep, routineReturn, takeFinishedStep, waitForStep } from "@/lib/routine";
 import { addStar, cellKey, type LinkedDays, NO_LINKED, type StarLog } from "./board";
 import { REWARDS_PICTURE_PROMPTS } from "./bilder/prompts";
@@ -17,7 +18,9 @@ import {
   fromOlder,
   gameOf,
   MAX_HOURS,
+  MAX_MONTH_NIGHTS,
   MAX_NIGHTS,
+  monthLater,
   MAX_STEPS,
   momentOn,
   moonsLeft,
@@ -50,7 +53,9 @@ import {
   withStepStars,
   withBigDay,
   waitOf,
+  startKey,
   WEEK_NIGHTS,
+  withWaitStart,
   withBigHour,
   withNightsLeft,
   withSteps,
@@ -475,7 +480,7 @@ describe("a week's grid of stars", () => {
     expect(moonsLeft(plan, new Date("2026-11-01T07:00"))).toBe(1);
     expect(moonsLeft(plan, new Date("2026-11-02T23:00"))).toBe(0);
     expect(moonsLeft(plan, new Date("2026-11-09T12:00"))).toBe(0);
-    expect(moonsLeft({ ...plan, bigDay: "2027-06-01" }, WED)).toBe(MAX_NIGHTS);
+    expect(moonsLeft({ ...plan, bigDay: "2027-06-01" }, WED)).toBe(MAX_MONTH_NIGHTS);
     expect(bigDayStep(plan)?.catalog).toBe("geburtstag");
     expect(plan.days[0].every((step) => !step.stars)).toBe(true);
     expect(printsCards(plan)).toBe("never");
@@ -508,8 +513,9 @@ describe("a week's grid of stars", () => {
     // Another picture keeps the suns: a night's tick doesn't hang on the picture.
     const other = { ...plan, days: [[stepFromCatalog("urlaub")]] };
     expect(nightsOf(other, thu, log[plan.id])[0].state).toBe("done");
-    // A month at most, the last nights before the big day.
-    expect(nightsOf({ ...plan, bigDay: "2027-06-01" }, WED, {}).length).toBe(MAX_NIGHTS);
+    // Half a year at most, the last nights before the big day; a week's beds a month at most.
+    expect(nightsOf({ ...plan, bigDay: "2027-06-01" }, WED, {}).length).toBe(MAX_MONTH_NIGHTS);
+    expect(nightsOf({ ...plan, wait: "week", bigDay: "2027-06-01" }, WED, {}).length).toBe(MAX_NIGHTS);
   });
 
   test("a new big day starts a new waiting once the old one is over, and a day moved keeps its suns", () => {
@@ -536,11 +542,49 @@ describe("a week's grid of stars", () => {
     expect(nightsOf(more, thu, log)[0].state).toBe("done");
     expect(moonsLeft(withNightsLeft(plan, -1, thu), thu)).toBe(moonsLeft(plan, thu) - 1);
     expect(moonsLeft(withNightsLeft(plan, -99, thu), thu)).toBe(0);
-    // A week's waiting stays within a week, a month's within a month.
-    expect(moonsLeft(withNightsLeft(plan, 99, thu), thu)).toBe(WEEK_NIGHTS);
+    // A week's waiting goes on past seven nights up to a month of beds (user request, 6 December 2026: „beliebig
+    // viele“), a month's up to half a year.
+    const week = withWait(plan, "week", thu);
+    expect(moonsLeft(withNightsLeft(week, WEEK_NIGHTS + 7 - moonsLeft(week, thu), thu), thu)).toBe(WEEK_NIGHTS + 7);
+    expect(moonsLeft(withNightsLeft(week, 999, thu), thu)).toBe(MAX_NIGHTS);
     const month = withWait(plan, "month", thu);
     expect(waitOf(month)).toBe("month");
-    expect(moonsLeft(withNightsLeft(month, 99, thu), thu)).toBe(MAX_NIGHTS);
+    expect(moonsLeft(withNightsLeft(month, 999, thu), thu)).toBe(MAX_MONTH_NIGHTS);
+  });
+
+  // User request, 6 December 2026: a week begins on the weekday chosen („2 Wochen lang von Mittwoch aus“), a month on
+  // the day chosen, by default today; a month waits one month to start with.
+  test("a Countdown begins on the day chosen, keeps its nights, and a month waits a month by default", () => {
+    const tpl = PLAN_TEMPLATES.find((t) => t.view === "countdown");
+    if (!tpl) throw new Error("no Countdown template");
+    const sun = new Date("2026-12-06T09:00");
+    const week = withWait(planFromTemplate(tpl, "de", sun), "week", sun);
+    expect(startKey(week, sun)).toBe("2026-12-06");
+    // From Wednesday: the same five nights, the first one Wednesday's, all still to come.
+    const wed = withWaitStart(week, "2026-12-09", sun);
+    expect([wed.since, wed.bigDay]).toEqual(["2026-12-09", "2026-12-14"]);
+    expect(startKey(wed, sun)).toBe("2026-12-09");
+    expect(nightsOf(wed, sun, {}).map((night) => night.state)).toEqual(Array(5).fill("later"));
+    expect(dayKey(nightsOf(wed, sun, {})[0].morning)).toBe("2026-12-10");
+    // Two weeks from Wednesday: ＋ counts from the start, not from today.
+    const two = withNightsLeft(wed, 14 - 5, sun);
+    expect([two.since, two.bigDay]).toEqual(["2026-12-09", "2026-12-23"]);
+    expect(nightsOf(two, sun, {}).length).toBe(14);
+    // A start gone by begins today; a big day before the start begins the waiting today.
+    expect(withWaitStart(two, "2026-12-01", sun).since).toBe("2026-12-06");
+    expect(withBigDay(two, "2026-12-08", sun).since).toBe("2026-12-06");
+    // A month: one month from today, or from its start; a waiting longer than a week is kept.
+    const month = withWait(week, "month", sun);
+    expect([month.since, month.bigDay]).toEqual(["2026-12-06", "2027-01-06"]);
+    expect(withWait(withWaitStart(week, "2027-01-31", sun), "month", sun).bigDay).toBe("2027-02-28");
+    expect(withWait(withWait(month, "week", sun), "month", sun).bigDay).toBe("2027-01-06");
+    expect(monthLater(new Date("2026-01-31T12:00")).getDate()).toBe(28);
+    // One made before its Zeitraum was chosen stays a week while it grows past seven nights.
+    const { wait: _w, ...older } = week;
+    expect(waitOf(withNightsLeft(older, 9, sun))).toBe("week");
+    // A waiting over begins anew with five nights.
+    const over = withWaitStart({ ...week, since: "2026-11-01", bigDay: "2026-11-05" }, "2026-12-09", sun);
+    expect([over.since, over.bigDay]).toEqual(["2026-12-09", "2026-12-14"]);
   });
 
   // User request, 4 December 2026: „Wie lange warten?“ waits hours within a day, nights of a week or days of a month.
