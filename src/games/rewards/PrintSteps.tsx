@@ -174,15 +174,15 @@ export function StepRow({
           const inner = (
             <>
               <span className="rw-stepper-dot" aria-hidden>
-                {state === "done" ? "✓" : i + 1}
+                {state === "done" ? <StepTick /> : i + 1}
               </span>
               <span className="rw-stepper-word">{t(STEP_WORDS[s])}</span>
             </>
           );
           return (
-            <li key={s} className={`rw-stepper-step rw-stepper-${state}`} aria-current={state === "now" ? "step" : undefined}>
+            <li key={s} className={`rw-stepper-step rw-stepper-${state}${open ? " rw-stepper-open" : ""}`} aria-current={state === "now" ? "step" : undefined}>
               {open ? (
-                <button type="button" title={name(s)} onClick={() => onStep(s)}>
+                <button type="button" title={`${t(GO_TO_STEP)}: ${name(s)}`} onClick={() => onStep(s)}>
                   {inner}
                 </button>
               ) : (
@@ -195,6 +195,18 @@ export function StepRow({
     </nav>
   );
 }
+
+/** The tick in a step done: drawn, so it sits in the middle of its green round (a typed ✓ sat off it). */
+function StepTick() {
+  return (
+    <svg viewBox="0 0 16 16">
+      <path d="M3.5 8.5 6.8 11.5 12.5 4.8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A step one can jump to says so under the mouse and to a screen reader, before the step's name. */
+const GO_TO_STEP: EnglishFirst = { en: "Go to", de: "Springen zu", zh: "跳到", hi: "यहाँ जाएँ", es: "Ir a", ar: "الانتقال إلى", ru: "Перейти к" };
 
 /** Where „print or on screen?“ leads: on to the print's steps, or the chart in use on the screen. */
 export type Output = "print" | "screen";

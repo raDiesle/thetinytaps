@@ -287,6 +287,10 @@ In a fresh worktree run `bun install` first.
   type, field and function has a short `/** … */`. Match that density.
 - Names are English (`ScenePlay`, `useGameSettings`); folder and route names of games
   are German where they are user-facing (`/bilder/`, `/aufzug/`).
+- Bun's bundler writes every `:is(…)` holding an element out three times, as `:-webkit-any(…)`, `:-moz-any(…)` and
+  `:is(…)`, and Chrome weighs `:-webkit-any()` as a class, not as its arguments: `.x > :is(button, span)` then beats a
+  later `.x .open > button`, and the later rule seems to do nothing (the Belohnungstafel's stepper, December 2026). Where
+  a later rule must override it, write the list out (`.x > button, .x > span`) instead of `:is()`. `:where()` is kept.
 - Container units (`cqw`, `cqh`) measure the nearest container *above* the element: on the container itself (its own
   padding, gap) they measure the next one up, often the whole window, so size only a container's children with them.
 - CSS is global and each game's CSS arrives only when the game is opened: prefix

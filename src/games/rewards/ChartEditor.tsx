@@ -762,6 +762,10 @@ export function ChartEditor({
   const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
   // Only what the chart has: without any option the band is left out.
   const hasOptions = (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!waits;
+  // In the wizard the kind and the Zeitraum were its own first steps, answered already: „Inhalt“ no longer offers them
+  // (user request, 6 December 2026) – the stepper's „Art“ and „Ansicht“ lead back to them. Under „Bearbeiten“ they stay.
+  const showKinds = !making && !!onKind;
+  const showSpans = !making && spans.length > 0;
   return (
     <div className="rw-chart-editor">
       {/*
@@ -772,173 +776,183 @@ export function ChartEditor({
         choices in a few low rows above the sheet shown as it prints.
       */}
       {stage === "edit" ? (
-        <section
-          className="rw-box rw-box-chart"
-          onClickCapture={() => setProof(false)}
-          aria-label={t({
-            en: "Kind of chart and time span",
-            de: "Art der Tafel und Zeitraum",
-            zh: "表的类型和时间范围",
-            hi: "चार्ट का प्रकार और समय-अवधि",
-            es: "Tipo de tabla y periodo",
-            ar: "نوع اللوحة والمدة",
-            ru: "Вид таблицы и период",
-          })}
-        >
-          {(making || onKind) && (
-            <div className="rw-chart-kinds" role="group" aria-label={t(KIND_OF_CHART)}>
-              {CHART_KINDS.map((choice) => (
-                <button
-                  key={choice.id}
-                  type="button"
-                  className="rw-chart-kind"
-                  aria-pressed={choice.id === kind}
-                  title={t(choice.label)}
-                  onClick={() => pickKind(choice.id)}
-                >
-                  <KindPic id={choice.id} />
-                  <span className="rw-chart-kind-name">{t(choice.label)}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          {(spans.length > 0 || hasOptions) && (
-            <div className="rw-box-body">
-              {spans.length > 0 && (
-                <div className="rw-spans" role="group" aria-label={t(SPAN)}>
-                  <span className="rw-band-label">{t(SPAN)}</span>
-                  {spans.map((span) => (
-                    <button
-                      key={span.id}
-                      type="button"
-                      className="rw-span"
-                      aria-pressed={span.id === spanOf(draft)}
-                      title={span.hint ? t(span.hint) : undefined}
-                      onClick={() => pickSpan(span)}
-                    >
-                      <SpanPic id={span.id} />
-                      <span className="rw-span-name">{t(span.label)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {hasOptions && (
-                <div className="rw-options">
-                  {waits && <WaitStart plan={waits} onChange={setPlan} />}
-                  {draft.type === "board" && draft.board.kind === "month" && (
-                    <>
-                      <span className="rw-opt-group">
-                        <span className="rw-opt-name">
-                          {t({ de: "Monat als", en: "Month as", zh: "月份显示为", hi: "महीना इस रूप में", es: "Mes como", ar: "الشهر على شكل", ru: "Месяц как" })}
+        (showKinds || showSpans || hasOptions) && (
+          <section
+            className="rw-box rw-box-chart"
+            onClickCapture={() => setProof(false)}
+            aria-label={t({
+              en: "Kind of chart and time span",
+              de: "Art der Tafel und Zeitraum",
+              zh: "表的类型和时间范围",
+              hi: "चार्ट का प्रकार और समय-अवधि",
+              es: "Tipo de tabla y periodo",
+              ar: "نوع اللوحة والمدة",
+              ru: "Вид таблицы и период",
+            })}
+          >
+            {showKinds && (
+              <div className="rw-chart-kinds" role="group" aria-label={t(KIND_OF_CHART)}>
+                {CHART_KINDS.map((choice) => (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    className="rw-chart-kind"
+                    aria-pressed={choice.id === kind}
+                    title={t(choice.label)}
+                    onClick={() => pickKind(choice.id)}
+                  >
+                    <KindPic id={choice.id} />
+                    <span className="rw-chart-kind-name">{t(choice.label)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {(showSpans || hasOptions) && (
+              <div className="rw-box-body">
+                {showSpans && (
+                  <div className="rw-spans" role="group" aria-label={t(SPAN)}>
+                    <span className="rw-band-label">{t(SPAN)}</span>
+                    {spans.map((span) => (
+                      <button
+                        key={span.id}
+                        type="button"
+                        className="rw-span"
+                        aria-pressed={span.id === spanOf(draft)}
+                        title={span.hint ? t(span.hint) : undefined}
+                        onClick={() => pickSpan(span)}
+                      >
+                        <SpanPic id={span.id} />
+                        <span className="rw-span-name">{t(span.label)}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {hasOptions && (
+                  <div className="rw-options">
+                    {waits && <WaitStart plan={waits} onChange={setPlan} />}
+                    {draft.type === "board" && draft.board.kind === "month" && (
+                      <>
+                        <span className="rw-opt-group">
+                          <span className="rw-opt-name">
+                            {t({
+                              de: "Monat als",
+                              en: "Month as",
+                              zh: "月份显示为",
+                              hi: "महीना इस रूप में",
+                              es: "Mes como",
+                              ar: "الشهر على شكل",
+                              ru: "Месяц как",
+                            })}
+                          </span>
+                          <Segments<MonthSpan>
+                            label={t({
+                              de: "Zeitraum des Monats",
+                              en: "Span of the month",
+                              zh: "月份的范围",
+                              hi: "महीने की अवधि",
+                              es: "Periodo del mes",
+                              ar: "مدة الشهر",
+                              ru: "Период месяца",
+                            })}
+                            selected={draft.board.span ?? "weeks"}
+                            items={[
+                              {
+                                id: "weeks",
+                                label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
+                                pic: <LookPic id="weeks" />,
+                              },
+                              {
+                                id: "month",
+                                label: t({
+                                  de: "Kalendermonat",
+                                  en: "Calendar month",
+                                  zh: "日历月",
+                                  hi: "कैलेंडर का महीना",
+                                  es: "Mes del calendario",
+                                  ar: "شهر تقويمي",
+                                  ru: "Календарный месяц",
+                                }),
+                                pic: <LookPic id="month" />,
+                              },
+                            ]}
+                            onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
+                          />
                         </span>
-                        <Segments<MonthSpan>
-                          label={t({
-                            de: "Zeitraum des Monats",
-                            en: "Span of the month",
-                            zh: "月份的范围",
-                            hi: "महीने की अवधि",
-                            es: "Periodo del mes",
-                            ar: "مدة الشهر",
-                            ru: "Период месяца",
-                          })}
-                          selected={draft.board.span ?? "weeks"}
-                          items={[
-                            {
-                              id: "weeks",
-                              label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
-                              pic: <LookPic id="weeks" />,
-                            },
-                            {
-                              id: "month",
-                              label: t({
-                                de: "Kalendermonat",
-                                en: "Calendar month",
-                                zh: "日历月",
-                                hi: "कैलेंडर का महीना",
-                                es: "Mes del calendario",
-                                ar: "شهر تقويمي",
-                                ru: "Календарный месяц",
-                              }),
-                              pic: <LookPic id="month" />,
-                            },
-                          ]}
-                          onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
-                        />
-                      </span>
+                        <span className="rw-opt-group">
+                          <span className="rw-opt-name">
+                            {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
+                          </span>
+                          <Segments<MonthLook>
+                            label={t({
+                              de: "Darstellung des Monats",
+                              en: "Display of the month",
+                              zh: "月份的显示方式",
+                              hi: "महीने की दिखावट",
+                              es: "Presentación del mes",
+                              ar: "عرض الشهر",
+                              ru: "Вид месяца",
+                            })}
+                            selected={draft.board.look ?? "calendar"}
+                            items={MONTH_LOOKS.map((id) => ({ id, label: t(MONTH_LOOK_NAMES[id]), pic: <LookPic id={id} /> }))}
+                            onPick={(look) => setBoard({ ...draft.board, look: look === "calendar" ? undefined : look })}
+                          />
+                        </span>
+                      </>
+                    )}
+                    {plan?.view === "week" && counts && (
                       <span className="rw-opt-group">
                         <span className="rw-opt-name">
                           {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
                         </span>
-                        <Segments<MonthLook>
+                        <Segments<WeekLook>
                           label={t({
-                            de: "Darstellung des Monats",
-                            en: "Display of the month",
-                            zh: "月份的显示方式",
-                            hi: "महीने की दिखावट",
-                            es: "Presentación del mes",
-                            ar: "عرض الشهر",
-                            ru: "Вид месяца",
+                            de: "Darstellung der Woche",
+                            en: "Display of the week",
+                            zh: "周的显示方式",
+                            hi: "हफ़्ते की दिखावट",
+                            es: "Presentación de la semana",
+                            ar: "عرض الأسبوع",
+                            ru: "Вид недели",
                           })}
-                          selected={draft.board.look ?? "calendar"}
-                          items={MONTH_LOOKS.map((id) => ({ id, label: t(MONTH_LOOK_NAMES[id]), pic: <LookPic id={id} /> }))}
-                          onPick={(look) => setBoard({ ...draft.board, look: look === "calendar" ? undefined : look })}
+                          selected={plan.weekLook ?? "compact"}
+                          items={[
+                            {
+                              id: "compact",
+                              label: t({
+                                de: "Eine Karte je Zeile",
+                                en: "One card per row",
+                                zh: "每行一张卡片",
+                                hi: "हर पंक्ति में एक कार्ड",
+                                es: "Una tarjeta por fila",
+                                ar: "بطاقة واحدة في كل صف",
+                                ru: "По одной карточке в строке",
+                              }),
+                              pic: <LookPic id="compact" />,
+                            },
+                            {
+                              id: "pictures",
+                              label: t({
+                                de: "Bild über jedem Kreis",
+                                en: "Picture above each circle",
+                                zh: "每个圆圈上方有图片",
+                                hi: "हर गोले के ऊपर तस्वीर",
+                                es: "Imagen sobre cada círculo",
+                                ar: "صورة فوق كل دائرة",
+                                ru: "Картинка над каждым кружком",
+                              }),
+                              pic: <LookPic id="pictures" />,
+                            },
+                          ]}
+                          onPick={(look) => setPlan({ ...plan, weekLook: look === "compact" ? undefined : look })}
                         />
                       </span>
-                    </>
-                  )}
-                  {plan?.view === "week" && counts && (
-                    <span className="rw-opt-group">
-                      <span className="rw-opt-name">
-                        {t({ de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" })}
-                      </span>
-                      <Segments<WeekLook>
-                        label={t({
-                          de: "Darstellung der Woche",
-                          en: "Display of the week",
-                          zh: "周的显示方式",
-                          hi: "हफ़्ते की दिखावट",
-                          es: "Presentación de la semana",
-                          ar: "عرض الأسبوع",
-                          ru: "Вид недели",
-                        })}
-                        selected={plan.weekLook ?? "compact"}
-                        items={[
-                          {
-                            id: "compact",
-                            label: t({
-                              de: "Eine Karte je Zeile",
-                              en: "One card per row",
-                              zh: "每行一张卡片",
-                              hi: "हर पंक्ति में एक कार्ड",
-                              es: "Una tarjeta por fila",
-                              ar: "بطاقة واحدة في كل صف",
-                              ru: "По одной карточке в строке",
-                            }),
-                            pic: <LookPic id="compact" />,
-                          },
-                          {
-                            id: "pictures",
-                            label: t({
-                              de: "Bild über jedem Kreis",
-                              en: "Picture above each circle",
-                              zh: "每个圆圈上方有图片",
-                              hi: "हर गोले के ऊपर तस्वीर",
-                              es: "Imagen sobre cada círculo",
-                              ar: "صورة فوق كل دائرة",
-                              ru: "Картинка над каждым кружком",
-                            }),
-                            pic: <LookPic id="pictures" />,
-                          },
-                        ]}
-                        onPick={(look) => setPlan({ ...plan, weekLook: look === "compact" ? undefined : look })}
-                      />
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )
       ) : (
         <section className="rw-box rw-box-style" aria-label={t(STYLE)}>
           <div className="rw-style-row">
