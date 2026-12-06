@@ -170,8 +170,11 @@ kinds and no Zeitraum in its box (`showKinds`, `showSpans` in `ChartEditor`, fal
 other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
 „Bearbeiten“ both stay in the chart's box. **The first question always shows its preview below the cards** (`KindPreview`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“): the chart of the kind picked –
-at first the draft's own (`kindOf`) –, drawn as the print view (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side) under a
-small „Vorschau: …“; a tap on a card only picks it (framed, its name highlighted) and the preview follows, brought into
+at first the draft's own (`kindOf`) –, drawn as the print view (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A
+preview is the sheet alone** (user feedback, 6 December 2026: „so viel weißer Rand … es soll die Druckvorschau sein und
+Platz möglichst genutzt werden“): no caption over it („Vorschau: …“ went), no white paper or padding round it and no
+fixed cap on its width – the page's whole width, only so tall that it is seen whole on the screen (`.rw-wiz-preview-sheet`,
+the magnifier's `ChoicePreview` alike; `rewards.test.ts`); a tap on a card only picks it (framed, its name highlighted) and the preview follows, brought into
 sight where it lies below the screen, and **„Weiter“ goes on** – no magnifier there, and never a tap on a kind that
 leaves the step by itself. On „Welche Ansicht?“ a tap on a card picks it and goes on, and every card carries a
 magnifier in its top corner (`.rw-wiz-peek`, `.rw-wiz-peekable`), whose tap shows that chart (`ChoicePreview`) with

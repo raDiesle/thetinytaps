@@ -211,8 +211,8 @@ function ProofSheet({ draft }: { draft: Draft }) {
 }
 
 /**
- * The first question's preview, always there below the kinds' cards: the chart of the kind picked, as it prints, under a
- * small „Vorschau: …“. A tap on another card brings it into sight where it lies below the screen (a phone on its side).
+ * The first question's preview, always there below the kinds' cards: the chart of the kind picked, as it prints, with
+ * no caption and no paper round it (its name is only read out). A tap on another card brings it into sight where it lies below the screen (a phone on its side).
  */
 function KindPreview({ title, draft }: { title: string; draft: Draft }) {
   const t = useT();
@@ -226,9 +226,6 @@ function KindPreview({ title, draft }: { title: string; draft: Draft }) {
   }, [title]);
   return (
     <section ref={box} className="rw-wiz-preview rw-wiz-kind-preview" aria-label={`${t(PREVIEW)}: ${title}`}>
-      <p className="rw-wiz-preview-title">
-        {t(PREVIEW)}: <strong>{title}</strong>
-      </p>
       <ProofSheet draft={draft} />
     </section>
   );

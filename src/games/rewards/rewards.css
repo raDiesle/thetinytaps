@@ -588,7 +588,9 @@
   }
 }
 
-/* The preview: the chart's print on a page on its side, as big as the window allows, „Diese nehmen“ under it. */
+/* The preview: the chart's print as big as the window allows, „Diese nehmen“ under it. The sheet itself is the print:
+   no white paper round it, which only took room from it (user feedback, 6 December 2026: „so viel weißer Rand … es soll
+   die Druckvorschau sein und Platz möglichst genutzt werden“). */
 .rw-wiz-preview {
   display: flex;
   flex-direction: column;
@@ -600,26 +602,16 @@
   display: flex;
   width: min(100%, calc((100dvh - 140px) * 297 / 210));
   aspect-ratio: 297 / 210;
-  padding: 3%;
-  box-sizing: border-box;
-  background: #fff;
-  box-shadow: 0 1mm 5mm #2a1e5c40;
 }
 
 .rw-wiz-preview-row {
   justify-content: center;
 }
 
-/* The first question's preview, always below the kinds' cards (user request, 6 December 2026): the page's width, no
-   taller than the screen leaves, its name small above it. */
+/* The first question's preview, always below the kinds' cards (user request, 6 December 2026): the page's whole width,
+   no wider than lets it be seen whole on the screen, with no caption over it (same feedback: „Vorschau: …“ went). */
 .rw-wiz-kind-preview .rw-wiz-preview-sheet {
-  width: min(100%, 900px, calc((100dvh - 120px) * 297 / 210));
-}
-
-.rw-wiz-preview-title {
-  margin: 0;
-  font-size: 0.95rem;
-  opacity: 0.8;
+  width: min(100%, calc((100dvh - 16px) * 297 / 210));
 }
 
 /* „Empfohlen“ on the choice that suits most homes: a small green label on the card's top right edge. */

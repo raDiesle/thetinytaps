@@ -1131,6 +1131,18 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).toMatch(/\.rw-step-nav \{[^}]*border-radius: 999px;/);
   });
+
+  // User feedback, 6 December 2026: „entferne den Text „Vorschau: …““, „so viel weißer Rand … es soll die Druckvorschau
+  // sein und Platz möglichst genutzt werden“.
+  test("a preview is the sheet alone: no caption over it, no white paper round it, no fixed cap on its width", () => {
+    expect(wizard).not.toContain("rw-wiz-preview-title");
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    const rules = [...css.matchAll(/\.rw-wiz-[a-z-]*preview[^{]*\{([^}]*)\}/g)].map((rule) => rule[1]);
+    expect(rules.length).toBeGreaterThan(0);
+    for (const body of rules) {
+      expect(body).not.toMatch(/padding|background|min\(100%, \d+px/);
+    }
+  });
 });
 
 describe("the wizard's end, the views and the sky (user feedback, 5 December 2026)", () => {
