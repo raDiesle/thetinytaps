@@ -1801,6 +1801,20 @@
   font-weight: 400;
 }
 
+/* A week's night names its weekday for the grown-up (user request, 6 December 2026), small on the card's top. */
+.pl-night-day {
+  flex: none;
+  font-size: 9cqmin;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--rw-ink);
+}
+
+.pl-night-day.rw-weekend {
+  color: color-mix(in srgb, var(--rw-ink) 70%, #e8590c);
+}
+
 /* Nights already slept stay as they are, their star tells them – never paled, the child counts the stars. */
 .pl-card.pl-night.done {
   opacity: 1;
@@ -1897,6 +1911,51 @@
   align-self: stretch;
 }
 
+/* Half a year at most: a calendar per month, side by side and in rows (user request, 6 December 2026). */
+.pl-cd-month.many {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 2cqmin;
+}
+
+.pl-cd-block {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1cqmin;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pl-cd-month.many .pl-cd-month-name {
+  font-size: 3.2cqmin;
+}
+
+.pl-cd-month.many .pl-cd-cal-head {
+  font-size: 2.2cqmin;
+}
+
+/* A day of the next month in a month's calendar: an empty place, the day stands in its own month. */
+.pl-cd-day.pl-cd-other {
+  border: none;
+  background: none;
+}
+
+/* The 1st of a new month inside one calendar names its month, small, beside the number. */
+.pl-cd-month-start {
+  margin-inline-start: 0.3em;
+  font-size: 0.6em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* Today on the screen: a little ring round its number, for the grown-up. */
+.pl-cd-day.today .pl-cd-num {
+  outline: max(1px, 0.3cqmin) solid currentColor;
+  outline-offset: 0.15em;
+  border-radius: 0.3em;
+}
+
 .pl-cd-month-name {
   font-weight: 800;
   font-size: 4.2cqmin;
@@ -1956,6 +2015,18 @@
   margin: 5cqh 0 0 6cqw;
   font-size: min(24cqh, 20cqw);
   line-height: 1;
+}
+
+/* A flat day (several months side by side): its number bigger in the corner, beside the ring rather than over it. */
+@container (min-aspect-ratio: 3 / 2) {
+  .pl-cd-num {
+    position: absolute;
+    top: 50%;
+    left: 4cqw;
+    translate: 0 -50%;
+    margin: 0;
+    font-size: min(70cqh, 24cqw);
+  }
 }
 
 .pl-cd-day .pl-stars {

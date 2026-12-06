@@ -56,6 +56,7 @@ import {
   stepLimit,
   stepsOn,
   waitMost,
+  WEEK_NIGHTS,
   waitOf,
 } from "./plan";
 import { groundClass, SheetGround } from "./SheetGround";
@@ -1621,6 +1622,7 @@ function NightCard({
   fresh,
   tappable,
   addAfter = false,
+  dayName,
 }: {
   night: Night;
   look: NightLook;
@@ -1633,6 +1635,8 @@ function NightCard({
   tappable: boolean;
   /** While it is made, on the last night: the ＋ on its right edge that adds a night after it. */
   addAfter?: boolean;
+  /** On a week: the name of the night's weekday for the grown-up („Mi“ for Wednesday's night), and whether it is a weekend's. */
+  dayName?: { name: string; weekend: boolean };
 }) {
   const t = useT();
   // A Countdown in hours shows a clock per hour, one look for all: no picture of the nights to choose.
@@ -1706,6 +1710,7 @@ function NightCard({
             )}
           </>
         )}
+        {dayName && <span className={`pl-night-day${dayName.weekend ? " rw-weekend" : ""}`}>{dayName.name}</span>}
         <span className="pl-emoji" aria-hidden>
           {hour === undefined ? <NightPic look={look} lines={grey} /> : <HourPic hour={hour} lines={grey} />}
         </span>
@@ -1714,6 +1719,12 @@ function NightCard({
     </span>
   );
 }
+
+/** A night's weekday: the day whose evening it begins, the one before its morning. */
+const nightDay = (names: string[], night: Night): { name: string; weekend: boolean } => {
+  const evening = weekday(daysLater(night.morning, -1));
+  return { name: names[evening], weekend: isWeekend(evening) };
+};
 
 /** The ＋ after the nights while a Countdown is made. */
 const ONE_MORE_NIGHT: Localized = {
@@ -1738,6 +1749,7 @@ const ONE_MORE_NIGHT: Localized = {
  */
 function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps & { aspect: number }) {
   const t = useT();
+  const dayNames = t(dayNamesIn(plan.dayNames));
   const label = useStepLabel();
   const figure = useFigure();
   const step = bigDayStep(plan);
@@ -1755,14 +1767,32 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
   const tappable = !look.print && !edit;
   const adds = edit && moons < waitMost(span);
   if (span === "month" && step && !come)
-    return <MonthNights plan={plan} nights={shown} day={day} step={step} look={look} edit={edit} fresh={fresh} tappable={tappable} first={first} adds={adds} />;
+    return (
+      <MonthNights
+        plan={plan}
+        nights={shown}
+        day={day}
+        step={step}
+        look={look}
+        edit={edit}
+        fresh={fresh}
+        tappable={tappable}
+        first={first}
+        adds={adds}
+        aspect={aspect}
+      />
+    );
+  // A week names each night's weekday for the grown-up (user request, 6 December 2026), unless „Ohne“ was chosen.
+  const names = span === "week" && !plan.noDayNames ? dayNames : undefined;
   // No empty place kept for the ＋ (user feedback, November 2026): it sits on the last night's edge, alone only with no night.
   const cells = Math.max(shown.length, adds ? 1 : 0);
   // Upright, the picture goes under the nights; wide, beside them – the nights get the room the picture leaves (the
   // sheet's body is wider than the sheet with its heading, and the picture and the arrow take about its height). A
   // night is a card taller than wide (`STAR_CARD`), so the rows are planned in its widths.
   const tall = aspect < 1.25;
-  const { cols, rows } = planLayout(cells, (tall ? aspect / 0.55 : Math.max(0.4, aspect * 1.2 - 0.85)) / STAR_CARD);
+  const fit = planLayout(cells, (tall ? aspect / 0.55 : Math.max(0.4, aspect * 1.2 - 0.85)) / STAR_CARD);
+  // More than a week: a row is a week, so „two weeks from Wednesday“ reads as two rows from Wednesday to Tuesday.
+  const { cols, rows } = span === "week" && !tall && cells > WEEK_NIGHTS ? { cols: WEEK_NIGHTS, rows: Math.ceil(cells / WEEK_NIGHTS) } : fit;
   const sleeps = t(span === "hours" ? HOURS_LEFT : SLEEPS_LEFT)(moons);
   const more = span === "hours" ? t(ONE_MORE_HOUR) : t(ONE_MORE_NIGHT);
   return (
@@ -1788,6 +1818,7 @@ function Countdown({ plan, day, ticks, look, edit, fresh, aspect }: StepsProps &
                 fresh={night.key === fresh}
                 tappable={tappable}
                 addAfter={adds && i === shown.length - 1}
+                dayName={names && nightDay(names, night)}
               />
             ))}
             {adds && shown.length === 0 && (
@@ -1856,11 +1887,17 @@ const ONE_MORE_DAY: EnglishFirst = {
   ru: "Ещё один день",
 };
 
+/** The most weeks one calendar holds before a waiting over months is set out as a calendar per month. */
+const ONE_CALENDAR_WEEKS = 6;
+
 /**
- * A Countdown in a month (user request, 4 December 2026: „ist Weihnachten am 24.“): a calendar of the weeks up to the
- * big day, Monday first, each day its number for the grown-up and – from the first morning of the waiting – a star
- * field the child fills that morning, as the nights' cards do; the big day's own field is golden and holds its picture.
- * The days before the waiting stay plain, and nothing comes after the big day but, while it is made, its ＋.
+ * A Countdown in a month (user request, 4 December 2026: „ist Weihnachten am 24.“): a calendar of the weeks from its
+ * start to the big day, Monday first, every day with its number for the grown-up and – from the first morning of the
+ * waiting – a star field the child fills that morning, as the nights' cards do; the big day's own field is golden and
+ * holds its picture. The days round the waiting stay plain. Up to `ONE_CALENDAR_WEEKS` weeks it is one calendar, the
+ * 1st of a new month naming it; a longer waiting (user request, 6 December 2026: „für mehrere Monate ausgelegt“) is a
+ * calendar per month side by side, each week in the month that holds its Thursday, all of them with cells of one size.
+ * While it is made a ＋ follows the big day.
  */
 function MonthNights({
   plan,
@@ -1873,6 +1910,7 @@ function MonthNights({
   tappable,
   first,
   adds,
+  aspect,
 }: {
   plan: Plan;
   nights: Night[];
@@ -1884,79 +1922,113 @@ function MonthNights({
   tappable: boolean;
   first: number;
   adds: boolean;
+  aspect: number;
 }) {
   const t = useT();
   const label = useStepLabel();
   const { speechLang } = useAppLanguage();
   const names = t(dayNamesIn(plan.dayNames));
   const big = nights.at(-1)?.morning ?? daysLater(day, 0);
-  const start = nights[0]?.morning ?? big;
+  // From the evening of the first night: the calendar starts with the day the waiting begins (by default today).
+  const start = nights[0] ? daysLater(nights[0].morning, -1) : big;
   const monday = daysLater(start, -weekday(start));
   const last = adds ? daysLater(big, 1) : big;
-  const count = (Math.floor((last.getTime() - monday.getTime()) / 86_400_000 / 7) + 1) * 7;
-  const days = Array.from({ length: count }, (_, i) => daysLater(monday, i));
+  const weeks = Math.floor(nightsUntil(monday, last) / 7) + 1;
+  const mondays = Array.from({ length: weeks }, (_, i) => daysLater(monday, i * 7));
   const byDay = new Map(nights.map((night, i) => [dayKey(night.morning), { night, i }]));
   const month = new Intl.DateTimeFormat(speechLang, { month: "long" });
-  const months = [...new Set([start, big].map((d) => month.format(d)))].join(" – ");
+  const short = new Intl.DateTimeFormat(speechLang, { month: "short" });
   const sleeps = t(SLEEPS_LEFT)(nights.filter((night) => night.state === "later").length);
   const grey = look.print && !look.color;
-  return (
-    <div className="pl-cd-month" role="group" aria-label={sleeps} title={look.print || edit ? undefined : sleeps}>
-      <div className="pl-cd-month-name">{months}</div>
-      <div className="pl-cd-cal" style={{ gridTemplateRows: `auto repeat(${count / 7}, minmax(0, 1fr))` }}>
-        {names.map((name) => (
-          <span key={name} className="pl-cd-cal-head">
-            {name}
+  const today = dayKey(new Date());
+  // One calendar, or one per month: a week belongs to the month of its Thursday.
+  const groups: Date[][] = [];
+  for (const mon of mondays) {
+    const thursday = daysLater(mon, 3).getMonth();
+    const group = groups.at(-1);
+    if (weeks > ONE_CALENDAR_WEEKS && group && daysLater(group[0], 3).getMonth() === thursday) group.push(mon);
+    else if (weeks > ONE_CALENDAR_WEEKS || !group) groups.push([mon]);
+    else group.push(mon);
+  }
+  const rows = Math.max(...groups.map((group) => group.length));
+  // A calendar is about as wide as tall where its weeks are few, flatter with more.
+  const { cols } = planLayout(groups.length, aspect / (7 / (rows + 0.6)));
+  const span = [...new Set([start, big].map((d) => month.format(d)))].join(" – ");
+  const cell = (d: Date, inMonth: boolean) => {
+    const key = dayKey(d);
+    const isBig = key === dayKey(big);
+    if (adds && key === dayKey(daysLater(big, 1)))
+      return (
+        <span key={key} className="pl-cd-day pl-add" data-edit="add-night" role="button" tabIndex={0} aria-label={t(ONE_MORE_DAY)} title={t(ONE_MORE_DAY)}>
+          <PlusSign />
+        </span>
+      );
+    // Another month's day in a calendar of its own month stays empty: it is in that month's calendar.
+    if (!inMonth) return <span key={key} className="pl-cd-day pl-cd-other" aria-hidden />;
+    const found = byDay.get(key);
+    const night = found?.night;
+    const inside = night || isBig;
+    // In one calendar spanning months, a month's 1st names its month for the grown-up.
+    const newMonth = groups.length === 1 && d.getDate() === 1 && d > monday;
+    return (
+      <span
+        key={key}
+        className={`pl-cd-day${inside ? " in" : ""}${isBig ? " pl-cd-big" : ""}${weekday(d) > 4 ? " rw-weekend" : ""}${!look.print && key === today ? " today" : ""}${night ? ` pl-night ${night.state}` : ""}${night && night.key === fresh ? " fresh" : ""}`}
+        data-night={tappable && night ? night.state : undefined}
+        data-key={tappable && night ? night.key : undefined}
+        data-tap={tappable && night ? tapState({ goal: night.state === "now", done: night.state === "done" }) : undefined}
+        {...(isBig && tappable && !night ? { "data-big-day": "" } : {})}
+        {...(isBig && edit ? BIG_DAY_EDIT : {})}
+        title={look.print ? undefined : isBig ? (edit ? t(BIG_DAY) : label(step)) : undefined}
+      >
+        <span className="pl-cd-num">
+          {d.getDate()}
+          {newMonth && <span className="pl-cd-month-start">{short.format(d)}</span>}
+        </span>
+        {found && found.i === first && (
+          <span className="pl-night-hand" aria-hidden>
+            👇
           </span>
-        ))}
-        {days.map((d, i) => {
-          const key = dayKey(d);
-          const isBig = key === dayKey(big);
-          const found = byDay.get(key);
-          const night = found?.night;
-          if (adds && i > 0 && dayKey(daysLater(d, -1)) === dayKey(big))
-            return (
-              <span
-                key={key}
-                className="pl-cd-day pl-add"
-                data-edit="add-night"
-                role="button"
-                tabIndex={0}
-                aria-label={t(ONE_MORE_DAY)}
-                title={t(ONE_MORE_DAY)}
-              >
-                <PlusSign />
-              </span>
-            );
-          const inside = night || isBig;
-          return (
-            <span
-              key={key}
-              className={`pl-cd-day${inside ? " in" : ""}${isBig ? " pl-cd-big" : ""}${weekday(d) > 4 ? " rw-weekend" : ""}${night ? ` pl-night ${night.state}` : ""}${night && night.key === fresh ? " fresh" : ""}`}
-              data-night={tappable && night ? night.state : undefined}
-              data-key={tappable && night ? night.key : undefined}
-              data-tap={tappable && night ? tapState({ goal: night.state === "now", done: night.state === "done" }) : undefined}
-              {...(isBig && tappable && !night ? { "data-big-day": "" } : {})}
-              {...(isBig && edit ? BIG_DAY_EDIT : {})}
-              title={look.print ? undefined : isBig ? (edit ? t(BIG_DAY) : label(step)) : undefined}
-            >
-              <span className="pl-cd-num">{d.getDate()}</span>
-              {found && found.i === first && (
-                <span className="pl-night-hand" aria-hidden>
-                  👇
+        )}
+        {isBig && (
+          <span className="pl-cd-big-pic" aria-hidden>
+            <ItemPic item={step} lines={grey} />
+          </span>
+        )}
+        {isBig && edit && <SheetAction act="configure" ask={t(BIG_DAY)} data={{ "data-edit": "big-day" }} />}
+        {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />}
+      </span>
+    );
+  };
+  return (
+    <div
+      className={`pl-cd-month${groups.length > 1 ? " many" : ""}`}
+      style={groups.length > 1 ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}
+      role="group"
+      aria-label={sleeps}
+      title={look.print || edit ? undefined : sleeps}
+    >
+      {groups.map((group) => {
+        const own = daysLater(group[0], 3).getMonth();
+        return (
+          <div key={dayKey(group[0])} className="pl-cd-block">
+            <div className="pl-cd-month-name">{groups.length === 1 ? span : month.format(daysLater(group[0], 3))}</div>
+            <div className="pl-cd-cal" style={{ gridTemplateRows: `auto repeat(${rows}, minmax(0, 1fr))` }}>
+              {names.map((name) => (
+                <span key={name} className="pl-cd-cal-head">
+                  {name}
                 </span>
+              ))}
+              {group.flatMap((mon) =>
+                Array.from({ length: 7 }, (_, i) => {
+                  const d = daysLater(mon, i);
+                  return cell(d, groups.length === 1 || d.getMonth() === own || (adds && dayKey(d) === dayKey(daysLater(big, 1))));
+                }),
               )}
-              {isBig && (
-                <span className="pl-cd-big-pic" aria-hidden>
-                  <ItemPic item={step} lines={grey} />
-                </span>
-              )}
-              {isBig && edit && <SheetAction act="configure" ask={t(BIG_DAY)} data={{ "data-edit": "big-day" }} />}
-              {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />}
-            </span>
-          );
-        })}
-      </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
