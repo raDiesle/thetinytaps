@@ -764,14 +764,14 @@ export function ChartEditor({
   const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
   // Only what the chart has: without any option the band is left out.
   const hasOptions = (draft.type === "board" && draft.board.kind === "month") || (plan?.view === "week" && counts) || !!waits;
-  // In the wizard the kind and the Zeitraum were its own first steps, answered already: „Inhalt“ no longer offers them
+  // In the wizard the kind and the Zeitraum were its own first steps, answered already: the step „Bearbeiten“ no longer offers them
   // (user request, 6 December 2026) – the stepper's „Art“ and „Ansicht“ lead back to them. Under „Bearbeiten“ they stay.
   const showKinds = !making && !!onKind;
   const showSpans = !making && spans.length > 0;
   return (
     <div className="rw-chart-editor">
       {/*
-        The step „Inhalt“: the five kinds as big tabs on top of one box that holds what belongs to them – the Zeitraum and,
+        The step „Bearbeiten“: the five kinds as big tabs on top of one box that holds what belongs to them – the Zeitraum and,
         right under it, the other options of that chart (user request, 1 December 2026; the Tageszeiten are changed on the
         sheet since 6 December 2026, never here). „Stil“ is a
         step of its own (user request, 6 December 2026: beside this box it made the editor tall and looked odd), its

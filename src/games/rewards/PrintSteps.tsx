@@ -84,7 +84,7 @@ export const WIZARD_QUESTIONS: Record<"kind" | "span", EnglishFirst> = {
 export const STEP_WORDS: Record<WizardStep, EnglishFirst> = {
   kind: { en: "Type", de: "Art", zh: "类型", hi: "प्रकार", es: "Tipo", ar: "النوع", ru: "Тип" },
   span: { en: "View", de: "Ansicht", zh: "视图", hi: "रूप", es: "Vista", ar: "العرض", ru: "Вид" },
-  edit: { en: "Content", de: "Inhalt", zh: "内容", hi: "सामग्री", es: "Contenido", ar: "المحتوى", ru: "Содержание" },
+  edit: { en: "Edit", de: "Bearbeiten", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Правка" },
   style: { en: "Style", de: "Stil", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" },
   output: { en: "Use", de: "Nutzung", zh: "用途", hi: "उपयोग", es: "Uso", ar: "الاستخدام", ru: "Режим" },
   way: { en: "Cards", de: "Karten", zh: "卡片", hi: "कार्ड", es: "Tarjetas", ar: "البطاقات", ru: "Карточки" },
@@ -134,6 +134,11 @@ const PICKED: ReadonlySet<WizardStep> = new Set(["output"]);
  * while the chart can't be made yet. „Zurück“ and „Weiter“ are one control (`.rw-step-nav`, user request, 6 December
  * 2026: „verbinde den Zurück- und Weiter-Knopf, damit er cool aussieht und zum Wizard zugehörig ist“): a capsule in the
  * stepper's ink, its halves parted by a line, „Weiter“ yellow like the step one is on – never two loose buttons.
+ * **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die Linie nicht
+ * zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the capsule's box always keeps the room of both halves
+ * (`.rw-step-nav-room`, unseen), the steps are columns of one width with the round always on the same line, and one
+ * unbroken track runs from round to round behind them, green up to the step shown – which is the biggest round, yellow
+ * with a halo, its word bold under it.
  */
 export function StepRow({
   steps,
@@ -155,34 +160,51 @@ export function StepRow({
   const before = steps[at - 1];
   const after = PICKED.has(step) ? undefined : steps[at + 1];
   const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
+  const backLabel = (
+    <>
+      <span className="rw-step-arrow" aria-hidden>
+        ←
+      </span>{" "}
+      {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
+    </>
+  );
+  const nextLabel = (
+    <>
+      {t(NEXT)}{" "}
+      <span className="rw-step-arrow" aria-hidden>
+        →
+      </span>
+    </>
+  );
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
-      {(before || after) && (
-        <div className="rw-step-nav">
-          {before && (
-            <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
-              <span className="rw-step-arrow" aria-hidden>
-                ←
-              </span>{" "}
-              {t({ en: "Back", de: "Zurück", zh: "返回", hi: "वापस", es: "Atrás", ar: "رجوع", ru: "Назад" })}
-            </button>
-          )}
-          {after && (
-            <button
-              type="button"
-              className="rw-step-next"
-              title={nextHint ? `${name(after)} – ${nextHint}` : name(after)}
-              disabled={disabled}
-              onClick={() => onStep(after)}
-            >
-              {t(NEXT)}{" "}
-              <span className="rw-step-arrow" aria-hidden>
-                →
-              </span>
-            </button>
-          )}
+      <div className="rw-step-navbox">
+        {(before || after) && (
+          <div className="rw-step-nav">
+            {before && (
+              <button type="button" className="rw-step-back" title={name(before)} onClick={() => onStep(before)}>
+                {backLabel}
+              </button>
+            )}
+            {after && (
+              <button
+                type="button"
+                className="rw-step-next"
+                title={nextHint ? `${name(after)} – ${nextHint}` : name(after)}
+                disabled={disabled}
+                onClick={() => onStep(after)}
+              >
+                {nextLabel}
+              </button>
+            )}
+          </div>
+        )}
+        {/* Both halves unseen, so the box keeps the whole capsule's width on every step and the stepper never moves. */}
+        <div className="rw-step-nav rw-step-nav-room" aria-hidden inert>
+          <span className="rw-step-back">{backLabel}</span>
+          <span className="rw-step-next">{nextLabel}</span>
         </div>
-      )}
+      </div>
       <ol className="rw-stepper">
         {steps.map((s, i) => {
           const state = i < at ? "done" : i === at ? "now" : "later";

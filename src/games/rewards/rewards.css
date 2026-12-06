@@ -181,7 +181,7 @@
 .rw-step-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
   gap: 8px;
   width: 100%;
@@ -212,7 +212,8 @@
   box-shadow: 0 3px 0 var(--ink);
 }
 
-.rw-step-nav > button {
+.rw-step-nav > button,
+.rw-step-nav-room > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -226,7 +227,8 @@
   white-space: nowrap;
 }
 
-.rw-step-nav > button + button {
+.rw-step-nav > button + button,
+.rw-step-nav-room > span + span {
   border-inline-start: 2px solid var(--ink);
 }
 
@@ -255,6 +257,22 @@
   cursor: default;
 }
 
+/* The capsule's box keeps the room of both halves (`.rw-step-nav-room`, unseen) on every step, „Weiter“ at its end, so
+   neither it nor the stepper beside it moves when „Zurück“ comes or goes. */
+.rw-step-navbox {
+  display: grid;
+  flex: none;
+}
+
+.rw-step-navbox > .rw-step-nav {
+  grid-area: 1 / 1;
+  justify-self: end;
+}
+
+.rw-step-nav-room {
+  visibility: hidden;
+}
+
 /* The arrows in a round of their own, as the stepper's numbers are, pointing the way the steps run. */
 .rw-step-arrow {
   display: inline-grid;
@@ -273,11 +291,23 @@
   transform: scaleX(-1);
 }
 
-/* The steps in one line beside the buttons, joined by a thin line; on a narrow screen a line of their own. */
+/*
+ * The stepper (user feedback, 6 December 2026: „dass die Position wandert je nachdem welcher Schritt aktiv ist und dass
+ * die Linie nicht zusammenhängend mit jedem Schritt ist, ist komisch … aktueller Schritt nicht deutlich genug“): one
+ * column of the same width per step, whichever is shown, each round centred on the same line (`--rw-step-ring`, the
+ * biggest round's room) with its word under it, and one unbroken track from round to round behind them – green as far
+ * as the way is walked, pale beyond. A step done is a green round with a white tick, the step shown the biggest round,
+ * yellow with a halo and its word bold, those to come white with a pale edge. Never a pill round a step, a word beside
+ * its round or a line broken between the steps: they made the steps wander and the line fall apart.
+ */
 .rw-stepper {
-  display: flex;
+  --rw-step-done: #2e9d5b;
+  --rw-step-track: color-mix(in srgb, var(--ink) 18%, transparent);
+  --rw-step-ring: 40px;
+  display: grid;
   flex: 1 1 520px;
-  align-items: center;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -285,84 +315,57 @@
 }
 
 .rw-stepper-step {
+  position: relative;
   display: flex;
-  flex: 1 1 auto;
-  align-items: center;
+  justify-content: center;
   min-width: 0;
+  container: rw-step / inline-size;
 }
 
-/* The line to the step before: green where it is walked already, dashed where it is still to come. */
-.rw-stepper-step + .rw-stepper-step::before {
+/* The track: from this round's middle to the next one's, behind both, so the line runs on unbroken. */
+.rw-stepper-step:not(:last-child)::after {
   content: "";
-  flex: 1 1 8px;
-  min-width: 6px;
-  margin-inline: 4px;
-  border-top: 3px solid var(--rw-step-done);
+  position: absolute;
+  top: calc(var(--rw-step-ring) / 2 - 2px);
+  inset-inline-start: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--rw-step-track);
 }
 
-.rw-stepper-step.rw-stepper-later::before {
-  border-top: 2px dashed var(--ink);
-  opacity: 0.4;
-}
-
-/*
- * The stepper's colours (user request, 6 December 2026: „fertiger Schritt und aktueller Schritt noch deutlicher, grün
- * mit Häkchen“): a step done is a green round with a white tick, the step shown a yellow pill with a ring, those to come
- * pale and dashed.
- */
-.rw-stepper {
-  --rw-step-done: #2e9d5b;
+.rw-stepper-done:not(:last-child)::after {
+  background: var(--rw-step-done);
 }
 
 .rw-step-row .rw-stepper-step > button,
 .rw-step-row .rw-stepper-step > span {
-  display: inline-flex;
-  flex: none;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  min-width: 0;
   min-height: 0;
-  padding: 3px 10px 3px 3px;
-  border: 2px solid transparent;
-  border-radius: 999px;
+  margin: 0;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 8px;
   background: none;
   box-shadow: none;
   font-weight: 700;
-  font-size: 1rem;
   white-space: nowrap;
 }
 
-/* A step one can jump to looks like the paper buttons beside it – an edge, a lift and a pointer – so it is plainly a
-   tap (same request: „visuell klar, dass ich … direkt klicken kann“); a mouse over it lifts it further. */
-.rw-step-row .rw-stepper-open > button {
-  border-color: var(--rw-step-done);
-  background: color-mix(in srgb, var(--rw-step-done) 12%, var(--paper, #fff));
-  box-shadow: 0 2px 0 var(--rw-step-done);
-  cursor: pointer;
-}
-
-.rw-step-row .rw-stepper-open > button:hover {
-  background: color-mix(in srgb, var(--rw-step-done) 24%, var(--paper, #fff));
-  box-shadow: 0 3px 0 var(--rw-step-done);
-  transform: translateY(-1px);
-}
-
-.rw-step-row .rw-stepper-open > button:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.rw-step-row .rw-stepper-open .rw-stepper-word {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
 .rw-stepper-dot {
+  --dot: 30px;
   display: grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  box-sizing: border-box;
+  width: var(--dot);
+  height: var(--dot);
+  margin-block: calc((var(--rw-step-ring) - var(--dot)) / 2);
   border: 2px solid var(--ink);
   border-radius: 50%;
   background: #fff;
@@ -376,6 +379,11 @@
   height: 18px;
 }
 
+.rw-stepper-word {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
 .rw-stepper-done .rw-stepper-dot {
   border-color: var(--rw-step-done);
   background: var(--rw-step-done);
@@ -386,58 +394,110 @@
   color: color-mix(in srgb, var(--rw-step-done) 70%, var(--ink));
 }
 
-/* The step shown: a yellow pill with the ink's edge round its round and its word. */
-.rw-step-row .rw-stepper-now > span {
-  border-color: var(--ink);
-  background: var(--sunshine);
-  box-shadow: 0 2px 0 var(--ink);
-}
-
+/* The step shown: the biggest round, yellow in a halo, its word bold and dark. */
 .rw-stepper-now .rw-stepper-dot {
-  width: 30px;
-  height: 30px;
-  background: #fff;
+  --dot: var(--rw-step-ring);
   border-width: 3px;
+  background: var(--sunshine);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--sunshine) 45%, transparent);
+  font-size: 1.05rem;
 }
 
 .rw-stepper-now .rw-stepper-word {
+  color: var(--ink);
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
-.rw-stepper-later {
-  opacity: 0.55;
-}
-
 .rw-stepper-later .rw-stepper-dot {
-  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
-/* Under „Bearbeiten“ a step still to come can be jumped to too: a button in the ink's colour, never green, which says
-   „done“. */
-.rw-stepper-later.rw-stepper-open {
-  opacity: 0.8;
+.rw-stepper-later .rw-stepper-word {
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
-.rw-step-row .rw-stepper-later.rw-stepper-open > button {
-  border-color: var(--ink);
-  background: var(--paper, #fff);
+/* A step one can jump to says so at a glance (user request, 6 December 2026: „visuell klar, dass ich … direkt klicken
+   kann“): its round lifted on a shadow, its word underlined, and a mouse over it lifts the round further. */
+.rw-step-row .rw-stepper-open > button {
+  cursor: pointer;
+}
+
+.rw-stepper-open .rw-stepper-dot {
   box-shadow: 0 2px 0 var(--ink);
 }
 
-/* Below a wide computer screen there is no room for every word: only the step one is on keeps its word, the others
-   their numbers and the word in their tooltip. */
-@media (max-width: 1099.98px) {
+.rw-stepper-done.rw-stepper-open .rw-stepper-dot {
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--rw-step-done) 55%, var(--ink));
+}
+
+.rw-stepper-later.rw-stepper-open .rw-stepper-dot {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.rw-stepper-open .rw-stepper-word {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.rw-step-row .rw-stepper-open > button:hover .rw-stepper-dot {
+  transform: translateY(-2px);
+}
+
+.rw-step-row .rw-stepper-open > button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Where a step's column is too narrow for its word, only the step shown keeps it (the others' in their tooltip), its
+   word reaching over the columns beside it, which have none then; the first and the last keep it inside the stepper. */
+@container rw-step (max-width: 84px) {
   .rw-stepper-step:not(.rw-stepper-now) .rw-stepper-word {
     display: none;
   }
 
-  .rw-step-row .rw-stepper-step:not(.rw-stepper-now) > button {
-    padding: 3px;
+  .rw-stepper-step:first-child .rw-stepper-word {
+    align-self: flex-start;
   }
 
-  /* With one word left the stepper needs far less: it stays on the buttons' line even beside the wizard's fold. */
+  .rw-stepper-step:last-child .rw-stepper-word {
+    align-self: flex-end;
+  }
+}
+
+/* Below a wide computer screen the stepper keeps to the buttons' line, even beside the wizard's fold. */
+@media (max-width: 1099.98px) {
   .rw-stepper {
     flex-basis: 300px;
+  }
+}
+
+/* On a phone the rounds are smaller, so the row stays low above the chart. */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-stepper {
+    --rw-step-ring: 32px;
+  }
+
+  .rw-stepper-dot {
+    --dot: 24px;
+    font-size: 0.75rem;
+  }
+
+  .rw-stepper-dot svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .rw-stepper-now .rw-stepper-dot {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sunshine) 45%, transparent);
+    font-size: 0.9rem;
+  }
+
+  .rw-stepper-now .rw-stepper-word {
+    font-size: 0.8rem;
   }
 }
 

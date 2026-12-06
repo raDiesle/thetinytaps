@@ -881,7 +881,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   const page = readFileSync(new URL("./RewardsGame.tsx", import.meta.url), "utf8");
   const top = editor.slice(editor.indexOf('{stage === "edit" ? ('), editor.indexOf("className={`rw-sheet-dock"));
 
-  // „Stil“ is a step of its own after „Inhalt“ (user request, 6 December 2026), never a box beside the chart's.
+  // „Stil“ is a step of its own after „Bearbeiten“ (user request, 6 December 2026), never a box beside the chart's.
   test("the kinds are tabs on the box with the Zeitraum and its options under it, and the colours and frame in the step „Stil“", () => {
     const at = (text: string) => {
       const i = top.indexOf(text);
@@ -1173,9 +1173,9 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
 describe("the wizard's end, the views and the sky (user feedback, 5 December 2026)", () => {
   const read = (file: string) => readFileSync(`src/games/rewards/${file}`, "utf8");
 
-  // User request, 6 December 2026: once the kind and the view are answered, „Inhalt“ no longer offers them, and the
+  // User request, 6 December 2026: once the kind and the view are answered, the step „Bearbeiten“ no longer offers them, and the
   // stepper shows plainly which steps are done (green, a tick), which is shown and which can be tapped.
-  test("the wizard's „Inhalt“ leaves out kind and Zeitraum, and the stepper marks done steps green and tappable", () => {
+  test("the wizard's step „Bearbeiten“ leaves out kind and Zeitraum, and the stepper marks done steps green and tappable", () => {
     const editor = read("ChartEditor.tsx");
     expect(editor).toContain("const showKinds = !making && !!onKind;");
     expect(editor).toContain("const showSpans = !making && spans.length > 0;");
@@ -1312,6 +1312,20 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     for (const gone of ["STYLE_FOLDS", "useStyleFolds", "rw-box-fold", "rw-setup"]) expect(editor).not.toContain(gone);
     expect(read("rewards.css")).not.toMatch(/rw-box-fold|rw-setup/);
     expect(editor).toContain('const [proof, setProof] = useState(stage === "style");');
+  });
+
+  // User feedback, 6 December 2026: „Inhalt“ is called „Bearbeiten“; the steps wandered with the step shown, the line
+  // broke at every step and the step shown was not plain enough.
+  test("the stepper stays in place: equal columns, one track behind the rounds, room kept for both buttons", () => {
+    expect(STEP_WORDS.edit.de).toBe("Bearbeiten");
+    const css = read("rewards.css");
+    expect(css).toMatch(/\.rw-stepper \{[^}]*display: grid;[^}]*grid-auto-columns: minmax\(0, 1fr\);/);
+    expect(css).toMatch(/\.rw-stepper-step:not\(:last-child\)::after \{[^}]*inset-inline-start: 50%;[^}]*width: 100%;/);
+    expect(css).not.toMatch(/\.rw-stepper-step \+ \.rw-stepper-step::before/);
+    expect(css).not.toMatch(/\.rw-stepper-now > span \{/);
+    expect(css).toMatch(/\.rw-stepper-now \.rw-stepper-dot \{[^}]*--dot: var\(--rw-step-ring\);[^}]*background: var\(--sunshine\);/);
+    expect(css).toMatch(/\.rw-step-nav-room \{[^}]*visibility: hidden;/);
+    expect(read("PrintSteps.tsx")).toContain('<div className="rw-step-nav rw-step-nav-room" aria-hidden inert>');
   });
 
   test("every step of the stepper has one word in every app language", () => {

@@ -32,7 +32,7 @@ remembers which was shown last.
 **One editor, on the chart itself** (`ChartEditor.tsx`, user decision, November 2026: „exakt gleiche Seite für
 Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu“ (`Wizard.tsx`) and „✏️ Bearbeiten“ are the same
 component, the very sheet that will be used, changed right on it (WYSIWYG). It is two steps of the stepper (user request, 6 December
-2026: the box „Stil“ beside the chart's box looked odd and made the editor tall): **„Inhalt“** (`stage="edit"`) shows
+2026: the box „Stil“ beside the chart's box looked odd and made the editor tall): **„Bearbeiten“** (`stage="edit"`, „Inhalt“ until 6 December 2026) shows
 **the chart's box** (`.rw-box-chart`: the quick choice of the five kinds as big tabs on its top edge, and in the box
 under them the Zeitraum with the other options of that chart, which belong together) above the
 sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
@@ -144,7 +144,7 @@ print view, as a print preview lays the paper), and the tab is that folder's one
 left edge where the folder's corner is square, in the folder's own fill and line, open at its foot and laid over the
 folder's top edge by the line's width, so no edge runs under it. Never a tab of its own colour standing on a line or on
 the sheet's frame (the sheet's frames change with „Stil“), and nothing on the sheet itself marks the edit view (its
-dashed outline went to the folder). Where `showProof` scrolls down to it, the tab stops below the page's ✕ corner. The step „Stil“ opens in the print view, „Inhalt“ in the edit view. The bar holding it
+dashed outline went to the folder). Where `showProof` scrolls down to it, the tab stops below the page's ✕ corner. The step „Stil“ opens in the print view, „Bearbeiten“ in the edit view. The bar holding it
 scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart is made (user request, 5 December 2026). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
 **Defaults of „Stil“** (decided 4 December 2026 by looking at every frame and ground in the print view): ☀️ Sonne
@@ -175,7 +175,7 @@ three) – which view, with them (`SpanPic`, each span's `hint`); Sammeln and Er
 editor. **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
 Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips. The cards are
 low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
-them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the wizard's „Inhalt“ no longer offers them** (user request, 6 December 2026): no tabs of the
+them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the wizard's step „Bearbeiten“ no longer offers them** (user request, 6 December 2026): no tabs of the
 kinds and no Zeitraum in its box (`showKinds`, `showSpans` in `ChartEditor`, false while `making`) – only the chart's
 other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
 „Bearbeiten“ both stay in the chart's box. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
@@ -208,15 +208,22 @@ buttons again; alone, one half is the whole capsule. No „Abbrechen“ and no
 „Digital verwenden“ (user request, 5 December 2026; a tab on top leads to another chart), and beside them **the
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
-languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Inhalt, Stil, Nutzung, Karten (where
-cards are a choice), Format, Extras (where there are some), Drucken –, joined by a line. **Done and current are plain
-at a glance, and so is what can be tapped** (user request, 6 December 2026: „grün mit Häkchen“, „visuell klar, dass ich
-… direkt klicken kann“): a step done is a green round with a drawn white tick (`StepTick`, never a typed ✓) and the
-line to it green, the step shown a yellow pill edged in ink, those to come pale with a dashed round and line. A step
-that can be tapped (`.rw-stepper-open`) looks like the paper buttons beside it – an edge, a lift, its word underlined,
-„Springen zu: …“ in its tooltip –, green where it is done, ink where it is still to come; a step that can't be tapped
-has no edge. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. Below 1100 px only the step
-shown keeps its word, the others their round. „Weiter“ on „Stil“ saves the chart and asks the
+languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Bearbeiten (the chart's content: user
+request, 6 December 2026, never „Inhalt“), Stil, Nutzung, Karten (where cards are a choice), Format, Extras (where there
+are some), Drucken. **Nothing in the row moves from step to step, and the line is one** (user feedback, 6 December
+2026: „dass die Position wandert … und dass die Linie nicht zusammenhängend mit jedem Schritt ist, ist komisch … aktueller
+Schritt nicht deutlich genug“): the steps are grid columns of one width, each round centred on the same line
+(`--rw-step-ring`) with its word under it, and one unbroken track runs from round to round behind them (each step's
+`::after` from its middle to the next one's) – never a pill round a step, a word beside its round, or a line with gaps
+at every step; the capsule's box keeps the room of both its halves on every step (`.rw-step-nav-room`, unseen, „Weiter“
+at the box's end), so neither moves when „Zurück“ comes or goes (`rewards.test.ts`). **Done and current are plain at a
+glance, and so is what can be tapped** (user request, 6 December 2026: „grün mit Häkchen“, „visuell klar, dass ich …
+direkt klicken kann“): a step done is a green round with a drawn white tick (`StepTick`, never a typed ✓) and the track
+to it green, the step shown the biggest round, yellow in a halo of yellow, its word bold and dark, those to come a
+white round with a pale edge on a pale track. A step that can be tapped (`.rw-stepper-open`) has its round lifted on a
+shadow and its word underlined, „Springen zu: …“ in its tooltip, the round rising under the mouse; a step that can't be
+tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. Where a column is too
+narrow for its word (`@container rw-step`), only the step shown keeps it, reaching over its neighbours' columns. „Weiter“ on „Stil“ saves the chart and asks the
 next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
 buttons say it (the note with an arrow went, user feedback, November 2026). While the wizard is open nothing on top or below belongs to the chart behind it.
@@ -420,7 +427,7 @@ line, never a party a child taps into. The certificate prints in colour or grey 
 „das Bearbeiten und Drucken separat vom Verwenden digital des Plans“, and the modes and the way to print were not seen
 enough): „👆 Am Bildschirm“ (the chart in use, the child taps it – nothing of paper there) and „✏️ Bearbeiten“ (never
 „Bearbeiten & Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), where the chart
-is made one question at a time (`makeSteps(cards, cutOut, finish)` in `PrintSteps.tsx`): **edit** („Inhalt“, the chart itself
+is made one question at a time (`makeSteps(cards, cutOut, finish)` in `PrintSteps.tsx`): **edit** („Bearbeiten“, the chart itself
 turned into the editor, above), **style** („Stil“, its looks over the print view), **output** – „Drucken oder am
 Bildschirm?“ (`OutputStep`, two picture cards; „Drucken“ says at once that grown-ups pick where they print and the site
 prescribes no service; „Am Bildschirm“ shows the chart in use) – a tap on „Drucken“ marks it and asks right under it,
@@ -574,7 +581,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   top of the page (user feedback, November 2026). Never bring back a
   gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the quick choice of the five kinds and
   each kind's Zeitraum are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
-- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on „Inhalt“ the chart's box –
+- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on the step „Bearbeiten“ the chart's box –
   the five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options –, on „Stil“ the box of
   looks alone, never beside the chart's box; under it ↶ ↷ and the view's tab docked on the sheet, then the sheet
   (`rewards.test.ts`). A new option of a chart joins the chart's box
