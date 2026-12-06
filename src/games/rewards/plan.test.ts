@@ -37,6 +37,7 @@ import {
   routineStep,
   sameCards,
   withDayParts,
+  withoutDayPart,
   withInserted,
   splitDone,
   starsGot,
@@ -317,7 +318,7 @@ describe("times of day and new cards", () => {
     expect(three.days[0].map((step) => step.part)).toEqual(two.days[0].map((step) => step.part));
   });
 
-  test("a part taken off gives its cards to the nearest part left, the earlier one where two are as near", () => {
+  test("a part dropped by a change of parts gives its cards to the nearest part left; one removed takes them with it", () => {
     const three = withDayParts(whole, ALL_PARTS);
     const inPart = (plan: Plan, part: string) => plan.days[0].filter((step) => step.part === part).map((step) => step.id);
     const noon = inPart(three, "noon");
@@ -327,6 +328,14 @@ describe("times of day and new cards", () => {
     expect(inPart(noNoon, "morning")).toEqual([...inPart(three, "morning"), ...noon]);
     const noMorning = withDayParts(three, withoutPart(ALL_PARTS, "morning"));
     expect(inPart(noMorning, "noon")).toEqual([...inPart(three, "morning"), ...noon]);
+    // Taken off on the sheet, a part takes its cards with it (user decision, 6 December 2026), on every day.
+    const removed = withoutDayPart(three, "noon");
+    expect(dayPartsOf(removed)).toEqual(["morning", "evening"]);
+    expect(removed.days[0].map((step) => step.id)).toEqual([...inPart(three, "morning"), ...inPart(three, "evening")]);
+    expect(removed.days.every((day) => day.every((step) => !noon.includes(step.id)))).toBe(true);
+    const nothing = withoutDayPart(withoutDayPart(removed, "morning"), "evening");
+    expect(dayPartsOf(nothing)).toEqual([]);
+    expect(nothing.days.every((day) => day.length === 0)).toBe(true);
     // One time of day alone is a line of its own (an evening routine), and the last one taken leaves the whole day.
     const evening = withDayParts(noNoon, ["evening"]);
     expect(evening.days[0].every((step) => step.part === "evening")).toBe(true);

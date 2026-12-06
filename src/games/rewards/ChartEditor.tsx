@@ -94,7 +94,6 @@ import {
   withSignSet,
   withPart,
   withSignsShown,
-  withoutPart,
 } from "./daySigns";
 import { RITUALS } from "./rituals";
 import { emptyHistory, type History, record, redo, undo } from "./history";
@@ -134,6 +133,7 @@ import {
   withSame,
   withCellStars,
   withDayParts,
+  withoutDayPart,
   withEveryDay,
   withInserted,
   withRowMoved,
@@ -475,12 +475,10 @@ const withChart = (draft: Draft, change: Partial<Pick<Board & Plan, "theme" | "f
 
 /**
  * A draft with one time of day taken off (its 🗑️ on a day's line, or its sign's window; user request, 6 December 2026):
- * a plan's cards of that part join the nearest part left, a board's tasks lose their field at that time.
+ * its cards go with it – a plan's cards of that part, a board's tasks only at that time (user decision, 6 December 2026).
  */
 const withoutTimeOfDay = (draft: Draft, part: Slot): Draft =>
-  draft.type === "board"
-    ? { type: "board", board: withoutBoardPart(draft.board, part) }
-    : { type: "plan", plan: withDayParts(draft.plan, withoutPart(dayPartsOf(draft.plan), part)) };
+  draft.type === "board" ? { type: "board", board: withoutBoardPart(draft.board, part) } : { type: "plan", plan: withoutDayPart(draft.plan, part) };
 
 /** The draft with its chart's signs changed alike, a plan's or a board's. */
 const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T): Draft =>

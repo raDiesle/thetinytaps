@@ -62,12 +62,14 @@ Abend“, „Früh, Mittag & Abend“ went; never bring a choice of layouts back
 midday and evening (`Plan.dayParts` as a list of `Slot`s, `DayParts` in `daySigns.tsx`; numbers there are plans from
 before, `partsFromCount`; a board's from its tasks' slots, `boardDayParts`), **all three on a new chart**
 (`defaultDraft`, `ALL_PARTS`), and changed right on the sheet, WYSIWYG: on a day's line 🗑️ beside its sign takes that
-time of day off (`remove-part`, `withoutTimeOfDay`; its cards join the nearest part left, the earlier where two are as
-near, `nearestPart`; the line marked red under the mouse), and a thin dashed „＋ Mittag“ (`PartAdd`, `add-part`) keeps
+time of day off **with its cards** (`remove-part`, `withoutTimeOfDay`, `withoutDayPart`; user decision, 6 December
+2026: what is removed is gone and ↶ brings it back – never move a removed part's cards into another part, where nobody
+put them; a tap removes at once with no confirmation, user feedback, 6 December 2026 – its words under the mouse name
+it plainly, never as a question; the line is marked red under the mouse), and a thin dashed „＋ Mittag“ (`PartAdd`, `add-part`) keeps
 its place while the plan is made and gives it back empty; one time of day alone is a line of its own (an evening
 routine), the last one taken leaves the whole day, under whose line one „＋ Tageszeiten“ parts it into all three again,
 its cards shared out in order. A week of stars and a board have no line per part: there the sign's window (`SignDialog`)
-offers „„Mittags“ entfernen“ (on a board every task loses that field, `withoutBoardPart`), and a week's row tools show
+offers „„Mittags“ entfernen“ (on a board every task loses that field and a task only at that time goes, `withoutBoardPart`), and a week's row tools show
 all three times of day, the ones the chart lacks pale (`.pl-wpart.absent`) – picking one gives it back with that row in
 it; a board's task gets one back with its `SlotChips` under „Weitere Einstellungen“. From one
 parts on each part has its **sign**, the Tagesplan's pictures by default (`DEFAULT_SIGN_SET`, `signSetOf`), changed

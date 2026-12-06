@@ -190,15 +190,15 @@ export const withBoardDayParts = (board: Board, parts: DayParts): Board => ({ ..
 
 /**
  * The board with one time of day taken away (its sign's window, user request, 6 December 2026): every task loses its
- * field at that time, and a task left with none is done once a day.
+ * field at that time, and a task that was only at that time goes with it (user decision, 6 December 2026: what is
+ * removed is gone, ↶ brings it back).
  */
 export const withoutBoardPart = (board: Board, part: Slot): Board => ({
   ...board,
-  tasks: board.tasks.map((task) => {
-    if (!task.slots?.includes(part)) return task;
-    const { slots, ...rest } = task;
-    const left = slots.filter((own) => own !== part);
-    return left.length ? { ...rest, slots: left } : rest;
+  tasks: board.tasks.flatMap((task) => {
+    if (!task.slots?.includes(part)) return [task];
+    const left = task.slots.filter((own) => own !== part);
+    return left.length ? [{ ...task, slots: left }] : [];
   }),
 });
 

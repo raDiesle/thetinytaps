@@ -717,15 +717,18 @@ export const TIMES_OF_DAY: EnglishFirst = {
   ru: "Время суток",
 };
 
-/** 🗑️ on a part: what it asks under the mouse; `{name}` is the part („Mittags“). */
+/**
+ * 🗑️ on a part: its name under the mouse, read out; `{name}` is the part („Mittags“). A plain name, never a question: a
+ * tap removes at once, ↶ brings it back (user feedback, 6 December 2026: no confirmation).
+ */
 export const REMOVE_PART: EnglishFirst = {
-  en: "Remove “{name}” from the chart? Its cards join the nearest time of day.",
-  de: "„{name}“ von der Tafel nehmen? Die Karten kommen zur Tageszeit daneben.",
-  zh: "从表上去掉“{name}”吗？它的卡片会移到最近的时段。",
-  hi: "“{name}” को चार्ट से हटाएँ? इसके कार्ड सबसे पास वाले समय में चले जाएँगे।",
-  es: "¿Quitar «{name}» de la tabla? Las tarjetas pasan al momento del día más cercano.",
-  ar: "إزالة «{name}» من اللوحة؟ تنتقل بطاقاتها إلى أقرب وقت من اليوم.",
-  ru: "Убрать «{name}» с таблицы? Карточки перейдут к ближайшему времени суток.",
+  en: "Remove “{name}” with its cards",
+  de: "„{name}“ mit den Karten entfernen",
+  zh: "去掉“{name}”和它的卡片",
+  hi: "“{name}” को कार्डों के साथ हटाएँ",
+  es: "Quitar «{name}» con sus tarjetas",
+  ar: "إزالة «{name}» مع بطاقاتها",
+  ru: "Убрать «{name}» вместе с карточками",
 };
 
 /** A time of day taken away, given back: `{name}` is the part. */

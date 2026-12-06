@@ -393,10 +393,13 @@ describe("a month of four weeks (user feedback, November 2026)", () => {
     expect(withBoardDayParts(three, []).tasks.every((t) => !("slots" in t))).toBe(true);
     expect(taskInParts({ ...b, slots: undefined }, ["morning", "evening"]).slots).toEqual(["morning", "evening"]);
     // A time of day taken off in its sign's window (user request, 6 December 2026): every task loses that field, and
-    // a task left with none is done once a day.
+    // a task only at that time goes with it.
     const noMorning = withoutBoardPart(three, "morning");
     expect(boardDayParts(noMorning)).toEqual(["noon", "evening"]);
-    expect(withoutBoardPart(withoutBoardPart(noMorning, "noon"), "evening").tasks.every((t) => !("slots" in t))).toBe(true);
+    expect(noMorning.tasks).toHaveLength(2);
+    expect(withoutBoardPart(withoutBoardPart(noMorning, "noon"), "evening").tasks).toEqual([]);
+    const mixed = { ...three, tasks: [{ ...three.tasks[0], slots: ["evening" as const] }, three.tasks[1]] };
+    expect(withoutBoardPart(mixed, "evening").tasks.map((t) => t.slots)).toEqual([["morning", "noon"]]);
   });
 });
 

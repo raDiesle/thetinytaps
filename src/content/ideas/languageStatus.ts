@@ -383,7 +383,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🌅 Tageszeiten und ihre Zeichen, Karten einfügen",
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Seit 6. November 2026: „Tageszeiten“ (seit 6. Dezember 2026 auf dem Blatt: 🗑️ „„Mittags“ von der Tafel nehmen?“, „＋ Mittags“, „＋ Tageszeiten“, „Den Tag in Früh, Mittag und Abend teilen“ – in allen sieben Sprachen), „Zeichen“ (Ohne, Himmel, Bilder, Sonne & Mond, Landschaft, Hahn, Teller, Bett) und die ＋ am Kartenrand („Karte links davor einfügen“ … „Karte darunter einfügen“). Übersetzt am 7. November 2026.",
+        note: "Seit 6. November 2026: „Tageszeiten“ (seit 6. Dezember 2026 auf dem Blatt: 🗑️ „„Mittags“ mit den Karten entfernen“, „＋ Mittags“, „＋ Tageszeiten“, „Den Tag in Früh, Mittag und Abend teilen“ – in allen sieben Sprachen), „Zeichen“ (Ohne, Himmel, Bilder, Sonne & Mond, Landschaft, Hahn, Teller, Bett) und die ＋ am Kartenrand („Karte links davor einfügen“ … „Karte darunter einfügen“). Übersetzt am 7. November 2026.",
       },
       {
         label: "🏆 Sammeln: ein Weg je Aufgabe, Überschrift und ihr Zeichen",

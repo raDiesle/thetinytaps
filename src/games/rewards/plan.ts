@@ -505,6 +505,20 @@ export function withDayParts(plan: Plan, parts: DayParts): Plan {
 }
 
 /**
+ * The plan with one time of day taken off (its 🗑️ on the sheet, its sign's window): its cards go with it, on every
+ * day (user decision, 6 December 2026: what is removed is gone, ↶ brings it back – moving them to the next part left
+ * cards where nobody put them). The last part taken leaves the whole day.
+ */
+export function withoutDayPart(plan: Plan, part: Slot): Plan {
+  const from = dayPartsOf(plan);
+  const kept = withEveryDay(plan, (steps) => steps.filter((step) => partIn(step, from) !== part));
+  return withDayParts(
+    kept,
+    from.filter((own) => own !== part),
+  );
+}
+
+/**
  * A card put into a day's list: beside the card `at` (before or after it, in its part) – the grown-up's ＋ at a card's
  * edge (user feedback, November 2026: a new card anywhere, WYSIWYG) –, or without `at` at the end of its part, where
  * the part's cards come in the day's order.
