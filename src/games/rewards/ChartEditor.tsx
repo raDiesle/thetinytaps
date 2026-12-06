@@ -595,10 +595,12 @@ export function ChartEditor({
   const showProof = () => {
     setProof(true);
     // Where the sheet lies below the screen (a phone on its side, the Stil rows filling it), the page goes down to it:
-    // the print view is what the tap was for. Where its top is already well in sight nothing moves.
+    // the print view is what the tap was for. Where its top is already well in sight nothing moves. The folder's tab
+    // stands at its top left, so it stops below the page's ✕ corner, never under it.
     const top = bar.current?.getBoundingClientRect().top;
     if (top === undefined || top < window.innerHeight * 0.6) return;
-    window.scrollBy({ top: top - 8, behavior: "smooth" });
+    const corner = document.querySelector(".page-corner")?.getBoundingClientRect().bottom ?? 0;
+    window.scrollBy({ top: top - Math.max(0, corner) - 8, behavior: "smooth" });
   };
   const styled = (next: Draft) => {
     onChange(next);
@@ -1025,12 +1027,14 @@ export function ChartEditor({
         </section>
       )}
       {/*
-        The sheet with its two tabs docked on its top edge (user request, 6 December 2026: „mehr integriert andocken an
-        den Plan darunter“): ↶ ↷ on the left, and on the right the one view not shown – „🖨️ Druckansicht“ while it is
-        edited, „✏️ Bearbeiten“ while it shows as printed. Printing is the step „Drucken“, deleting a chart its tab's 🗑️.
+        The sheet in its folder (user request, 6 December 2026: „mehr integriert andocken an den Plan darunter“, then
+        „Druckansicht soll nach links“): the folder's one tab on the left, to the view not shown – „🖨️ Druckansicht“
+        while it is edited, „✏️ Bearbeiten“ while it shows as printed –, ↶ ↷ on the right. Printing is the step
+        „Drucken“, deleting a chart its tab's 🗑️.
       */}
       <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
         <div ref={bar} className="rw-edit-bar">
+          <ViewTab proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
           <span
             className="rw-history"
             role="group"
@@ -1057,7 +1061,6 @@ export function ChartEditor({
               onClick={forward}
             />
           </span>
-          <ViewTab proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
         </div>
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
@@ -1402,8 +1405,8 @@ const PRINT_VIEW: EnglishFirst = {
 
 /**
  * The sheet's tab to the other view (user request, 6 December 2026: „nur zur jeweiligen Ansicht wechseln, die nicht
- * aktiv ist“): „🖨️ Druckansicht“ while the sheet is edited, „✏️ Bearbeiten“ while it shows as printed – one button
- * docked on the sheet's top edge, never a switch of two halves standing apart above it.
+ * aktiv ist“): „🖨️ Druckansicht“ while the sheet is edited, „✏️ Bearbeiten“ while it shows as printed – the one tab
+ * of the folder the sheet lies in, at its top left and joined to it, never a switch of two halves standing apart above it.
  */
 function ViewTab({ proof, onProof }: { proof: boolean; onProof: (proof: boolean) => void }) {
   const t = useT();
