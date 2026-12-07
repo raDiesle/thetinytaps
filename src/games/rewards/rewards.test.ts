@@ -127,6 +127,14 @@ describe("catalogue", () => {
     expect(css).toMatch(/\n\.pl-insert:is\(\.pl-insert-row, \.pl-insert-column\) > \.pl-insert-text \{\s*display: none;/);
   });
 
+  test("a picked wizard card that goes on keeps the hand and lifts with its „Weiter“ under a mouse (user request, 7 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    expect(css).toMatch(/\n\.rw-option-on > \.rw-option\[aria-pressed="true"\] \{\s*cursor: pointer;/);
+    expect(css).toMatch(/\.rw-option-on:hover > \.rw-option \{[^}]*transform:/);
+    expect(css).toMatch(/\.rw-option-on:hover > \.rw-option-next \{[^}]*transform:/);
+    expect(readFileSync("src/games/rewards/PrintSteps.tsx", "utf8")).toContain('selected && onNext ? " rw-option-on"');
+  });
+
   test("a plan's part tints let a painted ground show, never a solid band (user feedback, 5 December 2026)", () => {
     const css = readFileSync("src/games/rewards/planner.css", "utf8");
     const washes = [...css.matchAll(/\.pl-row\.pl-row-part:is\([^)]*\) \{([^}]*)\}/g)].map((m) => m[1] ?? "");
@@ -930,7 +938,8 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
       expect(style).toContain(`onClick={() => styled(withChart(draft, { ${choice}`);
     expect(editor).toContain("const setPhotoStyle = (style: PhotoStyle) => {\n    showProof();");
     expect(top).toContain("onClickCapture={() => setProof(false)}");
-    expect(editor).toContain("if (proof) return setProof(false);");
+    // In „Stil“, always the print view, a tap on the sheet goes back to the step „Bearbeiten“ (user request, 7 December 2026).
+    expect(editor).toContain('if (proof) return stage === "style" ? onEdit?.() : setProof(false);');
     expect(editor).toContain("look={proof ? PLAN_PROOF : PLAN_SCREEN}");
     expect(editor).toContain("look={proof ? BOARD_PROOF : SCREEN_LOOK}");
     expect(editor).toMatch(/const PLAN_PROOF: PlanLook = \{ print: true, color: true \}/);
@@ -1204,8 +1213,10 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(css).not.toMatch(/\.rw-step-row \{[^}]*flex-wrap: wrap/);
     // „Fertig“ after the content, „Weiter“ after the style, on the sheet's row beside „Modus“ and its tabs.
     const editor = readFileSync("src/games/rewards/ChartEditor.tsx", "utf8");
-    expect(editor).toMatch(/<ViewTabs [^\n]*\/>\s*\{onNext && <NextButton label=\{t\(stage === "edit" \? DONE : NEXT\)\}/);
-    expect(editor).toContain('const DONE: EnglishFirst = { en: "Done", de: "Fertig"');
+    expect(editor).toMatch(/<ViewTabs [^\n]*\/>\s*\{onNext && <NextButton label=\{t\(stage === "edit" \? TO_STYLE : NEXT\)\}/);
+    // User request, 7 December 2026: the way on from „Bearbeiten“ names its step, never a bare „Fertig“.
+    expect(editor).toMatch(/const TO_STYLE: EnglishFirst = \{\s*en: "On to Style",\s*de: "Weiter zu Stil",/);
+    expect(editor).not.toContain('de: "Fertig"');
     expect(wizard).toContain('onNext={() => onStep(stage === "edit" ? "style" : "output")}');
     // „Bearbeiten“ of a chart in use is this very wizard, so the page has no editor of its own.
     const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");

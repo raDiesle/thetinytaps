@@ -48,7 +48,7 @@ questions, **„Bearbeiten“** (`stage="edit"`, „Inhalt“ until 6 December 2
 (`.rw-box-chart`, only where the chart has options) above the sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
 Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
 itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): the tab
-„Modus:“ with its two tabs on the left and „Fertig“ or „Weiter“ beside them, then the sheet lying in its folder. The **five kinds** are the wizard's
+„Modus:“ with its two tabs on the left and „Weiter zu Stil“ or „Weiter“ beside them, then the sheet lying in its folder. The **five kinds** are the wizard's
 first question (`CHART_KINDS`, user request, 26 November 2026: the shelf's three books became one calendar, and the
 three functions stay reachable inside the page; 4 December 2026: Sammeln and Erst – Dann are kinds of their own, no
 longer Zeiträume), each a small ink drawing (`KindPic`, in `SpanPic`'s style) with its name, in this order – **Zeitplan** (a plan of the day without
@@ -147,7 +147,7 @@ and two tabs, „✏️ Bearbeiten“ and „🖨️ Druckansicht“, are always
 „zeige doch wieder Druckansicht und auch die aktuelle Ansicht Bearbeiten mit Text als Zusatz wie Modus“ – the one tab to
 the view not shown, of earlier that day, did not say which view was on): the view on is the folder's open tab, the
 other a paler tab beside it, a tap away; never a switch of two halves standing apart above the sheet, and never one
-tab alone again. On a phone they are smaller so all three stay in one row, and „Fertig“ or „Weiter“ goes up a row where it doesn't fit
+tab alone again. On a phone they are smaller so all three stay in one row, and „Weiter zu Stil“ or „Weiter“ goes up a row where it doesn't fit
 (`flex-wrap: wrap-reverse`), so the tabs stay on the folder. **Tab and sheet are one shape** (user feedback, 6 December 2026: „Druckansicht soll nach links
 … nicht integriert … man sieht die Kante unten rechts vom Tab“ – a yellow tab on the sheet's dashed outline, with the
 outline and the card's edge running on beside and under it): the sheet lies in a folder (`.rw-sheet-dock > .rw-main`,
@@ -157,7 +157,8 @@ fill and line, open at its foot and laid over the folder's top edge by the line'
 the sheet's frame (the sheet's frames change with „Stil“), and nothing on the sheet itself marks the edit view (its
 dashed outline went to the folder). Where `showProof` scrolls down to it, the tab stops below the page's ✕ corner. **The step „Stil“ is always the print view** (user request, 6 December 2026: „‚Stil‘ zeigt immer Druckansicht an“;
 `const proof = stage === "style" || proofShown`): its tab „Bearbeiten“ goes back to the step „Bearbeiten“ (`onEdit`),
-never an edit view inside „Stil“; „Bearbeiten“ opens in the edit view. The bar holding it
+and so does a tap on the sheet (user request, 7 December 2026: „wenn man auf die Druckansicht klickt, soll er zu
+‚Bearbeiten‘ wechseln“ – it showed a hand and did nothing), never an edit view inside „Stil“; „Bearbeiten“ opens in the edit view. The bar holding it
 scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart is made (user request, 5 December 2026). A colour scheme's swatch in „Stil“ shows its one dominant colour (`theme.main`),
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
 **Defaults of „Stil“** (user request, 6 December 2026, replacing Breit in Farbe and Schlicht of 4 December): ☀️ Sonne
@@ -211,7 +212,11 @@ für Weiter an, wenn eine Option im Wizard aktiv ausgewählt ist“, after a day
 Text haben … nicht rechts unten, sondern links unten“ – never the arrow alone, never in the right corner), and **a second tap on the card already picked** – so a double
 click on any card picks it and goes on too (`OptionCard onNext`; the picked card's tooltip says „noch einmal klicken:
 weiter“). „Weiter“ covers only the card's padding and hangs into room every card of the question keeps under it
-(`.rw-option-goes`), so picking moves nothing. Both ask `screenTap` (`src/lib/tapGuard.ts`), so the second click of a
+(`.rw-option-goes`), so picking moves nothing. **The picked card and its „Weiter“ are one button to the mouse** (user
+request, 7 December 2026: „Mauszeiger auf eine Hand … auch wenn man schon einmal geklickt hat“, „ein neuer
+Hover-Effekt, wenn schon aktiv“): the hand stays on the picked card (never `cursor: default` on a card that goes on), and
+a mouse over either lifts both alike – card and „Weiter“ raised on a deeper shadow with a soft yellow ring, the arrow
+nudged on (`.rw-option-on`, only under `hover: hover`) –, so a click anywhere on them plainly takes the next step. Both ask `screenTap` (`src/lib/tapGuard.ts`), so the second click of a
 double click that already went on never also takes the next step's answer under the pointer – never a picked card
 without its arrow again, never a magnifier or a window for the preview, and never a first tap on an answer that leaves
 the step by itself. On a phone on its side all five kinds stand in one row. In the editor a tap on a step done
@@ -226,10 +231,11 @@ day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `P
 it** (user request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne mehr vertikalen
 Platz zu verschenken)“, replacing the joined capsule of ← and → of the same day): back is a tap on a step done, and
 the way on stands in the step, where the hand already is – the arrow on the picked card (the wizard's questions, the
-cards' medium, the finish), **„Fertig“ beside „Modus“ and its tabs „Bearbeiten“ and „Druckansicht“** on the step
+cards' medium, the finish), **„Weiter zu Stil“ beside „Modus“ and its tabs „Bearbeiten“ and „Druckansicht“** on the step
 „Bearbeiten“ and „Weiter“ there on „Stil“ (`ChartEditor`'s `onNext`, `NextButton`, `.rw-edit-next`: yellow with its
 arrow in a round, on the sheet's own row, so it takes no row of its own; same request: „‚Bearbeiten‘ braucht einen
-Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“), and a choice of „Drucken oder am Bildschirm?“ or „Fest oder
+Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“; named „Weiter zu Stil“ since 7 December 2026, user request: a way on
+names the step it leads to, never a bare „Fertig“, `rewards.test.ts`), and a choice of „Drucken oder am Bildschirm?“ or „Fest oder
 austauschbar?“ going on by itself; the print, the last step, has none. Never put ← or → beside the stepper again, nor a
 row of its own for a way on. The wizard's one way out
 is „Abbrechen“, the note where the fold stands in daily use (`.rw-wizard-cancel`, user request, 6 December 2026:
@@ -620,14 +626,14 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
 - The views and the ready-made boards are clear from the first visit, never behind a menu: a first visit opens the
   wizard's question „Was möchten Sie erstellen?“, each kind's views named one step later with a preview of each
   (parents do ask for months: „belohnungskalender“, „monthly reward chart“), every view has at least one template for the Zeitraum to start from, and so has every view
-  of a plan (`rewards.test.ts` checks), and switching a view never loses stars. Once made, the view is an option of the
-  editor (the wizard's „Welche Ansicht?“ asks it only for a new chart), never a row of view pictures or a switch on
+  of a plan (`rewards.test.ts` checks), and switching a view never loses stars. Once made, the view is changed by the
+  wizard's „Welche Ansicht?“ under „Bearbeiten“ as for a new chart (user request, 7 December 2026), never a row of view pictures or a switch on
   top of the page (user feedback, November 2026). Never bring back a
   gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the wizard's five kinds and
   each kind's views are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
 - The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on the step „Bearbeiten“ the chart's box with the
   chart's options (kind and Zeitraum are the wizard's questions before it), on „Stil“ the box of
-  looks alone, never beside the chart's box; under it „Modus:“, its tabs and „Fertig“ or „Weiter“ docked on the sheet, then the sheet
+  looks alone, never beside the chart's box; under it „Modus:“, its tabs and „Weiter zu Stil“ or „Weiter“ docked on the sheet, then the sheet
   (`rewards.test.ts`). A new option of a chart joins the chart's box; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The kinds'
   names are the shelf's names of its three (`names.ts`) and the kinds' own names, all in seven languages
@@ -809,7 +815,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   never as a switch „In Farbe“ that only says what is lost when off.
 - The first screen says, without scrolling, that the chart is changed right on the sheet (its actions' words and the
   pale examples, never a note above it); the Zeitraum's picture buttons show the kinds without a note; the way on is
-  the one yellow button of each step (the picked card's arrow, „Fertig“ and „Weiter“ beside the sheet's tabs), and
+  the one yellow button of each step (the picked card's arrow, „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs), and
   what it leads to (print or on screen) is its next question, never a note.
   On a phone nothing stands above it but the page's corner and notes: the hidden title keeps no room
   (`.rw-making .rw-first > .menu-head`), and the first row starts beside the corner.
