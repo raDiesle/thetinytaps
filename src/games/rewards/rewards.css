@@ -771,12 +771,13 @@
  * The fold over tabs and options while a chart is used on the screen (user request, 5 December 2026: daily use is the
  * point, so the grown-up's things stay out of the child's way): a note of plain paper clipped onto the page's top edge
  * at the left, right beside the ✕ corner (user request, 6 December 2026: at the right beside the fullscreen note it was
- * not where grown-ups look for changing the chart), with a drawn pencil, so it takes no row from the chart.
+ * not where grown-ups look for changing the chart), with a drawn arrow back (user request, 7 December 2026: not a
+ * pencil), so it takes no row from the chart. It stands as close to the ✕ as it can without touching it (same request).
  */
 .rw-options-fold {
   position: fixed;
   top: var(--note-top);
-  left: calc(var(--corner) + 10px);
+  left: calc(var(--corner) + 2px);
   z-index: var(--z-page-corner);
   isolation: isolate;
   display: flex;
@@ -801,8 +802,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The pencil in the same ink line as the fullscreen note's corners and the drawn gear. */
-.rw-options-pencil {
+/* The arrow in the same ink line as the fullscreen note's corners and the drawn gear. */
+.rw-options-arrow {
   flex: none;
   width: 20px;
   height: 20px;
@@ -839,7 +840,7 @@
   }
 }
 
-/* While a new chart is made on a phone the fold shares the first line with the stepper: its pencil and ▾ alone (its
+/* While a new chart is made on a phone the fold shares the first line with the stepper: its arrow and ▾ alone (its
    words in its tooltip and read out), so the stepper keeps the line. */
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .rw-making .rw-options-fold-words {

@@ -1351,10 +1351,12 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(page).toContain("{!empty && (!folded || optionsOpen) && (");
     expect(page).toContain('className="rw-options-fold"');
     expect(page).toContain("aria-expanded={optionsOpen}");
-    // User request, 6 December 2026: at the top left beside the ✕ corner, with a drawn pencil.
-    expect(page).toContain("<PencilIcon />");
+    // User requests, 6 and 7 December 2026: at the top left nearly touching the ✕ corner, with a drawn arrow back,
+    // never a pencil.
+    expect(page).toContain("<BackArrowIcon />");
+    expect(page).not.toContain("PencilIcon");
     const fold = read("rewards.css").split(".rw-options-fold {")[1].split("}")[0];
-    expect(fold).toContain("left: calc(var(--corner)");
+    expect(fold).toContain("left: calc(var(--corner) + 2px)");
     expect(fold).not.toContain("right:");
     // User request, 6 December 2026: in the wizard the note is „Abbrechen“ and leaves it.
     expect(page).toContain('className="rw-options-fold rw-wizard-cancel"');

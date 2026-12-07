@@ -813,8 +813,9 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
 - **In daily use the chart is the page** (user request, 5 December 2026: „wenn man eine Tafel angelegt hat, sollte per
   Default alle Optionen … mehr versteckt werden … der Fokus liegt auf die Bedienung des Plans für das Kind“): „Am
   Bildschirm“ shows only the chart; its tabs, „＋ Neu“, the three worlds, Rückblick and Urkunde and ‹ Heute › wait behind
-  one paper note „Tafeln & Optionen ▾“ with a drawn pencil, clipped at the top left right beside the ✕ corner (user
-  request, 6 December 2026: beside the fullscreen note on the right it was not found; `.rw-options-fold`, `daily` and
+  one paper note „Tafeln & Optionen ▾“ with a drawn arrow back (never a pencil; user request, 7 December 2026),
+  clipped at the top left as close beside the ✕ corner as it goes without touching it (same day; user request, 6
+  December 2026: beside the fullscreen note on the right it was not found; `.rw-options-fold`, `daily` and
   `optionsOpen` in `RewardsGame`), closed on every visit (not stored), after „Am Bildschirm“ is chosen and on the way back to
   „Am Bildschirm“; folding it brings the chart back to today and closes a panel. **The wizard („＋ Neu“) hides them
   too** (user request, 6 December 2026: „wenn ich einen neuen anlege … minimiert hinter einem Button“; `folded` in

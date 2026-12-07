@@ -18,7 +18,7 @@ import { keepOnlyPhotos } from "./photoStore";
 import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
 import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
-import { PanelButton, type PageWorld, PencilIcon, useComputer, WorldSwitch } from "./pageParts";
+import { BackArrowIcon, PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
 import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, type PrintStep, StepRow, stepAfter, type WizardStep } from "./PrintSteps";
@@ -449,7 +449,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
               setOptionsOpen(!optionsOpen);
             }}
           >
-            <PencilIcon />
+            <BackArrowIcon />
             <span className="rw-options-fold-words">{t(CHARTS_AND_OPTIONS)}</span> <span aria-hidden>{optionsOpen ? "▴" : "▾"}</span>
           </button>
         )}

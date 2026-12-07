@@ -122,11 +122,22 @@ export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
 ];
 
 /** A pencil drawn in the ink line of the page's notes: where the charts are changed. */
-export const PencilIcon = ({ className = "rw-options-pencil" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" aria-hidden>
+const PencilIcon = () => (
+  <svg className="rw-world-icon" viewBox="0 0 24 24" aria-hidden>
     <path d="M4 20 L5.2 15.2 L16.4 4 A2.3 2.3 0 0 1 20 7.6 L8.8 18.8 Z" />
     <path d="M14.4 6 L18 9.6" />
     <path d="M5.2 15.2 L8.8 18.8" />
+  </svg>
+);
+
+/**
+ * An arrow back, in the same ink line: the fold's note in daily use (user request, 7 December 2026: a way back to the
+ * charts and options, not a pencil).
+ */
+export const BackArrowIcon = () => (
+  <svg className="rw-options-arrow" viewBox="0 0 24 24" aria-hidden>
+    <path d="M20 12 H5" />
+    <path d="M11 5.5 L4.5 12 L11 18.5" />
   </svg>
 );
 
@@ -150,7 +161,7 @@ const PrinterIcon = () => (
 
 const WORLD_ICONS: Record<PageWorld, () => ReactNode> = {
   use: ScreenIcon,
-  make: () => <PencilIcon className="rw-world-icon" />,
+  make: () => <PencilIcon />,
   print: PrinterIcon,
 };
 
