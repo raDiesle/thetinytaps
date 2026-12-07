@@ -1,0 +1,181 @@
+import type { EnglishFirst } from "@/lib/language";
+
+// The ten sentences of the poster „Mutmach-Sätze“ (idea P-01), the ⭐ ones of the research „mutmach-saetze“: what a
+// grown-up says to a small child that strengthens it – loved as it is, feelings may be, trying and mistakes, courage
+// that may be small, its own body, asking for help, belonging together. Never praise of a fixed trait („so clever“),
+// never a comparison, never praise for being a boy or a girl, never love on a condition (the research's rules, src/content/research/).
+// English first, in all seven app languages, each written freshly in its language rather than word for word, and in a
+// form that never changes for boy or girl – nor for the grown-up saying it (Hindi and Russian bend verbs by the
+// speaker too): I-, we- or impersonal sentences, no past tense, no adjective about the child.
+
+/** One sentence of the poster, with its painted picture (`bilder/<id>.webp`, queued in `pictures.ts`). */
+export interface Sentence {
+  /** Its picture's file name and its step in the address (`?seite=`). */
+  id: SentenceId;
+  /** What it says, in every app language. */
+  text: EnglishFirst;
+  /** The colour of its tile, a soft wash behind picture and sentence. */
+  wash: string;
+}
+
+/** The sentences' ids, in the poster's order. */
+export type SentenceId = "love" | "glad" | "cry" | "angry" | "try" | "mistakes" | "courage" | "body" | "help" | "team";
+
+/** The ten sentences in the poster's order: loved and wanted first, then feelings, trying, courage, body, help, together. */
+export const SENTENCES: Sentence[] = [
+  {
+    id: "love",
+    wash: "#fde3df",
+    text: {
+      en: "I love you just as you are.",
+      de: "Ich hab dich lieb – so wie du bist.",
+      zh: "无论你是什么样子，我都爱你。",
+      hi: "मुझे तुमसे प्यार है – तुम जैसे भी हो।",
+      es: "Te quiero tal como eres.",
+      ar: "أحبّك كما أنت.",
+      ru: "Я люблю тебя просто потому, что ты есть.",
+    },
+  },
+  {
+    id: "glad",
+    wash: "#fff1c9",
+    text: {
+      en: "I'm so glad you're here.",
+      de: "Schön, dass du da bist.",
+      zh: "有你在，真好。",
+      hi: "तुम यहाँ हो, यह बहुत अच्छा है।",
+      es: "Qué bien que estés aquí.",
+      ar: "وجودك معنا جميل.",
+      ru: "Как хорошо, что ты с нами.",
+    },
+  },
+  {
+    id: "cry",
+    wash: "#dcecf8",
+    text: {
+      en: "It's okay to cry. I'm here with you.",
+      de: "Weinen ist okay. Ich bin bei dir.",
+      zh: "想哭就哭吧，我陪着你。",
+      hi: "रोना ठीक है। मैं तुम्हारे पास हूँ।",
+      es: "Está bien llorar. Estoy contigo.",
+      ar: "البكاء لا بأس به. أنا معك.",
+      ru: "Плакать можно. Я рядом.",
+    },
+  },
+  {
+    id: "angry",
+    wash: "#fbdccd",
+    text: {
+      en: "Being angry is okay. Hitting is not.",
+      de: "Wütend sein ist okay. Hauen nicht.",
+      zh: "生气没关系，但不能打人。",
+      hi: "गुस्सा आना ठीक है। मारना नहीं।",
+      es: "Enojarse está bien. Pegar, no.",
+      ar: "الغضب لا بأس به، أمّا الضرب فلا.",
+      ru: "Злиться можно. Драться нельзя.",
+    },
+  },
+  {
+    id: "try",
+    wash: "#e2f2d5",
+    text: {
+      en: "Trying is great.",
+      de: "Probieren ist toll.",
+      zh: "试一试，真棒。",
+      hi: "कोशिश करना बहुत अच्छा है।",
+      es: "Intentarlo es genial.",
+      ar: "المحاولة رائعة.",
+      ru: "Пробовать — здорово.",
+    },
+  },
+  {
+    id: "mistakes",
+    wash: "#e9e1f5",
+    text: {
+      en: "Mistakes are okay. We learn from them.",
+      de: "Fehler sind okay. Wir lernen dabei.",
+      zh: "犯错没关系，我们从中学习。",
+      hi: "ग़लतियाँ ठीक हैं। उनसे हम सीखते हैं।",
+      es: "Equivocarse está bien. Así aprendemos.",
+      ar: "الأخطاء لا بأس بها، فمنها نتعلّم.",
+      ru: "Ошибаться можно. Так мы учимся.",
+    },
+  },
+  {
+    id: "courage",
+    wash: "#d6eef0",
+    text: {
+      en: "Courage can be small.",
+      de: "Mut darf klein sein.",
+      zh: "勇气可以很小。",
+      hi: "हिम्मत छोटी भी हो सकती है।",
+      es: "El valor puede ser pequeño.",
+      ar: "الشجاعة يمكن أن تكون صغيرة.",
+      ru: "Смелость может быть маленькой.",
+    },
+  },
+  {
+    id: "body",
+    wash: "#fde6ee",
+    text: {
+      en: "Your body belongs to you.",
+      de: "Dein Körper gehört dir.",
+      zh: "你的身体属于你自己。",
+      hi: "तुम्हारा शरीर तुम्हारा है।",
+      es: "Tu cuerpo es tuyo.",
+      ar: "جسمك ملكك وحدك.",
+      ru: "Твоё тело — только твоё.",
+    },
+  },
+  {
+    id: "help",
+    wash: "#fdecd2",
+    text: {
+      en: "Asking for help is good.",
+      de: "Hilfe holen ist gut.",
+      zh: "请人帮忙，是好事。",
+      hi: "मदद माँगना अच्छा है।",
+      es: "Pedir ayuda está bien.",
+      ar: "طلب المساعدة شيء جميل.",
+      ru: "Просить о помощи — это хорошо.",
+    },
+  },
+  {
+    id: "team",
+    wash: "#dfe9d0",
+    text: {
+      en: "We're a team.",
+      de: "Wir sind ein Team.",
+      zh: "我们是一个团队。",
+      hi: "हम एक टीम हैं।",
+      es: "Somos un equipo.",
+      ar: "نحن فريق واحد.",
+      ru: "Мы — одна команда.",
+    },
+  },
+];
+
+/**
+ * The line over the poster with the child's name, `{name}` standing for it („For Mila“): only typed in the browser,
+ * never sent anywhere. Russian puts the name first, since a name can't be bent into its case by code („Для Милы“).
+ */
+export const FOR_NAME: EnglishFirst = {
+  en: "For {name}",
+  de: "Für {name}",
+  zh: "送给{name}",
+  hi: "{name} के लिए",
+  es: "Para {name}",
+  ar: "إلى {name}",
+  ru: "{name}, это тебе",
+};
+
+/** The line over the poster without a name: the poster's own title (never „You are enough“ or a book's title, P-06). */
+export const POSTER_TITLE: EnglishFirst = {
+  en: "Words that help us grow",
+  de: "Sätze, die stark machen",
+  zh: "陪你长大的话",
+  hi: "बढ़ने में साथ देने वाली बातें",
+  es: "Palabras que nos ayudan a crecer",
+  ar: "كلمات تساعدنا على أن نكبر",
+  ru: "Слова, с которыми мы растём",
+};

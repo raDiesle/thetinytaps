@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from "react";
-import { createPortal } from "react-dom";
+import { PrintRoot } from "@/components/PrintRoot";
 import { SettingsGroup } from "@/components/SettingControls";
 import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import { type Board, type BoardTask, longerGoal, oncePerDay, taskSlots } from "./board";
@@ -202,7 +202,7 @@ export function Certificate({
         </p>
       )}
       {/* @page can only be set by a stylesheet; this one comes and goes with the panel. */}
-      {page && createPortal(<div className="rw-print-root">{page}</div>, document.body)}
+      {page && <PrintRoot className="rw-print-root">{page}</PrintRoot>}
       {page && <style>{"@page { size: A4 portrait; margin: 0; }"}</style>}
     </section>
   );

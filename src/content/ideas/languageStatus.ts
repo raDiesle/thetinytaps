@@ -617,6 +617,23 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     ],
   },
   {
+    href: "/alltagsgeschichten/",
+    note: 'Das Spiel „Geschichten aus dem Alltag“ im Buch „Gefühle“ (U-01, 7. Dezember 2026, noch „in Bearbeitung“): eine Karte je Geschichte, nach Sorten geordnet, jede ein Buch mit ChapterBook (first="en"), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen. Die Wörter des Buchs selbst (Weiter, das Ende) kommen aus ChapterBook; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
+    parts: [
+      {
+        label: "Name, Zeile für Erwachsene und Sorten",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "EVERYDAY_TITLE, EVERYDAY_BLURB, die sechs Sorten über den Karten und die Titel der Geschichten (names.ts), 7. Dezember 2026.",
+      },
+      {
+        label: "🚗 Klick! Anschnallen",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Die erste Geschichte (U-02, buckleUp.ts, /alltagsgeschichten/anschnallen/): Abschnitte und Sätze in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
+      },
+    ],
+  },
+  {
     href: "/was-ist-passiert/",
     parts: [
       {
@@ -630,6 +647,12 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "Neu geschrieben am 10. November 2026 (scenes.ts): was der Bär zeigt, die beiden Fragen unter den Bildern und warum. Übersetzt auf Wunsch am 11. November 2026 (scenes.<Sprache>.ts, nach Id). Keine Stimme.",
       },
     ],
+  },
+  {
+    href: "/mutmach-saetze/",
+    recorded: true,
+    languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+    note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, „Für <Name>“ (content.ts), Name und Zeile im Buch (names.ts), die Druck-Einstellungen hinter ⚙️ (EncourageGame.tsx). Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
   },
   {
     href: "/tiere/",

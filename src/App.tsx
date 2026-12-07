@@ -53,7 +53,9 @@ const TidySong10VideoPage = page(() => import("@/pages/TidySongVideoPage"), "Tid
 const PottyVideoPage = page(() => import("@/pages/PottyVideoPage"), "PottyVideoPage");
 const PottyParentsVideoPage = page(() => import("@/pages/PottyParentsVideoPage"), "PottyParentsVideoPage");
 const MoodPage = page(() => import("@/pages/MoodPage"), "MoodPage", "/wie-gehts-dir/");
+const EverydayPage = page(() => import("@/pages/EverydayPage"), "EverydayPage", "/alltagsgeschichten/");
 const CausePage = page(() => import("@/pages/CausePage"), "CausePage", "/was-ist-passiert/");
+const EncouragePage = page(() => import("@/pages/EncouragePage"), "EncouragePage", "/mutmach-saetze/");
 const TowerPage = page(() => import("@/pages/TowerPage"), "TowerPage", "/zaehlturm/");
 const MarblePage = page(() => import("@/pages/MarblePage"), "MarblePage", "/kettenreaktion/");
 // The book „Schnullerfee“ and its stories: the fairy's at its own address and its short version, the pacifier tree's
@@ -164,9 +166,11 @@ export function App() {
           <Route path="timer/:level?" element={<TimerPage />} />
           <Route path="gefuehle/:level?" element={<FeelingsPage />} />
           <Route path="wie-gehts-dir/:level?" element={<MoodPage />} />
+          <Route path="alltagsgeschichten/:level?" element={<EverydayPage />} />
           {/* „Was brauche ich?“ is one of the two games of „Wie geht's dir?“ now (its card on the start screen). */}
           <Route path="was-brauche-ich" element={<Navigate to="/wie-gehts-dir/" replace />} />
           <Route path="was-ist-passiert" element={<CausePage />} />
+          <Route path="mutmach-saetze" element={<EncouragePage />} />
           <Route path="zaehlturm" element={<TowerPage />} />
           <Route path="schatten" element={<ShadowsPage />} />
           <Route path="socken" element={<SocksPage />} />

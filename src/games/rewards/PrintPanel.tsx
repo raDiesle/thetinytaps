@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { PrintRoot } from "@/components/PrintRoot";
 import { Choice, SettingsGroup, Toggle } from "@/components/SettingControls";
 import { type EnglishFirst, type Localized, useT } from "@/lib/language";
 import { type Board, fourWeeks, NO_LINKED } from "./board";
@@ -92,7 +92,7 @@ const BOARD_CARDS_ON: EnglishFirst = {
  * the stars and cards fixed on the sheet or to cut out and swap; „medium“ – where it is printed: at home on A4 or as a
  * photo poster at a service of one's choice, the cut-outs alike; „print“ – only what was chosen, with the print as it comes, each with its button, and over
  * it the poster's guide and the ideas for finishing and using the chart (`PosterGuide`, `PrintTips`: acrylic only for the poster, Velcro for cards to swap). The A4 pages go into a layer at the
- * end of <body> that only shows when printing (`rw-print-root` in rewards.css), so the browser prints exactly them and
+ * end of <body> that only shows when printing (`PrintRoot`), so the browser prints exactly them and
  * nothing of the app – straight from the browser, offline too, no PDF.
  */
 export function PrintPanel({
@@ -344,7 +344,7 @@ export function PrintPanel({
           onFormat={(photo) => onChange({ photo })}
         />
       )}
-      {createPortal(<div className="rw-print-root">{pages}</div>, document.body)}
+      <PrintRoot className="rw-print-root">{pages}</PrintRoot>
     </section>
   );
 }

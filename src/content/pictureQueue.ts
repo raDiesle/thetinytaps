@@ -12,6 +12,7 @@ import { GOODBYE_PICTURE_QUEUE } from "@/games/milkgoodbye/goodbyeMilkPictures";
 import { TREE_PICTURE_QUEUE } from "@/games/pacifiertree/pacifierTreePictures";
 import { SHOWER_PICTURE_QUEUE } from "@/games/hairshower/hairShowerPictures";
 import { OWN_BED_PICTURE_QUEUE } from "@/games/ownbed/ownBedPictures";
+import { EVERYDAY_PICTURE_QUEUE } from "@/games/everyday/pictures";
 import { CHILDMINDER_PICTURE_QUEUE } from "@/games/childminder/childminderPictures";
 import { BOTTLE_PICTURE_QUEUE } from "@/games/bottlestory/bottleStoryPictures";
 import { BED_PICTURE_QUEUE } from "@/games/bedstory/bedStoryPictures";
@@ -20,6 +21,7 @@ import { READER_PICTURE_QUEUE } from "@/components/readerPictures";
 import { SYMBOL_PICTURE_QUEUE } from "@/games/potty/symbolPictures";
 import { HANDWASH_PICTURE_QUEUE } from "@/games/handwash/handwashPictures";
 import { TIDY_SONG_PICTURE_QUEUE } from "@/games/timer/tidySongPictures";
+import { ENCOURAGE_PICTURE_QUEUE } from "@/games/encourage/pictures";
 
 // Pictures asked for that wait until they can be made cheaply (/bild-erzeugen). Every picture asked for comes in
 // here first; `bun run image queue` then makes at once what is already as cheap as it gets (a full sheet, or a
@@ -118,4 +120,6 @@ export const PICTURE_QUEUE: QueuedPicture[] = [
   ...BED_PICTURE_QUEUE,
   ...HANDWASH_PICTURE_QUEUE,
   ...TIDY_SONG_PICTURE_QUEUE,
+  ...ENCOURAGE_PICTURE_QUEUE,
+  ...EVERYDAY_PICTURE_QUEUE,
 ];

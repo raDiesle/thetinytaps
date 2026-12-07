@@ -87,8 +87,10 @@ export function ChapterBook({
   voice,
   first = "de",
   level,
+  sections,
   opensAt,
   onContents,
+  onAgain = onContents,
 }: {
   /** The story, in reading order. */
   chapters: StoryChapter[];
@@ -111,10 +113,17 @@ export function ChapterBook({
    * („/abstillen/nachts/“ in the game „/abstillen/“): without it both would give the game's one trophy.
    */
   level?: string;
+  /**
+   * Its chapters are only a short story's sections (the everyday stories, U-01): their headings show the section's name
+   * alone, without „Chapter 4:“ before it.
+   */
+  sections?: boolean;
   /** The page to open on (its place in the story, from 0): the first, or the one a link names. */
   opensAt: number;
   /** Back to the book's choice of stories (`StoryChoice.tsx`): the corner, ◀ on the first page and „Nochmal“. */
   onContents: () => void;
+  /** „Nochmal“ at its end: by default back to the choice (`onContents`); a book of one story at a time opens it again. */
+  onAgain?: () => void;
 }) {
   const t = useT();
   const { id: language } = useAppLanguage();
@@ -231,7 +240,8 @@ export function ChapterBook({
         <div className="cb-words-inner">
           {here.first && (
             <h2 className="cb-chapter">
-              {t(CHAPTER).replace("{n}", String(here.number))}: {translation?.chapters[here.chapter.id] ?? here.chapter.title}
+              {!sections && `${t(CHAPTER).replace("{n}", String(here.number))}: `}
+              {translation?.chapters[here.chapter.id] ?? here.chapter.title}
             </h2>
           )}
           <p className="cb-text" lang={languageOf(page) === language ? undefined : languageOf(page)}>
@@ -276,7 +286,7 @@ export function ChapterBook({
         </div>
       )}
       {/* One story, so only „Nochmal“; small in the corners, so the last picture stays free. */}
-      {last && <GameEnd delayMs={600} onAgain={onContents} corners level={level} />}
+      {last && <GameEnd delayMs={600} onAgain={onAgain} corners level={level} />}
       <DevTag code={here.code} id={page.id} />
       <FeedbackLayer effects={effects} />
     </div>

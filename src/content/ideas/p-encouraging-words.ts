@@ -16,6 +16,9 @@ export const encouragingWordsIdeas: IdeaArea = {
       why: "Eltern suchen Mutmach-Sprüche und Affirmationen für Kinder, und fast alles im Handel lobt Eigenschaften („Ich bin schlau“, „Ich bin stark“), was die Forschung kritisch sieht. Ein Poster, das sich auf die Forschung stützt, kostenlos, mit Fuchs und Bär und in sieben Sprachen, hängt im Kinderzimmer – und erinnert vor allem die Großen daran, was sie sagen wollen.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Gebaut am 7. Dezember 2026 als eigene Seite „Mutmach-Sätze“ im Buch „Gefühle“ (/mutmach-saetze/, Entscheidung des Nutzers: nicht im Druck-Assistenten der Belohnungstafel, darum auch kein Fotoabzug): die zehn Sätze als Kacheln mit Bild, ein Tipp zeigt einen groß und Tapsis Stimme liest ihn, sobald aufgenommen; hinter ⚙️ Name des Kindes, A4 oder A3 und Drucken (ein Blatt hochkant, der Name bleibt im Browser). In allen sieben Sprachen, auch für Suchmaschinen. Die zehn Bilder warten in der Bilder-Warteschlange (mutmach-…), die Aufnahmen bis du sie bestellst; bis die Bilder da sind und du den Titel geprüft hast (P-06), steht die Seite nur unter „🚧 In Arbeit“.",
     },
     {
       id: "P-02",

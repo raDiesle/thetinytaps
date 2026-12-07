@@ -568,8 +568,9 @@ next one, and its goal brings that way's own reward to the party. A full day get
 
 ## Printing
 
-`PrintPages` renders A4 pages (mm-sized, `@page` set per board) into `.rw-print-root` at the end of `<body>`; the print
-CSS hides everything else. The print is empty, with „Woche vom ____“ / „Datum ____“ to fill in (a calendar month prints its month, this one or
+`PrintPages` renders A4 pages (mm-sized, `@page` set per board) into the shared `PrintRoot` (`src/components/`, class
+`rw-print-root` for its pages) at the end of `<body>`, whose CSS hides everything else while printing – never a rule of
+this game's own hiding `body > :not(…)`, which once blanked out another game's print (the poster of „Mutmach-Sätze“). The print is empty, with „Woche vom ____“ / „Datum ____“ to fill in (a calendar month prints its month, this one or
 the next; four weeks print „1. Woche“ to „4. Woche“ without dates); options: orientation
 (auto: portrait for a day board with up to two tasks), colour or black and white to colour in (`InkChoice`; no inline colours, so `.rw-grey` wins), fields
 to colour in, a page of stickers to cut out, and a page of the tasks and the reward as picture cards to cut out

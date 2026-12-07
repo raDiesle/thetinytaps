@@ -1,0 +1,100 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
+import { LEVEL_IDS } from "@/content/levelPages";
+import { APP_LANGUAGES } from "@/lib/language";
+import { EVERYDAY_AR } from "./ar";
+import { EVERYDAY_DE } from "./de";
+import { EVERYDAY_ES } from "./es";
+import { EVERYDAY_HI } from "./hi";
+import { SORTS, STORY_TITLES } from "./names";
+import { EVERYDAY_PICTURE_QUEUE } from "./pictures";
+import { EVERYDAY_RU } from "./ru";
+import type { EverydayTranslation } from "./story";
+import { EVERYDAY_STORIES, MAX_LINE, pagesOf } from "./stories";
+import { EVERYDAY_ZH } from "./zh";
+
+const TRANSLATIONS: Record<string, EverydayTranslation> = {
+  de: EVERYDAY_DE,
+  zh: EVERYDAY_ZH,
+  hi: EVERYDAY_HI,
+  es: EVERYDAY_ES,
+  ar: EVERYDAY_AR,
+  ru: EVERYDAY_RU,
+};
+
+describe("Geschichten aus dem Alltag", () => {
+  test("every story has its own id, a known sort, a cover among its pages and a title in every app language", () => {
+    const ids = EVERYDAY_STORIES.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const story of EVERYDAY_STORIES) {
+      expect(Object.keys(SORTS), story.id).toContain(story.sort);
+      expect(
+        pagesOf(story).map((p) => p.id),
+        story.id,
+      ).toContain(story.cover);
+      for (const language of APP_LANGUAGES) expect(STORY_TITLES[story.id]?.[language], `${story.id} ${language}`).toBeTruthy();
+    }
+    expect(Object.keys(STORY_TITLES).sort()).toEqual([...ids].sort());
+  });
+
+  // Each story has its own address (`/alltagsgeschichten/<id>/`), which the build serves only when listed.
+  test("every story's address is a level page", () => {
+    expect([...LEVEL_IDS["/alltagsgeschichten/"]].sort()).toEqual(EVERYDAY_STORIES.map((s) => s.id).sort());
+  });
+
+  // U ideas: 8 to 12 pages in three to five sections parents would search for (a video's chapter marks), one short
+  // sentence a page, read aloud under its picture.
+  test("a story has 8 to 12 pages in 3 to 5 sections, each page with its own id and a short sentence", () => {
+    for (const story of EVERYDAY_STORIES) {
+      const pages = pagesOf(story);
+      expect(pages.length, story.id).toBeGreaterThanOrEqual(8);
+      expect(pages.length, story.id).toBeLessThanOrEqual(12);
+      expect(story.chapters.length, story.id).toBeGreaterThanOrEqual(3);
+      expect(story.chapters.length, story.id).toBeLessThanOrEqual(5);
+      expect(new Set(story.chapters.map((c) => c.id)).size, story.id).toBe(story.chapters.length);
+      expect(new Set(pages.map((p) => p.id)).size, story.id).toBe(pages.length);
+      for (const page of pages) {
+        expect(page.text.length, page.id).toBeLessThanOrEqual(MAX_LINE);
+        expect(page.picture.length, page.id).toBeGreaterThan(40);
+        expect(new Set(page.cast).size, page.id).toBe(page.cast.length);
+      }
+    }
+  });
+
+  // Every new text comes in every app language at once (root CLAUDE.md), and a translation never keeps a page or
+  // section the story no longer has.
+  test.each(Object.entries(TRANSLATIONS))("%s has every section and page of every story, and nothing else", (language, translation) => {
+    expect(Object.keys(translation).sort(), language).toEqual(EVERYDAY_STORIES.map((s) => s.id).sort());
+    for (const story of EVERYDAY_STORIES) {
+      const own = translation[story.id];
+      expect(Object.keys(own.chapters).sort(), `${language} ${story.id}`).toEqual(story.chapters.map((c) => c.id).sort());
+      expect(Object.keys(own.pages).sort(), `${language} ${story.id}`).toEqual(
+        pagesOf(story)
+          .map((p) => p.id)
+          .sort(),
+      );
+      for (const text of [...Object.values(own.chapters), ...Object.values(own.pages)]) {
+        expect(text.trim().length, `${language} ${story.id}`).toBeGreaterThan(0);
+        // Names are written in the language's own script (root CLAUDE.md).
+        if (["ru", "zh", "hi", "ar"].includes(language)) expect(text, `${language} ${story.id}`).not.toMatch(/[A-Za-z]/);
+      }
+    }
+  });
+
+  // Gentle and true (U ideas): nothing scolds, threatens or calls the child good or naughty.
+  test("nothing scolds, threatens or praises the child for being good", () => {
+    const words = /\b(naughty|bad boy|bad girl|good boy|good girl|or else|shame|stop crying|big boys|big girls)\b/i;
+    for (const story of EVERYDAY_STORIES) for (const page of pagesOf(story)) expect(page.text, page.id).not.toMatch(words);
+  });
+
+  test("every page's picture is made or waits in the queue, and the queue holds only pages", () => {
+    const pages = EVERYDAY_STORIES.flatMap((story) => pagesOf(story).map((page) => `${story.id}-${page.id}`));
+    for (const page of pages)
+      expect(EVERYDAY_PICTURE_QUEUE.some((p) => p.id === page) || existsSync(new URL(`./bilder/${page}.webp`, import.meta.url)), page).toBe(true);
+    for (const picture of EVERYDAY_PICTURE_QUEUE) expect(pages, picture.id).toContain(picture.id);
+    for (const picture of EVERYDAY_PICTURE_QUEUE) {
+      expect(picture.file).toStartWith("src/games/everyday/bilder/");
+      expect(picture.prompt, picture.id).toContain("No text");
+    }
+  });
+});
