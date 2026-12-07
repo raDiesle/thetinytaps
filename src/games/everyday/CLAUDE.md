@@ -12,8 +12,9 @@ stories here too, never books of their own on the shelf.
 ## Files
 
 - `stories.ts` – the types (`EverydayStory` → sections → pages), `EVERYDAY_STORIES` in the cards' order, `MAX_LINE`.
-- `<story>.ts` – one story each, written English first (`feelingIll.ts`: „Tapsi Feels Ill“, U-03; `buckleUp.ts`: „Click!
-  Buckle Up“, U-02).
+- `<story>.ts` – one story each, written English first (`feelingIll.ts`: „Tapsi Feels Ill“, U-03; `littlePrick.ts`: „The
+  Little Prick“, U-04; `mamaComesBack.ts`: „Mama Comes Back“, U-05; `shadow.ts`: „Who Lives in the Shadow?“, U-06;
+  `anger.ts`: „When Anger Comes“, U-07; `buckleUp.ts`: „Click! Buckle Up“, U-02).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -34,7 +35,9 @@ stories here too, never books of their own on the shelf.
   „布鲁诺“, „ब्रूनो“, „برونو“). Mark the story in `languageStatus.ts` (`"text"` until recorded) and list nothing new in
   the voice lists: `voiceLines.ts` and `recordedLines.ts` read the stories themselves.
 - Bruno is Tapsi's bear friend from Kita-Start and „Sleep Tight“, in the same clothes (red T-shirt, blue dungarees);
-  Papa Bear in a mustard-yellow sweater, Grandma Bear as in `src/components/bilder/buch-oma-baer.webp` (`pictures.ts`).
+  Papa Bear in a mustard-yellow sweater, Mama Bear in the pink cardigan of „Sleep Tight“, Grandma Bear as in
+  `src/components/bilder/buch-oma-baer.webp` (`pictures.ts`). Lena the babysitter is a young bear woman in a turquoise
+  hoodie, the doctor a bear woman in a white coat; no needle is ever seen in a picture, only the cotton pad.
   A new person or place gets its description in `WHO` / `PLACES` there, said on every page it is in.
 - Tapsi and the fox family (Mama with a flower in yellow, Papa with glasses in green) are the ones of the chapter books;
   their home is drawn from those books' pictures – the living room from „Abstillen“'s, Tapsi's room from the
@@ -50,9 +53,12 @@ stories here too, never books of their own on the shelf.
   (`withPictures`); the dev server shows it with placeholders. Once a story's pictures are there, `bun run previews
   alltagsgeschichten --url <dev server>` cuts its card's picture (from its `cover` page) and the game's line in the
   book's table of contents, which keeps its emoji until then (the built site shows no story without pictures).
+- A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
+  page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
+  blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.
 - A new story: its file, its line in `EVERYDAY_STORIES`, its title in `STORY_TITLES`, its id in `LEVEL_IDS`
   (`src/content/levelPages.ts`), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its translations in every
   language file, its row part in `languageStatus.ts` and `mascotStatus.ts`, and the game's search texts in `seo*.ts`
   updated where they name the stories.
 - Open (ideas): the parents' page after a story (U-25), a search page per story (U-26), „Weiter“ to the next story
-  (U-27: there are two now, but neither has a menu picture yet for „Weiter“ to show), the little buckle-up song (U-28).
+  (U-27: there are six now, but none has a menu picture yet for „Weiter“ to show), the little buckle-up song (U-28).

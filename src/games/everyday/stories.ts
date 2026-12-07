@@ -1,8 +1,12 @@
 import type { StoryChapter } from "@/components/ChapterBook";
 import type { EnglishFirst } from "@/lib/language";
+import { ANGER } from "./anger";
 import { BUCKLE_UP } from "./buckleUp";
 import { FEELING_ILL } from "./feelingIll";
+import { LITTLE_PRICK } from "./littlePrick";
+import { MAMA_COMES_BACK } from "./mamaComesBack";
 import { STORY_TITLES } from "./names";
+import { SHADOW } from "./shadow";
 
 // „Everyday Stories“ (idea U-01, user request, 7 December 2026): short read-aloud stories about everyday troubles in the
 // book „Feelings“, one card each, grouped by sort. Each story is a list of a few sections (`StoryChapter`, whose titles
@@ -13,13 +17,13 @@ import { STORY_TITLES } from "./names";
 export type StorySort = "arzt" | "abschied" | "angst" | "wut" | "unterwegs" | "alltag";
 
 /** Who can be in a story's pictures, each described once in `pictures.ts`. */
-export type Cast = "bruno" | "papa" | "oma" | "tapsi" | "mama" | "papa_fuchs";
+export type Cast = "bruno" | "papa" | "mama_baer" | "oma" | "tapsi" | "mama" | "papa_fuchs" | "lena" | "aerztin";
 
 /**
  * Where a page's picture is; each place's first page is drawn from the family pictures, its later pages from that one –
  * except Tapsi's home (`wohnzimmer`, `kinderzimmer`), drawn from the chapter books' pictures, so every book shows one home.
  */
-export type Place = "zuhause" | "auto" | "fahrt" | "oma" | "wohnzimmer" | "kinderzimmer";
+export type Place = "zuhause" | "auto" | "fahrt" | "oma" | "wohnzimmer" | "kinderzimmer" | "wartezimmer" | "sprechzimmer";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -57,7 +61,7 @@ export interface EverydayStory {
 export const MAX_LINE = 110;
 
 /** Every story, in the order of their cards (sorts in `SORTS` order, then as written). */
-export const EVERYDAY_STORIES: EverydayStory[] = [FEELING_ILL, BUCKLE_UP];
+export const EVERYDAY_STORIES: EverydayStory[] = [FEELING_ILL, LITTLE_PRICK, MAMA_COMES_BACK, SHADOW, ANGER, BUCKLE_UP];
 
 /** A story's title, in every app language (`names.ts`). */
 export const titleOf = (story: EverydayStory): EnglishFirst => STORY_TITLES[story.id];

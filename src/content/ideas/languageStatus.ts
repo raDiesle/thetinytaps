@@ -637,6 +637,30 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026, noch „in Bearbeitung“): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
       },
+      {
+        label: "💉 Der kleine Pieks",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-04, littlePrick.ts, /alltagsgeschichten/pieks/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "🧣 Mama kommt wieder",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-05, mamaComesBack.ts, /alltagsgeschichten/wiederkommen/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "🔦 Wer wohnt im Schatten?",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-06, shadow.ts, /alltagsgeschichten/schatten/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "🌋 Wenn die Wut kommt",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-07, anger.ts, /alltagsgeschichten/wut/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+      },
     ],
   },
   {
