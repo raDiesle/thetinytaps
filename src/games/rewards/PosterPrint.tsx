@@ -376,7 +376,7 @@ export function PosterPrint({
           )}
         </p>
       )}
-      <PosterGuide size={sizeName(format)} plan={plan} />
+      <PosterGuide size={sizeName(format)} />
       {createPortal(
         <div className="rw-poster-stage" aria-hidden>
           <div
@@ -548,11 +548,11 @@ function inlineSvgStyles(root: HTMLElement): () => void {
 }
 
 /**
- * From the saved picture to the poster in use (T-32, T-34): order it, hang it, and how the stars or the card to do go
- * on a poster that has no loose cards – a whiteboard marker on a frame's acrylic glass, wiped every Monday, or stickers
- * on the matte paper; a clothes peg on the frame points at a plan's card. Never small magnets (a choking hazard under three).
+ * From the saved picture to the poster ordered (T-32, T-34). How it is finished and used – a frame or a print on
+ * acrylic, stickers or a whiteboard marker, an arrow or a clothes peg – stands once, in the print step's ideas under it
+ * (`PrintTips`, user request, 7 December 2026), never a second time here.
  */
-function PosterGuide({ size, plan }: { size: string; plan: boolean }) {
+function PosterGuide({ size }: { size: string }) {
   const t = useT();
   const steps: { emoji: string; title: string; text: string }[] = [
     {
@@ -595,42 +595,6 @@ function PosterGuide({ size, plan }: { size: string; plan: boolean }) {
         es: `Suba la imagen a un servicio de fotos, elija un póster de ${size} y «mate» (no refleja y se notan menos las huellas). Que no la recorten («imagen completa»): nada importante está a menos de 5 mm del borde.`,
         ar: `ارفعوا الصورة إلى خدمة صور، واختاروا ملصقًا بمقاس ${size} و«مطفأ» (لا يعكس الضوء وتظهر عليه بصمات أقل). لا تسمحوا بقصّها («الصورة كاملة»): لا شيء مهم أقرب من 5 مم إلى الحافة.`,
         ru: `Загрузите картинку в фотосервис, выберите постер ${size} и «матовый» (не бликует, меньше отпечатков). Не давайте обрезать («изображение целиком»): ничего важного нет ближе 5 мм к краю.`,
-      }),
-    },
-    {
-      emoji: "🖼️",
-      title: t({ en: "In a frame", de: "Im Rahmen", zh: "装进相框", hi: "फ़्रेम में", es: "En un marco", ar: "في إطار", ru: "В рамке" }),
-      text: plan
-        ? t({
-            en: "A frame of the same size with acrylic glass (shatterproof) keeps the poster clean. A clothes peg on the frame points at the card that comes next – or your child ticks each card on the glass with a whiteboard marker, and you wipe it clean in the evening.",
-            de: "Ein Rahmen in derselben Größe mit Acrylglas (bruchsicher) hält das Poster sauber. Eine Wäscheklammer am Rahmen zeigt auf die Karte, die dran ist – oder Ihr Kind hakt jede Karte mit einem Whiteboard-Stift auf dem Glas ab, und abends wischen Sie es sauber.",
-            zh: "同样大小、带亚克力板（防碎）的相框能让海报保持干净。夹在相框上的晾衣夹指着下一张卡片——或者孩子用白板笔在玻璃上给每张卡片打勾，晚上您再擦干净。",
-            hi: "उसी साइज़ का एक्रिलिक ग्लास (न टूटने वाला) वाला फ़्रेम पोस्टर को साफ़ रखता है। फ़्रेम पर लगी कपड़े की चिमटी अगले कार्ड की ओर इशारा करती है – या आपका बच्चा व्हाइटबोर्ड मार्कर से शीशे पर हर कार्ड पर निशान लगाता है, और शाम को आप उसे पोंछ देते हैं।",
-            es: "Un marco del mismo tamaño con cristal acrílico (irrompible) mantiene limpio el póster. Una pinza en el marco señala la tarjeta que toca, o su peque marca cada tarjeta en el cristal con un rotulador de pizarra y por la noche usted lo borra.",
-            ar: "إطار بالمقاس نفسه بزجاج أكريليك (لا ينكسر) يحفظ الملصق نظيفًا. ملقط غسيل على الإطار يشير إلى البطاقة التالية – أو يضع الطفل علامة على كل بطاقة فوق الزجاج بقلم سبورة بيضاء، وتمسحونها مساءً.",
-            ru: "Рамка того же размера с акриловым стеклом (небьющимся) бережёт постер. Прищепка на рамке показывает на следующую карточку – или ребёнок отмечает каждую карточку маркером для доски на стекле, а вечером вы его стираете.",
-          })
-        : t({
-            en: "A frame of the same size with acrylic glass (shatterproof): your child ticks off each star on the glass with a whiteboard marker, and every Monday you wipe it clean for the new week. The fields are printed empty and big enough for a star drawn with a pen.",
-            de: "Ein Rahmen in derselben Größe mit Acrylglas (bruchsicher): Ihr Kind hakt jeden Stern mit einem Whiteboard-Stift auf dem Glas ab, und jeden Montag wischen Sie es für die neue Woche sauber. Die Felder sind leer gedruckt und groß genug für einen Stern mit dem Stift.",
-            zh: "同样大小、带亚克力板（防碎）的相框：孩子用白板笔在玻璃上画上每颗星星，每周一您把它擦干净，开始新的一周。格子印出来是空的，大小正好够用笔画一颗星。",
-            hi: "उसी साइज़ का एक्रिलिक ग्लास (न टूटने वाला) वाला फ़्रेम: आपका बच्चा व्हाइटबोर्ड मार्कर से शीशे पर हर तारा बनाता है, और हर सोमवार आप नए हफ़्ते के लिए उसे पोंछ देते हैं। खाने खाली छपते हैं और पेन से तारा बनाने लायक बड़े होते हैं।",
-            es: "Un marco del mismo tamaño con cristal acrílico (irrompible): su peque marca cada estrella en el cristal con un rotulador de pizarra, y cada lunes usted lo borra para la nueva semana. Las casillas se imprimen vacías y con sitio para una estrella dibujada.",
-            ar: "إطار بالمقاس نفسه بزجاج أكريليك (لا ينكسر): يرسم الطفل كل نجمة على الزجاج بقلم سبورة بيضاء، وتمسحونه كل يوم اثنين لأسبوع جديد. الخانات مطبوعة فارغة وكبيرة بما يكفي لنجمة بالقلم.",
-            ru: "Рамка того же размера с акриловым стеклом (небьющимся): ребёнок отмечает каждую звёздочку маркером для доски на стекле, а каждый понедельник вы стираете её для новой недели. Поля напечатаны пустыми и достаточно большими для звёздочки ручкой.",
-          }),
-    },
-    {
-      emoji: "⭐",
-      title: t({ en: "Without a frame", de: "Ohne Rahmen", zh: "不用相框", hi: "बिना फ़्रेम के", es: "Sin marco", ar: "بلا إطار", ru: "Без рамки" }),
-      text: t({
-        en: "Stickers stick straight onto matte photo paper, and the poster with them becomes a keepsake of what your child managed. No small magnets: children under three can swallow them.",
-        de: "Aufkleber halten direkt auf mattem Fotopapier, und das Poster wird mit ihnen zum Andenken an das, was Ihr Kind geschafft hat. Keine kleinen Magnete: Unter drei Jahren können sie verschluckt werden.",
-        zh: "贴纸可以直接贴在哑光相纸上，贴满后的海报就成了孩子所做到的事情的纪念。不要用小磁铁：三岁以下的孩子可能会吞下去。",
-        hi: "स्टिकर सीधे मैट फ़ोटो पेपर पर चिपक जाते हैं, और उनके साथ पोस्टर आपके बच्चे की कामयाबी की याद बन जाता है। छोटे चुंबक नहीं: तीन साल से छोटे बच्चे उन्हें निगल सकते हैं।",
-        es: "Las pegatinas se pegan directamente en el papel fotográfico mate, y con ellas el póster se convierte en un recuerdo de lo que su peque logró. Nada de imanes pequeños: los menores de tres años pueden tragárselos.",
-        ar: "تلتصق الملصقات مباشرة على ورق الصور المطفأ، ويصبح الملصق بها تذكارًا لما أنجزه الطفل. لا مغناطيسات صغيرة: قد يبتلعها الأطفال دون الثالثة.",
-        ru: "Наклейки держатся прямо на матовой фотобумаге, и с ними постер становится памятью о том, что ребёнок смог. Никаких маленьких магнитов: дети до трёх лет могут их проглотить.",
       }),
     },
   ];

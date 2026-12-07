@@ -598,18 +598,21 @@ function longestWord(name: string): number {
   return Math.max(...name.split(/\s+/).map((word) => [...word].length));
 }
 
-/** A gear beside the calendar's name, in the band's cream: a tap on the calendar opens the editor to set it up. */
+/**
+ * A gear beside the calendar's name, in the name's cream with a golden hub like the stars below: a tap on the calendar
+ * opens the editor to set it up.
+ */
 function CalendarGear() {
   const teeth = 8;
   return (
     <svg className="shelf-calendar-gear" viewBox="0 0 40 40" aria-hidden>
-      <g fill="#fff6dc" stroke="#8f2a22" strokeWidth={1.2} strokeLinejoin="round">
+      <g fill="#fff6dc" stroke="#133352" strokeWidth={1.2} strokeLinejoin="round">
         {Array.from({ length: teeth }, (_, i) => (
           <rect key={i} x={16.5} y={2.5} width={7} height={9} rx={1.6} transform={`rotate(${(i * 360) / teeth} 20 20)`} />
         ))}
         <circle cx={20} cy={20} r={12.5} />
       </g>
-      <circle cx={20} cy={20} r={5} fill="#c23a30" stroke="#8f2a22" strokeWidth={1.2} />
+      <circle cx={20} cy={20} r={5} fill="#ffc531" stroke="#c07d0c" strokeWidth={1.2} />
     </svg>
   );
 }

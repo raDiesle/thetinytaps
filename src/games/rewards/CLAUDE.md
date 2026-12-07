@@ -262,8 +262,8 @@ the tabs no longer unfold in the wizard. No „Digital verwenden“ (user reques
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
 languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Bearbeiten (the chart's content: user
-request, 6 December 2026, never „Inhalt“), Stil, Nutzung, Karten (where cards are a choice), Format, Extras (where there
-are some), Drucken. **Nothing in the row moves from step to step, and the line is one** (user feedback, 6 December
+request, 6 December 2026, never „Inhalt“), Stil, Nutzung, Karten (where cards are a choice), Format, Extras (only a plan's
+Jetzt – Dann has some), Drucken. **Nothing in the row moves from step to step, and the line is one** (user feedback, 6 December
 2026: „dass die Position wandert … und dass die Linie nicht zusammenhängend mit jedem Schritt ist, ist komisch … aktueller
 Schritt nicht deutlich genug“): the steps are grid columns of one width, each round centred on the same line
 (`--rw-step-ring`) with its word under it, and one unbroken track runs from round to round behind them (each step's
@@ -504,17 +504,17 @@ December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der Kachel von �
 dessen ist … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“, replacing the question that came under both cards
 after a tap on „Drucken“, 6 December): it says that grown-ups pick where they print and the site prescribes no
 service, has no drawing of its own, and shows at once „Wo möchten Sie die Tafel drucken?“ with **„Als Fotoposter“
-first, „Empfohlen“** – its first line what a photo service offers beyond a printer at home: acrylic, a big format,
-photo quality (`POSTER_PROS`) – drawn as a photo service ordered from the phone (`PhotoServicePic`), and „Zu Hause auf
+first, „Empfohlen“** – its first line what a photo service offers beyond a printer at home: a print on acrylic, a big
+format, photo quality (`POSTER_PROS`) – drawn as a photo service ordered from the phone (`PhotoServicePic`), and „Zu Hause auf
 Papier“ as a printer (`PrinterPic`) (`WhereRow`, rendered by the panels as their step `"where"`); a tap on either picks
 it and „Weiter“ on its foot goes on – the tile's two answers and „Am Bildschirm“ are one choice, picking one unpicks
 the other (`OutputStep`'s `picked`, `WherePick`) –, and the poster is the default where nothing was answered (`medium ?? "poster"`) –, **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown has no way step, `printsCards` never), **medium** –
 „Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
-where it applies (`FinishStep`: on a fixed sheet acrylic or not, each with what speaks for and against it and a link to
-frames, `AcrylicNote` then in the print step; on a Jetzt – Dann without a Zähler the arrow, the „Jetzt“ field,
-stickers or pen) and **print**, the only step with the preview: the poster's panel, the cards' photo prints, or the A4
-group with its own options (orientation, ink, the note) and „Drucken“. Choices are cards (`OptionCard`): a small
+only on a Jetzt – Dann without a Zähler (`FinishStep`: the arrow, the „Jetzt“ field, stickers or pen) and **print**,
+the only step with the preview: the poster's panel, the cards' photo prints, or the A4 group with its own options
+(orientation, ink, the note) and „Drucken“, and under it the ideas for finishing and using the chart (`PrintTips`, see
+the rules). Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
 and its name highlighted. On top of every step the stepper alone (`StepRow`, above), never sticky. A tap on a choice
 picks it, and every step goes on with the arrow on the picked card, as the wizard's first questions do. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
@@ -603,8 +603,9 @@ the edge and a calm middle, T-48), each with a `-quer` twin for a landscape post
 The preview dashes the `POSTER_SAFE_MM` margin, warns where a picture prints under `SHARP_DPI` and names the largest
 sharp format (`blurriest`, `largestSharp`), and a door of 2 m shows the poster at true size beside it (`DoorScale`, the
 one everyday thing used as a measure, user request, 3 December 2026: a door, bed and child at once were too much).
-Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
-„ganzes Bild“, an acrylic frame and a whiteboard marker or stickers, a clothes peg for a plan.
+Then „💾 Speichern“ / „📤 Teilen“ and the guide: save, order matte as „ganzes Bild“. How the poster is finished and
+used (a frame or a print on acrylic, stickers or a marker, an arrow or a clothes peg) stands once, in `PrintTips` under
+it, never again in the guide.
 
 ## Rules
 
@@ -671,11 +672,11 @@ Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
   same steps, never a second wizard: a new world or shortcut enters `makeSteps` at a step of its own. Nothing on the
   page above the chart takes a row of its own beside the tabs' row (`rewards.test.ts`). Making asks one question at
   a time – edit, style, print or on screen? (with „Drucken“ a tile holding its answers: at a photo service or at home?, user
-  requests, 6 and 7 December 2026 – never a step of its own later, nor a question under the cards), fixed or swappable?, where to print the cards?, acrylic and marking,
+  requests, 6 and 7 December 2026 – never a step of its own later, nor a question under the cards), fixed or swappable?, where to print the cards?, marking (a Jetzt – Dann only),
   print (`makeSteps`) –
   with the stepper of one word a step (user request, 6 December 2026, replacing „never the numbered steps“; „Zurück“ at
   its start since 7 December 2026, the way on in each step), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
-  photo cards, acrylic) is a step of it, never an option while editing, and the print's preview comes only in the last
+  photo cards) is a step of it, never an option while editing, and the print's preview comes only in the last
   step, after every question (user request, 5 December 2026; `rewards.test.ts`).
 - **No print text names a photo service or shop of one country** (user request, 5 December 2026: they differ by
   country): „bei einem Fotoservice Ihrer Wahl“, never dm, Rossmann, Müller, CEWE or Pixum; and the first question about
@@ -688,11 +689,20 @@ Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
 - **A choice of the print wizard shows what it makes** (user request, 3 December 2026): a card with a small drawing of
   the result, its name, and in a few words what speaks for and against it (`OptionCard`, ✓ and – at the start of each
   line) – never a bare toggle or a paragraph of notes.
+- **How the chart is finished and used is an idea of the last step, never a choice** (user request, 7 December 2026:
+  „‚im Acrylrahmen‘ soll keine Option sein zum Auswählen … ein Vorschlag, welches Produkt gedruckt werden kann im
+  Fotoservice – nicht angezeigt, wenn man ‚Zu Hause drucken‘ ausgewählt hat … alles soll auch visuelle Hilfe
+  bekommen“): under the print step `PrintTips` shows tiles, each a small drawing, a title and a few words with its
+  shop link – an acrylic frame bought for the print and the picture ordered printed on acrylic (both only for the
+  photo poster, never for a print at home), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow), stickers
+  or a whiteboard marker's crosses (on the poster: they come off photo paper and acrylic again; at home: a new sheet
+  when it is full, or laminated), and Velcro dots (only with cards to swap). Nothing there is picked or stored, and a
+  new idea of that kind joins them with its drawing, never as a question of the wizard (`rewards.test.ts`).
 - **Every question of the wizards marks its default answer „Empfohlen“** (`OptionCard recommended`, user request, 6
   December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“): the answer a new
   chart starts with – the kind of „Mein Tag“ (a Belohnungstafel), the view a new chart of that kind starts in, a view's
   first look –, the same whatever was picked before, and in the print's questions the first card, which is always the
-  default (no acrylic, so „Ohne Rahmen“ stands before „Im Acrylrahmen“; the arrow, the photo poster inside „Drucken“). A new question
+  default (the arrow, the photo poster inside „Drucken“). A new question
   marks one too, its default first where nothing else decides it (`rewards.test.ts` fails on a row without). The mark is
   a red prize ribbon with a golden star and notched ends, stuck on askew over the card's top edge, white on the red of the
   book's titles (`.rw-option-badge`; user request, 7 December 2026: the small green pill was hardly seen) – never a plain
@@ -1000,7 +1010,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
   A4 with the cards to cut out (`CutCardPages`) – whether cards come is `printsCards`: a Countdown never, a Jetzt – Dann
   with the field always, every other plan as chosen; `PrintSteps.tsx` – the wizard's parts shared by board and plan
-  (`makeSteps`, `StepRow`, `OutputStep`, `WayStep`, `MediumStep`, `FinishStep`, `AcrylicNote`, the option cards and their drawings);
+  (`makeSteps`, `StepRow`, `OutputStep`, `WayStep`, `MediumStep`, `FinishStep`, `PrintTips`, the option cards and their drawings);
   `DoorScale.tsx` – a print beside a door at true size;
   `planSettings.ts` – plans, current one, print options
   (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, the two worlds (`WorldSwitch`, `PAGE_WORLDS`), `Pick` (a picture card to choose in the editor's windows);
@@ -1115,8 +1125,8 @@ beside it close it without a tick. The plan prints every ritual it has as a card
 - Every print instruction that names something to buy links a search at the Amazon store of the visitor's country
   (`shopLinks.tsx`, `amazonStore` from the browser's languages, else the app language's; user request, 5 December
   2026), in every app language, the link's words never naming the shop: „Aufkleber“ → `StickerLink`, „Klettpunkte“ →
-  `VelcroLink`, acrylic frames → `AcrylicLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the photo
-  guide and the plan's note alike, never in one place only (`rewards.test.ts` checks). On amazon.de the user's own
+  `VelcroLink`, acrylic frames → `AcrylicLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the print
+  step's ideas (`PrintTips`) and the plan's note alike, never in one place only (`rewards.test.ts` checks). On amazon.de the user's own
   picks stay (`STICKER_EXAMPLE`, `VELCRO_EXAMPLE`); where the country has no store (Russia, China) nothing is linked.
   Links are cut to the product or search, without tracking parameters.
 - Pictures for the boards are made for print first: cards go on a photo format every shop sells (`PHOTO_FORMATS`,

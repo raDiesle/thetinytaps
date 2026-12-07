@@ -4,7 +4,7 @@ import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
 import { BackArrowIcon, DESIGN, PRINT } from "./pageParts";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, type TickWay } from "./settings";
-import { AcrylicLink, MarkerLink, StickerLink } from "./shopLinks";
+import { AcrylicLink, MarkerLink, StickerLink, VelcroLink } from "./shopLinks";
 
 // Making a chart as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
 // Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“): the chart's content is changed, then its style,
@@ -97,8 +97,8 @@ export const STEP_WORDS: Record<WizardStep, EnglishFirst> = {
  * The steps a chart goes through: its content in the editor, its style, the question „print or on screen?“ (which
  * asks for paper at once where the sheet is printed, user request, 6 December 2026), then the way where it may have
  * cards (a Countdown has none), where the cards to cut out are printed (`cutOut`: only where they are swapped), the
- * frame and marking where there is something to choose (`finish`: a fixed sheet's acrylic, a Jetzt – Dann's arrow,
- * field, stickers or pen), and the print.
+ * frame and marking where there is something to choose (`finish`: a Jetzt – Dann's arrow, field,
+ * stickers or pen), and the print.
  */
 export const makeSteps = (cards: boolean, cutOut: boolean, finish: boolean): MakeStep[] => [
   "edit",
@@ -847,13 +847,13 @@ const A4_CONS: Point[] = [
 /** The poster's pros: first what it offers beyond a printer at home (user request, 7 December 2026). */
 const POSTER_PROS: Point[] = [
   {
-    en: "✓ More ways to use the chart than at home: in an acrylic frame, in a big format, in photo quality",
-    de: "✓ Mehr Möglichkeiten als zu Hause: im Acrylrahmen, im großen Format, in Fotoqualität",
-    zh: "✓ 比在家打印选择更多：装进亚克力相框、做成大尺寸、照片画质",
-    hi: "✓ घर से ज़्यादा विकल्प: ऐक्रेलिक फ़्रेम में, बड़े आकार में, फ़ोटो जैसी क्वालिटी में",
-    es: "✓ Más posibilidades que en casa: en marco de metacrilato, en gran formato, con calidad fotográfica",
-    ar: "✓ إمكانات أكثر من البيت: في إطار أكريليك، بحجم كبير، بجودة الصور",
-    ru: "✓ Больше возможностей, чем дома: в акриловой рамке, большого формата, в фотокачестве",
+    en: "✓ More ways to use the chart than at home: printed on acrylic, in a big format, in photo quality",
+    de: "✓ Mehr Möglichkeiten als zu Hause: als Acrylglasbild, im großen Format, in Fotoqualität",
+    zh: "✓ 比在家打印选择更多：印在亚克力上、做成大尺寸、照片画质",
+    hi: "✓ घर से ज़्यादा विकल्प: ऐक्रिलिक पर छपाई, बड़े आकार में, फ़ोटो जैसी क्वालिटी में",
+    es: "✓ Más posibilidades que en casa: impresa en metacrilato, en gran formato, con calidad fotográfica",
+    ar: "✓ إمكانات أكثر من البيت: مطبوعة على الأكريليك، بحجم كبير، بجودة الصور",
+    ru: "✓ Больше возможностей, чем дома: печать на акриле, большой формат, фотокачество",
   },
   {
     en: "✓ Firm and wipeable, no laminating",
@@ -1153,233 +1153,296 @@ function AcrylicPic() {
   );
 }
 
-/** The sheet bare, its corner curling a little. */
-function BarePic() {
+/** The picture printed onto a thick plate of acrylic glass: its edge seen, a spacer screw in each corner, a glare. */
+function AcrylicPrintPic() {
   return (
     <svg viewBox="0 0 120 80">
-      <path d="M20 8 h80 v52 l-14 12 h-66 z" fill={PAPER} stroke={INK} strokeWidth="1.5" />
-      <path d="M100 60 l-14 0 0 12" fill="#e9e1d3" stroke={INK} strokeWidth="1" />
-      {[28, 52, 76].map((x) => (
-        <rect key={x} x={x} y="20" width="16" height="16" rx="2" fill={CARD} stroke={INK} strokeWidth="0.8" />
+      <rect x="19" y="11" width="88" height="62" rx="3" fill="#a9d6ee" stroke={INK} strokeWidth="1" />
+      <rect x="14" y="6" width="88" height="62" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.5" />
+      {[24, 50, 76].map((x) => (
+        <rect key={x} x={x} y="20" width="18" height="18" rx="2" fill={CARD} stroke={INK} strokeWidth="0.8" />
       ))}
+      <path d="M30 50 l2.2 4.5 5 .7 -3.6 3.5 .9 5 -4.5-2.4 -4.5 2.4 .9-5 -3.6-3.5 5-.7z" fill={MAIN} stroke="#c98a00" strokeWidth="0.6" />
+      {[
+        [20, 12],
+        [96, 12],
+        [20, 62],
+        [96, 62],
+      ].map(([cx, cy]) => (
+        <circle key={`${cx}${cy}`} cx={cx} cy={cy} r="2.8" fill="#e4e4e4" stroke={INK} strokeWidth="0.8" />
+      ))}
+      <path d="M44 68 L78 6 h12 L56 68 z" fill="#ffffff" opacity="0.5" />
     </svg>
   );
 }
 
-const ACRYLIC_PROS: Point[] = [
-  {
-    en: "✓ A pen wipes off and stickers peel off again – the same sheet every day",
-    de: "✓ Stift wischt sich ab, Aufkleber lösen sich wieder – jeden Tag dasselbe Blatt",
-    zh: "✓ 笔迹能擦掉，贴纸也能揭下——同一张纸天天用",
-    hi: "✓ पेन मिट जाता है और स्टिकर फिर से उतर जाते हैं – हर दिन वही पन्ना",
-    es: "✓ El rotulador se borra y las pegatinas se despegan: la misma hoja cada día",
-    ar: "✓ يُمسح القلم وتُنزع الملصقات من جديد – الورقة نفسها كل يوم",
-    ru: "✓ Маркер стирается, наклейки снимаются – один лист на каждый день",
-  },
-  {
-    en: "✓ Protects the print, looks like a bought one",
-    de: "✓ Schützt den Druck, sieht aus wie gekauft",
-    zh: "✓ 保护打印品，看起来像买来的",
-    hi: "✓ छपाई को बचाता है, खरीदा हुआ लगता है",
-    es: "✓ Protege la impresión y parece comprada",
-    ar: "✓ يحمي المطبوع ويبدو كأنه مشترى",
-    ru: "✓ Защищает печать, выглядит как купленный",
-  },
-];
-const ACRYLIC_CONS: Point[] = [
-  {
-    en: "– A frame the size of the print costs a little – or have it printed behind acrylic right away",
-    de: "– Ein Rahmen in der Größe des Drucks kostet etwas – oder gleich hinter Acrylglas drucken lassen",
-    zh: "– 要买一个和打印品一样大的相框——或者直接印在亚克力后面",
-    hi: "– छपाई के नाप का फ़्रेम थोड़ा खर्च माँगता है – या सीधे ऐक्रिलिक के पीछे छपवाएँ",
-    es: "– Un marco del tamaño de la impresión cuesta algo; o se imprime directamente tras metacrilato",
-    ar: "– إطار بمقاس المطبوع يكلّف قليلًا – أو اطبعوه مباشرة خلف الأكريليك",
-    ru: "– Рамка по размеру печати стоит денег – или сразу закажите печать под акрилом",
-  },
-];
-const BARE_PROS: Point[] = [
-  {
-    en: "✓ Nothing more to buy",
-    de: "✓ Nichts weiter zu kaufen",
-    zh: "✓ 不用再买别的",
-    hi: "✓ और कुछ खरीदना नहीं",
-    es: "✓ Nada más que comprar",
-    ar: "✓ لا حاجة لشراء شيء آخر",
-    ru: "✓ Больше ничего покупать не нужно",
-  },
-];
-const BARE_CONS: Point[] = [
-  {
-    en: "– Paper creases, and a pen stays: print a new sheet now and then",
-    de: "– Papier knittert, und Stift bleibt: ab und zu ein neues Blatt drucken",
-    zh: "– 纸会皱，笔迹擦不掉：隔段时间要重新打印",
-    hi: "– कागज़ मुड़ता है और पेन नहीं मिटता: कभी-कभी नया पन्ना छापें",
-    es: "– El papel se arruga y el rotulador no se borra: imprima una hoja nueva de vez en cuando",
-    ar: "– يتجعّد الورق ولا يُمسح القلم: اطبعوا ورقة جديدة من حين لآخر",
-    ru: "– Бумага мнётся, ручка не стирается: время от времени печатайте новый лист",
-  },
-];
-
-/** On acrylic the pen and the stickers come off again: said on their cards instead of what speaks against paper. */
-const ON_ACRYLIC: Record<TickWay, Point> = {
-  pen: {
-    en: "✓ On the acrylic a whiteboard marker wipes off, and it starts again",
-    de: "✓ Auf dem Acryl wischt sich ein Whiteboard-Stift ab, und es geht von vorn los",
-    zh: "✓ 在亚克力上白板笔能擦掉，重新开始",
-    hi: "✓ ऐक्रिलिक पर व्हाइटबोर्ड मार्कर मिट जाता है, और फिर से शुरू",
-    es: "✓ Sobre el metacrilato el rotulador de pizarra se borra y se empieza de nuevo",
-    ar: "✓ على الأكريليك يُمسح قلم السبورة ويبدأ من جديد",
-    ru: "✓ С акрила маркер для доски стирается – и всё сначала",
-  },
-  sticker: {
-    en: "✓ On the acrylic they peel off again: one sheet lasts and lasts",
-    de: "✓ Vom Acryl lösen sie sich wieder: ein Blatt hält und hält",
-    zh: "✓ 贴在亚克力上还能揭下：一张纸能一直用",
-    hi: "✓ ऐक्रिलिक से वे फिर उतर जाते हैं: एक पन्ना चलता रहता है",
-    es: "✓ Del metacrilato se despegan otra vez: una hoja dura y dura",
-    ar: "✓ تُنزع عن الأكريليك من جديد: تدوم الورقة طويلًا",
-    ru: "✓ С акрила они снова снимаются: один лист служит долго",
-  },
-};
-
-/** What a frame step decides: whether a fixed sheet goes behind acrylic. */
-/** Over the print step where the sheet goes behind acrylic: what to do with it, and where a frame is found. */
-export function AcrylicNote() {
-  const t = useT();
+/** A card lifted off the sheet, a fuzzy Velcro dot on its back, and the dot's partner on the empty place it goes. */
+function VelcroPic() {
   return (
-    <p className="rw-shop-line">
-      {t({
-        en: "Behind acrylic: print the sheet, lay it in the frame, and mark on the glass with a whiteboard marker or stickers.",
-        de: "Hinter Acryl: das Blatt drucken, in den Rahmen legen und auf dem Glas mit Whiteboard-Stift oder Stickern markieren.",
-        zh: "放在亚克力后面：打印出来放进相框，在亚克力上用白板笔或贴纸做标记。",
-        hi: "ऐक्रिलिक के पीछे: शीट प्रिंट करें, फ़्रेम में रखें, और ऊपर व्हाइटबोर्ड मार्कर या स्टिकर से निशान लगाएँ।",
-        es: "Tras metacrilato: imprima la hoja, póngala en el marco y marque encima con rotulador de pizarra o pegatinas.",
-        ar: "خلف الأكريليك: اطبعوا الورقة وضعوها في الإطار، وضعوا العلامات على السطح بقلم سبورة أو ملصقات.",
-        ru: "Под акрилом: напечатайте лист, вложите в рамку и отмечайте поверх маркером для доски или наклейками.",
-      })}
-      <AcrylicLink />
-    </p>
+    <svg viewBox="0 0 120 80">
+      <rect x="6" y="8" width="72" height="64" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.5" />
+      <rect x="14" y="20" width="24" height="24" rx="2" fill={CARD} stroke={INK} strokeWidth="1" />
+      <rect x="46" y="20" width="24" height="24" rx="2" fill="none" stroke={INK} strokeWidth="1" strokeDasharray="2 2" />
+      <circle cx="58" cy="32" r="5.5" fill="#9aa3ad" stroke={INK} strokeWidth="0.8" />
+      <path d="M55 30 h6 M55 32 h6 M55 34 h6" stroke="#6b737c" strokeWidth="0.7" />
+      <g transform="rotate(12 98 42)">
+        <rect x="84" y="28" width="28" height="28" rx="2" fill="#f3ead8" stroke={INK} strokeWidth="1.2" />
+        <circle cx="98" cy="42" r="6" fill="#f7f7f7" stroke={INK} strokeWidth="0.8" strokeDasharray="1 1" />
+      </g>
+      <path d="M84 60 Q72 66 62 42" fill="none" stroke={INK} strokeWidth="1" strokeDasharray="2 2" />
+      <path d="M59 46 l3 -5 3 5" fill="none" stroke={INK} strokeWidth="1" />
+    </svg>
   );
 }
 
-export interface AcrylicPick {
-  on: boolean;
-  onAcrylic: (on: boolean) => void;
+/** What the print step's ideas depend on: where the sheet is printed and how it is used. */
+export interface TipsFor {
+  /** The sheet goes to a photo service as a poster: only then acrylic is suggested, a frame or a print on it. */
+  poster: boolean;
+  /** Cards are cut out and swapped: Velcro holds them. */
+  cards: boolean;
+  /** A plan's arrow shows the card that is up. */
+  arrow: boolean;
 }
 
 /**
- * The frame and marking step (user request, 5 December 2026: „mit Acryl (und sein Vorteil) oder ohne … bei dieser
- * Variante kann man dann entweder einen Pfeil wandern lassen (z. B. Tesafilm), oder auf Acryl mit Stift oder mit
- * Sticker“): a sheet with every card fixed goes behind acrylic or not, and a Jetzt – Dann then picks what shows the card
- * that is up or done – the paper arrow held by tape, the „Jetzt“ field (only with cards to swap), or circles for a pen or
- * stickers, their number chosen by ▲ ▼ (user request, 4 December 2026). Under each question a search for what it needs
- * at the Amazon store of the visitor's country (`shopLinks.tsx`).
+ * Ideas for using and finishing the printed chart, under the last step (user request, 7 December 2026: „‚im
+ * Acrylrahmen‘ soll keine Option sein zum Auswählen … Das sind im letzten Schritt Erklärungen, wie man die Tafel
+ * verwenden und veredeln kann bzw. bestellen … alles soll auch visuelle Hilfe bekommen“): each a small drawing, a title
+ * and a few words, with a search for what it needs (`shopLinks.tsx`) – never a choice. Acrylic, a frame bought for the
+ * print or the picture printed onto it at the photo service, shows only for the photo poster, never for a print at
+ * home (same request); Velcro only where cards are swapped, the arrow only where a plan shows what is up.
  */
-export function FinishStep({ way, acrylic, nowWay, onNext }: { way: PrintWay; acrylic?: AcrylicPick; nowWay?: NowWayPick; onNext?: () => void }) {
+export function PrintTips({ poster, cards, arrow }: TipsFor) {
   const t = useT();
-  // The arrow on goes on the last question's picked card, where the step ends.
-  const acrylicNext = nowWay ? undefined : onNext;
+  const tips: { id: string; picture: ReactNode; title: string; text: string; link?: ReactNode }[] = [];
+  if (poster) {
+    tips.push(
+      {
+        id: "frame",
+        picture: <AcrylicPic />,
+        title: t({
+          en: "Buy an acrylic frame for the print",
+          de: "Einen Acrylrahmen zum Ausdruck dazukaufen",
+          zh: "给打印品配一个亚克力相框",
+          hi: "प्रिंट के लिए एक ऐक्रिलिक फ़्रेम खरीदें",
+          es: "Compre un marco de metacrilato para la impresión",
+          ar: "اشتروا إطار أكريليك للمطبوع",
+          ru: "Купите к распечатке акриловую рамку",
+        }),
+        text: t({
+          en: "A frame the size of the print, with acrylic glass (it doesn’t break), keeps the chart clean. Stickers and a whiteboard marker on the glass come off again – one print lasts for months.",
+          de: "Ein Rahmen in der Größe des Drucks mit Acrylglas (bruchsicher) hält die Tafel sauber. Aufkleber und Whiteboard-Stift auf dem Glas gehen wieder ab – ein Druck hält monatelang.",
+          zh: "和打印品一样大、带亚克力板（不易碎）的相框能让表格保持干净。贴在板上的贴纸和白板笔迹都能去掉——一张能用好几个月。",
+          hi: "प्रिंट के नाप का ऐक्रिलिक ग्लास (न टूटने वाला) वाला फ़्रेम चार्ट को साफ़ रखता है। शीशे पर लगे स्टिकर और व्हाइटबोर्ड मार्कर फिर से हट जाते हैं – एक प्रिंट महीनों चलता है।",
+          es: "Un marco del tamaño de la impresión con metacrilato (irrompible) mantiene limpia la tabla. Las pegatinas y el rotulador de pizarra se quitan del cristal: una impresión dura meses.",
+          ar: "إطار بمقاس المطبوع بزجاج أكريليك (لا ينكسر) يحفظ اللوحة نظيفة. تُزال الملصقات وقلم السبورة عن الزجاج من جديد – ويدوم المطبوع شهورًا.",
+          ru: "Рамка размером с распечатку, с акриловым стеклом (небьющимся), бережёт таблицу. Наклейки и маркер для доски со стекла снимаются – одной распечатки хватает на месяцы.",
+        }),
+        link: <AcrylicLink />,
+      },
+      {
+        id: "acrylic",
+        picture: <AcrylicPrintPic />,
+        title: t({
+          en: "Or order it printed on acrylic",
+          de: "Oder gleich als Acrylglasbild bestellen",
+          zh: "或者直接订购亚克力版",
+          hi: "या सीधे ऐक्रिलिक प्रिंट मँगाएँ",
+          es: "O pídala directamente impresa en metacrilato",
+          ar: "أو اطلبوها مطبوعة على الأكريليك مباشرة",
+          ru: "Или сразу закажите печать на акриле",
+        }),
+        text: t({
+          en: "Most photo services print the same picture straight onto acrylic glass instead of paper: no frame needed, it wipes clean, and stickers and pen come off again. Choose the same size and “fit the whole picture”.",
+          de: "Die meisten Fotoservices drucken dasselbe Bild statt auf Papier direkt auf Acrylglas: Kein Rahmen nötig, es lässt sich abwischen, und Aufkleber und Stift gehen wieder ab. Dieselbe Größe und „ganzes Bild“ wählen.",
+          zh: "大多数冲印服务都能把同一张图直接印在亚克力板上，而不是纸上：不用相框，能擦干净，贴纸和笔迹也能去掉。选同样的尺寸和“完整图片”。",
+          hi: "ज़्यादातर फ़ोटो सेवाएँ वही तस्वीर कागज़ की जगह सीधे ऐक्रिलिक ग्लास पर छाप देती हैं: फ़्रेम की ज़रूरत नहीं, पोंछकर साफ़ होता है, और स्टिकर व पेन फिर से हट जाते हैं। वही साइज़ और „पूरी तस्वीर“ चुनें।",
+          es: "La mayoría de los servicios de fotos imprimen la misma imagen directamente sobre metacrilato en vez de papel: sin marco, se limpia con un paño y las pegatinas y el rotulador se quitan. Elija el mismo tamaño e «imagen completa».",
+          ar: "تطبع معظم خدمات الصور الصورة نفسها مباشرة على زجاج الأكريليك بدل الورق: لا حاجة لإطار، تُمسح بسهولة، وتُزال الملصقات والقلم من جديد. اختاروا المقاس نفسه و«الصورة كاملة».",
+          ru: "Большинство фотосервисов печатают ту же картинку прямо на акриле вместо бумаги: рамка не нужна, поверхность протирается, наклейки и маркер снимаются. Выберите тот же размер и «изображение целиком».",
+        }),
+      },
+    );
+  }
+  if (arrow) {
+    tips.push({
+      id: "arrow",
+      picture: <ArrowPic />,
+      title: t({
+        en: "An arrow for what’s up",
+        de: "Ein Pfeil für das, was dran ist",
+        zh: "用箭头指出现在做什么",
+        hi: "अभी क्या है, उसके लिए एक तीर",
+        es: "Una flecha para lo que toca",
+        ar: "سهم لما حان دوره",
+        ru: "Стрелка для того, что сейчас",
+      }),
+      text: poster
+        ? t({
+            en: "Cut an arrow out of paper and move it on with a strip of tape – or clip a clothes peg to the frame next to the card that is up.",
+            de: "Schneiden Sie einen Pfeil aus Papier aus und schieben Sie ihn mit einem Streifen Klebeband weiter – oder klemmen Sie eine Wäscheklammer an den Rahmen neben die Karte, die dran ist.",
+            zh: "用纸剪一个箭头，用一小条胶带往前移——或者在相框上、现在要做的卡片旁边夹一个晾衣夹。",
+            hi: "कागज़ से एक तीर काटें और टेप की पट्टी से उसे आगे खिसकाएँ – या जिस कार्ड की बारी है उसके पास फ़्रेम पर कपड़े की चिमटी लगाएँ।",
+            es: "Recorte una flecha de papel y muévala con una tira de cinta adhesiva, o ponga una pinza en el marco junto a la tarjeta que toca.",
+            ar: "قصّوا سهمًا من الورق وحرّكوه بشريط لاصق صغير – أو ثبّتوا ملقط غسيل على الإطار بجانب البطاقة التي حان دورها.",
+            ru: "Вырежьте стрелку из бумаги и передвигайте её полоской скотча – или прицепите прищепку к рамке рядом с карточкой, которая сейчас.",
+          })
+        : t({
+            en: "The arrow comes on the sheet: cut it out and move it on with a strip of tape, so your child sees what is up now and what comes next.",
+            de: "Der Pfeil kommt mit aufs Blatt: ausschneiden und mit einem Streifen Klebeband weiterschieben – so sieht Ihr Kind, was jetzt dran ist und was als Nächstes kommt.",
+            zh: "箭头也印在纸上：剪下来，用一小条胶带往前移，孩子就能看到现在做什么、接下来做什么。",
+            hi: "तीर भी शीट पर छपता है: उसे काटें और टेप की एक पट्टी से आगे खिसकाएँ – ताकि आपका बच्चा देखे कि अभी क्या है और आगे क्या आता है।",
+            es: "La flecha viene en la hoja: recórtela y muévala con una tira de cinta adhesiva, así su peque ve lo que toca ahora y lo que viene después.",
+            ar: "السهم مطبوع على الورقة: قصّوه وحرّكوه بشريط لاصق صغير، ليرى الطفل ما حان دوره الآن وما يأتي بعده.",
+            ru: "Стрелка напечатана на листе: вырежьте её и передвигайте полоской скотча – так ребёнок видит, что сейчас и что дальше.",
+          }),
+    });
+  }
+  tips.push({
+    id: "stickers",
+    picture: <TickPic pen={false} />,
+    title: t({
+      en: "Stickers or crosses",
+      de: "Aufkleber oder Kreuze",
+      zh: "贴纸或打叉",
+      hi: "स्टिकर या क्रॉस",
+      es: "Pegatinas o cruces",
+      ar: "ملصقات أو علامات",
+      ru: "Наклейки или крестики",
+    }),
+    text: poster
+      ? t({
+          en: "Stickers peel off photo paper and acrylic again, so the same chart starts afresh. On acrylic your child can also cross things off with a whiteboard marker that wipes away. No small magnets: children under three can swallow them.",
+          de: "Von Fotopapier und Acryl lassen sich Aufkleber wieder ablösen, und dieselbe Tafel fängt von vorn an. Auf Acryl kann Ihr Kind auch mit einem Whiteboard-Stift ankreuzen, der sich wieder abwischen lässt. Keine kleinen Magnete: Unter drei Jahren können sie verschluckt werden.",
+          zh: "贴纸可以从相纸和亚克力上揭下来，同一张表就能重新开始。在亚克力上，孩子也可以用能擦掉的白板笔打叉。不要用小磁铁：三岁以下的孩子可能会吞下去。",
+          hi: "फ़ोटो पेपर और ऐक्रिलिक से स्टिकर फिर उतर जाते हैं, और वही चार्ट फिर से शुरू होता है। ऐक्रिलिक पर आपका बच्चा व्हाइटबोर्ड मार्कर से क्रॉस भी लगा सकता है, जो पोंछकर मिट जाता है। छोटे चुंबक नहीं: तीन साल से छोटे बच्चे उन्हें निगल सकते हैं।",
+          es: "Las pegatinas se despegan del papel fotográfico y del metacrilato, y la misma tabla vuelve a empezar. Sobre metacrilato su peque también puede tachar con un rotulador de pizarra que se borra. Nada de imanes pequeños: los menores de tres años pueden tragárselos.",
+          ar: "تُنزع الملصقات عن ورق الصور والأكريليك من جديد، فتبدأ اللوحة نفسها من الأول. وعلى الأكريليك يمكن للطفل أيضًا أن يضع علامات بقلم سبورة يُمسح. لا مغناطيسات صغيرة: قد يبتلعها الأطفال دون الثالثة.",
+          ru: "С фотобумаги и акрила наклейки снова снимаются, и та же таблица начинается заново. На акриле ребёнок может и ставить крестики маркером для доски, который стирается. Никаких маленьких магнитов: дети до трёх лет могут их проглотить.",
+        })
+      : t({
+          en: "Stickers on the sheet – once it is full, simply print a new one. Laminated, it can be crossed off with a whiteboard marker and wiped clean. No small magnets: children under three can swallow them.",
+          de: "Aufkleber aufs Blatt – ist es voll, drucken Sie einfach ein neues. Laminiert lässt es sich mit einem Whiteboard-Stift ankreuzen und wieder abwischen. Keine kleinen Magnete: Unter drei Jahren können sie verschluckt werden.",
+          zh: "把贴纸贴在纸上——贴满了就再打印一张。过塑后可以用白板笔打叉，再擦干净。不要用小磁铁：三岁以下的孩子可能会吞下去。",
+          hi: "स्टिकर शीट पर लगाएँ – भर जाए तो बस नई छाप लें। लैमिनेट हो तो व्हाइटबोर्ड मार्कर से क्रॉस लगाकर फिर पोंछा जा सकता है। छोटे चुंबक नहीं: तीन साल से छोटे बच्चे उन्हें निगल सकते हैं।",
+          es: "Pegatinas en la hoja: cuando esté llena, imprima otra. Plastificada, se puede tachar con un rotulador de pizarra y volver a borrar. Nada de imanes pequeños: los menores de tres años pueden tragárselos.",
+          ar: "الملصقات على الورقة – وإذا امتلأت اطبعوا ورقة جديدة ببساطة. وإذا غُلّفت يمكن وضع علامات عليها بقلم سبورة ومسحها من جديد. لا مغناطيسات صغيرة: قد يبتلعها الأطفال دون الثالثة.",
+          ru: "Наклейки – прямо на лист, а когда он заполнится, просто напечатайте новый. Заламинированный лист можно отмечать маркером для доски и стирать. Никаких маленьких магнитов: дети до трёх лет могут их проглотить.",
+        }),
+    link: (
+      <>
+        <StickerLink />
+        <MarkerLink />
+      </>
+    ),
+  });
+  if (cards) {
+    tips.push({
+      id: "velcro",
+      picture: <VelcroPic />,
+      title: t({
+        en: "Velcro for the cards",
+        de: "Klett für die Karten",
+        zh: "给卡片贴魔术贴",
+        hi: "कार्ड के लिए वेल्क्रो",
+        es: "Velcro para las tarjetas",
+        ar: "فيلكرو للبطاقات",
+        ru: "Липучки для карточек",
+      }),
+      text: t({
+        en: "One Velcro dot on the back of each card and its partner on the chart: the cards swap in a moment and stay put. Laminate paper cards first, or they bend.",
+        de: "Ein Klettpunkt hinten auf jede Karte und sein Gegenstück auf die Tafel: So tauschen sich die Karten im Nu und halten. Papierkarten vorher laminieren, sonst knicken sie.",
+        zh: "每张卡片背面贴一个魔术贴圆点，表上贴对应的另一半：卡片一下就能换，还贴得牢。纸卡片要先过塑，不然会折。",
+        hi: "हर कार्ड के पीछे एक वेल्क्रो डॉट और चार्ट पर उसका जोड़ीदार: कार्ड पल भर में बदल जाते हैं और टिके रहते हैं। कागज़ के कार्ड पहले लैमिनेट करें, वरना मुड़ जाते हैं।",
+        es: "Un punto de velcro detrás de cada tarjeta y su pareja en la tabla: las tarjetas se cambian en un momento y no se caen. Plastifique antes las tarjetas de papel o se doblan.",
+        ar: "نقطة فيلكرو خلف كل بطاقة ونظيرتها على اللوحة: تُبدّل البطاقات في لحظة وتبقى ثابتة. غلّفوا بطاقات الورق أولًا وإلا انثنت.",
+        ru: "Липучка на обороте каждой карточки и ответная часть на таблице: карточки меняются в одно мгновение и держатся. Бумажные карточки сначала заламинируйте, иначе они мнутся.",
+      }),
+      link: <VelcroLink />,
+    });
+  }
+  return (
+    <section className="rw-print-tips">
+      <h3>
+        {t({
+          en: "Ideas: finishing and using the chart",
+          de: "Ideen: die Tafel veredeln und verwenden",
+          zh: "建议：如何装饰和使用这张表",
+          hi: "सुझाव: चार्ट को सजाने और इस्तेमाल करने के तरीके",
+          es: "Ideas: cómo realzar y usar la tabla",
+          ar: "أفكار: كيف تُجمَّل اللوحة وتُستعمل",
+          ru: "Идеи: как оформить и использовать таблицу",
+        })}
+      </h3>
+      <ul>
+        {tips.map((tip) => (
+          <li key={tip.id} className="rw-print-tip" data-tip={tip.id}>
+            <span className="rw-print-tip-picture" aria-hidden>
+              {tip.picture}
+            </span>
+            <strong>{tip.title}</strong>
+            <span>
+              {tip.text}
+              {tip.link}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * The marking step (user request, 5 December 2026: „bei dieser Variante kann man dann entweder einen Pfeil wandern
+ * lassen (z. B. Tesafilm), oder … mit Stift oder mit Sticker“): a Jetzt – Dann picks what shows the card that is up or
+ * done – the paper arrow held by tape, the „Jetzt“ field (only with cards to swap), or circles for a pen or stickers,
+ * their number chosen by ▲ ▼ (user request, 4 December 2026). Under it a search for what it needs at the Amazon store of
+ * the visitor's country (`shopLinks.tsx`). Acrylic is no choice here: it is one of the print step's ideas (`PrintTips`).
+ */
+export function FinishStep({ way, nowWay, onNext }: { way: PrintWay; nowWay: NowWayPick; onNext?: () => void }) {
+  const t = useT();
   const all = (points: Point[]) => points.map((p) => t(p));
-  const onAcrylic = !!acrylic?.on;
   return (
     <section className="rw-step-body">
-      {acrylic && (
-        <>
-          <OptionRow
-            question={t({
-              en: "Behind acrylic, or as it is?",
-              de: "Hinter Acryl oder ohne?",
-              zh: "放在亚克力后面，还是直接用？",
-              hi: "ऐक्रिलिक के पीछे या ऐसे ही?",
-              es: "¿Tras metacrilato o tal cual?",
-              ar: "خلف الأكريليك أم كما هو؟",
-              ru: "Под акрилом или без?",
-            })}
-          >
-            <OptionCard
-              selected={!acrylic.on}
-              recommended
-              onClick={() => acrylic.onAcrylic(false)}
-              picture={<BarePic />}
-              title={t({
-                en: "Without a frame",
-                de: "Ohne Rahmen",
-                zh: "不用相框",
-                hi: "बिना फ़्रेम के",
-                es: "Sin marco",
-                ar: "بلا إطار",
-                ru: "Без рамки",
-              })}
-              pros={all(BARE_PROS)}
-              cons={all(BARE_CONS)}
-              onNext={acrylicNext}
-            />
-            <OptionCard
-              selected={acrylic.on}
-              onClick={() => acrylic.onAcrylic(true)}
-              picture={<AcrylicPic />}
-              title={t({
-                en: "In an acrylic frame",
-                de: "Im Acrylrahmen",
-                zh: "装进亚克力相框",
-                hi: "ऐक्रिलिक फ़्रेम में",
-                es: "En un marco de metacrilato",
-                ar: "في إطار أكريليك",
-                ru: "В акриловой рамке",
-              })}
-              pros={all(ACRYLIC_PROS)}
-              cons={all(ACRYLIC_CONS)}
-              onNext={acrylicNext}
-            />
-          </OptionRow>
-          {acrylic.on && (
-            <p className="rw-shop-line">
-              <AcrylicLink />
-            </p>
-          )}
-        </>
-      )}
-      {nowWay && (
-        <OptionRow
-          question={t({
-            en: "What shows which card is up – or what’s done?",
-            de: "Was zeigt, welche Karte dran ist – oder was geschafft ist?",
-            zh: "用什么表示现在轮到哪张卡——或者哪些做完了？",
-            hi: "क्या दिखाता है कि किस कार्ड की बारी है – या क्या हो गया?",
-            es: "¿Qué muestra qué tarjeta toca, o qué está hecho?",
-            ar: "ما الذي يُظهر البطاقة التي حان دورها – أو ما أُنجز؟",
-            ru: "Что показывает, какая карточка сейчас – или что уже сделано?",
-          })}
-        >
-          {/* The „Jetzt“ field moves the cards themselves, so it is offered only with cards to swap. */}
-          {NOW_WAYS.filter((w) => !w.field || way === "cards").map((w, i) => (
-            <OptionCard
-              key={w.emoji}
-              recommended={i === 0}
-              selected={nowWay.mark === (w.field ? "field" : "arrow")}
-              onClick={() => nowWay.onMark(w.field ? "field" : "arrow")}
-              picture={w.field ? <FieldPic /> : <ArrowPic />}
-              title={t(w.label)}
-              note={t(w.note)}
-              onNext={onNext}
-            />
-          ))}
-          {TICK_WAYS.map((w) => (
-            <OptionCard
-              key={w.id}
-              selected={nowWay.mark === w.id}
-              onClick={() => nowWay.onMark(w.id)}
-              picture={<TickPic pen={w.id === "pen"} />}
-              title={t(w.title)}
-              // Behind acrylic the pen wipes off and the stickers peel off: that replaces what speaks against paper.
-              pros={onAcrylic ? [t(ON_ACRYLIC[w.id]), ...all(w.pros.slice(1))] : all(w.pros)}
-              cons={onAcrylic ? all(w.cons.filter((c) => !c.en.startsWith("– A sheet lasts"))) : all(w.cons)}
-              onNext={onNext}
-            />
-          ))}
-        </OptionRow>
-      )}
-      {nowWay && (nowWay.mark === "sticker" || nowWay.mark === "pen") && (
+      <OptionRow
+        question={t({
+          en: "What shows which card is up – or what’s done?",
+          de: "Was zeigt, welche Karte dran ist – oder was geschafft ist?",
+          zh: "用什么表示现在轮到哪张卡——或者哪些做完了？",
+          hi: "क्या दिखाता है कि किस कार्ड की बारी है – या क्या हो गया?",
+          es: "¿Qué muestra qué tarjeta toca, o qué está hecho?",
+          ar: "ما الذي يُظهر البطاقة التي حان دورها – أو ما أُنجز؟",
+          ru: "Что показывает, какая карточка сейчас – или что уже сделано?",
+        })}
+      >
+        {/* The „Jetzt“ field moves the cards themselves, so it is offered only with cards to swap. */}
+        {NOW_WAYS.filter((w) => !w.field || way === "cards").map((w, i) => (
+          <OptionCard
+            key={w.emoji}
+            recommended={i === 0}
+            selected={nowWay.mark === (w.field ? "field" : "arrow")}
+            onClick={() => nowWay.onMark(w.field ? "field" : "arrow")}
+            picture={w.field ? <FieldPic /> : <ArrowPic />}
+            title={t(w.label)}
+            note={t(w.note)}
+            onNext={onNext}
+          />
+        ))}
+        {TICK_WAYS.map((w) => (
+          <OptionCard
+            key={w.id}
+            selected={nowWay.mark === w.id}
+            onClick={() => nowWay.onMark(w.id)}
+            picture={<TickPic pen={w.id === "pen"} />}
+            title={t(w.title)}
+            pros={all(w.pros)}
+            cons={all(w.cons)}
+            onNext={onNext}
+          />
+        ))}
+      </OptionRow>
+      {(nowWay.mark === "sticker" || nowWay.mark === "pen") && (
         <>
           <FieldCount fields={nowWay.fields} onFields={nowWay.onFields} />
           <p className="rw-shop-line">{nowWay.mark === "pen" ? <MarkerLink /> : <StickerLink />}</p>
@@ -1401,7 +1464,7 @@ export interface WherePick {
  * Where the sheet is printed, the two answers inside the tile „Drucken“ of the step „Drucken oder am Bildschirm?“ (user
  * requests, 5 December 2026: „fragt nur ab, wo man drucken will“, 6 December 2026: „direkt bei Drucken“, and 7 December
  * 2026: „innerhalb der Kachel von ‚Drucken‘“): as a photo poster at a photo service of the grown-up's own choice, first
- * and recommended, since it offers more than a printer at home (acrylic, a big format, photo quality – same request),
+ * and recommended, since it offers more than a printer at home (a print on acrylic, a big format, photo quality – same request),
  * or at home on A4. Each shows what it is – a photo service ordered from the phone, a printer at home – with its pros
  * and cons; the size beside a door waits for the poster's own panel. A tap on either picks it, „Weiter“ on its foot
  * goes on (user request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten

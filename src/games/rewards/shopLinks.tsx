@@ -85,7 +85,9 @@ export const QUERIES = {
 /** The store of this visitor, as `amazonStore` finds it. */
 function useStore() {
   const { id: language } = useAppLanguage();
-  return amazonStore(typeof navigator === "undefined" ? [] : (navigator.languages ?? [navigator.language]), language);
+  // A browser (or a test's stand-in) may name no language at all.
+  const languages = typeof navigator === "undefined" ? [] : (navigator.languages ?? [navigator.language]);
+  return amazonStore(languages.filter(Boolean), language);
 }
 
 /** A link to a search for something to buy, after a print instruction that names it; nothing where the country has no store. */

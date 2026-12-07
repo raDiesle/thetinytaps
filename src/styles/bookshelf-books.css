@@ -632,7 +632,7 @@
 }
 
 /*
- * Its page: warm paper with a red band along the top, under the rings, holding its name (`.shelf-calendar-head`), and
+ * Its page: warm paper with a deep blue band along the top, under the rings, holding its name (`.shelf-calendar-head`), and
  * the day's two parts below it, filling the
  * page – what is on it sized by the page (`cqw`, `cqh`), its own padding in %, since container units on the container
  * itself measure the next one up.
@@ -663,7 +663,7 @@
 }
 
 /*
- * The calendar's head: the red band under the rings, with its name – „Zeitplan & Belohnungstafel“, what the three
+ * The calendar's head: the deep blue band under the rings, with its name – „Zeitplan & Belohnungstafel“, what the three
  * books were called before (user request, 27 November 2026) – and a gear beside it, since a tap opens the editor.
  */
 .shelf-calendar-head {
@@ -675,16 +675,20 @@
   margin: 0 -2.6cqw;
   padding: 9cqh 3cqw 1.6cqh;
   border-radius: 3px 3px 0 0;
-  /* A bright red, so the black name reads well on it. */
-  background: linear-gradient(#e4594b, #d2473c);
-  box-shadow: inset 0 -0.5cqh 0 #00000026;
+  /*
+   * A deep blue of the afternoon's sky, so the page's three colours belong together – the sunny and the sky-blue band
+   * under it – and the cream name reads well on it (user feedback, 7 December 2026: black on red looked odd and its
+   * colours clashed with the bands; light letters on red, before, were hard to read). Never red again.
+   */
+  background: linear-gradient(#336fa8, #275a8a);
+  box-shadow: inset 0 -0.5cqh 0 #0000002e;
 }
 
 /*
  * Its name set as the picture books' titles are (`.shelf-book-title`): the same rounded letters and weight, on two
- * balanced lines, printed into the band (user request, 27 November 2026) – in black and as big as the band's width
- * allows (user request, 1 December 2026: the light letters on red were hard to read, and too small; black on that red
- * reads better too). Never bigger than its longest word (`--len`, its letters, each about `--letter` em wide – Fredoka's
+ * balanced lines, printed into the band (user request, 27 November 2026) – in cream on the deep blue, with a dark edge
+ * under its letters, and as big as the band's width allows (user requests, 1 and 7 December 2026: light letters on red
+ * were hard to read and too small, black ones on red looked odd). Never bigger than its longest word (`--len`, its letters, each about `--letter` em wide – Fredoka's
  * bold Latin about 0.45, measured) lets it stand in one line beside the gear.
  */
 .shelf-calendar-title {
@@ -694,8 +698,8 @@
   line-height: 1.05;
   text-align: center;
   text-wrap: balance;
-  text-shadow: 0 0.06em 0 #ffffff40;
-  color: #1c1512;
+  text-shadow: 0 0.05em 0 #133352;
+  color: #fff6dc;
 }
 
 :root[lang="ru"] .shelf-calendar-title {
