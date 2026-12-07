@@ -84,22 +84,25 @@ its cards shared out in order. A week of stars and a board have no line per part
 offers „„Mittags“ entfernen“ (on a board every task loses that field and a task only at that time goes, `withoutBoardPart`), and a week's row tools show
 all three times of day, the ones the chart lacks pale (`.pl-wpart.absent`) – picking one gives it back with that row in
 it; a board's task gets one back with its `SlotChips` under „Weitere Einstellungen“. From one
-parts on each part has its **sign**, the Tagesplan's pictures by default (`DEFAULT_SIGN_SET`, `signSetOf`), changed
+parts on each part has its **sign**, the painted sun and moon by default (`DEFAULT_SIGN_SET`, `signSetOf`), changed
 only on the sheet, never in the band (same request: the one real choice is shown or not): „Ohne Zeichen“ in the sign's
 window hides every sign (`Plan.signs`/`Board.signs` `"none"`, `withSignsShown`; the lines then told apart by their
 tints; the 🗑️ beside a day's sign takes its time of day, see above) and a pale
 „＋ Zeichen“ in its place brings them back; ⇄ „Tauschen“ or a tap on a sign (also a board's small `rw-slot` on a field,
 a week's row head) opens `SignDialog`, one `PickGrid`: an own photo first (a part's own sign, `Plan.partSigns`,
 `withPartSign`; its key joins `photoKeysOf`), „Ohne Zeichen“, then **the sets alone**, which every part follows
-(`withSignSet`): the Tagesplan's pictures, **the clock** and the painted sets – a window's sky, sun and moon, a
-landscape, animals, cock, plate and bed (`daySigns.tsx`). **Never the catalogue's cards there** (user request, 7
+(`withSignSet`): sun and moon (the default), **the clock** and the other painted sets – a window's sky, a
+landscape, animals, cock, plate and bed (`daySigns.tsx`). **No set is made of pictures of things to do** (user
+decision, 7 December 2026, T-62): the fox child getting up, eating and going to sleep („Bilder“, the default until
+then) are cards of the plan too, and the sign beside its own card made the plan look doubled; a chart saved with them
+shows the default (`signSetOf`), and a new set is drawn for the times of day alone (`daySigns.test.ts`). **Never the catalogue's cards there** (user request, 7
 December 2026: „entferne die Aktionsbilder zur Auswahl“ – a card's picture is a thing to do, not a time of day;
 `daySigns.test.ts`). **Every set is a painted picture or the drawn clock, never emoji or small drawn icons** (same
 request: „keine Emojis oder Favicons, sondern Gemini-Bilder in guter Qualität“): a painted set's three signs are one
 request of three panels in `DAY_SIGN_QUEUE` (`bilder/prompts.ts`, `zeit-<set>-<part>`), each set built on what a
 toddler knows of a day (the light through the window, the sun going up and down, a house by day and by night, the
 animals awake then, the day's anchors), and the built site offers a set only once its three are made (`setMade`,
-`signSetsOffered`; a chart whose set isn't made draws the pictures, `setDrawn`), the dev server its emoji stand-ins. A
+`signSetsOffered`; a chart whose set isn't made, the default's too, draws the clock, `READY_SIGN_SET`, `setDrawn`), the dev server its emoji stand-ins. A
 new set joins `DAY_SIGN_SETS` with seven names and its panels there. **The clock** (`ClockSign`, user request, 7
 December 2026: „die Uhrzeit-Range an einer Uhr als Variante“) is a face with the numbers 1–12 and no hands, the part's
 hours a wedge in its colour (`clockOf`, `Plan.clock`/`Board.clock`, `DEFAULT_CLOCK` 7–9, 12–14, 18–20); picked, the
@@ -578,7 +581,7 @@ with `SlotChips` under „Weitere Einstellungen“. A catalogue task has no time
 „Zähne-Woche“ brushes morning and evening (`Template.slots`). The week grid
 gives such a task a row per time under one head, the month and day views put its fields side by side; every such
 field carries the sign of its time on its edge, filled or not, on screen and on paper – the board's set
-(`Board.signs`, the pictures by default, or a part's own `partSigns`), none where 🗑️ hid them. A day is full with every time.
+(`Board.signs`, the painted sun and moon by default, or a part's own `partSigns`), none where 🗑️ hid them. A day is full with every time.
 A day always runs in its order – the morning's fields first, then the day's (midday or once a day), then the
 evening's (`dayFields`, `weekRows`) – each part on its own tint (`--rw-tint-morning`, `-day`, `-evening`, grey on a
 black-and-white print) where a sheet has more than one. On a plan's lines the tint is a light wash with an edge in it,

@@ -22,9 +22,11 @@ import {
 } from "./daySigns";
 
 describe("the signs of the times of day on a chart", () => {
-  test("a chart shows the Tagesplan's pictures unless another set was picked or 🗑️ hid them", () => {
-    expect(DEFAULT_SIGN_SET).toBe("pictures");
-    expect(signSetOf(undefined)).toBe("pictures");
+  test("a chart shows the painted sun and moon unless another set was picked or 🗑️ hid them", () => {
+    expect(DEFAULT_SIGN_SET).toBe("sun");
+    expect(signSetOf(undefined)).toBe("sun");
+    // The fox child's pictures of before 7 December 2026 were cards of the plan too: such a chart shows the default.
+    expect(signSetOf("pictures")).toBe("sun");
     expect(signSetOf("sky")).toBe("sky");
     expect(signSetOf("none")).toBeUndefined();
   });
@@ -70,7 +72,12 @@ describe("the clock as a sign (user request, 7 December 2026)", () => {
 });
 
 describe("the sets a part's sign is picked from", () => {
-  const painted = DAY_SIGN_SETS.map((set) => set.id).filter((id): id is PaintedSet => id !== "pictures" && id !== "clock");
+  const painted = DAY_SIGN_SETS.map((set) => set.id).filter((id): id is PaintedSet => id !== "clock");
+
+  test("no set is made of the catalogue's pictures, which are cards of the plan too (T-62)", () => {
+    expect(DAY_SIGN_SETS.map((set) => set.id)).not.toContain("pictures");
+    expect(readFileSync("src/games/rewards/daySigns.tsx", "utf8")).not.toMatch(/catalog: "(aufstehen|mittagessen|schlafen)"/);
+  });
 
   test("every set is named in every app language", () => {
     for (const set of DAY_SIGN_SETS) for (const language of APP_LANGUAGES) expect(set.label[language], `${set.id} ${language}`).toBeTruthy();

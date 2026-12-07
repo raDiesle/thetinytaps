@@ -674,7 +674,7 @@ function NoSteps() {
 }
 
 /**
- * A part's sign before its line: the Tagesplan's pictures by default, another set or a picture or photo of its own
+ * A part's sign before its line: the painted sun and moon by default, another set or a picture or photo of its own
  * where one was swapped (`PartSignPic`), big, as it stands for the whole line; its name only read out. While the plan
  * is made it carries ⇄ on its top right, which opens the part's signs – a tap on the sign does too, where „Ohne
  * Zeichen“ hides the signs of every part (user request, 27 November 2026: never a „Zeichen“ choice in the band) –, and

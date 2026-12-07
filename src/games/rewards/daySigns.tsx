@@ -3,8 +3,8 @@ import type { Localized } from "@/lib/language";
 import type { Slot } from "./catalog";
 import { ItemPic, Pic, picture } from "./pictures";
 
-// The signs of the times of day on a chart in parts (morning, midday, evening): the Tagesplan's pictures by default
-// (user request, 27 November 2026, replacing „none unless chosen“), changed right on the sheet – 🗑️ hides them, the
+// The signs of the times of day on a chart in parts (morning, midday, evening): shown by default (user request, 27
+// November 2026, replacing „none unless chosen“), the painted sun and moon (`DEFAULT_SIGN_SET`), changed right on the sheet – 🗑️ hides them, the
 // rows then told apart by their tints alone, and ⇄ „Bild austauschen“ picks another set or an own photo. Never a choice
 // in the band. Every set is painted (or the clock, drawn exactly): no emoji and no small drawn icon (user request,
 // 7 December 2026: „keine Emoticons oder Favicons, sondern Gemini-Bilder in guter Qualität“).
@@ -49,22 +49,31 @@ export function nearestPart(parts: DayParts, slot: Slot | undefined): Slot | und
 export const partsFromCount = (n: number): DayParts => (n >= 3 ? ALL_PARTS : n === 2 ? ["morning", "evening"] : WHOLE_DAY);
 
 /**
- * A set of signs for the times of day: the Tagesplan's pictures of the fox child, a clock with the part's hours, or one
- * of the painted sets (`PAINTED_SETS`). The ids of sets drawn as emoji until December 2026 stay, now painted.
+ * A set of signs for the times of day: a clock with the part's hours, or one of the painted sets (`PAINTED_SETS`). The
+ * ids of sets drawn as emoji until December 2026 stay, now painted. Never pictures of things to do: the Tagesplan's
+ * pictures of the fox child getting up, eating and going to sleep („pictures“, the default until 7 December 2026) are
+ * cards of the plan too, and a sign beside its own card made the plan look doubled (user decision, 7 December 2026, T-62).
  */
-export type DaySignSet = "pictures" | "clock" | PaintedSet;
+export type DaySignSet = "clock" | PaintedSet;
 
 /** A set painted by Gemini (`DAY_SIGN_QUEUE` in `bilder/prompts.ts`), one picture per time of day: `zeit-<set>-<part>`. */
 export type PaintedSet = "sky" | "sun" | "landscape" | "animals" | "routine";
 
-/** The signs as a chart keeps them: a set, or `"none"` where 🗑️ hid them; missing: `DEFAULT_SIGN_SET`. */
-export type ChartSigns = DaySignSet | "none";
+/**
+ * The signs as a chart keeps them: a set, or `"none"` where 🗑️ hid them; missing: `DEFAULT_SIGN_SET`. `"pictures"` is
+ * read from charts saved before 7 December 2026 and shows the default.
+ */
+export type ChartSigns = DaySignSet | "none" | "pictures";
 
-/** The set a chart shows where none was picked: the Tagesplan's pictures of the fox child. */
-export const DEFAULT_SIGN_SET: DaySignSet = "pictures";
+/** The set a chart shows where none was picked: the sun rising, high and the moon (user decision, 7 December 2026, T-63). */
+export const DEFAULT_SIGN_SET: DaySignSet = "sun";
+
+/** The set the built site draws while a chart's painted set waits for its pictures: the clock, drawn exactly. */
+export const READY_SIGN_SET: DaySignSet = "clock";
 
 /** The set a chart's signs are drawn from, or `undefined` where they are hidden. */
-export const signSetOf = (signs: ChartSigns | undefined): DaySignSet | undefined => (signs === "none" ? undefined : (signs ?? DEFAULT_SIGN_SET));
+export const signSetOf = (signs: ChartSigns | undefined): DaySignSet | undefined =>
+  signs === "none" ? undefined : signs === undefined || signs === "pictures" ? DEFAULT_SIGN_SET : signs;
 
 /**
  * The hours a part of the day takes, shown on the clock's face as a coloured wedge (user request, 7 December 2026:
@@ -143,13 +152,6 @@ export function PartSignPic({ chart, part, lines = false }: { chart: WithSigns; 
   return own ? <ItemPic item={own} lines={lines} /> : <DaySign set={set} part={part} lines={lines} clock={clockOf(chart, part)} />;
 }
 
-/** The Tagesplan's own pictures of the fox child for each time of day: getting up, lunch, going to sleep. */
-const PICTURE_STEPS: Record<Slot, { emoji: string; catalog: string }> = {
-  morning: { emoji: "🌅", catalog: "aufstehen" },
-  noon: { emoji: "🍲", catalog: "mittagessen" },
-  evening: { emoji: "😴", catalog: "schlafen" },
-};
-
 /**
  * The painted sets, each a way small children tell the times of day apart (research: toddlers know the day by its
  * routines and by the light, long before a clock) – and the emoji standing in on the dev server until it is painted.
@@ -171,18 +173,17 @@ export const signFile = (set: PaintedSet, part: Slot) => `zeit-${set}-${part}`;
 export const setMade = (set: DaySignSet): boolean => !isPainted(set) || ALL_PARTS.every((part) => !!picture(signFile(set, part)));
 
 /**
- * The set drawn for a chart: its own, but in the built site the Tagesplan's pictures while a painted set waits for its
- * pictures (a chart saved with one of the emoji sets of before December 2026) – players never see a picture that isn't
- * made (root CLAUDE.md); the dev server shows the emoji standing in.
+ * The set drawn for a chart: its own, but in the built site the clock while a painted set waits for its pictures (the
+ * default too, until the sun and moon are painted) – players never see a picture that isn't made (root CLAUDE.md); the
+ * dev server shows the emoji standing in.
  */
-export const setDrawn = (set: DaySignSet): DaySignSet => (PROD && !setMade(set) ? DEFAULT_SIGN_SET : set);
+export const setDrawn = (set: DaySignSet): DaySignSet => (PROD && !setMade(set) ? READY_SIGN_SET : set);
 
 /** The sets of signs, in the order a part's window offers them. */
 export const DAY_SIGN_SETS: { id: DaySignSet; label: Localized }[] = [
-  { id: "pictures", label: { de: "Bilder", en: "Pictures", zh: "图片", hi: "तस्वीरें", es: "Imágenes", ar: "صور", ru: "Картинки" } },
+  { id: "sun", label: { de: "Sonne & Mond", en: "Sun & moon", zh: "太阳和月亮", hi: "सूरज और चाँद", es: "Sol y luna", ar: "الشمس والقمر", ru: "Солнце и луна" } },
   { id: "clock", label: { en: "Clock", de: "Uhr", zh: "时钟", hi: "घड़ी", es: "Reloj", ar: "ساعة", ru: "Часы" } },
   { id: "sky", label: { de: "Himmel", en: "Sky", zh: "天空", hi: "आसमान", es: "Cielo", ar: "السماء", ru: "Небо" } },
-  { id: "sun", label: { de: "Sonne & Mond", en: "Sun & moon", zh: "太阳和月亮", hi: "सूरज और चाँद", es: "Sol y luna", ar: "الشمس والقمر", ru: "Солнце и луна" } },
   { id: "landscape", label: { de: "Landschaft", en: "Landscape", zh: "风景", hi: "दृश्य", es: "Paisaje", ar: "منظر طبيعي", ru: "Пейзаж" } },
   { id: "animals", label: { en: "Animals", de: "Tiere", zh: "动物", hi: "जानवर", es: "Animales", ar: "حيوانات", ru: "Животные" } },
   {
@@ -206,14 +207,13 @@ export const signSetsOffered = () => DAY_SIGN_SETS.filter((set) => !PROD || setM
 export const SLOT_EMOJI: Record<Slot, string> = { morning: "☀️", noon: "🌤️", evening: "🌙" };
 
 /**
- * The sign of a time of day in a set: the child's pictures of the Tagesplan, a painted picture of the set (its emoji
+ * The sign of a time of day in a set: a painted picture of the set (its emoji
  * on the dev server until made), or the clock with the part's hours. `lines` gives a picture's twin to colour in where
  * there is one (a painted sign has none: a grey print greys it with the sheet).
  */
 export function DaySign({ set, part, lines = false, clock }: { set: DaySignSet; part: Slot; lines?: boolean; clock?: ClockRange }) {
   const drawn = setDrawn(set);
   if (drawn === "clock") return <ClockSign range={clock ?? DEFAULT_CLOCK[part]} part={part} lines={lines} />;
-  if (drawn === "pictures") return <ItemPic item={PICTURE_STEPS[part]} lines={lines} />;
   const name = signFile(drawn, part);
   return <Pic src={(lines && picture(`${name}-linie`)) || picture(name)} emoji={PAINTED_SETS[drawn][part]} />;
 }

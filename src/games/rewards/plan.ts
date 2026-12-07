@@ -144,7 +144,7 @@ export interface Plan {
   dayParts?: DayParts | number;
   /**
    * The signs of the parts (`DAY_SIGN_SETS`), or `"none"` where 🗑️ hid them, the parts then told apart by their tints;
-   * missing: the Tagesplan's pictures (`DEFAULT_SIGN_SET`).
+   * missing: the painted sun and moon (`DEFAULT_SIGN_SET`).
    */
   signs?: ChartSigns;
   /** A part's own sign (a picture or an own photo), swapped on the sheet in place of the set's. */

@@ -579,6 +579,9 @@ export const rewardChartIdeas: IdeaArea = {
       text: "Das Zeichen einer Tageszeit zeigt nie mehr ein Bild, das auch eine Karte sein kann: Der Satz „Bilder“ (Aufstehen, Mittagessen, Schlafen) ist nicht mehr der Standard, und ⇄ am Zeichen bietet nur Sätze, die eigens für Tageszeiten gemacht sind (dazu eigenes Foto und „Ohne Zeichen“) – nicht mehr jedes Bild des Katalogs. Neuer Standard: der gezeichnete Himmel, bis ein gemalter Satz (T-63) da ist. „Hahn, Teller, Bett“ prüfen: Teller und Bett sind ebenfalls Aufgaben.",
       why: "Vorschlag des Nutzers (7. Dezember 2026): Steht „Aufstehen“ als Zeichen der Zeile „Früh“ und gleich daneben die Karte „Aufstehen“, sieht der Plan doppelt aus und das Kind weiß nicht, was Zeichen und was Aufgabe ist.",
       effort: "S",
+      done: true,
+      partial:
+        "Umgesetzt am 7. Dezember 2026 (Entscheidung des Nutzers): Der Satz „Bilder“ ist weg, Standard ist der gemalte Satz „Sonne & Mond“ (T-63), bis er gemalt ist im fertigen Auftritt die Uhr; ⇄ am Zeichen bietet nur noch Sätze für Tageszeiten. „Hahn, Teller, Bett“ bleibt vorerst ein Satz.",
     },
     {
       id: "T-63",
