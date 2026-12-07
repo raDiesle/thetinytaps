@@ -204,6 +204,7 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
 
 /** The pages whose pictures are made (`bilder/<story id>-<page id>.webp`); the others wait in the queue. */
 const MADE = new Set<string>([
+  "anschnallen-bescheid",
   "krank-heiss",
   "krank-buch",
   "pieks-ehrlich",

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
+import { EVERYDAY_STORIES, pagesOf } from "../src/games/everyday/stories";
 import { type Cdp, evaluate, launchChrome, open, siteUrl, sleep } from "./chrome";
 
 // `bun run previews`: the pictures on the menus' cards and lines (user request, November 2026: pictures from the
@@ -339,6 +340,17 @@ const SAME_AS: Record<string, string> = {
  * Taste!“), and only then show what they are about; others show their best only after playing a while.
  */
 const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
+  // An everyday story's card shows its cover page's picture (`EverydayStory.cover`), never its first page with its words.
+  ...Object.fromEntries(
+    EVERYDAY_STORIES.map((story) => [
+      `everyday/${story.id}`,
+      async (cdp: Cdp) => {
+        const page = pagesOf(story).findIndex((p) => p.id === story.cover) + 1;
+        await evaluate(cdp, `location.replace(location.pathname + "?seite=${page}"); true`);
+        await sleep(2500);
+      },
+    ]),
+  ),
   "components/buchstaben": async (cdp) => {
     await press(cdp, "a");
     await sleep(2000);
@@ -495,6 +507,8 @@ const HIDE_OVERLAYS = `(() => {
  * `SAME_AS`) shows it smaller in its corner (`INSETS`).
  */
 const HIDE_ALSO: Record<string, string> = {
+  // A story book's words, chapter line and turning buttons: the card is its picture alone.
+  everyday: ".cb-words, .cb-chapter, .cb-turn, .cb-voice",
   adventure: ".adventure-outline, .adventure-route",
 };
 
