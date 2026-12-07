@@ -31,7 +31,7 @@ export const LEARNING_GAMES: Localized = {
 };
 
 /**
- * The name on the calendar's red band: what its books were called before it (user request, 27 November 2026), the
+ * The name on the calendar's blue band: what its books were called before it (user request, 27 November 2026), the
  * Zeitplan first, since a tap opens its editor; the videos' pin board names its photo so too.
  */
 export const CALENDAR_TITLE: EnglishFirst = {
