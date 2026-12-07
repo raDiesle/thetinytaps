@@ -32,6 +32,8 @@ export const mutmachSaetze: Research = {
     "Mutig, und Angst bleibt erlaubt: ⭐ „Mut darf klein sein.“ / „Courage can be small.“ · „Erst gucken, dann trauen.“ / „First watch, then dare.“ · „Du sagst, wann du bereit bist.“ / „You decide when you're ready.“ · „Ich halte deine Hand.“ / „I'll hold your hand.“ – Mein Körper gehört mir: ⭐ „Dein Körper gehört dir.“ / „Your body belongs to you.“ · „Nein sagen ist okay.“ / „Saying no is okay.“ · „Stopp heißt Stopp.“ / „Stop means stop.“",
     "Hilfe holen: ⭐ „Hilfe holen ist gut.“ / „Asking for help is good.“ · „Du kannst mir alles erzählen.“ / „You can tell me anything.“ · „Zusammen schaffen wir das.“ / „Together we can do it.“ – Wir gehören zusammen: ⭐ „Wir sind ein Team.“ / „We're a team.“ · „Ich komme wieder.“ / „I'll come back.“ · „Nach dem Streit vertragen wir uns.“ / „After a quarrel, we make up.“ · „Du gehörst zu uns.“ / „You belong with us.“ · „Gute Nacht – ich bin nah.“ / „Good night – I'm close by.“",
     "Ich-Sätze ab etwa vier, nur konkret: „Ich darf Hilfe holen.“ · „Ich probiere es nochmal.“ · „Mein Körper gehört mir.“ · „Ich darf wütend sein, hauen nicht.“ – nie „Ich bin toll“ oder „Ich bin schlau“.",
+    "Lieder (ergänzt am selben Tag, nach dem Wunsch, zu den Sätzen auch Kinderlieder anzubieten; nur Suchtreffer, keine Seite gelesen): Auf Deutsch gibt es Mutmachlieder vor allem als Sammel-CD für Kita und Grundschule (Simone Sommerland, Karsten Glück und die Kita-Frösche: „Die 30 besten Mutmachlieder für Kinder“, 2013), einzelne Titel wie „Mutmachlied“ und Material für den Musikunterricht; ein ruhiges Lied für Zwei- und Dreijährige mit den Sätzen der Forschung fand sich in dieser kurzen Suche nicht. Auf Englisch sind „affirmation songs“ ein eigenes Feld: Snoop Doggs „Affirmation Song“ (Doggyland) hatte laut The Bump über 18 Millionen Aufrufe, dazu „I Am Love“ (PBS), „I Am Somebody“ (Sesamstraße) und „I Am Enough“ – fast alle mit pauschalen Ich-Sätzen („I am smart“), die diese Recherche meidet.",
+    "Lieder und Rechte: Ein Liedtext ist anders als ein kurzer Alltagssatz meist geschützt, eine Melodie auch – Zeilen, Titel und Kehrverse bekannter Lieder sind also tabu, auch „Wie schön, dass du geboren bist“ (Rolf Zuckowski) als Zeile. Sunos eigene Sperren gegen Nachbildungen ließen sich laut einem Test von heise leicht umgehen (Suchtreffer, nicht gelesen), und die GEMA hat in Deutschland gegen Suno geklagt (Suchtreffer); also nie mit einem Künstler- oder Liedtitel im Auftrag erzeugen, das fertige Lied einmal durch eine Musikerkennung laufen lassen und Rechnung und Lied-ID aufheben (P-06). Kommerziell und auf YouTube nutzbar nur aus einem bezahlten Plan (Recherche „youtube-rechte“).",
   ],
   topics: [],
   games: [],
@@ -57,7 +59,7 @@ export const mutmachSaetze: Research = {
       why: "Als Satz frei, aber Untertitel eines Bilderbuchs bzw. Name eines Präventionsprogramms; als Titel des Posters könnte es verwechselt werden.",
     },
   ],
-  ideas: ["P-01", "P-02", "P-03", "P-04", "P-05", "P-06"],
+  ideas: ["P-01", "P-02", "P-03", "P-04", "P-05", "P-06", "P-07", "P-08", "P-09", "P-10"],
   sources: [
     { label: "Gunderson u. a. 2013: Parent praise to 1- to 3-year-olds (Volltext)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3655123" },
     { label: "Brummelman u. a. 2015: Origins of narcissism in children (PNAS, Volltext)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4378434" },
@@ -107,5 +109,9 @@ export const mutmachSaetze: Research = {
     { label: "Buchtitel „Du bist einmalig“", url: "https://www.lesejury.de/max-lucado/buecher/du-bist-einmalig/9783775140614" },
     { label: "Markt: Poster Affirmationen mit Wunschname", url: "https://www.rollinart.at/en/products/poster-affirmationen-mit-wunschname" },
     { label: "Markt: My First Affirmation Cards", url: "https://shop.app/products/10000500490571/my-first-affirmation-cards" },
+    { label: "Markt: Die 30 besten Mutmachlieder für Kinder (CD, 2013)", url: "https://www.ebay.de/p/175199645" },
+    { label: "The Bump: Snoop Doggs Affirmation Song für Kleinkinder", url: "https://www.thebump.com/news/toddler-daily-affirmations-video" },
+    { label: "PBS: I Am Love", url: "https://www.pbs.org/video/i-am-love-styiv7" },
+    { label: "heise: Sunos Sperren gegen Nachbildungen leicht zu umgehen (nicht gelesen)", url: "https://heise.de/-11246932" },
   ],
 };
