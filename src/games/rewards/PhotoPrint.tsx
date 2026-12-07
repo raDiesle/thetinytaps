@@ -3,7 +3,7 @@ import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import type { Theme } from "./catalog";
 import { VelcroLink } from "./shopLinks";
-import { PHOTO_FORMATS, type PhotoFormat, type PhotoLayout, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
+import { cardCm, PHOTO_FORMATS, PHOTO_SAFE_MM, type PhotoFormat, type PhotoLayout, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
 
 /** One card on a photo: a picture and, for a plan's step, its name. */
 export interface PhotoCard {
@@ -31,8 +31,8 @@ const PHOTO_OF: Localized<(n: number, of: number) => string> = {
 
 /** The look of the dark lines and words, as on the sheet. */
 const INK = "#2a1e5c";
-/** The cut lines: light enough to vanish in the white rim of a card that was cut a little off. */
-const CUT = "#b9b4cc";
+/** The cut lines between the cards: plain on the cards' light paper, yet soft enough not to look like part of a card. */
+const CUT = "#9d97b5";
 
 /** Centimetres, as shops write them in each language. */
 const CM: Localized = { de: "cm", en: "cm", zh: "厘米", hi: "सेमी", es: "cm", ar: "سم", ru: "см" };
@@ -66,6 +66,7 @@ const FIT: Localized<(f: { per: number; cm: string; size: string; inches: string
 export function PhotoPrint({
   cards,
   min,
+  least,
   theme,
   name,
   format: formatId,
@@ -76,6 +77,8 @@ export function PhotoPrint({
   cards: PhotoCard[];
   /** The smallest card in mm (`MIN_CARD_MM`, `MIN_STAR_MM`). */
   min: number;
+  /** Smaller still, down to this, where that saves a whole photo (`LEAST_CARD_MM`); without it the cards stay at `min`. */
+  least?: number;
   theme: Theme;
   /** The start of the file names („tagesplan-karten“). */
   name: string;
@@ -88,11 +91,11 @@ export function PhotoPrint({
   const t = useT();
   const { speechLang } = useAppLanguage();
   const format = photoFormat(formatId);
-  const layout = photoLayout(format, min);
+  const layout = photoLayout(format, min, cards.length, least);
   const perPhoto = layout.cols * layout.rows;
   const photos = useJpegs(cards, format, layout, theme);
   const count = photoSheets(cards, perPhoto).length;
-  const cm = (layout.cell / 10).toLocaleString(speechLang, { maximumFractionDigits: 1 });
+  const cm = cardCm(layout, speechLang);
   // „10 × 15 cm“ with the language's own centimetres.
   const sized = (f: PhotoFormat) => f.label.replace("cm", t(CM));
 
@@ -167,26 +170,26 @@ function PhotoGuide({ size, inches, cm }: { size: string; inches: string; cm: st
       }),
       // No shop is named: they differ from country to country (user request, 5 December 2026).
       text: t({
-        de: `Format ${size} – das gibt es überall: am Fotoautomaten in der Drogerie, im Fotogeschäft oder online, bei einem Fotoservice Ihrer Wahl. Wählen Sie „matt“: Es spiegelt nicht und zeigt keine Fingerabdrücke. Fragt der Dienst nach dem Ausschnitt, nehmen Sie „ganzes Bild“ – der weiße Rand fängt ab, was trotzdem abgeschnitten wird.`,
-        en: `Size ${inches} (${size}) is available everywhere: at a photo kiosk in a drugstore, at a photo shop or online. Choose “matte”: it doesn’t reflect and shows no fingerprints. If the service asks about cropping, choose “full image” – the white border catches whatever is cut off anyway.`,
-        zh: `${size}（${inches}）这个尺寸到处都能冲印：商场或药妆店的自助冲印机、照相馆或网上冲印。请选“哑光”：不反光，也不留指纹。如果要选裁剪方式，请选“完整图片”——白边会接住仍被裁掉的部分。`,
-        hi: `${size} (${inches}) का साइज़ हर जगह मिलता है: फ़ोटो कियोस्क पर, फ़ोटो स्टूडियो में या ऑनलाइन। „मैट“ चुनें: इसमें चमक नहीं आती और उँगलियों के निशान नहीं दिखते। अगर सेवा क्रॉप के बारे में पूछे, तो „पूरी तस्वीर“ चुनें – सफ़ेद किनारा वह हिस्सा सँभाल लेता है जो फिर भी कट जाए।`,
-        es: `El tamaño ${size} (${inches}) se encuentra en todas partes: en la máquina de fotos de una droguería, en una tienda de fotografía o en internet. Elija «mate»: no hace reflejos ni deja huellas. Si el servicio pregunta por el recorte, elija «imagen completa»: el borde blanco absorbe lo que se recorte de todos modos.`,
-        ar: `مقاس ${size} (${inches}) متوفر في كل مكان: في أجهزة طباعة الصور في المتاجر، أو في محل تصوير، أو عبر الإنترنت. اختاروا «مطفي»: لا يعكس الضوء ولا تظهر عليه البصمات. إذا سألت الخدمة عن القص، فاختاروا «الصورة كاملة» – فالحافة البيضاء تستوعب ما قد يُقص رغم ذلك.`,
-        ru: `Формат ${size} (${inches}) есть везде: в фотоавтомате в магазине, в фотоателье или онлайн. Выберите матовую бумагу: она не бликует, и на ней не видно отпечатков пальцев. Если сервис спрашивает про кадрирование, выберите «всё изображение» – белая рамка возьмёт на себя то, что всё же обрежут.`,
+        de: `Format ${size} – das gibt es überall: am Fotoautomaten in der Drogerie, im Fotogeschäft oder online, bei einem Fotoservice Ihrer Wahl. Wählen Sie „matt“: Es spiegelt nicht und zeigt keine Fingerabdrücke. Die Karten reichen bis an den Rand – schneidet der Dienst dort etwas ab, fehlt nur ein Streifen ihres farbigen Rands.`,
+        en: `Size ${inches} (${size}) is available everywhere: at a photo kiosk in a drugstore, at a photo shop or online. Choose “matte”: it doesn’t reflect and shows no fingerprints. The cards reach the edge – if the service trims a little there, only a strip of their colored rim goes.`,
+        zh: `${size}（${inches}）这个尺寸到处都能冲印：商场或药妆店的自助冲印机、照相馆或网上冲印。请选“哑光”：不反光，也不留指纹。卡片一直铺到照片边缘——即使冲印时边上被裁掉一点，也只少了卡片彩色边框外的一窄条。`,
+        hi: `${size} (${inches}) का साइज़ हर जगह मिलता है: फ़ोटो कियोस्क पर, फ़ोटो स्टूडियो में या ऑनलाइन। „मैट“ चुनें: इसमें चमक नहीं आती और उँगलियों के निशान नहीं दिखते। कार्ड किनारे तक जाते हैं – अगर सेवा वहाँ थोड़ा काट दे, तो सिर्फ़ उनके रंगीन किनारे की एक पतली पट्टी जाती है।`,
+        es: `El tamaño ${size} (${inches}) se encuentra en todas partes: en la máquina de fotos de una droguería, en una tienda de fotografía o en internet. Elija «mate»: no hace reflejos ni deja huellas. Las tarjetas llegan hasta el borde: si el servicio recorta un poco ahí, solo se pierde una franja de su borde de color.`,
+        ar: `مقاس ${size} (${inches}) متوفر في كل مكان: في أجهزة طباعة الصور في المتاجر، أو في محل تصوير، أو عبر الإنترنت. اختاروا «مطفي»: لا يعكس الضوء ولا تظهر عليه البصمات. تصل البطاقات إلى الحافة – وإذا قصّت الخدمة شيئًا هناك، فلا يضيع إلا شريط رفيع من حافتها الملوّنة.`,
+        ru: `Формат ${size} (${inches}) есть везде: в фотоавтомате в магазине, в фотоателье или онлайн. Выберите матовую бумагу: она не бликует, и на ней не видно отпечатков пальцев. Карточки доходят до самого края – если сервис там немного обрежет, пропадёт лишь полоска их цветной каймы.`,
       }),
     },
     {
       emoji: "✂️",
       title: t({ de: "Zuschneiden", en: "Cut them out", zh: "裁剪", hi: "काटें", es: "Recortar", ar: "القص", ru: "Разрежьте" }),
       text: t({
-        de: `Entlang der grauen Linien, mit Schere oder Papierschneider – ein Schnitt trennt zwei Karten. Jede Karte ist dann ${cm} cm groß. Runden Sie die Ecken ab (Schere oder Eckenrunder): Spitze Ecken piksen.`,
-        en: `Along the gray lines, with scissors or a paper cutter – one cut separates two cards. Each card is then ${cm} cm. Round off the corners (scissors or a corner rounder): pointed corners poke.`,
-        zh: `沿着灰色线用剪刀或裁纸刀裁开——一刀分开两张卡片。每张卡片 ${cm} 厘米大小。把角修圆（用剪刀或圆角器）：尖角会扎人。`,
-        hi: `धूसर लाइनों पर कैंची या पेपर कटर से काटें – एक कट से दो कार्ड अलग होते हैं। हर कार्ड ${cm} सेमी का होगा। कोने गोल कर दें (कैंची या कॉर्नर राउंडर से): नुकीले कोने चुभते हैं।`,
-        es: `Por las líneas grises, con tijeras o guillotina: un corte separa dos tarjetas. Cada tarjeta mide entonces ${cm} cm. Redondee las esquinas (con tijeras o un redondeador de esquinas): las esquinas puntiagudas pinchan.`,
-        ar: `على طول الخطوط الرمادية، بالمقص أو بقطّاعة الورق – قصّة واحدة تفصل بطاقتين. يصبح حجم كل بطاقة ${cm} سم. دوّروا الزوايا (بالمقص أو بأداة تدوير الزوايا): الزوايا الحادة تخز.`,
-        ru: `По серым линиям, ножницами или резаком – один разрез отделяет две карточки. Каждая карточка будет ${cm} см. Закруглите уголки (ножницами или угловым дыроколом): острые углы колются.`,
+        de: `Nur entlang der gestrichelten Linien, mit Schere oder Papierschneider: Außen ist nichts zu schneiden, und jeder Schnitt trennt zwei Karten. Jede Karte ist dann ${cm} cm groß. Runden Sie die Ecken ab (Schere oder Eckenrunder): Spitze Ecken piksen.`,
+        en: `Only along the dashed lines, with scissors or a paper cutter: nothing to cut round the outside, and every cut separates two cards. Each card is then ${cm} cm. Round off the corners (scissors or a corner rounder): pointed corners poke.`,
+        zh: `只需用剪刀或裁纸刀沿虚线裁开：外边不用剪，每一刀分开两张卡片。每张卡片 ${cm} 厘米大小。把角修圆（用剪刀或圆角器）：尖角会扎人。`,
+        hi: `सिर्फ़ धारीदार लाइनों पर कैंची या पेपर कटर से काटें: बाहर से कुछ नहीं काटना, और हर कट से दो कार्ड अलग होते हैं। हर कार्ड ${cm} सेमी का होगा। कोने गोल कर दें (कैंची या कॉर्नर राउंडर से): नुकीले कोने चुभते हैं।`,
+        es: `Solo por las líneas discontinuas, con tijeras o guillotina: por fuera no hay nada que recortar, y cada corte separa dos tarjetas. Cada tarjeta mide entonces ${cm} cm. Redondee las esquinas (con tijeras o un redondeador de esquinas): las esquinas puntiagudas pinchan.`,
+        ar: `على الخطوط المتقطعة فقط، بالمقص أو بقطّاعة الورق: لا شيء للقص من الخارج، وكل قصّة تفصل بطاقتين. يصبح حجم كل بطاقة ${cm} سم. دوّروا الزوايا (بالمقص أو بأداة تدوير الزوايا): الزوايا الحادة تخز.`,
+        ru: `Только по пунктирным линиям, ножницами или резаком: снаружи ничего не обрезать, и каждый разрез отделяет две карточки. Каждая карточка будет ${cm} см. Закруглите уголки (ножницами или угловым дыроколом): острые углы колются.`,
       }),
     },
     {
@@ -320,7 +323,12 @@ async function loadImages(cards: PhotoCard[]): Promise<Map<string, HTMLImageElem
   return new Map(loaded.flat());
 }
 
-/** One photo at 300 dpi: white, the cut lines from edge to edge, and every card in the theme's colours. */
+/**
+ * One photo at 300 dpi: the cards fill it to its edges and touch each other (user request, 7 December 2026: as few
+ * cuts as can be – nothing to cut round the outside, and one cut parts two cards without leaving a white edge), each
+ * card its paper colour from edge to edge with its frame and picture `PHOTO_SAFE_MM` inside, the cut lines only
+ * between them. A place left over on the last photo stays white.
+ */
 function drawPhoto(cards: PhotoCard[], images: Map<string, HTMLImageElement>, format: PhotoFormat, layout: PhotoLayout, theme: Theme): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = photoPx(format.width);
@@ -328,83 +336,85 @@ function drawPhoto(cards: PhotoCard[], images: Map<string, HTMLImageElement>, fo
   const ctx = canvas.getContext("2d");
   if (!ctx) return Promise.reject(new Error("no canvas"));
   const mm = canvas.width / format.width;
+  const cellW = layout.w * mm;
+  const cellH = layout.h * mm;
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Cut lines across the whole photo, so a paper cutter can follow them; the outer ones cut the margin off.
-  ctx.strokeStyle = CUT;
-  ctx.lineWidth = 0.3 * mm;
-  ctx.setLineDash([2 * mm, 1.5 * mm]);
-  for (let c = 0; c <= layout.cols; c++) {
-    const x = (layout.left + c * layout.cell) * mm;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
-    ctx.stroke();
-  }
-  for (let r = 0; r <= layout.rows; r++) {
-    const y = (layout.top + r * layout.cell) * mm;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-
-  // A white rim inside each cell: a cut a millimetre off only makes it thinner, never touches the card.
-  const inset = 2.5 * mm;
-  const side = layout.cell * mm - 2 * inset;
-  const radius = side * 0.12;
+  const inset = PHOTO_SAFE_MM * mm;
   const font = getComputedStyle(document.body).getPropertyValue("--font-rounded") || "sans-serif";
   const emojiFont = getComputedStyle(document.body).getPropertyValue("--font-emoji") || "sans-serif";
   cards.forEach((card, i) => {
-    const x = (layout.left + (i % layout.cols) * layout.cell) * mm + inset;
-    const y = (layout.top + Math.floor(i / layout.cols) * layout.cell) * mm + inset;
-    ctx.beginPath();
-    ctx.roundRect(x, y, side, side, radius);
+    const cellX = (i % layout.cols) * cellW;
+    const cellY = Math.floor(i / layout.cols) * cellH;
+    // The card's paper reaches its cell's edges, so a cut beside the line leaves colour, never white.
     ctx.fillStyle = theme.paper;
-    ctx.fill();
+    ctx.fillRect(cellX, cellY, cellW, cellH);
+    const x = cellX + inset;
+    const y = cellY + inset;
+    const w = cellW - 2 * inset;
+    const h = cellH - 2 * inset;
+    const side = Math.min(w, h);
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, side * 0.12);
     ctx.lineWidth = side * 0.035;
     ctx.strokeStyle = theme.main;
     ctx.stroke();
 
+    // The picture in a square above the word (or in the middle without one), as big as the card lets it be.
+    const box = card.label ? Math.min(w * 0.82, h * 0.64) : side * 0.8;
+    const left = x + (w - box) / 2;
+    const top = card.label ? y + h * 0.07 + (h * 0.64 - box) / 2 : y + (h - box) / 2;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const image = card.picture ? images.get(card.picture) : undefined;
     if (image && card.photo) {
-      // An own photo fills its square above the word, its middle kept, as on the sheet.
-      const box = side * (card.label ? 0.66 : 0.8);
-      const top = card.label ? y + side * 0.08 : y + (side - box) / 2;
+      // An own photo fills its square, its middle kept, as on the sheet.
       const crop = Math.min(image.naturalWidth, image.naturalHeight);
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(x + (side - box) / 2, top, box, box, box * 0.12);
+      ctx.roundRect(left, top, box, box, box * 0.12);
       ctx.clip();
-      ctx.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2, crop, crop, x + (side - box) / 2, top, box, box);
+      ctx.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2, crop, crop, left, top, box, box);
       ctx.restore();
     } else if (image) {
-      // The picture in a square above the word (or in the middle without one), as big as it fits.
-      const box = side * (card.label ? 0.66 : 0.8);
       const scale = Math.min(box / image.naturalWidth, box / image.naturalHeight);
-      const w = image.naturalWidth * scale;
-      const h = image.naturalHeight * scale;
-      const top = card.label ? y + side * 0.08 : y + (side - box) / 2;
-      ctx.drawImage(image, x + (side - w) / 2, top + (box - h) / 2, w, h);
+      const iw = image.naturalWidth * scale;
+      const ih = image.naturalHeight * scale;
+      ctx.drawImage(image, left + (box - iw) / 2, top + (box - ih) / 2, iw, ih);
     } else {
-      ctx.font = `${Math.round(side * (card.label ? 0.5 : 0.62))}px ${emojiFont}`;
-      ctx.fillText(card.emoji, x + side / 2, y + side * (card.label ? 0.42 : 0.53));
+      ctx.font = `${Math.round(box * 0.78)}px ${emojiFont}`;
+      ctx.fillText(card.emoji, x + w / 2, top + box * 0.53);
     }
     if (card.label) {
       // As big as the card's width allows, never bigger than a tenth of it.
-      let size = side * 0.11;
+      let size = Math.min(side * 0.11, h * 0.13);
       ctx.font = `600 ${size}px ${font}`;
       const width = ctx.measureText(card.label).width;
-      if (width > side * 0.86) size *= (side * 0.86) / width;
+      if (width > w * 0.86) size *= (w * 0.86) / width;
       ctx.font = `600 ${size}px ${font}`;
       ctx.fillStyle = INK;
-      ctx.fillText(card.label, x + side / 2, y + side * 0.84);
+      ctx.fillText(card.label, x + w / 2, y + h * 0.85);
     }
   });
+
+  // The cuts only between the cards, across the whole photo so a paper cutter can follow them; none at its edges.
+  ctx.strokeStyle = CUT;
+  ctx.lineWidth = 0.3 * mm;
+  ctx.setLineDash([2 * mm, 1.5 * mm]);
+  for (let c = 1; c < layout.cols; c++) {
+    ctx.beginPath();
+    ctx.moveTo(c * cellW, 0);
+    ctx.lineTo(c * cellW, canvas.height);
+    ctx.stroke();
+  }
+  for (let r = 1; r < layout.rows; r++) {
+    ctx.beginPath();
+    ctx.moveTo(0, r * cellH);
+    ctx.lineTo(canvas.width, r * cellH);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no jpeg"))), "image/jpeg", 0.92));
 }

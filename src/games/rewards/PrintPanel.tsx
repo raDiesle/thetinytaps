@@ -6,7 +6,7 @@ import { type Board, fourWeeks, NO_LINKED } from "./board";
 import { BoardSheet, type SheetLook, useRewardLabel, useTaskLabel } from "./BoardSheet";
 import { MARK_BY_ID, MARKS, THEME_BY_ID, type Theme, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
-import { MIN_CARD_MM, MIN_STAR_MM, photoFormat, photoLayout } from "./photo";
+import { LEAST_CARD_MM, MIN_CARD_MM, MIN_STAR_MM, photoFormat, photoLayout } from "./photo";
 import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
@@ -330,6 +330,7 @@ export function PrintPanel({
             ...(board.reward ? [{ emoji: board.reward.emoji, picture: itemPicture(board.reward, "reward"), label: rewardLabel(board.reward) }] : []),
           ]}
           min={MIN_CARD_MM}
+          least={LEAST_CARD_MM}
           theme={theme}
           name={t({
             en: "reward-chart-cards",
@@ -432,7 +433,8 @@ const CARDS_PER_PAGE = 12;
 
 /**
  * Pages of picture cards to cut out for a Velcro board at home (four across on a landscape page, three on a portrait
- * one): a plan's steps, or a board's tasks and reward.
+ * one): a plan's steps, or a board's tasks and reward. The cards touch each other (user request, 7 December 2026: as
+ * few cuts as can be), so one cut parts two cards and leaves no white edge on either.
  */
 export function CutCardPages({ cards, orientation, color, theme }: { cards: CutCard[]; orientation: "landscape" | "portrait"; color: boolean; theme: Theme }) {
   const landscape = orientation === "landscape";
@@ -445,12 +447,14 @@ export function CutCardPages({ cards, orientation, color, theme }: { cards: CutC
       className={`rw-page rw-card-page${landscape ? " wide" : ""}${color ? "" : " rw-grey"}`}
       style={{ width: `${width}mm`, height: `${height}mm`, ...(color ? { "--rw-main": theme.main, "--rw-paper": theme.paper } : {}) } as CSSProperties}
     >
-      {page.map((card) => (
+      {page.map((card, n) => (
         <span key={card.key} className="rw-cut-card">
-          {/* Scissors on the dashed line round each card: it is plain at once that these are cut out. */}
-          <span className="rw-cut-scissors" aria-hidden>
-            ✂
-          </span>
+          {/* Scissors once on the dashed line round the cards: it is plain at once that these are cut out. */}
+          {n === 0 && (
+            <span className="rw-cut-scissors" aria-hidden>
+              ✂
+            </span>
+          )}
           <span className="rw-cut-pic" aria-hidden>
             {card.picture}
           </span>

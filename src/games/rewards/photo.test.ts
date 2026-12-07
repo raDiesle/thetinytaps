@@ -1,16 +1,20 @@
 import { describe, expect, test } from "bun:test";
-import { MIN_CARD_MM, MIN_STAR_MM, PHOTO_FORMATS, PHOTO_MARGIN_MM, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
+import { cardCm, LEAST_CARD_MM, MAX_CARD_STRETCH, MIN_CARD_MM, MIN_STAR_MM, PHOTO_FORMATS, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
 
 describe("photo prints", () => {
-  test("every card fits inside the margin, at least as big as asked", () => {
+  test("the cards fill the whole photo edge to edge: nothing to cut round the outside", () => {
     for (const format of PHOTO_FORMATS) {
-      for (const min of [MIN_CARD_MM, MIN_STAR_MM]) {
-        const l = photoLayout(format, min);
-        expect(l.cell).toBeGreaterThanOrEqual(min);
-        expect(l.left).toBeGreaterThanOrEqual(PHOTO_MARGIN_MM - 0.01);
-        expect(l.top).toBeGreaterThanOrEqual(PHOTO_MARGIN_MM - 0.01);
-        expect(l.left * 2 + l.cols * l.cell).toBeCloseTo(format.width, 5);
-        expect(l.top * 2 + l.rows * l.cell).toBeCloseTo(format.height, 5);
+      for (const [min, least] of [
+        [MIN_CARD_MM, LEAST_CARD_MM],
+        [MIN_STAR_MM, MIN_STAR_MM],
+      ]) {
+        for (const count of [undefined, 1, 5, 6, 7, 8, 9, 13, 30]) {
+          const l = photoLayout(format, min, count, least);
+          expect(l.cols * l.w).toBeCloseTo(format.width, 5);
+          expect(l.rows * l.h).toBeCloseTo(format.height, 5);
+          expect(Math.min(l.w, l.h)).toBeGreaterThanOrEqual(least);
+          expect(Math.max(l.w, l.h) / Math.min(l.w, l.h)).toBeLessThanOrEqual(MAX_CARD_STRETCH);
+        }
       }
     }
   });
@@ -22,10 +26,36 @@ describe("photo prints", () => {
     expect(photoPx(photoFormat("20x30").height) / photoPx(photoFormat("20x30").width)).toBe(1.5);
   });
 
-  test("a plan's cards: six on the smallest photo, big enough for a Velcro dot", () => {
-    const l = photoLayout(photoFormat("10x15"), MIN_CARD_MM);
-    expect(l.cols * l.rows).toBe(6);
-    expect(photoLayout(photoFormat("20x30"), MIN_CARD_MM).cols * photoLayout(photoFormat("20x30"), MIN_CARD_MM).rows).toBe(24);
+  test("a plan's cards: six big ones on the smallest photo, as many as fit for stars", () => {
+    const small = photoFormat("10x15");
+    for (const count of [1, 4, 6]) {
+      const l = photoLayout(small, MIN_CARD_MM, count, LEAST_CARD_MM);
+      expect(l.cols * l.rows).toBe(6);
+      expect(Math.min(l.w, l.h)).toBeGreaterThanOrEqual(MIN_CARD_MM);
+    }
+    const big = photoLayout(photoFormat("20x30"), MIN_CARD_MM);
+    expect(big.cols * big.rows).toBe(24);
+    const stars = photoLayout(small, MIN_STAR_MM);
+    expect(stars.cols * stars.rows).toBe(15);
+  });
+
+  test("a card left alone on a photo of its own goes onto the first, smaller (user decision, 7 December 2026)", () => {
+    const small = photoFormat("10x15");
+    for (const count of [7, 8]) {
+      const l = photoLayout(small, MIN_CARD_MM, count, LEAST_CARD_MM);
+      expect(photoSheets(Array.from({ length: count }), l.cols * l.rows)).toHaveLength(1);
+    }
+    // Twelve need two photos anyway: the cards stay big.
+    const twelve = photoLayout(small, MIN_CARD_MM, 12, LEAST_CARD_MM);
+    expect(Math.min(twelve.w, twelve.h)).toBeGreaterThanOrEqual(MIN_CARD_MM);
+    // Thirteen fit on two photos of smaller cards instead of three.
+    const thirteen = photoLayout(small, MIN_CARD_MM, 13, LEAST_CARD_MM);
+    expect(photoSheets(Array.from({ length: 13 }), thirteen.cols * thirteen.rows)).toHaveLength(2);
+  });
+
+  test("a card's size is one number when square, width × height otherwise", () => {
+    expect(cardCm(photoLayout(photoFormat("10x15"), MIN_CARD_MM), "de")).toBe("5,1");
+    expect(cardCm(photoLayout(photoFormat("10x15"), MIN_CARD_MM, 7, LEAST_CARD_MM), "de")).toBe("5,1 × 3,8");
   });
 
   test("an unknown or old saved format is the first one", () => {

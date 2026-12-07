@@ -4818,19 +4818,24 @@
 }
 
 /* Picture cards to cut out (CutCardPages), for a board's tasks and reward and a plan's steps: 3 × 4 or 4 × 3 a page.
-   After .rw-page in this file, so its grid wins over the page's flex whatever order the stylesheets load in. */
+   After .rw-page in this file, so its grid wins over the page's flex whatever order the stylesheets load in. The cards
+   touch, with no gap (user request, 7 December 2026): one cut along a shared dashed line parts two cards, and each card's
+   paper colour reaches its edge, so a cut a little beside the line leaves no white. A page short of cards keeps them in
+   the top rows, so the rest of the page is not cut. */
 .rw-card-page {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  gap: 6mm;
+  grid-auto-rows: calc(100% / 4);
+  align-content: start;
+  gap: 0;
 }
 
 .rw-card-page.wide {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc(100% / 3);
 }
 
+/* The cut line lies on the card's edge, so two cards side by side draw it in one place. */
 .rw-cut-card {
   position: relative;
   display: flex;
@@ -4838,17 +4843,26 @@
   align-items: center;
   justify-content: center;
   gap: 3mm;
-  border: 1mm solid var(--rw-main, #999);
-  border-radius: 6mm;
+  padding: 5mm;
   background: var(--rw-paper, #fff);
   outline: 0.3mm dashed #999;
-  outline-offset: 2mm;
+  outline-offset: -0.15mm;
 }
 
-/* Scissors on the dashed cut line of each card (user request, 2 December 2026), on white so the line breaks for them. */
+/* The card's frame stays well inside its edge: a cut a millimetre off never touches it. */
+.rw-cut-card::before {
+  content: "";
+  position: absolute;
+  inset: 3.5mm;
+  border: 1mm solid var(--rw-main, #999);
+  border-radius: 5mm;
+  pointer-events: none;
+}
+
+/* Scissors once on the dashed line round the cards (user request, 2 December 2026), on white so the line breaks for them. */
 .rw-cut-scissors {
   position: absolute;
-  top: calc(-2mm - 2.3mm);
+  top: -2.3mm;
   left: 5mm;
   padding: 0 0.8mm;
   background: #fff;

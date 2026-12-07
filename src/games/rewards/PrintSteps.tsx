@@ -711,13 +711,13 @@ function FieldPic() {
   );
 }
 
-/** Cards on a sheet of plain paper with dashed lines and scissors. */
+/** Cards on a sheet of plain paper, touching each other, with dashed lines and scissors: one cut parts two cards. */
 function PaperCardsPic() {
   return (
     <svg viewBox="0 0 120 80">
       <rect x="30" y="4" width="60" height="72" rx="2" fill={PAPER} stroke={INK} strokeWidth="1.5" />
-      {[10, 40].map((y) =>
-        [36, 62].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="22" height="26" fill={CARD} stroke={INK} strokeWidth="0.8" strokeDasharray="2 2" />),
+      {[12, 38].map((y) =>
+        [38, 60].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="22" height="26" fill={CARD} stroke={INK} strokeWidth="0.8" strokeDasharray="2 2" />),
       )}
       <text x="88" y="78" fontSize="12" fill={INK}>
         ✂
@@ -728,7 +728,7 @@ function PaperCardsPic() {
 
 /**
  * Cards as photo prints (user request, 7 December 2026): one photo of the usual 10 × 15 cm (4 × 6″, 2 : 3) with the
- * cards on it edge to edge, as `photoLayout` lays them – no white between them, cut apart along the dashed lines –, and
+ * cards filling it edge to edge, as `photoLayout` lays them – no white round or between them, cut apart along the dashed lines –, and
  * beside it a sheet of passport photos with a face on each, the print everyone knows cut apart the same way.
  */
 function PhotoCardsPic() {
@@ -741,14 +741,15 @@ function PhotoCardsPic() {
     <path key="moon" d="M2 -5.5 A5.8 5.8 0 1 0 2 5.5 A4.5 4.5 0 1 1 2 -5.5 z" fill="#8a7ad6" />,
     <circle key="dot" cx="0" cy="0" r="5" fill="#6cc070" />,
   ];
-  const cell = 20;
-  const photo = { x: 6, y: 6, w: 46, h: 69 };
-  const grid = { x: photo.x + 3, y: photo.y + 4.5 };
+  // The cards fill the photo to its edges, as `photoLayout` lays them: nothing to cut round the outside.
+  const cell = 23;
+  const photo = { x: 6, y: 6, w: 2 * cell, h: 3 * cell };
+  const grid = { x: photo.x, y: photo.y };
   const pass = { x: 66, y: 13, w: 21, h: 27, gap: 0 };
   const sheet = { x: pass.x - 2.5, y: pass.y - 2.5, w: 2 * pass.w + 5, h: 2 * pass.h + 5 };
   return (
     <svg viewBox="0 0 120 80">
-      {/* The 10 × 15 photo: glossy paper, six cards touching each other. */}
+      {/* The 10 × 15 photo: six cards touching each other and its edges. */}
       <rect x={photo.x + 1.5} y={photo.y + 1.5} width={photo.w} height={photo.h} rx="1.5" fill="#00000022" />
       <rect x={photo.x} y={photo.y} width={photo.w} height={photo.h} rx="1.5" fill="#fff" stroke="#c9b9a0" strokeWidth="1" />
       {marks.map((mark, i) => {

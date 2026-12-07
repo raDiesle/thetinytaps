@@ -6,7 +6,7 @@ import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
-import { MIN_CARD_MM, type PhotoFormat } from "./photo";
+import { LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
 import { PhotoPrint } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
@@ -314,6 +314,7 @@ export function PlanPrint({
             return { emoji: step.emoji, picture: own ?? itemPicture(step, "task"), ...(own ? { photo: true } : {}), label: label(step) };
           })}
           min={MIN_CARD_MM}
+          least={LEAST_CARD_MM}
           theme={theme}
           name={t({
             de: "tagesplan-karten",

@@ -580,12 +580,15 @@ use the same way.
 
 **Fotoabzug** (`photo.ts`, `PhotoPrint.tsx`, H-02): cards for a Velcro board are made for photo paper first – firm,
 wipeable, no laminating, and every drugstore, photo kiosk and online shop prints it. The grown-up picks 10 × 15
-(default, 4 × 6″ abroad), 13 × 18 (5 × 7″) or 20 × 30 cm (8 × 12″); `photoLayout` lays square cards of at least
-`MIN_CARD_MM` (a plan's pictures) or `MIN_STAR_MM` (the board's stars) on it inside a white `PHOTO_MARGIN_MM`, with cut
-lines from edge to edge and a white rim inside each cell. A canvas draws each photo as a 300-dpi JPG in the exact
+(default, 4 × 6″ abroad), 13 × 18 (5 × 7″) or 20 × 30 cm (8 × 12″); `photoLayout` splits the whole photo into a grid
+of cards of at least `MIN_CARD_MM` (a plan's pictures) or `MIN_STAR_MM` (the board's stars), each card filling its cell
+up to the photo's edge and touching its neighbours, its coloured frame `PHOTO_SAFE_MM` in from its cell's edge, so a
+shop trimming the photo takes only a strip of paper; the dashed cut lines run only between the cards (user request,
+7 December 2026: as few cuts as can be – nothing to cut round the outside, every cut parts two cards and leaves no
+white edge). A canvas draws each photo as a 300-dpi JPG in the exact
 shape of the format (`photoPx`), shown in the panel with „💾 Speichern“ (and „📤 Teilen“ where the browser can share
 files, so a phone hands it to the photo app or a shop's app). Below it the guide „Anleitung: vom Foto zur Klett-Tafel“:
-save, order like holiday photos (matt, „ganzes Bild“), cut and round the corners, 20 mm Velcro dots (soft side on the
+save, order like holiday photos (matt), cut along the dashed lines only and round the corners, 20 mm Velcro dots (soft side on the
 card), safety. The Tagesplan shows it first, before A4; the board after its A4 page.
 
 **Fixed or swappable** (T-31, the wizard's step 2, `PrintOptions.way`, `PlanPrintOptions.way`): „Alles fest auf einem
@@ -1142,6 +1145,13 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   (`plan.test.ts`).
 - Printed cards are big (at least `MIN_CARD_MM`, 4.5 cm, room for a 20 mm Velcro dot) and the texts suggest Velcro
   (Klett), never small magnets: they are a choking hazard under three (research „belohnungstafel“, „tagesplan“).
+  The one exception: where smaller cards, down to `LEAST_CARD_MM` (3.8 cm, still room for the dot), fit on one photo
+  fewer, they are made smaller – a photo never carries a lone card or two that a smaller grid would have taken onto the
+  ones before (user decision, 7 December 2026: seven cards made a second photo with only „Schlafen“ on it; the photo
+  print's `least`, `photo.test.ts`). Where the photos stay as many, the cards stay big.
+- Cards to cut out touch each other, on a photo and on A4 alike (`CutCardPages`: no gap in the grid, each card's frame
+  drawn inside it, one dashed line shared between neighbours and the scissors only on the first): one cut parts two cards
+  and leaves no white edge (user request, 7 December 2026). Never a gap or a white margin between cards again.
 - Every print instruction that names something to buy links a search at the Amazon store of the visitor's country
   (`shopLinks.tsx`, `amazonStore` from the browser's languages, else the app language's; user request, 5 December
   2026), in every app language, the link's words never naming the shop: „Aufkleber“ → `StickerLink`, „Klettpunkte“ →
@@ -1150,7 +1160,7 @@ beside it close it without a tick. The plan prints every ritual it has as a card
   picks stay (`STICKER_EXAMPLE`, `VELCRO_EXAMPLE`); where the country has no store (Russia, China) nothing is linked.
   Links are cut to the product or search, without tracking parameters.
 - Pictures for the boards are made for print first: cards go on a photo format every shop sells (`PHOTO_FORMATS`,
-  never a size of our own), in its exact shape at 300 dpi, nothing that matters within `PHOTO_MARGIN_MM` of the edge
+  never a size of our own), in its exact shape at 300 dpi, nothing that matters within `PHOTO_SAFE_MM` of a card's edge
   (`photo.test.ts` checks). A generated picture that replaces an emoji must still be sharp there: at least 600 px
   square (5 cm at 300 dpi).
 - A new activity needs its `schritt-<id>` prompt and line-art twin in `bilder/prompts.ts` (`plan.test.ts` checks).

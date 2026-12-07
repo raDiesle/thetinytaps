@@ -29,36 +29,70 @@ export const photoFormat = (id: string | undefined): PhotoFormat => PHOTO_FORMAT
 export const PHOTO_DPI = 300;
 
 /**
- * White round the cards: photo printers trim a little even when told not to, and 13 × 18 cm is not exactly 5 × 7″.
- * Nothing that matters lies there.
+ * How far inside each card's edge everything that matters stays: the cards reach the photo's edges (nothing to cut
+ * there) and touch each other (one cut parts two cards), so a photo printer trimming a millimetre at the edge or a cut
+ * a millimetre off takes only the card's own coloured rim, never its frame or picture.
  */
-export const PHOTO_MARGIN_MM = 5;
+export const PHOTO_SAFE_MM = 3;
 
-/** The smallest card for a plan's pictures: big enough to grab and for a 20 mm Velcro dot on its back. */
+/** The preferred least card for a plan's pictures: big enough to grab and for a 20 mm Velcro dot on its back. */
 export const MIN_CARD_MM = 45;
+/**
+ * How small a plan's card may get when that saves a whole photo (user decision, 7 December 2026: seven cards on two
+ * photos left one card alone on the second): a 20 mm Velcro dot still fits with room round it.
+ */
+export const LEAST_CARD_MM = 38;
 /** The smallest star to stick on a board: a 20 mm Velcro dot still fits. */
 export const MIN_STAR_MM = 30;
+/** A card is never more than this much longer than wide, or it reads as a strip. */
+export const MAX_CARD_STRETCH = 1.5;
 
-/** Where the cards lie on one photo: a grid of square cells, centred, cut apart along the cells' edges. */
+/** Where the cards lie on one photo: a grid of cells filling the whole photo, edge to edge, cut apart along the cells' edges. */
 export interface PhotoLayout {
   cols: number;
   rows: number;
-  /** The side of a cell, in millimetres. */
-  cell: number;
-  /** The grid's top left corner, in millimetres. */
-  left: number;
-  top: number;
+  /** A cell's width and height, in millimetres. */
+  w: number;
+  h: number;
 }
 
-/** The most cards of at least `min` mm that fit on a photo, and as big as they can be with that many. */
-export function photoLayout(format: PhotoFormat, min: number): PhotoLayout {
-  const width = format.width - 2 * PHOTO_MARGIN_MM;
-  const height = format.height - 2 * PHOTO_MARGIN_MM;
-  const cols = Math.max(1, Math.floor(width / min));
-  const rows = Math.max(1, Math.floor(height / min));
-  // Whole tenths of a millimetre, so the cut lines fall the same in every picture.
-  const cell = Math.floor(Math.min(width / cols, height / rows) * 10) / 10;
-  return { cols, rows, cell, left: (format.width - cols * cell) / 2, top: (format.height - rows * cell) / 2 };
+/** Every grid on the photo whose cells are at least `least` mm on their shorter side and not too stretched. */
+function gridsOn(format: PhotoFormat, least: number): PhotoLayout[] {
+  const grids: PhotoLayout[] = [];
+  for (let cols = 1; format.width / cols >= least; cols++) {
+    for (let rows = 1; format.height / rows >= least; rows++) {
+      const w = format.width / cols;
+      const h = format.height / rows;
+      if (Math.max(w, h) / Math.min(w, h) <= MAX_CARD_STRETCH) grids.push({ cols, rows, w, h });
+    }
+  }
+  return grids;
+}
+
+/** The shorter side of a cell. */
+const short = (l: PhotoLayout) => Math.min(l.w, l.h);
+
+/**
+ * The cards' grid on one photo. As many cards of at least `min` mm as fit; and where `count` cards would then need a
+ * photo more than smaller cards of at least `least` mm would, those smaller cards – on as few photos as can be, as big
+ * as they can be there. Never a second photo for a lone card that fits on the first.
+ */
+export function photoLayout(format: PhotoFormat, min: number, count?: number, least = min): PhotoLayout {
+  const most = (grids: PhotoLayout[]) =>
+    grids.reduce((best, g) => (g.cols * g.rows > best.cols * best.rows || (g.cols * g.rows === best.cols * best.rows && short(g) > short(best)) ? g : best));
+  // Every format is far bigger than a card, so there is always at least the grid of one.
+  const standard = most(gridsOn(format, min));
+  if (count === undefined) return standard;
+  const photos = (g: PhotoLayout) => Math.ceil(Math.max(1, count) / (g.cols * g.rows));
+  const fewer = gridsOn(format, least).filter((g) => photos(g) < photos(standard));
+  if (fewer.length === 0) return standard;
+  return fewer.reduce((best, g) => (photos(g) < photos(best) || (photos(g) === photos(best) && short(g) > short(best)) ? g : best));
+}
+
+/** A card's size for grown-ups, in centimetres: one number for a square card, „5.1 × 3.8“ otherwise. */
+export function cardCm(layout: PhotoLayout, locale: string): string {
+  const cm = (mm: number) => (mm / 10).toLocaleString(locale, { maximumFractionDigits: 1 });
+  return Math.abs(layout.w - layout.h) < 1 ? cm(short(layout)) : `${cm(layout.w)} × ${cm(layout.h)}`;
 }
 
 /** The cards split into photos of `perPhoto` each; at least one photo, even an empty one. */
