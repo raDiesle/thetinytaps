@@ -1,6 +1,7 @@
 import type { PicturePrompt, PicturePromptSet } from "@/content/picturePrompts";
 import type { QueuedPicture } from "@/content/pictureQueue";
 import { ACTIVITIES, type DrawnGround, MARKS, REWARDS, SHEET_GROUNDS, type SheetGround, TASKS, THEMES } from "../catalog";
+import { type PaintedSet, signFile } from "../daySigns";
 import { picture } from "../pictures";
 import { RITUALS } from "../rituals";
 
@@ -450,3 +451,90 @@ export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground)
     })),
   )
   .filter((p) => !picture(p.id));
+
+/**
+ * The painted signs of the times of day (user request, 7 December 2026: „keine Emojis oder Favicons, sondern
+ * Gemini-Bilder in guter Qualität“, and good ideas for how times of day can be shown to children): each set is one
+ * request of three panels – morning, midday, evening – so its three signs are drawn alike, the same thing at three times
+ * of day. Every set leans on what a toddler already knows of a day: the light through the window, the sun going up and
+ * down, a house by day and by night, the animals that are awake then, and the day's own anchors (the rooster waking,
+ * lunch, the bed). Until all three of a set are made the built site doesn't offer it (`setMade` in `daySigns.tsx`).
+ */
+const DAY_SIGN_SHARED =
+  "Three panels side by side, each the sign for one time of day on a printable daily picture schedule for children of two to four: first MORNING, then MIDDAY, then EVENING. A sign a two-year-old recognises at a glance from across the room: big, simple, only the few things named, filling most of its panel. The three belong together: the same thing in the same drawing, size, line and place in each panel, only the time of day changes – morning in soft pink, orange and light gold, midday bright and clear with a high sun and blue, evening in calm deep blue with warm little lights. No people, no children, no foxes, no bears, no faces on anything unless named, no text, no letters, no numbers, no clock.";
+
+/** Cut out: no shape behind the sign, so it stands on any sheet. */
+const DAY_SIGN_CUTOUT =
+  "Each sign is a free-standing cut-out illustration: no circle, disc, ring, frame, floor patch or background shape behind it, nothing pink or magenta round it.";
+
+/** What each painted set shows, as its three panels. `landscape` is a whole little picture, the others are cut out. */
+const DAY_SIGN_PANELS: Record<PaintedSet, { name: string; panels: Record<"morning" | "noon" | "evening", string>; whole?: boolean }> = {
+  sky: {
+    name: "Himmel (Fenster)",
+    panels: {
+      morning:
+        "A child's bedroom window with a wooden frame and two curtains drawn aside; through the panes a soft pink-orange sunrise, the sun just peeking over a green hill, a little bird on the sill.",
+      noon: "The same window, curtains open wide; through the panes a bright blue sky, the round yellow sun high up, one small white cloud.",
+      evening:
+        "The same window, curtains half closed; through the panes a deep blue night sky with a crescent moon and a few stars, a small night light glowing warm on the sill.",
+    },
+  },
+  sun: {
+    name: "Sonne & Mond",
+    panels: {
+      morning: "The sun just rising over a round green hill, a pink and orange dawn sky behind it.",
+      noon: "The same hill; the sun high up, round and shining in a clear blue sky.",
+      evening: "The same hill, dark now; the moon rising over it in a deep blue sky with the first stars.",
+    },
+  },
+  landscape: {
+    name: "Landschaft",
+    whole: true,
+    panels: {
+      morning: "Sunrise: the sky pink and orange, the sun just over the hill behind the house, dew on the grass.",
+      noon: "Bright midday: blue sky, the sun high above the house, a few flowers in the grass.",
+      evening: "Night: dark blue sky with the moon and stars, the house dark but one window glowing warm yellow.",
+    },
+  },
+  animals: {
+    name: "Tiere",
+    panels: {
+      morning: "A small round songbird singing on a blossoming branch, a little rising sun behind it.",
+      noon: "A plump friendly bumblebee flying to a big yellow sunflower in bright sunshine.",
+      evening: "A round owl with big eyes sitting on a branch in front of a crescent moon.",
+    },
+  },
+  routine: {
+    name: "Hahn, Teller, Bett",
+    panels: {
+      morning: "A rooster crowing on a wooden fence post, a small sun rising behind it.",
+      noon: "A child's plate of lunch – pasta, carrots and peas – with a child's spoon beside it, a little steam rising.",
+      evening: "A cosy child's bed with a blue blanket and a pillow, a teddy tucked in, a small night light glowing beside it.",
+    },
+  },
+};
+
+export const DAY_SIGN_QUEUE: QueuedPicture[] = (Object.keys(DAY_SIGN_PANELS) as PaintedSet[])
+  .map((set): QueuedPicture => {
+    const { name, panels, whole } = DAY_SIGN_PANELS[set];
+    const parts = ["morning", "noon", "evening"] as const;
+    return {
+      id: signFile(set, "morning"),
+      file: `${DIR}/${signFile(set, "morning")}.webp`,
+      use: `Belohnungstafel & Zeitplan: die Zeichen der Tageszeiten „${name}“ (Morgen, Mittag, Abend), gewählt mit einem Tipp auf das Zeichen einer Tageszeit`,
+      prompt: `${REF_ONLY.replace("how the fox looks and for ", "")}${STYLE} ${DAY_SIGN_SHARED} ${
+        whole
+          ? "Each panel is a whole small square picture to its edges: a little house with a red roof and a round tree beside it on a green hill, the same framing in all three."
+          : DAY_SIGN_CUTOUT
+      }`,
+      style: "",
+      panels: parts.map((part) => ({ file: `${DIR}/${signFile(set, part)}.webp`, prompt: panels[part] })),
+      aspect: "1:1",
+      size: "768",
+      ...(whole ? {} : { transparent: true }),
+      ref: [`${DIR}/schritt-aufstehen.webp`],
+      after: `Look at the set on /tagesplan/?seite=bearbeiten: tap a time of day's sign, pick „${name}“ – each of the three must be told apart at a glance at the line's size and in the window's tile, and in the A4 preview under „Drucken“ in colour and grey. The built site offers the set by itself once all three files are there (\`setMade\`). Where the search texts of /tagesplan/ (seo.ts and every seo.<lang>.ts) don't name the painted time-of-day signs yet, add one sentence on them in all seven languages, naming only the sets now made.`,
+      date: "2026-12-07",
+    };
+  })
+  .filter((p) => !p.panels?.every((panel) => picture(panel.file.replace(/^.*\/|\.webp$/g, ""))));

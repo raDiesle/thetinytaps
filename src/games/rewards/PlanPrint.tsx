@@ -1,25 +1,27 @@
+import { useRef } from "react";
 import { PrintRoot } from "@/components/PrintRoot";
-import { Choice, SettingsGroup } from "@/components/SettingControls";
+import { Choice } from "@/components/SettingControls";
 import { type EnglishFirst, type Localized, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
 import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
-import { LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
-import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
+import { type CardMm, LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
+import { PhotoPrint, useCardPlace, usePhotoFacts } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
 import { PrintGuide } from "./PrintGuide";
 import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
-import { extrasFor, FinishStep, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { extrasFor, FinishStep, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { type PrintTab, PrintTabs } from "./PrintTabs";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
 import {
-  type CardSize,
   type CardsMedium,
   defaultExtras,
+  withOneMark,
   MAX_TICK_FIELDS,
   type NowMark,
   type PrintExtra,
@@ -54,8 +56,11 @@ export interface PlanPrintOptions {
   tickFields?: number;
   /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
   extras?: PrintExtra[];
-  /** The picture cards' size on a photo print; missing: medium. */
-  cardSize?: CardSize;
+  /**
+   * The size of the picture cards' places on the sheet, as last measured where it goes (`on`), in mm: the photo cards
+   * take exactly that size (user request, 7 December 2026), and the guide step, which shows no sheet, says it.
+   */
+  cardPlace?: CardMm & { on: PrintMedium };
 }
 
 /**
@@ -213,7 +218,6 @@ export function PlanPrint({
   onPlan: (plan: Plan) => void;
 }) {
   const t = useT();
-  const label = useStepLabel();
   // The cards' own photos (T-13), read from this device for the photo prints' canvas.
   const photos = usePhotoUrls(distinctSteps(shown).flatMap((step) => (step.photo ? [step.photo] : [])));
   const way = planWay(shown, options);
@@ -236,8 +240,23 @@ export function PlanPrint({
   const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
   // The ideas this chart can have, and those picked: stickers (crosses where a pen marks), the arrow and Velcro where they exist.
   const can = { cards, arrow: printsArrow(plan) && !fields };
-  const extras = (options.extras ?? defaultExtras({ ...can, pen: options.tick === "pen" })).filter((e) => extrasFor(can).includes(e));
-  const photoFacts = usePhotoFacts(options.photo, { count: distinctSteps(plan).length, size: options.cardSize });
+  const pen = options.tick === "pen";
+  const extras = withOneMark(
+    (options.extras ?? defaultExtras({ ...can, pen })).filter((e) => extrasFor(can).includes(e)),
+    pen,
+  );
+  // The picture cards' places on the sheet, measured on the poster or the A4 preview: the photo cards take their size.
+  const placed = options.cardPlace?.on === medium ? options.cardPlace : undefined;
+  const cardPlace = placed && { w: placed.w, h: placed.h };
+  const photoCards = cards && cardsOn === "photo";
+  const onCardPlace = photoCards
+    ? (card?: CardMm) => {
+        if (card && (card.w !== placed?.w || card.h !== placed?.h)) onChange({ cardPlace: { ...card, on: medium } });
+      }
+    : undefined;
+  const a4Sheet = useRef<HTMLDivElement>(null);
+  useCardPlace(a4Sheet, 1, medium === "a4" ? onCardPlace : undefined, `${step}`);
+  const photoFacts = usePhotoFacts(options.photo, photoCards ? cardPlace : undefined);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
   if (step === "way")
@@ -305,92 +324,106 @@ export function PlanPrint({
       plan={!counting(plan)}
       options={options.poster ?? {}}
       onChange={(patch) => onChange({ poster: { ...options.poster, ...patch } })}
+      onCardPlace={onCardPlace}
     />
   );
+  // The cards, the poster and the A4 pages as tabs side by side (user request, 7 December 2026), the cards first.
+  const tabs: PrintTab[] = [
+    ...(photoCards
+      ? [
+          {
+            id: "cards" as const,
+            content: (
+              <PhotoPrint
+                note={t({
+                  de: "Jedes Bild des Plans einmal, von allen Tagen, als Karte zum Tauschen mit Klett.",
+                  en: "Every picture of the plan once, from all days, as a card to swap with Velcro.",
+                  zh: "日程表里的每张图片各一张（包括所有日子），做成用魔术贴更换的卡片。",
+                  hi: "योजना की हर तस्वीर एक बार, सभी दिनों की, वेल्क्रो से बदलने वाले कार्ड के रूप में।",
+                  es: "Cada imagen del plan una vez, de todos los días, como tarjeta para cambiar con velcro.",
+                  ar: "كل صورة في الخطة مرة واحدة، من كل الأيام، كبطاقة تُبدّل بالفيلكرو.",
+                  ru: "Каждая картинка плана по одному разу, со всех дней, – карточкой, которую меняют на липучке.",
+                })}
+                // Pictures without words, as on the sheet: the child doesn't read, and the picture gets the whole card.
+                cards={distinctSteps(plan).map((step) => {
+                  const own = step.photo ? photos.get(step.photo) : undefined;
+                  return { emoji: step.emoji, picture: own ?? itemPicture(step, "task"), ...(own ? { photo: true } : {}) };
+                })}
+                min={MIN_CARD_MM}
+                least={LEAST_CARD_MM}
+                place={{ card: cardPlace, on: medium === "poster" ? "poster" : "sheet" }}
+                theme={theme}
+                name={t({
+                  de: "tagesplan-karten",
+                  en: "day-plan-cards",
+                  zh: "日程表-卡片",
+                  hi: "दिन-की-योजना-कार्ड",
+                  es: "plan-del-dia-tarjetas",
+                  ar: "خطة-اليوم-بطاقات",
+                  ru: "план-дня-карточки",
+                })}
+                format={options.photo}
+                onFormat={(photo) => onChange({ photo })}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(medium === "poster" ? [{ id: "poster" as const, content: poster }] : []),
+    ...(a4
+      ? [
+          {
+            id: "a4" as const,
+            content: (
+              <>
+                <div className="settings-group rw-untitled">
+                  <Choice
+                    label={t(PRINT_WORDS.page)}
+                    value={options.orientation}
+                    onChange={(value) => onChange({ orientation: value })}
+                    options={[
+                      { value: "auto", label: t(PRINT_WORDS.auto) },
+                      { value: "landscape", label: t(PRINT_WORDS.landscape) },
+                      { value: "portrait", label: t(PRINT_WORDS.portrait) },
+                    ]}
+                  />
+                  <InkChoice color={options.color} onChange={(color) => onChange({ color })} />
+                  <p className="setting-note">
+                    {medium === "a4" && plan.view !== "week" && !plan.same && `${t(SHOWN_DAY)} `}
+                    {/* The Countdown's nights, the rings, arrow or field of a Jetzt – Dann, else the cards to swap. */}
+                    {plan.view === "countdown"
+                      ? waitOf(plan) === "hours"
+                        ? t(HOURS_NOTE)
+                        : t(COUNTDOWN_NOTE)
+                      : fields > 0 && medium === "a4"
+                        ? t(TICK_NOTES[options.tick ?? "sticker"]).replace("{n}", String(fields))
+                        : choosesNowWay(plan) && medium === "a4"
+                          ? t(NOW_WAYS.find((w) => w.field === !!plan.nowField)?.note ?? NOW_WAYS[0].note)
+                          : onPaper && t(CARDS_NOTE)}
+                    {posterArrow && ` ${t(POSTER_ARROW_NOTE)}`}
+                    {fields > 0 && medium === "a4" && options.tick === "sticker" && <StickerLink />}
+                    {onPaper && <VelcroLink />}
+                  </p>
+                  <button type="button" className="rw-print-button" onClick={() => window.print()}>
+                    🖨️ {t(PRINT_WORDS.now)}
+                  </button>
+                </div>
+                {/* Its cards measured here where the sheet goes on A4 (`useCardPlace`); the wrapper adds no box of its own. */}
+                <div ref={a4Sheet} style={{ display: "contents" }}>
+                  <Preview orientation={orientation}>{pages}</Preview>
+                </div>
+              </>
+            ),
+          },
+        ]
+      : []),
+  ];
   return (
     <section className="settings rw-print-panel">
       {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
       <PrintTips poster={medium === "poster"} {...can} picked={extras} onPick={(next) => onChange({ extras: next })} />
-      {cards && cardsOn === "photo" && (
-        <PhotoPrint
-          title={t({
-            de: "Bildkarten als Fotoabzug",
-            en: "Picture cards as photo prints",
-            zh: "图片卡冲印成照片",
-            hi: "फ़ोटो प्रिंट के रूप में तस्वीर कार्ड",
-            es: "Tarjetas con imágenes como copias fotográficas",
-            ar: "بطاقات الصور كصور مطبوعة",
-            ru: "Карточки с картинками как фотоотпечатки",
-          })}
-          note={t({
-            de: "Jedes Bild des Plans einmal, von allen Tagen, als Karte zum Tauschen mit Klett.",
-            en: "Every picture of the plan once, from all days, as a card to swap with Velcro.",
-            zh: "日程表里的每张图片各一张（包括所有日子），做成用魔术贴更换的卡片。",
-            hi: "योजना की हर तस्वीर एक बार, सभी दिनों की, वेल्क्रो से बदलने वाले कार्ड के रूप में।",
-            es: "Cada imagen del plan una vez, de todos los días, como tarjeta para cambiar con velcro.",
-            ar: "كل صورة في الخطة مرة واحدة، من كل الأيام، كبطاقة تُبدّل بالفيلكرو.",
-            ru: "Каждая картинка плана по одному разу, со всех дней, – карточкой, которую меняют на липучке.",
-          })}
-          cards={distinctSteps(plan).map((step) => {
-            const own = step.photo ? photos.get(step.photo) : undefined;
-            return { emoji: step.emoji, picture: own ?? itemPicture(step, "task"), ...(own ? { photo: true } : {}), label: label(step) };
-          })}
-          min={MIN_CARD_MM}
-          least={LEAST_CARD_MM}
-          theme={theme}
-          name={t({
-            de: "tagesplan-karten",
-            en: "day-plan-cards",
-            zh: "日程表-卡片",
-            hi: "दिन-की-योजना-कार्ड",
-            es: "plan-del-dia-tarjetas",
-            ar: "خطة-اليوم-بطاقات",
-            ru: "план-дня-карточки",
-          })}
-          format={options.photo}
-          onFormat={(photo) => onChange({ photo })}
-          size={options.cardSize}
-          onSize={(cardSize) => onChange({ cardSize })}
-        />
-      )}
-      {medium === "poster" && poster}
-      {a4 && (
-        <SettingsGroup
-          title={`📄 ${t({ en: "On A4 paper", de: "Auf A4-Papier", zh: "打印在纸上", hi: "कागज़ पर", es: "En papel A4", ar: "على الورق", ru: "На бумаге А4" })}`}
-        >
-          <Choice
-            label={t(PRINT_WORDS.page)}
-            value={options.orientation}
-            onChange={(value) => onChange({ orientation: value })}
-            options={[
-              { value: "auto", label: t(PRINT_WORDS.auto) },
-              { value: "landscape", label: t(PRINT_WORDS.landscape) },
-              { value: "portrait", label: t(PRINT_WORDS.portrait) },
-            ]}
-          />
-          <InkChoice color={options.color} onChange={(color) => onChange({ color })} />
-          <p className="setting-note">
-            {medium === "a4" && plan.view !== "week" && !plan.same && `${t(SHOWN_DAY)} `}
-            {/* The Countdown's nights, the rings, arrow or field of a Jetzt – Dann, else the cards to swap. */}
-            {plan.view === "countdown"
-              ? waitOf(plan) === "hours"
-                ? t(HOURS_NOTE)
-                : t(COUNTDOWN_NOTE)
-              : fields > 0 && medium === "a4"
-                ? t(TICK_NOTES[options.tick ?? "sticker"]).replace("{n}", String(fields))
-                : choosesNowWay(plan) && medium === "a4"
-                  ? t(NOW_WAYS.find((w) => w.field === !!plan.nowField)?.note ?? NOW_WAYS[0].note)
-                  : onPaper && t(CARDS_NOTE)}
-            {posterArrow && ` ${t(POSTER_ARROW_NOTE)}`}
-            {fields > 0 && medium === "a4" && options.tick === "sticker" && <StickerLink />}
-            {onPaper && <VelcroLink />}
-          </p>
-          <button type="button" className="rw-print-button" onClick={() => window.print()}>
-            🖨️ {t(PRINT_WORDS.now)}
-          </button>
-        </SettingsGroup>
-      )}
-      {a4 && <Preview orientation={orientation}>{pages}</Preview>}
+      <PrintTabs tabs={tabs} />
+      {onAnswered && <GuideNext onClick={onAnswered} />}
       <PrintRoot className="rw-print-root">{pages}</PrintRoot>
     </section>
   );

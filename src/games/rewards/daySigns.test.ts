@@ -1,10 +1,32 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_SIGN_SET, signSetOf, type WithSigns, withPartSign, withSignSet, withSignsShown } from "./daySigns";
+import { APP_LANGUAGES } from "@/lib/language";
+import { DAY_SIGN_QUEUE } from "./bilder/prompts";
+import {
+  ALL_PARTS,
+  CLOCK_MOST,
+  clockOf,
+  clockRange,
+  DAY_SIGN_SETS,
+  DEFAULT_CLOCK,
+  DEFAULT_SIGN_SET,
+  type PaintedSet,
+  setMade,
+  signFile,
+  signSetOf,
+  type WithSigns,
+  withClock,
+  withPartSign,
+  withSignSet,
+  withSignsShown,
+} from "./daySigns";
 
 describe("the signs of the times of day on a chart", () => {
-  test("a chart shows the Tagesplan's pictures unless another set was picked or 🗑️ hid them", () => {
-    expect(DEFAULT_SIGN_SET).toBe("pictures");
-    expect(signSetOf(undefined)).toBe("pictures");
+  test("a chart shows the painted sun and moon unless another set was picked or 🗑️ hid them", () => {
+    expect(DEFAULT_SIGN_SET).toBe("sun");
+    expect(signSetOf(undefined)).toBe("sun");
+    // The fox child's pictures of before 7 December 2026 were cards of the plan too: such a chart shows the default.
+    expect(signSetOf("pictures")).toBe("sun");
     expect(signSetOf("sky")).toBe("sky");
     expect(signSetOf("none")).toBeUndefined();
   });
@@ -26,5 +48,55 @@ describe("the signs of the times of day on a chart", () => {
     expect(set.signs).toBe("sky");
     expect(set.partSigns).toBeUndefined();
     expect(withPartSign(own, "morning", undefined).partSigns).toBeUndefined();
+  });
+});
+
+describe("the clock as a sign (user request, 7 December 2026)", () => {
+  test("a part's hours keep to half hours, run forwards and span at most half a day", () => {
+    expect(clockRange(7.2, 9.4)).toEqual({ from: 7, to: 9.5 });
+    expect(clockRange(9, 7)).toEqual({ from: 9, to: 9.5 });
+    expect(clockRange(6, 22)).toEqual({ from: 6, to: 6 + CLOCK_MOST });
+    expect(clockRange(23.5, 30)).toEqual({ from: 23.5, to: 24 });
+    expect(clockRange(-3, 1)).toEqual({ from: 0, to: 1 });
+  });
+
+  test("every part has its hours by default, and changed ones stay through another set", () => {
+    const chart: WithSigns = { signs: "clock" };
+    for (const part of ALL_PARTS) expect(clockOf(chart, part)).toEqual(DEFAULT_CLOCK[part]);
+    const later = withClock(chart, "morning", { from: 8, to: 10 });
+    expect(clockOf(later, "morning")).toEqual({ from: 8, to: 10 });
+    expect(clockOf(later, "evening")).toEqual(DEFAULT_CLOCK.evening);
+    const back = withSignSet(withSignSet(later, "sun"), "clock");
+    expect(clockOf(back, "morning")).toEqual({ from: 8, to: 10 });
+  });
+});
+
+describe("the sets a part's sign is picked from", () => {
+  const painted = DAY_SIGN_SETS.map((set) => set.id).filter((id): id is PaintedSet => id !== "clock");
+
+  test("no set is made of the catalogue's pictures, which are cards of the plan too (T-62)", () => {
+    expect(DAY_SIGN_SETS.map((set) => set.id)).not.toContain("pictures");
+    expect(readFileSync("src/games/rewards/daySigns.tsx", "utf8")).not.toMatch(/catalog: "(aufstehen|mittagessen|schlafen)"/);
+  });
+
+  test("every set is named in every app language", () => {
+    for (const set of DAY_SIGN_SETS) for (const language of APP_LANGUAGES) expect(set.label[language], `${set.id} ${language}`).toBeTruthy();
+  });
+
+  test("a painted set is made or waits in the picture queue, its three signs drawn in one request", () => {
+    for (const set of painted) {
+      if (setMade(set)) continue;
+      const job = DAY_SIGN_QUEUE.find((p) => p.id === signFile(set, "morning"));
+      expect(job, set).toBeDefined();
+      expect(job?.panels?.map((panel) => panel.file.match(/zeit-[\w-]+(?=\.webp)/)?.[0])).toEqual(ALL_PARTS.map((part) => signFile(set, part)));
+    }
+  });
+
+  test("the sign's window offers sets only, never the catalogue's cards (user request, 7 December 2026)", () => {
+    const source = readFileSync("src/games/rewards/ChartEditor.tsx", "utf8");
+    const dialog = source.slice(source.indexOf("function SignDialog("), source.indexOf("function ClockHours("));
+    expect(dialog.length).toBeGreaterThan(100);
+    expect(dialog).not.toMatch(/OFFERED|ACTIVITIES|TASKS|RITUALS/);
+    expect(dialog).toContain("signSetsOffered()");
   });
 });

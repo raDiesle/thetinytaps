@@ -1,11 +1,13 @@
+import { PROD } from "@/lib/buildInfo";
 import type { Localized } from "@/lib/language";
 import type { Slot } from "./catalog";
-import { ItemPic } from "./pictures";
+import { ItemPic, Pic, picture } from "./pictures";
 
-// The signs of the times of day on a chart in parts (morning, midday, evening): the Tagesplan's pictures by default
-// (user request, 27 November 2026, replacing „none unless chosen“), changed right on the sheet – 🗑️ hides them, the
-// rows then told apart by their tints alone, and ⇄ „Bild austauschen“ picks another set, a picture or an own photo for
-// one part. Never a choice in the band.
+// The signs of the times of day on a chart in parts (morning, midday, evening): shown by default (user request, 27
+// November 2026, replacing „none unless chosen“), the painted sun and moon (`DEFAULT_SIGN_SET`), changed right on the sheet – 🗑️ hides them, the
+// rows then told apart by their tints alone, and ⇄ „Bild austauschen“ picks another set or an own photo. Never a choice
+// in the band. Every set is painted (or the clock, drawn exactly): no emoji and no small drawn icon (user request,
+// 7 December 2026: „keine Emoticons oder Favicons, sondern Gemini-Bilder in guter Qualität“).
 
 /**
  * The times of day a chart's day is parted into, in the day's order (morning, midday, evening): any of them, taken away
@@ -46,17 +48,61 @@ export function nearestPart(parts: DayParts, slot: Slot | undefined): Slot | und
 /** The parts a chart kept before December 2026 as a number: two were morning and evening, three all of them. */
 export const partsFromCount = (n: number): DayParts => (n >= 3 ? ALL_PARTS : n === 2 ? ["morning", "evening"] : WHOLE_DAY);
 
-/** A set of signs for the times of day. */
-export type DaySignSet = "sky" | "sun" | "landscape" | "routine" | "pictures";
+/**
+ * A set of signs for the times of day: a clock with the part's hours, or one of the painted sets (`PAINTED_SETS`). The
+ * ids of sets drawn as emoji until December 2026 stay, now painted. Never pictures of things to do: the Tagesplan's
+ * pictures of the fox child getting up, eating and going to sleep („pictures“, the default until 7 December 2026) are
+ * cards of the plan too, and a sign beside its own card made the plan look doubled (user decision, 7 December 2026, T-62).
+ */
+export type DaySignSet = "clock" | PaintedSet;
 
-/** The signs as a chart keeps them: a set, or `"none"` where 🗑️ hid them; missing: `DEFAULT_SIGN_SET`. */
-export type ChartSigns = DaySignSet | "none";
+/** A set painted by Gemini (`DAY_SIGN_QUEUE` in `bilder/prompts.ts`), one picture per time of day: `zeit-<set>-<part>`. */
+export type PaintedSet = "sky" | "sun" | "landscape" | "animals" | "routine";
 
-/** The set a chart shows where none was picked: the Tagesplan's pictures of the fox child. */
-export const DEFAULT_SIGN_SET: DaySignSet = "pictures";
+/**
+ * The signs as a chart keeps them: a set, or `"none"` where 🗑️ hid them; missing: `DEFAULT_SIGN_SET`. `"pictures"` is
+ * read from charts saved before 7 December 2026 and shows the default.
+ */
+export type ChartSigns = DaySignSet | "none" | "pictures";
+
+/** The set a chart shows where none was picked: the sun rising, high and the moon (user decision, 7 December 2026, T-63). */
+export const DEFAULT_SIGN_SET: DaySignSet = "sun";
+
+/** The set the built site draws while a chart's painted set waits for its pictures: the clock, drawn exactly. */
+export const READY_SIGN_SET: DaySignSet = "clock";
 
 /** The set a chart's signs are drawn from, or `undefined` where they are hidden. */
-export const signSetOf = (signs: ChartSigns | undefined): DaySignSet | undefined => (signs === "none" ? undefined : (signs ?? DEFAULT_SIGN_SET));
+export const signSetOf = (signs: ChartSigns | undefined): DaySignSet | undefined =>
+  signs === "none" ? undefined : signs === undefined || signs === "pictures" ? DEFAULT_SIGN_SET : signs;
+
+/**
+ * The hours a part of the day takes, shown on the clock's face as a coloured wedge (user request, 7 December 2026:
+ * „die Uhrzeit-Range an einer Uhr als Variante“): from and to in hours of the day, in half hours, at most twelve hours
+ * apart (one turn of the dial).
+ */
+export interface ClockRange {
+  from: number;
+  to: number;
+}
+
+/** Each part's hours until a grown-up sets them: getting up and breakfast, lunch, supper and bed. */
+export const DEFAULT_CLOCK: Record<Slot, ClockRange> = {
+  morning: { from: 7, to: 9 },
+  noon: { from: 12, to: 14 },
+  evening: { from: 18, to: 20 },
+};
+
+/** The step of the clock's ▼ ▲ and the longest a part may take: one turn of a twelve-hour dial. */
+export const CLOCK_STEP = 0.5;
+export const CLOCK_MOST = 12;
+
+/** A range kept on the dial: whole half hours, `from` before `to`, at most `CLOCK_MOST` apart, within the day. */
+export function clockRange(from: number, to: number): ClockRange {
+  const step = (h: number) => Math.round(h / CLOCK_STEP) * CLOCK_STEP;
+  const start = Math.min(Math.max(step(from), 0), 24 - CLOCK_STEP);
+  const end = Math.min(Math.max(step(to), start + CLOCK_STEP), start + CLOCK_MOST, 24);
+  return { from: start, to: end };
+}
 
 /** One part's own sign, picked on the sheet: a picture of the catalogue, or an own photo (its key in `photoStore`). */
 export interface PartSign {
@@ -71,7 +117,18 @@ export interface WithSigns {
   signs?: ChartSigns;
   /** A part's own sign in place of the set's, where one was swapped on the sheet. */
   partSigns?: Partial<Record<Slot, PartSign>>;
+  /** Each part's hours on the clock set's face, where a grown-up changed them (`DEFAULT_CLOCK` else). */
+  clock?: Partial<Record<Slot, ClockRange>>;
 }
+
+/** A part's hours on the clock: set on the chart, else the default. */
+export const clockOf = (chart: WithSigns, part: Slot): ClockRange => chart.clock?.[part] ?? DEFAULT_CLOCK[part];
+
+/** The chart with a part's hours changed (kept whatever set is picked, so the clock comes back as it was). */
+export const withClock = <T extends WithSigns>(chart: T, part: Slot, range: ClockRange): T => ({
+  ...chart,
+  clock: { ...chart.clock, [part]: clockRange(range.from, range.to) },
+});
 
 /** The chart with its signs hidden (🗑️), or shown again in the set they had. */
 export const withSignsShown = <T extends WithSigns>(chart: T, shown: boolean): T =>
@@ -92,29 +149,43 @@ export function PartSignPic({ chart, part, lines = false }: { chart: WithSigns; 
   const set = signSetOf(chart.signs);
   if (!set) return null;
   const own = chart.partSigns?.[part];
-  return own ? <ItemPic item={own} lines={lines} /> : <DaySign set={set} part={part} lines={lines} />;
+  return own ? <ItemPic item={own} lines={lines} /> : <DaySign set={set} part={part} lines={lines} clock={clockOf(chart, part)} />;
 }
 
-/** The emoji of a set drawn by emoji, morning, midday, evening. */
-const EMOJI: Partial<Record<DaySignSet, Record<Slot, string>>> = {
-  sun: { morning: "☀️", noon: "🌤️", evening: "🌙" },
-  landscape: { morning: "🌅", noon: "🏞️", evening: "🌃" },
-  routine: { morning: "🐓", noon: "🍽️", evening: "🛏️" },
+/**
+ * The painted sets, each a way small children tell the times of day apart (research: toddlers know the day by its
+ * routines and by the light, long before a clock) – and the emoji standing in on the dev server until it is painted.
+ */
+export const PAINTED_SETS: Record<PaintedSet, Record<Slot, string>> = {
+  sky: { morning: "🌅", noon: "☀️", evening: "🌙" },
+  sun: { morning: "🌄", noon: "🌞", evening: "🌛" },
+  landscape: { morning: "🌄", noon: "🏡", evening: "🌃" },
+  animals: { morning: "🐦", noon: "🐝", evening: "🦉" },
+  routine: { morning: "🐓", noon: "🍲", evening: "🛏️" },
 };
 
-/** The Tagesplan's own pictures of the fox child for each time of day: getting up, lunch, going to sleep. */
-const PICTURE_STEPS: Record<Slot, { emoji: string; catalog: string }> = {
-  morning: { emoji: "🌅", catalog: "aufstehen" },
-  noon: { emoji: "🍲", catalog: "mittagessen" },
-  evening: { emoji: "😴", catalog: "schlafen" },
-};
+const isPainted = (set: DaySignSet): set is PaintedSet => set in PAINTED_SETS;
+
+/** The file name of a painted sign in `bilder/` (`zeit-sky-morning`), the line-art twin's with `-linie`. */
+export const signFile = (set: PaintedSet, part: Slot) => `zeit-${set}-${part}`;
+
+/** True where every picture of a set is there (a painted set once all three are made; the others always). */
+export const setMade = (set: DaySignSet): boolean => !isPainted(set) || ALL_PARTS.every((part) => !!picture(signFile(set, part)));
+
+/**
+ * The set drawn for a chart: its own, but in the built site the clock while a painted set waits for its pictures (the
+ * default too, until the sun and moon are painted) – players never see a picture that isn't made (root CLAUDE.md); the
+ * dev server shows the emoji standing in.
+ */
+export const setDrawn = (set: DaySignSet): DaySignSet => (PROD && !setMade(set) ? READY_SIGN_SET : set);
 
 /** The sets of signs, in the order a part's window offers them. */
 export const DAY_SIGN_SETS: { id: DaySignSet; label: Localized }[] = [
-  { id: "sky", label: { de: "Himmel", en: "Sky", zh: "天空", hi: "आसमान", es: "Cielo", ar: "السماء", ru: "Небо" } },
-  { id: "pictures", label: { de: "Bilder", en: "Pictures", zh: "图片", hi: "तस्वीरें", es: "Imágenes", ar: "صور", ru: "Картинки" } },
   { id: "sun", label: { de: "Sonne & Mond", en: "Sun & moon", zh: "太阳和月亮", hi: "सूरज और चाँद", es: "Sol y luna", ar: "الشمس والقمر", ru: "Солнце и луна" } },
+  { id: "clock", label: { en: "Clock", de: "Uhr", zh: "时钟", hi: "घड़ी", es: "Reloj", ar: "ساعة", ru: "Часы" } },
+  { id: "sky", label: { de: "Himmel", en: "Sky", zh: "天空", hi: "आसमान", es: "Cielo", ar: "السماء", ru: "Небо" } },
   { id: "landscape", label: { de: "Landschaft", en: "Landscape", zh: "风景", hi: "दृश्य", es: "Paisaje", ar: "منظر طبيعي", ru: "Пейзаж" } },
+  { id: "animals", label: { en: "Animals", de: "Tiere", zh: "动物", hi: "जानवर", es: "Animales", ar: "حيوانات", ru: "Животные" } },
   {
     id: "routine",
     label: {
@@ -129,82 +200,72 @@ export const DAY_SIGN_SETS: { id: DaySignSet; label: Localized }[] = [
   },
 ];
 
-/** The classic emoji of a time of day, where a sign is needed whatever set was chosen (the editor's own switches). */
+/** The sets a part's window offers: in the built site only those whose pictures are made. */
+export const signSetsOffered = () => DAY_SIGN_SETS.filter((set) => !PROD || setMade(set.id));
+
+/** The classic emoji of a time of day, where a sign is needed whatever set was chosen (an own photo's stand-in). */
 export const SLOT_EMOJI: Record<Slot, string> = { morning: "☀️", noon: "🌤️", evening: "🌙" };
 
 /**
- * The sign of a time of day in a set: a drawn sky (the sun rising over a hill, the sun high with a cloud, the moon and
- * stars over a dark hill), the child's pictures of the Tagesplan, or emoji. `lines` gives a picture's twin to colour in.
+ * The sign of a time of day in a set: a painted picture of the set (its emoji
+ * on the dev server until made), or the clock with the part's hours. `lines` gives a picture's twin to colour in where
+ * there is one (a painted sign has none: a grey print greys it with the sheet).
  */
-export function DaySign({ set, part, lines = false }: { set: DaySignSet; part: Slot; lines?: boolean }) {
-  if (set === "sky") return <SkySign part={part} />;
-  if (set === "pictures") return <ItemPic item={PICTURE_STEPS[part]} lines={lines} />;
-  return <>{EMOJI[set]?.[part] ?? SLOT_EMOJI[part]}</>;
+export function DaySign({ set, part, lines = false, clock }: { set: DaySignSet; part: Slot; lines?: boolean; clock?: ClockRange }) {
+  const drawn = setDrawn(set);
+  if (drawn === "clock") return <ClockSign range={clock ?? DEFAULT_CLOCK[part]} part={part} lines={lines} />;
+  const name = signFile(drawn, part);
+  return <Pic src={(lines && picture(`${name}-linie`)) || picture(name)} emoji={PAINTED_SETS[drawn][part]} />;
 }
 
-/** A small window onto the sky at a time of day, drawn: plainer than an emoji and the same on every device. */
-function SkySign({ part }: { part: Slot }) {
-  const rays = (cx: number, cy: number, r: number, from: number, to: number) =>
-    Array.from({ length: 9 }, (_, i) => {
-      const a = ((from + ((to - from) * i) / 8) * Math.PI) / 180;
-      return (
-        <line
-          key={i}
-          x1={cx + Math.cos(a) * r}
-          y1={cy - Math.sin(a) * r}
-          x2={cx + Math.cos(a) * (r + 4)}
-          y2={cy - Math.sin(a) * (r + 4)}
-          stroke="#f59f00"
-          strokeWidth={1.8}
-          strokeLinecap="round"
-        />
-      );
-    });
+/** The wedge's colour for each part: the warm light of the morning, the bright midday, the evening's blue. */
+const WEDGE: Record<Slot, string> = { morning: "#ffb74d", noon: "#ffd54f", evening: "#7986cb" };
+
+/** A point on the dial, `h` hours round from twelve, `r` from the middle. */
+const onDial = (h: number, r: number): [number, number] => {
+  const a = ((h % 12) / 12) * 2 * Math.PI;
+  return [50 + r * Math.sin(a), 50 - r * Math.cos(a)];
+};
+
+/**
+ * A clock face whose part's hours are a coloured wedge, like the Timer's red disc: no hands (the sign says when, not
+ * what time it is), the twelve numbers for the grown-up and a child who matches it to the clock on the wall. `lines`
+ * leaves the wedge white with its edge, to colour in.
+ */
+export function ClockSign({ range, part, lines = false }: { range: ClockRange; part: Slot; lines?: boolean }) {
+  const ink = "#4e342e";
+  const span = range.to - range.from;
+  const r = 40;
+  const [x0, y0] = onDial(range.from, r);
+  const [x1, y1] = onDial(range.to, r);
+  const wedge =
+    span >= CLOCK_MOST ? (
+      <circle cx={50} cy={50} r={r} />
+    ) : (
+      <path d={`M50 50L${x0} ${y0}A${r} ${r} 0 ${span > 6 ? 1 : 0} 1 ${x1} ${y1}Z`} strokeLinejoin="round" />
+    );
   return (
-    <svg className="rw-sky-sign" viewBox="0 0 40 40" aria-hidden>
-      <clipPath id={`rw-sky-${part}`}>
-        <rect x={1} y={1} width={38} height={38} rx={9} />
-      </clipPath>
-      <g clipPath={`url(#rw-sky-${part})`}>
-        {part === "morning" && (
-          <>
-            <rect width={40} height={40} fill="#ffe3b3" />
-            <rect y={18} width={40} height={22} fill="#ffc9a3" />
-            {rays(20, 29, 10, 15, 165)}
-            <circle cx={20} cy={29} r={8} fill="#ffb300" />
-            <path d="M-2 31 Q 10 24 22 30 T 42 29 V 42 H -2 Z" fill="#7cb342" />
-          </>
-        )}
-        {part === "noon" && (
-          <>
-            <rect width={40} height={40} fill="#9fd4ff" />
-            {rays(20, 15, 8, 0, 360)}
-            <circle cx={20} cy={15} r={6.5} fill="#ffcc33" />
-            <path d="M23 26 a4 4 0 0 1 7 -2 a3.5 3.5 0 0 1 6 2.5 a3 3 0 0 1 -1 5.5 h-11 a3 3 0 0 1 -1 -6 Z" fill="#fff" />
-            <path d="M-2 34 Q 14 30 26 34 T 42 33 V 42 H -2 Z" fill="#8bc34a" />
-          </>
-        )}
-        {part === "evening" && (
-          <>
-            <rect width={40} height={40} fill="#2f3570" />
-            <path d="M24 7 a10 10 0 1 0 6 17 a8 8 0 1 1 -6 -17 Z" fill="#ffe680" />
-            {[
-              [9, 9],
-              [14, 18],
-              [33, 10],
-              [7, 25],
-            ].map(([x, y]) => (
-              <path
-                key={`${x}-${y}`}
-                d={`M${x} ${y - 2} L${x + 0.6} ${y - 0.6} L${x + 2} ${y} L${x + 0.6} ${y + 0.6} L${x} ${y + 2} L${x - 0.6} ${y + 0.6} L${x - 2} ${y} L${x - 0.6} ${y - 0.6} Z`}
-                fill="#fff6c2"
-              />
-            ))}
-            <path d="M-2 33 Q 12 28 24 32 T 42 31 V 42 H -2 Z" fill="#26473a" />
-          </>
-        )}
+    <svg className="rw-pic rw-clock-sign" viewBox="0 0 100 100" aria-hidden>
+      <circle cx={50} cy={50} r={46} fill="#fffdf6" stroke={ink} strokeWidth={5} />
+      <g fill={lines ? "#fff" : WEDGE[part]} stroke={lines ? ink : "none"} strokeWidth={1.5}>
+        {wedge}
       </g>
-      <rect x={1} y={1} width={38} height={38} rx={9} fill="none" stroke="currentColor" strokeWidth={1.5} opacity={0.45} />
+      {Array.from({ length: 60 }, (_, i) => {
+        const h = i / 5;
+        const big = i % 5 === 0;
+        const [xa, ya] = onDial(h, big ? 38 : 40.5);
+        const [xb, yb] = onDial(h, 43);
+        return <path key={i} d={`M${xa} ${ya}L${xb} ${yb}`} stroke={ink} strokeWidth={big ? 2.2 : 0.9} strokeLinecap="round" opacity={big ? 1 : 0.55} />;
+      })}
+      {Array.from({ length: 12 }, (_, i) => {
+        const [x, y] = onDial(i + 1, 30);
+        return (
+          <text key={i} x={x} y={y} dy="0.36em" textAnchor="middle" fontSize={11} fontWeight={700} fill={ink} fontFamily="system-ui, sans-serif">
+            {i + 1}
+          </text>
+        );
+      })}
+      <circle cx={50} cy={50} r={3} fill={ink} />
     </svg>
   );
 }

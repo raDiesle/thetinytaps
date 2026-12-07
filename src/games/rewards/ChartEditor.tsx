@@ -84,13 +84,20 @@ import {
 } from "./catalog";
 import {
   ALL_PARTS,
-  DAY_SIGN_SETS,
+  CLOCK_MOST,
+  CLOCK_STEP,
+  ClockSign,
+  type ClockRange,
+  clockOf,
+  clockRange,
   DaySign,
   DEFAULT_SIGN_SET,
   PartSignPic,
   SLOT_EMOJI,
   signSetOf,
+  signSetsOffered,
   type WithSigns,
+  withClock,
   withPartSign,
   withSignSet,
   withPart,
@@ -2222,8 +2229,11 @@ function RewardDialog({
 /**
  * A part's sign tapped (or its ⇄): one list of pictures (`PickGrid`) – an own photo first, then „Ohne Zeichen“, which
  * hides the signs of every part, on a week or a board „„Mittags“ entfernen“, which takes the time of day off the chart
- * (user request, 6 December 2026; a day's line has its 🗑️ on the sheet instead), then the sets (a set's sign picked: every part follows that set, as a set's signs belong
- * together), then the day's pictures for this part alone (user request, 27 November 2026).
+ * (user request, 6 December 2026; a day's line has its 🗑️ on the sheet instead), then the sets: a set picked, every
+ * part follows it, as a set's signs belong together. Only sets – never the catalogue's cards, whose pictures are things
+ * to do, not times of day (user request, 7 December 2026: „entferne die Aktionsbilder zur Auswahl“) – and in the built
+ * site only the sets whose pictures are made (`signSetsOffered`). The clock keeps the window open: under the pictures
+ * it asks the part's hours (`ClockHours`).
  */
 function SignDialog({
   draft,
@@ -2247,26 +2257,15 @@ function SignDialog({
     onClose();
   };
   const name = SLOT_BY_ID.get(part);
-  const items: PickItem[] = [
-    ...DAY_SIGN_SETS.map(
-      (sets): PickItem => ({
-        id: `set-${sets.id}`,
-        label: t(sets.label),
-        picture: <DaySign set={sets.id} part={part} />,
-        selected: !own && sets.id === set,
-        onPick: () => done((c) => withSignSet(c, sets.id)),
-      }),
-    ),
-    ...OFFERED.map(
-      (item): PickItem => ({
-        id: item.id,
-        label: t(item.label),
-        picture: <ItemPic item={{ emoji: item.emoji, catalog: item.id }} />,
-        selected: !own?.photo && own?.catalog === item.id,
-        onPick: () => done((c) => withPartSign(c, part, { emoji: item.emoji, catalog: item.id })),
-      }),
-    ),
-  ];
+  const items: PickItem[] = signSetsOffered().map(
+    (sets): PickItem => ({
+      id: `set-${sets.id}`,
+      label: t(sets.label),
+      picture: <DaySign set={sets.id} part={part} clock={clockOf(chart, part)} />,
+      selected: !own && sets.id === set,
+      onPick: () => (sets.id === "clock" ? onChange(withSigned(draft, (c) => withSignSet(c, "clock"))) : done((c) => withSignSet(c, sets.id))),
+    }),
+  );
   return (
     <EditDialog
       title={
@@ -2310,7 +2309,56 @@ function SignDialog({
         }
         items={items}
       />
+      {set === "clock" && !own && (
+        <ClockHours part={part} range={clockOf(chart, part)} onChange={(range) => onChange(withSigned(draft, (c) => withClock(c, part, range)))} />
+      )}
     </EditDialog>
+  );
+}
+
+/** Every half hour of the day, for the clock's „from“ and „to“. */
+const HALF_HOURS = Array.from({ length: 49 }, (_, i) => i * CLOCK_STEP);
+
+/**
+ * The hours of a part on the clock set's face, asked under the window's pictures once the clock is picked: from and to,
+ * in half hours, at most twelve hours apart; the clock beside them shows the wedge at once. A new „from“ keeps the
+ * span, so moving the morning later keeps it two hours long.
+ */
+function ClockHours({ part, range, onChange }: { part: Slot; range: ClockRange; onChange: (range: ClockRange) => void }) {
+  const t = useT();
+  const { id: language } = useAppLanguage();
+  const at = (hours: number) =>
+    new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(new Date(2026, 0, 1, Math.floor(hours), (hours % 1) * 60));
+  const span = range.to - range.from;
+  const from = t({ en: "From", de: "Von", zh: "从", hi: "से", es: "Desde", ar: "من", ru: "С" });
+  const to = t({ en: "to", de: "bis", zh: "到", hi: "तक", es: "hasta", ar: "إلى", ru: "до" });
+  return (
+    <div className="rw-edit-row rw-clock-hours">
+      <span className="rw-clock-hours-pic" aria-hidden>
+        <ClockSign range={range} part={part} />
+      </span>
+      <span className="rw-opt-name">{t({ en: "Time", de: "Uhrzeit", zh: "时间", hi: "समय", es: "Hora", ar: "الوقت", ru: "Время" })}</span>
+      <label className="rw-opt-counter">
+        <span>{from}</span>
+        <select className="rw-big-day-date" value={range.from} onChange={(e) => onChange(clockRange(Number(e.target.value), Number(e.target.value) + span))}>
+          {HALF_HOURS.slice(0, -1).map((h) => (
+            <option key={h} value={h}>
+              {at(h)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="rw-opt-counter">
+        <span>{to}</span>
+        <select className="rw-big-day-date" value={range.to} onChange={(e) => onChange(clockRange(range.from, Number(e.target.value)))}>
+          {HALF_HOURS.filter((h) => h > range.from && h <= range.from + CLOCK_MOST).map((h) => (
+            <option key={h} value={h}>
+              {at(h)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
   );
 }
 

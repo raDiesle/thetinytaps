@@ -333,26 +333,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 84%;
+  /* Never more than `PART_SIGN_SHARE` of the sheet's width: on an upright poster a row is taller than its share of the
+     width, and a square of its whole height took more than half of it, pressing the cards into strips (7 December 2026). */
+  height: min(84%, 30cqw);
   aspect-ratio: 1;
   container-type: size;
+}
+
+/* The picture's box inside the sign measures the sign: on the sign itself, its own container, 80cqh measured the
+   next container up and blew an emoji up past the sheet (user feedback, 7 December 2026). */
+.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   font-size: 80cqh;
 }
 
-.pl-row-named > .pl-part > .pl-part-sign > :is(.rw-pic, .rw-sky-sign) {
+.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in > .rw-pic {
   width: 100%;
   height: 100%;
 }
 
-/* A part's cards in one line, each as tall as the row and square, narrower only when many share it. */
+/* A part's cards in one line, each as tall as the row and square, smaller only when many share it. */
 .pl-steps.pl-line {
+  container-type: size;
   display: flex;
   min-width: 0;
 }
 
+/* As tall as the row only while the row is wide enough for its cards side by side (`--n` cards of width / height
+   `--ratio`, set by `PlanSheet`); in a row taller than that (an upright poster) they get smaller and keep their shape –
+   never squeezed into tall strips, which the photo cards, measured on these places, then copied (7 December 2026). */
 .pl-steps.pl-line > .pl-slot {
   flex: 0 1 auto;
-  height: 100%;
+  align-self: center;
+  height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1));
   min-width: 0;
 }
 

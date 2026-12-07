@@ -579,6 +579,9 @@ export const rewardChartIdeas: IdeaArea = {
       text: "Das Zeichen einer Tageszeit zeigt nie mehr ein Bild, das auch eine Karte sein kann: Der Satz „Bilder“ (Aufstehen, Mittagessen, Schlafen) ist nicht mehr der Standard, und ⇄ am Zeichen bietet nur Sätze, die eigens für Tageszeiten gemacht sind (dazu eigenes Foto und „Ohne Zeichen“) – nicht mehr jedes Bild des Katalogs. Neuer Standard: der gezeichnete Himmel, bis ein gemalter Satz (T-63) da ist. „Hahn, Teller, Bett“ prüfen: Teller und Bett sind ebenfalls Aufgaben.",
       why: "Vorschlag des Nutzers (7. Dezember 2026): Steht „Aufstehen“ als Zeichen der Zeile „Früh“ und gleich daneben die Karte „Aufstehen“, sieht der Plan doppelt aus und das Kind weiß nicht, was Zeichen und was Aufgabe ist.",
       effort: "S",
+      done: true,
+      partial:
+        "Umgesetzt am 7. Dezember 2026 (Entscheidung des Nutzers): Der Satz „Bilder“ ist weg, Standard ist der gemalte Satz „Sonne & Mond“ (T-63), bis er gemalt ist im fertigen Auftritt die Uhr; ⇄ am Zeichen bietet nur noch Sätze für Tageszeiten. „Hahn, Teller, Bett“ bleibt vorerst ein Satz.",
     },
     {
       id: "T-63",
@@ -587,6 +590,9 @@ export const rewardChartIdeas: IdeaArea = {
       text: "Drei Bilder im Stil der Tafel: früh die Sonne, die gerade über einem Hügel aufgeht, im Morgenrot; mittags die Sonne hoch und strahlend am blauen Himmel; abends der Mond, der über dem dunklen Hügel aufgeht, mit ersten Sternen. Dieselbe Landschaft in allen dreien, damit man sieht, dass die Zeit vergeht.",
       why: "Vorschlag des Nutzers (7. Dezember 2026). Der Himmel ist schon gezeichnet da, aber klein und schlicht; gemalt passt er zu den Bildern der Karten.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 7. Dezember 2026 als Satz „Sonne & Mond“: derselbe Hügel dreimal, Sonnenaufgang, Mittagssonne, Mond mit ersten Sternen – in der Bilder-Warteschlange (`DAY_SIGN_QUEUE`), angeboten sobald gemalt.",
     },
     {
       id: "T-64",
@@ -603,6 +609,9 @@ export const rewardChartIdeas: IdeaArea = {
       text: "Dasselbe Kinderzimmerfenster dreimal: früh hell werdend mit einem Vogel auf dem Sims, mittags weit offen mit hellem Himmel und Wolke, abends dunkel mit Mond, die Vorhänge halb zu.",
       why: "Kinder kennen den Blick aus dem eigenen Fenster; derselbe Ort mit anderem Licht erklärt die Tageszeit ohne neue Dinge.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 7. Dezember 2026 als Satz „Himmel“: dasselbe Kinderzimmerfenster dreimal – in der Bilder-Warteschlange (`DAY_SIGN_QUEUE`), angeboten sobald gemalt.",
     },
     {
       id: "T-66",
@@ -611,6 +620,9 @@ export const rewardChartIdeas: IdeaArea = {
       text: "Ein kleines Haus unter einem Baum: früh mit Morgensonne und Tau, mittags in praller Sonne mit Schatten unter dem Baum, abends mit warm leuchtenden Fenstern unter dem Mond.",
       why: "Die leuchtenden Fenster sagen „Abend, nach Hause, ins Bett“ freundlicher als ein dunkler Himmel allein.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 7. Dezember 2026 als Satz „Landschaft“: das Haus mit rotem Dach und Baum am Hügel, abends ein leuchtendes Fenster – in der Bilder-Warteschlange (`DAY_SIGN_QUEUE`), angeboten sobald gemalt.",
     },
     {
       id: "T-67",
@@ -619,6 +631,9 @@ export const rewardChartIdeas: IdeaArea = {
       text: "Früh ein Hahn, der auf dem Zaun kräht, die Sonne geht auf; mittags ein Schmetterling über einer Blume in der Sonne; abends eine Eule auf einem Ast vor dem Mond.",
       why: "Tiere merken sich Kleinkinder leicht, und keines davon ist eine Aufgabe auf dem Plan.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 7. Dezember 2026 als Satz „Tiere“: früh ein singender Vogel (der Hahn steht schon im Satz „Hahn, Teller, Bett“), mittags eine Hummel an der Sonnenblume, abends die Eule vor dem Mond – in der Bilder-Warteschlange (`DAY_SIGN_QUEUE`).",
     },
     {
       id: "T-68",
@@ -643,6 +658,9 @@ export const rewardChartIdeas: IdeaArea = {
       text: "Ein gezeichnetes Zifferblatt je Tageszeit mit der Uhrzeit, die die Eltern einstellen (z. B. 7, 12, 19 Uhr), wahlweise mit kleinem Sonnen- oder Mondsymbol in der Mitte.",
       why: "Für Vorschulkinder, die die Uhr kennenlernen: der Plan zeigt, wann es so weit ist.",
       effort: "M",
+      done: true,
+      partial:
+        "Gebaut am 7. Dezember 2026 als Satz „Uhr“: ein Zifferblatt ohne Zeiger, die Stunden der Tageszeit als farbiges Stück, „Von … bis …“ in halben Stunden im Fenster des Zeichens (Wunsch des Nutzers: „die Uhrzeit-Range an einer Uhr als Variante“).",
     },
   ],
 };

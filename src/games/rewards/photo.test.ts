@@ -1,15 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import {
-  CARD_SIZES,
   cardCm,
+  fitsOn,
   LEAST_CARD_MM,
   MAX_CARD_STRETCH,
   MIN_CARD_MM,
   MIN_STAR_MM,
   PHOTO_FORMATS,
   photoFormat,
+  photoFormatFor,
   photoLayout,
   photoPx,
+  placeLayout,
   photoSheets,
 } from "./photo";
 
@@ -70,9 +72,10 @@ describe("photo prints", () => {
     expect(cardCm(photoLayout(photoFormat("10x15"), MIN_CARD_MM, 7, LEAST_CARD_MM), "de")).toBe("5,1 × 3,8");
   });
 
-  test("an unknown or old saved format is the first one", () => {
+  test("an unknown or missing format is the default, 10 × 15", () => {
     expect(photoFormat(undefined).id).toBe("10x15");
-    expect(photoFormat("9x13").id).toBe("10x15");
+    expect(photoFormat("7x10").id).toBe("10x15");
+    expect(photoFormat("9x13").id).toBe("9x13");
   });
 
   test("cards split into photos, never none", () => {
@@ -81,19 +84,38 @@ describe("photo prints", () => {
   });
 });
 
-// User request, 7 December 2026: „biete mehrere Größen an“ – the picture cards small, medium or large on a photo print.
-test("picture cards on photos come in three sizes", () => {
-  expect(Object.keys(CARD_SIZES)).toEqual(["small", "medium", "large"]);
-  expect(CARD_SIZES.medium).toEqual({ min: MIN_CARD_MM, least: LEAST_CARD_MM });
-  expect(CARD_SIZES.small.min).toBeLessThan(CARD_SIZES.medium.min);
-  expect(CARD_SIZES.large.min).toBeGreaterThan(CARD_SIZES.medium.min);
-  // Bigger cards: fewer on a photo, on every format.
-  for (const format of PHOTO_FORMATS) {
-    const per = (size: keyof typeof CARD_SIZES) => {
-      const l = photoLayout(format, CARD_SIZES[size].min);
-      return l.cols * l.rows;
-    };
-    expect(per("small")).toBeGreaterThan(per("large"));
-    expect(per("large")).toBeGreaterThanOrEqual(1);
-  }
+// User request, 7 December 2026: „die Größe der Bildkarten muss genau auf die Größe der Platzhalter passen … nur eine
+// Kartengröße“ – a plan's photo cards take exactly the size of their places on the poster or sheet.
+describe("picture cards of their places' size", () => {
+  // A 30 × 40 cm poster's card place, as measured there.
+  const card = { w: 77, h: 65 };
+  test("every card keeps the place's size exactly, upright or turned", () => {
+    for (const format of PHOTO_FORMATS) {
+      const l = placeLayout(format, card);
+      expect(l.turned ? { w: l.h, h: l.w } : { w: l.w, h: l.h }).toEqual(card);
+      expect(l.cols * l.w).toBeLessThanOrEqual(format.width + 0.05);
+      expect(l.rows * l.h).toBeLessThanOrEqual(format.height + 0.05);
+      expect(l.cols * l.rows).toBeGreaterThanOrEqual(1);
+    }
+  });
+  test("turned only where more fit that way", () => {
+    // 20 × 30: two by four upright, three by three turned.
+    const big = placeLayout(photoFormat("20x30"), card);
+    expect(big.turned).toBe(true);
+    expect(big.cols * big.rows).toBe(9);
+    expect(placeLayout(photoFormat("10x15"), card).turned).toBeUndefined();
+    expect(cardCm(big, "de")).toBe("7,7 × 6,5");
+  });
+  test("a photo size the cards don't fit on is never used", () => {
+    const huge = { w: 120, h: 110 };
+    expect(fitsOn(photoFormat("10x15"), huge)).toBe(false);
+    expect(photoFormatFor("10x15", huge).id).toBe("13x18");
+    expect(photoFormatFor("10x15", card).id).toBe("10x15");
+    // Too big for every photo: one card, shrunk in its shape, on the biggest.
+    const giant = { w: 260, h: 220 };
+    expect(photoFormatFor("10x15", giant).id).toBe("20x30");
+    const one = placeLayout(photoFormat("20x30"), giant);
+    expect(one.cols * one.rows).toBe(1);
+    expect(one.w / one.h).toBeCloseTo(giant.w / giant.h);
+  });
 });
