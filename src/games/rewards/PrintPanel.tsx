@@ -11,7 +11,7 @@ import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint } from "./PosterPrint";
-import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import type { PrintOptions, PrintWay } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
 
@@ -90,8 +90,8 @@ const BOARD_CARDS_ON: EnglishFirst = {
 /**
  * Printing a board, as the steps after „Drucken oder am Bildschirm?“ (user requests, 3 and 5 December 2026): „way“ –
  * the stars and cards fixed on the sheet or to cut out and swap; „medium“ – where it is printed: at home on A4 or as a
- * photo poster at a service of one's choice, the cut-outs alike; „finish“ – a fixed sheet behind acrylic or not;
- * „print“ – only what was chosen, with the print as it comes, each with its button. The A4 pages go into a layer at the
+ * photo poster at a service of one's choice, the cut-outs alike; „print“ – only what was chosen, with the print as it comes, each with its button, and under it
+ * ideas for finishing and using the chart (`PrintTips`: acrylic only for the poster, Velcro for cards to swap). The A4 pages go into a layer at the
  * end of <body> that only shows when printing (`rw-print-root` in rewards.css), so the browser prints exactly them and
  * nothing of the app – straight from the browser, offline too, no PDF.
  */
@@ -159,14 +159,6 @@ export function PrintPanel({
     );
   if (step === "medium")
     return <MediumStep cardsTitle={t(BOARD_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} onNext={onAnswered} />;
-  if (step === "finish")
-    return (
-      <FinishStep
-        way={way}
-        acrylic={way === "fixed" ? { on: !!chosen.acrylic, onAcrylic: (acrylic) => onChange({ acrylic }) } : undefined}
-        onNext={onAnswered}
-      />
-    );
 
   const poster = (
     <PosterPrint
@@ -190,7 +182,6 @@ export function PrintPanel({
   );
   return (
     <section className="settings rw-print-panel">
-      {way === "fixed" && chosen.acrylic && <AcrylicNote />}
       {medium === "poster" && poster}
       {(medium === "a4" || onPaper) && (
         <SettingsGroup
@@ -350,6 +341,7 @@ export function PrintPanel({
           onFormat={(photo) => onChange({ photo })}
         />
       )}
+      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={false} />
       {createPortal(<div className="rw-print-root">{pages}</div>, document.body)}
     </section>
   );

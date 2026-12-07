@@ -238,17 +238,18 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setPanel(panel === which ? null : which);
   };
   // A Countdown has no cards and skips the step that asks for them; „medium“ only where cards are cut out, since where
-  // the sheet goes is asked under „Drucken“; „finish“ only where there is something to choose – a fixed sheet's
-  // acrylic, a Jetzt – Dann's marking. A step the chart lacks shows the next one it has.
+  // the sheet goes is asked under „Drucken“; „finish“ only where there is something to choose – a Jetzt – Dann's
+  // marking (acrylic is no choice but an idea of the print step, user request, 7 December 2026). A step the chart lacks
+  // shows the next one it has.
   const hasWay = type === "board" || (!!plan && printsCards(plan) !== "never");
   const way = type === "board" ? boardWay(boards.print) : plan ? planWay(plan, plans.print) : "fixed";
-  const finish = type === "board" ? way === "fixed" : !!plan && (way === "fixed" || choosesNowWay(plan));
+  const finish = type !== "board" && !!plan && choosesNowWay(plan);
   const steps = makeSteps(hasWay, way === "cards", finish);
   /** A chart's steps from its content on, with the page's print options – the wizard's stepper too, so it never changes on saving. */
   const stepsOf = (draft: Draft) => {
     const own = draft.type === "board" ? boardWay(boards.print) : planWay(draft.plan, plans.print);
     const cards = draft.type === "board" || printsCards(draft.plan) !== "never";
-    return makeSteps(cards, own === "cards", draft.type === "board" ? own === "fixed" : own === "fixed" || choosesNowWay(draft.plan));
+    return makeSteps(cards, own === "cards", draft.type !== "board" && choosesNowWay(draft.plan));
   };
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
   /** The stepper over the print's questions: the wizard's own steps first, as while the chart is made. */

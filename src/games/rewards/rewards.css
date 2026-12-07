@@ -4837,6 +4837,50 @@
   font-weight: 700;
 }
 
+/* The print step's ideas for finishing and using the chart (`PrintTips`): tiles with a drawing each, never choices. */
+.rw-print-tips {
+  margin-top: 6px;
+  padding: 14px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fffdf4;
+}
+
+.rw-print-tips h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.rw-print-tips ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-print-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.4;
+}
+
+.rw-print-tip-picture {
+  display: block;
+  padding: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.rw-print-tip-picture svg {
+  display: block;
+  width: 100%;
+  max-height: 110px;
+}
+
 .rw-preview-pages {
   display: flex;
   flex-direction: column;

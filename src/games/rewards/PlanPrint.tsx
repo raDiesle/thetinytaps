@@ -12,7 +12,7 @@ import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint } from "./PosterPrint";
 import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
-import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { FinishStep, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, TICK_FIELDS, type TickWay } from "./settings";
@@ -31,8 +31,6 @@ export interface PlanPrintOptions {
   medium?: PrintMedium;
   /** What the cards to swap go on; missing: A4. */
   cardsOn?: CardsMedium;
-  /** A fixed sheet goes behind acrylic, where a pen wipes off and stickers peel off (user request, 5 December 2026). */
-  acrylic?: boolean;
   /** The photo poster's size, decoration and companion (T-32). */
   poster?: PosterOptions;
   /**
@@ -166,9 +164,9 @@ const PLAN_CARDS_ON: EnglishFirst = {
 
 /**
  * Printing a plan, as the steps after „Drucken oder am Bildschirm?“, the same as a board's (`PrintPanel`): „way“ – every
- * card fixed on the sheet, or cards to swap; „medium“ – where the sheet and the cards are printed; „finish“ – a fixed
- * sheet behind acrylic or not, and on a Jetzt – Dann what shows the card that is up or done; „print“ – only what was
- * chosen, with the print as it comes. A Countdown has no cards and skips „way“.
+ * card fixed on the sheet, or cards to swap; „medium“ – where the sheet and the cards are printed; „finish“ – on a
+ * Jetzt – Dann what shows the card that is up or done; „print“ – only what was chosen, with the print as it comes, and
+ * under it ideas for finishing and using the chart (`PrintTips`). A Countdown has no cards and skips „way“.
  */
 export function PlanPrint({
   plan: shown,
@@ -240,25 +238,20 @@ export function PlanPrint({
     );
   if (step === "medium")
     return <MediumStep cardsTitle={t(PLAN_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} onNext={onAnswered} />;
-  if (step === "finish")
+  if (step === "finish" && choosesNowWay(shown))
     return (
       <FinishStep
         way={way}
-        acrylic={way === "fixed" ? { on: !!options.acrylic, onAcrylic: (acrylic) => onChange({ acrylic }) } : undefined}
-        nowWay={
-          choosesNowWay(shown)
-            ? {
-                mark: shown.nowField ? "field" : (options.tick ?? "arrow"),
-                onMark: (mark: NowMark) => {
-                  // The „Jetzt“ field moves the cards off the sheet; the arrow and the rings keep them on it.
-                  if ((mark === "field") !== !!shown.nowField) onPlan({ ...shown, nowField: mark === "field" });
-                  onChange({ tick: mark === "sticker" || mark === "pen" ? mark : undefined });
-                },
-                fields: options.tickFields ?? TICK_FIELDS,
-                onFields: (tickFields) => onChange({ tickFields }),
-              }
-            : undefined
-        }
+        nowWay={{
+          mark: shown.nowField ? "field" : (options.tick ?? "arrow"),
+          onMark: (mark: NowMark) => {
+            // The „Jetzt“ field moves the cards off the sheet; the arrow and the rings keep them on it.
+            if ((mark === "field") !== !!shown.nowField) onPlan({ ...shown, nowField: mark === "field" });
+            onChange({ tick: mark === "sticker" || mark === "pen" ? mark : undefined });
+          },
+          fields: options.tickFields ?? TICK_FIELDS,
+          onFields: (tickFields) => onChange({ tickFields }),
+        }}
         onNext={onAnswered}
       />
     );
@@ -288,7 +281,6 @@ export function PlanPrint({
   const a4 = medium === "a4" || onPaper || rituals;
   return (
     <section className="settings rw-print-panel">
-      {way === "fixed" && options.acrylic && <AcrylicNote />}
       {medium === "poster" && poster}
       {cards && cardsOn === "photo" && (
         <PhotoPrint
@@ -365,6 +357,7 @@ export function PlanPrint({
         </SettingsGroup>
       )}
       {a4 && <Preview orientation={orientation}>{pages}</Preview>}
+      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
       {createPortal(<div className="rw-print-root">{pages}</div>, document.body)}
     </section>
   );

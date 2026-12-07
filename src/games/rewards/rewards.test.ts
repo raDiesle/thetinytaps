@@ -98,7 +98,7 @@ import {
 import { PAGE_WORLDS } from "./pageParts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { makeSteps, nextStepIn, STEP_WORDS, StepRow, type WizardStep } from "./PrintSteps";
+import { makeSteps, nextStepIn, PrintTips, STEP_WORDS, StepRow, type WizardStep } from "./PrintSteps";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -1012,7 +1012,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(page).not.toMatch(/de: "Gestalten"/);
     for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
     // The content, then its style, then print or on screen (asking at once where the sheet is printed), fixed or
-    // swappable, where the cards to cut out are printed, acrylic and marking – the preview last.
+    // swappable, where the cards to cut out are printed, marking – the preview last.
     expect(makeSteps(true, true, true)).toEqual(["edit", "style", "output", "way", "medium", "finish", "print"]);
     expect(makeSteps(true, false, true)).toEqual(["edit", "style", "output", "way", "finish", "print"]);
     expect(makeSteps(false, false, false)).toEqual(["edit", "style", "output", "print"]);
@@ -1242,9 +1242,13 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(page).not.toContain("<ChartEditor");
     // The print's questions carry the arrow on their picked card.
     expect(steps.slice(steps.indexOf("export function MediumStep")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
-    expect(steps.slice(steps.indexOf("export function FinishStep"), steps.indexOf("export function WhereRow"))).toContain("onNext={acrylicNext}");
-    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"])
-      expect(readFileSync(`src/games/rewards/${panel}`, "utf8").match(/onNext=\{onAnswered\}/g)).toHaveLength(4);
+    expect(steps.slice(steps.indexOf("export function FinishStep"), steps.indexOf("export function WhereRow")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
+    // A board has no „finish“ step any more: its questions are way, where and the cards' medium.
+    for (const [panel, questions] of [
+      ["PrintPanel.tsx", 3],
+      ["PlanPrint.tsx", 4],
+    ] as const)
+      expect(readFileSync(`src/games/rewards/${panel}`, "utf8").match(/onNext=\{onAnswered\}/g)).toHaveLength(questions);
   });
 
   // User request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im
@@ -1441,7 +1445,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(where).toContain("<PrinterPic />");
     expect(where).toContain("<PhotoServicePic />");
     expect(where).not.toContain("<DoorScale");
-    expect(steps).toContain('de: "✓ Mehr Möglichkeiten als zu Hause: im Acrylrahmen, im großen Format, in Fotoqualität"');
+    expect(steps).toContain('de: "✓ Mehr Möglichkeiten als zu Hause: als Acrylglasbild, im großen Format, in Fotoqualität"');
     // The poster is the default where nothing was answered.
     for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(read(panel)).toMatch(/medium \?\? "poster"/);
     // The later step asks only for the cards, and only where they are cut out.
@@ -1456,10 +1460,10 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(steps).toMatch(/de: "Empfohlen"/);
     // Where to print is the grown-up's own choice, said right at the first question about printing.
     expect(steps).toMatch(/Sie wählen selbst, wo Sie drucken/);
-    for (const file of ["PrintPanel.tsx", "PlanPrint.tsx"]) {
-      expect(read(file)).not.toContain("StepWithPreview");
-      expect(read(file)).toContain("<FinishStep");
-    }
+    for (const file of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(read(file)).not.toContain("StepWithPreview");
+    // Only a plan's Jetzt – Dann has something to choose in „Extras“; a board has no such step.
+    expect(read("PlanPrint.tsx")).toContain("<FinishStep");
+    expect(read("PrintPanel.tsx")).not.toContain("<FinishStep");
   });
 
   // User request, 6 December 2026: „jede default empfohlene Option im Wizard soll markiert werden … default ist immer die
@@ -1477,9 +1481,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(wizard).toContain("recommended={choice.id === defaultKind}");
     expect(wizard).toContain("recommended={s.id === defaultSpan}");
     expect(wizard).toContain("recommended={own.id === looks[0].id}");
-    // The print's defaults stand first: no acrylic unless chosen, so „Ohne Rahmen“ comes before „Im Acrylrahmen“.
     const steps = read("PrintSteps.tsx");
-    expect(steps.indexOf("selected={!acrylic.on}")).toBeLessThan(steps.indexOf("selected={acrylic.on}"));
     expect(steps).not.toContain("badge=");
   });
 
@@ -1670,5 +1672,33 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     const css = read("rewards.css");
     expect(css).toMatch(/\.rw-portrait\.rw-portrait-example \{\s*(\/\*[^*]*\*\/\s*)?--rw-portrait-h: max\(58px, 14cqmin\);/);
     expect(css).toMatch(/\.rw-title-mark\.rw-ghost \{\s*font-size: max\(28px, 5cqmin\);/);
+  });
+});
+
+// User request, 7 December 2026: „‚im Acrylrahmen‘ soll keine Option sein zum Auswählen … ein Vorschlag, welches Produkt
+// gedruckt werden kann im Fotoservice – nicht angezeigt, wenn man ‚Zu Hause drucken‘ ausgewählt hat. Das sind im letzten
+// Schritt Erklärungen … alles soll auch visuelle Hilfe bekommen“.
+describe("the print step's ideas", () => {
+  const tips = (props: { poster: boolean; cards: boolean; arrow: boolean }) =>
+    [...renderToStaticMarkup(createElement(PrintTips, props)).matchAll(/data-tip="([a-z]+)"/g)].map((m) => m[1]);
+
+  test("acrylic is an idea for the photo poster only, never a choice", () => {
+    expect(tips({ poster: true, cards: false, arrow: false })).toEqual(["frame", "acrylic", "stickers"]);
+    expect(tips({ poster: false, cards: false, arrow: false })).toEqual(["stickers"]);
+    for (const file of ["PrintSteps.tsx", "PrintPanel.tsx", "PlanPrint.tsx", "settings.ts"]) {
+      const code = readFileSync(`src/games/rewards/${file}`, "utf8");
+      expect(code).not.toContain("acrylic?: boolean");
+      expect(code).not.toContain("onAcrylic");
+      expect(code).not.toContain('de: "Im Acrylrahmen"');
+    }
+  });
+
+  test("Velcro where cards are swapped, the arrow where a plan shows what is up, each with a drawing", () => {
+    expect(tips({ poster: false, cards: true, arrow: true })).toEqual(["arrow", "stickers", "velcro"]);
+    const html = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: true, arrow: true }));
+    expect(html.match(/<li /g)).toHaveLength(5);
+    expect(html.match(/class="rw-print-tip-picture" aria-hidden="true"><svg/g)).toHaveLength(5);
+    // Both print panels end with them.
+    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(readFileSync(`src/games/rewards/${panel}`, "utf8")).toContain("<PrintTips ");
   });
 });

@@ -46,8 +46,6 @@ export interface PrintOptions {
   medium?: PrintMedium;
   /** What the stars to stick on go on, on the way with cards; missing: A4. */
   cardsOn?: CardsMedium;
-  /** A fixed sheet goes behind acrylic, where a pen wipes off and stickers peel off (user request, 5 December 2026). */
-  acrylic?: boolean;
   /** The photo poster's size, margin and companion (T-32). */
   poster?: PosterOptions;
 }
