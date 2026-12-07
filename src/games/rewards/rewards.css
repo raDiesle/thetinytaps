@@ -71,14 +71,15 @@
 }
 
 /*
- * Right under the heading (user request, 2 December 2026): the charts made and „＋ Neu“ on the left, the modes on the
- * right, wrapping under each other where the page is narrow.
+ * Right under the heading: „＋ Neu“ and the charts made, and right after them ‹ Heute › and the worlds – all of it on the
+ * left, never pushed to the row's right end (user request, 7 December 2026: „alles links angeordnet, nicht links und
+ * rechts“), wrapping under each other where the page is narrow.
  */
 .rw-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 10px 20px;
   width: 100%;
 }
@@ -95,16 +96,16 @@
 }
 
 /*
- * The right end of the tabs' row (user request, 6 December 2026: one row for „＋ Neu“, the charts, ‹ Heute › and the
- * worlds, to save room): the way to earlier days, the board's looks back and the worlds' signs.
+ * The tabs' row goes on with them (user request, 6 December 2026: one row for „＋ Neu“, the charts, ‹ Heute › and the
+ * worlds, to save room): the way to earlier days, the board's looks back and the worlds' signs, right after the last
+ * chart on the left (user request, 7 December 2026).
  */
 .rw-topbar-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px 14px;
-  margin-inline-start: auto;
 }
 
 /*
@@ -1370,11 +1371,6 @@
   background: color-mix(in srgb, var(--sunshine) 22%, var(--paper, #fff));
 }
 
-/* The tab chosen joins the box: it stands on its top edge, the others behind it. */
-.rw-chart-kinds + .rw-box-body {
-  border-top-left-radius: 0;
-}
-
 .rw-style-row {
   display: flex;
   flex-wrap: wrap;
@@ -1427,47 +1423,6 @@
   object-fit: cover;
 }
 
-.rw-spans {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.rw-band-label {
-  margin-right: 4px;
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.rw-span {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 92px;
-  padding: 6px 12px 8px;
-  border: 3px solid var(--ink);
-  border-radius: 16px;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-span:hover:not([aria-pressed="true"]) {
-  background: color-mix(in srgb, var(--sunshine) 35%, #fff);
-}
-
-.rw-span[aria-pressed="true"] {
-  background: var(--sunshine);
-  font-weight: 800;
-  box-shadow: 0 4px 0 var(--ink);
-}
-
 .rw-span-pic {
   width: 52px;
   height: 34px;
@@ -1476,10 +1431,6 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.rw-span[aria-pressed="true"] .rw-span-pic {
-  fill: #fff;
 }
 
 /* The other options in one row, wrapping where narrow, each only as wide as its words, so the chosen one is plain. */
@@ -1634,52 +1585,6 @@
   text-align: center;
 }
 
-/*
- * The three things the page makes, the big categories (user requests, 26 November and 1 December 2026): tabs on top of
- * the box of their options, each a small drawing and its name; the one being edited stands on the box in its colour,
- * its name under the book's highlighter stroke.
- */
-.rw-chart-kinds {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  gap: 6px;
-  margin-bottom: -2px;
-  /* Never a second line and never a name over its tab's edge (user feedback, 5 December 2026): where the five don't fit
-     the box (a phone held upright) the row scrolls sideways, as the page's tabs do on a phone. */
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-/* Five kinds side by side (user request, 4 December 2026): each its drawing over its name, so the row stays one row. */
-.rw-chart-kind {
-  display: inline-flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  max-width: 13em;
-  white-space: nowrap;
-  padding: 6px 8px 6px;
-  text-align: center;
-  border: 2px solid var(--ink);
-  border-bottom: 0;
-  border-radius: 16px 16px 0 0;
-  background: var(--paper-grain, none), color-mix(in srgb, var(--ink) 6%, var(--paper, #fff));
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-  line-height: 1.1;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-chart-kind:hover:not([aria-pressed="true"]) {
-  background: color-mix(in srgb, var(--sunshine) 30%, #fff);
-}
-
 .rw-chart-kind-pic {
   flex: none;
   width: 48px;
@@ -1689,36 +1594,6 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.rw-chart-kind[aria-pressed="true"] {
-  padding-bottom: 8px;
-  background: color-mix(in srgb, var(--sunshine) 22%, var(--paper, #fff));
-  font-weight: 800;
-  cursor: default;
-}
-
-/* Without a box of options under them (a Countdown being changed) the tabs stand as buttons of their own. */
-.rw-chart-kinds:last-child {
-  margin-bottom: 0;
-}
-
-.rw-chart-kinds:last-child .rw-chart-kind {
-  border-bottom: 2px solid var(--ink);
-  border-radius: 16px;
-}
-
-/* The highlighter of the grown-ups' choices (`book.css`): more ink where the stroke starts and ends, drawn as it comes on. */
-.rw-chart-kind[aria-pressed="true"] .rw-chart-kind-name {
-  margin: 0 -0.2em;
-  padding: 0.04em 0.2em;
-  border-radius: 3px 8px 4px 7px / 6px 8px 5px 8px;
-  background:
-    left / 100% 100% no-repeat linear-gradient(90deg, #f5c800 0 3px, #0000 7px calc(100% - 7px), #f5c800 calc(100% - 3px)),
-    left / 100% 100% no-repeat linear-gradient(var(--highlighter), var(--highlighter));
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  animation: book-highlight-words 0.4s ease-out both;
 }
 
 .rw-swatches {
@@ -2451,12 +2326,6 @@
     aspect-ratio: 297 / 210;
   }
 
-  .rw-span {
-    min-width: 0;
-    padding: 2px 8px 4px;
-    font-size: 0.85rem;
-  }
-
   .rw-span-pic {
     width: 36px;
     height: 22px;
@@ -2469,19 +2338,9 @@
     font-size: 0.82rem;
   }
 
-  .rw-chart-kind {
-    gap: 2px;
-    padding: 4px 8px;
-    font-size: 0.85rem;
-  }
-
   .rw-chart-kind-pic {
     width: 34px;
     height: 23px;
-  }
-
-  .rw-band-label {
-    display: none;
   }
 
   .rw-picks-tiles {
@@ -4961,10 +4820,6 @@
     box-sizing: border-box;
     padding-inline: calc(var(--corner, 54px) + 80px) 52px;
   }
-}
-
-:root .rw-span {
-  border-width: 2px;
 }
 
 :root .rw-edit-dialog {

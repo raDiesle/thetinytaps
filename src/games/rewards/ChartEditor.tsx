@@ -10,6 +10,7 @@ import {
   boardFromTemplate,
   collectWays,
   fieldCount,
+  isTemplateTitle,
   MAX_TASKS,
   MAX_WAYS,
   MONTH_LOOKS,
@@ -326,16 +327,14 @@ const KIND_VIEW: Record<ChartKind, SpanId> = { plan: "day", board: "day", collec
 /**
  * The Zeitraum a chart offers: only spans that keep its kind (user request, 4 December 2026: choosing another span
  * never turns a Countdown into a Belohnungstafel). A Zeitplan is a day or a week, a Belohnungstafel a day, a week or a
- * month, a Countdown hours, a week or a month; Sammeln and Erst – Dann have none. Under „Bearbeiten“ a plan stays a
- * plan and a board a board, so there a plan has no month and a board its own views.
+ * month, a Countdown hours, a week or a month; Sammeln and Erst – Dann have none – for a new chart and one made alike
+ * (`editedInSpan` keeps what a chart made has where it can).
  */
-export function spansOf(draft: Draft, making: boolean): Span[] {
+export function spansOf(draft: Draft): Span[] {
   const kind = kindOf(draft);
   if (kind === "countdown") return WAIT_SPANS;
   if (kind === "collect" || kind === "first-then") return [];
-  if (draft.type === "board" && !making)
-    return KINDS.filter((view) => view.id !== "collect").map((view): Span => ({ id: view.id, label: view.label, type: "board", hint: view.hint }));
-  const ids: SpanId[] = kind === "board" && making ? ["day", "week", "month"] : ["day", "week"];
+  const ids: SpanId[] = kind === "board" ? ["day", "week", "month"] : ["day", "week"];
   return SPANS.filter((span) => ids.includes(span.id));
 }
 
@@ -354,6 +353,41 @@ export function draftOfKind(kind: ChartKind, from: Draft, language: TargetLangua
   // (`defaultDraft`); „Ohne Belohnung“ chosen before (null) stays chosen, through a Zeitplan or a Countdown in between.
   const reward = made.plan.reward === undefined ? rewardFromCatalog(DEFAULT_REWARD) : made.plan.reward;
   return { type: "plan", plan: { ...withCounter(made.plan, Math.max(1, counterOf(made.plan))), reward } };
+}
+
+/**
+ * A chart made, turned into another kind in the wizard under „Bearbeiten“ (user request, 7 December 2026: the same
+ * steps as „＋ Neu“): a plan of the day keeps its cards between Zeitplan and Belohnungstafel, only its Zähler changes
+ * (the ice cream coming as a new Belohnungstafel's reward where it never had one); every other turn makes the chart
+ * anew from the kind's first Vorlage, as for a new chart (`draftOfKind`).
+ */
+export function editedOfKind(kind: ChartKind, from: Draft, language: TargetLanguageId): Draft {
+  const was = kindOf(from);
+  if (from.type !== "plan" || from.plan.view !== "day" || was === kind || !DAY_KINDS.includes(was) || !DAY_KINDS.includes(kind))
+    return draftOfKind(kind, from, language);
+  if (kind === "plan") return { type: "plan", plan: withCounter(from.plan, 0) };
+  const reward = from.plan.reward === undefined ? rewardFromCatalog(DEFAULT_REWARD) : from.plan.reward;
+  return { type: "plan", plan: { ...withCounter(from.plan, 1), reward } };
+}
+
+/** The kinds a plan of the day is, with or without its Zähler. */
+const DAY_KINDS: ChartKind[] = ["plan", "board"];
+
+/**
+ * A chart made in another Zeitraum of its kind, in the wizard under „Bearbeiten“: a board keeps its tasks and stars in
+ * a day, a week or a month (`withKind`, its heading only while it is a Vorlage's), a plan its cards in a day or a week,
+ * a Countdown its big day in hours, a week or a month; only a turn between a plan and a board makes it anew
+ * (`draftWithSpan`, as for a new chart).
+ */
+export function editedInSpan(span: Span, from: Draft, language: TargetLanguageId): Draft {
+  if (span.id === spanOf(from)) return from;
+  if (from.type === "board" && (span.id === "day" || span.id === "week" || span.id === "month")) {
+    const template = TEMPLATES.find((tpl) => tpl.id === from.board.template);
+    return { type: "board", board: withKind(from.board, span.id, isTemplateTitle(from.board.title, template?.title) ? from.board.title : "") };
+  }
+  if (from.type === "plan" && (span.id === "day" || span.id === "week") && (from.plan.view === "day" || from.plan.view === "week"))
+    return { type: "plan", plan: { ...from.plan, view: span.id } };
+  return draftWithSpan(span, from, language);
 }
 
 /** The Belohnungstafel's week as a plan: the board Vorlage „woche“'s tasks, the same every day. */
@@ -443,17 +477,6 @@ export function withLook(draft: Draft, look: ViewLook): Draft {
   return own ? { type: "plan", plan: { ...draft.plan, weekLook: own === WEEK_LOOKS[0] ? undefined : own } } : draft;
 }
 
-/** „Zeitraum“: what time the chart covers. */
-const SPAN: Localized = { de: "Zeitraum", en: "Time span", zh: "时间范围", hi: "समय-अवधि", es: "Periodo", ar: "المدة", ru: "Период" };
-const KIND_OF_CHART: Localized = {
-  de: "Art der Tafel",
-  en: "Kind of chart",
-  zh: "表的类型",
-  hi: "चार्ट का प्रकार",
-  es: "Tipo de tabla",
-  ar: "نوع اللوحة",
-  ru: "Вид таблицы",
-};
 /** The print view of the editor's sheet: the A4 print in colour, empty fields and no examples, as the print wizard shows it. */
 export const PLAN_PROOF: PlanLook = { print: true, color: true };
 export const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false };
@@ -500,7 +523,7 @@ const PRIZE: EnglishFirst = {
   ru: "Поле награды",
 };
 
-/** A draft with an own photo on its reward – a collecting way's (`way`) or the chart's – keeping its words, or making one. */
+/** A draft with an own photo on its reward – a collecting way's (`way`) or the chart's – keeping its words, or adding one. */
 const withRewardPhoto = (draft: Draft, way: number | undefined, photo: string | undefined): Draft => {
   const own = (reward: BoardReward | null | undefined): BoardReward | null =>
     photo ? { ...(reward ?? { emoji: "🎁" }), photo } : reward ? { ...reward, photo: undefined } : null;
@@ -542,11 +565,10 @@ const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T):
   draft.type === "board" ? { type: "board", board: change(draft.board) } : { type: "plan", plan: change(draft.plan) };
 
 /**
- * A chart as it will look, changed right on it – the same in the wizard and under „Bearbeiten“ (user decision,
- * November 2026: „exakt gleiche Seite für Assistent und Seite“). On top two boxes (user request, 1 December 2026): the
- * chart's – the five kinds the page makes as its tabs (`CHART_KINDS`: in the wizard a tab turns the draft into that
- * one, under „Bearbeiten“ `onKind` shows that kind's chart), and under them only what the sheet has no place to tap
- * for: first the Zeitraum (only the spans of the chart's own kind, `spansOf`, so a span never changes the kind), then the Tageszeiten and what moves where nothing counts – and
+ * A chart as it will look, changed right on it – the wizard's steps „Bearbeiten“ and „Stil“, for a new chart and one
+ * made alike (user decisions, November 2026: „exakt gleiche Seite für Assistent und Seite“, and 7 December 2026: the
+ * same wizard steps for both). On top only what the sheet has no place to tap for (a month's span, a Countdown's first
+ * day – the kind, the Zeitraum and the „Darstellung“ are the wizard's own questions before it) – and
  * „Stil“, the colours and the frame – what a tap on the sheet changes
  * (stars, reward, cards, the day's parts) is never there twice (user feedback, November 2026). Below, the sheet itself
  * in edit mode: each card and the reward have ⚙️ and 🗑️ in their corners (`SheetAction`), a card − ＋ at its stars; a
@@ -559,10 +581,8 @@ const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T):
 export function ChartEditor({
   draft,
   onChange,
-  making,
   day = new Date(),
   more,
-  onKind,
   stage = "edit",
   onEdit,
   onNext,
@@ -571,14 +591,10 @@ export function ChartEditor({
 }: {
   draft: Draft;
   onChange: (draft: Draft) => void;
-  /** In the wizard: the chart is new, so the Zeitraum may change its kind. */
-  making: boolean;
   /** The day the sheet shows. */
   day?: Date;
   /** „Weitere Einstellungen“, under the sheet: a board's only. */
   more?: ReactNode;
-  /** Under „Bearbeiten“: show the chart of another kind (the wizard turns the draft itself). */
-  onKind?: (kind: ChartKind) => void;
   /** The step: the chart's content (its box and the sheet in the edit view), or its style (the sheet as it prints). */
   stage?: "edit" | "style";
   /** In „Stil“: the tab „Bearbeiten“ goes back to the step „Bearbeiten“, since „Stil“ always shows the print view. */
@@ -591,7 +607,6 @@ export function ChartEditor({
   nextDisabled?: boolean;
 }) {
   const t = useT();
-  const { id: language } = useAppLanguage();
   const box = useRef<HTMLDivElement>(null);
   const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -753,163 +768,90 @@ export function ChartEditor({
     else if (step) setEditing({ what: "card", key: step, every: all });
   };
 
-  // Only the spans that keep the chart's kind: a Countdown stays a Countdown, whatever its Zeitraum.
-  const spans = spansOf(draft, making);
-  const pickSpan = (span: Span) => {
-    if (span.id === spanOf(draft)) return;
-    if (draft.type === "plan" && span.id.startsWith("wait-")) setPlan(withWait(draft.plan, span.id.slice(5) as WaitSpan, new Date()));
-    else if (making) onChange(draftWithSpan(span, draft, language));
-    else if (draft.type === "plan") onChange({ type: "plan", plan: { ...draft.plan, view: span.id as PlanView } });
-    else onChange({ type: "board", board: withKind(draft.board, span.id as BoardKind) });
-  };
-
-  const kind = kindOf(draft);
-  const pickKind = (next: ChartKind) => {
-    if (next === kind) return;
-    if (making) onChange(draftOfKind(next, draft, language));
-    else onKind?.(next);
-  };
-
   const plan = draft.type === "plan" ? draft.plan : undefined;
   const theme = THEMES.find((own) => own.id === chartOf(draft).theme) ?? THEMES[0];
   // A Countdown on a week or a month begins on a day chosen (user request, 6 December 2026), by default today.
   const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
-  // Only what the chart has: without any option the band is left out.
-  // A new chart's „Darstellung“ is asked in the wizard's step „Ansicht“, with its view (user request, 6 December 2026):
-  // the wizard's step „Bearbeiten“ no longer offers it, while „Bearbeiten“ on a chart made keeps it in the chart's box.
-  const looks = making ? [] : viewLooks(draft);
-  const hasOptions = (draft.type === "board" && draft.board.kind === "month") || looks.length > 0 || !!waits;
-  // In the wizard the kind and the Zeitraum were its own first steps, answered already: the step „Bearbeiten“ no longer offers them
-  // (user request, 6 December 2026) – the stepper's „Art“ and „Ansicht“ lead back to them. Under „Bearbeiten“ they stay.
-  const showKinds = !making && !!onKind;
-  const showSpans = !making && spans.length > 0;
+  // Only what the chart has: without any option the band is left out. The kind, the Zeitraum and the „Darstellung“ are
+  // the wizard's own first steps, for a new chart and one made alike (user requests, 6 and 7 December 2026): the step
+  // „Bearbeiten“ never offers them again – the stepper's „Art“ and „Ansicht“ lead back to them.
+  const hasOptions = (draft.type === "board" && draft.board.kind === "month") || !!waits;
   return (
     <div className="rw-chart-editor">
       {/*
-        The step „Bearbeiten“: the five kinds as big tabs on top of one box that holds what belongs to them – the Zeitraum and,
-        right under it, the other options of that chart (user request, 1 December 2026; the Tageszeiten are changed on the
-        sheet since 6 December 2026, never here). „Stil“ is a
+        The step „Bearbeiten“: one box over the sheet with the options of that chart the sheet has no place to tap for (a
+        month's span, a Countdown's first day; the Tageszeiten are changed on the sheet since 6 December 2026, never here). „Stil“ is a
         step of its own (user request, 6 December 2026: beside this box it made the editor tall and looked odd), its
         choices in a few low rows above the sheet shown as it prints.
       */}
       {stage === "edit" ? (
-        (showKinds || showSpans || hasOptions) && (
+        hasOptions && (
           <section
             className="rw-box rw-box-chart"
             onClickCapture={() => setProof(false)}
             aria-label={t({
-              en: "Kind of chart and time span",
-              de: "Art der Tafel und Zeitraum",
-              zh: "表的类型和时间范围",
-              hi: "चार्ट का प्रकार और समय-अवधि",
-              es: "Tipo de tabla y periodo",
-              ar: "نوع اللوحة والمدة",
-              ru: "Вид таблицы и период",
+              en: "Options of the chart",
+              de: "Optionen der Tafel",
+              zh: "表的选项",
+              hi: "चार्ट के विकल्प",
+              es: "Opciones de la tabla",
+              ar: "خيارات اللوحة",
+              ru: "Настройки таблицы",
             })}
           >
-            {showKinds && (
-              <div className="rw-chart-kinds" role="group" aria-label={t(KIND_OF_CHART)}>
-                {CHART_KINDS.map((choice) => (
-                  <button
-                    key={choice.id}
-                    type="button"
-                    className="rw-chart-kind"
-                    aria-pressed={choice.id === kind}
-                    title={t(choice.label)}
-                    onClick={() => pickKind(choice.id)}
-                  >
-                    <KindPic id={choice.id} />
-                    <span className="rw-chart-kind-name">{t(choice.label)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            {(showSpans || hasOptions) && (
-              <div className="rw-box-body">
-                {showSpans && (
-                  <div className="rw-spans" role="group" aria-label={t(SPAN)}>
-                    <span className="rw-band-label">{t(SPAN)}</span>
-                    {spans.map((span) => (
-                      <button
-                        key={span.id}
-                        type="button"
-                        className="rw-span"
-                        aria-pressed={span.id === spanOf(draft)}
-                        title={span.hint ? t(span.hint) : undefined}
-                        onClick={() => pickSpan(span)}
-                      >
-                        <SpanPic id={span.id} />
-                        <span className="rw-span-name">{t(span.label)}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {hasOptions && (
-                  <div className="rw-options">
-                    {waits && <WaitStart plan={waits} onChange={setPlan} />}
-                    {draft.type === "board" && draft.board.kind === "month" && (
-                      <span className="rw-opt-group">
-                        <span className="rw-opt-name">
-                          {t({
-                            de: "Monat als",
-                            en: "Month as",
-                            zh: "月份显示为",
-                            hi: "महीना इस रूप में",
-                            es: "Mes como",
-                            ar: "الشهر على شكل",
-                            ru: "Месяц как",
-                          })}
-                        </span>
-                        <Segments<MonthSpan>
-                          label={t({
-                            de: "Zeitraum des Monats",
-                            en: "Span of the month",
-                            zh: "月份的范围",
-                            hi: "महीने की अवधि",
-                            es: "Periodo del mes",
-                            ar: "مدة الشهر",
-                            ru: "Период месяца",
-                          })}
-                          selected={draft.board.span ?? "weeks"}
-                          items={[
-                            {
-                              id: "weeks",
-                              label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
-                              pic: <LookPic id="weeks" />,
-                            },
-                            {
-                              id: "month",
-                              label: t({
-                                de: "Kalendermonat",
-                                en: "Calendar month",
-                                zh: "日历月",
-                                hi: "कैलेंडर का महीना",
-                                es: "Mes del calendario",
-                                ar: "شهر تقويمي",
-                                ru: "Календарный месяц",
-                              }),
-                              pic: <LookPic id="month" />,
-                            },
-                          ]}
-                          onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
-                        />
-                      </span>
-                    )}
-                    {looks.length > 0 && (
-                      <span className="rw-opt-group">
-                        <span className="rw-opt-name">{t(DISPLAY)}</span>
-                        <Segments<ViewLook>
-                          label={t(DISPLAY)}
-                          selected={lookOf(draft)}
-                          items={looks.map((look) => ({ id: look.id, label: t(look.label), pic: <LookPic id={look.id} /> }))}
-                          onPick={(look) => onChange(withLook(draft, look))}
-                        />
-                      </span>
-                    )}
-                  </div>
+            <div className="rw-box-body">
+              <div className="rw-options">
+                {waits && <WaitStart plan={waits} onChange={setPlan} />}
+                {draft.type === "board" && draft.board.kind === "month" && (
+                  <span className="rw-opt-group">
+                    <span className="rw-opt-name">
+                      {t({
+                        de: "Monat als",
+                        en: "Month as",
+                        zh: "月份显示为",
+                        hi: "महीना इस रूप में",
+                        es: "Mes como",
+                        ar: "الشهر على شكل",
+                        ru: "Месяц как",
+                      })}
+                    </span>
+                    <Segments<MonthSpan>
+                      label={t({
+                        de: "Zeitraum des Monats",
+                        en: "Span of the month",
+                        zh: "月份的范围",
+                        hi: "महीने की अवधि",
+                        es: "Periodo del mes",
+                        ar: "مدة الشهر",
+                        ru: "Период месяца",
+                      })}
+                      selected={draft.board.span ?? "weeks"}
+                      items={[
+                        {
+                          id: "weeks",
+                          label: t({ de: "4 Wochen", en: "4 weeks", zh: "4周", hi: "4 हफ़्ते", es: "4 semanas", ar: "4 أسابيع", ru: "4 недели" }),
+                          pic: <LookPic id="weeks" />,
+                        },
+                        {
+                          id: "month",
+                          label: t({
+                            de: "Kalendermonat",
+                            en: "Calendar month",
+                            zh: "日历月",
+                            hi: "कैलेंडर का महीना",
+                            es: "Mes del calendario",
+                            ar: "شهر تقويمي",
+                            ru: "Календарный месяц",
+                          }),
+                          pic: <LookPic id="month" />,
+                        },
+                      ]}
+                      onPick={(span) => setBoard(withStart({ ...draft.board, span: span === "weeks" ? undefined : span }, new Date()))}
+                    />
+                  </span>
                 )}
               </div>
-            )}
+            </div>
           </section>
         )
       ) : (

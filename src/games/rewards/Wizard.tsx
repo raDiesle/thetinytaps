@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import type { Board } from "./board";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
 import { BoardSheet } from "./BoardSheet";
@@ -12,6 +13,8 @@ import {
   defaultDraft,
   draftOfKind,
   draftWithSpan,
+  editedInSpan,
+  editedOfKind,
   KindPic,
   kindOf,
   LookPic,
@@ -29,7 +32,7 @@ import {
 import { Editor } from "./Editor";
 import { printsCards } from "./PlanPrint";
 import { PlanSheet } from "./PlanSheet";
-import { makeSteps, OptionCard, OptionRow, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
+import { type MakeStep, makeSteps, OptionCard, OptionRow, STEP_WORDS, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
 
 export type { Draft } from "./ChartEditor";
 
@@ -37,13 +40,13 @@ export type { Draft } from "./ChartEditor";
 export type WizardStart = { kind: ChartKind };
 
 /** The wizard's steps before the chart is saved: the kind, the view where the kind has several, the chart's content, its style. */
-type Stage = "kind" | "span" | "edit" | "style";
+export type Stage = "kind" | "span" | "edit" | "style";
 
 /** The stages in their order, to tell how far the wizard was already. */
 const STAGES: Stage[] = ["kind", "span", "edit", "style"];
 
 /** Whether a step of the stepper is one of the wizard's own stages (the steps after the style come once the chart is saved). */
-const isStage = (step: WizardStep): step is Stage => (STAGES as WizardStep[]).includes(step);
+export const isStage = (step: WizardStep): step is Stage => (STAGES as WizardStep[]).includes(step);
 
 /** Whether a draft can be made as it is: a board needs a task (a collecting board none), a plan a card. */
 const ready = (draft: Draft) =>
@@ -69,29 +72,59 @@ const spanShownFirst = (draft: Draft, spans: Span[]): SpanId => {
  * (`StepRow`): the stepper with a word for every step, a step done a tap back to it; beside the sheet's tabs
  * „Fertig“ goes on from the content and „Weiter“ from the style, which saves the chart and asks whether it is printed
  * or used on the screen.
+ *
+ * „Bearbeiten“ on a chart made is this very wizard too (`chart`; user request, 7 December 2026: „genau den gleichen
+ * Wizard-Schritten und UI-Elementen folgen als wenn man einen neuen anlegt“): it starts at the first question with the
+ * chart's own answers picked and its preview below, every step a tap away, and a change of kind or view keeps what the
+ * chart has where it can (`editedOfKind`, `editedInSpan`). Nothing is saved before „Weiter“ on the style (or a later
+ * step tapped), which puts the chart back in its place; „Abbrechen“ leaves it as it was.
  */
-export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft: Draft) => void }) {
+export function Wizard({
+  start,
+  chart,
+  at,
+  stepsOf,
+  onDone,
+  onStartOver,
+}: {
+  start?: WizardStart;
+  /** „Bearbeiten“: the chart made, gone through the same steps and saved in its place. */
+  chart?: Draft;
+  /** Where „Bearbeiten“ starts: the first question, or the step tapped in the stepper of the steps after it. */
+  at?: Stage;
+  /** The steps of a chart from its content on (`makeSteps` with the page's print options), so the stepper stays the same after saving. */
+  stepsOf?: (draft: Draft) => MakeStep[];
+  /** The chart made or changed, and the step after the wizard's own to go on to. */
+  onDone: (draft: Draft, next: MakeStep) => void;
+  /** A board's „Von vorn“ under „Weitere Einstellungen“: its stars of the current period go. */
+  onStartOver?: (board: Board) => void;
+}) {
   const t = useT();
   const { id: language } = useAppLanguage();
-  const [draft, setDraft] = useState<Draft>(() => (start ? draftOfKind(start.kind, defaultDraft(language), language) : defaultDraft(language)));
-  const [stage, setStage] = useState<Stage>(() => (start ? (spansOf(draft, true).length ? "span" : "edit") : "kind"));
+  const [draft, setDraft] = useState<Draft>(() => chart ?? (start ? draftOfKind(start.kind, defaultDraft(language), language) : defaultDraft(language)));
+  const [stage, setStage] = useState<Stage>(() =>
+    chart ? (at === "span" && !spansOf(draft).length ? "edit" : (at ?? "kind")) : start ? (spansOf(draft).length ? "span" : "edit") : "kind",
+  );
   // The kind and the view picked on the two questions, shown below their cards until „Weiter“ takes them.
   const [chosen, setChosen] = useState<ChartKind>(() => kindOf(draft));
-  const [chosenSpan, setChosenSpan] = useState<SpanId>(() => spanShownFirst(draft, spansOf(draft, true)));
+  const [chosenSpan, setChosenSpan] = useState<SpanId>(() => spanShownFirst(draft, spansOf(draft)));
   // The view's „Darstellung“ picked on the question „Ansicht“, kept while another view is looked at.
   const [chosenLook, setChosenLook] = useState<ViewLook>();
   // The furthest stage reached (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner
   // vorherigen Auswahl zum gleichen Schritt springen“): back on a question, the steps reached before stay a tap away as
   // long as its answer is still the one taken – the draft keeps everything done there. Another answer makes a new chart,
   // so the steps after it are new again.
-  const [furthest, setFurthest] = useState<Stage>(stage);
-  // A kind's chart is built from the draft so far, so going back keeps what was already chosen (its colours, a photo).
-  const ofKind = (next: ChartKind) => draftOfKind(next, draft, language);
+  // A chart made has been through every step already.
+  const [furthest, setFurthest] = useState<Stage>(chart ? "style" : stage);
+  // A kind's chart is built from the draft so far, so going back keeps what was already chosen (its colours, a photo) –
+  // and a chart made keeps its cards and stars where the other kind or view can hold them.
+  const ofKind = (next: ChartKind) => (chart ? editedOfKind : draftOfKind)(next, draft, language);
+  const toSpan = chart ? editedInSpan : draftWithSpan;
   // On a question the stepper and the preview already follow the answer picked there.
   const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;
-  const spans = spansOf(ofChosenKind, true);
+  const spans = spansOf(ofChosenKind);
   const span = spans.find((s) => s.id === chosenSpan) ?? spans[0];
-  const inSpan = stage === "span" && span ? draftWithSpan(span, draft, language) : ofChosenKind;
+  const inSpan = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;
   // The view's looks, asked with it (a counting week, a month): the one picked where the view has it, else its default.
   const looks = stage === "span" ? viewLooks(inSpan) : [];
   const look = looks.find((own) => own.id === chosenLook)?.id ?? (looks.length ? lookOf(inSpan) : undefined);
@@ -105,7 +138,7 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
   const steps: WizardStep[] = [
     "kind",
     ...(spans.length > 0 ? (["span"] as const) : []),
-    ...makeSteps(shown.type === "board" || printsCards(shown.plan) !== "never", false, false),
+    ...(stepsOf ? stepsOf(shown) : makeSteps(shown.type === "board" || printsCards(shown.plan) !== "never", false, false)),
   ];
 
   const go = (next: Stage, fresh = false) => {
@@ -115,7 +148,7 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
   };
   const pickKind = (next: ChartKind) => {
     const made = ofKind(next);
-    const madeSpans = spansOf(made, true);
+    const madeSpans = spansOf(made);
     setDraft(made);
     setChosenSpan(spanShownFirst(made, madeSpans));
     go(madeSpans.length ? "span" : "edit", made !== draft);
@@ -124,24 +157,29 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
   const unchanged =
     stage === "kind" ? chosen === kindOf(draft) : stage === "span" ? !span || (span.id === spanOf(draft) && (!look || look === lookOf(draft))) : true;
   const reached: Stage = unchanged ? furthest : stage;
+  // A chart made can go to any step while the answer on screen is still its own, the print's steps after the wizard too.
+  const free = !!chart && unchanged;
   // „Weiter“ on the style, or a later step of the stepper: the chart is saved, and the page asks the rest. „Weiter“ on
   // a question takes the answer picked there; a step reached before is gone to straight away with it.
   const onStep = (next: WizardStep) => {
     if (isStage(next) && STAGES.indexOf(next) > STAGES.indexOf(stage) && STAGES.indexOf(next) <= STAGES.indexOf(reached)) go(next);
+    else if (free && !isStage(next)) onDone(draft, next);
     else if (stage === "kind" && next !== "kind") pickKind(chosen);
     else if (stage === "span" && next !== "kind" && next !== "span") {
       setDraft(shown);
       go("edit", shown !== draft);
     } else if (isStage(next)) go(next);
-    else onDone(draft);
+    else onDone(draft, "output");
   };
 
   return (
     <section
       className="rw-wizard"
-      aria-label={t({ de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" })}
+      aria-label={t(
+        chart ? STEP_WORDS.edit : { de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" },
+      )}
     >
-      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} />
+      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
           <OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>
@@ -200,7 +238,6 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
         <ChartEditor
           draft={draft}
           onChange={setDraft}
-          making
           stage={stage}
           onEdit={() => go("edit")}
           // „Fertig“ goes on to the style, „Weiter“ there saves the chart and asks whether it is printed.
@@ -209,7 +246,11 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
           nextDisabled={!ready(shown)}
           more={
             draft.type === "board" ? (
-              <Editor board={draft.board} onChange={(patch) => setDraft({ type: "board", board: { ...draft.board, ...patch } })} />
+              <Editor
+                board={draft.board}
+                onChange={(patch) => setDraft({ type: "board", board: { ...draft.board, ...patch } })}
+                onStartOver={onStartOver && (() => onStartOver(draft.board))}
+              />
             ) : undefined
           }
         />

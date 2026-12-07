@@ -8,7 +8,7 @@ import { useGameSettings } from "@/lib/common";
 import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/language";
 import { takeFinishedStep } from "@/lib/routine";
 import { useStoredSettings } from "@/lib/storage";
-import { type Board, boardSame, boardShift, fourWeeks, isTemplateTitle, parseCellKey, OLDEST_BACK, type StarLog, startOver, withKind } from "./board";
+import { type Board, boardSame, boardShift, fourWeeks, parseCellKey, OLDEST_BACK, type StarLog, startOver } from "./board";
 import { BoardScreen } from "./BoardScreen";
 import { useBoardTitle } from "./BoardSheet";
 import { Certificate, CERTIFICATE } from "./Certificate";
@@ -16,7 +16,6 @@ import { photoKeysOf } from "./chartPhoto";
 import { keepOnlyEdits, readLibrary, seedLibrary } from "./photoEdit";
 import { keepOnlyPhotos } from "./photoStore";
 import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
-import { Editor } from "./Editor";
 import { loadLinkedDays } from "./linked";
 import { BackArrowIcon, PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
@@ -28,9 +27,9 @@ import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
 import { boardPosterSheet, boardWay, PrintPanel } from "./PrintPanel";
 import { EARLIER, LATER, REVIEW, Review, usePeriodLabel, YESTERDAY } from "./Review";
 import { NO_STARS, pageStart, REWARDS_SETTINGS_KEY, REWARDS_STARS_KEY, rewardsDefaults } from "./settings";
-import { ChartEditor, type ChartKind, kindOf } from "./ChartEditor";
+import { type ChartKind, spansOf } from "./ChartEditor";
 import { opensEditor } from "./openEditor";
-import { type Draft, Wizard, type WizardStart } from "./Wizard";
+import { type Draft, isStage, type Stage, Wizard, type WizardStart } from "./Wizard";
 import { ActSign } from "./SheetAction";
 import "./rewards.css";
 import "./planner.css";
@@ -81,8 +80,11 @@ type Panel = "review" | "certificate";
 const DAYS_BACK = 7;
 const DAYS_AHEAD = 6;
 
-/** The wizard: closed, open on its first chart, or on one of the kinds (`CHART_KINDS`). */
-type WizardState = null | { start?: WizardStart };
+/**
+ * The wizard: closed, open on its first chart, on one of the kinds (`CHART_KINDS`), or on the chart shown at one of
+ * its steps (`edit`, „Bearbeiten“: the same wizard for a chart made, user request, 7 December 2026).
+ */
+type WizardState = null | { start?: WizardStart; edit?: Stage };
 
 /** What an address opens: a board, a plan of the day, or a Countdown to a big day („Wie lange warten?“, H-05) – three of the editor's kinds. */
 export type PageKind = ChartKind;
@@ -107,12 +109,10 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const [plans, updatePlans] = useGameSettings(PLANNER_SETTINGS_KEY, plannerDefaults(stored.log));
   const [linked] = useState(loadLinkedDays);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [wizardState, setWizard] = useState<WizardState>(null);
-  /**
-   * The step of „Bearbeiten & Drucken“ shown, none while the chart is used on screen: „Bearbeiten“ (the chart changed
-   * right on it, with the wizard's own editor – at once where the shelf's calendar asks for it), then the print wizard.
-   */
-  const [step, setStep] = useState<MakeStep | null>(() => (opensEditor(location.state) ? "edit" : null));
+  // The shelf's ring calendar opens straight into „Bearbeiten“ – the wizard on the chart shown, or a new one where none is made.
+  const [wizardState, setWizard] = useState<WizardState>(() => (opensEditor(location.state) ? { edit: "kind" } : null));
+  /** The step of the print's questions shown (after the wizard's own), none while the chart is used on screen or made. */
+  const [step, setStep] = useState<MakeStep | null>(null);
   /** Opened by the world „Drucken“: the question „print or on screen?“ starts with „Drucken“ picked, its question where to print shown. */
   const [printFirst, setPrintFirst] = useState(false);
   /** Weeks (days, months) back from the current one on a board, days from today on a plan; 0 is now. */
@@ -146,9 +146,14 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const start = waiting
     ? { type: "plan" as const, wizard: !countdownPlan }
     : pageStart(wanted === "board" ? "board" : "plan", { board: !!board || !!rewardPlan, plan: !!currentPlan });
-  const wizard = wizardState ?? (start.wizard ? (waiting ? { start: { kind: "countdown" as const } } : {}) : null);
   const type: ChartType = start.type === "board" && !board ? "plan" : start.type;
   const plan = start.type === "board" && !board ? rewardPlan : currentPlan;
+  /** The chart shown, as the wizard and the editor take it. */
+  const shownDraft: Draft | undefined = type === "board" ? board && { type: "board", board } : plan && { type: "plan", plan };
+  // „Bearbeiten“ needs a chart to work on: where the address asks for a kind none is made of, the wizard makes one.
+  const asked = wizardState && (!wizardState.edit || shownDraft) ? wizardState : null;
+  const wizard = asked ?? (start.wizard ? (waiting ? { start: { kind: "countdown" as const } } : {}) : null);
+  const editing = wizard?.edit && shownDraft;
   const log = stored.log;
   const setLog = (next: StarLog) => setStored({ log: next });
   const today = new Date();
@@ -202,15 +207,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
 
   const changeBoard = (patch: Partial<Board>) => updateBoards({ boards: boards.boards.map((b) => (b.id === board?.id ? { ...b, ...patch } : b)) });
   const changePlan = (next: Plan) => updatePlans({ plans: allPlans.map((p) => (p.id === next.id ? next : p)) });
-  /** A change made right on the chart (`ChartEditor`): a board's view keeps its heading only while it is a template's. */
-  const changeDraft = (draft: Draft) => {
-    if (draft.type === "plan") return changePlan(draft.plan);
-    if (!board) return;
-    const template = TEMPLATES.find((tpl) => tpl.id === board.template);
-    const next =
-      draft.board.kind === board.kind ? draft.board : withKind(board, draft.board.kind, isTemplateTitle(board.title, template?.title) ? board.title : "");
-    changeBoard(next);
-  };
   const show = (shown: ChartType) => {
     setWizard(null);
     setStep(null);
@@ -237,13 +233,29 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const way = type === "board" ? boardWay(boards.print) : plan ? planWay(plan, plans.print) : "fixed";
   const finish = type === "board" ? way === "fixed" : !!plan && (way === "fixed" || choosesNowWay(plan));
   const steps = makeSteps(hasWay, way === "cards", finish);
+  /** A chart's steps from its content on, with the page's print options – the wizard's stepper too, so it never changes on saving. */
+  const stepsOf = (draft: Draft) => {
+    const own = draft.type === "board" ? boardWay(boards.print) : planWay(draft.plan, plans.print);
+    const cards = draft.type === "board" || printsCards(draft.plan) !== "never";
+    return makeSteps(cards, own === "cards", draft.type === "board" ? own === "fixed" : own === "fixed" || choosesNowWay(draft.plan));
+  };
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
-  // The editor shows the chart's content and its style, two steps of one editor, sharing one draft.
-  const inEditor = shownStep === "edit" || shownStep === "style";
-  /** The world the switch shows on: in use, the editor's two steps, or the questions about paper after them. */
-  const world: PageWorld = !shownStep ? "use" : inEditor ? "make" : "print";
-  /** A step of „Bearbeiten & Drucken“, from the step bar or „Weiter“: shown from its top. */
-  const goStep = (next: MakeStep) => {
+  /** The stepper over the print's questions: the wizard's own steps first, as while the chart is made. */
+  const pageSteps: WizardStep[] = ["kind", ...(shownDraft && spansOf(shownDraft).length ? (["span"] as const) : []), ...steps];
+  /** The world the switch shows on: in use, the wizard's steps on the chart, or the questions about paper after them. */
+  const world: PageWorld = editing ? "make" : !shownStep ? "use" : "print";
+  /** „Bearbeiten“: the wizard on the chart shown, at its first question or the step asked for. */
+  const openEdit = (at: Stage = "kind") => {
+    setPanel(null);
+    setStep(null);
+    setPrintFirst(false);
+    setOptionsOpen(false);
+    setWizard({ edit: at });
+    window.scrollTo({ top: 0 });
+  };
+  /** A step of the stepper or „Weiter“: one of the wizard's own on the chart, else a question of the print, shown from its top. */
+  const goStep = (next: WizardStep) => {
+    if (isStage(next)) return openEdit(next);
     setWizard(null);
     setPanel(null);
     setStep(next);
@@ -256,7 +268,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
    */
   // Back in daily use the options fold away again: the chart is the page.
   const switchWorld = (world: PageWorld) => {
-    if (world === "make") goStep("edit");
+    if (world === "make") openEdit();
     else if (world === "print") {
       goStep("output");
       setPrintFirst(true);
@@ -264,11 +276,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       show(type);
       setOptionsOpen(false);
     }
-  };
-  /** „Bearbeiten“ (also from the Urkunde): the chart in place, changed right on it. */
-  const openEditor = () => {
-    setPanel(null);
-    setStep("edit");
   };
   const openWizard = (start?: WizardStart) => {
     setPanel(null);
@@ -278,25 +285,20 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setWizard({ start });
   };
   /**
-   * The editor's quick choice under „Bearbeiten“: the chart of that kind shown last (the current board, else the plan
-   * shown or the newest of the kind), in the editor too – or the wizard on that kind where none is made yet.
+   * What the wizard made: a new chart is added, a chart changed under „Bearbeiten“ takes the place of the one it was –
+   * in the other row where its kind made a board a plan or back, its stars gone where it was made anew. It is shown at
+   * the step asked for, „print or on screen?“ after „Weiter“.
    */
-  const designKind = (kind: ChartKind) => {
-    const boardOf = (b: Board) => kindOf({ type: "board", board: b }) === kind;
-    const planOf = (p: Plan) => kindOf({ type: "plan", plan: p }) === kind;
-    const madeBoard = board && boardOf(board) ? board : boards.boards.findLast(boardOf);
-    const made = lastPlan && planOf(lastPlan) ? lastPlan : allPlans.findLast(planOf);
-    if (madeBoard) showBoard(madeBoard.id);
-    else if (made) showPlan(made.id);
-    else return openWizard({ kind });
-    setStep("edit");
-  };
-  /** What the wizard made: it is added and shown at the question „print or on screen?“. */
-  const add = (draft: Draft) => {
-    if (draft.type === "board") updateBoards({ boards: [...boards.boards, draft.board], current: draft.board.id });
-    else updatePlans({ plans: [...allPlans, draft.plan], current: draft.plan.id });
+  const made = (draft: Draft, next: MakeStep) => {
+    const id = draft.type === "board" ? draft.board.id : draft.plan.id;
+    const was = editing ? (shownDraft.type === "board" ? shownDraft.board.id : shownDraft.plan.id) : undefined;
+    const put = <T extends { id: string }>(list: T[], own: T | undefined) =>
+      own ? (was && list.some((c) => c.id === was) ? list.map((c) => (c.id === was ? own : c)) : [...list, own]) : list.filter((c) => c.id !== was);
+    updateBoards({ boards: put(boards.boards, draft.type === "board" ? draft.board : undefined), ...(draft.type === "board" ? { current: id } : {}) });
+    updatePlans({ plans: put(allPlans, draft.type === "plan" ? draft.plan : undefined), ...(draft.type === "plan" ? { current: id } : {}) });
+    if (was && was !== id) setLog(Object.fromEntries(Object.entries(log).filter(([own]) => own !== was)));
     show(draft.type);
-    setStep("output");
+    setStep(next);
     // The wizard may have been scrolled far down: the new chart starts at the top of the page.
     window.scrollTo({ top: 0 });
   };
@@ -328,9 +330,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     if (window.confirm(t(ASK_DELETE_BOARD).replace("{name}", name))) remove();
   };
 
-  // Only a board keeps „Weitere Einstellungen“ under its sheet: a plan is changed wholly on its sheet and in the boxes
-  // above it (user request, 5 December 2026: its numbers went to „Stil“, „Welche Tage?“ is the Woche's columns).
-  const editor = type === "board" && board && <Editor board={board} onChange={changeBoard} onStartOver={() => setLog(startOver(log, board, boardDay))} />;
   // The other charts that may share the big poster (T-39): a routine goes on top of a chart of stars.
   const posterCharts = [
     ...boards.boards.map((b) => ({ id: b.id, label: boardTab(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),
@@ -374,27 +373,30 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const review = type === "board" && !!board && board.kind !== "collect";
   const certificate = type === "board" && !!board && board.tasks.length > 0;
   const main = wizard ? (
-    <Wizard key={wizard.start?.kind ?? "new"} start={wizard.start} onDone={add} />
-  ) : inEditor && (type === "board" ? board : plan) ? (
-    <ChartEditor
-      key={type === "board" ? board?.id : plan?.id}
-      draft={type === "board" && board ? { type: "board", board } : { type: "plan", plan: plan as Plan }}
-      onChange={changeDraft}
-      making={false}
-      day={type === "board" ? boardDay : planDay}
-      more={editor || undefined}
-      onKind={designKind}
-      stage={shownStep === "style" ? "style" : "edit"}
-      onEdit={() => goStep("edit")}
-      onNext={() => goStep(stepAfter(shownStep === "style" ? "style" : "edit"))}
+    <Wizard
+      key={editing ? `edit-${shownId}-${wizard.edit}` : (wizard.start?.kind ?? "new")}
+      start={wizard.start}
+      chart={editing ? shownDraft : undefined}
+      at={wizard.edit}
+      stepsOf={stepsOf}
+      onDone={made}
+      // „Von vorn“ under a board's „Weitere Einstellungen“: the stars of the period shown go.
+      onStartOver={(own) => setLog(startOver(log, own, boardDay))}
     />
   ) : shownStep === "output" ? (
     <OutputStep key={String(printFirst)} printing={printFirst} onOutput={output} where={print("where", () => output("print"))} />
-  ) : shownStep && shownStep !== "edit" && shownStep !== "style" ? (
+  ) : shownStep && !isStage(shownStep) ? (
     // Every question goes on to the step after it (the one the chart has, `nextStepIn`); the print is the last.
     print(shownStep, shownStep === "print" ? undefined : () => goStep(stepAfter(shownStep)))
   ) : panel === "certificate" && certificate && board ? (
-    <Certificate key={board.id} board={board} color={boards.print.color} onChange={changeBoard} onEdit={openEditor} onClose={() => setPanel(null)} />
+    <Certificate
+      key={board.id}
+      board={board}
+      color={boards.print.color}
+      onChange={changeBoard}
+      onEdit={() => openEdit("edit")}
+      onClose={() => setPanel(null)}
+    />
   ) : panel === "review" && review && board ? (
     <Review board={board} log={log} linked={linked} onClose={() => setPanel(null)} />
   ) : (
@@ -481,9 +483,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                       <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
                         <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
                       </button>
-                      {!(inEditor && shown) && (
-                        <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
-                      )}
+                      <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
                     </span>
                   );
                 })}
@@ -494,9 +494,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                       <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
                         <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
                       </button>
-                      {!(inEditor && shown) && (
-                        <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
-                      )}
+                      <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
                     </span>
                   );
                 })}
@@ -534,7 +532,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         )}
 
         {/* The stepper above the step, as in the wizard; not sticky (user request, 5 December 2026), the way on in the step itself. */}
-        {shownStep && !wizard && <StepRow steps={steps} step={shownStep} onStep={(next: WizardStep) => goStep(next as MakeStep)} free />}
+        {shownStep && !wizard && <StepRow steps={pageSteps} step={shownStep} onStep={goStep} free />}
         {main}
       </div>
       <SeoText />

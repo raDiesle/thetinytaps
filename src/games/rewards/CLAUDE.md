@@ -12,10 +12,10 @@ row of tabs and one wizard.
 
 `RewardsGame.tsx` is the page for both. On top the grown-up's boards and plans side by side in one row (boards first)
 and „＋ Neu“; above that row only ‹ › to go back in time – no switch of views there any more: the view (Tag, Woche,
-Monat; a Countdown's Stunden, Woche or Monat) is the „Zeitraum“ option of the editor (user feedback, November 2026). The
+Monat; a Countdown's Stunden, Woche or Monat) is the wizard's question „Ansicht“ (user feedback, November 2026). The
 chart takes the page's whole width: **there are no Vorlagen any more** – no gallery beside the chart and no „🧩
-Vorlagen“ button (user request, 26 November 2026); a new chart starts in the wizard, the quick choice of the five kinds
-(below) leading to every other, and each kind's Zeitraum to its other shapes. The template data stays in `catalog.ts`: `defaultDraft`,
+Vorlagen“ button (user request, 26 November 2026); a new chart starts in the wizard, its first question, the five kinds
+(below), leading to every other, and its second, each kind's views, to its other shapes. The template data stays in `catalog.ts`: `defaultDraft`,
 `draftInSpan` and `draftOfKind` build charts from it. „Bearbeiten“ (and a board's „Rückblick“) work on the one
 shown. Each address opens its own kind: `/belohnungstafel/` a board or a plan with a Zähler (below), `/tagesplan/` a
 plan of the day, never a Countdown (so the teeth card's return and a search visitor land there), `/wie-lange-warten/` a
@@ -24,37 +24,43 @@ Countdown (H-05, user request, November 2026) – the wizard on its kind where n
 26 November 2026; the shelf's part is documented with `Bookshelf.tsx`): a tap opens `/tagesplan/` with the router state
 `OPEN_EDITOR` (`openEditor.ts`, which imports nothing, so the home page's chunk never pulls in this page), and the page
 opens straight in the editor – the wizard where nothing is made yet, else „Bearbeiten“ on the chart shown
-(`opensEditor`). The wizard opened so starts at its first question, „Was möchten Sie erstellen?“, like every first
+(`opensEditor`), which is the same wizard on that chart. Either starts at its first question, „Was möchten Sie erstellen?“, like every first
 visit (below). Without that state (the teeth card's return, a search visitor, a link) the page opens on the chart as
 before. Once a tab or the wizard showed another chart, the address no longer picks (`chosen` in `RewardsGame`). Nothing
 remembers which was shown last.
 
-**One editor, on the chart itself** (`ChartEditor.tsx`, user decision, November 2026: „exakt gleiche Seite für
-Assistent und Seite … alles gleich aussieht und funktioniert“): „＋ Neu“ (`Wizard.tsx`) and „✏️ Bearbeiten“ are the same
-component, the very sheet that will be used, changed right on it (WYSIWYG). It is two steps of the stepper (user request, 6 December
-2026: the box „Stil“ beside the chart's box looked odd and made the editor tall): **„Bearbeiten“** (`stage="edit"`, „Inhalt“ until 6 December 2026) shows
-**the chart's box** (`.rw-box-chart`: the quick choice of the five kinds as big tabs on its top edge, and in the box
-under them the Zeitraum with the other options of that chart, which belong together) above the
-sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
+**One wizard, on the chart itself** (`Wizard.tsx`, its steps „Bearbeiten“ and „Stil“ in `ChartEditor.tsx`; user decision,
+November 2026: „exakt gleiche Seite für Assistent und Seite … alles gleich aussieht und funktioniert“; user request,
+7 December 2026: „bearbeiten eines bestehenden plans soll genau den gleichen wizard schritten und ui elementen folgen
+als wenn man einen neuen anlegt“): „＋ Neu“ and „✏️ Bearbeiten“ are the same component, with the same steps and the
+same screens – Art, Ansicht (only where the kind has views), Bearbeiten, Stil, then the print's questions – the very
+sheet that will be used, changed right on it (WYSIWYG). „Bearbeiten“ is `<Wizard chart at>` on the chart shown
+(`openEdit` in `RewardsGame`, `WizardState.edit`): it starts at the first question „Art“ with the chart's own kind
+picked and its preview below, and every step is a tap away while nothing is changed (`free`; `furthest` starts at
+„Stil“). Another kind or view keeps what was written where the new one can hold it (`editedOfKind`, `editedInSpan`: a
+day's Zeitplan and Belohnungstafel are one plan without or with a Zähler, Tag and Woche one plan's views, a board's
+Tag, Woche and Monat one board's kinds) and else makes the chart anew, as „＋ Neu“ does. Nothing is saved before „Weiter“
+on „Stil“ or a tap on a later step (`onDone(draft, next)`, `made` in `RewardsGame`: the chart takes the place of the one
+it was – in the other row where it became a board or a plan, its stars dropped where its id changed); „Abbrechen“
+leaves it as it was. Never a second editor for a chart in use again, nor the kinds as tabs or the Zeitraum as buttons
+inside the editor's box: that first screen looked unlike the wizard's (`rewards.test.ts`). After the wizard's
+questions, **„Bearbeiten“** (`stage="edit"`, „Inhalt“ until 6 December 2026) shows **the chart's box**
+(`.rw-box-chart`, only where the chart has options) above the sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
 Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
 itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): the tab
-„Modus:“ with its two tabs on the left and „Fertig“ or „Weiter“ beside them, then the sheet lying in its folder. The quick choice (`.rw-chart-kinds`, `CHART_KINDS`, user request, 26 November 2026: the shelf's three
-books became one calendar, and the three functions stay reachable inside the editor; 1 December 2026: they are the big
-categories, so they are the box's tabs, big and plain; 4 December 2026: Sammeln and Erst – Dann are kinds of their
-own, no longer Zeiträume) is a row of five paper tabs in one line (`.rw-chart-kind`, picture over name), each a small
-ink drawing (`KindPic`, in `SpanPic`'s style) with its name, in this order – **Zeitplan** (a plan of the day without
+„Modus:“ with its two tabs on the left and „Fertig“ or „Weiter“ beside them, then the sheet lying in its folder. The **five kinds** are the wizard's
+first question (`CHART_KINDS`, user request, 26 November 2026: the shelf's three books became one calendar, and the
+three functions stay reachable inside the page; 4 December 2026: Sammeln and Erst – Dann are kinds of their own, no
+longer Zeiträume), each a small ink drawing (`KindPic`, in `SpanPic`'s style) with its name, in this order – **Zeitplan** (a plan of the day without
 stars), **Belohnungstafel** (a chart that counts stars: a board, or a plan with a Zähler), **Sammeln** (a collecting
 board), **Erst – Dann** (a plan of pairs) and **Wie lange warten?** (the Countdown) – the shelf's three named as the
-shelf named their books (`names.ts`). The one being edited (`kindOf`) stands joined to the box in its colour, marked by the book's
-highlighter on its name (`aria-pressed`). In the wizard a tap turns the draft into that kind (`draftOfKind`: the day's span without a Zähler,
-with one, a collecting board, pairs or the Countdown, keeping name, photo, colours and reward); under „Bearbeiten“ it
-shows the chart of that kind shown last (the one shown if it is of that kind), in the editor too, or opens the wizard on that kind where none is made (`onKind`, `designKind` in
-`RewardsGame`). In the box under the tabs (`.rw-box-body`, only where a chart has a Zeitraum or an option) the
-**Zeitraum** comes first (user request, 26 November 2026: first the Zeitraum, then the Tageszeiten, which belong after
-it), as big picture buttons (`.rw-spans`, `SpanPic`), **only the spans of the chart's own kind** (`spansOf`, user request,
+shelf named their books (`names.ts`). A new
+chart's kind is made by `draftOfKind` (the day's span without a Zähler, with one, a collecting board, pairs or the
+Countdown, keeping name, photo, colours and reward). The second question, „Ansicht“, offers **only the spans of the chart's own kind** (`spansOf`, user request,
 4 December 2026: a Zeitraum picked on „Wie lange warten?“ turned it into a Belohnungstafel) – a Zeitplan Tag and Woche,
 a Belohnungstafel Tag, Woche and Monat, a Countdown Stunden, Woche and Monat (`WAIT_SPANS`), Sammeln and Erst – Dann
-none (no Zeitraum row then); a span never changes the kind (`rewards.test.ts`), then the options (`.rw-options`) – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
+none (no
+question then); a span never changes the kind (`rewards.test.ts`). The chart's box holds the options (`.rw-options`) – fixed or swappable cards, „Pfeil“ or „Jetzt“-Feld, are no option here but chosen
 in the print wizard, since they decide what is cut out (below) – nothing the sheet already does with a tap (user feedback, November
 2026: the Zähler, a 🎁 Belohnung switch, „Tag aufteilen?“ and „Anzahl Karten“ stood there twice and went). The
 **Tageszeiten** are no option in the band either (user request, 6 December 2026: the buttons „Ganzer Tag“, „Früh &
@@ -187,10 +193,9 @@ Kreis“, a month Kalender, Tabelle or Wochen; user request, 6 December 2026: �
 straight to the editor. **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
 Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips. The cards are
 low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
-them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the wizard's step „Bearbeiten“ no longer offers them** (user request, 6 December 2026): no tabs of the
-kinds, no Zeitraum and no Darstellung in its box (`showKinds`, `showSpans`, `looks` in `ChartEditor`, empty while `making`) – only the chart's
-other options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. Under
-„Bearbeiten“ both stay in the chart's box. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
+them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the step „Bearbeiten“ never offers them again** (user request, 6 December 2026; for a chart in use
+too since 7 December 2026): no tabs of the kinds, no Zeitraum and no Darstellung in its box – only the chart's other
+options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
 the chart of the answer picked – at first the draft's own (`kindOf`, `spanShownFirst`) –, drawn as the print view
 (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
@@ -211,7 +216,7 @@ double click that already went on never also takes the next step's answer under 
 without its arrow again, never a magnifier or a window for the preview, and never a first tap on an answer that leaves
 the step by itself. On a phone on its side all five kinds stand in one row. In the editor a tap on a step done
 („Art“, „Ansicht“) leads back to its question; an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
-and photo. Opened on a kind (`WizardStart`: the Countdown's book with none made, the editor's quick choice) it starts
+and photo. Opened on a kind (`WizardStart`: the Countdown's address with none made) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
 **„Mein Tag“** (`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
@@ -245,7 +250,7 @@ direkt klicken kann“): a step done is a green round with a drawn white tick (`
 to it green, the step shown the biggest round, yellow in a halo of yellow, its word bold and dark, those to come a
 white round with a pale edge on a pale track. A step that can be tapped (`.rw-stepper-open`) has its round lifted on a
 shadow and its word underlined, „Springen zu: …“ in its tooltip, the round rising under the mouse; a step that can't be
-tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ (`free`) every step is. **The wizard remembers
+tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ every step is while nothing was changed (`free`), a later one saving the chart as it is. **The wizard remembers
 how far it was** (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner vorherigen
 Auswahl zum gleichen Schritt springen“): back on a question, every step reached before stays done and a tap away
 (`StepRow reached`, `furthest` in `Wizard`), and a tap there, or „Weiter“, goes on with the draft as it was – while the
@@ -399,9 +404,9 @@ targets) – keep it that way.
   four week blocks (`MonthCalendar`, `MonthTable`, `MonthBlocks`), day cards or a snaking path
   (`snakeLayout`) to the reward, and the goal below. Sized in container units (`cq*`), so it fits any box.
 - `BoardScreen.tsx` – the sheet on screen and the star flow (below).
-- `Editor.tsx` – „✏️ Bearbeiten“ (and `SlotChips`, how often a day a task gets a star); `PrintPanel.tsx` – the board's print wizard (steps 2 to 4)
+- `Editor.tsx` – a board's content in the step „Bearbeiten“ (and `SlotChips`, how often a day a task gets a star); `PrintPanel.tsx` – the board's print wizard (steps 2 to 4)
   with the preview and the print pages; `openEditor.ts` – `OPEN_EDITOR`, the router state of the shelf's calendar;
-  `ChartEditor.tsx` – the one editor of „＋ Neu“ and „Bearbeiten“ (above), `PhotoEditor.tsx` – the photo window,
+  `Wizard.tsx` – the one wizard of „＋ Neu“ and „Bearbeiten“, `ChartEditor.tsx` – its steps „Bearbeiten“ and „Stil“ (above), `PhotoEditor.tsx` – the photo window,
   `photoDraw.ts` – drawing an own photo with its recipe (`drawEdited`, `bakePhoto`, `inStyle`), `photoSwatches.tsx` –
   the small drawn frames and stickers to pick, `PhotoOnCard.tsx` – words and sticker on the card, `ownPhotos.ts` – a
   chart's own photos and their keys swapped, `SheetAction.tsx` – its actions with their
@@ -457,16 +462,16 @@ line, never a party a child taps into. The certificate prints in colour or grey 
 **Three worlds** on one switch (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
 „das Bearbeiten und Drucken separat vom Verwenden digital des Plans“), **drawn signs only** – a screen, the pencil, a
 printer, their names and a line on each only in the tooltip and read out (user request, 6 December 2026: „zeige nur
-Icons an“) – standing at the right end of the row of „＋ Neu“ and the tabs, together with ‹ Heute › (or a board's ‹ › of
+Icons an“) – standing right after „＋ Neu“ and the tabs, on the left like them – never pushed to the row's right end (user request,
+7 December 2026: „alles links angeordnet, nicht links und rechts“; `.rw-topbar`, `.rw-topbar-tools`) –, together with ‹ Heute › (or a board's ‹ › of
 its weeks) and a board's Rückblick and Urkunde (`.rw-topbar-tools`; same request: „in die gleiche Zeile … damit wir
 Platz sparen“; on a phone held upright they wrap onto a second line rather than hide off the row's end): „Am
 Bildschirm“ (the chart in use, the child taps it – nothing of paper there), „Bearbeiten“ (never „Bearbeiten &
-Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), which always starts at the
-step „Bearbeiten“, the chart's content, as the wizard for a new chart does, and „Drucken“, the same steps entered
+Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), which is the wizard of „＋ Neu“ on the chart shown, from its first question „Art“ (user request, 7 December 2026), and „Drucken“, the same steps entered
 later: at „Drucken oder am Bildschirm?“ with „Drucken“ already picked and its question where to print shown at once
 (`printFirst` in `RewardsGame`, `OutputStep printing`; user request, 6 December 2026: „das Drucken startet den Wizard
 einfach später im Prozess und springt direkt hin zu der ersten Frage, die relevant für das Drucken ist“). The switch
-shows „Bearbeiten“ on during „Bearbeiten“ and „Stil“, „Drucken“ on every step after them. The chart
+shows „Bearbeiten“ on during the wizard's steps up to „Stil“, „Drucken“ on every step after them. The chart
 is made one question at a time (`makeSteps(cards, cutOut, finish)` in `PrintSteps.tsx`): **edit** („Bearbeiten“, the chart itself
 turned into the editor, above), **style** („Stil“, its looks over the print view), **output** – „Drucken oder am
 Bildschirm?“ (`OutputStep`, two picture cards; „Drucken“ says at once that grown-ups pick where they print and the site
@@ -618,19 +623,18 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   of a plan (`rewards.test.ts` checks), and switching a view never loses stars. Once made, the view is an option of the
   editor (the wizard's „Welche Ansicht?“ asks it only for a new chart), never a row of view pictures or a switch on
   top of the page (user feedback, November 2026). Never bring back a
-  gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the quick choice of the five kinds and
-  each kind's Zeitraum are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
-- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on the step „Bearbeiten“ the chart's box –
-  the five kinds as its tabs, then in it the Zeitraum, then the Tageszeiten and the other options –, on „Stil“ the box of
+  gallery of Vorlagen or a „🧩 Vorlagen“ button (user request, 26 November 2026): the wizard's five kinds and
+  each kind's views are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
+- The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on the step „Bearbeiten“ the chart's box with the
+  chart's options (kind and Zeitraum are the wizard's questions before it), on „Stil“ the box of
   looks alone, never beside the chart's box; under it „Modus:“, its tabs and „Fertig“ or „Weiter“ docked on the sheet, then the sheet
-  (`rewards.test.ts`). A new option of a chart joins the chart's box
-  after the Zeitraum, never above it; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
-  a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The quick
-  choice's names are the shelf's names of its three (`names.ts`) and the kinds' own names, all in seven languages
+  (`rewards.test.ts`). A new option of a chart joins the chart's box; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
+  a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The kinds'
+  names are the shelf's names of its three (`names.ts`) and the kinds' own names, all in seven languages
   (`rewards.test.ts`).
 - **A Zeitraum never changes the kind** (user request, 4 December 2026): each kind offers only the spans that fit it
   (`spansOf`), so picking one keeps a Countdown a Countdown and a Zeitplan a Zeitplan. A shape that is a different
-  chart (pairs, collecting, waiting) is a kind of its own in the quick choice, never a span of another kind.
+  chart (pairs, collecting, waiting) is a kind of its own in the wizard's first question, never a span of another kind.
 - **The page has three worlds, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch of drawn signs in the tabs'
   row** (user request, 3 December 2026, replacing the three modes of 2 December; named „Bearbeiten“ since 5 December
   2026; „Drucken“ and signs only since 6 December 2026): using the chart on the device is apart from making it, and
@@ -741,7 +745,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
   its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
   `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
-- The wizard and „Bearbeiten“ are one editor (`ChartEditor`), the chart itself changed in place: a new choice joins
+- The wizard and „Bearbeiten“ are one wizard (`Wizard`, its steps „Bearbeiten“ and „Stil“ in `ChartEditor`), the chart itself changed in place: a new choice joins
   it on the sheet (a tap on what it changes, opening a window of picture cards) or as an option in the chart's box or „Stil“,
   never as a step, a page or a second editor of its own (user decision, November 2026). Only what a board needs typed
   stays under „Weitere Einstellungen“; a plan has none.
@@ -752,8 +756,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   tap opens: it offers only what is not on the sheet already (the reward's window lost its goal on a collecting board,
   whose circles have their own − ＋, and its 🗑️; user feedback, November 2026). A count that the sheet shows (star fields) is never written beside its − ＋ as well.
 - **The editor works on phones and tablets as on a computer** (user feedback, 5 December 2026: „nicht mobile friendly“).
-  The kinds' tabs stand in one line and never break or spill out of their frame: where they don't fit they scroll
-  sideways (`.rw-chart-kinds`). „Stil“ is a step of its own on every screen, its rows
+  „Stil“ is a step of its own on every screen, its rows
   wrapping where narrow (beside the chart's box it left an empty space under the chart's options, and folded under it
   it was one more bar; user request, 6 December 2026). On a phone the sheet is as
   wide as the page and A4 lying in shape (`aspect-ratio: 297 / 210`), as the print and a computer show it, also on a
@@ -820,8 +823,9 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   „Am Bildschirm“; folding it brings the chart back to today and closes a panel. **The wizard („＋ Neu“) hides them
   too** (user request, 6 December 2026: „wenn ich einen neuen anlege … minimiert hinter einem Button“; `folded` in
   `RewardsGame`), and there the note says „Abbrechen“ in place of „Tafeln & Optionen“ (same day): a tap leaves the
-  wizard, nothing made, back to the chart in use – never a fold to the tabs inside the wizard again. While a chart made is changed or printed, the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
-- A kind's drawing in the quick choice (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
+  wizard, nothing made, back to the chart in use – never a fold to the tabs inside the wizard again. „Bearbeiten“ is that wizard too, so it hides them alike and „Abbrechen“ leaves the chart unchanged (user request,
+  7 December 2026); while a chart is printed the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
+- A kind's drawing in the wizard (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
   so far left that their arcs were cut (user feedback, 5 December 2026).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made
   one: star fields are the board's big rings with its star sticker (`StarFields`, `rw-field`), a counting card is taller
@@ -836,8 +840,8 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   the chart is made opens nothing; the card's picture swaps it, its 🗑️ takes the row.
 - **The layout is chosen, never changed by what is tapped** (user feedback, November 2026: picking a card turned the
   week into a picture per day): „Darstellung“ chooses it – a week „Eine Karte je Zeile“ (default) or „Bild
-  über jedem Kreis“ (`Plan.weekLook`), a month Kalender, Tabelle or Wochen (`Board.look`) –, for a new chart in the
-  wizard's step „Ansicht“ under its view, for a chart made in the band under „Bearbeiten“ (`viewLooks`, `withLook`). A
+  über jedem Kreis“ (`Plan.weekLook`), a month Kalender, Tabelle or Wochen (`Board.look`) –, in the wizard's
+  step „Ansicht“ under its view, for a new chart and one in use alike (`viewLooks`, `withLook`). A
   new look joins `viewLooks`, with its small picture (`LookPic`), its default first.
 - **A month shows its tasks in its fields, not above them** (user feedback, November 2026: tasks over the days and only
   circles per day was unusual): each field carries its task's picture, plainly visible (`.rw-mark.pale` stays bright in
@@ -922,7 +926,7 @@ and a paper arrow cut out of card (`PaperArrow`) points up at the card to do fro
 or, as a variant, `nowField`, the card to do stands big on a panel of its own under „Jetzt“, the others smaller under
 „Dann“, and done cards go into the Fertig-Kiste), **Erst – Dann** (pairs of two, each a small board of its own, up to four on a
 page to cut apart) and the **Woche** (a column per day); the **Countdown** (H-41, H-05, „Wie oft noch schlafen?“, „Wie lange
-warten?“ in the editor's quick choice) is a chart of its own: one card, the picture of a big day (Geburtstag, Urlaub, Oma
+warten?“ in the wizard's kinds) is a chart of its own: one card, the picture of a big day (Geburtstag, Urlaub, Oma
 und Opa), and a field for every night of the waiting – or every hour, or the nights as a month's calendar, its Zeitraum
 (below) – – the fox or bear child asleep in its bed (`NIGHT_LOOKS`, picked
 on the sheet, else following „Junge / Mädchen“) with a star field under it like the Belohnungstafel's, which the child
@@ -1019,7 +1023,7 @@ beside it close it without a tick. The plan prints every ritual it has as a card
 - Few steps: three to six for two- and three-year-olds, `MAX_STEPS` at most, or `MAX_PART_STEPS` in each part of a day
   in two parts (`stepLimit`); a template and every shape the wizard offers stay within it (`plan.test.ts`).
 - A Countdown is a chart of its own, never a view the Zeitraum switches into or out of on the page (its one card is
-  a day, not a routine), and has its own name and address („Wie lange warten?“, `/wie-lange-warten/`), reached in the editor by its tab in the quick choice. Everything
+  a day, not a routine), and has its own name and address („Wie lange warten?“, `/wie-lange-warten/`), reached in the wizard by its card among the kinds. Everything
   of it is changed on the sheet (user feedback, November 2026): ＋ after the nights adds one, 🗑️ on a night still to
   come takes one (`withNightsLeft`), ⚙️ on a night picks the picture of every night (`NightDialog`, `NIGHT_LOOKS`), and a
   tap on the big day's card opens its date and picture (`BigDayDialog`) – never in the band, with one exception: the
