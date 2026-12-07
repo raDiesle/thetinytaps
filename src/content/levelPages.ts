@@ -47,6 +47,8 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
   "/wie-gehts-dir/": ["gefuehl", "brauche"],
   // One level per story (src/games/everyday/stories.ts).
   "/alltagsgeschichten/": ["krank", "anschnallen"],
+  // One level per sheet (src/games/printables/sheets.ts).
+  "/zum-ausdrucken/": ["mutmach-karten", "ich-saetze", "warum", "gefuehle-poster", "ausmalen", "ruhe-karten", "troesten", "wieder-gut", "warten", "kita-tag"],
   "/kettenreaktion/": [
     "track",
     "colortrack",

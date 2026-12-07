@@ -5,10 +5,12 @@ Route `/mutmach-saetze/`, a line in the book „Gefühle“ (after „Was ist pa
 (`src/content/research/mutmach-saetze.ts`): its ten ⭐ sentences. Written English first, in all seven app languages.
 The user chose an own page in the book over a new kind of print in the Belohnungstafel's wizard.
 
-**Still `unfinished: true`** in `games.ts`: its ten pictures wait in the picture queue (`mutmach-<id>`, ten small ones,
-four to a Lite sheet) and the title must be checked in the trade mark registers first (P-06, by the user, from another
-computer). Take the mark off only when both are done, then `bun run previews /gefuehle/`. Reached meanwhile from
-„🚧 In Arbeit“ on `/management/`.
+**`unfinished: "labelled"`** in `games.ts` (user request, 7 December 2026: in the book with „in Bearbeitung“): its ten
+pictures wait in the picture queue (`mutmach-<id>`, ten small ones, four to a Lite sheet) and the title must be checked
+in the trade mark registers first (P-06, by the user, from another computer). Take the mark off only when both are
+done, then `bun run previews /gefuehle/`. Its pictures and sentences are reused by „Zum Ausdrucken“
+(`src/games/printables/`, the cards P-02) and by the Tagesplan's good-night ritual (P-03, `GoodNightSentence`): a
+changed sentence changes there too.
 
 ## How it plays
 

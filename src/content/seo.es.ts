@@ -81,6 +81,12 @@ export const SEO_ES: SeoTranslation = {
         "Diez frases cariñosas que ayudan a los niños a crecer, cada una con un dibujo de las familias zorro y oso: un póster con el nombre de su peque en A4 o A3.",
       text: "Diez frases cortas que un niño o una niña puede oír una y otra vez: «Te quiero tal como eres.», «Está bien llorar. Estoy contigo.», «Enojarse está bien. Pegar, no.», «Equivocarse está bien. Así aprendemos.» o «Somos un equipo.» Cada una lleva un pequeño dibujo pintado de la familia zorro o de la familia oso donde pasa justo eso: con la mano de papá, se atreve a entrar en el agua; una torre se cae y se vuelve a construir. En la pantalla, el peque toca un dibujo, lo ve en grande y oye la frase. Para la pared, las familias lo imprimen todo como póster en A4 o A3, si quieren con el nombre del peque arriba; el nombre se queda en el navegador y no se envía a ningún sitio.",
     },
+    "/zum-ausdrucken/": {
+      title: "Para imprimir: tarjetas de ánimo y póster de emociones",
+      description:
+        "Tarjetas de ánimo, póster y rueda de emociones, dibujos para colorear y tarjetas para calmarse, consolar y hacer las paces: A4 para imprimir.",
+      text: "Hojas para casa y para la guardería, cada una con dibujos de las familias zorro y oso. Treinta y seis tarjetas de ánimo para recortar, coloreadas por tema, cada una con una línea pequeña sobre cuándo encaja la frase, y una etiqueta para el bote de ánimo, del que se saca una tarjeta cada mañana. Frases en primera persona para peques desde unos cuatro años, como «Puedo pedir ayuda.», un póster con ocho emociones y cómo notarlas, una rueda de emociones para girar, caras para colorear y el osito para mostrar en qué parte del cuerpo se siente una emoción. Tarjetas para calmarse con soplar, abrazar o saltar y un cartel para el rincón tranquilo, tarjetas sobre cómo consolar, los cuatro pasos para hacer las paces después de una pelea, una tarjeta «¡Me toca a mí!» para turnarse y un día en la guardería como tira de imágenes, con un ritual de despedida y un corazón para la mochila. Una página para las familias explica por qué se eligieron estas frases. En la pantalla, el peque toca los dibujos y los ve en grande.",
+    },
     "/alltagsgeschichten/": {
       title: "Cuentos del día a día – Fiebre, medicina y sillita del coche",
       description:

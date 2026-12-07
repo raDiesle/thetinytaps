@@ -1,6 +1,7 @@
 import { ALLTAG_BLURB, ALLTAG_TITLE, BOOK_BLURB, BOOK_TITLE, MOOD_BLURB, MOOD_TITLE } from "@/games/feelings/names";
 import { CAUSE_BLURB, CAUSE_TITLE } from "@/games/cause/names";
 import { ENCOURAGE_BLURB, ENCOURAGE_TITLE } from "@/games/encourage/names";
+import { PRINTABLES_BLURB, PRINTABLES_TITLE } from "@/games/printables/names";
 import { EVERYDAY_BLURB, EVERYDAY_TITLE } from "@/games/everyday/names";
 import { TOWER_BLURB, TOWER_TITLE } from "@/games/tower/names";
 import { MILK_CHAIN_BLURB, MILK_CHAIN_BOOK } from "@/games/milkchain/names";
@@ -424,9 +425,13 @@ export const CATEGORIES: Category[] = [
       // Still being built: the user didn't understand it when trying it (November 2026), so it waits on the management
       // page until it explains itself by playing.
       { href: "/was-ist-passiert/", emoji: "❓", title: CAUSE_TITLE, blurb: CAUSE_BLURB },
-      // The poster of encouraging sentences to print (P-01, 7 December 2026, src/games/encourage). Still being built
-      // until its ten pictures are made and the user has checked its name in the trade mark registers (P-06).
-      { href: "/mutmach-saetze/", emoji: "💛", title: ENCOURAGE_TITLE, blurb: ENCOURAGE_BLURB, unfinished: true },
+      // The poster of encouraging sentences to print (P-01, 7 December 2026, src/games/encourage). In the book marked
+      // „in Bearbeitung“ (user request, 7 December 2026) until its ten pictures are made and the user has checked its
+      // name in the trade mark registers (P-06).
+      { href: "/mutmach-saetze/", emoji: "💛", title: ENCOURAGE_TITLE, blurb: ENCOURAGE_BLURB, unfinished: "labelled" },
+      // Cards, posters and colouring pages to print (P-02 to P-17, 7 December 2026, src/games/printables), marked
+      // „in Bearbeitung“ while their new pictures wait in the queue and P-06 is open.
+      { href: "/zum-ausdrucken/", emoji: "🖨️", title: PRINTABLES_TITLE, blurb: PRINTABLES_BLURB, unfinished: "labelled" },
     ],
   },
   {

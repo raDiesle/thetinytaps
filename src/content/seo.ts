@@ -173,6 +173,13 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Zehn kurze Sätze, die ein Kind im Alltag immer wieder hören darf: „Ich hab dich lieb – so wie du bist.“, „Weinen ist okay. Ich bin bei dir.“, „Wütend sein ist okay. Hauen nicht.“, „Fehler sind okay. Wir lernen dabei.“ oder „Wir sind ein Team.“ Zu jedem Satz gehört ein kleines gemaltes Bild der Fuchs- und der Bärenfamilie, in dem genau das passiert – ein Kind traut sich mit Papas Hand ins Wasser, ein Turm fällt um und wird neu gebaut. Auf dem Bildschirm tippt das Kind ein Bild an, sieht es groß und hört den Satz. Für die Wand drucken Eltern das Ganze als Poster auf A4 oder A3, auf Wunsch mit dem Namen des Kindes oben; der Name bleibt im Browser und wird nirgendwohin geschickt.",
   },
   {
+    path: "/zum-ausdrucken/",
+    title: "Zum Ausdrucken: Mutmach-Karten und Gefühle-Poster",
+    description:
+      "Mutmach-Karten, ein Gefühle-Poster und -Rad, Ausmalbilder, Ruhe-Karten und Bildkarten zu Trösten, Streit und Kita-Tag – mit Fuchs und Bär, A4 zum Ausdrucken.",
+    text: "Blätter für zu Hause und die Kita, jedes mit Bildern der Fuchs- und der Bärenfamilie. Sechsunddreißig Mutmach-Karten zum Ausschneiden, nach Themen gefärbt, jede mit einer kleinen Zeile, wann der Satz passt – dazu ein Etikett für das Mutmach-Glas, aus dem jeden Morgen eine Karte gezogen wird. Ich-Sätze für Kinder ab etwa vier wie „Ich kann um Hilfe bitten.“, ein Gefühle-Poster mit acht Gefühlen und woran man sie merkt, ein Gefühlsrad zum Drehen, Gesichter zum Ausmalen und der kleine Bär, um zu zeigen, wo im Körper ein Gefühl sitzt. Ruhe-Karten mit Pusten, Kuscheln oder Toben und ein Schild für die Kuschelecke, Bildkarten, wie man ein Kind tröstet, die vier Schritte, um nach einem Streit wieder gut zu machen, eine „Ich bin dran!“-Karte zum Abwechseln und ein Kita-Tag als Bilderstreifen mit Abschiedsritual und Herz für die Tasche. Eine Seite für Eltern erklärt, warum diese Sätze so gewählt sind. Auf dem Bildschirm tippt das Kind die Bilder an und sieht sie groß.",
+  },
+  {
     path: "/alltagsgeschichten/",
     title: "Geschichten aus dem Alltag – krank sein und Kindersitz",
     description:

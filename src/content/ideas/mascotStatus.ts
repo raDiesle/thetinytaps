@@ -431,6 +431,14 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
     tasks: [{ label: "Fuchs- und Bärenfamilie, je ein Moment zu einem Satz", work: "picture", pictures: 10, effort: "S", idea: "P-01" }],
   },
   {
+    href: "/zum-ausdrucken/",
+    note: "35 kleine Gemini-Bilder für die Karten (P-02, P-04, P-13, P-14, P-15): die Fuchs- und die Bärenfamilie im Alltag wie beim Mutmach-Poster, und für Streit, Trösten und Abwechseln das Fuchskind mit dem kleinen Bären – in der Bilderwarteschlange (ausdrucken-…), vier auf einem Bogen Lite. Alles andere nimmt die schon gemalten Bilder aus „Mutmach-Sätze“, „Gefühle“ und „Kita-Start“; die Ausmal-Gesichter und der kleine Bär zum Ausmalen sind MascotHead in SVG.",
+    tasks: [
+      { label: "Fuchs- und Bärenfamilie, je ein Moment zu einem Satz oder Schritt", work: "picture", pictures: 35, effort: "M", idea: "P-02" },
+      { label: "Ausmal-Gesichter und der kleine Bär (MascotHead, nur Linien)", work: "drawing", effort: "S", idea: "P-17", state: "done" },
+    ],
+  },
+  {
     href: "/tiere/",
     note: "Emoji; der Fuchs mit seinem Bau ist schon dabei.",
     tasks: [{ label: "Fuchs und Fuchsbau", work: "drawing", effort: "S", state: "done" }],
