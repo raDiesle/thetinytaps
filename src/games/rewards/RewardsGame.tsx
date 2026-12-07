@@ -20,7 +20,18 @@ import { loadLinkedDays } from "./linked";
 import { BackArrowIcon, PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
-import { type MakeStep, makeSteps, nextStepIn, type Output, OutputStep, type PrintStep, StepRow, stepAfter, type WizardStep } from "./PrintSteps";
+import {
+  type MakeStep,
+  makeSteps,
+  nextStepIn,
+  type Output,
+  OutputStep,
+  type PrintStep,
+  StepRow,
+  stepAfter,
+  type WherePick,
+  type WizardStep,
+} from "./PrintSteps";
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
@@ -337,7 +348,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
-  const print = (step: PrintStep | "where", onAnswered?: () => void) =>
+  const print = (step: PrintStep | "where", onAnswered?: () => void, where?: WherePick) =>
     type === "board"
       ? board && (
           <PrintPanel
@@ -345,6 +356,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             options={boards.print}
             companions={companions}
             step={step}
+            where={where}
             onAnswered={onAnswered}
             onChange={(patch) => updateBoards({ print: { ...boards.print, ...patch } })}
           />
@@ -356,6 +368,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             options={plans.print}
             companions={companions}
             step={step}
+            where={where}
             onAnswered={onAnswered}
             onChange={(patch) => updatePlans({ print: { ...plans.print, ...patch } })}
             onPlan={changePlan}
@@ -384,7 +397,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       onStartOver={(own) => setLog(startOver(log, own, boardDay))}
     />
   ) : shownStep === "output" ? (
-    <OutputStep key={String(printFirst)} printing={printFirst} onOutput={output} where={print("where", () => output("print"))} />
+    <OutputStep key={String(printFirst)} printing={printFirst} onOutput={output} where={(pick) => print("where", () => output("print"), pick)} />
   ) : shownStep && !isStage(shownStep) ? (
     // Every question goes on to the step after it (the one the chart has, `nextStepIn`); the print is the last.
     print(shownStep, shownStep === "print" ? undefined : () => goStep(stepAfter(shownStep)))

@@ -219,7 +219,10 @@ a mouse over either lifts both alike – card and „Weiter“ raised on a deepe
 nudged on (`.rw-option-on`, only under `hover: hover`) –, so a click anywhere on them plainly takes the next step. Both ask `screenTap` (`src/lib/tapGuard.ts`), so the second click of a
 double click that already went on never also takes the next step's answer under the pointer – never a picked card
 without its arrow again, never a magnifier or a window for the preview, and never a first tap on an answer that leaves
-the step by itself. On a phone on its side all five kinds stand in one row. In the editor a tap on a step done
+the step by itself – **on every question of the wizard alike**, the print's too (user request, 7 December 2026: „bei
+‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles
+Verhalten“: „Drucken oder am Bildschirm?“ with the tile's answers, and „Fest oder austauschbar?“ went on at the first
+tap): every `OptionCard` gets `onNext`, and a panel's answer only picks, never calls `onAnswered` (`rewards.test.ts`). On a phone on its side all five kinds stand in one row. In the editor a tap on a step done
 („Art“, „Ansicht“) leads back to its question; an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's address with none made) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
@@ -241,8 +244,7 @@ glows softly**, a warm halo that swells once at each change and settles (`change
 on a layer of its own; user request, 7 December 2026: „nicht so sichtbar … jedes Mal, wenn etwas geändert wurde, einen
 Glow, nicht zu stark“) – never a pulse that goes on, nor a glow before anything was changed; same request: „‚Bearbeiten‘ braucht einen
 Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“; named „Weiter zu Stil“ since 7 December 2026, user request: a way on
-names the step it leads to, never a bare „Fertig“, `rewards.test.ts`), and a choice of „Drucken oder am Bildschirm?“ or „Fest oder
-austauschbar?“ going on by itself; the print, the last step, has none. Never put a „Weiter“ or → beside the stepper
+names the step it leads to, never a bare „Fertig“, `rewards.test.ts`); the print, the last step, has none. Never put a „Weiter“ or → beside the stepper
 again, nor a row of its own for a way on or back. The wizard's one way out
 is „Abbrechen“, the note where the fold stands in daily use (`.rw-wizard-cancel`, user request, 6 December 2026:
 „Tafeln & Optionen“ there became „Abbrechen“): it leaves the wizard with nothing made, back to the chart in use, and
@@ -494,8 +496,9 @@ after a tap on „Drucken“, 6 December): it says that grown-ups pick where the
 service, has no drawing of its own, and shows at once „Wo möchten Sie die Tafel drucken?“ with **„Als Fotoposter“
 first, „Empfohlen“** – its first line what a photo service offers beyond a printer at home: acrylic, a big format,
 photo quality (`POSTER_PROS`) – drawn as a photo service ordered from the phone (`PhotoServicePic`), and „Zu Hause auf
-Papier“ as a printer (`PrinterPic`) (`WhereRow`, rendered by the panels as their step `"where"`); a tap on either goes
-on, and the poster is the default where nothing was answered (`medium ?? "poster"`) –, **way** – „Fest oder austauschbar?“, „Alles fest auf
+Papier“ as a printer (`PrinterPic`) (`WhereRow`, rendered by the panels as their step `"where"`); a tap on either picks
+it and „Weiter“ on its foot goes on – the tile's two answers and „Am Bildschirm“ are one choice, picking one unpicks
+the other (`OutputStep`'s `picked`, `WherePick`) –, and the poster is the default where nothing was answered (`medium ?? "poster"`) –, **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown has no way step, `printsCards` never), **medium** –
 „Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
 where it applies (`FinishStep`: on a fixed sheet acrylic or not, each with what speaks for and against it and a link to
@@ -504,8 +507,7 @@ stickers or pen) and **print**, the only step with the preview: the poster's pan
 group with its own options (orientation, ink, the note) and „Drucken“. Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
 and its name highlighted. On top of every step the stepper alone (`StepRow`, above), never sticky. A tap on a choice
-of „output“ or „way“ goes on to the next question by itself; later steps keep their choices and go on with the arrow
-on the picked card. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
+picks it, and every step goes on with the arrow on the picked card, as the wizard's first questions do. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
 sideways row and the switch a line of its own.
 
 **Pfeil, Karte wandert, Aufkleber oder Stift** (`NOW_WAYS`, `Plan.nowField`, `PlanPrintOptions.tick`) is chosen in the
