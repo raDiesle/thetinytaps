@@ -619,6 +619,20 @@ export function ChartEditor({
   const [proofShown, setProof] = useState(false);
   useEffect(() => setProof(false), [stage]);
   const proof = stage === "style" || proofShown;
+  // How often the chart was changed on this step: „Weiter“ glows softly once it was, and swells again at each change, so
+  // it is plain where to go on (user request, 7 December 2026: „der Weiter-Knopf ist nicht so sichtbar … jedes Mal, wenn
+  // etwas geändert wurde, bekommt der Button einen Glow, nicht zu stark“).
+  const [changes, setChanges] = useState(0);
+  const seen = useRef({ draft, stage });
+  useEffect(() => {
+    if (seen.current.stage !== stage) {
+      seen.current = { draft, stage };
+      setChanges(0);
+    } else if (seen.current.draft !== draft) {
+      seen.current.draft = draft;
+      setChanges((n) => n + 1);
+    }
+  }, [draft, stage]);
   const bar = useRef<HTMLDivElement>(null);
   const showProof = () => {
     setProof(true);
@@ -948,8 +962,9 @@ export function ChartEditor({
       */}
       <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
         <div ref={bar} className="rw-edit-bar">
-          <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : stage === "style" ? onEdit?.() : setProof(false))} />
-          {onNext && <NextButton label={t(stage === "edit" ? TO_STYLE : NEXT)} hint={nextHint} disabled={nextDisabled} onClick={onNext} />}
+          {/* „Stil“ is always the print view, so it has no „Modus“ to choose (user request, 7 December 2026). */}
+          {stage === "edit" && <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />}
+          {onNext && <NextButton label={t(stage === "edit" ? TO_STYLE : NEXT)} hint={nextHint} disabled={nextDisabled} changes={changes} onClick={onNext} />}
         </div>
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
@@ -1297,10 +1312,37 @@ const TO_STYLE: EnglishFirst = {
  * after the content (since 7 December 2026 „Weiter zu Stil“, naming where it leads), „Weiter“ after the style – yellow with its arrow, so the way on is never missed, and on the
  * sheet's own row, so it takes no room of its own.
  */
-function NextButton({ label, hint, disabled, onClick }: { label: string; hint?: string; disabled?: boolean; onClick: () => void }) {
+function NextButton({
+  label,
+  hint,
+  disabled,
+  changes,
+  onClick,
+}: {
+  label: string;
+  hint?: string;
+  disabled?: boolean;
+  /** How often the chart was changed on this step: from the first change on it glows, and swells at each. */
+  changes: number;
+  onClick: () => void;
+}) {
   const said = hint ? `${label} – ${hint}` : label;
+  const glow = useRef<HTMLSpanElement>(null);
+  // Each change swells the glow once and lets it settle – an opacity on a layer of its own, never a pulse that goes on.
+  useEffect(() => {
+    if (!changes || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    glow.current?.animate?.([{ opacity: 1 }, { opacity: 0.8 }], { duration: 900, easing: "ease-out" });
+  }, [changes]);
   return (
-    <button type="button" className="rw-edit-next" title={said} aria-label={said} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      className={`rw-edit-next${changes && !disabled ? " rw-edit-next-lit" : ""}`}
+      title={said}
+      aria-label={said}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <span ref={glow} className="rw-edit-next-glow" aria-hidden />
       {label}{" "}
       <span className="rw-edit-next-arrow" aria-hidden>
         →

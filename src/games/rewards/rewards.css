@@ -1685,7 +1685,7 @@
 
 .rw-edit-bar {
   display: flex;
-  /* where „Modus:“, its tabs and „Weiter“ don't fit in one row (a phone held upright), „Weiter“ goes up a row: the tabs stay on the folder */
+  /* where „Modus:“, its tabs and „Weiter zu Stil“ don't fit in one row (a phone held upright), the button goes up a row: the tabs stay on the folder; „Stil“ has no tabs, only „Weiter“ */
   flex-wrap: wrap-reverse;
   align-items: flex-end;
   justify-content: flex-start;
@@ -1695,6 +1695,7 @@
 /* „Weiter zu Stil“ and „Weiter“ beside „Modus“ and its tabs (`NextButton`): yellow, raised, with its arrow in a round – the way on
    from the editor's two steps, on the sheet's own row so it takes no room of its own. */
 .rw-edit-next {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-self: center;
@@ -1712,6 +1713,27 @@
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/*
+ * Its glow once the chart was changed on this step (user request, 7 December 2026: „jedes Mal, wenn etwas geändert
+ * wurde, bekommt der Button einen Glow, nicht zu stark“): a warm halo round it on a layer of its own, lit softly and
+ * swelling once at each change (`NextButton` animates its opacity), never a pulse that goes on.
+ */
+.rw-edit-next-glow {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--sunshine) 75%, #f59e0b),
+    0 0 16px 6px color-mix(in srgb, #f59e0b 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  pointer-events: none;
+}
+
+.rw-edit-next-lit .rw-edit-next-glow {
+  opacity: 0.8;
 }
 
 .rw-edit-next:hover:not(:disabled) {

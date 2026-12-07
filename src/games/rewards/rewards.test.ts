@@ -1213,7 +1213,13 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(css).not.toMatch(/\.rw-step-row \{[^}]*flex-wrap: wrap/);
     // „Fertig“ after the content, „Weiter“ after the style, on the sheet's row beside „Modus“ and its tabs.
     const editor = readFileSync("src/games/rewards/ChartEditor.tsx", "utf8");
-    expect(editor).toMatch(/<ViewTabs [^\n]*\/>\s*\{onNext && <NextButton label=\{t\(stage === "edit" \? TO_STYLE : NEXT\)\}/);
+    expect(editor).toMatch(/<ViewTabs [^\n]*\/>\}\s*\{onNext && <NextButton label=\{t\(stage === "edit" \? TO_STYLE : NEXT\)\}/);
+    // User request, 7 December 2026: „Weiter“ glows softly once the chart was changed on the step, swelling at each change –
+    // an opacity on a layer of its own, never a pulse that goes on.
+    expect(editor).toContain("changes={changes}");
+    expect(editor).toContain('className="rw-edit-next-glow"');
+    expect(css).toMatch(/\.rw-edit-next-lit \.rw-edit-next-glow \{\s*opacity:/);
+    expect(css).not.toMatch(/\.rw-edit-next[^{]*\{[^}]*animation:[^}]*infinite/);
     // User request, 7 December 2026: the way on from „Bearbeiten“ names its step, never a bare „Fertig“.
     expect(editor).toMatch(/const TO_STYLE: EnglishFirst = \{\s*en: "On to Style",\s*de: "Weiter zu Stil",/);
     expect(editor).not.toContain('de: "Fertig"');
@@ -1453,7 +1459,8 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
   // to the folder – one tab to the other view alone did not say which view was on.
   test("„Modus:“ and two tabs docked on the sheet, the view on joined to it", () => {
     const editor = read("ChartEditor.tsx");
-    expect(editor).toContain("<ViewTabs proof={proof}");
+    // Only on „Bearbeiten“: „Stil“ is always the print view and has no „Modus“ to choose (user request, 7 December 2026).
+    expect(editor).toContain('{stage === "edit" && <ViewTabs proof={proof}');
     expect(editor).not.toMatch(/\{proof && \(?\s*<ViewTabs/);
     for (const gone of ["ProofSwitch", "rw-proof-switch"]) {
       expect(editor).not.toContain(gone);
