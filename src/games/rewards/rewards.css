@@ -761,19 +761,6 @@
   height: auto;
 }
 
-.rw-option-pic > .rw-door-scale {
-  flex: none;
-  width: 100%;
-  max-width: 220px;
-}
-
-.rw-option-pic > .rw-door-scale svg {
-  width: auto;
-  max-width: 100%;
-  max-height: 170px;
-  margin-inline: auto;
-}
-
 .rw-option-note {
   opacity: 0.85;
 }
@@ -811,6 +798,65 @@
 
 .rw-option-con {
   color: #9c3c27;
+}
+
+/*
+ * „Drucken“ as a tile holding its two answers, where to print (user request, 7 December 2026: „‚Wo möchten Sie drucken‘
+ * soll innerhalb der Kachel von ‚Drucken‘ sein“): the tile looks like the cards beside it but is no button to pick – its
+ * answers inside are –, twice as wide as „Am Bildschirm“ so they stand side by side, one under the other where narrow.
+ */
+.rw-output-row > .rw-options-cards {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.rw-output-row > .rw-options-cards > .rw-print-tile {
+  flex: 2 1 440px;
+}
+
+.rw-output-row > .rw-options-cards > .rw-option-cell {
+  flex: 1 1 220px;
+}
+
+.rw-print-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 16px;
+  background: var(--paper, #fff);
+  background-image: var(--paper-grain);
+  text-align: start;
+}
+
+/* Opened by the page's world „Drucken“: the way taken, its edge as a picked card's. */
+.rw-print-tile.on {
+  border: 3px solid var(--ink);
+}
+
+.rw-print-tile-title {
+  align-self: start;
+}
+
+/* The question inside the tile, smaller than the step's own; its answers a little whiter than the tile's paper. */
+.rw-where-row {
+  margin-top: 4px;
+}
+
+.rw-where-row > legend {
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+}
+
+.rw-where-row > .rw-options-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 18px 12px;
+}
+
+.rw-where-row .rw-option:not([aria-pressed="true"]) {
+  background-color: #fff;
 }
 
 /*

@@ -1375,15 +1375,28 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<TabDelete"));
   });
 
-  // User request, 6 December 2026: „beim Schritt „Drucken oder am Bildschirm“ wird direkt bei Drucken gefragt, ob man zu
-  // Hause drucken will oder mit einem Fotoservice“.
-  test("„Drucken“ asks right there whether the sheet is printed at home or at a photo service", () => {
+  // User requests, 6 December 2026: „beim Schritt „Drucken oder am Bildschirm“ wird direkt bei Drucken gefragt, ob man zu
+  // Hause drucken will oder mit einem Fotoservice“, and 7 December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der
+  // Kachel von ‚Drucken‘ sein … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“, the poster recommended first.
+  test("„Drucken“ is a tile holding its answers, at a photo service (recommended) or at home", () => {
     const steps = read("PrintSteps.tsx");
     const output = steps.slice(steps.indexOf("export function OutputStep"), steps.indexOf("export function", steps.indexOf("export function OutputStep") + 10));
-    expect(output).toContain("where ? setPrinting(true)");
-    expect(output).toContain("{printing && <div ref={whereRef}>{where}</div>}");
+    // Shown at once, inside the tile: never behind a tap on „Drucken“, never under both cards.
+    expect(output).toMatch(/<div className=\{`rw-print-tile[^\n]*\n(.*\n){1,10}\s+\{where\}\n\s+<\/div>/);
+    expect(output).not.toContain("setPrinting");
     const where = steps.slice(steps.indexOf("export function WhereRow"), steps.indexOf("export function MediumStep"));
-    for (const text of ["Zu Hause auf Papier", "Als Fotoposter, beim Fotoservice Ihrer Wahl", "<DoorScale"]) expect(where).toContain(text);
+    const poster = where.indexOf("Als Fotoposter, beim Fotoservice Ihrer Wahl");
+    const home = where.indexOf("Zu Hause auf Papier");
+    expect(poster).toBeGreaterThan(0);
+    expect(poster).toBeLessThan(home);
+    expect(where.slice(0, poster)).toContain("recommended");
+    // A printer at home, a photo service ordered from the phone: what each is, not its size beside a door.
+    expect(where).toContain("<PrinterPic />");
+    expect(where).toContain("<PhotoServicePic />");
+    expect(where).not.toContain("<DoorScale");
+    expect(steps).toContain('de: "✓ Mehr Möglichkeiten als zu Hause: im Acrylrahmen, im großen Format, in Fotoqualität"');
+    // The poster is the default where nothing was answered.
+    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(read(panel)).toMatch(/medium \?\? "poster"/);
     // The later step asks only for the cards, and only where they are cut out.
     const medium = steps.slice(steps.indexOf("export function MediumStep"));
     expect(medium.slice(0, medium.indexOf("\n}\n"))).not.toContain("<DoorScale");
@@ -1410,7 +1423,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
       expect(rows.length).toBeGreaterThan(0);
       for (const row of rows) {
         const body = row.slice(0, row.indexOf("</OptionRow>"));
-        expect(body, `${file}: ${body.slice(0, 160)}`).toMatch(/\n\s+recommended(=\{[^}]+\})?\n/);
+        expect(body, `${file}: ${body.slice(0, 160)}`).toMatch(/\srecommended(=\{[^}]+\})?\s/);
       }
     }
     const wizard = read("Wizard.tsx");

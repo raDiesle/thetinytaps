@@ -9,8 +9,8 @@ import { usePhotoUrls } from "./ChildPhoto";
 import { MIN_CARD_MM, MIN_STAR_MM, photoFormat, photoLayout } from "./photo";
 import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint } from "./PhotoPrint";
-import { type PosterFormat, type PosterOptions, posterFormat, posterFormatsFor, posterSize } from "./poster";
-import { type PosterCompanion, PosterPrint, useSizeName } from "./PosterPrint";
+import { posterFormatsFor } from "./poster";
+import { type PosterCompanion, PosterPrint } from "./PosterPrint";
 import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, WhereRow } from "./PrintSteps";
 import type { PrintOptions, PrintWay } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
@@ -87,18 +87,6 @@ const BOARD_CARDS_ON: EnglishFirst = {
   ru: "Где печатать звёзды и карточки?",
 };
 
-/** An A4 page in centimetres as it lies or stands, for the size beside a door. */
-export const a4Cm = (orientation: "landscape" | "portrait") =>
-  orientation === "landscape" ? { width: A4.long / 10, height: A4.short / 10 } : { width: A4.short / 10, height: A4.long / 10 };
-
-/** The poster chosen, in centimetres with its name as shops write it: what the wizard hangs beside the door. */
-export function usePosterCm(formats: PosterFormat[], options: PosterOptions, orientation: "landscape" | "portrait") {
-  const sizeName = useSizeName();
-  const format = posterFormat(formats, options.poster);
-  const real = posterSize(format, options.turn ?? orientation);
-  return { width: real.width / 10, height: real.height / 10, name: sizeName(format) };
-}
-
 /**
  * Printing a board, as the steps after „Drucken oder am Bildschirm?“ (user requests, 3 and 5 December 2026): „way“ –
  * the stars and cards fixed on the sheet or to cut out and swap; „medium“ – where it is printed: at home on A4 or as a
@@ -129,7 +117,7 @@ export function PrintPanel({
   const taskLabel = useTaskLabel();
   const rewardLabel = useRewardLabel();
   const way = boardWay(chosen);
-  const medium = chosen.medium ?? "a4";
+  const medium = chosen.medium ?? "poster";
   const cardsOn = chosen.cardsOn ?? "a4";
   // Fixed: nothing to cut out, whatever was ticked on the other way.
   const options = way === "fixed" ? { ...chosen, stickers: false, cards: false } : chosen;
@@ -143,7 +131,6 @@ export function PrintPanel({
   const mark = MARK_BY_ID.get(board.mark) ?? MARKS[0];
   const stars = photoLayout(photoFormat(options.photo), MIN_STAR_MM);
   const formats = posterFormatsFor({ kind: "board", view: board.kind, parts: 1, cards: 0 });
-  const posterCm = usePosterCm(formats, options.poster ?? {}, orientation);
   const photos = usePhotoUrls(board.tasks.flatMap((task) => (task.photo ? [task.photo] : [])));
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
@@ -168,8 +155,6 @@ export function PrintPanel({
           onChange({ medium: next });
           onAnswered?.();
         }}
-        page={a4Cm(orientation)}
-        poster={posterCm}
       />
     );
   if (step === "medium")

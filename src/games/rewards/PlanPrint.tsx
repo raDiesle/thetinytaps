@@ -11,7 +11,7 @@ import { PhotoPrint } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint } from "./PosterPrint";
-import { A4, a4Cm, CutCardPages, InkChoice, PRINT_WORDS, Preview, usePosterCm } from "./PrintPanel";
+import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
 import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, WhereRow } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
@@ -198,7 +198,7 @@ export function PlanPrint({
   // The cards' own photos (T-13), read from this device for the photo prints' canvas.
   const photos = usePhotoUrls(distinctSteps(shown).flatMap((step) => (step.photo ? [step.photo] : [])));
   const way = planWay(shown, options);
-  const medium = options.medium ?? "a4";
+  const medium = options.medium ?? "poster";
   const cardsOn = options.cardsOn ?? "a4";
   // Fixed: the plan printed with every card on its sheet, whatever it shows on screen.
   const plan = way === "fixed" ? fixedPlan(shown) : shown;
@@ -210,7 +210,6 @@ export function PlanPrint({
   const pages = <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} />;
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) });
-  const posterCm = usePosterCm(formats, options.poster ?? {}, orientation);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
   if (step === "way")
@@ -233,8 +232,6 @@ export function PlanPrint({
           onChange({ medium: next });
           onAnswered?.();
         }}
-        page={a4Cm(orientation)}
-        poster={posterCm}
       />
     );
   if (step === "medium")

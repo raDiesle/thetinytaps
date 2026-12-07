@@ -1,8 +1,7 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
-import { DoorScale, useBesideDoor } from "./DoorScale";
 import { DESIGN, PRINT } from "./pageParts";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, type TickWay } from "./settings";
 import { AcrylicLink, MarkerLink, StickerLink } from "./shopLinks";
@@ -213,6 +212,40 @@ function PrinterPic() {
   );
 }
 
+/**
+ * A photo service ordered from the phone: the chart on a phone's screen with the order button under it, and an arrow
+ * to the big poster that comes – what „Als Fotoposter“ stands for, without any shop's sign.
+ */
+function PhotoServicePic() {
+  return (
+    <svg viewBox="0 0 120 80">
+      <rect x="8" y="10" width="34" height="62" rx="5" fill="#3d3045" />
+      <rect x="11" y="16" width="28" height="44" rx="1.5" fill={PAPER} />
+      {[0, 1].map((row) =>
+        [0, 1].map((col) => (
+          <rect key={`${row}${col}`} x={14 + col * 12} y={20 + row * 12} width="9" height="9" rx="1" fill={CARD} stroke={INK} strokeWidth="0.6" />
+        )),
+      )}
+      <rect x="14" y="46" width="22" height="9" rx="4.5" fill={MAIN} stroke={INK} strokeWidth="0.8" />
+      <path d="M19 49 h2 l1.5 4 h6 l1.5 -3 h-8" fill="none" stroke={INK} strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="23" cy="54.5" r="0.9" fill={INK} />
+      <circle cx="28" cy="54.5" r="0.9" fill={INK} />
+      <path d="M46 40 q8 -10 16 -4" fill="none" stroke={INK} strokeWidth="1.5" strokeDasharray="3 2.5" strokeLinecap="round" />
+      <path d="M60 31 l4 5.5 l-6.5 1.5" fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="rotate(3 90 40)">
+        <rect x="68" y="8" width="46" height="64" rx="1.5" fill="#fff" stroke={INK} strokeWidth="1.5" />
+        <rect x="72" y="12" width="38" height="56" fill={PAPER} stroke={INK} strokeWidth="0.6" />
+        {[0, 1, 2].map((row) =>
+          [0, 1].map((col) => (
+            <rect key={`${row}${col}`} x={78 + col * 14} y={16 + row * 14} width="12" height="12" rx="1.5" fill={CARD} stroke={INK} strokeWidth="0.8" />
+          )),
+        )}
+        <path d="M91 57 l1.5 3 l3.3 .5 l-2.4 2.3 l.6 3.3 l-3 -1.6 l-3 1.6 l.6 -3.3 l-2.4 -2.3 l3.3 -.5 z" fill={MAIN} stroke={INK} strokeWidth="0.5" />
+      </g>
+    </svg>
+  );
+}
+
 /** A tablet with the chart's cards on it and a finger tapping one. */
 function ScreenPic() {
   return (
@@ -229,44 +262,48 @@ function ScreenPic() {
 
 /**
  * Step 2: printed or used on the screen (user request, 5 December 2026: „der zweite Schritt fragt, ob man es drucken
- * will oder digital verwenden“). „Am Bildschirm“ goes on at once to the chart in use; „Drucken“ asks right there, under
- * it, whether the sheet is printed at home or at a photo service (`where`, the panels' `WhereRow`; user request, 6
- * December 2026: „direkt bei Drucken gefragt“), and that answer goes on to the print's steps. The card for paper says
- * from the start that the grown-up picks where it is printed: no service is set by the page. Opened by the page's
- * world „Drucken“ (`printing`), „Drucken“ is picked already and its question where to print stands there at once.
+ * will oder digital verwenden“). „Am Bildschirm“ goes on at once to the chart in use. „Drucken“ is no card of its own to
+ * pick but a tile holding its two answers, where the sheet is printed – as a photo poster at a photo service, or at home
+ * on paper (`where`, the panels' `WhereRow`) –, shown at once so one tap picks one and goes on to the print's steps
+ * (user request, 7 December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der Kachel von ‚Drucken‘ sein, weil es ja
+ * eine Teilauswahl dessen ist … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“; before, a tap on „Drucken“
+ * brought the question under both cards). The tile needs no drawing of its own: its answers have theirs. It says from
+ * the start that the grown-up picks where it is printed: no service is set by the page. Opened by the page's world
+ * „Drucken“ (`printing`), the tile is marked as the way taken.
  */
-export function OutputStep({ onOutput, where, printing: printFirst = false }: { onOutput: (output: Output) => void; where?: ReactNode; printing?: boolean }) {
+export function OutputStep({ onOutput, where, printing = false }: { onOutput: (output: Output) => void; where?: ReactNode; printing?: boolean }) {
   const t = useT();
-  const [printing, setPrinting] = useState(printFirst && !!where);
-  // The question comes below the two cards, often under the screen's edge: brought into sight as a tap brings it.
-  // Opened with it already there (the world „Drucken“), the page stays at its top, the stepper in sight.
-  const whereRef = useRef<HTMLDivElement>(null);
-  const shownAtStart = useRef(printing);
-  useEffect(() => {
-    if (printing && !shownAtStart.current) whereRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [printing]);
+  const printTitle = t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" });
+  const printPros = [
+    t({
+      en: "✓ It hangs where your child sees it all day",
+      de: "✓ Hängt da, wo Ihr Kind es den ganzen Tag sieht",
+      zh: "✓ 挂在孩子整天都能看到的地方",
+      hi: "✓ वहाँ टँगता है जहाँ बच्चा उसे दिन भर देखता है",
+      es: "✓ Cuelga donde su peque lo ve todo el día",
+      ar: "✓ يُعلّق حيث يراه طفلكم طوال اليوم",
+      ru: "✓ Висит там, где ребёнок видит его весь день",
+    }),
+    t(YOUR_CHOICE),
+  ];
   return (
     <section className="rw-step-body">
-      <OptionRow question={t(STEP_NAMES.output)}>
-        <OptionCard
-          selected={printing}
-          recommended
-          onClick={() => (where ? setPrinting(true) : onOutput("print"))}
-          picture={<PrinterPic />}
-          title={t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" })}
-          pros={[
-            t({
-              en: "✓ It hangs where your child sees it all day",
-              de: "✓ Hängt da, wo Ihr Kind es den ganzen Tag sieht",
-              zh: "✓ 挂在孩子整天都能看到的地方",
-              hi: "✓ वहाँ टँगता है जहाँ बच्चा उसे दिन भर देखता है",
-              es: "✓ Cuelga donde su peque lo ve todo el día",
-              ar: "✓ يُعلّق حيث يراه طفلكم طوال اليوم",
-              ru: "✓ Висит там, где ребёнок видит его весь день",
-            }),
-            t(YOUR_CHOICE),
-          ]}
-        />
+      <OptionRow question={t(STEP_NAMES.output)} className={where ? "rw-output-row" : undefined}>
+        {where ? (
+          <div className={`rw-print-tile${printing ? " on" : ""}`}>
+            <span className="rw-option-title rw-print-tile-title">{printTitle}</span>
+            <span className="rw-option-points">
+              {printPros.map((p) => (
+                <span key={p} className="rw-option-pro">
+                  {p}
+                </span>
+              ))}
+            </span>
+            {where}
+          </div>
+        ) : (
+          <OptionCard selected={false} recommended onClick={() => onOutput("print")} picture={<PrinterPic />} title={printTitle} pros={printPros} />
+        )}
         <OptionCard
           selected={false}
           onClick={() => onOutput("screen")}
@@ -313,7 +350,6 @@ export function OutputStep({ onOutput, where, printing: printFirst = false }: { 
           ]}
         />
       </OptionRow>
-      {printing && <div ref={whereRef}>{where}</div>}
     </section>
   );
 }
@@ -454,9 +490,9 @@ const TAP_AGAIN: EnglishFirst = {
  * themselves (the wizard's „Was möchten Sie erstellen?“ and „Welche Ansicht?“, user request, 6 December 2026: „ist
  * selbsterklärend“).
  */
-export function OptionRow({ question, bare, children }: { question: string; bare?: boolean; children: ReactNode }) {
+export function OptionRow({ question, bare, className, children }: { question: string; bare?: boolean; className?: string; children: ReactNode }) {
   return (
-    <fieldset className="rw-options-row" aria-label={bare ? question : undefined}>
+    <fieldset className={`rw-options-row${className ? ` ${className}` : ""}`} aria-label={bare ? question : undefined}>
       {!bare && <legend>{question}</legend>}
       <div className="rw-options-cards">{children}</div>
     </fieldset>
@@ -700,15 +736,16 @@ const A4_CONS: Point[] = [
     ru: "– На стене смотрится маленьким",
   },
 ];
+/** The poster's pros: first what it offers beyond a printer at home (user request, 7 December 2026). */
 const POSTER_PROS: Point[] = [
   {
-    en: "✓ Big, seen from across the room",
-    de: "✓ Groß, von weitem zu sehen",
-    zh: "✓ 很大，远远就能看见",
-    hi: "✓ बड़ा, दूर से दिखता है",
-    es: "✓ Grande, se ve desde lejos",
-    ar: "✓ كبير يُرى من بعيد",
-    ru: "✓ Большой, видно издалека",
+    en: "✓ More ways to use the chart than at home: in an acrylic frame, in a big format, in photo quality",
+    de: "✓ Mehr Möglichkeiten als zu Hause: im Acrylrahmen, im großen Format, in Fotoqualität",
+    zh: "✓ 比在家打印选择更多：装进亚克力相框、做成大尺寸、照片画质",
+    hi: "✓ घर से ज़्यादा विकल्प: ऐक्रेलिक फ़्रेम में, बड़े आकार में, फ़ोटो जैसी क्वालिटी में",
+    es: "✓ Más posibilidades que en casa: en marco de metacrilato, en gran formato, con calidad fotográfica",
+    ar: "✓ إمكانات أكثر من البيت: في إطار أكريليك، بحجم كبير، بجودة الصور",
+    ru: "✓ Больше возможностей, чем дома: в акриловой рамке, большого формата, в фотокачестве",
   },
   {
     en: "✓ Firm and wipeable, no laminating",
@@ -766,17 +803,6 @@ const PHOTO_CARDS_CONS: Point[] = [
     ru: "– Несколько дней до готовности",
   },
 ];
-
-/** An A4 page's name and size, in every language (no Latin letters in Chinese, Hindi and Arabic). */
-const A4_SIZE: EnglishFirst = {
-  en: "A4 (21 × 29.7 cm)",
-  de: "A4 (21 × 29,7 cm)",
-  zh: "21 × 29.7 厘米",
-  hi: "21 × 29.7 सेमी",
-  es: "A4 (21 × 29,7 cm)",
-  ar: "21 × 29.7 سم",
-  ru: "А4 (21 × 29,7 см)",
-};
 
 /** The way step's own choice of what shows the card that is up or done, on a plan of the day without a Zähler. */
 export interface NowWayPick {
@@ -1244,31 +1270,27 @@ export function FinishStep({ way, acrylic, nowWay, onNext }: { way: PrintWay; ac
 }
 
 /**
- * Where the sheet is printed, asked right under „Drucken“ in the step „Drucken oder am Bildschirm?“ (user requests, 5
- * December 2026: „fragt nur ab, wo man drucken will“, and 6 December 2026: „direkt bei Drucken“): at home on A4, or at
- * a photo service of the grown-up's own choice as a poster, each with its pros and cons and beside a door to show its
- * size (`DoorScale`). A tap on either goes on. Nothing is marked when it comes up: it is a new question. No shop is
- * named: they differ from country to country.
+ * Where the sheet is printed, the two answers inside the tile „Drucken“ of the step „Drucken oder am Bildschirm?“ (user
+ * requests, 5 December 2026: „fragt nur ab, wo man drucken will“, 6 December 2026: „direkt bei Drucken“, and 7 December
+ * 2026: „innerhalb der Kachel von ‚Drucken‘“): as a photo poster at a photo service of the grown-up's own choice, first
+ * and recommended, since it offers more than a printer at home (acrylic, a big format, photo quality – same request),
+ * or at home on A4. Each shows what it is – a photo service ordered from the phone, a printer at home – with its pros
+ * and cons; the size beside a door waits for the poster's own panel. A tap on either goes on. No shop is named: they
+ * differ from country to country.
  */
 export function WhereRow({
   medium,
   onMedium,
-  page,
-  poster,
 }: {
   /** The answer marked, if any. */
   medium?: PrintMedium;
   onMedium: (medium: PrintMedium) => void;
-  /** The A4 page as it lies or stands, in cm. */
-  page: { width: number; height: number };
-  /** The poster size chosen, in cm, with its name. */
-  poster: { width: number; height: number; name: string };
 }) {
   const t = useT();
-  const besideDoor = useBesideDoor();
   const all = (points: Point[]) => points.map((p) => t(p));
   return (
     <OptionRow
+      className="rw-where-row"
       question={t({
         en: "Where would you like to print the chart?",
         de: "Wo möchten Sie die Tafel drucken?",
@@ -1280,26 +1302,10 @@ export function WhereRow({
       })}
     >
       <OptionCard
-        selected={medium === "a4"}
-        recommended
-        onClick={() => onMedium("a4")}
-        picture={<DoorScale width={page.width} height={page.height} label={besideDoor(t(A4_SIZE))} />}
-        title={t({
-          en: "At home, on paper",
-          de: "Zu Hause auf Papier",
-          zh: "在家用纸打印",
-          hi: "घर पर, कागज़ पर",
-          es: "En casa, en papel",
-          ar: "في البيت على الورق",
-          ru: "Дома на бумаге",
-        })}
-        pros={all(A4_PROS)}
-        cons={all(A4_CONS)}
-      />
-      <OptionCard
         selected={medium === "poster"}
+        recommended
         onClick={() => onMedium("poster")}
-        picture={<DoorScale width={poster.width} height={poster.height} label={besideDoor(poster.name)} />}
+        picture={<PhotoServicePic />}
         title={t({
           en: "As a photo poster, at a photo service of your choice",
           de: "Als Fotoposter, beim Fotoservice Ihrer Wahl",
@@ -1311,6 +1317,22 @@ export function WhereRow({
         })}
         pros={all(POSTER_PROS)}
         cons={all(POSTER_CONS)}
+      />
+      <OptionCard
+        selected={medium === "a4"}
+        onClick={() => onMedium("a4")}
+        picture={<PrinterPic />}
+        title={t({
+          en: "At home, on paper",
+          de: "Zu Hause auf Papier",
+          zh: "在家用纸打印",
+          hi: "घर पर, कागज़ पर",
+          es: "En casa, en papel",
+          ar: "في البيت على الورق",
+          ru: "Дома на бумаге",
+        })}
+        pros={all(A4_PROS)}
+        cons={all(A4_CONS)}
       />
     </OptionRow>
   );

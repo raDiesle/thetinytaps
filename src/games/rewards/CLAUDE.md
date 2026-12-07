@@ -477,18 +477,22 @@ its weeks) and a board's Rückblick and Urkunde (`.rw-topbar-tools`; same reques
 Platz sparen“; on a phone held upright they wrap onto a second line rather than hide off the row's end): „Am
 Bildschirm“ (the chart in use, the child taps it – nothing of paper there), „Bearbeiten“ (never „Bearbeiten &
 Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), which is the wizard of „＋ Neu“ on the chart shown, from its first question „Art“ (user request, 7 December 2026), and „Drucken“, the same steps entered
-later: at „Drucken oder am Bildschirm?“ with „Drucken“ already picked and its question where to print shown at once
+later: at „Drucken oder am Bildschirm?“ with the tile „Drucken“ marked as the way taken
 (`printFirst` in `RewardsGame`, `OutputStep printing`; user request, 6 December 2026: „das Drucken startet den Wizard
 einfach später im Prozess und springt direkt hin zu der ersten Frage, die relevant für das Drucken ist“). The switch
 shows „Bearbeiten“ on during the wizard's steps up to „Stil“, „Drucken“ on every step after them. The chart
 is made one question at a time (`makeSteps(cards, cutOut, finish)` in `PrintSteps.tsx`): **edit** („Bearbeiten“, the chart itself
 turned into the editor, above), **style** („Stil“, its looks over the print view), **output** – „Drucken oder am
-Bildschirm?“ (`OutputStep`, two picture cards; „Drucken“ says at once that grown-ups pick where they print and the site
-prescribes no service; „Am Bildschirm“ shows the chart in use) – a tap on „Drucken“ marks it and asks right under it,
-in the same step, where the sheet is printed: at home on A4 or the photo poster at a photo service of one's choice,
-each beside a door to show its size (`WhereRow`, rendered by the panels as their step `"where"`, `DoorScale`; user
-request, 6 December 2026: „direkt bei Drucken gefragt, ob man zu Hause drucken will oder mit einem Fotoservice“), and
-that answer goes on –, **way** – „Fest oder austauschbar?“, „Alles fest auf
+Bildschirm?“ (`OutputStep`; „Am Bildschirm“ a picture card that shows the chart in use) – **„Drucken“ is a tile holding
+its two answers, never a card to pick first** (`.rw-print-tile`, twice as wide as „Am Bildschirm“; user request, 7
+December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der Kachel von ‚Drucken‘ sein, weil es ja eine Teilauswahl
+dessen ist … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“, replacing the question that came under both cards
+after a tap on „Drucken“, 6 December): it says that grown-ups pick where they print and the site prescribes no
+service, has no drawing of its own, and shows at once „Wo möchten Sie die Tafel drucken?“ with **„Als Fotoposter“
+first, „Empfohlen“** – its first line what a photo service offers beyond a printer at home: acrylic, a big format,
+photo quality (`POSTER_PROS`) – drawn as a photo service ordered from the phone (`PhotoServicePic`), and „Zu Hause auf
+Papier“ as a printer (`PrinterPic`) (`WhereRow`, rendered by the panels as their step `"where"`); a tap on either goes
+on, and the poster is the default where nothing was answered (`medium ?? "poster"`) –, **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown has no way step, `printsCards` never), **medium** –
 „Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
 where it applies (`FinishStep`: on a fixed sheet acrylic or not, each with what speaks for and against it and a link to
@@ -583,8 +587,8 @@ the edge and a calm middle, T-48), each with a `-quer` twin for a landscape post
 `bilder/prompts.ts`, its `after` says what is left).
 The preview dashes the `POSTER_SAFE_MM` margin, warns where a picture prints under `SHARP_DPI` and names the largest
 sharp format (`blurriest`, `largestSharp`), and a door of 2 m shows the poster at true size beside it (`DoorScale`, the
-one everyday thing used as a measure, user request, 3 December 2026: a door, bed and child at once were too much – the
-question under „Drucken“ shows A4 beside the same door). Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
+one everyday thing used as a measure, user request, 3 December 2026: a door, bed and child at once were too much).
+Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
 „ganzes Bild“, an acrylic frame and a whiteboard marker or stickers, a clothes peg for a plan.
 
 ## Rules
@@ -614,8 +618,9 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
 - No fox, bear or Tapsi as decoration on a poster (T-33 asked for them at the edge): mascots stand only where they do
   something (root `CLAUDE.md`).
 - **One everyday thing shows a print's size: a door of 2 m** (`DoorScale`, user request, 3 December 2026): the poster's
-  panel and the question under „Drucken“ (`WhereRow`) show the sheet at true size beside it, with a caption „… neben einer Tür (2 m)“
-  (`useBesideDoor`) – never a room of several things or a child beside it.
+  panel shows the sheet at true size beside it, with a caption „… neben einer Tür (2 m)“ (`useBesideDoor`) – never a
+  room of several things or a child beside it. The question where to print (`WhereRow`) shows what each answer is (a
+  photo service, a printer), not its size (user request, 7 December 2026).
 - A row of choices styled for itself overrides the shared `.choice` as `.choice.rw-…`: its legend floats left
   (`start-screen.css`), and big picture buttons wrapped beside it until a rule of their own set it on a line of its own.
 - html-to-image copies an svg's children without their stylesheet: a collecting board's dotted way (`fill: none` by
@@ -650,8 +655,8 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   nothing of paper (preview, way, medium) shows „Am Bildschirm“. „Bearbeiten“ and „Drucken“ are two ways into the
   same steps, never a second wizard: a new world or shortcut enters `makeSteps` at a step of its own. Nothing on the
   page above the chart takes a row of its own beside the tabs' row (`rewards.test.ts`). Making asks one question at
-  a time – edit, style, print or on screen? (with „Drucken“ asking at once: at home or at a photo service?, user request,
-  6 December 2026 – never a step of its own later), fixed or swappable?, where to print the cards?, acrylic and marking,
+  a time – edit, style, print or on screen? (with „Drucken“ a tile holding its answers: at a photo service or at home?, user
+  requests, 6 and 7 December 2026 – never a step of its own later, nor a question under the cards), fixed or swappable?, where to print the cards?, acrylic and marking,
   print (`makeSteps`) –
   with the stepper of one word a step (user request, 6 December 2026, replacing „never the numbered steps“; no ← or →
   beside it since the same day, the way on in each step), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
@@ -667,7 +672,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“): the answer a new
   chart starts with – the kind of „Mein Tag“ (a Belohnungstafel), the view a new chart of that kind starts in, a view's
   first look –, the same whatever was picked before, and in the print's questions the first card, which is always the
-  default (no acrylic, so „Ohne Rahmen“ stands before „Im Acrylrahmen“; the arrow, A4 at home, Drucken). A new question
+  default (no acrylic, so „Ohne Rahmen“ stands before „Im Acrylrahmen“; the arrow, the photo poster inside „Drucken“). A new question
   marks one too, its default first where nothing else decides it (`rewards.test.ts` fails on a row without). Every such card has a
   big round radio, filled yellow with an ink dot when picked, and the picked card a thick edge on warm paper (user
   request, 6 December 2026: „was aktiv ausgewählt wurde soll deutlicher sein … ein großer Radio-Button, kindgerecht“). The print itself shows
