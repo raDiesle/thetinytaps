@@ -78,7 +78,6 @@ export const amazonSearch = (store: string, query: Query) => `https://www.${stor
 export const QUERIES = {
   stickers: ["reward stickers for kids", "belohnungssticker kinder", "pegatinas premio niños"],
   velcro: ["self adhesive velcro dots", "klettpunkte selbstklebend", "puntos velcro adhesivos"],
-  acrylic: ["acrylic picture frame", "acryl bilderrahmen", "marco metacrilato"],
   marker: ["whiteboard markers", "whiteboard marker", "rotuladores pizarra blanca"],
 } satisfies Record<string, Query>;
 
@@ -122,15 +121,6 @@ const STICKER_WORDS: EnglishFirst = {
   ar: "ملصقات المكافأة موجودة هنا مثلًا.",
   ru: "Наклейки-награды можно найти, например, здесь.",
 };
-const ACRYLIC_WORDS: EnglishFirst = {
-  en: "Acrylic frames can be found here, for example.",
-  de: "Acrylrahmen gibt es zum Beispiel hier.",
-  zh: "亚克力相框可以在这里找到。",
-  hi: "ऐक्रिलिक फ़्रेम यहाँ मिल सकते हैं।",
-  es: "Marcos de metacrilato, por ejemplo aquí.",
-  ar: "إطارات الأكريليك موجودة هنا مثلًا.",
-  ru: "Акриловые рамки можно найти, например, здесь.",
-};
 const MARKER_WORDS: EnglishFirst = {
   en: "Whiteboard markers can be found here, for example.",
   de: "Whiteboard-Stifte gibt es zum Beispiel hier.",
@@ -159,12 +149,6 @@ export function StickerLink() {
       {t(STICKER_WORDS)}
     </ShopLink>
   );
-}
-
-/** „Acrylrahmen gibt es zum Beispiel hier.“ – where a fixed sheet goes behind acrylic. */
-export function AcrylicLink() {
-  const t = useT();
-  return <ShopLink query={QUERIES.acrylic}>{t(ACRYLIC_WORDS)}</ShopLink>;
 }
 
 /** „Whiteboard-Stifte gibt es zum Beispiel hier.“ – where circles are crossed off with a pen. */

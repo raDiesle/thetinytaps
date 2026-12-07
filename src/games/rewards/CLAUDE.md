@@ -512,8 +512,8 @@ einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown 
 „Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
 only on a Jetzt – Dann without a Zähler (`FinishStep`: the arrow, the „Jetzt“ field, stickers or pen) and **print**,
 the only step with the preview: the poster's panel, the cards' photo prints, or the A4 group with its own options
-(orientation, ink, the note) and „Drucken“, and under it the ideas for finishing and using the chart (`PrintTips`, see
-the rules). Choices are cards (`OptionCard`): a small
+(orientation, ink, the note) and „Drucken“, and over it the poster's guide and the ideas for finishing and using the
+chart (`PosterGuide`, `PrintTips`, see the rules). Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
 and its name highlighted. On top of every step the stepper alone (`StepRow`, above), never sticky. A tap on a choice
 picks it, and every step goes on with „Weiter“ beside „Zurück“ (or a second tap on the picked card), as the wizard's
@@ -585,26 +585,32 @@ Bild“ (nothing to cut: no sticker or card pages, no photo print of cards, a pl
 neither stickers nor cards on gets both. A chart's old options pick its way until one is chosen (stickers or cards on:
 cards). What the sheet and the cards go on is step 3 (`PrintOptions.medium`, `cardsOn`).
 
-**Fotoposter** (T-32 to T-40; `poster.ts` the formats and arithmetic, `PosterPrint.tsx` the panel): the very sheet of screen and A4, laid out with its short side at 210 mm (`layoutSize`) in an offscreen
-stage (`.rw-poster-stage`, portalled to `body`) and rasterized by `html-to-image` (imported when needed) into a JPG at
-the format's pixels – 20 × 30, 30 × 40 (default), 40 × 60, a panorama 30 × 90 / 40 × 120 for a day in one or two rows,
-a square 30 × 30 for a Countdown and a collecting board (`posterFormatsFor`). English names them in inches. It redraws
-once the stage has stood still `SETTLE_MS` (the child's photo arrives later from IndexedDB). No decoration of its own lies
-round it any more (user request, 3 December 2026: its „Schmuck“ was the same as the sheet's „Hintergrund“ and moved
-there): the seasonal and all-year borders – vines, pennants, clouds, Easter, birthday, autumn, Advent – are drawn
-grounds of „Stil“ (`drawnGround.tsx`, `drawn: true` in `SHEET_GROUNDS`), so screen, A4 and poster show them alike. On 40 × 60 another chart may
-join it (T-39, `PosterCompanion`, built in `RewardsGame`): the poster stands upright, the plan above, the board below.
-A standard format is turned by „Format: Hoch / Quer“ (`PosterOptions.turn`, T-47; default the sheet's own orientation,
-never on a panorama, a square or with a companion). Its margin, „Rand“ (`PosterOptions.ground`, `posterBackdrop`), is
-„Weiß“, „Sanfte Farben“ (`poster-<theme>`, made 27 November 2026) or „Bilderbuch“ (`poster-<theme>-bild`, pictures round
-the edge and a calm middle, T-48), each with a `-quer` twin for a landscape poster, falling back to the upright one;
-„Bilderbuch“ shows only once a theme's picture-book ground is made (`POSTER_SCENE_QUEUE` in
-`bilder/prompts.ts`, its `after` says what is left).
-The preview dashes the `POSTER_SAFE_MM` margin, warns where a picture prints under `SHARP_DPI` and names the largest
-sharp format (`blurriest`, `largestSharp`), and a door of 2 m shows the poster at true size beside it (`DoorScale`, the
-one everyday thing used as a measure, user request, 3 December 2026: a door, bed and child at once were too much).
-Then „💾 Speichern“ / „📤 Teilen“ and the guide: save, order matte as „ganzes Bild“. How the poster is finished and
-used (a frame or a print on acrylic, stickers or a marker, an arrow or a clothes peg) stands once, in `PrintTips` under
+**Fotoposter** (T-32 to T-40; `poster.ts` the formats and arithmetic, `PosterPrint.tsx` the panel): the very sheet of
+screen and A4, laid out with its short side at 210 mm (`layoutSize`) in an offscreen stage (`.rw-poster-stage`,
+portalled to `body`) and rasterized by `html-to-image` (imported when needed) into a JPG at the format's pixels. **The
+sizes follow the country** (user request, 7 December 2026: „ggf. weichen die Formate bzw. Größenangaben je Land ab“):
+centimetres (20 × 30, 30 × 40 the default, 40 × 60, a panorama 30 × 90 / 40 × 120, a square 30 × 30; `POSTER_FORMATS`)
+or, in the United States and Canada and for English without a country, inches (8 × 10, 11 × 14 the default, 18 × 24,
+12 × 36 / 20 × 60, 12 × 12; `INCH_FORMATS`), by `posterUnit` from the browser's languages; both sets offer the same uses
+(`posterFormatsFor`, `first`, `companion`), and **„Eigene Größe“** lets a grown-up type width and height in that unit
+(`OwnSize`, `customFormat`, `CUSTOM_MM`, its dpi as high as the canvas allows), the longer side across making it „Quer“,
+so what was typed is what comes. **„Format: Quer / Hoch“ starts with „Quer“, first and default** (`PosterOptions.turn`,
+missing means lying; never on a panorama, a square or with a companion). **The poster has no margin and no trim line**
+(same request: „der Plan soll über den Schnittrand gehen … es ist kein klassisches Druckprojekt“): the sheet fills it to
+its edges (the stage has no padding), nothing is dashed on the preview, and it is never drawn bigger than the format
+chosen – never a „Rand“ to choose again (its „Weiß“, „Sanfte Farben“ and „Bilderbuch“ pictures were deleted the same
+day). It redraws once the stage has stood still `SETTLE_MS` (the child's photo arrives later from IndexedDB). The
+seasonal and all-year borders are drawn grounds of „Stil“ (`drawnGround.tsx`, `drawn: true` in `SHEET_GROUNDS`), so
+screen, A4 and poster show them alike. On 40 × 60 (18 × 24″) another chart may join it (T-39, `PosterCompanion`, built
+in `RewardsGame`): the poster stands upright, the plan above, the board below. **The panel's order** (same request): the
+guide and the ideas first (below), then the size choices with the door beside them (`.rw-poster-size`: a door of 2 m
+showing the poster at true size, `DoorScale`, whose tap shows the poster big in a window, `BigPoster`), the warning
+where a picture prints under `SHARP_DPI` with the largest sharp format (`blurriest`, `largestSharp`), and the preview,
+big – as wide as the page and up to 70 % of the screen's height – with „💾 Speichern“ and „📤 Teilen“ hanging on its
+foot (`.rw-poster-buttons`); a tap on the preview opens the same big window. **„Anleitung: vom Bild zum Poster an der
+Wand“ stands at the top of the print step** (`PosterGuide`, before the sizes: one first checks what one's photo service
+prints, then knows what to pick): four steps of a few words – check the service, pick the same size, save or share,
+order matte as „ganzes Bild“ without a border. How the poster is finished and used stands once, in `PrintTips` beside
 it, never again in the guide.
 
 ## Rules
@@ -628,9 +634,9 @@ it, never again in the guide.
 - A sticker on a photo stays small, in a corner: it ties the photo to its card, it never covers what the child knows
   the photo by.
 - What is printed and what is on screen come from the same `BoardSheet`; never give print its own layout. The photo
-  poster too: it rasterizes that sheet on its margin, never a poster layout of its own – a new look for the poster is a
+  poster too: it rasterizes that sheet to its edges, never a poster layout or margin of its own – a new look for the poster is a
   ground of the sheet in „Stil“ (`SHEET_GROUNDS`, so screen and A4 get it too), never a decoration only the poster
-  has (user request, 3 December 2026), and a new size joins `POSTER_FORMATS` (checked in `poster.test.ts`).
+  has (user request, 3 December 2026), and a new size joins `POSTER_FORMATS` and its inch twin `INCH_FORMATS` (checked in `poster.test.ts`).
 - No fox, bear or Tapsi as decoration on a poster (T-33 asked for them at the edge): mascots stand only where they do
   something (root `CLAUDE.md`).
 - **One everyday thing shows a print's size: a door of 2 m** (`DoorScale`, user request, 3 December 2026): the poster's
@@ -692,14 +698,20 @@ it, never again in the guide.
 - **How the chart is finished and used is an idea of the last step, never a choice** (user request, 7 December 2026:
   „‚im Acrylrahmen‘ soll keine Option sein zum Auswählen … ein Vorschlag, welches Produkt gedruckt werden kann im
   Fotoservice – nicht angezeigt, wenn man ‚Zu Hause drucken‘ ausgewählt hat … alles soll auch visuelle Hilfe
-  bekommen“): under the print step `PrintTips` shows tiles, each a small drawing, a title and a few words with its
-  shop link – an acrylic frame bought for the print and the picture ordered printed on acrylic (both only for the
-  photo poster, never for a print at home), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet,
+  bekommen“): `PrintTips` shows tiles, each a small drawing, a title and a few words with its shop link, **at the top
+  of the print step, with the poster's guide** (user request, 7 December 2026: one checks what the photo service
+  supports before picking, so both come before the sizes and the preview), in this order: **stickers first, a tile of
+  their own apart from the crosses**, a whiteboard marker's crosses, the picture ordered printed on acrylic (only for
+  the photo poster), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet,
   beside a photo poster on an A4 page of its own in three sizes, since the poster's cards are as big as its format makes
-  them – `PosterArrowPage`, user request, 7 December 2026: „optional einen Pfeil ausdrucken“), stickers
-  or a whiteboard marker's crosses (on the poster: they come off photo paper and acrylic again; at home: a new sheet
-  when it is full, or laminated), and Velcro dots (only with cards to swap). Nothing there is picked or stored, and a
+  them – `PosterArrowPage`, user request, 7 December 2026: „optional einen Pfeil ausdrucken“), and Velcro dots (only with
+  cards to swap). What must be bought besides the print – stickers and Velcro dots – is marked as a second purchase
+  („🛒 Zweiter Einkauf“ with its link, `.rw-print-tip-buy`, same request). **No acrylic frame to buy separately**
+  (same request: „zu umständlich“): never bring that tile or its link back. Nothing there is picked or stored, and a
   new idea of that kind joins them with its drawing, never as a question of the wizard (`rewards.test.ts`).
+- **The guide and the ideas say only the essentials** (user request, 7 December 2026: „so kurz wie möglich“): a step
+  of the guide is a title and one short line, a tile a title and a sentence or two – never a paragraph, and nothing
+  said twice between them (`rewards.test.ts` counts the words).
 - **Every question of the wizards marks its default answer „Empfohlen“** (`OptionCard recommended`, user request, 6
   December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“): the answer a new
   chart starts with – the kind of „Mein Tag“ (a Belohnungstafel), the view a new chart of that kind starts in, a view's
@@ -1127,7 +1139,7 @@ beside it close it without a tick. The plan prints every ritual it has as a card
 - Every print instruction that names something to buy links a search at the Amazon store of the visitor's country
   (`shopLinks.tsx`, `amazonStore` from the browser's languages, else the app language's; user request, 5 December
   2026), in every app language, the link's words never naming the shop: „Aufkleber“ → `StickerLink`, „Klettpunkte“ →
-  `VelcroLink`, acrylic frames → `AcrylicLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the print
+  `VelcroLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the print
   step's ideas (`PrintTips`) and the plan's note alike, never in one place only (`rewards.test.ts` checks). On amazon.de the user's own
   picks stay (`STICKER_EXAMPLE`, `VELCRO_EXAMPLE`); where the country has no store (Russia, China) nothing is linked.
   Links are cut to the product or search, without tracking parameters.

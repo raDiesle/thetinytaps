@@ -4,20 +4,20 @@ import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { type Theme, themeVars } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
-import { picture } from "./pictures";
 import {
   blurriest,
+  CUSTOM_POSTER,
   largestSharp,
   layoutSize,
-  POSTER_SAFE_MM,
   type PosterFormat,
-  posterBackdrop,
-  type PosterGround,
   type PosterOptions,
   type PosterPicture,
+  type PosterUnit,
+  type PosterUse,
   posterFormat,
   posterPx,
   posterSize,
+  posterUnit,
 } from "./poster";
 
 /** Another chart that may share the poster (T-39): the routine goes on top, the chart of stars below. */
@@ -31,12 +31,9 @@ export interface PosterCompanion {
   sheet: (aspect: number) => ReactNode;
 }
 
-/** Only the big poster has room for two charts. */
-const COMPANION_FORMAT: PosterFormat["id"] = "40x60";
-
 /** Under the size choice: what each size is good for. */
-const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
-  "20x30": {
+const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
+  small: {
     en: "Small – a day plan on the door.",
     de: "Klein – ein Tagesplan an der Tür.",
     zh: "小号——贴在门上的一日计划。",
@@ -45,7 +42,7 @@ const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
     ar: "صغير – خطة يوم على الباب.",
     ru: "Маленький – план дня на двери.",
   },
-  "30x40": {
+  standard: {
     en: "Standard – a week.",
     de: "Standard – eine Woche.",
     zh: "标准——一周。",
@@ -54,7 +51,7 @@ const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
     ar: "قياسي – أسبوع.",
     ru: "Стандарт – неделя.",
   },
-  "40x60": {
+  large: {
     en: "Large – a month, or a plan and a chart together.",
     de: "Groß – ein Monat, oder Plan und Tafel zusammen.",
     zh: "大号——一个月，或者把计划和奖励表放在一起。",
@@ -63,7 +60,7 @@ const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
     ar: "كبير – شهر، أو خطة ولوحة معًا.",
     ru: "Большой – месяц или план и таблица вместе.",
   },
-  "30x90": {
+  row: {
     en: "Panorama – the day as one long row, above the bed, in the hall or by the coat hooks at the child’s height.",
     de: "Panorama – der Tag in einer langen Reihe, über dem Bett, im Flur oder an der Garderobe auf Kinderhöhe.",
     zh: "全景——一整天排成长长的一行，挂在床头上方、走廊里或衣帽架旁孩子的高度。",
@@ -72,7 +69,7 @@ const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
     ar: "بانوراما – اليوم في صف طويل، فوق السرير أو في الممر أو عند المشجب بارتفاع الطفل.",
     ru: "Панорама – день одной длинной полосой, над кроватью, в коридоре или у вешалки на уровне ребёнка.",
   },
-  "40x120": {
+  rows: {
     en: "Panorama – morning and evening as two long rows, one above the other.",
     de: "Panorama – Früh und Abend als zwei lange Reihen übereinander.",
     zh: "全景——早上和晚上排成上下两长行。",
@@ -81,7 +78,7 @@ const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
     ar: "بانوراما – الصباح والمساء في صفين طويلين واحدًا فوق الآخر.",
     ru: "Панорама – утро и вечер двумя длинными рядами друг над другом.",
   },
-  "30x30": {
+  square: {
     en: "Square – the way winds across the whole picture, with no empty strip.",
     de: "Quadratisch – der Weg schlängelt sich über das ganze Bild, ohne leeren Streifen.",
     zh: "正方形——小路蜿蜒铺满整张图，没有空白条。",
@@ -90,19 +87,46 @@ const FORMAT_USE: Record<PosterFormat["id"], EnglishFirst> = {
     ar: "مربع – يتعرّج الطريق على الصورة كلها بلا شريط فارغ.",
     ru: "Квадрат – дорожка вьётся по всей картинке, без пустой полосы.",
   },
+  custom: {
+    en: "Exactly the size your photo service offers.",
+    de: "Genau die Größe, die Ihr Fotoservice anbietet.",
+    zh: "正好是您的冲印服务提供的尺寸。",
+    hi: "ठीक वही साइज़ जो आपकी फ़ोटो सेवा देती है।",
+    es: "Justo el tamaño que ofrece su servicio de fotos.",
+    ar: "المقاس نفسه الذي تقدّمه خدمة الصور لديكم.",
+    ru: "Ровно тот размер, который предлагает ваш фотосервис.",
+  },
 };
 
 /** „💾 Speichern“. */
 const SAVE: EnglishFirst = { en: "Save", de: "Speichern", zh: "保存", hi: "सेव करें", es: "Guardar", ar: "حفظ", ru: "Сохранить" };
 /** „📤 Teilen“. */
 const SHARE: EnglishFirst = { en: "Share", de: "Teilen", zh: "分享", hi: "शेयर करें", es: "Compartir", ar: "مشاركة", ru: "Поделиться" };
+/** What a tap on the door or the preview does. */
+const SHOW_BIG: EnglishFirst = {
+  en: "Show the poster big",
+  de: "Poster groß anzeigen",
+  zh: "放大查看海报",
+  hi: "पोस्टर बड़ा दिखाएँ",
+  es: "Ver el póster en grande",
+  ar: "عرض الملصق كبيرًا",
+  ru: "Показать постер крупно",
+};
+const CLOSE: EnglishFirst = { en: "Close", de: "Schließen", zh: "关闭", hi: "बंद करें", es: "Cerrar", ar: "إغلاق", ru: "Закрыть" };
 
-/** A poster size as shops write it in the language: centimetres, inches first in English. */
-export function useSizeName() {
+/** How the visitor's photo services measure posters: inches in the United States and Canada, else centimetres. */
+export function usePosterUnit(): PosterUnit {
   const { id } = useAppLanguage();
+  // A browser (or a test's stand-in) may name no language at all.
+  const languages = typeof navigator === "undefined" ? [] : (navigator.languages ?? [navigator.language]);
+  return posterUnit(languages.filter(Boolean), id);
+}
+
+/** A poster size as shops write it: „30 × 40 cm“, „11 × 14″“. */
+function useSizeName() {
   const t = useT();
   const cm = t({ en: "cm", de: "cm", zh: "厘米", hi: "सेमी", es: "cm", ar: "سم", ru: "см" });
-  return (f: PosterFormat) => (id === "en" ? `${f.inches} (${f.cm} cm)` : `${f.cm} ${cm}`);
+  return (f: PosterFormat) => (f.unit === "in" ? `${f.name}″` : `${f.name} ${cm}`);
 }
 
 /** The poster drawn and ready to save: its JPG, an address for it, and the pictures measured on it. */
@@ -115,16 +139,15 @@ interface Drawn {
 }
 
 /**
- * The whole chart as one photo poster (T-32): the grown-up picks a size every photo service prints, sees the poster as
- * it will come (the 5 mm the service trims marked dashed, T-37, and on a wall beside a door, T-38), picks its margin
- * (T-33, T-48; the motifs round the sheet are the chart's „Hintergrund“ in „Stil“), saves it as JPG or shares it to the
- * photo app, and orders it. The very sheet of the screen
- * and the A4 print is drawn – laid out on a box of the poster's shape, then painted onto a canvas at the format's
- * pixels – so the poster never has a layout of its own.
+ * The whole chart as one photo poster (T-32): the grown-up picks a size their photo service prints – or types its own
+ * (user request, 7 December 2026) –, lying or standing, sees the poster big as it will come with „Speichern“ and
+ * „Teilen“ on its foot, and beside the choices a door with the poster at true size (T-38), whose tap shows the poster
+ * big. The sheet fills the poster to its edges: no margin and no trim line (same request: „kein klassisches
+ * Druckprojekt“). The very sheet of the screen and the A4 print is drawn – laid out on a box of the poster's shape, then
+ * painted onto a canvas at the format's pixels – so the poster never has a layout of its own.
  */
 export function PosterPrint({
   formats,
-  orientation,
   theme,
   name,
   sheet,
@@ -135,8 +158,6 @@ export function PosterPrint({
 }: {
   /** The sizes this chart may have (`posterFormatsFor`). */
   formats: PosterFormat[];
-  /** As the A4 page: a standard poster stands or lies like it. */
-  orientation: "landscape" | "portrait";
   theme: Theme;
   /** The start of the file name („tagesplan-poster“). */
   name: string;
@@ -144,47 +165,39 @@ export function PosterPrint({
   sheet: (aspect: number) => ReactNode;
   /** Charts of the other kind that may share the big poster (T-39). */
   companions?: PosterCompanion[];
-  /** This chart is a routine without stars (it goes on top of a chart of stars; the guide speaks of its cards). */
+  /** This chart is a routine without stars (it goes on top of a chart of stars). */
   plan?: boolean;
   options: PosterOptions;
   onChange: (patch: PosterOptions) => void;
 }) {
   const t = useT();
   const sizeName = useSizeName();
-  const format = posterFormat(formats, options.poster);
-  const companion = format.id === COMPANION_FORMAT ? companions.find((c) => c.id === options.companion) : undefined;
-  // Two charts stand one over the other: the poster stands. Otherwise as the grown-up turned it, else as the A4 page.
+  const format = posterFormat(formats, options);
+  const companion = format.companion ? companions.find((c) => c.id === options.companion) : undefined;
+  const big = formats.find((f) => f.companion);
+  // Two charts stand one over the other: the poster stands. Otherwise as the grown-up turned it, lying by default.
   const turnable = format.shape === "standard" && !companion;
-  const turn = companion ? "portrait" : (options.turn ?? orientation);
+  const turn = companion ? "portrait" : (options.turn ?? "landscape");
   const real = posterSize(format, turn);
   const layout = layoutSize(format, turn);
-  const landscape = real.width > real.height;
-  // „Bilderbuch“ is offered once this theme's picture-book ground is painted; until then the soft one is the default.
-  const scenes = !!picture(`poster-${theme.id}-bild`);
-  const ground: PosterGround = options.ground === "white" || options.ground === "soft" ? options.ground : scenes ? "scene" : "soft";
-  const backdropName = posterBackdrop(theme.id, ground, landscape, (n) => !!picture(n));
-  const backdrop = backdropName ? picture(backdropName) : undefined;
-  // A coloured margin needs a little more room round the sheet than plain white paper.
-  const fancy = ground !== "white";
-  const pad = fancy ? 12 : 10;
-  const inner = { width: layout.width - 2 * pad, height: layout.height - 2 * pad };
   // Room for the heading and the goal, as on A4: what a collecting way's path and the plan's cards fit into.
-  const aspectOf = (height: number) => inner.width / Math.max(20, height - 40);
+  const aspectOf = (height: number) => layout.width / Math.max(20, height - 40);
   const besideDoor = useBesideDoor();
+  const [shownBig, setShownBig] = useState(false);
 
-  const own = sheet(aspectOf(companion ? (inner.height - 6) / 2 : inner.height));
-  const other = companion?.sheet(aspectOf((inner.height - 6) / 2));
-  // A plan goes on top, a board below (T-39: Abendroutine oben, „7 Abende im eigenen Bett“ unten).
-  // The routine goes on top, the chart of stars below; two of a kind keep this one on top.
+  const own = sheet(aspectOf(companion ? (layout.height - COMPANION_GAP) / 2 : layout.height));
+  const other = companion?.sheet(aspectOf((layout.height - COMPANION_GAP) / 2));
+  // The routine goes on top, the chart of stars below (T-39); two of a kind keep this one on top.
   const sheets = companion ? (!plan && companion.kind === "plan" ? [other, own] : [own, other]) : [own];
 
-  const key = JSON.stringify([format.id, turn, companion?.id ?? "", theme.id, backdropName ?? ""]);
+  const key = JSON.stringify([format.id, format.short, format.long, turn, companion?.id ?? "", theme.id]);
   const page = useRef<HTMLDivElement>(null);
   const drawn = useDrawn(page, key, format, real);
   const ready = drawn?.key === key;
   const soft = drawn ? blurriest(drawn.pictures, format, turn) : undefined;
   const better = drawn && soft ? largestSharp(drawn.pictures, formats, format, turn) : undefined;
-  const file = `${name}-${format.id}.jpg`;
+  const file = `${name}-${format.id === CUSTOM_POSTER ? format.name.replace(/ × /, "x") : format.id}.jpg`;
+  const posterAlt = t({ en: "The poster", de: "Das Poster", zh: "海报", hi: "पोस्टर", es: "El póster", ar: "الملصق", ru: "Постер" });
 
   return (
     <SettingsGroup
@@ -198,106 +211,88 @@ export function PosterPrint({
         ru: "Фотопостером",
       })}`}
     >
-      <p className="setting-note">
-        {t({
-          en: "The whole chart as one picture to order on photo paper: firm, wipeable and without laminating, it hangs like a bought poster and costs a few euros at any photo service.",
-          de: "Die ganze Tafel als ein Bild zum Bestellen auf Fotopapier: fest, abwischbar und ohne Laminieren hängt sie wie ein gekauftes Poster und kostet bei jedem Fotodienst nur ein paar Euro.",
-          zh: "整张表做成一张图片，冲印在相纸上：结实、可擦、不用过塑，挂起来像买来的海报，在任何冲印店只要几块钱。",
-          hi: "पूरा चार्ट एक तस्वीर के रूप में, फ़ोटो पेपर पर मँगाने के लिए: मज़बूत, पोंछने लायक और बिना लैमिनेशन के, यह खरीदे हुए पोस्टर जैसा लगता है और किसी भी फ़ोटो सेवा पर कम दाम में मिलता है।",
-          es: "Toda la tabla como una sola imagen para pedir en papel fotográfico: firme, lavable y sin plastificar, queda como un póster comprado y cuesta poco en cualquier servicio de fotos.",
-          ar: "اللوحة كلها صورة واحدة تُطلب على ورق الصور: متينة وقابلة للمسح وبلا تغليف، تُعلّق كملصق مشترى وتكلّف القليل لدى أي خدمة طباعة صور.",
-          ru: "Вся таблица одной картинкой для заказа на фотобумаге: плотная, моющаяся и без ламинирования, она висит как купленный постер и стоит недорого в любом фотосервисе.",
-        })}
-      </p>
-      <Choice
-        label={t({
-          en: "Poster size",
-          de: "Postergröße",
-          zh: "海报尺寸",
-          hi: "पोस्टर का साइज़",
-          es: "Tamaño del póster",
-          ar: "مقاس الملصق",
-          ru: "Размер постера",
-        })}
-        value={format.id}
-        onChange={(poster) => onChange({ poster })}
-        options={formats.map((f) => ({ value: f.id, label: sizeName(f) }))}
-      />
-      <p className="setting-note">{t(FORMAT_USE[format.id])}</p>
-      {turnable && (
-        <Choice
-          label={t({ en: "Orientation", de: "Format", zh: "方向", hi: "दिशा", es: "Orientación", ar: "الاتجاه", ru: "Ориентация" })}
-          value={turn}
-          onChange={(value) => onChange({ turn: value })}
-          options={[
-            { value: "portrait", label: t({ en: "Portrait", de: "Hoch", zh: "竖版", hi: "खड़ा", es: "Vertical", ar: "طولي", ru: "Вертикально" }) },
-            { value: "landscape", label: t({ en: "Landscape", de: "Quer", zh: "横版", hi: "लेटा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" }) },
-          ]}
-        />
-      )}
-      <Choice
-        label={t({ en: "Margin", de: "Rand", zh: "边框", hi: "किनारा", es: "Margen", ar: "الحافة", ru: "Поля" })}
-        value={ground}
-        onChange={(value) => onChange({ ground: value })}
-        options={[
-          { value: "white", label: t({ en: "White", de: "Weiß", zh: "白色", hi: "सफ़ेद", es: "Blanco", ar: "أبيض", ru: "Белые" }) },
-          {
-            value: "soft",
-            label: t({ en: "Soft colours", de: "Sanfte Farben", zh: "柔和色彩", hi: "हल्के रंग", es: "Colores suaves", ar: "ألوان هادئة", ru: "Мягкие цвета" }),
-          },
-          ...(scenes
-            ? [
+      <div className="rw-poster-size">
+        <div className="rw-poster-choices">
+          <Choice
+            label={t({
+              en: "Poster size",
+              de: "Postergröße",
+              zh: "海报尺寸",
+              hi: "पोस्टर का साइज़",
+              es: "Tamaño del póster",
+              ar: "مقاس الملصق",
+              ru: "Размер постера",
+            })}
+            value={format.id}
+            onChange={(poster) => onChange({ poster })}
+            options={[
+              ...formats.map((f) => ({ value: f.id, label: sizeName(f) })),
+              {
+                value: CUSTOM_POSTER,
+                label: t({ en: "Own size", de: "Eigene Größe", zh: "自定义尺寸", hi: "अपना साइज़", es: "Tamaño propio", ar: "مقاس خاص", ru: "Свой размер" }),
+              },
+            ]}
+          />
+          {format.id === CUSTOM_POSTER && <OwnSize key={turn} format={format} turn={turn} onChange={onChange} />}
+          <p className="setting-note">{t(FORMAT_USE[format.use])}</p>
+          {turnable && (
+            <Choice
+              label={t({ en: "Orientation", de: "Format", zh: "方向", hi: "दिशा", es: "Orientación", ar: "الاتجاه", ru: "Ориентация" })}
+              value={turn}
+              onChange={(value) => onChange({ turn: value })}
+              options={[
+                { value: "landscape", label: t({ en: "Landscape", de: "Quer", zh: "横版", hi: "लेटा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" }) },
+                { value: "portrait", label: t({ en: "Portrait", de: "Hoch", zh: "竖版", hi: "खड़ा", es: "Vertical", ar: "طولي", ru: "Вертикально" }) },
+              ]}
+            />
+          )}
+          {companions.length > 0 && format.companion && (
+            <Choice
+              label={t({
+                en: "On the same poster",
+                de: "Auf dasselbe Poster",
+                zh: "放在同一张海报上",
+                hi: "उसी पोस्टर पर",
+                es: "En el mismo póster",
+                ar: "على الملصق نفسه",
+                ru: "На тот же постер",
+              })}
+              value={companion?.id ?? ""}
+              onChange={(id) => onChange({ companion: id || undefined })}
+              options={[
                 {
-                  value: "scene" as const,
-                  label: t({
-                    en: "Picture book",
-                    de: "Bilderbuch",
-                    zh: "绘本",
-                    hi: "चित्र-पुस्तक",
-                    es: "Libro ilustrado",
-                    ar: "كتاب مصوّر",
-                    ru: "Книжка с картинками",
-                  }),
+                  value: "",
+                  label: t({ en: "Only this one", de: "Nur diese", zh: "只有这一张", hi: "सिर्फ़ यही", es: "Solo esta", ar: "هذه فقط", ru: "Только эта" }),
                 },
-              ]
-            : []),
-        ]}
-      />
-      {companions.length > 0 && format.id === COMPANION_FORMAT && (
-        <Choice
-          label={t({
-            en: "On the same poster",
-            de: "Auf dasselbe Poster",
-            zh: "放在同一张海报上",
-            hi: "उसी पोस्टर पर",
-            es: "En el mismo póster",
-            ar: "على الملصق نفسه",
-            ru: "На тот же постер",
-          })}
-          value={companion?.id ?? ""}
-          onChange={(id) => onChange({ companion: id || undefined })}
-          options={[
-            {
-              value: "",
-              label: t({ en: "Only this one", de: "Nur diese", zh: "只有这一张", hi: "सिर्फ़ यही", es: "Solo esta", ar: "هذه فقط", ru: "Только эта" }),
-            },
-            ...companions.map((c) => ({ value: c.id, label: `＋ ${c.label}` })),
-          ]}
+                ...companions.map((c) => ({ value: c.id, label: `＋ ${c.label}` })),
+              ]}
+            />
+          )}
+          {companions.length > 0 && !format.companion && big && (
+            <p className="setting-note">
+              {t({
+                en: `On ${sizeName(big)} a plan and a chart fit on one poster together.`,
+                de: `Auf ${sizeName(big)} passen Plan und Tafel zusammen auf ein Poster.`,
+                zh: `${sizeName(big)} 的海报上可以同时放下计划和奖励表。`,
+                hi: `${sizeName(big)} पर योजना और चार्ट एक साथ एक पोस्टर पर आ जाते हैं।`,
+                es: `En ${sizeName(big)} caben juntos un plan y una tabla en un póster.`,
+                ar: `على مقاس ${sizeName(big)} تتسع الخطة واللوحة معًا لملصق واحد.`,
+                ru: `На ${sizeName(big)} план и таблица помещаются на один постер.`,
+              })}
+            </p>
+          )}
+        </div>
+        <DoorScale
+          width={real.width / 10}
+          height={real.height / 10}
+          picture={drawn?.url}
+          paper={theme.paper}
+          ink={theme.ink}
+          label={besideDoor(sizeName(format))}
+          onOpen={drawn ? () => setShownBig(true) : undefined}
+          openLabel={t(SHOW_BIG)}
         />
-      )}
-      {companions.length > 0 && format.id !== COMPANION_FORMAT && (
-        <p className="setting-note">
-          {t({
-            en: "On 40 × 60 cm a plan and a chart fit on one poster together.",
-            de: "Auf 40 × 60 cm passen Plan und Tafel zusammen auf ein Poster.",
-            zh: "40 × 60 厘米的海报上可以同时放下计划和奖励表。",
-            hi: "40 × 60 सेमी पर योजना और चार्ट एक साथ एक पोस्टर पर आ जाते हैं।",
-            es: "En 40 × 60 cm caben juntos un plan y una tabla en un póster.",
-            ar: "على مقاس 40 × 60 سم تتسع الخطة واللوحة معًا لملصق واحد.",
-            ru: "На 40 × 60 см план и таблица помещаются на один постер.",
-          })}
-        </p>
-      )}
+      </div>
       {soft && (
         <p className="rw-poster-warning" role="status">
           ⚠️{" "}
@@ -322,25 +317,14 @@ export function PosterPrint({
               })}
         </p>
       )}
-      <div className="rw-poster-result">
-        <figure className={`rw-poster-figure${format.shape === "panorama" ? " rw-poster-wide" : ""}`} style={{ aspectRatio: `${real.width} / ${real.height}` }}>
+      {/* The preview big, with what is done with it hanging right on its foot (user request, 7 December 2026). */}
+      <figure className="rw-poster-figure" style={{ "--rw-poster-ratio": real.width / real.height } as CSSProperties}>
+        <div className="rw-poster-frame" style={{ aspectRatio: `${real.width} / ${real.height}` }}>
           {drawn && (
-            <img src={drawn.url} alt={t({ en: "The poster", de: "Das Poster", zh: "海报", hi: "पोस्टर", es: "El póster", ar: "الملصق", ru: "Постер" })} />
+            <button type="button" className="rw-poster-open" onClick={() => setShownBig(true)} title={t(SHOW_BIG)} aria-label={t(SHOW_BIG)}>
+              <img src={drawn.url} alt={posterAlt} />
+            </button>
           )}
-          {/* What the photo service trims: shown here only, never in the picture (T-37). */}
-          <span
-            className="rw-poster-safe"
-            style={{ inset: `${(POSTER_SAFE_MM / real.height) * 100}% ${(POSTER_SAFE_MM / real.width) * 100}%` }}
-            title={t({
-              en: "Up to this line the photo service may trim",
-              de: "Bis zu dieser Linie kann der Fotodienst beschneiden",
-              zh: "冲印时可能裁到这条线",
-              hi: "फ़ोटो सेवा इस रेखा तक काट सकती है",
-              es: "Hasta esta línea puede recortar el servicio de fotos",
-              ar: "قد تقصّ خدمة الصور حتى هذا الخط",
-              ru: "До этой линии фотосервис может обрезать",
-            })}
-          />
           {!ready && (
             <span className="rw-poster-busy">
               {t({
@@ -354,43 +338,27 @@ export function PosterPrint({
               })}
             </span>
           )}
-        </figure>
-        <DoorScale
-          width={real.width / 10}
-          height={real.height / 10}
-          picture={drawn?.url}
-          paper={theme.paper}
-          ink={theme.ink}
-          label={besideDoor(sizeName(format))}
-        />
-      </div>
-      {ready && drawn && (
-        <p className="rw-poster-buttons">
-          <a className="rw-photo-button" href={drawn.url} download={file}>
-            💾 {t(SAVE)}
-          </a>
-          {canShare(drawn.blob) && (
-            <button type="button" className="rw-photo-button" onClick={() => share(drawn.blob, file)}>
-              📤 {t(SHARE)}
-            </button>
-          )}
-        </p>
-      )}
-      <PosterGuide size={sizeName(format)} />
+        </div>
+        {ready && drawn && (
+          <figcaption className="rw-poster-buttons">
+            <a className="rw-photo-button" href={drawn.url} download={file}>
+              💾 {t(SAVE)}
+            </a>
+            {canShare(drawn.blob) && (
+              <button type="button" className="rw-photo-button" onClick={() => share(drawn.blob, file)}>
+                📤 {t(SHARE)}
+              </button>
+            )}
+          </figcaption>
+        )}
+      </figure>
+      {shownBig && drawn && <BigPoster url={drawn.url} alt={posterAlt} onClose={() => setShownBig(false)} />}
       {createPortal(
         <div className="rw-poster-stage" aria-hidden>
           <div
             ref={page}
-            className={`rw-page rw-poster${fancy ? " rw-poster-fancy" : ""}${backdrop ? " rw-poster-painted" : ""}`}
-            style={
-              {
-                width: `${layout.width}mm`,
-                height: `${layout.height}mm`,
-                padding: `${pad}mm`,
-                ...themeVars(theme),
-                ...(backdrop ? { backgroundImage: `url("${backdrop}")` } : {}),
-              } as CSSProperties
-            }
+            className="rw-page rw-poster"
+            style={{ width: `${layout.width}mm`, height: `${layout.height}mm`, padding: 0, ...themeVars(theme) } as CSSProperties}
           >
             <div className="rw-poster-sheets">
               {sheets.map((s, i) => (
@@ -404,6 +372,62 @@ export function PosterPrint({
         document.body,
       )}
     </SettingsGroup>
+  );
+}
+
+/** The room between two charts on one poster, in the layout's millimetres (`.rw-poster-sheets`' gap). */
+const COMPANION_GAP = 6;
+
+/**
+ * The grown-up's own size: width and height typed in the country's unit, kept as millimetres – the longer side lying
+ * along the width turns the poster to „Quer“, so what was typed is what comes.
+ */
+function OwnSize({ format, turn, onChange }: { format: PosterFormat; turn: "landscape" | "portrait"; onChange: (patch: PosterOptions) => void }) {
+  const t = useT();
+  const per = format.unit === "in" ? 25.4 : 10;
+  const shown = (mm: number) => String(Math.round((mm / per) * 10) / 10);
+  const [sides, setSides] = useState(() => (turn === "landscape" ? [shown(format.long), shown(format.short)] : [shown(format.short), shown(format.long)]));
+  const unit = format.unit === "in" ? "″" : t({ en: "cm", de: "cm", zh: "厘米", hi: "सेमी", es: "cm", ar: "سم", ru: "см" });
+  const change = (i: number, value: string) => {
+    const next = i === 0 ? [value, sides[1]] : [sides[0], value];
+    setSides(next);
+    const [width, height] = next.map((v) => Number.parseFloat(v.replace(",", ".")) * per);
+    if (width > 0 && height > 0)
+      onChange({ custom: { short: Math.min(width, height), long: Math.max(width, height) }, turn: width >= height ? "landscape" : "portrait" });
+  };
+  const names = [
+    t({ en: "Width", de: "Breite", zh: "宽", hi: "चौड़ाई", es: "Ancho", ar: "العرض", ru: "Ширина" }),
+    t({ en: "Height", de: "Höhe", zh: "高", hi: "ऊँचाई", es: "Alto", ar: "الارتفاع", ru: "Высота" }),
+  ];
+  return (
+    <div className="rw-poster-own">
+      {sides.map((value, i) => (
+        <label key={names[i]}>
+          <span>{names[i]}</span>
+          <input type="number" inputMode="decimal" min={1} step="any" value={value} onChange={(event) => change(i, event.target.value)} />
+          <span>{unit}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** The poster as big as the screen, closed by ✕, Esc or a tap anywhere. */
+function BigPoster({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
+  const t = useT();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a tap anywhere closes it; Esc does the same
+    <dialog ref={ref} className="rw-poster-big" onClose={onClose} onClick={() => ref.current?.close()}>
+      <img src={url} alt={alt} />
+      <button type="button" className="rw-poster-big-close" aria-label={t(CLOSE)} title={t(CLOSE)}>
+        ✕
+      </button>
+    </dialog>
   );
 }
 
@@ -548,53 +572,88 @@ function inlineSvgStyles(root: HTMLElement): () => void {
 }
 
 /**
- * From the saved picture to the poster ordered (T-32, T-34). How it is finished and used – a frame or a print on
- * acrylic, stickers or a whiteboard marker, an arrow or a clothes peg – stands once, in the print step's ideas under it
- * (`PrintTips`, user request, 7 December 2026), never a second time here.
+ * From the photo service's offer to the poster on the wall (T-32, T-34), four short steps. It stands at the top of the
+ * print step, before the sizes (user request, 7 December 2026: one first checks what one's photo service prints, then
+ * knows what to pick), and says only what is needed (same day: „so kurz wie möglich“). How the poster is finished and
+ * used stands once, in the ideas beside it (`PrintTips`), never here.
  */
-function PosterGuide({ size }: { size: string }) {
+export function PosterGuide() {
   const t = useT();
   const steps: { emoji: string; title: string; text: string }[] = [
     {
-      emoji: "💾",
+      emoji: "🔎",
       title: t({
-        en: "Save the poster",
-        de: "Poster speichern",
-        zh: "保存海报",
-        hi: "पोस्टर सेव करें",
-        es: "Guarde el póster",
-        ar: "احفظوا الملصق",
-        ru: "Сохраните постер",
+        en: "Check your photo service",
+        de: "Fotoservice prüfen",
+        zh: "查看冲印服务",
+        hi: "फ़ोटो सेवा देखें",
+        es: "Consulte su servicio de fotos",
+        ar: "تحقّقوا من خدمة الصور",
+        ru: "Проверьте фотосервис",
       }),
       text: t({
-        en: "“Save” stores it as a JPG in exactly the poster’s shape. On a phone, “Share” hands it straight to your photos or to a photo service’s app.",
-        de: "„Speichern“ legt es als JPG genau im Seitenverhältnis des Posters ab. Auf dem Handy gibt „Teilen“ es direkt an die Fotos oder die App eines Fotodienstes.",
-        zh: "“保存”会把它存成和海报比例完全一致的 JPG。在手机上，“分享”可以直接把它交给相册或冲印服务的应用。",
-        hi: "„सेव करें“ इसे पोस्टर के ठीक अनुपात में JPG के रूप में रखता है। फ़ोन पर „शेयर करें“ इसे सीधे फ़ोटो या फ़ोटो सेवा के ऐप में भेज देता है।",
-        es: "«Guardar» lo guarda como JPG con la proporción exacta del póster. En el móvil, «Compartir» lo pasa directamente a sus fotos o a la app de un servicio de fotos.",
-        ar: "«حفظ» يخزّنه بصيغة JPG بنسبة الملصق تمامًا. على الهاتف يرسله «مشاركة» مباشرة إلى الصور أو إلى تطبيق خدمة الصور.",
-        ru: "«Сохранить» записывает его в JPG точно в пропорциях постера. На телефоне «Поделиться» отправит его прямо в фото или в приложение фотосервиса.",
+        en: "Which sizes and materials does it offer?",
+        de: "Welche Größen und Materialien gibt es?",
+        zh: "它提供哪些尺寸和材质？",
+        hi: "कौन-से साइज़ और मटीरियल मिलते हैं?",
+        es: "¿Qué tamaños y materiales ofrece?",
+        ar: "ما المقاسات والمواد المتاحة؟",
+        ru: "Какие размеры и материалы есть?",
+      }),
+    },
+    {
+      emoji: "📐",
+      title: t({
+        en: "Pick the same size",
+        de: "Dieselbe Größe wählen",
+        zh: "选择相同尺寸",
+        hi: "वही साइज़ चुनें",
+        es: "Elija el mismo tamaño",
+        ar: "اختاروا المقاس نفسه",
+        ru: "Выберите тот же размер",
+      }),
+      text: t({
+        en: "Below – or enter your own.",
+        de: "Unten – oder eine eigene eingeben.",
+        zh: "在下方选择，或输入自定义尺寸。",
+        hi: "नीचे – या अपना साइज़ लिखें।",
+        es: "Abajo, o escriba uno propio.",
+        ar: "في الأسفل – أو أدخلوا مقاسًا خاصًا.",
+        ru: "Ниже – или введите свой.",
+      }),
+    },
+    {
+      emoji: "💾",
+      title: t({
+        en: "Save or share",
+        de: "Speichern oder teilen",
+        zh: "保存或分享",
+        hi: "सेव या शेयर करें",
+        es: "Guarde o comparta",
+        ar: "احفظوا أو شاركوا",
+        ru: "Сохраните или отправьте",
+      }),
+      text: t({
+        en: "A JPG in exactly the poster’s shape.",
+        de: "Ein JPG genau im Format des Posters.",
+        zh: "完全符合海报比例的 JPG。",
+        hi: "पोस्टर के ठीक आकार में एक JPG।",
+        es: "Un JPG con la forma exacta del póster.",
+        ar: "ملف JPG بشكل الملصق تمامًا.",
+        ru: "JPG точно в форме постера.",
       }),
     },
     {
       emoji: "🛒",
-      title: t({
-        en: "Order it as a poster",
-        de: "Als Poster bestellen",
-        zh: "订购海报",
-        hi: "पोस्टर मँगाएँ",
-        es: "Pídalo como póster",
-        ar: "اطلبوه كملصق",
-        ru: "Закажите постер",
-      }),
+      title: t({ en: "Order", de: "Bestellen", zh: "下单", hi: "ऑर्डर करें", es: "Pídalo", ar: "اطلبوه", ru: "Закажите" }),
       text: t({
-        en: `Upload the picture at a photo service, choose a poster of ${size} and “matte” (it doesn’t reflect and shows fewer fingerprints). Don’t let it be cropped (“fit the whole picture”): nothing that matters lies within 5 mm of the edge.`,
-        de: `Laden Sie das Bild bei einem Fotoservice Ihrer Wahl hoch, wählen Sie ein Poster ${size} und „matt“ – es spiegelt nicht und zeigt weniger Fingerabdrücke. Nicht zuschneiden lassen („ganzes Bild“): Nichts Wichtiges liegt näher als 5 mm am Rand.`,
-        zh: `在冲印服务上传图片，选择 ${size} 的海报和“哑光”（不反光，指纹少）。不要裁剪（选“完整图片”）：重要的内容都离边缘 5 毫米以上。`,
-        hi: `तस्वीर किसी फ़ोटो सेवा पर अपलोड करें, ${size} का पोस्टर और „मैट“ चुनें (चमकता नहीं, उँगलियों के निशान कम दिखते हैं)। कटवाएँ नहीं („पूरी तस्वीर“): कोई ज़रूरी चीज़ किनारे से 5 मिमी के अंदर नहीं है।`,
-        es: `Suba la imagen a un servicio de fotos, elija un póster de ${size} y «mate» (no refleja y se notan menos las huellas). Que no la recorten («imagen completa»): nada importante está a menos de 5 mm del borde.`,
-        ar: `ارفعوا الصورة إلى خدمة صور، واختاروا ملصقًا بمقاس ${size} و«مطفأ» (لا يعكس الضوء وتظهر عليه بصمات أقل). لا تسمحوا بقصّها («الصورة كاملة»): لا شيء مهم أقرب من 5 مم إلى الحافة.`,
-        ru: `Загрузите картинку в фотосервис, выберите постер ${size} и «матовый» (не бликует, меньше отпечатков). Не давайте обрезать («изображение целиком»): ничего важного нет ближе 5 мм к краю.`,
+        en: "Matte, “whole picture”, no border.",
+        de: "Matt, „ganzes Bild“, ohne Rand.",
+        zh: "哑光、“完整图片”、无边框。",
+        hi: "मैट, „पूरी तस्वीर“, बिना किनारे।",
+        es: "Mate, «imagen completa», sin borde.",
+        ar: "مطفأ، «الصورة كاملة»، بلا حافة.",
+        ru: "Матовый, «изображение целиком», без полей.",
       }),
     },
   ];

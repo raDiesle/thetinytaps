@@ -1,14 +1,7 @@
 import { ALLTAG_PICTURE_QUEUE } from "@/games/feelings/alltagDrawings";
 import { DAY_PICTURE_QUEUE } from "@/games/feelings/dayPictures";
 import { MOOD_PICTURE_QUEUE } from "@/games/feelings/moodPictures";
-import {
-  EXAMPLE_PHOTO_QUEUE,
-  FEST_LINE_QUEUE,
-  POSTER_PICTURE_QUEUE,
-  POSTER_SCENE_QUEUE,
-  RITUAL_PICTURE_QUEUE,
-  SHEET_GROUND_QUEUE,
-} from "@/games/rewards/bilder/prompts";
+import { EXAMPLE_PHOTO_QUEUE, FEST_LINE_QUEUE, RITUAL_PICTURE_QUEUE, SHEET_GROUND_QUEUE } from "@/games/rewards/bilder/prompts";
 import { TOGETHER_PICTURE_QUEUE } from "@/games/together/picturePrompts";
 import { MILK_CHAIN_PICTURE_QUEUE } from "@/games/milkchain/milkChainPictures";
 import { PACIFIER_PICTURE_QUEUE } from "@/games/pacifierstory/pacifierStoryPictures";
@@ -102,8 +95,6 @@ export interface QueuedPicture {
 /** Every picture waiting, oldest first. */
 export const PICTURE_QUEUE: QueuedPicture[] = [
   ...RITUAL_PICTURE_QUEUE,
-  ...POSTER_PICTURE_QUEUE,
-  ...POSTER_SCENE_QUEUE,
   ...EXAMPLE_PHOTO_QUEUE,
   ...FEST_LINE_QUEUE,
   ...SHEET_GROUND_QUEUE,
