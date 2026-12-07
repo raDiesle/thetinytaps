@@ -52,6 +52,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind auf impfung vorbereiten“, „kind angst vor spritze“, „how to prepare toddler for shots“. Für Vorbereitung durch ein Bilderbuch vor einem Eingriff gibt es die beste Belegung (Studie 2022).",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 7. Dezember 2026 als „The Little Prick“ (src/games/everyday/littlePrick.ts, /alltagsgeschichten/pieks/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Mama Bär sagt Bruno ehrlich „es piekst kurz, ich halte dich“, Teddy kommt mit, im Wartezimmer üben sie das Pusten wie bei einer Kerze, beim Pieks sitzt Bruno auf Mamas Schoß, sagt „Aua!“ und weint, Mama hält ihn („Das hat wehgetan. Ich bin da.“); er sucht sein Sternenpflaster selbst aus, sagt stolz „Es hat gepiekst. Und ich hab gepustet!“ und impft zu Hause Teddy mit der Spielzeugspritze. Die Ärztin ist eine Bärin, keine Nadel ist im Bild. Zwölf Seiten in fünf Abschnitten; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen sind noch nicht bestellt. Die Elternseite mit dem BZgA-Merkblatt fehlt wie bei allen Geschichten noch (U-25).",
     },
     {
       id: "U-05",
@@ -61,6 +64,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind weint wenn mama geht“, „toddler screams when i leave“. Die Kita-Geschichte deckt den Abschied an der Kita ab, nicht den Abend daheim.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 7. Dezember 2026 als „Mama Comes Back“ (src/games/everyday/mamaComesBack.ts, /alltagsgeschichten/wiederkommen/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi statt eines namenlosen Fuchskinds, die Babysitterin ist Lena, eine junge Bärin; sie kommt zuerst zum Spielen, während Mama dabei ist; abends benennt Mama Tapsis Traurigkeit, ihr Abschied ist immer gleich (Kuss auf die Nase, eine Umarmung, Winken am Fenster), sie legt Tapsi ihr rotes Halstuch um und sagt „Wenn du schläfst, komme ich, und morgens bin ich da“; Tapsi kuschelt das Halstuch, isst mit Lena Brot und Gurke, schläft beim Vorlesen ein, und morgens weckt Mama. Elf Seiten in vier Abschnitten; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite fehlt noch (U-25).",
     },
     {
       id: "U-06",
@@ -70,6 +76,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind angst vor dunkelheit“, „kleinkind angst vor schatten“, „toddler scared of dark“. Ergänzt „Schlafen“ und „Im großen Bett“.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 7. Dezember 2026 als „Who Lives in the Shadow?“ (src/games/everyday/shadow.ts, /alltagsgeschichten/schatten/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi sieht nach dem Lichtausmachen einen großen Schatten, Papa Fuchs kommt sofort, nimmt den Schreck ernst („Zeig mal“), gibt Tapsi die Taschenlampe, und es ist nur der blaue Bademantel am Haken; dann Schattentiere (ein Hase von Tapsi, ein Bär von Papa), das Nachtlicht bleibt an, der Kuschelhase hält Wache. Kein Kuschelfuchs: Tapsis Kuscheltier ist der Hase. Zehn Seiten in fünf Abschnitten, alle in Tapsis Zimmer aus „Schnullerfee“ bei Nacht; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite fehlt noch (U-25).",
     },
     {
       id: "U-07",
@@ -79,6 +88,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„bilderbuch wut“, „kleinkind weint wenn es seinen willen nicht bekommt“, „toddler screams when told no“ – das häufigste Thema überhaupt.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 7. Dezember 2026 als „When Anger Comes“ (src/games/everyday/anger.ts, /alltagsgeschichten/wut/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Brunos Turm fällt, er stampft und schreit „Nein!“, Mama Bär setzt sich daneben und sagt nur „Du bist wütend“; dazu kam eine Seite, auf der die Grenze bleibt: Bruno will einen Klotz werfen, Mama hält seine Pfote („Nicht werfen. Du kannst stampfen.“); er stampft aufs Kissen, sie pusten die Wut weg, er wird ruhig, sie kuscheln und bauen den Turm zusammen neu. Elf Seiten in vier Abschnitten im Wohnzimmer der Bären; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite fehlt noch (U-25).",
     },
     {
       id: "U-08",

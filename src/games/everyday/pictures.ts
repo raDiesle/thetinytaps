@@ -32,21 +32,31 @@ const tapsiWears = (page: EverydayPage) =>
 const WHO: Record<Cast, (page: EverydayPage) => string> = {
   bruno: () => `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, in a red T-shirt and blue dungarees, ${BEAR_TAIL}`,
   papa: () => `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, in a mustard-yellow sweater and grey trousers, ${BEAR_TAIL}`,
+  mama_baer: () =>
+    `Mama Bear, a grown-up bear woman with dark-brown fur like Bruno's, in a pink cardigan over a light-pink shirt and dark-blue trousers, ${BEAR_TAIL}`,
   oma: () =>
     `Grandma Bear, an elderly bear woman with warm brown fur, a grey tuft of hair on top of her head and small round golden glasses, in a lilac cardigan over a white blouse with a round collar and dark-blue trousers, ${BEAR_TAIL}`,
   tapsi: (page) => `Tapsi, a small fox toddler with orange fur and a white muzzle, in ${tapsiWears(page)}`,
-  mama: () => "Mama, a grown-up fox woman with a small red flower behind one ear, in a yellow sweater and brown trousers",
+  mama: (page) =>
+    `Mama, a grown-up fox woman with a small red flower behind one ear, in a yellow sweater and brown trousers${/Mama[^.;]*red coat/.test(page.picture) ? ", with a red knee-length coat buttoned over them" : ""}`,
   papa_fuchs: () => "Papa, a grown-up fox man with round glasses, in a green sweater and brown trousers",
+  lena: () =>
+    `Lena, the babysitter, a young grown-up bear woman with light honey-brown fur and round ears, in a turquoise hoodie and dark-blue jeans, a small orange clip in her hair-tuft, ${BEAR_TAIL}`,
+  aerztin: () =>
+    `the doctor, a grown-up bear woman with grey-brown fur and round ears, small square glasses, in a white doctor's coat over a light-green shirt, a stethoscope round her neck, ${BEAR_TAIL}`,
 };
 
 /** How a prompt names a character who is not in a picture its reference shows them in. */
 const NAMED: Record<Cast, string> = {
   bruno: "Bruno",
   papa: "Papa Bear",
+  mama_baer: "Mama Bear",
   oma: "Grandma Bear",
   tapsi: "Tapsi",
   mama: "Mama (the grown-up fox woman)",
   papa_fuchs: "Papa (the grown-up fox man with glasses)",
+  lena: "Lena (the babysitter, a young bear woman)",
+  aerztin: "the doctor (the bear woman in a white coat)",
 };
 
 /** Whether a character is one of the fox family. */
@@ -85,6 +95,14 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     ref: "src/games/pacifierstory/bilder/fee-drei.webp",
     was: "Tapsi sits on the bed holding up three pacifiers – there are no pacifiers at all now",
   },
+  wartezimmer: {
+    text: "A friendly, bright doctor's waiting room for children: a row of light-wooden chairs along the wall, a round fish tank with a few orange fish on a low cabinet, a small play corner with a wooden toy train on a colourful rug, a big window with daylight, a plant in a pot.",
+    ref: BEARS,
+  },
+  sprechzimmer: {
+    text: "A friendly, bright children's doctor's room: an examination couch with a white paper sheet on the left, a chair beside it, a desk with a small lamp and a jar of colourful plasters on the right, a cabinet with a few boxes, a big window with daylight, a poster of a smiling sun without any words.",
+    ref: BEARS,
+  },
 };
 
 /** What comes back from page to page, so it stays the same – each only once. */
@@ -100,10 +118,23 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The plush bunny is Tapsi's light-grey soft toy with long floppy ears, not a living rabbit; there is only one.");
   if (/thermometer/.test(page.picture))
     things.push("The thermometer is a small white digital fever thermometer with a blank little screen; there is only one.");
-  if (/syringe/.test(page.picture))
+  if (/syringe/.test(page.picture) && !/toy wooden/.test(page.picture))
     things.push("The medicine syringe is a small clear plastic oral syringe for children's medicine, with no needle at all, filled with a little pink syrup.");
-  if (/cup/.test(page.picture)) things.push("The cups are two small plastic children's cups, one red and one blue, each only once.");
+  if (/red cup|blue cup/.test(page.picture)) things.push("The cups are two small plastic children's cups, one red and one blue, each only once.");
   if (/nose-drop/.test(page.picture)) things.push("The nose drops are a small white bottle with a dropper tip; there is only one.");
+  if (/blocks/.test(page.picture) && !/no blocks/.test(page.picture)) things.push("The blocks are simple colourful wooden toy blocks, all of the same set.");
+  if (/plaster/.test(page.picture))
+    things.push("The plasters are small children's sticking plasters; Bruno's has small yellow stars on it, and there is only one on each arm that has one.");
+  if (/toy wooden/.test(page.picture)) things.push("The toy syringe is a chunky wooden toy from a child's doctor's kit, with no needle.");
+  if (/cotton pad/.test(page.picture)) things.push("The cotton pad is a small round white pad; there is no needle or syringe anywhere in the picture.");
+  if (/scarf/.test(page.picture)) things.push("Mama's scarf is a soft red scarf with small white dots; there is only one.");
+  if (/flashlight/.test(page.picture)) things.push("The flashlight is a small yellow child's flashlight; there is only one.");
+  if (/bathrobe/.test(page.picture))
+    things.push(
+      "The bathrobe is Tapsi's soft blue bathrobe hanging on a wooden hook on the wall beside the door; there is only one, and it is only a bathrobe.",
+    );
+  if (/night light/.test(page.picture)) things.push("The night light is a small round lamp shaped like a moon on the night table, glowing a warm soft yellow.");
+  if (/cushion/.test(page.picture) && page.place === "zuhause") things.push("The big cushion is a soft round blue floor cushion; there is only one.");
   if (/blanket/.test(page.picture) && page.place === "wohnzimmer") things.push("The blanket on the sofa is a soft light-green blanket; there is only one.");
   return things;
 }
