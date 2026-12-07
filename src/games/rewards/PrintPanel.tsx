@@ -8,11 +8,12 @@ import { MARK_BY_ID, MARKS, THEME_BY_ID, type Theme, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { LEAST_CARD_MM, MIN_CARD_MM, MIN_STAR_MM, photoFormat, photoLayout } from "./photo";
 import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
-import { PhotoPrint } from "./PhotoPrint";
+import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
-import { type PosterCompanion, PosterGuide, PosterPrint, usePosterUnit } from "./PosterPrint";
-import { MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
-import type { PrintOptions, PrintWay } from "./settings";
+import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
+import { PrintGuide } from "./PrintGuide";
+import { extrasFor, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { defaultExtras, type PrintOptions, type PrintWay } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
 
 /** Print options both panels share. */
@@ -90,8 +91,9 @@ const BOARD_CARDS_ON: EnglishFirst = {
 /**
  * Printing a board, as the steps after „Drucken oder am Bildschirm?“ (user requests, 3 and 5 December 2026): „way“ –
  * the stars and cards fixed on the sheet or to cut out and swap; „medium“ – where it is printed: at home on A4 or as a
- * photo poster at a service of one's choice, the cut-outs alike; „print“ – only what was chosen, with the print as it comes, each with its button, and over
- * it the poster's guide and the ideas for finishing and using the chart (`PosterGuide`, `PrintTips`: acrylic only for the poster, Velcro for cards to swap). The A4 pages go into a layer at the
+ * photo poster at a service of one's choice, the cut-outs alike; „print“ – only what was chosen, with the print as it
+ * comes, each with its button: over it the ideas to pick (`PrintTips`, Velcro only for cards to swap), then the photo
+ * prints, then the chart; „guide“ – what to do with it, following those choices (`PrintGuide`). The A4 pages go into a layer at the
  * end of <body> that only shows when printing (`PrintRoot`), so the browser prints exactly them and
  * nothing of the app – straight from the browser, offline too, no PDF.
  */
@@ -136,6 +138,11 @@ export function PrintPanel({
   const unit = usePosterUnit();
   const formats = posterFormatsFor({ kind: "board", view: board.kind, parts: 1, cards: 0 }, unit);
   const photos = usePhotoUrls(board.tasks.flatMap((task) => (task.photo ? [task.photo] : [])));
+  // The ideas a board can have (no arrow), and those picked.
+  const can = { cards: way === "cards", arrow: false };
+  const extras = (chosen.extras ?? defaultExtras(can)).filter((e) => extrasFor(can).includes(e));
+  // Stars and task cards differ in size on their photos: the guide names only the photo size.
+  const { size, inches } = usePhotoFacts(options.photo);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
   if (step === "way")
@@ -161,6 +168,11 @@ export function PrintPanel({
   if (step === "medium")
     return <MediumStep cardsTitle={t(BOARD_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} onNext={onAnswered} />;
 
+  if (step === "guide")
+    return (
+      <PrintGuide medium={medium} cards={way === "cards" ? cardsOn : undefined} a4={medium === "a4" || onPaper} extras={extras} photo={{ size, inches }} />
+    );
+
   const poster = (
     <PosterPrint
       formats={formats}
@@ -182,8 +194,74 @@ export function PrintPanel({
   );
   return (
     <section className="settings rw-print-panel">
-      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026); for a poster the ideas are the guide's first step. */}
-      {medium === "poster" ? <PosterGuide cards={way === "cards"} arrow={false} /> : <PrintTips poster={false} cards={way === "cards"} arrow={false} />}
+      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
+      <PrintTips poster={medium === "poster"} {...can} picked={extras} onPick={(next) => onChange({ extras: next })} />
+      {/* The photo prints before the chart itself (user request, 7 December 2026: „Bildkarten vor dem eigentlichen Planer“). */}
+      {way === "cards" && cardsOn === "photo" && (
+        <PhotoPrint
+          title={`${mark.emoji} ${t({ de: "Sterne zum Ankletten: als Fotoabzug", en: "Stars to stick on with Velcro: as a photo print", zh: "用魔术贴贴的星星：冲印成照片", hi: "वेल्क्रो से चिपकाने वाले सितारे: फ़ोटो प्रिंट", es: "Estrellas para pegar con velcro: como copia fotográfica", ar: "نجوم للتثبيت بالفيلكرو: كصورة مطبوعة", ru: "Звёзды на липучках: как фотоотпечаток" })}`}
+          note={t({
+            de: "Ein Foto voller Zeichen der Tafel: ausgeschnitten und mit Klettpunkten bekommt Ihr Kind jeden Stern zum Selbst-Ankletten, und die Tafel hält viele Wochen.",
+            en: "A photo full of the chart’s marks: cut out and with Velcro dots, every star is one your child can stick on, and the chart lasts many weeks.",
+            zh: "一张印满奖励表标记的照片：剪开并贴上魔术贴后，孩子可以自己贴上每一颗星星，奖励表能用好几周。",
+            hi: "चार्ट के निशानों से भरी एक फ़ोटो: काटकर वेल्क्रो डॉट लगाने पर हर सितारा बच्चा खुद चिपका सकता है, और चार्ट कई हफ़्ते चलता है।",
+            es: "Una foto llena de las marcas de la tabla: recortadas y con puntos de velcro, su peque puede pegar cada estrella, y la tabla dura muchas semanas.",
+            ar: "صورة مليئة بعلامات اللوحة: بعد قصّها وإضافة نقاط الفيلكرو يستطيع طفلكم تثبيت كل نجمة بنفسه، وتدوم اللوحة أسابيع كثيرة.",
+            ru: "Фото, полное значков таблицы: вырезанные и с липучками, каждую звезду ребёнок сможет прикрепить сам, а таблица прослужит много недель.",
+          })}
+          cards={Array.from({ length: stars.cols * stars.rows }, () => ({ emoji: mark.emoji, picture: markPicture(mark) }))}
+          min={MIN_STAR_MM}
+          theme={theme}
+          name={t({
+            de: "belohnungstafel-sterne",
+            en: "reward-chart-stars",
+            zh: "奖励表-星星",
+            hi: "इनाम-चार्ट-सितारे",
+            es: "tabla-de-premios-estrellas",
+            ar: "لوحة-المكافآت-نجوم",
+            ru: "таблица-наград-звёзды",
+          })}
+          format={options.photo}
+          onFormat={(photo) => onChange({ photo })}
+        />
+      )}
+      {way === "cards" && cardsOn === "photo" && (
+        <PhotoPrint
+          title={`🃏 ${t({ en: "Tasks and reward as photo prints", de: "Aufgaben und Belohnung als Fotoabzug", zh: "任务和奖励冲印成照片", hi: "काम और इनाम फ़ोटो प्रिंट के रूप में", es: "Tareas y premio como copias fotográficas", ar: "المهام والمكافأة كصور مطبوعة", ru: "Задания и награда фотоотпечатками" })}`}
+          note={t({
+            en: "Every task and the reward as a card: with Velcro they hang beside the chart and are swapped whenever something else counts.",
+            de: "Jede Aufgabe und die Belohnung als Karte: mit Klett hängen sie neben der Tafel und werden getauscht, wann immer etwas anderes zählt.",
+            zh: "每个任务和奖励各一张卡片：用魔术贴挂在奖励表旁边，想换的时候随时换。",
+            hi: "हर काम और इनाम एक कार्ड के रूप में: वेल्क्रो से वे चार्ट के पास टँगते हैं और जब भी कुछ और गिनना हो, बदल दिए जाते हैं।",
+            es: "Cada tarea y el premio como tarjeta: con velcro cuelgan junto a la tabla y se cambian cuando cuenta otra cosa.",
+            ar: "كل مهمة والمكافأة كبطاقة: تُعلّق بالفيلكرو بجانب اللوحة وتُبدّل كلما صار شيء آخر هو المهم.",
+            ru: "Каждое задание и награда – карточкой: на липучках они висят рядом с таблицей и меняются, когда важно другое.",
+          })}
+          cards={[
+            ...board.tasks.map((task) => {
+              const own = task.photo ? photos.get(task.photo) : undefined;
+              return { emoji: task.emoji, picture: own ?? itemPicture(task, "task"), ...(own ? { photo: true } : {}), label: taskLabel(task) };
+            }),
+            ...(board.reward ? [{ emoji: board.reward.emoji, picture: itemPicture(board.reward, "reward"), label: rewardLabel(board.reward) }] : []),
+          ]}
+          min={MIN_CARD_MM}
+          least={LEAST_CARD_MM}
+          size={options.cardSize}
+          onSize={(cardSize) => onChange({ cardSize })}
+          theme={theme}
+          name={t({
+            en: "reward-chart-cards",
+            de: "belohnungstafel-karten",
+            zh: "奖励表-卡片",
+            hi: "इनाम-चार्ट-कार्ड",
+            es: "tabla-de-premios-tarjetas",
+            ar: "لوحة-المكافآت-بطاقات",
+            ru: "таблица-наград-карточки",
+          })}
+          format={options.photo}
+          onFormat={(photo) => onChange({ photo })}
+        />
+      )}
       {medium === "poster" && poster}
       {(medium === "a4" || onPaper) && (
         <SettingsGroup
@@ -281,69 +359,6 @@ export function PrintPanel({
         </SettingsGroup>
       )}
       {(medium === "a4" || onPaper) && <Preview orientation={orientation}>{pages}</Preview>}
-      {way === "cards" && cardsOn === "photo" && (
-        <PhotoPrint
-          title={`${mark.emoji} ${t({ de: "Sterne zum Ankletten: als Fotoabzug", en: "Stars to stick on with Velcro: as a photo print", zh: "用魔术贴贴的星星：冲印成照片", hi: "वेल्क्रो से चिपकाने वाले सितारे: फ़ोटो प्रिंट", es: "Estrellas para pegar con velcro: como copia fotográfica", ar: "نجوم للتثبيت بالفيلكرو: كصورة مطبوعة", ru: "Звёзды на липучках: как фотоотпечаток" })}`}
-          note={t({
-            de: "Ein Foto voller Zeichen der Tafel: ausgeschnitten und mit Klettpunkten bekommt Ihr Kind jeden Stern zum Selbst-Ankletten, und die Tafel hält viele Wochen.",
-            en: "A photo full of the chart’s marks: cut out and with Velcro dots, every star is one your child can stick on, and the chart lasts many weeks.",
-            zh: "一张印满奖励表标记的照片：剪开并贴上魔术贴后，孩子可以自己贴上每一颗星星，奖励表能用好几周。",
-            hi: "चार्ट के निशानों से भरी एक फ़ोटो: काटकर वेल्क्रो डॉट लगाने पर हर सितारा बच्चा खुद चिपका सकता है, और चार्ट कई हफ़्ते चलता है।",
-            es: "Una foto llena de las marcas de la tabla: recortadas y con puntos de velcro, su peque puede pegar cada estrella, y la tabla dura muchas semanas.",
-            ar: "صورة مليئة بعلامات اللوحة: بعد قصّها وإضافة نقاط الفيلكرو يستطيع طفلكم تثبيت كل نجمة بنفسه، وتدوم اللوحة أسابيع كثيرة.",
-            ru: "Фото, полное значков таблицы: вырезанные и с липучками, каждую звезду ребёнок сможет прикрепить сам, а таблица прослужит много недель.",
-          })}
-          cards={Array.from({ length: stars.cols * stars.rows }, () => ({ emoji: mark.emoji, picture: markPicture(mark) }))}
-          min={MIN_STAR_MM}
-          theme={theme}
-          name={t({
-            de: "belohnungstafel-sterne",
-            en: "reward-chart-stars",
-            zh: "奖励表-星星",
-            hi: "इनाम-चार्ट-सितारे",
-            es: "tabla-de-premios-estrellas",
-            ar: "لوحة-المكافآت-نجوم",
-            ru: "таблица-наград-звёзды",
-          })}
-          format={options.photo}
-          onFormat={(photo) => onChange({ photo })}
-        />
-      )}
-      {way === "cards" && cardsOn === "photo" && (
-        <PhotoPrint
-          title={`🃏 ${t({ en: "Tasks and reward as photo prints", de: "Aufgaben und Belohnung als Fotoabzug", zh: "任务和奖励冲印成照片", hi: "काम और इनाम फ़ोटो प्रिंट के रूप में", es: "Tareas y premio como copias fotográficas", ar: "المهام والمكافأة كصور مطبوعة", ru: "Задания и награда фотоотпечатками" })}`}
-          note={t({
-            en: "Every task and the reward as a card: with Velcro they hang beside the chart and are swapped whenever something else counts.",
-            de: "Jede Aufgabe und die Belohnung als Karte: mit Klett hängen sie neben der Tafel und werden getauscht, wann immer etwas anderes zählt.",
-            zh: "每个任务和奖励各一张卡片：用魔术贴挂在奖励表旁边，想换的时候随时换。",
-            hi: "हर काम और इनाम एक कार्ड के रूप में: वेल्क्रो से वे चार्ट के पास टँगते हैं और जब भी कुछ और गिनना हो, बदल दिए जाते हैं।",
-            es: "Cada tarea y el premio como tarjeta: con velcro cuelgan junto a la tabla y se cambian cuando cuenta otra cosa.",
-            ar: "كل مهمة والمكافأة كبطاقة: تُعلّق بالفيلكرو بجانب اللوحة وتُبدّل كلما صار شيء آخر هو المهم.",
-            ru: "Каждое задание и награда – карточкой: на липучках они висят рядом с таблицей и меняются, когда важно другое.",
-          })}
-          cards={[
-            ...board.tasks.map((task) => {
-              const own = task.photo ? photos.get(task.photo) : undefined;
-              return { emoji: task.emoji, picture: own ?? itemPicture(task, "task"), ...(own ? { photo: true } : {}), label: taskLabel(task) };
-            }),
-            ...(board.reward ? [{ emoji: board.reward.emoji, picture: itemPicture(board.reward, "reward"), label: rewardLabel(board.reward) }] : []),
-          ]}
-          min={MIN_CARD_MM}
-          least={LEAST_CARD_MM}
-          theme={theme}
-          name={t({
-            en: "reward-chart-cards",
-            de: "belohnungstafel-karten",
-            zh: "奖励表-卡片",
-            hi: "इनाम-चार्ट-कार्ड",
-            es: "tabla-de-premios-tarjetas",
-            ar: "لوحة-المكافآت-بطاقات",
-            ru: "таблица-наград-карточки",
-          })}
-          format={options.photo}
-          onFormat={(photo) => onChange({ photo })}
-        />
-      )}
       <PrintRoot className="rw-print-root">{pages}</PrintRoot>
     </section>
   );

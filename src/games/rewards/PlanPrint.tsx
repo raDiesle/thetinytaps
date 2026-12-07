@@ -7,15 +7,27 @@ import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
 import { LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
-import { PhotoPrint } from "./PhotoPrint";
+import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
-import { type PosterCompanion, PosterGuide, PosterPrint, usePosterUnit } from "./PosterPrint";
+import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
+import { PrintGuide } from "./PrintGuide";
 import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
-import { FinishStep, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { extrasFor, FinishStep, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
-import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, TICK_FIELDS, type TickWay } from "./settings";
+import {
+  type CardSize,
+  type CardsMedium,
+  defaultExtras,
+  MAX_TICK_FIELDS,
+  type NowMark,
+  type PrintExtra,
+  type PrintMedium,
+  type PrintWay,
+  TICK_FIELDS,
+  type TickWay,
+} from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
 
 /** How a plan is printed. */
@@ -40,6 +52,10 @@ export interface PlanPrintOptions {
   tick?: TickWay;
   /** How many rings each card gets, alike for the whole sheet (`TICK_FIELDS` where missing). */
   tickFields?: number;
+  /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
+  extras?: PrintExtra[];
+  /** The picture cards' size on a photo print; missing: medium. */
+  cardSize?: CardSize;
 }
 
 /**
@@ -165,8 +181,10 @@ const PLAN_CARDS_ON: EnglishFirst = {
 /**
  * Printing a plan, as the steps after „Drucken oder am Bildschirm?“, the same as a board's (`PrintPanel`): „way“ – every
  * card fixed on the sheet, or cards to swap; „medium“ – where the sheet and the cards are printed; „finish“ – on a
- * Jetzt – Dann what shows the card that is up or done; „print“ – only what was chosen, with the print as it comes, and
- * over it the poster's guide and ideas for finishing and using the chart (`PosterGuide`, `PrintTips`). A Countdown has no cards and skips „way“.
+ * Jetzt – Dann what shows the card that is up or done; „print“ – only what was chosen, with the print as it comes:
+ * over it the ideas for finishing and using the chart to pick (`PrintTips`), then the picture cards as photo prints,
+ * then the chart itself (user request, 7 December 2026: „Bildkarten vor dem eigentlichen Planer“); „guide“ – what to do
+ * with it all, following those choices (`PrintGuide`). A Countdown has no cards and skips „way“.
  */
 export function PlanPrint({
   plan: shown,
@@ -216,6 +234,10 @@ export function PlanPrint({
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const unit = usePosterUnit();
   const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
+  // The ideas this chart can have, and those picked: stickers (crosses where a pen marks), the arrow and Velcro where they exist.
+  const can = { cards, arrow: printsArrow(plan) && !fields };
+  const extras = (options.extras ?? defaultExtras({ ...can, pen: options.tick === "pen" })).filter((e) => extrasFor(can).includes(e));
+  const photoFacts = usePhotoFacts(options.photo, { count: distinctSteps(plan).length, size: options.cardSize });
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
   if (step === "way")
@@ -261,6 +283,10 @@ export function PlanPrint({
       />
     );
 
+  // On A4 come the sheet where it goes there, the cards where they go on paper, and the rituals' words in any case.
+  const a4 = medium === "a4" || onPaper || rituals || posterArrow;
+  if (step === "guide") return <PrintGuide medium={medium} cards={cards ? cardsOn : undefined} a4={a4} extras={extras} photo={photoFacts} />;
+
   const poster = (
     <PosterPrint
       formats={formats}
@@ -281,17 +307,10 @@ export function PlanPrint({
       onChange={(patch) => onChange({ poster: { ...options.poster, ...patch } })}
     />
   );
-  // On A4 come the sheet where it goes there, the cards where they go on paper, and the rituals' words in any case.
-  const a4 = medium === "a4" || onPaper || rituals || posterArrow;
   return (
     <section className="settings rw-print-panel">
-      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026); for a poster the ideas are the guide's first step. */}
-      {medium === "poster" ? (
-        <PosterGuide cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
-      ) : (
-        <PrintTips poster={false} cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
-      )}
-      {medium === "poster" && poster}
+      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
+      <PrintTips poster={medium === "poster"} {...can} picked={extras} onPick={(next) => onChange({ extras: next })} />
       {cards && cardsOn === "photo" && (
         <PhotoPrint
           title={t({
@@ -330,8 +349,11 @@ export function PlanPrint({
           })}
           format={options.photo}
           onFormat={(photo) => onChange({ photo })}
+          size={options.cardSize}
+          onSize={(cardSize) => onChange({ cardSize })}
         />
       )}
+      {medium === "poster" && poster}
       {a4 && (
         <SettingsGroup
           title={`📄 ${t({ en: "On A4 paper", de: "Auf A4-Papier", zh: "打印在纸上", hi: "कागज़ पर", es: "En papel A4", ar: "على الورق", ru: "На бумаге А4" })}`}

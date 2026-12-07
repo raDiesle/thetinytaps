@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import type { Theme } from "./catalog";
-import { VelcroLink } from "./shopLinks";
-import { cardCm, PHOTO_FORMATS, PHOTO_SAFE_MM, type PhotoFormat, type PhotoLayout, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
+import type { CardSize } from "./settings";
+import { CARD_SIZES, cardCm, PHOTO_FORMATS, PHOTO_SAFE_MM, type PhotoFormat, type PhotoLayout, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
 
 /** One card on a photo: a picture and, for a plan's step, its name. */
 export interface PhotoCard {
@@ -59,9 +59,11 @@ const FIT: Localized<(f: { per: number; cm: string; size: string; inches: string
 };
 
 /**
- * Cards as photo prints: the grown-up picks a photo size every shop has, sees the photos, saves them as JPG
- * (or shares them straight to the photo app or a shop's app on a phone) and orders them like holiday photos.
- * A guide below says how, up to the Velcro dots. Used by the Tagesplan (its pictures) and the board (its stars).
+ * Cards as photo prints: the grown-up picks a photo size every shop has – and for picture cards their size, small,
+ * medium or large (user request, 7 December 2026: „biete mehrere Größen an“) –, sees the photos, saves them as JPG (or
+ * shares them straight to the photo app or a shop's app on a phone) from a strip on each photo's top edge, and orders
+ * them like holiday photos. How, up to the Velcro dots, is the wizard's last step (`PrintGuide`). Used by the Tagesplan
+ * (its pictures) and the board (its stars and its task cards).
  */
 export function PhotoPrint({
   cards,
@@ -73,6 +75,8 @@ export function PhotoPrint({
   onFormat,
   title,
   note,
+  size,
+  onSize,
 }: {
   cards: PhotoCard[];
   /** The smallest card in mm (`MIN_CARD_MM`, `MIN_STAR_MM`). */
@@ -87,17 +91,20 @@ export function PhotoPrint({
   title: string;
   /** A line under the size choice: what is on the photos and what for. */
   note: string;
+  /** The picture cards' size, where it is chosen here (`CARD_SIZES`: its `min` and `least` stand for those given). */
+  size?: CardSize;
+  onSize?: (size: CardSize) => void;
 }) {
   const t = useT();
   const { speechLang } = useAppLanguage();
   const format = photoFormat(formatId);
-  const layout = photoLayout(format, min, cards.length, least);
+  const sizes = onSize ? CARD_SIZES[size ?? "medium"] : { min, least };
+  const layout = photoLayout(format, sizes.min, cards.length, sizes.least);
   const perPhoto = layout.cols * layout.rows;
   const photos = useJpegs(cards, format, layout, theme);
   const count = photoSheets(cards, perPhoto).length;
   const cm = cardCm(layout, speechLang);
-  // „10 × 15 cm“ with the language's own centimetres.
-  const sized = (f: PhotoFormat) => f.label.replace("cm", t(CM));
+  const sized = useSized();
 
   return (
     <SettingsGroup title={title}>
@@ -107,13 +114,34 @@ export function PhotoPrint({
         onChange={onFormat}
         options={PHOTO_FORMATS.map((f) => ({ value: f.id, label: sized(f) }))}
       />
+      {onSize && (
+        <Choice
+          label={t({
+            en: "Card size",
+            de: "Kartengröße",
+            zh: "卡片大小",
+            hi: "कार्ड का साइज़",
+            es: "Tamaño de tarjeta",
+            ar: "حجم البطاقة",
+            ru: "Размер карточек",
+          })}
+          value={size ?? "medium"}
+          onChange={onSize}
+          options={[
+            { value: "small", label: t({ en: "Small", de: "Klein", zh: "小", hi: "छोटा", es: "Pequeño", ar: "صغير", ru: "Маленькие" }) },
+            { value: "medium", label: t({ en: "Medium", de: "Mittel", zh: "中", hi: "मध्यम", es: "Mediano", ar: "متوسط", ru: "Средние" }) },
+            { value: "large", label: t({ en: "Large", de: "Groß", zh: "大", hi: "बड़ा", es: "Grande", ar: "كبير", ru: "Большие" }) },
+          ]}
+        />
+      )}
       <p className="setting-note">
         {note} {t(FIT)({ per: perPhoto, cm, size: sized(format), inches: format.inches, count })}
       </p>
       <div className="rw-photos">
         {photos.map((photo, i) => (
+          // „Speichern“ and „Teilen“ on a strip fixed to the photo's top edge (user request, 7 December 2026: „direkt oben
+          // am Bild … mehr integriert beim Bild als darunter mit Abstand“).
           <figure key={photo.url} className="rw-photo">
-            <img src={photo.url} alt={t(PHOTO_OF)(i + 1, photos.length)} style={{ aspectRatio: `${format.width} / ${format.height}` }} />
             <figcaption>
               <a className="rw-photo-button" href={photo.url} download={`${name}-${format.id}-${i + 1}.jpg`}>
                 💾 {t(SAVE)}
@@ -124,142 +152,34 @@ export function PhotoPrint({
                 </button>
               )}
             </figcaption>
+            <img src={photo.url} alt={t(PHOTO_OF)(i + 1, photos.length)} style={{ aspectRatio: `${format.width} / ${format.height}` }} />
           </figure>
         ))}
       </div>
-      <PhotoGuide size={sized(format)} inches={format.inches} cm={cm} />
     </SettingsGroup>
   );
 }
 
-/** The steps from saved picture to card on the wall, each with a big picture of its own. */
-function PhotoGuide({ size, inches, cm }: { size: string; inches: string; cm: string }) {
+/** „10 × 15 cm“ with the language's own centimetres. */
+function useSized() {
   const t = useT();
-  const steps: { emoji: string; title: string; text: string }[] = [
-    {
-      emoji: "💾",
-      title: t({
-        de: "Fotos speichern",
-        en: "Save the photos",
-        zh: "保存照片",
-        hi: "फ़ोटो सेव करें",
-        es: "Guardar las fotos",
-        ar: "حفظ الصور",
-        ru: "Сохраните фото",
-      }),
-      text: t({
-        de: "„Speichern“ legt jedes Foto als JPG ab. Auf dem Handy geht es mit „Teilen“ → „Bild sichern“ direkt in die Fotos – oder gleich in die App Ihres Fotodienstes.",
-        en: "“Save” stores each photo as a JPG. On a phone, “Share” → “Save Image” puts it straight into your photos – or right into your photo service’s app.",
-        zh: "“保存”会把每张照片存成图片。在手机上点“分享”→“存储图像”，即可直接存进相册——或直接发到冲印服务的应用里。",
-        hi: "„सेव करें“ से हर फ़ोटो एक तस्वीर फ़ाइल के रूप में सेव होती है। फ़ोन पर „शेयर करें“ → „इमेज सेव करें“ से वह सीधे फ़ोटो में जाती है – या सीधे आपकी फ़ोटो सेवा के ऐप में।",
-        es: "«Guardar» guarda cada foto como JPG. En el móvil, con «Compartir» → «Guardar imagen» va directamente a las fotos, o a la app de su servicio de fotos.",
-        ar: "«حفظ» يحفظ كل صورة كملف صورة. على الهاتف: «مشاركة» ← «حفظ الصورة» فتنتقل مباشرة إلى الصور – أو إلى تطبيق خدمة الطباعة لديكم.",
-        ru: "«Сохранить» сохраняет каждое фото как картинку. На телефоне «Поделиться» → «Сохранить изображение» отправит его прямо в фотографии – или сразу в приложение фотосервиса.",
-      }),
-    },
-    {
-      emoji: "🛒",
-      title: t({
-        de: "Wie Urlaubsfotos bestellen",
-        en: "Order them like vacation photos",
-        zh: "像普通照片一样冲印",
-        hi: "छुट्टियों की फ़ोटो की तरह प्रिंट कराएँ",
-        es: "Pídalas como fotos de vacaciones",
-        ar: "اطلبوها مثل صور العطلة",
-        ru: "Закажите, как фото из отпуска",
-      }),
-      // No shop is named: they differ from country to country (user request, 5 December 2026).
-      text: t({
-        de: `Format ${size} – das gibt es überall: am Fotoautomaten in der Drogerie, im Fotogeschäft oder online, bei einem Fotoservice Ihrer Wahl. Wählen Sie „matt“: Es spiegelt nicht und zeigt keine Fingerabdrücke. Die Karten reichen bis an den Rand – schneidet der Dienst dort etwas ab, fehlt nur ein Streifen ihres farbigen Rands.`,
-        en: `Size ${inches} (${size}) is available everywhere: at a photo kiosk in a drugstore, at a photo shop or online. Choose “matte”: it doesn’t reflect and shows no fingerprints. The cards reach the edge – if the service trims a little there, only a strip of their colored rim goes.`,
-        zh: `${size}（${inches}）这个尺寸到处都能冲印：商场或药妆店的自助冲印机、照相馆或网上冲印。请选“哑光”：不反光，也不留指纹。卡片一直铺到照片边缘——即使冲印时边上被裁掉一点，也只少了卡片彩色边框外的一窄条。`,
-        hi: `${size} (${inches}) का साइज़ हर जगह मिलता है: फ़ोटो कियोस्क पर, फ़ोटो स्टूडियो में या ऑनलाइन। „मैट“ चुनें: इसमें चमक नहीं आती और उँगलियों के निशान नहीं दिखते। कार्ड किनारे तक जाते हैं – अगर सेवा वहाँ थोड़ा काट दे, तो सिर्फ़ उनके रंगीन किनारे की एक पतली पट्टी जाती है।`,
-        es: `El tamaño ${size} (${inches}) se encuentra en todas partes: en la máquina de fotos de una droguería, en una tienda de fotografía o en internet. Elija «mate»: no hace reflejos ni deja huellas. Las tarjetas llegan hasta el borde: si el servicio recorta un poco ahí, solo se pierde una franja de su borde de color.`,
-        ar: `مقاس ${size} (${inches}) متوفر في كل مكان: في أجهزة طباعة الصور في المتاجر، أو في محل تصوير، أو عبر الإنترنت. اختاروا «مطفي»: لا يعكس الضوء ولا تظهر عليه البصمات. تصل البطاقات إلى الحافة – وإذا قصّت الخدمة شيئًا هناك، فلا يضيع إلا شريط رفيع من حافتها الملوّنة.`,
-        ru: `Формат ${size} (${inches}) есть везде: в фотоавтомате в магазине, в фотоателье или онлайн. Выберите матовую бумагу: она не бликует, и на ней не видно отпечатков пальцев. Карточки доходят до самого края – если сервис там немного обрежет, пропадёт лишь полоска их цветной каймы.`,
-      }),
-    },
-    {
-      emoji: "✂️",
-      title: t({ de: "Zuschneiden", en: "Cut them out", zh: "裁剪", hi: "काटें", es: "Recortar", ar: "القص", ru: "Разрежьте" }),
-      text: t({
-        de: `Nur entlang der gestrichelten Linien, mit Schere oder Papierschneider: Außen ist nichts zu schneiden, und jeder Schnitt trennt zwei Karten. Jede Karte ist dann ${cm} cm groß. Runden Sie die Ecken ab (Schere oder Eckenrunder): Spitze Ecken piksen.`,
-        en: `Only along the dashed lines, with scissors or a paper cutter: nothing to cut round the outside, and every cut separates two cards. Each card is then ${cm} cm. Round off the corners (scissors or a corner rounder): pointed corners poke.`,
-        zh: `只需用剪刀或裁纸刀沿虚线裁开：外边不用剪，每一刀分开两张卡片。每张卡片 ${cm} 厘米大小。把角修圆（用剪刀或圆角器）：尖角会扎人。`,
-        hi: `सिर्फ़ धारीदार लाइनों पर कैंची या पेपर कटर से काटें: बाहर से कुछ नहीं काटना, और हर कट से दो कार्ड अलग होते हैं। हर कार्ड ${cm} सेमी का होगा। कोने गोल कर दें (कैंची या कॉर्नर राउंडर से): नुकीले कोने चुभते हैं।`,
-        es: `Solo por las líneas discontinuas, con tijeras o guillotina: por fuera no hay nada que recortar, y cada corte separa dos tarjetas. Cada tarjeta mide entonces ${cm} cm. Redondee las esquinas (con tijeras o un redondeador de esquinas): las esquinas puntiagudas pinchan.`,
-        ar: `على الخطوط المتقطعة فقط، بالمقص أو بقطّاعة الورق: لا شيء للقص من الخارج، وكل قصّة تفصل بطاقتين. يصبح حجم كل بطاقة ${cm} سم. دوّروا الزوايا (بالمقص أو بأداة تدوير الزوايا): الزوايا الحادة تخز.`,
-        ru: `Только по пунктирным линиям, ножницами или резаком: снаружи ничего не обрезать, и каждый разрез отделяет две карточки. Каждая карточка будет ${cm} см. Закруглите уголки (ножницами или угловым дыроколом): острые углы колются.`,
-      }),
-    },
-    {
-      emoji: "🧷",
-      title: t({ de: "Klett dran", en: "Add Velcro", zh: "贴上魔术贴", hi: "वेल्क्रो लगाएँ", es: "Ponga velcro", ar: "ثبّتوا الفيلكرو", ru: "Приклейте липучки" }),
-      text: t({
-        de: "Selbstklebende Klettpunkte (20 mm) halten am besten: die weiche Seite hinten auf jede Karte, die harte Seite auf Tafel, Tür, Schrank oder ein Stück Filz. Fotopapier ist fest und abwischbar – Laminieren ist nicht nötig.",
-        en: "Self-adhesive Velcro dots (20 mm) hold best: the soft side on the back of each card, the hard side on a board, door, cupboard or a piece of felt. Photo paper is firm and wipeable – no need to laminate.",
-        zh: "自粘魔术贴圆点（20 毫米）最牢固：软面贴在每张卡片背面，硬面贴在板子、门、柜子或一块毛毡上。相纸结实又能擦拭——不需要过塑。",
-        hi: "खुद चिपकने वाले वेल्क्रो डॉट (20 मिमी) सबसे अच्छे रहते हैं: नरम हिस्सा हर कार्ड के पीछे, खुरदरा हिस्सा बोर्ड, दरवाज़े, अलमारी या फ़ेल्ट के टुकड़े पर। फ़ोटो पेपर मज़बूत होता है और पोंछा जा सकता है – लैमिनेट करने की ज़रूरत नहीं।",
-        es: "Los puntos de velcro adhesivos (20 mm) son los que mejor sujetan: el lado suave detrás de cada tarjeta, el lado áspero en un tablero, una puerta, un armario o un trozo de fieltro. El papel fotográfico es firme y se puede limpiar: no hace falta plastificar.",
-        ar: "نقاط الفيلكرو اللاصقة (20 ملم) تثبت أفضل: الجانب الناعم خلف كل بطاقة، والجانب الخشن على لوح أو باب أو خزانة أو قطعة لباد. ورق الصور متين ويمكن مسحه – لا حاجة إلى التغليف.",
-        ru: "Лучше всего держатся самоклеящиеся липучки-кружки (20 мм): мягкая сторона – на обратную сторону карточки, жёсткая – на доску, дверь, шкаф или кусок фетра. Фотобумага плотная и моется – ламинировать не нужно.",
-      }),
-    },
-    {
-      emoji: "👀",
-      title: t({
-        de: "Sicher für Kleine",
-        en: "Safe for little ones",
-        zh: "对小宝宝安全",
-        hi: "छोटों के लिए सुरक्षित",
-        es: "Seguro para los pequeños",
-        ar: "آمن للصغار",
-        ru: "Безопасно для малышей",
-      }),
-      text: t({
-        de: "Klettpunkte fest andrücken und einen Tag ruhen lassen, dann halten sie. Ab und zu nachsehen, ob einer lose ist: Kleine Teile gehören nicht in den Mund. Keine kleinen Magnete – unter drei Jahren können sie verschluckt werden.",
-        en: "Press the Velcro dots on firmly and let them rest for a day, then they hold. Check now and then whether one is loose: small parts don’t belong in the mouth. No small magnets – children under three can swallow them.",
-        zh: "把魔术贴压紧，放置一天，就能贴牢。时不时检查有没有松动：小零件不能放进嘴里。不要用小磁铁——三岁以下的孩子可能会吞下去。",
-        hi: "वेल्क्रो डॉट को ज़ोर से दबाएँ और एक दिन छोड़ दें, फिर वे टिके रहते हैं। बीच-बीच में देखें कि कोई ढीला तो नहीं: छोटी चीज़ें मुँह में नहीं जानी चाहिए। छोटे चुंबक नहीं – तीन साल से छोटे बच्चे उन्हें निगल सकते हैं।",
-        es: "Presione bien los puntos de velcro y déjelos reposar un día; así aguantan. Compruebe de vez en cuando si alguno se ha soltado: las piezas pequeñas no deben ir a la boca. Nada de imanes pequeños: los menores de tres años pueden tragárselos.",
-        ar: "اضغطوا نقاط الفيلكرو جيدًا واتركوها يومًا لتثبت. تفقّدوها من حين لآخر لئلا تكون إحداها مرتخية: القطع الصغيرة لا مكان لها في الفم. لا مغناطيسات صغيرة – قد يبتلعها الأطفال دون الثالثة.",
-        ru: "Плотно прижмите липучки и дайте им сутки полежать – тогда они держат. Время от времени проверяйте, не отклеилась ли какая-нибудь: мелким деталям не место во рту. Никаких маленьких магнитов – дети до трёх лет могут их проглотить.",
-      }),
-    },
-  ];
-  return (
-    <details className="rw-photo-guide" open>
-      <summary>
-        📸{" "}
-        {t({
-          de: "Anleitung: vom Foto zur Klett-Tafel",
-          en: "Guide: from photo to Velcro board",
-          zh: "说明：从照片到魔术贴板",
-          hi: "तरीका: फ़ोटो से वेल्क्रो बोर्ड तक",
-          es: "Guía: de la foto al tablero de velcro",
-          ar: "الدليل: من الصورة إلى لوحة الفيلكرو",
-          ru: "Инструкция: от фото до доски на липучках",
-        })}
-      </summary>
-      <ol>
-        {steps.map((step, i) => (
-          <li key={step.emoji}>
-            <span className="rw-photo-step" aria-hidden>
-              <span className="rw-photo-step-emoji">{step.emoji}</span>
-              <span className="rw-photo-step-number">{i + 1}</span>
-            </span>
-            <span>
-              <strong>{step.title}</strong>
-              <span>
-                {step.text}
-                {step.emoji === "🧷" && <VelcroLink />}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </details>
-  );
+  return (f: PhotoFormat) => f.label.replace("cm", t(CM));
+}
+
+/**
+ * What the guide says of the photo prints (`PrintGuide`): their size as shops write it and, for picture cards, each
+ * card's in cm – the same layout `PhotoPrint` draws.
+ */
+export function usePhotoFacts(formatId: string | undefined, cards?: { count: number; size?: CardSize }) {
+  const { speechLang } = useAppLanguage();
+  const sized = useSized();
+  const format = photoFormat(formatId);
+  const sizes = cards && CARD_SIZES[cards.size ?? "medium"];
+  return {
+    size: sized(format),
+    inches: format.inches,
+    cm: cards && sizes ? cardCm(photoLayout(format, sizes.min, cards.count, sizes.least), speechLang) : undefined,
+  };
 }
 
 /** A photo drawn and ready to save: its JPG and an address for it. */

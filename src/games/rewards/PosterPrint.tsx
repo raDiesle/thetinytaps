@@ -4,7 +4,6 @@ import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { type Theme, themeVars } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
-import { PrintTips, type TipsFor } from "./PrintSteps";
 import {
   blurriest,
   CUSTOM_POSTER,
@@ -318,8 +317,21 @@ export function PosterPrint({
               })}
         </p>
       )}
-      {/* The preview big, with what is done with it hanging right on its foot (user request, 7 December 2026). */}
+      {/* The preview big, „Speichern“ and „Teilen“ on a strip fixed to its top edge (user request, 7 December 2026: „direkt
+          oben am Bild … mehr integriert beim Bild“, earlier that day on its foot). */}
       <figure className="rw-poster-figure" style={{ "--rw-poster-ratio": real.width / real.height } as CSSProperties}>
+        {ready && drawn && (
+          <figcaption className="rw-poster-buttons">
+            <a className="rw-photo-button" href={drawn.url} download={file}>
+              💾 {t(SAVE)}
+            </a>
+            {canShare(drawn.blob) && (
+              <button type="button" className="rw-photo-button" onClick={() => share(drawn.blob, file)}>
+                📤 {t(SHARE)}
+              </button>
+            )}
+          </figcaption>
+        )}
         <div className="rw-poster-frame" style={{ aspectRatio: `${real.width} / ${real.height}` }}>
           {drawn && (
             <button type="button" className="rw-poster-open" onClick={() => setShownBig(true)} title={t(SHOW_BIG)} aria-label={t(SHOW_BIG)}>
@@ -340,18 +352,6 @@ export function PosterPrint({
             </span>
           )}
         </div>
-        {ready && drawn && (
-          <figcaption className="rw-poster-buttons">
-            <a className="rw-photo-button" href={drawn.url} download={file}>
-              💾 {t(SAVE)}
-            </a>
-            {canShare(drawn.blob) && (
-              <button type="button" className="rw-photo-button" onClick={() => share(drawn.blob, file)}>
-                📤 {t(SHARE)}
-              </button>
-            )}
-          </figcaption>
-        )}
       </figure>
       {shownBig && drawn && <BigPoster url={drawn.url} alt={posterAlt} onClose={() => setShownBig(false)} />}
       {createPortal(
@@ -570,94 +570,6 @@ function inlineSvgStyles(root: HTMLElement): () => void {
       if (style === null) el.removeAttribute("style");
       else el.setAttribute("style", style);
     });
-}
-
-/**
- * From the photo service's offer to the poster on the wall (T-32, T-34), three short steps. It stands at the top of the
- * print step, before the sizes (user request, 7 December 2026: one first checks what one's photo service prints, then
- * knows what to pick), and says only what is needed (same day: „so kurz wie möglich“). Later that day: never folded,
- * no emoji, its heading only „Anleitung“, no step „pick the same size“ (the sizes stand right below it), and the ideas
- * for finishing and using the chart (`PrintTips`) are part of its first step, where one checks what the service offers.
- */
-export function PosterGuide({ cards, arrow }: Omit<TipsFor, "poster" | "bare">) {
-  const t = useT();
-  const steps: { id: string; title: string; text: string; more?: ReactNode }[] = [
-    {
-      id: "check",
-      title: t({
-        en: "Check your photo service",
-        de: "Fotoservice prüfen",
-        zh: "查看冲印服务",
-        hi: "फ़ोटो सेवा देखें",
-        es: "Consulte su servicio de fotos",
-        ar: "تحقّقوا من خدمة الصور",
-        ru: "Проверьте фотосервис",
-      }),
-      text: t({
-        en: "Which sizes and materials does it offer?",
-        de: "Welche Größen und Materialien gibt es?",
-        zh: "它提供哪些尺寸和材质？",
-        hi: "कौन-से साइज़ और मटीरियल मिलते हैं?",
-        es: "¿Qué tamaños y materiales ofrece?",
-        ar: "ما المقاسات والمواد المتاحة؟",
-        ru: "Какие размеры и материалы есть?",
-      }),
-      more: <PrintTips poster cards={cards} arrow={arrow} bare />,
-    },
-    {
-      id: "save",
-      title: t({
-        en: "Save or share",
-        de: "Speichern oder teilen",
-        zh: "保存或分享",
-        hi: "सेव या शेयर करें",
-        es: "Guarde o comparta",
-        ar: "احفظوا أو شاركوا",
-        ru: "Сохраните или отправьте",
-      }),
-      text: t({
-        en: "A JPG in exactly the poster’s shape.",
-        de: "Ein JPG genau im Format des Posters.",
-        zh: "完全符合海报比例的 JPG。",
-        hi: "पोस्टर के ठीक आकार में एक JPG।",
-        es: "Un JPG con la forma exacta del póster.",
-        ar: "ملف JPG بشكل الملصق تمامًا.",
-        ru: "JPG точно в форме постера.",
-      }),
-    },
-    {
-      id: "order",
-      title: t({ en: "Order", de: "Bestellen", zh: "下单", hi: "ऑर्डर करें", es: "Pídalo", ar: "اطلبوه", ru: "Закажите" }),
-      text: t({
-        en: "Matte, “whole picture”, no border.",
-        de: "Matt, „ganzes Bild“, ohne Rand.",
-        zh: "哑光、“完整图片”、无边框。",
-        hi: "मैट, „पूरी तस्वीर“, बिना किनारे।",
-        es: "Mate, «imagen completa», sin borde.",
-        ar: "مطفأ، «الصورة كاملة»، بلا حافة.",
-        ru: "Матовый, «изображение целиком», без полей.",
-      }),
-    },
-  ];
-  return (
-    <section className="rw-poster-guide">
-      <h3>{t({ en: "Guide", de: "Anleitung", zh: "说明", hi: "गाइड", es: "Guía", ar: "دليل", ru: "Инструкция" })}</h3>
-      <ol>
-        {steps.map((step, i) => (
-          <li key={step.id}>
-            <span className="rw-poster-guide-number" aria-hidden>
-              {i + 1}
-            </span>
-            <div>
-              <strong>{step.title}</strong>
-              <span>{step.text}</span>
-              {step.more}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
 }
 
 /** Phones can hand a picture straight to the photo app or a photo service's app. */

@@ -1,5 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { cardCm, LEAST_CARD_MM, MAX_CARD_STRETCH, MIN_CARD_MM, MIN_STAR_MM, PHOTO_FORMATS, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
+import {
+  CARD_SIZES,
+  cardCm,
+  LEAST_CARD_MM,
+  MAX_CARD_STRETCH,
+  MIN_CARD_MM,
+  MIN_STAR_MM,
+  PHOTO_FORMATS,
+  photoFormat,
+  photoLayout,
+  photoPx,
+  photoSheets,
+} from "./photo";
 
 describe("photo prints", () => {
   test("the cards fill the whole photo edge to edge: nothing to cut round the outside", () => {
@@ -67,4 +79,21 @@ describe("photo prints", () => {
     expect(photoSheets([], 6)).toEqual([[]]);
     expect(photoSheets([1, 2, 3, 4, 5, 6, 7], 6)).toEqual([[1, 2, 3, 4, 5, 6], [7]]);
   });
+});
+
+// User request, 7 December 2026: „biete mehrere Größen an“ – the picture cards small, medium or large on a photo print.
+test("picture cards on photos come in three sizes", () => {
+  expect(Object.keys(CARD_SIZES)).toEqual(["small", "medium", "large"]);
+  expect(CARD_SIZES.medium).toEqual({ min: MIN_CARD_MM, least: LEAST_CARD_MM });
+  expect(CARD_SIZES.small.min).toBeLessThan(CARD_SIZES.medium.min);
+  expect(CARD_SIZES.large.min).toBeGreaterThan(CARD_SIZES.medium.min);
+  // Bigger cards: fewer on a photo, on every format.
+  for (const format of PHOTO_FORMATS) {
+    const per = (size: keyof typeof CARD_SIZES) => {
+      const l = photoLayout(format, CARD_SIZES[size].min);
+      return l.cols * l.rows;
+    };
+    expect(per("small")).toBeGreaterThan(per("large"));
+    expect(per("large")).toBeGreaterThanOrEqual(1);
+  }
 });

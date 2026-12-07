@@ -24,6 +24,23 @@ export const TICK_FIELDS = 5;
 /** The most rings per card: a whole week, in two rows still big enough for a sticker. */
 export const MAX_TICK_FIELDS = 7;
 
+/**
+ * What the grown-up will use with the printed chart, picked from the print step's tiles (user request, 7 December 2026:
+ * „man kann aktiv auswählen … für welche Variante man sich entscheidet“): stickers, crosses with a whiteboard marker,
+ * the paper arrow, Velcro dots. The guide step after it (`PrintGuide`) follows what is picked.
+ */
+export type PrintExtra = "stickers" | "crosses" | "arrow" | "velcro";
+
+/** The size of a picture card on a photo print, picked beside the photo size (same request: „biete mehrere Größen an“). */
+export type CardSize = "small" | "medium" | "large";
+
+/** The ideas picked where none were picked yet: stickers (or crosses where a pen marks), the arrow and Velcro where they exist. */
+export const defaultExtras = ({ cards, arrow, pen }: { cards: boolean; arrow: boolean; pen?: boolean }): PrintExtra[] => [
+  pen ? "crosses" : "stickers",
+  ...(arrow ? (["arrow"] as const) : []),
+  ...(cards ? (["velcro"] as const) : []),
+];
+
 /** How the board is printed. */
 export interface PrintOptions {
   /** "auto": landscape for most boards, portrait for a day board with one or two tasks. */
@@ -48,6 +65,10 @@ export interface PrintOptions {
   cardsOn?: CardsMedium;
   /** The photo poster's size, margin and companion (T-32). */
   poster?: PosterOptions;
+  /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
+  extras?: PrintExtra[];
+  /** The task cards' size on a photo print; missing: medium. */
+  cardSize?: CardSize;
 }
 
 export interface RewardsSettings {

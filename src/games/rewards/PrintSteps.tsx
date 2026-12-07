@@ -3,8 +3,9 @@ import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
 import { BackArrowIcon, DESIGN, PRINT } from "./pageParts";
-import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, type TickWay } from "./settings";
-import { MarkerLink, StickerLink, VelcroLink } from "./shopLinks";
+import { EXTRA_WORDS, GUIDE } from "./PrintGuide";
+import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintExtra, type PrintMedium, type PrintWay, type TickWay } from "./settings";
+import { MarkerLink, StickerLink } from "./shopLinks";
 
 // Making a chart as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
 // Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“): the chart's content is changed, then its style,
@@ -15,7 +16,7 @@ import { MarkerLink, StickerLink, VelcroLink } from "./shopLinks";
 // einem Wort jeden Schritt beschreibt“, replacing the bare „Weiter“ of 5 December).
 
 /** The steps of making a chart, in their order. */
-export type MakeStep = "edit" | "style" | "output" | "way" | "medium" | "finish" | "print";
+export type MakeStep = "edit" | "style" | "output" | "way" | "medium" | "finish" | "print" | "guide";
 
 /** A step of the stepper: the wizard (＋ Neu) asks the kind and the view before the chart's own steps. */
 export type WizardStep = "kind" | "span" | MakeStep;
@@ -64,6 +65,7 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
     ru: "Рамка и отметки",
   },
   print: PRINT,
+  guide: GUIDE,
 };
 
 /** The wizard's two questions before the chart's steps, as „Zurück“ and the stepper say them. */
@@ -91,6 +93,7 @@ export const STEP_WORDS: Record<WizardStep, EnglishFirst> = {
   medium: { en: "Format", de: "Format", zh: "规格", hi: "आकार", es: "Formato", ar: "المقاس", ru: "Формат" },
   finish: { en: "Extras", de: "Extras", zh: "细节", hi: "अतिरिक्त", es: "Extras", ar: "الإضافات", ru: "Детали" },
   print: { en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट", es: "Imprimir", ar: "الطباعة", ru: "Печать" },
+  guide: GUIDE,
 };
 
 /**
@@ -108,6 +111,7 @@ export const STEP_ADDRESS: Record<WizardStep, string> = {
   medium: "format",
   finish: "extras",
   print: "drucken",
+  guide: "anleitung",
 };
 
 /**
@@ -115,7 +119,8 @@ export const STEP_ADDRESS: Record<WizardStep, string> = {
  * asks for paper at once where the sheet is printed, user request, 6 December 2026), then the way where it may have
  * cards (a Countdown has none), where the cards to cut out are printed (`cutOut`: only where they are swapped), the
  * frame and marking where there is something to choose (`finish`: a Jetzt – Dann's arrow, field,
- * stickers or pen), and the print.
+ * stickers or pen), the print, and last the guide from the print to the chart on the wall (`PrintGuide`, user request,
+ * 7 December 2026).
  */
 export const makeSteps = (cards: boolean, cutOut: boolean, finish: boolean): MakeStep[] => [
   "edit",
@@ -125,16 +130,17 @@ export const makeSteps = (cards: boolean, cutOut: boolean, finish: boolean): Mak
   ...(cards && cutOut ? (["medium"] as const) : []),
   ...(finish ? (["finish"] as const) : []),
   "print",
+  "guide",
 ];
 
 /** Every step in its order, whatever a chart skips. */
-const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "finish", "print"];
+const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "finish", "print", "guide"];
 
-/** The step shown for one the chart lacks (a choice changed it away): the next one it has, else the print. */
-export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "print";
+/** The step shown for one the chart lacks (a choice changed it away): the next one it has, else the guide. */
+export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "guide";
 
 /** The step after this one in the order of every step: the step shown for it is then the next one the chart has (`nextStepIn`). */
-export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.indexOf(step) + 1] ?? "print";
+export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.indexOf(step) + 1] ?? "guide";
 
 /**
  * The stepper, in one compact row on top of the step, never sticky – the same row in the wizard (＋ Neu) and while a
@@ -705,6 +711,27 @@ function ArrowPic() {
 const starAt = (cx: number, cy: number) => `M${cx} ${cy - 4.4} l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4z`;
 
 /**
+ * A whiteboard marker as one knows it (user request, 7 December 2026: „der blaue Stift soll realistischer aussehen“):
+ * its blue nib on the next circle, a grey cone, a white barrel with a blue label and a highlight along it, and the blue
+ * cap posted on its back with a clip – lying slanted, as a hand holds it.
+ */
+function MarkerPen() {
+  return (
+    <g transform="translate(86 54) rotate(36)">
+      <path d="M0 0 L5.5 -1.7 L5.5 1.7 z" fill="#2f6fc0" stroke="#1f4f8f" strokeWidth="0.5" strokeLinejoin="round" />
+      <path d="M5.5 -1.7 L11 -3.6 L11 3.6 L5.5 1.7 z" fill="#d6dbe2" stroke={INK} strokeWidth="0.7" strokeLinejoin="round" />
+      <rect x="11" y="-3.6" width="21" height="7.2" rx="1" fill="#f6f8fb" stroke={INK} strokeWidth="0.8" />
+      <rect x="16" y="-3.6" width="9" height="7.2" fill="#2f6fc0" />
+      <path d="M17.5 -0.6 h6 M17.5 1.2 h4" stroke="#ffffff" strokeWidth="0.7" strokeLinecap="round" opacity="0.85" />
+      <path d="M12 -2.3 h3 M26 -2.3 h5" stroke="#ffffff" strokeWidth="0.9" strokeLinecap="round" />
+      <rect x="31" y="-4" width="9.5" height="8" rx="2.2" fill="#2f6fc0" stroke={INK} strokeWidth="0.8" />
+      <rect x="32.5" y="-6" width="7" height="2.2" rx="1" fill="#1f4f8f" stroke={INK} strokeWidth="0.5" />
+      <path d="M32.5 -2.6 h6.5" stroke="#8fb8ec" strokeWidth="0.8" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/**
  * Three cards with a row of fields each, filled more and more. With a pen the fields are crossed; with stickers they
  * hold stars, and beside them stands the backing sheet the stars are peeled from, one column of them with the first
  * one gone (user request, 7 December 2026: „ein Papier, wo die ganzen Sterne zum Abziehen sichtbar sind“).
@@ -735,7 +762,7 @@ function TickPic({ pen }: { pen: boolean }) {
         </g>
       ))}
       {pen ? (
-        <path d="M84 72 l22 -14 4 5 -22 14 -6 1z" fill="#6fa8e8" stroke={INK} strokeWidth="1" />
+        <MarkerPen />
       ) : (
         <g>
           <rect x="98" y="3" width="19" height="74" rx="2" fill="#eef3f8" stroke={INK} strokeWidth="1" />
@@ -1261,29 +1288,6 @@ export function WayStep({ way, onWay, onNext }: { way: PrintWay; onWay: (way: Pr
   );
 }
 
-/** The picture printed onto a thick plate of acrylic glass: its edge seen, a spacer screw in each corner, a glare. */
-function AcrylicPrintPic() {
-  return (
-    <svg viewBox="0 0 120 80">
-      <rect x="19" y="11" width="88" height="62" rx="3" fill="#a9d6ee" stroke={INK} strokeWidth="1" />
-      <rect x="14" y="6" width="88" height="62" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.5" />
-      {[24, 50, 76].map((x) => (
-        <rect key={x} x={x} y="20" width="18" height="18" rx="2" fill={CARD} stroke={INK} strokeWidth="0.8" />
-      ))}
-      <path d="M30 50 l2.2 4.5 5 .7 -3.6 3.5 .9 5 -4.5-2.4 -4.5 2.4 .9-5 -3.6-3.5 5-.7z" fill={MAIN} stroke="#c98a00" strokeWidth="0.6" />
-      {[
-        [20, 12],
-        [96, 12],
-        [20, 62],
-        [96, 62],
-      ].map(([cx, cy]) => (
-        <circle key={`${cx}${cy}`} cx={cx} cy={cy} r="2.8" fill="#e4e4e4" stroke={INK} strokeWidth="0.8" />
-      ))}
-      <path d="M44 68 L78 6 h12 L56 68 z" fill="#ffffff" opacity="0.5" />
-    </svg>
-  );
-}
-
 /** A card lifted off the sheet, a fuzzy Velcro dot on its back, and the dot's partner on the empty place it goes. */
 function VelcroPic() {
   return (
@@ -1303,227 +1307,111 @@ function VelcroPic() {
   );
 }
 
-/** What the print step's ideas depend on: where the sheet is printed and how it is used. */
+/** What the print step's ideas depend on, and which of them are picked. */
 export interface TipsFor {
-  /** The sheet goes to a photo service as a poster: only then a print on acrylic is suggested. */
+  /** The sheet goes to a photo service as a poster: the tiles stand under „Fotoservice prüfen“. */
   poster: boolean;
   /** Cards are cut out and swapped: Velcro holds them. */
   cards: boolean;
   /** A plan's arrow shows the card that is up. */
   arrow: boolean;
-  /** Only the tiles, without box and heading: inside the poster guide's first step (`PosterGuide`). */
-  bare?: boolean;
+  /** The ideas picked (`PrintExtra`), saved with the print options; the guide step follows them (`PrintGuide`). */
+  picked: PrintExtra[];
+  onPick: (extras: PrintExtra[]) => void;
 }
 
-/** „🛒 Zweiter Einkauf“: what is not in the print and must be bought apart (user request, 7 December 2026). */
-const SECOND_PURCHASE: EnglishFirst = {
-  en: "Second purchase",
-  de: "Zweiter Einkauf",
-  zh: "另需购买",
-  hi: "अलग खरीदारी",
-  es: "Segunda compra",
-  ar: "شراء إضافي",
-  ru: "Отдельная покупка",
+/** The ideas a chart can have: stickers and crosses always, the arrow where a plan shows what is up, Velcro where cards are swapped. */
+export const extrasFor = ({ cards, arrow }: { cards: boolean; arrow: boolean }): PrintExtra[] => [
+  "stickers",
+  "crosses",
+  ...(arrow ? (["arrow"] as const) : []),
+  ...(cards ? (["velcro"] as const) : []),
+];
+
+/** Each idea's drawing on its tile. */
+const EXTRA_PICTURES: Record<PrintExtra, () => ReactNode> = {
+  stickers: () => <TickPic pen={false} />,
+  crosses: () => <TickPic pen />,
+  arrow: () => <ArrowPic />,
+  velcro: () => <VelcroPic />,
 };
 
-/** One idea: its drawing, a title, a line or two, a search for what it needs, and whether that is a purchase of its own. */
-interface Tip {
-  id: string;
-  picture: ReactNode;
-  title: string;
-  text: string;
-  link?: ReactNode;
-  /** Bought apart from the print (stickers, Velcro dots): shown as a second purchase with its link. */
-  buy?: boolean;
-}
-
 /**
- * Ideas for using and finishing the printed chart, at the top of the last step (user requests, 7 December 2026: „‚im
- * Acrylrahmen‘ soll keine Option sein zum Auswählen … alles soll auch visuelle Hilfe bekommen“; then „ganz oben … weil
- * der User überprüfen muss, was die Druckerei unterstützt“, „so kurz wie möglich“): each a small drawing, a title and a
- * few words, with a search for what it needs (`shopLinks.tsx`) – never a choice. Stickers come first and apart from the
- * crosses; stickers and Velcro dots are a second purchase and say so (`buy`). A print on acrylic shows only for the
- * photo poster; no frame to buy apart (too much trouble). Velcro only where cards are swapped, the arrow only where a
- * plan shows what is up.
+ * Ideas for using and finishing the printed chart, at the top of the step „Drucken“ (user requests, 7 December 2026:
+ * „‚im Acrylrahmen‘ soll keine Option sein … alles soll auch visuelle Hilfe bekommen“, „ganz oben … weil der User
+ * überprüfen muss, was die Druckerei unterstützt“, „so kurz wie möglich“; then „man kann aktiv auswählen, was gespeichert
+ * wird, für welche Variante bei ‚Fotoservice prüfen‘ man sich entscheidet“): each tile a small drawing, a title and a few
+ * words, tapped on and off like a choice and saved, and the guide step after it follows what is picked (`PrintGuide`).
+ * For a poster they stand under „Fotoservice prüfen“, since what the service prints decides them. Never a shop's link,
+ * a „second purchase“ tag or a print on acrylic of its own (that is the crosses' poster, same day), never „laminate
+ * first“ on the Velcro tile. Velcro only where cards are swapped, the arrow only where a plan shows what is up.
  */
-export function PrintTips({ poster, cards, arrow, bare }: TipsFor) {
+export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
   const t = useT();
-  const tips: Tip[] = [
-    {
-      id: "stickers",
-      picture: <TickPic pen={false} />,
-      title: t({ en: "Stickers", de: "Aufkleber", zh: "贴纸", hi: "स्टिकर", es: "Pegatinas", ar: "ملصقات", ru: "Наклейки" }),
-      text: `${
-        poster
-          ? t({
-              en: "They peel off photo paper and acrylic again.",
-              de: "Gehen von Fotopapier und Acryl wieder ab.",
-              zh: "能从相纸和亚克力上揭下来。",
-              hi: "फ़ोटो पेपर और ऐक्रिलिक से फिर उतर जाते हैं।",
-              es: "Se despegan del papel fotográfico y del metacrilato.",
-              ar: "تُنزع عن ورق الصور والأكريليك من جديد.",
-              ru: "Снова снимаются с фотобумаги и акрила.",
-            })
-          : t({
-              en: "Sheet full? Print a new one.",
-              de: "Blatt voll? Neues drucken.",
-              zh: "贴满了？再打印一张。",
-              hi: "शीट भर गई? नई छापें।",
-              es: "¿Hoja llena? Imprima otra.",
-              ar: "امتلأت الورقة؟ اطبعوا أخرى.",
-              ru: "Лист заполнен? Напечатайте новый.",
-            })
-      } ${t({
-        en: "No small magnets – choking hazard.",
-        de: "Keine kleinen Magnete – Verschluckungsgefahr.",
-        zh: "不要用小磁铁——有误吞危险。",
-        hi: "छोटे चुंबक नहीं – निगलने का ख़तरा।",
-        es: "Nada de imanes pequeños: riesgo de atragantamiento.",
-        ar: "لا مغناطيسات صغيرة – خطر الابتلاع.",
-        ru: "Никаких маленьких магнитов – их можно проглотить.",
-      })}`,
-      link: <StickerLink />,
-      buy: true,
-    },
-    {
-      id: "crosses",
-      picture: <TickPic pen />,
-      title: t({ en: "Crosses", de: "Kreuze", zh: "打叉", hi: "क्रॉस", es: "Cruces", ar: "علامات", ru: "Крестики" }),
-      text: poster
-        ? t({
-            en: "On acrylic with a whiteboard marker – wipes off.",
-            de: "Auf Acryl mit Whiteboard-Stift – wischt sich ab.",
-            zh: "在亚克力上用白板笔画——可以擦掉。",
-            hi: "ऐक्रिलिक पर व्हाइटबोर्ड मार्कर से – पोंछकर मिटता है।",
-            es: "Sobre metacrilato, con rotulador de pizarra: se borra.",
-            ar: "على الأكريليك بقلم سبورة – يُمسح.",
-            ru: "На акриле маркером для доски – стирается.",
-          })
-        : t({
-            en: "Laminate the sheet, cross off with a whiteboard marker, wipe clean.",
-            de: "Blatt laminieren, mit Whiteboard-Stift ankreuzen, abwischen.",
-            zh: "把纸过塑，用白板笔打叉，再擦掉。",
-            hi: "शीट लैमिनेट करें, व्हाइटबोर्ड मार्कर से क्रॉस लगाएँ, पोंछ दें।",
-            es: "Plastifique la hoja, tache con rotulador de pizarra y borre.",
-            ar: "غلّفوا الورقة، ضعوا علامات بقلم سبورة، ثم امسحوها.",
-            ru: "Заламинируйте лист, отмечайте маркером для доски, стирайте.",
-          }),
-      link: <MarkerLink />,
-    },
-  ];
-  if (poster) {
-    tips.push({
-      id: "acrylic",
-      picture: <AcrylicPrintPic />,
-      title: t({
-        en: "Printed on acrylic",
-        de: "Als Acrylglasbild",
-        zh: "印在亚克力上",
-        hi: "ऐक्रिलिक पर छपा",
-        es: "Impreso en metacrilato",
-        ar: "مطبوعة على الأكريليك",
-        ru: "Печать на акриле",
-      }),
-      text: t({
-        en: "Order the same picture on acrylic: no frame, wipes clean.",
-        de: "Dasselbe Bild auf Acryl bestellen: kein Rahmen, abwischbar.",
-        zh: "把同一张图订购成亚克力版：不用相框，可擦。",
-        hi: "वही तस्वीर ऐक्रिलिक पर मँगाएँ: फ़्रेम नहीं चाहिए, पोंछ सकते हैं।",
-        es: "Pida la misma imagen en metacrilato: sin marco y se limpia.",
-        ar: "اطلبوا الصورة نفسها على الأكريليك: بلا إطار وتُمسح.",
-        ru: "Закажите ту же картинку на акриле: без рамки, протирается.",
-      }),
-    });
-  }
-  if (arrow) {
-    tips.push({
-      id: "arrow",
-      picture: <ArrowPic />,
-      title: t({
-        en: "An arrow for what’s up",
-        de: "Ein Pfeil für das, was dran ist",
-        zh: "用箭头指出现在做什么",
-        hi: "अभी क्या है, उसके लिए एक तीर",
-        es: "Una flecha para lo que toca",
-        ar: "سهم لما حان دوره",
-        ru: "Стрелка для того, что сейчас",
-      }),
-      text: poster
-        ? t({
-            en: "Cut one from the A4 page of arrows; move it with tape, or use a peg.",
-            de: "Einen vom A4-Blatt ausschneiden, mit Klebeband weiterschieben – oder eine Wäscheklammer.",
-            zh: "从箭头页上剪一个，用胶带往前移——或用晾衣夹。",
-            hi: "तीरों वाले पन्ने से एक काटें, टेप से आगे खिसकाएँ – या कपड़े की चिमटी।",
-            es: "Recorte una de la hoja de flechas y muévala con cinta, o use una pinza.",
-            ar: "قصّوا سهمًا من ورقة الأسهم وحرّكوه بشريط لاصق – أو ملقط غسيل.",
-            ru: "Вырежьте стрелку с листа стрелок и передвигайте на скотче – или прищепка.",
-          })
-        : t({
-            en: "Cut it out and move it on with tape.",
-            de: "Ausschneiden und mit Klebeband weiterschieben.",
-            zh: "剪下来，用胶带往前移。",
-            hi: "काटें और टेप से आगे खिसकाएँ।",
-            es: "Recórtela y muévala con cinta.",
-            ar: "قصّوه وحرّكوه بشريط لاصق.",
-            ru: "Вырежьте и передвигайте на скотче.",
-          }),
-    });
-  }
-  if (cards) {
-    tips.push({
-      id: "velcro",
-      picture: <VelcroPic />,
-      title: t({ en: "Velcro dots", de: "Klettpunkte", zh: "魔术贴圆点", hi: "वेल्क्रो डॉट", es: "Puntos de velcro", ar: "نقاط فيلكرو", ru: "Липучки" }),
-      text: t({
-        en: "One on each card’s back, its partner on the chart. Laminate paper cards first.",
-        de: "Einer hinten auf jede Karte, das Gegenstück auf die Tafel. Papierkarten vorher laminieren.",
-        zh: "每张卡片背面一个，另一半贴在表上。纸卡片先过塑。",
-        hi: "हर कार्ड के पीछे एक, उसका जोड़ीदार चार्ट पर। कागज़ के कार्ड पहले लैमिनेट करें।",
-        es: "Uno detrás de cada tarjeta y su pareja en la tabla. Plastifique antes las de papel.",
-        ar: "واحدة خلف كل بطاقة ونظيرتها على اللوحة. غلّفوا بطاقات الورق أولًا.",
-        ru: "Одна на обороте карточки, ответная – на таблице. Бумажные карточки сначала заламинируйте.",
-      }),
-      link: <VelcroLink />,
-      buy: true,
-    });
-  }
-  const list = (
-    <ul className="rw-print-tips-list">
-      {tips.map((tip) => (
-        <li key={tip.id} className="rw-print-tip" data-tip={tip.id}>
-          <span className="rw-print-tip-picture" aria-hidden>
-            {tip.picture}
-          </span>
-          <strong>{tip.title}</strong>
-          <span>
-            {tip.text}
-            {!tip.buy && tip.link}
-          </span>
-          {tip.buy && (
-            <span className="rw-print-tip-buy">
-              <span className="rw-print-tip-buy-tag">{bare ? t(SECOND_PURCHASE) : `🛒 ${t(SECOND_PURCHASE)}`}</span>
-              {tip.link}
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-  if (bare) return list;
+  const shown = extrasFor({ cards, arrow });
+  const toggle = (extra: PrintExtra) => onPick(picked.includes(extra) ? picked.filter((e) => e !== extra) : [...picked, extra]);
   return (
     <section className="rw-print-tips">
       <h3>
-        {t({
-          en: "Ideas: finishing and using the chart",
-          de: "Ideen: die Tafel veredeln und verwenden",
-          zh: "建议：如何装饰和使用这张表",
-          hi: "सुझाव: चार्ट को सजाने और इस्तेमाल करने के तरीके",
-          es: "Ideas: cómo realzar y usar la tabla",
-          ar: "أفكار: كيف تُجمَّل اللوحة وتُستعمل",
-          ru: "Идеи: как оформить и использовать таблицу",
-        })}
+        {poster
+          ? t({
+              en: "Check your photo service",
+              de: "Fotoservice prüfen",
+              zh: "查看冲印服务",
+              hi: "फ़ोटो सेवा देखें",
+              es: "Consulte su servicio de fotos",
+              ar: "تحقّقوا من خدمة الصور",
+              ru: "Проверьте фотосервис",
+            })
+          : t({
+              en: "Ideas: finishing and using the chart",
+              de: "Ideen: die Tafel veredeln und verwenden",
+              zh: "建议：如何装饰和使用这张表",
+              hi: "सुझाव: चार्ट को सजाने और इस्तेमाल करने के तरीके",
+              es: "Ideas: cómo realzar y usar la tabla",
+              ar: "أفكار: كيف تُجمَّل اللوحة وتُستعمل",
+              ru: "Идеи: как оформить и использовать таблицу",
+            })}
       </h3>
-      {list}
+      <p className="rw-print-tips-ask">
+        {poster &&
+          `${t({
+            en: "Which sizes and materials does it offer?",
+            de: "Welche Größen und Materialien gibt es?",
+            zh: "它提供哪些尺寸和材质？",
+            hi: "कौन-से साइज़ और मटीरियल मिलते हैं?",
+            es: "¿Qué tamaños y materiales ofrece?",
+            ar: "ما المقاسات والمواد المتاحة؟",
+            ru: "Какие размеры и материалы есть?",
+          })} `}
+        {t({
+          en: "Tap what you’ll use – the guide follows it.",
+          de: "Tippen Sie an, was Sie nutzen – die Anleitung richtet sich danach.",
+          zh: "点选您要用的——说明会随之调整。",
+          hi: "जो इस्तेमाल करेंगे, उस पर टैप करें – गाइड उसी के हिसाब से बनेगी।",
+          es: "Toque lo que va a usar: la guía se adapta.",
+          ar: "اضغطوا على ما ستستخدمونه – ويتبعه الدليل.",
+          ru: "Отметьте, что будете использовать, – инструкция подстроится.",
+        })}
+      </p>
+      <ul className="rw-print-tips-list">
+        {shown.map((extra) => {
+          const words = EXTRA_WORDS[extra];
+          const on = picked.includes(extra);
+          return (
+            <li key={extra}>
+              <button type="button" className="rw-print-tip" data-tip={extra} data-picked={on || undefined} aria-pressed={on} onClick={() => toggle(extra)}>
+                <span className="rw-print-tip-picture" aria-hidden>
+                  {EXTRA_PICTURES[extra]()}
+                  <span className="rw-print-tip-check">{on ? "✓" : ""}</span>
+                </span>
+                <strong>{t(words.title)}</strong>
+                <span>{t(poster ? words.poster : words.paper)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -1533,7 +1421,7 @@ export function PrintTips({ poster, cards, arrow, bare }: TipsFor) {
  * lassen (z. B. Tesafilm), oder … mit Stift oder mit Sticker“): a Jetzt – Dann picks what shows the card that is up or
  * done – the paper arrow held by tape, the „Jetzt“ field (only with cards to swap), or circles for a pen or stickers,
  * their number chosen by ▲ ▼ (user request, 4 December 2026). Under it a search for what it needs at the Amazon store of
- * the visitor's country (`shopLinks.tsx`). Acrylic is no choice here: it is one of the print step's ideas (`PrintTips`).
+ * the visitor's country (`shopLinks.tsx`). Acrylic is no choice here: the crosses' idea at the print step says to order the poster on it.
  */
 export function FinishStep({ way, nowWay, onNext }: { way: PrintWay; nowWay: NowWayPick; onNext?: () => void }) {
   const t = useT();

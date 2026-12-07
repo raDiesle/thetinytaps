@@ -388,11 +388,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   // „Drucken“ counts as picked where it was the way in or one of its answers already stands marked.
   const printMedium = type === "board" ? boards.print.medium : plans.print.medium;
   const outputPicked: Output | undefined = outputPick ?? (printFirst || printMedium ? "print" : undefined);
-  /** „Weiter“ beside „Zurück“ on the print's questions: on with the answer picked; the print itself is the last step. */
+  /** „Weiter“ beside „Zurück“ on the print's questions: on with the answer picked; the guide after the print is the last step. */
   const pageNext: StepNext | undefined =
     shownStep === "output"
       ? { onClick: () => outputPicked && output(outputPicked), disabled: !outputPicked, changed: `${outputPicked}${printMedium}` }
-      : shownStep && shownStep !== "print" && !isStage(shownStep)
+      : shownStep && shownStep !== "guide" && !isStage(shownStep)
         ? { onClick: () => goStep(stepAfter(shownStep)), changed: JSON.stringify(type === "board" ? boards.print : plans.print) }
         : undefined;
   const print = (step: PrintStep | "where", onAnswered?: () => void, where?: WherePick) =>
@@ -453,8 +453,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       where={(pick) => print("where", () => output("print"), pick)}
     />
   ) : shownStep && !isStage(shownStep) ? (
-    // Every question goes on to the step after it (the one the chart has, `nextStepIn`); the print is the last.
-    print(shownStep, shownStep === "print" ? undefined : () => goStep(stepAfter(shownStep)))
+    // Every question goes on to the step after it (the one the chart has, `nextStepIn`); the guide is the last.
+    print(shownStep, shownStep === "guide" ? undefined : () => goStep(stepAfter(shownStep)))
   ) : panel === "certificate" && certificate && board ? (
     <Certificate
       key={board.id}

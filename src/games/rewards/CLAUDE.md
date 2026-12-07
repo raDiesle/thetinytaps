@@ -530,8 +530,9 @@ einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown 
 „Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
 only on a Jetzt – Dann without a Zähler (`FinishStep`: the arrow, the „Jetzt“ field, stickers or pen) and **print**,
 the only step with the preview: the poster's panel, the cards' photo prints, or the A4 group with its own options
-(orientation, ink, the note) and „Drucken“, and over it the poster's guide and the ideas for finishing and using the
-chart (`PosterGuide`, `PrintTips`, see the rules). Choices are cards (`OptionCard`): a small
+(orientation, ink, the note) and „Drucken“, and over it the ideas for finishing and using the chart (`PrintTips`, see
+the rules) – and last **guide** („Anleitung“, `PrintGuide`, address `?seite=anleitung`), the steps from the saved
+pictures to the chart on the wall for exactly what was chosen. Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
 and its name highlighted. On top of every step the stepper alone (`StepRow`, above), never sticky. A tap on a choice
 picks it, and every step goes on with „Weiter“ beside „Zurück“ (or a second tap on the picked card), as the wizard's
@@ -597,9 +598,12 @@ shop trimming the photo takes only a strip of paper; the dashed cut lines run on
 7 December 2026: as few cuts as can be – nothing to cut round the outside, every cut parts two cards and leaves no
 white edge). A canvas draws each photo as a 300-dpi JPG in the exact
 shape of the format (`photoPx`), shown in the panel with „💾 Speichern“ (and „📤 Teilen“ where the browser can share
-files, so a phone hands it to the photo app or a shop's app). Below it the guide „Anleitung: vom Foto zur Klett-Tafel“:
-save, order like holiday photos (matt), cut along the dashed lines only and round the corners, 20 mm Velcro dots (soft side on the
-card), safety. The Tagesplan shows it first, before A4; the board after its A4 page.
+files, so a phone hands it to the photo app or a shop's app). How to order, cut and stick them is the wizard's last
+step, „Anleitung“ (below). **The cards come in three sizes** (user request, 7 December 2026: „biete mehrere Größen
+an“): „Kartengröße: Klein / Mittel / Groß“ beside the photo size (`CARD_SIZES`, `PrintOptions.cardSize`, stored with
+the chart; Mittel the default, as before), for the plan's picture cards and the board's task cards, never the stars.
+**Picture cards come before the chart** in the print step (same request: „zeige ‚Bildkarten‘ vor dem eigentlichen
+Planer“): the photo prints of the cards, then the poster or the A4 group.
 
 **Fixed or swappable** (T-31, the wizard's step 2, `PrintOptions.way`, `PlanPrintOptions.way`): „Alles fest auf einem
 Bild“ (nothing to cut: no sticker or card pages, no photo print of cards, a plan without the „Jetzt“ field) and
@@ -628,15 +632,21 @@ in `RewardsGame`): the poster stands upright, the plan above, the board below. *
 guide and the ideas first (below), then the size choices with the door beside them (`.rw-poster-size`: a door of 2 m
 showing the poster at true size, `DoorScale`, whose tap shows the poster big in a window, `BigPoster`), the warning
 where a picture prints under `SHARP_DPI` with the largest sharp format (`blurriest`, `largestSharp`), and the preview,
-big – as wide as the page and up to 70 % of the screen's height – with „💾 Speichern“ and „📤 Teilen“ hanging on its
-foot (`.rw-poster-buttons`); a tap on the preview opens the same big window. **„Anleitung“ stands at the top of the
-print step** (`PosterGuide`, before the sizes: one first checks what one's photo service prints, then knows what to
-pick): a plain box, never folded (no `<details>`), headed only „Anleitung“, without any emoji – numbered circles on a
-dashed line (user request, 7 December 2026: „kein expander … schöner … kein emoticon“) – and three steps of a few words:
-check the service, save or share, order matte as „ganzes Bild“ without a border; never a step „pick the same size“
-again, the sizes stand right below it. The ideas for finishing and using the chart (`PrintTips bare`, its tiles without
-box, heading or 🛒) are part of that first step, where one checks what the service offers – never a box „Ideen“ of
-their own beside the guide; only without a poster (A4) do they stand alone (`rewards.test.ts`). The stickers' drawing
+big – as wide as the page and up to 70 % of the screen's height. **„💾 Speichern“ and „📤 Teilen“ sit on top of the
+picture they save** (user request, 7 December 2026: „direkt oben am Bild … mehr integriert … als darunter mit
+Abstand“): a paper strip joined to the picture's top edge, poster and photo prints alike (`.rw-poster-buttons`,
+`.rw-photo figcaption`, before the picture in the markup) – never under it or apart from it. A tap on the preview opens
+the same big window. The ideas (`PrintTips`, „Fotoservice prüfen“ with a poster) stand first in the print step, where
+one checks what one's photo service offers before picking the sizes.
+
+**„Anleitung“ is the wizard's last step** (`"guide"`, `PrintGuide.tsx`, after „Drucken“, user request, 7 December 2026:
+„soll im Wizard ein separater Schritt sein und sich anpassen je nach Selektion“): a plain box, never folded (no
+`<details>`), headed only „Anleitung“, without any emoji – numbered circles on a dashed line – and only the steps that
+fit what was chosen, each a title and one short line: save or share (or print at home), order the poster matte as
+„ganzes Bild“ without a border (on acrylic where crosses were picked), order the photo cards like holiday photos at the
+size chosen, cut along the dashed lines and round the corners, then one step for each idea picked in the print step
+(Velcro with its link, the arrow, stickers, crosses) and safety last. It has no „Weiter“; „Zurück“ leads to „Drucken“.
+Never a guide inside the print step again, nor a step „pick the same size“ (`rewards.test.ts`). The stickers' drawing
 (`TickPic`) shows the backing sheet with one column of stars to peel off, its first one gone, never a blank white label.
 
 ## Rules
@@ -722,20 +732,23 @@ their own beside the guide; only without a poster (A4) do they stand alone (`rew
 - **A choice of the print wizard shows what it makes** (user request, 3 December 2026): a card with a small drawing of
   the result, its name, and in a few words what speaks for and against it (`OptionCard`, ✓ and – at the start of each
   line) – never a bare toggle or a paragraph of notes.
-- **How the chart is finished and used is an idea of the last step, never a choice** (user request, 7 December 2026:
-  „‚im Acrylrahmen‘ soll keine Option sein zum Auswählen … ein Vorschlag, welches Produkt gedruckt werden kann im
-  Fotoservice – nicht angezeigt, wenn man ‚Zu Hause drucken‘ ausgewählt hat … alles soll auch visuelle Hilfe
-  bekommen“): `PrintTips` shows tiles, each a small drawing, a title and a few words with its shop link, **at the top
-  of the print step, with the poster's guide** (user request, 7 December 2026: one checks what the photo service
-  supports before picking, so both come before the sizes and the preview), in this order: **stickers first, a tile of
-  their own apart from the crosses**, a whiteboard marker's crosses, the picture ordered printed on acrylic (only for
-  the photo poster), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet,
-  beside a photo poster on an A4 page of its own in three sizes, since the poster's cards are as big as its format makes
-  them – `PosterArrowPage`, user request, 7 December 2026: „optional einen Pfeil ausdrucken“), and Velcro dots (only with
-  cards to swap). What must be bought besides the print – stickers and Velcro dots – is marked as a second purchase
-  („🛒 Zweiter Einkauf“ with its link, `.rw-print-tip-buy`, same request). **No acrylic frame to buy separately**
-  (same request: „zu umständlich“): never bring that tile or its link back. Nothing there is picked or stored, and a
-  new idea of that kind joins them with its drawing, never as a question of the wizard (`rewards.test.ts`).
+- **How the chart is finished and used is picked on tiles in the print step, never a question of the wizard** (user
+  requests, 7 December 2026: „‚im Acrylrahmen‘ soll keine Option sein zum Auswählen … alles soll auch visuelle Hilfe
+  bekommen“, then „man kann aktiv auswählen … für welche Variante bei ‚Fotoservice prüfen‘ man sich entscheidet“):
+  `PrintTips` stands first in the print step („Fotoservice prüfen“ with a poster, a short ask what sizes and materials
+  the service has), its tiles buttons that a tap picks or unpicks (`aria-pressed`, a ✓ in the corner, several at once),
+  stored with the chart (`extras`, `PrintExtra`; untouched, `defaultExtras` picks stickers or crosses as the chart's
+  ticks say, the arrow and Velcro where they fit), and the guide (above) follows what is picked. Each tile is a small
+  drawing, a title and a few words, in this order: **stickers first, a tile of their own apart from the crosses**, a
+  whiteboard marker's crosses (on a poster ordered on acrylic – so never a tile „Als Acrylglasbild“ beside them, same
+  request), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet, beside a
+  photo poster on an A4 page of its own in three sizes, `PosterArrowPage`), and Velcro dots (only with cards to swap).
+  The tiles carry no shop link, no „🛒 Zweiter Einkauf“, no „Whiteboard-Stifte gibt es zum Beispiel hier“ and no
+  „Papierkarten vorher laminieren“ (same request): what to buy is linked in the guide's step and the A4 note. **No
+  acrylic frame to buy separately** („zu umständlich“). The marker on the crosses' tile is drawn as a real whiteboard
+  marker – white barrel with a blue label, grey cone, nib, a blue cap posted on its end (`MarkerPen`), never a plain
+  blue stroke that wasn't seen as a pen. A new idea of that kind joins them with its drawing and its guide step, never
+  as a question of the wizard (`rewards.test.ts`).
 - **The guide and the ideas say only the essentials** (user request, 7 December 2026: „so kurz wie möglich“): a step
   of the guide is a title and one short line, a tile a title and a sentence or two – never a paragraph, and nothing
   said twice between them (`rewards.test.ts` counts the words).
@@ -1173,8 +1186,9 @@ once recorded (`encourageVoice`). Only on the screen: the printed card keeps its
 - Every print instruction that names something to buy links a search at the Amazon store of the visitor's country
   (`shopLinks.tsx`, `amazonStore` from the browser's languages, else the app language's; user request, 5 December
   2026), in every app language, the link's words never naming the shop: „Aufkleber“ → `StickerLink`, „Klettpunkte“ →
-  `VelcroLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the print
-  step's ideas (`PrintTips`) and the plan's note alike, never in one place only (`rewards.test.ts` checks). On amazon.de the user's own
+  `VelcroLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the guide's steps (`PrintGuide`), the
+  finish step and the plan's note alike, never on the print step's tiles (user request, 7 December 2026;
+  `rewards.test.ts` checks). On amazon.de the user's own
   picks stay (`STICKER_EXAMPLE`, `VELCRO_EXAMPLE`); where the country has no store (Russia, China) nothing is linked.
   Links are cut to the product or search, without tracking parameters.
 - Pictures for the boards are made for print first: cards go on a photo format every shop sells (`PHOTO_FORMATS`,

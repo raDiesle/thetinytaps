@@ -42,6 +42,15 @@ export const MIN_CARD_MM = 45;
  * photos left one card alone on the second): a 20 mm Velcro dot still fits with room round it.
  */
 export const LEAST_CARD_MM = 38;
+/**
+ * The picture cards' sizes to pick on a photo print (user request, 7 December 2026: „biete mehrere Größen an“), as the
+ * smallest card and how far down it may shrink to save a photo: medium is the size there always was.
+ */
+export const CARD_SIZES: Record<"small" | "medium" | "large", { min: number; least?: number }> = {
+  small: { min: LEAST_CARD_MM },
+  medium: { min: MIN_CARD_MM, least: LEAST_CARD_MM },
+  large: { min: 60 },
+};
 /** The smallest star to stick on a board: a 20 mm Velcro dot still fits. */
 export const MIN_STAR_MM = 30;
 /** A card is never more than this much longer than wide, or it reads as a strip. */
