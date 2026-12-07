@@ -31,15 +31,23 @@ export const MAX_TICK_FIELDS = 7;
  */
 export type PrintExtra = "stickers" | "crosses" | "arrow" | "velcro";
 
-/** The size of a picture card on a photo print, picked beside the photo size (same request: „biete mehrere Größen an“). */
-export type CardSize = "small" | "medium" | "large";
-
 /** The ideas picked where none were picked yet: stickers (or crosses where a pen marks), the arrow and Velcro where they exist. */
 export const defaultExtras = ({ cards, arrow, pen }: { cards: boolean; arrow: boolean; pen?: boolean }): PrintExtra[] => [
   pen ? "crosses" : "stickers",
   ...(arrow ? (["arrow"] as const) : []),
   ...(cards ? (["velcro"] as const) : []),
 ];
+
+/**
+ * Stickers and crosses mark the same fields, so exactly one of them is picked (user request, 7 December 2026: „die
+ * Optionen unter ‚Fotoservice prüfen‘ sind entweder oder“): ideas saved with both keep the stickers, ideas saved with
+ * neither get the one the chart's ticks name; the arrow and Velcro stay as picked.
+ */
+export const withOneMark = (extras: PrintExtra[], pen?: boolean): PrintExtra[] => {
+  const rest = extras.filter((e) => e !== "stickers" && e !== "crosses");
+  const mark: PrintExtra = extras.includes("stickers") ? "stickers" : extras.includes("crosses") ? "crosses" : pen ? "crosses" : "stickers";
+  return [mark, ...rest];
+};
 
 /** How the board is printed. */
 export interface PrintOptions {
@@ -67,8 +75,6 @@ export interface PrintOptions {
   poster?: PosterOptions;
   /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
   extras?: PrintExtra[];
-  /** The task cards' size on a photo print; missing: medium. */
-  cardSize?: CardSize;
 }
 
 export interface RewardsSettings {

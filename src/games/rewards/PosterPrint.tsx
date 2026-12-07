@@ -1,9 +1,12 @@
 import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Choice, SettingsGroup } from "@/components/SettingControls";
+import { Choice } from "@/components/SettingControls";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { type Theme, themeVars } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
+import type { CardMm } from "./photo";
+import { useCardPlace } from "./PhotoPrint";
+import { SaveShare } from "./SaveShare";
 import {
   blurriest,
   CUSTOM_POSTER,
@@ -51,6 +54,15 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
     ar: "قياسي – أسبوع.",
     ru: "Стандарт – неделя.",
   },
+  medium: {
+    en: "Medium – a week with big cards.",
+    de: "Mittel – eine Woche mit großen Karten.",
+    zh: "中号——一周，卡片更大。",
+    hi: "मध्यम – बड़े कार्डों वाला एक हफ़्ता।",
+    es: "Mediano: una semana con tarjetas grandes.",
+    ar: "متوسط – أسبوع ببطاقات كبيرة.",
+    ru: "Средний – неделя с большими карточками.",
+  },
   large: {
     en: "Large – a month, or a plan and a chart together.",
     de: "Groß – ein Monat, oder Plan und Tafel zusammen.",
@@ -59,6 +71,15 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
     es: "Grande: un mes, o un plan y una tabla juntos.",
     ar: "كبير – شهر، أو خطة ولوحة معًا.",
     ru: "Большой – месяц или план и таблица вместе.",
+  },
+  wall: {
+    en: "Wall – a month seen from across the room.",
+    de: "Wandposter – ein Monat, quer durchs Zimmer zu sehen.",
+    zh: "墙面海报——在房间另一头也能看清一个月。",
+    hi: "दीवार – कमरे के उस पार से दिखता एक महीना।",
+    es: "Mural: un mes que se ve desde el otro lado del cuarto.",
+    ar: "جداري – شهر يُرى من آخر الغرفة.",
+    ru: "Настенный – месяц, видный через всю комнату.",
   },
   row: {
     en: "Panorama – the day as one long row, above the bed, in the hall or by the coat hooks at the child’s height.",
@@ -98,10 +119,6 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
   },
 };
 
-/** „💾 Speichern“. */
-const SAVE: EnglishFirst = { en: "Save", de: "Speichern", zh: "保存", hi: "सेव करें", es: "Guardar", ar: "حفظ", ru: "Сохранить" };
-/** „📤 Teilen“. */
-const SHARE: EnglishFirst = { en: "Share", de: "Teilen", zh: "分享", hi: "शेयर करें", es: "Compartir", ar: "مشاركة", ru: "Поделиться" };
 /** What a tap on the door or the preview does. */
 const SHOW_BIG: EnglishFirst = {
   en: "Show the poster big",
@@ -155,6 +172,7 @@ export function PosterPrint({
   plan = false,
   options,
   onChange,
+  onCardPlace,
 }: {
   /** The sizes this chart may have (`posterFormatsFor`). */
   formats: PosterFormat[];
@@ -169,6 +187,8 @@ export function PosterPrint({
   plan?: boolean;
   options: PosterOptions;
   onChange: (patch: PosterOptions) => void;
+  /** Told the size its picture cards' places have on the poster, in mm, for picture cards printed as photos to match. */
+  onCardPlace?: (card?: CardMm) => void;
 }) {
   const t = useT();
   const sizeName = useSizeName();
@@ -188,7 +208,11 @@ export function PosterPrint({
   const own = sheet(aspectOf(companion ? (layout.height - COMPANION_GAP) / 2 : layout.height));
   const other = companion?.sheet(aspectOf((layout.height - COMPANION_GAP) / 2));
   // The routine goes on top, the chart of stars below (T-39); two of a kind keep this one on top.
-  const sheets = companion ? (!plan && companion.kind === "plan" ? [other, own] : [own, other]) : [own];
+  const ownFirst = !(companion && !plan && companion.kind === "plan");
+  const sheets = companion ? (ownFirst ? [own, other] : [other, own]) : [own];
+  // The picture cards' places measured on this chart's own sheet only, in the poster's real millimetres.
+  const ownSheet = useRef<HTMLDivElement>(null);
+  useCardPlace(ownSheet, real.width / layout.width, onCardPlace, `${companion?.id ?? ""}${ownFirst}`);
 
   const key = JSON.stringify([format.id, format.short, format.long, turn, companion?.id ?? "", theme.id]);
   const page = useRef<HTMLDivElement>(null);
@@ -200,17 +224,8 @@ export function PosterPrint({
   const posterAlt = t({ en: "The poster", de: "Das Poster", zh: "海报", hi: "पोस्टर", es: "El póster", ar: "الملصق", ru: "Постер" });
 
   return (
-    <SettingsGroup
-      title={`🖼️ ${t({
-        en: "As a photo poster",
-        de: "Als Fotoposter",
-        zh: "做成照片海报",
-        hi: "फ़ोटो पोस्टर के रूप में",
-        es: "Como póster fotográfico",
-        ar: "كملصق صور",
-        ru: "Фотопостером",
-      })}`}
-    >
+    // No heading: the print step's tab „Fotoposter“ names it (`PrintTabs`).
+    <div className="settings-group rw-untitled">
       <div className="rw-poster-size">
         <div className="rw-poster-choices">
           <Choice
@@ -320,18 +335,7 @@ export function PosterPrint({
       {/* The preview big, „Speichern“ and „Teilen“ on a strip fixed to its top edge (user request, 7 December 2026: „direkt
           oben am Bild … mehr integriert beim Bild“, earlier that day on its foot). */}
       <figure className="rw-poster-figure" style={{ "--rw-poster-ratio": real.width / real.height } as CSSProperties}>
-        {ready && drawn && (
-          <figcaption className="rw-poster-buttons">
-            <a className="rw-photo-button" href={drawn.url} download={file}>
-              💾 {t(SAVE)}
-            </a>
-            {canShare(drawn.blob) && (
-              <button type="button" className="rw-photo-button" onClick={() => share(drawn.blob, file)}>
-                📤 {t(SHARE)}
-              </button>
-            )}
-          </figcaption>
-        )}
+        {ready && drawn && <SaveShare url={drawn.url} blob={drawn.blob} file={file} className="rw-poster-buttons" />}
         <div className="rw-poster-frame" style={{ aspectRatio: `${real.width} / ${real.height}` }}>
           {drawn && (
             <button type="button" className="rw-poster-open" onClick={() => setShownBig(true)} title={t(SHOW_BIG)} aria-label={t(SHOW_BIG)}>
@@ -363,7 +367,7 @@ export function PosterPrint({
           >
             <div className="rw-poster-sheets">
               {sheets.map((s, i) => (
-                <div key={i} className="rw-poster-sheet">
+                <div key={i} ref={i === (ownFirst ? 0 : 1) ? ownSheet : undefined} className="rw-poster-sheet">
                   {s}
                 </div>
               ))}
@@ -372,7 +376,7 @@ export function PosterPrint({
         </div>,
         document.body,
       )}
-    </SettingsGroup>
+    </div>
   );
 }
 
@@ -570,21 +574,4 @@ function inlineSvgStyles(root: HTMLElement): () => void {
       if (style === null) el.removeAttribute("style");
       else el.setAttribute("style", style);
     });
-}
-
-/** Phones can hand a picture straight to the photo app or a photo service's app. */
-function canShare(blob: Blob) {
-  try {
-    return typeof navigator.canShare === "function" && navigator.canShare({ files: [new File([blob], "poster.jpg", { type: "image/jpeg" })] });
-  } catch {
-    return false;
-  }
-}
-
-async function share(blob: Blob, name: string) {
-  try {
-    await navigator.share({ files: [new File([blob], name, { type: "image/jpeg" })] });
-  } catch {
-    // The grown-up closed the share sheet: nothing to do.
-  }
 }

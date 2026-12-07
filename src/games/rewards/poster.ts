@@ -12,7 +12,7 @@ export type PosterShape = "standard" | "panorama" | "square";
 export type PosterUnit = "cm" | "in";
 
 /** What a size is good for, said under the size choice (`FORMAT_USE` in PosterPrint.tsx). */
-export type PosterUse = "small" | "standard" | "large" | "row" | "rows" | "square" | "custom";
+export type PosterUse = "small" | "standard" | "medium" | "large" | "wall" | "row" | "rows" | "square" | "custom";
 
 /** A poster size to order, its short and long side in millimetres. */
 export interface PosterFormat {
@@ -36,13 +36,16 @@ export interface PosterFormat {
 const IN = 25.4;
 
 /**
- * Every poster size offered in centimetres, smallest first in each shape. 50 × 75 cm (13 MP) is left out: too big for a
- * child's room and for an old phone's canvas. The pixels stay above what photo services recommend at least (2, 3 and 4 MP).
+ * Every poster size offered in centimetres, smallest first in each shape (user request, 7 December 2026: „biete mehr
+ * Größen an“ – 30 × 45 and 50 × 70 joined). 50 × 70 is drawn at 110 dpi, so an old phone's canvas still holds it; the
+ * pixels stay above what photo services recommend at least (2, 3 and 4 MP).
  */
 export const POSTER_FORMATS: PosterFormat[] = [
   { id: "20x30", name: "20 × 30", unit: "cm", short: 200, long: 300, dpi: 200, shape: "standard", use: "small" },
   { id: "30x40", name: "30 × 40", unit: "cm", short: 300, long: 400, dpi: 180, shape: "standard", use: "standard", first: true },
+  { id: "30x45", name: "30 × 45", unit: "cm", short: 300, long: 450, dpi: 160, shape: "standard", use: "medium" },
   { id: "40x60", name: "40 × 60", unit: "cm", short: 400, long: 600, dpi: 150, shape: "standard", use: "large", companion: true },
+  { id: "50x70", name: "50 × 70", unit: "cm", short: 500, long: 700, dpi: 110, shape: "standard", use: "wall" },
   { id: "30x90", name: "30 × 90", unit: "cm", short: 300, long: 900, dpi: 150, shape: "panorama", use: "row" },
   { id: "40x120", name: "40 × 120", unit: "cm", short: 400, long: 1200, dpi: 120, shape: "panorama", use: "rows" },
   { id: "30x30", name: "30 × 30", unit: "cm", short: 300, long: 300, dpi: 180, shape: "square", use: "square" },
@@ -55,7 +58,9 @@ export const POSTER_FORMATS: PosterFormat[] = [
 export const INCH_FORMATS: PosterFormat[] = [
   { id: "8x10in", name: "8 × 10", unit: "in", short: 8 * IN, long: 10 * IN, dpi: 200, shape: "standard", use: "small" },
   { id: "11x14in", name: "11 × 14", unit: "in", short: 11 * IN, long: 14 * IN, dpi: 180, shape: "standard", use: "standard", first: true },
+  { id: "12x18in", name: "12 × 18", unit: "in", short: 12 * IN, long: 18 * IN, dpi: 160, shape: "standard", use: "medium" },
   { id: "18x24in", name: "18 × 24", unit: "in", short: 18 * IN, long: 24 * IN, dpi: 150, shape: "standard", use: "large", companion: true },
+  { id: "24x36in", name: "24 × 36", unit: "in", short: 24 * IN, long: 36 * IN, dpi: 110, shape: "standard", use: "wall" },
   { id: "12x36in", name: "12 × 36", unit: "in", short: 12 * IN, long: 36 * IN, dpi: 150, shape: "panorama", use: "row" },
   { id: "20x60in", name: "20 × 60", unit: "in", short: 20 * IN, long: 60 * IN, dpi: 110, shape: "panorama", use: "rows" },
   { id: "12x12in", name: "12 × 12", unit: "in", short: 12 * IN, long: 12 * IN, dpi: 180, shape: "square", use: "square" },

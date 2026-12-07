@@ -5,7 +5,7 @@
 
 /** A photo format to order, in millimetres, portrait. */
 export interface PhotoFormat {
-  id: "10x15" | "13x18" | "20x30";
+  id: "9x13" | "10x15" | "13x18" | "15x20" | "20x30";
   /** How shops name it („10 × 15“). */
   label: string;
   /** The same size in inches, as shops abroad name it. */
@@ -15,15 +15,24 @@ export interface PhotoFormat {
   height: number;
 }
 
-/** The formats offered, the cheapest and most common first. */
+/**
+ * The formats offered, smallest first (user request, 7 December 2026: „biete mehr Größen an“ – 9 × 13 and 15 × 20
+ * joined the three every shop has); 10 × 15, the cheapest and most common, is the default (`DEFAULT_PHOTO`).
+ */
 export const PHOTO_FORMATS: PhotoFormat[] = [
+  { id: "9x13", label: "9 × 13 cm", inches: "3.5 × 5″", width: 88.9, height: 127 },
   { id: "10x15", label: "10 × 15 cm", inches: "4 × 6″", width: 101.6, height: 152.4 },
   { id: "13x18", label: "13 × 18 cm", inches: "5 × 7″", width: 127, height: 177.8 },
+  { id: "15x20", label: "15 × 20 cm", inches: "6 × 8″", width: 152.4, height: 203.2 },
   { id: "20x30", label: "20 × 30 cm", inches: "8 × 12″", width: 203.2, height: 304.8 },
 ];
 
-/** A format by id; an unknown or missing one (saved before photo prints existed) is the first. */
-export const photoFormat = (id: string | undefined): PhotoFormat => PHOTO_FORMATS.find((f) => f.id === id) ?? PHOTO_FORMATS[0];
+/** The photo size a chart starts with: the cheapest every shop prints. */
+export const DEFAULT_PHOTO: PhotoFormat["id"] = "10x15";
+
+/** A format by id; an unknown or missing one (saved before photo prints existed) is the default, 10 × 15. */
+export const photoFormat = (id: string | undefined): PhotoFormat =>
+  PHOTO_FORMATS.find((f) => f.id === id) ?? PHOTO_FORMATS.find((f) => f.id === DEFAULT_PHOTO) ?? PHOTO_FORMATS[0];
 
 /** Dots per inch of the saved picture: what photo printers print. */
 export const PHOTO_DPI = 300;
@@ -42,15 +51,6 @@ export const MIN_CARD_MM = 45;
  * photos left one card alone on the second): a 20 mm Velcro dot still fits with room round it.
  */
 export const LEAST_CARD_MM = 38;
-/**
- * The picture cards' sizes to pick on a photo print (user request, 7 December 2026: „biete mehrere Größen an“), as the
- * smallest card and how far down it may shrink to save a photo: medium is the size there always was.
- */
-export const CARD_SIZES: Record<"small" | "medium" | "large", { min: number; least?: number }> = {
-  small: { min: LEAST_CARD_MM },
-  medium: { min: MIN_CARD_MM, least: LEAST_CARD_MM },
-  large: { min: 60 },
-};
 /** The smallest star to stick on a board: a 20 mm Velcro dot still fits. */
 export const MIN_STAR_MM = 30;
 /** A card is never more than this much longer than wide, or it reads as a strip. */
@@ -63,6 +63,51 @@ export interface PhotoLayout {
   /** A cell's width and height, in millimetres. */
   w: number;
   h: number;
+  /**
+   * The cards lie turned by a quarter on the photo, as more of them fit that way (`placeLayout`): each is drawn upright
+   * in a cell `h` wide and `w` high, turned.
+   */
+  turned?: boolean;
+}
+
+/** A card's width and height in millimetres, as it stands on the sheet. */
+export interface CardMm {
+  w: number;
+  h: number;
+}
+
+/** Whether a card fits on the photo at all, upright or turned. */
+export const fitsOn = (format: PhotoFormat, card: CardMm) =>
+  (card.w <= format.width && card.h <= format.height) || (card.h <= format.width && card.w <= format.height);
+
+/** The photo size asked for where the cards fit on it, else the first that holds them (the biggest where none does). */
+export function photoFormatFor(id: string | undefined, card?: CardMm): PhotoFormat {
+  const asked = photoFormat(id);
+  if (!card || fitsOn(asked, card)) return asked;
+  return PHOTO_FORMATS.find((f) => fitsOn(f, card)) ?? PHOTO_FORMATS[PHOTO_FORMATS.length - 1];
+}
+
+/**
+ * The grid of cards of exactly the size of their places on the sheet (user request, 7 December 2026: „die Größe der
+ * Bildkarten muss genau auf die Größe der Platzhalter passen“): from the photo's top left corner, upright or turned,
+ * whichever puts more on one photo (upright where both put as many). Where not even one fits, one card as big as the
+ * photo allows, in its shape.
+ */
+export function placeLayout(format: PhotoFormat, card: CardMm): PhotoLayout {
+  // A hair of slack: a card measured to the tenth of a millimetre as long as the photo still fits on it.
+  const grid = (w: number, h: number, turned: boolean): PhotoLayout => ({
+    cols: Math.floor((format.width + 0.05) / w),
+    rows: Math.floor((format.height + 0.05) / h),
+    w,
+    h,
+    ...(turned ? { turned } : {}),
+  });
+  const upright = grid(card.w, card.h, false);
+  const turned = grid(card.h, card.w, true);
+  const best = turned.cols * turned.rows > upright.cols * upright.rows ? turned : upright;
+  if (best.cols * best.rows > 0) return best;
+  const scale = Math.min(format.width / card.w, format.height / card.h);
+  return { cols: 1, rows: 1, w: card.w * scale, h: card.h * scale };
 }
 
 /** Every grid on the photo whose cells are at least `least` mm on their shorter side and not too stretched. */
@@ -87,10 +132,12 @@ const short = (l: PhotoLayout) => Math.min(l.w, l.h);
  * as they can be there. Never a second photo for a lone card that fits on the first.
  */
 export function photoLayout(format: PhotoFormat, min: number, count?: number, least = min): PhotoLayout {
+  const whole: PhotoLayout = { cols: 1, rows: 1, w: format.width, h: format.height };
   const most = (grids: PhotoLayout[]) =>
     grids.reduce((best, g) => (g.cols * g.rows > best.cols * best.rows || (g.cols * g.rows === best.cols * best.rows && short(g) > short(best)) ? g : best));
-  // Every format is far bigger than a card, so there is always at least the grid of one.
-  const standard = most(gridsOn(format, min));
+  // A card too big for any grid on this photo is the whole photo, one card on it.
+  const all = gridsOn(format, min);
+  const standard = all.length > 0 ? most(all) : whole;
   if (count === undefined) return standard;
   const photos = (g: PhotoLayout) => Math.ceil(Math.max(1, count) / (g.cols * g.rows));
   const fewer = gridsOn(format, least).filter((g) => photos(g) < photos(standard));
@@ -98,10 +145,11 @@ export function photoLayout(format: PhotoFormat, min: number, count?: number, le
   return fewer.reduce((best, g) => (photos(g) < photos(best) || (photos(g) === photos(best) && short(g) > short(best)) ? g : best));
 }
 
-/** A card's size for grown-ups, in centimetres: one number for a square card, „5.1 × 3.8“ otherwise. */
+/** A card's size for grown-ups, in centimetres, as it stands on the sheet: one number for a square card, „5.1 × 3.8“ otherwise. */
 export function cardCm(layout: PhotoLayout, locale: string): string {
   const cm = (mm: number) => (mm / 10).toLocaleString(locale, { maximumFractionDigits: 1 });
-  return Math.abs(layout.w - layout.h) < 1 ? cm(short(layout)) : `${cm(layout.w)} × ${cm(layout.h)}`;
+  const [w, h] = layout.turned ? [layout.h, layout.w] : [layout.w, layout.h];
+  return Math.abs(w - h) < 1 ? cm(short(layout)) : `${cm(w)} × ${cm(h)}`;
 }
 
 /** The cards split into photos of `perPhoto` each; at least one photo, even an empty one. */

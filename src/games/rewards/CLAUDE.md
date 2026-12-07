@@ -287,7 +287,8 @@ was the way in or a print answer stands marked), the print's questions –, from
 saves the chart (its tooltip says so, `hint`); it is held while there is nothing to go on with (no answer, a chart
 without a card), and on the print, the last step, its place stays unseen like „Zurück“'s on the first. It asks
 `screenTap`, so a double click takes one step (`rewards.test.ts`). Never a „Weiter“ inside a step again (on a card's
-foot, beside the sheet's tabs), never a second one, nor a row of its own for a way on or back. The wizard is left by
+foot, beside the sheet's tabs), never a second one, nor a row of its own for a way on or back – the one exception the
+print step's big way on to the guide, which names it (`GuideNext`, below). The wizard is left by
 the four worlds' switch at the top left (below), everything already saved; the tabs never unfold in the wizard. No „Digital verwenden“ (user request, 5 December 2026), and **the
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
@@ -608,20 +609,37 @@ to colour in, a page of stickers to cut out, and a page of the tasks and the rew
 use the same way.
 
 **Fotoabzug** (`photo.ts`, `PhotoPrint.tsx`, H-02): cards for a Velcro board are made for photo paper first – firm,
-wipeable, no laminating, and every drugstore, photo kiosk and online shop prints it. The grown-up picks 10 × 15
-(default, 4 × 6″ abroad), 13 × 18 (5 × 7″) or 20 × 30 cm (8 × 12″); `photoLayout` splits the whole photo into a grid
+wipeable, no laminating, and every drugstore, photo kiosk and online shop prints it. The grown-up picks 9 × 13
+(3.5 × 5″), 10 × 15 (default, 4 × 6″ abroad), 13 × 18 (5 × 7″), 15 × 20 (6 × 8″) or 20 × 30 cm (8 × 12″; user request,
+7 December 2026: „biete mehr Größen an“); `photoLayout` splits the whole photo into a grid
 of cards of at least `MIN_CARD_MM` (a plan's pictures) or `MIN_STAR_MM` (the board's stars), each card filling its cell
 up to the photo's edge and touching its neighbours, its coloured frame `PHOTO_SAFE_MM` in from its cell's edge, so a
 shop trimming the photo takes only a strip of paper; the dashed cut lines run only between the cards (user request,
 7 December 2026: as few cuts as can be – nothing to cut round the outside, every cut parts two cards and leaves no
 white edge). A canvas draws each photo as a 300-dpi JPG in the exact
-shape of the format (`photoPx`), shown in the panel with „💾 Speichern“ (and „📤 Teilen“ where the browser can share
-files, so a phone hands it to the photo app or a shop's app). How to order, cut and stick them is the wizard's last
-step, „Anleitung“ (below). **The cards come in three sizes** (user request, 7 December 2026: „biete mehrere Größen
-an“): „Kartengröße: Klein / Mittel / Groß“ beside the photo size (`CARD_SIZES`, `PrintOptions.cardSize`, stored with
-the chart; Mittel the default, as before), for the plan's picture cards and the board's task cards, never the stars.
-**Picture cards come before the chart** in the print step (same request: „zeige ‚Bildkarten‘ vor dem eigentlichen
-Planer“): the photo prints of the cards, then the poster or the A4 group.
+shape of the format (`photoPx`), shown in the panel with its save sign (and the share sign where the browser can share
+files, so a phone hands it to the photo app or a shop's app; `SaveShare`, below). How to order, cut and stick them is the wizard's last
+step, „Anleitung“ (below). **No card size to pick** (user feedback, 7 December 2026: „Kartengröße – ich verstehe nicht, was das soll … die
+Größe der Bildkarten muss genau auf die Größe der Platzhalter der Aktionskarten passen“; the choice „Klein / Mittel /
+Groß“ was taken out again, `rewards.test.ts` keeps it out): a plan's picture cards as photos take **exactly the size of
+their places on the sheet they go onto**, measured there – on the photo poster's stage when the sheet is a poster
+(`PosterPrint`'s `onCardPlace`, in the poster's real mm), on the A4 preview when it is printed at home –, by
+`useCardPlace` / `measureCardPlace` (`PhotoPrint.tsx`: every `.pl-card` but a Countdown's nights and big day, and the
+empty frames of a „Jetzt“ field, against their `.rw-page`, the smallest where they differ), kept as
+`PlanPrintOptions.cardPlace` with the medium it was measured on, so the guide step, which shows no sheet, names the
+same size. `placeLayout` sets them on the photo from its top left corner, upright or turned by a quarter, whichever
+puts more on one photo, with cut lines also at the grid's far edges where white is left; only the photo sizes they fit
+on are offered (`photoFormatFor`). They carry no words, as on the sheet, so the picture fills the card (`drawCard`,
+`side * 0.9`): never a smaller card with empty height round a small picture, and never a size of its own that would no
+longer match the poster's or the sheet's places. The board's task cards keep one fixed size (`MIN_CARD_MM`, down to
+`LEAST_CARD_MM` where that saves a photo; they hang beside the chart, no places on it), the stars `MIN_STAR_MM`.
+**What is made stands on tabs side by side** (`PrintTabs`, user request, 7 December 2026: „‚Bildkarten‘ und
+‚Fotoposter‘ deutlich erkennbar … nebeneinander, und man wechselt zwischen ihnen, um einzustellen und dann
+herunterzuladen“): „Bildkarten“, „Sterne zum Ankletten“ (a board's stars), „Fotoposter“ and „A4-Papier“, only those
+the choices made print, each a big radio, a small drawing and a plain name – never „Als …“ (same request) –, the open
+one joined to its panel, whose group carries no heading of its own (`.rw-untitled`); the panels stay mounted while
+hidden, so a poster drawn once is not drawn again. **Picture cards come first** (earlier the same day: „zeige ‚Bildkarten‘ vor dem eigentlichen Planer“): the cards'
+tab, then the stars, the poster and A4.
 
 **Fixed or swappable** (T-31, the wizard's step 2, `PrintOptions.way`, `PlanPrintOptions.way`): „Alles fest auf einem
 Bild“ (nothing to cut: no sticker or card pages, no photo print of cards, a plan without the „Jetzt“ field) and
@@ -633,9 +651,10 @@ cards). What the sheet and the cards go on is step 3 (`PrintOptions.medium`, `ca
 screen and A4, laid out with its short side at 210 mm (`layoutSize`) in an offscreen stage (`.rw-poster-stage`,
 portalled to `body`) and rasterized by `html-to-image` (imported when needed) into a JPG at the format's pixels. **The
 sizes follow the country** (user request, 7 December 2026: „ggf. weichen die Formate bzw. Größenangaben je Land ab“):
-centimetres (20 × 30, 30 × 40 the default, 40 × 60, a panorama 30 × 90 / 40 × 120, a square 30 × 30; `POSTER_FORMATS`)
-or, in the United States and Canada and for English without a country, inches (8 × 10, 11 × 14 the default, 18 × 24,
-12 × 36 / 20 × 60, 12 × 12; `INCH_FORMATS`), by `posterUnit` from the browser's languages; both sets offer the same uses
+centimetres (20 × 30, 30 × 40 the default, 30 × 45, 40 × 60, 50 × 70, a panorama 30 × 90 / 40 × 120, a square 30 × 30;
+`POSTER_FORMATS`) or, in the United States and Canada and for English without a country, inches (8 × 10, 11 × 14 the
+default, 12 × 18, 18 × 24, 24 × 36, 12 × 36 / 20 × 60, 12 × 12; `INCH_FORMATS`; 30 × 45 / 12 × 18″ „Mittel“ and 50 × 70
+/ 24 × 36″ „Wandposter“ added on user request, 7 December 2026: „biete mehr Größen an“), by `posterUnit` from the browser's languages; both sets offer the same uses
 (`posterFormatsFor`, `first`, `companion`), and **„Eigene Größe“** lets a grown-up type width and height in that unit
 (`OwnSize`, `customFormat`, `CUSTOM_MM`, its dpi as high as the canvas allows), the longer side across making it „Quer“,
 so what was typed is what comes. **„Format: Quer / Hoch“ starts with „Quer“, first and default** (`PosterOptions.turn`,
@@ -650,10 +669,12 @@ in `RewardsGame`): the poster stands upright, the plan above, the board below. *
 guide and the ideas first (below), then the size choices with the door beside them (`.rw-poster-size`: a door of 2 m
 showing the poster at true size, `DoorScale`, whose tap shows the poster big in a window, `BigPoster`), the warning
 where a picture prints under `SHARP_DPI` with the largest sharp format (`blurriest`, `largestSharp`), and the preview,
-big – as wide as the page and up to 70 % of the screen's height. **„💾 Speichern“ and „📤 Teilen“ sit on top of the
-picture they save** (user request, 7 December 2026: „direkt oben am Bild … mehr integriert … als darunter mit
-Abstand“): a paper strip joined to the picture's top edge, poster and photo prints alike (`.rw-poster-buttons`,
-`.rw-photo figcaption`, before the picture in the markup) – never under it or apart from it. A tap on the preview opens
+big – as wide as the page and up to 70 % of the screen's height. **Save and share sit on top of the picture they
+save, as two small drawn signs** (user requests, 7 December 2026: „direkt oben am Bild … mehr integriert … als darunter
+mit Abstand“, then „kleiner und … als nur Symbol direkt oben an das Bild“): a small paper tab joined to the picture's
+top edge at its right, holding a round sign each – an arrow into a tray, three dots joined – their words „Speichern“
+and „Teilen“ only the tooltip and read out (`SaveShare`, `.rw-save-share`, before the picture in the markup), poster
+and photo prints alike – never under it or apart from it, never a strip across its width with words or emoji. A tap on the preview opens
 the same big window. The ideas (`PrintTips`, „Fotoservice prüfen“ with a poster) stand first in the print step, where
 one checks what one's photo service offers before picking the sizes.
 
@@ -663,7 +684,11 @@ one checks what one's photo service offers before picking the sizes.
 fit what was chosen, each a title and one short line: save or share (or print at home), order the poster matte as
 „ganzes Bild“ without a border (on acrylic where crosses were picked), order the photo cards like holiday photos at the
 size chosen, cut along the dashed lines and round the corners, then one step for each idea picked in the print step
-(Velcro with its link, the arrow, stickers, crosses) and safety last. It has no „Weiter“; „Zurück“ leads to „Drucken“.
+(Velcro with its link, the arrow, stickers, crosses) and safety last. It has no „Weiter“; „Zurück“ leads to „Drucken“. **That one more step comes is plain on the print step** (user
+request, 7 December 2026: „irgendwo muss groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten
+lassen“): the stepper's „Anleitung“ is a red round in a still red halo with its word red and bold, a tap away
+(`rw-stepper-beckon`, never moving), and under the tabs a big red slip „Noch ein Schritt: die Anleitung“ leads there
+(`GuideNext`) – the one way on inside a step, allowed since it names the guide and is no „Weiter“.
 Never a guide inside the print step again, nor a step „pick the same size“ (`rewards.test.ts`). The stickers' drawing
 (`TickPic`) shows the backing sheet with one column of stars to peel off, its first one gone, never a blank white label.
 
@@ -758,9 +783,17 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   stored with the chart (`extras`, `PrintExtra`; untouched, `defaultExtras` picks stickers or crosses as the chart's
   ticks say, the arrow and Velcro where they fit), and the guide (above) follows what is picked. Each tile is a small
   drawing, a title and a few words, in this order: **stickers first, a tile of their own apart from the crosses**, a
-  whiteboard marker's crosses (on a poster ordered on acrylic – so never a tile „Als Acrylglasbild“ beside them, same
+  whiteboard marker's crosses, titled „Stift“: „Mit abwaschbarem Stift auf Fotopapier oder Acrylrahmen“ (user request,
+  7 December 2026; on a poster ordered on acrylic – so never a tile „Als Acrylglasbild“ beside them, same
   request), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet, beside a
   photo poster on an A4 page of its own in three sizes, `PosterArrowPage`), and Velcro dots (only with cards to swap).
+  **Stickers and the pen are one choice, either or** (same day: „die Optionen … sind entweder oder“): their tiles are
+  radios (`rw-print-tip-radio`, a round mark, picking one unpicks the other, `MARKS`), while the arrow and Velcro stay
+  boxes of their own (`rw-print-tip-box`, a square tick); the tiles share the box's whole width (`flex: 1 1 180px`).
+  **Magnets stand beside Velcro, small and struck through** (same day: „gefährlich für Kinder“): a narrow tile with a
+  red-crossed horseshoe, „Magnete“ struck and „Gefährlich für Kinder“, never a button and never in the guide. The
+  stickers' backing sheet and the Velcro dots carry a small drawn shopping cart in a corner (`CartMark`, same day) – a
+  sign that they are bought, never a link.
   The tiles carry no shop link, no „🛒 Zweiter Einkauf“, no „Whiteboard-Stifte gibt es zum Beispiel hier“ and no
   „Papierkarten vorher laminieren“ (same request): what to buy is linked in the guide's step and the A4 note. **No
   acrylic frame to buy separately** („zu umständlich“). The marker on the crosses' tile is drawn as a real whiteboard
@@ -779,7 +812,9 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   a red prize ribbon with a golden star and notched ends, stuck on askew over the card's top edge, white on the red of the
   book's titles (`.rw-option-badge`; user requests, 7 December 2026: the small green pill was hardly seen, then „noch
   sichtbarer, größer“: set bigger than the card's name, never smaller) – never a plain pill again, and still: no shine, no motion. Every such card has a
-  big round radio, filled yellow with an ink dot when picked, and the picked card a thick edge on warm paper (user
+  big round radio, filled yellow with an ink dot when picked – and so does every choice of the print step (the photo
+  and card sizes, the poster's sizes and „Quer / Hoch“, A4's options: a ring before its words, `:root
+  .settings.rw-print-panel .choice button::before`; user request, 7 December 2026: „mit Radio-Button-Stil“) –, and the picked card a thick edge on warm paper (user
   request, 6 December 2026: „was aktiv ausgewählt wurde soll deutlicher sein … ein großer Radio-Button, kindgerecht“). The print itself shows
   only in the last step.
   A new print choice joins a step as such a card, in all seven languages.

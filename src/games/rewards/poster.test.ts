@@ -58,9 +58,9 @@ describe("photo posters (T-32)", () => {
     expect(px("30x90")).toEqual([1772, 5315]);
   });
 
-  test("a week board gets the three usual sizes only, in centimetres or inches", () => {
-    expect(ids(posterFormatsFor({ kind: "board", view: "week", parts: 1, cards: 0 }))).toEqual(["20x30", "30x40", "40x60"]);
-    expect(ids(posterFormatsFor({ kind: "board", view: "week", parts: 1, cards: 0 }, "in"))).toEqual(["8x10in", "11x14in", "18x24in"]);
+  test("a week board gets the five usual sizes only, in centimetres or inches", () => {
+    expect(ids(posterFormatsFor({ kind: "board", view: "week", parts: 1, cards: 0 }))).toEqual(["20x30", "30x40", "30x45", "40x60", "50x70"]);
+    expect(ids(posterFormatsFor({ kind: "board", view: "week", parts: 1, cards: 0 }, "in"))).toEqual(["8x10in", "11x14in", "12x18in", "18x24in", "24x36in"]);
   });
 
   test("a whole day of five to ten cards may be a panorama 30 × 90, morning and evening 40 × 120 (T-35)", () => {
@@ -68,10 +68,10 @@ describe("photo posters (T-32)", () => {
     expect(ids(posterFormatsFor(plan("day", 1, 6)))).not.toContain("40x120");
     expect(ids(posterFormatsFor(plan("day", 1, 4)))).not.toContain("30x90");
     expect(ids(posterFormatsFor(plan("day", 1, 11)))).not.toContain("30x90");
-    expect(ids(posterFormatsFor(plan("day", 2, 4)))).toEqual(["20x30", "30x40", "40x60", "40x120"]);
-    expect(ids(posterFormatsFor(plan("day", 2, 4), "in"))).toEqual(["8x10in", "11x14in", "18x24in", "20x60in"]);
-    expect(ids(posterFormatsFor(plan("day", 3, 4)))).toEqual(["20x30", "30x40", "40x60"]);
-    expect(ids(posterFormatsFor(plan("week", 1, 6)))).toEqual(["20x30", "30x40", "40x60"]);
+    expect(ids(posterFormatsFor(plan("day", 2, 4)))).toEqual(["20x30", "30x40", "30x45", "40x60", "50x70", "40x120"]);
+    expect(ids(posterFormatsFor(plan("day", 2, 4), "in"))).toEqual(["8x10in", "11x14in", "12x18in", "18x24in", "24x36in", "20x60in"]);
+    expect(ids(posterFormatsFor(plan("day", 3, 4)))).toEqual(["20x30", "30x40", "30x45", "40x60", "50x70"]);
+    expect(ids(posterFormatsFor(plan("week", 1, 6)))).toEqual(["20x30", "30x40", "30x45", "40x60", "50x70"]);
   });
 
   test("a Countdown and a collecting board may be square (T-36)", () => {
@@ -156,6 +156,6 @@ describe("sharpness before ordering (T-37)", () => {
     // 400 px: 100 mm on 20 × 30 is 102 dpi, 150 mm on 30 × 40 is 68.
     expect(largestSharp([soft], POSTER_FORMATS, posterFormat(POSTER_FORMATS, { poster: "40x60" }), "portrait")?.id).toBe("20x30");
     expect(largestSharp([{ ...soft, px: 100 }], standard, standard[2], "portrait")).toBeUndefined();
-    expect(largestSharp([photo], standard, standard[0], "portrait")?.id).toBe("40x60");
+    expect(largestSharp([photo], standard, standard[0], "portrait")?.id).toBe("50x70");
   });
 });

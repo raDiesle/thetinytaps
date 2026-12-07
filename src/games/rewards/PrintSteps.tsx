@@ -200,7 +200,10 @@ export function StepRow({
         {steps.map((s, i) => {
           // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
           const state = i === at ? "now" : i < at || i <= upTo ? "done" : "later";
-          const open = i !== at && (i < at || i <= upTo || !!free);
+          // On „Drucken“ the guide after it glows red and is a tap away (user request, 7 December 2026: „irgendwo muss
+          // groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten lassen“).
+          const beckon = step === "print" && s === "guide";
+          const open = i !== at && (i < at || i <= upTo || !!free || beckon);
           const inner = (
             <>
               <span className="rw-stepper-dot" aria-hidden>
@@ -210,7 +213,11 @@ export function StepRow({
             </>
           );
           return (
-            <li key={s} className={`rw-stepper-step rw-stepper-${state}${open ? " rw-stepper-open" : ""}`} aria-current={state === "now" ? "step" : undefined}>
+            <li
+              key={s}
+              className={`rw-stepper-step rw-stepper-${state}${open ? " rw-stepper-open" : ""}${beckon ? " rw-stepper-beckon" : ""}`}
+              aria-current={state === "now" ? "step" : undefined}
+            >
               {open ? (
                 <button type="button" title={`${t(GO_TO_STEP)}: ${name(s)}`} onClick={() => onStep(s)}>
                   {inner}
@@ -223,6 +230,48 @@ export function StepRow({
         })}
       </ol>
     </nav>
+  );
+}
+
+/**
+ * The way from „Drucken“ to the guide, big and red at the panel's foot (user request, 7 December 2026: „irgendwo muss
+ * groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht. Das ist schwer sichtbar“): it names the
+ * guide and what it holds, never „Weiter“, which is the stepper's alone; the stepper's „Anleitung“ glows red with it.
+ */
+export function GuideNext({ onClick }: { onClick: () => void }) {
+  const t = useT();
+  return (
+    <button type="button" className="rw-guide-next" data-guide-next onClick={() => screenTap() && onClick()}>
+      <span className="rw-guide-next-words">
+        <strong>
+          {t({
+            en: "One more step: the guide",
+            de: "Noch ein Schritt: die Anleitung",
+            zh: "还有一步：使用说明",
+            hi: "एक कदम और: गाइड",
+            es: "Un paso más: la guía",
+            ar: "خطوة أخرى: الدليل",
+            ru: "Ещё один шаг: инструкция",
+          })}
+        </strong>
+        <span>
+          {t({
+            en: "From the saved pictures to the chart on the wall.",
+            de: "Von den gespeicherten Bildern bis zur Tafel an der Wand.",
+            zh: "从保存的图片到挂在墙上的表。",
+            hi: "सेव की गई तस्वीरों से दीवार पर लगे चार्ट तक।",
+            es: "De las imágenes guardadas a la tabla en la pared.",
+            ar: "من الصور المحفوظة إلى اللوحة على الحائط.",
+            ru: "От сохранённых картинок до таблицы на стене.",
+          })}
+        </span>
+      </span>
+      <span className="rw-guide-next-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12 h13 M13 6 l6 6 -6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </button>
   );
 }
 
@@ -732,11 +781,27 @@ function MarkerPen() {
 }
 
 /**
+ * A small shopping cart on a white round (user request, 7 December 2026: „ein kleines Einkaufssymbol beim Aufkleber-
+ * Spaltenblatt … auch bei Klettpunkte“): what is bought rather than printed. A drawing only, never a link – the shop's
+ * link is in the guide (`PrintGuide`).
+ */
+function CartMark({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} data-cart>
+      <circle r="8" fill="#ffffff" stroke={INK} strokeWidth="0.9" />
+      <path d="M-5 -3.6 h1.8 l1.6 5.4 h5 l1.4 -4 h-7.3" fill="none" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="-0.8" cy="4.1" r="1" fill={INK} />
+      <circle cx="3.2" cy="4.1" r="1" fill={INK} />
+    </g>
+  );
+}
+
+/**
  * Three cards with a row of fields each, filled more and more. With a pen the fields are crossed; with stickers they
  * hold stars, and beside them stands the backing sheet the stars are peeled from, one column of them with the first
  * one gone (user request, 7 December 2026: „ein Papier, wo die ganzen Sterne zum Abziehen sichtbar sind“).
  */
-function TickPic({ pen }: { pen: boolean }) {
+function TickPic({ pen, cart }: { pen: boolean; cart?: boolean }) {
   const xs = pen ? [10, 44, 78] : [4, 34, 64];
   const width = pen ? 30 : 27;
   return (
@@ -778,6 +843,7 @@ function TickPic({ pen }: { pen: boolean }) {
               strokeDasharray={n === 0 ? "0.8 0.7" : undefined}
             />
           ))}
+          {cart && <CartMark x={109} y={72} />}
         </g>
       )}
     </svg>
@@ -1289,7 +1355,7 @@ export function WayStep({ way, onWay, onNext }: { way: PrintWay; onWay: (way: Pr
 }
 
 /** A card lifted off the sheet, a fuzzy Velcro dot on its back, and the dot's partner on the empty place it goes. */
-function VelcroPic() {
+function VelcroPic({ cart }: { cart?: boolean }) {
   return (
     <svg viewBox="0 0 120 80">
       <rect x="6" y="8" width="72" height="64" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.5" />
@@ -1303,6 +1369,7 @@ function VelcroPic() {
       </g>
       <path d="M84 60 Q72 66 62 42" fill="none" stroke={INK} strokeWidth="1" strokeDasharray="2 2" />
       <path d="M59 46 l3 -5 3 5" fill="none" stroke={INK} strokeWidth="1" />
+      {cart && <CartMark x={108} y={14} />}
     </svg>
   );
 }
@@ -1330,11 +1397,30 @@ export const extrasFor = ({ cards, arrow }: { cards: boolean; arrow: boolean }):
 
 /** Each idea's drawing on its tile. */
 const EXTRA_PICTURES: Record<PrintExtra, () => ReactNode> = {
-  stickers: () => <TickPic pen={false} />,
+  stickers: () => <TickPic pen={false} cart />,
   crosses: () => <TickPic pen />,
   arrow: () => <ArrowPic />,
-  velcro: () => <VelcroPic />,
+  velcro: () => <VelcroPic cart />,
 };
+
+/** The two ways to mark what is done, of which a chart takes one (user request, 7 December 2026: „entweder oder“). */
+const MARKS: PrintExtra[] = ["stickers", "crosses"];
+
+/**
+ * Magnets, struck through, beside the Velcro dots (user request, 7 December 2026: „zeige auch mit wenig Platz Magnete,
+ * das aber durchgestrichen ist, weil es gefährlich ist für Kinder“): small magnets are a choking hazard, and swallowed
+ * two can pinch the bowel. A drawing that can't be picked.
+ */
+function MagnetPic() {
+  return (
+    <svg viewBox="0 0 80 80">
+      <path d="M22 18 v24 a18 18 0 0 0 36 0 v-24 h-11 v24 a7 7 0 0 1 -14 0 v-24 z" fill="#e0453a" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
+      <rect x="22" y="12" width="11" height="9" fill="#d6dbe2" stroke={INK} strokeWidth="1.2" />
+      <rect x="47" y="12" width="11" height="9" fill="#d6dbe2" stroke={INK} strokeWidth="1.2" />
+      <path d="M10 10 L70 70 M70 10 L10 70" stroke="#c62828" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 /**
  * Ideas for using and finishing the printed chart, at the top of the step „Drucken“ (user requests, 7 December 2026:
@@ -1349,7 +1435,15 @@ const EXTRA_PICTURES: Record<PrintExtra, () => ReactNode> = {
 export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
   const t = useT();
   const shown = extrasFor({ cards, arrow });
-  const toggle = (extra: PrintExtra) => onPick(picked.includes(extra) ? picked.filter((e) => e !== extra) : [...picked, extra]);
+  // Stickers or pen: one of them, picked like a radio; the arrow and Velcro on and off.
+  const toggle = (extra: PrintExtra) =>
+    onPick(
+      MARKS.includes(extra)
+        ? [extra, ...picked.filter((e) => !MARKS.includes(e))]
+        : picked.includes(extra)
+          ? picked.filter((e) => e !== extra)
+          : [...picked, extra],
+    );
   return (
     <section className="rw-print-tips">
       <h3>
@@ -1398,19 +1492,48 @@ export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
         {shown.map((extra) => {
           const words = EXTRA_WORDS[extra];
           const on = picked.includes(extra);
+          const radio = MARKS.includes(extra);
           return (
             <li key={extra}>
-              <button type="button" className="rw-print-tip" data-tip={extra} data-picked={on || undefined} aria-pressed={on} onClick={() => toggle(extra)}>
+              <button
+                type="button"
+                className={`rw-print-tip ${radio ? "rw-print-tip-radio" : "rw-print-tip-box"}`}
+                data-tip={extra}
+                data-picked={on || undefined}
+                aria-pressed={on}
+                onClick={() => toggle(extra)}
+              >
                 <span className="rw-print-tip-picture" aria-hidden>
                   {EXTRA_PICTURES[extra]()}
-                  <span className="rw-print-tip-check">{on ? "✓" : ""}</span>
                 </span>
-                <strong>{t(words.title)}</strong>
+                <span className="rw-print-tip-head">
+                  <span className="rw-print-tip-check" aria-hidden />
+                  <strong>{t(words.title)}</strong>
+                </span>
                 <span>{t(poster ? words.poster : words.paper)}</span>
               </button>
             </li>
           );
         })}
+        {cards && (
+          <li className="rw-print-tip-no" data-tip="magnets">
+            <span className="rw-print-tip-picture" aria-hidden>
+              <MagnetPic />
+            </span>
+            <s>{t({ en: "Magnets", de: "Magnete", zh: "磁铁", hi: "चुंबक", es: "Imanes", ar: "مغناطيس", ru: "Магниты" })}</s>
+            <span>
+              {t({
+                en: "Dangerous for children.",
+                de: "Gefährlich für Kinder.",
+                zh: "对孩子很危险。",
+                hi: "बच्चों के लिए खतरनाक।",
+                es: "Peligrosos para los niños.",
+                ar: "خطرة على الأطفال.",
+                ru: "Опасны для детей.",
+              })}
+            </span>
+          </li>
+        )}
       </ul>
     </section>
   );
