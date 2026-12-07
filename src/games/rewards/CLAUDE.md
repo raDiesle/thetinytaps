@@ -48,7 +48,7 @@ questions, **„Bearbeiten“** (`stage="edit"`, „Inhalt“ until 6 December 2
 (`.rw-box-chart`, only where the chart has options) above the sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Darstellung where the view has
 several, Farbschema, Rahmen, Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
 itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): on „Bearbeiten“
-„Modus:“ with its two tabs on the left and „Weiter zu Stil“ beside them, on „Stil“ only „Weiter“, then the sheet lying in its folder. The **five kinds** are the wizard's
+„Modus:“ with its two tabs on the left, on „Stil“ nothing (no bar at all), then the sheet lying in its folder; the way on is „Weiter“ beside „Zurück“ (below). The **five kinds** are the wizard's
 first question (`CHART_KINDS`, user request, 26 November 2026: the shelf's three books became one calendar, and the
 three functions stay reachable inside the page; 4 December 2026: Sammeln and Erst – Dann are kinds of their own, no
 longer Zeiträume), each a small ink drawing (`KindPic`, in `SpanPic`'s style) with its name, in this order – **Zeitplan** (a plan of the day without
@@ -148,8 +148,7 @@ view and so has nothing to choose (user request, 7 December 2026: „der Schritt
 „zeige doch wieder Druckansicht und auch die aktuelle Ansicht Bearbeiten mit Text als Zusatz wie Modus“ – the one tab to
 the view not shown, of earlier that day, did not say which view was on): the view on is the folder's open tab, the
 other a paler tab beside it, a tap away; never a switch of two halves standing apart above the sheet, and never one
-tab alone again. On a phone they are smaller so all three stay in one row, and „Weiter zu Stil“ goes up a row where it doesn't fit
-(`flex-wrap: wrap-reverse`), so the tabs stay on the folder. **Tab and sheet are one shape** (user feedback, 6 December 2026: „Druckansicht soll nach links
+tab alone again. On a phone they are smaller so all three stay in one row. **Tab and sheet are one shape** (user feedback, 6 December 2026: „Druckansicht soll nach links
 … nicht integriert … man sieht die Kante unten rechts vom Tab“ – a yellow tab on the sheet's dashed outline, with the
 outline and the card's edge running on beside and under it): the sheet lies in a folder (`.rw-sheet-dock > .rw-main`,
 its fill and line `--rw-folder-fill` / `--rw-folder-line`: white and dashed while it is changed, grey and solid in the
@@ -195,7 +194,7 @@ two small sheets without and with numbers, `NumbersPic`, since 5 December 2026).
 request, 6 December 2026: „wie ein Wizard“): what to make, the five kinds as the cards of „Drucken
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
-three) – which view, with them (`SpanPic`, each span's `hint`), the way on the arrow on the picked view; Sammeln and
+three) – which view, with them (`SpanPic`, each span's `hint`), the way on „Weiter“ beside „Zurück“ or a second tap on the picked view; Sammeln and
 Erst – Dann go straight to the editor. **The view's „Darstellung“ is a row of „Stil“** where it has several
 (`viewLooks`: a counting week „Eine Karte je Zeile“ or „Bild über jedem Kreis“, a counting day „Kreise rechts vom
 Bild“ or „Kreise unter dem Bild“, a month Kalender, Tabelle or Wochen), its first row, each look a small drawing
@@ -216,19 +215,16 @@ it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at 
 then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
 scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
-… nicht machen“), and **the picked card goes on**: a yellow „Weiter“ with its arrow in a white round on the card's
-foot, in its bottom left corner (`.rw-option-next`, user requests, 6 December 2026: „zeige wieder einen Pfeil-Button
-für Weiter an, wenn eine Option im Wizard aktiv ausgewählt ist“, after a day without it, then „soll auch ‚Weiter‘ im
-Text haben … nicht rechts unten, sondern links unten“ – never the arrow alone, never in the right corner), and **a second tap on the card already picked** – so a double
-click on any card picks it and goes on too (`OptionCard onNext`; the picked card's tooltip says „noch einmal klicken:
-weiter“). „Weiter“ covers only the card's padding and hangs into room every card of the question keeps under it
-(`.rw-option-goes`), so picking moves nothing. **The picked card and its „Weiter“ are one button to the mouse** (user
-request, 7 December 2026: „Mauszeiger auf eine Hand … auch wenn man schon einmal geklickt hat“, „ein neuer
-Hover-Effekt, wenn schon aktiv“): the hand stays on the picked card (never `cursor: default` on a card that goes on), and
-a mouse over either lifts both alike – card and „Weiter“ raised on a deeper shadow with a soft yellow ring, the arrow
-nudged on (`.rw-option-on`, only under `hover: hover`) –, so a click anywhere on them plainly takes the next step. Both ask `screenTap` (`src/lib/tapGuard.ts`), so the second click of a
-double click that already went on never also takes the next step's answer under the pointer – never a picked card
-without its arrow again, never a magnifier or a window for the preview, and never a first tap on an answer that leaves
+… nicht machen“), and **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
+card already picked** – so a double click on any card picks it and goes on too (`OptionCard onNext`; the picked card's
+tooltip says „noch einmal klicken: weiter“). From 6 to 7 December 2026 a yellow „Weiter“ hung on the picked card's foot
+(`.rw-option-next`): never again (user request, 7 December 2026: „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten
+wieder neben das ‚Zurück‘“). **The picked card is a button to the mouse** (user request, 7 December 2026: „Mauszeiger auf
+eine Hand … auch wenn man schon einmal geklickt hat“, „ein neuer Hover-Effekt, wenn schon aktiv“): the hand stays on it
+(never `cursor: default` on a card that goes on), and a mouse over it lifts it on a deeper shadow with a soft yellow ring
+(`.rw-option-on`, only under `hover: hover`), so a click on it plainly takes the next step. Card and „Weiter“ ask
+`screenTap` (`src/lib/tapGuard.ts`), so the second click of a double click that already went on never also takes the
+next step's answer under the pointer – never a magnifier or a window for the preview, and never a first tap on an answer that leaves
 the step by itself – **on every question of the wizard alike**, the print's too (user request, 7 December 2026: „bei
 ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles
 Verhalten“: „Drucken oder am Bildschirm?“ with the tile's answers, and „Fest oder austauschbar?“ went on at the first
@@ -244,18 +240,20 @@ day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `P
 request, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“; `.rw-step-back`, a slip of paper with
 the drawn arrow back and the word, the arrow alone on a phone, as high as a step's round so the row grows no taller):
 one step back, the question it leads to in its tooltip; on the first step its place stays, unseen, so the steps never
-move; a tap on a step done goes back too. **No „Weiter“ beside the stepper** (user request, 6 December 2026: „entferne
-die Zurück- und Weiter-Pfeile neben dem Wizard (ohne mehr vertikalen Platz zu verschenken)“): the way on stands in
-the step, where the hand already is – the arrow on the picked card (the wizard's questions, the
-cards' medium, the finish), **„Weiter zu Stil“ beside „Modus“ and its tabs „Bearbeiten“ and „Druckansicht“** on the step
-„Bearbeiten“ and „Weiter“ there on „Stil“ (`ChartEditor`'s `onNext`, `NextButton`, `.rw-edit-next`: yellow with its
-arrow in a round, on the sheet's own row, so it takes no row of its own; **once the chart was changed on the step it
-glows softly**, a warm halo that swells once at each change and settles (`changes`, `.rw-edit-next-glow`, its opacity
-on a layer of its own; user request, 7 December 2026: „nicht so sichtbar … jedes Mal, wenn etwas geändert wurde, einen
-Glow, nicht zu stark“) – never a pulse that goes on, nor a glow before anything was changed; same request: „‚Bearbeiten‘ braucht einen
-Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“; named „Weiter zu Stil“ since 7 December 2026, user request: a way on
-names the step it leads to, never a bare „Fertig“, `rewards.test.ts`); the print, the last step, has none. Never put a „Weiter“ or → beside the stepper
-again, nor a row of its own for a way on or back. The wizard's one way out
+move; a tap on a step done goes back too. **„Weiter“ right beside „Zurück“, on every step** (user request, 7
+December 2026: „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘ und Text soll immer
+gleich ‚Weiter‘ heißen. Das visuelle Highlighten soll stärker werden“ – replacing the way on inside each step of 6
+December: the arrow on the picked card, „Weiter zu Stil“ beside the sheet's tabs): `StepRow next` (`NextButton`,
+`.rw-step-next`), as high as „Zurück“, **always the one word „Weiter“** – never a label naming the step it leads to –,
+yellow, raised and ringed in warm orange, the plainest thing in the row; once something was picked or changed on the
+step its halo lights and swells once at each change (`StepNext.changed`, `.rw-step-next-lit`, opacity and transform on
+a layer of its own), never a pulse that goes on. It goes on with the answer picked – the wizard's questions, „Drucken
+oder am Bildschirm?“ (its answer held by the page, `outputPick` in `RewardsGame`, „Drucken“ counted as picked where it
+was the way in or a print answer stands marked), the print's questions –, from „Bearbeiten“ to „Stil“, and on „Stil“
+saves the chart (its tooltip says so, `hint`); it is held while there is nothing to go on with (no answer, a chart
+without a card), and on the print, the last step, its place stays unseen like „Zurück“'s on the first. It asks
+`screenTap`, so a double click takes one step (`rewards.test.ts`). Never a „Weiter“ inside a step again (on a card's
+foot, beside the sheet's tabs), never a second one, nor a row of its own for a way on or back. The wizard's one way out
 is „Abbrechen“, the note where the fold stands in daily use (`.rw-wizard-cancel`, user request, 6 December 2026:
 „Tafeln & Optionen“ there became „Abbrechen“): it leaves the wizard with nothing made, back to the chart in use, and
 the tabs no longer unfold in the wizard. No „Digital verwenden“ (user request, 5 December 2026), and **the
@@ -503,11 +501,12 @@ its two answers, never a card to pick first** (`.rw-print-tile`, twice as wide a
 December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der Kachel von ‚Drucken‘ sein, weil es ja eine Teilauswahl
 dessen ist … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“, replacing the question that came under both cards
 after a tap on „Drucken“, 6 December): it says that grown-ups pick where they print and the site prescribes no
-service, has no drawing of its own, and shows at once „Wo möchten Sie die Tafel drucken?“ with **„Als Fotoposter“
-first, „Empfohlen“** – its first line what a photo service offers beyond a printer at home: a print on acrylic, a big
+service, has no drawing of its own, and shows at once „Wo möchten Sie die Tafel drucken?“ with **„Beim Fotoservice Ihrer Wahl“
+first, „Empfohlen“** (named by where it is printed, user request, 7 December 2026: „Als Fotoposter, beim Fotoservice
+Ihrer Wahl“ lost its start) – its first line what a photo service offers beyond a printer at home: a print on acrylic, a big
 format, photo quality (`POSTER_PROS`) – drawn as a photo service ordered from the phone (`PhotoServicePic`), and „Zu Hause auf
 Papier“ as a printer (`PrinterPic`) (`WhereRow`, rendered by the panels as their step `"where"`); a tap on either picks
-it and „Weiter“ on its foot goes on – the tile's two answers and „Am Bildschirm“ are one choice, picking one unpicks
+it and „Weiter“ beside „Zurück“ goes on – the tile's two answers and „Am Bildschirm“ are one choice, picking one unpicks
 the other (`OutputStep`'s `picked`, `WherePick`) –, and the poster is the default where nothing was answered (`medium ?? "poster"`) –, **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown has no way step, `printsCards` never), **medium** –
 „Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
@@ -517,7 +516,8 @@ the only step with the preview: the poster's panel, the cards' photo prints, or 
 the rules). Choices are cards (`OptionCard`): a small
 drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
 and its name highlighted. On top of every step the stepper alone (`StepRow`, above), never sticky. A tap on a choice
-picks it, and every step goes on with the arrow on the picked card, as the wizard's first questions do. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
+picks it, and every step goes on with „Weiter“ beside „Zurück“ (or a second tap on the picked card), as the wizard's
+first questions do. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
 sideways row and the switch a line of its own.
 
 **Pfeil, Karte wandert, Aufkleber oder Stift** (`NOW_WAYS`, `Plan.nowField`, `PlanPrintOptions.tick`) is chosen in the
@@ -657,7 +657,7 @@ it, never again in the guide.
   each kind's views are the ways to another chart, and the chart keeps the page's width (`rewards.test.ts`).
 - The editor's order is fixed (user request, 1 December 2026, replacing that of 26 November): on the step „Bearbeiten“ the chart's box with the
   chart's options (kind and Zeitraum are the wizard's questions before it), on „Stil“ the box of
-  looks alone, never beside the chart's box; under it „Modus:“, its tabs and „Weiter zu Stil“ (on „Stil“ only „Weiter“) docked on the sheet, then the sheet
+  looks alone, never beside the chart's box; under it „Modus:“ and its tabs docked on the sheet (on „Stil“ nothing), then the sheet
   (`rewards.test.ts`). A new option of a chart joins the chart's box; a new choice of the sheet's look (colours, frame, and later a font, a card's shape,
   a paper – ideas T-57 to T-61) joins „Stil“, as a row of small drawn pictures like the frames (`FramePic`). The kinds'
   names are the shelf's names of its three (`names.ts`) and the kinds' own names, all in seven languages
@@ -674,8 +674,8 @@ it, never again in the guide.
   a time – edit, style, print or on screen? (with „Drucken“ a tile holding its answers: at a photo service or at home?, user
   requests, 6 and 7 December 2026 – never a step of its own later, nor a question under the cards), fixed or swappable?, where to print the cards?, marking (a Jetzt – Dann only),
   print (`makeSteps`) –
-  with the stepper of one word a step (user request, 6 December 2026, replacing „never the numbered steps“; „Zurück“ at
-  its start since 7 December 2026, the way on in each step), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
+  with the stepper of one word a step (user request, 6 December 2026, replacing „never the numbered steps“; „Zurück“ and
+  „Weiter“ at its start since 7 December 2026), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
   photo cards) is a step of it, never an option while editing, and the print's preview comes only in the last
   step, after every question (user request, 5 December 2026; `rewards.test.ts`).
 - **No print text names a photo service or shop of one country** (user request, 5 December 2026: they differ by
@@ -856,7 +856,7 @@ it, never again in the guide.
   never as a switch „In Farbe“ that only says what is lost when off.
 - The first screen says, without scrolling, that the chart is changed right on the sheet (its actions' words and the
   pale examples, never a note above it); the Zeitraum's picture buttons show the kinds without a note; the way on is
-  the one yellow button of each step (the picked card's arrow, „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs), and
+  the one yellow button of each step, „Weiter“ beside „Zurück“, and
   what it leads to (print or on screen) is its next question, never a note.
   On a phone nothing stands above it but the page's corner and notes: the hidden title keeps no room
   (`.rw-making .rw-first > .menu-head`), and the first row starts beside the corner.

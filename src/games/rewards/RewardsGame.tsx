@@ -27,6 +27,7 @@ import {
   type Output,
   OutputStep,
   type PrintStep,
+  type StepNext,
   StepRow,
   stepAfter,
   type WherePick,
@@ -126,6 +127,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const [step, setStep] = useState<MakeStep | null>(null);
   /** Opened by the world „Drucken“: the question „print or on screen?“ starts with „Drucken“ picked, its question where to print shown. */
   const [printFirst, setPrintFirst] = useState(false);
+  // The answer picked on „Drucken oder am Bildschirm?“, kept here so „Weiter“ beside „Zurück“ goes on with it.
+  const [outputPick, setOutputPick] = useState<Output>();
   /** Weeks (days, months) back from the current one on a board, days from today on a plan; 0 is now. */
   const [back, setBack] = useState(0);
   // The chart in daily use keeps its tabs and options folded away (user request, 5 December 2026): not stored, so
@@ -271,6 +274,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setWizard(null);
     setPanel(null);
     setStep(next);
+    setOutputPick(undefined);
     setPrintFirst(false);
     window.scrollTo({ top: 0 });
   };
@@ -311,6 +315,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     if (was && was !== id) setLog(Object.fromEntries(Object.entries(log).filter(([own]) => own !== was)));
     show(draft.type);
     setStep(next);
+    setOutputPick(undefined);
     // The wizard may have been scrolled far down: the new chart starts at the top of the page.
     window.scrollTo({ top: 0 });
   };
@@ -349,6 +354,16 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
+  // „Drucken“ counts as picked where it was the way in or one of its answers already stands marked.
+  const printMedium = type === "board" ? boards.print.medium : plans.print.medium;
+  const outputPicked: Output | undefined = outputPick ?? (printFirst || printMedium ? "print" : undefined);
+  /** „Weiter“ beside „Zurück“ on the print's questions: on with the answer picked; the print itself is the last step. */
+  const pageNext: StepNext | undefined =
+    shownStep === "output"
+      ? { onClick: () => outputPicked && output(outputPicked), disabled: !outputPicked, changed: `${outputPicked}${printMedium}` }
+      : shownStep && shownStep !== "print" && !isStage(shownStep)
+        ? { onClick: () => goStep(stepAfter(shownStep)), changed: JSON.stringify(type === "board" ? boards.print : plans.print) }
+        : undefined;
   const print = (step: PrintStep | "where", onAnswered?: () => void, where?: WherePick) =>
     type === "board"
       ? board && (
@@ -398,7 +413,13 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       onStartOver={(own) => setLog(startOver(log, own, boardDay))}
     />
   ) : shownStep === "output" ? (
-    <OutputStep key={String(printFirst)} printing={printFirst} onOutput={output} where={(pick) => print("where", () => output("print"), pick)} />
+    <OutputStep
+      printing={printFirst}
+      picked={outputPicked}
+      onPick={setOutputPick}
+      onOutput={output}
+      where={(pick) => print("where", () => output("print"), pick)}
+    />
   ) : shownStep && !isStage(shownStep) ? (
     // Every question goes on to the step after it (the one the chart has, `nextStepIn`); the print is the last.
     print(shownStep, shownStep === "print" ? undefined : () => goStep(stepAfter(shownStep)))
@@ -545,8 +566,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
           </div>
         )}
 
-        {/* The stepper above the step, as in the wizard; not sticky (user request, 5 December 2026), the way on in the step itself. */}
-        {shownStep && !wizard && <StepRow steps={pageSteps} step={shownStep} onStep={goStep} free />}
+        {/* The stepper above the step, as in the wizard, „Zurück“ and „Weiter“ at its start; not sticky (user request, 5 December 2026). */}
+        {shownStep && !wizard && <StepRow steps={pageSteps} step={shownStep} onStep={goStep} free next={pageNext} />}
         {main}
       </div>
       <SeoText />

@@ -26,7 +26,7 @@ import {
 import { Editor } from "./Editor";
 import { printsCards } from "./PlanPrint";
 import { PlanSheet } from "./PlanSheet";
-import { type MakeStep, makeSteps, OptionCard, OptionRow, STEP_WORDS, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
+import { type MakeStep, makeSteps, OptionCard, OptionRow, STEP_WORDS, type StepNext, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
 
 export type { Draft } from "./ChartEditor";
 
@@ -60,12 +60,11 @@ const spanShownFirst = (draft: Draft, spans: Span[]): SpanId => {
  * its style in a step of its own, the sheet shown as it prints (user request, 6 December 2026: „Stil“ beside the chart's
  * box made it tall and looked odd). Both questions always show the chart of the answer picked below their cards, as it
  * prints (`ChoiceShown`; user request, 6 December 2026: „im ersten Schritt soll immer die Vorschau angezeigt werden“ –
- * „untendrunter“ –, then „auch dort“ for the view): a tap on a card only picks it and its preview follows, and the
- * arrow on the picked card (or a second tap on it) goes on. Opened on a kind (`WizardStart`, the Countdown's book, the
+ * „untendrunter“ –, then „auch dort“ for the view): a tap on a card only picks it and its preview follows, and
+ * „Weiter“ beside „Zurück“ (or a second tap on the picked card) goes on. Opened on a kind (`WizardStart`, the Countdown's book, the
  * editor's quick choice) it starts at the view. On top the same row as while a chart made is changed or printed
- * (`StepRow`): the stepper with a word for every step, a step done a tap back to it; beside the sheet's tabs
- * „Weiter zu Stil“ goes on from the content and „Weiter“ from the style, which saves the chart and asks whether it is printed
- * or used on the screen.
+ * (`StepRow`): „Zurück“ and „Weiter“ side by side, then the stepper with a word for every step, a step done a tap back
+ * to it; „Weiter“ on the style saves the chart and asks whether it is printed or used on the screen.
  *
  * „Bearbeiten“ on a chart made is this very wizard too (`chart`; user request, 7 December 2026: „genau den gleichen
  * Wizard-Schritten und UI-Elementen folgen als wenn man einen neuen anlegt“): it starts at the first question with the
@@ -159,6 +158,20 @@ export function Wizard({
     else onDone(draft, "output");
   };
 
+  // „Weiter“ beside „Zurück“: a question goes on with the answer picked, „Bearbeiten“ to the style, and „Stil“ saves the
+  // chart and asks whether it is printed. What is picked or made on the step lights it at each change.
+  const next: StepNext =
+    stage === "kind"
+      ? { onClick: () => pickKind(chosen), changed: chosen }
+      : stage === "span"
+        ? { onClick: () => onStep("edit"), changed: chosenSpan }
+        : {
+            onClick: () => onStep(stage === "edit" ? "style" : "output"),
+            disabled: !ready(shown),
+            hint: stage === "style" ? t(SAVES_HINT) : undefined,
+            changed: draft,
+          };
+
   return (
     <section
       className="rw-wizard"
@@ -166,7 +179,7 @@ export function Wizard({
         chart ? STEP_WORDS.edit : { de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" },
       )}
     >
-      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} />
+      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} next={next} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
           <OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>
@@ -211,10 +224,6 @@ export function Wizard({
           onChange={setDraft}
           stage={stage}
           onEdit={() => go("edit")}
-          // „Weiter zu Stil“ goes on to the style, „Weiter“ there saves the chart and asks whether it is printed.
-          onNext={() => onStep(stage === "edit" ? "style" : "output")}
-          nextHint={stage === "style" ? t(SAVES_HINT) : undefined}
-          nextDisabled={!ready(shown)}
           more={
             draft.type === "board" ? (
               <Editor
