@@ -1079,6 +1079,10 @@ The ritual „Wie geht's dir?“ opens its game the same way (`Ritual.game`, C-3
 A ritual's card (Mutmach-Sätze, Erzählen, Gute-Nacht-Sätze), tapped when it is the one to do, opens its words over the
 plan (`RitualDialog`) for the grown-up to read from; „✓ Gemacht“ ticks it like a tap on any other card, ✕, Esc or a tap
 beside it close it without a tick. The plan prints every ritual it has as a card after its pages (`ritualsOf`).
+The card „Gute-Nacht-Sätze“ shows tonight's encouraging sentence under its words (P-03, `GoodNightSentence.tsx`): one of
+the poster's ten from „Mutmach-Sätze“ (`src/games/encourage/content.ts`), a different one each evening in a fixed order
+(the day's number round the ten), never counted or starred, with its picture once made, said quietly by Tapsi's voice
+once recorded (`encourageVoice`). Only on the screen: the printed card keeps its own words.
 
 ## Rules
 

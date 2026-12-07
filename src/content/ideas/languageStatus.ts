@@ -661,6 +661,11 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, „Für <Name>“ (content.ts), Name und Zeile im Buch (names.ts), die Druck-Einstellungen hinter ⚙️ (EncourageGame.tsx). Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
   },
   {
+    href: "/zum-ausdrucken/",
+    languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+    note: "Zum Ausdrucken (P-02 bis P-17, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – alle Sätze, Karten, Poster und Hinweise für Eltern (words.ts, printables.<Sprache>.ts, geladen mit der Seite als Teil „printables“), Name und Zeile im Buch (names.ts), das Drucken hinter ⚙️. Keine Stimme: die Blätter sind zum Ausdrucken und Vorlesen. Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+  },
+  {
     href: "/tiere/",
     parts: [
       {

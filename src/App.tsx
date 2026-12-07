@@ -56,6 +56,11 @@ const MoodPage = page(() => import("@/pages/MoodPage"), "MoodPage", "/wie-gehts-
 const EverydayPage = page(() => import("@/pages/EverydayPage"), "EverydayPage", "/alltagsgeschichten/");
 const CausePage = page(() => import("@/pages/CausePage"), "CausePage", "/was-ist-passiert/");
 const EncouragePage = page(() => import("@/pages/EncouragePage"), "EncouragePage", "/mutmach-saetze/");
+const PrintablesPage = page(
+  withTexts("printables", () => import("@/pages/PrintablesPage")),
+  "PrintablesPage",
+  "/zum-ausdrucken/",
+);
 const TowerPage = page(() => import("@/pages/TowerPage"), "TowerPage", "/zaehlturm/");
 const MarblePage = page(() => import("@/pages/MarblePage"), "MarblePage", "/kettenreaktion/");
 // The book „Schnullerfee“ and its stories: the fairy's at its own address and its short version, the pacifier tree's
@@ -171,6 +176,7 @@ export function App() {
           <Route path="was-brauche-ich" element={<Navigate to="/wie-gehts-dir/" replace />} />
           <Route path="was-ist-passiert" element={<CausePage />} />
           <Route path="mutmach-saetze" element={<EncouragePage />} />
+          <Route path="zum-ausdrucken/:level?" element={<PrintablesPage />} />
           <Route path="zaehlturm" element={<TowerPage />} />
           <Route path="schatten" element={<ShadowsPage />} />
           <Route path="socken" element={<SocksPage />} />

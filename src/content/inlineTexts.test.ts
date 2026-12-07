@@ -27,6 +27,7 @@ const FOLDERS: Record<string, string[]> = {
   ],
   "/was-ist-passiert/": ["src/games/cause"],
   "/mutmach-saetze/": ["src/games/encourage"],
+  "/zum-ausdrucken/": ["src/games/printables"],
   "/kettenreaktion/": ["src/games/marbles"],
   "/kleine-abenteuer/": ["src/games/elevator"],
   "/tiere/": ["src/games/animals"],

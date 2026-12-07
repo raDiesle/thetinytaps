@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { useT } from "@/lib/language";
 import type { Theme } from "./catalog";
 import { ItemPic } from "./pictures";
+import { GoodNightSentence } from "./GoodNightSentence";
 import { A4 } from "./PrintPanel";
 import type { Ritual } from "./rituals";
 
@@ -72,6 +73,7 @@ export function RitualDialog({ ritual, onDone, onClose }: { ritual: Ritual; onDo
         ✕
       </button>
       <RitualWords ritual={ritual} />
+      {ritual.id === "gutenacht" && <GoodNightSentence />}
       <button
         type="button"
         className="pl-ritual-done"

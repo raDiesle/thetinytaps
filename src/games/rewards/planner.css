@@ -2303,6 +2303,45 @@
   padding-right: 44px;
 }
 
+/* P-03: tonight's encouraging sentence under the good-night ritual, in its own soft colour, set as a story's sentence. */
+.pl-goodnight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.pl-goodnight-label {
+  margin: 0;
+  font-size: var(--caption-size, 0.85rem);
+  opacity: 0.8;
+}
+
+.pl-goodnight-pic {
+  width: min(100%, 280px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.pl-goodnight-words {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25em;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pl-goodnight-words::first-letter {
+  color: var(--tomato, #e8553f);
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .pl-ritual-done {
   align-self: center;
   min-height: 48px;

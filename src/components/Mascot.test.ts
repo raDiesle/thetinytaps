@@ -34,6 +34,7 @@ const MASCOT_DRAWINGS = [
   "src/games/scenes/strand/beach.tsx",
   "src/games/scenes/winterbaustelle/people.tsx",
   "src/games/timer/race.tsx",
+  "src/games/printables/art.tsx",
 ];
 
 /** Pieces of the old flat heads (triangle ears, an egg of a head), copied from file to file before. */

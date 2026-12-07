@@ -11,6 +11,7 @@ import type { SituationId } from "@/games/feelings/kita";
 import type { ComfortText, FeelingText, SituationText } from "@/games/feelings/localized";
 import type { EverydayTranslation } from "@/games/everyday/story";
 import type { MilkChainTranslation } from "@/games/milkchain/milkChain";
+import type { PrintablesWords } from "@/games/printables/words";
 import type { SceneTranslation } from "@/games/scenes/types";
 import type { ShadowTranslation } from "@/games/shadows/content";
 import type { SockTexts } from "@/games/socks/content";
@@ -93,6 +94,8 @@ export interface LanguageTexts {
   everydayStories?: EverydayTranslation;
   /** Was ist passiert?: each scene's words for grown-ups by scene id (`cause/scenes.<id>.ts`). */
   cause?: CauseTranslation;
+  /** Zum Ausdrucken, written English first: every text by key (`printables/printables.<id>.ts`, German too), in its part. */
+  printables?: PrintablesWords;
   /** What search engines read on the pages under /<id>/, shown below a menu's first screen too (`content/seo.<id>.ts`). */
   seo?: SeoTranslation;
   /** Bewegungsabenteuer: Tapsi's lines by story folder (`adventure/stories/<story>/lines.<id>.ts`). */
@@ -145,6 +148,14 @@ const PART_MODULES = {
     es: () => import("./texts-es-elevator"),
     ar: () => import("./texts-ar-elevator"),
     ru: () => import("./texts-ru-elevator"),
+  },
+  printables: {
+    de: () => import("./texts-de-printables"),
+    zh: () => import("./texts-zh-printables"),
+    hi: () => import("./texts-hi-printables"),
+    es: () => import("./texts-es-printables"),
+    ar: () => import("./texts-ar-printables"),
+    ru: () => import("./texts-ru-printables"),
   },
 } satisfies Record<string, Partial<Record<TextsLanguageId, () => Promise<{ TEXTS: LanguageTexts }>>>>;
 
