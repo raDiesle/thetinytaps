@@ -417,7 +417,7 @@ export function OptionCard({
   /** A plain line on what it means, where it has no pros and cons. */
   note?: string;
   /**
-   * The question's default answer, „Empfohlen“ on a small label over its top edge: every question of the wizards marks
+   * The question's default answer, „Empfohlen“ on a red prize ribbon over its top edge: every question of the wizards marks
    * one, always its first card (user request, 6 December 2026: „jede default empfohlene Option im Wizard soll markiert
    * werden, damit es leichter für Benutzer ist zu entscheiden“; `rewards.test.ts`).
    */
@@ -438,7 +438,16 @@ export function OptionCard({
           else if (screenTap()) onNext();
         }}
       >
-        {recommended && <span className="rw-option-badge">{t(RECOMMENDED)}</span>}
+        {recommended && (
+          <span className="rw-option-badge">
+            <span className="rw-option-badge-face">
+              <svg className="rw-option-badge-star" viewBox="0 0 20 20" aria-hidden>
+                <path d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" />
+              </svg>
+              {t(RECOMMENDED)}
+            </span>
+          </span>
+        )}
         <span className="rw-option-head">
           <span className="rw-option-radio" aria-hidden />
           <span className="rw-option-title choice-label">{title}</span>

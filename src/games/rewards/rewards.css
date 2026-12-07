@@ -480,6 +480,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 14px;
+  /* Room for the „Empfohlen“ ribbon, which lies above its card's name, over the edge. */
+  padding-top: 10px;
 }
 
 .rw-option {
@@ -711,9 +713,26 @@
 }
 
 .rw-wiz-question .rw-option-badge {
-  top: -9px;
-  padding: 0 8px;
-  font-size: 0.72rem;
+  top: -19px;
+}
+
+.rw-wiz-question .rw-option-badge::before,
+.rw-wiz-question .rw-option-badge::after {
+  top: 5px;
+  bottom: -5px;
+  width: 14px;
+}
+
+.rw-wiz-question .rw-option-badge::before {
+  left: -8px;
+}
+
+.rw-wiz-question .rw-option-badge::after {
+  right: -8px;
+}
+
+.rw-wiz-question .rw-option-badge-face {
+  font-size: 0.86rem;
 }
 
 /* All answers of a question side by side on a screen as wide as a computer's or a phone on its side: five kinds in a
@@ -758,6 +777,15 @@
   .rw-wiz-question .rw-option-note {
     display: none;
   }
+
+  /* On the low cards the ribbon is a little smaller, and still lies wholly above the card's name. */
+  .rw-wiz-question .rw-option-badge {
+    top: -20px;
+  }
+
+  .rw-wiz-question .rw-option-badge-face {
+    font-size: 0.76rem;
+  }
 }
 
 /* A question's preview, always below its cards (user request, 6 December 2026: „untendrunter“): the sheet itself is the
@@ -777,17 +805,70 @@
   aspect-ratio: 297 / 210;
 }
 
-/* „Empfohlen“ on the choice that suits most homes: a small green label on the card's top right edge. */
+/* „Empfohlen“ on the choice that suits most homes: a red prize ribbon with a golden star, stuck on askew over the card's
+   top edge, its two notched ends folded behind it – the red of the book's titles and the gold of the trophies, so it is
+   seen at a glance on the cards' warm paper (user request, 7 December 2026: the small green pill was hardly seen and
+   looked plain). Still, never shining or moving. The ends lie behind the face inside the badge's own stacking (`isolation`), so they never cover the card. */
 .rw-option-badge {
   position: absolute;
-  top: -11px;
-  inset-inline-end: 12px;
-  padding: 1px 10px;
-  border-radius: 999px;
-  background: var(--grass, #3f9b4b);
+  /* Above the card's name, never over it (its bottom stays in the card's top padding, the tilt included). */
+  top: -18px;
+  inset-inline-end: 14px;
+  z-index: 2;
+  isolation: isolate;
+  rotate: -4deg;
+  filter: drop-shadow(0 1px 0 #5a1a2240) drop-shadow(1px 3px 3px #5a3c1f66);
+  pointer-events: none;
+}
+
+.rw-option-badge::before,
+.rw-option-badge::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 7px;
+  bottom: -7px;
+  width: 18px;
+  background: linear-gradient(#c8323f, #a12632);
+}
+
+.rw-option-badge::before {
+  left: -11px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 42% 50%);
+}
+
+.rw-option-badge::after {
+  right: -11px;
+  clip-path: polygon(0 0, 100% 0, 58% 50%, 100% 100%, 0 100%);
+}
+
+.rw-option-badge-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.2em 0.75em 0.25em 0.6em;
+  border-radius: 3px;
+  background: linear-gradient(#fff6 0 1px, #fff0 1px), linear-gradient(#ffffff40, #fff0 55%, #0000 70%, #5a1a2226), linear-gradient(#f2545f, #d93a48);
+  box-shadow:
+    inset 0 0 0 1.5px #a1263266,
+    inset 0 -2px 0 #a126324d;
   color: #fff;
-  font-size: 0.85rem;
+  text-shadow: 0 1px 0 #7a1a2480;
+  font-size: 0.95rem;
   font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.rw-option-badge-star {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  fill: var(--sunshine, #ffd23f);
+  stroke: #9a6a00;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
 }
 
 /* The picked card: a thick ink edge, lifted, and warm under its grain, besides its filled radio. */
