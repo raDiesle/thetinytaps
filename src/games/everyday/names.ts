@@ -62,6 +62,15 @@ export const SORTS: Record<StorySort, EnglishFirst> = {
 
 /** Each story's title by its id, on its card and in the browser tab. */
 export const STORY_TITLES: Record<string, EnglishFirst> = {
+  krank: {
+    en: "Tapsi Feels Ill",
+    de: "Tapsi ist krank",
+    zh: "塔普西生病了",
+    hi: "टैप्सी बीमार है",
+    es: "Tapsi se siente mal",
+    ar: "تابسي مريض",
+    ru: "Тапси заболел",
+  },
   anschnallen: {
     en: "Click! Buckle Up",
     de: "Klick! Anschnallen",

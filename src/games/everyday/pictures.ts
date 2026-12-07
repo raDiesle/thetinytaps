@@ -21,15 +21,44 @@ const GRANDMA = "src/components/bilder/buch-oma-baer.webp";
 /** A bear's tail, said for every bear: Kita-Start's Mia once came with a fox's bushy tail. */
 const BEAR_TAIL = "with only a tiny round bear tail, never a long bushy one";
 
-/** Everyone who can be in a picture, in the same clothes as in the other books (Kita-Start, „Sleep Tight“). */
-const WHO: Record<Cast, string> = {
-  bruno: `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, in a red T-shirt and blue dungarees, ${BEAR_TAIL}`,
-  papa: `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, in a mustard-yellow sweater and grey trousers, ${BEAR_TAIL}`,
-  oma: `Grandma Bear, an elderly bear woman with warm brown fur, a grey tuft of hair on top of her head and small round golden glasses, in a lilac cardigan over a white blouse with a round collar and dark-blue trousers, ${BEAR_TAIL}`,
+/** The fox family as the app draws it: Papa with glasses in green, Mama with a flower in yellow, the child in light blue. */
+const FOXES = "src/components/bilder/buch-fuechse.webp";
+
+/** Tapsi's clothes: pyjamas where the page says so (a child ill at home), else the light-blue clothes of the chapter books. */
+const tapsiWears = (page: EverydayPage) =>
+  /pyjamas/.test(page.picture) ? "light-blue pyjamas with small yellow stars" : "a light-blue T-shirt and light-blue trousers";
+
+/** Everyone who can be in a picture, in the same clothes as in the other books (Kita-Start, „Sleep Tight“, „Abstillen“). */
+const WHO: Record<Cast, (page: EverydayPage) => string> = {
+  bruno: () => `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, in a red T-shirt and blue dungarees, ${BEAR_TAIL}`,
+  papa: () => `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, in a mustard-yellow sweater and grey trousers, ${BEAR_TAIL}`,
+  oma: () =>
+    `Grandma Bear, an elderly bear woman with warm brown fur, a grey tuft of hair on top of her head and small round golden glasses, in a lilac cardigan over a white blouse with a round collar and dark-blue trousers, ${BEAR_TAIL}`,
+  tapsi: (page) => `Tapsi, a small fox toddler with orange fur and a white muzzle, in ${tapsiWears(page)}`,
+  mama: () => "Mama, a grown-up fox woman with a small red flower behind one ear, in a yellow sweater and brown trousers",
+  papa_fuchs: () => "Papa, a grown-up fox man with round glasses, in a green sweater and brown trousers",
 };
 
-/** What each place looks like, said on every page there, and the family picture its first page is drawn from. */
-const PLACES: Record<Place, { text: string; ref: string }> = {
+/** How a prompt names a character who is not in a picture its reference shows them in. */
+const NAMED: Record<Cast, string> = {
+  bruno: "Bruno",
+  papa: "Papa Bear",
+  oma: "Grandma Bear",
+  tapsi: "Tapsi",
+  mama: "Mama (the grown-up fox woman)",
+  papa_fuchs: "Papa (the grown-up fox man with glasses)",
+};
+
+/** Whether a character is one of the fox family. */
+const isFox = (c: Cast) => c === "tapsi" || c === "mama" || c === "papa_fuchs";
+
+/**
+ * What each place looks like, said on every page there, and the picture its first page is drawn from. Tapsi's home is
+ * a place of the chapter books („Abstillen“, „Schnullerfee“): every page there is drawn from that book's picture, which
+ * `was` says where the foxes stood in, so Gemini leaves those places empty (Tapsis Milchkette: without it six of twenty
+ * pages kept a second Tapsi or Mama, or a tail lying on the rug).
+ */
+const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
   zuhause: {
     text: "The bear family's cosy living room in daylight, seen at a child's eye height: a soft round green rug in the middle, a light-brown sofa at the back, a low shelf with a few toys, a window with friendly daylight.",
     ref: BEARS,
@@ -46,6 +75,16 @@ const PLACES: Record<Place, { text: string; ref: string }> = {
     text: "Grandma Bear's little house with a green front door standing open, flowers by the door, the small round blue family car parked on the path behind, friendly afternoon light.",
     ref: GRANDMA,
   },
+  wohnzimmer: {
+    text: "Tapsi's cosy living room: on the left a big mustard-yellow armchair with a soft cushion, on the right a green sofa, between them a round rug, a window at the back with a view into a green garden, a low shelf with toys and a plant.",
+    ref: "src/games/milkchain/bilder/kette-fragen-nicht.webp",
+    was: "Tapsi plays with blocks on the rug and Mama sits on the green sofa with a cup – the blocks and the cup are gone now",
+  },
+  kinderzimmer: {
+    text: "Tapsi's small cosy bedroom: on the left a big window with a wide white windowsill, on the right a wooden child's bed against the wall with a blue blanket and a pillow, a night table with a small lamp between window and bed, a low shelf with a few toys, a round rug.",
+    ref: "src/games/pacifierstory/bilder/fee-drei.webp",
+    was: "Tapsi sits on the bed holding up three pacifiers – there are no pacifiers at all now",
+  },
 };
 
 /** What comes back from page to page, so it stays the same – each only once. */
@@ -57,6 +96,15 @@ function thingsOf(page: EverydayPage): string[] {
     things.push(
       "The child car seat faces backwards or forwards as a real toddler seat does, with a five-point harness of red straps and a buckle in front of the tummy; whoever sits in it sits fully inside it.",
     );
+  if (/plush bunny/.test(page.picture))
+    things.push("The plush bunny is Tapsi's light-grey soft toy with long floppy ears, not a living rabbit; there is only one.");
+  if (/thermometer/.test(page.picture))
+    things.push("The thermometer is a small white digital fever thermometer with a blank little screen; there is only one.");
+  if (/syringe/.test(page.picture))
+    things.push("The medicine syringe is a small clear plastic oral syringe for children's medicine, with no needle at all, filled with a little pink syrup.");
+  if (/cup/.test(page.picture)) things.push("The cups are two small plastic children's cups, one red and one blue, each only once.");
+  if (/nose-drop/.test(page.picture)) things.push("The nose drops are a small white bottle with a dropper tip; there is only one.");
+  if (/blanket/.test(page.picture) && page.place === "wohnzimmer") things.push("The blanket on the sofa is a soft light-green blanket; there is only one.");
   return things;
 }
 
@@ -65,20 +113,41 @@ const END =
   "Landscape picture with everything that matters in its middle, so a narrower cut still holds it. Everyone's face shows plainly what they feel, friendly and warm. The illustration fills the whole picture edge to edge (full bleed): no border, no frame, no white margin, no rounded corners, no vignette. No speech bubbles. No text, no letters, no numbers, also not on cars, signs or number plates.";
 
 /** A page's prompt: place, who is there, what happens, the things that come back. */
-function promptOf(page: EverydayPage): string {
+function promptOf(story: EverydayStory, page: EverydayPage): string {
   const n = page.cast.length;
-  const cast = `Exactly ${n === 1 ? "one character" : `${n} characters, each once`}: ${page.cast.map((c) => WHO[c]).join("; ")}. Nobody else in the whole picture.`;
-  return [PLACES[page.place].text, cast, page.picture, ...thingsOf(page), END].join(" ");
+  const cast = `Exactly ${n === 1 ? "one character" : `${n} characters, each once`}: ${page.cast.map((c) => WHO[c](page)).join("; ")}. Nobody else in the whole picture.`;
+  const place = PLACES[page.place];
+  const first = firstAt(story, page.place);
+  // A place of the chapter books is redrawn from their picture, where the foxes stood at another moment.
+  // A later page there is drawn from the story's first page at that place, so what stood in its reference is that page.
+  const later = first && first !== page;
+  const was = place.was && (later ? `this happened: ${first.picture}` : place.was);
+  // Told only that the reference's places are empty, Gemini kept a grown-up there (Kita-Start): name who is gone.
+  const gone = later ? first.cast.filter((c) => !page.cast.includes(c)).map((c) => NAMED[c]) : [];
+  const redraw = was
+    ? [
+        "Redraw this exact place from the first reference picture: keep it exactly as it is – the same walls, windows, furniture and objects at the same places, the same colours and line style. Only the characters, their poses, the things they hold and the light change, and who is there.",
+        `In that reference picture ${was}: that was another moment. Draw each character only where this page says, and leave every other place empty – no second fox, no fox tail left lying on the floor or the furniture.`,
+        ...(gone.length
+          ? [`${gone.join(" and ")} ${gone.length === 1 ? "is" : "are"} not in this picture at all: give nobody else their place or clothes.`]
+          : []),
+        ...(later ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
+      ]
+    : [];
+  return [place.text, ...redraw, cast, page.picture, ...thingsOf(page), END].join(" ");
 }
 
 /** The first page of each place in a story, which the others there are drawn from. */
 const firstAt = (story: EverydayStory, place: Place) => pagesOf(story).find((p) => p.place === place);
 
-/** What a page is drawn from: the family pictures for a place's first page (Grandma's too where she is), else that first page. */
+/**
+ * What a page is drawn from: a place's first page from the family pictures (Grandma's too where she is) – at a place of
+ * the chapter books from that book's picture and the fox family –, every later page from that first one.
+ */
 function refOf(story: EverydayStory, page: EverydayPage): string[] {
   const first = firstAt(story, page.place);
   if (first && first !== page) return [pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : [])];
-  return [...new Set([PLACES[page.place].ref, BEARS, ...(page.cast.includes("oma") ? [GRANDMA] : [])])];
+  return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : [])])];
 }
 
 /** What is left once a story's last picture is made. */
@@ -91,7 +160,7 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
     id: `${story.id}-${page.id}`,
     file: pictureFile(story, page),
     use: `Geschichten aus dem Alltag, „${story.id}“: ${page.text}`,
-    prompt: promptOf(page),
+    prompt: promptOf(story, page),
     aspect: "4:3",
     size: "1200x900",
     quality: 70,

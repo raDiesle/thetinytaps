@@ -174,10 +174,10 @@ export const SEO_TEXTS: PageSeo[] = [
   },
   {
     path: "/alltagsgeschichten/",
-    title: "Geschichten aus dem Alltag – Anschnallen im Auto",
+    title: "Geschichten aus dem Alltag – krank sein und Kindersitz",
     description:
-      "Kurze Bildergeschichten für Alltagsnöte zum Vorlesen: Bruno der Bär will nicht in den Kindersitz, und Papa Bär hilft ihm mit einer Wahl. Ohne Werbung.",
-    text: "Kurze Geschichten mit Bildern über kleine Nöte im Alltag, Seite für Seite, der Text unter jedem Bild zum gemeinsamen Vorlesen. In der ersten wird der kleine Bär Bruno am Auto steif wie ein Brett: Er will lieber spielen. Papa Bär kniet sich hin, sagt, was Bruno fühlt, und lässt ihn wählen – selbst einsteigen oder hineingehoben werden. Ob angeschnallt wird, ist dabei nie die Frage: Klick! – und Papa prüft die Gurte. Bei Oma ist Bruno stolz, dass er allein eingestiegen ist. Eine Geschichte, die Eltern zeigt, wie ein Nein am Kindersitz ohne Streit gelingen kann.",
+      "Kurze Bildergeschichten zum Vorlesen für Alltagsnöte: Fuchs Tapsi ist krank und nimmt Medizin, Bär Bruno will nicht in den Kindersitz. Ohne Werbung.",
+    text: "Kurze Geschichten mit Bildern über kleine Nöte im Alltag, Seite für Seite, der Text unter jedem Bild zum gemeinsamen Vorlesen. Der kleine Fuchs Tapsi ist krank: heiß, müde, die Nase zu. Mama sagt ehrlich, was kommt, und wo es eine Wahl gibt, wählt Tapsi – Löffel oder kleine Spritze, roter oder blauer Becher –, zählt bei den Nasentropfen „eins, zwei, drei“ und gibt dem Kuschelhasen auch Tropfen. Am nächsten Morgen will Tapsi wieder spielen. In einer anderen Geschichte wird der kleine Bär Bruno am Auto steif wie ein Brett: Er will lieber spielen. Papa Bär kniet sich hin, sagt, was Bruno fühlt, und lässt ihn wählen – selbst einsteigen oder hineingehoben werden. Ob angeschnallt wird, ist dabei nie die Frage: Klick! – und Papa prüft die Gurte. Bei Oma ist Bruno stolz, dass er allein eingestiegen ist. Geschichten, die Eltern zeigen, wie Fiebermessen, Medizin und ein Nein am Kindersitz ohne Streit gelingen können.",
   },
   {
     path: "/kettenreaktion/",

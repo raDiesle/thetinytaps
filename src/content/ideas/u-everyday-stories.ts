@@ -40,6 +40,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind wehrt sich gegen nasentropfen“, „… zäpfchen“, „kleinkind lässt kein fieber messen“, „toddler won't take medicine“ – häufig und für Eltern sehr anstrengend.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 7. Dezember 2026 als „Tapsi Feels Ill“ (src/games/everyday/feelingIll.ts, /alltagsgeschichten/krank/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi ist heiß und müde, Mama fühlt die Stirn und sagt ehrlich, was kommt; beim Fiebermessen hält Tapsi den Kuschelhasen (der Hase aus „Kita-Start“ statt eines Kuschelfuchses), wählt Spritze statt Löffel und den roten Becher, zählt bei den Nasentropfen selbst und gibt dem Hasen Spiel-Tropfen; Papa liest im Bett vor, am Morgen will Tapsi spielen. Elf Seiten in fünf Abschnitten, im Wohnzimmer aus „Abstillen“ und im Zimmer aus „Schnullerfee“; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen sind noch nicht bestellt. Die Elternseite fehlt wie bei allen Geschichten noch (U-25).",
     },
     {
       id: "U-04",

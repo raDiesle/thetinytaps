@@ -631,6 +631,12 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         note: "Die erste Geschichte (U-02, buckleUp.ts, /alltagsgeschichten/anschnallen/): Abschnitte und Sätze in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
       },
+      {
+        label: "🤒 Tapsi ist krank",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026, noch „in Bearbeitung“): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+      },
     ],
   },
   {

@@ -406,8 +406,11 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
   },
   {
     href: "/alltagsgeschichten/",
-    note: "Gemini-Bilder wie bei „Kita-Start“: Bruno, Tapsis Bärenfreund, mit Papa Bär und Oma Bär – jede Geschichte mit ihren eigenen Orten, die Kleidung wie in den anderen Büchern.",
-    tasks: [{ label: "Bruno, Papa Bär und Oma Bär in „Klick! Anschnallen“", work: "picture", pictures: 12, effort: "M", idea: "U-02" }],
+    note: "Gemini-Bilder wie bei „Kita-Start“: Bruno, Tapsis Bärenfreund, mit Papa Bär und Oma Bär, und Tapsi mit Mama und Papa Fuchs in ihrem Zuhause aus „Abstillen“ und „Schnullerfee“ – jede Geschichte mit ihren eigenen Orten, die Kleidung wie in den anderen Büchern.",
+    tasks: [
+      { label: "Bruno, Papa Bär und Oma Bär in „Klick! Anschnallen“", work: "picture", pictures: 12, effort: "M", idea: "U-02" },
+      { label: "Tapsi mit Mama und Papa Fuchs in „Tapsi ist krank“", work: "picture", pictures: 11, effort: "M", idea: "U-03" },
+    ],
   },
   {
     href: "/was-ist-passiert/",

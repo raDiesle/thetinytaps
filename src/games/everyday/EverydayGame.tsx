@@ -29,7 +29,13 @@ const PLAYED = EVERYDAY_STORIES.filter((story) => withPictures(story.chapters, p
 export function EverydayGame() {
   const [settings, update] = useGameSettings(EVERYDAY_SETTINGS_KEY, DEFAULT_EVERYDAY_SETTINGS);
   const t = useT();
-  const modes: GameMode[] = PLAYED.map((story) => ({ id: story.id, emoji: story.emoji, title: t(titleOf(story)), kind: t(SORTS[story.sort]) }));
+  const modes: GameMode[] = PLAYED.map((story) => ({
+    id: story.id,
+    emoji: story.emoji,
+    title: t(titleOf(story)),
+    kind: t(SORTS[story.sort]),
+    unfinished: story.unfinished,
+  }));
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
   return (
     <GameShell previews={previews} title={t(EVERYDAY_TITLE)} modes={modes} mode={story?.id} onMode={(id) => update({ story: id })}>

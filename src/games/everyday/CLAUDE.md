@@ -12,7 +12,8 @@ stories here too, never books of their own on the shelf.
 ## Files
 
 - `stories.ts` – the types (`EverydayStory` → sections → pages), `EVERYDAY_STORIES` in the cards' order, `MAX_LINE`.
-- `<story>.ts` – one story each, written English first (`buckleUp.ts`: „Click! Buckle Up“, U-02).
+- `<story>.ts` – one story each, written English first (`feelingIll.ts`: „Tapsi Feels Ill“, U-03; `buckleUp.ts`: „Click!
+  Buckle Up“, U-02).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -35,6 +36,15 @@ stories here too, never books of their own on the shelf.
 - Bruno is Tapsi's bear friend from Kita-Start and „Sleep Tight“, in the same clothes (red T-shirt, blue dungarees);
   Papa Bear in a mustard-yellow sweater, Grandma Bear as in `src/components/bilder/buch-oma-baer.webp` (`pictures.ts`).
   A new person or place gets its description in `WHO` / `PLACES` there, said on every page it is in.
+- Tapsi and the fox family (Mama with a flower in yellow, Papa with glasses in green) are the ones of the chapter books;
+  their home is drawn from those books' pictures – the living room from „Abstillen“'s, Tapsi's room from the
+  Schnullerfee's (`PLACES.was` says where the foxes stood there, so Gemini leaves those places empty) – never a new home.
+  A page drawn from an earlier page names who of that page is gone (`NAMED`). Tapsi's plush toy is the light-grey bunny
+  of Kita-Start, Tapsi wears pyjamas where the picture text says so. Tapsi follows the chapter books' grammar: named in
+  German instead of „er“ or „sie“, masculine in Russian, Hindi and Arabic, no gendered adjective in Spanish.
+- A story still being written is `unfinished: true` (`EverydayStory`): its card says „in Bearbeitung“ (`GameMode.unfinished`)
+  and opens only where it may be tested (user request, 7 December 2026, for „Tapsi Feels Ill“). Take the mark off once
+  the user has seen it with its pictures.
 - Pictures are landscape, what matters in the middle, no words in them; every page's picture goes into the queue with
   the story (`pictures.ts`), a made one onto `MADE`. A story whose pictures are missing stays out of the built game
   (`withPictures`); the dev server shows it with placeholders. Once a story's pictures are there, `bun run previews
@@ -44,5 +54,5 @@ stories here too, never books of their own on the shelf.
   (`src/content/levelPages.ts`), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its translations in every
   language file, its row part in `languageStatus.ts` and `mascotStatus.ts`, and the game's search texts in `seo*.ts`
   updated where they name the stories.
-- Open (ideas): the parents' page after a story (U-25), a search page per story (U-26), „Weiter“ to the next story once
-  there are two (U-27), the little buckle-up song (U-28).
+- Open (ideas): the parents' page after a story (U-25), a search page per story (U-26), „Weiter“ to the next story
+  (U-27: there are two now, but neither has a menu picture yet for „Weiter“ to show), the little buckle-up song (U-28).
