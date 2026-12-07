@@ -8,6 +8,7 @@ import { GOODBYE_MILK_DE as goodbyeMilk } from "@/games/milkgoodbye/de";
 import { PACIFIER_TREE_DE as pacifierTree } from "@/games/pacifiertree/de";
 import { BOTTLE_STORY_DE as bottleStory } from "@/games/bottlestory/de";
 import { BED_STORY_DE as bedStory } from "@/games/bedstory/de";
+import { EVERYDAY_DE as everydayStories } from "@/games/everyday/de";
 import type { LanguageTexts } from ".";
 
 // The German translations of what is written English first (root CLAUDE.md, since November 2026), one chunk loaded
@@ -25,5 +26,6 @@ export const TEXTS: LanguageTexts = {
   pacifierTree,
   bottleStory,
   bedStory,
+  everydayStories,
   stories: { fireRescue },
 };

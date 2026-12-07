@@ -4811,6 +4811,25 @@
   max-height: 110px;
 }
 
+/* Stickers and Velcro dots are bought apart from the print (user request, 7 December 2026): a second purchase, marked
+   as such with the link to it. */
+.rw-print-tip-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+  padding: 6px 10px;
+  border: 2px dashed #d98a00;
+  border-radius: 12px;
+  background: #fff4d6;
+}
+
+.rw-print-tip-buy-tag {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .rw-preview-pages {
   display: flex;
   flex-direction: column;
@@ -5421,28 +5440,70 @@
   font-weight: 600;
 }
 
-/* The poster as it will come, and beside it a door with the poster at its real size. */
-.rw-poster-result {
+/* The size's choices, and beside them the door with the poster at its real size (user request, 7 December 2026: the door
+   belongs to the size and the format; a tap on it shows the poster big). */
+.rw-poster-size {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 18px;
-  margin: 14px 0;
+  gap: 12px 24px;
 }
 
-.rw-poster-figure {
-  position: relative;
-  width: min(100%, 300px);
-  max-height: 420px;
-  margin: 0;
-  border-radius: 3px;
+.rw-poster-choices {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+/* The own size: width and height side by side, in the country's unit. */
+.rw-poster-own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 6px 0 2px;
+}
+
+.rw-poster-own label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.rw-poster-own input {
+  width: 5.5em;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
   background: #fff;
-  box-shadow: 0 2px 10px #2a1e5c40;
+  font: inherit;
 }
 
-/* A panorama lies wide: it may take the panel's whole width. */
-.rw-poster-figure.rw-poster-wide {
+/* The poster big as it will come, filling the sheet to its edges, its buttons hanging on its foot. */
+.rw-poster-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, calc(70vh * var(--rw-poster-ratio, 1)));
+  margin: 14px auto;
+}
+
+.rw-poster-frame {
+  position: relative;
+  border-radius: 4px 4px 0 0;
+  background: #fff;
+  box-shadow: 0 2px 12px #2a1e5c40;
+  overflow: hidden;
+}
+
+.rw-poster-open {
+  display: block;
   width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
 
 .rw-poster-figure img {
@@ -5450,14 +5511,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-/* What the photo service may trim: dashed, on the preview only, never in the picture (T-37). */
-.rw-poster-safe {
-  position: absolute;
-  border: 1.5px dashed #d22;
-  box-shadow: 0 0 0 1px #ffffffb0;
-  pointer-events: none;
 }
 
 .rw-poster-busy {
@@ -5468,6 +5521,18 @@
   background: #fffdf4e6;
   font-size: 0.85em;
   text-align: center;
+}
+
+/* „Speichern“ and „Teilen“ on a strip of paper fixed to the poster's lower edge. */
+.rw-poster-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-radius: 0 0 12px 12px;
+  background: #fffdf4;
+  box-shadow: 0 4px 10px #2a1e5c30;
 }
 
 /* A print true to size beside a door (T-38), in the poster's panel and the print steps alike. */
@@ -5485,16 +5550,64 @@
   box-shadow: 0 1px 6px #2a1e5c30;
 }
 
+.rw-door-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: zoom-in;
+}
+
+@media (hover: hover) {
+  .rw-door-open:hover svg {
+    box-shadow:
+      0 0 0 3px var(--sunshine),
+      0 3px 10px #2a1e5c40;
+  }
+}
+
 .rw-door-scale figcaption {
   margin-top: 6px;
   font-size: 0.85em;
   text-align: center;
 }
 
-.rw-poster-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* The poster as big as the screen: a tap anywhere, ✕ or Esc closes it. */
+.rw-poster-big {
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  cursor: zoom-out;
+}
+
+.rw-poster-big::backdrop {
+  background: #1d1530d9;
+}
+
+.rw-poster-big img {
+  display: block;
+  max-width: 95vw;
+  max-height: 90dvh;
+  box-shadow: 0 6px 30px #0008;
+}
+
+.rw-poster-big-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fffdf4;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* The hidden sheet the poster is drawn from: laid out at its true size far outside the screen, never seen. */
@@ -5527,39 +5640,6 @@
   display: flex;
   flex: 1;
   min-height: 0;
-}
-
-/* A poster's look (T-33): a soft painted ground (or the theme's colours where its painting isn't made yet), a grain of
-   paper over it, the sheet lifted off it with a shadow, its heading on a ribbon and its pictures with a little depth. */
-.rw-poster-fancy:not(.rw-poster-painted) {
-  background-image:
-    radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--rw-main) 22%, transparent), transparent 55%),
-    radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--rw-main) 28%, transparent), transparent 60%),
-    linear-gradient(160deg, color-mix(in srgb, var(--rw-paper) 80%, #fff), color-mix(in srgb, var(--rw-main) 18%, var(--rw-paper)));
-}
-
-.rw-poster-fancy::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: repeating-radial-gradient(circle at 30% 40%, #0000000a 0 0.3mm, transparent 0.3mm 1.1mm);
-  pointer-events: none;
-}
-
-.rw-poster-fancy .rw-sheet {
-  background: color-mix(in srgb, var(--rw-paper, #fff) 90%, transparent);
-  box-shadow: 0 1.2mm 4mm #2a1e5c40;
-}
-
-.rw-poster-fancy .rw-title-line {
-  padding: 0.6cqmin 3cqmin;
-  border-radius: 1cqmin;
-  background: color-mix(in srgb, var(--rw-main) 45%, #fff);
-  box-shadow: 0 0.5cqmin 0 color-mix(in srgb, var(--rw-main) 70%, #000);
-}
-
-.rw-poster-fancy .rw-pic {
-  filter: drop-shadow(0 0.5mm 0.6mm #2a1e5c40);
 }
 
 /* Under a week's sheet while it is made: its day names short or whole, each button written as the sheet will show them. */

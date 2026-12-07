@@ -92,6 +92,7 @@ const MENUS: Menu[] = [
   { path: "/abenteuer/", dir: "src/games/adventure/vorschau" },
   { path: "/gefuehle/", dir: "src/games/feelings/vorschau", levels: 2 },
   { path: "/wie-gehts-dir/", dir: "src/games/feelings/vorschau" },
+  { path: "/alltagsgeschichten/", dir: "src/games/everyday/vorschau" },
 ];
 
 /** The books whose table of contents gets pictures (`BookContents`), in `src/components/vorschau/<book id>.webp`. */

@@ -50,6 +50,7 @@ const FOLDERS: Record<string, string[]> = {
   "/haare-waschen/": ["src/games/hairstory", "src/games/hairshower"],
   "/grosses-bett/": ["src/games/bedstory", "src/games/ownbed"],
   "/haende-waschen/": ["src/games/handwash"],
+  "/alltagsgeschichten/": ["src/games/everyday"],
   "/flaeschchen/": ["src/games/bottlestory"],
   // The night story is a volume of the book Abstillen, a part of its row with its own files.
   "/abstillen/": ["src/games/milkchain", "src/games/nightmilk", "src/games/milkgoodbye"],

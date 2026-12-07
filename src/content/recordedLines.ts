@@ -140,6 +140,7 @@ export const RECORDED_GAMES: RecordedGame[] = [
   { name: "grosses-bett", folder: "src/games/bedstory/stimme", lines: spoken("/grosses-bett/", { first: "en" }) },
   { name: "mutmach", folder: "src/games/encourage/stimme", lines: spoken("/mutmach-saetze/", { first: "en" }) },
   { name: "grosses-bett-eigenes", folder: "src/games/ownbed/stimme", lines: spoken("/grosses-bett/eigenes-bett/", { first: "en" }) },
+  { name: "alltagsgeschichten", folder: "src/games/everyday/stimme", lines: spoken("/alltagsgeschichten/", { first: "en" }) },
 ];
 
 /** The languages these games are recorded in: the app's. */

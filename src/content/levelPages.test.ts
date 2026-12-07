@@ -9,6 +9,7 @@ import { seoWords } from "../lib/seoText";
 import { pageModuleFor, pageModules } from "../../tools/pageStart";
 import { isUnfinished } from "./games";
 import { LEVEL_IDS, levelPaths, pageOfLevel } from "./levelPages";
+import { EVERYDAY_STORIES } from "@/games/everyday/stories";
 import { isNoIndex, MOVED_PATHS, NO_INDEX_PATHS, SEO_PAGES, SEO_TEXTS, seoFor } from "./seo";
 
 // A level's address (`/abenteuer/schatzinsel/`) had no built page, so GitHub Pages answered a shared link with
@@ -30,6 +31,8 @@ function idsIn(file: string, from: string, to: string) {
 
 /** Each game's levels as the game itself has them: the ids of its start screen's cards. */
 const REAL_LEVELS: Record<string, () => string[]> = {
+  // One card per story, in their cards' order (EverydayGame sorts them by `SORTS`).
+  "/alltagsgeschichten/": () => EVERYDAY_STORIES.map((story) => story.id),
   "/timer/": () => PICTURES.map((picture) => picture.id),
   // Days or feelings, by the row above the cards (FeelingsGame).
   "/gefuehle/": () => [...DAYS.map((day) => day.id), ...GROUPS.map((group) => group.id)],
@@ -48,7 +51,8 @@ test("every game whose route takes a level has its levels listed for the build, 
 
 test.each(Object.keys(LEVEL_IDS))("%s: the listed levels are the game's own, in its cards' order", (game) => {
   const real = REAL_LEVELS[game]();
-  expect(real.length).toBeGreaterThan(1);
+  // A game that grows story by story (Geschichten aus dem Alltag) may start with one.
+  expect(real.length).toBeGreaterThan(game === "/alltagsgeschichten/" ? 0 : 1);
   expect(LEVEL_IDS[game] as string[]).toEqual(real);
   // The address GameShell gives a level is the one that gets a page.
   expect(levelPaths(game)).toEqual(real.map((id) => levelHref(game, id)));

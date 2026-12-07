@@ -405,6 +405,11 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
     ],
   },
   {
+    href: "/alltagsgeschichten/",
+    note: "Gemini-Bilder wie bei „Kita-Start“: Bruno, Tapsis Bärenfreund, mit Papa Bär und Oma Bär – jede Geschichte mit ihren eigenen Orten, die Kleidung wie in den anderen Büchern.",
+    tasks: [{ label: "Bruno, Papa Bär und Oma Bär in „Klick! Anschnallen“", work: "picture", pictures: 12, effort: "M", idea: "U-02" }],
+  },
+  {
     href: "/was-ist-passiert/",
     note: "Der kleine Bär aus „Alltagssituationen“ zeigt in jeder Szene sein Gefühl, auf Bildern von Gemini (10. November 2026); Papa, Mama und Oma Bär kommen nur, wo sie etwas tun (kitzeln, Kuchen bringen, zu Besuch kommen).",
     tasks: [

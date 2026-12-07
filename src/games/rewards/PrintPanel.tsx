@@ -10,7 +10,7 @@ import { MIN_CARD_MM, MIN_STAR_MM, photoFormat, photoLayout } from "./photo";
 import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
-import { type PosterCompanion, PosterPrint } from "./PosterPrint";
+import { type PosterCompanion, PosterGuide, PosterPrint, usePosterUnit } from "./PosterPrint";
 import { MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import type { PrintOptions, PrintWay } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
@@ -90,8 +90,8 @@ const BOARD_CARDS_ON: EnglishFirst = {
 /**
  * Printing a board, as the steps after „Drucken oder am Bildschirm?“ (user requests, 3 and 5 December 2026): „way“ –
  * the stars and cards fixed on the sheet or to cut out and swap; „medium“ – where it is printed: at home on A4 or as a
- * photo poster at a service of one's choice, the cut-outs alike; „print“ – only what was chosen, with the print as it comes, each with its button, and under it
- * ideas for finishing and using the chart (`PrintTips`: acrylic only for the poster, Velcro for cards to swap). The A4 pages go into a layer at the
+ * photo poster at a service of one's choice, the cut-outs alike; „print“ – only what was chosen, with the print as it comes, each with its button, and over
+ * it the poster's guide and the ideas for finishing and using the chart (`PosterGuide`, `PrintTips`: acrylic only for the poster, Velcro for cards to swap). The A4 pages go into a layer at the
  * end of <body> that only shows when printing (`PrintRoot`), so the browser prints exactly them and
  * nothing of the app – straight from the browser, offline too, no PDF.
  */
@@ -133,7 +133,8 @@ export function PrintPanel({
   const theme = THEME_BY_ID.get(board.theme) ?? THEMES[0];
   const mark = MARK_BY_ID.get(board.mark) ?? MARKS[0];
   const stars = photoLayout(photoFormat(options.photo), MIN_STAR_MM);
-  const formats = posterFormatsFor({ kind: "board", view: board.kind, parts: 1, cards: 0 });
+  const unit = usePosterUnit();
+  const formats = posterFormatsFor({ kind: "board", view: board.kind, parts: 1, cards: 0 }, unit);
   const photos = usePhotoUrls(board.tasks.flatMap((task) => (task.photo ? [task.photo] : [])));
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
@@ -163,7 +164,6 @@ export function PrintPanel({
   const poster = (
     <PosterPrint
       formats={formats}
-      orientation={orientation}
       theme={theme}
       name={t({
         en: "reward-chart-poster",
@@ -182,6 +182,9 @@ export function PrintPanel({
   );
   return (
     <section className="settings rw-print-panel">
+      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
+      {medium === "poster" && <PosterGuide />}
+      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={false} />
       {medium === "poster" && poster}
       {(medium === "a4" || onPaper) && (
         <SettingsGroup
@@ -341,7 +344,6 @@ export function PrintPanel({
           onFormat={(photo) => onChange({ photo })}
         />
       )}
-      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={false} />
       <PrintRoot className="rw-print-root">{pages}</PrintRoot>
     </section>
   );

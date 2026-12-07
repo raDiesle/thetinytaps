@@ -78,6 +78,12 @@ export const SEO_EN: SeoTranslation = {
         "Ten kind sentences that help children grow, each with a picture of the fox and bear families – a poster with your child's name to print in A4 or A3.",
       text: "Ten short sentences a child may hear again and again: “I love you just as you are.”, “It's okay to cry. I'm here with you.”, “Being angry is okay. Hitting is not.”, “Mistakes are okay. We learn from them.” or “We're a team.” Each comes with a small painted picture of the fox or the bear family where just that happens – a child dares to step into the water holding Papa's hand, a tower falls and is built again. On the screen the child taps a picture, sees it big and hears the sentence. For the wall, parents print it all as a poster in A4 or A3, with the child's name on top if they like; the name stays in the browser and is sent nowhere.",
     },
+    "/alltagsgeschichten/": {
+      title: "Everyday Stories – Buckling Up in the Car",
+      description:
+        "Short picture stories to read aloud for everyday troubles: Bruno the bear won't get into the car seat, and Papa Bear helps him with a choice. No ads.",
+      text: "Short stories with pictures about little everyday troubles, page by page, the text under each picture to read aloud together. In the first one, Bruno the little bear goes stiff as a board at the car: he would rather play. Papa Bear kneels down, says what Bruno feels and lets him choose – climb in by himself or be lifted in. Whether he buckles up is never the question: click! – and Papa checks the straps. At Grandma's, Bruno is proud that he climbed in all by himself. A story that shows parents how a “No!” at the car seat can end without a fight.",
+    },
     "/kettenreaktion/": {
       title: "Chain Reaction Machines and Marble Runs for Kids",
       description: "One tap, and for a minute one thing sets off the next: marble runs and chain reactions to marvel at, with a pause at any time. No ads.",

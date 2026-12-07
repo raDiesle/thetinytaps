@@ -66,6 +66,13 @@ const NAMERS: Record<string, () => Promise<Namer>> = {
         (level, language) =>
           level === "eigenes-bett" ? pick(OWN_BED_TITLE, language) : undefined,
     ),
+  // Everyday Stories: each story is a level of its own, named by its title.
+  "/alltagsgeschichten/": () =>
+    import("@/games/everyday/names").then(
+      ({ STORY_TITLES }) =>
+        (level, language) =>
+          STORY_TITLES[level] && pick(STORY_TITLES[level], language),
+    ),
   "/schnullerfee/": () =>
     import("@/games/pacifiertree/names").then(
       ({ TREE_TITLE }) =>

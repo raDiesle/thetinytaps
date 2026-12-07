@@ -173,6 +173,13 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Zehn kurze Sätze, die ein Kind im Alltag immer wieder hören darf: „Ich hab dich lieb – so wie du bist.“, „Weinen ist okay. Ich bin bei dir.“, „Wütend sein ist okay. Hauen nicht.“, „Fehler sind okay. Wir lernen dabei.“ oder „Wir sind ein Team.“ Zu jedem Satz gehört ein kleines gemaltes Bild der Fuchs- und der Bärenfamilie, in dem genau das passiert – ein Kind traut sich mit Papas Hand ins Wasser, ein Turm fällt um und wird neu gebaut. Auf dem Bildschirm tippt das Kind ein Bild an, sieht es groß und hört den Satz. Für die Wand drucken Eltern das Ganze als Poster auf A4 oder A3, auf Wunsch mit dem Namen des Kindes oben; der Name bleibt im Browser und wird nirgendwohin geschickt.",
   },
   {
+    path: "/alltagsgeschichten/",
+    title: "Geschichten aus dem Alltag – Anschnallen im Auto",
+    description:
+      "Kurze Bildergeschichten für Alltagsnöte zum Vorlesen: Bruno der Bär will nicht in den Kindersitz, und Papa Bär hilft ihm mit einer Wahl. Ohne Werbung.",
+    text: "Kurze Geschichten mit Bildern über kleine Nöte im Alltag, Seite für Seite, der Text unter jedem Bild zum gemeinsamen Vorlesen. In der ersten wird der kleine Bär Bruno am Auto steif wie ein Brett: Er will lieber spielen. Papa Bär kniet sich hin, sagt, was Bruno fühlt, und lässt ihn wählen – selbst einsteigen oder hineingehoben werden. Ob angeschnallt wird, ist dabei nie die Frage: Klick! – und Papa prüft die Gurte. Bei Oma ist Bruno stolz, dass er allein eingestiegen ist. Eine Geschichte, die Eltern zeigt, wie ein Nein am Kindersitz ohne Streit gelingen kann.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:

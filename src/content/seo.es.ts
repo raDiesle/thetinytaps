@@ -81,6 +81,12 @@ export const SEO_ES: SeoTranslation = {
         "Diez frases cariñosas que ayudan a los niños a crecer, cada una con un dibujo de las familias zorro y oso: un póster con el nombre de su peque en A4 o A3.",
       text: "Diez frases cortas que un niño o una niña puede oír una y otra vez: «Te quiero tal como eres.», «Está bien llorar. Estoy contigo.», «Enojarse está bien. Pegar, no.», «Equivocarse está bien. Así aprendemos.» o «Somos un equipo.» Cada una lleva un pequeño dibujo pintado de la familia zorro o de la familia oso donde pasa justo eso: con la mano de papá, se atreve a entrar en el agua; una torre se cae y se vuelve a construir. En la pantalla, el peque toca un dibujo, lo ve en grande y oye la frase. Para la pared, las familias lo imprimen todo como póster en A4 o A3, si quieren con el nombre del peque arriba; el nombre se queda en el navegador y no se envía a ningún sitio.",
     },
+    "/alltagsgeschichten/": {
+      title: "Cuentos del día a día – Abrocharse en el coche",
+      description:
+        "Cuentos ilustrados para leer en voz alta sobre los apuros diarios: el oso Bruno no quiere subir a la sillita y Papá Oso le deja elegir. Sin anuncios.",
+      text: "Cuentos cortos con imágenes sobre pequeños apuros del día a día, página a página, con el texto bajo cada imagen para leerlo juntos. En el primero, el osito Bruno se pone tieso como una tabla junto al coche: prefiere seguir jugando. Papá Oso se agacha, pone nombre a lo que siente Bruno y le deja elegir: subir solo o que lo suba él. Abrocharse nunca es la pregunta: ¡clic! – y papá revisa las correas. En casa de la abuela, Bruno está orgulloso de haber subido solo. Un cuento que muestra a los padres cómo un «¡No!» ante la sillita del coche puede acabar sin pelea.",
+    },
     "/kettenreaktion/": {
       title: "Máquinas de reacción en cadena y canicas para niños",
       description:

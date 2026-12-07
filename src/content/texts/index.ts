@@ -9,6 +9,7 @@ import type { ComfortId, FeelingId } from "@/games/feelings/bear";
 import type { DayText } from "@/games/feelings/days";
 import type { SituationId } from "@/games/feelings/kita";
 import type { ComfortText, FeelingText, SituationText } from "@/games/feelings/localized";
+import type { EverydayTranslation } from "@/games/everyday/story";
 import type { MilkChainTranslation } from "@/games/milkchain/milkChain";
 import type { SceneTranslation } from "@/games/scenes/types";
 import type { ShadowTranslation } from "@/games/shadows/content";
@@ -88,6 +89,8 @@ export interface LanguageTexts {
   bottleStory?: MilkChainTranslation;
   /** Tapsi's Big Bed, written English first: chapter titles and pages (`bedstory/<id>.ts`, German too). */
   bedStory?: MilkChainTranslation;
+  /** Everyday Stories, written English first: each story's sections and pages by story id (`everyday/<id>.ts`, German too). */
+  everydayStories?: EverydayTranslation;
   /** Was ist passiert?: each scene's words for grown-ups by scene id (`cause/scenes.<id>.ts`). */
   cause?: CauseTranslation;
   /** What search engines read on the pages under /<id>/, shown below a menu's first screen too (`content/seo.<id>.ts`). */

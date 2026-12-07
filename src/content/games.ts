@@ -1,6 +1,7 @@
 import { ALLTAG_BLURB, ALLTAG_TITLE, BOOK_BLURB, BOOK_TITLE, MOOD_BLURB, MOOD_TITLE } from "@/games/feelings/names";
 import { CAUSE_BLURB, CAUSE_TITLE } from "@/games/cause/names";
 import { ENCOURAGE_BLURB, ENCOURAGE_TITLE } from "@/games/encourage/names";
+import { EVERYDAY_BLURB, EVERYDAY_TITLE } from "@/games/everyday/names";
 import { TOWER_BLURB, TOWER_TITLE } from "@/games/tower/names";
 import { MILK_CHAIN_BLURB, MILK_CHAIN_BOOK } from "@/games/milkchain/names";
 import { BOTTLE_STORY_BLURB, BOTTLE_STORY_BOOK } from "@/games/bottlestory/names";
@@ -417,6 +418,9 @@ export const CATEGORIES: Category[] = [
       { href: "/gefuehle/", emoji: "🐻", title: ALLTAG_TITLE, blurb: ALLTAG_BLURB },
       // „Wie geht's dir?“ holds both: its start screen offers „Was brauche ich?“ as its second card.
       { href: "/wie-gehts-dir/", emoji: "😊", title: MOOD_TITLE, blurb: MOOD_BLURB },
+      // Short read-aloud stories about everyday troubles, a card each (idea U-01, user request, 7 December 2026): already
+      // in the book, marked „in Bearbeitung“, while its first story's pictures wait in the queue.
+      { href: "/alltagsgeschichten/", emoji: "📚", title: EVERYDAY_TITLE, blurb: EVERYDAY_BLURB, unfinished: "labelled" },
       // Still being built: the user didn't understand it when trying it (November 2026), so it waits on the management
       // page until it explains itself by playing.
       { href: "/was-ist-passiert/", emoji: "❓", title: CAUSE_TITLE, blurb: CAUSE_BLURB },

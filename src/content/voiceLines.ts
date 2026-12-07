@@ -69,6 +69,7 @@ import { CHILDMINDER_STORY } from "@/games/childminder/childminder";
 import { BOTTLE_STORY } from "@/games/bottlestory/bottleStory";
 import { BED_STORY } from "@/games/bedstory/bedStory";
 import { OWN_BED_STORY } from "@/games/ownbed/ownBed";
+import { EVERYDAY_STORIES } from "@/games/everyday/stories";
 import { MILK_CHAIN } from "@/games/milkchain/milkChain";
 import { PACIFIER_STORY } from "@/games/pacifierstory/pacifierStory";
 import { DONE_SAY, LION_CALLS, TIDY_SAY } from "@/games/teeth/lines";
@@ -92,6 +93,7 @@ import childminderFiles from "../games/childminder/stimme/en/*.mp3?glob";
 import bottleFiles from "../games/bottlestory/stimme/en/*.mp3?glob";
 import bedFiles from "../games/bedstory/stimme/en/*.mp3?glob";
 import ownBedFiles from "../games/ownbed/stimme/en/*.mp3?glob";
+import everydayFiles from "../games/everyday/stimme/en/*.mp3?glob";
 import milkChainFiles from "../games/milkchain/stimme/*.mp3?glob";
 import pacifierFiles from "../games/pacifierstory/stimme/*.mp3?glob";
 import animalsFiles from "../games/animals/stimme/*.mp3?glob";
@@ -385,6 +387,15 @@ const CHILDMINDER_TEXTS = byLanguage((texts) => texts.childminder);
 const BOTTLE_TEXTS = byLanguage((texts) => texts.bottleStory);
 const BED_TEXTS = byLanguage((texts) => texts.bedStory);
 const OWN_BED_TEXTS = byLanguage((texts) => texts.ownBed);
+const EVERYDAY_TEXTS = byLanguage((texts) => texts.everydayStories);
+
+/** Every everyday story's lines, one group per section, its sections named with the story (`src/games/everyday`). */
+function everydayStories(language: TargetLanguageId): VoiceGroup[] {
+  return EVERYDAY_STORIES.flatMap((story) => {
+    const translations = Object.fromEntries(Object.entries(EVERYDAY_TEXTS).flatMap(([l, stories]) => (stories?.[story.id] ? [[l, stories[story.id]]] : [])));
+    return chapterBook(story.chapters, language, translations, "en").map((group) => ({ ...group, label: `${story.id}: ${group.label}` }));
+  });
+}
 
 /**
  * A chapter book read aloud (`ChapterBook`'s `voice`): each page's sentence, in `language` where it is translated, else
@@ -606,6 +617,7 @@ const RECORDED = new Set(
     bottleFiles,
     bedFiles,
     ownBedFiles,
+    everydayFiles,
   ].flatMap((files) => Object.keys(files).map((file) => file.slice(file.lastIndexOf("/") + 1, -4).replace(/^en-/, ""))),
 );
 
@@ -659,6 +671,7 @@ export function voiceLines(language: TargetLanguageId = "de"): VoiceGame[] {
     { href: "/flaeschchen/", groups: chapterBook(BOTTLE_STORY, language, BOTTLE_TEXTS, "en") },
     { href: "/grosses-bett/", groups: chapterBook(BED_STORY, language, BED_TEXTS, "en") },
     { href: "/grosses-bett/eigenes-bett/", groups: chapterBook(OWN_BED_STORY, language, OWN_BED_TEXTS, "en") },
+    { href: "/alltagsgeschichten/", groups: everydayStories(language) },
     {
       href: "/mutmach-saetze/",
       groups: [

@@ -5,7 +5,7 @@ import { voiceLines } from "@/content/voiceLines";
 
 // The loudspeaker that switches a story's voice off stands only where a grown-up may want to tell the story in their
 // own words (user decisions, November 2026): Gefühle's „Alltagssituationen“ and the chapter books read aloud by
-// Tapsi's voice – Abstillen (with its night story and „Three More Sleeps“), Schnullerfee, Kita-Start, Hair Washing, Bottle to Cup and Bed (both its stories). Never a pattern for other games (root CLAUDE.md).
+// Tapsi's voice – Abstillen (with its night story and „Three More Sleeps“), Schnullerfee, Kita-Start, Hair Washing, Bottle to Cup, Bed (both its stories) and the everyday stories (U-01). Never a pattern for other games (root CLAUDE.md).
 
 /** Every .ts and .tsx file under src, tests left out. */
 const SOURCES = [...new Bun.Glob("src/**/*.{ts,tsx}").scanSync()].filter((file) => !/\.test\.tsx?$/.test(file));
@@ -27,6 +27,8 @@ const BOOKS = [
   { file: "src/games/bottlestory/BottleStoryGame.tsx", href: "/flaeschchen/", name: "flaeschchen", folder: "src/games/bottlestory/stimme" },
   { file: "src/games/bedstory/BedStoryGame.tsx", href: "/grosses-bett/", name: "grosses-bett", folder: "src/games/bedstory/stimme" },
   { file: "src/games/bedstory/BedStoryGame.tsx", href: "/grosses-bett/eigenes-bett/", name: "grosses-bett-eigenes", folder: "src/games/ownbed/stimme" },
+  // The everyday stories (U-01) are read by the same book, one story at a time from their cards.
+  { file: "src/games/everyday/EverydayGame.tsx", href: "/alltagsgeschichten/", name: "alltagsgeschichten", folder: "src/games/everyday/stimme" },
 ];
 
 describe("the voice switch", () => {
@@ -38,7 +40,7 @@ describe("the voice switch", () => {
   test("the chapter books read aloud, with their lines on the recording list", () => {
     for (const book of BOOKS) {
       // Each story names its voice (`BookStory.voice`), which the shared choice hands to `ChapterBook`.
-      expect(readFileSync(book.file, "utf8"), book.file).toMatch(/^ +voice: (recordedVoice\(voiceFiles\)|[A-Z_]+_VOICE),$/m);
+      expect(readFileSync(book.file, "utf8"), book.file).toMatch(/^ +voice(: |=\{)(recordedVoice\(voiceFiles\)|[A-Z_]+_VOICE)(,|\})$/m);
       expect(RECORDED_GAMES.find((g) => g.name === book.name)?.folder, book.name).toBe(book.folder);
       expect(voiceLines().find((g) => g.href === book.href)?.groups.length ?? 0, book.href).toBeGreaterThan(0);
     }

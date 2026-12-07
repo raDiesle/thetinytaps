@@ -91,6 +91,7 @@ export const PICTURE_SOURCES: Record<string, PictureSource> = {
   bottlestory: { title: "Fläschchen", hrefs: ["/flaeschchen/"] },
   bedstory: { title: "Bett: Gitterbett", hrefs: ["/grosses-bett/"] },
   ownbed: { title: "Bett: eigenes Bett", hrefs: ["/grosses-bett/eigenes-bett/"] },
+  everyday: { title: "Geschichten aus dem Alltag", hrefs: ["/alltagsgeschichten/"] },
   teeth: { title: "Zähne putzen", hrefs: ["/zaehne/"] },
   potty: { title: "Aufs Töpfchen", hrefs: ["/toepfchen/"] },
   handwash: { title: "Hände waschen", hrefs: ["/haende-waschen/"] },

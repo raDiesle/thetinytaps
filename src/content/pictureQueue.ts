@@ -1,14 +1,7 @@
 import { ALLTAG_PICTURE_QUEUE } from "@/games/feelings/alltagDrawings";
 import { DAY_PICTURE_QUEUE } from "@/games/feelings/dayPictures";
 import { MOOD_PICTURE_QUEUE } from "@/games/feelings/moodPictures";
-import {
-  EXAMPLE_PHOTO_QUEUE,
-  FEST_LINE_QUEUE,
-  POSTER_PICTURE_QUEUE,
-  POSTER_SCENE_QUEUE,
-  RITUAL_PICTURE_QUEUE,
-  SHEET_GROUND_QUEUE,
-} from "@/games/rewards/bilder/prompts";
+import { EXAMPLE_PHOTO_QUEUE, FEST_LINE_QUEUE, RITUAL_PICTURE_QUEUE, SHEET_GROUND_QUEUE } from "@/games/rewards/bilder/prompts";
 import { TOGETHER_PICTURE_QUEUE } from "@/games/together/picturePrompts";
 import { MILK_CHAIN_PICTURE_QUEUE } from "@/games/milkchain/milkChainPictures";
 import { PACIFIER_PICTURE_QUEUE } from "@/games/pacifierstory/pacifierStoryPictures";
@@ -19,6 +12,7 @@ import { GOODBYE_PICTURE_QUEUE } from "@/games/milkgoodbye/goodbyeMilkPictures";
 import { TREE_PICTURE_QUEUE } from "@/games/pacifiertree/pacifierTreePictures";
 import { SHOWER_PICTURE_QUEUE } from "@/games/hairshower/hairShowerPictures";
 import { OWN_BED_PICTURE_QUEUE } from "@/games/ownbed/ownBedPictures";
+import { EVERYDAY_PICTURE_QUEUE } from "@/games/everyday/pictures";
 import { CHILDMINDER_PICTURE_QUEUE } from "@/games/childminder/childminderPictures";
 import { BOTTLE_PICTURE_QUEUE } from "@/games/bottlestory/bottleStoryPictures";
 import { BED_PICTURE_QUEUE } from "@/games/bedstory/bedStoryPictures";
@@ -102,8 +96,6 @@ export interface QueuedPicture {
 /** Every picture waiting, oldest first. */
 export const PICTURE_QUEUE: QueuedPicture[] = [
   ...RITUAL_PICTURE_QUEUE,
-  ...POSTER_PICTURE_QUEUE,
-  ...POSTER_SCENE_QUEUE,
   ...EXAMPLE_PHOTO_QUEUE,
   ...FEST_LINE_QUEUE,
   ...SHEET_GROUND_QUEUE,
@@ -129,4 +121,5 @@ export const PICTURE_QUEUE: QueuedPicture[] = [
   ...HANDWASH_PICTURE_QUEUE,
   ...TIDY_SONG_PICTURE_QUEUE,
   ...ENCOURAGE_PICTURE_QUEUE,
+  ...EVERYDAY_PICTURE_QUEUE,
 ];
