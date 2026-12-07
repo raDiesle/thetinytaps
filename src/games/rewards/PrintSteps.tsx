@@ -94,6 +94,23 @@ export const STEP_WORDS: Record<WizardStep, EnglishFirst> = {
 };
 
 /**
+ * Each step's name in the address, `?seite=<name>` (user request, 7 December 2026: „jeder Schritt im Wizard sollte eine
+ * andere URL haben, damit das Analytics-Tracking einfacher ist“): the stepper's German word, plain letters, never
+ * translated, so every language counts the same step under one name (`useStepAddress` in `RewardsGame`).
+ */
+export const STEP_ADDRESS: Record<WizardStep, string> = {
+  kind: "art",
+  span: "ansicht",
+  edit: "bearbeiten",
+  style: "stil",
+  output: "nutzung",
+  way: "karten",
+  medium: "format",
+  finish: "extras",
+  print: "drucken",
+};
+
+/**
  * The steps a chart goes through: its content in the editor, its style, the question „print or on screen?“ (which
  * asks for paper at once where the sheet is printed, user request, 6 December 2026), then the way where it may have
  * cards (a Countdown has none), where the cards to cut out are printed (`cutOut`: only where they are swapped), the
@@ -129,8 +146,8 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * ‚Weiter‘ heißen“), both in the row's own height so it grows no taller: „Zurück“ one step back, „Weiter“ (`next`) on
  * with the answer picked on the step – always that one word, never „Weiter zu Stil“ –, yellow, and glowing plainly once
  * something was picked or changed on the step (`changed`, `NextButton`). Where a step has no way back (the first) or on
- * (the print) its button's place stays, unseen, so the steps never move. A second tap on a picked card still goes on
- * too (`OptionCard onNext`). **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position
+ * (the print) its button's place stays, unseen, so the steps never move. The picked card's own „Weiter“ and a second
+ * tap on it go on too (`OptionCard onNext`). **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position
  * wandert … dass die Linie nicht zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the steps are columns
  * of one width with the round always on the same line, and one unbroken track runs from round to round behind them,
  * green up to the step shown – which is the biggest round, yellow with a halo, its word bold under it.
@@ -362,7 +379,7 @@ function ScreenPic() {
  * „Drucken“ brought the question under both cards). Its three answers – the poster, paper at home, „Am Bildschirm“ –
  * are one choice and behave as the wizard's first questions do (user request, 7 December 2026: „bei ‚Zu Hause auf
  * Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles Verhalten“): a
- * tap picks one, „Weiter“ beside „Zurück“ or a second tap on it goes on, and picking one of the tile's answers unpicks the
+ * tap picks one, „Weiter“ beside „Zurück“ or on the picked card, or a second tap on it, goes on, and picking one of the tile's answers unpicks the
  * screen and back (`picked`, `WherePick`). The tile needs no drawing of its own: its answers have theirs. It says from
  * the start that the grown-up picks where it is printed: no service is set by the page. Opened by the page's world
  * „Drucken“ (`printing`), the tile is marked as the way taken.
@@ -490,10 +507,13 @@ const YOUR_CHOICE: EnglishFirst = {
  * radio in its top corner says at a glance which is picked (user request, 6 December 2026: „was aktiv ausgewählt wurde
  * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“). The way on is „Weiter“ beside „Zurück“
  * in the stepper's row (`StepRow next`; user request, 7 December 2026: „verschiebe die ‚Weiter‘-Buttons in den
- * Wizard-Schritten wieder neben das ‚Zurück‘“ – never a „Weiter“ on the card's foot again); where the step goes on with
- * this answer (`onNext`, every question of the wizard) a tap on the card already picked goes on too, so a double click
- * on any card picks it and goes on. It asks `screenTap`, so the second click of a double click that already went on
- * never also takes the next step's answer lying under the pointer.
+ * Wizard-Schritten wieder neben das ‚Zurück‘“) **and a second „Weiter“ on the picked card's foot** (`.rw-option-next`;
+ * user request, 7 December 2026, later that day: „‚Austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt
+ * bekommen – also zwei Weiter-Buttons, wenn nur eine Option auswählbar ist“): wherever the step goes on with this
+ * answer (`onNext`, every question of the wizard) – so on every question alike, the kinds and views as much as „Fest
+ * oder austauschbar?“. A tap on the card already picked goes on too, so a double click on any card picks it and goes
+ * on. Both ask `screenTap`, so the second click of a double click that already went on never also takes the next
+ * step's answer lying under the pointer.
  */
 export function OptionCard({
   selected,
@@ -522,12 +542,12 @@ export function OptionCard({
    * werden, damit es leichter für Benutzer ist zu entscheiden“; `rewards.test.ts`).
    */
   recommended?: boolean;
-  /** Goes on with this answer: a tap on the card while it is picked (the step's „Weiter“ beside „Zurück“ does too). */
+  /** Goes on with this answer: „Weiter“ on the picked card, or a tap on the card while it is picked (the step's „Weiter“ beside „Zurück“ does too). */
   onNext?: () => void;
 }) {
   const t = useT();
   return (
-    <div className={`rw-option-cell${selected && onNext ? " rw-option-on" : ""}`}>
+    <div className={`rw-option-cell${onNext ? " rw-option-goes" : ""}${selected && onNext ? " rw-option-on" : ""}`}>
       <button
         type="button"
         className="rw-option"
@@ -569,6 +589,21 @@ export function OptionCard({
           ))}
         </span>
       </button>
+      {/* Beside the card's button, never inside it: a button can't hold another. */}
+      {selected && onNext && (
+        <button
+          type="button"
+          className="rw-option-next"
+          title={`${t(NEXT)}: ${title}`}
+          aria-label={`${t(NEXT)}: ${title}`}
+          onClick={() => screenTap() && onNext()}
+        >
+          <span aria-hidden>{t(NEXT)}</span>
+          <span className="rw-option-next-arrow" aria-hidden>
+            →
+          </span>
+        </button>
+      )}
     </div>
   );
 }
@@ -584,7 +619,7 @@ const RECOMMENDED: EnglishFirst = {
   ru: "Рекомендуем",
 };
 
-/** „Weiter“, written on the picked card's button beside its arrow. */
+/** „Weiter“: beside „Zurück“ and on the picked card's foot, always this one word. */
 export const NEXT: EnglishFirst = { en: "Next", de: "Weiter", zh: "下一步", hi: "आगे", es: "Siguiente", ar: "التالي", ru: "Далее" };
 
 /** The picked answer's tooltip: a second tap on it goes on. */
@@ -666,14 +701,24 @@ function ArrowPic() {
 
 /** The card that is up in a big „Jetzt“ field, the others smaller beside it: the card moves along. */
 /** Rings under every card: a sticker star in the first of each, or a pen's cross. */
+/** A star sticker's outline, centred on (cx, cy), about 8.4 wide. */
+const starAt = (cx: number, cy: number) => `M${cx} ${cy - 4.4} l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4z`;
+
+/**
+ * Three cards with a row of fields each, filled more and more. With a pen the fields are crossed; with stickers they
+ * hold stars, and beside them stands the backing sheet the stars are peeled from, one column of them with the first
+ * one gone (user request, 7 December 2026: „ein Papier, wo die ganzen Sterne zum Abziehen sichtbar sind“).
+ */
 function TickPic({ pen }: { pen: boolean }) {
+  const xs = pen ? [10, 44, 78] : [4, 34, 64];
+  const width = pen ? 30 : 27;
   return (
     <svg viewBox="0 0 120 80">
-      {[10, 44, 78].map((x, i) => (
+      {xs.map((x, i) => (
         <g key={x}>
-          <rect x={x} y="8" width="30" height="30" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+          <rect x={x} y="8" width={width} height={width} rx="3" fill={PAPER} stroke={INK} strokeWidth="1.2" />
           {[0, 1, 2].map((r) => {
-            const cx = x + 5 + r * 10;
+            const cx = x + width / 2 + (r - 1) * (pen ? 10 : 9);
             const done = r < 2 - i;
             return (
               <g key={r}>
@@ -682,7 +727,7 @@ function TickPic({ pen }: { pen: boolean }) {
                   (pen ? (
                     <path d={`M${cx - 3} 47 l6 6 M${cx + 3} 47 l-6 6`} stroke="#2f6fc0" strokeWidth="1.4" strokeLinecap="round" />
                   ) : (
-                    <path d={`M${cx} 45.6 l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4z`} fill={MAIN} stroke="#c98a00" strokeWidth="0.5" />
+                    <path d={starAt(cx, 50)} fill={MAIN} stroke="#c98a00" strokeWidth="0.5" />
                   ))}
               </g>
             );
@@ -692,7 +737,21 @@ function TickPic({ pen }: { pen: boolean }) {
       {pen ? (
         <path d="M84 72 l22 -14 4 5 -22 14 -6 1z" fill="#6fa8e8" stroke={INK} strokeWidth="1" />
       ) : (
-        <rect x="86" y="62" width="26" height="12" rx="2" fill="#fff" stroke={INK} strokeWidth="0.8" transform="rotate(-8 99 68)" />
+        <g>
+          <rect x="98" y="3" width="19" height="74" rx="2" fill="#eef3f8" stroke={INK} strokeWidth="1" />
+          <path d="M98 9 h19" stroke={INK} strokeWidth="0.5" strokeDasharray="1.4 1.2" />
+          {[17, 29, 41, 53, 65].map((cy, n) => (
+            <path
+              key={cy}
+              d={starAt(0, 0)}
+              transform={`translate(107.5 ${cy}) scale(1.6)`}
+              fill={n === 0 ? "none" : MAIN}
+              stroke="#c98a00"
+              strokeWidth="0.4"
+              strokeDasharray={n === 0 ? "0.8 0.7" : undefined}
+            />
+          ))}
+        </g>
       )}
     </svg>
   );
@@ -1142,7 +1201,8 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
  * will eben einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). „Alles fest auf einem
  * Bild“ is labelled „Empfohlen“ (user request, 5 December 2026): nothing to cut, it hangs at once. What shows the card
  * that is up is asked later, with the frame (`FinishStep`), as it depends on where and how it is printed. A tap picks,
- * „Weiter“ beside „Zurück“ (or a second tap on the picked card) goes on, as on every question of the wizard (user request, 7 December 2026).
+ * „Weiter“ beside „Zurück“ or on the picked card (or a second tap on it) goes on, as on every question of the wizard (user
+ * request, 7 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen“).
  */
 export function WayStep({ way, onWay, onNext }: { way: PrintWay; onWay: (way: PrintWay) => void; onNext?: () => void }) {
   const t = useT();
@@ -1250,6 +1310,8 @@ export interface TipsFor {
   cards: boolean;
   /** A plan's arrow shows the card that is up. */
   arrow: boolean;
+  /** Only the tiles, without box and heading: inside the poster guide's first step (`PosterGuide`). */
+  bare?: boolean;
 }
 
 /** „🛒 Zweiter Einkauf“: what is not in the print and must be bought apart (user request, 7 December 2026). */
@@ -1283,7 +1345,7 @@ interface Tip {
  * photo poster; no frame to buy apart (too much trouble). Velcro only where cards are swapped, the arrow only where a
  * plan shows what is up.
  */
-export function PrintTips({ poster, cards, arrow }: TipsFor) {
+export function PrintTips({ poster, cards, arrow, bare }: TipsFor) {
   const t = useT();
   const tips: Tip[] = [
     {
@@ -1424,6 +1486,29 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
       buy: true,
     });
   }
+  const list = (
+    <ul className="rw-print-tips-list">
+      {tips.map((tip) => (
+        <li key={tip.id} className="rw-print-tip" data-tip={tip.id}>
+          <span className="rw-print-tip-picture" aria-hidden>
+            {tip.picture}
+          </span>
+          <strong>{tip.title}</strong>
+          <span>
+            {tip.text}
+            {!tip.buy && tip.link}
+          </span>
+          {tip.buy && (
+            <span className="rw-print-tip-buy">
+              <span className="rw-print-tip-buy-tag">{bare ? t(SECOND_PURCHASE) : `🛒 ${t(SECOND_PURCHASE)}`}</span>
+              {tip.link}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  if (bare) return list;
   return (
     <section className="rw-print-tips">
       <h3>
@@ -1437,26 +1522,7 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
           ru: "Идеи: как оформить и использовать таблицу",
         })}
       </h3>
-      <ul>
-        {tips.map((tip) => (
-          <li key={tip.id} className="rw-print-tip" data-tip={tip.id}>
-            <span className="rw-print-tip-picture" aria-hidden>
-              {tip.picture}
-            </span>
-            <strong>{tip.title}</strong>
-            <span>
-              {tip.text}
-              {!tip.buy && tip.link}
-            </span>
-            {tip.buy && (
-              <span className="rw-print-tip-buy">
-                <span className="rw-print-tip-buy-tag">🛒 {t(SECOND_PURCHASE)}</span>
-                {tip.link}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      {list}
     </section>
   );
 }
@@ -1535,7 +1601,7 @@ export interface WherePick {
  * and recommended, since it offers more than a printer at home (a print on acrylic, a big format, photo quality – same request),
  * or at home on A4. Each shows what it is – a photo service ordered from the phone, a printer at home – with its pros
  * and cons; the size beside a door waits for the poster's own panel. A tap on either picks it, „Weiter“ beside „Zurück“
- * goes on (user request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten
+ * or on the picked card goes on (user request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten
  * Schritten im Wizard“). No shop is named: they differ from country to country.
  */
 export function WhereRow({

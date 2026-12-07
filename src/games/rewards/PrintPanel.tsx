@@ -182,9 +182,8 @@ export function PrintPanel({
   );
   return (
     <section className="settings rw-print-panel">
-      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
-      {medium === "poster" && <PosterGuide />}
-      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={false} />
+      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026); for a poster the ideas are the guide's first step. */}
+      {medium === "poster" ? <PosterGuide cards={way === "cards"} arrow={false} /> : <PrintTips poster={false} cards={way === "cards"} arrow={false} />}
       {medium === "poster" && poster}
       {(medium === "a4" || onPaper) && (
         <SettingsGroup
