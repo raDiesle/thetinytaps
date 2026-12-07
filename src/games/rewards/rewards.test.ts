@@ -1240,11 +1240,43 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // „Bearbeiten“ of a chart in use is this very wizard, so the page has no editor of its own.
     const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
     expect(page).not.toContain("<ChartEditor");
-    // The print's questions without a choice that goes on by itself carry the arrow on their picked card.
+    // The print's questions carry the arrow on their picked card.
     expect(steps.slice(steps.indexOf("export function MediumStep")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
     expect(steps.slice(steps.indexOf("export function FinishStep"), steps.indexOf("export function WhereRow"))).toContain("onNext={acrylicNext}");
     for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"])
-      expect(readFileSync(`src/games/rewards/${panel}`, "utf8").match(/onNext=\{onAnswered\}/g)).toHaveLength(2);
+      expect(readFileSync(`src/games/rewards/${panel}`, "utf8").match(/onNext=\{onAnswered\}/g)).toHaveLength(4);
+  });
+
+  // User request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im
+  // Wizard, als auch gleiches visuelles Verhalten“ – no answer of the wizard goes on with its first tap.
+  test("every answer of the wizard is picked first and goes on by its „Weiter“", () => {
+    const files = ["PrintSteps.tsx", "Wizard.tsx", "PrintPanel.tsx", "PlanPrint.tsx", "RewardsGame.tsx"].map((f) =>
+      readFileSync(`src/games/rewards/${f}`, "utf8"),
+    );
+    for (const file of files)
+      for (const card of file.split("<OptionCard").slice(1)) {
+        // The element up to its closing „/>“ at the outer level (its picture is a JSX element of its own).
+        let depth = 0;
+        let end = 0;
+        while (end < card.length && !(depth === 0 && card.startsWith("/>", end))) {
+          if (card[end] === "{") depth++;
+          if (card[end] === "}") depth--;
+          end++;
+        }
+        expect(card.slice(0, end)).toContain("onNext=");
+      }
+    // Picking only picks: the step's way on is never called from an answer's tap.
+    const steps = files[0];
+    const output = steps.slice(steps.indexOf("export function OutputStep"), steps.indexOf("const YOUR_CHOICE"));
+    expect(output).not.toMatch(/onClick=\{\(\) => onOutput/);
+    expect(output).toContain('onNext={() => onOutput("screen")}');
+    for (const panel of [files[2], files[3]]) {
+      const questions = panel.slice(panel.indexOf('if (step === "way")'), panel.indexOf('if (step === "medium")'));
+      expect(questions).not.toContain("onAnswered?.()");
+      // Under „Drucken“, „Am Bildschirm“ and the tile's answers are one choice: picking one unpicks the other.
+      expect(questions).toContain("medium={where?.off ? undefined :");
+      expect(questions).toContain("where?.onPick();");
+    }
   });
 
   // User request, 6 December 2026: „jede Entscheidung direkt ein Weiter-Button, der erscheint, wenn ausgewählt wurde“,
@@ -1383,7 +1415,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     // The wizard's „Weiter“ saves the chart and asks next: print, or use it on screen?
     expect(page).toContain("const made = (draft: Draft, next: MakeStep) => {");
     expect(page).toContain("setStep(next);");
-    expect(page).toContain('printing={printFirst} onOutput={output} where={print("where", () => output("print"))} />');
+    expect(page).toContain('printing={printFirst} onOutput={output} where={(pick) => print("where", () => output("print"), pick)} />');
     // „＋ Neu“ stands first, left of the charts' tabs.
     expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<TabDelete"));
   });
@@ -1395,7 +1427,9 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     const steps = read("PrintSteps.tsx");
     const output = steps.slice(steps.indexOf("export function OutputStep"), steps.indexOf("export function", steps.indexOf("export function OutputStep") + 10));
     // Shown at once, inside the tile: never behind a tap on „Drucken“, never under both cards.
-    expect(output).toMatch(/<div className=\{`rw-print-tile[^\n]*\n(.*\n){1,10}\s+\{where\}\n\s+<\/div>/);
+    expect(output).toMatch(
+      /<div className=\{`rw-print-tile[^\n]*\n(.*\n){1,10}\s+\{where\(\{ off: picked === "screen", onPick: \(\) => setPicked\("print"\) \}\)\}\n\s+<\/div>/,
+    );
     expect(output).not.toContain("setPrinting");
     const where = steps.slice(steps.indexOf("export function WhereRow"), steps.indexOf("export function MediumStep"));
     const poster = where.indexOf("Als Fotoposter, beim Fotoservice Ihrer Wahl");

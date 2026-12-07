@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
@@ -128,8 +128,8 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * row's own height – on the first step, with nothing before it, its place stays empty so the steps never move. **No
  * „Weiter“ beside it** (user request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne
  * mehr vertikalen Platz zu verschenken)“): the way on stands in the step itself, where the hand already is – the arrow
- * on the picked card (`OptionCard onNext`), „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs (`ChartEditor next`); a
- * choice of „output“ or „way“ goes on by itself. **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die
+ * on the picked card of every question (`OptionCard onNext`), „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs
+ * (`ChartEditor next`); no answer goes on by itself. **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die
  * Linie nicht zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the steps are columns of one width with
  * the round always on the same line, and one unbroken track runs from round to round behind them, green up to the step
  * shown – which is the biggest round, yellow with a halo, its word bold under it.
@@ -281,17 +281,31 @@ function ScreenPic() {
 
 /**
  * Step 2: printed or used on the screen (user request, 5 December 2026: „der zweite Schritt fragt, ob man es drucken
- * will oder digital verwenden“). „Am Bildschirm“ goes on at once to the chart in use. „Drucken“ is no card of its own to
- * pick but a tile holding its two answers, where the sheet is printed – as a photo poster at a photo service, or at home
- * on paper (`where`, the panels' `WhereRow`) –, shown at once so one tap picks one and goes on to the print's steps
- * (user request, 7 December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der Kachel von ‚Drucken‘ sein, weil es ja
- * eine Teilauswahl dessen ist … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“; before, a tap on „Drucken“
- * brought the question under both cards). The tile needs no drawing of its own: its answers have theirs. It says from
+ * will oder digital verwenden“). „Drucken“ is no card of its own to pick but a tile holding its two answers, where the
+ * sheet is printed – as a photo poster at a photo service, or at home on paper (`where`, the panels' `WhereRow`) –,
+ * shown at once (user request, 7 December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der Kachel von ‚Drucken‘ sein,
+ * weil es ja eine Teilauswahl dessen ist … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“; before, a tap on
+ * „Drucken“ brought the question under both cards). Its three answers – the poster, paper at home, „Am Bildschirm“ –
+ * are one choice and behave as the wizard's first questions do (user request, 7 December 2026: „bei ‚Zu Hause auf
+ * Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles Verhalten“): a
+ * tap picks one, „Weiter“ on its foot or a second tap on it goes on, and picking one of the tile's answers unpicks the
+ * screen and back (`picked`, `WherePick`). The tile needs no drawing of its own: its answers have theirs. It says from
  * the start that the grown-up picks where it is printed: no service is set by the page. Opened by the page's world
  * „Drucken“ (`printing`), the tile is marked as the way taken.
  */
-export function OutputStep({ onOutput, where, printing = false }: { onOutput: (output: Output) => void; where?: ReactNode; printing?: boolean }) {
+export function OutputStep({
+  onOutput,
+  where,
+  printing = false,
+}: {
+  onOutput: (output: Output) => void;
+  /** The tile's answers where to print, told whether the screen is picked instead and when one of them is picked. */
+  where?: (pick: WherePick) => ReactNode;
+  printing?: boolean;
+}) {
   const t = useT();
+  // The answer picked on this step; the tile's own answers keep theirs in the print's options.
+  const [picked, setPicked] = useState<Output>();
   const printTitle = t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" });
   const printPros = [
     t({
@@ -318,14 +332,23 @@ export function OutputStep({ onOutput, where, printing = false }: { onOutput: (o
                 </span>
               ))}
             </span>
-            {where}
+            {where({ off: picked === "screen", onPick: () => setPicked("print") })}
           </div>
         ) : (
-          <OptionCard selected={false} recommended onClick={() => onOutput("print")} picture={<PrinterPic />} title={printTitle} pros={printPros} />
+          <OptionCard
+            selected={picked === "print"}
+            recommended
+            onClick={() => setPicked("print")}
+            onNext={() => onOutput("print")}
+            picture={<PrinterPic />}
+            title={printTitle}
+            pros={printPros}
+          />
         )}
         <OptionCard
-          selected={false}
-          onClick={() => onOutput("screen")}
+          selected={picked === "screen"}
+          onClick={() => setPicked("screen")}
+          onNext={() => onOutput("screen")}
           picture={<ScreenPic />}
           title={t({
             en: "Use on screen",
@@ -388,7 +411,7 @@ const YOUR_CHOICE: EnglishFirst = {
  * A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. A big round
  * radio in its top corner says at a glance which is picked (user request, 6 December 2026: „was aktiv ausgewählt wurde
  * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“). Where the step goes on with this answer
- * (`onNext`: the wizard's questions, the cards' medium, the finish) the picked card carries a round yellow arrow on its
+ * (`onNext`: every question of the wizard, user request, 7 December 2026) the picked card carries a round yellow arrow on its
  * foot (`.rw-option-next`; user request, 6 December 2026: „zeige wieder einen Pfeil-Button für Weiter an, wenn eine
  * Option im Wizard aktiv ausgewählt ist“), „Weiter“ written beside its arrow and in the bottom left corner (user
  * request, 6 December 2026: „soll auch "Weiter" im Text haben … links unten“), and a tap on the card already picked goes on too,
@@ -417,7 +440,7 @@ export function OptionCard({
   /** A plain line on what it means, where it has no pros and cons. */
   note?: string;
   /**
-   * The question's default answer, „Empfohlen“ on a small label over its top edge: every question of the wizards marks
+   * The question's default answer, „Empfohlen“ on a red prize ribbon over its top edge: every question of the wizards marks
    * one, always its first card (user request, 6 December 2026: „jede default empfohlene Option im Wizard soll markiert
    * werden, damit es leichter für Benutzer ist zu entscheiden“; `rewards.test.ts`).
    */
@@ -438,7 +461,16 @@ export function OptionCard({
           else if (screenTap()) onNext();
         }}
       >
-        {recommended && <span className="rw-option-badge">{t(RECOMMENDED)}</span>}
+        {recommended && (
+          <span className="rw-option-badge">
+            <span className="rw-option-badge-face">
+              <svg className="rw-option-badge-star" viewBox="0 0 20 20" aria-hidden>
+                <path d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" />
+              </svg>
+              {t(RECOMMENDED)}
+            </span>
+          </span>
+        )}
         <span className="rw-option-head">
           <span className="rw-option-radio" aria-hidden />
           <span className="rw-option-title choice-label">{title}</span>
@@ -1047,9 +1079,10 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
  * The way step: whether the chart's cards stay printed on it or can be swapped (user request, 3 December 2026: „man
  * will eben einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). „Alles fest auf einem
  * Bild“ is labelled „Empfohlen“ (user request, 5 December 2026): nothing to cut, it hangs at once. What shows the card
- * that is up is asked later, with the frame (`FinishStep`), as it depends on where and how it is printed.
+ * that is up is asked later, with the frame (`FinishStep`), as it depends on where and how it is printed. A tap picks,
+ * „Weiter“ on the picked card goes on, as on every question of the wizard (user request, 7 December 2026).
  */
-export function WayStep({ way, onWay }: { way: PrintWay; onWay: (way: PrintWay) => void }) {
+export function WayStep({ way, onWay, onNext }: { way: PrintWay; onWay: (way: PrintWay) => void; onNext?: () => void }) {
   const t = useT();
   const all = (points: Point[]) => points.map((p) => t(p));
   return (
@@ -1081,6 +1114,7 @@ export function WayStep({ way, onWay }: { way: PrintWay; onWay: (way: PrintWay) 
           })}
           pros={all(FIXED_PROS)}
           cons={all(FIXED_CONS)}
+          onNext={onNext}
         />
         <OptionCard
           selected={way === "cards"}
@@ -1097,6 +1131,7 @@ export function WayStep({ way, onWay }: { way: PrintWay; onWay: (way: PrintWay) 
           })}
           pros={all(CARDS_PROS)}
           cons={all(CARDS_CONS)}
+          onNext={onNext}
         />
       </OptionRow>
     </section>
@@ -1354,22 +1389,34 @@ export function FinishStep({ way, acrylic, nowWay, onNext }: { way: PrintWay; ac
   );
 }
 
+/** How „Am Bildschirm“ beside the tile „Drucken“ and the tile's answers where to print take turns being picked. */
+export interface WherePick {
+  /** „Am Bildschirm“ is picked: none of the tile's answers shows as picked. */
+  off: boolean;
+  /** One of the tile's answers was picked: „Am Bildschirm“ is no longer. */
+  onPick: () => void;
+}
+
 /**
  * Where the sheet is printed, the two answers inside the tile „Drucken“ of the step „Drucken oder am Bildschirm?“ (user
  * requests, 5 December 2026: „fragt nur ab, wo man drucken will“, 6 December 2026: „direkt bei Drucken“, and 7 December
  * 2026: „innerhalb der Kachel von ‚Drucken‘“): as a photo poster at a photo service of the grown-up's own choice, first
  * and recommended, since it offers more than a printer at home (acrylic, a big format, photo quality – same request),
  * or at home on A4. Each shows what it is – a photo service ordered from the phone, a printer at home – with its pros
- * and cons; the size beside a door waits for the poster's own panel. A tap on either goes on. No shop is named: they
- * differ from country to country.
+ * and cons; the size beside a door waits for the poster's own panel. A tap on either picks it, „Weiter“ on its foot
+ * goes on (user request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten
+ * Schritten im Wizard“). No shop is named: they differ from country to country.
  */
 export function WhereRow({
   medium,
   onMedium,
+  onNext,
 }: {
   /** The answer marked, if any. */
   medium?: PrintMedium;
   onMedium: (medium: PrintMedium) => void;
+  /** On to the print's next step: „Weiter“ on the picked card. */
+  onNext?: () => void;
 }) {
   const t = useT();
   const all = (points: Point[]) => points.map((p) => t(p));
@@ -1402,6 +1449,7 @@ export function WhereRow({
         })}
         pros={all(POSTER_PROS)}
         cons={all(POSTER_CONS)}
+        onNext={onNext}
       />
       <OptionCard
         selected={medium === "a4"}
@@ -1418,6 +1466,7 @@ export function WhereRow({
         })}
         pros={all(A4_PROS)}
         cons={all(A4_CONS)}
+        onNext={onNext}
       />
     </OptionRow>
   );

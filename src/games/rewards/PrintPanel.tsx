@@ -11,7 +11,7 @@ import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint } from "./PosterPrint";
-import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, WhereRow } from "./PrintSteps";
+import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import type { PrintOptions, PrintWay } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
 
@@ -100,6 +100,7 @@ export function PrintPanel({
   options: chosen,
   companions,
   step,
+  where,
   onAnswered,
   onChange,
 }: {
@@ -109,7 +110,9 @@ export function PrintPanel({
   companions: PosterCompanion[];
   /** The wizard's step shown, or „where“: only the question where the sheet is printed, asked under „Drucken“. */
   step: PrintStep | "where";
-  /** On to the next step: once „where“ or „way“ is answered (a tap on either goes on by itself), or by the arrow on the picked card of „medium“ and „finish“. */
+  /** Under „Drucken“: whether „Am Bildschirm“ beside it is picked instead, and telling it when one of these is picked. */
+  where?: WherePick;
+  /** On to the next step: „Weiter“ on the picked card of every question. */
   onAnswered?: () => void;
   onChange: (patch: Partial<PrintOptions>) => void;
 }) {
@@ -138,23 +141,20 @@ export function PrintPanel({
     return (
       <WayStep
         way={way}
-        onWay={(next) =>
-          // Swappable with nothing to cut out ticked yet: the stars and the cards both come.
-          {
-            onChange(next === "cards" && !chosen.stickers && !chosen.cards ? { way: next, stickers: true, cards: true } : { way: next });
-            onAnswered?.();
-          }
-        }
+        // Swappable with nothing to cut out ticked yet: the stars and the cards both come.
+        onWay={(next) => onChange(next === "cards" && !chosen.stickers && !chosen.cards ? { way: next, stickers: true, cards: true } : { way: next })}
+        onNext={onAnswered}
       />
     );
   if (step === "where")
     return (
       <WhereRow
-        medium={chosen.medium}
+        medium={where?.off ? undefined : chosen.medium}
         onMedium={(next) => {
+          where?.onPick();
           onChange({ medium: next });
-          onAnswered?.();
         }}
+        onNext={onAnswered}
       />
     );
   if (step === "medium")

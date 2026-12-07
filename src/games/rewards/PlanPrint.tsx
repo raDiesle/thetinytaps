@@ -12,7 +12,7 @@ import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint } from "./PosterPrint";
 import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
-import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, WhereRow } from "./PrintSteps";
+import { AcrylicNote, FinishStep, MediumStep, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, TICK_FIELDS, type TickWay } from "./settings";
@@ -176,6 +176,7 @@ export function PlanPrint({
   options,
   companions,
   step,
+  where,
   onAnswered,
   onChange,
   onPlan,
@@ -187,7 +188,9 @@ export function PlanPrint({
   companions: PosterCompanion[];
   /** The wizard's step shown, or „where“: only the question where the sheet is printed, asked under „Drucken“. */
   step: PrintStep | "where";
-  /** On to the next step: once „where“ or „way“ is answered (a tap on either goes on by itself), or by the arrow on the picked card of „medium“ and „finish“. */
+  /** Under „Drucken“: whether „Am Bildschirm“ beside it is picked instead, and telling it when one of these is picked. */
+  where?: WherePick;
+  /** On to the next step: „Weiter“ on the picked card of every question. */
   onAnswered?: () => void;
   onChange: (patch: Partial<PlanPrintOptions>) => void;
   /** The plan changed here: what moves along (`nowField`), which the screen follows too. */
@@ -220,18 +223,19 @@ export function PlanPrint({
           // Fixed: every card on the sheet, so the „Jetzt“ field, which needs cards, goes.
           if (next === "fixed" && shown.nowField) onPlan({ ...shown, nowField: false });
           onChange({ way: next });
-          onAnswered?.();
         }}
+        onNext={onAnswered}
       />
     );
   if (step === "where")
     return (
       <WhereRow
-        medium={options.medium}
+        medium={where?.off ? undefined : options.medium}
         onMedium={(next) => {
+          where?.onPick();
           onChange({ medium: next });
-          onAnswered?.();
         }}
+        onNext={onAnswered}
       />
     );
   if (step === "medium")
