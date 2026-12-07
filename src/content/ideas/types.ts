@@ -28,6 +28,11 @@ export interface Idea {
    * or the picture queue, and never offered as next step (user decision, November 2026, H-88).
    */
   parked?: string;
+  /**
+   * The user asked for it as high priority („hohe Prio“): an open idea shows 🔥 on /management/, so it is found first
+   * when picking what to build next. Only the user sets it; it says nothing once the idea is done or rejected.
+   */
+  high?: boolean;
 }
 
 export type IdeaStatus = "done" | "open" | "rejected";

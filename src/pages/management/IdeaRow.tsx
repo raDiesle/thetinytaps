@@ -40,6 +40,7 @@ export function IdeaRow({
         {idea.planned && isOpen(idea) && <span className="idea-planned">schon geplant</span>}
         {idea.rejected && <span className="idea-rejected">✗ abgelehnt</span>}
         {idea.parked && isOpen(idea) && <span className="idea-parked">🅿️ geparkt</span>}
+        {idea.high && isOpen(idea) && <span className="idea-high">🔥 hohe Priorität</span>}
         {isOpen(idea) && <MarkButtons id={idea.id} marks={marks} onMark={onMark} />}
       </div>
       <p>{idea.text}</p>

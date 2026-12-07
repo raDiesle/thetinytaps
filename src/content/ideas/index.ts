@@ -32,6 +32,8 @@ import { bookIdeas } from "./d-book";
 import { matchingIdeas, recognisingIdeas } from "./z-matching";
 import { feelingsCheckInIdeas, feelingsIdeas } from "./c-feelings";
 import { feelingsGamesIdeas } from "./j-feelings-games";
+import { everydayStoriesIdeas } from "./u-everyday-stories";
+import { encouragingWordsIdeas } from "./p-encouraging-words";
 import { youtubeIdeas } from "./y-youtube";
 import type { IdeaArea, IdeaGroup } from "./types";
 
@@ -59,7 +61,7 @@ export const IDEA_GROUPS: IdeaGroup[] = [
     ],
   },
   { emoji: "✨", title: "Ganz neue Spiele", areas: [newGamesIdeas] },
-  { emoji: "💛", title: "Gefühle", areas: [feelingsCheckInIdeas, feelingsIdeas, feelingsGamesIdeas] },
+  { emoji: "💛", title: "Gefühle", areas: [everydayStoriesIdeas, encouragingWordsIdeas, feelingsCheckInIdeas, feelingsIdeas, feelingsGamesIdeas] },
   {
     emoji: "👪",
     title: "Für Eltern & Technik",

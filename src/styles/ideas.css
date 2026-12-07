@@ -449,6 +449,7 @@ button.idea-id {
 .effort,
 .idea-planned,
 .idea-parked,
+.idea-high,
 .idea-rejected {
   white-space: nowrap;
   padding: 2px 10px;
@@ -476,6 +477,11 @@ button.idea-id {
 /* A parked idea waits for the user's own words (`Idea.parked`). */
 .idea-parked {
   background: #dfe6ff;
+}
+
+/* An idea the user asked for as high priority (`Idea.high`). */
+.idea-high {
+  background: #ffe0c2;
 }
 
 /* A rejected idea's note on what of it was built once. */
