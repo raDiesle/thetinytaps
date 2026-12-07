@@ -1246,7 +1246,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(css).toMatch(/\.rw-step-next-lit \.rw-step-next-glow \{\s*opacity:/);
     expect(css).not.toMatch(/\.rw-step-next[^{]*\{[^}]*animation:[^}]*infinite/);
     expect(css).toMatch(/\.rw-step-row \.rw-step-next\[data-none\] \{\s*visibility: hidden;/);
-    // No way on anywhere else: not on the picked card, not beside the sheet's tabs, never a label of its own.
+    // No way on anywhere else but the picked card's own „Weiter“: not beside the sheet's tabs, never a label of its own.
     const editor = readFileSync("src/games/rewards/ChartEditor.tsx", "utf8");
     expect(editor).not.toContain("NextButton");
     expect(editor).not.toContain("TO_STYLE");
@@ -1302,6 +1302,25 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     }
   });
 
+  // User request, 7 December 2026: „jeder Schritt im Wizard sollte eine andere URL haben, damit das Analytics-Tracking
+  // einfacher ist“ – every step of the wizard and of „Bearbeiten“ names itself as `?seite=`, one name per step.
+  test("every step of the wizard has its own address", () => {
+    const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
+    const table = steps.slice(steps.indexOf("export const STEP_ADDRESS"), steps.indexOf("};", steps.indexOf("export const STEP_ADDRESS")));
+    const names = [...table.matchAll(/(\w+): "([^"]+)"/g)].map((m) => m[2]);
+    for (const step of ["kind", "span", "edit", "style", "output", "way", "medium", "finish", "print"]) expect(table).toMatch(new RegExp(`\\b${step}: "`));
+    expect(new Set(names).size).toBe(names.length);
+    for (const name of names) expect(name).toMatch(/^[a-z]+$/);
+    // One place alone sets it: the page, told each step by the wizard (two would undo each other on unmount).
+    const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
+    expect(page.match(/useStepAddress\(/g)).toHaveLength(1);
+    expect(page).toContain("useStepAddress(addressStep && STEP_ADDRESS[addressStep]);");
+    expect(page).toContain("onStage={(stage) => setWizardAt({ opened: wizard.opened, stage })}");
+    const wizard = readFileSync("src/games/rewards/Wizard.tsx", "utf8");
+    expect(wizard).not.toContain("useStepAddress");
+    expect(wizard).toContain("useEffect(() => onStage?.(stage), [stage]);");
+  });
+
   // User request, 6 December 2026: „jede Entscheidung direkt ein Weiter-Button, der erscheint, wenn ausgewählt wurde“,
   // „ein großer Radio-Button im Feld – kindgerecht“, „Was möchten Sie erstellen?“ entfernen, the cards low and the
   // preview small enough to be seen without scrolling, and no scroll to it when a card is picked.
@@ -1311,12 +1330,17 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(card).toContain('<span className="rw-option-radio" aria-hidden />');
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     // A tap on the picked card goes on, guarded so a double click takes one step (user request, 6 December 2026:
-    // „ein doppelter Klick, wenn schon eine Option aktiv ist, auch weiter“); its „Weiter“ is the stepper's, beside
-    // „Zurück“, never on the card's foot again (user request, 7 December 2026).
+    // „ein doppelter Klick, wenn schon eine Option aktiv ist, auch weiter“); and the picked card carries a „Weiter“ of
+    // its own on its foot, beside the stepper's next to „Zurück“ – two „Weiter“ on every question taking one answer
+    // (user request, 7 December 2026: „also zwei Weiter-Buttons, wenn nur eine Option auswählbar ist“).
     expect(card).toContain("if (!(selected && onNext)) onClick();");
     expect(card).toContain("else if (screenTap()) onNext();");
-    expect(card).not.toContain("rw-option-next");
-    expect(css).not.toContain(".rw-option-next");
+    expect(card).toMatch(/\{selected && onNext && \(\s*<button\s+type="button"\s+className="rw-option-next"/);
+    expect(card).toContain("onClick={() => screenTap() && onNext()}");
+    expect(css).toMatch(/\n\.rw-option-next \{[^}]*position: absolute;[^}]*background: var\(--sunshine\);/);
+    // Its room is kept under every card of such a question, so picking one moves nothing.
+    expect(css).toMatch(/\n\.rw-option-goes \{\s*margin-bottom: 26px;/);
+    expect(css).toMatch(/\.rw-option-on:hover > \.rw-option-next \{/);
     expect(steps).toContain("{!bare && <legend>{question}</legend>}");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.span)} bare>");

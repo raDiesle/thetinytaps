@@ -7,6 +7,7 @@ import { categoryHref, categoryOf } from "@/content/games";
 import { useGameSettings } from "@/lib/common";
 import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import { takeFinishedStep } from "@/lib/routine";
+import { useStepAddress } from "@/lib/stepAddress";
 import { useStoredSettings } from "@/lib/storage";
 import { type Board, boardSame, boardShift, fourWeeks, parseCellKey, OLDEST_BACK, type StarLog, startOver } from "./board";
 import { BoardScreen } from "./BoardScreen";
@@ -29,6 +30,7 @@ import {
   type PrintStep,
   type StepNext,
   StepRow,
+  STEP_ADDRESS,
   stepAfter,
   type WherePick,
   type WizardStep,
@@ -125,6 +127,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   // The shelf's ring calendar opens straight into „Bearbeiten“ – the wizard on the chart shown, or a new one where none is made.
   const [wizardState, setWizard] = useState<WizardState>(() => (opensEditor(location.state) ? { edit: "kind", opened: 0 } : null));
   const openings = useRef(0);
+  /** The step the wizard open shows, told by it (`onStage`), with the opening it belongs to. */
+  const [wizardAt, setWizardAt] = useState<{ opened: number; stage: Stage }>();
   /** The chart the wizard open now has saved last (`keep`), so its next change takes that one's place. */
   const keptId = useRef<string>(undefined);
   /** The step of the print's questions shown (after the wizard's own), none while the chart is used on screen or made. */
@@ -280,6 +284,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     return makeSteps(cards, own === "cards", draft.type !== "board" && choosesNowWay(draft.plan));
   };
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
+  // Every step of the wizard and of the print's questions has its own address, `?seite=art` … `?seite=drucken` (user
+  // request, 7 December 2026: „jeder Schritt im Wizard sollte eine andere URL haben, damit das Analytics-Tracking
+  // einfacher ist“); the chart in use and „Alle Pläne“ name none.
+  const addressStep = wizard ? (wizardAt?.opened === wizard.opened ? wizardAt.stage : undefined) : (shownStep ?? undefined);
+  useStepAddress(addressStep && STEP_ADDRESS[addressStep]);
   /** The stepper over the print's questions: the wizard's own steps first, as while the chart is made. */
   const pageSteps: WizardStep[] = ["kind", ...(shownDraft && spansOf(shownDraft).length ? (["span"] as const) : []), ...steps];
   /** „Bearbeiten“: the wizard on the chart shown, at its step „Bearbeiten“ (user request, 7 December 2026) or the step asked for. */
@@ -431,6 +440,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       stepsOf={stepsOf}
       onDone={made}
       onKeep={keep}
+      onStage={(stage) => setWizardAt({ opened: wizard.opened, stage })}
       // „Von vorn“ under a board's „Weitere Einstellungen“: the stars of the period shown go.
       onStartOver={(own) => setLog(startOver(log, own, boardDay))}
     />

@@ -662,12 +662,63 @@
   background: var(--ink);
 }
 
-/* The picked card goes on with a second tap (user request, 7 December 2026: „Mauszeiger auf eine Hand … auch wenn man
-   schon einmal geklickt hat“, „ein neuer Hover-Effekt, wenn schon aktiv“): the hand stays on it, and a mouse over it lifts
-   it on a deeper, warmer shadow with a soft yellow ring. Only where a mouse hovers (a finger would leave it stuck), only
-   `transform` and colours, nothing that idles. Its „Weiter“ stands beside „Zurück“ in the stepper's row. */
+/* „Weiter“ on the picked card's foot, over its edge in the bottom left corner, on every question that takes one answer
+   (user request, 7 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen (also zwei
+   Weiter-Buttons, wenn nur eine Option auswählbar ist …)“): a yellow pill with the word and the arrow in a white round,
+   raised on the ink's shadow, beside the stepper's „Weiter“ next to „Zurück“. It covers only the card's padding, never
+   its words: the rest hangs below the card, in room every card of such a question keeps under it (`.rw-option-goes`),
+   so picking one moves nothing. */
+.rw-option-goes {
+  margin-bottom: 26px;
+}
+
+.rw-option-next {
+  position: absolute;
+  bottom: -26px;
+  inset-inline-start: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 0;
+  padding: 0 5px 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 var(--ink);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rw-option-next-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+/* The picked card that goes on is one button with its „Weiter“ (user request, 7 December 2026: „Mauszeiger auf eine
+   Hand … auch wenn man schon einmal geklickt hat“, „ein neuer Hover-Effekt, wenn schon aktiv“): the hand stays on it,
+   and a mouse over either lifts both alike – the card's edge and shadow deeper and warmer, „Weiter“ raised on its shadow
+   and its arrow nudged on –, so a click anywhere on them takes the next step. Only where a mouse hovers (a finger would
+   leave it stuck), only `transform` and colours, nothing that idles. */
 .rw-option-on > .rw-option[aria-pressed="true"] {
   cursor: pointer;
+}
+
+.rw-option-on > .rw-option,
+.rw-option-on > .rw-option-next,
+.rw-option-on .rw-option-next-arrow {
   transition:
     transform 0.15s ease-out,
     box-shadow 0.15s ease-out;
@@ -681,11 +732,36 @@
       0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
     transform: translateY(-2px);
   }
+
+  .rw-option-on:hover > .rw-option-next {
+    box-shadow:
+      0 5px 0 var(--ink),
+      0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .rw-option-on:hover .rw-option-next-arrow {
+    transform: translateX(3px);
+  }
+
+  :root[lang="ar"] .rw-option-on:hover .rw-option-next-arrow {
+    transform: scaleX(-1) translateX(3px);
+  }
 }
 
-.rw-option-on:active > .rw-option {
+.rw-option-on:active > .rw-option,
+.rw-option-on:active > .rw-option-next {
   box-shadow: 0 1px 0 var(--ink);
   transform: translateY(1px);
+}
+
+.rw-option-next:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+:root[lang="ar"] .rw-option-next-arrow {
+  transform: scaleX(-1);
 }
 
 /* The wizard's questions „Was möchten Sie erstellen?“ and „Welche Ansicht?“: the same cards, low (user request, 6

@@ -223,9 +223,19 @@ scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only p
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
 … nicht machen“), and **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
 card already picked** – so a double click on any card picks it and goes on too (`OptionCard onNext`; the picked card's
-tooltip says „noch einmal klicken: weiter“). From 6 to 7 December 2026 a yellow „Weiter“ hung on the picked card's foot
-(`.rw-option-next`): never again (user request, 7 December 2026: „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten
-wieder neben das ‚Zurück‘“). **The picked card is a button to the mouse** (user request, 7 December 2026: „Mauszeiger auf
+tooltip says „noch einmal klicken: weiter“). **Every question taking one answer has two „Weiter“** (user request, 7
+December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen (also zwei Weiter-Buttons, wenn
+nur eine Option auswählbar ist in dem Schritt, genauso wie z. B. Schritt 1 und 2“): the stepper's beside „Zurück“, and a
+yellow pill „Weiter →“ on the picked card's foot (`.rw-option-next`, shown by `OptionCard` whenever it has `onNext`),
+its room kept under every card of the question (`.rw-option-goes`) so picking moves nothing. Earlier the same day the
+card's „Weiter“ was moved beside „Zurück“ alone („verschiebe die ‚Weiter‘-Buttons … wieder neben das ‚Zurück‘“); the later
+request keeps that one and brings the card's back – never only one of the two again. **Each step has its own address**
+(user request, 7 December 2026: „jeder Schritt im Wizard sollte eine andere URL haben, damit das Analytics-Tracking
+einfacher ist“): `?seite=art`, `ansicht`, `bearbeiten`, `stil`, `nutzung`, `karten`, `format`, `extras`, `drucken`
+(`STEP_ADDRESS` in `PrintSteps.tsx`, German like the stepper's words and never translated, so Umami's „seite“ counts
+one name per step in every language). Only the page calls `useStepAddress`: the wizard tells it its stage by `onStage`,
+kept with the wizard's `opened` so a stage of the last opening never names the next – a second call in `Wizard` would
+have the page's cleanup delete the step the wizard just set (`rewards.test.ts`). **The picked card is a button to the mouse** (user request, 7 December 2026: „Mauszeiger auf
 eine Hand … auch wenn man schon einmal geklickt hat“, „ein neuer Hover-Effekt, wenn schon aktiv“): the hand stays on it
 (never `cursor: default` on a card that goes on), and a mouse over it lifts it on a deeper shadow with a soft yellow ring
 (`.rw-option-on`, only under `hover: hover`), so a click on it plainly takes the next step. Card and „Weiter“ ask
@@ -880,7 +890,7 @@ it, never again in the guide.
   never as a switch „In Farbe“ that only says what is lost when off.
 - The first screen says, without scrolling, that the chart is changed right on the sheet (its actions' words and the
   pale examples, never a note above it); the Zeitraum's picture buttons show the kinds without a note; the way on is
-  the one yellow button of each step, „Weiter“ beside „Zurück“, and
+  „Weiter“ beside „Zurück“ (and on the picked card, above), and
   what it leads to (print or on screen) is its next question, never a note.
   On a phone nothing stands above it but the page's corner and notes: the hidden title keeps no room
   (`.rw-making .rw-first > .menu-head`), and the first row starts beside the corner.
