@@ -4,7 +4,7 @@ import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
 import { BackArrowIcon, DESIGN, PRINT } from "./pageParts";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, type TickWay } from "./settings";
-import { AcrylicLink, MarkerLink, StickerLink, VelcroLink } from "./shopLinks";
+import { MarkerLink, StickerLink, VelcroLink } from "./shopLinks";
 
 // Making a chart as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
 // Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“): the chart's content is changed, then its style,
@@ -1200,21 +1200,6 @@ export function WayStep({ way, onWay, onNext }: { way: PrintWay; onWay: (way: Pr
   );
 }
 
-/** An acrylic frame over the sheet, its glare and a pen's cross on it. */
-function AcrylicPic() {
-  return (
-    <svg viewBox="0 0 120 80">
-      <rect x="14" y="6" width="92" height="68" rx="4" fill="#dff1fb" stroke={INK} strokeWidth="1.5" />
-      <rect x="20" y="12" width="80" height="56" rx="1.5" fill={PAPER} stroke={INK} strokeWidth="0.8" />
-      {[28, 52, 76].map((x) => (
-        <rect key={x} x={x} y="22" width="16" height="16" rx="2" fill={CARD} stroke={INK} strokeWidth="0.8" />
-      ))}
-      <path d="M31 47 l10 10 M41 47 l-10 10" stroke="#2f6fc0" strokeWidth="2" strokeLinecap="round" />
-      <path d="M22 66 L56 12 h12 L34 66 z" fill="#ffffff" opacity="0.55" />
-    </svg>
-  );
-}
-
 /** The picture printed onto a thick plate of acrylic glass: its edge seen, a spacer screw in each corner, a glare. */
 function AcrylicPrintPic() {
   return (
@@ -1259,7 +1244,7 @@ function VelcroPic() {
 
 /** What the print step's ideas depend on: where the sheet is printed and how it is used. */
 export interface TipsFor {
-  /** The sheet goes to a photo service as a poster: only then acrylic is suggested, a frame or a print on it. */
+  /** The sheet goes to a photo service as a poster: only then a print on acrylic is suggested. */
   poster: boolean;
   /** Cards are cut out and swapped: Velcro holds them. */
   cards: boolean;
@@ -1267,65 +1252,125 @@ export interface TipsFor {
   arrow: boolean;
 }
 
+/** „🛒 Zweiter Einkauf“: what is not in the print and must be bought apart (user request, 7 December 2026). */
+const SECOND_PURCHASE: EnglishFirst = {
+  en: "Second purchase",
+  de: "Zweiter Einkauf",
+  zh: "另需购买",
+  hi: "अलग खरीदारी",
+  es: "Segunda compra",
+  ar: "شراء إضافي",
+  ru: "Отдельная покупка",
+};
+
+/** One idea: its drawing, a title, a line or two, a search for what it needs, and whether that is a purchase of its own. */
+interface Tip {
+  id: string;
+  picture: ReactNode;
+  title: string;
+  text: string;
+  link?: ReactNode;
+  /** Bought apart from the print (stickers, Velcro dots): shown as a second purchase with its link. */
+  buy?: boolean;
+}
+
 /**
- * Ideas for using and finishing the printed chart, under the last step (user request, 7 December 2026: „‚im
- * Acrylrahmen‘ soll keine Option sein zum Auswählen … Das sind im letzten Schritt Erklärungen, wie man die Tafel
- * verwenden und veredeln kann bzw. bestellen … alles soll auch visuelle Hilfe bekommen“): each a small drawing, a title
- * and a few words, with a search for what it needs (`shopLinks.tsx`) – never a choice. Acrylic, a frame bought for the
- * print or the picture printed onto it at the photo service, shows only for the photo poster, never for a print at
- * home (same request); Velcro only where cards are swapped, the arrow only where a plan shows what is up.
+ * Ideas for using and finishing the printed chart, at the top of the last step (user requests, 7 December 2026: „‚im
+ * Acrylrahmen‘ soll keine Option sein zum Auswählen … alles soll auch visuelle Hilfe bekommen“; then „ganz oben … weil
+ * der User überprüfen muss, was die Druckerei unterstützt“, „so kurz wie möglich“): each a small drawing, a title and a
+ * few words, with a search for what it needs (`shopLinks.tsx`) – never a choice. Stickers come first and apart from the
+ * crosses; stickers and Velcro dots are a second purchase and say so (`buy`). A print on acrylic shows only for the
+ * photo poster; no frame to buy apart (too much trouble). Velcro only where cards are swapped, the arrow only where a
+ * plan shows what is up.
  */
 export function PrintTips({ poster, cards, arrow }: TipsFor) {
   const t = useT();
-  const tips: { id: string; picture: ReactNode; title: string; text: string; link?: ReactNode }[] = [];
+  const tips: Tip[] = [
+    {
+      id: "stickers",
+      picture: <TickPic pen={false} />,
+      title: t({ en: "Stickers", de: "Aufkleber", zh: "贴纸", hi: "स्टिकर", es: "Pegatinas", ar: "ملصقات", ru: "Наклейки" }),
+      text: `${
+        poster
+          ? t({
+              en: "They peel off photo paper and acrylic again.",
+              de: "Gehen von Fotopapier und Acryl wieder ab.",
+              zh: "能从相纸和亚克力上揭下来。",
+              hi: "फ़ोटो पेपर और ऐक्रिलिक से फिर उतर जाते हैं।",
+              es: "Se despegan del papel fotográfico y del metacrilato.",
+              ar: "تُنزع عن ورق الصور والأكريليك من جديد.",
+              ru: "Снова снимаются с фотобумаги и акрила.",
+            })
+          : t({
+              en: "Sheet full? Print a new one.",
+              de: "Blatt voll? Neues drucken.",
+              zh: "贴满了？再打印一张。",
+              hi: "शीट भर गई? नई छापें।",
+              es: "¿Hoja llena? Imprima otra.",
+              ar: "امتلأت الورقة؟ اطبعوا أخرى.",
+              ru: "Лист заполнен? Напечатайте новый.",
+            })
+      } ${t({
+        en: "No small magnets – choking hazard.",
+        de: "Keine kleinen Magnete – Verschluckungsgefahr.",
+        zh: "不要用小磁铁——有误吞危险。",
+        hi: "छोटे चुंबक नहीं – निगलने का ख़तरा।",
+        es: "Nada de imanes pequeños: riesgo de atragantamiento.",
+        ar: "لا مغناطيسات صغيرة – خطر الابتلاع.",
+        ru: "Никаких маленьких магнитов – их можно проглотить.",
+      })}`,
+      link: <StickerLink />,
+      buy: true,
+    },
+    {
+      id: "crosses",
+      picture: <TickPic pen />,
+      title: t({ en: "Crosses", de: "Kreuze", zh: "打叉", hi: "क्रॉस", es: "Cruces", ar: "علامات", ru: "Крестики" }),
+      text: poster
+        ? t({
+            en: "On acrylic with a whiteboard marker – wipes off.",
+            de: "Auf Acryl mit Whiteboard-Stift – wischt sich ab.",
+            zh: "在亚克力上用白板笔画——可以擦掉。",
+            hi: "ऐक्रिलिक पर व्हाइटबोर्ड मार्कर से – पोंछकर मिटता है।",
+            es: "Sobre metacrilato, con rotulador de pizarra: se borra.",
+            ar: "على الأكريليك بقلم سبورة – يُمسح.",
+            ru: "На акриле маркером для доски – стирается.",
+          })
+        : t({
+            en: "Laminate the sheet, cross off with a whiteboard marker, wipe clean.",
+            de: "Blatt laminieren, mit Whiteboard-Stift ankreuzen, abwischen.",
+            zh: "把纸过塑，用白板笔打叉，再擦掉。",
+            hi: "शीट लैमिनेट करें, व्हाइटबोर्ड मार्कर से क्रॉस लगाएँ, पोंछ दें।",
+            es: "Plastifique la hoja, tache con rotulador de pizarra y borre.",
+            ar: "غلّفوا الورقة، ضعوا علامات بقلم سبورة، ثم امسحوها.",
+            ru: "Заламинируйте лист, отмечайте маркером для доски, стирайте.",
+          }),
+      link: <MarkerLink />,
+    },
+  ];
   if (poster) {
-    tips.push(
-      {
-        id: "frame",
-        picture: <AcrylicPic />,
-        title: t({
-          en: "Buy an acrylic frame for the print",
-          de: "Einen Acrylrahmen zum Ausdruck dazukaufen",
-          zh: "给打印品配一个亚克力相框",
-          hi: "प्रिंट के लिए एक ऐक्रिलिक फ़्रेम खरीदें",
-          es: "Compre un marco de metacrilato para la impresión",
-          ar: "اشتروا إطار أكريليك للمطبوع",
-          ru: "Купите к распечатке акриловую рамку",
-        }),
-        text: t({
-          en: "A frame the size of the print, with acrylic glass (it doesn’t break), keeps the chart clean. Stickers and a whiteboard marker on the glass come off again – one print lasts for months.",
-          de: "Ein Rahmen in der Größe des Drucks mit Acrylglas (bruchsicher) hält die Tafel sauber. Aufkleber und Whiteboard-Stift auf dem Glas gehen wieder ab – ein Druck hält monatelang.",
-          zh: "和打印品一样大、带亚克力板（不易碎）的相框能让表格保持干净。贴在板上的贴纸和白板笔迹都能去掉——一张能用好几个月。",
-          hi: "प्रिंट के नाप का ऐक्रिलिक ग्लास (न टूटने वाला) वाला फ़्रेम चार्ट को साफ़ रखता है। शीशे पर लगे स्टिकर और व्हाइटबोर्ड मार्कर फिर से हट जाते हैं – एक प्रिंट महीनों चलता है।",
-          es: "Un marco del tamaño de la impresión con metacrilato (irrompible) mantiene limpia la tabla. Las pegatinas y el rotulador de pizarra se quitan del cristal: una impresión dura meses.",
-          ar: "إطار بمقاس المطبوع بزجاج أكريليك (لا ينكسر) يحفظ اللوحة نظيفة. تُزال الملصقات وقلم السبورة عن الزجاج من جديد – ويدوم المطبوع شهورًا.",
-          ru: "Рамка размером с распечатку, с акриловым стеклом (небьющимся), бережёт таблицу. Наклейки и маркер для доски со стекла снимаются – одной распечатки хватает на месяцы.",
-        }),
-        link: <AcrylicLink />,
-      },
-      {
-        id: "acrylic",
-        picture: <AcrylicPrintPic />,
-        title: t({
-          en: "Or order it printed on acrylic",
-          de: "Oder gleich als Acrylglasbild bestellen",
-          zh: "或者直接订购亚克力版",
-          hi: "या सीधे ऐक्रिलिक प्रिंट मँगाएँ",
-          es: "O pídala directamente impresa en metacrilato",
-          ar: "أو اطلبوها مطبوعة على الأكريليك مباشرة",
-          ru: "Или сразу закажите печать на акриле",
-        }),
-        text: t({
-          en: "Most photo services print the same picture straight onto acrylic glass instead of paper: no frame needed, it wipes clean, and stickers and pen come off again. Choose the same size and “fit the whole picture”.",
-          de: "Die meisten Fotoservices drucken dasselbe Bild statt auf Papier direkt auf Acrylglas: Kein Rahmen nötig, es lässt sich abwischen, und Aufkleber und Stift gehen wieder ab. Dieselbe Größe und „ganzes Bild“ wählen.",
-          zh: "大多数冲印服务都能把同一张图直接印在亚克力板上，而不是纸上：不用相框，能擦干净，贴纸和笔迹也能去掉。选同样的尺寸和“完整图片”。",
-          hi: "ज़्यादातर फ़ोटो सेवाएँ वही तस्वीर कागज़ की जगह सीधे ऐक्रिलिक ग्लास पर छाप देती हैं: फ़्रेम की ज़रूरत नहीं, पोंछकर साफ़ होता है, और स्टिकर व पेन फिर से हट जाते हैं। वही साइज़ और „पूरी तस्वीर“ चुनें।",
-          es: "La mayoría de los servicios de fotos imprimen la misma imagen directamente sobre metacrilato en vez de papel: sin marco, se limpia con un paño y las pegatinas y el rotulador se quitan. Elija el mismo tamaño e «imagen completa».",
-          ar: "تطبع معظم خدمات الصور الصورة نفسها مباشرة على زجاج الأكريليك بدل الورق: لا حاجة لإطار، تُمسح بسهولة، وتُزال الملصقات والقلم من جديد. اختاروا المقاس نفسه و«الصورة كاملة».",
-          ru: "Большинство фотосервисов печатают ту же картинку прямо на акриле вместо бумаги: рамка не нужна, поверхность протирается, наклейки и маркер снимаются. Выберите тот же размер и «изображение целиком».",
-        }),
-      },
-    );
+    tips.push({
+      id: "acrylic",
+      picture: <AcrylicPrintPic />,
+      title: t({
+        en: "Printed on acrylic",
+        de: "Als Acrylglasbild",
+        zh: "印在亚克力上",
+        hi: "ऐक्रिलिक पर छपा",
+        es: "Impreso en metacrilato",
+        ar: "مطبوعة على الأكريليك",
+        ru: "Печать на акриле",
+      }),
+      text: t({
+        en: "Order the same picture on acrylic: no frame, wipes clean.",
+        de: "Dasselbe Bild auf Acryl bestellen: kein Rahmen, abwischbar.",
+        zh: "把同一张图订购成亚克力版：不用相框，可擦。",
+        hi: "वही तस्वीर ऐक्रिलिक पर मँगाएँ: फ़्रेम नहीं चाहिए, पोंछ सकते हैं।",
+        es: "Pida la misma imagen en metacrilato: sin marco y se limpia.",
+        ar: "اطلبوا الصورة نفسها على الأكريليك: بلا إطار وتُمسح.",
+        ru: "Закажите ту же картинку на акриле: без рамки, протирается.",
+      }),
+    });
   }
   if (arrow) {
     tips.push({
@@ -1342,86 +1387,41 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
       }),
       text: poster
         ? t({
-            en: "Cut an arrow out of paper and move it on with a strip of tape – or clip a clothes peg to the frame next to the card that is up.",
-            de: "Schneiden Sie einen Pfeil aus Papier aus und schieben Sie ihn mit einem Streifen Klebeband weiter – oder klemmen Sie eine Wäscheklammer an den Rahmen neben die Karte, die dran ist.",
-            zh: "用纸剪一个箭头，用一小条胶带往前移——或者在相框上、现在要做的卡片旁边夹一个晾衣夹。",
-            hi: "कागज़ से एक तीर काटें और टेप की पट्टी से उसे आगे खिसकाएँ – या जिस कार्ड की बारी है उसके पास फ़्रेम पर कपड़े की चिमटी लगाएँ।",
-            es: "Recorte una flecha de papel y muévala con una tira de cinta adhesiva, o ponga una pinza en el marco junto a la tarjeta que toca.",
-            ar: "قصّوا سهمًا من الورق وحرّكوه بشريط لاصق صغير – أو ثبّتوا ملقط غسيل على الإطار بجانب البطاقة التي حان دورها.",
-            ru: "Вырежьте стрелку из бумаги и передвигайте её полоской скотча – или прицепите прищепку к рамке рядом с карточкой, которая сейчас.",
+            en: "A paper arrow with tape, or a clothes peg at the edge.",
+            de: "Ein Papierpfeil mit Klebeband oder eine Wäscheklammer am Rand.",
+            zh: "用胶带贴一个纸箭头，或在边上夹个晾衣夹。",
+            hi: "टेप से कागज़ का तीर, या किनारे पर कपड़े की चिमटी।",
+            es: "Una flecha de papel con cinta o una pinza en el borde.",
+            ar: "سهم ورقي بشريط لاصق، أو ملقط غسيل على الحافة.",
+            ru: "Бумажная стрелка на скотче или прищепка на краю.",
           })
         : t({
-            en: "The arrow comes on the sheet: cut it out and move it on with a strip of tape, so your child sees what is up now and what comes next.",
-            de: "Der Pfeil kommt mit aufs Blatt: ausschneiden und mit einem Streifen Klebeband weiterschieben – so sieht Ihr Kind, was jetzt dran ist und was als Nächstes kommt.",
-            zh: "箭头也印在纸上：剪下来，用一小条胶带往前移，孩子就能看到现在做什么、接下来做什么。",
-            hi: "तीर भी शीट पर छपता है: उसे काटें और टेप की एक पट्टी से आगे खिसकाएँ – ताकि आपका बच्चा देखे कि अभी क्या है और आगे क्या आता है।",
-            es: "La flecha viene en la hoja: recórtela y muévala con una tira de cinta adhesiva, así su peque ve lo que toca ahora y lo que viene después.",
-            ar: "السهم مطبوع على الورقة: قصّوه وحرّكوه بشريط لاصق صغير، ليرى الطفل ما حان دوره الآن وما يأتي بعده.",
-            ru: "Стрелка напечатана на листе: вырежьте её и передвигайте полоской скотча – так ребёнок видит, что сейчас и что дальше.",
+            en: "Cut it out and move it on with tape.",
+            de: "Ausschneiden und mit Klebeband weiterschieben.",
+            zh: "剪下来，用胶带往前移。",
+            hi: "काटें और टेप से आगे खिसकाएँ।",
+            es: "Recórtela y muévala con cinta.",
+            ar: "قصّوه وحرّكوه بشريط لاصق.",
+            ru: "Вырежьте и передвигайте на скотче.",
           }),
     });
   }
-  tips.push({
-    id: "stickers",
-    picture: <TickPic pen={false} />,
-    title: t({
-      en: "Stickers or crosses",
-      de: "Aufkleber oder Kreuze",
-      zh: "贴纸或打叉",
-      hi: "स्टिकर या क्रॉस",
-      es: "Pegatinas o cruces",
-      ar: "ملصقات أو علامات",
-      ru: "Наклейки или крестики",
-    }),
-    text: poster
-      ? t({
-          en: "Stickers peel off photo paper and acrylic again, so the same chart starts afresh. On acrylic your child can also cross things off with a whiteboard marker that wipes away. No small magnets: children under three can swallow them.",
-          de: "Von Fotopapier und Acryl lassen sich Aufkleber wieder ablösen, und dieselbe Tafel fängt von vorn an. Auf Acryl kann Ihr Kind auch mit einem Whiteboard-Stift ankreuzen, der sich wieder abwischen lässt. Keine kleinen Magnete: Unter drei Jahren können sie verschluckt werden.",
-          zh: "贴纸可以从相纸和亚克力上揭下来，同一张表就能重新开始。在亚克力上，孩子也可以用能擦掉的白板笔打叉。不要用小磁铁：三岁以下的孩子可能会吞下去。",
-          hi: "फ़ोटो पेपर और ऐक्रिलिक से स्टिकर फिर उतर जाते हैं, और वही चार्ट फिर से शुरू होता है। ऐक्रिलिक पर आपका बच्चा व्हाइटबोर्ड मार्कर से क्रॉस भी लगा सकता है, जो पोंछकर मिट जाता है। छोटे चुंबक नहीं: तीन साल से छोटे बच्चे उन्हें निगल सकते हैं।",
-          es: "Las pegatinas se despegan del papel fotográfico y del metacrilato, y la misma tabla vuelve a empezar. Sobre metacrilato su peque también puede tachar con un rotulador de pizarra que se borra. Nada de imanes pequeños: los menores de tres años pueden tragárselos.",
-          ar: "تُنزع الملصقات عن ورق الصور والأكريليك من جديد، فتبدأ اللوحة نفسها من الأول. وعلى الأكريليك يمكن للطفل أيضًا أن يضع علامات بقلم سبورة يُمسح. لا مغناطيسات صغيرة: قد يبتلعها الأطفال دون الثالثة.",
-          ru: "С фотобумаги и акрила наклейки снова снимаются, и та же таблица начинается заново. На акриле ребёнок может и ставить крестики маркером для доски, который стирается. Никаких маленьких магнитов: дети до трёх лет могут их проглотить.",
-        })
-      : t({
-          en: "Stickers on the sheet – once it is full, simply print a new one. Laminated, it can be crossed off with a whiteboard marker and wiped clean. No small magnets: children under three can swallow them.",
-          de: "Aufkleber aufs Blatt – ist es voll, drucken Sie einfach ein neues. Laminiert lässt es sich mit einem Whiteboard-Stift ankreuzen und wieder abwischen. Keine kleinen Magnete: Unter drei Jahren können sie verschluckt werden.",
-          zh: "把贴纸贴在纸上——贴满了就再打印一张。过塑后可以用白板笔打叉，再擦干净。不要用小磁铁：三岁以下的孩子可能会吞下去。",
-          hi: "स्टिकर शीट पर लगाएँ – भर जाए तो बस नई छाप लें। लैमिनेट हो तो व्हाइटबोर्ड मार्कर से क्रॉस लगाकर फिर पोंछा जा सकता है। छोटे चुंबक नहीं: तीन साल से छोटे बच्चे उन्हें निगल सकते हैं।",
-          es: "Pegatinas en la hoja: cuando esté llena, imprima otra. Plastificada, se puede tachar con un rotulador de pizarra y volver a borrar. Nada de imanes pequeños: los menores de tres años pueden tragárselos.",
-          ar: "الملصقات على الورقة – وإذا امتلأت اطبعوا ورقة جديدة ببساطة. وإذا غُلّفت يمكن وضع علامات عليها بقلم سبورة ومسحها من جديد. لا مغناطيسات صغيرة: قد يبتلعها الأطفال دون الثالثة.",
-          ru: "Наклейки – прямо на лист, а когда он заполнится, просто напечатайте новый. Заламинированный лист можно отмечать маркером для доски и стирать. Никаких маленьких магнитов: дети до трёх лет могут их проглотить.",
-        }),
-    link: (
-      <>
-        <StickerLink />
-        <MarkerLink />
-      </>
-    ),
-  });
   if (cards) {
     tips.push({
       id: "velcro",
       picture: <VelcroPic />,
-      title: t({
-        en: "Velcro for the cards",
-        de: "Klett für die Karten",
-        zh: "给卡片贴魔术贴",
-        hi: "कार्ड के लिए वेल्क्रो",
-        es: "Velcro para las tarjetas",
-        ar: "فيلكرو للبطاقات",
-        ru: "Липучки для карточек",
-      }),
+      title: t({ en: "Velcro dots", de: "Klettpunkte", zh: "魔术贴圆点", hi: "वेल्क्रो डॉट", es: "Puntos de velcro", ar: "نقاط فيلكرو", ru: "Липучки" }),
       text: t({
-        en: "One Velcro dot on the back of each card and its partner on the chart: the cards swap in a moment and stay put. Laminate paper cards first, or they bend.",
-        de: "Ein Klettpunkt hinten auf jede Karte und sein Gegenstück auf die Tafel: So tauschen sich die Karten im Nu und halten. Papierkarten vorher laminieren, sonst knicken sie.",
-        zh: "每张卡片背面贴一个魔术贴圆点，表上贴对应的另一半：卡片一下就能换，还贴得牢。纸卡片要先过塑，不然会折。",
-        hi: "हर कार्ड के पीछे एक वेल्क्रो डॉट और चार्ट पर उसका जोड़ीदार: कार्ड पल भर में बदल जाते हैं और टिके रहते हैं। कागज़ के कार्ड पहले लैमिनेट करें, वरना मुड़ जाते हैं।",
-        es: "Un punto de velcro detrás de cada tarjeta y su pareja en la tabla: las tarjetas se cambian en un momento y no se caen. Plastifique antes las tarjetas de papel o se doblan.",
-        ar: "نقطة فيلكرو خلف كل بطاقة ونظيرتها على اللوحة: تُبدّل البطاقات في لحظة وتبقى ثابتة. غلّفوا بطاقات الورق أولًا وإلا انثنت.",
-        ru: "Липучка на обороте каждой карточки и ответная часть на таблице: карточки меняются в одно мгновение и держатся. Бумажные карточки сначала заламинируйте, иначе они мнутся.",
+        en: "One on each card’s back, its partner on the chart. Laminate paper cards first.",
+        de: "Einer hinten auf jede Karte, das Gegenstück auf die Tafel. Papierkarten vorher laminieren.",
+        zh: "每张卡片背面一个，另一半贴在表上。纸卡片先过塑。",
+        hi: "हर कार्ड के पीछे एक, उसका जोड़ीदार चार्ट पर। कागज़ के कार्ड पहले लैमिनेट करें।",
+        es: "Uno detrás de cada tarjeta y su pareja en la tabla. Plastifique antes las de papel.",
+        ar: "واحدة خلف كل بطاقة ونظيرتها على اللوحة. غلّفوا بطاقات الورق أولًا.",
+        ru: "Одна на обороте карточки, ответная – на таблице. Бумажные карточки сначала заламинируйте.",
       }),
       link: <VelcroLink />,
+      buy: true,
     });
   }
   return (
@@ -1446,8 +1446,14 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
             <strong>{tip.title}</strong>
             <span>
               {tip.text}
-              {tip.link}
+              {!tip.buy && tip.link}
             </span>
+            {tip.buy && (
+              <span className="rw-print-tip-buy">
+                <span className="rw-print-tip-buy-tag">🛒 {t(SECOND_PURCHASE)}</span>
+                {tip.link}
+              </span>
+            )}
           </li>
         ))}
       </ul>

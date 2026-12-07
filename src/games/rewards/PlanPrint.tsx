@@ -10,7 +10,7 @@ import { MIN_CARD_MM, type PhotoFormat } from "./photo";
 import { PhotoPrint } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
-import { type PosterCompanion, PosterPrint } from "./PosterPrint";
+import { type PosterCompanion, PosterGuide, PosterPrint, usePosterUnit } from "./PosterPrint";
 import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
 import { FinishStep, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { RitualPages } from "./RitualCard";
@@ -166,7 +166,7 @@ const PLAN_CARDS_ON: EnglishFirst = {
  * Printing a plan, as the steps after „Drucken oder am Bildschirm?“, the same as a board's (`PrintPanel`): „way“ – every
  * card fixed on the sheet, or cards to swap; „medium“ – where the sheet and the cards are printed; „finish“ – on a
  * Jetzt – Dann what shows the card that is up or done; „print“ – only what was chosen, with the print as it comes, and
- * under it ideas for finishing and using the chart (`PrintTips`). A Countdown has no cards and skips „way“.
+ * over it the poster's guide and ideas for finishing and using the chart (`PosterGuide`, `PrintTips`). A Countdown has no cards and skips „way“.
  */
 export function PlanPrint({
   plan: shown,
@@ -210,7 +210,8 @@ export function PlanPrint({
   const fields = planFields(plan, options);
   const pages = <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} />;
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
-  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) });
+  const unit = usePosterUnit();
+  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
   if (step === "way")
@@ -259,7 +260,6 @@ export function PlanPrint({
   const poster = (
     <PosterPrint
       formats={formats}
-      orientation={orientation}
       theme={theme}
       name={t({
         en: "day-plan-poster",
@@ -281,6 +281,9 @@ export function PlanPrint({
   const a4 = medium === "a4" || onPaper || rituals;
   return (
     <section className="settings rw-print-panel">
+      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
+      {medium === "poster" && <PosterGuide />}
+      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
       {medium === "poster" && poster}
       {cards && cardsOn === "photo" && (
         <PhotoPrint
@@ -357,7 +360,6 @@ export function PlanPrint({
         </SettingsGroup>
       )}
       {a4 && <Preview orientation={orientation}>{pages}</Preview>}
-      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
       {createPortal(<div className="rw-print-root">{pages}</div>, document.body)}
     </section>
   );

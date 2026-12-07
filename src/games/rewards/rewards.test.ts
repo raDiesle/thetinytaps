@@ -99,6 +99,7 @@ import { PAGE_WORLDS } from "./pageParts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { makeSteps, nextStepIn, PrintTips, STEP_WORDS, type StepNext, StepRow, type WizardStep } from "./PrintSteps";
+import { PosterGuide } from "./PosterPrint";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -819,7 +820,6 @@ test("shop links go to the visitor's country's store, and no text names a photo 
   expect(amazonStore(["hi-IN"], "hi")).toBe("amazon.in");
   expect(amazonStore(["ru-RU"], "ru")).toBeUndefined();
   expect(amazonStore(["zh-CN"], "zh")).toBeUndefined();
-  expect(amazonSearch("amazon.es", QUERIES.acrylic)).toBe("https://www.amazon.es/s?k=marco+metacrilato");
   expect(amazonSearch("amazon.co.uk", QUERIES.marker)).toBe("https://www.amazon.co.uk/s?k=whiteboard+markers");
   for (const file of ["PrintPanel.tsx", "PhotoPrint.tsx", "PlanPrint.tsx", "PosterPrint.tsx", "PrintSteps.tsx"]) {
     const text = readFileSync(`${import.meta.dir}/${file}`, "utf8");
@@ -1701,23 +1701,81 @@ describe("the print step's ideas", () => {
   const tips = (props: { poster: boolean; cards: boolean; arrow: boolean }) =>
     [...renderToStaticMarkup(createElement(PrintTips, props)).matchAll(/data-tip="([a-z]+)"/g)].map((m) => m[1]);
 
-  test("acrylic is an idea for the photo poster only, never a choice", () => {
-    expect(tips({ poster: true, cards: false, arrow: false })).toEqual(["frame", "acrylic", "stickers"]);
-    expect(tips({ poster: false, cards: false, arrow: false })).toEqual(["stickers"]);
-    for (const file of ["PrintSteps.tsx", "PrintPanel.tsx", "PlanPrint.tsx", "settings.ts"]) {
+  // User request, 7 December 2026: „als erstes ‚Aufkleber‘ separat von ‚Kreuze‘. entferne Idee einen ‚Acrylrahmen‘
+  // separat zu kaufen … bei Aufkleber oder Klettpunkte muss man einen zweiten Kaufschritt mit einbauen“.
+  test("stickers first and apart from crosses; acrylic printed for the photo poster only, no frame to buy", () => {
+    expect(tips({ poster: true, cards: false, arrow: false })).toEqual(["stickers", "crosses", "acrylic"]);
+    expect(tips({ poster: false, cards: false, arrow: false })).toEqual(["stickers", "crosses"]);
+    for (const file of ["PrintSteps.tsx", "PrintPanel.tsx", "PlanPrint.tsx", "settings.ts", "shopLinks.tsx"]) {
       const code = readFileSync(`src/games/rewards/${file}`, "utf8");
       expect(code).not.toContain("acrylic?: boolean");
       expect(code).not.toContain("onAcrylic");
       expect(code).not.toContain('de: "Im Acrylrahmen"');
+      expect(code).not.toContain("AcrylicLink");
     }
   });
 
+  test("stickers and Velcro dots are a second purchase of their own", () => {
+    const html = renderToStaticMarkup(createElement(PrintTips, { poster: false, cards: true, arrow: false }));
+    const tile = (id: string) => html.slice(html.indexOf(`data-tip="${id}"`), html.indexOf("</li>", html.indexOf(`data-tip="${id}"`)));
+    for (const id of ["stickers", "velcro"]) expect(tile(id)).toContain("rw-print-tip-buy");
+    expect(tile("crosses")).not.toContain("rw-print-tip-buy");
+  });
+
   test("Velcro where cards are swapped, the arrow where a plan shows what is up, each with a drawing", () => {
-    expect(tips({ poster: false, cards: true, arrow: true })).toEqual(["arrow", "stickers", "velcro"]);
+    expect(tips({ poster: false, cards: true, arrow: true })).toEqual(["stickers", "crosses", "arrow", "velcro"]);
     const html = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: true, arrow: true }));
     expect(html.match(/<li /g)).toHaveLength(5);
     expect(html.match(/class="rw-print-tip-picture" aria-hidden="true"><svg/g)).toHaveLength(5);
-    // Both print panels end with them.
-    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(readFileSync(`src/games/rewards/${panel}`, "utf8")).toContain("<PrintTips ");
+  });
+
+  // User request, 7 December 2026: „Anleitung … soll ganz oben sein … genauso die Ideen“ – before the poster, the
+  // photo prints and the A4 page, in both panels.
+  test("the guide and the ideas stand at the top of the print step", () => {
+    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) {
+      const code = readFileSync(`src/games/rewards/${panel}`, "utf8");
+      const tips = code.indexOf("<PrintTips ");
+      expect(tips).toBeGreaterThan(0);
+      expect(code.indexOf("<PosterGuide")).toBeGreaterThan(0);
+      expect(code.indexOf("<PosterGuide")).toBeLessThan(tips);
+      for (const later of ["&& poster}", "<PhotoPrint", "<Preview"]) {
+        const at = code.indexOf(later, code.indexOf('className="settings rw-print-panel"'));
+        if (at > 0) expect(at).toBeGreaterThan(tips);
+      }
+    }
+  });
+
+  // Same day: „verkürze auch Text … so kurz wie möglich“ – a title and a few words per step or tile.
+  test("the guide's steps and the ideas' tiles say only the essentials", () => {
+    const words = (html: string, open: string) =>
+      [...html.matchAll(new RegExp(`${open}([^<]*)<`, "g"))].map((m) => m[1].trim().split(/\s+/).filter(Boolean).length);
+    const guide = renderToStaticMarkup(createElement(PosterGuide));
+    expect(guide.match(/<li>/g)).toHaveLength(4);
+    for (const n of words(guide, "</strong><span>")) expect(n).toBeLessThanOrEqual(8);
+    const ideas = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: true, arrow: true }));
+    expect(words(ideas, "</strong><span>")).toHaveLength(5);
+    for (const n of words(ideas, "</strong><span>")) expect(n).toBeLessThanOrEqual(16);
+  });
+});
+
+// User request, 7 December 2026: own sizes, „Quer“ first and default, no „Rand“ and no trim line, the preview big with
+// „Speichern“ and „Teilen“ on it, and the door beside the size choices showing the poster big.
+describe("the photo poster's panel", () => {
+  const code = readFileSync("src/games/rewards/PosterPrint.tsx", "utf8");
+  test("the sheet fills the poster: no margin to choose and no trim line", () => {
+    for (const gone of ["rw-poster-safe", "POSTER_SAFE_MM", "posterBackdrop", "rw-poster-fancy", 'de: "Rand"']) expect(code).not.toContain(gone);
+    expect(code).toContain("padding: 0");
+  });
+  test("lying is the default and the first answer, and an own size can be typed", () => {
+    expect(code).toContain('options.turn ?? "landscape"');
+    expect(code.indexOf('value: "landscape"')).toBeLessThan(code.indexOf('value: "portrait"'));
+    expect(code).toContain("value: CUSTOM_POSTER");
+  });
+  test("the door sits with the size choices and opens the poster big; the buttons hang on the preview", () => {
+    const size = code.slice(code.indexOf('className="rw-poster-size"'), code.indexOf("rw-poster-warning"));
+    expect(size).toContain("<DoorScale");
+    expect(size).toContain("onOpen=");
+    const figure = code.slice(code.indexOf('className="rw-poster-figure"'), code.indexOf("</figure>"));
+    expect(figure).toContain("rw-poster-buttons");
   });
 });

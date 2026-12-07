@@ -24,6 +24,8 @@ export function DoorScale({
   paper = "#fff",
   ink = "#8a7a66",
   children,
+  onOpen,
+  openLabel,
 }: {
   width: number;
   height: number;
@@ -35,47 +37,60 @@ export function DoorScale({
   ink?: string;
   /** Something drawn on the print instead (a few cards), in its own box of `width` × `height`. */
   children?: ReactNode;
+  /** A tap on the door shows the print big (the poster's panel, user request, 7 December 2026). */
+  onOpen?: () => void;
+  /** What that tap does, under the mouse and read out. */
+  openLabel?: string;
 }) {
   const t = useT();
   const gap = 30;
   const x = 10 + DOOR.width + gap;
   const room = Math.max(200, x + width + 20);
   const y = FLOOR - LOWER_EDGE - height;
+  const drawing = (
+    <svg
+      viewBox={`0 0 ${room} ${FLOOR + 8}`}
+      role="img"
+      aria-label={t({
+        en: "True to size beside a door",
+        de: "In echter Größe neben einer Tür",
+        zh: "在门旁边按真实大小显示",
+        hi: "दरवाज़े के पास असली साइज़ में",
+        es: "A tamaño real junto a una puerta",
+        ar: "بحجمه الحقيقي بجانب باب",
+        ru: "В настоящем размере рядом с дверью",
+      })}
+    >
+      <rect width={room} height={FLOOR} fill="#f6efe3" />
+      <rect y={FLOOR} width={room} height="8" fill="#d9b98c" />
+      {/* The door, 80 × 200 cm, with its frame and handle. */}
+      <rect x="10" y={FLOOR - DOOR.height} width={DOOR.width} height={DOOR.height} fill="#fff" stroke="#c9b9a0" strokeWidth="2" />
+      <rect x="18" y={FLOOR - DOOR.height + 10} width={DOOR.width - 16} height={80} fill="none" stroke="#e4d8c4" strokeWidth="1.5" />
+      <rect x="18" y={FLOOR - DOOR.height + 104} width={DOOR.width - 16} height={86} fill="none" stroke="#e4d8c4" strokeWidth="1.5" />
+      <circle cx={10 + DOOR.width - 10} cy={FLOOR - 100} r="3" fill="#b0a08a" />
+      {/* The print, true to size, with a little shadow. */}
+      <rect x={x + 1} y={y + 1.5} width={width} height={height} fill="#00000022" />
+      {picture ? (
+        <image href={picture} x={x} y={y} width={width} height={height} preserveAspectRatio="none" />
+      ) : (
+        <rect x={x} y={y} width={width} height={height} fill={paper} stroke={ink} strokeWidth="0.8" />
+      )}
+      {children && (
+        <svg x={x} y={y} width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+          {children}
+        </svg>
+      )}
+    </svg>
+  );
   return (
     <figure className="rw-door-scale">
-      <svg
-        viewBox={`0 0 ${room} ${FLOOR + 8}`}
-        role="img"
-        aria-label={t({
-          en: "True to size beside a door",
-          de: "In echter Größe neben einer Tür",
-          zh: "在门旁边按真实大小显示",
-          hi: "दरवाज़े के पास असली साइज़ में",
-          es: "A tamaño real junto a una puerta",
-          ar: "بحجمه الحقيقي بجانب باب",
-          ru: "В настоящем размере рядом с дверью",
-        })}
-      >
-        <rect width={room} height={FLOOR} fill="#f6efe3" />
-        <rect y={FLOOR} width={room} height="8" fill="#d9b98c" />
-        {/* The door, 80 × 200 cm, with its frame and handle. */}
-        <rect x="10" y={FLOOR - DOOR.height} width={DOOR.width} height={DOOR.height} fill="#fff" stroke="#c9b9a0" strokeWidth="2" />
-        <rect x="18" y={FLOOR - DOOR.height + 10} width={DOOR.width - 16} height={80} fill="none" stroke="#e4d8c4" strokeWidth="1.5" />
-        <rect x="18" y={FLOOR - DOOR.height + 104} width={DOOR.width - 16} height={86} fill="none" stroke="#e4d8c4" strokeWidth="1.5" />
-        <circle cx={10 + DOOR.width - 10} cy={FLOOR - 100} r="3" fill="#b0a08a" />
-        {/* The print, true to size, with a little shadow. */}
-        <rect x={x + 1} y={y + 1.5} width={width} height={height} fill="#00000022" />
-        {picture ? (
-          <image href={picture} x={x} y={y} width={width} height={height} preserveAspectRatio="none" />
-        ) : (
-          <rect x={x} y={y} width={width} height={height} fill={paper} stroke={ink} strokeWidth="0.8" />
-        )}
-        {children && (
-          <svg x={x} y={y} width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-            {children}
-          </svg>
-        )}
-      </svg>
+      {onOpen ? (
+        <button type="button" className="rw-door-open" onClick={onOpen} title={openLabel} aria-label={openLabel}>
+          {drawing}
+        </button>
+      ) : (
+        drawing
+      )}
       <figcaption>{label}</figcaption>
     </figure>
   );

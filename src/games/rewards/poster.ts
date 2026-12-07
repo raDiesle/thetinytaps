@@ -1,46 +1,108 @@
 // The whole chart as one photo poster („Fotoposter“, T-32): a JPG in the exact shape of a poster size every drugstore
 // and photo service prints on photo paper, so the chart hangs firm and wipeable like a bought one. The formats offered
-// depend on the chart (T-35: a panorama for a day in one row, T-36: a square for a Countdown and a collecting way).
+// depend on the chart (T-35: a panorama for a day in one row, T-36: a square for a Countdown and a collecting way) and
+// on the country (centimetres or inches), and the grown-up may type an own size. The sheet fills the poster to its
+// edges: no margin, no trim line (user request, 7 December 2026: „kein klassisches Druckprojekt“).
 // Pure layout and arithmetic here; the drawing is in PosterPrint.tsx.
 
 /** The shape a poster has: the usual 2 : 3 and 3 : 4, a long panorama, or a square. */
 export type PosterShape = "standard" | "panorama" | "square";
 
+/** How a country's photo services measure posters: centimetres, or inches in the United States and Canada. */
+export type PosterUnit = "cm" | "in";
+
+/** What a size is good for, said under the size choice (`FORMAT_USE` in PosterPrint.tsx). */
+export type PosterUse = "small" | "standard" | "large" | "row" | "rows" | "square" | "custom";
+
 /** A poster size to order, its short and long side in millimetres. */
 export interface PosterFormat {
-  id: "20x30" | "30x40" | "40x60" | "30x90" | "40x120" | "30x30";
-  /** How shops name it in centimetres („30 × 40“). */
-  cm: string;
-  /** The same size in inches, as shops in English-speaking countries name it (same shape). */
-  inches: string;
+  /** „30x40“, „11x14in“, or „custom“ for the grown-up's own size. */
+  id: string;
+  /** How shops write it, without the unit („30 × 40“, „11 × 14“). */
+  name: string;
+  unit: PosterUnit;
   short: number;
   long: number;
   /** Dots per inch of the saved JPG: above what photo services ask for, below what old phones' canvases can hold. */
   dpi: number;
   shape: PosterShape;
+  use: PosterUse;
+  /** The size a new chart starts with in its country's set. */
+  first?: true;
+  /** The big size with room for a second chart (T-39). */
+  companion?: true;
 }
 
+const IN = 25.4;
+
 /**
- * Every poster size offered, smallest first in each shape. 50 × 75 cm (13 MP) is left out: too big for a child's room
- * and for an old phone's canvas. The pixels stay above what photo services recommend at least (2, 3 and 4 MP).
+ * Every poster size offered in centimetres, smallest first in each shape. 50 × 75 cm (13 MP) is left out: too big for a
+ * child's room and for an old phone's canvas. The pixels stay above what photo services recommend at least (2, 3 and 4 MP).
  */
 export const POSTER_FORMATS: PosterFormat[] = [
-  { id: "20x30", cm: "20 × 30", inches: "8 × 12″", short: 200, long: 300, dpi: 200, shape: "standard" },
-  { id: "30x40", cm: "30 × 40", inches: "12 × 16″", short: 300, long: 400, dpi: 180, shape: "standard" },
-  { id: "40x60", cm: "40 × 60", inches: "16 × 24″", short: 400, long: 600, dpi: 150, shape: "standard" },
-  { id: "30x90", cm: "30 × 90", inches: "12 × 36″", short: 300, long: 900, dpi: 150, shape: "panorama" },
-  { id: "40x120", cm: "40 × 120", inches: "16 × 48″", short: 400, long: 1200, dpi: 120, shape: "panorama" },
-  { id: "30x30", cm: "30 × 30", inches: "12 × 12″", short: 300, long: 300, dpi: 180, shape: "square" },
+  { id: "20x30", name: "20 × 30", unit: "cm", short: 200, long: 300, dpi: 200, shape: "standard", use: "small" },
+  { id: "30x40", name: "30 × 40", unit: "cm", short: 300, long: 400, dpi: 180, shape: "standard", use: "standard", first: true },
+  { id: "40x60", name: "40 × 60", unit: "cm", short: 400, long: 600, dpi: 150, shape: "standard", use: "large", companion: true },
+  { id: "30x90", name: "30 × 90", unit: "cm", short: 300, long: 900, dpi: 150, shape: "panorama", use: "row" },
+  { id: "40x120", name: "40 × 120", unit: "cm", short: 400, long: 1200, dpi: 120, shape: "panorama", use: "rows" },
+  { id: "30x30", name: "30 × 30", unit: "cm", short: 300, long: 300, dpi: 180, shape: "square", use: "square" },
 ];
 
-/** The size most charts are ordered in: a week on 30 × 40. */
-export const DEFAULT_POSTER: PosterFormat["id"] = "30x40";
+/**
+ * The same choice where photo services sell posters in inches (user request, 7 December 2026: „ggf. weichen die
+ * formate bzw größenangaben je land ab“): the sizes they actually list, which keep their own shapes (8 × 10 is 4 : 5).
+ */
+export const INCH_FORMATS: PosterFormat[] = [
+  { id: "8x10in", name: "8 × 10", unit: "in", short: 8 * IN, long: 10 * IN, dpi: 200, shape: "standard", use: "small" },
+  { id: "11x14in", name: "11 × 14", unit: "in", short: 11 * IN, long: 14 * IN, dpi: 180, shape: "standard", use: "standard", first: true },
+  { id: "18x24in", name: "18 × 24", unit: "in", short: 18 * IN, long: 24 * IN, dpi: 150, shape: "standard", use: "large", companion: true },
+  { id: "12x36in", name: "12 × 36", unit: "in", short: 12 * IN, long: 36 * IN, dpi: 150, shape: "panorama", use: "row" },
+  { id: "20x60in", name: "20 × 60", unit: "in", short: 20 * IN, long: 60 * IN, dpi: 110, shape: "panorama", use: "rows" },
+  { id: "12x12in", name: "12 × 12", unit: "in", short: 12 * IN, long: 12 * IN, dpi: 180, shape: "square", use: "square" },
+];
 
-/** Photo services trim a few millimetres when they expose the paper: nothing that matters lies closer to the edge. */
-export const POSTER_SAFE_MM = 5;
+/** Countries whose photo services sell posters in inches. */
+const INCH_REGIONS = new Set(["US", "CA"]);
+
+/**
+ * How the visitor's photo services measure: the first browser language naming a country decides („en-US“ inches,
+ * „en-GB“ or „de-DE“ centimetres); with none, English is read as American, every other language in centimetres.
+ */
+export function posterUnit(browserLanguages: readonly string[], appLanguage: string): PosterUnit {
+  for (const tag of browserLanguages) {
+    const region = tag.split(/[-_]/)[1]?.toUpperCase();
+    if (region) return INCH_REGIONS.has(region) ? "in" : "cm";
+  }
+  return appLanguage === "en" ? "in" : "cm";
+}
+
+/** The id of the grown-up's own size. */
+export const CUSTOM_POSTER = "custom";
+
+/** An own size stays between a postcard and a big wall poster (in millimetres, either side). */
+export const CUSTOM_MM = { min: 100, max: 1500 };
 
 /** The most pixels a canvas may hold on an old phone (iOS Safari's limit is 16.7 MP); every format stays under it. */
 export const MAX_CANVAS_PIXELS = 16_000_000;
+
+/** The grown-up's own poster size: a standard poster that can be turned, a square where both sides are equal. */
+export function customFormat(sides: { short: number; long: number }, unit: PosterUnit): PosterFormat {
+  const clamp = (mm: number) => Math.min(CUSTOM_MM.max, Math.max(CUSTOM_MM.min, Number.isFinite(mm) ? mm : 300));
+  const [short, long] = [clamp(sides.short), clamp(sides.long)].sort((a, b) => a - b);
+  // As sharp as the canvas allows, never more than a small poster gets.
+  const dpi = Math.min(200, Math.floor(Math.sqrt((MAX_CANVAS_PIXELS * 0.95) / ((short / IN) * (long / IN)))));
+  const shown = (mm: number) => String(Math.round((mm / (unit === "in" ? IN : 10)) * 10) / 10);
+  return {
+    id: CUSTOM_POSTER,
+    name: `${shown(short)} × ${shown(long)}`,
+    unit,
+    short,
+    long,
+    dpi,
+    shape: short === long ? "square" : "standard",
+    use: "custom",
+  };
+}
 
 /** What a chart is, as far as the poster sizes are concerned. */
 export interface PosterChart {
@@ -58,24 +120,26 @@ export interface PosterChart {
 export const PANORAMA_CARDS = { min: 5, max: 10 };
 
 /**
- * The sizes offered for a chart: the usual three always; a panorama for a day plan in one row of five to ten cards
- * (30 × 90), or morning and evening as two rows (40 × 120); a square for a Countdown and a collecting board, whose
- * way has no rows and columns (T-36).
+ * The sizes offered for a chart in the country's unit: the usual three always; a panorama for a day plan in one row of
+ * five to ten cards, or morning and evening as two rows; a square for a Countdown and a collecting board, whose way has
+ * no rows and columns (T-36).
  */
-export function posterFormatsFor(chart: PosterChart): PosterFormat[] {
+export function posterFormatsFor(chart: PosterChart, unit: PosterUnit = "cm"): PosterFormat[] {
   const day = chart.kind === "plan" && chart.view === "day" && chart.cards >= (chart.parts === 1 ? PANORAMA_CARDS.min : 3) && chart.cards <= PANORAMA_CARDS.max;
   const square = (chart.kind === "plan" && chart.view === "countdown") || (chart.kind === "board" && chart.view === "collect");
-  return POSTER_FORMATS.filter(
+  return (unit === "in" ? INCH_FORMATS : POSTER_FORMATS).filter(
     (f) =>
       f.shape === "standard" ||
-      (f.shape === "panorama" && day && (f.id === "30x90" ? chart.parts === 1 : chart.parts === 2)) ||
+      (f.shape === "panorama" && day && (f.use === "row" ? chart.parts === 1 : chart.parts === 2)) ||
       (f.shape === "square" && square),
   );
 }
 
-/** A format by id among those offered; an unknown or missing one is 30 × 40 (or the first offered). */
-export function posterFormat(formats: PosterFormat[], id: string | undefined): PosterFormat {
-  return formats.find((f) => f.id === id) ?? formats.find((f) => f.id === DEFAULT_POSTER) ?? formats[0];
+/** A format by id among those offered, or the own size; an unknown or missing one is the set's first (30 × 40, 11 × 14). */
+export function posterFormat(formats: PosterFormat[], options: PosterOptions): PosterFormat {
+  const unit = formats[0]?.unit ?? "cm";
+  if (options.poster === CUSTOM_POSTER) return customFormat(options.custom ?? { short: 300, long: 400 }, unit);
+  return formats.find((f) => f.id === options.poster) ?? formats.find((f) => f.first) ?? formats[0];
 }
 
 /** Width and height of a poster in millimetres: a panorama always lies, a square has no side, the others follow the chart. */
@@ -144,37 +208,16 @@ export function largestSharp(
 
 /** What the grown-up chose for the poster, saved with the print options. */
 export interface PosterOptions {
-  /** The poster size (`POSTER_FORMATS`); missing: 30 × 40. */
-  poster?: PosterFormat["id"];
-  /** Another chart printed under or over this one on 40 × 60 (T-39), by its id; missing: this chart alone. */
+  /** The poster size by id, or `CUSTOM_POSTER`; missing: the set's first. */
+  poster?: string;
+  /** The own size's sides in millimetres (`CUSTOM_POSTER`). */
+  custom?: { short: number; long: number };
+  /** Another chart printed under or over this one on the big size (T-39), by its id; missing: this chart alone. */
   companion?: string;
   /**
    * Whether a standard poster stands or lies (user request, 1 December 2026: „Hoch“ or „Quer“ chosen on the poster
-   * itself); missing: as the A4 page. Two charts on one poster always stand, a panorama always lies, a square is both.
+   * itself); missing: lying (user request, 7 December 2026: „Quer“ first and the default). Two charts on one poster
+   * always stand, a panorama always lies, a square is both.
    */
   turn?: "landscape" | "portrait";
-  /**
-   * The poster's margin round the sheet („Rand“): white, or a painted ground (T-33, T-48); missing: the picture book's
-   * where made, else the soft one. The motifs round the sheet itself are its „Hintergrund“ in „Stil“ (user request,
-   * 3 December 2026: the poster's „Schmuck“ was the same and moved there).
-   */
-  ground?: PosterGround;
-}
-
-/** A poster's margin: plain white, soft watercolour colour (T-33), or a little picture-book world round the edges (1 December 2026). */
-export type PosterGround = "white" | "soft" | "scene";
-
-/**
- * The name of the picture behind a poster (`bilder/poster-<theme>[-bild][-quer].webp`): the ground chosen, the scene
- * only where it is made, and the lying picture for a lying poster where it is made, else the standing one cut to it.
- * `has` tells whether a picture is there.
- */
-export function posterBackdrop(theme: string, ground: PosterGround | undefined, landscape: boolean, has: (name: string) => boolean): string | undefined {
-  if (ground === "white") return undefined;
-  const grounds = ground === "soft" ? [`poster-${theme}`] : [`poster-${theme}-bild`, `poster-${theme}`];
-  for (const name of grounds) {
-    const found = (landscape ? [`${name}-quer`, name] : [name]).find(has);
-    if (found) return found;
-  }
-  return undefined;
 }

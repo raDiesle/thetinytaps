@@ -466,7 +466,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Gebaut (1. Dezember 2026): `posterBackdrop` wählt `poster-<thema>[-bild][-quer]`; die Wahl zeigt sich, sobald die Bilder da sind. Die zehn Bilder (Bilderbuch und sanft quer) warten in der Bilder-Warteschlange (`POSTER_SCENE_QUEUE`) auf die nächste Cloud-Sitzung.",
+        "Gebaut (1. Dezember 2026): `posterBackdrop` wählt `poster-<thema>[-bild][-quer]`; die Wahl zeigt sich, sobald die Bilder da sind. Am 7. Dezember 2026 wieder herausgenommen (Wunsch des Nutzers): das Poster hat keinen Rand mehr, die Tafel füllt es bis an die Kanten; ihre Motive am Rand sind die gemalten Hintergründe unter „Stil“.",
     },
     {
       id: "T-49",
