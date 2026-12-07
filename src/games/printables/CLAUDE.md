@@ -1,12 +1,12 @@
 # Zum Ausdrucken („Things to Print“)
 
-Route `/zum-ausdrucken/:level?`, a line in the book „Gefühle“ (after „Mutmach-Sätze“), ideas P-02, P-04, P-05 and
-P-11 to P-17 (area P, `src/content/ideas/p-encouraging-words.ts`), built 7 December 2026 from the study
+Route `/zum-ausdrucken/:level?`, a line in the book „Gefühle“ (after „Mutmach-Sätze“), ideas P-02, P-04, P-05,
+P-11 to P-17 and P-20 (area P, `src/content/ideas/p-encouraging-words.ts`), built 7 December 2026 from the study
 `mutmach-saetze` and the area's ideas. The user chose one page with a card per sheet (not a page per sheet) and the
 sheets before the songs (P-07 to P-10, P-18, P-19 stay open; songs only when the user orders them from Suno).
 
 **`unfinished: "labelled"`** in `games.ts`: it stands in the book with „in Bearbeitung“ and opens only where
-`canTestUnfinished` holds, while its 35 new pictures wait in the picture queue (`ausdrucken-<id>`, four to a Lite
+`canTestUnfinished` holds, while its 37 new pictures wait in the picture queue (`ausdrucken-<id>`, four to a Lite
 sheet, `pictures.ts`) and the user checks names and sentences in the trade mark registers (P-06). In the built site a
 sheet whose pictures are not all made is left out (`sheetComplete`); the dev server shows every sheet with
 placeholders naming the file.
@@ -22,7 +22,7 @@ A start screen of cards, one per sheet (`sheets.ts`, `SHEETS`), grouped by sort 
 | `warum`           | P-05 | one page for parents: why these sentences, what we read                                                |
 | `gefuehle-poster` | P-11 | the eight feelings with how one notices them; the feelings wheel with its pointer                      |
 | `ausmalen`        | P-17 | five faces to colour (fox and bear child, `MascotHead`), the bear child whole: „Where do you feel it?“ |
-| `ruhe-karten`     | P-12 | 8 ways to calm down as cards; the cosy corner's sign                                                   |
+| `ruhe-karten`     | P-12 | 10 ways to calm down as cards (P-20: counting, the glitter jar); the cosy corner's sign                |
 | `troesten`        | P-14 | 6 ways to comfort a friend as cards                                                                    |
 | `wieder-gut`      | P-13 | the four steps of making up, numbered to hang up, and as cards                                         |
 | `warten`          | P-15 | the „I'm next!“ card (hourglass) and „first you, then me“ in three steps                               |
