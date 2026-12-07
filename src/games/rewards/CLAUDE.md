@@ -703,8 +703,8 @@ it, never again in the guide.
   default (the arrow, the photo poster inside „Drucken“). A new question
   marks one too, its default first where nothing else decides it (`rewards.test.ts` fails on a row without). The mark is
   a red prize ribbon with a golden star and notched ends, stuck on askew over the card's top edge, white on the red of the
-  book's titles (`.rw-option-badge`; user request, 7 December 2026: the small green pill was hardly seen) – never a plain
-  pill again, and still: no shine, no motion. Every such card has a
+  book's titles (`.rw-option-badge`; user requests, 7 December 2026: the small green pill was hardly seen, then „noch
+  sichtbarer, größer“: set bigger than the card's name, never smaller) – never a plain pill again, and still: no shine, no motion. Every such card has a
   big round radio, filled yellow with an ink dot when picked, and the picked card a thick edge on warm paper (user
   request, 6 December 2026: „was aktiv ausgewählt wurde soll deutlicher sein … ein großer Radio-Button, kindgerecht“). The print itself shows
   only in the last step.

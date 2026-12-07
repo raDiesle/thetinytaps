@@ -480,8 +480,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 14px;
-  /* Room for the „Empfohlen“ ribbon, which lies above its card's name, over the edge. */
-  padding-top: 10px;
+  /* Room for the big „Empfohlen“ ribbon, which lies above its card's name, over the edge. */
+  padding-top: 26px;
 }
 
 .rw-option {
@@ -713,26 +713,8 @@
 }
 
 .rw-wiz-question .rw-option-badge {
-  top: -19px;
-}
-
-.rw-wiz-question .rw-option-badge::before,
-.rw-wiz-question .rw-option-badge::after {
-  top: 5px;
-  bottom: -5px;
-  width: 14px;
-}
-
-.rw-wiz-question .rw-option-badge::before {
-  left: -8px;
-}
-
-.rw-wiz-question .rw-option-badge::after {
-  right: -8px;
-}
-
-.rw-wiz-question .rw-option-badge-face {
-  font-size: 0.86rem;
+  top: calc(6px - 1.95em);
+  font-size: 1.1rem;
 }
 
 /* All answers of a question side by side on a screen as wide as a computer's or a phone on its side: five kinds in a
@@ -779,12 +761,13 @@
   }
 
   /* On the low cards the ribbon is a little smaller, and still lies wholly above the card's name. */
-  .rw-wiz-question .rw-option-badge {
-    top: -20px;
+  .rw-wiz-question .rw-options-cards {
+    padding-top: 24px;
   }
 
-  .rw-wiz-question .rw-option-badge-face {
-    font-size: 0.76rem;
+  .rw-wiz-question .rw-option-badge {
+    top: calc(4px - 1.95em);
+    font-size: 0.95rem;
   }
 }
 
@@ -808,12 +791,16 @@
 /* „Empfohlen“ on the choice that suits most homes: a red prize ribbon with a golden star, stuck on askew over the card's
    top edge, its two notched ends folded behind it – the red of the book's titles and the gold of the trophies, so it is
    seen at a glance on the cards' warm paper (user request, 7 December 2026: the small green pill was hardly seen and
-   looked plain). Still, never shining or moving. The ends lie behind the face inside the badge's own stacking (`isolation`), so they never cover the card. */
+   looked plain; then „noch sichtbarer, größer“: it is set bigger than the card's name). Still, never shining or moving.
+   The ends lie behind the face inside the badge's own stacking (`isolation`), so they never cover the card. Everything
+   is sized in em from the badge's font size, so a context changes only that and `top`. */
 .rw-option-badge {
   position: absolute;
-  /* Above the card's name, never over it (its bottom stays in the card's top padding, the tilt included). */
-  top: -18px;
+  /* Above the card's name, never over it: the face is 1.65em high and the tilt lowers its far end by about 0.3em, so
+     its bottom stays in the card's top padding (12px, here 10px of it). */
+  top: calc(10px - 1.95em);
   inset-inline-end: 14px;
+  font-size: 1.2rem;
   z-index: 2;
   isolation: isolate;
   rotate: -4deg;
@@ -826,19 +813,19 @@
   content: "";
   position: absolute;
   z-index: -1;
-  top: 7px;
-  bottom: -7px;
-  width: 18px;
+  top: 0.4em;
+  bottom: -0.4em;
+  width: 1.1em;
   background: linear-gradient(#c8323f, #a12632);
 }
 
 .rw-option-badge::before {
-  left: -11px;
+  left: -0.7em;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 42% 50%);
 }
 
 .rw-option-badge::after {
-  right: -11px;
+  right: -0.7em;
   clip-path: polygon(0 0, 100% 0, 58% 50%, 100% 100%, 0 100%);
 }
 
@@ -850,11 +837,11 @@
   border-radius: 3px;
   background: linear-gradient(#fff6 0 1px, #fff0 1px), linear-gradient(#ffffff40, #fff0 55%, #0000 70%, #5a1a2226), linear-gradient(#f2545f, #d93a48);
   box-shadow:
-    inset 0 0 0 1.5px #a1263266,
-    inset 0 -2px 0 #a126324d;
+    inset 0 0 0 2px #a1263266,
+    inset 0 -3px 0 #a126324d;
   color: #fff;
   text-shadow: 0 1px 0 #7a1a2480;
-  font-size: 0.95rem;
+  font-size: 1em;
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1.2;
