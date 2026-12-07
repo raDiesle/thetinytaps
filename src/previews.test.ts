@@ -28,10 +28,16 @@ const folders = sources(join(ROOT, "src")).flatMap((file) =>
   ),
 );
 
+/** The pictures in a menu's folder; none while a game's pictures are still waiting in the queue (its folder comes with them). */
+const picturesIn = (folder: string) => (existsSync(join(ROOT, folder)) ? readdirSync(join(ROOT, folder)) : []);
+
 describe("menu pictures", () => {
   test("each book's table of contents has a picture for every game", () => {
     for (const category of CATEGORIES.filter(hasPage)) {
-      for (const game of listedGames(category)) expect(existsSync(join(ROOT, "src/components/vorschau", `${bookIdOf(game.href)}.webp`)), game.href).toBe(true);
+      // A game still being built whose pictures all wait in the queue keeps its emoji there until they are made (its
+      // queue entries' `after` runs `bun run previews` then; Geschichten aus dem Alltag, December 2026).
+      for (const game of listedGames(category).filter((game) => !game.unfinished))
+        expect(existsSync(join(ROOT, "src/components/vorschau", `${bookIdOf(game.href)}.webp`)), game.href).toBe(true);
     }
   });
 
@@ -67,7 +73,7 @@ describe("menu pictures", () => {
     // folder would be cropped by the card.
     expect(TOOL).toContain(`const SIZE = { width: ${PREVIEW_SIZE.width}, height: ${PREVIEW_SIZE.height} }`);
     for (const folder of new Set(folders)) {
-      for (const name of readdirSync(join(ROOT, folder))) {
+      for (const name of picturesIn(folder)) {
         const { width, height } = await sharp(join(ROOT, folder, name)).metadata();
         expect({ width, height }, `${folder}/${name}`).toEqual({ ...PREVIEW_SIZE });
       }
@@ -88,7 +94,7 @@ describe("menu pictures", () => {
 
   test("the pictures are small: a menu of twenty cards stays light on a phone", () => {
     for (const folder of new Set(folders)) {
-      for (const name of readdirSync(join(ROOT, folder))) {
+      for (const name of picturesIn(folder)) {
         expect(name, folder).toMatch(/\.webp$/);
         expect(statSync(join(ROOT, folder, name)).size, `${folder}/${name}`).toBeLessThan(24_000);
       }

@@ -75,6 +75,12 @@ export const SEO_ES: SeoTranslation = {
       description: "El osito llora, ríe o se asusta, y el niño toca lo que pasó: el globo se va volando, llega la abuela. Sin anuncios.",
       text: "Treinta pequeñas escenas con el osito: está triste, enojado, tiene miedo, está feliz, orgulloso o algo le da asco. Dos imágenes muestran lo que pudo pasar justo antes –se le cae el helado, el mapache le quita la pala, papá le hace cosquillas– y el niño toca la que encaja. Debajo, los adultos leen qué preguntarle y por qué el osito se siente así. Así se ve que las emociones tienen un motivo: un comienzo para hablar con los pequeños sobre el porqué.",
     },
+    "/alltagsgeschichten/": {
+      title: "Cuentos del día a día – Abrocharse en el coche",
+      description:
+        "Cuentos ilustrados para leer en voz alta sobre los apuros diarios: el oso Bruno no quiere subir a la sillita y Papá Oso le deja elegir. Sin anuncios.",
+      text: "Cuentos cortos con imágenes sobre pequeños apuros del día a día, página a página, con el texto bajo cada imagen para leerlo juntos. En el primero, el osito Bruno se pone tieso como una tabla junto al coche: prefiere seguir jugando. Papá Oso se agacha, pone nombre a lo que siente Bruno y le deja elegir: subir solo o que lo suba él. Abrocharse nunca es la pregunta: ¡clic! – y papá revisa las correas. En casa de la abuela, Bruno está orgulloso de haber subido solo. Un cuento que muestra a los padres cómo un «¡No!» ante la sillita del coche puede acabar sin pelea.",
+    },
     "/kettenreaktion/": {
       title: "Máquinas de reacción en cadena y canicas para niños",
       description:

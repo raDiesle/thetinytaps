@@ -137,6 +137,7 @@ test("every chapter book opens on the shared choice, and none lists its chapters
   // Only the shared choice opens a story in `ChapterBook`; the chapter list and its classes are gone.
   const sources = [...new Bun.Glob("src/**/*.{ts,tsx,css}").scanSync()].filter((file) => !/\.test\.tsx?$/.test(file));
   const users = sources.filter((file) => readFileSync(file, "utf8").includes("<ChapterBook"));
-  expect(users).toEqual(["src/components/StoryChoice.tsx"]);
+  // Geschichten aus dem Alltag opens each story from its own card (U-01): its cards are the choice, one story each.
+  expect(users.sort()).toEqual(["src/components/StoryChoice.tsx", "src/games/everyday/EverydayGame.tsx"]);
   expect(sources.filter((file) => readFileSync(file, "utf8").includes("cb-toc"))).toEqual([]);
 });

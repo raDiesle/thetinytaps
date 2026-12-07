@@ -1,0 +1,68 @@
+import { useMemo, useState } from "react";
+import { ChapterBook, withPictures } from "@/components/ChapterBook";
+import { GameShell, type GameMode, useLeaveGame } from "@/components/GameShell";
+import { useGameSettings } from "@/lib/common";
+import { useT } from "@/lib/language";
+import { stepIndexInAddress } from "@/lib/stepAddress";
+import { EVERYDAY_TITLE, SORTS } from "./names";
+import { DEFAULT_EVERYDAY_SETTINGS, EVERYDAY_SETTINGS_KEY } from "./settings";
+import { EVERYDAY_STORIES, type EverydayStory, pagesOf, type StorySort, titleOf } from "./stories";
+import { EVERYDAY_TRANSLATIONS, EVERYDAY_VOICE, picturesOf } from "./story";
+import previews from "./vorschau/*.webp?glob";
+
+/** The order of the sorts on the start screen. */
+const SORT_ORDER = Object.keys(SORTS) as StorySort[];
+
+/**
+ * The stories players see: in the built site only those with a picture made (a story whose pictures all wait stays out,
+ * root CLAUDE.md), in the dev server all of them with their placeholders; sorted by sort.
+ */
+const PLAYED = EVERYDAY_STORIES.filter((story) => withPictures(story.chapters, picturesOf(story.id)).length > 0).sort(
+  (a, b) => SORT_ORDER.indexOf(a.sort) - SORT_ORDER.indexOf(b.sort),
+);
+
+/**
+ * „Everyday Stories“ (idea U-01): one card per story with its picture, grouped by sort („On the go“, „Fear“ …, named once
+ * over their cards); a card opens its story as a book read page by page (`ChapterBook`), its sections headed by their
+ * names only, and the last page ends with the story's trophy. The corner goes back to the cards.
+ */
+export function EverydayGame() {
+  const [settings, update] = useGameSettings(EVERYDAY_SETTINGS_KEY, DEFAULT_EVERYDAY_SETTINGS);
+  const t = useT();
+  const modes: GameMode[] = PLAYED.map((story) => ({ id: story.id, emoji: story.emoji, title: t(titleOf(story)), kind: t(SORTS[story.sort]) }));
+  const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
+  return (
+    <GameShell previews={previews} title={t(EVERYDAY_TITLE)} modes={modes} mode={story?.id} onMode={(id) => update({ story: id })}>
+      {story && <EverydayPlay key={story.id} story={story} />}
+    </GameShell>
+  );
+}
+
+/** A story in the other languages, as far as they are loaded (`EVERYDAY_TRANSLATIONS` holds every story's by language). */
+const translationsOf = (story: EverydayStory) =>
+  Object.fromEntries(Object.entries(EVERYDAY_TRANSLATIONS).flatMap(([language, stories]) => (stories?.[story.id] ? [[language, stories[story.id]]] : [])));
+
+/** One story read as a book; „Nochmal“ at its end opens it again from its first page, the corner goes back to the cards. */
+function EverydayPlay({ story }: { story: EverydayStory }) {
+  const leave = useLeaveGame();
+  const pictureOf = useMemo(() => picturesOf(story.id), [story.id]);
+  // A link to one of its pages (`?seite=4`) opens it there; else it starts on its first page.
+  const [opened] = useState(() => stepIndexInAddress(pagesOf(story).length) ?? 0);
+  const [round, setRound] = useState(0);
+  return (
+    <ChapterBook
+      key={round}
+      chapters={story.chapters}
+      pictureOf={pictureOf}
+      translations={translationsOf(story)}
+      voice={EVERYDAY_VOICE}
+      first="en"
+      code="U"
+      level={story.id}
+      sections
+      opensAt={round === 0 ? opened : 0}
+      onContents={leave}
+      onAgain={() => setRound((r) => r + 1)}
+    />
+  );
+}

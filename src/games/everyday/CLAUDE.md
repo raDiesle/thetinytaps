@@ -1,0 +1,48 @@
+# Geschichten aus dem Alltag (Everyday Stories)
+
+`/alltagsgeschichten/`, in the book „Gefühle“ beside „Wie geht's dir?“ (idea U-01, built 7 December 2026, still
+`unfinished: "labelled"`: it stands in the book's table of contents marked „in Bearbeitung“ and opens only where
+`canTestUnfinished` holds). Short read-aloud picture stories about everyday troubles, one card per story, the cards
+grouped by sort (`SORTS` in `names.ts`, `GameMode.kind`). A card opens its story as a book with the shared `ChapterBook`
+(`sections`: a section's title stands without „Kapitel n“), its address `/alltagsgeschichten/<story id>/` with
+`?seite=`, and its end is `GameEnd` with the story's trophy; ✕ goes back to the cards. The user decided (7 December
+2026) that the bigger transitions planned before – a new sibling (H-12), the doctor (H-13), the dentist (H-107) – become
+stories here too, never books of their own on the shelf.
+
+## Files
+
+- `stories.ts` – the types (`EverydayStory` → sections → pages), `EVERYDAY_STORIES` in the cards' order, `MAX_LINE`.
+- `<story>.ts` – one story each, written English first (`buckleUp.ts`: „Click! Buckle Up“, U-02).
+- `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
+- `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
+  `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
+- `story.ts` – pictures (`bilder/<story>-<page>.webp`), the voice (`stimme/<lang>/`) and the translations by language.
+- `pictures.ts` – the Gemini prompts, queued in `src/content/pictureQueue.ts` until a Claude cloud session makes them.
+- `EverydayGame.tsx` – the cards and the story's book; `everyday.test.ts` – the checks below.
+
+## Rules
+
+- Follow the U ideas' rules (`src/content/ideas/u-everyday-stories.ts`, its intro): a fox or bear child acts itself and
+  learns a step of its own, the grown-up helps beside it; feelings may be, nobody is „good“ or „naughty“, nothing shames
+  or threatens, nothing differs for boy or girl; honest („it pricks for a moment“, never „it won't hurt“). Never the
+  words „Social Story“, also not in search texts.
+- Each story is made to become a YouTube video without rework: 8 to 12 pages in 3 to 5 sections parents would search
+  for, one sentence a page (at most `MAX_LINE` letters in English), understood from picture and voice alone.
+- English first, translated into all seven app languages in the same commit (`everyday.test.ts` fails on a missing
+  section or page, and on Latin letters in Russian, Chinese, Hindi and Arabic: names in the language's script, „Бруно“,
+  „布鲁诺“, „ब्रूनो“, „برونو“). Mark the story in `languageStatus.ts` (`"text"` until recorded) and list nothing new in
+  the voice lists: `voiceLines.ts` and `recordedLines.ts` read the stories themselves.
+- Bruno is Tapsi's bear friend from Kita-Start and „Sleep Tight“, in the same clothes (red T-shirt, blue dungarees);
+  Papa Bear in a mustard-yellow sweater, Grandma Bear as in `src/components/bilder/buch-oma-baer.webp` (`pictures.ts`).
+  A new person or place gets its description in `WHO` / `PLACES` there, said on every page it is in.
+- Pictures are landscape, what matters in the middle, no words in them; every page's picture goes into the queue with
+  the story (`pictures.ts`), a made one onto `MADE`. A story whose pictures are missing stays out of the built game
+  (`withPictures`); the dev server shows it with placeholders. Once a story's pictures are there, `bun run previews
+  alltagsgeschichten --url <dev server>` cuts its card's picture (from its `cover` page) and the game's line in the
+  book's table of contents, which keeps its emoji until then (the built site shows no story without pictures).
+- A new story: its file, its line in `EVERYDAY_STORIES`, its title in `STORY_TITLES`, its id in `LEVEL_IDS`
+  (`src/content/levelPages.ts`), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its translations in every
+  language file, its row part in `languageStatus.ts` and `mascotStatus.ts`, and the game's search texts in `seo*.ts`
+  updated where they name the stories.
+- Open (ideas): the parents' page after a story (U-25), a search page per story (U-26), „Weiter“ to the next story once
+  there are two (U-27), the little buckle-up song (U-28).

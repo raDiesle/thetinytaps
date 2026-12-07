@@ -29,6 +29,7 @@ const PLAYERS: Record<string, string> = {
   "src/games/pacifiertree/stimme": "src/games/pacifiertree/story.ts",
   "src/games/hairshower/stimme": "src/games/hairshower/story.ts",
   "src/games/ownbed/stimme": "src/games/ownbed/story.ts",
+  "src/games/everyday/stimme": "src/games/everyday/story.ts",
   "src/games/childminder/stimme": "src/games/childminder/story.ts",
   "src/games/bottlestory/stimme": "src/games/bottlestory/BottleStoryGame.tsx",
   "src/games/bedstory/stimme": "src/games/bedstory/BedStoryGame.tsx",

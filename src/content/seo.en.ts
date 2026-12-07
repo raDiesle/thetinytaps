@@ -72,6 +72,12 @@ export const SEO_EN: SeoTranslation = {
       description: "The little bear cries, laughs or gets a fright, and the child taps what happened: the balloon flies away, Grandma comes. No ads.",
       text: "Thirty small scenes with the little bear: he is sad, angry, scared, happy, proud or finds something yucky. Two pictures show what might have happened just before – his ice cream falls down, the raccoon takes his spade, Papa tickles him – and the child taps the one that fits. Below them, grown-ups read what to ask the child and why the bear feels this way. So the child sees that feelings have a reason – a start for talking with toddlers about why.",
     },
+    "/alltagsgeschichten/": {
+      title: "Everyday Stories – Buckling Up in the Car",
+      description:
+        "Short picture stories to read aloud for everyday troubles: Bruno the bear won't get into the car seat, and Papa Bear helps him with a choice. No ads.",
+      text: "Short stories with pictures about little everyday troubles, page by page, the text under each picture to read aloud together. In the first one, Bruno the little bear goes stiff as a board at the car: he would rather play. Papa Bear kneels down, says what Bruno feels and lets him choose – climb in by himself or be lifted in. Whether he buckles up is never the question: click! – and Papa checks the straps. At Grandma's, Bruno is proud that he climbed in all by himself. A story that shows parents how a “No!” at the car seat can end without a fight.",
+    },
     "/kettenreaktion/": {
       title: "Chain Reaction Machines and Marble Runs for Kids",
       description: "One tap, and for a minute one thing sets off the next: marble runs and chain reactions to marvel at, with a pause at any time. No ads.",

@@ -166,6 +166,13 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Dreißig kleine Szenen mit dem kleinen Bären: Er ist traurig, wütend, hat Angst, freut sich, ist stolz oder findet etwas eklig. Zwei Bilder zeigen, was kurz davor passiert sein könnte – sein Eis fällt herunter, der Waschbär nimmt ihm die Schaufel weg, Papa kitzelt ihn –, und das Kind tippt das Bild, das passt. Darunter lesen Erwachsene, was sie das Kind fragen können und warum der Bär sich so fühlt. So sieht das Kind, dass Gefühle einen Grund haben – ein Anfang, um mit Kleinkindern über das Warum zu sprechen.",
   },
   {
+    path: "/alltagsgeschichten/",
+    title: "Geschichten aus dem Alltag – Anschnallen im Auto",
+    description:
+      "Kurze Bildergeschichten für Alltagsnöte zum Vorlesen: Bruno der Bär will nicht in den Kindersitz, und Papa Bär hilft ihm mit einer Wahl. Ohne Werbung.",
+    text: "Kurze Geschichten mit Bildern über kleine Nöte im Alltag, Seite für Seite, der Text unter jedem Bild zum gemeinsamen Vorlesen. In der ersten wird der kleine Bär Bruno am Auto steif wie ein Brett: Er will lieber spielen. Papa Bär kniet sich hin, sagt, was Bruno fühlt, und lässt ihn wählen – selbst einsteigen oder hineingehoben werden. Ob angeschnallt wird, ist dabei nie die Frage: Klick! – und Papa prüft die Gurte. Bei Oma ist Bruno stolz, dass er allein eingestiegen ist. Eine Geschichte, die Eltern zeigt, wie ein Nein am Kindersitz ohne Streit gelingen kann.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:
