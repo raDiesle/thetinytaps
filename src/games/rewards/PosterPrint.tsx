@@ -4,6 +4,7 @@ import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { type Theme, themeVars } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
+import { PrintTips, type TipsFor } from "./PrintSteps";
 import {
   blurriest,
   CUSTOM_POSTER,
@@ -572,16 +573,17 @@ function inlineSvgStyles(root: HTMLElement): () => void {
 }
 
 /**
- * From the photo service's offer to the poster on the wall (T-32, T-34), four short steps. It stands at the top of the
+ * From the photo service's offer to the poster on the wall (T-32, T-34), three short steps. It stands at the top of the
  * print step, before the sizes (user request, 7 December 2026: one first checks what one's photo service prints, then
- * knows what to pick), and says only what is needed (same day: „so kurz wie möglich“). How the poster is finished and
- * used stands once, in the ideas beside it (`PrintTips`), never here.
+ * knows what to pick), and says only what is needed (same day: „so kurz wie möglich“). Later that day: never folded,
+ * no emoji, its heading only „Anleitung“, no step „pick the same size“ (the sizes stand right below it), and the ideas
+ * for finishing and using the chart (`PrintTips`) are part of its first step, where one checks what the service offers.
  */
-export function PosterGuide() {
+export function PosterGuide({ cards, arrow }: Omit<TipsFor, "poster" | "bare">) {
   const t = useT();
-  const steps: { emoji: string; title: string; text: string }[] = [
+  const steps: { id: string; title: string; text: string; more?: ReactNode }[] = [
     {
-      emoji: "🔎",
+      id: "check",
       title: t({
         en: "Check your photo service",
         de: "Fotoservice prüfen",
@@ -600,30 +602,10 @@ export function PosterGuide() {
         ar: "ما المقاسات والمواد المتاحة؟",
         ru: "Какие размеры и материалы есть?",
       }),
+      more: <PrintTips poster cards={cards} arrow={arrow} bare />,
     },
     {
-      emoji: "📐",
-      title: t({
-        en: "Pick the same size",
-        de: "Dieselbe Größe wählen",
-        zh: "选择相同尺寸",
-        hi: "वही साइज़ चुनें",
-        es: "Elija el mismo tamaño",
-        ar: "اختاروا المقاس نفسه",
-        ru: "Выберите тот же размер",
-      }),
-      text: t({
-        en: "Below – or enter your own.",
-        de: "Unten – oder eine eigene eingeben.",
-        zh: "在下方选择，或输入自定义尺寸。",
-        hi: "नीचे – या अपना साइज़ लिखें।",
-        es: "Abajo, o escriba uno propio.",
-        ar: "في الأسفل – أو أدخلوا مقاسًا خاصًا.",
-        ru: "Ниже – или введите свой.",
-      }),
-    },
-    {
-      emoji: "💾",
+      id: "save",
       title: t({
         en: "Save or share",
         de: "Speichern oder teilen",
@@ -644,7 +626,7 @@ export function PosterGuide() {
       }),
     },
     {
-      emoji: "🛒",
+      id: "order",
       title: t({ en: "Order", de: "Bestellen", zh: "下单", hi: "ऑर्डर करें", es: "Pídalo", ar: "اطلبوه", ru: "Закажите" }),
       text: t({
         en: "Matte, “whole picture”, no border.",
@@ -658,34 +640,23 @@ export function PosterGuide() {
     },
   ];
   return (
-    <details className="rw-photo-guide" open>
-      <summary>
-        🖼️{" "}
-        {t({
-          en: "Guide: from picture to poster on the wall",
-          de: "Anleitung: vom Bild zum Poster an der Wand",
-          zh: "说明：从图片到墙上的海报",
-          hi: "गाइड: तस्वीर से दीवार पर पोस्टर तक",
-          es: "Guía: de la imagen al póster en la pared",
-          ar: "دليل: من الصورة إلى الملصق على الجدار",
-          ru: "Инструкция: от картинки до постера на стене",
-        })}
-      </summary>
+    <section className="rw-poster-guide">
+      <h3>{t({ en: "Guide", de: "Anleitung", zh: "说明", hi: "गाइड", es: "Guía", ar: "دليل", ru: "Инструкция" })}</h3>
       <ol>
         {steps.map((step, i) => (
-          <li key={step.emoji}>
-            <span className="rw-photo-step" aria-hidden>
-              <span className="rw-photo-step-emoji">{step.emoji}</span>
-              <span className="rw-photo-step-number">{i + 1}</span>
+          <li key={step.id}>
+            <span className="rw-poster-guide-number" aria-hidden>
+              {i + 1}
             </span>
-            <span>
+            <div>
               <strong>{step.title}</strong>
               <span>{step.text}</span>
-            </span>
+              {step.more}
+            </div>
           </li>
         ))}
       </ol>
-    </details>
+    </section>
   );
 }
 

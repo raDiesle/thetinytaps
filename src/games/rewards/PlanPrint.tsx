@@ -285,9 +285,12 @@ export function PlanPrint({
   const a4 = medium === "a4" || onPaper || rituals || posterArrow;
   return (
     <section className="settings rw-print-panel">
-      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
-      {medium === "poster" && <PosterGuide />}
-      <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
+      {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026); for a poster the ideas are the guide's first step. */}
+      {medium === "poster" ? (
+        <PosterGuide cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
+      ) : (
+        <PrintTips poster={false} cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
+      )}
       {medium === "poster" && poster}
       {cards && cardsOn === "photo" && (
         <PhotoPrint

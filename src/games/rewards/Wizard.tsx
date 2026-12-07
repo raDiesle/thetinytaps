@@ -85,8 +85,11 @@ export function Wizard({
   onDone,
   onKeep,
   onStartOver,
+  onStage,
 }: {
   start?: WizardStart;
+  /** The step shown, told the page at each change so the address names it (`?seite=`, `STEP_ADDRESS`). */
+  onStage?: (stage: Stage) => void;
   /** „Bearbeiten“: the chart made, gone through the same steps and saved in its place. */
   chart?: Draft;
   /** Where „Bearbeiten“ starts: the first question, or the step tapped in the stepper of the steps after it. */
@@ -145,6 +148,8 @@ export function Wizard({
     kept.current = draft;
     onKeep(draft);
   }, [draft, stage]);
+
+  useEffect(() => onStage?.(stage), [stage]);
 
   const go = (next: Stage, fresh = false) => {
     setStage(next);
