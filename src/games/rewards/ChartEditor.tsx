@@ -496,9 +496,10 @@ export type ViewLook = WeekLook | FieldSide | MonthLook;
 
 /**
  * The looks the draft's view can be laid out in, the default first (a counting week: a card a row or a picture over
- * every circle; a month board: calendar, table or weeks), none where it has only one. The wizard asks it in its step
- * „Ansicht“ (user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2 ‚Ansicht‘ wandern“), the editor
- * under „Bearbeiten“ in the chart's box.
+ * every circle; a counting day: circles right of or under the picture; a month board: calendar, table or weeks), none
+ * where it has only one. Chosen in the step „Stil“, a row of small pictures like the frames (user request, 7 December
+ * 2026: „Darstellung in Schritt 2 soll verschoben werden zur ‚Stil‘-Seite“ – from 6 December it was asked under the
+ * views of the wizard's step „Ansicht“).
  */
 export function viewLooks(draft: Draft): { id: ViewLook; label: Texts; hint?: EnglishFirst }[] {
   if (draft.type === "board") return draft.board.kind === "month" ? MONTH_LOOKS.map((id) => ({ id, label: MONTH_LOOK_NAMES[id] })) : [];
@@ -619,8 +620,8 @@ const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T):
  * A chart as it will look, changed right on it – the wizard's steps „Bearbeiten“ and „Stil“, for a new chart and one
  * made alike (user decisions, November 2026: „exakt gleiche Seite für Assistent und Seite“, and 7 December 2026: the
  * same wizard steps for both). On top only what the sheet has no place to tap for (a month's span, a Countdown's first
- * day – the kind, the Zeitraum and the „Darstellung“ are the wizard's own questions before it) – and
- * „Stil“, the colours and the frame – what a tap on the sheet changes
+ * day – the kind and the Zeitraum are the wizard's own questions before it) – and
+ * „Stil“, the „Darstellung“, the colours and the frame – what a tap on the sheet changes
  * (stars, reward, cards, the day's parts) is never there twice (user feedback, November 2026). Below, the sheet itself
  * in edit mode: each card and the reward have ⚙️ and 🗑️ in their corners (`SheetAction`), a card − ＋ at its stars; a
  * tap on a card swaps it, sets its stars for a day, moves or removes it; ＋ adds one; a part's sign takes its line
@@ -838,10 +839,13 @@ export function ChartEditor({
   const theme = THEMES.find((own) => own.id === chartOf(draft).theme) ?? THEMES[0];
   // A Countdown on a week or a month begins on a day chosen (user request, 6 December 2026), by default today.
   const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
-  // Only what the chart has: without any option the band is left out. The kind, the Zeitraum and the „Darstellung“ are
-  // the wizard's own first steps, for a new chart and one made alike (user requests, 6 and 7 December 2026): the step
-  // „Bearbeiten“ never offers them again – the stepper's „Art“ and „Ansicht“ lead back to them.
+  // Only what the chart has: without any option the band is left out. The kind and the Zeitraum are the wizard's own
+  // first steps, for a new chart and one made alike (user requests, 6 and 7 December 2026): the step „Bearbeiten“ never
+  // offers them again – the stepper's „Art“ and „Ansicht“ lead back to them. The „Darstellung“ is a row of „Stil“.
   const hasOptions = (draft.type === "board" && draft.board.kind === "month") || !!waits;
+  // How the view is laid out, where it can be laid out in several ways (a counting day or week, a month board).
+  const looks = viewLooks(draft);
+  const look = looks.length ? lookOf(draft) : undefined;
   return (
     <div className="rw-chart-editor">
       {/*
@@ -922,6 +926,27 @@ export function ChartEditor({
         )
       ) : (
         <section className="rw-box rw-box-style" aria-label={t(STYLE)}>
+          {/* The layout first, as it decides most of the sheet (user request, 7 December 2026: from the step „Ansicht“). */}
+          {looks.length > 0 && (
+            <div className="rw-style-row">
+              <span className="rw-opt-name">{t(DISPLAY)}</span>
+              <span className="rw-frames" role="group" aria-label={t(DISPLAY)}>
+                {looks.map((own) => (
+                  <button
+                    key={own.id}
+                    type="button"
+                    className="rw-frame rw-look"
+                    aria-pressed={own.id === look}
+                    aria-label={t(own.label)}
+                    title={`${t(DISPLAY)}: ${t(own.label)}${own.hint ? ` – ${t(own.hint)}` : ""}`}
+                    onClick={() => styled(withLook(draft, own.id))}
+                  >
+                    <LookPic id={own.id} />
+                  </button>
+                ))}
+              </span>
+            </div>
+          )}
           <div className="rw-style-row">
             <span className="rw-opt-name">{t(COLOURS)}</span>
             <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>

@@ -9,7 +9,6 @@ import {
   type ChartKind,
   ChartEditor,
   type Draft,
-  DISPLAY,
   defaultDraft,
   draftOfKind,
   draftWithSpan,
@@ -17,17 +16,12 @@ import {
   editedOfKind,
   KindPic,
   kindOf,
-  LookPic,
-  lookOf,
   PLAN_PROOF,
   type Span,
   type SpanId,
   SpanPic,
   spanOf,
   spansOf,
-  type ViewLook,
-  viewLooks,
-  withLook,
 } from "./ChartEditor";
 import { Editor } from "./Editor";
 import { printsCards } from "./PlanPrint";
@@ -108,8 +102,6 @@ export function Wizard({
   // The kind and the view picked on the two questions, shown below their cards until „Weiter“ takes them.
   const [chosen, setChosen] = useState<ChartKind>(() => kindOf(draft));
   const [chosenSpan, setChosenSpan] = useState<SpanId>(() => spanShownFirst(draft, spansOf(draft)));
-  // The view's „Darstellung“ picked on the question „Ansicht“, kept while another view is looked at.
-  const [chosenLook, setChosenLook] = useState<ViewLook>();
   // The furthest stage reached (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner
   // vorherigen Auswahl zum gleichen Schritt springen“): back on a question, the steps reached before stay a tap away as
   // long as its answer is still the one taken – the draft keeps everything done there. Another answer makes a new chart,
@@ -124,13 +116,9 @@ export function Wizard({
   const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;
   const spans = spansOf(ofChosenKind);
   const span = spans.find((s) => s.id === chosenSpan) ?? spans[0];
-  const inSpan = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;
-  // The view's looks, asked with it (a counting week, a month): the one picked where the view has it, else its default.
-  const looks = stage === "span" ? viewLooks(inSpan) : [];
-  const look = looks.find((own) => own.id === chosenLook)?.id ?? (looks.length ? lookOf(inSpan) : undefined);
-  const shown = look ? withLook(inSpan, look) : inSpan;
+  const shown = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;
   // Each question's default answer, marked „Empfohlen“ and the same whatever was picked before: what a new chart starts
-  // as (`defaultDraft`), the view a new chart of the kind starts in, the look a view comes in.
+  // as (`defaultDraft`) and the view a new chart of the kind starts in.
   const newChart = defaultDraft(language);
   const defaultKind = kindOf(newChart);
   const defaultSpan = spanOf(draftOfKind(kindOf(ofChosenKind), newChart, language));
@@ -154,8 +142,7 @@ export function Wizard({
     go(madeSpans.length ? "span" : "edit", made !== draft);
   };
   // The question's answer is still the one the draft was made with: the steps reached after it are still that chart's.
-  const unchanged =
-    stage === "kind" ? chosen === kindOf(draft) : stage === "span" ? !span || (span.id === spanOf(draft) && (!look || look === lookOf(draft))) : true;
+  const unchanged = stage === "kind" ? chosen === kindOf(draft) : stage === "span" ? !span || span.id === spanOf(draft) : true;
   const reached: Stage = unchanged ? furthest : stage;
   // A chart made can go to any step while the answer on screen is still its own, the print's steps after the wizard too.
   const free = !!chart && unchanged;
@@ -211,28 +198,10 @@ export function Wizard({
                 title={t(s.label)}
                 note={s.hint ? t(s.hint) : undefined}
                 onClick={() => setChosenSpan(s.id)}
-                // Where the view asks its look below, the way on is on that question's picked card, where the step ends.
-                onNext={looks.length ? undefined : () => onStep("edit")}
+                onNext={() => onStep("edit")}
               />
             ))}
           </OptionRow>
-          {looks.length > 0 && (
-            <OptionRow question={t(DISPLAY)}>
-              {looks.map((own) => (
-                <OptionCard
-                  key={own.id}
-                  selected={own.id === look}
-                  // The view's default, whatever was picked before (the first of its looks).
-                  recommended={own.id === looks[0].id}
-                  picture={<LookPic id={own.id} />}
-                  title={t(own.label)}
-                  note={own.hint ? t(own.hint) : undefined}
-                  onClick={() => setChosenLook(own.id)}
-                  onNext={() => onStep("edit")}
-                />
-              ))}
-            </OptionRow>
-          )}
           <ChoiceShown title={t(span.label)} draft={shown} />
         </section>
       )}

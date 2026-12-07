@@ -701,17 +701,7 @@
   line-height: 1.25;
 }
 
-/* The view's „Darstellung“, asked under its view in the same step (user request, 6 December 2026): its question small,
-   close under the views' cards, so the preview below keeps its room; „Empfohlen“ small on the low cards. */
-.rw-wiz-question .rw-options-row + .rw-options-row {
-  margin-top: 6px;
-}
-
-.rw-wiz-question .rw-options-row > legend {
-  margin-bottom: 4px;
-  font-size: 0.95rem;
-}
-
+/* „Empfohlen“ small on the questions' low cards. */
 .rw-wiz-question .rw-option-badge {
   top: -19px;
 }
@@ -1585,6 +1575,17 @@
 .rw-box-style .rw-frame-pic.rw-style-pic {
   width: 52px;
   height: 39px;
+}
+
+/* A look of „Darstellung“ as big as a frame's picture beside it (user request, 7 December 2026: moved here from the
+   wizard's step „Ansicht“). */
+.rw-box-style .rw-look .rw-look-pic {
+  width: 64px;
+  height: 44px;
+}
+
+.rw-box-style .rw-look[aria-pressed="true"] .rw-look-pic {
+  fill: #fff;
 }
 
 /* The options the kind chosen above has, in the tabs' box: the Zeitraum first, the Tageszeiten right under it. */
