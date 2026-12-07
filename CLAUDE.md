@@ -679,10 +679,11 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   on the board, and it stands as tall as the name's sign above it allows, its rings just clear below it and below
   „mehr …“ (`--calendar-h`, measured there too; user request, 1 December 2026: kept clear of „mehr …“ at the sign's left
   end it stood too low), so look at it at 844×390, 1024×768, 1280×720 and 1920×1080 after changing them. Its page is never plain white:
-  a red band under the rings with the name „Zeitplan & Belohnungstafel“ set as the picture books' titles are – the same
-  letters and weight, on two balanced lines, never a small line of its own style – in black and as big as the band's
-  width allows (user request, 1 December 2026: the light letters on red were hard to read; `.shelf-calendar-title`) – and
-  a gear beside it (`CALENDAR_TITLE`, `CalendarGear`), then a sunny and a sky-blue band filling the page with only a
+  a deep blue band under the rings, of the afternoon's sky, with the name „Zeitplan & Belohnungstafel“ set as the picture
+  books' titles are – the same letters and weight, on two balanced lines, never a small line of its own style – in cream
+  and as big as the band's width allows (user requests, 1 and 7 December 2026: light letters on red were hard to read,
+  black ones on red looked odd and the red clashed with the bands below – never red again; `.shelf-calendar-title`) – and
+  a cream gear with a golden hub beside it (`CALENDAR_TITLE`, `CalendarGear`), then a sunny and a sky-blue band filling the page with only a
   thin margin of white – one over the other, or side by side where the page grew wide (`.shelf-calendar-day`) – each
   with two of the Tagesplan's pictures side by side, as big as the page allows (`CALENDAR_PARTS`,
   `bilder/kalender-*.webp`, cut from `src/games/rewards/bilder/`), at the middle of each picture's foot a small golden
