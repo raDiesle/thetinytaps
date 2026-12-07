@@ -4,6 +4,7 @@
 import type { Research } from "./types";
 import { mutmachSaetze } from "./mutmach-saetze";
 import { alltagsgeschichten } from "./alltagsgeschichten";
+import { gefuehleAusdruckenSingen } from "./gefuehle-ausdrucken-singen";
 import { singstimmeKinderlieder } from "./singstimme-kinderlieder";
 import { youtubeZielgruppe } from "./youtube-zielgruppe";
 import { sunoFunktionen } from "./suno-funktionen";
@@ -43,6 +44,7 @@ export { RESEARCH_AREAS } from "./types";
 export type { Research, ResearchArea, ResearchDomain, ResearchExclusion, ResearchGameMatch, ResearchTopic } from "./types";
 
 export const RESEARCH: Research[] = [
+  gefuehleAusdruckenSingen,
   alltagsgeschichten,
   mutmachSaetze,
   singstimmeKinderlieder,

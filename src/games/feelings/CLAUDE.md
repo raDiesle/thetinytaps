@@ -5,7 +5,10 @@ A book of its own on the shelf (category `gefuehle` in `games.ts`, world „gefu
 ones are in `names.ts`, „Was brauche ich?“ in its own file (`needs.ts`), so each language row reads its own.
 In its table of contents „Alltagssituationen“ stands first, then „Wie geht's dir?“ and „Was ist passiert?“ (user wish, November 2026; the order of
 `games` in `games.ts`). „Was brauche ich?“ is no game of its own in the book any more (9 November 2026, below). Ideas for more games in the book are area J on `/management/` (`src/content/ideas/j-feelings-games.ts`), new scenes
-area C. The first two are small games of their own, each doing one thing (user feedback, November 2026: copying faces and
+area C, read-aloud stories about everyday problems area U and things to print and songs area P. An idea round for this book
+covers every feelings topic that helps children – naming feelings, calming down, empathy and comforting, fighting and
+making up, sharing and waiting, goodbyes, feelings in the body, friendship – never one topic alone (user feedback,
+7 December 2026: the printables and songs had stayed with encouraging sentences only). The first two are small games of their own, each doing one thing (user feedback, November 2026: copying faces and
 what helps were steps of „Wie geht's dir?“ and became games of their own; „Gefühle nachmachen“ was then removed, see below):
 - **„Wie geht's dir?“** (`/wie-gehts-dir/`, `MoodGame.tsx`, `MoodPlay.tsx`, `mood.ts`, `moodArt.tsx`). Its start screen is a
   small sub-menu of two cards, „Wie geht's dir?“ and „Was brauche ich?“ (`GameShell` `modes`, `MoodGame.tsx`); the card picked
