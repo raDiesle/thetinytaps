@@ -212,7 +212,12 @@ in the tooltip. A Zeitplan's card never shows it (user request, 4 December 2026)
 circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its 🗑️ and ⇄ small rounds on its top corners (user feedback, 6 December 2026): its column is as tall as the line
 and the sign a square of most of that height, the same while the chart is made as on paper, a little room
 on its left and little on its right, the picture, sky or emoji filling it (user feedback, 5 December 2026: small,
-with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`). Cards are not
+with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`) – yet never
+more than `PART_SIGN_SHARE` (30 %) of the sheet's width, and **a card never changes its shape to fill a row**: a part's
+line gives its cards the row's height only while they fit side by side (`--n`, `--ratio` on `.pl-steps.pl-line`), else
+they get smaller, and a row taller than wide (an upright poster) lays its cards out in rows of their own (`tallRows`).
+On a 50 × 70 cm poster standing upright the sign took more than half of each row and the line squeezed the cards into
+strips, which the photo cards, measured on these places, copied as 4 × 30 cm strips (7 December 2026; `plan.test.ts`). Cards are not
 numbered unless „Nummern“ in „Stil“ says so (`Plan.numbers`, user feedback, November 2026; a look of the sheet, shown as
 two small sheets without and with numbers, `NumbersPic`, since 5 December 2026). **The wizard asks first** (user
 request, 6 December 2026: „wie ein Wizard“): what to make, the five kinds as the cards of „Drucken

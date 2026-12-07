@@ -56,13 +56,13 @@ const ruPlural = (n: number, one: string, few: string, many: string) => {
 /** What fits on one photo and how many photos it takes; sizes come in already written for the language. */
 const FIT: Localized<(f: { per: number; cm: string; size: string; inches: string; count: number }) => string> = {
   de: ({ per, cm, size, inches, count }) =>
-    `${per} Karten à ${cm} cm passen auf einen Abzug ${size} (im Ausland ${inches}): Sie brauchen ${count === 1 ? "1 Foto" : `${count} Fotos`}.`,
+    `${per === 1 ? "1 Karte" : `${per} Karten`} à ${cm} cm ${per === 1 ? "passt" : "passen"} auf einen Abzug ${size} (im Ausland ${inches}): Sie brauchen ${count === 1 ? "1 Foto" : `${count} Fotos`}.`,
   en: ({ per, cm, size, inches, count }) =>
-    `${per} cards of ${cm} cm fit on one ${inches} print (${size}): you need ${count === 1 ? "1 photo" : `${count} photos`}.`,
+    `${per === 1 ? "1 card" : `${per} cards`} of ${cm} cm ${per === 1 ? "fits" : "fit"} on one ${inches} print (${size}): you need ${count === 1 ? "1 photo" : `${count} photos`}.`,
   zh: ({ per, cm, size, inches, count }) => `一张 ${size}（${inches}）的照片可放 ${per} 张 ${cm} 厘米的卡片：您需要冲印 ${count} 张。`,
   hi: ({ per, cm, size, inches, count }) => `${size} (${inches}) के एक प्रिंट पर ${cm} सेमी के ${per} कार्ड आते हैं: आपको ${count} फ़ोटो चाहिए।`,
   es: ({ per, cm, size, inches, count }) =>
-    `En una copia de ${size} (${inches}) caben ${per} tarjetas de ${cm} cm: necesita ${count === 1 ? "1 foto" : `${count} fotos`}.`,
+    `En una copia de ${size} (${inches}) ${per === 1 ? "cabe 1 tarjeta" : `caben ${per} tarjetas`} de ${cm} cm: necesita ${count === 1 ? "1 foto" : `${count} fotos`}.`,
   ar: ({ per, cm, size, inches, count }) => `تتسع صورة مطبوعة بمقاس ${size} (${inches}) لـ ${per} من البطاقات بحجم ${cm} سم. عدد الصور المطلوبة: ${count}.`,
   ru: ({ per, cm, size, inches, count }) =>
     `На один снимок ${size} (${inches}) помещается ${per} ${ruPlural(per, "карточка", "карточки", "карточек")} по ${cm} см: нужно ${count} фото.`,

@@ -284,6 +284,21 @@ describe("cards of a day", () => {
     }
   });
 
+  // A row taller than its share of the width (an upright poster) once squeezed its cards into strips, and the photo cards
+  // measured on them came out 4 × 30 cm (7 December 2026): a card keeps its shape, and the sign keeps to its share.
+  test("a part's cards keep their shape in a tall row, and its sign keeps to its share of the width", () => {
+    const css = readFileSync(new URL("./planner.css", import.meta.url), "utf8");
+    const sheet = readFileSync(new URL("./PlanSheet.tsx", import.meta.url), "utf8");
+    const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split("}")[0];
+    expect(rule(".pl-steps.pl-line > .pl-slot")).toContain("height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1))");
+    expect(rule(".pl-steps.pl-line")).toContain("container-type: size");
+    const share = Number(sheet.match(/const PART_SIGN_SHARE = ([\d.]+)/)?.[1]);
+    expect(rule(".pl-row-named > .pl-part > .pl-part-sign")).toContain(`height: min(84%, ${share * 100}cqw)`);
+    // Every line of cards tells the CSS how many share it and their shape.
+    expect(sheet.match(/className="pl-steps pl-line pl-gapped" style=\{lineShape\(/g)).toHaveLength(1);
+    expect(sheet).toContain("? lineShape(row.length)");
+  });
+
   // Cards always take the room best (user feedback, November 2026): no ＋ card keeps a place free, and a card added
   // may set them out anew, so they fill the sheet again.
   test("cards always stand in the best layout, never with a row left empty, and a card more may set them out anew", () => {
