@@ -46,6 +46,7 @@ import {
   withWayReward,
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
+import { POSTER_ARROW_MM } from "./PlanPrint";
 import { ALL_PARTS } from "./daySigns";
 import { dayPartsOf, fieldSideOf, planFromTemplate, withCounter, withDayParts } from "./plan";
 import {
@@ -1700,5 +1701,17 @@ describe("the print step's ideas", () => {
     expect(html.match(/class="rw-print-tip-picture" aria-hidden="true"><svg/g)).toHaveLength(5);
     // Both print panels end with them.
     for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(readFileSync(`src/games/rewards/${panel}`, "utf8")).toContain("<PrintTips ");
+  });
+
+  // User request, 7 December 2026: „optional einen Pfeil ausdrucken“ – also beside a photo poster.
+  test("a poster whose arrow wanders gets its arrows on an A4 page, in three sizes", () => {
+    const plan = readFileSync("src/games/rewards/PlanPrint.tsx", "utf8");
+    expect(plan).toContain('const posterArrow = medium === "poster" && printsArrow(plan) && !fields;');
+    expect(plan).toContain('const a4 = medium === "a4" || onPaper || rituals || posterArrow;');
+    expect(plan).toContain("{posterArrow && <PosterArrowPage ");
+    expect(POSTER_ARROW_MM).toHaveLength(3);
+    // The tip says where the poster's arrows come from.
+    const html = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: false, arrow: true }));
+    expect(html).toMatch(/A4 page|A4-Blatt/);
   });
 });

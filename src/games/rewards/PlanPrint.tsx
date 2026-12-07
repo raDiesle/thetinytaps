@@ -208,7 +208,11 @@ export function PlanPrint({
   const onPaper = cards && cardsOn === "a4";
   const rituals = ritualsOf(plan).length > 0;
   const fields = planFields(plan, options);
-  const pages = <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} />;
+  // A poster whose arrow wanders gets its arrows on an A4 page to print at home (user request, 7 December 2026).
+  const posterArrow = medium === "poster" && printsArrow(plan) && !fields;
+  const pages = (
+    <PlanPages plan={plan} day={day} options={options} cards={onPaper} orientation={orientation} sheet={medium === "a4"} posterArrow={posterArrow} />
+  );
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) });
 
@@ -278,7 +282,7 @@ export function PlanPrint({
     />
   );
   // On A4 come the sheet where it goes there, the cards where they go on paper, and the rituals' words in any case.
-  const a4 = medium === "a4" || onPaper || rituals;
+  const a4 = medium === "a4" || onPaper || rituals || posterArrow;
   return (
     <section className="settings rw-print-panel">
       {medium === "poster" && poster}
@@ -348,6 +352,7 @@ export function PlanPrint({
                 : choosesNowWay(plan) && medium === "a4"
                   ? t(NOW_WAYS.find((w) => w.field === !!plan.nowField)?.note ?? NOW_WAYS[0].note)
                   : onPaper && t(CARDS_NOTE)}
+            {posterArrow && ` ${t(POSTER_ARROW_NOTE)}`}
             {fields > 0 && medium === "a4" && options.tick === "sticker" && <StickerLink />}
             {onPaper && <VelcroLink />}
           </p>
@@ -392,6 +397,45 @@ function CutArrow() {
   );
 }
 
+/** The arrows' heights on the poster's page, in mm: a poster's cards differ in size by format, so one of them fits. */
+export const POSTER_ARROW_MM = [40, 60, 90] as const;
+
+/** Over the poster's arrows to cut out, and under the A4 group where they come: which one and how. */
+const POSTER_ARROW_NOTE: EnglishFirst = {
+  en: "The arrows for the poster come on an A4 page: cut out the one about as wide as a card, put it under the card that’s up and move it on with a strip of tape.",
+  de: "Die Pfeile fürs Poster kommen auf ein A4-Blatt: den ausschneiden, der etwa so breit ist wie eine Karte, unter die Karte legen, die dran ist, und mit einem Streifen Klebeband weiterschieben.",
+  zh: "海报用的箭头印在一张 A4 纸上：剪下和卡片差不多宽的那个，放在现在要做的卡片下面，用一小条胶带往前移。",
+  hi: "पोस्टर के तीर एक A4 पन्ने पर छपते हैं: जो तीर लगभग एक कार्ड जितना चौड़ा हो उसे काटें, जिस कार्ड की बारी है उसके नीचे रखें और टेप की पट्टी से आगे खिसकाएँ।",
+  es: "Las flechas para el póster vienen en una hoja A4: recorte la que tenga más o menos el ancho de una tarjeta, póngala bajo la tarjeta que toca y muévala con una tira de cinta adhesiva.",
+  ar: "تأتي أسهم الملصق على ورقة A4: قصّوا السهم الذي يقارب عرض البطاقة، وضعوه تحت البطاقة التي حان دورها، وحرّكوه بشريط لاصق صغير.",
+  ru: "Стрелки для постера печатаются на листе А4: вырежьте ту, что примерно с карточку шириной, положите под текущую карточку и передвигайте полоской скотча.",
+};
+
+/**
+ * The poster's arrows to cut out, printed at home (user request, 7 December 2026: „optional einen Pfeil ausdrucken,
+ * dass man sieht, was gerade bzw. als Nächstes dran ist“): the same paper arrow as on an A4 sheet, in three sizes, since
+ * a poster's cards are as big as its format makes them – each with its dashed outline and scissors, and the line on
+ * which one and how over them.
+ */
+function PosterArrowPage({ width, height }: { width: number; height: number }) {
+  const t = useT();
+  return (
+    <div className="rw-page pl-poster-arrows" style={{ width: `${width}mm`, height: `${height}mm` }}>
+      <p className="pl-poster-arrows-words">{t(POSTER_ARROW_NOTE)}</p>
+      <div className="pl-poster-arrows-row">
+        {POSTER_ARROW_MM.map((mm) => (
+          <span key={mm} className="pl-cut-arrow-shape" style={{ width: `${mm * 0.85}mm`, height: `${mm}mm` }}>
+            <span className="pl-cut-arrow-scissors" aria-hidden>
+              ✂
+            </span>
+            <PaperArrow />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Under the A4 print of a plan with rings: what they are for, with `{n}` for how many each card has. */
 const TICK_NOTES: Record<TickWay, EnglishFirst> = {
   sticker: {
@@ -431,6 +475,7 @@ function PlanPages({
   cards: wanted,
   orientation,
   sheet,
+  posterArrow,
 }: {
   plan: Plan;
   day: Date;
@@ -440,6 +485,8 @@ function PlanPages({
   orientation: "landscape" | "portrait";
   /** Whether the sheet itself is printed: not where it goes on a poster. */
   sheet: boolean;
+  /** Whether the poster's arrows to cut out come on a page of their own. */
+  posterArrow: boolean;
 }) {
   const label = useStepLabel();
   const landscape = orientation === "landscape";
@@ -469,6 +516,7 @@ function PlanPages({
           />
         </div>
       )}
+      {posterArrow && <PosterArrowPage width={width} height={height} />}
       <CutCardPages cards={cards} orientation={orientation} color={look.color} theme={theme} />
       <RitualPages rituals={ritualsOf(plan)} orientation={orientation} color={look.color} theme={theme} />
     </>

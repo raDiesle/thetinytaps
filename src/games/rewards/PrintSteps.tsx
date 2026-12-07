@@ -1280,13 +1280,13 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
       }),
       text: poster
         ? t({
-            en: "Cut an arrow out of paper and move it on with a strip of tape – or clip a clothes peg to the frame next to the card that is up.",
-            de: "Schneiden Sie einen Pfeil aus Papier aus und schieben Sie ihn mit einem Streifen Klebeband weiter – oder klemmen Sie eine Wäscheklammer an den Rahmen neben die Karte, die dran ist.",
-            zh: "用纸剪一个箭头，用一小条胶带往前移——或者在相框上、现在要做的卡片旁边夹一个晾衣夹。",
-            hi: "कागज़ से एक तीर काटें और टेप की पट्टी से उसे आगे खिसकाएँ – या जिस कार्ड की बारी है उसके पास फ़्रेम पर कपड़े की चिमटी लगाएँ।",
-            es: "Recorte una flecha de papel y muévala con una tira de cinta adhesiva, o ponga una pinza en el marco junto a la tarjeta que toca.",
-            ar: "قصّوا سهمًا من الورق وحرّكوه بشريط لاصق صغير – أو ثبّتوا ملقط غسيل على الإطار بجانب البطاقة التي حان دورها.",
-            ru: "Вырежьте стрелку из бумаги и передвигайте её полоской скотча – или прицепите прищепку к рамке рядом с карточкой, которая сейчас.",
+            en: "The arrows come on an A4 page to print at home: cut out the one that fits the cards and move it on with a strip of tape – or clip a clothes peg to the frame next to the card that is up.",
+            de: "Die Pfeile kommen auf ein A4-Blatt zum Drucken zu Hause: den ausschneiden, der zu den Karten passt, und mit einem Streifen Klebeband weiterschieben – oder eine Wäscheklammer an den Rahmen neben die Karte klemmen, die dran ist.",
+            zh: "箭头印在一张 A4 纸上，在家就能打印：剪下和卡片大小相配的那个，用一小条胶带往前移——或者在相框上、现在要做的卡片旁边夹一个晾衣夹。",
+            hi: "तीर एक A4 पन्ने पर छपते हैं, जिसे घर पर प्रिंट करें: कार्ड के नाप वाला तीर काटें और टेप की पट्टी से आगे खिसकाएँ – या जिस कार्ड की बारी है उसके पास फ़्रेम पर कपड़े की चिमटी लगाएँ।",
+            es: "Las flechas vienen en una hoja A4 para imprimir en casa: recorte la que vaya con las tarjetas y muévala con una tira de cinta adhesiva, o ponga una pinza en el marco junto a la tarjeta que toca.",
+            ar: "تأتي الأسهم على ورقة A4 تُطبع في البيت: قصّوا السهم الذي يناسب البطاقات وحرّكوه بشريط لاصق صغير – أو ثبّتوا ملقط غسيل على الإطار بجانب البطاقة التي حان دورها.",
+            ru: "Стрелки печатаются дома на листе А4: вырежьте ту, что подходит к карточкам, и передвигайте её полоской скотча – или прицепите прищепку к рамке рядом с карточкой, которая сейчас.",
           })
         : t({
             en: "The arrow comes on the sheet: cut it out and move it on with a strip of tape, so your child sees what is up now and what comes next.",

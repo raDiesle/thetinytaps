@@ -692,7 +692,9 @@ it, never again in the guide.
   Fotoservice – nicht angezeigt, wenn man ‚Zu Hause drucken‘ ausgewählt hat … alles soll auch visuelle Hilfe
   bekommen“): under the print step `PrintTips` shows tiles, each a small drawing, a title and a few words with its
   shop link – an acrylic frame bought for the print and the picture ordered printed on acrylic (both only for the
-  photo poster, never for a print at home), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow), stickers
+  photo poster, never for a print at home), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet,
+  beside a photo poster on an A4 page of its own in three sizes, since the poster's cards are as big as its format makes
+  them – `PosterArrowPage`, user request, 7 December 2026: „optional einen Pfeil ausdrucken“), stickers
   or a whiteboard marker's crosses (on the poster: they come off photo paper and acrylic again; at home: a new sheet
   when it is full, or laminated), and Velcro dots (only with cards to swap). Nothing there is picked or stored, and a
   new idea of that kind joins them with its drawing, never as a question of the wizard (`rewards.test.ts`).
