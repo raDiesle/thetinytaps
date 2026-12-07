@@ -1,0 +1,16 @@
+# Das Mutmach-Lied „Komm in den Arm“ (P-07)
+
+`musik-mutmach-<lang>.mp3` is the song about feelings made from the poster's sentences, one per language, sung from
+start to end (no loop). Its words, Suno fields and the take chosen per language stand in
+`src/content/feelingSongDrafts.ts` (shown on `/management/lieder/#mutmach-lied`). Nothing plays it yet: the ♪ on the
+page „Mutmach-Sätze“ is still to come (P-07). Converted with `loudnorm=I=-16`, 128 kbit/s stereo (it is sung).
+
+| File                   | Source                                                                                                                            | Loudness   | Terms                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------- |
+| `musik-mutmach-de.mp3` | Generated with [Suno](https://suno.com/song/d6d8ee5c-19b1-4556-8331-29dd57145814), 7 Dec 2026, v6, the whole 2:52 WAV             | −16.2 LUFS | Downloaded on the paid plan (Pro), which allows publishing |
+| `musik-mutmach-en.mp3` | Generated with [Suno](https://suno.com/song/06e9ce60-1d59-4784-a2f6-f1786362b833), 7 Dec 2026, v6, the whole 2:43 WAV             | −16.5 LUFS | Downloaded on the paid plan (Pro), which allows publishing |
+| `musik-mutmach-es.mp3` | Generated with [Suno](https://suno.com/song/8d545f49-89c6-4e0c-9cd1-1d53ac42cad6), 7 Dec 2026, v6, the whole 3:05 WAV             | −16.7 LUFS | Downloaded on the paid plan (Pro), which allows publishing |
+| `musik-mutmach-ru.mp3` | Generated with [Suno](https://suno.com/song/1765e223-05dc-436a-94f7-dda06106f76c), 7 Dec 2026, v6 (contralto style), the 2:23 WAV | −16.0 LUFS | Downloaded on the paid plan (Pro), which allows publishing |
+
+Chinese, Hindi and Arabic are chosen but not downloaded yet (the month's downloads were used up): download them as WAV
+once Suno's downloads renew, convert them the same way and set `downloaded: true` in `feelingSongDrafts.ts`.

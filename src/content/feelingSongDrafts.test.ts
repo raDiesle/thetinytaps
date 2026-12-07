@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readdirSync } from "node:fs";
 import { IDEA_AREAS } from "@/content/ideas";
 import { FEELING_SONG_ORDER, FEELING_SONGS, feelingLyricsOf } from "./feelingSongDrafts";
 import { DRAFT_LANGUAGES } from "./songDrafts";
@@ -25,11 +26,13 @@ test("every song about feelings belongs to real ideas, names its tempo and is wr
   }
 });
 
-// The same voice and the same few exclusions as the timer's songs (`/musik-erzeugen`): one warm natural adult voice,
-// never a child's, and Exclude Styles of 2–4 bare elements with nothing negated in the style.
-test("every song about feelings asks for a natural adult voice and excludes only a few bare elements", () => {
+// One warm natural grown-up voice, never a child's (`/musik-erzeugen`): v6 sang most takes of a „children's song“ with a
+// child's voice until the style asked for a mature woman's alto, a mother singing. Exclude Styles of 2–4 bare elements
+// with nothing negated in the style.
+test("every song about feelings asks for a mature woman's voice and excludes only a few bare elements", () => {
   for (const song of FEELING_SONGS) {
-    expect(song.style, song.id).toMatch(/one [a-z ]*natural adult lead voice in a relaxed middle range/);
+    expect(song.style, song.id).toMatch(/one [a-z ]*natural mature female (alto|contralto) voice/);
+    expect(song.style, song.id).not.toMatch(/children's song/);
     expect(song.style, song.id).not.toMatch(/\b(no|without)\s/i);
     const excluded = song.exclude.split(",").map((item) => item.trim());
     expect(excluded.length, song.id).toBeGreaterThanOrEqual(2);
@@ -51,6 +54,17 @@ test("no song about feelings takes a known title, and the scripts hold no Latin 
       const sung = song.words[id].flatMap((section) => section.lines).join(" ");
       expect(sung, `${song.id} ${id}`).not.toMatch(/[A-Za-z]/);
       expect(song.names[id], `${song.id} ${id}`).not.toMatch(/[A-Za-z]/);
+    }
+  }
+});
+
+// A chosen take names a real clip, and only a downloaded one is in the game.
+test("every chosen take is a Suno clip id and the downloaded ones are in the game", () => {
+  const files = new Set(readdirSync("src/games/encourage/musik"));
+  for (const song of FEELING_SONGS) {
+    for (const [language, take] of Object.entries(song.takes ?? {})) {
+      expect(take.id, `${song.id} ${language}`).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+      expect(files.has(`musik-${song.file}-${language}.mp3`), `${song.id} ${language}`).toBe(take.downloaded);
     }
   }
 });

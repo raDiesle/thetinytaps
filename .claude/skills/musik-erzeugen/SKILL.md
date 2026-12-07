@@ -131,6 +131,16 @@ parts change exactly with the brushing steps, a finale on the end screen.
   30 November 2026), set as Vocal Gender under More Options on suno.com, `vocal_gender` through the MCP – a woman's voice sings in the children's own
   range and is matched best, a man's sings an octave lower (`songDrafts.test.ts`). Once a voice is good, keep it for
   every song and language (a Style Persona, H-157).
+  **On v6 a „children's song“ or „for toddlers“ in the style brings a child's voice** (Mutmach-Lied, 7 December 2026:
+  most takes of „gentle warm children's song … adult lead voice“ sounded like a young girl, in every language). Call it a
+  „family song“ and name the singer: „one warm natural mature female alto voice, a mother singing softly to her child,
+  relaxed low-middle range“ gave grown-up voices in German, English, Spanish and Arabic; Russian and Hindi stayed
+  girlish even then, and also as Covers of the good German take, until the style said „one deep warm female contralto
+  voice, a woman in her forties singing softly and intimately to her little one, low register“ (Exclude Styles
+  `child vocals, young girl voice, choir, auto-tune`). Ask `audio-listen` of every take whether the voice is a grown
+  woman's or a child's before checking its alignment, and in a language that comes out girlish twice, change the
+  voice's words rather than making a third take the same way. A Cover of a chosen take with another language's lyrics
+  kept its grown-up voice only in Chinese (Cover is one of Suno's beta-ish features: say so).
 - **Exclude Styles holds 2–4 bare elements** (`choir`, `electric guitar` – never `no choir`): it only shifts the odds,
   and a long list dilutes it. Pick what Suno really adds unasked or what would break the game (singing in an
   instrumental, choirs, tempo changes in a timed song). **Never write „no …“ in the Style of Music**: v6 ignores it,

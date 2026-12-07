@@ -17,6 +17,16 @@ export interface SongSection {
   lines: string[];
 }
 
+/** One take made on Suno and chosen for a language: which clip, how it was made, and whether it is downloaded. */
+export interface SongTake {
+  /** Suno's clip id; the song is at https://suno.com/song/<id>. */
+  id: string;
+  /** How it was made, where not with the draft's own style (shown on the German management page). */
+  how?: string;
+  /** Downloaded as WAV on the paid plan (only such a song may be used) and in the game as `musik-<file>-<lang>.mp3` (`FeelingSongDraft.file`). */
+  downloaded: boolean;
+}
+
 /** A song about feelings, sung from start to end. */
 export interface FeelingSongDraft {
   id: string;
@@ -37,6 +47,10 @@ export interface FeelingSongDraft {
   names: Record<DraftLanguage, string>;
   /** Its words in every app language, in the order they are made (German first, user request, 7 December 2026). */
   words: Record<DraftLanguage, SongSection[]>;
+  /** Its files in the game, `src/games/encourage/musik/musik-<file>-<lang>.mp3`. */
+  file: string;
+  /** The take chosen per language, once made (Claude picks it, `/musik-erzeugen`). */
+  takes?: Partial<Record<DraftLanguage, SongTake>>;
 }
 
 /** The order the songs are made in: German, then English, then the others (user request, 7 December 2026). */
@@ -69,7 +83,7 @@ export const FEELING_SONGS: FeelingSongDraft[] = [
     voice: "female",
     bpm: 90,
     style:
-      "gentle warm children's song, 90 BPM, G major, simple singable melody with few notes, one warm natural adult lead voice in a relaxed middle range, unprocessed, clear diction, like a parent singing with a child, soft acoustic guitar, gentle piano, glockenspiel, calm and tender, a short chorus repeated for toddlers to sing along, same tempo all the way, ends on a soft final chord, about 2 and a half minutes",
+      "gentle warm family song for toddlers, 90 BPM, G major, simple singable melody with few notes, one warm natural mature female alto voice, a mother singing softly to her child, relaxed low-middle range, unprocessed, clear diction, soft acoustic guitar, gentle piano, glockenspiel, calm and tender, a short chorus repeated to sing along, same tempo all the way, ends on a soft final chord, about 2 and a half minutes",
     exclude: "choir, child vocals, auto-tune, drums",
     names: {
       de: "Komm in den Arm",
@@ -144,6 +158,19 @@ export const FEELING_SONGS: FeelingSongDraft[] = [
         ],
         ["أنا وأنت، معًا فريق،", "وفي الصعب أنا الرفيق.", "أحبّك كما أنت،", "كلّ يوم، كلّ وقت."],
       ),
+    },
+    // Made 7 December 2026 with v6, Variety Off, Vocal Gender female. Most takes sang with a child's voice until the
+    // style asked for a mature alto, a mother singing; Russian and Hindi needed a deeper „contralto, a woman in her
+    // forties“ even then. Only four downloads were left that month: the others wait for the next month's.
+    file: "mutmach",
+    takes: {
+      de: { id: "d6d8ee5c-19b1-4556-8331-29dd57145814", downloaded: true },
+      en: { id: "06e9ce60-1d59-4784-a2f6-f1786362b833", downloaded: true },
+      es: { id: "8d545f49-89c6-4e0c-9cd1-1d53ac42cad6", downloaded: true },
+      ru: { id: "1765e223-05dc-436a-94f7-dda06106f76c", how: "mit „deep warm female contralto, a woman in her forties“ im Stil", downloaded: true },
+      zh: { id: "8b4e6896-03f3-4a18-b49a-68950cbf4a83", how: "Cover der deutschen Fassung", downloaded: false },
+      hi: { id: "c1ba531c-fe5e-4e8a-910a-8b77908015b9", how: "mit „deep warm female contralto, a woman in her forties“ im Stil", downloaded: false },
+      ar: { id: "fad8d957-7ecd-445c-8570-a2cc9e85d98d", downloaded: false },
     },
   },
 ];

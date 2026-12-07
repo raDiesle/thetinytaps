@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MenuTop } from "@/components/MenuTop";
-import { FEELING_SONG_ORDER, FEELING_SONGS, type FeelingSongDraft, feelingLyricsOf } from "@/content/feelingSongDrafts";
+import { FEELING_SONG_ORDER, FEELING_SONGS, type FeelingSongDraft, feelingLyricsOf, type SongTake } from "@/content/feelingSongDrafts";
 import { DRAFT_LANGUAGES, languagesOf, lyricsOf, SONG_DRAFTS, SONG_GUIDE, type SongDraft, type SongVersion } from "@/content/songDrafts";
 import { useTitle } from "@/lib/title";
 import "@/styles/ideas.css";
@@ -76,6 +76,20 @@ function VersionBlocks({ version }: { version: SongVersion }) {
   );
 }
 
+/** The take chosen for a language, with its link on suno.com and whether it is downloaded yet. */
+function TakeLine({ take }: { take: SongTake | undefined }) {
+  if (!take) return <p className="ideas-hint">Noch nicht gemacht</p>;
+  return (
+    <p className="ideas-hint">
+      Gewählt:{" "}
+      <a href={`https://suno.com/song/${take.id}`} target="_blank" rel="noreferrer">
+        auf suno.com anhören
+      </a>
+      {take.how ? ` (${take.how})` : ""} · {take.downloaded ? "heruntergeladen ✓" : "wartet auf den nächsten Monat zum Herunterladen"}
+    </p>
+  );
+}
+
 /** A song about feelings (area P): its words and Suno fields per language, in the order they are made. */
 function FeelingSongPanel({ song }: { song: FeelingSongDraft }) {
   const languages = FEELING_SONG_ORDER.map((id) => DRAFT_LANGUAGES.find((language) => language.id === id)).filter((language) => language !== undefined);
@@ -97,6 +111,7 @@ function FeelingSongPanel({ song }: { song: FeelingSongDraft }) {
           {languages.map((language) => (
             <div key={language.id} lang={language.id}>
               <h4>{language.label}</h4>
+              <TakeLine take={song.takes?.[language.id]} />
               <PasteBlock field="Title" text={song.names[language.id]} />
               <PasteBlock field="Style of Music" text={`${song.style}, ${language.sungIn}`} />
               <PasteBlock field="Exclude Styles" text={song.exclude} />
