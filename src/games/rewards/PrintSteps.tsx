@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
-import { DESIGN, PRINT } from "./pageParts";
+import { BackArrowIcon, DESIGN, PRINT } from "./pageParts";
 import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintMedium, type PrintWay, type TickWay } from "./settings";
 import { AcrylicLink, MarkerLink, StickerLink } from "./shopLinks";
 
@@ -123,11 +123,13 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * The stepper, in one compact row on top of the step, never sticky – the same row in the wizard (＋ Neu) and while a
  * chart made is changed or printed: each step a number in a round and one word (`STEP_WORDS`), the steps done ticked,
  * the one on yellow (user request, 6 December 2026). A step done can be tapped to go back to it; `free` lets every
- * step be tapped, where the chart is made already (under „Bearbeiten“). **No „Zurück“ or „Weiter“ beside it** (user
- * request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard“): back is a tap on a step done,
- * and the way on stands in the step itself, where the hand already is – the arrow on the picked card (`OptionCard
- * onNext`), „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs (`ChartEditor next`); a choice of „output“ or „way“ goes on
- * by itself. **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die
+ * step be tapped, where the chart is made already (under „Bearbeiten“). **„Zurück“ stands at the row's start on every
+ * step** (user request, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“), one step back, in the
+ * row's own height – on the first step, with nothing before it, its place stays empty so the steps never move. **No
+ * „Weiter“ beside it** (user request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne
+ * mehr vertikalen Platz zu verschenken)“): the way on stands in the step itself, where the hand already is – the arrow
+ * on the picked card (`OptionCard onNext`), „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs (`ChartEditor next`); a
+ * choice of „output“ or „way“ goes on by itself. **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die
  * Linie nicht zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the steps are columns of one width with
  * the round always on the same line, and one unbroken track runs from round to round behind them, green up to the step
  * shown – which is the biggest round, yellow with a halo, its word bold under it.
@@ -150,8 +152,22 @@ export function StepRow({
   const at = steps.indexOf(step);
   const upTo = reached ? steps.indexOf(reached) : -1;
   const name = (s: WizardStep) => t(s === "kind" || s === "span" ? WIZARD_QUESTIONS[s] : STEP_NAMES[s]);
+  const before = at > 0 ? steps[at - 1] : undefined;
   return (
     <nav className="rw-step-row" aria-label={`${at + 1} / ${steps.length}: ${name(step)}`}>
+      {/* One step back, on every step; on the first its place stays, unseen, so the steps don't move. */}
+      <button
+        type="button"
+        className="rw-step-back"
+        title={before ? `${t(BACK)}: ${name(before)}` : undefined}
+        aria-hidden={!before || undefined}
+        tabIndex={before ? undefined : -1}
+        disabled={!before}
+        onClick={() => before && onStep(before)}
+      >
+        <BackArrowIcon />
+        <span className="rw-step-back-word">{t(BACK)}</span>
+      </button>
       <ol className="rw-stepper">
         {steps.map((s, i) => {
           // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
@@ -190,6 +206,9 @@ function StepTick() {
     </svg>
   );
 }
+
+/** „Zurück“: the step before the one shown, its question in the tooltip. */
+const BACK: EnglishFirst = { en: "Back", de: "Zurück", zh: "返回", hi: "पीछे", es: "Atrás", ar: "رجوع", ru: "Назад" };
 
 /** A step one can jump to says so under the mouse and to a screen reader, before the step's name. */
 const GO_TO_STEP: EnglishFirst = { en: "Go to", de: "Springen zu", zh: "跳到", hi: "यहाँ जाएँ", es: "Ir a", ar: "الانتقال إلى", ru: "Перейти к" };
@@ -613,18 +632,75 @@ function PaperCardsPic() {
   );
 }
 
-/** A small stack of shiny photo prints. */
+/**
+ * Cards as photo prints (user request, 7 December 2026): one photo of the usual 10 × 15 cm (4 × 6″, 2 : 3) with the
+ * cards on it edge to edge, as `photoLayout` lays them – no white between them, cut apart along the dashed lines –, and
+ * beside it a sheet of passport photos with a face on each, the print everyone knows cut apart the same way.
+ */
 function PhotoCardsPic() {
+  // The cards' small pictures: a sun, a star, a heart, a ball, a moon and a flower's middle.
+  const marks = [
+    <circle key="sun" cx="0" cy="0" r="5" fill={MAIN} />,
+    <path key="star" d="M0 -6 1.8 -1.9 6 -1.9 2.6 0.8 3.8 5 0 2.5 -3.8 5 -2.6 0.8 -6 -1.9 -1.8 -1.9 z" fill={MAIN} />,
+    <path key="heart" d="M0 5 C-7 0 -5 -6 0 -2.5 C5 -6 7 0 0 5 z" fill="#e5645a" />,
+    <circle key="ball" cx="0" cy="0" r="5" fill="#5aa9e6" />,
+    <path key="moon" d="M2 -5.5 A5.8 5.8 0 1 0 2 5.5 A4.5 4.5 0 1 1 2 -5.5 z" fill="#8a7ad6" />,
+    <circle key="dot" cx="0" cy="0" r="5" fill="#6cc070" />,
+  ];
+  const cell = 20;
+  const photo = { x: 6, y: 6, w: 46, h: 69 };
+  const grid = { x: photo.x + 3, y: photo.y + 4.5 };
+  const pass = { x: 66, y: 13, w: 21, h: 27, gap: 0 };
+  const sheet = { x: pass.x - 2.5, y: pass.y - 2.5, w: 2 * pass.w + 5, h: 2 * pass.h + 5 };
   return (
     <svg viewBox="0 0 120 80">
-      <g transform="rotate(-8 60 40)">
-        <rect x="30" y="14" width="44" height="56" rx="3" fill="#fff" stroke="#c9b9a0" strokeWidth="1" />
+      {/* The 10 × 15 photo: glossy paper, six cards touching each other. */}
+      <rect x={photo.x + 1.5} y={photo.y + 1.5} width={photo.w} height={photo.h} rx="1.5" fill="#00000022" />
+      <rect x={photo.x} y={photo.y} width={photo.w} height={photo.h} rx="1.5" fill="#fff" stroke="#c9b9a0" strokeWidth="1" />
+      {marks.map((mark, i) => {
+        const x = grid.x + (i % 2) * cell;
+        const y = grid.y + Math.floor(i / 2) * cell;
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={cell} height={cell} fill={CARD} />
+            <g transform={`translate(${x + cell / 2} ${y + cell / 2})`}>{mark}</g>
+          </g>
+        );
+      })}
+      {/* The cuts: one down the middle and two across, running out over the photo's edges. */}
+      <g stroke={INK} strokeWidth="0.9" strokeDasharray="2.2 1.6">
+        <path d={`M${grid.x + cell} ${photo.y - 3} V${photo.y + photo.h + 3}`} />
+        <path d={`M${photo.x - 3} ${grid.y + cell} H${photo.x + photo.w + 3} M${photo.x - 3} ${grid.y + 2 * cell} H${photo.x + photo.w + 3}`} />
       </g>
-      <g transform="rotate(6 60 40)">
-        <rect x="44" y="10" width="44" height="56" rx="3" fill="#fff" stroke="#c9b9a0" strokeWidth="1" />
-        <rect x="48" y="14" width="36" height="48" fill={CARD} />
-        <circle cx="66" cy="38" r="8" fill={MAIN} />
-        <path d="M50 16 l14 0 -14 14 z" fill="#ffffff90" />
+      <path d={`M${photo.x + 4} ${photo.y + 2} l14 0 -14 14 z`} fill="#ffffff70" />
+      <text x={photo.x + photo.w - 2} y={photo.y + photo.h + 4} fontSize="10" fill={INK}>
+        ✂
+      </text>
+      {/* Beside it passport photos, four on one print, a face on each, cut apart alike. */}
+      <rect x={sheet.x + 1.5} y={sheet.y + 1.5} width={sheet.w} height={sheet.h} rx="1.5" fill="#00000022" />
+      <rect x={sheet.x} y={sheet.y} width={sheet.w} height={sheet.h} rx="1.5" fill="#fff" stroke="#c9b9a0" strokeWidth="1" />
+      {[0, 1, 2, 3].map((i) => {
+        const x = pass.x + (i % 2) * pass.w;
+        const y = pass.y + Math.floor(i / 2) * pass.h;
+        const cx = x + pass.w / 2;
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={pass.w} height={pass.h} fill="#dfe9f2" />
+            <path d={`M${x + 2.5} ${y + pass.h} C${x + 3} ${y + 19} ${x + pass.w - 3} ${y + 19} ${x + pass.w - 2.5} ${y + pass.h} z`} fill="#5aa9e6" />
+            <ellipse cx={cx} cy={y + 12} rx="5.6" ry="6.6" fill="#f3c9a4" />
+            <path
+              d={`M${cx - 6} ${y + 11.5} C${cx - 6.5} ${y + 3.5} ${cx + 6.5} ${y + 3.5} ${cx + 6} ${y + 11.5} C${cx + 3} ${y + 7.5} ${cx - 3} ${y + 7.5} ${cx - 6} ${y + 11.5} z`}
+              fill="#7a4a2a"
+            />
+            <circle cx={cx - 2.1} cy={y + 12.6} r="0.8" fill={INK} />
+            <circle cx={cx + 2.1} cy={y + 12.6} r="0.8" fill={INK} />
+            <path d={`M${cx - 1.8} ${y + 15.3} Q${cx} ${y + 16.8} ${cx + 1.8} ${y + 15.3}`} fill="none" stroke={INK} strokeWidth="0.7" strokeLinecap="round" />
+          </g>
+        );
+      })}
+      <g stroke={INK} strokeWidth="0.9" strokeDasharray="2.2 1.6">
+        <path d={`M${pass.x + pass.w} ${sheet.y - 3} V${sheet.y + sheet.h + 3}`} />
+        <path d={`M${sheet.x - 3} ${pass.y + pass.h} H${sheet.x + sheet.w + 3}`} />
       </g>
     </svg>
   );
@@ -783,24 +859,33 @@ const PAPER_CARDS_CONS: Point[] = [
 const PHOTO_CARDS_PROS: Point[] = [
   POSTER_PROS[1],
   {
-    en: "✓ Ordered like holiday photos, at any photo service you like",
-    de: "✓ Bestellt wie Urlaubsfotos, bei jedem Fotoservice Ihrer Wahl",
-    zh: "✓ 像洗旅行照片一样，任何您喜欢的冲印服务都行",
-    hi: "✓ छुट्टियों की फ़ोटो की तरह, अपनी पसंद की किसी भी फ़ोटो सेवा से",
-    es: "✓ Se piden como fotos de vacaciones, en el servicio de fotos que prefiera",
-    ar: "✓ تُطلب كصور العطلة من أي خدمة صور تفضّلونها",
-    ru: "✓ Заказываются как фото из отпуска, в любом фотосервисе на ваш выбор",
+    en: "✓ Like holiday photos: at a photo service of your choice, or on your own photo printer",
+    de: "✓ Wie Urlaubsfotos: beim Fotoservice Ihrer Wahl oder am eigenen Fotodrucker",
+    zh: "✓ 像洗旅行照片一样：在您选的冲印服务，或用自己的照片打印机",
+    hi: "✓ छुट्टियों की फ़ोटो की तरह: अपनी पसंद की फ़ोटो सेवा पर या अपने फ़ोटो प्रिंटर पर",
+    es: "✓ Como fotos de vacaciones: en el servicio de fotos que elija o en su propia impresora de fotos",
+    ar: "✓ كصور العطلة: لدى خدمة الصور التي تختارونها أو على طابعة الصور الخاصة بكم",
+    ru: "✓ Как фото из отпуска: в фотосервисе на ваш выбор или на своём фотопринтере",
+  },
+  {
+    en: "✓ Several cards on one photo, cut apart along the lines like passport photos",
+    de: "✓ Mehrere Karten auf einem Foto, an den Linien auseinandergeschnitten wie Passbilder",
+    zh: "✓ 一张照片上有好几张卡片，像证件照一样沿线剪开",
+    hi: "✓ एक फ़ोटो पर कई कार्ड, पासपोर्ट फ़ोटो की तरह लाइनों पर काटे जाते हैं",
+    es: "✓ Varias tarjetas en una foto, se cortan por las líneas como fotos de carné",
+    ar: "✓ عدة بطاقات على صورة واحدة، تُقصّ على الخطوط مثل صور جواز السفر",
+    ru: "✓ Несколько карточек на одном фото – разрезать по линиям, как фото на паспорт",
   },
 ];
 const PHOTO_CARDS_CONS: Point[] = [
   {
-    en: "– A few days until they come",
-    de: "– Ein paar Tage, bis sie da sind",
-    zh: "– 要等几天才能拿到",
-    hi: "– आने में कुछ दिन लगते हैं",
-    es: "– Unos días hasta que llegan",
-    ar: "– بضعة أيام حتى تصل",
-    ru: "– Несколько дней до готовности",
+    en: "– From a photo service, a few days until they come",
+    de: "– Vom Fotoservice ein paar Tage, bis sie da sind",
+    zh: "– 冲印服务要等几天才能拿到",
+    hi: "– फ़ोटो सेवा से आने में कुछ दिन लगते हैं",
+    es: "– Del servicio de fotos, unos días hasta que llegan",
+    ar: "– من خدمة الصور: بضعة أيام حتى تصل",
+    ru: "– Из фотосервиса – несколько дней ожидания",
   },
 ];
 
@@ -1382,14 +1467,15 @@ export function MediumStep({
           selected={cardsOn === "photo"}
           onClick={() => onCardsOn("photo")}
           picture={<PhotoCardsPic />}
+          // Never „at a photo service“ alone: a photo printer at home prints them too (user request, 7 December 2026).
           title={t({
-            en: "As photo prints, at a photo service of your choice",
-            de: "Als Fotoabzüge, beim Fotoservice Ihrer Wahl",
-            zh: "冲印成照片，在您选的冲印服务",
-            hi: "फ़ोटो प्रिंट के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
-            es: "Como copias fotográficas, en el servicio de fotos que elija",
-            ar: "كصور مطبوعة لدى خدمة الصور التي تختارونها",
-            ru: "Фотоотпечатками, в фотосервисе на ваш выбор",
+            en: "As photo prints",
+            de: "Als Fotoabzüge",
+            zh: "冲印成照片",
+            hi: "फ़ोटो प्रिंट के रूप में",
+            es: "Como copias fotográficas",
+            ar: "كصور مطبوعة",
+            ru: "Фотоотпечатками",
           })}
           pros={all(PHOTO_CARDS_PROS)}
           cons={all(PHOTO_CARDS_CONS)}

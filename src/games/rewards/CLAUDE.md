@@ -227,10 +227,13 @@ at „Welche Ansicht?“ of that kind, or in the editor where the kind has none.
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `PrintSteps.tsx`, user feedback, 5 December
-2026): the stepper alone, from the page's corner across the row's whole width – **no „Zurück“ and no „Weiter“ beside
-it** (user request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne mehr vertikalen
-Platz zu verschenken)“, replacing the joined capsule of ← and → of the same day): back is a tap on a step done, and
-the way on stands in the step, where the hand already is – the arrow on the picked card (the wizard's questions, the
+2026): the stepper from the page's corner across the row's whole width, **„Zurück“ at its start on every step** (user
+request, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“; `.rw-step-back`, a slip of paper with
+the drawn arrow back and the word, the arrow alone on a phone, as high as a step's round so the row grows no taller):
+one step back, the question it leads to in its tooltip; on the first step its place stays, unseen, so the steps never
+move; a tap on a step done goes back too. **No „Weiter“ beside the stepper** (user request, 6 December 2026: „entferne
+die Zurück- und Weiter-Pfeile neben dem Wizard (ohne mehr vertikalen Platz zu verschenken)“): the way on stands in
+the step, where the hand already is – the arrow on the picked card (the wizard's questions, the
 cards' medium, the finish), **„Weiter zu Stil“ beside „Modus“ and its tabs „Bearbeiten“ and „Druckansicht“** on the step
 „Bearbeiten“ and „Weiter“ there on „Stil“ (`ChartEditor`'s `onNext`, `NextButton`, `.rw-edit-next`: yellow with its
 arrow in a round, on the sheet's own row, so it takes no row of its own; **once the chart was changed on the step it
@@ -239,8 +242,8 @@ on a layer of its own; user request, 7 December 2026: „nicht so sichtbar … j
 Glow, nicht zu stark“) – never a pulse that goes on, nor a glow before anything was changed; same request: „‚Bearbeiten‘ braucht einen
 Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“; named „Weiter zu Stil“ since 7 December 2026, user request: a way on
 names the step it leads to, never a bare „Fertig“, `rewards.test.ts`), and a choice of „Drucken oder am Bildschirm?“ or „Fest oder
-austauschbar?“ going on by itself; the print, the last step, has none. Never put ← or → beside the stepper again, nor a
-row of its own for a way on. The wizard's one way out
+austauschbar?“ going on by itself; the print, the last step, has none. Never put a „Weiter“ or → beside the stepper
+again, nor a row of its own for a way on or back. The wizard's one way out
 is „Abbrechen“, the note where the fold stands in daily use (`.rw-wizard-cancel`, user request, 6 December 2026:
 „Tafeln & Optionen“ there became „Abbrechen“): it leaves the wizard with nothing made, back to the chart in use, and
 the tabs no longer unfold in the wizard. No „Digital verwenden“ (user request, 5 December 2026), and **the
@@ -658,13 +661,18 @@ Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
   a time – edit, style, print or on screen? (with „Drucken“ a tile holding its answers: at a photo service or at home?, user
   requests, 6 and 7 December 2026 – never a step of its own later, nor a question under the cards), fixed or swappable?, where to print the cards?, acrylic and marking,
   print (`makeSteps`) –
-  with the stepper of one word a step (user request, 6 December 2026, replacing „never the numbered steps“; no ← or →
-  beside it since the same day, the way on in each step), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
+  with the stepper of one word a step (user request, 6 December 2026, replacing „never the numbered steps“; „Zurück“ at
+  its start since 7 December 2026, the way on in each step), compact and never sticky, never a fourth button or a second switch; what only matters for paper (fixed or swappable cards, arrow or field, A4 or poster, paper or
   photo cards, acrylic) is a step of it, never an option while editing, and the print's preview comes only in the last
   step, after every question (user request, 5 December 2026; `rewards.test.ts`).
 - **No print text names a photo service or shop of one country** (user request, 5 December 2026: they differ by
   country): „bei einem Fotoservice Ihrer Wahl“, never dm, Rossmann, Müller, CEWE or Pixum; and the first question about
-  printing says that grown-ups choose where they print, the site prescribing none (`rewards.test.ts`).
+  printing says that grown-ups choose where they print, the site prescribing none (`rewards.test.ts`). A choice that a
+  printer at home can make too never names the photo service in its title: the cards' „Als Fotoabzüge“ (user request,
+  7 December 2026: a photo printer at home prints them as well) says the service and the photo printer only in its ✓
+  line, and the days it takes only for the service. Its drawing (`PhotoCardsPic`) is a photo of the usual 10 × 15 cm
+  (2 : 3) with the cards on it edge to edge and the dashed cuts between them, as `photoLayout` lays them, and beside it
+  a print of passport photos with a face on each, the print everyone knows cut apart the same way (same request).
 - **A choice of the print wizard shows what it makes** (user request, 3 December 2026): a card with a small drawing of
   the result, its name, and in a few words what speaks for and against it (`OptionCard`, ✓ and – at the start of each
   line) – never a bare toggle or a paragraph of notes.

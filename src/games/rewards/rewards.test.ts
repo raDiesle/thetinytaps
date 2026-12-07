@@ -1201,13 +1201,22 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
   });
 
   // User request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne mehr vertikalen Platz
-  // zu verschenken)“ and „‚Bearbeiten‘ braucht einen Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“.
-  test("the stepper stands alone, and the way on is in each step: the picked card's arrow, „Fertig“ and „Weiter“ by the tabs", () => {
+  // zu verschenken)“ and „‚Bearbeiten‘ braucht einen Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“; then, 7 December
+  // 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“ – at the row's start, in its own height.
+  test("the stepper has „Zurück“ at its start, and the way on is in each step: the picked card's arrow, „Weiter“ by the tabs", () => {
     const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
     const row = steps.slice(steps.indexOf("export function StepRow"), steps.indexOf("function StepTick"));
     expect(row).not.toContain("rw-step-nav");
     expect(row).not.toContain("onStep(after)");
-    expect(row).toMatch(/<nav className="rw-step-row"[^>]*>\s*<ol className="rw-stepper">/);
+    expect(row).toMatch(/<nav className="rw-step-row"[^>]*>[\s\S]*<button[^>]*className="rw-step-back"[\s\S]*<\/button>\s*<ol className="rw-stepper">/);
+    // One back on every step but the first, whose place stays unseen so the steps never move.
+    const back = (step: WizardStep) =>
+      renderToStaticMarkup(createElement(StepRow, { steps: ["kind", "span", "edit", "style", "output"], step, onStep: () => {} })).match(
+        /<button[^>]*class="rw-step-back"[^>]*>/,
+      )?.[0] ?? "";
+    expect(back("kind")).toContain("disabled");
+    for (const step of ["span", "edit", "style", "output"] as WizardStep[]) expect(back(step)).not.toContain("disabled");
+    expect(back("style")).toContain('title="Back: Edit');
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).not.toContain(".rw-step-nav");
     expect(css).not.toMatch(/\.rw-step-row \{[^}]*flex-wrap: wrap/);

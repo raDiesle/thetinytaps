@@ -167,14 +167,71 @@
 
 /*
  * The stepper (`StepRow`): never sticky, each step a number in a round and one word (user request, 6 December 2026) –
- * the same row in the wizard (＋ Neu) and while a chart is changed or printed. No „Zurück“ or „Weiter“ beside it (user
- * request, 6 December 2026: they went, and the stepper takes the row's whole width, never a row taller for it): back
- * is a tap on a step done, the way on stands in the step itself.
+ * the same row in the wizard (＋ Neu) and while a chart is changed or printed. „Zurück“ at its start on every step (user
+ * request, 7 December 2026), in the row's own height; no „Weiter“ beside it (user request, 6 December 2026: never a row
+ * taller for them): the way on stands in the step itself.
  */
 .rw-step-row {
   display: flex;
+  align-items: flex-start;
+  gap: 10px;
   width: 100%;
   padding: 4px 0;
+}
+
+/* „Zurück“: a slip of plain paper with the drawn arrow back, as high as a step's round, never taller than the row. On
+   the first step its place stays, unseen, so the steps keep their columns. */
+.rw-step-row .rw-step-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--rw-step-back-h, 40px);
+  margin: 0;
+  padding: 0 14px 0 10px;
+  border: 1.5px solid #3d304599;
+  border-radius: 999px;
+  background: var(--paper-grain), color-mix(in srgb, var(--paper) 55%, #fff);
+  box-shadow: 0 2px 0 #3d304559;
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rw-step-row .rw-step-back:hover:not(:disabled) {
+  background: var(--paper-grain), #fff;
+}
+
+.rw-step-row .rw-step-back:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: none;
+}
+
+.rw-step-row .rw-step-back:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-step-row .rw-step-back:disabled {
+  visibility: hidden;
+}
+
+/* On a phone the arrow alone (its word in the tooltip and read out), so the stepper keeps the line. */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-step-row .rw-step-back {
+    --rw-step-back-h: 36px;
+    padding: 0 8px;
+  }
+
+  .rw-step-back-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .rw-step-row button {
