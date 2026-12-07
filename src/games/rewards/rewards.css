@@ -4688,49 +4688,249 @@
   align-items: stretch;
   width: min(220px, 42vw);
   margin: 0;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px #2a1e5c40;
 }
 
 .rw-photo img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0 0 4px 4px;
+  border-radius: 4px;
   background: #fff;
+  box-shadow: 0 2px 10px #2a1e5c40;
 }
 
-/* „Speichern“ and „Teilen“ on a strip of paper fixed to the photo's top edge (user request, 7 December 2026: „direkt
-   oben am Bild … mehr integriert beim Bild als darunter mit Abstand“), the poster's the same (`.rw-poster-buttons`). */
-.rw-photo figcaption,
-.rw-poster-buttons {
+/* „Speichern“ and „Teilen“ as two small drawn signs on a tab joined to the picture's top edge, at its right (user
+   request, 7 December 2026: „kleiner … als nur Symbol direkt oben an das Bild“; `SaveShare`), poster and photo prints
+   alike – their words only in the tooltip and read out. */
+.rw-save-share {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 12px 12px 0 0;
+  align-self: flex-end;
+  gap: 4px;
+  margin: 0 10px -2px 0;
+  padding: 4px 6px 3px;
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
   background: #fffdf4;
-  border-bottom: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 .rw-photo-button {
-  display: inline-flex;
-  flex: 1 1 auto;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 4px 12px;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--sunshine);
-  color: inherit;
+  color: var(--ink);
   font: inherit;
-  font-weight: 700;
   text-decoration: none;
   box-shadow: 0 2px 0 var(--ink);
   cursor: pointer;
+}
+
+.rw-photo-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rw-photo-button:hover {
+  transform: translateY(-1px);
+}
+
+/* The print step's tabs (`PrintTabs`): what is made – picture cards, poster, A4, stars – side by side as tabs with a
+   big radio each, the one open joined to its panel below (user request, 7 December 2026). */
+.rw-print-tabs {
+  margin-top: 14px;
+}
+
+.rw-print-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.rw-print-tab {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  margin-bottom: -3px;
+  padding: 6px 16px 8px 12px;
+  border: 3px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: color-mix(in srgb, #fffdf4 70%, #e8e0d0);
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rw-print-tab:hover {
+  background: #fffdf4;
+}
+
+.rw-print-tab-on {
+  position: relative;
+  z-index: 1;
+  border-color: var(--ink);
+  background: #fffdf4;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.rw-print-tab-radio {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.rw-print-tab-on .rw-print-tab-radio {
+  background: var(--sunshine);
+}
+
+.rw-print-tab-on .rw-print-tab-radio::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.rw-print-tab-sign svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.rw-print-tab-panel {
+  padding: 12px 14px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fffdf4;
+}
+
+.rw-print-tab-panel > .settings-group:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-print-tab {
+    min-height: 44px;
+    padding: 4px 10px 6px 8px;
+    font-size: 0.95rem;
+  }
+
+  .rw-print-tab-sign svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .rw-print-tab-panel {
+    padding: 8px;
+  }
+}
+
+/* A group whose name is the tab over it (`PhotoPrint`, the poster, A4 in `PrintTabs`) has no heading of its own. */
+.rw-untitled {
+  border: 0;
+}
+
+/* Every choice of the print step looks like a radio (user request, 7 December 2026: „mit Radio-Button-Stil“): a ring
+   before its words, filled yellow with an ink dot when chosen. */
+:root .settings.rw-print-panel .choice button {
+  position: relative;
+  padding-left: 34px;
+}
+
+:root .settings.rw-print-panel .choice button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  margin-top: -9px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+:root .settings.rw-print-panel .choice button.selected::before {
+  background: radial-gradient(circle, var(--ink) 0 3.5px, var(--sunshine) 4px);
+}
+
+/* „Anleitung“ beckons from the stepper while the print step is shown (user request, 7 December 2026: „Anleitung rot
+   leuchten lassen, wenn man auf dem Schritt ‚Drucken‘ ist“): a red round in a still red halo, its word red and bold –
+   nothing moves. */
+.rw-stepper-beckon .rw-stepper-dot {
+  border-color: #c8322b;
+  background: #e5463d;
+  color: #fff;
+  box-shadow:
+    0 2px 0 #8c1f1a,
+    0 0 0 5px color-mix(in srgb, #e5463d 35%, transparent),
+    0 0 14px 4px color-mix(in srgb, #e5463d 45%, transparent);
+}
+
+.rw-stepper-beckon .rw-stepper-word {
+  color: #c8322b;
+  font-weight: 800;
+}
+
+/* The big way on from the print step to the guide (`GuideNext`): a red paper slip as wide as the page. */
+.rw-guide-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 20px;
+  border: 3px solid #8c1f1a;
+  border-radius: 18px;
+  background: #e5463d;
+  color: #fff;
+  font: inherit;
+  text-align: start;
+  box-shadow: 0 5px 0 #8c1f1a;
+  cursor: pointer;
+}
+
+.rw-guide-next strong {
+  font-size: 1.35rem;
+}
+
+.rw-guide-next-words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rw-guide-next-words > span {
+  font-size: 0.95rem;
+}
+
+.rw-guide-next-arrow svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
+.rw-guide-next:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 #8c1f1a;
 }
 
 /* The wizard's last step, „Anleitung“ (`PrintGuide`): never folded and without emoji (user request, 7 December 2026) –
@@ -4800,8 +5000,10 @@
   padding-top: 7px;
 }
 
-/* The print step's ideas for finishing and using the chart (`PrintTips`): tiles with a drawing each, tapped on and off
-   and saved (user request, 7 December 2026) – picked with the option cards' thick ink edge and a tick in the corner. */
+/* The print step's ideas for finishing and using the chart (`PrintTips`): tiles with a drawing each, picked and saved
+   (user requests, 7 December 2026) – stickers or pen as radios (one of the two), arrow and Velcro as check boxes, the
+   picked ones with the option cards' thick ink edge. The tiles share the box's whole width („sollen verfügbare Breite
+   einnehmen“), the struck magnets a narrow tile at the end. */
 .rw-print-tips {
   margin-top: 6px;
   padding: 14px 18px;
@@ -4820,8 +5022,8 @@
 }
 
 .rw-print-tips-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 12px 0 0;
   padding: 0;
@@ -4830,6 +5032,7 @@
 
 .rw-print-tips-list > li {
   display: flex;
+  flex: 1 1 180px;
 }
 
 .rw-print-tip {
@@ -4865,7 +5068,6 @@
 }
 
 .rw-print-tip-picture {
-  position: relative;
   display: block;
   padding: 6px;
   border-radius: 12px;
@@ -4878,27 +5080,74 @@
   max-height: 110px;
 }
 
-/* The tick in the picture's corner: an empty ring while off, filled yellow with a tick while on. */
+.rw-print-tip-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* A radio for stickers or pen, a check box for the arrow and Velcro: empty while off, yellow with a dot or a tick on. */
 .rw-print-tip-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
+  position: relative;
+  flex: none;
   box-sizing: border-box;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border: 3px solid color-mix(in srgb, var(--ink) 50%, transparent);
-  border-radius: 8px;
+  border-radius: 7px;
   background: #fff;
-  font-weight: 900;
-  font-size: 1.1rem;
-  line-height: 1;
+}
+
+.rw-print-tip-radio .rw-print-tip-check {
+  border-radius: 50%;
 }
 
 .rw-print-tip[aria-pressed="true"] .rw-print-tip-check {
   border-color: var(--ink);
   background: var(--sunshine);
+}
+
+.rw-print-tip-radio[aria-pressed="true"] .rw-print-tip-check::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.rw-print-tip-box[aria-pressed="true"] .rw-print-tip-check::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 1px;
+  width: 6px;
+  height: 12px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+/* Magnets: a narrow tile that can't be picked, struck through. */
+.rw-print-tips-list > li.rw-print-tip-no {
+  flex: 0 1 110px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 2px dashed color-mix(in srgb, #c62828 60%, transparent);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.rw-print-tip-no .rw-print-tip-picture svg {
+  max-height: 60px;
+}
+
+.rw-print-tip-no s {
+  font-weight: 700;
+  text-decoration-color: #c62828;
+  text-decoration-thickness: 2px;
 }
 
 .rw-preview-pages {
@@ -5564,26 +5813,21 @@
   font: inherit;
 }
 
-/* The poster big as it will come, filling the sheet to its edges, its buttons on a strip fixed to its top edge. */
+/* The poster big as it will come, filling the sheet to its edges, its signs on a small tab at its top edge. */
 .rw-poster-figure {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   width: min(100%, calc(70vh * var(--rw-poster-ratio, 1)));
   margin: 14px auto;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px #2a1e5c40;
 }
 
 .rw-poster-frame {
   position: relative;
   border-radius: 4px;
   background: #fff;
+  box-shadow: 0 2px 12px #2a1e5c40;
   overflow: hidden;
-}
-
-.rw-poster-buttons + .rw-poster-frame {
-  border-radius: 0 0 4px 4px;
 }
 
 .rw-poster-open {

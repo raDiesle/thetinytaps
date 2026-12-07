@@ -70,9 +70,10 @@ describe("photo prints", () => {
     expect(cardCm(photoLayout(photoFormat("10x15"), MIN_CARD_MM, 7, LEAST_CARD_MM), "de")).toBe("5,1 × 3,8");
   });
 
-  test("an unknown or old saved format is the first one", () => {
+  test("an unknown or missing format is the default, 10 × 15", () => {
     expect(photoFormat(undefined).id).toBe("10x15");
-    expect(photoFormat("9x13").id).toBe("10x15");
+    expect(photoFormat("7x10").id).toBe("10x15");
+    expect(photoFormat("9x13").id).toBe("9x13");
   });
 
   test("cards split into photos, never none", () => {
@@ -81,9 +82,10 @@ describe("photo prints", () => {
   });
 });
 
-// User request, 7 December 2026: „biete mehrere Größen an“ – the picture cards small, medium or large on a photo print.
-test("picture cards on photos come in three sizes", () => {
-  expect(Object.keys(CARD_SIZES)).toEqual(["small", "medium", "large"]);
+// User request, 7 December 2026: „biete mehrere Größen an“ – the picture cards small, medium, large or very large on a
+// photo print („biete mehr Größen an“, asked again the same day, brought the fourth).
+test("picture cards on photos come in four sizes", () => {
+  expect(Object.keys(CARD_SIZES)).toEqual(["small", "medium", "large", "xlarge"]);
   expect(CARD_SIZES.medium).toEqual({ min: MIN_CARD_MM, least: LEAST_CARD_MM });
   expect(CARD_SIZES.small.min).toBeLessThan(CARD_SIZES.medium.min);
   expect(CARD_SIZES.large.min).toBeGreaterThan(CARD_SIZES.medium.min);
@@ -94,6 +96,7 @@ test("picture cards on photos come in three sizes", () => {
       return l.cols * l.rows;
     };
     expect(per("small")).toBeGreaterThan(per("large"));
-    expect(per("large")).toBeGreaterThanOrEqual(1);
+    expect(per("large")).toBeGreaterThanOrEqual(per("xlarge"));
+    expect(per("xlarge")).toBeGreaterThanOrEqual(1);
   }
 });

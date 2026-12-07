@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { PrintRoot } from "@/components/PrintRoot";
-import { Choice, SettingsGroup, Toggle } from "@/components/SettingControls";
+import { Choice, Toggle } from "@/components/SettingControls";
 import { type EnglishFirst, type Localized, useT } from "@/lib/language";
 import { type Board, fourWeeks, NO_LINKED } from "./board";
 import { BoardSheet, type SheetLook, useRewardLabel, useTaskLabel } from "./BoardSheet";
@@ -12,8 +12,9 @@ import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
 import { PrintGuide } from "./PrintGuide";
-import { extrasFor, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
-import { defaultExtras, type PrintOptions, type PrintWay } from "./settings";
+import { extrasFor, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { type PrintTab, PrintTabs } from "./PrintTabs";
+import { defaultExtras, type PrintOptions, type PrintWay, withOneMark } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
 
 /** Print options both panels share. */
@@ -140,7 +141,7 @@ export function PrintPanel({
   const photos = usePhotoUrls(board.tasks.flatMap((task) => (task.photo ? [task.photo] : [])));
   // The ideas a board can have (no arrow), and those picked.
   const can = { cards: way === "cards", arrow: false };
-  const extras = (chosen.extras ?? defaultExtras(can)).filter((e) => extrasFor(can).includes(e));
+  const extras = withOneMark((chosen.extras ?? defaultExtras(can)).filter((e) => extrasFor(can).includes(e)));
   // Stars and task cards differ in size on their photos: the guide names only the photo size.
   const { size, inches } = usePhotoFacts(options.photo);
 
@@ -192,173 +193,196 @@ export function PrintPanel({
       onChange={(patch) => onChange({ poster: { ...options.poster, ...patch } })}
     />
   );
+  // The cards, the stars, the poster and the A4 pages as tabs side by side (user request, 7 December 2026); the cards
+  // before the chart itself („Bildkarten vor dem eigentlichen Planer“).
+  const tabs: PrintTab[] = [
+    ...(way === "cards" && cardsOn === "photo"
+      ? [
+          {
+            id: "cards" as const,
+            content: (
+              <PhotoPrint
+                note={t({
+                  en: "Every task and the reward as a card: with Velcro they hang beside the chart and are swapped whenever something else counts.",
+                  de: "Jede Aufgabe und die Belohnung als Karte: mit Klett hängen sie neben der Tafel und werden getauscht, wann immer etwas anderes zählt.",
+                  zh: "每个任务和奖励各一张卡片：用魔术贴挂在奖励表旁边，想换的时候随时换。",
+                  hi: "हर काम और इनाम एक कार्ड के रूप में: वेल्क्रो से वे चार्ट के पास टँगते हैं और जब भी कुछ और गिनना हो, बदल दिए जाते हैं।",
+                  es: "Cada tarea y el premio como tarjeta: con velcro cuelgan junto a la tabla y se cambian cuando cuenta otra cosa.",
+                  ar: "كل مهمة والمكافأة كبطاقة: تُعلّق بالفيلكرو بجانب اللوحة وتُبدّل كلما صار شيء آخر هو المهم.",
+                  ru: "Каждое задание и награда – карточкой: на липучках они висят рядом с таблицей и меняются, когда важно другое.",
+                })}
+                cards={[
+                  ...board.tasks.map((task) => {
+                    const own = task.photo ? photos.get(task.photo) : undefined;
+                    return { emoji: task.emoji, picture: own ?? itemPicture(task, "task"), ...(own ? { photo: true } : {}), label: taskLabel(task) };
+                  }),
+                  ...(board.reward ? [{ emoji: board.reward.emoji, picture: itemPicture(board.reward, "reward"), label: rewardLabel(board.reward) }] : []),
+                ]}
+                min={MIN_CARD_MM}
+                least={LEAST_CARD_MM}
+                size={options.cardSize}
+                onSize={(cardSize) => onChange({ cardSize })}
+                theme={theme}
+                name={t({
+                  en: "reward-chart-cards",
+                  de: "belohnungstafel-karten",
+                  zh: "奖励表-卡片",
+                  hi: "इनाम-चार्ट-कार्ड",
+                  es: "tabla-de-premios-tarjetas",
+                  ar: "لوحة-المكافآت-بطاقات",
+                  ru: "таблица-наград-карточки",
+                })}
+                format={options.photo}
+                onFormat={(photo) => onChange({ photo })}
+              />
+            ),
+          },
+          {
+            id: "stars" as const,
+            content: (
+              <PhotoPrint
+                note={t({
+                  de: "Ein Foto voller Zeichen der Tafel: ausgeschnitten und mit Klettpunkten bekommt Ihr Kind jeden Stern zum Selbst-Ankletten, und die Tafel hält viele Wochen.",
+                  en: "A photo full of the chart’s marks: cut out and with Velcro dots, every star is one your child can stick on, and the chart lasts many weeks.",
+                  zh: "一张印满奖励表标记的照片：剪开并贴上魔术贴后，孩子可以自己贴上每一颗星星，奖励表能用好几周。",
+                  hi: "चार्ट के निशानों से भरी एक फ़ोटो: काटकर वेल्क्रो डॉट लगाने पर हर सितारा बच्चा खुद चिपका सकता है, और चार्ट कई हफ़्ते चलता है।",
+                  es: "Una foto llena de las marcas de la tabla: recortadas y con puntos de velcro, su peque puede pegar cada estrella, y la tabla dura muchas semanas.",
+                  ar: "صورة مليئة بعلامات اللوحة: بعد قصّها وإضافة نقاط الفيلكرو يستطيع طفلكم تثبيت كل نجمة بنفسه، وتدوم اللوحة أسابيع كثيرة.",
+                  ru: "Фото, полное значков таблицы: вырезанные и с липучками, каждую звезду ребёнок сможет прикрепить сам, а таблица прослужит много недель.",
+                })}
+                cards={Array.from({ length: stars.cols * stars.rows }, () => ({ emoji: mark.emoji, picture: markPicture(mark) }))}
+                min={MIN_STAR_MM}
+                theme={theme}
+                name={t({
+                  de: "belohnungstafel-sterne",
+                  en: "reward-chart-stars",
+                  zh: "奖励表-星星",
+                  hi: "इनाम-चार्ट-सितारे",
+                  es: "tabla-de-premios-estrellas",
+                  ar: "لوحة-المكافآت-نجوم",
+                  ru: "таблица-наград-звёзды",
+                })}
+                format={options.photo}
+                onFormat={(photo) => onChange({ photo })}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(medium === "poster" ? [{ id: "poster" as const, content: poster }] : []),
+    ...(medium === "a4" || onPaper
+      ? [
+          {
+            id: "a4" as const,
+            content: (
+              <>
+                <div className="settings-group rw-untitled">
+                  <Choice
+                    label={t(PRINT_WORDS.page)}
+                    value={options.orientation}
+                    onChange={(value) => onChange({ orientation: value })}
+                    options={[
+                      { value: "auto", label: t(PRINT_WORDS.auto) },
+                      { value: "landscape", label: t(PRINT_WORDS.landscape) },
+                      { value: "portrait", label: t(PRINT_WORDS.portrait) },
+                    ]}
+                  />
+                  {medium === "a4" && board.kind === "month" && !fourWeeks(board) && (
+                    <Choice
+                      label={t({ de: "Monat", en: "Month", zh: "月份", hi: "महीना", es: "Mes", ar: "الشهر", ru: "Месяц" })}
+                      value={options.nextMonth ? "next" : "this"}
+                      onChange={(value) => onChange({ nextMonth: value === "next" })}
+                      options={[
+                        { value: "this", label: t({ de: "Dieser", en: "This one", zh: "本月", hi: "यही", es: "Este", ar: "هذا الشهر", ru: "Этот" }) },
+                        {
+                          value: "next",
+                          label: t({ de: "Nächster", en: "Next", zh: "下个月", hi: "अगला", es: "El próximo", ar: "الشهر القادم", ru: "Следующий" }),
+                        },
+                      ]}
+                    />
+                  )}
+                  <InkChoice color={options.color} onChange={(color) => onChange({ color })} />
+                  {medium === "a4" && (
+                    <Toggle
+                      label={t({
+                        de: "Felder zum Ausmalen (statt leerer Kreise zum Bekleben)",
+                        en: "Fields to color in (instead of empty circles for stickers)",
+                        zh: "可涂色的格子（代替贴贴纸的空圆圈）",
+                        hi: "रंग भरने वाले खाने (स्टिकर के लिए खाली गोलों की जगह)",
+                        es: "Casillas para colorear (en vez de círculos vacíos para pegatinas)",
+                        ar: "خانات للتلوين (بدل دوائر فارغة للملصقات)",
+                        ru: "Клеточки для раскрашивания (вместо пустых кружков для наклеек)",
+                      })}
+                      checked={options.colorIn}
+                      onChange={(colorIn) => onChange({ colorIn })}
+                    />
+                  )}
+                  {onPaper && (
+                    <Toggle
+                      label={t({
+                        de: "Sterne zum Ausschneiden und Aufkleben",
+                        en: "Stars to cut out and stick on",
+                        zh: "可剪下粘贴的星星",
+                        hi: "काटकर चिपकाने के लिए सितारे",
+                        es: "Estrellas para recortar y pegar",
+                        ar: "نجوم للقص واللصق",
+                        ru: "Звёзды, чтобы вырезать и наклеить",
+                      })}
+                      checked={options.stickers}
+                      onChange={(stickers) => onChange({ stickers })}
+                    />
+                  )}
+                  {onPaper && (
+                    <Toggle
+                      label={t({
+                        de: "Aufgaben und Belohnung als Bildkarten zum Ausschneiden",
+                        en: "Tasks and reward as picture cards to cut out",
+                        zh: "任务和奖励的图片卡，可剪下",
+                        hi: "काम और इनाम काटने वाले तस्वीर कार्ड के रूप में",
+                        es: "Tareas y premio como tarjetas con imágenes para recortar",
+                        ar: "المهام والمكافأة كبطاقات صور للقص",
+                        ru: "Задания и награда карточками с картинками для вырезания",
+                      })}
+                      checked={!!options.cards}
+                      onChange={(cards) => onChange({ cards })}
+                    />
+                  )}
+                  <p className="setting-note">
+                    {medium === "a4" &&
+                      t({
+                        de: "Gedruckt wird die Tafel leer – die Sterne kommen mit Aufklebern, Stempeln oder Buntstiften darauf. Laminiert (oder in einer Klarsichthülle) hält sie mit abwischbarem Stift viele Wochen.",
+                        en: "The chart prints empty – the stars go on with stickers, stamps or crayons. Laminated (or in a clear sleeve) and used with a wipe-off marker, it lasts many weeks.",
+                        zh: "奖励表打印出来是空的——星星用贴纸、印章或彩色笔加上去。过塑（或放进透明文件套）后用可擦笔，能用好几周。",
+                        hi: "चार्ट खाली छपता है – सितारे स्टिकर, ठप्पे या रंगीन पेंसिल से लगते हैं। लैमिनेट करके (या प्लास्टिक कवर में रखकर) मिटने वाले पेन के साथ यह कई हफ़्ते चलता है।",
+                        es: "La tabla se imprime vacía: las estrellas se ponen con pegatinas, sellos o lápices de colores. Plastificada (o en una funda transparente) y con un rotulador borrable, dura muchas semanas.",
+                        ar: "تُطبع اللوحة فارغة – وتُضاف النجوم بالملصقات أو الأختام أو الأقلام الملونة. إذا غُلّفت (أو وُضعت في غلاف شفاف) واستُخدم قلم قابل للمسح، تدوم أسابيع كثيرة.",
+                        ru: "Таблица печатается пустой – звёзды появляются с наклейками, штампами или карандашами. В ламинате (или в прозрачном файле) и со стираемым маркером она прослужит много недель.",
+                      })}
+                    {medium === "a4" && <StickerLink />}
+                    {onPaper && options.cards && (
+                      <>
+                        {` ${t(BOARD_CARDS_NOTE)}`}
+                        <VelcroLink />
+                      </>
+                    )}
+                  </p>
+                  <button type="button" className="rw-print-button" onClick={() => window.print()}>
+                    🖨️ {t(PRINT_WORDS.now)}
+                  </button>
+                </div>
+                <Preview orientation={orientation}>{pages}</Preview>
+              </>
+            ),
+          },
+        ]
+      : []),
+  ];
   return (
     <section className="settings rw-print-panel">
       {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
       <PrintTips poster={medium === "poster"} {...can} picked={extras} onPick={(next) => onChange({ extras: next })} />
-      {/* The photo prints before the chart itself (user request, 7 December 2026: „Bildkarten vor dem eigentlichen Planer“). */}
-      {way === "cards" && cardsOn === "photo" && (
-        <PhotoPrint
-          title={`${mark.emoji} ${t({ de: "Sterne zum Ankletten: als Fotoabzug", en: "Stars to stick on with Velcro: as a photo print", zh: "用魔术贴贴的星星：冲印成照片", hi: "वेल्क्रो से चिपकाने वाले सितारे: फ़ोटो प्रिंट", es: "Estrellas para pegar con velcro: como copia fotográfica", ar: "نجوم للتثبيت بالفيلكرو: كصورة مطبوعة", ru: "Звёзды на липучках: как фотоотпечаток" })}`}
-          note={t({
-            de: "Ein Foto voller Zeichen der Tafel: ausgeschnitten und mit Klettpunkten bekommt Ihr Kind jeden Stern zum Selbst-Ankletten, und die Tafel hält viele Wochen.",
-            en: "A photo full of the chart’s marks: cut out and with Velcro dots, every star is one your child can stick on, and the chart lasts many weeks.",
-            zh: "一张印满奖励表标记的照片：剪开并贴上魔术贴后，孩子可以自己贴上每一颗星星，奖励表能用好几周。",
-            hi: "चार्ट के निशानों से भरी एक फ़ोटो: काटकर वेल्क्रो डॉट लगाने पर हर सितारा बच्चा खुद चिपका सकता है, और चार्ट कई हफ़्ते चलता है।",
-            es: "Una foto llena de las marcas de la tabla: recortadas y con puntos de velcro, su peque puede pegar cada estrella, y la tabla dura muchas semanas.",
-            ar: "صورة مليئة بعلامات اللوحة: بعد قصّها وإضافة نقاط الفيلكرو يستطيع طفلكم تثبيت كل نجمة بنفسه، وتدوم اللوحة أسابيع كثيرة.",
-            ru: "Фото, полное значков таблицы: вырезанные и с липучками, каждую звезду ребёнок сможет прикрепить сам, а таблица прослужит много недель.",
-          })}
-          cards={Array.from({ length: stars.cols * stars.rows }, () => ({ emoji: mark.emoji, picture: markPicture(mark) }))}
-          min={MIN_STAR_MM}
-          theme={theme}
-          name={t({
-            de: "belohnungstafel-sterne",
-            en: "reward-chart-stars",
-            zh: "奖励表-星星",
-            hi: "इनाम-चार्ट-सितारे",
-            es: "tabla-de-premios-estrellas",
-            ar: "لوحة-المكافآت-نجوم",
-            ru: "таблица-наград-звёзды",
-          })}
-          format={options.photo}
-          onFormat={(photo) => onChange({ photo })}
-        />
-      )}
-      {way === "cards" && cardsOn === "photo" && (
-        <PhotoPrint
-          title={`🃏 ${t({ en: "Tasks and reward as photo prints", de: "Aufgaben und Belohnung als Fotoabzug", zh: "任务和奖励冲印成照片", hi: "काम और इनाम फ़ोटो प्रिंट के रूप में", es: "Tareas y premio como copias fotográficas", ar: "المهام والمكافأة كصور مطبوعة", ru: "Задания и награда фотоотпечатками" })}`}
-          note={t({
-            en: "Every task and the reward as a card: with Velcro they hang beside the chart and are swapped whenever something else counts.",
-            de: "Jede Aufgabe und die Belohnung als Karte: mit Klett hängen sie neben der Tafel und werden getauscht, wann immer etwas anderes zählt.",
-            zh: "每个任务和奖励各一张卡片：用魔术贴挂在奖励表旁边，想换的时候随时换。",
-            hi: "हर काम और इनाम एक कार्ड के रूप में: वेल्क्रो से वे चार्ट के पास टँगते हैं और जब भी कुछ और गिनना हो, बदल दिए जाते हैं।",
-            es: "Cada tarea y el premio como tarjeta: con velcro cuelgan junto a la tabla y se cambian cuando cuenta otra cosa.",
-            ar: "كل مهمة والمكافأة كبطاقة: تُعلّق بالفيلكرو بجانب اللوحة وتُبدّل كلما صار شيء آخر هو المهم.",
-            ru: "Каждое задание и награда – карточкой: на липучках они висят рядом с таблицей и меняются, когда важно другое.",
-          })}
-          cards={[
-            ...board.tasks.map((task) => {
-              const own = task.photo ? photos.get(task.photo) : undefined;
-              return { emoji: task.emoji, picture: own ?? itemPicture(task, "task"), ...(own ? { photo: true } : {}), label: taskLabel(task) };
-            }),
-            ...(board.reward ? [{ emoji: board.reward.emoji, picture: itemPicture(board.reward, "reward"), label: rewardLabel(board.reward) }] : []),
-          ]}
-          min={MIN_CARD_MM}
-          least={LEAST_CARD_MM}
-          size={options.cardSize}
-          onSize={(cardSize) => onChange({ cardSize })}
-          theme={theme}
-          name={t({
-            en: "reward-chart-cards",
-            de: "belohnungstafel-karten",
-            zh: "奖励表-卡片",
-            hi: "इनाम-चार्ट-कार्ड",
-            es: "tabla-de-premios-tarjetas",
-            ar: "لوحة-المكافآت-بطاقات",
-            ru: "таблица-наград-карточки",
-          })}
-          format={options.photo}
-          onFormat={(photo) => onChange({ photo })}
-        />
-      )}
-      {medium === "poster" && poster}
-      {(medium === "a4" || onPaper) && (
-        <SettingsGroup
-          title={`📄 ${t({ en: "On A4 paper", de: "Auf A4-Papier", zh: "打印在纸上", hi: "कागज़ पर", es: "En papel A4", ar: "على الورق", ru: "На бумаге А4" })}`}
-        >
-          <Choice
-            label={t(PRINT_WORDS.page)}
-            value={options.orientation}
-            onChange={(value) => onChange({ orientation: value })}
-            options={[
-              { value: "auto", label: t(PRINT_WORDS.auto) },
-              { value: "landscape", label: t(PRINT_WORDS.landscape) },
-              { value: "portrait", label: t(PRINT_WORDS.portrait) },
-            ]}
-          />
-          {medium === "a4" && board.kind === "month" && !fourWeeks(board) && (
-            <Choice
-              label={t({ de: "Monat", en: "Month", zh: "月份", hi: "महीना", es: "Mes", ar: "الشهر", ru: "Месяц" })}
-              value={options.nextMonth ? "next" : "this"}
-              onChange={(value) => onChange({ nextMonth: value === "next" })}
-              options={[
-                { value: "this", label: t({ de: "Dieser", en: "This one", zh: "本月", hi: "यही", es: "Este", ar: "هذا الشهر", ru: "Этот" }) },
-                { value: "next", label: t({ de: "Nächster", en: "Next", zh: "下个月", hi: "अगला", es: "El próximo", ar: "الشهر القادم", ru: "Следующий" }) },
-              ]}
-            />
-          )}
-          <InkChoice color={options.color} onChange={(color) => onChange({ color })} />
-          {medium === "a4" && (
-            <Toggle
-              label={t({
-                de: "Felder zum Ausmalen (statt leerer Kreise zum Bekleben)",
-                en: "Fields to color in (instead of empty circles for stickers)",
-                zh: "可涂色的格子（代替贴贴纸的空圆圈）",
-                hi: "रंग भरने वाले खाने (स्टिकर के लिए खाली गोलों की जगह)",
-                es: "Casillas para colorear (en vez de círculos vacíos para pegatinas)",
-                ar: "خانات للتلوين (بدل دوائر فارغة للملصقات)",
-                ru: "Клеточки для раскрашивания (вместо пустых кружков для наклеек)",
-              })}
-              checked={options.colorIn}
-              onChange={(colorIn) => onChange({ colorIn })}
-            />
-          )}
-          {onPaper && (
-            <Toggle
-              label={t({
-                de: "Sterne zum Ausschneiden und Aufkleben",
-                en: "Stars to cut out and stick on",
-                zh: "可剪下粘贴的星星",
-                hi: "काटकर चिपकाने के लिए सितारे",
-                es: "Estrellas para recortar y pegar",
-                ar: "نجوم للقص واللصق",
-                ru: "Звёзды, чтобы вырезать и наклеить",
-              })}
-              checked={options.stickers}
-              onChange={(stickers) => onChange({ stickers })}
-            />
-          )}
-          {onPaper && (
-            <Toggle
-              label={t({
-                de: "Aufgaben und Belohnung als Bildkarten zum Ausschneiden",
-                en: "Tasks and reward as picture cards to cut out",
-                zh: "任务和奖励的图片卡，可剪下",
-                hi: "काम और इनाम काटने वाले तस्वीर कार्ड के रूप में",
-                es: "Tareas y premio como tarjetas con imágenes para recortar",
-                ar: "المهام والمكافأة كبطاقات صور للقص",
-                ru: "Задания и награда карточками с картинками для вырезания",
-              })}
-              checked={!!options.cards}
-              onChange={(cards) => onChange({ cards })}
-            />
-          )}
-          <p className="setting-note">
-            {medium === "a4" &&
-              t({
-                de: "Gedruckt wird die Tafel leer – die Sterne kommen mit Aufklebern, Stempeln oder Buntstiften darauf. Laminiert (oder in einer Klarsichthülle) hält sie mit abwischbarem Stift viele Wochen.",
-                en: "The chart prints empty – the stars go on with stickers, stamps or crayons. Laminated (or in a clear sleeve) and used with a wipe-off marker, it lasts many weeks.",
-                zh: "奖励表打印出来是空的——星星用贴纸、印章或彩色笔加上去。过塑（或放进透明文件套）后用可擦笔，能用好几周。",
-                hi: "चार्ट खाली छपता है – सितारे स्टिकर, ठप्पे या रंगीन पेंसिल से लगते हैं। लैमिनेट करके (या प्लास्टिक कवर में रखकर) मिटने वाले पेन के साथ यह कई हफ़्ते चलता है।",
-                es: "La tabla se imprime vacía: las estrellas se ponen con pegatinas, sellos o lápices de colores. Plastificada (o en una funda transparente) y con un rotulador borrable, dura muchas semanas.",
-                ar: "تُطبع اللوحة فارغة – وتُضاف النجوم بالملصقات أو الأختام أو الأقلام الملونة. إذا غُلّفت (أو وُضعت في غلاف شفاف) واستُخدم قلم قابل للمسح، تدوم أسابيع كثيرة.",
-                ru: "Таблица печатается пустой – звёзды появляются с наклейками, штампами или карандашами. В ламинате (или в прозрачном файле) и со стираемым маркером она прослужит много недель.",
-              })}
-            {medium === "a4" && <StickerLink />}
-            {onPaper && options.cards && (
-              <>
-                {` ${t(BOARD_CARDS_NOTE)}`}
-                <VelcroLink />
-              </>
-            )}
-          </p>
-          <button type="button" className="rw-print-button" onClick={() => window.print()}>
-            🖨️ {t(PRINT_WORDS.now)}
-          </button>
-        </SettingsGroup>
-      )}
-      {(medium === "a4" || onPaper) && <Preview orientation={orientation}>{pages}</Preview>}
+      <PrintTabs tabs={tabs} />
+      {onAnswered && <GuideNext onClick={onAnswered} />}
       <PrintRoot className="rw-print-root">{pages}</PrintRoot>
     </section>
   );
@@ -487,7 +511,8 @@ export function Preview({ orientation, children }: { orientation: "landscape" | 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    // Hidden in a closed tab it measures 0: keep the last width until it shows again.
+    const observer = new ResizeObserver(() => el.clientWidth > 0 && setWidth(el.clientWidth));
     observer.observe(el);
     return () => observer.disconnect();
   }, []);

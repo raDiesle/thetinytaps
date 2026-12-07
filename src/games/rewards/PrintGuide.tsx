@@ -40,15 +40,16 @@ export const EXTRA_WORDS: Record<PrintExtra, ExtraWords> = {
     },
   },
   crosses: {
-    title: { en: "Crosses", de: "Kreuze", zh: "打叉", hi: "क्रॉस", es: "Cruces", ar: "علامات", ru: "Крестики" },
+    // User request, 7 December 2026: „Stift – Mit abwaschbaren Stift auf Fotopapier oder Acrylrahmen“.
+    title: { en: "Pen", de: "Stift", zh: "笔", hi: "पेन", es: "Rotulador", ar: "قلم", ru: "Маркер" },
     poster: {
-      en: "On acrylic with a whiteboard marker – wipes off.",
-      de: "Auf Acryl mit Whiteboard-Stift – wischt sich ab.",
-      zh: "在亚克力上用白板笔画——可以擦掉。",
-      hi: "ऐक्रिलिक पर व्हाइटबोर्ड मार्कर से – पोंछकर मिटता है।",
-      es: "Sobre metacrilato, con rotulador de pizarra: se borra.",
-      ar: "على الأكريليك بقلم سبورة – يُمسح.",
-      ru: "На акриле маркером для доски – стирается.",
+      en: "With a wipe-off pen on photo paper or an acrylic frame.",
+      de: "Mit abwaschbarem Stift auf Fotopapier oder Acrylrahmen.",
+      zh: "用可擦笔在相纸或亚克力相框上画。",
+      hi: "धुल जाने वाले पेन से फ़ोटो पेपर या ऐक्रिलिक फ़्रेम पर।",
+      es: "Con un rotulador borrable sobre papel fotográfico o un marco de metacrilato.",
+      ar: "بقلم قابل للمسح على ورق الصور أو إطار أكريليك.",
+      ru: "Смываемым маркером на фотобумаге или в акриловой рамке.",
     },
     paper: {
       en: "Laminate the sheet, cross off with a whiteboard marker, wipe clean.",

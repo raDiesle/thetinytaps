@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Choice, SettingsGroup } from "@/components/SettingControls";
+import { SaveShare } from "./SaveShare";
 import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import type { Theme } from "./catalog";
 import type { CardSize } from "./settings";
@@ -14,9 +15,6 @@ export interface PhotoCard {
   photo?: boolean;
   label?: string;
 }
-
-/** „💾 Speichern“ under each photo. */
-const SAVE: Localized = { de: "Speichern", en: "Save", zh: "保存", hi: "सेव करें", es: "Guardar", ar: "حفظ", ru: "Сохранить" };
 
 /** „Foto 2 von 3“: a photo's alt text. */
 const PHOTO_OF: Localized<(n: number, of: number) => string> = {
@@ -88,7 +86,8 @@ export function PhotoPrint({
   name: string;
   format: string | undefined;
   onFormat: (format: PhotoFormat["id"]) => void;
-  title: string;
+  /** The group's heading; without one (the print step's tabs name it) the choices stand alone. */
+  title?: string;
   /** A line under the size choice: what is on the photos and what for. */
   note: string;
   /** The picture cards' size, where it is chosen here (`CARD_SIZES`: its `min` and `least` stand for those given). */
@@ -106,8 +105,8 @@ export function PhotoPrint({
   const cm = cardCm(layout, speechLang);
   const sized = useSized();
 
-  return (
-    <SettingsGroup title={title}>
+  const body = (
+    <>
       <Choice
         label={t({ de: "Fotoformat", en: "Photo size", zh: "照片尺寸", hi: "फ़ोटो साइज़", es: "Tamaño de foto", ar: "مقاس الصورة", ru: "Формат фото" })}
         value={format.id}
@@ -131,6 +130,10 @@ export function PhotoPrint({
             { value: "small", label: t({ en: "Small", de: "Klein", zh: "小", hi: "छोटा", es: "Pequeño", ar: "صغير", ru: "Маленькие" }) },
             { value: "medium", label: t({ en: "Medium", de: "Mittel", zh: "中", hi: "मध्यम", es: "Mediano", ar: "متوسط", ru: "Средние" }) },
             { value: "large", label: t({ en: "Large", de: "Groß", zh: "大", hi: "बड़ा", es: "Grande", ar: "كبير", ru: "Большие" }) },
+            {
+              value: "xlarge",
+              label: t({ en: "Very large", de: "Sehr groß", zh: "特大", hi: "बहुत बड़ा", es: "Muy grande", ar: "كبير جدًا", ru: "Очень большие" }),
+            },
           ]}
         />
       )}
@@ -142,22 +145,14 @@ export function PhotoPrint({
           // „Speichern“ and „Teilen“ on a strip fixed to the photo's top edge (user request, 7 December 2026: „direkt oben
           // am Bild … mehr integriert beim Bild als darunter mit Abstand“).
           <figure key={photo.url} className="rw-photo">
-            <figcaption>
-              <a className="rw-photo-button" href={photo.url} download={`${name}-${format.id}-${i + 1}.jpg`}>
-                💾 {t(SAVE)}
-              </a>
-              {canShare(photo.blob) && (
-                <button type="button" className="rw-photo-button" onClick={() => share(photo.blob, `${name}-${format.id}-${i + 1}.jpg`)}>
-                  📤 {t({ de: "Teilen", en: "Share", zh: "分享", hi: "शेयर करें", es: "Compartir", ar: "مشاركة", ru: "Поделиться" })}
-                </button>
-              )}
-            </figcaption>
+            <SaveShare url={photo.url} blob={photo.blob} file={`${name}-${format.id}-${i + 1}.jpg`} />
             <img src={photo.url} alt={t(PHOTO_OF)(i + 1, photos.length)} style={{ aspectRatio: `${format.width} / ${format.height}` }} />
           </figure>
         ))}
       </div>
-    </SettingsGroup>
+    </>
   );
+  return title ? <SettingsGroup title={title}>{body}</SettingsGroup> : <div className="settings-group rw-untitled">{body}</div>;
 }
 
 /** „10 × 15 cm“ with the language's own centimetres. */
@@ -337,21 +332,4 @@ function drawPhoto(cards: PhotoCard[], images: Map<string, HTMLImageElement>, fo
   ctx.setLineDash([]);
 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no jpeg"))), "image/jpeg", 0.92));
-}
-
-/** Phones can hand a picture straight to the photo app or a photo shop's app. */
-function canShare(blob: Blob) {
-  try {
-    return typeof navigator.canShare === "function" && navigator.canShare({ files: [new File([blob], "karten.jpg", { type: "image/jpeg" })] });
-  } catch {
-    return false;
-  }
-}
-
-async function share(blob: Blob, name: string) {
-  try {
-    await navigator.share({ files: [new File([blob], name, { type: "image/jpeg" })] });
-  } catch {
-    // The grown-up closed the share sheet: nothing to do.
-  }
 }
