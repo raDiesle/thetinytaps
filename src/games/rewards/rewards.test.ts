@@ -981,35 +981,38 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
 
   // While a chart is changed it is the wizard's, and the tabs with their 🗑️ fold away behind „Abbrechen“ (7 December 2026).
   test("a chart is deleted on its tab, never while it is changed", () => {
-    expect(page).toContain("const folded = !empty && (daily || !!wizard);");
+    expect(page).toContain('{world === "list" && (');
     expect(page.match(/<TabDelete label=/g)?.length).toBe(2);
     expect(page).not.toContain("onRemove=");
   });
 
   // The worlds on one switch (user request, 3 December 2026, replacing the three modes): „Am Bildschirm“ to use the
   // chart, „Bearbeiten“ to make it (named so since 5 December 2026) – the editor, then one question at a time – and
-  // „Drucken“, the same steps from the first question about paper (6 December 2026), shown as drawn signs only, in
-  // the row of „＋ Neu“ and the tabs with ‹ Heute ›.
-  test("the page has three worlds, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, and making goes one question at a time", () => {
+  // „Drucken“, the same steps from the first question about paper (6 December 2026), shown as drawn signs only; since
+  // 7 December 2026 (user request) „Alle Pläne“ first, the list of every chart with „＋ Neu“ and ‹ Heute ›, the switch
+  // clipped at the top left beside ✕ where „Tafeln & Optionen“ and „Abbrechen“ were.
+  test("the page has four worlds, „Alle Pläne“, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, and making goes one question at a time", () => {
     const parts = readFileSync(new URL("./pageParts.tsx", import.meta.url), "utf8");
-    expect(PAGE_WORLDS.map((w) => w.id)).toEqual(["use", "make", "print"]);
-    expect(PAGE_WORLDS[1].label.de).toBe("Bearbeiten");
-    expect(PAGE_WORLDS[2].label.de).toBe("Drucken");
+    expect(PAGE_WORLDS.map((w) => w.id)).toEqual(["list", "use", "make", "print"]);
+    expect(PAGE_WORLDS[0].label.de).toBe("Alle Pläne");
+    expect(PAGE_WORLDS[2].label.de).toBe("Bearbeiten");
+    expect(PAGE_WORLDS[3].label.de).toBe("Drucken");
     expect(parts).toContain('export const DESIGN: Localized = { de: "Bearbeiten"');
-    expect(page).toContain("<WorldSwitch");
+    expect(page).toContain('<div className="rw-world-dock">\n            <WorldSwitch');
+    expect(page.match(/<WorldSwitch/g)?.length).toBe(1);
     // Signs only: the switch writes no name or line beside them, both are its tooltip and label.
     const worldSwitch = parts.slice(parts.indexOf("export function WorldSwitch"), parts.indexOf("export function Pick"));
     expect(worldSwitch).toContain("aria-label={t(w.label)}");
     expect(worldSwitch).not.toMatch(/>\s*\{t\(w\.(label|hint)\)\}/);
-    // „Bearbeiten“ starts the wizard on the chart at its first question (user request, 7 December 2026), „Drucken“ at
-    // „print or on screen?“ with „Drucken“ picked.
-    expect(page).toContain('if (world === "make") openEdit();');
-    expect(page).toContain('const openEdit = (at: Stage = "kind") => {');
+    // „Bearbeiten“ starts the wizard on the chart at its step „Bearbeiten“ (user request, 7 December 2026), „Drucken“
+    // at „print or on screen?“ with „Drucken“ picked.
+    expect(page).toContain('if (to === "make") openEdit();');
+    expect(page).toContain('const openEdit = (at: Stage = "edit") => {');
     expect(page).toContain('goStep("output");\n      setPrintFirst(true);');
     expect(page).toContain("printing={printFirst}");
-    // The worlds and the way to earlier days stand in the tabs' row, not in rows of their own.
+    // The way to earlier days stands in the tabs' row, not in a row of its own.
     const topbar = page.slice(page.indexOf('<div className="rw-topbar">'), page.indexOf("{/* The stepper with"));
-    for (const part of ["<WorldSwitch", "<DayNav", "<PeriodNav", 'className="rw-boards"']) expect(topbar).toContain(part);
+    for (const part of ["<DayNav", "<PeriodNav", 'className="rw-boards"']) expect(topbar).toContain(part);
     expect(page).toContain("<StepRow");
     expect(page).not.toMatch(/de: "Gestalten"/);
     for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
@@ -1021,11 +1024,10 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     // A step a choice took away shows the next one there is.
     expect(nextStepIn(makeSteps(true, false, true), "medium")).toBe("finish");
     expect(nextStepIn(makeSteps(false, false, false), "way")).toBe("print");
-    // Rückblick, Urkunde and ‹ › belong to the chart in use, never to its making.
-    const tools = page.slice(page.indexOf('<div className="rw-topbar-tools">'), page.indexOf("<WorldSwitch"));
-    expect(page).toContain('{!wizard && (\n                <div className="rw-topbar-tools">');
-    expect(tools).toContain("{!step && (review || certificate) && (");
-    expect(tools.match(/\{!step && type === "(board|plan)"/g)?.length).toBe(2);
+    // Rückblick, Urkunde and ‹ › belong to the list of charts, never to their making or printing.
+    expect(page).toContain('const world: PageWorld = wizard ? "make" : shownStep ? "print" : listOpen ? "list" : "use";');
+    const list = page.slice(page.indexOf('{world === "list" && ('), page.indexOf("{/* The stepper with"));
+    for (const part of ['className="rw-topbar-tools"', "<DayNav", "<PeriodNav", "(review || certificate) && ("]) expect(list).toContain(part);
   });
 
   test("arrow, card, stickers or pen are chosen in the print wizard, drawn as what they make, and the arrow still printed to cut out", () => {
@@ -1536,25 +1538,24 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(editor.match(/de: "Eine Karte je Zeile"/g)).toHaveLength(1);
   });
 
-  test("in daily use the tabs and options wait behind one fold, closed on every visit", () => {
+  // User request, 7 December 2026: „jede Änderung speichert sofort, ohne dass man ‚Weiter‘ klicken muss“ – so there is
+  // no „Abbrechen“ and no fold „Tafeln & Optionen“: the four worlds' switch takes their place, and the list world,
+  // closed on every visit, holds the tabs.
+  test("every change in the wizard is saved at once, so nothing cancels it, and the list waits behind its own world", () => {
     const page = read("RewardsGame.tsx");
-    expect(page).toContain("const [optionsOpen, setOptionsOpen] = useState(false);");
-    expect(page).toContain("const daily = !empty && !wizard && !step;");
-    expect(page).toContain("const folded = !empty && (daily || !!wizard);");
-    expect(page).toContain("{!empty && (!folded || optionsOpen) && (");
-    expect(page).toContain('className="rw-options-fold"');
-    expect(page).toContain("aria-expanded={optionsOpen}");
-    // User requests, 6 and 7 December 2026: at the top left nearly touching the ✕ corner, with a drawn arrow back,
-    // never a pencil.
-    expect(page).toContain("<BackArrowIcon />");
-    expect(page).not.toContain("PencilIcon");
-    const fold = read("rewards.css").split(".rw-options-fold {")[1].split("}")[0];
-    expect(fold).toContain("left: calc(var(--corner) + 2px)");
-    expect(fold).not.toContain("right:");
-    // User request, 6 December 2026: in the wizard the note is „Abbrechen“ and leaves it.
-    expect(page).toContain('className="rw-options-fold rw-wizard-cancel"');
-    expect(page).toContain('de: "Abbrechen"');
-    expect(page).toContain("{folded && !wizard && (");
+    const wizard = read("Wizard.tsx");
+    expect(page).toContain("const [listOpen, setListOpen] = useState(false);");
+    expect(page).toContain("onKeep={keep}");
+    // The wizard stays mounted while a saved chart changes its id or kind: its key is the opening, never the chart.
+    expect(page).toContain("key={wizard.opened}");
+    expect(wizard).toContain("const kept = useRef<Draft | undefined>(chart);");
+    expect(wizard).toMatch(/if \(draft === kept\.current \|\| \(stage !== "edit" && stage !== "style"\)\) return;\s*kept\.current = draft;\s*onKeep\(draft\);/);
+    for (const gone of ["rw-options-fold", "rw-wizard-cancel", 'de: "Abbrechen"', "optionsOpen"]) expect(page).not.toContain(gone);
+    expect(read("rewards.css")).not.toContain("rw-options-fold");
+    // At the top left nearly touching the ✕ corner, where the fold was.
+    const dock = read("rewards.css").split(".rw-world-dock {")[1].split("}")[0];
+    expect(dock).toContain("left: calc(var(--corner) + 4px)");
+    expect(dock).toContain("position: fixed");
   });
 
   // User requests, 6 December 2026: docked onto the sheet; then both views named again after „Modus:“, the one on joined

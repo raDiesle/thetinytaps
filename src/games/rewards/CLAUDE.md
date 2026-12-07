@@ -25,7 +25,7 @@ Countdown (H-05, user request, November 2026) – the wizard on its kind where n
 `OPEN_EDITOR` (`openEditor.ts`, which imports nothing, so the home page's chunk never pulls in this page), and the page
 opens straight in the editor – the wizard where nothing is made yet, else „Bearbeiten“ on the chart shown
 (`opensEditor`), which is the same wizard on that chart. Either starts at its first question, „Was möchten Sie erstellen?“, like every first
-visit (below). Without that state (the teeth card's return, a search visitor, a link) the page opens on the chart as
+visit (below) – only the page's own „Bearbeiten“ starts at the step „Bearbeiten“. Without that state (the teeth card's return, a search visitor, a link) the page opens on the chart as
 before. Once a tab or the wizard showed another chart, the address no longer picks (`chosen` in `RewardsGame`). Nothing
 remembers which was shown last.
 
@@ -35,14 +35,20 @@ November 2026: „exakt gleiche Seite für Assistent und Seite … alles gleich 
 als wenn man einen neuen anlegt“): „＋ Neu“ and „✏️ Bearbeiten“ are the same component, with the same steps and the
 same screens – Art, Ansicht (only where the kind has views), Bearbeiten, Stil, then the print's questions – the very
 sheet that will be used, changed right on it (WYSIWYG). „Bearbeiten“ is `<Wizard chart at>` on the chart shown
-(`openEdit` in `RewardsGame`, `WizardState.edit`): it starts at the first question „Art“ with the chart's own kind
-picked and its preview below, and every step is a tap away while nothing is changed (`free`; `furthest` starts at
+(`openEdit` in `RewardsGame`, `WizardState.edit`): it starts at the step „Bearbeiten“ (user request, 7 December 2026:
+„wenn man einen bestehenden plan anklickt und auf ‚bearbeiten‘ geht, öffnet sich der wizard schritt ‚Bearbeiten‘“), its
+questions behind it with the chart's own kind picked, and every step is a tap away (`free`; `furthest` starts at
 „Stil“). Another kind or view keeps what was written where the new one can hold it (`editedOfKind`, `editedInSpan`: a
 day's Zeitplan and Belohnungstafel are one plan without or with a Zähler, Tag and Woche one plan's views, a board's
-Tag, Woche and Monat one board's kinds) and else makes the chart anew, as „＋ Neu“ does. Nothing is saved before „Weiter“
-on „Stil“ or a tap on a later step (`onDone(draft, next)`, `made` in `RewardsGame`: the chart takes the place of the one
-it was – in the other row where it became a board or a plan, its stars dropped where its id changed); „Abbrechen“
-leaves it as it was. Never a second editor for a chart in use again, nor the kinds as tabs or the Zeitraum as buttons
+Tag, Woche and Monat one board's kinds) and else makes the chart anew, as „＋ Neu“ does. **Every change is saved at
+once** (user request, 7 December 2026: „jede Änderung speichert sofort, ohne dass man ‚Weiter‘ klicken muss“): on
+„Bearbeiten“ and „Stil“ each change of the draft goes to the page (`onKeep`, `keep` in `RewardsGame`: the chart takes
+the place of the one it was – in the other row where it became a board or a plan, its stars dropped where its id
+changed; `keptId` follows it through the wizard), and a new chart is saved as it reaches „Bearbeiten“, even unchanged
+from the recommended answers. An answer only picked on a question is no change yet; its „Weiter“ takes it. The wizard's
+key is the opening (`WizardState.opened`), never the chart, so it stays mounted while the chart it saved changes id or
+kind. So there is nothing to cancel: never an „Abbrechen“ again – the four worlds' switch leaves the wizard with
+everything kept. Never a second editor for a chart in use again, nor the kinds as tabs or the Zeitraum as buttons
 inside the editor's box: that first screen looked unlike the wizard's (`rewards.test.ts`). After the wizard's
 questions, **„Bearbeiten“** (`stage="edit"`, „Inhalt“ until 6 December 2026) shows **the chart's box**
 (`.rw-box-chart`, only where the chart has options) above the sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Darstellung where the view has
@@ -253,10 +259,8 @@ was the way in or a print answer stands marked), the print's questions –, from
 saves the chart (its tooltip says so, `hint`); it is held while there is nothing to go on with (no answer, a chart
 without a card), and on the print, the last step, its place stays unseen like „Zurück“'s on the first. It asks
 `screenTap`, so a double click takes one step (`rewards.test.ts`). Never a „Weiter“ inside a step again (on a card's
-foot, beside the sheet's tabs), never a second one, nor a row of its own for a way on or back. The wizard's one way out
-is „Abbrechen“, the note where the fold stands in daily use (`.rw-wizard-cancel`, user request, 6 December 2026:
-„Tafeln & Optionen“ there became „Abbrechen“): it leaves the wizard with nothing made, back to the chart in use, and
-the tabs no longer unfold in the wizard. No „Digital verwenden“ (user request, 5 December 2026), and **the
+foot, beside the sheet's tabs), never a second one, nor a row of its own for a way on or back. The wizard is left by
+the four worlds' switch at the top left (below), everything already saved; the tabs never unfold in the wizard. No „Digital verwenden“ (user request, 5 December 2026), and **the
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
 languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Bearbeiten (the chart's content: user
@@ -277,7 +281,7 @@ how far it was** (user request, 6 December 2026: „wenn ich zurück springe …
 Auswahl zum gleichen Schritt springen“): back on a question, every step reached before stays done and a tap away
 (`StepRow reached`, `furthest` in `Wizard`), and a tap there, or „Weiter“, goes on with the draft as it was – while the
 question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again. Where a column is too
-narrow for its word (`@container rw-step`), only the step shown keeps it, reaching over its neighbours' columns. „Weiter“ on „Stil“ saves the chart and asks the
+narrow for its word (`@container rw-step`), only the step shown keeps it, reaching over its neighbours' columns. „Weiter“ on „Stil“ (the chart already saved) asks the
 next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
 buttons say it (the note with an arrow went, user feedback, November 2026). While the wizard is open nothing on top or below belongs to the chart behind it.
@@ -481,15 +485,19 @@ on a collecting board the next size; not on a day board), „nur noch einmal am 
 `suggestsCertificate`), a line under the board asks „Klappt es schon von selbst?“ and opens the Urkunde – a grown-up's
 line, never a party a child taps into. The certificate prints in colour or grey as the board does.
 
-**Three worlds** on one switch (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
-„das Bearbeiten und Drucken separat vom Verwenden digital des Plans“), **drawn signs only** – a screen, the pencil, a
-printer, their names and a line on each only in the tooltip and read out (user request, 6 December 2026: „zeige nur
-Icons an“) – standing right after „＋ Neu“ and the tabs, on the left like them – never pushed to the row's right end (user request,
-7 December 2026: „alles links angeordnet, nicht links und rechts“; `.rw-topbar`, `.rw-topbar-tools`) –, together with ‹ Heute › (or a board's ‹ › of
-its weeks) and a board's Rückblick and Urkunde (`.rw-topbar-tools`; same request: „in die gleiche Zeile … damit wir
-Platz sparen“; on a phone held upright they wrap onto a second line rather than hide off the row's end): „Am
+**Four worlds** on one switch (`WorldSwitch`, `PAGE_WORLDS` in `pageParts.tsx`; user request, 3 December 2026:
+„das Bearbeiten und Drucken separat vom Verwenden digital des Plans“), **drawn signs only** – a list, a screen, the
+pencil, a printer, their names and a line on each only in the tooltip and read out (user request, 6 December 2026:
+„zeige nur Icons an“) – clipped at the top left as close beside the ✕ corner as it goes, on every page with a chart
+(`.rw-world-dock`, fixed; user request, 7 December 2026: „diese 4 button toggler wird da angezeigt wo aktuell ist
+‚tafeln & optionen‘ und das alte ‚abbrechen‘ und ersetzt es“; the page's title moves right of it, `.rw-docked`).
+**„Alle Pläne“** (first, the list's sign) is the only world showing „＋ Neu“, the charts' tabs, ‹ Heute › (or a board's
+‹ › of its weeks) and a board's Rückblick and Urkunde, all in one row on the left (`.rw-topbar`, `.rw-topbar-tools`;
+user requests, 6 and 7 December 2026: „in die gleiche Zeile … damit wir Platz sparen“, „alles links angeordnet“; on a
+phone held upright they wrap onto a second line), the chart shown below them; in the other three that row is gone
+(`listOpen` in `RewardsGame`, closed on every visit, not stored). „Am
 Bildschirm“ (the chart in use, the child taps it – nothing of paper there), „Bearbeiten“ (never „Bearbeiten &
-Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), which is the wizard of „＋ Neu“ on the chart shown, from its first question „Art“ (user request, 7 December 2026), and „Drucken“, the same steps entered
+Drucken“: a chart made may as well stay on the screen; user request, 5 December 2026), which is the wizard of „＋ Neu“ on the chart shown, at its step „Bearbeiten“ (user request, 7 December 2026), and „Drucken“, the same steps entered
 later: at „Drucken oder am Bildschirm?“ with the tile „Drucken“ marked as the way taken
 (`printFirst` in `RewardsGame`, `OutputStep printing`; user request, 6 December 2026: „das Drucken startet den Wizard
 einfach später im Prozess und springt direkt hin zu der ersten Frage, die relevant für das Drucken ist“). The switch
@@ -671,9 +679,10 @@ it, never again in the guide.
 - **A Zeitraum never changes the kind** (user request, 4 December 2026): each kind offers only the spans that fit it
   (`spansOf`), so picking one keeps a Countdown a Countdown and a Zeitplan a Zeitplan. A shape that is a different
   chart (pairs, collecting, waiting) is a kind of its own in the wizard's first question, never a span of another kind.
-- **The page has three worlds, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch of drawn signs in the tabs'
-  row** (user request, 3 December 2026, replacing the three modes of 2 December; named „Bearbeiten“ since 5 December
-  2026; „Drucken“ and signs only since 6 December 2026): using the chart on the device is apart from making it, and
+- **The page has four worlds, „Alle Pläne“, „Am Bildschirm“, „Bearbeiten“ and „Drucken“, on one switch of drawn signs
+  at the top left beside ✕** (user request, 3 December 2026, replacing the three modes of 2 December; named „Bearbeiten“
+  since 5 December 2026; „Drucken“ and signs only since 6 December 2026; „Alle Pläne“ and the place beside ✕ since 7
+  December 2026): using the chart on the device is apart from making it, and
   nothing of paper (preview, way, medium) shows „Am Bildschirm“. „Bearbeiten“ and „Drucken“ are two ways into the
   same steps, never a second wizard: a new world or shortcut enters `makeSteps` at a step of its own. Nothing on the
   page above the chart takes a row of its own beside the tabs' row (`rewards.test.ts`). Making asks one question at
@@ -876,16 +885,12 @@ it, never again in the guide.
   (`.rw-making .rw-first > .menu-head`), and the first row starts beside the corner.
 - **In daily use the chart is the page** (user request, 5 December 2026: „wenn man eine Tafel angelegt hat, sollte per
   Default alle Optionen … mehr versteckt werden … der Fokus liegt auf die Bedienung des Plans für das Kind“): „Am
-  Bildschirm“ shows only the chart; its tabs, „＋ Neu“, the three worlds, Rückblick and Urkunde and ‹ Heute › wait behind
-  one paper note „Tafeln & Optionen ▾“ with a drawn arrow back (never a pencil; user request, 7 December 2026),
-  clipped at the top left as close beside the ✕ corner as it goes without touching it (same day; user request, 6
-  December 2026: beside the fullscreen note on the right it was not found; `.rw-options-fold`, `daily` and
-  `optionsOpen` in `RewardsGame`), closed on every visit (not stored), after „Am Bildschirm“ is chosen and on the way back to
-  „Am Bildschirm“; folding it brings the chart back to today and closes a panel. **The wizard („＋ Neu“) hides them
-  too** (user request, 6 December 2026: „wenn ich einen neuen anlege … minimiert hinter einem Button“; `folded` in
-  `RewardsGame`), and there the note says „Abbrechen“ in place of „Tafeln & Optionen“ (same day): a tap leaves the
-  wizard, nothing made, back to the chart in use – never a fold to the tabs inside the wizard again. „Bearbeiten“ is that wizard too, so it hides them alike and „Abbrechen“ leaves the chart unchanged (user request,
-  7 December 2026); while a chart is printed the steps show everything as before. A new option of the page goes behind that fold, never beside the chart in use.
+  Bildschirm“ shows only the chart and the four worlds' switch; its tabs, „＋ Neu“, Rückblick and Urkunde and ‹ Heute ›
+  are the world „Alle Pläne“ (above; user request, 7 December 2026, replacing the fold „Tafeln & Optionen ▾“ of 5–7
+  December and the wizard's „Abbrechen“), closed on every visit; going to „Am Bildschirm“ brings the chart back to
+  today and closes a panel. The wizard („＋ Neu“, „Bearbeiten“) and the print's steps never show that row (user request,
+  6 December 2026: „wenn ich einen neuen anlege … minimiert hinter einem Button“). A new option of the page goes into
+  „Alle Pläne“, never beside the chart in use, and never a fold or a way out of the wizard beside the switch again.
 - A kind's drawing in the wizard (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
   so far left that their arcs were cut (user feedback, 5 December 2026).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made
@@ -1027,7 +1032,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   (`makeSteps`, `StepRow`, `OutputStep`, `WayStep`, `MediumStep`, `FinishStep`, `PrintTips`, the option cards and their drawings);
   `DoorScale.tsx` – a print beside a door at true size;
   `planSettings.ts` – plans, current one, print options
-  (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, the two worlds (`WorldSwitch`, `PAGE_WORLDS`), `Pick` (a picture card to choose in the editor's windows);
+  (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, the four worlds (`WorldSwitch`, `PAGE_WORLDS`), `Pick` (a picture card to choose in the editor's windows);
   `planner.css` – classes `pl-`.
 - `rituals.ts` – the rituals (H-58, research „rituale“): catalogue cards like the activities (`STEP_BY_ID` finds them,
   `ritualOf(step)` tells one), each with when it belongs, its words for the grown-up in parts (what they ask, say, or

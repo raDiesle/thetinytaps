@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { SeoText } from "@/components/SeoText";
 import { Sky } from "@/components/Sky";
 import { MenuHead } from "@/components/MenuTop";
 import { categoryHref, categoryOf } from "@/content/games";
 import { useGameSettings } from "@/lib/common";
-import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/language";
+import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import { takeFinishedStep } from "@/lib/routine";
 import { useStoredSettings } from "@/lib/storage";
 import { type Board, boardSame, boardShift, fourWeeks, parseCellKey, OLDEST_BACK, type StarLog, startOver } from "./board";
@@ -17,7 +17,7 @@ import { keepOnlyEdits, readLibrary, seedLibrary } from "./photoEdit";
 import { keepOnlyPhotos } from "./photoStore";
 import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
 import { loadLinkedDays } from "./linked";
-import { BackArrowIcon, PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
+import { PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
 import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
 import {
@@ -94,9 +94,10 @@ const DAYS_AHEAD = 6;
 
 /**
  * The wizard: closed, open on its first chart, on one of the kinds (`CHART_KINDS`), or on the chart shown at one of
- * its steps (`edit`, „Bearbeiten“: the same wizard for a chart made, user request, 7 December 2026).
+ * its steps (`edit`, „Bearbeiten“: the same wizard for a chart made, user request, 7 December 2026). `opened` counts the
+ * times it was opened, so each opening starts it anew while the chart it saves on the way changes underneath.
  */
-type WizardState = null | { start?: WizardStart; edit?: Stage };
+type WizardState = null | { start?: WizardStart; edit?: Stage; opened: number };
 
 /** What an address opens: a board, a plan of the day, or a Countdown to a big day („Wie lange warten?“, H-05) – three of the editor's kinds. */
 export type PageKind = ChartKind;
@@ -122,7 +123,10 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const [linked] = useState(loadLinkedDays);
   const [panel, setPanel] = useState<Panel | null>(null);
   // The shelf's ring calendar opens straight into „Bearbeiten“ – the wizard on the chart shown, or a new one where none is made.
-  const [wizardState, setWizard] = useState<WizardState>(() => (opensEditor(location.state) ? { edit: "kind" } : null));
+  const [wizardState, setWizard] = useState<WizardState>(() => (opensEditor(location.state) ? { edit: "kind", opened: 0 } : null));
+  const openings = useRef(0);
+  /** The chart the wizard open now has saved last (`keep`), so its next change takes that one's place. */
+  const keptId = useRef<string>(undefined);
   /** The step of the print's questions shown (after the wizard's own), none while the chart is used on screen or made. */
   const [step, setStep] = useState<MakeStep | null>(null);
   /** Opened by the world „Drucken“: the question „print or on screen?“ starts with „Drucken“ picked, its question where to print shown. */
@@ -131,9 +135,9 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const [outputPick, setOutputPick] = useState<Output>();
   /** Weeks (days, months) back from the current one on a board, days from today on a plan; 0 is now. */
   const [back, setBack] = useState(0);
-  // The chart in daily use keeps its tabs and options folded away (user request, 5 December 2026): not stored, so
-  // every visit opens on the chart alone.
-  const [optionsOpen, setOptionsOpen] = useState(false);
+  // The world „Alle Pläne“ (user request, 7 December 2026): the charts' tabs, „＋ Neu“ and the way to other days over
+  // the chart in use. Not stored, so every visit opens on the chart alone.
+  const [listOpen, setListOpen] = useState(false);
   const boardTitle = useBoardTitle();
   const planTitle = usePlanTitle();
 
@@ -166,7 +170,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const shownDraft: Draft | undefined = type === "board" ? board && { type: "board", board } : plan && { type: "plan", plan };
   // „Bearbeiten“ needs a chart to work on: where the address asks for a kind none is made of, the wizard makes one.
   const asked = wizardState && (!wizardState.edit || shownDraft) ? wizardState : null;
-  const wizard = asked ?? (start.wizard ? (waiting ? { start: { kind: "countdown" as const } } : {}) : null);
+  const wizard: WizardState = asked ?? (start.wizard ? (waiting ? { start: { kind: "countdown" as const }, opened: 0 } : { opened: 0 }) : null);
   const editing = wizard?.edit && shownDraft;
   const log = stored.log;
   const setLog = (next: StarLog) => setStored({ log: next });
@@ -227,6 +231,27 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setType(shown);
     setChosen(true);
   };
+  /** A chart's id, the same for a board and a plan. */
+  const idOf = (draft: Draft) => (draft.type === "board" ? draft.board.id : draft.plan.id);
+  /**
+   * A change the wizard saves at once (user request, 7 December 2026: „jede Änderung speichert sofort“): it takes the
+   * place of the chart the wizard works on – the one shown under „Bearbeiten“, or the one it saved before – in the
+   * other row where its kind made a board a plan or back, its stars gone where it was made anew; a new chart is added.
+   * The wizard stays open on it, also where it was the page's first (a first visit).
+   */
+  const keep = (draft: Draft) => {
+    const id = idOf(draft);
+    const was = keptId.current ?? (editing ? idOf(shownDraft) : undefined);
+    const put = <T extends { id: string }>(list: T[], own: T | undefined) =>
+      own ? (was && list.some((c) => c.id === was) ? list.map((c) => (c.id === was ? own : c)) : [...list, own]) : list.filter((c) => c.id !== was);
+    updateBoards({ boards: put(boards.boards, draft.type === "board" ? draft.board : undefined), ...(draft.type === "board" ? { current: id } : {}) });
+    updatePlans({ plans: put(allPlans, draft.type === "plan" ? draft.plan : undefined), ...(draft.type === "plan" ? { current: id } : {}) });
+    if (was && was !== id) setLog(Object.fromEntries(Object.entries(log).filter(([own]) => own !== was)));
+    keptId.current = id;
+    setType(draft.type);
+    setChosen(true);
+    if (!wizardState && wizard) setWizard(wizard);
+  };
   const showBoard = (id: string) => {
     updateBoards({ current: id });
     show("board");
@@ -257,15 +282,14 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
   /** The stepper over the print's questions: the wizard's own steps first, as while the chart is made. */
   const pageSteps: WizardStep[] = ["kind", ...(shownDraft && spansOf(shownDraft).length ? (["span"] as const) : []), ...steps];
-  /** The world the switch shows on: in use, the wizard's steps on the chart, or the questions about paper after them. */
-  const world: PageWorld = editing ? "make" : !shownStep ? "use" : "print";
-  /** „Bearbeiten“: the wizard on the chart shown, at its first question or the step asked for. */
-  const openEdit = (at: Stage = "kind") => {
+  /** „Bearbeiten“: the wizard on the chart shown, at its step „Bearbeiten“ (user request, 7 December 2026) or the step asked for. */
+  const openEdit = (at: Stage = "edit") => {
     setPanel(null);
     setStep(null);
     setPrintFirst(false);
-    setOptionsOpen(false);
-    setWizard({ edit: at });
+    setListOpen(false);
+    keptId.current = undefined;
+    setWizard({ edit: at, opened: ++openings.current });
     window.scrollTo({ top: 0 });
   };
   /** A step of the stepper or „Weiter“: one of the wizard's own on the chart, else a question of the print, shown from its top. */
@@ -279,40 +303,38 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     window.scrollTo({ top: 0 });
   };
   /**
-   * The world switch: the chart in use; „Bearbeiten“, the wizard from its first step; or „Drucken“, the same wizard
-   * from its first question about paper, „Drucken“ already picked (user request, 6 December 2026).
+   * The world switch (user request, 7 December 2026: four signs where „Tafeln & Optionen“ and „Abbrechen“ stood):
+   * „Alle Pläne“, the charts' tabs with „＋ Neu“ and the way to other days over the chart in use; the chart in use
+   * alone; „Bearbeiten“, the wizard at its step „Bearbeiten“; or „Drucken“, the same wizard from its first question
+   * about paper, „Drucken“ already picked (user request, 6 December 2026). Leaving the wizard by it keeps every change,
+   * as each was saved at once.
    */
-  // Back in daily use the options fold away again: the chart is the page.
-  const switchWorld = (world: PageWorld) => {
-    if (world === "make") openEdit();
-    else if (world === "print") {
+  const switchWorld = (to: PageWorld) => {
+    if (to === "make") openEdit();
+    else if (to === "print") {
       goStep("output");
       setPrintFirst(true);
     } else {
       show(type);
-      setOptionsOpen(false);
+      // Back to the chart alone, it shows today again, as the child knows it.
+      if (to === "use") {
+        setBack(0);
+        setPanel(null);
+      }
+      setListOpen(to === "list");
     }
   };
   const openWizard = (start?: WizardStart) => {
     setPanel(null);
     setStep(null);
-    // The wizard starts with the tabs folded away again, its questions and preview right under the stepper.
-    setOptionsOpen(false);
-    setWizard({ start });
+    // The wizard has the page: the list folds away, its questions and preview right under the stepper.
+    setListOpen(false);
+    keptId.current = undefined;
+    setWizard({ start, opened: ++openings.current });
   };
-  /**
-   * What the wizard made: a new chart is added, a chart changed under „Bearbeiten“ takes the place of the one it was –
-   * in the other row where its kind made a board a plan or back, its stars gone where it was made anew. It is shown at
-   * the step asked for, „print or on screen?“ after „Weiter“.
-   */
+  /** What the wizard made, after „Weiter“ on „Stil“ or a later step tapped: saved, and shown at the step asked for. */
   const made = (draft: Draft, next: MakeStep) => {
-    const id = draft.type === "board" ? draft.board.id : draft.plan.id;
-    const was = editing ? (shownDraft.type === "board" ? shownDraft.board.id : shownDraft.plan.id) : undefined;
-    const put = <T extends { id: string }>(list: T[], own: T | undefined) =>
-      own ? (was && list.some((c) => c.id === was) ? list.map((c) => (c.id === was ? own : c)) : [...list, own]) : list.filter((c) => c.id !== was);
-    updateBoards({ boards: put(boards.boards, draft.type === "board" ? draft.board : undefined), ...(draft.type === "board" ? { current: id } : {}) });
-    updatePlans({ plans: put(allPlans, draft.type === "plan" ? draft.plan : undefined), ...(draft.type === "plan" ? { current: id } : {}) });
-    if (was && was !== id) setLog(Object.fromEntries(Object.entries(log).filter(([own]) => own !== was)));
+    keep(draft);
     show(draft.type);
     setStep(next);
     setOutputPick(undefined);
@@ -323,7 +345,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const output = (to: Output) => {
     if (to === "print") return goStep(steps[steps.indexOf("output") + 1]);
     show(type);
-    setOptionsOpen(false);
+    setListOpen(false);
     window.scrollTo({ top: 0 });
   };
   /**
@@ -396,19 +418,19 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       : plan && <PlanScreen plan={plan} log={log} setLog={setLog} linked={linked} day={planDay} />;
   // The chart in use on the screen, neither made nor printed: what the child taps every day.
   const daily = !empty && !wizard && !step;
-  // The tabs and „＋ Neu“ fold away while the chart is used and while a new one is made (user request, 6 December 2026:
-  // „wenn ich einen neuen anlege … minimiert hinter einem Button“), so neither loses a row of the page to them.
-  const folded = !empty && (daily || !!wizard);
+  /** The world the switch shows on: the list, the chart in use, the wizard's steps on the chart, or the questions about paper after them. */
+  const world: PageWorld = wizard ? "make" : shownStep ? "print" : listOpen ? "list" : "use";
   const review = type === "board" && !!board && board.kind !== "collect";
   const certificate = type === "board" && !!board && board.tasks.length > 0;
   const main = wizard ? (
     <Wizard
-      key={editing ? `edit-${shownId}-${wizard.edit}` : (wizard.start?.kind ?? "new")}
+      key={wizard.opened}
       start={wizard.start}
       chart={editing ? shownDraft : undefined}
       at={wizard.edit}
       stepsOf={stepsOf}
       onDone={made}
+      onKeep={keep}
       // „Von vorn“ under a board's „Weitere Einstellungen“: the stars of the period shown go.
       onStartOver={(own) => setLog(startOver(log, own, boardDay))}
     />
@@ -439,7 +461,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   );
 
   return (
-    <main className={`start-screen rw-page-screen${computer ? " rw-computer" : ""}${daily ? "" : " rw-making"}`}>
+    <main className={`start-screen rw-page-screen${computer ? " rw-computer" : ""}${daily ? "" : " rw-making"}${empty ? "" : " rw-docked"}`}>
       {/* The page of the book and the families reading at its foot, as on every menu. */}
       <Sky />
       {/* The first screen: everything down to the chart, which fills what is left of it. */}
@@ -454,44 +476,17 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
           title={t(REWARDS_TITLE)}
         />
 
-        {/* In daily use the chart is the page, and in the wizard the new chart: tabs, worlds and the way back in time wait behind one fold. */}
-        {/* In the wizard the same note is „Abbrechen“ (user request, 6 December 2026): it leaves the wizard, nothing made,
-            back to the chart in use. */}
-        {folded && wizard && (
-          <button
-            type="button"
-            className="rw-options-fold rw-wizard-cancel"
-            onClick={() => {
-              setWizard(null);
-              setStep(null);
-              setOptionsOpen(false);
-            }}
-          >
-            {t(CANCEL)}
-          </button>
+        {/*
+          The four worlds at the top left beside the ✕ corner (user request, 7 December 2026: in the place of „Tafeln &
+          Optionen“ and „Abbrechen“). Nothing made yet: the wizard has the page, with nothing to switch to.
+        */}
+        {!empty && (
+          <div className="rw-world-dock">
+            <WorldSwitch world={world} onWorld={switchWorld} />
+          </div>
         )}
-        {folded && !wizard && (
-          <button
-            type="button"
-            className="rw-options-fold"
-            aria-expanded={optionsOpen}
-            aria-label={t(CHARTS_AND_OPTIONS)}
-            title={t(CHARTS_AND_OPTIONS)}
-            onClick={() => {
-              // Folded away again, the chart comes back to today as the child knows it.
-              if (optionsOpen) {
-                setBack(0);
-                setPanel(null);
-              }
-              setOptionsOpen(!optionsOpen);
-            }}
-          >
-            <BackArrowIcon />
-            <span className="rw-options-fold-words">{t(CHARTS_AND_OPTIONS)}</span> <span aria-hidden>{optionsOpen ? "▴" : "▾"}</span>
-          </button>
-        )}
-        {/* Nothing made yet: no row of tabs, the wizard has the page. */}
-        {!empty && (!folded || optionsOpen) && (
+        {/* Only in „Alle Pläne“: the tabs, „＋ Neu“ and the way to other days (the other worlds leave the page to the chart, the wizard or the print). */}
+        {world === "list" && (
           <div className="rw-pickers">
             {/* Under the heading on the left the charts made and „＋ Neu“, the modes on the right (user request, 2 December 2026). */}
             <div className="rw-topbar">
@@ -508,14 +503,14 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                 })}
               >
                 {/* „＋ Neu“ first, far left (user request, 5 December 2026). */}
-                <button type="button" className="rw-add" aria-pressed={!!wizard && !wizard.start} onClick={() => openWizard()}>
+                <button type="button" className="rw-add" onClick={() => openWizard()}>
                   ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
                 </button>
                 {boards.boards.map((b) => {
                   const shown = type === "board" && b.id === board?.id;
                   return (
                     <span key={b.id} className="rw-tab">
-                      <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
+                      <button type="button" className={shown ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
                         <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
                       </button>
                       <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
@@ -526,7 +521,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                   const shown = type === "plan" && p.id === plan?.id;
                   return (
                     <span key={p.id} className="rw-tab">
-                      <button type="button" className={shown && !wizard ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
+                      <button type="button" className={shown ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
                         <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
                       </button>
                       <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
@@ -535,33 +530,29 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                 })}
               </nav>
               {/*
-                In the same row as „＋ Neu“ and the tabs, at its right end (user request, 6 December 2026: „verschiebe die
-                Optionen in die gleiche Zeile … damit wir Platz sparen“): the way to earlier days, a board's looks back,
-                and the three worlds as signs. While the wizard is open none of them belongs to the chart behind it.
+                In the same row as „＋ Neu“ and the tabs, right after them (user request, 6 December 2026: „verschiebe die
+                Optionen in die gleiche Zeile … damit wir Platz sparen“): the way to earlier days and a board's looks back.
               */}
-              {!wizard && (
-                <div className="rw-topbar-tools">
-                  {/* The view is chosen under „Bearbeiten“ (its Zeitraum); here only the way to earlier days. */}
-                  {!step && type === "board" && board && board.kind !== "collect" && panel !== "review" && (
-                    <div className="rw-switch">
-                      <PeriodNav board={board} day={boardDay} back={back} setBack={setBack} />
-                    </div>
-                  )}
-                  {!step && type === "plan" && plan && plan.view !== "week" && (
-                    <div className="rw-switch">
-                      <DayNav day={planDay} shift={-back} setShift={(shift) => setBack(-shift)} />
-                    </div>
-                  )}
-                  {/* A board's looks back belong to its use on screen. */}
-                  {!step && (review || certificate) && (
-                    <div className="rw-mode-row">
-                      {review && <PanelButton open={panel === "review"} onClick={() => toggle("review")} emoji="📜" label={t(REVIEW)} />}
-                      {certificate && <PanelButton open={panel === "certificate"} onClick={() => toggle("certificate")} emoji="🏅" label={t(CERTIFICATE)} />}
-                    </div>
-                  )}
-                  <WorldSwitch world={world} onWorld={switchWorld} />
-                </div>
-              )}
+              <div className="rw-topbar-tools">
+                {/* The view is chosen under „Bearbeiten“ (its Zeitraum); here only the way to earlier days. */}
+                {type === "board" && board && board.kind !== "collect" && panel !== "review" && (
+                  <div className="rw-switch">
+                    <PeriodNav board={board} day={boardDay} back={back} setBack={setBack} />
+                  </div>
+                )}
+                {type === "plan" && plan && plan.view !== "week" && (
+                  <div className="rw-switch">
+                    <DayNav day={planDay} shift={-back} setShift={(shift) => setBack(-shift)} />
+                  </div>
+                )}
+                {/* A board's looks back belong to its use on screen. */}
+                {(review || certificate) && (
+                  <div className="rw-mode-row">
+                    {review && <PanelButton open={panel === "review"} onClick={() => toggle("review")} emoji="📜" label={t(REVIEW)} />}
+                    {certificate && <PanelButton open={panel === "certificate"} onClick={() => toggle("certificate")} emoji="🏅" label={t(CERTIFICATE)} />}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -629,25 +620,3 @@ function DayNav({ day, shift, setShift }: { day: Date; shift: number; setShift: 
     </span>
   );
 }
-
-/** The fold over the tabs and options while a chart is used on the screen. */
-const CHARTS_AND_OPTIONS: EnglishFirst = {
-  en: "Charts & options",
-  de: "Tafeln & Optionen",
-  zh: "图表和选项",
-  hi: "चार्ट और विकल्प",
-  es: "Tablas y opciones",
-  ar: "اللوحات والخيارات",
-  ru: "Таблицы и настройки",
-};
-
-/** The wizard's way out, where the fold's note stands in daily use: nothing made, back to the chart in use. */
-const CANCEL: EnglishFirst = {
-  en: "Cancel",
-  de: "Abbrechen",
-  zh: "取消",
-  hi: "रद्द करें",
-  es: "Cancelar",
-  ar: "إلغاء",
-  ru: "Отмена",
-};

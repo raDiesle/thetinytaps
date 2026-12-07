@@ -1007,42 +1007,24 @@
 }
 
 /*
- * The fold over tabs and options while a chart is used on the screen (user request, 5 December 2026: daily use is the
- * point, so the grown-up's things stay out of the child's way): a note of plain paper clipped onto the page's top edge
- * at the left, right beside the ✕ corner (user request, 6 December 2026: at the right beside the fullscreen note it was
- * not where grown-ups look for changing the chart), with a drawn arrow back (user request, 7 December 2026: not a
- * pencil), so it takes no row from the chart. It stands as close to the ✕ as it can without touching it (same request).
+ * The page's four worlds (`WorldSwitch` in `.rw-world-dock`; user request, 7 December 2026: in the place of „Tafeln &
+ * Optionen“ and „Abbrechen“): clipped onto the page's top edge at the left, as close beside the ✕ corner as it goes
+ * without touching it, so it takes no row from the chart, the wizard or the print.
  */
-.rw-options-fold {
+.rw-world-dock {
   position: fixed;
-  top: var(--note-top);
-  left: calc(var(--corner) + 2px);
+  top: calc(var(--note-top) + 4px);
+  left: calc(var(--corner) + 4px);
   z-index: var(--z-page-corner);
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 46px;
-  max-width: 40vw;
-  padding: 8px 12px 0 10px;
-  border: 1px solid #3d304566;
-  border-radius: 2px 3px 2px 4px;
-  background: var(--paper-grain), color-mix(in srgb, var(--paper) 55%, #fff);
-  box-shadow:
-    1px 2px 0 #5a3c1f26,
-    2px 4px 6px -2px #00000040;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 700;
-  white-space: nowrap;
-  rotate: -2deg;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* The arrow in the same ink line as the fullscreen note's corners and the drawn gear. */
-.rw-options-arrow {
+/* The page's title keeps clear of it: its first column as wide as the switch reaches into the head. */
+:root .rw-docked .rw-first > .menu-head {
+  grid-template-columns: minmax(200px, 1fr) auto minmax(0, 1fr);
+}
+
+/* The wizard's „Zurück“ arrow (`BackArrowIcon`), in the same ink line as the page's notes and the worlds' signs. */
+.rw-back-arrow {
   flex: none;
   width: 20px;
   height: 20px;
@@ -1051,40 +1033,6 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* The paperclip over the page's edge. */
-.rw-options-fold::before {
-  content: "";
-  position: absolute;
-  top: -13px;
-  left: 8px;
-  width: 13px;
-  height: 39px;
-  rotate: -6deg;
-  background: var(--paperclip) center / contain no-repeat;
-  filter: drop-shadow(1px 1px 0.5px #00000033);
-  pointer-events: none;
-}
-
-.rw-options-fold:active {
-  translate: 0 2px;
-}
-
-@media (max-width: 599.98px), (max-height: 599.98px) {
-  .rw-options-fold {
-    height: 40px;
-    padding-top: 6px;
-    font-size: 0.85rem;
-  }
-}
-
-/* While a new chart is made on a phone the fold shares the first line with the stepper: its arrow and ▾ alone (its
-   words in its tooltip and read out), so the stepper keeps the line. */
-@media (max-width: 599.98px), (max-height: 599.98px) {
-  .rw-making .rw-options-fold-words {
-    display: none;
-  }
 }
 
 /* The Rückblick and the Urkunde: plain paper buttons beside the modes, pressed in while open. */
@@ -5058,11 +5006,11 @@
     padding-inline: calc(var(--corner, 54px) + 4px) 52px;
   }
 
-  /* In the wizard the fold's note stands beside the corner too (`.rw-options-fold`): the first line starts after it. */
-  :root .rw-making .rw-first > .menu-head + .rw-options-fold + .rw-pickers > .rw-topbar,
-  :root .rw-making .rw-first > .menu-head + .rw-options-fold + .rw-wizard > .rw-step-row {
+  /* The worlds' switch stands beside the corner too (`.rw-world-dock`): the first line starts after it. */
+  :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-step-row,
+  :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-wizard > .rw-step-row {
     box-sizing: border-box;
-    padding-inline: calc(var(--corner, 54px) + 80px) 52px;
+    padding-inline: calc(var(--corner, 54px) + 180px) 52px;
   }
 }
 

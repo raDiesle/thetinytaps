@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Board } from "./board";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
@@ -67,10 +67,15 @@ const spanShownFirst = (draft: Draft, spans: Span[]): SpanId => {
  * to it; „Weiter“ on the style saves the chart and asks whether it is printed or used on the screen.
  *
  * „Bearbeiten“ on a chart made is this very wizard too (`chart`; user request, 7 December 2026: „genau den gleichen
- * Wizard-Schritten und UI-Elementen folgen als wenn man einen neuen anlegt“): it starts at the first question with the
- * chart's own answers picked and its preview below, every step a tap away, and a change of kind or view keeps what the
- * chart has where it can (`editedOfKind`, `editedInSpan`). Nothing is saved before „Weiter“ on the style (or a later
- * step tapped), which puts the chart back in its place; „Abbrechen“ leaves it as it was.
+ * Wizard-Schritten und UI-Elementen folgen als wenn man einen neuen anlegt“): it starts at the step asked for – the
+ * page's „Bearbeiten“ at the step „Bearbeiten“ (same day) – with the chart's own answers picked, every step a tap away,
+ * and a change of kind or view keeps what the chart has where it can (`editedOfKind`, `editedInSpan`).
+ *
+ * **Every change is saved at once** (`onKeep`; user request, 7 December 2026: „jede Änderung speichert sofort, ohne
+ * dass man ‚Weiter‘ klicken muss“): once the questions are answered – on „Bearbeiten“ and „Stil“ – each change of the
+ * draft goes to the page, which puts it in the chart's place (a new chart is made by the first). An answer only picked
+ * on a question is not yet a change; „Weiter“ takes it. So there is nothing to cancel: the page's switch leaves the
+ * wizard with everything kept.
  */
 export function Wizard({
   start,
@@ -78,6 +83,7 @@ export function Wizard({
   at,
   stepsOf,
   onDone,
+  onKeep,
   onStartOver,
 }: {
   start?: WizardStart;
@@ -89,6 +95,8 @@ export function Wizard({
   stepsOf?: (draft: Draft) => MakeStep[];
   /** The chart made or changed, and the step after the wizard's own to go on to. */
   onDone: (draft: Draft, next: MakeStep) => void;
+  /** Each change of the chart once its questions are answered, saved at once. */
+  onKeep: (draft: Draft) => void;
   /** A board's „Von vorn“ under „Weitere Einstellungen“: its stars of the current period go. */
   onStartOver?: (board: Board) => void;
 }) {
@@ -127,6 +135,16 @@ export function Wizard({
     ...(spans.length > 0 ? (["span"] as const) : []),
     ...(stepsOf ? stepsOf(shown) : makeSteps(shown.type === "board" || printsCards(shown.plan) !== "never", false, false)),
   ];
+
+  // Every change on „Bearbeiten“ or „Stil“ is saved at once, the draft a question's „Weiter“ made too; the chart as it
+  // came in is not saved again, while a new chart is saved as it reaches „Bearbeiten“, even with every answer the
+  // recommended one (it then is the default draft unchanged).
+  const kept = useRef<Draft | undefined>(chart);
+  useEffect(() => {
+    if (draft === kept.current || (stage !== "edit" && stage !== "style")) return;
+    kept.current = draft;
+    onKeep(draft);
+  }, [draft, stage]);
 
   const go = (next: Stage, fresh = false) => {
     setStage(next);

@@ -53,12 +53,13 @@ export function PanelButton({ open, onClick, emoji, label }: { open: boolean; on
 
 /**
  * The page's worlds (user request, 3 December 2026: „das Bearbeiten und Drucken separat vom Verwenden digital des
- * Plans“): the chart used on the device, or made – changed on the sheet, then printed or used on the screen, one
- * question at a time (`StepRow`). „Bearbeiten“ starts that wizard at its first step, the chart's content; „Drucken“
+ * Plans“): the list of every chart with „＋ Neu“ and the way to other days (user request, 7 December 2026), the chart
+ * used on the device, or made – changed on the sheet, then printed or used on the screen, one question at a time
+ * (`StepRow`). „Bearbeiten“ starts that wizard at its step „Bearbeiten“, the chart's content (same day); „Drucken“
  * starts the same wizard later, at its first question about paper (user request, 6 December 2026: „das Drucken startet
  * den Wizard einfach später im Prozess“).
  */
-export type PageWorld = "use" | "make" | "print";
+export type PageWorld = "list" | "use" | "make" | "print";
 
 /** „Bearbeiten“: the first step of making, the chart itself turned into the editor (`ChartEditor`). */
 export const DESIGN: Localized = { de: "Bearbeiten", en: "Edit", zh: "编辑", hi: "बदलें", es: "Editar", ar: "تعديل", ru: "Редактировать" };
@@ -81,6 +82,27 @@ export const ON_SCREEN: Texts = {
  */
 export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
   {
+    id: "list",
+    label: {
+      en: "All charts",
+      de: "Alle Pläne",
+      zh: "全部计划",
+      hi: "सभी योजनाएँ",
+      es: "Todos los planes",
+      ar: "كل الخطط",
+      ru: "Все планы",
+    },
+    hint: {
+      en: "Every chart made, ＋ New and other days",
+      de: "Alle Tafeln und Pläne, ＋ Neu und andere Tage",
+      zh: "所有图表和计划、＋新建和其他日子",
+      hi: "सभी चार्ट और योजनाएँ, ＋ नया और दूसरे दिन",
+      es: "Todas las tablas y planes, ＋ Nuevo y otros días",
+      ar: "كل اللوحات والخطط، ＋ جديد وأيام أخرى",
+      ru: "Все таблицы и планы, ＋ Создать и другие дни",
+    },
+  },
+  {
     id: "use",
     label: ON_SCREEN,
     hint: {
@@ -97,13 +119,13 @@ export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
     id: "make",
     label: DESIGN,
     hint: {
-      en: "Change content and looks, step by step as for a new chart",
-      de: "Inhalt und Aussehen ändern, Schritt für Schritt wie beim Neuanlegen",
-      zh: "修改内容和外观，像新建时一样一步步来",
-      hi: "सामग्री और रूप बदलें, नया बनाने की तरह कदम-दर-कदम",
-      es: "Cambiar contenido y aspecto, paso a paso como al crear uno nuevo",
-      ar: "تعديل المحتوى والمظهر خطوة بخطوة كما عند الإنشاء",
-      ru: "Изменить содержание и вид – шаг за шагом, как при создании",
+      en: "Change content and looks – every change is saved at once",
+      de: "Inhalt und Aussehen ändern – jede Änderung wird sofort gespeichert",
+      zh: "修改内容和外观——每次修改都会立即保存",
+      hi: "सामग्री और रूप बदलें – हर बदलाव तुरंत सहेजा जाता है",
+      es: "Cambiar contenido y aspecto: cada cambio se guarda al momento",
+      ar: "تعديل المحتوى والمظهر – يُحفظ كل تغيير فورًا",
+      ru: "Изменить содержание и вид – каждое изменение сохраняется сразу",
     },
   },
   {
@@ -130,14 +152,21 @@ const PencilIcon = () => (
   </svg>
 );
 
-/**
- * An arrow back, in the same ink line: the fold's note in daily use (user request, 7 December 2026: a way back to the
- * charts and options, not a pencil).
- */
+/** An arrow back, in the same ink line: the wizard's „Zurück“. */
 export const BackArrowIcon = () => (
-  <svg className="rw-options-arrow" viewBox="0 0 24 24" aria-hidden>
+  <svg className="rw-back-arrow" viewBox="0 0 24 24" aria-hidden>
     <path d="M20 12 H5" />
     <path d="M11 5.5 L4.5 12 L11 18.5" />
+  </svg>
+);
+
+/** A list of three lines with a dot before each, in the same line: every chart made. */
+const ListIcon = () => (
+  <svg className="rw-world-icon" viewBox="0 0 24 24" aria-hidden>
+    <path d="M9 6 H20 M9 12 H20 M9 18 H20" />
+    <circle cx="4.5" cy="6" r="1.4" fill="currentColor" />
+    <circle cx="4.5" cy="12" r="1.4" fill="currentColor" />
+    <circle cx="4.5" cy="18" r="1.4" fill="currentColor" />
   </svg>
 );
 
@@ -160,14 +189,16 @@ const PrinterIcon = () => (
 );
 
 const WORLD_ICONS: Record<PageWorld, () => ReactNode> = {
+  list: ListIcon,
   use: ScreenIcon,
   make: () => <PencilIcon />,
   print: PrinterIcon,
 };
 
 /**
- * The worlds as one capsule of three drawn signs, the one on filled yellow and pressed in – in the row of „＋ Neu“ and
- * the tabs, so they take no row of their own (user request, 6 December 2026).
+ * The worlds as one capsule of four drawn signs, the one on filled yellow and pressed in, clipped at the page's top left
+ * beside the ✕ corner (user request, 7 December 2026: in the place of „Tafeln & Optionen“ and „Abbrechen“), so they
+ * take no row of their own.
  */
 export function WorldSwitch({ world, onWorld }: { world: PageWorld; onWorld: (world: PageWorld) => void }) {
   const t = useT();
