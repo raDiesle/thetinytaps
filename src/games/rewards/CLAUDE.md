@@ -736,7 +736,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   2026: every colour print had the theme's strip of sky over its top, whatever ground was chosen). The sky with the sun
   is a ground of its own, „☀️ Sonnenhimmel“ (`"sunny"`), **painted round the whole sheet like every other ground** (user
   feedback, 6 December 2026: as the strip `streifen-sonne` along the top it covered only a piece of the sheet) – never a
-  strip along the top again; it waits in `SHEET_GROUND_QUEUE` for its two pictures like the others. The themes' strips
+  strip along the top again (both its pictures made 7 December 2026). The themes' strips
   (`streifen-sonne`, `-meer`, `-wiese`, `-beere`, `-nacht`) wait unused. In the
   built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
   its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
@@ -857,7 +857,7 @@ question under „Drucken“ shows A4 beside the same door). Then „💾 Speich
   (`DEFAULT_REWARD`, user request, 2 December 2026). **„Ohne Belohnung“ is printed like any reward** (user request, 4
   December 2026: „soll sie auch ausgedruckt werden mit dem Bild, das wir vorgesehen haben – das Kind springt in die
   Luft“): the reward's field shows Tapsi jumping in confetti (`PartyPic`, `fest`, its line-art twin `fest-linie` on a
-  grey print once made, `FEST_LINE_QUEUE`), on screen, A4 and poster alike, and a collecting way ends in it too – never
+  grey print, made 7 December 2026), on screen, A4 and poster alike, and a collecting way ends in it too – never
   a sheet without its goal, never a pale example reward. „Ohne Belohnung“ is a choice like any reward, after „Foto
   wählen“ and the own photos in the reward's window, and one is always chosen: no 🗑️ on a reward (`RewardActions`).
   The reward's words are typed right on its field while the chart is made (`RewardWords`, the catalogue's name as the
