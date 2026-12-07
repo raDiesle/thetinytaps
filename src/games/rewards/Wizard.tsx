@@ -67,7 +67,7 @@ const spanShownFirst = (draft: Draft, spans: Span[]): SpanId => {
  * arrow on the picked card (or a second tap on it) goes on. Opened on a kind (`WizardStart`, the Countdown's book, the
  * editor's quick choice) it starts at the view. On top the same row as while a chart made is changed or printed
  * (`StepRow`): the stepper with a word for every step, a step done a tap back to it; beside the sheet's tabs
- * „Fertig“ goes on from the content and „Weiter“ from the style, which saves the chart and asks whether it is printed
+ * „Weiter zu Stil“ goes on from the content and „Weiter“ from the style, which saves the chart and asks whether it is printed
  * or used on the screen.
  */
 export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft: Draft) => void }) {
@@ -203,7 +203,7 @@ export function Wizard({ start, onDone }: { start?: WizardStart; onDone: (draft:
           making
           stage={stage}
           onEdit={() => go("edit")}
-          // „Fertig“ goes on to the style, „Weiter“ there saves the chart and asks whether it is printed.
+          // „Weiter zu Stil“ goes on to the style, „Weiter“ there saves the chart and asks whether it is printed.
           onNext={() => onStep(stage === "edit" ? "style" : "output")}
           nextHint={stage === "style" ? t(SAVES_HINT) : undefined}
           nextDisabled={!ready(shown)}

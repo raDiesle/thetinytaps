@@ -127,7 +127,7 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * step be tapped, where the chart is made already (under „Bearbeiten“). **No „Zurück“ or „Weiter“ beside it** (user
  * request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard“): back is a tap on a step done,
  * and the way on stands in the step itself, where the hand already is – the arrow on the picked card (`OptionCard
- * onNext`), „Fertig“ and „Weiter“ beside the sheet's tabs (`ChartEditor next`); a choice of „output“ or „way“ goes on
+ * onNext`), „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs (`ChartEditor next`); a choice of „output“ or „way“ goes on
  * by itself. **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die
  * Linie nicht zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the steps are columns of one width with
  * the round always on the same line, and one unbroken track runs from round to round behind them, green up to the step

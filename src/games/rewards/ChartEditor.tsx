@@ -583,7 +583,7 @@ export function ChartEditor({
   stage?: "edit" | "style";
   /** In „Stil“: the tab „Bearbeiten“ goes back to the step „Bearbeiten“, since „Stil“ always shows the print view. */
   onEdit?: () => void;
-  /** On to the next step: „Fertig“ after the content, „Weiter“ after the style, beside the sheet's tabs. */
+  /** On to the next step: „Weiter zu Stil“ after the content, „Weiter“ after the style, beside the sheet's tabs. */
   onNext?: () => void;
   /** What going on does besides (the wizard saves the chart), in its tooltip and read out. */
   nextHint?: string;
@@ -598,9 +598,9 @@ export function ChartEditor({
   // The print view („Druckansicht“): the sheet as it will be printed, without the editor's tabs, examples and dashed edge.
   // The step „Stil“ always shows it (user requests, 4 and 6 December 2026: while trying looks one wants to judge the
   // paper, not the editor round it – „Stil zeigt immer Druckansicht an“): there its tab „Bearbeiten“ goes back to the
-  // step „Bearbeiten“ (`onEdit`) and a tap on the sheet changes nothing. The content starts in the edit view; its tab
+  // step „Bearbeiten“ (`onEdit`), and so does a tap on the sheet. The content starts in the edit view; its tab
   // switches to the print view at any time (user request, 5 and 6 December 2026), and a tap on the sheet or a choice in
-  // the chart's box brings the editor back.
+  // the chart's box brings the editor back. In „Stil“ a tap on the sheet goes back to the step „Bearbeiten“ too.
   const [proofShown, setProof] = useState(false);
   useEffect(() => setProof(false), [stage]);
   const proof = stage === "style" || proofShown;
@@ -694,9 +694,10 @@ export function ChartEditor({
   }, []);
 
   const onClick = (event: React.MouseEvent) => {
-    // In the print view a tap on the sheet only brings the editor back (in „Stil“ not even that), so it never changes
+    // In the print view a tap on the sheet only brings the editor back – in „Stil“ the step „Bearbeiten“ (user request,
+    // 7 December 2026: „wenn man auf die Druckansicht klickt, soll er zu ‚Bearbeiten‘ wechseln“) –, so it never changes
     // what it lands on unseen.
-    if (proof) return setProof(false);
+    if (proof) return stage === "style" ? onEdit?.() : setProof(false);
     // Typing on the sheet (the heading, the reward's words) opens nothing.
     if ((event.target as Element).closest("input, textarea")) return;
     const el = (event.target as Element).closest<HTMLElement>("[data-edit], [data-step]");
@@ -1000,13 +1001,13 @@ export function ChartEditor({
       {/*
         The sheet in its folder (user request, 6 December 2026: „mehr integriert andocken an den Plan darunter“, then
         „Druckansicht soll nach links“): „Modus:“ and its two tabs on the left – „✏️ Bearbeiten“ and „🖨️ Druckansicht“,
-        the one on joined to the folder –, „Fertig“ or „Weiter“ beside them. Printing is the step
+        the one on joined to the folder –, „Weiter zu Stil“ or „Weiter“ beside them. Printing is the step
         „Drucken“, deleting a chart its tab's 🗑️.
       */}
       <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
         <div ref={bar} className="rw-edit-bar">
           <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : stage === "style" ? onEdit?.() : setProof(false))} />
-          {onNext && <NextButton label={t(stage === "edit" ? DONE : NEXT)} hint={nextHint} disabled={nextDisabled} onClick={onNext} />}
+          {onNext && <NextButton label={t(stage === "edit" ? TO_STYLE : NEXT)} hint={nextHint} disabled={nextDisabled} onClick={onNext} />}
         </div>
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
@@ -1334,13 +1335,24 @@ const PRINT_VIEW: EnglishFirst = {
   ru: "Как при печати",
 };
 
-/** „Fertig“: the chart's content is done, on to its style. */
-const DONE: EnglishFirst = { en: "Done", de: "Fertig", zh: "完成", hi: "हो गया", es: "Listo", ar: "تمّ", ru: "Готово" };
+/**
+ * „Weiter zu Stil“: the chart's content is done, on to its style – the button names the step it leads to (user request,
+ * 7 December 2026: „Fertig“ did not say what comes next), in the stepper's word for it (`STEP_WORDS.style`).
+ */
+const TO_STYLE: EnglishFirst = {
+  en: "On to Style",
+  de: "Weiter zu Stil",
+  zh: "下一步：样式",
+  hi: "आगे: शैली",
+  es: "Seguir con Estilo",
+  ar: "التالي: النمط",
+  ru: "Далее: Стиль",
+};
 
 /**
  * The way on from the editor's two steps, right beside „Modus“ and its tabs (user request, 6 December 2026: „‚Bearbeiten‘
  * braucht einen Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“, when the arrows beside the stepper went): „Fertig“
- * after the content, „Weiter“ after the style – yellow with its arrow, so the way on is never missed, and on the
+ * after the content (since 7 December 2026 „Weiter zu Stil“, naming where it leads), „Weiter“ after the style – yellow with its arrow, so the way on is never missed, and on the
  * sheet's own row, so it takes no room of its own.
  */
 function NextButton({ label, hint, disabled, onClick }: { label: string; hint?: string; disabled?: boolean; onClick: () => void }) {

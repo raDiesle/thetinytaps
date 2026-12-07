@@ -496,7 +496,7 @@
 
 /* „Weiter“ on the picked card's foot, over its edge in the bottom left corner (user requests, 6 December 2026: „wieder
    einen Pfeil-Button für Weiter“, then „soll auch "Weiter" im Text haben … links unten“): a yellow pill with the word
-   and the arrow in a white round, raised on the ink's shadow like „Fertig“ beside the tabs. It covers only the card's
+   and the arrow in a white round, raised on the ink's shadow like „Weiter zu Stil“ beside the tabs. It covers only the card's
    padding, never its words: the rest hangs below the card, in room every card of such a question keeps
    under it (`.rw-option-goes`), so picking one moves nothing. */
 .rw-option-goes {
@@ -1792,7 +1792,7 @@
  * The sheet lies in a folder with two tabs (user request, 6 December 2026: „mehr integriert andocken an den Plan
  * darunter“, then „Druckansicht soll nach links … nicht mit der Karte darunter verbunden“, then both views named again
  * after „Modus:“): the tab of the view on is in the folder's own fill and line and over its top edge, so tab and folder
- * are one shape and no edge runs on under it, the other a paler tab standing on that edge; „Fertig“ or „Weiter“ beside them. While the sheet is
+ * are one shape and no edge runs on under it, the other a paler tab standing on that edge; „Weiter zu Stil“ or „Weiter“ beside them. While the sheet is
  * changed the folder is white with a dashed line, a sign that the sheet can be tapped anywhere; in the print view it is
  * grey with a solid line, as a print preview lays the paper. Never sticky (user request, 5 December 2026).
  */
@@ -1817,7 +1817,7 @@
   gap: 8px 16px;
 }
 
-/* „Fertig“ and „Weiter“ beside „Modus“ and its tabs (`NextButton`): yellow, raised, with its arrow in a round – the way on
+/* „Weiter zu Stil“ and „Weiter“ beside „Modus“ and its tabs (`NextButton`): yellow, raised, with its arrow in a round – the way on
    from the editor's two steps, on the sheet's own row so it takes no room of its own. */
 .rw-edit-next {
   display: inline-flex;
