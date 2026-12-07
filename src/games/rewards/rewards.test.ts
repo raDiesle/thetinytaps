@@ -1863,10 +1863,17 @@ describe("the guide step", () => {
   });
 });
 
-// User request, 7 December 2026: „biete mehrere Größen an“ – the picture cards' size is picked beside the photo size.
-test("both panels let the picture cards' size be picked", () => {
-  for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"])
-    expect(readFileSync(`src/games/rewards/${panel}`, "utf8")).toContain("onSize={(cardSize) => onChange({ cardSize })}");
+// User request, 7 December 2026: „Kartengröße – ich will nicht, dass der User das auswählen kann“: no size to pick, and
+// a plan's photo cards take the size of their places measured on the poster or the A4 sheet.
+test("the picture cards' size is never picked, and a plan's cards are measured on its sheet", () => {
+  for (const file of ["PrintPanel.tsx", "PlanPrint.tsx", "PhotoPrint.tsx", "settings.ts", "photo.ts"]) {
+    const code = readFileSync(`src/games/rewards/${file}`, "utf8");
+    for (const gone of ["onSize", "cardSize", "CardSize", "CARD_SIZES", "Kartengröße"]) expect(code).not.toContain(gone);
+  }
+  const plan = readFileSync("src/games/rewards/PlanPrint.tsx", "utf8");
+  expect(plan).toContain("onCardPlace={onCardPlace}");
+  expect(plan).toContain("place={{ card: cardPlace");
+  expect(plan).toContain('useCardPlace(a4Sheet, 1, medium === "a4" ? onCardPlace : undefined');
 });
 
 // User request, 7 December 2026: own sizes, „Quer“ first and default, no „Rand“ and no trim line, the preview big with

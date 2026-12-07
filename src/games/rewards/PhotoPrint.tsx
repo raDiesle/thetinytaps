@@ -1,9 +1,21 @@
-import { useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type Localized, useAppLanguage, useT } from "@/lib/language";
 import type { Theme } from "./catalog";
-import type { CardSize } from "./settings";
-import { CARD_SIZES, cardCm, PHOTO_FORMATS, PHOTO_SAFE_MM, type PhotoFormat, type PhotoLayout, photoFormat, photoLayout, photoPx, photoSheets } from "./photo";
+import {
+  type CardMm,
+  cardCm,
+  fitsOn,
+  PHOTO_FORMATS,
+  PHOTO_SAFE_MM,
+  type PhotoFormat,
+  type PhotoLayout,
+  photoFormatFor,
+  photoLayout,
+  photoPx,
+  photoSheets,
+  placeLayout,
+} from "./photo";
 
 /** One card on a photo: a picture and, for a plan's step, its name. */
 export interface PhotoCard {
@@ -58,12 +70,54 @@ const FIT: Localized<(f: { per: number; cm: string; size: string; inches: string
     `На один снимок ${size} (${inches}) помещается ${per} ${ruPlural(per, "карточка", "карточки", "карточек")} по ${cm} см: нужно ${count} фото.`,
 };
 
+/** That the cards are exactly as big as their places: on the photo poster, or on the sheet printed on A4. */
+const SAME_SIZE: Record<"poster" | "sheet", Localized> = {
+  poster: {
+    en: "Cut out, each card is exactly as big as its place on the photo poster.",
+    de: "Ausgeschnitten ist jede Karte genau so groß wie ihr Platz auf dem Fotoposter.",
+    zh: "剪下后，每张卡片和照片海报上的位置一样大。",
+    hi: "काटने के बाद हर कार्ड फ़ोटो पोस्टर पर अपनी जगह जितना ही बड़ा होता है।",
+    es: "Recortada, cada tarjeta mide exactamente lo mismo que su sitio en el póster fotográfico.",
+    ar: "بعد القص تكون كل بطاقة بحجم مكانها على الملصق المطبوع تمامًا.",
+    ru: "Вырезанная карточка точно такого же размера, как её место на фотопостере.",
+  },
+  sheet: {
+    en: "Cut out, each card is exactly as big as its place on the printed sheet.",
+    de: "Ausgeschnitten ist jede Karte genau so groß wie ihr Platz auf dem ausgedruckten Blatt.",
+    zh: "剪下后，每张卡片和打印出来的纸上的位置一样大。",
+    hi: "काटने के बाद हर कार्ड छपे हुए पन्ने पर अपनी जगह जितना ही बड़ा होता है।",
+    es: "Recortada, cada tarjeta mide exactamente lo mismo que su sitio en la hoja impresa.",
+    ar: "بعد القص تكون كل بطاقة بحجم مكانها على الورقة المطبوعة تمامًا.",
+    ru: "Вырезанная карточка точно такого же размера, как её место на распечатанном листе.",
+  },
+};
+
+/** While the sheet's card places are still measured. */
+const MEASURING: Localized = {
+  en: "Measuring the cards’ places on the sheet …",
+  de: "Die Plätze der Karten auf dem Blatt werden ausgemessen …",
+  zh: "正在测量卡片在纸上的位置……",
+  hi: "पन्ने पर कार्ड की जगहें नापी जा रही हैं …",
+  es: "Midiendo los sitios de las tarjetas en la hoja …",
+  ar: "جارٍ قياس أماكن البطاقات على الورقة …",
+  ru: "Измеряем места карточек на листе …",
+};
+
+/** The cards' places on the sheet they go onto, measured there (`useCardPlace`): the photo cards take exactly that size. */
+export interface CardPlace {
+  /** The smallest place in mm; missing while it is still measured. */
+  card?: CardMm;
+  /** Where the places are: the photo poster or the sheet printed on A4. */
+  on: "poster" | "sheet";
+}
+
 /**
- * Cards as photo prints: the grown-up picks a photo size every shop has – and for picture cards their size, small,
- * medium or large (user request, 7 December 2026: „biete mehrere Größen an“) –, sees the photos, saves them as JPG (or
- * shares them straight to the photo app or a shop's app on a phone) from a strip on each photo's top edge, and orders
- * them like holiday photos. How, up to the Velcro dots, is the wizard's last step (`PrintGuide`). Used by the Tagesplan
- * (its pictures) and the board (its stars and its task cards).
+ * Cards as photo prints: the grown-up picks a photo size every shop has, sees the photos, saves them as JPG (or shares
+ * them straight to the photo app or a shop's app on a phone) from a strip on each photo's top edge, and orders them like
+ * holiday photos. How, up to the Velcro dots, is the wizard's last step (`PrintGuide`). Used by the Tagesplan (its
+ * pictures) and the board (its stars and its task cards). A plan's picture cards have no size to pick: they take exactly
+ * the size of their places on the poster or sheet (`place`; user request, 7 December 2026: „die Größe der Bildkarten …
+ * genau auf die Größe der Platzhalter“), and only the photo sizes they fit on are offered.
  */
 export function PhotoPrint({
   cards,
@@ -75,8 +129,7 @@ export function PhotoPrint({
   onFormat,
   title,
   note,
-  size,
-  onSize,
+  place,
 }: {
   cards: PhotoCard[];
   /** The smallest card in mm (`MIN_CARD_MM`, `MIN_STAR_MM`). */
@@ -91,20 +144,22 @@ export function PhotoPrint({
   title: string;
   /** A line under the size choice: what is on the photos and what for. */
   note: string;
-  /** The picture cards' size, where it is chosen here (`CARD_SIZES`: its `min` and `least` stand for those given). */
-  size?: CardSize;
-  onSize?: (size: CardSize) => void;
+  /** The cards take exactly the size of their places on the sheet; `min` and `least` count only without it. */
+  place?: CardPlace;
 }) {
   const t = useT();
   const { speechLang } = useAppLanguage();
-  const format = photoFormat(formatId);
-  const sizes = onSize ? CARD_SIZES[size ?? "medium"] : { min, least };
-  const layout = photoLayout(format, sizes.min, cards.length, sizes.least);
+  const card = place?.card;
+  const format = photoFormatFor(formatId, card);
+  const layout = card ? placeLayout(format, card) : photoLayout(format, min, cards.length, least);
   const perPhoto = layout.cols * layout.rows;
-  const photos = useJpegs(cards, format, layout, theme);
+  const measuring = !!place && !card;
+  const photos = useJpegs(measuring ? [] : cards, format, layout, theme);
   const count = photoSheets(cards, perPhoto).length;
   const cm = cardCm(layout, speechLang);
   const sized = useSized();
+  // Only the photo sizes the cards fit on (all where none holds them).
+  const offered = card && PHOTO_FORMATS.some((f) => fitsOn(f, card)) ? PHOTO_FORMATS.filter((f) => fitsOn(f, card)) : PHOTO_FORMATS;
 
   return (
     <SettingsGroup title={title}>
@@ -112,30 +167,11 @@ export function PhotoPrint({
         label={t({ de: "Fotoformat", en: "Photo size", zh: "照片尺寸", hi: "फ़ोटो साइज़", es: "Tamaño de foto", ar: "مقاس الصورة", ru: "Формат фото" })}
         value={format.id}
         onChange={onFormat}
-        options={PHOTO_FORMATS.map((f) => ({ value: f.id, label: sized(f) }))}
+        options={offered.map((f) => ({ value: f.id, label: sized(f) }))}
       />
-      {onSize && (
-        <Choice
-          label={t({
-            en: "Card size",
-            de: "Kartengröße",
-            zh: "卡片大小",
-            hi: "कार्ड का साइज़",
-            es: "Tamaño de tarjeta",
-            ar: "حجم البطاقة",
-            ru: "Размер карточек",
-          })}
-          value={size ?? "medium"}
-          onChange={onSize}
-          options={[
-            { value: "small", label: t({ en: "Small", de: "Klein", zh: "小", hi: "छोटा", es: "Pequeño", ar: "صغير", ru: "Маленькие" }) },
-            { value: "medium", label: t({ en: "Medium", de: "Mittel", zh: "中", hi: "मध्यम", es: "Mediano", ar: "متوسط", ru: "Средние" }) },
-            { value: "large", label: t({ en: "Large", de: "Groß", zh: "大", hi: "बड़ा", es: "Grande", ar: "كبير", ru: "Большие" }) },
-          ]}
-        />
-      )}
       <p className="setting-note">
-        {note} {t(FIT)({ per: perPhoto, cm, size: sized(format), inches: format.inches, count })}
+        {note} {measuring ? t(MEASURING) : t(FIT)({ per: perPhoto, cm, size: sized(format), inches: format.inches, count })}
+        {card && place && ` ${t(SAME_SIZE[place.on])}`}
       </p>
       <div className="rw-photos">
         {photos.map((photo, i) => (
@@ -167,19 +203,81 @@ function useSized() {
 }
 
 /**
- * What the guide says of the photo prints (`PrintGuide`): their size as shops write it and, for picture cards, each
- * card's in cm – the same layout `PhotoPrint` draws.
+ * What the guide says of the photo prints (`PrintGuide`): their size as shops write it and, for picture cards whose
+ * places were measured, each card's in cm – the same layout `PhotoPrint` draws.
  */
-export function usePhotoFacts(formatId: string | undefined, cards?: { count: number; size?: CardSize }) {
+export function usePhotoFacts(formatId: string | undefined, card?: CardMm) {
   const { speechLang } = useAppLanguage();
   const sized = useSized();
-  const format = photoFormat(formatId);
-  const sizes = cards && CARD_SIZES[cards.size ?? "medium"];
+  const format = photoFormatFor(formatId, card);
   return {
     size: sized(format),
     inches: format.inches,
-    cm: cards && sizes ? cardCm(photoLayout(format, sizes.min, cards.count, sizes.least), speechLang) : undefined,
+    cm: card ? cardCm(placeLayout(format, card), speechLang) : undefined,
   };
+}
+
+/** CSS pixels in a millimetre. */
+const PX_PER_MM = 96 / 25.4;
+
+/**
+ * The places of a plan's picture cards on its sheet: the cards themselves (never a Countdown's nights or its big day)
+ * and the empty frames a „Jetzt“ field's cards go into.
+ */
+const CARD_PLACES = ".pl-card:not(.pl-night):not(.pl-big-day), .pl-slot > .pl-frame";
+
+/**
+ * The smallest card place on the sheets under `root`, in millimetres of the print: each measured against its page
+ * (`.rw-page`, whose CSS width is in millimetres), so a preview's zoom changes nothing; `scale` turns the page's
+ * millimetres into the print's (a photo poster is laid out smaller than it prints).
+ */
+export function measureCardPlace(root: ParentNode, scale = 1): CardMm | undefined {
+  let least: CardMm | undefined;
+  for (const el of root.querySelectorAll<HTMLElement>(CARD_PLACES)) {
+    const page = el.closest<HTMLElement>(".rw-page");
+    const box = el.getBoundingClientRect();
+    const sheet = page?.getBoundingClientRect();
+    if (!page || !sheet?.width || !box.width || !box.height) continue;
+    const mm = (Number.parseFloat(getComputedStyle(page).width) / PX_PER_MM / sheet.width) * scale;
+    const round = (px: number) => Math.round(px * mm * 10) / 10;
+    const card = { w: round(box.width), h: round(box.height) };
+    if (!least || card.w * card.h < least.w * least.h) least = card;
+  }
+  return least;
+}
+
+/**
+ * Tells `onPlace` the card places measured under `root` whenever they change (the sheet laid out anew, a card added, the
+ * poster's size or turn), and only then. `again` names what puts another element under `root` (a companion sheet coming).
+ */
+export function useCardPlace(root: RefObject<HTMLElement | null>, scale: number, onPlace: ((card?: CardMm) => void) | undefined, again = "") {
+  const told = useRef(onPlace);
+  told.current = onPlace;
+  const on = !!onPlace;
+  useEffect(() => {
+    const node = root.current;
+    if (!node || !on) return;
+    let last: string | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const measure = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        await document.fonts.ready;
+        const card = measureCardPlace(node, scale);
+        const key = JSON.stringify(card ?? null);
+        if (key === last) return;
+        last = key;
+        told.current?.(card);
+      }, 150);
+    };
+    const observer = new MutationObserver(measure);
+    observer.observe(node, { subtree: true, childList: true, attributes: true, characterData: true });
+    measure();
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [root, scale, on, again]);
 }
 
 /** A photo drawn and ready to save: its JPG and an address for it. */
@@ -244,10 +342,11 @@ async function loadImages(cards: PhotoCard[]): Promise<Map<string, HTMLImageElem
 }
 
 /**
- * One photo at 300 dpi: the cards fill it to its edges and touch each other (user request, 7 December 2026: as few
- * cuts as can be – nothing to cut round the outside, and one cut parts two cards without leaving a white edge), each
- * card its paper colour from edge to edge with its frame and picture `PHOTO_SAFE_MM` inside, the cut lines only
- * between them. A place left over on the last photo stays white.
+ * One photo at 300 dpi: the cards fill it from its top left corner and touch each other (user request, 7 December 2026:
+ * as few cuts as can be – nothing to cut along the photo's edges, and one cut parts two cards without leaving a white
+ * edge), each card its paper colour from edge to edge with its frame and picture `PHOTO_SAFE_MM` inside. The cut lines
+ * run between the cards and along the grid's far edges where white is left (cards of their places' size seldom fill a
+ * photo). A place left over on the last photo stays white; cards of a turned layout are drawn turned by a quarter.
  */
 function drawPhoto(cards: PhotoCard[], images: Map<string, HTMLImageElement>, format: PhotoFormat, layout: PhotoLayout, theme: Theme): Promise<Blob> {
   const canvas = document.createElement("canvas");
@@ -261,74 +360,31 @@ function drawPhoto(cards: PhotoCard[], images: Map<string, HTMLImageElement>, fo
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const inset = PHOTO_SAFE_MM * mm;
-  const font = getComputedStyle(document.body).getPropertyValue("--font-rounded") || "sans-serif";
-  const emojiFont = getComputedStyle(document.body).getPropertyValue("--font-emoji") || "sans-serif";
   cards.forEach((card, i) => {
-    const cellX = (i % layout.cols) * cellW;
-    const cellY = Math.floor(i / layout.cols) * cellH;
-    // The card's paper reaches its cell's edges, so a cut beside the line leaves colour, never white.
-    ctx.fillStyle = theme.paper;
-    ctx.fillRect(cellX, cellY, cellW, cellH);
-    const x = cellX + inset;
-    const y = cellY + inset;
-    const w = cellW - 2 * inset;
-    const h = cellH - 2 * inset;
-    const side = Math.min(w, h);
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, side * 0.12);
-    ctx.lineWidth = side * 0.035;
-    ctx.strokeStyle = theme.main;
-    ctx.stroke();
-
-    // The picture in a square above the word (or in the middle without one), as big as the card lets it be.
-    const box = card.label ? Math.min(w * 0.82, h * 0.64) : side * 0.8;
-    const left = x + (w - box) / 2;
-    const top = card.label ? y + h * 0.07 + (h * 0.64 - box) / 2 : y + (h - box) / 2;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const image = card.picture ? images.get(card.picture) : undefined;
-    if (image && card.photo) {
-      // An own photo fills its square, its middle kept, as on the sheet.
-      const crop = Math.min(image.naturalWidth, image.naturalHeight);
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(left, top, box, box, box * 0.12);
-      ctx.clip();
-      ctx.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2, crop, crop, left, top, box, box);
-      ctx.restore();
-    } else if (image) {
-      const scale = Math.min(box / image.naturalWidth, box / image.naturalHeight);
-      const iw = image.naturalWidth * scale;
-      const ih = image.naturalHeight * scale;
-      ctx.drawImage(image, left + (box - iw) / 2, top + (box - ih) / 2, iw, ih);
-    } else {
-      ctx.font = `${Math.round(box * 0.78)}px ${emojiFont}`;
-      ctx.fillText(card.emoji, x + w / 2, top + box * 0.53);
+    ctx.save();
+    ctx.translate((i % layout.cols) * cellW, Math.floor(i / layout.cols) * cellH);
+    if (layout.turned) {
+      // A quarter turn: the card stands upright in its own frame, its width along the cell's height.
+      ctx.translate(cellW, 0);
+      ctx.rotate(Math.PI / 2);
     }
-    if (card.label) {
-      // As big as the card's width allows, never bigger than a tenth of it.
-      let size = Math.min(side * 0.11, h * 0.13);
-      ctx.font = `600 ${size}px ${font}`;
-      const width = ctx.measureText(card.label).width;
-      if (width > w * 0.86) size *= (w * 0.86) / width;
-      ctx.font = `600 ${size}px ${font}`;
-      ctx.fillStyle = INK;
-      ctx.fillText(card.label, x + w / 2, y + h * 0.85);
-    }
+    drawCard(ctx, card, images, layout.turned ? cellH : cellW, layout.turned ? cellW : cellH, mm, theme);
+    ctx.restore();
   });
 
-  // The cuts only between the cards, across the whole photo so a paper cutter can follow them; none at its edges.
+  // The cuts across the whole photo so a paper cutter can follow them: between the cards, and at the grid's far edges
+  // where white is left; none along the photo's own edges.
   ctx.strokeStyle = CUT;
   ctx.lineWidth = 0.3 * mm;
   ctx.setLineDash([2 * mm, 1.5 * mm]);
-  for (let c = 1; c < layout.cols; c++) {
+  const rest = (cells: number, cell: number, whole: number) => (whole - cells * cell > 0.5 * mm ? cells : cells - 1);
+  for (let c = 1; c <= rest(layout.cols, cellW, canvas.width); c++) {
     ctx.beginPath();
     ctx.moveTo(c * cellW, 0);
     ctx.lineTo(c * cellW, canvas.height);
     ctx.stroke();
   }
-  for (let r = 1; r < layout.rows; r++) {
+  for (let r = 1; r <= rest(layout.rows, cellH, canvas.height); r++) {
     ctx.beginPath();
     ctx.moveTo(0, r * cellH);
     ctx.lineTo(canvas.width, r * cellH);
@@ -337,6 +393,73 @@ function drawPhoto(cards: PhotoCard[], images: Map<string, HTMLImageElement>, fo
   ctx.setLineDash([]);
 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no jpeg"))), "image/jpeg", 0.92));
+}
+
+/**
+ * One card from (0, 0) to (`cellW`, `cellH`): its paper to the edges, the frame inside, the picture as big as the frame
+ * lets it be – above its word where it has one, else filling the card as on the sheet (user request, 7 December 2026:
+ * no empty height round a small picture).
+ */
+function drawCard(
+  ctx: CanvasRenderingContext2D,
+  card: PhotoCard,
+  images: Map<string, HTMLImageElement>,
+  cellW: number,
+  cellH: number,
+  mm: number,
+  theme: Theme,
+) {
+  const inset = PHOTO_SAFE_MM * mm;
+  const font = getComputedStyle(document.body).getPropertyValue("--font-rounded") || "sans-serif";
+  const emojiFont = getComputedStyle(document.body).getPropertyValue("--font-emoji") || "sans-serif";
+  // The card's paper reaches its cell's edges, so a cut beside the line leaves colour, never white.
+  ctx.fillStyle = theme.paper;
+  ctx.fillRect(0, 0, cellW, cellH);
+  const x = inset;
+  const y = inset;
+  const w = cellW - 2 * inset;
+  const h = cellH - 2 * inset;
+  const side = Math.min(w, h);
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, side * 0.12);
+  ctx.lineWidth = side * 0.035;
+  ctx.strokeStyle = theme.main;
+  ctx.stroke();
+
+  const box = card.label ? Math.min(w * 0.82, h * 0.64) : side * 0.9;
+  const left = x + (w - box) / 2;
+  const top = card.label ? y + h * 0.07 + (h * 0.64 - box) / 2 : y + (h - box) / 2;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const image = card.picture ? images.get(card.picture) : undefined;
+  if (image && card.photo) {
+    // An own photo fills its square, its middle kept, as on the sheet.
+    const crop = Math.min(image.naturalWidth, image.naturalHeight);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(left, top, box, box, box * 0.12);
+    ctx.clip();
+    ctx.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2, crop, crop, left, top, box, box);
+    ctx.restore();
+  } else if (image) {
+    const scale = Math.min(box / image.naturalWidth, box / image.naturalHeight);
+    const iw = image.naturalWidth * scale;
+    const ih = image.naturalHeight * scale;
+    ctx.drawImage(image, left + (box - iw) / 2, top + (box - ih) / 2, iw, ih);
+  } else {
+    ctx.font = `${Math.round(box * 0.78)}px ${emojiFont}`;
+    ctx.fillText(card.emoji, x + w / 2, top + box * 0.53);
+  }
+  if (card.label) {
+    // As big as the card's width allows, never bigger than a tenth of it.
+    let size = Math.min(side * 0.11, h * 0.13);
+    ctx.font = `600 ${size}px ${font}`;
+    const width = ctx.measureText(card.label).width;
+    if (width > w * 0.86) size *= (w * 0.86) / width;
+    ctx.font = `600 ${size}px ${font}`;
+    ctx.fillStyle = INK;
+    ctx.fillText(card.label, x + w / 2, y + h * 0.85);
+  }
 }
 
 /** Phones can hand a picture straight to the photo app or a photo shop's app. */

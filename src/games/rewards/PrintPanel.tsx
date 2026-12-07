@@ -246,8 +246,6 @@ export function PrintPanel({
           ]}
           min={MIN_CARD_MM}
           least={LEAST_CARD_MM}
-          size={options.cardSize}
-          onSize={(cardSize) => onChange({ cardSize })}
           theme={theme}
           name={t({
             en: "reward-chart-cards",

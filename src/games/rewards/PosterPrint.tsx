@@ -4,6 +4,8 @@ import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { type Theme, themeVars } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
+import type { CardMm } from "./photo";
+import { useCardPlace } from "./PhotoPrint";
 import {
   blurriest,
   CUSTOM_POSTER,
@@ -155,6 +157,7 @@ export function PosterPrint({
   plan = false,
   options,
   onChange,
+  onCardPlace,
 }: {
   /** The sizes this chart may have (`posterFormatsFor`). */
   formats: PosterFormat[];
@@ -169,6 +172,8 @@ export function PosterPrint({
   plan?: boolean;
   options: PosterOptions;
   onChange: (patch: PosterOptions) => void;
+  /** Told the size its picture cards' places have on the poster, in mm, for picture cards printed as photos to match. */
+  onCardPlace?: (card?: CardMm) => void;
 }) {
   const t = useT();
   const sizeName = useSizeName();
@@ -188,7 +193,11 @@ export function PosterPrint({
   const own = sheet(aspectOf(companion ? (layout.height - COMPANION_GAP) / 2 : layout.height));
   const other = companion?.sheet(aspectOf((layout.height - COMPANION_GAP) / 2));
   // The routine goes on top, the chart of stars below (T-39); two of a kind keep this one on top.
-  const sheets = companion ? (!plan && companion.kind === "plan" ? [other, own] : [own, other]) : [own];
+  const ownFirst = !(companion && !plan && companion.kind === "plan");
+  const sheets = companion ? (ownFirst ? [own, other] : [other, own]) : [own];
+  // The picture cards' places measured on this chart's own sheet only, in the poster's real millimetres.
+  const ownSheet = useRef<HTMLDivElement>(null);
+  useCardPlace(ownSheet, real.width / layout.width, onCardPlace, `${companion?.id ?? ""}${ownFirst}`);
 
   const key = JSON.stringify([format.id, format.short, format.long, turn, companion?.id ?? "", theme.id]);
   const page = useRef<HTMLDivElement>(null);
@@ -363,7 +372,7 @@ export function PosterPrint({
           >
             <div className="rw-poster-sheets">
               {sheets.map((s, i) => (
-                <div key={i} className="rw-poster-sheet">
+                <div key={i} ref={i === (ownFirst ? 0 : 1) ? ownSheet : undefined} className="rw-poster-sheet">
                   {s}
                 </div>
               ))}

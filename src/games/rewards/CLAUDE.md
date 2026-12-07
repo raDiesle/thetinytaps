@@ -614,9 +614,20 @@ shop trimming the photo takes only a strip of paper; the dashed cut lines run on
 white edge). A canvas draws each photo as a 300-dpi JPG in the exact
 shape of the format (`photoPx`), shown in the panel with „💾 Speichern“ (and „📤 Teilen“ where the browser can share
 files, so a phone hands it to the photo app or a shop's app). How to order, cut and stick them is the wizard's last
-step, „Anleitung“ (below). **The cards come in three sizes** (user request, 7 December 2026: „biete mehrere Größen
-an“): „Kartengröße: Klein / Mittel / Groß“ beside the photo size (`CARD_SIZES`, `PrintOptions.cardSize`, stored with
-the chart; Mittel the default, as before), for the plan's picture cards and the board's task cards, never the stars.
+step, „Anleitung“ (below). **No card size to pick** (user feedback, 7 December 2026: „Kartengröße – ich verstehe nicht, was das soll … die
+Größe der Bildkarten muss genau auf die Größe der Platzhalter der Aktionskarten passen“; the choice „Klein / Mittel /
+Groß“ was taken out again, `rewards.test.ts` keeps it out): a plan's picture cards as photos take **exactly the size of
+their places on the sheet they go onto**, measured there – on the photo poster's stage when the sheet is a poster
+(`PosterPrint`'s `onCardPlace`, in the poster's real mm), on the A4 preview when it is printed at home –, by
+`useCardPlace` / `measureCardPlace` (`PhotoPrint.tsx`: every `.pl-card` but a Countdown's nights and big day, and the
+empty frames of a „Jetzt“ field, against their `.rw-page`, the smallest where they differ), kept as
+`PlanPrintOptions.cardPlace` with the medium it was measured on, so the guide step, which shows no sheet, names the
+same size. `placeLayout` sets them on the photo from its top left corner, upright or turned by a quarter, whichever
+puts more on one photo, with cut lines also at the grid's far edges where white is left; only the photo sizes they fit
+on are offered (`photoFormatFor`). They carry no words, as on the sheet, so the picture fills the card (`drawCard`,
+`side * 0.9`): never a smaller card with empty height round a small picture, and never a size of its own that would no
+longer match the poster's or the sheet's places. The board's task cards keep one fixed size (`MIN_CARD_MM`, down to
+`LEAST_CARD_MM` where that saves a photo; they hang beside the chart, no places on it), the stars `MIN_STAR_MM`.
 **Picture cards come before the chart** in the print step (same request: „zeige ‚Bildkarten‘ vor dem eigentlichen
 Planer“): the photo prints of the cards, then the poster or the A4 group.
 

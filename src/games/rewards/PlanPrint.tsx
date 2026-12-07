@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { PrintRoot } from "@/components/PrintRoot";
 import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type EnglishFirst, type Localized, useT } from "@/lib/language";
@@ -6,8 +7,8 @@ import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
-import { LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
-import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
+import { type CardMm, LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
+import { PhotoPrint, useCardPlace, usePhotoFacts } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
@@ -17,7 +18,6 @@ import { extrasFor, FinishStep, MediumStep, PrintTips, type PrintStep, WayStep, 
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
 import {
-  type CardSize,
   type CardsMedium,
   defaultExtras,
   MAX_TICK_FIELDS,
@@ -54,8 +54,11 @@ export interface PlanPrintOptions {
   tickFields?: number;
   /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
   extras?: PrintExtra[];
-  /** The picture cards' size on a photo print; missing: medium. */
-  cardSize?: CardSize;
+  /**
+   * The size of the picture cards' places on the sheet, as last measured where it goes (`on`), in mm: the photo cards
+   * take exactly that size (user request, 7 December 2026), and the guide step, which shows no sheet, says it.
+   */
+  cardPlace?: CardMm & { on: PrintMedium };
 }
 
 /**
@@ -213,7 +216,6 @@ export function PlanPrint({
   onPlan: (plan: Plan) => void;
 }) {
   const t = useT();
-  const label = useStepLabel();
   // The cards' own photos (T-13), read from this device for the photo prints' canvas.
   const photos = usePhotoUrls(distinctSteps(shown).flatMap((step) => (step.photo ? [step.photo] : [])));
   const way = planWay(shown, options);
@@ -237,7 +239,18 @@ export function PlanPrint({
   // The ideas this chart can have, and those picked: stickers (crosses where a pen marks), the arrow and Velcro where they exist.
   const can = { cards, arrow: printsArrow(plan) && !fields };
   const extras = (options.extras ?? defaultExtras({ ...can, pen: options.tick === "pen" })).filter((e) => extrasFor(can).includes(e));
-  const photoFacts = usePhotoFacts(options.photo, { count: distinctSteps(plan).length, size: options.cardSize });
+  // The picture cards' places on the sheet, measured on the poster or the A4 preview: the photo cards take their size.
+  const placed = options.cardPlace?.on === medium ? options.cardPlace : undefined;
+  const cardPlace = placed && { w: placed.w, h: placed.h };
+  const photoCards = cards && cardsOn === "photo";
+  const onCardPlace = photoCards
+    ? (card?: CardMm) => {
+        if (card && (card.w !== placed?.w || card.h !== placed?.h)) onChange({ cardPlace: { ...card, on: medium } });
+      }
+    : undefined;
+  const a4Sheet = useRef<HTMLDivElement>(null);
+  useCardPlace(a4Sheet, 1, medium === "a4" ? onCardPlace : undefined, `${step}`);
+  const photoFacts = usePhotoFacts(options.photo, photoCards ? cardPlace : undefined);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
   if (step === "way")
@@ -305,13 +318,14 @@ export function PlanPrint({
       plan={!counting(plan)}
       options={options.poster ?? {}}
       onChange={(patch) => onChange({ poster: { ...options.poster, ...patch } })}
+      onCardPlace={onCardPlace}
     />
   );
   return (
     <section className="settings rw-print-panel">
       {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
       <PrintTips poster={medium === "poster"} {...can} picked={extras} onPick={(next) => onChange({ extras: next })} />
-      {cards && cardsOn === "photo" && (
+      {photoCards && (
         <PhotoPrint
           title={t({
             de: "Bildkarten als Fotoabzug",
@@ -331,12 +345,14 @@ export function PlanPrint({
             ar: "كل صورة في الخطة مرة واحدة، من كل الأيام، كبطاقة تُبدّل بالفيلكرو.",
             ru: "Каждая картинка плана по одному разу, со всех дней, – карточкой, которую меняют на липучке.",
           })}
+          // Pictures without words, as on the sheet: the child doesn't read, and the picture gets the whole card.
           cards={distinctSteps(plan).map((step) => {
             const own = step.photo ? photos.get(step.photo) : undefined;
-            return { emoji: step.emoji, picture: own ?? itemPicture(step, "task"), ...(own ? { photo: true } : {}), label: label(step) };
+            return { emoji: step.emoji, picture: own ?? itemPicture(step, "task"), ...(own ? { photo: true } : {}) };
           })}
           min={MIN_CARD_MM}
           least={LEAST_CARD_MM}
+          place={{ card: cardPlace, on: medium === "poster" ? "poster" : "sheet" }}
           theme={theme}
           name={t({
             de: "tagesplan-karten",
@@ -349,8 +365,6 @@ export function PlanPrint({
           })}
           format={options.photo}
           onFormat={(photo) => onChange({ photo })}
-          size={options.cardSize}
-          onSize={(cardSize) => onChange({ cardSize })}
         />
       )}
       {medium === "poster" && poster}
@@ -390,7 +404,12 @@ export function PlanPrint({
           </button>
         </SettingsGroup>
       )}
-      {a4 && <Preview orientation={orientation}>{pages}</Preview>}
+      {a4 && (
+        // Its cards measured here where the sheet goes on A4 (`useCardPlace`); the wrapper adds no box of its own.
+        <div ref={a4Sheet} style={{ display: "contents" }}>
+          <Preview orientation={orientation}>{pages}</Preview>
+        </div>
+      )}
       <PrintRoot className="rw-print-root">{pages}</PrintRoot>
     </section>
   );
