@@ -187,6 +187,9 @@ function cardSize({ cols, rows }: { cols: number; rows: number }, aspect: number
   return Math.min(aspect / cols, 1 / rows);
 }
 
+/** The most of the sheet's width a part's sign takes (`.pl-part-sign`'s `30cqw` in `planner.css`). */
+const PART_SIGN_SHARE = 0.3;
+
 /** How much bigger the cards must get for another row: a day read in one line beats cards a little bigger. */
 const ROW_GAIN = 1.15;
 
@@ -1035,7 +1038,12 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   const signs = named && (edit || !!signSetOf(plan.signs));
   const box = field ? dayBox(props, steps, done, open) : null;
   // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column, the reward and the signs; each part a row of it.
-  const width = (lead ? 0.62 : 1) * (counts && (plan.reward || edit) ? 0.82 : 1) * (signs ? 0.9 : 1);
+  // A part's sign is a square of its row's height, at most `PART_SIGN_SHARE` of the width: where a tall row (an upright
+  // poster) reaches that, the sign takes that share – and the wide rows' 1.12 below does not hold, the sign's margins and
+  // the rows' borders taking it back – so the cards there get rows of their own rather than one line with room above and
+  // below (7 December 2026: on a 50 × 70 cm poster standing upright the line squeezed them into strips).
+  const tallRows = signs && 0.84 / (aspect * Math.max(1, lines.length)) > PART_SIGN_SHARE;
+  const width = (lead ? 0.62 : 1) * (counts && (plan.reward || edit) ? 0.82 : 1) * (tallRows ? (1 - PART_SIGN_SHARE) / 1.12 : signs ? 0.9 : 1);
   const insertable = edit && steps.length < stepLimit(steps);
   const side = fieldSideOf(plan);
   // `gaps`: the line puts its ＋ between its cards (`InsertGap`), so the card carries none of its own.
@@ -1105,8 +1113,10 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                     {card(step, row, gaps)}
                   </li>
                 );
+                // How many cards share a line and their shape: the line keeps them in it (`.pl-steps.pl-line`).
+                const lineShape = (n: number) => ({ "--n": Math.max(1, n), "--ratio": cardAspect }) as CSSProperties;
                 const gapped = (chunk: PlanStep[], first: boolean) => (
-                  <ol className="pl-steps pl-line pl-gapped">
+                  <ol className="pl-steps pl-line pl-gapped" style={lineShape(chunk.length)}>
                     {chunk.map((step, i) => (
                       <Fragment key={step.id}>
                         {first && i === 0 && <InsertGap cell={cellKey(day, step.id)} side="before" />}
@@ -1148,7 +1158,9 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                       <ol
                         className={`pl-steps${inLine ? " pl-line" : ""}`}
                         style={
-                          inLine ? undefined : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
+                          inLine
+                            ? lineShape(row.length)
+                            : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
                         }
                       >
                         {row.map((step) => (
