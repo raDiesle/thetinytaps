@@ -680,9 +680,20 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/mutmach-saetze/",
-    recorded: true,
-    languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-    note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, „Für <Name>“ (content.ts), Name und Zeile im Buch (names.ts), die Druck-Einstellungen hinter ⚙️ (EncourageGame.tsx). Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+    parts: [
+      {
+        label: "🖼️ Das Poster",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, „Für <Name>“ (content.ts), Name und Zeile im Buch (names.ts), die Druck-Einstellungen hinter ⚙️ (EncourageGame.tsx). Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+      },
+      {
+        label: "🎵 Das Mutmach-Lied „Komm in den Arm“",
+        recorded: true,
+        languages: { de: "done", en: "done", zh: "text", hi: "text", es: "done", ar: "text", ru: "done" },
+        note: "Hinter ♪ auf der Seite (P-07, 7. Dezember 2026): je Sprache ein eigener gereimter Text, auf Suno gesungen (feelingSongDrafts.ts, /management/lieder/). Deutsch, Englisch, Spanisch und Russisch sind heruntergeladen und spielen (musik/musik-mutmach-<Sprache>.mp3); Chinesisch, Hindi und Arabisch sind gewählt und vermessen (SONG_PARTS in song.ts), warten aber auf die Downloads des nächsten Monats – bis dahin singt dort das englische Lied.",
+      },
+    ],
   },
   {
     href: "/zum-ausdrucken/",

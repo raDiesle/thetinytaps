@@ -169,8 +169,8 @@ export const SEO_TEXTS: PageSeo[] = [
     path: "/mutmach-saetze/",
     title: "Mutmach-Sätze für Kinder – Poster zum Ausdrucken",
     description:
-      "Zehn liebevolle Sätze, die Kinder stärken, jeder mit einem Bild der Fuchs- und Bärenfamilie – als Poster mit dem Namen des Kindes in A4 oder A3 zum Ausdrucken.",
-    text: "Zehn kurze Sätze, die ein Kind im Alltag immer wieder hören darf: „Ich hab dich lieb – so wie du bist.“, „Weinen ist okay. Ich bin bei dir.“, „Wütend sein ist okay. Hauen nicht.“, „Fehler sind okay. Wir lernen dabei.“ oder „Wir sind ein Team.“ Zu jedem Satz gehört ein kleines gemaltes Bild der Fuchs- und der Bärenfamilie, in dem genau das passiert – ein Kind traut sich mit Papas Hand ins Wasser, ein Turm fällt um und wird neu gebaut. Auf dem Bildschirm tippt das Kind ein Bild an, sieht es groß und hört den Satz. Für die Wand drucken Eltern das Ganze als Poster auf A4 oder A3, auf Wunsch mit dem Namen des Kindes oben; der Name bleibt im Browser und wird nirgendwohin geschickt.",
+      "Zehn liebevolle Sätze, die Kinder stärken, mit Bildern der Fuchs- und Bärenfamilie und einem Lied – als Poster mit dem Namen des Kindes zum Ausdrucken.",
+    text: "Zehn kurze Sätze, die ein Kind im Alltag immer wieder hören darf: „Ich hab dich lieb – so wie du bist.“, „Weinen ist okay. Ich bin bei dir.“, „Wütend sein ist okay. Hauen nicht.“, „Fehler sind okay. Wir lernen dabei.“ oder „Wir sind ein Team.“ Zu jedem Satz gehört ein kleines gemaltes Bild der Fuchs- und der Bärenfamilie, in dem genau das passiert – ein Kind traut sich mit Papas Hand ins Wasser, ein Turm fällt um und wird neu gebaut. Auf dem Bildschirm tippt das Kind ein Bild an, sieht es groß und hört den Satz. Ein Tipp auf ♪ singt das Mutmach-Lied „Komm in den Arm“, und die Bilder wechseln mit seinen Strophen: der umgefallene Turm, der Zeh im kalten Wasser, die Tränen – dazwischen der Kehrvers „Ich hab dich lieb, so wie du bist“ zum Mitsingen. Für die Wand drucken Eltern das Ganze als Poster auf A4 oder A3, auf Wunsch mit dem Namen des Kindes oben; der Name bleibt im Browser und wird nirgendwohin geschickt.",
   },
   {
     path: "/zum-ausdrucken/",

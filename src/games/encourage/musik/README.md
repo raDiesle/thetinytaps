@@ -2,8 +2,8 @@
 
 `musik-mutmach-<lang>.mp3` is the song about feelings made from the poster's sentences, one per language, sung from
 start to end (no loop). Its words, Suno fields and the take chosen per language stand in
-`src/content/feelingSongDrafts.ts` (shown on `/management/lieder/#mutmach-lied`). Nothing plays it yet: the ♪ on the
-page „Mutmach-Sätze“ is still to come (P-07). Converted with `loudnorm=I=-16`, 128 kbit/s stereo (it is sung).
+`src/content/feelingSongDrafts.ts` (shown on `/management/lieder/#mutmach-lied`). The ♪ on the page „Mutmach-Sätze“
+plays it (`song.ts`), the pictures following its parts. Converted with `loudnorm=I=-16`, 128 kbit/s stereo (it is sung).
 
 | File                   | Source                                                                                                                            | Loudness   | Terms                                                      |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------- |
@@ -13,4 +13,5 @@ page „Mutmach-Sätze“ is still to come (P-07). Converted with `loudnorm=I=-1
 | `musik-mutmach-ru.mp3` | Generated with [Suno](https://suno.com/song/1765e223-05dc-436a-94f7-dda06106f76c), 7 Dec 2026, v6 (contralto style), the 2:23 WAV | −16.0 LUFS | Downloaded on the paid plan (Pro), which allows publishing |
 
 Chinese, Hindi and Arabic are chosen but not downloaded yet (the month's downloads were used up): download them as WAV
-once Suno's downloads renew, convert them the same way and set `downloaded: true` in `feelingSongDrafts.ts`.
+once Suno's downloads renew, convert them the same way, set `downloaded: true` in `feelingSongDrafts.ts`, add the file's loudness to `SONG_VOLUME`
+in `song.ts` (its parts in `SONG_PARTS` are measured already) and mark the language `done` in `languageStatus.ts`.

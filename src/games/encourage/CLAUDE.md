@@ -22,6 +22,15 @@ tap on the big picture turns on to the next (wrapping round), the corner (`useIn
 1–9 and 0 pick a sentence, ← and ↑ go back, every other key on. The sentence shown stands in the address
 (`?seite=cry`), and a link with it opens that sentence big. Nothing moves or sounds before a tap.
 
+♪ beside the poster's line and under the big picture sings the Mutmach-Lied „Komm in den Arm“ (P-07, `song.ts`,
+`musik/musik-mutmach-<lang>.mp3`, words and Suno takes in `src/content/feelingSongDrafts.ts`): the page turns to
+„I love you“ at once, the song starts once it lies still (loading behind the paw track), and the page turns on with
+each part a second before its first word – chorus `love`, verse 1 `mistakes`, verse 2 `courage`, verse 3 `cry`,
+outro `team` (`PART_SENTENCES`; the part starts per language in `SONG_PARTS`, from Suno's word alignment). It plays
+in the app language, else English, never German; Musik off or not, it is the page's own song (the background song is
+off while it loads and plays). While it sings, taps on the picture only ripple and keys do nothing, Tapsi's voice
+stays quiet, ♪ (yellow while on) stops it, and the corner back to all ten or ✕ ends it.
+
 Behind ⚙️ (held, `PlayOptions intro`) grown-ups set the child's name (kept only in localStorage,
 `tinytaps.encourage.v1`, never sent), the paper (A4 or A3) and print. What is printed is `PosterSheet` in
 `EncouragePlay.tsx`: one sheet upright, title or name on top, the ten sentences in two columns with the picture beside
@@ -33,6 +42,7 @@ each, `littlestepstogrow.com` at the foot, sized in container units of the sheet
 - `content.ts`: `SENTENCES` (id, text in seven languages, the tile's wash), `FOR_NAME` (with `{name}`), `POSTER_TITLE`.
 - `names.ts`: the book's title and blurb. `settings.ts`: name and paper.
 - `pictures.ts`: the picture queue's entries (prompts per sentence, refs to the bear and fox families), `MADE`.
+- `song.ts`: the song's files by language, loudness, part starts and `useEncourageSong`.
 - `voice.ts`: `encourageVoice`, the recordings in `stimme/` by language (`bun run voice make --only mutmach`, only when
   the user asks; listed in `recordedLines.ts` and `voiceLines.ts`).
 - `EncourageGame.tsx` (shell and ⚙️), `EncouragePlay.tsx` (tiles, big view, print sheet), `encourage.css` (prefix `mut-`).
@@ -47,5 +57,7 @@ each, `littlestepstogrow.com` at the foot, sized in container units of the sheet
 - Printing goes through the shared `PrintRoot` (`src/components/PrintRoot.tsx`), never a rule of the game's own that
   hides `body > …` while printing: such a rule in one game's CSS (loaded with the shelf's preloads) blanked another
   game's print. `printRoot.test.ts` checks it.
+- A new take of the song in a language gets its part starts measured again (`audio-lyrics-alignment`, the first word
+  of each chorus, verse and the outro) – never guessed from the tempo; `encourage.test.ts` checks every file has them.
 - Search texts in Russian, Chinese, Hindi and Arabic write the paper sizes in their own script (А4, Ａ４, ए4, أ4): the
   test allows no Latin letters there.

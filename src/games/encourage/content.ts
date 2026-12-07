@@ -179,3 +179,25 @@ export const POSTER_TITLE: EnglishFirst = {
   ar: "كلمات تساعدنا على أن نكبر",
   ru: "Слова, с которыми мы растём",
 };
+
+/** ♪'s name, read out (only grown-ups start the song): sing the Mutmach-Lied. */
+export const SING_SONG: EnglishFirst = {
+  en: "Sing the song",
+  de: "Das Lied singen",
+  zh: "唱这首歌",
+  hi: "गाना चलाएँ",
+  es: "Cantar la canción",
+  ar: "شغّلوا الأغنية",
+  ru: "Включить песню",
+};
+
+/** ♪'s name while the song plays. */
+export const STOP_SONG: EnglishFirst = {
+  en: "Stop the song",
+  de: "Das Lied anhalten",
+  zh: "停止这首歌",
+  hi: "गाना रोकें",
+  es: "Parar la canción",
+  ar: "أوقفوا الأغنية",
+  ru: "Остановить песню",
+};
