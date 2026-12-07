@@ -203,7 +203,20 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
 }
 
 /** The pages whose pictures are made (`bilder/<story id>-<page id>.webp`); the others wait in the queue. */
-const MADE = new Set<string>([]);
+const MADE = new Set<string>([
+  "krank-heiss",
+  "krank-buch",
+  "pieks-ehrlich",
+  "pieks-schoss",
+  "pieks-aerztin",
+  "wiederkommen-kommt",
+  "wiederkommen-lesen",
+  "schatten-gutenacht",
+  "wut-bauen",
+  "anschnallen-steif",
+  "anschnallen-fahren",
+  "anschnallen-ankommen",
+]);
 
 /** Every picture of the stories still to make. */
 export const EVERYDAY_PICTURE_QUEUE: QueuedPicture[] = EVERYDAY_STORIES.flatMap((story) =>
