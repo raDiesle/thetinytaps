@@ -626,11 +626,15 @@ guide and the ideas first (below), then the size choices with the door beside th
 showing the poster at true size, `DoorScale`, whose tap shows the poster big in a window, `BigPoster`), the warning
 where a picture prints under `SHARP_DPI` with the largest sharp format (`blurriest`, `largestSharp`), and the preview,
 big – as wide as the page and up to 70 % of the screen's height – with „💾 Speichern“ and „📤 Teilen“ hanging on its
-foot (`.rw-poster-buttons`); a tap on the preview opens the same big window. **„Anleitung: vom Bild zum Poster an der
-Wand“ stands at the top of the print step** (`PosterGuide`, before the sizes: one first checks what one's photo service
-prints, then knows what to pick): four steps of a few words – check the service, pick the same size, save or share,
-order matte as „ganzes Bild“ without a border. How the poster is finished and used stands once, in `PrintTips` beside
-it, never again in the guide.
+foot (`.rw-poster-buttons`); a tap on the preview opens the same big window. **„Anleitung“ stands at the top of the
+print step** (`PosterGuide`, before the sizes: one first checks what one's photo service prints, then knows what to
+pick): a plain box, never folded (no `<details>`), headed only „Anleitung“, without any emoji – numbered circles on a
+dashed line (user request, 7 December 2026: „kein expander … schöner … kein emoticon“) – and three steps of a few words:
+check the service, save or share, order matte as „ganzes Bild“ without a border; never a step „pick the same size“
+again, the sizes stand right below it. The ideas for finishing and using the chart (`PrintTips bare`, its tiles without
+box, heading or 🛒) are part of that first step, where one checks what the service offers – never a box „Ideen“ of
+their own beside the guide; only without a poster (A4) do they stand alone (`rewards.test.ts`). The stickers' drawing
+(`TickPic`) shows the backing sheet with one column of stars to peel off, its first one gone, never a blank white label.
 
 ## Rules
 

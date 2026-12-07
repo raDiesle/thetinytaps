@@ -358,7 +358,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🖼️ Fotoposter und die Wahl „Karten zum Ausschneiden / Alles fest auf einem Bild“",
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Seit 25. November 2026 (T-31 bis T-40): die beiden Wege beim Drucken, die Posterformate (auf Englisch in Zoll), Rahmen und Jahreszeiten, Plan und Tafel zusammen, der Hinweis zur Schärfe, das Zimmer in echter Größe, „Speichern“ / „Teilen“, die Anleitung vom Bild zum Poster, der Druck-Stempel und die Suchtexte – englisch zuerst, gleich in alle sieben Sprachen übersetzt. Nichts davon wird gesprochen.",
+        note: "Seit 25. November 2026 (T-31 bis T-40): die beiden Wege beim Drucken, die Posterformate (auf Englisch in Zoll), Rahmen und Jahreszeiten, Plan und Tafel zusammen, der Hinweis zur Schärfe, das Zimmer in echter Größe, „Speichern“ / „Teilen“, die „Anleitung“ (seit 7. Dezember nur so überschrieben) zum Poster, der Druck-Stempel und die Suchtexte – englisch zuerst, gleich in alle sieben Sprachen übersetzt. Nichts davon wird gesprochen.",
       },
       {
         label: "🌙 Buch „Wie lange warten?“ (Countdown)",

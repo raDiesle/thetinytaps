@@ -4791,6 +4791,73 @@
   font-weight: 700;
 }
 
+/* The poster's guide (`PosterGuide`): never folded and without emoji (user request, 7 December 2026) – a heading and
+   three numbered steps along a dashed line, the ideas' tiles inside the first. */
+.rw-poster-guide {
+  margin-top: 6px;
+  padding: 16px 20px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fffdf4;
+}
+
+.rw-poster-guide > h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.rw-poster-guide > ol {
+  display: flex;
+  flex-direction: column;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-poster-guide > ol > li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 16px;
+  line-height: 1.4;
+}
+
+.rw-poster-guide > ol > li:last-child {
+  padding-bottom: 0;
+}
+
+/* The line from one number down to the next. */
+.rw-poster-guide > ol > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: 2px;
+  left: 18px;
+  border-left: 2px dashed #c9b48a;
+}
+
+.rw-poster-guide-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sunshine);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.rw-poster-guide > ol > li > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 7px;
+}
+
 /* The print step's ideas for finishing and using the chart (`PrintTips`): tiles with a drawing each, never choices. */
 .rw-print-tips {
   margin-top: 6px;
@@ -4805,7 +4872,7 @@
   font-size: 1.15rem;
 }
 
-.rw-print-tips ul {
+.rw-print-tips-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;

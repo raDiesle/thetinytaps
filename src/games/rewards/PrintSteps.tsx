@@ -701,14 +701,24 @@ function ArrowPic() {
 
 /** The card that is up in a big „Jetzt“ field, the others smaller beside it: the card moves along. */
 /** Rings under every card: a sticker star in the first of each, or a pen's cross. */
+/** A star sticker's outline, centred on (cx, cy), about 8.4 wide. */
+const starAt = (cx: number, cy: number) => `M${cx} ${cy - 4.4} l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4z`;
+
+/**
+ * Three cards with a row of fields each, filled more and more. With a pen the fields are crossed; with stickers they
+ * hold stars, and beside them stands the backing sheet the stars are peeled from, one column of them with the first
+ * one gone (user request, 7 December 2026: „ein Papier, wo die ganzen Sterne zum Abziehen sichtbar sind“).
+ */
 function TickPic({ pen }: { pen: boolean }) {
+  const xs = pen ? [10, 44, 78] : [4, 34, 64];
+  const width = pen ? 30 : 27;
   return (
     <svg viewBox="0 0 120 80">
-      {[10, 44, 78].map((x, i) => (
+      {xs.map((x, i) => (
         <g key={x}>
-          <rect x={x} y="8" width="30" height="30" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+          <rect x={x} y="8" width={width} height={width} rx="3" fill={PAPER} stroke={INK} strokeWidth="1.2" />
           {[0, 1, 2].map((r) => {
-            const cx = x + 5 + r * 10;
+            const cx = x + width / 2 + (r - 1) * (pen ? 10 : 9);
             const done = r < 2 - i;
             return (
               <g key={r}>
@@ -717,7 +727,7 @@ function TickPic({ pen }: { pen: boolean }) {
                   (pen ? (
                     <path d={`M${cx - 3} 47 l6 6 M${cx + 3} 47 l-6 6`} stroke="#2f6fc0" strokeWidth="1.4" strokeLinecap="round" />
                   ) : (
-                    <path d={`M${cx} 45.6 l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4z`} fill={MAIN} stroke="#c98a00" strokeWidth="0.5" />
+                    <path d={starAt(cx, 50)} fill={MAIN} stroke="#c98a00" strokeWidth="0.5" />
                   ))}
               </g>
             );
@@ -727,7 +737,21 @@ function TickPic({ pen }: { pen: boolean }) {
       {pen ? (
         <path d="M84 72 l22 -14 4 5 -22 14 -6 1z" fill="#6fa8e8" stroke={INK} strokeWidth="1" />
       ) : (
-        <rect x="86" y="62" width="26" height="12" rx="2" fill="#fff" stroke={INK} strokeWidth="0.8" transform="rotate(-8 99 68)" />
+        <g>
+          <rect x="98" y="3" width="19" height="74" rx="2" fill="#eef3f8" stroke={INK} strokeWidth="1" />
+          <path d="M98 9 h19" stroke={INK} strokeWidth="0.5" strokeDasharray="1.4 1.2" />
+          {[17, 29, 41, 53, 65].map((cy, n) => (
+            <path
+              key={cy}
+              d={starAt(0, 0)}
+              transform={`translate(107.5 ${cy}) scale(1.6)`}
+              fill={n === 0 ? "none" : MAIN}
+              stroke="#c98a00"
+              strokeWidth="0.4"
+              strokeDasharray={n === 0 ? "0.8 0.7" : undefined}
+            />
+          ))}
+        </g>
       )}
     </svg>
   );
@@ -1286,6 +1310,8 @@ export interface TipsFor {
   cards: boolean;
   /** A plan's arrow shows the card that is up. */
   arrow: boolean;
+  /** Only the tiles, without box and heading: inside the poster guide's first step (`PosterGuide`). */
+  bare?: boolean;
 }
 
 /** „🛒 Zweiter Einkauf“: what is not in the print and must be bought apart (user request, 7 December 2026). */
@@ -1319,7 +1345,7 @@ interface Tip {
  * photo poster; no frame to buy apart (too much trouble). Velcro only where cards are swapped, the arrow only where a
  * plan shows what is up.
  */
-export function PrintTips({ poster, cards, arrow }: TipsFor) {
+export function PrintTips({ poster, cards, arrow, bare }: TipsFor) {
   const t = useT();
   const tips: Tip[] = [
     {
@@ -1460,6 +1486,29 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
       buy: true,
     });
   }
+  const list = (
+    <ul className="rw-print-tips-list">
+      {tips.map((tip) => (
+        <li key={tip.id} className="rw-print-tip" data-tip={tip.id}>
+          <span className="rw-print-tip-picture" aria-hidden>
+            {tip.picture}
+          </span>
+          <strong>{tip.title}</strong>
+          <span>
+            {tip.text}
+            {!tip.buy && tip.link}
+          </span>
+          {tip.buy && (
+            <span className="rw-print-tip-buy">
+              <span className="rw-print-tip-buy-tag">{bare ? t(SECOND_PURCHASE) : `🛒 ${t(SECOND_PURCHASE)}`}</span>
+              {tip.link}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  if (bare) return list;
   return (
     <section className="rw-print-tips">
       <h3>
@@ -1473,26 +1522,7 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
           ru: "Идеи: как оформить и использовать таблицу",
         })}
       </h3>
-      <ul>
-        {tips.map((tip) => (
-          <li key={tip.id} className="rw-print-tip" data-tip={tip.id}>
-            <span className="rw-print-tip-picture" aria-hidden>
-              {tip.picture}
-            </span>
-            <strong>{tip.title}</strong>
-            <span>
-              {tip.text}
-              {!tip.buy && tip.link}
-            </span>
-            {tip.buy && (
-              <span className="rw-print-tip-buy">
-                <span className="rw-print-tip-buy-tag">🛒 {t(SECOND_PURCHASE)}</span>
-                {tip.link}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      {list}
     </section>
   );
 }

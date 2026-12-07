@@ -1775,12 +1775,33 @@ describe("the print step's ideas", () => {
   test("the guide's steps and the ideas' tiles say only the essentials", () => {
     const words = (html: string, open: string) =>
       [...html.matchAll(new RegExp(`${open}([^<]*)<`, "g"))].map((m) => m[1].trim().split(/\s+/).filter(Boolean).length);
-    const guide = renderToStaticMarkup(createElement(PosterGuide));
-    expect(guide.match(/<li>/g)).toHaveLength(4);
+    // The guide's own steps, without the ideas' tiles in its first one (counted below).
+    const guide = renderToStaticMarkup(createElement(PosterGuide, { cards: true, arrow: true })).replace(/<ul class="rw-print-tips-list">.*?<\/ul>/s, "");
+    expect(guide.match(/<li>/g)).toHaveLength(3);
     for (const n of words(guide, "</strong><span>")) expect(n).toBeLessThanOrEqual(8);
     const ideas = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: true, arrow: true }));
     expect(words(ideas, "</strong><span>")).toHaveLength(5);
     for (const n of words(ideas, "</strong><span>")) expect(n).toBeLessThanOrEqual(16);
+  });
+});
+
+// Later the same day: „mache ‚Anleitung …‘ kein expander … kein emoticon … text nur ‚Anleitung‘ … entferne schritt 2 …
+// ‚Ideen …‘ ist teil von ‚Anleitung‘ schritt 1“.
+describe("the poster's guide", () => {
+  const guide = renderToStaticMarkup(createElement(PosterGuide, { cards: true, arrow: false }));
+  test("is never folded, has no emoji and is headed only „Anleitung“", () => {
+    expect(guide).not.toContain("<details");
+    expect(guide).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(guide).toMatch(/<h3>[^<]*<\/h3>/);
+    const code = readFileSync("src/games/rewards/PosterPrint.tsx", "utf8");
+    expect(code).toContain('de: "Anleitung",');
+    expect(code).not.toContain("Dieselbe Größe wählen");
+  });
+  test("holds the ideas in its first step, and only there", () => {
+    const steps = guide.split(/<li>/).slice(1);
+    expect(steps[0]).toContain('class="rw-print-tips-list"');
+    for (const later of steps.slice(1)) expect(later).not.toContain("rw-print-tip");
+    expect(guide).not.toContain('class="rw-print-tips"');
   });
 });
 
