@@ -372,7 +372,7 @@ export function OptionCard({
 }) {
   const t = useT();
   return (
-    <div className={`rw-option-cell${onNext ? " rw-option-goes" : ""}`}>
+    <div className={`rw-option-cell${onNext ? " rw-option-goes" : ""}${selected && onNext ? " rw-option-on" : ""}`}>
       <button
         type="button"
         className="rw-option"

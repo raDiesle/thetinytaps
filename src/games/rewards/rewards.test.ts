@@ -114,6 +114,14 @@ describe("catalogue", () => {
     expect(css).toMatch(/\n\.pl-insert:is\(\.pl-insert-row, \.pl-insert-column\) > \.pl-insert-text \{\s*display: none;/);
   });
 
+  test("a picked wizard card that goes on keeps the hand and lifts with its „Weiter“ under a mouse (user request, 7 December 2026)", () => {
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    expect(css).toMatch(/\n\.rw-option-on > \.rw-option\[aria-pressed="true"\] \{\s*cursor: pointer;/);
+    expect(css).toMatch(/\.rw-option-on:hover > \.rw-option \{[^}]*transform:/);
+    expect(css).toMatch(/\.rw-option-on:hover > \.rw-option-next \{[^}]*transform:/);
+    expect(readFileSync("src/games/rewards/PrintSteps.tsx", "utf8")).toContain('selected && onNext ? " rw-option-on"');
+  });
+
   test("a plan's part tints let a painted ground show, never a solid band (user feedback, 5 December 2026)", () => {
     const css = readFileSync("src/games/rewards/planner.css", "utf8");
     const washes = [...css.matchAll(/\.pl-row\.pl-row-part:is\([^)]*\) \{([^}]*)\}/g)].map((m) => m[1] ?? "");

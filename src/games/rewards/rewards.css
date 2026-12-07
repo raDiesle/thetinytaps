@@ -538,8 +538,53 @@
   font-size: 0.9rem;
 }
 
-.rw-option-next:hover {
-  filter: brightness(1.05);
+/* The picked card that goes on is one button with its „Weiter“ (user request, 7 December 2026: „der Mauszeiger … auf
+   eine Hand … auch wenn man schon einmal geklickt hat“, „ein neuer Hover-Effekt, wenn schon aktiv … dass der Hover den
+   ‚Weiter‘-Button und die gesamte Schaltfläche der Option gleichermaßen“): the hand stays on it, and a mouse over either
+   lifts both alike – the card's edge and shadow deeper and warmer, „Weiter“ raised on its shadow and its arrow nudged
+   on –, so it is plain that a click anywhere on them takes the next step. Only where a mouse hovers (a finger would
+   leave it stuck), only `transform` and colours, nothing that idles. */
+.rw-option-on > .rw-option[aria-pressed="true"] {
+  cursor: pointer;
+}
+
+.rw-option-on > .rw-option,
+.rw-option-on > .rw-option-next,
+.rw-option-on .rw-option-next-arrow {
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+@media (hover: hover) {
+  .rw-option-on:hover > .rw-option {
+    background-color: color-mix(in srgb, var(--sunshine) 42%, var(--paper, #fff));
+    box-shadow:
+      0 5px 0 var(--ink),
+      0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .rw-option-on:hover > .rw-option-next {
+    box-shadow:
+      0 5px 0 var(--ink),
+      0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .rw-option-on:hover .rw-option-next-arrow {
+    transform: translateX(3px);
+  }
+
+  :root[lang="ar"] .rw-option-on:hover .rw-option-next-arrow {
+    transform: scaleX(-1) translateX(3px);
+  }
+}
+
+.rw-option-on:active > .rw-option,
+.rw-option-on:active > .rw-option-next {
+  box-shadow: 0 1px 0 var(--ink);
+  transform: translateY(1px);
 }
 
 .rw-option-next:focus-visible {

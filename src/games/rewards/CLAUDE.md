@@ -206,7 +206,11 @@ für Weiter an, wenn eine Option im Wizard aktiv ausgewählt ist“, after a day
 Text haben … nicht rechts unten, sondern links unten“ – never the arrow alone, never in the right corner), and **a second tap on the card already picked** – so a double
 click on any card picks it and goes on too (`OptionCard onNext`; the picked card's tooltip says „noch einmal klicken:
 weiter“). „Weiter“ covers only the card's padding and hangs into room every card of the question keeps under it
-(`.rw-option-goes`), so picking moves nothing. Both ask `screenTap` (`src/lib/tapGuard.ts`), so the second click of a
+(`.rw-option-goes`), so picking moves nothing. **The picked card and its „Weiter“ are one button to the mouse** (user
+request, 7 December 2026: „Mauszeiger auf eine Hand … auch wenn man schon einmal geklickt hat“, „ein neuer
+Hover-Effekt, wenn schon aktiv“): the hand stays on the picked card (never `cursor: default` on a card that goes on), and
+a mouse over either lifts both alike – card and „Weiter“ raised on a deeper shadow with a soft yellow ring, the arrow
+nudged on (`.rw-option-on`, only under `hover: hover`) –, so a click anywhere on them plainly takes the next step. Both ask `screenTap` (`src/lib/tapGuard.ts`), so the second click of a
 double click that already went on never also takes the next step's answer under the pointer – never a picked card
 without its arrow again, never a magnifier or a window for the preview, and never a first tap on an answer that leaves
 the step by itself. On a phone on its side all five kinds stand in one row. In the editor a tap on a step done
