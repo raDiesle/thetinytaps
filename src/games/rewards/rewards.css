@@ -2936,7 +2936,7 @@
   --rw-ink: #222;
 }
 
-.rw-grey :is(.rw-title-mark, .rw-task-emoji, .rw-reward-emoji, .pl-goal-pic, .rw-mark, .rw-path-start, .rw-sky-sign, .rw-slot, .pl-part-sign, .pl-whead-part),
+.rw-grey :is(.rw-title-mark, .rw-task-emoji, .rw-reward-emoji, .pl-goal-pic, .rw-mark, .rw-path-start, .rw-slot, .pl-part-sign, .pl-whead-part),
 .rw-grey.rw-sticker-page .rw-sticker {
   filter: grayscale(1) contrast(1.15);
 }
@@ -5746,21 +5746,18 @@
   opacity: 0.4;
 }
 
-/* The drawn sky of a time of day (daySigns.tsx): as big as an emoji there, a little more. */
-.rw-sky-sign {
+/* The clock of a time of day (`ClockSign`, daySigns.tsx): a face as big as a picture there. */
+.rw-clock-sign {
   display: inline-block;
-  width: 1.2em;
-  height: 1.2em;
-  color: var(--rw-ink, var(--ink));
-  vertical-align: -0.2em;
 }
 
-/* „Zeichen“ in the band: each set shows its signs side by side in its button. */
-.rw-sign-pics {
-  display: inline-flex;
-  gap: 2px;
-  font-family: var(--font-emoji);
-  font-size: 1.15em;
+/* Under the sign window's pictures, once the clock is picked: its face beside „From … to …“. */
+.rw-clock-hours {
+  margin-top: 12px;
+}
+
+.rw-clock-hours-pic {
+  font-size: 3rem;
   line-height: 1;
 }
 

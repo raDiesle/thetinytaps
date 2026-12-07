@@ -336,10 +336,20 @@
   height: 84%;
   aspect-ratio: 1;
   container-type: size;
+}
+
+/* The picture's box inside the sign measures the sign: on the sign itself, its own container, 80cqh measured the
+   next container up and blew an emoji up past the sheet (user feedback, 7 December 2026). */
+.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   font-size: 80cqh;
 }
 
-.pl-row-named > .pl-part > .pl-part-sign > :is(.rw-pic, .rw-sky-sign) {
+.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in > .rw-pic {
   width: 100%;
   height: 100%;
 }

@@ -285,3 +285,24 @@ test("the shelf's poster names its game in plain ink, its picture in the room le
   expect(picture).toMatch(/flex: 1 1 0/);
   expect(picture).toMatch(/min-height: 0/);
 });
+
+// A size container's own container units measure the next container up, never itself: the Tagesplan's part sign set
+// `container-type: size` and `font-size: 80cqh` in one rule, so a sign's emoji was sized by the whole sheet and blew up
+// past it (user feedback, 7 December 2026). The sign's picture now sits in a box of its own inside it. Listed here only
+// a rule that sizes itself from the container above on purpose, with why.
+const SIZED_FROM_ABOVE = new Set([
+  // The Fertig-Kiste's cards take width, height and font all from the box they lie in (`.pl-box`).
+  ".pl-box-card",
+]);
+
+test("a size container never sets its own font size in container units", () => {
+  const wrong: string[] = [];
+  for (const file of cssFiles) {
+    const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/container-type:\s*(size|inline-size)/.test(body) || !/font-size:[^;]*\d(cqh|cqw|cqmin|cqmax|cqi|cqb)\b/.test(body)) continue;
+      if (!SIZED_FROM_ABOVE.has(selector.trim())) wrong.push(`${file}: ${selector.trim()}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});

@@ -31,12 +31,6 @@ export const MAX_TICK_FIELDS = 7;
  */
 export type PrintExtra = "stickers" | "crosses" | "arrow" | "velcro";
 
-/**
- * The size of a picture card on a photo print, picked beside the photo size (same request: „biete mehrere Größen an“;
- * „Sehr groß“ added on asking again, 7 December 2026).
- */
-export type CardSize = "small" | "medium" | "large" | "xlarge";
-
 /** The ideas picked where none were picked yet: stickers (or crosses where a pen marks), the arrow and Velcro where they exist. */
 export const defaultExtras = ({ cards, arrow, pen }: { cards: boolean; arrow: boolean; pen?: boolean }): PrintExtra[] => [
   pen ? "crosses" : "stickers",
@@ -81,8 +75,6 @@ export interface PrintOptions {
   poster?: PosterOptions;
   /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
   extras?: PrintExtra[];
-  /** The task cards' size on a photo print; missing: medium. */
-  cardSize?: CardSize;
 }
 
 export interface RewardsSettings {

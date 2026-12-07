@@ -713,7 +713,9 @@ function PartName({ plan, part, lines, edit }: { plan: Plan; part: Slot; lines: 
         data-edit={edit ? "part-sign" : undefined}
         data-part={edit ? part : undefined}
       >
-        <PartSignPic chart={plan} part={part} lines={lines} />
+        <span className="pl-part-sign-in">
+          <PartSignPic chart={plan} part={part} lines={lines} />
+        </span>
         {edit && (
           <>
             {remove}

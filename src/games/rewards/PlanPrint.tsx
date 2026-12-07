@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { PrintRoot } from "@/components/PrintRoot";
 import { Choice } from "@/components/SettingControls";
 import { type EnglishFirst, type Localized, useT } from "@/lib/language";
@@ -6,8 +7,8 @@ import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
-import { LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
-import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
+import { type CardMm, LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
+import { PhotoPrint, useCardPlace, usePhotoFacts } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
 import { type PosterOptions, posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
@@ -18,7 +19,6 @@ import { type PrintTab, PrintTabs } from "./PrintTabs";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
 import {
-  type CardSize,
   type CardsMedium,
   defaultExtras,
   withOneMark,
@@ -56,8 +56,11 @@ export interface PlanPrintOptions {
   tickFields?: number;
   /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
   extras?: PrintExtra[];
-  /** The picture cards' size on a photo print; missing: medium. */
-  cardSize?: CardSize;
+  /**
+   * The size of the picture cards' places on the sheet, as last measured where it goes (`on`), in mm: the photo cards
+   * take exactly that size (user request, 7 December 2026), and the guide step, which shows no sheet, says it.
+   */
+  cardPlace?: CardMm & { on: PrintMedium };
 }
 
 /**
@@ -215,7 +218,6 @@ export function PlanPrint({
   onPlan: (plan: Plan) => void;
 }) {
   const t = useT();
-  const label = useStepLabel();
   // The cards' own photos (T-13), read from this device for the photo prints' canvas.
   const photos = usePhotoUrls(distinctSteps(shown).flatMap((step) => (step.photo ? [step.photo] : [])));
   const way = planWay(shown, options);
@@ -243,7 +245,18 @@ export function PlanPrint({
     (options.extras ?? defaultExtras({ ...can, pen })).filter((e) => extrasFor(can).includes(e)),
     pen,
   );
-  const photoFacts = usePhotoFacts(options.photo, { count: distinctSteps(plan).length, size: options.cardSize });
+  // The picture cards' places on the sheet, measured on the poster or the A4 preview: the photo cards take their size.
+  const placed = options.cardPlace?.on === medium ? options.cardPlace : undefined;
+  const cardPlace = placed && { w: placed.w, h: placed.h };
+  const photoCards = cards && cardsOn === "photo";
+  const onCardPlace = photoCards
+    ? (card?: CardMm) => {
+        if (card && (card.w !== placed?.w || card.h !== placed?.h)) onChange({ cardPlace: { ...card, on: medium } });
+      }
+    : undefined;
+  const a4Sheet = useRef<HTMLDivElement>(null);
+  useCardPlace(a4Sheet, 1, medium === "a4" ? onCardPlace : undefined, `${step}`);
+  const photoFacts = usePhotoFacts(options.photo, photoCards ? cardPlace : undefined);
 
   // The questions come one by one, the print as it comes out only at their end (user request, 5 December 2026).
   if (step === "way")
@@ -311,11 +324,12 @@ export function PlanPrint({
       plan={!counting(plan)}
       options={options.poster ?? {}}
       onChange={(patch) => onChange({ poster: { ...options.poster, ...patch } })}
+      onCardPlace={onCardPlace}
     />
   );
   // The cards, the poster and the A4 pages as tabs side by side (user request, 7 December 2026), the cards first.
   const tabs: PrintTab[] = [
-    ...(cards && cardsOn === "photo"
+    ...(photoCards
       ? [
           {
             id: "cards" as const,
@@ -330,12 +344,14 @@ export function PlanPrint({
                   ar: "كل صورة في الخطة مرة واحدة، من كل الأيام، كبطاقة تُبدّل بالفيلكرو.",
                   ru: "Каждая картинка плана по одному разу, со всех дней, – карточкой, которую меняют на липучке.",
                 })}
+                // Pictures without words, as on the sheet: the child doesn't read, and the picture gets the whole card.
                 cards={distinctSteps(plan).map((step) => {
                   const own = step.photo ? photos.get(step.photo) : undefined;
-                  return { emoji: step.emoji, picture: own ?? itemPicture(step, "task"), ...(own ? { photo: true } : {}), label: label(step) };
+                  return { emoji: step.emoji, picture: own ?? itemPicture(step, "task"), ...(own ? { photo: true } : {}) };
                 })}
                 min={MIN_CARD_MM}
                 least={LEAST_CARD_MM}
+                place={{ card: cardPlace, on: medium === "poster" ? "poster" : "sheet" }}
                 theme={theme}
                 name={t({
                   de: "tagesplan-karten",
@@ -348,8 +364,6 @@ export function PlanPrint({
                 })}
                 format={options.photo}
                 onFormat={(photo) => onChange({ photo })}
-                size={options.cardSize}
-                onSize={(cardSize) => onChange({ cardSize })}
               />
             ),
           },
@@ -394,7 +408,10 @@ export function PlanPrint({
                     🖨️ {t(PRINT_WORDS.now)}
                   </button>
                 </div>
-                <Preview orientation={orientation}>{pages}</Preview>
+                {/* Its cards measured here where the sheet goes on A4 (`useCardPlace`); the wrapper adds no box of its own. */}
+                <div ref={a4Sheet} style={{ display: "contents" }}>
+                  <Preview orientation={orientation}>{pages}</Preview>
+                </div>
               </>
             ),
           },
