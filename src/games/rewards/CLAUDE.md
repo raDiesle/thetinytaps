@@ -45,8 +45,8 @@ it was – in the other row where it became a board or a plan, its stars dropped
 leaves it as it was. Never a second editor for a chart in use again, nor the kinds as tabs or the Zeitraum as buttons
 inside the editor's box: that first screen looked unlike the wizard's (`rewards.test.ts`). After the wizard's
 questions, **„Bearbeiten“** (`stage="edit"`, „Inhalt“ until 6 December 2026) shows **the chart's box**
-(`.rw-box-chart`, only where the chart has options) above the sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Farbschema, Rahmen,
-Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
+(`.rw-box-chart`, only where the chart has options) above the sheet; **„Stil“** (`stage="style"`) shows only the compact box of looks (`.rw-box-style`: Darstellung where the view has
+several, Farbschema, Rahmen, Hintergrund, Fotorahmen and Nummern in low rows packing side by side; the reward field's look is chosen on the field
 itself, see below) above the sheet in its print view. Under either box the sheet's dock (`.rw-sheet-dock`): on „Bearbeiten“
 „Modus:“ with its two tabs on the left and „Weiter zu Stil“ beside them, on „Stil“ only „Weiter“, then the sheet lying in its folder. The **five kinds** are the wizard's
 first question (`CHART_KINDS`, user request, 26 November 2026: the shelf's three books became one calendar, and the
@@ -177,7 +177,7 @@ request, 7 December 2026: „ein Kreis … soll so groß sein wie der Platzhalte
 they stand in a room of their own (`.pl-rings`, a size container) and take the grid of it that makes each biggest
 (`ringLayout`, the cards' `planLayout`), so one circle fills it, a few grow and many shrink alike, and − ＋ lie on the
 frame outside it, never in its row; a single circle is exactly as big as the placeholder of a card without one,
-both one cell of that grid. **Where the circles stand is a choice** of a counting day's „Darstellung“ (same request):
+both one cell of that grid. **Where the circles stand is a choice** of a counting day's „Darstellung“ in „Stil“ (same request):
 „Kreise rechts vom Bild“ (default and recommended, „Mehr Platz für ein größeres Bild“: the cards are wide,
 `RIGHT_CARD`, and the picture takes their height) or „Kreise unter dem Bild“ (`Plan.fieldsAt`, `fieldSideOf`, stored
 only when „below“; `STAR_CARD`); a week's small cards keep them below. The circles keep clear of ⇄ in the card's top
@@ -195,15 +195,17 @@ two small sheets without and with numbers, `NumbersPic`, since 5 December 2026).
 request, 6 December 2026: „wie ein Wizard“): what to make, the five kinds as the cards of „Drucken
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
-three) – which view, with them (`SpanPic`, each span's `hint`), and right under the views, in the same step, the
-view's **„Darstellung“** where it has several (`viewLooks`: a counting week „Eine Karte je Zeile“ or „Bild über jedem
-Kreis“, a counting day „Kreise rechts vom Bild“ or „Kreise unter dem Bild“, a month Kalender, Tabelle or Wochen; user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2
-‚Ansicht‘ wandern“) – then the way on is the arrow on the picked look, not on the view; Sammeln and Erst – Dann go
-straight to the editor. **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
+three) – which view, with them (`SpanPic`, each span's `hint`), the way on the arrow on the picked view; Sammeln and
+Erst – Dann go straight to the editor. **The view's „Darstellung“ is a row of „Stil“** where it has several
+(`viewLooks`: a counting week „Eine Karte je Zeile“ or „Bild über jedem Kreis“, a counting day „Kreise rechts vom
+Bild“ or „Kreise unter dem Bild“, a month Kalender, Tabelle or Wochen), its first row, each look a small drawing
+(`LookPic`) like the frames, its name and hint in the tooltip (user request, 7 December 2026: „Darstellung in
+Schritt 2 soll verschoben werden zur ‚Stil‘-Seite“ – from 6 December it stood under the views of „Ansicht“; never ask
+it there again, `rewards.test.ts`). **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
 Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips. The cards are
 low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
 them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the step „Bearbeiten“ never offers them again** (user request, 6 December 2026; for a chart in use
-too since 7 December 2026): no tabs of the kinds, no Zeitraum and no Darstellung in its box – only the chart's other
+too since 7 December 2026): no tabs of the kinds, no Zeitraum and no Darstellung in its box (the Darstellung is „Stil“'s) – only the chart's other
 options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
 the chart of the answer picked – at first the draft's own (`kindOf`, `spanShownFirst`) –, drawn as the print view
@@ -886,8 +888,8 @@ it, never again in the guide.
 - **The layout is chosen, never changed by what is tapped** (user feedback, November 2026: picking a card turned the
   week into a picture per day): „Darstellung“ chooses it – a week „Eine Karte je Zeile“ (default) or „Bild
   über jedem Kreis“ (`Plan.weekLook`), a day's circles right of the picture (default) or under it (`Plan.fieldsAt`), a month Kalender, Tabelle or Wochen (`Board.look`) –, in the wizard's
-  step „Ansicht“ under its view, for a new chart and one in use alike (`viewLooks`, `withLook`). A
-  new look joins `viewLooks`, with its small picture (`LookPic`), its default first.
+  step „Stil“ as its first row, for a new chart and one in use alike (`viewLooks`, `withLook`; user request, 7 December
+  2026, moved there from „Ansicht“). A new look joins `viewLooks`, with its small picture (`LookPic`), its default first.
 - **A month shows its tasks in its fields, not above them** (user feedback, November 2026: tasks over the days and only
   circles per day was unusual): each field carries its task's picture, plainly visible (`.rw-mark.pale` stays bright in
   a month), in the day's order and tints. The tasks are named once – on the sheet's own fields or row heads.

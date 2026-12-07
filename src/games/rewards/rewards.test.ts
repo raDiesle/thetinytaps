@@ -907,7 +907,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   const top = editor.slice(editor.indexOf('{stage === "edit" ? ('), editor.indexOf("className={`rw-sheet-dock"));
 
   // „Stil“ is a step of its own after „Bearbeiten“ (user request, 6 December 2026), never a box beside the chart's.
-  // The kind, the Zeitraum and the „Darstellung“ are the wizard's questions for a chart made too (user request, 7
+  // The kind and the Zeitraum are the wizard's questions for a chart made too (user request, 7
   // December 2026): the step „Bearbeiten“ never offers them again, as tabs on its box or in it.
   test("the chart's box holds only its options, and the colours and frame are in the step „Stil“", () => {
     const at = (text: string) => {
@@ -917,7 +917,9 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     };
     expect(at('className="rw-box-body"')).toBeLessThan(at('className="rw-options"'));
     expect(at('className="rw-options"')).toBeLessThan(at("rw-box rw-box-style"));
-    for (const gone of ["rw-chart-kinds", "rw-spans", "onKind", "making", "{t(DISPLAY)}"]) expect(editor).not.toContain(gone);
+    for (const gone of ["rw-chart-kinds", "rw-spans", "onKind", "making"]) expect(editor).not.toContain(gone);
+    // The „Darstellung“ is a row of „Stil“ (user request, 7 December 2026), never in the chart's box.
+    expect(top.slice(0, top.indexOf("rw-box rw-box-style"))).not.toContain("{t(DISPLAY)}");
     // The Tageszeiten are changed on the sheet (🗑️ on a part, „＋ Mittag“ in its place), never chosen in the band (user
     // request, 6 December 2026).
     for (const gone of ["DAY_PARTS_CHOICES", "PartsPic", "{parts && ("]) expect(editor).not.toContain(gone);
@@ -1174,8 +1176,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(wizard).toContain('...(spans.length > 0 ? (["span"] as const) : [])');
     // The preview is the print view's sheet, of the very chart the answer makes.
     expect(wizard).toContain('const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;');
-    expect(wizard).toContain('const inSpan = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;');
-    expect(wizard).toContain("const shown = look ? withLook(inSpan, look) : inSpan;");
+    expect(wizard).toContain('const shown = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;');
     expect(wizard).toContain("look={PLAN_PROOF}");
     expect(wizard).toContain("look={BOARD_PROOF}");
     // No magnifier: both questions' previews always stand below their cards, a tap only picks, „Weiter“ goes on.
@@ -1480,13 +1481,12 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     const wizard = read("Wizard.tsx");
     expect(wizard).toContain("recommended={choice.id === defaultKind}");
     expect(wizard).toContain("recommended={s.id === defaultSpan}");
-    expect(wizard).toContain("recommended={own.id === looks[0].id}");
     const steps = read("PrintSteps.tsx");
     expect(steps).not.toContain("badge=");
   });
 
   // User request, 7 December 2026: „wo die Kreise gerendert werden: darunter oder rechts neben dem Bild … empfohlen
-  // (rechts)“ – a counting day asks it in „Ansicht“, right first and so recommended, and stores only the other side.
+  // (rechts)“ – a counting day asks it in „Stil“'s „Darstellung“, right first and so recommended, and stores only the other side.
   test("a counting day's circles stand right of the picture by default, below it when chosen", () => {
     const start = defaultDraft("de");
     if (start.type !== "plan") throw new Error("Mein Tag is a plan");
@@ -1505,14 +1505,19 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(viewLooks(plain)).toEqual([]);
   });
 
-  // User request, 6 December 2026: „Darstellung – Eine Karte je Zeile, Bild über jedem Kreis – soll zum Wizard-Schritt 2
-  // ‚Ansicht‘ wandern“.
-  test("a new chart's „Darstellung“ is asked with its view, never again in the wizard's step „Bearbeiten“", () => {
+  // User request, 7 December 2026: „Darstellung in Schritt 2 soll verschoben werden zur ‚Stil‘-Seite“ (from 6 December
+  // it stood under the views of the wizard's step „Ansicht“).
+  test("a chart's „Darstellung“ is a row of „Stil“, never asked in the step „Ansicht“ nor in „Bearbeiten“", () => {
     const wizard = read("Wizard.tsx");
-    expect(wizard).toContain("<OptionRow question={t(DISPLAY)}>");
-    expect(wizard).toContain("viewLooks(inSpan)");
+    for (const gone of ["DISPLAY", "viewLooks", "LookPic", "chosenLook"]) expect(wizard).not.toContain(gone);
     const editor = read("ChartEditor.tsx");
-    expect(editor).not.toMatch(/const looks = /);
+    const style = editor.slice(editor.indexOf('<section className="rw-box rw-box-style"'), editor.indexOf("className={`rw-sheet-dock"));
+    expect(style).toContain('<span className="rw-opt-name">{t(DISPLAY)}</span>');
+    expect(style).toContain("styled(withLook(draft, own.id))");
+    // Its first row, before the colours.
+    expect(style.indexOf("{t(DISPLAY)}")).toBeLessThan(style.indexOf("{t(COLOURS)}"));
+    const edit = editor.slice(editor.indexOf('{stage === "edit" ? ('), editor.indexOf('<section className="rw-box rw-box-style"'));
+    expect(edit).not.toContain("DISPLAY");
     expect(editor.match(/de: "Eine Karte je Zeile"/g)).toHaveLength(1);
   });
 
