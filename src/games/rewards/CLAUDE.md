@@ -169,13 +169,21 @@ and **🌼 Blumenwiese** (`DEFAULT_SHEET_GROUND`) – **one style for every new 
 `PlanTemplate` have no `theme`; `rewards.test.ts`). The wizard's preview of a kind or view shows that style too. A chart
 saved without a frame or ground keeps the plain line and no ground, so older ones stay as they were. „Rahmen“ offers
 the default first: Aufgeklebt, Ohne Rahmen, Linie, then the rest (`SHEET_FRAMES`). A Zeitraum keeps the whole style,
-ground included (`draftInSpan`). The stars are set where they are seen: − and ＋ stand at the ends of
-the card's row of star fields, no number between them (the fields are the count), and the fields stand in the
-card's middle between them – the ghost below has an unseen twin before the first field (`.pl-star-spacer`, user
-request, 27 November 2026: a single field stood left of the middle); under the mouse ＋ shows the next
-field pale and − pales the last – that field keeps its room unseen all the time (`visibility`, never `display`), so
-nothing jumps under the mouse (user feedback, November 2026). On a Belohnungstafel a card without stars shows its first star field faintly where it
-would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hinzufügen“ beside it (`StarAdd`; user
+ground included (`draftInSpan`). The stars are set where they are seen: − and ＋ lie on the card's bottom frame, ＋ in its
+right corner and − at the circles' other end (left of them where they stand under the picture, at the left edge of
+their column where they stand right of it), no number between them (the circles are the count); under the mouse −
+pales the last circle (user feedback, November 2026). **A card's circles are as big as their room allows** (user
+request, 7 December 2026: „ein Kreis … soll so groß sein wie der Platzhalter … den Platz bei wenigen ideal nutzen“):
+they stand in a room of their own (`.pl-rings`, a size container) and take the grid of it that makes each biggest
+(`ringLayout`, the cards' `planLayout`), so one circle fills it, a few grow and many shrink alike, and − ＋ lie on the
+frame outside it, never in its row; a single circle is exactly as big as the placeholder of a card without one,
+both one cell of that grid. **Where the circles stand is a choice** of a counting day's „Darstellung“ (same request):
+„Kreise rechts vom Bild“ (default and recommended, „Mehr Platz für ein größeres Bild“: the cards are wide,
+`RIGHT_CARD`, and the picture takes their height) or „Kreise unter dem Bild“ (`Plan.fieldsAt`, `fieldSideOf`, stored
+only when „below“; `STAR_CARD`); a week's small cards keep them below. The circles keep clear of ⇄ in the card's top
+right while the chart is made. The card's padding and the gap between picture and circles are small (`2.5cqmin`,
+`1.5cqmin`), so the picture is big. On a Belohnungstafel a card without stars shows its first circle faintly where it
+would come, a pale dashed ring with the drawn ＋ in it and „Belohnungsfeld hinzufügen“ beside it (`CardRings`' `add`; user
 feedback, 1 December 2026: a small „＋⭐“ said neither what it adds nor where); on a small card only the ring, its words
 in the tooltip. A Zeitplan's card never shows it (user request, 4 December 2026): a Zeitplan counts nothing, and the
 circles for stickers or a pen it may have on paper are chosen in the print wizard (below), never on the card. A part's sign stands big for its whole line (`PartName`), its 🗑️ and ⇄ small rounds on its top corners (user feedback, 6 December 2026): its column is as tall as the line
@@ -189,7 +197,7 @@ oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_H
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
 three) – which view, with them (`SpanPic`, each span's `hint`), and right under the views, in the same step, the
 view's **„Darstellung“** where it has several (`viewLooks`: a counting week „Eine Karte je Zeile“ or „Bild über jedem
-Kreis“, a month Kalender, Tabelle or Wochen; user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2
+Kreis“, a counting day „Kreise rechts vom Bild“ or „Kreise unter dem Bild“, a month Kalender, Tabelle or Wochen; user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2
 ‚Ansicht‘ wandern“) – then the way on is the arrow on the picked look, not on the view; Sammeln and Erst – Dann go
 straight to the editor. **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
 Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips. The cards are
@@ -818,7 +826,7 @@ Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
   sat off the middle of its button): strokes in the middle of their box, in the sheet's corner place, the child's
   portrait's badge, the insert tabs, the stars' and ways' − ＋ alike.
 - `.rw-field` (`rewards.css`) loads after `planner.css` on the dev server: a plan rule that hides or shows a star field
-  needs more weight than it (`.pl-star.pl-star-ghost`), and a size in `padding: %` resolves against the card, not the
+  needs more weight than it (`.pl-rings-grid > .pl-star`), and a size in `padding: %` resolves against the card, not the
   action – size with `var(--rw-act)`.
 - The options draw the eye, as they lead to the other charts grown-ups come for (user feedback, November 2026, replacing
   „quiet options“): the Zeitraum as big picture buttons (`SpanPic`, the shape of each chart) beside its visible name,
@@ -850,8 +858,8 @@ Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
 - A kind's drawing in the wizard (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
   so far left that their arcs were cut (user feedback, 5 December 2026).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made
-  one: star fields are the board's big rings with its star sticker (`StarFields`, `rw-field`), a counting card is taller
-  than wide (`STAR_CARD`), and a counting week is the old grid – a row per card, a column per day (`WeekStars`,
+  one: star fields are the board's big rings with its star sticker (`CardRings`, `rw-field`), a counting card is wide with
+  its circles right of the picture (`RIGHT_CARD`) or taller than wide with them below it (`STAR_CARD`), and a counting week is the old grid – a row per card, a column per day (`WeekStars`,
   `weekRows`), also when single days differ (a day without a row's card leaves its place empty). Look at every
   Zeitraum with and without a Zähler after changing a sheet.
 - **The circles are changed where they are, never inside a card or in a window** (user feedback, November 2026): in a
@@ -862,7 +870,7 @@ Then „💾 Speichern“ / „📤 Teilen“ and the guide: order matte as
   the chart is made opens nothing; the card's picture swaps it, its 🗑️ takes the row.
 - **The layout is chosen, never changed by what is tapped** (user feedback, November 2026: picking a card turned the
   week into a picture per day): „Darstellung“ chooses it – a week „Eine Karte je Zeile“ (default) or „Bild
-  über jedem Kreis“ (`Plan.weekLook`), a month Kalender, Tabelle or Wochen (`Board.look`) –, in the wizard's
+  über jedem Kreis“ (`Plan.weekLook`), a day's circles right of the picture (default) or under it (`Plan.fieldsAt`), a month Kalender, Tabelle or Wochen (`Board.look`) –, in the wizard's
   step „Ansicht“ under its view, for a new chart and one in use alike (`viewLooks`, `withLook`). A
   new look joins `viewLooks`, with its small picture (`LookPic`), its default first.
 - **A month shows its tasks in its fields, not above them** (user feedback, November 2026: tasks over the days and only

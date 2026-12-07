@@ -68,7 +68,7 @@ import { planFields, printsArrow, printsCards, ritualsOf } from "./PlanPrint";
 import { RITUALS, ritualOf } from "./rituals";
 import { PICTURE_QUEUE } from "@/content/pictureQueue";
 import { existsSync } from "node:fs";
-import { planLayout, tickRows } from "./PlanSheet";
+import { planLayout, ringLayout, tickRows } from "./PlanSheet";
 import { MAX_TICK_FIELDS, TICK_FIELDS } from "./settings";
 import { DEFAULT_PLANNER_SETTINGS, plannerDefaults } from "./planSettings";
 
@@ -296,6 +296,16 @@ describe("cards of a day", () => {
     }
     expect(planLayout(6, 1.34)).toEqual({ cols: 3, rows: 2 });
     expect(planLayout(7, 1.34)).toEqual({ cols: 4, rows: 2 });
+  });
+
+  // User request, 7 December 2026: „die Größe der Kreise soll je nach verfügbarem Platz groß sein“ – a card's circles
+  // take the best grid of their room: one fills it, a column right of the picture, a row under it.
+  test("a card's circles are laid out as big as their room allows", () => {
+    expect(ringLayout(1, 0.36)).toEqual({ cols: 1, rows: 1 });
+    expect(ringLayout(0, 2.3)).toEqual({ cols: 1, rows: 1 });
+    expect(ringLayout(3, 0.36)).toEqual({ cols: 1, rows: 3 });
+    expect(ringLayout(3, 2.3)).toEqual({ cols: 3, rows: 1 });
+    expect(ringLayout(5, 2.3).rows).toBe(2);
   });
 });
 

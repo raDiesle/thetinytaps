@@ -130,6 +130,12 @@ export interface Plan {
    */
   weekLook?: WeekLook;
   /**
+   * A counting day's cards (user request, 7 December 2026): their circles in a column right of the picture (`"right"`,
+   * the default and recommended – the card's height goes to the picture, which comes out bigger) or in a strip under it
+   * (`"below"`). Chosen in the wizard's „Ansicht“ (`viewLooks`); missing: right.
+   */
+  fieldsAt?: FieldSide;
+  /**
    * The times of day the day is parted into (user feedback, November 2026), a line (a day) or rows (a week) each: any of
    * morning, midday and evening, taken away and given back right on the sheet (user request, 6 December 2026); missing,
    * the whole day in one line. Plans from before December 2026 keep a number here (2: morning and evening, 3: all), and
@@ -149,6 +155,12 @@ export interface Plan {
 
 /** How a counting week is drawn: a card per row, or a picture over every day's circles. */
 export type WeekLook = "compact" | "pictures";
+
+/** Where a counting card's circles stand: in a column right of its picture, or in a strip under it. */
+export type FieldSide = "right" | "below";
+
+/** Where a plan's cards put their circles (`Plan.fieldsAt`), right of the picture where none was chosen. */
+export const fieldSideOf = (plan: Plan): FieldSide => plan.fieldsAt ?? "right";
 
 /** A plan as an older version saved it: its two-card „Jetzt – Dann“ view is now a Jetzt – Dann plan with the „Jetzt“ field. */
 export function fromOlder(plan: Plan): Plan {

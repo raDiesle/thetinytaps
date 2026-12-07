@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { dayKey } from "@/lib/days";
 import { useFigure } from "@/lib/common";
-import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/language";
+import { type EnglishFirst, type Localized, type Texts, useAppLanguage, useT } from "@/lib/language";
 import {
   type Board,
   type BoardReward,
@@ -125,6 +125,8 @@ import {
   type PlanStep,
   planFromTemplate,
   type WeekLook,
+  type FieldSide,
+  fieldSideOf,
   planGoal,
   starsOf,
   stepFromCatalog,
@@ -445,11 +447,52 @@ const WEEK_LOOK_NAMES: Record<WeekLook, Localized> = {
 /** The counting week's looks, the default first. */
 const WEEK_LOOKS: WeekLook[] = ["compact", "pictures"];
 
+/**
+ * Where a counting day's cards put their circles (user request, 7 December 2026), the recommended first: right of the
+ * picture leaves the card's height to it, so it comes out bigger.
+ */
+const FIELD_SIDES: FieldSide[] = ["right", "below"];
+
+/** The names of the places for a counting day's circles. */
+const FIELD_SIDE_NAMES: Record<FieldSide, EnglishFirst> = {
+  right: {
+    en: "Circles right of the picture",
+    de: "Kreise rechts vom Bild",
+    zh: "圆圈在图片右边",
+    hi: "गोले तस्वीर के दाईं ओर",
+    es: "Círculos a la derecha de la imagen",
+    ar: "الدوائر يمين الصورة",
+    ru: "Кружки справа от картинки",
+  },
+  below: {
+    en: "Circles below the picture",
+    de: "Kreise unter dem Bild",
+    zh: "圆圈在图片下方",
+    hi: "गोले तस्वीर के नीचे",
+    es: "Círculos debajo de la imagen",
+    ar: "الدوائر تحت الصورة",
+    ru: "Кружки под картинкой",
+  },
+};
+
+/** What speaks for the circles right of the picture, under its name. */
+const FIELD_SIDE_HINTS: Partial<Record<FieldSide, EnglishFirst>> = {
+  right: {
+    en: "More room for a bigger picture",
+    de: "Mehr Platz für ein größeres Bild",
+    zh: "图片可以更大",
+    hi: "बड़ी तस्वीर के लिए ज़्यादा जगह",
+    es: "Más espacio para una imagen más grande",
+    ar: "مساحة أكبر لصورة أكبر",
+    ru: "Больше места для крупной картинки",
+  },
+};
+
 /** „Darstellung“: how a view is laid out on its sheet. */
 export const DISPLAY: Localized = { de: "Darstellung", en: "Display", zh: "显示方式", hi: "दिखावट", es: "Presentación", ar: "العرض", ru: "Вид" };
 
-/** A look a view can be laid out in: a counting week's or a month board's. */
-export type ViewLook = WeekLook | MonthLook;
+/** A look a view can be laid out in: a counting week's, a counting day's circles or a month board's. */
+export type ViewLook = WeekLook | FieldSide | MonthLook;
 
 /**
  * The looks the draft's view can be laid out in, the default first (a counting week: a card a row or a picture over
@@ -457,13 +500,17 @@ export type ViewLook = WeekLook | MonthLook;
  * „Ansicht“ (user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2 ‚Ansicht‘ wandern“), the editor
  * under „Bearbeiten“ in the chart's box.
  */
-export function viewLooks(draft: Draft): { id: ViewLook; label: Localized }[] {
+export function viewLooks(draft: Draft): { id: ViewLook; label: Texts; hint?: EnglishFirst }[] {
   if (draft.type === "board") return draft.board.kind === "month" ? MONTH_LOOKS.map((id) => ({ id, label: MONTH_LOOK_NAMES[id] })) : [];
-  return draft.plan.view === "week" && counting(draft.plan) ? WEEK_LOOKS.map((id) => ({ id, label: WEEK_LOOK_NAMES[id] })) : [];
+  if (!counting(draft.plan)) return [];
+  if (draft.plan.view === "week") return WEEK_LOOKS.map((id) => ({ id, label: WEEK_LOOK_NAMES[id] }));
+  // A counting day: where its cards' circles stand (user request, 7 December 2026).
+  return draft.plan.view === "day" ? FIELD_SIDES.map((id) => ({ id, label: FIELD_SIDE_NAMES[id], hint: FIELD_SIDE_HINTS[id] })) : [];
 }
 
 /** The look the draft's view is laid out in now (its default where none was chosen). */
-export const lookOf = (draft: Draft): ViewLook => (draft.type === "board" ? (draft.board.look ?? MONTH_LOOKS[0]) : (draft.plan.weekLook ?? WEEK_LOOKS[0]));
+export const lookOf = (draft: Draft): ViewLook =>
+  draft.type === "board" ? (draft.board.look ?? MONTH_LOOKS[0]) : draft.plan.view === "week" ? (draft.plan.weekLook ?? WEEK_LOOKS[0]) : fieldSideOf(draft.plan);
 
 /** The draft laid out in another look; the default is stored as none, as before. */
 export function withLook(draft: Draft, look: ViewLook): Draft {
@@ -472,6 +519,10 @@ export function withLook(draft: Draft, look: ViewLook): Draft {
   if (draft.type === "board") {
     const own = (MONTH_LOOKS as ViewLook[]).includes(look) ? (look as MonthLook) : undefined;
     return own ? { type: "board", board: { ...draft.board, look: own === MONTH_LOOKS[0] ? undefined : own } } : draft;
+  }
+  if ((FIELD_SIDES as ViewLook[]).includes(look)) {
+    const { fieldsAt: _, ...plan } = draft.plan;
+    return { type: "plan", plan: look === FIELD_SIDES[0] ? plan : { ...plan, fieldsAt: look as FieldSide } };
   }
   const own = (WEEK_LOOKS as ViewLook[]).includes(look) ? (look as WeekLook) : undefined;
   return own ? { type: "plan", plan: { ...draft.plan, weekLook: own === WEEK_LOOKS[0] ? undefined : own } } : draft;
@@ -1496,7 +1547,7 @@ function Segments<I extends string>({
 }
 
 /** What a look option shows, as a small picture in its button. */
-type LookPicId = MonthSpan | MonthLook | WeekLook;
+type LookPicId = MonthSpan | MonthLook | WeekLook | FieldSide;
 
 /**
  * A small picture of a look in its button (user feedback, November 2026: other ways to show the month to choose from):
@@ -1530,6 +1581,21 @@ export function LookPic({ id }: { id: LookPicId }) {
         <>
           {[5, 15].map((y) => box(1, y - 3.5, 7, 7, y))}
           {[5, 15].flatMap((y) => Array.from({ length: 5 }, (_, i) => ring(12 + i * 4.5, y, 1.7, `${y}-${i}`)))}
+        </>
+      )}
+      {/* A counting card: its picture with three circles in a column beside it, or in a row under it. */}
+      {id === "right" && (
+        <>
+          {box(5, 2, 22, 18)}
+          {box(7.5, 4.5, 11.5, 13)}
+          {[6, 11, 16].map((y) => ring(22.8, y, 1.9, y))}
+        </>
+      )}
+      {id === "below" && (
+        <>
+          {box(8, 1, 16, 20)}
+          {box(10.5, 3, 11, 11)}
+          {[12, 16, 20].map((x) => ring(x, 17.5, 1.7, x))}
         </>
       )}
       {id === "pictures" && (

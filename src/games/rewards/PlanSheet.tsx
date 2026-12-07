@@ -34,6 +34,8 @@ import {
   bigDayStep,
   counting,
   dayPartsOf,
+  type FieldSide,
+  fieldSideOf,
   daysLater,
   MAX_STARS,
   MAX_STEPS,
@@ -191,6 +193,12 @@ const ROW_GAIN = 1.15;
 /** Width / height of a card with star fields: taller than wide, the picture on top and the big fields below it. */
 const STAR_CARD = 0.8;
 
+/**
+ * Width / height of a card with its circles right of the picture (`Plan.fieldsAt`): wider than tall, the picture a
+ * square of the card's whole height and the circles' column beside it (`.pl-counts-right` in `planner.css`).
+ */
+const RIGHT_CARD = 1.36;
+
 /** Width / height of a printed card with two rows of rings to stick or tick (`TickFields`). */
 const TICK_CARD_TWO = 0.68;
 
@@ -340,6 +348,7 @@ function StepCard({
   edit = false,
   insert,
   every = false,
+  side = "below",
 }: {
   day: Date;
   step: PlanStep;
@@ -358,15 +367,19 @@ function StepCard({
   insert?: { axis: "row" | "column"; first: boolean };
   /** The ＋ at its edges put the new card into every day (a week alike every day). */
   every?: boolean;
+  /** Where its circles stand, a counting day's choice (`Plan.fieldsAt`): right of the picture or under it. */
+  side?: FieldSide;
 }) {
   const label = useStepLabel()(step);
   const key = cellKey(day, step.id);
   const stars = starsOf(step);
   // Rings on paper for stickers or a pen (`PlanLook.fields`): the card is laid out like one that counts stars.
   const fields = look.print ? (look.fields ?? 0) : 0;
+  // A card that counts stars lays out its circles by the plan's choice; the printed rings of a Zeitplan stay under it.
+  const rings = !fields && (stars > 0 || counts);
   return (
     <div
-      className={`pl-card ${state}${small ? " small" : ""}${stars || counts || fields ? " has-stars" : ""}${fresh === key ? " fresh" : ""}`}
+      className={`pl-card ${state}${small ? " small" : ""}${stars || counts || fields ? " has-stars" : ""}${rings ? ` pl-fields-${side}` : ""}${fresh === key ? " fresh" : ""}`}
       data-step={look.print ? undefined : key}
       data-state={look.print ? undefined : state}
       data-tap={look.print ? undefined : tapState({ goal: state === "now", done: state === "done" })}
@@ -381,18 +394,7 @@ function StepCard({
       <span className="pl-emoji pl-card-pic">
         <CardPicture item={step} lines={look.print && !look.color} edit={edit} />
       </span>
-      {fields > 0 ? (
-        <TickFields count={fields} />
-      ) : edit && counts && !stars ? (
-        // No circle yet on a Belohnungstafel's card: a pale one where the first would stand, its ＋ inside and its words
-        // beside it (user feedback, 1 December 2026: a lone ＋ said nothing). A Zeitplan's card has none (user request, 4
-        // December 2026): stars make a Belohnungstafel, chosen with the kind's tab; the paper's rings come in the print wizard.
-        <span className="pl-stars pl-stars-edit pl-stars-add">
-          <StarAdd cell={key} />
-        </span>
-      ) : (
-        (stars > 0 || counts) && <StarFields stars={stars} got={look.print ? 0 : got} edit={edit ? { cell: key } : undefined} />
-      )}
+      {fields > 0 ? <TickFields count={fields} /> : rings && <CardRings stars={stars} got={look.print ? 0 : got} side={side} edit={edit ? key : undefined} />}
       {state === "done" && !stars && (
         <span className="pl-tick" aria-hidden>
           ✓
@@ -426,20 +428,13 @@ const MORE_STARS: Localized = {
 };
 
 /**
- * A card's star fields along its foot, one per star of its Zähler: big dashed rings like the Belohnungstafel's fields
- * (user feedback, November 2026: the small dots of the generalised plan looked poorer than the board of before), filled
- * with its star sticker as the child taps, the newest popping in. On paper empty rings, for a sticker or a crayon.
- * While it is made (`edit`) − and ＋ stand at the row's ends – no number: the rings show how many (user feedback,
- * November 2026) –, and under the mouse ＋ shows the ring it would add (`ghost`) and − marks the one it would take. The
- * ghost keeps its place unseen while the mouse is elsewhere, so neither − nor ＋ nor a ring moves when it shows (user
- * feedback, November 2026).
+ * A row of star fields, big dashed rings like the Belohnungstafel's fields (user feedback, November 2026: the small
+ * dots of the generalised plan looked poorer than the board of before), filled with its star sticker as the child taps,
+ * the newest popping in: a Countdown's night under its picture. A counting card's circles are `CardRings`.
  */
-function StarFields({ stars, got, edit, ghost = !!edit }: { stars: number; got: number; edit?: { cell: string; every?: boolean }; ghost?: boolean }) {
+function StarFields({ stars, got }: { stars: number; got: number }) {
   return (
-    <span className={`pl-stars${edit ? " pl-stars-edit" : ""}`} aria-hidden={!edit}>
-      {edit && <StarStep {...edit} by={-1} off={stars <= 0} />}
-      {/* The ghost's twin on the left, never seen, so the rings stand in the card's middle (user request, 27 November 2026). */}
-      {ghost && stars < MAX_STARS && <span className="pl-star pl-star-spacer" />}
+    <span className="pl-stars" aria-hidden>
       {Array.from({ length: stars }, (_, i) => (
         <span key={i} className={`pl-star rw-field${i < got ? " filled" : ""}${i === got - 1 ? " last" : ""}${i === stars - 1 ? " pl-star-end" : ""}`}>
           <span className="rw-ring">
@@ -451,13 +446,72 @@ function StarFields({ stars, got, edit, ghost = !!edit }: { stars: number; got: 
           </span>
         </span>
       ))}
-      {ghost && stars < MAX_STARS && (
-        <span className="pl-star rw-field pl-star-ghost">
-          <span className="rw-ring" />
-        </span>
-      )}
-      {edit && <StarStep {...edit} by={1} off={stars >= MAX_STARS} />}
     </span>
+  );
+}
+
+/** The room a card gives its circles, width / height: a column right of the picture, or a strip under it (`planner.css`). */
+const RING_ROOM: Record<FieldSide, number> = { right: 0.36, below: 2.3 };
+
+/**
+ * Rows and columns for a card's `count` circles in its room of width / height `aspect`, so each is as big as the room
+ * allows (user request, 7 December 2026: a few circles use the room well) – the same search as the cards' own layout,
+ * fewer rows where the size is the same.
+ */
+export function ringLayout(count: number, aspect: number): { cols: number; rows: number } {
+  return planLayout(Math.max(1, count), aspect, 1);
+}
+
+/**
+ * A counting card's circles, in a column right of its picture or a strip under it (`Plan.fieldsAt`), each as big as
+ * that room allows for how many there are (`ringLayout`): one or two circles stand as big as the room's narrow side,
+ * more get smaller, in a second row or column where that keeps them bigger. Filled with the star sticker as the child
+ * taps, the newest popping in; on paper empty rings. While it is made − and ＋ lie on the card's bottom frame at the
+ * ends of the circles' room, taking none of it (user request, 7 December 2026: a single circle stands as big as the
+ * pale one of a card without any) – no number, the circles show how many –, − pales the circle it would take. A card
+ * with none shows its first circle pale and dashed, with the drawn ＋ in it and „Belohnungsfeld hinzufügen“ beside it
+ * where there is room (user feedback, 1 December 2026: a lone ＋ said nothing), exactly as big as that circle will be.
+ */
+function CardRings({ stars, got, side, edit }: { stars: number; got: number; side: FieldSide; edit?: string }) {
+  const t = useT();
+  const add = !!edit && stars === 0;
+  const count = Math.max(1, stars);
+  const { cols, rows } = ringLayout(count, RING_ROOM[side]);
+  const words = t(ADD_STAR_FIELD);
+  return (
+    <>
+      <span className={`pl-rings${edit ? " pl-rings-edit" : ""}`} aria-hidden={!edit}>
+        <span className="pl-rings-grid" style={{ "--pl-cols": cols, "--pl-rows": rows } as CSSProperties}>
+          {add ? (
+            <span className="pl-star pl-star-add" data-edit="stars" data-cell={edit} data-by={1} role="button" tabIndex={0} title={words} aria-label={words}>
+              <span className="pl-star-add-ring">
+                <PlusSign />
+              </span>
+            </span>
+          ) : (
+            Array.from({ length: stars }, (_, i) => (
+              <span key={i} className={`pl-star rw-field${i < got ? " filled" : ""}${i === got - 1 ? " last" : ""}${i === stars - 1 ? " pl-star-end" : ""}`}>
+                <span className="rw-ring">
+                  {i < got && (
+                    <span className="rw-mark">
+                      <MarkPic mark={STAR} />
+                    </span>
+                  )}
+                </span>
+              </span>
+            ))
+          )}
+        </span>
+        {add && (
+          <span className="pl-star-add-text" aria-hidden>
+            {words}
+          </span>
+        )}
+      </span>
+      {/* On the card itself, so they lie on its frame (`planner.css`). */}
+      {edit && !add && <StarStep cell={edit} by={-1} off={false} />}
+      {edit && !add && <StarStep cell={edit} by={1} off={stars >= MAX_STARS} />}
+    </>
   );
 }
 
@@ -483,25 +537,6 @@ function StarStep({ cell, by, off, every = false }: { cell: string; by: 1 | -1; 
       title={label}
     >
       <PlusSign minus={by < 0} />
-    </span>
-  );
-}
-
-/**
- * A card's first circle while it is made: the circle itself, pale and dashed where it would stand, with the drawn ＋
- * inside it and „Belohnungsfeld hinzufügen“ beside it – one tap adds it (`data-edit="stars"`).
- */
-function StarAdd({ cell }: { cell: string }) {
-  const t = useT();
-  const words = t(ADD_STAR_FIELD);
-  return (
-    <span className="pl-star-add" data-edit="stars" data-cell={cell} data-by={1} role="button" tabIndex={0} title={words} aria-label={words}>
-      <span className="pl-star-add-ring">
-        <PlusSign />
-      </span>
-      <span className="pl-star-add-text" aria-hidden>
-        {words}
-      </span>
     </span>
   );
 }
@@ -1000,6 +1035,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column, the reward and the signs; each part a row of it.
   const width = (lead ? 0.62 : 1) * (counts && (plan.reward || edit) ? 0.82 : 1) * (signs ? 0.9 : 1);
   const insertable = edit && steps.length < stepLimit(steps);
+  const side = fieldSideOf(plan);
   // `gaps`: the line puts its ＋ between its cards (`InsertGap`), so the card carries none of its own.
   const card = (step: PlanStep, line: PlanStep[], gaps = false) => (
     <StepCard
@@ -1013,14 +1049,17 @@ function DaySteps(props: StepsProps & { aspect: number }) {
       counts={counts}
       edit={edit}
       insert={insertable && !gaps ? { axis: "row", first: step === line[0] } : undefined}
+      side={side}
     />
   );
   // Cards with star fields stand taller than wide, so the fields under the picture are big (`STAR_CARD`); so do printed
   // cards with rings to stick or tick, taller still with two rows of them.
   const fields = look.print ? (look.fields ?? 0) : 0;
-  const cardAspect = fields ? (tickRows(fields) > 1 ? TICK_CARD_TWO : STAR_CARD) : counts ? STAR_CARD : 1;
+  const cardAspect = fields ? (tickRows(fields) > 1 ? TICK_CARD_TWO : STAR_CARD) : counts ? (side === "right" ? RIGHT_CARD : STAR_CARD) : 1;
   return (
-    <div className={`pl-dayview${field ? "" : " pl-marked"}${counts || fields ? " pl-counts" : ""}${fields && tickRows(fields) > 1 ? " pl-ticks-two" : ""}`}>
+    <div
+      className={`pl-dayview${field ? "" : " pl-marked"}${counts || fields ? " pl-counts" : ""}${counts && !fields && side === "right" ? " pl-counts-right" : ""}${fields && tickRows(fields) > 1 ? " pl-ticks-two" : ""}`}
+    >
       {steps.length === 0 &&
         (edit ? (
           <ol className="pl-steps pl-line">
@@ -1220,6 +1259,7 @@ function FirstThen(props: StepsProps & { aspect: number }) {
                     counts={props.counts}
                     edit={props.edit}
                     insert={props.edit && steps.length < MAX_STEPS ? { axis: "row", first: pair[i] === steps[0] } : undefined}
+                    side={fieldSideOf(plan)}
                   />
                 ) : props.edit && (i === 0 || pair.length === 1) ? (
                   <AddCard />
@@ -1802,7 +1842,7 @@ function NightCard({
         <span className="pl-emoji" aria-hidden>
           {hour === undefined ? <NightPic look={look} lines={grey} /> : <HourPic hour={hour} lines={grey} />}
         </span>
-        <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />
+        <StarFields stars={1} got={night.state === "done" ? 1 : 0} />
       </span>
     </span>
   );
@@ -2084,7 +2124,7 @@ function MonthNights({
           </span>
         )}
         {isBig && edit && <SheetAction act="configure" ask={t(BIG_DAY)} data={{ "data-edit": "big-day" }} />}
-        {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} ghost={false} />}
+        {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} />}
       </span>
     );
   };

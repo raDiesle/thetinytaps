@@ -47,7 +47,7 @@ import {
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
 import { ALL_PARTS } from "./daySigns";
-import { dayPartsOf, planFromTemplate, withCounter, withDayParts } from "./plan";
+import { dayPartsOf, fieldSideOf, planFromTemplate, withCounter, withDayParts } from "./plan";
 import {
   CHART_KINDS,
   type Draft,
@@ -61,6 +61,8 @@ import {
   SPANS,
   spanOf,
   spansOf,
+  viewLooks,
+  withLook,
 } from "./ChartEditor";
 import { OPEN_EDITOR, opensEditor } from "./openEditor";
 import {
@@ -1038,7 +1040,9 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   // A Zeitplan counts nothing: „Belohnungsfeld hinzufügen“ is a Belohnungstafel's alone (user request, 4 December 2026).
   test("only a counting plan's card offers its first star field", () => {
     const sheet = readFileSync(new URL("./PlanSheet.tsx", import.meta.url), "utf8");
-    expect(sheet).toContain("edit && counts && !stars ? (");
+    // A card without stars draws its circles' room (and so the placeholder) only on a counting plan.
+    expect(sheet).toContain("const rings = !fields && (stars > 0 || counts);");
+    expect(sheet).toContain("const add = !!edit && stars === 0;");
   });
 });
 
@@ -1438,11 +1442,31 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     const wizard = read("Wizard.tsx");
     expect(wizard).toContain("recommended={choice.id === defaultKind}");
     expect(wizard).toContain("recommended={s.id === defaultSpan}");
-    expect(wizard).toContain("recommended={own.id === lookOf(inSpan)}");
+    expect(wizard).toContain("recommended={own.id === looks[0].id}");
     // The print's defaults stand first: no acrylic unless chosen, so „Ohne Rahmen“ comes before „Im Acrylrahmen“.
     const steps = read("PrintSteps.tsx");
     expect(steps.indexOf("selected={!acrylic.on}")).toBeLessThan(steps.indexOf("selected={acrylic.on}"));
     expect(steps).not.toContain("badge=");
+  });
+
+  // User request, 7 December 2026: „wo die Kreise gerendert werden: darunter oder rechts neben dem Bild … empfohlen
+  // (rechts)“ – a counting day asks it in „Ansicht“, right first and so recommended, and stores only the other side.
+  test("a counting day's circles stand right of the picture by default, below it when chosen", () => {
+    const start = defaultDraft("de");
+    if (start.type !== "plan") throw new Error("Mein Tag is a plan");
+    const day: typeof start = { type: "plan", plan: { ...start.plan, view: "day", days: start.plan.days.map((d) => d.map((s) => ({ ...s, stars: 1 }))) } };
+    expect(viewLooks(day).map((look) => look.id)).toEqual(["right", "below"]);
+    expect(viewLooks(day)[0].hint?.en).toBeTruthy();
+    expect(fieldSideOf(day.plan)).toBe("right");
+    const below = withLook(day, "below");
+    if (below.type !== "plan") throw new Error("still a plan");
+    expect(below.plan.fieldsAt).toBe("below");
+    const back = withLook(below, "right");
+    if (back.type !== "plan") throw new Error("still a plan");
+    expect("fieldsAt" in back.plan).toBe(false);
+    // A day without circles has nothing to place.
+    const plain: typeof start = { type: "plan", plan: { ...day.plan, days: day.plan.days.map((d) => d.map((s) => ({ ...s, stars: 0 }))) } };
+    expect(viewLooks(plain)).toEqual([]);
   });
 
   // User request, 6 December 2026: „Darstellung – Eine Karte je Zeile, Bild über jedem Kreis – soll zum Wizard-Schritt 2

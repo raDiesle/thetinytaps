@@ -616,6 +616,12 @@
   aspect-ratio: 0.8;
 }
 
+/* With its circles right of the picture (`Plan.fieldsAt`) the card is wider than tall (`RIGHT_CARD`): the picture a
+   square of its height, the circles' column beside it. */
+.pl-counts-right .pl-steps > .pl-slot {
+  aspect-ratio: 1.36;
+}
+
 .pl-marked.pl-counts .pl-slot > .pl-card {
   margin: 1.5cqmin;
 }
@@ -624,6 +630,62 @@
   justify-content: flex-start;
   gap: 2cqmin;
   padding: 4cqmin 3cqmin 3cqmin;
+}
+
+/*
+ * A counting card (user request, 7 December 2026): little room between the picture, the card's sides and its circles,
+ * so the picture is as big as it can be. Its circles stand in a strip under the picture or in a column right of it
+ * (`CardRings`, `Plan.fieldsAt`), the picture then taking the card's whole height.
+ */
+.pl-card.pl-fields-below,
+.pl-card.pl-fields-right {
+  gap: 1.5cqmin;
+  padding: 2.5cqmin;
+}
+
+.pl-card.pl-fields-right {
+  flex-direction: row;
+  justify-content: center;
+}
+
+/*
+ * The circles' room: a size container, so its grid sizes each circle by the room and how many there are – one or two
+ * as big as its narrow side, more in rows and columns as big as they fit (`ringLayout`, sized for the room's shape in
+ * `RING_ROOM`: a strip 2.3 times as wide as tall under the picture, a column 0.36 as wide as tall beside it).
+ */
+.pl-rings {
+  container-type: size;
+  position: relative;
+  flex: none;
+  align-self: stretch;
+}
+
+.pl-fields-below > .pl-rings {
+  height: 36cqh;
+}
+
+.pl-fields-right > .pl-rings {
+  width: 33cqh;
+}
+
+/* While it is made the column starts below the card's ⇄ on its top right corner, so no circle lies under it. */
+.pl-editing .pl-fields-right > .pl-rings {
+  margin-top: max(0px, var(--rw-act) - 2.5cqmin - max(2px, 3cqmin));
+}
+
+.pl-rings-grid {
+  --pl-cell: min(100cqw / var(--pl-cols), 100cqh / var(--pl-rows));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--pl-cols), var(--pl-cell));
+  grid-template-rows: repeat(var(--pl-rows), var(--pl-cell));
+  place-content: center;
+}
+
+.pl-rings-grid > .pl-star {
+  max-width: none;
+  height: auto;
 }
 
 .pl-card.has-stars .pl-emoji {
@@ -1248,34 +1310,6 @@
   visibility: hidden;
 }
 
-/*
- * The ring ＋ would add keeps its place all the time, only unseen: shown under the mouse, nothing moves – neither the
- * other rings nor − and ＋ (user feedback, November 2026). Two classes: `.rw-field` (rewards.css, loaded after this
- * file on the dev server) shows it otherwise.
- */
-.pl-star.pl-star-ghost {
-  visibility: hidden;
-  opacity: 0.55;
-}
-
-/*
- * The ghost's twin before the first ring, never seen: with it the rings stand in the middle of the card, between − and
- * ＋ of the same size (user request, 27 November 2026: a single ring stood left of the middle).
- */
-.pl-star.pl-star-spacer {
-  visibility: hidden;
-}
-
-.pl-stars:has(> .pl-star-step.more:hover) > .pl-star.pl-star-ghost,
-.pl-wrow:has(.pl-star-step.more:hover) .pl-star.pl-star-ghost {
-  visibility: visible;
-}
-
-.pl-stars:has(> .pl-star-step.less:hover) > .pl-star-end,
-.pl-wrow:has(.pl-star-step.less:hover) .pl-wcell .pl-star-end {
-  opacity: 0.25;
-}
-
 /* The week grid's row: − bottom left and ＋ bottom right of its picture, its stars along the row. */
 .pl-whead-steps {
   position: absolute;
@@ -1296,21 +1330,13 @@
 
 /*
  * A card's first circle while it is made (user feedback, 1 December 2026: a lone ＋ said nothing): the circle pale and
- * dashed where the first one will stand, in the middle of the card's foot, its ＋ inside and „Belohnungsfeld
- * hinzufügen“ small beside it – only on a Belohnungstafel's card: a Zeitplan's has none.
+ * dashed where the first one will stand, exactly as big as that circle (user request, 7 December 2026), its ＋ inside and
+ * „Belohnungsfeld hinzufügen“ small beside it, or under it in a column – only on a Belohnungstafel's card: a Zeitplan's
+ * has none.
  */
-.pl-stars-add {
-  position: relative;
-  align-items: center;
-}
-
-.pl-star-add {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  aspect-ratio: 1;
+.pl-star.pl-star-add {
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
@@ -1318,9 +1344,9 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 84%;
-  height: 84%;
-  border: max(2px, 1cqmin) dashed var(--rw-ink);
+  width: 84cqmin;
+  height: 84cqmin;
+  border: max(1.5px, 4cqmin) dashed var(--rw-ink);
   border-radius: 50%;
   background: #fff;
   color: var(--rw-ink);
@@ -1332,24 +1358,33 @@
   height: 45%;
 }
 
-/* The words beside the circle, never moving it out of the middle. */
+/* The words beside the circle (one circle in its room: as big as the room's narrow side), never moving it. */
 .pl-star-add-text {
+  --pl-one: min(100cqw, 100cqh);
   position: absolute;
-  top: 50%;
-  left: calc(50% + 0.5 * var(--pl-ring, 30cqh) + 1.5cqmin);
-  max-width: calc(50% - 0.5 * var(--pl-ring, 30cqh) - 2cqmin);
   color: var(--rw-ink);
   font-family: var(--font-rounded);
   font-size: clamp(9px, 6cqmin, 13px);
   font-weight: 700;
   line-height: 1.1;
   opacity: 0.7;
-  translate: 0 -50%;
   text-wrap: balance;
+  pointer-events: none;
 }
 
-.pl-stars-add {
-  --pl-ring: 34cqh;
+.pl-fields-below .pl-star-add-text {
+  top: 50%;
+  left: calc(50% + 0.42 * var(--pl-one) + 4px);
+  max-width: calc(50% - 0.42 * var(--pl-one) - 6px);
+  translate: 0 -50%;
+}
+
+.pl-fields-right .pl-star-add-text {
+  top: calc(50% + 0.42 * var(--pl-one) + 4px);
+  right: 0;
+  left: 0;
+  font-size: clamp(9px, 11cqw, 12px);
+  text-align: center;
 }
 
 .pl-star-add:is(:hover, :focus-visible) > .pl-star-add-ring {
@@ -1357,15 +1392,53 @@
   opacity: 1;
 }
 
-.pl-star-add:is(:hover, :focus-visible) > .pl-star-add-text {
+.pl-rings:has(.pl-star-add:is(:hover, :focus-visible)) > .pl-star-add-text {
   opacity: 1;
 }
 
-/* Too narrow a card for the words keeps only the circle, its words in the tooltip. */
-@container (max-width: 170px) {
-  .pl-star-add-text {
+/* Too small a room for the words keeps only the circle, its words in the tooltip. */
+@container (max-width: 150px) {
+  .pl-fields-below .pl-star-add-text {
     display: none;
   }
+}
+
+@container (max-width: 64px) {
+  .pl-fields-right .pl-star-add-text {
+    display: none;
+  }
+}
+
+/*
+ * − and ＋ of a card's circles while it is made: small rounds lying on the card's bottom frame at the two ends of the
+ * circles' room, so the circles keep all of it (user request, 7 December 2026) – under the picture the card's bottom
+ * corners, beside it the column's. In the card's own units: the frame `max(2px, 3cqmin)`, the padding 2.5cqmin and
+ * the column 33cqh are the card's.
+ */
+.pl-card > .pl-star-step {
+  --pl-step: clamp(22px, 15cqmin, 30px);
+  position: absolute;
+  bottom: calc(-0.5 * max(2px, 3cqmin) - 0.5 * var(--pl-step));
+  z-index: 1;
+  width: var(--pl-step);
+  height: var(--pl-step);
+  font-size: calc(var(--pl-step) * 0.6);
+}
+
+.pl-card > .pl-star-step.more {
+  right: calc(-0.5 * max(2px, 3cqmin) - 0.5 * var(--pl-step));
+}
+
+.pl-fields-below > .pl-star-step.less {
+  left: calc(-0.5 * max(2px, 3cqmin) - 0.5 * var(--pl-step));
+}
+
+.pl-fields-right > .pl-star-step.less {
+  right: calc(2.5cqmin + 33cqh - 0.5 * var(--pl-step));
+}
+
+.pl-card:has(> .pl-star-step.less:hover) .pl-star-end {
+  opacity: 0.25;
 }
 
 .pl-star-step > .rw-plus-sign {

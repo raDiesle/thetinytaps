@@ -222,9 +222,11 @@ export function Wizard({
                 <OptionCard
                   key={own.id}
                   selected={own.id === look}
-                  recommended={own.id === lookOf(inSpan)}
+                  // The view's default, whatever was picked before (the first of its looks).
+                  recommended={own.id === looks[0].id}
                   picture={<LookPic id={own.id} />}
                   title={t(own.label)}
+                  note={own.hint ? t(own.hint) : undefined}
                   onClick={() => setChosenLook(own.id)}
                   onNext={() => onStep("edit")}
                 />
