@@ -702,7 +702,9 @@ it, never again in the guide.
   of the print step, with the poster's guide** (user request, 7 December 2026: one checks what the photo service
   supports before picking, so both come before the sizes and the preview), in this order: **stickers first, a tile of
   their own apart from the crosses**, a whiteboard marker's crosses, the picture ordered printed on acrylic (only for
-  the photo poster), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow), and Velcro dots (only with
+  the photo poster), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet,
+  beside a photo poster on an A4 page of its own in three sizes, since the poster's cards are as big as its format makes
+  them – `PosterArrowPage`, user request, 7 December 2026: „optional einen Pfeil ausdrucken“), and Velcro dots (only with
   cards to swap). What must be bought besides the print – stickers and Velcro dots – is marked as a second purchase
   („🛒 Zweiter Einkauf“ with its link, `.rw-print-tip-buy`, same request). **No acrylic frame to buy separately**
   (same request: „zu umständlich“): never bring that tile or its link back. Nothing there is picked or stored, and a

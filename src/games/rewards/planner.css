@@ -2646,6 +2646,31 @@
   line-height: 1;
 }
 
+/* The poster's arrows to cut out on an A4 page of their own, in three sizes (`PosterArrowPage`). */
+.rw-page.pl-poster-arrows {
+  flex-direction: column;
+  gap: 10mm;
+}
+
+.pl-poster-arrows-words {
+  max-width: 160mm;
+  margin: 0;
+  font-size: 4mm;
+  color: #555;
+}
+
+.pl-poster-arrows-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12mm;
+}
+
+.pl-poster-arrows-row > .pl-cut-arrow-shape > .pl-paper-arrow {
+  width: 72%;
+  height: 80%;
+}
+
 .pl-cut-arrow-words {
   max-width: 120mm;
 }

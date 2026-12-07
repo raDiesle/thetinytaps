@@ -1387,13 +1387,13 @@ export function PrintTips({ poster, cards, arrow }: TipsFor) {
       }),
       text: poster
         ? t({
-            en: "A paper arrow with tape, or a clothes peg at the edge.",
-            de: "Ein Papierpfeil mit Klebeband oder eine Wäscheklammer am Rand.",
-            zh: "用胶带贴一个纸箭头，或在边上夹个晾衣夹。",
-            hi: "टेप से कागज़ का तीर, या किनारे पर कपड़े की चिमटी।",
-            es: "Una flecha de papel con cinta o una pinza en el borde.",
-            ar: "سهم ورقي بشريط لاصق، أو ملقط غسيل على الحافة.",
-            ru: "Бумажная стрелка на скотче или прищепка на краю.",
+            en: "Cut one from the A4 page of arrows; move it with tape, or use a peg.",
+            de: "Einen vom A4-Blatt ausschneiden, mit Klebeband weiterschieben – oder eine Wäscheklammer.",
+            zh: "从箭头页上剪一个，用胶带往前移——或用晾衣夹。",
+            hi: "तीरों वाले पन्ने से एक काटें, टेप से आगे खिसकाएँ – या कपड़े की चिमटी।",
+            es: "Recorte una de la hoja de flechas y muévala con cinta, o use una pinza.",
+            ar: "قصّوا سهمًا من ورقة الأسهم وحرّكوه بشريط لاصق – أو ملقط غسيل.",
+            ru: "Вырежьте стрелку с листа стрелок и передвигайте на скотче – или прищепка.",
           })
         : t({
             en: "Cut it out and move it on with tape.",
