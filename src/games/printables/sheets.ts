@@ -60,6 +60,8 @@ export const OWN_PICTURES = [
   "turn-play",
   "turn-give",
   "turn-mine",
+  "calm-count",
+  "calm-jar",
 ] as const;
 
 /** One of the new pictures. */
@@ -256,6 +258,8 @@ export const SHEETS: Sheet[] = [
       feeling("song", "brauche-lied", "calmSong", "whenCalmSong", "#fff1c9"),
       feeling("air", "brauche-luft", "calmAir", "whenCalmAir", "#e2f3dc"),
       feeling("move", "brauche-toben", "calmMove", "whenCalmMove", "#ffe6cc"),
+      own("calm-count", "calmCount", "whenCalmCount", "#fbe0ec"),
+      own("calm-jar", "calmJar", "whenCalmJar", "#e8e1f5"),
     ],
     how: "calmHow",
     extra: "corner",

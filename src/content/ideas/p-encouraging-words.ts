@@ -222,6 +222,9 @@ export const encouragingWordsIdeas: IdeaArea = {
       text: "Zwei Karten, die bei den Ruhe-Karten von „Zum Ausdrucken“ noch fehlen, weil es ihr Bild noch nicht gibt: das Fuchs- oder Bärenkind zählt mit den Fingern bis drei, und es schüttelt ein Glitzerglas und schaut zu, wie es sich setzt (J-06). Zwei kleine Bilder für die Warteschlange, dann zwei Karten mehr in `ruhe-karten`.",
       why: "Beides steht in der Recherche „gefuehle-selbst-regulieren“ unter den Wegen, die Kleinkinder mit einem Großen üben; mit Bild findet ein Kind sie auf der Karte wieder.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 7. Dezember 2026: die Ruhe-Karten von „Zum Ausdrucken“ (/zum-ausdrucken/ruhe-karten/) haben jetzt zehn Karten – dazu „Zähl mit den Fingern bis drei.“ (Fuchskind mit Mama Fuchs) und „Schüttel das Glitzerglas und schau, wie es sinkt.“ (Bärenkind mit Papa Bär), jede mit ihrer Zeile für Eltern, in allen sieben Sprachen und im Suchtext der Seite. Die zwei Bilder warten in der Bilder-Warteschlange (ausdrucken-calm-count, ausdrucken-calm-jar).",
     },
   ],
 };

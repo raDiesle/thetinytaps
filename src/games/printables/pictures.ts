@@ -196,6 +196,16 @@ const MOMENTS: Record<OwnPicture, { look: "grown-up" | "two"; moment: string }> 
     look: "two",
     moment: "The little bear now sits on the swing and swings happily; the fox child stands nearby and watches with a smile.",
   },
+  "calm-count": {
+    look: "grown-up",
+    moment:
+      "The fox child, still a little cross with a slightly frowning face, sits on a cushion and holds up one paw showing three fingers, counting; Mama Fox, in a blue dress, sits beside it and holds up three fingers too, counting along calmly.",
+  },
+  "calm-jar": {
+    look: "grown-up",
+    moment:
+      "The little bear sits on a soft rug in a cosy corner and holds a big clear jar of water in both paws; colourful glitter swirls inside the jar and slowly sinks to the bottom (all of it stays inside the closed jar), and he watches it, calming down. Papa Bear, in a checked shirt, sits beside him and watches the jar too.",
+  },
 };
 
 /** The pictures made; the prompts stay here, so a picture can be made again from them. */
