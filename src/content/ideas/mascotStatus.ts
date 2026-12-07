@@ -418,6 +418,11 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
     ],
   },
   {
+    href: "/mutmach-saetze/",
+    note: "Zehn kleine Gemini-Bilder, eins je Mutmach-Satz (P-01): die Fuchs- und die Bärenfamilie im Alltag, das Kind tut etwas und Mama, Papa oder Oma ist dabei – in der Bilderwarteschlange (mutmach-…), vier auf einem Bogen Lite.",
+    tasks: [{ label: "Fuchs- und Bärenfamilie, je ein Moment zu einem Satz", work: "picture", pictures: 10, effort: "S", idea: "P-01" }],
+  },
+  {
     href: "/tiere/",
     note: "Emoji; der Fuchs mit seinem Bau ist schon dabei.",
     tasks: [{ label: "Fuchs und Fuchsbau", work: "drawing", effort: "S", state: "done" }],

@@ -1,0 +1,49 @@
+# Mutmach-Sätze („Encouraging Words“)
+
+Route `/mutmach-saetze/`, a line in the book „Gefühle“ (after „Was ist passiert?“), idea P-01 (area P,
+`src/content/ideas/p-encouraging-words.ts`), built 7 December 2026 from the study `mutmach-saetze`
+(`src/content/research/mutmach-saetze.ts`): its ten ⭐ sentences. Written English first, in all seven app languages.
+The user chose an own page in the book over a new kind of print in the Belohnungstafel's wizard.
+
+**Still `unfinished: true`** in `games.ts`: its ten pictures wait in the picture queue (`mutmach-<id>`, ten small ones,
+four to a Lite sheet) and the title must be checked in the trade mark registers first (P-06, by the user, from another
+computer). Take the mark off only when both are done, then `bun run previews /gefuehle/`. Reached meanwhile from
+„🚧 In Arbeit“ on `/management/`.
+
+## How it plays
+
+It plays at once (`startMode="play"`, nothing to choose): the poster on the screen – a line on top („For Mila“ with a
+name set, else the poster's title `POSTER_TITLE`) and ten tiles, 5 × 2 sideways and 2 × 5 upright, each a picture in
+its sentence's soft wash with the sentence under it, set as every story's sentence (the book's serif, first letter big
+and red). A tap on a tile turns the page to it shown big (`turnPageWith`), and Tapsi's voice reads it once recorded; a
+tap on the big picture turns on to the next (wrapping round), the corner (`useInnerBack`) goes back to all ten. Keys:
+1–9 and 0 pick a sentence, ← and ↑ go back, every other key on. The sentence shown stands in the address
+(`?seite=cry`), and a link with it opens that sentence big. Nothing moves or sounds before a tap.
+
+Behind ⚙️ (held, `PlayOptions intro`) grown-ups set the child's name (kept only in localStorage,
+`tinytaps.encourage.v1`, never sent), the paper (A4 or A3) and print. What is printed is `PosterSheet` in
+`EncouragePlay.tsx`: one sheet upright, title or name on top, the ten sentences in two columns with the picture beside
+each, `littlestepstogrow.com` at the foot, sized in container units of the sheet so A3 is A4 made bigger. The
+`@page` size comes from a `<style>` the play mounts, since only a stylesheet can set it.
+
+## Files
+
+- `content.ts`: `SENTENCES` (id, text in seven languages, the tile's wash), `FOR_NAME` (with `{name}`), `POSTER_TITLE`.
+- `names.ts`: the book's title and blurb. `settings.ts`: name and paper.
+- `pictures.ts`: the picture queue's entries (prompts per sentence, refs to the bear and fox families), `MADE`.
+- `voice.ts`: `encourageVoice`, the recordings in `stimme/` by language (`bun run voice make --only mutmach`, only when
+  the user asks; listed in `recordedLines.ts` and `voiceLines.ts`).
+- `EncourageGame.tsx` (shell and ⚙️), `EncouragePlay.tsx` (tiles, big view, print sheet), `encourage.css` (prefix `mut-`).
+
+## Rules
+
+- The sentences say nothing about whether the child is a boy or a girl, and nothing about who says them (Hindi
+  „मुझे तुमसे प्यार है“, not „मैं … करता/करती हूँ“; Russian without past-tense forms). Keep it so when one changes, and
+  translate a changed sentence again in every language and in the search texts, which quote five of them.
+- Never a sentence praising a trait („You're clever“, „I am strong“) nor a title like „You are enough“ / „Du bist gut,
+  so wie du bist“ (a book's or a registered mark's name; study `mutmach-saetze`).
+- Printing goes through the shared `PrintRoot` (`src/components/PrintRoot.tsx`), never a rule of the game's own that
+  hides `body > …` while printing: such a rule in one game's CSS (loaded with the shelf's preloads) blanked another
+  game's print. `printRoot.test.ts` checks it.
+- Search texts in Russian, Chinese, Hindi and Arabic write the paper sizes in their own script (А4, Ａ４, ए4, أ4): the
+  test allows no Latin letters there.

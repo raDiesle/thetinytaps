@@ -4942,38 +4942,14 @@
   filter: grayscale(1) contrast(1.15);
 }
 
-/* Only while printing: the pages, and nothing else of the app. */
-.rw-print-root {
-  display: none;
-}
-
+/* Only while printing (`PrintRoot` hides the rest of the app): each page on a sheet of its own. */
 @media print {
-  body > :not(.rw-print-root) {
-    display: none !important;
-  }
-
-  html,
-  body {
-    margin: 0;
-    padding: 0;
-    background: #fff !important;
-  }
-
-  .rw-print-root {
-    display: block;
-  }
-
   .rw-print-root .rw-page {
     break-after: page;
   }
 
   .rw-print-root .rw-page:last-child {
     break-after: auto;
-  }
-
-  .rw-print-root * {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
 }
 

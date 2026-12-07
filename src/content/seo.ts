@@ -166,6 +166,13 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Dreißig kleine Szenen mit dem kleinen Bären: Er ist traurig, wütend, hat Angst, freut sich, ist stolz oder findet etwas eklig. Zwei Bilder zeigen, was kurz davor passiert sein könnte – sein Eis fällt herunter, der Waschbär nimmt ihm die Schaufel weg, Papa kitzelt ihn –, und das Kind tippt das Bild, das passt. Darunter lesen Erwachsene, was sie das Kind fragen können und warum der Bär sich so fühlt. So sieht das Kind, dass Gefühle einen Grund haben – ein Anfang, um mit Kleinkindern über das Warum zu sprechen.",
   },
   {
+    path: "/mutmach-saetze/",
+    title: "Mutmach-Sätze für Kinder – Poster zum Ausdrucken",
+    description:
+      "Zehn liebevolle Sätze, die Kinder stärken, jeder mit einem Bild der Fuchs- und Bärenfamilie – als Poster mit dem Namen des Kindes in A4 oder A3 zum Ausdrucken.",
+    text: "Zehn kurze Sätze, die ein Kind im Alltag immer wieder hören darf: „Ich hab dich lieb – so wie du bist.“, „Weinen ist okay. Ich bin bei dir.“, „Wütend sein ist okay. Hauen nicht.“, „Fehler sind okay. Wir lernen dabei.“ oder „Wir sind ein Team.“ Zu jedem Satz gehört ein kleines gemaltes Bild der Fuchs- und der Bärenfamilie, in dem genau das passiert – ein Kind traut sich mit Papas Hand ins Wasser, ein Turm fällt um und wird neu gebaut. Auf dem Bildschirm tippt das Kind ein Bild an, sieht es groß und hört den Satz. Für die Wand drucken Eltern das Ganze als Poster auf A4 oder A3, auf Wunsch mit dem Namen des Kindes oben; der Name bleibt im Browser und wird nirgendwohin geschickt.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:

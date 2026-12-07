@@ -1,4 +1,4 @@
-import { createPortal } from "react-dom";
+import { PrintRoot } from "@/components/PrintRoot";
 import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { type EnglishFirst, type Localized, useT } from "@/lib/language";
 import { NO_LINKED } from "./board";
@@ -363,7 +363,7 @@ export function PlanPrint({
       )}
       {a4 && <Preview orientation={orientation}>{pages}</Preview>}
       <PrintTips poster={medium === "poster"} cards={way === "cards"} arrow={printsArrow(plan) && !fields} />
-      {createPortal(<div className="rw-print-root">{pages}</div>, document.body)}
+      <PrintRoot className="rw-print-root">{pages}</PrintRoot>
     </section>
   );
 }

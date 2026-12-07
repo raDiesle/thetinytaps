@@ -1,0 +1,258 @@
+/* „Mutmach-Sätze“ (P-01): the poster on the screen, one sentence big, and the sheet printed. Prefix `mut-`. */
+
+.mut-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  /* A sheet of warm paper, so the dark sentences read well: on the bare table they sank into the wood. */
+  background: #fbf4e6;
+}
+
+/* ----- The poster on the screen: the name's line, then ten tiles (5 × 2 sideways, 2 × 5 upright) ----- */
+.mut-poster {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vmin;
+  padding: calc(var(--frame, 0px) + 1.5vmin) calc(var(--frame, 0px) + 2vmin);
+  padding-top: calc(var(--frame, 0px) + var(--corner-clear, 0px) * 0.4 + 1vmin);
+  box-sizing: border-box;
+}
+
+.mut-heading {
+  margin: 0;
+  text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1rem, 4.2vmin, 2rem);
+  font-weight: 700;
+  color: #5b3f52;
+  line-height: 1.1;
+}
+
+.mut-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1.6vmin;
+  container-type: size;
+}
+
+@media (orientation: portrait) {
+  .mut-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.mut-tile {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqmin;
+  padding: 1.2cqmin;
+  border: 0;
+  border-radius: 2.4cqmin;
+  box-shadow: 0 1px 3px rgb(61 48 69 / 18%);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.mut-tile-pic {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 1.6cqmin;
+}
+
+/* The sentence a grown-up reads aloud: the book's serif, its first letter big and red, as in every story. */
+.mut-tile-words,
+.mut-big-words,
+.mut-sheet-words {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: #3d3045;
+}
+
+.mut-tile-words::first-letter,
+.mut-big-words::first-letter,
+.mut-sheet-words::first-letter {
+  color: var(--tomato, #e8553f);
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mut-tile-words {
+  flex: none;
+  font-size: clamp(0.7rem, 3.4cqmin, 1.15rem);
+  text-align: center;
+}
+
+/* A picture still waiting (only on the dev server: the game is published once all are made). */
+.mut-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(45deg, rgb(255 255 255 / 55%) 0 10px, rgb(255 255 255 / 25%) 10px 20px);
+  color: #8a6a7a;
+  font-size: 0.7rem;
+  font-style: italic;
+}
+
+/* ----- One sentence big: its picture as big as the room allows, the sentence under it ----- */
+.mut-big {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5vmin;
+  padding: calc(var(--frame, 0px) + 2vmin);
+  padding-top: calc(var(--frame, 0px) + var(--corner-clear, 0px) * 0.5 + 1vmin);
+  box-sizing: border-box;
+}
+
+.mut-big-picture {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  container-type: size;
+}
+
+.mut-big-pic {
+  width: min(100cqw, 133.33cqh);
+  height: min(100cqh, 75cqw);
+  object-fit: cover;
+  border-radius: 1.4rem;
+  box-shadow: 0 2px 8px rgb(61 48 69 / 22%);
+}
+
+.mut-big-words {
+  flex: none;
+  max-width: 40em;
+  font-size: clamp(1.1rem, 4.6vmin, 2.2rem);
+  text-align: center;
+}
+
+/* ----- Behind ⚙️: the name, the paper, printing ----- */
+.mut-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.mut-name input {
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid #c9b8a6;
+  border-radius: 0.5rem;
+  background: #fffdf8;
+}
+
+.mut-print-button {
+  align-self: flex-start;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.55rem 1.4rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: #f6c945;
+  color: #3d3045;
+  box-shadow: 0 2px 0 #c99d1f;
+  cursor: pointer;
+}
+
+.mut-print-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6b5a63;
+}
+
+/* ----- The printed sheet (in `PrintRoot`, seen only while printing): A4 or A3 upright, sized by its own width ----- */
+.mut-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 11mm 12mm 7mm;
+  background: #fffdf8;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.mut-sheet-a4 {
+  width: 210mm;
+  height: 297mm;
+}
+
+.mut-sheet-a3 {
+  width: 297mm;
+  height: 420mm;
+  padding: 15.5mm 17mm 10mm;
+}
+
+.mut-sheet-title {
+  margin: 0 0 3cqw;
+  text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 6cqw;
+  font-weight: 700;
+  color: #5b3f52;
+  line-height: 1.1;
+}
+
+.mut-sheet-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 2.4cqw;
+}
+
+.mut-sheet-tile {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.4cqw;
+  border-radius: 2cqw;
+  break-inside: avoid;
+}
+
+.mut-sheet-pic {
+  flex: none;
+  width: 54%;
+  aspect-ratio: 4 / 3;
+  max-height: 100%;
+  object-fit: cover;
+  border-radius: 1.4cqw;
+}
+
+.mut-sheet-words {
+  flex: 1;
+  min-width: 0;
+  font-size: 2.7cqw;
+}
+
+.mut-sheet-foot {
+  margin: 2cqw 0 0;
+  text-align: center;
+  font-size: 1.5cqw;
+  color: #8a6a7a;
+}

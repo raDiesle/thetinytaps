@@ -4,7 +4,8 @@ A book of its own on the shelf (category `gefuehle` in `games.ts`, world „gefu
 `cover-gefuehle.webp`; user decision, November 2026) with three games (the third, „Was ist passiert?“ (J-03), lives in `src/games/cause/` with its own CLAUDE.md, published 10 November 2026; 9 November 2026: „Wie geht's dir?“ holds „Was brauche ich?“ as its second card); the names of the translated
 ones are in `names.ts`, „Was brauche ich?“ in its own file (`needs.ts`), so each language row reads its own.
 In its table of contents „Alltagssituationen“ stands first, then „Wie geht's dir?“ and „Was ist passiert?“ (user wish, November 2026; the order of
-`games` in `games.ts`). „Was brauche ich?“ is no game of its own in the book any more (9 November 2026, below). Ideas for more games in the book are area J on `/management/` (`src/content/ideas/j-feelings-games.ts`), new scenes
+`games` in `games.ts`). A fourth line, „Mutmach-Sätze“ (P-01, `/mutmach-saetze/`), the poster of encouraging words, lives in
+`src/games/encourage/` with its own CLAUDE.md; it is `unfinished` until its ten pictures are made and its title checked (P-06). „Was brauche ich?“ is no game of its own in the book any more (9 November 2026, below). Ideas for more games in the book are area J on `/management/` (`src/content/ideas/j-feelings-games.ts`), new scenes
 area C, read-aloud stories about everyday problems area U and things to print and songs area P. An idea round for this book
 covers every feelings topic that helps children – naming feelings, calming down, empathy and comforting, fighting and
 making up, sharing and waiting, goodbyes, feelings in the body, friendship – never one topic alone (user feedback,

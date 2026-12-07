@@ -59,6 +59,7 @@ import { SOCK_TEXTS } from "@/games/socks/content";
 import { DAYTIME } from "@/games/teeth/daytime";
 import { STEPS as TEETH_STEPS } from "@/games/teeth/steps";
 import { KITA_STORY } from "@/games/kitastory/kitaStory";
+import { SENTENCES as ENCOURAGING_SENTENCES } from "@/games/encourage/content";
 import { HAIR_STORY } from "@/games/hairstory/hairStory";
 import { NIGHT_MILK } from "@/games/nightmilk/nightMilk";
 import { GOODBYE_MILK } from "@/games/milkgoodbye/goodbyeMilk";
@@ -658,6 +659,16 @@ export function voiceLines(language: TargetLanguageId = "de"): VoiceGame[] {
     { href: "/flaeschchen/", groups: chapterBook(BOTTLE_STORY, language, BOTTLE_TEXTS, "en") },
     { href: "/grosses-bett/", groups: chapterBook(BED_STORY, language, BED_TEXTS, "en") },
     { href: "/grosses-bett/eigenes-bett/", groups: chapterBook(OWN_BED_STORY, language, OWN_BED_TEXTS, "en") },
+    {
+      href: "/mutmach-saetze/",
+      groups: [
+        {
+          label: "Ein Mutmach-Satz groß gezeigt",
+          lines: ENCOURAGING_SENTENCES.map((sentence) => pick(sentence.text, language)),
+          note: "Tapsis Stimme liest den Satz, sobald er groß gezeigt wird (P-01); warm und ruhig, wie ein Elternteil ihn sagt.",
+        },
+      ],
+    },
     {
       href: "",
       groups: [

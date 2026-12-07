@@ -72,6 +72,12 @@ export const SEO_EN: SeoTranslation = {
       description: "The little bear cries, laughs or gets a fright, and the child taps what happened: the balloon flies away, Grandma comes. No ads.",
       text: "Thirty small scenes with the little bear: he is sad, angry, scared, happy, proud or finds something yucky. Two pictures show what might have happened just before – his ice cream falls down, the raccoon takes his spade, Papa tickles him – and the child taps the one that fits. Below them, grown-ups read what to ask the child and why the bear feels this way. So the child sees that feelings have a reason – a start for talking with toddlers about why.",
     },
+    "/mutmach-saetze/": {
+      title: "Encouraging Words for Kids – a Printable Poster",
+      description:
+        "Ten kind sentences that help children grow, each with a picture of the fox and bear families – a poster with your child's name to print in A4 or A3.",
+      text: "Ten short sentences a child may hear again and again: “I love you just as you are.”, “It's okay to cry. I'm here with you.”, “Being angry is okay. Hitting is not.”, “Mistakes are okay. We learn from them.” or “We're a team.” Each comes with a small painted picture of the fox or the bear family where just that happens – a child dares to step into the water holding Papa's hand, a tower falls and is built again. On the screen the child taps a picture, sees it big and hears the sentence. For the wall, parents print it all as a poster in A4 or A3, with the child's name on top if they like; the name stays in the browser and is sent nowhere.",
+    },
     "/kettenreaktion/": {
       title: "Chain Reaction Machines and Marble Runs for Kids",
       description: "One tap, and for a minute one thing sets off the next: marble runs and chain reactions to marvel at, with a pause at any time. No ads.",

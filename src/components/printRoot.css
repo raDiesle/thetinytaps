@@ -1,0 +1,26 @@
+/* Only while printing: the pages in `PrintRoot`, and nothing else of the app. */
+.print-root {
+  display: none;
+}
+
+@media print {
+  body > :not(.print-root) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff !important;
+  }
+
+  .print-root {
+    display: block;
+  }
+
+  .print-root * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
