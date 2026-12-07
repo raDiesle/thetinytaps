@@ -4,7 +4,7 @@
 // marble run, while the video is only the Tidy-Up Song; user feedback, 3 December 2026), then the game's address and
 // what the whole site promises, in the video's language.
 
-import type { SeoLanguage } from "@/content/seo";
+import { type SeoLanguage, SITE_NAME } from "@/content/seo";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import type { EnglishFirst } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
@@ -36,7 +36,59 @@ export interface YouTubeVideo {
    * then its description is the game's short line only, never the game's whole text.
    */
   about?: EnglishFirst;
+  /**
+   * Tags for YouTube Studio in every app language, the words parents type into YouTube's search, the site's name last
+   * (at most `TAGS_LIMIT` letters as YouTube counts them, `tagsLength`). A video gets them with its `about`.
+   */
+  tags?: { en: readonly string[] } & Partial<Record<TargetLanguageId, readonly string[]>>;
+  /** The playlist on the channel the video goes into, by its name there. */
+  playlist?: string;
 }
+
+/**
+ * Tags of a Tidy-Up Song video of `minutes`, in every app language: the five and the ten minutes' differ only in their
+ * length.
+ */
+const tidyTags = (minutes: number) => ({
+  en: [
+    "clean up song",
+    "tidy up song",
+    "clean up song for kids",
+    `${minutes} minute clean up timer`,
+    "tidy up timer",
+    "cleanup song for toddlers",
+    "clean up music",
+    "nursery song",
+    "preschool song",
+    SITE_NAME,
+  ],
+  de: [
+    "Aufräumlied",
+    "Aufräumen Lied",
+    "Aufräumlied Kinder",
+    "Aufräumen mit Musik",
+    `${minutes} Minuten Aufräumen`,
+    "Aufräum Timer",
+    "Kinderlied Aufräumen",
+    "Kleinkinder",
+    "Kita Lied",
+    SITE_NAME,
+  ],
+  zh: ["收拾玩具歌", "儿童收拾歌", "收拾玩具", `${minutes}分钟计时`, "儿歌", "幼儿歌曲", "整理玩具", "宝宝儿歌", SITE_NAME],
+  hi: ["सफ़ाई गीत", "बच्चों के गाने", "खिलौने समेटना", `${minutes} मिनट टाइमर`, "सफ़ाई का गाना", "बच्चों का गीत", "clean up song hindi", SITE_NAME],
+  es: [
+    "canción para recoger",
+    "a recoger canción",
+    "canción recoger juguetes",
+    "recoger juguetes niños",
+    `temporizador ${minutes} minutos`,
+    "canciones infantiles",
+    "canción de limpieza",
+    SITE_NAME,
+  ],
+  ar: ["أغنية الترتيب", "ترتيب الألعاب", "أغاني أطفال", "أغنية ترتيب الألعاب للأطفال", `مؤقت ${minutes} دقائق`, "أناشيد أطفال", SITE_NAME],
+  ru: ["песенка для уборки", "уборка игрушек", "песня уборка", "детские песни", `уборка ${minutes} минут`, "таймер уборки", "песенки для малышей", SITE_NAME],
+});
 
 /** The videos there are or will be (ideas Y-06 to Y-11, the potty's sitting-only song Y-23 and its story when nothing came Y-24), by name. */
 export const YOUTUBE_VIDEOS = {
@@ -62,6 +114,44 @@ export const YOUTUBE_VIDEOS = {
       ar: "أغنية لتنظيف الأسنان للأطفال الصغار، بطول تنظيف جيد للأسنان. في البداية قصة قصيرة: تفاحة ومصاصة تتركان السكر على الأسنان، ومنه تنمو وحوش سكر صغيرة. ثم تخرج فرشاة الأسنان من كوبها وعليها قليل من المعجون بحجم حبة البازلاء، ونزأر ثلاث مرات مثل الأسد والفم مفتوح جيدًا. تغني الأغنية سبع خطوات – أسطح المضغ، ومن الخارج، ومن الداخل – وفي كل خطوة تزيل الفرشاة الوحوش سنًّا بعد سن. وفي النهاية: نبصق، ونشطف الفرشاة، ونعيدها إلى كوبها. شغّلوها ونظّفوا أسنانكم معًا. الأغنية موجودة أيضًا في لعبة تنظيف الأسنان على موقعنا.",
       ru: "Песенка для чистки зубов для малышей – ровно на одну хорошую чистку. Сначала короткая история: яблоко и леденец оставляют на зубах сахар, и из него вырастают маленькие сахарные монстрики. Потом щётка выходит из стаканчика с капелькой пасты размером с горошину, и мы три раза рычим как лев, широко открыв рот. Песня поёт семь шагов – жевательные поверхности, снаружи, внутри, – и в каждом щётка сметает монстриков, зубик за зубиком. В конце: сплюнуть, сполоснуть щётку и поставить её обратно в стаканчик. Включите её и чистите зубы вместе. Эта песня есть и в игре про чистку зубов на нашем сайте.",
     },
+    tags: {
+      en: [
+        "brush your teeth song",
+        "tooth brushing song for kids",
+        "brushing teeth song",
+        "toothbrush song",
+        "brush teeth for toddlers",
+        "kids songs",
+        "nursery song",
+        "Tapsi",
+        SITE_NAME,
+      ],
+      de: [
+        "Zähne putzen Lied",
+        "Zahnputzlied",
+        "Zähneputzlied für Kinder",
+        "Zähneputzen Kinder",
+        "Zähne putzen Kleinkind",
+        "Kinderlied Zähne putzen",
+        "Mitputzen",
+        "Tapsi",
+        SITE_NAME,
+      ],
+      zh: ["刷牙歌", "儿童刷牙歌", "刷牙儿歌", "宝宝刷牙", "幼儿刷牙", "儿歌", "塔普西", SITE_NAME],
+      hi: ["दाँत साफ़ करने का गीत", "ब्रश करने का गाना", "बच्चों का ब्रश गीत", "दाँत साफ़ करना", "बच्चों के गाने", "टैप्सी", "brush teeth song hindi", SITE_NAME],
+      es: [
+        "canción para lavarse los dientes",
+        "cepillarse los dientes",
+        "canción cepillo de dientes",
+        "lavarse los dientes niños",
+        "canciones infantiles",
+        "Tapsi",
+        SITE_NAME,
+      ],
+      ar: ["أغنية تنظيف الأسنان", "تنظيف الأسنان للأطفال", "فرشاة الأسنان", "أغاني أطفال", "أناشيد أطفال", "تابسي", SITE_NAME],
+      ru: ["песенка про чистку зубов", "чистим зубы", "чистка зубов для детей", "детские песни", "песенки для малышей", "Тапси", SITE_NAME],
+    },
+    playlist: "Zahnputzlied",
   },
   toepfchen: {
     path: "/toepfchen/",
@@ -115,6 +205,8 @@ export const YOUTUBE_VIDEOS = {
       ar: "أغنية ترتيب مدتها خمس دقائق للأطفال الصغار. بينما تعدّ الأغنية الدقائق تنازليًا، تقفز الألعاب في غرفة أطفال مرسومة واحدةً تلو الأخرى إلى أماكنها: إلى صندوق الألعاب وسلة الكرات وسرير الدمية والمرآب ورف الكتب. شغّلوها ورتّبوا معًا – وعندما تغني الأغنية «انتهينا!» تكون غرفتكم مرتبة أيضًا، بلا ساعة تُقرأ وبلا عجلة. الأغنية موجودة أيضًا في المؤقت على موقعنا.",
       ru: "Песенка для уборки на пять минут для малышей. Пока песня отсчитывает минуты, игрушки в нарисованной детской одна за другой прыгают на свои места: в ящик для игрушек, в корзину для мячей, в кукольную кроватку, в гараж и на книжную полку. Включите её и убирайте вместе: когда песня поёт «готово!», ваша комната тоже убрана – без часов и без спешки. Эта песня есть и в таймере на нашем сайте.",
     },
+    tags: tidyTags(5),
+    playlist: "Aufräumlied",
   },
   "aufraeumlied-10": {
     path: "/timer/",
@@ -138,6 +230,8 @@ export const YOUTUBE_VIDEOS = {
       ar: "أغنية ترتيب هادئة مدتها عشر دقائق للأطفال الصغار. في غرفة أطفال مرسومة، ترفع رافعة ألعاب حمراء وصفراء الألعابَ عن السجادة واحدةً تلو الأخرى – كرة ودبًّا صغيرًا وسيارة صغيرة وكتابًا – وتحمل كل واحدة إلى صندوق الألعاب وتُسقطها فيه. بينما تعدّ الأغنية الدقائق تنازليًا، تفرغ السجادة ويمتلئ الصندوق، وفي منتصفها نأخذ نفسًا عميقًا. شغّلوها ورتّبوا معًا – وعندما تغني الأغنية «نجحنا!» تسقط آخر لعبة في الصندوق وتكون غرفتكم مرتبة أيضًا، بلا ساعة تُقرأ وبلا عجلة. الأغنية موجودة أيضًا في المؤقت على موقعنا.",
       ru: "Спокойная песенка для уборки на десять минут для малышей. В нарисованной детской красно-жёлтый игрушечный кран поднимает с ковра игрушки одну за другой – мячик, мишку, машинку, книжку, – несёт каждую к ящику для игрушек и опускает её туда. Пока песня отсчитывает минуты, ковёр пустеет, а ящик наполняется, а на середине песня делает глубокий вдох. Включите её и убирайте вместе: когда песня поёт «получилось!», последняя игрушка падает в ящик, и ваша комната тоже убрана – без часов и без спешки. Эта песня есть и в таймере на нашем сайте.",
     },
+    tags: tidyTags(10),
+    playlist: "Aufräumlied",
   },
   schnullerfee: {
     path: "/schnullerfee/",
@@ -186,4 +280,77 @@ export function youtubeText(id: YouTubeVideoId, language: TargetLanguageId): You
   const about = video.about?.[spoken] ?? words?.description;
   const description = [about, `▶ ${addressFor(video.path, spoken)}`, words?.promise].filter(Boolean).join("\n\n");
   return { title, description, language: spoken };
+}
+
+/** YouTube takes at most 500 letters of tags, counting the commas between them and quotes round a tag of several words. */
+export const TAGS_LIMIT = 500;
+
+/** The tags as they are pasted into YouTube Studio's field, which splits them at the commas. */
+export const tagLine = (tags: readonly string[]) => tags.join(", ");
+
+/** The tags' length as YouTube counts it against `TAGS_LIMIT`: with a comma between them and quotes round a tag of several words. */
+export const tagsLength = (tags: readonly string[]) => tags.map((tag) => (tag.includes(" ") ? `"${tag}"` : tag)).join(",").length;
+
+/** Tags of a video in `language`, else the English ones; none where the video has none yet. */
+export function youtubeTags(id: YouTubeVideoId, language: TargetLanguageId): readonly string[] {
+  const video: YouTubeVideo = YOUTUBE_VIDEOS[id];
+  return video.tags?.[language] ?? video.tags?.en ?? [];
+}
+
+/** The languages as YouTube Studio names them in its German menus (video language, subtitles). */
+export const STUDIO_LANGUAGE: Record<TargetLanguageId, string> = {
+  de: "Deutsch",
+  en: "Englisch",
+  zh: "Chinesisch (vereinfacht)",
+  hi: "Hindi",
+  es: "Spanisch",
+  ar: "Arabisch",
+  ru: "Russisch",
+  it: "Italienisch",
+};
+
+/** Stands in the sheet for the files' common name, which only `tools/video.ts` knows (with its variants); it puts it in. */
+export const FILE_NAME = "{datei}";
+
+/**
+ * The whole sheet for YouTube Studio of a video in `language`, the `.youtube.txt` beside its MP4 (user request,
+ * 7 December 2026: everything needed for the upload in the language's one file, to copy from): the title, the
+ * description with its chapters, the tags, then every other field of Studio with what to choose there – the files by
+ * their name, audience, altered content, subtitles, category, video language, licence, comments, visibility.
+ */
+export function youtubeSheet(id: YouTubeVideoId, language: TargetLanguageId, chapters: { heading: string; marks: string }): string {
+  const video: YouTubeVideo = YOUTUBE_VIDEOS[id];
+  const { title, description } = youtubeText(id, language);
+  const tags = youtubeTags(id, language);
+  const named = STUDIO_LANGUAGE[language];
+  const field = (name: string, value: string) => `${name}: ${value}`;
+  return [
+    `=== TITEL (${title.length} von höchstens ${TITLE_LIMIT} Zeichen) ===`,
+    title,
+    "",
+    "=== BESCHREIBUNG (mit Kapiteln) ===",
+    `${description}\n\n${chapters.heading}:\n${chapters.marks}`,
+    "",
+    `=== TAGS (${tagsLength(tags)} von höchstens ${TAGS_LIMIT} Zeichen, wie YouTube sie zählt) ===`,
+    tagLine(tags) || "–",
+    "",
+    "=== IN YOUTUBE STUDIO ===",
+    field("Video", `${FILE_NAME}.mp4`),
+    field("Vorschaubild", `${FILE_NAME}-vorschaubild.jpg (mit --vorschaubild gemacht)`),
+    field("Playlist", video.playlist ?? "–"),
+    field("Zielgruppe", video.forKids ? "Ja, es ist speziell für Kinder" : "Nein, es ist nicht speziell für Kinder"),
+    field("Altersbeschränkung", "Nein"),
+    field("Bezahlte Werbung", "Nein"),
+    field("Veränderte oder synthetische Inhalte", video.song ? "Ja – das Lied ist mit Suno (KI) gemacht" : "Nein"),
+    field("Automatische Kapitel", "Aus (die Kapitel stehen in der Beschreibung)"),
+    field("Videosprache", named),
+    field("Untertitel", `${FILE_NAME}.srt hochladen – Sprache ${named}, „Mit Zeitangaben“`),
+    field("Abspannbildschirm und Infokarten", video.forKids ? "Keine (bei Videos für Kinder nicht möglich)" : "Abspann-Link und Infokarte auf die Seite"),
+    field("Kategorie", "Bildung"),
+    field("Lizenz", "Standard-YouTube-Lizenz"),
+    field("Einbetten zulassen", "Ja"),
+    field("Kommentare", video.forKids ? "Bei „speziell für Kinder“ automatisch aus" : "An"),
+    field("Sichtbarkeit", "Öffentlich (oder geplant)"),
+    "",
+  ].join("\n");
 }

@@ -202,14 +202,18 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   (`about`, a few sentences for parents in every app language), then the game's address and the site's promise – never
   the game's whole text for search engines (user feedback, 3 December 2026: the Tidy-Up Song's description told of
   every Timer picture, kart race and marble run; `youtubeTexts.test.ts`). A new video adds its line to `YOUTUBE_VIDEOS`,
-  with `forKids`, `song` (a Suno song is to be marked as AI-made on YouTube; research „youtube-rechte“) and its `about`
-  before its text is handed over.
-- **A finished video is handed over in the chat with every field of YouTube Studio filled in** (user request, 3 December
-  2026), ready to copy, never only as files to look into: title and description (with the chapters) as code blocks, then
-  thumbnail, playlist, audience („made for kids“) and age restriction, altered or synthetic content, subtitles (file and
-  language), end screen and cards (none on a video made for kids), category, video language, tags, licence, comments
-  and visibility. Claude can't fill them in itself: YouTube Studio is blocked for its Chrome by the company's policy,
-  and its upload takes no file over 10 MB.
+  with `forKids`, `song` (a Suno song is to be marked as AI-made on YouTube; research „youtube-rechte“), its `about`,
+  `tags` and `playlist` before its text is handed over.
+- **Everything YouTube Studio asks for stands in each language's `.youtube.txt`** (user request, 7 December 2026: the
+  tags and fields were given only in the chat and in a summary file of their own, to be searched for; `youtubeSheet`):
+  the title, the description with its chapters, the tags (`tags` in `YOUTUBE_VIDEOS`, every app language, at most
+  `TAGS_LIMIT` letters), then every other field with what to choose – the video, thumbnail and subtitle files by name
+  (`FILE_NAME`, filled in by `tools/video.ts` with its variants), playlist (`playlist`), audience („made for kids“), age
+  restriction, paid promotion, altered or synthetic content, automatic chapters, video language, subtitles' language,
+  end screen and cards, category, licence, embedding, comments and visibility (`youtubeTexts.test.ts`). A new field or
+  answer goes there, never into a separate file beside the videos. A finished video is handed over in the chat by
+  naming those files and what was checked, its title and description also as code blocks to copy. Claude can't fill
+  Studio in itself: it is blocked for its Chrome by the company's policy, and its upload takes no file over 10 MB.
 - `kanal/`: the channel's „Kanalanpassung“ (user request, 2 December 2026): profile picture, banner and watermark drawn in
   HTML from the app's own pictures and rendered by headless Chrome, and name, handle, description in every app language,
   links and keywords in `channelTexts.ts`, checked against YouTube's limits – its README says where each goes.

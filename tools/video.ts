@@ -105,7 +105,9 @@ try {
   const files = await evaluate<Record<string, string> | null>(cdp, "window.__video.files ? window.__video.files() : null");
   for (const [ending, text] of Object.entries(files ?? {})) {
     const file = join(outDir, `${fileName}.${ending}`);
-    writeFileSync(file, text);
+    // The YouTube sheet names the files beside it, whose name only this tool knows: it stands there as `FILE_NAME` of
+    // src/video/youtubeTexts.ts (not imported: that module needs the app's bundler plugin; youtubeTexts.test.ts keeps both alike).
+    writeFileSync(file, text.replaceAll("{datei}", fileName));
     console.log(file);
   }
 

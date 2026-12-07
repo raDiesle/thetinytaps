@@ -8,7 +8,7 @@ import { chapterList, chapterText, srt } from "../captions";
 import { isRender, LivePlay, RenderPlay, usePicturesDecoded } from "../frames";
 import "../intro/intro.css";
 import "../outro/outro.css";
-import { youtubeText } from "../youtubeTexts";
+import { youtubeSheet } from "../youtubeTexts";
 import { sungLines } from "./lyrics";
 import { loadTeethVideoSound, type PlacedLine, scheduleTeethVideoSound, type TeethVideoSound } from "./sound";
 import { TEETH_SONG_VIDEO_PICTURES, TeethSongScene, TeethSongThumbnail } from "./TeethSongScene";
@@ -24,12 +24,11 @@ const chapterMarks = (video: TeethVideo) => chapterList(chapters(video), video.v
  * song's lines – and the text for YouTube Studio with its chapters.
  */
 export function teethSongFiles(video: TeethVideo, voice: readonly PlacedLine[]): Record<string, string> {
-  const text = youtubeText("zaehne", video.language);
   // The voice's lines too, not only the song's (user feedback, 4 December 2026: the story, the sink and the lion had none).
   const said = voice.map((line) => ({ at: routineToVideo(line.from), seconds: (line.to - line.from) / 1000, text: line.text }));
   return {
     srt: srt([...said, ...sungLines(video.language, routineToVideo(video.routine.introMs) - video.songStart)], video.videoSeconds),
-    "youtube.txt": `${text.title}\n\n${text.description}\n\n${chaptersHeading(video.language)}:\n${chapterText(chapterMarks(video))}\n`,
+    "youtube.txt": youtubeSheet("zaehne", video.language, { heading: chaptersHeading(video.language), marks: chapterText(chapterMarks(video)) }),
   };
 }
 

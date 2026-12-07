@@ -7,7 +7,7 @@ import { chapterList, chapterText, srt } from "../captions";
 import { isRender, LivePlay, RenderPlay, usePicturesDecoded } from "../frames";
 import "../intro/intro.css";
 import "../outro/outro.css";
-import { youtubeText, type YouTubeVideoId } from "../youtubeTexts";
+import { type YouTubeVideoId, youtubeSheet } from "../youtubeTexts";
 import { sungLines } from "./lyrics";
 import { loadSong, plops, scheduleTidySongSound } from "./sound";
 import { TIDY_SONG_VIDEO_PICTURES, TidySongScene, TidySongThumbnail } from "./TidySongScene";
@@ -25,10 +25,9 @@ export const youtubeId = (video: TidyVideo): YouTubeVideoId => (video.minutes ==
  * ending: subtitles in the song's language and the text for YouTube Studio with its chapters.
  */
 export function tidySongFiles(video: TidyVideo): Record<string, string> {
-  const text = youtubeText(youtubeId(video), video.language);
   return {
     srt: srt(sungLines(video.language, ROOM_START, video.minutes), video.videoSeconds),
-    "youtube.txt": `${text.title}\n\n${text.description}\n\n${chaptersHeading(video.language)}:\n${chapterText(chapterMarks(video))}\n`,
+    "youtube.txt": youtubeSheet(youtubeId(video), video.language, { heading: chaptersHeading(video.language), marks: chapterText(chapterMarks(video)) }),
   };
 }
 

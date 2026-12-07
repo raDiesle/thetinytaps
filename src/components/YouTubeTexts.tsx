@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAppLanguage } from "@/lib/language";
-import { TITLE_LIMIT, YOUTUBE_VIDEOS, type YouTubeVideoId, youtubeText } from "@/video/youtubeTexts";
+import { TITLE_LIMIT, tagLine, YOUTUBE_VIDEOS, type YouTubeVideoId, youtubeTags, youtubeText } from "@/video/youtubeTexts";
 
 /** A button that copies a text and says so for a moment. */
 export function CopyButton({ text }: { text: string }) {
@@ -28,6 +28,7 @@ export function YouTubeTexts({ video }: { video: YouTubeVideoId }) {
   const language = useAppLanguage().id;
   const { title, description, language: written } = youtubeText(video, language);
   const { forKids, song } = YOUTUBE_VIDEOS[video];
+  const tags = tagLine(youtubeTags(video, language));
   return (
     <details className="video-rec-youtube">
       <summary>📝 Text für YouTube</summary>
@@ -50,6 +51,14 @@ export function YouTubeTexts({ video }: { video: YouTubeVideoId }) {
         Beschreibung <CopyButton text={description} />
       </h2>
       <pre>{description}</pre>
+      {tags && (
+        <>
+          <h2>
+            Tags <CopyButton text={tags} />
+          </h2>
+          <p>{tags}</p>
+        </>
+      )}
     </details>
   );
 }

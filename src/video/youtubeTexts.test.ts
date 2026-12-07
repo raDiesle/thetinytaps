@@ -1,8 +1,21 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { languagePrefix, SEO_LANGUAGES, seoFor } from "@/content/seo";
 import { APP_LANGUAGES } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
-import { TITLE_LIMIT, YOUTUBE_VIDEOS, type YouTubeVideoId, youtubeText } from "./youtubeTexts";
+import {
+  FILE_NAME,
+  TAGS_LIMIT,
+  TITLE_LIMIT,
+  tagLine,
+  tagsLength,
+  YOUTUBE_VIDEOS,
+  type YouTubeVideoId,
+  youtubeSheet,
+  youtubeTags,
+  youtubeText,
+} from "./youtubeTexts";
 
 const IDS = Object.keys(YOUTUBE_VIDEOS) as YouTubeVideoId[];
 
@@ -51,5 +64,48 @@ describe("the texts for YouTube (Y-18)", () => {
     // of their videos has its title in its language.
     for (const id of ["aufraeumlied", "aufraeumlied-10", "zaehne"] as const)
       for (const language of APP_LANGUAGES) expect(youtubeText(id, language).title).toBe((YOUTUBE_VIDEOS[id].title as Record<string, string>)[language]);
+  });
+
+  // Everything for the upload stands in the language's one file, to copy from (user request, 7 December 2026): tags and
+  // Studio's fields were handed over in the chat and a summary file of their own, which the user had to look for.
+  test.each(IDS)("%s: a video with its own words has its tags in every app language, within YouTube's limit", (id) => {
+    if (!(YOUTUBE_VIDEOS[id] as { about?: unknown }).about) return;
+    for (const language of APP_LANGUAGES) {
+      const tags = (YOUTUBE_VIDEOS[id] as { tags?: Record<string, readonly string[]> }).tags?.[language];
+      expect(tags?.length, `${id} ${language}`).toBeGreaterThan(4);
+      expect(tagsLength(tags ?? []), `${id} ${language}`).toBeLessThanOrEqual(TAGS_LIMIT);
+    }
+  });
+
+  test.each(["aufraeumlied", "aufraeumlied-10", "zaehne"] as const)("%s: its .youtube.txt holds every field of YouTube Studio", (id) => {
+    for (const language of APP_LANGUAGES) {
+      const sheet = youtubeSheet(id, language, { heading: "Kapitel", marks: "0:00 Los" });
+      const { title, description } = youtubeText(id, language);
+      expect(sheet).toContain(`${title}\n`);
+      expect(sheet).toContain(`${description}\n\nKapitel:\n0:00 Los`);
+      expect(sheet).toContain(tagLine(youtubeTags(id, language)));
+      for (const field of [
+        "Video",
+        "Vorschaubild",
+        "Playlist",
+        "Zielgruppe",
+        "Altersbeschränkung",
+        "Veränderte oder synthetische Inhalte",
+        "Videosprache",
+        "Untertitel",
+        "Abspannbildschirm und Infokarten",
+        "Kategorie",
+        "Lizenz",
+        "Kommentare",
+        "Sichtbarkeit",
+      ])
+        expect(sheet, `${id} ${language} ${field}`).toContain(`\n${field}: `);
+      expect(sheet).toContain(`${FILE_NAME}.srt`);
+    }
+  });
+
+  test("the tool puts the files' name where the sheet holds its place", () => {
+    const tool = readFileSync(join(import.meta.dir, "..", "..", "tools", "video.ts"), "utf8");
+    expect(tool).toContain(`replaceAll("${FILE_NAME}", fileName)`);
   });
 });
