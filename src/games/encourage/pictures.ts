@@ -41,7 +41,7 @@ const MOMENTS: Record<SentenceId, string> = {
 const ORDER: SentenceId[] = ["love", "glad", "cry", "angry", "try", "mistakes", "courage", "body", "help", "team"];
 
 /** The pictures made; the prompts stay here, so a picture can be made again from them. */
-const MADE = new Set<SentenceId>();
+const MADE = new Set<SentenceId>(["love", "glad", "cry", "angry", "try", "mistakes", "courage", "body", "help", "team"]);
 
 /** The ten pictures while they are not made. */
 export const ENCOURAGE_PICTURE_QUEUE: QueuedPicture[] = ORDER.filter((id) => !MADE.has(id)).map((id) => ({

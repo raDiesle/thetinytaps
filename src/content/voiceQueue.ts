@@ -51,15 +51,4 @@ export interface VoiceJob {
 }
 
 /** Approved and not made yet, in the order `bun run paid` records them. */
-export const VOICE_QUEUE: VoiceJob[] = [
-  {
-    id: "schatzinsel-paddeln",
-    why: "Die Schatzinsel: Paddeln mit den Händen statt Doppelpaddel (neue Anleitung) und das Wegrudern nach der Schatztruhe in der langen Version",
-    date: "2026-12-05",
-    only: ["treasureIsland"],
-    lang: ["de", "en", "zh", "hi", "es", "ar", "ru"],
-    account: "first",
-    after:
-      'Set the Schatzinsel part in src/content/ideas/languageStatus.ts back to "done" in each language recorded (voice.test.ts says which still miss lines); Italian waits until it joins APP_LANGUAGES.',
-  },
-];
+export const VOICE_QUEUE: VoiceJob[] = [];

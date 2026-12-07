@@ -52,7 +52,10 @@ stories here too, never books of their own on the shelf.
   the story (`pictures.ts`), a made one onto `MADE`. A story whose pictures are missing stays out of the built game
   (`withPictures`); the dev server shows it with placeholders. Once a story's pictures are there, `bun run previews
   alltagsgeschichten --url <dev server>` cuts its card's picture (from its `cover` page) and the game's line in the
-  book's table of contents, which keeps its emoji until then (the built site shows no story without pictures).
+  book's table of contents, which keeps its emoji until then (the built site shows no story without pictures). The
+  tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
+  `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
+  December 2026 and their cards and the book's line cut; the user has yet to see them before `unfinished` comes off.
 - A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
   page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
   blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.

@@ -90,6 +90,14 @@ describe("queue plan", () => {
     expect(job.panels).toHaveLength(4);
   });
 
+  test("three panels of one scene fill a 2×2 sheet, the spare cell a variant of the first", () => {
+    const panels = ["m", "n", "e"].map((id) => ({ file: `src/games/x/bilder/${id}.webp`, prompt: `A ${id}` }));
+    const job = jobOf(planQueue([picture("m", { panels })]).now[0]);
+    expect(job.grid).toBe("2x2");
+    expect(job.out).toEqual([...panels.map((p) => p.file), ".image-raw/variants/m-2.webp"]);
+    expect(job.panels).toEqual(["A m", "A n", "A e", "Another version of this picture: A m"]);
+  });
+
   test("forced alone, a picture gets the whole request", () => {
     const job = jobOf(planQueue([picture("a")], "all").now[0]);
     expect(job.grid).toBeUndefined();

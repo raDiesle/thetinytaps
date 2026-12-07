@@ -253,15 +253,20 @@ export function jobOf(sheet: Sheet): ImageJob {
     ),
   );
   if (!sheet.grid) return { ...shared, out: [first.file], prompt: `${styleOf(first)} ${first.prompt}` };
-  if (first.panels)
+  if (first.panels) {
+    // Three panels lie on a 2×2 sheet (a 3×1 row of squares is an aspect Gemini can't make): the cell left over draws
+    // another version of the first panel into `.image-raw/variants/`, so the sheet still has one file per cell.
+    const spare = Array.from({ length: panelsOf(sheet.grid) - first.panels.length }, (_, i) => first.panels?.[i % first.panels.length]);
+    const spareFile = (file: string, n: number) => variantFile({ ...first, file }, n);
     return {
       ...shared,
       grid: sheet.grid,
       ...(first.transparent && { frames: true }),
-      out: first.panels.map((p) => p.file),
+      out: [...first.panels.map((p) => p.file), ...spare.flatMap((p, i) => (p ? [spareFile(p.file, i)] : []))],
       prompt: `${styleOf(first)} ${first.prompt}`,
-      panels: first.panels.map((p) => p.prompt),
+      panels: [...first.panels.map((p) => p.prompt), ...spare.flatMap((p) => (p ? [`Another version of this picture: ${p.prompt}`] : []))],
     };
+  }
   const spare = Array.from({ length: sheet.variants }, (_, i) => sheet.pictures[i % sheet.pictures.length]);
   return {
     ...shared,

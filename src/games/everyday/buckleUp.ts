@@ -25,7 +25,7 @@ export const BUCKLE_UP: EverydayStory = {
           place: "zuhause",
           cast: ["bruno", "papa"],
           picture:
-            "Bruno kneels on the rug and pushes a small brown teddy bear into a little red backpack, smiling; Papa Bear stands beside him holding a set of car keys and smiles down at him.",
+            "Bruno kneels on the rug and pushes a small brown teddy bear into a little red backpack, smiling; Papa Bear stands beside him holding a set of car keys and smiles down at him. Nobody reads: no book anywhere in the picture.",
         },
         {
           id: "bescheid",

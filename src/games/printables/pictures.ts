@@ -209,7 +209,42 @@ const MOMENTS: Record<OwnPicture, { look: "grown-up" | "two"; moment: string }> 
 };
 
 /** The pictures made; the prompts stay here, so a picture can be made again from them. */
-const MADE = new Set<OwnPicture>();
+const MADE = new Set<OwnPicture>([
+  "love-angry",
+  "with",
+  "matter",
+  "as-you-are",
+  "only-one",
+  "ideas",
+  "scared",
+  "come-go",
+  "comfort-you",
+  "practice",
+  "not-yet",
+  "steps",
+  "time",
+  "rebuild",
+  "again",
+  "watch",
+  "ready",
+  "hand",
+  "say-no",
+  "stop",
+  "tell",
+  "together",
+  "belong",
+  "night",
+  "makeup-stop",
+  "makeup-say",
+  "makeup-solve",
+  "makeup-good",
+  "comfort-ask",
+  "comfort-sit",
+  "comfort-grownup",
+  "waiting",
+  "turn-play",
+  "turn-give",
+]);
 
 /** The new pictures while they are not made. */
 export const PRINTABLES_PICTURE_QUEUE: QueuedPicture[] = OWN_PICTURES.filter((id) => !MADE.has(id)).map((id) => ({
