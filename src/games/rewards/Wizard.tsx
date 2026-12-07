@@ -9,7 +9,6 @@ import {
   type ChartKind,
   ChartEditor,
   type Draft,
-  DISPLAY,
   defaultDraft,
   draftOfKind,
   draftWithSpan,
@@ -17,22 +16,17 @@ import {
   editedOfKind,
   KindPic,
   kindOf,
-  LookPic,
-  lookOf,
   PLAN_PROOF,
   type Span,
   type SpanId,
   SpanPic,
   spanOf,
   spansOf,
-  type ViewLook,
-  viewLooks,
-  withLook,
 } from "./ChartEditor";
 import { Editor } from "./Editor";
 import { printsCards } from "./PlanPrint";
 import { PlanSheet } from "./PlanSheet";
-import { type MakeStep, makeSteps, OptionCard, OptionRow, STEP_WORDS, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
+import { type MakeStep, makeSteps, OptionCard, OptionRow, STEP_WORDS, type StepNext, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
 
 export type { Draft } from "./ChartEditor";
 
@@ -66,12 +60,11 @@ const spanShownFirst = (draft: Draft, spans: Span[]): SpanId => {
  * its style in a step of its own, the sheet shown as it prints (user request, 6 December 2026: „Stil“ beside the chart's
  * box made it tall and looked odd). Both questions always show the chart of the answer picked below their cards, as it
  * prints (`ChoiceShown`; user request, 6 December 2026: „im ersten Schritt soll immer die Vorschau angezeigt werden“ –
- * „untendrunter“ –, then „auch dort“ for the view): a tap on a card only picks it and its preview follows, and the
- * arrow on the picked card (or a second tap on it) goes on. Opened on a kind (`WizardStart`, the Countdown's book, the
+ * „untendrunter“ –, then „auch dort“ for the view): a tap on a card only picks it and its preview follows, and
+ * „Weiter“ beside „Zurück“ (or a second tap on the picked card) goes on. Opened on a kind (`WizardStart`, the Countdown's book, the
  * editor's quick choice) it starts at the view. On top the same row as while a chart made is changed or printed
- * (`StepRow`): the stepper with a word for every step, a step done a tap back to it; beside the sheet's tabs
- * „Weiter zu Stil“ goes on from the content and „Weiter“ from the style, which saves the chart and asks whether it is printed
- * or used on the screen.
+ * (`StepRow`): „Zurück“ and „Weiter“ side by side, then the stepper with a word for every step, a step done a tap back
+ * to it; „Weiter“ on the style saves the chart and asks whether it is printed or used on the screen.
  *
  * „Bearbeiten“ on a chart made is this very wizard too (`chart`; user request, 7 December 2026: „genau den gleichen
  * Wizard-Schritten und UI-Elementen folgen als wenn man einen neuen anlegt“): it starts at the first question with the
@@ -108,8 +101,6 @@ export function Wizard({
   // The kind and the view picked on the two questions, shown below their cards until „Weiter“ takes them.
   const [chosen, setChosen] = useState<ChartKind>(() => kindOf(draft));
   const [chosenSpan, setChosenSpan] = useState<SpanId>(() => spanShownFirst(draft, spansOf(draft)));
-  // The view's „Darstellung“ picked on the question „Ansicht“, kept while another view is looked at.
-  const [chosenLook, setChosenLook] = useState<ViewLook>();
   // The furthest stage reached (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner
   // vorherigen Auswahl zum gleichen Schritt springen“): back on a question, the steps reached before stay a tap away as
   // long as its answer is still the one taken – the draft keeps everything done there. Another answer makes a new chart,
@@ -124,13 +115,9 @@ export function Wizard({
   const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;
   const spans = spansOf(ofChosenKind);
   const span = spans.find((s) => s.id === chosenSpan) ?? spans[0];
-  const inSpan = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;
-  // The view's looks, asked with it (a counting week, a month): the one picked where the view has it, else its default.
-  const looks = stage === "span" ? viewLooks(inSpan) : [];
-  const look = looks.find((own) => own.id === chosenLook)?.id ?? (looks.length ? lookOf(inSpan) : undefined);
-  const shown = look ? withLook(inSpan, look) : inSpan;
+  const shown = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;
   // Each question's default answer, marked „Empfohlen“ and the same whatever was picked before: what a new chart starts
-  // as (`defaultDraft`), the view a new chart of the kind starts in, the look a view comes in.
+  // as (`defaultDraft`) and the view a new chart of the kind starts in.
   const newChart = defaultDraft(language);
   const defaultKind = kindOf(newChart);
   const defaultSpan = spanOf(draftOfKind(kindOf(ofChosenKind), newChart, language));
@@ -154,8 +141,7 @@ export function Wizard({
     go(madeSpans.length ? "span" : "edit", made !== draft);
   };
   // The question's answer is still the one the draft was made with: the steps reached after it are still that chart's.
-  const unchanged =
-    stage === "kind" ? chosen === kindOf(draft) : stage === "span" ? !span || (span.id === spanOf(draft) && (!look || look === lookOf(draft))) : true;
+  const unchanged = stage === "kind" ? chosen === kindOf(draft) : stage === "span" ? !span || span.id === spanOf(draft) : true;
   const reached: Stage = unchanged ? furthest : stage;
   // A chart made can go to any step while the answer on screen is still its own, the print's steps after the wizard too.
   const free = !!chart && unchanged;
@@ -172,6 +158,20 @@ export function Wizard({
     else onDone(draft, "output");
   };
 
+  // „Weiter“ beside „Zurück“: a question goes on with the answer picked, „Bearbeiten“ to the style, and „Stil“ saves the
+  // chart and asks whether it is printed. What is picked or made on the step lights it at each change.
+  const next: StepNext =
+    stage === "kind"
+      ? { onClick: () => pickKind(chosen), changed: chosen }
+      : stage === "span"
+        ? { onClick: () => onStep("edit"), changed: chosenSpan }
+        : {
+            onClick: () => onStep(stage === "edit" ? "style" : "output"),
+            disabled: !ready(shown),
+            hint: stage === "style" ? t(SAVES_HINT) : undefined,
+            changed: draft,
+          };
+
   return (
     <section
       className="rw-wizard"
@@ -179,7 +179,7 @@ export function Wizard({
         chart ? STEP_WORDS.edit : { de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" },
       )}
     >
-      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} />
+      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} next={next} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
           <OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>
@@ -211,28 +211,10 @@ export function Wizard({
                 title={t(s.label)}
                 note={s.hint ? t(s.hint) : undefined}
                 onClick={() => setChosenSpan(s.id)}
-                // Where the view asks its look below, the way on is on that question's picked card, where the step ends.
-                onNext={looks.length ? undefined : () => onStep("edit")}
+                onNext={() => onStep("edit")}
               />
             ))}
           </OptionRow>
-          {looks.length > 0 && (
-            <OptionRow question={t(DISPLAY)}>
-              {looks.map((own) => (
-                <OptionCard
-                  key={own.id}
-                  selected={own.id === look}
-                  // The view's default, whatever was picked before (the first of its looks).
-                  recommended={own.id === looks[0].id}
-                  picture={<LookPic id={own.id} />}
-                  title={t(own.label)}
-                  note={own.hint ? t(own.hint) : undefined}
-                  onClick={() => setChosenLook(own.id)}
-                  onNext={() => onStep("edit")}
-                />
-              ))}
-            </OptionRow>
-          )}
           <ChoiceShown title={t(span.label)} draft={shown} />
         </section>
       )}
@@ -242,10 +224,6 @@ export function Wizard({
           onChange={setDraft}
           stage={stage}
           onEdit={() => go("edit")}
-          // „Weiter zu Stil“ goes on to the style, „Weiter“ there saves the chart and asks whether it is printed.
-          onNext={() => onStep(stage === "edit" ? "style" : "output")}
-          nextHint={stage === "style" ? t(SAVES_HINT) : undefined}
-          nextDisabled={!ready(shown)}
           more={
             draft.type === "board" ? (
               <Editor

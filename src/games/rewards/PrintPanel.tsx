@@ -112,7 +112,7 @@ export function PrintPanel({
   step: PrintStep | "where";
   /** Under „Drucken“: whether „Am Bildschirm“ beside it is picked instead, and telling it when one of these is picked. */
   where?: WherePick;
-  /** On to the next step: „Weiter“ on the picked card of every question. */
+  /** On to the next step: a second tap on the picked card of every question (the stepper's „Weiter“ goes on too). */
   onAnswered?: () => void;
   onChange: (patch: Partial<PrintOptions>) => void;
 }) {

@@ -132,7 +132,7 @@ export interface Plan {
   /**
    * A counting day's cards (user request, 7 December 2026): their circles in a column right of the picture (`"right"`,
    * the default and recommended – the card's height goes to the picture, which comes out bigger) or in a strip under it
-   * (`"below"`). Chosen in the wizard's „Ansicht“ (`viewLooks`); missing: right.
+   * (`"below"`). Chosen in „Stil“'s „Darstellung“ (`viewLooks`); missing: right.
    */
   fieldsAt?: FieldSide;
   /**

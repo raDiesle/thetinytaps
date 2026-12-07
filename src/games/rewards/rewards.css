@@ -167,9 +167,10 @@
 
 /*
  * The stepper (`StepRow`): never sticky, each step a number in a round and one word (user request, 6 December 2026) –
- * the same row in the wizard (＋ Neu) and while a chart is changed or printed. „Zurück“ at its start on every step (user
- * request, 7 December 2026), in the row's own height; no „Weiter“ beside it (user request, 6 December 2026: never a row
- * taller for them): the way on stands in the step itself.
+ * the same row in the wizard (＋ Neu) and while a chart is changed or printed. „Zurück“ and „Weiter“ side by side at its
+ * start on every step (user requests, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“, then
+ * „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘“), in the row's own height, never a
+ * row taller for them.
  */
 .rw-step-row {
   display: flex;
@@ -217,11 +218,118 @@
   visibility: hidden;
 }
 
+/*
+ * „Weiter“ (`NextButton` in `PrintSteps.tsx`): right beside „Zurück“, as high as it, always the one word „Weiter“ –
+ * yellow with its arrow in a white round, raised on the ink's shadow and ringed in warm orange, so it is the plainest
+ * thing in the row (user request, 7 December 2026: „das visuelle Highlighten soll stärker werden“). Once something was
+ * picked or changed on the step its halo lights (`.rw-step-next-lit`) and swells once at each change, an opacity and
+ * transform on a layer of its own – never a pulse that goes on. With no way on (the print) its place stays, unseen.
+ */
+.rw-step-row .rw-step-next {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--rw-step-back-h, 40px);
+  margin: 0;
+  padding: 0 5px 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sunshine);
+  box-shadow:
+    0 3px 0 var(--ink),
+    0 0 0 4px color-mix(in srgb, #f59e0b 45%, transparent);
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rw-step-next-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--sunshine) 60%, #f59e0b),
+    0 0 22px 10px color-mix(in srgb, #f59e0b 70%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  pointer-events: none;
+}
+
+.rw-step-next-lit .rw-step-next-glow {
+  opacity: 0.95;
+}
+
+.rw-step-next-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: transform 0.15s ease-out;
+}
+
+:root[lang="ar"] .rw-step-next-arrow {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) {
+  .rw-step-row .rw-step-next:hover:not(:disabled) {
+    filter: brightness(1.05);
+    translate: 0 -1px;
+  }
+
+  .rw-step-row .rw-step-next:hover:not(:disabled) .rw-step-next-arrow {
+    transform: translateX(3px);
+  }
+
+  :root[lang="ar"] .rw-step-row .rw-step-next:hover:not(:disabled) .rw-step-next-arrow {
+    transform: scaleX(-1) translateX(3px);
+  }
+}
+
+.rw-step-row .rw-step-next:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.rw-step-row .rw-step-next:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 3px;
+}
+
+.rw-step-row .rw-step-next:disabled {
+  opacity: 0.45;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: default;
+}
+
+.rw-step-row .rw-step-next[data-none] {
+  visibility: hidden;
+}
+
 /* On a phone the arrow alone (its word in the tooltip and read out), so the stepper keeps the line. */
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .rw-step-row .rw-step-back {
     --rw-step-back-h: 36px;
     padding: 0 8px;
+  }
+
+  .rw-step-row .rw-step-next {
+    gap: 6px;
+    padding-inline-start: 12px;
+    font-size: 0.9rem;
+  }
+
+  .rw-step-next-arrow {
+    width: 24px;
+    height: 24px;
   }
 
   .rw-step-back-word {
@@ -480,8 +588,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 14px;
-  /* Room for the „Empfohlen“ ribbon, which lies above its card's name, over the edge. */
-  padding-top: 10px;
+  /* Room for the big „Empfohlen“ ribbon, which lies above its card's name, over the edge. */
+  padding-top: 26px;
 }
 
 .rw-option {
@@ -554,63 +662,12 @@
   background: var(--ink);
 }
 
-/* „Weiter“ on the picked card's foot, over its edge in the bottom left corner (user requests, 6 December 2026: „wieder
-   einen Pfeil-Button für Weiter“, then „soll auch "Weiter" im Text haben … links unten“): a yellow pill with the word
-   and the arrow in a white round, raised on the ink's shadow like „Weiter zu Stil“ beside the tabs. It covers only the card's
-   padding, never its words: the rest hangs below the card, in room every card of such a question keeps
-   under it (`.rw-option-goes`), so picking one moves nothing. */
-.rw-option-goes {
-  margin-bottom: 26px;
-}
-
-.rw-option-next {
-  position: absolute;
-  bottom: -26px;
-  inset-inline-start: 14px;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin: 0;
-  padding: 0 5px 0 14px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--sunshine);
-  box-shadow: 0 3px 0 var(--ink);
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.rw-option-next-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: #fff;
-  font-size: 0.9rem;
-}
-
-/* The picked card that goes on is one button with its „Weiter“ (user request, 7 December 2026: „der Mauszeiger … auf
-   eine Hand … auch wenn man schon einmal geklickt hat“, „ein neuer Hover-Effekt, wenn schon aktiv … dass der Hover den
-   ‚Weiter‘-Button und die gesamte Schaltfläche der Option gleichermaßen“): the hand stays on it, and a mouse over either
-   lifts both alike – the card's edge and shadow deeper and warmer, „Weiter“ raised on its shadow and its arrow nudged
-   on –, so it is plain that a click anywhere on them takes the next step. Only where a mouse hovers (a finger would
-   leave it stuck), only `transform` and colours, nothing that idles. */
+/* The picked card goes on with a second tap (user request, 7 December 2026: „Mauszeiger auf eine Hand … auch wenn man
+   schon einmal geklickt hat“, „ein neuer Hover-Effekt, wenn schon aktiv“): the hand stays on it, and a mouse over it lifts
+   it on a deeper, warmer shadow with a soft yellow ring. Only where a mouse hovers (a finger would leave it stuck), only
+   `transform` and colours, nothing that idles. Its „Weiter“ stands beside „Zurück“ in the stepper's row. */
 .rw-option-on > .rw-option[aria-pressed="true"] {
   cursor: pointer;
-}
-
-.rw-option-on > .rw-option,
-.rw-option-on > .rw-option-next,
-.rw-option-on .rw-option-next-arrow {
   transition:
     transform 0.15s ease-out,
     box-shadow 0.15s ease-out;
@@ -624,36 +681,11 @@
       0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
     transform: translateY(-2px);
   }
-
-  .rw-option-on:hover > .rw-option-next {
-    box-shadow:
-      0 5px 0 var(--ink),
-      0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
-    transform: translateY(-2px);
-  }
-
-  .rw-option-on:hover .rw-option-next-arrow {
-    transform: translateX(3px);
-  }
-
-  :root[lang="ar"] .rw-option-on:hover .rw-option-next-arrow {
-    transform: scaleX(-1) translateX(3px);
-  }
 }
 
-.rw-option-on:active > .rw-option,
-.rw-option-on:active > .rw-option-next {
+.rw-option-on:active > .rw-option {
   box-shadow: 0 1px 0 var(--ink);
   transform: translateY(1px);
-}
-
-.rw-option-next:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 2px;
-}
-
-:root[lang="ar"] .rw-option-next-arrow {
-  transform: scaleX(-1);
 }
 
 /* The wizard's questions „Was möchten Sie erstellen?“ and „Welche Ansicht?“: the same cards, low (user request, 6
@@ -701,38 +733,10 @@
   line-height: 1.25;
 }
 
-/* The view's „Darstellung“, asked under its view in the same step (user request, 6 December 2026): its question small,
-   close under the views' cards, so the preview below keeps its room; „Empfohlen“ small on the low cards. */
-.rw-wiz-question .rw-options-row + .rw-options-row {
-  margin-top: 6px;
-}
-
-.rw-wiz-question .rw-options-row > legend {
-  margin-bottom: 4px;
-  font-size: 0.95rem;
-}
-
+/* „Empfohlen“ small on the questions' low cards. */
 .rw-wiz-question .rw-option-badge {
-  top: -19px;
-}
-
-.rw-wiz-question .rw-option-badge::before,
-.rw-wiz-question .rw-option-badge::after {
-  top: 5px;
-  bottom: -5px;
-  width: 14px;
-}
-
-.rw-wiz-question .rw-option-badge::before {
-  left: -8px;
-}
-
-.rw-wiz-question .rw-option-badge::after {
-  right: -8px;
-}
-
-.rw-wiz-question .rw-option-badge-face {
-  font-size: 0.86rem;
+  top: calc(6px - 1.95em);
+  font-size: 1.1rem;
 }
 
 /* All answers of a question side by side on a screen as wide as a computer's or a phone on its side: five kinds in a
@@ -779,12 +783,13 @@
   }
 
   /* On the low cards the ribbon is a little smaller, and still lies wholly above the card's name. */
-  .rw-wiz-question .rw-option-badge {
-    top: -20px;
+  .rw-wiz-question .rw-options-cards {
+    padding-top: 24px;
   }
 
-  .rw-wiz-question .rw-option-badge-face {
-    font-size: 0.76rem;
+  .rw-wiz-question .rw-option-badge {
+    top: calc(4px - 1.95em);
+    font-size: 0.95rem;
   }
 }
 
@@ -808,12 +813,16 @@
 /* „Empfohlen“ on the choice that suits most homes: a red prize ribbon with a golden star, stuck on askew over the card's
    top edge, its two notched ends folded behind it – the red of the book's titles and the gold of the trophies, so it is
    seen at a glance on the cards' warm paper (user request, 7 December 2026: the small green pill was hardly seen and
-   looked plain). Still, never shining or moving. The ends lie behind the face inside the badge's own stacking (`isolation`), so they never cover the card. */
+   looked plain; then „noch sichtbarer, größer“: it is set bigger than the card's name). Still, never shining or moving.
+   The ends lie behind the face inside the badge's own stacking (`isolation`), so they never cover the card. Everything
+   is sized in em from the badge's font size, so a context changes only that and `top`. */
 .rw-option-badge {
   position: absolute;
-  /* Above the card's name, never over it (its bottom stays in the card's top padding, the tilt included). */
-  top: -18px;
+  /* Above the card's name, never over it: the face is 1.65em high and the tilt lowers its far end by about 0.3em, so
+     its bottom stays in the card's top padding (12px, here 10px of it). */
+  top: calc(10px - 1.95em);
   inset-inline-end: 14px;
+  font-size: 1.2rem;
   z-index: 2;
   isolation: isolate;
   rotate: -4deg;
@@ -826,19 +835,19 @@
   content: "";
   position: absolute;
   z-index: -1;
-  top: 7px;
-  bottom: -7px;
-  width: 18px;
+  top: 0.4em;
+  bottom: -0.4em;
+  width: 1.1em;
   background: linear-gradient(#c8323f, #a12632);
 }
 
 .rw-option-badge::before {
-  left: -11px;
+  left: -0.7em;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 42% 50%);
 }
 
 .rw-option-badge::after {
-  right: -11px;
+  right: -0.7em;
   clip-path: polygon(0 0, 100% 0, 58% 50%, 100% 100%, 0 100%);
 }
 
@@ -850,11 +859,11 @@
   border-radius: 3px;
   background: linear-gradient(#fff6 0 1px, #fff0 1px), linear-gradient(#ffffff40, #fff0 55%, #0000 70%, #5a1a2226), linear-gradient(#f2545f, #d93a48);
   box-shadow:
-    inset 0 0 0 1.5px #a1263266,
-    inset 0 -2px 0 #a126324d;
+    inset 0 0 0 2px #a1263266,
+    inset 0 -3px 0 #a126324d;
   color: #fff;
   text-shadow: 0 1px 0 #7a1a2480;
-  font-size: 0.95rem;
+  font-size: 1em;
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -1587,6 +1596,17 @@
   height: 39px;
 }
 
+/* A look of „Darstellung“ as big as a frame's picture beside it (user request, 7 December 2026: moved here from the
+   wizard's step „Ansicht“). */
+.rw-box-style .rw-look .rw-look-pic {
+  width: 64px;
+  height: 44px;
+}
+
+.rw-box-style .rw-look[aria-pressed="true"] .rw-look-pic {
+  fill: #fff;
+}
+
 /* The options the kind chosen above has, in the tabs' box: the Zeitraum first, the Tageszeiten right under it. */
 .rw-box-body {
   display: flex;
@@ -1851,7 +1871,7 @@
  * The sheet lies in a folder with two tabs (user request, 6 December 2026: „mehr integriert andocken an den Plan
  * darunter“, then „Druckansicht soll nach links … nicht mit der Karte darunter verbunden“, then both views named again
  * after „Modus:“): the tab of the view on is in the folder's own fill and line and over its top edge, so tab and folder
- * are one shape and no edge runs on under it, the other a paler tab standing on that edge; „Weiter zu Stil“ or „Weiter“ beside them. While the sheet is
+ * are one shape and no edge runs on under it, the other a paler tab standing on that edge. While the sheet is
  * changed the folder is white with a dashed line, a sign that the sheet can be tapped anywhere; in the print view it is
  * grey with a solid line, as a print preview lays the paper. Never sticky (user request, 5 December 2026).
  */
@@ -1869,100 +1889,10 @@
 
 .rw-edit-bar {
   display: flex;
-  /* where „Modus:“, its tabs and „Weiter zu Stil“ don't fit in one row (a phone held upright), the button goes up a row: the tabs stay on the folder; „Stil“ has no tabs, only „Weiter“ */
-  flex-wrap: wrap-reverse;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: flex-start;
   gap: 8px 16px;
-}
-
-/* „Weiter zu Stil“ and „Weiter“ beside „Modus“ and its tabs (`NextButton`): yellow, raised, with its arrow in a round – the way on
-   from the editor's two steps, on the sheet's own row so it takes no room of its own. */
-.rw-edit-next {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-self: center;
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  margin: 0 0 4px;
-  padding: 3px 6px 3px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--sunshine);
-  box-shadow: 0 3px 0 var(--ink);
-  color: inherit;
-  font: inherit;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-/*
- * Its glow once the chart was changed on this step (user request, 7 December 2026: „jedes Mal, wenn etwas geändert
- * wurde, bekommt der Button einen Glow, nicht zu stark“): a warm halo round it on a layer of its own, lit softly and
- * swelling once at each change (`NextButton` animates its opacity), never a pulse that goes on.
- */
-.rw-edit-next-glow {
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--sunshine) 75%, #f59e0b),
-    0 0 16px 6px color-mix(in srgb, #f59e0b 55%, transparent);
-  opacity: 0;
-  transition: opacity 0.4s ease-out;
-  pointer-events: none;
-}
-
-.rw-edit-next-lit .rw-edit-next-glow {
-  opacity: 0.8;
-}
-
-.rw-edit-next:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-
-.rw-edit-next:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 2px;
-}
-
-.rw-edit-next:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.rw-edit-next-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: #fff;
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-:root[lang="ar"] .rw-edit-next-arrow {
-  transform: scaleX(-1);
-}
-
-/* On a phone it is as small as the tabs beside it. */
-@media (max-width: 599.98px), (max-height: 599.98px) {
-  .rw-edit-next {
-    gap: 6px;
-    min-height: 32px;
-    padding-inline-start: 12px;
-    font-size: 0.85rem;
-  }
-
-  .rw-edit-next-arrow {
-    width: 22px;
-    height: 22px;
-  }
 }
 
 .rw-sheet-dock > .rw-main {

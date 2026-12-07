@@ -341,9 +341,11 @@ test("the ring calendar stands first at the left wall turned right, its stand to
   for (const prop of ["font-weight", "line-height", "text-wrap"]) {
     expect(title).toContain(bookTitle.match(new RegExp(`${prop}: [^;]+;`))?.[0] ?? "missing");
   }
-  // In black and bigger, so it is read at a glance (user request, 1 December 2026).
+  // Big, so it is read at a glance (user request, 1 December 2026), in cream on a deep blue band that goes with the
+  // sunny and sky-blue bands – never black on red, which looked odd (user feedback, 7 December 2026).
   expect(title).toContain("font-size: min(14cqh, 16cqw,");
-  expect(title).toContain("color: #1c1512");
+  expect(title).toContain("color: #fff6dc");
+  expect(rule(".shelf-calendar-head")).toContain("background: linear-gradient(#336fa8, #275a8a)");
   expect(title).not.toContain("font-family");
   expect(title).not.toContain("nowrap");
   // The part's name centred between the two stars on their line, never a row of its own under them.

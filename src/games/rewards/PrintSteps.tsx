@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { screenTap } from "@/lib/tapGuard";
 import { NOW_WAYS } from "./catalog";
@@ -123,16 +123,17 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * The stepper, in one compact row on top of the step, never sticky – the same row in the wizard (＋ Neu) and while a
  * chart made is changed or printed: each step a number in a round and one word (`STEP_WORDS`), the steps done ticked,
  * the one on yellow (user request, 6 December 2026). A step done can be tapped to go back to it; `free` lets every
- * step be tapped, where the chart is made already (under „Bearbeiten“). **„Zurück“ stands at the row's start on every
- * step** (user request, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“), one step back, in the
- * row's own height – on the first step, with nothing before it, its place stays empty so the steps never move. **No
- * „Weiter“ beside it** (user request, 6 December 2026: „entferne die Zurück- und Weiter-Pfeile neben dem Wizard (ohne
- * mehr vertikalen Platz zu verschenken)“): the way on stands in the step itself, where the hand already is – the arrow
- * on the picked card of every question (`OptionCard onNext`), „Weiter zu Stil“ and „Weiter“ beside the sheet's tabs
- * (`ChartEditor next`); no answer goes on by itself. **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position wandert … dass die
- * Linie nicht zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the steps are columns of one width with
- * the round always on the same line, and one unbroken track runs from round to round behind them, green up to the step
- * shown – which is the biggest round, yellow with a halo, its word bold under it.
+ * step be tapped, where the chart is made already (under „Bearbeiten“). **„Zurück“ and „Weiter“ stand side by side at
+ * the row's start on every step** (user requests, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“,
+ * then „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘ und Text soll immer gleich
+ * ‚Weiter‘ heißen“), both in the row's own height so it grows no taller: „Zurück“ one step back, „Weiter“ (`next`) on
+ * with the answer picked on the step – always that one word, never „Weiter zu Stil“ –, yellow, and glowing plainly once
+ * something was picked or changed on the step (`changed`, `NextButton`). Where a step has no way back (the first) or on
+ * (the print) its button's place stays, unseen, so the steps never move. A second tap on a picked card still goes on
+ * too (`OptionCard onNext`). **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position
+ * wandert … dass die Linie nicht zusammenhängend ist … aktueller Schritt nicht deutlich genug“): the steps are columns
+ * of one width with the round always on the same line, and one unbroken track runs from round to round behind them,
+ * green up to the step shown – which is the biggest round, yellow with a halo, its word bold under it.
  */
 export function StepRow({
   steps,
@@ -140,6 +141,7 @@ export function StepRow({
   onStep,
   free,
   reached,
+  next,
 }: {
   steps: WizardStep[];
   step: WizardStep;
@@ -147,6 +149,8 @@ export function StepRow({
   free?: boolean;
   /** The furthest step reached before (the wizard, back on an earlier step): it and those before it can be tapped too. */
   reached?: WizardStep;
+  /** „Weiter“ beside „Zurück“: on with the step's answer; none on the last step. */
+  next?: StepNext;
 }) {
   const t = useT();
   const at = steps.indexOf(step);
@@ -168,6 +172,7 @@ export function StepRow({
         <BackArrowIcon />
         <span className="rw-step-back-word">{t(BACK)}</span>
       </button>
+      <NextButton step={step} next={next} />
       <ol className="rw-stepper">
         {steps.map((s, i) => {
           // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
@@ -207,6 +212,75 @@ function StepTick() {
   );
 }
 
+/** What „Weiter“ beside „Zurück“ does on a step. */
+export interface StepNext {
+  /** On with the step's answer (the wizard saves the chart on „Stil“). */
+  onClick: () => void;
+  /** Held while there is nothing to go on with: no answer picked, a chart without a card. */
+  disabled?: boolean;
+  /** What going on does besides (the wizard saves the chart), in its tooltip and read out. */
+  hint?: string;
+  /** What is picked or made on the step: each change of it lights „Weiter“ and swells its glow once. */
+  changed?: unknown;
+}
+
+/**
+ * „Weiter“, right beside „Zurück“ (user request, 7 December 2026): yellow with its arrow in a white round, as high as
+ * „Zurück“, always the one word „Weiter“. Once something was picked or changed on the step it glows plainly – a warm
+ * ring and halo on a layer of its own, swelling once at each change and settling, never a pulse that goes on (user
+ * requests, 7 December 2026: first „nicht zu stark“, then „das visuelle Highlighten soll stärker werden“). It asks
+ * `screenTap`, so a double click on it takes one step, though the next step's „Weiter“ lies under the pointer. With
+ * no way on (the print) its place stays, unseen, like „Zurück“'s on the first step.
+ */
+function NextButton({ step, next }: { step: WizardStep; next?: StepNext }) {
+  const t = useT();
+  const glow = useRef<HTMLSpanElement>(null);
+  // How often the step's answer changed since it was shown: from the first change on „Weiter“ glows.
+  const [changes, setChanges] = useState(0);
+  const seen = useRef({ step, changed: next?.changed });
+  useEffect(() => {
+    if (seen.current.step !== step) {
+      seen.current = { step, changed: next?.changed };
+      setChanges(0);
+    } else if (seen.current.changed !== next?.changed) {
+      seen.current.changed = next?.changed;
+      setChanges((n) => n + 1);
+    }
+  }, [step, next?.changed]);
+  // Each change swells the glow once and lets it settle – an opacity on a layer of its own.
+  useEffect(() => {
+    if (!changes || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    glow.current?.animate?.(
+      [
+        { opacity: 1, transform: "scale(1.08)" },
+        { opacity: 0.95, transform: "scale(1)" },
+      ],
+      { duration: 900, easing: "ease-out" },
+    );
+  }, [changes]);
+  const word = t(NEXT);
+  const said = next?.hint ? `${word} – ${next.hint}` : word;
+  return (
+    <button
+      type="button"
+      className={`rw-step-next${changes && next && !next.disabled ? " rw-step-next-lit" : ""}`}
+      title={next ? said : undefined}
+      aria-label={next ? said : undefined}
+      aria-hidden={!next || undefined}
+      tabIndex={next ? undefined : -1}
+      disabled={!next || next.disabled}
+      data-none={next ? undefined : ""}
+      onClick={() => next && screenTap() && next.onClick()}
+    >
+      <span ref={glow} className="rw-step-next-glow" aria-hidden />
+      <span className="rw-step-next-word">{word}</span>
+      <span className="rw-step-next-arrow" aria-hidden>
+        →
+      </span>
+    </button>
+  );
+}
+
 /** „Zurück“: the step before the one shown, its question in the tooltip. */
 const BACK: EnglishFirst = { en: "Back", de: "Zurück", zh: "返回", hi: "पीछे", es: "Atrás", ar: "رجوع", ru: "Назад" };
 
@@ -233,7 +307,7 @@ function PrinterPic() {
 
 /**
  * A photo service ordered from the phone: the chart on a phone's screen with the order button under it, and an arrow
- * to the big poster that comes – what „Als Fotoposter“ stands for, without any shop's sign.
+ * to the big poster that comes – what „Beim Fotoservice Ihrer Wahl“ stands for, without any shop's sign.
  */
 function PhotoServicePic() {
   return (
@@ -288,24 +362,28 @@ function ScreenPic() {
  * „Drucken“ brought the question under both cards). Its three answers – the poster, paper at home, „Am Bildschirm“ –
  * are one choice and behave as the wizard's first questions do (user request, 7 December 2026: „bei ‚Zu Hause auf
  * Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles Verhalten“): a
- * tap picks one, „Weiter“ on its foot or a second tap on it goes on, and picking one of the tile's answers unpicks the
+ * tap picks one, „Weiter“ beside „Zurück“ or a second tap on it goes on, and picking one of the tile's answers unpicks the
  * screen and back (`picked`, `WherePick`). The tile needs no drawing of its own: its answers have theirs. It says from
  * the start that the grown-up picks where it is printed: no service is set by the page. Opened by the page's world
  * „Drucken“ (`printing`), the tile is marked as the way taken.
  */
 export function OutputStep({
   onOutput,
+  picked,
+  onPick,
   where,
   printing = false,
 }: {
   onOutput: (output: Output) => void;
+  /** The answer picked on this step (the page's, so „Weiter“ beside „Zurück“ goes on with it); the tile's own answers keep theirs in the print's options. */
+  picked?: Output;
+  onPick: (output: Output) => void;
   /** The tile's answers where to print, told whether the screen is picked instead and when one of them is picked. */
   where?: (pick: WherePick) => ReactNode;
   printing?: boolean;
 }) {
   const t = useT();
-  // The answer picked on this step; the tile's own answers keep theirs in the print's options.
-  const [picked, setPicked] = useState<Output>();
+  const setPicked = onPick;
   const printTitle = t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" });
   const printPros = [
     t({
@@ -410,13 +488,12 @@ const YOUR_CHOICE: EnglishFirst = {
 /**
  * A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. A big round
  * radio in its top corner says at a glance which is picked (user request, 6 December 2026: „was aktiv ausgewählt wurde
- * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“). Where the step goes on with this answer
- * (`onNext`: every question of the wizard, user request, 7 December 2026) the picked card carries a round yellow arrow on its
- * foot (`.rw-option-next`; user request, 6 December 2026: „zeige wieder einen Pfeil-Button für Weiter an, wenn eine
- * Option im Wizard aktiv ausgewählt ist“), „Weiter“ written beside its arrow and in the bottom left corner (user
- * request, 6 December 2026: „soll auch "Weiter" im Text haben … links unten“), and a tap on the card already picked goes on too,
- * so a double click on any card picks it and goes on. Both ask `screenTap`, so the second click of a double click that
- * already went on never also takes the next step's answer lying under the pointer.
+ * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“). The way on is „Weiter“ beside „Zurück“
+ * in the stepper's row (`StepRow next`; user request, 7 December 2026: „verschiebe die ‚Weiter‘-Buttons in den
+ * Wizard-Schritten wieder neben das ‚Zurück‘“ – never a „Weiter“ on the card's foot again); where the step goes on with
+ * this answer (`onNext`, every question of the wizard) a tap on the card already picked goes on too, so a double click
+ * on any card picks it and goes on. It asks `screenTap`, so the second click of a double click that already went on
+ * never also takes the next step's answer lying under the pointer.
  */
 export function OptionCard({
   selected,
@@ -445,12 +522,12 @@ export function OptionCard({
    * werden, damit es leichter für Benutzer ist zu entscheiden“; `rewards.test.ts`).
    */
   recommended?: boolean;
-  /** Goes on with this answer: the arrow on the picked card, or a tap on the card while it is picked. */
+  /** Goes on with this answer: a tap on the card while it is picked (the step's „Weiter“ beside „Zurück“ does too). */
   onNext?: () => void;
 }) {
   const t = useT();
   return (
-    <div className={`rw-option-cell${onNext ? " rw-option-goes" : ""}${selected && onNext ? " rw-option-on" : ""}`}>
+    <div className={`rw-option-cell${selected && onNext ? " rw-option-on" : ""}`}>
       <button
         type="button"
         className="rw-option"
@@ -492,21 +569,6 @@ export function OptionCard({
           ))}
         </span>
       </button>
-      {/* Beside the card's button, never inside it: a button can't hold another. */}
-      {selected && onNext && (
-        <button
-          type="button"
-          className="rw-option-next"
-          title={`${t(NEXT)}: ${title}`}
-          aria-label={`${t(NEXT)}: ${title}`}
-          onClick={() => screenTap() && onNext()}
-        >
-          <span aria-hidden>{t(NEXT)}</span>
-          <span className="rw-option-next-arrow" aria-hidden>
-            →
-          </span>
-        </button>
-      )}
     </div>
   );
 }
@@ -1080,7 +1142,7 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
  * will eben einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). „Alles fest auf einem
  * Bild“ is labelled „Empfohlen“ (user request, 5 December 2026): nothing to cut, it hangs at once. What shows the card
  * that is up is asked later, with the frame (`FinishStep`), as it depends on where and how it is printed. A tap picks,
- * „Weiter“ on the picked card goes on, as on every question of the wizard (user request, 7 December 2026).
+ * „Weiter“ beside „Zurück“ (or a second tap on the picked card) goes on, as on every question of the wizard (user request, 7 December 2026).
  */
 export function WayStep({ way, onWay, onNext }: { way: PrintWay; onWay: (way: PrintWay) => void; onNext?: () => void }) {
   const t = useT();
@@ -1466,7 +1528,7 @@ export interface WherePick {
  * 2026: „innerhalb der Kachel von ‚Drucken‘“): as a photo poster at a photo service of the grown-up's own choice, first
  * and recommended, since it offers more than a printer at home (a print on acrylic, a big format, photo quality – same request),
  * or at home on A4. Each shows what it is – a photo service ordered from the phone, a printer at home – with its pros
- * and cons; the size beside a door waits for the poster's own panel. A tap on either picks it, „Weiter“ on its foot
+ * and cons; the size beside a door waits for the poster's own panel. A tap on either picks it, „Weiter“ beside „Zurück“
  * goes on (user request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten
  * Schritten im Wizard“). No shop is named: they differ from country to country.
  */
@@ -1478,7 +1540,7 @@ export function WhereRow({
   /** The answer marked, if any. */
   medium?: PrintMedium;
   onMedium: (medium: PrintMedium) => void;
-  /** On to the print's next step: „Weiter“ on the picked card. */
+  /** On to the print's next step: a second tap on the picked card. */
   onNext?: () => void;
 }) {
   const t = useT();
@@ -1502,13 +1564,13 @@ export function WhereRow({
         onClick={() => onMedium("poster")}
         picture={<PhotoServicePic />}
         title={t({
-          en: "As a photo poster, at a photo service of your choice",
-          de: "Als Fotoposter, beim Fotoservice Ihrer Wahl",
-          zh: "做成照片海报，在您选的冲印服务",
-          hi: "फ़ोटो पोस्टर के रूप में, अपनी पसंद की फ़ोटो सेवा पर",
-          es: "Como póster fotográfico, en el servicio de fotos que elija",
-          ar: "كملصق صور لدى خدمة الصور التي تختارونها",
-          ru: "Фотопостером, в фотосервисе на ваш выбор",
+          en: "At a photo service of your choice",
+          de: "Beim Fotoservice Ihrer Wahl",
+          zh: "在您选的冲印服务",
+          hi: "अपनी पसंद की फ़ोटो सेवा पर",
+          es: "En el servicio de fotos que elija",
+          ar: "لدى خدمة الصور التي تختارونها",
+          ru: "В фотосервисе на ваш выбор",
         })}
         pros={all(POSTER_PROS)}
         cons={all(POSTER_CONS)}
@@ -1549,7 +1611,7 @@ export function MediumStep({
   cardsTitle: string;
   cardsOn: CardsMedium;
   onCardsOn: (on: CardsMedium) => void;
-  /** On to the next step: the arrow on the picked card. */
+  /** On to the next step: a second tap on the picked card. */
   onNext?: () => void;
 }) {
   const t = useT();

@@ -98,7 +98,6 @@ import {
 } from "./daySigns";
 import { RITUALS } from "./rituals";
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "./names";
-import { NEXT } from "./PrintSteps";
 import { EditDialog, Pick } from "./pageParts";
 import { ItemPic, LazyPictures, MarkPic, NightPic, PartyPic } from "./pictures";
 import { PrizeBack, PrizeDeco } from "./RewardField";
@@ -496,9 +495,10 @@ export type ViewLook = WeekLook | FieldSide | MonthLook;
 
 /**
  * The looks the draft's view can be laid out in, the default first (a counting week: a card a row or a picture over
- * every circle; a month board: calendar, table or weeks), none where it has only one. The wizard asks it in its step
- * „Ansicht“ (user request, 6 December 2026: „Darstellung … soll zum Wizard-Schritt 2 ‚Ansicht‘ wandern“), the editor
- * under „Bearbeiten“ in the chart's box.
+ * every circle; a counting day: circles right of or under the picture; a month board: calendar, table or weeks), none
+ * where it has only one. Chosen in the step „Stil“, a row of small pictures like the frames (user request, 7 December
+ * 2026: „Darstellung in Schritt 2 soll verschoben werden zur ‚Stil‘-Seite“ – from 6 December it was asked under the
+ * views of the wizard's step „Ansicht“).
  */
 export function viewLooks(draft: Draft): { id: ViewLook; label: Texts; hint?: EnglishFirst }[] {
   if (draft.type === "board") return draft.board.kind === "month" ? MONTH_LOOKS.map((id) => ({ id, label: MONTH_LOOK_NAMES[id] })) : [];
@@ -619,8 +619,8 @@ const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T):
  * A chart as it will look, changed right on it – the wizard's steps „Bearbeiten“ and „Stil“, for a new chart and one
  * made alike (user decisions, November 2026: „exakt gleiche Seite für Assistent und Seite“, and 7 December 2026: the
  * same wizard steps for both). On top only what the sheet has no place to tap for (a month's span, a Countdown's first
- * day – the kind, the Zeitraum and the „Darstellung“ are the wizard's own questions before it) – and
- * „Stil“, the colours and the frame – what a tap on the sheet changes
+ * day – the kind and the Zeitraum are the wizard's own questions before it) – and
+ * „Stil“, the „Darstellung“, the colours and the frame – what a tap on the sheet changes
  * (stars, reward, cards, the day's parts) is never there twice (user feedback, November 2026). Below, the sheet itself
  * in edit mode: each card and the reward have ⚙️ and 🗑️ in their corners (`SheetAction`), a card − ＋ at its stars; a
  * tap on a card swaps it, sets its stars for a day, moves or removes it; ＋ adds one; a part's sign takes its line
@@ -636,9 +636,6 @@ export function ChartEditor({
   more,
   stage = "edit",
   onEdit,
-  onNext,
-  nextHint,
-  nextDisabled,
 }: {
   draft: Draft;
   onChange: (draft: Draft) => void;
@@ -650,12 +647,6 @@ export function ChartEditor({
   stage?: "edit" | "style";
   /** In „Stil“: the tab „Bearbeiten“ goes back to the step „Bearbeiten“, since „Stil“ always shows the print view. */
   onEdit?: () => void;
-  /** On to the next step: „Weiter zu Stil“ after the content, „Weiter“ after the style, beside the sheet's tabs. */
-  onNext?: () => void;
-  /** What going on does besides (the wizard saves the chart), in its tooltip and read out. */
-  nextHint?: string;
-  /** Holds it while the chart can't be made yet (no task, no card). */
-  nextDisabled?: boolean;
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
@@ -670,20 +661,6 @@ export function ChartEditor({
   const [proofShown, setProof] = useState(false);
   useEffect(() => setProof(false), [stage]);
   const proof = stage === "style" || proofShown;
-  // How often the chart was changed on this step: „Weiter“ glows softly once it was, and swells again at each change, so
-  // it is plain where to go on (user request, 7 December 2026: „der Weiter-Knopf ist nicht so sichtbar … jedes Mal, wenn
-  // etwas geändert wurde, bekommt der Button einen Glow, nicht zu stark“).
-  const [changes, setChanges] = useState(0);
-  const seen = useRef({ draft, stage });
-  useEffect(() => {
-    if (seen.current.stage !== stage) {
-      seen.current = { draft, stage };
-      setChanges(0);
-    } else if (seen.current.draft !== draft) {
-      seen.current.draft = draft;
-      setChanges((n) => n + 1);
-    }
-  }, [draft, stage]);
   const bar = useRef<HTMLDivElement>(null);
   const showProof = () => {
     setProof(true);
@@ -838,10 +815,13 @@ export function ChartEditor({
   const theme = THEMES.find((own) => own.id === chartOf(draft).theme) ?? THEMES[0];
   // A Countdown on a week or a month begins on a day chosen (user request, 6 December 2026), by default today.
   const waits = plan?.view === "countdown" && waitOf(plan) !== "hours" ? plan : undefined;
-  // Only what the chart has: without any option the band is left out. The kind, the Zeitraum and the „Darstellung“ are
-  // the wizard's own first steps, for a new chart and one made alike (user requests, 6 and 7 December 2026): the step
-  // „Bearbeiten“ never offers them again – the stepper's „Art“ and „Ansicht“ lead back to them.
+  // Only what the chart has: without any option the band is left out. The kind and the Zeitraum are the wizard's own
+  // first steps, for a new chart and one made alike (user requests, 6 and 7 December 2026): the step „Bearbeiten“ never
+  // offers them again – the stepper's „Art“ and „Ansicht“ lead back to them. The „Darstellung“ is a row of „Stil“.
   const hasOptions = (draft.type === "board" && draft.board.kind === "month") || !!waits;
+  // How the view is laid out, where it can be laid out in several ways (a counting day or week, a month board).
+  const looks = viewLooks(draft);
+  const look = looks.length ? lookOf(draft) : undefined;
   return (
     <div className="rw-chart-editor">
       {/*
@@ -922,6 +902,27 @@ export function ChartEditor({
         )
       ) : (
         <section className="rw-box rw-box-style" aria-label={t(STYLE)}>
+          {/* The layout first, as it decides most of the sheet (user request, 7 December 2026: from the step „Ansicht“). */}
+          {looks.length > 0 && (
+            <div className="rw-style-row">
+              <span className="rw-opt-name">{t(DISPLAY)}</span>
+              <span className="rw-frames" role="group" aria-label={t(DISPLAY)}>
+                {looks.map((own) => (
+                  <button
+                    key={own.id}
+                    type="button"
+                    className="rw-frame rw-look"
+                    aria-pressed={own.id === look}
+                    aria-label={t(own.label)}
+                    title={`${t(DISPLAY)}: ${t(own.label)}${own.hint ? ` – ${t(own.hint)}` : ""}`}
+                    onClick={() => styled(withLook(draft, own.id))}
+                  >
+                    <LookPic id={own.id} />
+                  </button>
+                ))}
+              </span>
+            </div>
+          )}
           <div className="rw-style-row">
             <span className="rw-opt-name">{t(COLOURS)}</span>
             <span className="rw-swatches" role="group" aria-label={t(COLOURS)}>
@@ -1008,15 +1009,16 @@ export function ChartEditor({
       {/*
         The sheet in its folder (user request, 6 December 2026: „mehr integriert andocken an den Plan darunter“, then
         „Druckansicht soll nach links“): „Modus:“ and its two tabs on the left – „✏️ Bearbeiten“ and „🖨️ Druckansicht“,
-        the one on joined to the folder –, „Weiter zu Stil“ or „Weiter“ beside them. Printing is the step
-        „Drucken“, deleting a chart its tab's 🗑️.
+        the one on joined to the folder. The way on is „Weiter“ beside „Zurück“ in the stepper's row (`StepRow`).
+        Printing is the step „Drucken“, deleting a chart its tab's 🗑️.
       */}
       <div className={`rw-sheet-dock${proof ? " rw-proof-dock" : ""}`}>
-        <div ref={bar} className="rw-edit-bar">
-          {/* „Stil“ is always the print view, so it has no „Modus“ to choose (user request, 7 December 2026). */}
-          {stage === "edit" && <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />}
-          {onNext && <NextButton label={t(stage === "edit" ? TO_STYLE : NEXT)} hint={nextHint} disabled={nextDisabled} changes={changes} onClick={onNext} />}
-        </div>
+        {/* „Stil“ is always the print view, so it has no „Modus“ to choose and no bar (user request, 7 December 2026). */}
+        {stage === "edit" && (
+          <div ref={bar} className="rw-edit-bar">
+            <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
+          </div>
+        )}
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
           <div className="rw-screen">
@@ -1342,65 +1344,6 @@ const PRINT_VIEW: EnglishFirst = {
   ar: "معاينة الطباعة",
   ru: "Как при печати",
 };
-
-/**
- * „Weiter zu Stil“: the chart's content is done, on to its style – the button names the step it leads to (user request,
- * 7 December 2026: „Fertig“ did not say what comes next), in the stepper's word for it (`STEP_WORDS.style`).
- */
-const TO_STYLE: EnglishFirst = {
-  en: "On to Style",
-  de: "Weiter zu Stil",
-  zh: "下一步：样式",
-  hi: "आगे: शैली",
-  es: "Seguir con Estilo",
-  ar: "التالي: النمط",
-  ru: "Далее: Стиль",
-};
-
-/**
- * The way on from the editor's two steps, right beside „Modus“ and its tabs (user request, 6 December 2026: „‚Bearbeiten‘
- * braucht einen Fertig-Button neben ‚Druckansicht‘ bzw. ‚Weiter‘“, when the arrows beside the stepper went): „Fertig“
- * after the content (since 7 December 2026 „Weiter zu Stil“, naming where it leads), „Weiter“ after the style – yellow with its arrow, so the way on is never missed, and on the
- * sheet's own row, so it takes no room of its own.
- */
-function NextButton({
-  label,
-  hint,
-  disabled,
-  changes,
-  onClick,
-}: {
-  label: string;
-  hint?: string;
-  disabled?: boolean;
-  /** How often the chart was changed on this step: from the first change on it glows, and swells at each. */
-  changes: number;
-  onClick: () => void;
-}) {
-  const said = hint ? `${label} – ${hint}` : label;
-  const glow = useRef<HTMLSpanElement>(null);
-  // Each change swells the glow once and lets it settle – an opacity on a layer of its own, never a pulse that goes on.
-  useEffect(() => {
-    if (!changes || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    glow.current?.animate?.([{ opacity: 1 }, { opacity: 0.8 }], { duration: 900, easing: "ease-out" });
-  }, [changes]);
-  return (
-    <button
-      type="button"
-      className={`rw-edit-next${changes && !disabled ? " rw-edit-next-lit" : ""}`}
-      title={said}
-      aria-label={said}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      <span ref={glow} className="rw-edit-next-glow" aria-hidden />
-      {label}{" "}
-      <span className="rw-edit-next-arrow" aria-hidden>
-        →
-      </span>
-    </button>
-  );
-}
 
 /** „Modus“: the word before the two tabs, so it is plain which view is on (user request, 6 December 2026). */
 const MODE: EnglishFirst = { en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" };
