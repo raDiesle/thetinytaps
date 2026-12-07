@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { heavyTest } from "@/heavyTest";
 import * as THREE from "three";
 import { makeWorld as cloudTrip } from "../stories/cloudTrip/world";
 import { makeWorld as fireRescue } from "../stories/fireRescue/world";
@@ -38,7 +39,8 @@ test("the fox stays a few hundred objects", () => {
   expect(count(new Guide().root)).toBeLessThanOrEqual(LIMITS.fox);
 });
 
-test("the worlds keep their props baked", () => {
+// Building three whole worlds takes over a second here and passed 5 s in a parallel run on a 4-core cloud container.
+heavyTest("the worlds keep their props baked", () => {
   expect(count(built(treasureIsland))).toBeLessThanOrEqual(LIMITS.treasureIsland);
   expect(count(built(cloudTrip))).toBeLessThanOrEqual(LIMITS.cloudTrip);
   expect(count(built(fireRescue))).toBeLessThanOrEqual(LIMITS.fireRescue);
