@@ -17,7 +17,7 @@ import {
   type Slot,
   STEP_BY_ID,
 } from "./catalog";
-import { type ChartSigns, type DayParts, inPartOrder, nearestPart, type PartSign, partsFromCount } from "./daySigns";
+import { type ChartSigns, type ClockRange, type DayParts, inPartOrder, nearestPart, type PartSign, partsFromCount } from "./daySigns";
 import { ritualOf } from "./rituals";
 import type { ChartPhoto } from "./chartPhoto";
 
@@ -149,6 +149,8 @@ export interface Plan {
   signs?: ChartSigns;
   /** A part's own sign (a picture or an own photo), swapped on the sheet in place of the set's. */
   partSigns?: Partial<Record<Slot, PartSign>>;
+  /** Each part's hours on the clock set's face, where changed (`DEFAULT_CLOCK` else). */
+  clock?: Partial<Record<Slot, ClockRange>>;
   /** The frame of every own photo on its cards (`photoEdit.ts`), chosen once for the chart; missing: a photo print's white one. */
   photoStyle?: PhotoStyle;
 }

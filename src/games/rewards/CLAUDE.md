@@ -89,10 +89,25 @@ only on the sheet, never in the band (same request: the one real choice is shown
 window hides every sign (`Plan.signs`/`Board.signs` `"none"`, `withSignsShown`; the lines then told apart by their
 tints; the 🗑️ beside a day's sign takes its time of day, see above) and a pale
 „＋ Zeichen“ in its place brings them back; ⇄ „Tauschen“ or a tap on a sign (also a board's small `rw-slot` on a field,
-a week's row head) opens `SignDialog`, one `PickGrid`: an own photo first, „Ohne Zeichen“, then the sets – a drawn sky,
-the pictures, sun and moon, a landscape, cock, plate and bed, which every part follows (`withSignSet`) – and then any
-picture of the catalogue for this part alone (`Plan.partSigns`, `withPartSign`; an own photo's key joins
-`photoKeysOf`; `daySigns.tsx`). On the
+a week's row head) opens `SignDialog`, one `PickGrid`: an own photo first (a part's own sign, `Plan.partSigns`,
+`withPartSign`; its key joins `photoKeysOf`), „Ohne Zeichen“, then **the sets alone**, which every part follows
+(`withSignSet`): the Tagesplan's pictures, **the clock** and the painted sets – a window's sky, sun and moon, a
+landscape, animals, cock, plate and bed (`daySigns.tsx`). **Never the catalogue's cards there** (user request, 7
+December 2026: „entferne die Aktionsbilder zur Auswahl“ – a card's picture is a thing to do, not a time of day;
+`daySigns.test.ts`). **Every set is a painted picture or the drawn clock, never emoji or small drawn icons** (same
+request: „keine Emojis oder Favicons, sondern Gemini-Bilder in guter Qualität“): a painted set's three signs are one
+request of three panels in `DAY_SIGN_QUEUE` (`bilder/prompts.ts`, `zeit-<set>-<part>`), each set built on what a
+toddler knows of a day (the light through the window, the sun going up and down, a house by day and by night, the
+animals awake then, the day's anchors), and the built site offers a set only once its three are made (`setMade`,
+`signSetsOffered`; a chart whose set isn't made draws the pictures, `setDrawn`), the dev server its emoji stand-ins. A
+new set joins `DAY_SIGN_SETS` with seven names and its panels there. **The clock** (`ClockSign`, user request, 7
+December 2026: „die Uhrzeit-Range an einer Uhr als Variante“) is a face with the numbers 1–12 and no hands, the part's
+hours a wedge in its colour (`clockOf`, `Plan.clock`/`Board.clock`, `DEFAULT_CLOCK` 7–9, 12–14, 18–20); picked, the
+window stays open and asks „Von … bis …“ under the pictures in half hours, at most twelve apart (`ClockHours`,
+`clockRange`), the hours kept when another set is picked. **A part's sign is sized by its own box**: the picture sits
+in `.pl-part-sign-in`, whose `80cqh` measures the sign – on the sign itself, the size container, it measured the next
+container up and blew a sign up past the sheet (user feedback, 7 December 2026; `css.test.ts` fails on a size
+container setting its own font size in container units). On the
 sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a small round
 without words on its top left corner and ⇄ „Bild austauschen“ as the same round on its top right corner, lying on the
 frame's corner and reaching only inwards (`CardSwap`, `SheetAction bare`; user feedback, 6 December 2026: the signs say
@@ -1158,9 +1173,11 @@ once recorded (`encourageVoice`). Only on the screen: the printed card keeps its
   the child's to count. Each night of the waiting stays on the sheet (from `Plan.since`), so the stars grow as the nights
   to come get fewer; a new big day after the old one is over starts a new waiting, a big day moved keeps the suns (`withBigDay`).
 - No clock times and no dates on a plan's sheet: order, „Jetzt – Dann“ and moons for the days to come; toddlers read
-  no clock (the date in the corner was removed, user feedback, October 2026). The one exception is a Countdown's
-  Zeitraum: its hours are clock faces without digits, and its month a calendar whose numbers and name are for the
-  grown-up – the child still counts the fields.
+  no clock (the date in the corner was removed, user feedback, October 2026). The exceptions: a Countdown's
+  Zeitraum – its hours are clock faces without digits, and its month a calendar whose numbers and name are for the
+  grown-up, the child still counting the fields – and the time of day's sign „Uhr“, which a grown-up picks (user
+  request, 7 December 2026): a dial whose coloured wedge a child sees as „when the little hand is there“, its numbers
+  for the grown-up, never a digital time.
 - No words for the child on a plan's sheet (user feedback, November 2026): a card is its picture only (its word is the
   tooltip and what is read out), a part of the day is its ☀️ or 🌙, „Jetzt“ is a 👇, an Erst – Dann pair is card ➜ card.
   Only what grown-ups need stays written: the heading and the week's day names. The cards are square, with little room
