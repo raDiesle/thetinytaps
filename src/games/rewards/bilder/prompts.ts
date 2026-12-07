@@ -508,8 +508,9 @@ const DAY_SIGN_PANELS: Record<PaintedSet, { name: string; panels: Record<"mornin
     name: "Hahn, Teller, Bett",
     panels: {
       morning: "A rooster crowing on a wooden fence post, a small sun rising behind it.",
-      noon: "A child's plate of lunch – pasta, carrots and peas – with a child's spoon beside it, a little steam rising.",
-      evening: "A cosy child's bed with a blue blanket and a pillow, a teddy tucked in, a small night light glowing beside it.",
+      noon: "A child's plate of lunch – pasta, carrots and peas – with a child's spoon beside it, two or three short soft wavy lines of steam rising straight up (plain waves, never hooks, curls or question-mark shapes).",
+      evening:
+        "A cosy child's bed with a blue blanket and a pillow, a teddy tucked in, a small night light beside it, its little flame lit but with no glow, halo or coloured light around it.",
     },
   },
 };
