@@ -262,8 +262,12 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   from the clips it was joined from. Whether they can replace our own measuring (`bun run song`, Whisper) is H-161 – until compared,
   measure the downloaded file as below.
 - **The user listens in the browser** (suno.com, the library – free); `audio-download` spends one of the month's
-  download credits for a song's first download. It answers `requires_credit` first: ask the user, then call again
-  with `confirm: true`, and only for the take chosen. Only that downloaded file may be used (terms, see above).
+  download credits for a song's first download. It answers `requires_credit` first; Claude then downloads the take it
+  chose itself with `confirm: true`, without asking (user decision, 7 December 2026, for the songs about feelings:
+  „wähle wieder selbst aus, welche Versionen wir verwenden und runterladen“) – one download per song and language, only
+  the take chosen, never a second to compare. Only that downloaded file may be used (terms, see above). The songs about
+  feelings (`src/content/feelingSongDrafts.ts`, area P) are made German first, then English, then the others
+  (`FEELING_SONG_ORDER`).
 - Measure, convert and build it in as below, as with a song the user downloaded.
 
 ## 2. Measure

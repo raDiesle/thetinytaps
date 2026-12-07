@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MenuTop } from "@/components/MenuTop";
-import { languagesOf, lyricsOf, SONG_DRAFTS, SONG_GUIDE, type SongDraft, type SongVersion } from "@/content/songDrafts";
+import { FEELING_SONG_ORDER, FEELING_SONGS, type FeelingSongDraft, feelingLyricsOf } from "@/content/feelingSongDrafts";
+import { DRAFT_LANGUAGES, languagesOf, lyricsOf, SONG_DRAFTS, SONG_GUIDE, type SongDraft, type SongVersion } from "@/content/songDrafts";
 import { useTitle } from "@/lib/title";
 import "@/styles/ideas.css";
 import { BackToContents, Contents, goToPlace, useHashPlace } from "./management/Contents";
@@ -75,11 +76,45 @@ function VersionBlocks({ version }: { version: SongVersion }) {
   );
 }
 
+/** A song about feelings (area P): its words and Suno fields per language, in the order they are made. */
+function FeelingSongPanel({ song }: { song: FeelingSongDraft }) {
+  const languages = FEELING_SONG_ORDER.map((id) => DRAFT_LANGUAGES.find((language) => language.id === id)).filter((language) => language !== undefined);
+  return (
+    <section id={song.id} className="ideas-panel">
+      <h2>
+        {song.emoji} {song.title}
+      </h2>
+      <p>{song.about}</p>
+      <p className="ideas-hint">
+        Ideen:{" "}
+        {song.ideas.map((id) => (
+          <IdeaLink key={id} id={id} />
+        ))}{" "}
+        · Stimme: {song.voice === "female" ? "Frau (Vocal Gender: Female)" : "Mann (Vocal Gender: Male)"} · {song.bpm} BPM
+      </p>
+      <div className="ideas-song-style">
+        <div className="ideas-song-languages">
+          {languages.map((language) => (
+            <div key={language.id} lang={language.id}>
+              <h4>{language.label}</h4>
+              <PasteBlock field="Title" text={song.names[language.id]} />
+              <PasteBlock field="Style of Music" text={`${song.style}, ${language.sungIn}`} />
+              <PasteBlock field="Exclude Styles" text={song.exclude} />
+              <PasteBlock field="Lyrics" text={feelingLyricsOf(song.words[language.id])} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /**
  * Hidden page for grown-ups, reached from /management/: the songs drafted for the timer (`content/songDrafts.ts`) with
  * their words in each language written so far and every Suno field as a block to copy, above them how to make them and
  * fit them to the timer's lengths (5 or 10 minutes) – to read in peace and to pick one before a session makes it (user request, 26
- * November 2026). `#<song id>` in the address shows that song.
+ * November 2026) –, then the songs about feelings (`content/feelingSongDrafts.ts`, area P) in every app language.
+ * `#<song id>` in the address shows that song.
  */
 export function SongsPage() {
   useTitle("Lieder für Suno");
@@ -93,7 +128,8 @@ export function SongsPage() {
       </h1>
       <p className="home-subtitle">
         Entwürfe für Timer-Lieder, fertig zum Einfügen auf suno.com: das eine Aufräumlied, 5 Minuten schnell und 10 Minuten ruhiger, mit seinen Worten auf
-        Englisch und Deutsch, die schnelle Fassung in allen sieben Sprachen. In Ruhe lesen, dann in einer neuen Claude-Session mit /musik-erzeugen weitermachen.
+        Englisch und Deutsch, die schnelle Fassung in allen sieben Sprachen – und die Lieder zu Gefühlen aus dem Buch „Gefühle“, in allen sieben Sprachen. In
+        Ruhe lesen, dann in einer neuen Claude-Session mit /musik-erzeugen weitermachen.
       </p>
 
       <Contents
@@ -102,6 +138,10 @@ export function SongsPage() {
           {
             title: "🎶 Lieder",
             entries: SONG_DRAFTS.map((song) => ({ id: song.id, label: `${song.emoji} ${song.title}`, note: `${song.names.en} / ${song.names.de}` })),
+          },
+          {
+            title: "💛 Lieder zu Gefühlen",
+            entries: FEELING_SONGS.map((song) => ({ id: song.id, label: `${song.emoji} ${song.title}`, note: `${song.names.en} / ${song.names.de}` })),
           },
         ]}
       />
@@ -119,6 +159,10 @@ export function SongsPage() {
 
       {SONG_DRAFTS.map((song) => (
         <SongPanel key={song.id} song={song} />
+      ))}
+
+      {FEELING_SONGS.map((song) => (
+        <FeelingSongPanel key={song.id} song={song} />
       ))}
 
       <BackToContents />
