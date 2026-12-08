@@ -30,7 +30,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 7. Dezember 2026 als „Click! Buckle Up“ (src/games/everyday/buckleUp.ts), Englisch zuerst und in alle sieben Sprachen übersetzt: Bruno, Tapsis Bärenfreund, will zu Oma, wird am Auto steif („Nein!“), Papa Bär benennt sein Gefühl, kündigt den Wechsel an („noch ein Turm“) und lässt ihn wählen, wie er einsteigt; Bruno klettert selbst, macht Klick, Papa prüft die Gurte, Teddy bekommt einen Gurt zum Spielen, unterwegs singen sie und zählen rote Autos, bei Oma ist Bruno stolz. Zwölf Seiten in fünf Abschnitten; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen in allen Sprachen sind noch nicht bestellt. Die Elternseite (U-25) und das kleine Anschnall-Lied (U-28) fehlen noch.",
+        "Geschrieben am 7. Dezember 2026 als „Click! Buckle Up“ (src/games/everyday/buckleUp.ts), Englisch zuerst und in alle sieben Sprachen übersetzt: Bruno, Tapsis Bärenfreund, will zu Oma, wird am Auto steif („Nein!“), Papa Bär benennt sein Gefühl, kündigt den Wechsel an („noch ein Turm“) und lässt ihn wählen, wie er einsteigt; Bruno klettert selbst, macht Klick, Papa prüft die Gurte, Teddy bekommt einen Gurt zum Spielen, unterwegs singen sie und zählen rote Autos, bei Oma ist Bruno stolz. Zwölf Seiten in fünf Abschnitten; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen in allen Sprachen sind noch nicht bestellt. Die Elternseite kam mit U-25; das kleine Anschnall-Lied (U-28) fehlt noch.",
     },
     {
       id: "U-03",
@@ -42,7 +42,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 7. Dezember 2026 als „Tapsi Feels Ill“ (src/games/everyday/feelingIll.ts, /alltagsgeschichten/krank/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi ist heiß und müde, Mama fühlt die Stirn und sagt ehrlich, was kommt; beim Fiebermessen hält Tapsi den Kuschelhasen (der Hase aus „Kita-Start“ statt eines Kuschelfuchses), wählt Spritze statt Löffel und den roten Becher, zählt bei den Nasentropfen selbst und gibt dem Hasen Spiel-Tropfen; Papa liest im Bett vor, am Morgen will Tapsi spielen. Elf Seiten in fünf Abschnitten, im Wohnzimmer aus „Abstillen“ und im Zimmer aus „Schnullerfee“; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen sind noch nicht bestellt. Die Elternseite fehlt wie bei allen Geschichten noch (U-25).",
+        "Geschrieben am 7. Dezember 2026 als „Tapsi Feels Ill“ (src/games/everyday/feelingIll.ts, /alltagsgeschichten/krank/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi ist heiß und müde, Mama fühlt die Stirn und sagt ehrlich, was kommt; beim Fiebermessen hält Tapsi den Kuschelhasen (der Hase aus „Kita-Start“ statt eines Kuschelfuchses), wählt Spritze statt Löffel und den roten Becher, zählt bei den Nasentropfen selbst und gibt dem Hasen Spiel-Tropfen; Papa liest im Bett vor, am Morgen will Tapsi spielen. Elf Seiten in fünf Abschnitten, im Wohnzimmer aus „Abstillen“ und im Zimmer aus „Schnullerfee“; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen sind noch nicht bestellt. Die Elternseite kam mit U-25.",
     },
     {
       id: "U-04",
@@ -54,7 +54,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 7. Dezember 2026 als „The Little Prick“ (src/games/everyday/littlePrick.ts, /alltagsgeschichten/pieks/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Mama Bär sagt Bruno ehrlich „es piekst kurz, ich halte dich“, Teddy kommt mit, im Wartezimmer üben sie das Pusten wie bei einer Kerze, beim Pieks sitzt Bruno auf Mamas Schoß, sagt „Aua!“ und weint, Mama hält ihn („Das hat wehgetan. Ich bin da.“); er sucht sein Sternenpflaster selbst aus, sagt stolz „Es hat gepiekst. Und ich hab gepustet!“ und impft zu Hause Teddy mit der Spielzeugspritze. Die Ärztin ist eine Bärin, keine Nadel ist im Bild. Zwölf Seiten in fünf Abschnitten; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen sind noch nicht bestellt. Die Elternseite mit dem BZgA-Merkblatt fehlt wie bei allen Geschichten noch (U-25).",
+        "Geschrieben am 7. Dezember 2026 als „The Little Prick“ (src/games/everyday/littlePrick.ts, /alltagsgeschichten/pieks/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Mama Bär sagt Bruno ehrlich „es piekst kurz, ich halte dich“, Teddy kommt mit, im Wartezimmer üben sie das Pusten wie bei einer Kerze, beim Pieks sitzt Bruno auf Mamas Schoß, sagt „Aua!“ und weint, Mama hält ihn („Das hat wehgetan. Ich bin da.“); er sucht sein Sternenpflaster selbst aus, sagt stolz „Es hat gepiekst. Und ich hab gepustet!“ und impft zu Hause Teddy mit der Spielzeugspritze. Die Ärztin ist eine Bärin, keine Nadel ist im Bild. Zwölf Seiten in fünf Abschnitten; die Bilder warten in der Warteschlange (Claude Cloud), die Aufnahmen sind noch nicht bestellt. Die Elternseite mit dem Merkblatt der BIÖG zum schmerzarmen Impfen kam mit U-25.",
     },
     {
       id: "U-05",
@@ -66,7 +66,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 7. Dezember 2026 als „Mama Comes Back“ (src/games/everyday/mamaComesBack.ts, /alltagsgeschichten/wiederkommen/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi statt eines namenlosen Fuchskinds, die Babysitterin ist Lena, eine junge Bärin; sie kommt zuerst zum Spielen, während Mama dabei ist; abends benennt Mama Tapsis Traurigkeit, ihr Abschied ist immer gleich (Kuss auf die Nase, eine Umarmung, Winken am Fenster), sie legt Tapsi ihr rotes Halstuch um und sagt „Wenn du schläfst, komme ich, und morgens bin ich da“; Tapsi kuschelt das Halstuch, isst mit Lena Brot und Gurke, schläft beim Vorlesen ein, und morgens weckt Mama. Elf Seiten in vier Abschnitten; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite fehlt noch (U-25).",
+        "Geschrieben am 7. Dezember 2026 als „Mama Comes Back“ (src/games/everyday/mamaComesBack.ts, /alltagsgeschichten/wiederkommen/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi statt eines namenlosen Fuchskinds, die Babysitterin ist Lena, eine junge Bärin; sie kommt zuerst zum Spielen, während Mama dabei ist; abends benennt Mama Tapsis Traurigkeit, ihr Abschied ist immer gleich (Kuss auf die Nase, eine Umarmung, Winken am Fenster), sie legt Tapsi ihr rotes Halstuch um und sagt „Wenn du schläfst, komme ich, und morgens bin ich da“; Tapsi kuschelt das Halstuch, isst mit Lena Brot und Gurke, schläft beim Vorlesen ein, und morgens weckt Mama. Elf Seiten in vier Abschnitten; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-06",
@@ -78,7 +78,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 7. Dezember 2026 als „Who Lives in the Shadow?“ (src/games/everyday/shadow.ts, /alltagsgeschichten/schatten/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi sieht nach dem Lichtausmachen einen großen Schatten, Papa Fuchs kommt sofort, nimmt den Schreck ernst („Zeig mal“), gibt Tapsi die Taschenlampe, und es ist nur der blaue Bademantel am Haken; dann Schattentiere (ein Hase von Tapsi, ein Bär von Papa), das Nachtlicht bleibt an, der Kuschelhase hält Wache. Kein Kuschelfuchs: Tapsis Kuscheltier ist der Hase. Zehn Seiten in fünf Abschnitten, alle in Tapsis Zimmer aus „Schnullerfee“ bei Nacht; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite fehlt noch (U-25).",
+        "Geschrieben am 7. Dezember 2026 als „Who Lives in the Shadow?“ (src/games/everyday/shadow.ts, /alltagsgeschichten/schatten/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Tapsi sieht nach dem Lichtausmachen einen großen Schatten, Papa Fuchs kommt sofort, nimmt den Schreck ernst („Zeig mal“), gibt Tapsi die Taschenlampe, und es ist nur der blaue Bademantel am Haken; dann Schattentiere (ein Hase von Tapsi, ein Bär von Papa), das Nachtlicht bleibt an, der Kuschelhase hält Wache. Kein Kuschelfuchs: Tapsis Kuscheltier ist der Hase. Zehn Seiten in fünf Abschnitten, alle in Tapsis Zimmer aus „Schnullerfee“ bei Nacht; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-07",
@@ -90,7 +90,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 7. Dezember 2026 als „When Anger Comes“ (src/games/everyday/anger.ts, /alltagsgeschichten/wut/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Brunos Turm fällt, er stampft und schreit „Nein!“, Mama Bär setzt sich daneben und sagt nur „Du bist wütend“; dazu kam eine Seite, auf der die Grenze bleibt: Bruno will einen Klotz werfen, Mama hält seine Pfote („Nicht werfen. Du kannst stampfen.“); er stampft aufs Kissen, sie pusten die Wut weg, er wird ruhig, sie kuscheln und bauen den Turm zusammen neu. Elf Seiten in vier Abschnitten im Wohnzimmer der Bären; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite fehlt noch (U-25).",
+        "Geschrieben am 7. Dezember 2026 als „When Anger Comes“ (src/games/everyday/anger.ts, /alltagsgeschichten/wut/), Englisch zuerst und in alle sieben Sprachen übersetzt, ihre Karte „in Bearbeitung“: Brunos Turm fällt, er stampft und schreit „Nein!“, Mama Bär setzt sich daneben und sagt nur „Du bist wütend“; dazu kam eine Seite, auf der die Grenze bleibt: Bruno will einen Klotz werfen, Mama hält seine Pfote („Nicht werfen. Du kannst stampfen.“); er stampft aufs Kissen, sie pusten die Wut weg, er wird ruhig, sie kuscheln und bauen den Turm zusammen neu. Elf Seiten in vier Abschnitten im Wohnzimmer der Bären; Bilder in der Warteschlange, Aufnahmen noch nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-08",
@@ -102,7 +102,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „We're Moving“ (src/games/everyday/moving.ts, /alltagsgeschichten/umzug/) mit Bruno statt Fuchskind, damit Tapsis Zuhause aus den Kapitelbüchern bleibt: Bruno packt seine eigene Kiste, Teddy zuletzt hinein, damit er zuerst herauskommt; Mama Bär sagt, dass Abschied traurig ist, auch für sie; Tschüss zu den Zimmern, Kiste und Bett in den Umzugswagen; das neue Zimmer ist fremd, Bruno packt seine Kiste zuerst aus; dasselbe Bett, dasselbe Abendlied, am nächsten Tag ein neuer Spielplatz, Winken aus dem neuen Fenster. Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; die Bilder warten in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kommt mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „We're Moving“ (src/games/everyday/moving.ts, /alltagsgeschichten/umzug/) mit Bruno statt Fuchskind, damit Tapsis Zuhause aus den Kapitelbüchern bleibt: Bruno packt seine eigene Kiste, Teddy zuletzt hinein, damit er zuerst herauskommt; Mama Bär sagt, dass Abschied traurig ist, auch für sie; Tschüss zu den Zimmern, Kiste und Bett in den Umzugswagen; das neue Zimmer ist fremd, Bruno packt seine Kiste zuerst aus; dasselbe Bett, dasselbe Abendlied, am nächsten Tag ein neuer Spielplatz, Winken aus dem neuen Fenster. Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; die Bilder warten in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-09",
@@ -114,7 +114,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Bruno Goes to Hospital“ (hospital.ts, /alltagsgeschichten/krankenhaus/): Papa Bär erklärt ehrlich, dass die Ärzte Brunos Ohr gesund machen und er bei ihm bleibt; Bruno packt seinen Rucksack, Teddy kommt mit; Armband, eigenes Bett, Papa schläft daneben; der Pfleger Theo zeigt die Maske, Bruno hält sie selbst und pustet hinein („riecht ein bisschen komisch“); Papa hält die Pfote, bis er einschläft, ist beim Aufwachen da, das Ohr verbunden und „ein bisschen wund“; ein Eis, nach Hause, Teddy bekommt einen Verband. Kein Bild zeigt Nadel, Skalpell oder Blut. Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Bruno Goes to Hospital“ (hospital.ts, /alltagsgeschichten/krankenhaus/): Papa Bär erklärt ehrlich, dass die Ärzte Brunos Ohr gesund machen und er bei ihm bleibt; Bruno packt seinen Rucksack, Teddy kommt mit; Armband, eigenes Bett, Papa schläft daneben; der Pfleger Theo zeigt die Maske, Bruno hält sie selbst und pustet hinein („riecht ein bisschen komisch“); Papa hält die Pfote, bis er einschläft, ist beim Aufwachen da, das Ohr verbunden und „ein bisschen wund“; ein Eis, nach Hause, Teddy bekommt einen Verband. Kein Bild zeigt Nadel, Skalpell oder Blut. Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-10",
@@ -126,7 +126,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „I Get Dressed!“ (gettingDressed.ts, /alltagsgeschichten/anziehen/) mit Oma Bär statt Opa, die es schon gibt: Bruno wacht bei Oma auf und will lieber spielen; beim Wickeln hält er die neue Windel selbst; Hose, dann zwei Pullis zur Wahl, Kopf rein – wo ist Bruno? Da!; die Socken selbst, Oma hilft an der Ferse; welcher Fuß zuerst in den Stiefel; ein Blick in den Spiegel, die Mütze, raus in den Schnee. Brunos Kleidung folgt der Seite (brunoWears in pictures.ts). Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „I Get Dressed!“ (gettingDressed.ts, /alltagsgeschichten/anziehen/) mit Oma Bär statt Opa, die es schon gibt: Bruno wacht bei Oma auf und will lieber spielen; beim Wickeln hält er die neue Windel selbst; Hose, dann zwei Pullis zur Wahl, Kopf rein – wo ist Bruno? Da!; die Socken selbst, Oma hilft an der Ferse; welcher Fuß zuerst in den Stiefel; ein Blick in den Spiegel, die Mütze, raus in den Schnee. Brunos Kleidung folgt der Seite (brunoWears in pictures.ts). Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-11",
@@ -138,7 +138,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Stop, Not Hit“ (noHitting.ts, /alltagsgeschichten/hauen/): Bruno nimmt Tapsis Bagger im Sandkasten, Tapsi haut; Papa Fuchs hält Tapsis Pfote ruhig: „Du warst wütend. Hauen tut weh.“; Tapsi ist traurig, pustet auf Brunos Arm und hält Papas kühle Trinkflasche darauf (statt Kühlpad, das auf dem Spielplatz niemand dabeihat) – niemand muss sich entschuldigen; Papa zeigt die ausgestreckte Pfote mit „Stopp! Meins!“, Tapsi nutzt sie, als Bruno wieder greift; am Ende bauen beide zusammen einen Sandberg. Elf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Stop, Not Hit“ (noHitting.ts, /alltagsgeschichten/hauen/): Bruno nimmt Tapsis Bagger im Sandkasten, Tapsi haut; Papa Fuchs hält Tapsis Pfote ruhig: „Du warst wütend. Hauen tut weh.“; Tapsi ist traurig, pustet auf Brunos Arm und hält Papas kühle Trinkflasche darauf (statt Kühlpad, das auf dem Spielplatz niemand dabeihat) – niemand muss sich entschuldigen; Papa zeigt die ausgestreckte Pfote mit „Stopp! Meins!“, Tapsi nutzt sie, als Bruno wieder greift; am Ende bauen beide zusammen einen Sandberg. Elf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-12",
@@ -150,7 +150,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „First You, Then Me“ (takingTurns.ts, /alltagsgeschichten/abwechseln/): Bruno und Oma Bär kommen auf den Spielplatz, heute geht nur eine Schaukel, und Tapsi sitzt darauf; Bruno will sofort und ist traurig, Oma sagt „Warten ist schwer“ und schlägt vor, bis zehn zu zählen; Bruno zählt selbst mit, schaukelt, zählt dann für Tapsi und gibt die Schaukel von sich aus weiter, und beide lachen. Niemandem wird etwas weggenommen. Elf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „First You, Then Me“ (takingTurns.ts, /alltagsgeschichten/abwechseln/): Bruno und Oma Bär kommen auf den Spielplatz, heute geht nur eine Schaukel, und Tapsi sitzt darauf; Bruno will sofort und ist traurig, Oma sagt „Warten ist schwer“ und schlägt vor, bis zehn zu zählen; Bruno zählt selbst mit, schaukelt, zählt dann für Tapsi und gibt die Schaukel von sich aus weiter, und beide lachen. Niemandem wird etwas weggenommen. Elf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-13",
@@ -162,7 +162,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „The Tasting Plate“ (tasting.ts, /alltagsgeschichten/probieren/) mit Bruno und Papa Bär statt eines Fuchskinds, weil Tapsis Zuhause keine Küche aus den Kapitelbüchern hat: Brokkoli liegt neu auf dem Teller, „Bäh!“ – „Du musst nicht.“; Bruno schaut, riecht, tippt an, leckt kurz und legt ihn aufs kleine gelbe Probier-Tellerchen; Papa isst seinen eigenen, ohne zu überreden; ein paar Tage später beißt Bruno ein kleines Stück ab und sagt dann „Genug“ – und das ist in Ordnung. Elf Seiten in vier Abschnitten in der Küche der Bären, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „The Tasting Plate“ (tasting.ts, /alltagsgeschichten/probieren/) mit Bruno und Papa Bär statt eines Fuchskinds, weil Tapsis Zuhause keine Küche aus den Kapitelbüchern hat: Brokkoli liegt neu auf dem Teller, „Bäh!“ – „Du musst nicht.“; Bruno schaut, riecht, tippt an, leckt kurz und legt ihn aufs kleine gelbe Probier-Tellerchen; Papa isst seinen eigenen, ohne zu überreden; ein paar Tage später beißt Bruno ein kleines Stück ab und sagt dann „Genug“ – und das ist in Ordnung. Elf Seiten in vier Abschnitten in der Küche der Bären, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-14",
@@ -174,7 +174,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Boom Goes the Sky“ (thunder.ts, /alltagsgeschichten/gewitter/) mit Tapsi und Mama Fuchs statt eines Bärenkinds, im Wohnzimmer aus „Abstillen“: Blitz und Bumm, Mama sagt „Es ist sehr laut. Aber hier drinnen sind wir sicher.“ und erklärt ehrlich, was Donner ist; Tapsi hält sich die Ohren zu, sie zählen zwischen Blitz und Donner (beim nächsten Mal bis sieben: das Gewitter zieht weg), bauen eine Höhle aus der Decke vom Sessel zum Sofa, und am Ende steht ein Regenbogen über dem Garten. Zehn Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25. Die Fassung für Silvester ist U-29.",
+        "Geschrieben am 8. Dezember 2026 als „Boom Goes the Sky“ (thunder.ts, /alltagsgeschichten/gewitter/) mit Tapsi und Mama Fuchs statt eines Bärenkinds, im Wohnzimmer aus „Abstillen“: Blitz und Bumm, Mama sagt „Es ist sehr laut. Aber hier drinnen sind wir sicher.“ und erklärt ehrlich, was Donner ist; Tapsi hält sich die Ohren zu, sie zählen zwischen Blitz und Donner (beim nächsten Mal bis sieben: das Gewitter zieht weg), bauen eine Höhle aus der Decke vom Sessel zum Sofa, und am Ende steht ein Regenbogen über dem Garten. Zehn Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25. Die Fassung für Silvester ist U-29.",
     },
     {
       id: "U-15",
@@ -186,7 +186,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „We're Flying!“ (flying.ts, /alltagsgeschichten/fliegen/): Tapsi packt den eigenen Rucksack (Hase, Buch, Snack) im Zimmer aus der „Schnullerfee“; am großen Flughafen hält Tapsi Papas Pfote, Rucksack und Hase fahren durch den kleinen Tunnel der Kontrolle und kommen wieder heraus; im Flugzeug Gurt klick, beim Start knacken die Ohren, Trinken und Gähnen helfen, draußen Wolken wie Kissen; im Ferienbett der Hase und dasselbe Gute-Nacht-Lied, am Morgen das Meer. Flughafen, Flugzeug, Ferienzimmer und Strand ohne andere Leute im Bild. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „We're Flying!“ (flying.ts, /alltagsgeschichten/fliegen/): Tapsi packt den eigenen Rucksack (Hase, Buch, Snack) im Zimmer aus der „Schnullerfee“; am großen Flughafen hält Tapsi Papas Pfote, Rucksack und Hase fahren durch den kleinen Tunnel der Kontrolle und kommen wieder heraus; im Flugzeug Gurt klick, beim Start knacken die Ohren, Trinken und Gähnen helfen, draußen Wolken wie Kissen; im Ferienbett der Hase und dasselbe Gute-Nacht-Lied, am Morgen das Meer. Flughafen, Flugzeug, Ferienzimmer und Strand ohne andere Leute im Bild. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-16",
@@ -198,7 +198,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Splash! At the Pool“ (pool.ts, /alltagsgeschichten/schwimmbad/) mit Bruno und Papa Bär, beide in Badehosen (brunoWears, WHO.papa): Bruno klammert sich an Papa, planscht vom Rand mit den Füßen, gießt sich Wasser über die eigene Pfote, Papa fragt „Willst du rein? Du entscheidest.“, trägt ihn langsam hinein; Blubbern, ein Spritzer ins Gesicht, den Bruno selbst wegwischt, „Nochmal!“, die warme Dusche und im Handtuch „Nächstes Mal plansche ich wieder!“. Niemand wird untergetaucht. Zehn Seiten in vier Abschnitten im Hallenbad, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Splash! At the Pool“ (pool.ts, /alltagsgeschichten/schwimmbad/) mit Bruno und Papa Bär, beide in Badehosen (brunoWears, WHO.papa): Bruno klammert sich an Papa, planscht vom Rand mit den Füßen, gießt sich Wasser über die eigene Pfote, Papa fragt „Willst du rein? Du entscheidest.“, trägt ihn langsam hinein; Blubbern, ein Spritzer ins Gesicht, den Bruno selbst wegwischt, „Nochmal!“, die warme Dusche und im Handtuch „Nächstes Mal plansche ich wieder!“. Niemand wird untergetaucht. Zehn Seiten in vier Abschnitten im Hallenbad, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-17",
@@ -210,7 +210,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Little Claws“ (claws.ts, /alltagsgeschichten/krallen/) mit Tapsi und Mama Fuchs statt Oma, die es in diesen Geschichten noch nicht gibt: nach dem Baden sind die Krallen weich und lang, Tapsi versteckt die Pfoten („Keine Schere!“), Mama: „Wir machen ganz langsam“; zuerst ist der Hase dran (Mama tut nur so), dann zählt Tapsi jede Kralle mit und feilt sie selbst glatt – eine Pfote heute, die andere morgen; am Morgen tupft Tapsi sich Sonnencreme-Punkte auf Nase und Wangen, Mama verreibt sie, Sonnenhut auf und raus in den Garten. Zehn Seiten in vier Abschnitten in Tapsis Zimmer, Wohnzimmer und Garten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Little Claws“ (claws.ts, /alltagsgeschichten/krallen/) mit Tapsi und Mama Fuchs statt Oma, die es in diesen Geschichten noch nicht gibt: nach dem Baden sind die Krallen weich und lang, Tapsi versteckt die Pfoten („Keine Schere!“), Mama: „Wir machen ganz langsam“; zuerst ist der Hase dran (Mama tut nur so), dann zählt Tapsi jede Kralle mit und feilt sie selbst glatt – eine Pfote heute, die andere morgen; am Morgen tupft Tapsi sich Sonnencreme-Punkte auf Nase und Wangen, Mama verreibt sie, Sonnenhut auf und raus in den Garten. Zehn Seiten in vier Abschnitten in Tapsis Zimmer, Wohnzimmer und Garten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-18",
@@ -222,7 +222,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Papa Goes Away“ (papaAway.ts, /alltagsgeschichten/verreisen/): Papa Bär packt den Koffer, Bruno legt seinen Kieselstein hinein („Damit du an mich denkst“), „nach dreimal Schlafen“ – zusammen malen sie drei Monde auf ein Blatt an der Wand statt eines Kalenders am Kühlschrank (alles im Wohnzimmer der Bären); Papa verabschiedet sich an der Tür, nie heimlich; Bruno ist traurig, Mama Bär: „Du vermisst Papa. Ich auch.“; jeden Morgen streicht Bruno einen Mond durch, abends ruft Papa an und hält den Kiesel in die Kamera; nach dem letzten Mond ist Papa zurück und gibt den Kiesel wieder. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25. Der Verweis auf „Wie lange warten?“ kommt mit der Elternseite.",
+        "Geschrieben am 8. Dezember 2026 als „Papa Goes Away“ (papaAway.ts, /alltagsgeschichten/verreisen/): Papa Bär packt den Koffer, Bruno legt seinen Kieselstein hinein („Damit du an mich denkst“), „nach dreimal Schlafen“ – zusammen malen sie drei Monde auf ein Blatt an der Wand statt eines Kalenders am Kühlschrank (alles im Wohnzimmer der Bären); Papa verabschiedet sich an der Tür, nie heimlich; Bruno ist traurig, Mama Bär: „Du vermisst Papa. Ich auch.“; jeden Morgen streicht Bruno einen Mond durch, abends ruft Papa an und hält den Kiesel in die Kamera; nach dem letzten Mond ist Papa zurück und gibt den Kiesel wieder. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25. Die Elternseite (U-25) rät, die Schlafe auf einem Bild abzuhaken, ohne auf „Wie lange warten?“ zu verweisen: sie nennt nur, was ihre Quellen sagen.",
     },
     {
       id: "U-19",
@@ -270,7 +270,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Friends Again“ (makingUp.ts, /alltagsgeschichten/wiedergut/) im Sandkasten des Spielplatzes aus U-11 und U-12, mit Mama Fuchs und Papa Bär auf der Bank: beide wollen die rote Schaufel, Bruno schubst, die Burg fällt um, beide weinen; niemand fragt, wer schuld ist – erst sitzt jedes Kind auf dem Schoß seines Großen und atmet, dann sagt Tapsi „Ich wollte auch schaufeln“, Bruno „Ich auch“, Bruno holt seinen Eimer, einer schaufelt, einer füllt, die neue Burg wird größer, und Bruno setzt eine Muschel auf die Spitze. Kein „Sag Entschuldigung!“. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Friends Again“ (makingUp.ts, /alltagsgeschichten/wiedergut/) im Sandkasten des Spielplatzes aus U-11 und U-12, mit Mama Fuchs und Papa Bär auf der Bank: beide wollen die rote Schaufel, Bruno schubst, die Burg fällt um, beide weinen; niemand fragt, wer schuld ist – erst sitzt jedes Kind auf dem Schoß seines Großen und atmet, dann sagt Tapsi „Ich wollte auch schaufeln“, Bruno „Ich auch“, Bruno holt seinen Eimer, einer schaufelt, einer füllt, die neue Burg wird größer, und Bruno setzt eine Muschel auf die Spitze. Kein „Sag Entschuldigung!“. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-23",
@@ -282,7 +282,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Bruno Comforts“ (comforting.ts, /alltagsgeschichten/troesten/): auf dem Spielplatz rutscht Tapsi, fällt unten hin, schürft sich das Knie und weint; Bruno weiß erst nicht, was er tun soll, fragt dann „Tut's weh?“, gibt seinen Teddy („Teddy hilft“), setzt sich daneben und streichelt Tapsis Rücken; Papa Fuchs bringt ein Sternenpflaster, bald lachen beide. Abends erzählt Bruno Mama Bär davon, und sie freut sich über das, was er getan hat („Du hast gesehen, dass Tapsi traurig war, und hast geholfen“), nie „du bist so lieb“. Papa Fuchs ist allein mit beiden Kindern auf dem Spielplatz. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Bruno Comforts“ (comforting.ts, /alltagsgeschichten/troesten/): auf dem Spielplatz rutscht Tapsi, fällt unten hin, schürft sich das Knie und weint; Bruno weiß erst nicht, was er tun soll, fragt dann „Tut's weh?“, gibt seinen Teddy („Teddy hilft“), setzt sich daneben und streichelt Tapsis Rücken; Papa Fuchs bringt ein Sternenpflaster, bald lachen beide. Abends erzählt Bruno Mama Bär davon, und sie freut sich über das, was er getan hat („Du hast gesehen, dass Tapsi traurig war, und hast geholfen“), nie „du bist so lieb“. Papa Fuchs ist allein mit beiden Kindern auf dem Spielplatz. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-24",
@@ -294,7 +294,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Everyone Is Different“ (different.ts, /alltagsgeschichten/verschieden/) in der Kita aus „Kita-Start“ (Gruppenraum und Garten nach deren Bildern, mit Mia und Bruno): Ben ist ganz groß und Bruno ganz klein, Mo trägt eine Brille, Ella fährt im Rollstuhl, Ben spricht zwei Sprachen, und Tapsi ist der einzige Fuchs. Fragen geht in beide Richtungen – Ella fragt nach Tapsis buschigem Schwanz, Tapsi nach Ellas Rädern („Meine Beine können nicht laufen. Meine Räder bringen mich überallhin!“) –, so wird niemand als „das andere“ vorgeführt. Im Garten braucht man alle: Mo entdeckt den Ball im Baum, Ben holt ihn, Bruno krabbelt in den Tunnel, Ella ist die Lok; am Ende singen alle im Kreis. Der Fuchs mit Brille aus der Idee ist hier ein Bär (Mo), wie alle Kinder außer Tapsi: die Bilder zeichnen keinen zweiten Fuchs neben Tapsi. Elf Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Everyone Is Different“ (different.ts, /alltagsgeschichten/verschieden/) in der Kita aus „Kita-Start“ (Gruppenraum und Garten nach deren Bildern, mit Mia und Bruno): Ben ist ganz groß und Bruno ganz klein, Mo trägt eine Brille, Ella fährt im Rollstuhl, Ben spricht zwei Sprachen, und Tapsi ist der einzige Fuchs. Fragen geht in beide Richtungen – Ella fragt nach Tapsis buschigem Schwanz, Tapsi nach Ellas Rädern („Meine Beine können nicht laufen. Meine Räder bringen mich überallhin!“) –, so wird niemand als „das andere“ vorgeführt. Im Garten braucht man alle: Mo entdeckt den Ball im Baum, Ben holt ihn, Bruno krabbelt in den Tunnel, Ella ist die Lok; am Ende singen alle im Kreis. Der Fuchs mit Brille aus der Idee ist hier ein Bär (Mo), wie alle Kinder außer Tapsi: die Bilder zeichnen keinen zweiten Fuchs neben Tapsi. Elf Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-25",
@@ -304,6 +304,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Gehört zu jeder Geschichte (Bereich U); beim Bau von U-01 und U-02 (7. Dezember 2026) blieb sie offen, weil das gemeinsame Buch sie noch nicht kann.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Gebaut am 8. Dezember 2026: Unter der letzten Seite jeder Geschichte steht neben „Seite 10 von 10“ klein und unterstrichen „Für Eltern“; es öffnet ein Blatt aus dem Papier des Buchs über dem Ende (ParentsPage, ChapterBook parents), mit eigenem Schritt in der Adresse (?seite= eins nach der letzten Seite) und ◀ zurück zum Ende, das darunter bleibt, sodass der Pokal nicht zweimal kommt. Für alle 36 Geschichten zwei bis vier kurze Absätze, was die Geschichte zeigt und was hilft (bei Gesundheitsthemen, wann zum Arzt), dann der gemeinsame Rat, mehrmals zusammen zu lesen und zu fragen, und die Quellen als Links – jede Seite vorher gelesen (Recherche „elternseiten“, rund 90 Fachseiten), Englisch zuerst und in alle sieben Sprachen übersetzt, nur mit der Seite des Spiels geladen. Schlichte Sätze ohne Auszeichnung, damit sie die Videobeschreibung werden (Y-40); everyday.test.ts prüft jede Geschichte in jeder Sprache.",
     },
     {
       id: "U-26",
@@ -346,7 +349,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Bang Goes the Sky“ / „Peng macht der Himmel“ (newYear.ts, /alltagsgeschichten/silvester/) mit Tapsi, Mama und Papa Fuchs im Wohnzimmer aus „Abstillen“ und Tapsis Zimmer aus der „Schnullerfee“: Mama erzählt vorher, dass es später laut wird; beim ersten Knall erschrickt Tapsi, Mama: „Es ist sehr laut. Aber hier drinnen sind wir sicher. Das ist Feuerwerk.“; Papa bringt einen Gehörschutz, Tapsi setzt ihn selbst auf und wählt den ruhigen Platz (das Kinderzimmer mit Hasen und Nachtlicht), vom Fenster aus sieht Tapsi die Lichter weit weg, dann gähnt Tapsi – niemand muss auf Mitternacht warten – und schläft ein; am Morgen „Frohes neues Jahr!“. Das Feuerwerk ist nur klein und fern im Fenster zu sehen. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Bang Goes the Sky“ / „Peng macht der Himmel“ (newYear.ts, /alltagsgeschichten/silvester/) mit Tapsi, Mama und Papa Fuchs im Wohnzimmer aus „Abstillen“ und Tapsis Zimmer aus der „Schnullerfee“: Mama erzählt vorher, dass es später laut wird; beim ersten Knall erschrickt Tapsi, Mama: „Es ist sehr laut. Aber hier drinnen sind wir sicher. Das ist Feuerwerk.“; Papa bringt einen Gehörschutz, Tapsi setzt ihn selbst auf und wählt den ruhigen Platz (das Kinderzimmer mit Hasen und Nachtlicht), vom Fenster aus sieht Tapsi die Lichter weit weg, dann gähnt Tapsi – niemand muss auf Mitternacht warten – und schläft ein; am Morgen „Frohes neues Jahr!“. Das Feuerwerk ist nur klein und fern im Fenster zu sehen. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-30",
@@ -358,7 +361,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „One More Slide“ (homeTime.ts, /alltagsgeschichten/nachhause/) mit Bruno und Papa Bär: Papa kündigt an („noch zweimal rutschen“), Bruno stampft „Nein!“, Papa benennt es („Aufhören ist schwer“), Bruno zählt selbst „Eins!“ – „Zwei!“, winkt der Rutsche Tschüss, trägt den Eimer, sucht aus, ob er wie ein Hase hüpft oder wie ein Fuchs schleicht, schleicht mit Papa heim, und zu Hause wartet das grüne Bilderbuch. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „One More Slide“ (homeTime.ts, /alltagsgeschichten/nachhause/) mit Bruno und Papa Bär: Papa kündigt an („noch zweimal rutschen“), Bruno stampft „Nein!“, Papa benennt es („Aufhören ist schwer“), Bruno zählt selbst „Eins!“ – „Zwei!“, winkt der Rutsche Tschüss, trägt den Eimer, sucht aus, ob er wie ein Hase hüpft oder wie ein Fuchs schleicht, schleicht mit Papa heim, und zu Hause wartet das grüne Bilderbuch. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-31",
@@ -370,7 +373,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „The Big Dog“ (bigDog.ts, /alltagsgeschichten/hund/): im Park kommt ein großer, struppiger Hund, Tapsi versteckt sich hinter Mamas Beinen, Mama nimmt Tapsi auf den Arm („Du darfst Angst haben“), sie schauen von weitem zu, wie er einen Stock holt; die Besitzerin (eine Bärin in grüner Regenjacke) fragt, Tapsi sagt Nein, und das ist in Ordnung. An einem anderen Tag fragt Tapsi beim kleinen, ruhigen Hund selbst „Darf ich ihn streicheln?“, hält die Pfote zum Schnuppern hin und streichelt den Rücken. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „The Big Dog“ (bigDog.ts, /alltagsgeschichten/hund/): im Park kommt ein großer, struppiger Hund, Tapsi versteckt sich hinter Mamas Beinen, Mama nimmt Tapsi auf den Arm („Du darfst Angst haben“), sie schauen von weitem zu, wie er einen Stock holt; die Besitzerin (eine Bärin in grüner Regenjacke) fragt, Tapsi sagt Nein, und das ist in Ordnung. An einem anderen Tag fragt Tapsi beim kleinen, ruhigen Hund selbst „Darf ich ihn streicheln?“, hält die Pfote zum Schnuppern hin und streichelt den Rücken. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-32",
@@ -382,7 +385,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „A Bad Dream“ (badDream.ts, /alltagsgeschichten/traum/) mit Bruno und Papa Bär in Brunos Zimmer aus „Wir ziehen um“ bei Nacht: Bruno wacht weinend auf („etwas Großes war hinter mir“), Papa kommt sofort, macht das Nachtlicht an und hält ihn („Das war ein Traum. Ich bin da. Du bist in deinem Bett.“), Bruno erzählt, Papa hört zu („Das war gruselig“), sie atmen zusammen, Bruno dreht das Kissen auf die Seite der guten Träume, Teddy legt sich dazu, Papa summt das Abendlied; am Morgen malt Bruno das Große in der Küche und setzt ihm einen lustigen Hut auf. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt. Was die Elternseite zum Nachtschreck sagen soll (nach AAP oder BZgA), kommt mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „A Bad Dream“ (badDream.ts, /alltagsgeschichten/traum/) mit Bruno und Papa Bär in Brunos Zimmer aus „Wir ziehen um“ bei Nacht: Bruno wacht weinend auf („etwas Großes war hinter mir“), Papa kommt sofort, macht das Nachtlicht an und hält ihn („Das war ein Traum. Ich bin da. Du bist in deinem Bett.“), Bruno erzählt, Papa hört zu („Das war gruselig“), sie atmen zusammen, Bruno dreht das Kissen auf die Seite der guten Träume, Teddy legt sich dazu, Papa summt das Abendlied; am Morgen malt Bruno das Große in der Küche und setzt ihm einen lustigen Hut auf. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt. Was die Elternseite zum Nachtschreck sagt (nach AAP, NHS und BIÖG), kam mit U-25.",
     },
     {
       id: "U-33",
@@ -406,7 +409,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „All By Myself – Almost!“ (allByMyself.ts, /alltagsgeschichten/allein/) mit Bruno und Mama Bär: der Reißverschluss der gelben Jacke klemmt, Bruno wirft die Jacke hin, Mama setzt sich daneben und wartet, fragt „ein bisschen helfen, oder noch mal probieren?“, Bruno probiert noch mal, Mama hält unten fest, Bruno zieht allein hoch – zipp; Mama lobt das Tun („Du hast es immer wieder probiert“). Später beim Puzzle bittet Bruno selbst um Hilfe. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „All By Myself – Almost!“ (allByMyself.ts, /alltagsgeschichten/allein/) mit Bruno und Mama Bär: der Reißverschluss der gelben Jacke klemmt, Bruno wirft die Jacke hin, Mama setzt sich daneben und wartet, fragt „ein bisschen helfen, oder noch mal probieren?“, Bruno probiert noch mal, Mama hält unten fest, Bruno zieht allein hoch – zipp; Mama lobt das Tun („Du hast es immer wieder probiert“). Später beim Puzzle bittet Bruno selbst um Hilfe. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-35",
@@ -417,7 +420,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       effort: "S",
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Waking Up Takes Time“ (wakingUp.ts, /alltagsgeschichten/aufwachen/) mit Tapsi und Mama Fuchs: nach dem Mittagsschlaf ist alles falsch („Nicht diese Socke! Nicht der Becher! Geh weg, Mama!“), Mama drängt nicht, setzt sich still dazu und wartet, Tapsi kriecht auf ihren Schoß, Mama öffnet den Vorhang ein Stück, im Wohnzimmer gibt es Apfelschnitze und Wasser, Tapsi lächelt („Mama, jetzt bin ich wach!“) und will spielen. Acht Seiten in drei Abschnitten, ruhig erzählt, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Waking Up Takes Time“ (wakingUp.ts, /alltagsgeschichten/aufwachen/) mit Tapsi und Mama Fuchs: nach dem Mittagsschlaf ist alles falsch („Nicht diese Socke! Nicht der Becher! Geh weg, Mama!“), Mama drängt nicht, setzt sich still dazu und wartet, Tapsi kriecht auf ihren Schoß, Mama öffnet den Vorhang ein Stück, im Wohnzimmer gibt es Apfelschnitze und Wasser, Tapsi lächelt („Mama, jetzt bin ich wach!“) und will spielen. Acht Seiten in drei Abschnitten, ruhig erzählt, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-36",
@@ -429,7 +432,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Uncle Bear Visits“ (visitor.ts, /alltagsgeschichten/besuch/) mit Bruno, Papa Bär und Onkel Bär mit Bart (kariertes Flanellhemd): Bruno versteckt sich hinter Papa, darf erst nur schauen („Niemand muss umarmen“), der Onkel baut ruhig auf dem Boden einen Turm, Bruno kommt näher, reicht einen Klotz, sie bauen bis zum Umfallen und lachen; zum Abschied darf Bruno wählen – winken, abklatschen oder umarmen – und winkt. Neun Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Uncle Bear Visits“ (visitor.ts, /alltagsgeschichten/besuch/) mit Bruno, Papa Bär und Onkel Bär mit Bart (kariertes Flanellhemd): Bruno versteckt sich hinter Papa, darf erst nur schauen („Niemand muss umarmen“), der Onkel baut ruhig auf dem Boden einen Turm, Bruno kommt näher, reicht einen Klotz, sie bauen bis zum Umfallen und lachen; zum Abschied darf Bruno wählen – winken, abklatschen oder umarmen – und winkt. Neun Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-37",
@@ -441,7 +444,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Stop Means Stop“ (stopMeansStop.ts, /alltagsgeschichten/stopp/) im Wohnzimmer der Füchse: Papa kitzelt, Tapsi lacht, bis es zu viel wird – „Stopp!“; Papa hört sofort auf, Hände hoch („Du hast Stopp gesagt. Ich höre auf.“), wartet, und Tapsi bestimmt: „Nochmal – aber nur die Füße!“ Später kitzelt Tapsi Bruno, Bruno ruft „Stopp!“, und Tapsi hört sofort auf; sie bauen stattdessen einen Turm. Anders als die Idee drückt Tapsi nicht den Hasen: das Spiegelbild (Tapsi hört auf Brunos Stopp) zeigt dasselbe klarer. Neun Seiten in drei Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt. Die Elternseite mit einer gelesenen Fachstelle zur Vorbeugung (Körperteile benennen, gute und schlechte Geheimnisse) kommt mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Stop Means Stop“ (stopMeansStop.ts, /alltagsgeschichten/stopp/) im Wohnzimmer der Füchse: Papa kitzelt, Tapsi lacht, bis es zu viel wird – „Stopp!“; Papa hört sofort auf, Hände hoch („Du hast Stopp gesagt. Ich höre auf.“), wartet, und Tapsi bestimmt: „Nochmal – aber nur die Füße!“ Später kitzelt Tapsi Bruno, Bruno ruft „Stopp!“, und Tapsi hört sofort auf; sie bauen stattdessen einen Turm. Anders als die Idee drückt Tapsi nicht den Hasen: das Spiegelbild (Tapsi hört auf Brunos Stopp) zeigt dasselbe klarer. Neun Seiten in drei Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt. Die Elternseite mit einer gelesenen Fachstelle zur Vorbeugung (Körperteile benennen, gute und schlechte Geheimnisse) kam mit U-25.",
     },
     {
       id: "U-38",
@@ -452,7 +455,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „So Many People!“ (familyParty.ts, /alltagsgeschichten/fest/) mit Bruno und Mama Bär auf Oma Bärs Geburtstag (Onkel Bär aus „Besuch“, dazu eine Tante und zwei Cousins): es ist laut, warm und eng, Bruno klammert sich an Mamas Bein, Mama benennt es und geht mit ihm in Omas kleines Zimmer (Wasser, Teddy, ein Buch), dann geht er an Mamas Pfote zurück, schaut von Omas Schoß zu (statt Opa, der nicht gezeichnet ist) und hilft beim Kerzenauspusten; als er müde wird, fahren sie früher heim – „Das ist in Ordnung.“ Elf Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „So Many People!“ (familyParty.ts, /alltagsgeschichten/fest/) mit Bruno und Mama Bär auf Oma Bärs Geburtstag (Onkel Bär aus „Besuch“, dazu eine Tante und zwei Cousins): es ist laut, warm und eng, Bruno klammert sich an Mamas Bein, Mama benennt es und geht mit ihm in Omas kleines Zimmer (Wasser, Teddy, ein Buch), dann geht er an Mamas Pfote zurück, schaut von Omas Schoß zu (statt Opa, der nicht gezeichnet ist) und hilft beim Kerzenauspusten; als er müde wird, fahren sie früher heim – „Das ist in Ordnung.“ Elf Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-39",
@@ -463,7 +466,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „The Present Is for Lina“ (present.ts, /alltagsgeschichten/geschenk/): Tapsi hilft, den kleinen roten Ball für Lina (ein Bärenmädchen) einzupacken, bleibt an Linas Tür stehen und hält ihn fest; Mama benennt es („Du hättest den Ball gern selbst. Das ist schwer.“), Tapsi gibt ihn trotzdem und sieht Linas Freude, alle Kinder bekommen Kuchen (auch Bruno ist da), beim Abschied gibt es eine Tüte, und zu Hause pustet Tapsi daraus Seifenblasen: „Lina hat sich so gefreut!“ Kein Lob, die Freude der anderen ist die Antwort. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „The Present Is for Lina“ (present.ts, /alltagsgeschichten/geschenk/): Tapsi hilft, den kleinen roten Ball für Lina (ein Bärenmädchen) einzupacken, bleibt an Linas Tür stehen und hält ihn fest; Mama benennt es („Du hättest den Ball gern selbst. Das ist schwer.“), Tapsi gibt ihn trotzdem und sieht Linas Freude, alle Kinder bekommen Kuchen (auch Bruno ist da), beim Abschied gibt es eine Tüte, und zu Hause pustet Tapsi daraus Seifenblasen: „Lina hat sich so gefreut!“ Kein Lob, die Freude der anderen ist die Antwort. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-40",
@@ -475,7 +478,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Where Is Bunny?“ (lostBunny.ts, /alltagsgeschichten/hase/): zur Schlafenszeit fehlt Tapsis hellgrauer Kuschelhase, Tapsi weint, Mama benennt es und sucht mit Tapsi und Papa Fuchs (Bett, Fensterbrett, Sofa, Sessel), Mama gibt Tapsi ihr weiches Halstuch („Es riecht nach mir“), Tapsi schläft damit ein; am Morgen sitzt der Hase in der Bäckerei von gestern im Regal, und der Bäcker (ein Bär) lächelt. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Where Is Bunny?“ (lostBunny.ts, /alltagsgeschichten/hase/): zur Schlafenszeit fehlt Tapsis hellgrauer Kuschelhase, Tapsi weint, Mama benennt es und sucht mit Tapsi und Papa Fuchs (Bett, Fensterbrett, Sofa, Sessel), Mama gibt Tapsi ihr weiches Halstuch („Es riecht nach mir“), Tapsi schläft damit ein; am Morgen sitzt der Hase in der Bäckerei von gestern im Regal, und der Bäcker (ein Bär) lächelt. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
     {
       id: "U-41",
@@ -486,7 +489,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Geschrieben am 8. Dezember 2026 als „Just Watching First“ (justWatching.ts, /alltagsgeschichten/zuschauen/) mit Bruno und Oma Bär statt Opa (Oma ist schon gezeichnet): der Spielplatz ist voll und laut (zwei größere Bärenkinder, Ole und Ida, rutschen und schaukeln), Bruno bleibt am Rand, Oma drängt nicht („Wir schauen erst mal“), Bruno schaut von ihrem Schoß zu, buddelt dann neben Tapsi, jedes für sich, bis Tapsi ihm den Bagger hinschiebt; bald backen beide Sandkuchen, und auf dem Heimweg sagt Bruno: „Morgen spiele ich wieder mit Tapsi!“ Neun Seiten in drei Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
+        "Geschrieben am 8. Dezember 2026 als „Just Watching First“ (justWatching.ts, /alltagsgeschichten/zuschauen/) mit Bruno und Oma Bär statt Opa (Oma ist schon gezeichnet): der Spielplatz ist voll und laut (zwei größere Bärenkinder, Ole und Ida, rutschen und schaukeln), Bruno bleibt am Rand, Oma drängt nicht („Wir schauen erst mal“), Bruno schaut von ihrem Schoß zu, buddelt dann neben Tapsi, jedes für sich, bis Tapsi ihm den Bagger hinschiebt; bald backen beide Sandkuchen, und auf dem Heimweg sagt Bruno: „Morgen spiele ich wieder mit Tapsi!“ Neun Seiten in drei Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kam mit U-25.",
     },
   ],
 };

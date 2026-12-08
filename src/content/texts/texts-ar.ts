@@ -40,7 +40,6 @@ import { GOODBYE_MILK_AR as goodbyeMilk } from "@/games/milkgoodbye/ar";
 import { PACIFIER_TREE_AR as pacifierTree } from "@/games/pacifiertree/ar";
 import { BOTTLE_STORY_AR as bottleStory } from "@/games/bottlestory/ar";
 import { BED_STORY_AR as bedStory } from "@/games/bedstory/ar";
-import { EVERYDAY_AR as everydayStories } from "@/games/everyday/ar";
 import { TRANSLATION as cloudTrip } from "@/games/adventure/stories/cloudTrip/lines.ar";
 import { TRANSLATION as fireRescue } from "@/games/adventure/stories/fireRescue/lines.ar";
 import { TRANSLATION as treasureIsland } from "@/games/adventure/stories/treasureIsland/lines.ar";
@@ -95,7 +94,6 @@ export const TEXTS: LanguageTexts = {
   pacifierTree,
   bottleStory,
   bedStory,
-  everydayStories,
   cause,
   seo,
   stories: { cloudTrip, fireRescue, treasureIsland },

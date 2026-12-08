@@ -8,7 +8,6 @@ import { GOODBYE_MILK_DE as goodbyeMilk } from "@/games/milkgoodbye/de";
 import { PACIFIER_TREE_DE as pacifierTree } from "@/games/pacifiertree/de";
 import { BOTTLE_STORY_DE as bottleStory } from "@/games/bottlestory/de";
 import { BED_STORY_DE as bedStory } from "@/games/bedstory/de";
-import { EVERYDAY_DE as everydayStories } from "@/games/everyday/de";
 import { SEO_DE as seo } from "@/content/seo.de";
 import type { LanguageTexts } from ".";
 
@@ -27,7 +26,6 @@ export const TEXTS: LanguageTexts = {
   pacifierTree,
   bottleStory,
   bedStory,
-  everydayStories,
   stories: { fireRescue },
   seo,
 };

@@ -1,0 +1,87 @@
+/*
+ * The parents' page after a story (`ParentsPage`, U-25): a sheet of the book's paper over the story's last page, its end
+ * (`GameEnd`, z-index 8) still under it, below the ✕ corner and the notes. Set in the book's serif like the words under the
+ * pictures, but as a page of prose for grown-ups: a column a reader's eye can follow, scrolled where it is longer than the
+ * screen. ◀ stays where it is on every page of the book.
+ */
+
+.pp-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: #fbf3e2;
+  color: #3d3045;
+}
+
+/* What scrolls: the page's words, under ◀, which keeps its place at the bottom left. */
+.pp-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  user-select: text;
+  /* The same margins as the book's pages: the sides free for ◀ and the corner, the top for the ✕ and the fullscreen note. */
+  padding: clamp(14px, 4vh, 40px) max(clamp(64px, 9vw, 120px), var(--corner-clear, 0px)) calc(var(--turn-bottom) + 12px);
+}
+
+.pp-page {
+  max-width: 38em;
+  margin: 0 auto;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(14px, 1.2vw + 0.6vh, 18px);
+  line-height: 1.5;
+}
+
+.pp-kicker {
+  margin: 0;
+  font-size: 0.8em;
+  font-style: italic;
+  color: #8a6a7a;
+}
+
+.pp-title {
+  margin: 0.1em 0 0.6em;
+  font-size: 1.35em;
+  font-weight: normal;
+  color: #b2453a;
+}
+
+.pp-point {
+  margin: 0 0 0.7em;
+}
+
+.pp-together {
+  font-style: italic;
+}
+
+.pp-sources-title {
+  margin: 1.1em 0 0.3em;
+  font-size: 0.85em;
+  font-weight: normal;
+  font-style: italic;
+  color: #8a6a7a;
+}
+
+.pp-sources {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  font-size: 0.85em;
+}
+
+.pp-sources a {
+  color: #6b4a7a;
+}
+
+/* The small link under the story's last page (`ChapterBook parents`): a quiet underlined line beside the page's number. */
+.pp-link {
+  margin: 0 0 0 0.6em;
+  padding: 0.2em 0.3em;
+  border: none;
+  background: none;
+  font: inherit;
+  font-style: italic;
+  color: #6b4a7a;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}

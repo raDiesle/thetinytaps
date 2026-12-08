@@ -1,0 +1,9 @@
+import { EVERYDAY_AR as everydayStories } from "@/games/everyday/ar";
+import { PARENTS_AR as everydayParents } from "@/games/everyday/parents.ar";
+import type { LanguageTexts } from ".";
+
+// The Everyday Stories and their parents' pages in Arabic: a chunk of its own loaded with the game's page (`withTexts` in App.tsx),
+// never with the language's texts before the first screen (see index.ts).
+
+/** The Arabic Everyday Stories and their parents' pages. */
+export const TEXTS: LanguageTexts = { everydayStories, everydayParents };

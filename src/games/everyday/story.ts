@@ -10,6 +10,9 @@ import voiceFiles from "./stimme/**/*.mp3?glob";
 /** The stories in another language: each story's sections and pages by story id (`<language>.ts`). */
 export type EverydayTranslation = Record<string, StoryTranslation>;
 
+/** The parents' pages in another language: each story's points by story id (`parents.<language>.ts`), its sources as they are. */
+export type EverydayParentsTranslation = Record<string, string[]>;
+
 /** Tapsi's voice reading the pages, from `stimme/en/` (English first) and `stimme/<language>/`; a page not recorded yet stays silent. */
 export const EVERYDAY_VOICE = recordedVoice(voiceFiles);
 
@@ -21,3 +24,6 @@ export const picturesOf = (storyId: string) => (pageId: string) => PICTURES.get(
 
 /** The stories in the other languages, German too, by language, as each language's texts load (`texts-<id>.ts`). */
 export const EVERYDAY_TRANSLATIONS = byLanguage((texts) => texts.everydayStories);
+
+/** The parents' pages in the other languages, German too, as each language's part loads (`texts-<id>-everyday.ts`). */
+export const EVERYDAY_PARENTS = byLanguage((texts) => texts.everydayParents);

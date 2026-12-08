@@ -346,6 +346,11 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "EVERYDAY_TITLE, EVERYDAY_BLURB, die sechs Sorten über den Karten und die Titel der Geschichten (names.ts), 7. Dezember 2026.",
       },
       {
+        label: "📝 Elternseiten",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Die Seite für Eltern nach jeder Geschichte (U-25, 8. Dezember 2026): parents.ts Englisch zuerst, parents.<Sprache>.ts als Teil „everyday“ (texts-<Sprache>-everyday.ts), dazu „Für Eltern“, der Rat zum gemeinsamen Lesen und „Quellen“ aus ParentsPage.tsx. Wird nicht gesprochen – nur Erwachsene lesen sie.",
+      },
+      {
         label: "🚗 Klick! Anschnallen",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },

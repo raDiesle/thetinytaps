@@ -10,6 +10,13 @@ import { EVERYDAY_DE } from "./de";
 import { EVERYDAY_ES } from "./es";
 import { EVERYDAY_HI } from "./hi";
 import { SORTS, STORY_TITLES } from "./names";
+import { PARENTS } from "./parents";
+import { PARENTS_AR } from "./parents.ar";
+import { PARENTS_DE } from "./parents.de";
+import { PARENTS_ES } from "./parents.es";
+import { PARENTS_HI } from "./parents.hi";
+import { PARENTS_RU } from "./parents.ru";
+import { PARENTS_ZH } from "./parents.zh";
 import { EVERYDAY_PICTURE_QUEUE, everydayPicture, pictureFile } from "./pictures";
 import { EVERYDAY_RU } from "./ru";
 import type { EverydayTranslation } from "./story";
@@ -23,6 +30,15 @@ const TRANSLATIONS: Record<string, EverydayTranslation> = {
   es: EVERYDAY_ES,
   ar: EVERYDAY_AR,
   ru: EVERYDAY_RU,
+};
+
+const PARENTS_TRANSLATIONS: Record<string, Record<string, string[]>> = {
+  de: PARENTS_DE,
+  zh: PARENTS_ZH,
+  hi: PARENTS_HI,
+  es: PARENTS_ES,
+  ar: PARENTS_AR,
+  ru: PARENTS_RU,
 };
 
 describe("Geschichten aus dem Alltag", () => {
@@ -136,6 +152,27 @@ describe("Geschichten aus dem Alltag", () => {
       expect(SEO_TEXTS.some((page) => page.path === `/alltagsgeschichten/${story.id}/`)).toBe(true);
       for (const text of bookTexts) expect(text, story.id).not.toContain(STORY_TITLES[story.id].de ?? "");
       expect(everydayPicture(story, pagesOf(story)[0]).after, story.id).not.toContain("previews alltagsgeschichten");
+    }
+  });
+  test("every story has a parents' page of two to four points with its sources, in every app language", () => {
+    const ids = EVERYDAY_STORIES.map((s) => s.id).sort();
+    expect(Object.keys(PARENTS).sort()).toEqual(ids);
+    for (const story of EVERYDAY_STORIES) {
+      const { points, sources } = PARENTS[story.id];
+      expect(points.length, story.id).toBeGreaterThanOrEqual(2);
+      expect(points.length, story.id).toBeLessThanOrEqual(4);
+      expect(sources.length, story.id).toBeGreaterThan(0);
+      for (const source of sources) expect(source.url, `${story.id} ${source.name}`).toMatch(/^https:\/\/[^\s]+$/);
+      // The same words become the video's description: plain text, never the trademarked term.
+      for (const point of points) expect(point, story.id).not.toMatch(/social stor|[<>*_]/i);
+    }
+    for (const [language, translation] of Object.entries(PARENTS_TRANSLATIONS)) {
+      expect(Object.keys(translation).sort(), language).toEqual(ids);
+      for (const story of EVERYDAY_STORIES) {
+        expect(translation[story.id].length, `${story.id} ${language}`).toBe(PARENTS[story.id].points.length);
+        if (["ru", "zh", "hi", "ar"].includes(language))
+          for (const point of translation[story.id]) expect(point, `${story.id} ${language}`).not.toMatch(/[A-Za-z]/);
+      }
     }
   });
 });

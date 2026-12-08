@@ -3,6 +3,7 @@
 
 import type { Research } from "./types";
 import { mutmachSaetze } from "./mutmach-saetze";
+import { elternseiten } from "./elternseiten";
 import { alltagsgeschichten } from "./alltagsgeschichten";
 import { gefuehleAusdruckenSingen } from "./gefuehle-ausdrucken-singen";
 import { singstimmeKinderlieder } from "./singstimme-kinderlieder";
@@ -44,6 +45,7 @@ export { RESEARCH_AREAS } from "./types";
 export type { Research, ResearchArea, ResearchDomain, ResearchExclusion, ResearchGameMatch, ResearchTopic } from "./types";
 
 export const RESEARCH: Research[] = [
+  elternseiten,
   gefuehleAusdruckenSingen,
   alltagsgeschichten,
   mutmachSaetze,

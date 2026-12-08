@@ -9,7 +9,7 @@ import type { ComfortId, FeelingId } from "@/games/feelings/bear";
 import type { DayText } from "@/games/feelings/days";
 import type { SituationId } from "@/games/feelings/kita";
 import type { ComfortText, FeelingText, SituationText } from "@/games/feelings/localized";
-import type { EverydayTranslation } from "@/games/everyday/story";
+import type { EverydayParentsTranslation, EverydayTranslation } from "@/games/everyday/story";
 import type { MilkChainTranslation } from "@/games/milkchain/milkChain";
 import type { PrintablesWords } from "@/games/printables/words";
 import type { SceneTranslation } from "@/games/scenes/types";
@@ -92,6 +92,8 @@ export interface LanguageTexts {
   bedStory?: MilkChainTranslation;
   /** Everyday Stories, written English first: each story's sections and pages by story id (`everyday/<id>.ts`, German too). */
   everydayStories?: EverydayTranslation;
+  /** Everyday Stories: each story's parents' page, its points by story id (`everyday/parents.<id>.ts`, German too), in its part. */
+  everydayParents?: EverydayParentsTranslation;
   /** Was ist passiert?: each scene's words for grown-ups by scene id (`cause/scenes.<id>.ts`). */
   cause?: CauseTranslation;
   /** Zum Ausdrucken, written English first: every text by key (`printables/printables.<id>.ts`, German too), in its part. */
@@ -148,6 +150,14 @@ const PART_MODULES = {
     es: () => import("./texts-es-elevator"),
     ar: () => import("./texts-ar-elevator"),
     ru: () => import("./texts-ru-elevator"),
+  },
+  everyday: {
+    de: () => import("./texts-de-everyday"),
+    zh: () => import("./texts-zh-everyday"),
+    hi: () => import("./texts-hi-everyday"),
+    es: () => import("./texts-es-everyday"),
+    ar: () => import("./texts-ar-everyday"),
+    ru: () => import("./texts-ru-everyday"),
   },
   printables: {
     de: () => import("./texts-de-printables"),

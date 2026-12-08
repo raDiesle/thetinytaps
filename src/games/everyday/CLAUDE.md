@@ -30,7 +30,9 @@ stories here too, never books of their own on the shelf.
   „Tapsi Goes to Lotta's“; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
-  `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
+  `src/content/texts/texts-<lang>-everyday.ts` (`everydayStories`, the part `everyday` loaded with the game's page), never imported by game code.
+- `parents.ts` – each story's parents' page (U-25) in English with its sources, `PARENTS_SOURCES` all pages read;
+  `parents.<lang>.ts` the points in the other six languages, loaded like the stories' translations.
 - `story.ts` – pictures (`bilder/<story>-<page>.webp`), the voice (`stimme/<lang>/`) and the translations by language.
 - `pictures.ts` – the Gemini prompts, queued in `src/content/pictureQueue.ts` until a Claude cloud session makes them.
 - `EverydayGame.tsx` – the cards and the story's book; `everyday.test.ts` – the checks below.
@@ -134,7 +136,20 @@ stories here too, never books of their own on the shelf.
   old brown-and-white rabbit, a real animal, in the bears' garden (`baerengarten`); Mo of „Everyone Is Different“ has
   his two homes in „Two Homes“ (U-21), with bear parents (`mos_mama` in coral red, `mos_papa` in navy blue), a red and a
   blue front door (`mos_mama`, `mos_papa` places) and his knitted elephant; Mo wears pyjamas where the page says so.
-- Open (ideas): the parents' page after a story (U-25) and the little buckle-up song (U-28).
+- **Every story ends with a page for its parents** (U-25, 8 December 2026): under the last page, beside „Page 10 of
+  10“, a small underlined „For parents“ opens a sheet of the book's paper over the end (`ParentsPage` in
+  `src/components/`, `ChapterBook parents`), with its own step in the address (`?seite=` one past the last page) and ◀
+  back to the end, which stays mounted under it (so its trophy isn't handed over twice). It says what the story shows and
+  what helps, in two to four short paragraphs (`parents.ts`, English first; the other six languages in
+  `parents.<lang>.ts`, loaded only with the game's page as the part `everyday`, `texts-<lang>-everyday.ts`), then the
+  advice every page shares, to read it together several times and ask along the way (`READ_TOGETHER` there, from the
+  study „Tom is in Hospital“, `READ_TOGETHER_STUDY`), and its sources as links. Every point rests on a page that was read
+  before writing it (research „elternseiten“ on `/management/recherchen/`): a new story gets its parents' page in the same
+  commit, its sources read first – what a health body says (when to see a doctor after a fall, night terrors, fever,
+  pain relief at a vaccination) is taken from its page, never from memory, and a story's own pages still give no medical
+  advice. Plain sentences without markup, since the same words become the story's video description (Y-40).
+  `everyday.test.ts` checks every story has one, in every language with as many points, and its sources' addresses.
+- Open (ideas): the little buckle-up song (U-28).
 - The book „Gefühle“ points here with a last line in its table of contents (`Category.seeAlso`, user request, 8
   December 2026: the stories are about feelings too): it turns the page straight to the cards, and their corner leads
   back to „Gefühle“ (`BackVisit`), while the book stays on its own on the shelf. Its picture there is

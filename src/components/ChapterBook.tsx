@@ -2,6 +2,7 @@ import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } 
 import { DevTag } from "@/components/DevTag";
 import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import { useInnerBack } from "@/components/GameShell";
+import { FOR_PARENTS, type ParentsNote, ParentsPage } from "@/components/ParentsPage";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { VoiceSwitch } from "@/components/VoiceSwitch";
 import type { TextsLanguageId } from "@/content/texts";
@@ -101,6 +102,7 @@ export function ChapterBook({
   trophy = true,
   sections,
   pageCount,
+  parents,
   opensAt,
   onContents,
   onAgain = onContents,
@@ -139,6 +141,12 @@ export function ChapterBook({
    * is still to come (user request, 8 December 2026, for the everyday stories).
    */
   pageCount?: boolean;
+  /**
+   * A page after the end that only grown-ups read (U-25): the story's title and the few words for its parents, in the
+   * language shown. A small link beside the last page's number (`pageCount`) opens it over the end; it has the step after the last
+   * page in the address, so `opensAt` one past the last page opens it.
+   */
+  parents?: { title: string; note: ParentsNote };
   /** The page to open on (its place in the story, from 0): the first, or the one a link names. */
   opensAt: number;
   /** Back to the book's choice of stories (`StoryChoice.tsx`): the corner, ◀ on the first page and „Nochmal“. */
@@ -167,8 +175,11 @@ export function ChapterBook({
   const [opened] = useState(() => Math.min(Math.max(0, opensAt), LAST));
   const [index, setIndex] = useState(opened);
   const indexRef = useRef(opened);
-  // The page on screen is in the address: its number in the whole story, from 1 (stepAddress.ts).
-  useStepAddress(index + 1);
+  // The parents' page, over the story's end: opened by its link, or by a link to the step after the last page.
+  const [forParents, setForParents] = useState(() => parents !== undefined && opensAt > LAST);
+  const closeParents = useCallback(() => setForParents(false), []);
+  // The page on screen is in the address: its number in the whole story, from 1 (stepAddress.ts); the parents' page after it.
+  useStepAddress(forParents ? pages.length + 1 : index + 1);
   const { effects, ripple } = useTapFeedback();
 
   const [stored, store] = useStoredSettings(VOICE_KEY, { voice: true });
@@ -237,7 +248,7 @@ export function ChapterBook({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat || e.key === "Escape") return;
+      if (e.repeat || e.key === "Escape" || forParents) return;
       if (e.key === "ArrowLeft" || e.key === "Backspace") back();
       else forward();
     };
@@ -278,6 +289,20 @@ export function ChapterBook({
               {t(PAGE_OF)
                 .replace("{n}", String(index + 1))
                 .replace("{all}", String(pages.length))}
+              {last && parents && (
+                <button
+                  type="button"
+                  className="pp-link"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    playPageTurn(0.6);
+                    setForParents(true);
+                  }}
+                  onClick={noPointerClick(() => setForParents(true))}
+                >
+                  {t(FOR_PARENTS)}
+                </button>
+              )}
             </p>
           )}
         </div>
@@ -320,6 +345,7 @@ export function ChapterBook({
       )}
       {/* One story: only „Nochmal“, small in the corners, so the last picture stays free; with a next story „Weiter“ shows its picture. */}
       {last && <GameEnd delayMs={600} onAgain={onAgain} corners={!next} next={next} level={level} trophy={trophy} />}
+      {forParents && parents && <ParentsPage title={parents.title} note={parents.note} onBack={closeParents} />}
       <DevTag code={here.code} id={page.id} />
       <FeedbackLayer effects={effects} />
     </div>

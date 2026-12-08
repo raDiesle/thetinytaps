@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChapterBook, withPictures } from "@/components/ChapterBook";
 import type { NextLevel } from "@/components/GameEnd";
+import type { ParentsNote } from "@/components/ParentsPage";
 import { GameShell, type GameMode, useLeaveGame, useLevelOnScreen } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
@@ -8,7 +9,8 @@ import { stepIndexInAddress } from "@/lib/stepAddress";
 import { EVERYDAY_TITLE, pagesLabel, SORTS } from "./names";
 import { DEFAULT_EVERYDAY_SETTINGS, EVERYDAY_SETTINGS_KEY } from "./settings";
 import { EVERYDAY_STORIES, type EverydayStory, pagesOf, type StorySort, titleOf } from "./stories";
-import { EVERYDAY_TRANSLATIONS, EVERYDAY_VOICE, picturesOf } from "./story";
+import { PARENTS, READ_TOGETHER_STUDY } from "./parents";
+import { EVERYDAY_PARENTS, EVERYDAY_TRANSLATIONS, EVERYDAY_VOICE, picturesOf } from "./story";
 import previews from "./vorschau/*.webp?glob";
 
 /** The order of the sorts on the start screen. */
@@ -80,13 +82,27 @@ function Stories({ first }: { first: EverydayStory }) {
   return <EverydayPlay key={run.n} story={story} next={next} fromStart={run.n > 0} />;
 }
 
+/**
+ * A story's parents' page (U-25) in the app language: its translated points where the language has them, else the
+ * English ones; its sources as they are, and last the study the advice to read it together comes from.
+ */
+function parentsOf(story: EverydayStory, language: string): ParentsNote | undefined {
+  const own = PARENTS[story.id];
+  if (!own) return undefined;
+  const translated = language === "en" ? own.points : EVERYDAY_PARENTS[language as keyof typeof EVERYDAY_PARENTS]?.[story.id];
+  return { points: translated ?? own.points, sources: [...own.sources, READ_TOGETHER_STUDY], lang: translated ? undefined : "en" };
+}
+
 /** One story read as a book; „Nochmal“ at its end opens it again from its first page, the corner goes back to the cards. */
 function EverydayPlay({ story, next, fromStart }: { story: EverydayStory; next?: NextLevel; fromStart: boolean }) {
   const leave = useLeaveGame();
+  const t = useT();
+  const { id: language } = useAppLanguage();
   const pictureOf = useMemo(() => picturesOf(story.id), [story.id]);
-  // A link to one of its pages (`?seite=4`) opens it there; else it starts on its first page.
-  // A story „Weiter“ went on to starts on its first page, whatever the address said of the story before.
-  const [opened] = useState(() => (fromStart ? 0 : (stepIndexInAddress(pagesOf(story).length) ?? 0)));
+  const note = parentsOf(story, language);
+  // A link to one of its pages (`?seite=4`) opens it there, the step after its last page its parents' page; else it
+  // starts on its first page. A story „Weiter“ went on to starts on its first page, whatever the address said before.
+  const [opened] = useState(() => (fromStart ? 0 : (stepIndexInAddress(pagesOf(story).length + (note ? 1 : 0)) ?? 0)));
   const [round, setRound] = useState(0);
   return (
     <ChapterBook
@@ -105,6 +121,7 @@ function EverydayPlay({ story, next, fromStart }: { story: EverydayStory; next?:
       onAgain={() => setRound((r) => r + 1)}
       next={next}
       trophy={!story.unlisted}
+      parents={note && { title: t(titleOf(story)), note }}
     />
   );
 }

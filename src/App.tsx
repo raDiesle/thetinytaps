@@ -55,7 +55,11 @@ const PottyVideoPage = page(() => import("@/pages/PottyVideoPage"), "PottyVideoP
 const PottyParentsVideoPage = page(() => import("@/pages/PottyParentsVideoPage"), "PottyParentsVideoPage");
 const ChoosePage = page(() => import("@/pages/ChoosePage"), "ChoosePage", "/du-waehlst/");
 const MoodPage = page(() => import("@/pages/MoodPage"), "MoodPage", "/wie-gehts-dir/");
-const EverydayPage = page(() => import("@/pages/EverydayPage"), "EverydayPage", "/alltagsgeschichten/");
+const EverydayPage = page(
+  withTexts("everyday", () => import("@/pages/EverydayPage")),
+  "EverydayPage",
+  "/alltagsgeschichten/",
+);
 const CausePage = page(() => import("@/pages/CausePage"), "CausePage", "/was-ist-passiert/");
 const EncouragePage = page(() => import("@/pages/EncouragePage"), "EncouragePage", "/mutmach-saetze/");
 const PrintablesPage = page(
