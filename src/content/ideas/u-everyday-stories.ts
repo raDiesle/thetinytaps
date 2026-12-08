@@ -232,6 +232,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„bilderbuch abschied tagesmutter“, „… kindergarten“, „kita wechsel kleinkind“.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Gebaut am 8. Dezember 2026 als „Tschüss, Lotta!“ (byeLotta.ts, /alltagsgeschichten/lotta/) in den Geschichten aus dem Alltag statt als Band von Kita-Start: die Fortsetzung von „Tapsi geht zu Lotta“ – Tapsi geht von Lotta in die Kita von Kita-Start, wo Bruno schon ist; Bild zum Abschied, Foto am Sternhaken, Besuch bei Lotta. Die Elternseite gehört zu U-25.",
     },
     {
       id: "U-20",
@@ -241,6 +244,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Hohe Nachfrage („kleinkind erklären hund tot“, „bilderbuch tod haustier“), und die Fachstellen sagen klar, wie man es erklärt. Ein Kind, das zufällig darauf tippt, darf davon nicht überrascht werden.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Gebaut am 8. Dezember 2026 als „Abschied von Hoppel“ (hoppel.ts, /alltagsgeschichten/hoppel/): Brunos altes Kaninchen. Ohne Karte unter den anderen (`GameMode.unlisted`) und ohne Pokal (`GameEnd trophy={false}`), nur über ihre Adresse und ihre eigene Suchseite zu finden, auch kein „Weiter“ zu ihr oder von ihr. Die Elternseite gehört zu U-25.",
     },
     {
       id: "U-21",
@@ -250,6 +256,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind trennung erklären“, „bilderbuch trennung eltern“ – für betroffene Familien eine große Hilfe, mit klarem Rat von Zero to Three.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Gebaut am 8. Dezember 2026 als „Zwei Zuhause“ (twoHomes.ts, /alltagsgeschichten/zweizuhause/): Mo aus „Alle sind verschieden“ mit seinen Bären-Eltern, rote und blaue Tür, Strickelefant, Wochenbild, Anruf und dasselbe Gute-Nacht-Lied. Wie U-20 ohne Karte und ohne Pokal, nur über Adresse und Suchseite. Die Elternseite gehört zu U-25.",
     },
     {
       id: "U-22",

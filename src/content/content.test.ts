@@ -522,6 +522,13 @@ describe("the app's name", () => {
     expect(rule(".shelf-search-sign")).toContain("position: absolute;");
     const books = readFileSync("src/styles/bookshelf-books.css", "utf8");
     for (const text of [shelf, css, books]) expect(text).not.toContain("shelf-carving");
+    // About us and feedback are one object, the „i“ block with a letter leaning against it: its menu ends with the words
+    // asking for feedback and the mail button, and no feedback slip of its own lies beside it (user request, 8 December 2026).
+    const options = readFileSync("src/components/RoomOptions.tsx", "utf8");
+    const notes = options.slice(options.indexOf("export function RoomNotes"), options.indexOf("function FeedbackNote"));
+    expect(notes).toMatch(/<ParentsNote \/>\s*<FeedbackNote \/>/);
+    expect(notes).toContain("room-info-envelope");
+    for (const text of [shelf, css, options]) expect(text).not.toMatch(/RoomFeedback|room-feedback/);
   });
 
   test("the title's o of „Grow“ is the picture of Papa Fox reading to his child, and that picture is there", () => {

@@ -58,7 +58,7 @@ describe("the bookshelf", () => {
     expect(Math.min(...cells.map((c) => c.x))).toBeCloseTo(frame.post);
     const shelf = readFileSync(new URL("../components/Bookshelf.tsx", import.meta.url), "utf8");
     expect(shelf).toMatch(/<div className="shelf-under right">\s*<RoomDrawer \/>/);
-    expect(shelf).toMatch(/<div className="shelf-under left">\s*<RoomNotes \/>\s*<RoomFeedback \/>/);
+    expect(shelf).toMatch(/<div className="shelf-under left">\s*<RoomNotes \/>\s*<\/div>/);
   });
 
   // The sign with the app's name hangs on its chains in front of a wide shelf, in one line at its far left, over the tops

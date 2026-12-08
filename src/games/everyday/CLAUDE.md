@@ -32,7 +32,8 @@ that sort's name (`useGlideToSort`), never reordering the cards.
   U-36; `allByMyself.ts`: „All By Myself – Almost!“, U-34; `homeTime.ts`: „One More Slide“, U-30; `lostBunny.ts`: „Where Is
   Bunny?“, U-40; `badDream.ts`: „A Bad Dream“, U-32; `scrapedKnee.ts`: „Ouch, My Knee!“, U-33; `wakingUp.ts`: „Waking Up
   Takes Time“, U-35; `stopMeansStop.ts`: „Stop Means Stop“, U-37; `justWatching.ts`: „Just Watching First“, U-41; `familyParty.ts`: „So Many People!“, U-38; `present.ts`: „The Present Is
-  for Lina“, U-39; `different.ts`: „Everyone Is Different“, U-24).
+  for Lina“, U-39; `different.ts`: „Everyone Is Different“, U-24; `byeLotta.ts`: „Bye-Bye, Lotta!“, U-19, the sequel of
+  „Tapsi Goes to Lotta's“; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -125,9 +126,21 @@ that sort's name (`useGlideToSort`), never reordering the cards.
 - A story never gives medical advice of its own, nor does its search text (when to see a doctor after a fall, what a
   night terror is): that belongs on the parents' page (U-25), written from a health body read first („Ouch, My Knee!“,
   „A Bad Dream“).
-- Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the childminder's goodbye
-  (U-19, maybe a volume of Kita-Start: Tapsi starts the Kita from home there, and Bruno is already in it), and the
-  stories only for parents who look for them, without a trophy (a pet dies, U-20; two homes, U-21).
+- **A story only for parents who look for it** (a pet dies, U-20; two homes, U-21; user decision in the ideas, 8 December
+  2026) is `unlisted`: no card among the others (`GameMode.unlisted`, which `GameShell` leaves off the start screen while
+  its address still opens it), no trophy at its end (`ChapterBook trophy={false}` → `GameEnd trophy={false}`), no
+  „Weiter“ to or from it (`LISTED` in `EverydayGame.tsx`) – a child tapping through the book never comes to it by
+  chance. It is found by its address and its own search page, which the book's search texts never name, and in the
+  grown-ups' menu (`SearchSheet`), which lists every published page. It stays in `LEVEL_IDS` and in the language and
+  mascot tables like any story, and its queued pictures need no card picture (`after`). `everyday.test.ts` checks.
+- „Bye-Bye, Lotta!“ (U-19) continues „Tapsi Goes to Lotta's“ (`src/games/childminder/`): Lotta and Emil wear what they
+  wear there, Lotta's play room and hall (`lotta_spielzimmer`, `lotta_flur`) are drawn from that book's `tm-sofa` and
+  `tm-besuch`, and the Kita's cloakroom (`kita_flur`, the hook under the yellow star sign) from Kita-Start's
+  `kita-ankommen` – so Tapsi goes from Lotta to the Kita of Kita-Start, where Bruno already is. Hoppel (U-20) is Bruno's
+  old brown-and-white rabbit, a real animal, in the bears' garden (`baerengarten`); Mo of „Everyone Is Different“ has
+  his two homes in „Two Homes“ (U-21), with bear parents (`mos_mama` in coral red, `mos_papa` in navy blue), a red and a
+  blue front door (`mos_mama`, `mos_papa` places) and his knitted elephant; Mo wears pyjamas where the page says so.
+- Open (ideas): the parents' page after a story (U-25) and the little buckle-up song (U-28).
 - The book „Gefühle“ points here with a last line in its table of contents (`Category.seeAlso`, user request, 8
   December 2026: the stories are about feelings too): it turns the page straight to the cards, and their corner leads
   back to „Gefühle“ (`BackVisit`), while the book stays on its own on the shelf. Its picture there is

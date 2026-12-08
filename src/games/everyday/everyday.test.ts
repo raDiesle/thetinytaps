@@ -144,4 +144,17 @@ describe("Geschichten aus dem Alltag", () => {
       for (const page of pagesOf(story))
         if (story.id !== "silvester") expect(everydayPicture(story, page).prompt, `${story.id}-${page.id}`).not.toContain("Fireworks");
   });
+  // U-20, U-21: a story only for parents who look for it has no card, no trophy and no „Weiter“ (`EverydayGame.tsx`), so
+  // nothing in the book may lead a child there by chance: it is reached by its address and search page alone.
+  test("a story without a card keeps its address and search page, and the book's texts never name it", () => {
+    const unlisted = EVERYDAY_STORIES.filter((story) => story.unlisted);
+    expect(unlisted.map((story) => story.id).sort()).toEqual(["hoppel", "zweizuhause"]);
+    const bookTexts = SEO_TEXTS.filter((page) => page.path === "/" || page.path === "/alltagsgeschichten/").map((page) => page.text);
+    for (const story of unlisted) {
+      expect(LEVEL_IDS["/alltagsgeschichten/"], story.id).toContain(story.id);
+      expect(SEO_TEXTS.some((page) => page.path === `/alltagsgeschichten/${story.id}/`)).toBe(true);
+      for (const text of bookTexts) expect(text, story.id).not.toContain(STORY_TITLES[story.id].de ?? "");
+      expect(everydayPicture(story, pagesOf(story)[0]).after, story.id).not.toContain("previews alltagsgeschichten");
+    }
+  });
 });

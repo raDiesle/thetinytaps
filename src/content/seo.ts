@@ -122,6 +122,7 @@ export const SEO_PATHS: string[] = [
   "/alltagsgeschichten/schwimmbad/",
   "/alltagsgeschichten/krallen/",
   "/alltagsgeschichten/verreisen/",
+  "/alltagsgeschichten/lotta/",
   "/alltagsgeschichten/silvester/",
   "/alltagsgeschichten/wiedergut/",
   "/alltagsgeschichten/troesten/",
@@ -138,6 +139,8 @@ export const SEO_PATHS: string[] = [
   "/alltagsgeschichten/fest/",
   "/alltagsgeschichten/geschenk/",
   "/alltagsgeschichten/verschieden/",
+  "/alltagsgeschichten/hoppel/",
+  "/alltagsgeschichten/zweizuhause/",
   "/kettenreaktion/",
   "/kleine-abenteuer/",
   "/tiere/",
@@ -218,6 +221,7 @@ const WAITING_PATHS: string[] = [
   "/alltagsgeschichten/schwimmbad/",
   "/alltagsgeschichten/krallen/",
   "/alltagsgeschichten/verreisen/",
+  "/alltagsgeschichten/lotta/",
   "/alltagsgeschichten/silvester/",
   "/alltagsgeschichten/wiedergut/",
   "/alltagsgeschichten/troesten/",
@@ -234,6 +238,8 @@ const WAITING_PATHS: string[] = [
   "/alltagsgeschichten/fest/",
   "/alltagsgeschichten/geschenk/",
   "/alltagsgeschichten/verschieden/",
+  "/alltagsgeschichten/hoppel/",
+  "/alltagsgeschichten/zweizuhause/",
 ];
 
 /** Whether a page should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet, and the waiting stories. */

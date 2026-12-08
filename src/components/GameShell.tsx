@@ -84,6 +84,12 @@ export interface GameMode {
    * „Du wählst“, whose games stand under it with `Game.under` and come back to it).
    */
   href?: string;
+  /**
+   * No card on the start screen: the level plays only from its own address (a search result, a link), for what a child
+   * must not come upon by chance – Geschichten aus dem Alltag's stories of a pet dying or parents living apart (U-20,
+   * U-21, user's idea, 7 December 2026: only for parents who look for them). It is no „Weiter“ either.
+   */
+  unlisted?: true;
 }
 
 /** How much wider than tall a card that is a picture (`GameMode.art`) looks best: about a screen's shape. */
@@ -239,14 +245,16 @@ export function GameShell({
   useEffect(() => {
     if (playtime.goodNight) track("gute-nacht", { spiel: location.pathname });
   }, [playtime.goodNight, location.pathname]);
-  const groups = modes?.some((m) => m.kind) ? byKind(modes) : undefined;
+  // The cards the start screen shows: every mode but those played only from their own address (`unlisted`).
+  const cards = modes?.filter((m) => !m.unlisted);
+  const groups = cards?.some((m) => m.kind) ? byKind(cards) : undefined;
   const grid = useFitGrid(
-    modes?.length ?? 0,
+    cards?.length ?? 0,
     groups?.map((g) => ({ size: g.modes.length, named: !!g.kind, aside: g.aside })),
     // Cards that are a picture come about as wide as a screen, the shape of the picture; cards with a preview picture
     // above their name get the biggest pictures.
-    fill ? FILL_CARDS : modes?.some((m) => m.art) ? ART_ASPECT : modes?.some((m) => previews?.[`${m.id}.webp`]) ? PICTURE_CARDS : undefined,
-    modes?.some((m) => m.starts),
+    fill ? FILL_CARDS : cards?.some((m) => m.art) ? ART_ASPECT : cards?.some((m) => previews?.[`${m.id}.webp`]) ? PICTURE_CARDS : undefined,
+    cards?.some((m) => m.starts),
   );
   // The background song runs on from the menus into the game (BackgroundMusic), until the play time is over.
   useNoBackgroundMusic(playing && playtime.goodNight);
@@ -425,7 +433,7 @@ export function GameShell({
           </>
         )}
         {m.tag && <span className="mode-tag">{m.tag}</span>}
-        {m.id === mode && (modes?.length ?? 0) > 1 && (
+        {m.id === mode && (cards?.length ?? 0) > 1 && (
           <span className="badge">
             {t({ de: "zuletzt", ru: "в прошлый раз", en: "last time", zh: "上次玩的", hi: "पिछली बार", es: "la última vez", ar: "آخر مرة" })}
           </span>
@@ -475,7 +483,7 @@ export function GameShell({
       {settingsOpen && settings && <section className="settings">{settings}</section>}
       {/* Right under the title, so it stays in sight however long the options get. Centred in the room the
           cards leave (data-spread), so the back link and the grown-ups' buttons stay in the top row. */}
-      {modes ? (
+      {cards ? (
         <section
           className="mode-picker"
           data-spread
@@ -514,7 +522,7 @@ export function GameShell({
                     </li>
                   );
                 })
-              : modes.map((m) => card(m))}
+              : cards.map((m) => card(m))}
           </ul>
         </section>
       ) : (

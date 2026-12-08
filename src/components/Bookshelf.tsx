@@ -14,7 +14,7 @@ import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
 import { RoomSearch } from "@/components/SiteSearch";
-import { RoomDrawer, RoomFeedback, RoomNotes } from "@/components/RoomOptions";
+import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
@@ -149,12 +149,14 @@ const spansFor = (upright: boolean) => PLACES.map((place) => (place[0].colour ? 
 /**
  * The trophy sign's width for a board's books `bh` high, as `--trophy-sign` in bookshelf.css sets it: the room kept free
  * at the right end of the lowest board of picture books, where it is nailed into the corner (user request, 8 December
- * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book).
+ * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book). At
+ * 0.4 of the books' height it is a small sign beside them, never a book's size (user request, 8 December 2026: at 0.56,
+ * up to 124 px, it was too big); `TrophySign.test.ts` keeps it and the CSS alike.
  */
-const trophyKeep = (bh: number) => Math.min(124, Math.max(70, bh * 0.56));
+const trophyKeep = (bh: number) => Math.min(90, Math.max(52, bh * 0.4));
 
-/** That room in picture books' widths, kept beside the last picture book in the plan (`ShelfOptions.keep`). */
-const TROPHY_SPAN = 0.7;
+/** That room in picture books' widths (the sign's 0.4 over `BOOK_ASPECT`), kept beside the last picture book in the plan (`ShelfOptions.keep`). */
+const TROPHY_SPAN = 0.5;
 
 /** The room the plan keeps for the trophy sign: beside the last picture book, `TROPHY_SPAN` wide. */
 const trophyRoom = () => ({ place: PLACES.findLastIndex((place) => !place[0].colour && !place[0].toy), span: TROPHY_SPAN });
@@ -293,7 +295,7 @@ function nudge(e: PointerEvent<HTMLElement>) {
  * book standing in its middle compartments with its cover out, room round each; a tap takes it out and opens it
  * (bookTravel.ts). The shelf is all books, side to side: the grown-ups' options are a drawer under it at its right
  * (RoomDrawer: play time, who plays, offline, with the language and the music as brass plates on its front), and what
- * grown-ups read about the app (the „i“ block, RoomNotes) and „Feedback“ stand under it at its left (user request, 8
+ * grown-ups read about the app and how to write to us (the „i“ block with a letter, RoomNotes) stands under it at its left (user request, 8
  * December 2026: the column of things at the shelf's right took the books' room). The app's name is a painted sign
  * hanging on chains: in front of a wide shelf standing on legs, down into its top compartment, above an upright one's.
  * The fullscreen button is a small sign nailed onto the shelf's top right corner. Drawn in 3D – each compartment a box
@@ -447,12 +449,11 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                 <span />
               </span>
               {/*
-               * Under the shelf, inside its front legs: at the left the „i“ block and „Feedback“, at the right the
+               * Under the shelf, inside its front legs: at the left the „i“ block with its letter, at the right the
                * grown-ups' drawer (user request, 8 December 2026) – the middle stays free for the browser's note.
                */}
               <div className="shelf-under left">
                 <RoomNotes />
-                <RoomFeedback />
               </div>
               <div className="shelf-under right">
                 <RoomDrawer />

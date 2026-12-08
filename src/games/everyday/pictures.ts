@@ -88,8 +88,19 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
     `Ben, a bear toddler of the daycare group with cream-coloured fur and round ears, much taller than all the other children (a whole head taller than Tapsi), in a dark-red sweater and grey trousers, ${BEAR_TAIL}`,
   ella: () =>
     `Ella, a little bear girl of the daycare group as small as Tapsi, with reddish-brown fur and round ears, in a pink sweater and blue leggings, sitting in a small light children's wheelchair with big blue wheels that she moves herself, cheerful and lively, ${BEAR_TAIL}`,
-  mo: () =>
-    `Mo, a little bear boy of the daycare group as small as Tapsi, with grey-brown fur and round ears, wearing round red children's glasses, in a green-and-white striped T-shirt and blue trousers, ${BEAR_TAIL}`,
+  mo: (page) =>
+    /pyjamas/.test(page.picture)
+      ? `Mo, a little bear boy as small as Tapsi, with grey-brown fur and round ears, in light-green pyjamas with small white moons, his round red children's glasses lying folded on the night table, ${BEAR_TAIL}`
+      : `Mo, a little bear boy of the daycare group as small as Tapsi, with grey-brown fur and round ears, wearing round red children's glasses, in a green-and-white striped T-shirt and blue trousers, ${BEAR_TAIL}`,
+  lotta: () =>
+    `Lotta, the childminder of „Tapsi Goes to Lotta's“, a grown-up bear woman with warm chestnut-brown fur and round ears, in a mustard-yellow knitted cardigan over a white-and-red striped shirt and dark-green trousers, a red ribbon tied in her hair-tuft, ${BEAR_TAIL}`,
+  emil: () => `Emil, Lotta's own child, a small bear toddler as tall as Tapsi with sandy-blond fur, in a teal T-shirt and red dungarees, ${BEAR_TAIL}`,
+  hoppel: () =>
+    "Hoppel, Bruno's old pet rabbit, a real rabbit drawn as an animal: brown with white patches, long soft ears, a little grey round his muzzle from old age; he sits or lies on four legs and wears no clothes – not a person and not a toy",
+  mos_mama: () =>
+    `Mo's mama, a grown-up bear woman with grey-brown fur like Mo's and round ears, in a coral-red sweater and dark-blue jeans, her hair-tuft in a small bun, ${BEAR_TAIL}`,
+  mos_papa: () =>
+    `Mo's papa, a grown-up bear man with grey-brown fur like Mo's and round ears, a short trimmed beard, in a navy-blue hoodie and grey trousers, ${BEAR_TAIL}`,
 };
 
 /** A cast member that stands for several characters, so the prompt counts them all. */
@@ -122,6 +133,11 @@ const NAMED: Record<Cast, string> = {
   ben: "Ben (the tall bear child in dark red)",
   ella: "Ella (the little bear girl in the wheelchair)",
   mo: "Mo (the little bear boy with glasses)",
+  lotta: "Lotta (the childminder, a bear woman in a mustard-yellow cardigan)",
+  emil: "Emil (Lotta's small sandy-blond bear child)",
+  hoppel: "Hoppel (the old brown-and-white rabbit)",
+  mos_mama: "Mo's mama (the bear woman in the coral-red sweater)",
+  mos_papa: "Mo's papa (the bear man in the navy-blue hoodie)",
 };
 
 /** Whether a character is one of the fox family. */
@@ -261,6 +277,33 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     text: "The garden of the daycare centre behind the house: a green lawn inside a low wooden fence, a sandpit with a wooden edge and a few sand toys in the front, a small slide on the right, a bush and a big tree with low branches on the left, the house's yellow back wall with a door in the background.",
     ref: "src/games/kitastory/bilder/kita-draussen.webp",
     was: "Tapsi and Bruno dig in the sandpit and Mia sits on its edge",
+  },
+  kita_flur: {
+    text: "The cloakroom of a daycare centre for toddlers, seen from the front: along the back wall a row of low wooden cubbies with coat hooks, above every hook a small round picture sign (a yellow star, a sun, a fish, a flower, a car), small shoes under a long low wooden bench in front of them; on the left the green front door with a round window, on the right an open doorway into a bright play room.",
+    ref: "src/games/kitastory/bilder/kita-ankommen.webp",
+    was: "Mama and Tapsi come in through the front door and Mia kneels in front of them",
+  },
+  lotta_spielzimmer: {
+    text: "The living room of a childminder's flat, made into a cosy play room for a few small children, seen from the front: on the left a big soft blue sofa with cushions; in the middle a round play rug with a wooden toy train track and a few wooden blocks; on the right a low open shelf with toy boxes, picture books and a doll; a small wooden play kitchen in the corner; a big window with plants and light curtains at the back. Homely, a family's living room, not a daycare centre.",
+    ref: "src/games/childminder/bilder/tm-sofa.webp",
+    was: "Mama sits on the blue sofa with Tapsi on her lap, Lotta sits on the play rug, Emil plays with the train, a baby sits with a block and a bigger girl looks at a book – the baby and the bigger girl are not here now",
+  },
+  lotta_flur: {
+    text: "The small hallway of a childminder's ground-floor flat in an old apartment house, seen from inside at a child's eye height: on the left the flat's wooden front door standing wide open onto a bright stairwell, a doormat with a big flower in front of it; along the right wall a low row of five coat hooks at a child's height, above each a small round picture sign (a red ladybug, a sun, a fish, a flower, a car), a low shoe rack with small shoes and a little wooden bench under them; higher up a coat stand with two grown-up coats, a framed family photo and a plant; at the back an open doorway into a bright living room with toys. Homely, plainly a family's flat and not a daycare centre.",
+    ref: "src/games/childminder/bilder/tm-besuch.webp",
+    was: "Papa and Tapsi stand hand in hand on the doormat and Lotta kneels in front of them",
+  },
+  baerengarten: {
+    text: "The bear family's garden behind their house, seen at a child's eye height: a green lawn, an old apple tree with a round crown on the right, beside it a small wooden rabbit hutch on short legs with a wire-mesh door, a flower bed with yellow flowers along a low wooden fence at the back, the house's back wall with an open garden door on the left, a soft blue sky.",
+    ref: BEARS,
+  },
+  mos_mama: {
+    text: "Mo's mama's small bright flat, seen at a child's eye height: on the left its red front door, in the middle a soft round orange rug, at the back a small grey sofa with yellow cushions under a window with daylight, on the right a white fridge beside a small kitchen counter, a plant in a pot.",
+    ref: BEARS,
+  },
+  mos_papa: {
+    text: "Mo's papa's small cosy flat, seen at a child's eye height: on the left its blue front door, in the middle a big green armchair on a striped rug, on the right a small child's bed against the wall beside a little night table with a small lamp, a window at the back, a low shelf with a few toys.",
+    ref: BEARS,
   },
 };
 
@@ -407,6 +450,31 @@ function thingsOf(page: EverydayPage): string[] {
   if (/crawl tunnel/.test(page.picture))
     things.push("The crawl tunnel is a long children's play tunnel of colourful fabric on the lawn, open at both ends; there is only one.");
   if (/apple slice/.test(page.picture)) things.push("The apple slices are a few thin slices of a red apple on a small white plate; there is only one plate.");
+  if (/framed photo/.test(page.picture))
+    things.push(
+      "The photo is a small photo in a simple light wooden frame, showing a laughing bear woman, a small bear child and a little fox; there is only one.",
+    );
+  if (/painting/.test(page.picture))
+    things.push(
+      "The child's painting is a simple, colourful toddler's painting in thick brush strokes of a little orange fox and a big brown bear in a yellow sandpit, no letters; there is only one.",
+    );
+  if (/rabbit hutch/.test(page.picture))
+    things.push("The rabbit hutch is a small wooden hutch on short legs with a wire-mesh door and straw inside; there is only one.");
+  if (/cardboard box/.test(page.picture))
+    things.push("The box is a plain light-brown cardboard box the size of a shoebox, lined with straw, with no writing on it; there is only one.");
+  if (/photo album/.test(page.picture))
+    things.push("The photo album is a small album with a blue cover; its photos show only Hoppel, the brown-and-white rabbit, no people.");
+  if (/knitted elephant/.test(page.picture))
+    things.push("The knitted elephant is Mo's soft light-grey knitted toy elephant with big floppy ears, a toy, not a living elephant; there is only one.");
+  if (/week picture/.test(page.picture))
+    things.push(
+      "The week picture is a sheet of paper held on the fridge by a magnet, with a row of seven big painted circles, the first four red and the last three blue, no letters or numbers; there is only one.",
+    );
+  if (/travel bag/.test(page.picture)) things.push("The travel bag is a small soft green child's travel bag; there is only one.");
+  if (/his phone/.test(page.picture))
+    things.push(
+      "The phone is a plain smartphone; on its screen Mo's mama (the bear woman in the coral-red sweater) is seen small in a video call – only on the screen, not in the room – with no words or icons.",
+    );
   return things;
 }
 
@@ -452,11 +520,13 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
   return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : [])])];
 }
 
-/** What is left once a story's last picture is made. */
+/** What is left once a story's last picture is made; a story without a card (`unlisted`) needs no card picture and stays unnamed in the book's text. */
 const after = (story: EverydayStory) =>
-  `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
+  story.unlisted
+    ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
+    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
+/** The stories queued on 8 December 2026 (U-08 to U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
   "krankenhaus",
   "umzug",
@@ -485,6 +555,9 @@ const WAITING = [
   "fest",
   "geschenk",
   "verschieden",
+  "lotta",
+  "hoppel",
+  "zweizuhause",
 ];
 
 /** A page's queue entry. */

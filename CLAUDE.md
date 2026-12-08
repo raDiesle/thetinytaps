@@ -835,9 +835,12 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   never everything bunched in the middle; `useFitGrid` leaves that room out when it sizes the cards. What only grown-ups need below the cards (the words
   for search engines) waits below the first screen (`data-below-fold`), never fixed over it – except on the bookshelf, the
   home page, which never scrolls (user feedback, October 2026): there it opens from the small wooden „i“ block standing under the shelf at its
-  left (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`), „✉️ Feedback“ beside
-  the „i“ block (an envelope, never a speech bubble, which looked like a chat), which opens a few words from us before the mail button (`RoomFeedback`; never the bare address, whose tap
-  went straight to writing a mail, user request, November 2026). On a phone the home
+  left (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`). About
+  the app and feedback are one object (user request, 8 December 2026: a „✉️ Feedback“ slip lay beside the block on its
+  own – never a feedback thing of its own again): a sealed letter leans against the block (an envelope, never a speech
+  bubble, which looked like a chat), and what it opens ends with a few words from us asking for feedback before the mail
+  button (`FeedbackNote`; never the bare address, whose tap went straight to writing a mail, user request, November
+  2026; `content.test.ts`). On a phone the home
   page's option menus cover the whole screen, with name and ✕ on top and a „Weiter unten gibt es mehr“ bar
   while there is more to scroll to. Buttons and cards in a menu never touch or overlap (but a phone's picture cards
   under the corner and the notes, see „Menus show pictures from the games“), also not with a tilted card's
@@ -1134,7 +1137,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   it stays beside the „i“ block. The texts that stood below
   the shelf – what the app is (the page's words for search engines, `SeoWords`) and „Ein paar Worte von uns“
   (`ParentsNote`) – open together from a small wooden block with an „i“ painted on a cream disc, standing on the floor
-  under the shelf at its left, with „✉️ Feedback“ beside it (`.shelf-under.left`; user request, 8 December 2026: on the
+  under the shelf at its left, a letter leaning against it for feedback (`.shelf-under.left`; user request, 8 December 2026: on the
   lowest board it stood lost among the books – before that a link „mehr …“ under the name's sign and a little „i“ book
   among the books, which grown-ups didn't find); their text stays in the page unseen while
   closed (`MenuButton keep`) so search engines read it (`RoomNotes`). On an upright screen the picture books stand two side by side on
