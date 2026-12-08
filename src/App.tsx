@@ -175,7 +175,7 @@ export function App() {
           {/* „Was brauche ich?“ is one of the two games of „Wie geht's dir?“ now (its card on the start screen). */}
           <Route path="was-brauche-ich" element={<Navigate to="/wie-gehts-dir/" replace />} />
           <Route path="was-ist-passiert" element={<CausePage />} />
-          <Route path="mutmach-saetze" element={<EncouragePage />} />
+          <Route path="mutmach-saetze/:level?" element={<EncouragePage />} />
           <Route path="zum-ausdrucken/:level?" element={<PrintablesPage />} />
           <Route path="zaehlturm" element={<TowerPage />} />
           <Route path="schatten" element={<ShadowsPage />} />

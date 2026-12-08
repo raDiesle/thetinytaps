@@ -1,44 +1,16 @@
-import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { useInnerBack } from "@/components/GameShell";
-import { PrintRoot } from "@/components/PrintRoot";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
-import { DEV } from "@/lib/buildInfo";
 import { noPointerClick } from "@/lib/press";
 import { spokenIn, useAppLanguage, useT } from "@/lib/language";
 import { turnPageWith } from "@/lib/look";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
 import { screenTap } from "@/lib/tapGuard";
-import pictureFiles from "./bilder/*.webp?glob";
-import { FOR_NAME, POSTER_TITLE, SENTENCES, type Sentence, SING_SONG, STOP_SONG } from "./content";
+import { SENTENCES, SING_SONG, STOP_SONG } from "./content";
+import { INK, Picture, useHeading, Words } from "./poster";
 import type { EncourageSettings } from "./settings";
 import { type SongState, useEncourageSong } from "./song";
 import { encourageVoice } from "./voice";
-
-/** The painted pictures that are made, by sentence id (`bilder/<id>.webp`). */
-const PICTURES = new Map(Object.entries(pictureFiles).map(([file, url]) => [file.slice(file.lastIndexOf("/") + 1, -5), url]));
-
-/** The line over the poster: „For Mila“, or the poster's title where no name is set. */
-export function useHeading(name: string) {
-  const t = useT();
-  const trimmed = name.trim();
-  return trimmed ? t(FOR_NAME).replace("{name}", trimmed) : t(POSTER_TITLE);
-}
-
-/** A sentence's picture, or (only on the dev server, the game is not published before they are made) its placeholder. */
-function Picture({ sentence, className }: { sentence: Sentence; className: string }) {
-  const url = PICTURES.get(sentence.id);
-  if (url) return <img className={className} src={url} alt="" draggable={false} decoding="async" />;
-  return <div className={`${className} mut-missing`}>{DEV ? `bilder/${sentence.id}.webp` : null}</div>;
-}
-
-/** One sentence under its picture, set as a story's sentence is (the book's serif, its first letter big and red). */
-function Words({ sentence, className }: { sentence: Sentence; className: string }) {
-  const t = useT();
-  return <p className={className}>{t(sentence.text)}</p>;
-}
-
-/** The ink of the drawn note, the books' dark purple line (as `ControlIcon`). */
-const INK = "#2a1e5c";
 
 /**
  * ♪: a small round slip of paper with two notes drawn in ink. A tap sings the Mutmach-Lied, a tap while it sings (marked
@@ -71,44 +43,25 @@ function SongButton({ state, onPress }: { state: SongState; onPress: () => void 
   );
 }
 
-/**
- * The poster as it is printed: one sheet of A4 or A3 upright, the line with the child's name on top, the ten sentences
- * in two columns, each picture beside its sentence. Sized in container units of the sheet, so A3 is A4 made bigger.
- */
-function PosterSheet({ settings }: { settings: EncourageSettings }) {
-  const heading = useHeading(settings.name);
-  return (
-    <div className={`mut-sheet mut-sheet-${settings.paper.toLowerCase()}`}>
-      <h1 className="mut-sheet-title">{heading}</h1>
-      <div className="mut-sheet-grid">
-        {SENTENCES.map((sentence) => (
-          <div key={sentence.id} className="mut-sheet-tile" style={{ background: sentence.wash }}>
-            <Picture sentence={sentence} className="mut-sheet-pic" />
-            <Words sentence={sentence} className="mut-sheet-words" />
-          </div>
-        ))}
-      </div>
-      <p className="mut-sheet-foot">littlestepstogrow.com</p>
-    </div>
-  );
-}
+/** The sentence the song starts with: its chorus sings „I love you“. */
+const FIRST_SUNG = SENTENCES.findIndex((s) => s.id === "love");
 
 /**
- * „Mutmach-Sätze“ (P-01): the poster on the screen, ten pictures with their sentences. A tap on one turns the page to
- * it shown big, and Tapsi's voice reads it once it is recorded; a tap on the big picture turns on to the next, and the
- * corner goes back to all ten. Digits pick a sentence, every other key turns on to the next. ♪ sings the Mutmach-Lied
- * (P-07, `song.ts`): the page turns to each part's picture as it is sung, and taps and keys leave the pictures to the
- * song until it ends or ♪ stops it. Behind ⚙️ grown-ups set the name and the paper and print it (`EncourageGame`); what
- * is printed is `PosterSheet`, in `PrintRoot`.
+ * The mode „Lied“ of „Mutmach-Sätze“ (P-01, P-07): the song starts at once (`useEncourageSong`), on the big picture of
+ * „I love you“, and the page turns to each part's picture as it is sung; taps and keys leave the pictures to the song
+ * until it ends or ♪ stops it. Then, or after the corner back to all ten, it is the poster on the screen: a tap on a
+ * picture turns the page to it shown big, and Tapsi's voice reads it once it is recorded; a tap on the big picture turns
+ * on to the next. Digits pick a sentence, every other key turns on to the next. Printing is the mode „Poster“
+ * (`PosterView`).
  */
 export function EncouragePlay({ settings }: { settings: EncourageSettings }) {
   const language = useAppLanguage();
   const heading = useHeading(settings.name);
-  // A link naming a sentence (`?seite=cry`) opens it big.
+  // A link naming a sentence (`?seite=cry`) opens it big; else the song's first picture, where it starts.
   const [shown, setShown] = useState<number | undefined>(() => {
     const step = stepInAddress();
     const index = SENTENCES.findIndex((s) => s.id === step);
-    return index < 0 ? undefined : index;
+    return index < 0 ? FIRST_SUNG : index;
   });
   const { effects, glow, ripple } = useTapFeedback();
   const current = shown === undefined ? undefined : SENTENCES[shown];
@@ -137,9 +90,15 @@ export function EncouragePlay({ settings }: { settings: EncourageSettings }) {
   const toggleSong = () => {
     if (song.active()) return song.stop();
     song.start();
-    const first = SENTENCES.findIndex((s) => s.id === "love");
-    if (shownRef.current !== first) turnPageWith("forward", () => setShown(first));
+    if (shownRef.current !== FIRST_SUNG) turnPageWith("forward", () => setShown(FIRST_SUNG));
   };
+
+  // The card „Lied“ was the tap that asked for it: the song starts at once (it waits for the page to lie still by
+  // itself). A link to one sentence (`?seite=cry`) opens that sentence instead, silent until a tap.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, as the mode opens.
+  useEffect(() => {
+    if (shownRef.current === FIRST_SUNG) songRef.current.start();
+  }, []);
 
   // The sentence shown big is read out (the voice waits for the page to lie still by itself) – never over the song.
   useEffect(() => {
@@ -185,8 +144,6 @@ export function EncouragePlay({ settings }: { settings: EncourageSettings }) {
     show(index);
   };
 
-  const sheet = useMemo(() => <PosterSheet settings={settings} />, [settings]);
-
   return (
     <div className="mut-play">
       {current ? (
@@ -230,9 +187,6 @@ export function EncouragePlay({ settings }: { settings: EncourageSettings }) {
         </div>
       )}
       <FeedbackLayer effects={effects} />
-      <PrintRoot className="mut-print-root">{sheet}</PrintRoot>
-      {/* @page can only be set by a stylesheet; this one comes and goes with the game. */}
-      <style>{`@page { size: ${settings.paper} portrait; margin: 0; }`}</style>
     </div>
   );
 }

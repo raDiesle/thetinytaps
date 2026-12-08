@@ -43,6 +43,8 @@ const REAL_LEVELS: Record<string, () => string[]> = {
   "/abenteuer/": () => idsIn("games/adventure/catalog.ts", "const STORIES", "];"),
   // One card per sheet, in `SHEETS`' order (PrintablesGame).
   "/zum-ausdrucken/": () => SHEETS.map((sheet) => sheet.id),
+  // Song and poster (EncourageGame).
+  "/mutmach-saetze/": () => idsIn("games/encourage/EncourageGame.tsx", "const modes", "];"),
 };
 
 test("every game whose route takes a level has its levels listed for the build, and no other", () => {
