@@ -16,7 +16,9 @@ On the shelf it is no longer a spine but „More Stories“, a pile of books lyi
 December 2026; `ShelfStack` in `Bookshelf.tsx`): each carries its sort's short name (`SORT_SPINES` in `names.ts`, one
 plain word or two, in every app language – a new sort gets one, and its own cloth in `SORT_COLOURS`), and a tap on it
 opens this menu with `openSort(sort)` in the router state (`openSort.ts`): once the page lies still the menu glides to
-that sort's name (`useGlideToSort`), never reordering the cards.
+that sort's name (`useGlideToSort`), never reordering the cards. The tag „More Stories“ on top opens the shelf's menu
+(`openMenuAt` in `SiteSearch.tsx`) scrolled to this game, where every story stands at once (user request, 8 December
+2026).
 
 ## Files
 

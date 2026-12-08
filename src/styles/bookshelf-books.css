@@ -577,7 +577,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The tag stands on the pile, a little askew, as big as the room above the books allows. */
+/*
+ * The tag stands on the pile, a little askew, as big as the room above the books allows. It is a button of its own:
+ * its tap opens the shelf's menu at the stories (`ShelfStack`), so it drops a button's own look.
+ */
 .shelf-story-tag {
   display: flex;
   flex: none;
@@ -585,8 +588,20 @@
   justify-content: center;
   width: 100%;
   height: calc(var(--sh) * 0.18);
-  padding-bottom: calc(var(--bt) * 0.12);
+  margin: 0;
+  padding: 0 0 calc(var(--bt) * 0.12);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   container-type: size;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shelf-story-tag:focus-visible > .shelf-story-tag-paper {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
 }
 
 /* Its name in two lines, one over the other (`TagLines`). */

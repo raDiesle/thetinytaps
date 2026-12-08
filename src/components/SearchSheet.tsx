@@ -1,5 +1,5 @@
 import "./siteSearch.css";
-import { type MouseEvent, useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageCornerArt } from "@/components/PageCornerArt";
 import { MENU_LABEL, SEARCH_LABEL, SearchGlass, searchAddress } from "@/components/SiteSearch";
@@ -21,7 +21,7 @@ import { levelEntries, type MapSection, pageEntries, type SearchEntry, search, s
  * sentence for grown-ups. The overview comes first: on a phone or tablet the keyboard waits for a tap on the field, since
  * it would cover the menu; on a computer the field takes the keys at once.
  */
-export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => void; initialQuery?: string }) {
+export function SearchSheet({ onClose, initialQuery = "", at }: { onClose: () => void; initialQuery?: string; at?: string }) {
   const t = useT();
   const language = useAppLanguage();
   const figure = useFigure();
@@ -31,6 +31,30 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
   // Rebuilt as the level names come in (each game's a moment after the sheet opens): cheap, the texts are folded once.
   const entries = [...pageEntries(language.id, levelName), ...levelEntries(language.id, levelName)];
   const results = search(entries, query);
+  const body = useRef<HTMLDivElement>(null);
+  // Opened at a game (`at`, the tag „More Stories“): its place in the map stands at the top. The level names coming in
+  // a moment later grow the games above it, so it is kept there until the grown-up scrolls or types themself.
+  const follow = useRef(at !== undefined);
+  useLayoutEffect(() => {
+    if (!follow.current) return;
+    const place = body.current?.querySelector<HTMLElement>(`[data-map-path="${at}"]`);
+    if (place && body.current) body.current.scrollTop += place.getBoundingClientRect().top - body.current.getBoundingClientRect().top - 8;
+  });
+  const stopFollowing = () => {
+    follow.current = false;
+  };
+  useEffect(() => {
+    const el = body.current;
+    if (!el || !follow.current) return;
+    const stop = () => {
+      follow.current = false;
+    };
+    const kinds = ["wheel", "pointerdown", "touchstart", "keydown"] as const;
+    for (const kind of kinds) el.addEventListener(kind, stop, { passive: true });
+    return () => {
+      for (const kind of kinds) el.removeEventListener(kind, stop);
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -96,11 +120,14 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
               ru: "Найти историю, игру или тему …",
             })}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              stopFollowing();
+              setQuery(e.target.value);
+            }}
           />
         </label>
       </form>
-      <div className="search-body">
+      <div className="search-body" ref={body}>
         {!query.trim() ? (
           <>
             <p className="search-note">
@@ -180,7 +207,7 @@ function SiteMap({ sections, figure, open }: { sections: MapSection[]; figure: R
           </h2>
           <ul className="search-map-games">
             {section.games.map(({ entry, parts }) => (
-              <li key={entry.path} className={parts.length ? "search-map-game with-parts" : "search-map-game"}>
+              <li key={entry.path} className={parts.length ? "search-map-game with-parts" : "search-map-game"} data-map-path={entry.path}>
                 <Result entry={{ ...entry, where: undefined }} figure={figure} open={open} />
                 {parts.length > 0 && <Parts game={entry.path} parts={parts} figure={figure} open={open} />}
               </li>

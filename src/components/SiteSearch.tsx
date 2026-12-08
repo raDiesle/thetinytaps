@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { useT } from "@/lib/language";
 import { lazyPart } from "@/lib/lazyPart";
+import { createStore, useStore } from "@/lib/store";
 
 /*
  * The home page's menu for grown-ups, a second way to everything besides the shelf (user requests, 8 December 2026:
@@ -16,6 +17,18 @@ import { lazyPart } from "@/lib/lazyPart";
 
 /** The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search. */
 const sheet = lazyPart(() => import("./SearchSheet"));
+
+/**
+ * A request from elsewhere on the shelf to open the menu at one game's place in its map: the tag „More Stories“ on the
+ * pile of story books opens it at the Everyday Stories (user request, 8 December 2026). The address of the game, or null.
+ */
+const menuRequest = createStore<string | null>(null);
+
+/** Opens the menu scrolled to the game at `path` in its map (`ShelfStack`'s tag). */
+export const openMenuAt = (path: string) => menuRequest.set(path);
+
+/** Starts loading the menu's code, as a finger lands on something that opens it. */
+export const loadMenu = () => void sheet.load();
 
 /** The words on the sign and the sheet's name. */
 export const MENU_LABEL = {
@@ -66,11 +79,14 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
   const navigate = useNavigate();
   // Come back from a result (its ✕, the phone's back button): the search stands open again on what was typed.
   const [initialQuery, setInitialQuery] = useState(() => new URLSearchParams(search).get(SEARCH_PARAM));
-  const [open, setOpen] = useState(initialQuery !== null);
+  const [opened, setOpen] = useState(initialQuery !== null);
+  const at = useStore(menuRequest);
+  const open = opened || at !== null;
   const opener = useRef<HTMLButtonElement>(null);
   const label = t(MENU_LABEL);
   const close = () => {
     setOpen(false);
+    menuRequest.set(null);
     // Opened again later, it starts empty.
     setInitialQuery(null);
     if (new URLSearchParams(search).has(SEARCH_PARAM)) navigate(pathname, { replace: true });
@@ -96,7 +112,7 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
       {open &&
         createPortal(
           <Suspense fallback={null}>
-            <Sheet onClose={close} initialQuery={initialQuery ?? ""} />
+            <Sheet onClose={close} initialQuery={initialQuery ?? ""} at={at ?? undefined} />
           </Suspense>,
           document.body,
         )}
@@ -105,7 +121,7 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
 }
 
 /** The sheet, once its code is there. */
-function Sheet({ onClose, initialQuery }: { onClose: () => void; initialQuery: string }) {
+function Sheet({ onClose, initialQuery, at }: { onClose: () => void; initialQuery: string; at?: string }) {
   const { SearchSheet } = use(sheet.load());
-  return <SearchSheet onClose={onClose} initialQuery={initialQuery} />;
+  return <SearchSheet onClose={onClose} initialQuery={initialQuery} at={at} />;
 }

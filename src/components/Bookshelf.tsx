@@ -5,7 +5,6 @@ import {
   type PointerEvent,
   type ReactNode,
   type RefObject,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -13,7 +12,7 @@ import {
 import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
-import { RoomSearch } from "@/components/SiteSearch";
+import { loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
@@ -558,27 +557,27 @@ let lastSort: StorySort | undefined;
  * a stack of books lying flat, one for each sort of the everyday stories (`SORTS`), its short name across its spine on a
  * paper label in one line (`SORT_SPINES`), its own bright cloth, and „More Stories“ in two lines on a paper tag lying on
  * top (`TagLines`). A tap on a book takes it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies
- * as the stories' book – and opens the game at that sort's cards (`openSort`); a tap on the tag takes the top book.
+ * as the stories' book – and opens the game at that sort's cards (`openSort`). A tap on the tag opens the shelf's menu
+ * (`RoomSearch`) scrolled to the Everyday Stories, where every story stands at once (user request, 8 December 2026).
  */
 function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
-  const stack = useRef<HTMLSpanElement>(null);
-  // A tap on the tag takes the top book, as if it had been tapped.
-  useEffect(() => {
-    const el = stack.current;
-    if (!el) return;
-    const tap = (e: Event) => {
-      if (!(e.target as Element).closest("a")) el.querySelector("a")?.click();
-    };
-    el.addEventListener("click", tap);
-    return () => el.removeEventListener("click", tap);
-  }, []);
   const back = lastSort ?? STACK_SORTS[0];
+  const tag = t(book.spineTitle ?? book.title);
   return (
-    <span className="shelf-story-stack" ref={stack} style={{ "--spines": STACK_SPINES, "--count": STACK_SORTS.length } as CSSProperties} data-tap>
-      <span className="shelf-story-tag" aria-hidden>
-        <TagLines text={t(book.spineTitle ?? book.title)} />
-      </span>
+    <span className="shelf-story-stack" style={{ "--spines": STACK_SPINES, "--count": STACK_SORTS.length } as CSSProperties}>
+      <button
+        type="button"
+        className="shelf-story-tag"
+        aria-haspopup="dialog"
+        title={tag}
+        data-tap
+        onPointerDown={loadMenu}
+        onPointerEnter={loadMenu}
+        onClick={() => openMenuAt(book.href)}
+      >
+        <TagLines text={tag} />
+      </button>
       {STACK_SORTS.map((sort, i) => {
         const name = t(SORT_SPINES[sort]);
         const sortBook: ShelfBook = { ...book, spineTitle: SORT_SPINES[sort], state: openSort(sort) };

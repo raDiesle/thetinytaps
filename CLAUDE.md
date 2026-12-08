@@ -720,7 +720,8 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   standing on top (`Game.stack`, `ShelfStack`, `TagLines`; user choice of six drafts, 8 December 2026 – a crate holding
   the one book came first): a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
   `bookTravel.ts`) and opens the stories' menu gliding down to its sort once the page lies still (`openSort`) – the
-  cards keep their order –, a tap on the tag takes the top one, and the way back puts the book last taken back on the
+  cards keep their order –, a tap on the tag opens the shelf's menu (`RoomSearch`) scrolled to the everyday stories,
+  where all of them stand at once (`openMenuAt`; user request, 8 December 2026), and the way back puts the book last taken back on the
   pile. They are books to take, so bright and glowing, never the filler piles' `.shelf-lying`, which only rock. A new story told in chapters joins the series (`series: true`) and stands with it; a new
   routine stands left of it. And the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
