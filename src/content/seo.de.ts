@@ -253,6 +253,41 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Der Bär Bruno und der Fuchs Tapsi sind auf dem Spielplatz, und Tapsi saust die Rutsche hinunter – bis Tapsi unten hinpurzelt, sich das Knie aufschürft und weint. Bruno bleibt stehen und schaut. Was kann er tun? Er geht hin und fragt: „Tut es weh?“ Tapsi nickt. Bruno hält seinen Teddy hin – „Hier. Teddy hilft.“ –, setzt sich neben Tapsi und streichelt Tapsi sanft über den Rücken. Papa Fuchs bringt ein Pflaster mit Sternen, Tapsi schnieft und sagt, dass es schon besser ist, gibt den Teddy zurück, und bald lachen beide wieder. Am Abend erzählt Bruno Mama Bär, was passiert ist, und Mama freut sich: „Du hast gesehen, dass Tapsi traurig war, und du hast geholfen.“ Schon sehr früh beginnen kleine Kinder, mit anderen mitzufühlen, und sie brauchen uns, damit wir benennen, was der andere fühlt, und ihnen zeigen, was sie tun können – fragen, etwas bringen, sich dazusetzen. Es hilft, die Tat zu loben statt das Kind: kein allgemeines Lob, sondern Worte für das, was es gesehen und getan hat. Lesen Sie die Geschichte zusammen und fragen Sie, was Bruno gerade macht – und wenn das nächste Mal jemand weint, kennt Ihr Kind vielleicht einen eigenen Schritt.",
   },
   {
+    path: "/alltagsgeschichten/hund/",
+    title: "Der große Hund – Kleinkind hat Angst vor Hunden",
+    description:
+      "Vorlesegeschichte: Tapsi versteckt sich vor einem großen Hund, darf Angst haben und Nein sagen, und streichelt später ganz allein einen kleinen Hund.",
+    text: "Der kleine Fuchs Tapsi geht mit Mama im Park spazieren, da kommt ein großer Hund. Schnell versteckt sich Tapsi hinter Mamas Beinen. Mama nimmt Tapsi auf den Arm und sagt: „Er ist groß. Du darfst Angst haben.“ Von weitem schauen die beiden zu, wie der Hund einen Stock holt. Die Frau mit dem Hund fragt, ob Tapsi Hallo sagen möchte, und Tapsi sagt: „Nein.“ Das ist in Ordnung – sie geht weiter, und Tapsi winkt von weitem. An einem anderen Tag kommt dieselbe Frau mit ihrem kleinen Hund, der ganz still sitzt. Diesmal fragt Tapsi ganz allein: „Darf ich ihn streicheln?“ Tapsi hält erst die Pfote hin, der Hund schnuppert, und dann streichelt Tapsi ihm sanft über den warmen Rücken. Angst vor Hunden ist bei kleinen Kindern häufig, und sie verschwindet nicht durch Überreden. Es hilft, die Angst ernst zu nehmen, dem Kind Abstand und ein Nein zu erlauben, erst aus der Ferne zuzuschauen und vor jedem Streicheln zu fragen – den Halter und den Hund. Lesen Sie die Geschichte zusammen und fragen Sie, was Tapsi gerade macht: So lernt Ihr Kind Schritte, die es beim nächsten Hund selbst gehen kann.",
+  },
+  {
+    path: "/alltagsgeschichten/besuch/",
+    title: "Onkel Bär kommt zu Besuch – Kleinkind fremdelt",
+    description:
+      "Vorlesegeschichte: Bruno versteckt sich vor dem Onkel mit Bart, darf erst nur schauen, baut mit ihm einen Turm und sucht sich selbst aus, wie er Tschüss sagt.",
+    text: "Es klingelt, und Onkel Bär kommt zu Besuch – mit großem Bart und tiefer Stimme. Der kleine Bär Bruno versteckt sich hinter Papa, denn er kennt den Onkel noch nicht so gut. Papa sagt: „Du darfst erst mal nur schauen.“ Niemand muss umarmen. Der Onkel setzt sich auf den Boden und baut ganz ruhig einen Turm aus Klötzen. Bruno schaut zu, kommt ein kleines Stück näher und hält ihm schließlich einen Klotz hin. Zusammen bauen sie den Turm höher und höher, bis er umfällt, und beide lachen. Zum Abschied fragt der Onkel: „Winken, abklatschen oder umarmen – du suchst aus!“ Bruno winkt, und der Onkel winkt zurück. Fremdeln ist bei kleinen Kindern ganz normal, auch bei Verwandten, die sie selten sehen. Es hilft, dem Kind Zeit zu lassen, Besuch zu bitten, sich auf Augenhöhe in die Nähe zu setzen und mit etwas zu spielen, und keine Umarmung oder kein Küsschen zu verlangen: Das Kind darf selbst entscheiden, wer es berührt. Lesen Sie die Geschichte vor dem nächsten Familienbesuch zusammen und fragen Sie, wie Bruno Tschüss sagen möchte.",
+  },
+  {
+    path: "/alltagsgeschichten/allein/",
+    title: "Ich kann das allein – fast! Geschichte über Frust",
+    description:
+      "Vorlesegeschichte: Bruno will die Jacke allein zumachen, der Reißverschluss klemmt, die Wut kommt – dann probiert er es noch mal und bittet später um Hilfe.",
+    text: "Der kleine Bär Bruno will seine Jacke ganz allein zumachen, aber der Reißverschluss klemmt. Bruno zieht und zieht, wird heiß und wütend und wirft die Jacke auf den Boden. Mama Bär schimpft nicht, sie setzt sich neben ihn und wartet, bis Bruno durchatmet. Dann fragt sie: „Das ist schwer. Soll ich ein bisschen helfen, oder probierst du es noch mal?“ Bruno will es noch mal probieren. Mama hält den Reißverschluss unten fest, und Bruno zieht ihn ganz allein hoch – zipp, geschafft! Mama lobt nicht ihn, sondern was er getan hat: „Du hast es immer wieder probiert.“ Später passt beim Puzzle ein Teil nicht, und diesmal fragt Bruno selbst: „Hilfst du mir?“ Zusammen finden sie den Platz. Kleine Kinder wollen vieles allein können, und der Frust, wenn es nicht klappt, gehört dazu. Es hilft, ruhig zu bleiben, das Gefühl zu benennen, nur so viel zu helfen wie nötig und das Kind wählen zu lassen. So lernt es beides: dranbleiben und um Hilfe bitten. Lesen Sie die Geschichte zusammen und fragen Sie, was Bruno gerade fühlt.",
+  },
+  {
+    path: "/alltagsgeschichten/nachhause/",
+    title: "Noch einmal rutschen – Kleinkind will nicht nach Hause",
+    description:
+      "Vorlesegeschichte: Bruno will vom Spielplatz nicht nach Hause, zählt mit Papa die letzten zwei Rutschen, winkt der Rutsche und schleicht wie ein Fuchs heim.",
+    text: "Der kleine Bär Bruno rutscht auf dem Spielplatz die rote Rutsche hinunter, immer wieder. Papa Bär sagt vorher Bescheid: „Bald gehen wir nach Hause. Noch zweimal rutschen, dann ist es Zeit.“ Bruno stampft mit dem Fuß: „Nein! Ich will hierbleiben!“ Papa kniet sich hin und sagt, was Bruno fühlt: „Du rutschst so gern. Aufhören ist schwer.“ Dann rutscht Bruno noch zweimal und zählt selbst: „Eins!“ – „Zwei! Das war das letzte Mal.“ Er winkt der Rutsche: „Tschüss, Rutsche! Bis bald!“ Auf dem Heimweg darf Bruno den Eimer tragen und aussuchen, ob er wie ein Hase hüpft oder wie ein Fuchs schleicht – und schleicht ganz leise nach Hause, Papa schleicht mit. Zu Hause wartet das Bilderbuch. Gehen ist für kleine Kinder schwer, weil sie ganz im Spiel sind. Es hilft, vorher anzukündigen, wie oft es noch geht, das Kind selbst zählen zu lassen, das Nein auszuhalten, sich zu verabschieden und dem Heimweg ein kleines Spiel und eine Aufgabe zu geben. Lesen Sie die Geschichte zusammen – am Spielplatz können Sie dann sagen: „Wie Bruno: noch zweimal.“",
+  },
+  {
+    path: "/alltagsgeschichten/hase/",
+    title: "Wo ist Hase? – Kuscheltier verloren, was tun?",
+    description:
+      "Vorlesegeschichte: Tapsis Kuschelhase ist weg, alle suchen, Tapsi schläft mit Mamas Halstuch ein, und am Morgen sitzt der Hase in der Bäckerei im Regal.",
+    text: "Es ist Schlafenszeit, und der kleine Fuchs Tapsi sucht überall – der Kuschelhase ist weg. Tapsi weint: „Ich will meinen Hasen!“ Mama hält Tapsi fest und sagt: „Du vermisst deinen Hasen. Wir suchen zusammen.“ Sie schauen unter dem Bett und auf dem Fensterbrett nach, Papa unter dem Sofa, Tapsi hinter dem Sessel – kein Hase. Da gibt Mama Tapsi ihr weiches Halstuch: „Es riecht nach mir.“ Tapsi hält es ganz fest und schläft ein. Am Morgen gehen sie zur Bäckerei, wo sie gestern waren, und da sitzt der Hase im Regal und wartet. Tapsi drückt ihn ganz fest, und der Bäcker lächelt. Für ein kleines Kind ist ein verlorenes Kuscheltier ein echter Kummer, kein kleiner. Es hilft, die Traurigkeit ernst zu nehmen, gemeinsam zu suchen, für die Nacht etwas Tröstendes anzubieten, das nach Mama oder Papa riecht, und am nächsten Tag zu überlegen, wo man überall war. Lesen Sie die Geschichte zusammen und fragen Sie, wo Tapsi gerade sucht – und wenn es Ihrem Kind einmal passiert, weiß es: Wir suchen zusammen.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:

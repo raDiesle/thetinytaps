@@ -465,6 +465,36 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         note: "U-23, comforting.ts, /alltagsgeschichten/troesten/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
       },
+      {
+        label: "🐕 Der große Hund",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-31, bigDog.ts, /alltagsgeschichten/hund/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🧔 Onkel Bär kommt zu Besuch",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-36, visitor.ts, /alltagsgeschichten/besuch/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die neun Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🧩 Ich kann das allein – fast!",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-34, allByMyself.ts, /alltagsgeschichten/allein/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🛝 Noch einmal rutschen",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-30, homeTime.ts, /alltagsgeschichten/nachhause/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🐰 Wo ist Hase?",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-40, lostBunny.ts, /alltagsgeschichten/hase/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
     ],
   },
   {

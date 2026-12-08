@@ -22,7 +22,9 @@ stories here too, never books of their own on the shelf.
   `noHitting.ts`: „Stop, Not Hit“, U-11; `takingTurns.ts`: „First You, Then Me“, U-12; `tasting.ts`: „The Tasting
   Plate“, U-13; `thunder.ts`: „Boom Goes the Sky“, U-14; `flying.ts`: „We're Flying!“, U-15; `pool.ts`: „Splash! At
   the Pool“, U-16; `claws.ts`: „Little Claws“, U-17; `papaAway.ts`: „Papa Goes Away“, U-18; `newYear.ts`: „Bang Goes the Sky“, U-29, the
-  New Year's Eve version of the thunder story; `makingUp.ts`: „Friends Again“, U-22; `comforting.ts`: „Bruno Comforts“, U-23).
+  New Year's Eve version of the thunder story; `makingUp.ts`: „Friends Again“, U-22; `comforting.ts`: „Bruno Comforts“, U-23; `bigDog.ts`: „The Big Dog“, U-31; `visitor.ts`: „Uncle Bear Visits“,
+  U-36; `allByMyself.ts`: „All By Myself – Almost!“, U-34; `homeTime.ts`: „One More Slide“, U-30; `lostBunny.ts`: „Where Is
+  Bunny?“, U-40).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -46,6 +48,10 @@ stories here too, never books of their own on the shelf.
   Papa Bear in a mustard-yellow sweater, Mama Bear in the pink cardigan of „Sleep Tight“, Grandma Bear as in
   `src/components/bilder/buch-oma-baer.webp` (`pictures.ts`). Lena the babysitter is a young bear woman in a turquoise
   hoodie, the doctor a bear woman in a white coat; no needle is ever seen in a picture, only the cotton pad.
+  Uncle Bear has a bushy beard and a red-and-black checked flannel shirt; the dog owner is a bear woman in a dark-green
+  rain jacket with a big shaggy dog and a little white-and-brown one (both on the cast, so the prompt counts them); the
+  baker is a bear man in white. The park (`park`), the way home from the playground (`heimweg`) and the bakery
+  (`baeckerei`) are places of their own.
   A new person or place gets its description in `WHO` / `PLACES` there, said on every page it is in.
 - Tapsi and the fox family (Mama with a flower in yellow, Papa with glasses in green) are the ones of the chapter books;
   their home is drawn from those books' pictures – the living room from „Abstillen“'s, Tapsi's room from the

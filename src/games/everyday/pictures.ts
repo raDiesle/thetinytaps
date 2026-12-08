@@ -61,6 +61,16 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
     `the doctor, a grown-up bear woman with grey-brown fur and round ears, small square glasses, in a white doctor's coat over a light-green shirt, a stethoscope round her neck, ${BEAR_TAIL}`,
   pfleger: () =>
     `Theo the nurse, a grown-up bear man with light-brown fur and round ears and a kind smile, in light-blue scrubs (a short-sleeved light-blue top and light-blue trousers) and white soft shoes, ${BEAR_TAIL}`,
+  onkel: () =>
+    `Uncle Bear, a big grown-up bear man with dark-brown fur like Bruno's, a big bushy dark-brown beard and kind eyes, in a red-and-black checked flannel shirt and brown corduroy trousers, ${BEAR_TAIL}`,
+  hundefrau: () =>
+    `the dogs' owner, a grown-up bear woman with reddish-brown fur and round ears, in a dark-green rain jacket and blue jeans, a friendly face, ${BEAR_TAIL}`,
+  grosser_hund: () =>
+    "the big dog, a real dog, big and friendly, as tall as Mama's waist, with shaggy light-brown fur, floppy ears and a red collar, no lead; drawn as a real dog, not a person – it walks on four legs and wears no clothes",
+  kleiner_hund: () =>
+    "the little dog, a real dog, small, calm and old, white with brown patches, short legs, floppy ears and a blue collar, no lead; drawn as a real dog, not a person – it walks on four legs and wears no clothes",
+  baecker: () =>
+    `the baker, a grown-up bear man with light-brown fur and round ears, a round friendly face, in a white baker's jacket, a white apron and a small white baker's cap, ${BEAR_TAIL}`,
 };
 
 /** How a prompt names a character who is not in a picture its reference shows them in. */
@@ -75,6 +85,11 @@ const NAMED: Record<Cast, string> = {
   lena: "Lena (the babysitter, a young bear woman)",
   aerztin: "the doctor (the bear woman in a white coat)",
   pfleger: "Theo (the nurse, a bear man in light-blue scrubs)",
+  onkel: "Uncle Bear (the bear man with the big beard)",
+  hundefrau: "the dogs' owner (the bear woman in the green rain jacket)",
+  grosser_hund: "the big dog",
+  kleiner_hund: "the little dog",
+  baecker: "the baker (the bear man in white)",
 };
 
 /** Whether a character is one of the fox family. */
@@ -175,6 +190,18 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
   },
   garten: {
     text: "The sunny green garden behind Tapsi's home in the morning: a lawn of green grass, a flower bed, a round tree giving shade, the house's back wall on one side with its garden door standing open, a blue sky.",
+    ref: FOXES,
+  },
+  heimweg: {
+    text: "A quiet footpath home in friendly late-afternoon light, seen at a child's eye height: a wide path of pale gravel running through green grass between low hedges, a few round trees, a lamppost, and at the far end of the path the bear family's house with its front door.",
+    ref: BEARS,
+  },
+  park: {
+    text: "A friendly green park in daylight, seen at a child's eye height: a wide meadow, a pale gravel path winding through it from the front to the back, a few big round trees, a wooden bench beside the path in the front, a small pond far at the back; no playground and nobody else.",
+    ref: FOXES,
+  },
+  baeckerei: {
+    text: "A small cosy bakery in fresh morning light, seen at a child's eye height: a wooden counter across the middle with a low glass front showing round rolls and buns, behind it a wooden shelf on the wall with round loaves of bread, a big window with light curtains on the left, the shop door with a little bell on the right; no signs, no prices, no words.",
     ref: FOXES,
   },
 };
@@ -285,6 +312,11 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The ear defenders are small soft children's ear defenders, light blue with a padded headband; there is only one pair.");
   if (/firework|coloured light/.test(page.picture))
     things.push("Fireworks are only seen small and far away in the sky outside the window, never inside the room and never close.");
+  if (/yellow jacket/.test(page.picture))
+    things.push("Bruno's jacket is a small yellow rain jacket with a big chunky blue zip down its front, worn over his red T-shirt; there is only one.");
+  if (/jigsaw puzzle/.test(page.picture))
+    things.push("The jigsaw puzzle is a simple wooden children's puzzle of a few big pieces showing a green tree and a blue sky, no words; there is only one.");
+  if (/\bstick\b/.test(page.picture)) things.push("The stick is one plain wooden stick from a tree; there is only one.");
   if (/orange towel/.test(page.picture)) things.push("Bruno's towel is a big soft orange bath towel; there is only one.");
   return things;
 }
@@ -335,7 +367,7 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-29), whose search pages wait for their pictures (`WAITING_PATHS`). */
+/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-29 to U-31, U-34, U-36, U-40), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
   "krankenhaus",
   "umzug",
@@ -351,6 +383,11 @@ const WAITING = [
   "silvester",
   "wiedergut",
   "troesten",
+  "hund",
+  "besuch",
+  "allein",
+  "nachhause",
+  "hase",
 ];
 
 /** A page's queue entry. */

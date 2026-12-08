@@ -191,6 +191,11 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       { label: "Tapsi mit Mama und Papa Fuchs in „Peng macht der Himmel“", work: "picture", pictures: 10, effort: "M", idea: "U-29" },
       { label: "Tapsi, Bruno, Mama Fuchs und Papa Bär in „Wieder gut“", work: "picture", pictures: 10, effort: "M", idea: "U-22" },
       { label: "Bruno, Tapsi, Papa Fuchs und Mama Bär in „Bruno tröstet“", work: "picture", pictures: 10, effort: "M", idea: "U-23" },
+      { label: "Tapsi, Mama Fuchs, die Hundebesitzerin und ihre zwei Hunde in „Der große Hund“", work: "picture", pictures: 10, effort: "M", idea: "U-31" },
+      { label: "Bruno, Papa Bär und Onkel Bär in „Onkel Bär kommt zu Besuch“", work: "picture", pictures: 9, effort: "M", idea: "U-36" },
+      { label: "Bruno und Mama Bär in „Ich kann das allein – fast!“", work: "picture", pictures: 10, effort: "M", idea: "U-34" },
+      { label: "Bruno und Papa Bär in „Noch einmal rutschen“", work: "picture", pictures: 10, effort: "M", idea: "U-30" },
+      { label: "Tapsi, Mama und Papa Fuchs und der Bäcker in „Wo ist Hase?“", work: "picture", pictures: 10, effort: "M", idea: "U-40" },
     ],
   },
   {

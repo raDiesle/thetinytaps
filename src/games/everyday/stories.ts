@@ -1,14 +1,18 @@
 import type { StoryChapter } from "@/components/ChapterBook";
 import type { EnglishFirst } from "@/lib/language";
+import { ALL_BY_MYSELF } from "./allByMyself";
 import { ANGER } from "./anger";
+import { BIG_DOG } from "./bigDog";
 import { BUCKLE_UP } from "./buckleUp";
 import { CLAWS } from "./claws";
 import { COMFORTING } from "./comforting";
 import { FEELING_ILL } from "./feelingIll";
 import { FLYING } from "./flying";
 import { GETTING_DRESSED } from "./gettingDressed";
+import { HOME_TIME } from "./homeTime";
 import { HOSPITAL } from "./hospital";
 import { LITTLE_PRICK } from "./littlePrick";
+import { LOST_BUNNY } from "./lostBunny";
 import { MAKING_UP } from "./makingUp";
 import { MAMA_COMES_BACK } from "./mamaComesBack";
 import { MOVING } from "./moving";
@@ -21,6 +25,7 @@ import { SHADOW } from "./shadow";
 import { TAKING_TURNS } from "./takingTurns";
 import { TASTING } from "./tasting";
 import { THUNDER } from "./thunder";
+import { VISITOR } from "./visitor";
 
 // „Everyday Stories“ (idea U-01, user request, 7 December 2026): short read-aloud stories about everyday troubles, a book
 // of its own on the shelf (since 8 December 2026), one card each, grouped by sort. Each story is a list of a few sections (`StoryChapter`, whose titles
@@ -31,7 +36,22 @@ import { THUNDER } from "./thunder";
 export type StorySort = "arzt" | "abschied" | "angst" | "wut" | "unterwegs" | "alltag";
 
 /** Who can be in a story's pictures, each described once in `pictures.ts`. */
-export type Cast = "bruno" | "papa" | "mama_baer" | "oma" | "tapsi" | "mama" | "papa_fuchs" | "lena" | "aerztin" | "pfleger";
+export type Cast =
+  | "bruno"
+  | "papa"
+  | "mama_baer"
+  | "oma"
+  | "tapsi"
+  | "mama"
+  | "papa_fuchs"
+  | "lena"
+  | "aerztin"
+  | "pfleger"
+  | "onkel"
+  | "hundefrau"
+  | "grosser_hund"
+  | "kleiner_hund"
+  | "baecker";
 
 /**
  * Where a page's picture is; each place's first page is drawn from the family pictures, its later pages from that one –
@@ -59,7 +79,10 @@ export type Place =
   | "ferienzimmer"
   | "strand"
   | "schwimmbad"
-  | "garten";
+  | "garten"
+  | "heimweg"
+  | "park"
+  | "baeckerei";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -106,16 +129,21 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   THUNDER,
   NEW_YEAR,
   POOL,
+  BIG_DOG,
+  VISITOR,
   ANGER,
   NO_HITTING,
   TAKING_TURNS,
   MAKING_UP,
+  ALL_BY_MYSELF,
   BUCKLE_UP,
   FLYING,
   GETTING_DRESSED,
   TASTING,
   CLAWS,
   COMFORTING,
+  HOME_TIME,
+  LOST_BUNNY,
 ];
 
 /** A story's title, in every app language (`names.ts`). */

@@ -344,6 +344,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„toddler tantrums when leaving places“, „kleinkind will nicht nach hause“, „kleinkind will nicht von kita nach hause“ (Google-Vorschläge, 8. Dezember 2026). Täglich, und anders als „Wenn die Wut kommt“ (U-07) zeigt es, wie man der Wut zuvorkommt.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „One More Slide“ (homeTime.ts, /alltagsgeschichten/nachhause/) mit Bruno und Papa Bär: Papa kündigt an („noch zweimal rutschen“), Bruno stampft „Nein!“, Papa benennt es („Aufhören ist schwer“), Bruno zählt selbst „Eins!“ – „Zwei!“, winkt der Rutsche Tschüss, trägt den Eimer, sucht aus, ob er wie ein Hase hüpft oder wie ein Fuchs schleicht, schleicht mit Papa heim, und zu Hause wartet das grüne Bilderbuch. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-31",
@@ -353,6 +356,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„toddler afraid of dogs“ (Google-Vorschlag, 8. Dezember 2026). Hunde begegnen Kindern fast jeden Tag; die Geschichte gibt Angst und Sicherheit zugleich (fragen, bevor man streichelt).",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „The Big Dog“ (bigDog.ts, /alltagsgeschichten/hund/): im Park kommt ein großer, struppiger Hund, Tapsi versteckt sich hinter Mamas Beinen, Mama nimmt Tapsi auf den Arm („Du darfst Angst haben“), sie schauen von weitem zu, wie er einen Stock holt; die Besitzerin (eine Bärin in grüner Regenjacke) fragt, Tapsi sagt Nein, und das ist in Ordnung. An einem anderen Tag fragt Tapsi beim kleinen, ruhigen Hund selbst „Darf ich ihn streicheln?“, hält die Pfote zum Schnuppern hin und streichelt den Rücken. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-32",
@@ -380,6 +386,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind frustriert“, „kleinkind schnell frustriert“, „kleinkind ständig frustriert“ (Google-Vorschläge, 8. Dezember 2026). In der Reihe fehlt eine Geschichte vom Frust über das eigene Können statt über andere.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „All By Myself – Almost!“ (allByMyself.ts, /alltagsgeschichten/allein/) mit Bruno und Mama Bär: der Reißverschluss der gelben Jacke klemmt, Bruno wirft die Jacke hin, Mama setzt sich daneben und wartet, fragt „ein bisschen helfen, oder noch mal probieren?“, Bruno probiert noch mal, Mama hält unten fest, Bruno zieht allein hoch – zipp; Mama lobt das Tun („Du hast es immer wieder probiert“). Später beim Puzzle bittet Bruno selbst um Hilfe. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-35",
@@ -397,6 +406,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind angst vor männern“, „toddler afraid of men“ (Google-Vorschläge, 8. Dezember 2026), dazu „books for toddlers about body safety“: Selbst bestimmen, wer einen anfassen darf, beginnt beim Grüßen.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Uncle Bear Visits“ (visitor.ts, /alltagsgeschichten/besuch/) mit Bruno, Papa Bär und Onkel Bär mit Bart (kariertes Flanellhemd): Bruno versteckt sich hinter Papa, darf erst nur schauen („Niemand muss umarmen“), der Onkel baut ruhig auf dem Boden einen Turm, Bruno kommt näher, reicht einen Klotz, sie bauen bis zum Umfallen und lachen; zum Abschied darf Bruno wählen – winken, abklatschen oder umarmen – und winkt. Neun Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-37",
@@ -431,6 +443,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kuscheltier verloren was tun“, „kind hat kuscheltier verloren“, „kuscheltier verloren ersatz“ (Google-Vorschläge, 8. Dezember 2026). Der Hase ist in den Geschichten schon Tapsis Begleiter (U-03, U-06), so trägt die Reihe ihre eigene Figur weiter.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Where Is Bunny?“ (lostBunny.ts, /alltagsgeschichten/hase/): zur Schlafenszeit fehlt Tapsis hellgrauer Kuschelhase, Tapsi weint, Mama benennt es und sucht mit Tapsi und Papa Fuchs (Bett, Fensterbrett, Sofa, Sessel), Mama gibt Tapsi ihr weiches Halstuch („Es riecht nach mir“), Tapsi schläft damit ein; am Morgen sitzt der Hase in der Bäckerei von gestern im Regal, und der Bäcker (ein Bär) lächelt. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-41",
