@@ -13,6 +13,7 @@ import {
 import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
+import { RoomSearch } from "@/components/SiteSearch";
 import { RoomFeedback, RoomGlobe, RoomHourglass, RoomNotes, RoomOffline, RoomSpeaker, RoomStickers } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
@@ -367,12 +368,14 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                * The app's name, painted on a sign in one line: hanging in front of a wide shelf at its far left, over the
                * tops of the books in its top compartment, above an upright one's left end. From it hangs a little sign
                * „mehr …“, which opens the texts for grown-ups (RoomNotes; user request, 29 November 2026: the words
-               * carved before the everyday helpers were taken out, and the books got their room).
+               * carved before the everyday helpers were taken out, and the books got their room), and beside it the
+               * search, a small slip that opens over the whole screen once tapped (RoomSearch, user request, 8 December 2026).
                */}
               <div className="shelf-sign" style={layout.sign && { left: layout.sign.x, top: layout.sign.y }}>
                 <Logo secretProps={secretProps} />
                 <div className="shelf-sign-more">
                   <RoomNotes />
+                  <RoomSearch />
                 </div>
               </div>
               {/*

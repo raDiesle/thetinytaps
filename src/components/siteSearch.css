@@ -1,0 +1,168 @@
+/*
+ * The search's sheet (SearchSheet.tsx): a page of the book's paper over the whole screen, the way back in its top left
+ * corner as on every page, the field beside it and the results below, each a picture taped on like a book's line with
+ * its name. Loaded with the sheet, never with the shelf.
+ */
+.search-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu-sheet-panel);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-grain), var(--paper-mottle), var(--paper);
+  color: var(--ink);
+}
+
+.search-head {
+  display: flex;
+  align-items: center;
+  /* Clear of the page's corner in the top left, and of a phone's rounded corners and cut-out. */
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px calc(var(--corner) + 12px);
+  min-height: var(--corner);
+  box-sizing: border-box;
+}
+
+.search-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  max-width: 720px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #3d304540;
+}
+
+.search-field:focus-within {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  outline: none;
+}
+
+/* The magnifying glass, in the ink line of the notes: on the field and on the slip under the name's sign. */
+.search-glass {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.search-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.search-note {
+  max-width: 640px;
+  margin: 12px auto;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0.8;
+}
+
+/* As many columns as fit, each result a line of its book's table of contents: the picture, its name and a word on it. */
+.search-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 6px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .search-result:hover {
+    background: #3d304512;
+  }
+}
+
+.search-result:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+/* A 3 : 2 cut of the game, framed like a photo pasted in, as on the book's lines. */
+.search-picture {
+  flex: none;
+  width: 120px;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 3px solid #fffaf0;
+  border-radius: 8px;
+  background: var(--paper-edge);
+  box-shadow: 1px 2px 4px #3d304559;
+}
+
+.search-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.search-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.search-name {
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.search-where {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+/* One sentence for grown-ups, in two lines at most. */
+.search-about {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .search-picture {
+    width: 96px;
+  }
+}

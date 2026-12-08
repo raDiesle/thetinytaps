@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import type { TargetLanguageId } from "@/content/targetLanguages";
-import { type Localized, pick } from "@/lib/language";
+import { loadTextsPart } from "@/content/texts";
+import { appLanguage, type Localized, pick } from "@/lib/language";
 
 /*
  * The name of the level a trophy was won in, for the plate on its plinth in the trophy room (TrophyMuseum): read from
  * the game's own data, which is loaded only for the games whose trophies stand there – a game's names come with its
- * menu's small catalog where it has one, never with the whole game. A game whose names would bring the whole game's code
- * (Kleine Abenteuer's stories, Bewegungsabenteuer's 3D stories) names only the game on its plates.
+ * menu's small catalog where it has one, never with the whole game (Kleine Abenteuer's and Bewegungsabenteuer's
+ * catalogs, which name their levels without loading them). The home page's search (SiteSearch.tsx) finds the levels by
+ * the same names.
  */
 
 /** A level's name in a language; undefined where the game doesn't know it. */
@@ -20,6 +22,20 @@ const NAMERS: Record<string, () => Promise<Namer>> = {
         (level, language) =>
           sceneTitle(level, language),
     ),
+  // Its titles in other languages come with the game's phrasebook, a part of the app language's texts of its own.
+  "/kleine-abenteuer/": () =>
+    Promise.all([import("@/games/elevator/catalog"), import("@/games/elevator/phrases"), loadTextsPart("elevator", appLanguage())]).then(
+      ([{ CARDS }, { titleIn }]) =>
+        (level, language) => {
+          const card = CARDS.find((c) => c.id === level);
+          return card && titleIn(card.title, language, card.first);
+        },
+    ),
+  "/abenteuer/": () =>
+    import("@/games/adventure/catalog").then(({ STORIES, entryTitle }) => (level, language) => {
+      const story = STORIES.find((s) => s.id === level && !s.unfinished);
+      return story && entryTitle(story, language);
+    }),
   "/kettenreaktion/": () =>
     import("@/games/marbles/content").then(({ LEVEL_TEXTS }) => (level, language) => {
       const texts = LEVEL_TEXTS[level as keyof typeof LEVEL_TEXTS];
@@ -99,6 +115,15 @@ function feelingsNamer(groups: { id: string; title: Localized }[]): Namer {
     const group = groups.find((g) => g.id === level);
     return group ? pick(group.title, language) : numbered(level, "tag-", DAY, language);
   };
+}
+
+/** The games whose levels have names here, by address. */
+export const NAMED_GAMES = Object.keys(NAMERS);
+
+/** The level names of every game in `NAMED_GAMES`, loaded at once: for the tests, which read them outside React. */
+export async function everyLevelName(): Promise<(game: string, level: string, language: TargetLanguageId) => string | undefined> {
+  const namers = new Map(await Promise.all(NAMED_GAMES.map(async (game) => [game, await NAMERS[game]()] as const)));
+  return (game, level, language) => namers.get(game)?.(level, language);
 }
 
 /** The namers loaded so far, by the game's address. */

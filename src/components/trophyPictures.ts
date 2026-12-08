@@ -5,6 +5,7 @@ import type { TrophyWon } from "@/lib/trophies";
 import adventure from "../games/adventure/vorschau/*.webp?glob";
 import elevator from "../games/elevator/vorschau/*.webp?glob";
 import elevatorGirl from "../games/elevator/vorschau-maedchen/*.webp?glob";
+import everyday from "../games/everyday/vorschau/*.webp?glob";
 import feelings from "../games/feelings/vorschau/*.webp?glob";
 import marbles from "../games/marbles/vorschau/*.webp?glob";
 import scenes from "../games/scenes/vorschau/*.webp?glob";
@@ -26,6 +27,7 @@ const LEVELS: Record<string, Record<string, string>> = {
   "/abenteuer/": adventure,
   "/gefuehle/": feelings,
   "/wie-gehts-dir/": feelings,
+  "/alltagsgeschichten/": everyday,
 };
 
 /** The girl's versions of those cuts, where the game draws the child (`vorschau-maedchen/`, `forFigure`). */
@@ -43,6 +45,25 @@ export function trophyPicture(game: string, level: string, figure: Figure = "boy
     (figure === "girl" ? shelfPictures[`spine-${id}-maedchen.webp`] : undefined) ??
     shelfPictures[`spine-${id}.webp`]
   );
+}
+
+/**
+ * The picture of a page of the home menu, for the search's results (SiteSearch.tsx): a level's own cut where it has one
+ * (`/bilder/zoo/`, `/kleine-abenteuer/feuerwehr/`), a book's cover for its table of contents (`/spiele/<id>/`), a toy's
+ * poster on the shelf (`/drauflos/`), else the game's or its volume's line or spine as on its trophy, else the one of
+ * the address above it (`/kita/tagesmutter/kurz/` → `/kita/tagesmutter/` → `/kita/`).
+ */
+export function pagePicture(path: string, figure: Figure = "boy"): string | undefined {
+  const parts = path.split("/").filter(Boolean);
+  if (parts[0] === "spiele") return shelfPictures[`cover-${parts[1]}.webp`];
+  for (let n = parts.length; n > 0; n--) {
+    const at = `/${parts.slice(0, n).join("/")}/`;
+    const parent = n > 1 ? `/${parts.slice(0, n - 1).join("/")}/` : undefined;
+    const levels = parent ? forFigure(figure, LEVELS[parent] ?? {}, GIRL_LEVELS[parent] ?? {}) : {};
+    const picture = levels[`${parts[n - 1]}.webp`] ?? trophyPicture(at, "", figure) ?? shelfPictures[`plakat-${bookIdOf(at)}.webp`];
+    if (picture) return picture;
+  }
+  return undefined;
 }
 
 /**
