@@ -124,6 +124,12 @@ export interface ShelfOptions {
   legs?: number;
   /** Only a mouse or trackpad points, no finger: the books stand closer (`MOUSE_BOOK_GAP`). */
   mouse?: boolean;
+  /**
+   * Room kept free on the board beside a place, in picture books' widths (the trophy sign's beside the last picture
+   * book): the books there are sized as if the place were that much wider, while which board it stands on still
+   * follows its own width – counted into the place's width, a picture book became „wide“ and went up to the helpers.
+   */
+  keep?: { place: number; span: number };
 }
 
 /** The sign with the app's name, in px: its board's width and height, and how far the foxes on its o rise above it. */
@@ -213,16 +219,18 @@ export function planShelf(width: number, height: number, spans: number[], option
   const upright = options.upright ?? width / height < 0.95;
   const legs = options.legs ?? 0;
   const gap = options.mouse ? MOUSE_BOOK_GAP : BOOK_GAP;
-  if (upright) return { ...planUpright(width, height - legs, spans, legs, gap), gap };
-  return { ...planWide(width, height - legs, spans, legs, options.sign ?? { width: 0, height: 0 }, gap), gap };
+  const { keep } = options;
+  const sized = keep ? spans.map((span, i) => (i === keep.place ? span + keep.span : span)) : spans;
+  if (upright) return { ...planUpright(width, height - legs, sized, spans, legs, gap), gap };
+  return { ...planWide(width, height - legs, sized, spans, legs, options.sign ?? { width: 0, height: 0 }, gap), gap };
 }
 
 /**
  * The places on `rows` boards and the biggest book each board leaves room for (`bhs`), and the smallest of them (`bh`).
  * A wide shelf's boards hold the books by kind (`boardsOf`).
  */
-function rowsOf(spans: number[], rows: number, width: number, tier: number, gap: number, wide = false, given?: number[][]) {
-  const boards = given ?? (wide ? boardsOf(spans, rows) : split(spans.length, rows));
+function rowsOf(spans: number[], rows: number, width: number, tier: number, gap: number, given?: number[][]) {
+  const boards = given ?? split(spans.length, rows);
   const bhs = boards.map((books) => bookFor(width, tier, spanOf(spans, books), books.length, gap));
   const middle = Math.max(...boards.map((books, r) => rowWidth(spanOf(spans, books), books.length, bhs[r])));
   return { boards, bhs, bh: Math.min(...bhs), middle };
@@ -240,7 +248,8 @@ const signAt = (frame: ShelfFrame, sign: Sign): ShelfRect => ({
   h: sign.height,
 });
 
-function planWide(width: number, height: number, spans: number[], legs: number, sign: Sign, gap: number): Omit<ShelfLayout, "gap"> {
+/** A wide shelf; `spans` size the books, `kinds` (the places' own widths) choose their boards (`boardsOf`). */
+function planWide(width: number, height: number, spans: number[], kinds: number[], legs: number, sign: Sign, gap: number): Omit<ShelfLayout, "gap"> {
   const count = spans.length;
   const frame = frameFor(width, height);
   const { post, crown, board } = frame;
@@ -248,7 +257,7 @@ function planWide(width: number, height: number, spans: number[], legs: number, 
   const room = width - 2 * post;
   const option = (rows: number) => {
     const tier = (inner - (rows - 1) * board) / rows;
-    return { rows, tier, ...rowsOf(spans, rows, room, tier, gap, true) };
+    return { rows, tier, ...rowsOf(spans, rows, room, tier, gap, boardsOf(kinds, rows)) };
   };
   const plan = count > 1 ? prefer(option(2), option(1)) : option(1);
   const middle = Math.min(room, plan.middle);
@@ -273,18 +282,19 @@ function planWide(width: number, height: number, spans: number[], legs: number, 
   };
 }
 
-function planUpright(width: number, height: number, spans: number[], legs: number, gap: number): Omit<ShelfLayout, "gap"> {
+/** An upright shelf; `spans` size the books, `kinds` (the places' own widths) choose their boards and heights. */
+function planUpright(width: number, height: number, spans: number[], kinds: number[], legs: number, gap: number): Omit<ShelfLayout, "gap"> {
+  const boards = uprightBoards(kinds);
   const frame = frameFor(width, height);
   const { post, crown, board } = frame;
   const inner = height - crown - frame.plinth;
   const room = width - 2 * post;
-  const boards = uprightBoards(spans);
   const rows = boards.length;
   const avail = inner - (rows - 1) * board;
-  const plan = rowsOf(spans, rows, room, Infinity, gap, false, boards);
+  const plan = rowsOf(spans, rows, room, Infinity, gap, boards);
   // Each board only as high as its books need – the everyday helpers' taller (`DAILY_TALL`) –, as big as its width
   // allows; where the boards would not fit so, the biggest books shrink first.
-  const tall = boards.map((books) => (spanOf(spans, books) > 1 ? DAILY_TALL : 1));
+  const tall = boards.map((books) => (spanOf(kinds, books) > 1 ? DAILY_TALL : 1));
   const need = (cap: number) => plan.bhs.reduce((sum, bh, r) => sum + (Math.min(bh, cap) * tall[r]) / TAKE_OUT, 0);
   let cap = Math.max(...plan.bhs);
   if (need(cap) > avail) {

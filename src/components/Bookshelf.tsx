@@ -135,14 +135,11 @@ const spansFor = (upright: boolean) => PLACES.map((place) => (place[0].colour ? 
  */
 const trophyKeep = (bh: number) => Math.min(124, Math.max(70, bh * 0.56));
 
-/** That room in picture books' widths, added to the last picture book's place for the plan, so the board keeps it. */
+/** That room in picture books' widths, kept beside the last picture book in the plan (`ShelfOptions.keep`). */
 const TROPHY_SPAN = 0.7;
 
-/** The places' widths the plan reserves: the last picture book's with the trophy sign's room beside it. */
-const planSpansFor = (spans: number[]) => {
-  const last = PLACES.findLastIndex((place) => !place[0].colour && !place[0].toy);
-  return spans.map((span, i) => (i === last ? span + TROPHY_SPAN : span));
-};
+/** The room the plan keeps for the trophy sign: beside the last picture book, `TROPHY_SPAN` wide. */
+const trophyRoom = () => ({ place: PLACES.findLastIndex((place) => !place[0].colour && !place[0].toy), span: TROPHY_SPAN });
 
 /**
  * The room between two of the everyday helpers' books, in picture books' widths (`--daily-gap`): spread apart, each
@@ -313,7 +310,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         mouse: !hasTouch(),
       };
       const spans = spansFor(upright);
-      setPlan({ layout: planShelf(width, height, planSpansFor(spans), options), roomWidth: width, spans, sign });
+      setPlan({ layout: planShelf(width, height, spans, { ...options, keep: trophyRoom() }), roomWidth: width, spans, sign });
     };
     measure();
     const observer = new ResizeObserver(measure);
