@@ -491,6 +491,12 @@ describe("the app's name", () => {
     expect(shelf).toMatch(/<Logo secretProps=\{secretProps\} \/>\s*<\/div>/);
     expect(shelf).toMatch(/<div className="shelf-info" style=\{infoBlockAt\(layout\)\}>\s*<RoomNotes \/>/);
     expect(shelf).toContain("<RoomSearch {...searchSignAt(layout)} />");
+    // The sign is the grown-ups' menu, not a search (user request, 8 December 2026), and opens with the overview in view:
+    // a phone's keyboard waits for a tap on the field.
+    const sign = readFileSync("src/components/SiteSearch.tsx", "utf8");
+    expect(sign).toContain("const label = t(MENU_LABEL);");
+    expect(sign).toMatch(/<MenuLines \/>\s*<span>\{label\}<\/span>/);
+    expect(readFileSync("src/components/SearchSheet.tsx", "utf8")).toContain("autoFocus={!touchOnly()}");
     expect(css).not.toContain("shelf-sign-more");
     expect(rule(".shelf-info")).toContain("position: absolute;");
     expect(rule(".shelf-search-sign")).toContain("position: absolute;");

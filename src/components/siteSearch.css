@@ -1,7 +1,7 @@
 /*
- * The search's sheet (SearchSheet.tsx): a page of the book's paper over the whole screen, the way back in its top left
- * corner as on every page, the field beside it and the results below, each a picture taped on like a book's line with
- * its name. Loaded with the sheet, never with the shelf.
+ * The menu's sheet (SearchSheet.tsx): a page of the book's paper over the whole screen, the way back in its top left
+ * corner as on every page, its name and the search field beside it, and below them everything there is, or what a word
+ * found, each a picture taped on like a book's line with its name. Loaded with the sheet, never with the shelf.
  */
 .search-sheet {
   position: fixed;
@@ -16,10 +16,21 @@
 .search-head {
   display: flex;
   align-items: center;
+  gap: 14px;
   /* Clear of the page's corner in the top left, and of a phone's rounded corners and cut-out. */
   padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px calc(var(--corner) + 12px);
   min-height: var(--corner);
   box-sizing: border-box;
+}
+
+/* The menu's name, as a book's titles are set, beside the field. */
+.search-title {
+  flex: none;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.2rem, 3.2vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .search-field {
@@ -51,7 +62,7 @@
   outline: none;
 }
 
-/* The magnifying glass, in the ink line of the notes: on the field and on the slip under the name's sign. */
+/* The magnifying glass on the field, in the ink line of the notes. */
 .search-glass {
   flex: none;
   width: 1.2em;

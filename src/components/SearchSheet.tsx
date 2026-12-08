@@ -2,21 +2,24 @@ import "./siteSearch.css";
 import { type MouseEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageCornerArt } from "@/components/PageCornerArt";
-import { SEARCH_LABEL, SearchGlass, searchAddress } from "@/components/SiteSearch";
+import { MENU_LABEL, SEARCH_LABEL, SearchGlass, searchAddress } from "@/components/SiteSearch";
 import { NAMED_GAMES, useLevelNames } from "@/components/trophyNames";
 import { pagePicture } from "@/components/trophyPictures";
 import { useFigure } from "@/lib/common";
+import { touchOnly } from "@/lib/device";
 import type { BackVisit } from "@/lib/goBack";
 import { useAppLanguage, useT } from "@/lib/language";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { levelEntries, type MapSection, pageEntries, type SearchEntry, search, siteMap } from "@/lib/siteSearch";
 
 /**
- * The search over the whole screen (opened from the slip on the shelf, SiteSearch.tsx): a field at the top, the way
- * back in the top left corner as everywhere, and below it what answers, each a picture from its game with its name, the
- * game or book it is in and one sentence for grown-ups. Before anything is typed, a line says what can be searched, and
- * under it stands everything there is, as the shelf holds it (`SiteMap`): each group, its games, and each game's levels
- * or stories to start at once (user request, 8 December 2026).
+ * The menu over the whole screen (opened from the sign on the shelf, SiteSearch.tsx), a second way to everything besides
+ * the shelf: the way back in the top left corner as everywhere, its name and a search field at the top, and below it
+ * everything there is, as the shelf holds it (`SiteMap`): each group, its games, and each game's levels or stories to
+ * start at once (user requests, 8 December 2026: „Menü … praktisch den Nutzen eines alternativen Menüs“). A word in the
+ * field narrows it to what answers, each a picture from its game with its name, the game or book it is in and one
+ * sentence for grown-ups. The overview comes first: on a phone or tablet the keyboard waits for a tap on the field, since
+ * it would cover the menu; on a computer the field takes the keys at once.
  */
 export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => void; initialQuery?: string }) {
   const t = useT();
@@ -55,7 +58,8 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
     go(path);
   };
 
-  const label = t(SEARCH_LABEL);
+  const label = t(MENU_LABEL);
+  const searchLabel = t(SEARCH_LABEL);
   const back = t({ de: "Schließen", ru: "Закрыть", en: "Close", zh: "关闭", hi: "बंद करें", es: "Cerrar", ar: "إغلاق" });
   return (
     <div className="search-sheet" role="dialog" aria-modal="true" aria-label={label}>
@@ -70,25 +74,26 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
           if (results[0]) go(results[0].path);
         }}
       >
+        <h1 className="search-title">{label}</h1>
         <label className="search-field">
           <SearchGlass />
           <input
             type="search"
-            // The grown-up tapped the search to type: the keyboard comes at once.
-            // biome-ignore lint/a11y/noAutofocus: the sheet opens only to type into this field
-            autoFocus
+            // On a computer typing starts at once; a phone's keyboard would cover the menu, so it waits for a tap there.
+            // biome-ignore lint/a11y/noAutofocus: only where no keyboard slides over the menu
+            autoFocus={!touchOnly()}
             enterKeyHint="search"
             autoComplete="off"
             spellCheck={false}
-            aria-label={label}
+            aria-label={searchLabel}
             placeholder={t({
-              en: "Story, game or topic …",
-              de: "Geschichte, Spiel oder Thema …",
-              zh: "故事、游戏或主题……",
-              hi: "कहानी, खेल या विषय …",
-              es: "Cuento, juego o tema …",
-              ar: "قصة أو لعبة أو موضوع …",
-              ru: "История, игра или тема …",
+              en: "Search a story, game or topic …",
+              de: "Geschichte, Spiel oder Thema suchen …",
+              zh: "搜索故事、游戏或主题……",
+              hi: "कहानी, खेल या विषय खोजें …",
+              es: "Buscar un cuento, juego o tema …",
+              ar: "ابحثوا عن قصة أو لعبة أو موضوع …",
+              ru: "Найти историю, игру или тему …",
             })}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -100,13 +105,13 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
           <>
             <p className="search-note">
               {t({
-                en: "Type what you are looking for – a story, a game or something it is about, such as vaccination, fire engine, pacifier, angry or bath. Or pick from everything below.",
-                de: "Tippen Sie ein, was Sie suchen – eine Geschichte, ein Spiel oder worum es darin geht, zum Beispiel Impfen, Feuerwehr, Schnuller, Wut oder Baden. Oder wählen Sie unten aus allem, was es gibt.",
-                zh: "输入您要找的内容——故事、游戏或相关主题，比如打针、消防车、奶嘴、生气或洗澡。也可以在下面的全部内容中挑选。",
-                hi: "आप जो ढूँढ रहे हैं, लिखिए – कोई कहानी, कोई खेल या उसका विषय, जैसे टीका, दमकल, चुसनी, गुस्सा या नहाना। या नीचे दी गई पूरी सूची में से चुनिए।",
-                es: "Escriba lo que busca: un cuento, un juego o de qué trata, por ejemplo vacuna, bomberos, chupete, enfado o baño. O elija entre todo lo que hay abajo.",
-                ar: "اكتبوا ما تبحثون عنه – قصة أو لعبة أو موضوعها، مثل التطعيم أو سيارة الإطفاء أو اللهّاية أو الغضب أو الاستحمام. أو اختاروا من كل ما تجدونه في الأسفل.",
-                ru: "Введите, что вы ищете, – историю, игру или о чём она, например прививка, пожарная машина, соска, злость или купание. Или выберите ниже из всего, что есть.",
+                en: "Everything at a glance – tap to open it. Or type above what you are looking for, such as vaccination, fire engine, pacifier, angry or bath.",
+                de: "Alles auf einen Blick – ein Tipp öffnet es. Oder tippen Sie oben ein, was Sie suchen, zum Beispiel Impfen, Feuerwehr, Schnuller, Wut oder Baden.",
+                zh: "所有内容一目了然——点一下就能打开。也可以在上方输入您要找的内容，比如打针、消防车、奶嘴、生气或洗澡。",
+                hi: "सब कुछ एक नज़र में – छूते ही खुल जाता है। या ऊपर लिखिए कि आप क्या ढूँढ रहे हैं, जैसे टीका, दमकल, चुसनी, गुस्सा या नहाना।",
+                es: "Todo de un vistazo: un toque lo abre. O escriba arriba lo que busca, por ejemplo vacuna, bomberos, chupete, enfado o baño.",
+                ar: "كل شيء في لمحة – لمسة واحدة تفتحه. أو اكتبوا في الأعلى ما تبحثون عنه، مثل التطعيم أو سيارة الإطفاء أو اللهّاية أو الغضب أو الاستحمام.",
+                ru: "Всё сразу – нажмите, чтобы открыть. Или введите вверху, что вы ищете, например прививка, пожарная машина, соска, злость или купание.",
               })}
             </p>
             <SiteMap sections={siteMap(entries, language.id)} figure={figure} open={open} />

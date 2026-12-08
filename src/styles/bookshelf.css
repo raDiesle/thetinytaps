@@ -887,11 +887,11 @@
 }
 
 /*
- * The search (RoomSearch): a little sign of the fullscreen note's paper in a wooden frame, a drawn magnifier and
- * „Search“ on it, hanging on one nail from the board above the top right corner of the everyday helpers' compartment,
+ * The menu (RoomSearch): a little sign of the fullscreen note's paper in a wooden frame, three drawn lines and „Menu“ on
+ * it, hanging on one nail from the board above the top right corner of the everyday helpers' compartment,
  * over the crate of more stories (`searchSignAt`: `left` that compartment's inner right edge, `top` the board's middle,
  * `--search-sign` its height; user request, 8 December 2026: „oben rechts ins Regal … wie ein Schild angeheftet“). A tap
- * opens the search over the whole screen (SearchSheet).
+ * opens the menu over the whole screen (SearchSheet).
  */
 .shelf-search-sign {
   position: absolute;
@@ -935,7 +935,7 @@
   translate: -50% 0;
 }
 
-.shelf-search-sign .search-glass {
+.shelf-search-sign .menu-lines {
   width: 1.15em;
   height: 1.15em;
   fill: none;

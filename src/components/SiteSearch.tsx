@@ -5,18 +5,29 @@ import { useT } from "@/lib/language";
 import { lazyPart } from "@/lib/lazyPart";
 
 /*
- * The search on the home page, for grown-ups looking for one story, game or level (user request, 8 December 2026:
- * „insbesondere für die Stories hilfreich“): small on the shelf – a little paper sign with a drawn magnifier and
- * „Search“, pinned up in the top right corner of the everyday helpers' compartment above the crate of more stories (user
- * request, 8 December 2026: first a slip under the name's sign) – and only once tapped a sheet over the whole screen,
- * with the field, everything there is as a map before a word is typed, and the results as pictures with their names
- * (SearchSheet.tsx). A tap on a result opens that very page or level.
+ * The home page's menu for grown-ups, a second way to everything besides the shelf (user requests, 8 December 2026:
+ * first a search, „insbesondere für die Stories hilfreich“, then „Menü“, „praktisch den Nutzen eines alternativen
+ * Menüs“): small on the shelf – a little paper sign with three drawn lines and „Menu“, pinned up in the top right corner
+ * of the everyday helpers' compartment above the crate of more stories – and only once tapped a sheet over the whole
+ * screen with everything there is as a map, a book's table of contents for the whole site, and a field above it that
+ * narrows it to what a word finds (SearchSheet.tsx). A tap on a line opens that very page or level.
  */
 
 /** The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search. */
 const sheet = lazyPart(() => import("./SearchSheet"));
 
-/** The words on the slip and over the sheet. */
+/** The words on the sign and the sheet's name. */
+export const MENU_LABEL = {
+  de: "Menü",
+  en: "Menu",
+  zh: "菜单",
+  hi: "मेन्यू",
+  es: "Menú",
+  ar: "القائمة",
+  ru: "Меню",
+};
+
+/** The field's name, read out. */
 export const SEARCH_LABEL = {
   de: "Suchen",
   en: "Search",
@@ -33,6 +44,15 @@ const SEARCH_PARAM = "suche";
 /** The shelf's address with the search open on `query`. */
 export const searchAddress = (query: string) => `/?${new URLSearchParams({ [SEARCH_PARAM]: query.trim() })}`;
 
+/** Three lines, a menu's sign, drawn in the ink line of the notes, never an emoji. */
+function MenuLines() {
+  return (
+    <svg className="menu-lines" viewBox="0 0 24 24" aria-hidden>
+      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+    </svg>
+  );
+}
+
 /** A magnifying glass drawn in the ink line of the notes, never an emoji. */
 export function SearchGlass() {
   return (
@@ -44,7 +64,7 @@ export function SearchGlass() {
 }
 
 /**
- * The sign on the shelf that opens the search, its nail at `left`/`top` in the shelf and `size` px high; the sheet is
+ * The sign on the shelf that opens the menu, its nail at `left`/`top` in the shelf and `size` px high; the sheet is
  * drawn over the whole page, outside the shelf's 3D (a transform would hold it in), and the focus comes back to the sign
  * when it closes.
  */
@@ -56,7 +76,7 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
   const [initialQuery, setInitialQuery] = useState(() => new URLSearchParams(search).get(SEARCH_PARAM));
   const [open, setOpen] = useState(initialQuery !== null);
   const opener = useRef<HTMLButtonElement>(null);
-  const label = t(SEARCH_LABEL);
+  const label = t(MENU_LABEL);
   const close = () => {
     setOpen(false);
     // Opened again later, it starts empty.
@@ -78,7 +98,7 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
         onPointerEnter={() => void sheet.load()}
         onClick={() => setOpen(true)}
       >
-        <SearchGlass />
+        <MenuLines />
         <span>{label}</span>
       </button>
       {open &&
