@@ -12,19 +12,19 @@ import {
   type PageText,
   PREVIEW_IMAGE,
   SEO_LANGUAGES,
-  SEO_PAGES,
   type SeoLanguage,
   type SeoTranslation,
   SITE_NAME,
-  SITE_PROMISE,
 } from "../src/content/seo";
 import { SEO_AR } from "../src/content/seo.ar";
+import { SEO_DE } from "../src/content/seo.de";
 import { SEO_EN } from "../src/content/seo.en";
 import { SEO_ES } from "../src/content/seo.es";
 import { SEO_HI } from "../src/content/seo.hi";
 import { SEO_RU } from "../src/content/seo.ru";
 import { SEO_ZH } from "../src/content/seo.zh";
 import { shelfEntryOf } from "../src/content/games";
+import { SEO_PAGES } from "./seoPages";
 import { levelPaths } from "../src/content/levelPages";
 import { appPlugin, PRODUCTION } from "./appPlugin";
 import {
@@ -287,11 +287,10 @@ interface BuiltPage {
   text: PageText;
 }
 
-/** A language's texts besides German (seo.<id>.ts). */
-const TRANSLATIONS: Record<Exclude<SeoLanguage, "de">, SeoTranslation> = { en: SEO_EN, zh: SEO_ZH, hi: SEO_HI, es: SEO_ES, ar: SEO_AR, ru: SEO_RU };
+/** Each language's texts (seo.<id>.ts). */
+const TRANSLATIONS: Record<SeoLanguage, SeoTranslation> = { de: SEO_DE, en: SEO_EN, zh: SEO_ZH, hi: SEO_HI, es: SEO_ES, ar: SEO_AR, ru: SEO_RU };
 
 const textIn = (page: PageSeo, language: SeoLanguage): PageText => {
-  if (language === "de") return page;
   const text = TRANSLATIONS[language].pages[page.path];
   if (!text) throw new Error(`build: ${page.path} has no texts in seo.${language}.ts`);
   return text;
@@ -304,7 +303,7 @@ const urlOf = (path: string, language: SeoLanguage) => `${siteUrl}${languagePref
 function staticBody({ language, page, text }: BuiltPage) {
   const isScene = (p: PageSeo) => p.path.startsWith("/bilder/") && p.path !== "/bilder/";
   const links = SEO_PAGES.filter((p) => p.path !== page.path && (!isScene(p) || page.path.startsWith("/bilder/")));
-  const promise = language === "de" ? SITE_PROMISE : TRANSLATIONS[language].promise;
+  const promise = TRANSLATIONS[language].promise;
   // The same page in the other languages, named in their own language.
   const others = SEO_LANGUAGES.filter((other) => other !== language).map(
     (other) => `<a href="${href(`${languagePrefix(other)}${page.path}`)}" hreflang="${other}">${LANGUAGE_NAMES[other]}</a>`,
@@ -333,7 +332,7 @@ const LANGUAGE_NAMES: Record<SeoLanguage, string> = { de: "Deutsch", en: "Englis
 function headTags({ language, page, text }: BuiltPage) {
   const url = urlOf(page.path, language);
   const meta = (property: string, content: string) => `<meta property="${property}" content="${escapeHtml(content)}" />`;
-  const locale = (id: SeoLanguage) => (id === "de" ? "de_DE" : TRANSLATIONS[id].locale);
+  const locale = (id: SeoLanguage) => TRANSLATIONS[id].locale;
   const tags = [
     `<link rel="canonical" href="${url}" />`,
     // The same page in every language, itself included, and English for everyone else (x-default).
@@ -349,7 +348,7 @@ function headTags({ language, page, text }: BuiltPage) {
     meta("og:image", `${siteUrl}${PREVIEW_IMAGE.path}`),
     meta("og:image:width", String(PREVIEW_IMAGE.width)),
     meta("og:image:height", String(PREVIEW_IMAGE.height)),
-    meta("og:image:alt", language === "de" ? PREVIEW_IMAGE.alt : TRANSLATIONS[language].imageAlt),
+    meta("og:image:alt", TRANSLATIONS[language].imageAlt),
     '<meta name="twitter:card" content="summary_large_image" />',
   ];
   // What the site is on its home pages, and on every other page the way to it from the home page (structuredData.ts).

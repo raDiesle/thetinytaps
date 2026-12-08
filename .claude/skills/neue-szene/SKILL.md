@@ -29,8 +29,8 @@ Register the scene twice, in the same place of the menu order: in `src/games/sce
 emoji, German title and its `load`, a dynamic import of its own file – every picture is a chunk of its own) and in
 `src/games/scenes/index.ts` (`SCENES`, only for tests and the management page); remove it from `UPCOMING_SCENES`.
 The route `/bilder/<id>` (`src/pages/ScenePage.tsx`) loads it with `loadScene`; `scenes.test.ts` checks both lists agree.
-Add its search engine entry to `src/content/seo.ts` (`scene("<id>", "<Titel>", "<three things to tap>")`,
-things that really are in the picture), and its English in `src/content/seo.en.ts` (`scene("<Title>", "<things>")`);
+Add its search engine entry to `src/content/seo.de.ts` (`scene("<id>", "<Titel>", "<three things to tap>")`,
+things that really are in the picture) and its address `/bilder/<id>/` to `SEO_PATHS` in `src/content/seo.ts`, its English in `src/content/seo.en.ts` (`scene("<Title>", "<things>")`) and the other app languages' `seo.<lang>.ts`;
 `content.test.ts` fails without either.
 
 Reuse instead of copying: import the shared helpers from `../layout`, `../shared`

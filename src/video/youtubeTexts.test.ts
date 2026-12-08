@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { languagePrefix, SEO_LANGUAGES, SEO_TEXTS } from "@/content/seo";
+import { languagePrefix, SEO_LANGUAGES } from "@/content/seo";
+import { SEO_TEXTS } from "@/content/seo.de";
 import { APP_LANGUAGES } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
 import {

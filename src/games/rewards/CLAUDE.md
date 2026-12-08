@@ -963,7 +963,7 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   never a paragraph of notes under it.
 - What sets the charts apart is said where grown-ups decide, not only found deep in an option (user feedback, November
   2026): the black-and-white print, whose every picture has its `-linie` twin drawn to colour in, is named in the
-  print step's A4 choice („auch schwarz-weiß zum Ausmalen“, `PrintSteps.tsx`), in both search texts (`seo.ts`, `seo.en.ts`) and in the
+  print step's A4 choice („auch schwarz-weiß zum Ausmalen“, `PrintSteps.tsx`), in both search texts (`seo.de.ts`, `seo.en.ts`) and in the
   print panel as a choice named for what it gives, „🖍️ Schwarz-weiß zum Ausmalen“ beside „🎨 In Farbe“ (`InkChoice`),
   never as a switch „In Farbe“ that only says what is lost when off.
 - The first screen says, without scrolling, that the chart is changed right on the sheet (its actions' words and the

@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { LEVEL_IDS } from "@/content/levelPages";
-import { isNoIndex, SEO_PAGES, SEO_TEXTS } from "@/content/seo";
+import { isNoIndex } from "@/content/seo";
+import { SEO_TEXTS } from "@/content/seo.de";
+import { SEO_PAGES } from "../../../tools/seoPages";
 import { APP_LANGUAGES } from "@/lib/language";
 import { EVERYDAY_AR } from "./ar";
 import { EVERYDAY_DE } from "./de";
