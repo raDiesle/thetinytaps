@@ -486,12 +486,12 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
           ),
         )}
         {first < 0 ? (
-          <GroupSign name={name} />
+          <GroupSign name={name} group="helpers" />
         ) : (
           rails && (
             <>
-              <GroupSign name={name} style={rails.helpers} />
-              <GroupSign name={t(READ_ALOUD_STORIES)} style={rails.stories} />
+              <GroupSign name={name} group="helpers" style={rails.helpers} />
+              <GroupSign name={t(READ_ALOUD_STORIES)} group="stories" style={rails.stories} />
             </>
           )
         )}
@@ -807,14 +807,20 @@ function RibbonBow() {
 }
 
 /**
- * A group's sign: a brass rail along the board's front edge under all of its books, from the first to the last, with
- * its ends turned up round them, and the wooden sign with the group's name hanging big from the rail's middle – so it
- * is plain at a glance that the name stands for every book on that board (user feedback, November 2026: the small sign
- * alone was hardly seen, and not that it named all the books).
+ * Which group a sign names: each has its own paint and metal (`data-group` in `bookshelf-books.css`), so the three
+ * groups are told apart at a glance (user request, 8 December 2026: three alike brass rails and brown signs looked like one).
  */
-function GroupSign({ name, board, style }: { name: string; board?: boolean; style?: CSSProperties }) {
+type ShelfGroup = "helpers" | "stories" | "learning";
+
+/**
+ * A group's sign: a metal rail along the board's front edge under all of its books, from the first to the last, with
+ * its ends turned up round them, and the painted wooden sign with the group's name hanging big from the rail's middle –
+ * so it is plain at a glance that the name stands for every book on that board (user feedback, November 2026: the small
+ * sign alone was hardly seen, and not that it named all the books). Each group has its own colours (`group`).
+ */
+function GroupSign({ name, group, board, style }: { name: string; group: ShelfGroup; board?: boolean; style?: CSSProperties }) {
   return (
-    <span className={`shelf-group${board ? " board" : ""}`} style={style}>
+    <span className={`shelf-group${board ? " board" : ""}`} data-group={group} style={style}>
       <span className="shelf-group-rail" />
       <span className="shelf-group-label">{name}</span>
     </span>
@@ -944,7 +950,7 @@ function Compartment({
           </span>
         </div>
       )}
-      {label && cell.books && <GroupSign name={t(label)} board style={groupWidth(cell, bh, spans, layout.gap, keep)} />}
+      {label && cell.books && <GroupSign name={t(label)} group="learning" board style={groupWidth(cell, bh, spans, layout.gap, keep)} />}
     </div>
   );
 }

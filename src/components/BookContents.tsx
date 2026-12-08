@@ -2,6 +2,7 @@ import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import { CardPicture } from "@/components/GameCard";
 import { bookIdOf, type Game, gamePage } from "@/content/games";
+import type { BackVisit } from "@/lib/goBack";
 import { useT } from "@/lib/language";
 import { useTurnPage } from "@/lib/look";
 import { useFigurePictures } from "@/lib/figurePictures";
@@ -16,8 +17,9 @@ import girlPreviews from "./vorschau-maedchen/*.webp?glob";
  * page it is on. The lines stand side by side in columns (`contentsGrid`) and share the room under the title, so each is
  * tall and its picture big, and the whole line is the tap: it turns the page to the game.
  */
-export function BookContents({ games, world }: { games: Game[]; world: string }) {
-  const { cols, rows } = contentsGrid(games.length);
+export function BookContents({ games, world, seeAlso = [], here }: { games: Game[]; world: string; seeAlso?: Game[]; here?: string }) {
+  const count = games.length + seeAlso.length;
+  const { cols, rows } = contentsGrid(count);
   const list = useRef<HTMLOListElement>(null);
   useLayoutEffect(() => (list.current ? fitContents(list.current) : undefined), []);
   return (
@@ -25,11 +27,16 @@ export function BookContents({ games, world }: { games: Game[]; world: string })
       ref={list}
       className="toc"
       data-world={world}
-      style={{ "--toc-cols": cols, "--toc-rows": rows, "--toc-upright-rows": Math.ceil(games.length / 2) } as CSSProperties}
+      style={{ "--toc-cols": cols, "--toc-rows": rows, "--toc-upright-rows": Math.ceil(count / 2) } as CSSProperties}
     >
       {games.map((g, i) => (
         <li key={g.href}>
           <ContentsLine game={g} page={gamePage(i)} />
+        </li>
+      ))}
+      {seeAlso.map((g) => (
+        <li key={g.href}>
+          <ContentsLine game={g} from={here} />
         </li>
       ))}
     </ol>
@@ -73,10 +80,15 @@ export function contentsGrid(count: number): { cols: number; rows: number } {
   return { cols, rows: Math.ceil(count / cols) };
 }
 
-/** One line of the table of contents. */
-function ContentsLine({ game, page }: { game: Game; page: number }) {
+/**
+ * One line of the table of contents: a game of this book on its `page`, or, with `from` (this book's address), a game
+ * of another book it points to (`Category.seeAlso`): an arrow stands where the page number would, and that game's way
+ * back leads here (`BackVisit`).
+ */
+function ContentsLine({ game, page, from }: { game: Game; page?: number; from?: string }) {
   const t = useT();
-  const turnPage = useTurnPage(game.href, "forward");
+  const back: BackVisit | undefined = from ? { backTo: from } : undefined;
+  const turnPage = useTurnPage(game.href, "forward", back);
   const title = t(game.title);
   const pictures = useFigurePictures(previews, girlPreviews);
   const picture = <CardPicture className="toc-picture" emoji={game.emoji} picture={pictures[`${bookIdOf(game.href)}.webp`]} />;
@@ -89,6 +101,7 @@ function ContentsLine({ game, page }: { game: Game; page: number }) {
   return (
     <Link
       to={game.href}
+      state={back}
       className="toc-line"
       data-tap
       aria-label={title}
@@ -100,7 +113,7 @@ function ContentsLine({ game, page }: { game: Game; page: number }) {
       {name}
       <span className="toc-dots" aria-hidden />
       <span className="toc-page" aria-hidden>
-        {page}
+        {page ?? "→"}
       </span>
     </Link>
   );

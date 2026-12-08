@@ -122,6 +122,13 @@ export interface Category {
    * page of its own; its way back is the shelf.
    */
   toy?: "poster";
+  /**
+   * Games of other books its table of contents points to after its own lines, as a picture book says „see also“ (user
+   * request, 8 December 2026: „Gefühle“ leads to „Everyday Stories“, whose read-aloud stories are about feelings too).
+   * Such a line turns the page straight into that game, and its way back leads here (`BackVisit`); the game stays in its
+   * own book, its address and search texts unchanged (`seeAlsoGames`).
+   */
+  seeAlso?: string[];
 }
 
 /** The home menu: the books on the shelf, one per category, then its games – the book's pages (on `/spiele/<id>/`). */
@@ -463,6 +470,8 @@ export const CATEGORIES: Category[] = [
     emoji: "🐻",
     title: BOOK_TITLE,
     blurb: BOOK_BLURB,
+    // The read-aloud stories stood in this book until 8 December 2026; their own book is one tap away from here.
+    seeAlso: ["/alltagsgeschichten/"],
     games: [
       // „Du wählst“ (user request, 8 December 2026): one line for the three games where the child picks an answer – how
       // to act, what happened, how it feels –, its start screen a card for each (src/games/choose). The three stay games
@@ -598,6 +607,10 @@ export const hasPage = (category: Category) => !category.apart && listedGames(ca
  * (`Game.unfinished`), and but those standing as cards under another game (`Game.under`).
  */
 export const listedGames = (category: Category) => bookGames(category).filter((game) => !game.under);
+
+/** The games of other books a category's table of contents points to (`Category.seeAlso`), as long as they are published. */
+export const seeAlsoGames = (category: Category): Game[] =>
+  (category.seeAlso ?? []).flatMap((href) => CATEGORIES.flatMap((c) => bookGames(c).filter((g) => g.href === href && !g.under)));
 
 /** A category's games that are in its book: its lines, and the games standing as cards under one of them (`Game.under`). */
 const bookGames = (category: Category) => category.games.filter((game) => !game.unfinished);

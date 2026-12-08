@@ -710,7 +710,11 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   stories), which stand as one series in one cloth (`SERIES_COLOUR`), a little apart from the routines (`SERIES_GAP`) –
   no bookends and no mark of its own on each label (user request, 8 December 2026: Tapsi's head on top looked like the
   girl's sticker, the wooden bookends with a moon looked odd) –; each rail is measured in the page from its first book to
-  its last (`useGroupRails`). The series ends in „More Stories“, the everyday stories searched for less, as a small open
+  its last (`useGroupRails`). Each group has its own colour, rail and sign alike (`GroupSign group`, `data-group` in
+  `bookshelf-books.css`): the helpers sunny yellow, the stories plum, the learning games leaf green – the rail of
+  coloured metal, the sign painted over its grain – never three alike brown signs on brass, which looked like one group
+  and hardly showed on the board (user request, 8 December 2026; `groupSigns.test.ts`); a new group gets a colour of its
+  own. The series ends in „More Stories“, the everyday stories searched for less, as a small open
   wooden crate with the one book standing in it alone, never booklets beside it, and „More Stories“ in two lines on a
   paper tag on its front (`Game.crate`, `ShelfCrate`, `TagLines`; user requests, 8 December 2026); a tap anywhere on the
   crate takes the book out. A new story told in chapters joins the series (`series: true`) and stands with it; a new
