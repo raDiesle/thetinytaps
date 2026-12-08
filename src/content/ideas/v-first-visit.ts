@@ -99,5 +99,56 @@ export const firstVisitIdeas: IdeaArea = {
       why: "Eine Figur, die durch alles führt, macht aus vielen Spielen eine App – und das Kind weiß, was es tun soll, ohne zu lesen.",
       effort: "M",
     },
+    // A round of homepage drafts (user request, 8 December 2026): the new order of what the app offers, and five ways
+    // to lay out the home page for it, each sketched for a tablet and a landscape phone on the private Claude page
+    // „Startseite neu gedacht“. Only collected – the user picks which, if any, is built.
+    {
+      id: "V-12",
+      emoji: "🗂️",
+      title: "Neue Ordnung: fünf Bereiche statt sechs Bücher",
+      text: "Sortiert nach dem, was man gerade tun will: 📖 Vorlesen (das größte, mit drei Fächern: Große Schritte – Abstillen, Fläschchen, Schnuller, Kita-Start, Schlaf gut, Haare waschen; Kleine Alltagsgeschichten – die sechs aus „Geschichten aus dem Alltag“; Gefühle – Alltagssituationen, Wie geht's dir?, Was ist passiert?), 🪥 Mitmachen im Alltag (Zähne putzen, Töpfchen, Hände waschen, Timer), 🧸 Spielen & Bewegen (Lebendige Bilder, Kleine Abenteuer, Kettenreaktion, Bewegungsabenteuer, Tippzauber, Mitmachen), 🧩 Lernen (Zuordnen und Buchstaben & Zahlen zusammen) und 👪 Für Eltern (Zeitplan & Belohnungstafel, Mutmach-Sätze, Zum Ausdrucken). Offen zu entscheiden: Gefühle ganz ins Vorlesen? Ein eigener Bereich „Für Eltern“? „Mitmachen“ (Zahlen hüpfen) zum Bewegen statt zu den Zahlen? Trägt jeden der Entwürfe V-13 bis V-17.",
+      why: "Heute stehen 18 Vorlesegeschichten verteilt auf elf Alltagshelfer-Bücher und das Gefühle-Buch, während Eltern-Werkzeuge zwischen den Kinderbüchern stehen. Die Geschichten sind das größte Angebot und sollen es auch sichtbar sein.",
+      effort: "M",
+    },
+    {
+      id: "V-13",
+      emoji: "🗄️",
+      title: "Startseite A: das Regal, neu sortiert",
+      text: "Das 3D-Regal bleibt, aber jedes Brett ist ein Bereich aus V-12: oben die Vorlesebücher Rücken an Rücken, darunter Alltag und Für Eltern, unten Spielen und Lernen; rechts die Spalte mit Sanduhr, Figur, Globus und Lautsprecher wie heute. Ein Tipp nimmt das Buch heraus wie heute. Achtung: ein eigenes Brett nur für die Geschichten wurde schon einmal abgelehnt (D-28).",
+      why: "Kleinster Umbau, der Zauber des Regals bleibt. Dagegen: 18 Geschichten passen nur als schmale Rücken auf ein Brett, auf dem Handy werden die Bilder winzig, und das 3D-Regal bleibt das Teuerste für alte Handys.",
+      effort: "M",
+    },
+    {
+      id: "V-14",
+      emoji: "📚",
+      title: "Startseite B: Bücherwand zum Wischen",
+      text: "Wie die Bilderbuchwand einer Kinderbücherei: die Bücher stehen mit dem Bild nach vorn auf schmalen Holzleisten, eine Leiste je Bereich aus V-12, die man zur Seite wischt (die letzte Karte angeschnitten, damit man sieht, dass es weitergeht). Vorlesen ist die oberste und größte Leiste, mit Papierreitern für ihre drei Fächer. Auf dem Tablet stehen die Leisten untereinander und die nächste lugt unten hervor; auf dem Handy quer wählen links fünf Holzreiter den Bereich, rechts steht eine Leiste groß. Für Eltern, Sanduhr, Sprache und Musik als Papierzettel oben rechts. Ein Tipp auf ein Buch nimmt es heraus und öffnet es wie heute. Claudes Favorit in dieser Runde.",
+      why: "Die Bilder sind groß, auch auf dem Handy; jede neue Geschichte verlängert nur die Leiste; flach statt 3D läuft auf alten Handys flüssig; Eltern sehen Bereiche und Fächer auf einen Blick. Dagegen: weniger Raum-Gefühl als das Regal, und Wischen muss ein Kind erst entdecken.",
+      effort: "L",
+    },
+    {
+      id: "V-15",
+      emoji: "🛏️",
+      title: "Startseite C: Tapsis Kinderzimmer",
+      text: "Die Startseite ist Tapsis gemaltes Zimmer, jeder Bereich ein Ding darin: das Bücherregal zum Vorlesen, die Spielzeugkiste (ein Tipp öffnet sie, die Spiele liegen darin), die Tafel zum Lernen, das Gefühle-Plakat an der Wand, die Tür ins Bad für Zähne putzen und Töpfchen, die Pinnwand mit dem Kalender für Eltern.",
+      why: "Für Kleinkinder sofort verständlich und am meisten Zauber, gut auch für Videos. Dagegen: ein Tipp mehr bis zur Geschichte, Eltern sehen auf den ersten Blick nicht, was es gibt, und das Zimmer muss gemalt werden und wächst schlecht mit neuen Inhalten.",
+      effort: "L",
+    },
+    {
+      id: "V-16",
+      emoji: "🚪",
+      title: "Startseite D: zwei Wege – Zusammen lesen oder Spielen",
+      text: "Zwei große Bilder füllen den Schirm: links die Fuchs- und Bärenfamilie beim Vorlesen („Zusammen lesen“), rechts vier Bilder aus den Spielen („Spielen“). Darunter (auf dem Handy rechts daneben) eine Schnellwahl für das, was eilt: Töpfchen, Zähne putzen, Timer. Für Eltern als Zettel oben rechts. Hinter jedem Weg eine Seite wie V-14, nur mit Lesen oder nur mit Spielen.",
+      why: "Die klarste Botschaft der App – erst zusammen lesen, dann spielen – und das Töpfchen ist sofort erreichbar. Dagegen: eine Menüebene mehr (widerspricht „kein Menü-Level mehr als nötig“), und die Vielfalt sieht man erst hinter der Tür.",
+      effort: "M",
+    },
+    {
+      id: "V-17",
+      emoji: "🌅",
+      title: "Startseite E: Tapsis Tag – nach Tageszeit",
+      text: "Drei Spalten wie ein Himmel von Morgen bis Nacht: Morgens (Zähne putzen, Töpfchen, Anschnallen, Kita-Start, Mama kommt wieder), Tagsüber (Spiele, Lernen, Timer, Der kleine Pieks), Abends (Haare waschen, Schlaf gut, Wer wohnt im Schatten?, Abstillen, Zähne putzen). Die Spalte der Uhrzeit ist breiter und trägt ein „jetzt“; jede Spalte scrollt für sich.",
+      why: "Eltern finden das Passende ohne Suchen, und es passt zu Tagesplan und Belohnungstafel. Dagegen: vieles passt zu jeder Zeit, Spiele stehen verstreut, und was mit der Uhrzeit wandert, findet man schwerer wieder. Als kleiner Zusatz zu V-14 denkbar: abends rückt die Gute-Nacht-Leiste nach vorn.",
+      effort: "M",
+    },
   ],
 };
