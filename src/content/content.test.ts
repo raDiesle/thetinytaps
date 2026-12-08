@@ -811,10 +811,11 @@ test("games still being built stand nowhere on the shelf or in a book", () => {
 
 // User request, November 2026 (L-23): a game still being built may already stand in its book, its line labelled
 // „in Bearbeitung“ – but it stays out of search results, and its book is a picture book with a table of contents.
-test("games labelled „in Bearbeitung“ stand in their book's table of contents and in no search result", () => {
+test("games labelled „in Bearbeitung“ stand in their book's table of contents (or under a game there) and in no search result", () => {
   for (const game of UNFINISHED.filter((game) => game.unfinished === "labelled")) {
     const book = CATEGORIES.find((category) => category.games.includes(game));
-    expect(book && hasPage(book) && listedGames(book).includes(game), game.href).toBe(true);
+    const line = game.under ? book?.games.find((g) => g.href === game.under) : game;
+    expect(book && line && hasPage(book) && listedGames(book).includes(line), game.href).toBe(true);
     expect(NO_INDEX_PATHS, game.href).toContain(game.href);
   }
 });

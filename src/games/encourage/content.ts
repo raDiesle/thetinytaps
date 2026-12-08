@@ -16,6 +16,12 @@ export interface Sentence {
   text: EnglishFirst;
   /** The colour of its tile, a soft wash behind picture and sentence. */
   wash: string;
+  /**
+   * What it is about in a word or two (a noun or a verb), beside its picture on the small poster of the card „Als
+   * Poster“, where the whole sentence would be too small to read (user request, 8 December 2026: real words there, never
+   * grey bars).
+   */
+  gist: EnglishFirst;
 }
 
 /** The sentences' ids, in the poster's order. */
@@ -26,6 +32,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "love",
     wash: "#fde3df",
+    gist: { en: "Being loved", de: "Lieb haben", zh: "被爱", hi: "प्यार", es: "Querer", ar: "الحب", ru: "Любовь" },
     text: {
       en: "I love you just as you are.",
       de: "Ich hab dich lieb – so wie du bist.",
@@ -39,6 +46,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "glad",
     wash: "#fff1c9",
+    gist: { en: "Being here", de: "Da sein", zh: "在一起", hi: "साथ होना", es: "Estar aquí", ar: "معًا", ru: "Быть рядом" },
     text: {
       en: "I'm so glad you're here.",
       de: "Schön, dass du da bist.",
@@ -52,6 +60,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "cry",
     wash: "#dcecf8",
+    gist: { en: "Crying", de: "Weinen dürfen", zh: "可以哭", hi: "रोना", es: "Llorar", ar: "البكاء", ru: "Плакать" },
     text: {
       en: "It's okay to cry. I'm here with you.",
       de: "Weinen ist okay. Ich bin bei dir.",
@@ -65,6 +74,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "angry",
     wash: "#fbdccd",
+    gist: { en: "Being angry", de: "Wut zeigen", zh: "生气", hi: "गुस्सा", es: "Enojarse", ar: "الغضب", ru: "Злиться" },
     text: {
       en: "Being angry is okay. Hitting is not.",
       de: "Wütend sein ist okay. Hauen nicht.",
@@ -78,6 +88,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "try",
     wash: "#e2f2d5",
+    gist: { en: "Trying", de: "Probieren", zh: "尝试", hi: "कोशिश", es: "Intentar", ar: "المحاولة", ru: "Пробовать" },
     text: {
       en: "Trying is great.",
       de: "Probieren ist toll.",
@@ -91,6 +102,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "mistakes",
     wash: "#e9e1f5",
+    gist: { en: "Making mistakes", de: "Fehler machen", zh: "犯错", hi: "गलतियाँ", es: "Equivocarse", ar: "الأخطاء", ru: "Ошибаться" },
     text: {
       en: "Mistakes are okay. We learn from them.",
       de: "Fehler sind okay. Wir lernen dabei.",
@@ -104,6 +116,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "courage",
     wash: "#d6eef0",
+    gist: { en: "Being brave", de: "Mut haben", zh: "勇气", hi: "हिम्मत", es: "Tener valor", ar: "الشجاعة", ru: "Смелость" },
     text: {
       en: "Courage can be small.",
       de: "Mut darf klein sein.",
@@ -117,6 +130,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "body",
     wash: "#fde6ee",
+    gist: { en: "My body", de: "Mein Körper", zh: "我的身体", hi: "मेरा शरीर", es: "Mi cuerpo", ar: "جسمي", ru: "Моё тело" },
     text: {
       en: "Your body belongs to you.",
       de: "Dein Körper gehört dir.",
@@ -130,6 +144,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "help",
     wash: "#fdecd2",
+    gist: { en: "Asking for help", de: "Hilfe holen", zh: "求助", hi: "मदद माँगना", es: "Pedir ayuda", ar: "طلب المساعدة", ru: "Просить помощи" },
     text: {
       en: "Asking for help is good.",
       de: "Hilfe holen ist gut.",
@@ -143,6 +158,7 @@ export const SENTENCES: Sentence[] = [
   {
     id: "team",
     wash: "#dfe9d0",
+    gist: { en: "One team", de: "Ein Team", zh: "一个团队", hi: "एक टीम", es: "Un equipo", ar: "فريق واحد", ru: "Одна команда" },
     text: {
       en: "We're a team.",
       de: "Wir sind ein Team.",
@@ -155,21 +171,7 @@ export const SENTENCES: Sentence[] = [
   },
 ];
 
-/**
- * The line over the poster with the child's name, `{name}` standing for it („For Mila“): only typed in the browser,
- * never sent anywhere. Russian puts the name first, since a name can't be bent into its case by code („Для Милы“).
- */
-export const FOR_NAME: EnglishFirst = {
-  en: "For {name}",
-  de: "Für {name}",
-  zh: "送给{name}",
-  hi: "{name} के लिए",
-  es: "Para {name}",
-  ar: "إلى {name}",
-  ru: "{name}, это тебе",
-};
-
-/** The line over the poster without a name: the poster's own title (never „You are enough“ or a book's title, P-06). */
+/** The line over the poster: its own title (never „You are enough“ or a book's title, P-06). */
 export const POSTER_TITLE: EnglishFirst = {
   en: "Words that help us grow",
   de: "Sätze, die stark machen",
@@ -202,8 +204,8 @@ export const STOP_SONG: EnglishFirst = {
   ru: "Остановить песню",
 };
 
-/** The start screen's card that sings the song at once (user request, 8 December 2026). */
-export const MODE_SONG: EnglishFirst = { en: "Song", de: "Lied", zh: "歌曲", hi: "गाना", es: "Canción", ar: "أغنية", ru: "Песня" };
+/** The card on „Sprüche & Karten“ that sings the song at once (user request, 8 December 2026: „Als Lied“). */
+export const MODE_SONG: EnglishFirst = { en: "As a song", de: "Als Lied", zh: "听歌曲", hi: "गाने के रूप में", es: "Como canción", ar: "كأغنية", ru: "Песней" };
 
 /** The song card's line for grown-ups. */
 export const MODE_SONG_NOTE: EnglishFirst = {
@@ -216,29 +218,26 @@ export const MODE_SONG_NOTE: EnglishFirst = {
   ru: "Звучит песня, и картинки листаются вместе с ней",
 };
 
-/** The start screen's card that opens the print view. */
-export const MODE_POSTER: EnglishFirst = { en: "Poster", de: "Poster", zh: "海报", hi: "पोस्टर", es: "Póster", ar: "ملصق", ru: "Плакат" };
+/** The card on „Sprüche & Karten“ that opens the print view („Als Poster“). */
+export const MODE_POSTER: EnglishFirst = {
+  en: "As a poster",
+  de: "Als Poster",
+  zh: "做成海报",
+  hi: "पोस्टर के रूप में",
+  es: "Como póster",
+  ar: "كملصق",
+  ru: "Плакатом",
+};
 
 /** The poster card's line for grown-ups. */
 export const MODE_POSTER_NOTE: EnglishFirst = {
-  en: "See it as it prints, with your child's name, and print it",
-  de: "So ansehen, wie es gedruckt wird, mit dem Namen Ihres Kindes, und drucken",
-  zh: "看到打印出来的样子，写上孩子的名字，然后打印",
-  hi: "जैसा छपेगा वैसा देखें, बच्चे के नाम के साथ, और छापें",
-  es: "Véalo tal como se imprime, con el nombre de su peque, e imprímalo",
-  ar: "شاهدوه كما سيُطبع، مع اسم طفلكم، ثم اطبعوه",
-  ru: "Посмотрите, как он будет напечатан, с именем ребёнка, и распечатайте",
-};
-
-/** The name's field over the print view. */
-export const NAME_ON_TOP: EnglishFirst = {
-  en: "Your child's name on top",
-  de: "Name des Kindes oben",
-  zh: "顶部写上孩子的名字",
-  hi: "ऊपर बच्चे का नाम",
-  es: "Nombre de su peque arriba",
-  ar: "اسم الطفل في الأعلى",
-  ru: "Имя ребёнка сверху",
+  en: "See it as it prints, and print it",
+  de: "So ansehen, wie es gedruckt wird, und drucken",
+  zh: "先看打印出来的样子，再打印",
+  hi: "जैसा छपेगा वैसा देखें, और छापें",
+  es: "Véalo tal como se imprime e imprímalo",
+  ar: "شاهدوه كما سيُطبع، ثم اطبعوه",
+  ru: "Посмотрите, как он будет напечатан, и распечатайте",
 };
 
 /** The paper's choice over the print view. */
@@ -247,13 +246,22 @@ export const PAPER: EnglishFirst = { en: "Paper", de: "Papier", zh: "纸张", hi
 /** The print button's name, read out and its tooltip. */
 export const PRINT: EnglishFirst = { en: "Print", de: "Drucken", zh: "打印", hi: "छापें", es: "Imprimir", ar: "اطبع", ru: "Печать" };
 
-/** How to print it, small beside the print button. The name stays on the device: said here, since it is typed here. */
+/** How to print it, small beside the print button. */
 export const PRINT_NOTE: EnglishFirst = {
-  en: "One sheet, upright, in colour. If the printer asks: actual size (100 %), margins “None”. The name stays on this device.",
-  de: "Ein Blatt, hochkant, in Farbe. Fragt der Drucker: tatsächliche Größe (100 %), Ränder „Keine“. Der Name bleibt auf diesem Gerät.",
-  zh: "一张纸，竖向，彩色。如果打印机询问：选“实际大小（100%）”，边距选“无”。名字只保存在本设备上。",
-  hi: "एक पन्ना, खड़ा, रंगीन। प्रिंटर पूछे तो: असली आकार (100 %), मार्जिन “कोई नहीं”। नाम इसी डिवाइस पर रहता है।",
-  es: "Una hoja, en vertical, en color. Si la impresora pregunta: tamaño real (100 %), márgenes “Ninguno”. El nombre se queda en este dispositivo.",
-  ar: "ورقة واحدة، عمودية، بالألوان. إذا سألت الطابعة: الحجم الفعلي (100 %)، والهوامش «بلا». يبقى الاسم على هذا الجهاز.",
-  ru: "Один лист, вертикально, в цвете. Если принтер спросит: реальный размер (100 %), поля «Нет». Имя остаётся на этом устройстве.",
+  en: "One sheet, upright, in colour. If the printer asks: actual size (100 %), margins “None”.",
+  de: "Ein Blatt, hochkant, in Farbe. Fragt der Drucker: tatsächliche Größe (100 %), Ränder „Keine“.",
+  zh: "一张纸，竖向，彩色。如果打印机询问：选“实际大小（100%）”，边距选“无”。",
+  hi: "एक पन्ना, खड़ा, रंगीन। प्रिंटर पूछे तो: असली आकार (100 %), मार्जिन “कोई नहीं”।",
+  es: "Una hoja, en vertical, en color. Si la impresora pregunta: tamaño real (100 %), márgenes “Ninguno”.",
+  ar: "ورقة واحدة، عمودية، بالألوان. إذا سألت الطابعة: الحجم الفعلي (100 %)، والهوامش «بلا».",
+  ru: "Один лист, вертикально, в цвете. Если принтер спросит: реальный размер (100 %), поля «Нет».",
 };
+
+/**
+ * The two ways to open the sentences, each an address of its own (`/mutmach-saetze/lied/`, `/mutmach-saetze/poster/`),
+ * opened by the cards „Als Lied“ and „Als Poster“ at the top of „Sprüche & Karten“ (user request, 8 December 2026).
+ */
+export const ENCOURAGE_LEVELS = ["lied", "poster"] as const;
+
+/** One of `ENCOURAGE_LEVELS`. */
+export type EncourageLevel = (typeof ENCOURAGE_LEVELS)[number];

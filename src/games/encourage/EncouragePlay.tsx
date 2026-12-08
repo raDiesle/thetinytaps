@@ -6,9 +6,8 @@ import { spokenIn, useAppLanguage, useT } from "@/lib/language";
 import { turnPageWith } from "@/lib/look";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
 import { screenTap } from "@/lib/tapGuard";
-import { SENTENCES, SING_SONG, STOP_SONG } from "./content";
-import { INK, Picture, useHeading, Words } from "./poster";
-import type { EncourageSettings } from "./settings";
+import { POSTER_TITLE, SENTENCES, SING_SONG, STOP_SONG } from "./content";
+import { INK, Picture, Words } from "./poster";
 import { type SongState, useEncourageSong } from "./song";
 import { encourageVoice } from "./voice";
 
@@ -54,9 +53,10 @@ const FIRST_SUNG = SENTENCES.findIndex((s) => s.id === "love");
  * on to the next. Digits pick a sentence, every other key turns on to the next. Printing is the mode „Poster“
  * (`PosterView`).
  */
-export function EncouragePlay({ settings }: { settings: EncourageSettings }) {
+export function EncouragePlay() {
   const language = useAppLanguage();
-  const heading = useHeading(settings.name);
+  const t = useT();
+  const heading = t(POSTER_TITLE);
   // A link naming a sentence (`?seite=cry`) opens it big; else the song's first picture, where it starts.
   const [shown, setShown] = useState<number | undefined>(() => {
     const step = stepInAddress();

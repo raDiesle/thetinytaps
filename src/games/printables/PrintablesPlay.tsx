@@ -6,12 +6,17 @@ import { PROD } from "@/lib/buildInfo";
 import { useT } from "@/lib/language";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
 import { useTimers } from "@/lib/timers";
+import { EncourageChoices } from "@/games/encourage/modeCards";
+import { ENCOURAGE_TITLE } from "@/games/encourage/names";
 import { LazyPictures, pageCount, SheetPages, sheetComplete } from "./pages";
 import { SHEETS } from "./sheets";
 import { useWords } from "./words";
 
 /** The sheets shown: in the built site only those whose pictures are all made, in the dev server every one. */
 const SHOWN = PROD ? SHEETS.filter(sheetComplete) : SHEETS;
+
+/** The step in the address while the Mutmach-Sätze's cards are in view. */
+const ENCOURAGE_SHEET = "mutmach-saetze";
 
 /** What is being printed: one sheet's id, or all of them. */
 type Printing = string | "all";
@@ -20,7 +25,7 @@ type Printing = string | "all";
 const PICTURES_WAIT_MS = 4000;
 
 /**
- * „Sprüche & Karten“ on the screen: every sheet one under the other on one long page, each with its title and its print
+ * „Sprüche & Karten“ on the screen: first the Mutmach-Sätze's two cards („Als Lied“, „Als Poster“), then every sheet one under the other on one long page, each with its title and its print
  * button, its A4 pages shown just as they are printed (user request, 8 December 2026: no menu of cards to pick a sheet
  * from, no tiles to tap, printing never behind ⚙️). A print button puts that sheet's pages – or all of them – into
  * `PrintRoot` and opens the print dialog once their pictures are there; the browser's own print prints everything. The
@@ -31,7 +36,7 @@ export function PrintablesPlay() {
   const w = useWords();
   const { later } = useTimers();
   const scroller = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState<string | undefined>(() => SHOWN.find((sheet) => sheet.id === stepInAddress())?.id);
+  const [inView, setInView] = useState<string | undefined>(() => [ENCOURAGE_SHEET, ...SHOWN.map((sheet) => sheet.id)].find((id) => id === stepInAddress()));
   const [printing, setPrinting] = useState<Printing>();
   const { effects, ripple } = useTapFeedback();
 
@@ -53,7 +58,7 @@ export function PrintablesPlay() {
       const line = root.getBoundingClientRect().top + root.clientHeight / 3;
       let id: string | undefined;
       for (const section of root.querySelectorAll<HTMLElement>("[data-sheet]")) if (section.getBoundingClientRect().top <= line) id = section.dataset.sheet;
-      setInView(id ?? SHOWN[0]?.id);
+      setInView(id ?? ENCOURAGE_SHEET);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -122,6 +127,14 @@ export function PrintablesPlay() {
             <span className="prn-print-count">{SHOWN.reduce((sum, sheet) => sum + pageCount(sheet), 0)} × A4</span>
           </button>
         </div>
+        {/* The Mutmach-Sätze first (user request, 8 December 2026): moved here from their own line in the book, as two
+            cards opening the song or the poster. */}
+        <section className="prn-sheet" data-sheet={ENCOURAGE_SHEET}>
+          <div className="prn-sheet-head">
+            <h2 className="prn-sheet-title">{t(ENCOURAGE_TITLE)}</h2>
+          </div>
+          <EncourageChoices />
+        </section>
         <LazyPictures value>
           {SHOWN.map((sheet) => (
             <section key={sheet.id} className="prn-sheet" data-sheet={sheet.id}>

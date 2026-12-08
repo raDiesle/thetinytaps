@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PrintRoot } from "@/components/PrintRoot";
 import { useT } from "@/lib/language";
-import { NAME_ON_TOP, PAPER, PRINT, PRINT_NOTE } from "./content";
+import { PAPER, PRINT, PRINT_NOTE } from "./content";
 import { PosterSheet, PrinterIcon } from "./poster";
 import type { EncourageSettings, Paper } from "./settings";
 
@@ -11,8 +11,8 @@ const PAPERS: Paper[] = ["A4", "A3"];
 /**
  * The mode „Poster“ of „Mutmach-Sätze“ (user request, 8 December 2026: „sieht man die Druckansicht direkt mit den
  * Optionen oben drüber wie Format und direkt das Drucksymbol – kein Einstellungen-Popup“): the sheet exactly as it is
- * printed (`PosterSheet`, scaled down to the room left), and over it one row with the child's name, the paper and the
- * print button. The same sheet lies in `PrintRoot` for the browser to print.
+ * printed (`PosterSheet`, scaled down to the room left), and over it one row with the paper and the print button (the
+ * child's name was taken out again, user feedback, 8 December 2026). The same sheet lies in `PrintRoot` for the browser to print.
  */
 export function PosterView({ settings, update }: { settings: EncourageSettings; update: (patch: Partial<EncourageSettings>) => void }) {
   const t = useT();
@@ -40,10 +40,6 @@ export function PosterView({ settings, update }: { settings: EncourageSettings; 
   return (
     <div className="mut-play mut-poster-view">
       <div className="mut-bar">
-        <label className="mut-bar-name">
-          <span className="mut-bar-label">{t(NAME_ON_TOP)}</span>
-          <input type="text" value={settings.name} maxLength={30} autoComplete="off" onChange={(e) => update({ name: e.target.value })} />
-        </label>
         <div className="mut-bar-papers" role="group" aria-labelledby={paperLabel}>
           <span className="mut-bar-label" id={paperLabel}>
             {t(PAPER)}

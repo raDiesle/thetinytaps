@@ -1,22 +1,14 @@
-import type { ReactNode } from "react";
-import { SENTENCES } from "./content";
-import { INK, PICTURES, PrinterIcon } from "./poster";
+import type { MouseEvent, ReactNode } from "react";
+import { useT } from "@/lib/language";
+import { levelHref } from "@/lib/levelAddress";
+import { useTurnTo } from "@/lib/look";
+import { loadOnIntent } from "@/lib/preloadPages";
+import { type EncourageLevel, MODE_POSTER, MODE_POSTER_NOTE, MODE_SONG, MODE_SONG_NOTE, POSTER_TITLE, SENTENCES } from "./content";
+import { INK, PICTURES } from "./poster";
+import "./encourage.css";
 
-/**
- * A start card's face, made like the cards of the Belohnungstafel's wizard (`OptionCard`; user request, 8 December
- * 2026: „ähnliche Visualisierung wie beim Wizard für Tagesplaner“): its name on top, a drawing of what it opens, and a
- * short line for grown-ups under it. Laid into the card as `GameMode.art`, so one tap on it opens the mode – no radio
- * and no „Weiter“, since nothing is asked after it.
- */
-function Face({ title, note, children }: { title: string; note: string; children: ReactNode }) {
-  return (
-    <span className="mut-face">
-      <span className="mut-face-title">{title}</span>
-      <span className="mut-face-pic">{children}</span>
-      <span className="mut-face-note">{note}</span>
-    </span>
-  );
-}
+/** The game's own address, whose levels the cards open. */
+const HOME = "/mutmach-saetze/";
 
 /** Two notes drawn in ink, as on ♪. */
 function Notes() {
@@ -32,42 +24,87 @@ function Notes() {
   );
 }
 
-/** „Lied“: the song's first picture („I love you“) as the page shows it, ♪ on its corner. */
-export function SongCard({ title, note }: { title: string; note: string }) {
+/** „Als Lied“: the song's first picture („I love you“) as the page shows it, ♪ on its corner. */
+function SongPicture() {
   const url = PICTURES.get("love");
   return (
-    <Face title={title} note={note}>
-      <span className="mut-face-song">
-        {url ? <img src={url} alt="" draggable={false} decoding="async" /> : <span className="mut-missing" />}
-        <span className="mut-face-notes">
-          <Notes />
-        </span>
+    <span className="mut-choice-song">
+      {url ? <img src={url} alt="" draggable={false} decoding="async" /> : <span className="mut-missing" />}
+      <span className="mut-choice-notes">
+        <Notes />
       </span>
-    </Face>
+    </span>
   );
 }
 
-/** „Poster“: the printed sheet small – its line on top, the ten pictures in two columns – and the printer beside it. */
-export function PosterCard({ title, note }: { title: string; note: string }) {
+/**
+ * „Als Poster“: the printed sheet small and as it is – its real title on top, the ten pictures in two columns, and
+ * beside each a word or two of what its sentence is about (`Sentence.gist`), since the sentence itself would be too
+ * small to read there (user request, 8 December 2026: real words, never grey bars, and no printer drawn beside it).
+ */
+function PosterPicture() {
+  const t = useT();
   return (
-    <Face title={title} note={note}>
-      <span className="mut-face-poster">
-        <span className="mut-mini">
-          <span className="mut-mini-title" />
-          <span className="mut-mini-grid">
-            {SENTENCES.map((s) => {
-              const url = PICTURES.get(s.id);
-              return (
-                <span key={s.id} className="mut-mini-tile" style={{ background: s.wash }}>
-                  {url ? <img src={url} alt="" draggable={false} decoding="async" loading="lazy" /> : <span className="mut-missing" />}
-                  <span className="mut-mini-words" />
-                </span>
-              );
-            })}
-          </span>
+    <span className="mut-choice-poster">
+      <span className="mut-mini">
+        <span className="mut-mini-title">{t(POSTER_TITLE)}</span>
+        <span className="mut-mini-grid">
+          {SENTENCES.map((s) => {
+            const url = PICTURES.get(s.id);
+            return (
+              <span key={s.id} className="mut-mini-tile" style={{ background: s.wash }}>
+                {url ? <img src={url} alt="" draggable={false} decoding="async" loading="lazy" /> : <span className="mut-missing" />}
+                <span className="mut-mini-words">{t(s.gist)}</span>
+              </span>
+            );
+          })}
         </span>
-        <PrinterIcon className="mut-face-printer" />
       </span>
-    </Face>
+    </span>
+  );
+}
+
+/** One card: a picture taped onto the page, its name on a paper band across its foot, a line for grown-ups under it. */
+function Choice({ level, title, note, children }: { level: EncourageLevel; title: string; note: string; children: ReactNode }) {
+  const turnTo = useTurnTo();
+  const href = levelHref(HOME, level);
+  return (
+    <a
+      className="mut-choice"
+      href={href}
+      data-tap
+      {...loadOnIntent(href)}
+      onClick={(e: MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        turnTo(href, "forward");
+      }}
+    >
+      <span className="mut-choice-pic">
+        {children}
+        <span className="mut-choice-name">{title}</span>
+      </span>
+      <span className="mut-choice-note">{note}</span>
+    </a>
+  );
+}
+
+/**
+ * The Mutmach-Sätze's two ways, as a menu of two cards at the top of „Sprüche & Karten“ (user request, 8 December 2026:
+ * the game moved there from its own line in the book „Gefühle“, and its cards were far too big and overlapping and did
+ * not look like a menu): „Als Lied“ sings the song with the pictures, „Als Poster“ shows the poster as it prints. Each
+ * turns the page to its level of `/mutmach-saetze/`, whose ✕ comes back here (`Game.under`).
+ */
+export function EncourageChoices() {
+  const t = useT();
+  return (
+    <div className="mut-choices">
+      <Choice level="lied" title={t(MODE_SONG)} note={t(MODE_SONG_NOTE)}>
+        <SongPicture />
+      </Choice>
+      <Choice level="poster" title={t(MODE_POSTER)} note={t(MODE_POSTER_NOTE)}>
+        <PosterPicture />
+      </Choice>
+    </div>
   );
 }

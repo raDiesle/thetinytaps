@@ -1,34 +1,27 @@
-import { useState } from "react";
-import { type GameMode, GameShell } from "@/components/GameShell";
+import { useParams } from "react-router";
+import { GameShell } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
 import { useT } from "@/lib/language";
-import { MODE_POSTER, MODE_POSTER_NOTE, MODE_SONG, MODE_SONG_NOTE } from "./content";
 import { EncouragePlay } from "./EncouragePlay";
-import { PosterCard, SongCard } from "./modeCards";
 import { ENCOURAGE_TITLE } from "./names";
 import { PosterView } from "./PosterView";
 import { DEFAULT_ENCOURAGE_SETTINGS, ENCOURAGE_SETTINGS_KEY } from "./settings";
 import "./encourage.css";
 
-/** The two ways to open it (user request, 8 December 2026), each a level with its own address (`/mutmach-saetze/lied/`). */
-type EncourageMode = "lied" | "poster";
-
 /**
- * „Mutmach-Sätze“ (P-01): a start screen of two cards made like the wizard's, „Lied“ and „Poster“ (user request,
- * 8 December 2026). „Lied“ sings the Mutmach-Lied at once, the pictures turning with it (`EncouragePlay`); „Poster“
- * shows the sheet as it prints, with the name, the paper and the print button over it (`PosterView`) – no ⚙️ to hold.
+ * „Mutmach-Sätze“ (P-01): no start screen and no line of its own in the book (user request, 8 December 2026) – the
+ * cards „Als Lied“ and „Als Poster“ stand at the top of „Sprüche & Karten“ (`EncourageChoices`) and open it at its
+ * level, and ✕ goes back there (`Game.under`). „lied“ sings the Mutmach-Lied at once, the pictures turning with it
+ * (`EncouragePlay`); „poster“, and the bare address, show the sheet as it prints, with the paper and the print button
+ * over it (`PosterView`).
  */
 export function EncourageGame() {
   const t = useT();
+  const { level } = useParams();
   const [settings, update] = useGameSettings(ENCOURAGE_SETTINGS_KEY, DEFAULT_ENCOURAGE_SETTINGS);
-  const [mode, setMode] = useState<EncourageMode>("lied");
-  const modes: GameMode[] = [
-    { id: "lied", emoji: "🎵", title: t(MODE_SONG), note: t(MODE_SONG_NOTE), art: <SongCard title={t(MODE_SONG)} note={t(MODE_SONG_NOTE)} /> },
-    { id: "poster", emoji: "🖨️", title: t(MODE_POSTER), note: t(MODE_POSTER_NOTE), art: <PosterCard title={t(MODE_POSTER)} note={t(MODE_POSTER_NOTE)} /> },
-  ];
   return (
-    <GameShell title={t(ENCOURAGE_TITLE)} modes={modes} fill mode={mode} onMode={(id) => setMode(id as EncourageMode)}>
-      {mode === "poster" ? <PosterView settings={settings} update={update} /> : <EncouragePlay settings={settings} />}
+    <GameShell title={t(ENCOURAGE_TITLE)} startMode="play">
+      {level === "lied" ? <EncouragePlay /> : <PosterView settings={settings} update={update} />}
     </GameShell>
   );
 }

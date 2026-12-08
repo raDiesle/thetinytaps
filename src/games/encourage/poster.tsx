@@ -1,18 +1,11 @@
 import { DEV } from "@/lib/buildInfo";
 import { useT } from "@/lib/language";
 import pictureFiles from "./bilder/*.webp?glob";
-import { FOR_NAME, POSTER_TITLE, SENTENCES, type Sentence } from "./content";
+import { POSTER_TITLE, SENTENCES, type Sentence } from "./content";
 import type { EncourageSettings } from "./settings";
 
 /** The painted pictures that are made, by sentence id (`bilder/<id>.webp`). */
 export const PICTURES = new Map(Object.entries(pictureFiles).map(([file, url]) => [file.slice(file.lastIndexOf("/") + 1, -5), url]));
-
-/** The line over the poster: „For Mila“, or the poster's title where no name is set. */
-export function useHeading(name: string) {
-  const t = useT();
-  const trimmed = name.trim();
-  return trimmed ? t(FOR_NAME).replace("{name}", trimmed) : t(POSTER_TITLE);
-}
 
 /** A sentence's picture, or (only on the dev server, the game is not published before they are made) its placeholder. */
 export function Picture({ sentence, className }: { sentence: Sentence; className: string }) {
@@ -28,15 +21,15 @@ export function Words({ sentence, className }: { sentence: Sentence; className: 
 }
 
 /**
- * The poster as it is printed: one sheet of A4 or A3 upright, the line with the child's name on top, the ten sentences
+ * The poster as it is printed: one sheet of A4 or A3 upright, its title on top, the ten sentences
  * in two columns, each picture beside its sentence. Sized in container units of the sheet, so A3 is A4 made bigger –
  * and the same sheet, scaled down, is the print view of the mode „Poster“ (`PosterView`).
  */
 export function PosterSheet({ settings }: { settings: EncourageSettings }) {
-  const heading = useHeading(settings.name);
+  const t = useT();
   return (
     <div className={`mut-sheet mut-sheet-${settings.paper.toLowerCase()}`}>
-      <h1 className="mut-sheet-title">{heading}</h1>
+      <h1 className="mut-sheet-title">{t(POSTER_TITLE)}</h1>
       <div className="mut-sheet-grid">
         {SENTENCES.map((sentence) => (
           <div key={sentence.id} className="mut-sheet-tile" style={{ background: sentence.wash }}>

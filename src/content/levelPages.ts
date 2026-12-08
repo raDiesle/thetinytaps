@@ -47,7 +47,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
   "/wie-gehts-dir/": ["gefuehl", "brauche"],
   // One level per story (src/games/everyday/stories.ts).
   "/alltagsgeschichten/": ["krank", "pieks", "krankenhaus", "wiederkommen", "umzug", "schatten", "wut", "hauen", "abwechseln", "anschnallen", "anziehen"],
-  // Song or poster (src/games/encourage/EncourageGame.tsx).
+  // Song or poster (the cards at the top of „Sprüche & Karten“, src/games/encourage/modeCards.tsx).
   "/mutmach-saetze/": ["lied", "poster"],
   "/kettenreaktion/": [
     "track",

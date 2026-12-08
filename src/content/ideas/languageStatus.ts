@@ -714,13 +714,18 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     ],
   },
   {
+    href: "/zum-ausdrucken/",
+    languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+    note: "Sprüche & Karten, zuerst „Zum Ausdrucken“ (P-02 bis P-17, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – alle Sätze, Karten, Poster und Hinweise für Eltern (words.ts, printables.<Sprache>.ts, geladen mit der Seite als Teil „printables“), Name und Zeile im Buch (names.ts), die Druckknöpfe über jedem Blatt (8. Dezember 2026). Keine Stimme: die Blätter sind zum Ausdrucken und Vorlesen. Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+  },
+  {
     href: "/mutmach-saetze/",
     parts: [
       {
         label: "🖼️ Das Poster",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, „Für <Name>“ (content.ts), Name und Zeile im Buch (names.ts), die Druck-Einstellungen hinter ⚙️ (EncourageGame.tsx). Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+        note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, je Satz ein Stichwort fürs kleine Poster auf der Karte (content.ts), Name und Zeile (names.ts), „Als Lied“ und „Als Poster“ oben in „Sprüche & Karten“ und die Papierwahl über der Druckansicht (8. Dezember 2026; das Feld für den Namen des Kindes ist wieder weg). Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
       },
       {
         label: "🎵 Das Mutmach-Lied „Komm in den Arm“",
@@ -729,11 +734,6 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "Hinter ♪ auf der Seite (P-07, 7. Dezember 2026): je Sprache ein eigener gereimter Text, auf Suno gesungen (feelingSongDrafts.ts, /management/lieder/). Deutsch, Englisch, Spanisch und Russisch sind heruntergeladen und spielen (musik/musik-mutmach-<Sprache>.mp3); Chinesisch, Hindi und Arabisch sind gewählt und vermessen (SONG_PARTS in song.ts), warten aber auf die Downloads des nächsten Monats – bis dahin singt dort das englische Lied.",
       },
     ],
-  },
-  {
-    href: "/zum-ausdrucken/",
-    languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-    note: "Sprüche & Karten, zuerst „Zum Ausdrucken“ (P-02 bis P-17, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – alle Sätze, Karten, Poster und Hinweise für Eltern (words.ts, printables.<Sprache>.ts, geladen mit der Seite als Teil „printables“), Name und Zeile im Buch (names.ts), die Druckknöpfe über jedem Blatt (8. Dezember 2026). Keine Stimme: die Blätter sind zum Ausdrucken und Vorlesen. Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
   },
   {
     href: "/tiere/",

@@ -442,13 +442,13 @@ export const CATEGORIES: Category[] = [
       // „Wie geht's dir?“ holds both: its start screen offers „Was brauche ich?“ as its second card.
       { href: "/wie-gehts-dir/", emoji: "😊", title: MOOD_TITLE, blurb: MOOD_BLURB, under: "/du-waehlst/" },
       { href: "/was-ist-passiert/", emoji: "❓", title: CAUSE_TITLE, blurb: CAUSE_BLURB, under: "/du-waehlst/" },
-      // The poster of encouraging sentences to print (P-01, 7 December 2026, src/games/encourage). In the book marked
-      // „in Bearbeitung“ (user request, 7 December 2026) until its ten pictures are made and the user has checked its
-      // name in the trade mark registers (P-06).
-      { href: "/mutmach-saetze/", emoji: "💛", title: ENCOURAGE_TITLE, blurb: ENCOURAGE_BLURB, unfinished: "labelled" },
       // Cards, posters and colouring pages to print (P-02 to P-17, 7 December 2026, src/games/printables), marked
       // „in Bearbeitung“ while their new pictures wait in the queue and P-06 is open.
       { href: "/zum-ausdrucken/", emoji: "🖨️", title: PRINTABLES_TITLE, blurb: PRINTABLES_BLURB, unfinished: "labelled" },
+      // The encouraging sentences as a song or a poster to print (P-01, 7 December 2026, src/games/encourage): no line of
+      // their own in the book since 8 December 2026 (user request) – two cards at the top of „Sprüche & Karten“ open
+      // them (`under`). Marked „in Bearbeitung“ until the user has checked the name in the trade mark registers (P-06).
+      { href: "/mutmach-saetze/", emoji: "💛", title: ENCOURAGE_TITLE, blurb: ENCOURAGE_BLURB, unfinished: "labelled", under: "/zum-ausdrucken/" },
     ],
   },
   {

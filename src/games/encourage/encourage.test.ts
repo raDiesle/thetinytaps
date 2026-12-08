@@ -1,14 +1,14 @@
 import { expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
+import { CATEGORIES } from "@/content/games";
 import { PICTURE_QUEUE } from "@/content/pictureQueue";
 import { APP_LANGUAGES } from "@/lib/language";
 import {
-  FOR_NAME,
+  ENCOURAGE_LEVELS,
   MODE_POSTER,
   MODE_POSTER_NOTE,
   MODE_SONG,
   MODE_SONG_NOTE,
-  NAME_ON_TOP,
   PAPER,
   POSTER_TITLE,
   PRINT,
@@ -24,7 +24,7 @@ import { PART_SENTENCES, partAt, SONG_LANGUAGES, SONG_VOLUME, SONG_PARTS, songLa
 // waiting in the queue, and none praising a trait or naming a book's or a mark's title.
 
 /** The game's texts beside its sentences. */
-const TEXTS = [POSTER_TITLE, FOR_NAME, SING_SONG, STOP_SONG, MODE_SONG, MODE_SONG_NOTE, MODE_POSTER, MODE_POSTER_NOTE, NAME_ON_TOP, PAPER, PRINT, PRINT_NOTE];
+const TEXTS = [POSTER_TITLE, SING_SONG, STOP_SONG, MODE_SONG, MODE_SONG_NOTE, MODE_POSTER, MODE_POSTER_NOTE, PAPER, PRINT, PRINT_NOTE];
 
 test("ten sentences, each id once", () => {
   const ids = SENTENCES.map((s) => s.id);
@@ -32,20 +32,19 @@ test("ten sentences, each id once", () => {
   expect(new Set(ids).size).toBe(10);
 });
 
-test("every sentence, the title and „For …“ come in every app language", () => {
-  for (const texts of [...SENTENCES.map((s) => s.text), ...TEXTS]) {
+test("every sentence, its gist and the title come in every app language", () => {
+  for (const texts of [...SENTENCES.flatMap((s) => [s.text, s.gist]), ...TEXTS]) {
     for (const language of APP_LANGUAGES) {
       const text = (texts as Record<string, string | undefined>)[language];
       expect(text?.trim(), `${language}: ${texts.en}`).toBeTruthy();
     }
   }
-  for (const language of APP_LANGUAGES) expect((FOR_NAME as Record<string, string>)[language]).toContain("{name}");
 });
 
 test("Russian, Chinese, Hindi and Arabic have no Latin letters", () => {
-  for (const texts of [...SENTENCES.map((s) => s.text), ...TEXTS]) {
+  for (const texts of [...SENTENCES.flatMap((s) => [s.text, s.gist]), ...TEXTS]) {
     for (const id of ["ru", "zh", "hi", "ar"] as const) {
-      const text = (texts as Record<string, string>)[id].replace("{name}", "");
+      const text = (texts as Record<string, string>)[id];
       expect(text.match(/[A-Za-z]+/g), text).toBeNull();
     }
   }
@@ -99,14 +98,24 @@ test("a part's picture turns in a moment before its first word", () => {
   expect(partAt(parts, 100)).toBe(2);
 });
 
-// User request, 8 December 2026: opened, it offers „Lied“ (the song at once) and „Poster“ (the print view with its
-// options over it and the print button) – never again a game playing at once with printing behind ⚙️.
-test("two cards, song and poster, and no options behind ⚙️", () => {
-  const game = readFileSync(`${import.meta.dir}/EncourageGame.tsx`, "utf8");
-  expect([...game.matchAll(/\bid: "([^"]+)"/g)].map((m) => m[1])).toEqual(["lied", "poster"]);
-  expect(game).not.toContain("startMode");
-  for (const file of ["EncourageGame.tsx", "EncouragePlay.tsx", "PosterView.tsx"]) {
-    expect(readFileSync(`${import.meta.dir}/${file}`, "utf8"), file).not.toContain("PlayOptions");
+// User requests, 8 December 2026: it offers „Als Lied“ (the song at once) and „Als Poster“ (the print view with its
+// options over it and the print button) – never again a game playing at once with printing behind ⚙️. The two cards
+// stand at the top of „Sprüche & Karten“, the game has no start screen and no line of its own in the book, and the
+// poster has no field for the child's name (it did not work and was not wanted).
+test("two cards at the top of „Sprüche & Karten“, song and poster, no name, no options behind ⚙️", () => {
+  expect([...ENCOURAGE_LEVELS]).toEqual(["lied", "poster"]);
+  const cards = readFileSync(`${import.meta.dir}/modeCards.tsx`, "utf8");
+  expect([...cards.matchAll(/<Choice level="([^"]+)"/g)].map((m) => m[1])).toEqual(["lied", "poster"]);
+  // The small poster shows real words, and no printer is drawn on a card.
+  expect(cards).toContain("s.gist");
+  expect(cards).not.toContain("PrinterIcon");
+  expect(readFileSync(`${import.meta.dir}/../printables/PrintablesPlay.tsx`, "utf8")).toContain("<EncourageChoices />");
+  const game = CATEGORIES.flatMap((c) => c.games).find((g) => g.href === "/mutmach-saetze/");
+  expect(game?.under).toBe("/zum-ausdrucken/");
+  for (const file of ["EncourageGame.tsx", "EncouragePlay.tsx", "PosterView.tsx", "poster.tsx", "settings.ts"]) {
+    const code = readFileSync(`${import.meta.dir}/${file}`, "utf8");
+    expect(code, file).not.toContain("PlayOptions");
+    expect(code, file).not.toMatch(/\bname: string|settings\.name|<input/);
   }
   expect(readFileSync(`${import.meta.dir}/PosterView.tsx`, "utf8")).toContain("window.print()");
 });

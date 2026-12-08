@@ -1,6 +1,6 @@
 # Sprüche & Karten („Sayings & Cards“, first „Zum Ausdrucken“)
 
-Route `/zum-ausdrucken/` (the address kept its first name), a line in the book „Gefühle“ (after „Mutmach-Sätze“),
+Route `/zum-ausdrucken/` (the address kept its first name), a line in the book „Gefühle“,
 ideas P-02, P-04, P-05, P-11 to P-17 and P-20 (area P, `src/content/ideas/p-encouraging-words.ts`), built 7 December
 2026 from the study `mutmach-saetze` and the area's ideas, made one long page on 8 December 2026 (user request). The
 songs (P-07 to P-10, P-18, P-19) stay open; songs only when the user orders them from Suno.
@@ -15,7 +15,10 @@ with placeholders naming the file.
 
 It plays at once (`startMode="play"`, no start screen, ✕ back to the book): one page to scroll down, every sheet one
 under the other with its name, a „Drucken“ button and how many A4 pages it prints, and on top „Alles drucken“ with a
-note on the printer's settings. Below each sheet's head stand its pages exactly as they print (A4, `SheetPages`), two
+note on the printer's settings. **First on the page stands „Mutmach-Sätze“** (user request, 8 December 2026): the two
+cards „Als Lied“ and „Als Poster“ (`EncourageChoices` from `src/games/encourage/modeCards.tsx`), opening
+`/mutmach-saetze/lied/` and `/mutmach-saetze/poster/`, whose ✕ comes back here – the Mutmach-Sätze have no line of their
+own in the book any more (`under` in `games.ts`). Its section is `?seite=mutmach-saetze`. Below each sheet's head stand its pages exactly as they print (A4, `SheetPages`), two
 or more side by side where the screen is wide. A tap on a print button prints that sheet (or all) through `PrintRoot`.
 The sheet seen stands in the address (`?seite=<sheet id>`), and a link with it scrolls there.
 

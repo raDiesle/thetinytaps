@@ -179,18 +179,6 @@
   color: #6b5a63;
 }
 
-.mut-bar-name input {
-  width: 13rem;
-  max-width: 40vw;
-  box-sizing: border-box;
-  font: inherit;
-  font-size: 1rem;
-  padding: 0.4rem 0.6rem;
-  border: 2px solid #c9b8a6;
-  border-radius: 0.5rem;
-  background: #fffdf8;
-}
-
 .mut-bar-papers {
   display: flex;
   flex-wrap: wrap;
@@ -284,7 +272,6 @@
     margin-bottom: 0.1rem;
   }
 
-  .mut-bar-name input,
   .mut-bar-paper {
     padding: 0.25rem 0.5rem;
   }
@@ -299,66 +286,74 @@
   }
 }
 
-/* ----- The start screen's two cards, made like the wizard's: name, drawing, a line ----- */
-.mut-face {
-  position: absolute;
-  inset: 0;
+/* ----- „Als Lied“ and „Als Poster“: a menu of two cards at the top of „Sprüche & Karten“ (`EncourageChoices`) ----- */
+.mut-choices {
+  display: grid;
+  /* As wide as a card can be while picture, name and line still fit on a phone held sideways. */
+  grid-template-columns: repeat(2, minmax(0, min(21rem, 60vh)));
+  justify-content: center;
+  gap: 4vmin;
+}
+
+/* A card is its picture taped onto the page, the name on a band of paper across its foot, a quiet line under it. */
+.mut-choice {
   display: flex;
   flex-direction: column;
-  gap: 0.4em;
-  padding: 0.7em 0.9em 0.8em;
-  box-sizing: border-box;
-  text-align: center;
+  gap: 0.45rem;
   color: #3d3045;
-  container-type: size;
+  text-decoration: none;
+  text-align: center;
 }
 
-.mut-face-title {
-  flex: none;
+.mut-choice-pic {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #f1e6d3;
+  box-shadow: 0 2px 8px rgb(61 48 69 / 28%);
+  transition: transform 0.15s ease;
+}
+
+.mut-choice:hover .mut-choice-pic {
+  transform: translateY(-2px);
+}
+
+.mut-choice-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.3rem 0.5rem;
+  background: rgb(255 253 246 / 92%);
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
-  font-size: clamp(1rem, 9cqh, 2rem);
-  line-height: 1.1;
+  font-size: clamp(0.95rem, 2.6vmin, 1.2rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.mut-face-pic {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mut-face-note {
-  flex: none;
-  font-size: clamp(0.7rem, 5.5cqh, 1rem);
-  line-height: 1.2;
-  opacity: 0.8;
+.mut-choice-note {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  opacity: 0.75;
   text-wrap: balance;
 }
 
-/* „Lied“: the song's first picture in its shape, ♪ on a round slip at its corner. */
-.mut-face-song {
-  position: relative;
-  height: 100%;
-  aspect-ratio: 4 / 3;
-  max-width: 100%;
-}
-
-.mut-face-song > img,
-.mut-face-song > .mut-missing {
+/* „Als Lied“: the song's first picture, ♪ on a round slip in its top right. */
+.mut-choice-song,
+.mut-choice-song > img,
+.mut-choice-song > .mut-missing {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 0.6em;
-  box-shadow: 0 1px 4px rgb(61 48 69 / 25%);
 }
 
-.mut-face-notes {
+.mut-choice-notes {
   position: absolute;
-  right: -0.5em;
-  bottom: -0.5em;
-  width: 28%;
+  top: 6%;
+  right: 5%;
+  width: 22%;
   aspect-ratio: 1;
   padding: 4%;
   box-sizing: border-box;
@@ -367,28 +362,29 @@
   box-shadow: 0 1px 3px rgb(61 48 69 / 30%);
 }
 
-.mut-face-notes > svg {
+.mut-choice-notes > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* „Poster“: the sheet small, upright, the printer beside it. */
-.mut-face-poster {
-  height: 100%;
+/* „Als Poster“: the sheet small and upright, with its real title and a word or two beside each picture. */
+.mut-choice-poster {
+  position: absolute;
+  inset: 0;
   display: flex;
-  align-items: flex-end;
   justify-content: center;
-  gap: 4%;
+  padding-top: 4%;
+  container-type: size;
 }
 
 .mut-mini {
-  height: 100%;
+  height: 135%;
   aspect-ratio: 210 / 297;
   display: flex;
   flex-direction: column;
-  gap: 4%;
-  padding: 5% 6%;
+  gap: 1.6cqh;
+  padding: 3cqh 3.5cqh;
   box-sizing: border-box;
   background: #fffdf8;
   box-shadow: 0 1px 4px rgb(61 48 69 / 30%);
@@ -396,10 +392,15 @@
 
 .mut-mini-title {
   flex: none;
-  height: 4%;
-  margin: 0 22%;
-  border-radius: 99px;
-  background: #5b3f52;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: 5cqh;
+  line-height: 1.1;
+  text-align: center;
+  color: #5b3f52;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mut-mini-grid {
@@ -408,37 +409,36 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: 4%;
+  gap: 1.4cqh;
 }
 
 .mut-mini-tile {
+  min-width: 0;
   min-height: 0;
   display: flex;
   align-items: center;
-  gap: 8%;
-  padding: 6%;
-  border-radius: 6%;
+  gap: 1.2cqh;
+  padding: 0.9cqh;
+  border-radius: 1cqh;
 }
 
 .mut-mini-tile > img,
 .mut-mini-tile > .mut-missing {
-  width: 52%;
+  flex: none;
   height: 100%;
+  aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 8%;
+  border-radius: 0.8cqh;
 }
 
 .mut-mini-words {
-  flex: 1;
-  height: 22%;
-  border-radius: 99px;
-  background: #3d304555;
-}
-
-.mut-face-printer {
-  flex: none;
-  width: 26%;
-  max-height: 55%;
+  min-width: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4.2cqh;
+  line-height: 1.05;
+  color: #3d3045;
+  hyphens: auto;
+  overflow: hidden;
 }
 
 /* ----- The printed sheet (in `PrintRoot`, seen only while printing): A4 or A3 upright, sized by its own width ----- */
