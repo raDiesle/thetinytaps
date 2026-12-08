@@ -80,6 +80,44 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
     ],
   },
   {
+    href: "/zaehne/",
+    note: "SVG. Das Gesicht im Spiegel ist das Kind und bleibt; die Stimme ist schon Tapsi.",
+    tasks: [
+      {
+        label: "Tapsi putzt klein in der Ecke mit, Mama, Papa, Oma oder Opa Fuchs putzt nach",
+        work: "drawing",
+        effort: "M",
+        state: "removed",
+        note: "Nicht bauen (Feedback November 2026): nur Deko neben dem Spiegel.",
+      },
+      {
+        label: "Tapsi und sein Großer jubeln bei Medaille und Wochenplan",
+        work: "drawing",
+        effort: "S",
+        state: "removed",
+        note: "Rausgenommen (Feedback November 2026): nur Deko – Kinder wollten draufdrücken und dachten, sie gehöre zum Spiel.",
+      },
+    ],
+  },
+  {
+    href: "/haende-waschen/",
+    note: "SVG. Die Hände sind die eigenen Hände des Kinds, von oben gesehen; ein Fuchs oder Bär gehört nicht ins Bild (nur, wo er etwas tut).",
+    tasks: [
+      {
+        label: "Fuchs oder Bär neben dem Becken, der mitwäscht oder zuschaut",
+        work: "drawing",
+        effort: "S",
+        state: "removed",
+        note: "Nicht bauen: nur Deko neben den Händen, die das Kind selbst sind (Regel November 2026, wie bei Zähne putzen).",
+      },
+    ],
+  },
+  {
+    href: "/toepfchen/",
+    note: "Hier kommt Tapsi her: Gemini-Bilder mit Tapsi, Mama und Papa Fuchs – die Vorlage für alle anderen Füchse (für Bären: buch-baeren.webp).",
+    tasks: [{ label: "Tapsi und Familie in allen Bildern", work: "picture", pictures: 126, effort: "L", state: "done" }],
+  },
+  {
     href: "/abstillen/",
     note: "Gemini-Bilder: Tapsi, Mama und Papa Fuchs durch die ganze Geschichte, gezeichnet nach der Fuchsfamilie (buch-fuechse.webp).",
     tasks: [
@@ -140,44 +178,6 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       { label: "Tapsi mit Papa Fuchs in „Wer wohnt im Schatten?“", work: "picture", pictures: 10, effort: "M", state: "done", idea: "U-06" },
       { label: "Bruno mit Mama Bär in „Wenn die Wut kommt“", work: "picture", pictures: 11, effort: "M", state: "done", idea: "U-07" },
     ],
-  },
-  {
-    href: "/zaehne/",
-    note: "SVG. Das Gesicht im Spiegel ist das Kind und bleibt; die Stimme ist schon Tapsi.",
-    tasks: [
-      {
-        label: "Tapsi putzt klein in der Ecke mit, Mama, Papa, Oma oder Opa Fuchs putzt nach",
-        work: "drawing",
-        effort: "M",
-        state: "removed",
-        note: "Nicht bauen (Feedback November 2026): nur Deko neben dem Spiegel.",
-      },
-      {
-        label: "Tapsi und sein Großer jubeln bei Medaille und Wochenplan",
-        work: "drawing",
-        effort: "S",
-        state: "removed",
-        note: "Rausgenommen (Feedback November 2026): nur Deko – Kinder wollten draufdrücken und dachten, sie gehöre zum Spiel.",
-      },
-    ],
-  },
-  {
-    href: "/haende-waschen/",
-    note: "SVG. Die Hände sind die eigenen Hände des Kinds, von oben gesehen; ein Fuchs oder Bär gehört nicht ins Bild (nur, wo er etwas tut).",
-    tasks: [
-      {
-        label: "Fuchs oder Bär neben dem Becken, der mitwäscht oder zuschaut",
-        work: "drawing",
-        effort: "S",
-        state: "removed",
-        note: "Nicht bauen: nur Deko neben den Händen, die das Kind selbst sind (Regel November 2026, wie bei Zähne putzen).",
-      },
-    ],
-  },
-  {
-    href: "/toepfchen/",
-    note: "Hier kommt Tapsi her: Gemini-Bilder mit Tapsi, Mama und Papa Fuchs – die Vorlage für alle anderen Füchse (für Bären: buch-baeren.webp).",
-    tasks: [{ label: "Tapsi und Familie in allen Bildern", work: "picture", pictures: 126, effort: "L", state: "done" }],
   },
   {
     href: "/belohnungstafel/",
