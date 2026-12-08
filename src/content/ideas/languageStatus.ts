@@ -275,7 +275,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/alltagsgeschichten/",
-    note: 'Das Spiel „Geschichten aus dem Alltag“ im Buch „Gefühle“ (U-01, 7. Dezember 2026, noch „in Bearbeitung“): eine Karte je Geschichte, nach Sorten geordnet, jede ein Buch mit ChapterBook (first="en"), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen. Die Wörter des Buchs selbst (Weiter, das Ende) kommen aus ChapterBook; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
+    note: 'Das Spiel „Geschichten aus dem Alltag“ (U-01, 7. Dezember 2026, seit dem 8. Dezember 2026 ein eigenes Buch oben im Regal bei den Alltagshelfern, veröffentlicht): eine Karte je Geschichte, nach Sorten geordnet, jede ein Buch mit ChapterBook (first="en"), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen. Die Wörter des Buchs selbst (Weiter, das Ende, „Seite 3 von 10“) kommen aus ChapterBook, „10 Seiten“ auf den Karten aus pagesLabel (names.ts), beide in allen sieben Sprachen; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
     parts: [
       {
         label: "Name, Zeile für Erwachsene und Sorten",
@@ -286,37 +286,37 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🚗 Klick! Anschnallen",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die erste Geschichte (U-02, buckleUp.ts, /alltagsgeschichten/anschnallen/): Abschnitte und Sätze in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
+        note: "Die erste Geschichte (U-02, buckleUp.ts, /alltagsgeschichten/anschnallen/): Abschnitte und Sätze in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts. Noch nicht gesprochen (bis dahin still); die zwölf Bilder sind gemacht (7. Dezember 2026).",
       },
       {
         label: "🤒 Tapsi ist krank",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026, noch „in Bearbeitung“): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+        note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder sind gemacht (7. Dezember 2026).",
       },
       {
         label: "💉 Der kleine Pieks",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-04, littlePrick.ts, /alltagsgeschichten/pieks/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
+        note: "U-04, littlePrick.ts, /alltagsgeschichten/pieks/, 7. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zwölf Bilder sind gemacht (7. Dezember 2026).",
       },
       {
         label: "🧣 Mama kommt wieder",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-05, mamaComesBack.ts, /alltagsgeschichten/wiederkommen/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+        note: "U-05, mamaComesBack.ts, /alltagsgeschichten/wiederkommen/, 7. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder sind gemacht (7. Dezember 2026).",
       },
       {
         label: "🔦 Wer wohnt im Schatten?",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-06, shadow.ts, /alltagsgeschichten/schatten/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange.",
+        note: "U-06, shadow.ts, /alltagsgeschichten/schatten/, 7. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zehn Bilder sind gemacht (7. Dezember 2026).",
       },
       {
         label: "🌋 Wenn die Wut kommt",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-07, anger.ts, /alltagsgeschichten/wut/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+        note: "U-07, anger.ts, /alltagsgeschichten/wut/, 7. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder sind gemacht (7. Dezember 2026).",
       },
     ],
   },
@@ -576,6 +576,11 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "Neu (13. November 2026), zuerst auf Englisch geschrieben; Tapsis Sätze, Titel und Schrittnamen auf Wunsch übersetzt am 19. November 2026 (Deutsch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch, lines.<Sprache>.ts). Am 23. November 2026 in allen sieben Sprachen von ElevenLabs gesprochen, die ganze Geschichte je Sprache aus einer Stimme: mit „Tapsi Coach (Klon)“ (Englisch, Chinesisch, Hindi, Spanisch, Arabisch), Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „Tapsi Coach (Klon ru)“. Noch „in Bearbeitung“.",
       },
     ],
+  },
+  {
+    href: "/du-waehlst/",
+    note: "Neu (8. Dezember 2026): eine Zeile im Buch „Gefühle“ für „Alltagssituationen“ (auf seiner Karte „Wie verhalten?“), „Was ist passiert?“ und „Wie geht's dir?“, die als Karten darunter stehen. Englisch zuerst und am selben Tag in alle sieben Sprachen übersetzt: Name und Zeile (CHOOSE_TITLE, CHOOSE_BLURB) und der Name der ersten Karte (BEHAVE_TITLE, names.ts); die anderen Karten nehmen Namen und Zeilen ihrer Spiele. Nichts zu sprechen. Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+    languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
   },
   {
     href: "/gefuehle/",

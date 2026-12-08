@@ -722,6 +722,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   not the same game easier or with other words – are games of their own in the book's table of contents, never one
   game's choice behind ⚙️ (Frei tippen, Zählen and Wörter tippen were one game's „Spielart“ and „Nur Zahlen“, and were
   split again, user feedback, November 2026).
+  Games of a book that belong together may stand as one line of its table of contents whose start screen holds a card per game (Gefühle's „Du wählst“, user request, 8 December 2026): each stays a game of its own in `CATEGORIES`, marked `under: "<the line's address>"` (no line of its own, its way back leads to that start screen, `hubOf`), and its card carries `GameMode.href` – never a game's modes copied into another game.
   Where a game's cards are only kinds or steps of one way to play (Was gehört zum Tier?'s Füttern, Wer wohnt wo? and
   Wer schaut da raus?), they become one flowing game instead: the kinds take turns in a fixed order, easiest first, and
   the game finds the difficulty itself by how the child plays (`nextLevel`, like Socken-Paare and Schatten finden), so

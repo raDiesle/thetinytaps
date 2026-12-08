@@ -31,7 +31,7 @@ export const SEO_EN: SeoTranslation = {
       title: "Feelings Games for Toddlers",
       description:
         "Everyday situations with the little bear, How are you? and What Happened? – the child shows its feeling, how strong it is, what helps and why.",
-      text: "A picture book about feelings with three games: in Everyday Situations the little bear lives through what children know, day by day – anger, sadness, fear and joy – and the child picks what helps. In “How are you?” the child shows its own feeling and how strong it is, and in “What do I need?” what does it good now. In “What Happened?” the little bear cries, laughs or gets a fright, and the child taps the one of two pictures that shows what happened.",
+      text: "A picture book about feelings with “You Choose”, three games where the child picks the answer: in Everyday Situations (“What to Do?”) the little bear lives through what children know, day by day – anger, sadness, fear and joy – and the child picks what helps. In “How are you?” the child shows its own feeling and how strong it is, and in “What do I need?” what does it good now. In “What Happened?” the little bear cries, laughs or gets a fright, and the child taps the one of two pictures that shows what happened.",
     },
     "/spiele/buchstaben-zahlen/": {
       title: "Letters and Numbers – Keyboard Games",
@@ -56,6 +56,11 @@ export const SEO_EN: SeoTranslation = {
       description:
         "Movement adventures to join in: Tapsi the fox shows jumping, stretching and sneaking, and the child moves along in front of the screen. No ads.",
       text: "Movement stories for indoors, on a treasure island or on a trip with a little cloud: Tapsi jumps, ducks and stretches, the child joins in, and the world answers. No reading needed, Tapsi says it all. Treasure Island comes in three lengths, short, normal and long, from three and a half to seven and a half minutes: under each story a small slip tells how many movement stations it has and about how many minutes it takes, and a tap on it starts it. In the long one the fox waves to his parrot, casts his fishing line, paddles to the beach on a turtle, stamps, hops, drums, turns a crank and pulls a rope until the key opens the treasure chest and gold coins fly through the air, and at the end he rows away from the island with a paddle; in the shorter ones the chest already stands right in the way after the monkeys' coconuts, and Tapsi throws the gold up straight away. On the cloud journey, about three minutes, he flaps his arms so the cloud rises, ducks under little planes, taps balloons, leans into the curves, pushes the rain cloud away and paints a rainbow with big sweeps of his arms. Tapsi shows each movement first, a dark dancing figure shows it along with him, and then it is the child's turn – no camera needed. A tap on the picture pauses it, and small in the corner we grown-ups see how long the story still lasts.",
+    },
+    "/du-waehlst/": {
+      title: "You Choose – Feelings Games for Toddlers",
+      description: "What to do, what happened, how are you? Three feelings games with the little bear where the child picks the answer. No ads.",
+      text: "Three games from the book “Feelings” where the child picks the answer, each with the little bear. In “What to Do?” the bear meets everyday situations from morning to night – he is angry, sad, scared or happy – and the child picks between two ideas what helps him. In “What Happened?” the little bear cries, laughs or gets a fright, and the child taps the one of two pictures that shows what happened just before. In “How are you?” the child shows its own feeling, how strong it is right now and what does it good. Each card shows a picture from its game, and one tap opens it. A start for talking about feelings with toddlers.",
     },
     "/gefuehle/": {
       title: "Feelings for Toddlers – Everyday Situations",
