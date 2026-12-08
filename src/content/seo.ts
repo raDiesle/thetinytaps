@@ -135,6 +135,9 @@ export const SEO_PATHS: string[] = [
   "/alltagsgeschichten/aufwachen/",
   "/alltagsgeschichten/stopp/",
   "/alltagsgeschichten/zuschauen/",
+  "/alltagsgeschichten/fest/",
+  "/alltagsgeschichten/geschenk/",
+  "/alltagsgeschichten/verschieden/",
   "/kettenreaktion/",
   "/kleine-abenteuer/",
   "/tiere/",
@@ -228,6 +231,9 @@ const WAITING_PATHS: string[] = [
   "/alltagsgeschichten/aufwachen/",
   "/alltagsgeschichten/stopp/",
   "/alltagsgeschichten/zuschauen/",
+  "/alltagsgeschichten/fest/",
+  "/alltagsgeschichten/geschenk/",
+  "/alltagsgeschichten/verschieden/",
 ];
 
 /** Whether a page should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet, and the waiting stories. */

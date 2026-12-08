@@ -525,6 +525,24 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         note: "U-41, justWatching.ts, /alltagsgeschichten/zuschauen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die neun Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
       },
+      {
+        label: "🎉 So viele Leute!",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-38, familyParty.ts, /alltagsgeschichten/fest/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🎁 Das Geschenk ist für Lina",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-39, present.ts, /alltagsgeschichten/geschenk/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🌈 Alle sind verschieden",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-24, different.ts, /alltagsgeschichten/verschieden/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
     ],
   },
   {

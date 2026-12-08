@@ -323,6 +323,27 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Der kleine Bär Bruno kommt mit Oma Bär auf den Spielplatz. Da ist es voll und laut, und Bruno hält Omas Pfote ganz fest und bleibt am Rand. Oma drängelt nicht: „Wir schauen erst mal nur zu.“ Von ihrem Schoß aus schaut Bruno den großen Kindern beim Rutschen und Schaukeln zu. Dann geht er zum Sandkasten, wo der kleine Fuchs Tapsi buddelt, und buddelt für sich, direkt neben Tapsi – jedes Kind spielt allein. Dann schiebt Tapsi den Bagger zu Bruno hinüber, Bruno füllt die Schaufel mit Sand, und bald backen die beiden zusammen Sandkuchen. Auf dem Heimweg sagt Bruno: „Morgen spiele ich wieder mit Tapsi!“ Kleine Kinder spielen oft erst nebeneinander und erst später miteinander, und Zuschauen ist ein guter Anfang, kein Problem. Es hilft, dem Kind Zeit zu lassen, in der Nähe zu bleiben und es vor anderen nicht schüchtern zu nennen. Lesen Sie die Geschichte zusammen und fragen Sie, was Bruno als Erstes macht.",
   },
   {
+    path: "/alltagsgeschichten/fest/",
+    title: "So viele Leute! – Kleinkind beim Familienfest überfordert",
+    description:
+      "Vorlesegeschichte: Auf Omas Geburtstag wird es Bruno zu laut, Mama sucht mit ihm ein ruhiges Zimmer, dann schaut er von Omas Schoß zu und fährt früher heim.",
+    text: "Oma Bär hat Geburtstag, und der kleine Bär Bruno bringt ihr mit Mama einen Blumenstrauß. Drinnen sind alle da: Tanten, Onkel, Cousins – es ist laut, warm und eng. Alle reden durcheinander, und das ist Bruno zu viel. Er klammert sich an Mamas Bein. Mama kniet sich hin: „Hier ist es sehr laut. Komm, wir suchen ein ruhiges Zimmer.“ In Omas kleinem Zimmer ist es still; Bruno trinkt etwas Wasser, kuschelt mit seinem Teddy und schaut mit Mama ein Buch an, bis er wieder ruhig ist. Dann will er zurück – an Mamas Pfote. Er sitzt auf Omas Schoß und schaut den anderen zu, und Oma lässt ihn beim Auspusten der Kerzen helfen. Als Bruno müde wird, sagt Mama: „Wir fahren heute früher heim. Das ist in Ordnung.“ Im Auto schläft er mit seinem Teddy ein. Viele Menschen, Lärm und ein langer Nachmittag überfordern kleine Kinder leicht, und das Zuviel zeigt sich oft nicht als Wut, sondern als Anklammern und Rückzug. Es hilft, einen ruhigen Ort einzuplanen, Pausen und das Kuscheltier mitzunehmen, Essen und Schlaf so gut es geht wie sonst zu halten und sich zu erlauben, früher zu gehen. Lesen Sie die Geschichte vor dem nächsten großen Familientag zusammen und fragen Sie, was Bruno hilft.",
+  },
+  {
+    path: "/alltagsgeschichten/geschenk/",
+    title: "Das Geschenk ist für Lina – wenn Schenken schwerfällt",
+    description:
+      "Vorlesegeschichte: Tapsi hätte Linas Geburtstagsgeschenk gern selbst, Mama sagt, wie schwer das ist, und Tapsi schenkt es trotzdem – und sieht Linas Freude.",
+    text: "Morgen hat Lina Geburtstag, und ihr Geschenk ist ein kleiner roter Ball – der kleine Fuchs Tapsi mag ihn sehr. Tapsi hilft beim Einpacken: Papier drum herum und eine Schleife obendrauf. Doch an Linas Tür bleibt Tapsi stehen und hält das Geschenk ganz fest. Mama kniet sich hin: „Du hättest den Ball gern selbst. Das ist schwer.“ Dann macht Lina die Tür auf, und Tapsi holt tief Luft und gibt ihr das Geschenk. Lina reißt das Papier ab, drückt den roten Ball an sich und strahlt – und Tapsi sieht ihr frohes Gesicht und lächelt auch. Es gibt Kuchen für jedes Kind, auch für Tapsi, und beim Abschied schenkt Lina jedem Kind eine kleine Tüte. Zu Hause pustet Tapsi Seifenblasen daraus und sagt: „Lina hat sich so gefreut!“ Schenken fällt kleinen Kindern schwer, weil das Gefühl für „meins“ gerade erst wächst. Es hilft, das Gefühl zu benennen, statt es wegzureden, das Kind beim Aussuchen und Einpacken mitmachen zu lassen und auf die Freude des anderen Kindes zu zeigen, statt zu loben. Lesen Sie die Geschichte vor dem nächsten Kindergeburtstag zusammen und fragen Sie, was Tapsi an der Tür fühlt.",
+  },
+  {
+    path: "/alltagsgeschichten/verschieden/",
+    title: "Alle sind verschieden – Kindergeschichte über Vielfalt",
+    description:
+      "Vorlesegeschichte: In Tapsis Kita-Gruppe ist eins groß, eins klein, eins trägt eine Brille, eins fährt Rollstuhl – und im Garten braucht man alle.",
+    text: "In Tapsis Kita-Gruppe ist jedes Kind anders. Ben ist ganz groß, und Bruno ist ganz klein. Mo trägt eine Brille, Ella fährt im Rollstuhl – richtig schnell –, und Ben spricht zwei Sprachen, eine zu Hause und eine in der Kita. Tapsi ist der einzige kleine Fuchs. Ella fragt: „Tapsi, warum ist dein Schwanz so buschig?“ – „Füchse haben so einen Schwanz!“ Und Tapsi fragt: „Warum hast du Räder?“ – „Meine Beine können nicht laufen. Meine Räder bringen mich überallhin!“ Draußen ist der Ball weg: Mo entdeckt ihn oben im Baum, der große Ben holt ihn herunter, und als er in den Tunnel rollt, krabbelt der kleine Bruno hinein und holt ihn. Dann spielen sie Zug, und Ella ist die Lok, alle halten sich hinter ihr fest. Zum Schluss sitzen alle im Kreis und singen. Kleine Kinder bemerken Unterschiede früh und wollen danach fragen. Es hilft, ruhig und neugierig zu antworten, ohne zu werten, und zu zeigen, dass jedes Kind etwas gut kann. Die Geschichte belehrt nicht; sie zeigt, wie schön es zusammen ist. Lesen Sie sie mit Ihrem Kind und sprechen Sie darüber, was jedes Kind in der Gruppe kann.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:

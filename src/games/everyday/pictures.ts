@@ -75,7 +75,25 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
     `Ole, a bigger bear child of about five, taller than Bruno, with light-brown fur and round ears, in an orange T-shirt and green shorts, lively and loud, ${BEAR_TAIL}`,
   ida: () =>
     `Ida, a bigger bear child of about five, taller than Bruno, with honey-coloured fur and round ears, in a purple dress over striped leggings, laughing loudly, ${BEAR_TAIL}`,
+  tante: () =>
+    `Aunt Bear, a grown-up bear woman with chestnut-brown fur and round ears, in a bright orange blouse with big white dots and a long green skirt, chatty and cheerful, ${BEAR_TAIL}`,
+  cousins: () =>
+    `Bruno's two cousins, two bear children of about four, a little taller than Bruno, lively: a bear boy with grey-brown fur in a yellow T-shirt and blue shorts, and a bear girl with light-brown fur in a turquoise dress, both ${BEAR_TAIL}`,
+  lina: () =>
+    `Lina, the birthday child, a little bear girl as small as Tapsi with honey-brown fur and round ears, in a yellow party dress with white dots and a small golden paper crown on her head (no letters on it), ${BEAR_TAIL}`,
+  linas_mama: () => `Lina's mama, a grown-up bear woman with honey-brown fur like Lina's and round ears, in a lilac blouse and grey trousers, ${BEAR_TAIL}`,
+  mia: () =>
+    `Mia, the daycare teacher of „Kita-Start“, a grown-up bear woman with honey-brown fur and round ears, in a teal cardigan over a white shirt and dark-blue trousers, her hair-tuft held by a small yellow clip, ${BEAR_TAIL}`,
+  ben: () =>
+    `Ben, a bear toddler of the daycare group with cream-coloured fur and round ears, much taller than all the other children (a whole head taller than Tapsi), in a dark-red sweater and grey trousers, ${BEAR_TAIL}`,
+  ella: () =>
+    `Ella, a little bear girl of the daycare group as small as Tapsi, with reddish-brown fur and round ears, in a pink sweater and blue leggings, sitting in a small light children's wheelchair with big blue wheels that she moves herself, cheerful and lively, ${BEAR_TAIL}`,
+  mo: () =>
+    `Mo, a little bear boy of the daycare group as small as Tapsi, with grey-brown fur and round ears, wearing round red children's glasses, in a green-and-white striped T-shirt and blue trousers, ${BEAR_TAIL}`,
 };
+
+/** A cast member that stands for several characters, so the prompt counts them all. */
+const GROUP_SIZE: Partial<Record<Cast, number>> = { cousins: 2 };
 
 /** How a prompt names a character who is not in a picture its reference shows them in. */
 const NAMED: Record<Cast, string> = {
@@ -96,6 +114,14 @@ const NAMED: Record<Cast, string> = {
   baecker: "the baker (the bear man in white)",
   ole: "Ole (the bigger bear child in orange)",
   ida: "Ida (the bigger bear child in purple)",
+  tante: "Aunt Bear (the bear woman in the dotted orange blouse)",
+  cousins: "the two cousins (the bear children in yellow and turquoise)",
+  lina: "Lina (the little bear girl with the paper crown)",
+  linas_mama: "Lina's mama (the bear woman in lilac)",
+  mia: "Mia (the daycare teacher, a bear woman in a teal cardigan)",
+  ben: "Ben (the tall bear child in dark red)",
+  ella: "Ella (the little bear girl in the wheelchair)",
+  mo: "Mo (the little bear boy with glasses)",
 };
 
 /** Whether a character is one of the fox family. */
@@ -209,6 +235,32 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
   baeckerei: {
     text: "A small cosy bakery in fresh morning light, seen at a child's eye height: a wooden counter across the middle with a low glass front showing round rolls and buns, behind it a wooden shelf on the wall with round loaves of bread, a big window with light curtains on the left, the shop door with a little bell on the right; no signs, no prices, no words.",
     ref: FOXES,
+  },
+  oma_stube: {
+    text: "Grandma Bear's cosy living room on her birthday afternoon, seen at a child's eye height: a big wooden table with a white tablecloth on the right, set with cups and plates, Grandma's soft green armchair on the left with a crocheted blanket over it, a round rug in the middle, a garland of small coloured paper flags without any letters across the wall, a doorway at the back on the left, a window with warm afternoon light.",
+    ref: GRANDMA,
+  },
+  oma_kammer: {
+    text: "A small quiet room in Grandma Bear's house, seen at a child's eye height: an old soft armchair with a lilac cushion and a low wooden footstool beside it, a small shelf of picture books, a lamp with warm soft light, a window with light curtains and a calm evening sky outside; nobody else, calm and soft.",
+    ref: GRANDMA,
+  },
+  linas_tuer: {
+    text: "In front of Lina's family's house on a sunny afternoon, seen at a child's eye height: a small white house with a blue front door, three round balloons (red, yellow, blue) tied to the door handle on strings, a doormat, flower pots on both sides of the door, a few steps of a path.",
+    ref: FOXES,
+  },
+  geburtstag: {
+    text: "Lina's family's bright living room decorated for a child's birthday, seen at a child's eye height: a low children's party table with a colourful tablecloth on the right, a light-blue sofa at the back, a soft round rug on the left, a garland of small coloured paper flags without any letters across the wall, a few round balloons in the corner, a window with afternoon sun.",
+    ref: BEARS,
+  },
+  kita_raum: {
+    text: "A bright play room of a daycare centre for toddlers, seen from the front: on the left a big low window with a white frame looking out onto the street, a low round wooden table with four small chairs in front of it; on the right a soft round play rug with wooden blocks, a low toy shelf with a toy truck, a doll and picture books; a small wooden chair at the back wall between them; a few children's paintings on the wall.",
+    ref: "src/games/kitastory/bilder/kita-stuhl.webp",
+    was: "Mama sits on a small chair at the wall with Tapsi on her lap, and Mia and Bruno build with blocks on the rug – Mama is not here now, and the small chair stands empty",
+  },
+  kita_garten: {
+    text: "The garden of the daycare centre behind the house: a green lawn inside a low wooden fence, a sandpit with a wooden edge and a few sand toys in the front, a small slide on the right, a bush and a big tree with low branches on the left, the house's yellow back wall with a door in the background.",
+    ref: "src/games/kitastory/bilder/kita-draussen.webp",
+    was: "Tapsi and Bruno dig in the sandpit and Mia sits on its edge",
   },
 };
 
@@ -332,6 +384,28 @@ function thingsOf(page: EverydayPage): string[] {
   if (/patch tin/.test(page.picture)) things.push("The patch tin is a small round red tin full of children's patches in bright colours; there is only one.");
   if (/sticker star/.test(page.picture)) things.push("The sticker star is one small yellow paper sticker shaped like a star; there is only one.");
   if (/bowl of water/.test(page.picture)) things.push("The bowl of water is a small white bowl with a soft blue cloth beside it; there is only one.");
+  if (/bunch of flowers/.test(page.picture)) things.push("The bunch of flowers is a small colourful bunch of garden flowers; there is only one.");
+  if (/glass of water/.test(page.picture)) things.push("The glass of water is one small clear glass; there is only one.");
+  if (/cream cake/.test(page.picture))
+    things.push("Grandma's birthday cake is a round white cream cake with strawberries and a few short lit candles, no numbers or letters; there is only one.");
+  if (/red ball/.test(page.picture)) things.push("The present is a small shiny red rubber ball, smaller than a child's head; there is only one.");
+  if (/wrapping paper|present/.test(page.picture))
+    things.push("The present is wrapped in plain yellow wrapping paper with a blue ribbon, no words or pictures on it; there is only one.");
+  if (/paper crown/.test(page.picture)) things.push("Lina's paper crown is small and golden, with no letters or numbers; only Lina wears one.");
+  if (/birthday cake/.test(page.picture))
+    things.push(
+      "The birthday cake is a round chocolate cake with colourful sprinkles, cut into slices, no candles with numbers and no letters; there is only one.",
+    );
+  if (/party bag/.test(page.picture)) things.push("The party bag is a small paper bag with coloured dots, no words; Tapsi has one.");
+  if (/soap bubbles/.test(page.picture))
+    things.push("The soap bubbles come from a small bubble wand dipped in a little bottle; the bubbles are round, shimmering and see-through.");
+  if (/wheelchair/.test(page.picture))
+    things.push(
+      "Ella's wheelchair is a small light children's wheelchair with big blue wheels she pushes herself; there is only one, and only Ella sits in it.",
+    );
+  if (/red play ball/.test(page.picture)) things.push("The play ball is one big soft red ball; there is only one.");
+  if (/crawl tunnel/.test(page.picture))
+    things.push("The crawl tunnel is a long children's play tunnel of colourful fabric on the lawn, open at both ends; there is only one.");
   if (/apple slice/.test(page.picture)) things.push("The apple slices are a few thin slices of a red apple on a small white plate; there is only one plate.");
   return things;
 }
@@ -342,7 +416,7 @@ const END =
 
 /** A page's prompt: place, who is there, what happens, the things that come back. */
 function promptOf(story: EverydayStory, page: EverydayPage): string {
-  const n = page.cast.length;
+  const n = page.cast.reduce((sum, c) => sum + (GROUP_SIZE[c] ?? 1), 0);
   const cast = `Exactly ${n === 1 ? "one character" : `${n} characters, each once`}: ${page.cast.map((c) => WHO[c](page)).join("; ")}. Nobody else in the whole picture.`;
   const place = PLACES[page.place];
   const first = firstAt(story, page.place);
@@ -382,7 +456,7 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-29 to U-37, U-40, U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
+/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
   "krankenhaus",
   "umzug",
@@ -408,6 +482,9 @@ const WAITING = [
   "aufwachen",
   "stopp",
   "zuschauen",
+  "fest",
+  "geschenk",
+  "verschieden",
 ];
 
 /** A page's queue entry. */

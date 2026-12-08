@@ -283,6 +283,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Dazugehören und anders sein sind Gefühle, die Kinder früh haben (ausgeschlossen werden ist eine eigene Szene, C-14), und Bilderbücher dazu gibt es viele (Suchwörter noch nicht geprüft). Mit Fuchs und Bär lässt sich Vielfalt zeigen, ohne ein Kind als „das andere“ vorzuführen.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Everyone Is Different“ (different.ts, /alltagsgeschichten/verschieden/) in der Kita aus „Kita-Start“ (Gruppenraum und Garten nach deren Bildern, mit Mia und Bruno): Ben ist ganz groß und Bruno ganz klein, Mo trägt eine Brille, Ella fährt im Rollstuhl, Ben spricht zwei Sprachen, und Tapsi ist der einzige Fuchs. Fragen geht in beide Richtungen – Ella fragt nach Tapsis buschigem Schwanz, Tapsi nach Ellas Rädern („Meine Beine können nicht laufen. Meine Räder bringen mich überallhin!“) –, so wird niemand als „das andere“ vorgeführt. Im Garten braucht man alle: Mo entdeckt den Ball im Baum, Ben holt ihn, Bruno krabbelt in den Tunnel, Ella ist die Lok; am Ende singen alle im Kreis. Der Fuchs mit Brille aus der Idee ist hier ein Bär (Mo), wie alle Kinder außer Tapsi: die Bilder zeichnen keinen zweiten Fuchs neben Tapsi. Elf Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-25",
@@ -438,6 +441,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       text: "Oma feiert, und alle kommen: Tanten, Onkel, Cousinen, es ist laut, warm und eng. Bruno wird es zu viel; er klammert sich an Mama. Mama geht mit ihm in ein ruhiges Zimmer, sie schauen ein Buch an, Bruno trinkt etwas, und Teddy ist dabei. Dann geht er zurück, sitzt bei Opa auf dem Schoß und schaut zu, und als er müde wird, fahren sie früher heim – das ist in Ordnung. Elternseite: viele Menschen und viel Lärm überfordern Kleinkinder; einen ruhigen Ort einplanen, Pausen und das Kuscheltier, Mahlzeiten und Schlaf so gut es geht wie sonst, früher gehen dürfen. Ohne ein bestimmtes Fest (Omas Geburtstag), damit es in allen Sprachen und Familien passt; saisonal vor Feiertagen gesucht.",
       why: "Feste mit vielen Verwandten sind für Kleinkinder anstrengend und kommen in jeder Familie vor (Suchwörter noch nicht geprüft). Eine Geschichte vom Zuviel, das nicht Wut ist, sondern Rückzug, fehlt in der Reihe.",
       effort: "M",
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „So Many People!“ (familyParty.ts, /alltagsgeschichten/fest/) mit Bruno und Mama Bär auf Oma Bärs Geburtstag (Onkel Bär aus „Besuch“, dazu eine Tante und zwei Cousins): es ist laut, warm und eng, Bruno klammert sich an Mamas Bein, Mama benennt es und geht mit ihm in Omas kleines Zimmer (Wasser, Teddy, ein Buch), dann geht er an Mamas Pfote zurück, schaut von Omas Schoß zu (statt Opa, der nicht gezeichnet ist) und hilft beim Kerzenauspusten; als er müde wird, fahren sie früher heim – „Das ist in Ordnung.“ Elf Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-39",
@@ -446,6 +452,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       text: "Tapsi geht zu Linas Geburtstag und darf das Geschenk tragen – einen kleinen Ball, den Tapsi selbst auch gern hätte. An der Tür fällt das Hergeben schwer. Mama sagt: „Du hättest ihn gern selbst. Das ist schwer.“ Tapsi gibt ihn trotzdem, Lina freut sich, und Tapsi sieht ihr Gesicht. Beim Kuchen bekommt jedes Kind ein Stück, und auf dem Heimweg trägt Tapsi eine kleine Tüte von Lina. Elternseite: Geben fällt Kleinkindern schwer, weil „meins“ gerade erst entsteht; das Gefühl benennen, das Kind beim Einpacken mitmachen lassen, die Freude des anderen zeigen statt zu loben.",
       why: "Kindergeburtstage beginnen in diesem Alter (Suchwörter noch nicht geprüft). Neben „Erst du, dann ich“ (U-12) eine zweite Geschichte vom Geben, diesmal mit der Freude des anderen am Ende.",
       effort: "M",
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „The Present Is for Lina“ (present.ts, /alltagsgeschichten/geschenk/): Tapsi hilft, den kleinen roten Ball für Lina (ein Bärenmädchen) einzupacken, bleibt an Linas Tür stehen und hält ihn fest; Mama benennt es („Du hättest den Ball gern selbst. Das ist schwer.“), Tapsi gibt ihn trotzdem und sieht Linas Freude, alle Kinder bekommen Kuchen (auch Bruno ist da), beim Abschied gibt es eine Tüte, und zu Hause pustet Tapsi daraus Seifenblasen: „Lina hat sich so gefreut!“ Kein Lob, die Freude der anderen ist die Antwort. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-40",

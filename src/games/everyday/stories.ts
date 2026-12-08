@@ -7,6 +7,8 @@ import { BIG_DOG } from "./bigDog";
 import { BUCKLE_UP } from "./buckleUp";
 import { CLAWS } from "./claws";
 import { COMFORTING } from "./comforting";
+import { DIFFERENT } from "./different";
+import { FAMILY_PARTY } from "./familyParty";
 import { FEELING_ILL } from "./feelingIll";
 import { FLYING } from "./flying";
 import { GETTING_DRESSED } from "./gettingDressed";
@@ -23,6 +25,7 @@ import { NEW_YEAR } from "./newYear";
 import { NO_HITTING } from "./noHitting";
 import { PAPA_AWAY } from "./papaAway";
 import { POOL } from "./pool";
+import { PRESENT } from "./present";
 import { SCRAPED_KNEE } from "./scrapedKnee";
 import { SHADOW } from "./shadow";
 import { STOP_MEANS_STOP } from "./stopMeansStop";
@@ -58,7 +61,15 @@ export type Cast =
   | "kleiner_hund"
   | "baecker"
   | "ole"
-  | "ida";
+  | "ida"
+  | "tante"
+  | "cousins"
+  | "lina"
+  | "linas_mama"
+  | "mia"
+  | "ben"
+  | "ella"
+  | "mo";
 
 /**
  * Where a page's picture is; each place's first page is drawn from the family pictures, its later pages from that one –
@@ -89,7 +100,13 @@ export type Place =
   | "garten"
   | "heimweg"
   | "park"
-  | "baeckerei";
+  | "baeckerei"
+  | "oma_stube"
+  | "oma_kammer"
+  | "linas_tuer"
+  | "geburtstag"
+  | "kita_raum"
+  | "kita_garten";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -98,7 +115,7 @@ export interface EverydayPage {
   /** What is read aloud, English, present tense, at most `MAX_LINE` letters (`everyday.test.ts`). */
   text: string;
   place: Place;
-  /** Everyone in the picture, each once. */
+  /** Everyone in the picture, each once („cousins“ are two, `GROUP_SIZE` in `pictures.ts`). */
   cast: Cast[];
   /** What happens in the picture, in English, for its prompt (`pictures.ts` adds place, cast and style). */
   picture: string;
@@ -141,6 +158,7 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   BIG_DOG,
   VISITOR,
   JUST_WATCHING,
+  FAMILY_PARTY,
   ANGER,
   NO_HITTING,
   TAKING_TURNS,
@@ -152,6 +170,8 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   TASTING,
   CLAWS,
   COMFORTING,
+  PRESENT,
+  DIFFERENT,
   STOP_MEANS_STOP,
   HOME_TIME,
   WAKING_UP,

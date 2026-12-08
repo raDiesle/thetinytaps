@@ -25,7 +25,8 @@ stories here too, never books of their own on the shelf.
   New Year's Eve version of the thunder story; `makingUp.ts`: „Friends Again“, U-22; `comforting.ts`: „Bruno Comforts“, U-23; `bigDog.ts`: „The Big Dog“, U-31; `visitor.ts`: „Uncle Bear Visits“,
   U-36; `allByMyself.ts`: „All By Myself – Almost!“, U-34; `homeTime.ts`: „One More Slide“, U-30; `lostBunny.ts`: „Where Is
   Bunny?“, U-40; `badDream.ts`: „A Bad Dream“, U-32; `scrapedKnee.ts`: „Ouch, My Knee!“, U-33; `wakingUp.ts`: „Waking Up
-  Takes Time“, U-35; `stopMeansStop.ts`: „Stop Means Stop“, U-37; `justWatching.ts`: „Just Watching First“, U-41).
+  Takes Time“, U-35; `stopMeansStop.ts`: „Stop Means Stop“, U-37; `justWatching.ts`: „Just Watching First“, U-41; `familyParty.ts`: „So Many People!“, U-38; `present.ts`: „The Present Is
+  for Lina“, U-39; `different.ts`: „Everyone Is Different“, U-24).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -52,9 +53,19 @@ stories here too, never books of their own on the shelf.
   Uncle Bear has a bushy beard and a red-and-black checked flannel shirt; the dog owner is a bear woman in a dark-green
   rain jacket with a big shaggy dog and a little white-and-brown one (both on the cast, so the prompt counts them); the
   baker is a bear man in white; Ole and Ida, the two bigger bear children at the playground („Just Watching First“), wear
-  orange and purple. Bruno's room at night („A Bad Dream“) is his new room from „We're Moving“ (`neues_zimmer`). The park (`park`), the way home from the playground (`heimweg`) and the bakery
+  orange and purple. At Grandma's birthday („So Many People!“) Aunt Bear wears an orange blouse with white dots and Bruno's two
+  cousins yellow and turquoise – one cast member, `cousins`, counted as two (`GROUP_SIZE`); Lina, the birthday child of
+  „The Present Is for Lina“, is a little bear girl in a yellow dotted party dress with a golden paper crown, her mama in
+  lilac. Tapsi's Kita („Everyone Is Different“) is the Kita of „Kita-Start“: its play room and garden (`kita_raum`,
+  `kita_garten`) are drawn from that book's pictures, and Mia wears her teal cardigan there too; in the group Ben is
+  tall (dark red), Mo wears round red glasses, Ella rides a small wheelchair with blue wheels – all bears, since the
+  prompts allow no second fox beside Tapsi. Bruno's room at night („A Bad Dream“) is his new room from „We're Moving“ (`neues_zimmer`). The park (`park`), the way home from the playground (`heimweg`) and the bakery
   (`baeckerei`) are places of their own.
   A new person or place gets its description in `WHO` / `PLACES` there, said on every page it is in.
+  A new person's name stays apart from every older one in each language's own script, not only in English: Lina (the
+  birthday child) and Lena (the babysitter) both came out 莉娜 in Chinese and لينا in Arabic, so Lina is 丽娜 and لينة
+  there; and a name that is a word of the language is spelt so it can't be read as one (Ella is „Ela“ in Spanish,
+  where „ella“ means „she“; Ben keeps its kasra, بِن, where a bare بن reads „son of“).
 - Tapsi and the fox family (Mama with a flower in yellow, Papa with glasses in green) are the ones of the chapter books;
   their home is drawn from those books' pictures – the living room from „Abstillen“'s, Tapsi's room from the
   Schnullerfee's (`PLACES.was` says where the foxes stood there, so Gemini leaves those places empty) – never a new home.
@@ -109,5 +120,5 @@ stories here too, never books of their own on the shelf.
   night terror is): that belongs on the parents' page (U-25), written from a health body read first („Ouch, My Knee!“,
   „A Bad Dream“).
 - Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the childminder's goodbye
-  (U-19, maybe a volume of Kita-Start), the stories only for parents who look for them, without a trophy (a pet dies,
-  U-20; two homes, U-21), „Alle sind verschieden“ (U-24), the big family party (U-38) and the birthday present (U-39).
+  (U-19, maybe a volume of Kita-Start: Tapsi starts the Kita from home there, and Bruno is already in it), and the
+  stories only for parents who look for them, without a trophy (a pet dies, U-20; two homes, U-21).

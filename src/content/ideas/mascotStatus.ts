@@ -207,6 +207,9 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
         effort: "M",
         idea: "U-41",
       },
+      { label: "Bruno, Mama und Oma Bär, Onkel, Tante und zwei Cousins in „So viele Leute!“", work: "picture", pictures: 11, effort: "M", idea: "U-38" },
+      { label: "Tapsi, Mama Fuchs, Lina, ihre Mama und Bruno in „Das Geschenk ist für Lina“", work: "picture", pictures: 10, effort: "M", idea: "U-39" },
+      { label: "Tapsi, Bruno, Mia und drei Kinder der Kita-Gruppe in „Alle sind verschieden“", work: "picture", pictures: 11, effort: "M", idea: "U-24" },
     ],
   },
   {
