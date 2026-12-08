@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { audioContext, speaker } from "@/lib/sfx";
-import { CANVAS } from "./canvas";
+import { CANVAS, type Canvas } from "./canvas";
 import { wavBytes } from "./sound";
 
-// What every video drawn frame by frame shares (the intro, the outro): a 1920 × 1080 canvas scaled to its stage, the
+// What every video drawn frame by frame shares (the intro, the outro): a 1920 × 1080 canvas (a Short's upright) scaled to its stage, the
 // live play following the clock with its sound laid onto the same start, and the handle `bun run video` drives with
 // `?render` to step through it frame by frame.
 
@@ -47,28 +47,42 @@ export function usePicturesDecoded(pictures: readonly string[]) {
 
 const nextPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
-/** The canvas's scale on this screen: the box's width against the canvas's 1920 pixels. */
-function useFit(box: React.RefObject<HTMLDivElement | null>) {
-  const [fit, setFit] = useState(1);
+/** How the canvas lies in its box on this screen: scaled to fit it whole and centred in it. */
+interface Fit {
+  scale: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * The canvas's place in the box on this screen: scaled to fit it whole – a 1920 × 1080 video fills a 16 : 9 stage, a
+ * Short's upright canvas stands in its middle – and centred.
+ */
+function useFit(box: React.RefObject<HTMLDivElement | null>, canvas: Canvas) {
+  const [fit, setFit] = useState<Fit>({ scale: 1, x: 0, y: 0 });
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
-    const measure = () => setFit(element.getBoundingClientRect().width / CANVAS.width);
+    const measure = () => {
+      const { width, height } = element.getBoundingClientRect();
+      const scale = height > 0 ? Math.min(width / canvas.width, height / canvas.height) : width / canvas.width;
+      setFit({ scale, x: (width - canvas.width * scale) / 2, y: height > 0 ? (height - canvas.height * scale) / 2 : 0 });
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [box]);
+  }, [box, canvas]);
   return fit;
 }
 
-/** The 1920 × 1080 canvas, scaled to fill the box it lies in. */
-export function Fitted({ children }: { children: ReactNode }) {
+/** The canvas (1920 × 1080 unless given), scaled to fit the box it lies in. */
+export function Fitted({ children, canvas = CANVAS }: { children: ReactNode; canvas?: Canvas }) {
   const box = useRef<HTMLDivElement>(null);
-  const fit = useFit(box);
+  const fit = useFit(box, canvas);
   return (
     <div className="vi-box" ref={box}>
-      <div className="vi-fit" style={{ transform: `scale(${fit})` }}>
+      <div className="vi-fit" style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}>
         {children}
       </div>
     </div>
@@ -81,6 +95,8 @@ interface Clip {
   scene: (t: number) => ReactNode;
   /** Lays the sound onto `ac` from `at` seconds of its clock into `out`. */
   schedule: (ac: BaseAudioContext, out: AudioNode, at: number) => void;
+  /** The canvas it is drawn on: 1920 × 1080 unless given (a Short's is upright, `SHORT_CANVAS`). */
+  canvas?: Canvas;
 }
 
 /** Whether a key press belongs to a field being typed in, where Space is a space and pauses nothing. */
@@ -91,7 +107,7 @@ const typing = (target: EventTarget | null) => target instanceof HTMLElement && 
  * Space or a click on the picture pauses it and goes on (user request, 27 November 2026, to look at a moment while
  * testing): the clock stands, and the audio context is suspended with it, so picture and sound stay together.
  */
-export function LivePlay({ seconds, scene, schedule, onFinished }: Clip & { onFinished: () => void }) {
+export function LivePlay({ seconds, scene, schedule, canvas, onFinished }: Clip & { onFinished: () => void }) {
   const [t, setT] = useState(0);
   const [paused, setPaused] = useState(false);
   const finished = useRef(onFinished);
@@ -150,7 +166,7 @@ export function LivePlay({ seconds, scene, schedule, onFinished }: Clip & { onFi
   }, []);
   return (
     <div className="vi-live" onPointerDown={() => toggle.current()}>
-      <Fitted>{scene(t)}</Fitted>
+      <Fitted canvas={canvas}>{scene(t)}</Fitted>
       {paused ? (
         <p className="vi-paused" aria-live="polite">
           ⏸ Pause bei {t.toFixed(2)} s – Leertaste oder Klick spielt weiter
@@ -172,7 +188,7 @@ export async function renderSound(seconds: number, schedule: Clip["schedule"]): 
 }
 
 /** For `bun run video`: the window is the canvas, and the tool steps through it frame by frame. */
-export function RenderPlay({ seconds, scene, schedule, pictures, files }: Clip & { pictures: readonly string[]; files?: VideoRenderApi["files"] }) {
+export function RenderPlay({ seconds, scene, schedule, canvas, pictures, files }: Clip & { pictures: readonly string[]; files?: VideoRenderApi["files"] }) {
   const [t, setT] = useState(0);
   const clip = useRef({ seconds, schedule, pictures, files });
   useEffect(() => {
@@ -196,7 +212,7 @@ export function RenderPlay({ seconds, scene, schedule, pictures, files }: Clip &
   }, []);
   return (
     <div className="vi-render">
-      <Fitted>{scene(t)}</Fitted>
+      <Fitted canvas={canvas}>{scene(t)}</Fitted>
     </div>
   );
 }

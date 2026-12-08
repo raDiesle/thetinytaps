@@ -33,6 +33,7 @@ const tapsiWears = (page: EverydayPage) =>
  * phrases – getting dressed at Grandma's („I Get Dressed!“) goes from pyjamas over a nappy to the green jumper.
  */
 function brunoWears(page: EverydayPage) {
+  if (page.place === "schwimmbad") return "in red swimming trunks with small white dots";
   if (/Bruno in only a nappy/.test(page.picture)) return "wearing only a white nappy";
   if (/Bruno in his red T-shirt and nappy/.test(page.picture)) return "in a red T-shirt and a white nappy, his blue dungarees not on yet";
   if (/Bruno in pyjamas/.test(page.picture)) return "in red pyjamas with small white dots";
@@ -44,7 +45,8 @@ function brunoWears(page: EverydayPage) {
 /** Everyone who can be in a picture, in the same clothes as in the other books (Kita-Start, „Sleep Tight“, „Abstillen“). */
 const WHO: Record<Cast, (page: EverydayPage) => string> = {
   bruno: (page) => `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, ${brunoWears(page)}, ${BEAR_TAIL}`,
-  papa: () => `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, in a mustard-yellow sweater and grey trousers, ${BEAR_TAIL}`,
+  papa: (page) =>
+    `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, ${page.place === "schwimmbad" ? "in dark-blue swimming trunks" : "in a mustard-yellow sweater and grey trousers"}, ${BEAR_TAIL}`,
   mama_baer: () =>
     `Mama Bear, a grown-up bear woman with dark-brown fur like Bruno's, in a pink cardigan over a light-pink shirt and dark-blue trousers, ${BEAR_TAIL}`,
   oma: () =>
@@ -147,6 +149,34 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     text: "Grandma Bear's garden on a bright winter morning, covered in deep fresh snow: her little house with the green front door, snow on its roof and windowsills, a small fir tree with snow on its branches, a low wooden fence, a pale blue sky.",
     ref: GRANDMA,
   },
+  kueche: {
+    text: "The bear family's cosy kitchen at dinner time, seen at a child's eye height: a light wooden table in the middle with a wooden child's chair and a grown-up's chair side by side at it, kitchen cupboards in soft green at the back, a window with warm evening light, a pot on the stove.",
+    ref: BEARS,
+  },
+  flughafen: {
+    text: "A bright, friendly airport hall with a high glass roof and soft daylight: on the left a security check with a low grey conveyor belt running through a small grey box tunnel with soft black flaps at both ends, in the middle a wide shiny floor, on the right a row of seats, at the back a big glass wall with a white plane standing outside. No other travellers, no screens, no signs.",
+    ref: FOXES,
+  },
+  flugzeug: {
+    text: "Inside a friendly passenger plane, seen from the aisle at a child's eye height: one row of three soft blue seats, the window seat beside an oval window, the seats in front with small folded tables, soft cabin light, no other passengers in sight.",
+    ref: FOXES,
+  },
+  ferienzimmer: {
+    text: "A simple bright holiday room in a seaside guest house in the evening: a white child's bed with a light-yellow blanket against the wall, a small wooden night table with a lamp, a big window with light curtains and the sea glowing in the sunset outside, an open suitcase on the floor.",
+    ref: FOXES,
+  },
+  strand: {
+    text: "A wide sandy beach on a sunny morning: pale sand in front, small gentle waves rolling onto the shore in the middle, the calm blue sea and a clear sky behind, a few shells in the sand; no one else on the beach.",
+    ref: FOXES,
+  },
+  schwimmbad: {
+    text: "A bright, friendly indoor swimming pool seen at a child's eye height: a wide pool of clear light-blue water with a broad shallow end and low tiled edges, pale-blue and white tiles, big windows with daylight high on the wall, a row of shower heads on the tiled wall at one side; no other swimmers.",
+    ref: BEARS,
+  },
+  garten: {
+    text: "The sunny green garden behind Tapsi's home in the morning: a lawn of green grass, a flower bed, a round tree giving shade, the house's back wall on one side with its garden door standing open, a blue sky.",
+    ref: FOXES,
+  },
 };
 
 /** What comes back from page to page, so it stays the same – each only once. */
@@ -224,6 +254,21 @@ function thingsOf(page: EverydayPage): string[] {
     things.push(
       "The swing frame is made of wood with two swings side by side, each a red seat on two ropes; only one can be used today: the second swing's seat is tied up over the top bar with its ropes wound round it, high out of reach, so nobody can sit on it. There is only one free swing.",
     );
+  if (/broccoli/.test(page.picture))
+    things.push("The broccoli is one small green floret of cooked broccoli, like a tiny tree; there is only one on Bruno's plate.");
+  if (/blue plate/.test(page.picture)) things.push("Bruno's plate is a round blue child's plate; there is only one.");
+  if (/tasting plate/.test(page.picture)) things.push("The tasting plate is a very small round yellow plate beside Bruno's blue plate; there is only one.");
+  if (/suitcase/.test(page.picture)) things.push("The big suitcase is dark green with wheels; there is only one.");
+  if (/conveyor belt/.test(page.picture))
+    things.push("The conveyor belt and its box tunnel are plain grey, with no screens, words or pictures, and nothing sharp; there is only one.");
+  if (/drinking beaker/.test(page.picture))
+    things.push("The drinking beaker is a small green plastic children's beaker with a lid and a straw; there is only one.");
+  if (/nail scissors/.test(page.picture))
+    things.push("The nail scissors are small children's nail scissors with round tips and a yellow handle; there is only one pair, and no claw is ever hurt.");
+  if (/nail file/.test(page.picture)) things.push("The nail file is a short soft pink children's nail file; there is only one.");
+  if (/sun-cream/.test(page.picture)) things.push("The sun-cream tube is a small white-and-orange tube; there is only one.");
+  if (/sun hat/.test(page.picture)) things.push("Tapsi's sun hat is a small floppy yellow sun hat with a brim; there is only one.");
+  if (/orange towel/.test(page.picture)) things.push("Bruno's towel is a big soft orange bath towel; there is only one.");
   return things;
 }
 
@@ -273,8 +318,8 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** The stories queued on 8 December 2026 (U-08 to U-12), whose search pages wait for their pictures (`WAITING_PATHS`). */
-const WAITING = ["krankenhaus", "umzug", "hauen", "abwechseln", "anziehen"];
+/** The stories queued on 8 December 2026 (U-08 to U-17), whose search pages wait for their pictures (`WAITING_PATHS`). */
+const WAITING = ["krankenhaus", "umzug", "hauen", "abwechseln", "anziehen", "probieren", "gewitter", "fliegen", "schwimmbad", "krallen"];
 
 /** A page's queue entry. */
 export function everydayPicture(story: EverydayStory, page: EverydayPage): QueuedPicture {

@@ -268,6 +268,41 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Bruno hat bei Oma Bär übernachtet, und über Nacht ist Schnee gefallen. Doch am Morgen will er lieber spielen als sich anziehen – das kennen viele Eltern nur zu gut. Oma schimpft nicht, sie sagt ihm einfach, was zuerst kommt und was danach: erst anziehen, dann raus in den Schnee. Beim Wickeln bekommt Bruno eine Aufgabe und hält die frische Windel selbst, bis Oma sie braucht. Dann steigt er in seine Latzhose, ein Bein, zwei Beine, und darf zwischen zwei Pullis wählen, dem grünen und dem orangen. Beim Kopf-rein spielen die beiden Verstecken – wo ist Bruno? Da! Die Socken zieht er selbst an, Oma hilft nur ein wenig an der Ferse, und bei den Stiefeln entscheidet Bruno, welcher Fuß zuerst dran ist. Ein Blick in den Spiegel, die Mütze auf, und hinaus in den Schnee. Die Geschichte zeigt, was beim Anziehen und Wickeln oft hilft: zwei Dinge zur Wahl, nicht mehr, eine kleine Aufgabe für die Hände, ein Spiel aus dem, was schwerfällt, und Zeit, denn Selbermachen dauert. Am schönsten liest man sie mehrmals gemeinsam und fragt dabei, was Bruno jetzt macht.",
   },
   {
+    path: "/alltagsgeschichten/probieren/",
+    title: "Der Probier-Teller – wenn Kinder nichts Neues essen wollen",
+    description:
+      "Vorlesegeschichte mit Bildern: Bruno sagt „Bäh!“ zum Brokkoli, schaut, schnuppert und leckt daran – ganz ohne Druck, und Tage später beißt er ab.",
+    text: "Heute liegt etwas Neues auf Brunos Teller: ein kleiner grüner Baum, Brokkoli. Bruno verzieht das Gesicht und sagt „Bäh!“, und Papa Bär antwortet nur: „Du musst ihn nicht essen.“ Also findet Bruno auf seine eigene Weise heraus, was das ist. Er schaut ihn ganz genau an, schnuppert daran, tippt mit einem Finger auf die hubbelige Krone und leckt schließlich ganz schnell einmal daran, bevor der Brokkoli wieder auf seinem kleinen Probier-Teller neben dem Essen liegt. Papa isst seinen eigenen Brokkoli mit Genuss, ohne ein Wort der Überredung. Ein paar Tage später gibt es wieder Brokkoli, und diesmal beißt Bruno ein winziges Stück ab und kaut und kaut. Als Papa fragt, ob er noch mehr möchte, sagt Bruno, dass es reicht – und das ist in Ordnung. Wir haben diese Geschichte geschrieben, weil so viele kleine Kinder alles Neue auf dem Teller ablehnen und Druck, Belohnungen oder Strafen es meist nur schwerer machen. Was hilft, ist, einem neuen Essen immer wieder zu begegnen, ohne es essen zu müssen: es sehen, riechen, anfassen, vielleicht einmal daran lecken. Wir Großen entscheiden, was auf den Tisch kommt, das Kind entscheidet, wie viel es davon isst. Ein kleiner Extrateller, auf den Probiertes zurück darf, macht das Probieren leichter. Lesen Sie die Geschichte ein paarmal zusammen und fragen Sie, was Bruno gerade mit dem Brokkoli macht – und beim nächsten Essen darf Ihr Kind einfach schauen und schnuppern.",
+  },
+  {
+    path: "/alltagsgeschichten/gewitter/",
+    title: "Bumm macht der Himmel – wenn das Kind Angst vor Gewitter hat",
+    description:
+      "Vorlesegeschichte: Tapsi erschrickt vor dem Donner, Mama sagt, es ist laut, aber sicher, zusammen zählen sie das Gewitter weg und bauen eine Deckenhöhle.",
+    text: "Der kleine Fuchs Tapsi spielt auf dem Teppich, als der Himmel draußen dunkel und grau wird. Ein heller Blitz, dann ein lautes BUMM – Tapsi erschrickt und rennt zu Mama. Mama nimmt die Angst ernst und sagt es einfach und ehrlich: „Das ist sehr laut. Aber hier drinnen sind wir sicher.“ Auf Mamas Schoß hält Tapsi sich beide Ohren zu, und Mama erklärt, dass Donner das Geräusch ist, das der Blitz macht, und dass er nicht ins Haus kommen kann. Dann zählen die beiden zusammen, wie lange es vom Blitz bis zum Donner dauert, und als sie beim nächsten Mal bis sieben kommen, sagt Mama, dass das Gewitter weiterzieht. Mit der großen Decke bauen sie eine Höhle vom Sessel bis zum Sofa, kuscheln darin mit dem Kuschelhasen und hören dem Regen zu. Als der Donner leiser wird, schaut Tapsi hinaus – und über dem Garten steht ein Regenbogen. Viele kleine Kinder erschrecken vor lauten Geräuschen wie Donner, und sie brauchen uns, damit wir diese Angst ernst nehmen, statt sie wegzureden. Einfache, ehrliche Worte, ein warmer Schoß und etwas, das sie selbst tun können – die Ohren zuhalten, zählen, eine Höhle bauen – tragen sie hindurch. Lesen Sie die Geschichte an einem ruhigen Tag zusammen, dann weiß Ihr Kind beim nächsten Gewitter schon, was es tun kann.",
+  },
+  {
+    path: "/alltagsgeschichten/fliegen/",
+    title: "Wir fliegen! – Kleinkind auf den ersten Flug vorbereiten",
+    description:
+      "Vorlesegeschichte zum ersten Flug: Tapsi packt den eigenen Rucksack, wartet an der Kontrolle auf den Hasen, trinkt beim Start und sieht das Meer.",
+    text: "Die Fuchsfamilie fliegt in den Urlaub, und der kleine Fuchs Tapsi packt ganz allein einen Rucksack: den Kuschelhasen, ein Buch und etwas zum Knabbern. Der Flughafen ist riesig und laut, darum hält Tapsi Papas Pfote ganz fest. An der Sicherheitskontrolle fahren Rucksack und Hase in einen kleinen Tunnel, und Tapsi wartet am anderen Ende, bis sie wieder herauskommen – und drückt den Hasen. Im Flugzeug sitzt Tapsi am Fenster und macht den Gurt zu, klick. Als das Flugzeug in den Himmel steigt, fühlen sich die Ohren komisch an und machen plopp, also gibt Mama Tapsi etwas zu trinken, und nach ein paar Schlucken und einem großen Gähnen geht es den Ohren besser. Aus dem Fenster sehen die Wolken aus wie weiche weiße Kissen. Am Abend ist das Urlaubsbett neu, aber der Hase ist da, und Mama singt dasselbe Gutenachtlied wie zu Hause; am Morgen geht es ans Meer. Ein erster Flug steckt für ein kleines Kind voller neuer Dinge: Gedränge, Lärm, Warten, ein fremdes Bett. Es hilft, die Schritte vorher zu erzählen, das Kind etwas Eigenes tragen zu lassen, beim Start und bei der Landung etwas zu trinken oder zu knabbern anzubieten und das Abendritual auch im Urlaub beizubehalten. Lesen Sie die Geschichte in den Tagen vor der Reise ein paarmal zusammen und fragen Sie, was Tapsi gerade macht – am Flughafen erkennt Ihr Kind dann vieles wieder.",
+  },
+  {
+    path: "/alltagsgeschichten/schwimmbad/",
+    title: "Platsch! Im Schwimmbad – wenn das Kind Angst vor Wasser hat",
+    description:
+      "Bildergeschichte zum Vorlesen: Bruno klammert sich an Papa, plantscht am Beckenrand, entscheidet selbst, ins Wasser zu gehen, und pustet Blubberblasen.",
+    text: "Das Schwimmbad ist groß, und alles hallt, darum hält sich der kleine Bär Bruno ganz fest an Papa. Papa drängt ihn nicht. Bruno setzt sich an den Beckenrand und plantscht mit den Füßen, dann schöpft er Wasser und gießt es sich über die Pfote – es ist warm! Papa steht im Wasser und fragt: „Willst du reinkommen? Du entscheidest.“ Bruno nickt, und Papa trägt ihn langsam hinein und hält ihn nah bei sich. Bruno pustet ins Wasser, blubb, blubb, blubb, und als ihm ein Spritzer ins Gesicht fliegt, blinzelt er und wischt ihn selbst weg. „Nochmal!“, ruft er, strampelt mit den Beinen und lacht, während Papa ihn festhält. Danach stehen die beiden zusammen unter der warmen Dusche, und in ein großes Handtuch gewickelt sagt Bruno, dass er beim nächsten Mal wieder plantschen will. Viele kleine Kinder finden ein Schwimmbad am Anfang laut und unheimlich. Es hilft, sie das Tempo selbst bestimmen zu lassen, Schritt für Schritt: der Rand, die Füße, die Pfoten, dann gehalten im Wasser. Ziehen Sie ein Kind nie gegen seinen Willen ins Wasser oder darunter, und lassen Sie Wasser im Gesicht etwas sein, das es selbst wegwischen kann. Lesen Sie die Geschichte vor dem nächsten Schwimmbadbesuch zusammen und fragen Sie, was Bruno gerade macht – und fangen Sie dort einfach am Rand an.",
+  },
+  {
+    path: "/alltagsgeschichten/krallen/",
+    title: "Kleine Krallen – wenn das Kind nicht Nägel schneiden will",
+    description:
+      "Kurze Vorlesegeschichte: Tapsi versteckt die Pfoten vor der Schere, der Hase ist zuerst dran, Tapsi zählt jede Kralle und tupft Sonnencreme selbst auf.",
+    text: "Nach dem Baden sind die Krallen des kleinen Fuchses Tapsi weich – und lang, sie bleiben überall hängen. Doch Tapsi versteckt beide Pfoten: „Keine Schere!“ Mama besteht nicht darauf, sie sagt nur, dass sie es ganz langsam machen. Zuerst ist der Kuschelhase dran, und Mama tut nur so, als würde sie seine Krallen schneiden. Dann streckt Tapsi eine Pfote hin, und bei jedem Schnipp zählt Tapsi laut mit: eins, zwei … Danach feilt Tapsi die Krallen ganz allein mit der kleinen Feile glatt. Heute eine Pfote, morgen die andere – und Tapsi streichelt den Hasen mit weichen Pfoten. Am nächsten Morgen scheint die Sonne, Tapsi tupft weiße Sonnencreme-Punkte auf Nase und Wangen, Mama verreibt sie, es kitzelt, und mit dem Sonnenhut geht es hinaus in den Garten. Nägel schneiden und Eincremen sind Kleinigkeiten und doch in vielen Familien jedes Wochenende ein kleiner Kampf. Es hilft, die Nägel nach dem Baden zu schneiden, wenn sie weich sind, ein Kuscheltier zuerst dranzunehmen, dem Kind eine Aufgabe zu geben wie Zählen oder Feilen und aufzuhören, wenn für heute ein oder zwei Nägel genug sind. Bei der Sonnencreme halten Kinder, die selbst tupfen dürfen, für den Rest oft gern still. Lesen Sie die Geschichte zusammen und fragen Sie, was Tapsi gerade macht – beim nächsten Mal kann Ihr Kind mitzählen.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:
@@ -690,6 +725,11 @@ const WAITING_PATHS: string[] = [
   "/alltagsgeschichten/hauen/",
   "/alltagsgeschichten/abwechseln/",
   "/alltagsgeschichten/anziehen/",
+  "/alltagsgeschichten/probieren/",
+  "/alltagsgeschichten/gewitter/",
+  "/alltagsgeschichten/fliegen/",
+  "/alltagsgeschichten/schwimmbad/",
+  "/alltagsgeschichten/krallen/",
 ];
 
 /** Every page that should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet. */
