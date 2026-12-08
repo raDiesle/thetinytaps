@@ -109,8 +109,8 @@ interface GameShellProps {
   /** Ways to play, as big cards: tapping one picks it and starts the game. Without them there is one start button. */
   modes?: GameMode[];
   /**
-   * The cards (`GameMode.art`, a face with name, picture and a line for grown-ups) fill the menu's whole room, every
-   * cell taken, instead of standing in a card's own shape (`FILL_CARDS`: Mutmach-Sätze, „Du wählst“).
+   * The cards (`GameMode.art`, a face with name, picture and a line for grown-ups) share the menu's room, every cell
+   * taken, each as big as it allows in the face's own shape (`FILL_CARDS`: „Du wählst“).
    */
   fill?: boolean;
   /**

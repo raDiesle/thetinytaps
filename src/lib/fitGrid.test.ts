@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { bestFit, FILL_CARDS, flowGroups, joins, PICTURE_CARDS, pictureWidth } from "./fitGrid";
+import { bestFit, FACE_ASPECT, FILL_CARDS, flowGroups, joins, PICTURE_CARDS, pictureWidth } from "./fitGrid";
 
 const named = (...sizes: number[]) => sizes.map((size) => ({ size, named: true }));
 
@@ -99,17 +99,24 @@ describe("bestFit", () => {
 });
 
 // User feedback, 8 December 2026, from „Du wählst“ and Mutmach-Sätze: their cards stood in a card format of their own,
-// at most 220 px high, three of them two over one with an empty cell – they should fill the page from top to bottom.
-describe("cards filling the room", () => {
-  test("take every cell and the whole height", () => {
-    // „Du wählst“ at 1280 × 720: three side by side, each as tall as the room.
-    expect(bestFit(3, 1220, 600, false, undefined, FILL_CARDS)).toEqual({ columns: 3, row: 600 });
-    // On a phone on its side too.
-    expect(bestFit(3, 800, 330, true, undefined, FILL_CARDS)).toEqual({ columns: 3, row: 330 });
+// at most 220 px high, three of them two over one with an empty cell. Then, stretched to the room's whole height, the
+// cards were huge and their 3 : 2 pictures cut to a zoomed-in strip: each card keeps its face's shape (`FACE_ASPECT`).
+describe("cards sharing the room", () => {
+  test("take every cell, each as big as its face's shape allows", () => {
+    // „Du wählst“ at 1280 × 720: three side by side, only as tall as a face that wide – never the room's 600 px.
+    const wide = bestFit(3, 1220, 600, false, undefined, FILL_CARDS);
+    expect(wide?.columns).toBe(3);
+    expect(wide?.row).toBeLessThan(400);
+    expect(wide?.row).toBe(Math.floor((1220 - 2 * 14) / 3 / FACE_ASPECT));
+    // On a phone on its side the height sets the size.
+    expect(bestFit(3, 800, 330, true, undefined, FILL_CARDS)).toEqual({ columns: 3, row: Math.floor(Math.min(330, (800 - 2 * 10) / 3 / FACE_ASPECT)) });
     // Upright, one under the other: never two over one.
     expect(bestFit(3, 360, 800, true, undefined, FILL_CARDS)?.columns).toBe(1);
-    // Mutmach-Sätze's two cards side by side.
-    expect(bestFit(2, 1220, 600, false, undefined, FILL_CARDS)).toEqual({ columns: 2, row: 600 });
+    // The card drawn in the page has the same shape the grid planned for.
+    const css = readFileSync(new URL("../styles/book.css", import.meta.url), "utf8");
+    expect(Number(css.match(/--face-aspect:\s*([\d.]+)/)?.[1])).toBe(FACE_ASPECT);
+    // Mutmach-Sätze’s two cards side by side, each in its face’s shape.
+    expect(bestFit(2, 1220, 600, false, undefined, FILL_CARDS)).toEqual({ columns: 2, row: Math.floor((1220 - 14) / 2 / FACE_ASPECT) });
   });
 });
 

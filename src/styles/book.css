@@ -1894,11 +1894,21 @@
   padding: 0;
 }
 
-/* Faces that fill the menu's room (`GameShell fill`, `FILL_CARDS`): no shape of their own, each takes its whole cell. */
+/*
+ * Faces sharing the menu's room (`GameShell fill`, `FILL_CARDS`): each as big as its cell allows in the face's own shape
+ * (`--face-aspect` = `FACE_ASPECT` in `fitGrid.ts`), never stretched to the cell, which cut the pictures to a zoomed-in
+ * strip (user feedback, 8 December 2026, „Du wählst“).
+ */
+:root .game-list.fit.fill-list {
+  --face-aspect: 1.1;
+}
+
 :root .game-list.fit.fill-list .game-card.mode-art-card {
-  align-self: stretch;
-  width: 100%;
-  height: 100%;
+  --face-w: min(100cqw, calc(100cqh * var(--face-aspect)));
+  align-self: center;
+  width: var(--face-w);
+  height: calc(var(--face-w) / var(--face-aspect));
+  padding: 0;
 }
 
 :root .mode-art-card > .mode-art {
