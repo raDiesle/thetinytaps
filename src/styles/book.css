@@ -1894,6 +1894,13 @@
   padding: 0;
 }
 
+/* Faces that fill the menu's room (`GameShell fill`, `FILL_CARDS`): no shape of their own, each takes its whole cell. */
+:root .game-list.fit.fill-list .game-card.mode-art-card {
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+}
+
 :root .mode-art-card > .mode-art {
   inset: 0;
   border: 0;
