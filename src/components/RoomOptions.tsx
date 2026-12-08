@@ -13,8 +13,8 @@ import { type EnglishFirst, OWN_NAMES, useAppLanguage, useT } from "@/lib/langua
 /*
  * The grown-ups' options on the home page, as things of the bookshelf (Bookshelf.tsx) instead of buttons, all under it,
  * so the shelf itself is all books (user request, 8 December 2026): a wooden drawer at its right (RoomDrawer) holding
- * play time, how a game is left, who plays (stickers of a fox girl and a bear boy) and the offline copy, with the
- * language and the music as two brass plates on its front; and at its left a little wooden block with an „i“ and a letter
+ * play time, how a game is left, who plays (stickers of a fox girl and a bear boy) and the offline copy behind the
+ * brass plate „For grown-ups“ on its front, with the language and the music as two plates alike beside it; and at its left a little wooden block with an „i“ and a letter
  * leaning against it, with what grown-ups read about the app and how to write to us (RoomNotes). Each opens its menu
  * (HomeOptions.tsx), or switches with one tap where that has none.
  */
@@ -43,10 +43,11 @@ const WHO_PLAYS: EnglishFirst = {
 
 /**
  * The grown-ups' drawer under the shelf at its right (user request, 8 December 2026: the column of an hourglass,
- * stickers, a globe and a loudspeaker beside the books took their room). Its middle, a brass card holder with „For
- * grown-ups“ over a pull, opens play time, how a game is left, who plays and the offline copy; the language and the
- * music are brass plates on its front at either side, the language's naming it in its own words (a tap opens the
- * choice), the music's a note (one tap switches it, struck through while off).
+ * stickers, a globe and a loudspeaker beside the books took their room). Three brass plates alike sit on its front: in
+ * its middle „For grown-ups“, opening play time, how a game is left, who plays and the offline copy – a plate like the
+ * others, never a card holder with a pull bar under it, which looked as if something golden lay hidden beneath (user
+ * feedback, 8 December 2026) –; at its sides the language, naming it in its own words (a tap opens the choice), and the
+ * music, a note (one tap switches it, struck through while off).
  */
 export function RoomDrawer() {
   const t = useT();
@@ -73,17 +74,7 @@ export function RoomDrawer() {
       >
         <AppLanguageOptions />
       </MenuButton>
-      <MenuButton
-        icon="⚙️"
-        label={label}
-        className="room-drawer-pull"
-        art={
-          <>
-            <span className="room-drawer-card">{label}</span>
-            <span className="room-drawer-knob" aria-hidden />
-          </>
-        }
-      >
+      <MenuButton icon="⚙️" label={label} className="room-plate room-plate-grown-ups" art={<span>{label}</span>}>
         <PlaytimeOptions />
         <LeaveOptions />
         <section className="settings">

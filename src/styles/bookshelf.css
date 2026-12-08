@@ -491,8 +491,8 @@
 
 /*
  * The grown-ups' drawer (RoomDrawer): a wooden front hanging from the shelf's underside, darker in the shadow under it,
- * with a brass card holder and a pull in its middle and a brass plate at either side – the language's name and the
- * music's note. As wide as its plates and card need, never across the screen's middle.
+ * with three brass plates alike on it – the language's name, „For grown-ups“ in the middle, the music's note. As wide as
+ * its plates need, never across the screen's middle.
  */
 .room-drawer {
   display: flex;
@@ -513,46 +513,8 @@
   font-size: clamp(10px, calc(var(--under) * 0.22), 15px);
 }
 
-/* The pull: a brass card holder with the drawer's name, and the pull's bar across its foot. The whole middle is the tap. */
-.room-drawer-pull {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  align-self: stretch;
-  padding: 0 0.3em;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.room-drawer-card {
-  padding: 0.12em 0.55em 0.16em;
-  border: 2px solid #b8913f;
-  border-radius: 2px;
-  background: linear-gradient(#ffffff80, #0000 40%), var(--paper-grain, none), #fbf3df;
-  box-shadow:
-    inset 0 0 0 1px #6b4a1466,
-    0 1px 1px #0000004d;
-  color: #3a2616;
-  font-weight: 800;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.room-drawer-knob {
-  width: 3em;
-  height: 0.42em;
-  margin-top: -0.12em;
-  border-radius: 0.21em;
-  background: linear-gradient(#fbe7a6, #c99a3e 55%, #7a5418);
-  box-shadow: 0 1px 2px #0000006b;
-}
-
-/* The two brass plates: screwed onto the front, the language's with its name, the music's with its note. */
+/* The three brass plates screwed onto the front, all alike: the language's with its name, „For grown-ups“ in the
+   middle, the music's with its note. */
 .room-plate {
   display: flex;
   align-items: center;
@@ -600,15 +562,13 @@
   filter: grayscale(0.7) brightness(0.85);
 }
 
-.room-plate:focus-visible,
-.room-drawer-pull:focus-visible {
+.room-plate:focus-visible {
   outline: 3px solid var(--ocean);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-.room-plate:active,
-.room-drawer-pull:active {
+.room-plate:active {
   translate: 0 1px;
 }
 
