@@ -1,6 +1,6 @@
 import { CATEGORIES, isUnfinished } from "@/content/games";
 import { LEVEL_IDS, LEVELS_WITH_PAGES } from "@/content/levelPages";
-import { SEO_PAGES } from "@/content/seo";
+import { PUBLISHED_PATHS } from "@/content/seo";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { pick, type Texts } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
@@ -8,9 +8,9 @@ import { seoWords } from "@/lib/seoText";
 /*
  * The search on the home page (SiteSearch.tsx): it finds a game, a book, a story or a level by what we already wrote
  * about each – the names of the games and their levels, and the title, description and text every page has for search
- * engines (src/content/seo.ts), in the app language. Nothing new to keep up: a new page, game or level is found as soon
+ * engines (src/content/seo.<lang>.ts), in the app language. Nothing new to keep up: a new page, game or level is found as soon
  * as it has its search texts or its name. Pages still being built or waiting for their pictures are left out, as from
- * the sitemap (`SEO_PAGES`).
+ * the sitemap (`PUBLISHED_PATHS`).
  */
 
 /** A level's name in a language, from its game's own data (`useLevelNames` in trophyNames.ts); undefined where unknown. */
@@ -104,14 +104,14 @@ function whereOf(path: string, language: TargetLanguageId) {
  * name is the menu's or its level's where one is known, else its title for search engines.
  */
 export function pageEntries(language: TargetLanguageId, levelName: LevelNamer): SearchEntry[] {
-  return SEO_PAGES.filter((page) => page.path !== "/").flatMap((page) => {
-    const words = seoWords(page.path, language);
+  return PUBLISHED_PATHS.filter((path) => path !== "/").flatMap((path) => {
+    const words = seoWords(path, language);
     if (!words) return [];
-    const name = nameOf(page.path, language, levelName) ?? words.title;
-    const where = whereOf(page.path, language);
+    const name = nameOf(path, language, levelName) ?? words.title;
+    const where = whereOf(path, language);
     return [
       {
-        path: page.path,
+        path: path,
         name,
         where,
         about: words.description,

@@ -3,7 +3,7 @@ import { everyLevelName } from "@/components/trophyNames";
 import { pagePicture } from "@/components/trophyPictures";
 import { isUnfinished } from "@/content/games";
 import { LEVEL_IDS } from "@/content/levelPages";
-import { NO_INDEX_PATHS, SEO_PAGES } from "@/content/seo";
+import { NO_INDEX_PATHS, PUBLISHED_PATHS } from "@/content/seo";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { loadEveryText } from "@/content/texts";
 import { APP_LANGUAGES } from "@/lib/language";
@@ -37,13 +37,13 @@ describe("site search", () => {
     for (const language of APP_LANGUAGES) {
       const entries = entriesIn(language);
       // Every page for search engines but the home page.
-      expect(pageEntries(language, namer(language)).length, language).toBe(SEO_PAGES.length - 1);
+      expect(pageEntries(language, namer(language)).length, language).toBe(PUBLISHED_PATHS.length - 1);
       for (const entry of entries) {
         expect(entry.name.trim(), `${language} ${entry.path}`).not.toBe("");
         expect(NO_INDEX_PATHS, entry.path).not.toContain(entry.path);
         expect(isUnfinished(entry.path), entry.path).toBe(false);
         const [, game, level] = /^(\/[^/]+\/)([^/]+)\/$/.exec(entry.path) ?? [];
-        const isPage = SEO_PAGES.some((page) => page.path === entry.path);
+        const isPage = PUBLISHED_PATHS.includes(entry.path);
         expect(isPage || Boolean(game && LEVEL_IDS[game]?.includes(level)), entry.path).toBe(true);
       }
       expect(new Set(paths(entries)).size, language).toBe(entries.length);
