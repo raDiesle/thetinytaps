@@ -703,7 +703,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   {
     href: "/zum-ausdrucken/",
     languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-    note: "Zum Ausdrucken (P-02 bis P-17, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – alle Sätze, Karten, Poster und Hinweise für Eltern (words.ts, printables.<Sprache>.ts, geladen mit der Seite als Teil „printables“), Name und Zeile im Buch (names.ts), das Drucken hinter ⚙️. Keine Stimme: die Blätter sind zum Ausdrucken und Vorlesen. Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+    note: "Sprüche & Karten, zuerst „Zum Ausdrucken“ (P-02 bis P-17, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – alle Sätze, Karten, Poster und Hinweise für Eltern (words.ts, printables.<Sprache>.ts, geladen mit der Seite als Teil „printables“), Name und Zeile im Buch (names.ts), die Druckknöpfe über jedem Blatt (8. Dezember 2026). Keine Stimme: die Blätter sind zum Ausdrucken und Vorlesen. Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
   },
   {
     href: "/tiere/",

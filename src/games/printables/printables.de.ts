@@ -1,8 +1,8 @@
 import type { PrintablesWords } from "./words";
 
-// Zum Ausdrucken in German: to the child du, to the grown-ups Sie.
+// Sprüche & Karten in German: to the child du, to the grown-ups Sie.
 
-/** The texts of „Zum Ausdrucken“ in German. */
+/** The texts of „Sprüche & Karten“ in German. */
 export const DE: PrintablesWords = {
   sheetCards: "Mutmach-Karten",
   sheetSelf: "Meine eigenen Worte",
@@ -12,11 +12,9 @@ export const DE: PrintablesWords = {
   sheetCalm: "Ruhe-Karten",
   sheetComfort: "Wie kann ich trösten?",
   sheetMakeUp: "Sich wieder vertragen",
-  sheetWait: "Ich bin als Nächstes dran!",
   sheetKita: "Mein Kita-Tag",
-  kindWords: "Liebe Worte",
-  kindFeelings: "Gefühle",
-  kindTogether: "Mit anderen",
+  sheetCalmComfort: "Ruhe & Trost",
+  sheetTogether: "Vertragen & Abwechseln",
 
   loveAngry: "Ich hab dich lieb, auch wenn du wütend bist.",
   with: "Ich bin so gern mit dir zusammen.",

@@ -1,141 +1,110 @@
-import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useInnerBack } from "@/components/GameShell";
-import { PlayOptions } from "@/components/PlayOptions";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { PrintRoot } from "@/components/PrintRoot";
-import { Choice, SettingsGroup } from "@/components/SettingControls";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
+import { PROD } from "@/lib/buildInfo";
 import { useT } from "@/lib/language";
-import { turnPageWith } from "@/lib/look";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
-import { screenTap } from "@/lib/tapGuard";
-import { Picture, SheetPages } from "./pages";
-import type { PrintablesSettings, View } from "./settings";
-import type { Sheet } from "./sheets";
+import { useTimers } from "@/lib/timers";
+import { LazyPictures, pageCount, SheetPages, sheetComplete } from "./pages";
+import { SHEETS } from "./sheets";
 import { useWords } from "./words";
 
+/** The sheets shown: in the built site only those whose pictures are all made, in the dev server every one. */
+const SHOWN = PROD ? SHEETS.filter(sheetComplete) : SHEETS;
+
+/** What is being printed: one sheet's id, or all of them. */
+type Printing = string | "all";
+
+/** The longest the print dialog waits for the printed pages' pictures before it opens anyway. */
+const PICTURES_WAIT_MS = 4000;
+
 /**
- * One sheet of „Zum Ausdrucken“ on the screen. As pictures (for the child): its tiles, each a picture with its words; a
- * tap turns the page to it shown big with the small line for grown-ups under it, a tap on the big picture on to the
- * next, the corner back to all of them. As pages (for grown-ups, behind ⚙️): the A4 pages as they are printed, to
- * scroll through. The parents' page (P-05) is only words, so it always shows as its page. What is printed is
- * `SheetPages` in `PrintRoot`.
+ * „Sprüche & Karten“ on the screen: every sheet one under the other on one long page, each with its title and its print
+ * button, its A4 pages shown just as they are printed (user request, 8 December 2026: no menu of cards to pick a sheet
+ * from, no tiles to tap, printing never behind ⚙️). A print button puts that sheet's pages – or all of them – into
+ * `PrintRoot` and opens the print dialog once their pictures are there; the browser's own print prints everything. The
+ * sheet in view stands in the address (`?seite=<id>`), and a link naming one starts there.
  */
-export function PrintablesPlay({ sheet, settings, update }: { sheet: Sheet; settings: PrintablesSettings; update: (s: Partial<PrintablesSettings>) => void }) {
+export function PrintablesPlay() {
   const t = useT();
   const w = useWords();
-  const items = sheet.items;
-  const asPages = settings.view === "pages" || items.length === 0;
-  // A link naming an item (`?seite=cry`) opens it big.
-  const [shown, setShown] = useState<number | undefined>(() => {
-    const index = items.findIndex((item) => item.id === stepInAddress());
-    return index < 0 ? undefined : index;
-  });
-  const { effects, glow } = useTapFeedback();
-  const current = asPages || shown === undefined ? undefined : items[shown];
+  const { later } = useTimers();
+  const scroller = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState<string | undefined>(() => SHOWN.find((sheet) => sheet.id === stepInAddress())?.id);
+  const [printing, setPrinting] = useState<Printing>();
+  const { effects, ripple } = useTapFeedback();
 
-  useStepAddress(current?.id);
-  useInnerBack(current ? () => setShown(undefined) : undefined);
+  useStepAddress(inView);
 
-  /** Turns the page to item `index` (wrapping round), forward or back. */
-  const show = (index: number, direction: "forward" | "back" = "forward") => {
-    const next = (index + items.length) % items.length;
-    turnPageWith(direction, () => setShown(next));
-  };
-  const showRef = useRef(show);
-  showRef.current = show;
-  const shownRef = useRef(shown);
-  shownRef.current = shown;
-  const pagesRef = useRef(asPages);
-  pagesRef.current = asPages;
-
-  // Keys, as on the poster „Mutmach-Sätze“: ← and ↑ go back, every other key on to the next item.
+  // A link naming a sheet starts at it.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (pagesRef.current || e.key === "Escape" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (!screenTap()) return;
-      const at = shownRef.current;
-      if (e.key === "ArrowLeft" || e.key === "ArrowUp") showRef.current(at === undefined ? -1 : at - 1, "back");
-      else showRef.current(at === undefined ? 0 : at + 1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const id = stepInAddress();
+    if (id) scroller.current?.querySelector(`[data-sheet="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "start" });
   }, []);
 
-  const tapped = (e: PointerEvent, index: number) => {
-    if (!screenTap()) return;
-    glow(e.clientX, e.clientY);
-    show(index);
+  // The sheet in view: the last whose head has passed the upper third of the screen.
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const line = root.getBoundingClientRect().top + root.clientHeight / 3;
+      let id: string | undefined;
+      for (const section of root.querySelectorAll<HTMLElement>("[data-sheet]")) if (section.getBoundingClientRect().top <= line) id = section.dataset.sheet;
+      setInView(id ?? SHOWN[0]?.id);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // The browser's own print (Ctrl+P) prints every sheet; after any print the printed pages go again, with their pictures.
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting((now) => now ?? "all"));
+    const after = () => setPrinting(undefined);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
+
+  /** Prints one sheet, or all: its pages go into `PrintRoot`, and the dialog opens once their pictures are decoded. */
+  const print = (what: Printing) => {
+    flushSync(() => setPrinting(what));
+    const pictures = [...document.querySelectorAll<HTMLImageElement>(".prn-print-root img")];
+    let opened = false;
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      window.print();
+    };
+    Promise.allSettled(pictures.map((picture) => picture.decode())).then(open);
+    later(open, PICTURES_WAIT_MS);
   };
 
-  const printed = useMemo(() => <SheetPages sheet={sheet} />, [sheet]);
+  const printed = printing === "all" ? SHOWN : SHOWN.filter((sheet) => sheet.id === printing);
+  const printLabel = t({ en: "Print", de: "Drucken", zh: "打印", hi: "छापें", es: "Imprimir", ar: "اطبعوا", ru: "Распечатать" });
 
   return (
     <div className="prn-play">
-      {asPages ? (
-        <div className="prn-screen-pages" data-tap-keep>
-          <SheetPages sheet={sheet} />
-        </div>
-      ) : current ? (
-        <div className="prn-big">
-          <button type="button" className="prn-big-picture" data-tap aria-label={w(current.text)} onPointerDown={(e) => tapped(e, (shown ?? 0) + 1)}>
-            <Picture pic={current.pic} className="prn-big-pic" />
-          </button>
-          <p className="prn-words prn-big-words">{w(current.text)}</p>
-          {current.note && <p className="prn-big-note">{w(current.note)}</p>}
-        </div>
-      ) : (
-        <div className="prn-tiles" data-tap-keep>
-          {items.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              className="prn-tile"
-              data-tap
-              style={{ background: item.wash }}
-              aria-label={w(item.text)}
-              onPointerDown={(e) => tapped(e, index)}
-            >
-              <Picture pic={item.pic} className="prn-tile-pic" />
-              <p className="prn-words prn-tile-words">{w(item.text)}</p>
-            </button>
-          ))}
-        </div>
-      )}
-      <FeedbackLayer effects={effects} />
-      <PlayOptions
-        intro={t({
-          en: "Print these pages here",
-          de: "Hier drucken Sie diese Seiten",
-          zh: "在这里打印这些页面",
-          hi: "ये पन्ने यहाँ छापें",
-          es: "Aquí puede imprimir estas páginas",
-          ar: "اطبعوا هذه الصفحات من هنا",
-          ru: "Здесь можно распечатать эти страницы",
-        })}
+      <div
+        ref={scroller}
+        className="prn-scroll"
+        data-tap-keep
+        onPointerDown={(e: PointerEvent) => {
+          if (!(e.target as Element).closest("button")) ripple(e.clientX, e.clientY);
+        }}
       >
-        <SettingsGroup title={t({ en: "Print", de: "Drucken", zh: "打印", hi: "छापें", es: "Imprimir", ar: "الطباعة", ru: "Печать" })}>
-          {items.length > 0 && (
-            <Choice<View>
-              label={t({
-                en: "On the screen",
-                de: "Auf dem Bildschirm",
-                zh: "屏幕上显示",
-                hi: "स्क्रीन पर",
-                es: "En la pantalla",
-                ar: "على الشاشة",
-                ru: "На экране",
-              })}
-              value={settings.view}
-              options={[
-                { value: "pictures", label: t({ en: "Pictures", de: "Bilder", zh: "图片", hi: "तस्वीरें", es: "Imágenes", ar: "الصور", ru: "Картинки" }) },
-                { value: "pages", label: t({ en: "Pages", de: "Seiten", zh: "页面", hi: "पन्ने", es: "Páginas", ar: "الصفحات", ru: "Страницы" }) },
-              ]}
-              onChange={(view) => update({ view })}
-            />
-          )}
-          <button type="button" className="prn-print-button" onClick={() => window.print()}>
-            {t({ en: "Print", de: "Drucken", zh: "打印", hi: "छापें", es: "Imprimir", ar: "اطبع", ru: "Печать" })}
-          </button>
+        <div className="prn-head">
           <p className="prn-print-note">
             {t({
               en: "A4, upright, in colour. If the printer asks: actual size (100 %), margins “None”.",
@@ -147,9 +116,35 @@ export function PrintablesPlay({ sheet, settings, update }: { sheet: Sheet; sett
               ru: "A4, вертикально, в цвете. Если принтер спросит: реальный размер (100 %), поля «Нет».",
             })}
           </p>
-        </SettingsGroup>
-      </PlayOptions>
-      <PrintRoot className="prn-print-root">{printed}</PrintRoot>
+          <button type="button" className="prn-print-button" onClick={() => print("all")}>
+            <span aria-hidden="true">🖨️</span>{" "}
+            {t({ en: "Print all", de: "Alles drucken", zh: "全部打印", hi: "सब छापें", es: "Imprimir todo", ar: "اطبعوا الكل", ru: "Распечатать всё" })}
+            <span className="prn-print-count">{SHOWN.reduce((sum, sheet) => sum + pageCount(sheet), 0)} × A4</span>
+          </button>
+        </div>
+        <LazyPictures value>
+          {SHOWN.map((sheet) => (
+            <section key={sheet.id} className="prn-sheet" data-sheet={sheet.id}>
+              <div className="prn-sheet-head">
+                <h2 className="prn-sheet-title">{w(sheet.title)}</h2>
+                <button type="button" className="prn-print-button" onClick={() => print(sheet.id)}>
+                  <span aria-hidden="true">🖨️</span> {printLabel}
+                  <span className="prn-print-count">{pageCount(sheet)} × A4</span>
+                </button>
+              </div>
+              <div className="prn-sheet-pages">
+                <SheetPages sheet={sheet} />
+              </div>
+            </section>
+          ))}
+        </LazyPictures>
+      </div>
+      <FeedbackLayer effects={effects} />
+      <PrintRoot className="prn-print-root">
+        {printed.map((sheet) => (
+          <SheetPages key={sheet.id} sheet={sheet} />
+        ))}
+      </PrintRoot>
       {/* @page can only be set by a stylesheet; this one comes and goes with the game. */}
       <style>{"@page { size: A4 portrait; margin: 0; }"}</style>
     </div>

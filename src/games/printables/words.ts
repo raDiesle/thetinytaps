@@ -1,7 +1,7 @@
 import { byLanguage } from "@/content/texts";
 import { type EnglishFirst, useAppLanguage } from "@/lib/language";
 
-// Every text of „Zum Ausdrucken“ (ideas P-02 to P-17), written English first. The other six app languages live in
+// Every text of „Sprüche & Karten“ (ideas P-02 to P-17), written English first. The other six app languages live in
 // `printables.<lang>.ts` beside this file, loaded with the game's page as the part „printables“ (`texts-<lang>-printables.ts`),
 // never with the code: about two hundred lines in seven languages would be every visitor's download. Their type is
 // `PrintablesWords`, so a key missing in a language fails the typecheck.
@@ -14,7 +14,7 @@ import { type EnglishFirst, useAppLanguage } from "@/lib/language";
 
 /** The texts in English, by key. */
 export const EN = {
-  // The sheets' names on their cards, and the sorts over them.
+  // The sheets' names over their pages, and the merged sheets' names.
   sheetCards: "Encouragement Cards",
   sheetSelf: "My Own Words",
   sheetWhy: "Why These Words",
@@ -23,11 +23,9 @@ export const EN = {
   sheetCalm: "Calm-Down Cards",
   sheetComfort: "How Can I Comfort?",
   sheetMakeUp: "Making Up Again",
-  sheetWait: "I'm Next!",
   sheetKita: "My Day Until Pick-Up",
-  kindWords: "Kind words",
-  kindFeelings: "Feelings",
-  kindTogether: "With others",
+  sheetCalmComfort: "Calm & Comfort",
+  sheetTogether: "Making Up & Taking Turns",
 
   // P-02: the cards' sentences that are not on the poster, and for every card when it fits.
   loveAngry: "I love you, even when you're angry.",

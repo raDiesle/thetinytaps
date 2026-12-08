@@ -1,18 +1,19 @@
 import { Arm, BODY, Foot, MascotHead } from "@/components/Mascot";
 import type { Drawing } from "./sheets";
 
-// The drawings of „Zum Ausdrucken“: the faces of the fox and bear child to colour in (P-17, the shared `MascotHead`, its
+// The drawings of „Sprüche & Karten“: the six faces of the fox and bear child to colour in (P-17, the shared `MascotHead`, its
 // colours turned to white paper by `.prn-colour` so only the lines are printed), the bear child whole for „Where do you
 // feel it?“, the hourglass of the wait card (P-15) and the heart for the bag (P-16). Still drawings, nothing moves.
 
 /** A face to colour in: the child's head with the feeling's eyes, mouth and brows. */
-function Face({ drawing }: { drawing: "happy" | "sad" | "angry" | "afraid" | "tired" }) {
+function Face({ drawing }: { drawing: "happy" | "sad" | "angry" | "afraid" | "tired" | "excited" }) {
   const face = {
     happy: { kind: "fox", eyes: "happy", mouth: "grin", brows: "up" },
     sad: { kind: "bear", eyes: "open", mouth: "frown", brows: "sad" },
     angry: { kind: "fox", eyes: "open", mouth: "frown", brows: "angry" },
     afraid: { kind: "bear", eyes: "wide", mouth: "o", brows: "up" },
     tired: { kind: "fox", eyes: "half", mouth: "o", brows: "sad" },
+    excited: { kind: "bear", eyes: "wide", mouth: "open", brows: "up" },
   } as const;
   const { kind, eyes, mouth, brows } = face[drawing];
   return (

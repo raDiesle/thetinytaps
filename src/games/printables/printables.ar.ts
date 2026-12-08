@@ -1,8 +1,8 @@
 import type { PrintablesWords } from "./words";
 
-// Zum Ausdrucken in Arabic: to the child nouns and „we“ instead of a second-person verb, to the grown-ups the plural.
+// Sprüche & Karten in Arabic: to the child nouns and „we“ instead of a second-person verb, to the grown-ups the plural.
 
-/** The texts of „Zum Ausdrucken“ in Arabic. */
+/** The texts of „Sprüche & Karten“ in Arabic. */
 export const AR: PrintablesWords = {
   sheetCards: "بطاقات تشجيع",
   sheetSelf: "كلماتي أنا",
@@ -12,11 +12,9 @@ export const AR: PrintablesWords = {
   sheetCalm: "بطاقات الهدوء",
   sheetComfort: "كيف أواسي غيري؟",
   sheetMakeUp: "نتصالح من جديد",
-  sheetWait: "الدور القادم لي!",
   sheetKita: "يومي حتى وقت العودة إلى البيت",
-  kindWords: "كلمات طيبة",
-  kindFeelings: "المشاعر",
-  kindTogether: "مع الآخرين",
+  sheetCalmComfort: "الهدوء والمواساة",
+  sheetTogether: "التصالح وتبادل الأدوار",
 
   loveAngry: "أحبّك، حتى في وقت الغضب.",
   with: "أحبّ أن أكون معك.",

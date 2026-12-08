@@ -1,8 +1,8 @@
 import type { PrintablesWords } from "./words";
 
-// Zum Ausdrucken in Latin American Spanish: to the child tú, to the grown-ups usted („su peque“); no adjective about the child.
+// Sprüche & Karten in Latin American Spanish: to the child tú, to the grown-ups usted („su peque“); no adjective about the child.
 
-/** The texts of „Zum Ausdrucken“ in Spanish. */
+/** The texts of „Sprüche & Karten“ in Spanish. */
 export const ES: PrintablesWords = {
   sheetCards: "Tarjetas de ánimo",
   sheetSelf: "Mis propias palabras",
@@ -12,11 +12,9 @@ export const ES: PrintablesWords = {
   sheetCalm: "Tarjetas para calmarse",
   sheetComfort: "¿Cómo puedo consolar?",
   sheetMakeUp: "Hacer las paces",
-  sheetWait: "¡Después me toca a mí!",
   sheetKita: "Mi día hasta que me recogen",
-  kindWords: "Palabras amables",
-  kindFeelings: "Emociones",
-  kindTogether: "Con los demás",
+  sheetCalmComfort: "Calma y consuelo",
+  sheetTogether: "Hacer las paces y turnarse",
 
   loveAngry: "Te quiero, incluso cuando te enojas.",
   with: "Me encanta estar contigo.",

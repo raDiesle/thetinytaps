@@ -1,8 +1,8 @@
 import type { PrintablesWords } from "./words";
 
-// Zum Ausdrucken in Hindi: to the child तुम, to the grown-ups आप; requests, the subjunctive or a dative instead of a gendered verb.
+// Sprüche & Karten in Hindi: to the child तुम, to the grown-ups आप; requests, the subjunctive or a dative instead of a gendered verb.
 
-/** The texts of „Zum Ausdrucken“ in Hindi. */
+/** The texts of „Sprüche & Karten“ in Hindi. */
 export const HI: PrintablesWords = {
   sheetCards: "हिम्मत बढ़ाने वाले कार्ड",
   sheetSelf: "मेरे अपने शब्द",
@@ -12,11 +12,9 @@ export const HI: PrintablesWords = {
   sheetCalm: "शांत होने के कार्ड",
   sheetComfort: "मैं कैसे दिलासा दूँ?",
   sheetMakeUp: "फिर से दोस्ती",
-  sheetWait: "अगली बारी मेरी!",
   sheetKita: "लेने आने तक मेरा दिन",
-  kindWords: "प्यार भरे शब्द",
-  kindFeelings: "भावनाएँ",
-  kindTogether: "दूसरों के साथ",
+  sheetCalmComfort: "शांत होना और तसल्ली देना",
+  sheetTogether: "मेल-मिलाप और बारी-बारी",
 
   loveAngry: "मुझे तुमसे प्यार है, तब भी जब तुम्हें गुस्सा आता है।",
   with: "मुझे तुम्हारे साथ रहना बहुत अच्छा लगता है।",

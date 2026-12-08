@@ -1,38 +1,37 @@
-# Zum Ausdrucken („Things to Print“)
+# Sprüche & Karten („Sayings & Cards“, first „Zum Ausdrucken“)
 
-Route `/zum-ausdrucken/:level?`, a line in the book „Gefühle“ (after „Mutmach-Sätze“), ideas P-02, P-04, P-05,
-P-11 to P-17 and P-20 (area P, `src/content/ideas/p-encouraging-words.ts`), built 7 December 2026 from the study
-`mutmach-saetze` and the area's ideas. The user chose one page with a card per sheet (not a page per sheet) and the
-sheets before the songs (P-07 to P-10, P-18, P-19 stay open; songs only when the user orders them from Suno).
+Route `/zum-ausdrucken/` (the address kept its first name), a line in the book „Gefühle“ (after „Mutmach-Sätze“),
+ideas P-02, P-04, P-05, P-11 to P-17 and P-20 (area P, `src/content/ideas/p-encouraging-words.ts`), built 7 December
+2026 from the study `mutmach-saetze` and the area's ideas, made one long page on 8 December 2026 (user request). The
+songs (P-07 to P-10, P-18, P-19) stay open; songs only when the user orders them from Suno.
 
 **`unfinished: "labelled"`** in `games.ts`: it stands in the book with „in Bearbeitung“ and opens only where
-`canTestUnfinished` holds, while its 37 new pictures wait in the picture queue (`ausdrucken-<id>`, four to a Lite
-sheet, `pictures.ts`) and the user checks names and sentences in the trade mark registers (P-06). In the built site a
-sheet whose pictures are not all made is left out (`sheetComplete`); the dev server shows every sheet with
-placeholders naming the file.
+`canTestUnfinished` holds, while its last new pictures wait in the picture queue (`ausdrucken-<id>`, `pictures.ts`:
+`turn-mine`, `calm-count`, `calm-jar`) and the user checks names and sentences in the trade mark registers (P-06). In
+the built site a sheet whose pictures are not all made is left out (`sheetComplete`); the dev server shows every sheet
+with placeholders naming the file.
 
 ## How it plays
 
-A start screen of cards, one per sheet (`sheets.ts`, `SHEETS`), grouped by sort (`KINDS`: words, feelings, together):
+It plays at once (`startMode="play"`, no start screen, ✕ back to the book): one page to scroll down, every sheet one
+under the other with its name, a „Drucken“ button and how many A4 pages it prints, and on top „Alles drucken“ with a
+note on the printer's settings. Below each sheet's head stand its pages exactly as they print (A4, `SheetPages`), two
+or more side by side where the screen is wide. A tap on a print button prints that sheet (or all) through `PrintRoot`.
+The sheet seen stands in the address (`?seite=<sheet id>`), and a link with it scrolls there.
 
-| Sheet (`id`)      | Idea | Pages printed                                                                                          |
-| ----------------- | ---- | ------------------------------------------------------------------------------------------------------ |
-| `mutmach-karten`  | P-02 | 36 cards, eight to a page, coloured by theme, each with its „when it fits“ line; the jar's label       |
-| `ich-saetze`      | P-04 | 8 concrete I-sentences for children from about four, as cards                                          |
-| `warum`           | P-05 | one page for parents: why these sentences, what we read                                                |
-| `gefuehle-poster` | P-11 | the eight feelings with how one notices them; the feelings wheel with its pointer                      |
-| `ausmalen`        | P-17 | five faces to colour (fox and bear child, `MascotHead`), the bear child whole: „Where do you feel it?“ |
-| `ruhe-karten`     | P-12 | 10 ways to calm down as cards (P-20: counting, the glitter jar); the cosy corner's sign                |
-| `troesten`        | P-14 | 6 ways to comfort a friend as cards                                                                    |
-| `wieder-gut`      | P-13 | the four steps of making up, numbered to hang up, and as cards                                         |
-| `warten`          | P-15 | the „I'm next!“ card (hourglass) and „first you, then me“ in three steps                               |
-| `kita-tag`        | P-16 | the Kita day as a numbered strip, ending with pick-up; our goodbye ritual and two hearts for the bag   |
+| Sheet (`id`)      | Ideas            | A4  | What it prints                                                                                                        |
+| ----------------- | ---------------- | --- | --------------------------------------------------------------------------------------------------------------------- |
+| `mutmach-karten`  | P-02             | 5   | 36 cards, eight to a page, coloured by theme, each with its „when it fits“ line; the jar's label shares the last page |
+| `ich-saetze`      | P-04             | 1   | 8 concrete I-sentences for children from about four, as cards                                                         |
+| `warum`           | P-05             | 1   | one page for parents: why these sentences, what we read                                                               |
+| `gefuehle-poster` | P-11             | 2   | the eight feelings with how one notices them; the feelings wheel with its pointer                                     |
+| `ausmalen`        | P-17             | 2   | six faces to colour (fox and bear child, `MascotHead`), the bear child whole: „Where do you feel it?“                 |
+| `ruhe-und-trost`  | P-12, P-14, P-20 | 3   | 10 ways to calm down as cards, 6 ways to comfort a friend as cards, the cosy corner's sign                            |
+| `miteinander`     | P-13, P-15       | 3   | the four steps of making up and „first you, then me“ to hang up, and all of it with „I'm next!“ as cards              |
+| `kita-tag`        | P-16             | 2   | the Kita day as a numbered strip, ending with pick-up; our goodbye ritual and two hearts for the bag                  |
 
-A card opens its sheet as tiles, each a picture with its words (the story-sentence style: serif, first letter big and
-red). A tap turns the page to it big, with its line for grown-ups under it as a caption; a tap on the big picture turns
-on to the next, the corner back to all (`useInnerBack`); keys: ← ↑ back, any other key on. The item stands in the
-address (`?seite=<id>`). Behind ⚙️ (held, `PlayOptions intro`): „On the screen: Pictures | Pages“ (`settings.view`,
-the pages as printed, to scroll through) and Print. The parents' page has no tiles and always shows as its page.
+A sheet is a list of `parts` (`sheets.ts`: cards, poster, wheel, steps, faces, body, read, corner, kita), each printing
+one or more pages (`PartPages` in `pages.tsx`).
 
 ## Pictures
 
@@ -41,20 +40,31 @@ comfort (`gefuehl-*`, `brauche-*`, `trost-*`), Kita-Start's day (`kita-*`); only
 (`OWN_PICTURES`, prompts in `pictures.ts`: a grown-up with one child, or the fox child with the little bear for
 making up, comforting and taking turns). The faces to colour, the bear child, the hourglass, the heart and the wheel's
 pointer are SVG (`art.tsx`); colouring pages turn every colour of the shared head white by CSS (`.prn-colour`), so
-only its lines print.
+only its lines print. Pictures below the first screen load lazily (`LazyPictures`), and before printing every picture
+of the print root is decoded.
 
 ## Files
 
 - `words.ts`: every text in English (`EN`) and `useWords()`; the six other languages in `printables.<lang>.ts`, loaded
   with the page as the part „printables“ (`texts-<lang>-printables.ts`, `withTexts` in App.tsx) – never import them
-  from game code.
-- `sheets.ts`: the sheets and their items (`Pic` says where each picture comes from). `pictures.ts`: the queue.
-- `pages.tsx`: the A4 pages (`SheetPages`), sized in `cqw` of the page so they look alike printed and small on the
-  screen. `art.tsx`: the drawings. `PrintablesGame.tsx` (cards), `PrintablesPlay.tsx` (tiles, big, ⚙️, `PrintRoot`),
-  `printables.css` (prefix `prn-`), `names.ts`, `settings.ts` (`tinytaps.printables.v1`).
+  from game code. The page's own few texts (print buttons, the printer note) are inline `t({ en: … })`.
+- `sheets.ts`: the sheets, their parts and items (`Pic` says where each picture comes from). `pictures.ts`: the queue.
+- `pages.tsx`: the A4 pages, sized in `cqw` of the page so they look alike printed and on the screen. `art.tsx`: the
+  drawings. `PrintablesGame.tsx` (the shell), `PrintablesPlay.tsx` (the long page, print, `PrintRoot`),
+  `printables.css` (prefix `prn-`), `names.ts`.
 
 ## Rules
 
+- **The screen shows the print** (user request, 8 December 2026): the pages on screen are the printed pages, no tiles,
+  no big single pictures, no other view – and printing is a button over each sheet and over all, never behind ⚙️. No
+  start screen of cards and no level per sheet: all sheets on one page to scroll through.
+- **Every printed page is full** (same request): a sheet prints at least one whole A4 page, and no page of it stands
+  half empty. Where a sort has too little for a page, join it with a related one into one sheet (calm and comfort,
+  making up and taking turns) or give it more (a sixth face), rather than printing a half-empty page; a short last page
+  of cards takes what belongs to it (the jar's label). `printables.test.ts` checks the cards (even, at least six or
+  sharing with the label, at most `MAX_CARDS_PER_PAGE`) and the faces (2 × 3).
+- A page's padding sits on `.prn-page-sheet` inside `.prn-page`, never on `.prn-page` itself: `cqw` on a container's
+  own padding measures the next container up – the window – and the pages got huge margins and narrow cards.
 - Every sentence follows the study: said by the grown-up, short and plain, never praise of a fixed trait, never a
   comparison, never love on a condition, and nothing that changes for boy or girl – nor for the one who says it (the
   header of `words.ts` says how in each language). „Mein Körper gehört mir“ and „Du bist gut, so wie du bist“ stand
@@ -62,5 +72,4 @@ only its lines print.
 - A new text gets its six translations in the same commit (`printables.test.ts` checks every key in every language and
   no Latin letters in Russian, Chinese, Hindi and Arabic).
 - Printing goes through the shared `PrintRoot`, never a rule of the game's own hiding `body > …`.
-- A new sheet gets its level id in `LEVEL_IDS` (`src/content/levelPages.ts`) and, once its pictures are made, its
-  preview (`bun run previews /zum-ausdrucken/`).
+- Once its pictures are made, the book's line gets its preview again (`bun run previews /gefuehle/`).

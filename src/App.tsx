@@ -178,7 +178,7 @@ export function App() {
           <Route path="was-brauche-ich" element={<Navigate to="/wie-gehts-dir/" replace />} />
           <Route path="was-ist-passiert" element={<CausePage />} />
           <Route path="mutmach-saetze/:level?" element={<EncouragePage />} />
-          <Route path="zum-ausdrucken/:level?" element={<PrintablesPage />} />
+          <Route path="zum-ausdrucken" element={<PrintablesPage />} />
           <Route path="zaehlturm" element={<TowerPage />} />
           <Route path="schatten" element={<ShadowsPage />} />
           <Route path="socken" element={<SocksPage />} />

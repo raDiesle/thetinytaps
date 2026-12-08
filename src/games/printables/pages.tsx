@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, use } from "react";
 import { DEV } from "@/lib/buildInfo";
 import encouragePictures from "../encourage/bilder/*.webp?glob";
 import needPictures from "../feelings/bilder/brauche-*.webp?glob";
@@ -7,11 +7,11 @@ import comfortPictures from "../feelings/bilder/trost-*.webp?glob";
 import kitaPictures from "../kitastory/bilder/kita-*.webp?glob";
 import { Art, Pointer } from "./art";
 import ownPictures from "./bilder/*.webp?glob";
-import type { Item, Pic, Sheet } from "./sheets";
-import { useWords, type WordKey } from "./words";
+import { type Item, type Part, type Pic, type Sheet, sheetItems } from "./sheets";
+import { useWords } from "./words";
 
-// The pages of „Zum Ausdrucken“ as they are printed, A4 upright: the same pages show small on the screen behind ⚙️
-// („Pages“), so everything inside is sized in container units of the page (`cqw`) and a page looks alike at any width.
+// The pages of „Sprüche & Karten“ as they are printed, A4 upright: the same pages are what the screen shows, smaller, so
+// everything inside is sized in container units of the page (`cqw`) and a page looks alike at any width.
 
 /** A folder's pictures by their file name without `.webp` (a glob's keys may carry the path). */
 const byName = (files: Record<string, string>) => new Map(Object.entries(files).map(([file, url]) => [file.slice(file.lastIndexOf("/") + 1, -5), url]));
@@ -32,11 +32,18 @@ export const pictureUrl = (pic: Pic) => ("draw" in pic ? undefined : FOLDERS[pic
 /** Whether a tile's picture is there: drawn, or painted and made. */
 export const hasPicture = (pic: Pic) => "draw" in pic || pictureUrl(pic) !== undefined;
 
-/** Whether every picture a sheet shows is there – the sheet's card waits as „in Bearbeitung“ until then. */
-export const sheetComplete = (sheet: Sheet) => sheet.items.every((item) => hasPicture(item.pic));
+/** Whether every picture a sheet shows is there: the built site leaves a sheet out until then. */
+export const sheetComplete = (sheet: Sheet) => sheetItems(sheet).every((item) => hasPicture(item.pic));
 
-/** A tile's picture: the drawing, the painted picture, or (dev server only) its placeholder naming the file. */
+/**
+ * Whether painted pictures load only as they come near the screen: on the screen's long page yes, in what is printed
+ * no – there every picture must be there when the print dialog opens.
+ */
+export const LazyPictures = createContext(false);
+
+/** A picture on a page: the drawing, the painted picture, or (dev server only) its placeholder naming the file. */
 export function Picture({ pic, className }: { pic: Pic; className: string }) {
+  const lazy = use(LazyPictures);
   if ("draw" in pic)
     return (
       <div className={`${className} prn-drawn`}>
@@ -44,7 +51,7 @@ export function Picture({ pic, className }: { pic: Pic; className: string }) {
       </div>
     );
   const url = pictureUrl(pic);
-  if (url) return <img className={className} src={url} alt="" draggable={false} decoding="async" />;
+  if (url) return <img className={className} src={url} alt="" draggable={false} decoding="async" loading={lazy ? "lazy" : undefined} />;
   return <div className={`${className} prn-missing`}>{DEV ? `${FOLDER_PATHS[pic.from]}/bilder/${pic.file}.webp` : null}</div>;
 }
 
@@ -52,10 +59,14 @@ export function Picture({ pic, className }: { pic: Pic; className: string }) {
 function Page({ title, how, children, className = "" }: { title?: string; how?: string; children: ReactNode; className?: string }) {
   return (
     <section className={`prn-page ${className}`}>
-      {title && <h2 className="prn-page-title">{title}</h2>}
-      {how && <p className="prn-page-how">{how}</p>}
-      <div className="prn-page-body">{children}</div>
-      <p className="prn-page-foot">littlestepstogrow.com</p>
+      {/* The page measures its width (`cqw`) for what lies inside it, its margins too – on the page itself they would
+          measure the window. */}
+      <div className="prn-page-sheet">
+        {title && <h3 className="prn-page-title">{title}</h3>}
+        {how && <p className="prn-page-how">{how}</p>}
+        <div className="prn-page-body">{children}</div>
+        <p className="prn-page-foot">littlestepstogrow.com</p>
+      </div>
     </section>
   );
 }
@@ -75,27 +86,68 @@ function Card({ item }: { item: Item }) {
   );
 }
 
-/** Cards eight to a page, 2 × 4, with dashed lines to cut along. */
-function CardPages({ sheet }: { sheet: Sheet }) {
+/**
+ * The pages a run of cards needs, by how many cards stand on each: `perPage` to a page in two columns; a page with fewer
+ * spreads them over its whole height (six cards, three rows), unless it has a `tail` – the jar's label – which takes
+ * the room under half a page of cards.
+ */
+export const cardPages = (count: number, perPage = 8, tail = false) => {
+  const runs = chunks(
+    Array.from({ length: count }, (_, i) => i),
+    perPage,
+  ).map((run) => run.length);
+  const last = runs.at(-1) ?? 0;
+  return { runs, tailPage: tail && last * 2 > perPage ? "own" : tail ? "shared" : "none" } as const;
+};
+
+/** Cards in two columns with dashed lines to cut along, filling their pages (`cardPages`). */
+function CardPages({ part }: { part: Extract<Part, { kind: "cards" }> }) {
   const w = useWords();
-  return chunks(sheet.items, 8).map((run, i) => (
-    <Page key={i} title={i === 0 ? w(sheet.title) : undefined} how={i === 0 && sheet.how ? w(sheet.how) : undefined}>
-      <div className="prn-cards">
-        {run.map((item) => (
-          <Card key={item.id} item={item} />
-        ))}
-      </div>
-    </Page>
-  ));
+  const perPage = part.perPage ?? 8;
+  const { tailPage } = cardPages(part.items.length, perPage, !!part.tail);
+  const runs = chunks(part.items, perPage);
+  const pages = runs.map((run, i) => {
+    const last = i === runs.length - 1;
+    const shared = last && tailPage === "shared";
+    // Rows as many as the run needs; a page sharing its room with the label keeps the rows a full page would have.
+    const rows = shared ? perPage / 2 : Math.ceil(run.length / 2);
+    return (
+      <Page key={i} title={i === 0 ? w(part.title) : undefined} how={i === 0 && part.how ? w(part.how) : undefined}>
+        <div
+          className={`prn-cards${shared ? " prn-cards-half" : ""}`}
+          style={{ gridTemplateRows: `repeat(${Math.ceil(run.length / 2)}, minmax(0, 1fr))`, flexGrow: shared ? Math.ceil(run.length / 2) : 1 }}
+        >
+          {run.map((item) => (
+            <Card key={item.id} item={item} />
+          ))}
+        </div>
+        {shared && (
+          <div className="prn-jar-room" style={{ flexGrow: rows - Math.ceil(run.length / 2) }}>
+            <JarLabel />
+          </div>
+        )}
+      </Page>
+    );
+  });
+  if (tailPage === "own")
+    pages.push(
+      <Page key="jar">
+        <div className="prn-jars">
+          <JarLabel />
+          <JarLabel />
+        </div>
+      </Page>,
+    );
+  return pages;
 }
 
 /** A poster: every item with its picture beside its name and the small line under it. */
-function PosterPage({ sheet, title }: { sheet: Sheet; title: WordKey }) {
+function PosterPage({ part }: { part: Extract<Part, { kind: "poster" }> }) {
   const w = useWords();
   return (
-    <Page title={w(title)} how={sheet.how ? w(sheet.how) : undefined}>
+    <Page title={w(part.title)} how={part.how ? w(part.how) : undefined}>
       <div className="prn-poster">
-        {sheet.items.map((item) => (
+        {part.items.map((item) => (
           <div key={item.id} className="prn-poster-tile" style={{ background: item.wash }}>
             <Picture pic={item.pic} className="prn-poster-pic" />
             <div>
@@ -110,12 +162,12 @@ function PosterPage({ sheet, title }: { sheet: Sheet; title: WordKey }) {
 }
 
 /** Steps one under the other, numbered, to hang up: the way to make it good again, the Kita day, taking turns. */
-function StepsPage({ items, title, how }: { items: Item[]; title: string; how?: string }) {
+function StepsPage({ part }: { part: Extract<Part, { kind: "steps" }> }) {
   const w = useWords();
   return (
-    <Page title={title} how={how}>
-      <ol className="prn-steps" style={{ gridTemplateRows: `repeat(${items.length}, minmax(0, 1fr))` }}>
-        {items.map((item, i) => (
+    <Page title={w(part.title)} how={part.how ? w(part.how) : undefined}>
+      <ol className="prn-steps" style={{ gridTemplateRows: `repeat(${part.items.length}, minmax(0, 1fr))` }}>
+        {part.items.map((item, i) => (
           <li key={item.id} className="prn-step" style={{ background: item.wash }}>
             <span className="prn-step-number">{i + 1}</span>
             <Picture pic={item.pic} className="prn-step-pic" />
@@ -127,30 +179,21 @@ function StepsPage({ items, title, how }: { items: Item[]; title: string; how?: 
   );
 }
 
-/** The faces to colour in, then the bear child whole: „Where do you feel it?“ */
-function ColouringPages({ sheet }: { sheet: Sheet }) {
+/** The faces to colour in, 2 × 3, each with its name and a box to tick today. */
+function FacesPage({ part }: { part: Extract<Part, { kind: "faces" }> }) {
   const w = useWords();
-  const faces = sheet.items.filter((item) => item.id !== "where");
-  const where = sheet.items.find((item) => item.id === "where");
   return (
-    <>
-      <Page title={w("colourTitle")} how={sheet.how ? w(sheet.how) : undefined}>
-        <div className="prn-faces">
-          {faces.map((item) => (
-            <div key={item.id} className="prn-face">
-              <Picture pic={item.pic} className="prn-face-pic" />
-              <p className="prn-face-name">{w(item.text)}</p>
-              <span className="prn-face-box" />
-            </div>
-          ))}
-        </div>
-      </Page>
-      {where && (
-        <Page title={w(where.text)} how={where.note ? w(where.note) : undefined}>
-          <Picture pic={where.pic} className="prn-body-pic" />
-        </Page>
-      )}
-    </>
+    <Page title={w("colourTitle")} how={part.how ? w(part.how) : undefined}>
+      <div className="prn-faces">
+        {part.items.map((item) => (
+          <div key={item.id} className="prn-face">
+            <Picture pic={item.pic} className="prn-face-pic" />
+            <p className="prn-face-name">{w(item.text)}</p>
+            <span className="prn-face-box" />
+          </div>
+        ))}
+      </div>
+    </Page>
   );
 }
 
@@ -188,33 +231,25 @@ export function WhyPage() {
   );
 }
 
-/** The jar's label, twice on a page: one to stick on, one to spare. */
-function JarPage() {
+/** The label for the jar of encouragement cards. */
+function JarLabel() {
   const w = useWords();
-  const label = (
+  return (
     <div className="prn-jar">
       <p className="prn-jar-title">{w("jarTitle")}</p>
       <p className="prn-jar-how">{w("jarHow")}</p>
     </div>
   );
-  return (
-    <Page>
-      <div className="prn-jars">
-        {label}
-        {label}
-      </div>
-    </Page>
-  );
 }
 
 /** The feelings wheel: the eight feelings round a circle, and the pointer to cut out beside it. */
-function WheelPage({ sheet }: { sheet: Sheet }) {
+function WheelPage({ part }: { part: Extract<Part, { kind: "wheel" }> }) {
   const w = useWords();
-  const step = 360 / sheet.items.length;
+  const step = 360 / part.items.length;
   return (
     <Page title={w("wheelTitle")} how={w("wheelHow")}>
       <div className="prn-wheel">
-        {sheet.items.map((item, i) => (
+        {part.items.map((item, i) => (
           <div key={item.id} className="prn-wheel-slot" style={{ transform: `rotate(${i * step}deg) translateY(-30cqw) rotate(${-i * step}deg)` }}>
             <Picture pic={item.pic} className="prn-wheel-pic" />
             <p className="prn-wheel-name">{w(item.text)}</p>
@@ -230,7 +265,7 @@ function WheelPage({ sheet }: { sheet: Sheet }) {
 }
 
 /** The cosy corner's sign: its name big, its line, the ways to calm down small round it. */
-function CornerPage({ sheet }: { sheet: Sheet }) {
+function CornerPage({ part }: { part: Extract<Part, { kind: "corner" }> }) {
   const w = useWords();
   return (
     <Page className="prn-page-sign">
@@ -238,7 +273,7 @@ function CornerPage({ sheet }: { sheet: Sheet }) {
         <p className="prn-sign-title">{w("cornerTitle")}</p>
         <p className="prn-words prn-sign-line">{w("cornerLine")}</p>
         <div className="prn-sign-pics">
-          {sheet.items.map((item) => (
+          {part.items.map((item) => (
             <Picture key={item.id} pic={item.pic} className="prn-sign-pic" />
           ))}
         </div>
@@ -248,14 +283,14 @@ function CornerPage({ sheet }: { sheet: Sheet }) {
 }
 
 /** The Kita day's two extras: our goodbye ritual and the heart to colour in for the bag. */
-function KitaPage({ sheet }: { sheet: Sheet }) {
+function KitaPage({ part }: { part: Extract<Part, { kind: "kita" }> }) {
   const w = useWords();
-  const wave = sheet.items.find((item) => item.id === "wave");
+  const { wave } = part;
   return (
     <Page>
-      <div className="prn-ritual" style={{ background: wave?.wash }}>
+      <div className="prn-ritual" style={{ background: wave.wash }}>
         <p className="prn-page-title">{w("ritualTitle")}</p>
-        {wave && <Picture pic={wave.pic} className="prn-ritual-pic" />}
+        <Picture pic={wave.pic} className="prn-ritual-pic" />
         <p className="prn-words prn-ritual-line">{w("ritualLine")}</p>
       </div>
       <p className="prn-page-title">{w("heartTitle")}</p>
@@ -268,21 +303,49 @@ function KitaPage({ sheet }: { sheet: Sheet }) {
   );
 }
 
+/** The bear child whole: „Where do you feel it?“ */
+function BodyPage({ part }: { part: Extract<Part, { kind: "body" }> }) {
+  const w = useWords();
+  return (
+    <Page title={w(part.item.text)} how={part.item.note ? w(part.item.note) : undefined}>
+      <Picture pic={part.item.pic} className="prn-body-pic" />
+    </Page>
+  );
+}
+
+/** The pages of one part. */
+function PartPages({ part }: { part: Part }) {
+  switch (part.kind) {
+    case "cards":
+      return <CardPages part={part} />;
+    case "poster":
+      return <PosterPage part={part} />;
+    case "wheel":
+      return <WheelPage part={part} />;
+    case "steps":
+      return <StepsPage part={part} />;
+    case "faces":
+      return <FacesPage part={part} />;
+    case "body":
+      return <BodyPage part={part} />;
+    case "read":
+      return <WhyPage />;
+    case "corner":
+      return <CornerPage part={part} />;
+    case "kita":
+      return <KitaPage part={part} />;
+  }
+}
+
 /** Every page of a sheet, in print order. */
 export function SheetPages({ sheet }: { sheet: Sheet }) {
-  const w = useWords();
-  const pages: ReactNode[] = [];
-  if (sheet.layout === "cards") pages.push(<CardPages key="cards" sheet={sheet} />);
-  if (sheet.layout === "poster") pages.push(<PosterPage key="poster" sheet={sheet} title="feelingsTitle" />);
-  if (sheet.layout === "steps") pages.push(<StepsPage key="steps" items={sheet.items} title={w(sheet.title)} how={sheet.how ? w(sheet.how) : undefined} />);
-  if (sheet.layout === "colouring") pages.push(<ColouringPages key="colouring" sheet={sheet} />);
-  if (sheet.layout === "read") pages.push(<WhyPage key="read" />);
-  if (sheet.extra === "jar") pages.push(<JarPage key="jar" />);
-  if (sheet.extra === "wheel") pages.push(<WheelPage key="wheel" sheet={sheet} />);
-  if (sheet.extra === "corner") pages.push(<CornerPage key="corner" sheet={sheet} />);
-  if (sheet.extra === "turns")
-    pages.push(<StepsPage key="turns" items={sheet.items.filter((item) => item.id.startsWith("turn-"))} title={w("turnTitle")} how={w("waitParents")} />);
-  if (sheet.extra === "kita") pages.push(<KitaPage key="kita" sheet={sheet} />);
-  if (sheet.extra === "cards") pages.push(<CardPages key="as-cards" sheet={sheet} />);
-  return pages;
+  return sheet.parts.map((part, i) => <PartPages key={i} part={part} />);
 }
+
+/** How many A4 pages a sheet prints. */
+export const pageCount = (sheet: Sheet) =>
+  sheet.parts.reduce((sum, part) => {
+    if (part.kind !== "cards") return sum + 1;
+    const { runs, tailPage } = cardPages(part.items.length, part.perPage, !!part.tail);
+    return sum + runs.length + (tailPage === "own" ? 1 : 0);
+  }, 0);
