@@ -31,10 +31,15 @@ const folders = sources(join(ROOT, "src")).flatMap((file) =>
 /** The pictures in a menu's folder; none while a game's pictures are still waiting in the queue (its folder comes with them). */
 const picturesIn = (folder: string) => (existsSync(join(ROOT, folder)) ? readdirSync(join(ROOT, folder)) : []);
 
+/** Games under another (`Game.under`) whose hub draws their cards live, so no menu picture is made for them. */
+const DRAWS_ITS_CARDS = ["/mutmach-saetze/"];
+
 describe("menu pictures", () => {
   test("a game standing as a card under another (`Game.under`) is pictured as a line all the same, for that card", () => {
     for (const category of CATEGORIES) {
-      const under = category.games.filter((game) => game.under);
+      // Mutmach-Sätze stands under „Sprüche & Karten“, whose page draws its two cards itself (`EncourageChoices`,
+      // the poster small and a song's picture), never from a menu picture.
+      const under = category.games.filter((game) => game.under && !DRAWS_ITS_CARDS.includes(game.href));
       if (under.length === 0) continue;
       const listed = TOOL.match(new RegExp(`\\b${category.id}: \\[([^\\]]*)\\]`))?.[1] ?? "";
       for (const game of under) {
