@@ -54,6 +54,17 @@ export const CHAPTER = {
   ru: "Глава {n}",
 };
 
+/** Where the reader is, under the page's words (`pageCount`): this page's number and how many the story has. */
+const PAGE_OF = {
+  en: "Page {n} of {all}",
+  de: "Seite {n} von {all}",
+  zh: "第{n}页，共{all}页",
+  hi: "पेज {n} / {all}",
+  es: "Página {n} de {all}",
+  ar: "الصفحة {n} من {all}",
+  ru: "Страница {n} из {all}",
+};
+
 /**
  * Whether the chapter books read their pages aloud, one switch for all of them (`VoiceSwitch`): a grown-up who tells
  * the stories in their own words wants every book silent, not only the one where they found the loudspeaker.
@@ -88,6 +99,7 @@ export function ChapterBook({
   first = "de",
   level,
   sections,
+  pageCount,
   opensAt,
   onContents,
   onAgain = onContents,
@@ -118,6 +130,11 @@ export function ChapterBook({
    * alone, without „Chapter 4:“ before it.
    */
   sections?: boolean;
+  /**
+   * Under the words, small, which page this is and how many the story has („Page 3 of 10“), so a grown-up knows how much
+   * is still to come (user request, 8 December 2026, for the everyday stories).
+   */
+  pageCount?: boolean;
   /** The page to open on (its place in the story, from 0): the first, or the one a link names. */
   opensAt: number;
   /** Back to the book's choice of stories (`StoryChoice.tsx`): the corner, ◀ on the first page and „Nochmal“. */
@@ -237,7 +254,7 @@ export function ChapterBook({
         )}
       </div>
       <div className="cb-words">
-        <div className="cb-words-inner">
+        <div className={pageCount ? "cb-words-inner cb-counted" : "cb-words-inner"}>
           {here.first && (
             <h2 className="cb-chapter">
               {!sections && `${t(CHAPTER).replace("{n}", String(here.number))}: `}
@@ -247,6 +264,13 @@ export function ChapterBook({
           <p className="cb-text" lang={languageOf(page) === language ? undefined : languageOf(page)}>
             {sentenceOf(page)}
           </p>
+          {pageCount && (
+            <p className="cb-page-of">
+              {t(PAGE_OF)
+                .replace("{n}", String(index + 1))
+                .replace("{all}", String(pages.length))}
+            </p>
+          )}
         </div>
       </div>
 

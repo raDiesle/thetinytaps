@@ -14,7 +14,6 @@ export const LITTLE_PRICK: EverydayStory = {
   emoji: "💉",
   sort: "arzt",
   cover: "pusten",
-  unfinished: true,
   chapters: [
     {
       id: "impftag",

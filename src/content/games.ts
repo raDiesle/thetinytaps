@@ -226,6 +226,16 @@ export const CATEGORIES: Category[] = [
         blurb: BED_STORY_BLURB,
       },
       {
+        // „Everyday Stories“ beside „Sleep Tight“ (idea U-01): short read-aloud stories about everyday troubles, one card
+        // each (src/games/everyday). It stood in the book „Gefühle“ until the user moved it up here as a book of its own and
+        // published it (user request, 8 December 2026): its spine shows Tapsi ill on the sofa from „Tapsi Feels Ill“ (a bear's hug looked like the cover of „Gefühle“).
+        href: "/alltagsgeschichten/",
+        spine: { en: "Stories", de: "Geschichten", zh: "故事", hi: "कहानियाँ", es: "Cuentos", ar: "قصص", ru: "Истории" },
+        emoji: "📚",
+        title: EVERYDAY_TITLE,
+        blurb: EVERYDAY_BLURB,
+      },
+      {
         href: "/zaehne/",
         spine: { en: "Teeth", de: "Zähne", zh: "刷牙", hi: "दाँत", es: "Dientes", ar: "الأسنان", ru: "Зубы" },
         emoji: "🦷",
@@ -419,9 +429,6 @@ export const CATEGORIES: Category[] = [
       { href: "/gefuehle/", emoji: "🐻", title: ALLTAG_TITLE, blurb: ALLTAG_BLURB },
       // „Wie geht's dir?“ holds both: its start screen offers „Was brauche ich?“ as its second card.
       { href: "/wie-gehts-dir/", emoji: "😊", title: MOOD_TITLE, blurb: MOOD_BLURB },
-      // Short read-aloud stories about everyday troubles, a card each (idea U-01, user request, 7 December 2026): already
-      // in the book, marked „in Bearbeitung“, while its first story's pictures wait in the queue.
-      { href: "/alltagsgeschichten/", emoji: "📚", title: EVERYDAY_TITLE, blurb: EVERYDAY_BLURB, unfinished: "labelled" },
       // Still being built: the user didn't understand it when trying it (November 2026), so it waits on the management
       // page until it explains itself by playing.
       { href: "/was-ist-passiert/", emoji: "❓", title: CAUSE_TITLE, blurb: CAUSE_BLURB },

@@ -8,8 +8,8 @@ import { MAMA_COMES_BACK } from "./mamaComesBack";
 import { STORY_TITLES } from "./names";
 import { SHADOW } from "./shadow";
 
-// „Everyday Stories“ (idea U-01, user request, 7 December 2026): short read-aloud stories about everyday troubles in the
-// book „Feelings“, one card each, grouped by sort. Each story is a list of a few sections (`StoryChapter`, whose titles
+// „Everyday Stories“ (idea U-01, user request, 7 December 2026): short read-aloud stories about everyday troubles, a book
+// of its own on the shelf (since 8 December 2026), one card each, grouped by sort. Each story is a list of a few sections (`StoryChapter`, whose titles
 // a parent would search for and a video takes as its chapter marks) of pages, read with the shared `ChapterBook`. The
 // stories' rules stand in the ideas' area U (`src/content/ideas/u-everyday-stories.ts`) and this folder's `CLAUDE.md`.
 

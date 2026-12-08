@@ -1,8 +1,9 @@
 # Geschichten aus dem Alltag (Everyday Stories)
 
-`/alltagsgeschichten/`, in the book „Gefühle“ beside „Wie geht's dir?“ (idea U-01, built 7 December 2026, still
-`unfinished: "labelled"`: it stands in the book's table of contents marked „in Bearbeitung“ and opens only where
-`canTestUnfinished` holds). Short read-aloud picture stories about everyday troubles, one card per story, the cards
+`/alltagsgeschichten/`, a book of its own spine out on the shelf's top board among the everyday helpers, beside
+„Sleep Tight“ (idea U-01, built 7 December 2026 in the book „Gefühle“; moved up and published on 8 December 2026, user
+request – its spine picture `src/components/bilder/spine-alltagsgeschichten.webp` is cut from „Tapsi Feels Ill“'s
+`krank-heiss`, Tapsi ill on the sofa: a bear hugging its cub looked like the cover of „Gefühle“ beside it). Short read-aloud picture stories about everyday troubles, one card per story, the cards
 grouped by sort (`SORTS` in `names.ts`, `GameMode.kind`). A card opens its story as a book with the shared `ChapterBook`
 (`sections`: a section's title stands without „Kapitel n“), its address `/alltagsgeschichten/<story id>/` with
 `?seite=`, and its end is `GameEnd` with the story's trophy; ✕ goes back to the cards. The user decided (7 December
@@ -47,15 +48,19 @@ stories here too, never books of their own on the shelf.
   German instead of „er“ or „sie“, masculine in Russian, Hindi and Arabic, no gendered adjective in Spanish.
 - A story still being written is `unfinished: true` (`EverydayStory`): its card says „in Bearbeitung“ (`GameMode.unfinished`)
   and opens only where it may be tested (user request, 7 December 2026, for „Tapsi Feels Ill“). Take the mark off once
-  the user has seen it with its pictures.
+  the user has seen it with its pictures. The first six stories were published together with the book (8 December 2026).
 - Pictures are landscape, what matters in the middle, no words in them; every page's picture goes into the queue with
   the story (`pictures.ts`), a made one onto `MADE`. A story whose pictures are missing stays out of the built game
   (`withPictures`); the dev server shows it with placeholders. Once a story's pictures are there, `bun run previews
-  alltagsgeschichten --url <dev server>` cuts its card's picture (from its `cover` page) and the game's line in the
-  book's table of contents, which keeps its emoji until then (the built site shows no story without pictures). The
+  alltagsgeschichten --url <dev server>` cuts its card's picture (from its `cover` page; the built site shows no story
+  without pictures). The
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
-  December 2026 and their cards and the book's line cut; the user has yet to see them before `unfinished` comes off.
+  December 2026 and their cards cut.
+- Every story's card shows how many pages it has („10 Seiten“, `GameMode.tag` from `pagesLabel` in `names.ts`, by the
+  language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
+  page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the
+  pages as the book reads them (`withPictures`), so they always agree.
 - A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
   page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
   blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.

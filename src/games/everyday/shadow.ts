@@ -13,7 +13,6 @@ export const SHADOW: EverydayStory = {
   emoji: "🔦",
   sort: "angst",
   cover: "schatten",
-  unfinished: true,
   chapters: [
     {
       id: "licht",

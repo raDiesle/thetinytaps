@@ -14,7 +14,6 @@ export const MAMA_COMES_BACK: EverydayStory = {
   emoji: "🧣",
   sort: "abschied",
   cover: "winken",
-  unfinished: true,
   chapters: [
     {
       id: "lena",

@@ -274,6 +274,53 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     ],
   },
   {
+    href: "/alltagsgeschichten/",
+    note: 'Das Spiel „Geschichten aus dem Alltag“ im Buch „Gefühle“ (U-01, 7. Dezember 2026, noch „in Bearbeitung“): eine Karte je Geschichte, nach Sorten geordnet, jede ein Buch mit ChapterBook (first="en"), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen. Die Wörter des Buchs selbst (Weiter, das Ende) kommen aus ChapterBook; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
+    parts: [
+      {
+        label: "Name, Zeile für Erwachsene und Sorten",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "EVERYDAY_TITLE, EVERYDAY_BLURB, die sechs Sorten über den Karten und die Titel der Geschichten (names.ts), 7. Dezember 2026.",
+      },
+      {
+        label: "🚗 Klick! Anschnallen",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Die erste Geschichte (U-02, buckleUp.ts, /alltagsgeschichten/anschnallen/): Abschnitte und Sätze in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "🤒 Tapsi ist krank",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026, noch „in Bearbeitung“): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "💉 Der kleine Pieks",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-04, littlePrick.ts, /alltagsgeschichten/pieks/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "🧣 Mama kommt wieder",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-05, mamaComesBack.ts, /alltagsgeschichten/wiederkommen/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "🔦 Wer wohnt im Schatten?",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-06, shadow.ts, /alltagsgeschichten/schatten/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange.",
+      },
+      {
+        label: "🌋 Wenn die Wut kommt",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-07, anger.ts, /alltagsgeschichten/wut/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
+      },
+    ],
+  },
+  {
     href: "/zaehne/",
     parts: [
       {
@@ -613,53 +660,6 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         recorded: true,
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
         note: "Neu (9. November 2026): vier Karten in NEEDS (needs.ts) mit ihren Sätzen, Bilder gemacht, übersetzt auf Wunsch am 10. November 2026. Von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme im zweiten Konto („Tapsi Coach (Klon)“): Englisch am 11., Chinesisch, Hindi, Spanisch und Arabisch am 12. November 2026; Deutsch und Russisch fehlen noch (bis dahin still). Deutsch am 12. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren deutschen Aufnahmen („Tapsi Coach (Klon de)“, zweites Konto). Russisch am 23. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren russischen Aufnahmen („Tapsi Coach (Klon ru)“, zweites Konto), ganz, wie die anderen Spiele schon seit dem 12. November 2026.",
-      },
-    ],
-  },
-  {
-    href: "/alltagsgeschichten/",
-    note: 'Das Spiel „Geschichten aus dem Alltag“ im Buch „Gefühle“ (U-01, 7. Dezember 2026, noch „in Bearbeitung“): eine Karte je Geschichte, nach Sorten geordnet, jede ein Buch mit ChapterBook (first="en"), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen. Die Wörter des Buchs selbst (Weiter, das Ende) kommen aus ChapterBook; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
-    parts: [
-      {
-        label: "Name, Zeile für Erwachsene und Sorten",
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "EVERYDAY_TITLE, EVERYDAY_BLURB, die sechs Sorten über den Karten und die Titel der Geschichten (names.ts), 7. Dezember 2026.",
-      },
-      {
-        label: "🚗 Klick! Anschnallen",
-        recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die erste Geschichte (U-02, buckleUp.ts, /alltagsgeschichten/anschnallen/): Abschnitte und Sätze in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
-      },
-      {
-        label: "🤒 Tapsi ist krank",
-        recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026, noch „in Bearbeitung“): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
-      },
-      {
-        label: "💉 Der kleine Pieks",
-        recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-04, littlePrick.ts, /alltagsgeschichten/pieks/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange.",
-      },
-      {
-        label: "🧣 Mama kommt wieder",
-        recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-05, mamaComesBack.ts, /alltagsgeschichten/wiederkommen/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
-      },
-      {
-        label: "🔦 Wer wohnt im Schatten?",
-        recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-06, shadow.ts, /alltagsgeschichten/schatten/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange.",
-      },
-      {
-        label: "🌋 Wenn die Wut kommt",
-        recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-07, anger.ts, /alltagsgeschichten/wut/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
       },
     ],
   },

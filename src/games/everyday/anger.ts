@@ -14,7 +14,6 @@ export const ANGER: EverydayStory = {
   emoji: "🌋",
   sort: "wut",
   cover: "stampfen",
-  unfinished: true,
   chapters: [
     {
       id: "turm",

@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { ChapterBook, withPictures } from "@/components/ChapterBook";
 import { GameShell, type GameMode, useLeaveGame } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
-import { useT } from "@/lib/language";
+import { useAppLanguage, useT } from "@/lib/language";
 import { stepIndexInAddress } from "@/lib/stepAddress";
-import { EVERYDAY_TITLE, SORTS } from "./names";
+import { EVERYDAY_TITLE, pagesLabel, SORTS } from "./names";
 import { DEFAULT_EVERYDAY_SETTINGS, EVERYDAY_SETTINGS_KEY } from "./settings";
 import { EVERYDAY_STORIES, type EverydayStory, pagesOf, type StorySort, titleOf } from "./stories";
 import { EVERYDAY_TRANSLATIONS, EVERYDAY_VOICE, picturesOf } from "./story";
@@ -21,6 +21,11 @@ const PLAYED = EVERYDAY_STORIES.filter((story) => withPictures(story.chapters, p
   (a, b) => SORT_ORDER.indexOf(a.sort) - SORT_ORDER.indexOf(b.sort),
 );
 
+/** Each story's number of pages as its book shows them (`withPictures`, as `ChapterBook` reads it). */
+const PAGE_COUNT: Record<string, number> = Object.fromEntries(
+  PLAYED.map((story) => [story.id, withPictures(story.chapters, picturesOf(story.id)).reduce((sum, c) => sum + c.pages.length, 0)]),
+);
+
 /**
  * „Everyday Stories“ (idea U-01): one card per story with its picture, grouped by sort („On the go“, „Fear“ …, named once
  * over their cards); a card opens its story as a book read page by page (`ChapterBook`), its sections headed by their
@@ -29,11 +34,14 @@ const PLAYED = EVERYDAY_STORIES.filter((story) => withPictures(story.chapters, p
 export function EverydayGame() {
   const [settings, update] = useGameSettings(EVERYDAY_SETTINGS_KEY, DEFAULT_EVERYDAY_SETTINGS);
   const t = useT();
+  const { id: language } = useAppLanguage();
   const modes: GameMode[] = PLAYED.map((story) => ({
     id: story.id,
     emoji: story.emoji,
     title: t(titleOf(story)),
     kind: t(SORTS[story.sort]),
+    // How many pages it has, as its book will show them (user request, 8 December 2026).
+    tag: pagesLabel(PAGE_COUNT[story.id], language),
     unfinished: story.unfinished,
   }));
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
@@ -66,6 +74,7 @@ function EverydayPlay({ story }: { story: EverydayStory }) {
       code="U"
       level={story.id}
       sections
+      pageCount
       opensAt={round === 0 ? opened : 0}
       onContents={leave}
       onAgain={() => setRound((r) => r + 1)}

@@ -183,7 +183,7 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 
 /** What is left once a story's last picture is made. */
 const after = (story: EverydayStory) =>
-  `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und die Zeile im Inhaltsverzeichnis des Buchs „Gefühle“ (src/components/vorschau/alltagsgeschichten.webp, mit ihrem Bild statt des Emojis) und beide anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.`;
+  `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.`;
 
 /** A page's queue entry. */
 export function everydayPicture(story: EverydayStory, page: EverydayPage): QueuedPicture {

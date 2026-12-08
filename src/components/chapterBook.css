@@ -135,6 +135,21 @@
   text-wrap: balance;
 }
 
+/* With the folio under them the words keep its line's room too, so the picture keeps its size from page to page. */
+.cb-words-inner.cb-counted {
+  min-height: 5.1em;
+}
+
+/* Which page of how many (`pageCount`): a book's folio under the words, smaller and quieter than the chapter's line. */
+.cb-page-of {
+  margin: 0.2em 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: max(11px, 0.8em);
+  font-style: italic;
+  line-height: 1.2;
+  color: #8a6a7a;
+}
+
 .cb-text::first-letter {
   color: var(--tomato, #e8553f);
   font-size: 1.5em;
