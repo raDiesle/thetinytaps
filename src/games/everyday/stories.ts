@@ -5,6 +5,7 @@ import { ANGER } from "./anger";
 import { BAD_DREAM } from "./badDream";
 import { BIG_DOG } from "./bigDog";
 import { BUCKLE_UP } from "./buckleUp";
+import { BYE_LOTTA } from "./byeLotta";
 import { CLAWS } from "./claws";
 import { COMFORTING } from "./comforting";
 import { DIFFERENT } from "./different";
@@ -13,6 +14,7 @@ import { FEELING_ILL } from "./feelingIll";
 import { FLYING } from "./flying";
 import { GETTING_DRESSED } from "./gettingDressed";
 import { HOME_TIME } from "./homeTime";
+import { HOPPEL } from "./hoppel";
 import { HOSPITAL } from "./hospital";
 import { JUST_WATCHING } from "./justWatching";
 import { LITTLE_PRICK } from "./littlePrick";
@@ -32,6 +34,7 @@ import { STOP_MEANS_STOP } from "./stopMeansStop";
 import { TAKING_TURNS } from "./takingTurns";
 import { TASTING } from "./tasting";
 import { THUNDER } from "./thunder";
+import { TWO_HOMES } from "./twoHomes";
 import { VISITOR } from "./visitor";
 import { WAKING_UP } from "./wakingUp";
 
@@ -69,7 +72,12 @@ export type Cast =
   | "mia"
   | "ben"
   | "ella"
-  | "mo";
+  | "mo"
+  | "lotta"
+  | "emil"
+  | "hoppel"
+  | "mos_mama"
+  | "mos_papa";
 
 /**
  * Where a page's picture is; each place's first page is drawn from the family pictures, its later pages from that one –
@@ -106,7 +114,13 @@ export type Place =
   | "linas_tuer"
   | "geburtstag"
   | "kita_raum"
-  | "kita_garten";
+  | "kita_garten"
+  | "kita_flur"
+  | "lotta_spielzimmer"
+  | "lotta_flur"
+  | "baerengarten"
+  | "mos_mama"
+  | "mos_papa";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -135,13 +149,19 @@ export interface EverydayStory {
   sort: StorySort;
   /** The page whose picture stands for the story on its card (cut by `bun run previews`). */
   cover: string;
+  /**
+   * No card, no trophy, and no „Weiter“ to it or from it: the story is read only from its own address, which parents find
+   * by searching (its search page) – a story a child must not come upon by chance: a pet dies (U-20), parents living apart
+   * (U-21). `GameMode.unlisted`.
+   */
+  unlisted?: true;
   chapters: EverydaySection[];
 }
 
 /** The longest sentence a page may have, so it fits under the picture on a phone. */
 export const MAX_LINE = 110;
 
-/** Every story, in the order of their cards (sorts in `SORTS` order, then as written). */
+/** Every story, in the order of their cards (sorts in `SORTS` order, then as written), then the unlisted ones. */
 export const EVERYDAY_STORIES: EverydayStory[] = [
   FEELING_ILL,
   LITTLE_PRICK,
@@ -150,6 +170,7 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   MAMA_COMES_BACK,
   MOVING,
   PAPA_AWAY,
+  BYE_LOTTA,
   SHADOW,
   BAD_DREAM,
   THUNDER,
@@ -176,6 +197,9 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   HOME_TIME,
   WAKING_UP,
   LOST_BUNNY,
+  // Without a card, read only from their address (`unlisted`), so they stand last.
+  HOPPEL,
+  TWO_HOMES,
 ];
 
 /** A story's title, in every app language (`names.ts`). */

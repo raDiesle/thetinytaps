@@ -101,6 +101,11 @@ interface GameEndProps {
    * where the game has one level or story only, which gives the game's one trophy.
    */
   level?: string;
+  /**
+   * Whether the end hands over a trophy (default). Left out only for a story no child should come upon and collect, read
+   * by parents who looked for it (Geschichten aus dem Alltag's unlisted stories: a pet dies, two homes; U-20, U-21).
+   */
+  trophy?: boolean;
 }
 
 /**
@@ -117,7 +122,17 @@ interface GameEndProps {
  * a „Menü“ button was one way back too many, user feedback, November 2026 and again 29 November 2026). Zähne putzen and
  * Aufs Töpfchen, played once and done, leave out „Nochmal“ too (`once`).
  */
-export function GameEnd({ onAgain, once = false, next, delayMs = 0, corners = false, inline = false, showNext = false, level = "" }: GameEndProps) {
+export function GameEnd({
+  onAgain,
+  once = false,
+  next,
+  delayMs = 0,
+  corners = false,
+  inline = false,
+  showNext = false,
+  level = "",
+  trophy = true,
+}: GameEndProps) {
   const t = useT();
   const language = useAppLanguage();
   const endShown = useEndShown();
@@ -143,7 +158,7 @@ export function GameEnd({ onAgain, once = false, next, delayMs = 0, corners = fa
   // The level's trophy (user decision, November 2026): given once the end shows, standing beside the buttons and from
   // then on in the trophy room next to the shelf (TrophyMuseum, /pokale/).
   // Once per end: React's strict mode runs an effect twice while developing, and each award counts a win.
-  const game = gameOfPath(pathname)?.href;
+  const game = trophy ? gameOfPath(pathname)?.href : undefined;
   const awarded = useRef(false);
   useEffect(() => {
     if (!shown || !game || awarded.current) return;

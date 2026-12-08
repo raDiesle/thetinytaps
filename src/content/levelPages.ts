@@ -54,6 +54,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "wiederkommen",
     "umzug",
     "verreisen",
+    "lotta",
     "schatten",
     "traum",
     "gewitter",
@@ -80,6 +81,9 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "nachhause",
     "aufwachen",
     "hase",
+    // Without a card (`EverydayStory.unlisted`): a pet dies, two homes – their addresses are their only way in.
+    "hoppel",
+    "zweizuhause",
   ],
   // Song or poster (the cards at the top of „Sprüche & Karten“, src/games/encourage/modeCards.tsx).
   "/mutmach-saetze/": ["lied", "poster"],

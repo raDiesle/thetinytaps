@@ -98,6 +98,7 @@ export function ChapterBook({
   voice,
   first = "de",
   level,
+  trophy = true,
   sections,
   pageCount,
   opensAt,
@@ -126,6 +127,8 @@ export function ChapterBook({
    * („/abstillen/nachts/“ in the game „/abstillen/“): without it both would give the game's one trophy.
    */
   level?: string;
+  /** Whether its end hands over a trophy (`GameEnd trophy`): not for a story read only by parents who looked for it. */
+  trophy?: boolean;
   /**
    * Its chapters are only a short story's sections (the everyday stories, U-01): their headings show the section's name
    * alone, without „Chapter 4:“ before it.
@@ -316,7 +319,7 @@ export function ChapterBook({
         </div>
       )}
       {/* One story: only „Nochmal“, small in the corners, so the last picture stays free; with a next story „Weiter“ shows its picture. */}
-      {last && <GameEnd delayMs={600} onAgain={onAgain} corners={!next} next={next} level={level} />}
+      {last && <GameEnd delayMs={600} onAgain={onAgain} corners={!next} next={next} level={level} trophy={trophy} />}
       <DevTag code={here.code} id={page.id} />
       <FeedbackLayer effects={effects} />
     </div>

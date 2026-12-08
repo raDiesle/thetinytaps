@@ -43,6 +43,7 @@ export function EverydayGame() {
     kind: t(SORTS[story.sort]),
     // How many pages it has, as its book will show them (user request, 8 December 2026).
     tag: pagesLabel(PAGE_COUNT[story.id], language),
+    ...(story.unlisted && { unlisted: true as const }),
   }));
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
   return (
@@ -56,20 +57,21 @@ export function EverydayGame() {
 const translationsOf = (story: EverydayStory) =>
   Object.fromEntries(Object.entries(EVERYDAY_TRANSLATIONS).flatMap(([language, stories]) => (stories?.[story.id] ? [[language, stories[story.id]]] : [])));
 
+/** The stories with a card, which „Weiter“ goes through; an unlisted one (U-20, U-21) is read only from its address. */
+const LISTED = PLAYED.filter((story) => !story.unlisted);
+
 /**
  * The story picked on a card, and after it the ones „Weiter“ goes on to (U-27): the next card's story in the cards'
- * order, after the last the first, shown with its card's picture. The address names the story on screen.
+ * order, after the last the first, shown with its card's picture. The address names the story on screen. An unlisted
+ * story ends without „Weiter“ and without a trophy: parents who looked for it read it, and it leads nowhere else.
  */
 function Stories({ first }: { first: EverydayStory }) {
   const t = useT();
   const [run, setRun] = useState({ id: first.id, n: 0 });
   useLevelOnScreen(run.id);
-  const at = Math.max(
-    0,
-    PLAYED.findIndex((s) => s.id === run.id),
-  );
-  const story = PLAYED[at];
-  const following = PLAYED.length > 1 ? PLAYED[(at + 1) % PLAYED.length] : undefined;
+  const story = PLAYED.find((s) => s.id === run.id) ?? PLAYED[0];
+  const at = LISTED.indexOf(story);
+  const following = at >= 0 && LISTED.length > 1 ? LISTED[(at + 1) % LISTED.length] : undefined;
   const next: NextLevel | undefined = following && {
     name: t(titleOf(following)),
     onNext: () => setRun((r) => ({ id: following.id, n: r.n + 1 })),
@@ -102,6 +104,7 @@ function EverydayPlay({ story, next, fromStart }: { story: EverydayStory; next?:
       onContents={leave}
       onAgain={() => setRound((r) => r + 1)}
       next={next}
+      trophy={!story.unlisted}
     />
   );
 }
