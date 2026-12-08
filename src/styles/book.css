@@ -402,9 +402,13 @@
       margin-inline: max(0px, (96cqw - var(--toc-pic-h) * 1.5) / 2);
     }
 
+    /* The name leaves room for its page number (or a „see also“ line's arrow) beside it: a long name took the whole row
+       and pushed the number onto a row of its own under it; now it shrinks instead (`fitNames`). */
     .toc-name {
       flex: 0 1 auto;
       justify-content: center;
+      /* The page number's `min-width` (1.3em of its font, below), the dots' least width (at most 4cqw) and the gaps round them. */
+      max-width: calc(100% - 1.3 * max(15px, min(7cqw, 10cqh)) - 4cqw - 2 * min(3cqw, 16cqh) - 1px);
       height: var(--toc-name-h);
     }
 
@@ -420,6 +424,11 @@
     .toc-dots,
     .toc-page {
       align-self: center;
+    }
+
+    /* Wrapping counts an item at its basis: the dots only fill what the name and the number leave, down to their least width. */
+    .toc-dots {
+      flex-basis: 0;
     }
 
     .toc-page {

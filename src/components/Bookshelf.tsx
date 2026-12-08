@@ -14,7 +14,7 @@ import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
 import { RoomSearch } from "@/components/SiteSearch";
-import { RoomFeedback, RoomGlobe, RoomHourglass, RoomNotes, RoomOffline, RoomSpeaker, RoomStickers } from "@/components/RoomOptions";
+import { RoomDrawer, RoomFeedback, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
@@ -26,7 +26,7 @@ import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/langu
 import { CALENDAR_TITLE, LEARNING_GAMES, READ_ALOUD_STORIES } from "@/lib/sharedTexts";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
-import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, type ShelfThing, toySpan, railUnder } from "@/lib/shelfLayout";
+import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, toySpan, railUnder } from "@/lib/shelfLayout";
 import pictures from "./bilder/*.webp?glob";
 
 /** The picture hanging on the wall where there is room: the fox family and the bear family reading together. */
@@ -125,8 +125,21 @@ const CALENDAR_WIDE = 0.95;
  */
 const LEAN_ROOM = 0.13;
 
-/** Each place's width in picture books' widths, for the shelf's plan. */
+/** Each place's width in picture books' widths. */
 const spansFor = (upright: boolean) => PLACES.map((place) => (place[0].colour ? DAILY_SPAN : place[0].toy ? toySpan(upright) : 1));
+
+/**
+ * The trophy sign's width for a board's books `bh` high, as `--trophy-sign` in bookshelf.css sets it: the room kept free
+ * at the right end of the lowest board of picture books, where it is nailed into the corner (user request, 8 December
+ * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book).
+ */
+const trophyKeep = (bh: number) => Math.min(124, Math.max(70, bh * 0.56));
+
+/** That room in picture books' widths, kept beside the last picture book in the plan (`ShelfOptions.keep`). */
+const TROPHY_SPAN = 0.7;
+
+/** The room the plan keeps for the trophy sign: beside the last picture book, `TROPHY_SPAN` wide. */
+const trophyRoom = () => ({ place: PLACES.findLastIndex((place) => !place[0].colour && !place[0].toy), span: TROPHY_SPAN });
 
 /**
  * The room between two of the everyday helpers' books, in picture books' widths (`--daily-gap`): spread apart, each
@@ -257,33 +270,17 @@ function nudge(e: PointerEvent<HTMLElement>) {
   playKnock(book.classList.contains("shelf-lying") ? 420 : 560);
 }
 
-/** „Wer spielt?“, written beside the stickers of the child's figure. */
-const WHO_PLAYS: Localized = {
-  de: "Wer spielt?",
-  ru: "Кто играет?",
-  en: "Who’s playing?",
-  zh: "谁来玩？",
-  hi: "किसकी बारी?",
-  es: "¿Quién juega?",
-  ar: "من يلعب؟",
-};
-
-/** What stands in each of the grown-ups' compartments (the stickers' has nothing on its board: they are on its side). */
-const THINGS: Partial<Record<ShelfThing, () => ReactNode>> = {
-  music: () => <RoomSpeaker />,
-  playtime: () => <RoomHourglass />,
-  language: () => <RoomGlobe />,
-};
-
 /**
  * The home page: a room with a bookshelf, the first thing a visit sees. Each category is a picture
  * book standing in its middle compartments with its cover out, room round each; a tap takes it out and opens it
- * (bookTravel.ts). The grown-ups' options are things in the narrow compartments beside them (RoomOptions), and the
- * app's name is a painted sign hanging on chains: in front of a wide shelf standing on legs, down into its top
- * compartment, above an upright one's. The fullscreen button is a small sign nailed onto the shelf's top right corner,
- * and „Offline spielen“ hangs under the shelf at its right, at the screen's bottom right on every screen (RoomOffline). Drawn in 3D – each compartment a box going back, the boards seen from
- * the eye's height – but still: nothing moves until it is tapped. The room fills the screen and nothing follows below it:
- * `legal` (Impressum, Datenschutz) stands small in its bottom right corner, „Feedback“ in its bottom left (RoomFeedback).
+ * (bookTravel.ts). The shelf is all books, side to side: the grown-ups' options are a drawer under it at its right
+ * (RoomDrawer: play time, who plays, offline, with the language and the music as brass plates on its front), and what
+ * grown-ups read about the app (the „i“ block, RoomNotes) and „Feedback“ stand under it at its left (user request, 8
+ * December 2026: the column of things at the shelf's right took the books' room). The app's name is a painted sign
+ * hanging on chains: in front of a wide shelf standing on legs, down into its top compartment, above an upright one's.
+ * The fullscreen button is a small sign nailed onto the shelf's top right corner. Drawn in 3D – each compartment a box
+ * going back, the boards seen from the eye's height – but still: nothing moves until it is tapped. The room fills the
+ * screen and nothing follows below it: `legal` (Impressum, Datenschutz) stands small in its bottom right corner.
  */
 export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<HTMLElement>; legal?: ReactNode }) {
   const navigate = useNavigate();
@@ -313,7 +310,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         mouse: !hasTouch(),
       };
       const spans = spansFor(upright);
-      setPlan({ layout: planShelf(width, height, spans, options), roomWidth: width, spans, sign });
+      setPlan({ layout: planShelf(width, height, spans, { ...options, keep: trophyRoom() }), roomWidth: width, spans, sign });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -375,15 +372,10 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                 <Logo secretProps={secretProps} />
               </div>
               {/*
-               * The search, a little paper sign pinned up in the top right corner of the everyday helpers' compartment,
-               * above the crate of more stories (RoomSearch, user request, 8 December 2026); and what grown-ups read about
-               * the app behind a small wooden block with an „i“ standing at the bottom left of the shelf (RoomNotes, user
-               * request, 8 December 2026: as a link under the name's sign it was no thing of the shelf).
+               * The menu, a little paper sign pinned up in the top right corner of the everyday helpers' compartment,
+               * above the crate of more stories (RoomSearch, user request, 8 December 2026).
                */}
               <RoomSearch {...searchSignAt(layout)} />
-              <div className="shelf-info" style={infoBlockAt(layout)}>
-                <RoomNotes />
-              </div>
               {/*
                * The fullscreen button, a little sign nailed onto the shelf's top right corner (user request, November
                * 2026): above the shelf it took a strip of the screen the books now have.
@@ -391,17 +383,22 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
               <FullscreenButton className="shelf-fullscreen" />
               {/*
                * The way to the trophy room: a wooden sign nailed into the bottom right corner of the picture books'
-               * compartment, reaching left into it (user request, November 2026: the trophies standing on a board took
-               * the books' room and sank into the wall, and a small sign above the loudspeaker was hardly seen).
+               * compartment, at the end of the learning games' board, reaching left into it (user requests, November and
+               * 8 December 2026).
                */}
               <TrophySign {...trophySignAt(layout)} />
-              <div className="shelf-offline">
-                <RoomOffline />
-              </div>
               <div className="shelf-box" onPointerDown={nudge}>
                 <span className="shelf-back" />
                 {layout.cells.map((cell, i) => (
-                  <Compartment key={i} cell={cell} layout={layout} spans={plan.spans} seed={i * 5} label={labelOf(cell, layout)}>
+                  <Compartment
+                    key={i}
+                    cell={cell}
+                    layout={layout}
+                    spans={plan.spans}
+                    seed={i * 5}
+                    label={labelOf(cell, layout)}
+                    keep={cell === trophyCellOf(layout) ? trophyKeep(cell.bh ?? layout.bookHeight) : 0}
+                  >
                     {cell.books?.map((b) =>
                       PLACES[b][0].colour ? (
                         <DailyGroup key={PLACES[b][0].id} books={PLACES[b]} take={take} />
@@ -423,8 +420,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
               </div>
               {/*
                * Standing on four legs at its corners, none in the middle, so the bottom of the screen's middle, where the
-               * browser shows how to leave fullscreen, holds nothing to tap, and „Offline spielen“ hangs between the right
-               * ones. The back legs stand behind the front ones.
+               * browser shows how to leave fullscreen, holds nothing to tap. The back legs stand behind the front ones.
                */}
               <span className="shelf-legs" aria-hidden>
                 <span className="back" />
@@ -432,11 +428,21 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                 <span />
                 <span />
               </span>
+              {/*
+               * Under the shelf, inside its front legs: at the left the „i“ block and „Feedback“, at the right the
+               * grown-ups' drawer (user request, 8 December 2026) – the middle stays free for the browser's note.
+               */}
+              <div className="shelf-under left">
+                <RoomNotes />
+                <RoomFeedback />
+              </div>
+              <div className="shelf-under right">
+                <RoomDrawer />
+              </div>
             </div>
           )}
         </div>
         {legal && <nav className="room-legal">{legal}</nav>}
-        <RoomFeedback />
       </div>
     </main>
   );
@@ -477,12 +483,12 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
           ),
         )}
         {first < 0 ? (
-          <GroupSign name={name} />
+          <GroupSign name={name} group="helpers" />
         ) : (
           rails && (
             <>
-              <GroupSign name={name} style={rails.helpers} />
-              <GroupSign name={t(READ_ALOUD_STORIES)} style={rails.stories} />
+              <GroupSign name={name} group="helpers" style={rails.helpers} />
+              <GroupSign name={t(READ_ALOUD_STORIES)} group="stories" style={rails.stories} />
             </>
           )
         )}
@@ -798,14 +804,20 @@ function RibbonBow() {
 }
 
 /**
- * A group's sign: a brass rail along the board's front edge under all of its books, from the first to the last, with
- * its ends turned up round them, and the wooden sign with the group's name hanging big from the rail's middle – so it
- * is plain at a glance that the name stands for every book on that board (user feedback, November 2026: the small sign
- * alone was hardly seen, and not that it named all the books).
+ * Which group a sign names: each has its own paint and metal (`data-group` in `bookshelf-books.css`), so the three
+ * groups are told apart at a glance (user request, 8 December 2026: three alike brass rails and brown signs looked like one).
  */
-function GroupSign({ name, board, style }: { name: string; board?: boolean; style?: CSSProperties }) {
+type ShelfGroup = "helpers" | "stories" | "learning";
+
+/**
+ * A group's sign: a metal rail along the board's front edge under all of its books, from the first to the last, with
+ * its ends turned up round them, and the painted wooden sign with the group's name hanging big from the rail's middle –
+ * so it is plain at a glance that the name stands for every book on that board (user feedback, November 2026: the small
+ * sign alone was hardly seen, and not that it named all the books). Each group has its own colours (`group`).
+ */
+function GroupSign({ name, group, board, style }: { name: string; group: ShelfGroup; board?: boolean; style?: CSSProperties }) {
   return (
-    <span className={`shelf-group${board ? " board" : ""}`} style={style}>
+    <span className={`shelf-group${board ? " board" : ""}`} data-group={group} style={style}>
       <span className="shelf-group-rail" />
       <span className="shelf-group-label">{name}</span>
     </span>
@@ -813,8 +825,8 @@ function GroupSign({ name, board, style }: { name: string; board?: boolean; styl
 }
 
 /** The rail of a group's sign under a compartment's picture books, a toy among them left out (`railUnder`). */
-function groupWidth(cell: ShelfCell, bh: number, spans: number[], gap: number): CSSProperties {
-  return railUnder(cell, bh, spans, (b) => Boolean(PLACES[b][0].toy), gap);
+function groupWidth(cell: ShelfCell, bh: number, spans: number[], gap: number, keep: number): CSSProperties {
+  return railUnder(cell, bh, spans, (b) => Boolean(PLACES[b][0].toy), gap, keep);
 }
 
 /**
@@ -829,29 +841,18 @@ function labelOf(cell: ShelfCell, layout: ShelfLayout): Localized | undefined {
 }
 
 /**
- * Where the trophy room's sign is nailed on: on a wide shelf in the top left corner of the speaker's compartment, the
- * bottom of the column at the right, its nails in the post and the board above (`left` and `top` their middles), so the speaker below it at the right wall can be big again (user request, 26
- * November 2026: beside the speaker on its board both were small), sized by that narrow compartment (`size`, `from:
- * "top"`); on an upright shelf, whose things stand in small compartments on top, the bottom right corner of the lowest
- * compartment holding picture books, reaching left into it.
+ * Where the trophy room's sign is nailed on: the bottom right corner of the lowest compartment holding picture books, at
+ * the end of the learning games' board, reaching left into it.
  */
-function trophySignAt(layout: ShelfLayout): { left: number; top: number; size?: number; from?: "top" } {
-  const speaker = layout.upright ? undefined : layout.cells.find((cell) => !cell.books && cell.things?.includes("music"));
-  if (speaker) {
-    // Its nails go on the wood (user feedback, 26 November 2026): the middles of the post at the compartment's left and
-    // of the board above it, where its corner's nails are driven in.
-    const post = layout.planks.find((p) => p.h > p.w && Math.abs(p.x + p.w - speaker.x) < 2 && p.y <= speaker.y && p.y + p.h >= speaker.y);
-    const board = layout.planks.find((p) => p.w > p.h && Math.abs(p.y + p.h - speaker.y) < 2 && p.x <= speaker.x + 1 && p.x + p.w >= speaker.x + 1);
-    return {
-      left: post ? post.x + post.w / 2 : speaker.x,
-      top: board ? board.y + board.h / 2 : speaker.y,
-      size: Math.min(speaker.w * TROPHY_CORNER, speaker.h * 0.36),
-      from: "top",
-    };
-  }
-  const pictureBooks = layout.cells.filter((cell) => cell.books?.some((b) => !PLACES[b][0].colour));
-  const cell = pictureBooks.sort((a, b) => b.y - a.y || b.x - a.x)[0] ?? layout.cells[layout.cells.length - 1];
+function trophySignAt(layout: ShelfLayout): { left: number; top: number } {
+  const cell = trophyCellOf(layout);
   return { left: cell.x + cell.w, top: cell.y + cell.h };
+}
+
+/** The compartment the trophy sign is nailed into: the lowest holding picture books (the rightmost of them). */
+function trophyCellOf(layout: ShelfLayout): ShelfCell {
+  const pictureBooks = layout.cells.filter((cell) => cell.books?.some((b) => !PLACES[b][0].colour));
+  return pictureBooks.sort((a, b) => b.y - a.y || b.x - a.x)[0] ?? layout.cells[layout.cells.length - 1];
 }
 
 /**
@@ -864,7 +865,8 @@ function searchSignAt(layout: ShelfLayout): { left: number; top: number; size: n
   const cell = daily ?? layout.cells.filter((c) => c.books).sort((a, b) => a.y - b.y)[0] ?? layout.cells[0];
   const board = layout.planks.find((p) => p.w > p.h && Math.abs(p.y + p.h - cell.y) < 2 && p.x <= cell.x + cell.w - 1 && p.x + p.w >= cell.x + cell.w - 1);
   return {
-    left: cell.x + cell.w,
+    // Clear of the fullscreen sign nailed onto the shelf's top right corner, where the compartment reaches the right post.
+    left: Math.min(cell.x + cell.w, layout.width - layout.frame.post * 0.2 - FULLSCREEN_SIGN),
     top: board ? board.y + board.h / 2 : cell.y - layout.frame.crown / 2,
     size: Math.min(Math.max((cell.bh ?? layout.bookHeight) * SEARCH_SIGN, 26), 60),
   };
@@ -873,28 +875,15 @@ function searchSignAt(layout: ShelfLayout): { left: number; top: number; size: n
 /** The search sign's height for the books of its compartment. */
 const SEARCH_SIGN = 0.2;
 
-/**
- * Where the wooden „i“ block stands: on the board at the bottom left of the lowest compartment with picture books, a
- * little in from its left wall, sized by the books there.
- */
-function infoBlockAt(layout: ShelfLayout): CSSProperties {
-  const cell = layout.cells.filter((c) => c.books?.some((b) => !PLACES[b][0].colour)).sort((a, b) => b.y - a.y || a.x - b.x)[0] ?? layout.cells[0];
-  const size = Math.min(Math.max((cell.bh ?? layout.bookHeight) * INFO_BLOCK, 32), 84);
-  return { left: cell.x + Math.max(6, cell.w * 0.012), top: cell.y + cell.h, "--info-block": `${size}px` } as CSSProperties;
-}
-
-/** The „i“ block's width for the books of its compartment. */
-const INFO_BLOCK = 0.3;
-
-/** The share of the speaker's compartment the trophy sign in its top left corner is wide. */
-const TROPHY_CORNER = 0.42;
+/** The room the fullscreen sign takes from the shelf's right edge (`.shelf-fullscreen`: 48 px, tipped), and a gap. */
+const FULLSCREEN_SIGN = 64;
 
 /** A rectangle of the shelf's plan as a style. */
 const rect = (r: ShelfRect): CSSProperties => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 
 /**
  * A compartment of the shelf, a box going back from its opening: walls, the board's underside above and its top below,
- * the shadow inside. In it either picture books (`children`) with books spine out filling its ends, or a grown-up's thing.
+ * the shadow inside. In it picture books (`children`) with books spine out filling its ends.
  */
 function Compartment({
   cell,
@@ -902,6 +891,7 @@ function Compartment({
   spans,
   seed,
   label,
+  keep,
   children,
 }: {
   cell: ShelfCell;
@@ -909,6 +899,8 @@ function Compartment({
   spans: number[];
   seed: number;
   label?: Localized;
+  /** Room kept free at the board's right end, in px (the trophy sign's corner). */
+  keep: number;
   children?: ReactNode;
 }) {
   const t = useT();
@@ -927,21 +919,23 @@ function Compartment({
   } as CSSProperties;
   // The everyday helpers begin their board at its far left, under the sign (a visitor looks at the left first).
   const leads = cell.books?.[0] !== undefined && Boolean(PLACES[cell.books[0]][0].colour);
-  const ends = cell.books ? endsFor(cell, bh, spans, leads, layout.gap) : undefined;
-  const things = cell.things ?? [];
-  // The stack of books lying flat goes to one end, the left in one compartment, the right in the next – never to the
-  // wall with the stickers, which it would hide.
-  const stackLeft = !leads && (seed % 2 === 0 || things.includes("figure"));
+  const ends = cell.books ? endsFor(cell, bh, spans, leads, layout.gap, keep) : undefined;
+  // The stack of books lying flat goes to one end, the left in one compartment, the right in the next.
+  const stackLeft = !leads && seed % 2 === 0;
   return (
-    <div className={`shelf-cell${cell.books ? "" : ` thing ${things.join(" ")}`}`} style={style}>
+    <div className="shelf-cell" style={style}>
       <span className="shelf-cell-shade" />
-      {cell.books && <BooksLight cell={cell} bh={bh} spans={spans} leads={leads} gap={layout.gap} />}
+      {cell.books && <BooksLight cell={cell} bh={bh} spans={spans} leads={leads} gap={layout.gap} keep={keep} />}
       <span className="shelf-wall left" />
       <span className="shelf-wall right" />
       <span className="shelf-cell-ceiling" />
       <span className="shelf-cell-floor" />
       {ends && (
-        <div className="shelf-row" data-leads={leads || undefined} style={ends.grow ? ({ "--grow": `${ends.grow}px` } as CSSProperties) : undefined}>
+        <div
+          className="shelf-row"
+          data-leads={leads || undefined}
+          style={{ ...(ends.grow && { "--grow": `${ends.grow}px` }), ...(keep && { "--keep": `${keep}px` }) } as CSSProperties}
+        >
           <span className="shelf-end">
             {ends.stack > 0 && stackLeft && <Stack seed={seed} />}
             <Spines count={stackLeft ? ends.left - ends.stack : ends.left} seed={seed} />
@@ -953,41 +947,7 @@ function Compartment({
           </span>
         </div>
       )}
-      {label && cell.books && <GroupSign name={t(label)} board style={groupWidth(cell, bh, spans, layout.gap)} />}
-      {things.includes("figure") &&
-        (layout.upright ? (
-          // The stickers of the child's figure with „Wer spielt?“ written small right above them (user feedback,
-          // November 2026), on an upright shelf on its compartment's right wall.
-          <div className="shelf-side-stuck">
-            <span className="shelf-figure-ask" aria-hidden>
-              {t(WHO_PLAYS)}
-            </span>
-            <RoomStickers />
-          </div>
-        ) : (
-          // On a wide shelf in a compartment of their own in the right column under the hourglass: the two heads one
-          // above the other on its back panel, whole, and „Wer spielt?“ running down its right wall, the face seen
-          // most of in that narrow compartment (user request, 26 November 2026: over the heads side by side the words
-          // and the heads were cut off).
-          <>
-            <div className="shelf-side-stuck shelf-ask-wall">
-              <span className="shelf-figure-ask" aria-hidden>
-                {t(WHO_PLAYS)}
-              </span>
-            </div>
-            <div className="shelf-back-stuck">
-              <RoomStickers />
-            </div>
-          </>
-        ))}
-      {things.map(
-        (thing) =>
-          THINGS[thing] && (
-            <div key={thing} className="shelf-thing">
-              {THINGS[thing]?.()}
-            </div>
-          ),
-      )}
+      {label && cell.books && <GroupSign name={t(label)} group="learning" board style={groupWidth(cell, bh, spans, layout.gap, keep)} />}
     </div>
   );
 }
@@ -997,11 +957,11 @@ function Compartment({
  * the books only filling the shelf stand in its shadow (user decision, November 2026). Where the everyday helpers begin
  * the board at its far left (`leads`), it lies there too. Still: it never moves.
  */
-function BooksLight({ cell, bh, spans, leads, gap }: { cell: ShelfCell; bh: number; spans: number[]; leads: boolean; gap: number }) {
+function BooksLight({ cell, bh, spans, leads, gap, keep }: { cell: ShelfCell; bh: number; spans: number[]; leads: boolean; gap: number; keep: number }) {
   const books = cell.books ?? [];
   const span = books.reduce((sum, b) => sum + spans[b], 0);
   const width = span * bh * BOOK_ASPECT + (books.length + 1) * gap * bh;
-  return <span className="shelf-light" style={{ left: leads ? 2 : (cell.w - width) / 2, width }} />;
+  return <span className="shelf-light" style={{ left: leads ? 2 : (cell.w - keep - width) / 2, width }} />;
 }
 
 /**
@@ -1011,7 +971,7 @@ function BooksLight({ cell, bh, spans, leads, gap }: { cell: ShelfCell; bh: numb
  * first among them grows by the room it may still take (`grow`, `--grow`: up to `CALENDAR_WIDE` of its height and the
  * room before the left wall), and only what is left goes to books filling the shelf.
  */
-function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean, gap: number) {
+function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean, gap: number, keep: number) {
   const n = cell.books?.length ?? 0;
   const span = (cell.books ?? []).reduce((sum, b) => sum + spans[b], 0);
   const room = cell.w - span * bh * BOOK_ASPECT - (n + 1) * gap * bh - 4;
@@ -1020,7 +980,8 @@ function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean, g
   const tall = Math.min(cell.h * 0.9, bh * DAILY_TALL) * 0.97;
   const grow = calendar ? Math.max(0, Math.min(room, tall * (CALENDAR_WIDE + 0.12) - CALENDAR_SPINES * DAILY_SPINE * bh * BOOK_ASPECT)) : 0;
   const free = room - grow;
-  const end = leads ? 0 : free / 2;
+  // The left end's share: half of what is free besides the room kept at the right end (`keep`).
+  const end = leads ? 0 : Math.max(0, free - keep) / 2;
   // The widest spine's room, so that they never reach past the wall.
   const spine = bh * 0.17 + 1;
   const count = (space: number) => Math.max(0, Math.min(24, Math.floor(space / spine)));

@@ -7,7 +7,6 @@ import {
   MOUSE_BOOK_GAP,
   planShelf,
   railUnder,
-  SHELF_THINGS,
   type ShelfRect,
   TAKE_OUT,
   TOY_SPAN,
@@ -49,52 +48,22 @@ describe("the bookshelf", () => {
     expect(planShelf(width, height, BOOKS).cells.flatMap((c) => c.books ?? [])).toEqual([0, 1, 2, 3]);
   });
 
-  test.each(ROOMS)("each of the grown-ups' things stands in the shelf once in a %i × %i room", (width, height) => {
-    const { cells } = planShelf(width, height, BOOKS);
-    expect(cells.flatMap((c) => c.things ?? []).sort()).toEqual([...SHELF_THINGS].sort());
-    for (const cell of cells) {
-      expect(Boolean(cell.books || cell.things?.length)).toBe(true);
-      // Never among books: on a wide shelf the stickers left the helpers' wall for the column at the right (user request,
-      // 26 November 2026), where they took the books' room.
-      if (cell.books) expect(cell.things ?? []).toEqual([]);
-    }
+  // The shelf is all books (user request, 8 December 2026): the column of an hourglass, stickers, a globe and a
+  // loudspeaker at its right took their room, so the grown-ups' options went into a drawer under it (RoomDrawer), and
+  // every compartment holds books, out to the right post.
+  test.each(ROOMS)("every compartment holds books, from post to post, in a %i × %i room", (width, height) => {
+    const { cells, frame, width: w } = planShelf(width, height, BOOKS, OPTIONS(height));
+    for (const cell of cells) expect(cell.books?.length).toBeGreaterThan(0);
+    expect(Math.max(...cells.map((c) => c.x + c.w))).toBeCloseTo(w - frame.post);
+    expect(Math.min(...cells.map((c) => c.x))).toBeCloseTo(frame.post);
+    const shelf = readFileSync(new URL("../components/Bookshelf.tsx", import.meta.url), "utf8");
+    expect(shelf).toMatch(/<div className="shelf-under right">\s*<RoomDrawer \/>/);
+    expect(shelf).toMatch(/<div className="shelf-under left">\s*<RoomNotes \/>\s*<RoomFeedback \/>/);
   });
-
-  // The stickers of the child's figure are stuck on a compartment's right wall, the globe in a compartment of its own
-  // (user feedback, October 2026): on an upright shelf the shelf's right side; on a wide one in a compartment of their
-  // own under the hourglass at the right (user request, 26 November 2026).
-  test.each(ROOMS)("the stickers are on the right wall of their compartment, the globe apart from them, in a %i × %i room", (width, height) => {
-    const { cells, frame, width: w, upright } = planShelf(width, height, BOOKS);
-    const figure = cells.find((c) => c.things?.includes("figure"));
-    const globe = cells.find((c) => c.things?.includes("language"));
-    expect(figure && figure.x + figure.w).toBeCloseTo(w - frame.post);
-    expect(figure?.things).toEqual(["figure"]);
-    if (!upright) expect(figure?.y).toBeGreaterThan(cells.find((c) => c.things?.includes("playtime"))?.y ?? 0);
-    expect(globe).not.toEqual(figure);
-  });
-
-  // All the grown-ups' things in one column at the right, the hourglass – the most needed – on top in the tallest
-  // compartment (user decision, November 2026), the globe under it and the speaker at the bottom, where the trophy
-  // room's sign stands beside it (user request, 25 November 2026).
-  test.each(ROOMS.filter(([w, h]) => w > h))(
-    "a wide shelf has the things in one column at its right, the hourglass on top, in a %i × %i room",
-    (width, height) => {
-      const { cells, frame, width: w } = planShelf(width, height, BOOKS);
-      const things = cells.filter((c) => c.things && !c.books);
-      for (const cell of things) expect(cell.x + cell.w).toBeCloseTo(w - frame.post);
-      expect(things.map((c) => c.things)).toEqual([["playtime"], ["figure"], ["language"], ["music"]]);
-      // Narrow: at 12 % of the room the three compartments were too wide (user request, 25 November 2026), and on a
-      // phone narrower still (user request, 26 November 2026).
-      expect(things[0].w).toBeLessThanOrEqual(Math.max(60, Math.min(150, width * 0.1)));
-      if (height < 600) expect(things[0].w).toBeLessThanOrEqual(Math.max(50, width * 0.07) + 0.01);
-      expect(things[0].y).toBeCloseTo(frame.crown);
-      expect(things[0].h).toBe(Math.max(...things.map((c) => c.h)));
-    },
-  );
 
   // The sign with the app's name hangs on its chains in front of a wide shelf, in one line at its far left, over the tops
   // of the everyday helpers' books (user request, 29 November 2026: in three lines it stood tall and odd, and the words
-  // carved beside it took the books' room); its foxes stay on the screen, and it never reaches the things at the right;
+  // carved beside it took the books' room); its foxes stay on the screen;
   // the bottom of the screen's middle, where browsers note how to leave fullscreen, holds only the shelf's legs.
   test.each(ROOMS.filter(([w, h]) => w > h))("a wide shelf's sign hangs at its far left over the top board, in a %i × %i room", (width, height) => {
     const options = OPTIONS(height);
@@ -110,9 +79,6 @@ describe("the bookshelf", () => {
     expect(sign.y + sign.h).toBeLessThan(top.y + top.h * 0.4);
     // The foxes on its o stay inside the shelf: it starts right at the screen's top (`--top`).
     expect(sign.y - options.sign.rise).toBeGreaterThanOrEqual(-0.01);
-    // Never over the grown-ups' things at the right.
-    const things = cells.filter((c) => c.things).map((c) => c.x);
-    expect(sign.x + sign.w).toBeLessThan(Math.min(...things));
   });
 
   // Every place's books fill their board: no room is kept beside them any more for words or the sign.
@@ -172,10 +138,11 @@ describe("the bookshelf", () => {
     }
   });
 
-  // With the home page's places (the everyday helpers filling the top board, four
-  // picture books below), the picture books on a laptop are bigger than the full top board makes its books.
-  test("the picture books below are bigger than the full top board makes its books, in a 1250 × 640 room", () => {
-    const plan = planShelf(1250, 640, BOOKS_ONLY, OPTIONS(640));
+  // With the home page's places (the everyday helpers filling the top board, four picture books below), the picture
+  // books on a tablet are bigger than the full top board makes its books. (On a laptop both boards' books are now as
+  // tall as their compartments allow, since the books have the shelf's whole width, 8 December 2026.)
+  test("the picture books below are bigger than the full top board makes its books, in a 1024 × 768 room", () => {
+    const plan = planShelf(1024, 768, BOOKS_ONLY, OPTIONS(768));
     const [top, below] = plan.cells.filter((c) => c.books);
     expect(top.bh).toBeCloseTo(plan.bookHeight);
     expect(below.bh ?? 0).toBeGreaterThan(plan.bookHeight * 1.04);
@@ -210,9 +177,9 @@ describe("the bookshelf", () => {
       expect(planShelf(width, height, BOOKS, OPTIONS(height)).cells.flatMap((c) => (c.books ? [c.books] : []))).toEqual([[0], [1, 2, 3]]);
   });
 
-  // On an upright phone one picture book on each board made a tall column of single books, and „Offline spielen“ hung in
-  // the top compartment (user feedback, November 2026): the picture books stand two side by side, the everyday helpers
-  // alone on their board, and the shelf stands on legs, with the sign hanging under it at the screen's bottom right.
+  // On an upright phone one picture book on each board made a tall column of single books (user feedback, November
+  // 2026): the picture books stand two side by side, the everyday helpers alone on their board, and the shelf stands on
+  // legs, with the grown-ups' drawer under it at the screen's bottom right.
   test.each([
     [370, 700],
     [740, 1000],
@@ -229,8 +196,6 @@ describe("the bookshelf", () => {
       expect(plan.cells.flatMap((c) => (c.books ? [c.books] : []))).toEqual(boards.map((b) => [...b]));
       expect(plan.legs).toBeGreaterThanOrEqual(OPTIONS(height).legs - 0.01);
     }
-    const css = readFileSync(new URL("../styles/bookshelf.css", import.meta.url), "utf8");
-    expect(css).not.toMatch(/upright"\] \.shelf-offline/);
   });
 
   // The shelf's box lets taps through (`pointer-events: none`) and only what it lists takes them again: the ring calendar,
@@ -286,8 +251,9 @@ describe("the bookshelf", () => {
 // under the books (user feedback, 25 November 2026).
 // On a computer without a touch screen the picture books stand closer and grow by it (user request, 8 December 2026: on a
 // big monitor they were bound by the finger's room between them), still apart and never over the width of their board.
+// Measured where the board's width binds them (on a big monitor they are now as tall as their compartment allows either way).
 test("on a computer the picture books stand closer and come out bigger", () => {
-  const [width, height] = [1880, 900];
+  const [width, height] = [1024, 768];
   const spans = homeIn(width, height);
   const finger = planShelf(width, height, spans, OPTIONS(height));
   const mouse = planShelf(width, height, spans, { ...OPTIONS(height), mouse: true });
@@ -376,4 +342,14 @@ test("the ring calendar stands first at the left wall turned right, its stand to
   expect(rule(".shelf-calendar-star")).toContain("transform: translate(-50%, -50%)");
   expect(rule(".shelf-calendar-star")).toContain("top: 100%");
   expect(rule(".shelf-calendar-star")).toContain("left: 50%");
+});
+
+// The trophy sign's room beside the last picture book (`ShelfOptions.keep`) sizes that board's books, but never moves a
+// picture book up to the helpers: counted into its width, it once turned „wide“ and „Lernspiele“ lost its sign
+// (8 December 2026).
+test.each(ROOMS)("room kept beside a picture book leaves every book on its board, in a %i × %i room", (width, height) => {
+  const spans = homeIn(width, height);
+  const plain = planShelf(width, height, spans, OPTIONS(height));
+  const kept = planShelf(width, height, spans, { ...OPTIONS(height), keep: { place: 4, span: 0.7 } });
+  expect(kept.cells.map((cell) => cell.books ?? [])).toEqual(plain.cells.map((cell) => cell.books ?? []));
 });

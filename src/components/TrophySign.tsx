@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { useT } from "@/lib/language";
@@ -7,9 +7,8 @@ import { preloadPage } from "@/lib/preloadPages";
 
 /*
  * The way from the bookshelf into the trophy room (user request, November 2026): a little wooden board in 3D with a big
- * golden cup on it, nailed into a compartment's corner with three nails in its corners: on a wide shelf into the top
- * left corner of the speaker's at the bottom of the right column, over the speaker (user request, 26 November 2026), on
- * an upright one into the picture books' bottom right corner, reaching left over the books spine out there. A little in the cup glints now and then, as a trophy does in a
+ * golden cup on it, nailed with three nails in its corners into the bottom right corner of the picture books' lowest
+ * compartment, at the end of the learning games' board, reaching left over the books spine out there. A little in the cup glints now and then, as a trophy does in a
  * game (user request, November 2026: the small cup in a doorway above the loudspeaker was hardly recognised). A tap
  * turns the eye to the right – the room's wall comes round with a door in it (MuseumDoorway) –, the door opens and one
  * walks in. Before the first trophy there is nothing behind it, so the sign isn't there either.
@@ -18,13 +17,8 @@ import { preloadPage } from "@/lib/preloadPages";
 /** How long the walk from the shelf into the trophy room takes; `museum-door-*` in bookshelf.css run exactly this long. */
 const DOORWAY_MS = 1900;
 
-/**
- * The sign, the compartment's bottom right corner – its post at `left`, its floor at `top` – in px in the shelf, or
- * with `from: "top"` its top left nail, at the middles of the post (`left`) and the board above (`top`) it is nailed
- * on; and its width where that compartment sets it (`size`, the speaker's); else the books' height does
- * (`--trophy-sign`).
- */
-export function TrophySign({ left, top, size, from }: { left: number; top: number; size?: number; from?: "top" }) {
+/** The sign, the compartment's bottom right corner – its post at `left`, its floor at `top` – in px in the shelf; its width by the books' height (`--trophy-sign`). */
+export function TrophySign({ left, top }: { left: number; top: number }) {
   const t = useT();
   const navigate = useNavigate();
   const { search } = useLocation();
@@ -39,8 +33,7 @@ export function TrophySign({ left, top, size, from }: { left: number; top: numbe
       <button
         type="button"
         className="shelf-trophy-sign"
-        data-from={from}
-        style={{ left, top, ...(size && { "--trophy-sign": `${size}px` }) } as CSSProperties}
+        style={{ left, top }}
         aria-label={label}
         title={label}
         onPointerDown={(e) => {

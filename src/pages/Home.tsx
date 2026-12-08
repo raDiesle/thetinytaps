@@ -37,8 +37,9 @@ function LegalLink({ to, children }: { to: string; children: ReactNode }) {
 
 /**
  * The home page: a room with a bookshelf, its books the categories (Bookshelf). The bookshelf fills the screen and nothing
- * is to be scrolled to (user feedback, October 2026): what grown-ups read and the install hint open from the little
- * wooden „i“ block on the shelf's lowest board (RoomNotes), the legal links small in the room's corner.
+ * is to be scrolled to (user feedback, October 2026): what grown-ups read opens from the little
+ * wooden „i“ block under the shelf (RoomNotes), their options from the drawer beside it (RoomDrawer), the legal links
+ * small in the room's corner.
  */
 export function Home() {
   useTitle();

@@ -135,3 +135,7 @@ stories here too, never books of their own on the shelf.
   his two homes in „Two Homes“ (U-21), with bear parents (`mos_mama` in coral red, `mos_papa` in navy blue), a red and a
   blue front door (`mos_mama`, `mos_papa` places) and his knitted elephant; Mo wears pyjamas where the page says so.
 - Open (ideas): the parents' page after a story (U-25) and the little buckle-up song (U-28).
+- The book „Gefühle“ points here with a last line in its table of contents (`Category.seeAlso`, user request, 8
+  December 2026: the stories are about feelings too): it turns the page straight to the cards, and their corner leads
+  back to „Gefühle“ (`BackVisit`), while the book stays on its own on the shelf. Its picture there is
+  `src/components/vorschau/alltagsgeschichten.webp`, made by `bun run previews gefuehle` with the book's other lines.

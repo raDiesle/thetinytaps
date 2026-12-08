@@ -131,14 +131,15 @@ function pageBundle(count: number) {
  * The click handler of a link to another menu, which turns the page there (the router's own `viewTransition` works only
  * with a data router): as many pages at once as lie between the two in their book (`pagesBetween`). Back to the home
  * page, the bookshelf, no page turns: the book closes and goes back on the shelf (bookTravel.ts). A way back steps back
- * in the browser's history (`goBack`). A click that opens a new tab is left alone.
+ * in the browser's history (`goBack`). A click that opens a new tab is left alone. `state` goes with a page opened
+ * forward (a `BackVisit`, so its way back leads here).
  */
-export function useTurnPage(to: string, direction: TurnDirection) {
+export function useTurnPage(to: string, direction: TurnDirection, state?: unknown) {
   const turnTo = useTurnTo();
   return (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    turnTo(to, direction);
+    turnTo(to, direction, state);
   };
 }
 
@@ -149,9 +150,10 @@ export function useTurnPage(to: string, direction: TurnDirection) {
 export function useTurnTo() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  return (to: string, direction: TurnDirection) => {
-    const go = direction === "back" ? () => goBack(navigate, to) : () => navigate(to);
-    if (to === "/") putBookBack(pathname, go);
+  return (to: string, direction: TurnDirection, state?: unknown) => {
+    const go = direction === "back" ? () => goBack(navigate, to) : () => navigate(to, { state });
+    // The shelf, also with a question (the search's `/?suche=`, which a page opened from it goes back to).
+    if (to.replace(/[?#].*$/, "") === "/") putBookBack(pathname, go);
     // Forward the page turns once the next page's code is there (or a moment has passed): menus load it only as the
     // finger lands, so it is drawn before the turn instead of coming in mid-turn (preloadPages.ts).
     // A second tap meanwhile (a child's hand often lands twice) turns nothing more.

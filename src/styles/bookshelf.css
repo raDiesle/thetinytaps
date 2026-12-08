@@ -92,7 +92,7 @@
     #a87447;
 }
 
-/* The things in the shelf are buttons without a button's look: only the drawing, a little lift under a finger. */
+/* The shelf's things are buttons without a button's look: only the drawing, a little lift under a finger. */
 .room-thing {
   display: block;
   padding: 0;
@@ -126,240 +126,16 @@
   fill: #3a26143d;
 }
 
-.room-wood {
-  fill: #9a6237;
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-
-/* The wooden loudspeaker: the music of all games. */
-.room-speaker svg {
-  height: min(calc(var(--ch) * 0.62), calc(var(--cw) * 0.86 / 0.8));
-  width: auto;
-}
-
-.room-speaker-box {
-  fill: #b98552;
-  stroke: var(--ink);
-  stroke-width: 2.2;
-}
-
-.room-speaker-side {
-  fill: #8a5a33;
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-
-.room-speaker-top {
-  fill: #cf9e68;
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-
-.room-speaker-grain {
-  fill: none;
-  stroke: #5a3414;
-  stroke-opacity: 0.35;
-  stroke-width: 0.8;
-}
-
-.room-speaker-foot {
-  fill: #3a2f2a;
-}
-
-.room-speaker-edge {
-  fill: none;
-  stroke: #ffffff66;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.room-speaker-baffle {
-  fill: #2f262a;
-  stroke: #1d1619;
-  stroke-width: 1.2;
-}
-
-.room-speaker-ring {
-  stroke: #1d1619;
-  stroke-width: 0.9;
-}
-
-.room-speaker-surround {
-  fill: #1f181b;
-}
-
-.room-speaker-cap {
-  stroke: #1d1619;
-  stroke-width: 0.6;
-}
-
-.room-speaker-screw {
-  fill: #3a3236;
-}
-
-.room-speaker-light {
-  fill: #6e625a;
-}
-
-.room-speaker-light.on {
-  fill: #7fd06a;
-}
-
-.room-speaker-notes {
-  fill: var(--ink);
-  stroke: var(--ink);
-  stroke-width: 2.4;
-}
-
-.room-speaker-notes path {
-  fill: none;
-}
-
-.room-speaker-off {
-  fill: none;
-  stroke: #b0473d;
-  stroke-width: 3;
-}
-
-/* The music switched off: the speaker pales a little, so the state shows at a glance. */
-.room-speaker[aria-pressed="false"] .room-speaker-box {
-  fill: #c9ab8a;
-}
-
-/* The hourglass: the play time – smaller than its compartment allows (user request, 25 November 2026: it was too big). */
-.room-hourglass svg {
-  height: min(calc(var(--ch) * 0.52), calc(var(--cw) * 0.58 / 0.64));
-  width: auto;
-}
-
-.room-hourglass .room-wood,
-.room-spindle {
-  stroke: #3d2a1c;
-  stroke-width: 1.6;
-}
-
-.room-wood-shine {
-  fill: none;
-  stroke: #ffffff4d;
-  stroke-width: 1.5;
-}
-
-.room-post-back {
-  fill: #6b3f20;
-}
-
-.room-glass {
-  stroke: #3d3045;
-  stroke-width: 1.8;
-}
-
-.room-sand {
-  fill: #e9b860;
-}
-
-.room-sand-thread {
-  stroke: #e9b860;
-  stroke-width: 1.4;
-}
-
-.room-glass-shine {
-  fill: none;
-  stroke: #ffffffd9;
-  stroke-width: 2.2;
-}
-
-/* The globe: the language. Its lines are the language's sign 🌐. */
-.room-globe svg {
-  height: min(calc(var(--ch) * 0.8), calc(var(--cw) * 0.86 / 0.75));
-  width: auto;
-}
-
-.room-globe-sea {
-  fill: #4fa6d6;
-}
-
-.room-globe-land {
-  fill: #86c063;
-  stroke: #4f7f3a;
-  stroke-width: 1;
-}
-
-.room-globe-lines {
-  fill: none;
-  stroke: #ffffff80;
-  stroke-width: 0.9;
-}
-
-.room-globe-rim {
-  fill: none;
-  stroke: #bfe6ff;
-  stroke-opacity: 0.55;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.room-globe-outline {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.2;
-}
-
-.room-globe-ring,
-.room-globe-pin {
-  stroke: #5e4214;
-  stroke-width: 1;
-}
-
-.room-globe-pin {
-  fill: #e0b85c;
-}
-
-.room-globe-arm {
-  fill: none;
-  stroke: #b8892f;
-  stroke-width: 3.6;
-  stroke-linecap: round;
-}
-
-.room-globe-foot,
-.room-globe-foot-top {
-  stroke: #3d2a1c;
-  stroke-width: 1.4;
-}
-
-.room-globe-foot-top {
-  fill: #c99460;
-}
-
-.room-globe-plate {
-  fill: #e0b85c;
-  stroke: #7a5a1f;
-  stroke-width: 1;
-}
-
-.room-globe-name {
-  fill: #3d2a1c;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 6.4px;
-  font-weight: 700;
-}
-
-/* The two stickers on the shelf's right inner side, glossy, a little askew: the chosen one bright, the other pale. */
+/* The two stickers in the drawer's menu, glossy, a little askew: the chosen one bright, the other pale. */
 .room-stickers {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 6cqh;
-  width: 100%;
-  height: 100%;
+  gap: 34px;
+  padding: 6px 4px 4px;
 }
 
 .room-sticker {
-  --s: min(66cqw, 44cqh);
+  --s: 72px;
   position: relative;
   width: var(--s);
   height: var(--s);
@@ -425,36 +201,6 @@
     0 2px 4px #3a261466;
   opacity: 1;
   filter: none;
-}
-
-/* Side by side where the wall is deeper than tall (a low compartment on top of an upright screen's shelf). */
-@container (orientation: landscape) {
-  .room-stickers {
-    flex-direction: row;
-    gap: 6cqw;
-  }
-
-  .room-sticker {
-    --s: min(38cqw, 66cqh);
-  }
-}
-
-.head-bow {
-  fill: #ee7fae;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-
-.head-cap {
-  fill: #4f80cf;
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-
-.head-cap-brim {
-  fill: #3a64a8;
-  stroke: var(--ink);
-  stroke-width: 2;
 }
 
 /* The picture of the two families reading, hanging on the wall where the shelf leaves room for it. */
@@ -565,15 +311,12 @@
 }
 
 /*
- * „Feedback“ (RoomFeedback), a small paper slip in the room's bottom left corner, mirroring the legal links: plain paper
- * on the dark floor, so grown-ups find it, still and small, so it doesn't call a child.
+ * „Feedback“ (RoomFeedback), a small paper slip lying on the floor under the shelf beside the „i“ block: plain paper on
+ * the dark floor, so grown-ups find it, still and small, so it doesn't call a child.
  */
 .room-feedback {
-  position: absolute;
-  left: max(10px, env(safe-area-inset-left));
-  bottom: max(6px, env(safe-area-inset-bottom));
-  z-index: 3;
   padding: 3px 10px 4px;
+  white-space: nowrap;
   border: 0;
   border-radius: 3px;
   background: var(--paper-grain, none), #fbf3df;
@@ -657,93 +400,11 @@
   outline-offset: 3px;
 }
 
-/*
- * „Offline spielen“ (RoomOffline): a little sign like the name's, hanging on two short chains from the shelf's underside
- * at its right (below the globe on a wide shelf), just inside its front leg and clear of the floor's Impressum – at the
- * screen's bottom right on an upright screen too, never in its top compartment (user feedback, November 2026).
- */
-.shelf-offline {
-  /* Close under the shelf where its legs are short (a phone), so it stays clear of the Impressum on the floor below. */
-  --hang: max(0px, calc(var(--legs, 46px) * 0.4 - 15px));
-  position: absolute;
-  top: calc(100% + var(--hang));
-  right: calc(var(--post) * 1.35);
-  z-index: 2;
-}
-
 /* Above an upright shelf there is the wall's room under the name: the fullscreen sign is nailed onto the top board's
  * corner from above, clear of the stickers on the top compartment's right wall. */
 .room-scene[data-plan="upright"] .shelf-fullscreen {
   top: auto;
   bottom: calc(100% - var(--crown) * 0.8);
-}
-
-.room-offline {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.room-offline-board {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
-  padding: 0.3em 0.65em 0.35em 0.5em;
-  border: 3px solid #9a6a40;
-  border-radius: 6px 6px 4px 4px;
-  background: linear-gradient(#ffffff80, #0000 30%, #0000 80%, #a0784a26), var(--paper-grain, none), #fbf3df;
-  color: var(--ink);
-  font-size: clamp(11px, calc(var(--legs, 60px) * 0.22), 16px);
-  font-weight: 800;
-  line-height: 1.1;
-  white-space: nowrap;
-  box-shadow:
-    inset 0 0 0 1px #00000024,
-    3px 3px 6px #3a261452;
-}
-
-.room-offline-board svg {
-  flex: none;
-  width: 1.5em;
-  height: 1.5em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Its two chains, going up to the shelf's underside. */
-.room-offline-board::before,
-.room-offline-board::after {
-  content: "";
-  position: absolute;
-  bottom: calc(100% + 3px);
-  left: 14%;
-  width: 7px;
-  height: var(--hang);
-  background:
-    center bottom / 100% auto repeat-y
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Crect x='3.9' y='6' width='2.2' height='10.5' rx='1.1' fill='%235c4632'/%3E%3Cellipse cx='5' cy='4' rx='3.6' ry='3.4' fill='none' stroke='%23866548' stroke-width='1.7'/%3E%3C/svg%3E");
-  translate: -50% 0;
-  pointer-events: none;
-}
-
-.room-offline-board::after {
-  right: 14%;
-  left: auto;
-  translate: 50% 0;
-}
-
-.room-offline:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 3px;
-  border-radius: 6px;
 }
 
 /* In its menu: installing first, then what is kept. */
@@ -815,33 +476,168 @@
 }
 
 /*
- * What grown-ups read about the app (RoomNotes): a small wooden block with an „i“ painted on a cream disc, standing on
- * the lowest board at its left end (`infoBlockAt` puts its foot at `left`/`top`, its width is `--info-block`; user
- * request, 8 December 2026: a thing in the shelf, no longer the link „mehr …“ under the name's sign). Still, like
- * everything on the shelf.
+ * Under the shelf, inside its front legs (user request, 8 December 2026: the column of things at the shelf's right took
+ * the books' room, and the „i“ block alone on the lowest board looked lost): at the left the „i“ block standing on the
+ * floor with „Feedback“ beside it, at the right the grown-ups' drawer hanging from the shelf's underside. The middle stays
+ * free: the browser shows how to leave fullscreen there. Sized by the legs (`--legs`), so a phone's short ones keep it
+ * small.
  */
-.shelf-info {
+.shelf-under {
+  /* What hangs under the shelf grows with its legs, but never past 48 px: an upright screen's tall legs made the
+     drawer cover the „i“ block beside it. */
+  --under: min(var(--legs), 48px);
   position: absolute;
-  z-index: 3;
-  width: var(--info-block);
-  translate: 0 calc(-100% + var(--info-block) * 0.04);
+  top: 100%;
+  z-index: 2;
+  display: flex;
+  gap: calc(var(--under) * 0.16);
 }
 
-.shelf-info .room-info {
-  display: block;
+.shelf-under.left {
+  left: calc(var(--post) * 1.45);
+  align-items: flex-end;
+  height: calc(var(--legs) + var(--floor) * 0.22);
+}
+
+.shelf-under.right {
+  right: calc(var(--post) * 1.45);
+}
+
+.shelf-under .room-info {
+  width: calc(var(--under) * 0.78);
+}
+
+.shelf-under .room-info svg {
   width: 100%;
-  padding: 0;
+  height: auto;
+}
+
+.shelf-under .room-feedback {
+  margin-bottom: calc(var(--under) * 0.04);
+  font-size: clamp(10px, calc(var(--under) * 0.24), 14px);
+}
+
+/*
+ * The grown-ups' drawer (RoomDrawer): a wooden front hanging from the shelf's underside, darker in the shadow under it,
+ * with a brass card holder and a pull in its middle and a brass plate at either side – the language's name and the
+ * music's note. As wide as its plates and card need, never across the screen's middle.
+ */
+.room-drawer {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--under) * 0.14);
+  height: calc(var(--under) * 0.8);
+  padding: 0 calc(var(--under) * 0.16);
+  border-radius: 0 0 4px 4px;
+  background:
+    linear-gradient(#00000066, #0000 22%, #0000 78%, #0000002e),
+    var(--wood-grain-h) 0 0 / 1200px 360px,
+    var(--shelf-wood);
+  box-shadow:
+    inset 0 -2px 0 #ffffff26,
+    inset 2px 0 0 #ffffff1f,
+    inset -2px 0 0 #0000002e,
+    0 4px 8px #3a261459;
+  font-size: clamp(10px, calc(var(--under) * 0.22), 15px);
+}
+
+/* The pull: a brass card holder with the drawer's name, and the pull's bar across its foot. The whole middle is the tap. */
+.room-drawer-pull {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 0.3em;
   border: 0;
   background: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.shelf-info .room-info svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+.room-drawer-card {
+  padding: 0.12em 0.55em 0.16em;
+  border: 2px solid #b8913f;
+  border-radius: 2px;
+  background: linear-gradient(#ffffff80, #0000 40%), var(--paper-grain, none), #fbf3df;
+  box-shadow:
+    inset 0 0 0 1px #6b4a1466,
+    0 1px 1px #0000004d;
+  color: #3a2616;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.room-drawer-knob {
+  width: 3em;
+  height: 0.42em;
+  margin-top: -0.12em;
+  border-radius: 0.21em;
+  background: linear-gradient(#fbe7a6, #c99a3e 55%, #7a5418);
+  box-shadow: 0 1px 2px #0000006b;
+}
+
+/* The two brass plates: screwed onto the front, the language's with its name, the music's with its note. */
+.room-plate {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  height: max(1.9em, calc(var(--under) * 0.62));
+  padding: 0 0.5em;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #fbe7a6, #d9ad52 45%, #9c7226);
+  box-shadow:
+    inset 0 0 0 1px #6b4a14a6,
+    inset 0 1px 0 #fff6d699,
+    0 1px 2px #00000066;
+  color: #3d2a0c;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.room-plate svg {
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.room-plate-music svg ellipse {
+  fill: currentColor;
+  stroke: none;
+}
+
+.room-plate-off {
+  stroke: #8a2a1a;
+  stroke-width: 2.2;
+}
+
+/* Music off: the plate dull, its note struck through. */
+.room-plate-music[aria-pressed="false"] {
+  filter: grayscale(0.7) brightness(0.85);
+}
+
+.room-plate:focus-visible,
+.room-drawer-pull:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.room-plate:active,
+.room-drawer-pull:active {
+  translate: 0 1px;
 }
 
 .room-info-front {
@@ -881,7 +677,7 @@
   fill: #2f5f8f;
 }
 
-.shelf-info .room-info:focus-visible {
+.shelf-under .room-info:focus-visible {
   outline: 3px solid var(--ocean);
   outline-offset: 3px;
 }
@@ -1027,7 +823,7 @@
   pointer-events: none;
 }
 
-.shelf-box :is(.shelf-book, .shelf-toy, .shelf-daily, .shelf-calendar, .shelf-crate, .room-thing, .shelf-spines > .shelf-spine, .shelf-lying) {
+.shelf-box :is(.shelf-book, .shelf-toy, .shelf-daily, .shelf-calendar, .shelf-crate, .shelf-spines > .shelf-spine, .shelf-lying) {
   pointer-events: auto;
 }
 
@@ -1142,115 +938,6 @@
     linear-gradient(#00000080, #00000014 70%, #ffffff26),
     var(--wood-grain-h) 0 0 / 1200px 360px,
     #d9ae7b;
-}
-
-/* A grown-up's thing, standing on the board in the compartment's middle. */
-.shelf-thing {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  transform: translateZ(calc(var(--d) * -0.3));
-}
-
-/*
- * The stickers of the child's figure, stuck on the inner face of a compartment's right wall – on a wide shelf the top
- * compartment's, beside the everyday helpers (user feedback, November 2026): turned with the wall, seen at a slant from
- * the middle of the room.
- */
-.shelf-side-stuck {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--d);
-  container-type: size;
-  transform-origin: right center;
-  transform: rotateY(-90deg) translateZ(1px);
-}
-
-/*
- * The stickers on the back panel of their compartment under the hourglass (wide shelf, user request, 26 November 2026):
- * one above the other, each whole with its ♀ or ♂, moved like what is stuck on a back panel (`--sx`, `--sy`). They
- * stand a little left of the middle, since the right wall hides the back panel's right edge and the signs stick out at
- * the right.
- */
-.shelf-back-stuck {
-  position: absolute;
-  inset: 4% 0;
-  container-type: size;
-  transform: translate(var(--sx), var(--sy)) translateZ(calc(var(--d) * -0.97 + 2px));
-}
-
-.shelf-back-stuck .room-stickers {
-  flex-direction: column;
-  gap: 10cqh;
-  translate: -8cqw 0;
-}
-
-.shelf-back-stuck .room-sticker {
-  --s: min(38cqh, 44cqw);
-}
-
-/*
- * The ♀ or ♂ sits at the head's top right, over it, so it stays clear of the right wall (user feedback, 26 November
- * 2026: at the head's right side it was cut off there).
- */
-.shelf-back-stuck .room-sticker-sign {
-  top: calc(var(--s) * -0.12);
-  right: calc(var(--s) * -0.1);
-  translate: none;
-}
-
-/*
- * „Wer spielt?“ on the right wall of the stickers' compartment, big, across the wall from its front to its back in one
- * or two lines – the wall is deep and tall, while the back panel has room only for the heads (user request, 26 November
- * 2026). Seen at a slant the letters come out narrow like a condensed face, yet as tall as they are: running down the
- * wall they were flattened to a few pixels.
- */
-.shelf-ask-wall {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* Its room from the wall's edges is the words' own margin: on the wall, a container, a padding would measure the room. */
-.shelf-ask-wall .shelf-figure-ask {
-  position: static;
-  margin: 0 7cqw;
-  font-size: min(19cqw, 21cqh);
-  line-height: 1.1;
-  white-space: normal;
-  text-wrap: balance;
-}
-
-.shelf-cell.language .room-globe svg {
-  height: min(calc(var(--ch) * 0.8), calc(var(--cw) * 0.86 / 0.75));
-}
-
-/*
- * On a wide shelf the speaker stands big against the shelf's right wall, its right side flush with it (user feedback, 26
- * November 2026), and the trophy room's sign is nailed into the
- * compartment's top left corner above it (`trophySignAt`, `data-from="top"`; user request, 26 November 2026: beside
- * each other on the board both were small).
- */
-/* Its right side right against the wall: the front's right edge is the svg's, and nothing lies between it and the wall. */
-.room-scene[data-plan="wide"] .shelf-cell.music .shelf-thing {
-  justify-content: flex-end;
-}
-
-.room-scene[data-plan="wide"] .shelf-cell.music .room-speaker svg {
-  height: min(calc(var(--ch) * 0.66), calc(var(--cw) * 0.9 / 0.8));
-}
-
-/*
- * Nailed onto the frame's front (user feedback, 26 November 2026): its top nails on the board above, its left ones on
- * the post – `left` and `top` are those planks' middles, and the sign moves up and left by its nails' distance from its
- * corner (`--nail-at`), so each nail's head lies on the wood.
- */
-.shelf-trophy-sign[data-from="top"] {
-  translate: calc(var(--nail-at) * -1) calc(var(--nail-at) * -1);
 }
 
 /* ----- The front of the frame: the planks between compartments, the posts, the top board, the plinth ----- */
@@ -1379,7 +1066,9 @@
   height: 100%;
 }
 
+/* The right end keeps `--keep` free besides its half (the trophy sign's corner on the lowest board of picture books). */
 .shelf-end:last-child {
+  flex-basis: var(--keep, 0px);
   justify-content: flex-start;
 }
 
@@ -1443,8 +1132,6 @@
   --trophy-sign: clamp(70px, calc(var(--bh) * 0.56), 124px);
   --nail: max(5px, calc(var(--trophy-sign) * 0.1));
   --edge: max(3px, calc(var(--trophy-sign) * 0.05));
-  /* How far a nail's middle lies from the sign's edges (`::before`'s inset and half a nail). */
-  --nail-at: calc(var(--trophy-sign) * 0.03 + var(--nail) / 2);
   position: absolute;
   z-index: 3;
   display: grid;

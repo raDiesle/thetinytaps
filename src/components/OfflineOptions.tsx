@@ -5,7 +5,7 @@ import { useAppLanguage, useT } from "@/lib/language";
 import { type OfflineManifest, sizeOf } from "@/lib/offlineParts";
 import { keepsOffline, offlineChoiceOf, setOfflineSettings, usePwa } from "@/lib/pwa";
 
-// For grown-ups, behind the sign „Offline spielen“ hanging under the shelf (RoomOffline), below installing the app: whether the games are kept on the device to play without internet, and
+// For grown-ups, in the grown-ups' drawer under the shelf (RoomDrawer), below installing the app: whether the games are kept on the device to play without internet, and
 // which (user request, November 2026: „nur für die ausgewählte Sprache runterladen; ggf. könnte der User auswählen, ob
 // er auch die Sprachen runterladen will und ggf. pro Spiel (Buch) auswählen, Default: alles“). An installed app keeps
 // them by default, a browser tab only when asked. The language is never chosen here: it is the app language, which 🌐
@@ -58,7 +58,7 @@ function Pick({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-/** „Ohne Internet spielen“: keep the games on the device, with or without music and voices, and which books (behind „Offline spielen“, RoomOffline). */
+/** „Ohne Internet spielen“: keep the games on the device, with or without music and voices, and which books (in the grown-ups' drawer, RoomDrawer). */
 export function OfflineOptions() {
   const t = useT();
   const language = useAppLanguage();

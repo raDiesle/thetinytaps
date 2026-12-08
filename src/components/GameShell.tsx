@@ -9,7 +9,7 @@ import { MenuHead } from "@/components/MenuTop";
 import { CountsPlaytime, Dusk, PlaytimeNote } from "@/components/playtimeUi";
 import { SeoText, SeoWords } from "@/components/SeoText";
 import { Sky } from "@/components/Sky";
-import { categoryHref, categoryOf, hubOf, isUnfinished, pagesBetween } from "@/content/games";
+import { CATEGORIES, categoryHref, categoryOf, hubOf, isUnfinished, pagesBetween } from "@/content/games";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import { putBookBack } from "@/lib/bookTravel";
 import { FILL_CARDS, PICTURE_CARDS, useFitGrid } from "@/lib/fitGrid";
@@ -210,16 +210,26 @@ export function GameShell({
   const category = unfinished ? undefined : categoryOf(location.pathname);
   // A game standing as a card on another game's start screen (`Game.under`) goes back there.
   const hub = unfinished ? undefined : hubOf(location.pathname);
-  const back = backHref ?? (unfinished ? "/management/" : hub ? hub.href : category ? categoryHref(category) : "/");
+  // Opened from another page that is to come back (`BackVisit`): its start screen's corner goes back there too, not to
+  // the game's own menu – a book's „see also“ line (`Category.seeAlso`) opens another book's game at its cards.
+  const back = backHref ?? backTo ?? (unfinished ? "/management/" : hub ? hub.href : category ? categoryHref(category) : "/");
+  const backBook = backTo ? CATEGORIES.find((c) => categoryHref(c) === backTo) : undefined;
+  // A card picked on this start screen: the level's way back is these cards, the screen seen before, and only the cards'
+  // corner leads to the page they were opened from (a story opened from Everyday Stories' cards reached from „Gefühle“
+  // went straight back to „Gefühle“, 8 December 2026). A level opened directly (the trophy room's) goes back there.
+  const pickedHere = useRef(false);
+  const playBackTo = pickedHere.current ? undefined : backTo;
   const backText =
     backLabel ??
-    (unfinished
-      ? "Management"
-      : hub
-        ? t(hub.title)
-        : category
-          ? t(category.title)
-          : t({ de: "Alle Spiele", ru: "Все игры", en: "All Games", zh: "全部游戏", hi: "सभी खेल", es: "Todos los juegos", ar: "كل الألعاب" }));
+    (backBook
+      ? t(backBook.title)
+      : unfinished
+        ? "Management"
+        : hub
+          ? t(hub.title)
+          : category
+            ? t(category.title)
+            : t({ de: "Alle Spiele", ru: "Все игры", en: "All Games", zh: "全部游戏", hi: "सभी खेल", es: "Todos los juegos", ar: "كل الألعاب" }));
   const menu = menuAfterPlay({ startMode, leaveTo }, back);
   const address = useLevelAddress({ modes, startMode, returnTo, pathname: location.pathname });
   const { addressed, levels, home, shownLevel, setOnScreen } = address;
@@ -298,7 +308,7 @@ export function GameShell({
       setPlaying(false);
       // Back in the history too, so the phone's back button doesn't open the game again (goBack.ts).
       if (returnTo) goBack(navigate, returnTo);
-      else if (backTo) goBack(navigate, backTo);
+      else if (playBackTo) goBack(navigate, playBackTo);
       else if (menu) goBack(navigate, menu);
       else if (levels && addressed) {
         shownLevel.current = undefined;
@@ -307,8 +317,8 @@ export function GameShell({
     };
     // The page turns back from the game to its menu: as many pages as lie between them, or the book
     // closes and goes back on the shelf.
-    if (!returnTo && !backTo && menu === "/") putBookBack(location.pathname, leave);
-    else turnPageWith("back", leave, !returnTo && !backTo && menu ? pagesBetween(location.pathname, menu) : 1);
+    if (!returnTo && !playBackTo && menu === "/") putBookBack(location.pathname, leave);
+    else turnPageWith("back", leave, !returnTo && !playBackTo && menu ? pagesBetween(location.pathname, menu) : 1);
   };
   const stopRef = useRef(stop);
   stopRef.current = stop;
@@ -330,11 +340,11 @@ export function GameShell({
     else void start();
   }, []);
 
-  useLevelSync({ ...address, navigate, playing, setPlaying, mode, onMode, free, start, backTo });
+  useLevelSync({ ...address, navigate, playing, setPlaying, mode, onMode, free, start, backTo: playBackTo });
 
   if (playing) {
     // Leaving closes the book and puts it back on the shelf (see `stop`).
-    const toShelf = !returnTo && !backTo && menu === "/";
+    const toShelf = !returnTo && !playBackTo && menu === "/";
     return (
       // Resuming audio on any tap helps after a reload, when no "Los" click unlocked it.
       <div ref={playArea} className="play-area" onPointerDownCapture={unlockAudio}>
@@ -434,6 +444,7 @@ export function GameShell({
   );
 
   const pick = (id: string) => {
+    pickedHere.current = true;
     onMode?.(id);
     const href = modes?.find((m) => m.id === id)?.href;
     if (href) turnTo(href, "forward");

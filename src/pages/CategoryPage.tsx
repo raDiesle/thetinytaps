@@ -2,7 +2,7 @@ import { Navigate, useParams } from "react-router";
 import { BookContents } from "@/components/BookContents";
 import { MenuHead } from "@/components/MenuTop";
 import { Sky } from "@/components/Sky";
-import { CATEGORIES, categoryHref, hasPage, listedGames } from "@/content/games";
+import { CATEGORIES, categoryHref, hasPage, listedGames, seeAlsoGames } from "@/content/games";
 import { useT } from "@/lib/language";
 import { useUpdateBetweenGames } from "@/lib/pwa";
 import { useTitle } from "@/lib/title";
@@ -29,7 +29,7 @@ export function CategoryPage() {
         back={t({ de: "Alle Spiele", ru: "Все игры", en: "All Games", zh: "全部游戏", hi: "सभी खेल", es: "Todos los juegos", ar: "كل الألعاب" })}
         title={t(category.title)}
       />
-      <BookContents games={listedGames(category)} world={category.id} />
+      <BookContents games={listedGames(category)} seeAlso={seeAlsoGames(category)} here={categoryHref(category)} world={category.id} />
       <SeoText />
     </main>
   );
