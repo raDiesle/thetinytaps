@@ -21,7 +21,8 @@ stories here too, never books of their own on the shelf.
   „We're Moving“, U-08; `hospital.ts`: „Bruno Goes to Hospital“, U-09; `gettingDressed.ts`: „I Get Dressed!“, U-10;
   `noHitting.ts`: „Stop, Not Hit“, U-11; `takingTurns.ts`: „First You, Then Me“, U-12; `tasting.ts`: „The Tasting
   Plate“, U-13; `thunder.ts`: „Boom Goes the Sky“, U-14; `flying.ts`: „We're Flying!“, U-15; `pool.ts`: „Splash! At
-  the Pool“, U-16; `claws.ts`: „Little Claws“, U-17).
+  the Pool“, U-16; `claws.ts`: „Little Claws“, U-17; `papaAway.ts`: „Papa Goes Away“, U-18; `newYear.ts`: „Bang Goes the Sky“, U-29, the
+  New Year's Eve version of the thunder story; `makingUp.ts`: „Friends Again“, U-22; `comforting.ts`: „Bruno Comforts“, U-23).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -93,5 +94,9 @@ stories here too, never books of their own on the shelf.
   and Papa Bear's follow the place (`schwimmbad`: swimming trunks). A new thing never takes a word an older thing
   matches: Tapsi's drink in the plane is a „drinking beaker“, since „water bottle“ is Papa Fox's green metal bottle of
   „Stop, Not Hit“.
-- Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the stories U-18 onward and
-  the New Year's version of the thunder story (U-29).
+- Fireworks (and anything frightening outside) are only seen small and far away through a window, never close or in
+  the room (`thingsOf`: „firework“, „coloured light“) – match words that also catch older pages are kept out: „flash of
+  light“ would have caught the thunder story's „flash of lightning“.
+- Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the childminder's goodbye
+  (U-19, maybe a volume of Kita-Start), the stories only for parents who look for them, without a trophy (a pet dies,
+  U-20; two homes, U-21) and „Alle sind verschieden“ (U-24).

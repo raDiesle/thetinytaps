@@ -9,11 +9,12 @@ import { PACIFIER_TREE_DE as pacifierTree } from "@/games/pacifiertree/de";
 import { BOTTLE_STORY_DE as bottleStory } from "@/games/bottlestory/de";
 import { BED_STORY_DE as bedStory } from "@/games/bedstory/de";
 import { EVERYDAY_DE as everydayStories } from "@/games/everyday/de";
+import { SEO_DE as seo } from "@/content/seo.de";
 import type { LanguageTexts } from ".";
 
 // The German translations of what is written English first (root CLAUDE.md, since November 2026), one chunk loaded
-// only when the app plays in German (see index.ts). The older games are written German first into their own code and
-// need nothing here. A new German file is listed here; texts.test.ts checks that none is missing.
+// only when the app plays in German (see index.ts), and the German texts for search engines (seo.de.ts). The older
+// games are written German first into their own code and need nothing here. A new German file is listed here; texts.test.ts checks that none is missing.
 
 /** The German texts. */
 export const TEXTS: LanguageTexts = {
@@ -28,4 +29,5 @@ export const TEXTS: LanguageTexts = {
   bedStory,
   everydayStories,
   stories: { fireRescue },
+  seo,
 };

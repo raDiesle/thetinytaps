@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { LEVEL_TEXTS } from "../games/marbles/content";
-import { SEO_PAGES } from "./seo";
+import { SEO_PAGES } from "../../tools/seoPages";
 import { SEO_EN } from "./seo.en";
 
 // What the search pages say must stay true and say enough (code review R-S1, R-S3, November 2026): the book's page

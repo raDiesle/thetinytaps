@@ -10,7 +10,9 @@ import { pageModuleFor, pageModules } from "../../tools/pageStart";
 import { isUnfinished } from "./games";
 import { LEVEL_IDS, LEVELS_WITH_PAGES, levelPaths, pageOfLevel } from "./levelPages";
 import { EVERYDAY_STORIES } from "@/games/everyday/stories";
-import { isNoIndex, MOVED_PATHS, NO_INDEX_PATHS, SEO_PAGES, SEO_TEXTS, seoFor } from "./seo";
+import { isNoIndex, MOVED_PATHS, NO_INDEX_PATHS } from "./seo";
+import { SEO_TEXTS } from "./seo.de";
+import { SEO_PAGES, seoFor } from "../../tools/seoPages";
 
 // A level's address (`/abenteuer/schatzinsel/`) had no built page, so GitHub Pages answered a shared link with
 // 404.html and status 404, and the running app found no words, title or canonical link for it. The build writes the

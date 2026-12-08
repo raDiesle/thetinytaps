@@ -23,18 +23,18 @@ import {
   NO_INDEX_PATHS,
   PREVIEW_IMAGE,
   SEO_LANGUAGES,
+  SEO_PATHS,
   ROOT_LANGUAGE,
   OLD_ENGLISH_PREFIX,
-  SEO_PAGES,
-  SEO_TEXTS,
   SITE_NAME,
-  SITE_PROMISE,
   type SeoTranslation,
   TITLE_WIDTH,
   fullTitle,
   splitLanguage,
   titleWidth,
 } from "./seo";
+import { SEO_TEXTS, SITE_PROMISE } from "./seo.de";
+import { SEO_PAGES } from "../../tools/seoPages";
 import { SEO_AR } from "./seo.ar";
 import { SEO_EN } from "./seo.en";
 import { SEO_ES } from "./seo.es";
@@ -270,6 +270,11 @@ describe("search engine texts (seo.ts)", () => {
       ...LEVELS_WITH_PAGES.flatMap((game) => LEVEL_IDS[game].map((id) => `${game}${id}/`)),
     ];
     expect([...paths].sort()).toEqual([...new Set(wanted)].sort());
+  });
+
+  test("the start's list of addresses names exactly the pages that have German texts", () => {
+    // SEO_PATHS stands in the start's code, the German texts load with the German chunk (seo.de.ts): both must agree.
+    expect(SEO_PATHS).toEqual(paths);
   });
 
   test.each(SEO_TEXTS.map((page) => [page.path, page] as const))("%s: title and description fit in a search result", (_, page) => {

@@ -31,7 +31,7 @@ Wire it up (the tests in `src/content/content.test.ts` fail if one is missing):
    Lazy-load it like the other pages.
 2. `CATEGORIES` in `src/content/games.ts`: the game in the fitting category.
 3. The idea in `src/content/ideas/<area>.ts`: `done: true` (what is left becomes a new idea, see CLAUDE.md).
-   And its entry in `src/content/seo.ts`: a title with what parents search for (see the research
+   And its address in `SEO_PATHS` (`src/content/seo.ts`) and its German entry in `src/content/seo.de.ts`: a title with what parents search for (see the research
    on `/management/`), a description of 80–160 characters and a short text; true to what the game does.
    The same three in English in `src/content/seo.en.ts` (what English-speaking parents search for), for the
    page at the plain address (English is the root), and in the other five app languages in `seo.<lang>.ts` (search texts always come in all seven).

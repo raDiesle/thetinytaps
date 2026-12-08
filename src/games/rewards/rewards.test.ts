@@ -833,7 +833,7 @@ describe("the black-and-white print to colour in is advertised", () => {
   // Every picture has a `-linie` twin drawn for colouring in: a strength few charts have, so it is named where
   // grown-ups decide – the search texts, the print step's A4 choice and the print panel (CLAUDE.md, Rules).
   test("both search entries name it, in German and English", async () => {
-    const { SEO_TEXTS } = await import("@/content/seo");
+    const { SEO_TEXTS } = await import("@/content/seo.de");
     const { SEO_EN } = await import("@/content/seo.en");
     for (const path of ["/belohnungstafel/", "/tagesplan/"]) {
       const de = SEO_TEXTS.find((page) => page.path === path);
