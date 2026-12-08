@@ -478,8 +478,10 @@
 }
 
 .shelf-under .room-info {
-  /* The block as before, and the letter leaning against it as wide again by a quarter. */
-  width: calc(var(--under) * 0.96);
+  /* Block and letter grow with the legs, never past the room under the shelf (its foot on the floor, its top below the
+     shelf), and at most 64 px: at the drawer's size (`--under`) they were too small to be found (user request,
+     8 December 2026). */
+  width: min(calc(var(--legs) * 1.3), 64px);
 }
 
 .shelf-under .room-info svg {

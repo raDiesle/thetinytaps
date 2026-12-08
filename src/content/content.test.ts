@@ -528,6 +528,10 @@ describe("the app's name", () => {
     const notes = options.slice(options.indexOf("export function RoomNotes"), options.indexOf("function FeedbackNote"));
     expect(notes).toMatch(/<ParentsNote \/>\s*<FeedbackNote \/>/);
     expect(notes).toContain("room-info-envelope");
+    // Big enough to be found: sized by the legs up to 64 px, never at the drawer's small `--under` (user request, 8 December 2026).
+    const infoWidth = rule(".shelf-under .room-info").match(/\n\s*width: ([^;]+);/)?.[1];
+    expect(infoWidth).toContain("var(--legs)");
+    expect(infoWidth).not.toContain("--under");
     for (const text of [shelf, css, options]) expect(text).not.toMatch(/RoomFeedback|room-feedback/);
   });
 
