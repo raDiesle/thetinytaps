@@ -7,10 +7,11 @@ import { lazyPart } from "@/lib/lazyPart";
 /*
  * The home page's menu for grown-ups, a second way to everything besides the shelf (user requests, 8 December 2026:
  * first a search, „insbesondere für die Stories hilfreich“, then „Menü“, „praktisch den Nutzen eines alternativen
- * Menüs“): small on the shelf – a little paper sign with three drawn lines and „Menu“, pinned up in the top right corner
- * of the everyday helpers' compartment above the crate of more stories – and only once tapped a sheet over the whole
- * screen with everything there is as a map, a book's table of contents for the whole site, and a field above it that
- * narrows it to what a word finds (SearchSheet.tsx). A tap on a line opens that very page or level.
+ * Menüs“): small on the shelf – a little paper sign with a drawn magnifier and „Menu“ (the word says „everything is
+ * here“, the glass „and it can be found“; user decision, 8 December 2026: three lines only said „menu“ twice), pinned
+ * up in the top right corner of the everyday helpers' compartment above the crate of more stories – and only once
+ * tapped a sheet over the whole screen with everything there is as a map, a book's table of contents for the whole
+ * site, and a field above it that narrows it to what a word finds (SearchSheet.tsx). A tap on a line opens that very page or level.
  */
 
 /** The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search. */
@@ -43,15 +44,6 @@ const SEARCH_PARAM = "suche";
 
 /** The shelf's address with the search open on `query`. */
 export const searchAddress = (query: string) => `/?${new URLSearchParams({ [SEARCH_PARAM]: query.trim() })}`;
-
-/** Three lines, a menu's sign, drawn in the ink line of the notes, never an emoji. */
-function MenuLines() {
-  return (
-    <svg className="menu-lines" viewBox="0 0 24 24" aria-hidden>
-      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
-    </svg>
-  );
-}
 
 /** A magnifying glass drawn in the ink line of the notes, never an emoji. */
 export function SearchGlass() {
@@ -98,7 +90,7 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
         onPointerEnter={() => void sheet.load()}
         onClick={() => setOpen(true)}
       >
-        <MenuLines />
+        <SearchGlass />
         <span>{label}</span>
       </button>
       {open &&

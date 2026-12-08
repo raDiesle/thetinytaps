@@ -495,7 +495,7 @@ describe("the app's name", () => {
     // a phone's keyboard waits for a tap on the field.
     const sign = readFileSync("src/components/SiteSearch.tsx", "utf8");
     expect(sign).toContain("const label = t(MENU_LABEL);");
-    expect(sign).toMatch(/<MenuLines \/>\s*<span>\{label\}<\/span>/);
+    expect(sign).toMatch(/<SearchGlass \/>\s*<span>\{label\}<\/span>/);
     expect(readFileSync("src/components/SearchSheet.tsx", "utf8")).toContain("autoFocus={!touchOnly()}");
     expect(css).not.toContain("shelf-sign-more");
     expect(rule(".shelf-info")).toContain("position: absolute;");

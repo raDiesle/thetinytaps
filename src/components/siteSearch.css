@@ -62,7 +62,7 @@
   outline: none;
 }
 
-/* The magnifying glass on the field, in the ink line of the notes. */
+/* The magnifying glass, in the ink line of the notes: on the field and on the menu's sign on the shelf. */
 .search-glass {
   flex: none;
   width: 1.2em;
