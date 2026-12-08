@@ -1175,6 +1175,20 @@
   pointer-events: none;
 }
 
+/*
+ * The mark of a game that plays like a short film with music (`VideoMark`, `Game.video`): stuck onto the picture's bottom
+ * right corner, overlapping it a little, so it takes no room from the name below.
+ */
+.shelf-video-mark {
+  position: absolute;
+  top: calc(2cqw + 96cqw - 30cqw);
+  right: 1cqw;
+  width: 44cqw;
+  height: auto;
+  filter: drop-shadow(0 0.6cqw 0.8cqw #00000059);
+  pointer-events: none;
+}
+
 /* One line, never broken (user feedback, November 2026): as big as the label's width allows, smaller where the name is long (`--len`). */
 .shelf-daily-title {
   flex: 1 1 0;
