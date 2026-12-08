@@ -177,6 +177,11 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       },
       { label: "Tapsi mit Papa Fuchs in „Wer wohnt im Schatten?“", work: "picture", pictures: 10, effort: "M", state: "done", idea: "U-06" },
       { label: "Bruno mit Mama Bär in „Wenn die Wut kommt“", work: "picture", pictures: 11, effort: "M", state: "done", idea: "U-07" },
+      { label: "Bruno mit Papa Bär und dem Pfleger Theo in „Bruno im Krankenhaus“", work: "picture", pictures: 12, effort: "M", idea: "U-09" },
+      { label: "Bruno mit Mama und Papa Bär in „Wir ziehen um“", work: "picture", pictures: 12, effort: "M", idea: "U-08" },
+      { label: "Tapsi mit Papa Fuchs, Bruno und Mama Bär in „Stopp statt hauen“", work: "picture", pictures: 11, effort: "M", idea: "U-11" },
+      { label: "Bruno, Tapsi und Oma Bär in „Erst du, dann ich“", work: "picture", pictures: 11, effort: "M", idea: "U-12" },
+      { label: "Bruno mit Oma Bär in „Ich zieh mich an!“", work: "picture", pictures: 12, effort: "M", idea: "U-10" },
     ],
   },
   {

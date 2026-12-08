@@ -6,7 +6,9 @@ request – its spine picture `src/components/bilder/spine-alltagsgeschichten.we
 `krank-heiss`, Tapsi ill on the sofa: a bear hugging its cub looked like the cover of „Gefühle“ beside it). Short read-aloud picture stories about everyday troubles, one card per story, the cards
 grouped by sort (`SORTS` in `names.ts`, `GameMode.kind`). A card opens its story as a book with the shared `ChapterBook`
 (`sections`: a section's title stands without „Kapitel n“), its address `/alltagsgeschichten/<story id>/` with
-`?seite=`, and its end is `GameEnd` with the story's trophy; ✕ goes back to the cards. The user decided (7 December
+`?seite=`, and its end is `GameEnd` with the story's trophy and „Weiter“ – the next story's card picture, in the cards'
+order, after the last the first (U-27, `Stories` in `EverydayGame.tsx`: it reads the next one from its first page and
+the address follows, `useLevelOnScreen`); ✕ goes back to the cards. The user decided (7 December
 2026) that the bigger transitions planned before – a new sibling (H-12), the doctor (H-13), the dentist (H-107) – become
 stories here too, never books of their own on the shelf.
 
@@ -15,7 +17,9 @@ stories here too, never books of their own on the shelf.
 - `stories.ts` – the types (`EverydayStory` → sections → pages), `EVERYDAY_STORIES` in the cards' order, `MAX_LINE`.
 - `<story>.ts` – one story each, written English first (`feelingIll.ts`: „Tapsi Feels Ill“, U-03; `littlePrick.ts`: „The
   Little Prick“, U-04; `mamaComesBack.ts`: „Mama Comes Back“, U-05; `shadow.ts`: „Who Lives in the Shadow?“, U-06;
-  `anger.ts`: „When Anger Comes“, U-07; `buckleUp.ts`: „Click! Buckle Up“, U-02).
+  `anger.ts`: „When Anger Comes“, U-07; `buckleUp.ts`: „Click! Buckle Up“, U-02; and from 8 December 2026 `moving.ts`:
+  „We're Moving“, U-08; `hospital.ts`: „Bruno Goes to Hospital“, U-09; `gettingDressed.ts`: „I Get Dressed!“, U-10;
+  `noHitting.ts`: „Stop, Not Hit“, U-11; `takingTurns.ts`: „First You, Then Me“, U-12).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -64,9 +68,21 @@ stories here too, never books of their own on the shelf.
 - A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
   page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
   blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.
+- **Every story has a search page of its own** (U-26, 8 December 2026): `/alltagsgeschichten/<id>/` is in
+  `LEVELS_WITH_PAGES` (`src/content/levelPages.ts`), so the build writes it from its own entry in `seo.ts` and every
+  `seo.<lang>.ts` (title as parents search, „Der kleine Pieks – Kleinkind aufs Impfen vorbereiten“; a text telling this
+  story page by page and what a parent takes from it; German first, then the six others), with its own canonical link,
+  in the sitemap and under the book in the breadcrumbs. While a story's pictures are missing the built game leaves it
+  out, so its page stays in `WAITING_PATHS` (`seo.ts`: noindex, out of the sitemap) and the book's own text does not name
+  it yet; the queue's `after` says to take it out and name it once the last picture is made. `everyday.test.ts` fails
+  on a story without its page and on a page found while its pictures are missing (or hidden once they are there).
 - A new story: its file, its line in `EVERYDAY_STORIES`, its title in `STORY_TITLES`, its id in `LEVEL_IDS`
-  (`src/content/levelPages.ts`), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its translations in every
-  language file, its row part in `languageStatus.ts` and `mascotStatus.ts`, and the game's search texts in `seo*.ts`
-  updated where they name the stories.
-- Open (ideas): the parents' page after a story (U-25), a search page per story (U-26), „Weiter“ to the next story
-  (U-27: there are six now, but none has a menu picture yet for „Weiter“ to show), the little buckle-up song (U-28).
+  (`src/content/levelPages.ts`, in the cards' order), its search page in `seo.ts` and every `seo.<lang>.ts` (in
+  `WAITING_PATHS` until its pictures are made), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its
+  translations in every language file, its row part in `languageStatus.ts` and `mascotStatus.ts`, and the book's search
+  texts in `seo*.ts` updated where they name the stories once it shows.
+- A new person, place or thing goes into `pictures.ts` (`WHO`/`NAMED`, `PLACES`, `thingsOf`) with a match word only its
+  own pages use: „picture book“ of „We're Moving“ would have given Tapsi's bedtime pages in two older stories Bruno's
+  green book, so it is matched as „green picture book“. Bruno's clothes follow the page where it says so
+  (`brunoWears`: „Bruno in pyjamas“, „Bruno in only a nappy“, „Bruno in the green jumper“ …).
+- Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the stories U-13 onward.

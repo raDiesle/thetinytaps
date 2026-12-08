@@ -1,6 +1,6 @@
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DevTag } from "@/components/DevTag";
-import { GameEnd } from "@/components/GameEnd";
+import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import { useInnerBack } from "@/components/GameShell";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { VoiceSwitch } from "@/components/VoiceSwitch";
@@ -103,6 +103,7 @@ export function ChapterBook({
   opensAt,
   onContents,
   onAgain = onContents,
+  next,
 }: {
   /** The story, in reading order. */
   chapters: StoryChapter[];
@@ -141,6 +142,11 @@ export function ChapterBook({
   onContents: () => void;
   /** „Nochmal“ at its end: by default back to the choice (`onContents`); a book of one story at a time opens it again. */
   onAgain?: () => void;
+  /**
+   * „Weiter“ at its end: the next story with its card's picture, where the book holds several stories read one after
+   * the other (the everyday stories, U-27). Without it the end has only „Nochmal“, small in the corner.
+   */
+  next?: NextLevel;
 }) {
   const t = useT();
   const { id: language } = useAppLanguage();
@@ -309,8 +315,8 @@ export function ChapterBook({
           <VoiceSwitch on={stored.voice} onToggle={() => store({ voice: !stored.voice })} />
         </div>
       )}
-      {/* One story, so only „Nochmal“; small in the corners, so the last picture stays free. */}
-      {last && <GameEnd delayMs={600} onAgain={onAgain} corners level={level} />}
+      {/* One story: only „Nochmal“, small in the corners, so the last picture stays free; with a next story „Weiter“ shows its picture. */}
+      {last && <GameEnd delayMs={600} onAgain={onAgain} corners={!next} next={next} level={level} />}
       <DevTag code={here.code} id={page.id} />
       <FeedbackLayer effects={effects} />
     </div>

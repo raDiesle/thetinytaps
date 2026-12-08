@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChapterBook, withPictures } from "@/components/ChapterBook";
-import { GameShell, type GameMode, useLeaveGame } from "@/components/GameShell";
+import type { NextLevel } from "@/components/GameEnd";
+import { GameShell, type GameMode, useLeaveGame, useLevelOnScreen } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
 import { stepIndexInAddress } from "@/lib/stepAddress";
@@ -47,7 +48,7 @@ export function EverydayGame() {
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
   return (
     <GameShell previews={previews} title={t(EVERYDAY_TITLE)} modes={modes} mode={story?.id} onMode={(id) => update({ story: id })}>
-      {story && <EverydayPlay key={story.id} story={story} />}
+      {story && <Stories key={story.id} first={story} />}
     </GameShell>
   );
 }
@@ -56,12 +57,35 @@ export function EverydayGame() {
 const translationsOf = (story: EverydayStory) =>
   Object.fromEntries(Object.entries(EVERYDAY_TRANSLATIONS).flatMap(([language, stories]) => (stories?.[story.id] ? [[language, stories[story.id]]] : [])));
 
+/**
+ * The story picked on a card, and after it the ones „Weiter“ goes on to (U-27): the next card's story in the cards'
+ * order, after the last the first, shown with its card's picture. The address names the story on screen.
+ */
+function Stories({ first }: { first: EverydayStory }) {
+  const t = useT();
+  const [run, setRun] = useState({ id: first.id, n: 0 });
+  useLevelOnScreen(run.id);
+  const at = Math.max(
+    0,
+    PLAYED.findIndex((s) => s.id === run.id),
+  );
+  const story = PLAYED[at];
+  const following = PLAYED.length > 1 ? PLAYED[(at + 1) % PLAYED.length] : undefined;
+  const next: NextLevel | undefined = following && {
+    name: t(titleOf(following)),
+    onNext: () => setRun((r) => ({ id: following.id, n: r.n + 1 })),
+    picture: previews[`${following.id}.webp`],
+  };
+  return <EverydayPlay key={run.n} story={story} next={next} fromStart={run.n > 0} />;
+}
+
 /** One story read as a book; „Nochmal“ at its end opens it again from its first page, the corner goes back to the cards. */
-function EverydayPlay({ story }: { story: EverydayStory }) {
+function EverydayPlay({ story, next, fromStart }: { story: EverydayStory; next?: NextLevel; fromStart: boolean }) {
   const leave = useLeaveGame();
   const pictureOf = useMemo(() => picturesOf(story.id), [story.id]);
   // A link to one of its pages (`?seite=4`) opens it there; else it starts on its first page.
-  const [opened] = useState(() => stepIndexInAddress(pagesOf(story).length) ?? 0);
+  // A story „Weiter“ went on to starts on its first page, whatever the address said of the story before.
+  const [opened] = useState(() => (fromStart ? 0 : (stepIndexInAddress(pagesOf(story).length) ?? 0)));
   const [round, setRound] = useState(0);
   return (
     <ChapterBook
@@ -78,6 +102,7 @@ function EverydayPlay({ story }: { story: EverydayStory }) {
       opensAt={round === 0 ? opened : 0}
       onContents={leave}
       onAgain={() => setRound((r) => r + 1)}
+      next={next}
     />
   );
 }

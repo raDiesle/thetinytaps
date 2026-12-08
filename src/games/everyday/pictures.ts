@@ -28,9 +28,22 @@ const FOXES = "src/components/bilder/buch-fuechse.webp";
 const tapsiWears = (page: EverydayPage) =>
   /pyjamas/.test(page.picture) ? "light-blue pyjamas with small yellow stars" : "a light-blue T-shirt and light-blue trousers";
 
+/**
+ * Bruno's clothes: his red T-shirt and blue dungarees, unless the page's picture text says otherwise by one of these
+ * phrases – getting dressed at Grandma's („I Get Dressed!“) goes from pyjamas over a nappy to the green jumper.
+ */
+function brunoWears(page: EverydayPage) {
+  if (/Bruno in only a nappy/.test(page.picture)) return "wearing only a white nappy";
+  if (/Bruno in his red T-shirt and nappy/.test(page.picture)) return "in a red T-shirt and a white nappy, his blue dungarees not on yet";
+  if (/Bruno in pyjamas/.test(page.picture)) return "in red pyjamas with small white dots";
+  if (/Bruno in the green jumper/.test(page.picture))
+    return "in a green knitted jumper with a big white snowflake on its front over his red T-shirt, the red collar just showing, and blue dungarees";
+  return "in a red T-shirt and blue dungarees";
+}
+
 /** Everyone who can be in a picture, in the same clothes as in the other books (Kita-Start, „Sleep Tight“, „Abstillen“). */
 const WHO: Record<Cast, (page: EverydayPage) => string> = {
-  bruno: () => `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, in a red T-shirt and blue dungarees, ${BEAR_TAIL}`,
+  bruno: (page) => `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, ${brunoWears(page)}, ${BEAR_TAIL}`,
   papa: () => `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, in a mustard-yellow sweater and grey trousers, ${BEAR_TAIL}`,
   mama_baer: () =>
     `Mama Bear, a grown-up bear woman with dark-brown fur like Bruno's, in a pink cardigan over a light-pink shirt and dark-blue trousers, ${BEAR_TAIL}`,
@@ -44,6 +57,8 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
     `Lena, the babysitter, a young grown-up bear woman with light honey-brown fur and round ears, in a turquoise hoodie and dark-blue jeans, a small orange clip in her hair-tuft, ${BEAR_TAIL}`,
   aerztin: () =>
     `the doctor, a grown-up bear woman with grey-brown fur and round ears, small square glasses, in a white doctor's coat over a light-green shirt, a stethoscope round her neck, ${BEAR_TAIL}`,
+  pfleger: () =>
+    `Theo the nurse, a grown-up bear man with light-brown fur and round ears and a kind smile, in light-blue scrubs (a short-sleeved light-blue top and light-blue trousers) and white soft shoes, ${BEAR_TAIL}`,
 };
 
 /** How a prompt names a character who is not in a picture its reference shows them in. */
@@ -57,6 +72,7 @@ const NAMED: Record<Cast, string> = {
   papa_fuchs: "Papa (the grown-up fox man with glasses)",
   lena: "Lena (the babysitter, a young bear woman)",
   aerztin: "the doctor (the bear woman in a white coat)",
+  pfleger: "Theo (the nurse, a bear man in light-blue scrubs)",
 };
 
 /** Whether a character is one of the fox family. */
@@ -103,6 +119,34 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     text: "A friendly, bright children's doctor's room: an examination couch with a white paper sheet on the left, a chair beside it, a desk with a small lamp and a jar of colourful plasters on the right, a cabinet with a few boxes, a big window with daylight, a poster of a smiling sun without any words.",
     ref: BEARS,
   },
+  spielplatz: {
+    text: "A friendly small playground in a park in daylight, seen at a child's eye height: on the left a sandpit with a low wooden edge, in the middle a wooden swing frame with two swings hanging on ropes, on the right a small red slide, green grass, a wooden bench at the back, a few round trees and a path.",
+    ref: BEARS,
+  },
+  umzug: {
+    text: "The street in front of the bear family's house in friendly daylight: a big plain light-blue moving van parked at the kerb with its back doors wide open and a wide ramp down to the pavement, a few closed moving boxes standing on the pavement beside it, the house's front door open behind, a tree and a low hedge.",
+    ref: BEARS,
+  },
+  neues_zimmer: {
+    text: "Bruno's new small bedroom in the bear family's new home, seen at a child's eye height: pale-yellow walls, a light wooden floor, a door on the left, a big window on the right with a wide white windowsill and a view of a green tree and the quiet street outside. What stands in the room changes from page to page as the picture says.",
+    ref: BEARS,
+  },
+  krankenzimmer: {
+    text: "A friendly, bright room in a children's hospital, seen at a child's eye height: on the left a child's hospital bed with low side rails, white sheets and a light-blue blanket, right beside it a low fold-out bed for a parent with a green blanket, a small bedside cabinet with a lamp between them, a chair by a big window at the back, a cheerful painting of a smiling sun and clouds on the wall without any words; no medical machines, tubes or needles.",
+    ref: BEARS,
+  },
+  narkose: {
+    text: "The bright, calm room before the operation in a children's hospital: a hospital trolley bed with white sheets and a soft pillow in the middle, soft light, light-green walls with a painted rainbow and clouds without any words, a small low trolley beside the bed with the soft breathing mask on it; no needles, no syringes, no sharp tools, no blood, no machines with screens.",
+    ref: BEARS,
+  },
+  oma_zimmer: {
+    text: "Grandma Bear's small cosy guest room where Bruno slept, in fresh winter morning light: on the left a small wooden bed with a colourful patchwork quilt, in the middle a soft round rug, on the right a wooden chest of drawers with a tall standing mirror beside it, at the back a window with light curtains, white snow on the sill and snowy trees outside.",
+    ref: GRANDMA,
+  },
+  schnee: {
+    text: "Grandma Bear's garden on a bright winter morning, covered in deep fresh snow: her little house with the green front door, snow on its roof and windowsills, a small fir tree with snow on its branches, a low wooden fence, a pale blue sky.",
+    ref: GRANDMA,
+  },
 };
 
 /** What comes back from page to page, so it stays the same – each only once. */
@@ -136,6 +180,50 @@ function thingsOf(page: EverydayPage): string[] {
   if (/night light/.test(page.picture)) things.push("The night light is a small round lamp shaped like a moon on the night table, glowing a warm soft yellow.");
   if (/cushion/.test(page.picture) && page.place === "zuhause") things.push("The big cushion is a soft round blue floor cushion; there is only one.");
   if (/blanket/.test(page.picture) && page.place === "wohnzimmer") things.push("The blanket on the sofa is a soft light-green blanket; there is only one.");
+  if (/moving box/.test(page.picture))
+    things.push("The moving boxes are plain light-brown cardboard boxes closed with brown tape, with no writing, labels or pictures on them.");
+  if (/Bruno's box/.test(page.picture))
+    things.push("Bruno's box is a smaller light-brown cardboard box with one big red paw print painted on its side and no writing; there is only one.");
+  if (/striped ball/.test(page.picture)) things.push("The striped ball is Bruno's small soft ball with red and white stripes; there is only one.");
+  if (/green picture book/.test(page.picture))
+    things.push("The picture book is Bruno's small square picture book with a green cover showing a yellow sun, no words on it; there is only one.");
+  if (/Bruno's bed/.test(page.picture))
+    things.push(
+      "Bruno's bed is a small wooden child's bed with a blanket of blue and white checks and a white pillow; it is the same bed in the moving van and in the new room, and there is only one.",
+    );
+  if (/moving van/.test(page.picture))
+    things.push("The moving van is big, plain and light blue, with no writing, letters or pictures on it; there is only one.");
+  if (/wristband/.test(page.picture))
+    things.push("The wristband is a soft plain light-blue band round Bruno's wrist with nothing written on it; there is only one.");
+  if (/breathing mask/.test(page.picture))
+    things.push(
+      "The breathing mask is a small soft see-through child's mask for nose and mouth, on a short soft tube; it looks gentle, not scary, and there is no needle, syringe or sharp tool anywhere in the picture.",
+    );
+  if (/bandage/.test(page.picture))
+    things.push("A bandage here is a soft clean white gauze bandage wound round the head over one ear; there is no blood anywhere.");
+  if (/ice cream/.test(page.picture))
+    things.push("The ice cream is a small paper tub of pale-yellow vanilla ice cream with a little wooden spoon; there is only one.");
+  if (/two jumpers/.test(page.picture))
+    things.push("The two jumpers are knitted: a green one with a big white snowflake on its front and a plain orange one; each only once.");
+  else if (/green jumper/.test(page.picture)) things.push("The green jumper is knitted, with a big white snowflake on its front; there is only one.");
+  if (/fresh nappy/.test(page.picture)) things.push("The fresh nappy is a plain white nappy; there is only one fresh one.");
+  if (/changing mat/.test(page.picture)) things.push("The changing mat is a soft light-yellow padded mat lying on the rug; there is only one.");
+  if (/striped sock/.test(page.picture)) things.push("The socks are small red-and-white striped socks, one pair.");
+  if (/snow boots/.test(page.picture))
+    things.push("The snow boots are a pair of small dark-blue children's snow boots with a white fleece rim; only one pair.");
+  if (/woolly hat/.test(page.picture)) things.push("The woolly hat is Bruno's red knitted hat with a white bobble; there is only one.");
+  if (/standing mirror/.test(page.picture))
+    things.push(
+      "The mirror is a tall standing mirror in a wooden frame; it only shows the reflection of whoever stands in front of it – the same characters, never anyone more.",
+    );
+  if (/digger/.test(page.picture))
+    things.push("The toy digger is Tapsi's small yellow plastic toy excavator with a black arm and a little scoop, a toy for the sandpit; there is only one.");
+  if (/bucket/.test(page.picture)) things.push("The sand bucket is Bruno's small red plastic toy bucket; there is only one.");
+  if (/water bottle/.test(page.picture)) things.push("The water bottle is Papa's small green metal drinking bottle, cool to the touch; there is only one.");
+  if (/tied up over the top bar/.test(page.picture))
+    things.push(
+      "The swing frame is made of wood with two swings side by side, each a red seat on two ropes; only one can be used today: the second swing's seat is tied up over the top bar with its ropes wound round it, high out of reach, so nobody can sit on it. There is only one free swing.",
+    );
   return things;
 }
 
@@ -183,7 +271,10 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 
 /** What is left once a story's last picture is made. */
 const after = (story: EverydayStory) =>
-  `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.`;
+  `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
+
+/** The stories queued on 8 December 2026 (U-08 to U-12), whose search pages wait for their pictures (`WAITING_PATHS`). */
+const WAITING = ["krankenhaus", "umzug", "hauen", "abwechseln", "anziehen"];
 
 /** A page's queue entry. */
 export function everydayPicture(story: EverydayStory, page: EverydayPage): QueuedPicture {
@@ -198,7 +289,7 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
     ref: refOf(story, page),
     alone: "story picture",
     after: after(story),
-    date: "2026-12-07",
+    date: WAITING.includes(story.id) ? "2026-12-08" : "2026-12-07",
   };
 }
 

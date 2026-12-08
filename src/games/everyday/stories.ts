@@ -3,10 +3,15 @@ import type { EnglishFirst } from "@/lib/language";
 import { ANGER } from "./anger";
 import { BUCKLE_UP } from "./buckleUp";
 import { FEELING_ILL } from "./feelingIll";
+import { GETTING_DRESSED } from "./gettingDressed";
+import { HOSPITAL } from "./hospital";
 import { LITTLE_PRICK } from "./littlePrick";
 import { MAMA_COMES_BACK } from "./mamaComesBack";
+import { MOVING } from "./moving";
 import { STORY_TITLES } from "./names";
+import { NO_HITTING } from "./noHitting";
 import { SHADOW } from "./shadow";
+import { TAKING_TURNS } from "./takingTurns";
 
 // „Everyday Stories“ (idea U-01, user request, 7 December 2026): short read-aloud stories about everyday troubles, a book
 // of its own on the shelf (since 8 December 2026), one card each, grouped by sort. Each story is a list of a few sections (`StoryChapter`, whose titles
@@ -17,13 +22,28 @@ import { SHADOW } from "./shadow";
 export type StorySort = "arzt" | "abschied" | "angst" | "wut" | "unterwegs" | "alltag";
 
 /** Who can be in a story's pictures, each described once in `pictures.ts`. */
-export type Cast = "bruno" | "papa" | "mama_baer" | "oma" | "tapsi" | "mama" | "papa_fuchs" | "lena" | "aerztin";
+export type Cast = "bruno" | "papa" | "mama_baer" | "oma" | "tapsi" | "mama" | "papa_fuchs" | "lena" | "aerztin" | "pfleger";
 
 /**
  * Where a page's picture is; each place's first page is drawn from the family pictures, its later pages from that one –
  * except Tapsi's home (`wohnzimmer`, `kinderzimmer`), drawn from the chapter books' pictures, so every book shows one home.
  */
-export type Place = "zuhause" | "auto" | "fahrt" | "oma" | "wohnzimmer" | "kinderzimmer" | "wartezimmer" | "sprechzimmer";
+export type Place =
+  | "zuhause"
+  | "auto"
+  | "fahrt"
+  | "oma"
+  | "wohnzimmer"
+  | "kinderzimmer"
+  | "wartezimmer"
+  | "sprechzimmer"
+  | "spielplatz"
+  | "umzug"
+  | "neues_zimmer"
+  | "krankenzimmer"
+  | "narkose"
+  | "oma_zimmer"
+  | "schnee";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -61,7 +81,19 @@ export interface EverydayStory {
 export const MAX_LINE = 110;
 
 /** Every story, in the order of their cards (sorts in `SORTS` order, then as written). */
-export const EVERYDAY_STORIES: EverydayStory[] = [FEELING_ILL, LITTLE_PRICK, MAMA_COMES_BACK, SHADOW, ANGER, BUCKLE_UP];
+export const EVERYDAY_STORIES: EverydayStory[] = [
+  FEELING_ILL,
+  LITTLE_PRICK,
+  HOSPITAL,
+  MAMA_COMES_BACK,
+  MOVING,
+  SHADOW,
+  ANGER,
+  NO_HITTING,
+  TAKING_TURNS,
+  BUCKLE_UP,
+  GETTING_DRESSED,
+];
 
 /** A story's title, in every app language (`names.ts`). */
 export const titleOf = (story: EverydayStory): EnglishFirst => STORY_TITLES[story.id];

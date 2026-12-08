@@ -194,6 +194,80 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Kurze Geschichten mit Bildern über kleine Nöte im Alltag, Seite für Seite, der Text unter jedem Bild zum gemeinsamen Vorlesen. In jeder macht ein Fuchs- oder Bärenkind selbst einen kleinen Schritt, und ein Erwachsener hilft daneben. Der kleine Bär Bruno wird geimpft: Mama Bär sagt ihm ehrlich, dass es kurz piekst, im Wartezimmer üben sie das Pusten wie bei einer Kerze, Bruno ruft „Aua!“ und weint auf ihrem Schoß, sucht sich sein Pflaster mit Sternen selbst aus und impft zu Hause seinen Teddy. Der kleine Fuchs Tapsi ist krank: Mama sagt, was als Nächstes kommt, und wo es eine Wahl gibt, wählt Tapsi – Löffel oder kleine Spritze, roter oder blauer Becher – und gibt dem Kuschelhasen auch Spiel-Tropfen. Bevor Mama am Abend ausgeht, kommt Lena, die Babysitterin, erst einmal zum Spielen. Mama sagt, dass Tapsi traurig ist, verabschiedet sich so wie immer – ein Kuss auf die Nase, eine Umarmung, Winken am Fenster –, verspricht, heimzukommen, wenn Tapsi schläft, und am Morgen ist sie da. Nachts erschreckt ein großer Schatten an der Wand Tapsi: Papa kommt sofort, nimmt den Schreck ernst und gibt Tapsi die Taschenlampe – es ist nur der Bademantel –, und dann machen die beiden Schattentiere. Als Brunos Turm umfällt, ist er so wütend, dass er stampft und schreit. Mama setzt sich neben ihn und sagt nur „Du bist wütend“, hält seine Pfote, als er einen Klotz werfen will, lässt ihn auf einem Kissen stampfen, sie pusten die Wut zusammen weg und bauen den Turm neu. Und am Auto wird Bruno ganz steif vor dem Kindersitz: Papa Bär sagt, was Bruno fühlt, und lässt ihn wählen, wie er einsteigt – ob angeschnallt wird, ist dabei nie die Frage. Geschichten, die Eltern zeigen, wie ein Pieks, Medizin, ein Abschied, Angst im Dunkeln, ein Wutanfall und ein „Nein!“ am Kindersitz ohne Streit gelingen können. Jede Karte zeigt, wie viele Seiten ihre Geschichte hat, und unter jedem Bild steht, auf welcher Seite man gerade ist und wie viele noch kommen.",
   },
   {
+    path: "/alltagsgeschichten/krank/",
+    title: "Tapsi ist krank – Geschichte zu Fieber und Medizin",
+    description: "Bildergeschichte zum Vorlesen: Tapsi hat Fieber, wählt für die Medizin Löffel oder kleine Spritze und zählt bei den Nasentropfen selbst mit.",
+    text: "Tapsi ist heiß und müde und will nur mit dem Kuschelhasen auf dem Sofa liegen. Mama fühlt Tapsis Stirn und sagt ruhig, was jetzt kommt: Das Thermometer kommt unter den Arm, Tapsi drückt den Hasen und hält still, und zusammen zählen sie, bis es piept. Fieber – der Körper kämpft gegen die Erkältung. Die Medizin muss sein, aber wo es eine Wahl gibt, wählt Tapsi: den Löffel oder die kleine Spritze, danach den roten oder den blauen Becher für einen großen Schluck Wasser. Bei den Nasentropfen zählt Tapsi selbst „eins, zwei, drei“, und gleich darauf bekommt auch der Hase Spiel-Tropfen. Am Abend liest Papa im Bett vor, Tapsi kuschelt sich ein und ruht sich aus, und am nächsten Morgen wacht Tapsi kühl und hungrig auf und will spielen. Wer ein Kleinkind hat, das sich gegen Fiebermessen, Medizin oder Nasentropfen wehrt, findet hier, was oft hilft: ehrlich und kurz sagen, was kommt, eine kleine Wahl lassen, wo es eine gibt, mit dem Kuscheltier vorspielen – und nie mit der Medizin drohen. Elf Seiten in fünf kurzen Abschnitten, mit einem Satz unter jedem Bild zum gemeinsamen Vorlesen.",
+  },
+  {
+    path: "/alltagsgeschichten/pieks/",
+    title: "Der kleine Pieks – Kleinkind aufs Impfen vorbereiten",
+    description:
+      "Bruno, der kleine Bär, wird geimpft: Mama sagt ehrlich, dass es kurz piekst, sie üben Pusten wie bei einer Kerze, und Teddy bekommt danach auch ein Pflaster.",
+    text: "Heute wird Bruno, der kleine Bär, geimpft, und Mama Bär sagt es ihm ehrlich: „Es piekst kurz. Ich halte dich.“ Bruno nimmt Teddy mit, damit er ihn festhalten kann. Im Wartezimmer sitzt er auf Mamas Schoß und schaut die Fische an, und Mama zeigt ihm, wie man pustet, so wie bei einer Kerze. Die Ärztin, selbst eine Bärin, sagt Hallo und erklärt, was sie macht: erst über den Arm wischen, dann kommt ein kleiner Pieks. Bruno sitzt auf Mamas Schoß, drückt Teddy und pustet kräftig. Pieks – „Aua!“, und Bruno weint. Mama hält ihn und sagt: „Das hat wehgetan. Ich bin da.“ Dann ist es vorbei, langsam hören die Tränen auf, und Bruno sucht sich sein Pflaster mit den gelben Sternen selbst aus. „Es hat gepiekst. Und ich hab gepustet!“ Zu Hause ist Bruno der Arzt und impft Teddy, der auch ein Pflaster bekommt. Die Geschichte zeigt, was Kindern vor einer Spritze oft hilft: ehrlich sagen, dass es kurz wehtut, statt „das tut nicht weh“, auf dem Schoß festhalten, ein Kuscheltier und das Pusten – und Weinen darf sein. Eine Nadel ist auf keinem Bild zu sehen, und die Geschichte passt genauso, wenn Blut abgenommen wird.",
+  },
+  {
+    path: "/alltagsgeschichten/wiederkommen/",
+    title: "Mama kommt wieder – wenn das Kind beim Abschied weint",
+    description:
+      "Tapsi lernt Lena, die Babysitterin, erst beim Spielen kennen. Abends verabschiedet sich Mama wie immer, und am Morgen weckt sie Tapsi, wie versprochen.",
+    text: "Bevor Mama am Abend ausgeht, kommt Lena, die Babysitterin, erst einmal zum Spielen, und Mama bleibt dabei. Tapsi zeigt Lena die Bauklötze, und zusammen bauen sie einen Turm. Am Abend zieht Mama ihren Mantel an, Tapsi lässt die Ohren hängen und ruft: „Geh nicht!“ Mama kniet sich hin und sagt, was Tapsi fühlt: „Du bist traurig, dass ich gehe. Das ist in Ordnung.“ Dann kommt ihr Abschied, so wie immer: ein Kuss auf die Nase und eine große Umarmung. Mama legt Tapsi ihr rotes Halstuch um und verspricht: „Wenn du schläfst, komme ich nach Hause. Und am Morgen bin ich da.“ Tapsi winkt am Fenster. Das Halstuch riecht nach Mama, Tapsi isst mit Lena Brot und Gurke, hört im Bett eine Geschichte und schläft mit dem Halstuch ein. Am Morgen weckt Mama Tapsi – sie ist wiedergekommen, so wie sie es gesagt hat. Für Eltern, deren Kind weint, wenn sie gehen: nie heimlich verschwinden, die Babysitterin erst gemeinsam kennenlernen, ein kurzer Abschied, der immer gleich ist, die Rückkehr so sagen, wie ein Kind die Zeit versteht, und das Versprechen halten.",
+  },
+  {
+    path: "/alltagsgeschichten/schatten/",
+    title: "Wer wohnt im Schatten? – Kinder mit Angst im Dunkeln",
+    description:
+      "Nachts erschreckt ein großer Schatten an der Wand Tapsi. Papa nimmt die Angst ernst, mit der Taschenlampe schauen beide nach und machen dann Schattentiere.",
+    text: "Papa sagt Gute Nacht und macht das große Licht aus, nur das kleine Nachtlicht leuchtet noch. Da sieht Tapsi einen großen dunklen Schatten an der Wand und ruft nach Papa. Papa kommt sofort, setzt sich aufs Bett und nimmt den Schreck ernst: „Du hast dich erschreckt. Zeig mal.“ Er lacht nicht und sagt nicht, dass da nichts ist, sondern schaut selbst an die Wand: „Komm, wir finden zusammen heraus, was das ist.“ Dann gibt er Tapsi die Taschenlampe, Tapsi schaltet sie ein – klick! – und leuchtet an die Wand: Es ist nur der Bademantel am Haken. Jetzt macht Tapsi selbst Schatten, einen Hasen mit langen Ohren und einen Vogel, der fliegt, und Papa einen großen Bären, über den Tapsi lacht. Schatten sind nur Licht und Dunkel. Das Nachtlicht bleibt an, der Kuschelhase hält neben dem Kissen Wache, Papa streichelt Tapsis Kopf, und Tapsi schläft ein. Angst im Dunkeln ist bei Kleinkindern häufig; die Geschichte zeigt, wie man sie ernst nimmt, dem Kind selbst das Licht in die Hand gibt und gemeinsam nachschaut, statt die Angst wegzureden.",
+  },
+  {
+    path: "/alltagsgeschichten/wut/",
+    title: "Wenn die Wut kommt – Bildergeschichte zum Wutanfall",
+    description:
+      "Brunos Turm fällt um, und er stampft und schreit vor Wut. Mama setzt sich daneben, benennt die Wut, hält die Grenze, und zusammen bauen sie den Turm neu.",
+    text: "Bruno baut einen hohen Turm, Klotz auf Klotz, höher und höher – und krach, der Turm fällt um. Bruno ist so wütend, dass er mit den Füßen stampft und „Nein! Nein! Nein!“ ruft. Mama Bär schimpft nicht und redet nicht auf ihn ein: Sie setzt sich neben ihn auf den Boden und sagt nur: „Du bist wütend.“ Als Bruno einen Klotz werfen will, hält sie seine Pfote: „Nicht werfen. Stampfen darfst du.“ Also stampft Bruno auf das große Kissen, stampf, stampf, stampf. Dann pustet Mama langsam aus, Bruno pustet mit, und die Wut fliegt davon. Nach und nach wird Bruno leiser, seine Pfoten fühlen sich wieder weich an, er klettert auf Mamas Schoß, und sie kuscheln ganz lange. Zum Schluss bauen sie den Turm zusammen neu. Eine Geschichte vom Anfang der Wut bis zum Wiedergutsein, für Eltern, deren Kind schreit, wenn etwas nicht klappt oder es seinen Willen nicht bekommt: Ein Wutanfall ist Überforderung, kein Ungehorsam – daneben bleiben, das Gefühl benennen, die Grenze halten und etwas zeigen, das erlaubt ist, erst beruhigen und dann gemeinsam neu anfangen.",
+  },
+  {
+    path: "/alltagsgeschichten/anschnallen/",
+    title: "Klick! Anschnallen – Kind will nicht in den Autositz",
+    description:
+      "Bruno will nicht in den Kindersitz und macht sich steif. Papa Bär benennt sein Gefühl, lässt ihn wählen, wie er einsteigt, und Bruno macht selbst Klick.",
+    text: "Heute fahren Bruno und Papa Bär zu Oma, und Bruno packt Teddy in den kleinen Rucksack. Papa sagt vorher Bescheid: „Noch ein Turm, dann gehen wir zum Auto.“ Am Auto macht sich Bruno trotzdem ganz steif: „Nein! Ich will spielen!“ Papa kniet sich hin und sagt, was er sieht: „Du willst lieber spielen. Das ist schwer.“ Dann fragt er, ob Bruno selbst einsteigen oder hineingehoben werden will. „Selbst!“ Bruno klettert in den Kindersitz, drückt das Schloss zusammen – klick! –, Papa zieht die Gurte fest und prüft sie, und Teddy bekommt einen Spielgurt. Unterwegs singen sie und zählen rote Autos; bei Oma macht Papa das Schloss auf, Bruno läuft in ihre Arme und erzählt stolz, dass er ganz allein eingestiegen ist. Für Eltern, deren Kleinkind sich gegen den Autositz wehrt: den Wechsel ankündigen und Zeit einplanen, das Gefühl benennen statt zu streiten, eine Wahl lassen, wo es eine gibt – und freundlich und fest bleiben, denn angeschnallt wird immer. Bei Bruno ist das nie die Frage, nur wie er hineinkommt.",
+  },
+  {
+    path: "/alltagsgeschichten/krankenhaus/",
+    title: "Bruno im Krankenhaus – Kind auf eine OP vorbereiten",
+    description:
+      "Bildergeschichte zum Vorlesen: Bruno kommt für eine kleine Ohren-OP ins Krankenhaus, pustet in die Narkosemaske, und Papa bleibt die ganze Zeit bei ihm.",
+    text: "Der kleine Bär Bruno muss ins Krankenhaus, weil sein Ohr immer wieder wehtut und die Ärzte es in einer kleinen Operation gesund machen. Papa Bär erzählt es ihm vorher ehrlich und einfach und verspricht, die ganze Zeit bei ihm zu bleiben. Bruno packt seinen Rucksack selbst, und der Teddy kommt mit. Im Krankenhaus bekommt er ein weiches Armband und ein eigenes Bett, und Papa schläft gleich daneben. Vor der Operation zeigt Pfleger Theo ihm die Maske, und Bruno darf sie selbst halten und hineinpusten – sie riecht ein bisschen komisch. Papa hält seine Pfote, bis er einschläft, wartet mit dem Teddy und ist da, als Bruno aufwacht. Das Ohr tut noch ein bisschen weh, es gibt ein Eis, und zu Hause wickelt Bruno seinem Teddy selbst einen Verband ums Ohr. Die Geschichte bleibt ehrlich, ohne „das tut gar nicht weh“, und gibt dem Kind einen kleinen Schritt, den es selbst gehen kann. Am meisten hilft es, sie in den Tagen davor mehrmals zusammen anzuschauen, dabei zu fragen, was Bruno jetzt macht, und das Krankenhaus als einen Ort zu zeigen, an dem man gesund wird – nie als Strafe. Und wer kann, fragt im Krankenhaus, ob ein Elternteil als Begleitperson mit aufgenommen wird.",
+  },
+  {
+    path: "/alltagsgeschichten/umzug/",
+    title: "Wir ziehen um – Bilderbuch zum Umzug mit Kleinkind",
+    description:
+      "Vorlesegeschichte zum Umzug: Der kleine Bär Bruno packt seine eigene Kiste, sagt dem alten Zuhause Tschüss und findet im neuen Zimmer sein Bett wieder.",
+    text: "Bei der Bärenfamilie stehen überall Kisten, denn sie ziehen um, und der kleine Bruno ist von Anfang an dabei. Papa Bär erklärt ihm, dass alle Sachen mitkommen, und Bruno bekommt eine Kiste ganz für sich: Er packt seinen Ball und sein Bilderbuch selbst ein und legt den Teddy zuletzt ganz oben drauf, damit er im neuen Zuhause als Erster wieder herauskommt. Beim Abschied ist Bruno traurig, und Mama sagt ehrlich, dass Abschied traurig ist und sie selbst auch ein bisschen traurig ist. Bruno winkt jedem Zimmer zu und schaut zu, wie seine Kiste und sein eigenes Bett in den großen Umzugswagen kommen. Das neue Zimmer ist leer und fremd, Papa sagt, dass sich alles Neue erst einmal so anfühlt, und Bruno packt zuerst seine eigene Kiste aus. Am Abend steht dasselbe Bett da, Mama singt dasselbe Abendlied wie immer, und am nächsten Tag entdecken sie zusammen einen Spielplatz in der neuen Straße. Ein Umzug ist für kleine Kinder ein großer Schritt. Es hilft ihnen, mitpacken zu dürfen, sich von den Räumen zu verabschieden und abends vieles so vorzufinden wie immer: dasselbe Kuscheltier, dasselbe Bett, dasselbe Lied. Lesen Sie die Geschichte vor dem Umzug ruhig ein paar Mal gemeinsam und fragen Sie, was Bruno gerade tut – dann erkennt Ihr Kind am großen Tag vieles wieder.",
+  },
+  {
+    path: "/alltagsgeschichten/hauen/",
+    title: "Stopp statt hauen – wenn das Kind andere Kinder haut",
+    description: "Vorlesegeschichte mit Bildern: Tapsi haut im Sandkasten, Papa hält ruhig die Pfote, und Tapsi lernt, laut „Stopp! Meins!“ zu sagen.",
+    text: "Auf dem Spielplatz baggert der kleine Fuchs Tapsi mit dem gelben Spielzeugbagger im Sand, bis Bruno, der kleine Bär, ihn sich schnappt. Tapsi wird so wütend, dass die Pfote schneller ist als jedes Wort: Tapsi haut, und Bruno weint. Papa schimpft nicht und haut auch nicht zurück. Er kniet sich hin, hält Tapsis Pfote ruhig fest und sagt nur: „Du warst wütend. Hauen tut weh.“ Als Tapsi Bruno weinen sieht, wird Tapsi selbst traurig und hilft, es wieder gut zu machen: pustet sanft auf Brunos Arm und hält Papas kühle Trinkflasche daran, ganz ohne erzwungenes „Entschuldigung“. Dann zeigt Papa, was statt der Pfote hilft – die Pfote ausstrecken und laut „Stopp! Meins!“ rufen. Als Bruno wieder nach dem Bagger greift, probiert Tapsi es aus, und Bruno hält an. Am Ende baggern die beiden zusammen einen Sandberg. Hauen und Beißen kommen bei Kleinkindern oft vor, weil die Worte noch fehlen. Die Geschichte zeigt, wie man ruhig die Hand hält, das Gefühl beim Namen nennt und Worte anbietet, und dass Wiedergutmachen einem Kind mehr hilft als Schimpfen und Scham.",
+  },
+  {
+    path: "/alltagsgeschichten/abwechseln/",
+    title: "Erst du, dann ich – wenn das Kind nicht teilen will",
+    description: "Bilderbuch zum Vorlesen: Bruno und Tapsi wollen auf dieselbe Schaukel. Mit Oma zählen sie bis zehn und wechseln sich ab, ohne Wegnehmen.",
+    text: "Auf dem Spielplatz ist heute nur eine Schaukel frei, die andere hängt hoch oben festgebunden am Balken – und auf der freien sitzt schon Tapsi. Der kleine Bär Bruno will aber jetzt schaukeln, sofort, und die Tränen kommen. Oma kniet sich zu ihm, sagt, was sie sieht: „Du willst so gern schaukeln. Warten ist schwer.“ Dann schlägt sie etwas vor, das Bruno selbst in der Hand hat: Tapsi schaukelt, bis sie zusammen bis zehn gezählt haben, und dann ist Bruno dran. Bruno zählt an seinen Pfoten mit, schaukelt hoch hinauf, zählt danach selbst für Tapsi und gibt die Schaukel von sich aus zurück. Am Ende lachen beide. Wir haben diese Geschichte geschrieben, weil Teilen für kleine Kinder wirklich schwer ist: Was man gerade hat, herzugeben, fühlt sich an wie verlieren. Abwechseln gelingt viel eher, wenn klar ist, wann man selbst wieder dran ist, und das Zählen macht das Warten greifbar. Uns hilft es, keinem Kind etwas wegzunehmen, nur damit „geteilt“ wird, sondern das Gefühl beim Namen zu nennen und eine Reihenfolge zu finden, die für beide gilt. Am schönsten wirkt die Geschichte, wenn man sie ein paarmal zusammen liest und beim nächsten Mal auf dem Spielplatz einfach gemeinsam bis zehn zählt.",
+  },
+  {
+    path: "/alltagsgeschichten/anziehen/",
+    title: "Ich zieh mich an! – Anziehen und Wickeln ohne Streit",
+    description:
+      "Bildergeschichte zum Vorlesen: Bruno will lieber spielen, hält beim Wickeln die Windel selbst, wählt seinen Pulli und zieht die Socken selbst an.",
+    text: "Bruno hat bei Oma Bär übernachtet, und über Nacht ist Schnee gefallen. Doch am Morgen will er lieber spielen als sich anziehen – das kennen viele Eltern nur zu gut. Oma schimpft nicht, sie sagt ihm einfach, was zuerst kommt und was danach: erst anziehen, dann raus in den Schnee. Beim Wickeln bekommt Bruno eine Aufgabe und hält die frische Windel selbst, bis Oma sie braucht. Dann steigt er in seine Latzhose, ein Bein, zwei Beine, und darf zwischen zwei Pullis wählen, dem grünen und dem orangen. Beim Kopf-rein spielen die beiden Verstecken – wo ist Bruno? Da! Die Socken zieht er selbst an, Oma hilft nur ein wenig an der Ferse, und bei den Stiefeln entscheidet Bruno, welcher Fuß zuerst dran ist. Ein Blick in den Spiegel, die Mütze auf, und hinaus in den Schnee. Die Geschichte zeigt, was beim Anziehen und Wickeln oft hilft: zwei Dinge zur Wahl, nicht mehr, eine kleine Aufgabe für die Hände, ein Spiel aus dem, was schwerfällt, und Zeit, denn Selbermachen dauert. Am schönsten liest man sie mehrmals gemeinsam und fragt dabei, was Bruno jetzt macht.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:
@@ -610,7 +684,13 @@ export const SEO_TEXTS: PageSeo[] = [
  * Another address of a published game whose content players can't see yet – a story of a book whose pictures are still
  * in the queue: its texts wait here like an unfinished game's, out of the search pages and `noindex` until it shows.
  */
-const WAITING_PATHS: string[] = [];
+const WAITING_PATHS: string[] = [
+  "/alltagsgeschichten/krankenhaus/",
+  "/alltagsgeschichten/umzug/",
+  "/alltagsgeschichten/hauen/",
+  "/alltagsgeschichten/abwechseln/",
+  "/alltagsgeschichten/anziehen/",
+];
 
 /** Every page that should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet. */
 export const SEO_PAGES: PageSeo[] = SEO_TEXTS.filter((page) => !isUnfinished(page.path) && !WAITING_PATHS.includes(page.path));

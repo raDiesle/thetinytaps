@@ -100,6 +100,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Seltener, aber einschneidend: „kleinkind auf umzug vorbereiten“, „bilderbuch umzug“, „books for toddlers about moving“.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „We're Moving“ (src/games/everyday/moving.ts, /alltagsgeschichten/umzug/) mit Bruno statt Fuchskind, damit Tapsis Zuhause aus den Kapitelbüchern bleibt: Bruno packt seine eigene Kiste, Teddy zuletzt hinein, damit er zuerst herauskommt; Mama Bär sagt, dass Abschied traurig ist, auch für sie; Tschüss zu den Zimmern, Kiste und Bett in den Umzugswagen; das neue Zimmer ist fremd, Bruno packt seine Kiste zuerst aus; dasselbe Bett, dasselbe Abendlied, am nächsten Tag ein neuer Spielplatz, Winken aus dem neuen Fenster. Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; die Bilder warten in der Warteschlange, Aufnahmen nicht bestellt, die Elternseite kommt mit U-25.",
     },
     {
       id: "U-09",
@@ -109,6 +112,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Wenige Familien, aber eine große Not – und genau hier ist belegt, dass ein Bilderbuch hilft: weniger Angst und bessere Mitarbeit bei der Narkose (Studie mit 116 Kindern, 2022).",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Bruno Goes to Hospital“ (hospital.ts, /alltagsgeschichten/krankenhaus/): Papa Bär erklärt ehrlich, dass die Ärzte Brunos Ohr gesund machen und er bei ihm bleibt; Bruno packt seinen Rucksack, Teddy kommt mit; Armband, eigenes Bett, Papa schläft daneben; der Pfleger Theo zeigt die Maske, Bruno hält sie selbst und pustet hinein („riecht ein bisschen komisch“); Papa hält die Pfote, bis er einschläft, ist beim Aufwachen da, das Ohr verbunden und „ein bisschen wund“; ein Eis, nach Hause, Teddy bekommt einen Verband. Kein Bild zeigt Nadel, Skalpell oder Blut. Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-10",
@@ -118,6 +124,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Jeden Tag: „kleinkind wehrt sich gegen anziehen“, „… wickeln“, „toddler hates diaper changes“.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „I Get Dressed!“ (gettingDressed.ts, /alltagsgeschichten/anziehen/) mit Oma Bär statt Opa, die es schon gibt: Bruno wacht bei Oma auf und will lieber spielen; beim Wickeln hält er die neue Windel selbst; Hose, dann zwei Pullis zur Wahl, Kopf rein – wo ist Bruno? Da!; die Socken selbst, Oma hilft an der Ferse; welcher Fuß zuerst in den Stiefel; ein Blick in den Spiegel, die Mütze, raus in den Schnee. Brunos Kleidung folgt der Seite (brunoWears in pictures.ts). Zwölf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-11",
@@ -127,6 +136,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind haut andere kinder“, „kleinkind beißt“, „books for toddlers about not hitting“.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Stop, Not Hit“ (noHitting.ts, /alltagsgeschichten/hauen/): Bruno nimmt Tapsis Bagger im Sandkasten, Tapsi haut; Papa Fuchs hält Tapsis Pfote ruhig: „Du warst wütend. Hauen tut weh.“; Tapsi ist traurig, pustet auf Brunos Arm und hält Papas kühle Trinkflasche darauf (statt Kühlpad, das auf dem Spielplatz niemand dabeihat) – niemand muss sich entschuldigen; Papa zeigt die ausgestreckte Pfote mit „Stopp! Meins!“, Tapsi nutzt sie, als Bruno wieder greift; am Ende bauen beide zusammen einen Sandberg. Elf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-12",
@@ -136,6 +148,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind will nicht teilen“, „bilderbuch thema teilen“. Abwechseln mit Zählen ist ein Mittel, das das Kind selbst in der Hand hat.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „First You, Then Me“ (takingTurns.ts, /alltagsgeschichten/abwechseln/): Bruno und Oma Bär kommen auf den Spielplatz, heute geht nur eine Schaukel, und Tapsi sitzt darauf; Bruno will sofort und ist traurig, Oma sagt „Warten ist schwer“ und schlägt vor, bis zehn zu zählen; Bruno zählt selbst mit, schaukelt, zählt dann für Tapsi und gibt die Schaukel von sich aus weiter, und beide lachen. Niemandem wird etwas weggenommen. Elf Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-13",
@@ -262,6 +277,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "U-01 wollte jede Geschichte als eigene Suchseite; der Bau (7. Dezember 2026) hat gezeigt, dass Level-Adressen dafür einen Umbau im Build brauchen.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Gebaut am 8. Dezember 2026: LEVELS_WITH_PAGES in src/content/levelPages.ts macht /alltagsgeschichten/<id>/ zu einer Seite mit eigenem Eintrag in seo.ts und allen seo.<Sprache>.ts (Titel, Beschreibung, Text), eigenem kanonischen Link, Sitemap-Eintrag und Brotkrumen unter dem Buch; die Seite lädt den Code des Spiels (pageModuleFor). Eine Geschichte, deren Bilder noch fehlen, steht in WAITING_PATHS (noindex, nicht in der Sitemap), bis sie da sind – everyday.test.ts prüft beides.",
     },
     {
       id: "U-27",
@@ -270,6 +288,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       text: "Sobald es eine zweite Geschichte gibt: Am Ende einer Geschichte zeigt „Weiter“ das erste Bild der nächsten (GameEnd next.picture) und öffnet sie, in der Reihenfolge der Karten. Heute endet ChapterBook ohne „Weiter“, weil es nur eine Geschichte gibt.",
       why: "Jedes Spielende mit einem nächsten Level zeigt es in „Weiter“ (Regel für alle Spiele).",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 8. Dezember 2026: Am Ende einer Geschichte zeigt GameEnd „Weiter“ mit dem Kartenbild der nächsten Geschichte in der Reihenfolge der Karten (nach der letzten die erste) und liest sie von vorn; die Adresse nennt die Geschichte (useLevelOnScreen). ChapterBook nimmt dafür next; ohne next bleibt das Ende wie bisher klein in der Ecke.",
     },
     {
       id: "U-28",
