@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { languagePrefix, SEO_LANGUAGES, seoFor } from "@/content/seo";
+import { languagePrefix, SEO_LANGUAGES, SEO_TEXTS } from "@/content/seo";
 import { APP_LANGUAGES } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
 import {
@@ -25,7 +25,11 @@ describe("the texts for YouTube (Y-18)", () => {
   });
 
   test.each(IDS)("%s: the description leads to the game in every language, its own words first", (id) => {
-    expect(seoFor(YOUTUBE_VIDEOS[id].path), id).toBeDefined();
+    // A game still being built (the Mutmach-Lied's poster) has its texts waiting in SEO_TEXTS: its video may be made first.
+    expect(
+      SEO_TEXTS.find((page) => page.path === YOUTUBE_VIDEOS[id].path),
+      id,
+    ).toBeDefined();
     for (const language of SEO_LANGUAGES) {
       const text = youtubeText(id, language);
       expect(text.language, `${id} ${language}`).toBe(language);

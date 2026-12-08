@@ -80,6 +80,18 @@ export const INTRO_VIDEOS: readonly IntroVideoInfo[] = [
       ru: "Песенка про мытьё рук",
     },
   },
+  {
+    id: "mutmachlied",
+    title: {
+      en: "Hug, Hug, Hold You Near – Encouraging Song",
+      de: "Komm in den Arm – Mutmach-Lied",
+      zh: "抱一抱 – 鼓励歌",
+      hi: "गले लगा लूँ – हिम्मत का गीत",
+      es: "Abrazo, abrazo – Canción de ánimo",
+      ar: "ضمّة ضمّة – أغنية تشجيع",
+      ru: "Обниму тебя – песенка поддержки",
+    },
+  },
 ];
 
 /** The video named `id`, or the first one. */

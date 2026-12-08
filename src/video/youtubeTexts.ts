@@ -233,6 +233,77 @@ export const YOUTUBE_VIDEOS = {
     tags: tidyTags(10),
     playlist: "Aufräumlied",
   },
+  mutmachlied: {
+    path: "/mutmach-saetze/",
+    forKids: true,
+    song: true,
+    title: {
+      en: "I Love You As You Are – Encouraging Song for Kids",
+      de: "Ich hab dich lieb – Mutmach-Lied für Kinder zum Mitsingen",
+      zh: "我爱你，就是你 – 儿童鼓励歌",
+      hi: "मुझे प्यार है तुमसे – बच्चों के लिए हिम्मत का गीत",
+      es: "Te quiero tal como eres – Canción de ánimo para niños",
+      ar: "أحبّك كما أنت – أغنية تشجيع للأطفال",
+      ru: "Я люблю тебя всегда – песенка поддержки для детей",
+    },
+    about: {
+      en: "A calm sing-along song for toddlers and the grown-ups who love them. “I love you as you are” – the chorus says it again and again, slow and simple enough for little ones to sing along: a hug at “hug, hug” and hands on the heart at “so glad that you are here”. Three short verses tell of everyday moments: a tower falls and is built again (mistakes are okay, we learn), a toe dips into cold water (courage can be small), and tears come (it's okay to cry, I am here with you). Painted pictures of the fox and bear families show each moment and change slowly with the song. The song and its pictures are also on our website, as a poster of encouraging words to print.",
+      de: "Ein ruhiges Lied zum Mitsingen für Kleinkinder und die Großen, die sie lieb haben. „Ich hab dich lieb, so wie du bist“ – der Refrain sagt es wieder und wieder, so langsam und einfach, dass schon die Kleinsten mitsingen: bei „Drück, drück“ eine Umarmung, bei „schön, dass du da bist“ die Hände aufs Herz. Drei kurze Strophen erzählen von Momenten aus dem Alltag: Ein Turm fällt um und wird neu gebaut (Fehler sind okay, wir lernen), ein Zeh im kalten Wasser (Mut darf klein sein) und Tränen (Weinen ist okay, ich bin bei dir). Gemalte Bilder der Fuchs- und der Bärenfamilie zeigen jeden Moment und wechseln langsam mit dem Lied. Lied und Bilder gibt es auch auf unserer Webseite, als Poster mit Mutmach-Sätzen zum Ausdrucken.",
+      zh: "一首安静的跟唱歌，送给幼儿和爱他们的大人。“我爱你，就是你”——副歌一遍又一遍地唱，又慢又简单，小小孩也能跟着唱：唱到“抱一抱”就抱一抱，唱到“有你在，真开心”就把手放在心口。三段短短的歌词讲日常的小时刻：小塔倒了，再搭起来（犯错没关系，我们一起学）；脚趾伸进冷冷的水里（勇气小小也可以）；眼泪掉下来（想哭就哭没关系，我陪着你）。狐狸一家和小熊一家的手绘图画画出每个时刻，随着歌声慢慢变换。这首歌和这些图画也在我们的网站上，是一张可以打印的鼓励海报。",
+      hi: "छोटे बच्चों और उन्हें प्यार करने वाले बड़ों के लिए साथ गाने का एक शांत गीत। „मुझे प्यार है तुमसे, जैसे भी हो“ – कोरस इसे बार-बार कहता है, इतना धीरे और सरल कि नन्हे बच्चे भी साथ गा सकें: „आओ, गले लगा लूँ“ पर एक झप्पी, „तुम हो यहाँ – ख़ुशी है मुझको“ पर हाथ दिल पर। तीन छोटे अंतरे रोज़ के पलों की बात करते हैं: मीनार गिरती है और फिर से बनती है (ग़लती ठीक है, हम सीखते हैं), ठंडे पानी में एक छोटा-सा पाँव (हिम्मत छोटी भी हो सकती है), और आँसू (रोना ठीक है, मैं यहाँ हूँ)। लोमड़ी और भालू परिवारों की बनी हुई तस्वीरें हर पल दिखाती हैं और गीत के साथ धीरे-धीरे बदलती हैं। यह गीत और ये तस्वीरें हमारी वेबसाइट पर भी हैं, छापने के लिए हिम्मत भरी बातों के पोस्टर के रूप में।",
+      es: "Una canción tranquila para cantar juntos, para niños pequeños y los mayores que los quieren. «Te quiero tal como eres»: el estribillo lo dice una y otra vez, tan lento y sencillo que hasta los más pequeños pueden cantarlo: un abrazo en «abrazo, abrazo» y las manos en el corazón en «qué bien que estés junto a mí». Tres estrofas cortas cuentan momentos del día a día: una torre se cae y se vuelve a construir (equivocarse está bien, aprendemos), un dedito en el agua fría (el valor puede ser pequeño) y unas lágrimas (está bien llorar, aquí estoy contigo). Dibujos pintados de las familias de zorros y de osos muestran cada momento y cambian despacio con la canción. La canción y sus dibujos también están en nuestra web, como un póster de palabras de ánimo para imprimir.",
+      ar: "أغنية هادئة للغناء معًا، للأطفال الصغار وللكبار الذين يحبّونهم. «أحبّك كما أنت» – تقولها اللازمة مرة بعد مرة، ببطء وببساطة حتى يغنّيها الصغار معنا: عند «ضمّة، ضمّة» حضن، وعند «وجودك فرحة تملأ قلبي» اليدان على القلب. ثلاثة مقاطع قصيرة تحكي لحظات من الحياة اليومية: برج يسقط ونبنيه من جديد (الأخطاء لا بأس بها، نتعلّم منها)، وإصبع صغير في الماء البارد (الشجاعة تبدأ صغيرة)، ودموع تنزل (البكاء لا بأس به، أنا معك). رسومات ملوّنة لعائلتي الثعالب والدببة تُظهر كل لحظة وتتبدّل ببطء مع الأغنية. الأغنية ورسوماتها موجودة أيضًا على موقعنا، كملصق بكلمات تشجيع للطباعة.",
+      ru: "Спокойная песенка, чтобы петь вместе, – для малышей и взрослых, которые их любят. «Я люблю тебя всегда» – припев повторяет это снова и снова, так медленно и просто, что подпевают даже самые маленькие: на «обниму тебя» – объятие, на «хорошо, что ты есть» – ладошки на сердце. Три коротких куплета рассказывают о моментах из жизни: башенка падает, и её строят снова (ошибаться можно, мы учимся), пальчик в холодной воде (смелость может быть малой) и слёзы (плакать можно, я рядом). Нарисованные картинки с семьями лисят и медвежат показывают каждый момент и медленно сменяются вместе с песней. Песенка и картинки есть и на нашем сайте – как плакат со словами поддержки для печати.",
+    },
+    tags: {
+      en: [
+        "encouraging song for kids",
+        "i love you song",
+        "sing along song for toddlers",
+        "feelings song for kids",
+        "it's okay to cry song",
+        "growth mindset song",
+        "kids songs",
+        "nursery song",
+        SITE_NAME,
+      ],
+      de: [
+        "Mutmach-Lied",
+        "Mutmachlied Kinder",
+        "Ich hab dich lieb Lied",
+        "Kinderlied Gefühle",
+        "Kinderlied zum Mitsingen",
+        "Lied für Kleinkinder",
+        "Selbstwert Kinder",
+        "Kita Lied",
+        SITE_NAME,
+      ],
+      zh: ["鼓励歌", "儿童鼓励歌", "我爱你儿歌", "情绪儿歌", "儿歌", "幼儿歌曲", "宝宝儿歌", "亲子歌曲", SITE_NAME],
+      hi: ["बच्चों के गाने", "हिम्मत का गीत", "बच्चों का गीत", "भावनाओं का गीत", "प्यार का गीत", "नर्सरी गीत", "हिंदी बालगीत", SITE_NAME],
+      es: [
+        "canción de ánimo",
+        "canciones infantiles",
+        "canción te quiero",
+        "canción de emociones para niños",
+        "canciones para bebés",
+        "está bien llorar",
+        "canciones para cantar",
+        SITE_NAME,
+      ],
+      ar: ["أغاني أطفال", "أغنية تشجيع", "أناشيد أطفال", "أغنية أحبك", "أغنية المشاعر للأطفال", "أغاني للصغار", "أغنية حضن", SITE_NAME],
+      ru: [
+        "песенка поддержки",
+        "детские песни",
+        "песенка для малышей",
+        "песня я люблю тебя",
+        "песенка про чувства",
+        "песенки для детей",
+        "колыбельная",
+        SITE_NAME,
+      ],
+    },
+    playlist: "Gefühle & Mutmach-Lieder",
+  },
   schnullerfee: {
     path: "/schnullerfee/",
     forKids: true,
@@ -274,7 +345,9 @@ export interface YouTubeText {
  */
 export function youtubeText(id: YouTubeVideoId, language: TargetLanguageId): YouTubeText {
   const video: YouTubeVideo = YOUTUBE_VIDEOS[id];
-  const words = seoWords(video.path, language) ?? seoWords(video.path, "en") ?? seoWords(video.path, "de");
+  // A video may be made before its game is published (the Mutmach-Lied's poster), so its page's waiting texts count.
+  const unpublished = { unpublished: true };
+  const words = seoWords(video.path, language, unpublished) ?? seoWords(video.path, "en", unpublished) ?? seoWords(video.path, "de", unpublished);
   const spoken = (words?.language ?? "de") as SeoLanguage;
   const title = video.title[language] ?? video.title.en;
   const about = video.about?.[spoken] ?? words?.description;
