@@ -3,15 +3,19 @@ import type { EnglishFirst } from "@/lib/language";
 import { ANGER } from "./anger";
 import { BUCKLE_UP } from "./buckleUp";
 import { CLAWS } from "./claws";
+import { COMFORTING } from "./comforting";
 import { FEELING_ILL } from "./feelingIll";
 import { FLYING } from "./flying";
 import { GETTING_DRESSED } from "./gettingDressed";
 import { HOSPITAL } from "./hospital";
 import { LITTLE_PRICK } from "./littlePrick";
+import { MAKING_UP } from "./makingUp";
 import { MAMA_COMES_BACK } from "./mamaComesBack";
 import { MOVING } from "./moving";
 import { STORY_TITLES } from "./names";
+import { NEW_YEAR } from "./newYear";
 import { NO_HITTING } from "./noHitting";
+import { PAPA_AWAY } from "./papaAway";
 import { POOL } from "./pool";
 import { SHADOW } from "./shadow";
 import { TAKING_TURNS } from "./takingTurns";
@@ -99,17 +103,21 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   HOSPITAL,
   MAMA_COMES_BACK,
   MOVING,
+  PAPA_AWAY,
   SHADOW,
   THUNDER,
+  NEW_YEAR,
   POOL,
   ANGER,
   NO_HITTING,
   TAKING_TURNS,
+  MAKING_UP,
   BUCKLE_UP,
   FLYING,
   GETTING_DRESSED,
   TASTING,
   CLAWS,
+  COMFORTING,
 ];
 
 /** A story's title, in every app language (`names.ts`). */

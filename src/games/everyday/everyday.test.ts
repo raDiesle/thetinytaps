@@ -10,7 +10,7 @@ import { EVERYDAY_DE } from "./de";
 import { EVERYDAY_ES } from "./es";
 import { EVERYDAY_HI } from "./hi";
 import { SORTS, STORY_TITLES } from "./names";
-import { EVERYDAY_PICTURE_QUEUE, pictureFile } from "./pictures";
+import { EVERYDAY_PICTURE_QUEUE, everydayPicture, pictureFile } from "./pictures";
 import { EVERYDAY_RU } from "./ru";
 import type { EverydayTranslation } from "./story";
 import { EVERYDAY_STORIES, MAX_LINE, pagesOf } from "./stories";
@@ -117,5 +117,12 @@ describe("Geschichten aus dem Alltag", () => {
       expect(picture.file).toStartWith("src/games/everyday/bilder/");
       expect(picture.prompt, picture.id).toContain("No text");
     }
+  });
+  // A thing's match word in `thingsOf` must catch only its own pages: „flash of light“ for the New Year's fireworks
+  // would have caught the thunder story's „flash of lightning“ and told Gemini about fireworks in a thunderstorm.
+  test("only the New Year's story speaks of fireworks", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story))
+        if (story.id !== "silvester") expect(everydayPicture(story, page).prompt, `${story.id}-${page.id}`).not.toContain("Fireworks");
   });
 });
