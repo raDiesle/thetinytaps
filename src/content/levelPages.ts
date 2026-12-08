@@ -46,7 +46,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
   ],
   "/wie-gehts-dir/": ["gefuehl", "brauche"],
   // One level per story (src/games/everyday/stories.ts).
-  "/alltagsgeschichten/": ["krank", "pieks", "wiederkommen", "schatten", "wut", "anschnallen"],
+  "/alltagsgeschichten/": ["krank", "pieks", "krankenhaus", "wiederkommen", "umzug", "schatten", "wut", "hauen", "abwechseln", "anschnallen", "anziehen"],
   // Song or poster (src/games/encourage/EncourageGame.tsx).
   "/mutmach-saetze/": ["lied", "poster"],
   "/kettenreaktion/": [
@@ -97,18 +97,30 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
   "/abenteuer/": ["schatzinsel", "wolkenreise", "feuerwehr"],
 };
 
+/**
+ * The games whose every level is a page of its own for search engines, with its own title, text and canonical link
+ * (an entry in `seo.ts` per level), rather than its game's page: each everyday story is something parents search for
+ * by itself („Geschichte zum Impfen“, idea U-26, 8 December 2026).
+ */
+export const LEVELS_WITH_PAGES: readonly string[] = ["/alltagsgeschichten/"];
+
 const withSlash = (pathname: string) => (pathname.endsWith("/") ? pathname : `${pathname}/`);
 
 /**
  * The page an address belongs to: for an address one step below a game with levels that game's own
  * (`/abenteuer/schatzinsel/` → `/abenteuer/`), also where it names no level, since the game then shows its cards
- * (GameShell); any other address as it is, with its slash at the end.
+ * (GameShell) – but a level of a game in `LEVELS_WITH_PAGES` is its own page; any other address as it is, with its
+ * slash at the end.
  */
 export function pageOfLevel(pathname: string): string {
   const path = withSlash(pathname);
-  const game = /^(\/[^/]+\/)[^/]+\/$/.exec(path)?.[1];
-  return game && LEVEL_IDS[game] ? game : path;
+  const [, game, level] = /^(\/[^/]+\/)([^/]+)\/$/.exec(path) ?? [];
+  if (!game || !LEVEL_IDS[game]) return path;
+  return LEVELS_WITH_PAGES.includes(game) && LEVEL_IDS[game].includes(level) ? path : game;
 }
 
-/** The addresses of a game's levels, each of which gets the game's built page; none for a page without levels. */
-export const levelPaths = (game: string): string[] => (LEVEL_IDS[game] ?? []).map((id) => `${game}${id}/`);
+/**
+ * The addresses of a game's levels that get the game's built page; none for a page without levels, nor for a game whose
+ * levels are pages of their own (`LEVELS_WITH_PAGES`), which the build writes from their own entries.
+ */
+export const levelPaths = (game: string): string[] => (LEVELS_WITH_PAGES.includes(game) ? [] : (LEVEL_IDS[game] ?? []).map((id) => `${game}${id}/`));

@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { LEVEL_IDS, LEVELS_WITH_PAGES } from "./levelPages";
 import { describe, expect, test } from "bun:test";
 import {
   CATEGORIES,
@@ -265,6 +266,8 @@ describe("search engine texts (seo.ts)", () => {
       ...CATEGORIES.filter(hasPage).map((category) => `/spiele/${category.id}/`),
       ...CATEGORIES.flatMap((category) => category.games.flatMap((game) => [game.href, ...(game.also ?? [])])),
       ...SCENES.map((scene) => `/bilder/${scene.id}/`),
+      // A level that is a page of its own (the everyday stories, U-26).
+      ...LEVELS_WITH_PAGES.flatMap((game) => LEVEL_IDS[game].map((id) => `${game}${id}/`)),
     ];
     expect([...paths].sort()).toEqual([...new Set(wanted)].sort());
   });

@@ -39,6 +39,7 @@ test("„Weiter“ stands at the far right with the drawn arrow in its picture",
 test("every game with a next level shows the next one's picture on „Weiter“", async () => {
   const builtIn: Record<string, string> = {
     "src/games/adventure/AdventurePlay.tsx": "src/games/adventure/AdventureGame.tsx",
+    "src/components/ChapterBook.tsx": "src/games/everyday/EverydayGame.tsx",
     "src/games/feelings/DayPlay.tsx": "src/games/feelings/FeelingsPlay.tsx",
     "src/games/feelings/PassPlay.tsx": "src/games/feelings/FeelingsPlay.tsx",
   };

@@ -1,13 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { LEVEL_IDS } from "@/content/levelPages";
+import { isNoIndex, SEO_PAGES, SEO_TEXTS } from "@/content/seo";
 import { APP_LANGUAGES } from "@/lib/language";
 import { EVERYDAY_AR } from "./ar";
 import { EVERYDAY_DE } from "./de";
 import { EVERYDAY_ES } from "./es";
 import { EVERYDAY_HI } from "./hi";
 import { SORTS, STORY_TITLES } from "./names";
-import { EVERYDAY_PICTURE_QUEUE } from "./pictures";
+import { EVERYDAY_PICTURE_QUEUE, pictureFile } from "./pictures";
 import { EVERYDAY_RU } from "./ru";
 import type { EverydayTranslation } from "./story";
 import { EVERYDAY_STORIES, MAX_LINE, pagesOf } from "./stories";
@@ -40,6 +41,24 @@ describe("Geschichten aus dem Alltag", () => {
   // Each story has its own address (`/alltagsgeschichten/<id>/`), which the build serves only when listed.
   test("every story's address is a level page", () => {
     expect([...LEVEL_IDS["/alltagsgeschichten/"]].sort()).toEqual(EVERYDAY_STORIES.map((s) => s.id).sort());
+  });
+
+  // U-26: every story has a search page of its own, found only once players can read it – while a picture is missing the
+  // built game leaves the story out (`withPictures`), so its page waits in `WAITING_PATHS`, noindex and out of the sitemap.
+  test("a story's own search page is found exactly once all its pictures are there", () => {
+    for (const story of EVERYDAY_STORIES) {
+      const path = `/alltagsgeschichten/${story.id}/`;
+      expect(
+        SEO_TEXTS.some((page) => page.path === path),
+        path,
+      ).toBe(true);
+      const shown = pagesOf(story).every((page) => existsSync(pictureFile(story, page)));
+      expect(
+        SEO_PAGES.some((page) => page.path === path),
+        path,
+      ).toBe(shown);
+      expect(isNoIndex(path), path).toBe(!shown);
+    }
   });
 
   // U ideas: 8 to 12 pages in three to five sections parents would search for (a video's chapter marks), one short

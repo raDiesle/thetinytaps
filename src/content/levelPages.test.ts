@@ -8,7 +8,7 @@ import { levelHref } from "../lib/levelAddress";
 import { seoWords } from "../lib/seoText";
 import { pageModuleFor, pageModules } from "../../tools/pageStart";
 import { isUnfinished } from "./games";
-import { LEVEL_IDS, levelPaths, pageOfLevel } from "./levelPages";
+import { LEVEL_IDS, LEVELS_WITH_PAGES, levelPaths, pageOfLevel } from "./levelPages";
 import { EVERYDAY_STORIES } from "@/games/everyday/stories";
 import { isNoIndex, MOVED_PATHS, NO_INDEX_PATHS, SEO_PAGES, SEO_TEXTS, seoFor } from "./seo";
 
@@ -56,12 +56,30 @@ test.each(Object.keys(LEVEL_IDS))("%s: the listed levels are the game's own, in 
   // A game that grows story by story (Geschichten aus dem Alltag) may start with one.
   expect(real.length).toBeGreaterThan(game === "/alltagsgeschichten/" ? 0 : 1);
   expect(LEVEL_IDS[game] as string[]).toEqual(real);
-  // The address GameShell gives a level is the one that gets a page.
-  expect(levelPaths(game)).toEqual(real.map((id) => levelHref(game, id)));
+  // The address GameShell gives a level is the one that gets a page: its game's, or one of its own.
+  const own = LEVELS_WITH_PAGES.includes(game);
+  expect(levelPaths(game)).toEqual(own ? [] : real.map((id) => levelHref(game, id)));
+  if (own) for (const id of real) expect(SEO_TEXTS.map((page) => page.path)).toContain(levelHref(game, id));
+});
+
+// A story parents search for by itself has a search page of its own (U-26): its own entry, title and canonical link,
+// noindex like its game while the game is unfinished or while its pictures still wait (`WAITING_PATHS`).
+test("a level that is a page of its own has its own words, title and canonical link", () => {
+  for (const game of LEVELS_WITH_PAGES) {
+    for (const id of LEVEL_IDS[game]) {
+      const path = levelHref(game, id);
+      expect(pageOfLevel(path)).toBe(path);
+      expect(pageOfLevel(path.slice(0, -1))).toBe(path);
+      const entry = SEO_TEXTS.find((page) => page.path === path);
+      expect(entry, path).toBeDefined();
+      expect(seoFor(path), path).toBe(isNoIndex(path) ? undefined : entry);
+    }
+    expect(pageOfLevel(`${game}gibt-es-nicht/`)).toBe(game);
+  }
 });
 
 test("a level's address has its game's words, title and canonical link", () => {
-  for (const game of Object.keys(LEVEL_IDS)) {
+  for (const game of Object.keys(LEVEL_IDS).filter((game) => !LEVELS_WITH_PAGES.includes(game))) {
     const entry = SEO_TEXTS.find((page) => page.path === game);
     expect(entry, game).toBeDefined();
     for (const path of levelPaths(game)) {

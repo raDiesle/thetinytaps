@@ -2,6 +2,8 @@
 // which chunks it fetches at once instead of one after another. Kept apart from build.ts, which builds when imported,
 // so src/pageStart.test.ts can check it.
 
+import { LEVELS_WITH_PAGES } from "../src/content/levelPages";
+
 /**
  * The paw track that comes and goes while the app's code loads, under the page's title on a sheet of paper (`.boot` in
  * book.css). The same markup as `PageLoading` (src/components/PageLoading.tsx), which shows while a page's own code
@@ -41,7 +43,10 @@ export function pageTextsParts(appSource: string) {
  */
 export function pageModuleFor(path: string, modules: Map<string, string>) {
   if (path === "/" || path.startsWith("/spiele/")) return null;
-  return modules.get(path) ?? (/^\/bilder\/[^/]+\/$/.test(path) ? "ScenePage" : undefined);
+  // A level that is a page of its own (`/alltagsgeschichten/pieks/`, LEVELS_WITH_PAGES) opens with its game's code.
+  const game = /^(\/[^/]+\/)[^/]+\/$/.exec(path)?.[1];
+  const levelOf = game && LEVELS_WITH_PAGES.includes(game) ? modules.get(game) : undefined;
+  return modules.get(path) ?? levelOf ?? (/^\/bilder\/[^/]+\/$/.test(path) ? "ScenePage" : undefined);
 }
 
 /**
