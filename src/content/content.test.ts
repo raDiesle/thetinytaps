@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { LEVEL_IDS, LEVELS_WITH_PAGES } from "./levelPages";
 import { describe, expect, test } from "bun:test";
 import {
@@ -842,14 +843,15 @@ test("games still being built stand nowhere on the shelf or in a book", () => {
   }
 });
 
-// User request, November 2026 (L-23): a game still being built may already stand in its book, its line labelled
-// „in Bearbeitung“ – but it stays out of search results, and its book is a picture book with a table of contents.
-test("games labelled „in Bearbeitung“ stand in their book's table of contents (or under a game there) and in no search result", () => {
-  for (const game of UNFINISHED.filter((game) => game.unfinished === "labelled")) {
-    const book = CATEGORIES.find((category) => category.games.includes(game));
-    const line = game.under ? book?.games.find((g) => g.href === game.under) : game;
-    expect(book && line && hasPage(book) && listedGames(book).includes(line), game.href).toBe(true);
-    expect(NO_INDEX_PATHS, game.href).toContain(game.href);
+// User decision, 8 December 2026: no game, story or card stands in a menu marked „in Bearbeitung“ – what a menu shows
+// plays for everyone, and what is still being built is `unfinished: true`, found only from the management page.
+test("no menu marks a game or card „in Bearbeitung“", () => {
+  const files = execSync("git ls-files 'src/*.ts' 'src/*.tsx'", { encoding: "utf8" })
+    .split("\n")
+    .filter((file) => file && !file.endsWith(".test.ts") && !file.includes("/content/ideas/") && !file.includes("/pages/management/"));
+  for (const file of files) {
+    const code = readFileSync(file, "utf8");
+    expect(/["'`]in Bearbeitung["'`]|UNFINISHED_LABEL|"labelled"/.test(code), file).toBe(false);
   }
 });
 

@@ -5,9 +5,8 @@ ideas P-02, P-04, P-05, P-11 to P-17 and P-20 (area P, `src/content/ideas/p-enco
 2026 from the study `mutmach-saetze` and the area's ideas, made one long page on 8 December 2026 (user request). The
 songs (P-07 to P-10, P-18, P-19) stay open; songs only when the user orders them from Suno.
 
-**`unfinished: "labelled"`** in `games.ts`: it stands in the book with „in Bearbeitung“ and opens only where
-`canTestUnfinished` holds, while its last new pictures wait in the picture queue (`ausdrucken-<id>`, `pictures.ts`:
-`turn-mine`, `calm-count`, `calm-jar`) and the user checks names and sentences in the trade mark registers (P-06). In
+Published for everyone since 8 December 2026 (user decision: no „in Bearbeitung“ in a menu), while its last new
+pictures still wait in the picture queue (`ausdrucken-<id>`, `pictures.ts`: `turn-mine`, `calm-count`, `calm-jar`). In
 the built site a sheet whose pictures are not all made is left out (`sheetComplete`); the dev server shows every sheet
 with placeholders naming the file.
 

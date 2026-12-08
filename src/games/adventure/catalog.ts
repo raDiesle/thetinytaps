@@ -37,8 +37,6 @@ export interface StoryEntry {
   translations?: Partial<Record<TargetLanguageId, StoryTranslation>>;
   /** Its versions, in the order the start slips offer them (`STORY_LENGTHS`), or its one length. */
   sizes: StorySize[];
-  /** Still being built: „in Bearbeitung“, and it starts only where unfinished games may be tested. */
-  unfinished?: true;
   /** Loads the story's own chunk. */
   load: () => Promise<Story>;
 }
@@ -68,7 +66,7 @@ export const STORIES: StoryEntry[] = [
     sizes: [{ stations: 11, seconds: 198 }],
     load: () => import("./stories/cloudTrip").then((m) => m.CLOUD_TRIP),
   },
-  // Tapsi rides Robo, a hover robot, so it never has to walk (user idea, November 2026); being built, English first.
+  // Tapsi rides Robo, a hover robot, so it never has to walk (user idea, November 2026); English first.
   {
     id: "feuerwehr",
     emoji: "🚒",
@@ -76,7 +74,6 @@ export const STORIES: StoryEntry[] = [
     language: "en",
     translations: FIRE_RESCUE_TRANSLATIONS,
     sizes: [{ stations: 8, seconds: 164 }],
-    unfinished: true,
     load: () => import("./stories/fireRescue").then((m) => m.FIRE_RESCUE),
   },
 ];

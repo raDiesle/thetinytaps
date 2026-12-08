@@ -56,9 +56,9 @@ stories here too, never books of their own on the shelf.
   A page drawn from an earlier page names who of that page is gone (`NAMED`). Tapsi's plush toy is the light-grey bunny
   of Kita-Start, Tapsi wears pyjamas where the picture text says so. Tapsi follows the chapter books' grammar: named in
   German instead of „er“ or „sie“, masculine in Russian, Hindi and Arabic, no gendered adjective in Spanish.
-- A story still being written is `unfinished: true` (`EverydayStory`): its card says „in Bearbeitung“ (`GameMode.unfinished`)
-  and opens only where it may be tested (user request, 7 December 2026, for „Tapsi Feels Ill“). Take the mark off once
-  the user has seen it with its pictures. The first six stories were published together with the book (8 December 2026).
+- No story's card says „in Bearbeitung“ (user decision, 8 December 2026: what a menu shows plays for everyone): a story
+  whose pictures still wait is left out of the built site (its placeholders show only in the dev server), and every
+  story with its pictures plays for everyone.
 - Pictures are landscape, what matters in the middle, no words in them; every page's picture goes into the queue with
   the story (`pictures.ts`), a made one onto `MADE`. A story whose pictures are missing stays out of the built game
   (`withPictures`); the dev server shows it with placeholders. Once a story's pictures are there, `bun run previews

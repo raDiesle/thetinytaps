@@ -54,6 +54,6 @@ export const ENCOURAGE_PICTURE_QUEUE: QueuedPicture[] = ORDER.filter((id) => !MA
   quality: 72,
   ref: REFS,
   after:
-    "Look at it in the dev server (`/mutmach-saetze/`, tap its tile): one child only, the grown-up named, nothing floating, every fox and bear in clothes. Once all ten are made, take `unfinished` off „Mutmach-Sätze“ in `src/content/games.ts` only after the user checked the title in the trade mark registers (P-06), then `bun run previews /gefuehle/`.",
+    "Look at it in the dev server (`/mutmach-saetze/`, tap its tile): one child only, the grown-up named, nothing floating, every fox and bear in clothes. Then `bun run previews /gefuehle/`.",
   date: "2026-12-07",
 }));

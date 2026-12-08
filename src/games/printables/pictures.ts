@@ -257,6 +257,6 @@ export const PRINTABLES_PICTURE_QUEUE: QueuedPicture[] = OWN_PICTURES.filter((id
   quality: 72,
   ref: REFS,
   after:
-    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it on the long page): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once all are made, take `unfinished` off „Sprüche & Karten“ in `src/content/games.ts` only after the user checked the title in the trade mark registers (P-06), then `bun run previews /gefuehle/`.",
+    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it on the long page): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once a sheet's pictures are all made it shows in the built site by itself (`sheetComplete`); then `bun run previews /gefuehle/`.",
   date: "2026-12-07",
 }));

@@ -88,8 +88,6 @@ export interface EverydayStory {
   sort: StorySort;
   /** The page whose picture stands for the story on its card (cut by `bun run previews`). */
   cover: string;
-  /** Still being written: its card says „in Bearbeitung“ (`GameMode.unfinished`) and opens only where it may be tested. */
-  unfinished?: true;
   chapters: EverydaySection[];
 }
 

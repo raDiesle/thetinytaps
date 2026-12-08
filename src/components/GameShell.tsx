@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GoodNight } from "@/components/GoodNight";
-import { CardPicture, pictureCard, UNFINISHED_LABEL } from "@/components/GameCard";
+import { CardPicture, pictureCard } from "@/components/GameCard";
 import { EndShown, GameExit, InnerBack, LeaveGame, LeavesToShelf, useInnerBackState, usePlayGuards } from "@/components/gameExit";
 import { LevelOnScreen, useLevelAddress, useLevelSync } from "@/components/gameLevelAddress";
 import { LevelMenu } from "@/components/LevelMenu";
@@ -9,7 +9,7 @@ import { MenuHead } from "@/components/MenuTop";
 import { CountsPlaytime, Dusk, PlaytimeNote } from "@/components/playtimeUi";
 import { SeoText, SeoWords } from "@/components/SeoText";
 import { Sky } from "@/components/Sky";
-import { categoryHref, categoryOf, hubOf, isHidden, pagesBetween } from "@/content/games";
+import { categoryHref, categoryOf, hubOf, isUnfinished, pagesBetween } from "@/content/games";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import { putBookBack } from "@/lib/bookTravel";
 import { FILL_CARDS, PICTURE_CARDS, useFitGrid } from "@/lib/fitGrid";
@@ -23,8 +23,6 @@ import { track } from "@/lib/analytics";
 import { routineReturn } from "@/lib/routine";
 import { unlockAudio } from "@/lib/sfx";
 import { stopSpeaking, unlockSpeech } from "@/lib/speech";
-import { useHold } from "@/lib/hold";
-import { UNLOCK_HOLD_MS, canPlayUnfinished, unlockUnfinished } from "@/lib/localTest";
 import { turnPageWith, useTurnTo } from "@/lib/look";
 import { loadOnIntent } from "@/lib/preloadPages";
 import { forwardNearTaps } from "@/lib/tapTargets";
@@ -79,12 +77,6 @@ export interface GameMode {
    * cards whose picture says it all (the Timer's pictures as they look at their end).
    */
   art?: ReactNode;
-  /**
-   * Still being built: the card says „in Bearbeitung“ and starts only where it may be tested (`canTestUnfinished`: the
-   * dev server or this computer); on the real site it stands greyed out and does nothing – unless held for
-   * `UNLOCK_HOLD_MS`, a way only the grown-up who makes the app knows, which starts it with no sign (`unlockUnfinished`).
-   */
-  unfinished?: true;
   /** Slips under its picture card, one per version to start it in (`ModeStart`); the card itself starts the chosen one. */
   starts?: ModeStart[];
   /**
@@ -208,7 +200,7 @@ export function GameShell({
   // Neither a routine's step nor a tool counts as play, nor stops when play time is over.
   const free = !!returnTo || !!tool;
   // A game still being built and on no shelf is opened from the management page only, so its way back leads there.
-  const unfinished = isHidden(location.pathname);
+  const unfinished = isUnfinished(location.pathname);
   const category = unfinished ? undefined : categoryOf(location.pathname);
   // A game standing as a card on another game's start screen (`Game.under`) goes back there.
   const hub = unfinished ? undefined : hubOf(location.pathname);
@@ -313,17 +305,6 @@ export function GameShell({
   const stopRef = useRef(stop);
   stopRef.current = stop;
 
-  // A greyed-out card „in Bearbeitung“ held for three seconds starts anyway, for this visit (unlockUnfinished): with no
-  // ring, glow or sound while it is held, since only the grown-up who makes the app is to know it.
-  const heldMode = useRef<string | undefined>(undefined);
-  const unlockHold = useHold(() => {
-    const id = heldMode.current;
-    if (!id) return;
-    unlockUnfinished();
-    onMode?.(id);
-    void start(true, id);
-  }, UNLOCK_HOLD_MS);
-
   usePlayGuards(playing, () => {
     if (innerBack.current) goInnerRef.current();
     else stopRef.current();
@@ -381,11 +362,8 @@ export function GameShell({
   // Nothing to show before the game starts at once, or after it was left.
   if (menu) return null;
 
-  /** „in Bearbeitung“ on a card still being built (`GameMode.unfinished`). */
-  const unfinishedBadge = <span className="badge">{t(UNFINISHED_LABEL)}</span>;
-
-  /** A mode's start slips under its card; greyed out with it where it can't be played. */
-  const starts = (m: GameMode, disabled: boolean) =>
+  /** A mode's start slips under its card. */
+  const starts = (m: GameMode) =>
     m.starts && (
       <span className="mode-starts">
         {m.starts.map((s) => (
@@ -395,7 +373,6 @@ export function GameShell({
             className="mode-start"
             data-tap
             data-chosen={s.chosen || undefined}
-            disabled={disabled}
             aria-label={`${m.title}, ${s.label}: ${s.size.join(", ")}`}
             onPointerDown={() => void prepare?.(m.id).catch(() => undefined)}
             onClick={() => {
@@ -414,64 +391,39 @@ export function GameShell({
       </span>
     );
 
-  /** One mode's card; one still being built stands greyed out where it can't be tested. */
-  const card = (m: GameMode, place?: CSSProperties) =>
-    m.unfinished && !canPlayUnfinished() ? (
-      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined} style={place}>
-        <div
-          className={`game-card mode-card disabled${pictureCard(previews?.[`${m.id}.webp`])}`}
-          role="button"
-          aria-disabled
-          data-mode={m.id}
-          onPointerDown={(e) => {
-            heldMode.current = m.id;
-            unlockHold.props.onPointerDown(e);
-          }}
-          onPointerUp={unlockHold.props.onPointerUp}
-          onPointerCancel={unlockHold.props.onPointerCancel}
-          onContextMenu={unlockHold.props.onContextMenu}
-        >
-          <CardPicture emoji={m.emoji} picture={previews?.[`${m.id}.webp`]} />
-          <span className="game-title">{m.title}</span>
-          {unfinishedBadge}
-        </div>
-        {starts(m, true)}
-      </li>
-    ) : (
-      <li key={m.id} className={m.starts ? "mode-has-starts" : undefined} style={place}>
-        <button
-          type="button"
-          className={`game-card mode-card${m.art ? " mode-art-card" : pictureCard(previews?.[`${m.id}.webp`])}`}
-          {...(m.href ? loadOnIntent(m.href) : { onPointerDown: () => void prepare?.(m.id).catch(() => undefined) })}
-          onClick={() => pick(m.id)}
-          data-mode={m.id}
-          aria-label={m.art ? [m.title, m.note].filter(Boolean).join(": ") : undefined}
-          title={m.art ? [m.title, m.note].filter(Boolean).join(": ") : undefined}
-        >
-          {m.art ? (
-            <span className="mode-art">{m.art}</span>
-          ) : (
-            <>
-              <CardPicture emoji={m.emoji} picture={previews?.[`${m.id}.webp`]} />
-              <span className="game-title">
-                {m.title}
-                {m.note && <small className="game-note">{m.note}</small>}
-              </span>
-            </>
-          )}
-          {m.tag && <span className="mode-tag">{m.tag}</span>}
-          {m.unfinished
-            ? unfinishedBadge
-            : m.id === mode &&
-              (modes?.length ?? 0) > 1 && (
-                <span className="badge">
-                  {t({ de: "zuletzt", ru: "в прошлый раз", en: "last time", zh: "上次玩的", hi: "पिछली बार", es: "la última vez", ar: "آخر مرة" })}
-                </span>
-              )}
-        </button>
-        {starts(m, false)}
-      </li>
-    );
+  /** One mode's card. */
+  const card = (m: GameMode, place?: CSSProperties) => (
+    <li key={m.id} className={m.starts ? "mode-has-starts" : undefined} style={place}>
+      <button
+        type="button"
+        className={`game-card mode-card${m.art ? " mode-art-card" : pictureCard(previews?.[`${m.id}.webp`])}`}
+        {...(m.href ? loadOnIntent(m.href) : { onPointerDown: () => void prepare?.(m.id).catch(() => undefined) })}
+        onClick={() => pick(m.id)}
+        data-mode={m.id}
+        aria-label={m.art ? [m.title, m.note].filter(Boolean).join(": ") : undefined}
+        title={m.art ? [m.title, m.note].filter(Boolean).join(": ") : undefined}
+      >
+        {m.art ? (
+          <span className="mode-art">{m.art}</span>
+        ) : (
+          <>
+            <CardPicture emoji={m.emoji} picture={previews?.[`${m.id}.webp`]} />
+            <span className="game-title">
+              {m.title}
+              {m.note && <small className="game-note">{m.note}</small>}
+            </span>
+          </>
+        )}
+        {m.tag && <span className="mode-tag">{m.tag}</span>}
+        {m.id === mode && (modes?.length ?? 0) > 1 && (
+          <span className="badge">
+            {t({ de: "zuletzt", ru: "в прошлый раз", en: "last time", zh: "上次玩的", hi: "पिछली बार", es: "la última vez", ar: "آخر مرة" })}
+          </span>
+        )}
+      </button>
+      {starts(m)}
+    </li>
+  );
 
   const pick = (id: string) => {
     onMode?.(id);

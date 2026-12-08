@@ -78,11 +78,10 @@ export interface Game {
   /**
    * Still being built: it stands neither on the shelf nor in its book and is in no search result or sitemap; only the
    * management page links to it, and its way back leads there (user decision, November 2026). Drop the mark to publish it.
-   * `"labelled"`: still being built, but already standing in its book, its line marked „in Bearbeitung“ (user request,
-   * November 2026, L-23); it opens only where parts being built may be tested (`canTestUnfinished`), stays out of search
-   * results and the sitemap, and its way back is its book's like any other game's.
+   * There is no state between: a game or card is never shown in a menu marked „in Bearbeitung“ (user decision,
+   * 8 December 2026: what stands in a menu plays for everyone).
    */
-  unfinished?: true | "labelled";
+  unfinished?: true;
   /**
    * The address of the game whose start screen holds this one as a card (a menu of games, „Du wählst“; user request,
    * 8 December 2026): it then has no line of its own in its book's table of contents, and its way back leads to that
@@ -473,13 +472,13 @@ export const CATEGORIES: Category[] = [
       // „Wie geht's dir?“ holds both: its start screen offers „Was brauche ich?“ as its second card.
       { href: "/wie-gehts-dir/", emoji: "😊", title: MOOD_TITLE, blurb: MOOD_BLURB, under: "/du-waehlst/" },
       { href: "/was-ist-passiert/", emoji: "❓", title: CAUSE_TITLE, blurb: CAUSE_BLURB, under: "/du-waehlst/" },
-      // Cards, posters and colouring pages to print (P-02 to P-17, 7 December 2026, src/games/printables), marked
-      // „in Bearbeitung“ while their new pictures wait in the queue and P-06 is open.
-      { href: "/zum-ausdrucken/", emoji: "🖨️", title: PRINTABLES_TITLE, blurb: PRINTABLES_BLURB, unfinished: "labelled" },
+      // Cards, posters and colouring pages to print (P-02 to P-17, 7 December 2026, src/games/printables); a sheet whose
+      // pictures still wait in the queue is left out of the built site.
+      { href: "/zum-ausdrucken/", emoji: "🖨️", title: PRINTABLES_TITLE, blurb: PRINTABLES_BLURB },
       // The encouraging sentences as a song or a poster to print (P-01, 7 December 2026, src/games/encourage): no line of
       // their own in the book since 8 December 2026 (user request) – two cards at the top of „Sprüche & Karten“ open
-      // them (`under`). Marked „in Bearbeitung“ until the user has checked the name in the trade mark registers (P-06).
-      { href: "/mutmach-saetze/", emoji: "💛", title: ENCOURAGE_TITLE, blurb: ENCOURAGE_BLURB, unfinished: "labelled", under: "/zum-ausdrucken/" },
+      // them (`under`).
+      { href: "/mutmach-saetze/", emoji: "💛", title: ENCOURAGE_TITLE, blurb: ENCOURAGE_BLURB, under: "/zum-ausdrucken/" },
     ],
   },
   {
@@ -596,13 +595,12 @@ export const hasPage = (category: Category) => !category.apart && listedGames(ca
 
 /**
  * A category's games a child finds on the shelf or as lines in its book: all but those still being built
- * (`Game.unfinished`), except the ones already standing there with their label („in Bearbeitung“), and but those standing
- * as cards under another game (`Game.under`).
+ * (`Game.unfinished`), and but those standing as cards under another game (`Game.under`).
  */
 export const listedGames = (category: Category) => bookGames(category).filter((game) => !game.under);
 
 /** A category's games that are in its book: its lines, and the games standing as cards under one of them (`Game.under`). */
-const bookGames = (category: Category) => category.games.filter((game) => game.unfinished !== true);
+const bookGames = (category: Category) => category.games.filter((game) => !game.unfinished);
 
 /**
  * The game whose start screen holds the game on this page as a card (`Game.under`), where its way back leads; none for
@@ -671,11 +669,8 @@ const isGamePage = (game: Game, path: string) => [game.href, ...(game.also ?? []
 
 const withSlash = (pathname: string) => (pathname.endsWith("/") ? pathname : `${pathname}/`);
 
-/** Whether a page belongs to a game still being built (`Game.unfinished`), labelled in its book or not. */
+/** Whether a page belongs to a game still being built (`Game.unfinished`). */
 export const isUnfinished = (pathname: string) => UNFINISHED.some((game) => isGamePage(game, withSlash(pathname)));
-
-/** Whether a page belongs to a game still being built and found only from the management page (`unfinished: true`). */
-export const isHidden = (pathname: string) => UNFINISHED.some((game) => game.unfinished === true && isGamePage(game, withSlash(pathname)));
 
 /** The category page a game page belongs to, for its back link; none for the only game of a category (back to home then). */
 export function categoryOf(pathname: string) {

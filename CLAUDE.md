@@ -1228,10 +1228,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
 - A game still being built is marked `unfinished: true` in `CATEGORIES` (user decision, November 2026): it stands
   neither on the shelf nor in its book, its page carries `noindex` and stays out of the sitemap (its texts wait in
   the `seo.<lang>.ts` files), and it is reached only from „🚧 In Arbeit“ on `/management/`, where its ✕ leads back.
-  Where the user wants it seen already, it is `unfinished: "labelled"` instead (user request, November 2026, L-23):
-  it stands in its book's table of contents with the page marker „in Bearbeitung“ (`BookContents`, the label of the
-  start screens' cards still being built), opens only where `canTestUnfinished` holds – elsewhere its line is pale and
-  takes no tap –, keeps `noindex`, and its ✕ leads back to its book. Its
+  **No menu shows anything marked „in Bearbeitung“** (user decision, 8 December 2026: „sie sollen spielbar sein für
+  jeden“): no game, story, level or card stands in a book, start screen or shelf with such a label, greyed out or
+  playable only on localhost – what a menu shows plays for everyone. The labelled state (`unfinished: "labelled"`,
+  `GameMode.unfinished`, `canTestUnfinished`) was taken out again; a part still waiting for pictures is left out of the
+  built site instead (see „Players never see a picture that isn't made yet“), a whole game is `unfinished: true`
+  (`content.test.ts` fails on the label coming back). Its
   rows in the tables (languages, mascots, voice) stay. Removing the mark publishes it; never hide a game by deleting its
   entry or route. `content.test.ts` checks it. A volume of a game still being built (a second story told as a book of its own
   beside the first) is marked on its line in `volumes` (`Volume.unfinished`, with its blurb for the management
@@ -1354,7 +1356,6 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
    What a built page really shows, `bun run perf --no-build --shots <scenario>` tells with a screenshot from headless
    Chrome – and not while the Mac is busy (a virus scan had its Chrome time out).
    Look only at the localhost servers of `.claude/launch.json`, never at this Mac's network address or another host to
-   see how the real site behaves (the user declines it, November 2026): what depends on the host (`canTestUnfinished`)
-   gets a unit test instead.
+   see how the real site behaves (the user declines it, November 2026): what depends on the host gets a unit test instead.
    Development helpers: `__machine.seek(s)` (Kettenreaktion), `__adventure.seek(s)`
    (Bewegungsabenteuer), `/kettenreaktion/<id>/` (every level of a game with cards has its own address), `?level=<n>` on `/socken/`.

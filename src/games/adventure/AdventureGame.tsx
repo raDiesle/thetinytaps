@@ -4,7 +4,6 @@ import { GameShell, type ModeStart } from "@/components/GameShell";
 import { PageLoading } from "@/components/PageLoading";
 import { type TargetLanguage, targetLanguageFor } from "@/content/targetLanguages";
 import { type CommonSettings, useCommonSettings } from "@/lib/common";
-import { canPlayUnfinished } from "@/lib/localTest";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { useStoredSettings } from "@/lib/storage";
 import { entryTitle, entryToldIn, loadPlay, loadStory, STORIES, type StoryEntry, type StorySize } from "./catalog";
@@ -64,16 +63,13 @@ export function AdventureGame() {
   const [common] = useCommonSettings();
   const t = useT();
   const app = useAppLanguage();
-  // The stories that can be played here: those still being built only where they may be tested, or once a held card
-  // unlocked them for the visit (`unlockUnfinished`) – so asked at every render, not once.
-  const playable = STORIES.filter((s) => !s.unfinished || canPlayUnfinished());
   const at = Math.max(
     0,
-    playable.findIndex((s) => s.id === settings.story),
+    STORIES.findIndex((s) => s.id === settings.story),
   );
-  const chosen = playable[at];
-  // „Weiter“ at the end: the next story that can be played, after the last the first – none where there is only one.
-  const next = playable.length > 1 ? playable[(at + 1) % playable.length] : undefined;
+  const chosen = STORIES[at];
+  // „Weiter“ at the end: the next story, after the last the first – none where there is only one.
+  const next = STORIES.length > 1 ? STORIES[(at + 1) % STORIES.length] : undefined;
   // The app language, like every game. A story not told in it yet is said in English, or else in the language it was
   // written in – never German words with a Russian voice.
   const language = targetLanguageFor(entryToldIn(chosen, app.id) ? app.id : entryToldIn(chosen, "en") ? "en" : chosen.language);
@@ -102,7 +98,7 @@ export function AdventureGame() {
         ar: "مغامرات الحركة",
         ru: "Приключения в движении",
       })}
-      modes={STORIES.map((s) => ({ id: s.id, emoji: s.emoji, title: entryTitle(s, app.id), unfinished: s.unfinished, starts: startsOf(s) }))}
+      modes={STORIES.map((s) => ({ id: s.id, emoji: s.emoji, title: entryTitle(s, app.id), starts: startsOf(s) }))}
       mode={settings.story}
       onMode={(id) => update({ story: id as AdventureStoryId })}
       prepare={(id) => codeFor(id ?? chosen.id)}

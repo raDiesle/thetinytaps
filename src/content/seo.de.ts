@@ -39,7 +39,7 @@ export const SEO_TEXTS: PageSeo[] = [
     title: "Gefühle-Spiele für Kleinkinder",
     description:
       "Alltagssituationen mit dem kleinen Bären, Wie geht's dir? und Was ist passiert? – das Kind zeigt sein Gefühl, wie doll es ist, was hilft und warum.",
-    text: "Ein Bilderbuch über Gefühle, darin „Du wählst“ mit drei Spielen, in denen das Kind die Antwort wählt: In den Alltagssituationen („Wie verhalten?“) erlebt der kleine Bär Tag für Tag, was Kinder kennen – Wut, Traurigkeit, Angst und Freude –, und das Kind wählt, was ihm hilft. Bei „Wie geht's dir?“ zeigt das Kind sein eigenes Gefühl und wie doll es ist, und bei „Was brauche ich?“, was ihm jetzt guttut. Bei „Was ist passiert?“ weint, lacht oder erschrickt der kleine Bär, und das Kind tippt unter zwei Bildern an, was passiert ist.",
+    text: "Ein Bilderbuch über Gefühle, darin „Du wählst“ mit drei Spielen, in denen das Kind die Antwort wählt: In den Alltagssituationen („Wie verhalten?“) erlebt der kleine Bär Tag für Tag, was Kinder kennen – Wut, Traurigkeit, Angst und Freude –, und das Kind wählt, was ihm hilft. Bei „Wie geht's dir?“ zeigt das Kind sein eigenes Gefühl und wie doll es ist, und bei „Was brauche ich?“, was ihm jetzt guttut. Bei „Was ist passiert?“ weint, lacht oder erschrickt der kleine Bär, und das Kind tippt unter zwei Bildern an, was passiert ist. Dazu „Sprüche & Karten“: „Mutmach-Sätze“ als Lied und Poster, Karten, Gefühlsposter und Ausmalbilder zum Ausdrucken.",
   },
   {
     path: "/spiele/buchstaben-zahlen/",

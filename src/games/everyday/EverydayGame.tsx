@@ -43,7 +43,6 @@ export function EverydayGame() {
     kind: t(SORTS[story.sort]),
     // How many pages it has, as its book will show them (user request, 8 December 2026).
     tag: pagesLabel(PAGE_COUNT[story.id], language),
-    unfinished: story.unfinished,
   }));
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
   return (

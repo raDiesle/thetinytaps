@@ -33,7 +33,7 @@ const NAMERS: Record<string, () => Promise<Namer>> = {
     ),
   "/abenteuer/": () =>
     import("@/games/adventure/catalog").then(({ STORIES, entryTitle }) => (level, language) => {
-      const story = STORIES.find((s) => s.id === level && !s.unfinished);
+      const story = STORIES.find((s) => s.id === level);
       return story && entryTitle(story, language);
     }),
   "/kettenreaktion/": () =>

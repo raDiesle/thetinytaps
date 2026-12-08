@@ -30,7 +30,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Mutmach-Karten“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): alle 36 Sätze der Recherche, acht auf einem A4-Bogen mit Schnittlinien, nach Thema gefärbt, auf jeder Karte unter Bild und Satz die kleine Zeile, wann er passt (vorn statt hinten, damit nichts doppelseitig gedruckt werden muss); dazu eine Seite mit zwei Etiketten fürs Mutmach-Glas. Die zehn Poster-Sätze nehmen ihre Bilder aus „Mutmach-Sätze“, „Ich bin wieder da“ das aus „Kita-Start“; 25 neue Bilder warten in der Warteschlange (ausdrucken-…).",
+        "Gebaut als Karte „Mutmach-Karten“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): alle 36 Sätze der Recherche, acht auf einem A4-Bogen mit Schnittlinien, nach Thema gefärbt, auf jeder Karte unter Bild und Satz die kleine Zeile, wann er passt (vorn statt hinten, damit nichts doppelseitig gedruckt werden muss); dazu eine Seite mit zwei Etiketten fürs Mutmach-Glas. Die zehn Poster-Sätze nehmen ihre Bilder aus „Mutmach-Sätze“, „Ich bin wieder da“ das aus „Kita-Start“; 25 neue Bilder warten in der Warteschlange (ausdrucken-…).",
     },
     {
       id: "P-03",
@@ -54,7 +54,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Meine eigenen Worte“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): acht konkrete Ich-Sätze (Hilfe holen, nochmal probieren, wütend sein ohne hauen, Mein Körper gehört mir, Nein sagen, Pause, warten, kuscheln) als Karten, jeder mit dem Bild desselben Moments aus dem Poster, „Gefühle“ oder den neuen Bildern und einer Zeile für Eltern; nie pauschal.",
+        "Gebaut als Karte „Meine eigenen Worte“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): acht konkrete Ich-Sätze (Hilfe holen, nochmal probieren, wütend sein ohne hauen, Mein Körper gehört mir, Nein sagen, Pause, warten, kuscheln) als Karten, jeder mit dem Bild desselben Moments aus dem Poster, „Gefühle“ oder den neuen Bildern und einer Zeile für Eltern; nie pauschal.",
     },
     {
       id: "P-05",
@@ -66,7 +66,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Warum diese Worte“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): eine Seite in unseren eigenen Worten (Lob fürs Probieren statt für Eigenschaften, Gefühle erlaubt und Hauen nicht, der Satz kommt vom Großen, Ich-Sätze erst ab etwa vier) mit den gelesenen Quellen, in allen sieben Sprachen und als Suchseite der ganzen Seite „Zum Ausdrucken“.",
+        "Gebaut als Karte „Warum diese Worte“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): eine Seite in unseren eigenen Worten (Lob fürs Probieren statt für Eigenschaften, Gefühle erlaubt und Hauen nicht, der Satz kommt vom Großen, Ich-Sätze erst ab etwa vier) mit den gelesenen Quellen, in allen sieben Sprachen und als Suchseite der ganzen Seite „Zum Ausdrucken“.",
     },
     {
       id: "P-06",
@@ -129,7 +129,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Gefühlsposter & Gefühlsrad“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): die acht Gefühle mit den Gesichtern aus „Wie geht's dir?“ und woran man sie merkt, dazu das Gefühlsrad mit Zeiger zum Ausschneiden. Statt „überrascht“ steht „ruhig“ auf dem Poster: dafür gibt es das Gesicht schon, ein neues hätte ein Bild gekostet.",
+        "Gebaut als Karte „Gefühlsposter & Gefühlsrad“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): die acht Gefühle mit den Gesichtern aus „Wie geht's dir?“ und woran man sie merkt, dazu das Gefühlsrad mit Zeiger zum Ausschneiden. Statt „überrascht“ steht „ruhig“ auf dem Poster: dafür gibt es das Gesicht schon, ein neues hätte ein Bild gekostet.",
     },
     {
       id: "P-12",
@@ -141,7 +141,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Ruhe-Karten“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): acht Wege, ruhig zu werden, mit den Bildern aus „Was brauche ich?“ (pusten, kuscheln, trinken, ausruhen, allein sein, Lied, frische Luft, toben), dazu das Schild für die Kuschelecke. Die Karten folgen den schon gemalten Bildern aus „Was brauche ich?“ statt der Liste oben; was davon noch fehlt (bis drei zählen, das Glitzerglas) ist P-20. Die Zeile für Eltern steht auf der Vorderseite unter dem Satz.",
+        "Gebaut als Karte „Ruhe-Karten“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): acht Wege, ruhig zu werden, mit den Bildern aus „Was brauche ich?“ (pusten, kuscheln, trinken, ausruhen, allein sein, Lied, frische Luft, toben), dazu das Schild für die Kuschelecke. Die Karten folgen den schon gemalten Bildern aus „Was brauche ich?“ statt der Liste oben; was davon noch fehlt (bis drei zählen, das Glitzerglas) ist P-20. Die Zeile für Eltern steht auf der Vorderseite unter dem Satz.",
     },
     {
       id: "P-13",
@@ -153,7 +153,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Sich wieder vertragen“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): die vier Schritte nach einem Streit (aufhören, sagen was los ist, eine Lösung finden, wieder gut) nummeriert zum Aufhängen; vier neue Bilder mit Fuchskind und kleinem Bären warten in der Warteschlange. Gedruckt als Seite zum Aufhängen und als Karten.",
+        "Gebaut als Karte „Sich wieder vertragen“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): die vier Schritte nach einem Streit (aufhören, sagen was los ist, eine Lösung finden, wieder gut) nummeriert zum Aufhängen; vier neue Bilder mit Fuchskind und kleinem Bären warten in der Warteschlange. Gedruckt als Seite zum Aufhängen und als Karten.",
     },
     {
       id: "P-14",
@@ -165,7 +165,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Wie kann ich trösten?“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): sechs Wege, ein anderes Kind zu trösten, als Karten – Teddy bringen, streicheln, umarmen aus „Gefühle“, fragen, dazusetzen und einen Großen holen als neue Bilder.",
+        "Gebaut als Karte „Wie kann ich trösten?“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): sechs Wege, ein anderes Kind zu trösten, als Karten – Teddy bringen, streicheln, umarmen aus „Gefühle“, fragen, dazusetzen und einen Großen holen als neue Bilder.",
     },
     {
       id: "P-15",
@@ -177,7 +177,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Ich bin als Nächstes dran!“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): die „Ich bin dran!“-Karte mit Sanduhr zum Hinlegen und „Erst du, dann ich“ in drei Schritten (drei neue Bilder an der Schaukel).",
+        "Gebaut als Karte „Ich bin als Nächstes dran!“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): die „Ich bin dran!“-Karte mit Sanduhr zum Hinlegen und „Erst du, dann ich“ in drei Schritten (drei neue Bilder an der Schaukel).",
     },
     {
       id: "P-16",
@@ -189,7 +189,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Mein Kita-Tag“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): der Tag als nummerierter Bilderstreifen mit den Bildern aus „Kita-Start“, immer mit Abholen am Ende, dazu unser Abschiedsritual und zwei Herzen zum Ausmalen für die Tasche.",
+        "Gebaut als Karte „Mein Kita-Tag“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): der Tag als nummerierter Bilderstreifen mit den Bildern aus „Kita-Start“, immer mit Abholen am Ende, dazu unser Abschiedsritual und zwei Herzen zum Ausmalen für die Tasche.",
     },
     {
       id: "P-17",
@@ -201,7 +201,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut als Karte „Gefühle zum Ausmalen“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, noch „in Bearbeitung“ bis die neuen Bilder gemacht sind und P-06 geprüft ist): fünf Gesichter von Fuchs- und Bärenkind zum Ausmalen und Ankreuzen, und der kleine Bär im Ganzen für „Wo spürst du das?“ – gezeichnet mit dem gemeinsamen Kopf (MascotHead), nur in Linien.",
+        "Gebaut als Karte „Gefühle zum Ausmalen“ auf der Seite „Zum Ausdrucken“ im Buch „Gefühle“ (/zum-ausdrucken/, 7. Dezember 2026, seit 8. Dezember 2026 für alle spielbar, ein Bogen ohne fertige Bilder bleibt bis dahin weg): fünf Gesichter von Fuchs- und Bärenkind zum Ausmalen und Ankreuzen, und der kleine Bär im Ganzen für „Wo spürst du das?“ – gezeichnet mit dem gemeinsamen Kopf (MascotHead), nur in Linien.",
     },
     {
       id: "P-18",

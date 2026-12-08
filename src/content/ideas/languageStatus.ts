@@ -657,7 +657,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🚒 Fire Rescue",
         recorded: true,
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Neu (13. November 2026), zuerst auf Englisch geschrieben; Tapsis Sätze, Titel und Schrittnamen auf Wunsch übersetzt am 19. November 2026 (Deutsch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch, lines.<Sprache>.ts). Am 23. November 2026 in allen sieben Sprachen von ElevenLabs gesprochen, die ganze Geschichte je Sprache aus einer Stimme: mit „Tapsi Coach (Klon)“ (Englisch, Chinesisch, Hindi, Spanisch, Arabisch), Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „Tapsi Coach (Klon ru)“. Noch „in Bearbeitung“.",
+        note: "Neu (13. November 2026), zuerst auf Englisch geschrieben; Tapsis Sätze, Titel und Schrittnamen auf Wunsch übersetzt am 19. November 2026 (Deutsch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch, lines.<Sprache>.ts). Am 23. November 2026 in allen sieben Sprachen von ElevenLabs gesprochen, die ganze Geschichte je Sprache aus einer Stimme: mit „Tapsi Coach (Klon)“ (Englisch, Chinesisch, Hindi, Spanisch, Arabisch), Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „Tapsi Coach (Klon ru)“. Seit 8. Dezember 2026 für alle spielbar.",
       },
     ],
   },
