@@ -206,7 +206,25 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   the song. The poster is still `unfinished`, so its search texts wait in `SEO_TEXTS`: the YouTube text reads them with
   `seoWords(…, { unpublished: true })`, and its address leads to the page only once the poster is published. The
   pictures are 600 × 450, below the 1100 px a picture shown big should have (see below): bigger ones go into the
-  picture queue before the upload. No Short of the chorus yet: nothing here makes Shorts so far.
+  picture queue before the upload.
+  **Its Short, the channel's first** (P-10, 8 December 2026; `short.ts`, `EncourageShortScene`): the chorus alone,
+  upright 1080 × 1920 (`SHORT_CANVAS`), at `/management/video-mutmachlied/?short`, made by `bun run video
+  mutmachlied-short --sprache <language>` with its `.srt` (the chorus's four lines) and `.youtube.txt`
+  (`YOUTUBE_VIDEOS["mutmachlied-short"]`, `short: true`: no chapters, no thumbnail – YouTube takes a frame of a Short as
+  its cover, so the tool refuses `--vorschaubild` there). It starts `LEAD_IN` before the chorus's first word and ends
+  `RING_OUT` after its last, never reaching the verse's first word (`BEFORE_VERSE`); the long video's chorus pictures
+  (the hug, „so glad you're here“) turn in as there, and the hug fades back in over the last `FADE_OUT` while the song
+  fades out, so the Short runs into its own start when YouTube loops it. The picture lies across the whole width a
+  little above the middle (`PICTURE_TOP`), its world mirrored above and below it, the site's name on a paper slip in the
+  band above and the address (`SiteAddress short`) under it, both still the whole time – clear of YouTube's buttons at
+  the top and of the title it lays over the lowest fifth (`short.test.ts`). Rules for every Short:
+  - The canvas is a video's own (`canvas` of `Fitted`, `LivePlay`, `RenderPlay`), fitted whole into its box and
+    centred, and the tool sizes its window by the video's `upright` (`VIDEOS` in `tools/video.ts`) – never a wide
+    canvas cut to upright.
+  - Something placed at a box's middle by `left: 50%` gets only half the width to lay out in: a line that must stay one
+    line there takes `width: max-content` (the site's name broke into two lines on the Short's slip at first).
+  - A Short is made to loop: no intro's book and no pin board, its first and last frame the same picture, its sound
+    fading in over a breath and out at the end.
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the

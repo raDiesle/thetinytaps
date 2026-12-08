@@ -43,6 +43,11 @@ export interface YouTubeVideo {
   tags?: { en: readonly string[] } & Partial<Record<TargetLanguageId, readonly string[]>>;
   /** The playlist on the channel the video goes into, by its name there. */
   playlist?: string;
+  /**
+   * An upright YouTube Short (9 : 16, under three minutes): no chapters and no thumbnail of its own – YouTube Studio
+   * takes a frame of it as its cover –, and its sheet says so.
+   */
+  short?: boolean;
 }
 
 /**
@@ -89,6 +94,46 @@ const tidyTags = (minutes: number) => ({
   ar: ["أغنية الترتيب", "ترتيب الألعاب", "أغاني أطفال", "أغنية ترتيب الألعاب للأطفال", `مؤقت ${minutes} دقائق`, "أناشيد أطفال", SITE_NAME],
   ru: ["песенка для уборки", "уборка игрушек", "песня уборка", "детские песни", `уборка ${minutes} минут`, "таймер уборки", "песенки для малышей", SITE_NAME],
 });
+
+/** Tags of the Mutmach-Lied, its long video and its Short alike. */
+const ENCOURAGE_TAGS = {
+  en: [
+    "encouraging song for kids",
+    "i love you song",
+    "sing along song for toddlers",
+    "feelings song for kids",
+    "it's okay to cry song",
+    "growth mindset song",
+    "kids songs",
+    "nursery song",
+    SITE_NAME,
+  ],
+  de: [
+    "Mutmach-Lied",
+    "Mutmachlied Kinder",
+    "Ich hab dich lieb Lied",
+    "Kinderlied Gefühle",
+    "Kinderlied zum Mitsingen",
+    "Lied für Kleinkinder",
+    "Selbstwert Kinder",
+    "Kita Lied",
+    SITE_NAME,
+  ],
+  zh: ["鼓励歌", "儿童鼓励歌", "我爱你儿歌", "情绪儿歌", "儿歌", "幼儿歌曲", "宝宝儿歌", "亲子歌曲", SITE_NAME],
+  hi: ["बच्चों के गाने", "हिम्मत का गीत", "बच्चों का गीत", "भावनाओं का गीत", "प्यार का गीत", "नर्सरी गीत", "हिंदी बालगीत", SITE_NAME],
+  es: [
+    "canción de ánimo",
+    "canciones infantiles",
+    "canción te quiero",
+    "canción de emociones para niños",
+    "canciones para bebés",
+    "está bien llorar",
+    "canciones para cantar",
+    SITE_NAME,
+  ],
+  ar: ["أغاني أطفال", "أغنية تشجيع", "أناشيد أطفال", "أغنية أحبك", "أغنية المشاعر للأطفال", "أغاني للصغار", "أغنية حضن", SITE_NAME],
+  ru: ["песенка поддержки", "детские песни", "песенка для малышей", "песня я люблю тебя", "песенка про чувства", "песенки для детей", "колыбельная", SITE_NAME],
+};
 
 /** The videos there are or will be (ideas Y-06 to Y-11, the potty's sitting-only song Y-23 and its story when nothing came Y-24), by name. */
 export const YOUTUBE_VIDEOS = {
@@ -255,53 +300,33 @@ export const YOUTUBE_VIDEOS = {
       ar: "أغنية هادئة للغناء معًا، للأطفال الصغار وللكبار الذين يحبّونهم. «أحبّك كما أنت» – تقولها اللازمة مرة بعد مرة، ببطء وببساطة حتى يغنّيها الصغار معنا: عند «ضمّة، ضمّة» حضن، وعند «وجودك فرحة تملأ قلبي» اليدان على القلب. ثلاثة مقاطع قصيرة تحكي لحظات من الحياة اليومية: برج يسقط ونبنيه من جديد (الأخطاء لا بأس بها، نتعلّم منها)، وإصبع صغير في الماء البارد (الشجاعة تبدأ صغيرة)، ودموع تنزل (البكاء لا بأس به، أنا معك). رسومات ملوّنة لعائلتي الثعالب والدببة تُظهر كل لحظة وتتبدّل ببطء مع الأغنية. الأغنية ورسوماتها موجودة أيضًا على موقعنا، كملصق بكلمات تشجيع للطباعة.",
       ru: "Спокойная песенка, чтобы петь вместе, – для малышей и взрослых, которые их любят. «Я люблю тебя всегда» – припев повторяет это снова и снова, так медленно и просто, что подпевают даже самые маленькие: на «обниму тебя» – объятие, на «хорошо, что ты есть» – ладошки на сердце. Три коротких куплета рассказывают о моментах из жизни: башенка падает, и её строят снова (ошибаться можно, мы учимся), пальчик в холодной воде (смелость может быть малой) и слёзы (плакать можно, я рядом). Нарисованные картинки с семьями лисят и медвежат показывают каждый момент и медленно сменяются вместе с песней. Песенка и картинки есть и на нашем сайте – как плакат со словами поддержки для печати.",
     },
-    tags: {
-      en: [
-        "encouraging song for kids",
-        "i love you song",
-        "sing along song for toddlers",
-        "feelings song for kids",
-        "it's okay to cry song",
-        "growth mindset song",
-        "kids songs",
-        "nursery song",
-        SITE_NAME,
-      ],
-      de: [
-        "Mutmach-Lied",
-        "Mutmachlied Kinder",
-        "Ich hab dich lieb Lied",
-        "Kinderlied Gefühle",
-        "Kinderlied zum Mitsingen",
-        "Lied für Kleinkinder",
-        "Selbstwert Kinder",
-        "Kita Lied",
-        SITE_NAME,
-      ],
-      zh: ["鼓励歌", "儿童鼓励歌", "我爱你儿歌", "情绪儿歌", "儿歌", "幼儿歌曲", "宝宝儿歌", "亲子歌曲", SITE_NAME],
-      hi: ["बच्चों के गाने", "हिम्मत का गीत", "बच्चों का गीत", "भावनाओं का गीत", "प्यार का गीत", "नर्सरी गीत", "हिंदी बालगीत", SITE_NAME],
-      es: [
-        "canción de ánimo",
-        "canciones infantiles",
-        "canción te quiero",
-        "canción de emociones para niños",
-        "canciones para bebés",
-        "está bien llorar",
-        "canciones para cantar",
-        SITE_NAME,
-      ],
-      ar: ["أغاني أطفال", "أغنية تشجيع", "أناشيد أطفال", "أغنية أحبك", "أغنية المشاعر للأطفال", "أغاني للصغار", "أغنية حضن", SITE_NAME],
-      ru: [
-        "песенка поддержки",
-        "детские песни",
-        "песенка для малышей",
-        "песня я люблю тебя",
-        "песенка про чувства",
-        "песенки для детей",
-        "колыбельная",
-        SITE_NAME,
-      ],
+    tags: ENCOURAGE_TAGS,
+    playlist: "Gefühle & Mutmach-Lieder",
+  },
+  "mutmachlied-short": {
+    path: "/mutmach-saetze/",
+    forKids: true,
+    song: true,
+    short: true,
+    title: {
+      en: "I Love You As You Are – Hug Song for Toddlers",
+      de: "Ich hab dich lieb, so wie du bist – Mutmach-Lied",
+      zh: "我爱你，就是你 – 抱一抱儿歌",
+      hi: "मुझे प्यार है तुमसे – गले लगाने का गीत",
+      es: "Te quiero tal como eres – Canción del abrazo",
+      ar: "أحبّك كما أنت – أغنية الحضن للصغار",
+      ru: "Я люблю тебя всегда – песенка-обнимашка",
     },
+    about: {
+      en: "The chorus of our encouraging song to sing along: “I love you as you are” – with a hug at “hug, hug” and hands on the heart at “I'm so glad that you are here”. Slow and simple enough for little ones to sing it with you, with painted pictures of the fox and bear families. The whole song, with its three little verses about a falling tower, cold water and tears, is on our channel and on our website.",
+      de: "Der Refrain unseres Mutmach-Lieds zum Mitsingen: „Ich hab dich lieb, so wie du bist“ – bei „Drück, drück“ eine Umarmung, bei „schön, dass du da bist“ die Hände aufs Herz. So langsam und einfach, dass schon die Kleinsten mitsingen, mit gemalten Bildern der Fuchs- und der Bärenfamilie. Das ganze Lied mit seinen drei kleinen Strophen vom umgefallenen Turm, vom kalten Wasser und von den Tränen gibt es auf unserem Kanal und auf unserer Webseite.",
+      zh: "我们的鼓励歌副歌，一起唱：“我爱你，就是你”——唱到“抱一抱”就抱一抱，唱到“有你在，真开心”就把手放在心口。又慢又简单，小小孩也能跟着唱，配上狐狸一家和小熊一家的手绘图画。整首歌还有三段短短的歌词，讲小塔倒了、冷冷的水和眼泪，在我们的频道和网站上都能找到。",
+      hi: "हमारे हिम्मत वाले गीत का कोरस, साथ में गाने के लिए: „मुझे प्यार है तुमसे, जैसे भी हो“ – „आओ, गले लगा लूँ“ पर एक झप्पी, „तुम हो यहाँ – ख़ुशी है मुझको“ पर हाथ दिल पर। इतना धीरे और सरल कि नन्हे बच्चे भी साथ गा सकें, लोमड़ी और भालू परिवारों की बनी हुई तस्वीरों के साथ। पूरा गीत, गिरती मीनार, ठंडे पानी और आँसुओं के तीन छोटे अंतरों के साथ, हमारे चैनल और हमारी वेबसाइट पर है।",
+      es: "El estribillo de nuestra canción de ánimo para cantar juntos: «Te quiero tal como eres», con un abrazo en «abrazo, abrazo» y las manos en el corazón en «qué bien que estés junto a mí». Tan lento y sencillo que hasta los más pequeños pueden cantarlo, con dibujos pintados de las familias de zorros y de osos. La canción entera, con sus tres estrofas cortas sobre una torre que se cae, el agua fría y unas lágrimas, está en nuestro canal y en nuestra web.",
+      ar: "لازمة أغنيتنا للتشجيع، لنغنّيها معًا: «أحبّك كما أنت» – عند «ضمّة، ضمّة» حضن، وعند «وجودك فرحة تملأ قلبي» اليدان على القلب. ببطء وببساطة حتى يغنّيها الصغار معكم، مع رسومات ملوّنة لعائلتي الثعالب والدببة. الأغنية كاملة، بمقاطعها الثلاثة القصيرة عن برج يسقط وماء بارد ودموع، موجودة على قناتنا وعلى موقعنا.",
+      ru: "Припев нашей песенки поддержки, чтобы петь вместе: «Я люблю тебя всегда» – на «обниму тебя» объятие, на «хорошо, что ты есть» ладошки на сердце. Так медленно и просто, что подпевают даже самые маленькие, с нарисованными картинками семей лисят и медвежат. Вся песенка с тремя короткими куплетами – про упавшую башенку, холодную воду и слёзы – есть на нашем канале и на нашем сайте.",
+    },
+    tags: ENCOURAGE_TAGS,
     playlist: "Gefühle & Mutmach-Lieder",
   },
   schnullerfee: {
@@ -391,7 +416,7 @@ export const FILE_NAME = "{datei}";
  * description with its chapters, the tags, then every other field of Studio with what to choose there – the files by
  * their name, audience, altered content, subtitles, category, video language, licence, comments, visibility.
  */
-export function youtubeSheet(id: YouTubeVideoId, language: TargetLanguageId, chapters: { heading: string; marks: string }): string {
+export function youtubeSheet(id: YouTubeVideoId, language: TargetLanguageId, chapters?: { heading: string; marks: string }): string {
   const video: YouTubeVideo = YOUTUBE_VIDEOS[id];
   const { title, description } = youtubeText(id, language);
   const tags = youtubeTags(id, language);
@@ -401,21 +426,26 @@ export function youtubeSheet(id: YouTubeVideoId, language: TargetLanguageId, cha
     `=== TITEL (${title.length} von höchstens ${TITLE_LIMIT} Zeichen) ===`,
     title,
     "",
-    "=== BESCHREIBUNG (mit Kapiteln) ===",
-    `${description}\n\n${chapters.heading}:\n${chapters.marks}`,
+    chapters ? "=== BESCHREIBUNG (mit Kapiteln) ===" : "=== BESCHREIBUNG ===",
+    chapters ? `${description}\n\n${chapters.heading}:\n${chapters.marks}` : description,
     "",
     `=== TAGS (${tagsLength(tags)} von höchstens ${TAGS_LIMIT} Zeichen, wie YouTube sie zählt) ===`,
     tagLine(tags) || "–",
     "",
     "=== IN YOUTUBE STUDIO ===",
-    field("Video", `${FILE_NAME}.mp4`),
-    field("Vorschaubild", `${FILE_NAME}-vorschaubild.jpg (mit --vorschaubild gemacht)`),
+    field("Video", video.short ? `${FILE_NAME}.mp4 (hochkant, unter drei Minuten: YouTube macht es von selbst zum Short)` : `${FILE_NAME}.mp4`),
+    field(
+      "Vorschaubild",
+      video.short
+        ? "ein Bild aus dem Short wählen (in der YouTube-App beim Hochladen), am besten die Umarmung"
+        : `${FILE_NAME}-vorschaubild.jpg (mit --vorschaubild gemacht)`,
+    ),
     field("Playlist", video.playlist ?? "–"),
     field("Zielgruppe", video.forKids ? "Ja, es ist speziell für Kinder" : "Nein, es ist nicht speziell für Kinder"),
     field("Altersbeschränkung", "Nein"),
     field("Bezahlte Werbung", "Nein"),
     field("Veränderte oder synthetische Inhalte", video.song ? "Ja – das Lied ist mit Suno (KI) gemacht" : "Nein"),
-    field("Automatische Kapitel", "Aus (die Kapitel stehen in der Beschreibung)"),
+    field("Automatische Kapitel", video.short ? "– (ein Short hat keine Kapitel)" : "Aus (die Kapitel stehen in der Beschreibung)"),
     field("Videosprache", named),
     field("Untertitel", `${FILE_NAME}.srt hochladen – Sprache ${named}, „Mit Zeitangaben“`),
     field("Abspannbildschirm und Infokarten", video.forKids ? "Keine (bei Videos für Kinder nicht möglich)" : "Abspann-Link und Infokarte auf die Seite"),
