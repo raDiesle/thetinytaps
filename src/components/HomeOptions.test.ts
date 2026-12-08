@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-// The shelf's option menus (play time, language, offline, „mehr …“) open in a portal at the end of the page: without a
+// The shelf's option menus (play time, language, offline, the „i“ block) open in a portal at the end of the page: without a
 // dialog's role and the focus moved into it, a keyboard and a screen reader stayed on the shelf behind and never
 // reached them.
 

@@ -166,3 +166,141 @@
     width: 96px;
   }
 }
+
+/*
+ * Everything there is, before a word is typed (`SiteMap`): a heading for each group of the shelf, its games as results,
+ * and a game with levels or stories spanning the row, its parts as small pictures with their names beside it (under it
+ * on a narrow screen).
+ */
+.search-map {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.search-map-name {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px dotted #3d304540;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.search-map-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.search-map-name a::after {
+  content: " →";
+  opacity: 0.6;
+}
+
+:root[lang="ar"] .search-map-name a::after {
+  content: " ←";
+}
+
+.search-map-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-map-game.with-parts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 330px) 1fr;
+  align-items: start;
+  gap: 4px 14px;
+}
+
+.search-map-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+
+.search-part {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.search-part .search-picture {
+  width: 100%;
+  border-width: 2px;
+}
+
+.search-part-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .search-part:hover,
+  .search-map-name a:hover {
+    background: #3d304512;
+  }
+}
+
+.search-part:focus-visible,
+.search-map-name a:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .search-map-game.with-parts {
+    grid-template-columns: 1fr;
+  }
+
+  .search-map-parts {
+    padding-inline-start: 12px;
+  }
+}
+
+/* Parts without pictures of their own: their names as slips of paper in a row. */
+.search-map-parts.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.search-map-parts.words .search-part {
+  padding: 5px 10px;
+  border: 1px solid #3d304533;
+  border-radius: 6px;
+  background: #fffaf0;
+  box-shadow: 0 1px 2px #3d304526;
+}
+
+.search-map-parts.words .search-part-name {
+  -webkit-line-clamp: 1;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+/* The game beside its parts keeps its own height, at the top. */
+.search-map-game.with-parts > .search-result {
+  height: auto;
+}

@@ -7,7 +7,7 @@ import { NO_INDEX_PATHS, PUBLISHED_PATHS } from "@/content/seo";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { loadEveryText } from "@/content/texts";
 import { APP_LANGUAGES } from "@/lib/language";
-import { fold, type LevelNamer, levelEntries, pageEntries, type SearchEntry, search, stemOf } from "./siteSearch";
+import { fold, type LevelNamer, levelEntries, pageEntries, type SearchEntry, search, siteMap, stemOf } from "./siteSearch";
 
 // The home page's search (SiteSearch.tsx, user request, 8 December 2026): it finds pages and levels by what is written
 // about them already, and opens only what a visitor may see.
@@ -100,5 +100,35 @@ describe("site search", () => {
         .filter((entry) => !pagePicture(entry.path))
         .map((e) => e.path),
     ).toEqual([]);
+  });
+
+  // Before a word is typed the sheet shows everything as the shelf holds it (user request, 8 December 2026: „wie eine
+  // Sitemap in Hierarchie“): groups, their games, each game's levels and stories.
+  test("the map before a word is typed holds every page and level once, in the shelf's groups, the read-aloud stories apart", () => {
+    for (const language of APP_LANGUAGES) {
+      const entries = entriesIn(language);
+      const map = siteMap(entries, language);
+      const shown = map.flatMap((section) => [
+        ...(section.path ? [section.path] : []),
+        ...section.games.flatMap((game) => [game.entry.path, ...game.parts.map((part) => part.path)]),
+      ]);
+      expect(new Set(shown).size, language).toBe(shown.length);
+      expect([...shown].sort(), language).toEqual(paths(entries).sort());
+      for (const section of map) expect(section.name.trim(), language).not.toBe("");
+    }
+    const de = siteMap(entriesIn("de"), "de");
+    const stories = de.find((section) => section.name === "Vorlesegeschichten");
+    expect(stories?.games.map((game) => game.entry.path)).toContain("/abstillen/");
+    expect(stories?.games.find((game) => game.entry.path === "/alltagsgeschichten/")?.parts.map((part) => part.path)).toContain("/alltagsgeschichten/pieks/");
+    expect(de.find((section) => section.name === "Alltagshelfer")?.games.some((game) => game.entry.path === "/abstillen/")).toBe(false);
+    // A part two steps down stays with its game: the pacifier tree's short version under the Schnullerfee.
+    const pacifier = stories?.games.find((game) => game.entry.path === "/schnullerfee/");
+    expect(pacifier?.parts.map((part) => part.path)).toContain("/schnullerfee/baum/kurz/");
+    // The calendar's parts with addresses of their own.
+    const helpers = de.find((section) => section.name === "Alltagshelfer");
+    expect(helpers?.games.find((game) => game.entry.path === "/belohnungstafel/")?.parts.map((part) => part.path)).toContain("/tagesplan/");
+    expect(
+      de.find((section) => section.path === "/spiele/lebendige-welten/")?.games.find((game) => game.entry.path === "/bilder/")?.parts.length,
+    ).toBeGreaterThan(10);
   });
 });

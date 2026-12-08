@@ -346,11 +346,11 @@ test("the ring calendar stands first at the left wall turned right, its stand to
   expect(rule(".shelf-daily-books > .shelf-calendar")).toContain("margin-left: var(--wall-room");
   expect(tsx).toContain('calendar.style.setProperty("--wall-room"');
   expect(tsx).toContain('querySelector<HTMLElement>(".shelf-wall.left")');
-  // First in its group, and low enough that the name's sign and „mehr …“ under it lie clear of it.
+  // First in its group, and low enough that the name's sign lies clear of it.
   expect(tsx).toContain("const ordered = inShelfOrder(books);");
   expect(tsx).toContain('calendar.style.setProperty("--calendar-h"');
   // As tall as the name's sign above it allows, no lower (user request, 1 December 2026: „etwas mehr nach oben“).
-  expect(tsx).toContain('[".shelf-sign", ".shelf-sign-more"]');
+  expect(tsx).toContain('querySelector<HTMLElement>(".shelf-sign")');
   expect(rule(".shelf-calendar")).toContain("height: var(--calendar-h,");
   expect(tsx).toMatch(/className="shelf-calendar-title"[^>]*>\s*\{t\(CALENDAR_TITLE\)\}\s*<\/span>\s*<CalendarGear \/>/);
   // Its name set as the picture books' titles are (user request, 27 November 2026): same weight, two balanced lines.

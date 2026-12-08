@@ -14,8 +14,8 @@ import { OWN_NAMES, useAppLanguage, useT } from "@/lib/language";
 /*
  * The grown-ups' options on the home page, as things standing in the bookshelf's own compartments (Bookshelf.tsx)
  * instead of buttons: a wooden loudspeaker (music), an hourglass (play time), a globe (the language), stickers of a fox
- * girl and a bear boy stuck on the shelf's right inner side (the child's figure), and „mehr …“, a little sign hanging
- * from the name's sign, with what grown-ups read about the app (RoomNotes), and a sign „Offline spielen“ hanging under the
+ * girl and a bear boy stuck on the shelf's right inner side (the child's figure), and a little wooden block with an „i“
+ * standing on the lowest board, with what grown-ups read about the app (RoomNotes), and a sign „Offline spielen“ hanging under the
  * shelf (RoomOffline). Each opens its menu (HomeOptions.tsx), or switches with one tap where that has none.
  */
 
@@ -311,11 +311,11 @@ export function RoomStickers() {
 }
 
 /**
- * „mehr …“, a little sign hanging under the sign with the app's name (Bookshelf.tsx), for grown-ups: it opens what the
- * app is (the page's words for search engines, SeoWords) and a few words from us as parents (ParentsNote) – the shelf's
- * page has nothing below its first screen; installing and playing offline have a sign of their own (RoomOffline). It
- * took the place of a little „i“ book in the shelf, which grown-ups had to find (user feedback, November 2026), then
- * ended the words carved before the everyday helpers until those were taken out (user request, 29 November 2026). While
+ * A small wooden block with an „i“ standing on the shelf's lowest board at its left end (Bookshelf.tsx), for grown-ups:
+ * it opens what the app is (the page's words for search engines, SeoWords) and a few words from us as parents
+ * (ParentsNote) – the shelf's page has nothing below its first screen; installing and playing offline have a sign of
+ * their own (RoomOffline). A thing standing in the shelf, like the others (user request, 8 December 2026: before, it was
+ * a link „mehr …“ under the name's sign, and before that a little „i“ book grown-ups had to find among the books). While
  * closed the text stays in the page unseen (`keep`), so search engines still read it.
  */
 export function RoomNotes() {
@@ -332,9 +332,9 @@ export function RoomNotes() {
         es: "Acerca de Little Steps to Grow",
         ar: "عن Little Steps to Grow",
       })}
-      className="room-thing"
+      className="room-thing room-info"
       keep
-      art={<span aria-hidden>{t({ de: "mehr …", ru: "ещё …", en: "more …", zh: "更多 …", hi: "और …", es: "más …", ar: "المزيد …" })}</span>}
+      art={<InfoBlock />}
     >
       <SeoWords />
       <ParentsNote />
@@ -342,6 +342,25 @@ export function RoomNotes() {
         <ContactLink />
       </p>
     </MenuButton>
+  );
+}
+
+/**
+ * The block's drawing: a cube of light wood seen from the room's middle – its front with a cream disc and a painted
+ * „i“, its top and its right side going back – and its shadow on the board.
+ */
+function InfoBlock() {
+  return (
+    <svg viewBox="0 0 60 58" aria-hidden>
+      <ellipse className="room-shade" cx="30" cy="55" rx="28" ry="2.6" />
+      <path className="room-info-top" d="M3 15 L15 5 H56 L44 15 Z" />
+      <path className="room-info-side" d="M44 15 L56 5 V45 L44 55 Z" />
+      <rect className="room-info-front" x="3" y="15" width="41" height="40" rx="1.5" />
+      <path className="room-info-grain" d="M6 22 Q20 20 41 23 M6 47 Q22 45 41 48 M47 14 Q49 28 47 44" />
+      <circle className="room-info-disc" cx="23.5" cy="35" r="13" />
+      <circle className="room-info-letter" cx="23.5" cy="28" r="2.6" />
+      <rect className="room-info-letter" x="21.4" y="32" width="4.2" height="11.5" rx="1.6" />
+    </svg>
   );
 }
 

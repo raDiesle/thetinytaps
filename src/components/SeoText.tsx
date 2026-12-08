@@ -6,7 +6,7 @@ import { type PageWords, seoWords } from "@/lib/seoText";
  * Below the first screen of a menu, for grown-ups who scroll down: what the page is, in the words search
  * engines get (src/content/seo.ts), in the app language. Google reads
  * the page after the app has started, which replaces the built page's text, so without this a start screen
- * would say four words. The home page has its words behind the sign „mehr …“ instead (RoomNotes).
+ * would say four words. The home page has its words behind the wooden „i“ block in the shelf instead (RoomNotes).
  */
 export function SeoText() {
   if (!useSeoWords()) return null;
@@ -26,7 +26,7 @@ function useSeoWords() {
 
 /**
  * What the page is, in the words search engines get, on a panel of its own: SeoText's, or the one behind the shelf's
- * „mehr …“. Their title is a heading below the page's own (a menu's title, the shelf's name); `main` makes it the
+ * „i“ block. Their title is a heading below the page's own (a menu's title, the shelf's name); `main` makes it the
  * page's one `<h1>`, for a page that has no other while it shows them: a game playing, which replaced the built
  * page's `<h1>` with its picture and left Google a page without a main heading.
  */

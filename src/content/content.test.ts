@@ -472,9 +472,11 @@ describe("the app's name", () => {
   });
 
   // In two or three lines the sign over the shelf stood tall and looked odd (user request, 29 November 2026): the name
-  // stands in one line, never broken, on a sign hanging at the shelf's far left, and „mehr …“ hangs from it as a small
-  // quiet link – no words are carved beside the everyday helpers any more.
-  test("the title stands in one line on its sign at the shelf's far left, „mehr …“ a small quiet link under its right end, no carved words", () => {
+  // stands in one line, never broken, on a sign hanging at the shelf's far left – no words are carved beside the everyday
+  // helpers any more. What grown-ups read about the app and the search are things in the shelf (user request, 8 December
+  // 2026): a wooden „i“ block on the lowest board at its left, a pinned paper sign in the helpers' top right corner –
+  // nothing hangs under the name's sign any more.
+  test("the title stands in one line on its sign at the shelf's far left; the „i“ block and the search sign stand in the shelf", () => {
     expect(LOGO_WORDS.join(" ")).toBe(SITE_NAME);
     expect(LOGO_WORDS.at(-1)).toContain("o");
     const logo = readFileSync("src/components/Logo.tsx", "utf8");
@@ -486,14 +488,12 @@ describe("the app's name", () => {
     expect(rule(".shelf-sign")).toContain("left: 0;");
     expect(rule(".shelf-sign")).not.toContain("translate");
     const shelf = readFileSync("src/components/Bookshelf.tsx", "utf8");
-    expect(shelf).toMatch(/<Logo secretProps=\{secretProps\} \/>\s*<div className="shelf-sign-more">\s*<RoomNotes \/>/);
-    // „mehr …“ looks like a link: small, underlined (user request, 29 November 2026) – but quiet, in the sign's brown, never
-    // a link's blue, and at the sign's right end, so the calendar under its left end stands tall (user request, 1 December 2026).
-    expect(rule(".shelf-sign-more")).toContain("right: 0;");
-    const more = rule(".shelf-sign-more .room-thing");
-    expect(more).toContain("text-decoration: underline");
-    expect(more).toContain("font-weight: 400");
-    expect(more).not.toMatch(/color: #1f5f9e|color: blue/);
+    expect(shelf).toMatch(/<Logo secretProps=\{secretProps\} \/>\s*<\/div>/);
+    expect(shelf).toMatch(/<div className="shelf-info" style=\{infoBlockAt\(layout\)\}>\s*<RoomNotes \/>/);
+    expect(shelf).toContain("<RoomSearch {...searchSignAt(layout)} />");
+    expect(css).not.toContain("shelf-sign-more");
+    expect(rule(".shelf-info")).toContain("position: absolute;");
+    expect(rule(".shelf-search-sign")).toContain("position: absolute;");
     const books = readFileSync("src/styles/bookshelf-books.css", "utf8");
     for (const text of [shelf, css, books]) expect(text).not.toContain("shelf-carving");
   });

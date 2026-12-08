@@ -8,7 +8,7 @@ import { WordsPanel } from "./SeoText";
 // The app replaces the built page's text when it starts, so Google, which reads the page after that, would find a
 // start screen of four words: every menu (a `<main>` of the menus' kinds) shows the page's text below its first
 // screen with <SeoText />. Pages for grown-ups only, which stay out of search results, need none, and the home page,
-// the bookshelf, has its text behind the sign „mehr …“ (RoomNotes).
+// the bookshelf, has its text behind the wooden „i“ block (RoomNotes).
 
 const SRC = join(import.meta.dir, "..");
 const NO_TEXT = ["pages/ManagementPage.tsx", "pages/ResearchPage.tsx", "pages/SongsPage.tsx", "pages/PicturesPage.tsx", "pages/LegalPage.tsx"];

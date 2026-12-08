@@ -518,7 +518,7 @@
   flex: var(--spines) 1 var(--grow, 0px);
   min-width: 0;
   max-width: calc(var(--calendar-h, var(--sh) * 0.97) * var(--wide));
-  /* Lower where „mehr …“ under the app's name would lie over its top (`--calendar-h`, measured by `ShelfCalendar`). */
+  /* Lower where the app's name would lie over its top (`--calendar-h`, measured by `ShelfCalendar`). */
   height: var(--calendar-h, calc(var(--sh) * 0.97));
   color: var(--ink);
   text-decoration: none;

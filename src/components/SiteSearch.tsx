@@ -1,4 +1,4 @@
-import { Suspense, use, useRef, useState } from "react";
+import { type CSSProperties, Suspense, use, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { useT } from "@/lib/language";
@@ -6,9 +6,11 @@ import { lazyPart } from "@/lib/lazyPart";
 
 /*
  * The search on the home page, for grown-ups looking for one story, game or level (user request, 8 December 2026:
- * „insbesondere für die Stories hilfreich“): small and quiet on the shelf – a slip „🔍 Search“ beside „more …“ under the
- * name's sign – and only once tapped a sheet over the whole screen, with the field and the results as pictures with
- * their names (SearchSheet.tsx). A tap on a result opens that very page or level.
+ * „insbesondere für die Stories hilfreich“): small on the shelf – a little paper sign with a drawn magnifier and
+ * „Search“, pinned up in the top right corner of the everyday helpers' compartment above the crate of more stories (user
+ * request, 8 December 2026: first a slip under the name's sign) – and only once tapped a sheet over the whole screen,
+ * with the field, everything there is as a map before a word is typed, and the results as pictures with their names
+ * (SearchSheet.tsx). A tap on a result opens that very page or level.
  */
 
 /** The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search. */
@@ -42,10 +44,11 @@ export function SearchGlass() {
 }
 
 /**
- * The slip under the name's sign that opens the search; the sheet is drawn over the whole page, outside the shelf's
- * 3D (a transform would hold it in), and the focus comes back to the slip when it closes.
+ * The sign on the shelf that opens the search, its nail at `left`/`top` in the shelf and `size` px high; the sheet is
+ * drawn over the whole page, outside the shelf's 3D (a transform would hold it in), and the focus comes back to the sign
+ * when it closes.
  */
-export function RoomSearch() {
+export function RoomSearch({ left, top, size }: { left: number; top: number; size: number }) {
   const t = useT();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -66,7 +69,8 @@ export function RoomSearch() {
       <button
         ref={opener}
         type="button"
-        className="room-thing room-search"
+        className="shelf-search-sign"
+        style={{ left, top, "--search-sign": `${size}px` } as CSSProperties}
         aria-haspopup="dialog"
         aria-expanded={open}
         title={label}

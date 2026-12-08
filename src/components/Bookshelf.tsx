@@ -369,17 +369,20 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
             <div className="shelf" style={style}>
               {/*
                * The app's name, painted on a sign in one line: hanging in front of a wide shelf at its far left, over the
-               * tops of the books in its top compartment, above an upright one's left end. From it hangs a little sign
-               * „mehr …“, which opens the texts for grown-ups (RoomNotes; user request, 29 November 2026: the words
-               * carved before the everyday helpers were taken out, and the books got their room), and beside it the
-               * search, a small slip that opens over the whole screen once tapped (RoomSearch, user request, 8 December 2026).
+               * tops of the books in its top compartment, above an upright one's left end.
                */}
               <div className="shelf-sign" style={layout.sign && { left: layout.sign.x, top: layout.sign.y }}>
                 <Logo secretProps={secretProps} />
-                <div className="shelf-sign-more">
-                  <RoomNotes />
-                  <RoomSearch />
-                </div>
+              </div>
+              {/*
+               * The search, a little paper sign pinned up in the top right corner of the everyday helpers' compartment,
+               * above the crate of more stories (RoomSearch, user request, 8 December 2026); and what grown-ups read about
+               * the app behind a small wooden block with an „i“ standing at the bottom left of the shelf (RoomNotes, user
+               * request, 8 December 2026: as a link under the name's sign it was no thing of the shelf).
+               */}
+              <RoomSearch {...searchSignAt(layout)} />
+              <div className="shelf-info" style={infoBlockAt(layout)}>
+                <RoomNotes />
               </div>
               {/*
                * The fullscreen button, a little sign nailed onto the shelf's top right corner (user request, November
@@ -612,15 +615,14 @@ function ShelfCalendar({ book, onClick }: { book: ShelfBook; onClick: (e: MouseE
   // differs with every screen: so the room before the left wall is measured in the page, until the stand's left edge
   // meets the wall's inner face (`WALL_TOUCH`) – touching it, never cut off by the post (user requests, 27 and 29
   // November 2026). Standing under the app's name, it is as tall as it can be with its rings and name clear below the
-  // name's sign and „mehr …“ under it (`--calendar-h`; on a phone the slip covered the rings) – no lower: kept clear of
-  // „mehr …“ at the sign's left end it stood too low (user request, 1 December 2026), so that slip hangs at the right
-  // end now. Measured again when the compartment changes size.
+  // name's sign (`--calendar-h`) – no lower (user request, 1 December 2026: kept clear of „mehr …“, which hung under the
+  // sign then, it stood too low). Measured again when the compartment changes size.
   useLayoutEffect(() => {
     const calendar = link.current;
     const cell = calendar?.closest<HTMLElement>(".shelf-cell");
     const wall = cell?.querySelector<HTMLElement>(".shelf-wall.left");
     const stand = calendar?.querySelector<HTMLElement>(".shelf-calendar-stand");
-    const above = [".shelf-sign", ".shelf-sign-more"].flatMap((s) => calendar?.closest(".shelf")?.querySelector<HTMLElement>(s) ?? []);
+    const above = [calendar?.closest(".shelf")?.querySelector<HTMLElement>(".shelf-sign")].flatMap((e) => e ?? []);
     if (!calendar || !cell || !wall || !stand) return;
     const fit = () => {
       calendar.style.removeProperty("--calendar-h");
@@ -851,6 +853,38 @@ function trophySignAt(layout: ShelfLayout): { left: number; top: number; size?: 
   const cell = pictureBooks.sort((a, b) => b.y - a.y || b.x - a.x)[0] ?? layout.cells[layout.cells.length - 1];
   return { left: cell.x + cell.w, top: cell.y + cell.h };
 }
+
+/**
+ * Where the search's sign is pinned up: the top right corner of the everyday helpers' compartment (the topmost holding
+ * them), above the crate of more stories – `left` the compartment's inner right edge, `top` the middle of the board or
+ * top board above it, where its nail is driven in – and its height by the books there.
+ */
+function searchSignAt(layout: ShelfLayout): { left: number; top: number; size: number } {
+  const daily = layout.cells.filter((cell) => cell.books?.some((b) => PLACES[b][0].colour)).sort((a, b) => a.y - b.y)[0];
+  const cell = daily ?? layout.cells.filter((c) => c.books).sort((a, b) => a.y - b.y)[0] ?? layout.cells[0];
+  const board = layout.planks.find((p) => p.w > p.h && Math.abs(p.y + p.h - cell.y) < 2 && p.x <= cell.x + cell.w - 1 && p.x + p.w >= cell.x + cell.w - 1);
+  return {
+    left: cell.x + cell.w,
+    top: board ? board.y + board.h / 2 : cell.y - layout.frame.crown / 2,
+    size: Math.min(Math.max((cell.bh ?? layout.bookHeight) * SEARCH_SIGN, 26), 60),
+  };
+}
+
+/** The search sign's height for the books of its compartment. */
+const SEARCH_SIGN = 0.2;
+
+/**
+ * Where the wooden „i“ block stands: on the board at the bottom left of the lowest compartment with picture books, a
+ * little in from its left wall, sized by the books there.
+ */
+function infoBlockAt(layout: ShelfLayout): CSSProperties {
+  const cell = layout.cells.filter((c) => c.books?.some((b) => !PLACES[b][0].colour)).sort((a, b) => b.y - a.y || a.x - b.x)[0] ?? layout.cells[0];
+  const size = Math.min(Math.max((cell.bh ?? layout.bookHeight) * INFO_BLOCK, 32), 84);
+  return { left: cell.x + Math.max(6, cell.w * 0.012), top: cell.y + cell.h, "--info-block": `${size}px` } as CSSProperties;
+}
+
+/** The „i“ block's width for the books of its compartment. */
+const INFO_BLOCK = 0.3;
 
 /** The share of the speaker's compartment the trophy sign in its top left corner is wide. */
 const TROPHY_CORNER = 0.42;

@@ -37,8 +37,7 @@
 
 .room-scene {
   /* The wall round the shelf, and above it the room for the sign with the app's name, hanging on its chains above an
-   * upright shelf: the name in one line with Papa Fox and his child rising from the o of „Grow“, the board round it and
-   * the little sign „mehr …“ hanging under it. */
+   * upright shelf: the name in one line with Papa Fox and his child rising from the o of „Grow“, and the board round it. */
   --side: max(10px, 1.5vw);
   --sign: clamp(1rem, min(5vh, 6.4vw), 2.6rem);
   --top: calc(var(--sign) * 3.4 + 14px);
@@ -530,8 +529,7 @@
 
 /*
  * The app's name painted on a framed board in one line, hanging on two little chains from above at the shelf's far left
- * (user request, 29 November 2026: in three lines it looked odd and stood tall): above an upright shelf, clear of it with
- * „mehr …“ hanging under it.
+ * (user request, 29 November 2026: in three lines it looked odd and stood tall): above an upright shelf, clear of it.
  */
 .shelf-sign {
   position: absolute;
@@ -817,87 +815,138 @@
 }
 
 /*
- * „mehr …“ (RoomNotes), small right under the name's right end: it opens the texts for grown-ups. Quiet, for grown-ups
- * who look for it, never a blue link that draws a child's eye (user request, 1 December 2026): small italics in the
- * sign's brown ink, thinly underlined with an arrow, on a pale slip of the sign's paper so it reads over the books'
- * tops. At the right end the calendar under the name's left end keeps its full height (user request, 1 December 2026:
- * shortened to stay clear of „mehr …“ at the left it stood too low).
+ * What grown-ups read about the app (RoomNotes): a small wooden block with an „i“ painted on a cream disc, standing on
+ * the lowest board at its left end (`infoBlockAt` puts its foot at `left`/`top`, its width is `--info-block`; user
+ * request, 8 December 2026: a thing in the shelf, no longer the link „mehr …“ under the name's sign). Still, like
+ * everything on the shelf.
  */
-.shelf-sign-more {
+.shelf-info {
   position: absolute;
-  top: calc(100% + 2px);
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--sign) * 0.3);
+  z-index: 3;
+  width: var(--info-block);
+  translate: 0 calc(-100% + var(--info-block) * 0.04);
 }
 
-.shelf-sign-more .room-thing {
-  position: relative;
-  z-index: 1;
-  padding: 0 calc(var(--sign) * 0.18) 1px;
-  border-radius: 3px;
-  background: #fbf3dfb3;
-  color: #6b5440;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: max(9px, calc(var(--sign) * 0.3));
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: #6b544066;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+.shelf-info .room-info {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
-  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.shelf-sign-more .room-thing::after {
-  content: " →";
-  display: inline-block;
-  margin-inline-start: 0.2em;
-  text-decoration: none;
+.shelf-info .room-info svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-:root[lang="ar"] .shelf-sign-more .room-thing::after {
-  content: " ←";
+.room-info-front {
+  fill: #d9a86c;
+  stroke: #6b4120;
+  stroke-width: 1.2;
 }
 
-@media (hover: hover) {
-  .shelf-sign-more .room-thing:hover {
-    color: #3d2a1c;
-  }
+.room-info-top {
+  fill: #ecc48f;
+  stroke: #6b4120;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.room-info-side {
+  fill: #a8733f;
+  stroke: #6b4120;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.room-info-grain {
+  fill: none;
+  stroke: #8a5a2c55;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.room-info-disc {
+  fill: #fbf3df;
+  stroke: #6b4120;
+  stroke-width: 1.2;
+}
+
+.room-info-letter {
+  fill: #2f5f8f;
+}
+
+.shelf-info .room-info:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 3px;
 }
 
 /*
- * The search (RoomSearch), left of „mehr …“: a small field of the sign's paper with a magnifying glass, quiet like
- * „mehr …“ beside it, for grown-ups who look for one story or game; a tap opens it over the whole screen (SearchSheet).
+ * The search (RoomSearch): a little sign of the fullscreen note's paper in a wooden frame, a drawn magnifier and
+ * „Search“ on it, hanging on one nail from the board above the top right corner of the everyday helpers' compartment,
+ * over the crate of more stories (`searchSignAt`: `left` that compartment's inner right edge, `top` the board's middle,
+ * `--search-sign` its height; user request, 8 December 2026: „oben rechts ins Regal … wie ein Schild angeheftet“). A tap
+ * opens the search over the whole screen (SearchSheet).
  */
-.shelf-sign-more .room-search {
-  order: -1;
+.shelf-search-sign {
+  position: absolute;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 0.3em;
-  padding: 0 calc(var(--sign) * 0.3) 1px calc(var(--sign) * 0.18);
-  border: 1px solid #6b544066;
-  border-radius: 999px;
-  background: #fbf3dfd9;
-  font-style: normal;
-  text-decoration: none;
+  gap: calc(var(--search-sign) * 0.18);
+  height: var(--search-sign);
+  padding: calc(var(--search-sign) * 0.16) calc(var(--search-sign) * 0.3) 0 calc(var(--search-sign) * 0.24);
+  border: max(2px, calc(var(--search-sign) * 0.07)) solid #9a6a40;
+  border-radius: 6px 6px 4px 4px;
+  background: linear-gradient(#ffffff80, #0000 30%, #0000 80%, #a0784a26), var(--paper-grain, none), #fbf3df;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: calc(var(--search-sign) * 0.42);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-sizing: border-box;
+  /* Its nail a little below the board's middle, the sign just left of the compartment's right wall. */
+  translate: calc(-100% - var(--search-sign) * 0.18) calc(var(--search-sign) * -0.1);
+  rotate: -3deg;
+  box-shadow:
+    inset 0 0 0 1px #00000024,
+    3px 3px 6px #3a261452;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.shelf-sign-more .room-search::after {
-  content: none;
+/* The nail it hangs on, driven into the board through its top. */
+.shelf-search-sign::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--search-sign) * 0.02);
+  left: 50%;
+  width: max(6px, calc(var(--search-sign) * 0.2));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e4ded5, #7a6f64 55%, #3d3530);
+  box-shadow: 0 1px 1px #0000004d;
+  translate: -50% 0;
 }
 
-.shelf-sign-more .room-search .search-glass {
-  width: 1em;
-  height: 1em;
+.shelf-search-sign .search-glass {
+  width: 1.15em;
+  height: 1.15em;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.6;
   stroke-linecap: round;
+}
+
+.shelf-search-sign:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 3px;
 }
 
 /*

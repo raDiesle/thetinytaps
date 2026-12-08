@@ -4,6 +4,7 @@ import { PUBLISHED_PATHS } from "@/content/seo";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { pick, type Texts } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
+import { READ_ALOUD_STORIES } from "@/lib/sharedTexts";
 
 /*
  * The search on the home page (SiteSearch.tsx): it finds a game, a book, a story or a level by what we already wrote
@@ -195,4 +196,68 @@ export function search(entries: SearchEntry[], query: string): SearchEntry[] {
     .sort((a, b) => b.score - a.score || a.at - b.at)
     .slice(0, MAX_RESULTS)
     .map((hit) => hit.entry);
+}
+
+/** A game in the search's map (`siteMap`): its own entry, and its levels, stories or parts that open on their own. */
+export interface MapGame {
+  entry: SearchEntry;
+  parts: SearchEntry[];
+}
+
+/** A group of the search's map: a book on the shelf, or a group of books standing together under one sign. */
+export interface MapSection {
+  /** The group's name, as on its book or its sign on the shelf. */
+  name: string;
+  /** The book's own page (its table of contents), where it has one. */
+  path?: string;
+  games: MapGame[];
+}
+
+/**
+ * Everything the search can open, as the shelf holds it (user request, 8 December 2026: „wie eine Sitemap in Hierarchie –
+ * auch wenn man noch nichts eingetragen hat“): a group for each sign or book – the everyday helpers, the read-aloud
+ * stories, each picture book –, under it its games, and under each game its levels, stories and parts to start at once.
+ * Built from the same entries as the search (`pageEntries`, `levelEntries`), so it shows exactly what a visitor may open.
+ */
+export function siteMap(entries: SearchEntry[], language: TargetLanguageId): MapSection[] {
+  const byPath = new Map(entries.map((entry) => [entry.path, entry]));
+  const games = CATEGORIES.flatMap((category) => category.games);
+  /** The game a page or level belongs to: the one whose address, or one of whose parts' addresses, starts it longest. */
+  const gameOf = (path: string) => {
+    let best: { href: string; length: number } | undefined;
+    for (const game of games)
+      for (const href of [game.href, ...(game.volumes ?? []).map((volume) => volume.href)])
+        if (path.startsWith(href) && (!best || href.length > best.length)) best = { href: game.href, length: href.length };
+    return best?.href;
+  };
+  const parts = new Map<string, SearchEntry[]>();
+  for (const entry of entries) {
+    const game = gameOf(entry.path);
+    if (!game || game === entry.path) continue;
+    parts.set(game, [...(parts.get(game) ?? []), entry]);
+  }
+  // A part's address outside its game's (the calendar's `/tagesplan/`), by its volumes.
+  for (const game of games)
+    for (const volume of game.volumes ?? []) {
+      const entry = byPath.get(volume.href);
+      const list = parts.get(game.href) ?? [];
+      if (entry && volume.href !== game.href && !list.includes(entry)) parts.set(game.href, [...list, entry]);
+    }
+  const mapGame = (game: (typeof games)[number]): MapGame[] => {
+    const entry = byPath.get(game.href);
+    return entry ? [{ entry, parts: parts.get(game.href) ?? [] }] : [];
+  };
+  return CATEGORIES.flatMap((category): MapSection[] => {
+    const name = pick(category.title, language);
+    if (category.apart) {
+      // As on the shelf: the everyday helpers under their sign, the read-aloud stories under theirs.
+      return [
+        { name, games: category.games.filter((game) => !game.series).flatMap(mapGame) },
+        { name: pick(READ_ALOUD_STORIES, language), games: category.games.filter((game) => game.series).flatMap(mapGame) },
+      ].filter((section) => section.games.length);
+    }
+    const path = `/spiele/${category.id}/`;
+    const section = { name, path: byPath.has(path) ? path : undefined, games: category.games.flatMap(mapGame) };
+    return section.games.length ? [section] : [];
+  });
 }
