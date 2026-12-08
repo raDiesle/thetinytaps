@@ -61,6 +61,12 @@ comes from a `<style>` the view mounts, since only a stylesheet can set it.
 - `names.ts`: the title and blurb. `settings.ts`: the paper.
 - `pictures.ts`: the picture queue's entries (prompts per sentence, refs to the bear and fox families), `MADE`.
 - `song.ts`: the song's files by language, loudness, part starts and `useEncourageSong`.
+- `SongButton.tsx` (+ `songButton.css`): ♪, shared by the Mutmach-Lied and the lullaby; its CSS travels with it, so the
+  Tagesplan's good-night card can show it without loading this game's stylesheet.
+- `lullaby.ts`: the encouraging lullaby „Wiegen, wiegen, sacht“ (P-09, `musik/musik-schlaflied-<lang>.mp3`, words and
+  takes in `src/content/feelingSongs/lullaby.ts`), its loudness per file and `useLullaby`, used by the Tagesplan's
+  good-night card (`src/games/rewards/GoodNightSentence.tsx`): ♪ under tonight's sentence sings it once, from start to
+  end, in the app language else English, only once that file is there, and never by itself.
 - `voice.ts`: `encourageVoice`, the recordings in `stimme/` by language (`bun run voice make --only mutmach`, only when
   the user asks; listed in `recordedLines.ts` and `voiceLines.ts`).
 - `EncourageGame.tsx` (the level: song or poster), `modeCards.tsx` (`EncourageChoices`, the two cards shown in „Sprüche & Karten“), `EncouragePlay.tsx` (the song,

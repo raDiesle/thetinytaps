@@ -763,6 +763,12 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "done", en: "done", zh: "text", hi: "text", es: "done", ar: "text", ru: "done" },
         note: "Hinter ♪ auf der Seite (P-07, 7. Dezember 2026): je Sprache ein eigener gereimter Text, auf Suno gesungen (feelingSongDrafts.ts, /management/lieder/). Deutsch, Englisch, Spanisch und Russisch sind heruntergeladen und spielen (musik/musik-mutmach-<Sprache>.mp3); Chinesisch, Hindi und Arabisch sind gewählt und vermessen (SONG_PARTS in song.ts), warten aber auf die Downloads des nächsten Monats – bis dahin singt dort das englische Lied.",
       },
+      {
+        label: "🌙 Das Mutmach-Schlaflied „Wiegen, wiegen, sacht“",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Hinter ♪ auf der Karte „Gute-Nacht-Sätze“ im Tagesplan, unter dem Mutmach-Satz für heute Nacht (P-09, 8. Dezember 2026): je Sprache ein eigener gereimter Text (feelingSongs/lullaby.ts, /management/lieder/), ♪ und sein Name in allen sieben Sprachen (lullaby.ts). Am 8. Dezember 2026 auf Suno gesungen: gewählt sind Englisch, Chinesisch, Russisch und Hindi; Deutsch, Spanisch und Arabisch sangen wie ein Mädchen und brauchen neue Fassungen. Heruntergeladen wird erst mit den Downloads des nächsten Monats (musik/musik-schlaflied-<Sprache>.mp3). Bis eine Datei da ist, zeigt die Karte kein ♪; danach singt es in der App-Sprache, sonst Englisch.",
+      },
     ],
   },
   {

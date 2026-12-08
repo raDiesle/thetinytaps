@@ -141,6 +141,12 @@ parts change exactly with the brushing steps, a finale on the end screen.
   woman's or a child's before checking its alignment, and in a language that comes out girlish twice, change the
   voice's words rather than making a third take the same way. A Cover of a chosen take with another language's lyrics
   kept its grown-up voice only in Chinese (Cover is one of Suno's beta-ish features: say so).
+  A very slow, hushed song pulls further towards a girl's voice (the lullaby P-09, 8 December 2026: with the „mature
+  alto“ words German, Spanish and Arabic sang like a girl in both takes, while Russian and Hindi with the contralto
+  words gave the clearest grown-up voices of all): for a lullaby or any whispered, slow song use the contralto words in
+  every language from the first take. `audio-listen` answers the voice's age differently from one question to the
+  next (the same take „adult“, then 8 of 10 childlike): ask each take three ways – grown woman or child, its age, a
+  forced choice between woman, teenager and child under 12 – and go by what most answers say.
 - **Exclude Styles holds 2–4 bare elements** (`choir`, `electric guitar` – never `no choir`): it only shifts the odds,
   and a long list dilutes it. Pick what Suno really adds unasked or what would break the game (singing in an
   instrumental, choirs, tempo changes in a timed song). **Never write „no …“ in the Style of Music**: v6 ignores it,

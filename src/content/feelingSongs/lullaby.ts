@@ -94,4 +94,16 @@ export const LULLABY: FeelingSongDraft = {
   file: "schlaflied",
   intro: "[Intro – 2 bars, soft music box]",
   ending: "[Fade out, softer and softer]",
+  // Made 8 December 2026 with v6, Variety Off, Vocal Gender female, two takes per language; each judged by asking
+  // `audio-listen` several ways whether a grown woman or a child sings, and checked with Suno's word alignment (all
+  // nine sections in order, the last line sung, a soft end). Russian and Hindi had the contralto words in the style and
+  // gave the clearest grown-up voices; German, Spanish and Arabic, with the „mature alto“ words, sang like a girl in
+  // both takes and wait for new ones with the contralto words. English and Chinese pass narrowly (a light, youthful
+  // head voice): listen once before building them in. Nothing downloaded yet: the month's downloads were spent.
+  takes: {
+    en: { id: "c6a8b072-cb03-4065-a382-8d70d32315a1", how: "knapp erwachsen, leichte Kopfstimme – vor dem Einbau anhören", downloaded: false },
+    ru: { id: "d94545da-5a9b-4895-82a6-5a74d1a181ac", how: "mit „deep warm female contralto, a woman in her forties“ im Stil", downloaded: false },
+    zh: { id: "817c33df-3751-4e20-9a0b-b727d5650ef5", how: "knapp erwachsen, jugendlich hell – vor dem Einbau anhören", downloaded: false },
+    hi: { id: "5780f33c-6f8c-43e1-a543-ce07677af260", how: "mit „deep warm female contralto, a woman in her forties“ im Stil", downloaded: false },
+  },
 };

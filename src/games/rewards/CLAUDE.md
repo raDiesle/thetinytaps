@@ -1175,7 +1175,10 @@ beside it close it without a tick. The plan prints every ritual it has as a card
 The card „Gute-Nacht-Sätze“ shows tonight's encouraging sentence under its words (P-03, `GoodNightSentence.tsx`): one of
 the poster's ten from „Mutmach-Sätze“ (`src/games/encourage/content.ts`), a different one each evening in a fixed order
 (the day's number round the ten), never counted or starred, with its picture once made, said quietly by Tapsi's voice
-once recorded (`encourageVoice`). Only on the screen: the printed card keeps its own words.
+once recorded (`encourageVoice`). Under it ♪ (`SongButton` of „Mutmach-Sätze“) sings the encouraging lullaby
+„Wiegen, wiegen, sacht“ (P-09, `useLullaby` in `src/games/encourage/lullaby.ts`) once a grown-up taps it, and stops it
+at a second tap or when the card closes; it shows only once the lullaby's file is there in the app language or English.
+Only on the screen: the printed card keeps its own words.
 
 ## Rules
 

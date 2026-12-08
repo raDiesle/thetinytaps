@@ -106,6 +106,9 @@ export const encouragingWordsIdeas: IdeaArea = {
       why: "Einschlafen ist auf YouTube das größte Feld, gesucht wird ausdrücklich Ruhiges ohne Werbung („einschlafgeschichten ohne werbung“, „low stimulation“; Recherche „youtube-themen“), und das Abendritual ist der Moment, in dem Mutmach-Sätze am besten ankommen (Zero to Three).",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Gebaut am 8. Dezember 2026: auf der Karte „Gute-Nacht-Sätze“ im Tagesplan steht unter dem Mutmach-Satz für heute Nacht ♪ – ein Tipp singt das Schlaflied einmal von Anfang bis Ende in der App-Sprache (wo es fehlt, das englische, nie das deutsche), ein zweiter Tipp oder das Schließen der Karte hält es an, von selbst spielt es nie; die Hintergrundmusik schweigt solange. Am selben Tag auf Suno gesungen, je Sprache zwei Fassungen (v6, Frauenstimme): gewählt sind Englisch, Chinesisch, Russisch und Hindi (die Links auf /management/lieder/; Englisch und Chinesisch nur knapp erwachsen, vor dem Einbau einmal anhören). Deutsch, Spanisch und Arabisch sangen in beiden Fassungen wie ein Mädchen und brauchen neue, mit der tiefen Altstimme im Stil, die bei Russisch und Hindi trug (je 10 Credits). Heruntergeladen wird erst mit den Downloads des nächsten Monats (um den 29. Dezember); bis eine Datei da ist, zeigt die Karte kein ♪. Das Gute-Nacht-Video kommt mit P-10.",
     },
     {
       id: "P-10",
