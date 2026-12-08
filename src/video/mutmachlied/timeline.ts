@@ -163,10 +163,10 @@ export interface PictureNow {
 }
 
 /**
- * The pictures at second `t` of the song, the lowest first: the one shown and, while the next fades in over it, that
- * one too. Each grows slowly from the moment it begins to show.
+ * The pictures at second `t` of the song (or of the Short, `short.ts`), the lowest first: the one shown and, while the
+ * next fades in over it, that one too. Each grows slowly from the moment it begins to show.
  */
-export function picturesAt(video: EncourageVideo, t: number): PictureNow[] {
+export function picturesAt(video: { shows: readonly Shown[] }, t: number): PictureNow[] {
   const shows = video.shows;
   let i = 0;
   while (i + 1 < shows.length && shows[i + 1]!.from <= t) i++;

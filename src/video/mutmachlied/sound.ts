@@ -3,6 +3,7 @@ import { SONG_VOLUME, songLanguageOf } from "@/games/encourage/song";
 import { songGain } from "@/lib/loudness";
 import { scheduleIntroSound } from "../intro/introSound";
 import { schedulePinboardSound } from "../outro/outroSound";
+import { type EncourageShort, FADE_IN, FADE_OUT } from "./short";
 import { type EncourageVideo, SONG_START } from "./timeline";
 
 // The video's sound on one time line: the intro's own, the Mutmach-Lied from the song's first picture – as loud as on the
@@ -24,10 +25,10 @@ export const songUrl = (language: string): string | undefined => SONG_URLS[langu
 const USUAL_LUFS = -16;
 
 /** The song's volume in `video`: the game's own for its language. */
-export const songVolume = (video: EncourageVideo) => SONG_VOLUME[video.language] ?? songGain(USUAL_LUFS);
+export const songVolume = (video: Pick<EncourageVideo, "language">) => SONG_VOLUME[video.language] ?? songGain(USUAL_LUFS);
 
 /** Fetches and decodes the video's song for its sound, at the rate the file is rendered at. */
-export async function loadSong(video: EncourageVideo): Promise<AudioBuffer> {
+export async function loadSong(video: Pick<EncourageVideo, "language">): Promise<AudioBuffer> {
   const url = songUrl(video.language);
   if (!url) throw new Error(`The Mutmach-Lied in „${video.language}“ is missing.`);
   const bytes = await (await fetch(url)).arrayBuffer();
@@ -45,5 +46,24 @@ export function scheduleEncourageSongSound(video: EncourageVideo, song: AudioBuf
     source.connect(gain).connect(out);
     source.start(at + SONG_START);
     schedulePinboardSound(ac, out, at + video.outroStart);
+  };
+}
+
+/**
+ * Lays the Short's sound onto `ac` from `at` seconds of its clock: only the song's stretch of the chorus, at the same
+ * loudness, coming in over a breath and fading out at the end while the first picture comes back – nothing else.
+ */
+export function scheduleEncourageShortSound(short: EncourageShort, song: AudioBuffer) {
+  return (ac: BaseAudioContext, out: AudioNode, at: number) => {
+    const source = ac.createBufferSource();
+    source.buffer = song;
+    const gain = ac.createGain();
+    const volume = songVolume(short);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(volume, at + FADE_IN);
+    gain.gain.setValueAtTime(volume, at + short.seconds - FADE_OUT);
+    gain.gain.linearRampToValueAtTime(0, at + short.seconds);
+    source.connect(gain).connect(out);
+    source.start(at, short.songFrom, short.seconds);
   };
 }

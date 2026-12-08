@@ -24,6 +24,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                     with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail like the Tidy-Up Song's
 //   bun run video mutmachlied --sprache en   the Mutmach-Lied „Komm in den Arm“ with the poster's pictures, in each language
 //                     whose song file is there, with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail
+//   bun run video mutmachlied-short --sprache en   its chorus alone as an upright YouTube Short (1080 × 1920), made to loop,
+//                     with its subtitles and text for YouTube Studio (a Short takes a frame of itself as its cover)
 //   --tageszeit abends   the routine in the evening (default morning; zaehne only)
 //   --kind maedchen      the girl brushing (default the boy, junge; zaehne only)
 //   --fps 30          frames per second (default 60)
@@ -36,14 +38,24 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 /** How many base64 letters of the sound one call to the page hands over (a multiple of 4). */
 const SOUND_PIECE = 32 * 1024 * 1024;
 
-/** The videos this tool can make, by name: the page that draws them. */
-const VIDEOS: Record<string, string> = {
-  intro: "/management/video-intro/",
-  outro: "/management/video-outro/",
-  aufraeumlied: "/management/video-aufraeumlied/",
-  "aufraeumlied-10": "/management/video-aufraeumlied-10/",
-  zaehne: "/management/video-zaehne/",
-  mutmachlied: "/management/video-mutmachlied/",
+/** A video this tool can make: the page that draws it, what its address adds, and whether it is an upright Short. */
+interface VideoPage {
+  path: string;
+  /** Added to the page's address (`short` for a Short drawn by the long video's page). */
+  query?: Record<string, string>;
+  /** Upright 1080 × 1920 (a YouTube Short), else 1920 × 1080. */
+  upright?: boolean;
+}
+
+/** The videos this tool can make, by name. */
+const VIDEOS: Record<string, VideoPage> = {
+  intro: { path: "/management/video-intro/" },
+  outro: { path: "/management/video-outro/" },
+  aufraeumlied: { path: "/management/video-aufraeumlied/" },
+  "aufraeumlied-10": { path: "/management/video-aufraeumlied-10/" },
+  zaehne: { path: "/management/video-zaehne/" },
+  mutmachlied: { path: "/management/video-mutmachlied/" },
+  "mutmachlied-short": { path: "/management/video-mutmachlied/", query: { short: "" }, upright: true },
 };
 
 const args = process.argv.slice(2);
@@ -52,13 +64,14 @@ const option = (name: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const name = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")) ?? "intro";
-const path = VIDEOS[name];
-if (!path) throw new Error(`Unknown video „${name}“: ${Object.keys(VIDEOS).join(", ")}`);
+const page = VIDEOS[name];
+if (!page) throw new Error(`Unknown video „${name}“: ${Object.keys(VIDEOS).join(", ")}`);
 /** A quick look while working: smaller, fewer frames, cheaper pictures and encoding – never the file for YouTube. */
 const fast = args.includes("--schnell");
 const fps = Number(option("fps") ?? (fast ? 15 : 60));
-/** The window, and so the video's size: the page fits the 1920 × 1080 canvas into it. */
-const size = fast ? { width: 960, height: 540 } : { width: 1920, height: 1080 };
+/** The window, and so the video's size: the page fits its canvas (1920 × 1080, a Short's 1080 × 1920) into it. */
+const wide = fast ? { width: 960, height: 540 } : { width: 1920, height: 1080 };
+const size = page.upright ? { width: wide.height, height: wide.width } : wide;
 /** Only a stretch of the video (`--von`, `--bis`, seconds). */
 const from = Number(option("von") ?? 0);
 const until = option("bis") === undefined ? undefined : Number(option("bis"));
@@ -72,13 +85,14 @@ const variant = option("variante");
 const video = option("video");
 const daytime = option("tageszeit");
 const child = option("kind");
-const query = new URLSearchParams({ render: "" });
+const query = new URLSearchParams({ render: "", ...page.query });
 if (language) query.set("sprache", language);
 if (variant) query.set("variante", variant);
 if (video) query.set("video", video);
 if (daytime) query.set("tageszeit", daytime);
 if (child) query.set("kind", child);
 const thumbnail = args.includes("--vorschaubild");
+if (thumbnail && page.upright) throw new Error(`„${name}“ is a Short: YouTube takes a frame of it as its cover, it has no thumbnail of its own.`);
 if (thumbnail) query.set("vorschaubild", "");
 const stretch = from > 0 || until !== undefined ? `${from}-${until ?? "ende"}s` : undefined;
 const fileName = [name, variant, video, language, daytime, child, stretch, fast && "schnell"].filter(Boolean).join("-");
@@ -98,7 +112,7 @@ const seek = (t: number) => evaluate(cdp, `window.__video.seek(${t})`);
 try {
   await cdp.send("Page.enable");
   await cdp.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
-  await open(cdp, `${site.url}${path}?${query}`);
+  await open(cdp, `${site.url}${page.path}?${query}`);
   // The page's code may still be loading after the load event (a lazy page), and a page whose sound is a game's
   // (the teeth video: its voice, two songs and the game's recordings) decodes it all first: wait up to a minute for its handle.
   for (let tries = 0; tries < 600 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);

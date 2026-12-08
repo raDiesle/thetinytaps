@@ -36,7 +36,7 @@
   top: 0;
   left: 0;
   width: 100vw;
-  aspect-ratio: 16 / 9;
+  height: 100vh;
 }
 
 /* The canvas is drawn at 1920 × 1080 and scaled to the stage. */
