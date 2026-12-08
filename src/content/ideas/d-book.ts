@@ -226,8 +226,7 @@ export const bookIdeas: IdeaArea = {
     {
       id: "D-25",
       done: true,
-      partial:
-        "Umgesetzt am 8. Dezember 2026 mit „Vorlesegeschichten“ (in allen sieben Sprachen); das Buch „Geschichten“ steht vorerst noch als Buch der Reihe da, siehe D-29.",
+      partial: "Umgesetzt am 8. Dezember 2026 mit „Vorlesegeschichten“ (in allen sieben Sprachen); das Buch „Geschichten“ ist seit D-29 eine Kiste „Mehr“.",
       emoji: "🪧",
       title: "Regal: zwei Schilder am oberen Brett – Alltagshelfer und Vorlesegeschichten",
       text: "Das obere Brett trennt, was ein Kind jeden Tag tut (Zeitplan-Kalender, Timer, Zähne, Töpfchen), von den Geschichten zu großen Schritten (Abstillen, Fläschchen, Schnuller, Kita, Haare, Schlafen): statt einem Holzschild „Alltagshelfer“ unter allen Büchern hängen zwei an der Messingschiene, jedes unter seiner Gruppe (GroupSign, groupWidth wie bei „Lernspiele“), mit etwas mehr Luft zwischen den Gruppen. Name der zweiten Gruppe noch offen: „Vorlesegeschichten“, „Geschichten für große Schritte“ oder „Tapsis Geschichten“. Das Buch „Geschichten“ (Alltagsgeschichten) wird dabei sichtbar zu „mehr Geschichten“ (Rücken „Mehr“ in allen Sprachen) und steht als letztes der Gruppe.",
@@ -248,7 +247,7 @@ export const bookIdeas: IdeaArea = {
     {
       id: "D-27",
       done: true,
-      partial: "Die Buchstützen stehen seit 8. Dezember 2026 (Holz mit gemaltem Mond, `Bookend`); was aus „mehr Geschichten“ wird, ist D-29.",
+      partial: "Die Buchstützen stehen seit 8. Dezember 2026 (Holz mit gemaltem Mond, `Bookend`); „mehr Geschichten“ ist die Holzkiste aus D-29.",
       emoji: "📦",
       title: "Regal: Buchstützen um die Geschichten, „mehr Geschichten“ als Kiste",
       text: "Zwei hölzerne Buchstützen (schlicht, z. B. mit ausgesägtem Mond und Stern – keine Fuchs- oder Bärenfigur, die nur Deko wäre) fassen die sechs Geschichtenbücher ein. Gleich daneben steht statt des Buchs „Geschichten“ eine kleine offene Holzkiste voller dünner Heftchen, deren Rücken herausschauen: das ist sichtbar „noch mehr Geschichten“; ein Tipp nimmt ein Heftchen heraus und öffnet die Alltagsgeschichten. Ein Schuber um die Bücher ist ausgeschlossen (sah im November 2026 aus, als schwebe er).",
@@ -266,6 +265,9 @@ export const bookIdeas: IdeaArea = {
     },
     {
       id: "D-29",
+      done: true,
+      partial:
+        "Umgesetzt am 8. Dezember 2026 als Variante 1: eine offene Holzkiste aus Brettern mit vier dünnen bunten Heftchen und dem Heftchen der Alltagsgeschichten (Tapsis Kopf und sein Bild über dem Rand), vorne ein Papierschild „Mehr“ in allen sieben Sprachen (`ShelfCrate`); ein Tipp auf die Kiste nimmt das Heftchen heraus.",
       emoji: "🧺",
       title: "Regal: „mehr Geschichten“ als eigenes Ding zwischen den Buchstützen",
       text: "Das Buch „Geschichten“ (Alltagsgeschichten) ist eigentlich „mehr Geschichten“ und soll anders aussehen als die sechs großen, aber innerhalb der Buchstützen bleiben. Sechs Varianten, vom Nutzer zu wählen: 1. offene Holzkiste mit bunten Heftchen, 2. dicker Sammelband der Reihe mit vier kleinen Bildern, 3. liegender Stapel dünner Hefte, 4. geflochtener Korb mit Henkel und Heftchen, 5. dickes Buch der Reihe mit bunten Lesezeichen oben, 6. Stehsammler mit Heftchen. Dazu der Name auf dem Ding („Mehr“) in allen sieben Sprachen.",

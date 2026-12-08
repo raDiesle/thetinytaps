@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type ReactNode,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -77,6 +78,8 @@ interface ShelfBook {
   state?: unknown;
   /** One of the read-aloud stories (`Game.series`): standing between the bookends, in the series' cloth with Tapsi's head. */
   series?: boolean;
+  /** The read-aloud stories' last book, standing as a booklet in a wooden crate of booklets (`Game.crate`, `ShelfCrate`). */
+  crate?: boolean;
   /** A toy standing on the board instead of a book (`Category.toy`), narrower than a picture book (`toySpan`). */
   toy?: "poster";
   /** The picture on a toy's poster (`bilder/plakat-<category>.webp`, made by `bun run previews`). */
@@ -110,6 +113,12 @@ const DAILY_SPINE = 0.38;
  * books tied together it replaced (user request, 26 November 2026), so its picture of a day's plan can be made out.
  */
 const CALENDAR_SPINES = 3;
+
+/**
+ * How wide the crate of booklets stands among the books spine out, in their widths (`ShelfCrate`): its booklet as
+ * wide as a book's spine, four thin ones beside it and the crate's boards round them.
+ */
+const CRATE_SPINES = 2.45;
 
 /**
  * How wide the ring calendar may grow, in its height (`--wide` in bookshelf-books.css): wider it looked too wide
@@ -154,6 +163,7 @@ for (const entry of SHELF) {
     toy: c.toy,
     poster: c.toy ? pictures[`plakat-${c.id}.webp`] : undefined,
     series: entry.game?.series,
+    crate: entry.game?.crate,
   };
   const volumes = (entry.game && shelfVolumes(entry.game))?.map(
     (v, i): ShelfBook => ({
@@ -196,7 +206,7 @@ const inShelfOrder = (books: ShelfBook[]) => [...books.filter((b) => b.calendar)
  */
 const DAILY_SPAN = (() => {
   const books = inShelfOrder(PLACES.find((place) => place[0].colour) ?? []);
-  const spines = books.reduce((n, book) => n + (book.volumes?.length ?? (book.calendar ? CALENDAR_SPINES : 1)), 0);
+  const spines = books.reduce((n, book) => n + (book.volumes?.length ?? (book.calendar ? CALENDAR_SPINES : book.crate ? CRATE_SPINES : 1)), 0);
   const upright = (book?: ShelfBook) => Boolean(book?.volumes || book?.calendar);
   const leaning = books.filter((book, i) => !upright(book) && upright(books[i - 1])).length;
   const bookends = books.some((book) => book.series) ? 2 * (BOOKEND + DAILY_GAP) : 0;
@@ -459,6 +469,8 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
             {i === first && <Bookend side="left" />}
             {book.calendar ? (
               <ShelfCalendar book={book} onClick={take(book)} />
+            ) : book.crate ? (
+              <ShelfCrate book={book} onClick={take(book)} />
             ) : book.volumes ? (
               <BookBundle volumes={book.volumes} take={take} />
             ) : (
@@ -530,6 +542,55 @@ function Bookend({ side }: { side: "left" | "right" }) {
       <span className="box-left" />
       <span className="box-right" />
       <span className="box-top" />
+    </span>
+  );
+}
+
+/** The thin booklets standing in the crate beside the one to take: their cloth, their height and how they lean. */
+const CRATE_BOOKLETS = [
+  { colour: "#c8574a", height: 0.6, lean: -7 },
+  { colour: "#e0a83c", height: 0.54, lean: -3 },
+  { colour: "#5c8f4e", height: 0.62, lean: 3 },
+  { colour: "#7a5ea8", height: 0.52, lean: 8 },
+];
+
+/** One of the thin booklets in the crate, only filling it. */
+const booklet = ({ colour, height, lean }: (typeof CRATE_BOOKLETS)[number]) => (
+  <span key={colour} className="shelf-crate-booklet" style={{ "--c": colour, "--h": height, "--lean": `${lean}deg` } as CSSProperties} aria-hidden />
+);
+
+/**
+ * „More stories“ (`Game.crate`, user request, 8 December 2026): an open wooden crate full of thin booklets, the last
+ * thing between the bookends, its front saying „More“ on a paper tag. One booklet in it is the stories' book, its
+ * label showing Tapsi's head and its picture above the crate's rim; a mouse over it lifts it a little out of the crate,
+ * and a tap anywhere on the crate takes it out and opens it as every book flies.
+ */
+function ShelfCrate({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent<HTMLAnchorElement>) => void }) {
+  const t = useT();
+  const crate = useRef<HTMLSpanElement>(null);
+  // A tap on the crate's boards or on another booklet takes out the stories' booklet, as if it had been tapped.
+  useEffect(() => {
+    const el = crate.current;
+    if (!el) return;
+    const tap = (e: Event) => {
+      if (!(e.target as Element).closest("a")) el.querySelector("a")?.click();
+    };
+    el.addEventListener("click", tap);
+    return () => el.removeEventListener("click", tap);
+  }, []);
+  return (
+    <span className="shelf-crate" ref={crate} style={{ "--spines": CRATE_SPINES } as CSSProperties} data-tap>
+      <span className="shelf-crate-back" aria-hidden />
+      {CRATE_BOOKLETS.slice(0, 2).map(booklet)}
+      <SpineBook book={book} onClick={onClick} />
+      {CRATE_BOOKLETS.slice(2).map(booklet)}
+      <span className="shelf-crate-side left" aria-hidden />
+      <span className="shelf-crate-side right" aria-hidden />
+      <span className="shelf-crate-front" aria-hidden>
+        <span className="shelf-crate-tag" style={{ "--len": [...t(book.spineTitle ?? book.title)].length } as CSSProperties}>
+          {t(book.spineTitle ?? book.title)}
+        </span>
+      </span>
     </span>
   );
 }

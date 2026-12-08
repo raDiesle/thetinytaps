@@ -712,7 +712,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   (`READ_ALOUD_STORIES`) under the stories told in chapters (`Game.series`: Abstillen to Schlafen and the everyday
   stories), which stand as one series – one cloth (`SERIES_COLOUR`), Tapsi's head on top of each label – between two
   wooden bookends with a painted moon (`Bookend`), the first story leaning on the left one; each rail is measured in the
-  page from its first book to its last (`useGroupRails`). A new story told in chapters joins the series (`series: true`)
+  page from its first book to its last (`useGroupRails`). The series ends in „More“, the everyday stories searched for less, as an open wooden crate of thin booklets with „More“ on a paper tag on its front (`Game.crate`, `ShelfCrate`; user request, 8 December 2026: one of six drafts): its own booklet shows Tapsi's head and its picture above the rim, and a tap anywhere on the crate takes that booklet out. A new story told in chapters joins the series (`series: true`)
   and stands inside the bookends; a new routine stands left of them. And the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
   them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a

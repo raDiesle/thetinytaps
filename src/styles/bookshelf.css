@@ -945,7 +945,7 @@
   pointer-events: none;
 }
 
-.shelf-box :is(.shelf-book, .shelf-toy, .shelf-daily, .shelf-calendar, .room-thing, .shelf-spines > .shelf-spine, .shelf-lying) {
+.shelf-box :is(.shelf-book, .shelf-toy, .shelf-daily, .shelf-calendar, .shelf-crate, .room-thing, .shelf-spines > .shelf-spine, .shelf-lying) {
   pointer-events: auto;
 }
 
@@ -958,6 +958,7 @@
 .shelf-daily-books,
 .shelf-bundle,
 .shelf-bookend,
+.shelf-crate,
 .shelf-spine,
 .shelf-stack,
 .shelf-lying,

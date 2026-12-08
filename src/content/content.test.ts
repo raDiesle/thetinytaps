@@ -812,6 +812,11 @@ test("the Alltagshelfer stand first on the shelf, the Timer top left, Zähne put
     .join("")
     .match(/s+/g);
   expect(runs).toHaveLength(1);
+  // „More stories“ stands as a crate of booklets, the series' last thing inside the bookends (`ShelfCrate`, user
+  // request, 8 December 2026): only one, and only a story of the series.
+  const series = helpers.filter((e) => e.game?.series);
+  expect(SHELF.filter((e) => e.game?.crate).map((e) => e.href)).toEqual(["/alltagsgeschichten/"]);
+  expect(series.at(-1)?.game?.crate).toBe(true);
 });
 
 // User decision, November 2026: a game still being built is reached only from the management page, so no child or

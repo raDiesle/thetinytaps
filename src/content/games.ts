@@ -63,6 +63,12 @@ export interface Game {
    */
   series?: true;
   /**
+   * On the shelf its book is a booklet in an open wooden crate full of booklets, standing last among the read-aloud
+   * stories (user request, 8 December 2026: the stories searched for less, seen as „more stories“): the crate's front
+   * says its `spine`, and one tap lifts the booklet out (`ShelfCrate`).
+   */
+  crate?: true;
+  /**
    * Still being built: it stands neither on the shelf nor in its book and is in no search result or sitemap; only the
    * management page links to it, and its way back leads there (user decision, November 2026). Drop the mark to publish it.
    * `"labelled"`: still being built, but already standing in its book, its line marked „in Bearbeitung“ (user request,
@@ -292,7 +298,8 @@ export const CATEGORIES: Category[] = [
         // published it (user request, 8 December 2026): its spine shows Tapsi ill on the sofa from „Tapsi Feels Ill“ (a bear's hug looked like the cover of „Gefühle“).
         href: "/alltagsgeschichten/",
         series: true,
-        spine: { en: "Stories", de: "Geschichten", zh: "故事", hi: "कहानियाँ", es: "Cuentos", ar: "قصص", ru: "Истории" },
+        crate: true,
+        spine: { en: "More", de: "Mehr", zh: "更多", hi: "और", es: "Más", ar: "المزيد", ru: "Ещё" },
         emoji: "📚",
         title: EVERYDAY_TITLE,
         blurb: EVERYDAY_BLURB,
