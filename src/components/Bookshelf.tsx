@@ -14,7 +14,7 @@ import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
 import { RoomSearch } from "@/components/SiteSearch";
-import { RoomDrawer, RoomFeedback, RoomNotes } from "@/components/RoomOptions";
+import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
@@ -277,7 +277,7 @@ function nudge(e: PointerEvent<HTMLElement>) {
  * book standing in its middle compartments with its cover out, room round each; a tap takes it out and opens it
  * (bookTravel.ts). The shelf is all books, side to side: the grown-ups' options are a drawer under it at its right
  * (RoomDrawer: play time, who plays, offline, with the language and the music as brass plates on its front), and what
- * grown-ups read about the app (the „i“ block, RoomNotes) and „Feedback“ stand under it at its left (user request, 8
+ * grown-ups read about the app and how to write to us (the „i“ block with a letter, RoomNotes) stands under it at its left (user request, 8
  * December 2026: the column of things at the shelf's right took the books' room). The app's name is a painted sign
  * hanging on chains: in front of a wide shelf standing on legs, down into its top compartment, above an upright one's.
  * The fullscreen button is a small sign nailed onto the shelf's top right corner. Drawn in 3D – each compartment a box
@@ -431,12 +431,11 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                 <span />
               </span>
               {/*
-               * Under the shelf, inside its front legs: at the left the „i“ block and „Feedback“, at the right the
+               * Under the shelf, inside its front legs: at the left the „i“ block with its letter, at the right the
                * grown-ups' drawer (user request, 8 December 2026) – the middle stays free for the browser's note.
                */}
               <div className="shelf-under left">
                 <RoomNotes />
-                <RoomFeedback />
               </div>
               <div className="shelf-under right">
                 <RoomDrawer />
