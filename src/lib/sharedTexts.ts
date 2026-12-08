@@ -31,6 +31,20 @@ export const LEARNING_GAMES: Localized = {
 };
 
 /**
+ * „Vorlesegeschichten“, the sign under the stories told in chapters on the shelf's top board (`Game.series`), apart from
+ * „Alltagshelfer“ under the routines (user request, 8 December 2026).
+ */
+export const READ_ALOUD_STORIES: EnglishFirst = {
+  en: "Read-Aloud Stories",
+  de: "Vorlesegeschichten",
+  zh: "亲子共读故事",
+  hi: "साथ पढ़ने की कहानियाँ",
+  es: "Cuentos para leer juntos",
+  ar: "قصص نقرؤها معًا",
+  ru: "Читаем вслух",
+};
+
+/**
  * The name on the calendar's blue band: what its books were called before it (user request, 27 November 2026), the
  * Zeitplan first, since a tap opens its editor; the videos' pin board names its photo so too.
  */

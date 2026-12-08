@@ -57,6 +57,12 @@ export interface Game {
    */
   calendar?: true;
   /**
+   * On the shelf it is one of the read-aloud stories (user request, 8 December 2026): those books stand together as one
+   * series between two bookends, in the same cloth with Tapsi's head on their spines, and the sign „Read-Aloud Stories“
+   * hangs under them, apart from „Everyday Helpers“ under the calendar, the Timer and the routines (`DailyGroup`).
+   */
+  series?: true;
+  /**
    * Still being built: it stands neither on the shelf nor in its book and is in no search result or sitemap; only the
    * management page links to it, and its way back leads there (user decision, November 2026). Drop the mark to publish it.
    * `"labelled"`: still being built, but already standing in its book, its line marked „in Bearbeitung“ (user request,
@@ -202,6 +208,7 @@ export const CATEGORIES: Category[] = [
         // day also the Milchkette's short version and „Three More Sleeps“ (src/games/milkgoodbye) for weaning on one
         // day with a goodbye party, each at an address of its own.
         href: "/abstillen/",
+        series: true,
         spine: { en: "Weaning", de: "Abstillen", zh: "断奶", hi: "दूध छुड़ाना", es: "Destete", ar: "الفطام", ru: "Отлучение" },
         also: ["/abstillen/kurz/", "/abstillen/abschied/", "/abstillen/nachts/"],
         emoji: "🤱",
@@ -214,6 +221,7 @@ export const CATEGORIES: Category[] = [
         // bottle, breastfed or not (src/games/bottlestory), English first. Published once its pictures were made (21
         // November 2026).
         href: "/flaeschchen/",
+        series: true,
         spine: { en: "Bottle", de: "Fläschchen", zh: "奶瓶", hi: "बोतल", es: "Biberón", ar: "الرضّاعة", ru: "Бутылочка" },
         // Its short version, from the story's own pages, opened from the book's choice (StoryChoice.tsx).
         also: ["/flaeschchen/kurz/"],
@@ -225,6 +233,7 @@ export const CATEGORIES: Category[] = [
         // The book „Schnullerfee“ beside „Abstillen“ (user request, 10 November 2026): „Tapsi und die Schnullerfee“, a
         // story in chapters along the steps of a gentle goodbye to the pacifier (src/games/pacifierstory).
         href: "/schnullerfee/",
+        series: true,
         spine: { en: "Pacifier", de: "Schnuller", zh: "奶嘴", hi: "चुसनी", es: "Chupete", ar: "اللهاية", ru: "Пустышка" },
         // Its short version, from the story's own pages, and „Tapsi and the Pacifier Tree“ (src/games/pacifiertree, idea
         // H-145) whole and short, for families who want no fairy, all opened from the book's choice (StoryChoice.tsx).
@@ -238,6 +247,7 @@ export const CATEGORIES: Category[] = [
         // Abstillen“): „Tapsi geht in die Kita“, a story in chapters along the steps of settling in and the morning's
         // goodbye ritual (src/games/kitastory).
         href: "/kita/",
+        series: true,
         spine: { en: "Daycare", de: "Kita", zh: "托儿所", hi: "डेकेयर", es: "Guardería", ar: "الحضانة", ru: "Садик" },
         // Its short version, from the story's own pages, and „Tapsi Goes to Lotta's“ (src/games/childminder, idea H-147)
         // whole and short, for families whose child goes to a childminder (Tagesmutter), all opened from the book's choice
@@ -252,6 +262,7 @@ export const CATEGORIES: Category[] = [
         // Stillen oder Kita oder Schnullerfee“): „Tapsi and the Foam Crown“, a story in chapters along the steps the guides
         // give for washing a small child's hair calmly (src/games/hairstory), English first.
         href: "/haare-waschen/",
+        series: true,
         spine: { en: "Hair", de: "Haare", zh: "洗头", hi: "शैम्पू", es: "Pelo", ar: "الشعر", ru: "Шампунь" },
         // Its short version, from the story's own pages, and „Tapsi and the Warm Rain“ (src/games/hairshower, idea H-146)
         // whole and short, for families with a shower and no bathtub, all opened from the book's choice (StoryChoice.tsx).
@@ -266,6 +277,7 @@ export const CATEGORIES: Category[] = [
         // into a bed of its own (src/games/bedstory), English first. Its pictures were made on 21 November 2026, and it
         // was published on the user's word on 23 November 2026.
         href: "/grosses-bett/",
+        series: true,
         spine: { en: "Sleep", de: "Schlafen", zh: "睡觉", hi: "नींद", es: "Dormir", ar: "النوم", ru: "Сон" },
         // „Tapsi's Own Bed“ (src/games/ownbed, user request, 24 November 2026): out of Mama and Papa's bed into Tapsi's own,
         // opened from the book's choice (StoryChoice.tsx) – left out of the built site until its pictures are made.
@@ -279,6 +291,7 @@ export const CATEGORIES: Category[] = [
         // each (src/games/everyday). It stood in the book „Gefühle“ until the user moved it up here as a book of its own and
         // published it (user request, 8 December 2026): its spine shows Tapsi ill on the sofa from „Tapsi Feels Ill“ (a bear's hug looked like the cover of „Gefühle“).
         href: "/alltagsgeschichten/",
+        series: true,
         spine: { en: "Stories", de: "Geschichten", zh: "故事", hi: "कहानियाँ", es: "Cuentos", ar: "قصص", ru: "Истории" },
         emoji: "📚",
         title: EVERYDAY_TITLE,

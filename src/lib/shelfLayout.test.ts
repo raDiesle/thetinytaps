@@ -329,7 +329,7 @@ test("the ring calendar stands first at the left wall turned right, its stand to
   expect(tsx).toContain('calendar.style.setProperty("--wall-room"');
   expect(tsx).toContain('querySelector<HTMLElement>(".shelf-wall.left")');
   // First in its group, and low enough that the name's sign and „mehr …“ under it lie clear of it.
-  expect(tsx).toContain("{inShelfOrder(books).map((book) =>");
+  expect(tsx).toContain("const ordered = inShelfOrder(books);");
   expect(tsx).toContain('calendar.style.setProperty("--calendar-h"');
   // As tall as the name's sign above it allows, no lower (user request, 1 December 2026: „etwas mehr nach oben“).
   expect(tsx).toContain('[".shelf-sign", ".shelf-sign-more"]');
