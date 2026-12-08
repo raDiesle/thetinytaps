@@ -6,7 +6,10 @@ const picture = (stem: string): GalleryPicture => ({ path: `src/games/x/bilder/$
 describe("the page of all pictures (/management/bilder/)", () => {
   // Every picture file of the app is on it, so nothing has to be looked for by playing.
   test("finds every picture file below src", () => {
-    const files = [...new Bun.Glob("**/*.{webp,png,jpg,jpeg,gif}").scanSync({ cwd: "src" })].map((file) => `src/${file}`).sort();
+    const files = [...new Bun.Glob("**/*.{webp,png,jpg,jpeg,gif}").scanSync({ cwd: "src" })]
+      .map((file) => `src/${file}`)
+      // the gallery's own order (`localeCompare`): a plain sort puts „kiesel.webp“ before „kiesel_zurueck.webp“, it after
+      .sort((a, b) => a.localeCompare(b));
     expect(allPictures().map((p) => p.path)).toEqual(files);
   });
 
