@@ -220,6 +220,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind papa weg“, „papa dienstreise kleinkind“. Einen Kalender zum Wegstreichen gibt es in der App schon.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Papa Goes Away“ (papaAway.ts, /alltagsgeschichten/verreisen/): Papa Bär packt den Koffer, Bruno legt seinen Kieselstein hinein („Damit du an mich denkst“), „nach dreimal Schlafen“ – zusammen malen sie drei Monde auf ein Blatt an der Wand statt eines Kalenders am Kühlschrank (alles im Wohnzimmer der Bären); Papa verabschiedet sich an der Tür, nie heimlich; Bruno ist traurig, Mama Bär: „Du vermisst Papa. Ich auch.“; jeden Morgen streicht Bruno einen Mond durch, abends ruft Papa an und hält den Kiesel in die Kamera; nach dem letzten Mond ist Papa zurück und gibt den Kiesel wieder. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25. Der Verweis auf „Wie lange warten?“ kommt mit der Elternseite.",
     },
     {
       id: "U-19",
@@ -256,6 +259,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Streit unter Kleinkindern ist Alltag (Suchwörter noch nicht geprüft), und Zero to Three rät, ihn ruhig und immer wieder zu begleiten. Die Geschichte zeigt die Schritte, die P-13 als Bild aufhängt.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Friends Again“ (makingUp.ts, /alltagsgeschichten/wiedergut/) im Sandkasten des Spielplatzes aus U-11 und U-12, mit Mama Fuchs und Papa Bär auf der Bank: beide wollen die rote Schaufel, Bruno schubst, die Burg fällt um, beide weinen; niemand fragt, wer schuld ist – erst sitzt jedes Kind auf dem Schoß seines Großen und atmet, dann sagt Tapsi „Ich wollte auch schaufeln“, Bruno „Ich auch“, Bruno holt seinen Eimer, einer schaufelt, einer füllt, die neue Burg wird größer, und Bruno setzt eine Muschel auf die Spitze. Kein „Sag Entschuldigung!“. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-23",
@@ -265,6 +271,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "Mitgefühl beginnt mit etwa zwei (Zero to Three), und Eltern fragen sich, wie sie es fördern (Suchwörter noch nicht geprüft). Fast alle Geschichten zeigen das Kind mit seinem eigenen Gefühl; eine, in der das Kind das Gefühl eines anderen bemerkt und hilft, fehlt in der Reihe.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Bruno Comforts“ (comforting.ts, /alltagsgeschichten/troesten/): auf dem Spielplatz rutscht Tapsi, fällt unten hin, schürft sich das Knie und weint; Bruno weiß erst nicht, was er tun soll, fragt dann „Tut's weh?“, gibt seinen Teddy („Teddy hilft“), setzt sich daneben und streichelt Tapsis Rücken; Papa Fuchs bringt ein Sternenpflaster, bald lachen beide. Abends erzählt Bruno Mama Bär davon, und sie freut sich über das, was er getan hat („Du hast gesehen, dass Tapsi traurig war, und hast geholfen“), nie „du bist so lieb“. Papa Fuchs ist allein mit beiden Kindern auf dem Spielplatz. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-24",
@@ -323,6 +332,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind angst vor feuerwerk“, „silvester mit kleinkind“ – U-14 wurde am 8. Dezember 2026 als Gewitter-Geschichte gebaut; die Silvester-Fassung blieb offen.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Bang Goes the Sky“ / „Peng macht der Himmel“ (newYear.ts, /alltagsgeschichten/silvester/) mit Tapsi, Mama und Papa Fuchs im Wohnzimmer aus „Abstillen“ und Tapsis Zimmer aus der „Schnullerfee“: Mama erzählt vorher, dass es später laut wird; beim ersten Knall erschrickt Tapsi, Mama: „Es ist sehr laut. Aber hier drinnen sind wir sicher. Das ist Feuerwerk.“; Papa bringt einen Gehörschutz, Tapsi setzt ihn selbst auf und wählt den ruhigen Platz (das Kinderzimmer mit Hasen und Nachtlicht), vom Fenster aus sieht Tapsi die Lichter weit weg, dann gähnt Tapsi – niemand muss auf Mitternacht warten – und schläft ein; am Morgen „Frohes neues Jahr!“. Das Feuerwerk ist nur klein und fern im Fenster zu sehen. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
   ],
 };

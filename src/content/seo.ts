@@ -303,6 +303,34 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Nach dem Baden sind die Krallen des kleinen Fuchses Tapsi weich – und lang, sie bleiben überall hängen. Doch Tapsi versteckt beide Pfoten: „Keine Schere!“ Mama besteht nicht darauf, sie sagt nur, dass sie es ganz langsam machen. Zuerst ist der Kuschelhase dran, und Mama tut nur so, als würde sie seine Krallen schneiden. Dann streckt Tapsi eine Pfote hin, und bei jedem Schnipp zählt Tapsi laut mit: eins, zwei … Danach feilt Tapsi die Krallen ganz allein mit der kleinen Feile glatt. Heute eine Pfote, morgen die andere – und Tapsi streichelt den Hasen mit weichen Pfoten. Am nächsten Morgen scheint die Sonne, Tapsi tupft weiße Sonnencreme-Punkte auf Nase und Wangen, Mama verreibt sie, es kitzelt, und mit dem Sonnenhut geht es hinaus in den Garten. Nägel schneiden und Eincremen sind Kleinigkeiten und doch in vielen Familien jedes Wochenende ein kleiner Kampf. Es hilft, die Nägel nach dem Baden zu schneiden, wenn sie weich sind, ein Kuscheltier zuerst dranzunehmen, dem Kind eine Aufgabe zu geben wie Zählen oder Feilen und aufzuhören, wenn für heute ein oder zwei Nägel genug sind. Bei der Sonnencreme halten Kinder, die selbst tupfen dürfen, für den Rest oft gern still. Lesen Sie die Geschichte zusammen und fragen Sie, was Tapsi gerade macht – beim nächsten Mal kann Ihr Kind mitzählen.",
   },
   {
+    path: "/alltagsgeschichten/verreisen/",
+    title: "Papa verreist – Geschichte, wenn ein Elternteil weg ist",
+    description:
+      "Vorlesegeschichte: Bruno legt Papa einen Kiesel in den Koffer, streicht jeden Morgen einen Mond durch und drückt Papa nach dreimal Schlafen wieder.",
+    text: "Papa Bär packt seinen Koffer, denn er muss für die Arbeit wegfahren. Der kleine Bruno legt seinen Kieselstein obenauf zu den Hemden, damit Papa an ihn denkt. Papa sagt Bruno ganz klar, wie lange er weg ist – dreimal schlafen –, und zusammen malen sie drei gelbe Monde auf ein Blatt und kleben es an die Wand. An der Tür drückt Papa Bruno ganz fest und verabschiedet sich; er schleicht sich nicht davon. Dann ist Bruno traurig, und Mama Bär hält ihn und sagt: „Du vermisst Papa. Ich vermisse ihn auch.“ Jeden Morgen streicht Bruno mit einem roten Stift einen Mond durch, und am Abend ruft Papa an und hält auf dem Bildschirm den kleinen Kieselstein hoch. Als der letzte Mond durchgestrichen ist, geht die Tür auf, Papa ist wieder da, und Bruno springt in seine Arme; Papa gibt den Kieselstein zurück und sagt, dass er jeden Tag an Bruno gedacht hat. Wenn ein Elternteil verreist, können kleine Kinder Tage und Wochen noch nicht verstehen, aber Nächte zählen können sie. Es hilft, sich offen zu verabschieden, statt heimlich zu gehen, dem Kind etwas zum Festhalten oder zum Tun zu geben – einen Kalender zum Durchstreichen, ein kleines Andenken – und die Rituale des Alltags so zu lassen, wie sie sind. Lesen Sie die Geschichte vor der Reise zusammen und fragen Sie, was Bruno gerade macht – und solange Mama oder Papa weg ist, kann Ihr Kind seine eigenen Monde durchstreichen.",
+  },
+  {
+    path: "/alltagsgeschichten/silvester/",
+    title: "Peng macht der Himmel – Kleinkind hat Angst vor Feuerwerk",
+    description:
+      "Vorlesegeschichte zu Silvester: Tapsi erschrickt vor dem Knallen, setzt den Gehörschutz auf, schaut die Lichter aus dem stillen Zimmer an und schläft ein.",
+    text: "An Silvester erzählt Mama dem kleinen Fuchs Tapsi, was passieren wird: Später wird es draußen laut. Dann kommt der erste Knall, Tapsi zuckt zusammen und rennt zu Mama. Mama nimmt den Schreck ernst und sagt es ganz einfach: „Das ist sehr laut. Aber hier drinnen sind wir sicher. Das ist Feuerwerk: bunte Lichter.“ Papa bringt einen weichen Gehörschutz, und Tapsi setzt ihn ganz allein auf. Tapsi sucht sich einen ruhigen Ort aus – das Schlafzimmer, mit dem Kuschelhasen und dem Nachtlicht – und schaut vom Fenster aus die Lichter weit weg über den Dächern an: rot, grün und gold, und sie fallen wie Sterne. Bald hat Tapsi keine Angst mehr, gähnt ganz groß und hört Mama sagen, dass niemand bis Mitternacht warten muss. Tapsi schläft mit dem Hasen ein, und am Morgen wünschen Mama und Papa Tapsi ein frohes neues Jahr. Das Knallen an Silvester macht vielen kleinen Kindern Angst, und ihre Ohren sind empfindlich. Es hilft, vorher zu erzählen, was kommt, ein ruhiges Zimmer abseits der Straße einzuplanen, einen Gehörschutz für Kinder bereitzulegen und das Kind schlafen zu lassen wie immer – kein Kind muss bis Mitternacht aufbleiben. Lesen Sie die Geschichte in den Tagen vor Silvester zusammen und fragen Sie, was Tapsi gerade macht – in der Nacht selbst weiß Ihr Kind dann schon, was hilft.",
+  },
+  {
+    path: "/alltagsgeschichten/wiedergut/",
+    title: "Wieder gut – Geschichte über Streit und Versöhnung",
+    description:
+      "Vorlesegeschichte: Tapsi und Bruno streiten um eine Schaufel, die Sandburg fällt um, beide werden ruhig, sagen, was sie wollten, und bauen eine größere Burg.",
+    text: "Der Fuchs Tapsi und der Bär Bruno bauen auf dem Spielplatz zusammen eine Sandburg, und sie wird immer größer. Dann wollen beide gleichzeitig die rote Schaufel: „Meine!“ – „Nein, meine!“ Bruno schubst, Tapsi purzelt mitten in die Burg, und jetzt ist die Burg kaputt, und beide weinen. Niemand fragt, wer angefangen hat. Erst machen alle eine kleine Pause: Tapsi sitzt bei Mama auf dem Schoß, Bruno bei Papa Bär, und sie atmen tief ein und langsam aus, bis es ruhiger wird. Dann sagt Tapsi: „Ich wollte auch graben.“ Und Bruno nickt: „Ich auch.“ Bruno holt seinen Eimer, und jetzt gräbt Tapsi, und Bruno füllt; zusammen bauen sie die Burg noch einmal, noch größer als vorher, und Bruno bringt eine kleine Muschel für die Spitze. Streit zwischen kleinen Kindern gehört zu jedem Tag, und das Versöhnen lernen sie Schritt für Schritt, mit unserer Hilfe. Es hilft, keinen Schuldigen zu suchen, erst beide Kinder zu beruhigen und dann jedes sagen zu lassen, was es wollte. Die Versöhnung kommt dann von den Kindern selbst – ein geholter Eimer, eine Muschel, eine neue Idee – und braucht nie ein „Sag Entschuldigung!“ auf Befehl. Lesen Sie die Geschichte zusammen und fragen Sie, was Tapsi und Bruno gerade machen – nach dem nächsten Streit erinnert sich Ihr Kind vielleicht an die Muschel auf der Burg.",
+  },
+  {
+    path: "/alltagsgeschichten/troesten/",
+    title: "Bruno tröstet – Geschichte über Mitgefühl für Kleinkinder",
+    description:
+      "Vorlesegeschichte: Tapsi fällt an der Rutsche hin und weint, Bruno fragt „Tut es weh?“, bringt seinen Teddy und streichelt Tapsi, bis beide wieder lachen.",
+    text: "Der Bär Bruno und der Fuchs Tapsi sind auf dem Spielplatz, und Tapsi saust die Rutsche hinunter – bis Tapsi unten hinpurzelt, sich das Knie aufschürft und weint. Bruno bleibt stehen und schaut. Was kann er tun? Er geht hin und fragt: „Tut es weh?“ Tapsi nickt. Bruno hält seinen Teddy hin – „Hier. Teddy hilft.“ –, setzt sich neben Tapsi und streichelt Tapsi sanft über den Rücken. Papa Fuchs bringt ein Pflaster mit Sternen, Tapsi schnieft und sagt, dass es schon besser ist, gibt den Teddy zurück, und bald lachen beide wieder. Am Abend erzählt Bruno Mama Bär, was passiert ist, und Mama freut sich: „Du hast gesehen, dass Tapsi traurig war, und du hast geholfen.“ Schon sehr früh beginnen kleine Kinder, mit anderen mitzufühlen, und sie brauchen uns, damit wir benennen, was der andere fühlt, und ihnen zeigen, was sie tun können – fragen, etwas bringen, sich dazusetzen. Es hilft, die Tat zu loben statt das Kind: kein allgemeines Lob, sondern Worte für das, was es gesehen und getan hat. Lesen Sie die Geschichte zusammen und fragen Sie, was Bruno gerade macht – und wenn das nächste Mal jemand weint, kennt Ihr Kind vielleicht einen eigenen Schritt.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:
@@ -730,6 +758,10 @@ const WAITING_PATHS: string[] = [
   "/alltagsgeschichten/fliegen/",
   "/alltagsgeschichten/schwimmbad/",
   "/alltagsgeschichten/krallen/",
+  "/alltagsgeschichten/verreisen/",
+  "/alltagsgeschichten/silvester/",
+  "/alltagsgeschichten/wiedergut/",
+  "/alltagsgeschichten/troesten/",
 ];
 
 /** Every page that should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet. */

@@ -268,6 +268,23 @@ function thingsOf(page: EverydayPage): string[] {
   if (/nail file/.test(page.picture)) things.push("The nail file is a short soft pink children's nail file; there is only one.");
   if (/sun-cream/.test(page.picture)) things.push("The sun-cream tube is a small white-and-orange tube; there is only one.");
   if (/sun hat/.test(page.picture)) things.push("Tapsi's sun hat is a small floppy yellow sun hat with a brim; there is only one.");
+  if (/pebble/.test(page.picture)) things.push("The pebble is Bruno's small smooth grey pebble with one white stripe round it; there is only one.");
+  if (/moon sheet/.test(page.picture))
+    things.push(
+      "The moon sheet is one big sheet of white paper taped to the wall beside the window, with three big yellow moons drawn on it in a row and nothing else; a moon crossed out has a thick red cross over it.",
+    );
+  if (/red crayon/.test(page.picture)) things.push("The red crayon is one thick red wax crayon; there is only one.");
+  if (/tablet/.test(page.picture)) things.push("The tablet is a plain tablet with a dark frame and no logo; there is only one.");
+  if (/red spade/.test(page.picture)) things.push("The red spade is a small red plastic toy spade for the sandpit; there is only one.");
+  if (/sandcastle/.test(page.picture)) things.push("The sandcastle is built of wet sand in the sandpit, with no flags; there is only one.");
+  if (/seashell/.test(page.picture)) things.push("The seashell is one small white seashell; there is only one.");
+  if (/star patch/.test(page.picture))
+    things.push("The star patch is a small children's patch with yellow stars, on Tapsi's knee only; there is only one, and no blood anywhere.");
+  if (/scrape/.test(page.picture)) things.push("The scrape is a tiny red graze on the knee, no blood running.");
+  if (/ear defenders/.test(page.picture))
+    things.push("The ear defenders are small soft children's ear defenders, light blue with a padded headband; there is only one pair.");
+  if (/firework|coloured light/.test(page.picture))
+    things.push("Fireworks are only seen small and far away in the sky outside the window, never inside the room and never close.");
   if (/orange towel/.test(page.picture)) things.push("Bruno's towel is a big soft orange bath towel; there is only one.");
   return things;
 }
@@ -318,8 +335,23 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** The stories queued on 8 December 2026 (U-08 to U-17), whose search pages wait for their pictures (`WAITING_PATHS`). */
-const WAITING = ["krankenhaus", "umzug", "hauen", "abwechseln", "anziehen", "probieren", "gewitter", "fliegen", "schwimmbad", "krallen"];
+/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-29), whose search pages wait for their pictures (`WAITING_PATHS`). */
+const WAITING = [
+  "krankenhaus",
+  "umzug",
+  "hauen",
+  "abwechseln",
+  "anziehen",
+  "probieren",
+  "gewitter",
+  "fliegen",
+  "schwimmbad",
+  "krallen",
+  "verreisen",
+  "silvester",
+  "wiedergut",
+  "troesten",
+];
 
 /** A page's queue entry. */
 export function everydayPicture(story: EverydayStory, page: EverydayPage): QueuedPicture {
