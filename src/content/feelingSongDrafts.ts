@@ -1,4 +1,10 @@
-import type { DraftLanguage } from "./songDrafts";
+import { HELP_SONGS } from "./feelingSongs/helpSongs";
+import { LULLABY } from "./feelingSongs/lullaby";
+import { STORY_SONGS } from "./feelingSongs/storySongs";
+import { TOGETHER_SONGS } from "./feelingSongs/togetherSongs";
+import { type FeelingSongDraft, type SongSection, song } from "./feelingSongs/types";
+
+export { FEELING_SONG_ORDER, type FeelingSongDraft, type SongSection, type SongTake } from "./feelingSongs/types";
 
 // Drafts of the songs about feelings (area P, `src/content/ideas/p-encouraging-words.ts`), to be made on Suno: unlike
 // the timer's songs they run once from start to end with no minutes to count, so they are written as plain sections
@@ -9,67 +15,6 @@ import type { DraftLanguage } from "./songDrafts";
 // about the child, in Hindi no gendered verb about child or singer, in Arabic no second-person verb (first person and
 // „let's“ instead). Titles and choruses are our own, never a known song's line or title (P-06 checks them before
 // publishing).
-
-/** One section of a song as Suno's „Lyrics“ field takes it: its tag (sung as a direction, not a word) and its lines. */
-export interface SongSection {
-  /** „Chorus“, „Verse 1“, „Outro“. */
-  tag: string;
-  lines: string[];
-}
-
-/** One take made on Suno and chosen for a language: which clip, how it was made, and whether it is downloaded. */
-export interface SongTake {
-  /** Suno's clip id; the song is at https://suno.com/song/<id>. */
-  id: string;
-  /** How it was made, where not with the draft's own style (shown on the German management page). */
-  how?: string;
-  /** Downloaded as WAV on the paid plan (only such a song may be used) and in the game as `musik-<file>-<lang>.mp3` (`FeelingSongDraft.file`). */
-  downloaded: boolean;
-}
-
-/** A song about feelings, sung from start to end. */
-export interface FeelingSongDraft {
-  id: string;
-  emoji: string;
-  /** Its name on the page. */
-  title: string;
-  /** The ideas it belongs to, e.g. "P-07". */
-  ideas: string[];
-  /** What it is, how it moves and where it goes, for the user reading it. */
-  about: string;
-  /** Suno's Vocal Gender, the same voice as the other songs. */
-  voice: "female" | "male";
-  bpm: number;
-  /** „Style of Music“ without its language; the page adds „sung in …“. */
-  style: string;
-  exclude: string;
-  /** Suno's „Title“ field per language. */
-  names: Record<DraftLanguage, string>;
-  /** Its words in every app language, in the order they are made (German first, user request, 7 December 2026). */
-  words: Record<DraftLanguage, SongSection[]>;
-  /** Its files in the game, `src/games/encourage/musik/musik-<file>-<lang>.mp3`. */
-  file: string;
-  /** The take chosen per language, once made (Claude picks it, `/musik-erzeugen`). */
-  takes?: Partial<Record<DraftLanguage, SongTake>>;
-}
-
-/** The order the songs are made in: German, then English, then the others (user request, 7 December 2026). */
-export const FEELING_SONG_ORDER: DraftLanguage[] = ["de", "en", "es", "ru", "zh", "hi", "ar"];
-
-/** The sections of a song with one chorus sung between three verses and once more at the start: chorus, verse, … , outro. */
-function song(chorus: string[], verses: [string[], string[], string[]], outro: string[]): SongSection[] {
-  const c = { tag: "Chorus", lines: chorus };
-  return [
-    c,
-    { tag: "Verse 1", lines: verses[0] },
-    c,
-    { tag: "Verse 2", lines: verses[1] },
-    c,
-    { tag: "Verse 3", lines: verses[2] },
-    c,
-    { tag: "Outro", lines: outro },
-  ];
-}
 
 /** The drafts. */
 export const FEELING_SONGS: FeelingSongDraft[] = [
@@ -173,11 +118,18 @@ export const FEELING_SONGS: FeelingSongDraft[] = [
       ar: { id: "fad8d957-7ecd-445c-8570-a2cc9e85d98d", downloaded: false },
     },
   },
+  // The songs after the Mutmach-Lied, one file each in `feelingSongs/` (written 8 December 2026, not made yet: the
+  // month's Suno credits and downloads were spent): to the everyday stories (P-08), the lullaby (P-09), the tiny help
+  // songs (P-18) and the songs for together (P-19).
+  ...STORY_SONGS,
+  LULLABY,
+  ...HELP_SONGS,
+  ...TOGETHER_SONGS,
 ];
 
 /** The words as they go into Suno's „Lyrics“ field: a short intro, the sections in [brackets], a soft end. */
-export function feelingLyricsOf(sections: SongSection[]): string {
-  return ["[Intro – 2 bars, soft guitar]", ...sections.map((section) => [`[${section.tag}]`, ...section.lines].join("\n")), "[Soft final chord]\n[End]"].join(
-    "\n\n",
-  );
+export function feelingLyricsOf(sections: SongSection[], song?: Pick<FeelingSongDraft, "intro" | "ending">): string {
+  const intro = song?.intro ?? "[Intro – 2 bars, soft guitar]";
+  const ending = song?.ending ?? "[Soft final chord]";
+  return [intro, ...sections.map((section) => [`[${section.tag}]`, ...section.lines].join("\n")), `${ending}\n[End]`].join("\n\n");
 }
