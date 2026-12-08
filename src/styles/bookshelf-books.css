@@ -7,12 +7,12 @@
 
 /* ----- A book as a box: `.box-front` (or the cover), `.box-left`, `.box-right` and `.box-top`, `--depth` deep ----- */
 
-:is(.shelf-book, .shelf-spine, .shelf-lying) > :is(.box-left, .box-right, .box-top) {
+:is(.shelf-book, .shelf-spine, .shelf-lying, .shelf-bookend) > :is(.box-left, .box-right, .box-top) {
   position: absolute;
   backface-visibility: hidden;
 }
 
-:is(.shelf-book, .shelf-spine, .shelf-lying) > .box-left {
+:is(.shelf-book, .shelf-spine, .shelf-lying, .shelf-bookend) > .box-left {
   top: 0;
   right: 100%;
   bottom: 0;
@@ -21,7 +21,7 @@
   transform: rotateY(-90deg);
 }
 
-:is(.shelf-book, .shelf-spine, .shelf-lying) > .box-right {
+:is(.shelf-book, .shelf-spine, .shelf-lying, .shelf-bookend) > .box-right {
   top: 0;
   bottom: 0;
   left: 100%;
@@ -30,7 +30,7 @@
   transform: rotateY(90deg);
 }
 
-:is(.shelf-book, .shelf-spine, .shelf-lying) > .box-top {
+:is(.shelf-book, .shelf-spine, .shelf-lying, .shelf-bookend) > .box-top {
   right: 0;
   bottom: 100%;
   left: 0;
@@ -543,9 +543,211 @@
   margin-left: var(--wall-room, calc(var(--sh) * 0.12));
 }
 
-.shelf-daily-books > .shelf-calendar + .shelf-daily {
+.shelf-daily-books > .shelf-calendar + .shelf-daily,
+.shelf-daily-books > .shelf-bookend.left + .shelf-daily {
   --lean: -6deg;
   margin-left: calc(var(--bh) * 0.82 * var(--lean-room));
+}
+
+/*
+ * The bookends round the read-aloud stories (`Bookend`, user request, 8 December 2026): two blocks of wood, lower than
+ * the books, with a crescent moon painted into each front, the right one's mirrored. The first story leans on the left
+ * one (the rule above). Dull wood like the shelf's own, never bright or glowing: they hold books, they are none to take.
+ */
+.shelf-bookend {
+  --depth: calc(var(--bh) * 0.4);
+  --wood: #a8733f;
+  position: relative;
+  flex: none;
+  width: calc(var(--bh) * 0.82 * var(--bookend));
+  height: calc(var(--sh) * 0.56);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  transform: rotateX(-6deg);
+  pointer-events: none;
+}
+
+.shelf-bookend > .box-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: calc(var(--bh) * 0.05) calc(var(--bh) * 0.05) 2px 2px;
+  background:
+    linear-gradient(90deg, #00000033, #ffffff24 40%, #0000 65%, #00000040),
+    var(--wood-grain-v) 0 0 / 360px 1200px,
+    var(--wood);
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    inset 0 0 0 1px #3d22104d;
+  backface-visibility: hidden;
+}
+
+.shelf-bookend > :is(.box-left, .box-right) {
+  background: linear-gradient(#0000002e, #0000004d), var(--wood);
+}
+
+.shelf-bookend > .box-top {
+  background: linear-gradient(#ffffff33, #0000), var(--wood);
+}
+
+/* The moon, painted on in gold over the carving's dark rim. */
+.shelf-bookend-moon {
+  width: 74%;
+  margin-top: 28%;
+  fill: #f3d27a;
+  stroke: #5a3418;
+  stroke-width: 2;
+}
+
+.shelf-bookend.right .shelf-bookend-moon {
+  scale: -1 1;
+}
+
+/*
+ * „More stories“ (`ShelfCrate`, user request, 8 December 2026): an open crate of planks, lower than the bookends, full
+ * of thin booklets in bright colours; the stories' own booklet stands among them, its label showing above the rim and
+ * „More“ on a paper tag on the crate's front. The booklets stand a little inside (`--inset`), behind the front board.
+ */
+.shelf-crate {
+  --crate-h: calc(var(--sh) * 0.34);
+  --cd: calc(var(--bh) * 0.5);
+  --inset: calc(var(--bh) * -0.04);
+  --wood: #b07a44;
+  position: relative;
+  display: flex;
+  flex: var(--spines) 1 0;
+  gap: calc(var(--bh) * 0.006);
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  height: var(--sh);
+  padding: 0 calc(var(--bh) * 0.03) calc(var(--bh) * 0.012);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shelf-crate > .shelf-daily {
+  --lean: -2deg;
+  flex: 1 1 0;
+  height: calc(var(--sh) * 0.9);
+  transform-origin: 50% 100%;
+  transform: translateZ(var(--inset)) rotate(var(--lean)) rotateX(-4deg);
+}
+
+@media (hover: hover) {
+  .shelf-crate:hover > .shelf-daily {
+    transform: translateZ(var(--inset)) translateY(-10%) rotate(var(--lean)) rotateX(-4deg);
+  }
+}
+
+.shelf-crate > .shelf-daily:focus-visible {
+  transform: translateZ(var(--inset)) translateY(-10%) rotate(var(--lean)) rotateX(-4deg);
+}
+
+/*
+ * Its label holds only Tapsi's head and its picture, as tall as they are, above the crate's rim, where the front board
+ * would hide it; the crate's tag says its name.
+ */
+.shelf-crate .shelf-daily-label {
+  bottom: auto;
+  container-type: inline-size;
+}
+
+.shelf-crate .shelf-daily-title {
+  display: none;
+}
+
+/* The thin booklets beside it: plain cloth with a paper label at the top, leaning on each other. */
+.shelf-crate-booklet {
+  position: relative;
+  flex: none;
+  width: calc(var(--bh) * 0.085);
+  height: calc(var(--sh) * var(--h));
+  border-radius: 2px;
+  background: linear-gradient(90deg, #00000040, #ffffff38 45%, #0000001f 70%, #00000047), var(--c);
+  box-shadow: inset 0 0 0 1px #0000002e;
+  transform-origin: 50% 100%;
+  transform: translateZ(calc(var(--inset) * 2)) rotate(var(--lean));
+}
+
+.shelf-crate-booklet::before {
+  position: absolute;
+  inset: 7% 16% auto;
+  height: 26%;
+  border-radius: 1px;
+  background: #f6ead0;
+  content: "";
+}
+
+/* The crate's boards: its front with the tag, its two sides going back and its back board behind the booklets. */
+.shelf-crate-front,
+.shelf-crate-side,
+.shelf-crate-back {
+  position: absolute;
+  bottom: 0;
+  height: var(--crate-h);
+  pointer-events: none;
+}
+
+.shelf-crate-front {
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, #3d221047 0 5%, #0000 5% 95%, #3d221047 95%),
+    linear-gradient(#0000 47%, #3d22108c 47% 53%, #0000 53%),
+    linear-gradient(90deg, #00000033, #ffffff24 40%, #0000 65%, #00000040),
+    var(--wood-grain-v) 0 0 / 360px 1200px,
+    var(--wood);
+  box-shadow:
+    inset 0 1px 0 #ffffff4d,
+    inset 0 0 0 1px #3d22106b,
+    0 calc(var(--bh) * -0.01) calc(var(--bh) * 0.03) #00000040;
+}
+
+.shelf-crate-tag {
+  padding: 0 0.35em;
+  border-radius: 2px;
+  background: var(--paper-grain, none), #f6ead0;
+  box-shadow:
+    0 1px 2px #0000004d,
+    inset 0 0 0 1px #3d304540;
+  color: var(--ink);
+  font-size: min(36cqh, calc(120cqw / var(--len)));
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  rotate: -3deg;
+}
+
+.shelf-crate-side {
+  width: var(--cd);
+  background: linear-gradient(#0000 47%, #3d221066 47% 53%, #0000 53%), linear-gradient(#0000002e, #0000004d), var(--wood);
+  backface-visibility: hidden;
+}
+
+.shelf-crate-side.left {
+  right: 100%;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+.shelf-crate-side.right {
+  left: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+.shelf-crate-back {
+  right: 0;
+  left: 0;
+  background: linear-gradient(#00000059, #0000002e), var(--wood);
+  transform: translateZ(calc(var(--cd) * -1));
 }
 
 @media (hover: hover) {
@@ -1039,13 +1241,30 @@
   pointer-events: none;
 }
 
+/*
+ * The read-aloud stories' mark on top of each label, Tapsi's head (`Game.series`): the same on every one of them, as a
+ * series of picture books has its sign on each spine, so they are seen as one series (user request, 8 December 2026).
+ * The name below gives up its room for it (`--head`).
+ */
+.shelf-daily-label.series {
+  --head: 44cqw;
+}
+
+.shelf-daily-series {
+  flex: none;
+  width: 42cqw;
+  aspect-ratio: 1;
+  margin-top: 1cqw;
+  overflow: visible;
+}
+
 /* One line, never broken (user feedback, November 2026): as big as the label's width allows, smaller where the name is long (`--len`). */
 .shelf-daily-title {
   flex: 1 1 0;
   min-height: 0;
   margin-bottom: 6cqw;
   overflow: hidden;
-  font-size: min(48cqw, calc((100cqh - 106cqw) / var(--len) * var(--per-letter, 1.65)));
+  font-size: min(48cqw, calc((100cqh - 106cqw - var(--head, 0cqw)) / var(--len) * var(--per-letter, 1.65)));
   font-weight: 700;
   line-height: 1.3;
   text-align: center;

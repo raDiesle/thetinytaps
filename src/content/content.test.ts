@@ -795,6 +795,28 @@ test("the Alltagshelfer stand first on the shelf, the Timer top left, Zähne put
   expect(shelfVolumes(SHELF[10].game!)).toBeUndefined();
   // „Abstillen“ is one book holding both its stories, chosen on its first page (user request, 22 November 2026).
   expect(shelfVolumes(SHELF[3].game!)).toBeUndefined();
+  // The read-aloud stories stand together as one series between two bookends, under their own sign (user request, 8
+  // December 2026): one run of books, after the routines, none of the routines among them.
+  const helpers = SHELF.filter((e) => e.category.id === CATEGORIES[0].id);
+  expect(helpers.filter((e) => e.game?.series).map((e) => e.href)).toEqual([
+    "/abstillen/",
+    "/flaeschchen/",
+    "/schnullerfee/",
+    "/kita/",
+    "/haare-waschen/",
+    "/grosses-bett/",
+    "/alltagsgeschichten/",
+  ]);
+  const runs = helpers
+    .map((e) => (e.game?.series ? "s" : "-"))
+    .join("")
+    .match(/s+/g);
+  expect(runs).toHaveLength(1);
+  // „More stories“ stands as a crate of booklets, the series' last thing inside the bookends (`ShelfCrate`, user
+  // request, 8 December 2026): only one, and only a story of the series.
+  const series = helpers.filter((e) => e.game?.series);
+  expect(SHELF.filter((e) => e.game?.crate).map((e) => e.href)).toEqual(["/alltagsgeschichten/"]);
+  expect(series.at(-1)?.game?.crate).toBe(true);
 });
 
 // User decision, November 2026: a game still being built is reached only from the management page, so no child or

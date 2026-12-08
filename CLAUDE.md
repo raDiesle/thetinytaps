@@ -707,7 +707,13 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   name hanging big from a brass rail along the board's edge under all of its books, the rail's ends turned up round the
   first and the last (`GroupSign`; a label from four drafts – bookend, sign, paper band – user decision, November 2026,
   made of wood so it looks mounted; the small sign alone was hardly seen, nor that it named every book on the board, so
-  it grew and got the rail, user feedback, November 2026), and the picture books standing together on one board just so
+  it grew and got the rail, user feedback, November 2026). The top board holds two such groups (user request, 8 December
+  2026): „Alltagshelfer“ under the calendar, the Timer, Zähne and Töpfchen, and „Vorlesegeschichten“
+  (`READ_ALOUD_STORIES`) under the stories told in chapters (`Game.series`: Abstillen to Schlafen and the everyday
+  stories), which stand as one series – one cloth (`SERIES_COLOUR`), Tapsi's head on top of each label – between two
+  wooden bookends with a painted moon (`Bookend`), the first story leaning on the left one; each rail is measured in the
+  page from its first book to its last (`useGroupRails`). The series ends in „More“, the everyday stories searched for less, as an open wooden crate of thin booklets with „More“ on a paper tag on its front (`Game.crate`, `ShelfCrate`; user request, 8 December 2026: one of six drafts): its own booklet shows Tapsi's head and its picture above the rim, and a tap anywhere on the crate takes that booklet out. A new story told in chapters joins the series (`series: true`)
+  and stands inside the bookends; a new routine stands left of them. And the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
   them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a
   book on the board below (measure it at 844×390, where it comes closest). No words are carved into the back panel any more (user request, 29 November 2026: „Für Groß & Klein“ and its sentence took the books' room, on every screen): the shelf says nothing in words but the name on its sign and the groups' signs, and the way to the texts for grown-ups is the small link „mehr …“ under the name's sign (see below; `content.test.ts` fails on any `shelf-carving` left). Every picture book's cover shows a picture painted for its
