@@ -69,6 +69,13 @@ export interface Game {
    */
   crate?: true;
   /**
+   * It plays by itself like a short film with music, a sequence of steps to a song or tune (the Timer, Zähne putzen,
+   * Hände waschen, Aufs Töpfchen): its book's spine on the shelf carries a small drawn mark of a screen with a play
+   * triangle and a note (`VideoMark`), so grown-ups see it is watched and listened to rather than tapped through (user
+   * request, 8 December 2026).
+   */
+  video?: true;
+  /**
    * Still being built: it stands neither on the shelf nor in its book and is in no search result or sitemap; only the
    * management page links to it, and its way back leads there (user decision, November 2026). Drop the mark to publish it.
    * `"labelled"`: still being built, but already standing in its book, its line marked „in Bearbeitung“ (user request,
@@ -151,6 +158,7 @@ export const CATEGORIES: Category[] = [
     games: [
       {
         href: "/timer/",
+        video: true,
         spine: { en: "Timer", de: "Timer", zh: "计时器", hi: "टाइमर", es: "Reloj", ar: "المؤقّت", ru: "Таймер" },
         emoji: "⏳",
         title: { de: "Timer", ru: "Таймер", en: "Timer", zh: "计时器", hi: "टाइमर", es: "Temporizador", ar: "المؤقّت" },
@@ -166,6 +174,7 @@ export const CATEGORIES: Category[] = [
       },
       {
         href: "/zaehne/",
+        video: true,
         spine: { en: "Teeth", de: "Zähne", zh: "刷牙", hi: "दाँत", es: "Dientes", ar: "الأسنان", ru: "Зубы" },
         emoji: "🦷",
         title: { de: "Zähne putzen", ru: "Чистим зубы", en: "Brushing Teeth", zh: "刷牙", hi: "दाँत साफ़ करना", es: "Lavarse los dientes", ar: "تنظيف الأسنان" },
@@ -184,6 +193,7 @@ export const CATEGORIES: Category[] = [
         // step by step to the beat (src/games/handwash). Still being built until its song is made with Suno (H-142): until
         // then it plays to a placeholder tune and is found only under „🚧 In Arbeit“ on /management/.
         href: "/haende-waschen/",
+        video: true,
         spine: { en: "Hands", de: "Hände", zh: "洗手", hi: "हाथ", es: "Manos", ar: "اليدين", ru: "Руки" },
         emoji: "🧼",
         title: HANDWASH_TITLE,
@@ -192,6 +202,7 @@ export const CATEGORIES: Category[] = [
       },
       {
         href: "/toepfchen/",
+        video: true,
         spine: { en: "Potty", de: "Töpfchen", zh: "便盆", hi: "पॉटी", es: "Orinal", ar: "النونية", ru: "Горшок" },
         emoji: "🚽",
         title: { de: "Aufs Töpfchen", ru: "На горшок", en: "Potty Time", zh: "坐便盆", hi: "पॉटी पर चलो", es: "Al orinal", ar: "إلى النونية" },
