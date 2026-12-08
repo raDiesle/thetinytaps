@@ -117,7 +117,7 @@ export const SEO_TEXTS: PageSeo[] = [
     title: "Gefühle-Spiele für Kleinkinder",
     description:
       "Alltagssituationen mit dem kleinen Bären, Wie geht's dir? und Was ist passiert? – das Kind zeigt sein Gefühl, wie doll es ist, was hilft und warum.",
-    text: "Ein Bilderbuch über Gefühle mit drei Spielen: In den Alltagssituationen erlebt der kleine Bär Tag für Tag, was Kinder kennen – Wut, Traurigkeit, Angst und Freude –, und das Kind wählt, was ihm hilft. Bei „Wie geht's dir?“ zeigt das Kind sein eigenes Gefühl und wie doll es ist, und bei „Was brauche ich?“, was ihm jetzt guttut. Bei „Was ist passiert?“ weint, lacht oder erschrickt der kleine Bär, und das Kind tippt unter zwei Bildern an, was passiert ist.",
+    text: "Ein Bilderbuch über Gefühle, darin „Du wählst“ mit drei Spielen, in denen das Kind die Antwort wählt: In den Alltagssituationen („Wie verhalten?“) erlebt der kleine Bär Tag für Tag, was Kinder kennen – Wut, Traurigkeit, Angst und Freude –, und das Kind wählt, was ihm hilft. Bei „Wie geht's dir?“ zeigt das Kind sein eigenes Gefühl und wie doll es ist, und bei „Was brauche ich?“, was ihm jetzt guttut. Bei „Was ist passiert?“ weint, lacht oder erschrickt der kleine Bär, und das Kind tippt unter zwei Bildern an, was passiert ist.",
   },
   {
     path: "/spiele/buchstaben-zahlen/",
@@ -145,6 +145,13 @@ export const SEO_TEXTS: PageSeo[] = [
     description:
       "Bewegungsabenteuer zum Mitmachen: Der Fuchs Tapsi zeigt Hüpfen, Strecken und Schleichen, das Kind macht vor dem Bildschirm mit. Ohne Werbung.",
     text: "Bewegungsgeschichten für drinnen, auf der Schatzinsel oder auf einer Reise mit der kleinen Wolke: Tapsi springt, duckt sich und streckt sich, das Kind macht mit, und die Welt antwortet. Ohne Lesen, Tapsi sagt alles. Die Schatzinsel gibt es in drei Längen, kurz, normal und lang, von dreieinhalb bis siebeneinhalb Minuten: Unter jeder Geschichte steht auf einem kleinen Zettel, wie viele Bewegungsstationen sie hat und wie viele Minuten sie ungefähr dauert, und ein Tippen darauf startet sie. In der langen winkt der Fuchs seinem Papagei, wirft die Angel aus, paddelt auf einer Schildkröte zum Strand, stampft, hüpft, trommelt, dreht an einer Kurbel und zieht am Seil, bis der Schlüssel die Schatztruhe öffnet und die Goldmünzen durch die Luft fliegen, und zum Schluss rudert er mit einem Paddel von der Insel weg; in den kürzeren steht die Truhe schon nach den Kokosnüssen der Affen mitten im Weg, und Tapsi wirft das Gold gleich hoch. Auf der Wolkenreise, etwa drei Minuten, flattert er mit den Armen, damit die Wolke steigt, duckt sich unter kleinen Flugzeugen, tippt Luftballons an, lehnt sich in die Kurven, schiebt die Regenwolke weg und malt mit großen Armbögen einen Regenbogen. Jede Bewegung macht Tapsi erst vor, eine dunkle Tanzfigur zeigt sie mit, und dann ist das Kind dran – eine Kamera braucht es dafür nicht. Ein Tippen aufs Bild macht Pause, und klein in der Ecke sehen wir Große, wie lange die Geschichte noch dauert.",
+  },
+  {
+    path: "/du-waehlst/",
+    title: "Du wählst – Gefühle-Spiele für Kleinkinder",
+    description:
+      "Wie verhalten, was ist passiert, wie geht's dir? Drei Gefühle-Spiele mit dem kleinen Bären, in denen das Kind die Antwort wählt. Ohne Werbung.",
+    text: "Drei Spiele aus dem Buch „Gefühle“, in denen das Kind die Antwort wählt, jedes mit dem kleinen Bären. Bei „Wie verhalten?“ erlebt der Bär Alltagssituationen vom Morgen bis zum Abend – er ist wütend, traurig, hat Angst oder freut sich –, und das Kind wählt zwischen zwei Ideen, was ihm hilft. Bei „Was ist passiert?“ weint, lacht oder erschrickt der kleine Bär, und das Kind tippt unter zwei Bildern an, was kurz davor passiert ist. Bei „Wie geht's dir?“ zeigt das Kind sein eigenes Gefühl, wie doll es gerade ist und was ihm jetzt guttut. Jede Karte zeigt ein Bild aus ihrem Spiel, und ein Tippen schlägt es auf. Ein Anfang, um mit Kleinkindern über Gefühle zu sprechen.",
   },
   {
     path: "/gefuehle/",

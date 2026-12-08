@@ -33,7 +33,7 @@ export const SEO_ES: SeoTranslation = {
       title: "Juegos de emociones para niños pequeños",
       description:
         "Situaciones cotidianas con el osito, ¿Cómo estás? y ¿Qué pasó?: el niño muestra su emoción, con qué fuerza la siente, qué le ayuda y por qué.",
-      text: "Un libro ilustrado sobre las emociones con tres juegos: en «Situaciones cotidianas» el osito vive día a día lo que los niños conocen –enojo, tristeza, miedo y alegría– y el niño elige qué le ayuda. En «¿Cómo estás?» el niño muestra su propia emoción y con qué fuerza la siente, y en «¿Qué necesito?», lo que le sienta bien ahora. En «¿Qué pasó?» el osito llora, ríe o se asusta, y el niño toca, entre dos imágenes, lo que pasó.",
+      text: "Un libro ilustrado sobre las emociones con «Tú eliges», tres juegos en los que el niño elige la respuesta: en «Situaciones cotidianas» («¿Qué hacer?») el osito vive día a día lo que los niños conocen –enojo, tristeza, miedo y alegría– y el niño elige qué le ayuda. En «¿Cómo estás?» el niño muestra su propia emoción y con qué fuerza la siente, y en «¿Qué necesito?», lo que le sienta bien ahora. En «¿Qué pasó?» el osito llora, ríe o se asusta, y el niño toca, entre dos imágenes, lo que pasó.",
     },
     "/spiele/buchstaben-zahlen/": {
       title: "Aprender letras y números – juegos de teclado",
@@ -58,6 +58,11 @@ export const SEO_ES: SeoTranslation = {
       description:
         "Aventuras en movimiento para hacer juntos: el zorro Tapsi enseña a saltar, estirarse y andar de puntillas, y el niño lo imita frente a la pantalla.",
       text: "Historias de movimiento para casa, en la isla del tesoro o de viaje en una nubecita: Tapsi salta, se agacha y se estira, el niño se mueve con él y el mundo responde. Sin leer: Tapsi lo dice todo. La isla del tesoro tiene tres duraciones, corta, normal y larga, de tres minutos y medio a siete y medio: debajo de cada historia, una pequeña nota dice cuántas estaciones de movimiento tiene y cuántos minutos dura más o menos, y un toque en ella la empieza. En la larga, el zorro saluda a su loro, lanza la caña, rema hasta la playa sobre una tortuga, pisa fuerte, salta, toca el tambor, gira una manivela y tira de la cuerda hasta que la llave abre el cofre y las monedas de oro vuelan por el aire, y al final se aleja remando de la isla con un remo; en las más cortas, el cofre ya está en medio del camino después de los cocos de los monos, y Tapsi lanza el oro enseguida. En el viaje en la nube, de unos tres minutos, aletea con los brazos para que la nube suba, se agacha bajo avionetas, toca globos, se inclina en las curvas, aparta la nube de lluvia y pinta un arcoíris con grandes arcos de los brazos. Tapsi muestra primero cada movimiento, una figura oscura que baila lo hace a la vez, y luego le toca al niño; no hace falta cámara. Un toque en la imagen la pone en pausa, y en una esquina los adultos vemos cuánto falta.",
+    },
+    "/du-waehlst/": {
+      title: "Tú eliges: juegos de emociones para peques",
+      description: "¿Qué hacer? ¿Qué pasó? ¿Cómo estás? Tres juegos de emociones con el osito en los que el niño elige la respuesta. Sin anuncios.",
+      text: "Tres juegos del libro «Emociones» en los que el niño elige la respuesta, cada uno con el osito. En «¿Qué hacer?» el osito vive situaciones cotidianas de la mañana a la noche –está enojado, triste, tiene miedo o está contento– y el niño elige entre dos ideas qué le ayuda. En «¿Qué pasó?» el osito llora, ríe o se asusta, y el niño toca, entre dos imágenes, la que muestra lo que pasó justo antes. En «¿Cómo estás?» el niño muestra su propia emoción, con qué fuerza la siente ahora y qué le sienta bien. Cada tarjeta muestra una imagen de su juego, y un toque lo abre. Un comienzo para hablar de emociones con los más pequeños.",
     },
     "/gefuehle/": {
       title: "Emociones para niños pequeños: situaciones cotidianas",

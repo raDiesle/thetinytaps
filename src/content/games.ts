@@ -1,3 +1,4 @@
+import { CHOOSE_BLURB, CHOOSE_TITLE } from "@/games/choose/names";
 import { ALLTAG_BLURB, ALLTAG_TITLE, BOOK_BLURB, BOOK_TITLE, MOOD_BLURB, MOOD_TITLE } from "@/games/feelings/names";
 import { CAUSE_BLURB, CAUSE_TITLE } from "@/games/cause/names";
 import { ENCOURAGE_BLURB, ENCOURAGE_TITLE } from "@/games/encourage/names";
@@ -63,6 +64,12 @@ export interface Game {
    * results and the sitemap, and its way back is its book's like any other game's.
    */
   unfinished?: true | "labelled";
+  /**
+   * The address of the game whose start screen holds this one as a card (a menu of games, „Du wählst“; user request,
+   * 8 December 2026): it then has no line of its own in its book's table of contents, and its way back leads to that
+   * menu. It stays a game of its own otherwise – its address, search texts and trophies.
+   */
+  under?: string;
 }
 
 /** One of a game's books tied together on the shelf (`Game.volumes`): an address of the game, its emoji and name. */
@@ -416,15 +423,17 @@ export const CATEGORIES: Category[] = [
     title: BOOK_TITLE,
     blurb: BOOK_BLURB,
     games: [
-      { href: "/gefuehle/", emoji: "🐻", title: ALLTAG_TITLE, blurb: ALLTAG_BLURB },
+      // „Du wählst“ (user request, 8 December 2026): one line for the three games where the child picks an answer – how
+      // to act, what happened, how it feels –, its start screen a card for each (src/games/choose). The three stay games
+      // of their own (addresses, search texts, trophies) under it (`under`).
+      { href: "/du-waehlst/", emoji: "👉", title: CHOOSE_TITLE, blurb: CHOOSE_BLURB },
+      { href: "/gefuehle/", emoji: "🐻", title: ALLTAG_TITLE, blurb: ALLTAG_BLURB, under: "/du-waehlst/" },
       // „Wie geht's dir?“ holds both: its start screen offers „Was brauche ich?“ as its second card.
-      { href: "/wie-gehts-dir/", emoji: "😊", title: MOOD_TITLE, blurb: MOOD_BLURB },
+      { href: "/wie-gehts-dir/", emoji: "😊", title: MOOD_TITLE, blurb: MOOD_BLURB, under: "/du-waehlst/" },
+      { href: "/was-ist-passiert/", emoji: "❓", title: CAUSE_TITLE, blurb: CAUSE_BLURB, under: "/du-waehlst/" },
       // Short read-aloud stories about everyday troubles, a card each (idea U-01, user request, 7 December 2026): already
       // in the book, marked „in Bearbeitung“, while its first story's pictures wait in the queue.
       { href: "/alltagsgeschichten/", emoji: "📚", title: EVERYDAY_TITLE, blurb: EVERYDAY_BLURB, unfinished: "labelled" },
-      // Still being built: the user didn't understand it when trying it (November 2026), so it waits on the management
-      // page until it explains itself by playing.
-      { href: "/was-ist-passiert/", emoji: "❓", title: CAUSE_TITLE, blurb: CAUSE_BLURB },
       // The poster of encouraging sentences to print (P-01, 7 December 2026, src/games/encourage). In the book marked
       // „in Bearbeitung“ (user request, 7 December 2026) until its ten pictures are made and the user has checked its
       // name in the trade mark registers (P-06).
@@ -547,10 +556,26 @@ export const CATEGORIES: Category[] = [
 export const hasPage = (category: Category) => !category.apart && listedGames(category).length > 1;
 
 /**
- * A category's games a child finds on the shelf or in its book: all but those still being built (`Game.unfinished`),
- * except the ones already standing there with their label („in Bearbeitung“).
+ * A category's games a child finds on the shelf or as lines in its book: all but those still being built
+ * (`Game.unfinished`), except the ones already standing there with their label („in Bearbeitung“), and but those standing
+ * as cards under another game (`Game.under`).
  */
-export const listedGames = (category: Category) => category.games.filter((game) => game.unfinished !== true);
+export const listedGames = (category: Category) => bookGames(category).filter((game) => !game.under);
+
+/** A category's games that are in its book: its lines, and the games standing as cards under one of them (`Game.under`). */
+const bookGames = (category: Category) => category.games.filter((game) => game.unfinished !== true);
+
+/**
+ * The game whose start screen holds the game on this page as a card (`Game.under`), where its way back leads; none for
+ * a game with a line of its own.
+ */
+export function hubOf(pathname: string): Game | undefined {
+  const path = withSlash(pathname);
+  for (const category of CATEGORIES) {
+    const game = category.games.find((g) => g.under && isGamePage(g, path));
+    if (game) return category.games.find((g) => g.href === game.under);
+  }
+}
 
 /**
  * A game's books on the shelf (`Game.volumes`), all but those still being built; none where only one is left, which
@@ -648,9 +673,7 @@ export function pagesBetween(from: string, to: string) {
 export function shelfEntryOf(pathname: string): ShelfEntry | undefined {
   const path = withSlash(pathname);
   return SHELF.find((entry) =>
-    entry.game
-      ? isGamePage(entry.game, path)
-      : path.startsWith(`/spiele/${entry.category.id}/`) || listedGames(entry.category).some((g) => isGamePage(g, path)),
+    entry.game ? isGamePage(entry.game, path) : path.startsWith(`/spiele/${entry.category.id}/`) || bookGames(entry.category).some((g) => isGamePage(g, path)),
   );
 }
 

@@ -80,7 +80,9 @@ describe("home menu", () => {
       }
     }
     expect(withCards.length).toBeGreaterThan(5);
-    for (const route of withCards) expect(route).toEndWith("/:level?");
+    // A menu of games (`Game.under`, „Du wählst“) has no levels: its cards open games of their own.
+    const hubs = new Set(games.flatMap((game) => (game.under ? [game.under] : [])));
+    for (const route of withCards.filter((r) => !hubs.has(`/${r}/`))) expect(route).toEndWith("/:level?");
   });
 
   test("a book of one game opens it directly, without a menu of one card", () => {

@@ -531,6 +531,11 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     ],
   },
   {
+    href: "/du-waehlst/",
+    note: "Neu (8. Dezember 2026): eine Zeile im Buch „Gefühle“ für „Alltagssituationen“ (auf seiner Karte „Wie verhalten?“), „Was ist passiert?“ und „Wie geht's dir?“, die als Karten darunter stehen. Englisch zuerst und am selben Tag in alle sieben Sprachen übersetzt: Name und Zeile (CHOOSE_TITLE, CHOOSE_BLURB) und der Name der ersten Karte (BEHAVE_TITLE, names.ts); die anderen Karten nehmen Namen und Zeilen ihrer Spiele. Nichts zu sprechen. Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+    languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+  },
+  {
     href: "/gefuehle/",
     note: "Übersetzungen in bear.<Sprache>.ts und kita.<Sprache>.ts (auch die Geschichten aus selbst.ts), Schritt für Schritt neben den deutschen Geschichten.",
     parts: [
@@ -617,6 +622,21 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     ],
   },
   {
+    href: "/was-ist-passiert/",
+    parts: [
+      {
+        label: "Name, Zeile und „Was ist passiert?“",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Name und Zeile in names.ts, die Frage in scenes.ts (CAUSE_QUESTION), übersetzt auf Wunsch am 10. November 2026. Die Texte für Suchmaschinen gibt es in allen sieben Sprachen (seo.<Sprache>.ts).",
+      },
+      {
+        label: "Die 30 Szenen",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Neu geschrieben am 10. November 2026 (scenes.ts): was der Bär zeigt, die beiden Fragen unter den Bildern und warum. Übersetzt auf Wunsch am 11. November 2026 (scenes.<Sprache>.ts, nach Id). Keine Stimme.",
+      },
+    ],
+  },
+  {
     href: "/alltagsgeschichten/",
     note: 'Das Spiel „Geschichten aus dem Alltag“ im Buch „Gefühle“ (U-01, 7. Dezember 2026, noch „in Bearbeitung“): eine Karte je Geschichte, nach Sorten geordnet, jede ein Buch mit ChapterBook (first="en"), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen. Die Wörter des Buchs selbst (Weiter, das Ende) kommen aus ChapterBook; die Texte für Suchmaschinen sind in allen sieben Sprachen da.',
     parts: [
@@ -660,21 +680,6 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         note: "U-07, anger.ts, /alltagsgeschichten/wut/, 7. Dezember 2026, noch „in Bearbeitung“: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange.",
-      },
-    ],
-  },
-  {
-    href: "/was-ist-passiert/",
-    parts: [
-      {
-        label: "Name, Zeile und „Was ist passiert?“",
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Name und Zeile in names.ts, die Frage in scenes.ts (CAUSE_QUESTION), übersetzt auf Wunsch am 10. November 2026. Die Texte für Suchmaschinen gibt es in allen sieben Sprachen (seo.<Sprache>.ts).",
-      },
-      {
-        label: "Die 30 Szenen",
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Neu geschrieben am 10. November 2026 (scenes.ts): was der Bär zeigt, die beiden Fragen unter den Bildern und warum. Übersetzt auf Wunsch am 11. November 2026 (scenes.<Sprache>.ts, nach Id). Keine Stimme.",
       },
     ],
   },

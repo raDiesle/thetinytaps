@@ -333,6 +333,11 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
     ],
   },
   {
+    href: "/du-waehlst/",
+    note: "Nur ein Menü (8. Dezember 2026): seine drei Karten zeigen die Bilder ihrer Spiele.",
+    tasks: [{ label: "Die drei Karten zeigen den kleinen Bären aus ihren Spielen", work: "drawing", effort: "S", state: "done" }],
+  },
+  {
     href: "/gefuehle/",
     note: "Gemini-Bilder mit Tierkindern (Bär, Fuchs, Hase, Igel). Im Kita-Teil ist der Fuchs der, der schubst, tritt, wegnimmt und umwirft.",
     tasks: [
@@ -405,18 +410,6 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
     ],
   },
   {
-    href: "/alltagsgeschichten/",
-    note: "Gemini-Bilder wie bei „Kita-Start“: Bruno, Tapsis Bärenfreund, mit Papa Bär, Mama Bär und Oma Bär, und Tapsi mit Mama und Papa Fuchs in ihrem Zuhause aus „Abstillen“ und „Schnullerfee“ – jede Geschichte mit ihren eigenen Orten, die Kleidung wie in den anderen Büchern.",
-    tasks: [
-      { label: "Bruno, Papa Bär und Oma Bär in „Klick! Anschnallen“", work: "picture", pictures: 12, effort: "M", idea: "U-02" },
-      { label: "Tapsi mit Mama und Papa Fuchs in „Tapsi ist krank“", work: "picture", pictures: 11, effort: "M", idea: "U-03" },
-      { label: "Bruno mit Mama Bär und der Ärztin in „Der kleine Pieks“", work: "picture", pictures: 12, effort: "M", idea: "U-04" },
-      { label: "Tapsi mit Mama Fuchs und der Babysitterin Lena in „Mama kommt wieder“", work: "picture", pictures: 11, effort: "M", idea: "U-05" },
-      { label: "Tapsi mit Papa Fuchs in „Wer wohnt im Schatten?“", work: "picture", pictures: 10, effort: "M", idea: "U-06" },
-      { label: "Bruno mit Mama Bär in „Wenn die Wut kommt“", work: "picture", pictures: 11, effort: "M", idea: "U-07" },
-    ],
-  },
-  {
     href: "/was-ist-passiert/",
     note: "Der kleine Bär aus „Alltagssituationen“ zeigt in jeder Szene sein Gefühl, auf Bildern von Gemini (10. November 2026); Papa, Mama und Oma Bär kommen nur, wo sie etwas tun (kitzeln, Kuchen bringen, zu Besuch kommen).",
     tasks: [
@@ -427,6 +420,18 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
         idea: "J-03",
         state: "done",
       },
+    ],
+  },
+  {
+    href: "/alltagsgeschichten/",
+    note: "Gemini-Bilder wie bei „Kita-Start“: Bruno, Tapsis Bärenfreund, mit Papa Bär, Mama Bär und Oma Bär, und Tapsi mit Mama und Papa Fuchs in ihrem Zuhause aus „Abstillen“ und „Schnullerfee“ – jede Geschichte mit ihren eigenen Orten, die Kleidung wie in den anderen Büchern.",
+    tasks: [
+      { label: "Bruno, Papa Bär und Oma Bär in „Klick! Anschnallen“", work: "picture", pictures: 12, effort: "M", idea: "U-02" },
+      { label: "Tapsi mit Mama und Papa Fuchs in „Tapsi ist krank“", work: "picture", pictures: 11, effort: "M", idea: "U-03" },
+      { label: "Bruno mit Mama Bär und der Ärztin in „Der kleine Pieks“", work: "picture", pictures: 12, effort: "M", idea: "U-04" },
+      { label: "Tapsi mit Mama Fuchs und der Babysitterin Lena in „Mama kommt wieder“", work: "picture", pictures: 11, effort: "M", idea: "U-05" },
+      { label: "Tapsi mit Papa Fuchs in „Wer wohnt im Schatten?“", work: "picture", pictures: 10, effort: "M", idea: "U-06" },
+      { label: "Bruno mit Mama Bär in „Wenn die Wut kommt“", work: "picture", pictures: 11, effort: "M", idea: "U-07" },
     ],
   },
   {

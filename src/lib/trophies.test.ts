@@ -58,8 +58,10 @@ describe("trophies", () => {
 
   test("every game's trophy has a picture in its medallion", () => {
     // A toy on the shelf (`Category.toy`) has no end, so no trophy.
-    for (const game of CATEGORIES.filter((category) => !category.toy).flatMap((category) => category.games)) {
-      if (game.unfinished) continue;
+    const games = CATEGORIES.filter((category) => !category.toy).flatMap((category) => category.games);
+    for (const game of games) {
+      // Neither has a menu of games (`Game.under`, „Du wählst“): its cards open games of their own.
+      if (game.unfinished || games.some((g) => g.under === game.href)) continue;
       expect(trophyPicture(game.href, ""), game.href).toBeTruthy();
     }
   });

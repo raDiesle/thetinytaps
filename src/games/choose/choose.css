@@ -1,0 +1,51 @@
+/* „Du wählst“: its cards' faces, made like Mutmach-Sätze's (`mut-face`) – name on top, picture, line for grown-ups. */
+.choose-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.7em 0.9em 0.8em;
+  box-sizing: border-box;
+  text-align: center;
+  color: #3d3045;
+  container-type: size;
+}
+
+.choose-face-title {
+  flex: none;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(1rem, 9cqh, 2rem);
+  line-height: 1.1;
+}
+
+.choose-face-pic {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.choose-face-pic > img,
+.choose-face-pic > .choose-missing {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 0.6em;
+  box-shadow: 0 1px 4px rgb(61 48 69 / 25%);
+}
+
+.choose-missing {
+  background: #eee4d6;
+}
+
+.choose-face-note {
+  flex: none;
+  font-size: clamp(0.7rem, 5.5cqh, 1rem);
+  line-height: 1.2;
+  opacity: 0.8;
+  text-wrap: balance;
+}

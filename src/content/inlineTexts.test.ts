@@ -25,6 +25,7 @@ const FOLDERS: Record<string, string[]> = {
     "src/games/feelings/NeedsPlay.tsx",
     "src/games/feelings/needs.ts",
   ],
+  "/du-waehlst/": ["src/games/choose"],
   "/was-ist-passiert/": ["src/games/cause"],
   "/mutmach-saetze/": ["src/games/encourage"],
   "/zum-ausdrucken/": ["src/games/printables"],
