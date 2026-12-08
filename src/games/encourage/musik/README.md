@@ -15,3 +15,15 @@ plays it (`song.ts`), the pictures following its parts. Converted with `loudnorm
 Chinese, Hindi and Arabic are chosen but not downloaded yet (the month's downloads were used up): download them as WAV
 once Suno's downloads renew, convert them the same way, set `downloaded: true` in `feelingSongDrafts.ts`, add the file's loudness to `SONG_VOLUME`
 in `song.ts` (its parts in `SONG_PARTS` are measured already) and mark the language `done` in `languageStatus.ts`.
+
+# Das Mutmach-Schlaflied „Wiegen, wiegen, sacht“ (P-09)
+
+`musik-schlaflied-<lang>.mp3` is the encouraging lullaby, sung once from start to end by ♪ on the Tagesplan's
+good-night card (`lullaby.ts`, `GoodNightSentence`). Its words, Suno fields and the take chosen per language stand in
+`src/content/feelingSongs/lullaby.ts` (shown on `/management/lieder/`). Takes were made on 8 December 2026 (v6,
+Variety Off, female voice) and chosen for English, Chinese, Russian and Hindi; German, Spanish and Arabic sang like a
+girl in both takes and need new ones. None is downloaded yet: the month's downloads were spent. Once
+Suno's downloads renew, download each chosen take as WAV, convert it like the Mutmach-Lied (`loudnorm=I=-16`,
+128 kbit/s stereo) to `musik-schlaflied-<lang>.mp3`, add a row here, add its loudness to `LULLABY_VOLUME` in
+`lullaby.ts`, set `downloaded: true` in `lullaby.ts`'s takes and mark the song's language in `languageStatus.ts`. ♪
+shows on the card as soon as one file is there (`encourage.test.ts` fails on a file without its loudness or take).

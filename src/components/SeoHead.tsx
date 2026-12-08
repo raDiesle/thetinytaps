@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { isNoIndex, seoFor } from "@/content/seo";
+import { isNoIndex, seoPathFor } from "@/content/seo";
 import { addressLanguage, addressOf } from "@/lib/pageAddress";
 import { seoWords } from "@/lib/seoText";
 
@@ -24,7 +24,7 @@ export function SeoHead() {
   const { pathname } = useLocation();
   useEffect(() => {
     // A level's address has its game's entry, so its canonical link is the game's page, as on its built page.
-    const seo = seoFor(pathname);
+    const page = seoPathFor(pathname);
     // Only there once the language's texts are loaded; until then the built page's description stays.
     const words = seoWords(pathname, addressLanguage());
     if (words) {
@@ -33,9 +33,9 @@ export function SeoHead() {
     }
     // A canonical link from the built page would point to another page now; only the matching one stays.
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (seo) {
+    if (page !== undefined) {
       const link = canonical ?? Object.assign(document.createElement("link"), { rel: "canonical" });
-      link.href = addressOf(seo.path);
+      link.href = addressOf(page);
       if (!canonical) document.head.append(link);
     } else canonical?.remove();
     const noIndex = isNoIndex(pathname);

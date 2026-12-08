@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { structuredData, structuredDataTags, trailOf } from "../tools/structuredData";
 import { CATEGORIES, hasPage } from "./content/games";
-import { languagePrefix, NO_INDEX_PATHS, MOVED_PATHS, SEO_LANGUAGES, SEO_PAGES, SITE_NAME } from "./content/seo";
+import { languagePrefix, NO_INDEX_PATHS, MOVED_PATHS, SEO_LANGUAGES, SITE_NAME } from "./content/seo";
+import { SEO_PAGES } from "../tools/seoPages";
 
 // The structured data in a built page's head (tools/structuredData.ts): what the site is on the home pages, and on
 // every other page its way from the home page (BreadcrumbList), which Google shows in place of the bare address.

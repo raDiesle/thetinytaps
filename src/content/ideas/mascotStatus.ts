@@ -187,6 +187,10 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       { label: "Tapsi mit Mama und Papa Fuchs in „Wir fliegen!“", work: "picture", pictures: 10, effort: "M", idea: "U-15" },
       { label: "Bruno mit Papa Bär in „Platsch! Im Schwimmbad“", work: "picture", pictures: 10, effort: "M", idea: "U-16" },
       { label: "Tapsi mit Mama Fuchs in „Kleine Krallen“", work: "picture", pictures: 10, effort: "M", idea: "U-17" },
+      { label: "Bruno mit Papa und Mama Bär in „Papa verreist“", work: "picture", pictures: 10, effort: "M", idea: "U-18" },
+      { label: "Tapsi mit Mama und Papa Fuchs in „Peng macht der Himmel“", work: "picture", pictures: 10, effort: "M", idea: "U-29" },
+      { label: "Tapsi, Bruno, Mama Fuchs und Papa Bär in „Wieder gut“", work: "picture", pictures: 10, effort: "M", idea: "U-22" },
+      { label: "Bruno, Tapsi, Papa Fuchs und Mama Bär in „Bruno tröstet“", work: "picture", pictures: 10, effort: "M", idea: "U-23" },
     ],
   },
   {

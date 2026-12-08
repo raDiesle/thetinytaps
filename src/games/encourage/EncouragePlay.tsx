@@ -1,46 +1,15 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { useInnerBack } from "@/components/GameShell";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
-import { noPointerClick } from "@/lib/press";
 import { spokenIn, useAppLanguage, useT } from "@/lib/language";
 import { turnPageWith } from "@/lib/look";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
 import { screenTap } from "@/lib/tapGuard";
 import { POSTER_TITLE, SENTENCES, SING_SONG, STOP_SONG } from "./content";
-import { INK, Picture, Words } from "./poster";
-import { type SongState, useEncourageSong } from "./song";
+import { Picture, Words } from "./poster";
+import { SongButton } from "./SongButton";
+import { useEncourageSong } from "./song";
 import { encourageVoice } from "./voice";
-
-/**
- * ♪: a small round slip of paper with two notes drawn in ink. A tap sings the Mutmach-Lied, a tap while it sings (marked
- * by the highlighter's yellow) stops it. Only for grown-ups to start, so it is small and quiet beside the line.
- */
-function SongButton({ state, onPress }: { state: SongState; onPress: () => void }) {
-  const t = useT();
-  const press = () => {
-    if (screenTap()) onPress();
-  };
-  return (
-    <button
-      type="button"
-      className={`mut-song${state === "off" ? "" : " mut-song-on"}`}
-      data-tap
-      aria-label={t(state === "off" ? SING_SONG : STOP_SONG)}
-      aria-pressed={state !== "off"}
-      onPointerDown={press}
-      onClick={noPointerClick(press)}
-    >
-      <svg viewBox="0 0 40 40" aria-hidden>
-        <g fill={INK} stroke={INK} strokeLinejoin="round">
-          <path d="M15 28 V10 L31 6 V24" fill="none" strokeWidth={3} />
-          <path d="M15 10 L31 6 V11 L15 15 Z" strokeWidth={1.5} />
-          <ellipse cx={11.5} cy={28.5} rx={4.6} ry={3.6} transform="rotate(-20 11.5 28.5)" />
-          <ellipse cx={27.5} cy={24.5} rx={4.6} ry={3.6} transform="rotate(-20 27.5 24.5)" />
-        </g>
-      </svg>
-    </button>
-  );
-}
 
 /** The sentence the song starts with: its chorus sings „I love you“. */
 const FIRST_SUNG = SENTENCES.findIndex((s) => s.id === "love");
@@ -159,14 +128,14 @@ export function EncouragePlay() {
           </button>
           <div className="mut-line">
             <Words sentence={current} className="mut-big-words" />
-            {song.available && <SongButton state={song.state} onPress={toggleSong} />}
+            {song.available && <SongButton on={song.state !== "off"} onPress={toggleSong} sing={SING_SONG} stop={STOP_SONG} />}
           </div>
         </div>
       ) : (
         <div className="mut-poster">
           <div className="mut-line">
             <p className="mut-heading">{heading}</p>
-            {song.available && <SongButton state={song.state} onPress={toggleSong} />}
+            {song.available && <SongButton on={song.state !== "off"} onPress={toggleSong} sing={SING_SONG} stop={STOP_SONG} />}
           </div>
           <div className="mut-grid">
             {SENTENCES.map((sentence, index) => (

@@ -203,7 +203,7 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   words in `FEELING_SONGS`), `.youtube.txt` (chapters: the chorus, the three verses by what they tell, the outro, the
   pin board) and with `--vorschaubild` the thumbnail (the hug, the title's band at the foot, the `Logo` top right).
   Its sound is the intro's, the song at the poster's own loudness (`SONG_VOLUME`) and the pin board's – nothing over
-  the song. The poster is still `unfinished`, so its search texts wait in `SEO_TEXTS`: the YouTube text reads them with
+  the song. The poster is still `unfinished`, so its search texts wait in `SEO_TEXTS` (`seo.de.ts`): the YouTube text reads them with
   `seoWords(…, { unpublished: true })`, and its address leads to the page only once the poster is published. The
   pictures are 600 × 450, below the 1100 px a picture shown big should have (see below): bigger ones go into the
   picture queue before the upload.

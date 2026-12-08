@@ -69,6 +69,8 @@ interface ShelfBook {
   series?: boolean;
   /** The read-aloud stories' last book, standing alone in a small wooden crate (`Game.crate`, `ShelfCrate`). */
   crate?: boolean;
+  /** Its game plays like a short film with music (`Game.video`): its spine's label carries the `VideoMark`. */
+  video?: boolean;
   /** A toy standing on the board instead of a book (`Category.toy`), narrower than a picture book (`toySpan`). */
   toy?: "poster";
   /** The picture on a toy's poster (`bilder/plakat-<category>.webp`, made by `bun run previews`). */
@@ -155,6 +157,7 @@ for (const entry of SHELF) {
     poster: c.toy ? pictures[`plakat-${c.id}.webp`] : undefined,
     series: entry.game?.series,
     crate: entry.game?.crate,
+    video: entry.game?.video,
   };
   const volumes = (entry.game && shelfVolumes(entry.game))?.map(
     (v, i): ShelfBook => ({
@@ -1236,7 +1239,7 @@ function SpineBook({ book, onClick, first }: { book: ShelfBook; onClick: (e: Mou
       onClick={onClick}
     >
       <span className="box-front">
-        <SpineLabel title={t(book.spineTitle ?? book.title)} picture={spine} />
+        <SpineLabel title={t(book.spineTitle ?? book.title)} picture={spine} video={book.video} />
       </span>
       <span className="box-left" />
       <span className="box-right" />
@@ -1258,12 +1261,30 @@ function useSpine(book: ShelfBook): string | undefined {
  * glance – never an emoji, the pictures look better (user feedback, November 2026) – its name running down below in one
  * line, never broken (user feedback, November 2026) – the longer the name, the smaller (`--len`).
  */
-function SpineLabel({ title, picture }: { title: string; picture?: string }) {
+function SpineLabel({ title, picture, video }: { title: string; picture?: string; video?: boolean }) {
   return (
     <span className="shelf-daily-label" style={{ "--len": [...title].length } as CSSProperties}>
       <img className="shelf-daily-picture" src={picture} alt="" decoding="async" draggable={false} />
+      {video && <VideoMark />}
       <span className="shelf-daily-title">{title}</span>
     </span>
+  );
+}
+
+/**
+ * The small mark on the spine of a game that plays like a short film with music (`Game.video`): a little screen with a
+ * play triangle and a note beside it, stuck onto the picture's bottom right corner like a sticker – drawn, never an
+ * emoji, and still (user request, 8 December 2026).
+ */
+function VideoMark() {
+  return (
+    <svg className="shelf-video-mark" viewBox="0 0 48 36" aria-hidden="true">
+      <rect x="2" y="8" width="34" height="25" rx="6" fill="#3d3045" stroke="#f6ead0" strokeWidth="2.5" />
+      <path d="M15 14.5 L26.5 20.5 L15 26.5 Z" fill="#f6ead0" strokeLinejoin="round" stroke="#f6ead0" strokeWidth="1.5" />
+      <circle cx="37" cy="11" r="10" fill="#e8b23a" stroke="#f6ead0" strokeWidth="2" />
+      <path d="M38.5 15.5 V5 Q41 7.5 43 8.5" fill="none" stroke="#3d3045" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx="35.6" cy="15.8" rx="3.3" ry="2.6" transform="rotate(-20 35.6 15.8)" fill="#3d3045" />
+    </svg>
   );
 }
 
@@ -1276,7 +1297,7 @@ function BookFaces({ book, spine }: { book: ShelfBook; spine?: boolean }) {
   const picture = useSpine(book);
   return (
     <>
-      <span className="box-left">{spine && <SpineLabel title={t(book.spineTitle ?? book.title)} picture={picture} />}</span>
+      <span className="box-left">{spine && <SpineLabel title={t(book.spineTitle ?? book.title)} picture={picture} video={book.video} />}</span>
       <span className="box-right" />
       <span className="box-top" />
       {spine && picture ? (

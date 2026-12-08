@@ -1222,7 +1222,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   November 2026).
 - A game still being built is marked `unfinished: true` in `CATEGORIES` (user decision, November 2026): it stands
   neither on the shelf nor in its book, its page carries `noindex` and stays out of the sitemap (its texts wait in
-  `SEO_TEXTS`), and it is reached only from „🚧 In Arbeit“ on `/management/`, where its ✕ leads back.
+  the `seo.<lang>.ts` files), and it is reached only from „🚧 In Arbeit“ on `/management/`, where its ✕ leads back.
   Where the user wants it seen already, it is `unfinished: "labelled"` instead (user request, November 2026, L-23):
   it stands in its book's table of contents with the page marker „in Bearbeitung“ (`BookContents`, the label of the
   start screens' cards still being built), opens only where `canTestUnfinished` holds – elsewhere its line is pale and
@@ -1232,7 +1232,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   beside the first) is marked on its line in `volumes` (`Volume.unfinished`, with its blurb for the management
   page): no book on the shelf (`shelfVolumes`, a single book left stands alone), `noindex`, reached from „🚧 In Arbeit“.
 - A new game needs: folder, page, route in `App.tsx`, entry in `CATEGORIES`
-  (`src/content/games.ts`, with its `blurb`), a row in `src/content/ideas/languageStatus.ts`, an entry in `src/content/seo.ts` and its translations in `seo.<lang>.ts` – use `/neues-spiel`.
+  (`src/content/games.ts`, with its `blurb`), a row in `src/content/ideas/languageStatus.ts`, its address in `SEO_PATHS` (`src/content/seo.ts`) and its texts in every `seo.<lang>.ts` – use `/neues-spiel`.
 - The app is called „Little Steps to Grow“ and lives at www.littlestepstogrow.com, its one and only domain (user decision,
   27 November 2026: no other domain redirects there any more – toddlerfox.com, booksforboth.com and funforboth.com, its
   names and addresses from October to November 2026, were let go, and their redirect zones deleted; never add a second
@@ -1257,11 +1257,15 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   it (user feedback, October 2026, twice: look at the seat magnified, his thighs must lie on the letter's top stroke). The foxes are twice the letter's height. The
   sign is big enough for them to be seen (`--sign`; `SIGN_SIZE` in `Bookshelf.tsx` in front of a wide shelf): at the
   sign's earlier size the foxes were a few pixels and nobody saw them (user feedback, October 2026).
-- Search engines: every game, category and scene has a title, description and text in `src/content/seo.ts`
-  and in every other language of the app in `seo.<lang>.ts` (`SEO_LANGUAGES` = `APP_LANGUAGES`: the pages are part
+- Search engines: every game, category and scene has its address in `SEO_PATHS` (`src/content/seo.ts`) and a title,
+  description and text in every language of the app in `seo.<lang>.ts`, German's in `seo.de.ts` like the others'
+  (`SEO_LANGUAGES` = `APP_LANGUAGES`: the pages are part
   of being found, A-22 – English since October, the other five since November 2026, user request). A new entry or a
   changed meaning gets its lines in all seven in the same commit, like every text: a page missing a language would
-  leave a hole in the hreflang set. **Every new feature updates the search texts in the same commit, unasked** (user
+  leave a hole in the hreflang set. The texts themselves never go into the start's code: `seo.de.ts` is loaded with
+  the German language chunk (`texts-de.ts`) and read by the build and tests through `tools/seoPages.ts` – kept in
+  `seo.ts`, the German texts of every page were 200 KB of the service worker's start and pushed it over its 1.6 MB
+  (December 2026; `texts.test.ts` fails when a `seo.<lang>.ts` is imported elsewhere). **Every new feature updates the search texts in the same commit, unasked** (user
   decision, 22 November 2026): not only the page's text but its `title` and `description` too – they become the
   page's `<title>`, meta description and the Open Graph tags – where the feature is something parents would search
   for or would want to know from a search result (a new mode, story, picture, kind of round, option), in all seven

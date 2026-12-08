@@ -15,7 +15,8 @@ import {
 } from "../tools/pageStart";
 import { SCENE_ENTRIES } from "./games/scenes/catalog";
 import { PageLoading } from "./components/PageLoading";
-import { SEO_LANGUAGES, SEO_PAGES } from "./content/seo";
+import { SEO_LANGUAGES } from "./content/seo";
+import { SEO_PAGES } from "../tools/seoPages";
 import { TEXTS_PARTS } from "./content/texts";
 import { APP_LANGUAGES } from "./lib/language";
 import { CRAWLER, LANGUAGE_KEY, playLanguage } from "./lib/locale";

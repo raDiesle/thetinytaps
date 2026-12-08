@@ -2,7 +2,8 @@
 // pages, and on every other page the way to it from the home page, which Google shows instead of the bare address.
 // Kept apart from build.ts, which builds when imported, so src/structuredData.test.ts can check it.
 import { categoryOf } from "../src/content/games";
-import { type PageText, SEO_PAGES, SITE_NAME } from "../src/content/seo";
+import { type PageText, SITE_NAME } from "../src/content/seo";
+import { SEO_PAGES } from "./seoPages";
 
 /** What a page's structured data is made from. */
 export interface PageFacts {

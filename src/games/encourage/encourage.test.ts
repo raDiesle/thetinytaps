@@ -18,7 +18,9 @@ import {
   STOP_SONG,
 } from "./content";
 import { pictureFile } from "./pictures";
-import { PART_SENTENCES, partAt, SONG_LANGUAGES, SONG_VOLUME, SONG_PARTS, songLanguageFor, TURN_LEAD_S } from "./song";
+import { LULLABY } from "@/content/feelingSongs/lullaby";
+import { LULLABY_LANGUAGES, LULLABY_VOLUME, lullabyLanguageOf, SING_LULLABY, STOP_LULLABY } from "./lullaby";
+import { PART_SENTENCES, partAt, SONG_LANGUAGES, SONG_VOLUME, SONG_PARTS, songLanguageFor, songLanguageOf, TURN_LEAD_S } from "./song";
 
 // The poster of encouraging words (P-01): ten sentences, each in every app language, each with its picture made or
 // waiting in the queue, and none praising a trait or naming a book's or a mark's title.
@@ -118,4 +120,26 @@ test("two cards at the top of „Sprüche & Karten“, song and poster, no name,
     expect(code, file).not.toMatch(/\bname: string|settings\.name|<input/);
   }
   expect(readFileSync(`${import.meta.dir}/PosterView.tsx`, "utf8")).toContain("window.print()");
+});
+
+// The lullaby (P-09) behind ♪ on the Tagesplan's good-night card: its files beside the Mutmach-Lied's, each with its
+// loudness, and each one downloaded from the take chosen for its language (`src/content/feelingSongs/lullaby.ts`).
+
+test("the lullaby's files are told from the Mutmach-Lied's and each has its loudness and its downloaded take", () => {
+  expect(lullabyLanguageOf("./musik/musik-schlaflied-de.mp3")).toBe("de");
+  expect(lullabyLanguageOf("./musik/musik-mutmach-de.mp3")).toBe(null);
+  expect(songLanguageOf("./musik/musik-schlaflied-de.mp3")).toBe(null);
+  for (const language of LULLABY_LANGUAGES) {
+    expect(LULLABY_VOLUME[language], language).toBeDefined();
+    expect(LULLABY.takes?.[language as keyof typeof LULLABY.names]?.downloaded, language).toBe(true);
+  }
+  for (const [language, take] of Object.entries(LULLABY.takes ?? {})) {
+    if (take.downloaded) expect(LULLABY_LANGUAGES, language).toContain(language);
+  }
+});
+
+test("♪'s names for the lullaby come in every app language", () => {
+  for (const texts of [SING_LULLABY, STOP_LULLABY]) {
+    for (const language of APP_LANGUAGES) expect((texts as Record<string, string | undefined>)[language]?.trim(), `${language}: ${texts.en}`).toBeTruthy();
+  }
 });
