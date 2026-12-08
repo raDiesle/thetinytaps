@@ -24,7 +24,8 @@ stories here too, never books of their own on the shelf.
   the Pool“, U-16; `claws.ts`: „Little Claws“, U-17; `papaAway.ts`: „Papa Goes Away“, U-18; `newYear.ts`: „Bang Goes the Sky“, U-29, the
   New Year's Eve version of the thunder story; `makingUp.ts`: „Friends Again“, U-22; `comforting.ts`: „Bruno Comforts“, U-23; `bigDog.ts`: „The Big Dog“, U-31; `visitor.ts`: „Uncle Bear Visits“,
   U-36; `allByMyself.ts`: „All By Myself – Almost!“, U-34; `homeTime.ts`: „One More Slide“, U-30; `lostBunny.ts`: „Where Is
-  Bunny?“, U-40).
+  Bunny?“, U-40; `badDream.ts`: „A Bad Dream“, U-32; `scrapedKnee.ts`: „Ouch, My Knee!“, U-33; `wakingUp.ts`: „Waking Up
+  Takes Time“, U-35; `stopMeansStop.ts`: „Stop Means Stop“, U-37; `justWatching.ts`: „Just Watching First“, U-41).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -50,7 +51,8 @@ stories here too, never books of their own on the shelf.
   hoodie, the doctor a bear woman in a white coat; no needle is ever seen in a picture, only the cotton pad.
   Uncle Bear has a bushy beard and a red-and-black checked flannel shirt; the dog owner is a bear woman in a dark-green
   rain jacket with a big shaggy dog and a little white-and-brown one (both on the cast, so the prompt counts them); the
-  baker is a bear man in white. The park (`park`), the way home from the playground (`heimweg`) and the bakery
+  baker is a bear man in white; Ole and Ida, the two bigger bear children at the playground („Just Watching First“), wear
+  orange and purple. Bruno's room at night („A Bad Dream“) is his new room from „We're Moving“ (`neues_zimmer`). The park (`park`), the way home from the playground (`heimweg`) and the bakery
   (`baeckerei`) are places of their own.
   A new person or place gets its description in `WHO` / `PLACES` there, said on every page it is in.
 - Tapsi and the fox family (Mama with a flower in yellow, Papa with glasses in green) are the ones of the chapter books;
@@ -103,6 +105,9 @@ stories here too, never books of their own on the shelf.
 - Fireworks (and anything frightening outside) are only seen small and far away through a window, never close or in
   the room (`thingsOf`: „firework“, „coloured light“) – match words that also catch older pages are kept out: „flash of
   light“ would have caught the thunder story's „flash of lightning“.
+- A story never gives medical advice of its own, nor does its search text (when to see a doctor after a fall, what a
+  night terror is): that belongs on the parents' page (U-25), written from a health body read first („Ouch, My Knee!“,
+  „A Bad Dream“).
 - Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the childminder's goodbye
   (U-19, maybe a volume of Kita-Start), the stories only for parents who look for them, without a trophy (a pet dies,
-  U-20; two homes, U-21) and „Alle sind verschieden“ (U-24).
+  U-20; two homes, U-21), „Alle sind verschieden“ (U-24), the big family party (U-38) and the birthday present (U-39).

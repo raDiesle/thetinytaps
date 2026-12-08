@@ -288,6 +288,41 @@ export const SEO_TEXTS: PageSeo[] = [
     text: "Es ist Schlafenszeit, und der kleine Fuchs Tapsi sucht überall – der Kuschelhase ist weg. Tapsi weint: „Ich will meinen Hasen!“ Mama hält Tapsi fest und sagt: „Du vermisst deinen Hasen. Wir suchen zusammen.“ Sie schauen unter dem Bett und auf dem Fensterbrett nach, Papa unter dem Sofa, Tapsi hinter dem Sessel – kein Hase. Da gibt Mama Tapsi ihr weiches Halstuch: „Es riecht nach mir.“ Tapsi hält es ganz fest und schläft ein. Am Morgen gehen sie zur Bäckerei, wo sie gestern waren, und da sitzt der Hase im Regal und wartet. Tapsi drückt ihn ganz fest, und der Bäcker lächelt. Für ein kleines Kind ist ein verlorenes Kuscheltier ein echter Kummer, kein kleiner. Es hilft, die Traurigkeit ernst zu nehmen, gemeinsam zu suchen, für die Nacht etwas Tröstendes anzubieten, das nach Mama oder Papa riecht, und am nächsten Tag zu überlegen, wo man überall war. Lesen Sie die Geschichte zusammen und fragen Sie, wo Tapsi gerade sucht – und wenn es Ihrem Kind einmal passiert, weiß es: Wir suchen zusammen.",
   },
   {
+    path: "/alltagsgeschichten/traum/",
+    title: "Ein böser Traum – wenn Kleinkinder nachts weinen",
+    description:
+      "Vorlesegeschichte: Bruno wacht nachts aus einem bösen Traum auf, Papa tröstet ihn, sie atmen zusammen, und am Morgen bekommt das Traumding einen Hut.",
+    text: "Mitten in der Nacht wacht der kleine Bär Bruno auf und weint: Im Traum war etwas Großes hinter ihm. Papa Bär kommt sofort, macht das kleine Nachtlicht an und hält ihn ganz fest: „Das war ein Traum. Ich bin da. Du bist in deinem Bett.“ Bruno erzählt von dem großen Ding, und Papa hört einfach zu: „Das war unheimlich.“ Zusammen atmen sie langsam ein und aus, bis die Tränen aufhören. Bruno dreht sein Kissen um, denn auf der anderen Seite sind die schönen Träume, Teddy legt sich neben ihn, das Nachtlicht bleibt an, und Papa summt das Schlaflied, bis Bruno wieder einschläft. Am Morgen malt Bruno das große Ding aus seinem Traum und malt ihm einen lustigen Hut – jetzt ist es nur noch ein Quatsch-Ding. Böse Träume haben viele kleine Kinder. Es hilft, schnell da zu sein, erst einmal zu trösten und zu beruhigen, ohne auszufragen, das Kind so viel erzählen zu lassen, wie es möchte, und am hellen Tag darüber zu sprechen oder es zu malen. Lesen Sie die Geschichte zusammen und fragen Sie, was Bruno hilft – Ihr Kind findet nach und nach seine eigenen Wege zurück in den Schlaf.",
+  },
+  {
+    path: "/alltagsgeschichten/knie/",
+    title: "Aua, mein Knie! – Kleinkind hingefallen, was hilft?",
+    description:
+      "Vorlesegeschichte: Tapsi fällt im Park hin und schürft sich das Knie auf, Papa tröstet zuerst, sagt ehrlich, dass Wasser brennt, und Tapsi wählt ein Pflaster.",
+    text: "Der kleine Fuchs Tapsi rennt im Park den Weg entlang, schneller und schneller – und stolpert. Das Knie ist rot und brennt, ein bisschen Blut ist da, und Tapsi erschrickt und weint. Papa kniet sich hin: „Du bist hingefallen. Das tut weh.“ Er hält Tapsi fest, einfach so lange, bis das Weinen leiser wird. Zu Hause sagt Papa vorher ehrlich: „Das Wasser brennt kurz.“ Das tut es – und dann hört es auf. Tapsi sucht sich aus der Dose ein Pflaster aus, das mit den gelben Sternen, klebt es aufs Knie und gibt dem Hasen auch einen Klebestern. Ein paar Tage später ist unter dem Pflaster eine kleine Kruste, und Tapsi und Papa ziehen es zusammen ab, ganz langsam, und zählen bis drei. Dann rennt Tapsi wieder, um die Ecken ein bisschen langsamer. Hinfallen und Schürfwunden gehören zu jeder Kindheit. Es hilft, zuerst zu trösten und dann die Wunde zu versorgen, vorher ehrlich zu sagen, was brennen wird, und das Kind einen Teil selbst machen zu lassen, etwa das Pflaster aussuchen. Lesen Sie die Geschichte zusammen und fragen Sie, was Tapsi gerade macht.",
+  },
+  {
+    path: "/alltagsgeschichten/aufwachen/",
+    title: "Aufwachen dauert – Kleinkind nach dem Schlaf grummelig",
+    description:
+      "Vorlesegeschichte: Tapsi wacht grummelig aus dem Mittagsschlaf auf, Mama drängt nicht und wartet, Tapsi kuschelt sich an, isst Apfelschnitze und will spielen.",
+    text: "Nach dem Mittagsschlaf wacht der kleine Fuchs Tapsi auf – und nichts passt: nicht diese Socke, nicht der Becher, geh weg, Mama! Mama hat es nicht eilig und fragt nichts. Sie setzt sich still neben Tapsi und wartet. Langsam krabbelt Tapsi auf ihren Schoß und kuschelt sich an. Mama zieht die Vorhänge ein bisschen auf, und sanftes Licht kommt herein. Im Wohnzimmer gibt es Apfelschnitze und Wasser, und Tapsi mampft auf Mamas Schoß. Dann schaut Tapsi hoch und lächelt: „Mama, jetzt bin ich wach!“ – und will auf dem Teppich spielen. Viele kleine Kinder brauchen nach dem Schlafen lange, bis sie wieder ankommen, und oft spielen Hunger und Durst mit. Ruhe, Nähe und ein kleiner Snack helfen dann mehr als Fragen oder Eile. Lesen Sie die Geschichte an einem guten Tag zusammen – und an einem grummeligen Nachmittag können Sie sagen: „Wie bei Tapsi. Ich warte mit dir.“",
+  },
+  {
+    path: "/alltagsgeschichten/stopp/",
+    title: "Stopp heißt Stopp – Geschichte über das Nein beim Toben",
+    description:
+      "Vorlesegeschichte: Beim Kitzeln wird es Tapsi zu viel, Tapsi ruft „Stopp!“, und Papa hört sofort auf – später hört Tapsi auch auf, als Bruno Stopp sagt.",
+    text: "Der kleine Fuchs Tapsi und Papa toben auf dem Sofa. Papa kitzelt, und Tapsi lacht und lacht – bis es zu viel wird und Tapsi ruft: „Stopp!“ Papa hört sofort auf und hebt die Hände: „Du hast Stopp gesagt. Ich höre auf.“ Tapsi holt Luft, und Papa wartet, die Hände im Schoß. Dann bestimmt Tapsi: „Noch mal – aber nur an den Füßen!“ Und Papa kitzelt nur die Füße, ganz sanft. Später kommt der kleine Bär Bruno zum Spielen, und jetzt kitzelt Tapsi Bruno. Bruno ruft: „Stopp!“ – und Tapsi hört sofort auf, die Pfoten hoch. „Danke“, sagt Bruno, und dann bauen die beiden lieber zusammen einen Turm. Kinder lernen, dass ihr Nein zählt, wenn Erwachsene es ernst nehmen, auch beim Spielen und auch mitten im Lachen. Und sie lernen, das Nein der anderen zu hören. Lesen Sie die Geschichte zusammen, und beim nächsten Kitzeln können Sie miteinander ausmachen: Stopp heißt Stopp.",
+  },
+  {
+    path: "/alltagsgeschichten/zuschauen/",
+    title: "Erst mal zuschauen – Geschichte für zurückhaltende Kinder",
+    description:
+      "Vorlesegeschichte: Bruno bleibt am Rand des lauten Spielplatzes, schaut von Omas Schoß aus zu, buddelt neben Tapsi und backt bald mit Tapsi Sandkuchen.",
+    text: "Der kleine Bär Bruno kommt mit Oma Bär auf den Spielplatz. Da ist es voll und laut, und Bruno hält Omas Pfote ganz fest und bleibt am Rand. Oma drängelt nicht: „Wir schauen erst mal nur zu.“ Von ihrem Schoß aus schaut Bruno den großen Kindern beim Rutschen und Schaukeln zu. Dann geht er zum Sandkasten, wo der kleine Fuchs Tapsi buddelt, und buddelt für sich, direkt neben Tapsi – jedes Kind spielt allein. Dann schiebt Tapsi den Bagger zu Bruno hinüber, Bruno füllt die Schaufel mit Sand, und bald backen die beiden zusammen Sandkuchen. Auf dem Heimweg sagt Bruno: „Morgen spiele ich wieder mit Tapsi!“ Kleine Kinder spielen oft erst nebeneinander und erst später miteinander, und Zuschauen ist ein guter Anfang, kein Problem. Es hilft, dem Kind Zeit zu lassen, in der Nähe zu bleiben und es vor anderen nicht schüchtern zu nennen. Lesen Sie die Geschichte zusammen und fragen Sie, was Bruno als Erstes macht.",
+  },
+  {
     path: "/kettenreaktion/",
     title: "Kettenreaktion-Maschinen und Kugelbahn für Kinder",
     description:

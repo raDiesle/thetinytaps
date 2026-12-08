@@ -368,6 +368,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind albträume“ mit vielen Altersangaben (18 Monate, 2, 3, 4 Jahre), „albträume kleinkind ab wann“, „kleinkind fieber albträume“ (Google-Vorschläge, 8. Dezember 2026) – Eltern suchen nachts, was normal ist.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „A Bad Dream“ (badDream.ts, /alltagsgeschichten/traum/) mit Bruno und Papa Bär in Brunos Zimmer aus „Wir ziehen um“ bei Nacht: Bruno wacht weinend auf („etwas Großes war hinter mir“), Papa kommt sofort, macht das Nachtlicht an und hält ihn („Das war ein Traum. Ich bin da. Du bist in deinem Bett.“), Bruno erzählt, Papa hört zu („Das war gruselig“), sie atmen zusammen, Bruno dreht das Kissen auf die Seite der guten Träume, Teddy legt sich dazu, Papa summt das Abendlied; am Morgen malt Bruno das Große in der Küche und setzt ihm einen lustigen Hut auf. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt. Was die Elternseite zum Nachtschreck sagen soll (nach AAP oder BZgA), kommt mit U-25.",
     },
     {
       id: "U-33",
@@ -377,6 +380,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind hingefallen kopf“, „… nasenbluten“, „… zahn blutet“ (Google-Vorschläge, 8. Dezember 2026). Die Geschichte bleibt beim aufgeschürften Knie, das jedes Kind kennt; was Eltern beim Kopf wissen müssen, steht auf der Elternseite.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Ouch, My Knee!“ (scrapedKnee.ts, /alltagsgeschichten/knie/) mit Tapsi und Papa Fuchs: Tapsi rennt im Park, stolpert, das Knie brennt, ein bisschen Blut, Tapsi weint; Papa kniet sich hin („Du bist hingefallen. Das tut weh.“) und hält Tapsi, bis es leiser wird; zu Hause sagt er vorher, dass das Wasser kurz brennt, Tapsi sucht das Sternenpflaster aus der Dose aus und klebt dem Hasen einen Sticker-Stern aufs Knie; Tage später ziehen sie das Pflaster zusammen langsam ab und zählen, und Tapsi rennt wieder – um die Ecken etwas langsamer. Elf Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt. Wann man nach einem Sturz (vor allem auf den Kopf) zum Arzt geht, steht bewusst weder in der Geschichte noch in der Suchseite: das kommt mit U-25 nach einer gelesenen Fachstelle.",
     },
     {
       id: "U-34",
@@ -397,6 +403,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       text: "Nach dem Mittagsschlaf ist Tapsi grummelig: Alles ist falsch, die Socke, der Becher, die Mama. Mama drängt nicht, sie setzt sich still dazu und wartet. Tapsi kuschelt sich langsam auf ihren Schoß, die Vorhänge gehen ein Stück auf, es gibt ein paar Apfelschnitze und Wasser, und auf einmal will Tapsi wieder spielen. Elternseite: Manche Kinder brauchen nach dem Schlafen lange, um anzukommen; Hunger und Durst spielen mit; Ruhe, Nähe und ein kleiner Snack helfen mehr als Fragen. Eine kurze Geschichte, ruhig erzählt.",
       why: "„toddler meltdown when waking up“, „toddler tantrum when waking up“ (Google-Vorschläge, 8. Dezember 2026). Klein, aber in vielen Familien jeden Tag.",
       effort: "S",
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Waking Up Takes Time“ (wakingUp.ts, /alltagsgeschichten/aufwachen/) mit Tapsi und Mama Fuchs: nach dem Mittagsschlaf ist alles falsch („Nicht diese Socke! Nicht der Becher! Geh weg, Mama!“), Mama drängt nicht, setzt sich still dazu und wartet, Tapsi kriecht auf ihren Schoß, Mama öffnet den Vorhang ein Stück, im Wohnzimmer gibt es Apfelschnitze und Wasser, Tapsi lächelt („Mama, jetzt bin ich wach!“) und will spielen. Acht Seiten in drei Abschnitten, ruhig erzählt, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-36",
@@ -418,6 +427,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„books for toddlers about body safety“ (Google-Vorschlag, 8. Dezember 2026). Für Kleinkinder ganz alltäglich und ohne Angst erzählt: das eigene Nein zählt, und das der anderen auch.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Stop Means Stop“ (stopMeansStop.ts, /alltagsgeschichten/stopp/) im Wohnzimmer der Füchse: Papa kitzelt, Tapsi lacht, bis es zu viel wird – „Stopp!“; Papa hört sofort auf, Hände hoch („Du hast Stopp gesagt. Ich höre auf.“), wartet, und Tapsi bestimmt: „Nochmal – aber nur die Füße!“ Später kitzelt Tapsi Bruno, Bruno ruft „Stopp!“, und Tapsi hört sofort auf; sie bauen stattdessen einen Turm. Anders als die Idee drückt Tapsi nicht den Hasen: das Spiegelbild (Tapsi hört auf Brunos Stopp) zeigt dasselbe klarer. Neun Seiten in drei Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt. Die Elternseite mit einer gelesenen Fachstelle zur Vorbeugung (Körperteile benennen, gute und schlechte Geheimnisse) kommt mit U-25.",
     },
     {
       id: "U-38",
@@ -454,6 +466,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       text: "Auf dem Spielplatz spielen viele Kinder, laut und schnell. Bruno bleibt bei Opa am Rand. Opa drängt nicht: „Wir schauen erst mal.“ Bruno schaut zu, dann buddelt er im Sand neben einem Fuchskind, jedes für sich. Das Fuchskind schiebt ihm einen Becher hin, Bruno füllt ihn – und bald backen beide Sandkuchen. Elternseite: Kleinkinder spielen zuerst nebeneinander, erst später miteinander; Zuschauen ist ein Anfang, kein Problem; nicht vor anderen „schüchtern“ nennen, sondern Zeit lassen.",
       why: "„kleinkind angst vor anderen kindern“ (Google-Vorschlag, 8. Dezember 2026). Leise Kinder kommen in der Reihe noch nicht vor; die Geschichte zeigt, dass ihr Weg richtig ist.",
       effort: "M",
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Just Watching First“ (justWatching.ts, /alltagsgeschichten/zuschauen/) mit Bruno und Oma Bär statt Opa (Oma ist schon gezeichnet): der Spielplatz ist voll und laut (zwei größere Bärenkinder, Ole und Ida, rutschen und schaukeln), Bruno bleibt am Rand, Oma drängt nicht („Wir schauen erst mal“), Bruno schaut von ihrem Schoß zu, buddelt dann neben Tapsi, jedes für sich, bis Tapsi ihm den Bagger hinschiebt; bald backen beide Sandkuchen, und auf dem Heimweg sagt Bruno: „Morgen spiele ich wieder mit Tapsi!“ Neun Seiten in drei Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
   ],
 };

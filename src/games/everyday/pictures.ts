@@ -71,6 +71,10 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
     "the little dog, a real dog, small, calm and old, white with brown patches, short legs, floppy ears and a blue collar, no lead; drawn as a real dog, not a person – it walks on four legs and wears no clothes",
   baecker: () =>
     `the baker, a grown-up bear man with light-brown fur and round ears, a round friendly face, in a white baker's jacket, a white apron and a small white baker's cap, ${BEAR_TAIL}`,
+  ole: () =>
+    `Ole, a bigger bear child of about five, taller than Bruno, with light-brown fur and round ears, in an orange T-shirt and green shorts, lively and loud, ${BEAR_TAIL}`,
+  ida: () =>
+    `Ida, a bigger bear child of about five, taller than Bruno, with honey-coloured fur and round ears, in a purple dress over striped leggings, laughing loudly, ${BEAR_TAIL}`,
 };
 
 /** How a prompt names a character who is not in a picture its reference shows them in. */
@@ -90,6 +94,8 @@ const NAMED: Record<Cast, string> = {
   grosser_hund: "the big dog",
   kleiner_hund: "the little dog",
   baecker: "the baker (the bear man in white)",
+  ole: "Ole (the bigger bear child in orange)",
+  ida: "Ida (the bigger bear child in purple)",
 };
 
 /** Whether a character is one of the fox family. */
@@ -318,6 +324,15 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The jigsaw puzzle is a simple wooden children's puzzle of a few big pieces showing a green tree and a blue sky, no words; there is only one.");
   if (/\bstick\b/.test(page.picture)) things.push("The stick is one plain wooden stick from a tree; there is only one.");
   if (/orange towel/.test(page.picture)) things.push("Bruno's towel is a big soft orange bath towel; there is only one.");
+  if (/dream drawing/.test(page.picture))
+    things.push(
+      "The dream drawing is one sheet of white paper with a child's crayon drawing of a big round grey blob with two dot eyes – a silly scribble, not scary; there is only one.",
+    );
+  if (/grey crayon/.test(page.picture)) things.push("The grey crayon is one thick grey wax crayon; there is only one.");
+  if (/patch tin/.test(page.picture)) things.push("The patch tin is a small round red tin full of children's patches in bright colours; there is only one.");
+  if (/sticker star/.test(page.picture)) things.push("The sticker star is one small yellow paper sticker shaped like a star; there is only one.");
+  if (/bowl of water/.test(page.picture)) things.push("The bowl of water is a small white bowl with a soft blue cloth beside it; there is only one.");
+  if (/apple slice/.test(page.picture)) things.push("The apple slices are a few thin slices of a red apple on a small white plate; there is only one plate.");
   return things;
 }
 
@@ -367,7 +382,7 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-29 to U-31, U-34, U-36, U-40), whose search pages wait for their pictures (`WAITING_PATHS`). */
+/** The stories queued on 8 December 2026 (U-08 to U-18, U-22, U-23, U-29 to U-37, U-40, U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
   "krankenhaus",
   "umzug",
@@ -388,6 +403,11 @@ const WAITING = [
   "allein",
   "nachhause",
   "hase",
+  "traum",
+  "knie",
+  "aufwachen",
+  "stopp",
+  "zuschauen",
 ];
 
 /** A page's queue entry. */

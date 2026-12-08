@@ -243,6 +243,36 @@ export const SEO_EN: SeoTranslation = {
         "A read-aloud picture story: Tapsi's bunny is gone, everyone searches, Tapsi falls asleep with Mama's scarf, and in the morning the bunny sits on a bakery shelf.",
       text: "It's bedtime, and Tapsi the little fox looks everywhere – the bunny is gone. Tapsi cries: “I want my bunny!” Mama holds Tapsi and says: “You miss your bunny. Let's look together.” They look under the bed and on the windowsill, Papa under the sofa, Tapsi behind the armchair – no bunny. So Mama gives Tapsi her soft scarf: “It smells like me.” Tapsi holds it tight and falls asleep. In the morning they go to the bakery where they were yesterday, and there the bunny sits on the shelf, waiting. Tapsi hugs it tight, and the baker smiles. For a little child a lost soft toy is a real sorrow, not a small one. It helps to take the sadness seriously, to search together, to offer something comforting for the night that smells of Mama or Papa, and to think the next day of everywhere you went. Read the story together and ask where Tapsi is looking now – and if it ever happens to your child, it will know: we search together.",
     },
+    "/alltagsgeschichten/traum/": {
+      title: "A Bad Dream – When a Toddler Has Nightmares",
+      description:
+        "A read-aloud picture story: Bruno wakes up crying from a bad dream, Papa comforts him, they breathe together, and by morning the dream's thing gets a funny hat.",
+      text: "In the middle of the night Bruno the little bear wakes up and cries: something big was behind him in his dream. Papa Bear comes at once, switches on the little night light and holds him tight: “That was a dream. I'm here. You're in your bed.” Bruno tells him about the big thing, and Papa listens: “That was scary.” They breathe together, slowly in and out, until the tears stop. Bruno turns his pillow over – the good dreams are on that side – Teddy lies down beside him, the night light stays on, and Papa hums the bedtime song until Bruno falls asleep again. In the morning Bruno draws the big thing from his dream and gives it a funny hat, and now it's only a silly thing. Bad dreams are common in little children. It helps to come quickly, to comfort and calm without questioning, to let the child tell as much as it wants, and to talk or draw about it by day, when everything is light. Read the story together and ask what helps Bruno – your child will find its own ways back to sleep.",
+    },
+    "/alltagsgeschichten/knie/": {
+      title: "Ouch, My Knee! – A Story About a Toddler's Fall and Scrape",
+      description:
+        "A read-aloud picture story: Tapsi falls in the park and scrapes a knee, Papa comforts first, says honestly that the water stings, and Tapsi picks a star patch.",
+      text: "Tapsi the little fox runs along the path in the park, faster and faster – and trips. The knee is red and stings, there is a little bit of blood, and Tapsi gets a fright and cries. Papa kneels down: “You fell. That hurts.” He holds Tapsi close and just holds on until the crying gets quieter. At home Papa says first: “The water stings for a moment.” It does – and then it stops. Tapsi picks a patch from the tin, the one with yellow stars, sticks it on the knee and gives the bunny a sticker star too. A few days later there is a little crust under the patch, and Tapsi and Papa peel it off together, slowly, counting to three. Then Tapsi runs again – a little slower round the corners. Falls and scrapes are part of every childhood. It helps to comfort first and care for the wound second, to say honestly beforehand what will sting, and to let the child do a part itself, like choosing the patch. Read the story together and ask what Tapsi does now.",
+    },
+    "/alltagsgeschichten/aufwachen/": {
+      title: "Waking Up Takes Time – When a Toddler Wakes Up Grumpy",
+      description:
+        "A read-aloud picture story: Tapsi wakes up grumpy from a nap, Mama doesn't hurry but waits, Tapsi snuggles in, eats apple slices and slowly wants to play.",
+      text: "After the nap Tapsi the little fox wakes up – and everything is wrong: not this sock, not that cup, go away, Mama! Mama doesn't hurry and doesn't ask questions. She sits down quietly next to Tapsi and waits. Slowly Tapsi creeps onto her lap and snuggles in. Mama opens the curtains a little, and soft light comes in. In the living room there are apple slices and water, and Tapsi munches on Mama's lap. Then Tapsi looks up and smiles: “Mama, I'm awake now!” – and wants to play on the rug. Many little children need a long time to arrive after sleeping, and hunger and thirst often play their part. Calm, closeness and a little snack help more than questions or hurry. Read the story together on a good day – and on a grumpy afternoon you can say: “Like Tapsi. I'll wait with you.”",
+    },
+    "/alltagsgeschichten/stopp/": {
+      title: "Stop Means Stop – A Story About a Toddler's No",
+      description:
+        "A read-aloud picture story: when tickling gets too much, Tapsi shouts “Stop!” and Papa stops at once – and later Tapsi stops too when Bruno says it.",
+      text: "Tapsi the little fox and Papa romp on the sofa. Papa tickles, and Tapsi laughs and laughs – until it gets too much and Tapsi shouts: “Stop!” Papa stops at once and holds up his hands: “You said stop. I stop.” Tapsi gets a breath while Papa waits, his hands in his lap. Then Tapsi decides: “Again – but only my feet!” and Papa tickles only the feet, very gently. Later Bruno comes to play, and now Tapsi tickles Bruno. Bruno shouts: “Stop!” – and Tapsi stops at once, paws up. “Thanks,” says Bruno, and they build a tower together instead. Children learn that their no counts when grown-ups take it seriously, also in play and also when it comes in the middle of laughing. And they learn to hear the no of others. Read the story together, and in your next game of tickling you can agree: stop means stop.",
+    },
+    "/alltagsgeschichten/zuschauen/": {
+      title: "Just Watching First – A Story for Toddlers Who Hold Back",
+      description:
+        "A read-aloud picture story: Bruno stays at the edge of the loud playground, watches from Grandma's lap, digs next to Tapsi and soon bakes sand cakes together.",
+      text: "Bruno the little bear comes to the playground with Grandma Bear. It's full and loud, and Bruno holds Grandma's paw tight and stays at the edge. Grandma doesn't push: “Let's just watch for a while.” From her lap Bruno watches the big children slide and swing. Then he goes to the sandpit, where Tapsi the little fox is digging, and digs on his own, right next to Tapsi – each one plays alone. Then Tapsi pushes the digger over, Bruno fills its scoop with sand, and soon they bake sand cakes together. On the way home Bruno says: “Tomorrow I'll play with Tapsi again!” Little children often play side by side first and only later together, and watching is a good beginning, not a problem. It helps to give a child time, to stay close and not to call it shy in front of others. Read the story together and ask what Bruno does first.",
+    },
     "/kettenreaktion/": {
       title: "Chain Reaction Machines and Marble Runs for Kids",
       description: "One tap, and for a minute one thing sets off the next: marble runs and chain reactions to marvel at, with a pause at any time. No ads.",

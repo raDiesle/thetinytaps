@@ -2,6 +2,7 @@ import type { StoryChapter } from "@/components/ChapterBook";
 import type { EnglishFirst } from "@/lib/language";
 import { ALL_BY_MYSELF } from "./allByMyself";
 import { ANGER } from "./anger";
+import { BAD_DREAM } from "./badDream";
 import { BIG_DOG } from "./bigDog";
 import { BUCKLE_UP } from "./buckleUp";
 import { CLAWS } from "./claws";
@@ -11,6 +12,7 @@ import { FLYING } from "./flying";
 import { GETTING_DRESSED } from "./gettingDressed";
 import { HOME_TIME } from "./homeTime";
 import { HOSPITAL } from "./hospital";
+import { JUST_WATCHING } from "./justWatching";
 import { LITTLE_PRICK } from "./littlePrick";
 import { LOST_BUNNY } from "./lostBunny";
 import { MAKING_UP } from "./makingUp";
@@ -21,11 +23,14 @@ import { NEW_YEAR } from "./newYear";
 import { NO_HITTING } from "./noHitting";
 import { PAPA_AWAY } from "./papaAway";
 import { POOL } from "./pool";
+import { SCRAPED_KNEE } from "./scrapedKnee";
 import { SHADOW } from "./shadow";
+import { STOP_MEANS_STOP } from "./stopMeansStop";
 import { TAKING_TURNS } from "./takingTurns";
 import { TASTING } from "./tasting";
 import { THUNDER } from "./thunder";
 import { VISITOR } from "./visitor";
+import { WAKING_UP } from "./wakingUp";
 
 // „Everyday Stories“ (idea U-01, user request, 7 December 2026): short read-aloud stories about everyday troubles, a book
 // of its own on the shelf (since 8 December 2026), one card each, grouped by sort. Each story is a list of a few sections (`StoryChapter`, whose titles
@@ -51,7 +56,9 @@ export type Cast =
   | "hundefrau"
   | "grosser_hund"
   | "kleiner_hund"
-  | "baecker";
+  | "baecker"
+  | "ole"
+  | "ida";
 
 /**
  * Where a page's picture is; each place's first page is drawn from the family pictures, its later pages from that one –
@@ -122,15 +129,18 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   FEELING_ILL,
   LITTLE_PRICK,
   HOSPITAL,
+  SCRAPED_KNEE,
   MAMA_COMES_BACK,
   MOVING,
   PAPA_AWAY,
   SHADOW,
+  BAD_DREAM,
   THUNDER,
   NEW_YEAR,
   POOL,
   BIG_DOG,
   VISITOR,
+  JUST_WATCHING,
   ANGER,
   NO_HITTING,
   TAKING_TURNS,
@@ -142,7 +152,9 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   TASTING,
   CLAWS,
   COMFORTING,
+  STOP_MEANS_STOP,
   HOME_TIME,
+  WAKING_UP,
   LOST_BUNNY,
 ];
 

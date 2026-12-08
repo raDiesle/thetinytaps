@@ -196,6 +196,17 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       { label: "Bruno und Mama Bär in „Ich kann das allein – fast!“", work: "picture", pictures: 10, effort: "M", idea: "U-34" },
       { label: "Bruno und Papa Bär in „Noch einmal rutschen“", work: "picture", pictures: 10, effort: "M", idea: "U-30" },
       { label: "Tapsi, Mama und Papa Fuchs und der Bäcker in „Wo ist Hase?“", work: "picture", pictures: 10, effort: "M", idea: "U-40" },
+      { label: "Bruno und Papa Bär in „Ein böser Traum“", work: "picture", pictures: 10, effort: "M", idea: "U-32" },
+      { label: "Tapsi und Papa Fuchs in „Aua, mein Knie!“", work: "picture", pictures: 11, effort: "M", idea: "U-33" },
+      { label: "Tapsi und Mama Fuchs in „Aufwachen dauert“", work: "picture", pictures: 8, effort: "M", idea: "U-35" },
+      { label: "Tapsi, Papa Fuchs und Bruno in „Stopp heißt Stopp“", work: "picture", pictures: 9, effort: "M", idea: "U-37" },
+      {
+        label: "Bruno, Oma Bär, Tapsi, Papa Fuchs und zwei größere Bärenkinder in „Erst mal zuschauen“",
+        work: "picture",
+        pictures: 9,
+        effort: "M",
+        idea: "U-41",
+      },
     ],
   },
   {
