@@ -14,6 +14,7 @@ import {
   hasPage,
   listedGames,
   pagesBetween,
+  seeAlsoGames,
   shelfVolumes,
 } from "./games";
 import { areaKey, MASCOT_STATUS, IDEA_AREAS, LANGUAGE_STATUS, type LanguageState, languageStateOf, TOP_PICKS } from "./ideas";
@@ -192,6 +193,24 @@ describe("pages of a book", () => {
     // Out of a book, or between two books, one page turns.
     expect(pagesBetween(books[0].games.at(-1)!.href, categoryHref(books[1]))).toBe(1);
     expect(pagesBetween("/", categoryHref(books[0]))).toBe(1);
+  });
+
+  test("a „see also“ line points to a published game of another book, which keeps its own place", () => {
+    for (const c of CATEGORIES.filter((c) => c.seeAlso)) {
+      expect(hasPage(c), c.id).toBe(true);
+      const games = seeAlsoGames(c);
+      expect(
+        games.map((g) => g.href),
+        c.id,
+      ).toEqual(c.seeAlso!);
+      for (const g of games)
+        expect(
+          c.games.some((own) => own.href === g.href),
+          g.href,
+        ).toBe(false);
+    }
+    // „Gefühle“ leads to the read-aloud stories (user request, 8 December 2026).
+    expect(CATEGORIES.find((c) => c.id === "gefuehle")?.seeAlso).toContain("/alltagsgeschichten/");
   });
 });
 

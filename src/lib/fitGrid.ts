@@ -306,6 +306,9 @@ function bestPictureFit(count: number, width: number, height: number, phone: boo
 /** The smallest a menu's names are shrunk to fit their cards (`fitNames`); a longer one is cut with „…“. */
 const MIN_NAME_FIT = 0.6;
 
+/** The most `fitNames` shrinks the names in one step before it measures them again. */
+const NAME_STEP = 0.95;
+
 /**
  * Shrinks the names of a menu's picture cards alike (`--name-fit` on the list), so the longest stands whole in one line
  * on its picture's foot and all names of the menu keep one size (user feedback, 25 November 2026: names broke into two or
@@ -319,9 +322,11 @@ export function fitNames(list: HTMLElement, selector = ".picture-card > .game-ti
   const overflow = () => [...names].reduce((fit, name) => Math.min(fit, ratio(name)), 1);
   let fit = 1;
   list.style.setProperty("--name-fit", "1");
-  // The padding and rounding keep a name from shrinking quite in step with its font: measured again, a little smaller each time.
+  // The padding and rounding keep a name from shrinking quite in step with its font: measured again, a little smaller each
+  // time. A step is never more than `NAME_STEP`: a name wrapping onto a second line doubles its height, and the
+  // height's ratio (½) shrank every name of Gefühle's contents to the least size where nine tenths fitted (8 December 2026).
   for (let ratio = overflow(); ratio < 1 && fit > MIN_NAME_FIT; ratio = overflow()) {
-    fit = Math.max(MIN_NAME_FIT, Math.floor(fit * ratio * 100) / 100 - 0.01);
+    fit = Math.max(MIN_NAME_FIT, Math.floor(fit * Math.max(ratio, NAME_STEP) * 100) / 100 - 0.01);
     list.style.setProperty("--name-fit", String(fit));
   }
 }

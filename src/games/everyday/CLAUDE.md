@@ -122,3 +122,7 @@ stories here too, never books of their own on the shelf.
 - Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the childminder's goodbye
   (U-19, maybe a volume of Kita-Start: Tapsi starts the Kita from home there, and Bruno is already in it), and the
   stories only for parents who look for them, without a trophy (a pet dies, U-20; two homes, U-21).
+- The book „Gefühle“ points here with a last line in its table of contents (`Category.seeAlso`, user request, 8
+  December 2026: the stories are about feelings too): it turns the page straight to the cards, and their corner leads
+  back to „Gefühle“ (`BackVisit`), while the book stays on its own on the shelf. Its picture there is
+  `src/components/vorschau/alltagsgeschichten.webp`, made by `bun run previews gefuehle` with the book's other lines.

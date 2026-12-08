@@ -137,7 +137,7 @@ describe("trophies", () => {
     expect(museum).toContain("museum-big-play");
     expect(museum).toContain("backTo:");
     const shell = readFileSync("src/components/GameShell.tsx", "utf8");
-    expect(shell).toContain("else if (backTo) goBack(navigate, backTo);");
+    expect(shell).toContain("else if (playBackTo) goBack(navigate, playBackTo);");
   });
 
   test("Kettenreaktion's trophies hold a ball in their cup, and one ball in the goal wins one", () => {
