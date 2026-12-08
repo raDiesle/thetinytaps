@@ -40,6 +40,8 @@ const REAL_LEVELS: Record<string, () => string[]> = {
   "/kettenreaktion/": () => idsIn("games/marbles/catalog.ts", "export const LEVELS", "];"),
   "/kleine-abenteuer/": () => idsIn("games/elevator/catalog.ts", "export const CARDS", "];"),
   "/abenteuer/": () => idsIn("games/adventure/catalog.ts", "const STORIES", "];"),
+  // Song and poster (EncourageGame).
+  "/mutmach-saetze/": () => idsIn("games/encourage/EncourageGame.tsx", "const modes", "];"),
 };
 
 test("every game whose route takes a level has its levels listed for the build, and no other", () => {

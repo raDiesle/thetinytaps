@@ -201,3 +201,59 @@ export const STOP_SONG: EnglishFirst = {
   ar: "أوقفوا الأغنية",
   ru: "Остановить песню",
 };
+
+/** The start screen's card that sings the song at once (user request, 8 December 2026). */
+export const MODE_SONG: EnglishFirst = { en: "Song", de: "Lied", zh: "歌曲", hi: "गाना", es: "Canción", ar: "أغنية", ru: "Песня" };
+
+/** The song card's line for grown-ups. */
+export const MODE_SONG_NOTE: EnglishFirst = {
+  en: "The song plays, and the pictures turn with it",
+  de: "Das Lied spielt, die Bilder blättern mit",
+  zh: "歌声响起，图片跟着翻页",
+  hi: "गाना चलता है और तस्वीरें साथ-साथ बदलती हैं",
+  es: "Suena la canción y las imágenes pasan con ella",
+  ar: "تُشغَّل الأغنية وتتقلّب الصور معها",
+  ru: "Звучит песня, и картинки листаются вместе с ней",
+};
+
+/** The start screen's card that opens the print view. */
+export const MODE_POSTER: EnglishFirst = { en: "Poster", de: "Poster", zh: "海报", hi: "पोस्टर", es: "Póster", ar: "ملصق", ru: "Плакат" };
+
+/** The poster card's line for grown-ups. */
+export const MODE_POSTER_NOTE: EnglishFirst = {
+  en: "See it as it prints, with your child's name, and print it",
+  de: "So ansehen, wie es gedruckt wird, mit dem Namen Ihres Kindes, und drucken",
+  zh: "看到打印出来的样子，写上孩子的名字，然后打印",
+  hi: "जैसा छपेगा वैसा देखें, बच्चे के नाम के साथ, और छापें",
+  es: "Véalo tal como se imprime, con el nombre de su peque, e imprímalo",
+  ar: "شاهدوه كما سيُطبع، مع اسم طفلكم، ثم اطبعوه",
+  ru: "Посмотрите, как он будет напечатан, с именем ребёнка, и распечатайте",
+};
+
+/** The name's field over the print view. */
+export const NAME_ON_TOP: EnglishFirst = {
+  en: "Your child's name on top",
+  de: "Name des Kindes oben",
+  zh: "顶部写上孩子的名字",
+  hi: "ऊपर बच्चे का नाम",
+  es: "Nombre de su peque arriba",
+  ar: "اسم الطفل في الأعلى",
+  ru: "Имя ребёнка сверху",
+};
+
+/** The paper's choice over the print view. */
+export const PAPER: EnglishFirst = { en: "Paper", de: "Papier", zh: "纸张", hi: "काग़ज़", es: "Papel", ar: "الورق", ru: "Бумага" };
+
+/** The print button's name, read out and its tooltip. */
+export const PRINT: EnglishFirst = { en: "Print", de: "Drucken", zh: "打印", hi: "छापें", es: "Imprimir", ar: "اطبع", ru: "Печать" };
+
+/** How to print it, small beside the print button. The name stays on the device: said here, since it is typed here. */
+export const PRINT_NOTE: EnglishFirst = {
+  en: "One sheet, upright, in colour. If the printer asks: actual size (100 %), margins “None”. The name stays on this device.",
+  de: "Ein Blatt, hochkant, in Farbe. Fragt der Drucker: tatsächliche Größe (100 %), Ränder „Keine“. Der Name bleibt auf diesem Gerät.",
+  zh: "一张纸，竖向，彩色。如果打印机询问：选“实际大小（100%）”，边距选“无”。名字只保存在本设备上。",
+  hi: "एक पन्ना, खड़ा, रंगीन। प्रिंटर पूछे तो: असली आकार (100 %), मार्जिन “कोई नहीं”। नाम इसी डिवाइस पर रहता है।",
+  es: "Una hoja, en vertical, en color. Si la impresora pregunta: tamaño real (100 %), márgenes “Ninguno”. El nombre se queda en este dispositivo.",
+  ar: "ورقة واحدة، عمودية، بالألوان. إذا سألت الطابعة: الحجم الفعلي (100 %)، والهوامش «بلا». يبقى الاسم على هذا الجهاز.",
+  ru: "Один лист, вертикально, в цвете. Если принтер спросит: реальный размер (100 %), поля «Нет». Имя остаётся на этом устройстве.",
+};

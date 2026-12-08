@@ -1,6 +1,6 @@
 # Mutmach-Sätze („Encouraging Words“)
 
-Route `/mutmach-saetze/`, a line in the book „Gefühle“ (after „Was ist passiert?“), idea P-01 (area P,
+Route `/mutmach-saetze/:level?` (`lied`, `poster`), a line in the book „Gefühle“ (after „Was ist passiert?“), idea P-01 (area P,
 `src/content/ideas/p-encouraging-words.ts`), built 7 December 2026 from the study `mutmach-saetze`
 (`src/content/research/mutmach-saetze.ts`): its ten ⭐ sentences. Written English first, in all seven app languages.
 The user chose an own page in the book over a new kind of print in the Belohnungstafel's wizard.
@@ -14,13 +14,22 @@ changed sentence changes there too.
 
 ## How it plays
 
-It plays at once (`startMode="play"`, nothing to choose): the poster on the screen – a line on top („For Mila“ with a
-name set, else the poster's title `POSTER_TITLE`) and ten tiles, 5 × 2 sideways and 2 × 5 upright, each a picture in
-its sentence's soft wash with the sentence under it, set as every story's sentence (the book's serif, first letter big
-and red). A tap on a tile turns the page to it shown big (`turnPageWith`), and Tapsi's voice reads it once recorded; a
-tap on the big picture turns on to the next (wrapping round), the corner (`useInnerBack`) goes back to all ten. Keys:
-1–9 and 0 pick a sentence, ← and ↑ go back, every other key on. The sentence shown stands in the address
-(`?seite=cry`), and a link with it opens that sentence big. Nothing moves or sounds before a tap.
+**A start screen of two cards** (user request, 8 December 2026: „wenn man das Spiel aufmacht, soll es zwei Optionen
+geben: Lied-Modus oder Poster“), each a level with its own address: „Lied“ (`/mutmach-saetze/lied/`) and „Poster“
+(`/mutmach-saetze/poster/`). The cards are made like the Belohnungstafel wizard's (`OptionCard`, same request: „ähnliche
+Visualisierung wie beim Wizard für Tagesplaner“) – name on top, a drawing of what it opens, a short line for grown-ups
+under it (`modeCards.tsx`, laid into `GameMode.art`) – but one tap opens the mode, with no radio and no „Weiter“, since
+nothing is asked after it. Never back to a game that plays at once with printing behind ⚙️ (`encourage.test.ts`).
+
+**„Lied“ starts at once**: the song begins on the big picture of „I love you“ without another tap (`EncouragePlay`, its
+first effect calls `song.start()`, which waits for the page to lie still). When it ends, ♪ stops it or the corner goes
+back, it is the poster on the screen – a line on top („For Mila“ with a name set, else the poster's title
+`POSTER_TITLE`) and ten tiles, 5 × 2 sideways and 2 × 5 upright, each a picture in its sentence's soft wash with the
+sentence under it, set as every story's sentence (the book's serif, first letter big and red). A tap on a tile turns
+the page to it shown big (`turnPageWith`), and Tapsi's voice reads it once recorded; a tap on the big picture turns on
+to the next (wrapping round), the corner (`useInnerBack`) goes back to all ten, ✕ to the two cards. Keys: 1–9 and 0
+pick a sentence, ← and ↑ go back, every other key on. The sentence shown stands in the address (`?seite=cry`), and a
+link with it opens that sentence big, silent until a tap.
 
 ♪ beside the poster's line and under the big picture sings the Mutmach-Lied „Komm in den Arm“ (P-07, `song.ts`,
 `musik/musik-mutmach-<lang>.mp3`, words and Suno takes in `src/content/feelingSongDrafts.ts`): the page turns to
@@ -31,11 +40,14 @@ in the app language, else English, never German; Musik off or not, it is the pag
 off while it loads and plays). While it sings, taps on the picture only ripple and keys do nothing, Tapsi's voice
 stays quiet, ♪ (yellow while on) stops it, and the corner back to all ten or ✕ ends it.
 
-Behind ⚙️ (held, `PlayOptions intro`) grown-ups set the child's name (kept only in localStorage,
-`tinytaps.encourage.v1`, never sent), the paper (A4 or A3) and print. What is printed is `PosterSheet` in
-`EncouragePlay.tsx`: one sheet upright, title or name on top, the ten sentences in two columns with the picture beside
-each, `littlestepstogrow.com` at the foot, sized in container units of the sheet so A3 is A4 made bigger. The
-`@page` size comes from a `<style>` the play mounts, since only a stylesheet can set it.
+**„Poster“ is the print view at once** (`PosterView`; user request, 8 December 2026: „sieht man die Druckansicht direkt
+mit den Optionen oben drüber wie Format und direkt das Drucksymbol – kein Einstellungen-Popup“): one row on top with the
+child's name (kept only in localStorage, `tinytaps.encourage.v1`, never sent), the paper (A4 or A3, slips) and the
+drawn printer as the print button, the printing hint beside it (on a phone only its tooltip); under it the sheet exactly
+as printed, kept in mm and scaled whole into the room left. What is printed is the same `PosterSheet` (`poster.tsx`):
+one sheet upright, title or name on top, the ten sentences in two columns with the picture beside each,
+`littlestepstogrow.com` at the foot, sized in container units of the sheet so A3 is A4 made bigger. The `@page` size
+comes from a `<style>` the view mounts, since only a stylesheet can set it.
 
 ## Files
 
@@ -45,7 +57,9 @@ each, `littlestepstogrow.com` at the foot, sized in container units of the sheet
 - `song.ts`: the song's files by language, loudness, part starts and `useEncourageSong`.
 - `voice.ts`: `encourageVoice`, the recordings in `stimme/` by language (`bun run voice make --only mutmach`, only when
   the user asks; listed in `recordedLines.ts` and `voiceLines.ts`).
-- `EncourageGame.tsx` (shell and ⚙️), `EncouragePlay.tsx` (tiles, big view, print sheet), `encourage.css` (prefix `mut-`).
+- `EncourageGame.tsx` (the two cards), `modeCards.tsx` (their faces), `EncouragePlay.tsx` (the song,
+  tiles, big view), `PosterView.tsx` (options row, print view, `PrintRoot`), `poster.tsx` (`PosterSheet`, `Picture`,
+  `Words`, `useHeading`, the printer drawing), `encourage.css` (prefix `mut-`).
 
 ## Rules
 
