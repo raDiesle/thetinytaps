@@ -12,7 +12,7 @@ import { Sky } from "@/components/Sky";
 import { categoryHref, categoryOf, hubOf, isHidden, pagesBetween } from "@/content/games";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import { putBookBack } from "@/lib/bookTravel";
-import { PICTURE_CARDS, useFitGrid } from "@/lib/fitGrid";
+import { FILL_CARDS, PICTURE_CARDS, useFitGrid } from "@/lib/fitGrid";
 import { enterKidMode, exitKidMode } from "@/lib/fullscreen";
 import { useT } from "@/lib/language";
 import { codeSoon } from "@/lib/lazyPart";
@@ -109,6 +109,11 @@ interface GameShellProps {
   /** Ways to play, as big cards: tapping one picks it and starts the game. Without them there is one start button. */
   modes?: GameMode[];
   /**
+   * The cards (`GameMode.art`, a face with name, picture and a line for grown-ups) fill the menu's whole room, every
+   * cell taken, instead of standing in a card's own shape (`FILL_CARDS`: Mutmach-Sätze, „Du wählst“).
+   */
+  fill?: boolean;
+  /**
    * The code the level `id` (none: the one picked) needs, in a game that loads each level by its own `import()`
    * (`lazyPart`): fetched as the finger lands on its card and waited for a moment (`codeSoon`) before the page turns,
    * so the level is drawn before the motion, not in its middle. Still missing then, the page turns to the loading paper.
@@ -176,6 +181,7 @@ export function menuAfterPlay(game: Pick<GameShellProps, "startMode" | "leaveTo"
 export function GameShell({
   title,
   modes,
+  fill,
   prepare,
   previews,
   mode,
@@ -237,7 +243,7 @@ export function GameShell({
     groups?.map((g) => ({ size: g.modes.length, named: !!g.kind, aside: g.aside })),
     // Cards that are a picture come about as wide as a screen, the shape of the picture; cards with a preview picture
     // above their name get the biggest pictures.
-    modes?.some((m) => m.art) ? ART_ASPECT : modes?.some((m) => previews?.[`${m.id}.webp`]) ? PICTURE_CARDS : undefined,
+    fill ? FILL_CARDS : modes?.some((m) => m.art) ? ART_ASPECT : modes?.some((m) => previews?.[`${m.id}.webp`]) ? PICTURE_CARDS : undefined,
     modes?.some((m) => m.starts),
   );
   // The background song runs on from the menus into the game (BackgroundMusic), until the play time is over.

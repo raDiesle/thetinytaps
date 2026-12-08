@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { bestFit, flowGroups, joins, PICTURE_CARDS, pictureWidth } from "./fitGrid";
+import { bestFit, FILL_CARDS, flowGroups, joins, PICTURE_CARDS, pictureWidth } from "./fitGrid";
 
 const named = (...sizes: number[]) => sizes.map((size) => ({ size, named: true }));
 
@@ -95,6 +95,21 @@ describe("bestFit", () => {
   test("cards with titles keep their wider minimum", () => {
     // The same room for nineteen cards with words: seven columns would leave each too narrow for its title.
     expect(bestFit(19, 969, 424, false, [{ size: 16, named: false }, ...named(3)])).toBeNull();
+  });
+});
+
+// User feedback, 8 December 2026, from „Du wählst“ and Mutmach-Sätze: their cards stood in a card format of their own,
+// at most 220 px high, three of them two over one with an empty cell – they should fill the page from top to bottom.
+describe("cards filling the room", () => {
+  test("take every cell and the whole height", () => {
+    // „Du wählst“ at 1280 × 720: three side by side, each as tall as the room.
+    expect(bestFit(3, 1220, 600, false, undefined, FILL_CARDS)).toEqual({ columns: 3, row: 600 });
+    // On a phone on its side too.
+    expect(bestFit(3, 800, 330, true, undefined, FILL_CARDS)).toEqual({ columns: 3, row: 330 });
+    // Upright, one under the other: never two over one.
+    expect(bestFit(3, 360, 800, true, undefined, FILL_CARDS)?.columns).toBe(1);
+    // Mutmach-Sätze's two cards side by side.
+    expect(bestFit(2, 1220, 600, false, undefined, FILL_CARDS)).toEqual({ columns: 2, row: 600 });
   });
 });
 
