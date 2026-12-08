@@ -6,11 +6,13 @@ Route `/du-waehlst/` (`ChooseGame.tsx`, `names.ts`, `choose.css`), a line of the
 - Its start screen is three cards made like Mutmach-Sätze's and the Belohnungstafel wizard's (name on top, the game's
   picture, a short line for grown-ups under it; `GameMode.art`): „Wie verhalten?“ (`/gefuehle/`, the game still called
   „Alltagssituationen“ elsewhere), „Was ist passiert?“ (`/was-ist-passiert/`) and „Wie geht's dir?“ (`/wie-gehts-dir/`),
-  in that order. The three cards fill the whole room down to the page's foot, side by side on a wide screen and one under
-  the other on an upright one, every cell taken (`GameShell fill`, `FILL_CARDS`; user feedback, 8 December 2026: „sollte
-  von oben nach unten gehen ohne leere Stellen“, „nicht im Druckformat“ – at a fixed 1.6 : 1 and at most 220 px they stood
-  two over one with an empty cell); each picture is cut to the room between name and line (`object-fit: cover`), `focus`
-  choosing which part stays where it is cut. Nothing plays here: each card carries `GameMode.href` and turns the page to its game (`useTurnTo`),
+  in that order. The three cards share the whole room, side by side on a wide screen and one under the other on an
+  upright one, every cell taken (`GameShell fill`, `FILL_CARDS`; user feedback, 8 December 2026: at a fixed 1.6 : 1 and
+  at most 220 px they stood two over one with an empty cell). Each card is as big as the room allows **in its face's own
+  shape** (`FACE_ASPECT` in `src/lib/fitGrid.ts`, `--face-aspect` in `book.css`), the free room going round the cards,
+  and each picture is shown whole in its 3 : 2 – never a card stretched to the room's height with its picture cut to it
+  (`object-fit: cover`), which made the cards huge and the pictures a zoomed-in strip (user feedback, 8 December 2026,
+  „die Bilder sind zu stark gezoomt und die Karten zu groß“; `fitGrid.test.ts`). Nothing plays here: each card carries `GameMode.href` and turns the page to its game (`useTurnTo`),
   loading its code as the finger lands (`loadOnIntent`).
 - The three games stay games of their own in `CATEGORIES` (address, search texts, trophies, language rows) and carry
   `under: "/du-waehlst/"`: they get no line in the table of contents, and their way back (✕, Esc, their start screen's

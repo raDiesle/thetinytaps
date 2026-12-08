@@ -42,14 +42,18 @@ const PICTURE_EDGE = 4;
 /** `bestFit`'s shape for cards with a preview picture, their name lying across its foot. */
 export const PICTURE_CARDS = "picture";
 /**
- * `bestFit`'s shape for cards that fill the menu's room (`GameShell fill`: Mutmach-Sätze's and „Du wählst“'s faces – name
- * on top, picture, a line for grown-ups): no card format of their own (user feedback, 8 December 2026: „die Menüs
- * sollen nicht im Druckformat sein“ – at a fixed 1.6 and at most 220 px high three cards stood two over one, small, with
- * an empty cell), but a grid with every cell taken whose cells share the whole room down to the page's foot.
+ * `bestFit`'s shape for cards that share the menu's room (`GameShell fill`: „Du wählst“'s faces –
+ * name on top, picture, a line for grown-ups): a grid with every cell taken (user feedback, 8 December 2026: at a fixed
+ * 1.6 and at most 220 px high three cards stood two over one, small, with an empty cell), each card as big as the room
+ * allows in its face's own shape (`FACE_ASPECT`) – never stretched to the room's whole height, which made the cards
+ * huge and cut their 3 : 2 pictures to a narrow, zoomed-in strip (user feedback, 8 December 2026, „Du wählst“).
  */
 export const FILL_CARDS = "fill";
-/** How much wider than tall a filling card's face looks best: a 3 : 2 picture with its name above and a line below it. */
-const FACE_ASPECT = 1.1;
+/**
+ * How much wider than tall a filling card's face is: a whole 3 : 2 picture with its name above and a line below it.
+ * Matches `--face-aspect` on `.fill-list` in `book.css`.
+ */
+export const FACE_ASPECT = 1.1;
 /** Every shape `bestFit` takes: an aspect for cards that are a picture, or one of the named shapes. */
 export type CardShape = number | typeof PICTURE_CARDS | typeof FILL_CARDS;
 /**
@@ -237,8 +241,8 @@ export function bestFit(
 
 /**
  * The grid of `bestFit` for `FILL_CARDS`: of the grids that take every cell (three cards in a row or one under the
- * other, never two over one), the one whose cells best hold a face (`FACE_ASPECT`), each row taking its share of the
- * whole height – never capped by `MAX_ROW`.
+ * other, never two over one), the one whose cells hold the biggest face (`FACE_ASPECT`). A row is only as tall as its
+ * face needs – the menu's free room goes round the cards (`data-spread`), never into them – and never capped by `MAX_ROW`.
  */
 function bestFillFit(count: number, width: number, height: number, phone: boolean): Fit {
   const gap = gapFor(phone, FILL_CARDS);
@@ -252,7 +256,7 @@ function bestFillFit(count: number, width: number, height: number, phone: boolea
     const size = Math.min(cardWidth / FACE_ASPECT, row);
     if (size > bestSize) {
       bestSize = size;
-      best = { columns, row: Math.floor(Math.max(row, phone ? MIN_ROW_PHONE : MIN_ROW)) };
+      best = { columns, row: Math.floor(Math.max(size, phone ? MIN_ROW_PHONE : MIN_ROW)) };
     }
   }
   return best;

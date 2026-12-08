@@ -778,7 +778,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   Kettenreaktion's and the Timer's menus: the frame took room the picture should have – this replaced the name under the
   picture of 25 November, which itself had replaced names in paper boxes on the pictures and names beside small
   pictures) – never a frame of the card's paper round the picture again, never a name broken into lines; the Timer's
-  cards, which are the picture without a name (`GameMode.art`), fill their card alike. A start screen of a few cards each made as a face (name, picture, a line for grown-ups: Mutmach-Sätze, „Du wählst“) passes `GameShell fill`: the cards share the whole room down to the page's foot, every cell taken – never a card format of their own, small with empty room or an empty cell round them (user feedback, 8 December 2026: „nicht im Druckformat“, „von oben nach unten ohne leere Stellen“; `FILL_CARDS`). Such cards stand closer than other
+  cards, which are the picture without a name (`GameMode.art`), fill their card alike. A card that is a face of its own (name, picture,
+  a line: „Du wählst“, `GameShell fill`) keeps that face's shape and shows its picture whole – never a card stretched to
+  its cell with the picture cut to it, which made cards huge and pictures a zoomed-in strip (user feedback, 8 December 2026). A start screen of a few cards each made as a face (name, picture, a line for grown-ups: Mutmach-Sätze, „Du wählst“) passes `GameShell fill`: the cards share the whole room down to the page's foot, every cell taken – never a card format of their own, small with empty room or an empty cell round them (user feedback, 8 December 2026: „nicht im Druckformat“, „von oben nach unten ohne leere Stellen“; `FILL_CARDS`). Such cards stand closer than other
   cards (`PICTURE_GAP`), their start screen keeps a small top margin and a smaller title, takes the page's whole width
   on every screen, a computer's too, with the families behind the cards as on a tablet (user feedback, 29 November
   2026: on a computer Gefühle's cards kept to the middle beside the families, 297 px pictures where 357 fit), and the

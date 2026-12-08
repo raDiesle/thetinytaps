@@ -26,12 +26,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  container-type: size;
 }
 
-/* The picture fills the room between name and line, cut to it (`object-fit: cover`): the card has no shape of its own
-   (`GameShell fill`), so a picture in its own 3 : 2 left paper empty above and below it. */
+/* The picture whole, in its own 3 : 2, as big as the room between name and line allows – never cut to that room
+   (`object-fit: cover` on a stretched card showed a zoomed-in strip of it, user feedback, 8 December 2026). */
 .choose-face-pic > img,
 .choose-face-pic > .choose-missing {
+  width: min(100cqw, 150cqh);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 0.6em;
+  box-shadow: 0 1px 4px rgb(61 48 69 / 25%);
+}
+
+.choose-missing {
   width: 100%;
   height: 100%;
   object-fit: cover;
