@@ -1130,9 +1130,11 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   no room from the books (user request, 8 December 2026: the right column of narrow compartments – hourglass, stickers
   under „Wer spielt?“, globe, loudspeaker, `SIDE_COLUMN` – took a fifth of the width the books needed): every compartment
   holds books from post to post, and the options lie in a wooden drawer hanging from the shelf's underside at its right,
-  between its legs (`RoomDrawer` in `RoomOptions.tsx`, `.shelf-under.right`). Its front holds a brass card holder saying
-  „Für Erwachsene“ with a pull below it, whose tap opens the grown-ups' menu – play time, „Spiel verlassen“, „Wer
-  spielt?“ with the two stickers, installing the app and „Ohne Internet spielen“ –, and two brass plates beside it for
+  between its legs (`RoomDrawer` in `RoomOptions.tsx`, `.shelf-under.right`). Its front holds three brass plates alike: in
+  its middle „Für Erwachsene“, whose tap opens the grown-ups' menu – play time, „Spiel verlassen“, „Wer
+  spielt?“ with the two stickers, installing the app and „Ohne Internet spielen“ – (a plate like the others, never a
+  card holder with a golden pull bar under it, which looked as if something lay hidden beneath, user feedback, 8
+  December 2026), and two beside it for
   what is changed most and must stay one tap: the language (🌐 and its name) on the left and the music's note on the
   right (one tap, struck through while off). Never buttons loose around the room, and never back into compartments
   of their own. What hangs under the shelf grows with its legs but at most 48 px (`--under`), so on an upright screen
