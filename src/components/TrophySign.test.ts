@@ -40,3 +40,13 @@ test("the trophy sign stands in the picture books' bottom right corner", () => {
   expect(shelf).toContain("return { left: cell.x + cell.w, top: cell.y + cell.h };");
   expect(css).not.toContain("data-from");
 });
+
+// Small beside the books (user request, 8 December 2026: at 0.56 of their height, up to 124 px, it was too big), and the
+// room the plan keeps for it (`trophyKeep`) the same as the CSS's width, or it lies over the last book or leaves a gap.
+test("the trophy sign stays small and the plan keeps exactly its width", () => {
+  const shelf = readFileSync(new URL("./Bookshelf.tsx", import.meta.url), "utf8");
+  const [, min, factor, max] = css.match(/--trophy-sign: clamp\((\d+)px, calc\(var\(--bh\) \* ([\d.]+)\), (\d+)px\);/) ?? [];
+  expect(Number(factor)).toBeLessThanOrEqual(0.4);
+  expect(Number(max)).toBeLessThanOrEqual(90);
+  expect(shelf).toContain(`const trophyKeep = (bh: number) => Math.min(${max}, Math.max(${min}, bh * ${factor}));`);
+});

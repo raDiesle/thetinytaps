@@ -1124,12 +1124,13 @@
  * The way into the trophy room (TrophySign): a little wooden board in 3D with a big golden cup painted on it, nailed
  * into the bottom right corner of the picture books' compartment (`left`/`top` are that corner) and reaching left over
  * the books spine out there (user request, November 2026: a paper sign hanging above the board looked flat and loose).
- * Sized by the books, big enough to be recognised at a glance (user request, November 2026). Two glints on the cup
+ * Sized by the books, big enough to be recognised at a glance (user request, November 2026), yet small beside them (user
+ * request, 8 December 2026: at 0.56 of their height it was too big; `trophyKeep` in Bookshelf.tsx follows it). Two glints on the cup
  * flash now and then, gently, as a trophy does in a game: the one thing on the shelf that moves by itself (user
  * request, November 2026), two tiny layers of their own moved by transform and opacity only.
  */
 .shelf-trophy-sign {
-  --trophy-sign: clamp(70px, calc(var(--bh) * 0.56), 124px);
+  --trophy-sign: clamp(52px, calc(var(--bh) * 0.4), 90px);
   --nail: max(5px, calc(var(--trophy-sign) * 0.1));
   --edge: max(3px, calc(var(--trophy-sign) * 0.05));
   position: absolute;

@@ -131,12 +131,14 @@ const spansFor = (upright: boolean) => PLACES.map((place) => (place[0].colour ? 
 /**
  * The trophy sign's width for a board's books `bh` high, as `--trophy-sign` in bookshelf.css sets it: the room kept free
  * at the right end of the lowest board of picture books, where it is nailed into the corner (user request, 8 December
- * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book).
+ * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book). At
+ * 0.4 of the books' height it is a small sign beside them, never a book's size (user request, 8 December 2026: at 0.56,
+ * up to 124 px, it was too big); `TrophySign.test.ts` keeps it and the CSS alike.
  */
-const trophyKeep = (bh: number) => Math.min(124, Math.max(70, bh * 0.56));
+const trophyKeep = (bh: number) => Math.min(90, Math.max(52, bh * 0.4));
 
-/** That room in picture books' widths, kept beside the last picture book in the plan (`ShelfOptions.keep`). */
-const TROPHY_SPAN = 0.7;
+/** That room in picture books' widths (the sign's 0.4 over `BOOK_ASPECT`), kept beside the last picture book in the plan (`ShelfOptions.keep`). */
+const TROPHY_SPAN = 0.5;
 
 /** The room the plan keeps for the trophy sign: beside the last picture book, `TROPHY_SPAN` wide. */
 const trophyRoom = () => ({ place: PLACES.findLastIndex((place) => !place[0].colour && !place[0].toy), span: TROPHY_SPAN });
