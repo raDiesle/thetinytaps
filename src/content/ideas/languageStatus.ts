@@ -411,6 +411,36 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         note: "U-10, gettingDressed.ts, /alltagsgeschichten/anziehen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
       },
+      {
+        label: "🥦 Der Probier-Teller",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-13, tasting.ts, /alltagsgeschichten/probieren/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "⛈️ Bumm macht der Himmel",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-14, thunder.ts, /alltagsgeschichten/gewitter/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); diezehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "✈️ Wir fliegen!",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-15, flying.ts, /alltagsgeschichten/fliegen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); diezehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🏊 Platsch! Im Schwimmbad",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-16, pool.ts, /alltagsgeschichten/schwimmbad/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); diezehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "✂️ Kleine Krallen",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-17, claws.ts, /alltagsgeschichten/krallen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
     ],
   },
   {

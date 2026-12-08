@@ -2,7 +2,9 @@ import type { StoryChapter } from "@/components/ChapterBook";
 import type { EnglishFirst } from "@/lib/language";
 import { ANGER } from "./anger";
 import { BUCKLE_UP } from "./buckleUp";
+import { CLAWS } from "./claws";
 import { FEELING_ILL } from "./feelingIll";
+import { FLYING } from "./flying";
 import { GETTING_DRESSED } from "./gettingDressed";
 import { HOSPITAL } from "./hospital";
 import { LITTLE_PRICK } from "./littlePrick";
@@ -10,8 +12,11 @@ import { MAMA_COMES_BACK } from "./mamaComesBack";
 import { MOVING } from "./moving";
 import { STORY_TITLES } from "./names";
 import { NO_HITTING } from "./noHitting";
+import { POOL } from "./pool";
 import { SHADOW } from "./shadow";
 import { TAKING_TURNS } from "./takingTurns";
+import { TASTING } from "./tasting";
+import { THUNDER } from "./thunder";
 
 // „Everyday Stories“ (idea U-01, user request, 7 December 2026): short read-aloud stories about everyday troubles, a book
 // of its own on the shelf (since 8 December 2026), one card each, grouped by sort. Each story is a list of a few sections (`StoryChapter`, whose titles
@@ -43,7 +48,14 @@ export type Place =
   | "krankenzimmer"
   | "narkose"
   | "oma_zimmer"
-  | "schnee";
+  | "schnee"
+  | "kueche"
+  | "flughafen"
+  | "flugzeug"
+  | "ferienzimmer"
+  | "strand"
+  | "schwimmbad"
+  | "garten";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -88,11 +100,16 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   MAMA_COMES_BACK,
   MOVING,
   SHADOW,
+  THUNDER,
+  POOL,
   ANGER,
   NO_HITTING,
   TAKING_TURNS,
   BUCKLE_UP,
+  FLYING,
   GETTING_DRESSED,
+  TASTING,
+  CLAWS,
 ];
 
 /** A story's title, in every app language (`names.ts`). */

@@ -160,6 +160,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind probiert kein neues essen“, „kleinkind will nicht essen“ – sehr häufig; in Stufen erkunden nimmt die Angst vor Neuem.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „The Tasting Plate“ (tasting.ts, /alltagsgeschichten/probieren/) mit Bruno und Papa Bär statt eines Fuchskinds, weil Tapsis Zuhause keine Küche aus den Kapitelbüchern hat: Brokkoli liegt neu auf dem Teller, „Bäh!“ – „Du musst nicht.“; Bruno schaut, riecht, tippt an, leckt kurz und legt ihn aufs kleine gelbe Probier-Tellerchen; Papa isst seinen eigenen, ohne zu überreden; ein paar Tage später beißt Bruno ein kleines Stück ab und sagt dann „Genug“ – und das ist in Ordnung. Elf Seiten in vier Abschnitten in der Küche der Bären, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-14",
@@ -169,6 +172,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„gewitter kleinkind erklären“, „kleinkind angst vor feuerwerk“, „toddler scared of loud noises“ – saisonal gesucht (Sommer, Silvester).",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Boom Goes the Sky“ (thunder.ts, /alltagsgeschichten/gewitter/) mit Tapsi und Mama Fuchs statt eines Bärenkinds, im Wohnzimmer aus „Abstillen“: Blitz und Bumm, Mama sagt „Es ist sehr laut. Aber hier drinnen sind wir sicher.“ und erklärt ehrlich, was Donner ist; Tapsi hält sich die Ohren zu, sie zählen zwischen Blitz und Donner (beim nächsten Mal bis sieben: das Gewitter zieht weg), bauen eine Höhle aus der Decke vom Sessel zum Sofa, und am Ende steht ein Regenbogen über dem Garten. Zehn Seiten in fünf Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25. Die Fassung für Silvester ist U-29.",
     },
     {
       id: "U-15",
@@ -178,6 +184,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind auf flug vorbereiten“, „kleinkind urlaub überfordert“ – vor den Ferien gesucht.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „We're Flying!“ (flying.ts, /alltagsgeschichten/fliegen/): Tapsi packt den eigenen Rucksack (Hase, Buch, Snack) im Zimmer aus der „Schnullerfee“; am großen Flughafen hält Tapsi Papas Pfote, Rucksack und Hase fahren durch den kleinen Tunnel der Kontrolle und kommen wieder heraus; im Flugzeug Gurt klick, beim Start knacken die Ohren, Trinken und Gähnen helfen, draußen Wolken wie Kissen; im Ferienbett der Hase und dasselbe Gute-Nacht-Lied, am Morgen das Meer. Flughafen, Flugzeug, Ferienzimmer und Strand ohne andere Leute im Bild. Zehn Seiten in vier Abschnitten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-16",
@@ -187,6 +196,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind angst vor wasser“, „kind angst vorm schwimmen nehmen“. Passt neben „Haare waschen“, wo Wasser im Gesicht schon Thema ist.",
       effort: "M",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Splash! At the Pool“ (pool.ts, /alltagsgeschichten/schwimmbad/) mit Bruno und Papa Bär, beide in Badehosen (brunoWears, WHO.papa): Bruno klammert sich an Papa, planscht vom Rand mit den Füßen, gießt sich Wasser über die eigene Pfote, Papa fragt „Willst du rein? Du entscheidest.“, trägt ihn langsam hinein; Blubbern, ein Spritzer ins Gesicht, den Bruno selbst wegwischt, „Nochmal!“, die warme Dusche und im Handtuch „Nächstes Mal plansche ich wieder!“. Niemand wird untergetaucht. Zehn Seiten in vier Abschnitten im Hallenbad, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-17",
@@ -196,6 +208,9 @@ export const everydayStoriesIdeas: IdeaArea = {
       why: "„kleinkind lässt sich nicht nägel schneiden“, „kleinkind sonnencreme“ – klein, aber an jedem Wochenende ein Kampf.",
       effort: "S",
       high: true,
+      done: true,
+      partial:
+        "Geschrieben am 8. Dezember 2026 als „Little Claws“ (claws.ts, /alltagsgeschichten/krallen/) mit Tapsi und Mama Fuchs statt Oma, die es in diesen Geschichten noch nicht gibt: nach dem Baden sind die Krallen weich und lang, Tapsi versteckt die Pfoten („Keine Schere!“), Mama: „Wir machen ganz langsam“; zuerst ist der Hase dran (Mama tut nur so), dann zählt Tapsi jede Kralle mit und feilt sie selbst glatt – eine Pfote heute, die andere morgen; am Morgen tupft Tapsi sich Sonnencreme-Punkte auf Nase und Wangen, Mama verreibt sie, Sonnenhut auf und raus in den Garten. Zehn Seiten in vier Abschnitten in Tapsis Zimmer, Wohnzimmer und Garten, in allen sieben Sprachen, mit eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt, Elternseite mit U-25.",
     },
     {
       id: "U-18",
@@ -299,6 +314,15 @@ export const everydayStoriesIdeas: IdeaArea = {
       text: "Das Lied, das Bruno und Papa in „Klick! Anschnallen“ unterwegs singen, als kurzes Lied in allen Sprachen, nur aus einem bezahlten Suno-Plan (Y-35, P-07); es spielt auf der Seite „fahren“.",
       why: "Gehörte zu U-02 und wurde ohne gebaut (7. Dezember 2026), weil Musik nur mit kommerzieller Lizenz entstehen darf.",
       effort: "S",
+    },
+    {
+      id: "U-29",
+      emoji: "🎆",
+      title: "Bumm macht der Himmel – an Silvester",
+      text: "Die zweite Fassung von „Bumm macht der Himmel“ (U-14), wie U-14 sie vorsah: an Silvester knallt das Feuerwerk, das Kind erschrickt; die Großen nehmen es ernst, sie suchen zusammen einen ruhigen Platz, das Kind trägt einen Gehörschutz (oder hält sich die Ohren zu), sie schauen die bunten Lichter durchs Fenster an oder schlafen schon. Elternseite: vorher erzählen, was kommt, einen ruhigen Raum planen, Gehörschutz für Kinder, niemand muss um Mitternacht wach sein. Eine eigene Geschichte mit eigener Suchseite, saisonal vor dem Jahreswechsel gesucht.",
+      why: "„kleinkind angst vor feuerwerk“, „silvester mit kleinkind“ – U-14 wurde am 8. Dezember 2026 als Gewitter-Geschichte gebaut; die Silvester-Fassung blieb offen.",
+      effort: "M",
+      high: true,
     },
   ],
 };

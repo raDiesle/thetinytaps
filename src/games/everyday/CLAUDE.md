@@ -19,7 +19,9 @@ stories here too, never books of their own on the shelf.
   Little Prick“, U-04; `mamaComesBack.ts`: „Mama Comes Back“, U-05; `shadow.ts`: „Who Lives in the Shadow?“, U-06;
   `anger.ts`: „When Anger Comes“, U-07; `buckleUp.ts`: „Click! Buckle Up“, U-02; and from 8 December 2026 `moving.ts`:
   „We're Moving“, U-08; `hospital.ts`: „Bruno Goes to Hospital“, U-09; `gettingDressed.ts`: „I Get Dressed!“, U-10;
-  `noHitting.ts`: „Stop, Not Hit“, U-11; `takingTurns.ts`: „First You, Then Me“, U-12).
+  `noHitting.ts`: „Stop, Not Hit“, U-11; `takingTurns.ts`: „First You, Then Me“, U-12; `tasting.ts`: „The Tasting
+  Plate“, U-13; `thunder.ts`: „Boom Goes the Sky“, U-14; `flying.ts`: „We're Flying!“, U-15; `pool.ts`: „Splash! At
+  the Pool“, U-16; `claws.ts`: „Little Claws“, U-17).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>.ts` (`everydayStories`), never imported by game code.
@@ -47,6 +49,9 @@ stories here too, never books of their own on the shelf.
 - Tapsi and the fox family (Mama with a flower in yellow, Papa with glasses in green) are the ones of the chapter books;
   their home is drawn from those books' pictures – the living room from „Abstillen“'s, Tapsi's room from the
   Schnullerfee's (`PLACES.was` says where the foxes stood there, so Gemini leaves those places empty) – never a new home.
+  A story that needs a room the foxes' home has never shown (a kitchen) goes to the bears, whose home is drawn from
+  the family picture („The Tasting Plate“, 8 December 2026); only the garden behind it (`garten`, seen through the
+  living room's window) was added for the foxes.
   A page drawn from an earlier page names who of that page is gone (`NAMED`). Tapsi's plush toy is the light-grey bunny
   of Kita-Start, Tapsi wears pyjamas where the picture text says so. Tapsi follows the chapter books' grammar: named in
   German instead of „er“ or „sie“, masculine in Russian, Hindi and Arabic, no gendered adjective in Spanish.
@@ -84,5 +89,9 @@ stories here too, never books of their own on the shelf.
 - A new person, place or thing goes into `pictures.ts` (`WHO`/`NAMED`, `PLACES`, `thingsOf`) with a match word only its
   own pages use: „picture book“ of „We're Moving“ would have given Tapsi's bedtime pages in two older stories Bruno's
   green book, so it is matched as „green picture book“. Bruno's clothes follow the page where it says so
-  (`brunoWears`: „Bruno in pyjamas“, „Bruno in only a nappy“, „Bruno in the green jumper“ …).
-- Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the stories U-13 onward.
+  (`brunoWears`: „Bruno in pyjamas“, „Bruno in only a nappy“, „Bruno in the green jumper“ …), and at the pool Bruno's
+  and Papa Bear's follow the place (`schwimmbad`: swimming trunks). A new thing never takes a word an older thing
+  matches: Tapsi's drink in the plane is a „drinking beaker“, since „water bottle“ is Papa Fox's green metal bottle of
+  „Stop, Not Hit“.
+- Open (ideas): the parents' page after a story (U-25), the little buckle-up song (U-28), the stories U-18 onward and
+  the New Year's version of the thunder story (U-29).
