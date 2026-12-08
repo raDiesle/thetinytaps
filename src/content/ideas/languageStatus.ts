@@ -146,6 +146,69 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     ],
   },
   {
+    href: "/zaehne/",
+    parts: [
+      {
+        label: "🪥 Hinweise und Bilder",
+        recorded: true,
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Was vor dem Putzen und am Ende gesagt wird, von ElevenLabs gesprochen (Tapsis Stimme, 30. Oktober 2026); die Putzschritte auch, für den Fall, dass das Lied nicht lädt.",
+      },
+      {
+        label: "🍎 Essen am Anfang",
+        recorded: true,
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Die Geschichte isst zu jeder Tageszeit dasselbe, einen Apfel und einen Lolli (27. November 2026, die Banane ging, damit die Geschichte kürzer ist): der Name auf der Leiste „🍎 Essen“ und der neue Satz „Mmh, lecker! Ein bisschen Zucker bleibt an den Zähnen.“ (PRELUDE_TEXTS.sweets in lines.ts), gleich in allen sieben Sprachen. Von ElevenLabs gesprochen am 29. November 2026 mit den Klonen von Tapsis Stimme (zweites Konto; das erste hatte keine Credits mehr, Wunsch der Nutzerin): Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „(Klon ru)“, die anderen mit dem englischen Klon – die ganze Geschichte in einer Stimme, die Sätze danach am Waschbecken noch mit Tapsis eigener.",
+      },
+      {
+        label: "🦁 Brüllen mit dem Löwen und Zuckermonster-Satz",
+        recorded: true,
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Neue Sätze vor dem Putzen (27. November 2026), gleich in allen sieben Sprachen, Englisch zuerst: „Before we brush, let's roar like a lion – three times!“ zu Beginn der einen Löwen-Phase, dann vor jedem der drei Brüller ein Ruf, wann gebrüllt wird („Open wide – and roar!“, „Once more – even louder!“, „And one last time – really loud!“; LION_CALLS in lines.ts), und „Aus dem Zucker wachsen kleine Zuckermonster.“ (PRELUDE_TEXTS). Von ElevenLabs gesprochen am 29. November 2026 mit den Klonen von Tapsis Stimme (zweites Konto, wie die Geschichte darüber): die ganze Löwen-Szene in einer Stimme. Die Szene wuchs dafür von 37 auf 50 Takte, damit jeder Ruf vor seinem Brüller zu Ende ist.",
+      },
+      {
+        label: "🎵 Zahnputzlied (gesungen)",
+        recorded: true,
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done", it: "done" },
+        note: "Text und Lied von Suno, eine neue Sprache: /zahnputzlied.",
+      },
+    ],
+  },
+  {
+    href: "/haende-waschen/",
+    note: "Hände waschen (H-136, 22. November 2026), Englisch zuerst und gleich in allen sieben Sprachen: Name, Satz fürs Regal (names.ts), die Namen der Schritte in der Leiste (steps.ts, seit 25. November 2026 dreizehn Schritte vom Ruf zum Essen bis zum Lauf zum Tisch) und die Beschreibung des Bilds. Auf dem Bild steht nichts, und gesprochen wird nichts. Das gesungene Lied fehlt noch in allen Sprachen (H-142, mit Suno wie das Zahnputzlied); bis dahin spielt eine Platzhalter-Melodie.",
+    languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+  },
+  {
+    href: "/toepfchen/",
+    parts: [
+      {
+        label: "🚽 Bilder und Texte",
+        recorded: true,
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Übersetzt im Oktober 2026; Tapsi heißt „Тапси“, „塔普西“, „टैप्सी“, „تابسي“. Deutsch von ElevenLabs gesprochen (Tapsis Stimme, 3. November 2026). Die anderen Sprachen außer Russisch von ElevenLabs gesprochen am 7./8. November 2026; Russisch fehlt noch (die Credits des Monats waren aufgebraucht) und bleibt bis dahin stumm. Russisch am 12. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren russischen Aufnahmen („Tapsi Coach (Klon ru)“, zweites Konto).",
+      },
+      {
+        label: "🎵 Warte-Lied (gesungen)",
+        recorded: true,
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "„Warten auf dem Töpfchen“ von Suno (Oktober 2026), endlos wiederholt; der Text für Suno und für Übersetzungen steht in src/games/potty/musik/suno-lied.md. In allen sieben Sprachen aufgenommen (Oktober 2026). Eine neue Sprache: musik-toepfchen-warten-<Sprache>.mp3 und ihre Schleife in waitMusic.ts (/musik-erzeugen).",
+      },
+      {
+        label: "📺 Kapitelnamen der Videos",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        files: ["src/games/potty/videoChapters.ts"],
+        note: "Die Namen der Kapitelmarken für die Beschreibung der Töpfchen-Videos auf YouTube (Y-26, 21. November 2026), englisch zuerst, am 22. November 2026 in alle anderen Sprachen übersetzt. Im Video „Nur Sitzen“ heißen die Kapitel nach den Gedanken, deren Zeilen es schon in jeder Sprache gibt.",
+      },
+      {
+        label: "👪 Video für Eltern (Zeilen neben dem Tablet)",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        files: ["src/games/potty/parentsScript.ts", "src/games/potty/ParentsVideo.tsx"],
+        note: "Die zehn kurzen Zeilen für Eltern im Elternvideo (/management/video-toepfchen-eltern/, Y-29, 21. November 2026), englisch zuerst, am 22. November 2026 in alle anderen Sprachen übersetzt (Erwachsene förmlich angesprochen). Name und Adresse am Ende brauchen keine.",
+      },
+    ],
+  },
+  {
     href: "/abstillen/",
     note: "Das Buch „Abstillen“ mit drei Geschichten in Kapiteln, die Tapsis Stimme vorliest (ChapterBook, 13. November 2026); unten rechts über ▶ schaltet ein Lautsprecher sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter) kommen aus ChapterBook, die der Wahl am Anfang („Ganze Geschichte“, „Kurzfassung“, „Lesen“, „N Bilder · ca. M Min.“) stehen in allen sieben Sprachen in MilkChainGame.tsx (22. November 2026).",
     parts: [
@@ -347,69 +410,6 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
         note: "U-10, gettingDressed.ts, /alltagsgeschichten/anziehen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
-      },
-    ],
-  },
-  {
-    href: "/zaehne/",
-    parts: [
-      {
-        label: "🪥 Hinweise und Bilder",
-        recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Was vor dem Putzen und am Ende gesagt wird, von ElevenLabs gesprochen (Tapsis Stimme, 30. Oktober 2026); die Putzschritte auch, für den Fall, dass das Lied nicht lädt.",
-      },
-      {
-        label: "🍎 Essen am Anfang",
-        recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Die Geschichte isst zu jeder Tageszeit dasselbe, einen Apfel und einen Lolli (27. November 2026, die Banane ging, damit die Geschichte kürzer ist): der Name auf der Leiste „🍎 Essen“ und der neue Satz „Mmh, lecker! Ein bisschen Zucker bleibt an den Zähnen.“ (PRELUDE_TEXTS.sweets in lines.ts), gleich in allen sieben Sprachen. Von ElevenLabs gesprochen am 29. November 2026 mit den Klonen von Tapsis Stimme (zweites Konto; das erste hatte keine Credits mehr, Wunsch der Nutzerin): Deutsch mit „Tapsi Coach (Klon de)“, Russisch mit „(Klon ru)“, die anderen mit dem englischen Klon – die ganze Geschichte in einer Stimme, die Sätze danach am Waschbecken noch mit Tapsis eigener.",
-      },
-      {
-        label: "🦁 Brüllen mit dem Löwen und Zuckermonster-Satz",
-        recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Neue Sätze vor dem Putzen (27. November 2026), gleich in allen sieben Sprachen, Englisch zuerst: „Before we brush, let's roar like a lion – three times!“ zu Beginn der einen Löwen-Phase, dann vor jedem der drei Brüller ein Ruf, wann gebrüllt wird („Open wide – and roar!“, „Once more – even louder!“, „And one last time – really loud!“; LION_CALLS in lines.ts), und „Aus dem Zucker wachsen kleine Zuckermonster.“ (PRELUDE_TEXTS). Von ElevenLabs gesprochen am 29. November 2026 mit den Klonen von Tapsis Stimme (zweites Konto, wie die Geschichte darüber): die ganze Löwen-Szene in einer Stimme. Die Szene wuchs dafür von 37 auf 50 Takte, damit jeder Ruf vor seinem Brüller zu Ende ist.",
-      },
-      {
-        label: "🎵 Zahnputzlied (gesungen)",
-        recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done", it: "done" },
-        note: "Text und Lied von Suno, eine neue Sprache: /zahnputzlied.",
-      },
-    ],
-  },
-  {
-    href: "/haende-waschen/",
-    note: "Hände waschen (H-136, 22. November 2026), Englisch zuerst und gleich in allen sieben Sprachen: Name, Satz fürs Regal (names.ts), die Namen der Schritte in der Leiste (steps.ts, seit 25. November 2026 dreizehn Schritte vom Ruf zum Essen bis zum Lauf zum Tisch) und die Beschreibung des Bilds. Auf dem Bild steht nichts, und gesprochen wird nichts. Das gesungene Lied fehlt noch in allen Sprachen (H-142, mit Suno wie das Zahnputzlied); bis dahin spielt eine Platzhalter-Melodie.",
-    languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-  },
-  {
-    href: "/toepfchen/",
-    parts: [
-      {
-        label: "🚽 Bilder und Texte",
-        recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "Übersetzt im Oktober 2026; Tapsi heißt „Тапси“, „塔普西“, „टैप्सी“, „تابسي“. Deutsch von ElevenLabs gesprochen (Tapsis Stimme, 3. November 2026). Die anderen Sprachen außer Russisch von ElevenLabs gesprochen am 7./8. November 2026; Russisch fehlt noch (die Credits des Monats waren aufgebraucht) und bleibt bis dahin stumm. Russisch am 12. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren russischen Aufnahmen („Tapsi Coach (Klon ru)“, zweites Konto).",
-      },
-      {
-        label: "🎵 Warte-Lied (gesungen)",
-        recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "„Warten auf dem Töpfchen“ von Suno (Oktober 2026), endlos wiederholt; der Text für Suno und für Übersetzungen steht in src/games/potty/musik/suno-lied.md. In allen sieben Sprachen aufgenommen (Oktober 2026). Eine neue Sprache: musik-toepfchen-warten-<Sprache>.mp3 und ihre Schleife in waitMusic.ts (/musik-erzeugen).",
-      },
-      {
-        label: "📺 Kapitelnamen der Videos",
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        files: ["src/games/potty/videoChapters.ts"],
-        note: "Die Namen der Kapitelmarken für die Beschreibung der Töpfchen-Videos auf YouTube (Y-26, 21. November 2026), englisch zuerst, am 22. November 2026 in alle anderen Sprachen übersetzt. Im Video „Nur Sitzen“ heißen die Kapitel nach den Gedanken, deren Zeilen es schon in jeder Sprache gibt.",
-      },
-      {
-        label: "👪 Video für Eltern (Zeilen neben dem Tablet)",
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        files: ["src/games/potty/parentsScript.ts", "src/games/potty/ParentsVideo.tsx"],
-        note: "Die zehn kurzen Zeilen für Eltern im Elternvideo (/management/video-toepfchen-eltern/, Y-29, 21. November 2026), englisch zuerst, am 22. November 2026 in alle anderen Sprachen übersetzt (Erwachsene förmlich angesprochen). Name und Adresse am Ende brauchen keine.",
       },
     ],
   },

@@ -131,7 +131,8 @@ export const CATEGORIES: Category[] = [
     },
     // Each a book of its own on the shelf, its name on its spine (user decision, October 2026). First on the shelf, top
     // left: the everyday helpers are what parents need most, and the Timer is the very first book (user decision,
-    // November 2026), „Abstillen“ right beside it, left of Zähne putzen (user request, November 2026); the
+    // November 2026), Zähne putzen and Aufs Töpfchen right beside it (user request, 8 December 2026: the routines a
+    // child does every day first), then the books told as stories, from „Abstillen“ on; the
     // Belohnungstafel, the shelf's eye-catcher, comes last here but stands as a ring calendar first on the board, under
     // the app's name (`inShelfOrder` in Bookshelf.tsx; user request, 29 November 2026).
     apart: true,
@@ -149,6 +150,47 @@ export const CATEGORIES: Category[] = [
           es: "Esperar con tren, reloj de arena o vela",
           ar: "الانتظار بالصور: قطار وساعة رملية وشمعة",
           ru: "Ожидание: поезд, песочные часы, свеча",
+        },
+      },
+      {
+        href: "/zaehne/",
+        spine: { en: "Teeth", de: "Zähne", zh: "刷牙", hi: "दाँत", es: "Dientes", ar: "الأسنان", ru: "Зубы" },
+        emoji: "🦷",
+        title: { de: "Zähne putzen", ru: "Чистим зубы", en: "Brushing Teeth", zh: "刷牙", hi: "दाँत साफ़ करना", es: "Lavarse los dientes", ar: "تنظيف الأسنان" },
+        blurb: {
+          de: "Zähneputzen mit Lied und Timer",
+          en: "Brushing teeth with a song and a timer",
+          zh: "跟着歌和计时器刷牙",
+          hi: "गाने और टाइमर के साथ दाँत साफ़ करना",
+          es: "Cepillarse con canción y temporizador",
+          ar: "تنظيف الأسنان مع أغنية ومؤقّت",
+          ru: "Чистим зубы с песенкой и таймером",
+        },
+      },
+      {
+        // Hände waschen beside Zähne putzen (idea H-136, 22 November 2026): the child's own hands over the basin, washed
+        // step by step to the beat (src/games/handwash). Still being built until its song is made with Suno (H-142): until
+        // then it plays to a placeholder tune and is found only under „🚧 In Arbeit“ on /management/.
+        href: "/haende-waschen/",
+        spine: { en: "Hands", de: "Hände", zh: "洗手", hi: "हाथ", es: "Manos", ar: "اليدين", ru: "Руки" },
+        emoji: "🧼",
+        title: HANDWASH_TITLE,
+        blurb: HANDWASH_BLURB,
+        unfinished: true,
+      },
+      {
+        href: "/toepfchen/",
+        spine: { en: "Potty", de: "Töpfchen", zh: "便盆", hi: "पॉटी", es: "Orinal", ar: "النونية", ru: "Горшок" },
+        emoji: "🚽",
+        title: { de: "Aufs Töpfchen", ru: "На горшок", en: "Potty Time", zh: "坐便盆", hi: "पॉटी पर चलो", es: "Al orinal", ar: "إلى النونية" },
+        blurb: {
+          de: "Aufs Klo gehen, Schritt für Schritt",
+          en: "Going to the toilet, step by step",
+          zh: "一步一步上厕所",
+          hi: "शौचालय जाना, क़दम-दर-क़दम",
+          es: "Ir al baño, paso a paso",
+          ar: "الذهاب إلى الحمّام خطوة بخطوة",
+          ru: "Ходим в туалет шаг за шагом",
         },
       },
       {
@@ -241,47 +283,6 @@ export const CATEGORIES: Category[] = [
         emoji: "📚",
         title: EVERYDAY_TITLE,
         blurb: EVERYDAY_BLURB,
-      },
-      {
-        href: "/zaehne/",
-        spine: { en: "Teeth", de: "Zähne", zh: "刷牙", hi: "दाँत", es: "Dientes", ar: "الأسنان", ru: "Зубы" },
-        emoji: "🦷",
-        title: { de: "Zähne putzen", ru: "Чистим зубы", en: "Brushing Teeth", zh: "刷牙", hi: "दाँत साफ़ करना", es: "Lavarse los dientes", ar: "تنظيف الأسنان" },
-        blurb: {
-          de: "Zähneputzen mit Lied und Timer",
-          en: "Brushing teeth with a song and a timer",
-          zh: "跟着歌和计时器刷牙",
-          hi: "गाने और टाइमर के साथ दाँत साफ़ करना",
-          es: "Cepillarse con canción y temporizador",
-          ar: "تنظيف الأسنان مع أغنية ومؤقّت",
-          ru: "Чистим зубы с песенкой и таймером",
-        },
-      },
-      {
-        // Hände waschen beside Zähne putzen (idea H-136, 22 November 2026): the child's own hands over the basin, washed
-        // step by step to the beat (src/games/handwash). Still being built until its song is made with Suno (H-142): until
-        // then it plays to a placeholder tune and is found only under „🚧 In Arbeit“ on /management/.
-        href: "/haende-waschen/",
-        spine: { en: "Hands", de: "Hände", zh: "洗手", hi: "हाथ", es: "Manos", ar: "اليدين", ru: "Руки" },
-        emoji: "🧼",
-        title: HANDWASH_TITLE,
-        blurb: HANDWASH_BLURB,
-        unfinished: true,
-      },
-      {
-        href: "/toepfchen/",
-        spine: { en: "Potty", de: "Töpfchen", zh: "便盆", hi: "पॉटी", es: "Orinal", ar: "النونية", ru: "Горшок" },
-        emoji: "🚽",
-        title: { de: "Aufs Töpfchen", ru: "На горшок", en: "Potty Time", zh: "坐便盆", hi: "पॉटी पर चलो", es: "Al orinal", ar: "إلى النونية" },
-        blurb: {
-          de: "Aufs Klo gehen, Schritt für Schritt",
-          en: "Going to the toilet, step by step",
-          zh: "一步一步上厕所",
-          hi: "शौचालय जाना, क़दम-दर-क़दम",
-          es: "Ir al baño, paso a paso",
-          ar: "الذهاب إلى الحمّام خطوة بخطوة",
-          ru: "Ходим в туалет шаг за шагом",
-        },
       },
       {
         href: "/belohnungstafel/",
