@@ -14,7 +14,6 @@ export const FEELING_ILL: EverydayStory = {
   emoji: "🤒",
   sort: "arzt",
   cover: "heiss",
-  unfinished: true,
   chapters: [
     {
       id: "krank",

@@ -80,7 +80,9 @@ describe("home menu", () => {
       }
     }
     expect(withCards.length).toBeGreaterThan(5);
-    for (const route of withCards) expect(route).toEndWith("/:level?");
+    // A menu of games (`Game.under`, „Du wählst“) has no levels: its cards open games of their own.
+    const hubs = new Set(games.flatMap((game) => (game.under ? [game.under] : [])));
+    for (const route of withCards.filter((r) => !hubs.has(`/${r}/`))) expect(route).toEndWith("/:level?");
   });
 
   test("a book of one game opens it directly, without a menu of one card", () => {
@@ -768,7 +770,7 @@ describe("Russian", () => {
 // right of Aufs Töpfchen in that order, „Wie lange warten?“ left of the Belohnungstafel, and the newer helpers after them
 // once they are finished. The Timer is the very first book, top left (user decision, November 2026), and „Abstillen“
 // stands right of it, left of Zähne putzen (user request, November 2026).
-test("the Alltagshelfer stand first on the shelf, the Timer top left, Abstillen and Bye-Bye, Bottle! beside it, the Schnullerfee, Kita-Start, Hair Washing and Bed beside that, Belohnungstafel & Zeitplan as one ring calendar right of Aufs Töpfchen", () => {
+test("the Alltagshelfer stand first on the shelf, the Timer top left, Abstillen and Bye-Bye, Bottle! beside it, the Schnullerfee, Kita-Start, Hair Washing, Bed and the Everyday Stories beside that, Belohnungstafel & Zeitplan as one ring calendar right of Aufs Töpfchen", () => {
   expect(CATEGORIES[0].apart).toBe(true);
   expect(SHELF.filter((e) => e.category.id === CATEGORIES[0].id).map((e) => e.href)).toEqual([
     "/timer/",
@@ -778,15 +780,16 @@ test("the Alltagshelfer stand first on the shelf, the Timer top left, Abstillen 
     "/kita/",
     "/haare-waschen/",
     "/grosses-bett/",
+    "/alltagsgeschichten/",
     "/zaehne/",
     "/toepfchen/",
     "/belohnungstafel/",
   ]);
   // Its three parts stand as one ring-bound calendar opening the Zeitplan's editor (user request, 26 November 2026).
-  expect(SHELF[9].game?.calendar).toBe(true);
-  expect(SHELF[9].game?.volumes?.map((v) => v.href)).toEqual(["/tagesplan/", "/belohnungstafel/", "/wie-lange-warten/"]);
-  expect(calendarHref(SHELF[9].game!)).toBe("/tagesplan/");
-  expect(shelfVolumes(SHELF[9].game!)).toBeUndefined();
+  expect(SHELF[10].game?.calendar).toBe(true);
+  expect(SHELF[10].game?.volumes?.map((v) => v.href)).toEqual(["/tagesplan/", "/belohnungstafel/", "/wie-lange-warten/"]);
+  expect(calendarHref(SHELF[10].game!)).toBe("/tagesplan/");
+  expect(shelfVolumes(SHELF[10].game!)).toBeUndefined();
   // „Abstillen“ is one book holding both its stories, chosen on its first page (user request, 22 November 2026).
   expect(shelfVolumes(SHELF[1].game!)).toBeUndefined();
 });

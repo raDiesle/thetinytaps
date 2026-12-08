@@ -52,6 +52,7 @@ const TidySongVideoPage = page(() => import("@/pages/TidySongVideoPage"), "TidyS
 const TidySong10VideoPage = page(() => import("@/pages/TidySongVideoPage"), "TidySong10VideoPage");
 const PottyVideoPage = page(() => import("@/pages/PottyVideoPage"), "PottyVideoPage");
 const PottyParentsVideoPage = page(() => import("@/pages/PottyParentsVideoPage"), "PottyParentsVideoPage");
+const ChoosePage = page(() => import("@/pages/ChoosePage"), "ChoosePage", "/du-waehlst/");
 const MoodPage = page(() => import("@/pages/MoodPage"), "MoodPage", "/wie-gehts-dir/");
 const EverydayPage = page(() => import("@/pages/EverydayPage"), "EverydayPage", "/alltagsgeschichten/");
 const CausePage = page(() => import("@/pages/CausePage"), "CausePage", "/was-ist-passiert/");
@@ -170,6 +171,7 @@ export function App() {
           <Route path="wie-lange-warten" element={<WaitPage />} />
           <Route path="timer/:level?" element={<TimerPage />} />
           <Route path="gefuehle/:level?" element={<FeelingsPage />} />
+          <Route path="du-waehlst" element={<ChoosePage />} />
           <Route path="wie-gehts-dir/:level?" element={<MoodPage />} />
           <Route path="alltagsgeschichten/:level?" element={<EverydayPage />} />
           {/* „Was brauche ich?“ is one of the two games of „Wie geht's dir?“ now (its card on the start screen). */}

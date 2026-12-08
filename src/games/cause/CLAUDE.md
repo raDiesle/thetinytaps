@@ -3,7 +3,7 @@
 Route `/was-ist-passiert/`, idea **J-03** (area J on `/management/`, `src/content/ideas/j-feelings-games.ts`), a game of
 the book „Gefühle“. The little bear of „Alltagssituationen“ shows a feeling; two pictures show what may have happened a
 moment before, and the child taps the one that led to it. Published on 10 November 2026, once the user had tried the
-rebuilt game: it stands third in the book's table of contents, and its search texts (`seo.ts` and `seo.<lang>.ts`) and
+rebuilt game: it is the second card of „Du wählst“ (`/du-waehlst/`, `src/games/choose/`), its ✕ leading back there, and its search texts (`seo.ts` and `seo.<lang>.ts`) and
 the book's tell of the little bear's 30 scenes – a change to what the game offers changes them in all seven languages.
 
 Rebuilt on 10 November 2026 (user request: „erweitere um sehr viel deutlich mehr Szenen, dann erstelle die Gemini

@@ -9,7 +9,7 @@ import { MenuHead } from "@/components/MenuTop";
 import { CountsPlaytime, Dusk, PlaytimeNote } from "@/components/playtimeUi";
 import { SeoText, SeoWords } from "@/components/SeoText";
 import { Sky } from "@/components/Sky";
-import { categoryHref, categoryOf, isHidden, pagesBetween } from "@/content/games";
+import { categoryHref, categoryOf, hubOf, isHidden, pagesBetween } from "@/content/games";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import { putBookBack } from "@/lib/bookTravel";
 import { PICTURE_CARDS, useFitGrid } from "@/lib/fitGrid";
@@ -25,7 +25,8 @@ import { unlockAudio } from "@/lib/sfx";
 import { stopSpeaking, unlockSpeech } from "@/lib/speech";
 import { useHold } from "@/lib/hold";
 import { UNLOCK_HOLD_MS, canPlayUnfinished, unlockUnfinished } from "@/lib/localTest";
-import { turnPageWith } from "@/lib/look";
+import { turnPageWith, useTurnTo } from "@/lib/look";
+import { loadOnIntent } from "@/lib/preloadPages";
 import { forwardNearTaps } from "@/lib/tapTargets";
 import { hush as hushVoice } from "@/lib/voice";
 
@@ -86,6 +87,11 @@ export interface GameMode {
   unfinished?: true;
   /** Slips under its picture card, one per version to start it in (`ModeStart`); the card itself starts the chosen one. */
   starts?: ModeStart[];
+  /**
+   * The card opens another game's page instead of a level of this one, turning a page forward to it (a menu of games,
+   * „Du wählst“, whose games stand under it with `Game.under` and come back to it).
+   */
+  href?: string;
 }
 
 /** How much wider than tall a card that is a picture (`GameMode.art`) looks best: about a screen's shape. */
@@ -187,6 +193,7 @@ export function GameShell({
 }: GameShellProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const turnTo = useTurnTo();
   const t = useT();
   // Opened as a step of a routine (the Tagesplan): plays at once, without play time, and goes back there afterwards.
   const returnTo = routineReturn(location.state);
@@ -197,14 +204,18 @@ export function GameShell({
   // A game still being built and on no shelf is opened from the management page only, so its way back leads there.
   const unfinished = isHidden(location.pathname);
   const category = unfinished ? undefined : categoryOf(location.pathname);
-  const back = backHref ?? (unfinished ? "/management/" : category ? categoryHref(category) : "/");
+  // A game standing as a card on another game's start screen (`Game.under`) goes back there.
+  const hub = unfinished ? undefined : hubOf(location.pathname);
+  const back = backHref ?? (unfinished ? "/management/" : hub ? hub.href : category ? categoryHref(category) : "/");
   const backText =
     backLabel ??
     (unfinished
       ? "Management"
-      : category
-        ? t(category.title)
-        : t({ de: "Alle Spiele", ru: "Все игры", en: "All Games", zh: "全部游戏", hi: "सभी खेल", es: "Todos los juegos", ar: "كل الألعاب" }));
+      : hub
+        ? t(hub.title)
+        : category
+          ? t(category.title)
+          : t({ de: "Alle Spiele", ru: "Все игры", en: "All Games", zh: "全部游戏", hi: "सभी खेल", es: "Todos los juegos", ar: "كل الألعاب" }));
   const menu = menuAfterPlay({ startMode, leaveTo }, back);
   const address = useLevelAddress({ modes, startMode, returnTo, pathname: location.pathname });
   const { addressed, levels, home, shownLevel, setOnScreen } = address;
@@ -425,7 +436,7 @@ export function GameShell({
         <button
           type="button"
           className={`game-card mode-card${m.art ? " mode-art-card" : pictureCard(previews?.[`${m.id}.webp`])}`}
-          onPointerDown={() => void prepare?.(m.id).catch(() => undefined)}
+          {...(m.href ? loadOnIntent(m.href) : { onPointerDown: () => void prepare?.(m.id).catch(() => undefined) })}
           onClick={() => pick(m.id)}
           data-mode={m.id}
           aria-label={m.art ? [m.title, m.note].filter(Boolean).join(": ") : undefined}
@@ -458,7 +469,9 @@ export function GameShell({
 
   const pick = (id: string) => {
     onMode?.(id);
-    void start(true, id);
+    const href = modes?.find((m) => m.id === id)?.href;
+    if (href) turnTo(href, "forward");
+    else void start(true, id);
   };
 
   return (

@@ -332,6 +332,16 @@ const ALONE: Record<string, Area> = {};
  */
 const SAME_AS: Record<string, string> = {
   "components/abenteuer": "src/games/adventure/vorschau/schatzinsel.webp",
+  // „Du wählst“, a menu of three games, shows its first card's game, „Alltagssituationen“ („Wie verhalten?“).
+  "components/du-waehlst": "src/components/vorschau/gefuehle.webp",
+};
+
+/**
+ * Games standing as cards under another game of a book (`Game.under`): no line of their own in its table of contents,
+ * yet pictured as one, since the menu above them shows that picture on its card (`src/games/choose`), by its book.
+ */
+const UNDER: Record<string, string[]> = {
+  gefuehle: ["/gefuehle/", "/was-ist-passiert/", "/wie-gehts-dir/"],
 };
 
 /**
@@ -761,7 +771,8 @@ async function pictureBook(cdp: Cdp, base: string, book: string, dir = BOOK_DIR,
   const written: string[] = [];
   await open(cdp, `${base}/spiele/${book}/`);
   await sleep(1500);
-  const hrefs = await evaluate<string[]>(cdp, `[...document.querySelectorAll(".toc-line")].map((e) => e.getAttribute("href"))`);
+  const lines = await evaluate<string[]>(cdp, `[...document.querySelectorAll(".toc-line")].map((e) => e.getAttribute("href"))`);
+  const hrefs = [...lines, ...(UNDER[book] ?? [])];
   for (const href of hrefs.filter((h) => !only || only.includes(h))) {
     const file = join(dir, `${href.replaceAll("/", "")}.webp`);
     if (SAME_AS[keyOf(file)]) continue;

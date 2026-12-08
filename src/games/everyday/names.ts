@@ -1,10 +1,11 @@
+import type { TargetLanguageId } from "@/content/targetLanguages";
 import type { EnglishFirst } from "@/lib/language";
 import type { StorySort } from "./stories";
 
 // The game's and its stories' names, kept here rather than in `games.ts`, so the game's row in the language table
 // answers for them (`inlineTexts.test.ts`). English first (root CLAUDE.md), in every app language.
 
-/** The game's name in the book „Feelings“. */
+/** The game's name, on its book on the shelf and over its cards. */
 export const EVERYDAY_TITLE: EnglishFirst = {
   en: "Everyday Stories",
   de: "Geschichten aus dem Alltag",
@@ -25,6 +26,26 @@ export const EVERYDAY_BLURB: EnglishFirst = {
   ar: "قصص قصيرة لصعوبات كل يوم",
   ru: "Короткие истории о трудностях дня",
 };
+
+/**
+ * How many pages a story has, on its card („10 pages“, `GameMode.tag`; user request, 8 December 2026), by the language's
+ * plural forms (`Intl.PluralRules`: Russian 2–4 „страницы“, 5–20 „страниц“, Arabic 3–10 „صفحات“, 11–99 „صفحة“).
+ */
+const PAGE_FORMS: Partial<Record<TargetLanguageId, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }>> & { en: { other: string } } = {
+  en: { one: "{n} page", other: "{n} pages" },
+  de: { one: "{n} Seite", other: "{n} Seiten" },
+  zh: { other: "{n}页" },
+  hi: { other: "{n} पेज" },
+  es: { one: "{n} página", other: "{n} páginas" },
+  ar: { one: "صفحة واحدة", two: "صفحتان", few: "{n} صفحات", other: "{n} صفحة" },
+  ru: { one: "{n} страница", few: "{n} страницы", other: "{n} страниц" },
+};
+
+/** A story's number of pages in the language given, for its card. */
+export function pagesLabel(count: number, language: TargetLanguageId): string {
+  const forms = PAGE_FORMS[language] ?? PAGE_FORMS.en;
+  return (forms[new Intl.PluralRules(language).select(count)] ?? forms.other).replace("{n}", String(count));
+}
 
 /** Each sort's name over its cards; the order is the cards' order. */
 export const SORTS: Record<StorySort, EnglishFirst> = {

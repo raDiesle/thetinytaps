@@ -134,12 +134,23 @@ function pageBundle(count: number) {
  * in the browser's history (`goBack`). A click that opens a new tab is left alone.
  */
 export function useTurnPage(to: string, direction: TurnDirection) {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const turnTo = useTurnTo();
   return (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const go = direction === "back" ? () => goBack(navigate, to) : () => navigate(to);
     e.preventDefault();
+    turnTo(to, direction);
+  };
+}
+
+/**
+ * `useTurnPage` for an address known only at the tap: turns the page to `to` (a menu's card that opens another game's
+ * page, `GameMode.href`).
+ */
+export function useTurnTo() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  return (to: string, direction: TurnDirection) => {
+    const go = direction === "back" ? () => goBack(navigate, to) : () => navigate(to);
     if (to === "/") putBookBack(pathname, go);
     // Forward the page turns once the next page's code is there (or a moment has passed): menus load it only as the
     // finger lands, so it is drawn before the turn instead of coming in mid-turn (preloadPages.ts).

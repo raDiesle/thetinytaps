@@ -32,6 +32,18 @@ const folders = sources(join(ROOT, "src")).flatMap((file) =>
 const picturesIn = (folder: string) => (existsSync(join(ROOT, folder)) ? readdirSync(join(ROOT, folder)) : []);
 
 describe("menu pictures", () => {
+  test("a game standing as a card under another (`Game.under`) is pictured as a line all the same, for that card", () => {
+    for (const category of CATEGORIES) {
+      const under = category.games.filter((game) => game.under);
+      if (under.length === 0) continue;
+      const listed = TOOL.match(new RegExp(`\\b${category.id}: \\[([^\\]]*)\\]`))?.[1] ?? "";
+      for (const game of under) {
+        expect(listed, `${game.href} in UNDER of tools/previews.ts`).toContain(`"${game.href}"`);
+        expect(existsSync(join(ROOT, "src/components/vorschau", `${bookIdOf(game.href)}.webp`)), game.href).toBe(true);
+      }
+    }
+  });
+
   test("each book's table of contents has a picture for every game", () => {
     for (const category of CATEGORIES.filter(hasPage)) {
       // A game still being built whose pictures all wait in the queue keeps its emoji there until they are made (its
