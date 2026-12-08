@@ -9,7 +9,7 @@ export const alltagsgeschichten: Research = {
   question:
     "Für neue Vorlesegeschichten im Buch „Gefühle“, gebaut wie „Abstillen“ (Ideen U, vom Nutzer als hohe Priorität gewünscht): Hilft eine Bildergeschichte kleinen Kindern durch schwere Alltagsmomente, wie muss sie gebaut sein – und zu welchen Nöten von Familien mit Ein- bis Vierjährigen fehlt bei uns noch eine?",
   method:
-    "Eine Runde am 7. Dezember 2026. Ganz gelesen: die randomisierte Studie „Tom is in Hospital“ (BMC Pediatrics 2022), Zero to Three zum neuen Geschwisterchen und seine Bücherliste für schwere Zeiten, die AAP (HealthyChildren) zur Trennungsangst. Dazu etwa 45 Google-Suchvorschläge (Deutsch und Englisch, ohne Anmeldung), etwa „kleinkind will nicht …“, „kleinkind angst vor …“, „kleinkind auf … vorbereiten“, „toddler hates …“, „books for toddlers about …“ – sie zeigen, was oft gesucht wird, aber keine Mengen. Nur aus Such-Auszügen bekannt: zwei kleine Studien zu Bilderbüchern vor Blutabnahme und Tageschirurgie, Zero to Three zu Trennungsangst, Tod und Trennung der Eltern, die Mayo Clinic und Cancer Canada (Child-Life-Arbeit), die DAK zum Kinderarzt, das BZgA-Merkblatt zum schmerzarmen Impfen (nur der Titel), Stiftung Lesen (Vorlesestudie 2017), Ratgeber von familie.de und Apotheken Umschau, Elternforen und der US-Markeneintrag „SOCIAL STORIES“. Nur aus Zusammenfassungen, nicht gelesen: Siegel & Bryson, Winnicott, Renz-Polster, Imlau, Juul, Ellyn Satter, das NSPCC-Programm PANTS. Die Seiten der BZgA (kindergesundheit-info.de) wurden nicht erreicht – sie sind vor dem Schreiben jeder Elternseite selbst zu lesen. Die Rangfolge der Themen ist eine Abwägung aus Suchvorschlägen, Belastung und Passung, keine Messung.",
+    "Eine Runde am 7. Dezember 2026. Ganz gelesen: die randomisierte Studie „Tom is in Hospital“ (BMC Pediatrics 2022), Zero to Three zum neuen Geschwisterchen und seine Bücherliste für schwere Zeiten, die AAP (HealthyChildren) zur Trennungsangst. Dazu etwa 45 Google-Suchvorschläge (Deutsch und Englisch, ohne Anmeldung), etwa „kleinkind will nicht …“, „kleinkind angst vor …“, „kleinkind auf … vorbereiten“, „toddler hates …“, „books for toddlers about …“ – sie zeigen, was oft gesucht wird, aber keine Mengen. Nur aus Such-Auszügen bekannt: zwei kleine Studien zu Bilderbüchern vor Blutabnahme und Tageschirurgie, Zero to Three zu Trennungsangst, Tod und Trennung der Eltern, die Mayo Clinic und Cancer Canada (Child-Life-Arbeit), die DAK zum Kinderarzt, das BZgA-Merkblatt zum schmerzarmen Impfen (nur der Titel), Stiftung Lesen (Vorlesestudie 2017), Ratgeber von familie.de und Apotheken Umschau, Elternforen und der US-Markeneintrag „SOCIAL STORIES“. Nur aus Zusammenfassungen, nicht gelesen: Siegel & Bryson, Winnicott, Renz-Polster, Imlau, Juul, Ellyn Satter, das NSPCC-Programm PANTS. Die Seiten der BZgA (kindergesundheit-info.de) wurden nicht erreicht – sie sind vor dem Schreiben jeder Elternseite selbst zu lesen. Die Rangfolge der Themen ist eine Abwägung aus Suchvorschlägen, Belastung und Passung, keine Messung. Zweite Runde am 8. Dezember 2026 (Ideen U-30 bis U-41): 13 Google-Suchvorschläge ohne Anmeldung, Deutsch und Englisch („kleinkind angst vor“, „kleinkind will nicht“, „toddler afraid of“, „toddler meltdown when“, „books for toddlers about“, dazu Albträume, hingefallen, frustriert, Brille, Kuscheltier verloren); nichts Neues gelesen – die Elternseiten dieser Ideen nennen die Fachstelle, die vor dem Schreiben zu lesen ist.",
   findings: [
     "Ein Bilderbuch zur Vorbereitung wirkt messbar, am besten belegt vor medizinischen Eingriffen: In der Studie aus Shanghai (116 Kinder, drei bis sechs Jahre) bekamen Familien eine Woche vor einer kleinen Operation ein Buch, in dem ein ängstlicher Hase vorbereitet wird und es schafft; die Kinder hatten weniger Angst vor dem Zugang und arbeiteten bei der Narkose seltener schlecht mit (21 statt 38 %). Grenzen: eine Klinik, nicht verblindet.",
     "Was dort wirkte, ist genau unsere Form: ein Tierkind hat Angst, die Großen bereiten es vor, es schafft es. Die Eltern lasen mindestens dreimal und fragten dabei („Wer? Was? Wie?“) – die Elternseite jeder Geschichte rät deshalb, mehrmals zu lesen und zu fragen.",
@@ -21,6 +21,7 @@ export const alltagsgeschichten: Research = {
     "„SOCIAL STORIES“ ist in den USA eine eingetragene Marke von Carol Gray (Reg. 5091895), die damit nur Geschichten nach ihren Regeln meint. Unsere folgen ihnen nicht: der Begriff steht nirgends, auch nicht in Suchtexten; eigene Wörter sind „Mutmach-Geschichte“ oder „Geschichte für den Alltag“.",
     "Oft gesucht und bei uns noch ohne Geschichte: Autositz, krank sein (Medizin, Nasentropfen, Fieber messen), Impfung und Blutabnahme, „weint wenn Mama geht“ (abends, Babysitter), Anziehen und Wickeln, Angst im Dunkeln, Wut, Umzug, Krankenhaus, Hauen und Beißen, Teilen, neues Essen. Schon da oder geplant: Schlafen, Zähne, Töpfchen, Baden, Kita, eigenes Bett, Schnuller, Flasche, Abstillen, Geschwisterchen (H-12), Arzt (H-13), Zahnarzt (H-107).",
     "Für die Alltagsthemen (Autositz, Wut) beruht der Nutzen auf dem Rat der Fachstellen, nicht auf Studien; belastbar gemessen ist fast nur die Vorbereitung auf Eingriffe.",
+    "Zweite Runde (8. Dezember 2026): Oft vorgeschlagen und noch ohne Geschichte waren das Weggehen von Orten („toddler tantrums when leaving places“, „kleinkind will nicht von kita nach hause“), Hunde, Albträume (mit Altersangaben von 18 Monaten bis 4 Jahren), Hinfallen, Frust beim Selbermachen, schlechte Laune nach dem Aufwachen, Angst vor fremden Männern und vor anderen Kindern, Bücher zur Körpersicherheit und das verlorene Kuscheltier. Schon da: Dunkelheit, Schatten, Staubsauger (C), laute Geräusche (U-14), Wasser (U-16), Töpfchen und Kaka (H-06, H-92), neues Geschwisterchen (H-12), Tod (U-20), Hauen (U-11), Teilen (U-12).",
   ],
   topics: [
     {
@@ -112,6 +113,48 @@ export const alltagsgeschichten: Research = {
       searches: ["kleinkind erklären hund tot", "bilderbuch tod haustier", "kleinkind trennung erklären", "bilderbuch trennung eltern"],
       ideas: ["U-20", "U-21"],
     },
+    {
+      emoji: "🛝",
+      title: "Weggehen von Orten",
+      searches: ["toddler tantrums when leaving places", "kleinkind will nicht nach hause", "kleinkind will nicht von kita nach hause"],
+      ideas: ["U-30"],
+    },
+    {
+      emoji: "🐕",
+      title: "Angst vor Hunden, fremden Großen und anderen Kindern",
+      searches: ["toddler afraid of dogs", "kleinkind angst vor männern", "toddler afraid of men", "kleinkind angst vor anderen kindern"],
+      ideas: ["U-31", "U-36", "U-41"],
+    },
+    {
+      emoji: "🌙",
+      title: "Albträume und Aufwachen",
+      searches: ["kleinkind albträume", "albträume kleinkind 2 jahre", "albträume kleinkind ab wann", "toddler meltdown when waking up"],
+      ideas: ["U-32", "U-35"],
+    },
+    {
+      emoji: "🩹",
+      title: "Hinfallen",
+      searches: ["kleinkind hingefallen kopf", "kleinkind hingefallen nasenbluten", "kleinkind hingefallen zahn blutet"],
+      ideas: ["U-33"],
+    },
+    {
+      emoji: "🧩",
+      title: "Frust beim Selbermachen",
+      searches: ["kleinkind frustriert", "kleinkind schnell frustriert", "kleinkind ständig frustriert"],
+      ideas: ["U-34"],
+    },
+    {
+      emoji: "✋",
+      title: "Körpergrenzen",
+      searches: ["books for toddlers about body safety"],
+      ideas: ["U-36", "U-37"],
+    },
+    {
+      emoji: "🐰",
+      title: "Kuscheltier verloren",
+      searches: ["kuscheltier verloren was tun", "kind hat kuscheltier verloren", "kuscheltier verloren ersatz"],
+      ideas: ["U-40"],
+    },
   ],
   games: [],
   excluded: [
@@ -148,7 +191,7 @@ export const alltagsgeschichten: Research = {
       why: "Eingetragene Marke von Carol Gray (USA) für Geschichten nach ihren Regeln; als fremder Name in Titeln oder Suchtexten gilt dieselbe Vorsicht wie bei „tinyfingers“ (Recherche „tinyfingers-marke“).",
     },
   ],
-  ideas: ["U-01", "H-12", "H-13", "H-107"],
+  ideas: ["U-01", "H-12", "H-13", "H-107", "U-38", "U-39"],
   sources: [
     { label: "BMC Pediatrics 2022: Bilderbuch vor der Operation (randomisierte Studie)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843029/" },
     { label: "Bilderbuch und Blutabnahme (2017, nur Auszug)", url: "https://pubmed.ncbi.nlm.nih.gov/28726263/" },
