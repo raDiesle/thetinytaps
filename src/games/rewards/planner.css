@@ -107,6 +107,43 @@
   font-weight: 800;
 }
 
+/*
+ * The ▶ on the card to do now whose step is a game of the site (`OpenGame`): a small white round on the card's top right
+ * corner, a third of it out past the frame so it hides little of the picture on a phone's small cards, big enough for
+ * a finger (at least 32 px). Its tap opens the game,
+ * a tap anywhere else on the card ticks it. Still: no glow, no motion.
+ */
+:is(.pl-card, .pl-wcell) > .pl-open-game {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--pl-open) * -0.35);
+  right: calc(var(--pl-open) * -0.35);
+  --pl-open: clamp(32px, 28cqmin, 46px);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--pl-open);
+  height: var(--pl-open);
+  margin: 0;
+  padding: 0 0 0 6%;
+  border: 2px solid var(--rw-ink, var(--ink));
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--rw-ink, var(--ink)) 30%, transparent);
+  cursor: pointer;
+}
+
+/* A counting week's cell has no frame to lie on: the round sits inside its corner. */
+.pl-wcell > .pl-open-game {
+  top: 0;
+  right: 0;
+}
+
+.pl-open-game > svg {
+  width: 70%;
+  height: 70%;
+}
+
 .pl-tick {
   position: absolute;
   inset: 0;

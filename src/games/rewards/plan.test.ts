@@ -396,6 +396,18 @@ describe("a card that opens its game", () => {
     expect(gameOf(stepFromCatalog("toepfchen"))).toBeUndefined();
   });
 
+  test("a tap on the card ticks it; only its ▶ opens the game (user request, 8 December 2026)", () => {
+    const screen = readFileSync(new URL("./PlanScreen.tsx", import.meta.url), "utf8");
+    const sheet = readFileSync(new URL("./PlanSheet.tsx", import.meta.url), "utf8");
+    // The card's own tap handler navigates nowhere: the game is opened by `openGame`, which only the ▶ calls.
+    const tap = screen.slice(screen.indexOf("const onPointerDown"), screen.indexOf("const openGame"));
+    expect(tap).not.toContain("navigate(");
+    expect(tap).toContain("[data-open-game]");
+    expect(screen.match(/navigate\(game/g)?.length).toBe(1);
+    // The ▶ stands only on the chart in use, never on paper or while the chart is made.
+    expect(sheet).toContain('const opens = !look.print && !edit && state === "now" && !!gameOf(step);');
+  });
+
   test("the game goes back only to a page of this app", () => {
     expect(routineReturn({ returnTo: "/tagesplan/" })).toBe("/tagesplan/");
     expect(routineReturn({ returnTo: "//example.com/" })).toBeUndefined();

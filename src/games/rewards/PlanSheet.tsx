@@ -3,6 +3,7 @@ import { dayKey, weekOf } from "@/lib/days";
 import { type EnglishFirst, type Localized, useAppLanguage, useT } from "@/lib/language";
 import { useFigure } from "@/lib/common";
 import { tapState } from "@/lib/tapTargets";
+import { ControlIcon } from "@/components/ControlIcon";
 import { AUTO_TITLES, cellKey, isTemplateTitle, type LinkedDays, weekday } from "./board";
 import {
   dayNamesIn,
@@ -37,6 +38,7 @@ import {
   type FieldSide,
   fieldSideOf,
   daysLater,
+  gameOf,
   MAX_STARS,
   MAX_STEPS,
   momentOn,
@@ -380,16 +382,18 @@ function StepCard({
   const fields = look.print ? (look.fields ?? 0) : 0;
   // A card that counts stars lays out its circles by the plan's choice; the printed rings of a Zeitplan stay under it.
   const rings = !fields && (stars > 0 || counts);
+  const opens = !look.print && !edit && state === "now" && !!gameOf(step);
   return (
     <div
       className={`pl-card ${state}${small ? " small" : ""}${stars || counts || fields ? " has-stars" : ""}${rings ? ` pl-fields-${side}` : ""}${fresh === key ? " fresh" : ""}`}
       data-step={look.print ? undefined : key}
       data-state={look.print ? undefined : state}
       data-tap={look.print ? undefined : tapState({ goal: state === "now", done: state === "done" })}
-      role="img"
+      role={opens ? "group" : "img"}
       aria-label={label}
       title={look.print ? undefined : label}
     >
+      {opens && <OpenGame cell={key} label={label} />}
       {number !== undefined && <span className="pl-number">{number}</span>}
       {edit && <CardActions cell={key} label={label} />}
       {edit && <CardSwap cell={key} label={label} />}
@@ -404,6 +408,33 @@ function StepCard({
         </span>
       )}
     </div>
+  );
+}
+
+/** „Open the game“ on a card that has a game of the site (Zähne putzen, „Wie geht's dir?“), before its name. */
+const OPEN_GAME: EnglishFirst = {
+  en: "Open the game",
+  de: "Spiel öffnen",
+  zh: "打开游戏",
+  hi: "खेल खोलें",
+  es: "Abrir el juego",
+  ar: "افتحوا اللعبة",
+  ru: "Открыть игру",
+};
+
+/**
+ * The small round in the top right corner of a card whose step is a game of this site, on the chart in use (user
+ * request, 8 December 2026): its tap opens that game (`data-open-game`, `PlanScreen`), while a tap on the card itself
+ * ticks it at once like any other card. Only on the card to do now, never while the chart is made or on paper. Still –
+ * a drawn ▶ like the games' own play sign, no glow or motion.
+ */
+function OpenGame({ cell, label }: { cell: string; label: string }) {
+  const t = useT();
+  const name = `${t(OPEN_GAME)}: ${label}`;
+  return (
+    <button type="button" className="pl-open-game" data-open-game={cell} aria-label={name} title={name}>
+      <ControlIcon kind="play" />
+    </button>
   );
 }
 
@@ -1413,6 +1444,7 @@ function WeekCell({ plan, d, row, props, picture }: { plan: Plan; d: Date; row: 
       data-row={row.id}
       data-tap={tappable ? tapState({ goal: state === "now", done: state === "done" }) : undefined}
     >
+      {tappable && own && state === "now" && gameOf(own) && <OpenGame cell={key} label={label} />}
       {picture && own && (
         <span
           className="pl-wpic"
