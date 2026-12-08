@@ -714,10 +714,14 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   `bookshelf-books.css`): the helpers sunny yellow, the stories plum, the learning games leaf green – the rail of
   coloured metal, the sign painted over its grain – never three alike brown signs on brass, which looked like one group
   and hardly showed on the board (user request, 8 December 2026; `groupSigns.test.ts`); a new group gets a colour of its
-  own. The series ends in „More Stories“, the everyday stories searched for less, as a small open
-  wooden crate with the one book standing in it alone, never booklets beside it, and „More Stories“ in two lines on a
-  paper tag on its front (`Game.crate`, `ShelfCrate`, `TagLines`; user requests, 8 December 2026); a tap anywhere on the
-  crate takes the book out. A new story told in chapters joins the series (`series: true`) and stands with it; a new
+  own. The series ends in „More Stories“, the everyday stories searched for less, as a pile of books
+  lying flat, one per sort of its stories, each in a bright cloth of its own with the sort's short name across its spine
+  on a paper label in one line (`SORT_SPINES`, in every app language), and „More Stories“ in two lines on a paper tag
+  standing on top (`Game.stack`, `ShelfStack`, `TagLines`; user choice of six drafts, 8 December 2026 – a crate holding
+  the one book came first): a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
+  `bookTravel.ts`) and opens the stories' menu gliding down to its sort once the page lies still (`openSort`) – the
+  cards keep their order –, a tap on the tag takes the top one, and the way back puts the book last taken back on the
+  pile. They are books to take, so bright and glowing, never the filler piles' `.shelf-lying`, which only rock. A new story told in chapters joins the series (`series: true`) and stands with it; a new
   routine stands left of it. And the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
   them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a
@@ -831,9 +835,12 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   never everything bunched in the middle; `useFitGrid` leaves that room out when it sizes the cards. What only grown-ups need below the cards (the words
   for search engines) waits below the first screen (`data-below-fold`), never fixed over it – except on the bookshelf, the
   home page, which never scrolls (user feedback, October 2026): there it opens from the small wooden „i“ block standing under the shelf at its
-  left (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`), „✉️ Feedback“ beside
-  the „i“ block (an envelope, never a speech bubble, which looked like a chat), which opens a few words from us before the mail button (`RoomFeedback`; never the bare address, whose tap
-  went straight to writing a mail, user request, November 2026). On a phone the home
+  left (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`). About
+  the app and feedback are one object (user request, 8 December 2026: a „✉️ Feedback“ slip lay beside the block on its
+  own – never a feedback thing of its own again): a sealed letter leans against the block (an envelope, never a speech
+  bubble, which looked like a chat), and what it opens ends with a few words from us asking for feedback before the mail
+  button (`FeedbackNote`; never the bare address, whose tap went straight to writing a mail, user request, November
+  2026; `content.test.ts`). On a phone the home
   page's option menus cover the whole screen, with name and ✕ on top and a „Weiter unten gibt es mehr“ bar
   while there is more to scroll to. Buttons and cards in a menu never touch or overlap (but a phone's picture cards
   under the corner and the notes, see „Menus show pictures from the games“), also not with a tilted card's
@@ -1130,7 +1137,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   it stays beside the „i“ block. The texts that stood below
   the shelf – what the app is (the page's words for search engines, `SeoWords`) and „Ein paar Worte von uns“
   (`ParentsNote`) – open together from a small wooden block with an „i“ painted on a cream disc, standing on the floor
-  under the shelf at its left, with „✉️ Feedback“ beside it (`.shelf-under.left`; user request, 8 December 2026: on the
+  under the shelf at its left, a letter leaning against it for feedback (`.shelf-under.left`; user request, 8 December 2026: on the
   lowest board it stood lost among the books – before that a link „mehr …“ under the name's sign and a little „i“ book
   among the books, which grown-ups didn't find); their text stays in the page unseen while
   closed (`MenuButton keep`) so search engines read it (`RoomNotes`). On an upright screen the picture books stand two side by side on

@@ -9,7 +9,8 @@ import { EVERYDAY_AR } from "./ar";
 import { EVERYDAY_DE } from "./de";
 import { EVERYDAY_ES } from "./es";
 import { EVERYDAY_HI } from "./hi";
-import { SORTS, STORY_TITLES } from "./names";
+import { SORT_SPINES, SORTS, STORY_TITLES } from "./names";
+import { openSort, sortToOpen } from "./openSort";
 import { PARENTS } from "./parents";
 import { PARENTS_AR } from "./parents.ar";
 import { PARENTS_DE } from "./parents.de";
@@ -42,6 +43,24 @@ const PARENTS_TRANSLATIONS: Record<string, Record<string, string[]>> = {
 };
 
 describe("Geschichten aus dem Alltag", () => {
+  // The shelf's pile of „More Stories“ has one book per sort, its short name across the spine in one line (user choice,
+  // 8 December 2026): every sort has that name in every app language, short enough for a lying book.
+  test("every sort has a short name for its book on the shelf's pile, in every app language", () => {
+    expect(Object.keys(SORT_SPINES).sort()).toEqual(Object.keys(SORTS).sort());
+    for (const [sort, name] of Object.entries(SORT_SPINES)) {
+      for (const language of APP_LANGUAGES) {
+        const text = (name as Record<string, string | undefined>)[language];
+        expect(text, `${sort} ${language}`).toBeTruthy();
+        expect([...(text ?? "")].length, `${sort} ${language}`).toBeLessThanOrEqual(10);
+      }
+    }
+  });
+
+  test("a book taken from the pile tells the menu its sort, and nothing else does", () => {
+    expect(sortToOpen(openSort("wut"))).toBe("wut");
+    for (const state of [undefined, null, "wut", { sort: 3 }, { editor: true }]) expect(sortToOpen(state)).toBeUndefined();
+  });
+
   test("every story has its own id, a known sort, a cover among its pages and a title in every app language", () => {
     const ids = EVERYDAY_STORIES.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);

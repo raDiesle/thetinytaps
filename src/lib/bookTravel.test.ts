@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { CATEGORIES, categoryHref, listedGames, shelfVolumes } from "@/content/games";
-import { halfwayAt, putBookBack, renameIdRefs, shelfBookOf } from "./bookTravel";
+import { halfwayAt, lying, putBookBack, renameIdRefs, shelfBookOf } from "./bookTravel";
 
 // The way back puts the book into its own gap (a shelf book's `data-book` is its category's id): every page in a book
 // finds it – the category's page and each of its games. A game standing apart has a book of its own; one still being
@@ -124,4 +124,18 @@ test("a copy of the screen keeps the screen's size in px", async () => {
 test("every copy of the screen gets ids of its own", async () => {
   const source = await Bun.file("src/lib/bookTravel.ts").text();
   expect(/function seenCopy[\s\S]*?\n}/.exec(source)?.[0]).toContain("ownIds(copy)");
+});
+
+// A book on the shelf's pile of story books flies as a book standing up, turned a quarter to the left about its corner:
+// turned so, the standing spine must cover exactly the lying one, or the book jumps as it starts to fly.
+test("a lying book is measured as the standing book that, turned a quarter left, lies just where it lies", () => {
+  const box = { left: 300, top: 80, right: 380, bottom: 100, width: 80, height: 20 };
+  const { rect, lean, pivot } = lying({ getBoundingClientRect: () => box as DOMRect });
+  expect(lean).toBe(-90);
+  // CSS rotate(-90deg) about the pivot: (x, y) → (px + (y - py), py - (x - px)).
+  const turn = (x: number, y: number) => [pivot.left + (y - pivot.bottom), pivot.bottom - (x - pivot.left)];
+  const corners = [turn(rect.left, rect.top), turn(rect.right, rect.bottom)];
+  const xs = corners.map(([x]) => x);
+  const ys = corners.map(([, y]) => y);
+  expect([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]).toEqual([box.left, box.top, box.right, box.bottom]);
 });

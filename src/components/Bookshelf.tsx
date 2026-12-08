@@ -14,10 +14,13 @@ import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
 import { RoomSearch } from "@/components/SiteSearch";
-import { RoomDrawer, RoomFeedback, RoomNotes } from "@/components/RoomOptions";
+import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
+import { SORT_SPINES, SORTS } from "@/games/everyday/names";
+import { openSort } from "@/games/everyday/openSort";
+import type { StorySort } from "@/games/everyday/stories";
 import { OPEN_EDITOR } from "@/games/rewards/openEditor";
 import { takeOutBook } from "@/lib/bookTravel";
 import { hasTouch } from "@/lib/device";
@@ -67,8 +70,8 @@ interface ShelfBook {
   state?: unknown;
   /** One of the read-aloud stories (`Game.series`): standing together in the series' cloth under their own sign. */
   series?: boolean;
-  /** The read-aloud stories' last book, standing alone in a small wooden crate (`Game.crate`, `ShelfCrate`). */
-  crate?: boolean;
+  /** The read-aloud stories' last thing, a stack of books lying flat, one per sort (`Game.stack`, `ShelfStack`). */
+  stack?: boolean;
   /** Its game plays like a short film with music (`Game.video`): its spine's label carries the `VideoMark`. */
   video?: boolean;
   /** A toy standing on the board instead of a book (`Category.toy`), narrower than a picture book (`toySpan`). */
@@ -100,11 +103,26 @@ const DAILY_SPINE = 0.38;
 const CALENDAR_SPINES = 3;
 
 /**
- * How wide the crate stands among the books spine out, in their widths (`ShelfCrate`): its one book and the crate's
- * boards round it, wide enough for „More Stories“ in two lines on its tag (user request, 8 December 2026: the crate
- * with four booklets beside the book was too wide).
+ * How wide the stack of story books lies among the books spine out, in their widths (`ShelfStack`): long enough for a
+ * sort's short name across each book in one line, big enough to read (user request, 8 December 2026).
  */
-const CRATE_SPINES = 1.5;
+const STACK_SPINES = 1.8;
+
+/**
+ * The cloth of each sort's book in the stack (`ShelfStack`), in the sorts' order: bright like every book to take, each
+ * its own colour, so the books are told apart at a glance.
+ */
+const SORT_COLOURS: Record<StorySort, string> = {
+  arzt: "#2f8a84",
+  abschied: "#7559b3",
+  angst: "#3b67a8",
+  wut: "#c25a3a",
+  unterwegs: "#4c8a37",
+  alltag: "#c48a28",
+};
+
+/** The sorts from the top of the stack down, as their cards follow each other in the game. */
+const STACK_SORTS = Object.keys(SORTS) as StorySort[];
 
 /**
  * The room between the helpers and the read-aloud stories, in picture books' widths: a little more than between two
@@ -131,12 +149,14 @@ const spansFor = (upright: boolean) => PLACES.map((place) => (place[0].colour ? 
 /**
  * The trophy sign's width for a board's books `bh` high, as `--trophy-sign` in bookshelf.css sets it: the room kept free
  * at the right end of the lowest board of picture books, where it is nailed into the corner (user request, 8 December
- * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book).
+ * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book). At
+ * 0.4 of the books' height it is a small sign beside them, never a book's size (user request, 8 December 2026: at 0.56,
+ * up to 124 px, it was too big); `TrophySign.test.ts` keeps it and the CSS alike.
  */
-const trophyKeep = (bh: number) => Math.min(124, Math.max(70, bh * 0.56));
+const trophyKeep = (bh: number) => Math.min(90, Math.max(52, bh * 0.4));
 
-/** That room in picture books' widths, kept beside the last picture book in the plan (`ShelfOptions.keep`). */
-const TROPHY_SPAN = 0.7;
+/** That room in picture books' widths (the sign's 0.4 over `BOOK_ASPECT`), kept beside the last picture book in the plan (`ShelfOptions.keep`). */
+const TROPHY_SPAN = 0.5;
 
 /** The room the plan keeps for the trophy sign: beside the last picture book, `TROPHY_SPAN` wide. */
 const trophyRoom = () => ({ place: PLACES.findLastIndex((place) => !place[0].colour && !place[0].toy), span: TROPHY_SPAN });
@@ -169,7 +189,7 @@ for (const entry of SHELF) {
     toy: c.toy,
     poster: c.toy ? pictures[`plakat-${c.id}.webp`] : undefined,
     series: entry.game?.series,
-    crate: entry.game?.crate,
+    stack: entry.game?.stack,
     video: entry.game?.video,
   };
   const volumes = (entry.game && shelfVolumes(entry.game))?.map(
@@ -213,7 +233,7 @@ const inShelfOrder = (books: ShelfBook[]) => [...books.filter((b) => b.calendar)
  */
 const DAILY_SPAN = (() => {
   const books = inShelfOrder(PLACES.find((place) => place[0].colour) ?? []);
-  const spines = books.reduce((n, book) => n + (book.volumes?.length ?? (book.calendar ? CALENDAR_SPINES : book.crate ? CRATE_SPINES : 1)), 0);
+  const spines = books.reduce((n, book) => n + (book.volumes?.length ?? (book.calendar ? CALENDAR_SPINES : book.stack ? STACK_SPINES : 1)), 0);
   const upright = (book?: ShelfBook) => Boolean(book?.volumes || book?.calendar);
   const leaning = books.filter((book, i) => !upright(book) && upright(books[i - 1])).length;
   const parted = books.some((book) => book.series) ? SERIES_GAP : 0;
@@ -275,7 +295,7 @@ function nudge(e: PointerEvent<HTMLElement>) {
  * book standing in its middle compartments with its cover out, room round each; a tap takes it out and opens it
  * (bookTravel.ts). The shelf is all books, side to side: the grown-ups' options are a drawer under it at its right
  * (RoomDrawer: play time, who plays, offline, with the language and the music as brass plates on its front), and what
- * grown-ups read about the app (the „i“ block, RoomNotes) and „Feedback“ stand under it at its left (user request, 8
+ * grown-ups read about the app and how to write to us (the „i“ block with a letter, RoomNotes) stands under it at its left (user request, 8
  * December 2026: the column of things at the shelf's right took the books' room). The app's name is a painted sign
  * hanging on chains: in front of a wide shelf standing on legs, down into its top compartment, above an upright one's.
  * The fullscreen button is a small sign nailed onto the shelf's top right corner. Drawn in 3D – each compartment a box
@@ -373,7 +393,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
               </div>
               {/*
                * The menu, a little paper sign pinned up in the top right corner of the everyday helpers' compartment,
-               * above the crate of more stories (RoomSearch, user request, 8 December 2026).
+               * above the stack of more stories (RoomSearch, user request, 8 December 2026).
                */}
               <RoomSearch {...searchSignAt(layout)} />
               {/*
@@ -429,12 +449,11 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                 <span />
               </span>
               {/*
-               * Under the shelf, inside its front legs: at the left the „i“ block and „Feedback“, at the right the
+               * Under the shelf, inside its front legs: at the left the „i“ block with its letter, at the right the
                * grown-ups' drawer (user request, 8 December 2026) – the middle stays free for the browser's note.
                */}
               <div className="shelf-under left">
                 <RoomNotes />
-                <RoomFeedback />
               </div>
               <div className="shelf-under right">
                 <RoomDrawer />
@@ -474,8 +493,8 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
         {ordered.map((book, i) =>
           book.calendar ? (
             <ShelfCalendar key={book.id} book={book} onClick={take(book)} />
-          ) : book.crate ? (
-            <ShelfCrate key={book.id} book={book} onClick={take(book)} />
+          ) : book.stack ? (
+            <ShelfStack key={book.id} book={book} take={take} />
           ) : book.volumes ? (
             <BookBundle key={book.id} volumes={book.volumes} take={take} />
           ) : (
@@ -529,17 +548,24 @@ function useGroupRails(row: RefObject<HTMLSpanElement | null>, first: number, la
 }
 
 /**
- * „More Stories“ (`Game.crate`, user request, 8 December 2026): a small open wooden crate, the read-aloud stories' last
- * thing, its front saying „More Stories“ in two lines on a paper tag (`TagLines`). In it stands the stories' one book
- * alone, its picture above the crate's rim – no booklets beside it (user request, 8 December 2026); a mouse over it lifts
- * it a little out of the crate, and a tap anywhere on the crate takes it out and opens it as every book flies.
+ * The sort whose book was taken from the stack last: its book is the one the way back finds (`data-book`), so a book
+ * goes back to the place it was taken from. Kept for the visit, like the shelf itself.
  */
-function ShelfCrate({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent<HTMLAnchorElement>) => void }) {
+let lastSort: StorySort | undefined;
+
+/**
+ * „More Stories“ (`Game.stack`, user request, 8 December 2026: chosen from six drafts, after a crate with the one book):
+ * a stack of books lying flat, one for each sort of the everyday stories (`SORTS`), its short name across its spine on a
+ * paper label in one line (`SORT_SPINES`), its own bright cloth, and „More Stories“ in two lines on a paper tag lying on
+ * top (`TagLines`). A tap on a book takes it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies
+ * as the stories' book – and opens the game at that sort's cards (`openSort`); a tap on the tag takes the top book.
+ */
+function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
-  const crate = useRef<HTMLSpanElement>(null);
-  // A tap on the crate's boards takes out the stories' book, as if it had been tapped.
+  const stack = useRef<HTMLSpanElement>(null);
+  // A tap on the tag takes the top book, as if it had been tapped.
   useEffect(() => {
-    const el = crate.current;
+    const el = stack.current;
     if (!el) return;
     const tap = (e: Event) => {
       if (!(e.target as Element).closest("a")) el.querySelector("a")?.click();
@@ -547,21 +573,62 @@ function ShelfCrate({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEven
     el.addEventListener("click", tap);
     return () => el.removeEventListener("click", tap);
   }, []);
+  const back = lastSort ?? STACK_SORTS[0];
   return (
-    <span className="shelf-crate" ref={crate} style={{ "--spines": CRATE_SPINES } as CSSProperties} data-tap>
-      <span className="shelf-crate-back" aria-hidden />
-      <SpineBook book={book} onClick={onClick} />
-      <span className="shelf-crate-side left" aria-hidden />
-      <span className="shelf-crate-side right" aria-hidden />
-      <span className="shelf-crate-front" aria-hidden>
+    <span className="shelf-story-stack" ref={stack} style={{ "--spines": STACK_SPINES, "--count": STACK_SORTS.length } as CSSProperties} data-tap>
+      <span className="shelf-story-tag" aria-hidden>
         <TagLines text={t(book.spineTitle ?? book.title)} />
       </span>
+      {STACK_SORTS.map((sort, i) => {
+        const name = t(SORT_SPINES[sort]);
+        const sortBook: ShelfBook = { ...book, spineTitle: SORT_SPINES[sort], state: openSort(sort) };
+        const style = {
+          "--c": SORT_COLOURS[sort],
+          "--w1": SORT_COLOURS[sort],
+          // Each a little shorter or longer and pushed a little aside, as books lie on a pile.
+          "--lw": `${[0.9, 0.96, 0.88, 1, 0.92, 0.97][i % 6]}`,
+          "--lx": `${[2, -2, 3, -1, 1, -3][i % 6]}%`,
+        } as CSSProperties;
+        const pick = take(sortBook);
+        return (
+          <Link
+            key={sort}
+            to={book.href}
+            state={sortBook.state}
+            className="shelf-story-book"
+            style={style}
+            data-lying
+            data-book={sort === back ? book.id : undefined}
+            data-world={book.world}
+            data-tap
+            aria-label={`${t(book.title)}: ${t(SORTS[sort])}`}
+            title={t(SORTS[sort])}
+            {...loadOnIntent(book.href)}
+            onClick={(e) => {
+              lastSort = sort;
+              pick(e);
+            }}
+          >
+            <span className="box-front">
+              <span className="shelf-story-label" style={{ "--len": [...name].length } as CSSProperties}>
+                {name}
+              </span>
+            </span>
+            <span className="box-left" />
+            <span className="box-right" />
+            <span className="box-top" />
+            <span className="shelf-daily-book" data-world={book.world} data-spine style={style} hidden>
+              <BookFaces book={sortBook} spine />
+            </span>
+          </Link>
+        );
+      })}
     </span>
   );
 }
 
 /**
- * The crate's paper tag, its name in two lines (user request, 8 December 2026: „Mehr Stories“ in two lines): broken at
+ * The stack's paper tag, its name in two lines (user request, 8 December 2026: „Mehr Stories“ in two lines): broken at
  * its first space, or, in a language written without spaces (Chinese), after half its letters.
  */
 function TagLines({ text }: { text: string }) {
@@ -570,7 +637,7 @@ function TagLines({ text }: { text: string }) {
   const half = Math.ceil(letters.length / 2);
   const lines = at > 0 ? [text.slice(0, at), text.slice(at + 1)] : [letters.slice(0, half).join(""), letters.slice(half).join("")];
   return (
-    <span className="shelf-crate-tag" style={{ "--len": Math.max(...lines.map((line) => [...line].length)) } as CSSProperties}>
+    <span className="shelf-story-tag-paper" style={{ "--len": Math.max(...lines.map((line) => [...line].length)) } as CSSProperties}>
       {lines.map((line) => (
         <span key={line}>{line}</span>
       ))}
@@ -857,7 +924,7 @@ function trophyCellOf(layout: ShelfLayout): ShelfCell {
 
 /**
  * Where the search's sign is pinned up: the top right corner of the everyday helpers' compartment (the topmost holding
- * them), above the crate of more stories – `left` the compartment's inner right edge, `top` the middle of the board or
+ * them), above the stack of more stories – `left` the compartment's inner right edge, `top` the middle of the board or
  * top board above it, where its nail is driven in – and its height by the books there.
  */
 function searchSignAt(layout: ShelfLayout): { left: number; top: number; size: number } {

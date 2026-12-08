@@ -140,7 +140,11 @@ function buildBook(book: HTMLElement) {
   const cover = book.querySelector<HTMLElement>(".shelf-book-cover");
   // A book spine out leans on the shelf (`--lean`): measured standing up, it flies from there and straightens as it
   // lifts, turning about the corner it leans on.
-  const { rect, lean, pivot } = spine ? upright(book, spine) : { rect: (cover ?? book).getBoundingClientRect(), lean: 0, pivot: null };
+  const { rect, lean, pivot } = spine
+    ? book.dataset.lying === undefined
+      ? upright(book, spine)
+      : lying(spine)
+    : { rect: (cover ?? book).getBoundingClientRect(), lean: 0, pivot: null };
   const copy = (template ?? book).cloneNode(true) as HTMLElement;
   copy.className = "shelf-book bt-book";
   copy.hidden = false;
@@ -184,6 +188,18 @@ function upright(leaning: HTMLElement, spine: HTMLElement) {
   void getComputedStyle(leaning).transform;
   leaning.style.removeProperty("transition");
   return { rect, lean, pivot };
+}
+
+/**
+ * A book lying flat on a pile (`data-lying`, the shelf's stack of story books): measured as the book standing up whose
+ * spine, turned a quarter to the left about its bottom left corner (`lean` -90°), lies where `spine` lies – so it flies
+ * from the pile and stands up as it lifts, as a hand takes a book off a pile. Standing, it is as tall as the lying spine
+ * is long, its spine as thick as the lying one is high, and that corner is the lying spine's bottom right.
+ */
+export function lying(spine: HTMLElement | { getBoundingClientRect: () => DOMRect }) {
+  const r = spine.getBoundingClientRect();
+  const rect = { left: r.right, right: r.right + r.height, top: r.bottom - r.width, bottom: r.bottom, width: r.height, height: r.width };
+  return { rect, lean: -90, pivot: { left: r.right, bottom: r.bottom } };
 }
 
 type Built = ReturnType<typeof buildBook>;

@@ -522,6 +522,13 @@ describe("the app's name", () => {
     expect(rule(".shelf-search-sign")).toContain("position: absolute;");
     const books = readFileSync("src/styles/bookshelf-books.css", "utf8");
     for (const text of [shelf, css, books]) expect(text).not.toContain("shelf-carving");
+    // About us and feedback are one object, the „i“ block with a letter leaning against it: its menu ends with the words
+    // asking for feedback and the mail button, and no feedback slip of its own lies beside it (user request, 8 December 2026).
+    const options = readFileSync("src/components/RoomOptions.tsx", "utf8");
+    const notes = options.slice(options.indexOf("export function RoomNotes"), options.indexOf("function FeedbackNote"));
+    expect(notes).toMatch(/<ParentsNote \/>\s*<FeedbackNote \/>/);
+    expect(notes).toContain("room-info-envelope");
+    for (const text of [shelf, css, options]) expect(text).not.toMatch(/RoomFeedback|room-feedback/);
   });
 
   test("the title's o of „Grow“ is the picture of Papa Fox reading to his child, and that picture is there", () => {
@@ -843,11 +850,11 @@ test("the Alltagshelfer stand first on the shelf, the Timer top left, Zähne put
     .join("")
     .match(/s+/g);
   expect(runs).toHaveLength(1);
-  // „More Stories“ stands as a small crate holding its one book, the series' last thing (`ShelfCrate`, user
-  // request, 8 December 2026): only one, and only a story of the series.
+  // „More Stories“ lies as a pile of books, one per sort, the series' last thing (`ShelfStack`, user choice, 8
+  // December 2026): only one, and only a story of the series.
   const series = helpers.filter((e) => e.game?.series);
-  expect(SHELF.filter((e) => e.game?.crate).map((e) => e.href)).toEqual(["/alltagsgeschichten/"]);
-  expect(series.at(-1)?.game?.crate).toBe(true);
+  expect(SHELF.filter((e) => e.game?.stack).map((e) => e.href)).toEqual(["/alltagsgeschichten/"]);
+  expect(series.at(-1)?.game?.stack).toBe(true);
 });
 
 // User decision, November 2026: a game still being built is reached only from the management page, so no child or
