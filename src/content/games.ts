@@ -63,11 +63,12 @@ export interface Game {
    */
   series?: true;
   /**
-   * On the shelf its book stands alone in a small open wooden crate, last among the read-aloud stories (user request, 8
-   * December 2026: the stories searched for less, seen as „more stories“): the crate's front says its `spine` in two
-   * lines, and one tap lifts the book out (`ShelfCrate`).
+   * On the shelf it stands as a stack of books lying flat, last among the read-aloud stories (user request, 8 December
+   * 2026: the stories searched for less, seen as „more stories“; first a crate, then the stack, chosen from six drafts):
+   * one book for each of its sorts, its short name across the spine, under a paper tag saying its `spine` in two lines.
+   * A tap on a book takes it out and opens the game at that sort's cards (`ShelfStack`, `openSort`).
    */
-  crate?: true;
+  stack?: true;
   /**
    * It plays by itself like a short film with music, a sequence of steps to a song or tune (the Timer, Zähne putzen,
    * Hände waschen, Aufs Töpfchen): its book's spine on the shelf carries a small drawn mark of a screen with a play
@@ -315,7 +316,7 @@ export const CATEGORIES: Category[] = [
         // published it (user request, 8 December 2026): its spine shows Tapsi ill on the sofa from „Tapsi Feels Ill“ (a bear's hug looked like the cover of „Gefühle“).
         href: "/alltagsgeschichten/",
         series: true,
-        crate: true,
+        stack: true,
         spine: { en: "More Stories", de: "Mehr Stories", zh: "更多故事", hi: "और कहानियाँ", es: "Más cuentos", ar: "المزيد من القصص", ru: "Ещё истории" },
         emoji: "📚",
         title: EVERYDAY_TITLE,

@@ -81,6 +81,20 @@ export const SORTS: Record<StorySort, EnglishFirst> = {
   alltag: { en: "Every day", de: "Jeden Tag", zh: "每一天", hi: "हर दिन", es: "Cada día", ar: "كل يوم", ru: "Каждый день" },
 };
 
+/**
+ * Each sort's short name, on its book lying in the stack „More Stories“ on the shelf (`ShelfStack`, user request, 8
+ * December 2026): one or two plain words, so it stands in one line on the narrow book, where the sort's full name over its
+ * cards would be too small to read.
+ */
+export const SORT_SPINES: Record<StorySort, EnglishFirst> = {
+  arzt: { en: "Doctor", de: "Arzt", zh: "看医生", hi: "डॉक्टर", es: "Médico", ar: "الطبيب", ru: "Врач" },
+  abschied: { en: "Goodbye", de: "Abschied", zh: "分别", hi: "अलविदा", es: "Adiós", ar: "الوداع", ru: "Прощание" },
+  angst: { en: "Fear", de: "Angst", zh: "害怕", hi: "डर", es: "Miedo", ar: "الخوف", ru: "Страх" },
+  wut: { en: "Anger", de: "Wut", zh: "生气", hi: "गुस्सा", es: "Enojo", ar: "الغضب", ru: "Злость" },
+  unterwegs: { en: "On the go", de: "Unterwegs", zh: "出门", hi: "रास्ते में", es: "De camino", ar: "في الطريق", ru: "В дороге" },
+  alltag: { en: "Every day", de: "Alltag", zh: "每一天", hi: "हर दिन", es: "Cada día", ar: "كل يوم", ru: "Будни" },
+};
+
 /** Each story's title by its id, on its card and in the browser tab. */
 export const STORY_TITLES: Record<string, EnglishFirst> = {
   krank: {

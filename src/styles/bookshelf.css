@@ -823,7 +823,7 @@
   pointer-events: none;
 }
 
-.shelf-box :is(.shelf-book, .shelf-toy, .shelf-daily, .shelf-calendar, .shelf-crate, .shelf-spines > .shelf-spine, .shelf-lying) {
+.shelf-box :is(.shelf-book, .shelf-toy, .shelf-daily, .shelf-calendar, .shelf-story-stack, .shelf-story-book, .shelf-spines > .shelf-spine, .shelf-lying) {
   pointer-events: auto;
 }
 
@@ -835,7 +835,8 @@
 .shelf-daily-row,
 .shelf-daily-books,
 .shelf-bundle,
-.shelf-crate,
+.shelf-story-stack,
+.shelf-story-book,
 .shelf-spine,
 .shelf-stack,
 .shelf-lying,

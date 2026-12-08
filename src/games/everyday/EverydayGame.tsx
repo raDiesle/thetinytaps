@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router";
 import { ChapterBook, withPictures } from "@/components/ChapterBook";
 import type { NextLevel } from "@/components/GameEnd";
 import { GameShell, type GameMode, useLeaveGame, useLevelOnScreen } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
+import { afterPageMotion } from "@/lib/pageMotion";
 import { stepIndexInAddress } from "@/lib/stepAddress";
 import { EVERYDAY_TITLE, pagesLabel, SORTS } from "./names";
+import { sortToOpen } from "./openSort";
 import { DEFAULT_EVERYDAY_SETTINGS, EVERYDAY_SETTINGS_KEY } from "./settings";
 import { EVERYDAY_STORIES, type EverydayStory, pagesOf, type StorySort, titleOf } from "./stories";
 import { EVERYDAY_TRANSLATIONS, EVERYDAY_VOICE, picturesOf } from "./story";
@@ -45,12 +48,37 @@ export function EverydayGame() {
     tag: pagesLabel(PAGE_COUNT[story.id], language),
   }));
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
+  useGlideToSort();
   return (
     <GameShell previews={previews} title={t(EVERYDAY_TITLE)} modes={modes} mode={story?.id} onMode={(id) => update({ story: id })}>
       {story && <Stories key={story.id} first={story} />}
     </GameShell>
   );
 }
+
+/**
+ * Opened from one of the shelf's lying books (`openSort`, the stack of „More Stories“): once the book has flown and the
+ * page lies still, the menu glides down to that sort's cards – the cards keep their order and place (root CLAUDE.md), the
+ * child only finds itself where the book it took said. Never before the page lies still: the flying book shows the menu
+ * from its top.
+ */
+function useGlideToSort() {
+  const sort = sortToOpen(useLocation().state);
+  useEffect(() => {
+    const first = sort && PLAYED.find((s) => s.sort === sort);
+    if (!first) return;
+    return afterPageMotion(() => {
+      const card = document.querySelector(`.mode-list [data-mode="${first.id}"]`);
+      const mark = card?.closest(".mode-group")?.querySelector(".mode-group-label") ?? card;
+      if (!mark) return;
+      const top = mark.getBoundingClientRect().top + window.scrollY - GLIDE_MARGIN;
+      if (top > 0) window.scrollTo({ top, behavior: "smooth" });
+    });
+  }, [sort]);
+}
+
+/** How far above a sort's name the menu stops gliding, in px, so the name is seen whole. */
+const GLIDE_MARGIN = 12;
 
 /** A story in the other languages, as far as they are loaded (`EVERYDAY_TRANSLATIONS` holds every story's by language). */
 const translationsOf = (story: EverydayStory) =>

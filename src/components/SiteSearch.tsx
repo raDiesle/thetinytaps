@@ -9,7 +9,7 @@ import { lazyPart } from "@/lib/lazyPart";
  * first a search, „insbesondere für die Stories hilfreich“, then „Menü“, „praktisch den Nutzen eines alternativen
  * Menüs“): small on the shelf – a little paper sign with a drawn magnifier and „Menu“ (the word says „everything is
  * here“, the glass „and it can be found“; user decision, 8 December 2026: three lines only said „menu“ twice), pinned
- * up in the top right corner of the everyday helpers' compartment above the crate of more stories – and only once
+ * up in the top right corner of the everyday helpers' compartment above the stack of more stories – and only once
  * tapped a sheet over the whole screen with everything there is as a map, a book's table of contents for the whole
  * site, and a field above it that narrows it to what a word finds (SearchSheet.tsx). A tap on a line opens that very page or level.
  */
