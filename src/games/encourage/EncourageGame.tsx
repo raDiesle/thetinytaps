@@ -27,7 +27,7 @@ export function EncourageGame() {
     { id: "poster", emoji: "🖨️", title: t(MODE_POSTER), note: t(MODE_POSTER_NOTE), art: <PosterCard title={t(MODE_POSTER)} note={t(MODE_POSTER_NOTE)} /> },
   ];
   return (
-    <GameShell title={t(ENCOURAGE_TITLE)} modes={modes} mode={mode} onMode={(id) => setMode(id as EncourageMode)}>
+    <GameShell title={t(ENCOURAGE_TITLE)} modes={modes} fill mode={mode} onMode={(id) => setMode(id as EncourageMode)}>
       {mode === "poster" ? <PosterView settings={settings} update={update} /> : <EncouragePlay settings={settings} />}
     </GameShell>
   );

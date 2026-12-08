@@ -276,7 +276,8 @@ live tool lists. First `account-usage` once (30 November 2026: Pro, yearly, mode
   chose itself with `confirm: true`, without asking (user decision, 7 December 2026, for the songs about feelings:
   „wähle wieder selbst aus, welche Versionen wir verwenden und runterladen“) – one download per song and language, only
   the take chosen, never a second to compare. Only that downloaded file may be used (terms, see above). The songs about
-  feelings (`src/content/feelingSongDrafts.ts`, area P) are made German first, then English, then the others
+  feelings (`src/content/feelingSongDrafts.ts`, area P; every song after the Mutmach-Lied in a file of its own in
+  `src/content/feelingSongs/`, a song's own intro and ending tags in `intro` and `ending`) are made German first, then English, then the others
   (`FEELING_SONG_ORDER`).
 - Measure, convert and build it in as below, as with a song the user downloaded.
 

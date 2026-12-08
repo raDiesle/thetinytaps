@@ -189,6 +189,24 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   - The game slides the old picture out for two beats after a change of scene (`SCENE_MS`), so a `--shots` jump right
     into a new scene still shows the old one – only the jump does that, a continuous render is right. To look at a
     part, take a pair of shots (`--shots 40,41.5`) and judge the second.
+- `mutmachlied/`: the Mutmach-Lied „Komm in den Arm“ (P-10, user request, 8 December 2026), at
+  `/management/video-mutmachlied/`, **one per language whose song file is there** (`SONG_LANGUAGES` of
+  `src/games/encourage/song.ts` and its length in `SONG_SECONDS`; Chinese, Hindi and Arabic have their sung lines
+  already and join by that data alone): the intro's book with its `INTRO_VIDEOS` title, whose first page is the
+  video's first picture, then the poster's painted pictures (`PICTURES` of `poster.tsx`) changing slowly with what is
+  sung – one picture per sung line's meaning (`LINE_SENTENCES`, the chorus's „glad“ line its own), turned
+  `TURN_LEAD_S` before the line as the poster turns it, crossfaded over `FADE_SECONDS`, never held under `MIN_HOLD`
+  (a shorter one is dropped, a repeat merged), zooming in by a few per cent while it stands (`MAX_ZOOM`) – the 4 : 3
+  picture in the middle of the 16 : 9 frame with its own edges mirrored and blurred beside it, no words in it; then
+  the pin board, the paper fading over. `bun run video mutmachlied --sprache <language>` writes the MP4, the `.srt`
+  (from `sung/sung-<language>.json`, Suno's lyrics alignment of the clip, 32 lines each checked against the song's
+  words in `FEELING_SONGS`), `.youtube.txt` (chapters: the chorus, the three verses by what they tell, the outro, the
+  pin board) and with `--vorschaubild` the thumbnail (the hug, the title's band at the foot, the `Logo` top right).
+  Its sound is the intro's, the song at the poster's own loudness (`SONG_VOLUME`) and the pin board's – nothing over
+  the song. The poster is still `unfinished`, so its search texts wait in `SEO_TEXTS`: the YouTube text reads them with
+  `seoWords(…, { unpublished: true })`, and its address leads to the page only once the poster is published. The
+  pictures are 600 × 450, below the 1100 px a picture shown big should have (see below): bigger ones go into the
+  picture queue before the upload. No Short of the chorus yet: nothing here makes Shorts so far.
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the

@@ -1,4 +1,4 @@
-import { type PageText, SITE_PROMISE, seoFor } from "@/content/seo";
+import { type PageText, SEO_TEXTS, SITE_PROMISE, seoFor } from "@/content/seo";
 import { byLanguage } from "@/content/texts";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 
@@ -15,9 +15,13 @@ export interface PageWords extends PageText {
   language: TargetLanguageId;
 }
 
-/** The search engine texts of `path` (a router address) in `language`, when that language has them. */
-export function seoWords(path: string, language: TargetLanguageId): PageWords | undefined {
-  const german = seoFor(path);
+/**
+ * The search engine texts of `path` (a router address) in `language`, when that language has them. A page still being
+ * built (`unfinished`) has none, unless `unpublished` asks for its waiting texts: a YouTube video's description is
+ * written before its game is published and needs its words in every language already.
+ */
+export function seoWords(path: string, language: TargetLanguageId, { unpublished = false } = {}): PageWords | undefined {
+  const german = seoFor(path) ?? (unpublished ? SEO_TEXTS.find((page) => page.path === path) : undefined);
   if (!german) return undefined;
   if (language === "de") return { ...german, promise: SITE_PROMISE, language };
   const translation = TRANSLATIONS[language];

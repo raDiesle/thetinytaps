@@ -20,6 +20,9 @@ geben: Lied-Modus oder Poster“), each a level with its own address: „Lied“
 Visualisierung wie beim Wizard für Tagesplaner“) – name on top, a drawing of what it opens, a short line for grown-ups
 under it (`modeCards.tsx`, laid into `GameMode.art`) – but one tap opens the mode, with no radio and no „Weiter“, since
 nothing is asked after it. Never back to a game that plays at once with printing behind ⚙️ (`encourage.test.ts`).
+The two cards fill the menu's whole room side by side (`GameShell fill`, `FILL_CARDS` in `src/lib/fitGrid.ts`), never in
+a card format of their own (user feedback, 8 December 2026: „die Menüs sollen nicht im Druckformat sein“ – at 1.6 : 1
+and at most 220 px high they stood small in the middle of the page).
 
 **„Lied“ starts at once**: the song begins on the big picture of „I love you“ without another tap (`EncouragePlay`, its
 first effect calls `song.start()`, which waits for the page to lie still). When it ends, ♪ stops it or the corner goes

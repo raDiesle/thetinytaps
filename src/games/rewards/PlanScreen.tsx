@@ -136,6 +136,19 @@ export function PlanScreen({
 
   // Taps a little next to a card still count for it (see tapTargets.ts).
   useEffect(() => (box.current ? forwardNearTaps(box.current) : undefined), []);
+  // Enter or Space on a card's ▶ (a keyboard's click, no pointer, `detail` 0) opens its game too; a tap opened it as the
+  // finger landed. The latest `openGame` is read through a ref, as the listener stays.
+  const opens = useRef<(key: string) => void>(() => {});
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const onClick = (e: MouseEvent) => {
+      const opener = e.detail === 0 && (e.target as Element).closest<HTMLElement>("[data-open-game]");
+      if (opener) opens.current(opener.dataset.openGame as string);
+    };
+    el.addEventListener("click", onClick);
+    return () => el.removeEventListener("click", onClick);
+  }, []);
 
   useEffect(() => {
     if (!undo) return;
@@ -307,6 +320,9 @@ export function PlanScreen({
       else if ((e.target as Element).closest("[data-big-day]")) countDown();
       return;
     }
+    // The ▶ on a card with a game opens that game; the card itself ticks like any other (user request, 8 December 2026).
+    const opener = (e.target as Element).closest<HTMLElement>("[data-open-game]");
+    if (opener) return openGame(opener.dataset.openGame as string);
     const header = (e.target as Element).closest<HTMLElement>("[data-day]");
     if (header) return pokeDay(header);
     const el = (e.target as Element).closest<HTMLElement>("[data-step]");
@@ -331,23 +347,31 @@ export function PlanScreen({
       playPop();
       return;
     }
-    // The teeth card opens Zähne putzen; leaving comes back here, and a finished brushing ticks this card.
-    const game = gameOf(step);
-    if (game) {
-      playPop();
-      waitForStep(pathname, routineStep(plan.id, key));
-      navigate(game, { state: { returnTo: pathname } satisfies RoutineVisit });
-      return;
-    }
-    // A ritual opens its words for the grown-up; „Gemacht“ under them ticks it as this tap would.
+    // A ritual opens its words for the grown-up; „Gemacht“ under them ticks it as this tap would. One with a game of
+    // its own („Wie geht's dir?“) is ticked at once, its game opened by its ▶.
     const words = ritualOf(step);
-    if (words) {
+    if (words && !words.game) {
       playPop();
       setRitual({ ritual: words, key });
       return;
     }
     tick(el, key);
   };
+
+  /**
+   * The ▶ on the card to do now (its field key `key`) tapped: its game opens (Zähne putzen, „Wie geht's dir?“), leaving
+   * it comes back here, and a game played to its end ticks this card (`waitForStep`, `takeFinishedStep`).
+   */
+  const openGame = (key: string) => {
+    const { day: stepDay, taskId } = parseCellKey(key);
+    const step = stepsOn(plan, stepDay).find((s) => s.id === taskId);
+    const game = step && gameOf(step);
+    if (!game) return;
+    playPop();
+    waitForStep(pathname, routineStep(plan.id, key));
+    navigate(game, { state: { returnTo: pathname } satisfies RoutineVisit });
+  };
+  opens.current = openGame;
 
   /**
    * The card to do now (its field key `key`, its element `el`): done, with a tick, and the next one glows – or,

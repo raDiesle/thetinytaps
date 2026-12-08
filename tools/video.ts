@@ -22,6 +22,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                     into the box along the ten-minute song, with its subtitles, text and (--vorschaubild) thumbnail
 //   bun run video zaehne --sprache es        Zähne putzen's whole routine along the Brush Your Teeth Song in that language,
 //                     with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail like the Tidy-Up Song's
+//   bun run video mutmachlied --sprache en   the Mutmach-Lied „Komm in den Arm“ with the poster's pictures, in each language
+//                     whose song file is there, with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail
 //   --tageszeit abends   the routine in the evening (default morning; zaehne only)
 //   --kind maedchen      the girl brushing (default the boy, junge; zaehne only)
 //   --fps 30          frames per second (default 60)
@@ -41,6 +43,7 @@ const VIDEOS: Record<string, string> = {
   aufraeumlied: "/management/video-aufraeumlied/",
   "aufraeumlied-10": "/management/video-aufraeumlied-10/",
   zaehne: "/management/video-zaehne/",
+  mutmachlied: "/management/video-mutmachlied/",
 };
 
 const args = process.argv.slice(2);

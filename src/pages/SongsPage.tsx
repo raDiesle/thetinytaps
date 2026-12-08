@@ -115,7 +115,7 @@ function FeelingSongPanel({ song }: { song: FeelingSongDraft }) {
               <PasteBlock field="Title" text={song.names[language.id]} />
               <PasteBlock field="Style of Music" text={`${song.style}, ${language.sungIn}`} />
               <PasteBlock field="Exclude Styles" text={song.exclude} />
-              <PasteBlock field="Lyrics" text={feelingLyricsOf(song.words[language.id])} />
+              <PasteBlock field="Lyrics" text={feelingLyricsOf(song.words[language.id], song)} />
             </div>
           ))}
         </div>

@@ -1155,16 +1155,21 @@ note about them (user request, 5 December 2026 – the print view shows what pap
 stay). A card done is plain for a child who can't read: its picture pales, the card keeps its frame, and a big green
 tick lands on the picture's middle (`.pl-tick`), never a small badge in a corner (same request).
 
-The teeth card, when it is the one to do, opens Zähne putzen instead of ticking (`gameOf`, `GAME_ROUTES` in `plan.ts`): the plan
+A card whose step is a game of the site (the teeth card, the ritual „Wie geht's dir?“; `gameOf`, `GAME_ROUTES` in
+`plan.ts`) is ticked by a tap at once like every other card, and opens its game only by a small round ▶ on its top
+right corner (`OpenGame` in `PlanSheet.tsx`, `data-open-game`, `openGame` in `PlanScreen`; user request, 8 December
+2026: „wenn man aber direkt auf die aktion klickt wird die aktion auf erledigt sofort gesetzt wie bei anderen aktionen
+auch“ – until then the tap on the card itself opened the game). The ▶ stands only on the card to do now, on the chart in
+use – never on paper, never while the chart is made – and never moves or glows. From the ▶ the plan
 navigates there with `{ returnTo }` in the router state (`src/lib/routine.ts`), `GameShell` plays at once without the
 start screen, and leaving (✕, Esc) goes back to the plan. The plan first notes the card (`waitForStep`, per
 visit), the brushing's end calls `finishRoutineStep`, and back on the plan `takeFinishedStep` ticks exactly that card –
 also a morning routine's teeth brushed after 14:00, which Zähne putzen files as evening. Left early with ✕, the card
 stays „Jetzt“. Such a step is part of the day, not play: no game counted, no play time, and `PlaytimeLock` lets it through. Under
 Bearbeiten a grown-up sets the card to „Nur abhaken“ (`PlanStep.noGame`) when the family brushes without the app.
-The ritual „Wie geht's dir?“ opens its game the same way (`Ritual.game`, C-33).
+The ritual „Wie geht's dir?“ opens its game the same way, by its ▶ (`Ritual.game`, C-33).
 
-A ritual's card (Mutmach-Sätze, Erzählen, Gute-Nacht-Sätze), tapped when it is the one to do, opens its words over the
+A ritual's card without a game (Mutmach-Sätze, Erzählen, Gute-Nacht-Sätze), tapped when it is the one to do, opens its words over the
 plan (`RitualDialog`) for the grown-up to read from; „✓ Gemacht“ ticks it like a tap on any other card, ✕, Esc or a tap
 beside it close it without a tick. The plan prints every ritual it has as a card after its pages (`ritualsOf`).
 The card „Gute-Nacht-Sätze“ shows tonight's encouraging sentence under its words (P-03, `GoodNightSentence.tsx`): one of
@@ -1175,8 +1180,9 @@ once recorded (`encourageVoice`). Only on the screen: the printed card keeps its
 ## Rules
 
 - A key never ticks a card – only a tap on the card to do does, so a child hammering keys doesn't finish the day.
-- A card whose game ticks it opens that game only when it is „Jetzt“ (never a done or later card), and the game always
-  comes back to the plan; never tick it by the tap as well. A finished game ticks the card it was opened for, whatever
+- A tap on a card always ticks it, also on a card with a game of the site: its game opens only from the card's ▶
+  (`OpenGame`), never from a tap on the card (user request, 8 December 2026; `plan.test.ts`). The ▶ shows only when the
+  card is „Jetzt“ (never a done or later card) and only on the chart in use, and the game always comes back to the plan. A finished game ticks the card it was opened for, whatever
   its own log says (by the clock a late morning brushing is an evening one), so the child never comes back to a card
   that still glows after brushing.
 - Few steps: three to six for two- and three-year-olds, `MAX_STEPS` at most, or `MAX_PART_STEPS` in each part of a day

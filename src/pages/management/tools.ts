@@ -60,6 +60,14 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
           "Intro, der Spielzeugkran hebt zum ruhigen Lied alle zwanzig Spielsachen in die Kiste, Pinnwand – in jeder Sprache, mit Untertiteln, Kapiteln und Vorschaubild",
         ideas: ["Y-09", "Y-36"],
       },
+      {
+        to: "/management/video-mutmachlied/",
+        emoji: "💛",
+        label: "Mutmach-Lied",
+        about:
+          "Intro, die Bilder des Posters „Mutmach-Sätze“ langsam zum Lied „Komm in den Arm“, Pinnwand – in jeder Sprache, deren Lied da ist, mit Untertiteln, Kapiteln und Vorschaubild",
+        ideas: ["P-10"],
+      },
       { to: "/management/video-zaehne/", emoji: "🪥", label: "Zähne putzen", about: "das ganze Zähneputzen zum Mitputzen aufnehmen", ideas: ["Y-06"] },
       {
         to: "/management/video-haende/",

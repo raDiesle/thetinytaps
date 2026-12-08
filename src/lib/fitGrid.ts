@@ -42,6 +42,17 @@ const PICTURE_EDGE = 4;
 /** `bestFit`'s shape for cards with a preview picture, their name lying across its foot. */
 export const PICTURE_CARDS = "picture";
 /**
+ * `bestFit`'s shape for cards that fill the menu's room (`GameShell fill`: Mutmach-Sätze's and „Du wählst“'s faces – name
+ * on top, picture, a line for grown-ups): no card format of their own (user feedback, 8 December 2026: „die Menüs
+ * sollen nicht im Druckformat sein“ – at a fixed 1.6 and at most 220 px high three cards stood two over one, small, with
+ * an empty cell), but a grid with every cell taken whose cells share the whole room down to the page's foot.
+ */
+export const FILL_CARDS = "fill";
+/** How much wider than tall a filling card's face looks best: a 3 : 2 picture with its name above and a line below it. */
+const FACE_ASPECT = 1.1;
+/** Every shape `bestFit` takes: an aspect for cards that are a picture, or one of the named shapes. */
+export type CardShape = number | typeof PICTURE_CARDS | typeof FILL_CARDS;
+/**
  * The room under a picture card for its start slips (`GameMode.starts`: Bewegungsabenteuer's lengths, each with its
  * stations and minutes, like „Abstillen“'s slips): the cell is that much taller than the picture. Matches
  * `--starts-room` on `.mode-has-starts` in `book.css`.
@@ -74,7 +85,7 @@ const PICTURE_GAP_PHONE = 10;
 const GROUPED_PICTURE_GAP = 22;
 const GROUPED_PICTURE_GAP_PHONE = 16;
 /** The gap between the cards of a list of this shape, `grouped` when it has named groups. */
-const gapFor = (phone: boolean, shape?: number | typeof PICTURE_CARDS, grouped = false) =>
+const gapFor = (phone: boolean, shape?: CardShape, grouped = false) =>
   shape === undefined
     ? phone
       ? GAP_PHONE
@@ -194,10 +205,11 @@ export function bestFit(
   height: number,
   phone: boolean,
   groups?: CardGroup[],
-  shape?: number | typeof PICTURE_CARDS,
+  shape?: CardShape,
   bigScreen = true,
   starts = false,
 ): Fit | null {
+  if (shape === FILL_CARDS) return bestFillFit(count, width, height, phone);
   if (shape === PICTURE_CARDS) {
     const below = starts ? (phone ? STARTS_ROOM_PHONE : STARTS_ROOM) : 0;
     return bestPictureFit(count, width, height, phone, groups, bigScreen ? MAX_PICTURE_ROW : Infinity, below);
@@ -218,6 +230,29 @@ export function bestFit(
     if (size > bestSize) {
       bestSize = size;
       best = { columns, row: Math.floor(Math.min(row, MAX_ROW)) };
+    }
+  }
+  return best;
+}
+
+/**
+ * The grid of `bestFit` for `FILL_CARDS`: of the grids that take every cell (three cards in a row or one under the
+ * other, never two over one), the one whose cells best hold a face (`FACE_ASPECT`), each row taking its share of the
+ * whole height – never capped by `MAX_ROW`.
+ */
+function bestFillFit(count: number, width: number, height: number, phone: boolean): Fit {
+  const gap = gapFor(phone, FILL_CARDS);
+  let best: Fit = { columns: Math.max(1, count), row: Math.floor(height) };
+  let bestSize = 0;
+  for (let columns = 1; columns <= Math.max(1, count); columns++) {
+    if (count % columns) continue;
+    const rows = count / columns;
+    const row = (height - (rows - 1) * gap) / rows;
+    const cardWidth = (width - (columns - 1) * gap) / columns;
+    const size = Math.min(cardWidth / FACE_ASPECT, row);
+    if (size > bestSize) {
+      bestSize = size;
+      best = { columns, row: Math.floor(Math.max(row, phone ? MIN_ROW_PHONE : MIN_ROW)) };
     }
   }
   return best;
@@ -333,7 +368,7 @@ function roomFor(part: HTMLElement, page: HTMLElement) {
  * `PICTURE_CARDS`, and their names are shrunk alike to stand in one line (`fitNames`); `starts` keeps room under each
  * picture card for its start slips (`STARTS_ROOM`).
  */
-export function useFitGrid(count: number, groups?: CardGroup[], shape?: number | typeof PICTURE_CARDS, starts = false) {
+export function useFitGrid(count: number, groups?: CardGroup[], shape?: CardShape, starts = false) {
   // Kept as state, so a menu shown again (e.g. after playing) is measured anew.
   const [list, setList] = useState<HTMLUListElement | null>(null);
   const [fit, setFit] = useState<Fit | null>(null);
@@ -393,12 +428,14 @@ export function useFitGrid(count: number, groups?: CardGroup[], shape?: number |
     ref: setList,
     // `picture-list`: every card of the list is sized like a picture card, also one still waiting for its picture.
     // `art-list`: cards that are a picture themselves (`aspect`), standing as close as picture cards.
+    // `fill-list`: such cards filling their cells (`FILL_CARDS`), with no shape of their own.
     // `grouped-list`: picture cards in named groups, standing a little further apart (GROUPED_PICTURE_GAP).
     className: [
       fit && "fit",
       shape === PICTURE_CARDS && "picture-list",
       shape === PICTURE_CARDS && anyNamed(groups) && "grouped-list",
-      typeof shape === "number" && "art-list",
+      (typeof shape === "number" || shape === FILL_CARDS) && "art-list",
+      shape === FILL_CARDS && "fill-list",
     ]
       .filter(Boolean)
       .join(" "),

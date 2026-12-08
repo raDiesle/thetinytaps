@@ -1,0 +1,117 @@
+/* The Mutmach-Lied video (`EncourageSongScene`): the poster's pictures on the 1920 × 1080 canvas, the paper over the pin
+   board's seam, and the thumbnail's words. */
+
+.vm-scene {
+  position: relative;
+  overflow: hidden;
+  background: #fffaf0;
+}
+
+/* The parts lie on each other at the canvas's corner. */
+.vm-scene > .vi-scene,
+.vm-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* One picture with its world at both sides, grown slowly from the middle. */
+.vm-layer {
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 50% 50%;
+}
+
+.vm-layer > img {
+  position: absolute;
+  top: 0;
+  height: 1080px;
+  object-fit: cover;
+}
+
+/* The picture mirrored at its sides, softened and paler, so it goes on without drawing the eye. */
+.vm-side {
+  filter: blur(7px) saturate(0.8);
+  transform: scaleX(-1);
+}
+
+.vm-side-veil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1080px;
+  background: linear-gradient(to left, rgb(255 250 240 / 0.15), rgb(255 250 240 / 0.45));
+}
+
+.vm-side-veil-right {
+  left: auto;
+  right: 0;
+  background: linear-gradient(to right, rgb(255 250 240 / 0.15), rgb(255 250 240 / 0.45));
+}
+
+/* The picture itself, with a soft shadow at its edges that sets it off from its mirrored world. */
+.vm-picture {
+  box-shadow: 0 0 40px rgb(59 42 32 / 0.25);
+}
+
+.vm-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The thumbnail: the song's name in one band over the picture's foot, big enough to read on a phone's small picture,
+   the faces above it seen whole; the site's name small in the top right corner. */
+.vm-thumb-words {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 26px 44px 32px;
+  translate: -50% 0;
+  rotate: -1.5deg;
+  background: #fffaf0;
+  border-radius: 32px;
+  box-shadow:
+    0 0 0 7px #3b2a20,
+    0 16px 0 7px rgb(59 42 32 / 0.3);
+  font-family: var(--font-rounded);
+  font-size: 150px;
+  white-space: nowrap;
+}
+
+.vm-thumb-words p {
+  margin: 0;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.vm-thumb-big {
+  color: #d8402f;
+  font-size: 1em;
+}
+
+.vm-thumb-kind {
+  padding: 14px 36px 20px;
+  border-radius: 999px;
+  background: #ffd84a;
+  box-shadow: 0 0 0 6px #3b2a20;
+  color: #2e2236;
+  font-size: 0.5em;
+}
+
+.vm-thumb-logo {
+  position: absolute;
+  top: 34px;
+  right: 44px;
+  padding: 14px 26px 10px;
+  background: rgb(255 250 240 / 0.92);
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.vm-thumb-logo .logo {
+  font-size: 54px;
+}
