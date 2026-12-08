@@ -1,7 +1,7 @@
 import type { QueuedPicture } from "@/content/pictureQueue";
 import { OWN_PICTURES, type OwnPicture } from "./sheets";
 
-// The new painted pictures of „Zum Ausdrucken“ (P-02, P-04, P-13, P-14, P-15), as the picture queue takes them until
+// The new painted pictures of „Sprüche & Karten“ (P-02, P-04, P-13, P-14, P-15), as the picture queue takes them until
 // they are made (`/bild-erzeugen`, in a Claude cloud session: Zscaler blocks Gemini on the Mac). Everything that already
 // has a picture elsewhere takes that one (the poster's ten, Gefühle's faces, needs and comfort, Kita-Start's day), so
 // these are only the moments no game paints yet. Small pictures of one look, four to a 1K sheet of Lite, with the same
@@ -250,13 +250,13 @@ const MADE = new Set<OwnPicture>([
 export const PRINTABLES_PICTURE_QUEUE: QueuedPicture[] = OWN_PICTURES.filter((id) => !MADE.has(id)).map((id) => ({
   id: `ausdrucken-${id}`,
   file: pictureFile(id),
-  use: `Zum Ausdrucken: das Bild „${id}“ auf den Karten und Postern`,
+  use: `Sprüche & Karten: das Bild „${id}“ auf den Karten und Postern`,
   prompt: `${MOMENTS[id].look === "two" ? TWO_CHILDREN : WITH_GROWN_UP} ${MOMENTS[id].moment}`,
   aspect: "4:3",
   size: "600x450",
   quality: 72,
   ref: REFS,
   after:
-    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it, tap its tile, and ⚙️ → „Seiten“): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once all are made, take `unfinished` off „Zum Ausdrucken“ in `src/content/games.ts` only after the user checked the title in the trade mark registers (P-06), then `bun run previews /zum-ausdrucken/` and `bun run previews /gefuehle/`.",
+    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it on the long page): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once all are made, take `unfinished` off „Sprüche & Karten“ in `src/content/games.ts` only after the user checked the title in the trade mark registers (P-06), then `bun run previews /gefuehle/`.",
   date: "2026-12-07",
 }));

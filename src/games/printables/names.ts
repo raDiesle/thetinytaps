@@ -4,24 +4,25 @@ import type { EnglishFirst } from "@/lib/language";
 // table answers for them (`inlineTexts.test.ts`). English first, in all seven app languages, plain words of our own (P-06:
 // the user checks names in the trade mark registers before they are published).
 
-/** The game's name, in the browser tab and in the book „Gefühle“. */
+/** The game's name, in the browser tab and in the book „Gefühle“ (user request, 8 December 2026: „Zum Ausdrucken“ said
+ * only what one does with it, the sayings are what it is about). */
 export const PRINTABLES_TITLE: EnglishFirst = {
-  en: "Things to Print",
-  de: "Zum Ausdrucken",
-  zh: "打印小卡片",
-  hi: "छापने के लिए",
-  es: "Para imprimir",
-  ar: "للطباعة",
-  ru: "Для печати",
+  en: "Sayings & Cards",
+  de: "Sprüche & Karten",
+  zh: "暖心话与小卡片",
+  hi: "प्यारी बातें और कार्ड",
+  es: "Frases y tarjetas",
+  ar: "عبارات وبطاقات",
+  ru: "Добрые слова и карточки",
 };
 
 /** Its line for grown-ups. */
 export const PRINTABLES_BLURB: EnglishFirst = {
-  en: "Feelings cards, posters, colouring pages",
-  de: "Gefühle: Karten, Poster, Ausmalbilder",
-  zh: "关于情绪的卡片、海报和涂色页",
-  hi: "भावनाओं के कार्ड, पोस्टर और रंगने के चित्र",
-  es: "Tarjetas, pósteres y dibujos de emociones",
-  ar: "بطاقات وملصقات وصفحات تلوين عن المشاعر",
-  ru: "Карточки, плакаты и раскраски о чувствах",
+  en: "Sayings, cards and posters to print",
+  de: "Sprüche, Karten und Poster zum Drucken",
+  zh: "可打印的暖心话、情绪卡片和海报",
+  hi: "छापने के लिए प्यारी बातें, कार्ड और पोस्टर",
+  es: "Frases, tarjetas y pósteres para imprimir",
+  ar: "عبارات وبطاقات وملصقات عن المشاعر للطباعة",
+  ru: "Добрые слова, карточки и плакаты",
 };

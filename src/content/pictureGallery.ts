@@ -102,7 +102,7 @@ export const PICTURE_SOURCES: Record<string, PictureSource> = {
   adventure: { title: "Bewegungsabenteuer", hrefs: ["/abenteuer/"] },
   feelings: { title: "Gefühle", hrefs: ["/gefuehle/"] },
   encourage: { title: "Mutmach-Sätze", hrefs: ["/mutmach-saetze/"] },
-  printables: { title: "Zum Ausdrucken", hrefs: ["/zum-ausdrucken/"] },
+  printables: { title: "Sprüche & Karten", hrefs: ["/zum-ausdrucken/"] },
   cause: { title: "Was ist passiert?", hrefs: ["/was-ist-passiert/"] },
   animals: { title: "Was gehört zum Tier?", hrefs: ["/tiere/"] },
   together: { title: "Was gehört zusammen?", hrefs: ["/zusammen/"], numberedFrames: true },

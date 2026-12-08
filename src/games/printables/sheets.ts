@@ -1,9 +1,9 @@
 import { SENTENCES, type SentenceId } from "@/games/encourage/content";
 import type { WordKey, Words } from "./words";
 
-// The sheets of „Zum Ausdrucken“ (ideas P-02 to P-17), one card each in the game's menu, grouped by sort. Every sheet is
-// a set of things – sentences, feelings, steps – seen on the screen as tiles (a tap shows one big) and printed on A4
-// pages (`pages.tsx`). Pictures come from where they already are painted (the poster „Mutmach-Sätze“, Gefühle, Kita-Start:
+// The sheets of „Sprüche & Karten“ (ideas P-02 to P-17), all on one page one under the other, each with its own print
+// button. Every sheet is a set of things – sentences, feelings, steps – laid out on A4 pages (`pages.tsx`), shown on the
+// screen just as they are printed. Pictures come from where they already are painted (the poster „Mutmach-Sätze“, Gefühle, Kita-Start:
 // never a second picture for the same thing, area P) or are new, waiting in the queue (`pictures.ts`), or are drawn
 // here in SVG (`art.tsx`: hourglass, heart, the faces to colour in).
 
@@ -20,8 +20,8 @@ export type Pic =
   /** A drawing of this game (`art.tsx`). */
   | { draw: Drawing };
 
-/** The drawings of `art.tsx`: the faces of the fox and bear child to colour in, the bear child whole, the hourglass, the heart. */
-export type Drawing = "happy" | "sad" | "angry" | "afraid" | "tired" | "body" | "hourglass" | "heart";
+/** The drawings of `art.tsx`: the six faces of the fox and bear child to colour in, the bear child whole, the hourglass, the heart. */
+export type Drawing = "happy" | "sad" | "angry" | "afraid" | "tired" | "excited" | "body" | "hourglass" | "heart";
 
 /** The new pictures of this game (`bilder/<id>.webp`), each with its prompt in `pictures.ts`. */
 export const OWN_PICTURES = [
@@ -80,41 +80,50 @@ export interface Item {
   wash: string;
 }
 
-/** How a sheet is laid out on paper (`pages.tsx`). */
-export type Layout =
-  /** Cards to cut out, eight on an A4 page, each with its line for grown-ups. */
-  | "cards"
+/**
+ * One run of pages of a sheet, as it is printed (`pages.tsx`). Every page is full (user request, 8 December 2026: what is
+ * printed fills at least one A4 page – a short set of cards was merged with another into one sheet rather than printed
+ * on a half-empty page, `printables.test.ts`).
+ */
+export type Part =
+  /**
+   * Cards to cut out, two columns, `perPage` to a page (default 8, at most 10), each with its line for grown-ups; a
+   * last page holding half a page or less gets `tail` below its cards – the jar's label.
+   */
+  | { kind: "cards"; items: Item[]; title: WordKey; how?: WordKey; perPage?: number; tail?: "jar" }
   /** One poster of all items, two columns of picture beside words. */
-  | "poster"
-  /** The steps of one thing in a row, numbered, to hang up – and as cards. */
-  | "steps"
-  /** Faces and the bear child whole, only outlines, to colour in. */
-  | "colouring"
+  | { kind: "poster"; items: Item[]; title: WordKey; how?: WordKey }
+  /** The feelings wheel with its pointer. */
+  | { kind: "wheel"; items: Item[] }
+  /** Steps one under the other, numbered, to hang up. */
+  | { kind: "steps"; items: Item[]; title: WordKey; how?: WordKey }
+  /** Faces to colour in, 2 × 3. */
+  | { kind: "faces"; items: Item[]; how?: WordKey }
+  /** The bear child whole, to colour where a feeling sits. */
+  | { kind: "body"; item: Item }
   /** A page of text for grown-ups (P-05). */
-  | "read";
+  | { kind: "read" }
+  /** The cosy corner's sign, with the pictures of its items small round it. */
+  | { kind: "corner"; items: Item[] }
+  /** The Kita day's goodbye and the hearts for the bag; `wave` is the goodbye's picture. */
+  | { kind: "kita"; wave: Item };
 
-/** What a sheet adds on pages of its own after its items (`cards`: its steps also as cards to cut out). */
-export type Extra = "jar" | "wheel" | "corner" | "turns" | "kita" | "cards";
-
-/** The menu's sorts of sheets. */
-export type SheetKind = "words" | "feelings" | "together";
-
-/** One sheet: a card in the menu, its tiles on the screen, its pages on paper. */
+/** One sheet: a section of the page with its title and print button, its pages one after the other. */
 export interface Sheet {
-  /** Its id, the last part of its address (`/zum-ausdrucken/<id>/`), German as the game's address is. */
+  /** Its id, its step in the address (`?seite=<id>`), German as the game's address is. */
   id: string;
-  emoji: string;
-  kind: SheetKind;
   title: WordKey;
-  layout: Layout;
-  items: Item[];
-  /** The line for grown-ups over its pages (and under the tiles on the screen). */
-  how?: WordKey;
-  extra?: Extra;
+  parts: Part[];
 }
 
-/** The sorts' names, in the menu's order. */
-export const KINDS: Record<SheetKind, WordKey> = { words: "kindWords", feelings: "kindFeelings", together: "kindTogether" };
+/** Every item a sheet shows, each once (an item on two of its parts – a step also as a card – counted once). */
+export const sheetItems = (sheet: Sheet): Item[] => {
+  const all = sheet.parts.flatMap((part) => ("items" in part ? part.items : "item" in part ? [part.item] : "wave" in part ? [part.wave] : []));
+  return all.filter((item, i) => all.indexOf(item) === i);
+};
+
+/** The most cards on one page: two columns of five. */
+export const MAX_CARDS_PER_PAGE = 10;
 
 /** The themes of the encouraging sentences, each with its colour (P-02: the cards coloured by theme). */
 const THEME = {
@@ -212,123 +221,113 @@ const FEELINGS: { id: string; file: string; text: WordKey; note: WordKey; wash: 
   { id: "proud", file: "gefuehl-stolz", text: "proud", note: "noticeProud", wash: "#fbe0ec" },
 ];
 
-/** Every sheet, in the menu's order. */
+/** The ways to calm down (P-12, P-20). */
+const CALM: Item[] = [
+  feeling("breathe", "brauche-pusten", "calmBreathe", "whenCalmBreathe", "#dcecf8"),
+  feeling("hug", "brauche-kuscheln", "calmHug", "whenCalmHug", "#fde3df"),
+  feeling("drink", "brauche-trinken", "calmDrink", "whenCalmDrink", "#d9f2ef"),
+  feeling("rest", "brauche-ausruhen", "calmRest", "whenCalmRest", "#e0e8ff"),
+  feeling("corner", "brauche-allein", "calmCorner", "whenCalmCorner", "#f3e3f5"),
+  feeling("song", "brauche-lied", "calmSong", "whenCalmSong", "#fff1c9"),
+  feeling("air", "brauche-luft", "calmAir", "whenCalmAir", "#e2f3dc"),
+  feeling("move", "brauche-toben", "calmMove", "whenCalmMove", "#ffe6cc"),
+  own("calm-count", "calmCount", "whenCalmCount", "#fbe0ec"),
+  own("calm-jar", "calmJar", "whenCalmJar", "#e8e1f5"),
+];
+
+/** Comforting a friend (P-14). */
+const COMFORT: Item[] = [
+  own("comfort-ask", "comfortAsk", undefined, "#fff1c9"),
+  feeling("teddy", "trost-teddy", "comfortTeddy", undefined, "#ffe6cc"),
+  own("comfort-sit", "comfortSit", undefined, "#e2f3dc"),
+  feeling("stroke", "trost-stroke", "comfortStroke", undefined, "#dcecf8"),
+  feeling("comfort-hug", "trost-hug", "comfortHug", undefined, "#fde3df"),
+  own("comfort-grownup", "comfortGrownUp", undefined, "#e0e8ff"),
+];
+
+/** The four steps of making up (P-13). */
+const MAKE_UP: Item[] = [
+  own("makeup-stop", "makeUpStop", undefined, "#dcecf8"),
+  own("makeup-say", "makeUpSay", undefined, "#fff1c9"),
+  own("makeup-solve", "makeUpSolve", undefined, "#e2f3dc"),
+  own("makeup-good", "makeUpGood", undefined, "#fde3df"),
+];
+
+/** „First you, then me“ in three steps (P-15). */
+const TURNS: Item[] = [
+  own("turn-play", "turnPlay", undefined, "#e2f3dc"),
+  own("turn-give", "turnGive", undefined, "#ffe6cc"),
+  own("turn-mine", "turnMine", undefined, "#dcecf8"),
+];
+
+/** The „I'm next!“ card (P-15). */
+const WAIT_CARD: Item = { id: "card", pic: { draw: "hourglass" }, text: "waitCard", note: "waitHow", wash: "#fff1c9" };
+
+/** The Kita day until pick-up (P-16). */
+const KITA: Item[] = [
+  { id: "arrive", pic: { from: "kita", file: "kita-ankommen" }, text: "kitaArrive", wash: "#fff1c9" },
+  { id: "wave", pic: { from: "kita", file: "kita-winken" }, text: "kitaWave", wash: "#fde3df" },
+  { id: "play", pic: { from: "kita", file: "kita-spielen" }, text: "kitaPlay", wash: "#e2f3dc" },
+  { id: "eat", pic: { from: "kita", file: "kita-essen" }, text: "kitaEat", wash: "#ffe6cc" },
+  { id: "sleep", pic: { from: "kita", file: "kita-schlafen" }, text: "kitaSleep", wash: "#e0e8ff" },
+  { id: "outside", pic: { from: "kita", file: "kita-draussen" }, text: "kitaOutside", wash: "#d9f2ef" },
+  { id: "pickup", pic: { from: "kita", file: "kita-da" }, text: "kitaPickUp", wash: "#fbe0ec" },
+];
+
+const FEELING_ITEMS = FEELINGS.map((f) => feeling(f.id, f.file, f.text, f.note, f.wash));
+
+/**
+ * Every sheet, in the page's order, one under the other. Each fills its pages: the calming and the comforting cards
+ * share one sheet, as do making up and taking turns, whose cards fill one page together (user request, 8 December 2026).
+ */
 export const SHEETS: Sheet[] = [
-  { id: "mutmach-karten", emoji: "🃏", kind: "words", title: "sheetCards", layout: "cards", items: CARDS, how: "cardsHow", extra: "jar" },
-  { id: "ich-saetze", emoji: "🗣️", kind: "words", title: "sheetSelf", layout: "cards", items: SELF, how: "selfHow" },
-  { id: "warum", emoji: "📝", kind: "words", title: "sheetWhy", layout: "read", items: [] },
+  { id: "mutmach-karten", title: "sheetCards", parts: [{ kind: "cards", items: CARDS, title: "sheetCards", how: "cardsHow", tail: "jar" }] },
+  { id: "ich-saetze", title: "sheetSelf", parts: [{ kind: "cards", items: SELF, title: "sheetSelf", how: "selfHow" }] },
+  { id: "warum", title: "sheetWhy", parts: [{ kind: "read" }] },
   {
     id: "gefuehle-poster",
-    emoji: "🎭",
-    kind: "feelings",
     title: "sheetFeelings",
-    layout: "poster",
-    items: FEELINGS.map((f) => feeling(f.id, f.file, f.text, f.note, f.wash)),
-    how: "feelingsParents",
-    extra: "wheel",
+    parts: [
+      { kind: "poster", items: FEELING_ITEMS, title: "feelingsTitle", how: "feelingsParents" },
+      { kind: "wheel", items: FEELING_ITEMS },
+    ],
   },
   {
     id: "ausmalen",
-    emoji: "🖍️",
-    kind: "feelings",
     title: "sheetColour",
-    layout: "colouring",
-    items: [
-      { id: "happy", pic: { draw: "happy" }, text: "happy", wash: "#fff1c9" },
-      { id: "sad", pic: { draw: "sad" }, text: "sad", wash: "#dcecf8" },
-      { id: "angry", pic: { draw: "angry" }, text: "angry", wash: "#fde3df" },
-      { id: "afraid", pic: { draw: "afraid" }, text: "afraid", wash: "#e8e1f5" },
-      { id: "tired", pic: { draw: "tired" }, text: "tired", wash: "#e0e8ff" },
-      { id: "where", pic: { draw: "body" }, text: "whereTitle", note: "whereParents", wash: "#e2f3dc" },
+    parts: [
+      {
+        kind: "faces",
+        items: (["happy", "sad", "angry", "afraid", "tired", "excited"] as const).map((id) => ({ id, pic: { draw: id }, text: id, wash: "#fff" })),
+        how: "colourParents",
+      },
+      { kind: "body", item: { id: "where", pic: { draw: "body" }, text: "whereTitle", note: "whereParents", wash: "#fff" } },
     ],
-    how: "colourParents",
   },
   {
-    id: "ruhe-karten",
-    emoji: "🫧",
-    kind: "feelings",
-    title: "sheetCalm",
-    layout: "cards",
-    items: [
-      feeling("breathe", "brauche-pusten", "calmBreathe", "whenCalmBreathe", "#dcecf8"),
-      feeling("hug", "brauche-kuscheln", "calmHug", "whenCalmHug", "#fde3df"),
-      feeling("drink", "brauche-trinken", "calmDrink", "whenCalmDrink", "#d9f2ef"),
-      feeling("rest", "brauche-ausruhen", "calmRest", "whenCalmRest", "#e0e8ff"),
-      feeling("corner", "brauche-allein", "calmCorner", "whenCalmCorner", "#f3e3f5"),
-      feeling("song", "brauche-lied", "calmSong", "whenCalmSong", "#fff1c9"),
-      feeling("air", "brauche-luft", "calmAir", "whenCalmAir", "#e2f3dc"),
-      feeling("move", "brauche-toben", "calmMove", "whenCalmMove", "#ffe6cc"),
-      own("calm-count", "calmCount", "whenCalmCount", "#fbe0ec"),
-      own("calm-jar", "calmJar", "whenCalmJar", "#e8e1f5"),
+    id: "ruhe-und-trost",
+    title: "sheetCalmComfort",
+    parts: [
+      { kind: "cards", items: CALM, title: "sheetCalm", how: "calmHow", perPage: MAX_CARDS_PER_PAGE },
+      { kind: "cards", items: COMFORT, title: "sheetComfort", how: "comfortHow" },
+      { kind: "corner", items: CALM },
     ],
-    how: "calmHow",
-    extra: "corner",
   },
   {
-    id: "troesten",
-    emoji: "🫂",
-    kind: "together",
-    title: "sheetComfort",
-    layout: "cards",
-    items: [
-      own("comfort-ask", "comfortAsk", undefined, "#fff1c9"),
-      feeling("teddy", "trost-teddy", "comfortTeddy", undefined, "#ffe6cc"),
-      own("comfort-sit", "comfortSit", undefined, "#e2f3dc"),
-      feeling("stroke", "trost-stroke", "comfortStroke", undefined, "#dcecf8"),
-      feeling("hug", "trost-hug", "comfortHug", undefined, "#fde3df"),
-      own("comfort-grownup", "comfortGrownUp", undefined, "#e0e8ff"),
+    id: "miteinander",
+    title: "sheetTogether",
+    parts: [
+      { kind: "steps", items: MAKE_UP, title: "sheetMakeUp", how: "makeUpHow" },
+      { kind: "steps", items: TURNS, title: "turnTitle", how: "waitParents" },
+      { kind: "cards", items: [WAIT_CARD, ...TURNS, ...MAKE_UP], title: "sheetTogether" },
     ],
-    how: "comfortHow",
-  },
-  {
-    id: "wieder-gut",
-    emoji: "🤝",
-    kind: "together",
-    title: "sheetMakeUp",
-    layout: "steps",
-    items: [
-      own("makeup-stop", "makeUpStop", undefined, "#dcecf8"),
-      own("makeup-say", "makeUpSay", undefined, "#fff1c9"),
-      own("makeup-solve", "makeUpSolve", undefined, "#e2f3dc"),
-      own("makeup-good", "makeUpGood", undefined, "#fde3df"),
-    ],
-    how: "makeUpHow",
-    extra: "cards",
-  },
-  {
-    id: "warten",
-    emoji: "⏳",
-    kind: "together",
-    title: "sheetWait",
-    layout: "cards",
-    items: [
-      { id: "card", pic: { draw: "hourglass" }, text: "waitCard", note: "waitHow", wash: "#fff1c9" },
-      own("turn-play", "turnPlay", undefined, "#e2f3dc"),
-      own("turn-give", "turnGive", undefined, "#ffe6cc"),
-      own("turn-mine", "turnMine", undefined, "#dcecf8"),
-    ],
-    how: "waitParents",
-    extra: "turns",
   },
   {
     id: "kita-tag",
-    emoji: "👋",
-    kind: "together",
     title: "sheetKita",
-    layout: "steps",
-    items: [
-      { id: "arrive", pic: { from: "kita", file: "kita-ankommen" }, text: "kitaArrive", wash: "#fff1c9" },
-      { id: "wave", pic: { from: "kita", file: "kita-winken" }, text: "kitaWave", wash: "#fde3df" },
-      { id: "play", pic: { from: "kita", file: "kita-spielen" }, text: "kitaPlay", wash: "#e2f3dc" },
-      { id: "eat", pic: { from: "kita", file: "kita-essen" }, text: "kitaEat", wash: "#ffe6cc" },
-      { id: "sleep", pic: { from: "kita", file: "kita-schlafen" }, text: "kitaSleep", wash: "#e0e8ff" },
-      { id: "outside", pic: { from: "kita", file: "kita-draussen" }, text: "kitaOutside", wash: "#d9f2ef" },
-      { id: "pickup", pic: { from: "kita", file: "kita-da" }, text: "kitaPickUp", wash: "#fbe0ec" },
+    parts: [
+      { kind: "steps", items: KITA, title: "sheetKita", how: "kitaHow" },
+      { kind: "kita", wave: KITA[1] },
     ],
-    how: "kitaHow",
-    extra: "kita",
   },
 ];
-
-/** The sheet with id `id`. */
-export const sheetOf = (id: string | undefined) => SHEETS.find((sheet) => sheet.id === id);

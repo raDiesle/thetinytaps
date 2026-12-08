@@ -1,4 +1,4 @@
-/* „Zum Ausdrucken“ (P-02 to P-17): a sheet's tiles, one big, its pages on the screen and on paper. Prefix `prn-`. */
+/* „Sprüche & Karten“ (P-02 to P-17): every sheet's pages on one long page and on paper. Prefix `prn-`. */
 
 .prn-play {
   position: absolute;
@@ -8,40 +8,60 @@
   background: #fbf4e6;
 }
 
-/* ----- The tiles: every item of the sheet, as big as the room allows, scrolling where there are many ----- */
-.prn-tiles {
+/* ----- The long page: every sheet one under the other, its pages as they are printed ----- */
+.prn-scroll {
   flex: 1;
   min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 42vw), 1fr));
-  grid-auto-rows: max-content;
-  align-content: start;
-  gap: 1.6vmin;
-  padding: calc(var(--frame, 0px) + 1.5vmin) calc(var(--frame, 0px) + 2vmin);
-  padding-top: calc(var(--frame, 0px) + var(--corner-clear, 0px) * 0.7 + 1vmin);
+  padding: calc(var(--frame, 0px) + 2vmin) calc(var(--frame, 0px) + 3vmin) calc(var(--frame, 0px) + 6vmin);
   box-sizing: border-box;
   overflow-y: auto;
 }
 
-.prn-tile {
-  min-width: 0;
+/* Printing all and how: beside the corner's ✕, clear of the notes in the top right. */
+.prn-head {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.5rem;
-  border: 0;
-  border-radius: 0.9rem;
-  box-shadow: 0 1px 3px rgb(61 48 69 / 18%);
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.2rem;
+  min-height: var(--corner-clear, 0px);
+  padding-inline: var(--corner-clear, 0px);
+  box-sizing: border-box;
 }
 
-.prn-tile-pic {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 0.6rem;
+.prn-sheet {
+  margin-top: 5vmin;
+}
+
+/* A sheet's name and its print button over its pages. */
+.prn-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.2rem;
+  margin-bottom: 2.4vmin;
+}
+
+.prn-sheet-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.15rem, 3.6vmin, 1.8rem);
+  color: #5b3f52;
+  text-align: center;
+}
+
+/* The pages side by side as many as fit at a size whose words can still be read, else one under the other. */
+.prn-sheet-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 34rem));
+  justify-content: center;
+  gap: 3vmin;
+}
+
+.prn-sheet-pages .prn-page {
+  aspect-ratio: 210 / 297;
+  box-shadow: 0 2px 10px rgb(61 48 69 / 25%);
 }
 
 /* The sentence a grown-up reads aloud: the book's serif, its first letter big and red, as in every story. */
@@ -58,11 +78,6 @@
   font-size: 1.4em;
   font-weight: 700;
   line-height: 1;
-}
-
-.prn-tile-words {
-  font-size: clamp(0.8rem, 2.6vmin, 1.1rem);
-  text-align: center;
 }
 
 /* A picture still waiting (only on the dev server: players see only sheets whose pictures are all made). */
@@ -102,82 +117,11 @@
   stroke: #fff;
 }
 
-/* ----- One item big: its picture as big as the room allows, its words and the small line under it ----- */
-.prn-big {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2vmin;
-  padding: calc(var(--frame, 0px) + 2vmin);
-  padding-top: calc(var(--frame, 0px) + var(--corner-clear, 0px) * 0.5 + 1vmin);
-  box-sizing: border-box;
-}
-
-.prn-big-picture {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  container-type: size;
-}
-
-.prn-big-pic {
-  width: min(100cqw, 133.33cqh);
-  height: min(100cqh, 75cqw);
-  object-fit: cover;
-  border-radius: 1.4rem;
-  box-shadow: 0 2px 8px rgb(61 48 69 / 22%);
-}
-
-.prn-big-words {
-  flex: none;
-  max-width: 40em;
-  font-size: clamp(1.1rem, 4.6vmin, 2.2rem);
-  text-align: center;
-}
-
-/* The caption for grown-ups: small, at the one size of every caption. */
-.prn-big-note {
-  flex: none;
-  margin: 0;
-  max-width: 50em;
-  font-size: var(--caption-size, 0.85rem);
-  color: #6b5a63;
-  text-align: center;
-}
-
-/* ----- The pages on the screen (⚙️ → Pages): one under the other, each as wide as the screen's height allows ----- */
-.prn-screen-pages {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3vmin;
-  padding: calc(var(--frame, 0px) + 2vmin);
-  padding-top: calc(var(--frame, 0px) + var(--corner-clear, 0px) + 1vmin);
-  box-sizing: border-box;
-  overflow-y: auto;
-}
-
-.prn-screen-pages .prn-page {
-  flex: none;
-  width: min(100%, 64vh, 38rem);
-  aspect-ratio: 210 / 297;
-  box-shadow: 0 2px 10px rgb(61 48 69 / 25%);
-}
-
-/* ----- Behind ⚙️: printing ----- */
+/* ----- Printing: a button over each sheet and one for all ----- */
 .prn-print-button {
-  align-self: flex-start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
   font: inherit;
   font-weight: 700;
   padding: 0.55rem 1.4rem;
@@ -189,10 +133,18 @@
   cursor: pointer;
 }
 
+/* How many A4 pages it prints, small beside the word. */
+.prn-print-count {
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
 .prn-print-note {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--caption-size, 0.85rem);
   color: #6b5a63;
+  text-align: center;
 }
 
 /* ----- A page, on paper and on the screen: sized by its own width, so A4 printed and a small page alike ----- */
@@ -208,13 +160,18 @@
 
 .prn-page {
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  padding: 5.5cqw 5.5cqw 3cqw;
   background: #fffdf8;
   container-type: inline-size;
   overflow: hidden;
   color: #3d3045;
+}
+
+.prn-page-sheet {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 5.5cqw 5.5cqw 3cqw;
 }
 
 .prn-page-title {
@@ -249,14 +206,22 @@
   color: #8a6a7a;
 }
 
-/* Cards, eight to a page, with dashed lines to cut along. */
+/* Cards in two columns, as many rows as the page holds (`CardPages`), with dashed lines to cut along. */
 .prn-cards {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
   outline: 0.25cqw dashed #b9a99c;
+}
+
+/* The room under half a page of cards, for the jar's label. */
+.prn-jar-room {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .prn-card {
@@ -454,7 +419,7 @@
   color: #6b5a63;
 }
 
-/* The jar's label, twice. */
+/* The jar's label: under the last cards, or twice on a page of its own. */
 .prn-jars {
   flex: 1;
   display: flex;

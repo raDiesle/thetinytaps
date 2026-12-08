@@ -10,7 +10,6 @@ import { pageModuleFor, pageModules } from "../../tools/pageStart";
 import { isUnfinished } from "./games";
 import { LEVEL_IDS, levelPaths, pageOfLevel } from "./levelPages";
 import { EVERYDAY_STORIES } from "@/games/everyday/stories";
-import { SHEETS } from "@/games/printables/sheets";
 import { isNoIndex, MOVED_PATHS, NO_INDEX_PATHS, SEO_PAGES, SEO_TEXTS, seoFor } from "./seo";
 
 // A level's address (`/abenteuer/schatzinsel/`) had no built page, so GitHub Pages answered a shared link with
@@ -41,8 +40,6 @@ const REAL_LEVELS: Record<string, () => string[]> = {
   "/kettenreaktion/": () => idsIn("games/marbles/catalog.ts", "export const LEVELS", "];"),
   "/kleine-abenteuer/": () => idsIn("games/elevator/catalog.ts", "export const CARDS", "];"),
   "/abenteuer/": () => idsIn("games/adventure/catalog.ts", "const STORIES", "];"),
-  // One card per sheet, in `SHEETS`' order (PrintablesGame).
-  "/zum-ausdrucken/": () => SHEETS.map((sheet) => sheet.id),
 };
 
 test("every game whose route takes a level has its levels listed for the build, and no other", () => {

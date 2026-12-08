@@ -1,8 +1,8 @@
 import type { PrintablesWords } from "./words";
 
-// Zum Ausdrucken in Russian: to the child ты, to the grown-ups вы; no past tense and no short adjective about the child or the speaker.
+// Sprüche & Karten in Russian: to the child ты, to the grown-ups вы; no past tense and no short adjective about the child or the speaker.
 
-/** The texts of „Zum Ausdrucken“ in Russian. */
+/** The texts of „Sprüche & Karten“ in Russian. */
 export const RU: PrintablesWords = {
   sheetCards: "Карточки поддержки",
   sheetSelf: "Мои собственные слова",
@@ -12,11 +12,9 @@ export const RU: PrintablesWords = {
   sheetCalm: "Карточки спокойствия",
   sheetComfort: "Как утешить?",
   sheetMakeUp: "Миримся",
-  sheetWait: "Дальше моя очередь!",
   sheetKita: "Мой день в детском саду",
-  kindWords: "Добрые слова",
-  kindFeelings: "Чувства",
-  kindTogether: "С другими",
+  sheetCalmComfort: "Успокоиться и утешить",
+  sheetTogether: "Мириться и играть по очереди",
 
   loveAngry: "Я люблю тебя, даже когда ты злишься.",
   with: "Мне так нравится быть с тобой.",

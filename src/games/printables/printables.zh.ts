@@ -1,8 +1,8 @@
 import type { PrintablesWords } from "./words";
 
-// Zum Ausdrucken in Simplified Chinese: to the child 你, to the grown-ups 您.
+// Sprüche & Karten in Simplified Chinese: to the child 你, to the grown-ups 您.
 
-/** The texts of „Zum Ausdrucken“ in Chinese. */
+/** The texts of „Sprüche & Karten“ in Chinese. */
 export const ZH: PrintablesWords = {
   sheetCards: "鼓励卡片",
   sheetSelf: "我自己的话",
@@ -12,11 +12,9 @@ export const ZH: PrintablesWords = {
   sheetCalm: "平静卡片",
   sheetComfort: "我怎样安慰别人？",
   sheetMakeUp: "重新和好",
-  sheetWait: "下一个轮到我！",
   sheetKita: "我在幼儿园的一天",
-  kindWords: "温暖的话",
-  kindFeelings: "情绪",
-  kindTogether: "和别人一起",
+  sheetCalmComfort: "平静与安慰",
+  sheetTogether: "和好与轮流",
 
   loveAngry: "你生气的时候，我也爱你。",
   with: "我很喜欢和你在一起。",
