@@ -1,6 +1,5 @@
 import {
   type CSSProperties,
-  Fragment,
   type HTMLAttributes,
   type MouseEvent,
   type PointerEvent,
@@ -13,7 +12,6 @@ import {
 } from "react";
 import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
-import { MascotHead } from "@/components/Mascot";
 import { Logo } from "@/components/Logo";
 import { RoomFeedback, RoomGlobe, RoomHourglass, RoomNotes, RoomOffline, RoomSpeaker, RoomStickers } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
@@ -21,23 +19,13 @@ import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
 import { OPEN_EDITOR } from "@/games/rewards/openEditor";
 import { takeOutBook } from "@/lib/bookTravel";
+import { hasTouch } from "@/lib/device";
 import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/language";
 import { CALENDAR_TITLE, LEARNING_GAMES, READ_ALOUD_STORIES } from "@/lib/sharedTexts";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
-import {
-  BOOK_ASPECT,
-  BOOK_GAP,
-  DAILY_TALL,
-  planShelf,
-  type ShelfCell,
-  type ShelfLayout,
-  type ShelfRect,
-  type ShelfThing,
-  toySpan,
-  railUnder,
-} from "@/lib/shelfLayout";
+import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, type ShelfThing, toySpan, railUnder } from "@/lib/shelfLayout";
 import pictures from "./bilder/*.webp?glob";
 
 /** The picture hanging on the wall where there is room: the fox family and the bear family reading together. */
@@ -76,9 +64,9 @@ interface ShelfBook {
   calendar?: boolean;
   /** What the page it opens is told (`navigate`'s state): the calendar opens the Zeitplan right in its editor. */
   state?: unknown;
-  /** One of the read-aloud stories (`Game.series`): standing between the bookends, in the series' cloth with Tapsi's head. */
+  /** One of the read-aloud stories (`Game.series`): standing together in the series' cloth under their own sign. */
   series?: boolean;
-  /** The read-aloud stories' last book, standing as a booklet in a wooden crate of booklets (`Game.crate`, `ShelfCrate`). */
+  /** The read-aloud stories' last book, standing alone in a small wooden crate (`Game.crate`, `ShelfCrate`). */
   crate?: boolean;
   /** A toy standing on the board instead of a book (`Category.toy`), narrower than a picture book (`toySpan`). */
   toy?: "poster";
@@ -96,12 +84,6 @@ const DAILY_COLOURS = ["#2f78a8", "#3f8a4a", "#b0457a", "#c77d4f", "#2f5d62"];
 const SERIES_COLOUR = "#2c6e74";
 
 /**
- * How wide each of the two bookends round the read-aloud stories stands, in picture books' widths (`Bookend`): a wooden
- * block wide enough to be seen as one from the front, with a moon painted on it.
- */
-const BOOKEND = 0.24;
-
-/**
  * How wide each book spine out stands, in picture books' widths: wide enough for its name in one line, big enough to
  * read, and thick enough for a child's finger (user feedback, November 2026; six books once had 1.6 together, then
  * 0.27 each was still too thin to hit on a phone).
@@ -115,10 +97,18 @@ const DAILY_SPINE = 0.38;
 const CALENDAR_SPINES = 3;
 
 /**
- * How wide the crate of booklets stands among the books spine out, in their widths (`ShelfCrate`): its booklet as
- * wide as a book's spine, four thin ones beside it and the crate's boards round them.
+ * How wide the crate stands among the books spine out, in their widths (`ShelfCrate`): its one book and the crate's
+ * boards round it, wide enough for „More Stories“ in two lines on its tag (user request, 8 December 2026: the crate
+ * with four booklets beside the book was too wide).
  */
-const CRATE_SPINES = 2.45;
+const CRATE_SPINES = 1.5;
+
+/**
+ * The room between the helpers and the read-aloud stories, in picture books' widths: a little more than between two
+ * books, so the two groups and their signs are seen apart (the bookends that parted them were taken out, user request,
+ * 8 December 2026).
+ */
+const SERIES_GAP = 0.08;
 
 /**
  * How wide the ring calendar may grow, in its height (`--wide` in bookshelf-books.css): wider it looked too wide
@@ -201,16 +191,16 @@ const inShelfOrder = (books: ShelfBook[]) => [...books.filter((b) => b.calendar)
 
 /**
  * How wide the books spine out stand together, in picture books' widths: each book's and each tied volume's width, the
- * room between them (`DAILY_GAP`), at the foot of a book leaning against the tied books, and the two bookends round the
- * read-aloud stories with the room beside them. A new everyday helper widens it, never squeezes the rest.
+ * room between them (`DAILY_GAP`), at the foot of a book leaning against the tied books, and the room parting the
+ * read-aloud stories from the helpers (`SERIES_GAP`). A new everyday helper widens it, never squeezes the rest.
  */
 const DAILY_SPAN = (() => {
   const books = inShelfOrder(PLACES.find((place) => place[0].colour) ?? []);
   const spines = books.reduce((n, book) => n + (book.volumes?.length ?? (book.calendar ? CALENDAR_SPINES : book.crate ? CRATE_SPINES : 1)), 0);
   const upright = (book?: ShelfBook) => Boolean(book?.volumes || book?.calendar);
   const leaning = books.filter((book, i) => !upright(book) && upright(books[i - 1])).length;
-  const bookends = books.some((book) => book.series) ? 2 * (BOOKEND + DAILY_GAP) : 0;
-  return spines * DAILY_SPINE + (books.length - 1) * DAILY_GAP + leaning * LEAN_ROOM + bookends;
+  const parted = books.some((book) => book.series) ? SERIES_GAP : 0;
+  return spines * DAILY_SPINE + (books.length - 1) * DAILY_GAP + leaning * LEAN_ROOM + parted;
 })();
 
 /**
@@ -315,6 +305,8 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         upright,
         sign: { width: sign * SIGN_EMS, height: sign * SIGN_BOARD, rise: sign * SIGN_FOXES },
         legs: Math.min(90, Math.max(MIN_LEGS, height * LEGS)),
+        // A computer without a touch screen: the books may stand closer and grow by it (`MOUSE_BOOK_GAP`).
+        mouse: !hasTouch(),
       };
       const spans = spansFor(upright);
       setPlan({ layout: planShelf(width, height, spans, options), roomWidth: width, spans, sign });
@@ -340,7 +332,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
   const style = layout
     ? ({
         "--bh": `${layout.bookHeight}px`,
-        "--gap": BOOK_GAP,
+        "--gap": layout.gap,
         "--daily-gap": DAILY_GAP,
         "--daily-tall": DAILY_TALL,
         "--toy-span": toySpan(layout.upright),
@@ -447,8 +439,8 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
  * several parts stands as its books tied together with a red ribbon (`BookBundle`), or as one ring-bound calendar
  * (`ShelfCalendar`): the Belohnungstafel's, glowing brightest, so it is what the eye finds first – first on the board at
  * its far left, under the app's name, the books right of it (`inShelfOrder`). They begin the top board at its far left,
- * a little apart from each other (`DAILY_GAP`). The read-aloud stories (`Game.series`) stand between two bookends as one
- * series, and the sign „Read-Aloud Stories“ hangs under them, the category's „Everyday Helpers“ under the calendar and
+ * a little apart from each other (`DAILY_GAP`). The read-aloud stories (`Game.series`) stand together as one series, a
+ * little further apart from the routines (`SERIES_GAP`), and the sign „Read-Aloud Stories“ hangs under them, the category's „Everyday Helpers“ under the calendar and
  * the routines left of them (user request, 8 December 2026): each rail spans its own books, measured in the page
  * (`useGroupRails`), since the calendar's width and the books' depend on the screen.
  */
@@ -459,26 +451,22 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
   const first = ordered.findIndex((book) => book.series);
   const last = ordered.findLastIndex((book) => book.series);
   const row = useRef<HTMLSpanElement>(null);
-  const rails = useGroupRails(row, first >= 0);
+  const rails = useGroupRails(row, first, last);
 
   return (
-    <span className="shelf-daily-row" style={{ "--span": DAILY_SPAN, "--lean-room": LEAN_ROOM, "--bookend": BOOKEND } as CSSProperties}>
+    <span className="shelf-daily-row" style={{ "--span": DAILY_SPAN, "--lean-room": LEAN_ROOM, "--series-gap": SERIES_GAP } as CSSProperties}>
       <span className="shelf-daily-books" ref={row}>
-        {ordered.map((book, i) => (
-          <Fragment key={book.id}>
-            {i === first && <Bookend side="left" />}
-            {book.calendar ? (
-              <ShelfCalendar book={book} onClick={take(book)} />
-            ) : book.crate ? (
-              <ShelfCrate book={book} onClick={take(book)} />
-            ) : book.volumes ? (
-              <BookBundle volumes={book.volumes} take={take} />
-            ) : (
-              <SpineBook book={book} onClick={take(book)} />
-            )}
-            {i === last && <Bookend side="right" />}
-          </Fragment>
-        ))}
+        {ordered.map((book, i) =>
+          book.calendar ? (
+            <ShelfCalendar key={book.id} book={book} onClick={take(book)} />
+          ) : book.crate ? (
+            <ShelfCrate key={book.id} book={book} onClick={take(book)} />
+          ) : book.volumes ? (
+            <BookBundle key={book.id} volumes={book.volumes} take={take} />
+          ) : (
+            <SpineBook key={book.id} book={book} onClick={take(book)} first={i === first} />
+          ),
+        )}
         {first < 0 ? (
           <GroupSign name={name} />
         ) : (
@@ -496,14 +484,15 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
 
 /**
  * Where the two signs' rails run under the top board's books: the helpers' from the first thing on the board to the
- * last before the left bookend, the stories' from bookend to bookend. Measured in the page from the books' places in
- * their row (their leaning and turning left aside), again whenever one of them changes its size.
+ * last before the read-aloud stories, the stories' from their first book (`first`) to their last (`last`). Measured in
+ * the page from the books' places in their row (their leaning and turning left aside), again whenever one of them
+ * changes its size.
  */
-function useGroupRails(row: RefObject<HTMLSpanElement | null>, split: boolean) {
+function useGroupRails(row: RefObject<HTMLSpanElement | null>, first: number, last: number) {
   const [rails, setRails] = useState<{ helpers: CSSProperties; stories: CSSProperties }>();
   useLayoutEffect(() => {
     const el = row.current;
-    if (!split || !el) return;
+    if (first < 1 || !el) return;
     const things = () => [...el.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.classList.contains("shelf-group"));
     const span = (from: HTMLElement, to: HTMLElement): CSSProperties => ({
       left: `calc(${from.offsetLeft}px - var(--bh) * 0.02)`,
@@ -512,63 +501,28 @@ function useGroupRails(row: RefObject<HTMLSpanElement | null>, split: boolean) {
     });
     const measure = () => {
       const all = things();
-      const start = all.findIndex((child) => child.classList.contains("left") && child.classList.contains("shelf-bookend"));
-      const end = all.findIndex((child) => child.classList.contains("right") && child.classList.contains("shelf-bookend"));
-      if (start < 1 || end < start) return;
-      setRails({ helpers: span(all[0], all[start - 1]), stories: span(all[start], all[end]) });
+      if (!all[last]) return;
+      setRails({ helpers: span(all[0], all[first - 1]), stories: span(all[first], all[last]) });
     };
     measure();
     const observer = new ResizeObserver(measure);
     for (const child of things()) observer.observe(child);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [row, split]);
+  }, [row, first, last]);
   return rails;
 }
 
 /**
- * A bookend at either end of the read-aloud stories (user request, 8 December 2026): a block of wood with a crescent
- * moon painted on its front, the stories leaning on it, so the series is plainly held together. It only stands there –
- * dull wood like the shelf, never bright or glowing like a book to take, and a tap on it is the room's ripple.
- */
-function Bookend({ side }: { side: "left" | "right" }) {
-  return (
-    <span className={`shelf-bookend ${side}`} aria-hidden>
-      <span className="box-front">
-        <svg className="shelf-bookend-moon" viewBox="0 0 40 40">
-          <path d="M26 6a15 15 0 1 0 8 26A12 12 0 0 1 26 6z" />
-        </svg>
-      </span>
-      <span className="box-left" />
-      <span className="box-right" />
-      <span className="box-top" />
-    </span>
-  );
-}
-
-/** The thin booklets standing in the crate beside the one to take: their cloth, their height and how they lean. */
-const CRATE_BOOKLETS = [
-  { colour: "#c8574a", height: 0.6, lean: -7 },
-  { colour: "#e0a83c", height: 0.54, lean: -3 },
-  { colour: "#5c8f4e", height: 0.62, lean: 3 },
-  { colour: "#7a5ea8", height: 0.52, lean: 8 },
-];
-
-/** One of the thin booklets in the crate, only filling it. */
-const booklet = ({ colour, height, lean }: (typeof CRATE_BOOKLETS)[number]) => (
-  <span key={colour} className="shelf-crate-booklet" style={{ "--c": colour, "--h": height, "--lean": `${lean}deg` } as CSSProperties} aria-hidden />
-);
-
-/**
- * „More stories“ (`Game.crate`, user request, 8 December 2026): an open wooden crate full of thin booklets, the last
- * thing between the bookends, its front saying „More“ on a paper tag. One booklet in it is the stories' book, its
- * label showing Tapsi's head and its picture above the crate's rim; a mouse over it lifts it a little out of the crate,
- * and a tap anywhere on the crate takes it out and opens it as every book flies.
+ * „More Stories“ (`Game.crate`, user request, 8 December 2026): a small open wooden crate, the read-aloud stories' last
+ * thing, its front saying „More Stories“ in two lines on a paper tag (`TagLines`). In it stands the stories' one book
+ * alone, its picture above the crate's rim – no booklets beside it (user request, 8 December 2026); a mouse over it lifts
+ * it a little out of the crate, and a tap anywhere on the crate takes it out and opens it as every book flies.
  */
 function ShelfCrate({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
   const crate = useRef<HTMLSpanElement>(null);
-  // A tap on the crate's boards or on another booklet takes out the stories' booklet, as if it had been tapped.
+  // A tap on the crate's boards takes out the stories' book, as if it had been tapped.
   useEffect(() => {
     const el = crate.current;
     if (!el) return;
@@ -581,16 +535,30 @@ function ShelfCrate({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEven
   return (
     <span className="shelf-crate" ref={crate} style={{ "--spines": CRATE_SPINES } as CSSProperties} data-tap>
       <span className="shelf-crate-back" aria-hidden />
-      {CRATE_BOOKLETS.slice(0, 2).map(booklet)}
       <SpineBook book={book} onClick={onClick} />
-      {CRATE_BOOKLETS.slice(2).map(booklet)}
       <span className="shelf-crate-side left" aria-hidden />
       <span className="shelf-crate-side right" aria-hidden />
       <span className="shelf-crate-front" aria-hidden>
-        <span className="shelf-crate-tag" style={{ "--len": [...t(book.spineTitle ?? book.title)].length } as CSSProperties}>
-          {t(book.spineTitle ?? book.title)}
-        </span>
+        <TagLines text={t(book.spineTitle ?? book.title)} />
       </span>
+    </span>
+  );
+}
+
+/**
+ * The crate's paper tag, its name in two lines (user request, 8 December 2026: „Mehr Stories“ in two lines): broken at
+ * its first space, or, in a language written without spaces (Chinese), after half its letters.
+ */
+function TagLines({ text }: { text: string }) {
+  const letters = [...text];
+  const at = text.indexOf(" ");
+  const half = Math.ceil(letters.length / 2);
+  const lines = at > 0 ? [text.slice(0, at), text.slice(at + 1)] : [letters.slice(0, half).join(""), letters.slice(half).join("")];
+  return (
+    <span className="shelf-crate-tag" style={{ "--len": Math.max(...lines.map((line) => [...line].length)) } as CSSProperties}>
+      {lines.map((line) => (
+        <span key={line}>{line}</span>
+      ))}
     </span>
   );
 }
@@ -837,8 +805,8 @@ function GroupSign({ name, board, style }: { name: string; board?: boolean; styl
 }
 
 /** The rail of a group's sign under a compartment's picture books, a toy among them left out (`railUnder`). */
-function groupWidth(cell: ShelfCell, bh: number, spans: number[]): CSSProperties {
-  return railUnder(cell, bh, spans, (b) => Boolean(PLACES[b][0].toy));
+function groupWidth(cell: ShelfCell, bh: number, spans: number[], gap: number): CSSProperties {
+  return railUnder(cell, bh, spans, (b) => Boolean(PLACES[b][0].toy), gap);
 }
 
 /**
@@ -919,7 +887,7 @@ function Compartment({
   } as CSSProperties;
   // The everyday helpers begin their board at its far left, under the sign (a visitor looks at the left first).
   const leads = cell.books?.[0] !== undefined && Boolean(PLACES[cell.books[0]][0].colour);
-  const ends = cell.books ? endsFor(cell, bh, spans, leads) : undefined;
+  const ends = cell.books ? endsFor(cell, bh, spans, leads, layout.gap) : undefined;
   const things = cell.things ?? [];
   // The stack of books lying flat goes to one end, the left in one compartment, the right in the next – never to the
   // wall with the stickers, which it would hide.
@@ -927,7 +895,7 @@ function Compartment({
   return (
     <div className={`shelf-cell${cell.books ? "" : ` thing ${things.join(" ")}`}`} style={style}>
       <span className="shelf-cell-shade" />
-      {cell.books && <BooksLight cell={cell} bh={bh} spans={spans} leads={leads} />}
+      {cell.books && <BooksLight cell={cell} bh={bh} spans={spans} leads={leads} gap={layout.gap} />}
       <span className="shelf-wall left" />
       <span className="shelf-wall right" />
       <span className="shelf-cell-ceiling" />
@@ -945,7 +913,7 @@ function Compartment({
           </span>
         </div>
       )}
-      {label && cell.books && <GroupSign name={t(label)} board style={groupWidth(cell, bh, spans)} />}
+      {label && cell.books && <GroupSign name={t(label)} board style={groupWidth(cell, bh, spans, layout.gap)} />}
       {things.includes("figure") &&
         (layout.upright ? (
           // The stickers of the child's figure with „Wer spielt?“ written small right above them (user feedback,
@@ -989,24 +957,24 @@ function Compartment({
  * the books only filling the shelf stand in its shadow (user decision, November 2026). Where the everyday helpers begin
  * the board at its far left (`leads`), it lies there too. Still: it never moves.
  */
-function BooksLight({ cell, bh, spans, leads }: { cell: ShelfCell; bh: number; spans: number[]; leads: boolean }) {
+function BooksLight({ cell, bh, spans, leads, gap }: { cell: ShelfCell; bh: number; spans: number[]; leads: boolean; gap: number }) {
   const books = cell.books ?? [];
   const span = books.reduce((sum, b) => sum + spans[b], 0);
-  const width = span * bh * BOOK_ASPECT + (books.length + 1) * BOOK_GAP * bh;
+  const width = span * bh * BOOK_ASPECT + (books.length + 1) * gap * bh;
   return <span className="shelf-light" style={{ left: leads ? 2 : (cell.w - width) / 2, width }} />;
 }
 
 /**
  * How many books stand spine out at each end of a compartment of picture books, and whether a stack lies there too:
- * what the room beside the books leaves, the books standing together in the middle with `BOOK_GAP` round each – or,
+ * what the room beside the books leaves, the books standing together in the middle with `gap` round each – or,
  * where the everyday helpers begin the board at its far left (`leads`), all of it at the right end. The ring calendar
  * first among them grows by the room it may still take (`grow`, `--grow`: up to `CALENDAR_WIDE` of its height and the
  * room before the left wall), and only what is left goes to books filling the shelf.
  */
-function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean) {
+function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean, gap: number) {
   const n = cell.books?.length ?? 0;
   const span = (cell.books ?? []).reduce((sum, b) => sum + spans[b], 0);
-  const room = cell.w - span * bh * BOOK_ASPECT - (n + 1) * BOOK_GAP * bh - 4;
+  const room = cell.w - span * bh * BOOK_ASPECT - (n + 1) * gap * bh - 4;
   const calendar = leads && PLACES[cell.books?.[0] ?? 0].some((b) => b.calendar);
   // The calendar's height as `.shelf-daily-books` sets it (`--sh`), and so its widest, against the three spines' width it has.
   const tall = Math.min(cell.h * 0.9, bh * DAILY_TALL) * 0.97;
@@ -1247,14 +1215,14 @@ function ToyPoster({ title, picture }: { title: string; picture?: string }) {
  * like a book on a real shelf. It keeps the picture book it is hidden inside (`.shelf-daily-book`): taken out, that one
  * turns its cover out and opens (bookTravel.ts).
  */
-function SpineBook({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent<HTMLAnchorElement>) => void }) {
+function SpineBook({ book, onClick, first }: { book: ShelfBook; onClick: (e: MouseEvent<HTMLAnchorElement>) => void; first?: boolean }) {
   const t = useT();
   const spine = useSpine(book);
   const style = { "--c": book.colour, "--w1": book.colour } as CSSProperties;
   return (
     <Link
       to={book.href}
-      className="shelf-spine shelf-daily"
+      className={`shelf-spine shelf-daily${first ? " shelf-series-first" : ""}`}
       style={style}
       data-book={book.id}
       data-world={book.world}
@@ -1265,7 +1233,7 @@ function SpineBook({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent
       onClick={onClick}
     >
       <span className="box-front">
-        <SpineLabel title={t(book.spineTitle ?? book.title)} picture={spine} series={book.series} />
+        <SpineLabel title={t(book.spineTitle ?? book.title)} picture={spine} />
       </span>
       <span className="box-left" />
       <span className="box-right" />
@@ -1287,15 +1255,9 @@ function useSpine(book: ShelfBook): string | undefined {
  * glance – never an emoji, the pictures look better (user feedback, November 2026) – its name running down below in one
  * line, never broken (user feedback, November 2026) – the longer the name, the smaller (`--len`).
  */
-function SpineLabel({ title, picture, series }: { title: string; picture?: string; series?: boolean }) {
+function SpineLabel({ title, picture }: { title: string; picture?: string }) {
   return (
-    <span className={`shelf-daily-label${series ? " series" : ""}`} style={{ "--len": [...title].length } as CSSProperties}>
-      {/* The read-aloud stories' mark, the same on each of them as a series' sign on its spines: Tapsi's head. */}
-      {series && (
-        <svg className="shelf-daily-series" viewBox="0 0 100 100" aria-hidden>
-          <MascotHead kind="fox" child />
-        </svg>
-      )}
+    <span className="shelf-daily-label" style={{ "--len": [...title].length } as CSSProperties}>
       <img className="shelf-daily-picture" src={picture} alt="" decoding="async" draggable={false} />
       <span className="shelf-daily-title">{title}</span>
     </span>
@@ -1311,7 +1273,7 @@ function BookFaces({ book, spine }: { book: ShelfBook; spine?: boolean }) {
   const picture = useSpine(book);
   return (
     <>
-      <span className="box-left">{spine && <SpineLabel title={t(book.spineTitle ?? book.title)} picture={picture} series={book.series} />}</span>
+      <span className="box-left">{spine && <SpineLabel title={t(book.spineTitle ?? book.title)} picture={picture} />}</span>
       <span className="box-right" />
       <span className="box-top" />
       {spine && picture ? (

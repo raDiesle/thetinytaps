@@ -17,6 +17,13 @@ const MAX_BOOK = 380;
 export const BOOK_GAP = 0.3;
 
 /**
+ * The room beside each picture book on a computer without a touch screen (`ShelfOptions.mouse`): a mouse finds one
+ * book with less room, and the books take what the finger's room left – on a computer they are bound by the board's
+ * width, so they grow taller and the row reaches further right (user request, 8 December 2026).
+ */
+export const MOUSE_BOOK_GAP = 0.15;
+
+/**
  * A picture book's height for its compartment's: room above it to take it out. Only a little: the books are what a
  * child looks for, as big as the shelf allows (user feedback, October 2026).
  */
@@ -146,6 +153,8 @@ export interface ShelfLayout {
   sign?: ShelfRect;
   /** How high the legs it stands on are, below its `height`. */
   legs: number;
+  /** The room beside each picture book, in book heights (`BOOK_GAP`, or `MOUSE_BOOK_GAP` on a computer). */
+  gap: number;
 }
 
 /** What the plan is asked for besides the room's size. */
@@ -159,6 +168,8 @@ export interface ShelfOptions {
   sign?: Sign;
   /** The least height of the shelf's legs, in px. */
   legs?: number;
+  /** Only a mouse or trackpad points, no finger: the books stand closer (`MOUSE_BOOK_GAP`). */
+  mouse?: boolean;
 }
 
 /** The sign with the app's name, in px: its board's width and height, and how far the foxes on its o rise above it. */
@@ -183,8 +194,8 @@ const spanOf = (spans: number[], books: number[]) => books.reduce((sum, b) => su
  * The biggest book whose places, `span` picture books wide together and `n` of them, stand in a row `width` wide with
  * `BOOK_GAP` round each, and that can be taken out of a `tier` high compartment.
  */
-function bookFor(width: number, tier: number, span: number, n: number) {
-  return Math.min(MAX_BOOK, tier * TAKE_OUT, width / (span * BOOK_ASPECT + (n + 1) * BOOK_GAP));
+function bookFor(width: number, tier: number, span: number, n: number, gap: number) {
+  return Math.min(MAX_BOOK, tier * TAKE_OUT, width / (span * BOOK_ASPECT + (n + 1) * gap));
 }
 
 /** How wide a row of `n` places `span` picture books wide is best, books `bh` high: room between them and for a few books spine out at its ends. */
@@ -247,17 +258,18 @@ function prefer<T extends { bh: number }>(more: T, fewer: T) {
 export function planShelf(width: number, height: number, spans: number[], options: ShelfOptions = {}): ShelfLayout {
   const upright = options.upright ?? width / height < 0.95;
   const legs = options.legs ?? 0;
-  if (upright) return planUpright(width, height - legs, spans, legs);
-  return planWide(width, height - legs, spans, legs, options.sign ?? { width: 0, height: 0 });
+  const gap = options.mouse ? MOUSE_BOOK_GAP : BOOK_GAP;
+  if (upright) return { ...planUpright(width, height - legs, spans, legs, gap), gap };
+  return { ...planWide(width, height - legs, spans, legs, options.sign ?? { width: 0, height: 0 }, gap), gap };
 }
 
 /**
  * The places on `rows` boards and the biggest book each board leaves room for (`bhs`), and the smallest of them (`bh`).
  * A wide shelf's boards hold the books by kind (`boardsOf`).
  */
-function rowsOf(spans: number[], rows: number, width: number, tier: number, wide = false, given?: number[][]) {
+function rowsOf(spans: number[], rows: number, width: number, tier: number, gap: number, wide = false, given?: number[][]) {
   const boards = given ?? (wide ? boardsOf(spans, rows) : split(spans.length, rows));
-  const bhs = boards.map((books) => bookFor(width, tier, spanOf(spans, books), books.length));
+  const bhs = boards.map((books) => bookFor(width, tier, spanOf(spans, books), books.length, gap));
   const middle = Math.max(...boards.map((books, r) => rowWidth(spanOf(spans, books), books.length, bhs[r])));
   return { boards, bhs, bh: Math.min(...bhs), middle };
 }
@@ -274,7 +286,7 @@ const signAt = (frame: ShelfFrame, sign: Sign): ShelfRect => ({
   h: sign.height,
 });
 
-function planWide(width: number, height: number, spans: number[], legs: number, sign: Sign): ShelfLayout {
+function planWide(width: number, height: number, spans: number[], legs: number, sign: Sign, gap: number): Omit<ShelfLayout, "gap"> {
   const count = spans.length;
   const frame = frameFor(width, height);
   const { post, wall, crown, board } = frame;
@@ -283,7 +295,7 @@ function planWide(width: number, height: number, spans: number[], legs: number, 
   const room = width - 2 * post - wall - side;
   const option = (rows: number) => {
     const tier = (inner - (rows - 1) * board) / rows;
-    return { rows, tier, ...rowsOf(spans, rows, room, tier, true) };
+    return { rows, tier, ...rowsOf(spans, rows, room, tier, gap, true) };
   };
   const plan = count > 1 ? prefer(option(2), option(1)) : option(1);
   const middle = Math.min(room, plan.middle);
@@ -320,7 +332,7 @@ function planWide(width: number, height: number, spans: number[], legs: number, 
   };
 }
 
-function planUpright(width: number, height: number, spans: number[], legs: number): ShelfLayout {
+function planUpright(width: number, height: number, spans: number[], legs: number, gap: number): Omit<ShelfLayout, "gap"> {
   const frame = frameFor(width, height);
   const { post, wall, crown, board } = frame;
   const inner = height - crown - frame.plinth;
@@ -330,7 +342,7 @@ function planUpright(width: number, height: number, spans: number[], legs: numbe
   const boards = uprightBoards(spans);
   const rows = boards.length;
   const avail = rest - (rows - 1) * board;
-  const plan = rowsOf(spans, rows, room, Infinity, false, boards);
+  const plan = rowsOf(spans, rows, room, Infinity, gap, false, boards);
   // Each board only as high as its books need – the everyday helpers' taller (`DAILY_TALL`) –, as big as its width
   // allows; where the boards would not fit so, the biggest books shrink first, and what is left goes to the things on top.
   const tall = boards.map((books) => (spanOf(spans, books) > 1 ? DAILY_TALL : 1));
@@ -385,12 +397,12 @@ function planUpright(width: number, height: number, spans: number[], legs: numbe
 
 /**
  * Where the rail of a group's sign runs under a compartment's books, `bh` high, standing together in its middle with
- * `BOOK_GAP` between them: from the first to the last that belongs to the group – a toy among them (`isToy`, Tippzauber's
+ * `gap` between them (`ShelfLayout.gap`): from the first to the last that belongs to the group – a toy among them (`isToy`, Tippzauber's
  * poster) is no learning game, so the rail of „Lernspiele“ leaves it out (user feedback, 25 November 2026).
  */
-export function railUnder(cell: ShelfCell, bh: number, spans: number[], isToy: (place: number) => boolean): { left: number; width: number } {
+export function railUnder(cell: ShelfCell, bh: number, spans: number[], isToy: (place: number) => boolean, gap = BOOK_GAP): { left: number; width: number } {
   const books = cell.books ?? [];
-  const all = books.reduce((sum, b) => sum + spans[b], 0) * bh * BOOK_ASPECT + (books.length - 1) * BOOK_GAP * bh;
+  const all = books.reduce((sum, b) => sum + spans[b], 0) * bh * BOOK_ASPECT + (books.length - 1) * gap * bh;
   let x = (cell.w - all) / 2;
   let left: number | undefined;
   let right = x;
@@ -400,7 +412,7 @@ export function railUnder(cell: ShelfCell, bh: number, spans: number[], isToy: (
       left ??= x;
       right = x + w;
     }
-    x += w + BOOK_GAP * bh;
+    x += w + gap * bh;
   }
   return left === undefined ? { left: (cell.w - all) / 2, width: all } : { left, width: right - left };
 }

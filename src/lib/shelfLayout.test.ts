@@ -4,6 +4,7 @@ import {
   BOOK_ASPECT,
   BOOK_GAP,
   DAILY_TALL,
+  MOUSE_BOOK_GAP,
   planShelf,
   railUnder,
   SHELF_THINGS,
@@ -283,6 +284,23 @@ describe("the bookshelf", () => {
 
 // Tippzauber's poster stands among the picture books but is no learning game: the rail of „Lernspiele“ runs only
 // under the books (user feedback, 25 November 2026).
+// On a computer without a touch screen the picture books stand closer and grow by it (user request, 8 December 2026: on a
+// big monitor they were bound by the finger's room between them), still apart and never over the width of their board.
+test("on a computer the picture books stand closer and come out bigger", () => {
+  const [width, height] = [1880, 900];
+  const spans = homeIn(width, height);
+  const finger = planShelf(width, height, spans, OPTIONS(height));
+  const mouse = planShelf(width, height, spans, { ...OPTIONS(height), mouse: true });
+  expect(finger.gap).toBe(BOOK_GAP);
+  expect(mouse.gap).toBe(MOUSE_BOOK_GAP);
+  expect(MOUSE_BOOK_GAP).toBeGreaterThan(0.1);
+  const books = (plan: typeof mouse) => plan.cells.filter((cell) => cell.books).at(-1)!;
+  expect(books(mouse).bh!).toBeGreaterThan(books(finger).bh! * 1.1);
+  const cell = books(mouse);
+  const span = cell.books!.reduce((sum, b) => sum + spans[b], 0);
+  expect(span * cell.bh! * BOOK_ASPECT + (cell.books!.length + 1) * MOUSE_BOOK_GAP * cell.bh!).toBeLessThanOrEqual(cell.w + 0.01);
+});
+
 test("the rail of a group's sign leaves a toy among its books out", () => {
   const spans = [1, TOY_SPAN, 1, 1];
   const cell = { x: 0, y: 0, w: 1000, h: 300, books: [1, 2, 3] };

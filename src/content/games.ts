@@ -58,14 +58,14 @@ export interface Game {
   calendar?: true;
   /**
    * On the shelf it is one of the read-aloud stories (user request, 8 December 2026): those books stand together as one
-   * series between two bookends, in the same cloth with Tapsi's head on their spines, and the sign „Read-Aloud Stories“
+   * series in the same cloth, and the sign „Read-Aloud Stories“
    * hangs under them, apart from „Everyday Helpers“ under the calendar, the Timer and the routines (`DailyGroup`).
    */
   series?: true;
   /**
-   * On the shelf its book is a booklet in an open wooden crate full of booklets, standing last among the read-aloud
-   * stories (user request, 8 December 2026: the stories searched for less, seen as „more stories“): the crate's front
-   * says its `spine`, and one tap lifts the booklet out (`ShelfCrate`).
+   * On the shelf its book stands alone in a small open wooden crate, last among the read-aloud stories (user request, 8
+   * December 2026: the stories searched for less, seen as „more stories“): the crate's front says its `spine` in two
+   * lines, and one tap lifts the book out (`ShelfCrate`).
    */
   crate?: true;
   /**
@@ -299,7 +299,7 @@ export const CATEGORIES: Category[] = [
         href: "/alltagsgeschichten/",
         series: true,
         crate: true,
-        spine: { en: "More", de: "Mehr", zh: "更多", hi: "और", es: "Más", ar: "المزيد", ru: "Ещё" },
+        spine: { en: "More Stories", de: "Mehr Stories", zh: "更多故事", hi: "और कहानियाँ", es: "Más cuentos", ar: "المزيد من القصص", ru: "Ещё истории" },
         emoji: "📚",
         title: EVERYDAY_TITLE,
         blurb: EVERYDAY_BLURB,

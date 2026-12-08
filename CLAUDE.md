@@ -710,10 +710,14 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   it grew and got the rail, user feedback, November 2026). The top board holds two such groups (user request, 8 December
   2026): „Alltagshelfer“ under the calendar, the Timer, Zähne and Töpfchen, and „Vorlesegeschichten“
   (`READ_ALOUD_STORIES`) under the stories told in chapters (`Game.series`: Abstillen to Schlafen and the everyday
-  stories), which stand as one series – one cloth (`SERIES_COLOUR`), Tapsi's head on top of each label – between two
-  wooden bookends with a painted moon (`Bookend`), the first story leaning on the left one; each rail is measured in the
-  page from its first book to its last (`useGroupRails`). The series ends in „More“, the everyday stories searched for less, as an open wooden crate of thin booklets with „More“ on a paper tag on its front (`Game.crate`, `ShelfCrate`; user request, 8 December 2026: one of six drafts): its own booklet shows Tapsi's head and its picture above the rim, and a tap anywhere on the crate takes that booklet out. A new story told in chapters joins the series (`series: true`)
-  and stands inside the bookends; a new routine stands left of them. And the picture books standing together on one board just so
+  stories), which stand as one series in one cloth (`SERIES_COLOUR`), a little apart from the routines (`SERIES_GAP`) –
+  no bookends and no mark of its own on each label (user request, 8 December 2026: Tapsi's head on top looked like the
+  girl's sticker, the wooden bookends with a moon looked odd) –; each rail is measured in the page from its first book to
+  its last (`useGroupRails`). The series ends in „More Stories“, the everyday stories searched for less, as a small open
+  wooden crate with the one book standing in it alone, never booklets beside it, and „More Stories“ in two lines on a
+  paper tag on its front (`Game.crate`, `ShelfCrate`, `TagLines`; user requests, 8 December 2026); a tap anywhere on the
+  crate takes the book out. A new story told in chapters joins the series (`series: true`) and stands with it; a new
+  routine stands left of it. And the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
   them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a
   book on the board below (measure it at 844×390, where it comes closest). No words are carved into the back panel any more (user request, 29 November 2026: „Für Groß & Klein“ and its sentence took the books' room, on every screen): the shelf says nothing in words but the name on its sign and the groups' signs, and the way to the texts for grown-ups is the small link „mehr …“ under the name's sign (see below; `content.test.ts` fails on any `shelf-carving` left). Every picture book's cover shows a picture painted for its
@@ -1083,7 +1087,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   nothing up there could be tapped): on wider screens the everyday helpers stand up top under the name's sign, for the
   grown-ups, and the picture books side by side on the board below, where a child's eye finds them together, with warm
   light on the back panel behind what can be taken and the books only filling the shelf in its shadow (`BooksLight`,
-  user decision, November 2026); each stands with clear room round it so it is seen whole and a finger finds one book, never its neighbour (`BOOK_GAP`, `shelfLayout.test.ts`).
+  user decision, November 2026); each stands with clear room round it so it is seen whole and a finger finds one book, never its neighbour (`BOOK_GAP`, `shelfLayout.test.ts`) – on a computer without a touch screen half as much (`MOUSE_BOOK_GAP`, `ShelfOptions.mouse`), so the picture books, bound there by their board's width, come out bigger (user request, 8 December 2026).
   On each board the books stand together in the middle with just `BOOK_GAP` between them, and books spine out fill the
   ends up to them – never spread over a wide board with big empty room between them (on a big monitor they looked lost,
   user feedback, November 2026; `.shelf-row`, `endsFor`).

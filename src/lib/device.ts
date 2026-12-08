@@ -6,7 +6,7 @@ export function touchOnly() {
 }
 
 /** False on a computer with only mouse or trackpad: no finger can reach the screen. */
-function hasTouch() {
+export function hasTouch() {
   return matchMedia("(any-pointer: coarse)").matches;
 }
 
