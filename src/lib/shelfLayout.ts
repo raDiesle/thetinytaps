@@ -1,7 +1,7 @@
 /**
  * How the bookshelf of the home page (Bookshelf.tsx) is laid out in the room it gets: its compartments, the
- * picture books standing in the wide ones and the grown-ups' things (RoomOptions) in narrow ones beside them, and how
- * big it all is. A pure function of the room's size, so it can be checked.
+ * books standing in them, and how big it all is. The grown-ups' options are no longer in it: they are in a drawer under
+ * the shelf (RoomDrawer in RoomOptions.tsx), so every compartment holds books. A pure function of the room's size, so it can be checked.
  */
 
 /**
@@ -37,13 +37,6 @@ export const TAKE_OUT = 0.9;
 export const DAILY_TALL = 1.4;
 
 /**
- * The things for grown-ups in the shelf's compartments (RoomOptions): the stickers of the child's figure (`figure`) are
- * stuck on the inner side of a compartment's right wall, the others stand on a board.
- */
-export type ShelfThing = "music" | "playtime" | "figure" | "language";
-
-/** In this order where they stand in a row (on top of an upright screen's shelf), the stickers at the right side. */
-/**
  * The width of a toy's poster among the picture books, in picture books (`Category.toy`, user request, 24 November 2026: a
  * little toy, smaller than a book). Every picture book has no room to spare on its board, so whatever the toy takes comes
  * off them: on an upright screen, where it stands before the last pair, at this width they stay at least 85 % of their
@@ -61,40 +54,6 @@ export const WIDE_TOY_SPAN = 1;
 
 /** The toy's width in picture books on an upright or a wide shelf (`--toy-span` in bookshelf-books.css). */
 export const toySpan = (upright: boolean) => (upright ? TOY_SPAN : WIDE_TOY_SPAN);
-
-export const SHELF_THINGS: ShelfThing[] = ["music", "playtime", "language", "figure"];
-
-/**
- * On a screen wider than tall the things on a board stand in one column at the shelf's right side, one compartment over
- * the other (user decision, November 2026): the hourglass on top in the tallest, the most needed; under it the stickers
- * of the child's figure with „Wer spielt?“ on that compartment's back panel (user request, 26 November 2026: on the wall
- * of the helpers' compartment beside the books they were squeezed and took the books' room, and with the hourglass the
- * fullscreen sign on the shelf's corner covered them); the globe; the speaker at the bottom, standing against the
- * shelf's right wall, with the trophy room's sign at its left (user request, 26 November 2026; `trophySignAt` in
- * Bookshelf.tsx).
- */
-const SIDE_COLUMN: { things: ShelfThing[]; share: number }[] = [
-  { things: ["playtime"], share: 0.29 },
-  { things: ["figure"], share: 0.21 },
-  { things: ["language"], share: 0.24 },
-  { things: ["music"], share: 0.26 },
-];
-
-/**
- * How wide that column is, as a share of the room and in px at least and at most: narrow, so the books get the room
- * (user request, 25 November 2026: at 12 % of the room the three compartments were too wide for what stands in them; on a
- * big monitor they keep their 150 px, where they were narrow already). On a phone (`PHONE_ROOM`) narrower still (user
- * request, 26 November 2026): what stands in it may be cut off a little at the left by the wall in front, which only
- * shows the shelf's depth the better.
- */
-const SIDE_SHARE = 0.095;
-const SIDE_MIN = 60;
-const SIDE_MAX = 150;
-const PHONE_SIDE_SHARE = 0.07;
-const PHONE_SIDE_MIN = 50;
-
-/** The room's height below which the shelf is planned for a phone (the shorter side below 600 px, as `useFitGrid`). */
-const PHONE_ROOM = 600;
 
 /**
  * Where the sign with the app's name hangs in front of a wide shelf: its left edge this share of the post in from the
@@ -120,7 +79,7 @@ export interface ShelfRect {
   h: number;
 }
 
-/** A compartment's opening: picture books standing in it, or grown-ups' things. */
+/** A compartment's opening and the books standing in it. */
 export interface ShelfCell extends ShelfRect {
   /** The picture books in it, by their place in the list of books. */
   books?: number[];
@@ -130,11 +89,6 @@ export interface ShelfCell extends ShelfRect {
    * (user feedback, November 2026). Set on every compartment with books.
    */
   bh?: number;
-  /**
-   * The grown-ups' things in it: one standing on its board, and the stickers (`figure`) on its right wall – in a
-   * compartment of their own: on a wide shelf on its back panel.
-   */
-  things?: ShelfThing[];
 }
 
 /** The plan of the shelf. */
@@ -147,7 +101,7 @@ export interface ShelfLayout {
   planks: ShelfRect[];
   /** The smallest board's picture books' height (each board's own is its cell's `bh`; a book's width is `BOOK_ASPECT` of it). */
   bookHeight: number;
-  /** Whether it is planned for an upright screen: the things on top, the sign hanging above the shelf. */
+  /** Whether it is planned for an upright screen: the sign hanging above the shelf, the picture books two on a board. */
   upright: boolean;
   /** Where the sign with the app's name hangs in front of a wide shelf: its board, without the foxes on it. */
   sign?: ShelfRect;
@@ -249,11 +203,11 @@ function prefer<T extends { bh: number }>(more: T, fewer: T) {
 
 /**
  * The plan for a room of `width` × `height` and the places of the books, each `spans[i]` picture books wide (1 for a
- * picture book; the everyday helpers' books take more). A screen wider than tall gets
- * a narrow column at the right for the grown-ups' things (`SIDE_COLUMN`) and the books left of it, two boards of them
- * where that keeps them nearly as big (every board holds books, none only fills the shelf). An upright screen gets the
- * things in compartments on top and the books below (`uprightBoards`). Both stand on legs, with „Offline spielen“
- * hanging under the shelf at its right, at the screen's bottom right (RoomOffline).
+ * picture book; the everyday helpers' books take more). A screen wider than tall gets the books over its whole width,
+ * two boards of them where that keeps them nearly as big (every board holds books, none only fills the shelf); an upright
+ * screen gets them board under board (`uprightBoards`). Both stand on legs, and the grown-ups' options are a drawer
+ * hanging under the shelf at its right (RoomDrawer) – never a column of compartments beside the books again, which took
+ * them a tenth of the width (user request, 8 December 2026).
  */
 export function planShelf(width: number, height: number, spans: number[], options: ShelfOptions = {}): ShelfLayout {
   const upright = options.upright ?? width / height < 0.95;
@@ -289,10 +243,9 @@ const signAt = (frame: ShelfFrame, sign: Sign): ShelfRect => ({
 function planWide(width: number, height: number, spans: number[], legs: number, sign: Sign, gap: number): Omit<ShelfLayout, "gap"> {
   const count = spans.length;
   const frame = frameFor(width, height);
-  const { post, wall, crown, board } = frame;
+  const { post, crown, board } = frame;
   const inner = height - crown - frame.plinth;
-  const side = height < PHONE_ROOM ? clamp(width * PHONE_SIDE_SHARE, PHONE_SIDE_MIN, SIDE_MAX) : clamp(width * SIDE_SHARE, SIDE_MIN, SIDE_MAX);
-  const room = width - 2 * post - wall - side;
+  const room = width - 2 * post;
   const option = (rows: number) => {
     const tier = (inner - (rows - 1) * board) / rows;
     return { rows, tier, ...rowsOf(spans, rows, room, tier, gap, true) };
@@ -300,27 +253,15 @@ function planWide(width: number, height: number, spans: number[], legs: number, 
   const plan = count > 1 ? prefer(option(2), option(1)) : option(1);
   const middle = Math.min(room, plan.middle);
   const mid = post;
-  const right = mid + middle + wall;
   const cells: ShelfCell[] = [];
-  const planks: ShelfRect[] = [{ x: mid + middle, y: crown, w: wall, h: inner }];
-  const column = inner - (SIDE_COLUMN.length - 1) * board;
-  let y = crown;
-  SIDE_COLUMN.forEach(({ things, share }, i) => {
-    if (i > 0) {
-      planks.push({ x: right, y, w: side, h: board });
-      y += board;
-    }
-    const h = i === SIDE_COLUMN.length - 1 ? crown + inner - y : column * share;
-    cells.push({ x: right, y, w: side, h, things });
-    y += h;
-  });
+  const planks: ShelfRect[] = [];
   plan.boards.forEach((books, r) => {
     const y = crown + r * (plan.tier + board);
     cells.push({ x: mid, y, w: middle, h: plan.tier, books, bh: plan.bhs[r] });
     if (r > 0) planks.push({ x: mid, y: y - board, w: middle, h: board });
   });
   return {
-    width: right + side + post,
+    width: middle + 2 * post,
     height,
     frame,
     cells,
@@ -334,17 +275,15 @@ function planWide(width: number, height: number, spans: number[], legs: number, 
 
 function planUpright(width: number, height: number, spans: number[], legs: number, gap: number): Omit<ShelfLayout, "gap"> {
   const frame = frameFor(width, height);
-  const { post, wall, crown, board } = frame;
+  const { post, crown, board } = frame;
   const inner = height - crown - frame.plinth;
   const room = width - 2 * post;
-  const things = clamp(inner * 0.16, 64, 150);
-  const rest = inner - things - board;
   const boards = uprightBoards(spans);
   const rows = boards.length;
-  const avail = rest - (rows - 1) * board;
+  const avail = inner - (rows - 1) * board;
   const plan = rowsOf(spans, rows, room, Infinity, gap, false, boards);
   // Each board only as high as its books need – the everyday helpers' taller (`DAILY_TALL`) –, as big as its width
-  // allows; where the boards would not fit so, the biggest books shrink first, and what is left goes to the things on top.
+  // allows; where the boards would not fit so, the biggest books shrink first.
   const tall = boards.map((books) => (spanOf(spans, books) > 1 ? DAILY_TALL : 1));
   const need = (cap: number) => plan.bhs.reduce((sum, bh, r) => sum + (Math.min(bh, cap) * tall[r]) / TAKE_OUT, 0);
   let cap = Math.max(...plan.bhs);
@@ -354,42 +293,20 @@ function planUpright(width: number, height: number, spans: number[], legs: numbe
     cap = lo;
   }
   const bhs = plan.bhs.map((bh) => Math.min(bh, cap));
-  // Room to spare goes to the boards too, up to a quarter of a book above each, so the books are not pressed under the next board.
-  const spare = Math.min(TAKE_OUT / 0.75, avail / need(cap));
+  // Room to spare goes to the boards, shared by their heights, so the shelf fills the room from its top to its legs.
+  const spare = avail / need(cap);
   const tiers = bhs.map((bh, r) => ((bh * tall[r]) / TAKE_OUT) * spare);
-  const top = inner - tiers.reduce((sum, t) => sum + t + board, 0);
-  const n = SHELF_THINGS.length;
   const booksWidth = Math.max(...boards.map((books, r) => rowWidth(spanOf(spans, books), books.length, bhs[r])));
-  const middle = Math.min(room, Math.max(booksWidth, n * 64 + (n - 1) * wall));
+  const middle = Math.min(room, booksWidth);
   const cells: ShelfCell[] = [];
   const planks: ShelfRect[] = [];
-  const cw = (middle - (n - 1) * wall) / n;
-  if (top > cw * 3.2) {
-    // Tall and narrow: the speaker over the hourglass on the left, the stickers over the globe on the right.
-    const half = (middle - wall) / 2;
-    const ch = (top - board) / 2;
-    cells.push(
-      { x: post, y: crown, w: half, h: ch, things: ["music"] },
-      { x: post, y: crown + ch + board, w: half, h: ch, things: ["playtime"] },
-      { x: post + half + wall, y: crown, w: half, h: ch, things: ["figure"] },
-      { x: post + half + wall, y: crown + ch + board, w: half, h: ch, things: ["language"] },
-    );
-    planks.push(
-      { x: post + half, y: crown, w: wall, h: top },
-      { x: post, y: crown + ch, w: half, h: board },
-      { x: post + half + wall, y: crown + ch, w: half, h: board },
-    );
-  } else {
-    SHELF_THINGS.forEach((thing, i) => {
-      cells.push({ x: post + i * (cw + wall), y: crown, w: cw, h: top, things: [thing] });
-      if (i > 0) planks.push({ x: post + i * (cw + wall) - wall, y: crown, w: wall, h: top });
-    });
-  }
-  let y = crown + top;
+  let y = crown;
   plan.boards.forEach((books, r) => {
-    y += board;
+    if (r > 0) {
+      planks.push({ x: post, y, w: middle, h: board });
+      y += board;
+    }
     cells.push({ x: post, y, w: middle, h: tiers[r], books, bh: bhs[r] });
-    planks.push({ x: post, y: y - board, w: middle, h: board });
     y += tiers[r];
   });
   return { width: middle + 2 * post, height, frame, cells, planks, bookHeight: Math.min(...bhs), upright: true, legs };
@@ -398,12 +315,20 @@ function planUpright(width: number, height: number, spans: number[], legs: numbe
 /**
  * Where the rail of a group's sign runs under a compartment's books, `bh` high, standing together in its middle with
  * `gap` between them (`ShelfLayout.gap`): from the first to the last that belongs to the group – a toy among them (`isToy`, Tippzauber's
- * poster) is no learning game, so the rail of „Lernspiele“ leaves it out (user feedback, 25 November 2026).
+ * poster) is no learning game, so the rail of „Lernspiele“ leaves it out (user feedback, 25 November 2026). `keep` px
+ * at the board's right end stay free (the trophy sign's corner), so the books stand in the middle of the rest.
  */
-export function railUnder(cell: ShelfCell, bh: number, spans: number[], isToy: (place: number) => boolean, gap = BOOK_GAP): { left: number; width: number } {
+export function railUnder(
+  cell: ShelfCell,
+  bh: number,
+  spans: number[],
+  isToy: (place: number) => boolean,
+  gap = BOOK_GAP,
+  keep = 0,
+): { left: number; width: number } {
   const books = cell.books ?? [];
   const all = books.reduce((sum, b) => sum + spans[b], 0) * bh * BOOK_ASPECT + (books.length - 1) * gap * bh;
-  let x = (cell.w - all) / 2;
+  let x = (cell.w - keep - all) / 2;
   let left: number | undefined;
   let right = x;
   for (const b of books) {
@@ -414,5 +339,5 @@ export function railUnder(cell: ShelfCell, bh: number, spans: number[], isToy: (
     }
     x += w + gap * bh;
   }
-  return left === undefined ? { left: (cell.w - all) / 2, width: all } : { left, width: right - left };
+  return left === undefined ? { left: (cell.w - keep - all) / 2, width: all } : { left, width: right - left };
 }

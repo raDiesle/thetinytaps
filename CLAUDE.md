@@ -488,15 +488,12 @@ In a fresh worktree run `bun install` first.
   bouncing. They stand in the trophy room, a page of its own at `/pokale/` (`TrophyMuseum`, user request, November
   2026), never in the bookshelf (between its books a trophy stood as if in the wall) nor in a popup: reached by a little
   wooden board in 3D (grain, bevelled edges, its thickness seen below and right of it) with a big golden cup on it,
-  nailed into a corner of a compartment – on a wide shelf the loudspeaker's, at the bottom of the right column, in its
-  top left corner, its nails' heads on the wood of the post and the board above (placed at their middles and moved up
-  and left by `--nail-at`; user feedback, 26 November 2026: under the board and beside the post the nails held nothing),
-  with the loudspeaker standing big against the right wall below it (user request, 26 November 2026: beside each other
-  on the board both were small; `trophySignAt`, `from: "top"`), on an upright one in the bottom right corner of the picture books' lowest, its right edge against the
-  post – its foot on the board, never hanging in the air above the board – held by three nails in
-  its corners (the top two and the bottom left; user request, November 2026: the paper sign hanging there looked flat
-  and loose) (`TrophySign`, only once a trophy is won;
-  user feedback, November 2026: a small sign with a cup in a doorway above the loudspeaker was hardly recognised – it is
+  standing at the right end of the lowest board of picture books, its foot on the board and its right edge against
+  the post, held by three nails in its corners (the top two and the bottom left; user request, November 2026: a paper
+  sign hanging there looked flat and loose) – the plan keeps room for it beside the books (`trophyKeep`, `TROPHY_SPAN`
+  in Bookshelf.tsx; user request, 8 December 2026: the right column it stood in before went into the drawer), so it
+  never covers the last picture book (`trophySignAt`) (`TrophySign`, only once a trophy is won;
+  user feedback, November 2026: a small sign with a cup in a doorway was hardly recognised – it is
   sized by the books or its compartment, `--trophy-sign`, and is the one thing on the shelf that moves by itself: two small glints flash on
   the cup now and then, gently, as a trophy does in a game, each a tiny layer of its own, never a glow or a bounce) – a tap
   turns the eye to the right, a wall comes round with a door, it opens and one walks in – and by a tap on the trophy
@@ -577,9 +574,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   while a recording plays (`talking()`). The dev server keeps the file list of a `?glob` from its start: after
   recording (or adding any files to a globbed folder) restart it before checking, or the new files seem missing.
   The home page's options for all games are „🎵 Musik“, one tap on its own button, never a menu, „Junge / Mädchen“,
-  play time (⏳), the language (🌐) and „Offline spielen“ (things standing in or hanging from the bookshelf, see the
+  play time (⏳), the language (🌐) and „Offline spielen“ (in and on the grown-ups' drawer under the shelf, see the
   picture book below).
-- **A figure that stands for the child follows „Junge / Mädchen“** (stickers of a fox girl and a bear boy in a compartment of the shelf (see the picture book below), each with a little ♀ / ♂ beside
+- **A figure that stands for the child follows „Junge / Mädchen“** (stickers of a fox girl and a bear boy under „Wer spielt?“ in the grown-ups' drawer (see the picture book below), each with a little ♀ / ♂ beside
   it so it is plain which is which, one tap on either chooses it – user decision, October 2026; `useFigure()` from `src/lib/common.ts`, boy by default): the child of Kleine Abenteuer (`useHero()`),
   the face in Zähne putzen's mirror and story. The girl differs only in hair (pigtails, lashes where only the eyes show)
   and clothes' colours, never in size or poses. Animals (Tapsi, the Gefühle animals), the people in the pictures and the
@@ -829,9 +826,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   menu has no „Über das Spiel“ (user decision, October 2026: „wir brauchen keine Infos im Menü“). When a menu fits on one screen, the free room goes around its cards (or „Los geht’s!“, `data-spread`) –
   never everything bunched in the middle; `useFitGrid` leaves that room out when it sizes the cards. What only grown-ups need below the cards (the words
   for search engines) waits below the first screen (`data-below-fold`), never fixed over it – except on the bookshelf, the
-  home page, which never scrolls (user feedback, October 2026): there it opens from the small wooden „i“ block standing at the shelf's bottom
-  left (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`), „✉️ Feedback“ in its
-  bottom left (an envelope, never a speech bubble, which looked like a chat), which opens a few words from us before the mail button (`RoomFeedback`; never the bare address, whose tap
+  home page, which never scrolls (user feedback, October 2026): there it opens from the small wooden „i“ block standing under the shelf at its
+  left (`RoomNotes`), and Impressum and Datenschutz stand small in the room's bottom right corner (`.room-legal`), „✉️ Feedback“ beside
+  the „i“ block (an envelope, never a speech bubble, which looked like a chat), which opens a few words from us before the mail button (`RoomFeedback`; never the bare address, whose tap
   went straight to writing a mail, user request, November 2026). On a phone the home
   page's option menus cover the whole screen, with name and ✕ on top and a „Weiter unten gibt es mehr“ bar
   while there is more to scroll to. Buttons and cards in a menu never touch or overlap (but a phone's picture cards
@@ -847,8 +844,8 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   (`src/lib/timers.ts`), never a bare `setTimeout`: a bare one still fired after ✕, and a level's end tune and trophy
   came in the menu (code review, November 2026; `timers.test.ts`).
 - A game is left with one tap on its ✕, or by holding Esc (`GameShell`): holding ✕ for a moment was the only way once
-  and got in the grown-ups' way (user decision, November 2026), so it is a choice now, „Spiel verlassen“ under ⏳ on
-  the home page (`leave` in `src/lib/common.ts`, `LeaveOptions`), for parents whose child taps ✕ by chance. Esc is
+  and got in the grown-ups' way (user decision, November 2026), so it is a choice now, „Spiel verlassen“ in the
+  grown-ups' drawer on the home page (`leave` in `src/lib/common.ts`, `LeaveOptions`), for parents whose child taps ✕ by chance. Esc is
   always held, since children press it while typing. There is no other way out, also not at the end of a level (see
   `GameEnd`). Never add another. Nothing beside ✕ says what it does, not when a game starts nor while it is pressed or under a mouse: a
   „Zurück zum Menü“ there was more than grown-ups needed (user feedback, November 2026; `css.test.ts`); its name is
@@ -1012,7 +1009,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
 - Offline: the service worker keeps what a visit uses – at install only the start (`shellFiles` in `tools/build.ts`:
   index.html, its scripts and styles and the pictures they name), then every file of the site once a page fetched it,
   so a game played once plays offline – and more only for an installed app or when grown-ups ask for it under „Ohne
-  Internet spielen“ behind the sign „Offline spielen“ hanging under the shelf (`RoomOffline`, `OfflineOptions`,
+  Internet spielen“ in the grown-ups' drawer under the shelf (`RoomDrawer`, `OfflineOptions`,
   `src/lib/pwa.ts`): then the books chosen there (default: all)
   in the app language only, with its voices and the background song unless switched off there (English recordings too
   where they stand in for missing ones; a game's own song, like the Zahnputzlied, always comes with its book), never
@@ -1116,39 +1113,23 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   hide while turned away is hidden by an opacity step at the moment it stands edge on (`face`, `halfwayAt`), never by
   `backface-visibility` or depth alone: WebKit (Safari) honours neither inside the turning cover, and the left page's
   print lay over the cover, mirrored and dark, all the way out of the shelf (November 2026). Check a change to the flight
-  in WebKit too (Playwright's WebKit, its animations paused at fixed times), not only in Chrome. The grown-ups' options on the shelf's page are
-  things one finds on a bookshelf, standing in its own narrow compartments beside the books, never buttons and never
-  loose around the room (`RoomOptions.tsx`, user feedback, October 2026), on a wide screen all in one column at the
-  shelf's right, one compartment over the other (`SIDE_COLUMN`, user decision, November 2026): on top, in the tallest,
-  the hourglass (play time, the most needed, yet small in its compartment – user request, 25 November 2026: it was too
-  big), right under it the figure's compartment – the stickers of the fox girl and the bear boy one above the other on
-  its back panel, each whole with its ♀ or ♂ at the head's top right, over it (at its right side the wall cut it off;
-  `.shelf-back-stuck`), and „Wer spielt?“ big on its right wall, the face
-  seen most of in that narrow compartment, across the wall in one or two lines (`.shelf-ask-wall`; user request, 26
-  November 2026: on the right wall of the helpers' compartment they took the books' room, squeezed onto a narrow wall or
-  beside the hourglass under the fullscreen sign they were not seen, and the words over the heads side by side on the
-  back panel were cut off with them; never write it down a slanted wall, which flattens the letters to a few pixels; on
-  an upright screen words and stickers stay on the shelf's right inner side) –, then a globe drawn round and lit (a
-  shaded ball seen a little from above, curved parallels, a gleam, a brass half ring with its thickness on a turned
-  wooden foot; user request, 26 November 2026: the flat one looked poor) with the 🌐 lines and the language's name on
-  its foot (the language – never a light switch), at the bottom a wooden loudspeaker (music, one tap) standing big
-  against the shelf's right wall, its right side flush with it and drawn as seen from the room's middle – its front,
-  its left side and its top going back, never a right side the wall would hide (user feedback, 26 November 2026) –, the
-  trophy sign nailed into the compartment's top left corner above it (user request,
-  26 November 2026); the column is narrow (`SIDE_SHARE`, at most 150 px: at 12 % of the room its compartments were too
-  wide, user request, 25 November 2026), and narrower still on a phone (`PHONE_SIDE_SHARE`, below 600 px high: user
-  request, 26 November 2026 – the perspective may cut a little off its left side, which shows the room's depth better). The texts that stood below
+  in WebKit too (Playwright's WebKit, its animations paused at fixed times), not only in Chrome. The grown-ups' options on the shelf's page take
+  no room from the books (user request, 8 December 2026: the right column of narrow compartments – hourglass, stickers
+  under „Wer spielt?“, globe, loudspeaker, `SIDE_COLUMN` – took a fifth of the width the books needed): every compartment
+  holds books from post to post, and the options lie in a wooden drawer hanging from the shelf's underside at its right,
+  between its legs (`RoomDrawer` in `RoomOptions.tsx`, `.shelf-under.right`). Its front holds a brass card holder saying
+  „Für Erwachsene“ with a pull below it, whose tap opens the grown-ups' menu – play time, „Spiel verlassen“, „Wer
+  spielt?“ with the two stickers, installing the app and „Ohne Internet spielen“ –, and two brass plates beside it for
+  what is changed most and must stay one tap: the language (🌐 and its name) on the left and the music's note on the
+  right (one tap, struck through while off). Never buttons loose around the room, and never back into compartments
+  of their own. What hangs under the shelf grows with its legs but at most 48 px (`--under`), so on an upright screen
+  it stays beside the „i“ block. The texts that stood below
   the shelf – what the app is (the page's words for search engines, `SeoWords`) and „Ein paar Worte von uns“
-  (`ParentsNote`) – open together from a small wooden block with an „i“ painted on a cream disc, standing on the lowest board at its left
-  end, a little in from the wall (`.shelf-info`, `infoBlockAt` in Bookshelf.tsx, sized by the books there; user request,
-  8 December 2026: a thing standing in the shelf like the others, never again a link „mehr …“ under the name's sign,
-  which it replaced – that link had itself replaced a little „i“ book among the books, which grown-ups didn't find, so the
-  block stands apart from the books, at the board's front, plainly not one of them); their text stays in the page unseen while
-  closed (`MenuButton keep`) so search engines read it (`RoomNotes`). Installing the app and the offline copy are not
-  among those texts, where grown-ups didn't find them, but behind a little sign „Offline spielen“ hanging on two short
-  chains from the shelf's underside below the right column, between its right legs and clear of the Impressum on the floor
-  (`RoomOffline`, user request, November 2026) – on an upright screen too, where the shelf stands on legs as well, never
-  in its top compartment (user feedback, November 2026). On an upright screen the picture books stand two side by side on
+  (`ParentsNote`) – open together from a small wooden block with an „i“ painted on a cream disc, standing on the floor
+  under the shelf at its left, with „✉️ Feedback“ beside it (`.shelf-under.left`; user request, 8 December 2026: on the
+  lowest board it stood lost among the books – before that a link „mehr …“ under the name's sign and a little „i“ book
+  among the books, which grown-ups didn't find); their text stays in the page unseen while
+  closed (`MenuButton keep`) so search engines read it (`RoomNotes`). On an upright screen the picture books stand two side by side on
   each board below the helpers' board, never one book on each board (user feedback, November 2026; `uprightBoards`). Browsers show how to leave fullscreen over the
   middle of the screen's bottom (or top) edge for a while, again whenever fullscreen starts: so nothing to tap lies
   there (user feedback, November 2026). On a wide screen the shelf starts right at the screen's top – the fullscreen button is no longer a note above it but a
@@ -1156,7 +1137,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   the plan lets the name's sign hang deeper where the foxes on its o would leave the screen (`Sign.rise`) – and
   stands on four legs at its corners, two in front and two behind them, never one in the middle (`--legs`, user
   feedback, November 2026), short ones on a phone, where the books need the room (`MIN_LEGS`, user request, 29 November 2026), leaving the bottom's middle to the floor, and the app's name is a painted sign hanging
-  in front of the shelf at its very top left, in one line, starting at the far left over the left post (`signAt`, `SIGN_INSET`, `SIGN_TOP` in `shelfLayout.ts`; standing on the floor at the bottom left it was taken out, user feedback, November 2026) – low, never as tall as two or three lines, and it may cover the tops of the first helpers' books under it: the plan keeps no room on the board for it, so every px goes to the books (user request, 29 November 2026: the sign over carved words, then in three lines, looked odd and took their room; `shelfLayout.test.ts`). The foxes on its o stay on the screen (`Sign.rise`), and the plan takes the sign's measured width and height (`SIGN_EMS`, `SIGN_BOARD`), never a wide guess. Nothing hangs under it any more (`content.test.ts`). The menu (`RoomSearch`, `SiteSearch.tsx`; user requests, 8 December 2026: first a search, „insbesondere für die Stories“, then „Menü“ with „praktisch den Nutzen eines alternativen Menüs“) is the grown-ups' second way to everything besides the shelf: a little paper sign in a wooden frame, like the fullscreen sign, with a drawn magnifier and „Menu“ (`MENU_LABEL`, never „Search“ again nor a made-up „Menüsuche“; the glass, not three lines, since the word already says „menu“ and the glass adds that things can be found; user decision, 8 December 2026), hanging on one nail from the board above the top right corner of the everyday helpers' compartment, over the crate of more stories (`searchSignAt`, `.shelf-search-sign`; user request, 8 December 2026: first a slip under the name's sign, then „oben rechts ins Regal … wie ein Schild angeheftet“), never a field on the shelf; a tap lays a sheet over the whole screen (`SearchSheet.tsx`, loaded only then) with the ✕ corner, the name „Menu“ and a search field beside it, and the results as pictures with their names. It opens as a menu, not as a search: the overview leads, and the field takes the keys at once only on a computer – on a phone or tablet the keyboard waits for a tap on the field, since it would cover the menu (`touchOnly`). Before a word is typed it shows everything there is as a map (`siteMap`, user request, 8 December 2026: „wie eine Sitemap in Hierarchie“): a heading for each group of the shelf – the everyday helpers and the read-aloud stories apart, as their signs, then each picture book linking to its table of contents –, its games, and beside each game its levels, stories and parts to start at once, as small pictures, or as name slips where none has a picture of its own (never the game's picture again and again, never an empty frame); `siteSearch.test.ts` checks that every page and level stands there exactly once. It searches only what is already written – the pages' search texts (`seo.<lang>.ts`, through `seoWords`) and the levels' names (`trophyNames.ts`) – in the app language, by word starts and the first letters of longer words (`src/lib/siteSearch.ts`), and lists only what a visitor may open (no `noindex`, nothing unfinished). A tap on a result opens that page or level with `BackVisit` to `/?suche=<words>`, so its ✕ comes back to the search with the same results, the screen seen before; a new kind of page shows a picture there through `pagePicture` (`trophyPictures.ts`), and a new game with levels gets its namer in `trophyNames.ts` (`siteSearch.test.ts` fails on a result without a picture or name, and on an example under the empty field that finds nothing). The everyday helpers stand apart from each other, with clear room between their spines (`DAILY_GAP`; user request, 29 November 2026: pressed together they looked crowded), and the books spine out fill only the board's right end (`data-leads`). On an upright screen the sign hangs above the shelf, never touching it. A new option becomes such a thing in the shelf too (`SHELF_THINGS`); their
+  in front of the shelf at its very top left, in one line, starting at the far left over the left post (`signAt`, `SIGN_INSET`, `SIGN_TOP` in `shelfLayout.ts`; standing on the floor at the bottom left it was taken out, user feedback, November 2026) – low, never as tall as two or three lines, and it may cover the tops of the first helpers' books under it: the plan keeps no room on the board for it, so every px goes to the books (user request, 29 November 2026: the sign over carved words, then in three lines, looked odd and took their room; `shelfLayout.test.ts`). The foxes on its o stay on the screen (`Sign.rise`), and the plan takes the sign's measured width and height (`SIGN_EMS`, `SIGN_BOARD`), never a wide guess. Nothing hangs under it any more (`content.test.ts`). The menu (`RoomSearch`, `SiteSearch.tsx`; user requests, 8 December 2026: first a search, „insbesondere für die Stories“, then „Menü“ with „praktisch den Nutzen eines alternativen Menüs“) is the grown-ups' second way to everything besides the shelf: a little paper sign in a wooden frame, like the fullscreen sign, with a drawn magnifier and „Menu“ (`MENU_LABEL`, never „Search“ again nor a made-up „Menüsuche“; the glass, not three lines, since the word already says „menu“ and the glass adds that things can be found; user decision, 8 December 2026), hanging on one nail from the board above the top right corner of the everyday helpers' compartment, over the crate of more stories (`searchSignAt`, `.shelf-search-sign`; user request, 8 December 2026: first a slip under the name's sign, then „oben rechts ins Regal … wie ein Schild angeheftet“), never a field on the shelf; a tap lays a sheet over the whole screen (`SearchSheet.tsx`, loaded only then) with the ✕ corner, the name „Menu“ and a search field beside it, and the results as pictures with their names. It opens as a menu, not as a search: the overview leads, and the field takes the keys at once only on a computer – on a phone or tablet the keyboard waits for a tap on the field, since it would cover the menu (`touchOnly`). Before a word is typed it shows everything there is as a map (`siteMap`, user request, 8 December 2026: „wie eine Sitemap in Hierarchie“): a heading for each group of the shelf – the everyday helpers and the read-aloud stories apart, as their signs, then each picture book linking to its table of contents –, its games, and beside each game its levels, stories and parts to start at once, as small pictures, or as name slips where none has a picture of its own (never the game's picture again and again, never an empty frame); `siteSearch.test.ts` checks that every page and level stands there exactly once. It searches only what is already written – the pages' search texts (`seo.<lang>.ts`, through `seoWords`) and the levels' names (`trophyNames.ts`) – in the app language, by word starts and the first letters of longer words (`src/lib/siteSearch.ts`), and lists only what a visitor may open (no `noindex`, nothing unfinished). A tap on a result opens that page or level with `BackVisit` to `/?suche=<words>`, so its ✕ comes back to the search with the same results, the screen seen before; a new kind of page shows a picture there through `pagePicture` (`trophyPictures.ts`), and a new game with levels gets its namer in `trophyNames.ts` (`siteSearch.test.ts` fails on a result without a picture or name, and on an example under the empty field that finds nothing). The everyday helpers stand apart from each other, with clear room between their spines (`DAILY_GAP`; user request, 29 November 2026: pressed together they looked crowded), and the books spine out fill only the board's right end (`data-leads`). On an upright screen the sign hangs above the shelf, never touching it. A new option goes into the drawer's menu, never a thing of its own in the shelf; the
   menus open outside the shelf's 3D (`MenuButton` portals them), since a transform would hold them in. The wall's picture (`bilder/buch-cover.webp`,
   only where there is room beside the shelf) shows one family of each mascot: a fox parent with a fox child and a bear parent
   with a bear child, one of the children a boy and one a girl – never a third grown-up or a child too many (user
@@ -1298,7 +1279,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   English browser: so search engines play in the language of the address (`isCrawler` in `src/lib/locale.ts`) –
   a crawler that runs pages and isn't on its list gets added there. The app replaces the built page's text when
   it starts, so every menu ends its `<main>` with `<SeoText />`, which shows that text below the first screen on a
-  panel of its own (the home page behind the wooden „i“ block in the shelf instead); a new menu page does the same. A game that
+  panel of its own (the home page behind the wooden „i“ block under the shelf instead); a new menu page does the same. A game that
   plays at once keeps them unseen while playing (`<div hidden><SeoWords /></div>` in `GameShell`), and nothing covers a
   page for a crawler (`ScreenHint` steps aside for `isCrawler`): Google reads every page as an upright phone after the
   app ran, and such pages had left it a picture and „Bitte quer halten“ with no words (Search Console, November 2026:

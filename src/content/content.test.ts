@@ -474,10 +474,10 @@ describe("the app's name", () => {
 
   // In two or three lines the sign over the shelf stood tall and looked odd (user request, 29 November 2026): the name
   // stands in one line, never broken, on a sign hanging at the shelf's far left – no words are carved beside the everyday
-  // helpers any more. What grown-ups read about the app and the search are things in the shelf (user request, 8 December
-  // 2026): a wooden „i“ block on the lowest board at its left, a pinned paper sign in the helpers' top right corner –
-  // nothing hangs under the name's sign any more.
-  test("the title stands in one line on its sign at the shelf's far left; the „i“ block and the search sign stand in the shelf", () => {
+  // helpers any more. What grown-ups read about the app is a wooden „i“ block standing under the shelf at its left (user
+  // request, 8 December 2026: alone on the lowest board it looked lost), the menu a pinned paper sign in the helpers' top
+  // right corner – nothing hangs under the name's sign any more.
+  test("the title stands in one line on its sign at the shelf's far left; the „i“ block stands under the shelf, the menu's sign in it", () => {
     expect(LOGO_WORDS.join(" ")).toBe(SITE_NAME);
     expect(LOGO_WORDS.at(-1)).toContain("o");
     const logo = readFileSync("src/components/Logo.tsx", "utf8");
@@ -490,7 +490,7 @@ describe("the app's name", () => {
     expect(rule(".shelf-sign")).not.toContain("translate");
     const shelf = readFileSync("src/components/Bookshelf.tsx", "utf8");
     expect(shelf).toMatch(/<Logo secretProps=\{secretProps\} \/>\s*<\/div>/);
-    expect(shelf).toMatch(/<div className="shelf-info" style=\{infoBlockAt\(layout\)\}>\s*<RoomNotes \/>/);
+    expect(shelf).toMatch(/<div className="shelf-under left">\s*<RoomNotes \/>/);
     expect(shelf).toContain("<RoomSearch {...searchSignAt(layout)} />");
     // The sign is the grown-ups' menu, not a search (user request, 8 December 2026), and opens with the overview in view:
     // a phone's keyboard waits for a tap on the field.
@@ -499,7 +499,7 @@ describe("the app's name", () => {
     expect(sign).toMatch(/<SearchGlass \/>\s*<span>\{label\}<\/span>/);
     expect(readFileSync("src/components/SearchSheet.tsx", "utf8")).toContain("autoFocus={!touchOnly()}");
     expect(css).not.toContain("shelf-sign-more");
-    expect(rule(".shelf-info")).toContain("position: absolute;");
+    expect(rule(".shelf-under")).toContain("position: absolute;");
     expect(rule(".shelf-search-sign")).toContain("position: absolute;");
     const books = readFileSync("src/styles/bookshelf-books.css", "utf8");
     for (const text of [shelf, css, books]) expect(text).not.toContain("shelf-carving");

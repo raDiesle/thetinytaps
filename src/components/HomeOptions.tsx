@@ -8,7 +8,7 @@ import { APP_LANGUAGES, OWN_NAMES, setAppLanguage, useAppLanguage, useT } from "
 import { downloadMusic } from "@/lib/musicFile";
 
 /*
- * The grown-ups' menus of the home page, opened from the things in the bookshelf (RoomOptions.tsx): how a game is left,
+ * The grown-ups' menus of the home page, opened from the grown-ups' drawer under the bookshelf (RoomOptions.tsx): how a game is left,
  * the language, and the music's switch.
  */
 
