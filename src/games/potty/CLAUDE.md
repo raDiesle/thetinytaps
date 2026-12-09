@@ -30,8 +30,10 @@ While Tapsi calls Mama and Papa, a framed group „Was muss dein Kind?“ with t
 grown-up what the child said: a tap on one keeps the pick and begins the next step at once. So there is no „Weiter“
 then; the three are yellow like it, each with its ▶, swelling one after the other. A tap on the picture still goes on,
 with nothing picked. There is no ❓:
-not knowing is the same as both (the user's choice), so `unsure` – the state before anybody picked, and after jumping
-past calling in the row, when the group asks again on the way to the bathroom – plays like both, only saying „muss mal“.
+not knowing is the same as both (the user's choice), so `unsure` – the state before anybody picked, and after going on
+or jumping past calling without a pick – plays like both, only saying „muss mal“. The group asks only while calling
+(`asksWhatWasSaid`): on the way to the bathroom there is „Weiter“ as on every other step, never the question again (user
+request, 9 December 2026).
 The steps: eating and drinking, the bladder presses or the tummy rumbles (`need`; when
 unsure – before calling, nobody has said anything yet – Tapsi „muss mal“, the bladder and the tummy picture take turns as frames, `picturesFor`, and the row shows both symbols, `symbolsFor`),
 calling „Mama! Papa!“ – they come in together and stay in every picture from then on – into the bathroom together,
@@ -222,7 +224,8 @@ song are fetched before (`loadWaitSong`). Recorded in the same shared frame as t
   request, 29 November 2026).
 - What the child has to do is chosen inside the story, never on the start screen (neither a card each nor a choice
   above the cards): „Muss mal!“ starts at once, what the child said is picked while Tapsi calls (pipi, kaka, both)
-  and once more on the way when calling was jumped past – the next step, never a jump further; what came on the
+  and only there – never asked again on a later step (on the way to the bathroom it held the story up; user request,
+  9 December 2026); what came on the
   two ✓ while sitting (pipi, kaka) – a child saying „Pipi“ may still do kaka.
 - What the child really does (sitting on the potty) has no fixed length: it never ends on a timer or on an ordinary
   tap. Sometimes nothing comes: „nichts“ next to the ✓ leads to a story of its own (washing hands, playing, Mama and

@@ -25,7 +25,7 @@ export type Went = Need | "both";
 /**
  * What the child said it has to do, tapped by a grown-up on a button while Tapsi calls Mama and Papa: one of
  * pipi, kaka or both, and the story goes on only with that tap. Before it nobody knows yet ("unsure", also
- * after jumping past calling in the row of steps, which asks again on the way), so the story says „muss mal“
+ * after going on or jumping past calling without a pick – nothing asks again), so the story says „muss mal“
  * and otherwise treats it like both. What really came is chosen at the ✓.
  */
 export type Said = Went | "unsure";
@@ -44,6 +44,12 @@ export const SAID: Went[] = ["pipi", "kaka", "both"];
 
 /** What the ✓ of what the child said is, and what came when a grown-up skips the ✓: both when nobody knew. */
 export const expectedWent = (said: Said): Went => (said === "unsure" ? "both" : said);
+
+/**
+ * Whether a step asks the grown-up what the child said: only while Tapsi calls. Gone on or jumped past without a
+ * pick, the story never asks again – on the way to the bathroom „Weiter“ goes on at once (user request, 9 December 2026).
+ */
+export const asksWhatWasSaid = (id: StepId): boolean => id === "call";
 
 /** The steps of the story, one tap each. */
 export type StepId = "eat" | "need" | "call" | "go" | "down" | "sit" | "done" | "wipe" | "up" | "flush" | "wash" | "party" | "stars" | "play";
@@ -102,7 +108,7 @@ export const STEPS: Step[] = [
   // Eating and drinking take turns as the step's frames, moving from the start; the first steps wait for „Weiter“.
   { id: "eat", symbol: "essen", picture: ["essen", "trinken"], ms: 2000, nudge: true },
   { id: "need", symbol: { pipi: "pipi", kaka: "kaka" }, picture: { pipi: "blase", kaka: "bauch" }, ms: 1600, nudge: true },
-  // Here (and on the way, while nothing was picked) a grown-up taps what the child said, and only that goes on.
+  // Here, and only here, a grown-up taps what the child said; going to the bathroom is „Weiter“ again.
   { id: "call", symbol: "rufen", picture: "rufen", ms: 1800, nudge: true },
   { id: "go", symbol: "bad", picture: "bad", ms: 1800, nudge: true },
   // The child takes its own trousers down: no timer, „Weiter“ when it's done.
