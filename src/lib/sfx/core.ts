@@ -45,8 +45,20 @@ export function speaker(ac: AudioContext): AudioNode {
   return limiter;
 }
 
-/** The volume of an effect at `volume`: a little under voice and music, and faded with play time. */
-const effect = (volume: number) => volume * masterVolume * EFFECTS_GAIN;
+/** The share of their loudness every effect plays at while a game asks for quieter sounds (`setGameSoundShare`). */
+let gameShare = 1;
+
+/** The volume of an effect at `volume`: a little under voice and music, faded with play time and by the game's share. */
+const effect = (volume: number) => volume * masterVolume * gameShare * EFFECTS_GAIN;
+
+/**
+ * Plays every effect at `share` of its loudness until set back to 1, while voice and songs keep theirs: a game whose
+ * many small sounds drown its voice sets it while it is played (`useSoundShare`, the Counting Tower; user request,
+ * 9 December 2026).
+ */
+export function setGameSoundShare(share: number) {
+  gameShare = share;
+}
 
 /** Scales all effects and songs, e.g. while play time fades out. */
 export function setSfxVolume(volume: number) {

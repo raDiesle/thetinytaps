@@ -60,8 +60,14 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
 - One press, one block; presses while a block comes down, a beam slides or the camera moves only ripple, with a soft
   knock at most every `EXTRA_SOUND_GAP_MS`, and a dressing's sound comes at most that often too. Numbers are said one
   after the other (`queue`).
-- The voice: one to nine from the letters games' recordings (`lettersVoice`), 10–99 their English two-digit words
-  (`TWO_DIGIT_WORDS`), 100 `HUNDRED` – silent until recorded, listed in `voiceLines.ts`. The current and next floor's
-  words are loaded as a floor starts.
+- The voice: one to nine from the letters games' recordings (`lettersVoice`), 10–99 their two-digit words
+  (`TWO_DIGIT_WORDS`), 100 `HUNDRED` – all recorded in all seven languages (9 December 2026), each language in the
+  voice its one to nine are in (German and Russian their clones, the others Tapsi's own), so a count never changes voice.
+  A number word needs its text in every app language: German has no English stand-in (`recordingUrl`), so a German
+  block without its German word stays silent (10–99 did until 9 December 2026). The current and next floor's words are
+  loaded as a floor starts.
+- **The sounds play at half their loudness** (`TOWER_SOUND_SHARE`, `useSoundShare`; user request, 9 December 2026: too
+  loud here): with every block a knock, a note, the dressing's sound and the lift, which put the counting voice under
+  them. The voice keeps its loudness; never raise the share again (`sound.test.ts`).
 - Upright phones (after „Trotzdem hochkant“) show the house narrow with much sky; that is fine, phones are played
   sideways.

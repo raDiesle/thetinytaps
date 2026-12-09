@@ -20,3 +20,28 @@ test("every two-digit number has its own English word", () => {
   expect(new Set(words).size).toBe(TWO_DIGIT_NUMBERS.length);
   for (const word of words) expect(word).toMatch(/^[a-z]+(-[a-z]+)?!$/);
 });
+
+test("every app language has its own word for each two-digit number", () => {
+  expect(TWO_DIGIT_WORDS.de?.(13)).toBe("dreizehn!");
+  expect(TWO_DIGIT_WORDS.de?.(21)).toBe("einundzwanzig!");
+  expect(TWO_DIGIT_WORDS.de?.(37)).toBe("siebenunddreißig!");
+  expect(TWO_DIGIT_WORDS.zh?.(10)).toBe("十！");
+  expect(TWO_DIGIT_WORDS.zh?.(45)).toBe("四十五！");
+  expect(TWO_DIGIT_WORDS.es?.(21)).toBe("¡veintiuno!");
+  expect(TWO_DIGIT_WORDS.es?.(37)).toBe("¡treinta y siete!");
+  expect(TWO_DIGIT_WORDS.ru?.(40)).toBe("сорок!");
+  expect(TWO_DIGIT_WORDS.ru?.(91)).toBe("девяносто один!");
+  expect(TWO_DIGIT_WORDS.ar?.(12)).toBe("اثنا عشر!");
+  expect(TWO_DIGIT_WORDS.ar?.(23)).toBe("ثلاثة وعشرون!");
+  expect(TWO_DIGIT_WORDS.hi?.(10)).toBe("दस!");
+  expect(TWO_DIGIT_WORDS.hi?.(99)).toBe("निन्यानवे!");
+  for (const language of ["de", "zh", "hi", "es", "ar", "ru"] as const) {
+    const say = TWO_DIGIT_WORDS[language];
+    if (!say) throw new Error(`${language} has no two-digit words`);
+    const words = TWO_DIGIT_NUMBERS.map(say);
+    expect(new Set(words).size).toBe(TWO_DIGIT_NUMBERS.length);
+    for (const word of words) expect(word).not.toContain("undefined");
+    // Chinese, Hindi, Arabic and Russian are said in their own script; only German and Spanish are written in Latin letters.
+    if (language !== "de" && language !== "es") for (const word of words) expect(word).not.toMatch(/[a-z]/i);
+  }
+});
