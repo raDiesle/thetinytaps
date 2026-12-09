@@ -567,10 +567,10 @@ async function writeServiceWorker(built: Built) {
  * a game's part of the texts (`texts-<language>-<part>.<hash>.js`, `textsPartLanguage`) with its language and its page's book.
  */
 async function writeOfflineManifest({ files: ownFiles, read, chunkOf, closure }: Built) {
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  const escaped = escape(`${base}/static/`);
+  const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  const escaped = literal(`${base}/static/`);
   // A file on the media host is named in the code by its full address there, and kept offline by it.
-  const fromMedia = mediaFiles ? `(?:${escape(`${mediaFiles.origin}/static/`)}|${escaped})` : escaped;
+  const fromMedia = mediaFiles ? `(?:${literal(`${mediaFiles.origin}/static/`)}|${escaped})` : escaped;
   const files = [...ownFiles, ...(mediaFiles?.files.keys() ?? [])];
   const app = await readFile(join(ROOT, "src/App.tsx"), "utf8");
   const modules = pageModules(app);
