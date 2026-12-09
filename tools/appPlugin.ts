@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import type { BunPlugin } from "bun";
+import { mediaName } from "./media";
 
 // The one Bun plugin of the app, used by the build (tools/build.ts), the dev server (tools/devServer.ts) and
 // the tests (src/testPreload.ts). It does what a bundler must do for us:
@@ -16,6 +17,10 @@ import type { BunPlugin } from "bun";
 //   whose recordings lie outside a language folder (src/lib/voiceName.ts). Each language becomes a chunk of its own,
 //   `files-<language>.<hash>.js`, so a game's chunk no longer carries every language's file names (R-P1: letters'
 //   map was 352 of its 372 KB) and the offline copy can tell them by their names (src/lib/offlineParts.ts).
+// - With a media host (tools/media.ts, A-66), every imported .mp3 becomes its address there instead of a file in the
+//   build: `https://media.littlestepstogrow.com/static/en-1234abcd.<hash>.mp3`, named by its content (`mediaName`), and
+//   noted in `files` for the build to upload. The address is in the code before Bun hashes the chunk, so a chunk's
+//   name changes with it, and a visitor never keeps a chunk pointing at files that are no longer on Pages.
 // - src/lib/buildInfo.ts gets the facts of this build (dev server or not, base path) – never a value that changes with each
 //   build, which would rename every chunk importing it.
 // - In the build, a stylesheet a module imports (`import "./socks.css"` in a game) travels inside that
@@ -85,11 +90,18 @@ export function fileLanguage(file: string) {
 /** How a `?glob-by-language` module names one language's part: its folder, the pattern (encoded) and `files-<language>`, so Bun names its chunk `files-<language>.<hash>.js`. */
 const languagePart = (root: string, glob: string, language: string) => `${root}/${encodeURIComponent(glob)}/files-${language}?glob-language`;
 
+/** The MP3s of a build on the media host (tools/media.ts): its origin, and every file named there (its key under static/ → the file on disk). */
+export interface MediaFiles {
+  origin: string;
+  files: Map<string, string>;
+}
+
 /**
  * The plugin; `info` fills in src/lib/buildInfo.ts (without it, in the tests, the file stays as written). `styles`,
- * every imported stylesheet minified by the build (path → CSS), moves them into their chunks.
+ * every imported stylesheet minified by the build (path → CSS), moves them into their chunks. `media` puts the MP3s on
+ * the media host.
  */
-export function appPlugin(info?: BuildInfo, styles?: ReadonlyMap<string, string>): BunPlugin {
+export function appPlugin(info?: BuildInfo, styles?: ReadonlyMap<string, string>, media?: MediaFiles): BunPlugin {
   return {
     name: "tinytaps",
     setup(build) {
@@ -131,6 +143,12 @@ export function appPlugin(info?: BuildInfo, styles?: ReadonlyMap<string, string>
           loader: "js",
         };
       });
+      if (media)
+        build.onLoad({ filter: /\.mp3$/ }, async ({ path }) => {
+          const key = `static/${mediaName(path, await Bun.file(path).bytes())}`;
+          media.files.set(key, path);
+          return { contents: `export default ${JSON.stringify(`${media.origin}/${key}`)};`, loader: "js" };
+        });
       if (info)
         build.onLoad({ filter: /\/src\/lib\/buildInfo\.ts$/ }, () => ({
           contents: Object.entries(info)

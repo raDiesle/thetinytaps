@@ -627,6 +627,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Die rund 34 000 MP3-Dateien (600 von 738 MB des Builds, Studie audio-hosting) kommen beim Deploy in einen R2-Bucket und von einer eigenen Adresse (etwa media.littlestepstogrow.com) statt von GitHub Pages; Code, Seiten und Bilder bleiben, wo sie sind. Zuerst von dir in Cloudflare: R2 einschalten (prüfen, ob es dafür ein Zahlungsmittel verlangt), einen Bucket anlegen, ihm die Adresse geben, CORS für www.littlestepstogrow.com erlauben (sonst kann der Service Worker die Dateien nicht ganz speichern und die App sie nicht abspielen) und einen API-Schlüssel nur für diesen Bucket als Secret ins GitHub-Repository legen. Dann im Code: der Build lädt neue Dateien hoch (nach Inhalt benannt, also nur, was fehlt, und für immer cachebar) und schreibt ihre neue Adresse in den Code und die Offline-Liste; der Service Worker kennt den zweiten Host (`ours`, `ON_DEMAND`, `keepAll`); die Datenschutzerklärung nennt Cloudflare als Auslieferer; ein Test hält fest, dass keine MP3 mehr in `out/` liegt. Kostenlos sind 10 GB Speicher und 10 Millionen Abrufe im Monat (rund 2 000 Offline-Kopien), Datenverkehr kostet nie etwas.",
       why: "Der Build ist bei 738 von 800 MB (GitHub Pages erlaubt 1 GB), und mit den offenen Aufnahmen der neuen Geschichten und Italienisch ist das bald voll; dazu reichen GitHubs weiche 100 GB im Monat für nur rund tausend Offline-Kopien.",
       effort: "L",
+      done: true,
+      partial:
+        "Umgesetzt am 9. Dezember 2026 (`tools/media.ts`): Mit den vier R2-Einstellungen im Deploy bekommt jede MP3 ihre Adresse auf media.littlestepstogrow.com (nach Inhalt benannt), der Build lädt nur hoch, was im Bucket fehlt, mit „Cache-Control: immutable“, löscht dort nie etwas und prüft danach Kopfzeilen und CORS einer Datei; `out/` schrumpft von 738 auf rund 140 MB. Der Service Worker speichert die Dateien von dort wie die eigenen (auch die Offline-Kopie), die Datenschutzerklärung nennt Cloudflare R2. Ohne die Einstellungen baut der Build wie bisher. Lokal mit einer Ersatz-Adresse geprüft, auch offline; was erst nach dem ersten Deploy geprüft werden kann, ist A-70.",
     },
     {
       id: "A-67",
@@ -650,6 +653,14 @@ export const allGamesIdeas: IdeaArea = {
       title: "Ein fehlgeschlagener Deploy steht oben auf /management/",
       text: "Vom 8. bis 9. Dezember 2026 schlug jeder Deploy fehl, ohne dass es jemand sah – auf dem Handy war nur nichts Neues zu sehen. Die Seite /management/ könnte ganz oben (bei `CloudQueueStatus`) den letzten Deploy von `main` zeigen, aus GitHubs öffentlicher Schnittstelle (Actions-Läufe des Repositorys, nur wenn es öffentlich ist), mit einem Link zum Fehlerprotokoll, sobald er fehlschlug. Vorher prüfen, ob das Repository öffentlich ist; sonst bliebe nur GitHubs E-Mail bei einem fehlgeschlagenen Lauf.",
       why: "Ein stillstehender Deploy fällt sonst erst auf, wenn jemand Neues vermisst.",
+      effort: "S",
+    },
+    {
+      id: "A-70",
+      emoji: "🔎",
+      title: "Tonaufnahmen von media.littlestepstogrow.com: nach dem ersten Deploy prüfen",
+      text: "Nach A-66 füllt erst der erste Deploy mit den R2-Einstellungen den Bucket (rund 34 000 Dateien, 600 MB; das Hochladen dauert beim ersten Mal einige Minuten, danach nur noch Neues). Danach: im Log des Deploys die Zeile „media host: … uploaded“ und keine Warnung „media host: …“ (Cache-Control, Content-Type, CORS); auf www.littlestepstogrow.com ein Spiel mit Stimme und Musik spielen (Aufs Töpfchen) und in den Entwicklertools sehen, dass die MP3s von media.littlestepstogrow.com kommen; „Ohne Internet spielen“ einmal laden und im Flugmodus spielen. Die Werte der Secrets konnte Claude nicht prüfen (dem gh-Zugang fehlt das Recht, sie aufzulisten): fehlt eine der vier Einstellungen, bricht der Build mit ihrem Namen ab.",
+      why: "Erst mit den echten Dateien zeigt sich, ob Bucket, Adresse und CORS so eingestellt sind, wie der Code sie erwartet.",
       effort: "S",
     },
   ],

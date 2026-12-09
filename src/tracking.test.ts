@@ -32,6 +32,7 @@ test("the Datenschutzerklärung names what the site uses", () => {
   const uses: [RegExp, string][] = [
     [/cloudflareinsights/, "Cloudflare Web Analytics"],
     [/cloud\.umami\.is/, "Umami"],
+    [/media\.littlestepstogrow\.com/, "Cloudflare R2"],
     [/getUserMedia\(\{[^}]*audio/, "Mikrofon"],
     [/getUserMedia\(\{[^}]*video|capture=/, "Kamera"],
     [/geolocation\./, "Standort"],

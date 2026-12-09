@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rename, rm, rmdir, writeFile } from "node:fs/promises";
+import { copyFile, link, mkdir, readdir, readFile, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   fullTitle,
@@ -26,7 +26,8 @@ import { SEO_ZH } from "../src/content/seo.zh";
 import { shelfEntryOf } from "../src/content/games";
 import { SEO_PAGES } from "./seoPages";
 import { levelPaths } from "../src/content/levelPages";
-import { appPlugin, PRODUCTION } from "./appPlugin";
+import { appPlugin, type MediaFiles, PRODUCTION } from "./appPlugin";
+import { checkMediaHost, mediaHost, uploadMedia } from "./media";
 import {
   fileNamesLanguage,
   isBackgroundSong,
@@ -67,6 +68,13 @@ const base = (process.env.PUBLIC_BASE_PATH || "/").replace(/\/$/, "");
 // Where the site is online, for links that search engines keep (canonical, sitemap).
 // GitHub Pages serves it on its own domain (repo settings → Pages, DNS in tools/littlestepstogrow.com.zone).
 const siteUrl = `${process.env.SITE_ORIGIN || "https://www.littlestepstogrow.com"}${base}`;
+
+// The recordings, songs and sounds on the media host (Cloudflare R2, tools/media.ts) where the deploy passes the R2
+// settings, or with `--dry`, which builds the same site and uploads nothing; otherwise they stay in out/.
+const media = mediaHost(process.env, process.argv);
+const mediaFiles: MediaFiles | undefined = media && { origin: media.origin, files: new Map() };
+/** Where `--dry` puts the files it would upload (as links to src/), to serve them as the media host when looking at such a build. */
+const MEDIA_OUT = join(ROOT, "media-out");
 
 // READABLE=1 (`bun run perf --profile`): the same build with its names and lines kept, so a profile shows where time goes.
 const minify = process.env.READABLE === "1" ? { syntax: true, whitespace: false, identifiers: false } : true;
@@ -242,7 +250,7 @@ async function bundle() {
     publicPath: `${base}/`,
     naming: { entry: "[dir]/[name].[ext]", chunk: "static/[name].[hash].[ext]", asset: "static/[name].[hash].[ext]" },
     // Bun embeds the font (src/styles/font.css) into the stylesheet; fontsOutOfStyles takes it out again afterwards.
-    plugins: [appPlugin({ DEV: false, PROD: true, BASE_URL: base || "/" }, await minifiedStyles())],
+    plugins: [appPlugin({ DEV: false, PROD: true, BASE_URL: base || "/" }, await minifiedStyles(), mediaFiles)],
     throw: false,
   });
   if (!result.success) {
@@ -487,7 +495,8 @@ async function pagePreloads(template: string, built: Built) {
 // the worker keeps the one a page asks for (TEXTS, by language).
 async function writeServiceWorker(built: Built) {
   const offline = await writeOfflineManifest(built);
-  const all = built.files;
+  // The files on the media host count as the build's too: their names go into BUILT and the version like any other.
+  const all = [...built.files, ...(mediaFiles?.files.keys() ?? [])];
   const texts = Object.fromEntries(
     all.flatMap(
       (file) =>
@@ -522,7 +531,9 @@ async function writeServiceWorker(built: Built) {
   await put(builtList.slice(2), list);
   const shell = await shellFiles();
   const template = await readFile(join(ROOT, "src/sw.js"), "utf8");
-  const hash = createHash("sha256").update(template);
+  const hash = createHash("sha256")
+    .update(template)
+    .update(mediaFiles?.origin ?? "");
   // Every file's name, and the content of each whose name doesn't stand for it (R-P10: reading the recordings and
   // pictures too took 2.8 s). The build's time in index.html is left out, so a build that changed nothing installs no new worker.
   for (const file of files) {
@@ -538,6 +549,7 @@ async function writeServiceWorker(built: Built) {
     ["__SHELL__", JSON.stringify(shell.map((file) => `./${file}`))],
     ["__TEXTS__", JSON.stringify(texts)],
     ["__OFFLINE__", JSON.stringify(offline)],
+    ["__MEDIA__", JSON.stringify(mediaFiles?.origin ?? null)],
   ];
   await put(
     "sw.js",
@@ -554,8 +566,12 @@ async function writeServiceWorker(built: Built) {
  * (`files-<language>.<hash>.js`, `fileNamesLanguage`) go with their language, the English ones with every language but German;
  * a game's part of the texts (`texts-<language>-<part>.<hash>.js`, `textsPartLanguage`) with its language and its page's book.
  */
-async function writeOfflineManifest({ files, read, chunkOf, closure }: Built) {
-  const escaped = `${base}/static/`.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+async function writeOfflineManifest({ files: ownFiles, read, chunkOf, closure }: Built) {
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  const escaped = escape(`${base}/static/`);
+  // A file on the media host is named in the code by its full address there, and kept offline by it.
+  const fromMedia = mediaFiles ? `(?:${escape(`${mediaFiles.origin}/static/`)}|${escaped})` : escaped;
+  const files = [...ownFiles, ...(mediaFiles?.files.keys() ?? [])];
   const app = await readFile(join(ROOT, "src/App.tsx"), "utf8");
   const modules = pageModules(app);
   const textsParts = pageTextsParts(app);
@@ -563,7 +579,7 @@ async function writeOfflineManifest({ files, read, chunkOf, closure }: Built) {
   /** The files a chunk's code names (pictures, sounds), besides itself. */
   const named = async (chunk: string) => [
     chunk,
-    ...[...(await read(chunk)).matchAll(new RegExp(`${escaped}([\\w.-]+\\.(?:mp3|webp|png|jpe?g|svg|woff2?))(?![\\w.-])`, "g"))].map((m) => `static/${m[1]}`),
+    ...[...(await read(chunk)).matchAll(new RegExp(`${fromMedia}([\\w.-]+\\.(?:mp3|webp|png|jpe?g|svg|woff2?))(?![\\w.-])`, "g"))].map((m) => `static/${m[1]}`),
   ];
 
   // index.html as writePages left it (the home page's), read anew: `read` keeps what it read once.
@@ -604,7 +620,10 @@ async function writeOfflineManifest({ files, read, chunkOf, closure }: Built) {
     // Pages for search engines, the worker, the texts by language (the worker keeps those by TEXTS) stay out.
     if ((/\.(html|xml|txt|map)$/.test(file) && file !== "index.html") || file === "sw.js" || /^static\/texts-[a-z]{2}\./.test(file)) continue;
     if (`/${file}` === PREVIEW_IMAGE.path) continue;
-    const part: OfflinePart = { path: `./${file}`, bytes: (await Bun.file(join(OUT, file)).size) as number };
+    const onMedia = mediaFiles?.files.get(file);
+    const part: OfflinePart = onMedia
+      ? { path: `${mediaFiles?.origin}/${file}`, bytes: Bun.file(onMedia).size }
+      : { path: `./${file}`, bytes: (await Bun.file(join(OUT, file)).size) as number };
     const inBooks = books.get(file);
     if (inBooks) part.books = [...inBooks].sort();
     const language = languageOf(file) ?? fileNamesLanguage(file) ?? textsPartLanguage(file);
@@ -701,6 +720,27 @@ async function fontsOutOfStyles(site: Site) {
   return `<link rel="preload" as="font" type="font/woff2" crossorigin href="${href(`/${preloaded}`)}" />`;
 }
 
+/**
+ * Puts the build's MP3s on the media host (tools/media.ts): fails when one still landed in out/ (an MP3 reached by a
+ * way the plugin doesn't see), then uploads what the bucket lacks – before the pages naming them go online, since the
+ * deploy publishes out/ only after the build – or, on a dry run, links them into media-out/ to look at such a build.
+ */
+async function toMediaHost(site: Site, { origin, files }: MediaFiles) {
+  const left = [...site.keys()].filter((file) => file.endsWith(".mp3"));
+  if (left.length) throw new Error(`build: ${left.length} MP3s would still go into out/ with the media host on: ${left.slice(0, 3).join(", ")} …`);
+  const megabytes = Math.round([...files.values()].reduce((sum, path) => sum + Bun.file(path).size, 0) / 1e6);
+  if (media?.bucket) {
+    const uploaded = await uploadMedia(media.bucket, files);
+    const sample = uploaded[0] ?? [...files.keys()][0];
+    if (sample) for (const problem of await checkMediaHost(origin, sample, new URL(siteUrl).origin)) console.warn(`warning: ${problem}`);
+    return;
+  }
+  await rm(MEDIA_OUT, { recursive: true, force: true });
+  await mkdir(join(MEDIA_OUT, "static"), { recursive: true });
+  await Promise.all([...files].map(([key, path]) => link(path, join(MEDIA_OUT, key)).catch(() => copyFile(path, join(MEDIA_OUT, key)))));
+  console.log(`media host (dry run): ${files.size} files, ${megabytes} MB for ${origin}, not uploaded; linked into media-out/`);
+}
+
 /** The most out/ may weigh, in MB: GitHub Pages publishes at most 1 GB, and the deploy should fail long before. */
 const MAX_SITE_MB = 800;
 
@@ -710,6 +750,7 @@ const started = performance.now();
 if (process.argv.includes("--clean")) await rm(OUT, { recursive: true, force: true });
 const result = await bundle();
 const site: Site = new Map(result.outputs.map((output) => [output.path.replace(/^\.\//, ""), output]));
+if (mediaFiles) await toMediaHost(site, mediaFiles);
 // public/ goes in as it is, over a bundled file of the same name.
 for (const file of await filesIn(join(ROOT, "public"))) site.set(file, Bun.file(join(ROOT, "public", file)));
 const fontPreload = await fontsOutOfStyles(site);
@@ -718,7 +759,9 @@ const fontPreload = await fontsOutOfStyles(site);
 const BUILD_TIME_TAG = `<meta name="build-time" content="${new Date().toISOString()}" />`;
 // The font's preload stands before the stylesheet, so its download starts as early as the stylesheet's.
 const bundled = replaceOnce(await (site.get("index.html") as Blob).text(), '<link rel="stylesheet"', `${fontPreload}<link rel="stylesheet"`);
-const template = replaceOnce(bundled, "</head>", `${[BUILD_TIME_TAG, ...APP_LINKS, ...ANALYTICS].join("")}</head>`);
+// With the media host, the browser opens its connection early: a game's first line comes from there.
+const mediaLinks = mediaFiles ? [`<link rel="preconnect" href="${mediaFiles.origin}" crossorigin />`] : [];
+const template = replaceOnce(bundled, "</head>", `${[BUILD_TIME_TAG, ...APP_LINKS, ...mediaLinks, ...ANALYTICS].join("")}</head>`);
 site.set("index.html", template);
 const changed = await writeSite(site);
 const built = walkOut(site);

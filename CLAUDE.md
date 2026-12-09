@@ -1046,6 +1046,25 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   content, and a list of all files (`static/built.<hash>.txt`, the offline manifest) is fetched only when it is needed.
   What is fetched ahead (other pages' code, the song) waits when the visitor
   saves data (`savesData()` in `src/lib/pwa.ts`).
+- **The MP3s live on Cloudflare R2, not on GitHub Pages** (A-66, user decision, 9 December 2026: they were 600 of the
+  build's 738 MB): every `.mp3` the code imports (the games' `stimme/`, the songs `musik-*.mp3`, `src/lib/sounds/`) is
+  served from `https://media.littlestepstogrow.com` (bucket `littlestepstogrow-media`, its CORS allowing the site's two
+  hosts and `http://localhost:3200`), while code, pages and pictures stay on Pages (`tools/media.ts`). The deploy passes
+  the R2 settings (variables `R2_ACCOUNT_ID`, `R2_BUCKET`, secrets `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`); with
+  them `appPlugin` gives each MP3 its address there, named by its content (`mediaName`), before Bun hashes the chunk –
+  never by rewriting built chunks, whose names would then not change and a visitor kept a chunk pointing at files gone
+  from Pages –, the build fails when an MP3 still lands in `out/`, and uploads what the bucket lacks through presigned
+  PUTs with `Cache-Control: immutable` before `out/` is published, then checks one file's headers and CORS on the host
+  (warnings in the deploy's log). It never deletes from the bucket: an older build's page or an offline copy may still
+  ask for a file. Without the settings (every local build, a fork) nothing changes and the MP3s are in `out/`; half of
+  them fails the build. `bun run build --dry` builds as with R2 and uploads nothing, linking the files into
+  `media-out/` (`MEDIA_ORIGIN=http://localhost:3200/media bun run build --dry`, then `ln -s ../media-out out/media`,
+  serves them from the preview's own port: the browser pane refuses a service worker's requests to another local port,
+  9 December 2026). The worker treats the media host's `static/` as its own (`MEDIA`, `ours` in `src/sw.js`): kept once
+  played, in the offline copy (whose paths there are full addresses), taken over from build to build, always fetched
+  with `mode: "cors"`, never opaque; the site's own MP3s of a build before it are not carried on (`sw.test.ts`,
+  `mediaHost.test.ts`). The Datenschutzerklärung names Cloudflare R2 (`tracking.test.ts`). `MAX_SITE_MB` counts only
+  `out/`, so a deploy without the settings is the one that reaches it again.
 - **Only what the visitor picks is loaded** (user request, 22 November 2026): a page's code, a level's code and a
   picture load when the visitor shows they want it, never ahead for everyone. A card, book or line starts loading its
   page as the finger lands or a mouse comes over it (`loadOnIntent`, `src/lib/preloadPages.ts`; each lazy page registers

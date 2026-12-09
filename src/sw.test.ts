@@ -64,7 +64,16 @@ const BUILT = "static/built.l1.txt";
  */
 function worker(
   network: Network,
-  { store = new Map() as Store, version = "new", files = [] as string[], shell = [] as string[], offline = null as string | null, windows = 1 } = {},
+  {
+    store = new Map() as Store,
+    version = "new",
+    files = [] as string[],
+    shell = [] as string[],
+    offline = null as string | null,
+    windows = 1,
+    media = null as string | null,
+    mediaFiles = [] as string[],
+  } = {},
 ) {
   const handlers: Record<string, Handler> = {};
   const self = {
@@ -82,21 +91,22 @@ function worker(
     .replace("__BUILT__", JSON.stringify(`./${BUILT}`))
     .replace("__SHELL__", JSON.stringify(shell.map((file) => `./${file}`)))
     .replace("__TEXTS__", "{}")
-    .replace("__OFFLINE__", JSON.stringify(offline && `./${offline}`));
+    .replace("__OFFLINE__", JSON.stringify(offline && `./${offline}`))
+    .replace("__MEDIA__", JSON.stringify(media));
   // The tests don't wait the whole time a phone would.
   const quick = source.replace(/NETWORK_WAIT_MS = \d+/, "NETWORK_WAIT_MS = 50");
   expect(quick).not.toBe(source);
   /** Only the address of a request matters here; the worker's relative ones resolve against its scope. */
-  const requests: { url: string; cache?: string }[] = [];
+  const requests: { url: string; cache?: string; mode?: string }[] = [];
   class FakeRequest {
     url: string;
-    constructor(url: string, init?: { cache?: string }) {
+    constructor(url: string, init?: { cache?: string; mode?: string }) {
       this.url = address(url);
-      requests.push({ url: this.url.replace(SCOPE, ""), cache: init?.cache });
+      requests.push({ url: this.url.replace(SCOPE, ""), cache: init?.cache, mode: init?.mode });
     }
   }
   let builtFetched = 0;
-  const hashes = files.filter((file) => file.startsWith("static/")).map((file) => file.split(".").at(-2));
+  const hashes = [...files, ...mediaFiles].filter((file) => file.startsWith("static/")).map((file) => file.split(".").at(-2));
   const fetch = async (request: string | { url: string }) => {
     if (address(request) !== SCOPE + BUILT) return network({ url: address(request) });
     builtFetched++;
@@ -127,6 +137,11 @@ function worker(
       const response = await dispatch("fetch", { request: { url: SCOPE + path, method: "GET", mode: "no-cors" } });
       if (!response) throw new Error("the worker left the file to the browser");
       return response.text();
+    },
+    /** What the worker answers for a file at the full address `url` (another host's too), or undefined where it leaves it to the browser. */
+    fetched: async (url: string) => {
+      const response = await dispatch("fetch", { request: { url, method: "GET", mode: "cors" } });
+      return response?.text();
     },
     /** What the worker answers for a page opened at `path`. */
     open: async (path: string) => {
@@ -393,4 +408,59 @@ test("the build before last goes at activate, and the last one too when no windo
   expect([...store.keys()]).toEqual(["tinytaps-2"]);
   await worker(online().network, { store, version: "3", files: FILES, shell: SHELL, windows: 0 }).activate();
   expect([...store.keys()]).toEqual([]);
+});
+
+// The recordings, songs and sounds come from the media host (Cloudflare R2, tools/media.ts, A-66): the worker keeps them
+// as it keeps the site's own files – once played, in the offline copy, from build to build – and asks for them with CORS.
+const MEDIA = "https://media.littlestepstogrow.com";
+const VOICE = `${MEDIA}/static/1a2b3c4d.0123456789ab.mp3`;
+
+test("a recording on the media host played once is kept and plays offline; other hosts are left to the browser", async () => {
+  const { network } = online();
+  let up = true;
+  const sw = worker((request) => (up ? network(request) : offline(request)), { files: FILES, shell: SHELL, media: MEDIA });
+  await sw.install();
+  expect(await sw.fetched(VOICE)).toBe(`net ${VOICE}`);
+  up = false;
+  expect(await sw.fetched(VOICE)).toBe(`net ${VOICE}`);
+  expect(await sw.fetched("https://cloud.umami.is/script.js")).toBeUndefined();
+  // Without a media host (a local build) its address is another host's.
+  expect(await worker(network, { files: FILES, shell: SHELL }).fetched(VOICE)).toBeUndefined();
+});
+
+test("the offline copy downloads the media host's files with CORS, and the next build takes them over", async () => {
+  const parts = [
+    ...PARTS.filter((part) => !part.path.endsWith(".mp3")),
+    { path: VOICE, bytes: 5, books: ["zaehne"], language: "de", voice: true },
+    { path: `${MEDIA}/static/es-1a2b3c4d.0123456789cd.mp3`, bytes: 5, books: ["zaehne"], language: "es", voice: true },
+  ];
+  const first = serving(MANIFEST, parts);
+  const choice = { languages: ["de"], skip: [], music: false, voices: true };
+  const old = worker(first.network, { version: "1", files: FILES, shell: SHELL, offline: MANIFEST, media: MEDIA, mediaFiles: [VOICE.slice(MEDIA.length + 1)] });
+  await old.install();
+  await old.message({ keepAll: choice });
+  expect(first.asked).toContain(VOICE);
+  expect(old.requests.find((request) => request.url === VOICE)?.mode).toBe("cors");
+  const next = serving(MANIFEST, parts);
+  const sw = worker(next.network, {
+    store: old.store,
+    version: "2",
+    files: FILES,
+    shell: SHELL,
+    offline: MANIFEST,
+    media: MEDIA,
+    mediaFiles: [VOICE.slice(MEDIA.length + 1)],
+  });
+  await sw.install();
+  expect(next.asked).not.toContain(VOICE);
+  expect([...(sw.store.get("tinytaps-2")?.keys() ?? [])]).toContain(VOICE);
+});
+
+test("once the media host is there, the site's own MP3s of an earlier build are not carried on", async () => {
+  const old = worker(online().network, { version: "1", files: FILES, shell: SHELL });
+  await old.install();
+  await old.file("static/en-1a2b3c4d.v2.mp3");
+  const next = worker(online().network, { store: old.store, version: "2", files: FILES, shell: SHELL, media: MEDIA });
+  await next.install();
+  expect(cached(next, "2")).not.toContain("static/en-1a2b3c4d.v2.mp3");
 });

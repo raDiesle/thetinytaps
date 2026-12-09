@@ -22,6 +22,11 @@ It is the site's only domain: the earlier ones (toddlerfox.com, booksforboth.com
 Visits are counted with Cloudflare Web Analytics (no cookies): Cloudflare → Analytics & Logs → Web Analytics →
 Add a site (www.littlestepstogrow.com), manual setup, and its site token as the repository variable `CF_BEACON_TOKEN` (repo settings →
 Secrets and variables → Actions → Variables); without it the build counts nothing.
+The recordings, songs and sounds (every MP3) are served from Cloudflare R2 at `media.littlestepstogrow.com`: the
+deploy uploads what the bucket `littlestepstogrow-media` lacks, with the variables `R2_ACCOUNT_ID` and `R2_BUCKET` and
+the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` (an API token for that bucket only); the bucket's custom
+domain is set in R2 and its CORS policy allows the site's hosts (GET, HEAD). Without those settings the build keeps the
+MP3s in `out/` as before; `bun run build --dry` builds as if they were set and uploads nothing (`tools/media.ts`).
 
 Use **Bun** (not npm or yarn) for everything: installing, scripts, tests, bundling, dev server; dependencies are locked in `bun.lock`.
 `bunfig.toml` keeps installs safe: only the public npm registry, only versions at least 3 days old, no install scripts.
@@ -35,7 +40,7 @@ where its parts are. Skills in `.claude/skills/`: `/neues-spiel`, `/neue-szene`,
 
 | Path | What |
 | --- | --- |
-| `tools/`, `index.html` | Build setup (Bun, single-page app): `build.ts` bundles and adds a page per search engine entry, `404.html` fallback for GitHub Pages deep links and `sw.js` with the list of all built files; `dev.ts` and `preview.ts` serve; `appPlugin.ts` for `?glob` imports, build facts and CSS per chunk |
+| `tools/`, `index.html` | Build setup (Bun, single-page app): `build.ts` bundles and adds a page per search engine entry, `404.html` fallback for GitHub Pages deep links and `sw.js` with the list of all built files; `dev.ts` and `preview.ts` serve; `appPlugin.ts` for `?glob` imports, build facts and CSS per chunk; `media.ts` puts the MP3s on Cloudflare R2 |
 | `src/sw.js`, `src/lib/pwa.ts`, `public/manifest.webmanifest` | Offline and installable (PWA): the service worker keeps every file in the browser and starts the app from there; registration, the install button and the offline note on the home page (`src/components/InstallHint.tsx`) |
 | `public/icons/` | App icon: `icon.svg` (rounded) and `icon-maskable.svg` (full bleed, for home screens); the PNGs are made from them, see [App icon](#app-icon) |
 | `src/App.tsx` | Routes (React Router) |

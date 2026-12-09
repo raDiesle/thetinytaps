@@ -36,6 +36,13 @@ jobs:
         env:
           # Cloudflare Web Analytics' site token: Settings → Secrets and variables → Actions → Variables.
           CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
+          # The recordings, songs and sounds go to Cloudflare R2 and are served from media.littlestepstogrow.com
+          # (tools/media.ts): the build uploads what the bucket lacks before out/ is published. The account and bucket
+          # are variables, the API token (only for this bucket) secrets; without them (a fork) the MP3s stay in out/.
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out
