@@ -555,7 +555,7 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
 
   return (
     <div
-      className={`potty-play pt-${went ?? said} pt-at-${step.id}${busy ? " busy" : ""}${sitting && paused ? " paused" : ""}`}
+      className={`potty-play pt-${went ?? said} pt-at-${step.id}${busy ? " busy" : ""}${sitting && paused ? " pt-on-hold" : ""}`}
       // In the video only the drawn hand taps (its events are not trusted): a click of the one recording goes nowhere.
       onPointerDown={(e: PointerEvent) => (demo && e.isTrusted ? undefined : act(e.clientX, e.clientY))}
     >

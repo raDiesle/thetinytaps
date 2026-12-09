@@ -230,12 +230,6 @@
   translate: 0 2px;
 }
 
-/* Paused, what a level moves by CSS stands still with its clock. */
-.marble-play.paused :is(.marble-level, .run-level),
-.marble-play.paused :is(.marble-level, .run-level) * {
-  animation-play-state: paused !important;
-}
-
 /*
  * Dashes flowing along a straight piece of a cable (`FlowingDashes` in parts.tsx): the strip is placed by a transform,
  * its dashes slide one period by a compositor-only animation, so nothing is painted again while they flow.

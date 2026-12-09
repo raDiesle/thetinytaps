@@ -333,7 +333,7 @@ In a fresh worktree run `bun install` first.
   the rule styles. Likewise a class toggled while playing (a pause, a state) is prefixed by its game and never followed
   by `*` or a bare tag (`.x.paused .stage *`): Chrome restyles every element under it at each toggle, and since it keys
   such rules by the class's name across all loaded CSS, one game's `.paused … *` restyled another's whole picture
-  (Zähne putzen's 1300 elements at every pause, December 2026). Nothing heavy runs while a book flies or a page turns: a new page is drawn before the motion starts, its pictures decoded (`picturesReady`: the menus' pictures arriving mid-flight cost a stutter),
+  (Zähne putzen's 1300 elements at every pause, December 2026). A pause holds a picture's animations with `useFrozenWhilePaused` (`src/lib/frozenWhilePaused.ts`, a playback rate of 0 through the Web Animations API), never a rule after a pause class (the Timer, Hände waschen and the marble runs, A-63/A-64; `css.test.ts` fails on a state class of a game's `…-play` root followed by `*` or a bare tag, and on a bare `.paused`). Nothing heavy runs while a book flies or a page turns: a new page is drawn before the motion starts, its pictures decoded (`picturesReady`: the menus' pictures arriving mid-flight cost a stutter),
   never in its middle, and loading other pages' code waits (`holdPreloads` in `src/lib/preloadPages.ts`); what a game downloads meanwhile (a song in pieces) never draws the whole game again per piece – only the small part showing how far it is follows it (Zähne putzen, December 2026).
   `bun run perf` measures it: it plays each game in headless
   Chrome as a ten-year-old Android phone (6× slower CPU, 640×360 at 3× pixels) and fails a stretch over the budget

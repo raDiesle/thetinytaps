@@ -436,9 +436,13 @@
 }
 
 /* Paused (only while sitting): the clock, the mouse and the pictures' frames stand still, the song stops. */
-.potty-play.paused .pt-clock line,
-.potty-play.paused .pt-mouse,
-.potty-play.paused .pt-mouse-trot {
+/* The pause class is the game's own and names what it stops, never `.paused` or a bare tag after it, which had Chrome
+   restyle the whole picture at each pause (code review, December 2026). */
+.potty-play.pt-on-hold .pt-clock-hour,
+.potty-play.pt-on-hold .pt-clock-minute,
+.potty-play.pt-on-hold .pt-clock-second,
+.potty-play.pt-on-hold .pt-mouse,
+.potty-play.pt-on-hold .pt-mouse-trot {
   animation-play-state: paused;
 }
 

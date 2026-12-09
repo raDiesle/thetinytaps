@@ -4,6 +4,7 @@ import { GameEnd } from "@/components/GameEnd";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import { DEV } from "@/lib/buildInfo";
+import { useFrozenWhilePaused } from "@/lib/frozenWhilePaused";
 import { type Daytime, daytimeOf } from "@/lib/days";
 import { useDevice } from "@/lib/device";
 import { useT } from "@/lib/language";
@@ -228,6 +229,10 @@ export function HandwashPlay({ video }: { video?: VideoRun }) {
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(() => Math.max(0, video ? 0 : PLAYED.findIndex((s) => s.id === stepInAddress())));
   const [paused, setPaused] = useState(false);
+  // A pause holds every motion where it is, the bar's filling step too – by the Web Animations API, never a class on the
+  // root followed by `*`, which restyled the whole picture at each tap (A-64).
+  const playRoot = useRef<HTMLDivElement>(null);
+  useFrozenWhilePaused(playRoot, paused, ".hw-stage, .hw-controls");
   const [done, setDone] = useState(false);
   // The picture stands at its start until the book lies open: only then the states come on and their motions run.
   const [started, setStarted] = useState(false);
@@ -375,7 +380,7 @@ export function HandwashPlay({ video }: { video?: VideoRun }) {
   });
 
   return (
-    <div className={`hw-play ${daytime}${paused ? " paused" : ""}${video ? " video" : ""}`}>
+    <div ref={playRoot} className={`hw-play ${daytime}${video ? " video" : ""}`}>
       {/* A tap on the picture pauses, as in Zähne putzen (user request, 26 November 2026); the pause screen over it goes
           on again. Not at the end, which has nothing left to pause, and never in a video. */}
       <div

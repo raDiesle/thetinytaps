@@ -1,10 +1,11 @@
-import { Suspense, use, useCallback, useEffect, useState, type PointerEvent } from "react";
+import { Suspense, use, useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { useLocation } from "react-router";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { GameEnd } from "@/components/GameEnd";
 import { useCountsPlaytime, useLevelOnScreen } from "@/components/GameShell";
 import { PageLoading } from "@/components/PageLoading";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
+import { useFrozenWhilePaused } from "@/lib/frozenWhilePaused";
 import { playLullaby, playMelody } from "@/lib/sfx";
 import { type Localized, pick, useAppLanguage } from "@/lib/language";
 import { turnPageWith } from "@/lib/look";
@@ -58,6 +59,10 @@ export function MarblePlay({ settings }: { settings: MarbleSettings }) {
   useLevelOnScreen(level.id);
   const { effects, ripple } = useTapFeedback();
   const isPaused = useStore(paused);
+  // Paused, what a level moves by CSS stands still with its clock – held by the Web Animations API, never a class on
+  // the root followed by `*`, which restyled the whole level at each pause (A-64).
+  const playRoot = useRef<HTMLDivElement>(null);
+  useFrozenWhilePaused(playRoot, isPaused, ".marble-level, .run-level");
   // The marble runs play their own notes and scales, and the good-night machine its music box: a song on top would clash with them.
   useNoBackgroundMusic(RUNS.includes(level.id) || level.id === "night");
   const { later } = useTimers();
@@ -115,7 +120,7 @@ export function MarblePlay({ settings }: { settings: MarbleSettings }) {
   };
 
   return (
-    <div className={`marble-play${party ? " party" : ""}${isPaused ? " paused" : ""}`} data-level={level.id} onPointerDown={onPointerDown}>
+    <div ref={playRoot} className={`marble-play${party ? " party" : ""}`} data-level={level.id} onPointerDown={onPointerDown}>
       {/* The paper with the paw track while the level's code still loads – never a dark screen. */}
       <Suspense fallback={<PageLoading />}>
         <PlayedLevel key={round} entry={level} sound={play} say={say} onDone={onDone} onGoal={onGoal} />

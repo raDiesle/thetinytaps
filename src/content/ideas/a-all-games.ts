@@ -611,6 +611,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Gefunden bei A-63 (3. Dezember 2026): `.hw-play.paused .hw-stage *` in `src/games/handwash/handwash.css` und `.marble-play.paused :is(.marble-level, .run-level) *` in `src/games/marbles/marbles.css` setzen beim Anhalten und Weiterlaufen `animation-play-state` an jedem Element des Bilds neu – im Timer kostete genau das jedem Tipp einen Hänger von 117–200 ms auf dem alten Android. Ob es hier auch hängt, ist nicht gemessen. Lösung wie im Timer: die Animationen über `getAnimations({ subtree: true })` mit Wiedergaberate 0 halten (`useFrozenWhilePaused` in `src/games/timer/pause.tsx`, ggf. nach `src/lib/` holen) statt einer Regel mit `*`; vorher und nachher mit `bun run perf` messen, `main` am selben Tag gleich.",
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; dort sehen sie das Bild beim Anhalten kurz hängen.",
       effort: "S",
+      done: true,
+      partial:
+        "Umgesetzt am 9. Dezember 2026 (Code-Review R-G14): `useFrozenWhilePaused` liegt jetzt in `src/lib/frozenWhilePaused.ts` und hält auch in Hände waschen (`.hw-stage`, `.hw-controls`) und den Kugelbahnen (`.marble-level`, `.run-level`) die Animationen über die Wiedergaberate an; beide CSS-Regeln mit `*` sind weg. Aufs Töpfchen hatte dasselbe Muster mit einem nackten Tag (`.potty-play.paused .pt-clock line`): seine Pausenklasse heißt jetzt `pt-on-hold` und nennt die Zeiger. `css.test.ts` schlägt fehl bei einer Zustandsklasse an der Wurzel eines Spiels (`.<x>-play.<zustand>`) mit `*` oder nacktem Tag danach und bei einem nackten `.paused`. Gemessen `bun run perf --repeat 3 haende-waschen`, `main` und Zweig direkt nacheinander: „Reiben: aufs Bild tippen“ (Anhalten und Weiter alle 0,7 s) in beiden im Rahmen, 0 gegen 0–1 Hänger, beschäftigt 11–13 gegen 9–13 % – hier hing es also schon vorher nicht messbar. Die Kugelbahnen haben kein Messstück, das anhält; nicht gemessen.",
     },
     {
       id: "A-65",
