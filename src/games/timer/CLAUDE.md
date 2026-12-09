@@ -117,7 +117,7 @@ taken out (user request, November 2026). The pictures:
 - **The Tidy-Up Song** 🎶 🌙 (`tidyRoom.tsx`, `tidySong.ts`, H-119 with H-135, 30 November 2026): two cards at the very
   front of the sort „Aufräumen“ (the cards first in `PICTURES`, `SONG_PICTURES`, while a first visit still has the red
   disc marked), quick (5 minutes) and calm (10 minutes), each with its length on a label on its picture's bottom left
-  (`GameMode.tag`, `songLength`; user request, 3 December 2026: it runs as long as its song, whatever the row says). They run as long as the song
+  (`GameMode.tag`, `songLength`; user request, 3 December 2026: it runs as long as its song, whatever the row says). Their pictures carry the video mark of the Timer's spine on the shelf (a little screen with a play triangle and a note, `VideoMark`, `GameMode.video`) in their bottom right corner, since they are the YouTube videos and play as a film with music (user request, 9 December 2026); the other pictures don't. They run as long as the song
   „Aufräumzeit“ (Suno, words on /management/lieder/), never the row's length: one block a minute (chorus singing the
   minutes left, verse – in the quick version the chorus again –, instrumental break), then the count from five to one
   and „Geschafft!“. A song runs _about_ five or ten minutes, and its blocks about a minute each: a take is chosen by

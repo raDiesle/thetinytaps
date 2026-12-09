@@ -1,0 +1,16 @@
+/*
+ * The video mark on a start screen's card (`GameMode.video`, `VideoMark`): stuck onto the picture's bottom right corner
+ * like on the book's spine, clear of the label at the bottom left (`mode-tag`) and the „zuletzt“ marker at the top.
+ * Sized by the card, so it reads on a phone's small card as on a computer's big one. The spine's own mark is styled
+ * with the shelf (`.shelf-video-mark` in `bookshelf-books.css`).
+ */
+:root .game-card > .mode-video-mark {
+  position: absolute;
+  right: 4%;
+  bottom: 5%;
+  z-index: 2;
+  width: clamp(30px, 18%, 64px);
+  height: auto;
+  filter: drop-shadow(0 1px 2px #00000059);
+  pointer-events: none;
+}

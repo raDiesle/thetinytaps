@@ -9,6 +9,7 @@ import { MenuHead } from "@/components/MenuTop";
 import { CountsPlaytime, Dusk, PlaytimeNote } from "@/components/playtimeUi";
 import { SeoText, SeoWords } from "@/components/SeoText";
 import { Sky } from "@/components/Sky";
+import { VideoMark } from "@/components/VideoMark";
 import { CATEGORIES, categoryHref, categoryOf, hubOf, isUnfinished, pagesBetween } from "@/content/games";
 import { useNoBackgroundMusic } from "@/lib/backgroundMusic";
 import { putBookBack } from "@/lib/bookTravel";
@@ -70,6 +71,11 @@ export interface GameMode {
    * Tidy-Up Song: „5 minutes“, since it runs as long as its song, whatever length is set; user request, 3 December 2026).
    */
   tag?: string;
+  /**
+   * It plays like a short film with music (the Timer's Tidy-Up Song): its picture carries the drawn `VideoMark` in its
+   * bottom right corner, as a book's spine on the shelf does for such a game (user request, 9 December 2026).
+   */
+  video?: boolean;
   /** A short line for grown-ups under the card's name (what is special about it), shown only where the card has room. */
   note?: string;
   /**
@@ -433,6 +439,7 @@ export function GameShell({
           </>
         )}
         {m.tag && <span className="mode-tag">{m.tag}</span>}
+        {m.video && <VideoMark className="mode-video-mark" />}
         {m.id === mode && (cards?.length ?? 0) > 1 && (
           <span className="badge">
             {t({ de: "zuletzt", ru: "в прошлый раз", en: "last time", zh: "上次玩的", hi: "पिछली बार", es: "la última vez", ar: "آخر مرة" })}

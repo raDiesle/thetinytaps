@@ -15,6 +15,7 @@ import { Logo } from "@/components/Logo";
 import { loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
+import { VideoMark } from "@/components/VideoMark";
 import { WhatsNew } from "@/components/WhatsNew";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
@@ -1328,26 +1329,9 @@ function SpineLabel({ title, picture, video }: { title: string; picture?: string
   return (
     <span className="shelf-daily-label" style={{ "--len": [...title].length } as CSSProperties}>
       <img className="shelf-daily-picture" src={picture} alt="" decoding="async" draggable={false} />
-      {video && <VideoMark />}
+      {video && <VideoMark className="shelf-video-mark" />}
       <span className="shelf-daily-title">{title}</span>
     </span>
-  );
-}
-
-/**
- * The small mark on the spine of a game that plays like a short film with music (`Game.video`): a little screen with a
- * play triangle and a note beside it, stuck onto the picture's bottom right corner like a sticker – drawn, never an
- * emoji, and still (user request, 8 December 2026).
- */
-function VideoMark() {
-  return (
-    <svg className="shelf-video-mark" viewBox="0 0 48 36" aria-hidden="true">
-      <rect x="2" y="8" width="34" height="25" rx="6" fill="#3d3045" stroke="#f6ead0" strokeWidth="2.5" />
-      <path d="M15 14.5 L26.5 20.5 L15 26.5 Z" fill="#f6ead0" strokeLinejoin="round" stroke="#f6ead0" strokeWidth="1.5" />
-      <circle cx="37" cy="11" r="10" fill="#e8b23a" stroke="#f6ead0" strokeWidth="2" />
-      <path d="M38.5 15.5 V5 Q41 7.5 43 8.5" fill="none" stroke="#3d3045" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <ellipse cx="35.6" cy="15.8" rx="3.3" ry="2.6" transform="rotate(-20 35.6 15.8)" fill="#3d3045" />
-    </svg>
   );
 }
 
