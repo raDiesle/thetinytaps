@@ -13,13 +13,14 @@
 //   bun run voice try "<text>" [--kind turn] [--lang en]   one line with the voice, into .voice-raw/probe.mp3
 //   --voice <id> (try, make)                    another voice for this run only, e.g. the clone; stimme.json stays
 //   bun run voice clone "<name>" <file.mp3>...  an Instant Voice Clone from samples, prints its id for --voice
-//   bun run voice make [--dry] [--lang de,en] [--only zaehne,alle-spiele] [--redo "<part of a line>"] [--kind again] [--all] [--no-tags] [--parallel 4]
+//   bun run voice make [--dry] [--lang de,en] [--only zaehne,alle-spiele] [--redo "<part of a line>"] [--kind again] [--all] [--no-tags] [--parallel 4] [--match "<regex>"]
 //                                            records every line that has no recording yet, in all
 //                                            languages or those of --lang, of every story and game or
 //                                            those of --only (and again: lines with that text part, of
 //                                            that kind, or all); --model eleven_v4_turbo costs half,
 //                                            --no-tags leaves out how a line is said; English first, then
-//                                            the order of RECORDING_ORDER, --parallel at once
+//                                            the order of RECORDING_ORDER, --parallel at once;
+//                                            --match records only lines whose whole text matches
 //
 // `make` only records what is missing (a line changed → new hash → new file) and
 // deletes recordings no line uses any more, so running it again costs nothing.
@@ -105,7 +106,7 @@ const values = {};
 const rest = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
-  if (a === "--redo" || a === "--kind" || a === "--model" || a === "--lang" || a === "--only" || a === "--parallel" || a === "--voice") {
+  if (a === "--redo" || a === "--kind" || a === "--model" || a === "--lang" || a === "--only" || a === "--parallel" || a === "--voice" || a === "--match") {
     if (i + 1 >= argv.length) fail(`${a} needs a value`);
     values[a.slice(2)] = argv[++i];
   } else if (a.startsWith("--")) flags.add(a.slice(2));
@@ -378,12 +379,16 @@ async function make() {
   const config = flags.has("dry") ? null : readConfig();
   /** @type {{ text: string; kind: string; file: string; story: Awaited<ReturnType<typeof stories>>[number] }[]} */
   const todo = [];
+  // `--match`: only lines whose whole text matches, so a run can record one group of a game's missing lines (the number
+  // words 10–99) without the others still waiting for the user's order.
+  const match = values.match === undefined ? undefined : new RegExp(`^(?:${values.match})$`, "u");
   for (const story of await stories()) {
     const wanted = new Set(story.lines.map((line) => `${recordingName(line.text, story.language)}.mp3`));
     const orphans = existsSync(story.folder) ? readdirSync(story.folder).filter((f) => f.endsWith(".mp3") && !wanted.has(f)) : [];
     for (const line of story.lines) {
       const file = join(story.folder, `${recordingName(line.text, story.language)}.mp3`);
       const redo = flags.has("all") || (values.redo !== undefined && line.text.includes(values.redo)) || values.kind === line.kind;
+      if (match && !match.test(line.text)) continue;
       if (redo || !existsSync(file)) todo.push({ ...line, file, story });
     }
     if (orphans.length) {

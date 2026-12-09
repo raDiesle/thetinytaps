@@ -15,7 +15,7 @@ and one store of settings (`tinytaps.letters.v2`, so letters, pictures and keys 
   bring 10–99. A two-digit number always shows everything at once, whatever „Zahlen“ says: its things in rows of ten,
   each row two groups of five as on a counting frame, the rest's row starting under them (`TensGrid`), sized from the
   stage so 99 fits on a phone on its side – counting 99 aloud or by tapping would be no game. Its word („twenty-three!“,
-  English first, `TWO_DIGIT_WORDS`) waits for its recording and stays silent until then; the second digit always
+  `TWO_DIGIT_WORDS`, in all seven languages and recorded, 9 December 2026) is said; the second digit always
   answers, while the same number again within `SAME_KEY_PAUSE_MS` stays quiet.
   Zählen's other way to play is „Wo ist die 3?“ (`countPlay: "find"`, „What to play?“ behind ⚙️, L-17;
   `NumberFindPlay.tsx`, `numberFind.ts`), as „Wo ist das B?“ is Wörter tippen's: things appear with an empty key under

@@ -42,6 +42,7 @@ import {
   playWhirr,
   playWhoosh,
 } from "@/lib/sfx";
+import { useSoundShare } from "@/lib/soundShare";
 import { EXTRA_SOUND_GAP_MS } from "@/lib/spacing";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
 import { readStored, writeStored } from "@/lib/storage";
@@ -101,6 +102,11 @@ const SWIPE_PX = 12;
 const HOLD_MS = 220;
 /** From the hundredth's beam: the roof coming down, the smoke and the flag, the whole house, the end's buttons. */
 const FINALE = { roof: 500, roofDrop: 1100, flag: 2100, whole: 3000, wholeMs: 1900, end: 5400 };
+/**
+ * The share of their loudness the tower's sounds play at (user request, 9 December 2026: too loud here) – a knock, a
+ * note, the dressing's sound and the lift with every block put the number said under them; the voice keeps its own.
+ */
+export const TOWER_SOUND_SHARE = 0.5;
 
 /** A number from 1 to 101 (101: the house is finished), or none. */
 const asNumber = (v: unknown) =>
@@ -125,6 +131,7 @@ const worldFor = (l: HouseLayout, next: number) => (next > TOTAL ? whole(l) : ca
  * and kept for the next visit.
  */
 export function TowerPlay() {
+  useSoundShare(TOWER_SOUND_SHARE);
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0, frame: 0 });
   useLayoutEffect(() => {
