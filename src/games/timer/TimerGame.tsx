@@ -53,6 +53,7 @@ export function TimerGame() {
     kind: p.group ? t(TIMER_GROUPS[p.group]) : t(TURNS_GROUP),
     aside: isTurns(p.id) ? (true as const) : undefined,
     tag: isSong(p.id) ? t(songLength(songVersion(p.id))) : undefined,
+    video: isSong(p.id) || undefined,
     art: <TimerCardArt picture={p.id} kids={settings.kids} players={settings.players} />,
   }));
   // A picture kept from before may since have been taken out („Eimer“, „Kuchen“): then the first one is marked.

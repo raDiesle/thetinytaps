@@ -35,6 +35,7 @@ import {
 } from "@/lib/sfx";
 import { loadRealSounds, playGiggle } from "@/lib/realSounds";
 import {
+  asksWhatWasSaid,
   expectedWent,
   type Need,
   picturesFor,
@@ -172,7 +173,7 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
   useStepAddress(video || demo ? undefined : STEPS[at.step].id);
   const [busy, setBusy] = useState(false);
   /**
-   * The buttons for what the child said show in this step: while calling, and on the way while nothing was picked.
+   * The buttons for what the child said show in this step: only while calling, never again on the way.
    * They carry „Weiter“'s ▶ then, so there is no „Weiter“ beside them; a tap elsewhere goes on with nothing picked.
    */
   const [asking, setAsking] = useState(false);
@@ -302,7 +303,7 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
     video?.onStep?.(id);
     startedAt.current = performance.now();
     setPause(false);
-    setAsking(!video && (id === "call" || (id === "go" && saidNow === "unsure")));
+    setAsking(!video && asksWhatWasSaid(id));
     const line = texts.steps[id](t(TAPSI.name), came ?? saidNow);
     // The end shows this week's stars, with a new one only when a ✓ said what really came in this round.
     const star = id === "stars" && checked.current && !starred.current;
