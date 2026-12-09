@@ -209,38 +209,7 @@ export const SEO_PATHS: string[] = [
  * Another address of a published game whose content players can't see yet – a story of a book whose pictures are still
  * in the queue: its texts wait here like an unfinished game's, out of the search pages and `noindex` until it shows.
  */
-const WAITING_PATHS: string[] = [
-  "/alltagsgeschichten/krankenhaus/",
-  "/alltagsgeschichten/umzug/",
-  "/alltagsgeschichten/hauen/",
-  "/alltagsgeschichten/abwechseln/",
-  "/alltagsgeschichten/anziehen/",
-  "/alltagsgeschichten/probieren/",
-  "/alltagsgeschichten/gewitter/",
-  "/alltagsgeschichten/fliegen/",
-  "/alltagsgeschichten/schwimmbad/",
-  "/alltagsgeschichten/krallen/",
-  "/alltagsgeschichten/verreisen/",
-  "/alltagsgeschichten/lotta/",
-  "/alltagsgeschichten/silvester/",
-  "/alltagsgeschichten/wiedergut/",
-  "/alltagsgeschichten/troesten/",
-  "/alltagsgeschichten/hund/",
-  "/alltagsgeschichten/besuch/",
-  "/alltagsgeschichten/allein/",
-  "/alltagsgeschichten/nachhause/",
-  "/alltagsgeschichten/hase/",
-  "/alltagsgeschichten/traum/",
-  "/alltagsgeschichten/knie/",
-  "/alltagsgeschichten/aufwachen/",
-  "/alltagsgeschichten/stopp/",
-  "/alltagsgeschichten/zuschauen/",
-  "/alltagsgeschichten/fest/",
-  "/alltagsgeschichten/geschenk/",
-  "/alltagsgeschichten/verschieden/",
-  "/alltagsgeschichten/hoppel/",
-  "/alltagsgeschichten/zweizuhause/",
-];
+const WAITING_PATHS: string[] = [];
 
 /** Whether a page should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet, and the waiting stories. */
 export const isPublished = (path: string) => !isUnfinished(path) && !WAITING_PATHS.includes(path);

@@ -96,7 +96,10 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   without pictures). The
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
-  December 2026 and their cards cut.
+  December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
+  Homes“) got theirs on 8 December 2026, their cards cut the same day. A picture drawn from another page copies that
+  page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
+  again at the pages drawn from it.
 - Every story's card shows how many pages it has („10 Seiten“, `GameMode.tag` from `pagesLabel` in `names.ts`, by the
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the

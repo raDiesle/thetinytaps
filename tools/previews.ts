@@ -516,8 +516,9 @@ const HIDE_OVERLAYS = `(() => {
  * `SAME_AS`) shows it smaller in its corner (`INSETS`).
  */
 const HIDE_ALSO: Record<string, string> = {
-  // A story book's words, chapter line and turning buttons: the card is its picture alone.
-  everyday: ".cb-words, .cb-chapter, .cb-turn, .cb-voice",
+  // A story book's words, chapter line and turning buttons: the card is its picture alone – and its end with the trophy,
+  // which comes over a cover that is the story's last page („The Big Dog“'s card once showed „Geschafft!“).
+  everyday: ".cb-words, .cb-chapter, .cb-turn, .cb-voice, .game-end",
   adventure: ".adventure-outline, .adventure-route",
 };
 
