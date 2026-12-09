@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { CATEGORIES } from "./games";
 import { RECORDED_GAMES } from "./recordedLines";
-import { INLINE_LINES, voiceLines } from "./voiceLines";
+import { voiceId } from "@/lib/voiceName";
+import { INLINE_LINES, stillToRecord, voiceLines } from "./voiceLines";
 
 const GAMES = voiceLines();
 const HREFS = new Set(CATEGORIES.flatMap((c) => c.games.flatMap((g) => [g.href, ...(g.also ?? [])])));
@@ -24,6 +25,23 @@ describe("lines still to record", () => {
     const scenes = join("src", "games", "scenes");
     expect(RECORDED_GAMES.filter((g) => g.folder.startsWith(scenes)).map((g) => g.name)).toEqual([]);
     expect(existsSync(join(scenes, "stimme"))).toBe(false);
+  });
+
+  // The list on /management/ once showed eight stories recorded in every language as still to record: it read only
+  // their English folder while their lines were German (December 2026). So every recording a game has – German in its
+  // folder, English in its en/ – must keep its line off the list.
+  test("a line with a German or English recording is never still to record", () => {
+    const recorded = new Set(
+      RECORDED_GAMES.flatMap((game) =>
+        [game.folder, join(game.folder, "en")].flatMap((dir) =>
+          existsSync(dir) ? readdirSync(dir).flatMap((name) => (name.endsWith(".mp3") ? [name.slice(0, -4).replace(/^en-/, "")] : [])) : [],
+        ),
+      ),
+    );
+    const wrong = stillToRecord(GAMES).flatMap((game) =>
+      game.groups.flatMap((group) => group.lines.filter((line) => recorded.has(voiceId(line))).map((line) => `${game.href} ${line}`)),
+    );
+    expect(wrong).toEqual([]);
   });
 
   test("every game on the list exists, and every group has lines", () => {
