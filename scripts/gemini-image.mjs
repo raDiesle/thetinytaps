@@ -378,6 +378,8 @@ function closeRecord(record, how) {
 const BATCH_PRICES = {
   "gemini-3.1-flash-lite-image": { input: 0.125, text: 0.75, image: 15 },
   "gemini-nano-banana-2.1": { input: 0.75, text: 3.75, image: 15 },
+  // Same prices as 2.1 (December 2026); compared with it on a 2K sheet in A-66.
+  "gemini-nano-banana-3": { input: 0.75, text: 3.75, image: 15 },
 };
 
 /**
