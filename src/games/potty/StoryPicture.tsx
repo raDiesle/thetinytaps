@@ -21,6 +21,7 @@ export function StoryPicture({
   moving,
   frameMs = FRAME_MS,
   className = "pt-picture",
+  elapsed,
 }: {
   name: string | string[];
   moves?: string[];
@@ -29,6 +30,11 @@ export function StoryPicture({
   /** How long each frame stays: a thought's two frames tell before and after, so they stay longer than a picture's. */
   frameMs?: number;
   className?: string;
+  /**
+   * For a video drawn frame by frame (`src/video/toepfchen/`): how long the picture has shown, in ms. The frame shown
+   * comes from it alone, never from a timer, so every frame of the video shows what the game shows at that moment.
+   */
+  elapsed?: number;
 }) {
   const once = moves.flatMap(framesFor);
   const loop = (typeof name === "string" ? [name] : name).flatMap(framesFor);
@@ -55,14 +61,16 @@ export function StoryPicture({
     return () => clearTimeout(timer);
   }, [still, intro, again, once.length]);
 
-  const shown = intro ? frame : once.length + ((frame - once.length) % Math.max(loop.length, 1));
+  const clocked = elapsed === undefined ? frame : frameAt(elapsed, once.length, loop.length, frameMs);
+  const shown = clocked < once.length ? clocked : once.length + ((clocked - once.length) % Math.max(loop.length, 1));
+  const playing = elapsed === undefined ? intro : clocked < once.length;
   // The floor always shows, so the shown frame only fades in over it – never a gap. During the animation it is
   // its first picture, then the picture's first frame, so nothing of the animation shines through the frames.
-  const floor = intro ? 0 : once.length;
+  const floor = playing ? 0 : once.length;
   // When the animation ends its last picture stays below the picture's first frame while that fades in, so nothing
   // flickers; when it starts again, the picture stays below its first one.
-  const restart = replaying && frame === 0;
-  const below = intro ? (restart ? once.length : -1) : once.length - 1;
+  const restart = elapsed === undefined && replaying && frame === 0;
+  const below = playing ? (restart ? once.length : -1) : once.length - 1;
 
   return (
     <div className={className}>
@@ -78,4 +86,13 @@ export function StoryPicture({
       ))}
     </div>
   );
+}
+
+/**
+ * The frame a picture shows `elapsed` ms after it began, counted as `StoryPicture` counts: its movement's pictures
+ * (`moves`) one `MOVE_MS` each, then its frames by turns, `frameMs` each. A picture of one frame stays on it.
+ */
+export function frameAt(elapsed: number, moves: number, frames: number, frameMs: number) {
+  if (elapsed < moves * MOVE_MS) return Math.floor(elapsed / MOVE_MS);
+  return moves + (frames < 2 ? 0 : Math.floor((elapsed - moves * MOVE_MS) / frameMs));
 }

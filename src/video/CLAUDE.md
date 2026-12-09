@@ -189,6 +189,31 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   - The game slides the old picture out for two beats after a change of scene (`SCENE_MS`), so a `--shots` jump right
     into a new scene still shows the old one – only the jump does that, a continuous render is right. To look at a
     part, take a pair of shots (`--shots 40,41.5`) and judge the second.
+- `toepfchen/`: Aufs Töpfchen's whole story (Y-39, user request, 9 December 2026), **one per app language**, rendered
+  at `/management/video-toepfchen/?render` (the page without it stays the live recorder, `PottyVideo`): the intro's
+  book with „Töpfchenlied“'s `INTRO_VIDEOS` title, whose first page is the story's first frame, then the story from
+  eating to the party as the game plays it with **both needs said and both in the potty** (`BOTH`; the user: „wir
+  können einfach davon ausgehen, dass Pipi und Kaka im Töpfchen ist“) – no strip, no buttons, no week's stars, no
+  trophy –, sitting through `PASSES` passes of the waiting song in the video's language (`waitLoop`, `passesEndMs`:
+  ending where the song would begin its verse again) with the thoughts for both in the game's order (seeded, `scenesFor`),
+  the clock and the mouse, then the pin board. `bun run video toepfchen --sprache <language>` writes the MP4, the `.srt`
+  (Tapsi's line at each step where the sound lays it, and the waiting song's lines from `sung/sung-<language>.json`,
+  each pass of its loop singing the lines in it again, `sungLines`), `.youtube.txt` (`YOUTUBE_VIDEOS.toepfchen`;
+  chapters from the game's `STEP_CHAPTERS` and the pin board) and with `--vorschaubild` the thumbnail (the party, the
+  title's band over it, `ToepfchenThumbnail`). Each step lasts as `PottyPlay video` keeps it – its movement once, its
+  picture's time, its line (measured from the recording, so the story is placed only once the voice is decoded,
+  `pottyVideo(language, lineMs(sound))`) and `VIDEO_LOOK_MS`, the party `VIDEO_TAIL_MS`. The frame is drawn from the
+  video's ms alone (`PottyFrame`): `StoryPicture elapsed` picks the frame from the clock (`frameAt`), and every CSS
+  animation is held at its place (`holdAnimations`), counted from the closest `data-from` round it (`From`: the step's,
+  the sitting's, the thought's start). Its sound (`sound.ts`) is the game's own: each step's line, the very sounds the
+  game plays at that step (`stepSounds` of `PottyPlay`, laid by `soundsAt`), the waiting song at the game's loudness
+  (`WAIT_SONG_VOLUME`) looping from Tapsi sitting down and fading at the waiting's end, nothing over it, and the pin
+  board's; no background song. `timeline.test.ts` checks every language's order, lines, thoughts, seams, chapters and
+  sung lines.
+  The sung lines come from Whisper by `scripts/song-lines.mjs … --part-tag "Verse|Chorus|Bridge" --chunk <4 bars in s>
+  --from <loopStart> --until <loopEnd>` (the song has no verse-start file: Whisper hears it in 4-bar pieces, four times
+  with shifted borders, and a chorus sung again places the lines it missed from its other repeats). Chinese and Hindi
+  were the least sure (December 2026): look at a few subtitles against the song there before uploading.
 - `mutmachlied/`: the Mutmach-Lied „Komm in den Arm“ (P-10, user request, 8 December 2026), at
   `/management/video-mutmachlied/`, **one per language whose song file is there** (`SONG_LANGUAGES` of
   `src/games/encourage/song.ts` and its length in `SONG_SECONDS`; Chinese, Hindi and Arabic have their sung lines

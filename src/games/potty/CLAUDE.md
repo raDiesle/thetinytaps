@@ -155,6 +155,11 @@ that begins a chapter (`STEP_CHAPTERS`, `NOTHING_CHAPTERS` in `videoChapters.ts`
 thought, named by its line – is a chapter mark for YouTube's description (Y-26, `VideoRecorder`'s `chapter`).
 A new thing shown beside the picture (a button, a chart) stays out of the video (`potty.test.ts`).
 
+The whole story rendered frame by frame for YouTube (Y-39, December 2026) lives in `src/video/toepfchen/` (see
+`src/video/CLAUDE.md`): it reads the game's own data and functions (`stepSounds`, `StoryPicture elapsed`, `frameAt`,
+`WaitMouse run`, `mouseRuns`, `waitLoop`), so a change to a step, a picture's frames, a sound or the waiting song shows
+in it too – render a few frames after one (`bun run video toepfchen --sprache en --shots 8,60,142`).
+
 The video for parents (idea Y-29, November 2026): `/management/video-toepfchen-eltern/` (linked at the top of
 `/management/`, `ParentsVideo.tsx`, noindex) shows the real game on a drawn tablet lying on a table, and a grown-up's
 drawn hand in a jumper sleeve (`ParentHand`) comes up from below and taps it through after a fixed script

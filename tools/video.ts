@@ -26,6 +26,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                     whose song file is there, with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail
 //   bun run video mutmachlied-short --sprache en   its chorus alone as an upright YouTube Short (1080 × 1920), made to loop,
 //                     with its subtitles and text for YouTube Studio (a Short takes a frame of itself as its cover)
+//   bun run video toepfchen --sprache en     Aufs Töpfchen's whole story (eating to the party, pee and poop in the potty,
+//                     one pass of the waiting song) with intro and pin board, its subtitles, YouTube text and (--vorschaubild) thumbnail
 //   --tageszeit abends   the routine in the evening (default morning; zaehne only)
 //   --kind maedchen      the girl brushing (default the boy, junge; zaehne only)
 //   --fps 30          frames per second (default 60)
@@ -56,6 +58,7 @@ const VIDEOS: Record<string, VideoPage> = {
   zaehne: { path: "/management/video-zaehne/" },
   mutmachlied: { path: "/management/video-mutmachlied/" },
   "mutmachlied-short": { path: "/management/video-mutmachlied/", query: { short: "" }, upright: true },
+  toepfchen: { path: "/management/video-toepfchen/" },
 };
 
 const args = process.argv.slice(2);

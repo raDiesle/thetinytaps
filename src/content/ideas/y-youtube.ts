@@ -382,6 +382,9 @@ export const youtubeIdeas: IdeaArea = {
       text: "Wie das Zähneputz-Video (Y-37): die Video-Seiten von Aufs Töpfchen (Y-07, Y-23, Y-24) und Hände waschen bekommen einen `?render`-Weg, an dem Ablauf, Animationen und Ton an der Sekunde des Videos hängen, und einen Eintrag in `VIDEOS` von `tools/video.ts` – mit Intro-Buch, Pinnwand, Untertiteln, Kapiteln, Text für YouTube und Vorschaubild in jeder App-Sprache. Die Geschichte des Töpfchens wartet im Spiel auf Tippen; die Seite gibt schon einen festen Ablauf vor, der dann von der Uhr des Videos kommt.",
       why: "Dann ist jedes Kindervideo ein Befehl je Sprache und Fassung, nach jeder Änderung am Spiel neu, statt einer Aufnahme von Hand im Tab.",
       effort: "M",
+      done: true,
+      partial:
+        "Für Aufs Töpfchen umgesetzt am 9. Dezember 2026 (`src/video/toepfchen/`, `bun run video toepfchen --sprache <Sprache>`): die ganze Geschichte vom Essen bis zur Party, Pipi und Kaka im Töpfchen, ein Durchgang des Warte-Lieds mit Gedanken, Uhr und Maus, dazu Intro-Buch, Pinnwand, Untertitel (Tapsis Zeilen und das gesungene Warte-Lied), Kapitel, Text für YouTube und Vorschaubild (die Party) in jeder App-Sprache. Jedes Bild hängt an der Sekunde des Videos (`StoryPicture elapsed`, `holdAnimations`), der Ton liegt auf einer Zeitleiste aus den Funktionen des Spiels (`stepSounds`). Hände waschen fehlt noch: Y-41.",
     },
     {
       id: "Y-40",
@@ -391,6 +394,14 @@ export const youtubeIdeas: IdeaArea = {
       why: "Die Recherche „youtube-themen“ fand auf YouTube zu vielen dieser Übergänge Suchen nach einer Geschichte fürs Kind („zahnarzt geschichte für kinder“, „impfung kinder angst“, „new baby story for toddlers“, „transition to toddler bed“) und oft nur kleine Kanäle oder gar keine Geschichte auf Deutsch. Weil die Geschichten von Anfang an fürs Video gemacht sind (Regel im Bereich U), kostet jedes Video kein neues Bild und keine neue Aufnahme, und jedes zeigt auf seine Seite in der App.",
       effort: "M",
       high: true,
+    },
+    {
+      id: "Y-41",
+      emoji: "🧼",
+      title: "Hände waschen Bild für Bild rendern",
+      text: "Wie das Zähneputz-Video (Y-37) und das Töpfchen-Video (Y-39): die Video-Seite von Hände waschen (`/management/video-haende/`) bekommt einen `?render`-Weg, an dem Ablauf, Animationen und Ton an der Sekunde des Videos hängen, und einen Eintrag in `VIDEOS` von `tools/video.ts` – mit Intro-Buch („Händewaschlied“ steht schon in `INTRO_VIDEOS`), Pinnwand, Untertiteln, Kapiteln, Text für YouTube und Vorschaubild in jeder App-Sprache. Sinnvoll erst, wenn sein Lied da ist (die Seite spielt noch eine Platzhalter-Melodie).",
+      why: "Dann ist auch das letzte Kindervideo der Alltagshelfer ein Befehl je Sprache, statt einer Aufnahme von Hand im Tab.",
+      effort: "M",
     },
   ],
 };
