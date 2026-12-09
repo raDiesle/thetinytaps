@@ -663,5 +663,13 @@ export const allGamesIdeas: IdeaArea = {
       why: "Erst mit den echten Dateien zeigt sich, ob Bucket, Adresse und CORS so eingestellt sind, wie der Code sie erwartet.",
       effort: "S",
     },
+    {
+      id: "A-71",
+      emoji: "🍌",
+      title: "Bilder: Nano Banana 3 gegen 2.1 auf dem nächsten 2K-Bogen vergleichen",
+      text: "Recherche „gemini-bildpreise“ (9. Dezember 2026): Das neue gemini-nano-banana-3 kostet genau so viel wie Nano Banana 2.1, mit dem die Warteschlange große Bilder zu viert auf 2K-Bögen macht. Beim nächsten `/paid-queue` mit einem solchen Bogen schickt die Sitzung ihn einmal auch an Nano Banana 3 (etwa 0,03 $ mehr) und legt beide nebeneinander: Ist 3 mindestens so gut, nimmt die Warteschlange künftig 3. 4K- und 8K-Bögen (16 oder 64 Bilder) werden nicht versucht: sie sparten nur 0,3–0,4 Cent je Bild, ein Prompt für so viele Felder lässt eher Dinge weg (schon auf vier Feldern fehlte der Kuschelhase), und so viele gleichartige Bilder warten selten zugleich. Die Anleitung steht im Skill `/paid-queue` (Schritt 4).",
+      why: "Gleicher Preis, neueres Modell: vielleicht bessere Bilder für nichts – aber erst nach einem Blick darauf, da die jetzigen Bilder gut sind.",
+      effort: "S",
+    },
   ],
 };

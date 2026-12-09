@@ -41,6 +41,14 @@ retries of a picture or sound that came out wrong (step 4).
    with a second of echo, twice alike) – cut it after its line as `src/games/adventure/CLAUDE.md` says for shortened
    lines (22,050 Hz mono, 32 kbit/s). A plainly broken picture or sound is made again with a
    better prompt, at most about three tries; what is still wrong keeps its queue entry, its file left out – say so.
+   **Once, while idea A-71 is open** (user decision, 9 December 2026: worth about $0.03 once, beyond the queue): the
+   first 2K sheet of Nano Banana 2.1 the run made is sent again unchanged with `gemini-nano-banana-3` (same price,
+   `imageSize: "2K"`, `thinking: "minimal"`): its job from the batch record in `.git/image-batches/` as a `--jobs` file
+   with that `model` and its `out` files in the scratchpad, never over the saved pictures. Lay both sheets side by side
+   and judge them as the user would (what each panel was asked to show, style, cut). Keep the 2.1 pictures unless 3's
+   are plainly better – then save 3's instead. If 3 is at least as good, change `ENGINES.sheet2k.model` in
+   `src/content/pictureQueuePlan.ts` to it (and the skill `/bild-erzeugen`'s line on 2.1). Either way write the result
+   and its cost into the study `gemini-bildpreise` and set A-71 `done` with a `partial` saying what came of it.
 5. Do each entry's `after` (the run prints them at its end): a crop, a line of code, `bun run previews <folder>`, a
    placeholder taken out, a `languageStatus.ts` row. Where the game shows the new thing, look at it as the root
    `CLAUDE.md` says (`bun run perf --no-build --shots <scenario>` for a built page when no browser is at hand).
