@@ -1035,8 +1035,13 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   build, or at once when no window is open (`sw.test.ts`). Never
   download every file for every visitor again: it was 42 MB on each first visit and after each build, while few play
   offline (November 2026; `sw.test.ts`). The start kept at install holds no `vorschau/` previews and takes files named
-  by their content from the browser's cache rather than fetching them twice; the build fails when the start passes 70
-  files or 1.6 MB, and when `out/` passes 800 MB (GitHub Pages allows 1 GB). `sw.js` never lists every file (it was
+  by their content from the browser's cache rather than fetching them twice; the build fails when the start passes 90
+  files or 1.6 MB (listing its files, biggest first), and when `out/` passes 800 MB (GitHub Pages allows 1 GB).
+  `bun run verify` doesn't build, the deploy does: a change that adds to the start (a book or picture on the shelf, code
+  the home page loads) or many files runs `bun run build` before its merge into `main`. The limit of 70 files stopped
+  every deploy for a day and a half while verify passed and nobody saw it (8–9 December 2026: „new changes aren't on
+  my phone“). When the user says the site doesn't show new work, look at the deploy first (`gh run list --limit 5`,
+  `gh run view <id> --log-failed`). `sw.js` never lists every file (it was
   246 KB, fetched after each deploy and parsed at every start of the worker): what lies under `static/` is named by its
   content, and a list of all files (`static/built.<hash>.txt`, the offline manifest) is fetched only when it is needed.
   What is fetched ahead (other pages' code, the song) waits when the visitor

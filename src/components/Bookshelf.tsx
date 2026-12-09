@@ -15,6 +15,7 @@ import { Logo } from "@/components/Logo";
 import { loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
+import { WhatsNew } from "@/components/WhatsNew";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
 import { bookIdOf, CATEGORIES, calendarHref, hasPage, SHELF, shelfVolumes } from "@/content/games";
 import { SORT_SPINES, SORTS } from "@/games/everyday/names";
@@ -457,6 +458,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
               <div className="shelf-under right">
                 <RoomDrawer />
               </div>
+              <WhatsNew />
             </div>
           )}
         </div>

@@ -624,8 +624,13 @@ async function writeOfflineManifest({ files, read, chunkOf, closure }: Built) {
   return `./${name}`;
 }
 
-/** The most the service worker's install may download (`shellFiles`), in files and in MB. */
-const MAX_SHELL = { files: 70, megabytes: 1.6 };
+/**
+ * The most the service worker's install may download (`shellFiles`), in files and in MB. The bytes are what a first
+ * visit pays; the files grow with every book on the shelf (its spine picture) and with Bun's small shared chunks, so
+ * 70 files stopped every deploy from 8 to 9 December 2026 at 76 files and 1.51 MB – less than the 67 files' 1.56 MB
+ * before. Raised to 90 then; the bytes stay the limit that matters.
+ */
+const MAX_SHELL = { files: 90, megabytes: 1.6 };
 
 /**
  * What the service worker keeps at install, so the app starts offline on its home page even right after an update:
@@ -660,6 +665,9 @@ async function shellFiles() {
     console.error(
       `build: the service worker's start is ${shell.length} files and ${megabytes.toFixed(2)} MB, over ${MAX_SHELL.files} files or ${MAX_SHELL.megabytes} MB: every first visit downloads it`,
     );
+    // Names what is in it, biggest first, so a failed deploy says at once what made the start grow.
+    for (const file of shell.toSorted((a, b) => Bun.file(join(OUT, b)).size - Bun.file(join(OUT, a)).size))
+      console.error(`  ${(Bun.file(join(OUT, file)).size / 1e3).toFixed(0).padStart(5)} KB  ${file}`);
     process.exit(1);
   }
   return shell;

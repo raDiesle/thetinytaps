@@ -14,7 +14,7 @@ export const OPERATOR = {
 };
 
 /** When the Datenschutzerklärung last changed: update it with the text. */
-export const PRIVACY_UPDATED = "1. Dezember 2026";
+export const PRIVACY_UPDATED = "9. Dezember 2026";
 
 /** Where grown-ups write to us with feedback or ideas (home page, behind the shelf's „i“ block with its letter). Not the Impressum's address. */
 export const CONTACT_EMAIL = "david.amend.de@gmail.com";

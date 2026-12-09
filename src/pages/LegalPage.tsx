@@ -171,7 +171,8 @@ export function PrivacyPage() {
           geht's dir?“ das Gefühl, das Ihr Kind heute gewählt hat, damit es am Abend neben dem vom Morgen steht (am nächsten Tag wird es überschrieben), und
           beim Timer „Abwechseln“ die Namen der Kinder und die Fotos, die Sie für sie auswählen: Ein Foto wird dafür schon auf Ihrem Gerät klein und quadratisch
           zugeschnitten und nie hochgeladen. Damit die Spiele auch ohne Internet laufen, legt die Seite eine Kopie ihrer Dateien in den Speicher des Browsers
-          (Service Worker).
+          (Service Worker); wer diese Kopie behält, dem merkt sie sich außerdem, welche Bücher, Spiele und Geschichten es beim letzten Mal gab, um nach einem
+          Update zu zeigen, was neu ist.
         </p>
         <p>
           Wenn Sie ein Foto Ihres Kindes auf die Belohnungstafel oder den Tagesplan legen, oder ein eigenes Foto als Bild einer Aufgabe oder Karte (etwa vom
