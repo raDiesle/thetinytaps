@@ -5,7 +5,7 @@ import { ARABIC_KEYBOARD_ROWS, arabicLetterOf } from "./arabicKeys";
 import { cyrillicLetterOf, RUSSIAN_KEYBOARD_ROWS } from "./cyrillicKeys";
 import { devanagariLetterOf, HINDI_KEYBOARD_ROWS } from "./devanagariKeys";
 import { targetLanguageFor } from "@/content/targetLanguages";
-import { APP_LANGUAGES, OWN_NAMES, pick, spokenIn } from "./language";
+import { APP_LANGUAGES, appLanguage, OWN_NAMES, pick, spokenIn, switchWhenReady } from "./language";
 
 describe("app languages", () => {
   // Translations are made only on request, so a name may be missing (it shows in German); one that is there is in
@@ -98,5 +98,36 @@ describe("Arabic key places", () => {
     expect(arabicLetterOf({ key: "ة", code: "KeyM" })).toBe("ت");
     expect(arabicLetterOf({ key: "f", code: "KeyF" })).toBe("ب");
     expect(arabicLetterOf({ key: "1", code: "Digit1" })).toBeUndefined();
+  });
+});
+
+describe("switching the app language", () => {
+  // Russian still downloading, then German (loaded): German must stay when Russian's texts arrive last (code review,
+  // December 2026, R-C23).
+  test("the language chosen last wins over one whose texts arrive later", async () => {
+    const before = appLanguage();
+    let arrive = () => {};
+    const russian = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    switchWhenReady("ru", russian);
+    switchWhenReady("de", null);
+    expect(appLanguage()).toBe("de");
+    arrive();
+    await russian;
+    await Promise.resolve();
+    expect(appLanguage()).toBe("de");
+    switchWhenReady(before, null);
+  });
+
+  test("a language whose texts arrive switches when nothing else was chosen", async () => {
+    const before = appLanguage();
+    switchWhenReady("de", null);
+    const russian = Promise.resolve();
+    switchWhenReady("ru", russian);
+    await russian;
+    await Promise.resolve();
+    expect(appLanguage()).toBe("ru");
+    switchWhenReady(before, null);
   });
 });

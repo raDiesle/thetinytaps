@@ -53,8 +53,16 @@ export function playDeepNote(i: number) {
 
 /** A short two-note chime when a new letter appears. */
 export function playChime() {
-  tone(PENTATONIC[2], 0.4, "sine", 0.2);
-  setTimeout(() => tone(PENTATONIC[5], 0.5, "sine", 0.2), 90);
+  playChimeIn(0);
+}
+
+/**
+ * The chime `seconds` from now, both notes scheduled on the audio clock: never a JS timer, which would still ring
+ * after ✕ (code review, December 2026: its second note and Gefühle's light both waited in a bare `setTimeout`).
+ */
+export function playChimeIn(seconds: number) {
+  note({ from: PENTATONIC[2], duration: 0.4, type: "sine", volume: 0.2, delay: seconds });
+  note({ from: PENTATONIC[5], duration: 0.5, type: "sine", volume: 0.2, delay: seconds + 0.09 });
 }
 
 /** A cheerful brushing tune in steps of the pentatonic scale; null is a rest. */
