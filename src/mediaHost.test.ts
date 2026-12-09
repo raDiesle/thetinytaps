@@ -3,7 +3,7 @@ import { copyFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { appPlugin, type MediaFiles, PRODUCTION } from "../tools/appPlugin";
-import { MEDIA_ORIGIN, mediaHost, mediaName } from "../tools/media";
+import { backoffMs, MEDIA_ORIGIN, mediaHost, mediaName, retryable } from "../tools/media";
 import { namedByOwnBytes } from "../tools/pageStart";
 import { isBackgroundSong, languageOf } from "./lib/offlineParts";
 
@@ -74,4 +74,13 @@ test("with the media host the build holds no MP3, and the code names each by its
 test("the build fails rather than put an MP3 into out/ while the media host is on", async () => {
   const build = await Bun.file(join(import.meta.dir, "../tools/build.ts")).text();
   expect(build).toContain("MP3s would still go into out/ with the media host on");
+});
+
+test("an upload to R2 is tried again only where trying can help, each time a while later and never all at once", () => {
+  // A network error or timeout, a server error, „too many“ and „timed out“ pass; a request R2 refuses as wrong doesn't.
+  for (const failure of [new Error("socket hang up"), 408, 429, 500, 503]) expect(retryable(failure)).toBe(true);
+  for (const failure of [400, 403, 404]) expect(retryable(failure)).toBe(false);
+  // Doubling from a second, capped, and spread by chance over the second half of each wait.
+  expect([1, 2, 3, 4, 5, 9].map((attempt) => backoffMs(attempt, () => 1))).toEqual([1000, 2000, 4000, 8000, 16000, 16000]);
+  expect([1, 2, 3].map((attempt) => backoffMs(attempt, () => 0))).toEqual([500, 1000, 2000]);
 });
