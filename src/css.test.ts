@@ -156,6 +156,35 @@ test("no attribute selector inside :has() and no * after it", () => {
   expect(wrong).toEqual([]);
 });
 
+// A class toggled on a game's root while playing (a pause, a state) has Chrome restyle every element the rule after it
+// can reach, at each toggle – and Chrome keys such rules by the class's name across all loaded CSS, which the shelf
+// preloads for every game. `.hw-play.paused .hw-stage *`, `.marble-play.paused … *` and `.potty-play.paused .pt-clock
+// line` did so (code review, December 2026; the Timer's `.tm-paused .tm-stage *` cost 117–200 ms a tap, A-63): a pause
+// holds animations by `useFrozenWhilePaused` (`src/lib/frozenWhilePaused.ts`) or names the classes it stops, and a state
+// class is the game's own (`pt-on-hold`, `teeth-on-hold`), never a bare `.paused`.
+/** Root states followed by a bare tag that are checked to be fine: a setting changed behind ⚙️, not toggled while playing, reaching a few elements. */
+const ROOT_STATE_TAGS = new Set(["src/games/letters/letters.css .letters-play.ft-dark .eyes span"]);
+
+test("no state class on a game's root followed by * or a bare tag, and no bare .paused", () => {
+  const wrong: string[] = [];
+  for (const file of cssFiles) {
+    const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const block of css.matchAll(/([^{}]+)\{/g)) {
+      if (block[1].trim().startsWith("@")) continue;
+      for (const selector of block[1].split(",").map((s) => s.trim().replace(/\s+/g, " "))) {
+        if (/\.paused\b/.test(selector)) wrong.push(`${file} ${selector}`);
+        const parts = selector.split(/\s*[\s>+~]\s*/).filter(Boolean);
+        if (parts.length < 2) continue;
+        const last = parts[parts.length - 1].replace(/::?[\w-]+(\([^)]*\))?$/, "");
+        const bare = last === "*" || /^[a-z][\w-]*$/.test(last);
+        const rootState = parts.slice(0, -1).some((part) => /\.[\w-]+-play\.[\w-]+/.test(part));
+        if (bare && rootState && !ROOT_STATE_TAGS.has(`${file} ${selector}`)) wrong.push(`${file} ${selector}`);
+      }
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
 // Chrome composites a `transform` keyframe on an element inside an svg, but never one of the separate `translate`,
 // `rotate` or `scale` properties there (Blink's `kSVGTargetHasIndependentTransformProperty`): those repaint and raster
 // the svg in every frame, and Safari repaints it either way (study `svg-animation-leistung`, A-54, November 2026). On an

@@ -245,6 +245,21 @@
   }
 }
 
+/* What came new with an update, for grown-ups keeping an offline copy (WhatsNew.tsx): one line per book. */
+.whats-new ul {
+  margin: 0.4em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.whats-new li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.35em 0;
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 25%, transparent);
+}
+
 /* ----- The shelf ----- */
 
 .room-shelf-place {

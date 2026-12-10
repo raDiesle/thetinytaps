@@ -1,6 +1,6 @@
 // Service worker: keeps what a visitor used in the browser, so it starts again without network (plane, no WLAN) and
 // right away, and the whole site only for those who installed it as an app. Not bundled – the build copies this file
-// to out/sw.js and fills in VERSION, UNHASHED, BUILT, SHELL, TEXTS and OFFLINE (tools/build.ts, writeServiceWorker).
+// to out/sw.js and fills in VERSION, UNHASHED, BUILT, SHELL, TEXTS, OFFLINE and MEDIA (tools/build.ts, writeServiceWorker).
 // It names no list of every file: listing the build's 6,600 files made it 246 KB, downloaded after each deploy and read
 // at every start of the worker (R-P9). A file of ours is one of UNHASHED or named by its content under static/; the
 // lists that need every file (BUILT, OFFLINE) are fetched only when they are needed.
@@ -27,6 +27,13 @@ const TEXTS = __TEXTS__;
  */
 const OFFLINE = __OFFLINE__;
 /**
+ * Where the recordings, songs and sounds come from (https://media.littlestepstogrow.com, Cloudflare R2, tools/media.ts),
+ * or null where they are files of the site itself (a local build). Its files under static/ are named by their content
+ * like ours and treated alike: kept once played, in the offline copy, taken over from build to build. They are
+ * fetched with CORS (the bucket allows the site), since an opaque answer can't be checked and costs far more room.
+ */
+const MEDIA = __MEDIA__;
+/**
  * Left out of BUILT and kept once fetched: songs (musik-*.mp3), because music can be off and then
  * they are never downloaded, Tapsi's voice in other languages than German (en-<hash>.mp3) and the texts
  * of each language (texts-ru.<hash>.js), of which only the chosen one is needed.
@@ -48,8 +55,17 @@ const ALL = new URL("__all__", self.registration.scope).href;
 const UNHASHED_URLS = new Set(UNHASHED.map((file) => new URL(file, self.registration.scope).href));
 /** Where this build's files named by their content are. */
 const STATIC = new URL("static/", self.registration.scope).href;
-/** Whether an address (without query) is a file of this site worth keeping: one of UNHASHED, named by its content, or ON_DEMAND. */
-const ours = (url) => UNHASHED_URLS.has(url) || (url.startsWith(STATIC) && HASHED.test(new URL(url).pathname)) || ON_DEMAND.test(url);
+/** Where the media host's files named by their content are, or null. */
+const MEDIA_STATIC = MEDIA && `${MEDIA}/static/`;
+/** Whether an address is on the media host. */
+const onMedia = (url) => !!MEDIA_STATIC && url.startsWith(MEDIA_STATIC);
+/** Whether an address (without query) is a file of this site worth keeping: one of UNHASHED, named by its content (here or on the media host), or ON_DEMAND. */
+const ours = (url) =>
+  UNHASHED_URLS.has(url) ||
+  ((url.startsWith(STATIC) || onMedia(url)) && HASHED.test(new URL(url).pathname)) ||
+  (new URL(url).origin === self.location.origin && ON_DEMAND.test(url));
+/** A request for a file of ours, never opaque: a file on the media host comes with CORS. */
+const requestFor = (url, init = {}) => new Request(url, { ...init, mode: "cors" });
 
 /**
  * Tells whether a file named by its content is one of this build's (BUILT), so an install takes over from an earlier
@@ -136,7 +152,7 @@ async function keepAll(cache, choice, report = () => {}) {
   for (let i = 0; i < missing.length; i += BATCH) {
     const batch = missing.slice(i, i + BATCH);
     // "reload" skips the HTTP cache, so no file from an older build sneaks in.
-    await cache.addAll(batch.map((file) => new Request(file.path, { cache: "reload" })));
+    await cache.addAll(batch.map((file) => requestFor(new URL(file.path, self.registration.scope).href, { cache: "reload" })));
     done += batch.reduce((sum, file) => sum + file.bytes, 0);
     report(done, total);
   }
@@ -176,6 +192,8 @@ self.addEventListener("install", (event) => {
         if (!HASHED.test(new URL(request.url).pathname)) continue;
         if (!(await cache.match(request))) {
           if (!ON_DEMAND.test(request.url) && !(ours(request.url) && inBuild(request.url))) continue;
+          // An MP3 of the site itself from before the media host is no build's file any more: never carried on.
+          if (MEDIA && new URL(request.url).origin === self.location.origin && request.url.endsWith(".mp3")) continue;
           const response = await from.match(request);
           if (!response) continue;
           await cache.put(request, response);
@@ -215,8 +233,8 @@ async function keepLoaded(urls) {
   const cache = await caches.open(CACHE);
   for (const url of urls) {
     if (!ours(url)) continue;
-    if (await cache.match(url)) continue;
-    await cache.add(url).catch(() => {});
+    if (await cache.match(url, { ignoreVary: true })) continue;
+    await cache.add(requestFor(url)).catch(() => {});
   }
 }
 
@@ -296,7 +314,8 @@ async function openFile(event, request) {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const { origin } = new URL(request.url);
+  if (request.method !== "GET" || (origin !== self.location.origin && origin !== MEDIA)) return;
 
   // A page opened online comes from the network, so it always runs the newest build: answered from the
   // cache, a phone kept showing the old one through several reloads, until this worker's successor had

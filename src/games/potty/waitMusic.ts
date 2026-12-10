@@ -25,7 +25,8 @@ const SONGS: Record<string, string> = Object.fromEntries(
 );
 
 /** Loudness of the song: as loud as the voice (every language's song measured −15.8 to −16.3 LUFS, see src/lib/loudness.ts). */
-const VOLUME = songGain(-16.1);
+export const WAIT_SONG_VOLUME = songGain(-16.1);
+const VOLUME = WAIT_SONG_VOLUME;
 /** Loudness while the voice speaks, so it can be understood. */
 const DUCKED = VOLUME * DUCK;
 const DUCK_CHECK_MS = 150;
@@ -75,6 +76,18 @@ export function loadWaitSong(appLanguage: string): Promise<AudioBuffer | null> {
   if (!lang) return Promise.resolve(null);
   if (!loading.has(lang)) loading.set(lang, loadSound(SONGS[lang]));
   return loading.get(lang) ?? Promise.resolve(null);
+}
+
+/** The repeating part of the waiting song sung for `appLanguage`, in seconds of its file; null for a song without `LOOPS`, or none. */
+export function waitLoop(appLanguage: string): { loopStart: number; loopEnd: number } | null {
+  const lang = waitLanguageFor(appLanguage, Object.keys(SONGS));
+  return (lang && LOOPS[lang]) || null;
+}
+
+/** The waiting song's file sung for `appLanguage` (German where there is none in it), or null. */
+export function waitSongUrl(appLanguage: string): string | null {
+  const lang = waitLanguageFor(appLanguage, Object.keys(SONGS));
+  return lang ? SONGS[lang] : null;
 }
 
 /** How long one pass of the waiting song's repeating part lasts in `appLanguage`, in seconds; null while unknown (a song without `LOOPS`, or none). */

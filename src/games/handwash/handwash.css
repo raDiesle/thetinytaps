@@ -46,13 +46,6 @@
   height: 100%;
 }
 
-/* A pause holds every motion where it is, the bar's filling step too. Its rules are `!important`, since a step's rule
-   with the `animation` shorthand is more specific. */
-.hw-play.paused .hw-stage *,
-.hw-play.paused .hw-controls * {
-  animation-play-state: paused !important;
-}
-
 /* ---- The hands ---- */
 
 .hw-hand {

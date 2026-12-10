@@ -26,6 +26,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                     whose song file is there, with its subtitles, text for YouTube Studio and (--vorschaubild) thumbnail
 //   bun run video mutmachlied-short --sprache en   its chorus alone as an upright YouTube Short (1080 × 1920), made to loop,
 //                     with its subtitles and text for YouTube Studio (a Short takes a frame of itself as its cover)
+//   bun run video toepfchen --sprache en     Aufs Töpfchen's whole story (eating to the party, pee and poop in the potty,
+//                     one pass of the waiting song) with intro and pin board, its subtitles, YouTube text and (--vorschaubild) thumbnail
 //   --tageszeit abends   the routine in the evening (default morning; zaehne only)
 //   --kind maedchen      the girl brushing (default the boy, junge; zaehne only)
 //   --fps 30          frames per second (default 60)
@@ -34,6 +36,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //   --von 30 --bis 60 only that stretch of the video, in seconds (its sound too), into <name>-30-60s.mp4
 //   --shots 0.9,2.8   only pictures of these seconds, as PNG, to look at (no video)
 //   --out <folder>    where the files go (default video-out/, not in git)
+//   --no-build        serves out/ as the last build left it (build once, then render several videos side by side;
+//                     put it after the video's name)
 
 /** How many base64 letters of the sound one call to the page hands over (a multiple of 4). */
 const SOUND_PIECE = 32 * 1024 * 1024;
@@ -56,6 +60,7 @@ const VIDEOS: Record<string, VideoPage> = {
   zaehne: { path: "/management/video-zaehne/" },
   mutmachlied: { path: "/management/video-mutmachlied/" },
   "mutmachlied-short": { path: "/management/video-mutmachlied/", query: { short: "" }, upright: true },
+  toepfchen: { path: "/management/video-toepfchen/" },
 };
 
 const args = process.argv.slice(2);
@@ -99,7 +104,8 @@ const fileName = [name, variant, video, language, daytime, child, stretch, fast 
 const outDir = option("out") ?? join(import.meta.dir, "..", "video-out");
 mkdirSync(outDir, { recursive: true });
 
-const site = await siteUrl({ url: option("url") });
+// `--no-build` serves out/ as it is: two renders at once must not build it anew while the other one serves it.
+const site = await siteUrl({ url: option("url"), build: !args.includes("--no-build") });
 const { cdp, stop } = await launchChrome({ ...size, scale: 1 });
 
 /** A picture of the page as it is now: a PNG, or for `--schnell` a JPEG, which Chrome encodes several times quicker. */

@@ -4,6 +4,7 @@ import { LANGUAGE_STATUS } from "@/content/ideas/languageStatus";
 import { voiceLines } from "@/content/voiceLines";
 import { TEETH_SYMBOLS } from "@/games/teeth/symbols";
 import {
+  asksWhatWasSaid,
   expectedWent,
   NOTHING_STEPS,
   picturesFor,
@@ -111,6 +112,8 @@ describe("Aufs Töpfchen", () => {
     for (const id of ["down", "wipe", "up", "flush", "wash", "party", "stars"]) expect(auto(id)).toBeUndefined();
     // A grown-up tells the first steps at their own pace: only „Weiter“ goes on there, and it calls for attention.
     expect(STEPS.filter((s) => s.nudge).map((s) => s.id)).toEqual(["eat", "need", "call", "go"]);
+    // What the child said is asked only while calling, never again on the way to the bathroom (user request, 9 December 2026).
+    expect(ALL_STEPS.filter((s) => asksWhatWasSaid(s.id)).map((s) => s.id)).toEqual(["call"]);
     for (const step of STEPS) if (step.nudge) expect(step.auto).toBeUndefined();
     for (const id of ["sit", "done"]) expect(auto(id)).toBeGreaterThan(0);
     for (const step of ALL_STEPS) if (step.auto !== undefined) expect(step.auto).toBeGreaterThan(step.ms);

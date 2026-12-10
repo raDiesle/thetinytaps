@@ -61,13 +61,14 @@ describe("the texts for YouTube (Y-18)", () => {
     expect(YOUTUBE_VIDEOS.aufraeumlied.about).toBeDefined();
     expect(YOUTUBE_VIDEOS["aufraeumlied-10"].about).toBeDefined();
     expect(YOUTUBE_VIDEOS.zaehne.about).toBeDefined();
+    expect(YOUTUBE_VIDEOS.toepfchen.about).toBeDefined();
   });
 
   test("a video gets its title in its language where it has one, else the English one", () => {
-    expect(youtubeText("toepfchen", "ru").title).toBe(YOUTUBE_VIDEOS.toepfchen.title.en);
-    // The Tidy-Up Song and the Brush Your Teeth Song are made in every app language (3 and 4 December 2026), so each
-    // of their videos has its title in its language.
-    for (const id of ["aufraeumlied", "aufraeumlied-10", "zaehne"] as const)
+    expect(youtubeText("toepfchen-warten", "ru").title).toBe(YOUTUBE_VIDEOS["toepfchen-warten"].title.en);
+    // The Tidy-Up Song, the Brush Your Teeth Song and the potty story are made in every app language (3, 4 and 9
+    // December 2026), so each of their videos has its title in its language.
+    for (const id of ["aufraeumlied", "aufraeumlied-10", "zaehne", "toepfchen"] as const)
       for (const language of APP_LANGUAGES) expect(youtubeText(id, language).title).toBe((YOUTUBE_VIDEOS[id].title as Record<string, string>)[language]);
   });
 

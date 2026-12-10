@@ -117,7 +117,7 @@ taken out (user request, November 2026). The pictures:
 - **The Tidy-Up Song** 🎶 🌙 (`tidyRoom.tsx`, `tidySong.ts`, H-119 with H-135, 30 November 2026): two cards at the very
   front of the sort „Aufräumen“ (the cards first in `PICTURES`, `SONG_PICTURES`, while a first visit still has the red
   disc marked), quick (5 minutes) and calm (10 minutes), each with its length on a label on its picture's bottom left
-  (`GameMode.tag`, `songLength`; user request, 3 December 2026: it runs as long as its song, whatever the row says). They run as long as the song
+  (`GameMode.tag`, `songLength`; user request, 3 December 2026: it runs as long as its song, whatever the row says). Their pictures carry the video mark of the Timer's spine on the shelf (a little screen with a play triangle and a note, `VideoMark`, `GameMode.video`) in their bottom right corner, since they are the YouTube videos and play as a film with music (user request, 9 December 2026); the other pictures don't. They run as long as the song
   „Aufräumzeit“ (Suno, words on /management/lieder/), never the row's length: one block a minute (chorus singing the
   minutes left, verse – in the quick version the chorus again –, instrumental break), then the count from five to one
   and „Geschafft!“. A song runs _about_ five or ten minutes, and its blocks about a minute each: a take is chosen by
@@ -449,7 +449,7 @@ and the shared `Layer`, `Draw`, `LeftGlow`), `timer.css`, `content.ts`
   `usePausableClock`, `useRunClock`): the real clock less every pause, standing still while paused – the end, the
   pieces' sounds, the last notes, the caterpillar's bites, the alarm clock's digits, the note in the corner, the bar's
   whose turn it is. The picture's CSS animations (stage, bar, last moments' light) are held by the Web Animations API
-  while paused (`useFrozenWhilePaused` in `pause.tsx`, a playback rate of 0, also for what starts while paused) and go on
+  while paused (`useFrozenWhilePaused` from `src/lib/frozenWhilePaused.ts`, a playback rate of 0, also for what starts while paused) and go on
   in step with it – never by a CSS rule like `.tm-paused .tm-stage *`, which restyled every element of the picture at
   each tap and cost the old phone a 117–200 ms frame per pause in the Schatztunnel and the Klötzchenhaus (A-63,
   `timer.test.ts`); never `pause()`/`play()` either, after which CSS `animation-play-state` (`.tm-wait`, the book's

@@ -15,6 +15,7 @@ export {
   recorded,
   recordingReady,
   recordingSeconds,
+  setGameSoundShare,
   setSfxVolume,
   softly,
   soundsAt,

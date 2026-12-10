@@ -84,20 +84,34 @@ import { type Localized, pick, type Texts } from "@/lib/language";
 import { voiceId } from "@/lib/voiceName";
 import goodNightFiles from "../components/stimme/*.mp3?glob";
 import kitaFiles from "../games/kitastory/stimme/*.mp3?glob";
-import hairFiles from "../games/hairstory/stimme/en/*.mp3?glob";
-import nightMilkFiles from "../games/nightmilk/stimme/en/*.mp3?glob";
-import goodbyeMilkFiles from "../games/milkgoodbye/stimme/en/*.mp3?glob";
-import pacifierTreeFiles from "../games/pacifiertree/stimme/en/*.mp3?glob";
-import hairShowerFiles from "../games/hairshower/stimme/en/*.mp3?glob";
-import childminderFiles from "../games/childminder/stimme/en/*.mp3?glob";
-import bottleFiles from "../games/bottlestory/stimme/en/*.mp3?glob";
-import bedFiles from "../games/bedstory/stimme/en/*.mp3?glob";
-import ownBedFiles from "../games/ownbed/stimme/en/*.mp3?glob";
-import everydayFiles from "../games/everyday/stimme/en/*.mp3?glob";
+import hairFiles from "../games/hairstory/stimme/*.mp3?glob";
+import hairEnglishFiles from "../games/hairstory/stimme/en/*.mp3?glob";
+import nightMilkFiles from "../games/nightmilk/stimme/*.mp3?glob";
+import nightMilkEnglishFiles from "../games/nightmilk/stimme/en/*.mp3?glob";
+import goodbyeMilkFiles from "../games/milkgoodbye/stimme/*.mp3?glob";
+import goodbyeMilkEnglishFiles from "../games/milkgoodbye/stimme/en/*.mp3?glob";
+import pacifierTreeFiles from "../games/pacifiertree/stimme/*.mp3?glob";
+import pacifierTreeEnglishFiles from "../games/pacifiertree/stimme/en/*.mp3?glob";
+import hairShowerFiles from "../games/hairshower/stimme/*.mp3?glob";
+import hairShowerEnglishFiles from "../games/hairshower/stimme/en/*.mp3?glob";
+import childminderFiles from "../games/childminder/stimme/*.mp3?glob";
+import childminderEnglishFiles from "../games/childminder/stimme/en/*.mp3?glob";
+import bottleFiles from "../games/bottlestory/stimme/*.mp3?glob";
+import bottleEnglishFiles from "../games/bottlestory/stimme/en/*.mp3?glob";
+import bedFiles from "../games/bedstory/stimme/*.mp3?glob";
+import bedEnglishFiles from "../games/bedstory/stimme/en/*.mp3?glob";
+import ownBedFiles from "../games/ownbed/stimme/*.mp3?glob";
+import ownBedEnglishFiles from "../games/ownbed/stimme/en/*.mp3?glob";
+import everydayFiles from "../games/everyday/stimme/*.mp3?glob";
+import everydayEnglishFiles from "../games/everyday/stimme/en/*.mp3?glob";
 import milkChainFiles from "../games/milkchain/stimme/*.mp3?glob";
 import pacifierFiles from "../games/pacifierstory/stimme/*.mp3?glob";
 import animalsFiles from "../games/animals/stimme/*.mp3?glob";
 import elevatorFiles from "../games/elevator/stimme/*.mp3?glob";
+import elevatorEnglishFiles from "../games/elevator/stimme/en/*.mp3?glob";
+import timerFiles from "../games/timer/stimme/*.mp3?glob";
+import encourageFiles from "../games/encourage/stimme/*.mp3?glob";
+import encourageEnglishFiles from "../games/encourage/stimme/en/*.mp3?glob";
 import feelingsFiles from "../games/feelings/stimme/*.mp3?glob";
 import lettersFiles from "../games/letters/stimme/*.mp3?glob";
 import marblesFiles from "../games/marbles/stimme/*.mp3?glob";
@@ -607,7 +621,7 @@ const RECORDED = new Set(
     milkChainFiles,
     pacifierFiles,
     kitaFiles,
-    // An English-first book is recorded in English first (`en-<hash>`): its hash is the line's, as German files' are.
+    timerFiles,
     hairFiles,
     nightMilkFiles,
     goodbyeMilkFiles,
@@ -618,6 +632,23 @@ const RECORDED = new Set(
     bedFiles,
     ownBedFiles,
     everydayFiles,
+    encourageFiles,
+    // What is written English first and not yet translated into German stays English in this list, so its English
+    // recording (`en-<hash>`) counts too: its hash is the English line's. A German translation's recording lies in the
+    // folder itself, beside the others' German ones – reading only the English folder listed every translated and
+    // recorded story as still to record (December 2026; voiceLines.test.ts).
+    elevatorEnglishFiles,
+    hairEnglishFiles,
+    nightMilkEnglishFiles,
+    goodbyeMilkEnglishFiles,
+    pacifierTreeEnglishFiles,
+    hairShowerEnglishFiles,
+    childminderEnglishFiles,
+    bottleEnglishFiles,
+    bedEnglishFiles,
+    ownBedEnglishFiles,
+    everydayEnglishFiles,
+    encourageEnglishFiles,
   ].flatMap((files) => Object.keys(files).map((file) => file.slice(file.lastIndexOf("/") + 1, -4).replace(/^en-/, ""))),
 );
 

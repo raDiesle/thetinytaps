@@ -333,7 +333,7 @@ In a fresh worktree run `bun install` first.
   the rule styles. Likewise a class toggled while playing (a pause, a state) is prefixed by its game and never followed
   by `*` or a bare tag (`.x.paused .stage *`): Chrome restyles every element under it at each toggle, and since it keys
   such rules by the class's name across all loaded CSS, one game's `.paused … *` restyled another's whole picture
-  (Zähne putzen's 1300 elements at every pause, December 2026). Nothing heavy runs while a book flies or a page turns: a new page is drawn before the motion starts, its pictures decoded (`picturesReady`: the menus' pictures arriving mid-flight cost a stutter),
+  (Zähne putzen's 1300 elements at every pause, December 2026). A pause holds a picture's animations with `useFrozenWhilePaused` (`src/lib/frozenWhilePaused.ts`, a playback rate of 0 through the Web Animations API), never a rule after a pause class (the Timer, Hände waschen and the marble runs, A-63/A-64; `css.test.ts` fails on a state class of a game's `…-play` root followed by `*` or a bare tag, and on a bare `.paused`). Nothing heavy runs while a book flies or a page turns: a new page is drawn before the motion starts, its pictures decoded (`picturesReady`: the menus' pictures arriving mid-flight cost a stutter),
   never in its middle, and loading other pages' code waits (`holdPreloads` in `src/lib/preloadPages.ts`); what a game downloads meanwhile (a song in pieces) never draws the whole game again per piece – only the small part showing how far it is follows it (Zähne putzen, December 2026).
   `bun run perf` measures it: it plays each game in headless
   Chrome as a ten-year-old Android phone (6× slower CPU, 640×360 at 3× pixels) and fails a stretch over the budget
@@ -1035,12 +1035,36 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   build, or at once when no window is open (`sw.test.ts`). Never
   download every file for every visitor again: it was 42 MB on each first visit and after each build, while few play
   offline (November 2026; `sw.test.ts`). The start kept at install holds no `vorschau/` previews and takes files named
-  by their content from the browser's cache rather than fetching them twice; the build fails when the start passes 70
-  files or 1.6 MB, and when `out/` passes 800 MB (GitHub Pages allows 1 GB). `sw.js` never lists every file (it was
+  by their content from the browser's cache rather than fetching them twice; the build fails when the start passes 90
+  files or 1.6 MB (listing its files, biggest first), and when `out/` passes 800 MB (GitHub Pages allows 1 GB).
+  `bun run verify` doesn't build, the deploy does: a change that adds to the start (a book or picture on the shelf, code
+  the home page loads) or many files runs `bun run build` before its merge into `main`. The limit of 70 files stopped
+  every deploy for a day and a half while verify passed and nobody saw it (8–9 December 2026: „new changes aren't on
+  my phone“). When the user says the site doesn't show new work, look at the deploy first (`gh run list --limit 5`,
+  `gh run view <id> --log-failed`). `sw.js` never lists every file (it was
   246 KB, fetched after each deploy and parsed at every start of the worker): what lies under `static/` is named by its
   content, and a list of all files (`static/built.<hash>.txt`, the offline manifest) is fetched only when it is needed.
   What is fetched ahead (other pages' code, the song) waits when the visitor
   saves data (`savesData()` in `src/lib/pwa.ts`).
+- **The MP3s live on Cloudflare R2, not on GitHub Pages** (A-66, user decision, 9 December 2026: they were 600 of the
+  build's 738 MB): every `.mp3` the code imports (the games' `stimme/`, the songs `musik-*.mp3`, `src/lib/sounds/`) is
+  served from `https://media.littlestepstogrow.com` (bucket `littlestepstogrow-media`, its CORS allowing the site's two
+  hosts and `http://localhost:3200`), while code, pages and pictures stay on Pages (`tools/media.ts`). The deploy passes
+  the R2 settings (variables `R2_ACCOUNT_ID`, `R2_BUCKET`, secrets `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`); with
+  them `appPlugin` gives each MP3 its address there, named by its content (`mediaName`), before Bun hashes the chunk –
+  never by rewriting built chunks, whose names would then not change and a visitor kept a chunk pointing at files gone
+  from Pages –, the build fails when an MP3 still lands in `out/`, and uploads what the bucket lacks through presigned
+  PUTs with `Cache-Control: immutable` before `out/` is published, then checks one file's headers and CORS on the host
+  (warnings in the deploy's log). It never deletes from the bucket: an older build's page or an offline copy may still
+  ask for a file. Without the settings (every local build, a fork) nothing changes and the MP3s are in `out/`; half of
+  them fails the build. `bun run build --dry` builds as with R2 and uploads nothing, linking the files into
+  `media-out/` (`MEDIA_ORIGIN=http://localhost:3200/media bun run build --dry`, then `ln -s ../media-out out/media`,
+  serves them from the preview's own port: the browser pane refuses a service worker's requests to another local port,
+  9 December 2026). The worker treats the media host's `static/` as its own (`MEDIA`, `ours` in `src/sw.js`): kept once
+  played, in the offline copy (whose paths there are full addresses), taken over from build to build, always fetched
+  with `mode: "cors"`, never opaque; the site's own MP3s of a build before it are not carried on (`sw.test.ts`,
+  `mediaHost.test.ts`). The Datenschutzerklärung names Cloudflare R2 (`tracking.test.ts`). `MAX_SITE_MB` counts only
+  `out/`, so a deploy without the settings is the one that reaches it again.
 - **Only what the visitor picks is loaded** (user request, 22 November 2026): a page's code, a level's code and a
   picture load when the visitor shows they want it, never ahead for everyone. A card, book or line starts loading its
   page as the finger lands or a mouse comes over it (`loadOnIntent`, `src/lib/preloadPages.ts`; each lazy page registers

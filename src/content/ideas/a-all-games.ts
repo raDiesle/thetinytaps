@@ -611,6 +611,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Gefunden bei A-63 (3. Dezember 2026): `.hw-play.paused .hw-stage *` in `src/games/handwash/handwash.css` und `.marble-play.paused :is(.marble-level, .run-level) *` in `src/games/marbles/marbles.css` setzen beim Anhalten und Weiterlaufen `animation-play-state` an jedem Element des Bilds neu – im Timer kostete genau das jedem Tipp einen Hänger von 117–200 ms auf dem alten Android. Ob es hier auch hängt, ist nicht gemessen. Lösung wie im Timer: die Animationen über `getAnimations({ subtree: true })` mit Wiedergaberate 0 halten (`useFrozenWhilePaused` in `src/games/timer/pause.tsx`, ggf. nach `src/lib/` holen) statt einer Regel mit `*`; vorher und nachher mit `bun run perf` messen, `main` am selben Tag gleich.",
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; dort sehen sie das Bild beim Anhalten kurz hängen.",
       effort: "S",
+      done: true,
+      partial:
+        "Umgesetzt am 9. Dezember 2026 (Code-Review R-G14): `useFrozenWhilePaused` liegt jetzt in `src/lib/frozenWhilePaused.ts` und hält auch in Hände waschen (`.hw-stage`, `.hw-controls`) und den Kugelbahnen (`.marble-level`, `.run-level`) die Animationen über die Wiedergaberate an; beide CSS-Regeln mit `*` sind weg. Aufs Töpfchen hatte dasselbe Muster mit einem nackten Tag (`.potty-play.paused .pt-clock line`): seine Pausenklasse heißt jetzt `pt-on-hold` und nennt die Zeiger. `css.test.ts` schlägt fehl bei einer Zustandsklasse an der Wurzel eines Spiels (`.<x>-play.<zustand>`) mit `*` oder nacktem Tag danach und bei einem nackten `.paused`. Gemessen `bun run perf --repeat 3 haende-waschen`, `main` und Zweig direkt nacheinander: „Reiben: aufs Bild tippen“ (Anhalten und Weiter alle 0,7 s) in beiden im Rahmen, 0 gegen 0–1 Hänger, beschäftigt 11–13 gegen 9–13 % – hier hing es also schon vorher nicht messbar. Die Kugelbahnen haben kein Messstück, das anhält; nicht gemessen.",
     },
     {
       id: "A-65",
@@ -622,6 +625,49 @@ export const allGamesIdeas: IdeaArea = {
     },
     {
       id: "A-66",
+      emoji: "📦",
+      title: "Stimmen und Songs auf Cloudflare R2 auslagern",
+      text: "Die rund 34 000 MP3-Dateien (600 von 738 MB des Builds, Studie audio-hosting) kommen beim Deploy in einen R2-Bucket und von einer eigenen Adresse (etwa media.littlestepstogrow.com) statt von GitHub Pages; Code, Seiten und Bilder bleiben, wo sie sind. Zuerst von dir in Cloudflare: R2 einschalten (prüfen, ob es dafür ein Zahlungsmittel verlangt), einen Bucket anlegen, ihm die Adresse geben, CORS für www.littlestepstogrow.com erlauben (sonst kann der Service Worker die Dateien nicht ganz speichern und die App sie nicht abspielen) und einen API-Schlüssel nur für diesen Bucket als Secret ins GitHub-Repository legen. Dann im Code: der Build lädt neue Dateien hoch (nach Inhalt benannt, also nur, was fehlt, und für immer cachebar) und schreibt ihre neue Adresse in den Code und die Offline-Liste; der Service Worker kennt den zweiten Host (`ours`, `ON_DEMAND`, `keepAll`); die Datenschutzerklärung nennt Cloudflare als Auslieferer; ein Test hält fest, dass keine MP3 mehr in `out/` liegt. Kostenlos sind 10 GB Speicher und 10 Millionen Abrufe im Monat (rund 2 000 Offline-Kopien), Datenverkehr kostet nie etwas.",
+      why: "Der Build ist bei 738 von 800 MB (GitHub Pages erlaubt 1 GB), und mit den offenen Aufnahmen der neuen Geschichten und Italienisch ist das bald voll; dazu reichen GitHubs weiche 100 GB im Monat für nur rund tausend Offline-Kopien.",
+      effort: "L",
+      done: true,
+      partial:
+        "Umgesetzt am 9. Dezember 2026 (`tools/media.ts`): Mit den vier R2-Einstellungen im Deploy bekommt jede MP3 ihre Adresse auf media.littlestepstogrow.com (nach Inhalt benannt), der Build lädt nur hoch, was im Bucket fehlt, mit „Cache-Control: immutable“, löscht dort nie etwas und prüft danach Kopfzeilen und CORS einer Datei; `out/` schrumpft von 738 auf rund 140 MB. Der Service Worker speichert die Dateien von dort wie die eigenen (auch die Offline-Kopie), die Datenschutzerklärung nennt Cloudflare R2. Ohne die Einstellungen baut der Build wie bisher. Lokal mit einer Ersatz-Adresse geprüft, auch offline; was erst nach dem ersten Deploy geprüft werden kann, ist A-70.",
+    },
+    {
+      id: "A-67",
+      emoji: "🎵",
+      title: "Songs kleiner kodieren, nach einem Hörvergleich",
+      text: "Die 34 Songs sind MP3 mit 128 kbit/s in Stereo (150 MB). Als AAC (.m4a) mit 96–112 kbit/s klingen sie nach allgemeiner Erfahrung gleich gut und wären rund ein Viertel kleiner (35–40 MB weniger). Vorher je einen Hintergrund-Song und ein gesungenes Lied (Zahnputzlied) in beiden Fassungen über Kopfhörer und Handylautsprecher vergleichen lassen; erst dann umstellen, die Lautheit (`songGain`, gemessene LUFS) neu messen und prüfen, dass das Abspielen in Safari, Chrome und Firefox und das Einteilen der Song-Abschnitte (Zahnputzlied) gleich bleiben. Die Stimmen bleiben, wie sie sind: mit 32 kbit/s mono sind sie schon an der unteren Grenze.",
+      why: "Spart Platz auf der Seite und Datenmenge bei jeder Offline-Kopie, ohne dass ein Kind einen Unterschied hört – aber nur ein Viertel der Songs, darum nur neben A-66 sinnvoll.",
+      effort: "S",
+    },
+    {
+      id: "A-68",
+      emoji: "🗄️",
+      title: "Neue Aufnahmen nur noch in R2, nicht mehr im Repository",
+      text: "Nach A-66: Das Git-Repository ist 693 MB (GitHub empfiehlt höchstens 1 GB), und jede Aufnahme bleibt für immer in seiner Geschichte. Neue Aufnahmen (`bun run voice make`, Suno-Songs) kämen dann nur noch nach R2, und im Repository stünde eine kleine Liste je Spiel (Datei, Sprache, Inhalts-Hash) statt der MP3s; `?glob`-Importe, die Offline-Liste, `recordingUrl` und die Liste der fehlenden Aufnahmen auf /management/ läsen aus ihr. Die alten Aufnahmen bleiben in der Geschichte (sie wird nie umgeschrieben), wachsen aber nicht mehr.",
+      why: "Ohne das wächst das Repository mit jeder Sprache und jeder Geschichte weiter, und jede neue Arbeitskopie (jede Claude-Sitzung) lädt alles herunter.",
+      effort: "L",
+    },
+    {
+      id: "A-69",
+      emoji: "🚦",
+      title: "Ein fehlgeschlagener Deploy steht oben auf /management/",
+      text: "Vom 8. bis 9. Dezember 2026 schlug jeder Deploy fehl, ohne dass es jemand sah – auf dem Handy war nur nichts Neues zu sehen. Die Seite /management/ könnte ganz oben (bei `CloudQueueStatus`) den letzten Deploy von `main` zeigen, aus GitHubs öffentlicher Schnittstelle (Actions-Läufe des Repositorys, nur wenn es öffentlich ist), mit einem Link zum Fehlerprotokoll, sobald er fehlschlug. Vorher prüfen, ob das Repository öffentlich ist; sonst bliebe nur GitHubs E-Mail bei einem fehlgeschlagenen Lauf.",
+      why: "Ein stillstehender Deploy fällt sonst erst auf, wenn jemand Neues vermisst.",
+      effort: "S",
+    },
+    {
+      id: "A-70",
+      emoji: "🔎",
+      title: "Tonaufnahmen von media.littlestepstogrow.com: nach dem ersten Deploy prüfen",
+      text: "Nach A-66 füllt erst der erste Deploy mit den R2-Einstellungen den Bucket (rund 34 000 Dateien, 600 MB; das Hochladen dauert beim ersten Mal einige Minuten, danach nur noch Neues). Danach: im Log des Deploys die Zeile „media host: … uploaded“ und keine Warnung „media host: …“ (Cache-Control, Content-Type, CORS); auf www.littlestepstogrow.com ein Spiel mit Stimme und Musik spielen (Aufs Töpfchen) und in den Entwicklertools sehen, dass die MP3s von media.littlestepstogrow.com kommen; „Ohne Internet spielen“ einmal laden und im Flugmodus spielen. Die Werte der Secrets konnte Claude nicht prüfen (dem gh-Zugang fehlt das Recht, sie aufzulisten): fehlt eine der vier Einstellungen, bricht der Build mit ihrem Namen ab.",
+      why: "Erst mit den echten Dateien zeigt sich, ob Bucket, Adresse und CORS so eingestellt sind, wie der Code sie erwartet.",
+      effort: "S",
+    },
+    {
+      id: "A-71",
       emoji: "🍌",
       title: "Bilder: Nano Banana 3 gegen 2.1 auf dem nächsten 2K-Bogen vergleichen",
       text: "Recherche „gemini-bildpreise“ (9. Dezember 2026): Das neue gemini-nano-banana-3 kostet genau so viel wie Nano Banana 2.1, mit dem die Warteschlange große Bilder zu viert auf 2K-Bögen macht. Beim nächsten `/paid-queue` mit einem solchen Bogen schickt die Sitzung ihn einmal auch an Nano Banana 3 (etwa 0,03 $ mehr) und legt beide nebeneinander: Ist 3 mindestens so gut, nimmt die Warteschlange künftig 3. 4K- und 8K-Bögen (16 oder 64 Bilder) werden nicht versucht: sie sparten nur 0,3–0,4 Cent je Bild, ein Prompt für so viele Felder lässt eher Dinge weg (schon auf vier Feldern fehlte der Kuschelhase), und so viele gleichartige Bilder warten selten zugleich. Die Anleitung steht im Skill `/paid-queue` (Schritt 4).",
@@ -629,7 +675,7 @@ export const allGamesIdeas: IdeaArea = {
       effort: "S",
     },
     {
-      id: "A-67",
+      id: "A-72",
       emoji: "🎭",
       title: "Bilder: zweite Bilder bewegter Szenen und kleine Fehler mit einer Maske malen (Nano Banana 3)",
       text: "Recherche „gemini-bildpreise“ (10. Dezember 2026): Nano Banana 3 bearbeitet ein Bild mit einer Schwarz-Weiß-Maske – nur das Weiße wird neu gemalt, alles andere bleibt Pixel für Pixel. `bun run image` bekommt dafür `--mask <png>` (zum Bild aus `--from` oder `--ref`). Gebraucht für (1) das zweite Bild einer bewegten Szene: Gefühle und Aufs Töpfchen haben 118 davon, und `bun run frames` sucht heute die, bei denen Gemini die ganze Szene neu gemalt hat – mit Maske um den Kopf, die Pfote oder die Kerze bleibt der Rest gleich, und das Überblenden wird ruhig. (2) Einen einzelnen Fehler in einem fertigen Bild (eine böse Stirn auf einer ruhigen Seite, ein Kuschelhase zu viel oder zu wenig), ausgebessert statt das ganze Bild neu gezeichnet. Kostet etwa so viel wie ein Bild von Lite (0,017 $ auf 1K im Batch). Erst beim nächsten solchen Bild ausprobieren, nichts Fertiges neu machen.",
@@ -637,7 +683,7 @@ export const allGamesIdeas: IdeaArea = {
       effort: "M",
     },
     {
-      id: "A-68",
+      id: "A-73",
       emoji: "✂️",
       title: "Bilder: Freisteller mit echter Transparenz statt Magenta-Hintergrund (Nano Banana 3)",
       text: 'Recherche „gemini-bildpreise“ (10. Dezember 2026): Nano Banana 3 liefert mit `imageConfig.background: "TRANSPARENT"` ein PNG mit Alphakanal. Heute malt das Modell bei `--transparent` einen Magenta-Hintergrund, den das Skript ausschneidet, und /bild-erzeugen kennt die Fehler davon (dunkles Magenta in den Lücken, weiße Aufkleberränder, magentarosa durch ein Fenster, abgeschnittene Kanten). Beim nächsten `/paid-queue` mit einem Freisteller-Bogen geht derselbe Bogen einmal auch mit echter Transparenz an Nano Banana 3 (etwa 0,02 $ mehr); sind Ränder und Fell mindestens so gut, schneidet die Warteschlange Freisteller künftig so aus und der Magenta-Weg bleibt nur für Lite.',

@@ -80,8 +80,9 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
         to: "/management/video-toepfchen/",
         emoji: "🚽",
         label: "Aufs Töpfchen",
-        about: "die Töpfchen-Geschichte ohne Tippen aufnehmen",
-        ideas: ["Y-21", "Y-22"],
+        about:
+          "die Töpfchen-Geschichte ohne Tippen aufnehmen – oder Bild für Bild gerendert (bun run video toepfchen), mit Intro, Pinnwand, Untertiteln, Kapiteln und Vorschaubild",
+        ideas: ["Y-21", "Y-22", "Y-39"],
       },
       {
         to: "/management/video-toepfchen-eltern/",

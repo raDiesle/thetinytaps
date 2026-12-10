@@ -7,6 +7,7 @@ import {
   playBlow,
   playBoing,
   playChime,
+  playChimeIn,
   playCrash,
   playCry,
   playHum,
@@ -60,7 +61,8 @@ export const SOUNDS = {
   /** The click of the light switch, then it is bright. */
   light: () => {
     playRecorded("switch", playPop);
-    setTimeout(playChime, 250);
+    // On the audio clock, so a tap on the light and then ✕ leaves no chime ringing in the menu.
+    playChimeIn(0.25);
   },
 };
 

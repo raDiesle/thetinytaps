@@ -101,7 +101,23 @@ export function withTexts<T>(part: TextsPart, load: () => Promise<T>): () => Pro
  * so the game on screen changes language whole; offline without them, the app stays in the language it has.
  */
 export function setAppLanguage(id: TargetLanguageId) {
+  const parts = [...askedParts];
+  const loaded = hasTexts(id) && parts.every((part) => hasTextsPart(part, id));
+  switchWhenReady(id, loaded ? null : Promise.all([loadTexts(id), ...parts.map((part) => loadTextsPart(part, id))]));
+}
+
+/** The language chosen last: a switch whose texts arrive after a later choice changes nothing (`switchWhenReady`). */
+let wanted: TargetLanguageId | null = null;
+
+/**
+ * Switches to `id` now (`ready` null) or once `ready` resolves – unless another language was chosen meanwhile: Russian
+ * still downloading, then German, must end in German, never in Russian when its texts arrive last (code review,
+ * December 2026). Exported for its test, which can't wait on a real download (the tests load every language first).
+ */
+export function switchWhenReady(id: TargetLanguageId, ready: Promise<unknown> | null) {
+  wanted = id;
   const switchTo = () => {
+    if (wanted !== id) return;
     try {
       localStorage.setItem(KEY, id);
     } catch {
@@ -110,10 +126,9 @@ export function setAppLanguage(id: TargetLanguageId) {
     keepTextsOffline(id);
     apply(id);
   };
-  const parts = [...askedParts];
-  if (hasTexts(id) && parts.every((part) => hasTextsPart(part, id))) switchTo();
+  if (!ready) switchTo();
   // German plays without its texts (only the English-first stories' translations are missing, and show in English).
-  else Promise.all([loadTexts(id), ...parts.map((part) => loadTextsPart(part, id))]).then(switchTo, id === "de" ? switchTo : () => {});
+  else ready.then(switchTo, id === "de" ? switchTo : () => {});
 }
 
 /** The app language outside React, e.g. in a sound helper; components use useAppLanguage. */

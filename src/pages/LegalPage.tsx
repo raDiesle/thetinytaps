@@ -89,8 +89,8 @@ export function PrivacyPage() {
         <h2>Kurz gesagt</h2>
         <p>
           Little Steps to Grow braucht kein Konto, setzt keine Cookies und zeigt keine Werbung. Was Ihr Kind spielt und was Sie einstellen, bleibt auf Ihrem
-          Gerät. Beim Aufruf der Seite sieht der Anbieter, der sie ausliefert (GitHub), technisch nötige Daten wie Ihre IP-Adresse, und wir zählen die Besuche
-          mit Cloudflare Web Analytics und Umami, beide ohne Cookies.
+          Gerät. Beim Aufruf der Seite sehen die Anbieter, die sie ausliefern (GitHub, für die Tonaufnahmen Cloudflare), technisch nötige Daten wie Ihre
+          IP-Adresse, und wir zählen die Besuche mit Cloudflare Web Analytics und Umami, beide ohne Cookies.
         </p>
       </section>
 
@@ -114,9 +114,21 @@ export function PrivacyPage() {
           EU-Kommission (Art. 45 DSGVO). Mehr dazu in der{" "}
           <Out href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</Out>.
         </p>
+        <p>Die Domain littlestepstogrow.com ist bei der Cloudflare, Inc. registriert, deren Namensserver Ihrem Browser sagen, wo die Seite liegt.</p>
+      </section>
+
+      <section className="legal-panel">
+        <h2>Auslieferung der Tonaufnahmen (Cloudflare R2)</h2>
         <p>
-          Die Domain littlestepstogrow.com ist bei der Cloudflare, Inc. registriert, deren Namensserver Ihrem Browser sagen, wo die Seite liegt. Die Seite
-          selbst läuft nicht über Cloudflare.
+          Die Tonaufnahmen – die gesprochenen Sätze, die Lieder und die Geräusche der Spiele – kommen von media.littlestepstogrow.com, einem Speicher (R2) der
+          Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. Lädt ein Spiel eine Aufnahme, verarbeitet Cloudflare dabei Ihre IP-Adresse, die
+          Uhrzeit, die Adresse der Aufnahme und Angaben zu Ihrem Browser, um sie auszuliefern und vor Angriffen zu schützen. Cookies setzt Cloudflare dabei
+          nicht, und wir erfahren nicht, wer welche Aufnahme geladen hat. Rechtsgrundlage ist unser berechtigtes Interesse, die Seite schnell und sicher
+          anzubieten (Art. 6 Abs. 1 lit. f DSGVO).
+        </p>
+        <p>
+          Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO). Mehr dazu in der{" "}
+          <Out href="https://www.cloudflare.com/de-de/privacypolicy/">Datenschutzerklärung von Cloudflare</Out>.
         </p>
       </section>
 
@@ -171,7 +183,8 @@ export function PrivacyPage() {
           geht's dir?“ das Gefühl, das Ihr Kind heute gewählt hat, damit es am Abend neben dem vom Morgen steht (am nächsten Tag wird es überschrieben), und
           beim Timer „Abwechseln“ die Namen der Kinder und die Fotos, die Sie für sie auswählen: Ein Foto wird dafür schon auf Ihrem Gerät klein und quadratisch
           zugeschnitten und nie hochgeladen. Damit die Spiele auch ohne Internet laufen, legt die Seite eine Kopie ihrer Dateien in den Speicher des Browsers
-          (Service Worker).
+          (Service Worker); wer diese Kopie behält, dem merkt sie sich außerdem, welche Bücher, Spiele und Geschichten es beim letzten Mal gab, um nach einem
+          Update zu zeigen, was neu ist.
         </p>
         <p>
           Wenn Sie ein Foto Ihres Kindes auf die Belohnungstafel oder den Tagesplan legen, oder ein eigenes Foto als Bild einer Aufgabe oder Karte (etwa vom

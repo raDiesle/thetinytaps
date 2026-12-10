@@ -11,15 +11,17 @@ const INK = "#2a1e5c";
  * only moves a finished picture (root CLAUDE.md). It makes no sound: the waiting song plays alone. While `paused`
  * it stands still, and the time until the next one only runs while not paused.
  */
-export function WaitMouse({ paused }: { paused: boolean }) {
+export function WaitMouse({ paused, run }: { paused: boolean; run?: number }) {
   /** How many mice have run in so far; each new one starts its run anew (its `key`). */
-  const [runs, setRuns] = useState(0);
+  const [counted, setRuns] = useState(0);
+  // A video drawn frame by frame says which run is on from its own clock (`mouseRuns`), never from a timer.
+  const runs = run ?? counted;
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || run !== undefined) return;
     const timer = setTimeout(() => setRuns((n) => n + 1), runs === 0 ? MOUSE_FIRST_MS : MOUSE_AGAIN_MS);
     return () => clearTimeout(timer);
-  }, [paused, runs]);
+  }, [paused, runs, run]);
 
   if (runs === 0) return null;
   return (
@@ -32,6 +34,16 @@ export function WaitMouse({ paused }: { paused: boolean }) {
     </div>
   );
 }
+
+/** The ms after sitting down at which a mouse runs in, while Tapsi sits `sitMs` long – only runs that end before it. */
+export function mouseRuns(sitMs: number): number[] {
+  const runs: number[] = [];
+  for (let at = MOUSE_FIRST_MS; at + MOUSE_RUN_MS <= sitMs; at += MOUSE_AGAIN_MS) runs.push(at);
+  return runs;
+}
+
+/** How long a mouse takes across the floor (`pt-mouse-run` in potty.css). */
+export const MOUSE_RUN_MS = 10_000;
 
 /** The mouse seen from the side, facing left where it runs: round grey body, a big round ear, a pink nose and a long tail. */
 function MouseDrawing() {

@@ -35,6 +35,7 @@ import {
 } from "@/lib/sfx";
 import { loadRealSounds, playGiggle } from "@/lib/realSounds";
 import {
+  asksWhatWasSaid,
   expectedWent,
   type Need,
   picturesFor,
@@ -144,6 +145,62 @@ export function preloadPottySounds() {
   loadRealSounds([playGiggle]);
 }
 
+/** A sound of a step: `play` at `at` ms after the step began. */
+export interface StepSound {
+  at: number;
+  play: () => void;
+}
+
+/**
+ * What a step sounds like, in ms after it began – the game plays these as it begins a step, and the rendered video
+ * (`src/video/toepfchen/`) lays the very same onto its time line, so a new sound is heard in both. `said` is what the
+ * child said, `came` what the ✓ chose, `moves` whether the step plays its movement first, `star` whether a new star pops in.
+ */
+export function stepSounds(id: StepId, { said, came, moves, star }: { said: Said; came: Went | null; moves: boolean; star: boolean }): StepSound[] {
+  const at = (ms: number, play: () => void): StepSound => ({ at: ms, play });
+  switch (id) {
+    case "eat":
+      // In time with the pictures: eating first, drinking when its picture comes.
+      return [at(0, munch), at(1800, playGlug)];
+    case "need":
+      return [
+        ...(said !== "kaka" ? [at(0, playBoing), at(500, playDrops)] : []),
+        ...(said !== "pipi" ? [at(said === "kaka" ? 0 : 900, playRumble), at(said === "kaka" ? 700 : 1300, playRumble)] : []),
+      ];
+    case "call":
+      return [at(0, playChime)];
+    case "go":
+      // Footsteps into the bathroom.
+      return Array.from({ length: Math.ceil(1500 / 320) }, (_, k) => at(k * 320, () => playKnock((k * 320) % 640 ? 380 : 440)));
+    case "down":
+      return [at(moves ? 700 : 0, playWhoosh)];
+    // Sitting starts the waiting song, which plays alone: no plop over its first bars, no line.
+    case "done":
+      return [...(came !== "kaka" ? [at(0, playTrickle)] : []), ...(came !== "pipi" ? [at(came === "both" ? 500 : 0, playPlop)] : []), at(900, cheer)];
+    case "wipe":
+      return [at(300, playRip), at(1000, playGiggle)];
+    case "up":
+      return [at(0, playBoing), at(500, playWhoosh)];
+    case "flush":
+      return [at(200, flush)];
+    case "wash":
+      return [at(0, splash), at(900, scrub)];
+    case "party":
+      return [at(0, cheer), at(300, partyHorn)];
+    case "stars":
+      // In time with the new star popping in.
+      return star ? [at(900, playTwinkle)] : [];
+    case "play":
+      // Mama and Papa knock at the open door before they ask.
+      return [at(0, () => playKnock(440)), at(260, () => playKnock(440)), at(1200, playGiggle)];
+    default:
+      return [];
+  }
+}
+
+/** The recordings the story's sounds play (`recorded`), for a video to load before it lays them down. */
+export const POTTY_RECORDINGS = ["flush", "splash", "scrub", "munch", "cheer", "partyhorn", "laugh"];
+
 /**
  * The story played for the parents' video (`ParentsVideo`, idea Y-29): a grown-up's drawn hand taps through it, so it
  * keeps nothing and ends on the week's stars – no star saved, no `GameEnd` (no trophy, no game counted), no step in the
@@ -172,7 +229,7 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
   useStepAddress(video || demo ? undefined : STEPS[at.step].id);
   const [busy, setBusy] = useState(false);
   /**
-   * The buttons for what the child said show in this step: while calling, and on the way while nothing was picked.
+   * The buttons for what the child said show in this step: only while calling, never again on the way.
    * They carry „Weiter“'s ▶ then, so there is no „Weiter“ beside them; a tap elsewhere goes on with nothing picked.
    */
   const [asking, setAsking] = useState(false);
@@ -279,9 +336,6 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
   const sound = (ms: number, play: () => void) => {
     later(ms, play);
   };
-  const footsteps = (ms: number) => {
-    for (let t = 0; t < ms; t += 320) sound(t, () => playKnock(t % 640 ? 380 : 440));
-  };
 
   const goTo = (next: At, ms: number) => {
     atRef.current = next;
@@ -302,7 +356,7 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
     video?.onStep?.(id);
     startedAt.current = performance.now();
     setPause(false);
-    setAsking(!video && (id === "call" || (id === "go" && saidNow === "unsure")));
+    setAsking(!video && asksWhatWasSaid(id));
     const line = texts.steps[id](t(TAPSI.name), came ?? saidNow);
     // The end shows this week's stars, with a new one only when a ✓ said what really came in this round.
     const star = id === "stars" && checked.current && !starred.current;
@@ -313,74 +367,16 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
       say(texts.nothing, queue);
       say(line, true);
     } else say(line, queue);
-    switch (id) {
-      case "eat":
-        // In time with the pictures: eating first, drinking when its picture comes.
-        sound(0, munch);
-        sound(1800, playGlug);
-        break;
-      case "need":
-        if (saidNow !== "kaka") {
-          sound(0, playBoing);
-          sound(500, playDrops);
-        }
-        if (saidNow !== "pipi") {
-          sound(saidNow === "kaka" ? 0 : 900, playRumble);
-          sound(saidNow === "kaka" ? 700 : 1300, playRumble);
-        }
-        break;
-      case "call":
-        sound(0, playChime);
-        break;
-      case "go":
-        footsteps(1500);
-        break;
-      case "down":
-        sound(moves ? 700 : 0, playWhoosh);
-        break;
-      // Sitting starts the waiting song, which plays alone: no plop over its first bars, no line.
-      case "done":
-        if (came !== "kaka") sound(0, playTrickle);
-        if (came !== "pipi") sound(came === "both" ? 500 : 0, playPlop);
-        sound(900, cheer);
-        break;
-      case "wipe":
-        sound(300, playRip);
-        sound(1000, playGiggle);
-        break;
-      case "up":
-        sound(0, playBoing);
-        sound(500, playWhoosh);
-        break;
-      case "flush":
-        sound(200, flush);
-        break;
-      case "wash":
-        sound(0, splash);
-        sound(900, scrub);
-        break;
-      case "party":
-        sound(0, cheer);
-        sound(300, partyHorn);
-        break;
-      case "stars":
-        if (star) {
-          starred.current = true;
-          const next = addStar(demo?.stars ?? loadStars(), new Date());
-          if (!demo) saveStars(next);
-          setLog(next);
-          setFresh(true);
-          // In time with the new star popping in.
-          sound(900, playTwinkle);
-        } else setLog(demo?.stars ?? loadStars());
-        break;
-      case "play":
-        // Mama and Papa knock at the open door before they ask.
-        sound(0, () => playKnock(440));
-        sound(260, () => playKnock(440));
-        sound(1200, playGiggle);
-        break;
+    if (id === "stars") {
+      if (star) {
+        starred.current = true;
+        const next = addStar(demo?.stars ?? loadStars(), new Date());
+        if (!demo) saveStars(next);
+        setLog(next);
+        setFresh(true);
+      } else setLog(demo?.stars ?? loadStars());
     }
+    for (const cue of stepSounds(id, { said: saidNow, came, moves: !!moves, star })) sound(cue.at, cue.play);
   };
 
   /**
@@ -559,7 +555,7 @@ export function PottyPlay({ video, demo }: { video?: PottyVideoRun; demo?: Potty
 
   return (
     <div
-      className={`potty-play pt-${went ?? said} pt-at-${step.id}${busy ? " busy" : ""}${sitting && paused ? " paused" : ""}`}
+      className={`potty-play pt-${went ?? said} pt-at-${step.id}${busy ? " busy" : ""}${sitting && paused ? " pt-on-hold" : ""}`}
       // In the video only the drawn hand taps (its events are not trusted): a click of the one recording goes nowhere.
       onPointerDown={(e: PointerEvent) => (demo && e.isTrusted ? undefined : act(e.clientX, e.clientY))}
     >
