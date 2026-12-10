@@ -10,7 +10,7 @@ import previews from "./vorschau/*.webp?glob";
 
 /**
  * „Alltagssituationen“: the picked day (`byDay`) or feeling, going on where the child stopped last time; „Nochmal“
- * plays it again (its scenes with their next choices), „Weiter“ brings the next day or feeling. In the bottom right
+ * plays it again (its scenes with their next choices), „Weiter“ brings the next day or feeling. In the top right
  * corner grown-ups switch the voice off to tell the story themselves (`VoiceSwitch`), reading its whole text under the
  * pictures.
  */

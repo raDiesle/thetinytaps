@@ -58,7 +58,7 @@ export function RoundPlay({
    * the child chooses, ◀ always goes back to the scene told.
    */
   onBack?: () => void;
-  /** „Alltagssituationen“: the loudspeaker in the bottom right corner, left of ▶, that switches the voice (`VoiceSwitch`). */
+  /** „Alltagssituationen“: the note that switches the voice, placing itself in the top right corner (`VoiceSwitch`). */
   voiceSwitch?: ReactNode;
   /** What the page or scene after this one opens with: loaded while this one plays, so it starts at once. */
   nextLines?: string[];
@@ -239,7 +239,7 @@ export function RoundPlay({
           }
         />
       )}
-      {voiceSwitch && <div className="story-corner">{voiceSwitch}</div>}
+      {voiceSwitch}
     </div>
   );
 }

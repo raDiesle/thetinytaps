@@ -68,7 +68,7 @@ const PAGE_OF = {
 
 /**
  * Whether the chapter books read their pages aloud, one switch for all of them (`VoiceSwitch`): a grown-up who tells
- * the stories in their own words wants every book silent, not only the one where they found the loudspeaker.
+ * the stories in their own words wants every book silent, not only the one where they found the switch.
  */
 const VOICE_KEY = "tinytaps.chapterBook.v1";
 
@@ -87,8 +87,8 @@ const BACK = { de: "Zurückblättern", en: "Page back", zh: "上一页", hi: "�
  * paper placeholder in its place, so it can be looked at.
  *
  * With `voice`, Tapsi's voice reads each page's sentence as it comes (user decision, November 2026), from the book's
- * recordings in the app language – a page without one stays silent, never German in another language. The loudspeaker
- * in the bottom right corner, above ▶, switches it off for grown-ups who read themselves (`VoiceSwitch`). Only the
+ * recordings in the app language – a page without one stays silent, never German in another language. The note in the
+ * top right corner switches it off for grown-ups who read themselves (`VoiceSwitch`, which places itself). Only the
  * page on screen and the next one are loaded, nothing while it is off.
  */
 export function ChapterBook({
@@ -338,11 +338,7 @@ export function ChapterBook({
           ▶
         </button>
       )}
-      {voice && (
-        <div className="cb-voice" onPointerDown={(e) => e.stopPropagation()}>
-          <VoiceSwitch on={stored.voice} onToggle={() => store({ voice: !stored.voice })} />
-        </div>
-      )}
+      {voice && <VoiceSwitch on={stored.voice} onToggle={() => store({ voice: !stored.voice })} />}
       {/* One story: only „Nochmal“, small in the corners, so the last picture stays free; with a next story „Weiter“ shows its picture. */}
       {last && <GameEnd delayMs={600} onAgain={onAgain} corners={!next} next={next} level={level} trophy={trophy} />}
       {forParents && parents && <ParentsPage title={parents.title} note={parents.note} onBack={closeParents} />}

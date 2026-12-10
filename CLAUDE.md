@@ -557,8 +557,11 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   Abenteuer, Bewegungsabenteuer): there the browser's voice (Google's) says a line until its recording is made
   (`recordedVoice(files, { browser: true })`, user decision, October 2026). Give a game that fallback only where it
   really helps, never for a game that plays fine silent. Never add a switch for either again, with one exception: where a grown-up may want to tell a story to the
-  child in their own words, a loudspeaker in its bottom right corner, switched by one tap, switches its voice off
-  (`VoiceSwitch` in `src/components/`, user decisions, November 2026) – Gefühle's „Alltagssituationen“ and the chapter
+  child in their own words, a paper note in its top right corner, switched by one tap, switches its voice off
+  (`VoiceSwitch` in `src/components/`, user decisions, November 2026). It is one and the same everywhere (user request,
+  10 December 2026): clipped on beside the fullscreen note like ⚙️ (under it upright), a painted picture of Tapsi
+  reading aloud or keeping quiet on it (`voiceSwitchPictures.ts`, the drawn loudspeaker standing in until they are
+  made), and it places itself – a game only mounts it, never wraps, moves or restyles it – Gefühle's „Alltagssituationen“ and the chapter
   books read aloud by Tapsi's voice (`ChapterBook`'s `voice`: Abstillen, Schnullerfee, Kita-Start, one switch for all
   three) – only there, never as a pattern for other games (`VoiceSwitch.test.ts`). Recordings are made only when the user asks (see Language).
   What still waits for its recording is listed on `/management/` (🎙️ Stimmen, a folded line in the Claude Cloud status at the top), read from the games' own data by
@@ -763,7 +766,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   the others running on left of it (the Timer's ways of taking turns, user request, 3 December 2026); and what a
   grown-up must know about a card before tapping it (the Tidy-Up Song's „5 minutes“) lies on its picture as
   `GameMode.tag`, a small paper slip in the bottom left corner, clear of the „zuletzt“ marker. Each sort's
-  area has a colour of its own and its name a darker shade of it (`--group-bg`, `--group-ink` in `start-screen.css`);
+  area has a colour of its own, edged by a line of a darker shade of it that also colours its name (`--group-bg`,
+  `--group-ink`, `--group-line` in `start-screen.css`), the sorts' hues far apart – a sky blue beside a sea green looked
+  alike (user feedback, 10 December 2026; `css.test.ts`);
   a sort's pieces in rows one under the other are one area, bridged over the gap where they share columns (`joins`),
   never pieces with a strip of page between them, while two sorts' areas always keep such a strip (the pad less than
   half the gap; picture cards in sorts stand a little further apart for it, `GROUPED_PICTURE_GAP`; user request, 1

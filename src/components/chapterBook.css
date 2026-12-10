@@ -1,7 +1,7 @@
 /*
  * A story book in chapters (`ChapterBook`: Tapsis Milchkette, Tapsi und die Schnullerfee): the page's picture as big
  * as the room above allows (.cb-picture-room, a size container), under it what the grown-up reads (.cb-words), the chapter's title over its first page; ◀ bottom left, ▶ bottom right
- * with the loudspeaker above it where the book is read aloud.
+ * (the note switching the voice places itself in the top right corner, `VoiceSwitch`, voiceSwitch.css).
  * Nothing moves but the page changing. Before the first page, the book's choice of its stories (.cb-contents, below).
  */
 
@@ -178,21 +178,6 @@
 
 .cb-next {
   right: var(--turn-side);
-}
-
-/*
- * The loudspeaker that switches the voice reading the pages (`VoiceSwitch`, voiceSwitch.css): right above ▶, as wide
- * as it, in the column kept free beside the picture, so it covers nothing. The padding round it keeps a tap that just
- * missed it from turning the page.
- */
-.cb-voice {
-  --note-w: var(--turn);
-  position: absolute;
-  right: calc(var(--turn-side) - 8px);
-  bottom: calc(var(--turn-bottom) + var(--turn) + 4px);
-  z-index: 2;
-  display: flex;
-  padding: 8px;
 }
 
 /*

@@ -85,7 +85,7 @@ Tapsi misses it, lays the head on Mama's breast and hears her heart, and Mama an
 - **Tapsi's voice reads each page's sentence** as it comes (user decision, 13 November 2026, replacing „a grown-up
   reads it, no voice“), from the recordings in `stimme/` (German) and `stimme/<language>/`, listed in `recordedLines.ts`
   (`abstillen`) and made only when the user asks (`bun run voice make --only abstillen`); a page without its recording
-  stays silent, never the browser's voice. A loudspeaker above ▶ switches it off for grown-ups who read themselves
+  stays silent, never the browser's voice. The voice's note in the top right corner switches it off for grown-ups who read themselves
   (`VoiceSwitch`, one switch for all chapter books, `ChapterBook`). A changed sentence needs its recording again.
 - **The picture as big as the screen allows, the words small under it** (user feedback, November 2026: the picture was
   small and the sentence big): the sentence is set like Gefühle's day pages (the book's serif, its first letter big and

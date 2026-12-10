@@ -36,8 +36,8 @@ export function DayPlay({
   onAgain: () => void;
   next?: NextLevel;
   /**
-   * The loudspeaker for grown-ups – in the scenes only: on the pages of the story it would change nothing (user
-   * feedback, November 2026: there it only lay over ▶).
+   * The note for grown-ups switching the voice – in the scenes only: on the pages of the story it would change nothing
+   * (user feedback, November 2026).
    */
   voiceSwitch?: ReactNode;
 }) {

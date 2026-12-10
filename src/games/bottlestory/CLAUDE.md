@@ -24,7 +24,7 @@ the cup everywhere now, sometimes still thinks of the bottle and gets a cuddle, 
   picture goes on `MADE`. `AFTER` says what is left once a picture is made, the last one publishing the book.
 - `BottleStoryGame.tsx` opens like „Abstillen“ on the choice of its stories (`StoryChoice.tsx`, shared by every chapter book, `F0`): its story whole and in a short version at `/flaeschchen/kurz/` (`BOTTLE_SHORT_PAGES`, its own pages, so no picture, translation or recording of its own), each a slip with its pictures and minutes – never its chapters – and every story starts on its first page (user request, 23 November 2026). Each story is read with the shared `ChapterBook` (`first="en"`, dev tags `F0`, `F<chapter>-<page>`): a
   change to how the book reads goes there, so every chapter book gets it. Tapsi's voice reads each page (`voice`, from
-  `stimme/`, listed in `recordedLines.ts` as `flaeschchen`, recorded only when the user asks), and the loudspeaker
+  `stimme/`, listed in `recordedLines.ts` as `flaeschchen`, recorded only when the user asks), and the voice's note
   switches it off (`VoiceSwitch`); a page without its recording stays silent.
 - `names.ts`: the book's name on the shelf, the story's title and its blurb in every language.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters' titles and the pages' sentences in each language,

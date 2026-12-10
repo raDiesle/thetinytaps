@@ -32,7 +32,7 @@ close and love Tapsi in the little bed and the big one.
   Papa's bed into Tapsi's own (`src/games/ownbed`, its own `CLAUDE.md`; idea H-148, user request, 24 November 2026), has
   the line „From Mama and Papa's bed“ at `/grosses-bett/eigenes-bett/`; `titleAt` gives the tab the story's title. It is read with the shared `ChapterBook` (`first="en"`, dev tags `B0`, `B<chapter>-<page>`). A change
   to how the book reads goes there, so all chapter books get it. Tapsi's voice reads each page (`voice`, from `stimme/`,
-  listed in `recordedLines.ts` as `grosses-bett`, recorded only when the user asks), and the loudspeaker switches it off
+  listed in `recordedLines.ts` as `grosses-bett`, recorded only when the user asks), and the voice's note switches it off
   (`VoiceSwitch`); a page without its recording stays silent.
 - `names.ts`: the book's name on the shelf, the story's title, its name in the choice and its blurb, in all seven languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters and pages in the other languages (`StoryTranslation`,
