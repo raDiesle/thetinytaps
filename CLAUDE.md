@@ -607,6 +607,10 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   overlap, the right answer wins (`data-tap="goal"`), then one not tapped yet (not `"done"`), then the
   nearest – use `tapState({ goal, done })`. Targets react on `onPointerDown` (only that is sent on), and a finger never drags what it can pick: a press on it picks it at once, only a mouse may drag it there (`mayDrag`; user feedback, November 2026 – a child's finger moves a little while tapping, and the tap became a drag that picked nothing; `touchPicks.test.ts`);
   overlays inside a game get `data-tap-root`, drawing/dragging surfaces `data-tap-keep`.
+  While playing, `usePlayGuards` blocks every swipe (A-13) except one finger starting inside a part that really
+  scrolls (`overflow: auto` with more to show, `scrollsUnder` in `src/lib/scrollable.ts`): a long page or a tall panel
+  in a game is such a part, with `overscroll-behavior: contain`, never a touch handler of its own (user feedback, 10
+  December 2026: „Zum Ausdrucken“ could not be scrolled on a phone; `scrollable.test.ts`).
 - The fullscreen button is always there to get back into fullscreen, which a phone leaves whenever another app was
   opened in between: in every menu right up in the page's top right corner (`MenuHead`, `--note-top`/`--note-right` in
   `book.css`, the menu's other notes beside it on its left; user request, 1 December 2026: 16 px in from the corner it
@@ -759,7 +763,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   the others running on left of it (the Timer's ways of taking turns, user request, 3 December 2026); and what a
   grown-up must know about a card before tapping it (the Tidy-Up Song's „5 minutes“) lies on its picture as
   `GameMode.tag`, a small paper slip in the bottom left corner, clear of the „zuletzt“ marker. Each sort's
-  area has a colour of its own and its name a darker shade of it (`--group-bg`, `--group-ink` in `start-screen.css`);
+  area has a colour of its own, edged by a line of a darker shade of it that also colours its name (`--group-bg`,
+  `--group-ink`, `--group-line` in `start-screen.css`), the sorts' hues far apart – a sky blue beside a sea green looked
+  alike (user feedback, 10 December 2026; `css.test.ts`);
   a sort's pieces in rows one under the other are one area, bridged over the gap where they share columns (`joins`),
   never pieces with a strip of page between them, while two sorts' areas always keep such a strip (the pad less than
   half the gap; picture cards in sorts stand a little further apart for it, `GROUPED_PICTURE_GAP`; user request, 1
