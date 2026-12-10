@@ -335,3 +335,25 @@ test("a size container never sets its own font size in container units", () => {
   }
   expect(wrong).toEqual([]);
 });
+
+// The sorts' areas of a start screen (`.mode-group`, GameMode.kind) come in colours in turn: each is edged in its darker
+// shade, and two sorts next to each other differ clearly in hue – Kleine Abenteuer's sky blue and sea green looked alike
+// (user feedback, 10 December 2026). The last and the first meet too, when a menu has more sorts than colours.
+test("the sorts' area colours are edged and lie far apart in hue", () => {
+  const css = readFileSync(join("src", "styles", "start-screen.css"), "utf8");
+  const hue = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const d = max - Math.min(r, g, b);
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  const tints = [...css.matchAll(/\.mode-group:nth-child\(\d+n \+ \d+\) \{\s*--group-bg: (#[0-9a-f]{6});/g)].map(([, hex]) => hue(hex));
+  expect(tints.length).toBeGreaterThanOrEqual(3);
+  const apart = tints.map((h, i) => {
+    const d = Math.abs(h - tints[(i + 1) % tints.length]);
+    return Math.min(d, 360 - d);
+  });
+  expect(Math.min(...apart)).toBeGreaterThanOrEqual(60);
+  expect(css).toMatch(/\.mode-group-frame \{[^}]*border: var\(--group-line\) solid var\(--group-ink\)/);
+});

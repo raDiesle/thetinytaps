@@ -460,10 +460,14 @@ kbd {
  * (.mode-group-frame), lying round the cards (--group-pad) without taking room from them. A sort's pieces in rows one
  * under the other join into one area, a bridge over the gap where they share columns (`joins` in useFitGrid), while two
  * sorts' areas keep a strip of the page between them: the frame reaches less than half the gap past the cards.
+ * Each area is edged by a line in its sort's darker shade (--group-line) and the sorts' tints lie far apart in hue, so
+ * neighbouring sorts are told apart at once (user feedback, 10 December 2026: Kleine Abenteuer's blue and green areas
+ * looked alike). A bridge between a sort's rows covers their lines where they join and draws only its sides.
  */
 .mode-list {
   --group-pad: 8px;
   --group-r: 22px;
+  --group-line: 3px;
   /* The track above a row in which a sort starts; matches LABEL in useFitGrid. The name reaches down into the gap under it. */
   --group-label: 12px;
   /* How far the name reaches into that gap (the fitted gap less a little room above the cards). */
@@ -475,15 +479,16 @@ kbd {
   display: contents;
 }
 
-/* The sorts' colours in turn: a soft tint for the area, a darker shade of it for the name. */
+/* The sorts' colours in turn: a soft tint for the area, a darker shade of it for the name and the edge – hues far apart
+   (a clear blue, a plain green, a yellow – never a sea green next to a sky blue). */
 .mode-list > .mode-group:nth-child(5n + 1) {
-  --group-bg: #b9dbea;
-  --group-ink: #2f7393;
+  --group-bg: #b3d1f5;
+  --group-ink: #2c5c9e;
 }
 
 .mode-list > .mode-group:nth-child(5n + 2) {
-  --group-bg: #bfe3cb;
-  --group-ink: #337a54;
+  --group-bg: #b6e2b4;
+  --group-ink: #3a7a33;
 }
 
 .mode-list > .mode-group:nth-child(5n + 3) {
@@ -505,15 +510,22 @@ kbd {
 .mode-group-frame {
   z-index: 0;
   margin: calc(-1 * var(--group-pad));
+  border: var(--group-line) solid var(--group-ink);
   background: var(--group-bg);
   pointer-events: none;
+}
+
+/* A bridge lies over the two pieces it joins, hiding their lines where they meet; only its sides are edged. */
+.mode-group-frame.bridge {
+  z-index: 1;
+  border-block-width: 0;
 }
 
 /* The cards and the names lie on their frames. */
 .mode-list .mode-group-cards > li,
 .mode-group-label {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .mode-group-label {
