@@ -69,6 +69,20 @@ export function partAt(parts: readonly number[], seconds: number) {
   return part;
 }
 
+/**
+ * Where a tap on part `index` of the bar starts the song: the first from the very beginning, every other just as its
+ * picture turns in (`TURN_LEAD_S` before its first word), so the page turns at once and the words follow.
+ */
+export const partOffset = (parts: readonly number[], index: number) => (index <= 0 ? 0 : Math.max(0, (parts[index] ?? 0) - TURN_LEAD_S));
+
+/** How far into part `index` the song is at `seconds` (0 before it, 1 once it is over), for the bar's grooves. */
+export function partDone(parts: readonly number[], length: number, index: number, seconds: number) {
+  const from = index === 0 ? 0 : parts[index] - TURN_LEAD_S;
+  const to = index + 1 < parts.length ? parts[index + 1] - TURN_LEAD_S : length;
+  if (to <= from) return seconds >= to ? 1 : 0;
+  return Math.max(0, Math.min(1, (seconds - from) / (to - from)));
+}
+
 /** Each language's decoded song, fetched once it is first asked for (a failed fetch is tried again next time). */
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 function bufferFor(language: string) {
@@ -88,7 +102,8 @@ export type SongState = "off" | "loading" | "on";
 
 /**
  * The song for the page: `start()` loads it (the paw track shows while it comes, `waitingFor`) and plays it once the
- * page lies still, calling `onPart` with each part's sentence as it comes; `stop()` ends it, as does leaving the page.
+ * page lies still (from `offset` seconds on, where the bar was tapped), calling `onPart` with each part's sentence as it
+ * comes; `stop()` ends it, as does leaving the page.
  * `active()` tells at once, before React draws again, whether the song is wanted – the voice keeps quiet then. While it
  * loads or plays the background song is off.
  */
@@ -99,6 +114,9 @@ export function useEncourageSong(appLanguage: string, onPart: (sentenceId: strin
   // Each start gets its number; a load or timer from an earlier one sees it is stale and does nothing.
   const run = useRef(0);
   const loop = useRef<Loop | null>(null);
+  // Where the song is while it sings (seconds into it), and its length once it was loaded – read by the bar.
+  const clock = useRef<(() => number) | null>(null);
+  const length = useRef<number | null>(null);
   const onPartRef = useRef(onPart);
   onPartRef.current = onPart;
   const language = songLanguageFor(appLanguage);
@@ -113,6 +131,7 @@ export function useEncourageSong(appLanguage: string, onPart: (sentenceId: strin
     clearAll();
     loop.current?.stop();
     loop.current = null;
+    clock.current = null;
     if (stateRef.current !== "off") set("off");
   };
 
@@ -127,20 +146,31 @@ export function useEncourageSong(appLanguage: string, onPart: (sentenceId: strin
 
   useNoBackgroundMusic(state !== "off");
 
-  const start = () => {
+  /**
+   * Sings the song from `offset` seconds on (its start by default; the bar's tap on a part starts there): a song
+   * already singing stops first, so a jump never sings twice.
+   */
+  const start = (offset = 0) => {
     if (!language) return;
     const token = ++run.current;
+    clearAll();
+    loop.current?.stop();
+    loop.current = null;
+    clock.current = null;
     set("loading");
     waitingFor(atMost(bufferFor(language))).then((buffer) => {
       if (token !== run.current) return;
       if (!buffer) return set("off");
+      length.current = buffer.duration;
       afterPageMotion(() => {
         if (token !== run.current) return;
         const ac = audioContext();
-        const played = playLoop(buffer, { offset: 0, volume: SONG_VOLUME[language] ?? songGain(-16), once: true, fadeIn: 0.05 });
+        const from = Math.max(0, Math.min(offset, buffer.duration - 1));
+        const played = playLoop(buffer, { offset: from, volume: SONG_VOLUME[language] ?? songGain(-16), once: true, fadeIn: 0.05 });
         if (!ac || !played) return set("off");
         loop.current = played;
-        const startedAt = ac.currentTime;
+        const startedAt = ac.currentTime - from;
+        clock.current = () => ac.currentTime - startedAt;
         const parts = SONG_PARTS[language] ?? [];
         set("on");
         let shown = -1;
@@ -149,6 +179,7 @@ export function useEncourageSong(appLanguage: string, onPart: (sentenceId: strin
           const at = ac.currentTime - startedAt;
           if (at >= buffer.duration - 0.05) {
             loop.current = null;
+            clock.current = null;
             return set("off");
           }
           const part = partAt(parts, at);
@@ -165,5 +196,17 @@ export function useEncourageSong(appLanguage: string, onPart: (sentenceId: strin
     });
   };
 
-  return { state, available: language !== null, start, stop, active: () => stateRef.current !== "off" };
+  return {
+    state,
+    available: language !== null,
+    start,
+    stop,
+    active: () => stateRef.current !== "off",
+    /** Seconds into the song while it sings, else null. */
+    position: () => clock.current?.(),
+    /** The song's length in seconds once it was loaded, else null. */
+    length: () => length.current,
+    /** Where each part's first word is sung in the language it is sung in (`SONG_PARTS`). */
+    parts: (language && SONG_PARTS[language]) || [],
+  };
 }

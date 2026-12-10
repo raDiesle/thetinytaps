@@ -459,6 +459,7 @@ export function useFitGrid(count: number, groups?: CardGroup[], shape?: CardShap
         const piece = {
           key: `${s.group}-${s.row}`,
           group: s.group,
+          bridge: false,
           style: {
             gridColumn: columnsOf(s.column, s.width),
             // The piece where the group starts takes in its name's track, so the name sits on the frame's top edge.
@@ -475,16 +476,19 @@ export function useFitGrid(count: number, groups?: CardGroup[], shape?: CardShap
         if (!below) return [piece];
         // A bridge over the gap to the row below, only over the columns both rows share, from the middle of one row of
         // cards to the middle of the next: the two pieces become one area, while the gap to another group's area beside
-        // them stays as wide as anywhere.
+        // them stays as wide as anywhere. It reaches only from the piece above's bottom edge to the one below's top edge,
+        // into their frame lines (`--group-line`), so it covers those lines where the pieces join and draws its own down
+        // their sides – never a line across the area or a stray one inside the wider piece.
         const from = Math.max(s.column, below.column);
         const to = Math.min(s.column + s.width, below.column + below.width);
         const bridge = {
           key: `${s.group}-${s.row}-bridge`,
           group: s.group,
+          bridge: true,
           style: {
             gridColumn: columnsOf(from, to - from),
             gridRow: `${lineOf(s.row)} / ${lineOf(below.row) + 1}`,
-            margin: "calc(var(--fit-row) / 2) calc(-1 * var(--group-pad))",
+            margin: "calc(var(--fit-row) + var(--group-pad) - var(--group-line)) calc(-1 * var(--group-pad))",
             borderRadius: 0,
           } as CSSProperties,
         };

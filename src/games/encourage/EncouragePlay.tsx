@@ -5,32 +5,35 @@ import { spokenIn, useAppLanguage, useT } from "@/lib/language";
 import { turnPageWith } from "@/lib/look";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
 import { screenTap } from "@/lib/tapGuard";
-import { POSTER_TITLE, SENTENCES, SING_SONG, STOP_SONG } from "./content";
+import { POSTER_TITLE, SENTENCES } from "./content";
+import { ModeSwitch } from "./ModeSwitch";
+import { ProgressStrip } from "./ProgressStrip";
 import { Picture, Words } from "./poster";
-import { SongButton } from "./SongButton";
-import { useEncourageSong } from "./song";
+import { partOffset, useEncourageSong } from "./song";
 import { encourageVoice } from "./voice";
 
 /** The sentence the song starts with: its chorus sings „I love you“. */
 const FIRST_SUNG = SENTENCES.findIndex((s) => s.id === "love");
 
 /**
- * The mode „Lied“ of „Mutmach-Sätze“ (P-01, P-07): the song starts at once (`useEncourageSong`), on the big picture of
- * „I love you“, and the page turns to each part's picture as it is sung; taps and keys leave the pictures to the song
- * until it ends or ♪ stops it. Then, or after the corner back to all ten, it is the poster on the screen: a tap on a
- * picture turns the page to it shown big, and Tapsi's voice reads it once it is recorded; a tap on the big picture turns
- * on to the next. Digits pick a sentence, every other key turns on to the next. Printing is the mode „Poster“
- * (`PosterView`).
+ * The modes „Lied“ and „Vorlesen“ of „Mutmach-Sätze“ (P-01, P-07), one either or the other by the switch in the bottom
+ * right corner (`ModeSwitch`). „Lied“ starts the song at once (`useEncourageSong`), on the big picture of „I love you“,
+ * and the page turns to each part's picture as it is sung; taps and keys leave the pictures to the song until it ends
+ * or the switch's book stops it. „Vorlesen“ opens on the first picture: a tap on the big picture turns on to the next,
+ * and Tapsi's voice reads each once it is recorded. The bar beside the picture (`ProgressStrip`) shows the song's parts
+ * and its time left, or the pictures read and still to come. The corner back leads to the poster on the screen, all
+ * ten: a tap on a picture turns the page to it shown big. Digits pick a sentence, every other key turns on to the
+ * next. Printing is the mode „Poster“ (`PosterView`).
  */
-export function EncouragePlay() {
+export function EncouragePlay({ reading = false }: { reading?: boolean }) {
   const language = useAppLanguage();
   const t = useT();
   const heading = t(POSTER_TITLE);
   // A link naming a sentence (`?seite=cry`) opens it big; else the song's first picture, where it starts.
+  const [linked] = useState(() => SENTENCES.findIndex((s) => s.id === stepInAddress()));
   const [shown, setShown] = useState<number | undefined>(() => {
-    const step = stepInAddress();
-    const index = SENTENCES.findIndex((s) => s.id === step);
-    return index < 0 ? FIRST_SUNG : index;
+    if (linked >= 0) return linked;
+    return reading ? 0 : FIRST_SUNG;
   });
   const { effects, glow, ripple } = useTapFeedback();
   const current = shown === undefined ? undefined : SENTENCES[shown];
@@ -55,18 +58,37 @@ export function EncouragePlay() {
         },
   );
 
-  /** ♪: sings the song from the start, turning to its first picture – or stops it. */
-  const toggleSong = () => {
-    if (song.active()) return song.stop();
+  /** The switch's song: sings the song from the start, turning to its first picture. */
+  const singSong = () => {
     song.start();
     if (shownRef.current !== FIRST_SUNG) turnPageWith("forward", () => setShown(FIRST_SUNG));
   };
 
+  /** The switch's book: the song stops and the picture shown is read aloud. */
+  const readAloud = () => {
+    song.stop();
+    const at = shownRef.current;
+    if (at === undefined) return;
+    const { text, english } = spokenIn(SENTENCES[at].text, language);
+    encourageVoice.say(text, language.id, { english });
+  };
+
+  /** A tap on the bar's step `index`: the song sings on from that part, reading turns to that picture. */
+  const pick = (index: number) => {
+    const at = shownRef.current;
+    if (song.active()) {
+      // The first part starts before its picture's turn (`partAt` -1): turn to it as the switch does.
+      if (index === 0) return singSong();
+      return song.start(partOffset(song.parts, index));
+    }
+    if (index !== at) show(index, at !== undefined && index < at ? "back" : "forward");
+  };
+
   // The card „Lied“ was the tap that asked for it: the song starts at once (it waits for the page to lie still by
-  // itself). A link to one sentence (`?seite=cry`) opens that sentence instead, silent until a tap.
+  // itself). A link to one sentence (`?seite=cry`) and the card „Zum Vorlesen“ open a picture to read instead.
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, as the mode opens.
   useEffect(() => {
-    if (shownRef.current === FIRST_SUNG) songRef.current.start();
+    if (!reading && linked < 0) songRef.current.start();
   }, []);
 
   // The sentence shown big is read out (the voice waits for the page to lie still by itself) – never over the song.
@@ -113,8 +135,15 @@ export function EncouragePlay() {
     show(index);
   };
 
+  const singing = song.state !== "off";
   return (
-    <div className="mut-play">
+    <div className={`mut-play${song.available ? " mut-switched" : ""}`}>
+      {current && (
+        <ProgressStrip
+          shows={singing ? { kind: "song", parts: song.parts, position: song.position, length: song.length } : { kind: "read", shown: shown ?? 0 }}
+          onPick={pick}
+        />
+      )}
       {current ? (
         <div className="mut-big">
           <button
@@ -126,17 +155,11 @@ export function EncouragePlay() {
           >
             <Picture sentence={current} className="mut-big-pic" />
           </button>
-          <div className="mut-line">
-            <Words sentence={current} className="mut-big-words" />
-            {song.available && <SongButton on={song.state !== "off"} onPress={toggleSong} sing={SING_SONG} stop={STOP_SONG} />}
-          </div>
+          <Words sentence={current} className="mut-big-words" />
         </div>
       ) : (
         <div className="mut-poster">
-          <div className="mut-line">
-            <p className="mut-heading">{heading}</p>
-            {song.available && <SongButton on={song.state !== "off"} onPress={toggleSong} sing={SING_SONG} stop={STOP_SONG} />}
-          </div>
+          <p className="mut-heading">{heading}</p>
           <div className="mut-grid">
             {SENTENCES.map((sentence, index) => (
               <button
@@ -155,6 +178,7 @@ export function EncouragePlay() {
           </div>
         </div>
       )}
+      {song.available && <ModeSwitch singing={singing} onSong={singSong} onRead={readAloud} />}
       <FeedbackLayer effects={effects} />
     </div>
   );

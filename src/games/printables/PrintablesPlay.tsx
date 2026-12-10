@@ -127,8 +127,8 @@ export function PrintablesPlay() {
             <span className="prn-print-count">{SHOWN.reduce((sum, sheet) => sum + pageCount(sheet), 0)} × A4</span>
           </button>
         </div>
-        {/* The Mutmach-Sätze first (user request, 8 December 2026): moved here from their own line in the book, as two
-            cards opening the song or the poster. */}
+        {/* The Mutmach-Sätze first (user request, 8 December 2026): moved here from their own line in the book, as three
+            cards opening the song, reading aloud or the poster. */}
         <section className="prn-sheet" data-sheet={ENCOURAGE_SHEET}>
           <div className="prn-sheet-head">
             <h2 className="prn-sheet-title">{t(ENCOURAGE_TITLE)}</h2>

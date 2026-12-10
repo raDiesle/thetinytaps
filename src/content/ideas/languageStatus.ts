@@ -880,13 +880,13 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🖼️ Das Poster",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, je Satz ein Stichwort fürs kleine Poster auf der Karte (content.ts), Name und Zeile (names.ts), „Als Lied“ und „Als Poster“ oben in „Sprüche & Karten“ und die Papierwahl über der Druckansicht (8. Dezember 2026; das Feld für den Namen des Kindes ist wieder weg). Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
+        note: "Das Mutmach-Poster (P-01, 7. Dezember 2026): Englisch zuerst geschrieben und am selben Tag in alle sieben Sprachen übersetzt – die zehn Sätze, Titel und Zeile des Posters, je Satz ein Stichwort fürs kleine Poster auf der Karte (content.ts), Name und Zeile (names.ts), „Als Lied“ und „Als Poster“ oben in „Sprüche & Karten“ und die Papierwahl über der Druckansicht (8. Dezember 2026; das Feld für den Namen des Kindes ist wieder weg). Seit 10. Dezember 2026 auch die Karte „Zum Vorlesen“ mit ihrer Zeile, der Schalter Lied/Vorlesen unten rechts und die Leiste mit Restzeit und „Bild 1 von 10“. Die Sätze sind für Junge und Mädchen gleich und sagen auch nichts über den, der sie sagt. Tapsis Stimme liest einen Satz, sobald er groß gezeigt wird – noch nicht aufgenommen („text“), bis du es sagst (bun run voice make --only mutmach). Die Texte für Suchmaschinen sind in allen sieben Sprachen da.",
       },
       {
         label: "🎵 Das Mutmach-Lied „Komm in den Arm“",
         recorded: true,
         languages: { de: "done", en: "done", zh: "text", hi: "text", es: "done", ar: "text", ru: "done" },
-        note: "Hinter ♪ auf der Seite (P-07, 7. Dezember 2026): je Sprache ein eigener gereimter Text, auf Suno gesungen (feelingSongDrafts.ts, /management/lieder/). Deutsch, Englisch, Spanisch und Russisch sind heruntergeladen und spielen (musik/musik-mutmach-<Sprache>.mp3); Chinesisch, Hindi und Arabisch sind gewählt und vermessen (SONG_PARTS in song.ts), warten aber auf die Downloads des nächsten Monats – bis dahin singt dort das englische Lied.",
+        note: "Hinter dem Schalter unten rechts (P-07, 7. Dezember 2026; bis 10. Dezember 2026 ♪ unter dem Satz): je Sprache ein eigener gereimter Text, auf Suno gesungen (feelingSongDrafts.ts, /management/lieder/). Deutsch, Englisch, Spanisch und Russisch sind heruntergeladen und spielen (musik/musik-mutmach-<Sprache>.mp3); Chinesisch, Hindi und Arabisch sind gewählt und vermessen (SONG_PARTS in song.ts), warten aber auf die Downloads des nächsten Monats – bis dahin singt dort das englische Lied.",
       },
       {
         label: "🌙 Das Mutmach-Schlaflied „Wiegen, wiegen, sacht“",

@@ -41,12 +41,9 @@ export type CardEntry = {
     }
 );
 
-/** Every story of the game in play order: the lift stories first, then the films, then the trail levels (user request,
- * 3 December 2026: „Filme“ before „Laufen“ in the menu). */
+/** Every story of the game in play order: the films first, then the lift stories, then the trail levels (user requests,
+ * 3 December 2026: „Filme“ before „Laufen“; 10 December 2026: „Filme“ before „Aufzug“). */
 export const CARDS: CardEntry[] = [
-  { id: "hunger", emoji: "🥞", title: "Pfannkuchen", kind: "lift" },
-  { id: "gutenacht", emoji: "🌙", title: "Gute Nacht", kind: "lift" },
-  { id: "pfuetzen", emoji: "🌧️", title: "Pfützen", kind: "lift" },
   { id: "feuerwehr", emoji: "🚒", title: "Die Feuerwehr", kind: "film", film: () => import("./film/feuerwehr").then((m) => m.FEUERWEHR) },
   { id: "brief", emoji: "✉️", title: "Ein Brief für Oma", kind: "film", film: () => import("./film/brief").then((m) => m.BRIEF) },
   { id: "baecker", emoji: "🥨", title: "Beim Bäcker", kind: "film", film: () => import("./film/baecker").then((m) => m.BAECKER) },
@@ -62,6 +59,9 @@ export const CARDS: CardEntry[] = [
   { id: "korn", emoji: "🌾", title: "From grain to bread", first: "en", kind: "film", film: () => import("./film/korn").then((m) => m.KORN) },
   { id: "haus", emoji: "🏡", title: "We build a house", first: "en", kind: "film", film: () => import("./film/haus").then((m) => m.HAUS) },
   { id: "muell", emoji: "🚛", title: "The rubbish truck", first: "en", kind: "film", film: () => import("./film/muell").then((m) => m.MUELL) },
+  { id: "hunger", emoji: "🥞", title: "Pfannkuchen", kind: "lift" },
+  { id: "gutenacht", emoji: "🌙", title: "Gute Nacht", kind: "lift" },
+  { id: "pfuetzen", emoji: "🌧️", title: "Pfützen", kind: "lift" },
   { id: "drachen", emoji: "🪁", title: "Der Drachen", kind: "trail", level: () => import("./trail/drachen").then((m) => m.DRACHEN_LEVEL) },
   { id: "ball", emoji: "⚽", title: "Der Ball rollt weg", kind: "trail", level: () => import("./trail/ball").then((m) => m.BALL_LEVEL) },
   { id: "ballon", emoji: "🎈", title: "Der Luftballon", kind: "trail", level: () => import("./trail/ballon").then((m) => m.BALLON_LEVEL) },

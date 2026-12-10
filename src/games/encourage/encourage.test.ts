@@ -7,26 +7,48 @@ import {
   ENCOURAGE_LEVELS,
   MODE_POSTER,
   MODE_POSTER_NOTE,
+  MODE_READ,
+  MODE_READ_NOTE,
   MODE_SONG,
   MODE_SONG_NOTE,
   PAPER,
+  PICTURE_OF,
   POSTER_TITLE,
   PRINT,
   PRINT_NOTE,
+  PROGRESS,
   SENTENCES,
   SING_SONG,
-  STOP_SONG,
+  SONG_OR_READ,
+  TIME_LEFT,
 } from "./content";
 import { pictureFile } from "./pictures";
 import { LULLABY } from "@/content/feelingSongs/lullaby";
 import { LULLABY_LANGUAGES, LULLABY_VOLUME, lullabyLanguageOf, SING_LULLABY, STOP_LULLABY } from "./lullaby";
-import { PART_SENTENCES, partAt, SONG_LANGUAGES, SONG_VOLUME, SONG_PARTS, songLanguageFor, songLanguageOf, TURN_LEAD_S } from "./song";
+import { formatTime } from "./ProgressStrip";
+import { PART_SENTENCES, partAt, partDone, partOffset, SONG_LANGUAGES, SONG_VOLUME, SONG_PARTS, songLanguageFor, songLanguageOf, TURN_LEAD_S } from "./song";
 
 // The poster of encouraging words (P-01): ten sentences, each in every app language, each with its picture made or
 // waiting in the queue, and none praising a trait or naming a book's or a mark's title.
 
 /** The game's texts beside its sentences. */
-const TEXTS = [POSTER_TITLE, SING_SONG, STOP_SONG, MODE_SONG, MODE_SONG_NOTE, MODE_POSTER, MODE_POSTER_NOTE, PAPER, PRINT, PRINT_NOTE];
+const TEXTS = [
+  POSTER_TITLE,
+  SING_SONG,
+  MODE_SONG,
+  MODE_SONG_NOTE,
+  MODE_READ,
+  MODE_READ_NOTE,
+  SONG_OR_READ,
+  TIME_LEFT,
+  PROGRESS,
+  PICTURE_OF,
+  MODE_POSTER,
+  MODE_POSTER_NOTE,
+  PAPER,
+  PRINT,
+  PRINT_NOTE,
+];
 
 test("ten sentences, each id once", () => {
   const ids = SENTENCES.map((s) => s.id);
@@ -100,14 +122,43 @@ test("a part's picture turns in a moment before its first word", () => {
   expect(partAt(parts, 100)).toBe(2);
 });
 
+test("a tap on the bar's part starts the song as that part's picture turns in, and its groove fills with the part", () => {
+  const parts = [10, 30, 50];
+  expect(partOffset(parts, 0)).toBe(0);
+  expect(partOffset(parts, 1)).toBe(30 - TURN_LEAD_S);
+  expect(partAt(parts, partOffset(parts, 2))).toBe(2);
+  expect(partDone(parts, 70, 0, 0)).toBe(0);
+  expect(partDone(parts, 70, 1, 30 - TURN_LEAD_S)).toBe(0);
+  expect(partDone(parts, 70, 1, 39)).toBeCloseTo(0.5);
+  expect(partDone(parts, 70, 1, 60)).toBe(1);
+  expect(partDone(parts, 70, 2, 70)).toBe(1);
+  expect(formatTime(65.2)).toBe("1:06");
+  expect(formatTime(-3)).toBe("0:00");
+});
+
+// User request, 10 December 2026: ♪ beside the sentence under the picture looked odd. Song or reading aloud is one
+// switch in the bottom right corner, either or, and a bar like Zähne putzen's shows how much is still to come.
+test("song or reading aloud is a switch in the corner, never ♪ beside the sentence, and the bar shows what is to come", () => {
+  const play = readFileSync(`${import.meta.dir}/EncouragePlay.tsx`, "utf8");
+  expect(play).not.toContain("SongButton");
+  expect(play).not.toContain("mut-line");
+  expect(play).toContain("<ModeSwitch");
+  expect(play).toContain("<ProgressStrip");
+  const css = readFileSync(`${import.meta.dir}/encourage.css`, "utf8");
+  const rule = /\.mut-switch \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  expect(rule).toContain("position: absolute");
+  expect(rule).toMatch(/right: /);
+  expect(rule).toMatch(/bottom: /);
+});
+
 // User requests, 8 December 2026: it offers „Als Lied“ (the song at once) and „Als Poster“ (the print view with its
 // options over it and the print button) – never again a game playing at once with printing behind ⚙️. The two cards
 // stand at the top of „Sprüche & Karten“, the game has no start screen and no line of its own in the book, and the
 // poster has no field for the child's name (it did not work and was not wanted).
-test("two cards at the top of „Sprüche & Karten“, song and poster, no name, no options behind ⚙️", () => {
-  expect([...ENCOURAGE_LEVELS]).toEqual(["lied", "poster"]);
+test("three cards at the top of „Sprüche & Karten“, song, reading and poster, no name, no options behind ⚙️", () => {
+  expect([...ENCOURAGE_LEVELS]).toEqual(["lied", "vorlesen", "poster"]);
   const cards = readFileSync(`${import.meta.dir}/modeCards.tsx`, "utf8");
-  expect([...cards.matchAll(/<Choice level="([^"]+)"/g)].map((m) => m[1])).toEqual(["lied", "poster"]);
+  expect([...cards.matchAll(/<Choice level="([^"]+)"/g)].map((m) => m[1])).toEqual(["lied", "vorlesen", "poster"]);
   // The small poster shows real words, and no printer is drawn on a card.
   expect(cards).toContain("s.gist");
   expect(cards).not.toContain("PrinterIcon");

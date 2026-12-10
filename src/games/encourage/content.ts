@@ -182,7 +182,7 @@ export const POSTER_TITLE: EnglishFirst = {
   ru: "Слова, с которыми мы растём",
 };
 
-/** ♪'s name, read out (only grown-ups start the song): sing the Mutmach-Lied. */
+/** The switch's song half, its name read out: sing the Mutmach-Lied. */
 export const SING_SONG: EnglishFirst = {
   en: "Sing the song",
   de: "Das Lied singen",
@@ -191,17 +191,6 @@ export const SING_SONG: EnglishFirst = {
   es: "Cantar la canción",
   ar: "شغّلوا الأغنية",
   ru: "Включить песню",
-};
-
-/** ♪'s name while the song plays. */
-export const STOP_SONG: EnglishFirst = {
-  en: "Stop the song",
-  de: "Das Lied anhalten",
-  zh: "停止这首歌",
-  hi: "गाना रोकें",
-  es: "Parar la canción",
-  ar: "أوقفوا الأغنية",
-  ru: "Остановить песню",
 };
 
 /** The card on „Sprüche & Karten“ that sings the song at once (user request, 8 December 2026: „Als Lied“). */
@@ -216,6 +205,76 @@ export const MODE_SONG_NOTE: EnglishFirst = {
   es: "Suena la canción y las imágenes pasan con ella",
   ar: "تُشغَّل الأغنية وتتقلّب الصور معها",
   ru: "Звучит песня, и картинки листаются вместе с ней",
+};
+
+/**
+ * The read-aloud side of the switch in the bottom right corner and the card „Zum Vorlesen“ (user request, 10 December
+ * 2026): one picture after the other, turned by a tap, its sentence read aloud – by Tapsi's voice once recorded, or by
+ * the grown-up.
+ */
+export const MODE_READ: EnglishFirst = {
+  en: "Read aloud",
+  de: "Zum Vorlesen",
+  zh: "朗读",
+  hi: "पढ़कर सुनाएँ",
+  es: "Para leer",
+  ar: "للقراءة بصوت عالٍ",
+  ru: "Читать вслух",
+};
+
+/** The read-aloud card's line for grown-ups. */
+export const MODE_READ_NOTE: EnglishFirst = {
+  en: "One picture after another, to read aloud together",
+  de: "Bild für Bild, zum gemeinsamen Vorlesen",
+  zh: "一张接一张，一起大声读",
+  hi: "एक के बाद एक तस्वीर, साथ मिलकर पढ़ें",
+  es: "Una imagen tras otra, para leer juntos en voz alta",
+  ar: "صورة بعد صورة، لنقرأها معًا بصوت عالٍ",
+  ru: "Картинка за картинкой — читайте вместе вслух",
+};
+
+/** The switch in the bottom right corner, read out: the song or reading aloud. */
+export const SONG_OR_READ: EnglishFirst = {
+  en: "Song or read aloud",
+  de: "Lied oder Vorlesen",
+  zh: "唱歌还是朗读",
+  hi: "गाना या पढ़कर सुनाना",
+  es: "Canción o lectura",
+  ar: "أغنية أم قراءة",
+  ru: "Песня или чтение вслух",
+};
+
+/** The time pill beside the bar while the song sings, read out. */
+export const TIME_LEFT: EnglishFirst = {
+  en: "Time left",
+  de: "Restzeit",
+  zh: "剩余时间",
+  hi: "बाकी समय",
+  es: "Tiempo restante",
+  ar: "الوقت المتبقي",
+  ru: "Осталось времени",
+};
+
+/** The bar's name, read out: how far the song or the pictures are. */
+export const PROGRESS: EnglishFirst = {
+  en: "Progress",
+  de: "Fortschritt",
+  zh: "进度",
+  hi: "प्रगति",
+  es: "Progreso",
+  ar: "التقدّم",
+  ru: "Сколько уже позади",
+};
+
+/** The count beside the bar while reading aloud, read out: the picture shown of all of them. */
+export const PICTURE_OF: EnglishFirst = {
+  en: "Picture {1} of {2}",
+  de: "Bild {1} von {2}",
+  zh: "第 {1} 张，共 {2} 张",
+  hi: "{2} में से तस्वीर {1}",
+  es: "Imagen {1} de {2}",
+  ar: "الصورة {1} من {2}",
+  ru: "Картинка {1} из {2}",
 };
 
 /** The card on „Sprüche & Karten“ that opens the print view („Als Poster“). */
@@ -258,10 +317,11 @@ export const PRINT_NOTE: EnglishFirst = {
 };
 
 /**
- * The two ways to open the sentences, each an address of its own (`/mutmach-saetze/lied/`, `/mutmach-saetze/poster/`),
- * opened by the cards „Als Lied“ and „Als Poster“ at the top of „Sprüche & Karten“ (user request, 8 December 2026).
+ * The ways to open the sentences, each an address of its own (`/mutmach-saetze/lied/`, `/mutmach-saetze/vorlesen/`,
+ * `/mutmach-saetze/poster/`), opened by the cards „Als Lied“, „Zum Vorlesen“ and „Als Poster“ at the top of „Sprüche &
+ * Karten“ (user requests, 8 and 10 December 2026).
  */
-export const ENCOURAGE_LEVELS = ["lied", "poster"] as const;
+export const ENCOURAGE_LEVELS = ["lied", "vorlesen", "poster"] as const;
 
 /** One of `ENCOURAGE_LEVELS`. */
 export type EncourageLevel = (typeof ENCOURAGE_LEVELS)[number];

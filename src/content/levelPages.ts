@@ -86,7 +86,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "zweizuhause",
   ],
   // Song or poster (the cards at the top of „Sprüche & Karten“, src/games/encourage/modeCards.tsx).
-  "/mutmach-saetze/": ["lied", "poster"],
+  "/mutmach-saetze/": ["lied", "vorlesen", "poster"],
   "/kettenreaktion/": [
     "track",
     "colortrack",
@@ -111,9 +111,6 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "tidy",
   ],
   "/kleine-abenteuer/": [
-    "hunger",
-    "gutenacht",
-    "pfuetzen",
     "feuerwehr",
     "brief",
     "baecker",
@@ -122,6 +119,9 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "korn",
     "haus",
     "muell",
+    "hunger",
+    "gutenacht",
+    "pfuetzen",
     "drachen",
     "ball",
     "ballon",
