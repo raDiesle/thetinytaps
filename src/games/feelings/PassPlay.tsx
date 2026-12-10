@@ -33,7 +33,7 @@ export function PassPlay({
   onAgain: () => void;
   /** The next group; left out where there is none to go on to. */
   next?: NextLevel;
-  /** The loudspeaker for grown-ups in the bottom right corner („Alltagssituationen“ only, `VoiceSwitch`). */
+  /** The note for grown-ups that switches the voice, in the top right corner („Alltagssituationen“ only, `VoiceSwitch`). */
   voiceSwitch?: ReactNode;
 }) {
   const { id: language } = useAppLanguage();

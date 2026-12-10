@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 import { RECORDED_GAMES } from "@/content/recordedLines";
 import { voiceLines } from "@/content/voiceLines";
+import { VOICE_SWITCH_PICTURE_QUEUE } from "./voiceSwitchPictures";
 
 // The loudspeaker that switches a story's voice off stands only where a grown-up may want to tell the story in their
 // own words (user decisions, November 2026): Gefühle's „Alltagssituationen“ and the chapter books read aloud by
@@ -53,6 +54,29 @@ describe("the voice switch", () => {
   test("a switched-off book loads and says nothing, and the corner's tap never turns the page", () => {
     const book = readFileSync("src/components/ChapterBook.tsx", "utf8");
     expect(book).toContain("if (!voice || !reading) return;");
-    expect(book).toContain('<div className="cb-voice" onPointerDown={(e) => e.stopPropagation()}>');
+    expect(readFileSync("src/components/VoiceSwitch.tsx", "utf8")).toContain('<div className="voice-corner" onPointerDown={(e) => e.stopPropagation()}>');
+  });
+
+  // One look and one place wherever a story's voice can be switched off (user request, 10 December 2026): a paper note
+  // in the top right corner beside the fullscreen note, with a painted picture of Tapsi – the switch places itself, and
+  // no game wraps, moves or restyles it (each had put a drawn loudspeaker at the bottom where it found room).
+  test("places itself in the top right corner, the same in every game", () => {
+    const css = readFileSync("src/components/voiceSwitch.css", "utf8");
+    const corner = css.slice(css.indexOf(".voice-corner {"), css.indexOf("}", css.indexOf(".voice-corner {")));
+    expect(corner).toMatch(/top: /);
+    expect(corner).toMatch(/right: /);
+    expect(corner).not.toMatch(/bottom: |left: /);
+    expect(css, "beside the fullscreen note while it shows").toContain(":root .play-area:has(.play-fullscreen) .voice-corner {");
+    const styles = [...new Bun.Glob("src/**/*.css").scanSync()].filter((file) => file !== "src/components/voiceSwitch.css");
+    for (const file of styles) expect(readFileSync(file, "utf8"), file).not.toMatch(/\.(story-voice|voice-corner)\b|\.cb-voice|\.story-corner/);
+    for (const file of ["src/components/ChapterBook.tsx", "src/games/feelings/RoundPlay.tsx"])
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/className="[^"]*(cb-voice|story-corner)/);
+  });
+
+  test("shows its painted pictures once made, the drawn loudspeaker until then", () => {
+    const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
+    expect(button).toContain('import pictures from "./bilder/stimme-*.webp?glob";');
+    expect(button).toContain("<Loudspeaker on={on} />");
+    for (const picture of VOICE_SWITCH_PICTURE_QUEUE) expect(picture.file).toMatch(/^src\/components\/bilder\/stimme-(an|aus)\.webp$/);
   });
 });

@@ -331,7 +331,7 @@ test("▶ keeps one place, the notes stay off the pages, and the dots go back", 
   const css = read("feelings.css");
   const next = css.slice(css.indexOf(".fg-next {"), css.indexOf("}", css.indexOf(".fg-next {")));
   expect(next, "▶ in the screen's corner").toMatch(/right: var\(--pad\);\s+bottom: var\(--pad\);/);
-  expect(css, "the notes stand left of ▶").toContain("right: calc(var(--next-w) + 2 * var(--pad) - 8px);");
+  expect(css, "the voice's note places itself, top right (VoiceSwitch)").not.toMatch(/story-corner|\.story-voice|\.voice-corner/);
   for (const f of ["RoundPlay.tsx", "DayPage.tsx"]) expect(read(f), f).toContain("onPick={onPick}");
   for (const f of ["PassPlay.tsx", "DayPlay.tsx"]) expect(read(f), f).toContain("onPick={replay}");
   const dots = shared.slice(shared.indexOf("export function StepDots"));

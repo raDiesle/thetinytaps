@@ -18,7 +18,7 @@ day (circle, tower, sandpit, lunch, nap), and right after the nap Mama is there,
   picture queue takes them; a made picture goes on `MADE`.
 - `KitaStoryGame.tsx` opens like „Abstillen“ on the choice of its stories (`StoryChoice.tsx`, shared by every chapter book, `E0`): its story whole and in a short version at `/kita/kurz/` (`KITA_SHORT_PAGES`, its own pages, so no picture, translation or recording of its own), each a slip with its pictures and minutes – never its chapters – and every story starts on its first page (user request, 23 November 2026). Each story is read with the shared `ChapterBook` (`src/components/ChapterBook.tsx`, the same as „Abstillen“
   and „Schnullerfee“; dev tags `E0`, `E<chapter>-<page>`). A change to how the book reads goes there, so all get it. Tapsi's voice reads each page's sentence (`voice`, from
-  `stimme/`, listed in `recordedLines.ts` as `kita`, recorded only when the user asks), and the loudspeaker above ▶
+  `stimme/`, listed in `recordedLines.ts` as `kita`, recorded only when the user asks), and the voice's note in the top right corner
   switches it off (`VoiceSwitch`, user decision, 13 November 2026); a page without its recording stays silent.
 - `en.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters' titles and the pages' sentences in each language
   (translated on request, 19 November 2026), imported only by `src/content/texts/texts-<lang>.ts` and read with

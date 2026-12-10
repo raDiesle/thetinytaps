@@ -9,7 +9,7 @@
    room allows, and under it everything the voice says with it, whole (`StoryWords`), in Abstillen's letters. While the
    child chooses, the two cards A and B take the picture's room, as big as it allows, the scene small above them (left
    out on a phone) and its text under them. No room is wasted (user feedback, November 2026, asked twice): on a wide
-   screen ◀ stands in a narrow column of its own on the left, ▶ with the loudspeaker above it on the right, and the
+   screen ◀ stands in a narrow column of its own on the left, ▶ in one on the right, and the
    pictures and the text take everything between them from top to bottom, the dots lying on the picture's top edge;
    upright the buttons stand under the text and the dots above the picture. */
 
@@ -350,7 +350,7 @@
 
 /* Set like Abstillen's sentence under its picture (`.mk-words`, user wish, November 2026): the book's serif, its first
    letter big and red, at the size of every caption, between two curled flourishes. Always whole, never cut off with
-   „…“: a long text takes more lines and the picture above gives way. Beside it the room for ◀, ▶ and the loudspeaker. */
+   „…“: a long text takes more lines and the picture above gives way. Beside it the room for ◀ and ▶. */
 .fg-words {
   position: relative;
   z-index: 2;
@@ -980,49 +980,27 @@
   width: var(--next-w);
 }
 
-/* ---------- „Alltagssituationen“'s loudspeaker for grown-ups (`VoiceSwitch`) ---------- */
+/* ---------- ▶'s size; the note switching the voice places itself (`VoiceSwitch`, voiceSwitch.css) ---------- */
 
-/* The wooden loudspeaker stands in the screen's bottom right corner, left of ▶ (user feedback, November 2026). Still,
-   like every note: nothing idles. */
+/* ▶ in the bottom right corner, the same on every screen of the game. The note for grown-ups that switches the voice
+   hangs in the top right corner beside the fullscreen note, as in every game that has it (user request, 10 December
+   2026: it stood left of ▶ or above it before) – this game never places it. */
 .story-play,
 .fg-day {
-  /* The loudspeaker's width. */
-  --note-w: 64px;
-  /* ▶ in the bottom right corner, the same on every screen of the game. */
-  --next-w: calc(var(--note-w) + 10px);
-}
-
-/* Left of ▶, so ▶ keeps its place and nothing lies over it; the padding round it keeps a tap that just missed it from
-   going on (`GoOn`). */
-.story-corner {
-  position: absolute;
-  right: calc(var(--next-w) + 2 * var(--pad) - 8px);
-  bottom: calc(var(--pad) - 8px);
-  z-index: 6;
-  display: flex;
-  align-items: stretch;
-  padding: 8px;
-}
-
-/* On a wide screen the loudspeaker stands right above ▶, in its column, so the text and pictures keep the room between. */
-@media (min-aspect-ratio: 6 / 5) {
-  .story-play .story-corner {
-    right: calc(var(--pad) - 8px + (var(--next-w) - var(--note-w)) / 2);
-    bottom: calc(var(--pad) + var(--next-w) - 4px);
-  }
+  --next-w: 74px;
 }
 
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .story-play,
   .fg-day {
-    --note-w: 50px;
+    --next-w: 60px;
   }
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
   .story-play,
   .fg-day {
-    --note-w: 78px;
+    --next-w: 88px;
   }
 }
 

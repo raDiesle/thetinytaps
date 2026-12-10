@@ -101,7 +101,7 @@ story** (`DayPage.tsx`) tells in one or two sentences how the day goes on to it;
   printed on the paper with its edge fading into it, no white mat, no cards, no question, no ✓ or ✗; the text beside it
   (below it on an upright screen) in the book's serif letters with a big first letter. The whole page is one tap (or any
   key) to the scene, with ▶ in the screen's bottom right corner as in the scenes (see „▶ has one place“); never a timer.
-  The dots on top are the day's scenes. The loudspeaker is not on a page: there it changes nothing and only lay over ▶
+  The dots on top are the day's scenes. The voice's note is not on a page: there it changes nothing and only lay over ▶
   (user feedback, November 2026). ◀ bottom left goes back to the scene before the page (`onBack`; none on a day's first
   page), and ◀ in a scene back to its page.
 - A page never says how the scene before it ended: a scene asks another of its steps each time it is played
@@ -129,17 +129,18 @@ story** (`DayPage.tsx`) tells in one or two sentences how the day goes on to it;
   them, never past the page's edge (one over the other the trophy left the screen at 844×390; measure the boxes). Look at 844×390, 1024×768 and 1280×720.
 
 **The voice can be switched off in „Alltagssituationen“ (user decision, November 2026):** a grown-up may want to
-tell the scenes to the child in their own words. So while a scene plays (never on a page of a day's story), a wooden
-loudspeaker with a speech bubble stands at the screen's bottom, left of ▶ (`VoiceSwitch.tsx`, drawn like the shelf's
-loudspeaker for the music). One tap on it (never held: held, it was too slow for grown-ups, user feedback, November
+tell the scenes to the child in their own words. So while a scene plays (never on a page of a day's story), a paper
+note hangs in the top right corner beside the fullscreen note (`VoiceSwitch.tsx`, the same in every game that has it,
+user request, 10 December 2026: it stood at the bottom left of ▶ before), showing Tapsi reading aloud (the drawn
+loudspeaker until his pictures are made). One tap on it (never held: held, it was too slow for grown-ups, user feedback, November
 2026) switches off everything said – the scene,
-the question, the answers, „Juhu!“ – and the bubble gives way to a red cross; tapped again, it speaks again. The sounds
+the question, the answers, „Juhu!“ – and Tapsi keeps quiet with a finger on his lips; tapped again, it speaks again. The sounds
 (crying, laughing, a crash) stay. It is kept in `settings.voice` and checked when a line is due (`useVoice`), so lines
 already waiting stay silent too, and the beats keep the length of their recordings, giving the grown-up the same time
 to tell them. „Wie geht's dir?“ and „Was brauche ich?“ always speak (their `…Game` sets `voice: true`) and
 have no such switch; besides the chapter books read aloud (`ChapterBook`), no other game gets one
 (`feelings.test.ts`, `VoiceSwitch.test.ts`). The switch itself is shared (`src/components/VoiceSwitch.tsx` and its
-`voiceSwitch.css`); where it stands is this game's (`.story-corner` in `feelings.css`).
+`voiceSwitch.css`), and it places itself: this game only mounts it (`VoiceSwitch.test.ts`).
 
 **The whole text stands under the pictures (user wish, November 2026):** everything the voice says in a round – the
 scene and its question, the not-so-good idea's answer, what the good one tells, the happy end – stands whole under the
@@ -168,8 +169,8 @@ Keys: the left arrow picks the not-so-good idea, every other key the good one.
 **▶ has one place, and the whole screen goes on (user feedback, November 2026):** wherever the game waits for a tap
 to go on – a scene told, a chosen idea's last picture, a page of a day's story – ▶
 stands at the same spot, the screen's bottom right corner, and a tap anywhere on the screen goes on (`GoOn` in
-`storyParts.tsx`), except within reach of anything else that can be tapped (the dots, ◀, the loudspeaker, ✕), whose taps
-stay theirs. Nothing else ever stands in that corner: the loudspeaker stands left of it (`feelings.test.ts`). ▶ on
+`storyParts.tsx`), except within reach of anything else that can be tapped (the dots, ◀, the voice's note, ✕), whose taps
+stay theirs. Nothing else ever stands in that corner (`feelings.test.ts`). ▶ on
 the picture's corner and ▶ under a page's text moved from screen to screen and lay under the notes.
 
 **The dots go back (user wish, November 2026):** the dots at the top are tapped – a ✓ plays that scene again with the
@@ -227,7 +228,7 @@ child chooses (`data-stage="choose"`) it is small on top (left out on a phone), 
 under the pictures (the book's serif at `--caption-size`, its ink, never smaller or paler; user request, 28 November
 2026: at 0.85rem the choices were hard to read), and `--cap` keeps two such lines free.
 **No room is wasted** (user feedback, November 2026, asked a second time): on a wide screen a 4:3 picture leaves room
-at its sides anyway, so ◀ stands in a narrow column of its own on the left and ▶ with the loudspeaker right above it on
+at its sides anyway, so ◀ stands in a narrow column of its own on the left and ▶ in one on
 the right (`--side`), the dots lie on the picture's top edge instead of a row of their own, and the pictures and the text
 take everything between from top to bottom; the curls beside the text go on a phone, where they cost a line. While
 choosing, the cards' row is only as tall as the cards as wide as they can be, and the small scene above takes all the

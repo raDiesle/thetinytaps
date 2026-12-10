@@ -20,7 +20,7 @@ all alone, and in bed Tapsi promises the bunny a foam crown next time.
   shampoo, towel, mirror), as the picture queue takes them; a made picture goes on `MADE`.
 - `HairStoryGame.tsx` opens like „Abstillen“ on the choice of its stories (`StoryChoice.tsx`, shared by every chapter book, `H0`): its story whole and in a short version at `/haare-waschen/kurz/` (`HAIR_SHORT_PAGES`, its own pages, so no picture, translation or recording of its own), each a slip with its pictures and minutes – never its chapters – and every story starts on its first page (user request, 23 November 2026). Each story is read with the shared `ChapterBook` (`first="en"`, dev tags `H0`, `H<chapter>-<page>`). A
   change to how the book reads goes there, so all four get it. Tapsi's voice reads each page (`voice`, from `stimme/`,
-  listed in `recordedLines.ts` as `haare-waschen`, recorded only when the user asks), and the loudspeaker above ▶
+  listed in `recordedLines.ts` as `haare-waschen`, recorded only when the user asks), and the voice's note in the top right corner
   switches it off (`VoiceSwitch`); a page without its recording stays silent.
 - `names.ts`: the book's name on the shelf, the story's title and its blurb.
 - **A second story, „Tapsi and the Warm Rain“, in the shower** (`src/games/hairshower`, its own `CLAUDE.md`; idea H-146,
