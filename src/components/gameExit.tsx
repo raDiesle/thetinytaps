@@ -10,6 +10,7 @@ import { useCommonSettings } from "@/lib/common";
 import { useHold } from "@/lib/hold";
 import { useT } from "@/lib/language";
 import { turnPageWith } from "@/lib/look";
+import { scrollsUnder } from "@/lib/scrollable";
 import { BACK_TO_SHELF } from "@/lib/sharedTexts";
 
 /** How long ✕ has to be held to leave the game, where grown-ups chose holding (`leave`); the ring fills meanwhile. */
@@ -117,10 +118,17 @@ export function usePlayGuards(playing: boolean, onEscHeld: () => void) {
     window.addEventListener("beforeunload", block);
     // Safari on iPad zooms on pinch even with touch-action: none.
     window.addEventListener("gesturestart", block);
-    // A whole hand or a touch at the very edge must not scroll, pull down or start a browser gesture (A-13).
+    // A whole hand or a touch at the very edge must not scroll, pull down or start a browser gesture (A-13) – but one
+    // finger starting inside a part that really scrolls (a long page, a tall panel) scrolls it (`scrollsUnder`).
+    let mayScroll = false;
+    const onTouchStart = (e: TouchEvent) => {
+      mayScroll = e.touches.length === 1 && e.target instanceof Element && scrollsUnder(e.target, (node) => getComputedStyle(node as Element));
+    };
     const noPan = (e: TouchEvent) => {
+      if (mayScroll && e.touches.length === 1) return;
       if (e.cancelable) e.preventDefault();
     };
+    window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
     window.addEventListener("touchmove", noPan, { passive: false });
     return () => {
       window.removeEventListener("keydown", onKeyDown, { capture: true });
@@ -128,6 +136,7 @@ export function usePlayGuards(playing: boolean, onEscHeld: () => void) {
       window.removeEventListener("contextmenu", block);
       window.removeEventListener("beforeunload", block);
       window.removeEventListener("gesturestart", block);
+      window.removeEventListener("touchstart", onTouchStart, { capture: true });
       window.removeEventListener("touchmove", noPan);
     };
   }, [playing]);

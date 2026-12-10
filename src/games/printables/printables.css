@@ -15,6 +15,9 @@
   padding: calc(var(--frame, 0px) + 2vmin) calc(var(--frame, 0px) + 3vmin) calc(var(--frame, 0px) + 6vmin);
   box-sizing: border-box;
   overflow-y: auto;
+  /* One finger scrolls it on a phone (`scrollsUnder` lets the swipe through), never the page behind. */
+  touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 
 /* Printing all and how: beside the corner's ✕, clear of the notes in the top right. */

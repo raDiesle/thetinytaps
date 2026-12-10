@@ -607,6 +607,10 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   overlap, the right answer wins (`data-tap="goal"`), then one not tapped yet (not `"done"`), then the
   nearest – use `tapState({ goal, done })`. Targets react on `onPointerDown` (only that is sent on), and a finger never drags what it can pick: a press on it picks it at once, only a mouse may drag it there (`mayDrag`; user feedback, November 2026 – a child's finger moves a little while tapping, and the tap became a drag that picked nothing; `touchPicks.test.ts`);
   overlays inside a game get `data-tap-root`, drawing/dragging surfaces `data-tap-keep`.
+  While playing, `usePlayGuards` blocks every swipe (A-13) except one finger starting inside a part that really
+  scrolls (`overflow: auto` with more to show, `scrollsUnder` in `src/lib/scrollable.ts`): a long page or a tall panel
+  in a game is such a part, with `overscroll-behavior: contain`, never a touch handler of its own (user feedback, 10
+  December 2026: „Zum Ausdrucken“ could not be scrolled on a phone; `scrollable.test.ts`).
 - The fullscreen button is always there to get back into fullscreen, which a phone leaves whenever another app was
   opened in between: in every menu right up in the page's top right corner (`MenuHead`, `--note-top`/`--note-right` in
   `book.css`, the menu's other notes beside it on its left; user request, 1 December 2026: 16 px in from the corner it
