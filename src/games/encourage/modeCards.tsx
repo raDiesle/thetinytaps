@@ -3,35 +3,40 @@ import { useT } from "@/lib/language";
 import { levelHref } from "@/lib/levelAddress";
 import { useTurnTo } from "@/lib/look";
 import { loadOnIntent } from "@/lib/preloadPages";
-import { type EncourageLevel, MODE_POSTER, MODE_POSTER_NOTE, MODE_SONG, MODE_SONG_NOTE, POSTER_TITLE, SENTENCES } from "./content";
-import { INK, PICTURES } from "./poster";
+import { type EncourageLevel, MODE_POSTER, MODE_POSTER_NOTE, MODE_READ, MODE_READ_NOTE, MODE_SONG, MODE_SONG_NOTE, POSTER_TITLE, SENTENCES } from "./content";
+import { ReadIcon, SongIcon } from "./ModeSwitch";
+import { PICTURES, Words } from "./poster";
 import "./encourage.css";
 
 /** The game's own address, whose levels the cards open. */
 const HOME = "/mutmach-saetze/";
 
-/** Two notes drawn in ink, as on ♪. */
-function Notes() {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden>
-      <g fill={INK} stroke={INK} strokeLinejoin="round">
-        <path d="M15 28 V10 L31 6 V24" fill="none" strokeWidth={3} />
-        <path d="M15 10 L31 6 V11 L15 15 Z" strokeWidth={1.5} />
-        <ellipse cx={11.5} cy={28.5} rx={4.6} ry={3.6} transform="rotate(-20 11.5 28.5)" />
-        <ellipse cx={27.5} cy={24.5} rx={4.6} ry={3.6} transform="rotate(-20 27.5 24.5)" />
-      </g>
-    </svg>
-  );
-}
-
-/** „Als Lied“: the song's first picture („I love you“) as the page shows it, ♪ on its corner. */
+/** „Als Lied“: the song's first picture („I love you“) as the page shows it, the switch's notes on its corner. */
 function SongPicture() {
   const url = PICTURES.get("love");
   return (
     <span className="mut-choice-song">
       {url ? <img src={url} alt="" draggable={false} decoding="async" /> : <span className="mut-missing" />}
       <span className="mut-choice-notes">
-        <Notes />
+        <SongIcon />
+      </span>
+    </span>
+  );
+}
+
+/**
+ * „Zum Vorlesen“: the first page as it is read – its picture with its sentence under it in the book's serif – and the
+ * switch's open book on its corner, so it is plainly not the song's card beside it.
+ */
+function ReadPicture() {
+  const first = SENTENCES[0];
+  const url = PICTURES.get(first.id);
+  return (
+    <span className="mut-choice-read">
+      {url ? <img src={url} alt="" draggable={false} decoding="async" /> : <span className="mut-missing" />}
+      <Words sentence={first} className="mut-choice-read-words" />
+      <span className="mut-choice-notes">
+        <ReadIcon />
       </span>
     </span>
   );
@@ -90,9 +95,11 @@ function Choice({ level, title, note, children }: { level: EncourageLevel; title
 }
 
 /**
- * The Mutmach-Sätze's two ways, as a menu of two cards at the top of „Sprüche & Karten“ (user request, 8 December 2026:
- * the game moved there from its own line in the book „Gefühle“, and its cards were far too big and overlapping and did
- * not look like a menu): „Als Lied“ sings the song with the pictures, „Als Poster“ shows the poster as it prints. Each
+ * The Mutmach-Sätze's three ways, as a menu of three cards at the top of „Sprüche & Karten“ (user request, 8 December
+ * 2026: the game moved there from its own line in the book „Gefühle“, and its cards were far too big and overlapping and
+ * did not look like a menu): „Als Lied“ sings the song with the pictures, „Zum Vorlesen“ opens them one after the other
+ * to read aloud (user request, 10 December 2026, with the switch between the two moved into the corner), „Als Poster“
+ * shows the poster as it prints. Each
  * turns the page to its level of `/mutmach-saetze/`, whose ✕ comes back here (`Game.under`).
  */
 export function EncourageChoices() {
@@ -101,6 +108,9 @@ export function EncourageChoices() {
     <div className="mut-choices">
       <Choice level="lied" title={t(MODE_SONG)} note={t(MODE_SONG_NOTE)}>
         <SongPicture />
+      </Choice>
+      <Choice level="vorlesen" title={t(MODE_READ)} note={t(MODE_READ_NOTE)}>
+        <ReadPicture />
       </Choice>
       <Choice level="poster" title={t(MODE_POSTER)} note={t(MODE_POSTER_NOTE)}>
         <PosterPicture />

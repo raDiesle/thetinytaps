@@ -1,6 +1,10 @@
 /* „Mutmach-Sätze“ (P-01): the poster on the screen, one sentence big, and the sheet printed. Prefix `mut-`. */
 
 .mut-play {
+  /* The switch's size in the bottom right corner, which the sentence and the tiles keep clear of. */
+  --mut-side: clamp(40px, 8vmin, 54px);
+  --mut-switch-w: calc(2 * var(--mut-side) + 12px);
+  --mut-switch-h: calc(var(--mut-side) + 10px);
   position: absolute;
   inset: 0;
   display: flex;
@@ -286,11 +290,12 @@
   }
 }
 
-/* ----- „Als Lied“ and „Als Poster“: a menu of two cards at the top of „Sprüche & Karten“ (`EncourageChoices`) ----- */
+/* ----- „Als Lied“, „Zum Vorlesen“ and „Als Poster“: a menu of three cards at the top of „Sprüche & Karten“
+   (`EncourageChoices`) ----- */
 .mut-choices {
   display: grid;
   /* As wide as a card can be while picture, name and line still fit on a phone held sideways. */
-  grid-template-columns: repeat(2, minmax(0, min(21rem, 60vh)));
+  grid-template-columns: repeat(3, minmax(0, min(19rem, 48vh)));
   justify-content: center;
   gap: 4vmin;
 }
@@ -366,6 +371,46 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* „Zum Vorlesen“: the first page as it is read, its picture over its sentence on the page's paper. */
+.mut-choice-read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2%;
+  padding: 4% 5% 20%;
+  box-sizing: border-box;
+  background: #fbf4e6;
+  container-type: size;
+}
+
+.mut-choice-read > img,
+.mut-choice-read > .mut-missing {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgb(61 48 69 / 25%);
+}
+
+.mut-choice-read-words {
+  flex: none;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 10cqh;
+  line-height: 1.15;
+  text-align: center;
+  color: #3d3045;
+}
+
+.mut-choice-read-words::first-letter {
+  color: var(--tomato, #e8553f);
+  font-size: 1.4em;
+  font-weight: 700;
 }
 
 /* „Als Poster“: the sheet small and upright, with its real title and a word or two beside each picture. */
@@ -514,17 +559,232 @@
   color: #8a6a7a;
 }
 
-/* ----- ♪ beside the poster's line and the big sentence: a small round paper slip with two drawn notes ----- */
-.mut-line {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.2vmin;
-  max-width: 100%;
+/* The sentence big keeps clear of the switch in the bottom right corner, on both sides so it stays in the middle. */
+.mut-switched .mut-big-words {
+  max-width: min(40em, calc(100% - 2 * var(--mut-switch-w) - 2vmin));
 }
 
-.mut-line > .mut-heading,
-.mut-line > .mut-big-words {
-  min-width: 0;
+/* All ten keep clear of the switch: beside it held sideways, above it held upright. */
+.mut-switched .mut-poster {
+  padding-right: calc(var(--frame, 0px) + var(--mut-switch-w) + 2vmin);
+}
+
+@media (orientation: portrait) {
+  .mut-play {
+    flex-direction: column;
+  }
+
+  .mut-switched .mut-poster {
+    padding-right: calc(var(--frame, 0px) + 2vmin);
+    padding-bottom: calc(var(--frame, 0px) + var(--mut-switch-h) + 2vmin);
+  }
+
+  .mut-switched .mut-big-words {
+    max-width: 40em;
+  }
+}
+
+/* ----- The switch in the bottom right corner (`ModeSwitch`): the song or reading aloud, either or ----- */
+/* A small note of plain paper like the book's other notes, its two halves drawn signs; the one on is marked with the
+   highlighter's yellow and stands clear, the other quieter. Still – never a glow or a hop. */
+.mut-switch {
+  position: absolute;
+  right: calc(var(--frame, 0px) + 10px);
+  bottom: calc(var(--frame, 0px) + 10px);
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #3d304566;
+  border-radius: 14px;
+  background: var(--paper-grain), color-mix(in srgb, var(--paper, #fbf4e3) 70%, #fff);
+  box-shadow:
+    0 2px 0 #5a3c1f22,
+    0 8px 18px -6px #2a1e5c59;
+}
+
+.mut-switch-side {
+  display: grid;
+  place-items: center;
+  width: var(--mut-side);
+  height: var(--mut-side);
+  padding: 6px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.mut-switch-side.on {
+  background: var(--highlighter, #ffe45c);
+  box-shadow: inset 0 -2px 0 #3d30451f;
+  opacity: 1;
+  cursor: default;
+}
+
+.mut-switch-side > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ----- How far it is (`ProgressStrip`), as Zähne putzen's bar: a slim strip of paper along the left edge ----- */
+/* Held sideways it runs the screen's whole height at the left, its steps below the ✕'s corner, so the picture keeps the
+   room beside it; held upright it lies along the bottom, left of the switch. */
+.mut-strip {
+  --mut-pic: clamp(22px, 5.2vmin, 40px);
+  --mut-groove: clamp(13px, 2.6vmin, 20px);
+  flex: none;
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: calc(var(--frame, 0px) + 8px) 0 calc(var(--frame, 0px) + 8px) calc(var(--frame, 0px) + 8px);
+  padding: calc(var(--corner-clear, 0px) - var(--frame, 0px) - 4px) 6px 6px;
+  border: 1px solid #3d304533;
+  border-radius: 24px;
+  background: var(--paper-grain), color-mix(in srgb, var(--paper, #fbf4e3) 70%, #fff);
+  box-shadow: 0 4px 12px -6px #2a1e5c40;
+}
+
+/* The steps lie in a soft tray: the song's in the hug's warm pink, the pictures read in the sky's blue. */
+.mut-strip-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  border: 2px solid #3d304540;
+  border-radius: 16px;
+  background: #dcedfa;
+  box-shadow: inset 0 1px 2px #3d30451f;
+}
+
+.mut-strip.song .mut-strip-frame {
+  background: #fde3ea;
+}
+
+/* One step: its picture small beside its groove. A size container, so the picture shrinks with a short step. */
+.mut-strip-step {
+  flex: 1;
+  min-height: 0;
+  width: calc(var(--mut-pic) + var(--mut-groove) + 10px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  container-type: size;
+}
+
+.mut-strip-pic {
+  flex: none;
+  width: min(var(--mut-pic), 100cqh);
+  height: min(var(--mut-pic), 100cqh);
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px #3d304540;
+}
+
+/* Each step a groove pressed into the paper, filled as it goes by. */
+.mut-strip-groove {
+  flex: none;
+  align-self: stretch;
+  width: var(--mut-groove);
+  margin-left: auto;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: inset 0 2px 3px #3d304529;
+  overflow: hidden;
+}
+
+.mut-strip-groove > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* A soft shine along its side, so the colour looks filled in rather than flat. */
+  background: linear-gradient(90deg, #ffffff73 0 30%, #fff0 55%), #8fc9f2;
+  /* Grows by scaling, never by its size: a size that changes lays the strip out again in every frame of its glide. */
+  transform: scaleY(var(--done, 0));
+  transform-origin: top;
+  transition: transform 0.25s linear;
+}
+
+.mut-strip.song .mut-strip-groove > span {
+  background: linear-gradient(90deg, #ffffff73 0 30%, #fff0 55%), #ff8fab;
+}
+
+/* The step on now: its groove a little wider with a golden ring, still – never pulsing. */
+.mut-strip-step.now .mut-strip-groove {
+  border-width: 2px;
+  box-shadow:
+    inset 0 2px 3px #3d304529,
+    0 0 0 3px #ffc61a,
+    0 2px 6px 2px #2a1e5c40;
+}
+
+/* The time left of the song, or which picture of all: as wide as its widest value, so the strip never changes its
+   width as the time runs (the font has no digits of one width, see Zähne putzen's `.teeth-time`). */
+.mut-strip-foot {
+  flex: none;
+  box-sizing: content-box;
+  width: calc(4ch + 0.4em);
+  padding: 0.1em 0.3em;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 -2px 0 #3d30451a;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: clamp(0.8rem, 2.8vmin, 1.2rem);
+  font-weight: 700;
+}
+
+@media (orientation: portrait) {
+  .mut-strip {
+    order: 1;
+    flex-direction: row;
+    margin: 0 calc(var(--frame, 0px) + var(--mut-switch-w) + 18px) calc(var(--frame, 0px) + 10px) calc(var(--frame, 0px) + 8px);
+    padding: 6px;
+  }
+
+  .mut-strip-frame {
+    flex-direction: row;
+    min-width: 0;
+  }
+
+  .mut-strip-step {
+    flex-direction: column;
+    width: auto;
+    min-width: 0;
+    height: calc(var(--mut-pic) + var(--mut-groove) + 10px);
+  }
+
+  .mut-strip-pic {
+    width: min(var(--mut-pic), 100cqw);
+    height: min(var(--mut-pic), 100cqw);
+  }
+
+  .mut-strip-groove {
+    align-self: stretch;
+    width: auto;
+    height: var(--mut-groove);
+    margin: auto 0 0;
+  }
+
+  .mut-strip-groove > span,
+  .mut-strip.song .mut-strip-groove > span {
+    background-image: linear-gradient(#ffffff73 0 30%, #fff0 55%);
+    transform: scaleX(var(--done, 0));
+    transform-origin: left;
+  }
 }

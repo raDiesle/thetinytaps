@@ -86,7 +86,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "zweizuhause",
   ],
   // Song or poster (the cards at the top of „Sprüche & Karten“, src/games/encourage/modeCards.tsx).
-  "/mutmach-saetze/": ["lied", "poster"],
+  "/mutmach-saetze/": ["lied", "vorlesen", "poster"],
   "/kettenreaktion/": [
     "track",
     "colortrack",
