@@ -56,8 +56,9 @@
 /* The grown-ups' strip along the left edge, Zähne putzen's (user request, December 2026: the progress and the buttons
    should follow its rules and look): one slim strip of paper from the top to the bottom, inside the book's paper margin
    (`--frame`) and the same gap from the picture's left, top and bottom edge, the ✕'s corner lying over its top left –
-   the route starts below it. The route takes the strip's whole height, pause and the time still to come share its last
-   row, side by side. No backdrop blur: over the 3D picture it would be drawn again in every frame. */
+   the route starts below it. Kept narrow (user request, 10 December 2026): one column, the route's bar taking its
+   whole height, pause and the time still to come one under the other below it. No backdrop blur: over the 3D picture
+   it would be drawn again in every frame. */
 .adventure-controls {
   --adv-gap: clamp(4px, 1vmin, 10px);
   --adv-edge: calc(var(--frame, 0px) + var(--adv-gap));
@@ -67,12 +68,12 @@
   left: var(--adv-edge);
   z-index: 2;
   display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
   align-items: center;
-  gap: clamp(5px, 1.2vmin, 10px) clamp(4px, 0.8vmin, 8px);
-  padding: max(6px, var(--corner-clear, 0px) - var(--adv-edge)) 6px 6px;
+  gap: clamp(4px, 1vmin, 8px);
+  padding: max(6px, var(--corner-clear, 0px) - var(--adv-edge)) 4px 6px;
   border: 1px solid #3d304533;
   border-radius: 24px;
   background: var(--paper-grain), color-mix(in srgb, var(--paper, #fbf4e3) 55%, #fff0);
@@ -83,26 +84,18 @@
   display: none;
 }
 
-/* The way through the story: each step its number beside its two grooves, its pause over the step itself. The steps
-   share the strip's height, top to bottom and then on in the next column, in as many columns as keep each big enough to
-   tap (`routeGrid`). A press on a step jumps to it, and sliding along jumps on (`touch-action: none`). Played left to
-   right and top to bottom in every language. */
+/* The way through the story: one continuous bar, a segment per step sharing the strip's height, no numbers (user
+   request, 10 December 2026: one column, the pause and the movement of a step in one piece rather than apart). Each
+   step's button is as wide as the strip, so a finger finds it beside the bar too; a press jumps to it and sliding
+   along jumps on (`touch-action: none`). Played top to bottom in every language. */
 .adventure-route {
-  /* As `ROUTE_PAD` and `ROUTE_GAP` in `routeGrid.ts`, which picks the columns (`--cols`, `--rows`). */
-  --route-pad: 4px;
-  --route-gap: 3px;
-  grid-column: 1 / -1;
   align-self: stretch;
   justify-self: stretch;
   min-height: 0;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  grid-template-columns: repeat(var(--cols), auto);
-  justify-content: space-evenly;
-  gap: var(--route-gap) clamp(4px, 1vmin, 8px);
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  padding: var(--route-pad) 0;
+  padding: 2px 0;
   list-style: none;
   direction: ltr;
   touch-action: none;
@@ -110,63 +103,62 @@
 }
 
 .adventure-route li {
+  flex: 1;
   min-height: 0;
 }
 
 .adventure-route button {
   display: flex;
-  align-items: stretch;
-  gap: 3px;
+  justify-content: center;
+  width: 100%;
   height: 100%;
   padding: 0;
   border: none;
   background: none;
-  color: var(--ink);
   cursor: pointer;
 }
 
-/* The step's number, in the strip's symbols' column: in the book's ink, paler for what is still to come. */
-.adventure-route-number {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 1.4em;
-  font-family: var(--font-rounded);
-  font-size: clamp(10px, 2.4vmin, 15px);
-  font-weight: 800;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.adventure-route .next .adventure-route-number {
-  opacity: 0.5;
-}
-
-.adventure-route .done .adventure-route-number {
-  opacity: 0.75;
-}
-
-/* Every groove in one lane, so the route runs straight beside its numbers. */
-.adventure-route-lane {
-  flex: none;
+/* A step's piece of the bar, a groove pressed into the paper: ink at its sides, a thin line to the step before, the
+   bar's ends rounded. Its pause runs into the step itself with no line between them. */
+.adventure-route-segment {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: clamp(14px, 2.8vmin, 20px);
-  min-height: 0;
-}
-
-/* Each part a groove pressed into the paper, filled with its colour as its time goes by (`--done`, written by
-   `AdventurePlay` from the player's frame): the pause a third of the step, the step itself two. */
-.adventure-groove {
-  flex: 1;
-  width: clamp(11px, 2.2vmin, 16px);
-  min-height: 0;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  width: clamp(12px, 2.6vmin, 18px);
+  height: 100%;
+  border: solid var(--ink);
+  border-width: 0 1.5px;
   background: #fffaf0;
   box-shadow: inset 0 2px 3px #3d304529;
+  overflow: hidden;
+}
+
+.adventure-route li + li .adventure-route-segment {
+  border-top: 1px solid #3d304566;
+}
+
+.adventure-route li:first-child .adventure-route-segment {
+  border-top-width: 1.5px;
+  border-radius: 999px 999px 0 0;
+}
+
+.adventure-route li:last-child .adventure-route-segment {
+  border-bottom-width: 1.5px;
+  border-radius: 0 0 999px 999px;
+}
+
+/* The step playing now has a golden ring round its piece, still – never pulsing. */
+.adventure-route .now .adventure-route-segment {
+  z-index: 1;
+  outline: 2.5px solid #ffc61a;
+  outline-offset: 1px;
+}
+
+/* Each part fills with its colour as its time goes by (written by `AdventurePlay` from the player's frame): the pause a
+   third of the step, the step itself two. */
+.adventure-groove {
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -190,17 +182,7 @@
   background: linear-gradient(90deg, #ffffff73 0 30%, #fff0 55%), #f07b2a;
 }
 
-/* The part playing now stands a little wider with a golden ring, still – never pulsing; only its fill is a layer of
-   its own, since only it changes while the story plays. */
-.adventure-groove.now {
-  width: clamp(14px, 2.8vmin, 20px);
-  border-width: 2px;
-  box-shadow:
-    inset 0 2px 3px #3d304529,
-    0 0 0 3px #ffc61a,
-    0 2px 6px 2px #2a1e5c40;
-}
-
+/* Only the part playing now has a layer of its own, since only it changes while the story plays. */
 .adventure-groove.now > span {
   will-change: transform;
 }

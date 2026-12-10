@@ -8,9 +8,10 @@ The grown-ups' controls are Zähne putzen's strip and follow its rules and look 
 phase display and the buttons as in Zähne putzen): one slim strip of paper along the left edge from the top to the
 bottom, inside the book's paper margin (`var(--frame)`, which once hid half the route) and the same gap from the
 picture's left, top and bottom edge, the ✕'s corner lying over its top left and the route starting below it, on phones
-too – never hidden for a low screen, never a row under the picture, never buttons in a corner of their own. The route
-takes the strip's whole height; pause, a round paper disc with the drawn sign (`ControlIcon`, never an emoji), and the
-time still to come („3:12“, `clock.ts`, its box always as wide as „0:00“) share its last row. There is no ⏮ ⏭: a press
+too – never hidden for a low screen, never a row under the picture, never buttons in a corner of their own. The strip
+is one column and as narrow as its buttons (user request, 10 December 2026: it was too wide): the route takes its whole
+height, and under it pause, a round paper disc with the drawn sign (`ControlIcon`, never an emoji), and below that the
+time still to come („3:12“, `clock.ts`, its box always as wide as „0:00“). There is no ⏮ ⏭: a press
 on a step jumps to its start, sliding along the route jumps on from step to step, and the arrow keys still skip. The
 whole strip is hidden while `GameEnd` shows. Pause shows Zähne putzen's pause screen – a white veil, the drawn sign,
 „Pause“ and the shared hint to go on – under the strip, so a grown-up can still jump while paused; a tap on the picture
@@ -18,17 +19,19 @@ pauses, a tap on the veil goes on.
 
 The route shows the story's progress and nothing of its scenes (user request, 29 November 2026: the dancer's figure in
 each movement's pose, and the emojis before it, were taken out – never a picture, emoji or symbol of a step's own there
-again): each step is its number, in the book's ink, beside two grooves pressed into the paper like Zähne putzen's bar,
-so a grown-up sees at a glance when the child has nothing to do and when it moves along – its pause on top, a third of
-the step (the praise of the step before, travelling there and Tapsi showing the movement alone, the opening before step
-1), filling with grey stripes, and the step itself below, two thirds, filling with orange while the child does the
-movement (`routePhase` and `routeBounds` in `routeGrid.ts`, `routeGrid.test.ts`, `routePhase.test.ts`). The part
-playing now stands a little wider with a golden ring, still; numbers still to come are pale. The fills and the time are
-written straight into the DOM from `onPose` (each groove's fill by `scaleY`, only where its share changed, the time only
-when its second changes; only the groove playing now has a layer of its own), never through React state in every frame,
-and the strip has no backdrop blur, which would be drawn again with every frame of the 3D picture. The steps run top to
-bottom, then on in the next column: `routeGrid` picks as few columns as keep each step at least `MIN_TILE` high (Die
-Schatzinsel's 24 steps (long version) are three columns on a phone on its side and two on a computer, the shorter stories fewer). The
+again): one continuous bar from top to bottom, a groove pressed into the paper like Zähne putzen's bar, in one column
+whatever the number of steps, with no numbers – each step a segment of it, all of equal height, parted by a thin line
+(user request, 10 December 2026: numbers, several columns and two grooves per step split it up too much). Within a
+step's segment its pause runs straight into the movement, no line between them, so a grown-up still sees at a glance
+when the child has nothing to do and when it moves along: the pause on top, a third of the segment (the praise of the
+step before, travelling there and Tapsi showing the movement alone, the opening before step 1), filling with grey
+stripes, and the step itself below, two thirds, filling with orange while the child does the movement (`routePhase` and
+`routeBounds` in `routeGrid.ts`, `routeGrid.test.ts`, `routePhase.test.ts`). The step playing now has a golden ring
+round its segment, still. Each step's button is as wide as the strip, so a finger finds it beside the bar too, and
+sliding reaches every step however thin its segment. The fills and the time are written straight into the DOM from
+`onPose` (each part's fill by `scaleY`, only where its share changed, the time only when its second changes; only the
+part playing now has a layer of its own), never through React state in every frame, and the strip has no backdrop
+blur, which would be drawn again with every frame of the 3D picture. The
 dancer's box bottom right reaches down to the picture's foot.
 
 The start screen picks the story (`settings.story`, the modes are the sequences' titles). Under every story's card

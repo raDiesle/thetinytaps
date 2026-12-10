@@ -1,24 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { MIN_TILE, partPlayed, phaseState, ROUTE_GAP, ROUTE_PAD, routeGrid, routePhase } from "./routeGrid";
-
-const tile = (steps: number, height: number) => {
-  const { rows } = routeGrid(steps, height);
-  return (height - 2 * ROUTE_PAD - (rows - 1) * ROUTE_GAP) / rows;
-};
+import { partPlayed, phaseState, routePhase } from "./routeGrid";
 
 describe("the route along the left edge", () => {
-  test("one column where the steps stay big enough", () => {
-    expect(routeGrid(8, 500)).toEqual({ cols: 1, rows: 8 });
-    expect(routeGrid(22, 1000)).toEqual({ cols: 1, rows: 22 });
-  });
-
-  test("more columns rather than steps too small to read", () => {
-    // Die Schatzinsel's 22 steps on a 1280 × 720 screen: about 500 px between the controls and the time.
-    expect(routeGrid(22, 500)).toEqual({ cols: 2, rows: 11 });
-    for (const height of [300, 500, 640, 880, 1200]) for (const steps of [8, 11, 22]) expect(tile(steps, height)).toBeGreaterThanOrEqual(MIN_TILE);
-  });
-
   test("the opening and the way before a step are its pause, the movement its number, the praise the next one's pause", () => {
     const frame = (step: number, act: number, praise: number, opening: number | null = null) => ({ step, act, praise, opening });
     expect(routePhase(frame(0, -10, -20, 3))).toBe(0);
@@ -31,11 +15,17 @@ describe("the route along the left edge", () => {
     expect([0, 1, 2, 3].map((part) => phaseState(part, 2))).toEqual(["done", "done", "now", "next"]);
   });
 
-  test("the route shows numbers and pauses, never a step's own picture or symbol (user request, 29 November 2026)", () => {
+  // One continuous bar in one column, no numbers, a step's pause and movement in one piece (user request, 10 December
+  // 2026: the strip was too wide and too split up); and never a step's own picture or symbol (29 November 2026).
+  test("the route is one bar in one column: no numbers, no columns, no pictures of the steps", () => {
     const source = readFileSync(new URL("./AdventurePlay.tsx", import.meta.url), "utf8");
     const route = source.slice(source.indexOf('className="adventure-route"'), source.indexOf("</ol>"));
-    expect(route).toContain("{i + 1}");
-    for (const scenic of [".icon", "Silhouette", "Pose", "<img", "<svg"]) expect(route).not.toContain(scenic);
+    expect(route).toContain('className="adventure-route-segment"');
+    for (const shown of ["adventure-route-number", "--cols", "{i + 1}\n", ".icon", "Silhouette", "Pose", "<img", "<svg"]) expect(route).not.toContain(shown);
+    const css = readFileSync(new URL("./adventure.css", import.meta.url), "utf8");
+    const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf("}", css.indexOf(`${selector} {`)));
+    expect(rule(".adventure-route")).toContain("flex-direction: column");
+    expect(rule(".adventure-controls")).toContain("grid-template-columns: auto;");
   });
 
   test("a part's groove fills from its start to its end and stays full", () => {
