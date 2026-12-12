@@ -15,12 +15,11 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
   floor's ten are laid, a colourful wooden beam slides in over it from the left, the child jumps onto it, and **the
   camera goes up a floor like a jump-and-run** (the whole world is one layer moved by its transform; `cameraAt`). The
   next ten fill the next row from left to right.
-- **No block looks like another** (user request, 25 November 2026): each floor has its own colours, pattern and beam
-  (`FLOORS` in `floors.ts`), and each block wears a dressing of its own round its number – cat or bunny ears,
-  headphones, a crown, wheels, spikes, flowers, water the number swims in, a cake's candle, wings … (`DRESSINGS`,
-  `dressingOf`: shifted by `FLOOR_SHIFT` each floor, so no dressing repeats beside or above itself) – which arrives with
-  a little move and, where it has one, its sound (`DRESS_ARRIVAL` in `TowerPlay.tsx`). A floor's tenth comes down
-  slowly to a drum roll.
+- **No block looks like another, and nothing comes twice** (user requests, 25 November and 12 December 2026): each floor
+  has its own colours, material pattern and beam (`FLOORS` in `floors.ts`; the colours mark the tens), and each of the
+  hundred blocks wears a dressing of its own round its number – cat ears on 1, wheels on 2, a crown on 3 … a snail on
+  100 (`DRESSES` in `dressings.tsx`, one per number in order, `dressOf`) – which arrives with its own move and, where it
+  has one, its sound (`move`, `sound` in its record). A floor's tenth comes down slowly to a drum roll.
 - **Big blocks** (user request, asked twice): ten across the whole width left inside the book's paper margin
   (`--frame`, measured and passed to `houseLayout`), at most a fifth of the screen's height; the plus's narrow room is
   all that stands beside them (`layout.test.ts` checks every screen, at 844 wide at least 70 px).
@@ -47,9 +46,18 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
   needs the face for itself (a door, a window with a light in it: not recognised, user feedback). A dressing draws
   behind the face (`back`), on the face under the number, clipped to it (`inside`, like the water), or round the edge in
   front (`front`), in the 100 × 100 cell and the room just outside it.
-- A new dressing gets its name in `DRESSINGS`, its drawing in `dressParts` (`drawings.tsx`) and its move and sound in
-  `DRESS_ARRIVAL`; `layout.test.ts` keeps every block's look (pattern + dressing) unique, no dressing beside or above
-  itself, and every dressing used. A dressing must be big enough to be seen at a phone's block size (look at 844×390).
+- **No element is used twice** (user request, 12 December 2026): not a crown on another block in another colour, and
+  not as part of a combination either (a rosette on the gift may not come back as a flower). So every dressing names
+  the one thing it is (`id`) and any further thing it is made of (`parts`), and `layout.test.ts` fails on a name used
+  twice; a floor's pattern is a material (bricks, planks, glass …), never a motif (stars and hearts were taken out).
+  Changing a dressing means swapping it for something used nowhere else, never copying one.
+- **What grows out of a block is the block** (same request: bunny ears joined to the block with no line between them):
+  ears, horns, plates, battlements, studs, a teapot's spout, a mug's handle, a fish's tail, a ghost's hem are `body` –
+  shapes with no fill or stroke of their own, which `HouseBlock` draws in the block's colour inside one ink outline with
+  its face – and what lies on them (an ear's pink, a frog's eyes) is `marks`. What the block wears or carries (a hat, a
+  ladybug) keeps its own colours and outline in `back`, `inside` or `front`. Several shapes of one thing are drawn as
+  one with `Merged`, never with lines where they overlap. A dressing must be big enough to be seen at a phone's block
+  size (look at 844×390) and stays out of the number's zone (x 20–80, y 30–78).
 - Everything that moves (the world as camera, blocks and their dressings, beams, the hook, the child, roof, flag, smoke)
   is an HTML layer moved by its transform or opacity with `element.animate` (set the final style, animate from the
   old). The backdrop is one svg drawn once (`Backdrop`, `memo`), never animated inside. `bun run perf zaehlturm`

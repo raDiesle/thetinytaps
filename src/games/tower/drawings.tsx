@@ -1,6 +1,7 @@
 import { memo, type ReactNode, useId } from "react";
 import { MASCOT_INK as INK } from "@/components/Mascot";
-import { type Dressing, FLOORS, type Pattern, colorOf, dressingOf, floorOf } from "./floors";
+import { dressOf } from "./dressings";
+import { FLOORS, type Pattern, colorOf, floorOf } from "./floors";
 import { EAVE, type HouseLayout, ROOF, floorBottom, roofTop } from "./layout";
 import { ROW } from "./names";
 
@@ -18,18 +19,6 @@ function Shading() {
     </>
   );
 }
-
-/** A small star of five points round (cx, cy). */
-const starPath = (cx: number, cy: number, r: number) =>
-  `${Array.from({ length: 10 }, (_, i) => {
-    const a = (Math.PI / 5) * i - Math.PI / 2;
-    const d = i % 2 ? r * 0.45 : r;
-    return `${i ? "L" : "M"}${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`;
-  }).join(" ")} Z`;
-
-/** A small heart round (cx, cy). */
-const heartPath = (cx: number, cy: number, r: number) =>
-  `M${cx} ${cy + r * 0.9} C${cx - r * 1.6} ${cy - r * 0.2} ${cx - r * 0.7} ${cy - r * 1.4} ${cx} ${cy - r * 0.5} C${cx + r * 0.7} ${cy - r * 1.4} ${cx + r * 1.6} ${cy - r * 0.2} ${cx} ${cy + r * 0.9} Z`;
 
 /** What a floor paints on its plain blocks, in white or ink over the block's colour. */
 function PatternArt({ pattern, n }: { pattern: Pattern; n: number }) {
@@ -72,13 +61,10 @@ function PatternArt({ pattern, n }: { pattern: Pattern; n: number }) {
           <path d="M-10 40 L40 -10 M-10 80 L80 -10 M20 110 L110 20 M60 110 L110 60" />
         </g>
       );
-    case "stars":
+    case "tiles":
       return (
-        <g fill="#fff" opacity="0.5">
-          <path d={starPath(20, 22, 9)} />
-          <path d={starPath(80, 20, 7)} />
-          <path d={starPath(18, 80, 7)} />
-          <path d={starPath(82, 78, 9)} />
+        <g stroke="#fff" strokeWidth="3" opacity="0.4" fill="none">
+          <path d="M5 28 H95 M5 51 H95 M5 74 H95 M28 5 V95 M51 5 V95 M74 5 V95" />
         </g>
       );
     case "planks":
@@ -97,13 +83,10 @@ function PatternArt({ pattern, n }: { pattern: Pattern; n: number }) {
           <path d="M20 18 Q34 14 46 20 M56 52 Q70 48 82 54 M22 82 Q34 78 44 84" />
         </g>
       );
-    case "hearts":
+    case "quilt":
       return (
-        <g fill="#fff" opacity="0.5">
-          <path d={heartPath(20, 22, 8)} />
-          <path d={heartPath(80, 22, 6)} />
-          <path d={heartPath(20, 80, 6)} />
-          <path d={heartPath(80, 80, 8)} />
+        <g stroke={INK} strokeWidth="2" strokeDasharray="4 4" opacity="0.25" fill="none">
+          <path d="M-10 40 L40 -10 M-10 80 L80 -10 M20 110 L110 20 M60 110 L110 60 M60 -10 L110 40 M20 -10 L110 80 M-10 20 L80 110 M-10 60 L40 110" />
         </g>
       );
     case "glass":
@@ -118,8 +101,11 @@ function PatternArt({ pattern, n }: { pattern: Pattern; n: number }) {
   }
 }
 
-/** The face of every block, in its 100 × 100 box: the dressings reach round it and a little past the box. */
-const FACE = { x: 4, y: 4, w: 92, h: 92, r: 12 };
+/**
+ * The face of every block, in its 100 × 100 box: the dressings reach round it and a little past the box. Its ink line,
+ * 4.5 wide, lies outside it, drawn round the face and the dressing's body together.
+ */
+const FACE = { x: 5, y: 5, w: 90, h: 90, r: 12 };
 
 /**
  * Every block's number: the same size, weight, colours and place on every block, and „?“ in that style on the block still
@@ -149,324 +135,8 @@ function BlockNumber({ text }: { text: string }) {
   );
 }
 
-/** A dressing's parts: behind the face, on the face under the number, and in front of the face round the number. */
-interface DressParts {
-  back?: ReactNode;
-  inside?: ReactNode;
-  front?: ReactNode;
-}
-
-/** Two of a thing, the second mirrored at the block's middle. */
-const pair = (part: ReactNode) => (
-  <>
-    {part}
-    <g transform="translate(100 0) scale(-1 1)">{part}</g>
-  </>
-);
-
-/** What a dressing draws, in the block's 100 × 100 (its face 4–96), the block's own colour `c` where it is part of it. */
-function dressParts(dressing: Dressing, c: string): DressParts {
-  const line = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-  switch (dressing) {
-    case "cat":
-      return {
-        back: pair(
-          <>
-            <path d="M5 34 L11 -20 L45 8 Z" fill={c} {...line} strokeWidth={3.5} />
-            <path d="M14 20 L16 -7 L34 9 Z" fill="#ffb3c6" />
-          </>,
-        ),
-        front: pair(<path d="M-3 58 L18 63 M-3 70 L18 69 M-1 82 L18 75" stroke={INK} strokeWidth="3" strokeLinecap="round" />),
-      };
-    case "bear":
-      return {
-        back: pair(
-          <>
-            <circle cx="20" cy="2" r="19" fill={c} {...line} strokeWidth={3.5} />
-            <circle cx="20" cy="2" r="10" fill="#f1d7a4" />
-          </>,
-        ),
-      };
-    case "bunny":
-      return {
-        back: pair(
-          <g transform="rotate(-12 32 8)">
-            <ellipse cx="32" cy="-2" rx="10" ry="21" fill="#fff" {...line} strokeWidth={3.5} />
-            <ellipse cx="32" cy="0" rx="4.5" ry="14" fill="#ffb3c6" />
-          </g>,
-        ),
-      };
-    case "frog":
-      return {
-        back: pair(<circle cx="26" cy="2" r="18" fill={c} {...line} strokeWidth={3.5} />),
-        front: pair(
-          <>
-            <circle cx="26" cy="1" r="11.5" fill="#fff" stroke={INK} strokeWidth="2.5" />
-            <circle cx="28" cy="3" r="5.5" fill={INK} />
-            <circle cx="26" cy="1" r="1.8" fill="#fff" />
-          </>,
-        ),
-      };
-    case "headphones":
-      return {
-        front: (
-          <>
-            <path d="M12 46 Q10 -16 50 -16 Q90 -16 88 46" fill="none" stroke={INK} strokeWidth="11" strokeLinecap="round" />
-            <path d="M12 46 Q10 -16 50 -16 Q90 -16 88 46" fill="none" stroke="#868e96" strokeWidth="6" strokeLinecap="round" />
-            {pair(
-              <>
-                <rect x="-3" y="38" width="19" height="34" rx="8" fill="#e64980" {...line} />
-                <rect x="1" y="44" width="7" height="22" rx="3.5" fill="#fff" opacity="0.45" />
-              </>,
-            )}
-          </>
-        ),
-      };
-    case "crown":
-      return {
-        front: (
-          <>
-            <path d="M26 14 L26 -14 L38 -1 L50 -20 L62 -1 L74 -14 L74 14 Z" fill="#fcc419" {...line} />
-            <rect x="24" y="8" width="52" height="9" rx="3" fill="#f59f00" {...line} strokeWidth={2.5} />
-            <circle cx="50" cy="-8" r="4" fill="#e03131" stroke={INK} strokeWidth="1.5" />
-            <circle cx="36" cy="12.5" r="2.6" fill="#4dabf7" />
-            <circle cx="64" cy="12.5" r="2.6" fill="#51cf66" />
-          </>
-        ),
-      };
-    case "wheels":
-      return {
-        front: (
-          <>
-            {pair(
-              <>
-                <circle cx="24" cy="96" r="13" fill="#343a40" {...line} />
-                <circle cx="24" cy="96" r="5" fill="#ced4da" stroke={INK} strokeWidth="2" />
-              </>,
-            )}
-            <circle cx="93" cy="60" r="6" fill="#ffe066" stroke={INK} strokeWidth="2.5" />
-          </>
-        ),
-      };
-    case "spikes":
-      return {
-        back: (
-          <path
-            d="M2 46 L-6 36 L3 28 L-6 16 L8 12 L4 -4 L20 4 L24 -12 L36 2 L44 -14 L52 2 L62 -14 L68 2 L80 -10 L82 6 L98 -2 L94 14 L106 18 L97 28 L106 36 L98 46 Z"
-            fill="#8b5a2b"
-            {...line}
-          />
-        ),
-      };
-    case "dino":
-      return {
-        back: (
-          <>
-            {[
-              [18, 16],
-              [39, 24],
-              [61, 24],
-              [82, 16],
-            ].map(([x, h]) => (
-              <path key={x} d={`M${x - 11} 10 Q${x - 6} ${-h} ${x} ${-h - 2} Q${x + 6} ${-h} ${x + 11} 10 Z`} fill="#20c997" {...line} />
-            ))}
-          </>
-        ),
-      };
-    case "flowers":
-      return {
-        back: (
-          <>
-            {(
-              [
-                [24, -6, "#ff6b6b"],
-                [50, -14, "#ffd43b"],
-                [76, -6, "#748ffc"],
-              ] as const
-            ).map(([x, y, color]) => (
-              <g key={x}>
-                <path d={`M${x} 12 V${y}`} stroke="#2f9e44" strokeWidth="4" />
-                <path d={`M${x} ${y + 14} q8 -8 12 -2 q-6 6 -12 2 Z`} fill="#51cf66" stroke={INK} strokeWidth="1.5" />
-                {[0, 72, 144, 216, 288].map((a) => (
-                  <circle
-                    key={a}
-                    cx={x + 6 * Math.cos((a * Math.PI) / 180)}
-                    cy={y + 6 * Math.sin((a * Math.PI) / 180)}
-                    r="5"
-                    fill={color}
-                    stroke={INK}
-                    strokeWidth="1.5"
-                  />
-                ))}
-                <circle cx={x} cy={y} r="3.5" fill="#fff3bf" stroke={INK} strokeWidth="1.2" />
-              </g>
-            ))}
-          </>
-        ),
-      };
-    case "water":
-      return {
-        inside: (
-          <>
-            <path d="M0 62 Q12 54 24 62 T48 62 T72 62 T96 62 T120 62 V100 H0 Z" fill="#339af0" opacity="0.9" />
-            <path d="M0 62 Q12 54 24 62 T48 62 T72 62 T96 62 T120 62" fill="none" stroke="#fff" strokeWidth="3" opacity="0.7" />
-            <circle cx="14" cy="40" r="3.5" fill="none" stroke="#fff" strokeWidth="2" opacity="0.8" />
-            <circle cx="86" cy="30" r="4.5" fill="none" stroke="#fff" strokeWidth="2" opacity="0.8" />
-            <circle cx="88" cy="44" r="2.5" fill="none" stroke="#fff" strokeWidth="2" opacity="0.8" />
-          </>
-        ),
-        front: (
-          <g strokeLinejoin="round" stroke={INK} strokeWidth="2">
-            <path d="M4 86 Q11 78 18 86 Q11 94 4 86 Z" fill="#ff922b" />
-            <path d="M17 86 L24 81 L24 91 Z" fill="#ff922b" />
-            <circle cx="8.5" cy="85" r="1.4" fill={INK} stroke="none" />
-          </g>
-        ),
-      };
-    case "antennae":
-      return {
-        back: pair(
-          <>
-            <path d="M34 10 L22 -14" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-            <circle cx="22" cy="-15" r="6.5" fill="#ff6b6b" stroke={INK} strokeWidth="2.5" />
-          </>,
-        ),
-        front: pair(
-          <>
-            <circle cx="10" cy="22" r="3.5" fill="#ced4da" stroke={INK} strokeWidth="1.8" />
-            <circle cx="10" cy="86" r="3.5" fill="#ced4da" stroke={INK} strokeWidth="1.8" />
-          </>,
-        ),
-      };
-    case "bowtie":
-      return {
-        front: (
-          <>
-            <path d="M50 85 L25 74 Q20 85 25 96 Z M50 85 L75 74 Q80 85 75 96 Z" fill="#e03131" {...line} strokeWidth={2.5} />
-            <path d="M31 80 L31 90 M69 80 L69 90" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
-            <circle cx="50" cy="85" r="6.5" fill="#c92a2a" stroke={INK} strokeWidth="2.5" />
-          </>
-        ),
-      };
-    case "shoes":
-      return {
-        front: pair(
-          <>
-            <path d="M4 100 V92 Q4 82 16 82 H28 Q40 84 42 94 Q42 102 34 102 H8 Q4 102 4 100 Z" fill="#4263eb" {...line} strokeWidth={2.5} />
-            <path d="M16 86 L24 90 M20 84 L27 88" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-            <path d="M5 98 H41" stroke="#fff" strokeWidth="2.5" opacity="0.8" />
-          </>,
-        ),
-      };
-    case "wings":
-      return {
-        back: pair(
-          <>
-            <path d="M24 16 Q4 18 -4 -16 Q8 -10 12 -20 Q18 -8 26 -12 Q34 2 24 16 Z" fill="#fff" {...line} />
-            <path d="M8 -6 Q14 4 22 4 M14 -12 Q18 -2 24 -2" fill="none" stroke={INK} strokeWidth="1.8" opacity="0.5" />
-          </>,
-        ),
-      };
-    case "propeller":
-      return {
-        front: (
-          <>
-            <path d="M50 -4 V-14" stroke={INK} strokeWidth="3" />
-            <ellipse cx="39" cy="-15" rx="11" ry="3.5" fill="#ffd43b" stroke={INK} strokeWidth="2" />
-            <ellipse cx="61" cy="-15" rx="11" ry="3.5" fill="#ff6b6b" stroke={INK} strokeWidth="2" />
-            <path d="M28 16 Q28 -6 50 -6 Q72 -6 72 16 Z" fill="#4dabf7" {...line} />
-            <path d="M50 -6 Q42 4 42 16 M50 -6 Q58 4 58 16" fill="none" stroke="#fff" strokeWidth="3" opacity="0.7" />
-            <path d="M70 16 Q88 10 94 18 Q84 22 70 20 Z" fill="#1c7ed6" {...line} strokeWidth={2.5} />
-          </>
-        ),
-      };
-    case "cake":
-      return {
-        front: (
-          <>
-            <rect x="45" y="-14" width="10" height="20" rx="2" fill="#fff" {...line} strokeWidth={2.5} />
-            <path d="M45 -8 L55 -12 M45 -1 L55 -5" stroke="#f783ac" strokeWidth="3" />
-            <path d="M50 -15 Q44 -22 50 -30 Q56 -22 50 -15 Z" fill="#ffa94d" stroke={INK} strokeWidth="2" />
-            <path
-              d="M4 18 V12 Q4 4 12 4 H88 Q96 4 96 12 V18 Q90 28 84 18 Q78 30 70 18 Q62 26 56 18 Q50 30 42 18 Q36 26 30 18 Q22 30 16 18 Q10 26 4 18 Z"
-              fill="#fff0f6"
-              {...line}
-              strokeWidth={2.5}
-            />
-            {(
-              [
-                [14, 10, "#ff6b6b", 30],
-                [30, 9, "#4dabf7", -30],
-                [64, 10, "#51cf66", 30],
-                [80, 9, "#fcc419", -30],
-              ] as const
-            ).map(([x, y, color, turn]) => (
-              <rect key={x} x={x} y={y} width="6" height="2.6" rx="1.3" fill={color} transform={`rotate(${turn} ${x} ${y})`} />
-            ))}
-          </>
-        ),
-      };
-    case "gift":
-      return {
-        inside: (
-          <>
-            <rect x="43" y="0" width="14" height="100" fill="#fff" opacity="0.8" />
-            <rect x="0" y="45" width="100" height="14" fill="#fff" opacity="0.8" />
-          </>
-        ),
-        front: (
-          <>
-            {pair(<path d="M50 6 Q30 -18 24 -2 Q24 10 50 6 Z" fill="#fa5252" {...line} strokeWidth={2.5} />)}
-            <circle cx="50" cy="5" r="6" fill="#e03131" stroke={INK} strokeWidth="2.5" />
-          </>
-        ),
-      };
-    case "lights":
-      return {
-        front: (
-          <>
-            {[
-              [14, 4],
-              [32, 4],
-              [50, 4],
-              [68, 4],
-              [86, 4],
-              [96, 22],
-              [96, 40],
-              [96, 58],
-              [96, 76],
-              [86, 96],
-              [68, 96],
-              [50, 96],
-              [32, 96],
-              [14, 96],
-              [4, 76],
-              [4, 58],
-              [4, 40],
-              [4, 22],
-            ].map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r="4.8" fill={["#ffe066", "#ff8787", "#74c0fc", "#8ce99a"][i % 4]} stroke={INK} strokeWidth="1.8" />
-            ))}
-          </>
-        ),
-      };
-    case "nest":
-      return {
-        front: (
-          <>
-            <circle cx="52" cy="-6" r="10" fill="#ffd43b" {...line} strokeWidth={2.5} />
-            <path d="M61 -7 L69 -4 L61 -1 Z" fill="#ff922b" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-            <circle cx="55" cy="-9" r="1.8" fill={INK} />
-            <ellipse cx="50" cy="6" rx="26" ry="9" fill="#a9714b" {...line} strokeWidth={2.5} />
-            <path d="M28 4 Q40 10 52 4 M48 8 Q62 12 72 5 M32 10 L44 6" fill="none" stroke="#5c3d22" strokeWidth="2" />
-          </>
-        ),
-      };
-  }
-}
-
 /**
- * One block of the house: its floor's colour and pattern, its dressing round it (`dressingOf`) and its number – or „?“
+ * One block of the house: its floor's colour and pattern, its own dressing round it (`dressOf`) and its number – or „?“
  * while it still hangs from the crane's hook (`hidden`). The dressing's parts behind and in front of the face are
  * layers of their own (`.zt-dress`), which the game moves once as the block lands.
  */
@@ -474,26 +144,34 @@ export const HouseBlock = memo(function HouseBlock({ n, hidden = false }: { n: n
   const clip = useId();
   const color = colorOf(n);
   const { pattern } = FLOORS[floorOf(n)];
-  const parts = dressParts(dressingOf(n), color);
+  const dress = dressOf(n);
+  const face = <rect x={FACE.x} y={FACE.y} width={FACE.w} height={FACE.h} rx={FACE.r} />;
   return (
     <>
-      {parts.back && <DressLayer side="back">{parts.back}</DressLayer>}
+      {dress.back && <DressLayer side="back">{dress.back}</DressLayer>}
       <svg className="zt-art" viewBox="0 0 100 100" aria-hidden>
         <defs>
-          <clipPath id={clip}>
-            <rect x={FACE.x} y={FACE.y} width={FACE.w} height={FACE.h} rx={FACE.r} />
-          </clipPath>
+          <clipPath id={clip}>{face}</clipPath>
         </defs>
-        <rect x={FACE.x} y={FACE.y} width={FACE.w} height={FACE.h} rx={FACE.r} fill={color} />
+        {/* The face and what grows out of it as one shape: first its ink line twice as wide (half of it is covered),
+            then its colour over all of it, so an ear and the block have no line between them. */}
+        <g fill={INK} stroke={INK} strokeWidth="9" strokeLinejoin="round">
+          {dress.body}
+          {face}
+        </g>
+        <g fill={color}>
+          {dress.body}
+          {face}
+        </g>
         <g clipPath={`url(#${clip})`}>
           <PatternArt pattern={pattern} n={n} />
-          {parts.inside}
+          {dress.inside}
         </g>
         <Shading />
-        <rect x={FACE.x} y={FACE.y} width={FACE.w} height={FACE.h} rx={FACE.r} fill="none" stroke={INK} strokeWidth="4.5" />
+        {dress.marks}
         <BlockNumber text={hidden ? "?" : String(n)} />
       </svg>
-      {parts.front && <DressLayer side="front">{parts.front}</DressLayer>}
+      {dress.front && <DressLayer side="front">{dress.front}</DressLayer>}
     </>
   );
 });
