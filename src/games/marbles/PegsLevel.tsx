@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, type PointerEvent, type ReactNode } from "react";
-import { playBoing, playKnock, playPlink, playPop, playTrill } from "@/lib/sfx";
+import { playBlow, playBoing, playHop, playKnock, playPlink, playPlop, playPoof, playPop, playTrill, playWhoosh } from "@/lib/sfx";
 import { loadRealSounds, playBark, playBuzz, playCroak, playMeow, playMoo, playOink, playQuack } from "@/lib/realSounds";
 import {
   cameraPoint,
@@ -25,6 +25,7 @@ import {
   BIN_W,
   BINS,
   BOARD,
+  type BoardEvent,
   binAt,
   binCenter,
   clampDrop,
@@ -34,11 +35,25 @@ import {
   FLOOR,
   fall,
   freeSlot,
+  type Gust,
+  GUST_SHOW_S,
+  gustFor,
+  inBubble,
+  inTurbo,
   keyDropX,
+  kick,
+  knockMushroom,
   LADYBUG,
   type Movers,
+  MUSHROOM_R,
+  type Mushroom,
   moversMoving,
+  mushroomGone,
+  mushroomSize,
   newFalling,
+  newMushroom,
+  newTwistBag,
+  nextTwist,
   PEG_R,
   PEG_ROWS,
   PEGS,
@@ -49,6 +64,9 @@ import {
   STAR_ARMS,
   stepMovers,
   stillMovers,
+  TAP_AFTER_S,
+  TURBO_S,
+  weatherAt,
 } from "./pegs";
 import { DARK_WOOD, INK, MID_WOOD, Sparkles, WOOD } from "./scenery";
 import "./pegs.css";
@@ -88,6 +106,17 @@ const ANIMAL_GAP_MS = 350;
 const SPAWN_S = 0.15;
 /** How long a nail glows after it was hit. */
 const PEG_GLOW_S = 0.4;
+/** How far round a falling marble can be tapped, in the picture's units (the shared tap slop adds 30 px round that). */
+const MARBLE_TAP_R = BALL_R + 14;
+/** A tapped marble twirls for this long, starting this fast (radians a second), slowing to nothing. */
+const TWIRL_S = 0.6;
+const TWIRL_SPEED = 30;
+/** The whoosh of a tapped marble comes at most this often, however many marbles the child taps. */
+const WHOOSH_GAP_MS = 300;
+/** How long a spring row flashes, in its own green, and how long a bubble's pop takes. */
+const SPRING_GLOW_MS = 650;
+const SPRING_COLOR = "#2fd56b";
+const BUBBLE_POP_MS = 400;
 
 /** A marble on its way down, with its look. */
 interface Drop extends Falling {
@@ -136,8 +165,10 @@ interface Animal {
  * where an animal waits and hops with joy. The board changes as it fills: a
  * ladybug flies in and crawls along the vine over the bins, bouncing marbles
  * off its back; an animal whose pile grows does its own trick and then climbs
- * onto its pile. After twenty marbles every animal does its trick once more
- * and the level ends.
+ * onto its pile. Each marble finds one thing different from the marble before
+ * (a spring row, a gust, a mushroom, a bubble, a header: `Twist`), and a tap on
+ * a falling marble makes it hop up and fall in turbo for a moment. After twenty
+ * marbles every animal does its trick once more and the level ends.
  */
 export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
   const label = useLevelName("pegs");
@@ -166,6 +197,16 @@ export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
   const bugHit = useRef(-Infinity);
   const lastKnock = useRef(-Infinity);
   const lastBoing = useRef(-Infinity);
+  const lastWhoosh = useRef(-Infinity);
+  /**
+   * What the marbles find different (`Twist`, a new one for each marble from a shuffled bag): the gust blowing (times in
+   * seconds of the level's clock), the mushrooms standing, the spring rows flashing and the bubbles popping (ms).
+   */
+  const twists = useRef(newTwistBag());
+  const gust = useRef<Gust | null>(null);
+  const mushrooms = useRef<Mushroom[]>([]);
+  const springs = useRef<{ row: number; at: number }[]>([]);
+  const bubblePops = useRef<{ x: number; y: number; at: number }[]>([]);
   /** Marbles landed in each bin; when each animal last started its trick, and when it climbed onto its pile (ms). */
   const inBin = useRef(animals.map(() => 0));
   const trickAt = useRef(animals.map(() => -Infinity));
@@ -175,19 +216,52 @@ export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
 
   useEffect(() => loadRealSounds([playBark, playBuzz, playCroak, playMeow, playMoo, playOink, playQuack]), []);
 
-  /** The star or the ladybug was hit: it glows, the star knocks like wood, the ladybug's shell boings. */
-  const knock = (part: "star" | "bug") => {
+  /** A boing, at most every `BOING_GAP_MS`. */
+  const boing = () => {
+    if (now.current - lastBoing.current < BOING_GAP_MS) return;
+    lastBoing.current = now.current;
+    sound(playBoing);
+  };
+
+  /**
+   * Something happened to marble `b` on the board: the star or the ladybug was hit (it glows, the star knocks like wood,
+   * the ladybug's shell boings), a mushroom was hit (it squashes and boings), or the marble's twist came – its spring row
+   * flashes green with a boing, its gust's cloud blows, its bubble pops, its bin's animal heads it.
+   */
+  const knock = (part: BoardEvent, _speed: number, b: Falling, at: number) => {
     const t = now.current;
-    if (part === "star") {
-      starHit.current = t;
-      if (t - lastKnock.current < KNOCK_GAP_MS) return;
-      lastKnock.current = t;
-      sound(() => playKnock(1100));
-    } else {
-      bugHit.current = t;
-      if (t - lastBoing.current < BOING_GAP_MS) return;
-      lastBoing.current = t;
-      sound(playBoing);
+    switch (part) {
+      case "star":
+        starHit.current = t;
+        if (t - lastKnock.current < KNOCK_GAP_MS) return;
+        lastKnock.current = t;
+        sound(() => playKnock(1100));
+        return;
+      case "bug":
+        bugHit.current = t;
+        boing();
+        return;
+      case "mushroom":
+        knockMushroom(mushrooms.current[at], t / 1000);
+        boing();
+        return;
+      case "spring":
+        springs.current.push({ row: PEGS[at].row, at: t });
+        lastBoing.current = t;
+        sound(playBoing);
+        return;
+      case "gust":
+        gust.current = gustFor(b, t / 1000);
+        sound(playBlow);
+        return;
+      case "pop":
+        bubblePops.current.push({ x: b.x, y: b.y, at: t });
+        sound(playPoof);
+        return;
+      case "head":
+        joy.current[at] = t;
+        sound(() => playHop(0.5));
+        return;
     }
   };
 
@@ -251,11 +325,21 @@ export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
       sound(() => playKnock(1500));
     }
     stepMovers(m, dt, busy);
+    // The twists' things on the board: a gust blows for a moment, a mushroom stands a while and shrinks away.
+    const sec = t / 1000;
+    if (gust.current && sec - gust.current.at >= GUST_SHOW_S) gust.current = null;
+    mushrooms.current = mushrooms.current.filter((mu) => !mushroomGone(mu, sec));
+    springs.current = springs.current.filter((sp) => t - sp.at < SPRING_GLOW_MS);
+    bubblePops.current = bubblePops.current.filter((p) => t - p.at < BUBBLE_POP_MS);
+    const weather = weatherAt(sec, gust.current, mushrooms.current);
     const still: Drop[] = [];
     for (const d of falling.current) {
       const x0 = d.x;
-      fall(d, dt, Math.random, plink, m, busy, knock);
+      fall(d, dt, Math.random, plink, m, busy, knock, weather);
       d.spin += (d.x - x0) / BALL_R;
+      // A tapped marble twirls for a moment, the way it was pushed.
+      const twirl = (d.age - d.tappedAt) / TWIRL_S;
+      if (twirl >= 0 && twirl < 1) d.spin += (d.vx < 0 ? -1 : 1) * TWIRL_SPEED * (1 - twirl) * dt;
       if (d.bin < 0 && (d.y > BIN_TOP + BALL_R || d.age > STUCK_S)) enterBin(d);
       if (d.bin >= 0) {
         const restY = FLOOR + (d.slot >= 0 ? PILE_SLOTS[d.slot].y : PILE_SLOTS[PILE_SLOTS.length - 1].y);
@@ -283,7 +367,17 @@ export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
     const flying = during(t - bugFlight.current, BUG_FLIGHT_MS);
     const climbing = climbAt.current.some((at) => during(t - at, CLIMB_MS));
     const lastHit = Math.max(lastPlink.current, ...pegHit.current, ...joy.current, ...trickAt.current, starHit.current, bugHit.current);
-    return falling.current.length > 0 || rolling || pops.current.length > 0 || moversMoving(m, busy) || flying || climbing || t - lastHit < SETTLE_S * 1000;
+    const twisting = gust.current !== null || mushrooms.current.length > 0 || springs.current.length > 0 || bubblePops.current.length > 0;
+    return (
+      falling.current.length > 0 ||
+      rolling ||
+      pops.current.length > 0 ||
+      moversMoving(m, busy) ||
+      flying ||
+      climbing ||
+      twisting ||
+      t - lastHit < SETTLE_S * 1000
+    );
   });
 
   /** One marble from the top, above `x`; with too many in the air, the top nails above `x` ring instead. */
@@ -295,8 +389,36 @@ export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
       return;
     }
     const id = nextId.current++;
-    falling.current.push({ ...newFalling(x, Math.random), id, color: BAR_COLORS[id % BAR_COLORS.length], spin: 0, bin: -1, slot: -1 });
+    // Each marble finds the board a little different from the one before (`Twist`); a mushroom pops up under it at once.
+    const twist = nextTwist(twists.current, Math.random);
+    falling.current.push({ ...newFalling(x, Math.random, twist), id, color: BAR_COLORS[id % BAR_COLORS.length], spin: 0, bin: -1, slot: -1 });
     sound(playPop);
+    if (twist === "mushroom") {
+      mushrooms.current.push(newMushroom(x, levelNow() / 1000));
+      later(() => sound(playPlop), 120);
+    }
+  };
+
+  /**
+   * A tap on a falling marble is a tap on that marble, never a new one: it hops up away from the finger with a whoosh,
+   * twirls and falls in turbo for a while (`kick`); a marble in its bubble pops it first. Tapped again at once, it stays
+   * as it is.
+   */
+  const tapMarble = (d: Drop, e: PointerEvent) => {
+    e.stopPropagation();
+    const m = svg.current?.getScreenCTM();
+    if (!m || d.bin >= 0) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const t = levelNow();
+    now.current = t;
+    if (inBubble(d)) {
+      d.twisted = true;
+      knock("pop", 0, d, 0);
+    }
+    if (!kick(d, p.x, Math.random)) return;
+    if (t - lastWhoosh.current < WHOOSH_GAP_MS) return;
+    lastWhoosh.current = t;
+    sound(playWhoosh);
   };
 
   useAnyKey((e) => drop(keyDropX(e.code, Math.random)));
@@ -362,13 +484,48 @@ export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
             </Sprite>
           );
         })()}
-      {falling.current.map((d) => (
-        <Sprite key={d.id} at={at} x={d.x} y={d.y} pad={BALL_R + 4}>
-          <g transform={`scale(${Math.min(1, d.age / SPAWN_S)})`}>
-            <Ball color={d.color} x={0} y={0} spin={d.spin} />
-          </g>
+      {springs.current.flatMap(({ row, at: hitAt }) =>
+        PEGS.flatMap((p, i) =>
+          p.row === row
+            ? [
+                <Sprite key={`spring${hitAt}-${i}`} at={at} x={p.x} y={p.y} pad={PEG_R + 32}>
+                  <NailGlow color={SPRING_COLOR} glow={(t - hitAt) / SPRING_GLOW_MS} />
+                </Sprite>,
+              ]
+            : [],
+        ),
+      )}
+      {mushrooms.current.map((mu) => {
+        const size = mushroomSize(mu, t / 1000);
+        return size > 0 ? (
+          <Sprite key={`mushroom${mu.at}`} at={at} x={mu.x} y={mu.y} pad={MUSHROOM_R + 26}>
+            <MushroomBumper size={size} squash={wobble(t / 1000 - mu.hitAt, 0.22, 34, 7)} />
+          </Sprite>
+        ) : null;
+      })}
+      {gust.current && (
+        <Sprite at={at} x={gust.current.dir > 0 ? BOARD.left + 70 : BOARD.right - 70} y={gust.current.y} pad={GUST_PAD}>
+          <GustCloud dir={gust.current.dir} k={(t / 1000 - gust.current.at) / GUST_SHOW_S} />
+        </Sprite>
+      )}
+      {bubblePops.current.map((p) => (
+        <Sprite key={`bubble${p.at}`} at={at} x={p.x} y={p.y} pad={BALL_R + 44}>
+          <BubblePop k={(t - p.at) / BUBBLE_POP_MS} />
         </Sprite>
       ))}
+      {falling.current.map((d) => {
+        const boost = inTurbo(d) ? (d.age - d.tappedAt) / TURBO_S : -1;
+        const bubble = inBubble(d);
+        return (
+          <Sprite key={d.id} at={at} x={d.x} y={d.y} pad={bubble ? BALL_R + 20 : boost >= 0 ? BALL_R + 16 : BALL_R + 4}>
+            <FallingMarble color={d.color} spin={d.spin} grow={Math.min(1, d.age / SPAWN_S)} boost={boost} bubble={bubble ? d.age : -1} />
+            {/* A falling marble can be tapped (a good bit round it), but not in its first moment at the top, nor in its bin. */}
+            {d.bin < 0 && d.age >= TAP_AFTER_S && (
+              <circle className="pegs-marble-tap" r={MARBLE_TAP_R} fill="none" data-tap="" onPointerDown={(e) => tapMarble(d, e)} />
+            )}
+          </Sprite>
+        );
+      })}
       <StillFrame waiting={!started.current} />
       {/* One tap drops one marble, never more, and none drops by itself (user decision, 25 November 2026): while none
           falls and the board isn't full, the hint marks the top again for the next tap. */}
@@ -381,6 +538,123 @@ export function PegsLevel({ sound, onDone, onGoal }: LevelProps) {
 
 /** A glow's progress while it shows (0 to 1), else -1, so a part at rest gets the same props and is skipped. */
 const settled = (k: number) => (k >= 0 && k < 1 ? k : -1);
+
+/**
+ * A falling marble round 0, 0 in its sprite: popping in (`grow` 0 to 1), with a golden ring for the turbo after a tap
+ * (`boost` 0 to 1 over `TURBO_S`, -1 without; brightest and widest just as it was tapped), and floating in its soap
+ * bubble (`bubble` its age, -1 without), which wobbles a little as it goes.
+ */
+const FallingMarble = still(function FallingMarble({
+  color,
+  spin,
+  grow,
+  boost,
+  bubble,
+}: {
+  color: string;
+  spin: number;
+  grow: number;
+  boost: number;
+  bubble: number;
+}) {
+  const sway = bubble >= 0 ? 0.06 * Math.sin(bubble * 9) : 0;
+  return (
+    <g transform={`scale(${grow})`}>
+      {boost >= 0 && (
+        <>
+          <circle r={BALL_R + 7} fill="#ffd23f" opacity={0.35 * (1 - boost)} />
+          <circle r={BALL_R + 7 + 6 * decay(boost * 12)} fill="none" stroke="#ffb400" strokeWidth={6 * (1 - boost)} opacity={1 - boost} />
+        </>
+      )}
+      <Ball color={color} x={0} y={0} spin={spin} />
+      {bubble >= 0 && (
+        <g transform={`scale(${1 + sway} ${1 - sway})`}>
+          <circle r={BALL_R + 13} fill="#d6f1ff" fillOpacity="0.45" stroke="#6fc3ee" strokeWidth="3" />
+          <path
+            d={`M${-BALL_R} ${-8} A${BALL_R + 4} ${BALL_R + 4} 0 0 1 ${-6} ${-BALL_R - 2}`}
+            fill="none"
+            stroke="#fff"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+        </g>
+      )}
+    </g>
+  );
+});
+
+/** A soap bubble popping round 0, 0 (`k` 0 to 1): its film breaks into droplets flying out and fading. */
+function BubblePop({ k }: { k: number }) {
+  if (k < 0 || k >= 1) return null;
+  return (
+    <g opacity={1 - k}>
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * 2 * Math.PI;
+        const r = BALL_R + 10 + 26 * k;
+        return <circle key={i} cx={r * Math.cos(a)} cy={r * Math.sin(a)} r={4 * (1 - k) + 1} fill="#bfe9ff" stroke="#fff" strokeWidth="1.5" />;
+      })}
+    </g>
+  );
+}
+
+/**
+ * The mushroom a marble's twist makes pop up out of the drop strip, round its cap's middle in its sprite: a red cap with
+ * white dots on a short stem, grown to `size` (0 to 1) from the stem's foot, squashed a little for a moment when a
+ * marble bounces off it (`squash`, a `wobble` that comes to 0).
+ */
+const MushroomBumper = still(function MushroomBumper({ size, squash }: { size: number; squash: number }) {
+  const r = MUSHROOM_R;
+  const foot = r + 6;
+  return (
+    <g transform={`translate(0 ${foot}) scale(${size * (1 + squash)} ${size * (1 - squash)}) translate(0 ${-foot})`}>
+      <path d={`M-8 2 L-7 ${foot} L7 ${foot} L8 2 Z`} fill="#fff3d6" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      <path d={`M${-r - 4} 4 A${r + 4} ${r + 4} 0 0 1 ${r + 4} 4 Q0 10 ${-r - 4} 4 Z`} fill="#e63946" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      <circle cx={-9} cy={-8} r="4" fill="#fff" />
+      <circle cx={8} cy={-12} r="3.2" fill="#fff" />
+      <circle cx={13} cy={-1} r="2.6" fill="#fff" />
+      <circle cx={-1} cy={-r + 4} r="2.4" fill="#fff" />
+    </g>
+  );
+});
+
+/** How far round its middle a gust's cloud and its wind lines reach. */
+const GUST_PAD = 120;
+
+/**
+ * The little cloud at a wall that blows a gust (`k` 0 to 1 over `GUST_SHOW_S`), facing the middle (`dir`): it puffs up,
+ * blows with round cheeks while three wind lines run out from its mouth, and fades away.
+ */
+const GustCloud = still(function GustCloud({ dir, k }: { dir: 1 | -1; k: number }) {
+  if (k < 0 || k >= 1) return null;
+  const grow = Math.min(1, k / 0.12);
+  const fade = Math.min(1, (1 - k) / 0.25);
+  const blow = Math.max(0, Math.min(1, (k - 0.1) / 0.7));
+  return (
+    <g transform={`scale(${dir} 1)`} opacity={fade}>
+      <g transform={`scale(${grow})`}>
+        {[
+          [-36, 6, 22],
+          [-12, -10, 28],
+          [16, 4, 24],
+        ].map(([cx, cy, r]) => (
+          <circle key={cx} cx={cx} cy={cy} r={r} fill="#fff" stroke={INK} strokeWidth="3" />
+        ))}
+        <rect x={-48} y={6} width={70} height={18} fill="#fff" />
+        <path d="M-50 24 H26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        <path d="M-16 -6 q4 -4 8 0 M2 -6 q4 -4 8 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        <circle cx={22} cy={6} r={4 + 2 * Math.sin(Math.PI * blow)} fill={INK} />
+        <circle cx={-18} cy={6} r="5" fill="#ff7b9c" opacity="0.5" />
+      </g>
+      {blow > 0 &&
+        blow < 1 &&
+        [-14, 6, 26].map((y, i) => {
+          const from = 34 + 44 * blow + i * 6;
+          return <path key={y} d={`M${from} ${y - 10} h${30 - i * 6}`} stroke="#8fc9e8" strokeWidth="5" strokeLinecap="round" opacity={1 - blow} />;
+        })}
+    </g>
+  );
+});
 
 /**
  * An animal's sprite: its middle `ANIMAL_MID` above its feet and `ANIMAL_PAD` round that, just round the animal (about

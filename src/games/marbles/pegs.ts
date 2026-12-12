@@ -162,6 +162,52 @@ const SUBSTEP = 1 / 240;
 const RING_SPEED = 70;
 const RING_AGAIN_S = 0.15;
 
+/**
+ * What a marble finds different on the board, a new one for every marble (user request, 12 December 2026: „every time a
+ * ball goes through, at least one thing should behave differently, so it stays exciting“), each set off by that marble
+ * and seen and heard as it happens:
+ * - `spring`: the first row from `SPRING_FROM_ROW` down that it hits turns springy – the whole row flashes green and the
+ *   marble boings up high;
+ * - `gust`: as it passes `GUST_Y` a little cloud at the nearer wall blows, and every falling marble drifts to the middle
+ *   for a moment;
+ * - `mushroom`: a red mushroom pops up right under it in the drop strip and throws it off to the side (a bumper for
+ *   every marble while it stands);
+ * - `bubble`: it floats down slowly in a soap bubble, which pops at `BUBBLE_POP_Y` (or when tapped);
+ * - `header`: the animal of the bin it falls into heads it up once before it lands.
+ */
+export type Twist = "spring" | "gust" | "mushroom" | "bubble" | "header";
+/** Every twist, in the order a fresh bag is shuffled from. */
+export const TWISTS: readonly Twist[] = ["spring", "gust", "mushroom", "bubble", "header"];
+
+/** The twists still to come in this round of them, and the last one given (so a new round never starts with it). */
+export interface TwistBag {
+  left: Twist[];
+  last: Twist | null;
+}
+
+/** A bag with nothing given yet. */
+export const newTwistBag = (): TwistBag => ({ left: [], last: null });
+
+/**
+ * The next marble's twist: drawn from a shuffled bag of all of them, so each comes once in every round of five and the
+ * same one never comes twice in a row (a new bag never starts with the one the last bag ended with).
+ */
+export function nextTwist(bag: TwistBag, random: () => number): Twist {
+  if (bag.left.length === 0) {
+    const fresh = [...TWISTS];
+    for (let i = fresh.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+    }
+    // The bag is drawn from its end: the one drawn first must not be the last one given.
+    if (fresh[fresh.length - 1] === bag.last) [fresh[0], fresh[fresh.length - 1]] = [fresh[fresh.length - 1], fresh[0]];
+    bag.left = fresh;
+  }
+  const twist = bag.left.pop() as Twist;
+  bag.last = twist;
+  return twist;
+}
+
 /** A marble on its way down. */
 export interface Falling extends Pt {
   vx: number;
@@ -171,10 +217,15 @@ export interface Falling extends Pt {
   /** The nail it hit last (an index into `PEGS`), and when. */
   lastPeg: number;
   lastPegAt: number;
+  /** What it finds different on the board (see `Twist`), and whether that has happened yet. */
+  twist: Twist | null;
+  twisted: boolean;
+  /** Its age when the child last tapped it (-Infinity: never): for `TURBO_S` after that it falls faster and bouncier. */
+  tappedAt: number;
 }
 
-/** A new marble above `x`, about to fall. */
-export const newFalling = (x: number, random: () => number): Falling => ({
+/** A new marble above `x`, about to fall, finding `twist` on its way. */
+export const newFalling = (x: number, random: () => number, twist: Twist | null = null): Falling => ({
   x: clampDrop(x),
   y: SPAWN_Y,
   vx: (random() - 0.5) * 20,
@@ -182,7 +233,146 @@ export const newFalling = (x: number, random: () => number): Falling => ({
   age: 0,
   lastPeg: -1,
   lastPegAt: -1,
+  twist,
+  twisted: false,
+  tappedAt: Number.NEGATIVE_INFINITY,
 });
+
+/** Whether the marble still floats in its soap bubble. */
+export const inBubble = (b: Falling) => b.twist === "bubble" && !b.twisted;
+
+/** Whether the marble is still in its turbo after a tap. */
+export const inTurbo = (b: Falling) => b.age - b.tappedAt < TURBO_S;
+
+/** A marble younger than this can't be tapped yet: a quick second tap at the top drops another marble rather than kicking the new one. */
+export const TAP_AFTER_S = 0.3;
+/** The same marble hops again at most this often, however fast the child taps it. */
+export const KICK_AGAIN_S = 0.35;
+/** A tapped marble's hop up (about 75 high with turbo's gravity) and its push away from the finger. */
+const TAP_KICK = 620;
+const TAP_PUSH = 170;
+/** How long a tapped marble falls in turbo, and how much faster and bouncier it is then. */
+export const TURBO_S = 2;
+const TURBO_GRAVITY = 1.8;
+const TURBO_BOUNCE = 0.55;
+const TURBO_MAX_SPEED = 1250;
+
+/**
+ * The child tapped the marble at `fromX`: it hops up, pushed away from the finger (or to a random side when tapped
+ * right in the middle), and falls in turbo for `TURBO_S`. False (nothing happens) when it was kicked just before.
+ */
+export function kick(b: Falling, fromX: number, random: () => number) {
+  if (b.age - b.tappedAt < KICK_AGAIN_S) return false;
+  const dx = b.x - fromX;
+  const side = Math.abs(dx) > 4 ? Math.sign(dx) : random() < 0.5 ? -1 : 1;
+  b.vy = -TAP_KICK;
+  b.vx = side * TAP_PUSH * (0.6 + 0.4 * random());
+  b.tappedAt = b.age;
+  return true;
+}
+
+/** From this row down the `spring` twist turns a row springy; and how high it throws the marble (about 100 up). */
+export const SPRING_FROM_ROW = 2;
+const SPRING_KICK = 560;
+/** Where the `gust` twist's marble sets the gust off: as it passes the third row. */
+export const GUST_Y = PEG_TOP + 2 * PEG_ROW_STEP;
+/** A gust pushes every falling marble this hard (per second²) to the middle, for `GUST_PUSH_S` after a short breath in. */
+export const GUST_ACC = 1100;
+export const GUST_BREATH_S = 0.15;
+export const GUST_PUSH_S = 0.75;
+/** The wind a gust set off `age` seconds ago blows with: `dir` times `GUST_ACC` while it pushes, exactly 0 before and after. */
+export const gustWind = (age: number, dir: 1 | -1) => (age >= GUST_BREATH_S && age < GUST_BREATH_S + GUST_PUSH_S ? dir * GUST_ACC : 0);
+/** The mushroom of the `mushroom` twist: its cap, where it stands under the marble, and how hard it throws a marble off. */
+export const MUSHROOM_R = 20;
+export const MUSHROOM_Y = SPAWN_Y + BALL_R + MUSHROOM_R + 12;
+const MUSHROOM_KICK = 380;
+/** A bubble falls this slowly and never faster than `BUBBLE_MAX_SPEED`; it pops once it reaches the third row, or after `BUBBLE_MAX_S`. */
+const BUBBLE_GRAVITY = 0.22;
+const BUBBLE_MAX_SPEED = 230;
+export const BUBBLE_POP_Y = PEG_TOP + 2 * PEG_ROW_STEP;
+const BUBBLE_MAX_S = 3;
+/** Where the animal heads a `header` marble (its head's top), and how high: about 45 up, never back over the dividers' tops (a gust would blow it into the next bin). */
+export const HEADER_Y = FLOOR - 180;
+const HEADER_KICK = 370;
+/** The highest a headed marble's middle gets (in the plain gravity; turbo's is stronger). */
+export const HEADER_TOP = HEADER_Y - HEADER_KICK ** 2 / (2 * GRAVITY);
+
+/** A round thing a twist put on the board for a while (the mushroom), which every marble bounces off. */
+export interface Bumper extends Pt {
+  r: number;
+  /** Which one it is, told to `onMover` when hit (the mushroom's index in the level's list). */
+  id: number;
+}
+
+/** What the twists put on the board for every falling marble at the moment: the wind and the mushrooms. */
+export interface Weather {
+  wind: number;
+  bumpers: Bumper[];
+}
+
+/** No wind, nothing standing. */
+export const calm = (): Weather => ({ wind: 0, bumpers: [] });
+
+/** A gust set off at `at` (seconds on the level's clock), blowing from the wall at `-dir` towards the middle, at height `y`. */
+export interface Gust {
+  at: number;
+  dir: 1 | -1;
+  y: number;
+}
+
+/** The gust a marble at `b` sets off at `t`: from the nearer wall, so it pushes the marble back towards the middle. */
+export const gustFor = (b: Pt, t: number): Gust => ({ at: t, dir: b.x < (BOARD.left + BOARD.right) / 2 ? 1 : -1, y: Math.min(b.y, BIN_TOP - 120) });
+
+/** How long a gust's cloud shows: it puffs up, blows, and fades. */
+export const GUST_SHOW_S = GUST_BREATH_S + GUST_PUSH_S + 0.3;
+
+/**
+ * A mushroom a `mushroom` marble made pop up at `at` (seconds), standing until `until`: it grows in `MUSHROOM_GROW_S`,
+ * and shrinks back into the board in `MUSHROOM_SHRINK_S` once `MUSHROOM_LINGER_S` lie behind its first knock, or
+ * `MUSHROOM_LIFE_S` behind its popping up. `hitAt` is its last knock (for its squash), -Infinity before.
+ */
+export interface Mushroom extends Pt {
+  at: number;
+  until: number;
+  hitAt: number;
+}
+export const MUSHROOM_GROW_S = 0.18;
+export const MUSHROOM_SHRINK_S = 0.3;
+export const MUSHROOM_LIFE_S = 2.4;
+export const MUSHROOM_LINGER_S = 0.7;
+
+/** A new mushroom under a marble dropped above `x`, popping up at `t`. */
+export const newMushroom = (x: number, t: number): Mushroom => ({
+  x: clampDrop(x),
+  y: MUSHROOM_Y,
+  at: t,
+  until: t + MUSHROOM_LIFE_S,
+  hitAt: Number.NEGATIVE_INFINITY,
+});
+
+/** A mushroom was knocked at `t`: it squashes, and goes a little later. */
+export function knockMushroom(m: Mushroom, t: number) {
+  if (m.hitAt < m.at) m.until = Math.min(m.until, t + MUSHROOM_LINGER_S);
+  m.hitAt = t;
+}
+
+/** How much of a mushroom stands at `t`, 0 to 1: growing, standing, shrinking; 0 before and after. */
+export function mushroomSize(m: Mushroom, t: number) {
+  const up = (t - m.at) / MUSHROOM_GROW_S;
+  const down = (m.until + MUSHROOM_SHRINK_S - t) / MUSHROOM_SHRINK_S;
+  return Math.max(0, Math.min(1, up, down));
+}
+
+/** Whether a mushroom is over for good at `t`. */
+export const mushroomGone = (m: Mushroom, t: number) => t >= m.until + MUSHROOM_SHRINK_S;
+
+/** The wind and the bumpers at `t`, from the gust (if any) and the mushrooms; a mushroom is a bumper once half grown. */
+export function weatherAt(t: number, gust: Gust | null, mushrooms: Mushroom[]): Weather {
+  return {
+    wind: gust ? gustWind(t - gust.at, gust.dir) : 0,
+    bumpers: mushrooms.flatMap((m, id) => (mushroomSize(m, t) >= 0.5 ? [{ x: m.x, y: m.y, r: MUSHROOM_R * mushroomSize(m, t), id }] : [])),
+  };
+}
 
 /** Pushes the marble out of a round thing at `c` (a nail, the top of a divider) and bounces it off; the speed it hit with, or 0. */
 function bounceOff(b: Falling, c: Pt, r: number, bounce: number, random: () => number) {
@@ -207,8 +397,13 @@ function bounceOff(b: Falling, c: Pt, r: number, bounce: number, random: () => n
   return -vn;
 }
 
-/** A marble hit the star or the ladybug, this hard. */
-export type OnMover = (part: "star" | "bug", speed: number) => void;
+/**
+ * Something happened to a marble on the board, this hard: it hit the star, the ladybug or a mushroom (`at` its
+ * `Bumper.id`), its spring row threw it up (`at` the nail), it set off its gust, its bubble popped, or the animal of
+ * bin `at` headed it.
+ */
+export type BoardEvent = "star" | "bug" | "mushroom" | "spring" | "gust" | "pop" | "head";
+export type OnMover = (part: BoardEvent, speed: number, b: Falling, at: number) => void;
 
 /** The star: bounce off its round reach, turn it by the push along its rim, and let a turning star carry the marble along. */
 function hitStar(b: Falling, m: Movers, random: () => number) {
@@ -240,8 +435,10 @@ function hitBug(b: Falling, m: Movers, busy: boolean, random: () => number) {
 /**
  * Moves a falling marble on by `dt` seconds: gravity, the nails, the star and
  * the ladybug (`movers` as they stand; `busy` while the ladybug crawls), the
- * side walls and the dividers. `onPeg` hears each nail that rings, with how
- * hard it was hit, and `onMover` each knock on the star or the ladybug.
+ * side walls, the top and the dividers, and what the twists bring (`weather`,
+ * and the marble's own twist and turbo). `onPeg` hears each nail that rings,
+ * with how hard it was hit, and `onMover` each knock on the star, the ladybug
+ * or a mushroom and each twist as it happens.
  */
 export function fall(
   b: Falling,
@@ -251,16 +448,21 @@ export function fall(
   movers?: Movers,
   busy = true,
   onMover?: OnMover,
+  weather: Weather = calm(),
 ) {
   const steps = Math.max(1, Math.ceil(dt / SUBSTEP));
   const h = dt / steps;
   for (let s = 0; s < steps; s++) {
     b.age += h;
-    b.vy += GRAVITY * h;
+    const turbo = inTurbo(b);
+    const bubble = inBubble(b);
+    b.vy += GRAVITY * (turbo ? TURBO_GRAVITY : 1) * (bubble ? BUBBLE_GRAVITY : 1) * h;
+    b.vx += weather.wind * h;
     const speed = Math.hypot(b.vx, b.vy);
-    if (speed > MAX_SPEED) {
-      b.vx *= MAX_SPEED / speed;
-      b.vy *= MAX_SPEED / speed;
+    const max = bubble ? BUBBLE_MAX_SPEED : turbo ? TURBO_MAX_SPEED : MAX_SPEED;
+    if (speed > max) {
+      b.vx *= max / speed;
+      b.vy *= max / speed;
     }
     b.x += b.vx * h;
     b.y += b.vy * h;
@@ -270,20 +472,57 @@ export function fall(
       for (let i = 0; i < PEGS.length; i++) {
         const peg = PEGS[i];
         if (Math.abs(peg.row - row) > 1) continue;
-        const hit = bounceOff(b, peg, PEG_R, PEG_BOUNCE, random);
+        const hit = bounceOff(b, peg, PEG_R, turbo ? TURBO_BOUNCE : PEG_BOUNCE, random);
         if (hit > RING_SPEED && (i !== b.lastPeg || b.age - b.lastPegAt > RING_AGAIN_S)) onPeg(i, hit);
         if (hit > 0) {
           b.lastPeg = i;
           b.lastPegAt = b.age;
         }
+        // The spring row: the first good hit from `SPRING_FROM_ROW` down throws the marble up high, a little to a side.
+        if (hit > RING_SPEED && b.twist === "spring" && !b.twisted && peg.row >= SPRING_FROM_ROW) {
+          b.twisted = true;
+          b.vy = -SPRING_KICK;
+          b.vx += (b.x < peg.x ? -1 : 1) * (60 + 60 * random());
+          onMover?.("spring", hit, b, i);
+        }
       }
     }
     if (movers) {
       const star = hitStar(b, movers, random);
-      if (star > RING_SPEED) onMover?.("star", star);
+      if (star > RING_SPEED) onMover?.("star", star, b, 0);
       if (movers.bug) {
         const bug = hitBug(b, movers, busy, random);
-        if (bug > RING_SPEED) onMover?.("bug", bug);
+        if (bug > RING_SPEED) onMover?.("bug", bug, b, 0);
+      }
+    }
+    for (const m of weather.bumpers) {
+      const hit = bounceOff(b, m, m.r, 0.85, random);
+      if (hit === 0) continue;
+      // A mushroom is springy: it throws the marble off at least this fast, and to a side when hit on top.
+      const nx = (b.x - m.x) / (m.r + BALL_R);
+      const ny = (b.y - m.y) / (m.r + BALL_R);
+      const out = b.vx * nx + b.vy * ny;
+      if (out < MUSHROOM_KICK) {
+        b.vx += (MUSHROOM_KICK - out) * nx;
+        b.vy += (MUSHROOM_KICK - out) * ny;
+      }
+      if (Math.abs(nx) < 0.3) b.vx += (nx < 0 ? -1 : nx > 0 ? 1 : random() < 0.5 ? -1 : 1) * 200;
+      if (hit > RING_SPEED) onMover?.("mushroom", hit, b, m.id);
+    }
+    if (!b.twisted) {
+      if (b.twist === "gust" && b.y > GUST_Y) {
+        b.twisted = true;
+        onMover?.("gust", 0, b, 0);
+      } else if (b.twist === "bubble" && (b.y > BUBBLE_POP_Y || b.age > BUBBLE_MAX_S)) {
+        b.twisted = true;
+        onMover?.("pop", 0, b, 0);
+      } else if (b.twist === "header" && b.y > HEADER_Y && b.vy > 0) {
+        // Headed back up towards the bin's middle, never over the dividers' tops, so it stays in the bin it fell into.
+        const bin = binAt(b.x);
+        b.twisted = true;
+        onMover?.("head", b.vy, b, bin);
+        b.vy = -HEADER_KICK;
+        b.vx = Math.max(-220, Math.min(220, (binCenter(bin) - b.x) * 1.6));
       }
     }
     // The dividers: a round top, then a straight wall down to the floor.
@@ -303,6 +542,11 @@ export function fall(
     } else if (b.x > BOARD.right - BALL_R) {
       b.x = BOARD.right - BALL_R;
       b.vx = -Math.abs(b.vx) * WALL_BOUNCE;
+    }
+    // The frame's top: a marble hopping up after a tap or off a mushroom stays on the board.
+    if (b.y < BOARD.top + BALL_R) {
+      b.y = BOARD.top + BALL_R;
+      b.vy = Math.abs(b.vy) * WALL_BOUNCE;
     }
   }
 }
