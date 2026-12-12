@@ -11,7 +11,6 @@ import {
   useState,
 } from "react";
 import { GameEnd } from "@/components/GameEnd";
-import type { MascotPose } from "@/components/Mascot";
 import { TapHint } from "@/components/TapHint";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { useLanguagePack } from "@/content/languages";
@@ -52,15 +51,12 @@ import { TWO_DIGIT_WORDS } from "../letters/twoDigits";
 import { lettersVoice, useLettersSay } from "../letters/voice";
 import { Backdrop, Beam, Flag, Hook, HOOK, HouseBlock, Puff, Roof, roofBox } from "./drawings";
 import { type Dressing, dressingOf, FLOORS, floorOf, placeOf } from "./floors";
-import { Kid } from "./Kid";
 import {
   BEAM,
   type HouseLayout,
   type Point,
   cameraAt,
   cameraAtRoof,
-  feetAt,
-  floorBottom,
   floorTop,
   hangingAt,
   houseLayout,
@@ -81,13 +77,11 @@ const LOWER_MS = 380;
 const LAST_LOWER_MS = 850;
 /** The hook going up for the next block and coming down with it over the next place. */
 const RETURN_MS = 640;
-/** From one press to the next at the quickest: the block lands, the child hops on, the next block hangs ready. */
+/** From one press to the next at the quickest: the block lands, the next block hangs ready. */
 export const STEP_MS = LOWER_MS + RETURN_MS - 120;
-/** The child's hop onto a block. */
-const HOP_MS = 460;
 /** The beam sliding in over a full floor from the left. */
 const BEAM_MS = 900;
-/** The camera going up a floor while the child runs back to the ledge, and the hook bringing the floor's first block. */
+/** The camera going up a floor, and the hook bringing the floor's first block. */
 const UP_MS = 1100;
 const ARRIVE_MS = 520;
 /** The camera riding to another ten after a jump: longer the further. */
@@ -124,8 +118,8 @@ const worldFor = (l: HouseLayout, next: number) => (next > TOTAL ? whole(l) : ca
 
 /**
  * The Counting Tower (L-18), made new (user request, 24 November 2026): one house built from 1 to 100 without a break.
- * Each tap or key lowers the next block from the crane's hook into its place, the fox or bear child hops onto it and the
- * number is said; ten blocks make a floor across the screen, a beam is laid over it and the camera goes up to the next
+ * Each tap or key lowers the next block from the crane's hook into its place and the number is said (the fox or bear
+ * child that hopped onto it was taken out, user feedback, 12 December 2026); ten blocks make a floor across the screen, a beam is laid over it and the camera goes up to the next
  * ten, as in a jump-and-run. The elevator panel on the right jumps a whole ten up or back. At a
  * hundred the roof goes on and the whole house is seen, then its trophy. The next number is in the address (`?seite=`)
  * and kept for the next visit.
@@ -253,7 +247,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
   const [beams, setBeams] = useState(Math.floor((finished ? TOTAL : start - 1) / ROW));
   const [roof, setRoof] = useState(finished);
   const [phase, setPhase] = useState<Phase>(finished ? "end" : "build");
-  const [pose, setPose] = useState<MascotPose>(finished ? "wave" : "stand");
   /** What stood already when the scene was built: those came without moving. */
   const [mounted] = useState({ count, beams, roof });
   const pack = useLanguagePack();
@@ -271,7 +264,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
   const gesture = useRef<{ id: number; x: number; y: number; from: number; swipe: boolean; hold?: ReturnType<typeof later> } | null>(null);
   const scene = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
-  const kid = useRef<HTMLDivElement>(null);
   const hook = useRef<HTMLDivElement>(null);
   const hookBlock = useRef<HTMLDivElement>(null);
   const roofEl = useRef<HTMLDivElement>(null);
@@ -281,11 +273,10 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
   const beamEls = useRef<(HTMLDivElement | null)[]>([]);
 
-  const { s, kidW, kidH } = l;
+  const { s } = l;
   /** The floor being built (or the top one, once the house is full) and how many of its blocks lie. */
   const floor = count >= TOTAL ? ROW - 1 : floorOf(count + 1);
   const laid = count - floor * ROW;
-  const standing = (p: Point) => `translate(${p.x - kidW / 2}px, ${p.y - kidH}px)`;
   const hookAt = (p: Point) => `translate(${p.x - s / 2}px, ${p.y - s / 2}px)`;
   const box = roofBox(l);
 
@@ -315,7 +306,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     const own = worldFor(l, finished ? TOTAL + 1 : count + 1);
     const w = world.current;
     if (w) w.style.transform = own;
-    if (kid.current) kid.current.style.transform = standing(feetAt(l, finished ? ROW : floor, finished ? 0 : laid));
     if (hook.current && !finished) hook.current.style.transform = hookAt(hangingAt(l, floor, laid + 1));
     const from = ride.current;
     ride.current = undefined;
@@ -328,37 +318,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     }
   }, []);
 
-  /** The child hops from `a` to `z`, `lift` blocks up on the way. */
-  const hop = (a: Point, z: Point, duration = HOP_MS, delay = 0, lift = 0.7) => {
-    const el = kid.current;
-    if (!el) return;
-    el.style.transform = standing(z);
-    el.animate(
-      [
-        { transform: standing(a), offset: 0 },
-        { transform: `${standing(a)} translateY(${0.05 * s}px) scale(1.04, 0.94)`, offset: 0.12 },
-        { transform: standing({ x: (a.x + z.x) / 2, y: Math.min(a.y, z.y) - lift * s }), offset: 0.6 },
-        { transform: standing(z), offset: 1 },
-      ],
-      { duration, delay, easing: "ease-out", fill: "backwards" },
-    );
-  };
-
-  /** The child runs from `a` to `z` along a beam, a little hop at every step. */
-  const runTo = (a: Point, z: Point, duration: number, delay = 0) => {
-    const el = kid.current;
-    if (!el) return;
-    el.style.transform = standing(z);
-    const steps = 10;
-    el.animate(
-      Array.from({ length: steps + 1 }, (_, i) => {
-        const p = { x: a.x + ((z.x - a.x) * i) / steps, y: a.y + ((z.y - a.y) * i) / steps };
-        return { transform: standing({ x: p.x, y: p.y - (i % 2 ? 0.18 * s : 0) }) };
-      }),
-      { duration, delay, easing: "linear", fill: "backwards" },
-    );
-  };
-
   /** Moves the world (the camera) to `to`, from where it stands now. */
   const moveWorld = (to: string, duration: number, delay = 0) => {
     const el = world.current;
@@ -368,16 +327,11 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     el.animate([{ transform: from }, { transform: to }], { duration, delay, easing: "ease-in-out", fill: "backwards" });
   };
 
-  /** A full floor: the beam slides in from the left under the child's jump, then the camera goes up a floor. */
+  /** A full floor: the beam slides in from the left over it, then the camera goes up a floor. */
   const layBeam = (f: number) => {
     setPhase("beam");
     setBeams(f + 1);
-    setPose("cheer");
     playWhoosh();
-    const top = feetAt(l, f, ROW);
-    const onBeam = { x: top.x, y: top.y - BEAM * s };
-    // In the air as the beam's front passes under its feet.
-    hop(top, onBeam, 640, 0.42 * BEAM_MS, 0.9);
     later(() => {
       playThump();
       playChime();
@@ -405,13 +359,11 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     setLooking(Math.abs(look.current) > 0.5);
   };
 
-  /** Up to floor `f`: the camera rises a floor, the child runs back to the ledge, the hook brings the floor's first block. */
+  /** Up to floor `f`: the camera rises a floor and the hook brings the floor's first block. */
   const nextFloor = (f: number) => {
     look.current = 0;
     setLooking(false);
     moveWorld(camera(cameraAt(l, f)), UP_MS);
-    setPose("stand");
-    runTo({ x: slotAt(l, f - 1, ROW).x, y: floorBottom(l, f) }, feetAt(l, f, 0), UP_MS);
     playLift(UP_MS / 1000, true);
     const h = hook.current;
     if (h) {
@@ -433,11 +385,9 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     );
   };
 
-  /** The hundred: the child runs to the ledge, the roof comes down, smoke and the flag, and the whole house is seen. */
+  /** The hundred: the roof comes down, smoke and the flag, and the whole house is seen. */
   const finale = () => {
     setPhase("finale");
-    setPose("wave");
-    runTo({ x: slotAt(l, ROW - 1, ROW).x, y: floorBottom(l, ROW) }, feetAt(l, ROW, 0), 900);
     moveWorld(camera(cameraAtRoof(l)), 1000);
     setRoof(true);
     later(playWhoosh, FINALE.roof);
@@ -448,7 +398,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     later(() => {
       playPuff();
       playTwinkle();
-      setPose("cheer");
       flag.current?.animate([{ transform: `translateY(${1.1 * s}px)` }, { transform: "none" }], { duration: 900, easing: "ease-out", fill: "backwards" });
       puffs.current.forEach((p, i) =>
         p?.animate(
@@ -483,8 +432,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     }
     const line = word(n);
     say(line.text, true, line.english);
-    hop(feetAt(l, f, k - 1), feetAt(l, f, k), HOP_MS, 0, k === 1 ? 1.4 : 0.7);
-    if (k === 1) setPose("stand");
     // The hook goes up out of the picture and comes down over the next place with the next block on it; after a
     // floor's tenth it stays up there until the camera has gone up.
     const h = hook.current;
@@ -757,9 +704,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
               </div>
             </div>
           )}
-          <div className="zt-layer zt-kid" ref={kid} style={{ width: kidW, height: kidH }}>
-            <Kid pose={pose} />
-          </div>
         </div>
         {hanging && phase === "build" && count === mounted.count && !looking && (
           <TapHint x={hanging.x} y={hanging.y - cameraAt(l, floor)} r={0.75 * s} side={laid >= ROW - 2 ? "left" : "right"} />

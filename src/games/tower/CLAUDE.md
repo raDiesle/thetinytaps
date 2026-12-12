@@ -6,13 +6,13 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
 ## How it plays
 
 - **One continuous level from 1 to 100** (user request, 24 November 2026): no rounds, no cards, no options behind ⚙️.
-  It plays at once (`startMode`). Each tap or key lowers the next block from the crane's hook into its place, the fox
-  or bear child (`useFigure`, `Kid.tsx`) hops onto it and the voice says its number.
+  It plays at once (`startMode`). Each tap or key lowers the next block from the crane's hook into its place and the
+  voice says its number.
 - **The number comes only as the block lands** (user request, 25 November 2026): the block on the hook shows a „?“
   (`HouseBlock hidden`), and its number appears once it is laid.
 - **The screen's width is used** (user request): a floor is ten blocks side by side across the screen
-  (`houseLayout` in `layout.ts`), with a ledge on the left where the child waits for a floor's first block. When a
-  floor's ten are laid, a colourful wooden beam slides in over it from the left, the child jumps onto it, and **the
+  (`houseLayout` in `layout.ts`), the beam reaching a little past both ends. When a
+  floor's ten are laid, a colourful wooden beam slides in over it from the left, and **the
   camera goes up a floor like a jump-and-run** (the whole world is one layer moved by its transform; `cameraAt`). The
   next ten fill the next row from left to right.
 - **No block looks like another** (user request, 25 November 2026): each floor has its own colours, pattern and beam
@@ -32,7 +32,7 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
 - **Swipe or scroll to look up and down the house** (user request, 25 November 2026): a finger or mouse dragged up or
   down, or the mouse wheel, moves the camera within `lookRange` (the floors built, a little sky above); nothing is laid
   then. The next press rides back to the building floor (`BACK_MS`) and lays its block.
-- At 100 the child runs to the ledge, the roof comes down on the crane's rope, smoke puffs from the chimney, the flag
+- At 100 the roof comes down on the crane's rope, smoke puffs from the chimney, the flag
   goes up and the camera zooms out to the whole house, then `GameEnd` with the game's one trophy. „Nochmal“ builds it
   again from 1 (`onAgain`); there is no „Weiter“ (one level).
 - Where it stands is kept: the address's `?seite=` is the next block's number (`useStepAddress`), and the next number is
@@ -40,6 +40,9 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
 
 ## Rules
 
+- **No figure in the house** (user feedback, 12 December 2026: the fox or bear child hopping onto every block, jumping
+  onto each beam and waving from the roof „looks odd and doesn't fit“, and was taken out with its ledge): the crane,
+  the blocks and the voice are the game. Never bring back a fox, bear or child to climb or watch the house.
 - Classes are prefixed `zt-` (Tippzauber has `tw-`; `css.test.ts` fails on a prefixed class two games style).
 - **The number is the same on every block** (user feedback, 25 November 2026): one font, size, weight and outline
   (`BlockNumber`), always in the block's middle. A block differs only round it – its frame, outline, colour, pattern
@@ -50,7 +53,7 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
 - A new dressing gets its name in `DRESSINGS`, its drawing in `dressParts` (`drawings.tsx`) and its move and sound in
   `DRESS_ARRIVAL`; `layout.test.ts` keeps every block's look (pattern + dressing) unique, no dressing beside or above
   itself, and every dressing used. A dressing must be big enough to be seen at a phone's block size (look at 844×390).
-- Everything that moves (the world as camera, blocks and their dressings, beams, the hook, the child, roof, flag, smoke)
+- Everything that moves (the world as camera, blocks and their dressings, beams, the hook, roof, flag, smoke)
   is an HTML layer moved by its transform or opacity with `element.animate` (set the final style, animate from the
   old). The backdrop is one svg drawn once (`Backdrop`, `memo`), never animated inside. `bun run perf zaehlturm`
   measures a floor and the camera going up.
