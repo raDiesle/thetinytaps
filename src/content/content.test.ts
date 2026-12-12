@@ -737,6 +737,12 @@ describe.each(LANGUAGES.map((language) => [language.id, language] as const))("la
     expect(new Set(uppers).size).toBe(uppers.length);
   });
 
+  test("a thing to count shows one of it, never a pair or a group", () => {
+    // 🧦 and 🧤 draw two socks, two gloves: a child counted two where the voice said one (user feedback, December 2026).
+    const many = ["🧦", "🧤", "👀", "👥", "👫", "👬", "👭", "👪", "🎶", "🍒", "🍇", "🐾", "👣", "🩰", "👯"];
+    expect(pack.countables.map((c) => c.emoji).filter((e) => many.includes(e))).toEqual([]);
+  });
+
   test("countables have every form for 0–9, and a word stands under one letter only", () => {
     for (const thing of pack.countables) for (let n = 0; n <= 9; n++) expect(pack.countSentence(n, thing), `${thing.singular} ${n}`).not.toMatch(/undefined/);
     const words = pack.letters.flatMap((l) => l.words.map((w) => w.word));
