@@ -73,9 +73,9 @@ the page before it.
   opens them over the game, which keeps playing behind; there is no start screen, no `level` row and no `settings`. The
   panel shows only the options of the game being played (Zählen no letters). An option that changes what comes next
   (which words, the kind of pictures) brings a new word or letter at once (the play component's `key`).
-- Each game plays at once, so grown-ups wouldn't guess what waits behind ⚙️: as play starts a note under it
-  (`PlayOptions intro`) names it – for Wörter tippen whole words, colours, doing words, „Wo ist das B?“. When a big
-  variant is added, name it there too (user feedback, November 2026).
+- Each game plays at once, so grown-ups wouldn't guess what waits behind ⚙️: as play starts it comes in bigger and
+  shrinks onto its note (`PlayOptions intro`). The note of words under it that named the options („Hier lässt sich viel
+  einstellen“, November 2026) covered the picture and was taken out (user feedback, December 2026): never bring it back.
 - Mitmachen waits at every hop, clap or stamp long enough for a small child to do it too and land (`BEAT_MS`, 1.5 s)
   – never a quick run of them: the child moving along is the point, not watching. The child is a Gemini picture in two
   frames per move (user request, November 2026; `bilder/<fuchs|baer>-<stehen|huepfen|klatschen|stampfen>.webp`): standing

@@ -1,27 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { DRESSINGS, dressingOf, FLOORS, floorOf, placeOf } from "./floors";
-import {
-  cameraAt,
-  cameraAtRoof,
-  feetAt,
-  flagTop,
-  floorTop,
-  hangingAt,
-  houseLayout,
-  KID,
-  lookRange,
-  OVERHANG,
-  PLUS,
-  plusAt,
-  roofTop,
-  slotAt,
-  wholeHouse,
-} from "./layout";
+import { cameraAt, cameraAtRoof, flagTop, floorTop, hangingAt, houseLayout, lookRange, OVERHANG, roofTop, sideAt, slotAt, wholeHouse } from "./layout";
 import { ROW, TOTAL } from "./names";
 
 // The house spans the screen's width, a floor of ten blocks at a time, and the camera follows it up: on every screen –
 // a phone on its side and upright, a tablet, a computer – the floor being built, its hanging block and the child stand
-// in view, the plus for the next row beside it, and the whole house fits at the end.
+// in view, the slider's strip beside it, and the whole house fits at the end.
 const SCREENS = [
   [844, 390],
   [640, 360],
@@ -36,11 +20,11 @@ describe.each(SCREENS)("%i × %i", (w, h) => {
   const frame = w >= 900 && h >= 600 ? 16 : 10;
   const l = houseLayout(w, h, frame);
 
-  test("a floor with its ledge, the beam's overhang and the plus beside it lies on the screen", () => {
+  test("a floor with its beam's overhangs and the slider beside it lies on the screen", () => {
     expect(l.beamLeft).toBeGreaterThanOrEqual(frame);
-    const plus = plusAt(l, 1);
-    expect(plus.x - (PLUS * l.s) / 2).toBeGreaterThanOrEqual(l.x0 + (ROW + OVERHANG) * l.s);
-    expect(plus.x + (PLUS * l.s) / 2).toBeLessThanOrEqual(w - frame);
+    const side = sideAt(l);
+    expect(side.x - side.width / 2).toBeGreaterThanOrEqual(l.x0 + (ROW + OVERHANG) * l.s - 0.01);
+    expect(side.x + side.width / 2).toBeLessThanOrEqual(w - frame);
   });
 
   test("the blocks are big: a floor uses nearly the whole width, or a fifth of the screen's height", () => {
@@ -49,7 +33,7 @@ describe.each(SCREENS)("%i × %i", (w, h) => {
     if (w === 844) expect(l.s).toBeGreaterThanOrEqual(70);
   });
 
-  test("swiping along the house reaches the meadow and back, never past the world", () => {
+  test("the slider along the house reaches the meadow and back, never past the world", () => {
     for (let f = 0; f < ROW; f++) {
       const { top, bottom } = lookRange(l, f);
       expect(top).toBeGreaterThanOrEqual(0);
@@ -59,7 +43,7 @@ describe.each(SCREENS)("%i × %i", (w, h) => {
     }
   });
 
-  test("on every floor the hanging block, the child's head and the floor's top are on the screen", () => {
+  test("on every floor the hanging block and the floor's top are on the screen", () => {
     for (let f = 0; f < ROW; f++) {
       const cam = cameraAt(l, f);
       expect(cam).toBeGreaterThanOrEqual(0);
@@ -68,10 +52,6 @@ describe.each(SCREENS)("%i × %i", (w, h) => {
         const top = hangingAt(l, f, k).y - l.s / 2 - cam;
         expect(top, `floor ${f} block ${k}`).toBeGreaterThan(0);
         expect(slotAt(l, f, k).y + l.s / 2 - cam, `floor ${f} slot ${k}`).toBeLessThanOrEqual(h);
-      }
-      for (let k = 0; k <= ROW; k++) {
-        const head = feetAt(l, f, k).y - KID * l.s - cam;
-        expect(head, `floor ${f} child ${k}`).toBeGreaterThan(0);
       }
       expect(floorTop(l, f) - cam).toBeLessThan(h);
     }

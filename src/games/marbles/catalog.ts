@@ -9,39 +9,47 @@ import type { MarbleLevel } from "./settings";
 // content.ts – stands here; `catalog.test.ts` checks that nothing here, in MarbleGame.tsx or in MarblePlay.tsx imports
 // a level statically. The six marble runs share one chunk: they are one `Run` drawn in six worlds (TrackLevel.tsx).
 
+/** The sorts of levels, one group of cards each on the start screen, in this order: marble runs, machines, levels to join in. */
+export type LevelKind = "runs" | "machines" | "joinIn";
+
 /** A level as the start screen knows it before its code is loaded. */
 export interface LevelEntry {
   id: MarbleLevel;
   emoji: string;
+  /** Its sort, named once above its group of cards (`GameMode.kind`). */
+  kind: LevelKind;
   /** Loads the level's own chunk. */
   load: () => Promise<ComponentType<LevelProps>>;
 }
 
 const runs = () => import("./TrackLevel");
 
-/** The levels in menu order, one card each; „Weiter“ at a level's end goes on with the next. */
+/**
+ * The levels in menu order, one card each, sort by sort (the start screen groups the cards by `kind` in the order the
+ * sorts first come, so a level stands with its sort here too); „Weiter“ at a level's end goes on with the next.
+ */
 export const LEVELS: LevelEntry[] = [
-  { id: "track", emoji: "🎢", load: () => runs().then((m) => m.TrackLevel) },
-  { id: "colortrack", emoji: "🎨", load: () => runs().then((m) => m.ColorTrackLevel) },
-  { id: "snowtrack", emoji: "☃️", load: () => runs().then((m) => m.SnowTrackLevel) },
-  { id: "spacetrack", emoji: "🪐", load: () => runs().then((m) => m.SpaceTrackLevel) },
-  { id: "slidetrack", emoji: "🛟", load: () => runs().then((m) => m.SlideTrackLevel) },
-  { id: "sitetrack", emoji: "🏗️", load: () => runs().then((m) => m.SiteTrackLevel) },
-  { id: "machine", emoji: "⚙️", load: () => import("./MachineLevel").then((m) => m.MachineLevel) },
-  { id: "sneeze", emoji: "🤧", load: () => import("./SneezeLevel").then((m) => m.SneezeLevel) },
-  { id: "kitchen", emoji: "🍳", load: () => import("./KitchenLevel").then((m) => m.KitchenLevel) },
-  { id: "garden", emoji: "🌻", load: () => import("./GardenLevel").then((m) => m.GardenLevel) },
-  { id: "pegs", emoji: "📍", load: () => import("./PegsLevel").then((m) => m.PegsLevel) },
-  { id: "topple", emoji: "📚", load: () => import("./ToppleLevel").then((m) => m.ToppleLevel) },
-  { id: "building", emoji: "🚧", load: () => import("./BuildingLevel").then((m) => m.BuildingLevel) },
-  { id: "water", emoji: "🦆", load: () => import("./WaterLevel").then((m) => m.WaterLevel) },
-  { id: "circus", emoji: "🎪", load: () => import("./CircusLevel").then((m) => m.CircusLevel) },
-  { id: "space", emoji: "🚀", load: () => import("./SpaceLevel").then((m) => m.SpaceLevel) },
-  { id: "light", emoji: "🔦", load: () => import("./LightLevel").then((m) => m.LightLevel) },
-  { id: "bath", emoji: "🛁", load: () => import("./BathLevel").then((m) => m.BathLevel) },
-  { id: "farm", emoji: "🐓", load: () => import("./FarmLevel").then((m) => m.FarmLevel) },
-  { id: "night", emoji: "🌙", load: () => import("./NightLevel").then((m) => m.NightLevel) },
-  { id: "tidy", emoji: "🧸", load: () => import("./TidyLevel").then((m) => m.TidyLevel) },
+  { id: "track", emoji: "🎢", kind: "runs", load: () => runs().then((m) => m.TrackLevel) },
+  { id: "colortrack", emoji: "🎨", kind: "runs", load: () => runs().then((m) => m.ColorTrackLevel) },
+  { id: "snowtrack", emoji: "☃️", kind: "runs", load: () => runs().then((m) => m.SnowTrackLevel) },
+  { id: "spacetrack", emoji: "🪐", kind: "runs", load: () => runs().then((m) => m.SpaceTrackLevel) },
+  { id: "slidetrack", emoji: "🛟", kind: "runs", load: () => runs().then((m) => m.SlideTrackLevel) },
+  { id: "sitetrack", emoji: "🏗️", kind: "runs", load: () => runs().then((m) => m.SiteTrackLevel) },
+  { id: "machine", emoji: "⚙️", kind: "machines", load: () => import("./MachineLevel").then((m) => m.MachineLevel) },
+  { id: "kitchen", emoji: "🍳", kind: "machines", load: () => import("./KitchenLevel").then((m) => m.KitchenLevel) },
+  { id: "garden", emoji: "🌻", kind: "machines", load: () => import("./GardenLevel").then((m) => m.GardenLevel) },
+  { id: "topple", emoji: "📚", kind: "machines", load: () => import("./ToppleLevel").then((m) => m.ToppleLevel) },
+  { id: "building", emoji: "🚧", kind: "machines", load: () => import("./BuildingLevel").then((m) => m.BuildingLevel) },
+  { id: "circus", emoji: "🎪", kind: "machines", load: () => import("./CircusLevel").then((m) => m.CircusLevel) },
+  { id: "space", emoji: "🚀", kind: "machines", load: () => import("./SpaceLevel").then((m) => m.SpaceLevel) },
+  { id: "light", emoji: "🔦", kind: "machines", load: () => import("./LightLevel").then((m) => m.LightLevel) },
+  { id: "bath", emoji: "🛁", kind: "machines", load: () => import("./BathLevel").then((m) => m.BathLevel) },
+  { id: "farm", emoji: "🐓", kind: "machines", load: () => import("./FarmLevel").then((m) => m.FarmLevel) },
+  { id: "night", emoji: "🌙", kind: "machines", load: () => import("./NightLevel").then((m) => m.NightLevel) },
+  { id: "tidy", emoji: "🧸", kind: "machines", load: () => import("./TidyLevel").then((m) => m.TidyLevel) },
+  { id: "sneeze", emoji: "🤧", kind: "joinIn", load: () => import("./SneezeLevel").then((m) => m.SneezeLevel) },
+  { id: "pegs", emoji: "📍", kind: "joinIn", load: () => import("./PegsLevel").then((m) => m.PegsLevel) },
+  { id: "water", emoji: "🦆", kind: "joinIn", load: () => import("./WaterLevel").then((m) => m.WaterLevel) },
 ];
 
 /** The marble runs, the wooden one and its other worlds (K-18): they play their own notes, so no background song. */
