@@ -24,6 +24,17 @@ export const KIND_NAMES: Record<LevelKind, EnglishFirst> = {
   joinIn: { en: "Join in", de: "Mitmachen", zh: "一起玩", hi: "चलो साथ खेलें", es: "Jugamos juntos", ar: "هيّا نشارك", ru: "Играем вместе" },
 };
 
+/** The small tag on a marble run's card: about how long one tap's marble rolls (`LevelEntry.tapSeconds`). */
+export const tapSecondsLabel = (seconds: number): EnglishFirst => ({
+  en: `≈ ${seconds} s`,
+  de: `≈ ${seconds} Sek.`,
+  zh: `约${seconds}秒`,
+  hi: `≈ ${seconds} सेकंड`,
+  es: `≈ ${seconds} s`,
+  ar: `≈ ${seconds} ثانية`,
+  ru: `≈ ${seconds} сек.`,
+});
+
 /** Each level's name (mode card, „Weiter“ button, the picture's label) and the line said when it starts. */
 export const LEVEL_TEXTS: Record<MarbleLevel, { name: Localized; intro: Localized }> = {
   track: {

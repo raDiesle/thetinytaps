@@ -2,7 +2,7 @@ import { GameShell } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
 import { useT } from "@/lib/language";
 import { LEVELS, loadLevel } from "./catalog";
-import { GAME_TITLE, KIND_NAMES, LEVEL_TEXTS } from "./content";
+import { GAME_TITLE, KIND_NAMES, LEVEL_TEXTS, tapSecondsLabel } from "./content";
 import { MarblePlay } from "./MarblePlay";
 import { DEFAULT_MARBLE_SETTINGS, MARBLE_SETTINGS_KEY, type MarbleLevel } from "./settings";
 import previews from "./vorschau/*.webp?glob";
@@ -13,7 +13,14 @@ export function MarbleGame() {
   // Older saves may hold a choice that is gone ("all", "both", "machines"): those begin with the first level.
   const mode = LEVELS.some((m) => m.id === settings.levels) ? settings.levels : LEVELS[0].id;
   // The cards stand in groups, each named once above it: marble runs, machines, levels to join in.
-  const modes = LEVELS.map((m) => ({ id: m.id, emoji: m.emoji, title: t(LEVEL_TEXTS[m.id].name), kind: t(KIND_NAMES[m.kind]) }));
+  // A marble run's card says small how long one tap's marble rolls, so a grown-up knows before tapping.
+  const modes = LEVELS.map((m) => ({
+    id: m.id,
+    emoji: m.emoji,
+    title: t(LEVEL_TEXTS[m.id].name),
+    kind: t(KIND_NAMES[m.kind]),
+    tag: m.tapSeconds ? t(tapSecondsLabel(m.tapSeconds)) : undefined,
+  }));
 
   return (
     <GameShell

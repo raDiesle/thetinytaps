@@ -18,6 +18,12 @@ export interface LevelEntry {
   emoji: string;
   /** Its sort, named once above its group of cards (`GameMode.kind`). */
   kind: LevelKind;
+  /**
+   * A marble run only: about how long one tap's marble takes from the shelf down into the basket, in seconds, rounded to
+   * five (default build, the switch's shorter way; the iron ball takes nearly twice as long). It lies on the card as a
+   * small tag for grown-ups (user request, 12 December 2026); `track.test.ts` keeps it true to the rolling.
+   */
+  tapSeconds?: number;
   /** Loads the level's own chunk. */
   load: () => Promise<ComponentType<LevelProps>>;
 }
@@ -29,12 +35,12 @@ const runs = () => import("./TrackLevel");
  * sorts first come, so a level stands with its sort here too); „Weiter“ at a level's end goes on with the next.
  */
 export const LEVELS: LevelEntry[] = [
-  { id: "track", emoji: "🎢", kind: "runs", load: () => runs().then((m) => m.TrackLevel) },
-  { id: "colortrack", emoji: "🎨", kind: "runs", load: () => runs().then((m) => m.ColorTrackLevel) },
-  { id: "snowtrack", emoji: "☃️", kind: "runs", load: () => runs().then((m) => m.SnowTrackLevel) },
-  { id: "spacetrack", emoji: "🪐", kind: "runs", load: () => runs().then((m) => m.SpaceTrackLevel) },
-  { id: "slidetrack", emoji: "🛟", kind: "runs", load: () => runs().then((m) => m.SlideTrackLevel) },
-  { id: "sitetrack", emoji: "🏗️", kind: "runs", load: () => runs().then((m) => m.SiteTrackLevel) },
+  { id: "track", emoji: "🎢", kind: "runs", tapSeconds: 50, load: () => runs().then((m) => m.TrackLevel) },
+  { id: "colortrack", emoji: "🎨", kind: "runs", tapSeconds: 50, load: () => runs().then((m) => m.ColorTrackLevel) },
+  { id: "snowtrack", emoji: "☃️", kind: "runs", tapSeconds: 45, load: () => runs().then((m) => m.SnowTrackLevel) },
+  { id: "spacetrack", emoji: "🪐", kind: "runs", tapSeconds: 45, load: () => runs().then((m) => m.SpaceTrackLevel) },
+  { id: "slidetrack", emoji: "🛟", kind: "runs", tapSeconds: 50, load: () => runs().then((m) => m.SlideTrackLevel) },
+  { id: "sitetrack", emoji: "🏗️", kind: "runs", tapSeconds: 50, load: () => runs().then((m) => m.SiteTrackLevel) },
   { id: "machine", emoji: "⚙️", kind: "machines", load: () => import("./MachineLevel").then((m) => m.MachineLevel) },
   { id: "kitchen", emoji: "🍳", kind: "machines", load: () => import("./KitchenLevel").then((m) => m.KitchenLevel) },
   { id: "garden", emoji: "🌻", kind: "machines", load: () => import("./GardenLevel").then((m) => m.GardenLevel) },

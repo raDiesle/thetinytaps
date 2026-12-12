@@ -32,6 +32,7 @@ import {
   TRACK_W,
   TURNS,
 } from "./track";
+import { LEVELS } from "./catalog";
 import { COLOR_END, STRETCHES } from "./trackStretches";
 
 // The run is many hand-placed numbers; these checks catch a marble that would
@@ -230,6 +231,30 @@ describe.each(Object.entries(STRETCHES))("the %s stretch", (name, stretch) => {
     expect(round, name).toBeGreaterThan(55);
     expect(round, name).toBeLessThan(65);
   });
+});
+
+// The card's tag says how long one tap's marble rolls (`LevelEntry.tapSeconds`): it stays true to the rolling.
+const LEVEL_OF: Record<keyof typeof STRETCHES, string> = {
+  wood: "track",
+  color: "colortrack",
+  snow: "snowtrack",
+  space: "spacetrack",
+  slide: "slidetrack",
+  site: "sitetrack",
+};
+
+test.each(Object.entries(STRETCHES))("the %s run's card tells how long one marble rolls", (name, stretch) => {
+  const built = buildRoutes(stretch);
+  const seq = built.sections.map((sec) =>
+    sec.kind === "fixed" ? sec.route : sec.kind === "spot" ? built.pieces[sec.spot][DEFAULT_BUILD[sec.spot]] : built.ways.right,
+  );
+  // As the round above: the wait at the barrier and the drop into the basket.
+  const alone = seconds(seq.slice(0, built.gate.section)) + 1.1 + seconds(seq.slice(built.gate.section)) + 0.8;
+  const told = LEVELS.find((l) => l.id === LEVEL_OF[name as keyof typeof STRETCHES])?.tapSeconds;
+  expect(told, name).toBeDefined();
+  expect(told ?? 0, name).toBeGreaterThanOrEqual(alone - 2.5);
+  expect(told ?? 0, name).toBeLessThanOrEqual(alone + 2.5);
+  expect((told ?? 0) % 5, name).toBe(0);
 });
 
 test("every world's stretch is its own", () => {

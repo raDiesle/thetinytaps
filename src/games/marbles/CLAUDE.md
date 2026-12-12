@@ -67,6 +67,12 @@ Before → after the rebuild of 22 November 2026, in seconds:
 | Wasserrutsche (`slidetrack`)  | ~35.6            | 64.0              | as above                                                                                              |
 | Baustellen-Bahn (`sitetrack`) | ~35.6            | 60.8              | as above                                                                                              |
 
+A marble run's card carries a small tag for grown-ups, „≈ 50 s“: about how long one tap's marble rolls from the shelf
+into the basket (`LevelEntry.tapSeconds` in `catalog.ts`, rounded to five seconds, the default build and the switch's
+shorter way; the iron ball takes nearly twice as long; user request, 12 December 2026). The menu loads no level, so the
+number stands in the catalog, and `track.test.ts` fails when a world's rolling moves more than 2.5 s away from it:
+after changing a run's length, set its new number there.
+
 ## Pause and skip
 
 The child can pause at any moment and skip to the next level from there (user request, November 2026; `PauseVeil.tsx`):
