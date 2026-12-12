@@ -72,11 +72,29 @@ describe("the voice switch", () => {
       expect(readFileSync(file, "utf8"), file).not.toMatch(/className="[^"]*(cb-voice|story-corner)/);
   });
 
-  // „Mehr verständlich, dass es um Stimme geht, einfach simpel“ (user request, 12 December 2026): one plain drawn sign
-  // of a speaking head, never a loudspeaker (read as music) nor a painted picture (too busy at a fingertip's size).
-  test("shows a plain speaking head, struck through when off", () => {
+  // „Mehr verständlich, dass es um Stimme geht, einfach simpel“ and „etwas, das man an- oder ausschaltet“ (user choice
+  // of several drafts, 12 December 2026): a mouth from the side as an orange wedge with waves over a slider – never a
+  // loudspeaker (read as music), a painted picture (too busy at a fingertip's size), nor a head or lips in profile
+  // (they looked unnatural).
+  test("shows an orange mouth from the side over a slider", () => {
     const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
-    expect(button).toContain("<SpeakingHead on={on} />");
-    expect(button).not.toMatch(/Loudspeaker|\.webp|<img/);
+    expect(button).toContain("<MouthSlider on={on} />");
+    expect(button).toContain('className="story-voice-track"');
+    expect(button).toContain("cx={on ? 42 : 18}");
+    expect(button).not.toMatch(/Loudspeaker|SpeakingHead|\.webp|<img/);
+    expect(readFileSync("src/components/voiceSwitch.css", "utf8")).toMatch(/\.story-voice-mouth \{\n {2}fill: #e8833a;/);
+  });
+
+  // Each tap says for a moment what it did (user request, 12 December 2026), in every app language, on a slip that
+  // lets taps through and fades within the time its timer keeps it.
+  test("tells for a moment what a tap did", () => {
+    const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
+    for (const word of ["Voice on", "Voice off"])
+      expect(button).toMatch(new RegExp(`en: "${word}", de: "[^"]+", zh: "[^"]+", hi: "[^"]+", es: "[^"]+", ar: "[^"]+", ru: "[^"]+"`));
+    expect(button).toContain("later(() => setTold(null), VOICE_TOLD_MS)");
+    const css = readFileSync("src/components/voiceSwitch.css", "utf8");
+    const seconds = Number(css.match(/animation: voice-told ([\d.]+)s/)?.[1]);
+    expect(seconds * 1000).toBe(Number(button.match(/VOICE_TOLD_MS = (\d+)/)?.[1]));
+    expect(css.slice(css.indexOf(".voice-told {"))).toMatch(/^\.voice-told \{[^}]*pointer-events: none/);
   });
 });

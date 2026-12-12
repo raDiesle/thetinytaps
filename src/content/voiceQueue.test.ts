@@ -40,3 +40,8 @@ test("bun run paid knows every account's key", () => {
   expect(script).toContain("ACCOUNT_KEYS[job.account]");
   expect(readFileSync("package.json", "utf8")).toContain('"paid": "bun scripts/paid-queue.mjs"');
 });
+
+test("a job's match is a regex, and bun run paid passes it on", () => {
+  for (const job of VOICE_QUEUE) if (job.match) expect(() => new RegExp(job.match!, "u"), job.id).not.toThrow();
+  expect(readFileSync("scripts/paid-queue.mjs", "utf8")).toContain('"--match", job.match');
+});

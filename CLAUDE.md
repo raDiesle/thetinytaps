@@ -562,9 +562,12 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   child in their own words, a paper note in its top right corner, switched by one tap, switches its voice off
   (`VoiceSwitch` in `src/components/`, user decisions, November 2026). It is one and the same everywhere (user request,
   10 December 2026): clipped on beside the fullscreen note like ⚙️ (under it upright), one plain drawn sign on it that says „voice“ at
-  a glance – a speaking head with sound waves, struck through in red when off (user request, 12 December 2026: „mehr
-  verständlich, dass es um Stimme geht, einfach simpel“; never a loudspeaker, read as music, nor a painted picture, too
-  busy at a fingertip's size) –, and it places itself – a game only mounts it, never wraps, moves or restyles it – Gefühle's „Alltagssituationen“ and the chapter
+  a glance – a mouth from the side, an open wedge in the fox's orange with sound waves, over a small slider, green and
+  right while on, the mouth shut and the slider grey and left while off (user choice of several drafts, 12 December
+  2026: „mehr verständlich, dass es um Stimme geht, einfach simpel“, „etwas, das man an- oder ausschaltet“; never a
+  loudspeaker, read as music, a painted picture, too busy at a fingertip's size, nor a head or lips in profile, which
+  looked unnatural) –, each tap telling for a moment on a small slip under it what it did („Voice off“ /
+  „Voice on“, `VOICE_TOLD_MS`, user request, 12 December 2026), and it places itself – a game only mounts it, never wraps, moves or restyles it – Gefühle's „Alltagssituationen“ and the chapter
   books read aloud by Tapsi's voice (`ChapterBook`'s `voice`: Abstillen, Schnullerfee, Kita-Start, one switch for all
   three) – only there, never as a pattern for other games (`VoiceSwitch.test.ts`). Recordings are made only when the user asks (see Language).
   What still waits for its recording is listed on `/management/` (🎙️ Stimmen, a folded line in the Claude Cloud status at the top), read from the games' own data by
@@ -1229,9 +1232,9 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   (its name is only read out) – and as play starts it lights up softly twice,
   then stands still – never a glow that keeps going or comes back while playing (user feedback, November 2026: the small
   grey gear wasn't seen; `look.test.ts`). A game with many
-  ways to play behind it says so as play starts with `PlayOptions intro`: a note under ⚙️ for grown-ups, telling what can
-  be chosen there, that fades by itself after about four seconds (`INTRO_MS`; nine lingered far too long, user feedback, November 2026), goes once the options were opened and lets taps through
-  (`PlayOptions.test.ts`). What is on – ⚙️ while its options are open or held, and the chosen choice inside the
+  ways to play behind it says so as play starts with `PlayOptions intro`: the gear comes in bigger, lit, and shrinks
+  onto its note within two seconds, once – never a note of words under it, which covered the child's picture (user
+  feedback, December 2026: „Hier lässt sich viel einstellen“ was taken out; `PlayOptions.test.ts`). What is on – ⚙️ while its options are open or held, and the chosen choice inside the
   grown-ups' options (`.settings`) – is marked by a highlighter stroke drawn across it as it comes on
   (`book-highlight`), never by yellow paper and tape like the level row's chosen slip (user feedback, October 2026;
   `look.test.ts`); a choice's stroke lies on its words' own span (`.choice-label`, `Choice` puts it there, a choice row

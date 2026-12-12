@@ -3,6 +3,8 @@
    transform (element.animate in TowerPlay). The backdrop is one still svg drawn once. Nothing idles. */
 
 .zt-play {
+  /* The corner's row buttons: big enough to be seen and found (user request, 12 December 2026). */
+  --zt-row: clamp(44px, 12cqh, 64px);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -13,7 +15,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* The scene is swiped along the house by hand: the browser neither scrolls nor zooms it. */
+  /* The scene is never scrolled or zoomed (the slider looks along the house). */
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -70,11 +72,6 @@
   overflow: visible;
 }
 
-.zt-kid > * {
-  width: 100%;
-  height: 100%;
-}
-
 /* The crane's hook with the next block on it, the rope going up out of the picture. */
 .zt-hook-art {
   position: absolute;
@@ -96,46 +93,136 @@
   opacity: 0;
 }
 
-/* The small plus beside the next row, quiet: a grown-up's way on to the next ten. */
-.zt-add {
+/* The scene is never scrolled or swiped (user request, 12 December 2026): this slider at the right edge looks up and
+   down the house, quiet – a thin light track and a small round thumb with two chevrons. Its tap area is the whole strip,
+   from under the corner's buttons to the foot. The thumb is a small HTML layer moved by its transform. */
+.zt-look {
+  --zt-thumb: clamp(22px, 4.2cqh, 34px);
   position: absolute;
-  left: 0;
+  top: calc(max(calc(var(--frame, 0px) + 6px), env(safe-area-inset-top)) + max(var(--zt-row), 50px) + 14px);
+  bottom: calc(var(--frame, 0px) + 10px);
+  min-width: var(--zt-thumb);
+  cursor: grab;
+  touch-action: none;
+}
+
+.zt-look::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--zt-thumb) / 2);
+  bottom: calc(var(--zt-thumb) / 2);
+  left: 50%;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.45);
+  box-shadow: inset 0 0 0 1px rgb(74 44 51 / 0.18);
+}
+
+.zt-look-thumb {
+  position: absolute;
   top: 0;
-  padding: 0;
-  border: none;
-  background: none;
+  left: 50%;
+  width: var(--zt-thumb);
+  height: var(--zt-thumb);
+  margin-left: calc(var(--zt-thumb) / -2);
+  border-radius: 50%;
+  background: #fffdf7;
+  box-shadow:
+    0 0 0 1px rgb(74 44 51 / 0.3),
+    0 2px 5px rgb(0 0 0 / 0.22);
+  will-change: transform;
+}
+
+.zt-look:active {
+  cursor: grabbing;
+}
+
+.zt-look-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(74 44 51 / 0.6);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A row added or taken away, in the top right corner beside the fullscreen slip (user request, 12 December 2026): two
+   paper tiles, big enough to be seen and found, each a row of blocks with a round green plus or an orange minus. */
+.zt-rows {
+  --zt-rows-right: max(calc(var(--frame, 0px) + 8px), env(safe-area-inset-right));
+  position: absolute;
+  top: max(calc(var(--frame, 0px) + 6px), env(safe-area-inset-top));
+  right: var(--zt-rows-right);
+  display: flex;
+  gap: 10px;
+}
+
+/* Left of the fullscreen slip while that shows (out of fullscreen), as the corner's choices do. */
+.play-area:has(.play-fullscreen) .zt-rows {
+  --zt-rows-right: calc(max(calc(var(--frame, 0px) + 8px), env(safe-area-inset-right)) + 42px + 14px);
+}
+
+.zt-row {
+  width: var(--zt-row);
+  height: var(--zt-row);
+  padding: 4px;
+  border: 1.5px solid rgb(61 48 69 / 0.45);
+  border-radius: 10px;
+  background: var(--paper-grain), color-mix(in srgb, var(--paper) 45%, #fff);
+  box-shadow:
+    1px 2px 0 rgb(90 60 31 / 0.18),
+    2px 5px 8px -3px rgb(0 0 0 / 0.35);
   cursor: pointer;
-  pointer-events: auto;
-  opacity: 0.55;
 }
 
-.zt-add:hover,
-.zt-add:focus-visible {
-  opacity: 0.9;
+.zt-row:hover,
+.zt-row:focus-visible {
+  background: var(--paper-grain), #fff;
 }
 
-.zt-add svg {
+.zt-row:active {
+  translate: 0 1px;
+}
+
+.zt-row:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.zt-row svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* White with a thin dark edge, so it is found on the day's light sky as on the night's, and stays quiet on both. */
-.zt-add circle {
-  fill: rgb(255 255 255 / 0.3);
-  stroke: rgb(74 44 51 / 0.55);
-  stroke-width: 2;
-  stroke-dasharray: 4 3;
+.zt-row rect {
+  stroke: #4a2c33;
+  stroke-width: 1.5;
 }
 
-.zt-add .zt-add-edge {
-  stroke: rgb(74 44 51 / 0.55);
-  stroke-width: 7;
-  stroke-linecap: round;
+.zt-row .zt-row-beam {
+  fill: #b07a40;
 }
 
-.zt-add .zt-add-cross {
+.zt-row-add .zt-row-badge {
+  fill: #2f9e55;
+}
+
+.zt-row-remove .zt-row-badge {
+  fill: #e3743a;
+}
+
+.zt-row .zt-row-badge {
   stroke: #fff;
-  stroke-width: 4;
+  stroke-width: 2;
+}
+
+.zt-row .zt-row-sign {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.6;
   stroke-linecap: round;
 }

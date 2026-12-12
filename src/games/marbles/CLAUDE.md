@@ -117,7 +117,7 @@ Everything in a machine is a function of the seconds since the tap; in developme
 
 Kettenreaktion follows the app language (home page): start screen, the level names and every spoken line.
 - Level names and first lines live in `content.ts` (`LEVEL_TEXTS`), used by the mode cards, the „Weiter“ button and each
-  picture's `aria-label` (`useLevelName`). The start screen has only the level cards – no row above them since its „Mitmachen“ choice went on 24 November 2026 (see the top) –, no „Über das Spiel“ and no „Einstellungen“ (removed October 2026 – the game
+  picture's `aria-label` (`useLevelName`). The start screen has only the level cards – no row above them since its „Mitmachen“ choice went on 24 November 2026 (see the top) – in three groups, each named once above its cards as in the other games with sorts (`LevelEntry.kind`, `KIND_NAMES`; user request, 12 December 2026): „Kugelbahnen“, „Maschinen“ (the eleven machines and „Alles fällt um“) and „Mitmachen“ (Hatschi-Kette, Nagelbrett, Wasserbahn, see Levels to join in). `LEVELS` lists the levels sort by sort, so „Weiter“ goes on in the order the menu shows; a new level gets its sort and its place among its sort there, no „Über das Spiel“ and no „Einstellungen“ (removed October 2026 – the game
   explains itself by playing, and the shelf and the 🔧 spots are always on). Don't add either back.
 - `say` (in `LevelProps`) and a machine event's `say` take a `Localized` line, `{ de, en, zh, hi, es, ar, ru }`, written next to its moment;
   `MarblePlay` plays its ElevenLabs recording (`voice.ts`, files in `stimme/`) in the app language, or the German line's where a translation is missing. Never pass a bare German string.
