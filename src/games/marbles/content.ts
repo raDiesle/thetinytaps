@@ -2,7 +2,8 @@
 // game speaks. The lines said along the way sit next to their moment in the
 // level's own file (`say: { de, ru }`), so timing and words stay together.
 
-import type { Localized } from "@/lib/language";
+import type { EnglishFirst, Localized } from "@/lib/language";
+import type { LevelKind } from "./catalog";
 import type { MarbleLevel } from "./settings";
 
 /** The game's name, on its start screen and in the browser tab. */
@@ -14,6 +15,13 @@ export const GAME_TITLE: Localized = {
   es: "Reacción en cadena",
   ar: "تفاعل متسلسل",
   ru: "Цепная реакция",
+};
+
+/** The names of the start screen's groups of cards: the marble runs, the machines that run by themselves, the levels to join in. */
+export const KIND_NAMES: Record<LevelKind, EnglishFirst> = {
+  runs: { en: "Marble runs", de: "Kugelbahnen", zh: "弹珠轨道", hi: "कंचों की पटरियाँ", es: "Pistas de canicas", ar: "مسارات الكرات", ru: "Горки для шариков" },
+  machines: { en: "Machines", de: "Maschinen", zh: "机器", hi: "मशीनें", es: "Máquinas", ar: "آلات", ru: "Механизмы" },
+  joinIn: { en: "Join in", de: "Mitmachen", zh: "一起玩", hi: "चलो साथ खेलें", es: "Jugamos juntos", ar: "هيّا نشارك", ru: "Играем вместе" },
 };
 
 /** Each level's name (mode card, „Weiter“ button, the picture's label) and the line said when it starts. */
