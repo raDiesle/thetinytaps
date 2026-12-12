@@ -1,7 +1,7 @@
 # Counting Tower (Zähl-Turm)
 
 `/zaehlturm/`, a page of the book „Buchstaben & Zahlen“ (L-18). Built new on 24 November 2026 (user request): one
-house built from 1 to 100 in one go. Its name, line and the plus's name are in all seven languages (`names.ts`).
+house built from 1 to 100 in one go. Its name, line and the row buttons' and slider's names are in all seven languages (`names.ts`).
 
 ## How it plays
 
@@ -22,16 +22,24 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
   a little move and, where it has one, its sound (`DRESS_ARRIVAL` in `TowerPlay.tsx`). A floor's tenth comes down
   slowly to a drum roll.
 - **Big blocks** (user request, asked twice): ten across the whole width left inside the book's paper margin
-  (`--frame`, measured and passed to `houseLayout`), at most a fifth of the screen's height; the plus's narrow room is
-  all that stands beside them (`layout.test.ts` checks every screen, at 844 wide at least 70 px).
-- **Going on at the next ten is a small plus** (user feedback, 25 November 2026: the elevator panel's arrows were far
-  too loud): a pale, dashed little plus at the right end of the row that comes next (`AddRow`, `plusAt`), named only for
-  screen readers („Next ten“). A tap lays the rest of this ten at once and goes on at 11, 21 … – the camera rides from
-  where it was. There is no way back by a ten and no panel showing the number; never bring either back. Only a tap on
-  the plus jumps (`screenTap`), never a press elsewhere.
-- **Swipe or scroll to look up and down the house** (user request, 25 November 2026): a finger or mouse dragged up or
-  down, or the mouse wheel, moves the camera within `lookRange` (the floors built, a little sky above); nothing is laid
-  then. The next press rides back to the building floor (`BACK_MS`) and lays its block.
+  (`--frame`, measured and passed to `houseLayout`), at most a fifth of the screen's height; the slider's narrow strip
+  (`SIDE_ROOM`, `sideAt`) is all that stands beside them (`layout.test.ts` checks every screen, at 844 wide at least 70 px).
+- **A row is added or taken away with two buttons in the top right corner** (user request, 12 December 2026: the
+  small dashed plus beside the next row – which had replaced the elevator panel's loud arrows on 25 November – was
+  neither understood nor seen): two paper tiles left of the fullscreen slip (in its place in fullscreen), each a row of
+  three blocks on its beam with a round green plus or an orange minus over it (`RowButton`, `.zt-rows`), as big as
+  `--zt-row` allows (44–64 px). The plus lays the rest of this ten at once and goes on at 11, 21 …; the minus takes this
+  row's blocks away, or the row below when none of this one lie yet, and goes on at its first. The camera rides from
+  where it was. Where one can't go (the top floor, nothing laid) it stays, faded, so the pair never moves. Never a plus
+  in the picture again, and no panel showing the number. Only a tap on a button jumps (`screenTap`), never a press
+  elsewhere, and never while a beam slides in.
+- **The scene never scrolls; a slider looks up and down the house** (user request, 12 December 2026, replacing the
+  swipe and mouse wheel of 25 November): a thin light track along the right edge, in the strip beside the floors from
+  under the corner's buttons to the foot, with a small round white thumb with two chevrons (`.zt-look`), quiet. Its top
+  is the top of `lookRange` (a little sky over the floor being built), its bottom the meadow; the thumb follows the
+  camera as it goes up a floor or rides back (`moveThumb`). Dragging or pressing it moves the camera and lays nothing;
+  the next press on the scene rides back to the building floor (`BACK_MS`) and lays its block. Never bring back a swipe
+  or the wheel: the whole scene is the child's to tap.
 - At 100 the child runs to the ledge, the roof comes down on the crane's rope, smoke puffs from the chimney, the flag
   goes up and the camera zooms out to the whole house, then `GameEnd` with the game's one trophy. „Nochmal“ builds it
   again from 1 (`onAgain`); there is no „Weiter“ (one level).
@@ -54,9 +62,8 @@ house built from 1 to 100 in one go. Its name, line and the plus's name are in a
   is an HTML layer moved by its transform or opacity with `element.animate` (set the final style, animate from the
   old). The backdrop is one svg drawn once (`Backdrop`, `memo`), never animated inside. `bun run perf zaehlturm`
   measures a floor and the camera going up.
-- **A press lays its block as the finger lifts, or after holding still for `HOLD_MS`**, not as it lands: the scene is
-  swiped, so a finger moving `SWIPE_PX` first is a look, not a block (the one exception to „targets react on
-  `onPointerDown`“, which stays true for the plus). A second finger lays at once; keys lay at once.
+- **A press lays its block as the finger lands** (`onPointerDown`), as everywhere; keys lay at once. The row buttons and
+  the slider stop their press from reaching the scene.
 - One press, one block; presses while a block comes down, a beam slides or the camera moves only ripple, with a soft
   knock at most every `EXTRA_SOUND_GAP_MS`, and a dressing's sound comes at most that often too. Numbers are said one
   after the other (`queue`).
