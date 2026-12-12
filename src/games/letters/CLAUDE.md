@@ -73,9 +73,9 @@ the page before it.
   opens them over the game, which keeps playing behind; there is no start screen, no `level` row and no `settings`. The
   panel shows only the options of the game being played (Zählen no letters). An option that changes what comes next
   (which words, the kind of pictures) brings a new word or letter at once (the play component's `key`).
-- Each game plays at once, so grown-ups wouldn't guess what waits behind ⚙️: as play starts a note under it
-  (`PlayOptions intro`) names it – for Wörter tippen whole words, colours, doing words, „Wo ist das B?“. When a big
-  variant is added, name it there too (user feedback, November 2026).
+- Each game plays at once, so grown-ups wouldn't guess what waits behind ⚙️: as play starts it comes in bigger and
+  shrinks onto its note (`PlayOptions intro`). The note of words under it that named the options („Hier lässt sich viel
+  einstellen“, November 2026) covered the picture and was taken out (user feedback, December 2026): never bring it back.
 - Mitmachen waits at every hop, clap or stamp long enough for a small child to do it too and land (`BEAT_MS`, 1.5 s)
   – never a quick run of them: the child moving along is the point, not watching. The child is a Gemini picture in two
   frames per move (user request, November 2026; `bilder/<fuchs|baer>-<stehen|huepfen|klatschen|stampfen>.webp`): standing
@@ -153,6 +153,17 @@ the app language (🌐, `useLanguagePack()`), never in another one and never wit
   or its recording is never found. Two lines in a row (a word, then the praise) are said one after the other (`queue`),
   never joined into one sentence, which has no recording. The counting sentences („drei Äpfel!“) are recorded too
   (November 2026); one without its recording (a new thing to count) says the number word alone (`sentenceFor`).
+  A thing to count (`countables` in the packs) is drawn by an emoji that shows exactly one of it: 🧦 and 🧤 show a
+  pair, so three of them showed six socks while the voice said „drei Socken!“ (user feedback, December 2026: they
+  became 👟 and 🧣). Never a pair, a bunch or a group (👀, 🍒, 🎶, 👪); `content.test.ts` lists them.
+  The list has no cap in code (a thing is drawn by chance, never the same twice in a row, and only the next one's lines
+  load): what limits it is each pack's grammar and the recordings. A new thing gets its forms in every pack – Russian
+  and Polish gender and the forms after 2–4 and 5–9, Arabic gender, dual and plural, the Chinese measure word, the
+  Spanish gender, German „ein“/„eine“ (`article` where the ending misleads: „eine Hand“, „ein Hase“) – and a pack
+  leaves out what its grammar or culture makes awkward (no people in Russian, Polish and Spanish; Polish has no 🎻,
+  „skrzypce“ having no singular). Its nine counting sentences per language (63 recordings) are made only when the user
+  asks; until then it counts with the number word alone. 22 more things came on 12 December 2026 (🐢 to 🧸), their
+  sentences queued at once (`zaehlsaetze-neue-dinge` in `voiceQueue.ts`, its match built from each pack's forms).
 - The recordings are hundreds of lines a language, so the game never loads them all (`loadAll`): Frei tippen and Zählen
   load what the next press can say as play starts and after each press (`loadAhead`: every number with the things it
   counts next – drawn one ahead, `nextThing` – and every letter with its next word); Mitmachen its number words and

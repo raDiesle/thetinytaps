@@ -40,7 +40,7 @@ export const HUNDRED: EnglishFirst = {
   ru: "сто!",
 };
 
-/** The small plus beside the next row, read out only: lay the rest of this ten and go on at the next. */
+/** The plus in the top right corner, read out and shown as its tooltip: lay the rest of this ten and go on at the next. */
 export const ADD_ROW_TEXT: EnglishFirst = {
   en: "Next ten",
   de: "Nächster Zehner",
@@ -49,4 +49,26 @@ export const ADD_ROW_TEXT: EnglishFirst = {
   es: "Siguiente decena",
   ar: "العشرة التالية",
   ru: "Следующий десяток",
+};
+
+/** The minus beside it: take this row's blocks away, or the row below when this one is still empty. */
+export const REMOVE_ROW_TEXT: EnglishFirst = {
+  en: "One row back",
+  de: "Eine Reihe zurück",
+  zh: "退回一层",
+  hi: "एक पंक्ति पीछे",
+  es: "Una fila atrás",
+  ar: "صفّ إلى الوراء",
+  ru: "На ряд назад",
+};
+
+/** The slider at the right edge, read out only: look up and down the house. */
+export const LOOK_TEXT: EnglishFirst = {
+  en: "Look up and down the house",
+  de: "Am Haus hoch und runter schauen",
+  zh: "上下看看房子",
+  hi: "घर को ऊपर-नीचे देखें",
+  es: "Mirar la casa arriba y abajo",
+  ar: "انظروا إلى البيت من أعلى إلى أسفل",
+  ru: "Посмотреть дом сверху донизу",
 };

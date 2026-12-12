@@ -2,9 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 import { RECORDED_GAMES } from "@/content/recordedLines";
 import { voiceLines } from "@/content/voiceLines";
-import { VOICE_SWITCH_PICTURE_QUEUE } from "./voiceSwitchPictures";
 
-// The loudspeaker that switches a story's voice off stands only where a grown-up may want to tell the story in their
+// The note that switches a story's voice off stands only where a grown-up may want to tell the story in their
 // own words (user decisions, November 2026): Gefühle's „Alltagssituationen“ and the chapter books read aloud by
 // Tapsi's voice – Abstillen (with its night story and „Three More Sleeps“), Schnullerfee, Kita-Start, Hair Washing, Bottle to Cup, Bed (both its stories) and the everyday stories (U-01). Never a pattern for other games (root CLAUDE.md).
 
@@ -73,10 +72,29 @@ describe("the voice switch", () => {
       expect(readFileSync(file, "utf8"), file).not.toMatch(/className="[^"]*(cb-voice|story-corner)/);
   });
 
-  test("shows its painted pictures once made, the drawn loudspeaker until then", () => {
+  // „Mehr verständlich, dass es um Stimme geht, einfach simpel“ and „etwas, das man an- oder ausschaltet“ (user choice
+  // of several drafts, 12 December 2026): a mouth from the side as an orange wedge with waves over a slider – never a
+  // loudspeaker (read as music), a painted picture (too busy at a fingertip's size), nor a head or lips in profile
+  // (they looked unnatural).
+  test("shows an orange mouth from the side over a slider", () => {
     const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
-    expect(button).toContain('import pictures from "./bilder/stimme-*.webp?glob";');
-    expect(button).toContain("<Loudspeaker on={on} />");
-    for (const picture of VOICE_SWITCH_PICTURE_QUEUE) expect(picture.file).toMatch(/^src\/components\/bilder\/stimme-(an|aus)\.webp$/);
+    expect(button).toContain("<MouthSlider on={on} />");
+    expect(button).toContain('className="story-voice-track"');
+    expect(button).toContain("cx={on ? 42 : 18}");
+    expect(button).not.toMatch(/Loudspeaker|SpeakingHead|\.webp|<img/);
+    expect(readFileSync("src/components/voiceSwitch.css", "utf8")).toMatch(/\.story-voice-mouth \{\n {2}fill: #e8833a;/);
+  });
+
+  // Each tap says for a moment what it did (user request, 12 December 2026), in every app language, on a slip that
+  // lets taps through and fades within the time its timer keeps it.
+  test("tells for a moment what a tap did", () => {
+    const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
+    for (const word of ["Voice on", "Voice off"])
+      expect(button).toMatch(new RegExp(`en: "${word}", de: "[^"]+", zh: "[^"]+", hi: "[^"]+", es: "[^"]+", ar: "[^"]+", ru: "[^"]+"`));
+    expect(button).toContain("later(() => setTold(null), VOICE_TOLD_MS)");
+    const css = readFileSync("src/components/voiceSwitch.css", "utf8");
+    const seconds = Number(css.match(/animation: voice-told ([\d.]+)s/)?.[1]);
+    expect(seconds * 1000).toBe(Number(button.match(/VOICE_TOLD_MS = (\d+)/)?.[1]));
+    expect(css.slice(css.indexOf(".voice-told {"))).toMatch(/^\.voice-told \{[^}]*pointer-events: none/);
   });
 });

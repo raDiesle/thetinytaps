@@ -80,6 +80,15 @@ describe.each(["zh", "hi", "ar"].map((id) => [id, languageFor(id).pack] as const
   });
 });
 
+describe("German", () => {
+  const { pack } = languageFor("de");
+
+  test("counts one with ein / eine, also where the noun's ending misleads", () => {
+    const one = (emoji: string) => pack.countSentence(1, pack.countables.find((c) => c.emoji === emoji)!);
+    expect(["🦆", "🦷", "✋", "🐰", "🥁", "🐚"].map(one)).toEqual(["eine Ente!", "ein Zahn!", "eine Hand!", "ein Hase!", "eine Trommel!", "eine Muschel!"]);
+  });
+});
+
 describe("Spanish", () => {
   const { pack } = languageFor("es");
 
@@ -195,8 +204,8 @@ describe("Arabic", () => {
 
   test("counts with the gender, the dual and the number in the other gender", () => {
     const duck = pack.countables.find((c) => c.emoji === "🦆")!;
-    const sock = pack.countables.find((c) => c.emoji === "🧦")!;
+    const shoe = pack.countables.find((c) => c.emoji === "👟")!;
     expect([1, 2, 3, 8].map((n) => pack.countSentence(n, duck))).toEqual(["بطة واحدة!", "بطتان!", "ثلاث بطات!", "ثماني بطات!"]);
-    expect([1, 3].map((n) => pack.countSentence(n, sock))).toEqual(["جورب واحد!", "ثلاثة جوارب!"]);
+    expect([1, 3].map((n) => pack.countSentence(n, shoe))).toEqual(["حذاء واحد!", "ثلاثة أحذية!"]);
   });
 });

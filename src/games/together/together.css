@@ -180,7 +180,6 @@
   left: max(calc(var(--frame, 0px) + 10px), env(safe-area-inset-left));
   bottom: max(calc(var(--frame, 0px) + 10px), env(safe-area-inset-bottom));
   z-index: 7;
-  width: clamp(48px, 7vw, 72px);
 }
 
 /* Every layer is a small HTML layer of its own: what moves moves as a whole, by transform or opacity. */

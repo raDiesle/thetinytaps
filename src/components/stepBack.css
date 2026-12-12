@@ -1,28 +1,49 @@
-/* The way back to the scene before (`StepBack`): a round paper button with ◀. Where it stands and how big it is, the
-   game says on its own class. */
+/*
+ * The way back to the scene or page before (`StepBack`): a small, quiet round paper button with ◀, the same size and
+ * look in every game – where it stands, the game says on its own class, never how big it is. Small and pale on
+ * purpose (user request, 12 December 2026: „relativ klein … nicht so auffällig, weil ihn Kinder in der Regel nicht
+ * klicken“): children go on, grown-ups go back, so ▶ is the big one and this one only findable. Its tap area still
+ * reaches 30 px round it (`data-tap`).
+ */
 .step-back {
+  --step-back: 40px;
+
+  width: var(--step-back);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   touch-action: manipulation;
+  opacity: 0.75;
 }
 
 .step-back-sign {
   display: block;
   width: 100%;
-  filter: drop-shadow(0 3px 0 var(--ink));
+  filter: drop-shadow(0 2px 0 #3d304533);
 }
 
 .step-back-sign circle {
   fill: var(--paper, #fbf6ea);
-  stroke: var(--ink);
-  stroke-width: 6;
+  stroke: #3d304599;
+  stroke-width: 5;
 }
 
 .step-back-sign path {
-  fill: var(--ink);
-  stroke: var(--ink);
-  stroke-width: 6;
+  fill: #3d3045b3;
+  stroke: #3d3045b3;
+  stroke-width: 5;
   stroke-linejoin: round;
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .step-back {
+    --step-back: 34px;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .step-back {
+    --step-back: 46px;
+  }
 }

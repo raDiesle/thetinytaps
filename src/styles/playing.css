@@ -109,6 +109,29 @@
   animation: play-options-glow 1.3s ease-in-out var(--turn-time, 0.4s) 2;
 }
 
+/*
+ * A game with many ways to play behind ⚙️ (`PlayOptions intro`): the gear comes in bigger, lit, stays a moment, then
+ * shrinks onto its note – that says „there is a lot here“ without a word over the child's picture (user feedback,
+ * December 2026: the note „Hier lässt sich viel einstellen“ was taken out for this). Once, never again while playing.
+ */
+.play-options-corner[data-intro] {
+  transform-origin: 50% 0;
+  animation: play-options-grow 2s ease-in-out var(--turn-time, 0.4s) backwards;
+}
+
+@keyframes play-options-grow {
+  0%,
+  35% {
+    filter: drop-shadow(0 0 5px #f5a800d9) drop-shadow(0 0 14px #ffbb2299);
+    scale: 1.7;
+  }
+
+  100% {
+    filter: drop-shadow(0 0 0 #f5a80000) drop-shadow(0 0 0 #ffbb2200);
+    scale: 1;
+  }
+}
+
 @keyframes play-options-glow {
   0%,
   100% {
@@ -148,67 +171,6 @@
 
 .play-options-button:hover .play-options-icon {
   stroke: var(--ink);
-}
-
-/*
- * The intro note under ⚙️ as play starts (a game with many ways to play): it tells grown-ups what they can choose
- * there, stays a few seconds, then fades and is gone (`INTRO_MS`); taps go through it to the game.
- */
-.play-options-intro {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 0;
-  width: max-content;
-  max-width: min(430px, 72vw);
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: #fffffff2;
-  box-shadow:
-    0 0 0 1px #0000001f,
-    0 4px 14px #00000033;
-  color: var(--ink);
-  font-size: 1.15rem;
-  line-height: 1.35;
-  pointer-events: none;
-  animation: play-options-intro var(--intro-ms) ease-out var(--turn-time, 0.4s) both;
-}
-
-.play-options-intro b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 1.4rem;
-}
-
-/* Phones keep the game's room: the intro note under ⚙️ is smaller there. */
-@media (max-width: 599.98px), (max-height: 599.98px) {
-  .play-options-intro {
-    top: calc(100% + 8px);
-    max-width: min(340px, 60vw);
-    padding: 10px 14px;
-    font-size: 0.95rem;
-  }
-
-  .play-options-intro b {
-    font-size: 1.1rem;
-  }
-}
-
-@keyframes play-options-intro {
-  0% {
-    opacity: 0;
-    translate: 0 -10px;
-  }
-
-  5%,
-  90% {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  100% {
-    opacity: 0;
-    translate: 0 0;
-  }
 }
 
 .play-options-panel {

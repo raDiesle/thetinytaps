@@ -1,17 +1,5 @@
-import {
-  type MutableRefObject,
-  type PointerEvent,
-  type ReactNode,
-  type WheelEvent,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type MutableRefObject, type PointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameEnd } from "@/components/GameEnd";
-import type { MascotPose } from "@/components/Mascot";
 import { TapHint } from "@/components/TapHint";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { useLanguagePack } from "@/content/languages";
@@ -30,25 +18,8 @@ import { lettersVoice, useLettersSay } from "../letters/voice";
 import { Backdrop, Beam, Flag, Hook, HOOK, HouseBlock, Puff, Roof, roofBox } from "./drawings";
 import { type Arrive, DRESSES, dressOf } from "./dressings";
 import { FLOORS, floorOf, placeOf } from "./floors";
-import { Kid } from "./Kid";
-import {
-  BEAM,
-  type HouseLayout,
-  type Point,
-  cameraAt,
-  cameraAtRoof,
-  feetAt,
-  floorBottom,
-  floorTop,
-  hangingAt,
-  houseLayout,
-  lookRange,
-  PLUS,
-  plusAt,
-  slotAt,
-  wholeHouse,
-} from "./layout";
-import { ADD_ROW_TEXT, HUNDRED, ROW, TOTAL } from "./names";
+import { BEAM, type HouseLayout, type Point, cameraAt, cameraAtRoof, floorTop, hangingAt, houseLayout, lookRange, sideAt, slotAt, wholeHouse } from "./layout";
+import { ADD_ROW_TEXT, HUNDRED, LOOK_TEXT, REMOVE_ROW_TEXT, ROW, TOTAL } from "./names";
 import "./tower.css";
 
 /** The next block to put on, kept for the next visit. */
@@ -59,25 +30,17 @@ const LOWER_MS = 380;
 const LAST_LOWER_MS = 850;
 /** The hook going up for the next block and coming down with it over the next place. */
 const RETURN_MS = 640;
-/** From one press to the next at the quickest: the block lands, the child hops on, the next block hangs ready. */
+/** From one press to the next at the quickest: the block lands, the next block hangs ready. */
 export const STEP_MS = LOWER_MS + RETURN_MS - 120;
-/** The child's hop onto a block. */
-const HOP_MS = 460;
 /** The beam sliding in over a full floor from the left. */
 const BEAM_MS = 900;
-/** The camera going up a floor while the child runs back to the ledge, and the hook bringing the floor's first block. */
+/** The camera going up a floor, and the hook bringing the floor's first block. */
 const UP_MS = 1100;
 const ARRIVE_MS = 520;
 /** The camera riding to another ten after a jump: longer the further. */
 const rideMs = (floors: number) => Math.min(1800, 500 + 260 * floors);
-/** The camera riding back to the floor being built when a press comes while the house was swiped along. */
+/** The camera riding back to the floor being built when a press comes while the slider looked along the house. */
 const BACK_MS = 420;
-/**
- * A finger or mouse that moves this far before it lifts swipes along the house instead of laying a block; one that holds
- * still this long lays its block without waiting to lift.
- */
-const SWIPE_PX = 12;
-const HOLD_MS = 220;
 /** From the hundredth's beam: the roof coming down, the smoke and the flag, the whole house, the end's buttons. */
 const FINALE = { roof: 500, roofDrop: 1100, flag: 2100, whole: 3000, wholeMs: 1900, end: 5400 };
 /**
@@ -102,10 +65,10 @@ const worldFor = (l: HouseLayout, next: number) => (next > TOTAL ? whole(l) : ca
 
 /**
  * The Counting Tower (L-18), made new (user request, 24 November 2026): one house built from 1 to 100 without a break.
- * Each tap or key lowers the next block from the crane's hook into its place, the fox or bear child hops onto it and the
- * number is said; ten blocks make a floor across the screen, a beam is laid over it and the camera goes up to the next
- * ten, as in a jump-and-run. The elevator panel on the right jumps a whole ten up or back. At a
- * hundred the roof goes on and the whole house is seen, then its trophy. The next number is in the address (`?seite=`)
+ * Each tap or key lowers the next block from the crane's hook into its place and the number is said (the fox or bear
+ * child that hopped onto it was taken out, user feedback, 12 December 2026); ten blocks make a floor across the screen, a beam is laid over it and the camera goes up to the next
+ * ten, as in a jump-and-run. Two buttons in the top right corner add a row or take one away, and a slider at the right
+ * edge looks up and down the house (user request, 12 December 2026: no scrolling, a slider instead). At a hundred the roof goes on and the whole house is seen, then its trophy. The next number is in the address (`?seite=`)
  * and kept for the next visit.
  */
 export function TowerPlay() {
@@ -198,7 +161,7 @@ const ARRIVE_FRAMES: Record<Arrive, Keyframe[]> = {
   ],
 };
 
-/** The house for one screen size: the world with everything placed in its pixels, the elevator panel over it. */
+/** The house for one screen size: the world with everything placed in its pixels, the row buttons and the slider over it. */
 function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneProps) {
   const t = useT();
   const finished = start > TOTAL;
@@ -206,7 +169,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
   const [beams, setBeams] = useState(Math.floor((finished ? TOTAL : start - 1) / ROW));
   const [roof, setRoof] = useState(finished);
   const [phase, setPhase] = useState<Phase>(finished ? "end" : "build");
-  const [pose, setPose] = useState<MascotPose>(finished ? "wave" : "stand");
   /** What stood already when the scene was built: those came without moving. */
   const [mounted] = useState({ count, beams, roof });
   const pack = useLanguagePack();
@@ -217,14 +179,15 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
   const busyUntil = useRef(0);
   const lastSoft = useRef(0);
   const lastExtra = useRef(0);
-  /** How far the camera stands below (+) or above (−) the floor being built while the house is swiped along. */
+  /** How far the camera stands below (+) or above (−) the floor being built while the slider looks along the house. */
   const look = useRef(0);
   const [looking, setLooking] = useState(false);
-  /** The finger or mouse pressed on the scene, until it is a tap or a swipe. */
-  const gesture = useRef<{ id: number; x: number; y: number; from: number; swipe: boolean; hold?: ReturnType<typeof later> } | null>(null);
+  /** The finger or mouse holding the slider, and where on its thumb it took hold. */
+  const sliding = useRef<{ id: number; grip: number } | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const thumb = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
-  const kid = useRef<HTMLDivElement>(null);
   const hook = useRef<HTMLDivElement>(null);
   const hookBlock = useRef<HTMLDivElement>(null);
   const roofEl = useRef<HTMLDivElement>(null);
@@ -234,11 +197,10 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
   const beamEls = useRef<(HTMLDivElement | null)[]>([]);
 
-  const { s, kidW, kidH } = l;
+  const { s } = l;
   /** The floor being built (or the top one, once the house is full) and how many of its blocks lie. */
   const floor = count >= TOTAL ? ROW - 1 : floorOf(count + 1);
   const laid = count - floor * ROW;
-  const standing = (p: Point) => `translate(${p.x - kidW / 2}px, ${p.y - kidH}px)`;
   const hookAt = (p: Point) => `translate(${p.x - s / 2}px, ${p.y - s / 2}px)`;
   const box = roofBox(l);
 
@@ -263,12 +225,32 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
   }, [word, language, floor]);
   useEffect(() => loadRealSounds(DRESSES.map((dress) => dress.sound)), []);
 
+  /** The slider's thumb for the camera at `cam` while floor `f` is built: the top of its track the top of the reach. */
+  const thumbFor = (cam: number, f: number) => {
+    const { top, bottom } = lookRange(l, f);
+    const travel = (track.current?.clientHeight ?? 0) - (thumb.current?.offsetHeight ?? 0);
+    const at = bottom - top > 1 ? (cam - top) / (bottom - top) : 1;
+    return `translateY(${Math.max(0, Math.min(1, at)) * Math.max(0, travel)}px)`;
+  };
+  /** Puts the thumb where the camera stands (or will), gliding there in `duration` from where it is. */
+  const moveThumb = (cam: number, f: number, duration = 0, delay = 0) => {
+    const el = thumb.current;
+    if (!el) return;
+    const to = thumbFor(cam, f);
+    const from = getComputedStyle(el).transform;
+    el.getAnimations().forEach((a) => {
+      a.cancel();
+    });
+    el.style.transform = to;
+    if (duration > 0) el.animate([{ transform: from }, { transform: to }], { duration, delay, easing: "ease-in-out", fill: "backwards" });
+  };
+
   // Everything moved by hand stands where the scene starts; after a jump the world rides there from where it was.
   useLayoutEffect(() => {
+    if (!finished) moveThumb(cameraAt(l, floor), floor);
     const own = worldFor(l, finished ? TOTAL + 1 : count + 1);
     const w = world.current;
     if (w) w.style.transform = own;
-    if (kid.current) kid.current.style.transform = standing(feetAt(l, finished ? ROW : floor, finished ? 0 : laid));
     if (hook.current && !finished) hook.current.style.transform = hookAt(hangingAt(l, floor, laid + 1));
     const from = ride.current;
     ride.current = undefined;
@@ -281,37 +263,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     }
   }, []);
 
-  /** The child hops from `a` to `z`, `lift` blocks up on the way. */
-  const hop = (a: Point, z: Point, duration = HOP_MS, delay = 0, lift = 0.7) => {
-    const el = kid.current;
-    if (!el) return;
-    el.style.transform = standing(z);
-    el.animate(
-      [
-        { transform: standing(a), offset: 0 },
-        { transform: `${standing(a)} translateY(${0.05 * s}px) scale(1.04, 0.94)`, offset: 0.12 },
-        { transform: standing({ x: (a.x + z.x) / 2, y: Math.min(a.y, z.y) - lift * s }), offset: 0.6 },
-        { transform: standing(z), offset: 1 },
-      ],
-      { duration, delay, easing: "ease-out", fill: "backwards" },
-    );
-  };
-
-  /** The child runs from `a` to `z` along a beam, a little hop at every step. */
-  const runTo = (a: Point, z: Point, duration: number, delay = 0) => {
-    const el = kid.current;
-    if (!el) return;
-    el.style.transform = standing(z);
-    const steps = 10;
-    el.animate(
-      Array.from({ length: steps + 1 }, (_, i) => {
-        const p = { x: a.x + ((z.x - a.x) * i) / steps, y: a.y + ((z.y - a.y) * i) / steps };
-        return { transform: standing({ x: p.x, y: p.y - (i % 2 ? 0.18 * s : 0) }) };
-      }),
-      { duration, delay, easing: "linear", fill: "backwards" },
-    );
-  };
-
   /** Moves the world (the camera) to `to`, from where it stands now. */
   const moveWorld = (to: string, duration: number, delay = 0) => {
     const el = world.current;
@@ -321,16 +272,11 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     el.animate([{ transform: from }, { transform: to }], { duration, delay, easing: "ease-in-out", fill: "backwards" });
   };
 
-  /** A full floor: the beam slides in from the left under the child's jump, then the camera goes up a floor. */
+  /** A full floor: the beam slides in from the left over it, then the camera goes up a floor. */
   const layBeam = (f: number) => {
     setPhase("beam");
     setBeams(f + 1);
-    setPose("cheer");
     playWhoosh();
-    const top = feetAt(l, f, ROW);
-    const onBeam = { x: top.x, y: top.y - BEAM * s };
-    // In the air as the beam's front passes under its feet.
-    hop(top, onBeam, 640, 0.42 * BEAM_MS, 0.9);
     later(() => {
       playThump();
       playChime();
@@ -338,15 +284,16 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     later(() => (f < ROW - 1 ? nextFloor(f + 1) : finale()), BEAM_MS + 350);
   };
 
-  /** Back to the floor being built, after the house was swiped along: the camera rides there from where it stands. */
+  /** Back to the floor being built, after the slider looked along the house: the camera rides there from where it stands. */
   const lookBack = () => {
     if (look.current === 0) return;
     look.current = 0;
     setLooking(false);
     moveWorld(camera(cameraAt(l, floor)), BACK_MS);
+    moveThumb(cameraAt(l, floor), floor, BACK_MS);
   };
 
-  /** The camera at `y` while the house is swiped along, kept between a little over the floor being built and the meadow. */
+  /** The camera at `y` while the slider looks along the house, kept between a little over the floor being built and the meadow. */
   const lookTo = (y: number) => {
     const { top, bottom } = lookRange(l, floor);
     const at = Math.min(bottom, Math.max(top, y));
@@ -354,17 +301,17 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
       a.cancel();
     });
     if (world.current) world.current.style.transform = camera(at);
+    moveThumb(at, floor);
     look.current = at - cameraAt(l, floor);
     setLooking(Math.abs(look.current) > 0.5);
   };
 
-  /** Up to floor `f`: the camera rises a floor, the child runs back to the ledge, the hook brings the floor's first block. */
+  /** Up to floor `f`: the camera rises a floor and the hook brings the floor's first block. */
   const nextFloor = (f: number) => {
     look.current = 0;
     setLooking(false);
     moveWorld(camera(cameraAt(l, f)), UP_MS);
-    setPose("stand");
-    runTo({ x: slotAt(l, f - 1, ROW).x, y: floorBottom(l, f) }, feetAt(l, f, 0), UP_MS);
+    moveThumb(cameraAt(l, f), f, UP_MS);
     playLift(UP_MS / 1000, true);
     const h = hook.current;
     if (h) {
@@ -386,11 +333,9 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     );
   };
 
-  /** The hundred: the child runs to the ledge, the roof comes down, smoke and the flag, and the whole house is seen. */
+  /** The hundred: the roof comes down, smoke and the flag, and the whole house is seen. */
   const finale = () => {
     setPhase("finale");
-    setPose("wave");
-    runTo({ x: slotAt(l, ROW - 1, ROW).x, y: floorBottom(l, ROW) }, feetAt(l, ROW, 0), 900);
     moveWorld(camera(cameraAtRoof(l)), 1000);
     setRoof(true);
     later(playWhoosh, FINALE.roof);
@@ -401,7 +346,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     later(() => {
       playPuff();
       playTwinkle();
-      setPose("cheer");
       flag.current?.animate([{ transform: `translateY(${1.1 * s}px)` }, { transform: "none" }], { duration: 900, easing: "ease-out", fill: "backwards" });
       puffs.current.forEach((p, i) =>
         p?.animate(
@@ -436,8 +380,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     }
     const line = word(n);
     say(line.text, true, line.english);
-    hop(feetAt(l, f, k - 1), feetAt(l, f, k), HOP_MS, 0, k === 1 ? 1.4 : 0.7);
-    if (k === 1) setPose("stand");
     // The hook goes up out of the picture and comes down over the next place with the next block on it; after a
     // floor's tenth it stays up there until the camera has gone up.
     const h = hook.current;
@@ -480,7 +422,7 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
       return;
     }
     glow(x, y);
-    // Swiped along the house, the camera comes back to where the block goes.
+    // Looked along the house with the slider, the camera comes back to where the block goes.
     lookBack();
     const n = count + 1;
     const f = floorOf(n);
@@ -560,55 +502,53 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [l, count]);
 
-  // A press lays a block once it is plainly a tap: the finger lifts, or holds still a moment. One that moves first swipes
-  // the camera along the house, up and down (user feedback, 25 November 2026: scroll or swipe, by hand or mouse), and
-  // lays nothing. A second finger while one is down is a tap at once.
-  const onPointerDown = (e: PointerEvent) => {
-    if (gesture.current) {
-      press(e.clientX, e.clientY);
-      return;
-    }
+  // A press lays its block as the finger lands (root CLAUDE.md: targets react on `onPointerDown`): the scene is never
+  // swiped or scrolled (user request, 12 December 2026) – the slider at the right edge looks along the house instead.
+  const onPointerDown = (e: PointerEvent) => press(e.clientX, e.clientY);
+
+  /** The camera for the slider held at the screen's `clientY`, the thumb kept under the finger where it took hold. */
+  const slideTo = (clientY: number, grip: number) => {
+    const el = track.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const travel = r.height - (thumb.current?.offsetHeight ?? 0);
+    const at = travel > 0 ? (clientY - r.top - grip) / travel : 0;
+    const { top, bottom } = lookRange(l, floor);
+    lookTo(top + Math.max(0, Math.min(1, at)) * (bottom - top));
+  };
+  const onSlideDown = (e: PointerEvent) => {
+    // Never a block: the slider only looks.
+    e.stopPropagation();
+    if (phase !== "build" || sliding.current) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    const g = {
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      from: cameraAt(l, floor) + look.current,
-      swipe: false,
-      hold: undefined as ReturnType<typeof later> | undefined,
-    };
-    g.hold = later(() => {
-      if (gesture.current !== g || g.swipe) return;
-      gesture.current = null;
-      pressRef.current(g.x, g.y);
-    }, HOLD_MS);
-    gesture.current = g;
+    const knob = thumb.current?.getBoundingClientRect();
+    // Taken at the thumb it stays under the finger; a press beside it brings the thumb's middle there.
+    const onThumb = knob && e.clientY >= knob.top && e.clientY <= knob.bottom;
+    const grip = onThumb ? e.clientY - knob.top : (knob?.height ?? 0) / 2;
+    sliding.current = { id: e.pointerId, grip };
+    if (!onThumb) slideTo(e.clientY, grip);
   };
-  const onPointerMove = (e: PointerEvent) => {
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId) return;
-    const dy = e.clientY - g.y;
-    if (!g.swipe) {
-      if (phase !== "build" || Math.hypot(e.clientX - g.x, dy) < SWIPE_PX) return;
-      g.swipe = true;
-      if (g.hold) clearTimeout(g.hold);
-    }
-    lookTo(g.from - dy);
+  const onSlideMove = (e: PointerEvent) => {
+    const g = sliding.current;
+    if (g?.id === e.pointerId) slideTo(e.clientY, g.grip);
   };
-  const onPointerUp = (e: PointerEvent) => {
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId) return;
-    gesture.current = null;
-    if (g.hold) clearTimeout(g.hold);
-    if (!g.swipe && e.type === "pointerup") press(g.x, g.y);
-  };
-  const onWheel = (e: WheelEvent) => {
-    if (phase !== "build" || e.ctrlKey) return;
-    lookTo(cameraAt(l, floor) + look.current + e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? l.h : 1));
+  const onSlideUp = (e: PointerEvent) => {
+    if (sliding.current?.id === e.pointerId) sliding.current = null;
   };
 
-  /** The plus beside the next row: lays the rest of this floor at once and goes on at the next ten. */
-  const addRow = phase === "build" && floor < ROW - 1 ? (floor + 1) * ROW + 1 : undefined;
+  /**
+   * The plus: lays the rest of this floor at once and goes on at the next ten. The minus: takes this floor's blocks away,
+   * or the floor below when none of this one's lie yet, and goes on at its first.
+   */
+  const addRow = floor < ROW - 1 ? (floor + 1) * ROW + 1 : undefined;
+  const removeRow = count > 0 ? (laid > 0 ? floor : floor - 1) * ROW + 1 : undefined;
+  const jumpTo = (to: number) => {
+    // While a beam slides in the row buttons stand as they are, and wait.
+    if (phase !== "build") return;
+    const w = world.current;
+    onJump(to, w ? getComputedStyle(w).transform : undefined);
+  };
+  const side = sideAt(l);
   const hanging = count < TOTAL ? hangingAt(l, floor, laid + 1) : undefined;
   const flagW = 0.45 * s;
   const flagH = 1.1 * s;
@@ -616,15 +556,7 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
 
   return (
     <>
-      <div
-        className="zt-scene"
-        ref={scene}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onWheel={onWheel}
-      >
+      <div className="zt-scene" ref={scene} onPointerDown={onPointerDown}>
         <div className="zt-world" ref={world} style={{ width: l.w, height: l.worldH }}>
           <Backdrop layout={l} />
           {roof && (
@@ -657,17 +589,6 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
                 <Roof w={box.width} h={box.height} />
               </div>
             </>
-          )}
-          {addRow !== undefined && (
-            <AddRow
-              at={plusAt(l, floor + 1)}
-              size={PLUS * s}
-              label={t(ADD_ROW_TEXT)}
-              onAdd={() => {
-                const w = world.current;
-                onJump(addRow, w ? getComputedStyle(w).transform : undefined);
-              }}
-            />
           )}
           {Array.from({ length: beams }, (_, f) => (
             <div
@@ -710,14 +631,36 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
               </div>
             </div>
           )}
-          <div className="zt-layer zt-kid" ref={kid} style={{ width: kidW, height: kidH }}>
-            <Kid pose={pose} />
-          </div>
         </div>
         {hanging && phase === "build" && count === mounted.count && !looking && (
           <TapHint x={hanging.x} y={hanging.y - cameraAt(l, floor)} r={0.75 * s} side={laid >= ROW - 2 ? "left" : "right"} />
         )}
         <FeedbackLayer effects={effects} />
+        {(phase === "build" || phase === "beam") && (
+          <>
+            <div
+              className="zt-look"
+              ref={track}
+              role="presentation"
+              title={t(LOOK_TEXT)}
+              style={{ left: side.x - side.width / 2, width: side.width }}
+              onPointerDown={onSlideDown}
+              onPointerMove={onSlideMove}
+              onPointerUp={onSlideUp}
+              onPointerCancel={onSlideUp}
+            >
+              <div className="zt-look-thumb" ref={thumb}>
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M7.5 10 L12 5.5 L16.5 10 M7.5 14 L12 18.5 L16.5 14" />
+                </svg>
+              </div>
+            </div>
+            <div className="zt-rows">
+              <RowButton kind="remove" label={t(REMOVE_ROW_TEXT)} onPress={removeRow === undefined ? undefined : () => jumpTo(removeRow)} />
+              <RowButton kind="add" label={t(ADD_ROW_TEXT)} onPress={addRow === undefined ? undefined : () => jumpTo(addRow)} />
+            </div>
+          </>
+        )}
       </div>
       {phase === "end" && ending}
     </>
@@ -725,31 +668,35 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
 }
 
 /**
- * The small plus beside the next row, where that row will stand: a tap lays the rest of this floor and goes on at the
- * next ten (11, 21 …), the camera riding up like an elevator. Grown-ups' way on, so it is small and quiet (user feedback,
- * 25 November 2026: the elevator panel's big arrows were far too loud; going back a ten is gone with them – the house
- * is swiped down instead). Only a tap right on it goes on (no grown tap area), never a press elsewhere; a quick second
- * tap changes nothing.
+ * A row added or taken away, in the top right corner (user request, 12 December 2026: the small dashed plus beside the
+ * next row wasn't understood and hardly seen): a paper tile with a row of three blocks on its beam and a round green plus
+ * or an orange minus over it. A grown-up's way to another ten, never a press elsewhere; a quick second tap changes
+ * nothing (`screenTap`). Where it can't go on (the top floor, nothing laid) it stays, faded, so the pair stands still.
  */
-function AddRow({ at, size, label, onAdd }: { at: Point; size: number; label: string; onAdd: () => void }) {
+function RowButton({ kind, label, onPress }: { kind: "add" | "remove"; label: string; onPress?: () => void }) {
+  const go = () => {
+    if (onPress && screenTap()) onPress();
+  };
   return (
     <button
       type="button"
-      className="zt-add"
+      className={`zt-row zt-row-${kind}`}
       aria-label={label}
-      style={{ width: size, height: size, transform: centred(at, size, size) }}
+      title={label}
+      disabled={!onPress}
       onPointerDown={(e: PointerEvent) => {
         e.stopPropagation();
-        if (screenTap()) onAdd();
+        go();
       }}
-      onClick={noPointerClick(() => {
-        if (screenTap()) onAdd();
-      })}
+      onClick={noPointerClick(go)}
     >
-      <svg viewBox="0 0 40 40" aria-hidden>
-        <circle cx="20" cy="20" r="17" />
-        <path className="zt-add-edge" d="M20 12 V28 M12 20 H28" />
-        <path className="zt-add-cross" d="M20 12 V28 M12 20 H28" />
+      <svg viewBox="0 0 48 48" aria-hidden>
+        <rect className="zt-row-beam" x="3" y="40" width="42" height="4.5" rx="1.5" />
+        <rect x="4.5" y="27" width="12.5" height="13" rx="2" fill="#e8574a" />
+        <rect x="17.75" y="27" width="12.5" height="13" rx="2" fill="#f2b632" />
+        <rect x="31" y="27" width="12.5" height="13" rx="2" fill="#4a9be0" />
+        <circle className="zt-row-badge" cx="24" cy="13" r="11" />
+        <path className="zt-row-sign" d={kind === "add" ? "M24 7.5 V18.5 M18.5 13 H29.5" : "M18.5 13 H29.5"} />
       </svg>
     </button>
   );

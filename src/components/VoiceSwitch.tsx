@@ -1,9 +1,8 @@
-import type { KeyboardEvent, PointerEvent } from "react";
+import { type KeyboardEvent, type PointerEvent, useState } from "react";
 import { useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
-import pictures from "./bilder/stimme-*.webp?glob";
+import { useTimers } from "@/lib/timers";
 import "./voiceSwitch.css";
-import { VOICE_SWITCH_FILES } from "./voiceSwitchPictures";
 
 /**
  * One tap on a grown-ups' note in the corner acts at once, as the finger lands (or Enter / Space, or a screen reader): the loudspeaker and
@@ -24,20 +23,36 @@ export const tapProps = (onTap: () => void) => ({
   onClick: noPointerClick(onTap),
 });
 
+/** How long the slip saying what a tap did stays (its fading in and out included, `voice-told` in voiceSwitch.css). */
+export const VOICE_TOLD_MS = 1800;
+
 /**
  * The switch for the voice that reads a story, for grown-ups who would rather tell it to the child in their own words:
  * a paper note in the top right corner, hanging from the picture's top edge right beside the fullscreen note (or in the
  * very corner while that is away), clipped on like it – one look and one place in every game that has it (user
  * request, 10 December 2026: before, each game put a drawn loudspeaker at the bottom where it found room). It places
- * itself (`.voice-corner` in voiceSwitch.css): a game only mounts it, never moves or restyles it. On it a painted
- * picture of Tapsi reading aloud, or keeping quiet with a finger on the lips when the voice is off (`stimme-an.webp`,
- * `stimme-aus.webp`, `voiceSwitchPictures.ts`); until they are made the drawn wooden loudspeaker stands in, its bubble
- * giving way to a red cross when off. Only in Gefühle's „Alltagssituationen“ and the chapter books read aloud
- * (`ChapterBook`; user decisions, November 2026) – no other game gets one. One tap switches the voice off or on; the
- * sounds stay. The padding round it keeps a tap that just missed it from turning the page or going on.
+ * itself (`.voice-corner` in voiceSwitch.css): a game only mounts it, never moves or restyles it. On it a mouth seen
+ * from the side, an open wedge in the fox's orange with sound waves, over a small slider that is plainly on or off
+ * (`MouthSlider`; user choice of several drafts, 12 December 2026: „mehr verständlich, dass es um Stimme geht, einfach
+ * simpel“ and „eine Art Button, der aussieht wie etwas, das man an- oder ausschaltet“ – a wooden loudspeaker read as
+ * music, a painted Tapsi was too busy at a fingertip's size, and heads and lips drawn in profile looked unnatural).
+ * Only in Gefühle's „Alltagssituationen“ and the stories read aloud (`ChapterBook`, every one of them; user decisions,
+ * November and December 2026) – no other game gets one. One tap switches the voice off or on; the sounds stay. The
+ * padding round it keeps a tap that just missed it from turning the page or going on. Each tap says for a moment
+ * what it did, on a small slip under the note („Voice off“ / „Voice on“, `VOICE_TOLD_MS`; user request, 12 December
+ * 2026), so a grown-up is sure without studying the sign.
  */
 export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const t = useT();
+  const { later, clearAll } = useTimers();
+  // What the last tap did, shown for a moment; `n` counts the taps, so a second tap starts the slip anew.
+  const [told, setTold] = useState<{ on: boolean; n: number } | null>(null);
+  const toggle = () => {
+    onToggle();
+    clearAll();
+    setTold((last) => ({ on: !on, n: (last?.n ?? 0) + 1 }));
+    later(() => setTold(null), VOICE_TOLD_MS);
+  };
   const label = on
     ? t({
         de: "Stimme ausschalten",
@@ -58,40 +73,45 @@ export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => voi
         ru: "Включить голос",
       });
 
-  const picture = pictures[on ? VOICE_SWITCH_FILES.on : VOICE_SWITCH_FILES.off];
-
   return (
     <div className="voice-corner" onPointerDown={(e) => e.stopPropagation()}>
-      <button type="button" className="story-voice" aria-pressed={on} aria-label={label} title={label} data-tap-keep {...tapProps(onToggle)}>
-        {picture ? <img className="story-voice-picture" src={picture} alt="" draggable={false} /> : <Loudspeaker on={on} />}
+      <button type="button" className="story-voice" aria-pressed={on} aria-label={label} title={label} data-tap-keep {...tapProps(toggle)}>
+        <MouthSlider on={on} />
       </button>
+      <span className="voice-told" role="status">
+        {told && (
+          <span key={told.n} className="voice-told-slip">
+            {told.on
+              ? t({ en: "Voice on", de: "Stimme an", zh: "语音已打开", hi: "आवाज़ चालू", es: "Voz encendida", ar: "صوت الراوي يعمل", ru: "Голос включён" })
+              : t({ en: "Voice off", de: "Stimme aus", zh: "语音已关闭", hi: "आवाज़ बंद", es: "Voz apagada", ar: "صوت الراوي متوقف", ru: "Голос выключен" })}
+          </span>
+        )}
+      </span>
     </div>
   );
 }
 
-/** The drawn wooden loudspeaker standing in until the painted pictures are made: a speech bubble while on, a red cross while off. */
-function Loudspeaker({ on }: { on: boolean }) {
+/**
+ * The sign of a voice: a mouth from the side as an open wedge in the fox's orange, two sound waves coming out of it,
+ * and under it a slider – green with its knob on the right while the voice is on, grey with its knob on the left while
+ * off, when the mouth is shut and paler. Drawn in the notes' ink, still: it doesn't move by itself.
+ */
+function MouthSlider({ on }: { on: boolean }) {
   return (
-    <svg viewBox="0 0 80 84" aria-hidden>
-      {/* The box, its side and feet, one big cone: the shelf's loudspeaker, smaller. */}
-      <path className="story-voice-side" d="M44 26 L49 29 V76 L44 80 Z" />
-      <path className="story-voice-foot" d="M8 79 h7 v4 h-7 Z M35 79 h7 v4 h-7 Z" />
-      <rect className="story-voice-box" x="4" y="24" width="40" height="56" rx="5" />
-      <circle className="story-voice-ring" cx="24" cy="36" r="5" />
-      <circle className="story-voice-ring" cx="24" cy="61" r="13" />
-      <circle className="story-voice-cone" cx="24" cy="61" r="8.5" />
-      <circle className="story-voice-cap" cx="24" cy="61" r="3.4" />
+    <svg viewBox="0 0 60 66" aria-hidden>
       {on ? (
-        // A speech bubble coming out: someone is talking. Printed still, it doesn't move by itself.
-        <g className="story-voice-bubble">
-          <path d="M44 3 H74 Q78 3 78 7 V23 Q78 27 74 27 H54 L46 35 L48 27 H44 Q40 27 40 23 V7 Q40 3 44 3 Z" />
-          <circle cx="50" cy="15" r="2.6" />
-          <circle cx="59" cy="15" r="2.6" />
-          <circle cx="68" cy="15" r="2.6" />
-        </g>
+        <>
+          <path className="story-voice-mouth" d="M20 21 L33.2 14 A15 15 0 1 0 33.2 28 Z" />
+          <path className="story-voice-waves" d="M41 15 Q45 21 41 27 M47 10 Q53 21 47 32" />
+        </>
       ) : (
-        <path className="story-voice-off" d="M50 5 L70 25 M70 5 L50 25" />
+        <g className="story-voice-shut">
+          <circle className="story-voice-mouth" cx="20" cy="21" r="15" />
+          <path className="story-voice-lips" d="M20 21 L35 21" />
+        </g>
       )}
+      <rect className="story-voice-track" x="9" y="45" width="42" height="18" rx="9" />
+      <circle className="story-voice-knob" cx={on ? 42 : 18} cy="54" r="6.5" />
     </svg>
   );
 }

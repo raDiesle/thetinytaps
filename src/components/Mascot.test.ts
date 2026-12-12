@@ -80,7 +80,6 @@ describe("the shared fox and bear", () => {
     const doing: Record<string, string> = {
       "src/games/together/pairs.tsx":
         "Was gehört zusammen?: the child the doctor listens to and the hairdresser cuts, and the family the key opens the door to",
-      "src/games/tower/Kid.tsx": "Counting Tower: the child hopping onto every block of the house and up from floor to floor",
       "src/games/timer/race.tsx":
         "Timer's Rennstrecke: the child whose turn comes next, waiting on its mat at the line, hopping into the kart as the other hops out",
     };

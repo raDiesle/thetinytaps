@@ -1,6 +1,6 @@
 /*
  * A story book in chapters (`ChapterBook`: Tapsis Milchkette, Tapsi und die Schnullerfee): the page's picture as big
- * as the room above allows (.cb-picture-room, a size container), under it what the grown-up reads (.cb-words), the chapter's title over its first page; ◀ bottom left, ▶ bottom right
+ * as the room above allows (.cb-picture-room, a size container), under it what the grown-up reads (.cb-words), the chapter's title over its first page; a small, quiet ◀ bottom left (`StepBack`), a big ▶ bottom right
  * (the note switching the voice places itself in the top right corner, `VoiceSwitch`, voiceSwitch.css).
  * Nothing moves but the page changing. Before the first page, the book's choice of its stories (.cb-contents, below).
  */
@@ -12,14 +12,16 @@
   flex-direction: column;
   align-items: center;
   gap: clamp(4px, 1.2vh, 12px);
-  /* No room kept under the ✕'s corner: the picture stands in the middle, and the sides (kept free for ◀ and ▶) keep it
-     clear of the corner and the fullscreen note, so the picture gets the whole height. */
-  padding: clamp(6px, 1.6vh, 16px) max(clamp(64px, 9vw, 120px), var(--corner-clear, 0px)) clamp(6px, 1.6vh, 16px);
+  /* No room kept under the ✕'s corner: the picture stands in the middle, and the sides (kept free for ▶, and alike on
+     the left so the picture stays in the middle) keep it clear of the corner and the fullscreen note, so the picture
+     gets the whole height. */
+  padding: clamp(6px, 1.6vh, 16px) max(calc(var(--next) + var(--turn-side) + 6px), var(--corner-clear, 0px)) clamp(6px, 1.6vh, 16px);
   background: #fbf3e2;
   color: #3d3045;
   user-select: none;
-  /* ◀ and ▶: their size, their distance from the side and from the bottom. */
-  --turn: clamp(48px, 7vw, 72px);
+  /* ▶'s size (the big one: children go on, user request, 12 December 2026), and ◀'s and ▶'s distance from the side
+     and from the bottom; ◀ sizes itself, small (`StepBack`). */
+  --next: clamp(64px, 10vw, 100px);
   --turn-side: clamp(10px, 2vw, 26px);
   --turn-bottom: clamp(10px, 3vh, 26px);
 }
@@ -157,27 +159,34 @@
   line-height: 1;
 }
 
-.cb-turn {
+.cb-next {
   position: absolute;
+  right: var(--turn-side);
   bottom: var(--turn-bottom);
-  width: var(--turn);
-  height: var(--turn);
+  width: var(--next);
+  height: var(--next);
   border-radius: 50%;
   border: 3px solid #3d3045;
   background: #ffd966;
   color: #3d3045;
-  font-size: clamp(18px, 3vw, 28px);
+  font-size: calc(var(--next) * 0.42);
+  /* The ▶ sits a little right of the middle, as a triangle's weight does. */
+  padding: 0 0 0 0.12em;
   box-shadow: 0 3px 0 #3d304555;
   cursor: pointer;
 }
 
-.cb-back {
-  left: var(--turn-side);
-  background: #fffaf0;
+.cb-next:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 #3d304555;
 }
 
-.cb-next {
-  right: var(--turn-side);
+/* ◀ (`StepBack`, small and quiet, sizing itself) mirrors ▶: its middle level with ▶'s and as far from the left edge as
+   ▶'s from the right, so it never hugs the page's edge (user feedback, 12 December 2026). */
+.cb-back {
+  position: absolute;
+  left: calc(var(--turn-side) + (var(--next) - var(--step-back)) / 2);
+  bottom: calc(var(--turn-bottom) + (var(--next) - var(--step-back)) / 2);
 }
 
 /*

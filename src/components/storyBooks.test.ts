@@ -136,8 +136,10 @@ test("every chapter book opens on the shared choice, and none lists its chapters
   for (const file of books) expect(readFileSync(file, "utf8"), file).toContain("<StoryBookGame book={BOOK} />");
   // Only the shared choice opens a story in `ChapterBook`; the chapter list and its classes are gone.
   const sources = [...new Bun.Glob("src/**/*.{ts,tsx,css}").scanSync()].filter((file) => !/\.test\.tsx?$/.test(file));
-  const users = sources.filter((file) => readFileSync(file, "utf8").includes("<ChapterBook"));
+  // Each file is read once: the sources are about 20 MB, and reading them twice took the test past its 5 s.
+  const texts = sources.map((file) => [file, readFileSync(file, "utf8")] as const);
+  const users = texts.filter(([, text]) => text.includes("<ChapterBook")).map(([file]) => file);
   // Geschichten aus dem Alltag opens each story from its own card (U-01): its cards are the choice, one story each.
   expect(users.sort()).toEqual(["src/components/StoryChoice.tsx", "src/games/everyday/EverydayGame.tsx"]);
-  expect(sources.filter((file) => readFileSync(file, "utf8").includes("cb-toc"))).toEqual([]);
+  expect(texts.filter(([, text]) => text.includes("cb-toc")).map(([file]) => file)).toEqual([]);
 });

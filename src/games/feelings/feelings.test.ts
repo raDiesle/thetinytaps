@@ -272,7 +272,7 @@ test("a way back to the scene before, bottom left", () => {
   expect(day).toContain("onBack={backToScene(at.index - 1)}");
   expect(day).toContain('onBack={() => setAt({ ...at, page: "before" })}');
   const css = readFileSync("src/games/feelings/feelings.css", "utf8");
-  expect(css).toMatch(/\.fg-back \{[^}]*left: var\(--pad\)/);
+  expect(css).toMatch(/\.fg-back \{[^}]*left: calc\(var\(--pad\) /);
 });
 
 // „Alltagssituationen“ alone has a switch for its voice, for grown-ups who tell the story themselves (user decision,
@@ -284,7 +284,7 @@ test("the voice switch is Alltagssituationen's alone, and tapped", () => {
   expect(users).toEqual(["FeelingsPlay.tsx"]);
   expect(readFileSync("src/games/feelings/MoodGame.tsx", "utf8")).toContain("voice: true");
   const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
-  expect(button).toContain("{...tapProps(onToggle)}");
+  expect(button).toContain("{...tapProps(toggle)}");
   expect(button).not.toContain("useHold");
   expect(readFileSync("src/games/feelings/shared.tsx", "utf8"), "a line due while switched off stays silent").toContain("if (speaking.current) voice.say(");
 });
