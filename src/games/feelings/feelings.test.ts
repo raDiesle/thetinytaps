@@ -272,7 +272,7 @@ test("a way back to the scene before, bottom left", () => {
   expect(day).toContain("onBack={backToScene(at.index - 1)}");
   expect(day).toContain('onBack={() => setAt({ ...at, page: "before" })}');
   const css = readFileSync("src/games/feelings/feelings.css", "utf8");
-  expect(css).toMatch(/\.fg-back \{[^}]*left: var\(--pad\)/);
+  expect(css).toMatch(/\.fg-back \{[^}]*left: calc\(var\(--pad\) /);
 });
 
 // „Alltagssituationen“ alone has a switch for its voice, for grown-ups who tell the story themselves (user decision,

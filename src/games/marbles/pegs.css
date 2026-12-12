@@ -18,3 +18,8 @@
 .pegs-front {
   pointer-events: none;
 }
+
+/* A falling marble's tap area: the marble's sprite lets taps through, only this circle round it takes them. */
+.pegs-marble-tap {
+  pointer-events: all;
+}

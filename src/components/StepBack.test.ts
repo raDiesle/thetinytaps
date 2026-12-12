@@ -49,4 +49,20 @@ describe("the way back", () => {
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(72);
     expect(Math.min(next, ...sizes)).toBeGreaterThan(stepBackMax() * 1.3);
   });
+
+  // ◀ mirrors ▶ (user feedback, 12 December 2026: it hugged the page's left edge and looked out of place): its middle
+  // level with ▶'s and as far from the left edge as ▶'s middle from the right.
+  test("◀ mirrors ▶, level with it and as far from its edge", () => {
+    const rule = (css: string, name: string) => css.slice(css.indexOf(`${name} {`), css.indexOf("}", css.indexOf(`${name} {`)));
+    const book = readFileSync("src/components/chapterBook.css", "utf8");
+    expect(rule(book, ".cb-next")).toContain("right: var(--turn-side);");
+    expect(rule(book, ".cb-next")).toContain("bottom: var(--turn-bottom);");
+    expect(rule(book, ".cb-back")).toContain("left: calc(var(--turn-side) + (var(--next) - var(--step-back)) / 2);");
+    expect(rule(book, ".cb-back")).toContain("bottom: calc(var(--turn-bottom) + (var(--next) - var(--step-back)) / 2);");
+    const feelings = readFileSync("src/games/feelings/feelings.css", "utf8");
+    expect(rule(feelings, ".fg-next")).toContain("right: var(--pad);");
+    expect(rule(feelings, ".fg-next")).toContain("bottom: var(--pad);");
+    expect(rule(feelings, ".fg-back")).toContain("left: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);");
+    expect(rule(feelings, ".fg-back")).toContain("bottom: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);");
+  });
 });

@@ -972,10 +972,11 @@
 }
 
 /* ◀, the way back: bottom left, as ▶ is bottom right – from the choices to the scene, from a scene to the one before.
-   Small and quiet (`StepBack` sizes itself), level with ▶'s middle. */
+   Small and quiet (`StepBack` sizes itself), mirroring ▶: its middle level with ▶'s and as far from the left edge as
+   ▶'s from the right (user feedback, 12 December 2026: hugging the edge it looked out of place). */
 .fg-back {
   position: absolute;
-  left: var(--pad);
+  left: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);
   bottom: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);
   z-index: 7;
 }

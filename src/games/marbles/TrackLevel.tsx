@@ -25,12 +25,14 @@ import { COLOR_TRACK } from "./colorTrack";
 import { Piece as Layer, PieceRoom, SETTLED_S } from "./trackPieces";
 import { type ColorSort, INK, TrackLook, type TrackTheme } from "./trackTheme";
 import { BALL_R, type Pt } from "./path";
+import { type Quirk, quirkDealer } from "./trackQuirks";
 import { useDevice } from "@/lib/device";
 import { useAppLanguage, useT } from "@/lib/language";
 import { songBeat, songFor } from "./song";
 import { shuffle } from "@/lib/random";
 import {
   playBoing,
+  playHop,
   playChime,
   playChimeNote,
   playClick,
@@ -139,10 +141,29 @@ const HOP_H = 34;
 const HOP_LEN = 130;
 /** The soap bubble bursts above the basket. */
 const POP_MS = 600;
-/** A tapped thing hops this high and this long, twirling, and rolls on a bit faster (K-03). */
-const NUDGE_MS = 520;
-const NUDGE_H = 70;
-const NUDGE_BOOST = 320;
+/**
+ * A tapped thing hops this high and this long, twirling, and zooms on faster for a moment (K-03, made plain on 12
+ * December 2026: the old push of 320 units a second was eaten at once wherever a part sets the speed – the song's bars,
+ * a wheel, a funnel, the loop – so children hardly saw their tap do anything). The turbo multiplies how fast a thing
+ * goes everywhere (`pace`), each tap adding `TURBO_TAP` up to `TURBO_MAX`, and fades by `TURBO_FADE` a second.
+ */
+const NUDGE_MS = 650;
+const NUDGE_H = 110;
+const TURBO_TAP = 0.8;
+const TURBO_MAX = 1.4;
+const TURBO_FADE = 0.55;
+/** How high a quirk throws a thing (`trackQuirks.ts`): a springy wall, the seesaw's fling, a drum's bounce, a hop in the lower stretch. */
+const QUIRK_HOP = { spring: 80, fling: 150, drum: 70, stretch: 90 };
+/** When a hop's landing thump sounds, in seconds. */
+const HOP_LAND_S = (NUDGE_MS / 1000) * 0.9;
+/** The bars of row 9, first and last, whose scale a thing with the quirk `scaleDown` plays downwards. */
+const ROW9_BARS = [BARS.findIndex((b) => b.row === ROW9), BARS.findLastIndex((b) => b.row === ROW9)] as const;
+/** Whether a thing meets this surprise on its way. */
+const has = (m: Marble, quirk: Quirk) => m.quirks.includes(quirk);
+/** The turbo a quirk gives (the loop's, the tunnel's). */
+const QUIRK_TURBO = 1;
+/** Speed streaks show behind a thing from this much turbo on. */
+const STREAKS_FROM = 0.15;
 /** Just before and in the tunnel nothing hops, or it would show over the tunnel's roof. */
 const NO_HOP = { x0: TUNNEL.x0 - 260, x1: TUNNEL.x1 + BALL_R };
 /** A tap on the seesaw holds it tipped this long. */
@@ -185,7 +206,7 @@ const WALL = { x: 0, y: -TOP_ROOM, w: VIEW_W, h: TRACK_H + TOP_ROOM };
 /** With the camera's top lower than this on the wall, the shelf is cut off, and the ⬆ button shows. */
 const UP_SHOWN_BELOW = 40;
 
-/** Half the side, in world units, of the small layer a rolling thing is drawn in: its tap circle (56) and a bit more, since the layer shows what lies outside it too. */
+/** Half the side, in world units, of the small layer a rolling thing is drawn in: its tap circle (56) and a bit more; what reaches beyond it (the speed streaks, `Streaks`) shows by `overflow: visible`, while taps land only inside. */
 const MARBLE_PAD = 60;
 
 /**
@@ -217,8 +238,20 @@ interface Marble {
   color: string;
   /** A marble's pattern, which the tunnel changes. */
   look: BallLook;
-  /** When it was tapped and hopped (K-03). */
+  /** When it was tapped and hopped (K-03), or a quirk threw it up. */
   nudged: number;
+  /** How high its latest hop goes. */
+  hopH: number;
+  /** Its turbo just now (0 – `TURBO_MAX`): how much faster than usual it goes, fading by itself. */
+  turbo: number;
+  /** Which way it moves, in radians, for its speed streaks. */
+  heading: number;
+  /** The surprises it meets on its way (`trackQuirks.ts`), and how many drums and walls it has bounced off. */
+  quirks: Quirk[];
+  /** It has hopped at its lower stretch already (`stretchHop` throws it up once). */
+  stretchHopped: boolean;
+  /** How far above its path it was drawn last frame, so its heading follows the path, not its hops. */
+  lastLift?: number;
   /** The line of the song it plays on row 1 (K-11), counted from the round's first; -1 before its first bar. */
   line: number;
   /** Picked from the shelf: it flies from there into the hopper, starting at `at`. */
@@ -346,6 +379,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const glitters = useRef<Glitter[]>([]);
   const peek = useRef({ at: -Infinity, animal: look.peekers[0] });
   const [magicStart] = useState(() => Math.floor(Math.random() * MAGIC.length));
+  /** Deals each thing let out its surprises, never one the thing before had (`trackQuirks.ts`). */
+  const [dealQuirks] = useState(() => quirkDealer());
   const svg = useRef<SVGSVGElement>(null);
   // Where the moving pieces of the world's stretch land, behind and in front of the rolling things (`Piece`).
   const [backPieces, setBackPieces] = useState<HTMLDivElement | null>(null);
@@ -413,7 +448,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     const line = lines[m.line % lines.length];
     const beat = songBeat(line, bar);
     if (beat) {
-      const beatS = BAR_STEP / (SONG_SPEED * ROLLER[m.kind].pace);
+      const beatS = BAR_STEP / (SONG_SPEED * ROLLER[m.kind].pace * (1 + m.turbo));
       sound(() => playSongNote(beat.freq, beat.beats * beatS, m.kind === "iron"));
     }
     if (bar === SONG_BARS - 1 && m.line % lines.length === lines.length - 1) dance(t);
@@ -486,7 +521,11 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     switch (event.kind) {
       case "note":
         if (event.bar < SONG_BARS) singBar(event.bar, t, m);
-        else playBar(event.bar, t, kind);
+        // Row 9's scale runs downwards under a thing with that quirk: its bars light up as it passes, the notes mirrored.
+        else if (has(m, "scaleDown") && event.bar >= ROW9_BARS[0] && event.bar <= ROW9_BARS[1]) {
+          bars.current[event.bar] = t;
+          sound(() => playCountNote(ROW9_BARS[0] + ROW9_BARS[1] - event.bar));
+        } else playBar(event.bar, t, kind);
         break;
       case "bell":
         spots.current[event.slot].hit = t;
@@ -505,23 +544,35 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
         break;
       case "seesaw":
         sound(kind === "iron" ? playThump : playBoing);
+        if (has(m, "seesawFling")) {
+          seesawTapped.current = t;
+          hopUp(m, t, QUIRK_HOP.fling);
+          sound(() => playHop(HOP_LAND_S));
+        }
         break;
       case "bump":
         bumps.current[event.turn] = t;
         sound(() => playKnock(520 + (event.turn % 4) * 130));
+        if (has(m, "springWalls")) {
+          hopUp(m, t, QUIRK_HOP.spring);
+          sound(playBoing);
+        }
         break;
       case "loop":
         looped.current = t;
         sound(playWhoosh);
+        if (has(m, "loopTurbo")) boost(m, QUIRK_TURBO);
         break;
       case "drum":
         playDrum(event.drum, t);
+        if (has(m, "drumBounce")) hopUp(m, t, QUIRK_HOP.drum);
         break;
       case "chime":
         playChimeAt(event.chime, t);
         break;
       case "tunnel":
         magic(m, t);
+        if (has(m, "tunnelZoom")) boost(m, QUIRK_TURBO);
         break;
       case "flap":
         flapHit.current = t;
@@ -530,8 +581,15 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       case "cue":
         cues.current[event.cue] = t;
         sound(() => look.cue(event.cue, kind));
+        if (has(m, "stretchHop") && !m.stretchHopped) {
+          m.stretchHopped = true;
+          hopUp(m, t, QUIRK_HOP.stretch);
+          sound(() => playHop(HOP_LAND_S));
+        }
         break;
       case "gate":
+        if (has(m, "gateDip")) ringGate(t);
+        break;
       case "basket":
         break;
     }
@@ -608,6 +666,23 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     return next === 0;
   };
 
+  /**
+   * Before each new thing the run rebuilds one of its spots by itself (user request, 12 December 2026: every ball should
+   * find something behaving differently): a spot picked at random, never the one rebuilt last, takes another part, also
+   * one the child put in. A spot a thing rolls through takes it once that thing is out, as a tap does.
+   */
+  const rebuiltLast = useRef(-1);
+  const rebuildOne = () => {
+    const choices = SLOTS.map((_, i) => i).filter((i) => i !== rebuiltLast.current);
+    const i = choices[Math.floor(Math.random() * choices.length)];
+    rebuiltLast.current = i;
+    const now = spots.current[i].pending ?? build.current[i];
+    const others = PIECES.filter((p) => p !== now);
+    const piece = others[Math.floor(Math.random() * others.length)];
+    if (busy(i)) spots.current[i].pending = piece;
+    else put(i, piece, levelNow());
+  };
+
   /** A tap on a spot swaps its part. */
   const swap = (i: number, e: PointerEvent) => {
     if (done.current) return;
@@ -636,15 +711,34 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     sound(() => look.cue(cue, "marble"));
   };
 
-  /** A rolling thing gets a little push: a hop with a twirl, and a bit more speed (K-03). */
-  const nudge = (m: Marble, t: number) => {
+  /**
+   * A thing hops `h` high with a twirl – unless it rides a chair or a bucket, shrinks into a wormhole, or is about to
+   * go into the tunnel, whose roof it would show over. A hop already going on is not cut short by a lower one.
+   */
+  const hopUp = (m: Marble, t: number, h: number) => {
     if (m.fly) return;
     const nearTunnel = m.x > NO_HOP.x0 && m.x < NO_HOP.x1 && Math.abs(m.y - rowY(ROW3, m.x)) < 60;
     const zone = zoneAt(routeOf(m), m.s);
-    // Riding a chair or a bucket, or inside a wormhole, it stays where it is.
-    if (!nearTunnel && !zone?.carry && !zone?.scale) m.nudged = t;
-    if (!zone?.speed && !ROLLER[m.kind].float) m.v = Math.min(ROLL.max, m.v + NUDGE_BOOST);
+    if (nearTunnel || zone?.carry || zone?.scale) return;
+    const k = (t - m.nudged) / NUDGE_MS;
+    if (k >= 0 && k < 0.5 && m.hopH > h) return;
+    m.nudged = t;
+    m.hopH = h;
+  };
+
+  /** A thing zooms on faster for a moment (its turbo, fading by itself); the soap bubble floats on as it does. */
+  const boost = (m: Marble, amount: number) => {
+    if (ROLLER[m.kind].float) return;
+    m.turbo = Math.min(TURBO_MAX, m.turbo + amount);
     sound(playWhoosh);
+  };
+
+  /** A rolling thing tapped: it hops with a twirl and zooms on faster (K-03); every tap adds to its turbo. */
+  const nudge = (m: Marble, t: number) => {
+    if (m.fly) return;
+    hopUp(m, t, NUDGE_H);
+    if (ROLLER[m.kind].float) sound(playWhoosh);
+    else boost(m, TURBO_TAP);
   };
 
   /** The switch flips to the other way, „klack“ (K-01); a marble that hasn't got there yet takes the new way. */
@@ -700,8 +794,11 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       if (zone?.speed) m.v = zone.speed;
       else if (kind.float) m.v = ROLL.float;
       else m.v = rolled(m.v, pointAt(routeOf(m), m.s).slope, dt);
-      m.s += m.v * kind.pace * dt;
-      m.dist += m.v * kind.pace * dt;
+      // A turbo speeds it up everywhere but where it rides a chair or bucket, whose machine keeps its own pace.
+      const pace = kind.pace * (zone?.carry ? 1 : 1 + m.turbo);
+      m.turbo = Math.max(0, m.turbo - TURBO_FADE * dt);
+      m.s += m.v * pace * dt;
+      m.dist += m.v * pace * dt;
       // Fire what it passed; at the end of a section go on to the next one, taking the part that is in the spot, or the way the switch is set to, now.
       for (;;) {
         const route = routeOf(m);
@@ -725,9 +822,13 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       // The tennis ball hops along the rows, also over the song's bars, which only set an even speed (K-11).
       m.hop += (((!here || here.kind === "note") && spotOf(m.section) < 0 ? 1 : 0) - m.hop) * Math.min(1, dt * 10);
       m.spin += (pt.x - m.x) / kind.r;
+      const ground = m.y + (m.lastLift ?? 0);
+      if (Math.hypot(pt.x - m.x, pt.y - ground) > 0.5) m.heading = Math.atan2(pt.y - ground, pt.x - m.x);
       m.x = pt.x;
       const k = (t - m.nudged) / NUDGE_MS;
-      m.y = pt.y - lift(m, t) - (k >= 0 && k < 1 ? NUDGE_H * 4 * k * (1 - k) : 0);
+      const up = lift(m, t) + (k >= 0 && k < 1 ? m.hopH * 4 * k * (1 - k) : 0);
+      m.lastLift = up;
+      m.y = pt.y - up;
     }
     const arrived = marbles.current.filter((m) => m.section === lastSection && m.s >= routeOf(m).total);
     if (arrived.length) {
@@ -817,6 +918,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   /** Lets a thing into the run at the hopper, or first flies it there from the shelf. */
   const release = (kind: Roller, from?: Pt, color?: string) => {
     const id = nextId.current++;
+    // From the second thing on the run rebuilds one spot itself, so each finds it changed.
+    if (id > 0) rebuildOne();
     const start = from ?? HOPPER;
     lookingUp.current = false;
     marbles.current.push({
@@ -825,6 +928,11 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       color: color ?? BRIGHT_COLORS[id % BRIGHT_COLORS.length],
       look: "plain",
       nudged: -Infinity,
+      hopH: NUDGE_H,
+      turbo: 0,
+      heading: 0,
+      quirks: dealQuirks(),
+      stretchHopped: false,
       line: -1,
       fly: from ? { from, at: levelNow() } : null,
       dist: 0,
@@ -1130,6 +1238,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                   }}
                 >
                   <circle r="56" fill="transparent" />
+                  {m.turbo > STREAKS_FROM && !zone?.carry && <Streaks r={ROLLER[m.kind].r} heading={m.heading} strength={m.turbo / TURBO_MAX} />}
                   {Carrier && <Carrier layer="back" />}
                   <RollerBody
                     kind={m.kind}
@@ -1240,6 +1349,28 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * Three soft speed streaks behind a thing with a turbo (`strength` 0–1), pointing away from where it goes. Drawn in the
+ * thing's own small layer (reaching out of its `MARBLE_PAD`), so they cost no painting of the wall.
+ */
+function Streaks({ r, heading, strength }: { r: number; heading: number; strength: number }) {
+  const long = 22 + 30 * Math.min(1, strength);
+  return (
+    <g transform={`rotate(${(heading * 180) / Math.PI})`} opacity={Math.min(1, 0.35 + strength)} aria-hidden>
+      {/* Each streak white on a dark edge, so it shows on the light walls and in the starry sky alike */}
+      {[-10, 0, 10].map((dy, i) => {
+        const x2 = -r - 5 - long * (i === 1 ? 1 : 0.7);
+        return (
+          <g key={dy} strokeLinecap="round">
+            <line x1={-r - 5} y1={dy} x2={x2} y2={dy * 1.25} stroke={INK} strokeOpacity="0.45" strokeWidth="11" />
+            <line x1={-r - 5} y1={dy} x2={x2} y2={dy * 1.25} stroke="#fff" strokeWidth="6" />
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
