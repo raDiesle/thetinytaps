@@ -4,26 +4,24 @@ import { ROW } from "./names";
 // worked out from the screen's width and height. Pure numbers, so `layout.test.ts` checks every screen.
 //
 // A floor of ten blocks spans the screen's width (user request, 24 November 2026: use the width, a house built row by
-// row, ten across, then the next ten on top), with a ledge on the left where the child waits for a floor's first block
-// and, on the right, a narrow strip for the slider that looks up and down the house. The blocks are as big as that
-// allows (user feedback, 25 November 2026: bigger blocks – the elevator panel that took a column of its own went).
+// row, ten across, then the next ten on top), the beam reaching a little past both ends and, on the right, a narrow
+// strip for the slider that looks up and down the house. The blocks are as big as that allows (user feedback, 25
+// November 2026: bigger blocks – the elevator panel that took a column of its own went).
 // The world is as tall as the whole house with its roof and a sky above it; the camera moves up a floor with each ten,
 // as in a jump-and-run, and the slider moves it along the house.
 
 /** A block's width and height (it is square): `s`. The beam laid over a full floor is this much of it. */
 export const BEAM = 0.22;
-/** The ledge on the beam's left end, where the child stands before a floor's first block. */
-export const LEDGE = 0.9;
-/** How far the beam reaches past the floor's right end. */
+/** How far the beam reaches past the floor's ends (no figure waits on a ledge there any more, user feedback, 12 December 2026). */
 export const OVERHANG = 0.15;
+/** The beam's reach past the floor's left end: as on the right. */
+export const LEDGE = OVERHANG;
 /** The strip right of the beam for the slider that looks along the house, in blocks. */
 export const SIDE_ROOM = 0.45;
 /** The roof's height and how far it reaches past the floor on each side. */
 export const ROOF = 2.4;
 export const EAVE = 0.3;
-/** The child's height (Mascot's 200 × 300, so its width is two thirds of it). */
-export const KID = 1.25;
-/** How far above a floor's top the hanging block's bottom waits: beside the child's head, clear of its paws. */
+/** How far above a floor's top the hanging block's bottom waits. */
 export const HANG = 0.3;
 
 /** A point. */
@@ -43,7 +41,7 @@ export interface HouseLayout {
   floorH: number;
   /** The left edge of each floor's first block. */
   x0: number;
-  /** The beam's left end (the ledge's) and its width. */
+  /** The beam's left end and its width. */
   beamLeft: number;
   beamW: number;
   /** The meadow's line, where the first floor stands, in world pixels from the world's top. */
@@ -52,9 +50,6 @@ export interface HouseLayout {
   worldH: number;
   /** Where a floor's top stands on the screen while it is built (pixels from the screen's top). */
   anchor: number;
-  /** The child's size. */
-  kidW: number;
-  kidH: number;
 }
 
 /**
@@ -63,7 +58,7 @@ export interface HouseLayout {
  */
 export function houseLayout(w: number, h: number, frame = 0): HouseLayout {
   const edge = frame + Math.max(4, 0.006 * w);
-  // The house with its ledge, overhang and the slider's strip across the screen; a floor at most a fifth of the screen
+  // The house with its beam's overhangs and the slider's strip across the screen; a floor at most a fifth of the screen
   // high, so the floor below and the hanging block above stay in view.
   const room = w - 2 * edge;
   const across = LEDGE + ROW + OVERHANG + SIDE_ROOM;
@@ -75,9 +70,9 @@ export function houseLayout(w: number, h: number, frame = 0): HouseLayout {
   const sky = Math.max(h, 4 * s);
   const ground = sky + ROOF * s + ROW * floorH;
   const meadow = Math.max(0.12 * h, 0.6 * s);
-  // A floor's top a little above the screen's middle: the hanging block and the child's head above it, below the top
-  // corner's notes, and as much as fits of the floors already built below.
-  const anchor = Math.max(0.4 * h, (KID + 0.2) * s + 0.08 * h);
+  // A floor's top a little above the screen's middle: the hanging block above it, below the top corner's notes, and as
+  // much as fits of the floors already built below.
+  const anchor = Math.max(0.4 * h, (1 + HANG + 0.2) * s + 0.08 * h);
   return {
     w,
     h,
@@ -89,15 +84,13 @@ export function houseLayout(w: number, h: number, frame = 0): HouseLayout {
     ground,
     worldH: ground + meadow,
     anchor,
-    kidW: (KID * s * 2) / 3,
-    kidH: KID * s,
   };
 }
 
 /** The bottom of floor `f` (0 for 1–10), where its blocks stand: the meadow, or the beam of the floor below. */
 export const floorBottom = (l: HouseLayout, f: number) => l.ground - f * l.floorH;
 
-/** The top of floor `f`'s blocks, where the child walks and the beam is laid. */
+/** The top of floor `f`'s blocks, where the beam is laid. */
 export const floorTop = (l: HouseLayout, f: number) => floorBottom(l, f) - l.s;
 
 /** The middle of the block at place `k` (1 to 10) of floor `f`. */
@@ -114,10 +107,6 @@ export function lookRange(l: HouseLayout, f: number): { top: number; bottom: num
 /** The middle of the block waiting on the crane's hook above place `k` of floor `f`. */
 export const hangingAt = (l: HouseLayout, f: number, k: number): Point => ({ x: l.x0 + (k - 0.5) * l.s, y: floorTop(l, f) - HANG * l.s - l.s / 2 });
 
-/** Where the child's feet stand on floor `f` with `k` of its blocks laid: on the ledge for none, else on the k-th. */
-export const feetAt = (l: HouseLayout, f: number, k: number): Point =>
-  k === 0 ? { x: l.beamLeft + (LEDGE * l.s) / 2, y: floorBottom(l, f) } : { x: l.x0 + (k - 0.5) * l.s, y: floorTop(l, f) };
-
 /** The camera (the world's pixel at the screen's top) while floor `f` is built: its top at `anchor`, never past the meadow. */
 export function cameraAt(l: HouseLayout, f: number): number {
   return Math.min(l.worldH - l.h, Math.max(0, floorTop(l, f) - l.anchor));
@@ -127,7 +116,7 @@ export function cameraAt(l: HouseLayout, f: number): number {
 export const roofTop = (l: HouseLayout) => floorBottom(l, ROW) - ROOF * l.s;
 export const flagTop = (l: HouseLayout) => roofTop(l) - 1.1 * l.s;
 
-/** The camera on the roof going on: the roof and the child on the ledge under it in view. */
+/** The camera on the roof going on: the roof and the top floor under it in view. */
 export const cameraAtRoof = (l: HouseLayout) => Math.max(0, Math.min(cameraAt(l, ROW - 1), roofTop(l) - 0.3 * l.h));
 
 /**

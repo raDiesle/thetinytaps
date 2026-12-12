@@ -568,8 +568,16 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
   },
   {
     href: "/zaehlturm/",
-    note: "L-18: das Fuchs- oder Bärenkind („Junge / Mädchen“) hüpft auf jeden neuen Klotz des Hauses, springt auf den Balken jedes vollen Stockwerks und winkt vom Dach – es ist das Spiel.",
-    tasks: [{ label: "Fuchs- oder Bärenkind baut das Haus mit", work: "drawing", effort: "S", state: "done" }],
+    note: "L-18: ohne Figur – der Kran legt die Klötze, die Stimme zählt.",
+    tasks: [
+      {
+        label: "Fuchs- oder Bärenkind baut das Haus mit",
+        work: "drawing",
+        effort: "S",
+        state: "removed",
+        note: "Das Kind hüpfte auf jeden neuen Klotz, sprang auf den Balken jedes vollen Stockwerks und winkte vom Dach. Rausgenommen (Feedback 12. Dezember 2026): sah komisch aus und passte nicht ins Spiel.",
+      },
+    ],
   },
   {
     href: "/mitmachen/",

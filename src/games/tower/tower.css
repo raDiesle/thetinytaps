@@ -72,11 +72,6 @@
   overflow: visible;
 }
 
-.zt-kid > * {
-  width: 100%;
-  height: 100%;
-}
-
 /* The crane's hook with the next block on it, the rope going up out of the picture. */
 .zt-hook-art {
   position: absolute;
