@@ -31,10 +31,11 @@ export const VOICE_TOLD_MS = 1800;
  * a paper note in the top right corner, hanging from the picture's top edge right beside the fullscreen note (or in the
  * very corner while that is away), clipped on like it – one look and one place in every game that has it (user
  * request, 10 December 2026: before, each game put a drawn loudspeaker at the bottom where it found room). It places
- * itself (`.voice-corner` in voiceSwitch.css): a game only mounts it, never moves or restyles it. On it one plain sign
- * that says „voice“ at a glance: a speaking head with sound waves from its mouth, struck through in red when off
- * (`SpeakingHead`; user request, 12 December 2026: „mehr verständlich, dass es um Stimme geht, einfach simpel“ – a
- * wooden loudspeaker read as music, and a painted Tapsi reading a book was planned but too busy at a fingertip's size).
+ * itself (`.voice-corner` in voiceSwitch.css): a game only mounts it, never moves or restyles it. On it a mouth seen
+ * from the side, an open wedge in the fox's orange with sound waves, over a small slider that is plainly on or off
+ * (`MouthSlider`; user choice of several drafts, 12 December 2026: „mehr verständlich, dass es um Stimme geht, einfach
+ * simpel“ and „eine Art Button, der aussieht wie etwas, das man an- oder ausschaltet“ – a wooden loudspeaker read as
+ * music, a painted Tapsi was too busy at a fingertip's size, and heads and lips drawn in profile looked unnatural).
  * Only in Gefühle's „Alltagssituationen“ and the stories read aloud (`ChapterBook`, every one of them; user decisions,
  * November and December 2026) – no other game gets one. One tap switches the voice off or on; the sounds stay. The
  * padding round it keeps a tap that just missed it from turning the page or going on. Each tap says for a moment
@@ -75,7 +76,7 @@ export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => voi
   return (
     <div className="voice-corner" onPointerDown={(e) => e.stopPropagation()}>
       <button type="button" className="story-voice" aria-pressed={on} aria-label={label} title={label} data-tap-keep {...tapProps(toggle)}>
-        <SpeakingHead on={on} />
+        <MouthSlider on={on} />
       </button>
       <span className="voice-told" role="status">
         {told && (
@@ -91,27 +92,26 @@ export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => voi
 }
 
 /**
- * The sign of a voice: a head in profile with its mouth open and two sound waves coming from it; off, the waves are gone
- * and a red stroke runs across it, as on every „mute“ sign. Drawn in the notes' ink, still: it doesn't move by itself.
+ * The sign of a voice: a mouth from the side as an open wedge in the fox's orange, two sound waves coming out of it,
+ * and under it a slider – green with its knob on the right while the voice is on, grey with its knob on the left while
+ * off, when the mouth is shut and paler. Drawn in the notes' ink, still: it doesn't move by itself.
  */
-function SpeakingHead({ on }: { on: boolean }) {
+function MouthSlider({ on }: { on: boolean }) {
   return (
-    <svg viewBox="0 0 76 64" aria-hidden>
-      <path
-        className="story-voice-head"
-        d="M12 60 C12 50 7 44 7 33 C7 17 19 6 33 6 C44 6 51 13 52 22 L58 31 L52 33 L54 37 L51 39 L52 42 C52 47 48 49 43 48 L38 47 L38 60 Z"
-      />
+    <svg viewBox="0 0 60 66" aria-hidden>
       {on ? (
-        <g className="story-voice-waves">
-          <path d="M61 31 Q66 38 61 45" />
-          <path d="M66 25 Q74 38 66 51" />
-        </g>
+        <>
+          <path className="story-voice-mouth" d="M20 21 L33.2 14 A15 15 0 1 0 33.2 28 Z" />
+          <path className="story-voice-waves" d="M41 15 Q45 21 41 27 M47 10 Q53 21 47 32" />
+        </>
       ) : (
-        <g className="story-voice-off">
-          <path className="story-voice-off-gap" d="M8 6 L68 60" />
-          <path d="M8 6 L68 60" />
+        <g className="story-voice-shut">
+          <circle className="story-voice-mouth" cx="20" cy="21" r="15" />
+          <path className="story-voice-lips" d="M20 21 L35 21" />
         </g>
       )}
+      <rect className="story-voice-track" x="9" y="45" width="42" height="18" rx="9" />
+      <circle className="story-voice-knob" cx={on ? 42 : 18} cy="54" r="6.5" />
     </svg>
   );
 }

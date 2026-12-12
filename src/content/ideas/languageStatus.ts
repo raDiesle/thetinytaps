@@ -210,7 +210,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/abstillen/",
-    note: "Das Buch „Abstillen“ mit drei Geschichten in Kapiteln, die Tapsis Stimme vorliest (ChapterBook, 13. November 2026); ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter) kommen aus ChapterBook, die der Wahl am Anfang („Ganze Geschichte“, „Kurzfassung“, „Lesen“, „N Bilder · ca. M Min.“) stehen in allen sieben Sprachen in MilkChainGame.tsx (22. November 2026).",
+    note: "Das Buch „Abstillen“ mit drei Geschichten in Kapiteln, die Tapsis Stimme vorliest (ChapterBook, 13. November 2026); ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter) kommen aus ChapterBook, die der Wahl am Anfang („Ganze Geschichte“, „Kurzfassung“, „Lesen“, „N Bilder · ca. M Min.“) stehen in allen sieben Sprachen in MilkChainGame.tsx (22. November 2026).",
     parts: [
       {
         label: "🤱 Tapsis Milchkette",
@@ -247,7 +247,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/schnullerfee/",
-    note: "Das Buch „Schnuller stoppen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
+    note: "Das Buch „Schnuller stoppen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
     parts: [
       {
         label: "🧚 Tapsi und die Schnullerfee",
@@ -271,7 +271,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/kita/",
-    note: "Das Buch „Kita-Start“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
+    note: "Das Buch „Kita-Start“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
     parts: [
       {
         label: "🏫 Tapsi geht in die Kita",
@@ -295,7 +295,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/haare-waschen/",
-    note: "Das Buch „Haare waschen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
+    note: "Das Buch „Haare waschen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
     parts: [
       {
         label: "🛁 Tapsi und die Schaumkrone",
@@ -319,7 +319,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/grosses-bett/",
-    note: "Das Buch „Schlaf gut“ (bis 24. November 2026 „Großes Bett“, bis 26. November 2026 „Bett“) mit zwei Geschichten in Kapiteln, gewählt auf seiner ersten Seite (StoryChoice), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Der Name des Buchs (names.ts) ist in allen sieben Sprachen da.",
+    note: "Das Buch „Schlaf gut“ (bis 24. November 2026 „Großes Bett“, bis 26. November 2026 „Bett“) mit zwei Geschichten in Kapiteln, gewählt auf seiner ersten Seite (StoryChoice), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Der Name des Buchs (names.ts) ist in allen sieben Sprachen da.",
     parts: [
       {
         label: "🛏️ Tapsi's Big Bed",
