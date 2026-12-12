@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { APP_LANGUAGES } from "@/lib/language";
 import { RECORDED_GAMES } from "./recordedLines";
+import type { LanguagePack } from "./types";
 import { CLONES, VOICE_QUEUE } from "./voiceQueue";
 
 test("voice jobs have unique ids and a date", () => {
@@ -44,4 +45,17 @@ test("bun run paid knows every account's key", () => {
 test("a job's match is a regex, and bun run paid passes it on", () => {
   for (const job of VOICE_QUEUE) if (job.match) expect(() => new RegExp(job.match!, "u"), job.id).not.toThrow();
   expect(readFileSync("scripts/paid-queue.mjs", "utf8")).toContain('"--match", job.match');
+});
+
+// A job for new counting sentences must catch every one of them, in every language it records (December 2026).
+test("the job for Zählen's new things matches each of their counting sentences", async () => {
+  const job = VOICE_QUEUE.find((j) => j.id === "zaehlsaetze-neue-dinge");
+  if (!job) return;
+  const added = ["🐢", "🐱", "🐶", "🐰", "🚂", "🚒", "⛵", "🚀", "🍐", "🍊", "🧁", "✋", "👗", "🎒", "🥁", "🎻", "🌻", "🍁", "🐚", "🎃", "⚽", "🧸"];
+  const match = new RegExp(`^(?:${job.match})$`, "u");
+  for (const language of ["en", "de", "zh", "hi", "es", "ar", "ru"]) {
+    const pack = (await import(`./${language}.ts`))[language] as LanguagePack;
+    for (const thing of pack.countables.filter((c) => added.includes(c.emoji)))
+      for (let n = 1; n <= 9; n++) expect(match.test(pack.countSentence(n, thing)), `${language}: ${pack.countSentence(n, thing)}`).toBe(true);
+  }
 });

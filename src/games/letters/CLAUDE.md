@@ -162,7 +162,8 @@ the app language (🌐, `useLanguagePack()`), never in another one and never wit
   Spanish gender, German „ein“/„eine“ (`article` where the ending misleads: „eine Hand“, „ein Hase“) – and a pack
   leaves out what its grammar or culture makes awkward (no people in Russian, Polish and Spanish; Polish has no 🎻,
   „skrzypce“ having no singular). Its nine counting sentences per language (63 recordings) are made only when the user
-  asks; until then it counts with the number word alone. 22 more things came on 12 December 2026 (🐢 to 🧸).
+  asks; until then it counts with the number word alone. 22 more things came on 12 December 2026 (🐢 to 🧸), their
+  sentences queued at once (`zaehlsaetze-neue-dinge` in `voiceQueue.ts`, its match built from each pack's forms).
 - The recordings are hundreds of lines a language, so the game never loads them all (`loadAll`): Frei tippen and Zählen
   load what the next press can say as play starts and after each press (`loadAhead`: every number with the things it
   counts next – drawn one ahead, `nextThing` – and every letter with its next word); Mitmachen its number words and
