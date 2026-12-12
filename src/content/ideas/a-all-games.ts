@@ -674,5 +674,21 @@ export const allGamesIdeas: IdeaArea = {
       why: "Gleicher Preis, neueres Modell: vielleicht bessere Bilder für nichts – aber erst nach einem Blick darauf, da die jetzigen Bilder gut sind.",
       effort: "S",
     },
+    {
+      id: "A-72",
+      emoji: "🎭",
+      title: "Bilder: zweite Bilder bewegter Szenen und kleine Fehler mit einer Maske malen (Nano Banana 3)",
+      text: "Recherche „gemini-bildpreise“ (10. Dezember 2026): Nano Banana 3 bearbeitet ein Bild mit einer Schwarz-Weiß-Maske – nur das Weiße wird neu gemalt, alles andere bleibt Pixel für Pixel. `bun run image` bekommt dafür `--mask <png>` (zum Bild aus `--from` oder `--ref`). Gebraucht für (1) das zweite Bild einer bewegten Szene: Gefühle und Aufs Töpfchen haben 118 davon, und `bun run frames` sucht heute die, bei denen Gemini die ganze Szene neu gemalt hat – mit Maske um den Kopf, die Pfote oder die Kerze bleibt der Rest gleich, und das Überblenden wird ruhig. (2) Einen einzelnen Fehler in einem fertigen Bild (eine böse Stirn auf einer ruhigen Seite, ein Kuschelhase zu viel oder zu wenig), ausgebessert statt das ganze Bild neu gezeichnet. Kostet etwa so viel wie ein Bild von Lite (0,017 $ auf 1K im Batch). Erst beim nächsten solchen Bild ausprobieren, nichts Fertiges neu machen.",
+      why: "Das zweite Bild bleibt sicher dieselbe Szene, und ein Fehler kostet ein kleines Ausbessern statt eines neuen Bilds, das wieder anders aussieht.",
+      effort: "M",
+    },
+    {
+      id: "A-73",
+      emoji: "✂️",
+      title: "Bilder: Freisteller mit echter Transparenz statt Magenta-Hintergrund (Nano Banana 3)",
+      text: 'Recherche „gemini-bildpreise“ (10. Dezember 2026): Nano Banana 3 liefert mit `imageConfig.background: "TRANSPARENT"` ein PNG mit Alphakanal. Heute malt das Modell bei `--transparent` einen Magenta-Hintergrund, den das Skript ausschneidet, und /bild-erzeugen kennt die Fehler davon (dunkles Magenta in den Lücken, weiße Aufkleberränder, magentarosa durch ein Fenster, abgeschnittene Kanten). Beim nächsten `/paid-queue` mit einem Freisteller-Bogen geht derselbe Bogen einmal auch mit echter Transparenz an Nano Banana 3 (etwa 0,02 $ mehr); sind Ränder und Fell mindestens so gut, schneidet die Warteschlange Freisteller künftig so aus und der Magenta-Weg bleibt nur für Lite.',
+      why: "Saubere Ränder ohne Magentasaum und weniger nachgezeichnete Freisteller, zum Preis eines Lite-Bilds auf 1K.",
+      effort: "S",
+    },
   ],
 };
