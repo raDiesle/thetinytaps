@@ -86,6 +86,7 @@ for (const job of jobs) {
   console.log(`\n▶ ${job.id}: ${job.why}`);
   const command = ["scripts/elevenlabs-voice.mjs", "make", "--only", job.only.join(","), "--lang", job.lang.join(",")];
   if (job.voice) command.push("--voice", job.voice);
+  if (job.match) command.push("--match", job.match);
   if (job.parallel) command.push("--parallel", String(job.parallel));
   if (dry) command.push("--dry");
   // The voice script reads ELEVENLABS_API_KEY: a job on the second account gets that account's key under this name.

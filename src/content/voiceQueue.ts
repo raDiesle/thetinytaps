@@ -46,9 +46,52 @@ export interface VoiceJob {
   voice?: string;
   /** Requests at once (`--parallel`): 2 on the second account, whose plan allows 3. */
   parallel?: number;
+  /**
+   * Only lines whose whole text matches this regex (`--match`), where the parts named hold other missing lines that
+   * wait on purpose (Buchstaben & Zahlen's „Where is the little …?“, left for Tapsi's own voice).
+   */
+  match?: string;
   /** What is left to do once it is recorded (a line to switch on, a test to update); left out where the game plays the recordings as soon as they are there. */
   after?: string;
 }
 
 /** Approved and not made yet, in the order `bun run paid` records them. */
-export const VOICE_QUEUE: VoiceJob[] = [];
+/** The counting sentences of 👟 and 🧣 („drei Schuhe!“) in every app language. */
+const COUNT_SHOE_SCARF =
+  ".*(?:Schuhe?|Schals?|shoes?|scarf|scarves|zapatos?|bufandas?|حذاء|حذاءان|أحذية|जूता|जूते|मफ़लर|鞋|围巾|кроссовк[аи]|кроссовок|шарф[аов]*).*[!！]";
+
+export const VOICE_QUEUE: VoiceJob[] = [
+  // Zählen counts 👟 and 🧣 instead of the pairs 🧦 and 🧤 (user feedback and order, 12 December 2026): each language
+  // in the voice of its other counting sentences, so a count never changes voice.
+  {
+    id: "zaehlsaetze-schuh-schal",
+    why: "Zählsätze für Schuh und Schal (statt Socke und Handschuh), Tapsis eigene Stimme",
+    date: "2026-12-12",
+    only: ["buchstaben"],
+    lang: ["en", "zh", "hi", "es", "ar"],
+    account: "first",
+    match: COUNT_SHOE_SCARF,
+  },
+  {
+    id: "zaehlsaetze-schuh-schal-de",
+    why: "Zählsätze für Schuh und Schal auf Deutsch, Klon de wie die übrigen deutschen",
+    date: "2026-12-12",
+    only: ["buchstaben"],
+    lang: ["de"],
+    account: "second",
+    voice: "P8WiXqMIbsXF2nUgvRI0",
+    parallel: 2,
+    match: COUNT_SHOE_SCARF,
+  },
+  {
+    id: "zaehlsaetze-schuh-schal-ru",
+    why: "Zählsätze für Schuh und Schal auf Russisch, Klon ru wie die übrigen russischen",
+    date: "2026-12-12",
+    only: ["buchstaben"],
+    lang: ["ru"],
+    account: "second",
+    voice: "wlDm46LsfSYnFAMs48Uv",
+    parallel: 2,
+    match: COUNT_SHOE_SCARF,
+  },
+];
