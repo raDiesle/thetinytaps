@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { DRESSINGS, dressingOf, FLOORS, floorOf, placeOf } from "./floors";
+import { DRESSES, dressOf } from "./dressings";
+import { FLOORS, floorOf, placeOf } from "./floors";
 import { cameraAt, cameraAtRoof, flagTop, floorTop, hangingAt, houseLayout, lookRange, OVERHANG, roofTop, sideAt, slotAt, wholeHouse } from "./layout";
 import { ROW, TOTAL } from "./names";
 
@@ -86,20 +87,25 @@ describe("floors", () => {
     for (let n = 1; n <= TOTAL; n++) expect(floorOf(n) * ROW + placeOf(n)).toBe(n);
   });
 
-  test("no block looks like another: a floor's ten wear ten dressings, each unlike its neighbours and the one below", () => {
-    // User feedback, 25 November 2026: no box may repeat its look.
-    const looks = new Set<string>();
-    for (let n = 1; n <= TOTAL; n++) {
-      const floor = FLOORS[floorOf(n)];
-      looks.add(`${floor.pattern} ${dressingOf(n)}`);
-      if (placeOf(n) > 1) expect(dressingOf(n), `${n}`).not.toBe(dressingOf(n - 1));
-      if (n > ROW) expect(dressingOf(n), `${n}`).not.toBe(dressingOf(n - ROW));
+  test("no element comes twice: a hundred dressings, one per number, no name or part used by two", () => {
+    // User request, 12 December 2026: a crown on one block and a crown on another – whatever their colours – is a
+    // repetition, and so is a part of a combination (a rocket's fins on one block, fins on another).
+    expect(DRESSES).toHaveLength(TOTAL);
+    const things = DRESSES.flatMap((dress) => [dress.id, ...(dress.parts ?? [])]);
+    const twice = things.filter((thing, i) => things.indexOf(thing) !== i);
+    expect(twice).toEqual([]);
+    expect(new Set(Array.from({ length: TOTAL }, (_, i) => dressOf(i + 1))).size).toBe(TOTAL);
+  });
+
+  test("every dressing draws something, and a body only as plain shapes the block colours", () => {
+    for (const dress of DRESSES) {
+      expect(dress.body ?? dress.back ?? dress.front ?? dress.inside, dress.id).toBeTruthy();
+      // The body is drawn twice, in ink and in the block's colour: a fill or stroke of its own would break the outline.
+      if (dress.body) expect(JSON.stringify(dress.body), dress.id).not.toMatch(/"(fill|stroke)"/);
     }
-    expect(looks.size).toBe(TOTAL);
-    for (let f = 0; f < ROW; f++) {
-      expect(new Set(Array.from({ length: ROW }, (_, i) => dressingOf(f * ROW + i + 1))).size).toBe(ROW);
-    }
-    // Every dressing is worn somewhere.
-    expect(new Set(Array.from({ length: TOTAL }, (_, i) => dressingOf(i + 1))).size).toBe(DRESSINGS.length);
+  });
+
+  test("patterns are materials, never motifs that would come ten times over", () => {
+    for (const { pattern } of FLOORS) expect(["stars", "hearts"]).not.toContain(pattern);
   });
 });

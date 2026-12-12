@@ -5,31 +5,8 @@ import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { useLanguagePack } from "@/content/languages";
 import { pick, useAppLanguage, useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
-import { loadRealSounds, playCroak, playHonk, playMeow, playTweet } from "@/lib/realSounds";
-import {
-  playBeeps,
-  playBlub,
-  playChime,
-  playClimbNote,
-  playDing,
-  playDrumRoll,
-  playGlockenspielEnd,
-  playHop,
-  playKnock,
-  playLift,
-  playMelody,
-  playPlink,
-  playPlop,
-  playPop,
-  playPuff,
-  playSniff,
-  playStamp,
-  playThump,
-  playTrill,
-  playTwinkle,
-  playWhirr,
-  playWhoosh,
-} from "@/lib/sfx";
+import { loadRealSounds } from "@/lib/realSounds";
+import { playChime, playClimbNote, playDrumRoll, playGlockenspielEnd, playKnock, playLift, playPuff, playThump, playTwinkle, playWhoosh } from "@/lib/sfx";
 import { useSoundShare } from "@/lib/soundShare";
 import { EXTRA_SOUND_GAP_MS } from "@/lib/spacing";
 import { stepInAddress, useStepAddress } from "@/lib/stepAddress";
@@ -39,7 +16,8 @@ import { useTimers } from "@/lib/timers";
 import { TWO_DIGIT_WORDS } from "../letters/twoDigits";
 import { lettersVoice, useLettersSay } from "../letters/voice";
 import { Backdrop, Beam, Flag, Hook, HOOK, HouseBlock, Puff, Roof, roofBox } from "./drawings";
-import { type Dressing, dressingOf, FLOORS, floorOf, placeOf } from "./floors";
+import { type Arrive, DRESSES, dressOf } from "./dressings";
+import { FLOORS, floorOf, placeOf } from "./floors";
 import { BEAM, type HouseLayout, type Point, cameraAt, cameraAtRoof, floorTop, hangingAt, houseLayout, lookRange, sideAt, slotAt, wholeHouse } from "./layout";
 import { ADD_ROW_TEXT, HUNDRED, LOOK_TEXT, REMOVE_ROW_TEXT, ROW, TOTAL } from "./names";
 import "./tower.css";
@@ -167,7 +145,6 @@ type Phase = "build" | "beam" | "finale" | "end";
 const centred = (p: Point, w: number, h: number) => `translate(${p.x - w / 2}px, ${p.y - h / 2}px)`;
 
 /** How a block's dressing comes as it lands: up from behind it, down onto it, popping out, or sliding in. */
-type Arrive = "rise" | "drop" | "pop" | "slide";
 const ARRIVE_FRAMES: Record<Arrive, Keyframe[]> = {
   rise: [{ transform: "translateY(32%)" }, { transform: "none" }],
   drop: [
@@ -182,30 +159,6 @@ const ARRIVE_FRAMES: Record<Arrive, Keyframe[]> = {
     { transform: "translateX(-35%)", opacity: 0 },
     { transform: "none", opacity: 1 },
   ],
-};
-
-/** Each dressing's arrival and its own sound (where it has one), played at most every `EXTRA_SOUND_GAP_MS`. */
-const DRESS_ARRIVAL: Record<Dressing, { move: Arrive; sound?: () => void }> = {
-  cat: { move: "rise", sound: playMeow },
-  bear: { move: "rise" },
-  bunny: { move: "rise", sound: () => playHop() },
-  frog: { move: "rise", sound: playCroak },
-  headphones: { move: "drop", sound: playMelody },
-  crown: { move: "drop", sound: playTwinkle },
-  wheels: { move: "slide", sound: playHonk },
-  spikes: { move: "rise", sound: playSniff },
-  dino: { move: "rise", sound: playThump },
-  flowers: { move: "rise", sound: playPlop },
-  water: { move: "slide", sound: playBlub },
-  antennae: { move: "rise", sound: playBeeps },
-  bowtie: { move: "pop", sound: playPop },
-  shoes: { move: "pop", sound: () => playStamp() },
-  wings: { move: "rise", sound: playTrill },
-  propeller: { move: "drop", sound: playWhirr },
-  cake: { move: "drop", sound: playChime },
-  gift: { move: "drop", sound: playDing },
-  lights: { move: "pop", sound: () => playPlink(5) },
-  nest: { move: "drop", sound: playTweet },
 };
 
 /** The house for one screen size: the world with everything placed in its pixels, the row buttons and the slider over it. */
@@ -270,7 +223,7 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
       language,
     );
   }, [word, language, floor]);
-  useEffect(() => loadRealSounds([playMeow, playCroak, playHonk, playTweet]), []);
+  useEffect(() => loadRealSounds(DRESSES.map((dress) => dress.sound)), []);
 
   /** The slider's thumb for the camera at `cam` while floor `f` is built: the top of its track the top of the reach. */
   const thumbFor = (cam: number, f: number) => {
@@ -420,7 +373,7 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     onPlaced(n);
     playKnock(420 + k * 45);
     playClimbNote(k - 1);
-    const { sound } = DRESS_ARRIVAL[dressingOf(n)];
+    const { sound } = dressOf(n);
     if (sound && performance.now() - lastExtra.current > EXTRA_SOUND_GAP_MS) {
       lastExtra.current = performance.now();
       later(sound, 120);
@@ -497,7 +450,7 @@ function HouseScene({ layout: l, start, ride, onPlaced, onJump, ending }: SceneP
     if (!el) return;
     const base = centred(slotAt(l, floorOf(count), placeOf(count)), s, s);
     el.animate([{ transform: `${base} scale(1.05, 0.9)` }, { transform: base }], { duration: 220, easing: "ease-out" });
-    const { move } = DRESS_ARRIVAL[dressingOf(count)];
+    const { move = "pop" } = dressOf(count);
     for (const part of el.querySelectorAll<HTMLElement>(".zt-dress")) {
       // What rises from behind the block rises; what lies on its front pops out instead of sliding over it.
       const kind = move === "rise" && part.classList.contains("zt-dress-front") ? "pop" : move;
