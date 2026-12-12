@@ -1348,11 +1348,6 @@
   right: calc(max(calc(var(--frame) + 8px), env(safe-area-inset-right)) + 42px + 12px);
 }
 
-:root .play-area .play-options-intro {
-  right: 0;
-  left: auto;
-}
-
 /* ----- The animal families reading together at the bottom of a menu's page (BookFamilies, in Sky) ----- */
 
 /*
@@ -1480,17 +1475,6 @@
  * line (user feedback, November 2026: the bigger slip with the ⚙️ emoji looked like another thing). Lighting up softly
  * twice as play starts (playing.css) is what makes it found.
  */
-
-/* The intro is a paper note too, lying askew under ⚙️'s slip. */
-:root .play-area .play-options-intro {
-  border: 1px solid #3d304566;
-  border-radius: 2px 3px 2px 4px;
-  background: var(--paper-grain), color-mix(in srgb, var(--paper) 55%, #fff);
-  box-shadow:
-    1px 2px 0 #5a3c1f26,
-    2px 6px 10px -2px #00000040;
-  rotate: 1.5deg;
-}
 
 /* The highlighter's stroke across the slip, drawn from left to right when it comes on. */
 :root :is(.menu-head .panel-icon[aria-expanded="true"], .play-options-button.holding)::after {

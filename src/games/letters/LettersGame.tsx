@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { GameShell } from "@/components/GameShell";
 import { PlayOptions } from "@/components/PlayOptions";
 import { Choice, SettingsGroup, Toggle } from "@/components/SettingControls";
@@ -129,39 +128,6 @@ export function LettersGame({ way }: { way: LettersWay }) {
       </GameShell>
     );
   }
-  // Each game plays at once, so grown-ups would not guess what waits behind ⚙️: a note names it as play starts (user
-  // feedback, November 2026).
-  const intro: Record<Exclude<LettersWay, "move" | "case">, ReactNode> = {
-    free: t({
-      de: "Zahlen vorzählen, Nachspuren, große und kleine Buchstaben, Bilder – halten Sie ⚙️ gedrückt und wählen Sie aus.",
-      ru: "Счёт вслух, обводка, большие и маленькие буквы, картинки – удерживайте ⚙️ и выбирайте.",
-      en: "Numbers counted aloud, tracing, capital and small letters, pictures – hold ⚙️ and choose.",
-      zh: "跟着数、描一描、大写和小写字母、图片——按住 ⚙️ 来选择。",
-      // Hindi and Arabic letters have one form only, so there is no choice of big and small letters to name.
-      hi: "अंक गिनकर सुनाना, ट्रेस करना, तस्वीरें – ⚙️ दबाए रखें और चुनें।",
-      es: "Contar en voz alta, repasar, mayúsculas y minúsculas, dibujos: mantenga pulsado ⚙️ y elija.",
-      ar: "العد بصوت عال، والتتبع، والصور – اضغطوا مطوّلا على ⚙️ واختاروا.",
-    }),
-    count: t({
-      de: "Alles sofort, vorzählen, Schritt für Schritt oder selbst zählen – halten Sie ⚙️ gedrückt und wählen Sie aus.",
-      ru: "Всё сразу, счёт вслух, шаг за шагом или считать пальчиком – удерживайте ⚙️ и выбирайте.",
-      en: "All at once, counted aloud, step by step or count by tapping – hold ⚙️ and choose.",
-      zh: "一下全出来、跟着数、一步一步或自己点着数——按住 ⚙️ 来选择。",
-      hi: "सब एक साथ, गिनकर सुनाना, एक-एक करके या ख़ुद गिनना – ⚙️ दबाए रखें और चुनें।",
-      es: "Todo a la vez, contar en voz alta, paso a paso o contar tocando: mantenga pulsado ⚙️ y elija.",
-      ar: "كل شيء فورا، أو العد بصوت عال، أو خطوة خطوة، أو العد باللمس – اضغطوا مطوّلا على ⚙️ واختاروا.",
-    }),
-    words: t({
-      de: "Ganze Wörter, Farben, Tu-Wörter oder „Wo ist das B?“ – halten Sie ⚙️ gedrückt und wählen Sie aus.",
-      ru: "Целые слова, цвета, слова-действия или поиск первой буквы – удерживайте ⚙️ и выбирайте.",
-      en: "Whole words, colors, doing words or “Where is the B?” – hold ⚙️ and choose.",
-      zh: "整个词、颜色、动作词或找第一个字母——按住 ⚙️ 来选择。",
-      hi: "पूरे शब्द, रंग, क्रिया-शब्द या पहला अक्षर ढूँढना – ⚙️ दबाए रखें और चुनें।",
-      es: "Palabras enteras, colores, acciones o «¿Dónde está la B?»: mantenga pulsado ⚙️ y elija.",
-      ar: "كلمات كاملة، وألوان، وحركات، أو البحث عن الحرف الأول – اضغطوا مطوّلا على ⚙️ واختاروا.",
-    }),
-  };
-
   return (
     <GameShell
       title={title}
@@ -181,26 +147,9 @@ export function LettersGame({ way }: { way: LettersWay }) {
       ) : (
         <LettersPlay pack={pack} settings={play} numbersOnly={numbersOnly} />
       )}
-      <PlayOptions
-        intro={
-          <>
-            <b>
-              {t({
-                de: "Hier lässt sich viel einstellen",
-                ru: "Здесь многое можно настроить",
-                en: "There is a lot to set here",
-                zh: "这里有很多可以设置",
-                hi: "यहाँ बहुत कुछ बदला जा सकता है",
-                es: "Aquí se puede ajustar mucho",
-                ar: "هنا يمكنكم ضبط الكثير",
-              })}
-            </b>
-            {intro[way]}
-            {/* „Wo ist die 3?“ (L-17) came later, English first: its own sentence until translations are asked for. */}
-            {numbersOnly && <> {t({ en: "Or “Where is the 3?”: things appear, and the child finds their number key." })}</>}
-          </>
-        }
-      >
+      {/* Each game plays at once, so grown-ups would not guess what waits behind ⚙️: it comes in big and shrinks onto its
+          note as play starts (a note of words under it covered the picture, user feedback, December 2026). */}
+      <PlayOptions intro>
         {findNumber ? (
           <SettingsGroup title={title}>
             {countPlay}
