@@ -156,6 +156,13 @@ the app language (🌐, `useLanguagePack()`), never in another one and never wit
   A thing to count (`countables` in the packs) is drawn by an emoji that shows exactly one of it: 🧦 and 🧤 show a
   pair, so three of them showed six socks while the voice said „drei Socken!“ (user feedback, December 2026: they
   became 👟 and 🧣). Never a pair, a bunch or a group (👀, 🍒, 🎶, 👪); `content.test.ts` lists them.
+  The list has no cap in code (a thing is drawn by chance, never the same twice in a row, and only the next one's lines
+  load): what limits it is each pack's grammar and the recordings. A new thing gets its forms in every pack – Russian
+  and Polish gender and the forms after 2–4 and 5–9, Arabic gender, dual and plural, the Chinese measure word, the
+  Spanish gender, German „ein“/„eine“ (`article` where the ending misleads: „eine Hand“, „ein Hase“) – and a pack
+  leaves out what its grammar or culture makes awkward (no people in Russian, Polish and Spanish; Polish has no 🎻,
+  „skrzypce“ having no singular). Its nine counting sentences per language (63 recordings) are made only when the user
+  asks; until then it counts with the number word alone. 22 more things came on 12 December 2026 (🐢 to 🧸).
 - The recordings are hundreds of lines a language, so the game never loads them all (`loadAll`): Frei tippen and Zählen
   load what the next press can say as play starts and after each press (`loadAhead`: every number with the things it
   counts next – drawn one ahead, `nextThing` – and every letter with its next word); Mitmachen its number words and
