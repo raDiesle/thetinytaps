@@ -153,6 +153,9 @@ the app language (🌐, `useLanguagePack()`), never in another one and never wit
   or its recording is never found. Two lines in a row (a word, then the praise) are said one after the other (`queue`),
   never joined into one sentence, which has no recording. The counting sentences („drei Äpfel!“) are recorded too
   (November 2026); one without its recording (a new thing to count) says the number word alone (`sentenceFor`).
+  A thing to count (`countables` in the packs) is drawn by an emoji that shows exactly one of it: 🧦 and 🧤 show a
+  pair, so three of them showed six socks while the voice said „drei Socken!“ (user feedback, December 2026: they
+  became 👟 and 🧣). Never a pair, a bunch or a group (👀, 🍒, 🎶, 👪); `content.test.ts` lists them.
 - The recordings are hundreds of lines a language, so the game never loads them all (`loadAll`): Frei tippen and Zählen
   load what the next press can say as play starts and after each press (`loadAhead`: every number with the things it
   counts next – drawn one ahead, `nextThing` – and every letter with its next word); Mitmachen its number words and
