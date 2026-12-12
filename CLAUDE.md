@@ -564,7 +564,8 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   10 December 2026): clipped on beside the fullscreen note like ⚙️ (under it upright), one plain drawn sign on it that says „voice“ at
   a glance – a speaking head with sound waves, struck through in red when off (user request, 12 December 2026: „mehr
   verständlich, dass es um Stimme geht, einfach simpel“; never a loudspeaker, read as music, nor a painted picture, too
-  busy at a fingertip's size) –, and it places itself – a game only mounts it, never wraps, moves or restyles it – Gefühle's „Alltagssituationen“ and the chapter
+  busy at a fingertip's size) –, each tap telling for a moment on a small slip under it what it did („Voice off“ /
+  „Voice on“, `VOICE_TOLD_MS`, user request, 12 December 2026), and it places itself – a game only mounts it, never wraps, moves or restyles it – Gefühle's „Alltagssituationen“ and the chapter
   books read aloud by Tapsi's voice (`ChapterBook`'s `voice`: Abstillen, Schnullerfee, Kita-Start, one switch for all
   three) – only there, never as a pattern for other games (`VoiceSwitch.test.ts`). Recordings are made only when the user asks (see Language).
   What still waits for its recording is listed on `/management/` (🎙️ Stimmen, a folded line in the Claude Cloud status at the top), read from the games' own data by

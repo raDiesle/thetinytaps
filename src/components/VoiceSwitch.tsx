@@ -1,6 +1,7 @@
-import type { KeyboardEvent, PointerEvent } from "react";
+import { type KeyboardEvent, type PointerEvent, useState } from "react";
 import { useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
+import { useTimers } from "@/lib/timers";
 import "./voiceSwitch.css";
 
 /**
@@ -22,6 +23,9 @@ export const tapProps = (onTap: () => void) => ({
   onClick: noPointerClick(onTap),
 });
 
+/** How long the slip saying what a tap did stays (its fading in and out included, `voice-told` in voiceSwitch.css). */
+export const VOICE_TOLD_MS = 1800;
+
 /**
  * The switch for the voice that reads a story, for grown-ups who would rather tell it to the child in their own words:
  * a paper note in the top right corner, hanging from the picture's top edge right beside the fullscreen note (or in the
@@ -33,10 +37,21 @@ export const tapProps = (onTap: () => void) => ({
  * wooden loudspeaker read as music, and a painted Tapsi reading a book was planned but too busy at a fingertip's size).
  * Only in Gefühle's „Alltagssituationen“ and the stories read aloud (`ChapterBook`, every one of them; user decisions,
  * November and December 2026) – no other game gets one. One tap switches the voice off or on; the sounds stay. The
- * padding round it keeps a tap that just missed it from turning the page or going on.
+ * padding round it keeps a tap that just missed it from turning the page or going on. Each tap says for a moment
+ * what it did, on a small slip under the note („Voice off“ / „Voice on“, `VOICE_TOLD_MS`; user request, 12 December
+ * 2026), so a grown-up is sure without studying the sign.
  */
 export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const t = useT();
+  const { later, clearAll } = useTimers();
+  // What the last tap did, shown for a moment; `n` counts the taps, so a second tap starts the slip anew.
+  const [told, setTold] = useState<{ on: boolean; n: number } | null>(null);
+  const toggle = () => {
+    onToggle();
+    clearAll();
+    setTold((last) => ({ on: !on, n: (last?.n ?? 0) + 1 }));
+    later(() => setTold(null), VOICE_TOLD_MS);
+  };
   const label = on
     ? t({
         de: "Stimme ausschalten",
@@ -59,9 +74,18 @@ export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => voi
 
   return (
     <div className="voice-corner" onPointerDown={(e) => e.stopPropagation()}>
-      <button type="button" className="story-voice" aria-pressed={on} aria-label={label} title={label} data-tap-keep {...tapProps(onToggle)}>
+      <button type="button" className="story-voice" aria-pressed={on} aria-label={label} title={label} data-tap-keep {...tapProps(toggle)}>
         <SpeakingHead on={on} />
       </button>
+      <span className="voice-told" role="status">
+        {told && (
+          <span key={told.n} className="voice-told-slip">
+            {told.on
+              ? t({ en: "Voice on", de: "Stimme an", zh: "语音已打开", hi: "आवाज़ चालू", es: "Voz encendida", ar: "صوت الراوي يعمل", ru: "Голос включён" })
+              : t({ en: "Voice off", de: "Stimme aus", zh: "语音已关闭", hi: "आवाज़ बंद", es: "Voz apagada", ar: "صوت الراوي متوقف", ru: "Голос выключен" })}
+          </span>
+        )}
+      </span>
     </div>
   );
 }

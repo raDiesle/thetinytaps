@@ -79,4 +79,17 @@ describe("the voice switch", () => {
     expect(button).toContain("<SpeakingHead on={on} />");
     expect(button).not.toMatch(/Loudspeaker|\.webp|<img/);
   });
+
+  // Each tap says for a moment what it did (user request, 12 December 2026), in every app language, on a slip that
+  // lets taps through and fades within the time its timer keeps it.
+  test("tells for a moment what a tap did", () => {
+    const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
+    for (const word of ["Voice on", "Voice off"])
+      expect(button).toMatch(new RegExp(`en: "${word}", de: "[^"]+", zh: "[^"]+", hi: "[^"]+", es: "[^"]+", ar: "[^"]+", ru: "[^"]+"`));
+    expect(button).toContain("later(() => setTold(null), VOICE_TOLD_MS)");
+    const css = readFileSync("src/components/voiceSwitch.css", "utf8");
+    const seconds = Number(css.match(/animation: voice-told ([\d.]+)s/)?.[1]);
+    expect(seconds * 1000).toBe(Number(button.match(/VOICE_TOLD_MS = (\d+)/)?.[1]));
+    expect(css.slice(css.indexOf(".voice-told {"))).toMatch(/^\.voice-told \{[^}]*pointer-events: none/);
+  });
 });
