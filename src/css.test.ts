@@ -201,7 +201,7 @@ const KEYFRAMES_ON_HTML = new Set([
   "pl-tick-in",
   "pl-twinkle",
   "play-options-glow",
-  "play-options-intro",
+  "play-options-grow",
   "rw-land",
   "rw-twinkle",
   "sleep-breathe",

@@ -1,16 +1,10 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/language";
 import { useHold } from "@/lib/hold";
 
 /** How long ⚙️ has to be held while playing before the options open: as long as ✕, so a child's tap does nothing. */
 const HOLD_MS = 500;
-
-/**
- * How long the `intro` note stays as play starts, fade included (`play-options-intro` in playing.css): a short glance
- * for grown-ups, then the picture is the child's again – 9 s lingered far too long (user feedback, November 2026).
- */
-export const INTRO_MS = 4000;
 
 /**
  * A gear drawn in the same pencil line as the fullscreen note's corners beside it, eight teeth round a ring: the ⚙️
@@ -34,8 +28,9 @@ const GEAR_PATH = (() => {
  * fullscreen one beside it (its name just read out), always held
  * (the ring fills), opens `children` in a panel over the game; „Weiter spielen“ or a tap beside it closes it. While it
  * is open, keys don't reach the game (holding Esc still leaves it). Changes apply at once, the game keeps playing behind.
- * `intro` (a game with many ways to play) is a note under it as play starts, telling grown-ups what they can choose
- * there; it fades by itself and goes when the options are opened.
+ * `intro` (a game with many ways to play behind it) has the gear come in bigger as play starts and shrink onto its note
+ * (`play-options-grow` in playing.css), so grown-ups see there is something to set – never a note of words under it,
+ * which covered the child's picture (user feedback, December 2026: „Hier lässt sich viel einstellen“).
  *
  * `inline` puts the gear into a game's own strip of controls instead of the corner (Zähne putzen's ⚙️ beside its
  * progress bar, whose phases it chooses; user request, November 2026): the button takes the strip's classes, is held
@@ -49,10 +44,9 @@ const Gear = ({ className }: { className: string }) => (
   </svg>
 );
 
-export function PlayOptions({ children, intro, inline }: { children: ReactNode; intro?: ReactNode; inline?: { button: string; icon: string } }) {
+export function PlayOptions({ children, intro, inline }: { children: ReactNode; intro?: boolean; inline?: { button: string; icon: string } }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [introShown, setIntroShown] = useState(intro !== undefined);
   const button = useRef<HTMLButtonElement>(null);
   const { holding, props } = useHold(() => setOpen(true), HOLD_MS);
   const label = t({ de: "Einstellungen", ru: "Настройки", en: "Settings", zh: "设置", hi: "सेटिंग्स", es: "Ajustes", ar: "الإعدادات" });
@@ -67,12 +61,6 @@ export function PlayOptions({ children, intro, inline }: { children: ReactNode; 
     };
     window.addEventListener("keydown", stop, { capture: true });
     return () => window.removeEventListener("keydown", stop, { capture: true });
-  }, [open]);
-
-  // Once the options were opened, grown-ups know where they are: the intro goes for good. It also goes after its time
-  // (its fade ends then), so nothing is left animating while the child plays.
-  useEffect(() => {
-    if (open) setIntroShown(false);
   }, [open]);
 
   const panel = open && (
@@ -113,21 +101,10 @@ export function PlayOptions({ children, intro, inline }: { children: ReactNode; 
 
   return (
     <>
-      <div className="play-options-corner" data-tap-keep>
+      <div className="play-options-corner" data-intro={intro || undefined} data-tap-keep>
         <button type="button" className={`hold-exit play-options-button${holding ? " holding" : ""}`} aria-label={`${label} (${hold})`} {...props}>
           <Gear className="play-options-icon" />
         </button>
-        {introShown && (
-          <div
-            className="play-options-intro"
-            style={{ "--intro-ms": `${INTRO_MS}ms` } as CSSProperties}
-            onAnimationEnd={(e) => {
-              if (e.animationName === "play-options-intro") setIntroShown(false);
-            }}
-          >
-            {intro}
-          </div>
-        )}
       </div>
       {panel}
     </>

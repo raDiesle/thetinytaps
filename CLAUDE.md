@@ -402,9 +402,11 @@ In a fresh worktree run `bun install` first.
 ## Rules for every game (toddlers play alone)
 
 - A game of short scenes (a picture, a question, a choice, then the next – also a flowing game of rounds like Was gehört
-  zusammen?) has a way back bottom left to the scene before, the shared `StepBack` (`src/components/StepBack.tsx`, first
-  in Gefühle's „Alltagssituationen“; `onBack`; „Vorige Szene“ in every language, so its aria label is translated with
-  the rest), never over the picture. One tap is one step there: a quick second tap (a child's
+  zusammen?) and every story read page by page (`ChapterBook`) has a way back bottom left to the scene or page before,
+  the shared `StepBack` (`src/components/StepBack.tsx`, first in Gefühle's „Alltagssituationen“; `onBack`; „Vorige
+  Szene“ in every language, so its aria label is translated with the rest), never over the picture. It is small and
+  quiet and sizes itself – a game only places it – while ▶ is the big one (user request, 12 December 2026: children
+  rarely tap back, they go on; `StepBack.test.ts`). One tap is one step there: a quick second tap (a child's
   hand often lands twice) changes nothing on the screen the first one just brought – every tap or key that turns to the
   next picture, page or choice asks `screenTap()` of `src/lib/tapGuard.ts`, and a screen that changes by itself calls
   `screenChanged()` (user feedback, November 2026; Gefühle, Abstillen, Aufs Töpfchen; `tapGuard.test.ts`). Captions of a picture always stand under it, never on it, in every phase – small, since only grown-ups read them, at the one size of every caption (`--caption-size` in `base.css`), and the picture takes all the room they leave. A story's sentence a grown-up reads aloud under its picture is set alike in every story and game (user feedback from Abstillen, November 2026, and from Was gehört zusammen?'s round captions): the book's serif with its first letter big and red, as Gefühle's day pages and scenes, Abstillen and Was gehört zusammen? do – never a face, weight or size of its own.
@@ -559,9 +561,10 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   really helps, never for a game that plays fine silent. Never add a switch for either again, with one exception: where a grown-up may want to tell a story to the
   child in their own words, a paper note in its top right corner, switched by one tap, switches its voice off
   (`VoiceSwitch` in `src/components/`, user decisions, November 2026). It is one and the same everywhere (user request,
-  10 December 2026): clipped on beside the fullscreen note like ⚙️ (under it upright), a painted picture of Tapsi
-  reading aloud or keeping quiet on it (`voiceSwitchPictures.ts`, the drawn loudspeaker standing in until they are
-  made), and it places itself – a game only mounts it, never wraps, moves or restyles it – Gefühle's „Alltagssituationen“ and the chapter
+  10 December 2026): clipped on beside the fullscreen note like ⚙️ (under it upright), one plain drawn sign on it that says „voice“ at
+  a glance – a speaking head with sound waves, struck through in red when off (user request, 12 December 2026: „mehr
+  verständlich, dass es um Stimme geht, einfach simpel“; never a loudspeaker, read as music, nor a painted picture, too
+  busy at a fingertip's size) –, and it places itself – a game only mounts it, never wraps, moves or restyles it – Gefühle's „Alltagssituationen“ and the chapter
   books read aloud by Tapsi's voice (`ChapterBook`'s `voice`: Abstillen, Schnullerfee, Kita-Start, one switch for all
   three) – only there, never as a pattern for other games (`VoiceSwitch.test.ts`). Recordings are made only when the user asks (see Language).
   What still waits for its recording is listed on `/management/` (🎙️ Stimmen, a folded line in the Claude Cloud status at the top), read from the games' own data by
@@ -1226,9 +1229,9 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   (its name is only read out) – and as play starts it lights up softly twice,
   then stands still – never a glow that keeps going or comes back while playing (user feedback, November 2026: the small
   grey gear wasn't seen; `look.test.ts`). A game with many
-  ways to play behind it says so as play starts with `PlayOptions intro`: a note under ⚙️ for grown-ups, telling what can
-  be chosen there, that fades by itself after about four seconds (`INTRO_MS`; nine lingered far too long, user feedback, November 2026), goes once the options were opened and lets taps through
-  (`PlayOptions.test.ts`). What is on – ⚙️ while its options are open or held, and the chosen choice inside the
+  ways to play behind it says so as play starts with `PlayOptions intro`: the gear comes in bigger, lit, and shrinks
+  onto its note within two seconds, once – never a note of words under it, which covered the child's picture (user
+  feedback, December 2026: „Hier lässt sich viel einstellen“ was taken out; `PlayOptions.test.ts`). What is on – ⚙️ while its options are open or held, and the chosen choice inside the
   grown-ups' options (`.settings`) – is marked by a highlighter stroke drawn across it as it comes on
   (`book-highlight`), never by yellow paper and tape like the level row's chosen slip (user feedback, October 2026;
   `look.test.ts`); a choice's stroke lies on its words' own span (`.choice-label`, `Choice` puts it there, a choice row

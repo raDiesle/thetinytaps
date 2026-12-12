@@ -35,8 +35,8 @@ Tapsi misses it, lays the head on Mama's breast and hears her heart, and Mama an
   „Kita-Start“ … – a change there reaches all), opened at that page (`opensAt`), its way back to its contents leading to
   the choice (`onContents`). Every route (`/abstillen/`, `/abstillen/kurz/`, `/abstillen/abschied/`, `/abstillen/nachts/`)
   shows the same page, the address names the story: opening another story from the book's own address goes there in the history, and its way back steps back
-  (`goBack`), so the phone's back button does the same. Then one page per tap or key (← and Backspace back, ◀ for the
-  grown-up, from the first page back to the choice; a quick second tap or key turns no second page, `screenTap` of
+  (`goBack`), so the phone's back button does the same. Then one page per tap or key (← and Backspace back, the small, quiet ◀ for the
+  grown-up – `StepBack`, while ▶ is big, user request, 12 December 2026 –, from the first page back to the choice; a quick second tap or key turns no second page, `screenTap` of
   `src/lib/tapGuard.ts`, user feedback, November 2026), the picture as big as the room allows, under it the chapter's title on its first
   page and the sentence to read aloud, small and decorated; a page whose picture isn't made yet is left out for players and shows a paper placeholder only in the dev server (`withPictures`); `GameEnd` small in the
   corners on the last page, „Nochmal“ opening the choice; `DevTag` `K<chapter>-<page>` and `N<chapter>-<page>`.
@@ -91,7 +91,7 @@ Tapsi misses it, lays the head on Mama's breast and hears her heart, and Mama an
   small and the sentence big): the sentence is set like Gefühle's day pages (the book's serif, its first letter big and
   red) at `--caption-size`, between two curled flourishes, always in the room of the chapter's line and two lines so the
   picture keeps its size from page to page. No room is kept under the ✕'s corner: the picture stands in the middle, and
-  the sides kept free for ◀ and ▶ keep it clear of the corner (keeping `--corner-clear` above it cost a sixth of the
+  the sides kept free for ▶ (and alike on the left) keep it clear of the corner (keeping `--corner-clear` above it cost a sixth of the
   height on a phone). Look at 844×390, 1024×768 and 1280×720.
 - Pictures (`/bild-erzeugen`): each place's first picture (`FIRST`) is drawn from the fox family
   (`buch-fuechse.webp`), every other page there from that first picture as its only ref, so the room stays; full bleed,

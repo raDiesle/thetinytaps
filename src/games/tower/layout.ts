@@ -4,10 +4,11 @@ import { ROW } from "./names";
 // worked out from the screen's width and height. Pure numbers, so `layout.test.ts` checks every screen.
 //
 // A floor of ten blocks spans the screen's width (user request, 24 November 2026: use the width, a house built row by
-// row, ten across, then the next ten on top), the beam reaching a little past both ends and, on the right, a narrow strip for the small plus that adds the next row. The blocks are as big as that allows
-// (user feedback, 25 November 2026: bigger blocks – the elevator panel that took a column of its own went for the plus).
+// row, ten across, then the next ten on top), the beam reaching a little past both ends and, on the right, a narrow
+// strip for the slider that looks up and down the house. The blocks are as big as that allows (user feedback, 25
+// November 2026: bigger blocks – the elevator panel that took a column of its own went).
 // The world is as tall as the whole house with its roof and a sky above it; the camera moves up a floor with each ten,
-// as in a jump-and-run, and can be swiped along it.
+// as in a jump-and-run, and the slider moves it along the house.
 
 /** A block's width and height (it is square): `s`. The beam laid over a full floor is this much of it. */
 export const BEAM = 0.22;
@@ -15,9 +16,8 @@ export const BEAM = 0.22;
 export const OVERHANG = 0.15;
 /** The beam's reach past the floor's left end: as on the right. */
 export const LEDGE = OVERHANG;
-/** The strip right of the beam for the plus that adds the next row, and the plus's size, in blocks. */
-export const PLUS_ROOM = 0.45;
-export const PLUS = 0.34;
+/** The strip right of the beam for the slider that looks along the house, in blocks. */
+export const SIDE_ROOM = 0.45;
 /** The roof's height and how far it reaches past the floor on each side. */
 export const ROOF = 2.4;
 export const EAVE = 0.3;
@@ -54,14 +54,14 @@ export interface HouseLayout {
 
 /**
  * Lays the world out for a screen of `w` × `h`, whose edges the book's paper margin covers by `frame` pixels (`--frame`:
- * the plus at the right end hid under it).
+ * the strip at the right end hid under it).
  */
 export function houseLayout(w: number, h: number, frame = 0): HouseLayout {
   const edge = frame + Math.max(4, 0.006 * w);
-  // The house with its beam's overhangs and the plus's strip across the screen; a floor at most a fifth of the screen
+  // The house with its beam's overhangs and the slider's strip across the screen; a floor at most a fifth of the screen
   // high, so the floor below and the hanging block above stay in view.
   const room = w - 2 * edge;
-  const across = LEDGE + ROW + OVERHANG + PLUS_ROOM;
+  const across = LEDGE + ROW + OVERHANG + SIDE_ROOM;
   const s = Math.max(12, Math.min(room / across, 0.2 * h));
   const beamLeft = edge + (room - across * s) / 2;
   const x0 = beamLeft + LEDGE * s;
@@ -96,10 +96,10 @@ export const floorTop = (l: HouseLayout, f: number) => floorBottom(l, f) - l.s;
 /** The middle of the block at place `k` (1 to 10) of floor `f`. */
 export const slotAt = (l: HouseLayout, f: number, k: number): Point => ({ x: l.x0 + (k - 0.5) * l.s, y: floorBottom(l, f) - l.s / 2 });
 
-/** The middle of the plus beside floor `f`'s right end, which adds that floor: where its row would go. */
-export const plusAt = (l: HouseLayout, f: number): Point => ({ x: l.x0 + (ROW + OVERHANG + PLUS_ROOM / 2) * l.s, y: floorBottom(l, f) - l.s / 2 });
+/** The middle of the strip right of the floors, where the slider runs, and its width. */
+export const sideAt = (l: HouseLayout) => ({ x: l.x0 + (ROW + OVERHANG + SIDE_ROOM / 2) * l.s, width: SIDE_ROOM * l.s });
 
-/** The camera's reach while a floor is built and the house is swiped along: from a little over it down to the meadow. */
+/** The camera's reach while a floor is built and the slider looks along the house: from a little over it down to the meadow. */
 export function lookRange(l: HouseLayout, f: number): { top: number; bottom: number } {
   return { top: Math.max(0, cameraAt(l, f) - 0.35 * l.h), bottom: Math.max(cameraAt(l, f), l.worldH - l.h) };
 }
