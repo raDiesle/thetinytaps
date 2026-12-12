@@ -181,10 +181,11 @@
   box-shadow: 0 1px 0 #3d304555;
 }
 
-/* ◀ (`StepBack`, small and quiet, sizing itself), level with ▶'s middle. */
+/* ◀ (`StepBack`, small and quiet, sizing itself) mirrors ▶: its middle level with ▶'s and as far from the left edge as
+   ▶'s from the right, so it never hugs the page's edge (user feedback, 12 December 2026). */
 .cb-back {
   position: absolute;
-  left: var(--turn-side);
+  left: calc(var(--turn-side) + (var(--next) - var(--step-back)) / 2);
   bottom: calc(var(--turn-bottom) + (var(--next) - var(--step-back)) / 2);
 }
 

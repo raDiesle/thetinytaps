@@ -406,7 +406,8 @@ In a fresh worktree run `bun install` first.
   the shared `StepBack` (`src/components/StepBack.tsx`, first in Gefühle's „Alltagssituationen“; `onBack`; „Vorige
   Szene“ in every language, so its aria label is translated with the rest), never over the picture. It is small and
   quiet and sizes itself – a game only places it – while ▶ is the big one (user request, 12 December 2026: children
-  rarely tap back, they go on; `StepBack.test.ts`). One tap is one step there: a quick second tap (a child's
+  rarely tap back, they go on; `StepBack.test.ts`). Where ▶ stands bottom right, ◀ mirrors it: its middle level with
+  ▶'s and as far from the left edge as ▶'s from the right, never hugging the page's edge (user feedback, same day). One tap is one step there: a quick second tap (a child's
   hand often lands twice) changes nothing on the screen the first one just brought – every tap or key that turns to the
   next picture, page or choice asks `screenTap()` of `src/lib/tapGuard.ts`, and a screen that changes by itself calls
   `screenChanged()` (user feedback, November 2026; Gefühle, Abstillen, Aufs Töpfchen; `tapGuard.test.ts`). Captions of a picture always stand under it, never on it, in every phase – small, since only grown-ups read them, at the one size of every caption (`--caption-size` in `base.css`), and the picture takes all the room they leave. A story's sentence a grown-up reads aloud under its picture is set alike in every story and game (user feedback from Abstillen, November 2026, and from Was gehört zusammen?'s round captions): the book's serif with its first letter big and red, as Gefühle's day pages and scenes, Abstillen and Was gehört zusammen? do – never a face, weight or size of its own.
