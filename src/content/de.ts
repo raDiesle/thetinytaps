@@ -235,7 +235,13 @@ const letters: LetterEntry[] = [
   letter("Ü", "Ü", [fest("Überraschung", "🎉")]),
 ];
 
-const countables: Countable[] = [
+/** German says „ein“ or „eine“ for one: guessed from the noun's ending unless the thing names it. */
+interface GermanCountable extends Countable {
+  /** For a noun the ending misleads: „eine Hand“, „ein Hase“. */
+  article?: "ein" | "eine";
+}
+
+const countables: GermanCountable[] = [
   { emoji: "🦆", singular: "Ente", plural: "Enten", theme: "animals" },
   { emoji: "🐞", singular: "Marienkäfer", plural: "Marienkäfer", theme: "animals" },
   { emoji: "🐟", singular: "Fisch", plural: "Fische", theme: "animals" },
@@ -252,7 +258,6 @@ const countables: Countable[] = [
   { emoji: "🍌", singular: "Banane", plural: "Bananen", theme: "food" },
   { emoji: "🥕", singular: "Möhre", plural: "Möhren", theme: "food" },
   { emoji: "🍪", singular: "Keks", plural: "Kekse", theme: "food" },
-  // Only nouns whose article fits indefiniteArticle below, e.g. no "Hand" (eine) or "Auge" (ein).
   { emoji: "🦷", singular: "Zahn", plural: "Zähne", theme: "body" },
   { emoji: "👂", singular: "Ohr", plural: "Ohren", theme: "body" },
   { emoji: "🦶", singular: "Fuß", plural: "Füße", theme: "body" },
@@ -276,6 +281,29 @@ const countables: Countable[] = [
   { emoji: "🎁", singular: "Geschenk", plural: "Geschenke", theme: "holidays" },
   { emoji: "🕯️", singular: "Kerze", plural: "Kerzen", theme: "holidays" },
   { emoji: "🥚", singular: "Osterei", plural: "Ostereier", theme: "holidays" },
+  // Added December 2026: more to count, a few in each theme.
+  { emoji: "🐢", singular: "Schildkröte", plural: "Schildkröten", theme: "animals" },
+  { emoji: "🐱", singular: "Katze", plural: "Katzen", theme: "animals" },
+  { emoji: "🐶", singular: "Hund", plural: "Hunde", theme: "animals" },
+  { emoji: "🐰", singular: "Hase", plural: "Hasen", theme: "animals", article: "ein" },
+  { emoji: "🚂", singular: "Zug", plural: "Züge", theme: "vehicles" },
+  { emoji: "🚒", singular: "Feuerwehrauto", plural: "Feuerwehrautos", theme: "vehicles" },
+  { emoji: "⛵", singular: "Segelboot", plural: "Segelboote", theme: "vehicles" },
+  { emoji: "🚀", singular: "Rakete", plural: "Raketen", theme: "vehicles" },
+  { emoji: "🍐", singular: "Birne", plural: "Birnen", theme: "food" },
+  { emoji: "🍊", singular: "Orange", plural: "Orangen", theme: "food" },
+  { emoji: "🧁", singular: "Muffin", plural: "Muffins", theme: "food" },
+  { emoji: "✋", singular: "Hand", plural: "Hände", theme: "body", article: "eine" },
+  { emoji: "👗", singular: "Kleid", plural: "Kleider", theme: "clothes" },
+  { emoji: "🎒", singular: "Rucksack", plural: "Rucksäcke", theme: "clothes" },
+  { emoji: "🥁", singular: "Trommel", plural: "Trommeln", theme: "music", article: "eine" },
+  { emoji: "🎻", singular: "Geige", plural: "Geigen", theme: "music" },
+  { emoji: "🌻", singular: "Sonnenblume", plural: "Sonnenblumen", theme: "nature" },
+  { emoji: "🍁", singular: "Blatt", plural: "Blätter", theme: "nature" },
+  { emoji: "🐚", singular: "Muschel", plural: "Muscheln", theme: "nature", article: "eine" },
+  { emoji: "🎃", singular: "Kürbis", plural: "Kürbisse", theme: "holidays" },
+  { emoji: "⚽", singular: "Ball", plural: "Bälle" },
+  { emoji: "🧸", singular: "Teddy", plural: "Teddys" },
   { emoji: "⭐", singular: "Stern", plural: "Sterne" },
 ];
 
@@ -303,7 +331,8 @@ const actions: ActionWord[] = [
 ];
 
 /** German nouns ending in -e here are feminine ("eine Ente"); the rest take "ein". */
-const indefiniteArticle = (noun: string) => (noun.endsWith("e") ? "eine" : "ein");
+/** „eine Ente“, „ein Zahn“: a noun ending in -e is mostly feminine; a thing whose ending misleads names its article. */
+const indefiniteArticle = (thing: Countable) => (thing as GermanCountable).article ?? (thing.singular.endsWith("e") ? "eine" : "ein");
 
 export const de: LanguagePack = {
   speechLang: "de-DE",
@@ -325,7 +354,7 @@ export const de: LanguagePack = {
   letterSentence: (l, word) => `${l.spoken}, wie ${word.word}!`,
   findPrompt: (l) => `Wo ist das ${l.spoken}?`,
   keyboardRows: ["1234567890ß", "QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "YXCVBNM"],
-  countSentence: (n, thing) => (n === 1 ? `${indefiniteArticle(thing.singular)} ${thing.singular}!` : `${de.numberWords[n]} ${thing.plural}!`),
+  countSentence: (n, thing) => (n === 1 ? `${indefiniteArticle(thing)} ${thing.singular}!` : `${de.numberWords[n]} ${thing.plural}!`),
   praise: ["Super!", "Toll!", "Prima!", "Juhu!", "Klasse!"],
   colors,
   actions,

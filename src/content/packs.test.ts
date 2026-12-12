@@ -80,6 +80,15 @@ describe.each(["zh", "hi", "ar"].map((id) => [id, languageFor(id).pack] as const
   });
 });
 
+describe("German", () => {
+  const { pack } = languageFor("de");
+
+  test("counts one with ein / eine, also where the noun's ending misleads", () => {
+    const one = (emoji: string) => pack.countSentence(1, pack.countables.find((c) => c.emoji === emoji)!);
+    expect(["🦆", "🦷", "✋", "🐰", "🥁", "🐚"].map(one)).toEqual(["eine Ente!", "ein Zahn!", "eine Hand!", "ein Hase!", "eine Trommel!", "eine Muschel!"]);
+  });
+});
+
 describe("Spanish", () => {
   const { pack } = languageFor("es");
 
