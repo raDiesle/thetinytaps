@@ -131,10 +131,10 @@ story** (`DayPage.tsx`) tells in one or two sentences how the day goes on to it;
 **The voice can be switched off in „Alltagssituationen“ (user decision, November 2026):** a grown-up may want to
 tell the scenes to the child in their own words. So while a scene plays (never on a page of a day's story), a paper
 note hangs in the top right corner beside the fullscreen note (`VoiceSwitch.tsx`, the same in every game that has it,
-user request, 10 December 2026: it stood at the bottom left of ▶ before), showing a speaking head with sound waves
-(user request, 12 December 2026: plain, so it plainly means the voice). One tap on it (never held: held, it was too slow for grown-ups, user feedback, November
+user request, 10 December 2026: it stood at the bottom left of ▶ before), showing a mouth from the side, an orange wedge with sound
+waves, over a small slider (user choice, 12 December 2026: plain, so it plainly means the voice, and plainly on or off). One tap on it (never held: held, it was too slow for grown-ups, user feedback, November
 2026) switches off everything said – the scene,
-the question, the answers, „Juhu!“ – and the head shows struck through in red; tapped again, it speaks again. The sounds
+the question, the answers, „Juhu!“ – and the mouth shuts, the slider grey and to the left; tapped again, it speaks again. The sounds
 (crying, laughing, a crash) stay. It is kept in `settings.voice` and checked when a line is due (`useVoice`), so lines
 already waiting stay silent too, and the beats keep the length of their recordings, giving the grown-up the same time
 to tell them. „Wie geht's dir?“ and „Was brauche ich?“ always speak (their `…Game` sets `voice: true`) and

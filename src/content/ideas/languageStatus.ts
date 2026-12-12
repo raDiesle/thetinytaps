@@ -210,7 +210,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/abstillen/",
-    note: "Das Buch „Abstillen“ mit drei Geschichten in Kapiteln, die Tapsis Stimme vorliest (ChapterBook, 13. November 2026); ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter) kommen aus ChapterBook, die der Wahl am Anfang („Ganze Geschichte“, „Kurzfassung“, „Lesen“, „N Bilder · ca. M Min.“) stehen in allen sieben Sprachen in MilkChainGame.tsx (22. November 2026).",
+    note: "Das Buch „Abstillen“ mit drei Geschichten in Kapiteln, die Tapsis Stimme vorliest (ChapterBook, 13. November 2026); ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter) kommen aus ChapterBook, die der Wahl am Anfang („Ganze Geschichte“, „Kurzfassung“, „Lesen“, „N Bilder · ca. M Min.“) stehen in allen sieben Sprachen in MilkChainGame.tsx (22. November 2026).",
     parts: [
       {
         label: "🤱 Tapsis Milchkette",
@@ -247,7 +247,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/schnullerfee/",
-    note: "Das Buch „Schnuller stoppen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
+    note: "Das Buch „Schnuller stoppen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
     parts: [
       {
         label: "🧚 Tapsi und die Schnullerfee",
@@ -271,7 +271,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/kita/",
-    note: "Das Buch „Kita-Start“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
+    note: "Das Buch „Kita-Start“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
     parts: [
       {
         label: "🏫 Tapsi geht in die Kita",
@@ -295,7 +295,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/haare-waschen/",
-    note: "Das Buch „Haare waschen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
+    note: "Das Buch „Haare waschen“ mit zwei Geschichten in Kapiteln, jede ganz und als Kurzfassung (StoryChoice, 23. November 2026), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Die Wörter des Buchs selbst (Kapitel, Weiter, die Wahl) kommen aus ChapterBook und StoryChoice.",
     parts: [
       {
         label: "🛁 Tapsi und die Schaumkrone",
@@ -319,7 +319,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/grosses-bett/",
-    note: "Das Buch „Schlaf gut“ (bis 24. November 2026 „Großes Bett“, bis 26. November 2026 „Bett“) mit zwei Geschichten in Kapiteln, gewählt auf seiner ersten Seite (StoryChoice), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem sprechenden Kopf schaltet sie für Erwachsene aus, die selbst vorlesen. Der Name des Buchs (names.ts) ist in allen sieben Sprachen da.",
+    note: "Das Buch „Schlaf gut“ (bis 24. November 2026 „Großes Bett“, bis 26. November 2026 „Bett“) mit zwei Geschichten in Kapiteln, gewählt auf seiner ersten Seite (StoryChoice), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Der Name des Buchs (names.ts) ist in allen sieben Sprachen da.",
     parts: [
       {
         label: "🛏️ Tapsi's Big Bed",
@@ -974,7 +974,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
     href: "/zaehlen/",
     recorded: true,
     languages: { de: "partial", en: "partial", zh: "partial", hi: "partial", es: "partial", ar: "partial", ru: "partial" },
-    note: "Ein Spiel für sich seit November 2026 (vorher „Nur Zahlen“ in „Frei tippen“), mit dessen Zahlen und Texten. Deutsch von ElevenLabs gesprochen bis auf die Zählsätze („drei Äpfel!“): bis dahin sagt es nur die Zahl. Name, Zeile im Inhaltsverzeichnis und der Hinweis unter ⚙️ beim Spielstart übersetzt am 5. November 2026. Die anderen Sprachen außer Russisch sind ganz von ElevenLabs gesprochen, auch die Zählsätze (7./8. November 2026); Russisch fehlt noch. Deutsch am 12. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren deutschen Aufnahmen („Tapsi Coach (Klon de)“, zweites Konto). Russisch am 12. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren russischen Aufnahmen („Tapsi Coach (Klon ru)“, zweites Konto), ohne die Tags, wie ein Satz gesagt wird („[warmly]“), da die Credits nur so reichten – ganz, auch die Zählsätze (die Aufnahmen von „Buchstaben & Zahlen“ gelten für alle Spiele dieses Buchs). Zweistellige Zahlen (21. November 2026, Schalter unter ⚙️): die Zahlwörter 10–99 am 9. Dezember 2026 in alle sieben Sprachen übersetzt und von ElevenLabs gesprochen (Deutsch und Russisch mit ihren Klonen, die anderen mit Tapsis eigener Stimme, wie ihre Zahlen eins bis neun); der Schalter selbst kommt nur auf Englisch. „Wo ist die 3?“ (L-17, 21. November 2026, Wahl unter ⚙️) kommt nur auf Englisch: die Wahl („What to play?“), der Satz im Hinweis unter ⚙️ und die Frage „How many? Find the number!“, noch nicht aufgenommen – bis dahin still; die gefundene Zahl sagt ihren aufgenommenen Zählsatz. Mehr Dinge zum Zählen (12. Dezember 2026): bis zu 22 neue je Sprache (🐢 Schildkröte bis 🧸 Teddy) in allen Sprachpaketen übersetzt; ihre Zählsätze sind noch nicht aufgenommen, bis dahin sagt das Spiel bei ihnen nur die Zahl.",
+    note: "Ein Spiel für sich seit November 2026 (vorher „Nur Zahlen“ in „Frei tippen“), mit dessen Zahlen und Texten. Deutsch von ElevenLabs gesprochen bis auf die Zählsätze („drei Äpfel!“): bis dahin sagt es nur die Zahl. Name, Zeile im Inhaltsverzeichnis und der Hinweis unter ⚙️ beim Spielstart übersetzt am 5. November 2026. Die anderen Sprachen außer Russisch sind ganz von ElevenLabs gesprochen, auch die Zählsätze (7./8. November 2026); Russisch fehlt noch. Deutsch am 12. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren deutschen Aufnahmen („Tapsi Coach (Klon de)“, zweites Konto). Russisch am 12. November 2026 von ElevenLabs gesprochen mit dem Klon von Tapsis Stimme aus ihren russischen Aufnahmen („Tapsi Coach (Klon ru)“, zweites Konto), ohne die Tags, wie ein Satz gesagt wird („[warmly]“), da die Credits nur so reichten – ganz, auch die Zählsätze (die Aufnahmen von „Buchstaben & Zahlen“ gelten für alle Spiele dieses Buchs). Zweistellige Zahlen (21. November 2026, Schalter unter ⚙️): die Zahlwörter 10–99 am 9. Dezember 2026 in alle sieben Sprachen übersetzt und von ElevenLabs gesprochen (Deutsch und Russisch mit ihren Klonen, die anderen mit Tapsis eigener Stimme, wie ihre Zahlen eins bis neun); der Schalter selbst kommt nur auf Englisch. „Wo ist die 3?“ (L-17, 21. November 2026, Wahl unter ⚙️) kommt nur auf Englisch: die Wahl („What to play?“), der Satz im Hinweis unter ⚙️ und die Frage „How many? Find the number!“, noch nicht aufgenommen – bis dahin still; die gefundene Zahl sagt ihren aufgenommenen Zählsatz. Am 12. Dezember 2026 zählt es 👟 Schuh und 🧣 Schal statt 🧦 Socke und 🧤 Handschuh (die zeigten je ein Paar), in allen sieben Sprachen übersetzt; ihre Zählsätze warten in der Warteschlange für Claude Cloud (je Sprache in der Stimme ihrer übrigen Zählsätze), bis dahin sagt es bei ihnen nur die Zahl. Mehr Dinge zum Zählen (12. Dezember 2026): bis zu 22 neue je Sprache (🐢 Schildkröte bis 🧸 Teddy) in allen Sprachpaketen übersetzt; ihre Zählsätze sind noch nicht aufgenommen, bis dahin sagt das Spiel bei ihnen nur die Zahl.",
   },
   {
     href: "/zaehlturm/",
