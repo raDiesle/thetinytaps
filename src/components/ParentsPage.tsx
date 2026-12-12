@@ -1,6 +1,6 @@
 import { useEffect } from "react";
+import { StepBack } from "@/components/StepBack";
 import { useT } from "@/lib/language";
-import { noPointerClick } from "@/lib/press";
 import { playPageTurn } from "@/lib/sfx";
 import "./parentsPage.css";
 
@@ -114,9 +114,8 @@ export function ParentsPage({ title, note, onBack }: { title: string; note: Pare
           </ul>
         </article>
       </div>
-      <button type="button" className="cb-turn cb-back" data-tap aria-label={t(BACK)} onPointerDown={back} onClick={noPointerClick(back)}>
-        ◀
-      </button>
+      {/* The book's own small, quiet ◀ (`StepBack`), in its place bottom left. */}
+      <StepBack className="cb-back" label={t(BACK)} onBack={back} />
     </div>
   );
 }

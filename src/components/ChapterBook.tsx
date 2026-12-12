@@ -3,6 +3,7 @@ import { DevTag } from "@/components/DevTag";
 import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import { useInnerBack } from "@/components/GameShell";
 import { FOR_PARENTS, type ParentsNote, ParentsPage } from "@/components/ParentsPage";
+import { StepBack } from "@/components/StepBack";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { VoiceSwitch } from "@/components/VoiceSwitch";
 import type { TextsLanguageId } from "@/content/texts";
@@ -81,7 +82,8 @@ const BACK = { de: "Zurückblättern", en: "Page back", zh: "上一页", hi: "�
  * longer listed to start from (user request, 23 November 2026: „zeige nicht mehr die einzelnen Kapitel an, jeder fängt
  * diese immer von Anfang an“); only a link to one of its pages opens it there. On a page the picture fills the room
  * above, and under it what the grown-up reads, with the chapter's title over its first page. Any tap or key turns on
- * (← and Backspace back, ◀ bottom left, from the first page back to the choice); the corner goes back to the choice
+ * (← and Backspace back, and the small, quiet ◀ bottom left – `StepBack` – from the first page back to the choice;
+ * ▶ bottom right is the big one, since children go on and grown-ups go back); the corner goes back to the choice
  * (`useInnerBack`), and the last page ends with „Nochmal“, which opens the choice again. A page whose picture isn't
  * made yet is left out in the built site, so no player sees an empty picture (`withPictures`); the dev server shows a
  * paper placeholder in its place, so it can be looked at.
@@ -239,8 +241,8 @@ export function ChapterBook({
     show(now + 1);
   };
 
+  /** A page back, or from the first page back to the choice; `StepBack` and ← have asked `screenTap` already. */
   const back = () => {
-    if (!screenTap()) return ripple();
     playPageTurn(0.6);
     if (indexRef.current === 0) onContents();
     else show(indexRef.current - 1);
@@ -249,8 +251,10 @@ export function ChapterBook({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || e.key === "Escape" || forParents) return;
-      if (e.key === "ArrowLeft" || e.key === "Backspace") back();
-      else forward();
+      if (e.key === "ArrowLeft" || e.key === "Backspace") {
+        if (screenTap()) back();
+        else ripple();
+      } else forward();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -308,25 +312,12 @@ export function ChapterBook({
         </div>
       </div>
 
+      {/* ◀ small and quiet bottom left, for the grown-up (children go on); ▶ big bottom right (user request, 12 December 2026). */}
+      {!last && <StepBack className="cb-back" label={t(BACK)} onBack={back} />}
       {!last && (
         <button
           type="button"
-          className="cb-turn cb-back"
-          data-tap
-          aria-label={t(BACK)}
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            back();
-          }}
-          onClick={noPointerClick(back)}
-        >
-          ◀
-        </button>
-      )}
-      {!last && (
-        <button
-          type="button"
-          className="cb-turn cb-next"
+          className="cb-next"
           data-tap
           aria-label={t(NEXT)}
           onPointerDown={(e) => {

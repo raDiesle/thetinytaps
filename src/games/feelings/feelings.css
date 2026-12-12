@@ -971,13 +971,13 @@
   pointer-events: none;
 }
 
-/* ◀, the way back: bottom left, as ▶ is bottom right – from the choices to the scene, from a scene to the one before. */
+/* ◀, the way back: bottom left, as ▶ is bottom right – from the choices to the scene, from a scene to the one before.
+   Small and quiet (`StepBack` sizes itself), level with ▶'s middle. */
 .fg-back {
   position: absolute;
   left: var(--pad);
-  bottom: var(--pad);
+  bottom: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);
   z-index: 7;
-  width: var(--next-w);
 }
 
 /* ---------- ▶'s size; the note switching the voice places itself (`VoiceSwitch`, voiceSwitch.css) ---------- */
@@ -987,20 +987,21 @@
    2026: it stood left of ▶ or above it before) – this game never places it. */
 .story-play,
 .fg-day {
-  --next-w: 74px;
+  /* The big one (user request, 12 December 2026: children go on, so ▶ is big and ◀ small and quiet, `StepBack`). */
+  --next-w: 86px;
 }
 
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .story-play,
   .fg-day {
-    --next-w: 60px;
+    --next-w: 72px;
   }
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
   .story-play,
   .fg-day {
-    --next-w: 88px;
+    --next-w: 100px;
   }
 }
 
