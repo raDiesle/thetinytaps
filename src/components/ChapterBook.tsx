@@ -4,6 +4,7 @@ import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import { useInnerBack } from "@/components/GameShell";
 import { FOR_PARENTS, type ParentsNote, ParentsPage } from "@/components/ParentsPage";
 import { StepBack } from "@/components/StepBack";
+import { PrintedArrow } from "@/components/PrintedArrow";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { VoiceSwitch } from "@/components/VoiceSwitch";
 import type { TextsLanguageId } from "@/content/texts";
@@ -312,8 +313,9 @@ export function ChapterBook({
         </div>
       </div>
 
-      {/* ◀ small and quiet bottom left, for the grown-up (children go on); ▶ big bottom right (user request, 12 December 2026). */}
-      {!last && <StepBack className="cb-back" label={t(BACK)} onBack={back} />}
+      {/* ◀ small and quiet in the bottom left corner, for the grown-up (children go on); ▶ big bottom right (user request,
+          12 December 2026); both printed into the page's margin (user choice, 14 December 2026). */}
+      {!last && <StepBack printed className="cb-back" label={t(BACK)} onBack={back} />}
       {!last && (
         <button
           type="button"
@@ -326,7 +328,7 @@ export function ChapterBook({
           }}
           onClick={noPointerClick(() => forward())}
         >
-          ▶
+          <PrintedArrow to="next" />
         </button>
       )}
       {voice && <VoiceSwitch on={stored.voice} onToggle={() => store({ voice: !stored.voice })} />}

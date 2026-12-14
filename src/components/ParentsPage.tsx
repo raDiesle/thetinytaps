@@ -114,8 +114,8 @@ export function ParentsPage({ title, note, onBack }: { title: string; note: Pare
           </ul>
         </article>
       </div>
-      {/* The book's own small, quiet ◀ (`StepBack`), in its place bottom left. */}
-      <StepBack className="cb-back" label={t(BACK)} onBack={back} />
+      {/* The book's own small, quiet ◀ (`StepBack`), printed in the bottom left corner. */}
+      <StepBack printed className="cb-back" label={t(BACK)} onBack={back} />
     </div>
   );
 }

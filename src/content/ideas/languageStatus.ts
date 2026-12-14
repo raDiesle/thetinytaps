@@ -743,6 +743,12 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
         note: "New (19 November 2026, G-27), English first. Title and lines translated on request on 19 November 2026 into German, Chinese, Hindi, Spanish, Arabic and Russian (German in the game's own `de.ts`); recorded on 23 November 2026 with the clones of Tapsi's voice on the second account, the whole route in one voice per language: „Tapsi Coach (Klon)“ for English, Chinese, Hindi, Spanish and Arabic, „Tapsi Coach (Klon de)“ for German, „Tapsi Coach (Klon ru)“ for Russian (lines said word for word as in „Beim Bäcker“ or „Unser Garten wächst“ keep those recordings).",
       },
+      {
+        label: "🌦️ Rain on the balloon's way",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "New (14 December 2026, G-12): in „Der Luftballon“ the park's sprinkler became a rain shower – „Oh, es regnet! Was hilft?“ and, at the cat, „Der Regen hört auf. Ein Regenbogen!“, written German first like the level and translated into every app language at once (the game's phrasebooks). Not recorded yet: until then the browser's voice says these two lines, the rest of the level keeps Tapsi's recordings. The level's other lines are unchanged.",
+      },
     ],
   },
   {

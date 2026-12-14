@@ -91,6 +91,14 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
         about: "das Spiel auf einem Tablet, eine Hand tippt es durch",
         ideas: ["Y-29"],
       },
+      {
+        to: "/management/video-schnullerfee/",
+        emoji: "🧚",
+        label: "Schnullerfee vorgelesen",
+        about:
+          "die ganze Geschichte „Tapsi und die Schnullerfee“: Intro, Seite für Seite mit Kamerafahrt, Tapsis Stimme und Umblättern, Pinnwand – in jeder Sprache, mit Untertiteln, Kapiteln und Vorschaubild",
+        ideas: ["Y-08"],
+      },
     ],
   },
 ];

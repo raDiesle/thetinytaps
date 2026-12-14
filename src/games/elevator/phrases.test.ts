@@ -49,6 +49,7 @@ function germanTextsByPart(): Record<string, string[]> {
     const station = (s: Station) => {
       all.push(s.ask, s.done);
       if (s.kind === "obstacle" && s.befriends) all.push(s.befriends.say);
+      if (s.kind === "obstacle" && s.weather) all.push(s.weather.end);
     };
     const way = (w: Way) => {
       all.push(w.say);

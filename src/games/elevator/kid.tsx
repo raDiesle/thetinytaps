@@ -113,7 +113,9 @@ export function waving<P extends string>(pose: P, over: boolean, busy = false): 
 
 /** What the child wears; "barefoot" and "flipflops" are for the beach (feet instead of shoes), "fire" is the fire
  * brigade's jacket, trousers and helmet. */
-export type Outfit = "pyjama" | "boots" | "coat" | "umbrella" | "chef" | "hat" | "barefoot" | "flipflops" | "fire";
+/** What the child wears or carries on it: `umbrella` is the closed one hanging from the hand (opened only to cheer or
+ * jump, the puddles story), `shelter` the open one held up over the head through the rain (a trail's rain, G-12). */
+export type Outfit = "pyjama" | "boots" | "coat" | "umbrella" | "shelter" | "chef" | "hat" | "barefoot" | "flipflops" | "fire";
 
 /** The dark blue of the fire brigade's clothes, and the yellow of their shining stripes. */
 export const FIRE_BLUE = "#2b3a8c";
@@ -176,7 +178,8 @@ function rightArm(pose: Pose, front: boolean): Arm {
   return front ? "front" : "down";
 }
 
-function leftArm(pose: Pose, front: boolean, umbrella: boolean): Arm {
+function leftArm(pose: Pose, front: boolean, umbrella: boolean, shelter: boolean): Arm {
+  if (shelter) return "up";
   if (umbrella) return pose === "jump" || pose === "cheer" ? "side" : "down";
   if (pose === "cheer" || pose === "yawn") return "up";
   if (pose === "tummy") return "belly";
@@ -323,6 +326,7 @@ export function Kid({
   const flipflops = wear.includes("flipflops");
   const barefoot = flipflops || wear.includes("barefoot");
   const umbrella = wear.includes("umbrella");
+  const shelter = wear.includes("shelter");
   const chef = wear.includes("chef");
   const hat = wear.includes("hat");
   const fire = wear.includes("fire");
@@ -330,7 +334,7 @@ export function Kid({
   const shirt = pyjama ? "#a5d8ff" : fire ? FIRE_BLUE : look.shirt;
   const pants = pyjama ? "#a5d8ff" : fire ? FIRE_BLUE : look.pants;
   const right = ARMS[rightArm(pose, !!front)];
-  const left = ARMS[leftArm(pose, !!front, umbrella)];
+  const left = ARMS[leftArm(pose, !!front, umbrella, shelter)];
   const sleeve = coat ? "#ffd43b" : shirt;
   const [rx, ry] = right.hand;
   const [lx, ly] = left.hand;
@@ -459,11 +463,18 @@ export function Kid({
         {pose === "paddle" && <Paddle sleeve={sleeve} />}
         {/* Arms */}
         {pose !== "paddle" && pose !== "knead" && (
-          <g className="el-arm el-arm-l" style={{ transformOrigin: "-22px -100px" }}>
+          // Holding the umbrella up over the head the arm stays still: no pose swings it (`el-arm-l` would).
+          <g className={shelter ? "el-arm" : "el-arm el-arm-l"} style={{ transformOrigin: "-22px -100px" }}>
             {/* Drawn as a right arm and mirrored */}
             <g transform="scale(-1 1)">
               <path d={left.d} stroke={sleeve} strokeWidth="14" strokeLinecap="round" fill="none" />
               <circle cx={lx} cy={ly} r="8" fill={SKIN} />
+              {/* The open umbrella held up, its canopy over the head */}
+              {shelter && (
+                <g transform={`translate(${lx} ${ly + 8}) rotate(-16) scale(0.95)`}>
+                  <OpenUmbrella />
+                </g>
+              )}
               {umbrella &&
                 (left === ARMS.side ? (
                   <g transform={`translate(${lx} ${ly + 4}) rotate(12) scale(0.74)`}>

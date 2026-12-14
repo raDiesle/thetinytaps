@@ -1,0 +1,39 @@
+/*
+ * `PrintedArrow`: ▶ and ◀ printed into the page's margin in the book's ink – a hand-drawn square, no paper, tape or
+ * shadow of its own, so it reads as part of the page (user choice, 14 December 2026).
+ */
+.printed-arrow {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.printed-arrow-frame {
+  fill: none;
+  stroke: #3d3045;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+}
+
+.printed-arrow-next .printed-arrow-frame {
+  fill: #ffd9668c;
+}
+
+.printed-arrow-sign {
+  fill: #3d3045;
+  stroke: #3d3045;
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+/* The way back is the quiet one: thinner and paler ink (children go on, grown-ups go back). */
+.printed-arrow-back .printed-arrow-frame {
+  stroke: #3d3045a6;
+  stroke-width: 5;
+}
+
+.printed-arrow-back .printed-arrow-sign {
+  fill: #3d3045a6;
+  stroke: #3d3045a6;
+}

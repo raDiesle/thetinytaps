@@ -9,6 +9,14 @@ export function playDrops() {
   );
 }
 
+/** Rain falling (a trail's shower, G-12): a soft rush of many drops and a few plinks in it – gentle, never a storm. */
+export function playRain() {
+  hiss({ from: 3200, to: 2600, duration: 2.4, volume: 0.09, q: 0.6 });
+  [0.15, 0.5, 0.9, 1.3, 1.75].forEach((delay, i) =>
+    note({ from: PENTATONIC[(i * 2) % PENTATONIC.length] * 2, duration: 0.12, type: "sine", volume: 0.07, delay }),
+  );
+}
+
 /** Two soft gulps of a warm drink (the cocoa in Zähne putzen's morning story): a low tone sliding down, twice. */
 export function playGulp() {
   [0, 0.22].forEach((delay) => note({ from: 300, to: 170, duration: 0.13, type: "sine", volume: 0.2, lowpass: 900, delay }));
