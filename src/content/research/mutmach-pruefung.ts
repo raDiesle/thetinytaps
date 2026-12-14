@@ -18,7 +18,7 @@ export const mutmachPruefung: Research = {
     "Marke bei einem Satz: nur „STEP BY STEP“ – eine eingetragene Bildmarke für Schreibwaren und Lehrmaterial (Reg. 4198695) und eine angemeldete „STEP BY STEP READERS“ für Kinderbücher. Als Satz auf einer Karte ist das keine Benutzung als Herkunftszeichen (BGH „Medusa“, Recherche „mutmach-saetze“); als Titel einer Karte oder Reihe wäre es heikel.",
     "Liedtitel: „Hug, Hug, Hold You Near“, „Komm in den Arm“, „Wut darf sein“, „Mut darf klein sein“, „Ich komm wieder“, „Wiegen, wiegen, sacht“ und „Plitsch, platsch, Schritt für Schritt“ sind nicht als Lied gefunden. Nah, aber anders: „Komm in meine Arme“ (Wildecker Herzbuben, 1993, Schlager), „Der kleine Mut“ (Kamishibai, Don Bosco).",
     "Was die Treffer bedeuten: Ein Buchtitel ist kein Urheberrecht am Satz (in den USA sind Titel und kurze Sätze ausgenommen, in Deutschland schützt § 5 MarkenG einen Werktitel nur gegen Verwechslung als Titel). Wer die Sätze nur als Sätze auf Karte und Poster druckt, verletzt also nichts. P-06 verlangt trotzdem „steht oben ein Buch, wird er umformuliert“ – das trifft hier 13 Sätze, viele davon die schlichtesten und darum besten („I'll hold your hand.“, „I can say no.“); umformuliert würden sie gestelzt, ohne rechtlich etwas zu gewinnen. Die Recherche „mutmach-saetze“ hatte schon so entschieden: „Mein Körper gehört mir“ nur als Satz, nie als Überschrift. Ob die Regel von P-06 für solche Alltagssätze gilt, entscheidet der Nutzer (P-21).",
-    "Eindeutig zu ändern wäre nur „I love you just as you are.“ → „I love you as you are.“: wörtlich ein Buchtitel derselben Art (Bilderbuch über bedingungslose Liebe), und die kürzere Form ist die der Recherche und des Lieds. Die englische Aufnahme dieses Satzes ist schon gemacht; geändert fehlt sie, bis sie neu aufgenommen ist (kostet Credits, darum P-21).",
+    "Eindeutig zu ändern wäre nur „I love you just as you are.“ → „I love you as you are.“: wörtlich ein Buchtitel derselben Art (Bilderbuch über bedingungslose Liebe), und die kürzere Form ist die der Recherche und des Lieds. Am 14. Dezember 2026 so geändert (P-21, Entscheidung des Nutzers); die neue englische Aufnahme wartet in der Stimmen-Warteschlange (mutmach-love-en). Die übrigen zwölf Sätze bleiben, nur als Satz, nie als Titel, und „Words that help us grow“ bleibt.",
   ],
   topics: [],
   games: [],
@@ -32,7 +32,7 @@ export const mutmachPruefung: Research = {
       why: "Dort wäre er ein Titel und träfe Werktitel und Marken („STEP BY STEP“, „My Body Belongs to Me“) – Sätze bleiben Sätze.",
     },
   ],
-  ideas: ["P-06", "P-21"],
+  ideas: ["P-06", "P-21", "P-22"],
   sources: [
     { label: "Words that Help (Jean Illsley Clarke, University of Minnesota)", url: "https://open.lib.umn.edu/affirmationsthathelp/chapter/chapter-1/" },
     { label: "ENCOURAGING WORDS (USPTO, Justia)", url: "https://trademark.justia.com/743/98/encouraging-words-74398279.html" },

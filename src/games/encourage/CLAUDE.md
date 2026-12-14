@@ -103,6 +103,10 @@ comes from a `<style>` the view mounts, since only a stylesheet can set it.
   field back (`encourage.test.ts`).
 - Never a sentence praising a trait („You're clever“, „I am strong“) nor a title like „You are enough“ / „Du bist gut,
   so wie du bist“ (a book's or a registered mark's name; study `mutmach-saetze`).
+- A sentence that is word for word the title of a picture book about the same thing takes its plainest other natural
+  form („I love you just as you are.“ became „I love you as you are.“, P-21, user decision, 14 December 2026). Sentences
+  that are only some book's title as well („Your body belongs to you.“, „I can say no.“, „Step by step.“ …, study
+  `mutmach-pruefung`) stay, but always as a sentence: never the name of a card, a sheet, a series, a song or a page.
 - Printing goes through the shared `PrintRoot` (`src/components/PrintRoot.tsx`), never a rule of the game's own that
   hides `body > …` while printing: such a rule in one game's CSS (loaded with the shelf's preloads) blanked another
   game's print. `printRoot.test.ts` checks it.

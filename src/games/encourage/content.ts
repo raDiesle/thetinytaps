@@ -34,7 +34,7 @@ export const SENTENCES: Sentence[] = [
     wash: "#fde3df",
     gist: { en: "Being loved", de: "Lieb haben", zh: "被爱", hi: "प्यार", es: "Querer", ar: "الحب", ru: "Любовь" },
     text: {
-      en: "I love you just as you are.",
+      en: "I love you as you are.",
       de: "Ich hab dich lieb – so wie du bist.",
       zh: "无论你是什么样子，我都爱你。",
       hi: "मुझे तुमसे प्यार है – तुम जैसे भी हो।",

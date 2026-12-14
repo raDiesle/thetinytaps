@@ -396,6 +396,16 @@ const NEW_COUNTABLE_FORMS: Record<string, string[]> = {
 const COUNT_NEW_THINGS = `.*(?:${Object.values(NEW_COUNTABLE_FORMS).flat().join("|")})(?: واحدة?)?[!！]`;
 
 export const VOICE_QUEUE: VoiceJob[] = [
+  // The poster's first sentence in English lost its "just" (P-21, user decision, 14 December 2026: "I love you just as
+  // you are." is a picture book's title) – in Tapsi's own voice, as the other nine English sentences.
+  {
+    id: "mutmach-love-en",
+    why: "Mutmach-Satz „I love you as you are.“ (ohne „just“, P-21), Tapsis eigene Stimme",
+    date: "2026-12-14",
+    only: ["mutmach"],
+    lang: ["en"],
+    account: "first",
+  },
   // Zählen counts 👟 and 🧣 instead of the pairs 🧦 and 🧤 (user feedback and order, 12 December 2026): each language
   // in the voice of its other counting sentences, so a count never changes voice.
   {
