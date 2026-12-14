@@ -65,8 +65,10 @@ export interface Obstacle extends StationBase {
   /** The funny sound when a wrong thing is tried. */
   nope: () => void;
   /** Why the thing helps, in a thought bubble while the child chooses: a creature (or the flowers) thinks of the thing
-   * it wants (`wants`: the bubble's tip, just above its head), or the child thinks of what would happen (`worry`). */
-  why: { wants: Point } | { worry: Worry };
+   * it wants (`wants`: the bubble's tip, just above its head), or the child thinks of what would happen (`worry`).
+   * Where a friend fetches what the creature wants, `thing` is what the bubble shows (the deer's apple, which the
+   * squirrel brings down from the tree), and a tap on the bubble still sends the friend. */
+  why: { wants: Point; thing?: ItemId } | { worry: Worry };
   /** Solving it gives the goal back: it comes into the child's hands. */
   frees?: boolean;
   /** Solved, the child floats down the ground points `to` by itself, slowly, and the thing goes along where it is, at

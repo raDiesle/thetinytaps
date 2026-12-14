@@ -208,8 +208,8 @@ export const ROLLER: Record<Roller, RollerKind> = {
 /** The shelf over row 1a with three things to pick from, drawn this much bigger than on the run. */
 export const SHELF = { x0: 205, x1: 560, y: 74, things: [262, 382, 502], scale: 1.55 };
 
-/** The middle of `kind` lying in the i-th place on the shelf. */
-export const shelfSpot = (i: number, kind: Roller): Pt => ({ x: SHELF.things[i], y: SHELF.y - ROLLER[kind].r * SHELF.scale });
+/** The middle of `kind` lying in the i-th place on the shelf (of radius `r` where it is drawn bigger, a rider's clear ball). */
+export const shelfSpot = (i: number, kind: Roller, r = ROLLER[kind].r): Pt => ({ x: SHELF.things[i], y: SHELF.y - r * SHELF.scale });
 
 /* ---------- Spots ---------- */
 

@@ -1,11 +1,12 @@
 import type { ComponentType } from "react";
 import { INK } from "@/components/drawing";
-import { playBark } from "@/lib/realSounds";
-import type { ItemId } from "./items";
+import { playBark, playChatter } from "@/lib/realSounds";
+import { type ItemId, Nut } from "./items";
 
 // Friends (G-10, „Ein Freund kommt mit“): a creature the child has helped walks along behind it, and its picture
 // stands in the backpack with the things. At a later obstacle the child can pick it like a thing ("Wer hilft?"):
-// the friend runs over and does the job itself – the dog digs the ball out of the sand. `TrailPlay` draws a friend
+// the friend runs over and does the job itself – the dog digs the ball out of the sand, the squirrel (G-34) climbs a
+// tree and drops an apple down. `TrailPlay` draws a friend
 // from the moment it joins, so the level's scenery leaves the creature out from then on (`SceneryProps.friends`).
 
 /** What a friend does: sits behind the child, runs along, or does its job at an obstacle. */
@@ -160,7 +161,59 @@ export function DogFace() {
   );
 }
 
+const SQUIRREL = "#f76707";
+
+/** A squirrel, sitting up and facing left, standing on (0, 0): the one in „Picknick im Wald“, who wants the nut and,
+ * with it, comes along (G-34). With `nut` it holds the nut to its mouth and nibbles. */
+export function SquirrelFigure({ nut }: { nut: boolean }) {
+  return (
+    <g transform="scale(1.3)">
+      <path d="M16 -10 Q70 -20 60 -80 Q50 -112 22 -96 Q44 -60 10 -30 Z" fill="#e8590c" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+      <ellipse cx="0" cy="-30" rx="22" ry="30" fill={SQUIRREL} stroke={INK} strokeWidth="3.5" />
+      <ellipse cx="-8" cy="-26" rx="11" ry="20" fill="#ffd8a8" />
+      <ellipse cx="-12" cy="-3" rx="15" ry="6" fill="#d9480f" stroke={INK} strokeWidth="3" />
+      <g className="tl-picknick-squirrel-head">
+        <path d="M-12 -84 L-4 -104 L4 -82 Z" fill={SQUIRREL} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <circle cx="-14" cy="-70" r="19" fill={SQUIRREL} stroke={INK} strokeWidth="3.5" />
+        <ellipse cx="-24" cy="-64" rx="9" ry="7" fill="#ffd8a8" />
+        <circle cx="-20" cy="-76" r="3.5" fill={INK} />
+        <circle cx="-33" cy="-66" r="3" fill={INK} />
+      </g>
+      {nut && (
+        <g transform="translate(-26 -34) scale(0.45)">
+          <g className="tl-chew">
+            <Nut />
+          </g>
+        </g>
+      )}
+      <ellipse cx="-22" cy="-40" rx="8" ry="5" fill={SQUIRREL} stroke={INK} strokeWidth="2.5" />
+    </g>
+  );
+}
+
+/** The squirrel walking along: sitting up, hopping while it runs, and climbing up a trunk and down again for its job
+ * (`tl-friend-climb`, as high as the apple hangs over the path in „Picknick im Wald“). Faces right, like every friend. */
+function SquirrelFriend({ pose }: { pose: FriendPose }) {
+  return (
+    <g className={`tl-friend-squirrel ${pose}`}>
+      <g transform="scale(-1 1)">
+        <SquirrelFigure nut={false} />
+      </g>
+    </g>
+  );
+}
+
+/** The squirrel's picture in the backpack: the whole little squirrel, sitting up and facing right. */
+export function SquirrelFace() {
+  return (
+    <g transform="translate(24 0) scale(-1 1)">
+      <SquirrelFigure nut={false} />
+    </g>
+  );
+}
+
 /** The friends, keyed by their picture in the backpack (an `ItemId`, so it stands there like a thing). */
 export const FRIENDS: Partial<Record<ItemId, Friend>> = {
   dog: { Body: DogFriend, sound: playBark },
+  squirrel: { Body: SquirrelFriend, sound: playChatter },
 };
