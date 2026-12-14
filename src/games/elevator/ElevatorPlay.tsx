@@ -391,7 +391,9 @@ export function ElevatorPlay({
       say(texts.party);
       later(1200, () => {
         put((v) => ({ playing: null, used: [...v.used, last.prop] }));
-        (["hero", "buddy"] as Who[]).forEach((who) => actor(who, { pose: "cheer", hidden: false }));
+        // The goal answers (G-33): the children on the floor where the story ends wave once, calmly – never a cheer
+        // bouncing on until the end's buttons come.
+        (["hero", "buddy"] as Who[]).forEach((who) => actor(who, { pose: "wave", hidden: false }));
       });
     }
     await wait(END_MS);

@@ -305,6 +305,9 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Am Ziel gehen die Fenster an und die Tür öffnet sich; beim Aufzug gehen die Türen auf, und die Leute auf dem Stockwerk winken einmal; ein Film endet mit „Ende“ wie auf der letzten Buchseite – statt der aufsteigenden Herzen und Sterne. Gehört zu A-30.",
       why: "Das Kind sieht, dass es angekommen ist, und das Ende erzählt die Geschichte weiter.",
       effort: "S",
+      partial:
+        "Built for all three kinds (14 December 2026): in the lift stories the children wave once, slowly, where the story ends instead of cheering on (Gute Nacht keeps its house going dark); on a trail the child waves once its goal has landed (not while holding a kite's or balloon's string), the goal itself answering as before (the kite flies, the castle stands, the snowman dances); a film ends with „The End“ fading in over its last picture like a picture book's last page, in every app language. Left out: lighting windows and opening a door at the goal – no trail level ends at a house – and the lift doors stand open already where the children got out.",
+      done: true,
     },
     {
       id: "G-34",
