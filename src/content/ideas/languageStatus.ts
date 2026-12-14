@@ -732,6 +732,12 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "New (18 November 2026, G-36), English first. Title and lines translated on request on 19 November 2026 into German, Chinese, Hindi, Spanish, Arabic and Russian (German in the game's own `de.ts`); recorded on 23 November 2026 with the clones of Tapsi's voice on the second account, the whole route in one voice per language: „Tapsi Coach (Klon)“ for English, Chinese, Hindi, Spanish and Arabic, „Tapsi Coach (Klon de)“ for German, „Tapsi Coach (Klon ru)“ for Russian (lines said word for word as in „Beim Bäcker“ or „Unser Garten wächst“ keep those recordings).",
       },
       {
+        label: "🐿️ Picknick im Wald: das Eichhörnchen kommt mit",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "G-34 (14. Dezember 2026): drei neue Sätze im Weg „Picknick im Wald“ – „Das Eichhörnchen kommt mit.“, „Das Reh möchte den Apfel. Der hängt zu hoch. Wer hilft?“ und „Das Eichhörnchen holt den Apfel. Mmh, lecker!“ –, gleich in alle Sprachen übersetzt, noch nicht aufgenommen: bis dahin liest sie die Stimme des Browsers.",
+      },
+      {
         label: "🚛 The rubbish truck",
         recorded: true,
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },

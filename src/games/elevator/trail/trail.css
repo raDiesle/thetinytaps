@@ -355,6 +355,15 @@
   animation: tl-friend-fling 0.55s ease-out 4;
 }
 
+/* The squirrel (G-34) hops along while it runs, and for its job climbs up the trunk to the apple and down again. */
+.tl-friend-squirrel.walk {
+  animation: tl-friend-hop 0.28s ease-in-out infinite alternate;
+}
+
+.tl-friend-squirrel.work {
+  animation: tl-friend-climb 2.8s ease-in-out both;
+}
+
 /* At the party it jumps for joy with the child. */
 .tl-friend-party {
   animation: tl-friend-jump 0.5s ease-out 0.3s 6;
@@ -386,6 +395,29 @@
   to {
     opacity: 0;
     transform: translate(-60px, -50px);
+  }
+}
+
+@keyframes tl-friend-hop {
+  to {
+    transform: translateY(-18px);
+  }
+}
+
+/* Up the trunk of the apple tree in „Picknick im Wald“, a moment at the apple, and down again. */
+@keyframes tl-friend-climb {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  12% {
+    transform: translate(0, -20px) rotate(-8deg);
+  }
+  45%,
+  60% {
+    transform: translate(0, -230px) rotate(-8deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
   }
 }
 
@@ -911,11 +943,7 @@
   transition: transform 1.4s ease-in-out;
 }
 
-/* With the nut, the squirrel hops onto the stump beside the path and nibbles. */
-.tl-picknick-squirrel.done {
-  transform: translate(84px, -70px);
-}
-
+/* With the nut, the squirrel nibbles where it sits, then comes along as a friend (G-34). */
 .tl-picknick-squirrel.done .tl-picknick-squirrel-head,
 .tl-picknick-bear.done .tl-picknick-bear-head {
   animation: tl-munch 0.4s ease-in-out 0.6s 8 alternate;
@@ -951,6 +979,51 @@
   animation: tl-head-no 0.33s ease-in-out 3;
   transform-box: fill-box;
   transform-origin: center;
+}
+
+/* Up in the tree the squirrel reaches the apple: it drops into the deer's mouth and is eaten (G-34). */
+.tl-picknick-apple.done {
+  animation: tl-picknick-apple 1.8s ease-in 1.5s both;
+}
+
+.tl-picknick-deer.done .tl-picknick-deer-head {
+  animation: tl-munch 0.4s ease-in-out 2s 4 alternate;
+}
+
+/* Fed, the deer turns round and trots off into the forest, out of the way. */
+.tl-picknick-deer.done {
+  animation: tl-picknick-deer-off 1.6s ease-in-out 3.6s both;
+}
+
+.tl-nope .tl-picknick-deer-head {
+  animation: tl-head-no 0.33s ease-in-out 3;
+}
+
+@keyframes tl-picknick-apple {
+  30% {
+    transform: translate(28px, 86px);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(28px, 86px) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(28px, 86px) scale(0.2);
+  }
+}
+
+@keyframes tl-picknick-deer-off {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: scale(-1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(240px, -70px) scale(-0.7, 0.7);
+  }
 }
 
 @keyframes tl-water-run {

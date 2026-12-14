@@ -17,6 +17,12 @@
   opacity: 0.75;
 }
 
+/* Printed into the page (`printed`): the ink is pale enough by itself, and the button is as tall as it is wide. */
+.step-back-printed {
+  height: var(--step-back);
+  opacity: 1;
+}
+
 .step-back-sign {
   display: block;
   width: 100%;

@@ -1,8 +1,10 @@
-import { type CSSProperties, useEffect, useRef, type ReactNode } from "react";
-import { cameraLayer, cameraPoint, gliding, useAnyKey, useFrames, useLevelName, VIEW_H, VIEW_W, worldHint, type LevelProps } from "./level";
+import { type CSSProperties, useEffect, useRef, useState, type ReactNode } from "react";
+import { cameraLayer, cameraPoint, gliding, rewinding, useAnyKey, useFrames, useLevelName, VIEW_H, VIEW_W, worldHint, type LevelProps } from "./level";
+import { RewindButton } from "./RewindButton";
 import type { MarbleLevel } from "./settings";
 import type { MachineEvent } from "./machineKit";
 import { PROD } from "@/lib/buildInfo";
+import { playRewind } from "@/lib/sfx";
 import { loadRealSounds } from "@/lib/realSounds";
 import { type HintSide, TapHint } from "@/components/TapHint";
 
@@ -18,6 +20,21 @@ export const AFTER_END_S = 6;
 
 /** The machine's clock `dt` seconds on from `t`: it runs until `AFTER_END_S` after the end and stands there. */
 export const tickClock = (machine: Pick<MachineBase, "duration">, t: number, dt: number) => Math.min(t + dt, Math.max(t, machine.duration + AFTER_END_S));
+
+/**
+ * How many times as fast as forwards a machine runs back while ⏪ is held (R-01): a little quicker, as a film spools
+ * back, yet slow enough that the child sees every link undo itself.
+ */
+export const REWIND_SPEED = 2;
+
+/** How often the film's „bidibidi“ sounds again while ⏪ is held and the machine still goes back, in seconds. */
+const REWIND_SOUND_S = 0.9;
+
+/** How many of a machine's events lie at or before `t`: those have played, and the next to play is the one after them. */
+export const eventsBy = (events: MachineEvent[], t: number) => {
+  const next = events.findIndex((e) => e.at > t);
+  return next < 0 ? events.length : next;
+};
 
 /** What the stage needs to know about a machine. */
 export interface MachineBase {
@@ -64,8 +81,8 @@ export interface WorldLayer {
 /**
  * The stage every Rube Goldberg machine runs on: waits for the tap (or a key),
  * then counts the seconds, plays the machine's sounds and lines at their
- * moments and lets the camera glide after the action. At the machine's active
- * stop the clock holds until the next tap. `children` draws the machine at a
+ * moments and lets the camera glide after the action. While ⏪ is held
+ * (`RewindButton`) the clock runs backwards. `children` draws the machine at a
  * moment, in world coordinates.
  */
 export function MachineStage({
@@ -108,6 +125,10 @@ export function MachineStage({
   /** Seconds since the tap; below 0 until then. */
   const clock = useRef(-1);
   const fired = useRef(0);
+  /** The machine's end has come (its `done` event): from then on it only goes forwards, and ⏪ is gone. */
+  const [ended, setEnded] = useState(false);
+  /** Seconds until the rewind's sound plays again while ⏪ is held; 0 sounds it at once. */
+  const rewindSound = useRef(0);
   const camera = useRef(machine.cameraTarget(-1));
   const box = useRef<HTMLDivElement>(null);
 
@@ -116,16 +137,30 @@ export function MachineStage({
 
   useFrames((dt) => {
     const before = clock.current;
-    // After the first tap the machine runs through to its end by itself: nothing on the way waits for another tap (user
-    // request, 24 November 2026 – its stops, R-03, were taken out).
-    if (clock.current >= 0) {
+    // ⏪ held: the clock runs back to the moment of the tap and stands there; every event it passes plays again on the way
+    // forwards, its sound and its line, as a film played again (R-01).
+    if (clock.current > 0 && rewinding.get() && !ended) {
+      clock.current = Math.max(0, clock.current - dt * REWIND_SPEED);
+      fired.current = eventsBy(machine.events, clock.current);
+      rewindSound.current -= dt;
+      if (rewindSound.current <= 0) {
+        sound(playRewind);
+        rewindSound.current = REWIND_SOUND_S;
+      }
+    } else if (clock.current >= 0) {
+      rewindSound.current = 0;
+      // After the first tap the machine runs through to its end by itself: nothing on the way waits for another tap (user
+      // request, 24 November 2026 – its stops, R-03, were taken out).
       clock.current = tickClock(machine, clock.current, dt);
       const { events } = machine;
       while (fired.current < events.length && events[fired.current].at <= clock.current) {
         const e = events[fired.current++];
         if (e.sound) sound(e.sound);
         if (e.say) say(e.say);
-        if (e.done) onDone();
+        if (e.done) {
+          setEnded(true);
+          onDone();
+        }
       }
     }
     const target = machine.cameraTarget(clock.current);
@@ -144,8 +179,7 @@ export function MachineStage({
         duration: machine.duration,
         seek(seconds: number) {
           clock.current = seconds;
-          fired.current = machine.events.findIndex((e) => e.at > seconds);
-          if (fired.current < 0) fired.current = machine.events.length;
+          fired.current = eventsBy(machine.events, seconds);
           camera.current = machine.cameraTarget(seconds);
         },
       },
@@ -192,6 +226,8 @@ export function MachineStage({
       {over?.(clock.current, at, seen)}
       {fronts?.map((l, i) => layer(l, `front${i}`))}
       {top?.(clock.current, at, seen)}
+      {/* ⏪ while the machine runs, from the tap to its end (R-01). */}
+      {clock.current > 0 && !ended && <RewindButton />}
       {clock.current < 0 && <TapHint key="start" {...worldHint(at, startSpot)} side={startSpot.side} />}
     </div>
   );

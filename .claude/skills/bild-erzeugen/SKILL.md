@@ -264,16 +264,23 @@ Children's picture-book illustration for 2–4 year olds, like a page of a print
 picture book. Soft, flat, rounded shapes with thick dark plum ink outlines
 (#3d3045), warm friendly colours softened like gouache printed on matte paper –
 still clear and easy to tell apart, never dull or grey – gentle shading. Simple,
-uncluttered background. Every fox and bear wears clothes. Faces are friendly
-and relaxed, never frowning or with angry brows unless the picture asks for
-that feeling. No text, no letters, no numbers, no speech bubbles, no frames, no
-book, page or paper edge drawn around the picture.
+uncluttered background. Every fox and bear wears clothes. Faces are kind and
+gentle, with soft eyebrows raised in a friendly curve – never slanting down
+towards the nose, also while someone concentrates on a task – unless the
+picture asks for that feeling. No text, no letters, no numbers, no speech
+bubbles, no frames, no book, page or paper edge drawn around the picture.
 ```
 
-**Faces look as the moment feels, friendly by default** (user feedback, 12 November 2026: „diesen Fehler machst du
-öfter“ – Tapsi packing the backpack looked angry, with brows drawn down): the block says so, a prompt names the face of
-anyone whose mood matters („smiling with relaxed, raised brows“), and every face is looked at before keeping a picture
-– frowning brows on a calm or happy page are a fault to fix by an edit of that picture (see Workflow 4).
+**Faces look as the moment feels, kind and gentle by default** (user feedback, 12 November 2026: „diesen Fehler machst
+du öfter“ – Tapsi packing the backpack looked angry, with brows drawn down; again 14 December 2026: the pacifier fairy
+leaving her present, S8-3, looked mean – faces must look „lieb und nett“). It is nearly always the eyebrows: Gemini draws
+anyone busy with a careful task (packing, aiming, touching a present with a wand) with brows slanting down towards the
+nose, and on a cute round face that reads as angry or mean. So the block says so, every prompt names the face of each
+character whose face shows, above all one doing something with care („smiling kindly, soft brows raised in a friendly
+curve“), a recurring character carries it in its description (the fairy's in `pacifierStoryPictures.ts`), and every face
+is looked at before keeping a picture – brows slanting inwards on a calm, kind or happy page are a fault to fix, never
+borderline (see Workflow 4). A picture already in the game with such a face is queued again under a temporary file
+(`<name>-lieb.webp`, its old picture as `--ref`, changing only the face) whose `after` moves it over the old file.
 
 The app draws the book, its page and margin round every picture itself: never ask Gemini for them, and keep the
 last line of the block, so „a page of a picture book“ doesn't come back as a drawn open book. Never call the picture a

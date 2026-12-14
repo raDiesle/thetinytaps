@@ -76,6 +76,9 @@ export const encouragingWordsIdeas: IdeaArea = {
       why: "Ein kurzer Alltagssatz ist fast nie urheberrechtlich geschützt, aber ein Satz kann Titel eines Buchs oder eine eingetragene Marke sein („You are enough“ ist es in den USA, auch für Poster). Die Prüfung kostet wenige Minuten und schließt das aus.",
       effort: "S",
       high: true,
+      done: true,
+      partial:
+        "Am 14. Dezember 2026 in einer Claude-Cloud-Sitzung gemacht (Recherche „mutmach-pruefung“): jeder Titel, jeder der 44 englischen Sätze und jeder Liedtitel in Anführungszeichen gesucht, Marken so weit, wie die Websuche die US-Daten zeigt. Keine Marke für Papierwaren auf den Titeln („Words that help us grow“, „Encouraging Words“, die Kartenreihen) und auf keinem Liedtitel; „Words that help us grow“ ähnelt aber dem Lehrbuch „Words that Help“ (Affirmationen). 13 Sätze sind wörtlich oder fast wörtlich Titel eines Bilderbuchs („I love you just as you are.“, „Your body belongs to you.“, „I'll hold your hand.“, „I can say no.“ …), „Step by step“ zudem eine Marke für Schreibwaren. Offen und darum P-21: ob diese Sätze umformuliert werden (Titel schützen keinen Satz), die Register von EU und Deutschland selbst (die Abfrage wurde in der Sitzung abgelehnt) und die Lieder einmal durch Shazam.",
     },
     {
       id: "P-07",
@@ -231,6 +234,15 @@ export const encouragingWordsIdeas: IdeaArea = {
       done: true,
       partial:
         "Gebaut am 7. Dezember 2026: die Ruhe-Karten von „Zum Ausdrucken“ (/zum-ausdrucken/ruhe-karten/) haben jetzt zehn Karten – dazu „Zähl mit den Fingern bis drei.“ (Fuchskind mit Mama Fuchs) und „Schüttel das Glitzerglas und schau, wie es sinkt.“ (Bärenkind mit Papa Bär), jede mit ihrer Zeile für Eltern, in allen sieben Sprachen und im Suchtext der Seite. Die zwei Bilder warten in der Bilder-Warteschlange (ausdrucken-calm-count, ausdrucken-calm-jar).",
+    },
+    {
+      id: "P-21",
+      emoji: "⚖️",
+      title: "Was von der Prüfung P-06 offen ist: Sätze mit Buchtitel, EU-Register, Shazam",
+      text: "Aus der Prüfung vom 14. Dezember 2026 (Recherche „mutmach-pruefung“) bleibt zu entscheiden und zu tun: (1) „I love you just as you are.“ auf dem Poster ist wörtlich der Titel eines Bilderbuchs (Beth Rucker, 2023) – Vorschlag: „I love you as you are.“, wie in der Recherche und im Kehrvers des Lieds; nur Englisch ändert sich, die schon gemachte englische Aufnahme muss dann neu (kostet Credits). (2) Zwölf weitere Sätze sind Titel von Bilderbüchern („Your body belongs to you.“, „You matter to me.“, „Feelings come and go.“, „Step by step.“, „I'll hold your hand.“, „You belong with us.“, „There's only one of you.“, „Together we can do it.“, „I'll come back.“, „I can ask for help.“, „My body belongs to me.“, „I can say no.“, „I'll try again.“): P-06 sagt „wird umformuliert“, die Recherche sagt, ein Titel schützt keinen Satz – der Nutzer entscheidet, ob sie bleiben (Vorschlag: bleiben, nie als Titel). (3) „Words that help us grow“ beginnt wie das Lehrbuch „Words that Help“ – bleiben oder umbenennen. (4) Die Register selbst für EU und Deutschland (EUIPO, DPMA, TMview; Klassen 16 und 28) – aus einer Cloud-Sitzung geht das nicht: TMviews Firewall weist eine Abfrage per Skript ab („Request Rejected“, 14. Dezember 2026, auch nachdem der Nutzer sie erlaubt hatte), also von Hand im Browser. (5) Jedes fertige Mutmach-Lied einmal mit Shazam anhören, und Rechnung, Lied-ID und Datum aus Suno aufbewahren.",
+      why: "Erst dann gilt P-06 als erfüllt, und die Mitsing-Videos (P-10) dürfen hochgeladen werden.",
+      effort: "S",
+      high: true,
     },
   ],
 };

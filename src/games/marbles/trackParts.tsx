@@ -44,6 +44,7 @@ import {
   type Turn,
 } from "./track";
 import { anyStirring, Piece as Layer, stirring } from "./trackPieces";
+import { RIDER_R, type Rider, RiderBall, type RiderLook } from "./riders";
 
 /** How a hit bell swings and a hit funnel shakes: how far, how fast and how quickly it dies away (`wobble`'s arguments). */
 const BELL_SWING = [24, 13, 2.2] as const;
@@ -77,6 +78,7 @@ export function RollerBody({
   spin,
   scale = 1,
   grow = 0,
+  rider,
 }: {
   kind: Roller;
   color: string;
@@ -87,11 +89,13 @@ export function RollerBody({
   scale?: number;
   /** How much of the run lies behind it (0–1). */
   grow?: number;
+  /** An animal riding in it (K-05): then it is a clear ball with the animal inside, whatever the world. */
+  rider?: RiderLook | null;
 }) {
   const { Thing } = useLook();
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <Thing kind={kind} color={color} look={look} spin={spin} grow={grow} />
+      {rider ? <RiderBall {...rider} color={color} spin={spin} /> : <Thing kind={kind} color={color} look={look} spin={spin} grow={grow} />}
     </g>
   );
 }
@@ -234,7 +238,22 @@ export function Peek({ animal, age }: { animal: string; age: number }) {
  * lets it out; the new one in its place pops up from small. A marble on it
  * has its place's colour in `colors`, which it keeps on the run.
  */
-export function Shelf({ things, filled, colors, t, onTake }: { things: Roller[]; filled: number[]; colors: string[]; t: number; onTake: (i: number) => void }) {
+export function Shelf({
+  things,
+  riders,
+  filled,
+  colors,
+  t,
+  onTake,
+}: {
+  things: Roller[];
+  /** The animal riding the thing in each place, if any (K-05). */
+  riders?: (Rider | null)[];
+  filled: number[];
+  colors: string[];
+  t: number;
+  onTake: (i: number) => void;
+}) {
   const { shelf } = useLook();
   return (
     <g>
@@ -244,7 +263,8 @@ export function Shelf({ things, filled, colors, t, onTake }: { things: Roller[];
       ))}
       <rect x={SHELF.x0} y={SHELF.y} width={SHELF.x1 - SHELF.x0} height="13" rx="6" fill={shelf} stroke={INK} strokeWidth="3" />
       {things.map((kind, i) => {
-        const at = shelfSpot(i, kind);
+        const rider = riders?.[i] ?? null;
+        const at = shelfSpot(i, kind, rider ? RIDER_R : undefined);
         const age = (t - filled[i] - REFILL_MS) / 1000;
         const k = age < 0 ? 0 : age < 1.5 ? 1 - decay(age * 7) * Math.cos(age * 22) : 1;
         return (
@@ -259,7 +279,7 @@ export function Shelf({ things, filled, colors, t, onTake }: { things: Roller[];
           >
             <rect x={at.x - 58} y="-10" width="116" height={SHELF.y + 26} fill="transparent" />
             <g transform={`translate(${at.x} ${SHELF.y}) scale(${k}) translate(${-at.x} ${-SHELF.y})`}>
-              <RollerBody kind={kind} color={colors[i]} x={at.x} y={at.y} spin={0} scale={SHELF.scale} />
+              <RollerBody kind={kind} color={colors[i]} x={at.x} y={at.y} spin={0} scale={SHELF.scale} rider={rider && { rider }} />
             </g>
           </g>
         );
@@ -958,6 +978,7 @@ export const WOODEN: TrackTheme = {
   },
   peekers: ["🐭", "🐸", "🐰", "🦊", "🐻", "🐥"],
   magic: true,
+  riders: true,
   End: WoodenEnd,
   stretch: STRETCHES.wood,
   StretchArt: WoodenStretch,

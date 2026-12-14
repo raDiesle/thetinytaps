@@ -520,7 +520,8 @@ export function TrailPlay({
     if (station.weather) await weatherComes(station);
     // Why a thing helps: the creature thinks of what it wants, or the child of what would happen.
     const { why } = station;
-    const bubble = "wants" in why ? { picture: ITEMS[station.need], at: why.wants, nudge: 0 } : { picture: WORRIES[why.worry], at: null, nudge: 0 };
+    const bubble =
+      "wants" in why ? { picture: ITEMS[why.thing ?? station.need], at: why.wants, nudge: 0 } : { picture: WORRIES[why.worry], at: null, nudge: 0 };
     put({ here: station.id, choosing: true, shake: viewRef.current.shake + 1, bubble });
     cue(station.meet);
     say(station.ask);
@@ -744,6 +745,9 @@ export function TrailPlay({
     await flyGoal(level.finale, onString ? handOf(viewRef.current.kid) : null);
     const { into } = level.finale;
     if (into) put((v) => ({ done: [...v.done, into] }));
+    // The goal is back where it belongs and answers in the picture (the kite flies, the castle stands); the child waves
+    // once, calmly (G-33) – but not with a string in its hand, which would leave the string hanging in the air.
+    if (!onString) kid({ pose: "wave" });
     await wait(Math.max(0, END_MS - finaleMs));
     put({ picking: true });
   };
