@@ -282,6 +282,14 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   first video. Never a playlist of one song or game again (the sheets said „Aufräumlied“, „Zahnputzlied“, „Aufs
   Töpfchen“ and „Gefühle & Mutmach-Lieder“, while the channel had the one German list). When checking the channel,
   look for each language's list holding all of that language's videos (`youtubeTexts.test.ts`).
+- **Checking the uploaded videos from outside** (`yt-dlp --dump-json --skip-download`, 14 December 2026): its
+  `language` is the language of YouTube's automatic captions, never the video language set in Studio – empty where
+  YouTube made none (the Chinese video), so it proves nothing there; say „only in Studio“ instead of „not set“. A track
+  under `subtitles` (not `automatic_captions`) can still be the speech recognition's text (the Hindi and Arabic tracks
+  held „[संगीत]“, „[موسيقى]“ and whole verses in one line until our `.srt` was uploaded again, „Mit Zeitangaben“):
+  compare its lines with `sung/sung-<language>.json` word for word and their starts with the intro's 5.9 s added.
+  Without a JavaScript runtime (`deno`) yt-dlp leaves out subtitles and language; YouTube answers it with a bot check
+  after a few dozen requests from a cloud session, and the rest is looked at in the player.
 - `kanal/`: the channel's „Kanalanpassung“ (user request, 2 December 2026): profile picture, banner and watermark drawn in
   HTML from the app's own pictures and rendered by headless Chrome, and name, handle, description in every app language,
   links and keywords in `channelTexts.ts`, checked against YouTube's limits – its README says where each goes.
