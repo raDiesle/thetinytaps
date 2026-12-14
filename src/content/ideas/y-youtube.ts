@@ -89,6 +89,9 @@ export const youtubeIdeas: IdeaArea = {
       text: "Schnullerfee, Abstillen und Kita-Start als Vorlese-Video: die Bilder der Geschichten nacheinander mit einer ruhigen Kamerafahrt über jedes Bild, Tapsis Stimme liest, die Seite blättert um wie im Buch. Je Geschichte 3–6 Minuten. Bilder und Aufnahmen gibt es schon; neu ist nur der Schnitt.",
       why: "Eltern suchen „Schnullerfee Video für Kinder“ (steht schon bei den Ideen der Alltagshelfer) und „Kita Eingewöhnung Geschichte“ – wenig Konkurrenz, viel Bedarf, und fast nichts muss neu gemacht werden.",
       effort: "M",
+      done: true,
+      partial:
+        "Gebaut für die Schnullerfee als `/management/video-schnullerfee/` (14. Dezember 2026): die ganze Geschichte, alle 40 Seiten, in jeder App-Sprache – das Intro-Buch, dessen erste Seite ihr erstes Bild ist, jede Seite mit langsamer Kamerafahrt, Tapsis Stimme liest ihren Satz aus den Aufnahmen des Buchs, die nächste Seite blättert von rechts darüber wie im Buch (mit dem Umblättern des Buchs als Ton), dann die Pinnwand; Untertitel, die elf Kapitel der Geschichte als Kapitelmarken, Text für YouTube und Vorschaubild (`bun run video schnullerfee --sprache <Sprache>`). Etwa 5½ Minuten je Sprache. Die anderen Kapitelbücher sind Y-42.",
     },
     {
       id: "Y-09",
@@ -402,6 +405,14 @@ export const youtubeIdeas: IdeaArea = {
       text: "Wie das Zähneputz-Video (Y-37) und das Töpfchen-Video (Y-39): die Video-Seite von Hände waschen (`/management/video-haende/`) bekommt einen `?render`-Weg, an dem Ablauf, Animationen und Ton an der Sekunde des Videos hängen, und einen Eintrag in `VIDEOS` von `tools/video.ts` – mit Intro-Buch („Händewaschlied“ steht schon in `INTRO_VIDEOS`), Pinnwand, Untertiteln, Kapiteln, Text für YouTube und Vorschaubild in jeder App-Sprache. Sinnvoll erst, wenn sein Lied da ist (die Seite spielt noch eine Platzhalter-Melodie).",
       why: "Dann ist auch das letzte Kindervideo der Alltagshelfer ein Befehl je Sprache, statt einer Aufnahme von Hand im Tab.",
       effort: "M",
+    },
+    {
+      id: "Y-42",
+      emoji: "📖",
+      title: "Die anderen Kapitelbücher als Vorlese-Video",
+      text: "Wie das Schnullerfee-Video (Y-08, `src/video/schnullerfee/`): Abstillen, Kita-Start, Tagesmutter, der Schnullerbaum und die anderen Vorlesegeschichten Seite für Seite mit Kamerafahrt, Tapsis Stimme und Umblättern, in jeder Sprache, in der ihre Aufnahmen da sind. Die Zeitleiste ist schon allgemein (Seiten, Kapitel, Aufnahmen); am meisten lohnt Kita-Start („Kita Eingewöhnung Geschichte“).",
+      why: "Eltern suchen diese Geschichten gezielt vor dem Schritt, und Bilder wie Aufnahmen gibt es schon – neu ist nur je Buch ein Eintrag.",
+      effort: "S",
     },
   ],
 };

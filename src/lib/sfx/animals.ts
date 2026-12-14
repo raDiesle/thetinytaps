@@ -25,6 +25,17 @@ export function playSqueak() {
   note({ from: 3000, to: 3800, duration: 0.08, type: "sine", volume: 0.12, delay: 0.12 });
 }
 
+/**
+ * A tiny critter's „Juhuu!“: a short „ju“, then a long „huu“ gliding up and down, all high enough for a phone's
+ * speaker. `high` raises the whole call (a chick squeaks higher than a mouse).
+ */
+export function playWhee(high = 1) {
+  const u: [number, number] = [380, 950];
+  const i: [number, number] = [320, 2300];
+  voice({ pitch: [620 * high, 680 * high], vowels: [i, u], duration: 0.16, volume: 0.5 });
+  voice({ pitch: [700 * high, 980 * high, 1060 * high, 820 * high], vowels: [u, u, u], duration: 0.5, volume: 0.55, delay: 0.17 });
+}
+
 /** Quick little sniffs, for the hedgehog. */
 export function playSniff() {
   [0, 0.12, 0.24, 0.5].forEach((delay) => note({ from: 1400, to: 900, duration: 0.05, type: "square", volume: 0.06, lowpass: 2000, delay }));

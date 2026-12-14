@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { INK } from "@/components/drawing";
-import { DogFace } from "./friends";
+import { DogFace, SquirrelFace } from "./friends";
 
 // The things the child finds on the way and carries in its bag, and the things a level is about
 // (the kite that flies away). Each is drawn standing on (0, 0), centred, so the same drawing works
@@ -36,7 +36,8 @@ export type ItemId =
   | "seeds"
   | "sand"
   | "cabbage"
-  | "dog";
+  | "dog"
+  | "squirrel";
 
 /** A drawing and its size, to fit it into a slot, a bubble or a card. */
 export interface Picture {
@@ -716,6 +717,8 @@ export const ITEMS: Record<ItemId, Picture> = {
   cabbage: { w: 110, h: 70, draw: () => <Cabbage /> },
   /** Not a thing: the dog that walks along (`friends.tsx`), its picture in the backpack. */
   dog: { w: 100, h: 134, draw: () => <DogFace /> },
+  /** Not a thing either: the squirrel that walks along in „Picknick im Wald“ (G-34). */
+  squirrel: { w: 140, h: 150, draw: () => <SquirrelFace /> },
 };
 
 /** A ball of pink wool, its thread wound round and its loose end hanging down. */

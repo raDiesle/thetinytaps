@@ -1,7 +1,7 @@
 import type { StoryLength } from "./stories/story";
 
 /** The 3D stories to choose from on the start screen. */
-export type AdventureStoryId = "schatzinsel" | "wolkenreise" | "feuerwehr";
+export type AdventureStoryId = "schatzinsel" | "wolkenreise" | "feuerwehr" | "winterwald";
 
 /**
  * Only the story played last and how long it is played are kept: music and Tapsi's language

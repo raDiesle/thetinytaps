@@ -373,7 +373,7 @@ export const PACIFIER_STORY: FairyChapter[] = [
         light: "nacht",
         cast: ["tapsi", "fee"],
         picture:
-          "The pacifier fairy, the pacifier box under one arm, sets a small present wrapped in blue paper with a golden bow onto the windowsill and touches it with her star wand, a few tiny sparkles around it. Tapsi sleeps in bed with the teddy.",
+          "The pacifier fairy, smiling kindly, the pacifier box under one arm, sets a small present wrapped in blue paper with a golden bow onto the windowsill and touches it with her star wand, a few tiny sparkles around it. Tapsi sleeps in bed with the teddy.",
       },
       {
         id: "fort",

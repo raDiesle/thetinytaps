@@ -42,6 +42,7 @@ import { BOTTLE_STORY_ES as bottleStory } from "@/games/bottlestory/es";
 import { BED_STORY_ES as bedStory } from "@/games/bedstory/es";
 import { TRANSLATION as cloudTrip } from "@/games/adventure/stories/cloudTrip/lines.es";
 import { TRANSLATION as fireRescue } from "@/games/adventure/stories/fireRescue/lines.es";
+import { TRANSLATION as winterForest } from "@/games/adventure/stories/winterForest/lines.es";
 import { TRANSLATION as treasureIsland } from "@/games/adventure/stories/treasureIsland/lines.es";
 import { CAUSE_SCENES_ES as cause } from "@/games/cause/scenes.es";
 import type { LanguageTexts } from ".";
@@ -96,5 +97,5 @@ export const TEXTS: LanguageTexts = {
   bedStory,
   cause,
   seo,
-  stories: { cloudTrip, fireRescue, treasureIsland },
+  stories: { cloudTrip, fireRescue, treasureIsland, winterForest },
 };

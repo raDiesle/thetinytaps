@@ -499,6 +499,7 @@ function elevator(): VoiceGroup[] {
   const station = (s: Station) => {
     trail.push(s.ask, s.done);
     if (s.kind === "obstacle" && s.befriends) trail.push(s.befriends.say);
+    if (s.kind === "obstacle" && s.weather) trail.push(s.weather.end);
   };
   const way = (w: Way) => {
     trail.push(w.say);

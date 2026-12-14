@@ -114,6 +114,11 @@ export function playWhoosh() {
   note({ from: 1600, to: 200, duration: 0.5, type: "sine", volume: 0.1, delay: 0.3 });
 }
 
+/** "Bidibidibidi" – a film spooling backwards, as a cartoon rewinds: quick chirps, each sliding down, the row going down too. */
+export function playRewind() {
+  for (let i = 0; i < 7; i++) note({ from: 1500 - i * 80, to: 1050 - i * 80, duration: 0.055, type: "triangle", volume: 0.12, delay: i * 0.065 });
+}
+
 /** "Trrrillll!" – a whistle with a rolling pea inside. */
 export function playTrill() {
   [0, 0.55].forEach((start, n) => {

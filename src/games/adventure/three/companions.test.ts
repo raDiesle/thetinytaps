@@ -5,6 +5,7 @@ import { CLOUD_TRIP } from "../stories/cloudTrip";
 import { FIRE_RESCUE } from "../stories/fireRescue";
 import { TREASURE_ISLAND } from "../stories/treasureIsland";
 import type { Story } from "../stories/story";
+import { WINTER_FOREST } from "../stories/winterForest";
 import { Guide } from "./guide";
 import { quietStage, shown, withoutScreen } from "./headless";
 import { storyFrame, storyPose, storyTimes, worldPose } from "./player";
@@ -241,6 +242,10 @@ function companionTrouble(story: Story, name: string, { seen: checkSeen = true }
 
 heavyTest("in Fire Rescue Kiki flies round things and is always seen", () => {
   expect(companionTrouble(FIRE_RESCUE, "Kiki")).toEqual([]);
+});
+
+heavyTest("in Snowy Forest Kiki flies round things and is always seen", () => {
+  expect(companionTrouble(WINTER_FOREST, "Kiki")).toEqual([]);
 });
 
 // In the older stories only that Kiki flies through nothing (user feedback, 29 November 2026, Die Schatzinsel).

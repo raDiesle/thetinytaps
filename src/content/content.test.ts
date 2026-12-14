@@ -684,6 +684,7 @@ describe("language status on the management page", () => {
     ["🏝️ Die Schatzinsel", "treasureIsland", "de"],
     ["☁️ Die Wolkenreise", "cloudTrip", "de"],
     ["🚒 Fire Rescue", "fireRescue", "en"],
+    ["❄️ Snowy Forest", "winterForest", "en"],
   ])("Bewegungsabenteuer: %s shows the translations and recordings it has", (label, folder, first) => {
     const dir = `src/games/adventure/stories/${folder}`;
     const recorded = (path: string) => existsSync(path) && readdirSync(path).some((f) => f.endsWith(".mp3"));

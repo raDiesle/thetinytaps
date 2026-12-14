@@ -15,6 +15,9 @@ export const chainReactionIdeas: IdeaArea = {
       text: "Nach dem Ende nach links wischen (oder Pfeiltaste), und die ganze Maschine läuft rückwärts: Dominos stehen wieder auf, der Ball rollt bergauf, die Rakete landet. Nach rechts wischen läuft sie wieder vorwärts.",
       why: "Rückwärts finden Kinder urkomisch, und sie sehen die Kette noch einmal von hinten.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 14. Dezember 2026 als runder ⏪-Knopf links neben der Pause, in den elf Maschinen, solange sie laufen: Nur solange er gehalten wird (oder ←), läuft die Maschine doppelt so schnell rückwärts, mit einem „Bidibidi“-Spulton, bis zum Moment des Tippens; losgelassen läuft sie sofort wieder vorwärts und spielt jeden Ton und Satz noch einmal. Kein Wischen, und nicht nach dem Ende (dort stehen nur Pokal, Nochmal und Weiter), nicht in den Kugelbahnen, im Nagelbrett, in der Hatschi-Kette, der Wasserbahn und „Alles fällt um“, die keine reine Funktion der Zeit sind.",
     },
     {
       id: "R-02",
@@ -23,6 +26,7 @@ export const chainReactionIdeas: IdeaArea = {
       text: "Finger auf dem Bild halten: Die Maschine läuft ganz langsam, die Töne werden tief und lang. Loslassen, und sie flitzt in normalem Tempo weiter.",
       why: "Halten und Loslassen mit sichtbarer Folge; in Zeitlupe sieht man genau, wer wen anstößt.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "R-03",
@@ -42,6 +46,7 @@ export const chainReactionIdeas: IdeaArea = {
       text: "An einer Stelle zeigt die Maschine zwei große Bilder, etwa Auto oder Ente. Das Kind tippt eins an, und die Kette läuft auf diesem Weg weiter; beide Wege enden am selben Ziel.",
       why: "Wählen ohne Falsch, und beim nächsten Mal will das Kind den anderen Weg sehen.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "R-05",
@@ -104,6 +109,7 @@ export const chainReactionIdeas: IdeaArea = {
       text: "Statt zu tippen pustet das Kind ins Mikrofon wie bei „Laut und leise“: Das Windrad dreht sich und stößt die Kette an. Tippen geht immer auch.",
       why: "Der ganze Körper macht mit; das Mikrofon-Messen gibt es schon.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "R-12",
@@ -112,6 +118,7 @@ export const chainReactionIdeas: IdeaArea = {
       text: "Jedes Teil spielt beim Anstoßen genau einen Ton, so dass die ganze Kette ein bekanntes Lied ergibt („Alle meine Entchen“). Am Ende spielt die Maschine das Lied noch einmal ganz, und alle Teile wippen mit.",
       why: "Kinder erkennen das Lied und wollen es gleich noch einmal hören.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "R-13",
@@ -120,6 +127,7 @@ export const chainReactionIdeas: IdeaArea = {
       text: "In jeder Maschine reist eine kleine Maus mit: Sie sitzt im Spielzeugauto, hängt am Ballon, fliegt in der Rakete mit und winkt am Ende. Die Kamera folgt ihr.",
       why: "Eine Figur zum Mitfiebern macht aus der Maschine eine kleine Geschichte.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "R-14",

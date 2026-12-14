@@ -102,7 +102,7 @@ story** (`DayPage.tsx`) tells in one or two sentences how the day goes on to it;
   (below it on an upright screen) in the book's serif letters with a big first letter. The whole page is one tap (or any
   key) to the scene, with ▶ in the screen's bottom right corner as in the scenes (see „▶ has one place“); never a timer.
   The dots on top are the day's scenes. The voice's note is not on a page: there it changes nothing and only lay over ▶
-  (user feedback, November 2026). ◀ bottom left goes back to the scene before the page (`onBack`; none on a day's first
+  (user feedback, November 2026). ◀ in the bottom left corner – on a wide page too, never under the column of words (user feedback, 14 December 2026) – goes back to the scene before the page (`onBack`; none on a day's first
   page), and ◀ in a scene back to its page.
 - A page never says how the scene before it ended: a scene asks another of its steps each time it is played
   (`settings.steps`, shared with the groups), so „Der Turm steht wieder“ would be wrong two times out of three. It says
@@ -168,7 +168,8 @@ Keys: the left arrow picks the not-so-good idea, every other key the good one.
 
 **▶ has one place, and the whole screen goes on (user feedback, November 2026):** wherever the game waits for a tap
 to go on – a scene told, a chosen idea's last picture, a page of a day's story – ▶
-stands at the same spot, the screen's bottom right corner, and a tap anywhere on the screen goes on (`GoOn` in
+stands at the same spot, the screen's bottom right corner, printed into the page like ◀ in the bottom left one
+(`PrintedArrow`, `StepBack printed`, both just inside the page frame's line by `--pad`; user request, 14 December 2026), and a tap anywhere on the screen goes on (`GoOn` in
 `storyParts.tsx`), except within reach of anything else that can be tapped (the dots, ◀, the voice's note, ✕), whose taps
 stay theirs. Nothing else ever stands in that corner (`feelings.test.ts`). ▶ on
 the picture's corner and ▶ under a page's text moved from screen to screen and lay under the notes.

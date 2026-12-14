@@ -148,6 +148,7 @@ export const lettersIdeas: IdeaArea = {
       text: "Im Menü hinter ⚙️ stehen die Spielarten nicht als Textknöpfe, sondern als große Bildkarten mit einem kleinen Beispiel: „Frei tippen“ zeigt B und Bär, „Nur Zahlen“ drei Äpfel und die 3, „Wörter tippen“ BUS mit Lücken, „Wo ist das B?“ eine leuchtende Taste. Darunter, kleiner, was zur gewählten Spielart gehört (Zählen, Bilder, Buchstabenform).",
       why: "Eltern sehen auf einen Blick, was jede Spielart macht, statt Begriffe zu raten; der Start-Hinweis unter ⚙️ führt direkt dorthin.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "L-17",
@@ -205,6 +206,7 @@ export const lettersIdeas: IdeaArea = {
       text: "Neue Wahl bei „Ansage“: Statt des Buchstabennamens („Be“) sagt die Stimme den Laut, wie er im Wort klingt: „bbb – wie Bär“, „sss – wie Sonne“. Braucht eigene Aufnahmen pro Sprache.",
       why: "So lernen Kinder später lesen: Lautieren statt Buchstabieren; viele Kitas und Grundschulen arbeiten mit Lauten.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "L-23",

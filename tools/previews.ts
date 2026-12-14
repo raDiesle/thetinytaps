@@ -396,6 +396,9 @@ const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
   // Fire Rescue: Tapsi on Robo spraying the smoky windows with the hose, not the empty house of the opening (the fifth
   // step, after the pump).
   "adventure/feuerwehr": (cdp) => stepInto(cdp, 5),
+  // Snowy Forest: Tapsi on Zippy throwing snowballs at the snow in front of the bird houses' doors (the third step), 2 s
+  // into the movement, not the opening's empty forest. Dev server only, like Die Schatzinsel's.
+  "adventure/winterwald": (cdp) => movementAt(cdp, 2, 2),
   // A film's opening is often an empty place where its machines are still to come: „We build a house“ shows the digger
   // digging the hole (a key taps the spot shown, once the first line is said), not the empty building site.
   "elevator/haus": async (cdp) => {
@@ -435,6 +438,20 @@ const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
 async function storyAt(cdp: Cdp, at: number): Promise<false | undefined> {
   if (!(await evaluate<boolean>(cdp, "!!window.__adventure"))) return false;
   await evaluate(cdp, `(() => { const p = window.__adventure; p.paused = true; p.seek(${at}); return true; })()`);
+  await sleep(2500);
+}
+
+/**
+ * Jumps a Bewegungsabenteuer story `seconds` into the movement of step `step` (from 0; after the step's lead, where
+ * the child joins in) and holds it there; false on a built site, which has no `__adventure`. Reads the player's step
+ * starts and leads (`storyTimes`, `Story.lead`), so the moment stays the same when steps before it change length.
+ */
+async function movementAt(cdp: Cdp, step: number, seconds: number): Promise<false | undefined> {
+  if (!(await evaluate<boolean>(cdp, "!!window.__adventure"))) return false;
+  await evaluate(
+    cdp,
+    `(() => { const p = window.__adventure; p.paused = true; p.seek(p.starts[${step}] + p.story.lead[${step}] + ${seconds}); return true; })()`,
+  );
   await sleep(2500);
 }
 

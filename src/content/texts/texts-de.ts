@@ -1,4 +1,5 @@
 import { TRANSLATION as fireRescue } from "@/games/adventure/stories/fireRescue/lines.de";
+import { TRANSLATION as winterForest } from "@/games/adventure/stories/winterForest/lines.de";
 import { HAIR_STORY_DE as hairStory } from "@/games/hairstory/de";
 import { HAIR_SHOWER_DE as hairShower } from "@/games/hairshower/de";
 import { OWN_BED_DE as ownBed } from "@/games/ownbed/de";
@@ -26,6 +27,6 @@ export const TEXTS: LanguageTexts = {
   pacifierTree,
   bottleStory,
   bedStory,
-  stories: { fireRescue },
+  stories: { fireRescue, winterForest },
   seo,
 };
