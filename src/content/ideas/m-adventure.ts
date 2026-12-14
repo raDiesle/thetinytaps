@@ -26,6 +26,8 @@ export const adventureIdeas: IdeaArea = {
       text: "Eine Mini-Geschichte mit nur 3–4 Bewegungen, etwa eine Minute lang: für zwischendurch, vor dem Anziehen oder wenn die Zeit knapp ist.",
       why: "Passt in jeden Tag; dasselbe Spiel, nur weniger Stationen.",
       effort: "S",
+      rejected: true,
+      partial: "Verworfen vom Nutzer am 14. Dezember 2026: gibt es schon.",
     },
     {
       id: "M-03",
