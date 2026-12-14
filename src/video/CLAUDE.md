@@ -287,7 +287,11 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   `TAGS_LIMIT` letters), then every other field with what to choose – the video, thumbnail and subtitle files by name
   (`FILE_NAME`, filled in by `tools/video.ts` with its variants), playlist (`playlist`), audience („made for kids“), age
   restriction, paid promotion, altered or synthetic content, automatic chapters, video language, subtitles' language,
-  end screen and cards, category, licence, embedding, comments and visibility (`youtubeTexts.test.ts`). A new field or
+  end screen and cards, category, licence (always the standard one, never Creative Commons, which lets anyone upload
+  the whole video again with its song and voice), Shorts remixing (a song may be borrowed for a Short – never the
+  potty's, `noAudioRemix`, since a sound under a parent's Short invites filming a child on the potty –, nothing else,
+  and nothing of a video without a song; user question, 14 December 2026), embedding, comments and visibility
+  (`youtubeTexts.test.ts`). A new field or
   answer goes there, never into a separate file beside the videos. A finished video is handed over in the chat by
   naming those files and what was checked, its title and description also as code blocks to copy. Claude can't fill
   Studio in itself: it is blocked for its Chrome by the company's policy, and its upload takes no file over 10 MB.

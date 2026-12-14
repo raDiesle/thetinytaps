@@ -48,6 +48,12 @@ export interface YouTubeVideo {
    * takes a frame of it as its cover –, and its sheet says so.
    */
   short?: boolean;
+  /**
+   * Shorts may borrow its song but no other remix: the potty's songs, since a sound under a parent's Short invites
+   * filming a child on the potty, which the channel never shows (Y-29: never a real child on the potty).
+   * Without a song nothing may be remixed: Tapsi's voice and pictures stay in our own videos.
+   */
+  noAudioRemix?: boolean;
 }
 
 /**
@@ -202,6 +208,7 @@ export const YOUTUBE_VIDEOS = {
     path: "/toepfchen/",
     forKids: true,
     song: true,
+    noAudioRemix: true,
     title: {
       en: "Potty Training Song for Toddlers – Potty Time with Tapsi",
       de: "Töpfchen Lied für Kinder – Töpfchentraining mit Tapsi",
@@ -245,12 +252,14 @@ export const YOUTUBE_VIDEOS = {
     path: "/toepfchen/",
     forKids: true,
     song: true,
+    noAudioRemix: true,
     title: { en: "Potty Song for Toddlers – Sit and Wait with Tapsi", de: "Töpfchen Lied für Kinder – Sitzen und Warten mit Tapsi" },
   },
   "toepfchen-nichts": {
     path: "/toepfchen/",
     forKids: true,
     song: true,
+    noAudioRemix: true,
     title: { en: "Potty Training Story – Nothing Today? That's Okay!", de: "Töpfchen Geschichte – Heute kommt nichts? Macht nichts!" },
   },
   "toepfchen-eltern": {
@@ -545,7 +554,13 @@ export function youtubeSheet(id: YouTubeVideoId, language: TargetLanguageId, cha
     field("Untertitel", `${FILE_NAME}.srt hochladen – Sprache ${named}, „Mit Zeitangaben“`),
     field("Abspannbildschirm und Infokarten", video.forKids ? "Keine (bei Videos für Kinder nicht möglich)" : "Abspann-Link und Infokarte auf die Seite"),
     field("Kategorie", "Bildung"),
-    field("Lizenz", "Standard-YouTube-Lizenz"),
+    field("Lizenz", "Standard-YouTube-Lizenz (nicht Creative Commons: sonst darf jeder das ganze Video samt Lied und Stimme neu hochladen)"),
+    field(
+      "Shorts-Remixe",
+      video.song && !video.noAudioRemix
+        ? "Nur Audio-Remixe zulassen (Eltern dürfen das Lied unter eigene Shorts legen, die auf dieses Video verweisen)"
+        : "Keine Remixe zulassen",
+    ),
     field("Einbetten zulassen", "Ja"),
     field("Kommentare", video.forKids ? "Bei „speziell für Kinder“ automatisch aus" : "An"),
     field("Sichtbarkeit", "Öffentlich (oder geplant)"),
