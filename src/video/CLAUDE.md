@@ -264,17 +264,24 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   the game's whole text for search engines (user feedback, 3 December 2026: the Tidy-Up Song's description told of
   every Timer picture, kart race and marble run; `youtubeTexts.test.ts`). A new video adds its line to `YOUTUBE_VIDEOS`,
   with `forKids`, `song` (a Suno song is to be marked as AI-made on YouTube; research „youtube-rechte“), its `about`,
-  `tags` and `playlist` before its text is handed over.
+  and `tags` before its text is handed over.
 - **Everything YouTube Studio asks for stands in each language's `.youtube.txt`** (user request, 7 December 2026: the
   tags and fields were given only in the chat and in a summary file of their own, to be searched for; `youtubeSheet`):
   the title, the description with its chapters, the tags (`tags` in `YOUTUBE_VIDEOS`, every app language, at most
   `TAGS_LIMIT` letters), then every other field with what to choose – the video, thumbnail and subtitle files by name
-  (`FILE_NAME`, filled in by `tools/video.ts` with its variants), playlist (`playlist`), audience („made for kids“), age
+  (`FILE_NAME`, filled in by `tools/video.ts` with its variants), playlist (`CHANNEL_PLAYLIST`), audience („made for kids“), age
   restriction, paid promotion, altered or synthetic content, automatic chapters, video language, subtitles' language,
   end screen and cards, category, licence, embedding, comments and visibility (`youtubeTexts.test.ts`). A new field or
   answer goes there, never into a separate file beside the videos. A finished video is handed over in the chat by
   naming those files and what was checked, its title and description also as code blocks to copy. Claude can't fill
   Studio in itself: it is blocked for its Chrome by the company's policy, and its upload takes no file over 10 MB.
+- **One playlist per language, every video of that language in it** (`CHANNEL_PLAYLIST` in `youtubeTexts.ts`; user
+  decision, 14 December 2026): the German one is „Alltagshelfer - Geschichten und Lieder für Kleinkinder“, and every
+  German video goes into it – the Tidy-Up Song, the Brush Your Teeth Song, the potty, the stories, the Shorts alike –, so
+  later videos join the same list; the other languages have theirs, named alike, created on the channel with their
+  first video. Never a playlist of one song or game again (the sheets said „Aufräumlied“, „Zahnputzlied“, „Aufs
+  Töpfchen“ and „Gefühle & Mutmach-Lieder“, while the channel had the one German list). When checking the channel,
+  look for each language's list holding all of that language's videos (`youtubeTexts.test.ts`).
 - `kanal/`: the channel's „Kanalanpassung“ (user request, 2 December 2026): profile picture, banner and watermark drawn in
   HTML from the app's own pictures and rendered by headless Chrome, and name, handle, description in every app language,
   links and keywords in `channelTexts.ts`, checked against YouTube's limits – its README says where each goes.

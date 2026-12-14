@@ -41,8 +41,6 @@ export interface YouTubeVideo {
    * (at most `TAGS_LIMIT` letters as YouTube counts them, `tagsLength`). A video gets them with its `about`.
    */
   tags?: { en: readonly string[] } & Partial<Record<TargetLanguageId, readonly string[]>>;
-  /** The playlist on the channel the video goes into, by its name there. */
-  playlist?: string;
   /**
    * An upright YouTube Short (9 : 16, under three minutes): no chapters and no thumbnail of its own – YouTube Studio
    * takes a frame of it as its cover –, and its sheet says so.
@@ -196,7 +194,6 @@ export const YOUTUBE_VIDEOS = {
       ar: ["أغنية تنظيف الأسنان", "تنظيف الأسنان للأطفال", "فرشاة الأسنان", "أغاني أطفال", "أناشيد أطفال", "تابسي", SITE_NAME],
       ru: ["песенка про чистку зубов", "чистим зубы", "чистка зубов для детей", "детские песни", "песенки для малышей", "Тапси", SITE_NAME],
     },
-    playlist: "Zahnputzlied",
   },
   toepfchen: {
     path: "/toepfchen/",
@@ -239,7 +236,6 @@ export const YOUTUBE_VIDEOS = {
       ar: ["أغنية النونية", "تدريب الطفل على النونية", "أغاني أطفال", "أناشيد أطفال", "تابسي", SITE_NAME],
       ru: ["песенка про горшок", "приучение к горшку", "на горшок", "детские песни", "песенки для малышей", "Тапси", SITE_NAME],
     },
-    playlist: "Aufs Töpfchen",
   },
   "toepfchen-warten": {
     path: "/toepfchen/",
@@ -288,7 +284,6 @@ export const YOUTUBE_VIDEOS = {
       ru: "Песенка для уборки на пять минут для малышей. Пока песня отсчитывает минуты, игрушки в нарисованной детской одна за другой прыгают на свои места: в ящик для игрушек, в корзину для мячей, в кукольную кроватку, в гараж и на книжную полку. Включите её и убирайте вместе: когда песня поёт «готово!», ваша комната тоже убрана – без часов и без спешки. Эта песня есть и в таймере на нашем сайте.",
     },
     tags: tidyTags(5),
-    playlist: "Aufräumlied",
   },
   "aufraeumlied-10": {
     path: "/timer/",
@@ -313,7 +308,6 @@ export const YOUTUBE_VIDEOS = {
       ru: "Спокойная песенка для уборки на десять минут для малышей. В нарисованной детской красно-жёлтый игрушечный кран поднимает с ковра игрушки одну за другой – мячик, мишку, машинку, книжку, – несёт каждую к ящику для игрушек и опускает её туда. Пока песня отсчитывает минуты, ковёр пустеет, а ящик наполняется, а на середине песня делает глубокий вдох. Включите её и убирайте вместе: когда песня поёт «получилось!», последняя игрушка падает в ящик, и ваша комната тоже убрана – без часов и без спешки. Эта песня есть и в таймере на нашем сайте.",
     },
     tags: tidyTags(10),
-    playlist: "Aufräumlied",
   },
   mutmachlied: {
     path: "/mutmach-saetze/",
@@ -338,7 +332,6 @@ export const YOUTUBE_VIDEOS = {
       ru: "Спокойная песенка, чтобы петь вместе, – для малышей и взрослых, которые их любят. «Я люблю тебя всегда» – припев повторяет это снова и снова, так медленно и просто, что подпевают даже самые маленькие: на «обниму тебя» – объятие, на «хорошо, что ты есть» – ладошки на сердце. Три коротких куплета рассказывают о моментах из жизни: башенка падает, и её строят снова (ошибаться можно, мы учимся), пальчик в холодной воде (смелость может быть малой) и слёзы (плакать можно, я рядом). Нарисованные картинки с семьями лисят и медвежат показывают каждый момент и медленно сменяются вместе с песней. Песенка и картинки есть и на нашем сайте – как плакат со словами поддержки для печати.",
     },
     tags: ENCOURAGE_TAGS,
-    playlist: "Gefühle & Mutmach-Lieder",
   },
   "mutmachlied-short": {
     path: "/mutmach-saetze/",
@@ -364,7 +357,6 @@ export const YOUTUBE_VIDEOS = {
       ru: "Припев нашей песенки поддержки, чтобы петь вместе: «Я люблю тебя всегда» – на «обниму тебя» объятие, на «хорошо, что ты есть» ладошки на сердце. Так медленно и просто, что подпевают даже самые маленькие, с нарисованными картинками семей лисят и медвежат. Вся песенка с тремя короткими куплетами – про упавшую башенку, холодную воду и слёзы – есть на нашем канале и на нашем сайте.",
     },
     tags: ENCOURAGE_TAGS,
-    playlist: "Gefühle & Mutmach-Lieder",
   },
   schnullerfee: {
     path: "/schnullerfee/",
@@ -385,6 +377,27 @@ export const YOUTUBE_VIDEOS = {
     title: { en: "First Day of Daycare Story for Toddlers – See You Later!", de: "Kita Eingewöhnung Geschichte – Mein erster Tag in der Kita" },
   },
 } satisfies Record<string, YouTubeVideo>;
+
+/**
+ * The channel's one playlist per language, which every video in that language goes into – the Tidy-Up Song, the
+ * Brush Your Teeth Song, the potty, the stories, the Short –, never a playlist of one song or game (user decision,
+ * 14 December 2026: the German one, „Alltagshelfer - Geschichten und Lieder für Kleinkinder“, was there first, and every
+ * later German video joins it). Named by the shelf's „Alltagshelfer“ in each language (`games.ts`), with the plain
+ * hyphen of the German one; a language's playlist is created on the channel with its first video.
+ */
+export const CHANNEL_PLAYLIST: Record<TargetLanguageId, string> = {
+  en: "Everyday Helpers - Stories and Songs for Toddlers",
+  de: "Alltagshelfer - Geschichten und Lieder für Kleinkinder",
+  zh: "日常小帮手 - 幼儿故事和儿歌",
+  hi: "रोज़ के मददगार - छोटे बच्चों के लिए कहानियाँ और गीत",
+  es: "Ayudantes del día a día - Cuentos y canciones para niños pequeños",
+  ar: "مساعدون لكل يوم - قصص وأغانٍ للأطفال الصغار",
+  ru: "Помощники на каждый день - сказки и песенки для малышей",
+  it: "Aiutanti di ogni giorno - Storie e canzoni per bambini piccoli",
+};
+
+/** YouTube takes a playlist's title of at most 150 letters. */
+export const PLAYLIST_LIMIT = 150;
 
 /** Name of a video in `YOUTUBE_VIDEOS`. */
 export type YouTubeVideoId = keyof typeof YOUTUBE_VIDEOS;
@@ -477,7 +490,7 @@ export function youtubeSheet(id: YouTubeVideoId, language: TargetLanguageId, cha
         ? "ein Bild aus dem Short wählen (in der YouTube-App beim Hochladen), am besten die Umarmung"
         : `${FILE_NAME}-vorschaubild.jpg (mit --vorschaubild gemacht)`,
     ),
-    field("Playlist", video.playlist ?? "–"),
+    field("Playlist", `${CHANNEL_PLAYLIST[language]} (die eine Playlist aller Videos in dieser Sprache)`),
     field("Zielgruppe", video.forKids ? "Ja, es ist speziell für Kinder" : "Nein, es ist nicht speziell für Kinder"),
     field("Altersbeschränkung", "Nein"),
     field("Bezahlte Werbung", "Nein"),

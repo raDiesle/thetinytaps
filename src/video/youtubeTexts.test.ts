@@ -6,7 +6,9 @@ import { SEO_TEXTS } from "@/content/seo.de";
 import { APP_LANGUAGES } from "@/lib/language";
 import { seoWords } from "@/lib/seoText";
 import {
+  CHANNEL_PLAYLIST,
   FILE_NAME,
+  PLAYLIST_LIMIT,
   TAGS_LIMIT,
   TITLE_LIMIT,
   tagLine,
@@ -81,6 +83,21 @@ describe("the texts for YouTube (Y-18)", () => {
       expect(tags?.length, `${id} ${language}`).toBeGreaterThan(4);
       expect(tagsLength(tags ?? []), `${id} ${language}`).toBeLessThanOrEqual(TAGS_LIMIT);
     }
+  });
+
+  test("every language has its one playlist for all its videos, the German one as named on the channel", () => {
+    expect(CHANNEL_PLAYLIST.de).toBe("Alltagshelfer - Geschichten und Lieder für Kleinkinder");
+    for (const language of APP_LANGUAGES) {
+      const name = CHANNEL_PLAYLIST[language];
+      expect(name.length, language).toBeGreaterThan(0);
+      expect(name.length, language).toBeLessThanOrEqual(PLAYLIST_LIMIT);
+      if (["ru", "zh", "hi", "ar"].includes(language)) expect(name, language).not.toMatch(/[A-Za-z]/);
+    }
+    expect(new Set(APP_LANGUAGES.map((language) => CHANNEL_PLAYLIST[language])).size).toBe(APP_LANGUAGES.length);
+    // No video names a playlist of its own any more: every sheet points at its language's one.
+    for (const [id, video] of Object.entries(YOUTUBE_VIDEOS)) expect("playlist" in video, id).toBe(false);
+    for (const id of Object.keys(YOUTUBE_VIDEOS) as YouTubeVideoId[])
+      for (const language of APP_LANGUAGES) expect(youtubeSheet(id, language)).toContain(`\nPlaylist: ${CHANNEL_PLAYLIST[language]} `);
   });
 
   test.each(["aufraeumlied", "aufraeumlied-10", "zaehne"] as const)("%s: its .youtube.txt holds every field of YouTube Studio", (id) => {
