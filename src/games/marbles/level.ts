@@ -200,6 +200,12 @@ export function useAnyKey(onKey: (e: KeyboardEvent) => void) {
 
 /** Whether the level on screen is paused. */
 export const paused = createStore(false);
+/**
+ * Whether the ⏪ button of a machine is held (R-01, `RewindButton`): the machine's clock then runs backwards, and it goes
+ * on forwards the moment the button is let go (user request, 14 December 2026: the rewind runs only while it is held).
+ */
+export const rewinding = createStore(false);
+
 /** When the pause began (wall time), and how long earlier pauses lasted together. */
 let pausedSince = 0;
 let pausedFor = 0;

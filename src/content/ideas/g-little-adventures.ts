@@ -99,7 +99,7 @@ export const littleAdventuresIdeas: IdeaArea = {
       why: "Wie in Monkey Island: was man früher tut, hilft später.",
       effort: "M",
       partial:
-        "Der Hund in „Der Ball rollt weg“ kommt nach dem Knochen mit, steht als Bild im Rucksack und buddelt am Ende den Ball aus dem Sand. Das Eichhörnchen als Freund fehlt noch.",
+        "Der Hund in „Der Ball rollt weg“ kommt nach dem Knochen mit, steht als Bild im Rucksack und buddelt am Ende den Ball aus dem Sand. Das Eichhörnchen kam mit G-34 dazu („Picknick im Wald“).",
       done: true,
     },
     {
@@ -297,6 +297,7 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Am Ende des Films kann das Kind ein Bild im Bilderstreifen antippen, und genau diese Szene spielt noch einmal (ohne Wahl, ohne Fragen), danach wieder der Schluss.",
       why: "Kinder wollen das Spannendste wiedersehen; das stärkt das Nacherzählen mit den Eltern.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "G-33",
@@ -305,6 +306,9 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Am Ziel gehen die Fenster an und die Tür öffnet sich; beim Aufzug gehen die Türen auf, und die Leute auf dem Stockwerk winken einmal; ein Film endet mit „Ende“ wie auf der letzten Buchseite – statt der aufsteigenden Herzen und Sterne. Gehört zu A-30.",
       why: "Das Kind sieht, dass es angekommen ist, und das Ende erzählt die Geschichte weiter.",
       effort: "S",
+      partial:
+        "Built for all three kinds (14 December 2026): in the lift stories the children wave once, slowly, where the story ends instead of cheering on (Gute Nacht keeps its house going dark); on a trail the child waves once its goal has landed (not while holding a kite's or balloon's string), the goal itself answering as before (the kite flies, the castle stands, the snowman dances); a film ends with „The End“ fading in over its last picture like a picture book's last page, in every app language. Left out: lighting windows and opening a door at the goal – no trail level ends at a house – and the lift doors stand open already where the children got out.",
+      done: true,
     },
     {
       id: "G-34",
@@ -313,6 +317,9 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Wie der Hund in „Der Ball rollt weg“ (G-10) läuft in einem anderen Abenteuer ein Eichhörnchen mit, dem das Kind geholfen hat, steht als Bild im Rucksack und holt später etwas vom Baum.",
       why: "Ein Freund, der hilft, weil man ihm geholfen hat – das versteht schon ein Zweijähriger.",
       effort: "M",
+      partial:
+        "In „Picknick im Wald“: das Eichhörnchen kommt nach der Nuss mit und steht als Bild im Rucksack. Hinter dem Baumstamm über den Fluss steht ein Reh unter einem Apfelbaum und schaut zum Apfel hoch, der zu hoch hängt („Wer hilft?“); das Eichhörnchen klettert den Stamm hinauf, der Apfel fällt dem Reh ins Maul, und das Reh trabt in den Wald. Danach ist sein Bild aus dem Rucksack weg, es läuft aber weiter mit und feiert am Ende mit. Die drei neuen Sätze sind in allen Sprachen übersetzt, aber noch nicht aufgenommen.",
+      done: true,
     },
     {
       id: "G-35",

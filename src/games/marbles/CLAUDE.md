@@ -117,6 +117,16 @@ Eleven Rube Goldberg machines: one tap, and for about a minute one thing sets of
 - „Gute-Nacht-Maschine" (`night.ts`, `NightLevel.tsx`, R-07, 4650 × 900, about 61 s): the calm one – a children's room at dusk; the music box's crank nudges a golden star ball down a zigzag gutter into a basket, the basket sinks and its cord over two ceiling pulleys draws the curtain, and the curtain tips the rocking chair until its backrest taps the cuckoo clock's pendulum. The sleepy cuckoo calls a soft „kuckuck“ and yawns, and its beak pushes the arc lamp's pull chain: click, the light goes out. The camera turns to a hamster cage on a chest of drawers; the hamster wakes (`hamster.mp3`), drinks two sips, climbs into its wheel and runs; the wheel's axle drives a small cable car whose red cabin rides slowly up the rope to the round window and bumps the wooden shutter with a crescent cut-out; the shutter swings open, the moon rises, and a soft beam of moonlight slides down to the teddy, which yawns. Teddy, moon, cuckoo, star and the carousel sheep fall asleep („z z z“) while the camera glides back to the music box, and the hamster curls up asleep in its wheel. The room gets dark as a plain veil, and what is outside or glows is drawn over it. Slow pace and soft sounds only: no background song while it plays and its end plays `playLullaby` instead of the cheerful tune.
 - „Aufräum-Maschine" (`tidy.ts`, `TidyLevel.tsx`, R-08, about 59 s): an untidy children's room – the rocking horse kicks the football, which rolls the blocks into the toy chest and itself after them, the lid slams and sets off the wind-up truck, which pushes the books to the shelf, where they hop in. Then the truck bounces on the bellows: each puff runs along the hose and blows a sock into the laundry basket, each sock its own way in the same time (flip, over the rim, corkscrew …), and the last throws the rolled-up sock ball onto the full basket. It bounces off and rolls along the floor: the crayons it reaches hop into the pencil pot, each with its own note and its own way (hop, cartwheel, rocket …), and the jigsaw pieces go into the puzzle board until the picture is whole (hop, frisbee, scoot, tumble …). Then the sock ball bumps a rolled-up rug: it unrolls and turns the crank of a jack-in-the-box; the clown pops out and nudges the pyjamas, which zip down the clothes line, swing and kick a slinky; it walks down a four-step stool onto a ruler across an eraser; the ruler flings a paper plane through a loop onto the robot vacuum's button; the vacuum sweeps up seven crumbs and knocks the plug out of the air cushion – pfffft, the cushion jumps like a balloon let go and throws the cuddly bunny into bed (a bunny, not a teddy, so it isn't the circus's bear); the blanket spreads over it and everything glitters.
 
+**⏪ runs a machine backwards only while it is held** (R-01, user request, 14 December 2026: „man muss auf einen Knopf
+gedrückt halten, dass der Rückwärtsgang weiter läuft“): `RewindButton`, the pause button's round paper twin just left of
+it, mounted by `MachineStage` from the tap to the machine's `done`. Held – a finger, ← or Space/Enter on it – the
+`rewinding` store (`level.ts`) runs the clock back at `REWIND_SPEED` down to 0 and no further, with the film's
+„bidibidi“ (`playRewind`) every `REWIND_SOUND_S`; let go anywhere (a finger off the button, the window losing focus, a
+pause), it runs forwards at once, and every event it passed back over plays again (`eventsBy`). Never a tap that
+switches the rewind on until tapped again, never after the end (`GameEnd` holds only its trophy and buttons), and only
+where a level is a pure function of its seconds: a new `MachineStage` machine gets it for free, and so must keep no state
+that only runs forwards (`rewind.test.ts`).
+
 Everything in a machine is a function of the seconds since the tap; in development `__machine.seek(seconds)` in the console jumps to a moment, and each level has its own address, `/kettenreaktion/garden/` opening that one (`?level=` is gone).
 
 ## Languages (German, English, Chinese, Hindi, Spanish, Arabic, Russian)
@@ -450,6 +460,16 @@ the tunnel lets an animal look out, and the bare wall sparkles where it is tappe
 wall doesn't also take the next thing or sparkle. In the middle of the tunnel (the `tunnel` event) every marble changes, in
 turn from a random start: another colour, stripes, dots, a golden star, or an animal looks out (K-06; `Ball` in `parts.tsx`
 takes a `look`); other things keep their look and an animal looks out for them.
+„Mitfahrer“ (K-05, only where `TrackTheme.riders`, so far the wooden run): a ladybug, mouse or chick rides in a clear
+ball of `RIDER_R` (`riders.tsx`) – the first shelf's first marble always, then every other marble shown, the animals in
+turn (`nextRider`). It sits upright while the ball rolls (never turning with it), cheers with its arms up at trampoline,
+funnel, walls, loop and a tap, hides its eyes on the seesaw, is turned once upside down in the paddle wheel
+(`riderNow`), and in the basket climbs out onto its ball and waves; a tap on it waves again. Its „Juhuu“ is synthesized
+(`playWhee`, higher for the smaller animals) and is an extra: at most every `RIDER_CALL_GAP_MS` across all riders, but
+always once as it waves from the basket. A rider keeps its clear ball in the tunnel (no K-06 look). A landed rider is a
+`Piece` of its own with its own `data-tap` (it moves while climbing and waving, `rest` otherwise), never drawn in the
+basket's group; its route is the marble's, only drawn bigger. Anything new it does is a pose of `Critter`, never a
+second drawing of the animal, and `riders.test.tsx` checks that every pose draws differently.
 **Every thing finds the run a little changed** (K-25, user request, 12 December 2026: „jedes Mal, wenn ein Ball
 durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend bleibt“), in every world of the run:
 - From the second thing on, the run rebuilds one spot by itself as the thing is let out (`rebuildOne`): a spot picked at

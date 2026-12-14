@@ -281,6 +281,35 @@
   }
 }
 
+/* The film's last page (G-33): „The End“ in the book's serif italics fades in once over the picture's top, as on a
+   picture book's last page, and stays – clear of the corner, the notes and the trophy handed over in the middle. A
+   plain HTML layer of its own, only its opacity moves. */
+.fm-the-end {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 3vh);
+  left: 50%;
+  z-index: 1;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 10vh, 76px);
+  font-style: italic;
+  line-height: 1.2;
+  color: #3d405b;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 14px #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Only coming in is slow: „Nochmal“ starts the film again without it at once. */
+.fm-the-end.on {
+  opacity: 1;
+  transition: opacity 2.4s ease-in-out 1.4s;
+}
+
 /* Something that appears in a scene pops up from its feet. */
 .fm-pop {
   animation: fm-pop-up calc(0.45s * var(--fm-pace)) ease-out backwards;
