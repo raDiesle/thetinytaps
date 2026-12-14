@@ -117,6 +117,9 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Mitten im Abenteuer zieht Regen auf, wird es Nacht oder schneit es; dann hilft ein Ding aus dem Beutel (Schirm, Laterne, Mütze). Die Welt wechselt Farbe und Geräusche.",
       why: "Wetter und Tageszeit erleben; dieselbe Welt sieht neu aus.",
       effort: "S",
+      partial:
+        "Regen gebaut (14. Dezember 2026), in „Der Luftballon“: wo im Park der Rasensprenger stand, ziehen jetzt dunkle Wolken auf, die Welt wird graublau, Regen fällt und prasselt; das Kind macht sich Sorgen, nass zu werden, und hält den Regenschirm aus dem Rucksack offen über den Kopf, geht so über Brett und Hängebrücke weiter, bis bei der Katze der Regen aufhört, ein Regenbogen kommt und der Schirm zu in den Rucksack geht; Pfützen bleiben auf dem Weg. Ein Hindernis bekommt dafür `weather` (trail/types.ts, weather.tsx). Nacht und Schnee sind G-38.",
+      done: true,
     },
     {
       id: "G-13",
@@ -339,6 +342,14 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Zu den zwei Feuerwehrleuten, die in jeder Szene dieselben sind (G-22), kommt der Wachhund mit Helm; jeder bekommt eine eigene Stimme und eine kleine Eigenheit (der Hund bellt beim Martinshorn mit, einer vergisst den Helm und rennt zurück), und sie tauchen in anderen Filmen kurz auf.",
       why: "Vertraute Figuren machen neue Filme sofort heimisch.",
       effort: "M",
+    },
+    {
+      id: "G-38",
+      emoji: "🌙",
+      title: "Wetter unterwegs: Nacht und Schnee",
+      text: "Nach dem Regen im Luftballon (G-12) die beiden anderen Wetter: in einem Weg wird es mitten im Abenteuer Nacht (die Welt wird dunkelblau, Sterne, eine Eule ruft) und die Laterne aus dem Rucksack leuchtet um das Kind, bis die Sonne aufgeht; in einem anderen fängt es an zu schneien und die Mütze kommt auf den Kopf, bis der Schnee aufhört. Beides mit `weather` am Hindernis wie der Regen, nur eine neue Art in `Weather` und ihr Bild in weather.tsx.",
+      why: "Dieselbe Welt sieht neu aus, und das Kind sieht, wozu Laterne und Mütze gut sind.",
+      effort: "S",
     },
   ],
 };

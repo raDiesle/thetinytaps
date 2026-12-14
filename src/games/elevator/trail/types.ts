@@ -10,6 +10,9 @@ import type { Worry } from "./worries";
 // Walking on is one tap on the action button (or anywhere, or any key); only a thing to pick up is ringed.
 // A wrong thing is tried, something funny happens, it comes back into the bag and the right one glows.
 
+/** Weather a level can have on the way (G-12): only rain so far. */
+export type Weather = "rain";
+
 /** A point in the world: x to the right, y down; the ground at the start is at y = 740. */
 export type Point = [number, number];
 
@@ -75,6 +78,11 @@ export interface Obstacle extends StationBase {
   float?: { to: Point[]; put: Point };
   /** What the child wears from when it is solved on (the flip-flops on the hot sand): the thing is put on, not given. */
   wear?: Outfit[];
+  /** Weather comes when the child gets here (G-12): the sky clouds over and it rains, the world turns grey-blue and
+   * patters, and this station's `need` helps against it (the umbrella, worn as `wear` from then on – the child walks on
+   * under it). It stops as the child gets to the station `until`: a rainbow, `end` is said, and the thing goes back into
+   * the backpack (its `wear` comes off again). */
+  weather?: { kind: Weather; until: string; end: string };
   /** The creature helped here walks along from now on, and its picture goes into the bag (G-10): `friend` is its
    * picture in `FRIENDS`, `from` where its feet are in the scenery, `say` spoken when it joins. */
   befriends?: { friend: ItemId; from: Point; say: string };

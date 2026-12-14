@@ -719,11 +719,6 @@
   transform-origin: center;
 }
 
-/* The sprinkler's water runs while the child stands there. */
-.tl-ballon-spray.on path {
-  animation: tl-ballon-spray 0.5s linear 12;
-}
-
 /* With the fish, the cat jumps onto the wall, eats and swishes its tail. */
 .tl-ballon-cat.done {
   transform: translate(10px, -80px) scale(0.9);
@@ -739,12 +734,6 @@
 @keyframes tl-ballon-peck {
   to {
     transform: rotate(-55deg);
-  }
-}
-
-@keyframes tl-ballon-spray {
-  to {
-    stroke-dashoffset: -28;
   }
 }
 
@@ -964,9 +953,15 @@
   transform-origin: center;
 }
 
+@keyframes tl-water-run {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
 /* The waterfall runs while the child stands at it. */
 .tl-picknick-fall.on path {
-  animation: tl-ballon-spray 0.5s linear 12;
+  animation: tl-water-run 0.5s linear 12;
 }
 
 /* After the honey the picnic comes out of the basket, and the animals of the way come along. */
@@ -1312,4 +1307,102 @@
   to {
     transform: rotate(-24deg);
   }
+}
+
+/* Weather on the way (G-12, `weather.tsx`): over the world, under bag and button, never taking a tap. Each part is an
+   HTML layer that only fades or moves, so nothing of the world is painted again: the tint and the rain fade in, the
+   clouds slide down from above, and the rain slides down by exactly one tile of its picture, round and round. */
+.tl-weather,
+.tl-weather > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tl-weather {
+  overflow: hidden;
+}
+
+.tl-weather-tint {
+  background: rgb(46 66 104 / 0.34);
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.tl-rain {
+  opacity: 0;
+  transition: opacity 1.2s ease 0.4s;
+}
+
+.tl-weather.on .tl-weather-tint,
+.tl-weather.on .tl-rain {
+  opacity: 1;
+}
+
+.tl-rain-fall {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--tile));
+  height: calc(100% + var(--tile));
+  background-size: var(--tile) var(--tile);
+  will-change: transform;
+  animation: tl-rain-fall var(--fall) linear infinite;
+}
+
+.tl-rain-near .tl-rain-fall {
+  --tile: 150px;
+  --fall: 0.42s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg stroke='%23e7f5ff' stroke-width='3' stroke-linecap='round' opacity='0.85'%3E%3Cpath d='M20 8 l-5 26'/%3E%3Cpath d='M78 60 l-5 26'/%3E%3Cpath d='M128 18 l-5 26'/%3E%3Cpath d='M48 104 l-5 26'/%3E%3Cpath d='M112 112 l-5 26'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.tl-rain-far .tl-rain-fall {
+  --tile: 90px;
+  --fall: 0.6s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg stroke='%23d0ebff' stroke-width='2' stroke-linecap='round' opacity='0.6'%3E%3Cpath d='M12 6 l-3 15'/%3E%3Cpath d='M56 30 l-3 15'/%3E%3Cpath d='M30 62 l-3 15'/%3E%3Cpath d='M78 70 l-3 15'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@keyframes tl-rain-fall {
+  to {
+    transform: translateY(var(--tile));
+  }
+}
+
+.tl-weather-clouds {
+  bottom: auto;
+  height: 34%;
+  transform: translateY(-105%);
+  transition: transform 1.6s ease;
+}
+
+.tl-weather-clouds svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tl-weather.on .tl-weather-clouds {
+  transform: none;
+}
+
+/* After the rain: a rainbow high in the sky on the right, fading in and, a little later, away again. Sized by the
+   picture's height, so on a wide, flat screen it stays in the sky and never lies over the way or the creature there. */
+.tl-rainbow {
+  left: auto;
+  right: 5%;
+  top: 3%;
+  bottom: auto;
+  height: 34%;
+  aspect-ratio: 600 / 320;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.tl-rainbow-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tl-weather.rainbow .tl-rainbow {
+  opacity: 1;
 }

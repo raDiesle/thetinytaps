@@ -2,13 +2,13 @@ import { type PointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, us
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { INK } from "@/components/drawing";
 import { useDevice } from "@/lib/device";
-import { playCountNote, playMelody, playPop, playRandomNote, playSlide } from "@/lib/sfx";
+import { playCountNote, playMelody, playPop, playRain, playRandomNote, playSlide, playTwinkle } from "@/lib/sfx";
 import { loadRealSounds, playGiggle } from "@/lib/realSounds";
 import { TRAIL_SOUNDS } from "./sounds";
 import { type TargetLanguage, targetLanguageFor } from "@/content/targetLanguages";
 import { tapState } from "@/lib/tapTargets";
 import { StoryEnd, nextCard } from "../cards";
-import { KID_H, Kid, ThoughtBubble, useHero } from "../kid";
+import { KID_H, Kid, type Outfit, ThoughtBubble, useHero } from "../kid";
 import { translationOf } from "../phrases";
 import { linesReady, loadLines, sayIn, trailLines } from "../voice";
 import { FRIENDS, type FriendPose } from "./friends";
@@ -18,6 +18,7 @@ import { Fitted, GOALS, ITEMS, type ItemId, type Picture } from "./items";
 import { BagAndButton, ForkSigns, Layer, WantRing, ringOf } from "./layers";
 import type { Climb, Cue, Flight, Fork, Moment, Obstacle, Pickup, Point, Station, TrailLevel, Way } from "./types";
 import { type KidState, type Next, PACK_SHUT, type View, afloatAt, carryAt, goalAt, handOf, heldOf, itemOf, nextFrom, startView } from "./view";
+import { WeatherLayer } from "./weather";
 import { WORRIES } from "./worries";
 import "./trail.css";
 import { useStepAddress } from "@/lib/stepAddress";
@@ -60,6 +61,13 @@ const GERMAN = targetLanguageFor("de");
 const FRIEND_GAP = 170;
 /** A friend running to help or back, per world point: faster than the child walks. */
 const RUN_MS = 1.4;
+/** While it rains, the rain is heard again this often. */
+const RAIN_MS = 2600;
+/** Clouds and rain coming in before the child worries about getting wet. */
+const WEATHER_IN_MS = 1600;
+/** How long the rainbow stays after the rain, and how long it takes to fade away. */
+const RAINBOW_MS = 4500;
+const FADE_MS = 1500;
 
 /** How much bigger a thing is where it lies in the world than while it is carried. */
 const natural = (picture: Picture) => 1 / Math.min(CARRY / picture.w, CARRY / picture.h);
@@ -130,6 +138,8 @@ export function TrailPlay({
   const ground = useRef(level.ground);
   /** How far along the ground the child is (its x there); in a world that turns, the child is drawn elsewhere. */
   const along = useRef(level.start);
+  /** The weather on the way (G-12): the obstacle it came at, what the child wore before, and how to stop its sound. */
+  const weather = useRef<{ station: Obstacle; wear: Outfit[]; hush: () => void } | null>(null);
   /** Where a point of the ground is drawn. */
   const place = (p: Point) => placed(level.turns, p);
 
@@ -269,6 +279,49 @@ export function TrailPlay({
     friendStays();
   };
 
+  /** Walks the child to a station; where the weather on the way stops (its `until`), it clears first. */
+  const arrive = async (station: Station) => {
+    await walkTo(station.x);
+    if (weather.current?.station.weather?.until === station.id) await clearWeather();
+  };
+
+  /** Weather comes (G-12): clouds slide in, the world turns grey-blue and it rains, heard now and then until it stops. */
+  const weatherComes = async (station: Obstacle) => {
+    const { kind } = station.weather!;
+    put({ weather: { kind, on: true, rainbow: false } });
+    playRain();
+    let hush = () => {};
+    const patter = () => {
+      playRain();
+      hush = later(RAIN_MS, patter);
+    };
+    hush = later(RAIN_MS, patter);
+    weather.current = { station, wear: viewRef.current.wear, hush: () => hush() };
+    kid({ pose: "shake" });
+    await wait(WEATHER_IN_MS);
+    kid({ pose: "stand" });
+  };
+
+  /** The rain stops: the clouds go, a rainbow shines, and the child closes the umbrella and puts it into the backpack. */
+  const clearWeather = async () => {
+    const { station, wear, hush } = weather.current!;
+    weather.current = null;
+    hush();
+    put((v) => ({ weather: v.weather && { ...v.weather, on: false, rainbow: true } }));
+    playTwinkle();
+    say(station.weather!.end);
+    later(RAINBOW_MS, () => {
+      put((v) => ({ weather: v.weather && { ...v.weather, rainbow: false } }));
+      later(FADE_MS, () => put({ weather: null }));
+    });
+    kid({ pose: "cheer" });
+    await wait(900);
+    put({ wear, carry: station.need });
+    drawCarry(byKid(HAND_UP), 1, false);
+    await packAway(station.need, viewRef.current.bag.indexOf(null));
+    await wait(300);
+  };
+
   /** Draws the carried thing at `at`, `s` times its carrying size, in front of the child or `behind` it. */
   const drawCarry = (at: Point, s: number, behind = carried.current.behind) => {
     carried.current = { at, s, behind };
@@ -405,7 +458,7 @@ export function TrailPlay({
   // way at a fork (`picked`). The child walks on to an obstacle or a fork by itself: a tap that only walks is no fun.
   const pickup = async (station: Pickup, picked: boolean) => {
     if (!picked) await go(nextOf(station));
-    await walkTo(station.x);
+    await arrive(station);
     say(station.ask);
     // The child takes the thing, holds it up high and puts it into the backpack.
     kid({ pose: "take" });
@@ -463,7 +516,8 @@ export function TrailPlay({
   };
 
   const obstacle = async (station: Obstacle) => {
-    await walkTo(station.x);
+    await arrive(station);
+    if (station.weather) await weatherComes(station);
     // Why a thing helps: the creature thinks of what it wants, or the child of what would happen.
     const { why } = station;
     const bubble = "wants" in why ? { picture: ITEMS[station.need], at: why.wants, nudge: 0 } : { picture: WORRIES[why.worry], at: null, nudge: 0 };
@@ -567,7 +621,7 @@ export function TrailPlay({
   const climb = async (station: Climb, picked: boolean) => {
     const { steps } = station;
     if (!picked) await go(nextOf(station));
-    await walkTo(station.x);
+    await arrive(station);
     say(station.ask);
     for (const [i, step] of steps.entries()) {
       const [x, y] = place(step);
@@ -607,7 +661,7 @@ export function TrailPlay({
   /** The child gets there and something happens by itself (the light turns green); the walk was the tap. */
   const moment = async (station: Moment, picked: boolean) => {
     if (!picked) await go(nextOf(station));
-    await walkTo(station.x);
+    await arrive(station);
     put({ here: station.id });
     kid({ pose: station.pose });
     cue(station.sounds);
@@ -951,6 +1005,7 @@ export function TrailPlay({
           </g>
         )}
       </Layer>
+      <WeatherLayer weather={view.weather} />
       <Layer scale={scale} pan={[0, 0]} ms={0} svgRef={svgEl}>
         <BagAndButton view={view} hud={hud} need={need} held={held} touchOnly={touchOnly} language={language} pressSlot={pressSlot} />
       </Layer>
