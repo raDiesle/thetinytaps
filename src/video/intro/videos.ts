@@ -92,6 +92,18 @@ export const INTRO_VIDEOS: readonly IntroVideoInfo[] = [
       ru: "Обниму тебя – песенка поддержки",
     },
   },
+  {
+    id: "schnullerfee",
+    title: {
+      en: "Tapsi and the Pacifier Fairy – Read-Aloud Story",
+      de: "Tapsi und die Schnullerfee – Vorlesegeschichte",
+      zh: "塔普西和奶嘴仙子 – 听故事",
+      hi: "टैप्सी और चुसनी परी – सुनो कहानी",
+      es: "Tapsi y el hada del chupete – Cuento leído",
+      ar: "تابسي وجنية اللهاية – قصة مسموعة",
+      ru: "Тапси и фея пустышек – читаем вслух",
+    },
+  },
 ];
 
 /** The video named `id`, or the first one. */

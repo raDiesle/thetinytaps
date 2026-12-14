@@ -250,6 +250,22 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
     line there takes `width: max-content` (the site's name broke into two lines on the Short's slip at first).
   - A Short is made to loop: no intro's book and no pin board, its first and last frame the same picture, its sound
     fading in over a breath and out at the end.
+- `schnullerfee/`: „Tapsi und die Schnullerfee“ read aloud, the whole story (Y-08, user request, 14 December 2026), at
+  `/management/video-schnullerfee/`, **one per app language** (the book is recorded in all seven): the intro's book with
+  its `INTRO_VIDEOS` title, whose first page is the story's first picture, then all 40 pages of `PACIFIER_STORY` – each
+  painted picture at the canvas's height with its sides mirrored and blurred, growing slowly towards a drift point that
+  changes from page to page (`DRIFTS`, `ZOOM_PER_SECOND`, at most `MAX_ZOOM`), Tapsi reading its sentence from the
+  book's own recordings (`recordingUrl` over `pacifierstory/stimme/`) after `LEAD`, the page staying `AFTER` it (at
+  least `MIN_PAGE`, a breath more before a new chapter), then the next page turning over it from the right as the app's
+  book turns forward (hinged at the right edge, `TURN` seconds, its shadow running ahead of its free edge, the book's
+  `playPageTurn` under it) – then the pin board, the paper fading over. A page lasts as long as its recording, so the
+  story is placed only once the voice is decoded (`fairyVideo(language, pages, lineSeconds(voice))`). No song: the book
+  reads without one. `bun run video schnullerfee --sprache <language>` writes the MP4, the `.srt` (every sentence read),
+  `.youtube.txt` (`YOUTUBE_VIDEOS.schnullerfee`; the story's eleven chapters by their titles in the language, the pin
+  board) and with `--vorschaubild` the thumbnail (the fairy flying in, `THUMBNAIL_PAGE`, the title's band at the foot).
+  The timeline only knows pages, chapters and recordings: another chapter book's video (Y-42) is that book's pages and
+  voice folder, never a second copy of the scene. `timeline.test.ts` checks every language's pages, recordings, turns,
+  seams, chapters and subtitles.
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the
