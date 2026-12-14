@@ -567,8 +567,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   child in their own words, a paper note in its top right corner, switched by one tap, switches its voice off
   (`VoiceSwitch` in `src/components/`, user decisions, November 2026). It is one and the same everywhere (user request,
   10 December 2026): clipped on beside the fullscreen note like ⚙️ (under it upright), one plain drawn sign on it that says „voice“ at
-  a glance – a mouth from the side, an open wedge in the fox's orange with sound waves, over a small slider, green and
-  right while on, the mouth shut and the slider grey and left while off (user choice of several drafts, 12 December
+  a glance – a mouth from the side, an open wedge in a soft fox's orange with sound waves, over a small slider, soft green and
+  right while on, the mouth shut and the slider grey and left while off, the note flat (no taller than the fullscreen note) and its colours muted
+  (user feedback, 14 December 2026: tall and bright it caught the eye too much) (user choice of several drafts, 12 December
   2026: „mehr verständlich, dass es um Stimme geht, einfach simpel“, „etwas, das man an- oder ausschaltet“; never a
   loudspeaker, read as music, a painted picture, too busy at a fingertip's size, nor a head or lips in profile, which
   looked unnatural) –, each tap telling for a moment on a small slip under it what it did („Voice off“ /
