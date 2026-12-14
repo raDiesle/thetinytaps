@@ -99,7 +99,7 @@ export const littleAdventuresIdeas: IdeaArea = {
       why: "Wie in Monkey Island: was man früher tut, hilft später.",
       effort: "M",
       partial:
-        "Der Hund in „Der Ball rollt weg“ kommt nach dem Knochen mit, steht als Bild im Rucksack und buddelt am Ende den Ball aus dem Sand. Das Eichhörnchen als Freund fehlt noch.",
+        "Der Hund in „Der Ball rollt weg“ kommt nach dem Knochen mit, steht als Bild im Rucksack und buddelt am Ende den Ball aus dem Sand. Das Eichhörnchen kam mit G-34 dazu („Picknick im Wald“).",
       done: true,
     },
     {
@@ -314,6 +314,9 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Wie der Hund in „Der Ball rollt weg“ (G-10) läuft in einem anderen Abenteuer ein Eichhörnchen mit, dem das Kind geholfen hat, steht als Bild im Rucksack und holt später etwas vom Baum.",
       why: "Ein Freund, der hilft, weil man ihm geholfen hat – das versteht schon ein Zweijähriger.",
       effort: "M",
+      partial:
+        "In „Picknick im Wald“: das Eichhörnchen kommt nach der Nuss mit und steht als Bild im Rucksack. Hinter dem Baumstamm über den Fluss steht ein Reh unter einem Apfelbaum und schaut zum Apfel hoch, der zu hoch hängt („Wer hilft?“); das Eichhörnchen klettert den Stamm hinauf, der Apfel fällt dem Reh ins Maul, und das Reh trabt in den Wald. Danach ist sein Bild aus dem Rucksack weg, es läuft aber weiter mit und feiert am Ende mit. Die drei neuen Sätze sind in allen Sprachen übersetzt, aber noch nicht aufgenommen.",
+      done: true,
     },
     {
       id: "G-35",

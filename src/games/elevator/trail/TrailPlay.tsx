@@ -466,7 +466,8 @@ export function TrailPlay({
     await walkTo(station.x);
     // Why a thing helps: the creature thinks of what it wants, or the child of what would happen.
     const { why } = station;
-    const bubble = "wants" in why ? { picture: ITEMS[station.need], at: why.wants, nudge: 0 } : { picture: WORRIES[why.worry], at: null, nudge: 0 };
+    const bubble =
+      "wants" in why ? { picture: ITEMS[why.thing ?? station.need], at: why.wants, nudge: 0 } : { picture: WORRIES[why.worry], at: null, nudge: 0 };
     put({ here: station.id, choosing: true, shake: viewRef.current.shake + 1, bubble });
     cue(station.meet);
     say(station.ask);
