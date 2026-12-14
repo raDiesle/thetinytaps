@@ -295,6 +295,9 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   answer goes there, never into a separate file beside the videos. A finished video is handed over in the chat by
   naming those files and what was checked, its title and description also as code blocks to copy. Claude can't fill
   Studio in itself: it is blocked for its Chrome by the company's policy, and its upload takes no file over 10 MB.
+  youtube.com as a whole is blocked in the built-in browser too (14 December 2026), so Claude can't look at an uploaded
+  video either: check the files before the upload (subtitles against `sung/`, the description's link against
+  `SEO_PATHS`) and hand the user a short list of what to look at on YouTube – never try another way round the block.
 - `kanal/`: the channel's „Kanalanpassung“ (user request, 2 December 2026): profile picture, banner and watermark drawn in
   HTML from the app's own pictures and rendered by headless Chrome, and name, handle, description in every app language,
   links and keywords in `channelTexts.ts`, checked against YouTube's limits – its README says where each goes.
