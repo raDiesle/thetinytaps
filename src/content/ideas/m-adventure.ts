@@ -36,6 +36,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Ein Schalter für die Sitz-Varianten, die jede Bewegung schon hat: paddeln, ducken, ziehen am Tisch, im Hochstuhl oder krank auf dem Sofa.",
       why: "Bewegung auch ohne Platz; jede Bewegung hat ihre Sitz-Variante schon.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "M-04",
@@ -44,6 +45,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Eine Geschichte, die langsamer wird: erst noch hüpfen, dann strecken, dann Kerze auspusten, Bauch wie ein Ballon atmen, ins Nest kuscheln. Am Ende schläft Tapsi ein, statt Party zu feiern.",
       why: "Bewegung, die müde macht statt aufdreht – gut vor dem Abendessen oder Schlafen.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "M-05",
@@ -52,6 +54,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Bewegungen für Kind und Erwachsenen zusammen: Ruderboot (gegenüber sitzen, Hände halten, vor und zurück), Brücke bauen, hohe Fünf, Huckepack-Pferd. Tapsi bekommt dafür eine zweite Figur, etwa Mama Fuchs.",
       why: "Holt Eltern vom Sofa; gemeinsames Bewegen verbindet.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "M-06",
@@ -60,6 +63,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Tapsi bittet: „Hol dein Kuscheltier!“ und wartet geduldig. Danach kommt es in den Bewegungen vor: hochwerfen und fangen, im Arm schaukeln, auf dem Kopf balancieren.",
       why: "Ein echtes Ding verbindet Bildschirm und Zimmer; Kinder lieben Aufträge.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "M-07",
@@ -68,6 +72,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Ab und zu macht Tapsi es absichtlich falsch: paddelt mit einer Banane, duckt sich zu spät (der Ast streift nur das Ohr), hüpft rückwärts. Er lacht über sich selbst: „Hoppla! Wie geht das richtig?“",
       why: "Kinder ab 3 lieben es, den Großen zu verbessern; bringt Lachen ins Abenteuer.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "M-08",
@@ -76,6 +81,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Am Ende zeigt die Route alle Stationen als große Bilder. Antippen spielt genau diese Bewegung noch einmal: „Nochmal paddeln!“",
       why: "Wiederholen ist das, was Kleine wollen; kein Neustart der ganzen Geschichte nötig.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "M-09",
