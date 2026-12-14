@@ -97,6 +97,8 @@ export interface TrackTheme {
   peekers: string[];
   /** In the tunnel a marble changes colour and pattern (K-06); without this an animal looks out for every thing. */
   magic: boolean;
+  /** Now and then a marble on the shelf is a clear ball with an animal riding in it (K-05; the wooden run, whose basket it climbs out onto). */
+  riders?: boolean;
   End: ComponentType<EndProps>;
   /** Where the i-th thing to arrive goes; the basket's places if not given. */
   landAt?: (i: number) => Pt;

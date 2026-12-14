@@ -691,6 +691,9 @@ export function TrailPlay({
     await flyGoal(level.finale, onString ? handOf(viewRef.current.kid) : null);
     const { into } = level.finale;
     if (into) put((v) => ({ done: [...v.done, into] }));
+    // The goal is back where it belongs and answers in the picture (the kite flies, the castle stands); the child waves
+    // once, calmly (G-33) – but not with a string in its hand, which would leave the string hanging in the air.
+    if (!onString) kid({ pose: "wave" });
     await wait(Math.max(0, END_MS - finaleMs));
     put({ picking: true });
   };

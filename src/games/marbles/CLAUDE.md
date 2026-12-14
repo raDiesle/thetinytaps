@@ -460,6 +460,16 @@ the tunnel lets an animal look out, and the bare wall sparkles where it is tappe
 wall doesn't also take the next thing or sparkle. In the middle of the tunnel (the `tunnel` event) every marble changes, in
 turn from a random start: another colour, stripes, dots, a golden star, or an animal looks out (K-06; `Ball` in `parts.tsx`
 takes a `look`); other things keep their look and an animal looks out for them.
+„Mitfahrer“ (K-05, only where `TrackTheme.riders`, so far the wooden run): a ladybug, mouse or chick rides in a clear
+ball of `RIDER_R` (`riders.tsx`) – the first shelf's first marble always, then every other marble shown, the animals in
+turn (`nextRider`). It sits upright while the ball rolls (never turning with it), cheers with its arms up at trampoline,
+funnel, walls, loop and a tap, hides its eyes on the seesaw, is turned once upside down in the paddle wheel
+(`riderNow`), and in the basket climbs out onto its ball and waves; a tap on it waves again. Its „Juhuu“ is synthesized
+(`playWhee`, higher for the smaller animals) and is an extra: at most every `RIDER_CALL_GAP_MS` across all riders, but
+always once as it waves from the basket. A rider keeps its clear ball in the tunnel (no K-06 look). A landed rider is a
+`Piece` of its own with its own `data-tap` (it moves while climbing and waving, `rest` otherwise), never drawn in the
+basket's group; its route is the marble's, only drawn bigger. Anything new it does is a pose of `Critter`, never a
+second drawing of the animal, and `riders.test.tsx` checks that every pose draws differently.
 **Every thing finds the run a little changed** (K-25, user request, 12 December 2026: „jedes Mal, wenn ein Ball
 durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend bleibt“), in every world of the run:
 - From the second thing on, the run rebuilds one spot by itself as the thing is let out (`rebuildOne`): a spot picked at

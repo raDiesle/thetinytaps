@@ -56,6 +56,12 @@ The game follows the app language chosen on the home page (`useAppLanguage`). Th
   pigtails with yellow bands and her own shirt and trousers; size, poses and outfits are the same, so a new pose or
   outfit must look right on both. The brother stays a boy. The cards' pictures come twice too (`vorschau/` and
   `vorschau-maedchen/`, F-06): after changing what a card shows, run `bun run previews kleine-abenteuer` for both.
+- **The end is the goal answering, calmly** (G-33, A-30): what the story was about answers in the picture – the kite
+  flies, the castle stands, the house goes dark for the night – and the children wave once, slowly (pose `wave`, the
+  goodbye of G-31: a few sways, then the hand rests raised), never a cheer bouncing on until the end's buttons come.
+  The lift stories' children wave where the story ends, the trail's child waves once its goal has landed (not with a
+  kite's or balloon's string in its hand), and a film's last page shows „The End“ fading in once over the picture's
+  top in the book's serif italics, in the app language (`fm-the-end`). Nothing rises, blinks or rains there.
 - **The first thing in a room happens by itself.** Getting out of the lift, the child does the first move on its own (puts the hat on, opens the fridge, sits down) – the ride was the child's tap. A step whose whole point is one move needs no tap at all.
 - **Only ask for moves that matter.** A move in the room is wished for (a task with `wish`) only when it really belongs to what the child is doing and can clearly be seen: cracking eggs, pouring a pancake, flushing, tidying. Waving, chewing, blowing, putting on, looking in the mirror are only shown – they do themselves. No wish while the child is hidden in the tub or the bed (`content.test.ts`).
 - **A move in the room is asked like a floor.** The bubble shows the thing, and the number of the floor the child is on lights up to be pressed again – no extra action button in the lift stories (the trails keep theirs).
