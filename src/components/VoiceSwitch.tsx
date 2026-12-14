@@ -32,7 +32,7 @@ export const VOICE_TOLD_MS = 1800;
  * very corner while that is away), clipped on like it – one look and one place in every game that has it (user
  * request, 10 December 2026: before, each game put a drawn loudspeaker at the bottom where it found room). It places
  * itself (`.voice-corner` in voiceSwitch.css): a game only mounts it, never moves or restyles it. On it a mouth seen
- * from the side, an open wedge in the fox's orange with sound waves, over a small slider that is plainly on or off
+ * from the side, an open wedge in a soft fox's orange with sound waves, over a small slider that is plainly on or off
  * (`MouthSlider`; user choice of several drafts, 12 December 2026: „mehr verständlich, dass es um Stimme geht, einfach
  * simpel“ and „eine Art Button, der aussieht wie etwas, das man an- oder ausschaltet“ – a wooden loudspeaker read as
  * music, a painted Tapsi was too busy at a fingertip's size, and heads and lips drawn in profile looked unnatural).
@@ -92,26 +92,28 @@ export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => voi
 }
 
 /**
- * The sign of a voice: a mouth from the side as an open wedge in the fox's orange, two sound waves coming out of it,
- * and under it a slider – green with its knob on the right while the voice is on, grey with its knob on the left while
- * off, when the mouth is shut and paler. Drawn in the notes' ink, still: it doesn't move by itself.
+ * The sign of a voice: a mouth from the side as an open wedge in a soft fox's orange, two sound waves coming out of it,
+ * and under it a slider – soft green with its knob on the right while the voice is on, grey with its knob on the left
+ * while off, when the mouth is shut and paler. Drawn flat and in muted colours, a quiet sign for grown-ups (user
+ * feedback, 14 December 2026: the tall note in bright orange and green caught the eye too much); its top right stays
+ * free for the clip. Still: it doesn't move by itself.
  */
 function MouthSlider({ on }: { on: boolean }) {
   return (
-    <svg viewBox="0 0 60 66" aria-hidden>
+    <svg viewBox="0 0 60 44" aria-hidden>
       {on ? (
         <>
-          <path className="story-voice-mouth" d="M20 21 L33.2 14 A15 15 0 1 0 33.2 28 Z" />
-          <path className="story-voice-waves" d="M41 15 Q45 21 41 27 M47 10 Q53 21 47 32" />
+          <path className="story-voice-mouth" d="M17 13 L25.8 8.3 A10 10 0 1 0 25.8 17.7 Z" />
+          <path className="story-voice-waves" d="M30 9 Q33 13 30 17 M35 5 Q40 13 35 21" />
         </>
       ) : (
         <g className="story-voice-shut">
-          <circle className="story-voice-mouth" cx="20" cy="21" r="15" />
-          <path className="story-voice-lips" d="M20 21 L35 21" />
+          <circle className="story-voice-mouth" cx="17" cy="13" r="10" />
+          <path className="story-voice-lips" d="M17 13 L27 13" />
         </g>
       )}
-      <rect className="story-voice-track" x="9" y="45" width="42" height="18" rx="9" />
-      <circle className="story-voice-knob" cx={on ? 42 : 18} cy="54" r="6.5" />
+      <rect className="story-voice-track" x="9" y="28" width="42" height="14" rx="7" />
+      <circle className="story-voice-knob" cx={on ? 42 : 18} cy="35" r="5" />
     </svg>
   );
 }
