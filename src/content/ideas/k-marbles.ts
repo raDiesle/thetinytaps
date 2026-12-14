@@ -55,6 +55,9 @@ export const marblesIdeas: IdeaArea = {
       text: "Manchmal sitzt ein kleines Tier in einer durchsichtigen Kugel (Marienkäfer, Maus, Küken). Es ruft „Juhuu!“ in den Kurven, hält sich auf der Wippe die Augen zu, wird im Wasserrad kurz kopfüber gedreht und klettert unten aus dem Korb und winkt.",
       why: "Eine Figur, mit der das Kind mitfiebert, macht aus dem Zuschauen eine kleine Geschichte.",
       effort: "M",
+      done: true,
+      partial:
+        "Gebaut auf der hölzernen Kugelbahn (14. Dezember 2026): die erste Kugel im Regal trägt immer einen Marienkäfer, danach jede zweite abwechselnd Maus, Küken, Marienkäfer, in einer größeren durchsichtigen Kugel. Es ruft ein synthetisches „Juhuu“ (nur alle paar Sekunden) am Trampolin, Trichter, an den Wänden, im Looping und wenn das Kind es antippt, hält sich auf der Wippe die Augen zu, dreht sich im Wasserrad kopfüber, klettert im Korb auf seine Kugel und winkt; ein Tipp darauf lässt es noch einmal winken. Die Mitfahrer behalten ihre Kugel im Tunnel (K-06). Die anderen vier Welten haben keine.",
     },
     {
       id: "K-06",
