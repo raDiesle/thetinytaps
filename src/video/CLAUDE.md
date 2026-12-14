@@ -312,6 +312,9 @@ Rules:
   `speaker()` (so `silent` keeps Claude's preview quiet); for the file it is rendered by an `OfflineAudioContext`, which
   plays nothing, and ffmpeg sets it to −16 LUFS. Noise has a fixed seed. Check it by its waveform or by measuring the
   file (`ffmpeg -af ebur128`), never by playing it on this Mac – and say so.
+- `bun run video` builds the site first, and a local build keeps every MP3 in `out/` (they go to R2 only in the deploy),
+  which passed the build's 800 MB limit on 14 December 2026 and stopped the tool before its first frame: render against
+  a dev server started with `preview_start` instead (`--url http://localhost:<its port>`), which serves the same page.
 - The Browser pane, when hidden, throttles frames and `seek` never resolves there: look at frames with
   `bun run video intro --shots 0.9,2.8,4.4` (PNGs in `video-out/`, which git ignores) instead.
 - To watch a video in motion while working, render it with `--schnell` (960 × 540, 15 fps, JPEG frames, a fast
