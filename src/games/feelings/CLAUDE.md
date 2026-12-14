@@ -168,7 +168,8 @@ Keys: the left arrow picks the not-so-good idea, every other key the good one.
 
 **▶ has one place, and the whole screen goes on (user feedback, November 2026):** wherever the game waits for a tap
 to go on – a scene told, a chosen idea's last picture, a page of a day's story – ▶
-stands at the same spot, the screen's bottom right corner, and a tap anywhere on the screen goes on (`GoOn` in
+stands at the same spot, the screen's bottom right corner, printed into the page like ◀ in the bottom left one
+(`PrintedArrow`, `StepBack printed`, both just inside the page frame's line by `--pad`; user request, 14 December 2026), and a tap anywhere on the screen goes on (`GoOn` in
 `storyParts.tsx`), except within reach of anything else that can be tapped (the dots, ◀, the voice's note, ✕), whose taps
 stay theirs. Nothing else ever stands in that corner (`feelings.test.ts`). ▶ on
 the picture's corner and ▶ under a page's text moved from screen to screen and lay under the notes.

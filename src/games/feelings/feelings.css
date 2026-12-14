@@ -14,8 +14,9 @@
    upright the buttons stand under the text and the dots above the picture. */
 
 .story-play {
-  /* Edges and the room between the cards. */
-  --pad: 12px;
+  /* Edges and the room between the cards; at least a little inside the page frame's line (`--frame`), whose paper band
+     lay over ▶'s and ◀'s outer edges at 12px. */
+  --pad: max(12px, calc(var(--frame, 0px) + 4px));
   --gap: clamp(12px, 2.4cqmin, 28px);
   /* Above the pictures: the dots at the top and the ✕'s corner. */
   --top: calc(max(4px, env(safe-area-inset-top)) + 34px);
@@ -202,36 +203,20 @@
   touch-action: manipulation;
 }
 
+/* ▶ printed into the page (`PrintedArrow`, user request, 14 December 2026, as in the stories read page by page): only
+   ink, no disc, rim or shadow of its own. */
 .fg-next {
   position: absolute;
   right: var(--pad);
   bottom: var(--pad);
   z-index: 7;
   width: var(--next-w);
+  height: var(--next-w);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   touch-action: manipulation;
-}
-
-.fg-next-sign {
-  display: block;
-  width: 100%;
-  filter: drop-shadow(0 3px 0 var(--ink));
-}
-
-.fg-next-sign circle {
-  fill: var(--sunshine);
-  stroke: var(--ink);
-  stroke-width: 6;
-}
-
-.fg-next-sign path {
-  fill: var(--ink);
-  stroke: var(--ink);
-  stroke-width: 6;
-  stroke-linejoin: round;
 }
 
 /* Tick or cross on the corner of the frame, half outside it, so it covers next to nothing. */
@@ -971,13 +956,13 @@
   pointer-events: none;
 }
 
-/* ◀, the way back: bottom left, as ▶ is bottom right – from the choices to the scene, from a scene to the one before.
-   Small and quiet (`StepBack` sizes itself), mirroring ▶: its middle level with ▶'s and as far from the left edge as
-   ▶'s from the right (user feedback, 12 December 2026: hugging the edge it looked out of place). */
+/* ◀, the way back – from the choices to the scene, from a scene to the one before: small and quiet (`StepBack printed`
+   sizes itself) and low in the bottom left corner, as far in as ▶ is in the right one (user request, 14 December 2026:
+   „weiter nach unten und in das Eck“, as in the stories read page by page). */
 .fg-back {
   position: absolute;
-  left: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);
-  bottom: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);
+  left: var(--pad);
+  bottom: var(--pad);
   z-index: 7;
 }
 
@@ -1012,7 +997,8 @@
    instead of a framed photo with cards round it – the picture printed on the paper, its edge fading into it, no mat,
    no ring, no cards; the text beside it in the book's letters, its first letter big like a picture book's. Still. */
 .fg-day {
-  --pad: 12px;
+  /* As in `.story-play`: inside the page frame's line. */
+  --pad: max(12px, calc(var(--frame, 0px) + 4px));
   --corner-top: calc(max(4px, env(safe-area-inset-top)) + 34px);
 
   position: absolute;

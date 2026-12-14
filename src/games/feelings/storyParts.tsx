@@ -1,4 +1,5 @@
 import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
+import { PrintedArrow } from "@/components/PrintedArrow";
 import { StepBack as SharedStepBack } from "@/components/StepBack";
 import { screenTap } from "@/lib/tapGuard";
 import { distanceToRect, TAP_SLOP_PX } from "@/lib/tapTargets";
@@ -238,10 +239,7 @@ export function GoOn({ onNext, label }: { onNext: () => void; label: string }) {
           if (screenTap()) onNext();
         }}
       >
-        <svg className="fg-next-sign" viewBox="0 0 100 100" aria-hidden>
-          <circle cx="50" cy="50" r="44" />
-          <path d="M40 30 L72 50 L40 70 Z" />
-        </svg>
+        <PrintedArrow to="next" />
       </button>
     </>
   );
@@ -250,10 +248,11 @@ export function GoOn({ onNext, label }: { onNext: () => void; label: string }) {
 /**
  * The way back (`RoundPlay`, `DayPage`, `onBack`): bottom left, as ▶ is bottom right – from the choices to the scene
  * told, from a scene to the page or scene before. Only a tap on it goes back, never on; the screen's other taps stay as
- * they are (user feedback, November 2026: short scenes need a way back). The shared `StepBack`, placed as `.fg-back`.
+ * they are (user feedback, November 2026: short scenes need a way back). The shared `StepBack`, printed into the page
+ * like ▶ (user request, 14 December 2026, as in the stories read page by page), placed as `.fg-back`.
  */
 export function StepBack({ onBack, label }: { onBack: () => void; label: string }) {
-  return <SharedStepBack className="fg-back" onBack={onBack} label={label} />;
+  return <SharedStepBack printed className="fg-back" onBack={onBack} label={label} />;
 }
 
 /**

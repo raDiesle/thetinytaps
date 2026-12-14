@@ -68,13 +68,19 @@ describe("the way back", () => {
     expect(rule(book, ".cb-back")).toContain("bottom: calc(var(--frame, 0px) + var(--back-inset));");
   });
 
-  // ◀ mirrors ▶ in Gefühle (user feedback, 12 December 2026: it hugged the page's left edge and looked out of place): its
-  // middle level with ▶'s and as far from the left edge as ▶'s middle from the right.
-  test("◀ mirrors ▶ in Gefühle, level with it and as far from its edge", () => {
+  // Gefühle prints them alike, ◀ low in the bottom left corner as far in as ▶ in the right one (user request, 14 December
+  // 2026: „Gefühle auch“).
+  test("Gefühle prints ◀ and ▶ too, ◀ in the corner", () => {
+    const parts = readFileSync("src/games/feelings/storyParts.tsx", "utf8");
+    expect(parts).toContain('<PrintedArrow to="next" />');
+    expect(parts).toContain('<SharedStepBack printed className="fg-back"');
     const feelings = readFileSync("src/games/feelings/feelings.css", "utf8");
     expect(rule(feelings, ".fg-next")).toContain("right: var(--pad);");
     expect(rule(feelings, ".fg-next")).toContain("bottom: var(--pad);");
-    expect(rule(feelings, ".fg-back")).toContain("left: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);");
-    expect(rule(feelings, ".fg-back")).toContain("bottom: calc(var(--pad) + (var(--next-w) - var(--step-back)) / 2);");
+    expect(rule(feelings, ".fg-back")).toContain("left: var(--pad);");
+    expect(rule(feelings, ".fg-back")).toContain("bottom: var(--pad);");
+    // Inside the page frame's line, whose paper band lay over their outer edges at a bare 12px.
+    for (const name of ["story-play", "fg-day"])
+      expect(feelings, name).toMatch(new RegExp(`\\.${name} \\{[^}]*--pad: max\\(12px, calc\\(var\\(--frame, 0px\\) \\+ 4px\\)\\);`));
   });
 });
