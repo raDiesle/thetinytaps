@@ -79,6 +79,10 @@ describe("the way back", () => {
     expect(rule(feelings, ".fg-next")).toContain("bottom: var(--pad);");
     expect(rule(feelings, ".fg-back")).toContain("left: var(--pad);");
     expect(rule(feelings, ".fg-back")).toContain("bottom: var(--pad);");
+    // In the corner on every screen: on a wide day's page it once stood under the column of words, right of the picture
+    // (user feedback, 14 December 2026: „besser unten links ins Eck“).
+    expect(feelings).not.toMatch(/\.fg-back\s*\{[^}]*left:\s*calc\(var\(--pad\) \+ \(100cqw/);
+    expect(feelings.match(/\.fg-back\s*\{[^}]*\bleft:/g)?.length, "one place for ◀").toBe(1);
     // Inside the page frame's line, whose paper band lay over their outer edges at a bare 12px.
     for (const name of ["story-play", "fg-day"])
       expect(feelings, name).toMatch(new RegExp(`\\.${name} \\{[^}]*--pad: max\\(12px, calc\\(var\\(--frame, 0px\\) \\+ 4px\\)\\);`));

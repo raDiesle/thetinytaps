@@ -102,7 +102,7 @@ story** (`DayPage.tsx`) tells in one or two sentences how the day goes on to it;
   (below it on an upright screen) in the book's serif letters with a big first letter. The whole page is one tap (or any
   key) to the scene, with ▶ in the screen's bottom right corner as in the scenes (see „▶ has one place“); never a timer.
   The dots on top are the day's scenes. The voice's note is not on a page: there it changes nothing and only lay over ▶
-  (user feedback, November 2026). ◀ bottom left goes back to the scene before the page (`onBack`; none on a day's first
+  (user feedback, November 2026). ◀ in the bottom left corner – on a wide page too, never under the column of words (user feedback, 14 December 2026) – goes back to the scene before the page (`onBack`; none on a day's first
   page), and ◀ in a scene back to its page.
 - A page never says how the scene before it ended: a scene asks another of its steps each time it is played
   (`settings.steps`, shared with the groups), so „Der Turm steht wieder“ would be wrong two times out of three. It says

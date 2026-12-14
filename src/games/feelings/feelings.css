@@ -958,7 +958,8 @@
 
 /* ◀, the way back – from the choices to the scene, from a scene to the one before: small and quiet (`StepBack printed`
    sizes itself) and low in the bottom left corner, as far in as ▶ is in the right one (user request, 14 December 2026:
-   „weiter nach unten und in das Eck“, as in the stories read page by page). */
+   „weiter nach unten und in das Eck“, as in the stories read page by page) – on every screen, a wide day's page too,
+   never under the column of words beside the picture (user feedback, same day). */
 .fg-back {
   position: absolute;
   left: var(--pad);
@@ -1152,11 +1153,5 @@
 
   .fg-day-text {
     font-size: clamp(1rem, 5.2cqh, 2.1rem);
-  }
-
-  /* ◀ at the bottom of the column of words, on its left, as ▶ is on its right: at the screen's bottom left it would lie
-     on the picture. */
-  .fg-day .fg-back {
-    left: calc(var(--pad) + (100cqw - 2 * var(--pad)) * 1.75 / 2.75 + 8px);
   }
 }
