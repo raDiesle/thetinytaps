@@ -157,6 +157,7 @@ export const marblesIdeas: IdeaArea = {
       text: "Beide Level hängen zusammen: Die letzte Kugel stößt unten den ersten Gegenstand der Umfall-Reihe an, die Trommel am Ende lässt einen Ballon steigen, der oben eine neue Kugel loslässt. Das Kind tippt an jeder Station, um den nächsten Teil auszulösen.",
       why: "Wie eine echte Rube-Goldberg-Maschine; das Kind ist der Funke, der jeden Teil startet.",
       effort: "L",
+      rejected: true,
     },
     {
       id: "K-16",

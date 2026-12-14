@@ -31,6 +31,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Tiere ins Bett bringen: jedes antippen → es gähnt, legt sich hin, Decke drüber, Licht aus. Wenn alle schlafen, wird der Bildschirm sanft dunkel und das Spiel endet.",
       why: "Beendet die Bildschirmzeit ohne Streit – ein Ritual statt „jetzt ist Schluss“.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-04",
@@ -134,6 +135,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Zwei Farbtöpfe in einen Eimer kippen: Gelb + Blau = Grün. Mit der neuen Farbe wird dann ein Bild angemalt.",
       why: "Staunen und Farbnamen (ab 3).",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-16",
@@ -198,6 +200,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Fünf Tiere mit Instrumenten. Antippen schaltet jedes einzeln ein oder aus; alle spielen im gleichen Takt dasselbe Lied in Schichten.",
       why: "Musik „bauen“; sieht und hört man sofort.",
       effort: "L",
+      rejected: true,
     },
     {
       id: "N-24",
@@ -206,6 +209,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Für Geschwister ab 1: jede Taste und jeder Tipp macht nur große, weiche Formen und sanfte Töne. Kein Text, kein Ziel.",
       why: "Fast fertig (Bursts gibt es schon) – nur als eigener Einstieg.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "N-25",
@@ -231,6 +235,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Ein großes Spielzeug-Telefon klingelt. Antippen = abheben: „Hallo, hier ist die Kuh! Muuuh!“, das Tier ist im Bild zu sehen. Auflegen mit einem zweiten Tippen, dann ruft das nächste Tier an.",
       why: "Telefonieren spielen ist bei 2-Jährigen beliebt; ein einziger Knopf.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "N-28",
@@ -257,6 +262,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Die Frontkamera zeigt das Kind wie in einem Spiegel. Antippen setzt ihm einen anderen Hut oder Tierohren auf (Hasenohren, Feuerwehrhelm, Krone). Nichts wird gespeichert oder gesendet.",
       why: "Kleinkinder lieben ihr eigenes Gesicht; jede Berührung verändert sofort etwas.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-31",
@@ -301,6 +307,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Alte Fingerspiele und Lieder („Himpelchen und Pimpelchen“, „Das ist der Daumen“) als ruhige Animation. Jedes Tippen spielt die nächste Zeile; die Hände im Bild zeigen, was die echten Hände tun können.",
       why: "Bringt Eltern und Kind zum gemeinsamen Mitmachen, weg vom reinen Tippen.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-36",
@@ -345,6 +352,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Ein Tier hat Aua: Pflaster auf das Knie ziehen, mit dem Stethoskop „Bumbum“ hören, Fieber messen, Verband wickeln. Danach springt das Tier gesund herum und bedankt sich.",
       why: "Fürsorge üben und den Arztbesuch vorbereiten (zusammen mit S-16).",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-42",
@@ -353,6 +361,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Ein Tier mit wilder Mähne. Wischen schneidet die Haare (sie fallen sanft herunter), der Föhn pustet, am Ende schaut es in den Spiegel und freut sich. Die Haare wachsen beim nächsten Mal wieder anders.",
       why: "Nimmt die Angst vor dem eigenen Haareschneiden; Wischen ist sehr befriedigend.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-43",
@@ -370,6 +379,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Wischen rollt eine Schneekugel größer, dann noch eine und noch eine kleine. Danach Möhrennase, Knopfaugen, Mütze und Schal antippen. Zum Schluss winkt der Schneemann – und taut im Frühling-Modus langsam zur Pfütze.",
       why: "Jahreszeit-Spiel mit klarem Ablauf; gut für den Winter.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-45",
@@ -396,6 +406,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "24 große Türchen; nur das heutige (und die früheren) lassen sich öffnen. Dahinter eine kleine Animation mit Ton: Schneeflocke, Rentier, Plätzchen, am 24. ein leuchtender Baum.",
       why: "Jahresritual mit Vorfreude; die Wartezeit wird sichtbar.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "N-48",
@@ -404,6 +415,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Ein Tier hat Geburtstag: Kuchen hinstellen, Kerzen anzünden (antippen), auspusten (antippen oder ins Mikrofon pusten), Geschenk auspacken. Das Geburtstagslied singt den Namen des Tieres – oder des Kindes (L-03).",
       why: "Ein Fest, das man immer wieder feiern kann; passt zu N-18 und N-38.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-49",
@@ -421,6 +433,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Ein großer Sandkasten: Wischen gräbt Löcher und häuft Sand auf, Tippen auf ein Förmchen drückt einen Kuchen, Fisch oder Stern in den Sand. Papa Bär gießt mit der Gießkanne, das Fuchskind baut, und eine Welle oder ein Rechen macht alles wieder glatt.",
       why: "Freies Bauen ohne Ziel; Graben und Formen fühlen sich auch auf dem Bildschirm nach Sand an.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-51",
@@ -429,6 +442,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Bär der Eisverkäufer hält eine Waffel hin; jedes Antippen einer Eissorte setzt eine Kugel obendrauf (plopp), die Stimme zählt mit. Bei fünf Kugeln wackelt der Turm, das Fuchskind schleckt, und die nächste Waffel kommt. Sorten sind Farben: „Erdbeere – rot!“.",
       why: "Farben und Zählen bis fünf in einer Szene, die jedes Kind kennt.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "N-52",
@@ -437,6 +451,7 @@ export const newGamesIdeas: IdeaArea = {
       text: "Dinge aus dem Regal in den Einkaufswagen tippen, an der Kasse piept der Scanner bei jedem, und die Kasse zeigt die Zahl der Dinge (keine Preise). Zum Schluss packt Mama Fuchs alles in die Tasche, und die Kasse klingelt.",
       why: "Kaufladen-Spielen ist ein Lieblingsspiel; Zählen kommt nebenbei, ohne Geld.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "N-53",
