@@ -15,6 +15,9 @@ export const chainReactionIdeas: IdeaArea = {
       text: "Nach dem Ende nach links wischen (oder Pfeiltaste), und die ganze Maschine läuft rückwärts: Dominos stehen wieder auf, der Ball rollt bergauf, die Rakete landet. Nach rechts wischen läuft sie wieder vorwärts.",
       why: "Rückwärts finden Kinder urkomisch, und sie sehen die Kette noch einmal von hinten.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut am 14. Dezember 2026 als runder ⏪-Knopf links neben der Pause, in den elf Maschinen, solange sie laufen: Nur solange er gehalten wird (oder ←), läuft die Maschine doppelt so schnell rückwärts, mit einem „Bidibidi“-Spulton, bis zum Moment des Tippens; losgelassen läuft sie sofort wieder vorwärts und spielt jeden Ton und Satz noch einmal. Kein Wischen, und nicht nach dem Ende (dort stehen nur Pokal, Nochmal und Weiter), nicht in den Kugelbahnen, im Nagelbrett, in der Hatschi-Kette, der Wasserbahn und „Alles fällt um“, die keine reine Funktion der Zeit sind.",
     },
     {
       id: "R-02",
