@@ -101,7 +101,7 @@ export interface LanguageTexts {
   /** What search engines read on the pages under /<id>/, shown below a menu's first screen too (`content/seo.<id>.ts`). */
   seo?: SeoTranslation;
   /** Bewegungsabenteuer: Tapsi's lines by story folder (`adventure/stories/<story>/lines.<id>.ts`). */
-  stories?: Partial<Record<"cloudTrip" | "fireRescue" | "treasureIsland", StoryTranslation>>;
+  stories?: Partial<Record<"cloudTrip" | "fireRescue" | "treasureIsland" | "winterForest", StoryTranslation>>;
 }
 
 /** Each language's module; a dynamic import each, so each becomes a chunk of its own (texts-<id>.<hash>.js). */

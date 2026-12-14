@@ -6,7 +6,7 @@ export const adventureIdeas: IdeaArea = {
   emoji: "🏝️",
   title: "Bewegungsabenteuer",
   intro:
-    "Der Fuchs Tapsi macht vor, das Kind macht vor dem Bildschirm mit. Die Bewegungsbibliothek hat schon 18 Welten und 106 Bewegungen, gespielt werden die Schatzinsel, die Wolkenreise und (noch in Bearbeitung) die Feuerwehr.",
+    "Der Fuchs Tapsi macht vor, das Kind macht vor dem Bildschirm mit. Die Bewegungsbibliothek hat schon 18 Welten und 106 Bewegungen, gespielt werden die Schatzinsel, die Wolkenreise und die Feuerwehr; der Winterwald ist im Bau (nur auf dem Dev-Server).",
   ideas: [
     {
       id: "M-01",
@@ -109,6 +109,17 @@ export const adventureIdeas: IdeaArea = {
       title: "Bewegungsabenteuer: Winterwald, Dinotal und eine Karte",
       text: "Nach Wolkenreise, Schatzinsel und Feuerwehr (M-01) zwei weitere Welten als 3D-Geschichte: der Winterwald und das Dinotal. Auf dem Startbild eine Karte, auf der das Kind das Ziel antippt, statt Karten nebeneinander.",
       why: "Neue Welten zum Mitbewegen; die Karte zeigt, wohin die Reise geht.",
+      effort: "L",
+      partial:
+        "Der Winterwald ist gebaut (14. Dezember 2026): „Snowy Forest“, zuerst auf Englisch, Tapsi steht auf dem roten Zauberschlitten Zippy mit Gesicht, Kiki fliegt mit – winken, unter verschneiten Tannenzweigen ducken, Schneebälle auf den Schnee vor den Türen der Vogelhäuschen werfen, hinsetzen, sich in die Slalomkurven legen und den Schnee von kleinen Tannen streichen, aufstehen, eine Schneekugel zum Bauch eines Schneemanns rollen, Hurra (der Kopf hüpft obendrauf), tschüss winken; etwa 2 Minuten. Noch im Bau: nur auf dem Dev-Server, nicht in der gebauten Seite (`building` in catalog.ts). Dinotal und Karte sind M-12.",
+      done: true,
+    },
+    {
+      id: "M-12",
+      emoji: "🦕",
+      title: "Bewegungsabenteuer: Dinotal und eine Karte",
+      text: "Der Rest von M-11: das Dinotal als 3D-Geschichte, und auf dem Startbild eine Karte, auf der das Kind das Ziel antippt, statt Karten nebeneinander.",
+      why: "Noch eine Welt zum Mitbewegen; die Karte zeigt, wohin die Reise geht.",
       effort: "L",
     },
   ],

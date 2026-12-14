@@ -461,4 +461,16 @@ export const VOICE_QUEUE: VoiceJob[] = [
     parallel: 2,
     match: COUNT_NEW_THINGS,
   },
+  // Bewegungsabenteuer's fourth story, „Snowy Forest“ (14 December 2026): every line, opening included, in all seven
+  // languages, the whole story in one voice per language.
+  {
+    id: "winterwald-geschichte",
+    why: "Bewegungsabenteuer „Snowy Forest“ (Winterwald, Schlitten Zippy): alle Sätze in allen sieben Sprachen, Tapsis eigene Stimme",
+    date: "2026-12-14",
+    only: ["winterForest"],
+    lang: ["en", "de", "zh", "hi", "es", "ar", "ru"],
+    account: "first",
+    after:
+      "In src/content/ideas/languageStatus.ts the part „❄️ Snowy Forest“ of /abenteuer/ gets „done“ in every language recorded, and its note says the day and which voice spoke each language (Tapsi's own, or the clones where the first account's credits were spent – then each language wholly from its clone); `bun test src/games/adventure/voice.test.ts src/content/content.test.ts` checks both. Listen to a few lines per language (Tapsi's name in its own script, nothing cut off). Then restart the dev server, whose `?glob` list of stimme/ is kept from its start. The story stays `building` in src/games/adventure/catalog.ts: recording it does not publish it.",
+  },
 ];
