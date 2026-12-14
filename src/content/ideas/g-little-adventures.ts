@@ -297,6 +297,7 @@ export const littleAdventuresIdeas: IdeaArea = {
       text: "Am Ende des Films kann das Kind ein Bild im Bilderstreifen antippen, und genau diese Szene spielt noch einmal (ohne Wahl, ohne Fragen), danach wieder der Schluss.",
       why: "Kinder wollen das Spannendste wiedersehen; das stärkt das Nacherzählen mit den Eltern.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "G-33",
