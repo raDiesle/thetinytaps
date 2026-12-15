@@ -163,10 +163,11 @@ export async function launchChrome(screen: Screen) {
   if (!port) throw new Error("Chrome did not start.");
   const tabs = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[];
   const cdp = await Cdp.connect(tabs.find((t) => t.type === "page")!.webSocketDebuggerUrl);
-  const stop = () => {
+  /** Ends Chrome; one that hangs takes `SIGKILL`, since it no longer listens to a polite end. */
+  const stop = (signal?: "SIGKILL") => {
     cdp.close();
-    chrome.kill();
-    rmSync(profile, { recursive: true, force: true });
+    chrome.kill(signal);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   };
   return { cdp, stop };
 }

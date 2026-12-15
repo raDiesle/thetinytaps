@@ -107,7 +107,7 @@ mkdirSync(outDir, { recursive: true });
 
 // `--no-build` serves out/ as it is: two renders at once must not build it anew while the other one serves it.
 const site = await siteUrl({ url: option("url"), build: !args.includes("--no-build") });
-const { cdp, stop } = await launchChrome({ ...size, scale: 1 });
+let { cdp, stop } = await launchChrome({ ...size, scale: 1 });
 
 /** A picture of the page as it is now: a PNG, or for `--schnell` a JPEG, which Chrome encodes several times quicker. */
 const capture = async (format: "png" | "jpeg" = "png") =>
@@ -116,13 +116,44 @@ const capture = async (format: "png" | "jpeg" = "png") =>
 /** Shows the frame at second `t`: the page draws it and waits for it to be painted. */
 const seek = (t: number) => evaluate(cdp, `window.__video.seek(${t})`);
 
-try {
+/** Opens the video's page in Chrome and waits until it can show frames. */
+async function openVideo() {
   await cdp.send("Page.enable");
   await cdp.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
   await open(cdp, `${site.url}${page.path}?${query}`);
   // The page's code may still be loading after the load event (a lazy page), and a page whose sound is a game's
   // (the teeth video: its voice, two songs and the game's recordings) decodes it all first: wait up to a minute for its handle.
   for (let tries = 0; tries < 600 && !(await evaluate<boolean>(cdp, "!!window.__video")); tries++) await Bun.sleep(100);
+}
+
+/** How often in a row Chrome is started anew for one frame before the render gives up. */
+const RESTARTS = 40;
+
+/**
+ * Frame `t` as a picture, starting Chrome anew where it no longer answers: every frame is a function of its second, so
+ * the render goes on at the very frame it stood at. A Mac asleep with its lid closed wakes for a few seconds now and
+ * then without drawing anything, which ended seven renders at once after 130 seconds of video (15 December 2026).
+ */
+async function frameAt(t: number, format: "png" | "jpeg") {
+  for (let restarts = 0; ; restarts++) {
+    try {
+      if (restarts > 0) {
+        stop("SIGKILL");
+        ({ cdp, stop } = await launchChrome({ ...size, scale: 1 }));
+        await openVideo();
+      }
+      await seek(t);
+      return await capture(format);
+    } catch (error) {
+      if (restarts >= RESTARTS) throw error;
+      console.log(`\n${name}: Chrome started anew at ${t.toFixed(2)} s (${error instanceof Error ? error.message : error})`);
+      await Bun.sleep(2000);
+    }
+  }
+}
+
+try {
+  await openVideo();
   const seconds = await evaluate<number>(cdp, "window.__video.seconds");
 
   // Subtitles and the text for YouTube Studio, where the page has them.
@@ -207,8 +238,7 @@ try {
     const frames = end - first;
     const started = performance.now();
     for (let frame = first; frame < end; frame++) {
-      await seek(frame / fps);
-      ffmpeg.stdin.write(await capture(fast ? "jpeg" : "png"));
+      ffmpeg.stdin.write(await frameAt(frame / fps, fast ? "jpeg" : "png"));
       if (frame % fps === 0) process.stdout.write(`\r${name}: ${(frame / fps).toFixed(0)} / ${seconds} s`);
     }
     await ffmpeg.stdin.end();

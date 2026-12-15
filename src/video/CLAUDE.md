@@ -347,8 +347,14 @@ Rules:
 - **All seven languages render side by side** (15 December 2026): one render leaves most of the Mac idle, seven at once
   take about as long as one (about 0.3 s a frame, over two hours for a story of six and a half minutes at 60 fps).
   Build once, then `--no-build` for each, and no other build in that worktree until the last is done. The lid closed
-  puts the Mac to sleep whatever `caffeinate` says; a render then pauses and goes on when it wakes (`afterAwake` in
-  `tools/chrome.ts`, `awakeTimeout.test.ts`) – until that day it died on its 30 s limit, all seven at once.
+  puts the Mac to sleep whatever `caffeinate` says; a render then waits and goes on when it wakes. That took two fixes,
+  since all seven died on it twice: a call's limit counts only the time awake (`afterAwake` in `tools/chrome.ts`,
+  `awakeTimeout.test.ts`), and where Chrome still doesn't answer – the Mac half awakes with its lid closed, again and
+  again, and Chrome draws nothing then – it is started anew at the very frame it stood at (`frameAt` in
+  `tools/video.ts`). Test such a fix on what really happens, Chrome frozen while the tool runs on and Chrome killed,
+  never only with both frozen together, which passed while the render still died. A render that ended early leaves an
+  MP4 whole up to its last frame: render the rest with `--von <frames / 60>` and join both with ffmpeg's `concat`
+  (`-c:v copy`), its sound laid on anew from the whole WAV.
 - A picture shown in a video has no words in it (the outro shows counting, not the letters game's „Affe“): one picture
   serves the video in every language, and its words are the video's own, in its language.
 - A QR code is checked by decoding the rendered frame, also scaled down to 480 × 270 as on a television across the room
