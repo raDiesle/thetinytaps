@@ -94,7 +94,14 @@ describe.each(TRAIL_LEVELS.map((level) => [level.id, level] as const))("trail le
 
     test("the bag never holds more than three things, and holds what each obstacle needs", () => {
       const bag: ItemId[] = [];
+      /** The thing used against the weather (the umbrella) goes back into the bag when it clears (G-12). */
+      let sheltering: { item: ItemId; until: string } | null = null;
       for (const station of path.stations) {
+        if (sheltering?.until === station.id) {
+          bag.push(sheltering.item);
+          sheltering = null;
+          expect(bag.length).toBeLessThanOrEqual(3);
+        }
         if (station.kind === "pickup") {
           bag.push(station.item);
           expect(bag.length).toBeLessThanOrEqual(3);
@@ -103,8 +110,24 @@ describe.each(TRAIL_LEVELS.map((level) => [level.id, level] as const))("trail le
           bag.splice(bag.indexOf(station.need), 1);
           // A creature that joins puts its picture into the bag (G-10).
           if (station.befriends) bag.push(station.befriends.friend);
+          if (station.weather) sheltering = { item: station.need, until: station.weather.until };
           expect(bag.length).toBeLessThanOrEqual(3);
         }
+      }
+    });
+
+    test("weather stops at a later station of the way, after one shower at a time (G-12)", () => {
+      const ids = path.stations.map((s) => s.id);
+      let clearsAt = -1;
+      for (const [i, station] of ids.entries()) {
+        const s = path.stations[i];
+        if (s.kind !== "obstacle" || !s.weather) continue;
+        // No weather comes while it still rains, and it stops before the last station frees the goal.
+        expect(i).toBeGreaterThan(clearsAt);
+        clearsAt = ids.indexOf(s.weather.until);
+        expect(clearsAt, `${station} → ${s.weather.until}`).toBeGreaterThan(i);
+        // The thing that helps is worn through the weather, so the child's hands stay free for the things on the way.
+        expect(s.wear?.length).toBeGreaterThan(0);
       }
     });
 

@@ -126,7 +126,7 @@ test("both style blocks dress the fox and the bear", () => {
 
 // Calm pages came back with an angry-looking fox (user feedback, 12 November 2026: „diesen Fehler machst du öfter“).
 test("both style blocks ask for friendly faces", () => {
-  for (const style of [BOOK_STYLE, CUTOUT_STYLE]) expect(style).toContain("never frowning or with angry brows unless the picture asks for that feeling");
+  for (const style of [BOOK_STYLE, CUTOUT_STYLE]) expect(style).toContain("never slanting down towards the nose, also while someone concentrates on a task");
 });
 
 // The user only wants to know how many pictures wait, never to read and approve prompts there (November 2026).

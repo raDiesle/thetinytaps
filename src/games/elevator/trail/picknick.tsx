@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Cloud } from "@/components/drawing";
 import { INK } from "@/components/drawing";
+import { SquirrelFigure } from "./friends";
 import { Apple, Berries, Honey, Nut, Umbrella } from "./items";
 import type { Point, SceneryProps, TrailLevel } from "./types";
 import {
@@ -21,9 +22,10 @@ import {
 import { playBuzz, playChatter, playGiggle, playMunch, playRoar, playSplash, playTweet } from "@/lib/realSounds";
 
 // "Picknick im Wald" (G-07): the teddy runs ahead into the forest with the picnic basket. From the meadow
-// at the forest's edge past the hazel bush, the beehives and the squirrel, the blackberries, a hedgehog
-// that rolls up, the robins, over the river on a fallen tree trunk, past the forest hut and through the
-// waterfall to the clearing, where the bear holds the teddy – and then everybody has a picnic together.
+// at the forest's edge past the hazel bush, the beehives and the squirrel, who comes along once it has its nut (G-34),
+// the blackberries, a hedgehog that rolls up, the robins, over the river on a fallen tree trunk, to the deer under the
+// apple tree, where the squirrel climbs up for the apple, past the forest hut and through the waterfall to the
+// clearing, where the bear holds the teddy – and then everybody has a picnic together.
 // World points: the ground is at y = 740; the stones up to the trunk go from x 2610 to 2760, the trunk
 // lies at y = 604 over the river (x 2780 to 3090), and the path goes down the far bank to x 3330.
 
@@ -58,7 +60,6 @@ const FUR = "#7a4a2a";
 const SNOUT = "#d9a066";
 /** Darker than the teddy's golden fur, so the teddy in the bear's arms stands out. */
 const BELLY = "#9a6238";
-const SQUIRREL = "#f76707";
 const HEDGEHOG = "#8d6e4f";
 const SPIKES = "#5c3b1e";
 const ROBIN = "#9c7a54";
@@ -225,49 +226,28 @@ function Beehives({ honey }: { honey: boolean }) {
   );
 }
 
-/** A squirrel, sitting up and facing left, standing on (0, 0). */
-function SquirrelFigure({ nut }: { nut: boolean }) {
-  return (
-    <g transform="scale(1.3)">
-      <path d="M16 -10 Q70 -20 60 -80 Q50 -112 22 -96 Q44 -60 10 -30 Z" fill="#e8590c" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
-      <ellipse cx="0" cy="-30" rx="22" ry="30" fill={SQUIRREL} stroke={INK} strokeWidth="3.5" />
-      <ellipse cx="-8" cy="-26" rx="11" ry="20" fill="#ffd8a8" />
-      <ellipse cx="-12" cy="-3" rx="15" ry="6" fill="#d9480f" stroke={INK} strokeWidth="3" />
-      <g className="tl-picknick-squirrel-head">
-        <path d="M-12 -84 L-4 -104 L4 -82 Z" fill={SQUIRREL} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="-14" cy="-70" r="19" fill={SQUIRREL} stroke={INK} strokeWidth="3.5" />
-        <ellipse cx="-24" cy="-64" rx="9" ry="7" fill="#ffd8a8" />
-        <circle cx="-20" cy="-76" r="3.5" fill={INK} />
-        <circle cx="-33" cy="-66" r="3" fill={INK} />
-      </g>
-      {nut && (
-        <g transform="translate(-26 -34) scale(0.45)">
-          <g className="tl-chew">
-            <Nut />
-          </g>
-        </g>
-      )}
-      <ellipse cx="-22" cy="-40" rx="8" ry="5" fill={SQUIRREL} stroke={INK} strokeWidth="2.5" />
-    </g>
-  );
-}
+/** Where the squirrel sits on the path, its feet; with its nut it comes along as a friend (G-34). */
+export const SQUIRREL_AT: Point = [1360, GROUND_Y];
 
-/** The squirrel sits on the path; with the nut it hops onto the stump beside it and nibbles. */
-function Squirrel({ done, here, nope }: SceneryProps) {
+/** The squirrel sits on the path beside a stump; with the nut it nibbles where it sits, then comes along (drawn by
+ * `TrailPlay` as a friend from then on). */
+function Squirrel({ done, here, nope, friends }: SceneryProps) {
   const solved = done.includes("squirrel");
   return (
     <g>
       <rect x="1404" y="672" width="80" height="70" fill="#5c3b1e" stroke={INK} strokeWidth="4" />
       <ellipse cx="1444" cy="672" rx="40" ry="10" fill="#e8c39e" stroke={INK} strokeWidth="4" />
-      <g transform="translate(1360 742)">
-        <g className={`tl-picknick-squirrel${solved ? " done" : ""}`}>
-          <Nope id="squirrel" nope={nope}>
-            <g className={here === "squirrel" && !solved ? "tl-meet" : undefined}>
-              <SquirrelFigure nut={solved} />
-            </g>
-          </Nope>
+      {!friends.includes("squirrel") && (
+        <g transform={`translate(${SQUIRREL_AT[0]} ${SQUIRREL_AT[1] + 2})`}>
+          <g className={`tl-picknick-squirrel${solved ? " done" : ""}`}>
+            <Nope id="squirrel" nope={nope}>
+              <g className={here === "squirrel" && !solved ? "tl-meet" : undefined}>
+                <SquirrelFigure nut={solved} />
+              </g>
+            </Nope>
+          </g>
         </g>
-      </g>
+      )}
     </g>
   );
 }
@@ -411,6 +391,105 @@ function RobinTree() {
       ].map(([x, y, r]) => (
         <circle key={x} cx={x} cy={y} r={r} fill={LEAVES} stroke={LEAVES_DARK} strokeWidth="5" />
       ))}
+    </g>
+  );
+}
+
+/** The apple tree past the river: its apple hangs high over the path, out of the child's reach. */
+const APPLE_TREE_X = 3440;
+
+/** Where the apple hangs, its foot: under the crown, right of the trunk; the squirrel's nose reaches it at the top. */
+const APPLE_AT: Point = [3490, 470];
+
+/** Where the deer stands under the apple tree, its feet. */
+const DEER_AT: Point = [3610, GROUND_Y];
+
+const DEER = "#b5733f";
+const DEER_LIGHT = "#f1d3b3";
+
+/** The apple tree: trunk and crown, and the apple hanging under it until the squirrel brings it down (G-34) – then it
+ * drops into the deer's mouth. */
+function AppleTree({ done }: SceneryProps) {
+  const x = APPLE_TREE_X;
+  const top = 260;
+  return (
+    <g>
+      <path d={`M${x - 22} ${GROUND_Y} L${x - 14} ${top + 60} H${x + 14} L${x + 22} ${GROUND_Y} Z`} fill={BARK} stroke={INK} strokeWidth="4" />
+      {[
+        [0, 0, 110],
+        [-90, 60, 74],
+        [90, 60, 78],
+        [0, 90, 80],
+      ].map(([dx, dy, r]) => (
+        <circle key={`${dx}${dy}`} cx={x + dx} cy={top + dy} r={r} fill={LEAVES} stroke={LEAVES_DARK} strokeWidth="5" />
+      ))}
+      {[
+        [-70, 30],
+        [60, -20],
+        [-20, 110],
+      ].map(([dx, dy]) => (
+        <g key={`${dx}${dy}`} transform={`translate(${x + dx} ${top + dy}) scale(0.42)`}>
+          <Apple />
+        </g>
+      ))}
+      <path d={`M${APPLE_AT[0]} ${APPLE_AT[1] - 40} V${top + 140}`} stroke={BARK} strokeWidth="4" strokeLinecap="round" />
+      <g transform={`translate(${APPLE_AT[0]} ${APPLE_AT[1]})`}>
+        <g className={`tl-picknick-apple${done.includes("deer") ? " done" : ""}`}>
+          <g transform="scale(0.6)">
+            <Apple />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** A deer facing left on (0, 0), its head raised towards the apple above it. */
+function DeerFigure() {
+  return (
+    <g>
+      {[-40, -22, 34, 52].map((x) => (
+        <path key={x} d={`M${x} -70 V-4`} stroke={INK} strokeWidth="13" strokeLinecap="round" />
+      ))}
+      {[-40, -22, 34, 52].map((x) => (
+        <path key={x} d={`M${x} -70 V-6`} stroke={DEER} strokeWidth="7" strokeLinecap="round" />
+      ))}
+      <path d="M64 -104 Q84 -112 82 -94 Q76 -88 66 -92 Z" fill={DEER_LIGHT} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      <ellipse cx="6" cy="-98" rx="66" ry="34" fill={DEER} stroke={INK} strokeWidth="4" />
+      {[
+        [-14, -110],
+        [14, -116],
+        [36, -104],
+        [-2, -96],
+      ].map(([x, y]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r="5" fill={DEER_LIGHT} />
+      ))}
+      <path d="M-38 -114 L-58 -180 L-30 -186 L-16 -116 Z" fill={DEER} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <g className="tl-picknick-deer-head" style={{ transformOrigin: "-44px -180px" }}>
+        <path d="M-44 -212 Q-54 -240 -40 -250 Q-34 -232 -36 -212 Z" fill={DEER} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M-24 -206 Q-6 -228 6 -222 Q0 -204 -18 -200 Z" fill={DEER} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <ellipse cx="-46" cy="-192" rx="26" ry="20" fill={DEER} stroke={INK} strokeWidth="4" />
+        <path d="M-66 -200 Q-90 -210 -92 -188 Q-84 -176 -64 -180 Z" fill={DEER_LIGHT} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+        <circle cx="-92" cy="-194" r="5" fill={INK} />
+        <circle cx="-52" cy="-200" r="4.5" fill={INK} />
+      </g>
+    </g>
+  );
+}
+
+/** The deer stands under the apple tree on the path, looking up at the apple. Once the squirrel has dropped the apple,
+ * it eats it, turns round and trots off into the forest. */
+function Deer({ done, here, nope }: SceneryProps) {
+  const solved = done.includes("deer");
+  return (
+    <g transform={`translate(${DEER_AT[0]} ${DEER_AT[1] + 2})`}>
+      <g className={`tl-picknick-deer${solved ? " done" : ""}`}>
+        <Nope id="deer" nope={nope}>
+          <g className={here === "deer" && !solved ? "tl-meet" : undefined}>
+            <DeerFigure />
+          </g>
+        </Nope>
+      </g>
     </g>
   );
 }
@@ -611,11 +690,6 @@ function Feast() {
           <HedgehogFigure />
         </g>
       </Pop>
-      <Pop x={4700} y={742} delay={4.2}>
-        <g transform="scale(0.75)">
-          <SquirrelFigure nut={false} />
-        </g>
-      </Pop>
     </g>
   );
 }
@@ -635,7 +709,6 @@ export function PicknickScenery(props: SceneryProps) {
       <Fir x={1580} h={420} />
       <Tree x={1900} top={300} />
       <Fir x={2170} h={480} />
-      <Tree x={3440} top={260} />
       <Fir x={3580} h={400} />
       <Fir x={5500} h={460} />
       <Meadow />
@@ -647,7 +720,9 @@ export function PicknickScenery(props: SceneryProps) {
       <RobinTree />
       <Robins {...props} />
       <River />
+      <AppleTree {...props} />
       <Hut umbrella={!done.includes("umbrella")} />
+      <Deer {...props} />
       <Waterfall {...props} />
       {[4400, 4500, 5280, 5400].map((x, i) => (
         <Flower key={x} x={x} colour={["#ff8fa3", "#ffd43b", "#cc5de8", "#fff"][i]} />
@@ -743,6 +818,8 @@ export const PICKNICK_LEVEL: TrailLevel = {
       ],
       ms: 2400,
       nope: playSneeze,
+      // G-34: the squirrel comes along, and under the apple tree it climbs up for the deer's apple.
+      befriends: { friend: "squirrel", from: SQUIRREL_AT, say: "Das Eichhörnchen kommt mit." },
       ask: "Das Eichhörnchen sitzt im Weg. Es hat Hunger. Was geben wir ihm?",
       done: "Die Nuss! Knack, knack, lecker.",
     },
@@ -783,6 +860,27 @@ export const PICKNICK_LEVEL: TrailLevel = {
       done: "Die Brombeeren! Pick, pick, lecker.",
     },
     { kind: "climb", id: "log", x: 2570, steps: STONES, ask: "Ein Baumstamm über den Fluss! Hoch geht's.", done: "Oben! Jetzt gehen wir rüber." },
+    {
+      kind: "obstacle",
+      id: "deer",
+      x: 3350,
+      need: "squirrel",
+      why: { wants: [3580, 486], thing: "apple" },
+      // The squirrel climbs the trunk up to the apple, which drops into the deer's mouth.
+      at: [APPLE_TREE_X + 6, 500],
+      meet: [[100, playRustle]],
+      sounds: [
+        [0, playChatter],
+        [1500, playLeaves],
+        [1900, playClonk],
+        [2300, playCrunch],
+        [2900, playCrunch],
+      ],
+      ms: 3600,
+      nope: playSneeze,
+      ask: "Das Reh möchte den Apfel. Der hängt zu hoch. Wer hilft?",
+      done: "Das Eichhörnchen holt den Apfel. Mmh, lecker!",
+    },
     { kind: "pickup", id: "umbrella", x: 3560, item: "umbrella", at: [3650, 650], sound: playPoof, ask: "Ein Regenschirm.", done: "Den nehmen wir mit." },
     {
       kind: "obstacle",

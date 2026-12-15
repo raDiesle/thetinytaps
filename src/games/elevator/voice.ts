@@ -50,6 +50,7 @@ export function trailLines(level: TrailLevel): (string | undefined)[] {
   const station = (s: Station) => {
     lines.push(s.ask, s.done);
     if (s.kind === "obstacle" && s.befriends) lines.push(s.befriends.say);
+    if (s.kind === "obstacle" && s.weather) lines.push(s.weather.end);
   };
   for (const s of level.stations) {
     if (s.kind !== "fork") station(s);

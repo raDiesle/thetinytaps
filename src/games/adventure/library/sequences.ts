@@ -1,5 +1,5 @@
-// Result D: playable sequences of about three minutes each. Three have a 3D story: treasure_island
-// (../stories/treasureIsland/), cloud_trip (../stories/cloudTrip/) and fire_rescue (../stories/fireRescue/).
+// Result D: playable sequences of about three minutes each. Four have a 3D story: treasure_island
+// (../stories/treasureIsland/), cloud_trip (../stories/cloudTrip/), fire_rescue (../stories/fireRescue/) and snowy_forest (../stories/winterForest/).
 import type { Sequence } from "./types";
 
 export const SEQUENCES: Sequence[] = [
@@ -356,6 +356,91 @@ export const SEQUENCES: Sequence[] = [
       },
     ],
     finale: "Der Rauch ist weg, die Kätzchen sind gerettet, und Robo trägt alle nach Hause.",
+  },
+  {
+    id: "snowy_forest",
+    // Told English first, like Fire Rescue: its title and step names are seen by grown-ups.
+    title: "Snowy Forest",
+    world: "winter_forest",
+    opening:
+      "Im verschneiten Wald liegt auf einem Baumstumpf der Kopf eines Schneemanns mit Mütze und Karottennase – ihm fehlt der Bauch. Tapsi steht auf Zippy, dem roten Zauberschlitten, am Waldrand.",
+    steps: [
+      {
+        movement: "wave_hello",
+        name: "Wave to Kiki",
+        seconds: 13,
+        energy: "calm",
+        situation: "Tapsi steht auf Zippy, von vorn zu sehen, und winkt Kiki, die herangeflogen kommt.",
+        transition: "Die Kamera geht hinter Tapsi, Zippy gleitet los in den Wald.",
+      },
+      {
+        movement: "branch_duck",
+        name: "Duck under the snowy branches",
+        seconds: 18.5,
+        energy: "lively",
+        situation: "Quer über dem Weg hängen tiefe Tannenzweige voller Schnee; ducken, und von jedem Zweig rieselt eine Wolke Schnee hinter Tapsi herab.",
+        transition: "Vorn hängt an einem dicken Ast eine Reihe Vogelhäuschen.",
+      },
+      {
+        movement: "snowball_throw",
+        name: "Throw snowballs",
+        seconds: 18.5,
+        energy: "lively",
+        situation:
+          "Vor jedem Flugloch der Vogelhäuschen klebt ein Schneeklumpen. Aus der Kiste an Zippys Seite einen Schneeball nehmen und über die Schulter werfen: Der Klumpen platzt ab, und ein Vogel schaut heraus.",
+        transition: "Alle Vögel sind frei, jetzt wird es schnell.",
+      },
+      {
+        movement: "sit_down",
+        name: "Sit down",
+        seconds: 5.8,
+        energy: "calm",
+        situation: "Tapsi setzt sich auf Zippy, das Kind gleich mit; sobald beide sitzen, geht es weiter.",
+        transition: "Zippy saust los, im Slalom um die Tannen.",
+      },
+      {
+        movement: "rolling_ball_lean",
+        name: "Lean into the curves",
+        seconds: 18.1,
+        energy: "lively",
+        situation:
+          "Im Sitzen: Zippy fährt Kurven, Tapsi lehnt sich mit hinein und streift mit der ausgestreckten Pfote ein kleines verschneites Tannenbäumchen, der Schnee stiebt glitzernd davon.",
+        transition: "Zippy wird langsamer, vorn liegt eine Lichtung.",
+      },
+      {
+        movement: "stand_up",
+        name: "Stand up",
+        seconds: 4.3,
+        energy: "calm",
+        situation: "Tapsi steht auf Zippy auf, das Kind gleich mit; sobald beide stehen, geht es weiter.",
+        transition: "Auf der Lichtung liegt ein Schneeball, daneben wartet der Kopf des Schneemanns.",
+      },
+      {
+        movement: "snowball_push",
+        name: "Roll the big snowball",
+        seconds: 18.5,
+        energy: "medium",
+        situation: "Beide Pfoten an den Schneeball und schieben: Er rollt bei jedem Schub ein Stück weiter und wird dabei immer dicker.",
+        transition: "Der Schneeball ist ein dicker Bauch geworden, der Kopf hüpft hinauf.",
+      },
+      {
+        movement: "hooray_arms",
+        name: "Hooray!",
+        seconds: 11.9,
+        energy: "lively",
+        situation: "Zippy dreht sich mit Tapsi zu uns um, hinter ihnen steht der Schneemann. Arme hoch und hüpfen, Zippy federt bei jedem Sprung.",
+        transition: "Es wird Zeit, nach Hause zu fahren.",
+      },
+      {
+        movement: "wave_hello",
+        name: "Wave goodbye",
+        seconds: 11,
+        energy: "calm",
+        situation: "Von vorn: Tapsi winkt zum Abschied, der Schneemann hinter Tapsi winkt mit seinen Zweigarmen.",
+        transition: "Die Kamera fliegt hoch über den verschneiten Wald.",
+      },
+    ],
+    finale: "Der Schneemann ist ganz, die Vögel schauen aus ihren Häuschen, und Zippy bringt alle nach Hause.",
   },
   {
     id: "space_trip",

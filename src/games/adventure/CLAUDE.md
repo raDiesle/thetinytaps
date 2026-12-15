@@ -51,7 +51,7 @@ no raft, lock or crabs: Ole walks up to it and turns side-on, its lid opens as t
 and throws the gold up, then cheers and waves as in the long one. `build()` maps every frame back to the whole story's
 step (`full`), so the movements, clips and `goes` stay those of the long story; each version's translations are the long
 one's picked by its steps (the coins' situation line, which tells of the crabs, is left out). The perf scenario plays
-the long one; `collisions.treasureIslandVersions.test.ts` checks the two shorter ones. At the end of a story the shared `GameEnd` offers „Nochmal“ and „Weiter“ (the next playable story in `STORIES` order (`catalog.ts`), after the last the first; none while only one can be played). Every story in `STORIES` plays for everyone: a card marked „in Bearbeitung“, greyed out or playable only on localhost, was taken out (user decision, 8 December 2026; Fire Rescue was the last such story). The second story is
+the long one; `collisions.treasureIslandVersions.test.ts` checks the two shorter ones. At the end of a story the shared `GameEnd` offers „Nochmal“ and „Weiter“ (the next playable story in `STORIES` order (`catalog.ts`), after the last the first; none while only one can be played). A story still being built is marked `building` in `STORIES` (`catalog.ts`) and left out of the built site (`PROD`): no card, no „Weiter“ to it, no level page (`LEVEL_IDS` in `src/content/levelPages.ts` lists only the others), its address shows the cards – while the dev server shows it like any other, never labelled, greyed out or marked „in Bearbeitung“ (root CLAUDE.md; user decisions, 8 and 14 December 2026). Taking the mark away publishes it, together with its id in `LEVEL_IDS` (`levelPages.test.ts` checks both). The second story is
 `stories/cloudTrip/`, „Die Wolkenreise“ (about 3 minutes, same files as the treasure island): it opens at a
 dark rain cloud that hides the sun, then flies back over the land to Tapsi standing on the little cloud Wolle
 on a meadow by a village (the camera far enough back that Wolle's underside shows). Tapsi waves Kiki over,
@@ -75,7 +75,7 @@ hooray its places stay put in the world instead of turning with Tapsi into the c
 the picture pauses any adventure (`AdventurePlay`), ▶ goes on. The timing helpers (`passTime`, `tapTime`, `starTime`,
 `pushTime`, `curveZ`) are in `script.ts`; `cloudTrip.test.ts` checks whole goes and lengths.
 
-The third story is `stories/fireRescue/`, „Fire Rescue“ (about 2¾ minutes, same files, still `unfinished`), the first
+The third story is `stories/fireRescue/`, „Fire Rescue“ (about 2¾ minutes, same files), the first
 written English first (`Story.language`, `LANGUAGE` in its `lines.ts`). **Tapsi never walks** (user request, November
 2026): it stands on Robo, a red hover robot with a glowing ring and a beam, which carries it everywhere (`roboAt`),
 bobs only while nothing is done on it and squashes at landings. It opens at a house with smoke at its windows and
@@ -111,6 +111,16 @@ and hello are alike in every length; Tapsi's arm out to the side, waving to Kiki
 the picture's bottom right corner (`INSETS` in `tools/previews.ts`; user requests, 28 November 2026: the same picture
 hangs on the videos' outro), reached by `__adventure.seek`, which only the dev server has: run
 `bun run previews --url <dev server> adventure` for it, else the card is kept as it is.
+
+The fourth story is `stories/winterForest/`, „Snowy Forest“ (id `winterwald`, about 2½ minutes, same files, English
+first), still `building`: only the dev server shows it. Tapsi never walks here either: it stands on Zippy, a red magic
+sled with a face, and Kiki the parrot flies along. Tapsi waves hello, ducks under snowy fir branches, throws snowballs
+at the snow stuck in front of the bird houses' doors, sits down on Zippy, leans into the slalom's curves brushing the
+snow off little firs, stands up again, pushes a snowball that grows as it rolls into a snowman's belly, cheers while the
+snowman's head hops on top, and waves goodbye. Like Fire Rescue it has its collisions test
+(`three/collisions.winterForest.test.ts`), Kiki's check in `three/companions.test.ts`, a limit in
+`three/sceneSize.test.ts` and its bakes in `three/bake.test.ts`; its card's picture is the snowball throwing, 2 s into
+the movement (`PLAYS` in `tools/previews.ts`, dev server only), and its recordings wait in `src/content/voiceQueue.ts`.
 
 ## Nothing goes into Tapsi
 

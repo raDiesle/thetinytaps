@@ -9,6 +9,7 @@ import { seoWords } from "../lib/seoText";
 import { pageModuleFor, pageModules } from "../../tools/pageStart";
 import { isUnfinished } from "./games";
 import { LEVEL_IDS, LEVELS_WITH_PAGES, levelPaths, pageOfLevel } from "./levelPages";
+import { STORIES as ADVENTURE_STORIES } from "@/games/adventure/catalog";
 import { EVERYDAY_STORIES } from "@/games/everyday/stories";
 import { isNoIndex, MOVED_PATHS, NO_INDEX_PATHS } from "./seo";
 import { SEO_TEXTS } from "./seo.de";
@@ -41,7 +42,8 @@ const REAL_LEVELS: Record<string, () => string[]> = {
   "/wie-gehts-dir/": () => [...source("games/feelings/MoodGame.tsx").matchAll(/^const (?:FEELING|NEED) = "([^"]+)";/gm)].map((match) => match[1]),
   "/kettenreaktion/": () => idsIn("games/marbles/catalog.ts", "export const LEVELS", "];"),
   "/kleine-abenteuer/": () => idsIn("games/elevator/catalog.ts", "export const CARDS", "];"),
-  "/abenteuer/": () => idsIn("games/adventure/catalog.ts", "const STORIES", "];"),
+  // Only the stories the built site plays: one still `building` gets no level page (levelPages.ts).
+  "/abenteuer/": () => ADVENTURE_STORIES.filter((story) => !story.building).map((story) => story.id),
   // Song and poster (the cards at the top of „Sprüche & Karten“, src/games/encourage/modeCards.tsx).
   "/mutmach-saetze/": () => [...source("games/encourage/modeCards.tsx").matchAll(/<Choice level="([^"]+)"/g)].map((match) => match[1]),
 };

@@ -250,6 +250,22 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
     line there takes `width: max-content` (the site's name broke into two lines on the Short's slip at first).
   - A Short is made to loop: no intro's book and no pin board, its first and last frame the same picture, its sound
     fading in over a breath and out at the end.
+- `schnullerfee/`: „Tapsi und die Schnullerfee“ read aloud, the whole story (Y-08, user request, 14 December 2026), at
+  `/management/video-schnullerfee/`, **one per app language** (the book is recorded in all seven): the intro's book with
+  its `INTRO_VIDEOS` title, whose first page is the story's first picture, then all 40 pages of `PACIFIER_STORY` – each
+  painted picture at the canvas's height with its sides mirrored and blurred, growing slowly towards a drift point that
+  changes from page to page (`DRIFTS`, `ZOOM_PER_SECOND`, at most `MAX_ZOOM`), Tapsi reading its sentence from the
+  book's own recordings (`recordingUrl` over `pacifierstory/stimme/`) after `LEAD`, the page staying `AFTER` it (at
+  least `MIN_PAGE`, a breath more before a new chapter), then the next page turning over it from the right as the app's
+  book turns forward (hinged at the right edge, `TURN` seconds, its shadow running ahead of its free edge, the book's
+  `playPageTurn` under it) – then the pin board, the paper fading over. A page lasts as long as its recording, so the
+  story is placed only once the voice is decoded (`fairyVideo(language, pages, lineSeconds(voice))`). No song: the book
+  reads without one. `bun run video schnullerfee --sprache <language>` writes the MP4, the `.srt` (every sentence read),
+  `.youtube.txt` (`YOUTUBE_VIDEOS.schnullerfee`; the story's eleven chapters by their titles in the language, the pin
+  board) and with `--vorschaubild` the thumbnail (the fairy flying in, `THUMBNAIL_PAGE`, the title's band at the foot).
+  The timeline only knows pages, chapters and recordings: another chapter book's video (Y-42) is that book's pages and
+  voice folder, never a second copy of the scene. `timeline.test.ts` checks every language's pages, recordings, turns,
+  seams, chapters and subtitles.
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the
@@ -271,10 +287,17 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   `TAGS_LIMIT` letters), then every other field with what to choose – the video, thumbnail and subtitle files by name
   (`FILE_NAME`, filled in by `tools/video.ts` with its variants), playlist (`CHANNEL_PLAYLIST`), audience („made for kids“), age
   restriction, paid promotion, altered or synthetic content, automatic chapters, video language, subtitles' language,
-  end screen and cards, category, licence, embedding, comments and visibility (`youtubeTexts.test.ts`). A new field or
+  end screen and cards, category, licence (always the standard one, never Creative Commons, which lets anyone upload
+  the whole video again with its song and voice), Shorts remixing (a song may be borrowed for a Short – never the
+  potty's, `noAudioRemix`, since a sound under a parent's Short invites filming a child on the potty –, nothing else,
+  and nothing of a video without a song; user question, 14 December 2026), embedding, comments and visibility
+  (`youtubeTexts.test.ts`). A new field or
   answer goes there, never into a separate file beside the videos. A finished video is handed over in the chat by
   naming those files and what was checked, its title and description also as code blocks to copy. Claude can't fill
   Studio in itself: it is blocked for its Chrome by the company's policy, and its upload takes no file over 10 MB.
+  youtube.com as a whole is blocked in the built-in browser too (14 December 2026), so Claude can't look at an uploaded
+  video either: check the files before the upload (subtitles against `sung/`, the description's link against
+  `SEO_PATHS`) and hand the user a short list of what to look at on YouTube – never try another way round the block.
 - **One playlist per language, every video of that language in it** (`CHANNEL_PLAYLIST` in `youtubeTexts.ts`; user
   decision, 14 December 2026): the German one is „Alltagshelfer - Geschichten und Lieder für Kleinkinder“, and every
   German video goes into it – the Tidy-Up Song, the Brush Your Teeth Song, the potty, the stories, the Shorts alike –, so
@@ -282,7 +305,8 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   first video. Never a playlist of one song or game again (the sheets said „Aufräumlied“, „Zahnputzlied“, „Aufs
   Töpfchen“ and „Gefühle & Mutmach-Lieder“, while the channel had the one German list). When checking the channel,
   look for each language's list holding all of that language's videos (`youtubeTexts.test.ts`).
-- **Checking the uploaded videos from outside** (`yt-dlp --dump-json --skip-download`, 14 December 2026): its
+- **Checking the uploaded videos from outside** (`yt-dlp --dump-json --skip-download`, 14 December 2026; only in a
+  Claude cloud session, never from this Mac, where YouTube is blocked): its
   `language` is the language of YouTube's automatic captions, never the video language set in Studio – empty where
   YouTube made none (the Chinese video), so it proves nothing there; say „only in Studio“ instead of „not set“. A track
   under `subtitles` (not `automatic_captions`) can still be the speech recognition's text (the Hindi and Arabic tracks
@@ -311,6 +335,9 @@ Rules:
   `speaker()` (so `silent` keeps Claude's preview quiet); for the file it is rendered by an `OfflineAudioContext`, which
   plays nothing, and ffmpeg sets it to −16 LUFS. Noise has a fixed seed. Check it by its waveform or by measuring the
   file (`ffmpeg -af ebur128`), never by playing it on this Mac – and say so.
+- `bun run video` builds the site first, and a local build keeps every MP3 in `out/` (they go to R2 only in the deploy),
+  which passed the build's 800 MB limit on 14 December 2026 and stopped the tool before its first frame: render against
+  a dev server started with `preview_start` instead (`--url http://localhost:<its port>`), which serves the same page.
 - The Browser pane, when hidden, throttles frames and `seek` never resolves there: look at frames with
   `bun run video intro --shots 0.9,2.8,4.4` (PNGs in `video-out/`, which git ignores) instead.
 - To watch a video in motion while working, render it with `--schnell` (960 × 540, 15 fps, JPEG frames, a fast

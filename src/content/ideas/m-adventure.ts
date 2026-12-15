@@ -6,7 +6,7 @@ export const adventureIdeas: IdeaArea = {
   emoji: "🏝️",
   title: "Bewegungsabenteuer",
   intro:
-    "Der Fuchs Tapsi macht vor, das Kind macht vor dem Bildschirm mit. Die Bewegungsbibliothek hat schon 18 Welten und 106 Bewegungen, gespielt werden die Schatzinsel, die Wolkenreise und (noch in Bearbeitung) die Feuerwehr.",
+    "Der Fuchs Tapsi macht vor, das Kind macht vor dem Bildschirm mit. Die Bewegungsbibliothek hat schon 18 Welten und 106 Bewegungen, gespielt werden die Schatzinsel, die Wolkenreise und die Feuerwehr; der Winterwald ist im Bau (nur auf dem Dev-Server).",
   ideas: [
     {
       id: "M-01",
@@ -26,6 +26,8 @@ export const adventureIdeas: IdeaArea = {
       text: "Eine Mini-Geschichte mit nur 3–4 Bewegungen, etwa eine Minute lang: für zwischendurch, vor dem Anziehen oder wenn die Zeit knapp ist.",
       why: "Passt in jeden Tag; dasselbe Spiel, nur weniger Stationen.",
       effort: "S",
+      rejected: true,
+      partial: "Verworfen vom Nutzer am 14. Dezember 2026: gibt es schon.",
     },
     {
       id: "M-03",
@@ -34,6 +36,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Ein Schalter für die Sitz-Varianten, die jede Bewegung schon hat: paddeln, ducken, ziehen am Tisch, im Hochstuhl oder krank auf dem Sofa.",
       why: "Bewegung auch ohne Platz; jede Bewegung hat ihre Sitz-Variante schon.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "M-04",
@@ -42,6 +45,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Eine Geschichte, die langsamer wird: erst noch hüpfen, dann strecken, dann Kerze auspusten, Bauch wie ein Ballon atmen, ins Nest kuscheln. Am Ende schläft Tapsi ein, statt Party zu feiern.",
       why: "Bewegung, die müde macht statt aufdreht – gut vor dem Abendessen oder Schlafen.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "M-05",
@@ -50,6 +54,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Bewegungen für Kind und Erwachsenen zusammen: Ruderboot (gegenüber sitzen, Hände halten, vor und zurück), Brücke bauen, hohe Fünf, Huckepack-Pferd. Tapsi bekommt dafür eine zweite Figur, etwa Mama Fuchs.",
       why: "Holt Eltern vom Sofa; gemeinsames Bewegen verbindet.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "M-06",
@@ -58,6 +63,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Tapsi bittet: „Hol dein Kuscheltier!“ und wartet geduldig. Danach kommt es in den Bewegungen vor: hochwerfen und fangen, im Arm schaukeln, auf dem Kopf balancieren.",
       why: "Ein echtes Ding verbindet Bildschirm und Zimmer; Kinder lieben Aufträge.",
       effort: "M",
+      rejected: true,
     },
     {
       id: "M-07",
@@ -66,6 +72,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Ab und zu macht Tapsi es absichtlich falsch: paddelt mit einer Banane, duckt sich zu spät (der Ast streift nur das Ohr), hüpft rückwärts. Er lacht über sich selbst: „Hoppla! Wie geht das richtig?“",
       why: "Kinder ab 3 lieben es, den Großen zu verbessern; bringt Lachen ins Abenteuer.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "M-08",
@@ -74,6 +81,7 @@ export const adventureIdeas: IdeaArea = {
       text: "Am Ende zeigt die Route alle Stationen als große Bilder. Antippen spielt genau diese Bewegung noch einmal: „Nochmal paddeln!“",
       why: "Wiederholen ist das, was Kleine wollen; kein Neustart der ganzen Geschichte nötig.",
       effort: "S",
+      rejected: true,
     },
     {
       id: "M-09",
@@ -101,6 +109,17 @@ export const adventureIdeas: IdeaArea = {
       title: "Bewegungsabenteuer: Winterwald, Dinotal und eine Karte",
       text: "Nach Wolkenreise, Schatzinsel und Feuerwehr (M-01) zwei weitere Welten als 3D-Geschichte: der Winterwald und das Dinotal. Auf dem Startbild eine Karte, auf der das Kind das Ziel antippt, statt Karten nebeneinander.",
       why: "Neue Welten zum Mitbewegen; die Karte zeigt, wohin die Reise geht.",
+      effort: "L",
+      partial:
+        "Der Winterwald ist gebaut (14. Dezember 2026): „Snowy Forest“, zuerst auf Englisch, Tapsi steht auf dem roten Zauberschlitten Zippy mit Gesicht, Kiki fliegt mit – winken, unter verschneiten Tannenzweigen ducken, Schneebälle auf den Schnee vor den Türen der Vogelhäuschen werfen, hinsetzen, sich in die Slalomkurven legen und den Schnee von kleinen Tannen streichen, aufstehen, eine Schneekugel zum Bauch eines Schneemanns rollen, Hurra (der Kopf hüpft obendrauf), tschüss winken; etwa 2 Minuten. Noch im Bau: nur auf dem Dev-Server, nicht in der gebauten Seite (`building` in catalog.ts). Dinotal und Karte sind M-12.",
+      done: true,
+    },
+    {
+      id: "M-12",
+      emoji: "🦕",
+      title: "Bewegungsabenteuer: Dinotal und eine Karte",
+      text: "Der Rest von M-11: das Dinotal als 3D-Geschichte, und auf dem Startbild eine Karte, auf der das Kind das Ziel antippt, statt Karten nebeneinander.",
+      why: "Noch eine Welt zum Mitbewegen; die Karte zeigt, wohin die Reise geht.",
       effort: "L",
     },
   ],

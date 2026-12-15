@@ -531,6 +531,8 @@ export function FilmPlay({
         {/* More scenes follow, once the child has picked how */}
         {more && <div className="fm-frame more" />}
       </div>
+      {/* The film's last page (G-33): „The End“ fades in once, as on a picture book's last page, and stays */}
+      <p className={`fm-the-end${view.party ? " on" : ""}`}>{t({ en: "The End", de: "Ende", zh: "完", hi: "समाप्त", es: "Fin", ar: "النهاية", ru: "Конец" })}</p>
       <div className={`fm-iris${view.shut ? " shut" : ""}`} style={{ transitionDuration: `${IRIS_MS}ms` }} />
       {!view.picking && (
         <button

@@ -8,7 +8,7 @@ import { playBlub, playBoing, playClonk, playCreak, playCrunch, playDrops, playL
 import { playCoo, playGiggle, playMeow, playMunch, playQuack, playSplash } from "@/lib/realSounds";
 
 // "Der Luftballon": from home along the street past the bakery, the fish stall and the flower
-// stall, through the park with the duck pond, the bench and the sprinkler, over the hanging bridge,
+// stall, through the park with the duck pond and the bench, where it starts to rain (G-12), over the hanging bridge,
 // past the cat and up the long stairs to the church tower, where a dove holds the balloon. World
 // points: the ground is at y = 740, the church square on top at y = 340; the bridge sags a little
 // between x 2640 and 3140; the stairs climb from x 3510 to 4240.
@@ -318,49 +318,17 @@ function Bench({ umbrella }: { umbrella: boolean }) {
   );
 }
 
-/** The water arcs of the sprinkler, from its nozzle across the path. */
-const SPRAY = ["M2172 704 Q2240 520 2330 744", "M2172 704 Q2220 590 2290 744", "M2172 704 Q2270 470 2380 744"];
-/** With the umbrella over the path, the water lands on it and splashes off. */
-const SPRAY_BLOCKED = ["M2172 704 Q2210 470 2276 584", "M2172 704 Q2230 440 2312 576", "M2172 704 Q2200 520 2248 612"];
-
-function Sprinkler({ done, here, nope }: SceneryProps) {
-  const solved = done.includes("sprinkler");
+/** The puddles the rain leaves on the path (G-12): there once it has rained, and they stay. */
+function Puddles({ done }: SceneryProps) {
+  if (!done.includes("rain")) return null;
   return (
     <g>
-      <Nope id="sprinkler" nope={nope}>
-        <g className={`tl-ballon-spray${here === "sprinkler" ? " on" : ""}`}>
-          {(solved ? SPRAY_BLOCKED : SPRAY).map((d) => (
-            <path key={d} d={d} stroke="#74c0fc" strokeWidth="7" fill="none" strokeLinecap="round" strokeDasharray="16 12" />
-          ))}
+      {[2250, 2470, 3200].map((x, i) => (
+        <g key={x}>
+          <ellipse cx={x} cy={GROUND_Y + 4} rx={58 - i * 8} ry="10" fill="#74c0fc" stroke="#1c7ed6" strokeWidth="3" />
+          <path d={`M${x - 30} ${GROUND_Y + 2} q14 -5 28 0`} stroke="#e7f5ff" strokeWidth="4" strokeLinecap="round" fill="none" />
         </g>
-        {!solved &&
-          [2290, 2330, 2380].map((x) => (
-            <g key={x}>
-              <circle cx={x - 10} cy="736" r="5" fill="#74c0fc" />
-              <circle cx={x + 10} cy="734" r="4" fill="#74c0fc" />
-            </g>
-          ))}
-        <g className={here === "sprinkler" && !solved ? "tl-meet" : undefined}>
-          <rect x="2150" y="726" width="44" height="14" rx="5" fill="#fcc419" stroke={INK} strokeWidth="4" />
-          <rect x="2164" y="700" width="16" height="30" rx="4" fill="#fcc419" stroke={INK} strokeWidth="4" />
-          <path d="M2150 734 Q2100 744 2060 736" stroke="#37b24d" strokeWidth="7" fill="none" />
-        </g>
-      </Nope>
-      {solved && (
-        <g transform="translate(2300 742)">
-          <g className="tl-plank-laid">
-            <Umbrella />
-          </g>
-          {[
-            [10, -196],
-            [40, -186],
-            [74, -160],
-            [84, -134],
-          ].map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r="5" fill="#74c0fc" />
-          ))}
-        </g>
-      )}
+      ))}
     </g>
   );
 }
@@ -538,7 +506,7 @@ export function BallonScenery(props: SceneryProps) {
       ))}
       <Ducks {...props} />
       <Bench umbrella={!done.includes("umbrella")} />
-      <Sprinkler {...props} />
+      <Puddles {...props} />
       <WoodPile plank={!done.includes("plank")} />
       <Bridge {...props} />
       <Cat {...props} />
@@ -622,12 +590,15 @@ export const BALLON_LEVEL: TrailLevel = {
     { kind: "pickup", id: "umbrella", x: 1780, item: "umbrella", at: [1906, 640], sound: playPoof, ask: "Ein Regenschirm.", done: "Den nehmen wir mit." },
     {
       kind: "obstacle",
-      id: "sprinkler",
+      id: "rain",
       x: 2060,
       need: "umbrella",
       why: { worry: "wet" },
-      at: [2300, 640],
-      meet: [[100, playDrops]],
+      // The umbrella goes up into the raised hand, and the child holds it open over its head through the rain.
+      at: [2104, 544],
+      wear: ["shelter"],
+      weather: { kind: "rain", until: "cat", end: "Der Regen hört auf. Ein Regenbogen!" },
+      meet: [],
       sounds: [
         [0, playPoof],
         [500, playDrops],
@@ -635,7 +606,7 @@ export const BALLON_LEVEL: TrailLevel = {
       ],
       ms: 1800,
       nope: playSplash,
-      ask: "Hier spritzt das Wasser. Was hilft?",
+      ask: "Oh, es regnet! Was hilft?",
       done: "Der Regenschirm! Jetzt bleiben wir trocken.",
     },
     { kind: "pickup", id: "plank", x: 2330, item: "plank", at: [2440, 690], sound: playClonk, ask: "Ein Brett.", done: "Das nehmen wir mit." },

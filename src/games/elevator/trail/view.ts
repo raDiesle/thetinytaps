@@ -3,7 +3,7 @@ import type { Outfit, Pose } from "../kid";
 import type { FriendPose } from "./friends";
 import { facing, groundY, placed } from "./ground";
 import type { Goal, ItemId, Picture } from "./items";
-import type { Point, Station, TrailLevel } from "./types";
+import type { Point, Station, TrailLevel, Weather } from "./types";
 
 // The state of a trail level as React draws it, and the plain sums the script moves things by. No drawing here:
 // `TrailPlay.tsx` runs the script, `layers.tsx` draws.
@@ -95,6 +95,9 @@ export interface View {
   friend: FriendState | null;
   /** The goal is going away, with the level's thief round it (the hare). */
   away: boolean;
+  /** Weather on the way (G-12): `on` while it rains (clouds, a grey-blue world, falling rain), then off while it
+   * clears with a `rainbow`, which goes again a little later; null when the sky is clear. */
+  weather: { kind: Weather; on: boolean; rainbow: boolean } | null;
   /** The child sits on this while it slides down (the sled). */
   riding: ComponentType | null;
   party: boolean;
@@ -125,6 +128,7 @@ export const startView = (level: TrailLevel): View => {
     fork: null,
     friend: null,
     away: false,
+    weather: null,
     riding: null,
     party: false,
   };
