@@ -344,6 +344,11 @@ Rules:
   encoder: the five-minute Tidy-Up Song in about six minutes instead of an hour and a half) and, where only a part
   changed, `--von 30 --bis 60`; both go to files of their own (`…-30-60s-schnell.mp4`), so they never take the real
   file's name (user request, 3 December 2026). The file for YouTube is always rendered without them.
+- **All seven languages render side by side** (15 December 2026): one render leaves most of the Mac idle, seven at once
+  take about as long as one (about 0.3 s a frame, over two hours for a story of six and a half minutes at 60 fps).
+  Build once, then `--no-build` for each, and no other build in that worktree until the last is done. The lid closed
+  puts the Mac to sleep whatever `caffeinate` says; a render then pauses and goes on when it wakes (`afterAwake` in
+  `tools/chrome.ts`, `awakeTimeout.test.ts`) – until that day it died on its 30 s limit, all seven at once.
 - A picture shown in a video has no words in it (the outro shows counting, not the letters game's „Affe“): one picture
   serves the video in every language, and its words are the video's own, in its language.
 - A QR code is checked by decoding the rendered frame, also scaled down to 480 × 270 as on a television across the room
