@@ -354,7 +354,9 @@ Rules:
   `tools/video.ts`). Test such a fix on what really happens, Chrome frozen while the tool runs on and Chrome killed,
   never only with both frozen together, which passed while the render still died. A render that ended early leaves an
   MP4 whole up to its last frame: render the rest with `--von <frames / 60>` and join both with ffmpeg's `concat`
-  (`-c:v copy`), its sound laid on anew from the whole WAV.
+  (`-c:v copy`), its sound laid on anew from the whole WAV. Seven renders empty a full battery in about two hours:
+  ask for the power supply before they start, and where it runs low pause them (`kill -STOP`, `kill -CONT`), which costs
+  nothing but the time.
 - A picture shown in a video has no words in it (the outro shows counting, not the letters game's „Affe“): one picture
   serves the video in every language, and its words are the video's own, in its language.
 - A QR code is checked by decoding the rendered frame, also scaled down to 480 × 270 as on a television across the room
