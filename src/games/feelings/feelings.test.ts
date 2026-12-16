@@ -17,6 +17,7 @@ import { GROUPS } from "./groups";
 import { roundLines, roundOf, roundText, stepsOf } from "./rounds";
 import { STORIES } from "./stories";
 import { RECORDED_SOUNDS } from "./story";
+import { mp3Exists } from "../../../tools/mediaList";
 
 // The languages a part has been translated into whole, as the language table on /management/ says: a part marked
 // "done" (or "text", translated but not recorded yet) there has every text, and changing a German line means marking
@@ -418,7 +419,7 @@ test("a page of a day's story only tells, and goes on with a tap", () => {
 
 // „Aua!“ has no recording yet; every other sound the stories load is a file, or the first tap would only hear the synthesized stand-in.
 test("every recorded sound of the stories has its file", () => {
-  for (const name of RECORDED_SOUNDS.filter((n) => n !== "aua")) expect(existsSync(`src/lib/sounds/${name}.mp3`), name).toBe(true);
+  for (const name of RECORDED_SOUNDS.filter((n) => n !== "aua")) expect(mp3Exists(`src/lib/sounds/${name}.mp3`), name).toBe(true);
 });
 
 // Every translated story tells the same story as the German: the same steps, the same beats (a narration or a line

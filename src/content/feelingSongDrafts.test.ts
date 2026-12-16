@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
 import { IDEA_AREAS } from "@/content/ideas";
 import { FEELING_SONG_ORDER, FEELING_SONGS, feelingLyricsOf } from "./feelingSongDrafts";
 import { DRAFT_LANGUAGES } from "./songDrafts";
+import { mp3sIn } from "../../tools/mediaList";
 
 const IDEAS = new Set(IDEA_AREAS.flatMap((area) => area.ideas.map((idea) => idea.id)));
 
@@ -60,7 +60,7 @@ test("no song about feelings takes a known title, and the scripts hold no Latin 
 
 // A chosen take names a real clip, and only a downloaded one is in the game.
 test("every chosen take is a Suno clip id and the downloaded ones are in the game", () => {
-  const files = new Set(readdirSync("src/games/encourage/musik"));
+  const files = new Set(mp3sIn("src/games/encourage/musik"));
   for (const song of FEELING_SONGS) {
     for (const [language, take] of Object.entries(song.takes ?? {})) {
       expect(take.id, `${song.id} ${language}`).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);

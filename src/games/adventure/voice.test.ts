@@ -11,6 +11,7 @@ import { WINTER_FOREST } from "./stories/winterForest";
 import { LANGUAGE as WINTER_FOREST_LANGUAGE } from "./stories/winterForest/lines";
 import { recordingName } from "@/lib/voiceName";
 import { spokenLines } from "./voiceId";
+import { mp3sIn } from "../../../tools/mediaList";
 
 // Recordings are named by the hash of their line (voice.ts, `bun run voice make`).
 // `part` is the story's row on /management/ (languageStatus.ts).
@@ -78,7 +79,7 @@ test("a story with recordings has one for every line, or is marked „text“ wh
   for (const { folder, story, language, part } of voices()) {
     if (!existsSync(folder)) continue;
     const wanted = linesOf(story).map((l) => `${recordingName(l.text, language)}.mp3`);
-    const files = readdirSync(folder).filter((f) => f.endsWith(".mp3"));
+    const files = mp3sIn(folder);
     const missing = wanted.filter((f) => !files.includes(f));
     const state = LANGUAGE_STATUS.find((r) => r.href === "/abenteuer/")?.parts?.find((p) => p.label === part)?.languages[language];
     expect(state, `${part}, ${language}: ${missing.length} lines without a recording (${missing.join(", ")})`).toBe(missing.length > 0 ? "text" : "done");

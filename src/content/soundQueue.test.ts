@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { existsSync } from "node:fs";
 import { SOUND_QUEUE } from "./soundQueue";
+import { mp3Exists } from "../../tools/mediaList";
 
 // Sound effects wait here for a Claude cloud session, since this Mac's Zscaler blocks ElevenLabs (root CLAUDE.md).
 test("queued sounds are unique, dated and go into a folder of sounds", () => {
@@ -17,5 +17,5 @@ test("queued sounds are unique, dated and go into a folder of sounds", () => {
 
 // A made sound leaves the queue in the commit that brings its file, or the next cloud session would pay for it again.
 test("a made sound is no longer queued", () => {
-  for (const sound of SOUND_QUEUE) expect(existsSync(sound.file), `${sound.id}: made – take it out of soundQueue.ts`).toBe(false);
+  for (const sound of SOUND_QUEUE) expect(mp3Exists(sound.file), `${sound.id}: made – take it out of soundQueue.ts`).toBe(false);
 });

@@ -45,7 +45,7 @@ test("with the media host the build holds no MP3, and the code names each by its
     await copyFile(join(sound, first), join(dir, "musik-probe.mp3"));
     await copyFile(join(sound, first), join(dir, "en-1a2b3c4d.mp3"));
     await writeFile(join(dir, "entry.ts"), 'import all from "./*.mp3?glob";\nimport one from "./musik-probe.mp3";\nconsole.log(all, one);\n');
-    const media: MediaFiles = { origin: MEDIA_ORIGIN, files: new Map() };
+    const media: MediaFiles = { origin: MEDIA_ORIGIN, all: true, files: new Map(), listed: new Map() };
     const result = await Bun.build({
       entrypoints: [join(dir, "entry.ts")],
       ...PRODUCTION,

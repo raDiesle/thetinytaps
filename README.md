@@ -27,6 +27,10 @@ deploy uploads what the bucket `littlestepstogrow-media` lacks, with the variabl
 the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` (an API token for that bucket only); the bucket's custom
 domain is set in R2 and its CORS policy allows the site's hosts (GET, HEAD). Without those settings the build keeps the
 MP3s in `out/` as before; `bun run build --dry` builds as if they were set and uploads nothing (`tools/media.ts`).
+**R2**: new MP3s are only there, never in git: `bun run media push` uploads them and lists them in `media.txt` beside where
+they would lie (`tools/mediaList.ts`). Whoever makes recordings needs the same four settings in their environment – the
+Claude cloud environment, or the shell of a computer adding songs – from an R2 API token with „Object Read & Write“ on that
+bucket. `media-store/` in the main checkout is the second copy (`bun run media pull`, or the dev server as it starts).
 
 Use **Bun** (not npm or yarn) for everything: installing, scripts, tests, bundling, dev server; dependencies are locked in `bun.lock`.
 `bunfig.toml` keeps installs safe: only the public npm registry, only versions at least 3 days old, no install scripts.

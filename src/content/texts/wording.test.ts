@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { basename, join } from "node:path";
 import { recordingName } from "@/lib/voiceName";
 import { isTest, read, sourceFiles } from "@/testSources";
+import { listedBelow } from "../../../tools/mediaList";
 
 // The slips the proofreading of all texts found more than once and a machine can see (study „textpruefung“); what only
 // a reader sees is in TRANSLATION-RULES.md beside this file. A line already recorded keeps its words until it is
@@ -10,11 +11,7 @@ import { isTest, read, sourceFiles } from "@/testSources";
 const SRC = join(import.meta.dir, "../..");
 
 /** The names of all recordings, to leave out the lines that have one. */
-const recordings = new Set(
-  sourceFiles()
-    .filter((file) => file.endsWith(".mp3"))
-    .map((file) => basename(file, ".mp3")),
-);
+const recordings = new Set([...sourceFiles().filter((file) => file.endsWith(".mp3")), ...listedBelow("src", "**/*.mp3")].map((file) => basename(file, ".mp3")));
 
 /** Texts with gaps (`${…}`) or pieces of a sentence, whose recordings can't be found by their words. */
 const RECORDED_IN_PIECES = [/شكرا!$/, /^Buenas noches …$/];

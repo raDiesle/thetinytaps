@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, isAbsolute, join, relative } from "node:path";
 import type { BunPlugin } from "bun";
-import { mediaName } from "./media";
+import { MEDIA_ORIGIN, mediaName } from "./media";
+import { listed, listedBelow, mediaKey } from "./mediaList";
 
 // The one Bun plugin of the app, used by the build (tools/build.ts), the dev server (tools/devServer.ts) and
 // the tests (src/testPreload.ts). It does what a bundler must do for us:
@@ -21,6 +22,8 @@ import { mediaName } from "./media";
 //   build: `https://media.littlestepstogrow.com/static/en-1234abcd.<hash>.mp3`, named by its content (`mediaName`), and
 //   noted in `files` for the build to upload. The address is in the code before Bun hashes the chunk, so a chunk's
 //   name changes with it, and a visitor never keeps a chunk pointing at files that are no longer on Pages.
+// - An MP3 that is only there (A-68: recordings made since are no files of the repository, a `media.txt` names them,
+//   tools/mediaList.ts) is found like one on the disk, by `?glob` and by a plain import, and always has that address.
 // - src/lib/buildInfo.ts gets the facts of this build (dev server or not, base path) – never a value that changes with each
 //   build, which would rename every chunk importing it.
 // - In the build, a stylesheet a module imports (`import "./socks.css"` in a game) travels inside that
@@ -55,8 +58,12 @@ function splitPattern(pattern: string) {
 
 const SRC = join(import.meta.dir, "../src");
 
-/** The files below `root` matching `glob`, sorted; none where the folder isn't there yet (a game's stimme/ before its first recording). */
-const filesOf = (root: string, glob: string) => (existsSync(root) ? [...new Bun.Glob(glob).scanSync({ cwd: root })].sort() : []);
+/**
+ * The files below `root` matching `glob`, sorted, with the MP3s that are only on the media host (tools/mediaList.ts);
+ * none where the folder isn't there yet (a game's stimme/ before its first recording).
+ */
+const filesOf = (root: string, glob: string) =>
+  existsSync(root) ? [...new Set([...new Bun.Glob(glob).scanSync({ cwd: root }), ...listedBelow(root, glob)])].sort() : [];
 
 /** Where the dev server serves a file of src/ straight from the disk (tools/devServer.ts). */
 export const DEV_FILES = "/_src/";
@@ -90,16 +97,21 @@ export function fileLanguage(file: string) {
 /** How a `?glob-by-language` module names one language's part: its folder, the pattern (encoded) and `files-<language>`, so Bun names its chunk `files-<language>.<hash>.js`. */
 const languagePart = (root: string, glob: string, language: string) => `${root}/${encodeURIComponent(glob)}/files-${language}?glob-language`;
 
-/** The MP3s of a build on the media host (tools/media.ts): its origin, and every file named there (its key under static/ → the file on disk). */
+/** The MP3s of a build on the media host (tools/media.ts). */
 export interface MediaFiles {
   origin: string;
+  /** Whether the repository's own MP3s go there too; without it (a local build) they are files of the build. */
+  all: boolean;
+  /** The repository's MP3s named there: key under static/ → the file on disk. */
   files: Map<string, string>;
+  /** Those that are only there (tools/mediaList.ts): key under static/ → its bytes and the path it is listed for. */
+  listed: Map<string, { bytes: number; path: string }>;
 }
 
 /**
  * The plugin; `info` fills in src/lib/buildInfo.ts (without it, in the tests, the file stays as written). `styles`,
- * every imported stylesheet minified by the build (path → CSS), moves them into their chunks. `media` puts the MP3s on
- * the media host.
+ * every imported stylesheet minified by the build (path → CSS), moves them into their chunks. `media` notes the MP3s on
+ * the media host and, with `all`, puts the repository's own there.
  */
 export function appPlugin(info?: BuildInfo, styles?: ReadonlyMap<string, string>, media?: MediaFiles): BunPlugin {
   return {
@@ -143,7 +155,20 @@ export function appPlugin(info?: BuildInfo, styles?: ReadonlyMap<string, string>
           loader: "js",
         };
       });
-      if (media)
+      // An MP3 that is only on the media host is its address there, in every build; the dev server plays its copy on this computer (tools/devServer.ts).
+      build.onResolve({ filter: /\.mp3$/ }, ({ path, importer }) => {
+        const file = path.startsWith("@/") ? join(SRC, path.slice(2)) : isAbsolute(path) ? path : join(dirname(importer), path);
+        return existsSync(file) || !listed(file) ? undefined : { path: file, namespace: "listed" };
+      });
+      build.onLoad({ filter: /.*/, namespace: "listed" }, ({ path }) => {
+        if (direct) return { contents: `export default ${JSON.stringify(DEV_FILES + relative(SRC, path))};`, loader: "js" };
+        const line = listed(path);
+        if (!line) throw new Error(`${path} is in no media.txt any more`);
+        const key = mediaKey(path, line.hash);
+        media?.listed.set(key, { bytes: line.bytes, path });
+        return { contents: `export default ${JSON.stringify(`${media?.origin ?? MEDIA_ORIGIN}/${key}`)};`, loader: "js" };
+      });
+      if (media?.all)
         build.onLoad({ filter: /\.mp3$/ }, async ({ path }) => {
           const key = `static/${mediaName(path, await Bun.file(path).bytes())}`;
           media.files.set(key, path);

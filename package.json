@@ -22,6 +22,7 @@
     "frames": "bun scripts/frame-check.mjs",
     "paid": "bun scripts/paid-queue.mjs",
     "perf": "bun tools/perf.ts",
+    "media": "bun tools/pushMedia.ts",
     "previews": "bun tools/previews.ts",
     "share": "bun tools/share.ts",
     "video": "bun tools/video.ts",

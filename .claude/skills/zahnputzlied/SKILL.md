@@ -133,5 +133,6 @@ Sound is muted in Claude's preview. Log what plays instead (see `/musik-erzeugen
 choose the language with 🌐 on the home page, open Zähne putzen, press „Los geht's!“, skip the prelude with →, and
 step through: the sung file must start at the `.json`'s times, one per step, and play
 the last one once at the end; the timer shows the song's length (finale − first verse). Ask the user to listen on a real device that
-each verse comes with its picture. Commit (`Zähne putzen: the brushing song in <Language>`)
+each verse comes with its picture. Take the MP3 to R2 with `bun run media push` (it never goes into git, root `CLAUDE.md`,
+Architecture), then commit (`Zähne putzen: the brushing song in <Language>`)
 and merge into local main.

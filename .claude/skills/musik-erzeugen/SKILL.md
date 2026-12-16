@@ -329,8 +329,9 @@ ffmpeg -i Song.wav -af "loudnorm=I=-16:TP=-1.5:LRA=11" -ar 44100 -c:a libmp3lame
   browser decodes it, Opus would save only a little more and not every Safari decodes it. Cutting a Suno song into
   repeated pieces doesn't work: its bars are rendered anew each time, no two are the same waveform. Songs that are sung
   or that a game runs along (Zähneputzen-Lied) keep 128 kbit/s stereo.
-- `musik/README.md` in the game folder: file, source (Suno, date), terms. Commit the
-  MP3, never the WAV.
+- `musik/README.md` in the game folder: file, source (Suno, date), terms. Before the
+  commit `bun run media push` takes the MP3 to Cloudflare R2 and lists it in `musik/media.txt` (root `CLAUDE.md`,
+  Architecture); neither MP3 nor WAV goes into git. Without the R2 settings here, tell the user which are missing.
 - **The Timer's Tidy-Up Song „Aufräumzeit“** (H-119): one file per version and language,
   `src/games/timer/musik/musik-aufraeumzeit-<5|10>-<language>.mp3` (128 kbit/s stereo, it is sung), and beside each a
   `.json` of the same name measured from it, which the picture follows (`MeasuredSong` in `src/games/timer/tidySongFiles.ts`):

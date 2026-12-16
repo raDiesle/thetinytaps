@@ -1,5 +1,4 @@
-import { createHash } from "node:crypto";
-import { basename } from "node:path";
+import { contentHash, mediaKey } from "./mediaList";
 
 // The recordings, songs and sounds (every .mp3 the code imports) live on Cloudflare R2 and come from MEDIA_ORIGIN,
 // not from GitHub Pages (A-66, December 2026): they were 600 of the build's 738 MB, Pages publishes at most 1 GB and
@@ -9,7 +8,8 @@ import { basename } from "node:path";
 // the repository's secrets and variables) or with `--dry`, which builds the same site without uploading anything:
 // then the plugin (tools/appPlugin.ts) gives every imported .mp3 its address on the media host instead of a file in
 // out/, named by its content like the rest of static/, and the build uploads what the bucket lacks. Without them (a
-// local build, a fork) the MP3s stay in out/ as before.
+// local build, a fork) the MP3s stay in out/ as before. Recordings made since A-68 are only in the bucket, named by the
+// lists of tools/mediaList.ts: every build gives those their address there.
 
 /** Where the media host serves the bucket (the bucket's custom domain in Cloudflare). */
 export const MEDIA_ORIGIN = "https://media.littlestepstogrow.com";
@@ -56,17 +56,15 @@ export function mediaHost(env: Record<string, string | undefined>, args: readonl
   };
 }
 
+/** The R2 settings not set in `env`. */
+export const missingSettings = (env: Record<string, string | undefined>) => R2_SETTINGS.filter((name) => !env[name]?.trim());
+
 /**
  * A file's name on the media host: its own name with a hash of its bytes, as Bun names the files of static/
  * (`en-1234abcd.mp3` → `en-1234abcd.<hash>.mp3`), so src/lib/offlineParts.ts and the service worker read it alike and
  * the same name is the same file for good.
  */
-export function mediaName(path: string, bytes: Uint8Array) {
-  const name = basename(path);
-  const dot = name.lastIndexOf(".");
-  const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
-  return `${name.slice(0, dot)}.${hash}${name.slice(dot)}`;
-}
+export const mediaName = (path: string, bytes: Uint8Array) => mediaKey(path, contentHash(bytes)).slice("static/".length);
 
 /** How long a browser and Cloudflare may keep a file: for good, its name changes with its content. */
 export const MEDIA_CACHE_CONTROL = "public, max-age=31536000, immutable";
@@ -136,19 +134,54 @@ function untilAborted<T>(promise: Promise<T>, signal: AbortSignal) {
   ]);
 }
 
-/**
- * Uploads to the bucket every file of `files` (its key under static/ → the file on disk) it doesn't hold yet, and
- * never deletes anything: a page of an earlier build, or an app kept offline, may still ask for an older file.
- * Bun's S3 client sets no Cache-Control, so each file goes up through a presigned PUT carrying the headers.
- */
-export async function uploadMedia(bucket: R2Bucket, files: ReadonlyMap<string, string>, log = console.log) {
-  const client = new Bun.S3Client({
+/** Bun's S3 client for the bucket. */
+const clientOf = (bucket: R2Bucket) =>
+  new Bun.S3Client({
     accessKeyId: bucket.accessKeyId,
     secretAccessKey: bucket.secretAccessKey,
     bucket: bucket.bucket,
     endpoint: `https://${bucket.accountId}.r2.cloudflarestorage.com`,
     region: "auto",
   });
+
+/** Uploads one file with the headers players need. A few tries, apart in time: one failed request among thousands must not stop a deploy. */
+const put = (client: Bun.S3Client, key: string, body: Blob) =>
+  withRetries(
+    `uploading ${key} to R2`,
+    (signal) =>
+      fetch(client.presign(key, { method: "PUT", expiresIn: 3600 }), {
+        method: "PUT",
+        body,
+        signal,
+        headers: { "Content-Type": "audio/mpeg", "Cache-Control": MEDIA_CACHE_CONTROL },
+      }),
+    async (response) => (response.ok ? null : { status: response.status, why: `${response.status} ${await response.text()}` }),
+  );
+
+/**
+ * Uploads one MP3 that will exist nowhere else in the project (tools/pushMedia.ts) and reads it back: resolves only once
+ * the bucket answers with the very same bytes.
+ */
+export async function uploadForGood(bucket: R2Bucket, key: string, bytes: Uint8Array<ArrayBuffer>) {
+  const client = clientOf(bucket);
+  await put(client, key, new Blob([bytes]));
+  const back = await withRetries(
+    `reading ${key} back from R2`,
+    (signal) => fetch(client.presign(key, { method: "GET", expiresIn: 3600 }), { signal }),
+    async (response) => (response.ok ? null : { status: response.status, why: `${response.status} ${await response.text()}` }),
+  );
+  if (contentHash(new Uint8Array(await back.arrayBuffer())) !== contentHash(bytes)) throw new Error(`${key} came back from R2 with other content`);
+}
+
+/**
+ * Uploads to the bucket every file of `files` (its key under static/ → the file on disk) it doesn't hold yet, and
+ * never deletes anything: a page of an earlier build, or an app kept offline, may still ask for an older file.
+ * Bun's S3 client sets no Cache-Control, so each file goes up through a presigned PUT carrying the headers.
+ * `listed` are the keys of the MP3s that are only in the bucket (tools/mediaList.ts): one missing there stops the deploy,
+ * since its line would stay silent for every player.
+ */
+export async function uploadMedia(bucket: R2Bucket, files: ReadonlyMap<string, string>, listed: Iterable<string> = [], log = console.log) {
+  const client = clientOf(bucket);
   const there = new Set<string>();
   let token: string | undefined;
   do {
@@ -160,18 +193,17 @@ export async function uploadMedia(bucket: R2Bucket, files: ReadonlyMap<string, s
     for (const item of page.contents ?? []) there.add(item.key);
     token = page.isTruncated ? page.nextContinuationToken : undefined;
   } while (token);
+  const lost = [...listed].filter((key) => !there.has(key));
+  if (lost.length)
+    throw new Error(
+      `build: ${lost.length} MP3s named in a media.txt are not in the bucket: ${lost.slice(0, 5).join(", ")} – \`bun run media push\` where their files are`,
+    );
   const missing = [...files].filter(([key]) => !there.has(key));
   let bytes = 0;
   let next = 0;
   const one = async ([key, path]: [string, string]) => {
-    const url = client.presign(key, { method: "PUT", expiresIn: 3600 });
     const file = Bun.file(path);
-    // A few tries, apart in time: one failed request among thousands must not stop a deploy.
-    await withRetries(
-      `uploading ${key} to R2`,
-      (signal) => fetch(url, { method: "PUT", body: file, signal, headers: { "Content-Type": "audio/mpeg", "Cache-Control": MEDIA_CACHE_CONTROL } }),
-      async (response) => (response.ok ? null : { status: response.status, why: `${response.status} ${await response.text()}` }),
-    );
+    await put(client, key, file);
     bytes += file.size;
   };
   await Promise.all(

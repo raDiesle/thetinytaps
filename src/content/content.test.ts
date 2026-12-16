@@ -50,6 +50,7 @@ import { TARGET_LANGUAGES } from "./targetLanguages";
 import { LOGO_WORDS } from "../components/Logo";
 import { structuredData } from "../../tools/structuredData";
 import { isTest } from "../testSources";
+import { mp3sIn } from "../../tools/mediaList";
 
 describe("home menu", () => {
   const app = readFileSync("src/App.tsx", "utf8");
@@ -687,7 +688,7 @@ describe("language status on the management page", () => {
     ["❄️ Snowy Forest", "winterForest", "en"],
   ])("Bewegungsabenteuer: %s shows the translations and recordings it has", (label, folder, first) => {
     const dir = `src/games/adventure/stories/${folder}`;
-    const recorded = (path: string) => existsSync(path) && readdirSync(path).some((f) => f.endsWith(".mp3"));
+    const recorded = (path: string) => mp3sIn(path).length > 0;
     const translated = new Set([first, ...readdirSync(dir).flatMap((f) => /^lines\.([a-z]+)\.ts$/.exec(f)?.[1] ?? [])]);
     const part = LANGUAGE_STATUS.find((r) => r.href === "/abenteuer/")?.parts?.find((p) => p.label === label);
     // A story recorded once is "text" again while lines changed since wait for theirs: whether every line has its
@@ -703,7 +704,7 @@ describe("language status on the management page", () => {
   });
 
   test("Zähne putzen: the sung song speaks exactly the wanted languages it has a song in", () => {
-    const sung = readdirSync("src/games/teeth/musik").flatMap((f) => /^musik-zaehneputzen-lied-([a-z]{2})\.mp3$/.exec(f)?.[1] ?? []);
+    const sung = mp3sIn("src/games/teeth/musik").flatMap((f) => /^musik-zaehneputzen-lied-([a-z]{2})\.mp3$/.exec(f)?.[1] ?? []);
     const wanted = sung.filter((id) => TARGET_LANGUAGES.some((l) => l.id === id));
     const part = LANGUAGE_STATUS.find((r) => r.href === "/zaehne/")?.parts?.find((p) => p.label.startsWith("🎵"));
     expect(part?.languages).toEqual(Object.fromEntries(wanted.map((id) => [id, "done"])));
