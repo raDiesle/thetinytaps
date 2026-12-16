@@ -19,7 +19,7 @@ test("the controls are drawn, with no emoji", () => {
 // the bottom beside the time it runs, so the bar takes the strip's whole height (user request, 1 December 2026): the
 // bar, then ⚙️, pause and the time side by side in the last row.
 test("the strip holds the bar, ⚙️, pause and the time, in that order, with no button to start again", () => {
-  const strip = play.slice(play.indexOf('<div className="teeth-controls">'), play.indexOf("{/* Under the pause screen. */}"));
+  const strip = play.slice(play.indexOf('<div className="teeth-controls">'), play.indexOf("{/* Only when the song is still not there"));
   expect(strip).not.toContain('kind="again"');
   expect(strip.match(/<button\b/g)?.length).toBe(1);
   const order = ["teeth-progress", "<PlayOptions", "teeth-pause", 'className="teeth-time'].map((part) => strip.indexOf(part));

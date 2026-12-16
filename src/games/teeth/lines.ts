@@ -144,9 +144,9 @@ export const PRELUDE_TEXTS: Record<Prelude, { title: Texts; cue?: Texts }> = {
 };
 
 /**
- * What the voice calls before each round of roaring with the lion (lion.tsx's `ROUNDS`, said as soon as the voice is free
- * and followed by three knocks counting in, `lionTiming`), so the child knows when to roar (user request, November 2026: explained by the voice, never by marks on the
- * picture). Written English first.
+ * What the voice calls before each round of roaring with the lion (lion.tsx's `ROUNDS`, said as soon as the voice is free,
+ * the roar right after it, `lionTiming`), so the child knows when to roar (user request, November 2026: explained by the
+ * voice, never by marks on the picture or a count-in). Written English first.
  */
 export const LION_CALLS: Texts[] = [
   {

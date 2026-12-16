@@ -201,11 +201,11 @@ export const SCENARIOS: Scenario[] = [
       { label: "Hinunter zum Waschbecken", ms: 6000 },
       { label: "Waschbecken", ms: 8000 },
       { label: "Hinauf in den Spiegel", ms: 5000 },
-      // X-26: the lion, then the child beside it in its costume, three times a call, three knocks and both roar (as long
-      // as the language's lines need since 1 December 2026, `lionTiming`: 47 beats in German); then the mirror, mouth open, 3, 2, 1.
-      { label: "Brüllen wie ein Löwe", ms: 26700 },
-      { label: "Mund offen, Countdown", ms: 5100 },
-      { label: "Putzen: Los!", ms: 6000 },
+      // X-26: the lion, then the child beside it in its costume, three times a call and both roar right after it (as
+      // long as the language's lines need, `lionTiming`: 19.7 s in German); then the mirror, mouth open, and the song at once.
+      { label: "Brüllen wie ein Löwe", ms: 21200 },
+      { label: "Mund offen, Monster", ms: 2100 },
+      { label: "Putzen: Anfang", ms: 6000 },
       { label: "Putzen: Monster antippen", ms: 6000, tap: { selector: ".monster-body", every: 700 } },
       { label: "Putzen: springen", ms: 12000, type: { keys: ["ArrowRight"], every: 2000 } },
       // The jumps above run on into the end and skip it to the buttons, so until November 2026 this stretch measured
