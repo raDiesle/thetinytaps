@@ -71,7 +71,7 @@ export const TRANSLATION: StoryTranslation = {
     // 🎉
     {
       name: "Hurra!",
-      situation: "Hopp! Der Kopf ist oben drauf!",
+      situation: "Hopp! Der Kopf ist obendrauf!",
       instruction: "Arme hoch – Hurra!",
       turn: "Du auch – Hurra!",
       praise: "Hurra für den Schneemann!",

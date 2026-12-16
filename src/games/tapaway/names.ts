@@ -21,7 +21,7 @@ export const TAP_AWAY_TITLE: EnglishFirst = {
 /** Its line for grown-ups (the poster's tooltip on the shelf). */
 export const TAP_AWAY_BLURB: EnglishFirst = {
   en: "Every key and every tap brings a surprise",
-  de: "Jede Taste, jeder Tipp: eine Überraschung",
+  de: "Jedes Tippen: eine Überraschung",
   ru: "Каждая клавиша и каждое касание – сюрприз",
   zh: "每个键、每次点击都有惊喜",
   hi: "हर बटन और हर टैप पर एक सरप्राइज़",

@@ -1311,7 +1311,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     ],
     title: { de: "Meine Woche", en: "My week", zh: "我的一周", hi: "मेरा हफ़्ता", es: "Mi semana", ar: "أسبوعي", ru: "Моя неделя" },
     hint: {
-      de: "Was ist wann? Kita, Oma, Schwimmen – und noch wie oft schlafen",
+      de: "Was ist wann? Kita, Oma, Schwimmen – und wie oft noch schlafen",
       en: "What’s when? Daycare, Grandma, swimming – and how many sleeps to go",
       zh: "什么时候做什么？幼儿园、奶奶、游泳——还要睡几觉",
       hi: "कब क्या है? प्लेस्कूल, दादी, तैराकी – और कितनी बार सोना बाकी",

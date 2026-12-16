@@ -316,7 +316,7 @@ export const RITUALS: Ritual[] = [
       },
       {
         who: {
-          de: "Ihr Kind sagt nach:",
+          de: "Ihr Kind spricht nach:",
           en: "Your child repeats:",
           zh: "孩子跟着说：",
           hi: "बच्चा दोहराए:",

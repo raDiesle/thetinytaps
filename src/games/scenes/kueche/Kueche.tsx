@@ -102,7 +102,7 @@ export const kueche: Scene = {
     {
       id: "kuehlschrank",
       name: "der Kühlschrank",
-      sentences: ["Der Kühlschrank geht auf. Brr, ist das kalt!", "Da ist die Milch und der Wackelpudding.", "Brumm, brumm! Der Kühlschrank summt."],
+      sentences: ["Der Kühlschrank geht auf. Brr, ist das kalt!", "Da sind die Milch und der Wackelpudding.", "Brumm, brumm! Der Kühlschrank summt."],
       sound: "hum",
       traits: ["big", "blue"],
       key: "K",
@@ -172,7 +172,7 @@ export const kueche: Scene = {
     {
       id: "waage",
       name: "die Waage",
-      sentences: ["Piep! Die Waage wiegt das Mehl.", "Die Zahlen werden immer mehr."],
+      sentences: ["Piep! Die Waage wiegt das Mehl.", "Die Zahl wird immer größer."],
       sound: "beeps",
       box: [-62, -100, 124, 100],
       place: onCounter(262, 254, 1.4),

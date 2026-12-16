@@ -88,7 +88,7 @@ export const STEPS: readonly Step[] = [
     beats: 16,
     name: {
       en: "Palm to palm",
-      de: "Handflächen aneinander reiben",
+      de: "Handflächen aneinanderreiben",
       zh: "掌心搓掌心",
       hi: "हथेली से हथेली",
       es: "Palma con palma",

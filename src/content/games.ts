@@ -170,7 +170,7 @@ export const CATEGORIES: Category[] = [
         emoji: "⏳",
         title: { de: "Timer", ru: "Таймер", en: "Timer", zh: "计时器", hi: "टाइमर", es: "Temporizador", ar: "المؤقّت" },
         blurb: {
-          de: "Warten in Bildern: Zug, Sanduhr, Kerze",
+          de: "Warten in Bildern: Scheibe, Sanduhr, Kerze",
           en: "Wait with a train, hourglass or candle",
           zh: "用图画等待：火车、沙漏、蜡烛",
           hi: "इंतज़ार: ट्रेन, रेत घड़ी, मोमबत्ती",
@@ -452,7 +452,7 @@ export const CATEGORIES: Category[] = [
           ar: "مغامرات الحركة",
         },
         blurb: {
-          de: "Hüpfen, strecken, schleichen – mitmachen",
+          de: "Hüpfen, strecken, ducken – mitmachen",
           en: "Hop, stretch, sneak – join in",
           zh: "跳一跳、伸一伸、悄悄走——一起动",
           hi: "कूदना, खिंचना, दबे पाँव चलना – साथ में",

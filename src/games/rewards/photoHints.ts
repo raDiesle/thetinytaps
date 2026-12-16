@@ -56,7 +56,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
   },
   aufraeumen: {
     en: "The toy box or shelf where the toys go back",
-    de: "Die Spielzeugkiste oder das Regal, wohin die Sachen zurückkommen",
+    de: "Die Spielzeugkiste oder das Regal, wo die Sachen hingehören",
     zh: "玩具箱或玩具架，玩具收回去的地方",
     hi: "खिलौनों का डिब्बा या शेल्फ, जहाँ खिलौने वापस जाते हैं",
     es: "La caja o la estantería donde vuelven los juguetes",
@@ -92,7 +92,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
   },
   essen: {
     en: "Your dining table, set with the child’s own plate, spoon and cup",
-    de: "Euer Esstisch, gedeckt mit dem eigenen Teller, Löffel und Becher",
+    de: "Ihr Esstisch, gedeckt mit Teller, Löffel und Becher des Kindes",
     zh: "你们的餐桌，摆好孩子自己的盘子、勺子和杯子",
     hi: "आपकी खाने की मेज़, बच्चे की अपनी प्लेट, चम्मच और कप के साथ",
     es: "Su mesa, puesta con su propio plato, cuchara y vaso",
@@ -236,7 +236,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
   },
   spielplatz: {
     en: "The slide or swing of your playground",
-    de: "Die Rutsche oder Schaukel eures Spielplatzes",
+    de: "Die Rutsche oder Schaukel auf Ihrem Spielplatz",
     zh: "你们常去的游乐场的滑梯或秋千",
     hi: "आपके खेल के मैदान की फिसलपट्टी या झूला",
     es: "El tobogán o el columpio de su parque",
@@ -317,7 +317,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
   },
   ausflug: {
     en: "The packed backpack, or the car or bike you go with",
-    de: "Der gepackte Rucksack, oder das Auto oder Rad, mit dem ihr fahrt",
+    de: "Der gepackte Rucksack oder das Auto oder Rad, mit dem Sie fahren",
     zh: "收拾好的背包，或者你们要坐的车、骑的自行车",
     hi: "भरा हुआ बैग, या कार या साइकिल जिससे आप जाते हैं",
     es: "La mochila preparada, o el coche o la bici en que van",
@@ -371,7 +371,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
   },
   urlaub: {
     en: "The packed suitcase, or the place you go to",
-    de: "Der gepackte Koffer, oder der Ort, wohin ihr fahrt",
+    de: "Der gepackte Koffer oder der Ort, an den Sie fahren",
     zh: "收拾好的行李箱，或者你们要去的地方",
     hi: "भरा हुआ सूटकेस, या वह जगह जहाँ आप जाते हैं",
     es: "La maleta hecha, o el lugar al que van",
@@ -380,7 +380,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
   },
   mutmachen: {
     en: "The two of you side by side, a hand on the shoulder",
-    de: "Ihr zwei nebeneinander, eine Hand auf der Schulter",
+    de: "Sie beide nebeneinander, eine Hand auf der Schulter",
     zh: "你们俩并肩，一只手搭在肩上",
     hi: "आप दोनों साथ-साथ, कंधे पर एक हाथ",
     es: "Los dos juntos, una mano en el hombro",
@@ -389,7 +389,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
   },
   erzaehlen: {
     en: "The sofa or the spot where you talk about the day",
-    de: "Das Sofa oder der Platz, wo ihr vom Tag erzählt",
+    de: "Das Sofa oder der Platz, wo Sie vom Tag erzählen",
     zh: "你们聊一天经过的沙发或角落",
     hi: "सोफ़ा या वह जगह जहाँ आप दिन की बातें करते हैं",
     es: "El sofá o el rincón donde se cuentan el día",

@@ -1855,7 +1855,7 @@ function CardDialog({
       {step.linked === "teeth" && (
         <Segments<"game" | "tick">
           label={t({
-            de: "Was macht ein Tippen auf die Karte?",
+            de: "Was passiert beim Tippen auf die Karte?",
             en: "What does tapping the card do?",
             zh: "点卡片会怎样？",
             hi: "कार्ड पर टैप करने से क्या होता है?",

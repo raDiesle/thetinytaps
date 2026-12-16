@@ -57,7 +57,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     tap: "next",
     line: {
       en: "Tapsi the fox has to go too. One tap on the picture or ▶ goes on.",
-      de: "Auch Fuchs Tapsi muss mal. Ein Tipp aufs Bild oder auf ▶, und es geht weiter.",
+      de: "Auch Fuchs Tapsi muss mal. Einmal aufs Bild oder auf ▶ tippen, und es geht weiter.",
       zh: "小狐狸塔普西也要上厕所。点一下图片或 ▶，故事就继续。",
       hi: "लोमड़ी टैप्सी को भी जाना है। तस्वीर या ▶ पर एक टैप से कहानी आगे बढ़ती है।",
       es: "El zorrito Tapsi también tiene que ir. Un toque en la imagen o en ▶, y sigue.",
@@ -141,7 +141,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     tap: "check-pipi",
     line: {
       en: "Something came? Tap the ✓ of what is really in the potty – or “nothing”.",
-      de: "Ist etwas gekommen? Tippen Sie auf das ✓ dessen, was wirklich im Töpfchen ist – oder auf „nichts“.",
+      de: "Ist etwas gekommen? Tippen Sie auf das ✓ bei dem, was wirklich im Töpfchen ist – oder auf „nichts“.",
       zh: "有了吗？点一下小马桶里真正有的那个 ✓，或者点“没有”。",
       hi: "कुछ आया? जो सच में पॉटी में है, उसका ✓ टैप कीजिए – या “कुछ नहीं”।",
       es: "¿Salió algo? Toque el ✓ de lo que de verdad hay en el orinal, o «nada».",
@@ -155,7 +155,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     tap: "next",
     line: {
       en: "Wipe, trousers up, flush, wash hands – one tap for each.",
-      de: "Abwischen, Hose hoch, abziehen, Hände waschen – je ein Tipp.",
+      de: "Abwischen, Hose hoch, abziehen, Hände waschen – jedes Mal einmal tippen.",
       zh: "擦一擦、穿裤子、冲水、洗手——每一步点一下。",
       hi: "पोंछना, पैंट ऊपर, फ़्लश, हाथ धोना – हर एक के लिए एक टैप।",
       es: "Limpiarse, subir el pantalón, tirar de la cadena, lavarse las manos: un toque para cada cosa.",

@@ -138,7 +138,7 @@ const WORDS = {
   },
   onCard: {
     en: "The frame is chosen for all photos of the chart above it. Words and a sticker are added right on the card.",
-    de: "Den Rahmen wählen Sie für alle Fotos der Tafel über ihr. Text und Sticker kommen direkt auf der Karte dazu.",
+    de: "Den Rahmen für alle Fotos wählen Sie oberhalb der Tafel. Text und Sticker kommen direkt auf der Karte dazu.",
     zh: "相框在表上方为所有照片统一选择。文字和贴纸直接在卡片上添加。",
     hi: "फ़्रेम चार्ट के ऊपर सभी फ़ोटो के लिए एक साथ चुना जाता है। शब्द और स्टिकर सीधे कार्ड पर जोड़ें।",
     es: "El marco se elige para todas las fotos encima de la tabla. El texto y la pegatina se añaden directamente en la tarjeta.",
@@ -147,7 +147,7 @@ const WORDS = {
   },
   frameAbove: {
     en: "The frame is chosen for all photos of the chart above it.",
-    de: "Den Rahmen wählen Sie für alle Fotos der Tafel über ihr.",
+    de: "Den Rahmen für alle Fotos wählen Sie oberhalb der Tafel.",
     zh: "相框在表上方为所有照片统一选择。",
     hi: "फ़्रेम चार्ट के ऊपर सभी फ़ोटो के लिए एक साथ चुना जाता है।",
     es: "El marco se elige para todas las fotos encima de la tabla.",

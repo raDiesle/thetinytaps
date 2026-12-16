@@ -120,7 +120,7 @@ export function TeethGame() {
               <p className="setting-note">
                 {t({
                   en: "Kept for every brushing. While the song plays, everything stays: no step is left out. Changed before the brushing, it starts again.",
-                  de: "Bleibt für jedes Putzen gemerkt. Solange das Lied läuft, bleibt alles: Kein Schritt fällt weg. Vor dem Putzen geändert, beginnt es von vorn.",
+                  de: "Gilt auch für jedes weitere Putzen. Solange das Lied läuft, bleibt alles, wie es ist: Kein Schritt fällt weg. Wer vor dem Putzen etwas ändert, beginnt von vorn.",
                   zh: "每次刷牙都会记住。歌在唱的时候，一切都保留，哪一步也不会少。刷牙前更改，会从头开始。",
                   hi: "हर बार के लिए याद रहता है। गाना चलते समय सब कुछ रहता है: कोई चरण नहीं छूटता। ब्रश शुरू होने से पहले बदलने पर यह फिर से शुरू होता है।",
                   es: "Se guarda para cada cepillado. Mientras suena la canción, todo se queda: no se salta ningún paso. Si se cambia antes del cepillado, empieza de nuevo.",

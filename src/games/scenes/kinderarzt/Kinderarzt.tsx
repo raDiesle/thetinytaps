@@ -473,7 +473,7 @@ export const kinderarzt: Scene = {
     {
       id: "bilderbuch",
       name: "das Bilderbuch",
-      sentences: ["Die Seiten blättern um. Raschel!", "Im Buch sind ein Herz und ein Stern."],
+      sentences: ["Die Seiten blättern sich um. Raschel!", "Im Buch sind ein Herz und ein Stern."],
       sound: "rustle",
       box: [-122, -90, 244, 92],
       place: ground(0, 0, 470, 965),

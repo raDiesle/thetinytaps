@@ -15,7 +15,7 @@ export const supermarkt: Scene = {
   id: "supermarkt",
   title: "Supermarkt",
   emoji: "🛒",
-  description: "Kasse piept, Einkaufswagen rollt und Obst wiegen.",
+  description: "Die Kasse piept, der Einkaufswagen rollt, das Obst wird gewogen.",
   width: 1600,
   height: 1000,
   sky: "#f8f4ec",
@@ -126,7 +126,7 @@ export const supermarkt: Scene = {
     {
       id: "kuehlregal",
       name: "das Kühlregal",
-      sentences: ["Die Türen gehen auf. Brrr, ist das kalt!", "Im Kühlregal ist Joghurt und Butter."],
+      sentences: ["Die Türen gehen auf. Brrr, ist das kalt!", "Im Kühlregal gibt es Joghurt und Butter."],
       sound: "blow",
       traits: ["big"],
       box: [1188, 118, 206, 212],

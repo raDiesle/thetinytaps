@@ -128,7 +128,7 @@ export function PlaytimeOptions() {
             />
             <p className="setting-note">
               {t({
-                de: "Jedes gestartete Spiel zählt, auch „Nochmal“ und „Weiter“ am Ende. Das letzte läuft bis zu seinem Ende. Spiele ohne Ende (z. B. Tiere, Buchstaben) laufen, bis ihr sie beendet – dafür passt die Grenze in Minuten besser.",
+                de: "Jedes gestartete Spiel zählt, auch „Nochmal“ und „Weiter“ am Ende. Das letzte läuft bis zu seinem Ende. Spiele ohne Ende (z. B. „Was gehört zum Tier?“, „Buchstaben & Zahlen“) laufen, bis Sie sie beenden – dafür passt die Grenze in Minuten besser.",
                 ru: "Считается каждая начатая игра, и «Ещё раз» и «Дальше» в конце тоже. Последняя идёт до своего конца. Игры без конца (например, «Что нужно зверюшке?», «Буквы и цифры») идут, пока вы их не закончите, – для них лучше подходит ограничение в минутах.",
                 en: "Every game started counts, “Again” and “Next” at the end too. The last one runs to its end. Games without an end (e.g. “What Does the Animal Need?”, “Letters & Numbers”) run until you end them – for those, a limit in minutes fits better.",
                 zh: "每开始一局都算一次，结束时的“再来一次”和“下一个”也算。最后一局会玩到结束。没有结尾的游戏（例如“小动物要什么？”“字母和数字”）会一直玩到您结束为止——这类游戏更适合按分钟限制。",

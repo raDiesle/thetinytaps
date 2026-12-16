@@ -409,7 +409,7 @@ export function Editor({
         ))}
         <p className="setting-note">
           {t({
-            de: "Am meisten freuen sich Kleine über Zeit zusammen: Spielplatz, ein Buch, backen. Die Belohnung kommt bald – bei Zweijährigen lieber nach wenigen Sternen als nach einer ganzen Woche.",
+            de: "Am meisten freuen sich die Kleinen über gemeinsame Zeit: Spielplatz, ein Buch, backen. Die Belohnung kommt bald – bei Zweijährigen lieber nach wenigen Sternen als nach einer ganzen Woche.",
             en: "Little ones love time together most: the playground, a book, baking. The reward comes soon – for two-year-olds better after a few stars than after a whole week.",
             zh: "小孩子最喜欢一起度过的时光：游乐场、一本书、一起烤点心。奖励要来得快——两岁的孩子最好几颗星就兑现，而不是等一整周。",
             hi: "छोटे बच्चे सबसे ज़्यादा साथ बिताए समय से खुश होते हैं: पार्क, एक किताब, साथ में केक बनाना। इनाम जल्दी आए – दो साल के बच्चों के लिए पूरे हफ़्ते के बजाय कुछ सितारों के बाद।",

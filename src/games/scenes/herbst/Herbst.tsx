@@ -234,7 +234,7 @@ export const herbst: Scene = {
     {
       id: "ahorn",
       name: "der Ahorn",
-      sentences: ["Der Ahorn hat rote Blätter.", "Die Samen fliegen wie kleine Hubschrauber!", "Rascheln! Die Blätter fallen."],
+      sentences: ["Der Ahorn hat rote Blätter.", "Die Samen fliegen wie kleine Hubschrauber!", "Raschel, raschel! Die Blätter fallen."],
       sound: "rustle",
       traits: ["red", "big"],
       box: [-190, -482, 382, 482],
