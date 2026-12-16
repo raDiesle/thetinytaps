@@ -442,7 +442,7 @@ export function GameShell({
         {m.video && <VideoMark className="mode-video-mark" />}
         {m.id === mode && (cards?.length ?? 0) > 1 && (
           <span className="badge">
-            {t({ de: "zuletzt", ru: "в прошлый раз", en: "last time", zh: "上次玩的", hi: "पिछली बार", es: "la última vez", ar: "آخر مرة" })}
+            {t({ de: "zuletzt", ru: "в прошлый раз", en: "last played", zh: "上次玩的", hi: "पिछली बार", es: "la última vez", ar: "آخر مرة" })}
           </span>
         )}
       </button>

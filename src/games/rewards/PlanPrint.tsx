@@ -445,7 +445,7 @@ function CutArrow() {
       </span>
       <span className="pl-cut-arrow-words">
         {t({
-          en: "Cut out the arrow and put it under the card that’s up – your child moves it along.",
+          en: "Cut out the arrow and put it under the current card – your child moves it along.",
           de: "Pfeil ausschneiden und unter die Karte legen, die dran ist – Ihr Kind schiebt ihn weiter.",
           zh: "剪下箭头，放在现在要做的卡片下面——孩子自己把它往前移。",
           hi: "तीर काटें और उस कार्ड के नीचे रखें जिसकी बारी है – बच्चा उसे आगे खिसकाता है।",
@@ -463,7 +463,7 @@ export const POSTER_ARROW_MM = [40, 60, 90] as const;
 
 /** Over the poster's arrows to cut out, and under the A4 group where they come: which one and how. */
 const POSTER_ARROW_NOTE: EnglishFirst = {
-  en: "The arrows for the poster come on an A4 page: cut out the one about as wide as a card, put it under the card that’s up and move it on with a strip of tape.",
+  en: "The arrows for the poster come on an A4 page: cut out the one about as wide as a card, put it under the current card and move it on with a strip of tape.",
   de: "Die Pfeile fürs Poster kommen auf ein A4-Blatt: den ausschneiden, der etwa so breit ist wie eine Karte, unter die Karte legen, die dran ist, und mit einem Streifen Klebeband weiterschieben.",
   zh: "海报用的箭头印在一张 A4 纸上：剪下和卡片差不多宽的那个，放在现在要做的卡片下面，用一小条胶带往前移。",
   hi: "पोस्टर के तीर एक A4 पन्ने पर छपते हैं: जो तीर लगभग एक कार्ड जितना चौड़ा हो उसे काटें, जिस कार्ड की बारी है उसके नीचे रखें और टेप की पट्टी से आगे खिसकाएँ।",
@@ -500,7 +500,7 @@ function PosterArrowPage({ width, height }: { width: number; height: number }) {
 /** Under the A4 print of a plan with rings: what they are for, with `{n}` for how many each card has. */
 const TICK_NOTES: Record<TickWay, EnglishFirst> = {
   sticker: {
-    en: "Under every card stand {n} circles, one for each day. When your child has done a step, they stick a sticker into its next circle – the stickers show what is done, no arrow needed.",
+    en: "Under every card there are {n} circles, one for each day. When your child has done a step, they put a sticker in its next circle – the stickers show what is done, no arrow needed.",
     de: "Unter jeder Karte stehen {n} Kreise, einer für jeden Tag. Hat Ihr Kind einen Schritt geschafft, klebt es einen Aufkleber in den nächsten Kreis – die Aufkleber zeigen, was erledigt ist, ein Pfeil ist nicht nötig.",
     zh: "每张卡片下面有 {n} 个圆圈，每天一个。孩子做完一步，就在下一个圆圈里贴一张贴纸——贴纸会显示做完了什么，不需要箭头。",
     hi: "हर कार्ड के नीचे {n} गोले हैं, हर दिन के लिए एक। बच्चा जब कोई कदम पूरा कर ले, तो अगले गोले में एक स्टिकर चिपकाए – स्टिकर दिखाते हैं कि क्या हो गया, तीर की ज़रूरत नहीं।",
@@ -509,7 +509,7 @@ const TICK_NOTES: Record<TickWay, EnglishFirst> = {
     ru: "Под каждой карточкой {n} кружков, по одному на каждый день. Когда ребёнок выполнил шаг, он наклеивает наклейку в следующий кружок – наклейки показывают, что сделано, стрелка не нужна.",
   },
   pen: {
-    en: "Under every card stand {n} circles, one for each day. When your child has done a step, they cross out or colour in its next circle with a pen – laminated, a whiteboard marker wipes off again.",
+    en: "Under every card there are {n} circles, one for each day. When your child has done a step, they cross out or color in its next circle with a pen – on a laminated sheet, whiteboard marker wipes off again.",
     de: "Unter jeder Karte stehen {n} Kreise, einer für jeden Tag. Hat Ihr Kind einen Schritt geschafft, kreuzt es den nächsten Kreis mit einem Stift an oder malt ihn aus – laminiert lässt sich ein Whiteboard-Stift wieder abwischen.",
     zh: "每张卡片下面有 {n} 个圆圈，每天一个。孩子做完一步，就用笔在下一个圆圈里打个叉或涂满颜色——过塑后用白板笔写的还能擦掉。",
     hi: "हर कार्ड के नीचे {n} गोले हैं, हर दिन के लिए एक। बच्चा जब कोई कदम पूरा कर ले, तो अगले गोले पर पेन से क्रॉस लगाए या उसमें रंग भरे – लैमिनेट करने पर व्हाइटबोर्ड मार्कर फिर से मिट जाता है।",

@@ -543,7 +543,7 @@ export const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false
 const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
 const COLOURS: Localized = {
   de: "Farbschema",
-  en: "Colour scheme",
+  en: "Color scheme",
   zh: "配色",
   hi: "रंग योजना",
   es: "Combinación de colores",
@@ -1759,7 +1759,7 @@ function PickGrid({ lead, items }: { lead?: ReactNode; items: PickItem[] }) {
 function PhotoFrameOption({ style, busy, onPick }: { style: PhotoStyle; busy: boolean; onPick: (style: PhotoStyle) => void }) {
   const t = useT();
   const name = t({ en: "Photo frame", de: "Fotorahmen", zh: "照片相框", hi: "फ़ोटो फ़्रेम", es: "Marco de las fotos", ar: "إطار الصور", ru: "Рамка фото" });
-  const colour = t({ en: "Frame colour", de: "Farbe des Rahmens", zh: "相框颜色", hi: "फ़्रेम का रंग", es: "Color del marco", ar: "لون الإطار", ru: "Цвет рамки" });
+  const colour = t({ en: "Frame color", de: "Farbe des Rahmens", zh: "相框颜色", hi: "फ़्रेम का रंग", es: "Color del marco", ar: "لون الإطار", ru: "Цвет рамки" });
   return (
     <span className="rw-opt-group rw-opt-photo-frame" aria-busy={busy}>
       <span className="rw-opt-name">{name}</span>
@@ -1879,7 +1879,7 @@ function CardDialog({
             },
             {
               id: "tick",
-              label: `✓ ${t({ de: "Nur abhaken", en: "Just tick off", zh: "只打勾", hi: "सिर्फ़ निशान लगाएँ", es: "Solo marcar", ar: "وضع علامة فقط", ru: "Только отметить" })}`,
+              label: `✓ ${t({ de: "Nur abhaken", en: "Just check it off", zh: "只打勾", hi: "सिर्फ़ निशान लगाएँ", es: "Solo marcar", ar: "وضع علامة فقط", ru: "Только отметить" })}`,
             },
           ]}
           onPick={(way) => onChange(withEveryDay(plan, (list) => list.map((s) => (s.linked === "teeth" ? { ...s, noGame: way === "tick" || undefined } : s))))}
@@ -2291,7 +2291,7 @@ function SignDialog({
               selected={!set}
               onClick={() => done((c) => withSignsShown(c, false))}
               emoji="∅"
-              label={t({ en: "No signs", de: "Ohne Zeichen", zh: "不要标志", hi: "बिना चिह्न", es: "Sin símbolos", ar: "بدون علامات", ru: "Без знаков" })}
+              label={t({ en: "No symbols", de: "Ohne Zeichen", zh: "不要标志", hi: "बिना चिह्न", es: "Sin símbolos", ar: "بدون علامات", ru: "Без знаков" })}
             />
             {/* A day's line has its own 🗑️ on the sheet; a week's rows and a board's fields have no place for one. */}
             {!(draft.type === "plan" && draft.plan.view === "day") && (
@@ -2386,7 +2386,7 @@ function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange:
     <EditDialog
       title={t({
         de: "Zeichen vor der Überschrift",
-        en: "Sign before the heading",
+        en: "Symbol before the heading",
         zh: "标题前的标志",
         hi: "शीर्षक से पहले का चिह्न",
         es: "Símbolo antes del título",
@@ -2400,7 +2400,7 @@ function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange:
           selected={current === NO_TITLE_MARK}
           onClick={() => set(NO_TITLE_MARK)}
           emoji="∅"
-          label={t({ de: "Ohne Zeichen", en: "No sign", zh: "没有标志", hi: "बिना चिह्न", es: "Sin símbolo", ar: "بدون علامة", ru: "Без знака" })}
+          label={t({ de: "Ohne Zeichen", en: "No symbol", zh: "没有标志", hi: "बिना चिह्न", es: "Sin símbolo", ar: "بدون علامة", ru: "Без знака" })}
         />
         {MARKS.map((mark) => (
           <Pick key={mark.id} selected={current === mark.id} onClick={() => set(mark.id)} emoji={<MarkPic mark={mark} />} label={t(mark.label)} />

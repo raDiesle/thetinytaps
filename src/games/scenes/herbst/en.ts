@@ -17,7 +17,7 @@ export const EN: SceneTranslation = {
     pflugtraktor: { name: "tractor", sentences: ["The tractor plows the field.", "Chug, chug, chug, goes the tractor."] },
     kraehe: { name: "crow", sentences: ["Caw, caw! The crow calls.", "The crow sits on the post."] },
     schuppen: { name: "shed", sentences: ["The rake and the broom live in the shed.", "Creak! The door opens. Who is in there?"] },
-    spinnennetz: { name: "spiderweb", sentences: ["Dewdrops sparkle in the spiderweb.", "The spider climbs down its thread."] },
+    spinnennetz: { name: "spiderweb", sentences: ["Dewdrops sparkle on the spiderweb.", "The spider climbs down its thread."] },
     baeuerin: { name: "farmer", sentences: ["Hello! Would you like a pumpkin?", "The farmer sells pumpkins."] },
     kuerbisstand: {
       name: "pumpkin stand",

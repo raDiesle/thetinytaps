@@ -139,7 +139,7 @@ export const STEPS: readonly Step[] = [
     id: "water",
     beats: 16,
     name: {
-      en: "Water on – feel how warm",
+      en: "Water on – feel how warm it is",
       de: "Wasser an – fühlen, wie warm",
       zh: "开水，摸摸水温",
       hi: "पानी चालू – देखें, कितना गरम",

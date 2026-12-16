@@ -32,7 +32,7 @@ export const REWARD_LINES = {
   /** A day of a week or month board with all its stars. */
   dayFull: {
     de: "Super! Der Tag ist voll!",
-    en: "Super! The day is full!",
+    en: "Super! Everything is done for today!",
     zh: "太棒了！今天满啦！",
     hi: "शाबाश! आज का दिन पूरा हो गया!",
     es: "¡Genial! ¡El día está completo!",

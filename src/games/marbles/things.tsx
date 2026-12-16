@@ -301,7 +301,7 @@ function thermos(): Thing {
   const h = 226;
   return {
     kind: "thermos",
-    name: { de: "Thermoskanne", en: "Flask", zh: "保温瓶", hi: "थर्मस", es: "Termo", ar: "ترمس", ru: "Термос" },
+    name: { de: "Thermoskanne", en: "Thermos", zh: "保温瓶", hi: "थर्मस", es: "Termo", ar: "ترمس", ru: "Термос" },
     w,
     h,
     sound: playClonk,

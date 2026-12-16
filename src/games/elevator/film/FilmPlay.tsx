@@ -454,7 +454,7 @@ export function FilmPlay({
   const cards = Array.from({ length: count }, (_, i) => ({ x: rowLeft + i * (cardW + cardGap), y: middle.y - cardH / 2, w: cardW, h: cardH }));
 
   const { spot, choice } = view;
-  const goOn = t({ de: "Weiter", en: "Go on", zh: "继续", hi: "जारी रखें", es: "Seguir", ar: "متابعة", ru: "Дальше" });
+  const goOn = t({ de: "Weiter", en: "Continue", zh: "继续", hi: "जारी रखें", es: "Seguir", ar: "متابعة", ru: "Дальше" });
   return (
     <div ref={playEl} className="fm-play" style={{ "--fm-pace": PACE } as CSSProperties} onPointerDown={(e) => tap(e.clientX, e.clientY)}>
       <svg className="fm-svg" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden>

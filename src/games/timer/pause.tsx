@@ -15,7 +15,7 @@ import { PAUSE } from "@/lib/sharedTexts";
 
 /** „Go on“: read out on the big ▶ in the pause. */
 export const RESUME: EnglishFirst = {
-  en: "Go on",
+  en: "Continue",
   de: "Weiter",
   zh: "继续",
   hi: "जारी रखें",

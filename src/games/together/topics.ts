@@ -122,7 +122,7 @@ export const TOPICS: Record<TopicId, Topic> = {
     name: {
       de: "Feuerwehr, Polizei & Rettung",
       ru: "Пожарные, полиция и спасатели",
-      en: "Fire brigade, police & rescue",
+      en: "Firefighters, police & rescue",
       zh: "消防、警察和救援",
       hi: "दमकल, पुलिस और बचाव",
       es: "Bomberos, policía y rescate",

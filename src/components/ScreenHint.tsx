@@ -11,7 +11,7 @@ const PORTRAIT = "(orientation: portrait)";
 const TURN = {
   de: "Bitte quer halten",
   ru: "Поверните экран горизонтально",
-  en: "Please hold sideways",
+  en: "Please hold it sideways",
   zh: "请横过来拿",
   hi: "कृपया आड़ा पकड़ें",
   es: "Por favor, gire el dispositivo",
@@ -91,7 +91,7 @@ export function ScreenHint() {
           {t({
             de: "Trotzdem hochkant",
             ru: "Всё равно вертикально",
-            en: "Upright anyway",
+            en: "Stay upright",
             zh: "仍然竖着玩",
             hi: "फिर भी खड़ा रखें",
             es: "Vertical de todos modos",

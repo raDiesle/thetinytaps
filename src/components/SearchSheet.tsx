@@ -111,7 +111,7 @@ export function SearchSheet({ onClose, initialQuery = "", at }: { onClose: () =>
             spellCheck={false}
             aria-label={searchLabel}
             placeholder={t({
-              en: "Search a story, game or topic …",
+              en: "Search for a story, game or topic …",
               de: "Geschichte, Spiel oder Thema suchen …",
               zh: "搜索故事、游戏或主题……",
               hi: "कहानी, खेल या विषय खोजें …",

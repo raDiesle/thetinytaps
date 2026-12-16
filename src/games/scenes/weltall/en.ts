@@ -6,7 +6,7 @@ import type { SceneTranslation } from "../types";
 /** „Weltall“ in English. */
 export const EN: SceneTranslation = {
   title: "Outer Space",
-  description: "Rocket, flying saucer and planets on the moon.",
+  description: "Rocket and flying saucer on the moon, planets in the sky.",
   items: {
     erde: { name: "Earth", sentences: ["Hello, Earth! That is where we live.", "The Earth is turning.", "The Earth is blue and green."] },
     mars: { name: "Mars", sentences: ["Mars is red.", "Mars is turning. Its little moon flies along."] },
@@ -59,6 +59,6 @@ export const EN: SceneTranslation = {
   chains: [
     ["The alien waves to the flying saucer!", "And the alien baby laughs and hops."],
     ["You can see Saturn in the telescope!", "And there goes a comet."],
-    ["The moon bunny gets a fright and hops way up high!", "The mouse peeks out of the cheese."],
+    ["The moon bunny gets a scare and hops way up high!", "The mouse peeks out of the cheese."],
   ],
 };

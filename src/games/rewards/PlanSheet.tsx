@@ -827,11 +827,11 @@ const ADD_PARTS: EnglishFirst = {
 };
 
 /** The word of a part's sign while the plan is made. */
-export const SIGN_WORD: EnglishFirst = { en: "Sign", de: "Zeichen", zh: "标志", hi: "चिह्न", es: "Símbolo", ar: "علامة", ru: "Знак" };
+export const SIGN_WORD: EnglishFirst = { en: "Symbol", de: "Zeichen", zh: "标志", hi: "चिह्न", es: "Símbolo", ar: "علامة", ru: "Знак" };
 
 /** The pale place of hidden signs: what a tap does. */
 const SHOW_SIGNS: EnglishFirst = {
-  en: "Show the signs of the times of day",
+  en: "Show the symbols for the times of day",
   de: "Zeichen der Tageszeiten zeigen",
   zh: "显示时段的标志",
   hi: "दिन के समय के चिह्न दिखाएँ",
@@ -842,7 +842,7 @@ const SHOW_SIGNS: EnglishFirst = {
 
 /** ⇄ on a part's sign; `{name}` is the part („Morgens“). */
 const SWAP_SIGN: EnglishFirst = {
-  en: "Swap the sign of “{name}”",
+  en: "Swap the symbol for “{name}”",
   de: "Zeichen für „{name}“ austauschen",
   zh: "更换“{name}”的标志",
   hi: "“{name}” का चिह्न बदलें",

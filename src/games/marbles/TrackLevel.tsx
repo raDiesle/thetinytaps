@@ -1442,7 +1442,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
           type="button"
           className="run-up"
           data-tap
-          aria-label={tr({ de: "Nach oben", en: "Back up", zh: "回到上面", hi: "ऊपर चलें", es: "Arriba", ar: "إلى الأعلى", ru: "Наверх" })}
+          aria-label={tr({ de: "Nach oben", en: "Back to the top", zh: "回到上面", hi: "ऊपर चलें", es: "Arriba", ar: "إلى الأعلى", ru: "Наверх" })}
           onPointerDown={(e) => {
             e.stopPropagation();
             lookUp();

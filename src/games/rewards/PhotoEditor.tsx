@@ -58,7 +58,7 @@ export interface PhotoTarget {
 
 /** The window's words, English first, in every app language. */
 const WORDS = {
-  ownPhoto: { en: "Own photo", de: "Eigenes Foto", zh: "自己的照片", hi: "अपनी फ़ोटो", es: "Foto propia", ar: "صورة خاصة", ru: "Своё фото" },
+  ownPhoto: { en: "Your own photo", de: "Eigenes Foto", zh: "自己的照片", hi: "अपनी फ़ोटो", es: "Foto propia", ar: "صورة خاصة", ru: "Своё фото" },
   idea: {
     en: "Idea for the photo:",
     de: "Idee fürs Foto:",
@@ -97,7 +97,7 @@ const WORDS = {
     ru: "Каждое выбранное здесь фото остаётся для следующей таблицы, только на этом устройстве.",
   },
   remove: {
-    en: "Take out of “My photos”",
+    en: "Remove from “My photos”",
     de: "Aus „Meine Fotos“ nehmen",
     zh: "从“我的照片”中移除",
     hi: "“मेरी फ़ोटो” से हटाएँ",
@@ -137,7 +137,7 @@ const WORDS = {
     ru: "например, Наш стол",
   },
   onCard: {
-    en: "The frame is chosen for all photos of the chart above it. Words and a sticker are added right on the card.",
+    en: "You choose the frame for all of the chart’s photos at once, above the chart. Words and a sticker are added right on the card.",
     de: "Den Rahmen für alle Fotos wählen Sie oberhalb der Tafel. Text und Sticker kommen direkt auf der Karte dazu.",
     zh: "相框在表上方为所有照片统一选择。文字和贴纸直接在卡片上添加。",
     hi: "फ़्रेम चार्ट के ऊपर सभी फ़ोटो के लिए एक साथ चुना जाता है। शब्द और स्टिकर सीधे कार्ड पर जोड़ें।",
@@ -146,7 +146,7 @@ const WORDS = {
     ru: "Рамку выбирают для всех фото над таблицей. Надпись и наклейку добавляют прямо на карточке.",
   },
   frameAbove: {
-    en: "The frame is chosen for all photos of the chart above it.",
+    en: "You choose the frame for all of the chart’s photos at once, above the chart.",
     de: "Den Rahmen für alle Fotos wählen Sie oberhalb der Tafel.",
     zh: "相框在表上方为所有照片统一选择。",
     hi: "फ़्रेम चार्ट के ऊपर सभी फ़ोटो के लिए एक साथ चुना जाता है।",

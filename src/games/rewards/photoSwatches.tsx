@@ -8,7 +8,7 @@ import { cardPictureUrl, drawShape, loadImage } from "./photoDraw";
 
 /** The frames' names. */
 export const FRAME_NAMES: Record<PhotoFrame, EnglishFirst> = {
-  print: { en: "Photo print", de: "Fotorand", zh: "白边相片", hi: "फ़ोटो प्रिंट", es: "Borde blanco", ar: "حافة بيضاء", ru: "Белая кайма" },
+  print: { en: "Photo border", de: "Fotorand", zh: "白边相片", hi: "फ़ोटो प्रिंट", es: "Borde blanco", ar: "حافة بيضاء", ru: "Белая кайма" },
   color: { en: "Colour", de: "Farbrahmen", zh: "彩色边框", hi: "रंगीन फ़्रेम", es: "Marco de color", ar: "إطار ملوّن", ru: "Цветная рамка" },
   dots: { en: "Dots", de: "Punkte", zh: "圆点", hi: "बिंदियाँ", es: "Lunares", ar: "نقاط", ru: "Горошек" },
   none: { en: "None", de: "Ohne", zh: "无", hi: "बिना", es: "Sin marco", ar: "بلا إطار", ru: "Без рамки" },

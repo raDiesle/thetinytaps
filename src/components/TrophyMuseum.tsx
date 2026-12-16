@@ -194,7 +194,7 @@ export function TrophyMuseum() {
         type="button"
         className="museum-map-button"
         aria-label={t({
-          en: "Plan of the trophy rooms",
+          en: "Map of the trophy rooms",
           de: "Plan der Pokalzimmer",
           zh: "奖杯室平面图",
           hi: "ट्रॉफ़ी कमरों का नक्शा",
@@ -203,7 +203,7 @@ export function TrophyMuseum() {
           ru: "План комнат с кубками",
         })}
         title={t({
-          en: "Plan of the trophy rooms",
+          en: "Map of the trophy rooms",
           de: "Plan der Pokalzimmer",
           zh: "奖杯室平面图",
           hi: "ट्रॉफ़ी कमरों का नक्शा",
@@ -605,7 +605,7 @@ function Plan({
       className="museum-plan"
       role="dialog"
       aria-label={t({
-        en: "Plan of the trophy rooms",
+        en: "Map of the trophy rooms",
         de: "Plan der Pokalzimmer",
         zh: "奖杯室平面图",
         hi: "ट्रॉफ़ी कमरों का नक्शा",

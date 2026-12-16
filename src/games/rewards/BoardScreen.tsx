@@ -207,7 +207,7 @@ export function BoardScreen({
             🏅{" "}
             {t({
               de: "Klappt es schon von selbst? Dann gibt es eine Urkunde.",
-              en: "Does it already work by itself? Then there’s a certificate.",
+              en: "Does it go well all by itself now? Then it’s time for a certificate.",
               zh: "已经能自己做到了吗？那就发一张奖状吧。",
               hi: "क्या यह अब अपने-आप होने लगा है? तो एक प्रमाण-पत्र बनता है।",
               es: "¿Ya sale solo? Entonces toca un diploma.",

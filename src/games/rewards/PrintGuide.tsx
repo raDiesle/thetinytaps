@@ -63,7 +63,7 @@ export const EXTRA_WORDS: Record<PrintExtra, ExtraWords> = {
   },
   arrow: {
     title: {
-      en: "An arrow for what’s up",
+      en: "An arrow for the current card",
       de: "Ein Pfeil für das, was dran ist",
       zh: "用箭头指出现在做什么",
       hi: "अभी क्या है, उसके लिए एक तीर",
@@ -72,7 +72,7 @@ export const EXTRA_WORDS: Record<PrintExtra, ExtraWords> = {
       ru: "Стрелка для того, что сейчас",
     },
     poster: {
-      en: "Cut one from the A4 page of arrows; move it with tape, or use a peg.",
+      en: "Cut one from the A4 page of arrows; move it with tape, or use a clothespin.",
       de: "Einen vom A4-Blatt ausschneiden, mit Klebeband weiterschieben – oder eine Wäscheklammer.",
       zh: "从箭头页上剪一个，用胶带往前移——或用晾衣夹。",
       hi: "तीरों वाले पन्ने से एक काटें, टेप से आगे खिसकाएँ – या कपड़े की चिमटी।",

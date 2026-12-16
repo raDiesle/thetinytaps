@@ -37,7 +37,7 @@ export interface PosterCompanion {
 /** Under the size choice: what each size is good for. */
 const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
   small: {
-    en: "Small – a day plan on the door.",
+    en: "Small – a daily schedule on the door.",
     de: "Klein – ein Tagesplan an der Tür.",
     zh: "小号——贴在门上的一日计划。",
     hi: "छोटा – दरवाज़े पर दिन की योजना।",
@@ -100,7 +100,7 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
     ru: "Панорама – утро и вечер двумя длинными рядами друг над другом.",
   },
   square: {
-    en: "Square – the way winds across the whole picture, with no empty strip.",
+    en: "Square – the path winds across the whole picture, with no empty strip.",
     de: "Quadratisch – der Weg schlängelt sich über das ganze Bild, ohne leeren Streifen.",
     zh: "正方形——小路蜿蜒铺满整张图，没有空白条。",
     hi: "चौकोर – रास्ता पूरी तस्वीर में घूमता है, कोई खाली पट्टी नहीं।",
@@ -121,7 +121,7 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
 
 /** What a tap on the door or the preview does. */
 const SHOW_BIG: EnglishFirst = {
-  en: "Show the poster big",
+  en: "Enlarge the poster",
   de: "Poster groß anzeigen",
   zh: "放大查看海报",
   hi: "पोस्टर बड़ा दिखाएँ",
@@ -244,7 +244,7 @@ export function PosterPrint({
               ...formats.map((f) => ({ value: f.id, label: sizeName(f) })),
               {
                 value: CUSTOM_POSTER,
-                label: t({ en: "Own size", de: "Eigene Größe", zh: "自定义尺寸", hi: "अपना साइज़", es: "Tamaño propio", ar: "مقاس خاص", ru: "Свой размер" }),
+                label: t({ en: "Custom size", de: "Eigene Größe", zh: "自定义尺寸", hi: "अपना साइज़", es: "Tamaño propio", ar: "مقاس خاص", ru: "Свой размер" }),
               },
             ]}
           />

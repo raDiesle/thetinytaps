@@ -205,7 +205,7 @@ export function Editor({
                             })
                           : t({
                               de: "Stern kommt von selbst, wenn im Spiel „Aufs Töpfchen“ ein Haken getippt ist",
-                              en: "The star comes by itself when a tick is tapped in the game “Potty Time”",
+                              en: "The star comes by itself when a check mark is tapped in the game “Potty Time”",
                               zh: "在游戏“坐便盆”里点了勾，星星会自动出现",
                               hi: "खेल “पॉटी पर चलो” में सही का निशान लगते ही सितारा अपने-आप आता है",
                               es: "La estrella llega sola al tocar una marca en el juego «Al orinal»",
@@ -266,7 +266,7 @@ export function Editor({
               </button>
             ))}
             <button type="button" onClick={() => addTask({ id: newId(), emoji: "⭐", label: "" })}>
-              + ✏️ {t({ de: "Eigene Aufgabe", en: "Own task", zh: "自定义任务", hi: "अपना काम", es: "Tarea propia", ar: "مهمة خاصة", ru: "Своё задание" })}
+              + ✏️ {t({ de: "Eigene Aufgabe", en: "Your own task", zh: "自定义任务", hi: "अपना काम", es: "Tarea propia", ar: "مهمة خاصة", ru: "Своё задание" })}
             </button>
           </div>
         )}
@@ -395,7 +395,7 @@ export function Editor({
                 placeholder={rewardLabel(reward)}
                 aria-label={t({
                   de: "Eigene Worte für die Belohnung",
-                  en: "Own words for the reward",
+                  en: "Your own words for the reward",
                   zh: "奖励的自定义文字",
                   hi: "इनाम के लिए अपने शब्द",
                   es: "Palabras propias para el premio",
@@ -410,7 +410,7 @@ export function Editor({
         <p className="setting-note">
           {t({
             de: "Am meisten freuen sich die Kleinen über gemeinsame Zeit: Spielplatz, ein Buch, backen. Die Belohnung kommt bald – bei Zweijährigen lieber nach wenigen Sternen als nach einer ganzen Woche.",
-            en: "Little ones love time together most: the playground, a book, baking. The reward comes soon – for two-year-olds better after a few stars than after a whole week.",
+            en: "What little ones love most is time together: the playground, a book, baking. The reward comes soon – for two-year-olds better after a few stars than after a whole week.",
             zh: "小孩子最喜欢一起度过的时光：游乐场、一本书、一起烤点心。奖励要来得快——两岁的孩子最好几颗星就兑现，而不是等一整周。",
             hi: "छोटे बच्चे सबसे ज़्यादा साथ बिताए समय से खुश होते हैं: पार्क, एक किताब, साथ में केक बनाना। इनाम जल्दी आए – दो साल के बच्चों के लिए पूरे हफ़्ते के बजाय कुछ सितारों के बाद।",
             es: "Lo que más alegra a los peques es el tiempo en familia: el parque, un cuento, hornear. El premio llega pronto: con dos años, mejor tras pocas estrellas que tras una semana entera.",

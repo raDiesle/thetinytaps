@@ -28,7 +28,7 @@ export const MILK_CHAIN_BOOK: Localized = {
 /** Its line for grown-ups: the book's stories. */
 export const MILK_CHAIN_BLURB: Localized = {
   de: "Ganz, nur nachts oder mit Abschiedsfest",
-  en: "Fully, by night or with a goodbye party",
+  en: "All the way, only at night or with a party",
   zh: "完全断奶、只在夜里或办告别派对",
   hi: "पूरी तरह, सिर्फ़ रात में या विदाई दावत से",
   es: "Del todo, de noche o con fiesta de adiós",

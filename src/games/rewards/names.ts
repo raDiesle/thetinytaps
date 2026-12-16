@@ -6,7 +6,7 @@ import type { Localized } from "@/lib/language";
 /** „Wie lange warten?“ (H-05): a Countdown to a big day, beside the Zeitplan and the Belohnungstafel. */
 export const WAIT_BOOK: Localized = {
   de: "Wie lange warten?",
-  en: "How long to wait?",
+  en: "How Much Longer?",
   zh: "还要等多久？",
   hi: "कितना इंतज़ार?",
   es: "¿Cuánto falta?",
@@ -20,7 +20,7 @@ export const SCHEDULE_BOOK: Localized = { de: "Zeitplan", en: "Schedule", zh: "�
 /** The Belohnungstafel's name: a chart that counts stars (a volume on the shelf, a quick choice in the editor). */
 export const REWARD_BOOK: Localized = {
   de: "Belohnungstafel",
-  en: "Reward chart",
+  en: "Reward Chart",
   zh: "奖励表",
   hi: "इनाम चार्ट",
   es: "Tabla de premios",

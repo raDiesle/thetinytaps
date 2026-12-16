@@ -209,7 +209,7 @@ export function Review({ board, log, linked, onClose }: { board: Board; log: Sta
         <p className="rw-review-empty">
           {t({
             de: "Noch keine Sterne. Hier sehen Sie später die letzten Wochen als kleine Bilder – um gemeinsam anzuschauen, was schon geklappt hat.",
-            en: "No stars yet. Later you will see the last weeks here as small pictures – to look at together what has already worked.",
+            en: "No stars yet. Later you will see the last weeks here as small pictures – so you can look back together at what has already gone well.",
             zh: "还没有星星。以后这里会用小图显示最近几周——可以和孩子一起看看哪些已经做到了。",
             hi: "अभी कोई सितारा नहीं है। बाद में यहाँ पिछले हफ़्ते छोटी तस्वीरों में दिखेंगे – साथ मिलकर देखने के लिए कि क्या-क्या हो चुका है।",
             es: "Aún no hay estrellas. Más adelante verá aquí las últimas semanas en pequeñas imágenes, para mirar juntos lo que ya ha salido bien.",

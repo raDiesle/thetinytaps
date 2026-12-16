@@ -22,7 +22,7 @@ export const BOOK_BLURB: Localized = {
 export const MOOD_TITLE: Localized = {
   de: "Wie geht's dir?",
   ru: "Как дела?",
-  en: "How are you?",
+  en: "How Are You?",
   zh: "心情怎么样？",
   hi: "कैसा लग रहा है?",
   es: "¿Cómo estás?",
@@ -42,7 +42,7 @@ export const MOOD_BLURB: Localized = {
 /** Everyday scenes by feeling: what helps when you're sad, angry, scared … */
 export const ALLTAG_TITLE: Localized = {
   de: "Alltagssituationen",
-  en: "Everyday situations",
+  en: "Everyday Situations",
   zh: "日常情景",
   hi: "रोज़ की बातें",
   es: "Situaciones cotidianas",

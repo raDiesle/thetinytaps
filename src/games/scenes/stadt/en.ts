@@ -27,11 +27,11 @@ export const EN: SceneTranslation = {
     laterne: { name: "street lamp", sentences: ["The street lamp turns on. Now it is bright!", "The street lamp shines at night."] },
     hydrant: { name: "fire hydrant", sentences: ["Water for the fire engine comes out of the fire hydrant.", "Splish, splash!"] },
     bus: { name: "bus", sentences: ["The bus stops. All aboard!", "The doors open and close.", "Beep, beep! The bus drives off."] },
-    polizei: { name: "police car", sentences: ["Nee-naw! The police are coming.", "The light flashes blue."] },
+    polizei: { name: "police car", sentences: ["Wee-oo! The police are coming.", "The light flashes blue."] },
     fahrrad: { name: "bicycle", sentences: ["Ring, ring! Here comes the bicycle.", "A helmet keeps you safe."] },
     enten: { name: "ducks", plural: true, sentences: ["Quack, quack! The ducks cross the street.", "The cars wait for the ducks."] },
     auto: { name: "car", sentences: ["Beep, beep! The car honks.", "The car is red."] },
-    feuerwehr: { name: "fire engine", sentences: ["Nee-naw! The fire engine drives off.", "The ladder goes way up high.", "The fire engine is red."] },
+    feuerwehr: { name: "fire engine", sentences: ["Wee-oo! The fire engine drives off.", "The ladder goes way up high.", "The fire engine is red."] },
     muellauto: { name: "garbage truck", sentences: ["The garbage truck picks up the garbage.", "Up goes the can, and in it goes!"] },
     ampel: { name: "traffic light", sentences: ["Red man: stop and wait!", "Green man: now we can walk."] },
     muelleimer: { name: "trash can", sentences: ["The trash goes into the trash can.", "Oops, the trash can wobbles!"] },
@@ -48,7 +48,7 @@ export const EN: SceneTranslation = {
   },
   chains: [
     ["The cat at the window arches its back!", "And the bird flies away fast!"],
-    ["Nee-naw! The fire engine drives off.", "Water on!"],
+    ["Wee-oo! The fire engine drives off.", "Water on!"],
     ["Green! The ducks cross the street.", "The car waits and honks: Beep, beep!"],
   ],
 };

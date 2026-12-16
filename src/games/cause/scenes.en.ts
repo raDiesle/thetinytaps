@@ -36,7 +36,7 @@ export const CAUSE_SCENES_EN: CauseTranslation = {
     told: "Daddy brings a birthday cake. That's why he is happy.",
   },
   zitrone: {
-    shows: "Little Bear is pulling a face.",
+    shows: "Little Bear is making a face.",
     cause: "Is he biting into a lemon?",
     other: "Is he eating a strawberry?",
     told: "He bites into a lemon. It's so sour!",
@@ -60,10 +60,10 @@ export const CAUSE_SCENES_EN: CauseTranslation = {
     told: "The raccoon knocks his tower over. That's why he is angry.",
   },
   knall: {
-    shows: "Little Bear gets a fright.",
+    shows: "Little Bear gets a scare.",
     cause: "Does a balloon pop?",
     other: "Does he get a piece of cake?",
-    told: "A balloon pops with a loud bang. That's why he gets a fright.",
+    told: "A balloon pops with a loud bang. That's why he gets a scare.",
   },
   rutsche: {
     shows: "Little Bear is proud.",
@@ -98,7 +98,7 @@ export const CAUSE_SCENES_EN: CauseTranslation = {
   staubsauger: {
     shows: "Little Bear is covering his ears.",
     cause: "Is the vacuum cleaner roaring loudly?",
-    other: "Is Daddy bringing him a cocoa?",
+    other: "Is Daddy bringing him some cocoa?",
     told: "The vacuum cleaner roars very loudly. That's why he is scared.",
   },
   glas: {
@@ -145,9 +145,9 @@ export const CAUSE_SCENES_EN: CauseTranslation = {
   },
   laufrad: {
     shows: "Little Bear is crying and holding his knee.",
-    cause: "Does he fall over with his balance bike?",
+    cause: "Does he fall off his balance bike?",
     other: "Is he riding his balance bike fast?",
-    told: "He falls over with his balance bike. His knee hurts. That's why he is crying.",
+    told: "He falls off his balance bike. His knee hurts. That's why he is crying.",
   },
   drachen: {
     shows: "Little Bear is crying.",
@@ -169,9 +169,9 @@ export const CAUSE_SCENES_EN: CauseTranslation = {
   },
   feuerwehr: {
     shows: "Little Bear is covering his ears.",
-    cause: "Is the fire engine driving past loudly?",
+    cause: "Is a loud fire engine driving past?",
     other: "Does a bird land on the fence?",
-    told: "The fire engine drives past with its siren wailing. That's why he gets a fright.",
+    told: "A fire engine drives past with its siren wailing. That's why he gets a scare.",
   },
   bild: {
     shows: "Little Bear is angry.",

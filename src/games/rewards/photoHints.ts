@@ -118,7 +118,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Ванна с игрушками для купания",
   },
   haare: {
-    en: "The shampoo, the jug and the towel by the bath",
+    en: "The shampoo, the rinse cup and the towel by the bath",
     de: "Shampoo, Becher und Handtuch an der Wanne",
     zh: "浴缸边的洗发水、水杯和毛巾",
     hi: "टब के पास शैम्पू, मग और तौलिया",
@@ -217,7 +217,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Тарелка с обедом на месте ребёнка",
   },
   mittagsschlaf: {
-    en: "The bed or cot with the blanket for the nap",
+    en: "The bed or crib with the blanket for the nap",
     de: "Das Bett mit der Decke für den Mittagsschlaf",
     zh: "铺着午睡小被子的小床",
     hi: "दोपहर की नींद के लिए कंबल के साथ बिस्तर",
@@ -244,7 +244,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Горка или качели вашей площадки",
   },
   spielen: {
-    en: "The favourite toy on the floor of the child’s room",
+    en: "The favorite toy on the floor of the child’s room",
     de: "Das Lieblingsspielzeug auf dem Boden des Kinderzimmers",
     zh: "儿童房地板上孩子最爱的玩具",
     hi: "बच्चे के कमरे के फ़र्श पर उसका पसंदीदा खिलौना",
@@ -271,7 +271,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Стол к ужину, накрытый на всех",
   },
   vorlesen: {
-    en: "The favourite book on the sofa or the bed",
+    en: "The favorite book on the sofa or the bed",
     de: "Das Lieblingsbuch auf dem Sofa oder Bett",
     zh: "沙发或床上那本最爱的书",
     hi: "सोफ़े या बिस्तर पर पसंदीदा किताब",
@@ -307,7 +307,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Друзья ребёнка или место, где они встречаются",
   },
   einkaufen: {
-    en: "The shop’s front, or the shopping bag",
+    en: "The front of the store, or the shopping bag",
     de: "Der Laden von außen, oder die Einkaufstasche",
     zh: "商店门口，或者购物袋",
     hi: "दुकान का बाहर का हिस्सा, या थैला",
@@ -316,7 +316,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Вход в магазин или сумка для покупок",
   },
   ausflug: {
-    en: "The packed backpack, or the car or bike you go with",
+    en: "The packed backpack, or the car or bike you’re taking",
     de: "Der gepackte Rucksack oder das Auto oder Rad, mit dem Sie fahren",
     zh: "收拾好的背包，或者你们要坐的车、骑的自行车",
     hi: "भरा हुआ बैग, या कार या साइकिल जिससे आप जाते हैं",
@@ -334,7 +334,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Сумка для бассейна с полотенцем и купальником",
   },
   turnen: {
-    en: "The gym bag, or the hall’s door",
+    en: "The gym bag, or the door of the gym",
     de: "Der Turnbeutel, oder die Tür der Turnhalle",
     zh: "运动袋，或者体操馆的门",
     hi: "जिम का थैला, या हॉल का दरवाज़ा",
@@ -370,7 +370,7 @@ export const PHOTO_HINTS: Record<string, EnglishFirst> = {
     ru: "Торт со свечками или шарики праздника",
   },
   urlaub: {
-    en: "The packed suitcase, or the place you go to",
+    en: "The packed suitcase, or the place you’re going to",
     de: "Der gepackte Koffer oder der Ort, an den Sie fahren",
     zh: "收拾好的行李箱，或者你们要去的地方",
     hi: "भरा हुआ सूटकेस, या वह जगह जहाँ आप जाते हैं",
@@ -460,7 +460,7 @@ export const CHILD_HINT: EnglishFirst = {
 
 /** For the reward's own photo (user request, 4 December 2026): what the child is looking forward to, as it knows it. */
 export const REWARD_HINT: EnglishFirst = {
-  en: "What your child is looking forward to: the playground, the favourite book, the ice cream café – just as your child knows it",
+  en: "What your child is looking forward to: the playground, the favorite book, the ice cream shop – just as your child knows it",
   de: "Worauf sich Ihr Kind freut: der Spielplatz, das Lieblingsbuch, die Eisdiele – so, wie Ihr Kind es kennt",
   zh: "孩子期待的东西：游乐场、最喜欢的书、冰淇淋店——就像孩子熟悉的那样",
   hi: "जिसका आपका बच्चा इंतज़ार करता है: खेल का मैदान, पसंदीदा किताब, आइसक्रीम की दुकान – वैसा ही जैसा बच्चा उसे जानता है",

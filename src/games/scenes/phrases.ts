@@ -247,7 +247,7 @@ const en: ScenePhrases = {
   discoveredCount: (count, total) => `${count} of ${total} discovered`,
   spaceBar: "Space bar",
   keysToggle: "Show the keys in the picture",
-  rotate: "Turn it sideways – the picture gets big",
+  rotate: "Turn it sideways – the picture gets bigger",
 };
 
 // Chinese names are bare nouns (no measure word); Chinese has no articles, gender or plural endings,

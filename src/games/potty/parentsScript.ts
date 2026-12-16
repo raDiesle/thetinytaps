@@ -42,7 +42,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     wait: 5500,
     tap: "next",
     line: {
-      en: "Your child has to go? Open Potty Time – the story starts at once.",
+      en: "Does your child need to go? Open Potty Time – the story starts at once.",
       de: "Ihr Kind muss mal? Öffnen Sie „Aufs Töpfchen“ – die Geschichte beginnt sofort.",
       zh: "孩子要上厕所了？打开“坐便盆”，故事马上开始。",
       hi: "आपके बच्चे को जाना है? “पॉटी पर चलो” खोलिए – कहानी तुरंत शुरू होती है।",
@@ -56,7 +56,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     wait: 4500,
     tap: "next",
     line: {
-      en: "Tapsi the fox has to go too. One tap on the picture or ▶ goes on.",
+      en: "Tapsi the fox needs to go too. One tap on the picture or ▶ moves the story on.",
       de: "Auch Fuchs Tapsi muss mal. Einmal aufs Bild oder auf ▶ tippen, und es geht weiter.",
       zh: "小狐狸塔普西也要上厕所。点一下图片或 ▶，故事就继续。",
       hi: "लोमड़ी टैप्सी को भी जाना है। तस्वीर या ▶ पर एक टैप से कहानी आगे बढ़ती है।",
@@ -70,7 +70,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     wait: 5500,
     tap: "said-pipi",
     line: {
-      en: "Tapsi calls Mama and Papa. You tap what your child said: pee, poop or both.",
+      en: "Tapsi calls Mommy and Daddy. You tap what your child said: pee, poop or both.",
       de: "Tapsi ruft Mama und Papa. Sie tippen an, was Ihr Kind gesagt hat: Pipi, Kaka oder beides.",
       zh: "塔普西叫妈妈和爸爸。请点孩子说的：尿尿、便便，或者都有。",
       hi: "अब टैप्सी की पुकार: मम्मी! पापा! आप वह टैप कीजिए जो आपके बच्चे ने कहा: सू-सू, पॉटी या दोनों।",
@@ -98,7 +98,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     wait: 4500,
     tap: "next",
     line: {
-      en: "Trousers down. Your child does it too, Tapsi shows how.",
+      en: "Pants down. Your child does it too – Tapsi shows how.",
       de: "Hose runter. Ihr Kind macht mit, Tapsi zeigt, wie es geht.",
       zh: "脱裤子。孩子也跟着做，塔普西来示范。",
       hi: "पैंट नीचे। आपका बच्चा भी साथ में करे – टैप्सी को देखकर।",
@@ -112,7 +112,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     wait: 18000,
     tap: "pause",
     line: {
-      en: "While your child sits, a song plays and Tapsi thinks of things that help to let go.",
+      en: "While your child sits, a song plays and Tapsi thinks of things that help your child let go.",
       de: "Während Ihr Kind sitzt, läuft ein Lied, und Tapsi denkt an Dinge, die beim Loslassen helfen.",
       zh: "孩子坐着的时候，会放一首歌，塔普西想着能帮忙放松的事情。",
       hi: "बैठे रहने के दौरान एक गाना बजता है, और टैप्सी के मन में ऐसी चीज़ें आती हैं जो हल्का होने में मदद करती हैं।",
@@ -140,7 +140,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     wait: 8000,
     tap: "check-pipi",
     line: {
-      en: "Something came? Tap the ✓ of what is really in the potty – or “nothing”.",
+      en: "Did something come? Tap the ✓ for what is really in the potty – or “nothing”.",
       de: "Ist etwas gekommen? Tippen Sie auf das ✓ bei dem, was wirklich im Töpfchen ist – oder auf „nichts“.",
       zh: "有了吗？点一下小马桶里真正有的那个 ✓，或者点“没有”。",
       hi: "कुछ आया? जो सच में पॉटी में है, उसका ✓ टैप कीजिए – या “कुछ नहीं”।",
@@ -154,7 +154,7 @@ export const PARENTS_SCRIPT: Beat[] = [
     wait: 2600,
     tap: "next",
     line: {
-      en: "Wipe, trousers up, flush, wash hands – one tap for each.",
+      en: "Wipe, pants up, flush, wash hands – one tap for each.",
       de: "Abwischen, Hose hoch, abziehen, Hände waschen – jedes Mal einmal tippen.",
       zh: "擦一擦、穿裤子、冲水、洗手——每一步点一下。",
       hi: "पोंछना, पैंट ऊपर, फ़्लश, हाथ धोना – हर एक के लिए एक टैप।",

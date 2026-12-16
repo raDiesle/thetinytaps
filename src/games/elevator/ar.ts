@@ -437,7 +437,7 @@ export const AR: Record<string, string> = {
 
   // Films written English first, by their English text (translated on request, 19 November 2026)
   // The ambulance (film)
-  "The ambulance": "سيارة الإسعاف",
+  "The Ambulance": "سيارة الإسعاف",
   "Who needs the ambulance today?": "من يحتاج سيارة الإسعاف اليوم؟",
   "The little bear fell off the bike!": "الدبّ الصغير وقع عن الدرّاجة!",
   "The little bear fell off the scooter!": "الدبّ الصغير وقع عن السكوتر!",
@@ -468,7 +468,7 @@ export const AR: Record<string, string> = {
   "What a day! Everyone is happy.": "يا له من يوم! الفرحة للجميع.",
 
   // From grain to bread (film)
-  "From grain to bread": "من الحبّة إلى الخبز",
+  "From Grain to Bread": "من الحبّة إلى الخبز",
   "This is the farmer's field. Today we sow grain.": "هذا حقل المزارع. اليوم نزرع القمح.",
   "Start the tractor!": "هيّا نشغّل الجرّار!",
   "The tractor puts the seeds into the earth.": "الجرّار يضع البذور في التراب.",
@@ -519,7 +519,7 @@ export const AR: Record<string, string> = {
   "The farmer, the miller and the baker all helped. Thank you!": "المزارع والطحّانة والخبّاز، كلّهم ساعدوا. شكرًا!",
 
   // We build a house (film)
-  "We build a house": "نبني بيتًا",
+  "Building a House": "نبني بيتًا",
   "Here we build a new house. First comes the digger.": "هنا نبني بيتًا جديدًا. أولًا تأتي الحفّارة.",
   "Dig a hole!": "هيّا نحفر حفرة!",
   "The digger digs a big hole.": "الحفّارة تحفر حفرة كبيرة.",
@@ -563,7 +563,7 @@ export const AR: Record<string, string> = {
   "So many helped to build our house. Thank you!": "كثيرون ساعدوا في بناء بيتنا. شكرًا!",
 
   // The rubbish truck (film)
-  "The rubbish truck": "شاحنة القمامة",
+  "The Garbage Truck": "شاحنة القمامة",
   "Today the rubbish truck comes!": "اليوم تأتي شاحنة القمامة!",
   "Which bin goes out today?": "أيّ حاوية نُخرج اليوم؟",
   "The grey bin, with the rubbish bags!": "الحاوية الرمادية، فيها أكياس القمامة!",

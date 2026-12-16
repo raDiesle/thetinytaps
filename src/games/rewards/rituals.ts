@@ -188,7 +188,7 @@ export const RITUALS: Ritual[] = [
     ],
     how: {
       de: "Erst ankommen lassen – trinken, kuscheln, spielen –, dann fragen. Erzählen Sie zuerst von sich: So lernt Ihr Kind, wie Erzählen geht. Beim Blöden erst einmal nur zuhören, nicht gleich lösen. Den Kleinsten reicht ein Wort oder ein Zeigen.",
-      en: "Let your child arrive first – a drink, a cuddle, some play – then ask. Tell about yourself first: that is how your child learns how telling works. When something was rotten, just listen at first, don't fix it straight away. For the littlest ones a word or pointing is enough.",
+      en: "Let your child arrive first – a drink, a cuddle, some play – then ask. Talk about your own day first: that is how your child learns to share. When something was rotten, just listen at first, don't fix it right away. For the littlest ones a word or pointing is enough.",
       zh: "先让孩子安顿下来——喝点水、抱一抱、玩一会儿——再问。您先讲讲自己：这样孩子就学会怎么讲述。遇到不开心的事，先只是倾听，不急着解决。最小的孩子说一个词或指一指就够了。",
       hi: "पहले बच्चे को सहज होने दें – कुछ पीना, गले लगना, खेलना – फिर पूछें। पहले अपने बारे में बताएँ: ऐसे बच्चा सीखता है कि बातें कैसे बताई जाती हैं। बुरी बात पर पहले सिर्फ़ सुनें, तुरंत हल न करें। सबसे छोटों के लिए एक शब्द या इशारा काफ़ी है।",
       es: "Primero deje que su peque llegue: beber algo, un abrazo, jugar un rato; después pregunte. Cuente usted primero: así su peque aprende cómo se cuenta algo. Ante lo feo, al principio solo escuche, sin resolverlo enseguida. A los más pequeños les basta una palabra o señalar.",
@@ -355,7 +355,7 @@ export const RITUALS: Ritual[] = [
     ],
     how: {
       de: "Leise, beim Kuscheln, wenn das Licht schon aus ist. Jeden Abend gleich: Das gibt Halt und macht das Einschlafen leichter. Mag Ihr Kind nicht nachsprechen, sagen Sie die Sätze allein – sie kommen trotzdem an.",
-      en: "Quietly, cuddling, when the light is already off. The same every evening: it gives security and makes falling asleep easier. If your child doesn't want to repeat them, say the sentences alone – they still reach your child.",
+      en: "Quietly, cuddling, when the light is already off. The same every evening: it helps your child feel safe and makes falling asleep easier. If your child doesn't want to repeat them, say the sentences alone – they still reach your child.",
       zh: "轻声地，依偎着，在灯已经关了的时候。每晚都一样：这带来安全感，也让入睡更容易。孩子不想跟着说时，您就自己说——这些话依然会传到孩子心里。",
       hi: "धीरे से, गले लगाते हुए, जब बत्ती बुझ चुकी हो। हर शाम एक जैसा: इससे सहारा मिलता है और नींद आसानी से आती है। बच्चा दोहराना न चाहे, तो आप अकेले ही वाक्य कहें – वे फिर भी दिल तक पहुँचते हैं।",
       es: "En voz baja, abrazándose, con la luz ya apagada. Cada noche igual: eso da seguridad y facilita dormirse. Si su peque no quiere repetirlas, diga usted las frases: llegan igualmente.",

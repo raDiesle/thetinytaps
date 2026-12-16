@@ -19,7 +19,7 @@ export const KITA_STORY_TITLE: Localized = {
  * „Bei der Tagesmutter“ (src/games/childminder). English first, since it came with that second story (23 November 2026).
  */
 export const KITA_CENTRE_KIND: EnglishFirst = {
-  en: "At a daycare centre",
+  en: "At a daycare center",
   de: "In der Kita",
   zh: "在托儿所",
   hi: "डेकेयर सेंटर में",

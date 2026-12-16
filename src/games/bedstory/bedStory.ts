@@ -208,7 +208,7 @@ export const BED_STORY: BedChapter[] = [
   },
   {
     id: "sicher",
-    title: "Safe and Cosy",
+    title: "Safe and Cozy",
     step: "sicher",
     pages: [
       {

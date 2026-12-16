@@ -171,7 +171,7 @@ export const CATEGORIES: Category[] = [
         title: { de: "Timer", ru: "Таймер", en: "Timer", zh: "计时器", hi: "टाइमर", es: "Temporizador", ar: "المؤقّت" },
         blurb: {
           de: "Warten in Bildern: Scheibe, Sanduhr, Kerze",
-          en: "Wait with a train, hourglass or candle",
+          en: "Wait with a disc, hourglass or candle",
           zh: "用图画等待：火车、沙漏、蜡烛",
           hi: "इंतज़ार: ट्रेन, रेत घड़ी, मोमबत्ती",
           es: "Esperar con tren, reloj de arena o vela",
@@ -431,7 +431,7 @@ export const CATEGORIES: Category[] = [
         },
         blurb: {
           de: "Aufzug fahren, Wege gehen, sammeln",
-          en: "Ride the lift, walk the trails, collect",
+          en: "Elevator rides, trails, things to collect",
           zh: "坐电梯、走小路、收集东西",
           hi: "लिफ़्ट, रास्ते और चीज़ें जमा करना",
           es: "Ascensor, caminos y cosas que recoger",
@@ -453,7 +453,7 @@ export const CATEGORIES: Category[] = [
         },
         blurb: {
           de: "Hüpfen, strecken, ducken – mitmachen",
-          en: "Hop, stretch, sneak – join in",
+          en: "Hop, stretch, duck – join in",
           zh: "跳一跳、伸一伸、悄悄走——一起动",
           hi: "कूदना, खिंचना, दबे पाँव चलना – साथ में",
           es: "Saltar, estirarse, agacharse: ¡a moverse!",

@@ -436,7 +436,7 @@ export const ZH: Record<string, string> = {
 
   // Films written English first, by their English text (translated on request, 19 November 2026)
   // The ambulance (film)
-  "The ambulance": "救护车",
+  "The Ambulance": "救护车",
   "Who needs the ambulance today?": "今天谁需要救护车？",
   "The little bear fell off the bike!": "小熊从自行车上摔下来了！",
   "The little bear fell off the scooter!": "小熊从滑板车上摔下来了！",
@@ -467,7 +467,7 @@ export const ZH: Record<string, string> = {
   "What a day! Everyone is happy.": "真是忙碌的一天！大家都很开心。",
 
   // From grain to bread (film)
-  "From grain to bread": "从麦粒到面包",
+  "From Grain to Bread": "从麦粒到面包",
   "This is the farmer's field. Today we sow grain.": "这是农夫的田地。今天我们来种麦子。",
   "Start the tractor!": "开动拖拉机！",
   "The tractor puts the seeds into the earth.": "拖拉机把种子种进土里。",
@@ -518,7 +518,7 @@ export const ZH: Record<string, string> = {
   "The farmer, the miller and the baker all helped. Thank you!": "农夫、磨坊主和面包师傅都帮了忙。谢谢你们！",
 
   // We build a house (film)
-  "We build a house": "我们盖房子",
+  "Building a House": "我们盖房子",
   "Here we build a new house. First comes the digger.": "我们在这里盖一座新房子。先来的是挖掘机。",
   "Dig a hole!": "挖个坑！",
   "The digger digs a big hole.": "挖掘机挖了一个大坑。",
@@ -562,7 +562,7 @@ export const ZH: Record<string, string> = {
   "So many helped to build our house. Thank you!": "好多人帮我们盖房子。谢谢大家！",
 
   // The rubbish truck (film)
-  "The rubbish truck": "垃圾车",
+  "The Garbage Truck": "垃圾车",
   "Today the rubbish truck comes!": "今天垃圾车要来！",
   "Which bin goes out today?": "今天把哪个垃圾桶推出去？",
   "The grey bin, with the rubbish bags!": "灰色的垃圾桶，装着垃圾袋！",

@@ -1027,7 +1027,7 @@ const party: Scene = {
 export const HAUS: Film = {
   id: "haus",
   first: "en",
-  title: "We build a house",
+  title: "Building a House",
   end: "So many helped to build our house. Thank you!",
   scenes: (picks) => (picks[0] ? [dig, walls, crane, moveIn, party] : [dig]),
 };

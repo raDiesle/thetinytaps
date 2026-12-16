@@ -17,7 +17,7 @@ export const CHART_TYPES: { id: ChartType; emoji: string; label: Localized }[] =
   {
     id: "board",
     emoji: "🌟",
-    label: { de: "Belohnungstafel", en: "Reward chart", zh: "奖励表", hi: "इनाम चार्ट", es: "Tabla de premios", ar: "لوحة المكافآت", ru: "Таблица наград" },
+    label: { de: "Belohnungstafel", en: "Reward Chart", zh: "奖励表", hi: "इनाम चार्ट", es: "Tabla de premios", ar: "لوحة المكافآت", ru: "Таблица наград" },
   },
   {
     id: "plan",
@@ -189,7 +189,7 @@ export const TASKS: CatalogTask[] = [
   {
     id: "eincremen",
     emoji: "🧴",
-    label: { de: "Eincremen", en: "Put on cream", zh: "擦润肤霜", hi: "क्रीम लगाना", es: "Ponerse crema", ar: "وضع الكريم", ru: "Мазаться кремом" },
+    label: { de: "Eincremen", en: "Put on lotion", zh: "擦润肤霜", hi: "क्रीम लगाना", es: "Ponerse crema", ar: "وضع الكريم", ru: "Мазаться кремом" },
   },
   {
     id: "anschnallen",
@@ -235,7 +235,7 @@ export const REWARDS: CatalogReward[] = [
     emoji: "📖",
     label: {
       de: "Lieblingsbuch lesen",
-      en: "Read a favourite book",
+      en: "Read a favorite book",
       zh: "读最爱的书",
       hi: "पसंदीदा किताब पढ़ना",
       es: "Leer el cuento favorito",
@@ -364,7 +364,7 @@ export const MARKS: CatalogMark[] = [
     outline:
       "M50 28 A22 22 0 1 1 50 72 A22 22 0 1 1 50 28 Z M50 4 L50 18 M50 82 L50 96 M4 50 L18 50 M82 50 L96 50 M17 17 L27 27 M73 73 L83 83 M17 83 L27 73 M73 27 L83 17",
   },
-  { id: "kaefer", emoji: "🐞", label: { de: "Marienkäfer", en: "Ladybird", zh: "瓢虫", hi: "लेडीबर्ड", es: "Mariquita", ar: "دعسوقة", ru: "Божья коровка" } },
+  { id: "kaefer", emoji: "🐞", label: { de: "Marienkäfer", en: "Ladybug", zh: "瓢虫", hi: "लेडीबर्ड", es: "Mariquita", ar: "دعسوقة", ru: "Божья коровка" } },
   { id: "schmetterling", emoji: "🦋", label: { de: "Schmetterling", en: "Butterfly", zh: "蝴蝶", hi: "तितली", es: "Mariposa", ar: "فراشة", ru: "Бабочка" } },
   { id: "pfote", emoji: "🐾", label: { de: "Pfote", en: "Paw", zh: "爪印", hi: "पंजा", es: "Huella", ar: "أثر قدم", ru: "Лапка" } },
   { id: "smiley", emoji: "😊", label: { de: "Lachgesicht", en: "Smiley face", zh: "笑脸", hi: "मुस्कान", es: "Carita feliz", ar: "وجه ضاحك", ru: "Улыбка" } },
@@ -545,7 +545,7 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
   { id: "dots", label: { en: "Dotted", de: "Gepunktet", zh: "点线", hi: "बिंदुदार", es: "De puntos", ar: "منقّط", ru: "Точки" } },
   {
     id: "wide",
-    label: { en: "Wide, in colour", de: "Breit in Farbe", zh: "宽彩色边", hi: "चौड़ी रंगीन", es: "Ancho de color", ar: "عريض ملوّن", ru: "Широкая цветная" },
+    label: { en: "Wide, in color", de: "Breit in Farbe", zh: "宽彩色边", hi: "चौड़ी रंगीन", es: "Ancho de color", ar: "عريض ملوّن", ru: "Широкая цветная" },
   },
 ];
 
@@ -769,7 +769,7 @@ export const TEMPLATES: Template[] = [
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     hint: {
       de: "Morgens anziehen, abends baden, Zähne putzen bei beidem – auf einer Seite",
-      en: "Get dressed in the morning, bath in the evening, brush teeth at both – on one page",
+      en: "Get dressed in the morning, bath in the evening, brush teeth both times – on one page",
       zh: "早上穿衣，晚上洗澡，早晚都刷牙——都在一页上",
       hi: "सुबह कपड़े पहनना, शाम को नहाना, दोनों बार दाँत साफ़ करना – एक ही पेज पर",
       es: "Vestirse por la mañana, bañarse por la noche y lavarse los dientes en ambos momentos, en una sola página",
@@ -861,7 +861,7 @@ export const TEMPLATES: Template[] = [
     mark: "herz",
     hint: {
       de: "Töpfchen und eigenes Bett, für größere Ziele",
-      en: "Potty and own bed, for bigger goals",
+      en: "Potty and sleeping in their own bed, for bigger goals",
       zh: "便盆和自己睡，适合更大的目标",
       hi: "पॉटी और अपना बिस्तर, बड़े लक्ष्यों के लिए",
       es: "Orinal y cama propia, para metas más grandes",
@@ -888,7 +888,7 @@ export const TEMPLATES: Template[] = [
     mark: "stern",
     hint: {
       de: "Kurz und bald: für die Kleinsten",
-      en: "Short and soon: for the littlest",
+      en: "Short and quick: for the littlest ones",
       zh: "短而快：给最小的孩子",
       hi: "छोटा और जल्दी: सबसे छोटों के लिए",
       es: "Corto y pronto: para los más peques",
@@ -901,7 +901,7 @@ export const TEMPLATES: Template[] = [
     emoji: "🛏️",
     label: {
       de: "7 Nächte im eigenen Bett",
-      en: "7 nights in own bed",
+      en: "7 nights in my own bed",
       zh: "在自己床上睡7晚",
       hi: "अपने बिस्तर में 7 रातें",
       es: "7 noches en la cama propia",
@@ -915,7 +915,7 @@ export const TEMPLATES: Template[] = [
     mark: "herz",
     hint: {
       de: "Jede Nacht im eigenen Bett ein Herz",
-      en: "A heart for every night in own bed",
+      en: "A heart for every night in their own bed",
       zh: "每在自己床上睡一晚，就得一颗爱心",
       hi: "अपने बिस्तर में हर रात एक दिल",
       es: "Un corazón por cada noche en la cama propia",
@@ -976,7 +976,7 @@ export const ACTIVITIES: CatalogTask[] = [
     emoji: "🎂",
     label: { de: "Geburtstag", en: "Birthday", zh: "生日", hi: "जन्मदिन", es: "Cumpleaños", ar: "عيد الميلاد", ru: "День рождения" },
   },
-  { id: "urlaub", emoji: "🏖️", label: { de: "Urlaub", en: "Holiday", zh: "度假", hi: "छुट्टियाँ", es: "Vacaciones", ar: "العطلة", ru: "Отпуск" } },
+  { id: "urlaub", emoji: "🏖️", label: { de: "Urlaub", en: "Vacation", zh: "度假", hi: "छुट्टियाँ", es: "Vacaciones", ar: "العطلة", ru: "Отпуск" } },
 ];
 
 /**
@@ -1150,7 +1150,7 @@ export const NOW_WAYS: NowWay[] = [
     field: false,
     emoji: "⬆️",
     label: {
-      en: "An arrow shows what’s up",
+      en: "An arrow shows the current card",
       de: "Ein Pfeil zeigt, was dran ist",
       zh: "箭头指出现在做什么",
       hi: "तीर बताता है कि अभी क्या है",
@@ -1298,7 +1298,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
   {
     id: "wochenplan",
     emoji: "📅",
-    label: { de: "Wochenplan", en: "Week plan", zh: "一周计划", hi: "हफ़्ते की योजना", es: "Plan semanal", ar: "خطة الأسبوع", ru: "План на неделю" },
+    label: { de: "Wochenplan", en: "Weekly plan", zh: "一周计划", hi: "हफ़्ते की योजना", es: "Plan semanal", ar: "خطة الأسبوع", ru: "План на неделю" },
     view: "week",
     days: [
       ["kita", "turnen"],
@@ -1345,7 +1345,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     },
     hint: {
       de: "Ein Feld für jede Nacht bis zum Geburtstag, zum Urlaub oder bis Oma kommt",
-      en: "A field for every night until the birthday, the holiday or until Grandma comes",
+      en: "A field for every night until the birthday, the vacation or Grandma’s visit",
       zh: "每个晚上一格，直到生日、假期或奶奶来的那天",
       hi: "जन्मदिन, छुट्टी या दादी के आने तक हर रात के लिए एक खाना",
       es: "Una casilla por noche hasta el cumpleaños, las vacaciones o la visita de la abuela",

@@ -73,7 +73,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
           ? t({
               de: "Gesuchte Taste aufleuchten lassen, wenn es länger dauert",
               ru: "Подсвечивать нужную клавишу, если поиск затянулся",
-              en: "Light up the wanted key when it takes a while",
+              en: "Light up the right key when it takes a while",
               zh: "找得久了，让要找的键亮起来",
               hi: "देर लगे तो ढूँढा जा रहा बटन चमकाएँ",
               es: "Iluminar la tecla buscada si tarda",
@@ -354,7 +354,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                       label: t({
                         de: "🦘 Tu-Wörter",
                         ru: "🦘 Слова-действия",
-                        en: "🦘 Doing words",
+                        en: "🦘 Action words",
                         zh: "🦘 动作词",
                         hi: "🦘 क्रिया-शब्द",
                         es: "🦘 Acciones",
@@ -411,7 +411,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
               value={settings.bigKeys}
               onChange={(bigKeys) => update({ bigKeys })}
               options={[
-                { value: "auto", label: t({ en: "Big keys, 3 to 6 by themselves" }) },
+                { value: "auto", label: t({ en: "Big keys, 3 to 6, automatically" }) },
                 { value: "3", label: "3" },
                 { value: "4", label: "4" },
                 { value: "6", label: "6" },
