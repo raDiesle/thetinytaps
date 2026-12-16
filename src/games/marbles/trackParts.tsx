@@ -1,22 +1,20 @@
-// The drawn parts of the marble run's wall (`Run` in TrackLevel.tsx draws them): the spots and their parts, the shelf,
-// xylophones, switch, barrier, looping, drums, chimes, tunnel, and the wooden world (`WOODEN`) the other worlds replace,
+// The drawn parts of the marble run's wall (`Run` in TrackLevel.tsx draws them; the spots' parts are in spotParts.tsx): the
+// shelf, xylophones, switch, barrier, looping, drums, chimes, tunnel, and the wooden world (`WOODEN`) the other worlds replace,
 // with its own stretch down the lower wall (helix tower, step lifter, tipping troughs).
-import { memo, useContext, useId, type PointerEvent, type ReactNode } from "react";
-import { VIEW_W, wobble, decay, wobbleSeconds } from "./level";
+import { memo, useId, type PointerEvent, type ReactNode } from "react";
+import { VIEW_W, wobble, decay } from "./level";
 import { Ball, BAR_COLORS, type BallLook, Rail, STAR_POINTS, still } from "./parts";
 import { HELIX, helixAt, LIFTER, lifterAt, sample, STRETCHES, TAU, TROUGHS, UNDER, WOOD_CUES } from "./trackStretches";
-import { type EndProps, INK, type StretchArtProps, type ThingProps, TrackLook, type TrackTheme } from "./trackTheme";
+import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
 import { BALL_R, type Pt } from "./path";
 import { playBlub, playBoing, playClimbNote, playClonk, playKnock, playPlop, playPop, playRumble, playThump } from "@/lib/sfx";
 import { playBells } from "@/lib/realSounds";
 import {
   BARS,
   BASKET,
-  bellIn,
   CHIME_BEAM,
   CHIMES,
   DRUMS,
-  funnelIn,
   GATE,
   HOPPER,
   LOOP,
@@ -29,26 +27,20 @@ import {
   rowY,
   SHELF,
   shelfSpot,
-  slotBoard,
-  slotMiddle,
   SWITCH,
   TRACK_H,
-  trampolineIn,
   TUNNEL,
   turnSide,
-  wheelIn,
-  type Piece,
+  type Place,
   type Roller,
   type Row,
-  type Slot,
   type Turn,
 } from "./track";
+import { BELL, FUNNEL, TRAMPOLINE, WHEEL } from "./spotParts";
+import { TrackRail, useLook } from "./trackLook";
 import { anyStirring, Piece as Layer, stirring } from "./trackPieces";
 import { RIDER_R, type Rider, RiderBall, type RiderLook } from "./riders";
-
-/** How a hit bell swings and a hit funnel shakes: how far, how fast and how quickly it dies away (`wobble`'s arguments). */
-const BELL_SWING = [24, 13, 2.2] as const;
-const FUNNEL_SHAKE = [0.07, 24, 6] as const;
+import { WOOD_TOYS } from "./woodSpots";
 
 /** The flag springs up out of the full basket; then the level is done. */
 const FLAG_MS = 500;
@@ -60,13 +52,6 @@ export const FLAP_UP = -90;
 export const FLAP_DOWN = 0;
 /** The golden star the tunnel puts on a marble, and the ring of the sunny glow that marks what to tap. */
 export const STAR_GOLD = "#ffd23f";
-
-/** The slightly darker board a spot sits on, with a dashed edge: here something can be swapped. */
-export const SpotBoard = still(function SpotBoard({ slot }: { slot: Slot }) {
-  const { board } = useLook();
-  const b = slotBoard(slot);
-  return <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="28" fill={board.fill} stroke={board.edge} strokeWidth="4" strokeDasharray="14 10" />;
-});
 
 /** A thing on the run (or bigger by `scale`, on the shelf), its middle at `x`, `y`, turned by `spin` as it rolls; the run's world draws it. */
 export function RollerBody({
@@ -433,89 +418,6 @@ export function Gate({ rang }: { rang: number }) {
   );
 }
 
-/**
- * The part in one spot, behind the marbles (`back`) or in front of them
- * (`front`). A part that has just been put in pops up from small.
- */
-export const Spot = still(function Spot({
-  slot,
-  piece,
-  age,
-  hitAge,
-  angle,
-  layer,
-}: {
-  slot: Slot;
-  piece: Piece;
-  age: number;
-  hitAge: number;
-  angle: number;
-  layer: "back" | "front";
-}) {
-  // A part just put in pops up from small (`pop`); a funnel wobbles a little when a marble swirls in or a finger taps it.
-  const pop = age >= 0 && age < 1.5 ? 1 - 0.45 * decay(age * 7) * Math.cos(age * 22) : 1;
-  const k = pop * (piece === "funnel" ? 1 + wobble(hitAge, ...FUNNEL_SHAKE) : 1);
-  const m = slotMiddle(slot);
-  // A bell swinging or a funnel shaking after a hit is a layer of its own, turned or grown as a whole (`Layer`), so the
-  // run's big svgs are not painted again in every frame of it: each marble rolling through the first rows hit them
-  // within the first seconds of the run (A-41). While the part pops up it stays inline, grown with the spot.
-  const swinging = pop === 1 && stirring(hitAge, wobbleSeconds(piece === "funnel" ? FUNNEL_SHAKE[2] : BELL_SWING[2]));
-  let body: ReactNode = null;
-  switch (piece) {
-    case "bell": {
-      const { pivot } = bellIn(slot);
-      body =
-        layer === "back" ? (
-          <TrackRail a={slot.from} b={slot.to} />
-        ) : (
-          <g>
-            <line x1={pivot.x} y1={pivot.y - 44} x2={pivot.x} y2={pivot.y} stroke={INK} strokeWidth="5" strokeLinecap="round" />
-            <circle cx={pivot.x} cy={pivot.y - 44} r="7" fill="#8a5a2b" stroke={INK} strokeWidth="3" />
-            <Layer
-              layer="front"
-              rest={!swinging}
-              box={{ x: pivot.x - 40, y: pivot.y - 6, w: 80, h: 86 }}
-              turn={{ deg: wobble(hitAge, ...BELL_SWING), x: pivot.x, y: pivot.y }}
-            >
-              <Bell x={pivot.x} y={pivot.y} />
-            </Layer>
-          </g>
-        );
-      break;
-    }
-    case "trampoline":
-      body = layer === "back" ? <Trampoline slot={slot} dip={hitAge >= 0 && hitAge < 1 ? 16 * decay(hitAge * 7) * Math.cos(hitAge * 24) : 0} /> : null;
-      break;
-    case "funnel": {
-      const f = funnelIn(slot);
-      const out = { x: f.cx - slot.dir * 20, y: slot.to.y };
-      // The whole funnel shakes round the spot's middle, the rail out of it with it, as one layer behind the rolling
-      // things and one in front.
-      const x0 = Math.min(f.cx - f.rx, out.x, slot.to.x) - 24;
-      const x1 = Math.max(f.cx + f.rx, out.x, slot.to.x) + 24;
-      const y0 = f.rimY - f.ry - 24;
-      const box = { x: x0, y: y0, w: x1 - x0, h: Math.max(f.spoutY + 12, slot.to.y) + 24 - y0 };
-      return (
-        <Layer layer={layer} rest={!swinging} box={box} turn={{ deg: 0, x: m.x, y: m.y, scale: k }}>
-          {layer === "back" ? (
-            <g>
-              <ellipse cx={f.cx} cy={f.rimY} rx={f.rx} ry={f.ry} fill="#1b8fc4" opacity="0.45" />
-              <TrackRail a={out} b={slot.to} />
-            </g>
-          ) : (
-            <Funnel slot={slot} />
-          )}
-        </Layer>
-      );
-    }
-    case "wheel":
-      // A layer of its own, which grows round the slot's middle (the wheel's) by itself.
-      return layer === "back" ? <PaddleWheel slot={slot} angle={angle} grow={k} /> : null;
-  }
-  if (!body) return null;
-  return <g transform={`translate(${m.x} ${m.y}) scale(${k}) translate(${-m.x} ${-m.y})`}>{body}</g>;
-});
-
 /** The wall at a turn, with a round bumper where the marble hits it; the bumper flashes `age` seconds after a hit. */
 export const Wall = still(function Wall({ turn, index, age }: { turn: Turn; index: number; age: number }) {
   const { post } = useLook();
@@ -639,41 +541,6 @@ export const Hopper = still(function Hopper() {
   );
 });
 
-/** The paddle wheel, drawn once round its middle (all round, so it may turn whole) and turned as a layer of its own. */
-const PaddleWheelArt = memo(function PaddleWheelArt({ slot }: { slot: Slot }) {
-  const WHEEL = wheelIn(slot);
-  return (
-    <g transform={`translate(${WHEEL.cx} ${WHEEL.cy})`}>
-      <circle r={WHEEL.r} fill="#bde9ff88" stroke={INK} strokeWidth="4" />
-      {Array.from({ length: 8 }, (_, i) => (
-        <g key={i} transform={`rotate(${i * 45})`}>
-          <line x1="14" y1="0" x2={WHEEL.r - 4} y2="0" stroke="#3a86ff" strokeWidth="9" strokeLinecap="round" />
-          <rect x={WHEEL.r - 30} y="-5" width="26" height="22" rx="4" fill="#00b4d8" stroke={INK} strokeWidth="2.5" />
-        </g>
-      ))}
-      <circle r="18" fill="#ffb703" stroke={INK} strokeWidth="4" />
-    </g>
-  );
-});
-
-/**
- * The wheel turning (`angle`, radians) and popping up (`grow`) as a small layer of its own: turning inside the run's big
- * svg, it had a phone paint all of that svg again in every frame while it spun and slowly stopped (perf, 26 November 2026).
- */
-function PaddleWheel({ slot, angle, grow }: { slot: Slot; angle: number; grow: number }) {
-  const WHEEL = wheelIn(slot);
-  const r = WHEEL.r + 6;
-  return (
-    <Layer
-      layer="back"
-      box={{ x: WHEEL.cx - r, y: WHEEL.cy - r, w: 2 * r, h: 2 * r }}
-      turn={{ deg: (angle * 180) / Math.PI, x: WHEEL.cx, y: WHEEL.cy, scale: grow }}
-    >
-      <PaddleWheelArt slot={slot} />
-    </Layer>
-  );
-}
-
 /** The flag that springs up out of the full basket: `rise` from 0 to 1, swaying by `sway` degrees. */
 function Flag({ rise, sway }: { rise: number; sway: number }) {
   const x = (BASKET.x0 + BASKET.x1) / 2;
@@ -685,62 +552,6 @@ function Flag({ rise, sway }: { rise: number; sway: number }) {
       <path d="M5 4 L120 34 L5 66 Z" fill="#ff5d73" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       <path d="M5 24 L60 34 L5 46 Z" fill="#ffd23f" />
       <circle cx="0" cy="-4" r="11" fill="#ffd23f" stroke={INK} strokeWidth="3" />
-    </g>
-  );
-}
-
-/** A bell hanging from `x`, `y` (its `Layer` swings it). */
-function Bell({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path
-        d="M-4 0 L4 0 L5 12 C22 16 28 34 30 58 L34 64 L-34 64 L-30 58 C-28 34 -22 16 -5 12 Z"
-        fill="#ffc93c"
-        stroke={INK}
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path d="M-18 28 C-16 22 -12 19 -8 18" stroke="#fff9" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <circle cx="0" cy="70" r="7" fill="#c98a00" stroke={INK} strokeWidth="3" />
-    </g>
-  );
-}
-
-/** A little trampoline on four legs; its mat sags by `dip` when a marble lands. */
-function Trampoline({ slot, dip }: { slot: Slot; dip: number }) {
-  const { x, y, half } = trampolineIn(slot);
-  return (
-    <g>
-      {[-half + 10, half - 10].map((dx) => (
-        <line key={dx} x1={x + dx} y1={y} x2={x + dx * 1.15} y2={y + 34} stroke={INK} strokeWidth="6" strokeLinecap="round" />
-      ))}
-      <path d={`M${x - half} ${y} Q${x} ${y + 2 * dip} ${x + half} ${y}`} fill="none" stroke="#3a86ff" strokeWidth="9" strokeLinecap="round" />
-      {[-half, half].map((dx) => (
-        <circle key={dx} cx={x + dx} cy={y} r="8" fill="#ff5d73" stroke={INK} strokeWidth="3" />
-      ))}
-    </g>
-  );
-}
-
-function Funnel({ slot }: { slot: Slot }) {
-  const { cx, rimY, rx, ry, spoutY, spoutW } = funnelIn(slot);
-  const half = spoutW / 2;
-  return (
-    <g>
-      <path
-        d={`M${cx - rx} ${rimY} A${rx} ${ry} 0 0 0 ${cx + rx} ${rimY} L${cx + half} ${spoutY - 24} L${cx + half} ${spoutY + 12} L${cx - half} ${spoutY + 12} L${cx - half} ${spoutY - 24} Z`}
-        fill="#4cc9f0"
-        opacity="0.38"
-      />
-      <path
-        d={`M${cx - rx} ${rimY} L${cx - half} ${spoutY - 24} L${cx - half} ${spoutY + 12} L${cx + half} ${spoutY + 12} L${cx + half} ${spoutY - 24} L${cx + rx} ${rimY}`}
-        fill="none"
-        stroke={INK}
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      <ellipse cx={cx} cy={rimY} rx={rx} ry={ry} fill="none" stroke={INK} strokeWidth="4" />
-      <path d={`M${cx - rx + 28} ${rimY + 26} L${cx - half - 4} ${spoutY - 30}`} stroke="#fffa" strokeWidth="6" strokeLinecap="round" />
     </g>
   );
 }
@@ -980,24 +791,21 @@ export const WOODEN: TrackTheme = {
   magic: true,
   riders: true,
   End: WoodenEnd,
+  pieces: [BELL, ...WOOD_TOYS, TRAMPOLINE, FUNNEL, WHEEL],
+  build: ["bell", "clock", "funnel", "pipes", "chick", "dominoes"],
   stretch: STRETCHES.wood,
   StretchArt: WoodenStretch,
   cue: woodenCue,
 };
 
-/** The run's world, inside the run. */
-function useLook(): TrackTheme {
-  return useContext(TrackLook) ?? WOODEN;
-}
-
-/** A rail in the run's world. */
-export const TrackRail = still(function TrackRail(props: { a: Pt; b: Pt }) {
-  const { Rail: WorldRail } = useLook();
-  return <WorldRail {...props} />;
-});
-
 /** The world's own stretch (`TrackTheme.StretchArt`), drawn again only when a cue's age changes. */
 export const StretchArt = still(function StretchArt(props: StretchArtProps) {
   const { StretchArt: Art } = useLook();
   return <Art {...props} />;
+});
+
+/** A world's own station at `place` (`TrackTheme.stations`), drawn again only when one of its cues' ages changes. */
+export const StationArt = still(function StationArt({ place, ...props }: StretchArtProps & { place: Place }) {
+  const station = useLook().stations?.[place];
+  return station ? <station.Art {...props} /> : null;
 });

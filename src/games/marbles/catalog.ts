@@ -39,7 +39,7 @@ export const LEVELS: LevelEntry[] = [
   { id: "track", emoji: "🎢", kind: "runs", seconds: 50, load: () => runs().then((m) => m.TrackLevel) },
   { id: "colortrack", emoji: "🎨", kind: "runs", seconds: 50, load: () => runs().then((m) => m.ColorTrackLevel) },
   { id: "snowtrack", emoji: "☃️", kind: "runs", seconds: 45, load: () => runs().then((m) => m.SnowTrackLevel) },
-  { id: "spacetrack", emoji: "🪐", kind: "runs", seconds: 45, load: () => runs().then((m) => m.SpaceTrackLevel) },
+  { id: "spacetrack", emoji: "🪐", kind: "runs", seconds: 50, load: () => runs().then((m) => m.SpaceTrackLevel) },
   { id: "slidetrack", emoji: "🛟", kind: "runs", seconds: 50, load: () => runs().then((m) => m.SlideTrackLevel) },
   { id: "sitetrack", emoji: "🏗️", kind: "runs", seconds: 50, load: () => runs().then((m) => m.SiteTrackLevel) },
   { id: "machine", emoji: "⚙️", kind: "machines", seconds: 60, load: () => import("./MachineLevel").then((m) => m.MachineLevel) },

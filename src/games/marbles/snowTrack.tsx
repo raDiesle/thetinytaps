@@ -8,6 +8,8 @@ import { memo, type PointerEvent, useId } from "react";
 import { playBlub, playHop, playLift, playPuff, playRumble, playSleigh, playSlide, playSqueak, playThump, playTwinkle, playWhoosh } from "@/lib/sfx";
 import { VIEW_W, wobble, decay } from "./level";
 import { arc, BALL_R, type Pt } from "./path";
+import { Sledge, SHADE, SNOW, SNOW_SPOTS } from "./snowSpots";
+import { SNOW_STATIONS } from "./snowStations";
 import { TRACK_H } from "./track";
 import { anyStirring, Piece } from "./trackPieces";
 import { BOB, CHAIRLIFT, INRUN, JUMP, OUTRUN, railPath, SNOW_CUES, STRETCHES, UNDER } from "./trackStretches";
@@ -30,9 +32,6 @@ const PARTS: Pt[] = [
   { x: SX, y: BALLS[1].y },
   { x: SX, y: BALLS[2].y - 40 },
 ];
-
-const SNOW = "#fbfdff";
-const SHADE = "#d6e9f7";
 
 /** A part that has just come pops up from small. */
 const pop = (age: number) => (age < 0 ? 0 : age < 1.2 ? 1 - decay(age * 8) * Math.cos(age * 20) : 1);
@@ -432,6 +431,12 @@ function ChairCarrier({ layer }: { layer: "back" | "front" }) {
   );
 }
 
+/** What carries a thing: the sledge of its spot's hill, or the chair of the lift. */
+function SnowCarrier({ layer, by }: { layer: "back" | "front"; by?: string }) {
+  if (!by) return <ChairCarrier layer={layer} />;
+  return layer === "back" ? <Sledge dir={by === "sledge" ? 1 : -1} /> : null;
+}
+
 /** What the snow stretch sounds like. */
 function snowCue(cue: number) {
   if (cue === SNOW_CUES.takeoff) playWhoosh();
@@ -469,8 +474,11 @@ export const SNOW_TRACK: TrackTheme = {
   End: SnowmanEnd,
   landAt: (i) => PARTS[Math.min(i, PARTS.length - 1)],
   absorb: true,
+  pieces: SNOW_SPOTS,
+  build: ["sledge", "floes", "igloo", "seal", "drift", "snowflake"],
+  stations: SNOW_STATIONS,
   stretch: STRETCHES.snow,
   StretchArt: SnowStretch,
   cue: snowCue,
-  Carrier: ChairCarrier,
+  Carrier: SnowCarrier,
 };
