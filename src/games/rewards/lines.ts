@@ -33,7 +33,7 @@ export const REWARD_LINES = {
   dayFull: {
     de: "Super! Der Tag ist voll!",
     en: "Super! Everything is done for today!",
-    zh: "太棒了！今天满啦！",
+    zh: "太棒了！今天的星星集满啦！",
     hi: "शाबाश! आज का दिन पूरा हो गया!",
     es: "¡Genial! ¡El día está completo!",
     ar: "رائع! اكتمل اليوم!",

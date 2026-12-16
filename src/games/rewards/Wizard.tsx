@@ -351,7 +351,7 @@ const KIND_HINTS: Record<ChartKind, EnglishFirst> = {
   countdown: {
     en: "Hours or nights to wait until a big day",
     de: "Stunden oder Nächte warten bis zum großen Tag",
-    zh: "等到重要日子前的小时或夜晚",
+    zh: "离大日子还有几个小时或几个晚上",
     hi: "बड़े दिन तक इंतज़ार के घंटे या रातें",
     es: "Horas o noches de espera hasta el gran día",
     ar: "ساعات أو ليالٍ من الانتظار حتى اليوم الكبير",
@@ -363,7 +363,7 @@ const KIND_HINTS: Record<ChartKind, EnglishFirst> = {
 const SAVES_HINT: EnglishFirst = {
   en: "Saves the chart",
   de: "Speichert die Tafel",
-  zh: "先保存",
+  zh: "会先保存这张表",
   hi: "चार्ट सहेजता है",
   es: "Guarda la tabla",
   ar: "يحفظ اللوحة",

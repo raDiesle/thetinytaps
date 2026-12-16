@@ -331,7 +331,7 @@ export const RITUALS: Ritual[] = [
             text: {
               de: "Ich bin geliebt.",
               en: "I am loved.",
-              zh: "我被爱着。",
+              zh: "有人爱着我。",
               hi: "मुझे सब प्यार करते हैं।",
               es: "Me quieren mucho.",
               ar: "الكلّ يحبّني.",

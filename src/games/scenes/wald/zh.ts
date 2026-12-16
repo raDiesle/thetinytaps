@@ -17,7 +17,7 @@ export const ZH: SceneTranslation = {
     eule: { name: "猫头鹰", sentences: ["咕咕！猫头鹰转转头。", "猫头鹰住在树洞里。", "猫头鹰有一双大眼睛。"] },
     hirsch: { name: "雄鹿", sentences: ["呦——！雄鹿大声叫。", "雄鹿有一对大鹿角。"] },
     tanne: { name: "冷杉", sentences: ["冷杉又高又绿。", "扑通！一个松果掉下来。"] },
-    kuckuck: { name: "布谷鸟", sentences: ["布谷，布谷！森林里有声音在叫。", "布谷鸟站在冷杉上。"] },
+    kuckuck: { name: "布谷鸟", sentences: ["布谷，布谷！森林里传来叫声。", "布谷鸟站在冷杉上。"] },
     ameisenhaufen: { name: "蚂蚁窝", sentences: ["蚂蚁窝里住着好多好多蚂蚁。", "蚂蚁们一个跟着一个走。"] },
     dachs: { name: "獾", sentences: ["獾从洞里探出头。", "嗅嗅，嗅嗅！獾的鼻子上有条纹。"] },
     eichhoernchen: { name: "松鼠", sentences: ["松鼠在藏坚果。", "松鼠的尾巴毛茸茸的。"] },

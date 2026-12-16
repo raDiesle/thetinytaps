@@ -10,7 +10,7 @@ export const ZH: SceneTranslation = {
   items: {
     schiebetuer: { name: "自动门", sentences: ["呼！自动门打开了。", "奶奶走进来，挥挥手。"] },
     hund: { name: "小狗", sentences: ["汪汪！小狗在外面等。", "小狗摇尾巴。"] },
-    brezel: { name: "扭结饼", sentences: ["大扭结饼摇来摇去。", "这里是面包店！"] },
+    brezel: { name: "椒盐卷饼", sentences: ["大大的椒盐卷饼摇来摇去。", "这里是面包店！"] },
     baeckerin: { name: "面包师", sentences: ["叮！面包师按响铃铛。", "面包师挥挥手：你好，谁要面包？"] },
     brottheke: { name: "面包柜台", sentences: ["闻一闻！面包好香。", "面包还热乎乎的。"] },
     kaese: { name: "奶酪", sentences: ["奶酪上有好多洞。", "哎呀！一只小老鼠探出头来。"] },

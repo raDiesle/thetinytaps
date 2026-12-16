@@ -313,7 +313,7 @@ export function PlanPrint({
       name={t({
         en: "day-plan-poster",
         de: "tagesplan-poster",
-        zh: "日程表-海报",
+        zh: "时间表-海报",
         hi: "दिन-की-योजना-पोस्टर",
         es: "plan-del-dia-poster",
         ar: "خطة-اليوم-ملصق",
@@ -356,7 +356,7 @@ export function PlanPrint({
                 name={t({
                   de: "tagesplan-karten",
                   en: "day-plan-cards",
-                  zh: "日程表-卡片",
+                  zh: "时间表-卡片",
                   hi: "दिन-की-योजना-कार्ड",
                   es: "plan-del-dia-tarjetas",
                   ar: "خطة-اليوم-بطاقات",

@@ -66,7 +66,7 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
   large: {
     en: "Large – a month, or a plan and a chart together.",
     de: "Groß – ein Monat, oder Plan und Tafel zusammen.",
-    zh: "大号——一个月，或者把计划和奖励表放在一起。",
+    zh: "大号——一个月，或者把时间表和奖励表放在一起。",
     hi: "बड़ा – एक महीना, या योजना और चार्ट एक साथ।",
     es: "Grande: un mes, o un plan y una tabla juntos.",
     ar: "كبير – شهر، أو خطة ولوحة معًا.",
@@ -288,7 +288,7 @@ export function PosterPrint({
               {t({
                 en: `On ${sizeName(big)} a plan and a chart fit on one poster together.`,
                 de: `Auf ${sizeName(big)} passen Plan und Tafel zusammen auf ein Poster.`,
-                zh: `${sizeName(big)} 的海报上可以同时放下计划和奖励表。`,
+                zh: `${sizeName(big)} 的海报上可以同时放下时间表和奖励表。`,
                 hi: `${sizeName(big)} पर योजना और चार्ट एक साथ एक पोस्टर पर आ जाते हैं।`,
                 es: `En ${sizeName(big)} caben juntos un plan y una tabla en un póster.`,
                 ar: `على مقاس ${sizeName(big)} تتسع الخطة واللوحة معًا لملصق واحد.`,

@@ -43,7 +43,7 @@ export function ScenesMenu() {
         back={
           CATEGORY
             ? t(CATEGORY.title)
-            : t({ de: "Alle Spiele", ru: "Все игры", en: "All games", zh: "所有游戏", hi: "सारे खेल", es: "Todos los juegos", ar: "كل الألعاب" })
+            : t({ de: "Alle Spiele", ru: "Все игры", en: "All games", zh: "全部游戏", hi: "सारे खेल", es: "Todos los juegos", ar: "كل الألعاب" })
         }
         title={title}
       >

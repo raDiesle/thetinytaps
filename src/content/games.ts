@@ -149,7 +149,7 @@ export const CATEGORIES: Category[] = [
     blurb: {
       de: "Zähne putzen, Töpfchen, Tagesplan",
       en: "Brushing teeth, potty, daily schedule",
-      zh: "刷牙、便盆、日程",
+      zh: "刷牙、便盆、时间表",
       hi: "दाँत साफ़ करना, पॉटी, दिनचर्या",
       es: "Dientes, orinal, horario",
       ar: "تنظيف الأسنان والنونية وجدول اليوم",
@@ -172,7 +172,7 @@ export const CATEGORIES: Category[] = [
         blurb: {
           de: "Warten in Bildern: Scheibe, Sanduhr, Kerze",
           en: "Wait with a disc, hourglass or candle",
-          zh: "用图画等待：火车、沙漏、蜡烛",
+          zh: "用图画等待：圆盘、沙漏、蜡烛",
           hi: "इंतज़ार: ट्रेन, रेत घड़ी, मोमबत्ती",
           es: "Esperar con tren, reloj de arena o vela",
           ar: "الانتظار بالصور: قطار وساعة رملية وشمعة",
@@ -454,7 +454,7 @@ export const CATEGORIES: Category[] = [
         blurb: {
           de: "Hüpfen, strecken, ducken – mitmachen",
           en: "Hop, stretch, duck – join in",
-          zh: "跳一跳、伸一伸、悄悄走——一起动",
+          zh: "跳一跳、伸一伸、蹲一蹲——一起动",
           hi: "कूदना, खिंचना, दबे पाँव चलना – साथ में",
           es: "Saltar, estirarse, agacharse: ¡a moverse!",
           ar: "قفز وتمدّد ومشي على أطراف الأصابع – معًا",

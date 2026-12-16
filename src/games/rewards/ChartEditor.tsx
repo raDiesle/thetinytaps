@@ -202,7 +202,7 @@ export const WAIT_SPANS: Span[] = [
     hint: {
       en: "Today: a clock for every hour until the big moment",
       de: "Heute: eine Uhr für jede Stunde bis zum großen Moment",
-      zh: "今天：离重要时刻的每个小时一个钟",
+      zh: "今天：每个钟代表一小时，直到重要时刻",
       hi: "आज: बड़े पल तक हर घंटे के लिए एक घड़ी",
       es: "Hoy: un reloj por cada hora hasta el gran momento",
       ar: "اليوم: ساعة لكل ساعة حتى اللحظة الكبيرة",
@@ -1950,7 +1950,7 @@ function AddDialog({
           {t({
             de: "Mehr Karten passen nicht auf den Plan.",
             en: "No more cards fit on the plan.",
-            zh: "日程表上放不下更多卡片了。",
+            zh: "时间表上放不下更多卡片了。",
             hi: "योजना में और कार्ड नहीं आ सकते।",
             es: "No caben más tarjetas en el plan.",
             ar: "لا تتسع الخطة لبطاقات أخرى.",
@@ -2544,7 +2544,7 @@ const DAY_NAME_WAYS: { id: DayNames; tip: Localized<string> }[] = [
     tip: {
       de: "Wochentage kurz: Mo, Di, Mi …",
       en: "Weekdays short: Mon, Tue, Wed …",
-      zh: "星期简写：一、二、三……",
+      zh: "星期简写：周一、周二、周三……",
       hi: "दिन छोटे में: सोम, मंगल, बुध …",
       es: "Días abreviados: lun, mar, mié…",
       ar: "أيام الأسبوع مختصرة",
@@ -2572,7 +2572,7 @@ const NO_DAY_NAMES: EnglishFirst = { en: "None", de: "Ohne", zh: "不显示", hi
 const NO_DAY_NAMES_TIP: EnglishFirst = {
   en: "No weekday names on the nights",
   de: "Keine Wochentage an den Nächten",
-  zh: "夜晚上不显示星期",
+  zh: "夜晚的格子上不显示星期",
   hi: "रातों पर दिनों के नाम नहीं",
   es: "Sin días de la semana en las noches",
   ar: "بدون أسماء أيام الأسبوع على الليالي",

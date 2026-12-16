@@ -850,7 +850,7 @@ function CollectPath({
               ask={t({
                 de: `„${taskLabel(way.task)}“ mit seinem Weg löschen?`,
                 en: `Delete “${taskLabel(way.task)}” with its path?`,
-                zh: `删除“${taskLabel(way.task)}”及其路径？`,
+                zh: `删除“${taskLabel(way.task)}”和它的那条路？`,
                 hi: `“${taskLabel(way.task)}” को उसके रास्ते के साथ मिटाएँ?`,
                 es: `¿Borrar «${taskLabel(way.task)}» con su camino?`,
                 ar: `حذف «${taskLabel(way.task)}» مع طريقها؟`,

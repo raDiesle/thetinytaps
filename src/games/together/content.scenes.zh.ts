@@ -43,7 +43,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "杯子空空的。奶奶想倒点热乎乎的东西。",
     right: "茶壶和茶杯是一对。真棒！",
     belongs: "茶壶和茶杯是一对！",
-    caption: "杯子空空的。奶奶想倒点热乎乎的东西。她从哪里倒出来？",
+    caption: "杯子空空的。奶奶想倒点热乎乎的东西。用什么来倒？",
   },
   "suppe-loeffel": {
     name: "汤",
@@ -99,7 +99,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "我们想把这堆碎屑收起来。",
     right: "簸箕和扫帚是一对。真棒！",
     belongs: "簸箕和扫帚是一对！",
-    caption: "我们想把这堆碎屑收起来。扫帚旁边需要什么帮忙？",
+    caption: "我们想把这堆碎屑收起来。扫帚需要什么来帮忙？",
   },
   "schuh-socken": {
     name: "鞋",
@@ -123,7 +123,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "我们想把本子和课本背在背上。",
     right: "书包和学校是一对。真棒！",
     belongs: "书包和学校是一对！",
-    caption: "我们想把本子和课本背在背上。用什么带上它们？",
+    caption: "我们想把本子和课本背在背上。用什么来装？",
   },
   "schere-buntpapier": {
     name: "剪刀",
@@ -203,7 +203,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "我们想从山坡上滑下去。",
     right: "雪橇和雪是一对。真棒！",
     belongs: "雪橇和雪是一对！",
-    caption: "我们想从山坡上滑下去。滑下去时坐在什么上？",
+    caption: "我们想从山坡上滑下去。坐在什么上面滑？",
   },
   "drachen-wind": {
     name: "风筝",
@@ -243,7 +243,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "我们想把蛋涂得五颜六色。",
     right: "画笔和彩蛋是一对。真棒！",
     belongs: "画笔和彩蛋是一对！",
-    caption: "我们想把蛋涂得五颜六色。用什么把它涂上颜色？",
+    caption: "我们想把蛋涂得五颜六色。用什么给它涂上颜色？",
   },
   "laterne-licht": {
     name: "灯笼",
@@ -259,7 +259,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "花儿要直直地站在水里。",
     right: "花瓶和花束是一对。真棒！",
     belongs: "花瓶和花束是一对！",
-    caption: "花儿要直直地站在水里。它们站在什么里？",
+    caption: "花儿要直直地站在水里。把它们插在哪里？",
   },
   malerin: {
     name: "画家",
@@ -331,7 +331,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "清洁工想把地毯弄干净。",
     right: "清洁工需要吸尘器。真棒！",
     belongs: "清洁工需要吸尘器！",
-    caption: "清洁工想把地毯弄干净。什么在地上开过去？",
+    caption: "清洁工想把地毯弄干净。什么在地上推来推去？",
   },
   bauarbeiterin: {
     name: "建筑工人",
@@ -395,7 +395,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "熊想弄出一个大大的坑，把好多土搬走。",
     right: "挖掘机司机需要挖掘机。真棒！",
     belongs: "挖掘机司机需要挖掘机！",
-    caption: "熊想弄出一个大大的坑，把好多土搬走。用什么把它们挖走？",
+    caption: "熊想弄出一个大大的坑，把好多土搬走。用什么来挖？",
   },
   anstreicher: {
     name: "油漆工",
@@ -443,7 +443,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "船长想带着很多人横渡大海。",
     right: "船长需要轮船。真棒！",
     belongs: "船长需要轮船！",
-    caption: "船长想带着很多人横渡大海。什么载着它前进？",
+    caption: "船长想带着很多人横渡大海。开什么过海？",
   },
   "lkw-fahrerin": {
     name: "卡车司机",
@@ -659,7 +659,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "滑冰的人想在冰上滑来滑去。",
     right: "滑冰的人需要冰刀鞋。真棒！",
     belongs: "滑冰的人需要冰刀鞋！",
-    caption: "滑冰的人想在冰上滑来滑去。脚上绑什么？",
+    caption: "滑冰的人想在冰上滑来滑去。脚上穿什么？",
   },
   rodlerin: {
     name: "滑雪橇的人",
@@ -667,7 +667,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "熊想和熊宝宝一起从小山坡上滑下去。",
     right: "滑雪橇的人需要雪橇。真棒！",
     belongs: "滑雪橇的人需要雪橇！",
-    caption: "熊想和熊宝宝一起从小山坡上滑下去。她坐在什么上？",
+    caption: "熊想和熊宝宝一起从小山坡上滑下去。她坐在什么上面？",
   },
   segler: {
     name: "帆船选手",
@@ -683,7 +683,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "车手想飞快地一圈一圈开。",
     right: "赛车手需要赛车。真棒！",
     belongs: "赛车手需要赛车！",
-    caption: "车手想飞快地一圈一圈开。开什么来跑？",
+    caption: "车手想飞快地一圈一圈开。开什么车？",
   },
   skater: {
     name: "滑板手",
@@ -715,7 +715,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "熊想骑着两个轮子跑远。",
     right: "骑车的人需要自行车。真棒！",
     belongs: "骑车的人需要自行车！",
-    caption: "熊想骑着两个轮子跑远。旁边放着什么？",
+    caption: "熊想骑着两个轮子跑远。骑什么去？",
   },
   kletterin: {
     name: "攀岩的人",
@@ -731,7 +731,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "狐狸想越过高高的网来回打。",
     right: "羽毛球运动员需要羽毛球。真棒！",
     belongs: "羽毛球运动员需要羽毛球！",
-    caption: "狐狸想越过高高的网来回打。用什么来打？",
+    caption: "狐狸想越过高高的网来回打。他打的是什么？",
   },
   eishockeyspieler: {
     name: "冰球运动员",
@@ -747,7 +747,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "骑手想跳过障碍。",
     right: "骑马的人需要马。真棒！",
     belongs: "骑马的人需要马！",
-    caption: "骑手想跳过障碍。她骑在什么上？",
+    caption: "骑手想跳过障碍。她骑的是什么？",
   },
   schwimmlehrer: {
     name: "游泳教练",
@@ -771,7 +771,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "熊想在大浪上滑行。",
     right: "冲浪者需要冲浪板。真棒！",
     belongs: "冲浪者需要冲浪板！",
-    caption: "熊想在大浪上滑行。他站在什么上？",
+    caption: "熊想在大浪上滑行。他站在什么上面？",
   },
   koenig: {
     name: "国王",
@@ -819,7 +819,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "海盗想知道箱子埋在哪里。",
     right: "海盗需要藏宝图。真棒！",
     belongs: "海盗需要藏宝图！",
-    caption: "海盗想知道箱子埋在哪里。什么指出路来？",
+    caption: "海盗想知道箱子埋在哪里。看什么才能找到？",
   },
   detektivin: {
     name: "侦探",
@@ -867,7 +867,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "熊想坐在筐里，飘到高高的天上。",
     right: "热气球驾驶员需要热气球。真棒！",
     belongs: "热气球驾驶员需要热气球！",
-    caption: "熊想坐在筐里，飘到高高的天上。什么把她带上高空？",
+    caption: "熊想坐在筐里，飘到高高的天上。什么带她飞上天？",
   },
   "handtuchhalter-handtuch": {
     name: "毛巾架",
@@ -979,7 +979,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "我们想在彩色的小板子上叮叮咚咚地敲。",
     right: "琴槌和木琴是一对。真棒！",
     belongs: "琴槌和木琴是一对！",
-    caption: "我们想在彩色的小板子上叮叮咚咚地敲。用什么来敲它们？",
+    caption: "我们想在彩色的小板子上叮叮咚咚地敲。用什么来敲？",
   },
   "perlen-schnur": {
     name: "珠子",
@@ -987,7 +987,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "我们想做一条项链。",
     right: "细绳和珠子是一对。真棒！",
     belongs: "细绳和珠子是一对！",
-    caption: "我们想做一条项链。珠子要穿在什么上？",
+    caption: "我们想做一条项链。珠子要穿在什么上面？",
   },
   "bastelbild-klebestift": {
     name: "手工画",
@@ -1043,7 +1043,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "池子是空的。我们想把它装满水。",
     right: "水管和戏水池是一对。真棒！",
     belongs: "水管和戏水池是一对！",
-    caption: "池子是空的。我们想把它装满水。用什么来装？",
+    caption: "池子是空的。我们想把它装满水。用什么来放水？",
   },
   "rasen-rasenmaeher": {
     name: "草坪",
@@ -1131,7 +1131,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "我们想烤圣诞节的星星点心。",
     right: "饼干模和饼干面团是一对。真棒！",
     belongs: "饼干模和饼干面团是一对！",
-    caption: "我们想烤圣诞节的星星点心。用什么把它们切出来？",
+    caption: "我们想烤圣诞节的星星点心。用什么来压出星星？",
   },
   "clownskostuem-clownsnase": {
     name: "小丑服",
@@ -1283,7 +1283,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "服务员想一次端三个杯子和蛋糕。",
     right: "服务员需要托盘。真棒！",
     belongs: "服务员需要托盘！",
-    caption: "服务员想一次端三个杯子和蛋糕。她把东西放在什么上？",
+    caption: "服务员想一次端三个杯子和蛋糕。她把东西放在什么上面？",
   },
   marktfrau: {
     name: "摊主",
@@ -1403,7 +1403,7 @@ export const CHINESE_SCENES: TogetherTranslation = {
     question: "杂技演员想在高高的空中荡来荡去。",
     right: "杂技演员需要秋千。真棒！",
     belongs: "杂技演员需要秋千！",
-    caption: "杂技演员想在高高的空中荡来荡去。她挂在什么上？",
+    caption: "杂技演员想在高高的空中荡来荡去。她抓着什么荡？",
   },
   ruderin: {
     name: "划船的人",
