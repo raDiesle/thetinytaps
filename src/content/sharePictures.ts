@@ -22,10 +22,7 @@ export const shareName = (path: string) => path.replace(/^\/|\/$/g, "").replaceA
  * story's first picture is there or its page can be found: then it gets its recipe in tools/shareSources.ts like the
  * others, and its line here goes.
  */
-export const WAITING_PAGES: Record<string, string> = {
-  "/alltagsgeschichten/geschwister/": "alltagsgeschichten",
-  "/alltagsgeschichten/zahnarzt/": "alltagsgeschichten",
-};
+export const WAITING_PAGES: Record<string, string> = {};
 
 /** The picture an address shows where its link is shared: its own, or its game's while it has none yet. */
 export const sharedPicture = (path: string) => WAITING_PAGES[path] ?? shareName(path);
