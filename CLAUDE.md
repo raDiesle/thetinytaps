@@ -1342,7 +1342,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   subject, nothing of the game's controls), and what it shows in all seven `src/content/share/<lang>.ts`, told from the
   picture itself, never guessed from its name, and each
   line compared with its picture once more before it is translated (December 2026: about forty of the first 293 told of
-  things not in the picture – a big dog, a thrown ball, a lamp – and six translations had copied them). A story still waiting for its paintings borrows its game's
+  things not in the picture – a lost ball, a stethoscope, a lamp – and six translations had copied them). A story still waiting for its paintings borrows its game's
   (`WAITING_PAGES` in `sharePictures.ts`). They lie in `out/share/`, written after the bundle was walked, so neither the
   worker's start nor an offline copy holds one, and the page loads them only near the screen (`SeoPictures`;
   `sharePictures.test.ts`). After a game's looks change much, make its picture anew.

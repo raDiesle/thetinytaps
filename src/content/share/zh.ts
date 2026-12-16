@@ -2,7 +2,7 @@
 import type { AltTexts } from "../sharePictures";
 
 export default {
-  abenteuer: "小狐狸塔普西坐在大海龟的背上，划向一座长满棕榈树的小岛",
+  abenteuer: "小狐狸塔普西坐在大海龟的背上，身边放着一支桨，前面是一座长满棕榈树的小岛",
   "abenteuer-feuerwehr": "小狐狸塔普西站在一个悬浮的红色圆台上，前面的高楼窗口冒着一团团小烟雾",
   "abenteuer-schatzinsel": "小狐狸塔普西骑着海龟游过蓝蓝的大海，开心地挥手，一只红鹦鹉飞在旁边",
   "abenteuer-wolkenreise": "小狐狸塔普西站在一朵笑眯眯的云上挥手，身后有一只红鹦鹉和几座小房子",

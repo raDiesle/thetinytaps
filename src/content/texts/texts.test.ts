@@ -12,8 +12,11 @@ const SRC = join(import.meta.dir, "../..");
 const LANGUAGE_FILE = new RegExp(`(^|[/.])(${TEXTS_LANGUAGES.join("|")})\\.ts$`);
 
 const sources = sourceFiles().filter((file) => /\.tsx?$/.test(file) && !isTest(file) && file !== "testPreload.ts");
-// German's words pack (content/de.ts) is the code's own first language, played without the German module.
-const languageFiles = sources.filter((file) => LANGUAGE_FILE.test(file) && !file.startsWith("content/texts/") && file !== "content/de.ts");
+// German's words pack (content/de.ts) is the code's own first language, played without the German module. What the share
+// pictures show (content/share/) is a small chunk per language, loaded by SeoPictures only near the words for search engines.
+const languageFiles = sources.filter(
+  (file) => LANGUAGE_FILE.test(file) && !file.startsWith("content/texts/") && !file.startsWith("content/share/") && file !== "content/de.ts",
+);
 
 /** The source files `file` imports (aliases and relative paths; packages left out). */
 function importsOf(file: string) {

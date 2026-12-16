@@ -2,7 +2,7 @@
 import type { AltTexts } from "../sharePictures";
 
 export default {
-  abenteuer: "Tapsi der Fuchs sitzt auf dem Panzer einer großen Schildkröte und paddelt auf eine Insel voller Palmen zu",
+  abenteuer: "Tapsi der Fuchs schwimmt auf dem Panzer einer großen Schildkröte zu einer Insel voller Palmen, neben sich ein Paddel",
   "abenteuer-feuerwehr": "Tapsi der Fuchs steht auf einer runden roten Schwebeplatte vor einem hohen Haus, aus dessen Fenstern kleine Rauchwolken kommen",
   "abenteuer-schatzinsel": "Tapsi der Fuchs reitet auf einer Schildkröte übers blaue Meer und winkt, ein roter Papagei fliegt nebenher",
   "abenteuer-wolkenreise": "Tapsi der Fuchs steht auf einer lächelnden Wolke und winkt, dahinter ein roter Papagei und kleine Häuser",

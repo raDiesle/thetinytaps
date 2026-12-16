@@ -3,7 +3,7 @@
 import type { AltTexts } from "../sharePictures";
 
 export default {
-  abenteuer: "Tapsi the fox sits on a big turtle's shell and paddles toward an island full of palm trees",
+  abenteuer: "Tapsi the fox rides on a big turtle's shell toward an island full of palm trees, a paddle at the side",
   "abenteuer-feuerwehr": "Tapsi the fox stands on a round, hovering red platform in front of a tall house with little smoke clouds at its windows",
   "abenteuer-schatzinsel": "Tapsi the fox rides across the blue sea on a turtle's back and waves, a red parrot flying alongside",
   "abenteuer-wolkenreise": "Tapsi the fox stands on a smiling cloud and waves, with a red parrot and little houses behind",
@@ -200,7 +200,7 @@ export default {
   "kettenreaktion-building": "A blue ball rolls over a scaffold toward buckets and a conveyor belt on a construction site",
   "kettenreaktion-circus": "A seal balances a ball beside an elephant on a platform in a red-and-white circus tent",
   "kettenreaktion-colortrack": "A colorful marble run with red, yellow and blue balls to choose from, a bell, a wheel and a funnel",
-  "kettenreaktion-farm": "A red ball of yarn lies on a hay bale beside a cat, with a pig in the mud and a cow nearby",
+  "kettenreaktion-farm": "A red ball of wool lies on a hay bale beside a cat, with a pig in the mud and a cow nearby",
   "kettenreaktion-garden": "A red watering can under a rain gutter, with a water wheel and a blue wheelbarrow beside it",
   "kettenreaktion-kitchen": "A pan, a cookie jar, a kitchen timer and a coffee machine lined up on the counter for a chain reaction",
   "kettenreaktion-light": "Fireflies glow above an open jar in a dark room, part of a chain reaction of lights",

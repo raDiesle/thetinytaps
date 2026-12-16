@@ -17,9 +17,10 @@ export const SHARE_FOLDER = "share";
 export const shareName = (path: string) => path.replace(/^\/|\/$/g, "").replaceAll("/", "-");
 
 /**
- * Pages whose own pictures are still to be painted (a story waiting in pictureQueue.ts): until then their links show
- * the picture named here, their game's. The test fails once the story's first picture is there: then it gets its recipe
- * in tools/shareSources.ts like the others, and its line here goes, with the one in `MORE`.
+ * Pages whose own pictures are still to be painted (a story waiting in pictureQueue.ts, out of the search pages until
+ * then, `WAITING_PATHS` in seo.ts): their links show the picture named here, their game's. The test fails once the
+ * story's first picture is there or its page can be found: then it gets its recipe in tools/shareSources.ts like the
+ * others, and its line here goes.
  */
 export const WAITING_PAGES: Record<string, string> = {
   "/alltagsgeschichten/geschwister/": "alltagsgeschichten",
@@ -48,8 +49,6 @@ const MORE: Record<string, string[]> = {
   "/spiele/zuordnen/": ["tiere", "socken"],
   "/bilder/": ["bilder-unterwasser", "bilder-feuerwache"],
   "/alltagsgeschichten/": ["alltagsgeschichten-pieks", "alltagsgeschichten-hase"],
-  "/alltagsgeschichten/geschwister/": ["alltagsgeschichten-aufwachen"],
-  "/alltagsgeschichten/zahnarzt/": ["alltagsgeschichten-pieks"],
   "/gefuehle/": ["gefuehle-wuetend", "gefuehle-tag-5"],
   "/wie-gehts-dir/": ["wie-gehts-dir-gefuehl", "wie-gehts-dir-brauche"],
   "/mutmach-saetze/": ["mutmach-saetze-lied", "mutmach-saetze-vorlesen"],

@@ -5,8 +5,11 @@ const picture = (stem: string): GalleryPicture => ({ path: `src/games/x/bilder/$
 
 describe("the page of all pictures (/management/bilder/)", () => {
   // Every picture file of the app is on it, so nothing has to be looked for by playing.
+  // The share pictures (content/share/) are left out: each is a cut of a picture that is on it already, and imported here
+  // all of them would stand in the built site twice.
   test("finds every picture file below src", () => {
     const files = [...new Bun.Glob("**/*.{webp,png,jpg,jpeg,gif}").scanSync({ cwd: "src" })]
+      .filter((file) => !file.startsWith("content/share/"))
       .map((file) => `src/${file}`)
       // the gallery's own order (`localeCompare`): a plain sort puts „kiesel.webp“ before „kiesel_zurueck.webp“, it after
       .sort((a, b) => a.localeCompare(b));

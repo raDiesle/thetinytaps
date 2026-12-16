@@ -2,7 +2,7 @@
 import type { AltTexts } from "../sharePictures";
 
 export default {
-  abenteuer: "El zorro Tapsi va sobre el caparazón de una tortuga grande y rema hacia una isla llena de palmeras",
+  abenteuer: "El zorro Tapsi va sobre el caparazón de una tortuga grande hacia una isla llena de palmeras, con un remo al lado",
   "abenteuer-feuerwehr": "El zorro Tapsi va de pie en una plataforma roja y redonda que flota, frente a una casa alta con nubecitas de humo en las ventanas",
   "abenteuer-schatzinsel": "El zorro Tapsi cruza el mar azul sobre una tortuga y saluda con la mano, y un loro rojo vuela a su lado",
   "abenteuer-wolkenreise": "El zorro Tapsi saluda de pie sobre una nube sonriente, con un loro rojo y casitas al fondo",
