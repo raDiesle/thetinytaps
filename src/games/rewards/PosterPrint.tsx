@@ -319,7 +319,7 @@ export function PosterPrint({
                 hi: `${sizeName(format)} पर ${soft.photo ? "फ़ोटो" : "एक तस्वीर"} धुंधली होगी – ${sizeName(better)} पर साफ़ रहेगी।`,
                 es: `${soft.photo ? "La foto" : "Una imagen"} saldrá borrosa en ${sizeName(format)}; en ${sizeName(better)} queda nítida.`,
                 ar: `${soft.photo ? "ستكون الصورة الشخصية" : "ستكون إحدى الصور"} غير واضحة على ${sizeName(format)} – أما ${sizeName(better)} فيبقى واضحًا.`,
-                ru: `${soft.photo ? "Фото" : "Одна из картинок"} будет нечётким на ${sizeName(format)} – на ${sizeName(better)} всё резко.`,
+                ru: `${soft.photo ? "Фото" : "Одно из изображений"} будет нечётким на ${sizeName(format)} – на ${sizeName(better)} всё резко.`,
               })
             : t({
                 en: `${soft.photo ? "The photo" : "A picture"} is too small to be sharp on a poster – choose a bigger one, or leave it out.`,
@@ -328,7 +328,7 @@ export function PosterPrint({
                 hi: `${soft.photo ? "फ़ोटो" : "एक तस्वीर"} पोस्टर पर साफ़ दिखने के लिए बहुत छोटी है – बड़ी चुनें या हटा दें।`,
                 es: `${soft.photo ? "La foto" : "Una imagen"} es demasiado pequeña para salir nítida en un póster: elija una más grande o quítela.`,
                 ar: `${soft.photo ? "الصورة الشخصية" : "إحدى الصور"} أصغر من أن تبدو واضحة على ملصق – اختاروا صورة أكبر أو احذفوها.`,
-                ru: `${soft.photo ? "Фото" : "Одна из картинок"} слишком маленькое для чёткого постера – выберите побольше или уберите его.`,
+                ru: `${soft.photo ? "Фото" : "Одно из изображений"} слишком маленькое для чёткого постера – выберите побольше или уберите его.`,
               })}
         </p>
       )}

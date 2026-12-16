@@ -44,7 +44,7 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
     hi: "पक्का या बदलने लायक?",
     es: "¿Fijo o intercambiable?",
     ar: "ثابت أم قابل للتبديل؟",
-    ru: "Неизменно или сменно?",
+    ru: "Карточки сменные или нет?",
   },
   medium: {
     en: "Where to print the cards?",
@@ -1100,7 +1100,7 @@ const PAPER_CARDS_CONS: Point[] = [
     hi: "– वेल्क्रो से पहले लैमिनेट करें, वरना मुड़ जाते हैं",
     es: "– Hay que plastificarlas antes del velcro o se doblan",
     ar: "– تُغلّف قبل الفيلكرو وإلا انثنت",
-    ru: "– До липучек заламинировать, иначе мнутся",
+    ru: "– Сначала заламинировать, потом липучки – иначе мнутся",
   },
 ];
 const PHOTO_CARDS_PROS: Point[] = [

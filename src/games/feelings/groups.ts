@@ -88,7 +88,7 @@ export const GROUPS: StoryGroup[] = [
       hi: "थकान और “बस, बहुत हुआ!”",
       es: "Cansancio y agobio",
       ar: "تعب وضغط",
-      ru: "Усталость и слишком много",
+      ru: "Усталость и перегрузка",
     },
     stories: ["zuhause-tired", "selbst-loud", "selbst-bored", "alltag-morning", "alltag-worn", "alltag-sick", "alltag-car", "alltag-nap", "alltag-bedtime"],
   },

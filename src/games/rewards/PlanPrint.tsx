@@ -506,7 +506,7 @@ const TICK_NOTES: Record<TickWay, EnglishFirst> = {
     hi: "हर कार्ड के नीचे {n} गोले हैं, हर दिन के लिए एक। बच्चा जब कोई कदम पूरा कर ले, तो अगले गोले में एक स्टिकर चिपकाए – स्टिकर दिखाते हैं कि क्या हो गया, तीर की ज़रूरत नहीं।",
     es: "Debajo de cada tarjeta hay {n} círculos, uno por día. Cuando su peque termina un paso, pega una pegatina en el siguiente círculo: las pegatinas muestran lo que está hecho, sin necesidad de flecha.",
     ar: "تحت كل بطاقة {n} دوائر، دائرة لكل يوم. عندما يُنهي طفلكم خطوة يُلصق ملصقًا في الدائرة التالية – تُظهر الملصقات ما أُنجز، ولا حاجة إلى سهم.",
-    ru: "Под каждой карточкой {n} кружков, по одному на каждый день. Когда ребёнок выполнил шаг, он наклеивает наклейку в следующий кружок – наклейки показывают, что сделано, стрелка не нужна.",
+    ru: "Кружков под каждой карточкой: {n}, по одному на каждый день. Когда ребёнок выполнил шаг, он наклеивает наклейку в следующий кружок – наклейки показывают, что сделано, стрелка не нужна.",
   },
   pen: {
     en: "Under every card there are {n} circles, one for each day. When your child has done a step, they cross out or color in its next circle with a pen – on a laminated sheet, whiteboard marker wipes off again.",
@@ -515,7 +515,7 @@ const TICK_NOTES: Record<TickWay, EnglishFirst> = {
     hi: "हर कार्ड के नीचे {n} गोले हैं, हर दिन के लिए एक। बच्चा जब कोई कदम पूरा कर ले, तो अगले गोले पर पेन से क्रॉस लगाए या उसमें रंग भरे – लैमिनेट करने पर व्हाइटबोर्ड मार्कर फिर से मिट जाता है।",
     es: "Debajo de cada tarjeta hay {n} círculos, uno por día. Cuando su peque termina un paso, tacha o colorea el siguiente círculo con un rotulador; si está plastificado, el rotulador de pizarra se borra.",
     ar: "تحت كل بطاقة {n} دوائر، دائرة لكل يوم. عندما يُنهي طفلكم خطوة يشطب الدائرة التالية أو يلوّنها بقلم – وإذا كانت مغلّفة يُمسح قلم السبورة من جديد.",
-    ru: "Под каждой карточкой {n} кружков, по одному на каждый день. Когда ребёнок выполнил шаг, он зачёркивает или закрашивает ручкой следующий кружок – на заламинированном листе маркер для доски снова стирается.",
+    ru: "Кружков под каждой карточкой: {n}, по одному на каждый день. Когда ребёнок выполнил шаг, он зачёркивает или закрашивает ручкой следующий кружок – на заламинированном листе маркер для доски снова стирается.",
   },
 };
 
