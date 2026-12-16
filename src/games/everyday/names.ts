@@ -18,13 +18,13 @@ export const EVERYDAY_TITLE: EnglishFirst = {
 
 /** Its line for grown-ups. */
 export const EVERYDAY_BLURB: EnglishFirst = {
-  en: "Short stories for everyday troubles",
-  de: "Kurze Geschichten für Alltagsnöte",
-  zh: "陪孩子面对日常小难题的短故事",
+  en: "Stories for everyday troubles",
+  de: "Geschichten für Alltagsnöte",
+  zh: "陪孩子面对日常小难题的故事",
   hi: "रोज़ की छोटी मुश्किलों की कहानियाँ",
-  es: "Cuentos cortos para los apuros diarios",
-  ar: "قصص قصيرة لصعوبات كل يوم",
-  ru: "Короткие истории о трудностях дня",
+  es: "Cuentos para los apuros diarios",
+  ar: "قصص لصعوبات كل يوم",
+  ru: "Истории о трудностях дня",
 };
 
 /**
@@ -141,6 +141,24 @@ export const STORY_TITLES: Record<string, EnglishFirst> = {
     es: "Cuando llega el enojo",
     ar: "عندما يأتي الغضب",
     ru: "Когда приходит злость",
+  },
+  geschwister: {
+    en: "A Baby Is Coming",
+    de: "Ein Geschwisterchen kommt",
+    zh: "小宝宝要来了",
+    hi: "घर में नन्हा बच्चा आ रहा है",
+    es: "Viene un bebé",
+    ar: "طفل جديد في الطريق",
+    ru: "У нас будет малыш",
+  },
+  zahnarzt: {
+    en: "Tapsi at the Dentist",
+    de: "Tapsi beim Zahnarzt",
+    zh: "塔普西看牙医",
+    hi: "टैप्सी दाँतों की डॉक्टर के पास",
+    es: "Tapsi va al dentista",
+    ar: "تابسي عند طبيبة الأسنان",
+    ru: "Тапси у зубного врача",
   },
   anschnallen: {
     en: "Click! Buckle Up",

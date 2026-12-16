@@ -99,14 +99,16 @@ describe("Geschichten aus dem Alltag", () => {
   });
 
   // U ideas: 8 to 12 pages in three to five sections parents would search for (a video's chapter marks), one short
-  // sentence a page, read aloud under its picture.
-  test("a story has 8 to 12 pages in 3 to 5 sections, each page with its own id and a short sentence", () => {
+  // sentence a page, read aloud under its picture. A long story (`long`, user request, 16 December 2026: the short ones
+  // are over too soon) has about thirty pages in six to eight sections.
+  test("a story has 8 to 12 pages in 3 to 5 sections, a long one 28 to 32 in 6 to 8, each page with its own id and a short sentence", () => {
     for (const story of EVERYDAY_STORIES) {
       const pages = pagesOf(story);
-      expect(pages.length, story.id).toBeGreaterThanOrEqual(8);
-      expect(pages.length, story.id).toBeLessThanOrEqual(12);
-      expect(story.chapters.length, story.id).toBeGreaterThanOrEqual(3);
-      expect(story.chapters.length, story.id).toBeLessThanOrEqual(5);
+      const [minPages, maxPages, minSections, maxSections] = story.long ? [28, 32, 6, 8] : [8, 12, 3, 5];
+      expect(pages.length, story.id).toBeGreaterThanOrEqual(minPages);
+      expect(pages.length, story.id).toBeLessThanOrEqual(maxPages);
+      expect(story.chapters.length, story.id).toBeGreaterThanOrEqual(minSections);
+      expect(story.chapters.length, story.id).toBeLessThanOrEqual(maxSections);
       expect(new Set(story.chapters.map((c) => c.id)).size, story.id).toBe(story.chapters.length);
       expect(new Set(pages.map((p) => p.id)).size, story.id).toBe(pages.length);
       for (const page of pages) {
@@ -135,6 +137,36 @@ describe("Geschichten aus dem Alltag", () => {
         if (["ru", "zh", "hi", "ar"].includes(language)) expect(text, `${language} ${story.id}`).not.toMatch(/[A-Za-z]/);
       }
     }
+  });
+
+  // No source lets a toddler be alone with a baby: in „A Baby Is Coming“ a grown-up is in every picture Juna is in.
+  test("the baby is never alone with Bruno in a picture", () => {
+    const grownUps = ["mama_baer", "papa", "oma"];
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story))
+        if (page.cast.includes("baby"))
+          expect(
+            page.cast.some((c) => grownUps.includes(c)),
+            page.id,
+          ).toBe(true);
+  });
+
+  // A character no family picture shows looked different at each place when only described: from their second page on
+  // they are drawn from a picture that shows them.
+  test("the baby and the dentist are drawn from a picture that shows them", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const who of ["baby", "zahnaerztin"] as const) {
+        const pages = pagesOf(story).filter((page) => page.cast.includes(who));
+        for (const page of pages.slice(1)) {
+          const job = EVERYDAY_PICTURE_QUEUE.find((j) => j.id === `${story.id}-${page.id}`);
+          const refs = [job?.ref ?? []].flat();
+          if (job)
+            expect(
+              refs.some((ref) => pages.some((p) => p !== page && ref.endsWith(`/${story.id}-${p.id}.webp`))),
+              page.id,
+            ).toBe(true);
+        }
+      }
   });
 
   // Gentle and true (U ideas): nothing scolds, threatens or calls the child good or naughty.
