@@ -217,8 +217,13 @@ const keyOf = (file: string) =>
 const CUTS: Record<string, { x: number; y: number; size: number }> = {
   // The clothesline with the pairs hung on it (`PLAYS`), not the floor.
   "components/socken": { x: 0.39, y: 0.2, size: 0.58 },
-  // The shelf with its red, yellow and blue marble, what the child picks from, rather than the run's empty middle.
-  "marbles/colortrack": { x: 0.28, y: 0.25, size: 0.5 },
+  // The shelf with its red, yellow and blue marble, what the child picks from, and the big brush below it.
+  "marbles/colortrack": { x: 0.3, y: 0.42, size: 0.7 },
+  // Each other marble run by what only it has: its station on the left (the crane, the rubber duck, the owl's fir, …)
+  // with the part beside it. The busiest part was the tunnel every run has (16 December 2026).
+  // The wooden one shows its bell, cuckoo clock and funnel: its seesaw alone left the picture empty.
+  "marbles/track": { x: 0.656, y: 0.46, size: 0.56 },
+  ...Object.fromEntries(["snowtrack", "spacetrack", "slidetrack", "sitetrack"].map((id) => [`marbles/${id}`, { x: 0.31, y: 0.6, size: 0.56 }])),
   // Die Schatzinsel's card is the whole screen at its moment (`PLAYS`), as the outro's board shows it too.
   "adventure/schatzinsel": { x: 0.5, y: 0.5, size: SCREEN.width / ASPECT / SCREEN.height },
 };
@@ -257,6 +262,9 @@ const SAME_AS: Record<string, string> = {
   "components/abenteuer": "src/games/adventure/vorschau/schatzinsel.webp",
   // „Du wählst“, a menu of three games, shows its first card's game, „Alltagssituationen“ („Wie verhalten?“).
   "components/du-waehlst": "src/components/vorschau/gefuehle.webp",
+  // Kettenreaktion's line shows the building site's marble run: the crane with its wrecking ball and the cogwheels say
+  // what the game is, where its first card alone was cut to a tunnel and two rails.
+  "components/kettenreaktion": "src/games/marbles/vorschau/sitetrack.webp",
 };
 
 /**

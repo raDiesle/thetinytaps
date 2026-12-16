@@ -252,5 +252,15 @@ export const marblesIdeas: IdeaArea = {
       done: true,
       partial: "Umgesetzt am 12. Dezember 2026 auf Wunsch des Nutzers, in allen sechs Kugelbahnen und auf dem Nagelbrett.",
     },
+    {
+      id: "K-26",
+      emoji: "🦆",
+      title: "Jede Kugelbahn hat ihre eigenen Teile",
+      text: "Bisher rollten die Kugeln in allen sechs Bahnen durch dieselben Teile, nur anders angemalt. Jetzt hat jede Bahn sechs eigene Teile zum Umbauen (die Holzbahn acht) und fünf eigene große Stationen: auf der Holzbahn Kuckucksuhr, Orgelpfeifen, Dominosteine und Küken in der Kiste, auf der Farbenbahn Farbtube, Windrad, Regenschirm und ein Pinsel, der einen Strich malt, im Schnee Schlitten, Iglu, Seehund, Schneekugel und Kristallhöhle, im Weltraum Ufo, Rakete, Mondschaukel und Galaxie, auf der Wasserrutsche Wal, Krake, Kippeimer, Riesenente und Delfin, auf der Baustelle Bagger, Kipplaster, Magnet, Abrissbirne und Betonmischer.",
+      why: "Die Bahnen sahen sich in ihren Teilen zu ähnlich; jetzt gibt es in jeder etwas Neues zu entdecken, und beim Umbauen mehr Auswahl.",
+      effort: "L",
+      done: true,
+      partial: "Umgesetzt am 16. Dezember 2026 auf Wunsch des Nutzers. Kein Teil kommt in zwei Bahnen vor, ein Test achtet darauf.",
+    },
   ],
 };

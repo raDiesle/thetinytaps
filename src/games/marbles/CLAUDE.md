@@ -41,7 +41,8 @@ end's tune once played in the menu when ✕ was tapped right after the last ball
 long if the child plays along at once, a marble run's round 55–65 s – checked by each level's own test. A level only
 ever grows longer, never shorter, and it grows by new links or sections that are interesting and varied – each set off
 visibly by the one before and setting off the next with a sound – never by stretching old moves or adding pauses.
-Before → after the rebuild of 22 November 2026, in seconds:
+Before → after the rebuild of 22 November 2026, in seconds (the marble runs' after their own parts and stations of
+16 December 2026):
 
 | Level                         | Before           | After             | Measured as                                                                                           |
 | ----------------------------- | ---------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
@@ -60,12 +61,12 @@ Before → after the rebuild of 22 November 2026, in seconds:
 | Hatschi-Kette (`sneeze`)      | 25–26            | 57.9–58.4         | `plannedSeconds`, every row of animals (`sneeze.test.ts`)                                             |
 | Wasserbahn (`water`)          | 29.0             | 59.0              | sum of its stretches, the child tapping at once (`water.test.ts`)                                     |
 | Nagelbrett (`pegs`)           | ~30 (10 marbles) | 64.5 (20 marbles) | seeded simulation of 30 rounds, one marble at a time (a tap a second: 13.0 → 24.7), in `pegs.test.ts` |
-| Klingende Kugelbahn (`track`) | ~35.6            | 61.9              | whole round simulated in `track.test.ts` (+4 s on 25 November 2026 for the song, K-11)                |
-| Farbenbahn (`colortrack`)     | ~35.6            | 61.7              | as above                                                                                              |
-| Schneebahn (`snowtrack`)      | ~35.6            | 60.3              | as above                                                                                              |
-| Weltraumbahn (`spacetrack`)   | ~35.6            | 59.9              | as above (63.1 until the orbit went once round, 26 November 2026)                                     |
-| Wasserrutsche (`slidetrack`)  | ~35.6            | 64.0              | as above                                                                                              |
-| Baustellen-Bahn (`sitetrack`) | ~35.6            | 60.8              | as above                                                                                              |
+| Klingende Kugelbahn (`track`) | ~35.6            | 65.0              | whole round simulated in `track.test.ts` (+4 s on 25 November 2026 for the song, K-11)                |
+| Farbenbahn (`colortrack`)     | ~35.6            | 64.8              | as above                                                                                              |
+| Schneebahn (`snowtrack`)      | ~35.6            | 61.9              | as above                                                                                              |
+| Weltraumbahn (`spacetrack`)   | ~35.6            | 63.5              | as above (63.1 until the orbit went once round, 26 November 2026)                                     |
+| Wasserrutsche (`slidetrack`)  | ~35.6            | 64.5              | as above                                                                                              |
+| Baustellen-Bahn (`sitetrack`) | ~35.6            | 63.3              | as above                                                                                              |
 
 **Every level's card carries a small tag for grown-ups with its time, „60 Sek.“** (`LevelEntry.seconds` in `catalog.ts`,
 rounded to five seconds; user requests, 12 and 16 December 2026: first only the marble runs', then every level's) – a
@@ -467,7 +468,7 @@ takes a `look`); other things keep their look and an animal looks out for them.
 „Mitfahrer“ (K-05, only where `TrackTheme.riders`, so far the wooden run): a ladybug, mouse or chick rides in a clear
 ball of `RIDER_R` (`riders.tsx`) – the first shelf's first marble always, then every other marble shown, the animals in
 turn (`nextRider`). It sits upright while the ball rolls (never turning with it), cheers with its arms up at the spots' rides (`SpotPart.cheer`),
-walls, loop and a tap, hides its eyes on the seesaw, is turned once upside down in the paddle wheel
+walls, loop and a tap, hides its eyes on the seesaw, is turned once upside down in the paddle wheel (where a child swapped it in)
 (`riderNow`), and in the basket climbs out onto its ball and waves; a tap on it waves again. Its „Juhuu“ is synthesized
 (`playWhee`, higher for the smaller animals) and is an extra: at most every `RIDER_CALL_GAP_MS` across all riders, but
 always once as it waves from the basket. A rider keeps its clear ball in the tunnel (no K-06 look). A landed rider is a

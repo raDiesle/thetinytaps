@@ -293,6 +293,8 @@ export const HIDE_ALSO: Record<string, string> = {
   // which comes over a cover that is the story's last page („The Big Dog“'s card once showed „Geschafft!“).
   everyday: ".cb-words, .cb-chapter, .cb-turn, .cb-voice, .game-end",
   adventure: ".adventure-outline, .adventure-route",
+  // The hand showing the marbles to tap lay over the first part of every marble run.
+  marbles: ".tap-hint",
 };
 
 /**
