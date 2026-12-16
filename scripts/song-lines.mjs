@@ -32,6 +32,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { localMp3 } from "../tools/mediaStore.ts";
 
 const args = process.argv.slice(2);
 /**
@@ -51,7 +52,9 @@ if (!lang) {
   process.exit(1);
 }
 const lyricsFile = option("lyrics", "src/games/teeth/musik/suno-lied.md");
-const song = option("song", `src/games/teeth/musik/musik-zaehneputzen-lied-${lang}.mp3`);
+const songFile = option("song", `src/games/teeth/musik/musik-zaehneputzen-lied-${lang}.mp3`);
+/** The song on this computer: a newer one is only on R2 and comes from its second copy here (tools/mediaStore.ts). */
+const song = (await localMp3(songFile)) ?? songFile;
 const out = option("out", `src/video/zaehne/sung/sung-${lang}.json`);
 /**
  * Whisper writes sung Chinese in traditional characters unless a first sentence in simplified
@@ -125,7 +128,7 @@ if (parts.length === 0) {
   console.error(`No part tag matching ${partTag} in the \`${lang}\` section of ${lyricsFile}.`);
   process.exit(1);
 }
-const versesFile = song.replace(/\.mp3$/, ".json");
+const versesFile = songFile.replace(/\.mp3$/, ".json");
 /** Where each part begins: measured beforehand, or (with --chunk) found below from its first line. */
 /** @type {number[]} */
 const verses = chunk === null ? JSON.parse(readFileSync(versesFile, "utf8")).verses : [];

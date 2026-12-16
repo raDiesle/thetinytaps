@@ -649,6 +649,17 @@ export const allGamesIdeas: IdeaArea = {
       text: "Nach A-66: Das Git-Repository ist rund 760 MB (16. Dezember 2026, davon 644 MB MP3; GitHub empfiehlt höchstens 1 GB), und jede Aufnahme bleibt für immer in seiner Geschichte. Neue Aufnahmen (`bun run voice make`, Suno-Songs) kämen dann nur noch nach R2, und im Repository stünde eine kleine Liste je Spiel (Datei, Sprache, Inhalts-Hash) statt der MP3s; `?glob`-Importe, die Offline-Liste, `recordingUrl` und die Liste der fehlenden Aufnahmen auf /management/ läsen aus ihr. Die alten Aufnahmen bleiben in der Geschichte (sie wird nie umgeschrieben), wachsen aber nicht mehr.",
       why: "Ohne das wächst das Repository mit jeder Sprache und jeder Geschichte weiter, und jede neue Arbeitskopie (jede Claude-Sitzung) lädt alles herunter.",
       effort: "L",
+      done: true,
+      partial:
+        "Gebaut am 16. Dezember 2026: `bun run media push` lädt neue MP3s nach R2, liest jede zur Kontrolle zurück, legt eine Zweitkopie in `media-store/` ab, trägt sie in die Liste `media.txt` ihres Ordners ein (Name, Inhalts-Hash, Größe, Format) und löscht die Datei; ein Test lässt keine neue MP3 mehr ins Repository. Build, Dev-Server, Offline-Liste, Aufnahme-Skript und Tests lesen die Listen wie Dateien, und der Deploy bricht ab, wenn eine gelistete Datei im Bucket fehlt. Die Zweitkopie füllt der Dev-Server auf dem Mac beim Start von selbst. Geprüft mit einer Aufnahme, die schon im Bucket lag; ein echtes Hochladen steht aus (A-75).",
+    },
+    {
+      id: "A-75",
+      emoji: "🔑",
+      title: "R2-Zugang für Claude Cloud einrichten und das erste Hochladen prüfen",
+      text: "Nach A-68 braucht jede neue Aufnahme die vier R2-Einstellungen, sonst weigert sich `/paid-queue`, Stimmen aufzunehmen. In Cloudflare (R2 → API-Tokens) ein Token „Objekt: Lesen und Schreiben“ nur für den Bucket `littlestepstogrow-media` anlegen und R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID und R2_SECRET_ACCESS_KEY als Secrets in die Claude-Cloud-Umgebung eintragen, nie in einen Chat. Ist der Netzwerkzugang der Umgebung eingeschränkt, dort *.r2.cloudflarestorage.com und media.littlestepstogrow.com erlauben. Sollen Suno-Songs vom Mac aus hinein, dieselben vier in `~/.zshrc`. Danach beim ersten `/paid-queue` sehen, dass „MP3s are on R2“ erscheint und die Stimme auf der Seite zu hören ist. Dazu in R2 eine Sperre gegen Löschen (Bucket Lock) überlegen, da R2 der Hauptort der Aufnahmen ist.",
+      why: "Bis dahin kann keine neue Aufnahme und kein neuer Song ins Spiel.",
+      effort: "S",
     },
     {
       id: "A-69",

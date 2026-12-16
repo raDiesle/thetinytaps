@@ -7,7 +7,8 @@ description: Run the open paid queue of Little Steps to Grow in a Claude cloud s
 
 The user's Mac sits behind Zscaler, which blocks ElevenLabs and Gemini, so sessions there only write approved work into
 the queues, with the game's code already wired up and what is left to do in each entry's `after`; a Claude cloud session
-(outside the filter, the keys `ELEVENLABS_API_KEY`, `ELEVENLABS_API_KEY_2` and `GEMINI_API_KEY` in its environment)
+(outside the filter, the keys `ELEVENLABS_API_KEY`, `ELEVENLABS_API_KEY_2` and `GEMINI_API_KEY` and the four R2 settings
+`R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` in its environment)
 makes it and finishes the task – the only way (root `CLAUDE.md`, „Working here“): `bun run paid` as a bare script on
 another computer is deprecated (user decision, 21 November 2026), since nobody there looks at what came. The first box
 on `/management/` (`CloudQueueStatus`) says whether anything is open. It was meant to run every evening by itself as a
@@ -26,7 +27,8 @@ retries of a picture or sound that came out wrong (step 4).
    what forcing costs). Made now, they go in the same run: `bun run image queue --make --force <id,…>` sends the cheap
    sheets too, so it replaces `bun run paid`'s picture part – never run it beside or after a `bun run paid` that already
    sent them (30 November 2026: both sent the six cheap sheets, paid twice, the second overwriting the first).
-3. Check the three keys are set (only that they are set – never print them), then `bun run paid` (in the background;
+3. Check the three keys and the four R2 settings are set (only that they are set – never print them; `bun run paid`
+   refuses recordings and sounds without R2, since they never go into git: then tell the user which are missing), then `bun run paid` (in the background;
    it records, then makes the pictures). The voice script refuses unlicensed models and free accounts
    (`requireLicense`): never work round that. Sound effects (`soundQueue.ts`, listed by the run): before the first one,
    read ElevenLabs' own pages on sound effects (no Beta Service, and its terms allow publishing – root `CLAUDE.md`);
@@ -52,8 +54,12 @@ retries of a picture or sound that came out wrong (step 4).
 5. Do each entry's `after` (the run prints them at its end): a crop, a line of code, `bun run previews <folder>`, a
    placeholder taken out, a `languageStatus.ts` row. Where the game shows the new thing, look at it as the root
    `CLAUDE.md` says (`bun run perf --no-build --shots <scenario>` for a built page when no browser is at hand).
-6. Take every made job out of `VOICE_QUEUE`, every made sound out of `SOUND_QUEUE` and every made picture out of its
-   queue (the script prints which), in the same commit as the new files (`stimme/`, `bilder/`, `src/lib/sounds/`);
+6. `bun run media push`, once every recording and sound is as it shall stay (cut, redone): it takes the MP3s to R2 and
+   leaves their lines in `media.txt` (root `CLAUDE.md`, Architecture). If the network refuses it, the environment's
+   network access must allow `*.r2.cloudflarestorage.com` and `media.littlestepstogrow.com`: tell the user, and leave
+   the jobs in their queues – never commit the MP3s instead.
+   Then take every made job out of `VOICE_QUEUE`, every made sound out of `SOUND_QUEUE` and every made picture out of its
+   queue (the script prints which), in the same commit as what is new (the `media.txt` lists, `bilder/`);
    keep the queue files' types and exported helpers.
 7. `bun run format`, then `bun run verify` – it must end with `verify: OK`, never piped before the commit.
 8. Commit (`Paid runs: <what was made, in plain words>`), then `bun run ship`: it merges into main, pushes it and

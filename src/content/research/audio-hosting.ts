@@ -21,6 +21,7 @@ export const audioHosting: Research = {
     "Verworfen: Git LFS (GitHub Pages liefert LFS-Dateien nicht aus, kostenlos nur 1 GB) und die ganze Seite auf Cloudflare Pages (höchstens 20 000 Dateien je Deploy, wir haben 38 690).",
     "Empfehlung: die Stimmen lassen, wie sie sind; die Songs höchstens nach AAC mit 96–112 kbit/s, nach einem Hörvergleich (A-67); bevor der Build 800 MB erreicht, die MP3-Dateien beim Deploy nach R2 auslagern und Code und Seiten auf GitHub Pages lassen (A-66); später neue Aufnahmen nur noch dort ablegen, damit das Repository nicht weiter wächst (A-68).",
     "Nachtrag vom 16. Dezember 2026, auf die Frage, ob auch alle Bilder nach R2 sollen: nein. Die MP3s kommen seit A-66 von R2 (37 666 Dateien, der letzte fertige Deploy fand alle schon im Bucket), die Bilder liegen im Repository und werden von GitHub Pages ausgeliefert: 2 926 Dateien, 95 MB. Ohne die MP3s ist die Seite weit unter der Grenze von 800 MB, die Bilder brauchen dort also keinen Platz frei zu machen. Auf R2 hinge jedes Bild an einem zweiten Host (eine Verbindung mehr beim Start, CORS und Service Worker auch für Bilder), ohne dass jemand etwas gewinnt. Eng wird nur das Repository selbst: rund 760 MB auf GitHub (empfohlen höchstens 1 GB), davon in der Geschichte 644 MB MP3 und rund 113 MB Bilder – A-66 hat es nicht kleiner gemacht, da die MP3s weiter auch darin liegen. Der Hebel dafür ist A-68, nicht die Bilder. Neu ansehen, wenn die Seite ohne MP3s auf 500 MB zugeht.",
+    "Nachtrag vom selben Tag: A-68 ist gebaut. Eine neue MP3 kommt nicht mehr ins Repository, sondern mit `bun run media push` nach R2, im Repository steht ihre Zeile in einer `media.txt`. Damit R2 nicht der einzige Ort ist, liegt eine Zweitkopie auf dem Mac (`media-store/`). Was schon im Repository liegt, bleibt dort.",
   ],
   topics: [],
   games: [],
@@ -29,7 +30,7 @@ export const audioHosting: Research = {
     { title: "Die ganze Seite auf Cloudflare Pages", why: "Höchstens 20 000 Dateien je Deploy; der Build hat 38 690." },
     { title: "Stimmen kleiner kodieren", why: "32 kbit/s mono ist schon die untere Grenze für Sprache; darunter hört man es." },
   ],
-  ideas: ["A-66", "A-67", "A-68", "A-69"],
+  ideas: ["A-66", "A-67", "A-68", "A-69", "A-75"],
   sources: [
     { label: "Cloudflare R2: Preise", url: "https://developers.cloudflare.com/r2/pricing/" },
     { label: "Cloudflare R2: öffentliche Buckets", url: "https://developers.cloudflare.com/r2/buckets/public-buckets/" },

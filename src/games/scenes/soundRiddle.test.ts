@@ -1,14 +1,15 @@
 import { expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { SOUND_QUEUE } from "@/content/soundQueue";
 import { read, sourceFiles } from "@/testSources";
 import { SCENES } from "./index";
 import { questsFor } from "./quests";
 import { BORROWED_SOUNDS, RIDDLE_SOUNDS, riddleSoundsOf } from "./soundRiddle";
+import { mp3Bytes, mp3Exists, mp3FormatOf, mp3sIn } from "../../../tools/mediaList";
 
 // The „Geräusch-Rätsel“ (idea B-02): what it asks, and that its ElevenLabs recordings load only while it is on.
 
-const folder = new URL("./geraeusche/", import.meta.url);
+const folder = "src/games/scenes/geraeusche";
 
 test("every borrowed sound names an item that makes a sound of the riddle", () => {
   for (const id of BORROWED_SOUNDS) {
@@ -35,18 +36,18 @@ test("every sound of the riddle is used, and has its recording or waits for it i
   for (const sound of RIDDLE_SOUNDS) {
     expect(used.has(sound), `${sound} is asked in no picture`).toBe(true);
     const file = `src/games/scenes/geraeusche/${sound}.mp3`;
-    expect(existsSync(new URL(`${sound}.mp3`, folder)) || SOUND_QUEUE.some((queued) => queued.file === file), sound).toBe(true);
+    expect(mp3Exists(file) || SOUND_QUEUE.some((queued) => queued.file === file), sound).toBe(true);
   }
 });
 
 test("the riddle's recordings are riddle sounds, listed in its README and small: mono, 44.1 kHz, 64 kbit/s", () => {
-  const readme = readFileSync(new URL("README.md", folder), "utf8");
-  for (const file of readdirSync(folder).filter((f) => f.endsWith(".mp3"))) {
+  const readme = readFileSync(`${folder}/README.md`, "utf8");
+  for (const file of mp3sIn(folder)) {
     expect(RIDDLE_SOUNDS as readonly string[], file).toContain(file.replace(/\.mp3$/, ""));
     expect(readme, file).toContain(`| \`${file}\``);
-    const bytes = new Uint8Array(readFileSync(new URL(file, folder)));
+    expect(mp3FormatOf(`${folder}/${file}`), file).toBe("44100/64/mono");
     // 2.5 s at 64 kbit/s is 20 KB.
-    expect(bytes.length, file).toBeLessThan(22_000);
+    expect(mp3Bytes(`${folder}/${file}`), file).toBeLessThan(22_000);
   }
 });
 

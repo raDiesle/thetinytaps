@@ -31,6 +31,7 @@ import { SYMBOL_EMOJI } from "./StripSymbol";
 import { SYMBOL_PICTURE_QUEUE } from "./symbolPictures";
 import { addStar } from "./stars";
 import { loopPosition, passesEndMs, waitLanguageFor, waitLanguageOf, waitLoopSeconds } from "./waitMusic";
+import { mp3sIn } from "../../../tools/mediaList";
 
 /** What the child can have said: a button each, or nothing yet. */
 const SAIDS: Said[] = [...SAID, "unsure"];
@@ -254,7 +255,7 @@ describe("Aufs Töpfchen", () => {
   });
 
   it("lists exactly the waiting songs there are in the language table", () => {
-    const sung = readdirSync("src/games/potty/musik").flatMap((f) => waitLanguageOf(f) ?? []);
+    const sung = mp3sIn("src/games/potty/musik").flatMap((f) => waitLanguageOf(f) ?? []);
     const part = LANGUAGE_STATUS.find((row) => row.href === "/toepfchen/")?.parts?.find((p) => p.label.includes("Warte-Lied"));
     const listed = Object.entries(part?.languages ?? {}).flatMap(([lang, state]) => (state === "done" ? [lang] : []));
     expect(listed.sort()).toEqual(sung.sort());

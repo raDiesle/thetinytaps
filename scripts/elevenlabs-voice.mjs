@@ -26,11 +26,16 @@
 // deletes recordings no line uses any more, so running it again costs nothing.
 // It says how many characters (≈ credits) it needs first and stops if there are
 // not enough left. The key comes from ELEVENLABS_API_KEY (export it in ~/.zshrc).
+// New recordings are no files of the repository: `bun run media push` takes them to Cloudflare R2 and lists them in
+// their folder's media.txt (tools/mediaList.ts), where this script finds them again.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { plugin } from "bun";
+import { missingSettings } from "../tools/media.ts";
+import { mp3Exists, mp3sIn, removeMp3 } from "../tools/mediaList.ts";
+import { localMp3 } from "../tools/mediaStore.ts";
 import { requireReachable } from "./networkFilter.mjs";
 
 const API = "https://api.elevenlabs.io/v1";
@@ -351,7 +356,7 @@ async function clone() {
   form.append("name", name);
   form.append("remove_background_noise", "false");
   form.append("description", "Clone of Tapsi Coach (Voice Design, first account), made from its own recordings.");
-  for (const file of files) form.append("files", new Blob([readFileSync(file)], { type: "audio/mpeg" }), file.split("/").pop());
+  for (const file of files) form.append("files", new Blob([readFileSync((await localMp3(file)) ?? file)], { type: "audio/mpeg" }), file.split("/").pop());
   await requireReachable("ElevenLabs", `${API}/models`, "src/content/voiceQueue.ts");
   const response = await fetch(`${API}/voices/add`, { method: "POST", headers: { "xi-api-key": apiKey() }, body: form });
   if (!response.ok) fail(`/voices/add: ${response.status} ${await response.text()}`);
@@ -384,16 +389,16 @@ async function make() {
   const match = values.match === undefined ? undefined : new RegExp(`^(?:${values.match})$`, "u");
   for (const story of await stories()) {
     const wanted = new Set(story.lines.map((line) => `${recordingName(line.text, story.language)}.mp3`));
-    const orphans = existsSync(story.folder) ? readdirSync(story.folder).filter((f) => f.endsWith(".mp3") && !wanted.has(f)) : [];
+    const orphans = mp3sIn(story.folder).filter((f) => !wanted.has(f));
     for (const line of story.lines) {
       const file = join(story.folder, `${recordingName(line.text, story.language)}.mp3`);
       const redo = flags.has("all") || (values.redo !== undefined && line.text.includes(values.redo)) || values.kind === line.kind;
       if (match && !match.test(line.text)) continue;
-      if (redo || !existsSync(file)) todo.push({ ...line, file, story });
+      if (redo || !mp3Exists(file)) todo.push({ ...line, file, story });
     }
     if (orphans.length) {
       console.log(`${story.name}: ${orphans.length} recordings no line uses${flags.has("dry") ? " (would be deleted)" : " – deleted"}`);
-      if (!flags.has("dry")) for (const f of orphans) rmSync(join(story.folder, f));
+      if (!flags.has("dry")) for (const f of orphans) removeMp3(join(story.folder, f));
     }
   }
   // English first, then the other languages by their speakers in the world, German before Russian (user decisions,
@@ -412,6 +417,9 @@ async function make() {
     return;
   }
   if (!todo.length) return;
+  // Recordings live only on R2 (A-68): without its settings what is paid for here could go nowhere.
+  const missing = missingSettings(process.env);
+  if (missing.length) fail(`not set here: ${missing.join(", ")} – new recordings go to Cloudflare R2 (README, „R2“), so nothing is recorded without them`);
   await requireLicense(values.model ?? config.model);
   const needed = Math.ceil(characters * CREDITS_PER_CHARACTER);
   const before = await credits();
@@ -435,6 +443,7 @@ async function make() {
   await Promise.all(Array.from({ length: Math.max(1, Number(values.parallel ?? 4)) }, worker));
   const after = await credits();
   if (before && after) console.log(`Used ${after.used - before.used} credits, ${after.left} left this month.`);
+  console.log("Listen to them, then `bun run media push` takes them to R2 before the commit.");
 }
 
 /** @type {Record<string, () => Promise<void>>} */

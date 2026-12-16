@@ -9,7 +9,8 @@
 //
 // The sound effects of src/content/soundQueue.ts are listed, not made: the cloud session makes them by hand as
 // src/lib/sounds/README.md says („Made with ElevenLabs“) and cuts each to its sound. The keys are the cloud
-// environment's secrets (ELEVENLABS_API_KEY, ELEVENLABS_API_KEY_2 when a job uses the second account, GEMINI_API_KEY);
+// environment's secrets (ELEVENLABS_API_KEY, ELEVENLABS_API_KEY_2 when a job uses the second account, GEMINI_API_KEY,
+// and the four R2_… settings of tools/media.ts for anything with a sound);
 // afterwards take what was made out of its queue and commit the new files with it (.claude/skills/paid-queue/).
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -18,6 +19,8 @@ import { plugin } from "bun";
 import { SOUND_QUEUE } from "../src/content/soundQueue.ts";
 import { ACCOUNT_KEYS, VOICE_QUEUE } from "../src/content/voiceQueue.ts";
 import { appPlugin } from "../tools/appPlugin.ts";
+import { missingSettings } from "../tools/media.ts";
+import { mp3Exists } from "../tools/mediaList.ts";
 import { reachable } from "./networkFilter.mjs";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -59,7 +62,7 @@ console.log(
   `${jobs.length} recording job${jobs.length === 1 ? "" : "s"} (src/content/voiceQueue.ts), ` +
     `${images ? cheap.length : 0} picture request${cheap.length === 1 ? "" : "s"} cheap now of ${waiting.length} waiting (src/content/pictureQueue.ts)`,
 );
-const sounds = voice ? SOUND_QUEUE.filter((sound) => !existsSync(resolve(ROOT, sound.file))) : [];
+const sounds = voice ? SOUND_QUEUE.filter((sound) => !mp3Exists(resolve(ROOT, sound.file))) : [];
 if (sounds.length) console.log(`${sounds.length} sound effect${sounds.length === 1 ? "" : "s"} to make by hand (src/content/soundQueue.ts)`);
 if (!jobs.length && !pictures && !sounds.length) {
   console.log("nothing to make");
@@ -72,6 +75,8 @@ if (!dry) {
   const keys = new Set(jobs.map((job) => ACCOUNT_KEYS[job.account]));
   if (pictures) keys.add("GEMINI_API_KEY");
   const missing = [...keys].filter((key) => !process.env[key]);
+  // What is recorded goes to Cloudflare R2, never into the repository (`bun run media push`).
+  if (jobs.length || sounds.length) missing.push(...missingSettings(process.env));
   if (missing.length) fail(`not set here: ${missing.join(", ")} – export them in this computer's shell first`);
   const blocked = [];
   if (jobs.length && !(await reachable("https://api.elevenlabs.io/v1/models"))) blocked.push("ElevenLabs");
@@ -115,5 +120,5 @@ if (after.length) console.log(`\nthen, for what was made:\n${after.map((line) =>
 if (dry) console.log("\n--dry: nothing was sent.");
 else {
   if (made.length) console.log(`\nrecorded – take ${made.map((id) => `"${id}"`).join(", ")} out of src/content/voiceQueue.ts`);
-  console.log("then commit the new files (stimme/, bilder/) together with the shorter queues.");
+  console.log("then `bun run media push` takes the new MP3s to R2, and commit their media.txt and the new bilder/ together with the shorter queues.");
 }

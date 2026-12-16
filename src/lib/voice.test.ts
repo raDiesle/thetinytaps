@@ -5,6 +5,7 @@ import { basename, dirname } from "node:path";
 import { isWaiting, waitingFor } from "./soundWait";
 import { forgetOld, hush, recordedVoice, recordingUrl, untilHush } from "./voice";
 import { recordingName } from "./voiceName";
+import { listedBelow } from "../../tools/mediaList";
 
 // What a line with a missing recording does (user decision, November 2026): the English recording plays instead,
 // and where there is none, nothing – never the German one, which a child hearing Russian or Spanish can't follow.
@@ -67,7 +68,7 @@ test("only a voice of a few dozen lines a language loads all of them", () => {
   for (const file of callers) {
     const game = /^src\/games\/[^/]+/.exec(file)?.[0] ?? dirname(file);
     const perLanguage = new Map<string, number>();
-    for (const mp3 of new Glob(`${game}/**/stimme/**/*.mp3`).scanSync(".")) {
+    for (const mp3 of [...new Glob(`${game}/**/stimme/**/*.mp3`).scanSync("."), ...listedBelow(game, "**/stimme/**/*.mp3")]) {
       const name = basename(mp3, ".mp3");
       const language = /^([a-z]{2})-/.exec(name)?.[1] ?? "de";
       perLanguage.set(language, (perLanguage.get(language) ?? 0) + 1);

@@ -8,7 +8,8 @@ import { GROW_LOOKALIKES, GROW_MS, GROW_TEXTS, growLookAlike, GROWTHS } from "./
 import { DEFAULT_ANIMALS_SETTINGS } from "./settings";
 import { ANIMAL_LEVELS, dealFeed, dealGift, dealGrow, dealHome, dealSound, KIND_ORDER, nextKind, type RoundKind } from "./levels";
 import { SOUND_ANIMALS, SOUND_LOOKALIKES, SOUND_TEXTS, soundLookAlike } from "./sounds";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { mp3sIn } from "../../../tools/mediaList";
 
 const CYRILLIC = /^[а-яё -]+$/;
 
@@ -415,7 +416,7 @@ test("a food shared by several animals looks and is named the same for each", ()
 
 // „Wer macht das Geräusch?“ (Z-15): every animal that calls has a recording of its own, so the sound says who it is.
 test("every calling animal has a recording of its own, and no two share one", () => {
-  const files = new Set(readdirSync(new URL("../../lib/sounds/", import.meta.url)).map((f) => f.replace(/\.mp3$/, "")));
+  const files = new Set(mp3sIn("src/lib/sounds").map((f) => f.replace(/\.mp3$/, "")));
   const calls = SOUND_ANIMALS.map((a) => a.call!);
   for (const a of SOUND_ANIMALS) expect(files.has(a.call!), `${a.id} ${a.call}`).toBe(true);
   expect(new Set(calls).size).toBe(calls.length);
