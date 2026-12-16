@@ -7,7 +7,7 @@ export const HAIR_SHOWER_RU: StoryTranslation = {
     fuesse: "Дождик для Зайки и папы",
     mitmachen: "Тапси помогает",
     igel: "Тапси-ёжик",
-    zuviel: "Когда слишком",
+    zuviel: "Когда слишком трудно",
     handtuch: "Тёплое полотенце",
   },
   pages: {

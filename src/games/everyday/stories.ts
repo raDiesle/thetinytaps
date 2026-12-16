@@ -8,6 +8,7 @@ import { BUCKLE_UP } from "./buckleUp";
 import { BYE_LOTTA } from "./byeLotta";
 import { CLAWS } from "./claws";
 import { COMFORTING } from "./comforting";
+import { DENTIST } from "./dentist";
 import { DIFFERENT } from "./different";
 import { FAMILY_PARTY } from "./familyParty";
 import { FEELING_ILL } from "./feelingIll";
@@ -23,6 +24,7 @@ import { MAKING_UP } from "./makingUp";
 import { MAMA_COMES_BACK } from "./mamaComesBack";
 import { MOVING } from "./moving";
 import { STORY_TITLES } from "./names";
+import { NEW_SIBLING } from "./newSibling";
 import { NEW_YEAR } from "./newYear";
 import { NO_HITTING } from "./noHitting";
 import { PAPA_AWAY } from "./papaAway";
@@ -77,7 +79,9 @@ export type Cast =
   | "emil"
   | "hoppel"
   | "mos_mama"
-  | "mos_papa";
+  | "mos_papa"
+  | "baby"
+  | "zahnaerztin";
 
 /**
  * Where a page's picture is; each place's first page is drawn from the family pictures, its later pages from that one –
@@ -120,7 +124,12 @@ export type Place =
   | "lotta_flur"
   | "baerengarten"
   | "mos_mama"
-  | "mos_papa";
+  | "mos_papa"
+  | "baeren_schlafzimmer"
+  | "wochenzimmer"
+  | "bad"
+  | "zahnarzt_warten"
+  | "zahnarzt_zimmer";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -155,6 +164,12 @@ export interface EverydayStory {
    * (U-21). `GameMode.unlisted`.
    */
   unlisted?: true;
+  /**
+   * A long story: 28 to 32 pages in 6 to 8 sections instead of 8 to 12 pages in 3 to 5, for a big change a family lives
+   * with for weeks (a new sibling, the first visit to the dentist; user request, 16 December 2026: the short ones are
+   * over too soon). Its card's „31 pages“ tells parents.
+   */
+  long?: true;
   chapters: EverydaySection[];
 }
 
@@ -166,6 +181,7 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   FEELING_ILL,
   LITTLE_PRICK,
   HOSPITAL,
+  DENTIST,
   SCRAPED_KNEE,
   MAMA_COMES_BACK,
   MOVING,
@@ -187,6 +203,7 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   ALL_BY_MYSELF,
   BUCKLE_UP,
   FLYING,
+  NEW_SIBLING,
   GETTING_DRESSED,
   TASTING,
   CLAWS,

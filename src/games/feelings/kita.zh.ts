@@ -739,7 +739,7 @@ export const SITUATIONS_ZH: Partial<Record<SituationId, SituationText>> = {
     endCaption: "四个小伙伴一起搭",
   },
   loud: {
-    title: "太多，太吵",
+    title: "太热闹，太吵",
     caption: "热闹的派对，小熊捂住耳朵",
     intro: [{ narration: "幼儿园里在开派对。有音乐，有气球，大家都在跳舞。" }, { narration: "对小熊来说，太多了，也太吵了。" }],
     steps: [
@@ -1345,7 +1345,7 @@ export const SITUATIONS_ZH: Partial<Record<SituationId, SituationText>> = {
     endCaption: "小熊和小狐狸一起挖沙子",
   },
   pickup: {
-    title: "被接的时候好开心",
+    title: "有人来接啦，好开心",
     caption: "大熊在门口挥手，小熊笑开了花",
     intro: [{ narration: "幼儿园里，已经是下午了。大熊站在门口！" }, { narration: "小熊开心极了！" }],
     steps: [
@@ -1561,7 +1561,7 @@ export const SITUATIONS_ZH: Partial<Record<SituationId, SituationText>> = {
     endCaption: "小熊和小狐狸举着他们的画",
   },
   nappy: {
-    title: "呼，尿布好臭",
+    title: "哎呀，尿布好臭",
     caption: "宝宝的尿布好臭，小熊皱起鼻子",
     intro: [{ narration: "小熊在玩他的小汽车。宝宝坐在他旁边。" }, { narration: "呼！宝宝的尿布好臭。呃！" }],
     steps: [

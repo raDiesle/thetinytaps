@@ -63,7 +63,7 @@ export const EN: SceneTranslation = {
     foermchen: { name: "sand molds", plural: true, sentences: ["We bake sand cakes with the sand molds.", "A star, a fish and a heart!"] },
   },
   chains: [
-    ["The cat gets a fright!", "And the bird flies away fast!"],
+    ["The cat gets a scare!", "And the bird flies away fast!"],
     ["Ice cream! The balance bike rides over fast.", "And the scooter zooms after it!"],
     ["Rain! The snail is happy.", "Quick, the stroller's hood closes."],
   ],

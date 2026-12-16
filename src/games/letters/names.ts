@@ -10,10 +10,10 @@ export type LettersWay = "free" | "count" | "move" | "words" | "case";
 export const FREE_TITLE: Localized = {
   de: "Frei tippen",
   ru: "Печатать что хочешь",
-  en: "Free typing",
+  en: "Free Typing",
   zh: "随便按",
   hi: "आज़ाद टाइपिंग",
-  es: "Teclear libre",
+  es: "Teclado libre",
   ar: "كتابة حرة",
 };
 
@@ -23,9 +23,9 @@ export const FREE_BLURB: Localized = {
   ru: "Клавиша – буква, картинка и слово",
   en: "Each key: a letter, a picture, a word",
   zh: "每个键都有字母、图片和词语",
-  hi: "हर कुंजी अक्षर, तस्वीर और शब्द दिखाती है",
+  hi: "हर बटन अक्षर, तस्वीर और शब्द दिखाता है",
   es: "Cada tecla muestra letra, dibujo y palabra",
-  ar: "كل زر يظهر حرفا وصورة وكلمة",
+  ar: "كل زر يُظهر حرفًا وصورة وكلمة",
 };
 
 /** Zählen: only numbers come, with things to count. */
@@ -54,11 +54,11 @@ export const COUNT_BLURB: Localized = {
 export const MOVE_TITLE: Localized = {
   de: "Mitmachen",
   ru: "Делай со мной",
-  en: "Join in",
+  en: "Join In",
   zh: "一起动起来",
   hi: "चलो साथ करें",
   es: "Todos juntos",
-  ar: "هيّا نتحرك معا",
+  ar: "هيّا نتحرك معًا",
 };
 
 /** Its line in the book's table of contents. */
@@ -76,7 +76,7 @@ export const MOVE_BLURB: Localized = {
 export const WORDS_TITLE: Localized = {
   de: "Wörter tippen",
   ru: "Печатаем слова",
-  en: "Typing words",
+  en: "Typing Words",
   zh: "拼词语",
   hi: "शब्द टाइपिंग",
   es: "Escribir palabras",
@@ -102,7 +102,7 @@ export const WORDS_BLURB: Localized = {
 export const CASE_TITLE: Localized = {
   de: "Wo ist das kleine b?",
   ru: "Где маленькая буква?",
-  en: "Where is little b?",
+  en: "Where Is Little b?",
   zh: "小写字母在哪里？",
   hi: "छोटा अक्षर कहाँ है?",
   es: "¿Dónde está la b pequeña?",

@@ -17,7 +17,7 @@ export const ZH: SceneTranslation = {
       name: "农舍",
       sentences: ["农民一家住在农舍里。", "你好！农妇在窗口挥手。", "门开了。里面是谁呀？", "灯亮了！"],
     },
-    storch: { name: "鹳鸟", sentences: ["嗒嗒嗒！鹳鸟敲着嘴巴。", "鹳鸟住在高高的鸟窝里。"] },
+    storch: { name: "鹳鸟", sentences: ["嗒嗒嗒！鹳鸟的长嘴巴一张一合。", "鹳鸟住在高高的鸟窝里。"] },
     katze: { name: "小猫", sentences: ["喵！小猫坐在门口。", "小猫在洗脸。"] },
     scheune: { name: "谷仓", sentences: ["大门打开了。谷仓里有干草！", "谷仓又大又红。"] },
     eule: { name: "猫头鹰", sentences: ["咕咕！猫头鹰住在谷仓里。", "猫头鹰有一双大眼睛。"] },

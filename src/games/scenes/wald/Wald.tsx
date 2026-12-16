@@ -159,7 +159,7 @@ export const wald: Scene = {
     {
       id: "kuckuck",
       name: "der Kuckuck",
-      sentences: ["Kuckuck, kuckuck! Ruft's aus dem Wald.", "Der Kuckuck sitzt auf der Tanne."],
+      sentences: ["Kuckuck, kuckuck, ruft's aus dem Wald!", "Der Kuckuck sitzt auf der Tanne."],
       sound: "cuckoo",
       traits: ["flies", "animal"],
       key: "K",

@@ -140,7 +140,7 @@ export function Editor({
                           zh: "要做到什么？",
                           hi: "क्या करना है?",
                           es: "¿Qué debe salir bien?",
-                          ar: "ما الذي نريده أن ينجح؟",
+                          ar: "ما الذي نريد أن ينجح؟",
                           ru: "Что должно получиться?",
                         })
                   }
@@ -205,12 +205,12 @@ export function Editor({
                             })
                           : t({
                               de: "Stern kommt von selbst, wenn im Spiel „Aufs Töpfchen“ ein Haken getippt ist",
-                              en: "The star comes by itself when a tick is tapped in the game “Potty Time”",
+                              en: "The star comes by itself when a check mark is tapped in the game “Potty Time”",
                               zh: "在游戏“坐便盆”里点了勾，星星会自动出现",
                               hi: "खेल “पॉटी पर चलो” में सही का निशान लगते ही सितारा अपने-आप आता है",
                               es: "La estrella llega sola al tocar una marca en el juego «Al orinal»",
                               ar: "تأتي النجمة وحدها عند النقر على علامة في لعبة «إلى النونية»",
-                              ru: "Звезда появляется сама, когда в игре «На горшок» отмечена галочка",
+                              ru: "Звезда появляется сама, когда в игре «На горшок» поставлена галочка",
                             })
                       }
                       checked={!!task.linked}
@@ -266,7 +266,7 @@ export function Editor({
               </button>
             ))}
             <button type="button" onClick={() => addTask({ id: newId(), emoji: "⭐", label: "" })}>
-              + ✏️ {t({ de: "Eigene Aufgabe", en: "Own task", zh: "自定义任务", hi: "अपना काम", es: "Tarea propia", ar: "مهمة خاصة", ru: "Своё задание" })}
+              + ✏️ {t({ de: "Eigene Aufgabe", en: "Your own task", zh: "自定义任务", hi: "अपना काम", es: "Tarea propia", ar: "مهمة خاصة", ru: "Своё задание" })}
             </button>
           </div>
         )}
@@ -300,7 +300,7 @@ export function Editor({
               de: "Zum Beispiel nur Kita-Tage, oder ohne die Tage bei Oma. Die Woche beginnt jeden Montag von selbst neu, der Monat an jedem Ersten.",
               en: "For example only daycare days, or without the days at Grandma’s. The week starts afresh by itself every Monday, the month on the first.",
               zh: "例如只选上幼儿园的日子，或去掉在奶奶家的日子。每周一自动开始新的一周，每月一号开始新的一个月。",
-              hi: "जैसे सिर्फ़ प्लेस्कूल वाले दिन, या दादी के घर वाले दिनों के बिना। हफ़्ता हर सोमवार अपने-आप नए सिरे से शुरू होता है, महीना हर पहली तारीख़ को।",
+              hi: "जैसे सिर्फ़ प्ले स्कूल वाले दिन, या दादी के घर वाले दिनों के बिना। हफ़्ता हर सोमवार अपने-आप नए सिरे से शुरू होता है, महीना हर पहली तारीख़ को।",
               es: "Por ejemplo, solo los días de guardería, o sin los días en casa de la abuela. La semana empieza de nuevo cada lunes, y el mes, cada día uno.",
               ar: "مثلًا أيام الحضانة فقط، أو دون الأيام عند الجدّة. يبدأ الأسبوع من جديد تلقائيًا كل يوم اثنين، والشهر في أوله.",
               ru: "Например, только дни садика или без дней у бабушки. Неделя сама начинается заново каждый понедельник, месяц – каждое первое число.",
@@ -395,7 +395,7 @@ export function Editor({
                 placeholder={rewardLabel(reward)}
                 aria-label={t({
                   de: "Eigene Worte für die Belohnung",
-                  en: "Own words for the reward",
+                  en: "Your own words for the reward",
                   zh: "奖励的自定义文字",
                   hi: "इनाम के लिए अपने शब्द",
                   es: "Palabras propias para el premio",
@@ -409,8 +409,8 @@ export function Editor({
         ))}
         <p className="setting-note">
           {t({
-            de: "Am meisten freuen sich Kleine über Zeit zusammen: Spielplatz, ein Buch, backen. Die Belohnung kommt bald – bei Zweijährigen lieber nach wenigen Sternen als nach einer ganzen Woche.",
-            en: "Little ones love time together most: the playground, a book, baking. The reward comes soon – for two-year-olds better after a few stars than after a whole week.",
+            de: "Am meisten freuen sich die Kleinen über gemeinsame Zeit: Spielplatz, ein Buch, backen. Die Belohnung kommt bald – bei Zweijährigen lieber nach wenigen Sternen als nach einer ganzen Woche.",
+            en: "What little ones love most is time together: the playground, a book, baking. The reward comes soon – for two-year-olds better after a few stars than after a whole week.",
             zh: "小孩子最喜欢一起度过的时光：游乐场、一本书、一起烤点心。奖励要来得快——两岁的孩子最好几颗星就兑现，而不是等一整周。",
             hi: "छोटे बच्चे सबसे ज़्यादा साथ बिताए समय से खुश होते हैं: पार्क, एक किताब, साथ में केक बनाना। इनाम जल्दी आए – दो साल के बच्चों के लिए पूरे हफ़्ते के बजाय कुछ सितारों के बाद।",
             es: "Lo que más alegra a los peques es el tiempo en familia: el parque, un cuento, hornear. El premio llega pronto: con dos años, mejor tras pocas estrellas que tras una semana entera.",

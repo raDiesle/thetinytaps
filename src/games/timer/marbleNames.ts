@@ -12,7 +12,7 @@ export const MARBLE_NAME: EnglishFirst = {
   zh: "弹珠轨道",
   hi: "कंचों की पटरी",
   es: "Pista de canicas",
-  ar: "مسار البلي",
+  ar: "مسار الكرات",
   ru: "Горка для шариков",
 };
 

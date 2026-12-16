@@ -12,7 +12,7 @@ export const EN: SceneTranslation = {
     wolke: { name: "cloud", sentences: ["The cloud makes it rain. Pitter, patter!", "After the rain the ferns grow."] },
     flugsaurier: {
       name: "pterosaur",
-      sentences: ["Whee! The pterosaur flies a big circle.", "The pterosaur has big wings made of skin.", "Squawk! The pterosaur calls."],
+      sentences: ["Whee! The pterosaur flies in a big circle.", "The pterosaur has big wings made of skin.", "Squawk! The pterosaur calls."],
     },
     vulkan: {
       name: "volcano",
@@ -39,7 +39,7 @@ export const EN: SceneTranslation = {
     fisch: { name: "fish", sentences: ["Splash! The fish jumps out of the water.", "The fish is orange. Blub!"] },
     seerose: { name: "water lily", sentences: ["The water lily opens its flower.", "The water lily floats on the water."] },
     frosch: { name: "frog", sentences: ["Ribbit! The frog sits on the water lily.", "Hop! The frog hops."] },
-    schildkroete: { name: "turtle", sentences: ["The turtle pulls in its head.", "Peekaboo! There is the head again.", "The turtle sunbathes on the stone."] },
+    schildkroete: { name: "turtle", sentences: ["The turtle pulls in its head.", "Peekaboo! There is its head again.", "The turtle sunbathes on the stone."] },
     palmfarn: { name: "palm", sentences: ["The palm has big green leaves.", "Rustle, rustle! The leaves wave."] },
     stegosaurus: {
       name: "stegosaurus",
@@ -71,7 +71,7 @@ export const EN: SceneTranslation = {
     schachtelhalm: { name: "horsetail", sentences: ["The horsetail springs back and forth.", "Boing! The horsetail bounces."] },
   },
   chains: [
-    ["Oh! The pterosaur gets a fright and flies a circle.", "And the archaeopteryx peeps: Bless you!"],
+    ["Oh! The pterosaur gets a scare and flies in a circle.", "And the archaeopteryx peeps: Bless you!"],
     ["Crack! The dino baby hatches from the egg.", "The dino mommy is happy: Hello, my little one!"],
     ["The parasaurolophus toots: Toot, toot!", "And the brachiosaurus looks: What is going on?"],
   ],

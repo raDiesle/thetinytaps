@@ -50,6 +50,6 @@ export const EN: SceneTranslation = {
   chains: [
     ["The child laughs and splashes back!", "And the duck rocks on the waves."],
     ["The wind blows on the towel.", "And the soap bubbles fly away!"],
-    ["The cat gets a fright: Meow!", "And the dog barks: Woof, woof!"],
+    ["The cat gets a scare: Meow!", "And the dog barks: Woof, woof!"],
   ],
 };

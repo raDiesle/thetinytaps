@@ -98,7 +98,7 @@ export const DE: PrintablesWords = {
   whenSelfBreak: "Wenn alles zu viel wird",
   whenSelfWait: "Wenn jemand anderes das Spielzeug hat",
   whenSelfNeed: "Wenn Ihr Kind aufgewühlt ist und nicht sagen kann, warum",
-  selfHow: "Für Kinder ab etwa vier: Sagen Sie den Satz zuerst, Ihr Kind spricht ihn nach – niemals erzwingen.",
+  selfHow: "Für Kinder ab etwa vier: Sagen Sie den Satz vor, Ihr Kind spricht ihn nach – ganz ohne Zwang.",
 
   happy: "Fröhlich",
   sad: "Traurig",
@@ -110,7 +110,7 @@ export const DE: PrintablesWords = {
   proud: "Stolz",
   noticeHappy: "ein breites Lächeln, ein hüpfender Körper",
   noticeSad: "Tränen, ein schwerer Körper, kuscheln wollen",
-  noticeAngry: "ein heißer Bauch, feste Fäuste",
+  noticeAngry: "ein heißer Bauch, geballte Fäuste",
   noticeAfraid: "ein rasendes Herz, sich verstecken wollen",
   noticeTired: "schwere Augen, Gähnen",
   noticeExcited: "Kribbeln im Bauch, nicht stillsitzen können",
@@ -126,7 +126,7 @@ export const DE: PrintablesWords = {
   whereTitle: "Wo spürst du es?",
   whereParents: "Fragen statt erklären: „Wo ist deine Wut? Welche Farbe hat sie?“",
 
-  calmBreathe: "Atme langsam ein, blas lange aus.",
+  calmBreathe: "Atme langsam ein, puste lange aus.",
   calmHug: "Bitte um eine Umarmung.",
   calmDrink: "Trink ein Glas Wasser.",
   calmRest: "Kuschel dich unter eine Decke.",
@@ -135,7 +135,7 @@ export const DE: PrintablesWords = {
   calmAir: "Geh raus an die frische Luft.",
   calmMove: "Spring und stampf, bis es raus ist.",
   calmCount: "Zähl mit den Fingern bis drei.",
-  calmJar: "Schüttel das Glitzerglas und schau, wie es sinkt.",
+  calmJar: "Schüttel das Glitzerglas und schau, wie der Glitzer sinkt.",
   whenCalmBreathe: "Wenn Wut oder Angst groß werden",
   whenCalmHug: "Wenn alles zu viel ist",
   whenCalmDrink: "Nach heftigem Weinen",
@@ -153,7 +153,7 @@ export const DE: PrintablesWords = {
   comfortAsk: "Geh hin und frag: „Geht es dir gut?“",
   comfortTeddy: "Bring deinen Teddy.",
   comfortSit: "Setz dich neben das andere Kind.",
-  comfortStroke: "Streichle über den Rücken – wenn es das mag.",
+  comfortStroke: "Streichle ihm über den Rücken – wenn es das mag.",
   comfortHug: "Nimm es in den Arm – wenn es das möchte.",
   comfortGrownUp: "Hol einen Erwachsenen.",
   comfortHow:
@@ -166,7 +166,7 @@ export const DE: PrintablesWords = {
   makeUpHow: "Kein „Sag Entschuldigung!“ auf Befehl: Helfen Sie Ihrem Kind, seinen eigenen Weg zu finden, es wiedergutzumachen.",
 
   waitCard: "Ich bin als Nächstes dran!",
-  waitHow: "Legen Sie die Karte neben das Spielzeug: Wer sie hat, ist als Nächstes dran. Niemand muss schnappen oder festhalten.",
+  waitHow: "Legen Sie die Karte neben das Spielzeug: Wer sie hat, ist als Nächstes dran. Niemand muss es wegschnappen oder festhalten.",
   turnTitle: "Erst du, dann ich",
   turnPlay: "Du spielst.",
   turnGive: "Du gibst es weiter.",

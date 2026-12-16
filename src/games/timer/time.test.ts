@@ -39,6 +39,16 @@ describe("Timer: own times (H-59, H-60, H-62)", () => {
     expect(lengthLabel(450)).toBe("7 Min. 30 Sek.");
     expect(lengthLabel(5400)).toBe("1 Std. 30 Min.");
     expect(lengthLabel(30)).toBe("30 Sek.");
+    // Arabic: one and two without a digit, 3 to 10 with the plural, then the singular (study „textpruefung“).
+    expect([60, 120, 180, 900, 3600, 7200, 3660].map((s) => lengthLabel(s, "ar"))).toEqual([
+      "دقيقة واحدة",
+      "دقيقتان",
+      "3 دقائق",
+      "15 دقيقة",
+      "ساعة واحدة",
+      "ساعتان",
+      "ساعة واحدة ودقيقة واحدة",
+    ]);
     expect(digits(277_000)).toBe("4:37");
     expect(digits(276_200)).toBe("4:37");
     expect(digits(3_877_000)).toBe("1:04:37");

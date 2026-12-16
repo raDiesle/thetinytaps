@@ -10,7 +10,7 @@ export const HI: Record<string, string> = {
   // Titles of the stories and levels (start screen, „Weiter“ button)
   Pfannkuchen: "पैनकेक",
   "Gute Nacht": "शुभ रात्रि",
-  Pfützen: "पोखर",
+  Pfützen: "पानी के गड्ढे",
   "Der Drachen": "पतंग",
   "Der Ball rollt weg": "गेंद लुढ़क गई",
   "Der Luftballon": "गुब्बारा",
@@ -438,7 +438,7 @@ export const HI: Record<string, string> = {
 
   // Films written English first, by their English text (translated on request, 19 November 2026)
   // The ambulance (film)
-  "The ambulance": "एम्बुलेंस",
+  "The Ambulance": "एम्बुलेंस",
   "Who needs the ambulance today?": "आज किसे एम्बुलेंस चाहिए?",
   "The little bear fell off the bike!": "नन्हा भालू साइकिल से गिर गया!",
   "The little bear fell off the scooter!": "नन्हा भालू स्कूटर से गिर गया!",
@@ -469,7 +469,7 @@ export const HI: Record<string, string> = {
   "What a day! Everyone is happy.": "कितना अच्छा दिन! सब खुश हैं।",
 
   // From grain to bread (film)
-  "From grain to bread": "गेहूँ से ब्रेड तक",
+  "From Grain to Bread": "गेहूँ से ब्रेड तक",
   "This is the farmer's field. Today we sow grain.": "यह किसान का खेत है। चलो, आज गेहूँ बोएँ।",
   "Start the tractor!": "ट्रैक्टर चलाओ!",
   "The tractor puts the seeds into the earth.": "ट्रैक्टर बीज मिट्टी में डालता है।",
@@ -520,7 +520,7 @@ export const HI: Record<string, string> = {
   "The farmer, the miller and the baker all helped. Thank you!": "किसान, चक्की वाली और बेकर, सबने मदद की। शुक्रिया!",
 
   // We build a house (film)
-  "We build a house": "हम घर बनाते हैं",
+  "Building a House": "हम घर बनाते हैं",
   "Here we build a new house. First comes the digger.": "यहाँ हम नया घर बनाते हैं। सबसे पहले आती है खुदाई मशीन।",
   "Dig a hole!": "गड्ढा खोदो!",
   "The digger digs a big hole.": "खुदाई मशीन एक बड़ा गड्ढा खोदती है।",
@@ -564,7 +564,7 @@ export const HI: Record<string, string> = {
   "So many helped to build our house. Thank you!": "हमारा घर बनाने में कितनों ने मदद की। शुक्रिया!",
 
   // The rubbish truck (film)
-  "The rubbish truck": "कूड़ा गाड़ी",
+  "The Garbage Truck": "कूड़ा गाड़ी",
   "Today the rubbish truck comes!": "आज कूड़ा गाड़ी आती है!",
   "Which bin goes out today?": "आज कौन सा कूड़ेदान बाहर जाएगा?",
   "The grey bin, with the rubbish bags!": "स्लेटी कूड़ेदान, कूड़े की थैलियों वाला!",

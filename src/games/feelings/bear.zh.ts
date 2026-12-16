@@ -65,7 +65,7 @@ export const FEELINGS_ZH: Partial<Record<FeelingId, FeelingText>> = {
     intro: "小熊很害怕。打雷了！",
     instead: [
       { caption: "“哇！”地吓他", answer: "嗯，现在小熊更害怕了。还是抱抱他吧。" },
-      { caption: "丢下他一个", answer: "嗯，一个人的时候小熊更害怕。还是握着他的小爪子吧。" },
+      { caption: "丢下他一个人", answer: "嗯，一个人的时候小熊更害怕。还是握着他的小爪子吧。" },
       { caption: "关灯", answer: "嗯，黑黑的，小熊更害怕了。还是把灯打开吧。" },
     ],
     end: { narration: "雷雨过去了。小熊又笑了！", line: "谢谢！" },

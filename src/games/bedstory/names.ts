@@ -33,7 +33,7 @@ export const BED_STORY_BOOK: EnglishFirst = {
 
 /** What the story is about, on its line in the book's choice beside „Tapsi's Own Bed“. */
 export const BED_STORY_KIND: EnglishFirst = {
-  en: "From the cot",
+  en: "From the crib",
   de: "Aus dem Gitterbett",
   zh: "从小床搬出来",
   hi: "पालने से",
@@ -44,7 +44,7 @@ export const BED_STORY_KIND: EnglishFirst = {
 
 /** Its line for grown-ups. */
 export const BED_STORY_BLURB: EnglishFirst = {
-  en: "Out of the cot and the parents' bed",
+  en: "Out of the crib and the parents' bed",
   de: "Aus Gitterbett und Elternbett ins eigene",
   zh: "从小床、从爸妈的床，搬到自己的床",
   hi: "पालने और मम्मी-पापा के बिस्तर से अपने तक",

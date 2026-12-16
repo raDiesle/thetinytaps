@@ -483,4 +483,16 @@ export const VOICE_QUEUE: VoiceJob[] = [
     after:
       "In src/content/ideas/languageStatus.ts the part „❄️ Snowy Forest“ of /abenteuer/ gets „done“ in every language recorded, and its note says the day and which voice spoke each language (Tapsi's own, or the clones where the first account's credits were spent – then each language wholly from its clone); `bun test src/games/adventure/voice.test.ts src/content/content.test.ts` checks both. Listen to a few lines per language (Tapsi's name in its own script, nothing cut off). Then restart the dev server, whose `?glob` list of stimme/ is kept from its start. The story stays `building` in src/games/adventure/catalog.ts: recording it does not publish it.",
   },
+  // The two long everyday stories (H-12, H-107; user order, 16 December 2026): 61 lines in each language, in Tapsi's own
+  // voice like every other everyday story.
+  {
+    id: "alltag-lange-geschichten",
+    why: "Die zwei langen Alltagsgeschichten „Ein Geschwisterchen kommt“ und „Tapsi beim Zahnarzt“ in allen sieben Sprachen, Tapsis eigene Stimme",
+    date: "2026-12-16",
+    only: ["alltagsgeschichten"],
+    lang: ["en", "de", "zh", "hi", "es", "ar", "ru"],
+    account: "first",
+    after:
+      "In src/content/ideas/languageStatus.ts the parts „👶 Ein Geschwisterchen kommt“ and „🦷 Tapsi beim Zahnarzt“ of /alltagsgeschichten/ get „done“ in every language recorded, and their notes say the day and which voice spoke each language (Tapsi's own, or the clones where the first account's credits were spent – then both stories wholly from that language's clone). Listen to a few lines per language: the names Tapsi, Bruno and Juna, nothing cut off, the crying („Waaah!“) and the long „Aaaah!“ at the dentist's not shrill or frightening. Then restart the dev server, whose `?glob` list of stimme/ is kept from its start.",
+  },
 ];

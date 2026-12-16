@@ -437,7 +437,7 @@ export const RU: Record<string, string> = {
 
   // Films written English first, by their English text (translated on request, 19 November 2026)
   // The ambulance (film)
-  "The ambulance": "Скорая помощь",
+  "The Ambulance": "Скорая помощь",
   "Who needs the ambulance today?": "Кому сегодня нужна скорая?",
   "The little bear fell off the bike!": "Медвежонок упал с велосипеда!",
   "The little bear fell off the scooter!": "Медвежонок упал с самоката!",
@@ -468,7 +468,7 @@ export const RU: Record<string, string> = {
   "What a day! Everyone is happy.": "Вот это день! Все радуются.",
 
   // From grain to bread (film)
-  "From grain to bread": "От зёрнышка до хлеба",
+  "From Grain to Bread": "От зёрнышка до хлеба",
   "This is the farmer's field. Today we sow grain.": "Это поле фермера. Сегодня мы сеем зерно.",
   "Start the tractor!": "Заводи трактор!",
   "The tractor puts the seeds into the earth.": "Трактор сажает семена в землю.",
@@ -519,7 +519,7 @@ export const RU: Record<string, string> = {
   "The farmer, the miller and the baker all helped. Thank you!": "Помогали все: фермер, мельник и пекарь. Спасибо!",
 
   // We build a house (film)
-  "We build a house": "Строим дом",
+  "Building a House": "Строим дом",
   "Here we build a new house. First comes the digger.": "Здесь мы строим новый дом. Сначала приезжает экскаватор.",
   "Dig a hole!": "Копай яму!",
   "The digger digs a big hole.": "Экскаватор копает большую яму.",
@@ -563,7 +563,7 @@ export const RU: Record<string, string> = {
   "So many helped to build our house. Thank you!": "Столько всех помогали строить наш дом. Спасибо!",
 
   // The rubbish truck (film)
-  "The rubbish truck": "Мусоровоз",
+  "The Garbage Truck": "Мусоровоз",
   "Today the rubbish truck comes!": "Сегодня приезжает мусоровоз!",
   "Which bin goes out today?": "Какой бак вывозим сегодня?",
   "The grey bin, with the rubbish bags!": "Серый бак, с мусорными пакетами!",

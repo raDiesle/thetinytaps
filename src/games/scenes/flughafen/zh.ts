@@ -25,7 +25,7 @@ export const ZH: SceneTranslation = {
     lok: { name: "火车", sentences: ["呜呜！火车进站啦。", "火车头是红色的。", "呜——！火车到啦。"] },
     uhr: { name: "车站大钟", sentences: ["滴答，滴答！大钟告诉我们几点了。", "火车准时到。"] },
     spatz: { name: "麻雀", sentences: ["啾！麻雀站在大钟上。", "麻雀在唱歌。"] },
-    schaffner: { name: "列车员", sentences: ["吹哨子！列车员吹响哨子。", "大家请上车！", "绿色的牌子就是：出发！"] },
+    schaffner: { name: "列车员", sentences: ["嘟——！列车员吹响了哨子。", "大家请上车！", "绿色的牌子就是：出发！"] },
     tafel: { name: "显示屏", sentences: ["叮，咚！火车马上就要开了。", "显示屏上写着火车去哪儿。"] },
     reisende: { name: "旅客", sentences: ["你好！这位阿姨去度假。", "她的行李箱跟在后面滚。"] },
     automat: { name: "售票机", sentences: ["嘀嘀！这里可以买车票。", "车票出来啦！"] },

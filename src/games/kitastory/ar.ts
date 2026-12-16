@@ -7,7 +7,7 @@ export const KITA_STORY_AR: StoryTranslation = {
     dabei: "ماما تبقى قريبة",
     kurz: "ماما تخرج قليلًا",
     mia: "ميا هنا من أجل تابسي",
-    morgen: "كل صباح مثل كل صباح",
+    morgen: "كل صباح بالترتيب نفسه",
     tag: "يوم تابسي في الحضانة",
     abholen: "ماما تعود",
     immer: "ما يبقى دائمًا",

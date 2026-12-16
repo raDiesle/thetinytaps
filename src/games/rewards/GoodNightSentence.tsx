@@ -41,7 +41,7 @@ export function GoodNightSentence() {
         {t({
           en: "Tonight's encouraging words",
           de: "Der Mutmach-Satz für heute Nacht",
-          zh: "今晚的鼓励的话",
+          zh: "今晚鼓励孩子的话",
           hi: "आज रात की हिम्मत भरी बात",
           es: "Las palabras de ánimo de esta noche",
           ar: "كلمات التشجيع لهذه الليلة",

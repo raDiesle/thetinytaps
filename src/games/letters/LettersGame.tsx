@@ -73,9 +73,9 @@ export function LettersGame({ way }: { way: LettersWay }) {
           ? t({
               de: "Gesuchte Taste aufleuchten lassen, wenn es länger dauert",
               ru: "Подсвечивать нужную клавишу, если поиск затянулся",
-              en: "Light up the wanted key when it takes a while",
+              en: "Light up the right key when it takes a while",
               zh: "找得久了，让要找的键亮起来",
-              hi: "देर लगे तो ढूँढा जा रहा बटन चमकाएँ",
+              hi: "देर लगे तो वह बटन चमके जिसे ढूँढना है",
               es: "Iluminar la tecla buscada si tarda",
               ar: "إضاءة الزر المطلوب إذا طال البحث",
             })
@@ -172,7 +172,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                     zh: "🖼️ 一下全出来",
                     hi: "🖼️ सब एक साथ",
                     es: "🖼️ Todo a la vez",
-                    ar: "🖼️ كل شيء فورا",
+                    ar: "🖼️ كل شيء فورًا",
                   }),
                 },
                 {
@@ -184,7 +184,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                     zh: "🗣️ 跟着数",
                     hi: "🗣️ गिनकर सुनाना",
                     es: "🗣️ Contar en voz alta",
-                    ar: "🗣️ العد بصوت عال",
+                    ar: "🗣️ العد بصوت عالٍ",
                   }),
                 },
                 {
@@ -259,7 +259,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                       en: "Tracing: the digit in dots, a finger or the mouse makes stars appear",
                       zh: "描一描：数字由点组成，手指或鼠标描过的地方出现星星",
                       hi: "ट्रेस करना: बिंदुओं से बना अंक, उँगली या माउस से सितारे निकलते हैं",
-                      es: "Repasar: el número de puntos, el dedo o el ratón hace salir estrellas",
+                      es: "Repasar: el número está hecho de puntos; el dedo o el ratón hace salir estrellas",
                       ar: "التتبع: رقم من نقاط، وتظهر نجوم حيث يمر الإصبع أو الفأرة",
                     })
                   : t({
@@ -268,7 +268,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                       en: "Tracing: the letter in dots, a finger or the mouse makes stars appear",
                       zh: "描一描：字母由点组成，手指或鼠标描过的地方出现星星",
                       hi: "ट्रेस करना: बिंदुओं से बना अक्षर, उँगली या माउस से सितारे निकलते हैं",
-                      es: "Repasar: la letra de puntos, el dedo o el ratón hace salir estrellas",
+                      es: "Repasar: la letra está hecha de puntos; el dedo o el ratón hace salir estrellas",
                       ar: "التتبع: حرف من نقاط، وتظهر نجوم حيث يمر الإصبع أو الفأرة",
                     })
               }
@@ -288,7 +288,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                   zh: "字母妈妈和字母宝宝（有眼睛，手拉手）",
                   hi: "माँ और बच्चा अक्षर (आँखों वाले, हाथ पकड़े)",
                   es: "Letra mamá y letra bebé (con ojos, de la mano)",
-                  ar: "حرف الأم وحرف الصغير (بعيون، يدا بيد)",
+                  ar: "الحرف الأم والحرف الصغير (بعيون، يدًا بيد)",
                 })}
                 checked={settings.letterFamily}
                 onChange={(letterFamily) => update({ letterFamily })}
@@ -354,7 +354,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                       label: t({
                         de: "🦘 Tu-Wörter",
                         ru: "🦘 Слова-действия",
-                        en: "🦘 Doing words",
+                        en: "🦘 Action words",
                         zh: "🦘 动作词",
                         hi: "🦘 क्रिया-शब्द",
                         es: "🦘 Acciones",
@@ -411,7 +411,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
               value={settings.bigKeys}
               onChange={(bigKeys) => update({ bigKeys })}
               options={[
-                { value: "auto", label: t({ en: "Big keys, 3 to 6 by themselves" }) },
+                { value: "auto", label: t({ en: "Big keys, 3 to 6, automatically" }) },
                 { value: "3", label: "3" },
                 { value: "4", label: "4" },
                 { value: "6", label: "6" },

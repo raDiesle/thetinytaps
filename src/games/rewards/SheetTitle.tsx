@@ -14,7 +14,7 @@ export const titleMarkOf = (titleMark: string | undefined, own: string | undefin
 /** The tooltip and read-out name of the heading's sign while the chart is made. */
 const CHANGE_SIGN: Localized = {
   de: "Zeichen vor der Überschrift ändern",
-  en: "Change the sign before the heading",
+  en: "Change the symbol before the heading",
   zh: "更换标题前的标志",
   hi: "शीर्षक से पहले का चिह्न बदलें",
   es: "Cambiar el símbolo antes del título",

@@ -7,60 +7,22 @@ import type { CommonSettings } from "@/lib/common";
 import { useDevice } from "@/lib/device";
 import { useAppLanguage, useT } from "@/lib/language";
 import { afterPageMotion } from "@/lib/pageMotion";
-import { playChime, playDing, playDrum, playKnock, playPop, playRecorded, playRumble, playTwinkle, playWhoosh, softly } from "@/lib/sfx";
-import { loadRealSounds, playMeow, playSplash, playTweet } from "@/lib/realSounds";
 import { noPointerClick } from "@/lib/press";
 import { GO_ON, PAUSE, SPACE_OR_TAP_TO_GO_ON, TAP_TO_GO_ON } from "@/lib/sharedTexts";
-import { spaced } from "@/lib/spacing";
 import { screenTap } from "@/lib/tapGuard";
 import { useWakeLock } from "@/lib/wakeLock";
 import { clock } from "./clock";
+import { loadCueSounds, playCue } from "./cues";
 import { partPlayed, phaseState, routeBounds, routePhase } from "./routeGrid";
 import { movement } from "./library/movements";
-import { type Cue, firstLanguage, type Story, type StoryFrame, storyTitle } from "./stories/story";
+import { firstLanguage, type Story, storyTitle } from "./stories/story";
 import { Music } from "./three/music";
-import { StoryPlayer } from "./three/player";
-import { Silhouette } from "./three/silhouette";
+import { lineWaits, StoryPlayer } from "./three/player";
+import { outlineShown, Silhouette } from "./three/silhouette";
 import { hush, loadVoice, say } from "./voice";
 import "./adventure.css";
 import { PROD } from "@/lib/buildInfo";
 import { useStepAddress } from "@/lib/stepAddress";
-
-/** How loud Kiki's chirp is against the other sounds (user feedback, 29 November 2026: far too loud, and too often). */
-const TWEET_VOLUME = 0.3;
-/** Kiki chirps at most this often, however many moments of a story ask for it. */
-const TWEET_GAP_MS = 12_000;
-const tweetGap = spaced(TWEET_GAP_MS);
-
-/** Kiki's chirp: the recorded bird, softly, and never again within TWEET_GAP_MS; silent while the recording loads. */
-function playKikiTweet() {
-  if (tweetGap.pass()) playRecorded("tweet", () => {}, TWEET_VOLUME);
-}
-
-const CUES: Record<Cue, () => void> = {
-  splash: playSplash,
-  whoosh: playWhoosh,
-  rumble: playRumble,
-  chime: playChime,
-  sparkle: playTwinkle,
-  pop: playPop,
-  knock: () => playKnock(),
-  tweet: playKikiTweet,
-  // About 12 dB under the full chirp, under Kiki's too: at full loudness with each beat it covered the drums, on a phone
-  // wholly (November 2026), and still came too loud and too often (29 November 2026).
-  startle: () => softly(0.25, playTweet),
-  drum: playDrum,
-  bell: playDing,
-  meow: playMeow,
-};
-
-const smooth = (k: number) => {
-  const c = Math.min(1, Math.max(0, k));
-  return c * c * (3 - 2 * c);
-};
-
-/** How much the outline shows: it comes in when Tapsi starts to show the movement and goes with the praise. */
-const outlineShown = (f: StoryFrame) => smooth((f.act + f.demo + 0.8) / 0.8) * (1 - smooth(f.praise / 0.8));
 
 /** What step `i` is called on the route, for grown-ups in the app language: the story's translation, else its own name. */
 function stepName(story: Story, i: number, language: TargetLanguageId) {
@@ -127,7 +89,7 @@ export function AdventurePlay({
   useWakeLock(!ended && !paused);
   // The story has its own music, which the stop dance needs to control.
   useNoBackgroundMusic();
-  useEffect(() => loadRealSounds([playSplash, playTweet, playMeow]), []);
+  useEffect(loadCueSounds, []);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -160,8 +122,7 @@ export function AdventurePlay({
     try {
       player = new StoryPlayer(canvas, story, {
         onLine(text, kind, at) {
-          // A new step starts fresh; within a step, lines wait for each other.
-          say(text, language, { queue: kind !== "situation" && !(kind === "instruction" && !story.lines[at].situation) });
+          say(text, language, { queue: lineWaits(story, kind, at) });
         },
         onStep(at) {
           setStep(at);
@@ -175,7 +136,7 @@ export function AdventurePlay({
           music.hush(quiet);
         },
         onCue(cue) {
-          CUES[cue]();
+          playCue(cue);
         },
         onEnd() {
           setEnded(true);

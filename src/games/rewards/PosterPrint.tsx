@@ -37,7 +37,7 @@ export interface PosterCompanion {
 /** Under the size choice: what each size is good for. */
 const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
   small: {
-    en: "Small – a day plan on the door.",
+    en: "Small – a daily schedule on the door.",
     de: "Klein – ein Tagesplan an der Tür.",
     zh: "小号——贴在门上的一日计划。",
     hi: "छोटा – दरवाज़े पर दिन की योजना।",
@@ -66,7 +66,7 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
   large: {
     en: "Large – a month, or a plan and a chart together.",
     de: "Groß – ein Monat, oder Plan und Tafel zusammen.",
-    zh: "大号——一个月，或者把计划和奖励表放在一起。",
+    zh: "大号——一个月，或者把时间表和奖励表放在一起。",
     hi: "बड़ा – एक महीना, या योजना और चार्ट एक साथ।",
     es: "Grande: un mes, o un plan y una tabla juntos.",
     ar: "كبير – شهر، أو خطة ولوحة معًا.",
@@ -100,7 +100,7 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
     ru: "Панорама – утро и вечер двумя длинными рядами друг над другом.",
   },
   square: {
-    en: "Square – the way winds across the whole picture, with no empty strip.",
+    en: "Square – the path winds across the whole picture, with no empty strip.",
     de: "Quadratisch – der Weg schlängelt sich über das ganze Bild, ohne leeren Streifen.",
     zh: "正方形——小路蜿蜒铺满整张图，没有空白条。",
     hi: "चौकोर – रास्ता पूरी तस्वीर में घूमता है, कोई खाली पट्टी नहीं।",
@@ -121,7 +121,7 @@ const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
 
 /** What a tap on the door or the preview does. */
 const SHOW_BIG: EnglishFirst = {
-  en: "Show the poster big",
+  en: "Enlarge the poster",
   de: "Poster groß anzeigen",
   zh: "放大查看海报",
   hi: "पोस्टर बड़ा दिखाएँ",
@@ -244,7 +244,7 @@ export function PosterPrint({
               ...formats.map((f) => ({ value: f.id, label: sizeName(f) })),
               {
                 value: CUSTOM_POSTER,
-                label: t({ en: "Own size", de: "Eigene Größe", zh: "自定义尺寸", hi: "अपना साइज़", es: "Tamaño propio", ar: "مقاس خاص", ru: "Свой размер" }),
+                label: t({ en: "Custom size", de: "Eigene Größe", zh: "自定义尺寸", hi: "अपना साइज़", es: "Tamaño propio", ar: "مقاس خاص", ru: "Свой размер" }),
               },
             ]}
           />
@@ -256,7 +256,7 @@ export function PosterPrint({
               value={turn}
               onChange={(value) => onChange({ turn: value })}
               options={[
-                { value: "landscape", label: t({ en: "Landscape", de: "Quer", zh: "横版", hi: "लेटा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" }) },
+                { value: "landscape", label: t({ en: "Landscape", de: "Quer", zh: "横版", hi: "आड़ा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" }) },
                 { value: "portrait", label: t({ en: "Portrait", de: "Hoch", zh: "竖版", hi: "खड़ा", es: "Vertical", ar: "طولي", ru: "Вертикально" }) },
               ]}
             />
@@ -288,7 +288,7 @@ export function PosterPrint({
               {t({
                 en: `On ${sizeName(big)} a plan and a chart fit on one poster together.`,
                 de: `Auf ${sizeName(big)} passen Plan und Tafel zusammen auf ein Poster.`,
-                zh: `${sizeName(big)} 的海报上可以同时放下计划和奖励表。`,
+                zh: `${sizeName(big)} 的海报上可以同时放下时间表和奖励表。`,
                 hi: `${sizeName(big)} पर योजना और चार्ट एक साथ एक पोस्टर पर आ जाते हैं।`,
                 es: `En ${sizeName(big)} caben juntos un plan y una tabla en un póster.`,
                 ar: `على مقاس ${sizeName(big)} تتسع الخطة واللوحة معًا لملصق واحد.`,
@@ -319,7 +319,7 @@ export function PosterPrint({
                 hi: `${sizeName(format)} पर ${soft.photo ? "फ़ोटो" : "एक तस्वीर"} धुंधली होगी – ${sizeName(better)} पर साफ़ रहेगी।`,
                 es: `${soft.photo ? "La foto" : "Una imagen"} saldrá borrosa en ${sizeName(format)}; en ${sizeName(better)} queda nítida.`,
                 ar: `${soft.photo ? "ستكون الصورة الشخصية" : "ستكون إحدى الصور"} غير واضحة على ${sizeName(format)} – أما ${sizeName(better)} فيبقى واضحًا.`,
-                ru: `${soft.photo ? "Фото" : "Одна из картинок"} будет нечётким на ${sizeName(format)} – на ${sizeName(better)} всё резко.`,
+                ru: `${soft.photo ? "Фото" : "Одно из изображений"} будет нечётким на ${sizeName(format)} – на ${sizeName(better)} всё резко.`,
               })
             : t({
                 en: `${soft.photo ? "The photo" : "A picture"} is too small to be sharp on a poster – choose a bigger one, or leave it out.`,
@@ -328,7 +328,7 @@ export function PosterPrint({
                 hi: `${soft.photo ? "फ़ोटो" : "एक तस्वीर"} पोस्टर पर साफ़ दिखने के लिए बहुत छोटी है – बड़ी चुनें या हटा दें।`,
                 es: `${soft.photo ? "La foto" : "Una imagen"} es demasiado pequeña para salir nítida en un póster: elija una más grande o quítela.`,
                 ar: `${soft.photo ? "الصورة الشخصية" : "إحدى الصور"} أصغر من أن تبدو واضحة على ملصق – اختاروا صورة أكبر أو احذفوها.`,
-                ru: `${soft.photo ? "Фото" : "Одна из картинок"} слишком маленькое для чёткого постера – выберите побольше или уберите его.`,
+                ru: `${soft.photo ? "Фото" : "Одно из изображений"} слишком маленькое для чёткого постера – выберите побольше или уберите его.`,
               })}
         </p>
       )}
@@ -350,7 +350,7 @@ export function PosterPrint({
                 zh: "正在绘制海报……",
                 hi: "पोस्टर बन रहा है …",
                 es: "Dibujando el póster…",
-                ar: "يُرسم الملصق …",
+                ar: "جارٍ رسم الملصق …",
                 ru: "Рисуем постер …",
               })}
             </span>

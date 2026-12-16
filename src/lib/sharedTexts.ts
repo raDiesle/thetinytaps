@@ -70,10 +70,10 @@ export const GO_ON: Localized = { de: "Weiter", en: "Next", zh: "继续", hi: "�
 /** Under „Pause“ on a touch screen: how to go on. */
 export const TAP_TO_GO_ON: Localized = {
   de: "Tippen: weiter",
-  en: "Tap: go on",
+  en: "Tap to continue",
   zh: "点一下：继续",
   hi: "टैप: आगे",
-  es: "Toca: seguir",
+  es: "Tocar: seguir",
   ar: "لمسة: متابعة",
   ru: "Нажми — и дальше",
 };
@@ -81,7 +81,7 @@ export const TAP_TO_GO_ON: Localized = {
 /** Under „Pause“ with a keyboard: how to go on. */
 export const SPACE_OR_TAP_TO_GO_ON: Localized = {
   de: "Leertaste oder Tippen: weiter",
-  en: "Space or tap: go on",
+  en: "Space or tap to continue",
   zh: "空格键或点一下：继续",
   hi: "स्पेस या टैप: आगे",
   es: "Espacio o toque: seguir",

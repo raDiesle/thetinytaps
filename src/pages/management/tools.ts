@@ -99,6 +99,14 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
           "die ganze Geschichte „Tapsi und die Schnullerfee“: Intro, Seite für Seite mit Kamerafahrt, Tapsis Stimme und Umblättern, Pinnwand – in jeder Sprache, mit Untertiteln, Kapiteln und Vorschaubild",
         ideas: ["Y-08"],
       },
+      {
+        to: "/management/video-schatzinsel/",
+        emoji: "🏝️",
+        label: "Die Schatzinsel zum Mitmachen",
+        about:
+          "die lange Version aus den Bewegungsabenteuern: Intro, alle 24 Stationen mit Tapsi und der Kinderfigur, Pinnwand – in jeder Sprache, mit Untertiteln, Kapiteln und Vorschaubild",
+        ideas: ["Y-43"],
+      },
     ],
   },
 ];

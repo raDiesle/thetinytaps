@@ -749,7 +749,7 @@ const home: Scene = {
 export const KRANKENWAGEN: Film = {
   id: "krankenwagen",
   first: "en",
-  title: "The ambulance",
+  title: "The Ambulance",
   end: "What a day! Everyone is happy.",
   scenes: (picks) => {
     const fall = picks[0] as Fall | undefined;

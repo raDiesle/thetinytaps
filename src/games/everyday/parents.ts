@@ -16,6 +16,36 @@ export const READ_TOGETHER_STUDY: ParentsSource = {
 
 /** The pages read, by a short key; the research „elternseiten“ lists them all (research „elternseiten“, 8 December 2026). */
 export const PARENTS_SOURCES = {
+  // A new sibling and the first visit to the dentist (read 16 December 2026)
+  aapNewBaby: {
+    name: "HealthyChildren.org (AAP) – Preparing Your Older Child for a New Baby",
+    url: "https://www.healthychildren.org/English/ages-stages/prenatal/Pages/Preparing-Your-Family-for-a-New-Baby.aspx",
+  },
+  khNewSibling: {
+    name: "Nemours KidsHealth – Preparing Your Child for a New Sibling",
+    url: "https://www.nemours.org/kidshealth/parents/articles/sibling-prep.html",
+  },
+  ifpNewBaby: {
+    name: "Familienhandbuch (IFP) – Familienzuwachs: Wie Sie Ihr Kind auf ein neues Baby vorbereiten",
+    url: "https://www.familienhandbuch.de/familie-leben/familienformen/geschwister/familienzuwachswiesieihrkindaufeinneuesbabyvorbereiten.php",
+  },
+  aapdFirstVisit: {
+    name: "My Children's Teeth (AAPD) – Your First Visit to the Pediatric Dentist",
+    url: "https://www.mychildrensteeth.org/healthy-new-years-resolutions-check-off-your-first-visit-to-the-pediatric-dentist/",
+  },
+  bhcDentalChecks: {
+    name: "Better Health Channel (Victoria) – Dental checks for young children",
+    url: "https://www.betterhealth.vic.gov.au/health/conditionsandtreatments/dental-checks-for-young-children",
+  },
+  nhsChildrensTeeth: {
+    name: "NHS – Children's teeth",
+    url: "https://www.nhs.uk/live-well/healthy-teeth-and-gums/taking-care-of-childrens-teeth/",
+  },
+  kzbvChildrensTeeth: { name: "KZBV – Gesunde Kinderzähne", url: "https://www.kzbv.de/patienten/patient-und-krankenkasse/gesunde-kinderzaehne/" },
+  kgiTeeth: {
+    name: "kindergesundheit-info.de (BIÖG) – Gesunde Zähne von Anfang an",
+    url: "https://www.kindergesundheit-info.de/themen/risiken-vorbeugen/zahngesundheit/gesunde-zaehne/",
+  },
   // Zero to Three
   zttTantrums: {
     name: "Zero to Three – Toddler Tantrums 101: Why They Happen and What You Can Do",
@@ -499,6 +529,30 @@ export const PARENTS: Record<string, StoryParents> = {
       PARENTS_SOURCES.khSurgery,
       PARENTS_SOURCES.kgiHospital,
       PARENTS_SOURCES.bvkjOperation,
+    ],
+  },
+  geschwister: {
+    points: [
+      "Tell your child early, and tie it to something a toddler can grasp: the growing tummy, or a season, like “the baby comes in winter”. Be honest that a newborn mostly sleeps, drinks and cries. Don't promise a playmate – your child would only be let down.",
+      "Get big changes like a new bed, another room or the potty done well before the birth, or leave them until the baby has settled in. Talk beforehand about who stays with your child while you are away, and that you'll come back.",
+      "Afterwards many children want a bottle again, have accidents or talk like a baby. That is normal: give the attention they are looking for instead of saying “act your age”. Your child may say that the baby is a nuisance. But stop it at once if the baby gets hurt.",
+      "Let your child help if they like, with a nappy or the pram, but never make them. And keep a little time every day for this child alone, for example while the baby sleeps. It helps against jealousy.",
+    ],
+    sources: [PARENTS_SOURCES.aapNewBaby, PARENTS_SOURCES.khNewSibling, PARENTS_SOURCES.ifpNewBaby],
+  },
+  zahnarzt: {
+    points: [
+      "Play it through at home with a cuddly toy, read about it, or take your child along to a check-up of your own. Book a time early in the day, when your child is rested, and come a little earlier so there's time to look round.",
+      "Tell it as something quite ordinary, in friendly words. Children's dentists advise leaving the word “hurt” out altogether. Let your child choose something: the colour of the toothbrush, or whether the cuddly toy comes along.",
+      "The first visit is best when the first tooth is there, at the latest around the first birthday. In Germany public health insurance pays for six early check-ups between six months and six years of age, and for a fluoride varnish twice every half-year in that time.",
+      "Let your child brush first, and then brush again yourself until school age. How much fluoride toothpaste is right depends on your child's age, and the advice differs from country to country – the first visit is a good moment to ask.",
+    ],
+    sources: [
+      PARENTS_SOURCES.aapdFirstVisit,
+      PARENTS_SOURCES.bhcDentalChecks,
+      PARENTS_SOURCES.nhsChildrensTeeth,
+      PARENTS_SOURCES.kzbvChildrensTeeth,
+      PARENTS_SOURCES.kgiTeeth,
     ],
   },
   knie: {

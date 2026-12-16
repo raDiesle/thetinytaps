@@ -153,7 +153,7 @@ export const badezimmer: Scene = {
     {
       id: "waschmaschine",
       name: "die Waschmaschine",
-      sentences: ["Brumm, brumm! Die Waschmaschine wäscht.", "Die Wäsche dreht sich rund und rund."],
+      sentences: ["Brumm, brumm! Die Waschmaschine wäscht.", "Die Wäsche dreht sich immer rundherum."],
       sound: "engine",
       traits: ["big"],
       key: "W",

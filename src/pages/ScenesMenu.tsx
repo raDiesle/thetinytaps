@@ -26,9 +26,9 @@ export function ScenesMenu() {
     ru: "Живые картинки",
     en: "Living Pictures",
     zh: "会动的图画",
-    hi: "जीवित तस्वीरें",
-    es: "Dibujos vivos",
-    ar: "صور حية",
+    hi: "जीवंत तस्वीरें",
+    es: "Imágenes vivas",
+    ar: "صور حيّة",
   });
   useTitle(title);
   useUpdateBetweenGames();
@@ -43,7 +43,7 @@ export function ScenesMenu() {
         back={
           CATEGORY
             ? t(CATEGORY.title)
-            : t({ de: "Alle Spiele", ru: "Все игры", en: "All games", zh: "所有游戏", hi: "सारे खेल", es: "Todos los juegos", ar: "كل الألعاب" })
+            : t({ de: "Alle Spiele", ru: "Все игры", en: "All games", zh: "全部游戏", hi: "सारे खेल", es: "Todos los juegos", ar: "كل الألعاب" })
         }
         title={title}
       >

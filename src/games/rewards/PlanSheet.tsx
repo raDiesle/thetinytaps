@@ -146,7 +146,7 @@ const HOURS_TITLE: EnglishFirst<(name: string) => string> = {
   en: (n) => (n ? `How many more hours for ${n}?` : "How many more hours?"),
   de: (n) => (n ? `Wie viele Stunden wartet ${n} noch?` : "Wie viele Stunden noch?"),
   zh: (n) => `${n}还要等几个小时？`,
-  hi: (n) => (n ? `${n} को और कितने घंटे?` : "और कितने घंटे?"),
+  hi: (n) => (n ? `${n} के लिए और कितने घंटे?` : "और कितने घंटे?"),
   es: (n) => (n ? `¿Cuántas horas le faltan a ${n}?` : "¿Cuántas horas faltan?"),
   ar: (n) => (n ? `كم ساعة باقية لـ ${n}؟` : "كم ساعة باقية؟"),
   ru: (n) => (n ? `${n}: сколько ещё часов?` : "Сколько ещё часов?"),
@@ -698,7 +698,7 @@ function NoSteps() {
         de: "Noch keine Schritte – unter „Bearbeiten“ hinzufügen.",
         en: "No steps yet – add some under “Edit”.",
         zh: "还没有步骤——请在“编辑”里添加。",
-        hi: "अभी कोई क़दम नहीं – „बदलें“ में जोड़ें।",
+        hi: "अभी कोई क़दम नहीं – “बदलें” में जोड़ें।",
         es: "Aún no hay pasos: añádalos en «Editar».",
         ar: "لا توجد خطوات بعد – أضيفوها في «تعديل».",
         ru: "Пока нет шагов – добавьте их в разделе «Редактировать».",
@@ -827,11 +827,11 @@ const ADD_PARTS: EnglishFirst = {
 };
 
 /** The word of a part's sign while the plan is made. */
-export const SIGN_WORD: EnglishFirst = { en: "Sign", de: "Zeichen", zh: "标志", hi: "चिह्न", es: "Símbolo", ar: "علامة", ru: "Знак" };
+export const SIGN_WORD: EnglishFirst = { en: "Symbol", de: "Zeichen", zh: "标志", hi: "चिह्न", es: "Símbolo", ar: "علامة", ru: "Знак" };
 
 /** The pale place of hidden signs: what a tap does. */
 const SHOW_SIGNS: EnglishFirst = {
-  en: "Show the signs of the times of day",
+  en: "Show the symbols for the times of day",
   de: "Zeichen der Tageszeiten zeigen",
   zh: "显示时段的标志",
   hi: "दिन के समय के चिह्न दिखाएँ",
@@ -842,7 +842,7 @@ const SHOW_SIGNS: EnglishFirst = {
 
 /** ⇄ on a part's sign; `{name}` is the part („Morgens“). */
 const SWAP_SIGN: EnglishFirst = {
-  en: "Swap the sign of “{name}”",
+  en: "Swap the symbol for “{name}”",
   de: "Zeichen für „{name}“ austauschen",
   zh: "更换“{name}”的标志",
   hi: "“{name}” का चिह्न बदलें",
@@ -2043,7 +2043,7 @@ const HOURS_LEFT: Localized<(hours: number) => string> = {
   zh: (n) => `还有${n}个小时`,
   hi: (n) => (n === 1 ? "1 घंटा और" : `${n} घंटे और`),
   es: (n) => (n === 1 ? "Falta 1 hora" : `Faltan ${n} horas`),
-  ar: (n) => (n === 1 ? "بقيت ساعة واحدة" : `بقيت ${n} ساعات`),
+  ar: (n) => (n === 1 ? "بقيت ساعة واحدة" : n === 2 ? "بقيت ساعتان" : n <= 10 ? `بقيت ${n} ساعات` : `بقيت ${n} ساعة`),
   ru: (n) => {
     const form = new Intl.PluralRules("ru").select(n);
     return `Ещё ${n} ${form === "one" ? "час" : form === "few" ? "часа" : "часов"}`;

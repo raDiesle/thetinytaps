@@ -438,7 +438,7 @@ function SongLoading({ sung }: { sung: string }) {
         en: "Music is loading …",
         zh: "音乐加载中……",
         hi: "संगीत लोड हो रहा है …",
-        es: "Cargando la música …",
+        es: "Cargando la música…",
         ar: "الموسيقى قيد التحميل …",
         ru: "Музыка загружается …",
       })}

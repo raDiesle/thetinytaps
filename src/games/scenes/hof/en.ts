@@ -42,7 +42,7 @@ export const EN: SceneTranslation = {
     ferkel: { name: "piglets", plural: true, sentences: ["The piglets are the pig's babies.", "Oink! The piglets are hopping."] },
     hase: { name: "rabbit", sentences: ["Hop, hop! The rabbit hops.", "The rabbit nibbles a carrot."] },
     schnecke: { name: "snail", sentences: ["The snail crawls very slowly.", "The snail carries its house on its back."] },
-    maus: { name: "mouse", sentences: ["Squeak! The mouse found an ear of grain.", "Hello, little mouse!"] },
+    maus: { name: "mouse", sentences: ["Squeak! The mouse found an ear of wheat.", "Hello, little mouse!"] },
   },
   chains: [
     ["The hen clucks: Good morning!", "And the chicks peep along!"],

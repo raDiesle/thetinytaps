@@ -5,7 +5,7 @@ import type { StoryTranslation } from "../story";
 
 /** „Die Schatzinsel“ in Chinese. */
 export const TRANSLATION: StoryTranslation = {
-  title: "金银岛",
+  title: "宝藏岛",
   defaultTurn: "轮到你啦！",
   opening: ["看——那边就是宝藏岛！", "那里有一个宝藏！", "你跟我一起去吗？"],
   steps: [
@@ -78,7 +78,7 @@ export const TRANSLATION: StoryTranslation = {
     },
     // ⚙️
     {
-      name: "摇把手",
+      name: "转摇把",
       situation: "一扇大门！那里有个摇把。",
       instruction: "我们转摇把——转呀转，像这样！",
       turn: "轮到你——跟我一起转！",

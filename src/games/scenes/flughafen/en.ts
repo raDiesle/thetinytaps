@@ -45,7 +45,7 @@ export const EN: SceneTranslation = {
     gepaeckband: { name: "baggage belt", sentences: ["The suitcases ride up the belt.", "Up, up, up!"] },
     kind: { name: "child", sentences: ["The child plays airplane. Vroom!", "The child is flying on vacation soon."] },
     tauben: { name: "pigeons", plural: true, sentences: ["Coo, coo! The pigeons peck at crumbs.", "Flutter, flutter!"] },
-    kofferkuli: { name: "luggage trolley", sentences: ["The suitcases are on the luggage trolley.", "Roll along, luggage trolley!"] },
+    kofferkuli: { name: "luggage cart", sentences: ["The suitcases are on the luggage cart.", "Roll along, luggage cart!"] },
     katze: { name: "cat", sentences: ["Meow! The cat travels in its carrier.", "The cat looks out."] },
     hund: { name: "dog", sentences: ["Woof, woof! The dog is flying on vacation too.", "The dog wags its tail."] },
     pilotin: { name: "pilot", sentences: ["The pilot flies the airplane.", "Hello! The pilot says hi."] },
@@ -53,6 +53,6 @@ export const EN: SceneTranslation = {
   chains: [
     ["Green! Choo, choo, the train pulls in.", "The conductor whistles: All aboard!", "The door opens and closes."],
     ["The marshaller waves the paddles.", "The airplane can take off. Whoosh!"],
-    ["The pigeons flutter up!", "The cat in the carrier gets a fright: Meow!"],
+    ["The pigeons flutter up!", "The cat in the carrier gets a scare: Meow!"],
   ],
 };

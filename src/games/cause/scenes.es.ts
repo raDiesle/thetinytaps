@@ -175,9 +175,9 @@ export const CAUSE_SCENES_ES: CauseTranslation = {
   },
   bild: {
     shows: "Osito está enojado.",
-    cause: "¿El mapache garabatea su dibujo?",
+    cause: "¿El mapache le garabatea el dibujo?",
     other: "¿Pinta un sol?",
-    told: "El mapache garabatea su dibujo. Por eso está enojado.",
+    told: "El mapache le garabatea el dibujo. Por eso está enojado.",
   },
   spinne: {
     shows: "Osito tiene miedo.",

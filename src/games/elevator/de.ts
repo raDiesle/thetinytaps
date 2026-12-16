@@ -7,7 +7,7 @@
 /** German of each English sentence and title of the films written English first, by the English text. */
 export const DE: Record<string, string> = {
   // The ambulance (film)
-  "The ambulance": "Der Krankenwagen",
+  "The Ambulance": "Der Krankenwagen",
   "Who needs the ambulance today?": "Wer braucht heute den Krankenwagen?",
   "The little bear fell off the bike!": "Der kleine Bär fällt vom Fahrrad!",
   "The little bear fell off the scooter!": "Der kleine Bär fällt vom Roller!",
@@ -38,7 +38,7 @@ export const DE: Record<string, string> = {
   "What a day! Everyone is happy.": "Was für ein Tag! Alle sind froh.",
 
   // From grain to bread (film)
-  "From grain to bread": "Vom Korn zum Brot",
+  "From Grain to Bread": "Vom Korn zum Brot",
   "This is the farmer's field. Today we sow grain.": "Das ist das Feld vom Bauern. Heute säen wir Korn.",
   "Start the tractor!": "Starte den Traktor!",
   "The tractor puts the seeds into the earth.": "Der Traktor bringt die Samen in die Erde.",
@@ -89,7 +89,7 @@ export const DE: Record<string, string> = {
   "The farmer, the miller and the baker all helped. Thank you!": "Der Bauer, die Müllerin und der Bäcker haben alle mitgeholfen. Danke!",
 
   // We build a house (film)
-  "We build a house": "Wir bauen ein Haus",
+  "Building a House": "Wir bauen ein Haus",
   "Here we build a new house. First comes the digger.": "Hier bauen wir ein neues Haus. Zuerst kommt der Bagger.",
   "Dig a hole!": "Grab ein Loch!",
   "The digger digs a big hole.": "Der Bagger gräbt ein großes Loch.",
@@ -133,7 +133,7 @@ export const DE: Record<string, string> = {
   "So many helped to build our house. Thank you!": "So viele haben unser Haus mitgebaut. Danke!",
 
   // The rubbish truck (film)
-  "The rubbish truck": "Das Müllauto",
+  "The Garbage Truck": "Das Müllauto",
   "Today the rubbish truck comes!": "Heute kommt das Müllauto!",
   "Which bin goes out today?": "Welche Tonne kommt heute raus?",
   "The grey bin, with the rubbish bags!": "Die graue Tonne mit den Müllsäcken!",

@@ -42,12 +42,12 @@ export const FOR_PARENTS = {
  * that helped children before an operation was read (research „alltagsgeschichten“, the study „Tom is in Hospital“).
  */
 const READ_TOGETHER = {
-  en: "Read the story together several times, and stop now and then to ask: What is happening here? How does it feel? What comes next? A story a child knows well is one it can tell along with you, and remember when the real moment comes.",
+  en: "Read the story together several times, and stop now and then to ask: What is happening here? How does it feel? What comes next? A story your child knows well is one they can tell along with you – and remember when the real moment comes.",
   de: "Lesen Sie die Geschichte mehrmals gemeinsam und halten Sie zwischendurch an, um zu fragen: Was passiert hier? Wie fühlt sich das an? Was kommt jetzt? Eine Geschichte, die ein Kind gut kennt, kann es mit Ihnen erzählen – und sich daran erinnern, wenn der echte Moment kommt.",
   zh: "和孩子一起多读几遍这个故事，时不时停下来问问：这里发生了什么？感觉怎么样？接下来会怎样？孩子熟悉的故事，能跟着您一起讲，等真正的时刻到来时，也会想起它。",
   hi: "यह कहानी बच्चे के साथ कई बार पढ़िए, और बीच-बीच में रुककर पूछिए: यहाँ क्या हो रहा है? कैसा लग रहा है? आगे क्या होगा? जो कहानी बच्चा अच्छी तरह जानता है, उसे वह आपके साथ सुना सकता है – और असली पल आने पर उसे याद कर सकता है।",
   es: "Lean juntos la historia varias veces y paren de vez en cuando para preguntar: ¿Qué pasa aquí? ¿Cómo se siente? ¿Qué viene ahora? Una historia que el niño o la niña conoce bien la puede contar con ustedes, y recordarla cuando llegue el momento de verdad.",
-  ar: "اقرؤوا القصة معًا عدّة مرّات، وتوقّفوا بين حين وآخر لتسألوا: ماذا يحدث هنا؟ ما الشعور؟ ماذا سيحدث الآن؟ القصة التي يعرفها الطفل جيدًا يستطيع أن يرويها معكم، وأن يتذكّرها حين تأتي اللحظة الحقيقية.",
+  ar: "اقرؤوا القصة معًا عدّة مرّات، وتوقّفوا بين حين وآخر لتسألوا: ماذا يحدث هنا؟ بماذا يشعر الصغير؟ ماذا سيحدث الآن؟ القصة التي يعرفها الطفل جيدًا يستطيع أن يرويها معكم، وأن يتذكّرها حين تأتي اللحظة الحقيقية.",
   ru: "Читайте историю вместе несколько раз и время от времени останавливайтесь, чтобы спросить: что здесь происходит? Каково это? Что будет дальше? Историю, которую ребёнок хорошо знает, он может рассказывать вместе с вами – и вспомнить, когда наступит настоящий момент.",
 };
 

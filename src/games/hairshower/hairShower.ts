@@ -56,7 +56,7 @@ export interface ShowerChapter extends StoryChapter {
 export const SHOWER_STORY: ShowerChapter[] = [
   {
     id: "heute",
-    title: "Sand in the Hair",
+    title: "Sand in Tapsi's Hair",
     step: "erzaehlen",
     pages: [
       {

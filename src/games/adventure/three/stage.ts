@@ -64,8 +64,15 @@ export class Stage {
   /** The lowest thing a shadow can fall on: no shadow reaches further, worked out with the first picture. */
   private floor: number | null = null;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: "high-performance" });
+  /** `keepPicture`: the canvas keeps its last picture until the next is drawn, for a video whose frames are photographed one by one. */
+  constructor(canvas: HTMLCanvasElement, { keepPicture = false }: { keepPicture?: boolean } = {}) {
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      stencil: true,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: keepPicture,
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

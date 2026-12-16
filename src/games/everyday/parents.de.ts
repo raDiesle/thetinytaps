@@ -94,6 +94,18 @@ export const PARENTS_DE: EverydayParentsTranslation = {
     "Sie entscheiden, was auf den Tisch kommt; Ihr Kind entscheidet, ob und wie viel es isst. Kein Druck, keine Strafe und kein Essen als Belohnung: Druck macht das Ablehnen schlimmer.",
     "Essen Sie das Lebensmittel selbst und essen Sie zusammen, denn Kinder machen nach. Gehen Sie zur Ärztin oder zum Arzt, wenn Ihr Kind fast alles ablehnt, nie hungrig wirkt, oft erbricht, oder wenn Sie sich um sein Gewicht sorgen.",
   ],
+  geschwister: [
+    "Erzählen Sie es Ihrem Kind früh, und knüpfen Sie es an etwas, das ein Kleinkind begreifen kann: den wachsenden Bauch oder eine Jahreszeit, etwa „das Baby kommt im Winter“. Sagen Sie ehrlich, dass ein Neugeborenes meistens schläft, trinkt und weint. Versprechen Sie keinen Spielkameraden – Ihr Kind wäre nur enttäuscht.",
+    "Große Veränderungen wie ein neues Bett, ein anderes Zimmer oder das Töpfchen gehören lange vor die Geburt oder in die Zeit, wenn sich das Baby eingelebt hat. Besprechen Sie vorher, wer bei Ihrem Kind bleibt, während Sie weg sind, und dass Sie wiederkommen.",
+    "Danach wollen viele Kinder wieder eine Flasche, machen in die Hose oder sprechen wie ein Baby. Das ist normal: Geben Sie die Zuwendung, die Ihr Kind sucht, statt „Du bist doch schon groß“ zu sagen. Ihr Kind darf sagen, dass das Baby nervt. Wird dem Baby aber wehgetan, greifen Sie sofort ein.",
+    "Lassen Sie Ihr Kind helfen, wenn es mag, mit der Windel oder beim Kinderwagen, aber drängen Sie es nie. Und halten Sie jeden Tag ein bisschen Zeit nur für dieses Kind frei, zum Beispiel, während das Baby schläft. Das hilft gegen die Eifersucht.",
+  ],
+  zahnarzt: [
+    "Spielen Sie den Besuch zu Hause mit einem Kuscheltier durch, lesen Sie darüber, oder nehmen Sie Ihr Kind zu Ihrer eigenen Kontrolle mit. Wählen Sie einen Termin früh am Tag, wenn Ihr Kind ausgeruht ist, und kommen Sie etwas eher, damit Zeit zum Umschauen bleibt.",
+    "Erzählen Sie davon wie von etwas ganz Normalem, in freundlichen Worten. Kinderzahnärzte raten, das Wort „wehtun“ ganz wegzulassen. Lassen Sie Ihr Kind etwas aussuchen: die Farbe der Zahnbürste oder ob das Kuscheltier mitkommt.",
+    "Am besten ist der erste Besuch, wenn der erste Zahn da ist, spätestens um den ersten Geburtstag. In Deutschland zahlt die gesetzliche Krankenkasse sechs Früherkennungen zwischen sechs Monaten und sechs Jahren und in dieser Zeit zweimal je Halbjahr einen Fluoridlack.",
+    "Lassen Sie Ihr Kind zuerst selbst putzen, und putzen Sie bis zum Schulalter nach. Wie viel Fluoridzahnpasta richtig ist, hängt vom Alter ab, und der Rat ist von Land zu Land verschieden – der erste Besuch ist ein guter Moment, danach zu fragen.",
+  ],
   anschnallen: [
     "Mit dem Spielen aufzuhören ist schwer. Sagen Sie vorher, was als Nächstes kommt, und benennen Sie zuerst das Gefühl: „Du willst lieber spielen.“",
     "Eine Wahl, bei der beide Antworten für Sie in Ordnung sind, hilft: „Willst du selbst einsteigen, oder soll ich dich hineinheben?“ Wehrt sich Ihr Kind trotzdem, heben Sie es ruhig hinein und sprechen Sie weiter sanft mit ihm. Bei jeder Fahrt anzuschnallen, mit jedem, der fährt, macht das Theater kleiner.",

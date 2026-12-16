@@ -51,7 +51,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La sopa ya está hecha. Queremos comerla.",
     right: "La cuchara va con la sopa. ¡Genial!",
     belongs: "¡La cuchara va con la sopa!",
-    caption: "La sopa ya está hecha. Queremos comerla. ¿Con qué se hace?",
+    caption: "La sopa ya está hecha. Queremos comerla. ¿Con qué la comemos?",
   },
   "pausenbrot-brotdose": {
     name: "Sándwich",
@@ -67,7 +67,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "Queremos darle la vuelta al panqueque.",
     right: "La espátula va con la sartén. ¡Genial!",
     belongs: "¡La espátula va con la sartén!",
-    caption: "Queremos darle la vuelta al panqueque. ¿Con qué se hace?",
+    caption: "Queremos darle la vuelta al panqueque. ¿Qué nos ayuda?",
   },
   "bett-teddy": {
     name: "Cama",
@@ -211,7 +211,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La cometa quiere volar alto en el cielo.",
     right: "El viento va con la cometa. ¡Genial!",
     belongs: "¡El viento va con la cometa!",
-    caption: "La cometa quiere volar alto en el cielo. ¿Qué lo sopla hacia arriba?",
+    caption: "La cometa quiere volar alto en el cielo. ¿Qué la sopla hacia arriba?",
   },
   "fahrrad-helm": {
     name: "Bicicleta",
@@ -283,7 +283,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El limpiador de ventanas quiere dejar limpia la ventana llena de polvo.",
     right: "El limpiador de ventanas necesita la esponja. ¡Genial!",
     belongs: "¡El limpiador de ventanas necesita la esponja!",
-    caption: "El limpiador de ventanas quiere dejar limpia la ventana llena de polvo. ¿Con qué lo limpia?",
+    caption: "El limpiador de ventanas quiere dejar limpia la ventana llena de polvo. ¿Con qué la limpia?",
   },
   fotograf: {
     name: "Fotógrafo",
@@ -379,7 +379,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El zorro quiere subir las piedras pesadas a lo alto de la casa.",
     right: "El gruista necesita la grúa. ¡Genial!",
     belongs: "¡El gruista necesita la grúa!",
-    caption: "El zorro quiere subir las piedras pesadas a lo alto de la casa. ¿Con qué se hace?",
+    caption: "El zorro quiere subir las piedras pesadas a lo alto de la casa. ¿Con qué las sube?",
   },
   klempner: {
     name: "Plomero",
@@ -419,7 +419,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La conductora quiere llevar a mucha gente por la ciudad.",
     right: "La conductora de autobús necesita el autobús. ¡Genial!",
     belongs: "¡La conductora de autobús necesita el autobús!",
-    caption: "La conductora quiere llevar a mucha gente por la ciudad. ¿En qué se hace?",
+    caption: "La conductora quiere llevar a mucha gente por la ciudad. ¿En qué la lleva?",
   },
   lokfuehrer: {
     name: "Maquinista",
@@ -435,7 +435,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El zorro quiere llevar al pequeño oso con su maleta a la estación.",
     right: "El taxista necesita el taxi. ¡Genial!",
     belongs: "¡El taxista necesita el taxi!",
-    caption: "El zorro quiere llevar al pequeño oso con su maleta a la estación. ¿En qué se hace?",
+    caption: "El zorro quiere llevar al pequeño oso con su maleta a la estación. ¿En qué lo lleva?",
   },
   kapitaen: {
     name: "Capitán",
@@ -491,7 +491,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El paramédico quiere llevar rápido al pequeño zorro al hospital.",
     right: "El paramédico necesita la ambulancia. ¡Genial!",
     belongs: "¡El paramédico necesita la ambulancia!",
-    caption: "El paramédico quiere llevar rápido al pequeño zorro al hospital. ¿En qué se hace?",
+    caption: "El paramédico quiere llevar rápido al pequeño zorro al hospital. ¿En qué lo lleva?",
   },
   hubschrauberpilotin: {
     name: "Piloto de helicóptero",
@@ -587,7 +587,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La señora Zorro está sentada en el taburete y quiere tocar.",
     right: "La pianista necesita el piano. ¡Genial!",
     belongs: "¡La pianista necesita el piano!",
-    caption: "La señora Zorro está sentada en el taburete y quiere tocar. ¿Sobre qué presiona?",
+    caption: "La señora Zorro está sentada en el taburete y quiere tocar. ¿Qué toca?",
   },
   akkordeonspieler: {
     name: "Acordeonista",
@@ -603,7 +603,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La señora Zorro quiere soplar una melodía alegre.",
     right: "La saxofonista necesita el saxofón. ¡Genial!",
     belongs: "¡La saxofonista necesita el saxofón!",
-    caption: "La señora Zorro quiere soplar una melodía alegre. ¿Con qué se hace?",
+    caption: "La señora Zorro quiere soplar una melodía alegre. ¿Qué toca?",
   },
   floetenspieler: {
     name: "Flautista",
@@ -611,7 +611,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El oso quiere hacer música con los pájaros, a ver quién suena más bonito.",
     right: "El flautista necesita la flauta. ¡Genial!",
     belongs: "¡El flautista necesita la flauta!",
-    caption: "El oso quiere hacer música con los pájaros, a ver quién suena más bonito. ¿Con qué se hace?",
+    caption: "El oso quiere hacer música con los pájaros, a ver quién suena más bonito. ¿Qué toca?",
   },
   fussballerin: {
     name: "Futbolista",
@@ -627,7 +627,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El oso quiere encestar.",
     right: "El jugador de baloncesto necesita el balón de baloncesto. ¡Genial!",
     belongs: "¡El jugador de baloncesto necesita el balón de baloncesto!",
-    caption: "El oso quiere encestar. ¿Con qué se hace?",
+    caption: "El oso quiere encestar. ¿Qué lanza?",
   },
   tennisspielerin: {
     name: "Tenista",
@@ -651,7 +651,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La señora Zorro quiere bajar zumbando por la montaña nevada.",
     right: "La esquiadora necesita los esquís. ¡Genial!",
     belongs: "¡La esquiadora necesita los esquís!",
-    caption: "La señora Zorro quiere bajar zumbando por la montaña nevada. ¿Con qué se hace?",
+    caption: "La señora Zorro quiere bajar zumbando por la montaña nevada. ¿Con qué baja?",
   },
   eislaeufer: {
     name: "Patinador sobre hielo",
@@ -675,7 +675,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El zorro quiere navegar por el agua con el viento.",
     right: "El velerista necesita el velero. ¡Genial!",
     belongs: "¡El velerista necesita el velero!",
-    caption: "El zorro quiere navegar por el agua con el viento. ¿Con qué se hace?",
+    caption: "El zorro quiere navegar por el agua con el viento. ¿En qué navega?",
   },
   rennfahrerin: {
     name: "Piloto de carreras",
@@ -683,7 +683,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La piloto quiere dar vueltas y vueltas muy rápido.",
     right: "La piloto de carreras necesita el auto de carreras. ¡Genial!",
     belongs: "¡La piloto de carreras necesita el auto de carreras!",
-    caption: "La piloto quiere dar vueltas y vueltas muy rápido. ¿Con qué se hace?",
+    caption: "La piloto quiere dar vueltas y vueltas muy rápido. ¿En qué corre?",
   },
   skater: {
     name: "Patinador de skate",
@@ -707,7 +707,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El oso quiere atrapar un pez.",
     right: "El pescador necesita la caña de pescar. ¡Genial!",
     belongs: "¡El pescador necesita la caña de pescar!",
-    caption: "El oso quiere atrapar un pez. ¿Con qué se hace?",
+    caption: "El oso quiere atrapar un pez. ¿Con qué lo pesca?",
   },
   radfahrerin: {
     name: "Ciclista",
@@ -715,7 +715,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La osa quiere irse sobre dos ruedas.",
     right: "La ciclista necesita la bicicleta. ¡Genial!",
     belongs: "¡La ciclista necesita la bicicleta!",
-    caption: "La osa quiere irse sobre dos ruedas. ¿Qué está listo?",
+    caption: "La osa quiere irse sobre dos ruedas. ¿En qué se va?",
   },
   kletterin: {
     name: "Escaladora",
@@ -731,7 +731,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El zorro quiere jugar por encima de la red alta.",
     right: "El jugador de bádminton necesita el volante. ¡Genial!",
     belongs: "¡El jugador de bádminton necesita el volante!",
-    caption: "El zorro quiere jugar por encima de la red alta. ¿Con qué se hace?",
+    caption: "El zorro quiere jugar por encima de la red alta. ¿Con qué juega?",
   },
   eishockeyspieler: {
     name: "Jugador de hockey sobre hielo",
@@ -763,7 +763,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La atleta quiere levantar algo enorme por encima de la cabeza.",
     right: "La levantadora de pesas necesita la pesa. ¡Genial!",
     belongs: "¡La levantadora de pesas necesita la pesa!",
-    caption: "La atleta quiere levantar algo enorme por encima de la cabeza. ¿Con qué se hace?",
+    caption: "La atleta quiere levantar algo enorme por encima de la cabeza. ¿Qué levanta?",
   },
   surfer: {
     name: "Surfista",
@@ -795,7 +795,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El hada quiere convertir la calabaza en algo bonito.",
     right: "El hada necesita la varita mágica. ¡Genial!",
     belongs: "¡El hada necesita la varita mágica!",
-    caption: "El hada quiere convertir la calabaza en algo bonito. ¿Con qué lo transforma?",
+    caption: "El hada quiere convertir la calabaza en algo bonito. ¿Con qué la transforma?",
   },
   zauberkuenstler: {
     name: "Ilusionista",
@@ -883,7 +883,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La bañera está llena. Queremos poner algo a flotar.",
     right: "El patito de goma va con la bañera. ¡Genial!",
     belongs: "¡El patito de goma va con la bañera!",
-    caption: "La bañera está llena. Queremos poner algo a flotar. ¿Qué cabe en el agua?",
+    caption: "La bañera está llena. Queremos poner algo a flotar. ¿Qué ponemos en el agua?",
   },
   "saftpresse-orange": {
     name: "Exprimidor",
@@ -907,7 +907,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "Queremos desayunar y abrir algo por arriba con unos golpecitos.",
     right: "El huevo va con la huevera. ¡Genial!",
     belongs: "¡El huevo va con la huevera!",
-    caption: "Queremos desayunar y abrir algo por arriba con unos golpecitos. ¿Dónde se queda firme?",
+    caption: "Queremos desayunar y abrir algo por arriba con unos golpecitos. ¿Qué ponemos en la huevera?",
   },
   "teig-ausstecher": {
     name: "Masa",
@@ -955,7 +955,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "¡El pantalón se baja! Tiene que quedarse arriba.",
     right: "El cinturón va con el pantalón. ¡Genial!",
     belongs: "¡El cinturón va con el pantalón!",
-    caption: "¡El pantalón se baja! Tiene que quedarse arriba. ¿Qué la sujeta arriba?",
+    caption: "¡El pantalón se baja! Tiene que quedarse arriba. ¿Qué lo sujeta arriba?",
   },
   "buegelbrett-buegeleisen": {
     name: "Tabla de planchar",
@@ -987,7 +987,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "Queremos hacer un collar.",
     right: "El hilo va con las perlas. ¡Genial!",
     belongs: "¡El hilo va con las perlas!",
-    caption: "Queremos hacer un collar. ¿Dónde se enhebran las cuentas?",
+    caption: "Queremos hacer un collar. ¿En qué enhebramos las perlas?",
   },
   "bastelbild-klebestift": {
     name: "Manualidad",
@@ -1003,7 +1003,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "Queremos meter un gol.",
     right: "El balón de fútbol va con la portería. ¡Genial!",
     belongs: "¡El balón de fútbol va con la portería!",
-    caption: "Queremos meter un gol. ¿Con qué se hace?",
+    caption: "Queremos meter un gol. ¿Con qué jugamos?",
   },
   "puzzle-puzzleteil": {
     name: "Rompecabezas",
@@ -1027,7 +1027,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La leña ya está preparada. Queremos calentarnos.",
     right: "El fuego va con el círculo de piedras. ¡Genial!",
     belongs: "¡El fuego va con el círculo de piedras!",
-    caption: "La leña ya está preparada. Queremos calentarnos. ¿Qué hace falta para encenderlo?",
+    caption: "La leña ya está preparada. Queremos calentarnos. ¿Qué hace falta para encenderla?",
   },
   "apfelbaum-leiter": {
     name: "Manzano",
@@ -1067,7 +1067,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La manta ya está puesta. ¡Tenemos hambre!",
     right: "La cesta de pícnic va con la manta de pícnic. ¡Genial!",
     belongs: "¡La cesta de pícnic va con la manta de pícnic!",
-    caption: "La manta ya está puesta. ¡Tenemos hambre! ¿Qué guardamos?",
+    caption: "La manta ya está puesta. ¡Tenemos hambre! ¿Qué abrimos ahora?",
   },
   "see-schlittschuhe": {
     name: "Lago helado",
@@ -1187,7 +1187,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La dentista quiere mirar al fondo de tu boca.",
     right: "La dentista necesita el espejito. ¡Genial!",
     belongs: "¡La dentista necesita el espejito!",
-    caption: "La dentista quiere mirar al fondo de tu boca. ¿Con qué se hace?",
+    caption: "La dentista quiere mirar al fondo de tu boca. ¿Con qué mira?",
   },
   krankenpfleger: {
     name: "Enfermero",
@@ -1195,7 +1195,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El pequeño oso tiene una pierna con yeso. El enfermero quiere sacarlo afuera.",
     right: "El enfermero necesita la silla de ruedas. ¡Genial!",
     belongs: "¡El enfermero necesita la silla de ruedas!",
-    caption: "El pequeño oso tiene una pierna con yeso. El enfermero quiere sacarlo afuera. ¿Con qué se hace?",
+    caption: "El pequeño oso tiene una pierna con yeso. El enfermero quiere sacarlo afuera. ¿En qué lo lleva?",
   },
   ohrenaerztin: {
     name: "Doctora de oídos",
@@ -1203,7 +1203,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La doctora de oídos quiere mirar dentro de tu oreja.",
     right: "La doctora de oídos necesita el otoscopio. ¡Genial!",
     belongs: "¡La doctora de oídos necesita el otoscopio!",
-    caption: "La doctora de oídos quiere mirar dentro de tu oreja. ¿Con qué se hace?",
+    caption: "La doctora de oídos quiere mirar dentro de tu oreja. ¿Con qué mira?",
   },
   augenaerztin: {
     name: "Oculista",
@@ -1243,7 +1243,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El zorro quiere meter la comida al fondo del horno caliente.",
     right: "El pizzero necesita la pala de pizza. ¡Genial!",
     belongs: "¡El pizzero necesita la pala de pizza!",
-    caption: "El zorro quiere meter la comida al fondo del horno caliente. ¿Con qué se hace?",
+    caption: "El zorro quiere meter la comida al fondo del horno caliente. ¿Con qué la mete?",
   },
   konditorin: {
     name: "Repostera",
@@ -1251,7 +1251,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La repostera quiere decorar la tarta con nata.",
     right: "La repostera necesita la manga pastelera. ¡Genial!",
     belongs: "¡La repostera necesita la manga pastelera!",
-    caption: "La repostera quiere decorar la tarta con nata. ¿Con qué se hace?",
+    caption: "La repostera quiere decorar la tarta con nata. ¿Con qué la decora?",
   },
   koch: {
     name: "Cocinero",
@@ -1259,7 +1259,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El cocinero quiere servir sopa en el tazón.",
     right: "El cocinero necesita el cucharón. ¡Genial!",
     belongs: "¡El cocinero necesita el cucharón!",
-    caption: "El cocinero quiere servir sopa en el tazón. ¿Con qué se hace?",
+    caption: "El cocinero quiere servir sopa en el tazón. ¿Con qué la sirve?",
   },
   eisverkaeuferin: {
     name: "Vendedora de helados",
@@ -1339,7 +1339,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "El caballo tiene hambre. La cuidadora quiere llevarle comida.",
     right: "La cuidadora de caballos necesita la horquilla. ¡Genial!",
     belongs: "¡La cuidadora de caballos necesita la horquilla!",
-    caption: "El caballo tiene hambre. La cuidadora quiere llevarle comida. ¿Con qué se hace?",
+    caption: "El caballo tiene hambre. La cuidadora quiere llevarle comida. ¿Con qué se la da?",
   },
   maehdrescherfahrer: {
     name: "Conductor de cosechadora",
@@ -1387,7 +1387,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La titiritera quiere mostrarles una función de teatro a los niños.",
     right: "La titiritera necesita el títere. ¡Genial!",
     belongs: "¡La titiritera necesita el títere!",
-    caption: "La titiritera quiere mostrarles una función de teatro a los niños. ¿Con qué lo representa?",
+    caption: "La titiritera quiere mostrarles una función de teatro a los niños. ¿Con qué la representa?",
   },
   einradfahrer: {
     name: "Monociclista",
@@ -1411,7 +1411,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La osa quiere cruzar el lago hasta la isla.",
     right: "La remadora necesita los remos. ¡Genial!",
     belongs: "¡La remadora necesita los remos!",
-    caption: "La osa quiere cruzar el lago hasta la isla. ¿Con qué se hace?",
+    caption: "La osa quiere cruzar el lago hasta la isla. ¿Qué necesita?",
   },
   weihnachtsmann: {
     name: "Papá Noel",
@@ -1427,7 +1427,7 @@ export const SPANISH_SCENES: TogetherTranslation = {
     question: "La princesa quiere ir al castillo como en un cuento.",
     right: "La princesa necesita la carroza. ¡Genial!",
     belongs: "¡La princesa necesita la carroza!",
-    caption: "La princesa quiere ir al castillo como en un cuento. ¿En qué se hace?",
+    caption: "La princesa quiere ir al castillo como en un cuento. ¿En qué va?",
   },
   sandmann: {
     name: "Hombre de Arena",

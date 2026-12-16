@@ -108,7 +108,7 @@ export const LEVEL_TEXTS: Record<MarbleLevel, { name: Localized; intro: Localize
   sitetrack: {
     name: {
       de: "Baustellen-Bahn",
-      en: "Building Site Run",
+      en: "Construction Site Run",
       zh: "工地轨道",
       hi: "निर्माण स्थल का रास्ता",
       es: "La pista de la obra",
@@ -198,7 +198,7 @@ export const LEVEL_TEXTS: Record<MarbleLevel, { name: Localized; intro: Localize
     },
   },
   building: {
-    name: { de: "Baustelle", en: "Building Site", zh: "建筑工地", hi: "निर्माण स्थल", es: "La obra", ar: "موقع البناء", ru: "Стройка" },
+    name: { de: "Baustelle", en: "Construction Site", zh: "建筑工地", hi: "निर्माण स्थल", es: "La obra", ar: "موقع البناء", ru: "Стройка" },
     intro: {
       de: "Tipp! Dann geht es los auf der Baustelle.",
       en: "Tap! Then the building site gets going.",

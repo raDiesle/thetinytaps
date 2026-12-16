@@ -387,6 +387,18 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "U-07, anger.ts, /alltagsgeschichten/wut/, 7. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder sind gemacht (7. Dezember 2026). Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21): seine Aufnahme wartet in der Warteschlange (mutmach-love-en), bis dahin ist er auf Englisch still.",
       },
       {
+        label: "👶 Ein Geschwisterchen kommt",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "H-12, newSibling.ts, 16. Dezember 2026, eine lange Geschichte mit 31 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still), die Aufnahmen mit Tapsis eigener Stimme warten seit dem 16. Dezember 2026 in der Warteschlange (alltag-lange-geschichten); ihre 31 Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🦷 Tapsi beim Zahnarzt",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "H-107, dentist.ts, 16. Dezember 2026, eine lange Geschichte mit 30 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still), die Aufnahmen mit Tapsis eigener Stimme warten seit dem 16. Dezember 2026 in der Warteschlange (alltag-lange-geschichten); ihre 30 Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
         label: "🏥 Bruno im Krankenhaus",
         recorded: true,
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },

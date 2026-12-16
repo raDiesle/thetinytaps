@@ -84,8 +84,8 @@ export function ownTimeMs(time: OwnTime, now: Date): number | "past" {
 /** The languages a slip's length is written in. */
 export type LengthLanguage = "de" | "en" | "zh" | "hi" | "es" | "ar" | "ru";
 
-/** Arabic counts 3 to 10 with the plural, other numbers with the singular („3 دقائق“, „15 دقيقة“). */
-const arabic = (n: number, one: string, few: string) => `${n} ${n >= 3 && n <= 10 ? few : one}`;
+/** Arabic says one and two without a digit („دقيقة واحدة“, „دقيقتان“), 3 to 10 with the plural and the rest with the singular („3 دقائق“, „15 دقيقة“). */
+const arabic = (n: number, one: string, two: string, few: string) => (n === 1 ? `${one} واحدة` : n === 2 ? two : `${n} ${n >= 3 && n <= 10 ? few : one}`);
 
 /** How each language writes hours, minutes and seconds on a slip, and what joins them. */
 const LENGTH_UNITS: Record<LengthLanguage, { h: (n: number) => string; m: (n: number) => string; s: (n: number) => string; join: string }> = {
@@ -94,7 +94,12 @@ const LENGTH_UNITS: Record<LengthLanguage, { h: (n: number) => string; m: (n: nu
   zh: { h: (n) => `${n}小时`, m: (n) => `${n}分钟`, s: (n) => `${n}秒`, join: "" },
   hi: { h: (n) => `${n} ${n === 1 ? "घंटा" : "घंटे"}`, m: (n) => `${n} मिनट`, s: (n) => `${n} सेकंड`, join: " " },
   es: { h: (n) => `${n} h`, m: (n) => `${n} min`, s: (n) => `${n} s`, join: " " },
-  ar: { h: (n) => arabic(n, "ساعة", "ساعات"), m: (n) => arabic(n, "دقيقة", "دقائق"), s: (n) => arabic(n, "ثانية", "ثوانٍ"), join: " و" },
+  ar: {
+    h: (n) => arabic(n, "ساعة", "ساعتان", "ساعات"),
+    m: (n) => arabic(n, "دقيقة", "دقيقتان", "دقائق"),
+    s: (n) => arabic(n, "ثانية", "ثانيتان", "ثوانٍ"),
+    join: " و",
+  },
   ru: { h: (n) => `${n} ч`, m: (n) => `${n} мин`, s: (n) => `${n} сек`, join: " " },
 };
 

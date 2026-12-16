@@ -10,7 +10,7 @@ export const COMFORTS_RU: Partial<Record<ComfortId, ComfortText>> = {
   hug: { caption: "Обнять", narration: "Ты крепко обнимаешь Мишку." },
   teddy: { caption: "Дать игрушку", narration: "Ты даёшь Мишке мягкую игрушку." },
   stomp: { caption: "Потопать", narration: "Топ, топ! Пусть злость выходит." },
-  blow: { caption: "Глубоко подуть", narration: "Глубокий вдох … и выдох: Фууух." },
+  blow: { caption: "Вдохнуть и подуть", narration: "Глубокий вдох … и выдох: Фууух." },
   liedown: { caption: "Лечь и укрыться", narration: "Мишка ложится и укрывается. Тепло-тепло." },
   lullaby: { caption: "Слушать колыбельную", narration: "Мишка закрывает глаза и слушает тихую колыбельную." },
   cuddle: { caption: "Обнять игрушку", narration: "Мишка прижимается к своей мягкой игрушке." },
