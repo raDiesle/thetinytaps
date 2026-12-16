@@ -208,6 +208,13 @@ The pictures speak the app language (chosen on the home page, `src/lib/language.
 - Find mode asks without words on screen: the bubble shows only the item (the question is the bubble's
   `aria-label`; nothing says it, see the first rule), small enough to leave the picture free, and makes itself seen by a glow that grows and
   shrinks three times when a new question comes, then stands still.
+- **The question's bubble never covers what is asked for** (user feedback, December 2026: the searched thing lay under
+  its own picture): it stands at the top in the middle, and where an answer lies there it steps aside along the top edge,
+  then to the bottom edge, then anywhere free (`bubblePlace.ts`, its glow and growing counted in, measured anew when the
+  screen changes). `bubblePlace.test.ts` checks every picture's every thing in Suchen and Geräusche on six screens: a new
+  item, a bigger bubble or another thing laid over the picture while the child searches must keep that so. A written
+  question is small on a phone on its side for the same reason; one with many answers may still have no free place there,
+  and then covers as little as it can.
 - Answers are judged generously, never only by the tags: for a colour question every item with a visible part
   in that colour is right (`coloursIn` reads the colours from the drawing, `colourName` decides what a child would
   call red, yellow, green or blue – `colourParts.test.ts`), praised with „Da ist Rot!“ instead of „Der Bus ist rot!“.

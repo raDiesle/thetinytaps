@@ -260,7 +260,8 @@
   border-radius: 36px;
   color: inherit;
   font-family: inherit;
-  font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+  /* Small on a phone on its side, so a written question leaves room for what it asks for (bubblePlace.ts). */
+  font-size: clamp(1.1rem, min(3.5vw, 5.5vh), 2.2rem);
   cursor: pointer;
   animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }

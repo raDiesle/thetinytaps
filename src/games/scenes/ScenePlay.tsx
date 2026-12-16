@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 // First of the game's own stylesheets, as it was when it was global: the engine's rules come before its parts' and pictures'.
 import "./scenes.css";
@@ -16,6 +16,7 @@ import { tapState } from "@/lib/tapTargets";
 import { preloadScene, SCENE_ENTRIES, scenePath, sceneTitle } from "./catalog";
 import { BOW_AFTER_MS, BOW_KEYFRAMES, BOW_MS, bowFoot, bowOrder, bowStep, curtainEndAt, curtainSoundAt, EVENING_AFTER_MS, layerPoint } from "./curtainCall";
 import { intoPicture, mirrorsFor } from "./bleed";
+import { placeQuestion } from "./bubblePlace";
 import { ARROWS, centre, middleItem, nextInDirection } from "./focus";
 import { HELLO_AFTER_MS, HELLO_AGAIN_MS, HELLO_KEYFRAMES, HELLO_MS, HELLO_VOLUME, helloOrder } from "./hello";
 import { HideoutContext, peekTimes, SURPRISES } from "./hideout";
@@ -216,6 +217,18 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
     observer.observe(root);
     return () => observer.disconnect();
   }, [scene]);
+
+  /** The question's bubble steps aside where it would cover what is asked for (bubblePlace.ts), also on a turned screen. */
+  const questionRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const root = sceneRef.current;
+    if (!quest || !root) return;
+    const place = () => questionRef.current && placeQuestion(questionRef.current, quest, scene);
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [quest, scene]);
 
   const questMode = isQuestMode(settings.mode);
   /** „Geräusch-Rätsel“ (B-02): only a sound is the question, and the items sound with its recordings (soundRiddle.ts). */
@@ -990,6 +1003,7 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
         <button
           type="button"
           key={quest.id}
+          ref={questionRef}
           className={quest.item ? "find-question find-item" : quest.sound ? "find-question find-sound" : "find-question"}
           aria-label={quest.question}
           onPointerDown={(e) => {
