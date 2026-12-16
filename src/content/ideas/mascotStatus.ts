@@ -213,6 +213,8 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       { label: "Tapsi, Mama und Papa Fuchs, Lotta, Emil, Mia und Bruno in „Tschüss, Lotta!“", work: "picture", pictures: 10, effort: "M", idea: "U-19" },
       { label: "Bruno, Mama und Papa Bär und das Kaninchen Hoppel in „Abschied von Hoppel“", work: "picture", pictures: 10, effort: "M", idea: "U-20" },
       { label: "Mo und seine Bären-Eltern in „Zwei Zuhause“", work: "picture", pictures: 10, effort: "M", idea: "U-21" },
+      { label: "Bruno, Mama, Papa und Oma Bär und Baby Juna in „Ein Geschwisterchen kommt“", work: "picture", pictures: 31, effort: "L", idea: "H-12" },
+      { label: "Tapsi, Papa und Mama Fuchs und eine Bärin als Zahnärztin in „Tapsi beim Zahnarzt“", work: "picture", pictures: 30, effort: "L", idea: "H-107" },
     ],
   },
   {

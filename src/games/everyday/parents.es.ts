@@ -94,6 +94,18 @@ export const PARENTS_ES: EverydayParentsTranslation = {
     "Usted decide qué se sirve en la mesa; su peque decide si come y cuánto. Sin presión, sin castigos y sin comida como premio: la presión empeora el rechazo.",
     "Coma usted ese alimento y coman juntos, porque los niños imitan. Consulte a su médico si su peque rechaza casi todo, nunca parece tener hambre, vomita a menudo, o si le preocupa el peso.",
   ],
+  geschwister: [
+    "Cuénteselo pronto a su peque, y relaciónelo con algo que pueda entender a esta edad: la barriga que crece o una estación del año, como «el bebé llega en invierno». Diga con sinceridad que un recién nacido sobre todo duerme, toma leche y llora. No le prometa alguien con quien jugar: su peque solo se llevaría una decepción.",
+    "Los grandes cambios, como una cama nueva, otro cuarto o dejar el pañal, es mejor hacerlos bastante antes del nacimiento, o dejarlos para cuando el bebé ya se haya adaptado a la casa. Hablen antes de quién se queda con su peque mientras usted no está, y de que usted va a volver.",
+    "Después, muchos niños vuelven a pedir el biberón, se les escapa el pis o hablan como un bebé. Es normal: dé la atención que están buscando en lugar de decir «ya no tienes edad para eso». Su peque puede decir que el bebé molesta. Pero intervenga enseguida si se le hace daño al bebé.",
+    "Deje que su peque ayude si le apetece, con un pañal o con el carrito, pero nunca le obligue. Y reserve cada día un ratito solo para su peque, por ejemplo mientras el bebé duerme. Eso ayuda contra los celos.",
+  ],
+  zahnarzt: [
+    "Jueguen a la visita en casa con un peluche, lean sobre ella o lleve a su peque cuando usted tenga una revisión. Pida cita temprano, cuando su peque haya descansado, y lleguen un poco antes para tener tiempo de mirar el lugar.",
+    "Cuéntelo como algo de lo más normal, con palabras amables. Los odontopediatras aconsejan no usar para nada la palabra «doler». Deje que su peque elija algo: el color del cepillo de dientes, o si el peluche va también.",
+    "La primera visita es mejor cuando ya salió el primer diente, a más tardar alrededor del primer cumpleaños. En Alemania, el seguro médico paga seis revisiones tempranas entre los seis meses y los seis años, y en ese tiempo también un barniz de flúor dos veces por semestre.",
+    "Deje que su peque se cepille primero y luego repase usted el cepillado, hasta la edad escolar. La cantidad adecuada de pasta con flúor depende de la edad, y las recomendaciones cambian de un país a otro: la primera visita es un buen momento para preguntar.",
+  ],
   anschnallen: [
     "Dejar de jugar es difícil. Diga antes qué viene después, y nombre primero el sentimiento: «Prefieres jugar.»",
     "Ayuda una elección en la que las dos respuestas le parezcan bien, como la de papá: «¿Subes tú o te subo yo?» Si aun así hay resistencia, suba a su peque con calma y siga hablándole con suavidad. Abrocharse el cinturón en cada viaje, conduzca quien conduzca, hace que las protestas sean menores.",
