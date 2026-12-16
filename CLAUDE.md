@@ -140,6 +140,13 @@ In a fresh worktree run `bun install` first.
   asked to work on the queue may start the paid run there – the rule against paid runs is for this Mac. The free parts
   still run here (`bun run voice make --dry`, `bun run image queue`, `bun run paid --dry`). A job, picture or sound
   leaves its queue in the commit that brings its files (for an MP3 its line in `media.txt`).
+- **A backup the user asks for is one ZIP without the YouTube videos and without git's history** (user decision, 16
+  December 2026: the first one was 9.7 GB, 8.1 of it videos and 0.8 the history; like this it is about 0.8): the newest
+  state of `main` (`git archive`) in three folders, `code`, `mp3` and `bilder`, each keeping the repository's paths, so
+  laid over each other they are the whole project again. The MP3s that stand only in a `media.txt` belong in it too,
+  since git lacks them: `bun run media pull` first, then `media-store/`. No keys (`.env*`, `settings.local.json`),
+  `node_modules` or `out/`. It goes beside the repository (`thetinytaps-backup-<date>.zip`), is unpacked once on trial,
+  and the user takes it to Google Drive. Videos or the history only when the user names them.
 - **Every game with many scenes or rounds names the one on screen in the dev server** (user request, November 2026): a
   `<DevTag code id />` (`src/components/DevTag.tsx`) in the bottom right corner, visible only when `DEV`, with a short
   code (topic letter + number, „C07“) and the full id, so feedback can say exactly which scene is meant. A new game of
