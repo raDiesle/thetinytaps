@@ -87,9 +87,14 @@ export function useTrophies(): TrophyWon[] {
 /** Every game on the shelf or in a book, with the addresses of its parts. */
 const GAMES: Game[] = CATEGORIES.flatMap((category) => category.games);
 
-/** The game an address belongs to: the one whose address it starts with, the longest where several do. */
+/**
+ * The game an address belongs to: the one whose address it starts with, the longest where several do – its own address,
+ * or one of its others (`Game.also`: a story of the book „Schlafen“ standing at an address of its own, `/letztes-licht/`).
+ */
 export function gameOfPath(pathname: string): Game | undefined {
-  return GAMES.filter((game) => pathname.startsWith(game.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  return GAMES.flatMap((game) => [game.href, ...(game.also ?? [])].map((href) => ({ game, href })))
+    .filter(({ href }) => pathname.startsWith(href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.game;
 }
 
 /** The game a trophy was won in, by its stored address. */

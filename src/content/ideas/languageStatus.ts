@@ -319,7 +319,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
   },
   {
     href: "/grosses-bett/",
-    note: "Das Buch „Schlaf gut“ (bis 24. November 2026 „Großes Bett“, bis 26. November 2026 „Bett“) mit zwei Geschichten in Kapiteln, gewählt auf seiner ersten Seite (StoryChoice), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Der Name des Buchs (names.ts) ist in allen sieben Sprachen da.",
+    note: "Das Buch „Schlaf gut“ (bis 24. November 2026 „Großes Bett“, bis 26. November 2026 „Bett“) mit zwei Geschichten in Kapiteln und einer Klappgeschichte (Q-03, Dezember 2026), gewählt auf seiner ersten Seite (StoryChoice), die Tapsis Stimme vorliest; ein Zettel oben rechts mit einem Mund und einem Schieber schaltet sie für Erwachsene aus, die selbst vorlesen. Der Name des Buchs (names.ts) ist in allen sieben Sprachen da.",
     parts: [
       {
         label: "🛏️ Tapsi's Big Bed",
@@ -333,6 +333,19 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
         note: 'Die zweite Geschichte aus dem Elternbett ins eigene Bett (H-148, ownBed.ts, /grosses-bett/eigenes-bett/, 24. November 2026), Englisch zuerst geschrieben (ChapterBook first="en") und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen: Titel und Name in der Wahl (names.ts), Kapitel und Sätze in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts. Noch nicht vorgelesen: Tapsis Stimme nimmt sie erst auf, wenn es gewünscht wird (recordedLines.ts „grosses-bett-eigenes“, wie die erste Geschichte mit den Klonen im zweiten Konto, die Geschichte ganz aus einer Stimme). Die Texte für Suchmaschinen sind in allen sieben Sprachen da; die 21 Bilder sind seit dem 25. November 2026 gemacht und die Seite veröffentlicht; nur die Aufnahmen fehlen noch. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto).',
         files: ["src/games/ownbed/names.ts", "src/games/ownbed/story.ts", "src/games/ownbed/ownBed.ts", "src/games/ownbed/ownBedPictures.ts"],
+      },
+      {
+        label: "🏮 The Last Light in the Forest",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Die Klappgeschichte zum Einschlafen (Q-03, lastLight.ts, /letztes-licht/, 16. Dezember 2026), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen: Titel und Name in der Wahl (names.ts), Seiten und die Worte für Eltern in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts; die Suchtexte sind in allen sieben Sprachen da. Noch nicht vorgelesen: Tapsis Stimme nimmt sie erst auf, wenn es gewünscht wird (recordedLines.ts „letztes-licht“). Die Bilder warten in der Warteschlange, bis dahin fehlt die Geschichte auf der gebauten Seite.",
+        files: [
+          "src/games/lastlight/names.ts",
+          "src/games/lastlight/story.ts",
+          "src/games/lastlight/lastLight.ts",
+          "src/games/lastlight/parents.ts",
+          "src/games/lastlight/lastLightPictures.ts",
+        ],
       },
     ],
   },

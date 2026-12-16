@@ -2,11 +2,13 @@ import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ChapterBook, type StoryChapter, type StoryTranslation, withPictures } from "@/components/ChapterBook";
 import { DevTag } from "@/components/DevTag";
+import type { FlapBook } from "@/components/FlapPicture";
 import { GameShell } from "@/components/GameShell";
+import type { ParentsNote } from "@/components/ParentsPage";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import type { TextsLanguageId } from "@/content/texts";
 import { goBack } from "@/lib/goBack";
-import { type Texts, useT } from "@/lib/language";
+import { type Texts, useAppLanguage, useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
 import { playPageTurn, playRandomNote } from "@/lib/sfx";
 import { stepIndexInAddress, useStepAddress } from "@/lib/stepAddress";
@@ -38,6 +40,12 @@ export interface BookStory {
   first?: "de" | "en";
   /** The letter of its pages' dev tags (`K<chapter>-<page>`). */
   code: string;
+  /** Its chapters are only a short story's sections, headed by their names alone (`ChapterBook`'s `sections`). */
+  sections?: boolean;
+  /** Its pictures' paper flaps, which make it a flap book (`ChapterBook`'s `flaps`). */
+  flaps?: FlapBook;
+  /** The words for its parents after the end, read in the language shown (`ChapterBook`'s `parents`); its pages are counted then, since their link stands beside the number. */
+  parents?: (language: string) => ParentsNote;
 }
 
 /** The start slip of a story's whole version, beside its short one. */
@@ -139,12 +147,15 @@ interface Open {
  */
 function StoryBook({ book }: { book: StoryBookPlan }) {
   const navigate = useNavigate();
+  const t = useT();
+  const { id: language } = useAppLanguage();
   const { pathname, state } = useLocation();
   const here = book.storyAt(pathname);
   const [open, setOpen] = useState<Open | undefined>(() => {
     // A link's page (`?seite=7`, also after a reload); else opened from the choice at the other address (`read`),
     // whether this page stayed or came anew.
-    const linked = stepIndexInAddress(book.read.get(here)?.pages.length ?? 0);
+    // The step after the last page is the parents' page.
+    const linked = stepIndexInAddress((book.read.get(here)?.pages.length ?? 0) + (here.parents ? 1 : 0));
     const opened = state as { page?: unknown; from?: unknown } | null;
     const from = typeof opened?.from === "string" ? opened.from : undefined;
     if (linked !== undefined) return { story: here, page: linked, from };
@@ -186,6 +197,10 @@ function StoryBook({ book }: { book: StoryBookPlan }) {
         code={story.code}
         first={story.first}
         level={story.level}
+        sections={story.sections}
+        flaps={story.flaps}
+        pageCount={story.parents !== undefined}
+        parents={story.parents && { title: t(story.title), note: story.parents(language) }}
         opensAt={open.page}
         onContents={toChoice}
       />

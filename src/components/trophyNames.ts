@@ -75,12 +75,13 @@ const NAMERS: Record<string, () => Promise<Namer>> = {
         (level, language) =>
           level === "tagesmutter" ? pick(CHILDMINDER_TITLE, language) : undefined,
     ),
-  // The book Bett's second story, „Tapsi's Own Bed“ out of the parents' bed, gives a trophy of its own, level „eigenes-bett“.
+  // The book „Sleep Tight“'s second story, „Tapsi's Own Bed“ out of the parents' bed, gives a trophy of its own, level
+  // „eigenes-bett“, and so does its flap story „The Last Light in the Forest“, level „letztes-licht“.
   "/grosses-bett/": () =>
-    import("@/games/ownbed/names").then(
-      ({ OWN_BED_TITLE }) =>
+    Promise.all([import("@/games/ownbed/names"), import("@/games/lastlight/names")]).then(
+      ([{ OWN_BED_TITLE }, { LAST_LIGHT_TITLE }]) =>
         (level, language) =>
-          level === "eigenes-bett" ? pick(OWN_BED_TITLE, language) : undefined,
+          level === "eigenes-bett" ? pick(OWN_BED_TITLE, language) : level === "letztes-licht" ? pick(LAST_LIGHT_TITLE, language) : undefined,
     ),
   // Everyday Stories: each story is a level of its own, named by its title.
   "/alltagsgeschichten/": () =>

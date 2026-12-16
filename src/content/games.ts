@@ -305,7 +305,9 @@ export const CATEGORIES: Category[] = [
         spine: { en: "Sleep", de: "Schlafen", zh: "睡觉", hi: "नींद", es: "Dormir", ar: "النوم", ru: "Сон" },
         // „Tapsi's Own Bed“ (src/games/ownbed, user request, 24 November 2026): out of Mama and Papa's bed into Tapsi's own,
         // opened from the book's choice (StoryChoice.tsx) – left out of the built site until its pictures are made.
-        also: ["/grosses-bett/eigenes-bett/"],
+        // „The Last Light in the Forest“ (src/games/lastlight, idea Q-03): the first flap story, at an address of its own,
+        // since it will stand in a book of flap stories too once there are three (Q-02) and must not move then.
+        also: ["/grosses-bett/eigenes-bett/", "/letztes-licht/"],
         emoji: "🛏️",
         title: BED_STORY_BOOK,
         blurb: BED_STORY_BLURB,

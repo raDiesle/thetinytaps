@@ -28,14 +28,31 @@ type HintStyle = CSSProperties & Record<`--${string}`, string>;
  * at it, the longer the child waits the clearer (`TAP_HINT_STAGES_MS`). An HTML layer laid over the picture: `x`, `y`
  * and `r` are in pixels of the nearest positioned parent (the picture's box), so the rings and the hand move as layers
  * of their own and the picture under them is never painted again. Taps go through it. Mount it anew (a `key`) for a new
- * spot, so it starts calm again; `hand={false}` leaves the hand out until the first stage.
+ * spot, so it starts calm again; `hand={false}` leaves the hand out until the first stage, and `calm` stops before the
+ * last one: a story for falling asleep never darkens its picture and grows its hand at a child listening to a sentence.
  */
-export function TapHint({ x, y, r, side = "below", hand = true, size }: { x: number; y: number; r: number; side?: HintSide; hand?: boolean; size?: number }) {
+export function TapHint({
+  x,
+  y,
+  r,
+  side = "below",
+  hand = true,
+  size,
+  calm = false,
+}: {
+  x: number;
+  y: number;
+  r: number;
+  side?: HintSide;
+  hand?: boolean;
+  size?: number;
+  calm?: boolean;
+}) {
   const [stage, setStage] = useState(0);
   useEffect(() => {
     let timers: number[] = [];
     const cancel = afterPageMotion(() => {
-      timers = TAP_HINT_STAGES_MS.map((ms, i) => window.setTimeout(() => setStage(i + 1), ms));
+      timers = TAP_HINT_STAGES_MS.slice(0, calm ? 1 : undefined).map((ms, i) => window.setTimeout(() => setStage(i + 1), ms));
     });
     return () => {
       cancel();

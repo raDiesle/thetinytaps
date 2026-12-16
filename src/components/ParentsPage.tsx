@@ -24,6 +24,11 @@ export interface ParentsNote {
   sources: ParentsSource[];
   /** The language the points are in, where it isn't the app's (a story not yet translated shows its English). */
   lang?: string;
+  /**
+   * False leaves out the advice every other story ends with, to stop and ask along the way: a bedtime story is read
+   * through quietly and prepares for nothing, so its own points say how to read it (Q-18).
+   */
+  together?: boolean;
 }
 
 /** The name of the page and of the small link to it under the story's last page. */
@@ -38,7 +43,7 @@ export const FOR_PARENTS = {
 };
 
 /**
- * The advice every story's page ends with: read it several times together and ask along the way – so the picture book
+ * The advice every story's page ends with (but a bedtime story's, `together`): read it several times together and ask along the way – so the picture book
  * that helped children before an operation was read (research „alltagsgeschichten“, the study „Tom is in Hospital“).
  */
 const READ_TOGETHER = {
@@ -101,7 +106,7 @@ export function ParentsPage({ title, note, onBack }: { title: string; note: Pare
               </p>
             ))}
           </div>
-          <p className="pp-point pp-together">{t(READ_TOGETHER)}</p>
+          {note.together !== false && <p className="pp-point pp-together">{t(READ_TOGETHER)}</p>}
           <h3 className="pp-sources-title">{t(SOURCES)}</h3>
           <ul className="pp-sources">
             {note.sources.map((source) => (

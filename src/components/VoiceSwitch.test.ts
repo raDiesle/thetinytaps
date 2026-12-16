@@ -27,6 +27,7 @@ const BOOKS = [
   { file: "src/games/bottlestory/BottleStoryGame.tsx", href: "/flaeschchen/", name: "flaeschchen", folder: "src/games/bottlestory/stimme" },
   { file: "src/games/bedstory/BedStoryGame.tsx", href: "/grosses-bett/", name: "grosses-bett", folder: "src/games/bedstory/stimme" },
   { file: "src/games/bedstory/BedStoryGame.tsx", href: "/grosses-bett/eigenes-bett/", name: "grosses-bett-eigenes", folder: "src/games/ownbed/stimme" },
+  { file: "src/games/bedstory/BedStoryGame.tsx", href: "/letztes-licht/", name: "letztes-licht", folder: "src/games/lastlight/stimme" },
   // The everyday stories (U-01) are read by the same book, one story at a time from their cards.
   { file: "src/games/everyday/EverydayGame.tsx", href: "/alltagsgeschichten/", name: "alltagsgeschichten", folder: "src/games/everyday/stimme" },
 ];
