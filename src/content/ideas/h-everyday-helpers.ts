@@ -116,6 +116,9 @@ export const everydayHelpersIdeas: IdeaArea = {
       text: "Beim Bären kommt ein Baby: erst wird Mamas Bauch rund (mit „Wie oft noch schlafen?“, H-05), dann ist das Baby da. Das Kind hilft: Windel, Fläschchen, Schnuller, leise sein, wenn es schläft (leise tippen, wie bei Laut und leise), Spieluhr anmachen. Entschieden (Nutzer, 7. Dezember 2026): wird eine Geschichte in „Geschichten aus dem Alltag“ (U-01) im Buch „Gefühle“, kein eigenes Buch.",
       why: "Eltern suchen „geschwisterchen bekommen buch“, „geschwisterchen kommt buch“ und „geschwisterchen ankündigen“. Der große Umbruch mit zwei bis drei. Auch auf YouTube eine Lücke: „geschwisterchen kommt wie erklären“ und „new baby story for toddlers“ werden gesucht, die Treffer sind aber Reaktions-Shorts von Familien; die größte deutsche Geschichte fürs Kind („Ella bekommt ein Geschwisterchen“) hat 31 Tsd. Aufrufe (Recherche „youtube-themen“).",
       effort: "M",
+      done: true,
+      partial:
+        "Gebaut am 16. Dezember 2026 als erste lange Geschichte in „Geschichten aus dem Alltag“ (/alltagsgeschichten/geschwister/, newSibling.ts, 31 Seiten in sieben Abschnitten; Nutzer: die kurzen mit 8 bis 12 Seiten seien „ganz schön kurz“): Bruno hört davon, Mamas Bauch wächst durch Herbst und Winter, Bettchen und Strampler, Oma bleibt, der Besuch im Krankenhaus, die schweren Wochen (warten, selbst Baby sein, „Bringt das Baby wieder weg!“), sein Satz „Jetzt ich!“, und am Ende beruhigt sein Summen Juna. In allen sieben Sprachen, mit Elternseite und Suchseite; die Bilder warten in der Warteschlange. Ohne „Wie oft noch schlafen?“ (H-05) und ohne Mitspielen: es ist eine Vorlesegeschichte.",
     },
     {
       id: "H-13",
@@ -254,6 +257,9 @@ export const everydayHelpersIdeas: IdeaArea = {
       text: "Ein Kapitelbuch zum ersten Besuch beim Zahnarzt (aus H-13 herausgelöst, das beim Kinderarzt bleibt): zu Hause mit dem Teddy üben (Mund auf, zählen), das Wartezimmer, der Stuhl fährt hoch, die Lampe, der kleine Spiegel, „Ich zähle deine Zähne“, Zähne glänzen, ein Aufkleber. Die Zahnärztin ist eine Füchsin in ihrer Rolle. Gehört neben Zähne putzen ins Buch, und das Ende kann direkt zum Putzen führen. Entschieden (Nutzer, 7. Dezember 2026): wird eine Geschichte in „Geschichten aus dem Alltag“ (U-01) im Buch „Gefühle“, kein eigenes Buch.",
       why: "„first dentist visit toddler“, „zahnarzt kinder angst“, „zahnarzt geschichte für kinder“ werden gesucht; auf YouTube stehen echte Praxis-Videos mit 1,7–5 Mio. Aufrufen, aber kaum eine Geschichte für Kleinkinder – und Zähne putzen ist schon unser stärkstes Thema (Recherche „youtube-themen“).",
       effort: "M",
+      done: true,
+      partial:
+        "Gebaut am 16. Dezember 2026 als zweite lange Geschichte in „Geschichten aus dem Alltag“ (/alltagsgeschichten/zahnarzt/, dentist.ts, 30 Seiten in sechs Abschnitten): Zähne zählen, mit dem Hasen und Mama üben, das Zeichen für die Pause (Pfote hoch), das Krokodil im Wartezimmer, der Stuhl fährt, erst der Hase, dann Papa, dann Tapsi auf Papas Schoß, der Mund bleibt zu und geht auf wie beim Krokodil, Lack, neue Zahnbürste, Putzen am Abend. Die Zahnärztin ist eine Bärin wie alle Leute in einer Rolle in diesem Buch, keine Füchsin. In allen sieben Sprachen, mit Elternseite und Suchseite; die Bilder warten in der Warteschlange.",
     },
     {
       id: "H-143",

@@ -47,8 +47,9 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
   bruno: (page) => `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, ${brunoWears(page)}, ${BEAR_TAIL}`,
   papa: (page) =>
     `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, ${page.place === "schwimmbad" ? "in dark-blue swimming trunks" : "in a mustard-yellow sweater and grey trousers"}, ${BEAR_TAIL}`,
-  mama_baer: () =>
-    `Mama Bear, a grown-up bear woman with dark-brown fur like Bruno's, in a pink cardigan over a light-pink shirt and dark-blue trousers, ${BEAR_TAIL}`,
+  // „A Baby Is Coming“: her belly grows and is gone again once Juna is there; every other page says nothing of it.
+  mama_baer: (page) =>
+    `Mama Bear, a grown-up bear woman with dark-brown fur like Bruno's, in a pink cardigan over a light-pink shirt and dark-blue trousers${/big round belly/.test(page.picture) ? ", pregnant, with a big round belly under the light-pink shirt, the cardigan open over it" : page.cast.includes("baby") ? ", no longer pregnant" : ""}, ${BEAR_TAIL}`,
   oma: () =>
     `Grandma Bear, an elderly bear woman with warm brown fur, a grey tuft of hair on top of her head and small round golden glasses, in a lilac cardigan over a white blouse with a round collar and dark-blue trousers, ${BEAR_TAIL}`,
   tapsi: (page) => `Tapsi, a small fox toddler with orange fur and a white muzzle, in ${tapsiWears(page)}`,
@@ -101,6 +102,10 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
     `Mo's mama, a grown-up bear woman with grey-brown fur like Mo's and round ears, in a coral-red sweater and dark-blue jeans, her hair-tuft in a small bun, ${BEAR_TAIL}`,
   mos_papa: () =>
     `Mo's papa, a grown-up bear man with grey-brown fur like Mo's and round ears, a short trimmed beard, in a navy-blue hoodie and grey trousers, ${BEAR_TAIL}`,
+  baby: () =>
+    `Juna the baby, Bruno's newborn sister, a tiny baby bear with soft dark-brown fur and small round ears, much smaller than Bruno (about as long as his arm and tummy together), in a soft yellow romper with small white clouds, a real baby who cannot sit, stand or walk, ${BEAR_TAIL}`,
+  zahnaerztin: (page) =>
+    `the dentist, a grown-up bear woman with cream-coloured fur and round ears, a kind round face, in a light-violet short-sleeved tunic, white trousers and white soft shoes${/mask/.test(page.picture) ? "" : ", no mask and no gloves"}, ${BEAR_TAIL}`,
 };
 
 /** A cast member that stands for several characters, so the prompt counts them all. */
@@ -138,6 +143,8 @@ const NAMED: Record<Cast, string> = {
   hoppel: "Hoppel (the old brown-and-white rabbit)",
   mos_mama: "Mo's mama (the bear woman in the coral-red sweater)",
   mos_papa: "Mo's papa (the bear man in the navy-blue hoodie)",
+  baby: "Juna (the tiny baby bear in the yellow romper)",
+  zahnaerztin: "the dentist (the bear woman in the light-violet tunic)",
 };
 
 /** Whether a character is one of the fox family. */
@@ -305,6 +312,27 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     text: "Mo's papa's small cosy flat, seen at a child's eye height: on the left its blue front door, in the middle a big green armchair on a striped rug, on the right a small child's bed against the wall beside a little night table with a small lamp, a window at the back, a low shelf with a few toys.",
     ref: BEARS,
   },
+  baeren_schlafzimmer: {
+    text: "Mama and Papa Bear's cosy bedroom, seen at a child's eye height: in the middle a big wooden double bed with white pillows and a soft moss-green blanket, its headboard against the back wall, a window with light curtains on the left, a night table with a small lamp on the right side of the bed, a soft round cream rug in front, warm cream walls. Right beside the bed on its right side is the place of the small baby cot, as the picture says.",
+    ref: BEARS,
+  },
+  wochenzimmer: {
+    text: "A friendly, bright room for mothers and their newborn babies in a hospital, seen at a child's eye height: in the middle a wide white hospital bed with big white pillows and a light-yellow blanket, beside it on the right a small see-through baby bed on a white frame with wheels, a chair with a soft blue seat on the left, a big window with daylight and light curtains at the back, a vase with a few yellow flowers on the windowsill; no medical machines, tubes or needles, no other patients.",
+    ref: BEARS,
+  },
+  bad: {
+    text: "Tapsi's warm, friendly family bathroom, seen from the front: a white bathtub along the back wall with a yellow rubber duck on its edge, light-blue tiles up to half the wall and warm cream walls above them, a soft round blue bath mat in front of the tub, a low wooden step at its left end, a low wooden shelf at its right end, a fluffy yellow hooded towel on a hook on the right wall, a small window with a green plant on the left. The tub is empty and dry, there is no water and no foam in it.",
+    ref: "src/games/hairstory/bilder/haare-becher.webp",
+    was: "Tapsi stands at the shelf holding up a red cup and a bottle of shampoo, and Mama kneels beside Tapsi – the red cup and the shampoo are gone now, and Mama is not here",
+  },
+  zahnarzt_warten: {
+    text: "A small, bright, friendly waiting room at a dentist's, seen at a child's eye height: on the left the front door with a round window, along the back wall three light-wooden chairs with mint-green seats, a closed white door at the back on the right, in the middle of the floor a soft round mint-green rug with a big wooden toy crocodile on it, a big window with daylight, a plant in a pot; no signs, no posters with words, no other patients.",
+    ref: BEARS,
+  },
+  zahnarzt_zimmer: {
+    text: "A bright, friendly dentist's room for children, seen at a child's eye height: in the middle one big soft mint-green dentist's chair that can lie back and ride up and down, a soft round lamp on an arm above it, a small round white stool on wheels beside it, a low white cabinet with rounded corners at the back, a big window with daylight and a green tree outside, a cheerful picture of a smiling whale on the light-yellow wall; everything is tidied away: no drill, no syringes, no needles, no pointed or sharp tools, no hoses anywhere.",
+    ref: BEARS,
+  },
 };
 
 /** What comes back from page to page, so it stays the same – each only once. */
@@ -365,7 +393,8 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The two jumpers are knitted: a green one with a big white snowflake on its front and a plain orange one; each only once.");
   else if (/green jumper/.test(page.picture)) things.push("The green jumper is knitted, with a big white snowflake on its front; there is only one.");
   if (/fresh nappy/.test(page.picture)) things.push("The fresh nappy is a plain white nappy; there is only one fresh one.");
-  if (/changing mat/.test(page.picture)) things.push("The changing mat is a soft light-yellow padded mat lying on the rug; there is only one.");
+  if (/changing mat/.test(page.picture))
+    things.push(`The changing mat is a soft light-yellow padded mat lying on the ${/on the big bed/.test(page.picture) ? "bed" : "rug"}; there is only one.`);
   if (/striped sock/.test(page.picture)) things.push("The socks are small red-and-white striped socks, one pair.");
   if (/snow boots/.test(page.picture))
     things.push("The snow boots are a pair of small dark-blue children's snow boots with a white fleece rim; only one pair.");
@@ -475,6 +504,27 @@ function thingsOf(page: EverydayPage): string[] {
     things.push(
       "The phone is a plain smartphone; on its screen Mo's mama (the bear woman in the coral-red sweater) is seen small in a video call – only on the screen, not in the room – with no words or icons.",
     );
+  if (/baby photo/.test(page.picture))
+    things.push("The baby photo is one small photo showing only Bruno as a tiny newborn bear baby asleep in a yellow romper, nobody else on it.");
+  if (/yellow romper/.test(page.picture))
+    things.push("The yellow romper is one tiny soft yellow baby's romper with small white clouds; there is only one, and it is empty clothing here.");
+  if (/baby cot/.test(page.picture))
+    things.push("The baby cot is a small cot of light wood with upright bars all round, close beside the big bed, with a white mattress; there is only one.");
+  if (/baby bed on wheels/.test(page.picture))
+    things.push("The baby bed on wheels is a small see-through hospital baby bed on a white frame; there is only one, with only one baby.");
+  if (/hospital bag/.test(page.picture)) things.push("The hospital bag is a plain blue soft bag with two handles; there is only one.");
+  if (/Grandma's phone/.test(page.picture)) things.push("Grandma's phone is a plain smartphone, its back to us, no screen seen; there is only one.");
+  if (/round bun/.test(page.picture)) things.push("The buns are small round golden-brown bread buns.");
+  if (/\bpram\b/.test(page.picture)) things.push("The pram is a dark-blue pram with a hood and four wheels; there is only one.");
+  if (page.place === "zahnarzt_warten")
+    things.push(
+      "The crocodile is a big wooden toy for children, painted green, as long as Tapsi is tall, friendly, its mouth wide open with two rows of rounded white wooden teeth; a toy, not a living animal; there is only one.",
+    );
+  if (/mouth mirror/.test(page.picture))
+    things.push("The mouth mirror is a dentist's tiny round mirror on a thin smooth silver handle, nothing pointed; there is only one.");
+  if (/teaspoon/.test(page.picture)) things.push("The teaspoon is one small silver teaspoon, used in play as a dentist's mirror; there is only one.");
+  if (/red toothbrush/.test(page.picture)) things.push("The toothbrush is one small red children's toothbrush.");
+  if (/yellow toothbrush/.test(page.picture)) things.push("Tapsi's new toothbrush is a small yellow children's toothbrush; there is only one yellow one.");
   return things;
 }
 
@@ -504,20 +554,37 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
         ...(later ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
       ]
     : [];
-  return [place.text, ...redraw, cast, page.picture, ...thingsOf(page), END].join(" ");
+  const newcomers = newcomersOf(story, page).map(
+    (c) => `Draw ${NAMED[c]} exactly as in the last reference picture: the same face, fur, size and clothes; take nothing else from that picture.`,
+  );
+  return [place.text, ...redraw, cast, page.picture, ...newcomers, ...thingsOf(page), END].join(" ");
 }
 
 /** The first page of each place in a story, which the others there are drawn from. */
 const firstAt = (story: EverydayStory, place: Place) => pagesOf(story).find((p) => p.place === place);
 
+/** Who no family picture shows and who comes back at several places of a long story: drawn from the page that first shows them. */
+const NEWCOMERS: Cast[] = ["baby", "zahnaerztin"];
+
+/** The first page of a story a character is on. */
+const firstWith = (story: EverydayStory, who: Cast) => pagesOf(story).find((p) => p.cast.includes(who));
+
+/** The newcomers of a page whom its place's first page doesn't show, so their own first page has to be shown too. */
+function newcomersOf(story: EverydayStory, page: EverydayPage): Cast[] {
+  const first = firstAt(story, page.place);
+  return NEWCOMERS.filter((who) => page.cast.includes(who) && firstWith(story, who) !== page && (first === page || !first?.cast.includes(who)));
+}
+
 /**
  * What a page is drawn from: a place's first page from the family pictures (Grandma's too where she is) – at a place of
- * the chapter books from that book's picture and the fox family –, every later page from that first one.
+ * the chapter books from that book's picture and the fox family –, every later page from that first one. A newcomer the
+ * place's first page doesn't show is drawn from their own first page, always the last reference.
  */
 function refOf(story: EverydayStory, page: EverydayPage): string[] {
   const first = firstAt(story, page.place);
-  if (first && first !== page) return [pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : [])];
-  return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : [])])];
+  const newcomers = newcomersOf(story, page).map((who) => pictureFile(story, firstWith(story, who) ?? page));
+  if (first && first !== page) return [pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...newcomers];
+  return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : []), ...newcomers])];
 }
 
 /** What is left once a story's last picture is made; a story without a card (`unlisted`) needs no card picture and stays unnamed in the book's text. */
@@ -526,7 +593,10 @@ const after = (story: EverydayStory) =>
     ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
     : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** The stories queued on 8 December 2026 (U-08 to U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
+/** The long stories queued on 16 December 2026 (H-12, H-107), some thirty pages each. */
+const LONG_2026_12_16 = ["geschwister", "zahnarzt"];
+
+/** The stories queued on 8 December 2026 and after (U-08 to U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
   "krankenhaus",
   "umzug",
@@ -558,6 +628,7 @@ const WAITING = [
   "lotta",
   "hoppel",
   "zweizuhause",
+  ...LONG_2026_12_16,
 ];
 
 /** A page's queue entry. */
@@ -573,7 +644,7 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
     ref: refOf(story, page),
     alone: "story picture",
     after: after(story),
-    date: WAITING.includes(story.id) ? "2026-12-08" : "2026-12-07",
+    date: LONG_2026_12_16.includes(story.id) ? "2026-12-16" : WAITING.includes(story.id) ? "2026-12-08" : "2026-12-07",
   };
 }
 

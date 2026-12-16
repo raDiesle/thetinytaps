@@ -48,9 +48,9 @@ describe("loudness", () => {
     for (const { path, code } of players) expect({ path, measured: /\bsongGain\(-\d/.test(code) }).toEqual({ path, measured: true });
   });
 
-  // The limiter itself, and the videos' intro and outro, whose sound is rendered into a file (`renderSound`, an
-  // OfflineAudioContext: no speaker).
-  const mayUseDestination = [join("sfx", "core.ts"), join("video", "frames.tsx")];
+  // The limiter itself, and the videos' sound, rendered into a file (`renderSound`, `renderMusic`: an OfflineAudioContext,
+  // no speaker).
+  const mayUseDestination = [join("sfx", "core.ts"), join("video", "frames.tsx"), join("video", "schatzinsel", "music.ts")];
   test("everything plays through the one limiter (speaker), never straight to the speaker", () => {
     const direct = files
       .filter(({ path, code }) => !mayUseDestination.some((file) => path.endsWith(file)) && /\.destination\b/.test(code))

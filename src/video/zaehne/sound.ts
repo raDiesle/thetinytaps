@@ -10,6 +10,7 @@ import voiceFiles from "../../games/teeth/stimme/**/*.mp3?glob";
 import songFiles from "../../lib/musik/*.mp3?glob";
 import { scheduleIntroSound } from "../intro/introSound";
 import { schedulePinboardSound } from "../outro/outroSound";
+import { type PlacedLine, placeLines } from "../placeLines";
 import { ROUTINE_START, type TeethVideo } from "./timeline";
 
 // The video's sound on one time line, as the game plays it while its clock runs: the intro's own sound; on the way to the
@@ -25,14 +26,6 @@ const VOICE_URLS = new Map(Object.entries(voiceFiles).map(([file, url]) => [file
 /** The shared background song's file (`musicFile.ts` downloads the same one for the menus and games). */
 const BACKGROUND_URL = songFiles["musik-hintergrund.mp3"] ?? null;
 
-/** A line laid onto the time line: its recording from `from` to `to`, in ms of the routine. */
-export interface PlacedLine {
-  from: number;
-  to: number;
-  buffer: AudioBuffer;
-  text: string;
-}
-
 /** Everything the sound needs fetched and decoded first. */
 export interface TeethVideoSound {
   hearing: VideoHearing;
@@ -45,26 +38,6 @@ export interface TeethVideoSound {
 async function decode(url: string): Promise<AudioBuffer> {
   const bytes = await (await fetch(url)).arrayBuffer();
   return new OfflineAudioContext(2, 1, 48000).decodeAudioData(bytes);
-}
-
-/**
- * The voice's lines as the game says them: a line `queue`d starts once the line before has ended, any other cuts off
- * what is said and drops what waits (`hush`). A line without a recording (none in the language nor in English) stays
- * silent, as in the game.
- */
-export function placeLines(said: { at: number; buffer: AudioBuffer | null; text: string; queue: boolean }[]): PlacedLine[] {
-  const placed: PlacedLine[] = [];
-  for (const line of said) {
-    if (!line.queue) {
-      while (placed.length && placed[placed.length - 1].from >= line.at) placed.pop();
-      const last = placed.at(-1);
-      if (last && last.to > line.at) last.to = line.at;
-    }
-    if (!line.buffer) continue;
-    const from = line.queue ? Math.max(line.at, placed.at(-1)?.to ?? 0) : line.at;
-    placed.push({ from, to: from + line.buffer.duration * 1000, buffer: line.buffer, text: line.text });
-  }
-  return placed;
 }
 
 /** Loads everything `video`'s sound plays: the song, the background song, the voice's lines and the game's recordings. */

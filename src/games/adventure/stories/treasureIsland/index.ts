@@ -260,6 +260,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     coins,
     trail,
   } = makeWorld(scene, whole ? undefined : chestSpot.z);
+  /** Where each cloud hangs as the story begins; from there it drifts slowly. */
+  const cloudsAt = clouds.map((cloud) => cloud.position.x);
   if (!whole) {
     // The chest stands in the way on the path from the start, closed and without a lock: nothing brings it, nobody
     // carries it. Off the raft, which stays out of these versions.
@@ -592,7 +594,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
         // From behind on the right while Kiki brings the key and Tapsi picks it up; for the turning round to
         // Tapsi's right side, level with the key: the ring stands up and lies down as it turns.
         rear(at, pos, look, 0.7, 1.4, 0.9);
-        const keyhole = lock.group.getWorldPosition(new THREE.Vector3());
+        // Where the lock hangs, not the lock itself: opened, it falls into the water, and the camera must not fall with it.
+        const keyhole = chest.group.localToWorld(LOCK.clone());
         look.copy(keyhole);
         const k = smooth((f.act + f.demo - KEY_PICKUP + 0.9) / 1.1) * (1 - smooth((f.praise - 0.4) / 1.5));
         look.lerp(keyhole.clone().addScaledVector(KEY_RING, 0.5), k);
@@ -2170,7 +2173,8 @@ function build(stage: Stage, guide: Guide, cue: (c: Cue) => void, plan: IslandPl
     }
     lastOpening = opening;
 
-    for (const [i, cloud] of clouds.entries()) cloud.position.x += Math.sin(i) * 0.002;
+    // By the story's clock, not a bit per frame: the same second shows the same sky on every screen and in a video.
+    for (const [i, cloud] of clouds.entries()) cloud.position.x = cloudsAt[i] + Math.sin(i) * 0.12 * time;
     sea.time.value = time;
     const dt = Math.max(0, Math.min(0.1, time - lastTime));
     lastTime = time;

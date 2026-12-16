@@ -414,5 +414,16 @@ export const youtubeIdeas: IdeaArea = {
       why: "Eltern suchen diese Geschichten gezielt vor dem Schritt, und Bilder wie Aufnahmen gibt es schon – neu ist nur je Buch ein Eintrag.",
       effort: "S",
     },
+    {
+      id: "Y-43",
+      emoji: "🏝️",
+      title: "Die Schatzinsel als Video zum Mitmachen",
+      text: "Die lange Version der Schatzinsel aus den Bewegungsabenteuern als ganzes Video je Sprache: das Intro-Buch, dann alle 24 Stationen, wie das Spiel sie spielt – Tapsi zeigt jede Bewegung, die Kinderfigur macht sie daneben mit –, ohne Leiste und Knöpfe, dann die Pinnwand.",
+      why: "Eltern suchen auf YouTube nach Bewegungspausen und Bewegungsspielen für drinnen, und die Geschichte läuft ohnehin ohne Tippen durch: als Video verliert sie nichts. Bilder, Stimme, Geräusche und Musik gibt es schon.",
+      effort: "M",
+      done: true,
+      partial:
+        "Gebaut als `/management/video-schatzinsel/` (Wunsch vom 16. Dezember 2026): Bild für Bild aus dem 3D-Spiel gerendert (`bun run video schatzinsel --sprache <Sprache>`), etwa 7:40 Minuten je Sprache, mit Tapsis Stimme, den Geräuschen und der Musik des Spiels, Untertiteln, fünfzehn Kapiteln, Text für YouTube und Vorschaubild.",
+    },
   ],
 };

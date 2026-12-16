@@ -1,0 +1,115 @@
+/* The video of „Die Schatzinsel“ (`IslandScene`): the story's 3D picture on the 1920 × 1080 canvas with the child
+   figure's box as the game shows it, the paper over the pin board's seam, and the thumbnail's words. */
+
+.vs-scene {
+  position: relative;
+  overflow: hidden;
+  background: #fffaf0;
+}
+
+/* The parts lie on each other at the canvas's corner. */
+.vs-scene > .vi-scene,
+.vs-placed,
+.vs-film,
+.vs-film > canvas,
+.vs-first {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 1920px;
+  height: 1080px;
+}
+
+/* A soft flash of light over the picture, as in the game. */
+.vs-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, #fffbe8, #ffe9a8 70%);
+  opacity: 0;
+}
+
+/* The child figure doing the movement along, at the size the game gives it on a screen of this height. */
+.vs-outline {
+  position: absolute;
+  right: 38px;
+  bottom: 34px;
+  width: 367px;
+  aspect-ratio: 2 / 2.15;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 40%, rgb(40 52 92 / 82%), rgb(12 16 34 / 88%));
+  box-shadow:
+    0 10px 40px rgb(0 20 60 / 35%),
+    inset 0 0 0 3px rgb(255 255 255 / 25%);
+  opacity: 0;
+}
+
+.vs-outline svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vs-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The thumbnail: the story's name over what it is in one block at the picture's foot, left of the child figure; the
+   site's name small in the top right corner. */
+.vs-thumb-words {
+  position: absolute;
+  bottom: 60px;
+  left: 755px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: max-content;
+  padding: 24px 48px 32px;
+  translate: -50% 0;
+  rotate: -1.5deg;
+  background: #fffaf0;
+  border-radius: 32px;
+  box-shadow:
+    0 0 0 7px #3b2a20,
+    0 16px 0 7px rgb(59 42 32 / 0.3);
+  font-family: var(--font-rounded);
+  font-size: 120px;
+  white-space: nowrap;
+}
+
+.vs-thumb-words p {
+  margin: 0;
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.vs-thumb-big {
+  color: #b5401f;
+  font-size: 1em;
+}
+
+.vs-thumb-kind {
+  padding: 12px 36px 18px;
+  border-radius: 999px;
+  background: #ffd84a;
+  box-shadow: 0 0 0 6px #3b2a20;
+  color: #2e2236;
+  font-size: 0.5em;
+}
+
+.vs-thumb-logo {
+  position: absolute;
+  top: 34px;
+  right: 44px;
+  padding: 14px 26px 10px;
+  background: rgb(255 250 240 / 0.92);
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.vs-thumb-logo .logo {
+  font-size: 54px;
+}

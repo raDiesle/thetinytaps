@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { StoryFrame } from "../stories/story";
 import { forearmTurn, type Pose } from "./guide";
 
 // A glowing outline of a child doing the guide's movement, like the dancers
@@ -47,6 +48,11 @@ const joint = (parent: THREE.Object3D, x: number, y: number, z = 0) => {
   parent.add(o);
   return o;
 };
+
+const smooth = (k: number) => THREE.MathUtils.smoothstep(k, 0, 1);
+
+/** How much the outline shows: it comes in when Tapsi starts to show the movement and goes with the praise. */
+export const outlineShown = (f: StoryFrame) => smooth((f.act + f.demo + 0.8) / 0.8) * (1 - smooth(f.praise / 0.8));
 
 export class Silhouette {
   readonly svg: SVGSVGElement;

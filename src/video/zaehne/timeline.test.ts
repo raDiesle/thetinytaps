@@ -7,7 +7,8 @@ import { videoElapsed, videoHearing } from "@/games/teeth/TeethPlay";
 import { targetLanguageFor } from "@/content/targetLanguages";
 import { chapterList, MIN_CHAPTER_SECONDS, MIN_CHAPTERS, srt } from "../captions";
 import { SUNG_LINES, sungLines } from "./lyrics";
-import { lowSpans, type PlacedLine, placeLines } from "./sound";
+import { type PlacedLine, placeLines } from "../placeLines";
+import { lowSpans } from "./sound";
 import { thumbnailName } from "./TeethSongScene";
 import { chapters, PAPER, paperAt, partAt, ROUTINE_START, routineToVideo, SEAM_SECONDS, SONG_SECONDS, teethVideo, VIDEO_LANGUAGES } from "./timeline";
 
