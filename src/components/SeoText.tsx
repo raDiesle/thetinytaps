@@ -1,5 +1,7 @@
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useAppLanguage } from "@/lib/language";
+import { isCrawler } from "@/lib/locale";
 import { type PageWords, seoWords } from "@/lib/seoText";
 
 /**
@@ -35,6 +37,41 @@ export function SeoWords({ main = false }: { main?: boolean }) {
   return words ? <WordsPanel words={words} main={main} /> : null;
 }
 
+/** How far below the screen the pictures' place may still be when they start loading: there before one scrolls to it. */
+const NEAR = "300px";
+
+/**
+ * The page's pictures (`SeoPictures`), loaded once their place comes near the screen – never while a game plays, whose
+ * words are in the page unseen – and at once for a search engine, which doesn't scroll. Where they don't come (offline),
+ * the words stand without them: never `lazy` here, whose failed load would put the error page in the menu's place.
+ */
+function Pictures({ words: { path, language } }: { words: PageWords }) {
+  const place = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(isCrawler);
+  const [pictures, setPictures] = useState<ReactNode>(null);
+  useEffect(() => {
+    const element = place.current;
+    if (near || !element || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && setNear(true), { rootMargin: NEAR });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [near]);
+  useEffect(() => {
+    if (!near) return;
+    let gone = false;
+    import("./SeoPictures")
+      .then(async ({ SeoPictures, loadAlts }) => {
+        const alts = await loadAlts(language);
+        if (!gone) setPictures(<SeoPictures path={path} alts={alts} />);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+    };
+  }, [near, path, language]);
+  return <div ref={place}>{pictures}</div>;
+}
+
 /** The panel of `words`, their title the page's `<h1>` where `main` says so, else an `<h2>` (SeoWords). */
 export function WordsPanel({ words, main }: { words: PageWords; main: boolean }) {
   const Heading = main ? "h1" : "h2";
@@ -42,6 +79,7 @@ export function WordsPanel({ words, main }: { words: PageWords; main: boolean })
     <section className="seo-text">
       <Heading>{words.title}</Heading>
       <p>{words.text}</p>
+      <Pictures words={words} />
       <p>{words.promise}</p>
     </section>
   );

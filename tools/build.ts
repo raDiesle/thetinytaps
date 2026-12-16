@@ -52,6 +52,14 @@ import {
   sceneModules,
   textsPreload,
 } from "./pageStart";
+import { type AltTexts, picturesOf, SHARE_SIZE, shareFile, shareName, shareNames } from "../src/content/sharePictures";
+import ALT_AR from "../src/content/share/ar";
+import ALT_DE from "../src/content/share/de";
+import ALT_EN from "../src/content/share/en";
+import ALT_ES from "../src/content/share/es";
+import ALT_HI from "../src/content/share/hi";
+import ALT_RU from "../src/content/share/ru";
+import ALT_ZH from "../src/content/share/zh";
 import { structuredDataTags } from "./structuredData";
 import { CRAWLER, LANGUAGE_KEY } from "../src/lib/locale";
 
@@ -323,6 +331,14 @@ function staticBody({ language, page, text }: BuiltPage) {
     `<div class="boot"><h1>${escapeHtml(text.title)}</h1>${BOOT_WAIT}</div>`,
     '<div class="seo-page-text">',
     `<p>${escapeHtml(text.text)}</p>`,
+    // The page's pictures for who reads it without JavaScript; in <noscript>, so no visitor loads them for nothing
+    // before the app starts, which shows them itself below the words (SeoPictures).
+    "<noscript>",
+    ...picturesOf(page.path).map(
+      (name) =>
+        `<img src="${href(`/${shareFile(name)}`)}" alt="${escapeHtml(ALTS[language][name])}" width="${SHARE_SIZE.width}" height="${SHARE_SIZE.height}" loading="lazy">`,
+    ),
+    "</noscript>",
     `<p>${escapeHtml(promise)}</p>`,
     "<nav><ul>",
     ...links.map((p) => `<li><a href="${href(`${languagePrefix(language)}${p.path}`)}">${escapeHtml(textIn(p, language).title)}</a></li>`),
@@ -333,13 +349,44 @@ function staticBody({ language, page, text }: BuiltPage) {
   ].join("");
 }
 
+/** What each share picture shows, by language and name. */
+const ALTS: Record<SeoLanguage, AltTexts> = { de: ALT_DE, en: ALT_EN, zh: ALT_ZH, hi: ALT_HI, es: ALT_ES, ar: ALT_AR, ru: ALT_RU };
+
 /** Each language by its own name, for the link to the same page in it. */
 const LANGUAGE_NAMES: Record<SeoLanguage, string> = { de: "Deutsch", en: "English", zh: "中文", hi: "हिन्दी", es: "Español", ar: "العربية", ru: "Русский" };
 
-/** Tags for search engines and link previews (WhatsApp, Messenger) in the page's head. */
+const LINK_TAGS = "<!-- link -->";
+
+/**
+ * The address and picture a shared link to `path` shows (WhatsApp, Messenger): the page's own picture, a level's its
+ * own (sharePictures.ts), the home page's the site's (PREVIEW_IMAGE), with what it shows in the page's language. A
+ * level names its own address here though its canonical link is its game's: a messenger follows `og:url` and would show
+ * the game's picture.
+ */
+function linkTags(path: string, language: SeoLanguage) {
+  const name = shareName(path);
+  const picture = name ? { path: `/${shareFile(name)}`, ...SHARE_SIZE, alt: ALTS[language][name] } : { ...PREVIEW_IMAGE, alt: TRANSLATIONS[language].imageAlt };
+  if (!picture.alt) throw new Error(`build: src/content/share/${language}.ts doesn't say what the picture „${name}“ shows`);
+  return [
+    meta("og:url", urlOf(path, language)),
+    meta("og:image", `${siteUrl}${picture.path}`),
+    meta("og:image:type", "image/jpeg"),
+    meta("og:image:width", String(picture.width)),
+    meta("og:image:height", String(picture.height)),
+    meta("og:image:alt", picture.alt),
+    '<meta name="twitter:card" content="summary_large_image" />',
+  ].join("\n    ");
+}
+
+const meta = (property: string, content: string) => `<meta property="${property}" content="${escapeHtml(content)}" />`;
+
+/**
+ * Tags for search engines and link previews (WhatsApp, Messenger) in the page's head. `LINK_TAGS` stands where the
+ * shared link's own address and picture go: they are the level's on a level's page, which is else its game's
+ * (`linkTags`).
+ */
 function headTags({ language, page, text }: BuiltPage) {
   const url = urlOf(page.path, language);
-  const meta = (property: string, content: string) => `<meta property="${property}" content="${escapeHtml(content)}" />`;
   const locale = (id: SeoLanguage) => TRANSLATIONS[id].locale;
   const tags = [
     `<link rel="canonical" href="${url}" />`,
@@ -352,12 +399,7 @@ function headTags({ language, page, text }: BuiltPage) {
     ...SEO_LANGUAGES.filter((id) => id !== language).map((id) => meta("og:locale:alternate", locale(id))),
     meta("og:title", text.title),
     meta("og:description", text.description),
-    meta("og:url", url),
-    meta("og:image", `${siteUrl}${PREVIEW_IMAGE.path}`),
-    meta("og:image:width", String(PREVIEW_IMAGE.width)),
-    meta("og:image:height", String(PREVIEW_IMAGE.height)),
-    meta("og:image:alt", TRANSLATIONS[language].imageAlt),
-    '<meta name="twitter:card" content="summary_large_image" />',
+    LINK_TAGS,
   ];
   // What the site is on its home pages, and on every other page the way to it from the home page (structuredData.ts).
   const titleOf = (path: string) => {
@@ -367,6 +409,17 @@ function headTags({ language, page, text }: BuiltPage) {
   };
   tags.push(...structuredDataTags({ path: page.path, language, text, titleOf, urlOf: (path) => urlOf(path, language) }));
   return tags.join("\n    ");
+}
+
+/**
+ * The pages' own pictures for shared links and beside their words (src/content/share/, sharePictures.ts) into
+ * out/share/. Only the names the pages use, so a forgotten file is no part of the site, and written after the bundle was
+ * walked (`walkOut`), so neither the service worker's list nor an offline copy ever holds one (V-10).
+ */
+async function writeSharePictures() {
+  for (const name of shareNames(SEO_PAGES.map((page) => page.path))) {
+    await put(shareFile(name), new Uint8Array(await readFile(join(ROOT, "src/content/share", `${name}.jpg`))));
+  }
 }
 
 // Search engines: GitHub Pages answers every address but the start page with 404.html and status 404,
@@ -396,8 +449,9 @@ async function writePages(template: string, out: Built) {
     html = replaceOnce(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(one.text.description)}" />`);
     html = replaceOnce(html, "</head>", `  ${[headTags(one), ...(await preloadsOf(one))].join("\n    ")}\n  </head>`);
     html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${staticBody(one)}</div>`);
+    // A level's page is its game's, but a link to it shows the level's own picture.
     for (const path of [one.page.path, ...levelPaths(one.page.path)]) {
-      await put(`${languagePrefix(one.language)}${path}index.html`.slice(1), html);
+      await put(`${languagePrefix(one.language)}${path}index.html`.slice(1), replaceOnce(html, LINK_TAGS, linkTags(path, one.language)));
     }
   }
   for (const language of SEO_LANGUAGES) {
@@ -766,6 +820,7 @@ site.set("index.html", template);
 const changed = await writeSite(site);
 const built = walkOut(site);
 await writePages(template, built);
+await writeSharePictures();
 await writeServiceWorker(built);
 const files = [...new Set([...built.files, ...written])];
 const removed = await removeOthers(new Set(files));
