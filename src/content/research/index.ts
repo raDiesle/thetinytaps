@@ -10,6 +10,7 @@ import { elternseiten } from "./elternseiten";
 import { alltagsgeschichten } from "./alltagsgeschichten";
 import { gefuehleAusdruckenSingen } from "./gefuehle-ausdrucken-singen";
 import { singstimmeKinderlieder } from "./singstimme-kinderlieder";
+import { klappbuchSchlafgeschichten } from "./klappbuch-schlafgeschichten";
 import { youtubeZielgruppe } from "./youtube-zielgruppe";
 import { sunoFunktionen } from "./suno-funktionen";
 import { svgAnimationLeistung } from "./svg-animation-leistung";
@@ -48,6 +49,7 @@ export { RESEARCH_AREAS } from "./types";
 export type { Research, ResearchArea, ResearchDomain, ResearchExclusion, ResearchGameMatch, ResearchRecording, ResearchTopic } from "./types";
 
 export const RESEARCH: Research[] = [
+  klappbuchSchlafgeschichten,
   textpruefung,
   mutmachPruefung,
   audioHosting,
