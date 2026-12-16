@@ -11,7 +11,7 @@ export const TOGETHER_TITLE: Localized = {
   zh: "什么和什么是一对？",
   hi: "क्या किसके साथ जाता है?",
   es: "¿Qué va con qué?",
-  ar: "ما الذي يتناسب معا؟",
+  ar: "ما الذي يتناسب معًا؟",
 };
 
 /** Its line in the book's table of contents. */

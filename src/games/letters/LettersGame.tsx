@@ -172,7 +172,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                     zh: "🖼️ 一下全出来",
                     hi: "🖼️ सब एक साथ",
                     es: "🖼️ Todo a la vez",
-                    ar: "🖼️ كل شيء فورا",
+                    ar: "🖼️ كل شيء فورًا",
                   }),
                 },
                 {
@@ -184,7 +184,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                     zh: "🗣️ 跟着数",
                     hi: "🗣️ गिनकर सुनाना",
                     es: "🗣️ Contar en voz alta",
-                    ar: "🗣️ العد بصوت عال",
+                    ar: "🗣️ العد بصوت عالٍ",
                   }),
                 },
                 {
@@ -288,7 +288,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                   zh: "字母妈妈和字母宝宝（有眼睛，手拉手）",
                   hi: "माँ और बच्चा अक्षर (आँखों वाले, हाथ पकड़े)",
                   es: "Letra mamá y letra bebé (con ojos, de la mano)",
-                  ar: "حرف الأم وحرف الصغير (بعيون، يدا بيد)",
+                  ar: "الحرف الأم والحرف الصغير (بعيون، يدًا بيد)",
                 })}
                 checked={settings.letterFamily}
                 onChange={(letterFamily) => update({ letterFamily })}

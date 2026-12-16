@@ -691,7 +691,7 @@ function BigTrophy({ trophy, from, name, onClose, onPlay }: { trophy: TrophyWon;
           zh: "放回去",
           hi: "वापस रखो",
           es: "Ponerlo en su sitio",
-          ar: "إعادته إلى مكانه",
+          ar: "إعادتها إلى مكانها",
           ru: "Поставить на место",
         })}
         onClick={onClose}

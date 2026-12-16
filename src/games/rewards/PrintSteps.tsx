@@ -1035,7 +1035,7 @@ const A4_PROS: Point[] = [
     zh: "✓ 几乎不花钱——也可以打黑白版来涂色",
     hi: "✓ लगभग मुफ़्त – रंग भरने के लिए काला-सफ़ेद भी",
     es: "✓ Casi no cuesta nada, también en blanco y negro para colorear",
-    ar: "✓ لا يكلّف تقريبًا شيئًا – وبالأبيض والأسود للتلوين أيضًا",
+    ar: "✓ يكاد لا يكلّف شيئًا – وبالأبيض والأسود للتلوين أيضًا",
     ru: "✓ Почти ничего не стоит – можно и чёрно-белую раскраску",
   },
 ];
@@ -1209,7 +1209,7 @@ const TICK_WAYS: { id: TickWay; title: EnglishFirst; pros: Point[]; cons: Point[
         zh: "✓ 过塑后能擦掉，重新开始",
         hi: "✓ लैमिनेट हो तो पोंछकर फिर से शुरू",
         es: "✓ Plastificada se borra y se empieza de nuevo",
-        ar: "✓ إذا غُلّفت تُمسح ويبدأ من جديد",
+        ar: "✓ إذا غُلّفت تُمسح ونبدأ من جديد",
         ru: "✓ Заламинированный лист стирается – и всё сначала",
       },
       {
@@ -1520,7 +1520,7 @@ export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
             <span className="rw-print-tip-picture" aria-hidden>
               <MagnetPic />
             </span>
-            <s>{t({ en: "Magnets", de: "Magnete", zh: "磁铁", hi: "चुंबक", es: "Imanes", ar: "مغناطيس", ru: "Магниты" })}</s>
+            <s>{t({ en: "Magnets", de: "Magnete", zh: "磁铁", hi: "चुंबक", es: "Imanes", ar: "مغناطيسات", ru: "Магниты" })}</s>
             <span>
               {t({
                 en: "Dangerous for children.",

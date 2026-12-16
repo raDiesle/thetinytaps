@@ -28,7 +28,7 @@ export function ScenesMenu() {
     zh: "会动的图画",
     hi: "जीवंत तस्वीरें",
     es: "Imágenes vivas",
-    ar: "صور حية",
+    ar: "صور حيّة",
   });
   useTitle(title);
   useUpdateBetweenGames();

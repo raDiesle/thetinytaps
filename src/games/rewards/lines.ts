@@ -72,7 +72,7 @@ export const REWARD_LINES = {
     zh: "今天就是这一天：",
     hi: "आज वह दिन आ गया:",
     es: "¡Hoy es el día!",
-    ar: "اليوم هو اليوم:",
+    ar: "جاء اليوم المنتظر:",
     ru: "Сегодня этот день:",
   },
   /** Tomorrow's day of the week tapped, before what comes then. */

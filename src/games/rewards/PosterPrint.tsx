@@ -350,7 +350,7 @@ export function PosterPrint({
                 zh: "正在绘制海报……",
                 hi: "पोस्टर बन रहा है …",
                 es: "Dibujando el póster…",
-                ar: "يُرسم الملصق …",
+                ar: "جارٍ رسم الملصق …",
                 ru: "Рисуем постер …",
               })}
             </span>

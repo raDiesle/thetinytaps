@@ -267,7 +267,7 @@ export function MovePlay({ pack, settings }: { pack: LanguagePack; settings: Let
                   zh: "点一个数字吧！👇",
                   hi: "कोई अंक दबाओ! 👇",
                   es: "¡Toca un número! 👇",
-                  ar: "هيّا نلمس رقما! 👇",
+                  ar: "هيّا نلمس رقمًا! 👇",
                 })
               : t({
                   de: "Drück eine Taste! ⌨️",

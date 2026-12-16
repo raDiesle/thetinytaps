@@ -25,7 +25,7 @@ export const FREE_BLURB: Localized = {
   zh: "每个键都有字母、图片和词语",
   hi: "हर बटन अक्षर, तस्वीर और शब्द दिखाता है",
   es: "Cada tecla muestra letra, dibujo y palabra",
-  ar: "كل زر يظهر حرفا وصورة وكلمة",
+  ar: "كل زر يُظهر حرفًا وصورة وكلمة",
 };
 
 /** Zählen: only numbers come, with things to count. */
@@ -58,7 +58,7 @@ export const MOVE_TITLE: Localized = {
   zh: "一起动起来",
   hi: "चलो साथ करें",
   es: "Todos juntos",
-  ar: "هيّا نتحرك معا",
+  ar: "هيّا نتحرك معًا",
 };
 
 /** Its line in the book's table of contents. */
