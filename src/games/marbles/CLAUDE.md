@@ -59,7 +59,7 @@ Before → after the rebuild of 22 November 2026, in seconds:
 | Alles fällt um (`topple`)     | ~14              | 58.9–60.2         | fixed-step simulation, 12 rounds (`topple.test.ts`)                                                   |
 | Hatschi-Kette (`sneeze`)      | 25–26            | 57.9–58.4         | `plannedSeconds`, every row of animals (`sneeze.test.ts`)                                             |
 | Wasserbahn (`water`)          | 29.0             | 59.0              | sum of its stretches, the child tapping at once (`water.test.ts`)                                     |
-| Nagelbrett (`pegs`)           | ~30 (10 marbles) | 61.0 (20 marbles) | seeded simulation of 30 rounds, one marble at a time (a tap a second: 13.0 → 24.7); no test bounds it |
+| Nagelbrett (`pegs`)           | ~30 (10 marbles) | 64.5 (20 marbles) | seeded simulation of 30 rounds, one marble at a time (a tap a second: 13.0 → 24.7), in `pegs.test.ts` |
 | Klingende Kugelbahn (`track`) | ~35.6            | 61.9              | whole round simulated in `track.test.ts` (+4 s on 25 November 2026 for the song, K-11)                |
 | Farbenbahn (`colortrack`)     | ~35.6            | 61.7              | as above                                                                                              |
 | Schneebahn (`snowtrack`)      | ~35.6            | 60.3              | as above                                                                                              |
@@ -67,11 +67,14 @@ Before → after the rebuild of 22 November 2026, in seconds:
 | Wasserrutsche (`slidetrack`)  | ~35.6            | 64.0              | as above                                                                                              |
 | Baustellen-Bahn (`sitetrack`) | ~35.6            | 60.8              | as above                                                                                              |
 
-A marble run's card carries a small tag for grown-ups, „≈ 50 s“: about how long one tap's marble rolls from the shelf
-into the basket (`LevelEntry.tapSeconds` in `catalog.ts`, rounded to five seconds, the default build and the switch's
-shorter way; the iron ball takes nearly twice as long; user request, 12 December 2026). The menu loads no level, so the
-number stands in the catalog, and `track.test.ts` fails when a world's rolling moves more than 2.5 s away from it:
-after changing a run's length, set its new number there.
+**Every level's card carries a small tag for grown-ups with its time, „60 Sek.“** (`LevelEntry.seconds` in `catalog.ts`,
+rounded to five seconds; user requests, 12 and 16 December 2026: first only the marble runs', then every level's) – a
+plain number, never with „≈“ or „about“ before it. It is how long the level runs after its tap: a machine or a level to
+join in to its end (the Nagelbrett's twenty marbles one after the other), a marble run until that tap's marble lies in
+the basket (the default build and the switch's shorter way; the iron ball takes nearly twice as long). The menu loads no
+level, so the number stands in the catalog, and a test fails when a level moves more than 2.5 s away from it
+(`cardSeconds.test.ts`, `track.test.ts`, `topple.test.ts`, `pegs.test.ts`): after changing a level's length, set its new
+number there; a new level gets its own and its line in `cardSeconds.test.ts`.
 
 ## Pause and skip
 

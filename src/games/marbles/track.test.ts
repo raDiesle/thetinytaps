@@ -233,7 +233,7 @@ describe.each(Object.entries(STRETCHES))("the %s stretch", (name, stretch) => {
   });
 });
 
-// The card's tag says how long one tap's marble rolls (`LevelEntry.tapSeconds`): it stays true to the rolling.
+// The card's tag says how long one tap's marble rolls (`LevelEntry.seconds`): it stays true to the rolling.
 const LEVEL_OF: Record<keyof typeof STRETCHES, string> = {
   wood: "track",
   color: "colortrack",
@@ -250,7 +250,7 @@ test.each(Object.entries(STRETCHES))("the %s run's card tells how long one marbl
   );
   // As the round above: the wait at the barrier and the drop into the basket.
   const alone = seconds(seq.slice(0, built.gate.section)) + 1.1 + seconds(seq.slice(built.gate.section)) + 0.8;
-  const told = LEVELS.find((l) => l.id === LEVEL_OF[name as keyof typeof STRETCHES])?.tapSeconds;
+  const told = LEVELS.find((l) => l.id === LEVEL_OF[name as keyof typeof STRETCHES])?.seconds;
   expect(told, name).toBeDefined();
   expect(told ?? 0, name).toBeGreaterThanOrEqual(alone - 2.5);
   expect(told ?? 0, name).toBeLessThanOrEqual(alone + 2.5);
