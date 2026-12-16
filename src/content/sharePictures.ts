@@ -16,11 +16,24 @@ export const SHARE_FOLDER = "share";
 /** The name of an address's own share picture: the address with dashes, `/bilder/zoo/` is `bilder-zoo`. */
 export const shareName = (path: string) => path.replace(/^\/|\/$/g, "").replaceAll("/", "-");
 
+/**
+ * Pages whose own pictures are still to be painted (a story waiting in pictureQueue.ts): until then their links show
+ * the picture named here, their game's. The test fails once the story's first picture is there: then it gets its recipe
+ * in tools/shareSources.ts like the others, and its line here goes, with the one in `MORE`.
+ */
+export const WAITING_PAGES: Record<string, string> = {
+  "/alltagsgeschichten/geschwister/": "alltagsgeschichten",
+  "/alltagsgeschichten/zahnarzt/": "alltagsgeschichten",
+};
+
+/** The picture an address shows where its link is shared: its own, or its game's while it has none yet. */
+export const sharedPicture = (path: string) => WAITING_PAGES[path] ?? shareName(path);
+
 /** A picture's file in the built site, below its root. */
 export const shareFile = (name: string) => `${SHARE_FOLDER}/${name}.jpg`;
 
 /** The names of every level's picture of the game at `path`, in the order of its cards. */
-const levelNames = (path: string) => (LEVEL_IDS[path] ?? []).map((id) => shareName(`${path}${id}/`));
+const levelNames = (path: string) => (LEVEL_IDS[path] ?? []).map((id) => sharedPicture(`${path}${id}/`));
 
 /**
  * The pictures beside a page's own in its words below the first screen, where they are not its second picture
@@ -35,6 +48,8 @@ const MORE: Record<string, string[]> = {
   "/spiele/zuordnen/": ["tiere", "socken"],
   "/bilder/": ["bilder-unterwasser", "bilder-feuerwache"],
   "/alltagsgeschichten/": ["alltagsgeschichten-pieks", "alltagsgeschichten-hase"],
+  "/alltagsgeschichten/geschwister/": ["alltagsgeschichten-aufwachen"],
+  "/alltagsgeschichten/zahnarzt/": ["alltagsgeschichten-pieks"],
   "/gefuehle/": ["gefuehle-wuetend", "gefuehle-tag-5"],
   "/wie-gehts-dir/": ["wie-gehts-dir-gefuehl", "wie-gehts-dir-brauche"],
   "/mutmach-saetze/": ["mutmach-saetze-lied", "mutmach-saetze-vorlesen"],
@@ -54,7 +69,7 @@ const MORE: Record<string, string[]> = {
 
 /** The pictures a page's words show, by the page's address: its own first (the home page's has none), then one or two more. */
 export function picturesOf(path: string): string[] {
-  const own = shareName(path);
+  const own = sharedPicture(path);
   return [...(own ? [own] : []), ...(MORE[path] ?? [`${own}-2`])];
 }
 

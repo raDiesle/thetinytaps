@@ -52,7 +52,7 @@ import {
   sceneModules,
   textsPreload,
 } from "./pageStart";
-import { type AltTexts, picturesOf, SHARE_SIZE, shareFile, shareName, shareNames } from "../src/content/sharePictures";
+import { type AltTexts, picturesOf, SHARE_SIZE, shareFile, sharedPicture, shareNames } from "../src/content/sharePictures";
 import ALT_AR from "../src/content/share/ar";
 import ALT_DE from "../src/content/share/de";
 import ALT_EN from "../src/content/share/en";
@@ -364,7 +364,7 @@ const LINK_TAGS = "<!-- link -->";
  * the game's picture.
  */
 function linkTags(path: string, language: SeoLanguage) {
-  const name = shareName(path);
+  const name = sharedPicture(path);
   const picture = name ? { path: `/${shareFile(name)}`, ...SHARE_SIZE, alt: ALTS[language][name] } : { ...PREVIEW_IMAGE, alt: TRANSLATIONS[language].imageAlt };
   if (!picture.alt) throw new Error(`build: src/content/share/${language}.ts doesn't say what the picture „${name}“ shows`);
   return [

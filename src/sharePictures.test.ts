@@ -3,7 +3,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import sharp from "sharp";
 import { levelPaths } from "@/content/levelPages";
 import { PREVIEW_IMAGE, PUBLISHED_PATHS, SEO_LANGUAGES } from "@/content/seo";
-import { type AltTexts, picturesOf, SHARE_SIZE, shareName, shareNames } from "@/content/sharePictures";
+import { type AltTexts, picturesOf, SHARE_SIZE, shareName, shareNames, WAITING_PAGES } from "@/content/sharePictures";
 import { SHARE_SOURCES } from "../tools/shareSources";
 
 // Every page for search engines shows a picture of its own where its link is shared, and two or three beside its words
@@ -22,11 +22,23 @@ const ALTS: Record<string, AltTexts> = Object.fromEntries(
 
 describe("the pictures of shared links", () => {
   test("every page has its own, and so has every level", () => {
-    const own = PUBLISHED_PATHS.filter((path) => path !== "/").flatMap((path) => [path, ...levelPaths(path)]);
+    const own = PUBLISHED_PATHS.flatMap((path) => [path, ...levelPaths(path)]).filter((path) => path !== "/" && !WAITING_PAGES[path]);
     const names = own.map(shareName);
     expect(new Set(names).size).toBe(names.length);
     expect(names.filter((name) => !FILES.includes(`${name}.jpg`))).toEqual([]);
     expect(existsSync(`public${PREVIEW_IMAGE.path}`)).toBe(true);
+  });
+
+  test("a page borrows its game's picture only while none of its own is painted", () => {
+    const painted = readdirSync("src/games/everyday/bilder");
+    for (const path of Object.keys(WAITING_PAGES)) {
+      expect(PUBLISHED_PATHS, path).toContain(path);
+      const story = path.split("/").at(-2);
+      expect(
+        painted.filter((file) => file.startsWith(`${story}-`)),
+        `${path} is painted: give it a recipe in tools/shareSources.ts`,
+      ).toEqual([]);
+    }
   });
 
   test("no two pages show the same picture", async () => {
