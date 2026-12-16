@@ -198,7 +198,8 @@ export default {
   "kettenreaktion-bath": "Eine Badewanne voller Schaum, am Rand schwimmt eine Quietscheente, Teil einer Kettenreaktion im Badezimmer",
   "kettenreaktion-building": "Eine blaue Kugel rollt auf der Baustelle über ein Gerüst auf Eimer und ein Förderband zu",
   "kettenreaktion-circus": "Im rot-weißen Zirkuszelt balanciert eine Robbe einen Ball, daneben steht ein Elefant auf einem Podest",
-  "kettenreaktion-colortrack": "Eine bunte Kugelbahn mit Farbtube, Windrad, Wachsmalstiften und einem großen Pinsel, dazu eine rote, eine gelbe und eine blaue Kugel zum Aussuchen",
+  "kettenreaktion-colortrack":
+    "Eine bunte Kugelbahn mit Farbtube, Windrad, Wachsmalstiften und einem großen Pinsel, dazu eine rote, eine gelbe und eine blaue Kugel zum Aussuchen",
   "kettenreaktion-farm": "Ein rotes Wollknäuel liegt auf einem Heuballen neben einer Katze, dazu ein Schwein im Matsch und eine Kuh",
   "kettenreaktion-garden": "Eine rote Gießkanne unter einer Regenrinne, daneben ein Wasserrad und eine blaue Schubkarre",
   "kettenreaktion-kitchen": "Pfanne, Keksdose, Küchenwecker und Kaffeemaschine stehen für eine Kettenreaktion auf der Arbeitsplatte bereit",
@@ -206,8 +207,7 @@ export default {
   "kettenreaktion-machine": "Eine Murmel rollt durch einen Trichter auf schwingende Metallkugeln, einen Pinguin und ein rotes Spielzeugauto zu",
   "kettenreaktion-night": "Eine gelbe Murmel rollt neben einer Spieluhr eine kurvige Holzbahn hinunter, auf ein kleines Körbchen zu",
   "kettenreaktion-pegs": "Ein Nagelbrett mit einer Kugel ganz oben, und unten warten Schwein, Frosch, Hund, Ente und Kuh",
-  "kettenreaktion-sitetrack":
-    "Eine Kugelbahn auf der Baustelle mit Reifenstapel, Bagger und Zahnrädern, daneben ein Kran mit Abrissbirne",
+  "kettenreaktion-sitetrack": "Eine Kugelbahn auf der Baustelle mit Reifenstapel, Bagger und Zahnrädern, daneben ein Kran mit Abrissbirne",
   "kettenreaktion-slidetrack": "Eine Wasserrutschenbahn mit Frosch auf dem Seerosenblatt, Wal und Wassereimer, daneben schaukelt eine große gelbe Ente",
   "kettenreaktion-sneeze": "Eine kleine Kuh muss niesen, neben ihr sitzt ein großer Elefant auf der Wiese",
   "kettenreaktion-snowtrack": "Eine verschneite Kugelbahn mit Schlitten, Eisschollen und Iglu, und in der Tanne sitzt eine Eule",

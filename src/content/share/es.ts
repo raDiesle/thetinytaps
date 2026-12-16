@@ -198,7 +198,8 @@ export default {
   "kettenreaktion-bath": "Una bañera llena de espuma con un patito de goma en el borde, parte de una reacción en cadena en el baño",
   "kettenreaktion-building": "Una bola azul rueda por un andamio hacia unos cubos y una cinta transportadora en una obra",
   "kettenreaktion-circus": "Una foca sostiene una pelota en equilibrio junto a un elefante en la carpa roja y blanca del circo",
-  "kettenreaktion-colortrack": "Una pista de canicas de colores con un tubo de pintura, un molinillo, ceras y un pincel enorme, y canicas roja, amarilla y azul para elegir",
+  "kettenreaktion-colortrack":
+    "Una pista de canicas de colores con un tubo de pintura, un molinillo, ceras y un pincel enorme, y canicas roja, amarilla y azul para elegir",
   "kettenreaktion-farm": "Un ovillo de lana rojo en una paca de heno junto a un gato, con un cerdito en el barro y una vaca cerca",
   "kettenreaktion-garden": "Una regadera roja bajo un canalón, junto a una rueda de agua y una carretilla azul",
   "kettenreaktion-kitchen": "Una sartén, un tarro de galletas, un reloj de cocina y una cafetera en fila, listos para una reacción en cadena",
@@ -206,8 +207,10 @@ export default {
   "kettenreaktion-machine": "Una canica pasa por un embudo hacia unas bolas de metal que se balancean, un pingüino y un cochecito rojo",
   "kettenreaktion-night": "Una canica amarilla baja por una pista de madera con curvas, junto a una caja de música, hacia una cestita",
   "kettenreaktion-pegs": "Un tablero lleno de clavos con una bola arriba, y abajo esperan un cerdito, una rana, un perro, un pato y una vaca",
-  "kettenreaktion-sitetrack": "Una pista de canicas en la obra con una pila de neumáticos, una excavadora y engranajes, junto a una grúa con bola de demolición",
-  "kettenreaktion-slidetrack": "Un tobogán de agua con una rana sobre un nenúfar, una ballena y un cubo de agua, junto a un gran columpio en forma de pato amarillo",
+  "kettenreaktion-sitetrack":
+    "Una pista de canicas en la obra con una pila de neumáticos, una excavadora y engranajes, junto a una grúa con bola de demolición",
+  "kettenreaktion-slidetrack":
+    "Un tobogán de agua con una rana sobre un nenúfar, una ballena y un cubo de agua, junto a un gran columpio en forma de pato amarillo",
   "kettenreaktion-sneeze": "Una vaquita está a punto de estornudar junto a un elefante grande en el prado",
   "kettenreaktion-snowtrack": "Una pista de canicas nevada con un trineo, témpanos de hielo y un iglú, y un búho en el abeto",
   "kettenreaktion-space": "Una pista de canicas con aros luminosos pasa junto a un robot en la luna",

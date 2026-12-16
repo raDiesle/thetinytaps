@@ -199,7 +199,8 @@ export default {
   "kettenreaktion-bath": "A bathtub full of foam with a rubber duck floating at the edge, part of a chain reaction in the bathroom",
   "kettenreaktion-building": "A blue ball rolls over a scaffold toward buckets and a conveyor belt on a construction site",
   "kettenreaktion-circus": "A seal balances a ball beside an elephant on a platform in a red-and-white circus tent",
-  "kettenreaktion-colortrack": "A colorful marble run with a paint tube, a pinwheel, crayons and a big brush, and a red, a yellow and a blue marble to choose from",
+  "kettenreaktion-colortrack":
+    "A colorful marble run with a paint tube, a pinwheel, crayons and a big brush, and a red, a yellow and a blue marble to choose from",
   "kettenreaktion-farm": "A red ball of wool lies on a hay bale beside a cat, with a pig in the mud and a cow nearby",
   "kettenreaktion-garden": "A red watering can under a rain gutter, with a water wheel and a blue wheelbarrow beside it",
   "kettenreaktion-kitchen": "A pan, a cookie jar, a kitchen timer and a coffee machine lined up on the counter for a chain reaction",

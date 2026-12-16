@@ -23,6 +23,7 @@ import { SLIDE_TRACK } from "./slideTrack";
 import { SNOW_TRACK } from "./snowTrack";
 import { SPACE_TRACK } from "./spaceTrack";
 import { COLOR_TRACK } from "./colorTrack";
+import { settledAges } from "./settles";
 import { Spot, SpotBoard } from "./spotParts";
 import { TrackRail } from "./trackLook";
 import { Piece as Layer, PieceRoom, SETTLED_S, stirring } from "./trackPieces";
@@ -1126,7 +1127,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       slot={SLOTS[i]}
       piece={build.current[i]}
       age={age(spots.current[i].swapped)}
-      ages={spots.current[i].hits.map(age)}
+      ages={settledAges(look.level, `spot:${build.current[i]}`, spots.current[i].hits.map(age))}
       angle={spots.current[i].angle}
       layer={layer}
     />
@@ -1135,14 +1136,15 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const age = (hit: number) => Math.min(SETTLED_S, (t - hit) / 1000);
   const barAges = bars.current.map(age);
   const cueAges = cues.current.map(age);
-  const stretchAges = cueAges.slice(0, look.stretch.cues);
+  const stretchAges = settledAges(look.level, "stretch", cueAges.slice(0, look.stretch.cues));
   /** Whether the wooden run's station stands at `place`, since this world has none of its own there. */
   const classic = (place: Place) => !look.stations?.[place];
   /** The world's own stations, behind or in front of the rolling things. */
   const stations = (layer: "back" | "front") =>
     PLACE_NAMES.map((place) => {
       const { cue0, cues: n } = routes.stations[place];
-      return <StationArt key={place} place={place} layer={layer} ages={cueAges.slice(cue0, cue0 + n)} onTap={(cue, e) => tapCue(cue0 + cue, e)} />;
+      const ages = settledAges(look.level, `at:${place}`, cueAges.slice(cue0, cue0 + n));
+      return <StationArt key={place} place={place} layer={layer} ages={ages} onTap={(cue, e) => tapCue(cue0 + cue, e)} />;
     });
   const basketAge = age(basketTapped.current);
   /** Where a landed thing is drawn just now: on its way into the basket (`k` below 1), bouncing, or lifted with the pile. */
@@ -1173,7 +1175,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const layerStyle = cameraLayer(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
   const unit = (Number(layerStyle.width) || VIEW_W) / VIEW_W;
   const at = cameraPoint(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
-  const pieceRoom = { back: backPieces, front: frontPieces, unit, top: TOP_ROOM };
+  // Kept from frame to frame: a new one draws every piece of the run again, also all those lying still.
+  const pieceRoom = useMemo(() => ({ back: backPieces, front: frontPieces, unit, top: TOP_ROOM }), [backPieces, frontPieces, unit]);
   return (
     <div
       className="run-level"

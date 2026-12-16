@@ -617,9 +617,13 @@ new element, brings things of its own, made from that world's own things, and is
 - `SHEET=<level> SHEET_OUT=<folder> bun test src/games/marbles/sheet.scan.test.tsx` draws every part (right and left, at rest
   and hit) and every station with the things' way as PNGs: look at all of them before playing the run, then at the run.
 - What a part draws may not count on how many `ages` it is given beyond its own `steps` (`Spot` hands over just those).
+- How long a part still moves after a hit stands in `settles.ts`, measured, not guessed: after a new or changed part run
+  `SETTLES=1 bun test src/games/marbles/settles.test.tsx` and take over what it prints (the test fails on a part missing
+  there or held still too early). Without it every part hit is drawn again for eight seconds though it stands still after
+  two, and the value a context hands to all pieces (`pieceRoom`) is kept with `useMemo`: new in every frame, it drew every
+  piece of the run again – together these made the runs a fifth busier on the old phone (perf, 16 December 2026).
 
 What each run has (spots in the order they stand in at first; stations as `swing` · `left` · `round` · `hops` · `hang`):
-
 - **Holzbahn** (`woodSpots.tsx`, `spotParts.tsx`; toys of wood): bell, cuckoo clock, funnel, organ pipes, chick in a
   box, dominoes – to swap in also the trampoline and the paddle wheel. Seesaw · xylophone · looping · drums · chimes.
 - **Farbenbahn** (`colorSpots.tsx`, `colorStations.tsx`; a paint studio): paint tube, paper pinwheel, crayons, umbrella,
