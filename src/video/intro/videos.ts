@@ -104,6 +104,18 @@ export const INTRO_VIDEOS: readonly IntroVideoInfo[] = [
       ru: "Тапси и фея пустышек – читаем вслух",
     },
   },
+  {
+    id: "schatzinsel",
+    title: {
+      en: "Treasure Island – Move Along!",
+      de: "Die Schatzinsel – Beweg dich mit!",
+      zh: "金银岛 – 一起动起来！",
+      hi: "ख़ज़ाने का द्वीप – साथ में हिलो-डुलो!",
+      es: "La isla del tesoro – ¡A moverse!",
+      ar: "جزيرة الكنز – هيّا نتحرّك!",
+      ru: "Остров сокровищ – двигаемся вместе!",
+    },
+  },
 ];
 
 /** The video named `id`, or the first one. */
