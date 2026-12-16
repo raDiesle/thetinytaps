@@ -390,13 +390,13 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "👶 Ein Geschwisterchen kommt",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "H-12, newSibling.ts, 16. Dezember 2026, eine lange Geschichte mit 31 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still); ihre 31 Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+        note: "H-12, newSibling.ts, 16. Dezember 2026, eine lange Geschichte mit 31 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still), die Aufnahmen mit Tapsis eigener Stimme warten seit dem 16. Dezember 2026 in der Warteschlange (alltag-lange-geschichten); ihre 31 Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
       },
       {
         label: "🦷 Tapsi beim Zahnarzt",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "H-107, dentist.ts, 16. Dezember 2026, eine lange Geschichte mit 30 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still); ihre 30 Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+        note: "H-107, dentist.ts, 16. Dezember 2026, eine lange Geschichte mit 30 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still), die Aufnahmen mit Tapsis eigener Stimme warten seit dem 16. Dezember 2026 in der Warteschlange (alltag-lange-geschichten); ihre 30 Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
       },
       {
         label: "🏥 Bruno im Krankenhaus",
