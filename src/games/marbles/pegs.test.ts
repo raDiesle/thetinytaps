@@ -42,7 +42,10 @@ import {
   stepMovers,
   stillMovers,
   weatherAt,
+  DONE_AFTER,
+  DONE_DELAY_MS,
 } from "./pegs";
+import { LEVELS } from "./catalog";
 
 /** A repeatable stand-in for Math.random. */
 function seeded(seed: number) {
@@ -212,11 +215,11 @@ describe("Nagelbrett", () => {
 
   /**
    * The level's marbles, simulated as `PegsLevel` plays them: a marble dropped every `every` seconds wherever, up to
-   * twelve at once, each with the next twist from the bag, the star turning, the ladybug crawling, the gusts blowing,
+   * `most` at once, each with the next twist from the bag, the star turning, the ladybug crawling, the gusts blowing,
    * the mushrooms standing – and with `tap`, now and then a tap on a falling marble. Each marble is followed until it
    * lies on the pile in its bin.
    */
-  function playMany(seed: number, marbles: number, every: number, tap: boolean) {
+  function playMany(seed: number, marbles: number, every: number, tap: boolean, most = 12) {
     const random = seeded(seed);
     const bag = newTwistBag();
     const movers = stillMovers();
@@ -234,7 +237,7 @@ describe("Nagelbrett", () => {
     const problems: string[] = [];
     let kicked = 0;
     while (dropped < marbles || falling.length > 0) {
-      if (dropped < marbles && t >= nextDrop && falling.length < 12) {
+      if (dropped < marbles && t >= nextDrop && falling.length < most) {
         const twist = nextTwist(bag, random);
         const b = newFalling(BOARD.left + random() * (BOARD.right - BOARD.left), random, twist);
         given.set(twist, (given.get(twist) ?? 0) + 1);
@@ -290,10 +293,17 @@ describe("Nagelbrett", () => {
         if (b.x < BOARD.left + BALL_R - 0.01 || b.x > BOARD.right - BALL_R + 0.01 || b.y < BOARD.top + BALL_R - 0.01) problems.push("left the board");
         if (b.y > BIN_TOP) for (const x of DIVIDERS) if (Math.abs(b.x - x) < BALL_R + DIVIDER_R - 0.01) problems.push("inside a divider");
       }
-      if (t > marbles * every + 60) throw new Error("the simulation never ended");
+      if (t > marbles * (every + 8) + 60) throw new Error("the simulation never ended");
     }
-    return { reached, events, given, problems, kicked };
+    return { reached, events, given, problems, kicked, t };
   }
+
+  test("the card tells how long a round takes with its marbles dropped one after the other", () => {
+    const rounds = Array.from({ length: 30 }, (_, i) => playMany(i + 1, DONE_AFTER, 0, false, 1).t + DONE_DELAY_MS / 1000);
+    const usual = rounds.reduce((sum, s) => sum + s, 0) / rounds.length;
+    const told = LEVELS.find((l) => l.id === "pegs")?.seconds ?? 0;
+    expect(Math.abs(told - usual), `${usual.toFixed(1)} s`).toBeLessThanOrEqual(2.5);
+  });
 
   test("with every twist on the board, marbles one after the other all get down, stay in their bins and reach every bin", () => {
     const { reached, events, problems } = playMany(23, 400, 0.9, false);
