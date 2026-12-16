@@ -646,7 +646,7 @@ export const allGamesIdeas: IdeaArea = {
       id: "A-68",
       emoji: "🗄️",
       title: "Neue Aufnahmen nur noch in R2, nicht mehr im Repository",
-      text: "Nach A-66: Das Git-Repository ist 693 MB (GitHub empfiehlt höchstens 1 GB), und jede Aufnahme bleibt für immer in seiner Geschichte. Neue Aufnahmen (`bun run voice make`, Suno-Songs) kämen dann nur noch nach R2, und im Repository stünde eine kleine Liste je Spiel (Datei, Sprache, Inhalts-Hash) statt der MP3s; `?glob`-Importe, die Offline-Liste, `recordingUrl` und die Liste der fehlenden Aufnahmen auf /management/ läsen aus ihr. Die alten Aufnahmen bleiben in der Geschichte (sie wird nie umgeschrieben), wachsen aber nicht mehr.",
+      text: "Nach A-66: Das Git-Repository ist rund 760 MB (16. Dezember 2026, davon 644 MB MP3; GitHub empfiehlt höchstens 1 GB), und jede Aufnahme bleibt für immer in seiner Geschichte. Neue Aufnahmen (`bun run voice make`, Suno-Songs) kämen dann nur noch nach R2, und im Repository stünde eine kleine Liste je Spiel (Datei, Sprache, Inhalts-Hash) statt der MP3s; `?glob`-Importe, die Offline-Liste, `recordingUrl` und die Liste der fehlenden Aufnahmen auf /management/ läsen aus ihr. Die alten Aufnahmen bleiben in der Geschichte (sie wird nie umgeschrieben), wachsen aber nicht mehr.",
       why: "Ohne das wächst das Repository mit jeder Sprache und jeder Geschichte weiter, und jede neue Arbeitskopie (jede Claude-Sitzung) lädt alles herunter.",
       effort: "L",
     },
