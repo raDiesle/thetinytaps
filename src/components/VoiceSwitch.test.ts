@@ -75,14 +75,19 @@ describe("the voice switch", () => {
   // „Mehr verständlich, dass es um Stimme geht, einfach simpel“ and „etwas, das man an- oder ausschaltet“ (user choice
   // of several drafts, 12 December 2026): a mouth from the side as an orange wedge with waves over a slider – never a
   // loudspeaker (read as music), a painted picture (too busy at a fingertip's size), nor a head or lips in profile
-  // (they looked unnatural).
-  test("shows an orange mouth from the side over a slider", () => {
+  // (they looked unnatural). Flat and in muted colours (user feedback, 14 December 2026: the tall note in bright orange
+  // and green caught the eye too much): no taller than its drawing needs, never the bright orange or green again.
+  test("shows a quiet orange mouth from the side over a slider", () => {
     const button = readFileSync("src/components/VoiceSwitch.tsx", "utf8");
     expect(button).toContain("<MouthSlider on={on} />");
     expect(button).toContain('className="story-voice-track"');
     expect(button).toContain("cx={on ? 42 : 18}");
     expect(button).not.toMatch(/Loudspeaker|SpeakingHead|\.webp|<img/);
-    expect(readFileSync("src/components/voiceSwitch.css", "utf8")).toMatch(/\.story-voice-mouth \{\n {2}fill: #e8833a;/);
+    expect(button).toContain('<svg viewBox="0 0 60 44" aria-hidden>');
+    const css = readFileSync("src/components/voiceSwitch.css", "utf8");
+    expect(css).toMatch(/\.story-voice-mouth \{\n {2}fill: #e9bf9c;/);
+    expect(css).toContain("height: calc((var(--voice-note) - 8px) * 44 / 60 + 12px);");
+    expect(css).not.toMatch(/#e8833a|#5fae6b/);
   });
 
   // Each tap says for a moment what it did (user request, 12 December 2026), in every app language, on a slip that

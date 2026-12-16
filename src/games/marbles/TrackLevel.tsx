@@ -13,6 +13,7 @@ import {
   VIEW_H,
   VIEW_W,
   wobble,
+  wobbleSeconds,
   worldHint,
 } from "./level";
 import { TapHint } from "@/components/TapHint";
@@ -22,7 +23,9 @@ import { SLIDE_TRACK } from "./slideTrack";
 import { SNOW_TRACK } from "./snowTrack";
 import { SPACE_TRACK } from "./spaceTrack";
 import { COLOR_TRACK } from "./colorTrack";
-import { Piece as Layer, PieceRoom, SETTLED_S } from "./trackPieces";
+import { Piece as Layer, PieceRoom, SETTLED_S, stirring } from "./trackPieces";
+import { cheerSound, RIDER_R, RIDERS, type Rider, type RiderLook } from "./riders";
+import { EXTRA_SOUND_GAP_MS } from "@/lib/spacing";
 import { type ColorSort, INK, TrackLook, type TrackTheme } from "./trackTheme";
 import { BALL_R, type Pt } from "./path";
 import { type Quirk, quirkDealer } from "./trackQuirks";
@@ -173,6 +176,15 @@ const GLITTER_MS = 900;
 const PEEK_MS = 1700;
 /** The switch flips by itself this long after a marble has taken a way (K-01), so the next one takes the other. */
 const AUTO_FLIP_MS = 700;
+/** A rider (K-05) cheers with its arms up this long after a curve, the loop, the funnel, the trampoline or a tap. */
+const CHEER_MS = 900;
+/** Riders call „Juhuu!“ at most this often, all of them together, so curves one after the other never make a din. */
+const RIDER_CALL_GAP_MS = 2 * EXTRA_SOUND_GAP_MS;
+/** In the basket a rider climbs out onto its ball, then waves: how long each takes, in seconds after it came to rest. */
+const CLIMB_S = 0.55;
+const WAVE_S = 1.8;
+/** How fast its arm swings while it waves, in radians a second. */
+const WAVE_SPEED = 9;
 /** How far above or below the screen a part still joins the song's dance (`dance`), in units of the wall. */
 const DANCE_MARGIN = 100;
 /**
@@ -215,7 +227,7 @@ const MARBLE_PAD = 60;
  * it isn't round, and the soap bubble floats over the rail, bobbing.
  */
 function lift(m: Marble, t: number): number {
-  const sit = ROLLER[m.kind].r - BALL_R;
+  const sit = radius(m) - BALL_R;
   switch (m.kind) {
     case "tennis":
       return sit + HOP_H * m.hop * Math.abs(Math.sin((m.dist * Math.PI) / HOP_LEN));
@@ -228,6 +240,9 @@ function lift(m: Marble, t: number): number {
   }
 }
 
+/** How big a thing is on the run: a rider's clear ball is bigger than a marble (K-05). */
+const radius = (m: { kind: Roller; rider: Rider | null }) => (m.rider ? RIDER_R : ROLLER[m.kind].r);
+
 /** The parts in the spots, kept from one round to the next while the game is open. */
 let keptBuild = DEFAULT_BUILD;
 
@@ -238,6 +253,10 @@ interface Marble {
   color: string;
   /** A marble's pattern, which the tunnel changes. */
   look: BallLook;
+  /** The animal riding in it, which makes it a clear ball (K-05); the tunnel leaves such a ball as it is. */
+  rider: Rider | null;
+  /** When its rider last cheered (ms). */
+  cheered: number;
   /** When it was tapped and hopped (K-03), or a quirk threw it up. */
   nudged: number;
   /** How high its latest hop goes. */
@@ -282,6 +301,9 @@ interface Landed {
   kind: Roller;
   color: string;
   look: BallLook;
+  rider: Rider | null;
+  /** When its rider began to wave last (ms): once it has climbed out, and again at each tap. */
+  waveAt: number;
   from: Pt;
   to: Pt;
   at: number;
@@ -398,8 +420,20 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const box = useRef<HTMLDivElement>(null);
   /** The three things on the shelf, when each was put there, and which a key or a tap on the wall lets out next. */
   // A run that sorts by colour (K-10) always has one marble of each colour there.
-  const [firstShelf] = useState<Roller[]>(() => (look.sort ? look.sort.colors.map(() => "marble") : shuffle(ROLLERS).slice(0, SHELF.things.length)));
+  const [firstShelf] = useState<Roller[]>(() => {
+    if (look.sort) return look.sort.colors.map(() => "marble");
+    const three = shuffle(ROLLERS).slice(0, SHELF.things.length);
+    // Where animals ride (K-05), the first shelf always holds a marble, and that one carries the first rider.
+    if (look.riders && !three.includes("marble")) three[Math.floor(Math.random() * three.length)] = "marble";
+    return three;
+  });
   const shelf = useRef(firstShelf);
+  /** How many marbles have come onto the shelf, and how many riders: every other marble carries the next animal in turn (K-05). */
+  const marblesShown = useRef(look.riders && firstShelf.includes("marble") ? 1 : 0);
+  const ridersShown = useRef(marblesShown.current);
+  const shelfRiders = useRef<(Rider | null)[]>(firstShelf.map((kind) => (look.riders && kind === "marble" ? RIDERS[0] : null)));
+  /** When a rider last called „Juhuu!“, any of them (ms). */
+  const riderCalled = useRef(-Infinity);
   const filled = useRef(SHELF.things.map(() => -Infinity));
   const turn = useRef(0);
   const pops = useRef<{ id: number; x: number; y: number; at: number }[]>([]);
@@ -504,7 +538,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
 
   /** In the middle of the tunnel, out of sight, a marble changes; with anything else (or in another world) an animal looks out. */
   const magic = (m: Marble, t: number) => {
-    const changes = look.magic && m.kind === "marble";
+    const changes = look.magic && m.kind === "marble" && !m.rider;
     const change = changes ? MAGIC[(magicStart + m.id) % MAGIC.length] : "peek";
     if (changes) {
       const others = BRIGHT_COLORS.filter((c) => c !== m.color);
@@ -534,10 +568,12 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       case "trampoline":
         spots.current[event.slot].hit = t;
         sound(playBoing);
+        cheer(m, t);
         break;
       case "funnel":
         spots.current[event.slot].hit = t;
         sound(playSwirl);
+        cheer(m, t);
         break;
       case "wheel":
         sound(playTick);
@@ -553,6 +589,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       case "bump":
         bumps.current[event.turn] = t;
         sound(() => playKnock(520 + (event.turn % 4) * 130));
+        cheer(m, t);
         if (has(m, "springWalls")) {
           hopUp(m, t, QUIRK_HOP.spring);
           sound(playBoing);
@@ -561,6 +598,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       case "loop":
         looped.current = t;
         sound(playWhoosh);
+        cheer(m, t);
         if (has(m, "loopTurbo")) boost(m, QUIRK_TURBO);
         break;
       case "drum":
@@ -604,8 +642,12 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     }
     const slot = Math.min(landed.current.length, BASKET_SLOTS.length - 1);
     const to = look.landAt?.(landed.current.length) ?? BASKET_SLOTS[slot];
-    landed.current.push({ id: m.id, kind: m.kind, color: m.color, look: m.look, from: { x: m.x, y: m.y }, to, at: t });
+    const climbed = t + landMs + CLIMB_S * 1000;
+    landed.current.push({ id: m.id, kind: m.kind, color: m.color, look: m.look, rider: m.rider, waveAt: climbed, from: { x: m.x, y: m.y }, to, at: t });
     sound(() => look.landSound(m.kind));
+    // A rider climbs out onto its ball and waves, calling „Juhuu!“ – its own moment, so it calls whoever called last.
+    const { rider } = m;
+    if (rider) later(() => callRider(rider, levelNow(), true), climbed - t);
     if (!done.current && landed.current.length >= BASKET_FULL) {
       done.current = true;
       // Full once the last thing is in, not when it sets off from the run.
@@ -626,7 +668,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     const tube = Math.max(0, sort.colors.indexOf(m.color));
     const n = landed.current.filter((l) => l.color === m.color).length;
     const to = sort.landAt(tube, n);
-    landed.current.push({ id: m.id, kind: m.kind, color: m.color, look: m.look, from: { x: m.x, y: m.y }, to, at: t });
+    landed.current.push({ id: m.id, kind: m.kind, color: m.color, look: m.look, rider: m.rider, waveAt: -Infinity, from: { x: m.x, y: m.y }, to, at: t });
     sound(playWhoosh);
     later(() => {
       sound(() => {
@@ -737,6 +779,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const nudge = (m: Marble, t: number) => {
     if (m.fly) return;
     hopUp(m, t, NUDGE_H);
+    cheer(m, t);
     if (ROLLER[m.kind].float) sound(playWhoosh);
     else boost(m, TURBO_TAP);
   };
@@ -759,6 +802,29 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const ringGate = (t: number) => {
     gateTapped.current = t;
     sound(playDing);
+  };
+
+  /** A rider calls „Juhuu!“, unless one called a moment ago (`RIDER_CALL_GAP_MS`); `always` for its climb out of the basket. */
+  const callRider = (rider: Rider, t: number, always = false) => {
+    if (!always && t - riderCalled.current < RIDER_CALL_GAP_MS) return;
+    riderCalled.current = t;
+    sound(cheerSound(rider));
+  };
+
+  /** A curve, the loop, the funnel, the trampoline or a tap: the rider throws up its arms and calls „Juhuu!“ (K-05). */
+  const cheer = (m: Marble, t: number) => {
+    if (!m.rider) return;
+    m.cheered = t;
+    callRider(m.rider, t);
+  };
+
+  /** A tap on a rider in the basket: it waves again (and calls, unless one did just now). */
+  const waveAgain = (l: Landed, e: PointerEvent) => {
+    tapped(e);
+    if (!l.rider) return;
+    const t = levelNow();
+    l.waveAt = t;
+    callRider(l.rider, t);
   };
 
   /** A tap on the basket makes the things in it jump, one after the other. */
@@ -916,7 +982,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   };
 
   /** Lets a thing into the run at the hopper, or first flies it there from the shelf. */
-  const release = (kind: Roller, from?: Pt, color?: string) => {
+  const release = (kind: Roller, from?: Pt, color?: string, rider: Rider | null = null) => {
     const id = nextId.current++;
     // From the second thing on the run rebuilds one spot itself, so each finds it changed.
     if (id > 0) rebuildOne();
@@ -927,6 +993,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       kind,
       color: color ?? BRIGHT_COLORS[id % BRIGHT_COLORS.length],
       look: "plain",
+      rider,
+      cheered: -Infinity,
       nudged: -Infinity,
       hopH: NUDGE_H,
       turbo: 0,
@@ -958,11 +1026,19 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       filled.current[i] = levelNow();
       return;
     }
-    release(shelf.current[i], shelfSpot(i, shelf.current[i]));
+    const rider = shelfRiders.current[i];
+    release(shelf.current[i], shelfSpot(i, shelf.current[i], rider ? RIDER_R : undefined), undefined, rider);
     const others = shelf.current.filter((_, j) => j !== i);
     const choices = ROLLERS.filter((r) => r !== shelf.current[i] && !others.includes(r));
     shelf.current[i] = choices[Math.floor(Math.random() * choices.length)];
+    shelfRiders.current[i] = nextRider(shelf.current[i]);
     filled.current[i] = levelNow();
+  };
+
+  /** Who rides the thing that just came onto the shelf: every other marble carries the next animal in turn (K-05). */
+  const nextRider = (kind: Roller): Rider | null => {
+    if (!look.riders || kind !== "marble") return null;
+    return marblesShown.current++ % 2 === 0 ? RIDERS[ridersShown.current++ % RIDERS.length] : null;
   };
 
   /**
@@ -1043,6 +1119,25 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const barAges = bars.current.map(age);
   const cueAges = cues.current.map(age);
   const basketAge = age(basketTapped.current);
+  /** Where a landed thing is drawn just now: on its way into the basket (`k` below 1), bouncing, or lifted with the pile. */
+  const landedAt = (l: Landed, i: number) => {
+    const k = Math.min(1, (t - l.at) / landMs);
+    const bounce = (k < 1 ? 0 : wobble((t - l.at - landMs) / 1000, 6, 20, 8)) + wobble(basketAge - i * 0.06, 22, 16, 6);
+    const hop = look.sort?.hop(l.from, l.to, k);
+    const x = hop?.x ?? l.from.x + (l.to.x - l.from.x) * k;
+    const y = (hop?.y ?? l.from.y + (l.to.y - l.from.y) * k * k) - Math.abs(bounce) - (radius(l) - BALL_R) - (look.pileLift?.(end.fullAge) ?? 0);
+    return { k, x, y };
+  };
+  /**
+   * How a rider sits just now (K-05): it hides its eyes on the seesaw, is turned over once in a paddle wheel (the way
+   * the wheel turns), and cheers in the loop and a moment after a curve, the funnel, the trampoline or a tap.
+   */
+  const riderNow = (m: Marble, zone: Route["zones"][number] | undefined, along: number): RiderLook | null => {
+    if (!m.rider) return null;
+    const turn = zone?.kind === "wheel" ? 360 * along * (SLOTS[spotOf(m.section)]?.dir ?? 1) : 0;
+    const pose = zone?.seesaw ? "hide" : zone?.kind === "loop" || t - m.cheered < CHEER_MS ? "cheer" : "sit";
+    return { rider: m.rider, pose, turn };
+  };
   const tapBar = (i: number, e: PointerEvent) => {
     tapped(e);
     playBar(i, levelNow());
@@ -1196,17 +1291,44 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
 
             <g data-tap onPointerDown={tapBasket}>
               {landed.current.map((l, i) => {
-                const k = Math.min(1, (t - l.at) / landMs);
-                // A thing that becomes part of the end (a snowman's ball) is gone once it is there.
-                if (look.absorb && k >= 1) return null;
-                const bounce = (k < 1 ? 0 : wobble((t - l.at - landMs) / 1000, 6, 20, 8)) + wobble(basketAge - i * 0.06, 22, 16, 6);
-                const hop = look.sort?.hop(l.from, l.to, k);
-                const x = hop?.x ?? l.from.x + (l.to.x - l.from.x) * k;
-                const y =
-                  (hop?.y ?? l.from.y + (l.to.y - l.from.y) * k * k) - Math.abs(bounce) - (ROLLER[l.kind].r - BALL_R) - (look.pileLift?.(end.fullAge) ?? 0);
+                const { k, x, y } = landedAt(l, i);
+                // A thing that becomes part of the end (a snowman's ball) is gone once it is there; a rider is drawn below.
+                if ((look.absorb && k >= 1) || l.rider) return null;
                 return <RollerBody key={l.id} kind={l.kind} color={l.color} look={l.look} x={x} y={y} spin={0} grow={1} />;
               })}
             </g>
+            {/* A rider climbs out onto its ball and waves (K-05): a small layer of its own while it moves, with a tap of its
+              own beside the basket's (a piece is a portal, whose events would reach the basket's group too) */}
+            {landed.current.map((l, i) => {
+              if (!l.rider) return null;
+              const { k, x, y } = landedAt(l, i);
+              const rested = (t - l.at - landMs) / 1000;
+              const out = k < 1 ? 0 : Math.min(1, rested / CLIMB_S);
+              const waving = (t - l.waveAt) / 1000;
+              const wave = waving >= 0 && waving < WAVE_S;
+              const moving = k < 1 || out < 1 || wave || stirring(rested, wobbleSeconds(8)) || stirring(basketAge - i * 0.06, wobbleSeconds(6));
+              const x0 = Math.min(l.from.x, l.to.x) - 60;
+              const y0 = Math.min(l.from.y, l.to.y) - 160;
+              return (
+                <Layer
+                  key={l.id}
+                  layer="back"
+                  rest={!moving}
+                  box={{ x: x0, y: y0, w: Math.max(l.from.x, l.to.x) + 60 - x0, h: Math.max(l.from.y, l.to.y) + 60 - y0 }}
+                >
+                  <g data-tap onPointerDown={(e) => waveAgain(l, e)}>
+                    <RollerBody
+                      kind={l.kind}
+                      color={l.color}
+                      x={x}
+                      y={y}
+                      spin={0}
+                      rider={{ rider: l.rider, out, pose: wave ? "wave" : "sit", wave: waving * WAVE_SPEED }}
+                    />
+                  </g>
+                </Layer>
+              );
+            })}
             {/* On a computer the keys 1, 2 and 3 under the shelf; behind the marbles rolling past */}
             {!touchOnly && <ShelfKeys held={held.current} onTake={take} />}
           </svg>
@@ -1238,7 +1360,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                   }}
                 >
                   <circle r="56" fill="transparent" />
-                  {m.turbo > STREAKS_FROM && !zone?.carry && <Streaks r={ROLLER[m.kind].r} heading={m.heading} strength={m.turbo / TURBO_MAX} />}
+                  {m.turbo > STREAKS_FROM && !zone?.carry && <Streaks r={radius(m)} heading={m.heading} strength={m.turbo / TURBO_MAX} />}
                   {Carrier && <Carrier layer="back" />}
                   <RollerBody
                     kind={m.kind}
@@ -1249,6 +1371,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                     spin={m.spin + (k >= 0 && k < 1 ? 4 * Math.PI * k : 0)}
                     grow={Math.min(1, m.dist / runLength)}
                     scale={m.fly ? SHELF.scale - (SHELF.scale - 1) * Math.min(1, (t - m.fly.at) / FLY_MS) : size}
+                    rider={riderNow(m, zone, along)}
                   />
                   {Carrier && <Carrier layer="front" />}
                 </svg>
@@ -1302,6 +1425,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
 
             <Shelf
               things={shelf.current}
+              riders={shelfRiders.current}
               filled={filled.current}
               colors={look.sort?.colors ?? shelf.current.map(() => BRIGHT_COLORS[nextId.current % BRIGHT_COLORS.length])}
               t={t}

@@ -165,7 +165,18 @@ Fehler in späteren Leveln nicht wieder passiert.
   Seite. Schwenkt etwas nach links und rechts (Wasserstrahl), verdeckte der Körper von schräg hinten
   die eine Seite – dort hoch und mittig hinter dem Fuchs. Wird vor dem Bauch gefangen (Kätzchen),
   verdeckte der Rücken den Fang über die Schulter – dort schräg von hinten und weit genug weg, dass der
-  ganze Fuchs im Bild bleibt.
+  ganze Fuchs im Bild bleibt. Was der Fuchs gebaut oder gerettet hat und beim Jubeln und Winken von vorn
+  gezeigt wird (der Schneemann im Winterwald, Dezember 2026), steht neben ihm, nie genau dahinter: Dort
+  verdeckte Tapsi den Schneemann bis auf den Hut. Der Träger rückt beim Umdrehen zur Seite, und die Kamera
+  nimmt beide in die Mitte.
+- **Was das Kind von weitem sehen soll, ist groß genug** (Winterwald, Dezember 2026): Ein Vogel, der aus
+  seinem Häuschen schaut, war acht Meter vor der Kamera ein paar Pixel groß. Ziele, deren Antwort klein ist
+  (eine Tür, ein Kopf), hängen näher und größer, und die Antwort wird in der Vorschau bei 844 × 390
+  vergrößert angesehen, bevor der Abstand feststeht.
+- **Der Wald, die Häuser, alles Stehende lässt den Weg frei**: Ein Ring aus Tannen um die Lichtung stand im
+  Winterwald zuerst quer über dem Weg, auf dem der Schlitten hineinfährt (`companions.test.ts` fand es, weil
+  Kiki dahinter verschwand). Wo Kulissen im Kreis oder in Reihen gesetzt werden, wird die Seite des Wegs
+  ausgelassen und mit einem Blick aus der Fahrt geprüft.
 - **Wo beide Arme vor dem Körper arbeiten** (Trommeln), steht die Kamera genau mittig und nah hinter
   den Schultern, nur wenig über dem Kopf, und schaut den Weg entlang: Pfoten und Trommeln neben dem
   Körper, und dahinter, worum es geht. Nie hoch und weit hinten mit dem Blick hinab auf die Trommeln –

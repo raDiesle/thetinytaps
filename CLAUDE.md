@@ -407,7 +407,13 @@ In a fresh worktree run `bun install` first.
   Szene“ in every language, so its aria label is translated with the rest), never over the picture. It is small and
   quiet and sizes itself – a game only places it – while ▶ is the big one (user request, 12 December 2026: children
   rarely tap back, they go on; `StepBack.test.ts`). Where ▶ stands bottom right, ◀ mirrors it: its middle level with
-  ▶'s and as far from the left edge as ▶'s from the right, never hugging the page's edge (user feedback, same day). One tap is one step there: a quick second tap (a child's
+  ▶'s and as far from the left edge as ▶'s from the right, never hugging the page's edge (user feedback, same day). The
+  stories read page by page and Gefühle print both into the page's margin instead (`PrintedArrow`, `StepBack printed`;
+  user choice of four drafts, 14 December 2026, Gefühle the same day): a hand-drawn ink square round a triangle, ▶ with
+  a light yellow wash, never a round button, paper, tape or shadow lying on the page – and ◀ sits low in the page's
+  bottom left corner, as far in as ▶ in the right one. Anything a game places at the screen's edge while playing stays
+  inside the page frame's line (`var(--frame)` and a few px): the frame's paper band lies over it further out and cut
+  off the outer edges of ◀ and ▶ in both games (`StepBack.test.ts`). One tap is one step there: a quick second tap (a child's
   hand often lands twice) changes nothing on the screen the first one just brought – every tap or key that turns to the
   next picture, page or choice asks `screenTap()` of `src/lib/tapGuard.ts`, and a screen that changes by itself calls
   `screenChanged()` (user feedback, November 2026; Gefühle, Abstillen, Aufs Töpfchen; `tapGuard.test.ts`). Captions of a picture always stand under it, never on it, in every phase – small, since only grown-ups read them, at the one size of every caption (`--caption-size` in `base.css`), and the picture takes all the room they leave. A story's sentence a grown-up reads aloud under its picture is set alike in every story and game (user feedback from Abstillen, November 2026, and from Was gehört zusammen?'s round captions): the book's serif with its first letter big and red, as Gefühle's day pages and scenes, Abstillen and Was gehört zusammen? do – never a face, weight or size of its own.
@@ -563,8 +569,9 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   child in their own words, a paper note in its top right corner, switched by one tap, switches its voice off
   (`VoiceSwitch` in `src/components/`, user decisions, November 2026). It is one and the same everywhere (user request,
   10 December 2026): clipped on beside the fullscreen note like ⚙️ (under it upright), one plain drawn sign on it that says „voice“ at
-  a glance – a mouth from the side, an open wedge in the fox's orange with sound waves, over a small slider, green and
-  right while on, the mouth shut and the slider grey and left while off (user choice of several drafts, 12 December
+  a glance – a mouth from the side, an open wedge in a soft fox's orange with sound waves, over a small slider, soft green and
+  right while on, the mouth shut and the slider grey and left while off, the note flat (no taller than the fullscreen note) and its colours muted
+  (user feedback, 14 December 2026: tall and bright it caught the eye too much) (user choice of several drafts, 12 December
   2026: „mehr verständlich, dass es um Stimme geht, einfach simpel“, „etwas, das man an- oder ausschaltet“; never a
   loudspeaker, read as music, a painted picture, too busy at a fingertip's size, nor a head or lips in profile, which
   looked unnatural) –, each tap telling for a moment on a small slip under it what it did („Voice off“ /

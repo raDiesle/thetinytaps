@@ -134,6 +134,9 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "katze",
     "schneemann",
   ],
+  // Only the stories the built site plays: one still `building` (catalog.ts, „Snowy Forest“) stays out, or the build
+  // would write a page at its address, the menu's search list it and „What's new“ call it new, while the start screen
+  // leaves it out – on the dev server it is opened from its card. It joins here when its mark is taken away.
   "/abenteuer/": ["schatzinsel", "wolkenreise", "feuerwehr"],
 };
 

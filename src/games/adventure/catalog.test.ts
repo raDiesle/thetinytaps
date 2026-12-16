@@ -7,6 +7,7 @@ import { FIRE_RESCUE } from "./stories/fireRescue";
 import { firstLanguage, STORY_LENGTHS, type Story, storyOfLength } from "./stories/story";
 import { storyTimes } from "./three/player";
 import { TREASURE_ISLAND } from "./stories/treasureIsland";
+import { WINTER_FOREST } from "./stories/winterForest";
 
 // The start screen loads neither three.js nor a story (code review R-P11, November 2026: its chunk was 1.17 MB, fetched
 // ahead from the book's table of contents): catalog.ts keeps what the cards need, each story and the player come by
@@ -28,7 +29,7 @@ describe("Bewegungsabenteuer's start screen stays small", () => {
     }
   });
 
-  const stories: Record<string, Story> = { schatzinsel: TREASURE_ISLAND, wolkenreise: CLOUD_TRIP, feuerwehr: FIRE_RESCUE };
+  const stories: Record<string, Story> = { schatzinsel: TREASURE_ISLAND, wolkenreise: CLOUD_TRIP, feuerwehr: FIRE_RESCUE, winterwald: WINTER_FOREST };
 
   test("the catalog lists every story once, with its title and language", () => {
     expect(STORIES.map((s): string => s.id).sort()).toEqual(Object.keys(stories).sort());

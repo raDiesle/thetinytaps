@@ -5,6 +5,7 @@ import { CLOUD_TRIP } from "../stories/cloudTrip";
 import { FIRE_RESCUE } from "../stories/fireRescue";
 import type { Story } from "../stories/story";
 import { TREASURE_ISLAND } from "../stories/treasureIsland";
+import { WINTER_FOREST } from "../stories/winterForest";
 import { Guide } from "./guide";
 import { quietStage, withoutScreen } from "./headless";
 import { storyFrame, storyPose, storyTimes, worldPose } from "./player";
@@ -58,6 +59,7 @@ for (const [name, story] of [
   ["Die Schatzinsel", TREASURE_ISLAND],
   ["Die Wolkenreise", CLOUD_TRIP],
   ["Fire Rescue", FIRE_RESCUE],
+  ["Snowy Forest", WINTER_FOREST],
 ] as const)
   heavyTest(`${name}: no material baked by its colour changes while the story plays`, () => {
     const { baked, changed } = changedBakes(story);

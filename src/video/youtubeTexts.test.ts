@@ -119,12 +119,24 @@ describe("the texts for YouTube (Y-18)", () => {
         "Abspannbildschirm und Infokarten",
         "Kategorie",
         "Lizenz",
+        "Shorts-Remixe",
         "Kommentare",
         "Sichtbarkeit",
       ])
         expect(sheet, `${id} ${language} ${field}`).toContain(`\n${field}: `);
       expect(sheet).toContain(`${FILE_NAME}.srt`);
     }
+  });
+
+  test("Shorts may borrow a song, never the potty's, and nothing of a video without one", () => {
+    const remix = (id: YouTubeVideoId) => youtubeSheet(id, "en").match(/\nShorts-Remixe: (.*)\n/)?.[1] ?? "";
+    for (const id of IDS) {
+      const video = YOUTUBE_VIDEOS[id] as { song: boolean; noAudioRemix?: boolean };
+      const audio = remix(id).startsWith("Nur Audio-Remixe");
+      expect(audio, id).toBe(video.song && !video.noAudioRemix);
+      if (!audio) expect(remix(id), id).toBe("Keine Remixe zulassen");
+    }
+    for (const id of IDS.filter((id) => id.startsWith("toepfchen"))) expect(remix(id), id).toBe("Keine Remixe zulassen");
   });
 
   test("the tool puts the files' name where the sheet holds its place", () => {

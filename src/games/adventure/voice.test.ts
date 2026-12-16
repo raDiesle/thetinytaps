@@ -7,6 +7,8 @@ import { FIRE_RESCUE } from "./stories/fireRescue";
 import { LANGUAGE as FIRE_RESCUE_LANGUAGE } from "./stories/fireRescue/lines";
 import { DEFAULT_TURN, firstLanguage, type Story, storyIn, toldIn } from "./stories/story";
 import { TREASURE_ISLAND } from "./stories/treasureIsland";
+import { WINTER_FOREST } from "./stories/winterForest";
+import { LANGUAGE as WINTER_FOREST_LANGUAGE } from "./stories/winterForest/lines";
 import { recordingName } from "@/lib/voiceName";
 import { spokenLines } from "./voiceId";
 
@@ -16,6 +18,7 @@ const STORIES = [
   { dir: "src/games/adventure/stories/treasureIsland", story: TREASURE_ISLAND, part: "🏝️ Die Schatzinsel" },
   { dir: "src/games/adventure/stories/cloudTrip", story: CLOUD_TRIP, part: "☁️ Die Wolkenreise" },
   { dir: "src/games/adventure/stories/fireRescue", story: FIRE_RESCUE, part: "🚒 Fire Rescue" },
+  { dir: "src/games/adventure/stories/winterForest", story: WINTER_FOREST, part: "❄️ Snowy Forest" },
 ];
 
 /** The story in every language it has, with the folder of its recordings. */
@@ -42,6 +45,7 @@ test("every lines.<language>.ts is a language of the app and listed in the story
 // The voice script reads a story's first language from its lines.ts, the app from the story.
 test("the voice script and the app agree on the language a story is written in", () => {
   expect(firstLanguage(FIRE_RESCUE)).toBe(FIRE_RESCUE_LANGUAGE);
+  expect(firstLanguage(WINTER_FOREST)).toBe(WINTER_FOREST_LANGUAGE);
   expect(firstLanguage(CLOUD_TRIP)).toBe("de");
 });
 

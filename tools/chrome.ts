@@ -53,17 +53,17 @@ export class Cdp {
     this.socket.send(JSON.stringify({ id, method, params }));
     // A call that never answers (a tap gesture on a page that hangs) fails after a while instead of stopping the run.
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
+      const stopWaiting = afterAwake(limitMs, () => {
         this.waiting.delete(id);
         reject(new Error(`${method} did not answer within ${limitMs / 1000} s`));
-      }, limitMs);
+      });
       this.waiting.set(id, {
         resolve: (v: unknown) => {
-          clearTimeout(timer);
+          stopWaiting();
           (resolve as (v: unknown) => void)(v);
         },
         reject: (e: Error) => {
-          clearTimeout(timer);
+          stopWaiting();
           reject(e);
         },
       });
@@ -92,6 +92,23 @@ export class Cdp {
   close() {
     this.socket.close();
   }
+}
+
+/**
+ * Calls `then` once the Mac was awake for `ms`, unless the returned function is called before. A plain timeout counts the
+ * time asleep too: the lid closed for a while ended seven renders at once, each on a call it had only just sent (15
+ * December 2026). Counted in ticks, of which a sleep costs at most one, so a render goes on where it stood.
+ */
+export function afterAwake(ms: number, then: () => void, tick = 1000) {
+  const step = Math.min(tick, ms);
+  let awake = 0;
+  const timer = setInterval(() => {
+    awake += step;
+    if (awake < ms) return;
+    clearInterval(timer);
+    then();
+  }, step);
+  return () => clearInterval(timer);
 }
 
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -146,10 +163,11 @@ export async function launchChrome(screen: Screen) {
   if (!port) throw new Error("Chrome did not start.");
   const tabs = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[];
   const cdp = await Cdp.connect(tabs.find((t) => t.type === "page")!.webSocketDebuggerUrl);
-  const stop = () => {
+  /** Ends Chrome; one that hangs takes `SIGKILL`, since it no longer listens to a polite end. */
+  const stop = (signal?: "SIGKILL") => {
     cdp.close();
-    chrome.kill();
-    rmSync(profile, { recursive: true, force: true });
+    chrome.kill(signal);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   };
   return { cdp, stop };
 }
