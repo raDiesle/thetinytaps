@@ -18,7 +18,7 @@ export const HI: SceneTranslation = {
     kirschbaum: {
       name: "चेरी का पेड़",
       gender: "m",
-      sentences: ["चेरी का पेड़ गुलाबी फूलों से खिलता है।", "वूह! फूल हवा में उड़ते हैं।", "बसंत में पेड़ों पर फूल खिलते हैं।"],
+      sentences: ["चेरी के पेड़ पर गुलाबी फूल खिलते हैं।", "वूह! फूल हवा में उड़ते हैं।", "बसंत में पेड़ों पर फूल खिलते हैं।"],
     },
     amselnest: { name: "घोंसला", gender: "m", sentences: ["चीं, चीं! छोटी चिड़ियों को भूख लगी है।", "चिड़िया मम्मी एक कीड़ा लाती है।"] },
     gartenhaus: { name: "कोठरी", gender: "f", sentences: ["कोठरी का दरवाज़ा खुलता है।", "अंदर कौन है?", "कोठरी में बगीचे का सामान रहता है।"] },
@@ -36,7 +36,7 @@ export const HI: SceneTranslation = {
       gender: "m",
       sentences: ["चॉकलेट खरगोश सुनहरा चमकता है।", "टुन! चॉकलेट खरगोश के पास एक घंटी है।", "उम्म, चॉकलेट!"],
     },
-    forsythie: { name: "पीली झाड़ी", gender: "f", sentences: ["झाड़ी पीली-पीली खिलती है।", "सरसर, करती है झाड़ी।"] },
+    forsythie: { name: "पीली झाड़ी", gender: "f", sentences: ["झाड़ी पीले फूलों से भरी है।", "सरसर, करती है झाड़ी।"] },
     gruenesei: { name: "हरा अंडा", gender: "m", sentences: ["वहाँ, झाड़ी के नीचे! एक हरा अंडा!", "हरा अंडा लुढ़कता है।"] },
     hohlerbaum: {
       name: "पुराना पेड़",
@@ -51,7 +51,7 @@ export const HI: SceneTranslation = {
     hummel: { name: "भौंरा", gender: "m", sentences: ["भिन, भिन! भौंरा फूलों की ओर उड़ता है।", "भौंरा मोटा और रोएँदार है।"] },
     bollerwagen: { name: "हाथगाड़ी", gender: "f", sentences: ["हाथगाड़ी चलती है।", "हाथगाड़ी में अंडे और फूल हैं।"] },
     osterglocken: { name: "डैफ़ोडिल", gender: "m", plural: true, sentences: ["टन, टन! डैफ़ोडिल घंटी बजाते हैं।", "डैफ़ोडिल पीले हैं।"] },
-    zitronenfalter: { name: "तितली", gender: "f", sentences: ["पीली तितली फड़फड़ाती है।", "ये तितली नींबू जैसी पीली है।"] },
+    zitronenfalter: { name: "तितली", gender: "f", sentences: ["पीली तितली फड़फड़ाती है।", "यह तितली नींबू जैसी पीली है।"] },
     regenwurm: { name: "केंचुआ", gender: "m", sentences: ["हेलो, केंचुए!", "केंचुआ मिट्टी में रहता है।"] },
     osterhase: {
       name: "ईस्टर खरगोश",

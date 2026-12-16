@@ -545,7 +545,7 @@ const COLOURS: Localized = {
   de: "Farbschema",
   en: "Color scheme",
   zh: "配色",
-  hi: "रंग योजना",
+  hi: "रंगों का मेल",
   es: "Combinación de colores",
   ar: "نظام الألوان",
   ru: "Цветовая схема",

@@ -36,7 +36,7 @@ const WHO_PLAYS: EnglishFirst = {
   de: "Wer spielt?",
   ru: "Кто играет?",
   zh: "谁来玩？",
-  hi: "किसकी बारी?",
+  hi: "कौन खेल रहा है?",
   es: "¿Quién juega?",
   ar: "من يلعب؟",
 };
@@ -173,7 +173,7 @@ export function RoomNotes() {
         ru: "О Little Steps to Grow и отзывы",
         en: "About Little Steps to Grow & feedback",
         zh: "关于 Little Steps to Grow 与反馈",
-        hi: "Little Steps to Grow के बारे में और सुझाव",
+        hi: "Little Steps to Grow के बारे में, और आपकी राय",
         es: "Acerca de Little Steps to Grow y opiniones",
         ar: "عن Little Steps to Grow والملاحظات",
       })}

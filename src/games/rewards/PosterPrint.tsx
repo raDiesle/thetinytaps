@@ -256,7 +256,7 @@ export function PosterPrint({
               value={turn}
               onChange={(value) => onChange({ turn: value })}
               options={[
-                { value: "landscape", label: t({ en: "Landscape", de: "Quer", zh: "横版", hi: "लेटा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" }) },
+                { value: "landscape", label: t({ en: "Landscape", de: "Quer", zh: "横版", hi: "आड़ा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" }) },
                 { value: "portrait", label: t({ en: "Portrait", de: "Hoch", zh: "竖版", hi: "खड़ा", es: "Vertical", ar: "طولي", ru: "Вертикально" }) },
               ]}
             />

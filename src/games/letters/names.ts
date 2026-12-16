@@ -23,7 +23,7 @@ export const FREE_BLURB: Localized = {
   ru: "Клавиша – буква, картинка и слово",
   en: "Each key: a letter, a picture, a word",
   zh: "每个键都有字母、图片和词语",
-  hi: "हर कुंजी अक्षर, तस्वीर और शब्द दिखाती है",
+  hi: "हर बटन अक्षर, तस्वीर और शब्द दिखाता है",
   es: "Cada tecla muestra letra, dibujo y palabra",
   ar: "كل زر يظهر حرفا وصورة وكلمة",
 };

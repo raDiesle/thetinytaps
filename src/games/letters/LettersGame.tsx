@@ -75,7 +75,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
               ru: "Подсвечивать нужную клавишу, если поиск затянулся",
               en: "Light up the right key when it takes a while",
               zh: "找得久了，让要找的键亮起来",
-              hi: "देर लगे तो ढूँढा जा रहा बटन चमकाएँ",
+              hi: "देर लगे तो वह बटन चमके जिसे ढूँढना है",
               es: "Iluminar la tecla buscada si tarda",
               ar: "إضاءة الزر المطلوب إذا طال البحث",
             })

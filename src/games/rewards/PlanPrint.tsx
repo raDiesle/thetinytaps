@@ -86,7 +86,7 @@ const CARDS_NOTE: Localized = {
   de: "Karten aus Normalpapier halten laminiert mit Klettpunkten (keine kleinen Magnete – unter drei Jahren können sie verschluckt werden): so legt Ihr Kind den Tag selbst, und geschaffte Karten wandern in eine „Fertig“-Tasche.",
   en: "Plain paper cards, laminated, hold with Velcro dots (no small magnets – children under three can swallow them): this way your child lays out the day, and finished cards go into a “Done” pocket.",
   zh: "普通纸做的卡片过塑后用魔术贴固定（不要用小磁铁——三岁以下的孩子可能会吞下去）：这样孩子能自己摆出一天的安排，完成的卡片放进“完成”袋里。",
-  hi: "सादे कागज़ के कार्ड लैमिनेट करके वेल्क्रो डॉट से टिकते हैं (छोटे चुंबक नहीं – तीन साल से छोटे बच्चे उन्हें निगल सकते हैं): ऐसे बच्चे अपना दिन खुद सजा सकते हैं, और पूरे हुए कार्ड „हो गया“ वाली जेब में जाते हैं।",
+  hi: "सादे कागज़ के कार्ड लैमिनेट करके वेल्क्रो डॉट से टिकते हैं (छोटे चुंबक नहीं – तीन साल से छोटे बच्चे उन्हें निगल सकते हैं): ऐसे बच्चे अपना दिन खुद सजा सकते हैं, और पूरे हुए कार्ड “हो गया” वाली जेब में जाते हैं।",
   es: "Las tarjetas de papel normal, plastificadas, se sujetan con puntos de velcro (nada de imanes pequeños: los menores de tres años pueden tragárselos): así su peque coloca el día, y las tarjetas hechas pasan a una bolsita de «Hecho».",
   ar: "تثبت البطاقات من الورق العادي بعد تغليفها بنقاط الفيلكرو (لا مغناطيسات صغيرة – قد يبتلعها الأطفال دون الثالثة): هكذا يرتّب الطفل يومه بنفسه، وتنتقل البطاقات المنجزة إلى جيب «انتهى».",
   ru: "Карточки из обычной бумаги после ламинирования держатся на липучках (никаких маленьких магнитов – дети до трёх лет могут их проглотить): так ребёнок сам выкладывает свой день, а выполненные карточки отправляются в кармашек «Готово».",

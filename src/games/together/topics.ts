@@ -37,7 +37,7 @@ export const TOPICS: Record<TopicId, Topic> = {
       ru: "Детский сад и школа",
       en: "Daycare & school",
       zh: "幼儿园和学校",
-      hi: "नर्सरी और स्कूल",
+      hi: "प्ले स्कूल और स्कूल",
       es: "Guardería y colegio",
       ar: "الحضانة والمدرسة",
     },

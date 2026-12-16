@@ -10,7 +10,7 @@ export const HI: Record<string, string> = {
   // Titles of the stories and levels (start screen, „Weiter“ button)
   Pfannkuchen: "पैनकेक",
   "Gute Nacht": "शुभ रात्रि",
-  Pfützen: "पोखर",
+  Pfützen: "पानी के गड्ढे",
   "Der Drachen": "पतंग",
   "Der Ball rollt weg": "गेंद लुढ़क गई",
   "Der Luftballon": "गुब्बारा",

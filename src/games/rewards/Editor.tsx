@@ -300,7 +300,7 @@ export function Editor({
               de: "Zum Beispiel nur Kita-Tage, oder ohne die Tage bei Oma. Die Woche beginnt jeden Montag von selbst neu, der Monat an jedem Ersten.",
               en: "For example only daycare days, or without the days at Grandma’s. The week starts afresh by itself every Monday, the month on the first.",
               zh: "例如只选上幼儿园的日子，或去掉在奶奶家的日子。每周一自动开始新的一周，每月一号开始新的一个月。",
-              hi: "जैसे सिर्फ़ प्लेस्कूल वाले दिन, या दादी के घर वाले दिनों के बिना। हफ़्ता हर सोमवार अपने-आप नए सिरे से शुरू होता है, महीना हर पहली तारीख़ को।",
+              hi: "जैसे सिर्फ़ प्ले स्कूल वाले दिन, या दादी के घर वाले दिनों के बिना। हफ़्ता हर सोमवार अपने-आप नए सिरे से शुरू होता है, महीना हर पहली तारीख़ को।",
               es: "Por ejemplo, solo los días de guardería, o sin los días en casa de la abuela. La semana empieza de nuevo cada lunes, y el mes, cada día uno.",
               ar: "مثلًا أيام الحضانة فقط، أو دون الأيام عند الجدّة. يبدأ الأسبوع من جديد تلقائيًا كل يوم اثنين، والشهر في أوله.",
               ru: "Например, только дни садика или без дней у бабушки. Неделя сама начинается заново каждый понедельник, месяц – каждое первое число.",

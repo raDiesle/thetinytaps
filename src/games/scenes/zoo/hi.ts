@@ -43,7 +43,7 @@ export const HI: SceneTranslation = {
     seehund: { name: "सील", gender: "f", sentences: ["आउ, आउ! सील गेंद से खेलती है।", "सील अपने पंखों से ताली बजाती है।"] },
     erdmaennchen: { name: "मीरकैट", gender: "m", sentences: ["अरे! मीरकैट बिल से झाँकता है।", "मीरकैट अच्छे से पहरा देता है।"] },
     schmetterling: { name: "तितली", gender: "f", sentences: ["तितली फूलों की ओर उड़ती है।", "तितली पीली है।"] },
-    schildkroete: { name: "कछुआ", gender: "m", sentences: ["कछुआ अपने खोल में छिप जाता है।", "हेलो! वो फिर आ गया।"] },
+    schildkroete: { name: "कछुआ", gender: "m", sentences: ["कछुआ अपने खोल में छिप जाता है।", "हेलो! वह फिर आ गया।"] },
     krokodil: { name: "मगरमच्छ", gender: "m", sentences: ["खप! मगरमच्छ मुँह खोलता और बंद करता है।", "मगरमच्छ हरा है।"] },
     nilpferd: { name: "दरियाई घोड़ा", gender: "m", sentences: ["दरियाई घोड़ा बहुत बड़ा मुँह खोलता है।", "ब्लब! दरियाई घोड़ा नदी में नहाता है।"] },
     pelikan: { name: "पेलिकन", gender: "m", sentences: ["झप! पेलिकन एक मछली पकड़ता है।", "पेलिकन की चोंच बड़ी है।"] },

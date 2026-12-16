@@ -26,7 +26,7 @@ export function ScenesMenu() {
     ru: "Живые картинки",
     en: "Living Pictures",
     zh: "会动的图画",
-    hi: "जीवित तस्वीरें",
+    hi: "जीवंत तस्वीरें",
     es: "Dibujos vivos",
     ar: "صور حية",
   });

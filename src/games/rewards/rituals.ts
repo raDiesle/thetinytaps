@@ -130,7 +130,7 @@ export const RITUALS: Ritual[] = [
       de: "Nach Kita oder Schule",
       en: "After daycare or school",
       zh: "从幼儿园或学校回来后",
-      hi: "प्लेस्कूल या स्कूल के बाद",
+      hi: "प्ले स्कूल या स्कूल के बाद",
       es: "Después de la guardería o el colegio",
       ar: "بعد الحضانة أو المدرسة",
       ru: "После садика или школы",

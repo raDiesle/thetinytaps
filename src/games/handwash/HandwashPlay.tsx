@@ -373,7 +373,7 @@ export function HandwashPlay({ video }: { video?: VideoRun }) {
     en: "Your own hands over the basin, washed step by step",
     de: "Die eigenen Hände über dem Waschbecken, Schritt für Schritt gewaschen",
     zh: "自己的小手在洗手池上，一步一步洗干净",
-    hi: "सिंक के ऊपर अपने हाथ, एक-एक कदम धुलते हुए",
+    hi: "सिंक के ऊपर तुम्हारे अपने हाथ, क़दम-दर-क़दम धुलते हुए",
     es: "Tus propias manos sobre el lavabo, lavadas paso a paso",
     ar: "يداك فوق المغسلة، تُغسلان خطوة بخطوة",
     ru: "Твои ручки над раковиной, моем шаг за шагом",

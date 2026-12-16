@@ -189,7 +189,7 @@ const WORDS = {
 const SHAPE_NAMES: Record<PhotoShape, EnglishFirst> = {
   portrait: { en: "Portrait", de: "Hoch", zh: "竖版", hi: "खड़ा", es: "Vertical", ar: "طولي", ru: "Вертикально" },
   square: { en: "Square", de: "Quadrat", zh: "方形", hi: "चौकोर", es: "Cuadrado", ar: "مربع", ru: "Квадрат" },
-  landscape: { en: "Landscape", de: "Quer", zh: "横版", hi: "लेटा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" },
+  landscape: { en: "Landscape", de: "Quer", zh: "横版", hi: "आड़ा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" },
 };
 
 /** An original opened for editing: its key, the picture read and the recipe being changed. */

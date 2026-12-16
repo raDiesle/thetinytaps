@@ -20,7 +20,7 @@ export const HANDWASH_BLURB: EnglishFirst = {
   en: "Washing hands step by step, to the beat",
   de: "Hände waschen Schritt für Schritt, im Takt",
   zh: "跟着节拍，一步一步洗手",
-  hi: "ताल पर, एक-एक कदम हाथ धोना",
+  hi: "ताल के साथ, क़दम-दर-क़दम हाथ धोना",
   es: "Lavarse las manos paso a paso, al ritmo",
   ar: "غسل اليدين خطوة بخطوة، على الإيقاع",
   ru: "Моем руки шаг за шагом, в ритме",

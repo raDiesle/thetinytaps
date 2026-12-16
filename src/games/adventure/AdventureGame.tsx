@@ -93,7 +93,7 @@ export function AdventureGame() {
         de: "Bewegungsabenteuer",
         en: "Move-Along Adventures",
         zh: "动起来大冒险",
-        hi: "हलचल वाले रोमांच",
+        hi: "हिलो-डुलो रोमांच",
         es: "Aventuras en movimiento",
         ar: "مغامرات الحركة",
         ru: "Приключения в движении",

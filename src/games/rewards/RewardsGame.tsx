@@ -82,7 +82,7 @@ const ASK_DELETE_BOARD: Localized = {
   de: "„{name}“ ganz löschen?",
   en: "Delete “{name}” completely?",
   zh: "彻底删除“{name}”吗？",
-  hi: "„{name}“ पूरी तरह मिटाएँ?",
+  hi: "“{name}” पूरी तरह मिटाएँ?",
   es: "¿Borrar «{name}» por completo?",
   ar: "حذف «{name}» نهائيًا؟",
   ru: "Удалить «{name}» полностью?",

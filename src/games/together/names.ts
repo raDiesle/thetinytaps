@@ -9,7 +9,7 @@ export const TOGETHER_TITLE: Localized = {
   ru: "Что подходит друг к другу?",
   en: "What Goes Together?",
   zh: "什么和什么是一对？",
-  hi: "किसके साथ क्या?",
+  hi: "क्या किसके साथ जाता है?",
   es: "¿Qué va junto?",
   ar: "ما الذي يتناسب معا؟",
 };
