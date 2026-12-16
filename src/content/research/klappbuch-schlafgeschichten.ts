@@ -20,7 +20,6 @@ export const klappbuchSchlafgeschichten: Research = {
     "Länge: Elternratgeber nennen 5 bis 10 Minuten (nur aus Such-Auszügen). Mit etwa 24 Seiten und einem Satz pro Seite liegen wir bei 5 bis 8 Minuten.",
     "Gesucht wird vor allem schlicht: „einschlafgeschichte kinder“ mit „kurz“, „2 jahre“, „hase“, „dino“, „einhorn“, auf Englisch „calming bedtime story for toddlers“ und „… with pictures“. „Interactive bedtime story“ und „choose your own adventure for preschoolers“ gibt es auf Englisch, auf Deutsch kam zum Mitmachen oder Entscheiden kein Vorschlag. Titel und Suchtexte sagen also zuerst „Einschlafgeschichte“, erst danach „Klappbuch“.",
     "Vorgehen: 1) Der Nutzer wählt die ersten Geschichten. 2) Drei Probeseiten mit Klappe, Zudecken und Licht aus, angesehen auf Handy und Tablet. 3) Eine Geschichte ganz: erst der Text, dann zwei Schlüsselbilder für den Stil, dann der Rest. 4) Mit einem Kind vorlesen und ändern, was stört. 5) Erst dann die zweite und die dritte, diese mit Wahl, und das eigene Buch im Regal. Vorschlag für die ersten drei: „Das letzte Licht im Wald“ (Q-03), „Wer ist wach, wenn ich schlafe?“ (Q-05), „Oma Bärs Flickendecke“ (Q-10).",
-    "Nachtrag vom 16. Dezember 2026, auf die Frage nach weiteren Sorten fürs Buch und danach, was Eltern suchen: rund 85 Google-Suchvorschläge auf Deutsch und Englisch, wieder ohne Mengen. Eltern suchen zweierlei. Erstens etwas für heute Abend: kurze Geschichten („3 minuten“, mit Bagger, Feuerwehr, Dino, Einhorn), Traumreisen, Schlaflieder mit Text, Massagegeschichten, Wimmelbuch, Reime, Geschichten mit dem Namen des Kindes. Zweitens Hilfe bei einer Sorge: steht immer wieder auf, zu früh wach, schläft nur mit Mama ein, Angst im Dunkeln, Albträume, Nachtschreck, Zeitumstellung. Daraus Q-19 bis Q-31. Zu „klappbuch gute nacht“ kam kein Vorschlag: Das Klappbuch ist ein Grund zu bleiben, gefunden wird das Buch über die Sorgen und die kurzen Geschichten.",
   ],
   topics: [
     {
@@ -59,60 +58,6 @@ export const klappbuchSchlafgeschichten: Research = {
       ],
       ideas: ["Q-10", "Q-11", "Q-13", "Q-14", "Q-15"],
     },
-    {
-      emoji: "🚪",
-      title: "Sorgen am Abend und in der Nacht",
-      searches: [
-        "kind steht abends immer wieder auf",
-        "kind wacht zu früh auf",
-        "kind schläft nur mit mama ein",
-        "kind will nicht alleine schlafen",
-        "nachtschreck kind",
-        "kind albträume was tun",
-        "zeitumstellung kleinkind",
-        "toddler won’t stay in bed",
-        "bedtime pass",
-      ],
-      ideas: ["Q-22", "Q-30"],
-    },
-    {
-      emoji: "⏱️",
-      title: "Kurz und mit dem Lieblingshelden",
-      searches: [
-        "kurze gute nacht geschichte 3 minuten",
-        "one minute bedtime stories",
-        "gute nacht geschichte bagger",
-        "gute nacht geschichte feuerwehr",
-        "gute nacht geschichte dinosaurier",
-        "gute nacht geschichte einhorn",
-      ],
-      ideas: ["Q-21"],
-    },
-    {
-      emoji: "🤲",
-      title: "Zur Ruhe kommen ohne Bildschirm",
-      searches: ["massagegeschichte kinder", "traumreise kinder einschlafen", "meditation kinder einschlafen", "bedtime yoga for kids"],
-      ideas: ["Q-19", "Q-20", "Q-28"],
-    },
-    {
-      emoji: "🎵",
-      title: "Lieder und Reime",
-      searches: ["schlaflieder für kinder text", "lullabies for toddlers", "gute nacht reime kinder"],
-      ideas: ["Q-24", "Q-29"],
-    },
-    {
-      emoji: "🧸",
-      title: "Andere Arten von Büchern",
-      searches: [
-        "personalisierte gute nacht geschichte",
-        "gute nacht geschichte mit namen",
-        "gute nacht wimmelbuch",
-        "bilderbuch ohne text",
-        "wie schlafen tiere",
-        "warum müssen kinder schlafen",
-      ],
-      ideas: ["Q-23", "Q-25", "Q-26", "Q-27"],
-    },
   ],
   games: [],
   excluded: [
@@ -132,20 +77,8 @@ export const klappbuchSchlafgeschichten: Research = {
       title: "Die Wörter „Choose Your Own Adventure“ in Titel oder Suchtexten",
       why: "Der Name ist nach unserem Wissen eine Marke (Chooseco, USA; nicht im Register nachgesehen). Eigene Worte: „Du entscheidest“, „you choose what happens next“.",
     },
-    {
-      title: "Weißes Rauschen und Einschlafgeräusche",
-      why: "Viel gesucht, aber das Gerät läuft dann die Nacht am Bett, und „weißes rauschen baby gefährlich“ steht gleich dabei. Dafür gibt es eigene Apps und Geräte.",
-    },
-    {
-      title: "Fingerspiele und ein Adventskalender mit 24 Geschichten",
-      why: "Beides wird gesucht, aber Fingerspiele (N-35) und den Adventskalender (N-47) hat der Nutzer schon abgelehnt. „24 geschichten bis weihnachten“ bleibt nur als Hinweis notiert.",
-    },
-    {
-      title: "Gute-Nacht-Gebete",
-      why: "Werden gesucht, je nach Glauben verschieden. Das entscheidet jede Familie selbst.",
-    },
   ],
-  ideas: ["Q-02", "Q-16", "Q-18", "Q-31"],
+  ideas: ["Q-02", "Q-16", "Q-18"],
   sources: [
     { label: "Takacs, Swart & Bus 2015: Technology-enhanced storybooks (Meta-Analyse)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4647204" },
     { label: "JAMA Pediatrics 2024: Toddler Screen Use Before Bed (Bedtime Boost)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11581737/" },

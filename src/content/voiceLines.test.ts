@@ -5,6 +5,7 @@ import { CATEGORIES } from "./games";
 import { RECORDED_GAMES } from "./recordedLines";
 import { voiceId } from "@/lib/voiceName";
 import { INLINE_LINES, stillToRecord, voiceLines } from "./voiceLines";
+import { mp3sIn } from "../../tools/mediaList";
 
 const GAMES = voiceLines();
 const HREFS = new Set(CATEGORIES.flatMap((c) => c.games.flatMap((g) => [g.href, ...(g.also ?? [])])));
@@ -33,9 +34,7 @@ describe("lines still to record", () => {
   test("a line with a German or English recording is never still to record", () => {
     const recorded = new Set(
       RECORDED_GAMES.flatMap((game) =>
-        [game.folder, join(game.folder, "en")].flatMap((dir) =>
-          existsSync(dir) ? readdirSync(dir).flatMap((name) => (name.endsWith(".mp3") ? [name.slice(0, -4).replace(/^en-/, "")] : [])) : [],
-        ),
+        [game.folder, join(game.folder, "en")].flatMap((dir) => mp3sIn(dir).map((name) => name.slice(0, -4).replace(/^en-/, ""))),
       ),
     );
     const wrong = stillToRecord(GAMES).flatMap((game) =>

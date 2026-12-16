@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import index from "../index.html";
 import { DEV_FILES } from "./appPlugin";
+import { localMp3, pullMedia } from "./mediaStore";
 import { safePath } from "./safePath";
 import { askedPort, serveOnFreePort } from "./serve";
 
@@ -18,7 +19,16 @@ const fileOf = (root: string, prefix: string) => async (request: Request) => {
   const found = safePath(root, new URL(request.url).pathname.slice(prefix.length));
   if ("status" in found) return new Response("Not found", { status: found.status });
   const file = Bun.file(found.path);
-  return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
+  if (await file.exists()) return new Response(file);
+  // An MP3 that is only on the media host plays from its second copy on this computer (tools/mediaStore.ts).
+  if (!found.path.endsWith(".mp3")) return new Response("Not found", { status: 404 });
+  try {
+    const copy = await localMp3(found.path);
+    return copy ? new Response(Bun.file(copy)) : new Response("Not found", { status: 404 });
+  } catch (error) {
+    console.warn(`media host: ${error instanceof Error ? error.message : error}`);
+    return new Response("The media host did not answer", { status: 502 });
+  }
 };
 
 /** public/ as it is: /manifest.webmanifest, /icons/…, /images/…. */
@@ -32,6 +42,14 @@ const server = serveOnFreePort(askedPort(3000), {
   development: { hmr: true, console: true },
 });
 console.log(`Little Steps to Grow: http://localhost:${server.port}/`);
+
+// The second copy of the recordings that are only on R2 fills itself here, so this computer always has one. Not in a
+// cloud session, whose disk is thrown away.
+if (!process.env.CLAUDE_CODE_REMOTE)
+  pullMedia().then(({ fetched, failed }) => {
+    if (fetched) console.log(`media-store: ${fetched} recordings fetched from the media host`);
+    if (failed.length) console.warn(`media-store: ${failed.length} recordings could not be fetched (${failed[0]})`);
+  });
 
 // Started by tools/dev.ts: when that ends without stopping this one (killed hard), end too instead of
 // keeping the port.

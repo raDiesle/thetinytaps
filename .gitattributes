@@ -5,3 +5,5 @@
 *.woff2 binary -delta
 *.jpg binary -delta
 *.wav binary -delta
+# The lists of the MP3s on Cloudflare R2 (tools/mediaList.ts): two branches' new lines both stay.
+media.txt merge=union
