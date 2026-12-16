@@ -179,6 +179,7 @@ export const SEO_PATHS: string[] = [
   "/flaeschchen/kurz/",
   "/grosses-bett/",
   "/grosses-bett/eigenes-bett/",
+  "/letztes-licht/",
   "/abstillen/",
   "/abstillen/nachts/",
   "/abstillen/kurz/",
@@ -215,6 +216,8 @@ const WAITING_PATHS: string[] = [
   // The long everyday stories of 16 December 2026 (H-12, H-107).
   "/alltagsgeschichten/geschwister/",
   "/alltagsgeschichten/zahnarzt/",
+  // The flap story of the book „Schlafen“ (Q-03), its pictures in the queue since 16 December 2026.
+  "/letztes-licht/",
 ];
 
 /** Whether a page should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet, and the waiting stories. */

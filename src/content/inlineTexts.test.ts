@@ -50,7 +50,7 @@ const FOLDERS: Record<string, string[]> = {
   "/schnullerfee/": ["src/games/pacifierstory", "src/games/pacifiertree"],
   "/kita/": ["src/games/kitastory", "src/games/childminder"],
   "/haare-waschen/": ["src/games/hairstory", "src/games/hairshower"],
-  "/grosses-bett/": ["src/games/bedstory", "src/games/ownbed"],
+  "/grosses-bett/": ["src/games/bedstory", "src/games/ownbed", "src/games/lastlight"],
   "/haende-waschen/": ["src/games/handwash"],
   "/alltagsgeschichten/": ["src/games/everyday"],
   "/flaeschchen/": ["src/games/bottlestory"],

@@ -1,5 +1,6 @@
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DevTag } from "@/components/DevTag";
+import { type FlapBook, FlapPicture, useFlaps, usePartsAhead } from "@/components/FlapPicture";
 import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import { useInnerBack } from "@/components/GameShell";
 import { FOR_PARENTS, type ParentsNote, ParentsPage } from "@/components/ParentsPage";
@@ -9,6 +10,7 @@ import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { VoiceSwitch } from "@/components/VoiceSwitch";
 import type { TextsLanguageId } from "@/content/texts";
 import { PROD } from "@/lib/buildInfo";
+import { LIGHT_INK_FROM, partsOf } from "@/lib/flaps";
 import { useAppLanguage, useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
 import { playPageTurn, playRandomNote } from "@/lib/sfx";
@@ -93,6 +95,9 @@ const BACK = { de: "Zurückblättern", en: "Page back", zh: "上一页", hi: "�
  * recordings in the app language – a page without one stays silent, never German in another language. The note in the
  * top right corner switches it off for grown-ups who read themselves (`VoiceSwitch`, which places itself). Only the
  * page on screen and the next one are loaded, nothing while it is off.
+ *
+ * With `flaps` it is a flap book (idea Q-01): paper parts lie on the pictures, a tap moves them, and only ▶ and → turn
+ * the page – any other tap ripples and any other key moves the page's flap, so a child playing with a door never skips on.
  */
 export function ChapterBook({
   chapters: written,
@@ -106,6 +111,7 @@ export function ChapterBook({
   sections,
   pageCount,
   parents,
+  flaps: flapBook,
   opensAt,
   onContents,
   onAgain = onContents,
@@ -150,6 +156,8 @@ export function ChapterBook({
    * page in the address, so `opensAt` one past the last page opens it.
    */
   parents?: { title: string; note: ParentsNote };
+  /** Paper parts on its pictures that a tap moves (`FlapPicture.tsx`); then only ▶ turns the page. */
+  flaps?: FlapBook;
   /** The page to open on (its place in the story, from 0): the first, or the one a link names. */
   opensAt: number;
   /** Back to the book's choice of stories (`StoryChoice.tsx`): the corner, ◀ on the first page and „Nochmal“. */
@@ -212,6 +220,10 @@ export function ChapterBook({
     return hush;
   }, [voice, reading, said, saidIn, english, aheadKey]);
 
+  const flaps = useFlaps(flapBook, pages[index].id);
+  const partsAhead = flapBook?.pages[pages[index + 1]?.id];
+  usePartsAhead(flapBook, partsAhead ? partsOf(partsAhead) : []);
+
   const show = useCallback(
     (next: number) => {
       indexRef.current = next;
@@ -242,6 +254,9 @@ export function ChapterBook({
     show(now + 1);
   };
 
+  /** A tap or key that moves and turns nothing in a flap book: only rings, it is bedtime there. */
+  const miss = (x?: number, y?: number) => ripple(x, y);
+
   /** A page back, or from the first page back to the choice; `StepBack` and ← have asked `screenTap` already. */
   const back = () => {
     playPageTurn(0.6);
@@ -255,7 +270,10 @@ export function ChapterBook({
       if (e.key === "ArrowLeft" || e.key === "Backspace") {
         if (screenTap()) back();
         else ripple();
-      } else forward();
+      } else if (!flapBook || e.key === "ArrowRight" || e.key === "PageDown") forward();
+      else if (e.target instanceof HTMLButtonElement && (e.key === "Enter" || e.key === " "))
+        return; // The button in focus answers by itself.
+      else if (!flaps.tapAny()) miss();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -267,9 +285,16 @@ export function ChapterBook({
   const last = index === LAST;
 
   return (
-    <div className="cb-play" onPointerDown={(e: PointerEvent) => forward(e.clientX, e.clientY)}>
+    <div
+      className={flapBook ? "cb-play fp-book" : "cb-play"}
+      data-night={flapBook && flaps.dusk >= LIGHT_INK_FROM ? "" : undefined}
+      onPointerDown={(e: PointerEvent) => (flapBook ? miss : forward)(e.clientX, e.clientY)}
+    >
+      {flapBook && <div className="fp-dusk" style={{ opacity: flaps.dusk }} />}
       <div className="cb-picture-room">
-        {picture ? (
+        {flapBook ? (
+          <FlapPicture key={page.id} book={flapBook} pageId={page.id} picture={picture} flaps={flaps} onMiss={miss} />
+        ) : picture ? (
           <img key={page.id} className="cb-picture" src={picture} alt="" draggable={false} />
         ) : (
           <div key={page.id} className="cb-picture cb-placeholder">

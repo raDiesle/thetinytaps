@@ -1,0 +1,189 @@
+/*
+ * A flap book's page (`FlapPicture`, idea Q-01): the painted picture and the paper parts lying on it. Each part is a
+ * small layer of its own (.fp-move) that only its transform moves; its paper edge and shadow are a filter on the
+ * picture inside, painted once with it. Lights are a glow and a darkness, each a still gradient whose opacity changes.
+ * Nothing moves but what a tap moves (the transitions below), over `--fp-ms`.
+ */
+
+.fp-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.fp-ground,
+.fp-thing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fp-ground {
+  object-fit: cover;
+}
+
+.fp-thing {
+  pointer-events: none;
+}
+
+.fp-part,
+.fp-glow,
+.fp-dark,
+.fp-spot {
+  position: absolute;
+}
+
+.fp-part {
+  perspective: 900px;
+  transition: opacity 0.6s ease;
+}
+
+/* Changed behind a flap: at once, when the flap has come to lie over it. */
+.fp-part.fp-covered {
+  transition: opacity 0s linear calc(var(--fp-ms) * 0.85);
+}
+
+.fp-move {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transition: transform var(--fp-ms) cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+
+.fp-move[data-edge="left"] {
+  transform-origin: 0 50%;
+}
+
+.fp-move[data-edge="right"] {
+  transform-origin: 100% 50%;
+}
+
+.fp-move[data-edge="top"] {
+  transform-origin: 50% 0;
+}
+
+.fp-move[data-edge="bottom"] {
+  transform-origin: 50% 100%;
+}
+
+/* Cut out of paper: a thin pale edge all round, and the shadow it throws on the page. */
+.fp-paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1.2px 0 0 #fffaf0) drop-shadow(-1.2px 0 0 #fffaf0) drop-shadow(0 1.2px 0 #fffaf0) drop-shadow(0 -1.2px 0 #fffaf0)
+    drop-shadow(1px 3px 3px #1a153066);
+}
+
+/* A light goes out once the flap before it has shut. */
+.fp-glow,
+.fp-dark {
+  transition: opacity 0.9s ease calc(var(--fp-ms) * 0.7);
+}
+
+.fp-glow {
+  background: radial-gradient(closest-side, #ffe9a8b8, #ffd47a80 45%, #ffc65a33 72%, #ffc65a00);
+}
+
+.fp-dark {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #141a3ab8, #141a3a8c 60%, #141a3a00);
+}
+
+.fp-dark.fp-all {
+  inset: 0;
+  border-radius: 0;
+  background: #101633b3;
+}
+
+.fp-dark.fp-pane {
+  border-radius: 6%;
+  background: #141a3ae0;
+}
+
+.fp-spot {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fp-spot:focus-visible {
+  outline: 4px solid #ffd43b;
+  outline-offset: 2px;
+}
+
+/*
+ * The paper round the picture gets darker with the story (`FlapPage.dusk`): a layer of night blue over the page's cream,
+ * under everything on it, its opacity the dusk. From `LIGHT_INK_FROM` on the words and arrows are printed in light ink
+ * (`data-night` on `.cb-play`).
+ */
+.fp-dusk {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #171d3d;
+  transition: opacity 1.6s ease;
+  pointer-events: none;
+}
+
+.cb-play.fp-book {
+  isolation: isolate;
+}
+
+.cb-play.fp-book .cb-words {
+  transition: color 1.6s ease;
+}
+
+.fp-book[data-night] .cb-words,
+.fp-book[data-night] .cb-page-of,
+.fp-book[data-night] .cb-chapter {
+  color: #e9e2f2;
+}
+
+.fp-book[data-night] .cb-text::first-letter {
+  color: #f3c58a;
+}
+
+.fp-book[data-night] .cb-picture {
+  box-shadow: 0 2px 14px #0008;
+}
+
+.fp-book[data-night] .printed-arrow-frame,
+.fp-book[data-night] .printed-arrow-sign {
+  stroke: #e9e2f2;
+}
+
+.fp-book[data-night] .printed-arrow-next .printed-arrow-frame {
+  fill: #ffd96626;
+}
+
+.fp-book[data-night] .printed-arrow-sign {
+  fill: #e9e2f2;
+}
+
+.fp-book[data-night] .printed-arrow-back {
+  opacity: 0.6;
+}
+
+/* After a book gone dark its parents' page stays dark too: a cream sheet there would light up the whole bedtime room. */
+.fp-book[data-night] .pp-sheet {
+  background: #262b4c;
+  color: #e9e2f2;
+}
+
+.fp-book[data-night] .pp-link,
+.fp-book[data-night] .pp-kicker,
+.fp-book[data-night] .pp-sources-title,
+.fp-book[data-night] .pp-sources a {
+  color: #cfc3e0;
+}
+
+.fp-book[data-night] .pp-title {
+  color: #f3c58a;
+}

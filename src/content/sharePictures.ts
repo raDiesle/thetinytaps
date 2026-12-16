@@ -25,6 +25,7 @@ export const shareName = (path: string) => path.replace(/^\/|\/$/g, "").replaceA
 export const WAITING_PAGES: Record<string, string> = {
   "/alltagsgeschichten/geschwister/": "alltagsgeschichten",
   "/alltagsgeschichten/zahnarzt/": "alltagsgeschichten",
+  "/letztes-licht/": "grosses-bett",
 };
 
 /** The picture an address shows where its link is shared: its own, or its game's while it has none yet. */

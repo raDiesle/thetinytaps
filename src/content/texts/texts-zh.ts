@@ -34,6 +34,7 @@ import { KITA_STORY_ZH as kitaStory } from "@/games/kitastory/zh";
 import { HAIR_STORY_ZH as hairStory } from "@/games/hairstory/zh";
 import { HAIR_SHOWER_ZH as hairShower } from "@/games/hairshower/zh";
 import { OWN_BED_ZH as ownBed } from "@/games/ownbed/zh";
+import { LAST_LIGHT_ZH as lastLight } from "@/games/lastlight/zh";
 import { CHILDMINDER_ZH as childminder } from "@/games/childminder/zh";
 import { NIGHT_MILK_ZH as nightMilk } from "@/games/nightmilk/zh";
 import { GOODBYE_MILK_ZH as goodbyeMilk } from "@/games/milkgoodbye/zh";
@@ -89,6 +90,7 @@ export const TEXTS: LanguageTexts = {
   hairStory,
   hairShower,
   ownBed,
+  lastLight,
   childminder,
   nightMilk,
   goodbyeMilk,

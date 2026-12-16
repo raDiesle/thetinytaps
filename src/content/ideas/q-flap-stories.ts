@@ -15,6 +15,9 @@ export const flapStoriesIdeas: IdeaArea = {
       text: "Der gemeinsame Baustein für alle Geschichten hier, zuerst mit drei Probeseiten auf Handy und Tablet gezeigt, bevor eine ganze Geschichte gemalt wird. Jede Seite ist ein gemaltes Bild, darauf ein oder zwei Teile aus Papier mit eigener Kante und Schatten. Sechs Bewegungen reichen: Klappe auf und zu (Tür, Blatt, Fensterladen), Decke hochziehen, Schieber (etwas kommt hervor), Drehscheibe (Mond, Himmel), Aufstellen wie im Pop-up-Buch, Licht aus. Antippen bewegt das Teil, noch einmal Tippen bewegt es zurück, so oft das Kind mag; weiter geht es nur mit ▶, nicht mit einem Tipp irgendwohin wie in den anderen Vorlesebüchern. Die Stimme liest zuerst den Satz, unter der Klappe wartet höchstens ein zweiter, kurzer. Technik: jedes Teil eine eigene kleine Ebene, nur `transform` und `opacity`, damit alte Handys mitkommen.",
       why: "Klappen mögen Zwei- bis Vierjährige sehr, und viele Gute-Nacht-Pappbücher leben davon. Ein Baustein für alle heißt: jede weitere Geschichte kostet nur noch Text und Bilder. Geschätzt rund 0,35 $ Bildkosten je Geschichte (24 große Bilder und etwa 36 ausgeschnittene Teile, im Sammelauftrag, ohne Wiederholungen).",
       effort: "L",
+      done: true,
+      partial:
+        "Gebaut am 16. Dezember 2026 mit der ersten Geschichte (Q-03): src/lib/flaps.ts und src/components/FlapPicture.tsx, gelesen mit dem gemeinsamen ChapterBook (`flaps`). Es kann die Bewegungen, die diese Geschichte braucht: Klappe auf und zu, etwas gleitet über die Seite (Decke, Wolke, Schnecke), Licht aus. Drehscheibe und Aufstellen wie im Pop-up-Buch kommen erst mit einer Geschichte, die sie braucht (Q-32). Einen zweiten Satz unter der Klappe gibt es nicht: Der Satz der Seite erzählt schon, was darunter ist.",
     },
     {
       id: "Q-02",
@@ -31,6 +34,9 @@ export const flapStoriesIdeas: IdeaArea = {
       text: "Tapsi und Papa gehen mit der Laterne nach Hause. Im Wald brennen noch viele kleine Lichter. Hinter jeder Tür, jedem Blatt, jedem Astloch wohnt jemand, und jeder schläft anders ein: der Igel rollt sich ein, die Fledermaus hängt kopfüber, zwei Otter halten sich an den Pfoten, die Schnecke macht einfach ihre Tür zu. Klappe auf: jemand gähnt. Klappe zu: sein Licht geht aus. Immer derselbe Satz: „Schlaf gut. Bis morgen.“ Mit jeder Seite wird der Wald dunkler und der Himmel heller von Sternen. Das letzte Licht ist Tapsis eigenes Fenster, und das macht das Kind aus.",
       why: "Die beste erste Geschichte: Klappe und Handlung sind dasselbe, der Wald wird von allein ruhiger, und die Wiederholung kann schon ein Zweijähriger mitsprechen. Auf jeder Seite gibt es dazu etwas Wahres über ein Tier.",
       effort: "L",
+      done: true,
+      partial:
+        "Gebaut am 16. Dezember 2026: 25 Seiten in allen sieben Sprachen unter /letztes-licht/, im Buch „Schlafen“ als dritte Geschichte. 25 Seitenbilder und 28 Papierteile stehen in der Warteschlange; bis sie da sind, zeigt nur der Entwicklungsserver die Geschichte, mit einfachen Platzhaltern. Anders als hier gedacht, weil es so stimmt: Der Igel schläft am Tag und steht gerade auf, die Fledermaus ist abends wach und fehlt, und Pfote in Pfote schlafen nur Seeotter im Meer, keine Otter im Wald. Dafür schlafen Eichhörnchen, Zitronenfalter, Hummel, Rehkitz, Schnecke, Enten, Schwanzmeisen und Specht ein.",
     },
     {
       id: "Q-04",
@@ -254,6 +260,14 @@ export const flapStoriesIdeas: IdeaArea = {
       title: "Das Buch „Schlafen“ bekommt Sorten",
       text: "Damit neue Sorten Platz haben, zeigt die erste Seite des Buchs statt zweier Geschichten zwei Gruppen: „Zum Einschlafen“ (vorlesen, hören, streicheln) und „Wenn es schwer ist“ (eigenes Bett, aufstehen, zu früh wach). Jede Sorte ist eine Gruppe von Karten mit ihrem Namen darüber, wie bei den „Geschichten aus dem Alltag“, kein weiteres Menü davor. Eine Sorte erscheint erst, wenn sie mindestens zwei Geschichten hat.",
       why: "Eltern kommen mit zwei verschiedenen Wünschen: heute Abend etwas Schönes vorlesen oder ein Problem lösen. Beides in einer Reihe würde keiner finden.",
+      effort: "S",
+    },
+    {
+      id: "Q-32",
+      emoji: "🎡",
+      title: "Klappbuch: Drehscheibe und Aufstellen",
+      text: "Zwei Bewegungen aus Q-01, die „Das letzte Licht im Wald“ nicht brauchte: eine Scheibe, die sich hinter einem Ausschnitt dreht (der Mond wird schmal, der Himmel wechselt von Abend zu Nacht), und etwas, das sich wie im Pop-up-Buch aus der Seite aufstellt. Sie kommen mit der ersten Geschichte, die sie wirklich braucht, etwa „Eine Decke für den Mond“ (Q-06), nicht vorher.",
+      why: "Jede Bewegung soll etwas erzählen. Auf Vorrat gebaut, würde sie nur verführen, Seiten unruhiger zu machen.",
       effort: "S",
     },
   ],

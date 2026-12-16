@@ -56,7 +56,9 @@ Use `dev` – it moves to the next free port when another session has 3000, so
 never add configs with fixed ports (only `preview-pages` keeps its 3200). Bun's dev server can stay stuck on „Could not resolve“ after a merge brought new
 files with their importers; `tools/dev.ts` then restarts it on the same port (the page reloads), so a „Could not
 resolve“ that stays is a real typo or missing file – never work around it in the code. `preview-pages` serves the built site with
-the service worker. Sound and speech are muted when the browser
+the service worker – only once its build passes: a local build holds every MP3 and stops at `MAX_SITE_MB` (December 2026),
+and the tab then shows an older build from the worker's cache, as if the new code were broken; look in `preview_logs` for
+its address, and serve `bun run build --dry` with `bun run preview` on a free port instead. Sound and speech are muted when the browser
 is Claude's preview (`src/lib/silent.ts`), also at the pane's phone sizes, which swap in an Android user agent without
 „Claude/“ – sounds once reached the user's headset that way (user feedback, November 2026; `silent.test.ts`). A sound
 must never play on the user's device while Claude tests: every sound goes through the one `AudioContext` of
@@ -138,6 +140,13 @@ In a fresh worktree run `bun install` first.
   asked to work on the queue may start the paid run there – the rule against paid runs is for this Mac. The free parts
   still run here (`bun run voice make --dry`, `bun run image queue`, `bun run paid --dry`). A job, picture or sound
   leaves its queue in the commit that brings its files (for an MP3 its line in `media.txt`).
+- **A backup the user asks for is one ZIP without the YouTube videos and without git's history** (user decision, 16
+  December 2026: the first one was 9.7 GB, 8.1 of it videos and 0.8 the history; like this it is about 0.8): the newest
+  state of `main` (`git archive`) in three folders, `code`, `mp3` and `bilder`, each keeping the repository's paths, so
+  laid over each other they are the whole project again. The MP3s that stand only in a `media.txt` belong in it too,
+  since git lacks them: `bun run media pull` first, then `media-store/`. No keys (`.env*`, `settings.local.json`),
+  `node_modules` or `out/`. It goes beside the repository (`thetinytaps-backup-<date>.zip`), is unpacked once on trial,
+  and the user takes it to Google Drive. Videos or the history only when the user names them.
 - **Every game with many scenes or rounds names the one on screen in the dev server** (user request, November 2026): a
   `<DevTag code id />` (`src/components/DevTag.tsx`) in the bottom right corner, visible only when `DEV`, with a short
   code (topic letter + number, „C07“) and the full id, so feedback can say exactly which scene is meant. A new game of
@@ -422,7 +431,7 @@ In a fresh worktree run `bun install` first.
   off the outer edges of ◀ and ▶ in both games (`StepBack.test.ts`). One tap is one step there: a quick second tap (a child's
   hand often lands twice) changes nothing on the screen the first one just brought – every tap or key that turns to the
   next picture, page or choice asks `screenTap()` of `src/lib/tapGuard.ts`, and a screen that changes by itself calls
-  `screenChanged()` (user feedback, November 2026; Gefühle, Abstillen, Aufs Töpfchen; `tapGuard.test.ts`). Captions of a picture always stand under it, never on it, in every phase – small, since only grown-ups read them, at the one size of every caption (`--caption-size` in `base.css`), and the picture takes all the room they leave. A story's sentence a grown-up reads aloud under its picture is set alike in every story and game (user feedback from Abstillen, November 2026, and from Was gehört zusammen?'s round captions): the book's serif with its first letter big and red, as Gefühle's day pages and scenes, Abstillen and Was gehört zusammen? do – never a face, weight or size of its own.
+  `screenChanged()` (user feedback, November 2026; Gefühle, Abstillen, Aufs Töpfchen; `tapGuard.test.ts`). Captions of a picture always stand under it, never on it, in every phase – small, since only grown-ups read them, at the one size of every caption (`--caption-size` in `base.css`), and the picture takes all the room they leave. In a **flap story** (`ChapterBook flaps`, `src/components/FlapPicture.tsx`, `src/lib/flaps.ts`; Q-01, December 2026) the picture's paper parts are what a tap moves and only ▶ turns the page: one or two things a page that show just what its sentence says, followed without tapping too, nothing to tap on the last pages, the paper darker page by page – rules in `src/games/lastlight/CLAUDE.md`; a new flap story is data for these parts, never a page component of its own. A story's sentence a grown-up reads aloud under its picture is set alike in every story and game (user feedback from Abstillen, November 2026, and from Was gehört zusammen?'s round captions): the book's serif with its first letter big and red, as Gefühle's day pages and scenes, Abstillen and Was gehört zusammen? do – never a face, weight or size of its own.
 - **Players never see a picture that isn't made yet** (user request, November 2026): a story, scene, page, pair or round
   whose painted pictures are still waiting (in the queue, not generated) is left out of the built site – the rest of the
   game plays without it, a chapter or pass left empty goes too – while the dev server shows it with its placeholder, so
