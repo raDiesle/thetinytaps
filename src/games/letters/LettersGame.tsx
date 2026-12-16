@@ -259,7 +259,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                       en: "Tracing: the digit in dots, a finger or the mouse makes stars appear",
                       zh: "描一描：数字由点组成，手指或鼠标描过的地方出现星星",
                       hi: "ट्रेस करना: बिंदुओं से बना अंक, उँगली या माउस से सितारे निकलते हैं",
-                      es: "Repasar: el número de puntos, el dedo o el ratón hace salir estrellas",
+                      es: "Repasar: el número está hecho de puntos; el dedo o el ratón hace salir estrellas",
                       ar: "التتبع: رقم من نقاط، وتظهر نجوم حيث يمر الإصبع أو الفأرة",
                     })
                   : t({
@@ -268,7 +268,7 @@ export function LettersGame({ way }: { way: LettersWay }) {
                       en: "Tracing: the letter in dots, a finger or the mouse makes stars appear",
                       zh: "描一描：字母由点组成，手指或鼠标描过的地方出现星星",
                       hi: "ट्रेस करना: बिंदुओं से बना अक्षर, उँगली या माउस से सितारे निकलते हैं",
-                      es: "Repasar: la letra de puntos, el dedo o el ratón hace salir estrellas",
+                      es: "Repasar: la letra está hecha de puntos; el dedo o el ratón hace salir estrellas",
                       ar: "التتبع: حرف من نقاط، وتظهر نجوم حيث يمر الإصبع أو الفأرة",
                     })
               }

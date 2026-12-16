@@ -59,7 +59,7 @@ export const ES: SceneTranslation = {
     turm: { name: "torre", gender: "f", sentences: ["La torre se tambalea. ¡Uy!", "La torre es muy alta."] },
     nudelkind: { name: "niño de los fideos", gender: "m", sentences: ["¡Ñam! El niño come fideos.", "¡Sssup! El fideo ha desaparecido."] },
     becherkind: { name: "niño del vaso", gender: "m", sentences: ["¡Glu, glu! El niño bebe jugo.", "Con la pajita hace burbujas."] },
-    kipplaster: { name: "camión volquete", gender: "m", sentences: ["¡Brum, brum! El camión volquete avanza.", "Vacía los bloques."] },
+    kipplaster: { name: "camión volquete", gender: "m", sentences: ["¡Brum, brum! El camión volquete avanza.", "Descarga los bloques."] },
     bilderbuch: { name: "libro de cuentos", gender: "m", sentences: ["El libro se abre. ¡Croac! ¡Una rana!", "La rana salta fuera del libro."] },
     kuscheltier: { name: "conejito de peluche", gender: "m", sentences: ["El conejito de peluche salta.", "Es muy suave y blandito."] },
     tisch: { name: "mesa", gender: "f", sentences: ["¡Cataplán! La mesa se tambalea.", "En la mesa se come."] },

@@ -15,7 +15,7 @@ export const ES: SceneTranslation = {
     uhr: { name: "reloj", gender: "m", sentences: ["¡Tic, tac! El reloj hace tictac.", "Las agujas dan vueltas y vueltas."] },
     tuer: { name: "puerta", gender: "f", sentences: ["¡Toc, toc! ¿Quién es?", "La puerta se abre. ¡Hola, pasa!"] },
     sehtafel: { name: "cartel de la vista", gender: "m", sentences: ["¿Qué ves? ¡Un sol, una casa, un coche!", "Los dibujos son cada vez más pequeños."] },
-    messlatte: { name: "medidor", gender: "m", sentences: ["La jirafa mide lo alto que eres.", "¡Zas! La regla baja.", "¡Ya eres muy alto!"] },
+    messlatte: { name: "medidor", gender: "m", sentences: ["La jirafa mira cuánto mides.", "¡Zas! La regla baja.", "¡Cuánto has crecido!"] },
     schrank: { name: "armario", gender: "m", sentences: ["Las puertas se abren. ¿Qué hay en el armario?", "Ahí hay curitas y vendas."] },
     seifenspender: { name: "jabón", gender: "m", sentences: ["¡Aprieta! Sale espuma.", "¡Primero nos lavamos las manos!"] },
     lampe: { name: "lámpara", gender: "f", sentences: ["¡Clic! La lámpara se enciende.", "Ahora hay mucha luz."] },

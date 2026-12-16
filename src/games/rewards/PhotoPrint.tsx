@@ -96,7 +96,7 @@ const MEASURING: Localized = {
   de: "Die Plätze der Karten auf dem Blatt werden ausgemessen …",
   zh: "正在测量卡片在纸上的位置……",
   hi: "पन्ने पर कार्ड की जगहें नापी जा रही हैं …",
-  es: "Midiendo los sitios de las tarjetas en la hoja …",
+  es: "Midiendo los sitios de las tarjetas en la hoja…",
   ar: "جارٍ قياس أماكن البطاقات على الورقة …",
   ru: "Измеряем места карточек на листе …",
 };

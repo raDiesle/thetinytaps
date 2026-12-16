@@ -36,7 +36,7 @@ export const ES: SceneTranslation = {
     kletterturm: {
       name: "torre de juegos",
       gender: "f",
-      sentences: ["¡Ahoy! Es un barco pirata.", "La escalera sube a la torre.", "¿Quién se asoma por la ventana?"],
+      sentences: ["¡Al abordaje! Es un barco pirata.", "La escalera sube a la torre.", "¿Quién se asoma por la ventana?"],
     },
     rutsche: { name: "tobogán", gender: "m", sentences: ["¡Yupi! ¡Por el tobogán abajo!", "El tobogán es amarillo y liso.", "¡Otra vez!"] },
     katze: { name: "gato", gender: "m", sentences: ["¡Miau! El gato está en el tejado.", "El gato se limpia la pata."] },

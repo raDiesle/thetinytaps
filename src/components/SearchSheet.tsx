@@ -115,7 +115,7 @@ export function SearchSheet({ onClose, initialQuery = "", at }: { onClose: () =>
               de: "Geschichte, Spiel oder Thema suchen …",
               zh: "搜索故事、游戏或主题……",
               hi: "कहानी, खेल या विषय खोजें …",
-              es: "Buscar un cuento, juego o tema …",
+              es: "Buscar un cuento, juego o tema…",
               ar: "ابحثوا عن قصة أو لعبة أو موضوع …",
               ru: "Найти историю, игру или тему …",
             })}

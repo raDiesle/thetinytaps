@@ -73,7 +73,7 @@ export const TAP_TO_GO_ON: Localized = {
   en: "Tap to continue",
   zh: "点一下：继续",
   hi: "टैप: आगे",
-  es: "Toca: seguir",
+  es: "Tocar: seguir",
   ar: "لمسة: متابعة",
   ru: "Нажми — и дальше",
 };

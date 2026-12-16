@@ -209,7 +209,7 @@ export const TASKS: CatalogTask[] = [
       en: "Say bye at daycare",
       zh: "在幼儿园说再见",
       hi: "प्ले स्कूल में बाय-बाय कहना",
-      es: "Decir adiós en la guarde",
+      es: "Decir adiós en la guardería",
       ar: "قول وداعًا في الحضانة",
       ru: "Прощаться в садике",
     },
@@ -545,7 +545,7 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
   { id: "dots", label: { en: "Dotted", de: "Gepunktet", zh: "点线", hi: "बिंदुदार", es: "De puntos", ar: "منقّط", ru: "Точки" } },
   {
     id: "wide",
-    label: { en: "Wide, in color", de: "Breit in Farbe", zh: "宽彩色边", hi: "चौड़ी रंगीन", es: "Ancho de color", ar: "عريض ملوّن", ru: "Широкая цветная" },
+    label: { en: "Wide, in color", de: "Breit in Farbe", zh: "宽彩色边", hi: "चौड़ी रंगीन", es: "Ancha, de color", ar: "عريض ملوّن", ru: "Широкая цветная" },
   },
 ];
 

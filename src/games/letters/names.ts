@@ -13,7 +13,7 @@ export const FREE_TITLE: Localized = {
   en: "Free Typing",
   zh: "随便按",
   hi: "आज़ाद टाइपिंग",
-  es: "Teclear libre",
+  es: "Teclado libre",
   ar: "كتابة حرة",
 };
 

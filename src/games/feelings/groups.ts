@@ -123,7 +123,7 @@ export const GROUPS: StoryGroup[] = [
   {
     id: "igitt",
     emoji: "🥦",
-    title: { de: "Igitt & Hoppla", en: "Yuck & oops", zh: "恶心和哎呀", hi: "छी और उफ़", es: "Guácala y ups", ar: "قرف وأوه", ru: "Фу и ой" },
+    title: { de: "Igitt & Hoppla", en: "Yuck & oops", zh: "恶心和哎呀", hi: "छी और उफ़", es: "Puaj y ups", ar: "قرف وأوه", ru: "Фу и ой" },
     stories: ["selbst-broccoli", "selbst-oops", "alltag-accident", "alltag-sticky", "alltag-nappy", "alltag-socks", "alltag-lick"],
   },
 ];

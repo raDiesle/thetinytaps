@@ -1281,7 +1281,7 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
           de: "Einer für jeden Tag, den das Blatt hängt: 5 für eine Kita-Woche, 7 für eine ganze Woche. Morgen und Abend haben ihre eigenen Karten.",
           zh: "纸挂几天就要几个：幼儿园一周 5 个，整周 7 个。早上和晚上各有自己的卡片。",
           hi: "पन्ना जितने दिन टँगा रहे, हर दिन का एक: प्ले स्कूल के हफ़्ते के लिए 5, पूरे हफ़्ते के लिए 7। सुबह और शाम के अपने कार्ड हैं।",
-          es: "Uno por cada día que cuelga la hoja: 5 para una semana de guardería, 7 para la semana entera. Mañana y tarde tienen sus propias tarjetas.",
+          es: "Uno por cada día que cuelga la hoja: 5 para una semana de guardería, 7 para la semana entera. La mañana y la noche tienen sus propias tarjetas.",
           ar: "دائرة لكل يوم تُعلَّق فيه الورقة: 5 لأسبوع الحضانة، و7 لأسبوع كامل. للصباح والمساء بطاقاتهما الخاصة.",
           ru: "По одному на каждый день, что висит лист: 5 – на неделю садика, 7 – на всю неделю. У утра и вечера свои карточки.",
         })}

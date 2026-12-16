@@ -27,7 +27,7 @@ export function ScenesMenu() {
     en: "Living Pictures",
     zh: "会动的图画",
     hi: "जीवंत तस्वीरें",
-    es: "Dibujos vivos",
+    es: "Imágenes vivas",
     ar: "صور حية",
   });
   useTitle(title);

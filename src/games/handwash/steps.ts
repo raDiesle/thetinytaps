@@ -60,7 +60,7 @@ export const STEPS: readonly Step[] = [
       de: "Ins Bad, auf den Tritthocker",
       zh: "去洗手间，站上小凳子",
       hi: "बाथरूम में चलो, छोटे स्टूल पर चढ़ो",
-      es: "Al baño y arriba al taburete",
+      es: "Al baño, y nos subimos al taburete",
       ar: "إلى الحمّام، ونصعد على الكرسي الصغير",
       ru: "В ванную, на стульчик",
     },

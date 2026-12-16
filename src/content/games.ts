@@ -174,7 +174,7 @@ export const CATEGORIES: Category[] = [
           en: "Wait with a disc, hourglass or candle",
           zh: "用图画等待：圆盘、沙漏、蜡烛",
           hi: "इंतज़ार: लाल डिस्क, रेत घड़ी, मोमबत्ती",
-          es: "Esperar con tren, reloj de arena o vela",
+          es: "Esperar con disco, reloj de arena o vela",
           ar: "الانتظار بالصور: قطار وساعة رملية وشمعة",
           ru: "Ожидание: поезд, песочные часы, свеча",
         },

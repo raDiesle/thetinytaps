@@ -21,7 +21,7 @@ export const ES: SceneTranslation = {
     segelboot: {
       name: "velero",
       gender: "m",
-      sentences: ["El velero se mece en las olas.", "El viento sopla en las velas. ¡Uy!", "¡Ahoy! El marinero saluda."],
+      sentences: ["El velero se mece en las olas.", "El viento sopla en las velas. ¡Uy!", "¡Hola! El marinero saluda."],
     },
     schiff: { name: "barco", gender: "m", sentences: ["¡Tuut, tuut! El barco grande cruza el mar.", "De la chimenea sale humo.", "El capitán saluda."] },
     delfin: {

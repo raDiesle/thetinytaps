@@ -31,7 +31,7 @@ export const ES: SceneTranslation = {
     hydrant: { name: "hidrante", gender: "m", sentences: ["Del hidrante sale agua para los bomberos.", "¡Plic, plic, plas!"] },
     bus: { name: "autobús", gender: "m", sentences: ["El autobús para. ¡Todos arriba!", "Las puertas se abren y se cierran.", "¡Pi, pi! El autobús arranca."] },
     polizei: { name: "coche de policía", gender: "m", sentences: ["¡Nino, nino! Llega la policía.", "La luz azul brilla."] },
-    fahrrad: { name: "bicicleta", gender: "f", sentences: ["¡Rin, rin! Aquí viene la bicicleta.", "Con casco vamos seguros."] },
+    fahrrad: { name: "bicicleta", gender: "f", sentences: ["¡Rin, rin! Aquí viene la bicicleta.", "El casco nos protege."] },
     enten: { name: "familia de patos", gender: "f", sentences: ["¡Cua, cua! Los patos cruzan la calle.", "Los coches esperan a los patos."] },
     auto: { name: "coche", gender: "m", sentences: ["¡Pi, pi! El coche pita.", "El coche es rojo."] },
     feuerwehr: {

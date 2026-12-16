@@ -139,7 +139,7 @@ function juice(): Thing {
   const h = 150;
   return {
     kind: "juice",
-    name: { de: "Saftpackung", en: "Juice box", zh: "果汁盒", hi: "जूस का डिब्बा", es: "Zumo en brik", ar: "علبة عصير", ru: "Пакетик сока" },
+    name: { de: "Saftpackung", en: "Juice box", zh: "果汁盒", hi: "जूस का डिब्बा", es: "Cartón de zumo", ar: "علبة عصير", ru: "Пакетик сока" },
     w,
     h,
     sound: playThump,
