@@ -12,6 +12,7 @@ bun test           # unit tests only (about 17 s one file after the other, `bun 
 bun run build      # production build into out/ (tools/build.ts) – never `bun build`, that is Bun's bare bundler
 bun run lint       # Biome alone; bun run typecheck: tsc alone (both are part of verify)
 bun run previews   # the menus' pictures of the games, see „Menus show pictures from the games“
+bun run share      # the pictures of shared links (og:image), one per page and level: what is missing, or `bun run share <words>` anew, see Search engines
 bun run voice ...  # recordings with ElevenLabs (paid, only when asked), see Rules for every game
 bun run image ...  # picture with Gemini, see /bild-erzeugen
 bun run paid       # every approved paid request at once (voice queue, cheap pictures, lists the sounds) – only in a Claude cloud session (/paid-queue), see Working here
@@ -1333,7 +1334,17 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   Pages would answer with 404.html and status 404, which Google skips), plus `sitemap.xml`; the app keeps title
   and head in step (`useTitle`, `SeoHead`). Under `/de/`, `/ru/` … the router runs below the prefix (`routerBase()`,
   `src/lib/pageAddress.ts`), so links stay in that language's pages and routes need no change; players still get their
-  browser's language. A level's address (`/abenteuer/schatzinsel/`) gets the game's built page too, with the game's canonical link and out of the sitemap, and `seoFor` gives it the game's entry – GitHub Pages answered a shared level link with 404 before: a new game with levels, or a new level, is listed in `LEVEL_IDS` (`src/content/levelPages.ts`, ids only, since the build must not load a game; `levelPages.test.ts` checks it against the games). A title leaves „ | Little Steps to Grow“ out where both would be cut off in a search result (`fullTitle`, 60 letters wide; the home page keeps it), and every page but the home pages carries its way from the home page as a BreadcrumbList (`tools/structuredData.ts`). Each page's text tells in sentences of its own what is on that page (a scene: what is in its picture and what happens there), never only a template shared with its siblings – the scene pages had one template's 45 words each and stood among Google's pages „gecrawlt – zurzeit nicht indexiert“ (November 2026; `content.test.ts`). Texts say only what the page really does, and keep saying it: a change that adds, removes or
+  browser's language. **Every page and every level has its own share picture** (`og:image`, 1200 × 630, what a link
+  shared in WhatsApp shows; V-10, December 2026), and each page's words below the first screen show two or three of
+  them: a new page, scene, story or level gets a recipe in `tools/shareSources.ts` (a picture the app has, whole; or its
+  game pictured at a good moment – never a new Gemini picture), `bun run share <name>` (where a game is pictured after `bun run build --dry`, then with
+  `--no-build`: a plain local build holds the MP3s and stops at `MAX_SITE_MB`), a look at it (the whole
+  subject, nothing of the game's controls), and what it shows in all seven `src/content/share/<lang>.ts`, told from the
+  picture itself, never guessed from its name. A story still waiting for its paintings borrows its game's
+  (`WAITING_PAGES` in `sharePictures.ts`). They lie in `out/share/`, written after the bundle was walked, so neither the
+  worker's start nor an offline copy holds one, and the page loads them only near the screen (`SeoPictures`;
+  `sharePictures.test.ts`). After a game's looks change much, make its picture anew.
+  A level's address (`/abenteuer/schatzinsel/`) gets the game's built page too, with the game's canonical link and out of the sitemap, and `seoFor` gives it the game's entry – GitHub Pages answered a shared level link with 404 before: a new game with levels, or a new level, is listed in `LEVEL_IDS` (`src/content/levelPages.ts`, ids only, since the build must not load a game; `levelPages.test.ts` checks it against the games). A title leaves „ | Little Steps to Grow“ out where both would be cut off in a search result (`fullTitle`, 60 letters wide; the home page keeps it), and every page but the home pages carries its way from the home page as a BreadcrumbList (`tools/structuredData.ts`). Each page's text tells in sentences of its own what is on that page (a scene: what is in its picture and what happens there), never only a template shared with its siblings – the scene pages had one template's 45 words each and stood among Google's pages „gecrawlt – zurzeit nicht indexiert“ (November 2026; `content.test.ts`). Texts say only what the page really does, and keep saying it: a change that adds, removes or
   renames something a page offers (a picture, a mode, a kind of round, a game moving to another book) updates that page's
   text in every language in the same commit, and its book's and the home page's where they name it, also for something new in every game (the trophies) or a new picture in a game (the Timer's Tennis), which both stayed missing from the texts for days (November 2026) – they had fallen
   behind a month of work (a slider long gone, a game moved elsewhere, the Alltagshelfer missing from the home page; user

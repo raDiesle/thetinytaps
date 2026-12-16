@@ -206,6 +206,7 @@ and `../sky`. When a helper of one scene is needed by another, move it up to
 ## Checks before you finish
 
 Its menu card needs its picture: `bun run previews <its menu's folder or address>` writes it into the `vorschau/` folder (a new menu: add it to `MENUS` in `tools/previews.ts` and pass `previews` to `GameShell`); look at it before committing.
+Its page or level also needs its share picture, the one a link sent by WhatsApp shows: a recipe in `tools/shareSources.ts`, `bun run share <name>`, and what it shows in every `src/content/share/<lang>.ts` (root `CLAUDE.md`, Search engines).
 
 1. `bun run verify` (typecheck + `scenes.test.ts`: ids, articles, tap sizes, chains,
    keys, question grammar, roads) and `bun run build` (always Bun, never npm or yarn).
