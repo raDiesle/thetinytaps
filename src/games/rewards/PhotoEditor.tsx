@@ -117,7 +117,7 @@ const WORDS = {
   zoom: { en: "Zoom", de: "Vergrößern", zh: "放大", hi: "बड़ा करें", es: "Ampliar", ar: "تكبير", ru: "Увеличить" },
   shape: { en: "Shape", de: "Format", zh: "形状", hi: "आकार", es: "Formato", ar: "الشكل", ru: "Формат" },
   frame: { en: "Frame", de: "Rahmen", zh: "相框", hi: "फ़्रेम", es: "Marco", ar: "الإطار", ru: "Рамка" },
-  color: { en: "Colour", de: "Farbe", zh: "颜色", hi: "रंग", es: "Color", ar: "اللون", ru: "Цвет" },
+  color: { en: "Color", de: "Farbe", zh: "颜色", hi: "रंग", es: "Color", ar: "اللون", ru: "Цвет" },
   text: {
     en: "Words on the photo",
     de: "Text auf dem Foto",

@@ -2,6 +2,7 @@
 // one file per study. Newest first. Idea ids and game addresses are checked in content.test.ts.
 
 import type { Research } from "./types";
+import { textpruefung } from "./textpruefung";
 import { mutmachPruefung } from "./mutmach-pruefung";
 import { audioHosting } from "./audio-hosting";
 import { mutmachSaetze } from "./mutmach-saetze";
@@ -44,9 +45,10 @@ import { toepfchenOderHygiene } from "./toepfchen-oder-hygiene";
 import { googleEltern } from "./google-eltern";
 
 export { RESEARCH_AREAS } from "./types";
-export type { Research, ResearchArea, ResearchDomain, ResearchExclusion, ResearchGameMatch, ResearchTopic } from "./types";
+export type { Research, ResearchArea, ResearchDomain, ResearchExclusion, ResearchGameMatch, ResearchRecording, ResearchTopic } from "./types";
 
 export const RESEARCH: Research[] = [
+  textpruefung,
   mutmachPruefung,
   audioHosting,
   elternseiten,

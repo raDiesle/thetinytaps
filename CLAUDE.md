@@ -242,6 +242,10 @@ In a fresh worktree run `bun install` first.
   is the site's own language, at its root) – never a hard-coded `"de"`. Where a game lacks the language, it plays in English, then German.
   Code, comments, docs and commit messages are English, except
   the German names of the older games, modes and content.
+- **How each language sounds – the words parents use, Tapsi's neutral wording, what is always written wrong – stands in
+  `src/content/texts/TRANSLATION-RULES.md`: read it before writing or translating any text** (from proofreading every
+  text on 16 December 2026, study `textpruefung`; `wording.test.ts` beside it catches what a machine can see). A recorded
+  line that could be said better is never changed on the way: it goes onto that study's list (idea A-74).
 - **The whole app speaks German, English, Chinese, Hindi, Spanish, Arabic and Russian** (🌐 on the home page,
   `APP_LANGUAGES` in `src/lib/language.ts`): grown-ups' screens and what the child hears and sees (Russian, then the
   other five, October 2026; since 22 November 2026 every new text in all of them at once, see above). Write every user-facing text so it can be translated: short

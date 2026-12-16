@@ -2043,7 +2043,7 @@ const HOURS_LEFT: Localized<(hours: number) => string> = {
   zh: (n) => `还有${n}个小时`,
   hi: (n) => (n === 1 ? "1 घंटा और" : `${n} घंटे और`),
   es: (n) => (n === 1 ? "Falta 1 hora" : `Faltan ${n} horas`),
-  ar: (n) => (n === 1 ? "بقيت ساعة واحدة" : `بقيت ${n} ساعات`),
+  ar: (n) => (n === 1 ? "بقيت ساعة واحدة" : n === 2 ? "بقيت ساعتان" : n <= 10 ? `بقيت ${n} ساعات` : `بقيت ${n} ساعة`),
   ru: (n) => {
     const form = new Intl.PluralRules("ru").select(n);
     return `Ещё ${n} ${form === "one" ? "час" : form === "few" ? "часа" : "часов"}`;

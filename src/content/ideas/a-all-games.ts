@@ -690,5 +690,13 @@ export const allGamesIdeas: IdeaArea = {
       why: "Saubere Ränder ohne Magentasaum und weniger nachgezeichnete Freisteller, zum Preis eines Lite-Bilds auf 1K.",
       effort: "S",
     },
+    {
+      id: "A-74",
+      emoji: "🎙️",
+      title: "Stimme: die Zeilen neu aufnehmen, die beim Korrekturlesen aufgefallen sind",
+      text: "Recherche „textpruefung“ (16. Dezember 2026): Beim Lesen aller Texte in sieben Sprachen blieben gut 300 Texte stehen, weil es dazu schon eine Aufnahme gibt (bei einigen gehört nur die Bildunterschrift dazu). Die Liste steht bei der Recherche, nach Sprache und danach, wie sehr es stört, mit dem alten und dem besseren Satz. Vorschlag: erst nur Stufe 1 (falsch oder irreführend, 14 Einträge) und Tapsi, der auf Russisch ein Junge ist, dazu auf Arabisch der Hund, der mit einem Schimpfwort gerufen wird („يا كلب“) – das sind rund 30 kurze Sätze. Stufe 2 und 3 lohnen sich, wenn eine Geschichte ohnehin neu aufgenommen wird. Beim Umsetzen: den Text ändern, die Bildunterschrift dazu, dann die Aufnahme in `voiceQueue.ts` einreihen – was zusammen gehört wird, aus einer Stimme. Vorher entscheiden: „kindergarten“ oder „daycare“ im englischen Gefühle-Spiel (20 Aufnahmen, nur alle oder keine).",
+      why: "Ein paar Zeilen sagen heute etwas Falsches oder Unhöfliches, und nur eine neue Aufnahme kann das ändern. Der Rest ist nur steif und hat Zeit.",
+      effort: "S",
+    },
   ],
 };
