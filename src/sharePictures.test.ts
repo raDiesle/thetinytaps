@@ -125,6 +125,8 @@ test("the build gives every page and level its own picture and keeps all of them
   // Written after the bundle was walked, whose files alone the service worker and the offline copy know.
   expect(build.indexOf("const built = walkOut(site)")).toBeLessThan(build.indexOf("await writeSharePictures()"));
   expect(build).toContain("writeServiceWorker(built)");
+  // index.html names the home page's three, which the worker's start would otherwise take with it.
+  expect(build).toContain("!file.startsWith(`${SHARE_FOLDER}/`)");
   // The app loads them only near the screen, never with the start.
   expect(await Bun.file("src/components/SeoText.tsx").text()).not.toMatch(/^import .*(SeoPictures|sharePictures)/m);
 });

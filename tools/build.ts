@@ -52,7 +52,7 @@ import {
   sceneModules,
   textsPreload,
 } from "./pageStart";
-import { type AltTexts, picturesOf, SHARE_SIZE, shareFile, sharedPicture, shareNames } from "../src/content/sharePictures";
+import { type AltTexts, picturesOf, SHARE_FOLDER, SHARE_SIZE, shareFile, sharedPicture, shareNames } from "../src/content/sharePictures";
 import ALT_AR from "../src/content/share/ar";
 import ALT_DE from "../src/content/share/de";
 import ALT_EN from "../src/content/share/en";
@@ -711,14 +711,17 @@ const MAX_SHELL = { files: 90, megabytes: 1.6 };
  * pictures those name (the shelf's covers, the logo) – not the sounds they name, which only a game plays, and not the
  * menus' and trophies' previews (`vorschau/` folders, which the start's code names through trophyPictures.ts): 82 of
  * them made 1 MB that every first visit downloaded for a trophy room or a book it may never open (R-P3). A preview is
- * kept once a page shows it, like every other file. Fails above `MAX_SHELL`, so the start can't silently grow again.
+ * kept once a page shows it, like every other file – and so are the share pictures index.html names beside its words
+ * for search engines (three made 0.24 MB). Fails above `MAX_SHELL`, so the start can't silently grow again.
  */
 async function shellFiles() {
   const html = await readFile(join(OUT, "index.html"), "utf8");
   const linked = [...html.matchAll(/(?:href|src)="([^"]+)"/g)]
     .map((match) => match[1])
     .filter((ref) => ref.startsWith(`${base}/`) && !ref.endsWith("/"))
-    .map((ref) => ref.slice(base.length + 1));
+    .map((ref) => ref.slice(base.length + 1))
+    // The pictures beside the words for search engines load only where someone scrolls to them (SeoPictures).
+    .filter((file) => !file.startsWith(`${SHARE_FOLDER}/`));
   // The previews, known by their content: their built names say nothing of the folder they came from.
   const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
   const previews = new Set<string>();
