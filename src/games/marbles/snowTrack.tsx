@@ -6,12 +6,12 @@
 
 import { memo, type PointerEvent, useId } from "react";
 import { playBlub, playHop, playLift, playPuff, playRumble, playSleigh, playSlide, playSqueak, playThump, playTwinkle, playWhoosh } from "@/lib/sfx";
-import { VIEW_W, wobble, decay } from "./level";
+import { VIEW_W, wobble, wobbleSeconds, decay } from "./level";
 import { arc, BALL_R, type Pt } from "./path";
 import { Sledge, SHADE, SNOW, SNOW_SPOTS } from "./snowSpots";
 import { SNOW_STATIONS } from "./snowStations";
 import { TRACK_H } from "./track";
-import { anyStirring, Piece } from "./trackPieces";
+import { anyStirring, Piece, stirring } from "./trackPieces";
 import { BOB, CHAIRLIFT, INRUN, JUMP, OUTRUN, railPath, SNOW_CUES, STRETCHES, UNDER } from "./trackStretches";
 import { type EndProps, INK, type ThingProps, type StretchArtProps, type TrackTheme } from "./trackTheme";
 import { SnowBoot } from "./boots";
@@ -34,8 +34,9 @@ const PARTS: Pt[] = [
   { x: SX, y: BALLS[2].y - 40 },
 ];
 
-/** A part that has just come pops up from small. */
-const pop = (age: number) => (age < 0 ? 0 : age < 1.2 ? 1 - decay(age * 8) * Math.cos(age * 20) : 1);
+/** How long a part that has just come pops up from small. */
+const GROW_S = 1.2;
+const pop = (age: number) => (age < 0 ? 0 : age < GROW_S ? 1 - decay(age * 8) * Math.cos(age * 20) : 1);
 
 /** A pale winter sky with snowflakes on it, and snowy hills at the bottom. */
 const SnowBackdrop = memo(function SnowBackdrop() {
@@ -208,8 +209,16 @@ function SnowmanEnd({ layer, parts, t, fullAge, tapAge }: EndProps) {
   const wave = fullAge >= 0 ? 28 * Math.sin(fullAge * 9) * decay(fullAge * 0.4) : 0;
   const hatHop = fullAge >= 0 ? Math.abs(14 * Math.sin(fullAge * 9)) * decay(fullAge * 0.8) : 0;
   const sway = wobble(tapAge, 5, 14, 4);
+  const growing = parts.length > 0 && age(parts.length - 1) < GROW_S;
+  const waves = fullAge >= 0 && decay(fullAge * 0.4) > 0;
   return (
-    <g transform={`rotate(${sway} ${SX} ${TRACK_H})`}>
+    // A layer of its own while a part pops up, it waves or a tap sways it: it stands in the corner of a wall four screens tall.
+    <Piece
+      layer="back"
+      rest={!growing && !waves && !stirring(tapAge, wobbleSeconds(4))}
+      box={{ x: SX - 130, y: BALLS[2].y - 120, w: 260, h: TRACK_H - BALLS[2].y + 130 }}
+      turn={{ deg: sway, x: SX, y: TRACK_H }}
+    >
       {/* Twig arms and buttons, behind the balls in front of them */}
       {parts.length > 4 && (
         <g transform={`translate(0 ${BALLS[1].y}) scale(${pop(age(4))}) translate(0 ${-BALLS[1].y})`}>
@@ -274,7 +283,7 @@ function SnowmanEnd({ layer, parts, t, fullAge, tapAge }: EndProps) {
           </g>
         </g>
       )}
-    </g>
+    </Piece>
   );
 }
 

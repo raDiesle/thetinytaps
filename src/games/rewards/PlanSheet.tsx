@@ -25,7 +25,7 @@ import {
 } from "./catalog";
 import { ALL_PARTS, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
 import { HourPic, ItemPic, MarkPic, NightPic, PartyPic } from "./pictures";
-import { ChildPhoto, photoHead, photoInCorner } from "./ChildPhoto";
+import { ChildPhoto, photoHead } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
 import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
@@ -264,11 +264,9 @@ export function PlanSheet({
   const editing = edit && !look.print;
   const props: StepsProps = { plan, ticks: shown, linked, today, day, look, fresh, counts: counting(plan), edit: editing };
 
-  // The child's photo (user request, November 2026): in a corner of the head, which grows to hold it, or beside the heading.
+  // The child's photo (user request, November 2026): in the head's top left corner; the head grows to hold it.
   // While it is made without a photo, a small example stands beside the heading, so the head is as tall as on paper.
-  const framed = plan.photo;
-  const head = photoHead(framed);
-  const corner = photoInCorner(framed);
+  const head = photoHead(plan.photo);
   const photo = <ChildPhoto photo={plan.photo} editing={editing} />;
 
   return (
@@ -278,15 +276,15 @@ export function PlanSheet({
     >
       <SheetGround ground={plan.ground} theme={theme} />
       <header className={head.className} style={head.style}>
-        {corner && photo}
+        {plan.photo && photo}
         <SheetTitle
           title={title}
-          own={!!plan.title.trim()}
+          typed={plan.title}
           auto={planTitle({ ...plan, title: "" })}
           mark={titleMarkOf(plan.titleMark, undefined)}
           editing={editing}
           onTitle={onTitle}
-          photo={corner ? undefined : photo}
+          photo={plan.photo ? undefined : photo}
         />
         {sub && <span className="rw-blank">{sub}</span>}
       </header>

@@ -5,7 +5,7 @@
 
 import { memo, type PointerEvent, useId } from "react";
 import { playClonk, playCountNote, playDrumNote, playKnock, playPlop, playRumble, playStamp, playTweet, playWhirr } from "@/lib/sfx";
-import { decay, wobble } from "./level";
+import { decay, wobble, wobbleSeconds } from "./level";
 import { arc, line, type Pt, quad } from "./path";
 import { PAINT, ramp, Tyre } from "./siteSpots";
 import { PLACES, type Place, rowY } from "./track";
@@ -363,7 +363,8 @@ const MixerLorry = memo(function MixerLorry() {
 function MixerArt({ layer, ages: [lifted, swallowed, poured], onTap }: StretchArtProps) {
   const id = useId();
   const { lift, top, hopper, mouth, chute } = MIXER;
-  const rest = !anyStirring([lifted, swallowed, poured], STRIPES.seconds);
+  // The lorry shakes on a little after its drum stands still.
+  const rest = !anyStirring([lifted, swallowed, poured], Math.max(STRIPES.seconds, wobbleSeconds(1.6)));
   const shake = { deg: 0, x: 390, y: 1300, dy: -Math.abs(wobble(swallowed, 4, 22, 1.6)) };
   if (layer === "back") {
     const loader = railPath([PLACES.round.from, lift, top], UNDER, -1);

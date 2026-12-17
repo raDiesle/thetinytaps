@@ -34,8 +34,7 @@ import {
   NO_TITLE_MARK,
 } from "./board";
 import { BoardSheet, SCREEN_LOOK, type SheetLook, useRewardLabel, useTaskLabel } from "./BoardSheet";
-import { type ChartPhoto, DEFAULT_PHOTO_PLACE, PHOTO_PLACES, photoPlaceOf } from "./chartPhoto";
-import { PHOTO_NAME, PHOTO_PLACE_NAMES, PHOTO_STAYS, PhotoPlacePic } from "./ChildPhoto";
+import type { ChartPhoto } from "./chartPhoto";
 import { boardPhotos, boardWithPhotos, type OwnPhoto, planPhotos, planWithPhotos } from "./ownPhotos";
 import { bakePhoto, inStyle, recipeFor } from "./photoDraw";
 import {
@@ -420,7 +419,6 @@ type Editing =
   | { what: "add-task" }
   | { what: "big-day" }
   | { what: "night" }
-  | { what: "photo" }
   | { what: "part-sign"; part: Slot };
 
 /** The names of a month board's looks. */
@@ -748,7 +746,7 @@ export function ChartEditor({
     setPhotoEdit(null);
     const now = latest.current;
     if (apply) return onChange(apply(now, key));
-    onChange(withChartPhoto(now, { key, place: chartOf(now).photo?.place ?? DEFAULT_PHOTO_PLACE, ratio }));
+    onChange(withChartPhoto(now, { key, ratio }));
   };
 
   useEffect(() => {
@@ -812,7 +810,7 @@ export function ChartEditor({
     else if (edit === "remove-part" && part) onChange(withoutTimeOfDay(draft, part as Slot));
     else if (draft.type === "plan" && edit === "add-part") setPlan(withDayParts(draft.plan, part ? withPart(dayPartsOf(draft.plan), part as Slot) : ALL_PARTS));
     else if (edit === "add-photo") pickPhoto({ child: true });
-    else if (edit === "photo") setEditing({ what: "photo" });
+    else if (edit === "photo") pickPhoto({ child: true, current: chartOf(draft).photo?.key });
     else if (edit === "delete-photo") onChange(withChartPhoto(draft, undefined));
     else if (edit === "add")
       setEditing(draft.type === "board" ? { what: "add-task" } : { what: "add", part: part as Slot | undefined, day: dayId, every: all });
@@ -1186,17 +1184,6 @@ export function ChartEditor({
               (now, key) => withSigned(now, (chart) => withPartSign(chart, part, { emoji: SLOT_EMOJI[part], photo: key })),
               from,
             );
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
-      {editing && editing.what === "photo" && (
-        <PhotoDialog
-          draft={draft}
-          onChange={onChange}
-          onReplace={() => {
-            setEditing(null);
-            pickPhoto({ child: true, current: chartOf(draft).photo?.key });
           }}
           onClose={() => setEditing(null)}
         />
@@ -2416,54 +2403,6 @@ function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange:
         {MARKS.map((mark) => (
           <Pick key={mark.id} selected={current === mark.id} onClick={() => set(mark.id)} emoji={<MarkPic mark={mark} />} label={t(mark.label)} />
         ))}
-      </div>
-    </EditDialog>
-  );
-}
-
-/**
- * The photo of the child tapped (or its ⚙️): where it sits on the sheet, or another photo in its place – its 🗑️ is on
- * the sheet, never here as well.
- */
-function PhotoDialog({ draft, onChange, onReplace, onClose }: { draft: Draft; onChange: (draft: Draft) => void; onReplace: () => void; onClose: () => void }) {
-  const t = useT();
-  const photo = chartOf(draft).photo;
-  if (!photo) return null;
-  const place = photoPlaceOf(photo);
-  return (
-    <EditDialog title={t(PHOTO_NAME)} onClose={onClose}>
-      <div
-        className="rw-picks rw-picks-tiles rw-portrait-places"
-        role="group"
-        aria-label={t({ en: "Where it sits", de: "Wo es sitzt", zh: "位置", hi: "कहाँ रहे", es: "Dónde va", ar: "مكانها", ru: "Где расположить" })}
-      >
-        {PHOTO_PLACES.map((id) => (
-          <Pick
-            key={id}
-            selected={id === place}
-            onClick={() => {
-              onChange(withChartPhoto(draft, { ...photo, place: id }));
-              onClose();
-            }}
-            emoji={<PhotoPlacePic place={id} />}
-            label={t(PHOTO_PLACE_NAMES[id])}
-          />
-        ))}
-      </div>
-      <div className="rw-edit-row rw-portrait-row">
-        <button type="button" className="rw-portrait-replace" onClick={onReplace}>
-          <span aria-hidden>✂️</span>{" "}
-          {t({
-            en: "Cut, frame or change the photo",
-            de: "Foto zuschneiden, rahmen oder wechseln",
-            zh: "裁剪、加框或更换照片",
-            hi: "फ़ोटो काटें, फ़्रेम लगाएँ या बदलें",
-            es: "Recortar, enmarcar o cambiar la foto",
-            ar: "قصّ الصورة أو تأطيرها أو تغييرها",
-            ru: "Обрезать, оформить или заменить фото",
-          })}
-        </button>
-        <span className="rw-portrait-note">{t(PHOTO_STAYS)}</span>
       </div>
     </EditDialog>
   );

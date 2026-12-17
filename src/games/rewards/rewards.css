@@ -3145,16 +3145,19 @@
 
 /* ---------- The photo of the child (`ChildPhoto`): the same on screen, on paper and while the chart is made ---------- */
 
-/* A photo in a corner makes the head as tall as itself, so the cards below make room for it and never lie under it. */
-.rw-head.rw-head-portrait-top-left,
-.rw-head.rw-head-portrait-top-right {
+/* The photo makes the head as tall as itself, so the cards below make room for it and never lie under it. */
+.rw-head.rw-head-portrait {
   flex-wrap: nowrap;
   align-items: center;
 }
 
-/* A print with a white rim, a little askew, held by a strip of tape – still, nothing moves. */
+/*
+ * The photo as its window drew it, its frame in the picture: no rim here, or „Ohne“ still had a white one (user feedback,
+ * 17 December 2026). A little askew, held by a strip of tape – still, nothing moves. It reaches a little into the
+ * sheet's edge and the gap under the head, so it is bigger than the room it takes from the cards.
+ */
 .rw-portrait {
-  --rw-portrait-h: 19cqmin;
+  --rw-portrait-h: 23cqmin;
   --rw-act: clamp(30px, 5cqmin, 38px);
   position: relative;
   box-sizing: border-box;
@@ -3162,25 +3165,10 @@
   flex: none;
   height: var(--rw-portrait-h);
   aspect-ratio: var(--rw-portrait-ratio, 0.8);
-  margin: 0.8cqmin 1.2cqmin 0.4cqmin 0.4cqmin;
-  padding: calc(var(--rw-portrait-h) * 0.05);
+  margin: -0.8cqmin 1.2cqmin -0.8cqmin 0.4cqmin;
   border-radius: 0.4cqmin;
-  background: #fff;
   box-shadow: 0 0.3cqmin 0.9cqmin rgb(0 0 0 / 25%);
   rotate: -2.5deg;
-}
-
-.rw-portrait-top-right {
-  order: 9;
-  margin: 0.8cqmin 0.4cqmin 0.4cqmin 1.2cqmin;
-  rotate: 2.5deg;
-}
-
-/* Beside the heading it is small, about two lines of it high, so the head hardly grows. */
-.rw-portrait-title {
-  --rw-portrait-h: 12cqmin;
-  margin: 0.6cqmin 0.4cqmin 0.2cqmin;
-  rotate: -3deg;
 }
 
 .rw-portrait-print {
@@ -3351,14 +3339,6 @@
   background: var(--rw-main, var(--sunshine));
 }
 
-/* The photo's window: the places as small sheets, then another photo and the note that it stays on this device. */
-.rw-portrait-place-pic {
-  display: block;
-  width: 2.1em;
-  height: 1.6em;
-  color: var(--ink, #222);
-}
-
 /* A card's or task's own photo in its window (T-13): a drawn camera to choose one, then the photo itself. */
 .rw-camera-sign {
   display: block;
@@ -3369,32 +3349,6 @@
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.rw-portrait-row {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.rw-portrait-replace {
-  padding: 8px 16px;
-  border: 2px solid var(--ink, #222);
-  border-radius: 999px;
-  background: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-portrait-replace:hover,
-.rw-portrait-replace:focus-visible {
-  background: var(--sunshine, #ffd84d);
-}
-
-.rw-portrait-note {
-  font-size: 0.9rem;
-  opacity: 0.8;
 }
 
 .rw-body {
@@ -6143,6 +6097,9 @@
   --rw-portrait-h: max(58px, 14cqmin);
   --rw-act: clamp(30px, 5cqmin, 38px);
   margin-block: 0;
+  /* the white frame a chosen photo has at first, which its window draws */
+  padding: calc(var(--rw-portrait-h) * 0.05);
+  background: #fff;
   /* its ⇄ reaches past its corner: the sign after it, and that sign's struck printer, keep clear of it */
   margin-inline-end: calc(var(--rw-act) * 0.4 + 10px);
 }
@@ -6151,4 +6108,9 @@
    of the head as it can; a sign chosen keeps the heading's size, as on paper. */
 .rw-title-mark.rw-ghost {
   font-size: max(28px, 5cqmin);
+}
+
+/* The example child's picture stands; cut to the lying frame it keeps the whole head. */
+.rw-portrait-example .rw-portrait-img {
+  object-position: 50% 15%;
 }
