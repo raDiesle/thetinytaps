@@ -8,9 +8,9 @@ import { MarkerLink, StickerLink, VelcroLink } from "./shopLinks";
 // Wizard ein separater Schritt sein und sich anpassen je nach Selektion“): what to do with what the step „Drucken“ made,
 // from saving the pictures to the chart on the wall – only the steps the choices made need, numbered along a dashed
 // line, a title and a short line each, no emoji. The ideas picked at the step „Drucken“ (`PrintTips`) each get their
-// step here, in the same words as their tile.
+// step here, under the same title as their tile; what to do stands only here.
 
-/** An idea's tile and its step in the guide: a title and what to do, on a poster or on paper. */
+/** An idea's title, on its tile and in the guide, and what to do, in the guide alone: on a poster or on paper. */
 export interface ExtraWords {
   title: EnglishFirst;
   poster: EnglishFirst;
@@ -28,7 +28,7 @@ const NOW_FIELD: EnglishFirst = {
   ru: "Текущая карточка идёт в большое поле, выполненные – в кармашек.",
 };
 
-/** The ideas' words, shared by their tiles at the step „Drucken“ and their steps in the guide. */
+/** The ideas' words: the title for their tiles at the step „Drucken“ too, the rest for their steps in the guide. */
 export const EXTRA_WORDS: Record<PrintExtra, ExtraWords> = {
   stickers: {
     title: { en: "Stickers", de: "Aufkleber", zh: "贴纸", hi: "स्टिकर", es: "Pegatinas", ar: "ملصقات", ru: "Наклейки" },

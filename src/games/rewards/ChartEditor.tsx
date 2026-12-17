@@ -51,6 +51,7 @@ import {
 } from "./photoEdit";
 import { type PhotoTarget, PhotoEditor } from "./PhotoEditor";
 import { type PhotoCardTools, PhotoTools } from "./PhotoOnCard";
+import { PreviewMark } from "./PrintSteps";
 import { FRAME_COLOR_NAMES, FRAME_NAMES, FrameSwatch } from "./photoSwatches";
 import {
   ACTIVITIES,
@@ -1033,6 +1034,8 @@ export function ChartEditor({
             <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
           </div>
         )}
+        {/* Nothing on the sheet is changed in „Stil“: it says that it is a preview, as on the questions before. */}
+        {stage === "style" && <PreviewMark />}
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
           <div className="rw-screen">

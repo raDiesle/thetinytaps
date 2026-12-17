@@ -12,7 +12,7 @@ import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
 import { type FindList, PrintGuide } from "./PrintGuide";
-import { extrasFor, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { extrasFor, GuideNext, MediumStep, PreviewMark, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { type PrintTab, PrintTabs } from "./PrintTabs";
 import { defaultExtras, type PrintOptions, type PrintWay, withOneMark } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
@@ -527,22 +527,25 @@ export function Preview({ orientation, children }: { orientation: "landscape" | 
   const pageWidth = (orientation === "landscape" ? A4.long : A4.short) * PX_PER_MM;
   const scale = Math.min(1, width / pageWidth);
   return (
-    <div
-      ref={box}
-      className="rw-preview"
-      aria-label={t({
-        de: "So sieht der Ausdruck aus",
-        en: "This is how the printout looks",
-        zh: "打印效果预览",
-        hi: "प्रिंट ऐसा दिखेगा",
-        es: "Así se verá la impresión",
-        ar: "هكذا ستبدو الطباعة",
-        ru: "Так будет выглядеть распечатка",
-      })}
-    >
-      {/* zoom, not transform: the panel gets only as tall as the small pages. */}
-      <div className="rw-preview-pages" style={{ zoom: scale, width: `${pageWidth}px` }}>
-        {children}
+    <div className="rw-preview-held">
+      <PreviewMark />
+      <div
+        ref={box}
+        className="rw-preview"
+        aria-label={t({
+          de: "So sieht der Ausdruck aus",
+          en: "This is how the printout looks",
+          zh: "打印效果预览",
+          hi: "प्रिंट ऐसा दिखेगा",
+          es: "Así se verá la impresión",
+          ar: "هكذا ستبدو الطباعة",
+          ru: "Так будет выглядеть распечатка",
+        })}
+      >
+        {/* zoom, not transform: the panel gets only as tall as the small pages. */}
+        <div className="rw-preview-pages" style={{ zoom: scale, width: `${pageWidth}px` }}>
+          {children}
+        </div>
       </div>
     </div>
   );

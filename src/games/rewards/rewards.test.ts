@@ -115,7 +115,7 @@ import {
   WayStep,
   type WizardStep,
 } from "./PrintSteps";
-import { PrintGuide } from "./PrintGuide";
+import { EXTRA_WORDS, PrintGuide } from "./PrintGuide";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -1220,8 +1220,8 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // No magnifier: both questions' previews always stand below their cards, a tap only picks, „Weiter“ goes on.
     expect(wizard).not.toContain("onPeek");
     expect(wizard).not.toContain("EditDialog");
-    expect(wizard).toContain("onClick={() => setChosen(choice.id)}");
-    expect(wizard).toContain("onClick={() => setChosenSpan(s.id)}");
+    expect(wizard).toMatch(/onClick=\{\(\) => \{\s*setChosen\(choice\.id\);\s*setAnswered\(\{ kind: true \}\);\s*\}\}/);
+    expect(wizard).toMatch(/onClick=\{\(\) => \{\s*setChosenSpan\(s\.id\);\s*setAnswered\(/);
     expect(wizard.match(/<ChoiceShown\s/g)).toHaveLength(2);
     expect(wizard).toMatch(/if \(stage === "kind" && next !== "kind"\) \{\s*if \(chosen\) pickKind\(chosen\);/);
   });
@@ -1318,10 +1318,14 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).not.toContain(".rw-step-nav");
     expect(css).not.toMatch(/\.rw-step-row \{[^}]*flex-wrap: wrap/);
-    // As high as „Zurück“, yellow and ringed; its halo lights at each change on a layer of its own, never a pulse that goes on.
+    // Green with white words and bigger than „Zurück“ (user request, 17 December 2026: „größer und auffälliger“), the row no
+    // taller for it; its halo lights at each change on a layer of its own, never a pulse that goes on.
     const rule = css.match(/\n\.rw-step-row \.rw-step-next \{([^}]*)\}/)?.[1] ?? "";
-    expect(rule).toContain("height: var(--rw-step-back-h, 40px);");
-    expect(rule).toContain("background: var(--sunshine);");
+    expect(Number(rule.match(/--rw-next-h: (\d+)px;/)?.[1])).toBeGreaterThanOrEqual(50);
+    expect(rule).toContain("height: var(--rw-next-h);");
+    expect(rule).toContain("margin: calc((var(--rw-step-back-h, 40px) - var(--rw-next-h)) / 2)");
+    expect(rule).toContain("background: var(--rw-next);");
+    expect(css.match(/\n\.rw-option-next \{([^}]*)\}/)?.[1]).toContain("background: var(--rw-next);");
     expect(css).toMatch(/\.rw-step-next-lit \.rw-step-next-glow \{\s*opacity:/);
     expect(css).not.toMatch(/\.rw-step-next[^{]*\{[^}]*animation:[^}]*infinite/);
     expect(css).toMatch(/\.rw-step-row \.rw-step-next\[data-none\] \{\s*visibility: hidden;/);
@@ -1410,11 +1414,15 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // (user request, 7 December 2026: „also zwei Weiter-Buttons, wenn nur eine Option auswählbar ist“).
     expect(card).toContain("if (!(selected && onNext)) onClick();");
     expect(card).toContain("else if (screenTap()) onNext();");
-    expect(card).toMatch(/\{selected && onNext && \(\s*<button\s+type="button"\s+className="rw-option-next"/);
-    expect(card).toContain("onClick={() => screenTap() && onNext()}");
-    expect(css).toMatch(/\n\.rw-option-next \{[^}]*position: absolute;[^}]*background: var\(--sunshine\);/);
+    expect(card).toContain("{selected && onNext && <OptionNext title={title} onNext={onNext} lit={lit} />}");
+    const own = steps.slice(steps.indexOf("function OptionNext("), steps.indexOf("function NextArrow("));
+    expect(own).toContain('className="rw-option-next"');
+    expect(own).toContain("onClick={() => screenTap() && onNext()}");
+    // Lit, it swells three times and settles, never a pulse that goes on.
+    expect(own).toContain("iterations: 3");
+    expect(css).toMatch(/\n\.rw-option-next \{[^}]*position: absolute;[^}]*background: var\(--rw-next\);/);
     // Its room is kept under every card of such a question, so picking one moves nothing.
-    expect(css).toMatch(/\n\.rw-option-goes \{\s*margin-bottom: 26px;/);
+    expect(css).toMatch(/\n\.rw-option-goes \{\s*margin-bottom: var\(--rw-next-below\);/);
     expect(css).toMatch(/\.rw-option-on:hover > \.rw-option-next \{/);
     expect(steps).toContain("{!bare && <legend>{question}</legend>}");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare");
@@ -1756,17 +1764,33 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(read("RewardsGame.tsx")).toContain('onEdit={() => openEdit("edit")}');
   });
 
-  // User request, 17 December 2026: „ändere, wenn man auf das Bild klickt, dass es nicht zu ‚Schritt bearbeiten‘ geht,
-  // sondern dem User klar gemacht wird, dass man dem Wizard folgen muss“ – it had led to „Bearbeiten“ for a day.
-  test("a tap on a question's preview says to go step by step and leads nowhere", () => {
+  // User request, 17 December 2026: „wenn man schon eine erste Klick-Wahl einer Option getroffen hat, soll es zum nächsten
+  // Schritt springen“, before that only a few words, and „Weiter“ on the option lights up.
+  test("a tap on a question's preview goes on once an answer was tapped, else it lights „Weiter“ and says a few words", () => {
     const wizard = read("Wizard.tsx");
-    expect(wizard.match(/onTap=\{pointOn\}/g)).toHaveLength(2);
+    expect(wizard).toContain("onNext={answered.kind ? () => pickKind(chosen) : undefined}");
+    expect(wizard).toContain('onNext={answered.span ? () => onStep("edit") : undefined}');
+    expect(wizard.match(/onPoint=\{pointOn\}/g)).toHaveLength(2);
+    expect(wizard.match(/lit=\{pointed\}/g)).toHaveLength(2);
     const pointOn = wizard.slice(wizard.indexOf("const pointOn ="), wizard.indexOf("};", wizard.indexOf("const pointOn =")));
     expect(pointOn).not.toMatch(/\bgo\(|setDraft|setStage/);
-    expect(wizard).toContain("onClick={tell}");
+    // Never a long explanation over the sheet again.
+    const told = wizard.match(/const CHOOSE_ABOVE: EnglishFirst = \{([^}]*)\}/)?.[1] ?? "";
+    const texts = [...told.matchAll(/"([^"]+)"/g)].map((text) => text[1]);
+    expect(texts).toHaveLength(7);
+    for (const text of texts) expect(text.split(" ").length).toBeLessThanOrEqual(5);
     // The second click of a double click on „Weiter“ touches nothing on the sheet it brings.
     expect(wizard).toMatch(/const go = [^}]*screenChanged\(\);/);
     expect(read("ChartEditor.tsx")).toMatch(/const onClick = \(event: React\.MouseEvent\) => \{[^}]*if \(!screenSettled\(\)\) return;/);
+  });
+
+  // User request, 17 December 2026: „in den Schritten, die keine Bearbeitung haben, … dass klar ist, dass das Bild unter
+  // den Optionen im Wizard ein Vorschaubild ist“.
+  test("where nothing on the sheet is changed, an eye and „Vorschau“ say it is a preview – never on „Bearbeiten“", () => {
+    expect(read("Wizard.tsx")).toContain("<PreviewMark />");
+    expect(read("ChartEditor.tsx")).toContain('{stage === "style" && <PreviewMark />}');
+    expect(read("PrintPanel.tsx")).toContain("<PreviewMark />");
+    for (const paper of ["PlanSheet.tsx", "BoardSheet.tsx"]) expect(read(paper)).not.toContain("PreviewMark");
   });
 
   // User feedback, 6 December 2026: „Inhalt“ is called „Bearbeiten“; the steps wandered with the step shown, the line
@@ -1874,6 +1898,22 @@ describe("the print step's ideas", () => {
     expect(html.match(/class="rw-print-tip-picture" aria-hidden="true"><svg/g)).toHaveLength(5);
   });
 
+  // User request, 17 December 2026: „entferne … die Texte von den Optionen“ – what to do with an idea stands in the guide.
+  test("a tile is its drawing and its title, with no line of explanation", () => {
+    const rings = { fields: 5, onFields: () => {} };
+    for (const poster of [true, false]) {
+      const html = renderToStaticMarkup(
+        createElement(PrintTips, { poster, cards: true, arrow: true, field: true, rings, picked: ["stickers", "arrow"], onPick: () => {} }),
+      );
+      for (const { title, poster: onPoster, paper } of Object.values(EXTRA_WORDS)) {
+        expect(html).toContain(`<strong>${title.en}</strong></span></button>`);
+        expect(html).not.toContain(onPoster.en);
+        expect(html).not.toContain(paper.en);
+      }
+      expect(html).not.toContain("Without the arrow");
+    }
+  });
+
   // User request, 7 December 2026: „die Optionen unter ‚Fotoservice prüfen‘ sind entweder oder“ – stickers or the pen,
   // like radios; the arrow and Velcro stay boxes of their own.
   test("stickers and the pen are one choice, the arrow and Velcro boxes of their own", () => {
@@ -1978,14 +2018,6 @@ describe("the print step's ideas", () => {
     expect(names).toContain('de: "Fotoposter"');
     expect(names).not.toMatch(/de: "Als /);
     expect(names).toContain('role="tab"');
-  });
-
-  // Same day: „verkürze auch Text … so kurz wie möglich“ – a title and a few words per tile.
-  test("the tiles say only the essentials", () => {
-    const html = render({ poster: true, cards: true, arrow: true });
-    const words = [...html.matchAll(/<\/(?:strong><\/span|s)><span>([^<]*)</g)].map((m) => m[1].trim().split(/\s+/).filter(Boolean).length);
-    expect(words).toHaveLength(5);
-    for (const n of words) expect(n).toBeLessThanOrEqual(16);
   });
 
   // User request, 7 December 2026: „der blaue Stift soll realistischer aussehen“.
@@ -2147,8 +2179,7 @@ describe("the photo poster's panel", () => {
     expect(plan).toContain('const a4 = medium === "a4" || onPaper || rituals || posterArrow;');
     expect(plan).toContain("{posterArrow && <PosterArrowPage ");
     expect(POSTER_ARROW_MM).toHaveLength(3);
-    // The tip says where the poster's arrows come from.
-    const html = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: false, arrow: true, picked: [], onPick: () => {} }));
-    expect(html).toMatch(/A4 page|A4-Blatt/);
+    // The guide says where the poster's arrows come from.
+    expect(EXTRA_WORDS.arrow.poster.en).toContain("A4 page");
   });
 });

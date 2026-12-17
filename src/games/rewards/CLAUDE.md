@@ -260,23 +260,28 @@ options, and no box at all where it has none; the stepper's „Art“ and „Ans
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
 the chart of the answer picked, drawn as the print view
 (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
-viel weißer Rand … es soll die Druckvorschau sein und Platz möglichst genutzt werden“): no caption over it („Vorschau:
-…“ went), no white paper or padding round it and no fixed cap on its width – the page's whole width, only so tall that
+viel weißer Rand … es soll die Druckvorschau sein und Platz möglichst genutzt werden“): no caption line over it („Vorschau:
+…“ went; only the small sign on its edge, below), no white paper or padding round it and no fixed cap on its width – the page's whole width, only so tall that
 it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at least `MIN_PREVIEW`, where a phone
 then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
 scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
-… nicht machen“). **A tap on a preview leads nowhere but says what to do** (user request,
-17 December 2026, replacing a tap to „Bearbeiten“ of the same day, which skipped the questions): a slip over the
-sheet's top, „Schritt für Schritt“, that this is only the preview, to choose at this step's number above and then
-„Weiter“, which lights with it (`ChoiceShown`, `pointOn`); it goes by itself or with another answer. So the preview has
-neither the hand nor a yellow ring under the mouse. Never a way past a question by its preview again; only „Stil“'s
+… nicht machen“). **Every step without editing says that its sheet is only a preview** (user
+request, 17 December 2026: „ein Symbol am Plan … dass klar ist, dass das Bild unter den Optionen im Wizard ein
+Vorschaubild ist“): `PreviewMark`, an eye and „Vorschau“ on a small dark sign half over the sheet's top edge – on „Art“,
+„Ansicht“, „Stil“ and the A4 print, never on „Bearbeiten“, never on paper; a new step showing a sheet that can't be
+changed gets it. It is dark, unlike everything that can be tapped, and is no button. **A tap on a preview goes to the next step, once
+a card of the question was tapped** (same day, „wenn man schon eine erste Klick-Wahl … getroffen hat, soll es zum
+nächsten Schritt springen“; `answered` in `Wizard`, with the hand and the yellow ring then); while the answer is only the
+preselected one it stays and „Weiter“ on the picked card lights up, swelling three times (`OptionCard lit`,
+`OptionNext`), with the few words „Bitte oben auswählen“ for a moment – never a longer message again („Schritt für
+Schritt …“ was disliked). Never a way past a question by its preview again; only „Stil“'s
 sheet, a step further on, leads back to „Bearbeiten“. And **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
 card already picked** – so a double click on any card picks it and goes on too (`OptionCard onNext`; the picked card's
 tooltip says „noch einmal klicken: weiter“). **Every question taking one answer has two „Weiter“** (user request, 7
 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen (also zwei Weiter-Buttons, wenn
 nur eine Option auswählbar ist in dem Schritt, genauso wie z. B. Schritt 1 und 2“): the stepper's beside „Zurück“, and a
-yellow pill „Weiter →“ on the picked card's foot (`.rw-option-next`, shown by `OptionCard` whenever it has `onNext`),
+green pill „Weiter“ with its arrow on the picked card's foot, nearly as big as the stepper's (`.rw-option-next`, shown by `OptionCard` whenever it has `onNext`),
 its room kept under every card of the question (`.rw-option-goes`) so picking moves nothing. Earlier the same day the
 card's „Weiter“ was moved beside „Zurück“ alone („verschiebe die ‚Weiter‘-Buttons … wieder neben das ‚Zurück‘“); the later
 request keeps that one and brings the card's back – never only one of the two again. **Each step has its own address**
@@ -312,8 +317,10 @@ move; a tap on a step done goes back too. **„Weiter“ right beside „Zurück
 December 2026: „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘ und Text soll immer
 gleich ‚Weiter‘ heißen. Das visuelle Highlighten soll stärker werden“ – replacing the way on inside each step of 6
 December: the arrow on the picked card, „Weiter zu Stil“ beside the sheet's tabs): `StepRow next` (`NextButton`,
-`.rw-step-next`), as high as „Zurück“, **always the one word „Weiter“** – never a label naming the step it leads to –,
-yellow, raised and ringed in warm orange, the plainest thing in the row; once something was picked or changed on the
+`.rw-step-next`), **strong green with white words and clearly bigger than „Zurück“** (user request, 17 December 2026: „größer und
+auffälliger, damit man sie sieht“; `--rw-next`, the one green button among yellow and cream, the row no taller for it;
+yellow and as high as „Zurück“ it was overlooked), **always the one word „Weiter“** – never a label naming the step it
+leads to –, the plainest thing in the row; once something was picked or changed on the
 step its halo lights and swells once at each change (`StepNext.changed`, `.rw-step-next-lit`, opacity and transform on
 a layer of its own), never a pulse that goes on. It goes on with the answer picked – the wizard's questions, „Drucken
 oder am Bildschirm?“ (its answer held by the page, `outputPick` in `RewardsGame`, „Drucken“ counted as picked where it
@@ -845,8 +852,10 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   the service has), its tiles buttons that a tap picks or unpicks (`aria-pressed`, a ✓ in the corner, several at once),
   stored with the chart (`extras`, `PrintExtra`; untouched, `defaultExtras` picks stickers or crosses as the chart's
   ticks say, the arrow and Velcro where they fit), and the guide (above) follows what is picked. On a plan's Jetzt – Dann the tiles also decide what is printed (above). Each tile is a small
-  drawing, a title and a few words, in this order: **stickers first, a tile of their own apart from the crosses**, a
-  whiteboard marker's crosses, titled „Stift“: „Mit abwaschbarem Stift auf Fotopapier oder Acrylrahmen“ (user request,
+  drawing and a title, nothing more (user request, 17 December 2026: lines like „Gehen von Fotopapier und Acryl wieder
+  ab.“ and „Ohne Pfeil bekommt jede Karte Kreise …“ under the tiles were taken out) – what to do with it stands in the
+  guide's step alone; only the struck magnets say why. In this order: **stickers first, a tile of their own apart from the crosses**, a
+  whiteboard marker's crosses, titled „Stift“, in the guide „Mit abwaschbarem Stift auf Fotopapier oder Acrylrahmen“ (user request,
   7 December 2026; on a poster ordered on acrylic – so never a tile „Als Acrylglasbild“ beside them, same
   request), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet, beside a photo poster on an A4 page of its own in three sizes, `PosterArrowPage`), the „Jetzt“ field (only with cards to
   swap), and Velcro dots (only with cards to swap).
@@ -864,7 +873,7 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   blue stroke that wasn't seen as a pen. A new idea of that kind joins them with its drawing and its guide step, never
   as a question of the wizard (`rewards.test.ts`).
 - **The guide and the ideas say only the essentials** (user request, 7 December 2026: „so kurz wie möglich“): a step
-  of the guide is a title and one short line, a tile a title and a sentence or two – never a paragraph, and nothing
+  of the guide is a title and one short line, a tile its title alone – never a paragraph, and nothing
   said twice between them (`rewards.test.ts` counts the words).
 - **Every question of the wizards marks its default answer „Empfohlen“** (`OptionCard recommended`, user request, 6
   December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“), **and it is always
