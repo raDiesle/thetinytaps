@@ -8,7 +8,8 @@ songs (P-07 to P-10, P-18, P-19) stay open; songs only when the user orders them
 Published for everyone since 8 December 2026 (user decision: no „in Bearbeitung“ in a menu), while its last new
 pictures still wait in the picture queue (`ausdrucken-<id>`, `pictures.ts`: `turn-mine`, `calm-count`, `calm-jar`). In
 the built site a sheet whose pictures are not all made is left out (`sheetComplete`); the dev server shows every sheet
-with placeholders naming the file.
+with placeholders naming the file. What is left out stands in no search text either (`seo.<lang>.ts`, `/zum-ausdrucken/`): the
+calming, comfort and making-up sheets come back there with their pictures (each queue entry's `after`).
 
 ## How it plays
 

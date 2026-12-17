@@ -6,7 +6,7 @@ import type { EnglishFirst } from "@/lib/language";
 
 /** The picture's name, read out, as the card's tooltip and the trophy's. */
 export const LIFT_NAME: EnglishFirst = {
-  en: "Lift to the Top",
+  en: "Elevator to the Top",
   de: "Mit dem Aufzug nach oben",
   zh: "坐电梯到楼顶",
   hi: "लिफ़्ट से छत तक",

@@ -28,6 +28,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 //                     with its subtitles and text for YouTube Studio (a Short takes a frame of itself as its cover)
 //   bun run video toepfchen --sprache en     Aufs Töpfchen's whole story (eating to the party, pee and poop in the potty,
 //                     one pass of the waiting song) with intro and pin board, its subtitles, YouTube text and (--vorschaubild) thumbnail
+//   bun run video schatzinsel --sprache en   Bewegungsabenteuer's treasure island in its long version, to move along with, its
+//                     3D picture drawn at each frame's second, with its subtitles, YouTube text and (--vorschaubild) thumbnail
 //   --tageszeit abends   the routine in the evening (default morning; zaehne only)
 //   --kind maedchen      the girl brushing (default the boy, junge; zaehne only)
 //   --fps 30          frames per second (default 60)
@@ -41,6 +43,8 @@ import { evaluate, launchChrome, open, siteUrl } from "./chrome";
 
 /** How many base64 letters of the sound one call to the page hands over (a multiple of 4). */
 const SOUND_PIECE = 32 * 1024 * 1024;
+/** How long a page may take to render its video's sound: the treasure island's hundreds of sounds take a minute alone, far more with seven renders side by side. */
+const SOUND_LIMIT_MS = 20 * 60_000;
 
 /** A video this tool can make: the page that draws it, what its address adds, and whether it is an upright Short. */
 interface VideoPage {
@@ -62,6 +66,7 @@ const VIDEOS: Record<string, VideoPage> = {
   "mutmachlied-short": { path: "/management/video-mutmachlied/", query: { short: "" }, upright: true },
   toepfchen: { path: "/management/video-toepfchen/" },
   schnullerfee: { path: "/management/video-schnullerfee/" },
+  schatzinsel: { path: "/management/video-schatzinsel/" },
 };
 
 const args = process.argv.slice(2);
@@ -187,7 +192,7 @@ try {
     // The sound comes over in pieces: ten minutes at 48 kHz are about 156 MB of base64, and an answer that big never
     // arrived (the ten-minute Tidy-Up Song waited in vain), while 32 MB pieces take a moment each. A piece's length is a
     // multiple of 4, so each decodes on its own.
-    const length = await evaluate<number>(cdp, "window.__video.sound().then((s) => (window.__sound = s).length)", 120000);
+    const length = await evaluate<number>(cdp, "window.__video.sound().then((s) => (window.__sound = s).length)", SOUND_LIMIT_MS);
     const pieces: Buffer[] = [];
     for (let at = 0; at < length; at += SOUND_PIECE)
       pieces.push(Buffer.from(await evaluate<string>(cdp, `window.__sound.slice(${at}, ${at + SOUND_PIECE})`, 120000), "base64"));

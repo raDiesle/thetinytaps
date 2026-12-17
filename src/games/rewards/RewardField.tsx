@@ -11,7 +11,7 @@ import type { RewardFrame } from "./catalog";
 
 /** The words typed on the sheet, English first. */
 const WORDS: Record<"own" | "tip", EnglishFirst> = {
-  own: { en: "Own words", de: "Eigene Worte", zh: "自己的话", hi: "अपने शब्द", es: "Palabras propias", ar: "كلمات خاصة", ru: "Свои слова" },
+  own: { en: "Your own words", de: "Eigene Worte", zh: "自己的话", hi: "अपने शब्द", es: "Palabras propias", ar: "كلمات خاصة", ru: "Свои слова" },
   tip: {
     en: "Words for the reward – type here",
     de: "Worte für die Belohnung – hier tippen",

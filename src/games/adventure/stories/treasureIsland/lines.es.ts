@@ -122,7 +122,7 @@ export const TRANSLATION: StoryTranslation = {
     },
     // 🍎
     {
-      name: "Coger una manzana",
+      name: "Recoger una manzana",
       situation: "¡Un manzano! Y allí hay una cesta.",
       instruction: "Nos estiramos muy alto y recogemos, ¡así!",
       turn: "Ahora tú: ¡recoge una manzana!",

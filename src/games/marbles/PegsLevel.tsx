@@ -31,6 +31,8 @@ import {
   clampDrop,
   DIVIDER_R,
   DIVIDERS,
+  DONE_AFTER,
+  DONE_DELAY_MS,
   type Falling,
   FLOOR,
   fall,
@@ -73,10 +75,6 @@ import "./pegs.css";
 
 /** At most this many marbles in the air; a tap beyond it rings the top nails instead. */
 const MAX_FALLING = 12;
-/** After this many marbles have landed, the level ends. */
-const DONE_AFTER = 20;
-/** Between the last marble landing and the party: every animal does its trick once more, one after the other. */
-const DONE_DELAY_MS = 3000;
 /** How far apart the animals start their tricks at the end. */
 const FINALE_STEP_MS = 280;
 /** Once this many marbles have landed, the ladybug flies in and settles on its vine. */

@@ -16,7 +16,7 @@ export const TOWER_TITLE: EnglishFirst = {
 
 /** Its line for grown-ups in the book's table of contents. */
 export const TOWER_BLURB: EnglishFirst = {
-  en: "A house of a hundred blocks, ten on ten",
+  en: "A house of a hundred blocks, ten by ten",
   de: "Ein Haus bis hundert, Zehner auf Zehner",
   zh: "十个一层，盖一座一百块的房子",
   hi: "सौ ब्लॉक का घर, दस पर दस",

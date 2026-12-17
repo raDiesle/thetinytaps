@@ -34,7 +34,7 @@ export const EN: SceneTranslation = {
     schubkarre: { name: "wheelbarrow", sentences: ["There are flowers in the wheelbarrow.", "The wheelbarrow rolls off!"] },
     vogelbad: { name: "birdbath", sentences: ["The sparrow takes a bath. Splish, splash!", "The birdbath has water for the birds."] },
     henne: { name: "hen", sentences: ["Cluck, cluck! The hen has laid an egg.", "The hen sits in the nest."] },
-    maltisch: { name: "painting table", sentences: ["Eggs are painted here.", "Red, yellow and blue. The egg gets colorful!"] },
+    maltisch: { name: "painting table", sentences: ["Eggs are painted here.", "Red, yellow and blue. What a colorful egg!"] },
     schokohase: {
       name: "chocolate bunny",
       sentences: ["The chocolate bunny shines like gold.", "Ding! The chocolate bunny has a little bell.", "Mmm, chocolate!"],

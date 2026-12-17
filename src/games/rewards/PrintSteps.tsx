@@ -44,7 +44,7 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
     hi: "पक्का या बदलने लायक?",
     es: "¿Fijo o intercambiable?",
     ar: "ثابت أم قابل للتبديل؟",
-    ru: "Неизменно или сменно?",
+    ru: "Карточки сменные или нет?",
   },
   medium: {
     en: "Where to print the cards?",
@@ -548,7 +548,7 @@ export function OutputStep({
 
 /** Said where printing starts: the grown-up picks where to print, the page sets no service (user request, 5 December 2026). */
 const YOUR_CHOICE: EnglishFirst = {
-  en: "✓ You choose where to print: at home or at any photo service you like – this site ties you to none",
+  en: "✓ You choose where to print: at home or at any photo service you like – this site doesn’t tie you to one",
   de: "✓ Sie wählen selbst, wo Sie drucken: zu Hause oder bei einem Fotoservice Ihrer Wahl – diese Seite gibt keinen vor",
   zh: "✓ 在哪里打印由您决定：在家或任何您喜欢的冲印服务——本网站不指定任何一家",
   hi: "✓ कहाँ प्रिंट करें, यह आप तय करते हैं: घर पर या अपनी पसंद की किसी भी फ़ोटो सेवा में – यह साइट कोई सेवा तय नहीं करती",
@@ -1030,12 +1030,12 @@ const A4_PROS: Point[] = [
     ru: "✓ Печатается сразу, дома",
   },
   {
-    en: "✓ Costs next to nothing – in black and white to colour in too",
+    en: "✓ Costs next to nothing – in black and white to color in, too",
     de: "✓ Kostet fast nichts – auch schwarz-weiß zum Ausmalen",
     zh: "✓ 几乎不花钱——也可以打黑白版来涂色",
     hi: "✓ लगभग मुफ़्त – रंग भरने के लिए काला-सफ़ेद भी",
     es: "✓ Casi no cuesta nada, también en blanco y negro para colorear",
-    ar: "✓ لا يكلّف تقريبًا شيئًا – وبالأبيض والأسود للتلوين أيضًا",
+    ar: "✓ يكاد لا يكلّف شيئًا – وبالأبيض والأسود للتلوين أيضًا",
     ru: "✓ Почти ничего не стоит – можно и чёрно-белую раскраску",
   },
 ];
@@ -1100,13 +1100,13 @@ const PAPER_CARDS_CONS: Point[] = [
     hi: "– वेल्क्रो से पहले लैमिनेट करें, वरना मुड़ जाते हैं",
     es: "– Hay que plastificarlas antes del velcro o se doblan",
     ar: "– تُغلّف قبل الفيلكرو وإلا انثنت",
-    ru: "– До липучек заламинировать, иначе мнутся",
+    ru: "– Сначала заламинировать, потом липучки – иначе мнутся",
   },
 ];
 const PHOTO_CARDS_PROS: Point[] = [
   POSTER_PROS[1],
   {
-    en: "✓ Like holiday photos: at a photo service of your choice, or on your own photo printer",
+    en: "✓ Like vacation photos: at a photo service of your choice, or on your own photo printer",
     de: "✓ Wie Urlaubsfotos: beim Fotoservice Ihrer Wahl oder am eigenen Fotodrucker",
     zh: "✓ 像洗旅行照片一样：在您选的冲印服务，或用自己的照片打印机",
     hi: "✓ छुट्टियों की फ़ोटो की तरह: अपनी पसंद की फ़ोटो सेवा पर या अपने फ़ोटो प्रिंटर पर",
@@ -1209,7 +1209,7 @@ const TICK_WAYS: { id: TickWay; title: EnglishFirst; pros: Point[]; cons: Point[
         zh: "✓ 过塑后能擦掉，重新开始",
         hi: "✓ लैमिनेट हो तो पोंछकर फिर से शुरू",
         es: "✓ Plastificada se borra y se empieza de nuevo",
-        ar: "✓ إذا غُلّفت تُمسح ويبدأ من جديد",
+        ar: "✓ إذا غُلّفت تُمسح ونبدأ من جديد",
         ru: "✓ Заламинированный лист стирается – и всё сначала",
       },
       {
@@ -1277,11 +1277,11 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
       </span>
       <span className="rw-field-count-hint">
         {t({
-          en: "One per day the sheet hangs: 5 for a week of Kita, 7 for a whole week. Morning and evening have their own cards.",
+          en: "One per day the sheet hangs: 5 for a daycare week, 7 for a whole week. Morning and evening have their own cards.",
           de: "Einer für jeden Tag, den das Blatt hängt: 5 für eine Kita-Woche, 7 für eine ganze Woche. Morgen und Abend haben ihre eigenen Karten.",
           zh: "纸挂几天就要几个：幼儿园一周 5 个，整周 7 个。早上和晚上各有自己的卡片。",
-          hi: "पन्ना जितने दिन टँगा रहे, हर दिन का एक: किंडरगार्टन के हफ़्ते के लिए 5, पूरे हफ़्ते के लिए 7। सुबह और शाम के अपने कार्ड हैं।",
-          es: "Uno por cada día que cuelga la hoja: 5 para una semana de guardería, 7 para la semana entera. Mañana y tarde tienen sus propias tarjetas.",
+          hi: "पन्ना जितने दिन टँगा रहे, हर दिन का एक: प्ले स्कूल के हफ़्ते के लिए 5, पूरे हफ़्ते के लिए 7। सुबह और शाम के अपने कार्ड हैं।",
+          es: "Uno por cada día que cuelga la hoja: 5 para una semana de guardería, 7 para la semana entera. La mañana y la noche tienen sus propias tarjetas.",
           ar: "دائرة لكل يوم تُعلَّق فيه الورقة: 5 لأسبوع الحضانة، و7 لأسبوع كامل. للصباح والمساء بطاقاتهما الخاصة.",
           ru: "По одному на каждый день, что висит лист: 5 – на неделю садика, 7 – на всю неделю. У утра и вечера свои карточки.",
         })}
@@ -1520,7 +1520,7 @@ export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
             <span className="rw-print-tip-picture" aria-hidden>
               <MagnetPic />
             </span>
-            <s>{t({ en: "Magnets", de: "Magnete", zh: "磁铁", hi: "चुंबक", es: "Imanes", ar: "مغناطيس", ru: "Магниты" })}</s>
+            <s>{t({ en: "Magnets", de: "Magnete", zh: "磁铁", hi: "चुंबक", es: "Imanes", ar: "مغناطيسات", ru: "Магниты" })}</s>
             <span>
               {t({
                 en: "Dangerous for children.",
@@ -1553,7 +1553,7 @@ export function FinishStep({ way, nowWay, onNext }: { way: PrintWay; nowWay: Now
     <section className="rw-step-body">
       <OptionRow
         question={t({
-          en: "What shows which card is up – or what’s done?",
+          en: "What shows which card is next – or what’s done?",
           de: "Was zeigt, welche Karte dran ist – oder was geschafft ist?",
           zh: "用什么表示现在轮到哪张卡——或者哪些做完了？",
           hi: "क्या दिखाता है कि किस कार्ड की बारी है – या क्या हो गया?",

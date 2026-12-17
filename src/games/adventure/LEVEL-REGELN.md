@@ -160,6 +160,10 @@ Fehler in späteren Leveln nicht wieder passiert.
   Füßen. In jeder Station, auch beim Ducken, Hochgreifen und Fangen, und gerade wenn der Träger mit dem
   Fuchs aufsteigt (Robo am Haus hoch): Von oben schauend schwebte Tapsi auf nichts die Hauswand hinauf
   (Rückmeldung November 2026). Dann steht die Kamera weiter hinten und schaut tiefer.
+- **Die Kamera folgt nie einem Ding, das wegfällt oder wegfliegt**: Sie schaut auf den Ort, an dem es hing,
+  nicht auf das Ding selbst. Das aufgeschlossene Schloss der Schatztruhe zog den Blick mit ins Wasser, und
+  Tapsi stand drei Sekunden ohne Kopf im Bild (Dezember 2026). Auch das Lob einer Station ansehen, nicht nur
+  die Bewegung.
 - **Vor dem Festlegen der Kamera prüfen, was Kopf und Körper verdecken** (Feuerwehr, November 2026):
   Ziehen die Pfoten über dem Kopf (Glockenseil), verdeckte der Kopf sie von hinten – dort von der
   Seite. Schwenkt etwas nach links und rechts (Wasserstrahl), verdeckte der Körper von schräg hinten

@@ -115,7 +115,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "It's cold. We want warm paws.",
     right: "The gloves go with the scarf. Great!",
     belongs: "The gloves go with the scarf!",
-    caption: "It's cold. We want warm paws. What goes on the hands?",
+    caption: "It's cold. We want warm paws. What goes on our hands?",
   },
   "schule-schulranzen": {
     name: "School",
@@ -179,7 +179,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "We want to jump in the puddle and keep our feet dry.",
     right: "The rain boots go with the puddle. Great!",
     belongs: "The rain boots go with the puddle!",
-    caption: "We want to jump in the puddle and keep our feet dry. What goes on the feet?",
+    caption: "We want to jump in the puddle and keep our feet dry. What goes on our feet?",
   },
   "sonne-sonnenbrille": {
     name: "Sun",
@@ -195,7 +195,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The snowman wants a nose.",
     right: "The carrot goes with the snowman. Great!",
     belongs: "The carrot goes with the snowman!",
-    caption: "The snowman wants a nose. What goes in its face?",
+    caption: "The snowman wants a nose. What goes on its face?",
   },
   "schnee-schlitten": {
     name: "Snow",
@@ -227,7 +227,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "We want to send Grandma some mail.",
     right: "The letter goes with the mailbox. Great!",
     belongs: "The letter goes with the mailbox!",
-    caption: "We want to send Grandma some mail. What goes into the yellow post box?",
+    caption: "We want to send Grandma some mail. What goes into the yellow mailbox?",
   },
   "tannenbaum-weihnachtsstern": {
     name: "Christmas tree",
@@ -323,7 +323,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The garbage collector wants to empty the full trash cans.",
     right: "The garbage collector needs the garbage truck. Great!",
     belongs: "The garbage collector needs the garbage truck!",
-    caption: "The garbage collector wants to empty the full trash cans. What does he come driving in?",
+    caption: "The garbage collector wants to empty the full trash cans. What does he drive?",
   },
   raumpflegerin: {
     name: "Cleaner",
@@ -515,7 +515,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The lifeguard wants to throw something to the child in the water.",
     right: "The lifeguard needs the life ring. Great!",
     belongs: "The lifeguard needs the life ring!",
-    caption: "The lifeguard wants to throw something to the child in the water. What keeps the child up?",
+    caption: "The lifeguard wants to throw something to the child in the water. What helps the child float?",
   },
   baeuerin: {
     name: "Farmer",
@@ -595,7 +595,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The bear wants to pull, push and play along.",
     right: "The accordion player needs the accordion. Great!",
     belongs: "The accordion player needs the accordion!",
-    caption: "The bear wants to pull, push and play along. What does he hold at his chest?",
+    caption: "The bear wants to pull, push and play along. What does he hold against his chest?",
   },
   saxofonistin: {
     name: "Saxophonist",
@@ -659,7 +659,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The bear wants to glide across the ice.",
     right: "The ice skater needs the ice skates. Great!",
     belongs: "The ice skater needs the ice skates!",
-    caption: "The bear wants to glide across the ice. What goes on the feet?",
+    caption: "The bear wants to glide across the ice. What goes on his feet?",
   },
   rodlerin: {
     name: "Sledder",
@@ -755,7 +755,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The little fox wants to go into the deep water and stay up on top.",
     right: "The swimming teacher needs the water wings. Great!",
     belongs: "The swimming teacher needs the water wings!",
-    caption: "The little fox wants to go into the deep water and stay up on top. What helps it?",
+    caption: "The little fox wants to go into the deep water and not sink. What helps the little fox float?",
   },
   gewichtheberin: {
     name: "Weightlifter",
@@ -1067,7 +1067,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The blanket is ready. We are hungry.",
     right: "The picnic basket goes with the picnic blanket. Great!",
     belongs: "The picnic basket goes with the picnic blanket!",
-    caption: "The blanket is ready. We are hungry. What do we pack up?",
+    caption: "The blanket is ready. We are hungry. What do we pack?",
   },
   "see-schlittschuhe": {
     name: "Frozen lake",
@@ -1075,7 +1075,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The lake is frozen. We want to glide across the ice.",
     right: "The ice skates go with the frozen lake. Great!",
     belongs: "The ice skates go with the frozen lake!",
-    caption: "The lake is frozen. We want to glide across the ice. What goes on the feet?",
+    caption: "The lake is frozen. We want to glide across the ice. What goes on our feet?",
   },
   "schneeweg-schneeschieber": {
     name: "Snowy path",
@@ -1435,7 +1435,7 @@ export const ENGLISH_SCENES: TogetherTranslation = {
     question: "The Sandman wants the child to have sweet dreams.",
     right: "The Sandman needs the sleepy dust. Great!",
     belongs: "The Sandman needs the sleepy dust!",
-    caption: "The Sandman wants the child to have sweet dreams. What does he sprinkle in the eyes?",
+    caption: "The Sandman wants the child to have sweet dreams. What does he sprinkle in the child's eyes?",
   },
   "frau-holle": {
     name: "Mother Holle",

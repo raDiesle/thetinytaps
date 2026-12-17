@@ -649,7 +649,7 @@ export function LettersPlay({ pack, settings, numbersOnly = false }: { pack: Lan
                       zh: "点一个数字吧！👇",
                       hi: "कोई अंक दबाओ! 👇",
                       es: "¡Toca un número! 👇",
-                      ar: "هيّا نلمس رقما! 👇",
+                      ar: "هيّا نلمس رقمًا! 👇",
                     })
                   : t({
                       de: "Tipp auf einen Buchstaben! 👇",
@@ -658,7 +658,7 @@ export function LettersPlay({ pack, settings, numbersOnly = false }: { pack: Lan
                       zh: "点一个字母吧！👇",
                       hi: "कोई अक्षर दबाओ! 👇",
                       es: "¡Toca una letra! 👇",
-                      ar: "هيّا نلمس حرفا! 👇",
+                      ar: "هيّا نلمس حرفًا! 👇",
                     })}
             </p>
           )}

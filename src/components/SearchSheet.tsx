@@ -111,11 +111,11 @@ export function SearchSheet({ onClose, initialQuery = "", at }: { onClose: () =>
             spellCheck={false}
             aria-label={searchLabel}
             placeholder={t({
-              en: "Search a story, game or topic …",
+              en: "Search for a story, game or topic …",
               de: "Geschichte, Spiel oder Thema suchen …",
               zh: "搜索故事、游戏或主题……",
               hi: "कहानी, खेल या विषय खोजें …",
-              es: "Buscar un cuento, juego o tema …",
+              es: "Buscar un cuento, juego o tema…",
               ar: "ابحثوا عن قصة أو لعبة أو موضوع …",
               ru: "Найти историю, игру или тему …",
             })}
@@ -133,7 +133,7 @@ export function SearchSheet({ onClose, initialQuery = "", at }: { onClose: () =>
             <p className="search-note">
               {t({
                 en: "Everything at a glance – tap to open it. Or type above what you are looking for, such as vaccination, fire engine, pacifier, angry or bath.",
-                de: "Alles auf einen Blick – ein Tipp öffnet es. Oder tippen Sie oben ein, was Sie suchen, zum Beispiel Impfen, Feuerwehr, Schnuller, Wut oder Baden.",
+                de: "Alles auf einen Blick – zum Öffnen einfach antippen. Oder tippen Sie oben ein, was Sie suchen, zum Beispiel Impfen, Feuerwehr, Schnuller, Wut oder Baden.",
                 zh: "所有内容一目了然——点一下就能打开。也可以在上方输入您要找的内容，比如打针、消防车、奶嘴、生气或洗澡。",
                 hi: "सब कुछ एक नज़र में – छूते ही खुल जाता है। या ऊपर लिखिए कि आप क्या ढूँढ रहे हैं, जैसे टीका, दमकल, चुसनी, गुस्सा या नहाना।",
                 es: "Todo de un vistazo: un toque lo abre. O escriba arriba lo que busca, por ejemplo vacuna, bomberos, chupete, enfado o baño.",

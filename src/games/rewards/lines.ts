@@ -32,8 +32,8 @@ export const REWARD_LINES = {
   /** A day of a week or month board with all its stars. */
   dayFull: {
     de: "Super! Der Tag ist voll!",
-    en: "Super! The day is full!",
-    zh: "太棒了！今天满啦！",
+    en: "Super! Everything is done for today!",
+    zh: "太棒了！今天的星星集满啦！",
     hi: "शाबाश! आज का दिन पूरा हो गया!",
     es: "¡Genial! ¡El día está completo!",
     ar: "رائع! اكتمل اليوم!",
@@ -72,8 +72,8 @@ export const REWARD_LINES = {
     zh: "今天就是这一天：",
     hi: "आज वह दिन आ गया:",
     es: "¡Hoy es el día!",
-    ar: "اليوم هو اليوم:",
-    ru: "Сегодня этот день:",
+    ar: "جاء اليوم المنتظر:",
+    ru: "Сегодня тот самый день:",
   },
   /** Tomorrow's day of the week tapped, before what comes then. */
   tomorrow: {

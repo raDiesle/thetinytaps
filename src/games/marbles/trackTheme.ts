@@ -1,7 +1,7 @@
-// What makes one marble run look like a world of its own (K-18): the same way
-// down the upper wall, the same parts and the same joining in, but its own wall, rails,
-// things on the shelf, its own stretch down the lower wall (`trackStretches.ts`) and its
-// own end. The wooden run is one of them (`WOODEN` in `trackParts.tsx`); the others each
+// What makes one marble run look like a world of its own (K-18): the same rows
+// and the same joining in, but its own wall, rails, things on the shelf, its own parts in
+// the spots (`pieces`), its own stations between the rows (`stations`), its own stretch
+// down the lower wall (`trackStretches.ts`) and its own end. The wooden run is one of them (`WOODEN` in `trackParts.tsx`); the others each
 // have a file (`snowTrack.tsx`, …).
 
 import { type ComponentType, createContext, type PointerEvent } from "react";
@@ -9,7 +9,7 @@ import type { Localized } from "@/lib/language";
 import type { BallLook } from "./parts";
 import type { Pt } from "./path";
 import type { MarbleLevel } from "./settings";
-import type { Roller, Stretch } from "./track";
+import type { Piece, Place, Roller, Slot, SpotKind, Station, Stretch } from "./track";
 
 /** The outline colour of every drawing on the run. */
 export const INK = "#2a1e5c";
@@ -69,6 +69,34 @@ export interface StretchArtProps {
   onTap: (cue: number, e: PointerEvent) => void;
 }
 
+/** What a spot's part draws, behind or in front of the rolling things. */
+export interface SpotArtProps {
+  layer: "back" | "front";
+  slot: Slot;
+  /** Seconds since each of the part's steps last happened (`SpotKind.steps`), held at `SETTLED_S` once it is over. */
+  ages: number[];
+  /** How far the spot's wheel has turned, in radians (`Part.spins`). */
+  angle: number;
+}
+
+/** A part that fits into every spot of a world's run, drawn and sounded its own way. */
+export interface SpotPart extends SpotKind {
+  /** Drawn with `InSpot` and `SpotLayer` (`spotParts.tsx`), so it fits a spot whichever way the things go through it. */
+  Art: ComponentType<SpotArtProps>;
+  /** What step `step` sounds like, set off by a thing of `kind`. */
+  sound: (step: number, kind: Roller) => void;
+  /** A ride: a rider (K-05) throws up its arms in it. */
+  cheer?: boolean;
+}
+
+/** What stands at one of the upper wall's five places (`PLACES` in `track.ts`) in a world: its way, its drawing and its sounds. */
+export interface WorldStation extends Station {
+  /** Draws it, its cues numbered from 0 within the station. */
+  Art: ComponentType<StretchArtProps>;
+  /** What its cue `cue` sounds like, set off by a thing of `kind` or a finger. */
+  sound: (cue: number, kind: Roller) => void;
+}
+
 /** One marble run's world. Everything not named here is the same on every run. */
 export interface TrackTheme {
   /** The level it is, for its name. */
@@ -108,14 +136,20 @@ export interface TrackTheme {
   sort?: ColorSort;
   /** How far the things lying at the end are lifted, `fullAge` seconds after it was full (the crane). */
   pileLift?: (fullAge: number) => number;
+  /** The parts its spots take in turn as they are tapped; each world has its own. */
+  pieces: SpotPart[];
+  /** Which of them is in each spot before anyone swaps one. */
+  build: Piece[];
+  /** Its own stations on the upper wall; where it has none, the wooden run's stands (seesaw, xylophone, looping, drums, chimes). */
+  stations?: Partial<Record<Place, WorldStation>>;
   /** The world's own way down the lower wall, from the end of row 9 to its end. */
   stretch: Stretch;
   /** Draws that stretch: its rails, towers, hills and whatever moves on it. */
   StretchArt: ComponentType<StretchArtProps>;
   /** What cue `cue` of the stretch sounds like, set off by a thing of `kind` or a finger. */
   cue: (cue: number, kind: Roller) => void;
-  /** Drawn round a thing riding a part with `carry` (a chair, a bucket), around 0, 0, behind or in front of it. */
-  Carrier?: ComponentType<{ layer: "back" | "front" }>;
+  /** Drawn round a thing riding a part with `carry` (a chair, a bucket), around 0, 0, behind or in front of it; `by` is the part's name for what carries it, if it has one. */
+  Carrier?: ComponentType<{ layer: "back" | "front"; by?: string }>;
 }
 
 /** The run's world, for the drawings deep inside it. */

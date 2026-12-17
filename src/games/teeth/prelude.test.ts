@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 const lion = readFileSync("src/games/teeth/lion.tsx", "utf8");
 import { SOUND_QUEUE } from "@/content/soundQueue";
 import { describe, expect, test } from "bun:test";
@@ -11,6 +11,7 @@ import { PREP_CUES, PREP_MS, PREP_RECORDINGS, TIDY_RECORDINGS } from "./prep";
 import { ORIGIN_CUES, ORIGIN_MS, ORIGIN_RECORDINGS } from "./origin";
 import { SPIT_CUES, SPIT_MS } from "./spit";
 import { LION_LINE_SECONDS, LION_RECORDINGS, lionCues, lionTiming, ROUNDS } from "./lion";
+import { mp3Bytes, mp3Exists } from "../../../tools/mediaList";
 
 // The sounds of the prelude and of tidying up at the end fire when the brushing clock passes them, so they must lie inside their part.
 const PARTS = [
@@ -32,7 +33,7 @@ test("prelude sounds are in order and inside their part", () => {
 
 test("every preloaded prelude recording has its file", () => {
   for (const name of [...ORIGIN_RECORDINGS, ...PREP_RECORDINGS, ...TIDY_RECORDINGS])
-    expect({ name, file: existsSync(`src/lib/sounds/${name}.mp3`) }).toEqual({ name, file: true });
+    expect({ name, file: mp3Exists(`src/lib/sounds/${name}.mp3`) }).toEqual({ name, file: true });
 });
 
 // The toothpaste going on gets no stars and no twinkle (user feedback, November 2026): the dab on the brush is enough.
@@ -115,7 +116,7 @@ describe("the lion and roaring with it before the song", () => {
     const seconds = (text: string | undefined, language: string) => {
       if (!text) return 0;
       const file = `src/games/teeth/stimme/${language === "de" ? "" : `${language}/`}${recordingName(text, language)}.mp3`;
-      return existsSync(file) ? (statSync(file).size * 8) / 32000 : 0;
+      return (mp3Bytes(file) * 8) / 32000;
     };
     for (const language of APP_LANGUAGES) {
       const lines = LION_LINE_SECONDS[language];
@@ -132,7 +133,7 @@ describe("the lion and roaring with it before the song", () => {
       for (const name of [round.lion, round.child]) {
         expect(LION_RECORDINGS).toContain(name);
         const file = `src/lib/sounds/${name}.mp3`;
-        expect({ name, there: existsSync(file) || queued.has(file) }).toEqual({ name, there: true });
+        expect({ name, there: mp3Exists(file) || queued.has(file) }).toEqual({ name, there: true });
       }
   });
 

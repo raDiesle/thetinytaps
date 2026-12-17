@@ -19,10 +19,10 @@ export const EN = {
   sheetSelf: "My Own Words",
   sheetWhy: "Why These Words",
   sheetFeelings: "Feelings Poster & Wheel",
-  sheetColour: "Feelings to Colour In",
+  sheetColour: "Feelings to Color",
   sheetCalm: "Calm-Down Cards",
   sheetComfort: "How Can I Comfort?",
-  sheetMakeUp: "Making Up Again",
+  sheetMakeUp: "Making Up",
   sheetKita: "My Day Until Pick-Up",
   sheetCalmComfort: "Calm & Comfort",
   sheetTogether: "Making Up & Taking Turns",
@@ -54,7 +54,7 @@ export const EN = {
   makeUp: "After a quarrel, we make up.",
   belong: "You belong with us.",
   night: "Good night – I'm close by.",
-  whenLove: "Any time, just like that",
+  whenLove: "Any time, just because",
   whenGlad: "In the morning, or when you meet again",
   whenLoveAngry: "After a meltdown, once it's calm again",
   whenWith: "While playing together",
@@ -83,7 +83,7 @@ export const EN = {
   whenSayNo: "When someone wants a hug or a kiss",
   whenStop: "During tickling and rough play",
   whenHelp: "When your child gets stuck",
-  whenTell: "At bedtime, when the day is told",
+  whenTell: "At bedtime, when you talk about the day",
   whenTogether: "With a big job, like tidying up",
   whenTeam: "When you do a job together",
   whenBack: "Saying goodbye at daycare",
@@ -135,16 +135,16 @@ export const EN = {
   wheelTitle: "My feelings wheel",
   wheelHow: "Cut out the wheel and the pointer, fix the pointer in the middle with a paper fastener, and the child turns it to today's feeling.",
   colourTitle: "How do I feel today?",
-  colourParents: "The child colours in the face that fits today. Ask while colouring – don't explain.",
+  colourParents: "Your child colors in the face that fits today. Ask while coloring – don't explain.",
   whereTitle: "Where do you feel it?",
-  whereParents: "Ask, don't explain: “Where is your anger? What colour is it?”",
+  whereParents: "Ask, don't explain: “Where is your anger? What color is it?”",
 
   // P-12: what helps when a feeling gets too big, and the cosy corner's sign.
-  calmBreathe: "Breathe in slowly, blow out long.",
+  calmBreathe: "Breathe in slowly, blow out nice and long.",
   calmHug: "Ask for a hug.",
   calmDrink: "Drink a glass of water.",
   calmRest: "Snuggle under a blanket.",
-  calmCorner: "Go to the cosy corner.",
+  calmCorner: "Go to the cozy corner.",
   calmSong: "Sing a quiet song.",
   calmAir: "Go outside for fresh air.",
   calmMove: "Jump and stamp it out.",
@@ -160,25 +160,25 @@ export const EN = {
   whenCalmMove: "When anger needs to get out",
   whenCalmCount: "When a big feeling comes fast",
   whenCalmJar: "When everything whirls inside",
-  calmHow: "Practise calming down together first – later your child can do it alone.",
-  cornerTitle: "Cosy Corner",
+  calmHow: "Practice calming down together first – later your child can do it alone.",
+  cornerTitle: "Cozy Corner",
   cornerLine: "Come in whenever you like – alone or together.",
 
   // P-14: comforting another child.
   comfortAsk: "Go over and ask: “Are you okay?”",
   comfortTeddy: "Bring your teddy.",
   comfortSit: "Sit down next to your friend.",
-  comfortStroke: "Stroke their back – if they like it.",
+  comfortStroke: "Rub their back – if they like it.",
   comfortHug: "Give a hug – if they want one.",
   comfortGrownUp: "Get a grown-up.",
   comfortHow: "Show how others feel (“Lina is sad, her dad just left.”) and praise the doing: “You brought her your bear.”",
 
   // P-13: making up after a quarrel.
   makeUpStop: "Stop. First, calm down.",
-  makeUpSay: "Say what's wrong: “I wanted the spade too.”",
-  makeUpSolve: "Find a way together: take turns, or get another spade.",
-  makeUpGood: "Make it good again: a hug if both like, or build together.",
-  makeUpHow: "No “Say sorry!” on command: help your child find their own way to make it good again.",
+  makeUpSay: "Say what's wrong: “I wanted the shovel too.”",
+  makeUpSolve: "Find a way together: take turns, or get another shovel.",
+  makeUpGood: "Make it right again: a hug if you both want one, or build together.",
+  makeUpHow: "No “Say sorry!” on command: help your child find their own way to make it right again.",
 
   // P-15: the waiting card and „first you, then me“.
   waitCard: "I'm next!",
@@ -201,13 +201,13 @@ export const EN = {
   ritualTitle: "Our goodbye",
   ritualLine: "Hug twice, wave once at the window.",
   heartTitle: "Thinking of you",
-  heartHow: "Colour in the heart – a grown-up slips it into the bag in the morning.",
+  heartHow: "Color in the heart – a grown-up slips it into the bag in the morning.",
 
   // P-05: the page for grown-ups.
   whyP1:
-    "We say these sentences to our own children, and we chose each one with care. They come from what researchers and family counsellors have found about how small children grow strong – not from what sounds nicest on a poster.",
+    "We say these sentences to our own children, and we chose each one with care. They come from what researchers and family counselors have found about how small children grow strong – not from what sounds nicest on a poster.",
   whyP2:
-    "That's why it says “Trying is great” here and never “You're so clever”. Praise for a fixed trait makes children careful: they stop trying what might fail. Praise for the trying, the effort and the next step helps them believe they can grow.",
+    "That's why it says “Trying is great” here and never “You're so smart”. Praise for a fixed trait makes children careful: they stop trying what might fail. Praise for the trying, the effort and the next step helps them believe they can grow.",
   whyP3:
     "Every feeling is allowed – only the hitting isn't. A child who hears “It's okay to be angry” learns to name the feeling and let it pass, with us beside them.",
   whyP4:

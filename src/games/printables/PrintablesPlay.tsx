@@ -112,7 +112,7 @@ export function PrintablesPlay() {
         <div className="prn-head">
           <p className="prn-print-note">
             {t({
-              en: "A4, upright, in colour. If the printer asks: actual size (100 %), margins “None”.",
+              en: "A4, portrait, in color. If the printer asks: actual size (100%), margins “None”.",
               de: "A4, hochkant, in Farbe. Fragt der Drucker: tatsächliche Größe (100 %), Ränder „Keine“.",
               zh: "A4纸，竖向，彩色。如果打印机询问：选“实际大小（100%）”，边距选“无”。",
               hi: "A4, खड़ा, रंगीन। प्रिंटर पूछे तो: असली आकार (100 %), मार्जिन “कोई नहीं”।",

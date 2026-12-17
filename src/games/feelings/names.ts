@@ -11,7 +11,7 @@ export const BOOK_TITLE: Localized = { de: "Gefühle", ru: "Чувства", en:
 export const BOOK_BLURB: Localized = {
   de: "Der kleine Bär und seine Gefühle",
   en: "Little Bear and his feelings",
-  zh: "小熊和它的心情",
+  zh: "小熊和他的心情",
   hi: "भालू और उसकी भावनाएँ",
   es: "El osito y sus emociones",
   ar: "الدبدوب ومشاعره",
@@ -22,7 +22,7 @@ export const BOOK_BLURB: Localized = {
 export const MOOD_TITLE: Localized = {
   de: "Wie geht's dir?",
   ru: "Как дела?",
-  en: "How are you?",
+  en: "How Are You?",
   zh: "心情怎么样？",
   hi: "कैसा लग रहा है?",
   es: "¿Cómo estás?",
@@ -42,7 +42,7 @@ export const MOOD_BLURB: Localized = {
 /** Everyday scenes by feeling: what helps when you're sad, angry, scared … */
 export const ALLTAG_TITLE: Localized = {
   de: "Alltagssituationen",
-  en: "Everyday situations",
+  en: "Everyday Situations",
   zh: "日常情景",
   hi: "रोज़ की बातें",
   es: "Situaciones cotidianas",
@@ -53,7 +53,7 @@ export const ALLTAG_TITLE: Localized = {
 export const ALLTAG_BLURB: Localized = {
   de: "Was hilft bei Wut, Angst und Traurigkeit",
   en: "What helps with anger, fear and sadness",
-  zh: "生气、害怕、难过时什么能帮忙",
+  zh: "生气、害怕、难过的时候怎么办",
   hi: "गुस्से, डर और उदासी में क्या मदद करता है",
   es: "Qué ayuda con enojo, miedo y tristeza",
   ar: "ما الذي يساعد في الغضب والخوف والحزن",

@@ -23,6 +23,9 @@ import { SLIDE_TRACK } from "./slideTrack";
 import { SNOW_TRACK } from "./snowTrack";
 import { SPACE_TRACK } from "./spaceTrack";
 import { COLOR_TRACK } from "./colorTrack";
+import { settledAges } from "./settles";
+import { Spot, SpotBoard } from "./spotParts";
+import { TrackRail } from "./trackLook";
 import { Piece as Layer, PieceRoom, SETTLED_S, stirring } from "./trackPieces";
 import { cheerSound, RIDER_R, RIDERS, type Rider, type RiderLook } from "./riders";
 import { EXTRA_SOUND_GAP_MS } from "@/lib/spacing";
@@ -48,9 +51,7 @@ import {
   playPop,
   playSongNote,
   playSqueak,
-  playSwirl,
   playThump,
-  playTick,
   playTwinkle,
   playWhoosh,
 } from "@/lib/sfx";
@@ -62,7 +63,6 @@ import {
   BASKET_SLOTS,
   buildRoutes,
   CHIMES,
-  DEFAULT_BUILD,
   DRUMS,
   HOPPER,
   LEDGE,
@@ -70,7 +70,7 @@ import {
   SONG_SPEED,
   LEFT1,
   LEFT2,
-  PIECES,
+  PLACE_NAMES,
   partHeights,
   pointAt,
   ROW1A,
@@ -98,9 +98,9 @@ import {
   SLOTS,
   TRACK_H,
   TUNNEL,
-  wheelIn,
   ZIGS,
   type Piece,
+  type Place,
   type Roller,
   type Route,
   type TrackEvent,
@@ -122,12 +122,10 @@ import {
   SHELF_SPOT,
   ShelfKeys,
   Sparkles,
-  Spot,
-  SpotBoard,
   STAR_GOLD,
+  StationArt,
   StretchArt,
   Switch,
-  TrackRail,
   Tunnel,
   Wall,
   WOODEN,
@@ -243,8 +241,8 @@ function lift(m: Marble, t: number): number {
 /** How big a thing is on the run: a rider's clear ball is bigger than a marble (K-05). */
 const radius = (m: { kind: Roller; rider: Rider | null }) => (m.rider ? RIDER_R : ROLLER[m.kind].r);
 
-/** The parts in the spots, kept from one round to the next while the game is open. */
-let keptBuild = DEFAULT_BUILD;
+/** The parts in each run's spots, kept from one round to the next while the game is open. */
+const keptBuilds = new Map<string, Piece[]>();
 
 interface Marble {
   id: number;
@@ -311,7 +309,8 @@ interface Landed {
 
 /** What moves in a spot: when its part was last hit and swapped, and how its wheel turns. */
 interface SpotState {
-  hit: number;
+  /** When each step of its part last happened. */
+  hits: number[];
   swapped: number;
   angle: number;
   spin: number;
@@ -327,6 +326,9 @@ interface Glitter {
   at: number;
 }
 
+/** The most steps a spot's part has (`SpotKind.steps`). */
+const MAX_STEPS = 6;
+
 /** Times something along the way was last hit, one per thing, for its flash or swing. */
 const never = (n: number) => Array.from({ length: n }, () => -Infinity);
 
@@ -334,7 +336,7 @@ const never = (n: number) => Array.from({ length: n }, () => -Infinity);
  * A long wooden marble run down a tall wall. Three big things lie on a shelf
  * over the first row (K-07), and tapping one lets out just that one. Each rolls
  * over a xylophone, through spots that hold a bell, a funnel, a paddle wheel or
- * a trampoline, rides the seesaw, goes through the tunnel, zigzags down past
+ * another of its world's parts, rides the seesaw, goes through the tunnel, zigzags down past
  * bumpers, loops the loop, hops over three drums, knocks the chimes and plays
  * a whole scale, and goes down its world's own stretch (`trackStretches.ts`: the
  * wooden run's helix tower, step lifter and tipping troughs) into the basket – each its own way: the tennis
@@ -349,7 +351,8 @@ const never = (n: number) => Array.from({ length: n }, () => -Infinity);
  * the tunnel changed (K-06).
  *
  * The same run comes in other worlds too (K-18, `look`): colours, snow, space, a water
- * slide and a building site, each with its own wall, things, stretch down the lower wall and end.
+ * slide and a building site, each with its own wall, things, parts for the spots, stations in place of the seesaw, the
+ * looping, the drums and the chimes, stretch down the lower wall and end.
  */
 function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackTheme }) {
   const label = useLevelName(look.level);
@@ -357,7 +360,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const tr = useT();
   // What comes a moment after a landing (its note, the end) is dropped when the run is left before it.
   const { later } = useLevelTimers();
-  const routes = useMemo(() => buildRoutes(look.stretch), [look]);
+  const routes = useMemo(() => buildRoutes(look), [look]);
   const heights = useMemo(() => partHeights(routes), [routes]);
   useEffect(() => loadRealSounds([...Object.values(look.release), look.landSound, look.fullSound]), [look]);
   /** How long the whole run is with the parts it starts with, for how much of it lies behind a thing. */
@@ -369,14 +372,14 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
           (sec.kind === "fixed"
             ? sec.route.total
             : sec.kind === "spot"
-              ? routes.pieces[sec.spot][DEFAULT_BUILD[sec.spot]].total
+              ? routes.pieces[sec.spot][look.build[sec.spot]].total
               : Math.min(routes.ways.left.total, routes.ways.right.total)),
         0,
       ),
-    [routes],
+    [routes, look],
   );
-  const build = useRef<Piece[]>([...keptBuild]);
-  const spots = useRef<SpotState[]>(SLOTS.map(() => ({ hit: -Infinity, swapped: -Infinity, angle: 0, spin: 0, pending: null })));
+  const build = useRef<Piece[]>([...(keptBuilds.get(look.level) ?? look.build)]);
+  const spots = useRef<SpotState[]>(SLOTS.map(() => ({ hits: never(MAX_STEPS), swapped: -Infinity, angle: 0, spin: 0, pending: null })));
   const marbles = useRef<Marble[]>([]);
   const landed = useRef<Landed[]>([]);
   const nextId = useRef(0);
@@ -388,7 +391,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const bars = useRef(never(BARS.length));
   const bumps = useRef(never(routes.turns.length));
   /** When each cue of the world's own stretch last fired (its tower, ski jump, orbit, …). */
-  const cues = useRef(never(look.stretch.cues));
+  const cues = useRef(never(routes.cues));
   const drums = useRef(never(DRUMS.length));
   const chimes = useRef(never(CHIMES.length));
   const looped = useRef(-Infinity);
@@ -506,7 +509,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     stir(chimes.current, "chime");
     stir(cues.current, "cue");
     spots.current.forEach((spot, i) => {
-      if (inView(`spot:${i}`)) spot.hit = t;
+      if (inView(`spot:${i}`)) spot.hits = spot.hits.map(() => t);
     });
     if (inView("seesaw")) seesawTapped.current = t;
     if (inView("basket")) basketTapped.current = t;
@@ -550,6 +553,25 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     sound(playChime);
   };
 
+  /** The sound of cue `cue` of the run: its station's, or the stretch's. */
+  const cueSound = (cue: number, kind: Roller) => {
+    const place = PLACE_NAMES.find((p) => cue >= routes.stations[p].cue0 && cue < routes.stations[p].cue0 + routes.stations[p].cues);
+    if (place) look.stations?.[place]?.sound(cue - routes.stations[place].cue0, kind);
+    else look.cue(cue, kind);
+  };
+
+  /** The quirks of the wooden run's seesaw, looping and drums, at what another world has in their places. */
+  const stationQuirk = (place: Place, cue: number, t: number, m: Marble) => {
+    const first = cue === routes.stations[place].cue0;
+    if (place === "swing" && first && has(m, "seesawFling")) {
+      hopUp(m, t, QUIRK_HOP.fling);
+      sound(() => playHop(HOP_LAND_S));
+    } else if (place === "round" && first) {
+      cheer(m, t);
+      if (has(m, "loopTurbo")) boost(m, QUIRK_TURBO);
+    } else if (place === "hops" && has(m, "drumBounce")) hopUp(m, t, QUIRK_HOP.drum);
+  };
+
   const fire = (event: TrackEvent, t: number, m: Marble) => {
     const kind = m.kind;
     switch (event.kind) {
@@ -561,23 +583,14 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
           sound(() => playCountNote(ROW9_BARS[0] + ROW9_BARS[1] - event.bar));
         } else playBar(event.bar, t, kind);
         break;
-      case "bell":
-        spots.current[event.slot].hit = t;
-        sound(playDing);
+      case "spot": {
+        const part = look.pieces.find((p) => p.id === m.piece);
+        // Another part may have been put in behind it meanwhile only once it was out, so the hit is this part's own.
+        spots.current[event.slot].hits[event.step] = t;
+        sound(() => part?.sound(event.step, kind));
+        if (part?.cheer && event.step === 0) cheer(m, t);
         break;
-      case "trampoline":
-        spots.current[event.slot].hit = t;
-        sound(playBoing);
-        cheer(m, t);
-        break;
-      case "funnel":
-        spots.current[event.slot].hit = t;
-        sound(playSwirl);
-        cheer(m, t);
-        break;
-      case "wheel":
-        sound(playTick);
-        break;
+      }
       case "seesaw":
         sound(kind === "iron" ? playThump : playBoing);
         if (has(m, "seesawFling")) {
@@ -618,7 +631,11 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
         break;
       case "cue":
         cues.current[event.cue] = t;
-        sound(() => look.cue(event.cue, kind));
+        sound(() => cueSound(event.cue, kind));
+        if (event.place) {
+          stationQuirk(event.place, event.cue, t, m);
+          break;
+        }
         if (has(m, "stretchHop") && !m.stretchHopped) {
           m.stretchHopped = true;
           hopUp(m, t, QUIRK_HOP.stretch);
@@ -694,17 +711,18 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
 
   const put = (i: number, piece: Piece, t: number) => {
     build.current[i] = piece;
-    keptBuild = [...build.current];
-    Object.assign(spots.current[i], { pending: null, swapped: t, hit: -Infinity, angle: 0, spin: 0 });
+    keptBuilds.set(look.level, [...build.current]);
+    Object.assign(spots.current[i], { pending: null, swapped: t, hits: never(MAX_STEPS), angle: 0, spin: 0 });
     sound(() => playKnock(520));
   };
 
   /** The next part in turn goes into spot i, or waits until the marble inside has rolled out. True when it is back at the first part. */
   const advance = (i: number) => {
     const spot = spots.current[i];
-    const next = (PIECES.indexOf(spot.pending ?? build.current[i]) + 1) % PIECES.length;
-    if (busy(i)) spot.pending = PIECES[next];
-    else put(i, PIECES[next], levelNow());
+    const ids = look.pieces.map((p) => p.id);
+    const next = (ids.indexOf(spot.pending ?? build.current[i]) + 1) % ids.length;
+    if (busy(i)) spot.pending = ids[next];
+    else put(i, ids[next], levelNow());
     return next === 0;
   };
 
@@ -719,7 +737,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     const i = choices[Math.floor(Math.random() * choices.length)];
     rebuiltLast.current = i;
     const now = spots.current[i].pending ?? build.current[i];
-    const others = PIECES.filter((p) => p !== now);
+    const others = look.pieces.map((p) => p.id).filter((p) => p !== now);
     const piece = others[Math.floor(Math.random() * others.length)];
     if (busy(i)) spots.current[i].pending = piece;
     else put(i, piece, levelNow());
@@ -750,18 +768,18 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const tapCue = (cue: number, e: PointerEvent) => {
     tapped(e);
     cues.current[cue] = stirred.current;
-    sound(() => look.cue(cue, "marble"));
+    sound(() => cueSound(cue, "marble"));
   };
 
   /**
-   * A thing hops `h` high with a twirl – unless it rides a chair or a bucket, shrinks into a wormhole, or is about to
+   * A thing hops `h` high with a twirl – unless it rides a chair or a bucket, shrinks into a wormhole, is inside something, or is about to
    * go into the tunnel, whose roof it would show over. A hop already going on is not cut short by a lower one.
    */
   const hopUp = (m: Marble, t: number, h: number) => {
     if (m.fly) return;
     const nearTunnel = m.x > NO_HOP.x0 && m.x < NO_HOP.x1 && Math.abs(m.y - rowY(ROW3, m.x)) < 60;
     const zone = zoneAt(routeOf(m), m.s);
-    if (nearTunnel || zone?.carry || zone?.scale) return;
+    if (nearTunnel || zone?.carry || zone?.scale || zone?.inside) return;
     const k = (t - m.nudged) / NUDGE_MS;
     if (k >= 0 && k < 0.5 && m.hopH > h) return;
     m.nudged = t;
@@ -836,7 +854,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
 
   useFrames((dt, t) => {
     now.current = t;
-    const onWheel = SLOTS.map(() => false);
+    /** How fast each spot's wheel is turned by a thing riding it (radians a second), 0 where none does. */
+    const onWheel = SLOTS.map(() => 0);
     let onSeesaw = false;
     backToShelf(t);
     if (t >= flipAt.current) {
@@ -884,7 +903,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       const here = zoneAt(route, m.s);
       const pt = here?.seesaw ? seesawSpot((m.s - here.s0) / (here.s1 - here.s0), tilt.current) : pointAt(route, m.s).pt;
       if (here?.seesaw) onSeesaw = true;
-      else if (here?.kind === "wheel") onWheel[spotOf(m.section)] = true;
+      else if (here?.spins && spotOf(m.section) >= 0) onWheel[spotOf(m.section)] = (here.speed ?? m.v) / here.spins;
       // The tennis ball hops along the rows, also over the song's bars, which only set an even speed (K-11).
       m.hop += (((!here || here.kind === "note") && spotOf(m.section) < 0 ? 1 : 0) - m.hop) * Math.min(1, dt * 10);
       m.spin += (pt.x - m.x) / kind.r;
@@ -911,8 +930,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     spots.current.forEach((spot, i) => {
       if (spot.pending && !busy(i)) put(i, spot.pending, t);
       // A wheel turns while a marble rides it, then slowly stops.
-      const w = wheelIn(SLOTS[i]);
-      spot.spin = onWheel[i] ? (SLOTS[i].dir * 170) / w.path : spot.spin * Math.exp(-dt * 1.2);
+      spot.spin = onWheel[i] ? SLOTS[i].dir * onWheel[i] : spot.spin * Math.exp(-dt * 1.2);
       spot.angle += spot.spin * dt;
     });
     // The seesaw tips under a marble and swings back.
@@ -1109,7 +1127,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       slot={SLOTS[i]}
       piece={build.current[i]}
       age={age(spots.current[i].swapped)}
-      hitAge={age(spots.current[i].hit)}
+      ages={settledAges(look.level, `spot:${build.current[i]}`, spots.current[i].hits.map(age))}
       angle={spots.current[i].angle}
       layer={layer}
     />
@@ -1118,6 +1136,16 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const age = (hit: number) => Math.min(SETTLED_S, (t - hit) / 1000);
   const barAges = bars.current.map(age);
   const cueAges = cues.current.map(age);
+  const stretchAges = settledAges(look.level, "stretch", cueAges.slice(0, look.stretch.cues));
+  /** Whether the wooden run's station stands at `place`, since this world has none of its own there. */
+  const classic = (place: Place) => !look.stations?.[place];
+  /** The world's own stations, behind or in front of the rolling things. */
+  const stations = (layer: "back" | "front") =>
+    PLACE_NAMES.map((place) => {
+      const { cue0, cues: n } = routes.stations[place];
+      const ages = settledAges(look.level, `at:${place}`, cueAges.slice(cue0, cue0 + n));
+      return <StationArt key={place} place={place} layer={layer} ages={ages} onTap={(cue, e) => tapCue(cue0 + cue, e)} />;
+    });
   const basketAge = age(basketTapped.current);
   /** Where a landed thing is drawn just now: on its way into the basket (`k` below 1), bouncing, or lifted with the pile. */
   const landedAt = (l: Landed, i: number) => {
@@ -1134,7 +1162,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
    */
   const riderNow = (m: Marble, zone: Route["zones"][number] | undefined, along: number): RiderLook | null => {
     if (!m.rider) return null;
-    const turn = zone?.kind === "wheel" ? 360 * along * (SLOTS[spotOf(m.section)]?.dir ?? 1) : 0;
+    const turn = zone?.spins ? 360 * along * (SLOTS[spotOf(m.section)]?.dir ?? 1) : 0;
     const pose = zone?.seesaw ? "hide" : zone?.kind === "loop" || t - m.cheered < CHEER_MS ? "cheer" : "sit";
     return { rider: m.rider, pose, turn };
   };
@@ -1147,7 +1175,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const layerStyle = cameraLayer(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
   const unit = (Number(layerStyle.width) || VIEW_W) / VIEW_W;
   const at = cameraPoint(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
-  const pieceRoom = { back: backPieces, front: frontPieces, unit, top: TOP_ROOM };
+  // Kept from frame to frame: a new one draws every piece of the run again, also all those lying still.
+  const pieceRoom = useMemo(() => ({ back: backPieces, front: frontPieces, unit, top: TOP_ROOM }), [backPieces, frontPieces, unit]);
   return (
     <div
       className="run-level"
@@ -1181,82 +1210,99 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
               <Wall key={i} turn={turn} index={i} age={age(bumps.current[i])} />
             ))}
             <TrackRail a={{ x: ROW2.from.x + 10, y: ROW2.from.y - 1 }} b={ROW2.to} />
-            <TrackRail a={{ x: ROW2B.from.x + 12, y: ROW2B.from.y - 1 }} b={ROW2B.to} />
-            {[...ZIGS, ROW4, LEFT2, ROW5, ROW5B, ROW6, ROW7, ROW8].map((row, i) => (
+            {classic("swing") && <TrackRail a={{ x: ROW2B.from.x + 12, y: ROW2B.from.y - 1 }} b={ROW2B.to} />}
+            {[
+              ...ZIGS,
+              ROW4,
+              ROW6,
+              ROW8,
+              ...(classic("left") ? [LEFT2] : []),
+              ...(classic("hops") ? [ROW5, ROW5B] : []),
+              ...(classic("hang") ? [ROW7] : []),
+              ...PLACE_NAMES.flatMap((place) => look.stations?.[place]?.rails ?? []),
+            ].map((row, i) => (
               <TrackRail key={i} a={inset(row.from, row, 10)} b={row.to} />
             ))}
-            <Xylophone row={LEFT1} ages={barAges} onTap={tapBar} />
-            <g
-              data-tap
-              onPointerDown={(e) => {
-                tapped(e);
-                looped.current = levelNow();
-                sound(playWhoosh);
-              }}
-            >
-              <Loop age={age(looped.current)} />
-            </g>
-            {DRUMS.map((_, i) => (
+            {classic("left") && <Xylophone row={LEFT1} ages={barAges} onTap={tapBar} />}
+            {classic("round") && (
               <g
-                key={i}
                 data-tap
                 onPointerDown={(e) => {
                   tapped(e);
-                  playDrum(i, levelNow());
+                  looped.current = levelNow();
+                  sound(playWhoosh);
                 }}
               >
-                <Drum i={i} age={age(drums.current[i])} />
+                <Loop age={age(looped.current)} />
               </g>
-            ))}
-            <Chimes
-              ages={chimes.current.map(age)}
-              onTap={(i, e) => {
-                tapped(e);
-                playChimeAt(i, levelNow());
-              }}
-            />
+            )}
+            {classic("hops") &&
+              DRUMS.map((_, i) => (
+                <g
+                  key={i}
+                  data-tap
+                  onPointerDown={(e) => {
+                    tapped(e);
+                    playDrum(i, levelNow());
+                  }}
+                >
+                  <Drum i={i} age={age(drums.current[i])} />
+                </g>
+              ))}
+            {classic("hang") && (
+              <Chimes
+                ages={chimes.current.map(age)}
+                onTap={(i, e) => {
+                  tapped(e);
+                  playChimeAt(i, levelNow());
+                }}
+              />
+            )}
             <Xylophone row={ROW9} ages={barAges} onTap={tapBar} />
 
             {/* The world's own stretch down the lower wall: its rails, and its towers, hills and things */}
             {look.stretch.rails.map((row, i) => (
               <TrackRail key={i} a={inset(row.from, row, 10)} b={row.to} />
             ))}
-            <StretchArt layer="back" ages={cueAges} onTap={tapCue} />
+            <StretchArt layer="back" ages={stretchAges} onTap={tapCue} />
+            {stations("back")}
 
             {SLOTS.map((_, i) => spot(i, "back"))}
 
             {/* Seesaw; a tap tips it */}
-            <g
-              data-tap
-              onPointerDown={(e) => {
-                tapped(e);
-                seesawTapped.current = levelNow();
-                sound(playBoing);
-              }}
-            >
-              <rect x={SEESAW.cx - SEESAW.half - 10} y={SEESAW.cy - 70} width={SEESAW.half * 2 + 20} height="140" fill="transparent" />
-              <path
-                d={`M${SEESAW.cx} ${SEESAW.cy} L${SEESAW.cx - 34} ${SEESAW.cy + 62} L${SEESAW.cx + 34} ${SEESAW.cy + 62} Z`}
-                fill="#8a5a2b"
-                stroke={INK}
-                strokeWidth="3"
-                strokeLinejoin="round"
-              />
-              {/* The plank is a layer of its own while it tips or swings back, turned as a whole: tipping in the wall's svg
-                had the phone paint the wall's bands again in every frame of it (A-41). Its pin turns with it, unchanged. */}
-              <Layer
-                layer="back"
-                rest={!gliding(tilt.current * 1000, SEESAW.rest * 1000) && !gliding(tilt.current * 1000, SEESAW.tipped * 1000)}
-                box={{ x: SEESAW.cx - SEESAW.half - 8, y: SEESAW.cy - 40, w: SEESAW.half * 2 + 16, h: 52 }}
-                turn={{ deg: tilt.current, x: SEESAW.cx, y: SEESAW.cy }}
+            {classic("swing") && (
+              <g
+                data-tap
+                onPointerDown={(e) => {
+                  tapped(e);
+                  seesawTapped.current = levelNow();
+                  sound(playBoing);
+                }}
               >
-                <g transform={`translate(${SEESAW.cx} ${SEESAW.cy})`}>
-                  <rect x={-SEESAW.half} y="-7" width={SEESAW.half * 2} height="14" rx="7" fill="#ffb703" stroke={INK} strokeWidth="3" />
-                  <rect x={-SEESAW.half + 6} y="-33" width="30" height="26" rx="6" fill="#ff5d73" stroke={INK} strokeWidth="3" />
-                  <circle r="6" fill={INK} />
-                </g>
-              </Layer>
-            </g>
+                <rect x={SEESAW.cx - SEESAW.half - 10} y={SEESAW.cy - 70} width={SEESAW.half * 2 + 20} height="140" fill="transparent" />
+                <path
+                  d={`M${SEESAW.cx} ${SEESAW.cy} L${SEESAW.cx - 34} ${SEESAW.cy + 62} L${SEESAW.cx + 34} ${SEESAW.cy + 62} Z`}
+                  fill="#8a5a2b"
+                  stroke={INK}
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+                {/* The plank is a layer of its own while it tips or swings back, turned as a whole: tipping in the wall's svg
+                had the phone paint the wall's bands again in every frame of it (A-41). Its pin turns with it, unchanged. */}
+                <Layer
+                  layer="back"
+                  rest={!gliding(tilt.current * 1000, SEESAW.rest * 1000) && !gliding(tilt.current * 1000, SEESAW.tipped * 1000)}
+                  box={{ x: SEESAW.cx - SEESAW.half - 8, y: SEESAW.cy - 40, w: SEESAW.half * 2 + 16, h: 52 }}
+                  turn={{ deg: tilt.current, x: SEESAW.cx, y: SEESAW.cy }}
+                >
+                  <g transform={`translate(${SEESAW.cx} ${SEESAW.cy})`}>
+                    <rect x={-SEESAW.half} y="-7" width={SEESAW.half * 2} height="14" rx="7" fill="#ffb703" stroke={INK} strokeWidth="3" />
+                    <rect x={-SEESAW.half + 6} y="-33" width="30" height="26" rx="6" fill="#ff5d73" stroke={INK} strokeWidth="3" />
+                    <circle r="6" fill={INK} />
+                  </g>
+                </Layer>
+              </g>
+            )}
 
             {/* The barrier before the funnel, always up: a tap rings it (K-02) */}
             <g
@@ -1342,6 +1388,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
               const along = zone ? Math.min(1, Math.max(0, (m.s - zone.s0) / (zone.s1 - zone.s0))) : 0;
               const size = zone?.scale ? zone.scale[0] + (zone.scale[1] - zone.scale[0]) * along : 1;
               const Carrier = zone?.carry ? look.Carrier : undefined;
+              const by = typeof zone?.carry === "string" ? zone.carry : undefined;
               return (
                 <svg
                   key={m.id}
@@ -1361,7 +1408,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                 >
                   <circle r="56" fill="transparent" />
                   {m.turbo > STREAKS_FROM && !zone?.carry && <Streaks r={radius(m)} heading={m.heading} strength={m.turbo / TURBO_MAX} />}
-                  {Carrier && <Carrier layer="back" />}
+                  {Carrier && <Carrier layer="back" by={by} />}
                   <RollerBody
                     kind={m.kind}
                     color={m.color}
@@ -1373,7 +1420,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                     scale={m.fly ? SHELF.scale - (SHELF.scale - 1) * Math.min(1, (t - m.fly.at) / FLY_MS) : size}
                     rider={riderNow(m, zone, along)}
                   />
-                  {Carrier && <Carrier layer="front" />}
+                  {Carrier && <Carrier layer="front" by={by} />}
                 </svg>
               );
             })}
@@ -1399,7 +1446,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
             >
               <Tunnel />
             </g>
-            <StretchArt layer="front" ages={cueAges} onTap={tapCue} />
+            {stations("front")}
+            <StretchArt layer="front" ages={stretchAges} onTap={tapCue} />
             <g data-tap onPointerDown={tapBasket}>
               <look.End layer="front" {...end} />
             </g>
@@ -1442,7 +1490,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
           type="button"
           className="run-up"
           data-tap
-          aria-label={tr({ de: "Nach oben", en: "Back up", zh: "回到上面", hi: "ऊपर चलें", es: "Arriba", ar: "إلى الأعلى", ru: "Наверх" })}
+          aria-label={tr({ de: "Nach oben", en: "Back to the top", zh: "回到上面", hi: "ऊपर चलें", es: "Arriba", ar: "إلى الأعلى", ru: "Наверх" })}
           onPointerDown={(e) => {
             e.stopPropagation();
             lookUp();

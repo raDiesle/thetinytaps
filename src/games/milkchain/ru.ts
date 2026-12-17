@@ -3,8 +3,8 @@ import type { MilkChainTranslation } from "./milkChain";
 /** „Tapsis Milchkette“ in Russian, loaded with the Russian texts (`texts-ru.ts`). */
 export const MILK_CHAIN_RU: MilkChainTranslation = {
   chapters: {
-    klein: "Когда Тапси был маленьким",
-    gross: "Тапси большой",
+    klein: "Тапси — совсем малыш",
+    gross: "Тапси уже не малыш",
     erzaehlen: "Мама рассказывает",
     fragen: "Мама больше не спрашивает",
     gleich: "Чуть позже и только одну песенку",

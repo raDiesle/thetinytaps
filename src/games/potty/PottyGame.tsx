@@ -7,7 +7,7 @@ import "./potty.css";
 export const POTTY_TITLE: Localized = {
   de: "Aufs Töpfchen",
   en: "Potty Time",
-  zh: "上小马桶",
+  zh: "坐便盆",
   hi: "पॉटी का समय",
   es: "Al orinal",
   ar: "إلى النونية",

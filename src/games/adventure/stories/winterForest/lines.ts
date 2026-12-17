@@ -34,7 +34,7 @@ export const LINES: StepLines[] = [
   },
   {
     icon: "⚪",
-    situation: "Oh! Snow is stuck in front of the bird houses.",
+    situation: "Oh! Snow is stuck in front of the birdhouses.",
     instruction: "Take a snowball and throw it – like this!",
     turn: "Your turn – throw!",
     again: "Pop! A bird looks out!",
@@ -49,7 +49,7 @@ export const LINES: StepLines[] = [
   },
   {
     icon: "🎿",
-    situation: "Zippy goes round the little trees.",
+    situation: "Zippy goes around the little trees.",
     instruction: "Lean to the side and reach out – like this!",
     turn: "Your turn – lean!",
     again: "Whoosh! The snow flies off!",
@@ -59,7 +59,7 @@ export const LINES: StepLines[] = [
     icon: "🧍",
     instruction: "Here's a clearing! Stand up with me – like this!",
     turn: "Stand up with me!",
-    praise: "Up we are!",
+    praise: "We're up!",
   },
   {
     icon: "⛄",

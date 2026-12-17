@@ -33,7 +33,7 @@ test("a note rings on through the held beats after it, and a held beat strikes n
 });
 
 test("over the song's bars a thing rolls at the even speed, so each half line keeps a steady beat", () => {
-  const routes = buildRoutes(STRETCHES.wood);
+  const routes = buildRoutes({ pieces: [], stretch: STRETCHES.wood });
   const songBars = (route: { events: { s: number; event: { kind: string } }[]; zones: { s0: number; s1: number; speed?: number }[] }) =>
     route.events.filter((e) => e.event.kind === "note");
   const halves = routes.sections.flatMap((sec) => (sec.kind === "fixed" && songBars(sec.route).length ? [sec.route] : [])).slice(0, 2);

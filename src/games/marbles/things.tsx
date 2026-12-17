@@ -139,7 +139,7 @@ function juice(): Thing {
   const h = 150;
   return {
     kind: "juice",
-    name: { de: "Saftpackung", en: "Juice box", zh: "果汁盒", hi: "जूस का डिब्बा", es: "Zumo en brik", ar: "علبة عصير", ru: "Пакетик сока" },
+    name: { de: "Saftpackung", en: "Juice box", zh: "果汁盒", hi: "जूस का डिब्बा", es: "Cartón de zumo", ar: "علبة عصير", ru: "Пакетик сока" },
     w,
     h,
     sound: playThump,
@@ -301,7 +301,7 @@ function thermos(): Thing {
   const h = 226;
   return {
     kind: "thermos",
-    name: { de: "Thermoskanne", en: "Flask", zh: "保温瓶", hi: "थर्मस", es: "Termo", ar: "ترمس", ru: "Термос" },
+    name: { de: "Thermoskanne", en: "Thermos", zh: "保温瓶", hi: "थर्मस", es: "Termo", ar: "ترمس", ru: "Термос" },
     w,
     h,
     sound: playClonk,

@@ -111,6 +111,8 @@ export const SEO_PATHS: string[] = [
   "/alltagsgeschichten/schatten/",
   "/alltagsgeschichten/wut/",
   "/alltagsgeschichten/anschnallen/",
+  "/alltagsgeschichten/geschwister/",
+  "/alltagsgeschichten/zahnarzt/",
   "/alltagsgeschichten/krankenhaus/",
   "/alltagsgeschichten/umzug/",
   "/alltagsgeschichten/hauen/",
@@ -177,6 +179,7 @@ export const SEO_PATHS: string[] = [
   "/flaeschchen/kurz/",
   "/grosses-bett/",
   "/grosses-bett/eigenes-bett/",
+  "/letztes-licht/",
   "/abstillen/",
   "/abstillen/nachts/",
   "/abstillen/kurz/",
@@ -209,7 +212,10 @@ export const SEO_PATHS: string[] = [
  * Another address of a published game whose content players can't see yet – a story of a book whose pictures are still
  * in the queue: its texts wait here like an unfinished game's, out of the search pages and `noindex` until it shows.
  */
-const WAITING_PATHS: string[] = [];
+const WAITING_PATHS: string[] = [
+  // The flap story of the book „Schlafen“ (Q-03), its pictures in the queue since 16 December 2026.
+  "/letztes-licht/",
+];
 
 /** Whether a page should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet, and the waiting stories. */
 export const isPublished = (path: string) => !isUnfinished(path) && !WAITING_PATHS.includes(path);
@@ -245,6 +251,7 @@ export const NO_INDEX_PATHS = [
   "/management/video-aufraeumlied/",
   "/management/video-aufraeumlied-10/",
   "/management/video-mutmachlied/",
+  "/management/video-schatzinsel/",
   "/management/video-schnullerfee/",
   "/management/video-toepfchen/",
   "/management/video-toepfchen-eltern/",

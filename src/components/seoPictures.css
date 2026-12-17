@@ -1,0 +1,18 @@
+/* The page's pictures beside its words below the first screen (SeoPictures): side by side in the words' panel. */
+.seo-pictures {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.seo-pictures img {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.seo-pictures img[hidden] {
+  display: none;
+}

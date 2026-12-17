@@ -628,7 +628,7 @@ const yard: Scene = {
 export const MUELL: Film = {
   id: "muell",
   first: "en",
-  title: "The rubbish truck",
+  title: "The Garbage Truck",
   end: "Thank you, rubbish truck! Now everything is clean.",
   scenes: (picks) => (picks[0] ? [bins, street, lift, yard] : [bins]),
 };

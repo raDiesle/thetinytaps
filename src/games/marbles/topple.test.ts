@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { heavyTest } from "@/heavyTest";
+import { LEVELS } from "./catalog";
 import { pickRuns } from "./things";
 import { CEILING, createSim, DONE_AFTER_DRUM_S, GROUPS, hitHeight, LINK_KINDS, layOut, linkAge, pushFirst, stepSim, type Layout } from "./topple";
 
@@ -33,6 +34,8 @@ describe("Alles fällt um", () => {
       const end = (sim.drumAt ?? 0) + DONE_AFTER_DRUM_S;
       expect(end).toBeGreaterThan(56);
       expect(end).toBeLessThan(64);
+      // The card's tag (`LevelEntry.seconds`) stays true to it.
+      expect(Math.abs((LEVELS.find((l) => l.id === "topple")?.seconds ?? 0) - end)).toBeLessThanOrEqual(2.5);
     }
   });
 

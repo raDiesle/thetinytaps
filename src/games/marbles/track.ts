@@ -1,9 +1,12 @@
 // The marble run's route: where the middle of a marble goes, from the hopper
 // at the top left down to the basket at the bottom right, in the coordinates
 // of a wall 1600 wide and four screens tall (the camera follows the marbles
-// down). The upper part is the same in every world; below row 9 each world has
-// a stretch of its own (`trackStretches.ts`). Six spots along the way hold a part that can be swapped by
-// tapping it (X-08), and a switch sends the marble one of two ways (K-01), so
+// down). The rows, walls and spots of the upper part lie alike in every world,
+// but what stands between them is each world's own: at five places (`PLACES`) a
+// station (the wooden run's seesaw, left xylophone, looping, drums and chimes,
+// another world's own things), in the six spots a palette of parts that can be
+// swapped by tapping them (X-08), and below row 9 a stretch of its own
+// (`trackStretches.ts`). A switch sends the marble one of two ways (K-01), so
 // the route comes in sections: the fixed stretches between them, one section
 // for every part in every spot, and one for each way at the switch. The
 // drawing in trackParts.tsx is laid out along the same numbers.
@@ -14,16 +17,14 @@ import { arc, BALL_R, indexAt, line, quad, type Pt } from "./path";
 export const TRACK_W = 1600;
 export const TRACK_H = 3700;
 
-/** The parts that fit into a spot. */
-export type Piece = "bell" | "trampoline" | "funnel" | "wheel";
-
-/** In the order a tap on a spot goes through them. */
-export const PIECES: Piece[] = ["bell", "trampoline", "funnel", "wheel"];
+/** The name of a part that fits into a spot; each world has a palette of its own (`TrackTheme.pieces`). */
+export type Piece = string;
 
 /** Something along the way that sounds or moves when a marble gets there. */
 export type TrackEvent =
   | { kind: "note"; bar: number }
-  | { kind: Piece; slot: number }
+  /** Step `step` of the part in spot `slot` (a bell has one, three ice floes have three). */
+  | { kind: "spot"; slot: number; step: number }
   | { kind: "seesaw" }
   | { kind: "bump"; turn: number }
   | { kind: "loop" }
@@ -33,8 +34,8 @@ export type TrackEvent =
   | { kind: "flap"; fork: number }
   | { kind: "gate" }
   | { kind: "basket" }
-  /** Something in a world's own stretch (its helix, ski jump, orbit, …): number `cue` of that stretch. */
-  | { kind: "cue"; cue: number };
+  /** Something in a world's own stretch (its helix, ski jump, orbit, …) or, with `place`, in its station there: number `cue` of the run. */
+  | { kind: "cue"; cue: number; place?: Place };
 
 /* ---------- Layout ---------- */
 
@@ -229,9 +230,6 @@ export const SLOTS: Slot[] = [
   { from: ROW7.to, to: ROW8.from, dir: -1 },
 ];
 
-/** What the run looks like before anyone swaps a part; the funnel is in the spot after the barrier. */
-export const DEFAULT_BUILD: Piece[] = ["bell", "wheel", "funnel", "trampoline", "bell", "funnel"];
-
 export const TURNS: Turn[] = [
   { from: SLOTS[1].to, to: ROW2.from, x: 1578 },
   { from: ZIGS[0].to, to: ZIGS[1].from, x: 1578 },
@@ -240,8 +238,7 @@ export const TURNS: Turn[] = [
   { from: LOOP_OUT.to, to: ROW5.from, x: 28 },
   { from: ROW6.to, to: ROW7.from, x: 1578 },
   { from: ROW8.to, to: ROW9.from, x: 28 },
-  // The switch's left way: against the left wall, and against the zigzag's wall from the other side down onto row 4.
-  { from: LEFT1.to, to: LEFT2.from, x: 385 },
+  // The switch's left way: against the zigzag's wall from the other side down onto row 4.
   { from: LEFT2.to, to: JOIN, x: 1234, bottom: 1110 },
 ];
 
@@ -313,9 +310,13 @@ export interface Part {
   /** The marble rides the seesaw; its spot depends on the beam's tilt. */
   seesaw?: boolean;
   /** The thing rides in something its world draws round it (a chair lift's chair, a bucket). */
-  carry?: boolean;
+  carry?: boolean | string;
   /** The thing grows or shrinks along the part, from the first size to the second (0: gone, in a wormhole). */
   scale?: [number, number];
+  /** The thing is inside something (an igloo, a pipe, a cannon): nothing throws it up here, or it would show over its roof. */
+  inside?: boolean;
+  /** The thing rides a wheel at this distance from its middle, and the spot's wheel turns with it (its art's `angle`). */
+  spins?: number;
 }
 
 /** Along a row, split at each stop (in the order the marble passes them), which fires its event. */
@@ -361,6 +362,60 @@ export function wallPart(turn: Turn, i: number): Part {
 
 const turnPart = (i: number) => wallPart(TURNS[i], i);
 
+/* ---------- Stations ---------- */
+
+/**
+ * The five places on the upper wall where each world has a station of its own, so no two runs show the same things
+ * (user request, 16 December 2026: the runs repeated their elements too often): where the seesaw stands in the wooden
+ * run, its xylophone on the switch's left way, its looping, its drums and its chimes.
+ */
+export type Place = "swing" | "left" | "round" | "hops" | "hang";
+
+/** A box of the wall. */
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Where a station begins and ends, and the free room of the wall it may use (the things' middle and what is drawn). */
+export const PLACES: Record<Place, { from: Pt; to: Pt; room: Box[] }> = {
+  swing: { from: ROW2B.from, to: ROW3.from, room: [{ x: 40, y: 360, w: 682, h: 490 }] },
+  left: { from: LEFT1.from, to: LEFT2.to, room: [{ x: 40, y: 845, w: 1190, h: 235 }] },
+  round: { from: ROW4B.from, to: LOOP_OUT.to, room: [{ x: 30, y: 1085, w: 762, h: 315 }] },
+  hops: {
+    from: ROW5.from,
+    to: ROW5B.to,
+    room: [
+      { x: 30, y: 1400, w: 980, h: 275 },
+      { x: 30, y: 1400, w: 590, h: 380 },
+    ],
+  },
+  hang: {
+    from: ROW7.from,
+    to: ROW7.to,
+    room: [
+      { x: 618, y: 1680, w: 387, h: 370 },
+      { x: 618, y: 1825, w: 960, h: 230 },
+    ],
+  },
+};
+
+/** The places in the order a thing comes to them. */
+export const PLACE_NAMES = Object.keys(PLACES) as Place[];
+
+/**
+ * What stands at a place: the way through it, with its own walls (`bump` events), rails and things that happen (`cue`
+ * events), each numbered from 0 within the station; `buildRoutes` gives them their numbers in the whole run.
+ */
+export interface Station {
+  parts: Part[];
+  turns: Turn[];
+  rails: Row[];
+  cues: number;
+}
+
 /**
  * A world's own stretch below row 9 (K-18): from the end of row 9 to where the things leave the run, with its own walls
  * and its own things that happen (`cue` events), drawn by the world (`TrackTheme.stretch`).
@@ -375,51 +430,59 @@ export interface Stretch {
   cues: number;
 }
 
-/** The fixed sections: hopper to the first spot, between the spots and the switch, and from the last spot to the world's stretch. */
-function fixedParts(stretch: Stretch): Part[][] {
-  const start: Part[] = [{ pts: [...line(HOPPER, { x: 120, y: 88 }), ...quad({ x: 120, y: 88 }, { x: 121, y: 108 }, ROW1A.from).slice(1)] }, ...songRow(ROW1A)];
-  const middle = songRow(ROW1B);
-  // Against the wall, down onto row 2, past the barrier and along it to the third spot.
-  const turn: Part[] = [turnPart(0), ...rowParts(ROW2, [{ x: GATE.x, event: { kind: "gate" } }])];
-  // Row 2b to the seesaw, off it and through the tunnel to the switch.
+/** The wooden run's stations, for a place where a world has none of its own; `TrackLevel` draws their seesaw, looping, drums and chimes. */
+function classicStations(): Record<Place, Station> {
+  // Row 2b to the seesaw, and off it onto row 3.
   const land = seesawSpot(0, SEESAW.rest);
   const off = seesawSpot(1, SEESAW.tipped);
-  const tunnel: Part[] = [
+  const swing: Part[] = [
     { pts: [...line(ROW2B.from, ROW2B.to), ...line(ROW2B.to, land).slice(1)] },
     { pts: line(land, off, 4), event: { kind: "seesaw" }, speed: 140, seesaw: true },
     { pts: quad(off, { x: off.x + 20, y: ROW3.from.y - 8 }, ROW3.from) },
-    ...rowParts(ROW3, [{ x: TUNNEL_MID, event: { kind: "tunnel" } }]),
   ];
-  // Where both ways of the switch meet, along row 4 to the fourth spot.
-  const afterSwitch: Part[] = rowParts({ from: JOIN, to: ROW4.to });
-  // Once round the looping, against the left wall, and hop, hop, hop over the drums.
+  // Over the left way's xylophone, against the left wall, and back.
+  const wall: Turn = { from: LEFT1.to, to: LEFT2.from, x: 385 };
+  const left: Part[] = [...rowParts(LEFT1, barStops(LEFT1)), wallPart(wall, 0), ...rowParts(LEFT2)];
+  // Once round the looping.
+  const round: Part[] = [...rowParts(ROW4B), { pts: arc(LOOP.cx, LOOP.cy, LOOP.r, 90, 450), event: { kind: "loop" }, speed: 560 }, ...rowParts(LOOP_OUT)];
+  // Hop, hop, hop over the drums.
   const hop = (a: Pt, b: Pt): Pt[] => quad(a, { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 170 }, b, 20);
-  const drums: Part[] = [
-    ...rowParts(ROW4B),
-    { pts: arc(LOOP.cx, LOOP.cy, LOOP.r, 90, 450), event: { kind: "loop" }, speed: 560 },
-    ...rowParts(LOOP_OUT),
-    turnPart(4),
+  const hops: Part[] = [
     ...rowParts(ROW5),
     { pts: quad(ROW5.to, { x: ROW5.to.x + 50, y: ROW5.to.y }, drumHit(0)) },
     ...DRUMS.map((_, i): Part => ({ pts: hop(drumHit(i), i + 1 < DRUMS.length ? drumHit(i + 1) : ROW5B.from), event: { kind: "drum", drum: i } })),
     ...rowParts(ROW5B),
   ];
-  // Against the right wall and under the chimes.
-  const chimes: Part[] = [
-    ...rowParts(ROW6),
-    turnPart(5),
-    ...rowParts(
-      ROW7,
-      CHIMES.map((chime, i) => ({ x: chime.x + 14, event: { kind: "chime", chime: i } })),
-    ),
-  ];
+  // Under the chimes.
+  const hang = rowParts(
+    ROW7,
+    CHIMES.map((chime, i) => ({ x: chime.x + 14, event: { kind: "chime", chime: i } })),
+  );
+  const station = (parts: Part[], turns: Turn[] = []): Station => ({ parts, turns, rails: [], cues: 0 });
+  return { swing: station(swing), left: station(left, [wall]), round: station(round), hops: station(hops), hang: station(hang) };
+}
+
+/** The fixed sections: hopper to the first spot, between the spots and the switch, and from the last spot to the world's stretch. */
+function fixedParts(stretch: Stretch, stations: Record<Place, Station>): Part[][] {
+  const start: Part[] = [{ pts: [...line(HOPPER, { x: 120, y: 88 }), ...quad({ x: 120, y: 88 }, { x: 121, y: 108 }, ROW1A.from).slice(1)] }, ...songRow(ROW1A)];
+  const middle = songRow(ROW1B);
+  // Against the wall, down onto row 2, past the barrier and along it to the third spot.
+  const turn: Part[] = [turnPart(0), ...rowParts(ROW2, [{ x: GATE.x, event: { kind: "gate" } }])];
+  // Over the first station (the seesaw) and through the tunnel to the switch.
+  const tunnel: Part[] = [...stations.swing.parts, ...rowParts(ROW3, [{ x: TUNNEL_MID, event: { kind: "tunnel" } }])];
+  // Where both ways of the switch meet, along row 4 to the fourth spot.
+  const afterSwitch: Part[] = rowParts({ from: JOIN, to: ROW4.to });
+  // The station on the left (the looping), against the left wall, and the one below it (the drums).
+  const drums: Part[] = [...stations.round.parts, turnPart(4), ...stations.hops.parts];
+  // Against the right wall and along the station on row 7 (the chimes).
+  const chimes: Part[] = [...rowParts(ROW6), turnPart(5), ...stations.hang.parts];
   // Against the left wall, over the last xylophone and down the world's own stretch to the end.
   const end: Part[] = [...rowParts(ROW8), turnPart(6), ...rowParts(ROW9, barStops(ROW9)), ...stretch.parts];
   return [start, middle, turn, tunnel, afterSwitch, drums, chimes, end];
 }
 
 /** The two ways at the switch, from the end of row 3 to where they meet on row 4. */
-function wayParts(way: Way): Part[] {
+function wayParts(way: Way, left: Station): Part[] {
   if (way === "right") {
     // Under the lifted flap, zigzag down the right edge and along row 4.
     return [
@@ -433,14 +496,8 @@ function wayParts(way: Way): Part[] {
       ...rowParts({ from: ROW4.from, to: JOIN }),
     ];
   }
-  // Knock against the flap, drop onto the left way, over its xylophone, and back.
-  return [
-    { pts: quad(ROW3.to, { x: SWITCH.face - 4, y: ROW3.to.y + 3 }, LEFT1.from), event: { kind: "flap", fork: 0 } },
-    ...rowParts(LEFT1, barStops(LEFT1)),
-    turnPart(7),
-    ...rowParts(LEFT2),
-    turnPart(8),
-  ];
+  // Knock against the flap, drop onto the left way, through the station there (a xylophone) and back.
+  return [{ pts: quad(ROW3.to, { x: SWITCH.face - 4, y: ROW3.to.y + 3 }, LEFT1.from), event: { kind: "flap", fork: 0 } }, ...left.parts, turnPart(7)];
 }
 
 /** Round and round down the funnel: the circle shrinks, and its front half is lower (nearer). */
@@ -459,43 +516,76 @@ function spiral(slot: Slot): Pt[] {
   });
 }
 
-/** The way through `piece` in spot `index`, from the spot's `from` to its `to`. */
-function pieceParts(index: number, piece: Piece): Part[] {
-  const slot = SLOTS[index];
-  const { from, to, dir } = slot;
-  const event: TrackEvent = { kind: piece, slot: index };
-  switch (piece) {
-    case "bell": {
-      // Down a chute under the bell; it rings as the marble touches it.
-      const ring = { x: from.x + (to.x - from.x) * 0.42, y: from.y + (to.y - from.y) * 0.42 };
-      return [{ pts: line(from, ring) }, { pts: line(ring, to), event }];
-    }
-    case "trampoline": {
-      // Off the edge, down onto the mat and up in a big hop to the way out.
-      const tr = trampolineIn(slot);
-      const mat = { x: tr.x, y: to.y };
-      return [{ pts: quad(from, { x: from.x + dir * 60, y: from.y }, mat, 16) }, { pts: quad(mat, { x: (mat.x + to.x) / 2, y: to.y - 230 }, to, 24), event }];
-    }
-    case "funnel": {
-      const f = funnelIn(slot);
-      const swirl = spiral(slot);
-      const out = swirl[swirl.length - 1];
-      return [
-        { pts: quad(from, { x: from.x + dir * 30, y: from.y }, swirl[0]) },
-        { pts: swirl, event, speed: 430 },
-        { pts: [...line(out, { x: f.cx, y: f.spoutY + 10 }), ...line({ x: f.cx, y: f.spoutY + 10 }, { x: f.cx + dir * 6, y: to.y }).slice(1)] },
-        { pts: line({ x: f.cx + dir * 6, y: to.y }, to) },
-      ];
-    }
-    case "wheel": {
-      const w = wheelIn(slot);
-      const [a0, a1] = wheelAngles(slot);
-      const ride = arc(w.cx, w.cy, w.path, a0, a1);
-      const off = ride[ride.length - 1];
-      return [{ pts: line(from, ride[0]) }, { pts: ride, event, speed: 170 }, { pts: quad(off, { x: off.x + dir * 16, y: to.y - 6 }, to) }];
-    }
-  }
+/** A part that fits into every spot: its name, and the way through it from the spot's `from` to its `to`. */
+export interface SpotKind {
+  id: Piece;
+  /** How many things happen in it, one after the other (`spotHit`); 1 if left out. */
+  steps?: number;
+  way: (slot: Slot) => Part[];
 }
+
+/** Step `step` of a spot's part happening, for its `way`; `buildRoutes` fills in which spot it is. */
+export const spotHit = (step = 0): TrackEvent => ({ kind: "spot", slot: -1, step });
+
+/**
+ * A part's way drawn in the spot's own frame: `u` runs from the way in (0) to the way out (`w`), whichever way the
+ * things go through the spot, and `v` from the way in (0) down to the way out (`h`). So a part is laid out once, as if
+ * the things always rolled to the right, and fits every spot (`SpotLayer` in `trackParts.tsx` draws in the same frame).
+ */
+export function localWay(way: (w: number, h: number) => Part[]): SpotKind["way"] {
+  return (slot) => {
+    const { w, h } = slotSize(slot);
+    const at = ({ x, y }: Pt) => ({ x: slot.from.x + slot.dir * x, y: slot.from.y + y });
+    return way(w, h).map((part) => ({ ...part, pts: part.pts.map(at) }));
+  };
+}
+
+/** How wide and how high a spot is, from its way in to its way out. */
+export const slotSize = (slot: Slot) => ({ w: Math.abs(slot.to.x - slot.from.x), h: slot.to.y - slot.from.y });
+
+/** The wooden run's first four parts; another world may take one into its palette too. */
+export const CLASSIC_WAYS = {
+  /** Down a chute under the bell; it rings as the marble touches it. */
+  bell: ({ from, to }) => {
+    const ring = { x: from.x + (to.x - from.x) * 0.42, y: from.y + (to.y - from.y) * 0.42 };
+    return [{ pts: line(from, ring) }, { pts: line(ring, to), event: spotHit() }];
+  },
+  /** Off the edge, down onto the mat and up in a big hop to the way out. */
+  trampoline: (slot) => {
+    const { from, to, dir } = slot;
+    const mat = { x: trampolineIn(slot).x, y: to.y };
+    return [
+      { pts: quad(from, { x: from.x + dir * 60, y: from.y }, mat, 16) },
+      { pts: quad(mat, { x: (mat.x + to.x) / 2, y: to.y - 230 }, to, 24), event: spotHit() },
+    ];
+  },
+  /** Round and round down the funnel and out of its spout. */
+  funnel: (slot) => {
+    const { from, to, dir } = slot;
+    const f = funnelIn(slot);
+    const swirl = spiral(slot);
+    const out = swirl[swirl.length - 1];
+    return [
+      { pts: quad(from, { x: from.x + dir * 30, y: from.y }, swirl[0]) },
+      { pts: swirl, event: spotHit(), speed: 430 },
+      { pts: [...line(out, { x: f.cx, y: f.spoutY + 10 }), ...line({ x: f.cx, y: f.spoutY + 10 }, { x: f.cx + dir * 6, y: to.y }).slice(1)] },
+      { pts: line({ x: f.cx + dir * 6, y: to.y }, to) },
+    ];
+  },
+  /** Carried over the top by the paddle wheel. */
+  wheel: (slot) => {
+    const { from, to, dir } = slot;
+    const w = wheelIn(slot);
+    const [a0, a1] = wheelAngles(slot);
+    const ride = arc(w.cx, w.cy, w.path, a0, a1);
+    const off = ride[ride.length - 1];
+    return [
+      { pts: line(from, ride[0]) },
+      { pts: ride, event: spotHit(), speed: 170, spins: w.path },
+      { pts: quad(off, { x: off.x + dir * 16, y: to.y - 6 }, to) },
+    ];
+  },
+} satisfies Record<string, SpotKind["way"]>;
 
 export interface Route {
   pts: Pt[];
@@ -503,8 +593,8 @@ export interface Route {
   s: number[];
   total: number;
   events: { s: number; event: TrackEvent }[];
-  /** Parts with a fixed speed, a moving seesaw, a carrier or a change of size, and what they are. */
-  zones: { s0: number; s1: number; speed?: number; seesaw?: boolean; carry?: boolean; scale?: [number, number]; kind?: TrackEvent["kind"] }[];
+  /** Parts with a fixed speed, a moving seesaw, a carrier, a change of size, a roof or a wheel, and what they are. */
+  zones: ({ s0: number; s1: number; kind?: TrackEvent["kind"] } & Pick<Part, "speed" | "seesaw" | "carry" | "scale" | "inside" | "spins">)[];
 }
 
 /** Parts as one list of points with their distance along the way. */
@@ -523,8 +613,8 @@ export function toRoute(parts: Part[]): Route {
       s.push(total);
     });
     if (part.event) events.push({ s: s0, event: part.event });
-    if (part.speed || part.seesaw || part.carry || part.scale)
-      zones.push({ s0, s1: total, speed: part.speed, seesaw: part.seesaw, carry: part.carry, scale: part.scale, kind: part.event?.kind });
+    const { speed, seesaw, carry, scale, inside, spins } = part;
+    if (speed || seesaw || carry || scale || inside || spins) zones.push({ s0, s1: total, speed, seesaw, carry, scale, inside, spins, kind: part.event?.kind });
   }
   return { pts, s, total, events, zones };
 }
@@ -537,21 +627,54 @@ export interface Routes {
   sections: Section[];
   /** For every spot, the way through each part. */
   pieces: Record<Piece, Route>[];
+  /** Where the things of each place's station begin among the run's cues and walls. */
+  stations: Record<Place, { cue0: number; cues: number; turn0: number }>;
+  /** How many cues the whole run has: the stretch's, then the stations'. */
+  cues: number;
   /** The two ways at the switch. */
   ways: Record<Way, Route>;
   /** The section with the barrier, the distance along it where the first waiting marble's front touches it, and where row 2 begins on it (the waiting row may reach back that far). */
   gate: { section: number; s: number; start: number };
-  /** Every wall of the run: `TURNS`, then the stretch's. */
+  /** Every wall of the run: `TURNS`, then the stretch's, then the stations'. */
   turns: Turn[];
 }
 
+/** What makes a world's way down the wall its own: the parts its spots take in turn, its stations and its stretch. */
+export interface RunPlan {
+  pieces: readonly SpotKind[];
+  /** Its own station at each place; the wooden run's where it has none. */
+  stations?: Partial<Record<Place, Station>>;
+  stretch: Stretch;
+}
+
+/** A station's parts with its cues and walls numbered as the run's. */
+const placed = (station: Station, place: Place, cue0: number, turn0: number): Station => ({
+  ...station,
+  parts: station.parts.map((part) => {
+    const { event } = part;
+    if (event?.kind === "cue") return { ...part, event: { kind: "cue", cue: event.cue + cue0, place } };
+    return event?.kind === "bump" ? { ...part, event: { kind: "bump", turn: event.turn + turn0 } } : part;
+  }),
+});
+
 /**
- * All sections of the run, ending in a world's own `stretch`. A marble goes fixed, spot 0, fixed, spot 1, …, with
+ * All sections of a world's run, ending in its own `stretch`. A marble goes fixed, spot 0, fixed, spot 1, …, with
  * the switch between the third and the fourth spot; it takes whatever part is
  * in a spot, and the way the switch is set to, when it gets there.
  */
-export function buildRoutes(stretch: Stretch): Routes {
-  const fixed = fixedParts(stretch).map(toRoute);
+export function buildRoutes({ pieces, stations: own, stretch }: RunPlan): Routes {
+  const classic = classicStations();
+  const stations: Partial<Routes["stations"]> = {};
+  const turns = [...TURNS, ...stretch.turns];
+  let cues = stretch.cues;
+  for (const place of PLACE_NAMES) {
+    const station = own?.[place] ?? classic[place];
+    stations[place] = { cue0: cues, cues: station.cues, turn0: turns.length };
+    classic[place] = placed(station, place, cues, turns.length);
+    turns.push(...station.turns);
+    cues += station.cues;
+  }
+  const fixed = fixedParts(stretch, classic).map(toRoute);
   const sections: Section[] = [];
   fixed.forEach((route, i) => {
     sections.push({ kind: "fixed", route });
@@ -563,14 +686,23 @@ export function buildRoutes(stretch: Stretch): Routes {
   const gateRoute = (sections[gateSection] as { route: Route }).route;
   return {
     sections,
-    pieces: SLOTS.map((_, i) => Object.fromEntries(PIECES.map((piece) => [piece, toRoute(pieceParts(i, piece))])) as Record<Piece, Route>),
-    ways: { left: toRoute(wayParts("left")), right: toRoute(wayParts("right")) },
+    pieces: SLOTS.map((slot, i) =>
+      Object.fromEntries(
+        pieces.map(({ id, way }) => [
+          id,
+          toRoute(way(slot).map((part) => (part.event?.kind === "spot" ? { ...part, event: { ...part.event, slot: i } } : part))),
+        ]),
+      ),
+    ),
+    stations: stations as Routes["stations"],
+    cues,
+    ways: { left: toRoute(wayParts("left", classic.left)), right: toRoute(wayParts("right", classic.left)) },
     gate: {
       section: gateSection,
       s: gateRoute.events.find((e) => e.event.kind === "gate")?.s ?? 0,
       start: gateRoute.s[gateRoute.pts.findIndex((pt) => pt.x === ROW2.from.x && pt.y === ROW2.from.y)],
     },
-    turns: [...TURNS, ...stretch.turns],
+    turns,
   };
 }
 
@@ -587,10 +719,7 @@ export function partKey(event: TrackEvent): string {
       return `chime:${event.chime}`;
     case "cue":
       return `cue:${event.cue}`;
-    case "bell":
-    case "trampoline":
-    case "funnel":
-    case "wheel":
+    case "spot":
       return `spot:${event.slot}`;
     default:
       return event.kind;

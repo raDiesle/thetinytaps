@@ -20,7 +20,7 @@ export const PACIFIER_STORY_TITLE: Localized = {
  */
 export const PACIFIER_STORY_BOOK: Localized = {
   de: "Schnuller stoppen",
-  en: "Goodbye Pacifier",
+  en: "Goodbye, Pacifier",
   zh: "戒奶嘴",
   hi: "चुसनी छुड़ाना",
   es: "Dejar el chupete",

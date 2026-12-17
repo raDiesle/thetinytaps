@@ -86,7 +86,7 @@ export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
     label: {
       en: "All charts",
       de: "Alle Pläne",
-      zh: "全部计划",
+      zh: "所有奖励表和时间表",
       hi: "सभी योजनाएँ",
       es: "Todos los planes",
       ar: "كل الخطط",
@@ -95,7 +95,7 @@ export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
     hint: {
       en: "Every chart made, ＋ New and other days",
       de: "Alle Tafeln und Pläne, ＋ Neu und andere Tage",
-      zh: "所有图表和计划、＋新建和其他日子",
+      zh: "所有奖励表和时间表、＋新建和其他日子",
       hi: "सभी चार्ट और योजनाएँ, ＋ नया और दूसरे दिन",
       es: "Todas las tablas y planes, ＋ Nuevo y otros días",
       ar: "كل اللوحات والخطط، ＋ جديد وأيام أخرى",
@@ -134,7 +134,7 @@ export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
     hint: {
       en: "Straight to the questions about printing",
       de: "Direkt zu den Fragen fürs Drucken",
-      zh: "直接进入打印的问题",
+      zh: "直接进入打印选项",
       hi: "सीधे प्रिंट करने के सवालों पर",
       es: "Directo a las preguntas para imprimir",
       ar: "مباشرةً إلى أسئلة الطباعة",

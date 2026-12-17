@@ -18,7 +18,8 @@ ffmpeg -ss 0.15 -t 0.9 -i source.mp3 -af "highpass=f=45,afade=t=in:d=0.008,afade
 ```
 
 To try another recording: search Freesound with the licence filter
-"Creative Commons 0", put the new file here under the same name, done. Freesound shows only one result per pack
+"Creative Commons 0", put the new file here under the same name and run `bun run media push`, which takes it to
+Cloudflare R2 and lists it in `media.txt` here (new MP3s never go into git, root CLAUDE.md), done. Freesound shows only one result per pack
 unless the search address ends in `&g=0`: add it, or whole packs of fitting recordings stay hidden.
 
 | File             | Source                                                                                                                                   | By                        | Cut                |

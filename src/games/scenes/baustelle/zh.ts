@@ -41,7 +41,7 @@ export const ZH: SceneTranslation = {
     maulwurf: { name: "鼹鼠", sentences: ["你好，鼹鼠！它在地下挖隧道。", "鼹鼠从土堆里探出头。"] },
     sandhaufen: { name: "沙堆", sentences: ["铲子在铲沙子。", "沙堆里可以挖沙玩。"] },
     frosch: { name: "青蛙", sentences: ["呱！青蛙跳起来。", "青蛙是绿色的。"] },
-    hammer: { name: "风镐", sentences: ["嗒嗒嗒！风镐好吵。", "工人把马路打开。"] },
+    hammer: { name: "风镐", sentences: ["嗒嗒嗒！风镐好吵。", "工人把马路凿开。"] },
     falter: { name: "蝴蝶", sentences: ["蝴蝶飞来飞去。", "蝴蝶喜欢花。"] },
     maus: { name: "小老鼠", sentences: ["吱！小老鼠住在管子里。", "你好，小老鼠！"] },
     ente: { name: "鸭子", sentences: ["嘎嘎！鸭子在水坑里玩水。", "鸭子喜欢水。"] },

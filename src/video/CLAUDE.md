@@ -174,7 +174,7 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   brushing), and `videoRoutine` gives every part's start for the language, so frame and sound come from the same
   numbers. `RoutinePart` holds every CSS animation still and sets it to where it stands (`holdAnimations`): a part's
   pictures count from their part's start (`data-part-start`), anything else from the frame it first showed.
-  Its sound (`sound.ts`) is the game's own: the voice's lines placed as `say` places them (`placeLines`: a queued line
+  Its sound (`sound.ts`) is the game's own: the voice's lines placed as `say` places them (`placeLines.ts`: a queued line
   after the one before, any other cutting it off and dropping what waits), the background song on the way to the sink,
   low under the voice and the lion (`lowSpans`), the game's sounds from the very functions the game calls, laid on the
   time line (`soundsAt` in `src/lib/sfx/core.ts`, `videoHearing`), and the brushing song at its in-game loudness
@@ -266,6 +266,29 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   The timeline only knows pages, chapters and recordings: another chapter book's video (Y-42) is that book's pages and
   voice folder, never a second copy of the scene. `timeline.test.ts` checks every language's pages, recordings, turns,
   seams, chapters and subtitles.
+- `schatzinsel/`: Bewegungsabenteuer's „Die Schatzinsel“ in its **long version** (Y-43, user request, 16 December 2026),
+  at `/management/video-schatzinsel/`, **one per app language** (the story is recorded in all seven): the intro's book
+  with its `INTRO_VIDEOS` title, whose first page is the story's very first picture, then the whole story as the game
+  plays it – the 3D picture filling the canvas, the dark child figure's box bottom right, nothing to tap, no strip, no
+  trophy – then the pin board, the paper fading over. `bun run video schatzinsel --sprache <language>` writes the MP4
+  (about 7:40), the `.srt` (everything Tapsi says), `.youtube.txt` (`YOUTUBE_VIDEOS.schatzinsel`; fifteen chapters by
+  movement, `STORY_CHAPTERS`, and the pin board) and with `--vorschaubild` the thumbnail (Tapsi waving, `THUMBNAIL_AT`,
+  the second its card and the pin board show too).
+  The picture is the game's own player (`IslandFilm` in `film.ts`), one per page, since a browser keeps only a few 3D
+  canvases, and drawn with `keepPicture`, or the photographed canvas is empty. `StoryPlayer.show(t, speaking)` steps the
+  world on from the frame before, and for a jump plays the five seconds before it unseen (splashes, glow, swinging ears),
+  so `--shots` and a render started anew show nearly the frame of playing through (36–38 dB PSNR, the difference only in
+  fine edges, 16 December 2026).
+  The sound comes from the story itself: `hearStory` (`hearing.ts`) plays it once without a picture and notes every line
+  and every sound the world asks for with its second; lines are placed as `say` places them (`placeLines.ts`), sounds laid
+  by the game's own functions (`CUE_SOUNDS`, `soundsAt`), Kiki's chirps spaced by the story's clock. So a step changed in
+  the game changes the video by itself; only a step added or taken out needs its chapter looked at (`timeline.test.ts`).
+  The music the game makes on the fly is rendered ahead in pieces of half a minute (`renderMusic` in `music.ts`): all its notes on one
+  long clock had every one of them asked for sound at every moment, and the sound was not done after two minutes. A
+  video with thousands of short notes does the same. Another movement story's video (Die Wolkenreise, Fire Rescue) is
+  that story and its voice folder in the same scene, never a second copy of it.
+  A chapter's or video's word is checked for every country of its language: „coger“ (to pick) is vulgar in Latin America,
+  „recoger“ is fine everywhere.
 - A game's picture moved by CSS keyframes (the Timer's rooms) is held still per frame rather than redrawn: `RoomPart`
   pauses every animation in it and sets its `currentTime` to where it would stand in a real run, each animation's start
   told by its name (`startOf`: what starts at the last seconds' light, at the end, else at the run's start), and the

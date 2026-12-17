@@ -26,7 +26,7 @@ export const ES: SceneTranslation = {
     wasserhahn: { name: "grifo", gender: "m", sentences: ["¡Plic, plic! El grifo gotea.", "¡Grifo cerrado! Ya no gotea."] },
     zahnbuerste: { name: "cepillo de dientes", gender: "m", sentences: ["¡Fric, fric! El cepillo de dientes limpia.", "Los dientes quedan muy limpios."] },
     zahnpasta: { name: "pasta de dientes", gender: "f", sentences: ["La pasta de dientes sale del tubo.", "¡Un poquito para el cepillo!"] },
-    toilette: { name: "inodoro", gender: "m", sentences: ["¡Fuuush! El inodoro tira el agua.", "La tapa se abre y se cierra."] },
+    toilette: { name: "inodoro", gender: "m", sentences: ["¡Fuuush! Baja el agua del inodoro.", "La tapa se abre y se cierra."] },
     badewanne: { name: "bañera", gender: "f", sentences: ["La bañera está llena de agua.", "¡Plic, plac! El agua se mueve.", "La bañera es muy grande."] },
     kind: { name: "niño", gender: "m", sentences: ["El niño se baña y canta: ¡la, la, la!", "El niño saluda con las dos manos."] },
     ente: { name: "patito de goma", gender: "m", sentences: ["¡Cuic, cuic! El patito nada.", "El patito de goma es amarillo."] },

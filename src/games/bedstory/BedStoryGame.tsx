@@ -1,5 +1,8 @@
 import { type BookStory, StoryBookGame, storyBook } from "@/components/StoryChoice";
 import { byLanguage } from "@/content/texts";
+import { LAST_LIGHT_STORY } from "@/games/lastlight/lastLight";
+import { LAST_LIGHT_KIND, LAST_LIGHT_TITLE } from "@/games/lastlight/names";
+import { LAST_LIGHT_FLAP_BOOK, LAST_LIGHT_TRANSLATIONS, LAST_LIGHT_VOICE, lastLightParents, lastLightPictureOf } from "@/games/lastlight/story";
 import { OWN_BED_STORY } from "@/games/ownbed/ownBed";
 import { OWN_BED_KIND, OWN_BED_TITLE } from "@/games/ownbed/names";
 import { OWN_BED_TRANSLATIONS, OWN_BED_VOICE, ownBedPictureOf } from "@/games/ownbed/story";
@@ -44,18 +47,37 @@ const OWN_BED: BookStory = {
   code: "E",
 };
 
+/** „The Last Light in the Forest“ (src/games/lastlight, idea Q-03): a flap story for falling asleep, at an address of its own. */
+const LAST_LIGHT: BookStory = {
+  href: "/letztes-licht/",
+  level: "letztes-licht",
+  kind: LAST_LIGHT_KIND,
+  title: LAST_LIGHT_TITLE,
+  chapters: LAST_LIGHT_STORY,
+  pictureOf: lastLightPictureOf,
+  cover: "still",
+  tone: "rose",
+  voice: LAST_LIGHT_VOICE,
+  translations: LAST_LIGHT_TRANSLATIONS,
+  first: "en",
+  code: "L",
+  sections: true,
+  flaps: LAST_LIGHT_FLAP_BOOK,
+  parents: lastLightParents,
+};
+
 /**
  * The book „Sleep Tight“, opening like „Abstillen“ on the choice of its stories (`StoryChoice.tsx`, user request, 23 November
  * 2026): „Tapsi's Big Bed“ from the cot, and „Tapsi's Own Bed“ out of the parents' bed (user request, 24 November 2026),
  * each slip telling its pictures and minutes, never its chapters. A story whose pictures still wait stays out of the
  * built site (`storyBook`).
  */
-const BOOK = storyBook(BED_STORY_BOOK, "B", [[STORY], [OWN_BED]]);
+const BOOK = storyBook(BED_STORY_BOOK, "B", [[STORY], [OWN_BED], [LAST_LIGHT]]);
 
 /** The browser tab's title on an address of the book: the story's there. */
 export const titleAt = (pathname: string) => BOOK.storyAt(pathname).title;
 
-/** The book „Sleep Tight“ with its two stories, read in chapters like the other chapter books (`ChapterBook`), opening at once on its choice. */
+/** The book „Sleep Tight“ with its stories, read in chapters like the other chapter books (`ChapterBook`), opening at once on its choice. */
 export function BedStoryGame() {
   return <StoryBookGame book={BOOK} />;
 }

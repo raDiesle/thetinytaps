@@ -2,16 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { COLOR_TRACK } from "./colorTrack";
 import { SORT_COLORS, TUBE_FULL, TUBE_TOP, TUBES, tubeSlot } from "./colors";
 import { LEVEL_TEXTS } from "./content";
-import { SITE_TRACK } from "./siteTrack";
-import { SLIDE_TRACK } from "./slideTrack";
-import { SNOW_TRACK } from "./snowTrack";
-import { SPACE_TRACK } from "./spaceTrack";
-import { BASKET_FULL, SHELF, TRACK_H, TRACK_W } from "./track";
+import { BASKET_FULL, PLACE_NAMES, SHELF, TRACK_H, TRACK_W } from "./track";
 import { COLOR_END, STRETCHES } from "./trackStretches";
 import { BALL_R } from "./path";
-import { WOODEN } from "./trackParts";
-
-const WORLDS = [WOODEN, COLOR_TRACK, SNOW_TRACK, SPACE_TRACK, SLIDE_TRACK, SITE_TRACK];
+import { WORLDS } from "./worlds";
 
 describe("marble run worlds", () => {
   test("each world is a level of its own, with a name and a first line", () => {
@@ -37,6 +31,20 @@ describe("marble run worlds", () => {
     expect(new Set([...WORLDS.map((w) => w.stretch), ...Object.values(STRETCHES)]).size).toBe(WORLDS.length);
     // A world whose stretch carries things (a chair, a bucket) draws what carries them.
     for (const w of WORLDS) if (w.stretch.parts.some((part) => part.carry)) expect(w.Carrier, w.level).toBeDefined();
+  });
+
+  test("no part of the spots and no station stands in two runs, and every run has plenty of its own", () => {
+    const parts = WORLDS.flatMap((w) => w.pieces);
+    expect(new Set(parts.map((p) => p.id)).size).toBe(parts.length);
+    expect(new Set(parts.map((p) => p.Art)).size).toBe(parts.length);
+    const stations = WORLDS.flatMap((w) => Object.values(w.stations ?? {}));
+    expect(new Set(stations.map((s) => s.Art)).size).toBe(stations.length);
+    for (const w of WORLDS) {
+      expect(w.pieces.length, w.level).toBeGreaterThanOrEqual(5);
+      expect(new Set(w.build).size, w.level).toBeGreaterThanOrEqual(5);
+      // Only the wooden run has the stations that came first.
+      expect(Object.keys(w.stations ?? {}).sort(), w.level).toEqual(w.level === "track" ? [] : [...PLACE_NAMES].sort());
+    }
   });
 
   test("where things land stays on the wall", () => {

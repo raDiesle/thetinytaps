@@ -6,7 +6,7 @@ import type { SceneTranslation } from "../types";
 /** „Küche“ in Chinese. */
 export const ZH: SceneTranslation = {
   title: "厨房",
-  description: "锅在咕嘟，面包机跳起来，蛋糕在长高。",
+  description: "锅里咕嘟咕嘟，吐司跳出来，蛋糕越长越高。",
   items: {
     schrank: { name: "碗柜", sentences: ["柜门打开了。里面有杯子！", "叮当，叮当！杯子跳起来。"] },
     fenster: { name: "窗户", sentences: ["窗户打开了。好新鲜的空气！", "风把窗帘吹来吹去。"] },
@@ -32,7 +32,7 @@ export const ZH: SceneTranslation = {
     mixer: { name: "搅拌器", sentences: ["呜呜呜！搅拌器在搅面糊。", "哎呀，面糊溅出来啦！"] },
     lampe: { name: "灯", sentences: ["咔嗒！灯亮了。", "灯荡来荡去。"] },
     besen: { name: "扫帚", sentences: ["扫呀扫！扫帚在扫地。", "现在地板干净啦。"] },
-    maus: { name: "小老鼠", sentences: ["吱吱！小老鼠在闻一闻。", "小老鼠住在洞里。"] },
+    maus: { name: "小老鼠", sentences: ["吱吱！小老鼠闻一闻。", "小老鼠住在洞里。"] },
     muelleimer: { name: "垃圾桶", sentences: ["踩一下踏板！盖子打开了。", "香蕉皮飞进去啦。"] },
     mama: { name: "妈妈", sentences: ["妈妈在搅蛋糕面糊。", "啦啦啦！妈妈一边烤蛋糕一边唱歌。"] },
     katze: { name: "小猫", sentences: ["喵！小猫在吃碗里的饭。", "嗯，小猫吃得真香。"] },

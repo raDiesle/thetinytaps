@@ -27,7 +27,8 @@ import { shelfEntryOf } from "../src/content/games";
 import { SEO_PAGES } from "./seoPages";
 import { levelPaths } from "../src/content/levelPages";
 import { appPlugin, type MediaFiles, PRODUCTION } from "./appPlugin";
-import { checkMediaHost, mediaHost, uploadMedia } from "./media";
+import { checkMediaHost, MEDIA_ORIGIN, mediaHost, uploadMedia } from "./media";
+import { localMp3 } from "./mediaStore";
 import {
   fileNamesLanguage,
   isBackgroundSong,
@@ -52,6 +53,14 @@ import {
   sceneModules,
   textsPreload,
 } from "./pageStart";
+import { type AltTexts, picturesOf, SHARE_FOLDER, SHARE_SIZE, shareFile, sharedPicture, shareNames } from "../src/content/sharePictures";
+import ALT_AR from "../src/content/share/ar";
+import ALT_DE from "../src/content/share/de";
+import ALT_EN from "../src/content/share/en";
+import ALT_ES from "../src/content/share/es";
+import ALT_HI from "../src/content/share/hi";
+import ALT_RU from "../src/content/share/ru";
+import ALT_ZH from "../src/content/share/zh";
 import { structuredDataTags } from "./structuredData";
 import { CRAWLER, LANGUAGE_KEY } from "../src/lib/locale";
 
@@ -70,9 +79,14 @@ const base = (process.env.PUBLIC_BASE_PATH || "/").replace(/\/$/, "");
 const siteUrl = `${process.env.SITE_ORIGIN || "https://www.littlestepstogrow.com"}${base}`;
 
 // The recordings, songs and sounds on the media host (Cloudflare R2, tools/media.ts) where the deploy passes the R2
-// settings, or with `--dry`, which builds the same site and uploads nothing; otherwise they stay in out/.
+// settings, or with `--dry`, which builds the same site and uploads nothing; otherwise they stay in out/ – but those
+// that are only there (tools/mediaList.ts), which every build names by their address.
 const media = mediaHost(process.env, process.argv);
-const mediaFiles: MediaFiles | undefined = media && { origin: media.origin, files: new Map() };
+const mediaFiles: MediaFiles = { origin: media?.origin ?? MEDIA_ORIGIN, all: !!media, files: new Map(), listed: new Map() };
+/** The keys of every MP3 this build has on the media host. */
+const onMediaHost = () => [...mediaFiles.files.keys(), ...mediaFiles.listed.keys()];
+/** The media host's origin where this build has anything there (known once it is bundled), else null. */
+const mediaOrigin = () => (mediaFiles.all || mediaFiles.listed.size ? mediaFiles.origin : null);
 /** Where `--dry` puts the files it would upload (as links to src/), to serve them as the media host when looking at such a build. */
 const MEDIA_OUT = join(ROOT, "media-out");
 
@@ -323,6 +337,14 @@ function staticBody({ language, page, text }: BuiltPage) {
     `<div class="boot"><h1>${escapeHtml(text.title)}</h1>${BOOT_WAIT}</div>`,
     '<div class="seo-page-text">',
     `<p>${escapeHtml(text.text)}</p>`,
+    // The page's pictures for who reads it without JavaScript; in <noscript>, so no visitor loads them for nothing
+    // before the app starts, which shows them itself below the words (SeoPictures).
+    "<noscript>",
+    ...picturesOf(page.path).map(
+      (name) =>
+        `<img src="${href(`/${shareFile(name)}`)}" alt="${escapeHtml(ALTS[language][name])}" width="${SHARE_SIZE.width}" height="${SHARE_SIZE.height}" loading="lazy">`,
+    ),
+    "</noscript>",
     `<p>${escapeHtml(promise)}</p>`,
     "<nav><ul>",
     ...links.map((p) => `<li><a href="${href(`${languagePrefix(language)}${p.path}`)}">${escapeHtml(textIn(p, language).title)}</a></li>`),
@@ -333,13 +355,44 @@ function staticBody({ language, page, text }: BuiltPage) {
   ].join("");
 }
 
+/** What each share picture shows, by language and name. */
+const ALTS: Record<SeoLanguage, AltTexts> = { de: ALT_DE, en: ALT_EN, zh: ALT_ZH, hi: ALT_HI, es: ALT_ES, ar: ALT_AR, ru: ALT_RU };
+
 /** Each language by its own name, for the link to the same page in it. */
 const LANGUAGE_NAMES: Record<SeoLanguage, string> = { de: "Deutsch", en: "English", zh: "中文", hi: "हिन्दी", es: "Español", ar: "العربية", ru: "Русский" };
 
-/** Tags for search engines and link previews (WhatsApp, Messenger) in the page's head. */
+const LINK_TAGS = "<!-- link -->";
+
+/**
+ * The address and picture a shared link to `path` shows (WhatsApp, Messenger): the page's own picture, a level's its
+ * own (sharePictures.ts), the home page's the site's (PREVIEW_IMAGE), with what it shows in the page's language. A
+ * level names its own address here though its canonical link is its game's: a messenger follows `og:url` and would show
+ * the game's picture.
+ */
+function linkTags(path: string, language: SeoLanguage) {
+  const name = sharedPicture(path);
+  const picture = name ? { path: `/${shareFile(name)}`, ...SHARE_SIZE, alt: ALTS[language][name] } : { ...PREVIEW_IMAGE, alt: TRANSLATIONS[language].imageAlt };
+  if (!picture.alt) throw new Error(`build: src/content/share/${language}.ts doesn't say what the picture „${name}“ shows`);
+  return [
+    meta("og:url", urlOf(path, language)),
+    meta("og:image", `${siteUrl}${picture.path}`),
+    meta("og:image:type", "image/jpeg"),
+    meta("og:image:width", String(picture.width)),
+    meta("og:image:height", String(picture.height)),
+    meta("og:image:alt", picture.alt),
+    '<meta name="twitter:card" content="summary_large_image" />',
+  ].join("\n    ");
+}
+
+const meta = (property: string, content: string) => `<meta property="${property}" content="${escapeHtml(content)}" />`;
+
+/**
+ * Tags for search engines and link previews (WhatsApp, Messenger) in the page's head. `LINK_TAGS` stands where the
+ * shared link's own address and picture go: they are the level's on a level's page, which is else its game's
+ * (`linkTags`).
+ */
 function headTags({ language, page, text }: BuiltPage) {
   const url = urlOf(page.path, language);
-  const meta = (property: string, content: string) => `<meta property="${property}" content="${escapeHtml(content)}" />`;
   const locale = (id: SeoLanguage) => TRANSLATIONS[id].locale;
   const tags = [
     `<link rel="canonical" href="${url}" />`,
@@ -352,12 +405,7 @@ function headTags({ language, page, text }: BuiltPage) {
     ...SEO_LANGUAGES.filter((id) => id !== language).map((id) => meta("og:locale:alternate", locale(id))),
     meta("og:title", text.title),
     meta("og:description", text.description),
-    meta("og:url", url),
-    meta("og:image", `${siteUrl}${PREVIEW_IMAGE.path}`),
-    meta("og:image:width", String(PREVIEW_IMAGE.width)),
-    meta("og:image:height", String(PREVIEW_IMAGE.height)),
-    meta("og:image:alt", TRANSLATIONS[language].imageAlt),
-    '<meta name="twitter:card" content="summary_large_image" />',
+    LINK_TAGS,
   ];
   // What the site is on its home pages, and on every other page the way to it from the home page (structuredData.ts).
   const titleOf = (path: string) => {
@@ -367,6 +415,17 @@ function headTags({ language, page, text }: BuiltPage) {
   };
   tags.push(...structuredDataTags({ path: page.path, language, text, titleOf, urlOf: (path) => urlOf(path, language) }));
   return tags.join("\n    ");
+}
+
+/**
+ * The pages' own pictures for shared links and beside their words (src/content/share/, sharePictures.ts) into
+ * out/share/. Only the names the pages use, so a forgotten file is no part of the site, and written after the bundle was
+ * walked (`walkOut`), so neither the service worker's list nor an offline copy ever holds one (V-10).
+ */
+async function writeSharePictures() {
+  for (const name of shareNames(SEO_PAGES.map((page) => page.path))) {
+    await put(shareFile(name), new Uint8Array(await readFile(join(ROOT, "src/content/share", `${name}.jpg`))));
+  }
 }
 
 // Search engines: GitHub Pages answers every address but the start page with 404.html and status 404,
@@ -396,8 +455,9 @@ async function writePages(template: string, out: Built) {
     html = replaceOnce(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(one.text.description)}" />`);
     html = replaceOnce(html, "</head>", `  ${[headTags(one), ...(await preloadsOf(one))].join("\n    ")}\n  </head>`);
     html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${staticBody(one)}</div>`);
+    // A level's page is its game's, but a link to it shows the level's own picture.
     for (const path of [one.page.path, ...levelPaths(one.page.path)]) {
-      await put(`${languagePrefix(one.language)}${path}index.html`.slice(1), html);
+      await put(`${languagePrefix(one.language)}${path}index.html`.slice(1), replaceOnce(html, LINK_TAGS, linkTags(path, one.language)));
     }
   }
   for (const language of SEO_LANGUAGES) {
@@ -496,7 +556,7 @@ async function pagePreloads(template: string, built: Built) {
 async function writeServiceWorker(built: Built) {
   const offline = await writeOfflineManifest(built);
   // The files on the media host count as the build's too: their names go into BUILT and the version like any other.
-  const all = [...built.files, ...(mediaFiles?.files.keys() ?? [])];
+  const all = [...built.files, ...onMediaHost()];
   const texts = Object.fromEntries(
     all.flatMap(
       (file) =>
@@ -533,7 +593,7 @@ async function writeServiceWorker(built: Built) {
   const template = await readFile(join(ROOT, "src/sw.js"), "utf8");
   const hash = createHash("sha256")
     .update(template)
-    .update(mediaFiles?.origin ?? "");
+    .update(mediaOrigin() ?? "");
   // Every file's name, and the content of each whose name doesn't stand for it (R-P10: reading the recordings and
   // pictures too took 2.8 s). The build's time in index.html is left out, so a build that changed nothing installs no new worker.
   for (const file of files) {
@@ -549,7 +609,7 @@ async function writeServiceWorker(built: Built) {
     ["__SHELL__", JSON.stringify(shell.map((file) => `./${file}`))],
     ["__TEXTS__", JSON.stringify(texts)],
     ["__OFFLINE__", JSON.stringify(offline)],
-    ["__MEDIA__", JSON.stringify(mediaFiles?.origin ?? null)],
+    ["__MEDIA__", JSON.stringify(mediaOrigin())],
   ];
   await put(
     "sw.js",
@@ -570,8 +630,8 @@ async function writeOfflineManifest({ files: ownFiles, read, chunkOf, closure }:
   const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
   const escaped = literal(`${base}/static/`);
   // A file on the media host is named in the code by its full address there, and kept offline by it.
-  const fromMedia = mediaFiles ? `(?:${literal(`${mediaFiles.origin}/static/`)}|${escaped})` : escaped;
-  const files = [...ownFiles, ...(mediaFiles?.files.keys() ?? [])];
+  const fromMedia = `(?:${literal(`${mediaFiles.origin}/static/`)}|${escaped})`;
+  const files = [...ownFiles, ...onMediaHost()];
   const app = await readFile(join(ROOT, "src/App.tsx"), "utf8");
   const modules = pageModules(app);
   const textsParts = pageTextsParts(app);
@@ -620,9 +680,10 @@ async function writeOfflineManifest({ files: ownFiles, read, chunkOf, closure }:
     // Pages for search engines, the worker, the texts by language (the worker keeps those by TEXTS) stay out.
     if ((/\.(html|xml|txt|map)$/.test(file) && file !== "index.html") || file === "sw.js" || /^static\/texts-[a-z]{2}\./.test(file)) continue;
     if (`/${file}` === PREVIEW_IMAGE.path) continue;
-    const onMedia = mediaFiles?.files.get(file);
-    const part: OfflinePart = onMedia
-      ? { path: `${mediaFiles?.origin}/${file}`, bytes: Bun.file(onMedia).size }
+    const onDisk = mediaFiles.files.get(file);
+    const mediaBytes = onDisk ? Bun.file(onDisk).size : mediaFiles.listed.get(file)?.bytes;
+    const part: OfflinePart = mediaBytes
+      ? { path: `${mediaFiles.origin}/${file}`, bytes: mediaBytes }
       : { path: `./${file}`, bytes: (await Bun.file(join(OUT, file)).size) as number };
     const inBooks = books.get(file);
     if (inBooks) part.books = [...inBooks].sort();
@@ -657,14 +718,17 @@ const MAX_SHELL = { files: 90, megabytes: 1.6 };
  * pictures those name (the shelf's covers, the logo) – not the sounds they name, which only a game plays, and not the
  * menus' and trophies' previews (`vorschau/` folders, which the start's code names through trophyPictures.ts): 82 of
  * them made 1 MB that every first visit downloaded for a trophy room or a book it may never open (R-P3). A preview is
- * kept once a page shows it, like every other file. Fails above `MAX_SHELL`, so the start can't silently grow again.
+ * kept once a page shows it, like every other file – and so are the share pictures index.html names beside its words
+ * for search engines (three made 0.24 MB). Fails above `MAX_SHELL`, so the start can't silently grow again.
  */
 async function shellFiles() {
   const html = await readFile(join(OUT, "index.html"), "utf8");
   const linked = [...html.matchAll(/(?:href|src)="([^"]+)"/g)]
     .map((match) => match[1])
     .filter((ref) => ref.startsWith(`${base}/`) && !ref.endsWith("/"))
-    .map((ref) => ref.slice(base.length + 1));
+    .map((ref) => ref.slice(base.length + 1))
+    // The pictures beside the words for search engines load only where someone scrolls to them (SeoPictures).
+    .filter((file) => !file.startsWith(`${SHARE_FOLDER}/`));
   // The previews, known by their content: their built names say nothing of the folder they came from.
   const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
   const previews = new Set<string>();
@@ -725,20 +789,23 @@ async function fontsOutOfStyles(site: Site) {
  * way the plugin doesn't see), then uploads what the bucket lacks – before the pages naming them go online, since the
  * deploy publishes out/ only after the build – or, on a dry run, links them into media-out/ to look at such a build.
  */
-async function toMediaHost(site: Site, { origin, files }: MediaFiles) {
+async function toMediaHost(site: Site, { origin, files, listed }: MediaFiles) {
   const left = [...site.keys()].filter((file) => file.endsWith(".mp3"));
   if (left.length) throw new Error(`build: ${left.length} MP3s would still go into out/ with the media host on: ${left.slice(0, 3).join(", ")} …`);
   const megabytes = Math.round([...files.values()].reduce((sum, path) => sum + Bun.file(path).size, 0) / 1e6);
   if (media?.bucket) {
-    const uploaded = await uploadMedia(media.bucket, files);
-    const sample = uploaded[0] ?? [...files.keys()][0];
+    const uploaded = await uploadMedia(media.bucket, files, listed.keys());
+    const sample = uploaded[0] ?? onMediaHost()[0];
     if (sample) for (const problem of await checkMediaHost(origin, sample, new URL(siteUrl).origin)) console.warn(`warning: ${problem}`);
     return;
   }
   await rm(MEDIA_OUT, { recursive: true, force: true });
   await mkdir(join(MEDIA_OUT, "static"), { recursive: true });
-  await Promise.all([...files].map(([key, path]) => link(path, join(MEDIA_OUT, key)).catch(() => copyFile(path, join(MEDIA_OUT, key)))));
-  console.log(`media host (dry run): ${files.size} files, ${megabytes} MB for ${origin}, not uploaded; linked into media-out/`);
+  // Those only on R2 come from the second copy on this computer (tools/mediaStore.ts), fetched once where it lacks them.
+  const all = new Map(files);
+  for (const [key, { path }] of listed) all.set(key, (await localMp3(path)) ?? path);
+  await Promise.all([...all].map(([key, path]) => link(path, join(MEDIA_OUT, key)).catch(() => copyFile(path, join(MEDIA_OUT, key)))));
+  console.log(`media host (dry run): ${all.size} files, ${megabytes} MB for ${origin}, not uploaded; linked into media-out/`);
 }
 
 /** The most out/ may weigh, in MB: GitHub Pages publishes at most 1 GB, and the deploy should fail long before. */
@@ -750,7 +817,7 @@ const started = performance.now();
 if (process.argv.includes("--clean")) await rm(OUT, { recursive: true, force: true });
 const result = await bundle();
 const site: Site = new Map(result.outputs.map((output) => [output.path.replace(/^\.\//, ""), output]));
-if (mediaFiles) await toMediaHost(site, mediaFiles);
+if (media) await toMediaHost(site, mediaFiles);
 // public/ goes in as it is, over a bundled file of the same name.
 for (const file of await filesIn(join(ROOT, "public"))) site.set(file, Bun.file(join(ROOT, "public", file)));
 const fontPreload = await fontsOutOfStyles(site);
@@ -760,12 +827,13 @@ const BUILD_TIME_TAG = `<meta name="build-time" content="${new Date().toISOStrin
 // The font's preload stands before the stylesheet, so its download starts as early as the stylesheet's.
 const bundled = replaceOnce(await (site.get("index.html") as Blob).text(), '<link rel="stylesheet"', `${fontPreload}<link rel="stylesheet"`);
 // With the media host, the browser opens its connection early: a game's first line comes from there.
-const mediaLinks = mediaFiles ? [`<link rel="preconnect" href="${mediaFiles.origin}" crossorigin />`] : [];
+const mediaLinks = mediaOrigin() ? [`<link rel="preconnect" href="${mediaOrigin()}" crossorigin />`] : [];
 const template = replaceOnce(bundled, "</head>", `${[BUILD_TIME_TAG, ...APP_LINKS, ...mediaLinks, ...ANALYTICS].join("")}</head>`);
 site.set("index.html", template);
 const changed = await writeSite(site);
 const built = walkOut(site);
 await writePages(template, built);
+await writeSharePictures();
 await writeServiceWorker(built);
 const files = [...new Set([...built.files, ...written])];
 const removed = await removeOthers(new Set(files));

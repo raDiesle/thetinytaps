@@ -106,7 +106,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
         caption: "Line up",
         question: "The slide is full. What can Little Bear do?",
         beats: [{ narration: "He gets in line at the back.", line: "I'm after Little Fox." }],
-        instead: { caption: "Push in front", answer: "Hmm, someone can fall off the slide. Get in line at the back instead." },
+        instead: { caption: "Cut in line", answer: "Hmm, someone can fall off the slide. Get in line at the back instead." },
       },
       {
         caption: "Wait",
@@ -314,7 +314,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
         caption: "Share with Little Fox",
         question: "Little Fox has no cookie left. What can Little Bear do?",
         beats: [{ narration: "Little Bear gives Little Fox one half.", line: "For you!" }, { line: "Thank you, Little Bear!" }],
-        instead: { caption: "Stick out the tongue", answer: "Hmm, now Little Fox is sad. Share with him instead." },
+        instead: { caption: "Stick out his tongue", answer: "Hmm, now Little Fox is sad. Share with him instead." },
       },
     ],
     outro: [{ narration: "Great! Being sad is okay. Squeeze the cuddly toy and share." }],
@@ -505,7 +505,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "Sweep the lollipops down", answer: "Hmm, now all the lollipops are on the floor. Say loudly instead: I'm mad!" },
       },
       {
-        caption: "Squeeze the fists tight",
+        caption: "Squeeze his fists tight",
         question: "Little Bear is still mad. What can he do?",
         beats: [{ narration: "He squeezes his fists really tight. And opens them again." }, { line: "Phew. That's better." }],
         instead: { caption: "Kick", answer: "Hmm, kicking hurts Big Bear. Squeeze your fists really tight instead." },
@@ -584,11 +584,11 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
   },
   vacuum: {
     title: "Scared of the vacuum cleaner",
-    caption: "Big Bear is vacuuming, Little Bear gets a fright",
+    caption: "Big Bear is vacuuming, Little Bear gets a scare",
     intro: [{ narration: "Big Bear is vacuuming. Vroom!" }, { narration: "Little Bear gets a fright. So loud!" }],
     steps: [
       {
-        caption: "Cover the ears",
+        caption: "Cover his ears",
         question: "The vacuum cleaner is so loud. What can Little Bear do?",
         beats: [{ narration: "Little Bear covers his ears." }, { line: "Quieter already." }],
         instead: { caption: "Kick the vacuum cleaner", answer: "Hmm, that hurts your foot. Cover your ears instead." },
@@ -611,7 +611,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
   },
   dog: {
     title: "Scared of the big dog",
-    caption: "A big dog barks, Little Bear gets a fright",
+    caption: "A big dog barks, Little Bear gets a scare",
     intro: [{ narration: "Little Bear and Big Bear are going for a walk in the park." }, { narration: "Woof! A big dog barks. Little Bear gets a fright." }],
     steps: [
       {
@@ -675,7 +675,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
     ],
     steps: [
       {
-        caption: "Washcloth over the eyes",
+        caption: "Washcloth over his eyes",
         question: "Water is coming soon. What can Little Bear do?",
         beats: [{ narration: "He presses the washcloth over his eyes himself.", line: "Now nothing gets in!" }],
         instead: { caption: "Splash water out", answer: "Hmm, now the floor is wet and slippery. Hold the washcloth over your eyes instead." },
@@ -723,7 +723,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
           { narration: "He calls:", line: "Can you come?" },
           { narration: "Big Bear comes and sits down by the bed.", line: "I'm here." },
         ],
-        instead: { caption: "Throw out the cuddly toy", answer: "Hmm, now your cuddly toy is lying all alone on the floor. Call Big Bear instead." },
+        instead: { caption: "Throw the cuddly toy out of bed", answer: "Hmm, now your cuddly toy is lying all alone on the floor. Call Big Bear instead." },
       },
     ],
     outro: [{ narration: "Well done! Light on, squeeze the cuddly toy, call. And now: sleep well." }],
@@ -758,7 +758,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
   },
   join: {
     title: "Sad, can't join in",
-    caption: "Little Fox and Bunny build a castle, Little Bear stands by",
+    caption: "Little Fox and Bunny build a castle, Little Bear just watches",
     intro: [
       { narration: "At kindergarten, Little Fox and Bunny are building a sandcastle." },
       { narration: "Little Bear wants to play too. Hedgehog is playing alone." },
@@ -953,14 +953,14 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
   },
   startle: {
     title: "Startled, a loud bang",
-    caption: "A balloon pops, Little Bear gets a fright",
+    caption: "A balloon pops, Little Bear gets a scare",
     intro: [
       { narration: "Little Bear is having a birthday party with Little Fox." },
       { narration: "Bang! A balloon pops right next to him. Little Bear gets a fright." },
     ],
     steps: [
       {
-        caption: "Cover the ears",
+        caption: "Cover his ears",
         question: "That was so loud! What can Little Bear do?",
         beats: [{ narration: "He covers his ears." }, { line: "That's better." }],
         instead: { caption: "Pop all the balloons", answer: "Hmm, bang, bang! Now everyone gets a fright. Cover your ears instead." },
@@ -987,7 +987,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
     intro: [{ narration: "Little Bear is doing a puzzle with farm animals." }, { narration: "The cow doesn't fit in its hole! Little Bear is angry." }],
     steps: [
       {
-        caption: "Squeeze the fists",
+        caption: "Squeeze his fists",
         question: "The cow doesn't fit. Little Bear is angry. What can he do?",
         beats: [{ narration: "Little Bear squeezes his fists really tight. And lets go." }, { line: "Phew. That's better." }],
         instead: { caption: "Sweep the puzzle off the table", answer: "Hmm, now all the pieces are on the floor. Squeeze your fists really tight instead." },
@@ -1163,7 +1163,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
   },
   accident: {
     title: "Oops, by accident",
-    caption: "Little Fox's tower knocked over, Little Bear gets a fright",
+    caption: "Little Fox's tower knocked over, Little Bear gets a scare",
     intro: [
       { narration: "Little Bear is running through the kindergarten." },
       { narration: "Crash! By accident he bumps into Little Fox's tower. The tower falls down. Little Bear gets a fright." },
@@ -1215,7 +1215,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
         },
       },
       {
-        caption: "Squeeze the fists and blow",
+        caption: "Squeeze his fists and blow",
         question: "Little Bear feels really hurt. What can he do?",
         beats: [{ narration: "He squeezes his fists really tight. Then he takes a deep breath and blows up high. Phoooo." }, { line: "That's better." }],
         instead: { caption: "Throw crayons", answer: "Hmm, the crayons hit the raccoon. That hurts. Squeeze your fists and blow instead." },
@@ -1239,7 +1239,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
     ],
     steps: [
       {
-        caption: "Paw on the tummy",
+        caption: "Paw on his tummy",
         question: "Little Bear is really excited. What can he do?",
         beats: [{ narration: "He puts his paw on his tummy and breathes really slowly. In and out." }],
         instead: {
@@ -1264,7 +1264,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
       },
     ],
     outro: [{ narration: "Super! Breathe slowly, whisper to the cuddly rabbit, think of the waves. Good night!" }],
-    endCaption: "Little Bear is asleep, the spade in his arms",
+    endCaption: "Little Bear is asleep, the shovel in his arms",
   },
   envy: {
     title: "Jealous of the balance bike",
@@ -1272,7 +1272,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
     intro: [{ narration: "Little Fox has a new balance bike. Red, with a bell!" }, { narration: "Little Bear only has his old scooter. He is jealous." }],
     steps: [
       {
-        caption: "Squeeze the fists",
+        caption: "Squeeze his fists",
         question: "Little Bear wants a balance bike like that too. What can he do?",
         beats: [{ narration: "Little Bear squeezes his fists really tight and says:", line: "I want one too!" }, { narration: "Phew. Now he feels better." }],
         instead: { caption: "Push over the balance bike", answer: "Hmm, now the bell is broken. Squeeze your fists really tight instead." },
@@ -1415,7 +1415,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
   },
   hit: {
     title: "Hit someone, what now?",
-    caption: "Little Fox holds his arm, Little Bear gets a fright",
+    caption: "Little Fox holds his arm, Little Bear gets a scare",
     intro: [
       { narration: "Little Bear and Little Fox are fighting over the shovel. Then Little Bear hits Little Fox." },
       { narration: "Little Fox is crying. Little Bear gets a fright." },
@@ -1640,7 +1640,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
   },
   car: {
     title: "Whiny in the car",
-    caption: "A long drive to Grandma Bear, Little Bear is whiny",
+    caption: "A long drive to Grandma Bear's, Little Bear is whiny",
     intro: [
       { narration: "Big Bear is driving Little Bear and the baby to Grandma Bear." },
       { narration: "The drive is so long! The baby is asleep. Little Bear is whiny." },
@@ -1665,7 +1665,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
         },
       },
       {
-        caption: "Close the eyes",
+        caption: "Close his eyes",
         question: "Little Bear is tired and whiny. What can he do?",
         beats: [{ narration: "Little Bear leans his head back and closes his eyes." }, { narration: "Soon he's asleep, just like the baby." }],
         instead: { caption: "Wake the baby", answer: "Hmm, now the baby is awake and crying. Close your eyes instead." },
@@ -1690,12 +1690,12 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
           { narration: "Then he breathes out really slowly. Phoooo. That's better." },
         ],
         instead: {
-          caption: "Wipe the paws on Little Fox",
+          caption: "Wipe his paws on Little Fox",
           answer: "Hmm, now Little Fox's T-shirt is full of paint, and he is crying. Hold your paws up and blow instead.",
         },
       },
       {
-        caption: "Wash the paws",
+        caption: "Wash his paws",
         question: "Little Bear wants clean paws. What can he do?",
         beats: [{ narration: "Little Bear goes to the sink and washes his paws." }, { line: "All clean!" }],
         instead: { caption: "Knock over the paint cup", answer: "Hmm, now the paint is all over the table. Wash your paws instead." },
@@ -1719,7 +1719,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
     intro: [{ narration: "Little Bear is playing with his car. The baby is sitting next to him." }, { narration: "Phew! The baby's diaper stinks. Yuck!" }],
     steps: [
       {
-        caption: "Hold the nose and laugh",
+        caption: "Hold his nose and laugh",
         question: "The baby's diaper stinks. What can Little Bear do?",
         beats: [{ narration: "Little Bear holds his nose.", line: "Pheeew!" }, { narration: "He laughs. The baby laughs too." }],
         instead: { caption: "Push the baby away", answer: "Hmm, now the baby has tipped over and is crying. Hold your nose instead." },
@@ -1752,7 +1752,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
     ],
     steps: [
       {
-        caption: "Shake the foot",
+        caption: "Shake his foot",
         question: "There's water in his boot. Yuck! What can Little Bear do?",
         beats: [{ narration: "Little Bear shakes his foot really hard.", line: "Yuck, all wet!" }, { narration: "That makes him laugh." }],
         instead: {
@@ -1801,7 +1801,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "Hit the dog", answer: "Hmm, hitting hurts the dog. Turn your face away and say instead: No licking!" },
       },
       {
-        caption: "Wipe the face",
+        caption: "Wipe his face",
         question: "His face is all wet. Yuck! What can Little Bear do?",
         beats: [{ narration: "Little Bear wipes his face with his paw.", line: "Yuck!" }, { narration: "Then he has to laugh." }],
         instead: { caption: "Pull its ears", answer: "Hmm, that hurts the dog. Wipe your face instead." },
@@ -1985,7 +1985,7 @@ export const SITUATIONS_EN: Partial<Record<SituationId, SituationText>> = {
     ],
     steps: [
       {
-        caption: "Squeeze the fists",
+        caption: "Squeeze his fists",
         question: "Little Bear wants to keep playing. What can he do?",
         beats: [
           { narration: "Little Bear squeezes his fists really tight and says:", line: "I want to keep playing!" },

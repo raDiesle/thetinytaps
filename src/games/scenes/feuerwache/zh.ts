@@ -13,7 +13,7 @@ export const ZH: SceneTranslation = {
     hubschrauber: { name: "直升机", sentences: ["直升机在飞。呼呼呼！", "下面挂着一桶水。"] },
     turm: { name: "晾水带塔", sentences: ["水带挂在塔里晾干。", "门开了。你好！", "塔好高好高。"] },
     sirene: { name: "警笛", sentences: ["呜哇呜哇！警笛响啦。", "消防员们，快来！"] },
-    wache: { name: "消防站", sentences: ["这是消防站。消防车住在这里。", "窗户打开了。你好！", "钟在转：叮，咚！"] },
+    wache: { name: "消防站", sentences: ["这是消防站。消防车住在这里。", "窗户打开了。你好！", "大钟响啦：叮，咚！"] },
     tor: { name: "大门", sentences: ["大门打开了！", "里面停着小消防车。", "大门又关上了。"] },
     helme: { name: "头盔", sentences: ["这里挂着衣服和头盔。", "快穿上，出发啦！"] },
     rutschstange: { name: "滑杆", sentences: ["嗖——！消防员顺着滑杆滑下来。", "这样下去好快呀。"] },

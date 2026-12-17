@@ -51,7 +51,7 @@ export const EN: SceneTranslation = {
     schnecke: { name: "snail", sentences: ["The snail crawls very slowly.", "The snail carries its house on its back."] },
   },
   chains: [
-    ["The goose gets a fright: Honk, honk!", "And the goat jumps up!"],
+    ["The goose gets a scare: Honk, honk!", "And the goat jumps up!"],
     ["Good morning! The farmer wakes up.", "And the cow says: Moo!"],
     ["The piglet jumps into the mud too!", "Eek, the hen is getting all wet!"],
   ],

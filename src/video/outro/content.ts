@@ -29,6 +29,7 @@ export const VIDEO_PAGES = [
   ["/abstillen/", "Abstillen"],
   ["/kita/", "Kita-Start"],
   ["/mutmach-saetze/", "Mutmach-Sätze"],
+  ["/abenteuer/", "Bewegungsabenteuer"],
 ] as const;
 
 /** One of the pages a video links to. */

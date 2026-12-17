@@ -78,7 +78,7 @@ export function Certificate({
             <p className="setting-note">
               {t({
                 de: "Klappt etwas schon von selbst? Dann ist es Zeit für eine Urkunde: ausdrucken, feierlich überreichen und zusammen aufhängen.",
-                en: "Does something already work by itself? Then it’s time for a certificate: print it, hand it over with ceremony and hang it up together.",
+                en: "Does something go well all by itself now? Then it’s time for a certificate: print it, hand it over with a little ceremony and hang it up together.",
                 zh: "有什么事已经能自己做好了吗？那就该发一张奖状了：打印出来，郑重地颁发，再一起挂起来。",
                 hi: "क्या कोई काम अब अपने-आप होने लगा है? तो प्रमाण-पत्र का समय है: प्रिंट करें, धूमधाम से दें और साथ मिलकर टाँगें।",
                 es: "¿Algo ya sale solo? Entonces es hora de un diploma: imprímalo, entréguelo con solemnidad y cuélguenlo juntos.",
@@ -134,11 +134,11 @@ export function Certificate({
               <p className="setting-note">
                 {t({
                   de: "Was von selbst klappt, braucht bald keine Sterne mehr. Sagen Sie es Ihrem Kind ein paar Tage vorher, etwa: „Noch diese Woche Sterne – dann kannst du das ganz allein.“ Und dann lassen Sie die Tafel langsam ausklingen:",
-                  en: "What works by itself soon needs no more stars. Tell your child a few days before, for example: “Stars for this week – then you can do it all by yourself.” And then let the chart fade out slowly:",
+                  en: "Once something goes well by itself, it soon needs no more stars. Tell your child a few days before, for example: “Stars for this week – then you can do it all by yourself.” And then let the chart fade out slowly:",
                   zh: "已经能自己做好的事，很快就不再需要星星了。提前几天告诉孩子，比如：“这周还有星星——之后你就能完全自己做啦。”然后让奖励表慢慢结束：",
                   hi: "जो अपने-आप होने लगे, उसके लिए जल्द ही सितारों की ज़रूरत नहीं रहती। अपने बच्चे को कुछ दिन पहले बता दें, जैसे: “इस हफ़्ते और सितारे – फिर तुम्हें यह खुद करना आ जाएगा।” और फिर चार्ट को धीरे-धीरे खत्म होने दें:",
                   es: "Lo que ya sale solo pronto no necesita estrellas. Dígaselo a su peque unos días antes, por ejemplo: «Esta semana todavía hay estrellas; luego ya puedes hacerlo sin ayuda». Y luego deje que la tabla termine poco a poco:",
-                  ar: "ما يتمّ من تلقاء نفسه لن يحتاج قريبًا إلى نجوم. أخبروا طفلكم قبل بضعة أيام، مثلًا: «هذا الأسبوع نجوم بعد – ثم نفعلها بلا نجوم». ثم دعوا اللوحة تنتهي بهدوء:",
+                  ar: "ما يتمّ من تلقاء نفسه لن يحتاج قريبًا إلى نجوم. أخبروا طفلكم قبل بضعة أيام، مثلًا: «هذا الأسبوع ما زالت هناك نجوم – ثم نفعلها بلا نجوم». ثم دعوا اللوحة تنتهي بهدوء:",
                   ru: "То, что получается само, скоро обойдётся без звёзд. Скажите ребёнку за несколько дней, например: «Ещё на этой неделе звёзды – а потом ты справишься без помощи». А потом дайте таблице постепенно сойти на нет:",
                 })}
               </p>

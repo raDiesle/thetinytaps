@@ -50,7 +50,7 @@ export const TRANSLATION: StoryTranslation = {
     // 🎿
     {
       name: "Inclinarse en las curvas",
-      situation: "Zipi pasa alrededor de los arbolitos.",
+      situation: "Zipi va esquivando los arbolitos.",
       instruction: "Inclínate hacia un lado y estira la mano, ¡así!",
       turn: "Ahora tú: ¡inclínate!",
       again: "¡Fiuuu! ¡La nieve sale volando!",

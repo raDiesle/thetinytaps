@@ -152,7 +152,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     endCaption: "Мишка катает машинку, у Зайчика мяч",
   },
   angry: {
-    title: "Сам злится",
+    title: "Мишка злится",
     caption: "Лисёнок роняет башню, Мишка злится",
     intro: [{ narration: "Мишка строит высокую башню." }, { narration: "Бух! Лисёнок роняет башню. Мишка ооочень злится. Он хочет толкаться!" }],
     steps: [
@@ -163,7 +163,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "Толкнуть", answer: "Хм, толкаться больно. Лучше выпусти злость: топни сильно-сильно!" },
       },
       {
-        caption: "Глубоко подуть",
+        caption: "Вдохнуть и подуть",
         question: "Мишка ещё злится. Что он может сделать?",
         beats: [{ narration: "Он глубоко вдыхает и дует: Фууух." }],
         instead: { caption: "Пнуть башню", answer: "Хм, теперь Лисёнок тоже плачет. Лучше подуй глубоко-глубоко: Фууух." },
@@ -206,7 +206,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     endCaption: "Встреча, оба рады",
   },
   new: {
-    title: "Новенький в саду",
+    title: "Новенький в садике",
     caption: "Ёжик новенький и один",
     intro: [{ narration: "Сегодня у нас новенький: маленький Ёжик." }, { narration: "Он стоит совсем один у двери. Он стесняется." }],
     steps: [
@@ -514,7 +514,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     intro: [{ narration: "Мишка хочет одеться сам." }, { narration: "Но рукав перекрутился. Куртка не надевается! Мишка злится." }],
     steps: [
       {
-        caption: "Глубоко подуть",
+        caption: "Вдохнуть и подуть",
         question: "Куртка не надевается. Что может сделать Мишка?",
         beats: [{ narration: "Мишка глубоко-глубоко дует. Фууух." }, { narration: "Уже немножко спокойнее." }],
         instead: { caption: "Бросить ботинок", answer: "Хм, теперь ваза разбилась. Лучше подуй глубоко-глубоко." },
@@ -632,7 +632,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "Ударить доктора", answer: "Хм, бить больно. Лучше крепко-крепко обними свою игрушку." },
       },
       {
-        caption: "Глубоко подуть",
+        caption: "Вдохнуть и подуть",
         question: "Трубочка немножко холодная. Что может сделать Мишка?",
         beats: [{ narration: "Он глубоко-глубоко дует. Фууух." }, { line: "Отлично! Я слышу твоё сердце. Тук-тук." }],
         instead: { caption: "Оттолкнуть трубочку", answer: "Хм, теперь трубочка сломалась. Лучше подуй глубоко-глубоко." },
@@ -653,7 +653,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     intro: [{ narration: "Мишка сидит в ванне. У него на голове пена." }, { narration: "Сейчас будет вода. Мишка боится, что она попадёт в глаза." }],
     steps: [
       {
-        caption: "Мочалку на глаза",
+        caption: "Салфетку на глаза",
         question: "Сейчас будет вода. Что может сделать Мишка?",
         beats: [{ narration: "Он сам прижимает мочалку к глазам.", line: "Так ничего не попадёт!" }],
         instead: { caption: "Брызгаться водой", answer: "Хм, теперь пол мокрый и скользкий. Лучше прижми мочалку к глазам." },
@@ -813,7 +813,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     endCaption: "Мишка и Лисёнок вместе наверху",
   },
   miss: {
-    title: "Скучать, бабушка уезжает",
+    title: "Скучает, бабушка уезжает",
     caption: "Бабушка уезжает, Мишке грустно",
     intro: [{ narration: "Бабушка-медведица была в гостях. Теперь она уезжает домой." }, { narration: "Мишка уже скучает по ней." }],
     steps: [
@@ -932,7 +932,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "Лопнуть все шарики", answer: "Хм, бах, бах! Теперь все испугались. Лучше закрой уши." },
       },
       {
-        caption: "Глубоко подуть",
+        caption: "Вдохнуть и подуть",
         question: "Сердце ещё быстро стучит. Что может сделать Мишка?",
         beats: [{ narration: "Он глубоко-глубоко дует. Фууух." }, { narration: "Сердце стучит спокойнее." }],
         instead: { caption: "Опрокинуть торт", answer: "Хм, теперь торт испорчен. Лучше подуй глубоко-глубоко." },
@@ -948,7 +948,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     endCaption: "Мишка и Лисёнок вместе едят торт",
   },
   puzzle: {
-    title: "Досада, пазл не подходит",
+    title: "Досада, пазл не складывается",
     caption: "Корова не подходит, Мишка злится",
     intro: [{ narration: "Мишка собирает пазл с животными с фермы." }, { narration: "Корова не подходит в своё место! Мишка злится." }],
     steps: [
@@ -1046,7 +1046,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "Опрокинуть стакан с соком", answer: "Хм, теперь весь сок на столе. Лучше скажи: Я хочу налить!" },
       },
       {
-        caption: "Глубоко подуть",
+        caption: "Вдохнуть и подуть",
         question: "Мишка очень злится. Что он может сделать?",
         beats: [{ narration: "Мишка отворачивается от стола и глубоко-глубоко дует вверх. Фууух." }, { line: "Уже лучше." }],
         instead: { caption: "Ударить большого медведя", answer: "Хм, бить больно. Лучше подуй глубоко-глубоко." },
@@ -1133,7 +1133,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "Пнуть остальные кубики", answer: "Хм, теперь всё упало, и Лисёнку грустно. Лучше скажи: Прости!" },
       },
       {
-        caption: "Глубоко подуть",
+        caption: "Вдохнуть и подуть",
         question: "Мишка очень испугался. Что он может сделать?",
         beats: [{ narration: "Он садится рядом с Лисёнком и глубоко-глубоко дует вверх. Фууух." }, { narration: "Теперь сердце стучит спокойнее." }],
         instead: { caption: "Засмеяться и бежать дальше", answer: "Хм, теперь Лисёнок плачет. Лучше сядь рядом с ним и глубоко подуй." },
@@ -1323,7 +1323,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     endCaption: "Оба сидят на покрывале, пчела у цветов",
   },
   phone: {
-    title: "Ждать, большой медведь говорит по телефону",
+    title: "Ждём, большой медведь говорит по телефону",
     caption: "Большой медведь говорит по телефону, Мишка хочет показать рисунок",
     intro: [
       { narration: "Большой медведь говорит по телефону на кухне." },
@@ -1821,7 +1821,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     endCaption: "Мишка спит с плюшевым зайкой",
   },
   teeth: {
-    title: "Злость, чистить зубы",
+    title: "Злость, пора чистить зубы",
     caption: "Рот закрыт, Мишка не хочет чистить зубы",
     intro: [
       { narration: "Вечер. Мишка уже в пижаме." },
@@ -1861,7 +1861,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
     endCaption: "Мишка показывает в зеркале чистые зубы",
   },
   bedtime: {
-    title: "Злость, ещё не спать",
+    title: "Злость, спать не хочется",
     caption: "Пора спать, а Мишка хочет играть",
     intro: [
       { narration: "Вечер. Мишка в пижаме играет с железной дорогой." },
@@ -1877,7 +1877,7 @@ export const SITUATIONS_RU: Partial<Record<SituationId, SituationText>> = {
           { line: "Я знаю. Ещё один круг, и пора спать." },
           { narration: "Он разжимает кулачки. Фух." },
         ],
-        instead: { caption: "Бросить железную дорогу", answer: "Хм, теперь паровозик сломался. Лучше сожми кулачки и скажи: Я хочу ещё играть!" },
+        instead: { caption: "Бросить паровозик", answer: "Хм, теперь паровозик сломался. Лучше сожми кулачки и скажи: Я хочу ещё играть!" },
       },
       {
         caption: "Отвезти поезд в туннель",

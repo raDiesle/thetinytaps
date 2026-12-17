@@ -132,7 +132,7 @@ export function TouchKeysSetting({
                   ar: "📱 على الأجهزة اللوحية فقط",
                 }),
           },
-          { value: "on", label: t({ de: "Immer", ru: "Всегда", en: "Always", zh: "总是", hi: "हमेशा", es: "Siempre", ar: "دائما" }) },
+          { value: "on", label: t({ de: "Immer", ru: "Всегда", en: "Always", zh: "总是", hi: "हमेशा", es: "Siempre", ar: "دائمًا" }) },
           {
             value: "off",
             label: t({
@@ -142,7 +142,7 @@ export function TouchKeysSetting({
               zh: "从不（已连接键盘）",
               hi: "कभी नहीं (कीबोर्ड लगा हो तो)",
               es: "Nunca (con teclado conectado)",
-              ar: "أبدا (مع لوحة مفاتيح موصولة)",
+              ar: "أبدًا (مع لوحة مفاتيح موصولة)",
             }),
           },
         ]}

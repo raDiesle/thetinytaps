@@ -202,7 +202,7 @@ export const WAIT_SPANS: Span[] = [
     hint: {
       en: "Today: a clock for every hour until the big moment",
       de: "Heute: eine Uhr für jede Stunde bis zum großen Moment",
-      zh: "今天：离重要时刻的每个小时一个钟",
+      zh: "今天：每个钟代表一小时，直到重要时刻",
       hi: "आज: बड़े पल तक हर घंटे के लिए एक घड़ी",
       es: "Hoy: un reloj por cada hora hasta el gran momento",
       ar: "اليوم: ساعة لكل ساعة حتى اللحظة الكبيرة",
@@ -543,9 +543,9 @@ export const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false
 const STYLE: Localized = { de: "Stil", en: "Style", zh: "样式", hi: "शैली", es: "Estilo", ar: "النمط", ru: "Стиль" };
 const COLOURS: Localized = {
   de: "Farbschema",
-  en: "Colour scheme",
+  en: "Color scheme",
   zh: "配色",
-  hi: "रंग योजना",
+  hi: "रंगों का मेल",
   es: "Combinación de colores",
   ar: "نظام الألوان",
   ru: "Цветовая схема",
@@ -1759,7 +1759,7 @@ function PickGrid({ lead, items }: { lead?: ReactNode; items: PickItem[] }) {
 function PhotoFrameOption({ style, busy, onPick }: { style: PhotoStyle; busy: boolean; onPick: (style: PhotoStyle) => void }) {
   const t = useT();
   const name = t({ en: "Photo frame", de: "Fotorahmen", zh: "照片相框", hi: "फ़ोटो फ़्रेम", es: "Marco de las fotos", ar: "إطار الصور", ru: "Рамка фото" });
-  const colour = t({ en: "Frame colour", de: "Farbe des Rahmens", zh: "相框颜色", hi: "फ़्रेम का रंग", es: "Color del marco", ar: "لون الإطار", ru: "Цвет рамки" });
+  const colour = t({ en: "Frame color", de: "Farbe des Rahmens", zh: "相框颜色", hi: "फ़्रेम का रंग", es: "Color del marco", ar: "لون الإطار", ru: "Цвет рамки" });
   return (
     <span className="rw-opt-group rw-opt-photo-frame" aria-busy={busy}>
       <span className="rw-opt-name">{name}</span>
@@ -1855,7 +1855,7 @@ function CardDialog({
       {step.linked === "teeth" && (
         <Segments<"game" | "tick">
           label={t({
-            de: "Was macht ein Tippen auf die Karte?",
+            de: "Was passiert beim Tippen auf die Karte?",
             en: "What does tapping the card do?",
             zh: "点卡片会怎样？",
             hi: "कार्ड पर टैप करने से क्या होता है?",
@@ -1879,7 +1879,7 @@ function CardDialog({
             },
             {
               id: "tick",
-              label: `✓ ${t({ de: "Nur abhaken", en: "Just tick off", zh: "只打勾", hi: "सिर्फ़ निशान लगाएँ", es: "Solo marcar", ar: "وضع علامة فقط", ru: "Только отметить" })}`,
+              label: `✓ ${t({ de: "Nur abhaken", en: "Just check it off", zh: "只打勾", hi: "सिर्फ़ निशान लगाएँ", es: "Solo marcar", ar: "وضع علامة فقط", ru: "Только отметить" })}`,
             },
           ]}
           onPick={(way) => onChange(withEveryDay(plan, (list) => list.map((s) => (s.linked === "teeth" ? { ...s, noGame: way === "tick" || undefined } : s))))}
@@ -1950,7 +1950,7 @@ function AddDialog({
           {t({
             de: "Mehr Karten passen nicht auf den Plan.",
             en: "No more cards fit on the plan.",
-            zh: "日程表上放不下更多卡片了。",
+            zh: "时间表上放不下更多卡片了。",
             hi: "योजना में और कार्ड नहीं आ सकते।",
             es: "No caben más tarjetas en el plan.",
             ar: "لا تتسع الخطة لبطاقات أخرى.",
@@ -2291,7 +2291,7 @@ function SignDialog({
               selected={!set}
               onClick={() => done((c) => withSignsShown(c, false))}
               emoji="∅"
-              label={t({ en: "No signs", de: "Ohne Zeichen", zh: "不要标志", hi: "बिना चिह्न", es: "Sin símbolos", ar: "بدون علامات", ru: "Без знаков" })}
+              label={t({ en: "No symbols", de: "Ohne Zeichen", zh: "不要标志", hi: "बिना चिह्न", es: "Sin símbolos", ar: "بدون علامات", ru: "Без знаков" })}
             />
             {/* A day's line has its own 🗑️ on the sheet; a week's rows and a board's fields have no place for one. */}
             {!(draft.type === "plan" && draft.plan.view === "day") && (
@@ -2386,7 +2386,7 @@ function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange:
     <EditDialog
       title={t({
         de: "Zeichen vor der Überschrift",
-        en: "Sign before the heading",
+        en: "Symbol before the heading",
         zh: "标题前的标志",
         hi: "शीर्षक से पहले का चिह्न",
         es: "Símbolo antes del título",
@@ -2400,7 +2400,7 @@ function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange:
           selected={current === NO_TITLE_MARK}
           onClick={() => set(NO_TITLE_MARK)}
           emoji="∅"
-          label={t({ de: "Ohne Zeichen", en: "No sign", zh: "没有标志", hi: "बिना चिह्न", es: "Sin símbolo", ar: "بدون علامة", ru: "Без знака" })}
+          label={t({ de: "Ohne Zeichen", en: "No symbol", zh: "没有标志", hi: "बिना चिह्न", es: "Sin símbolo", ar: "بدون علامة", ru: "Без знака" })}
         />
         {MARKS.map((mark) => (
           <Pick key={mark.id} selected={current === mark.id} onClick={() => set(mark.id)} emoji={<MarkPic mark={mark} />} label={t(mark.label)} />
@@ -2544,7 +2544,7 @@ const DAY_NAME_WAYS: { id: DayNames; tip: Localized<string> }[] = [
     tip: {
       de: "Wochentage kurz: Mo, Di, Mi …",
       en: "Weekdays short: Mon, Tue, Wed …",
-      zh: "星期简写：一、二、三……",
+      zh: "星期简写：周一、周二、周三……",
       hi: "दिन छोटे में: सोम, मंगल, बुध …",
       es: "Días abreviados: lun, mar, mié…",
       ar: "أيام الأسبوع مختصرة",
@@ -2572,7 +2572,7 @@ const NO_DAY_NAMES: EnglishFirst = { en: "None", de: "Ohne", zh: "不显示", hi
 const NO_DAY_NAMES_TIP: EnglishFirst = {
   en: "No weekday names on the nights",
   de: "Keine Wochentage an den Nächten",
-  zh: "夜晚上不显示星期",
+  zh: "夜晚的格子上不显示星期",
   hi: "रातों पर दिनों के नाम नहीं",
   es: "Sin días de la semana en las noches",
   ar: "بدون أسماء أيام الأسبوع على الليالي",

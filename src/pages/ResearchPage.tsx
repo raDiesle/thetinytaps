@@ -22,6 +22,7 @@ const textOf = (r: Research) =>
     ...r.games.flatMap((g) => [g.title, ...g.searches]),
     ...r.excluded.flatMap((e) => [e.title, e.why]),
     ...(r.domains ?? []).flatMap((d) => [d.name, d.why]),
+    ...(r.recordings ?? []).flatMap((line) => [line.now, line.better, line.why]),
   ]
     .join(" ")
     .toLowerCase();

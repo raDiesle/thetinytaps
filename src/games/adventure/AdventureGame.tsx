@@ -91,9 +91,9 @@ export function AdventureGame() {
       previews={previews}
       title={t({
         de: "Bewegungsabenteuer",
-        en: "Movement Adventures",
-        zh: "运动大冒险",
-        hi: "हलचल वाले रोमांच",
+        en: "Move-Along Adventures",
+        zh: "动起来大冒险",
+        hi: "हिलो-डुलो रोमांच",
         es: "Aventuras en movimiento",
         ar: "مغامرات الحركة",
         ru: "Приключения в движении",

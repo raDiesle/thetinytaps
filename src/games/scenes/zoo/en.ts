@@ -35,7 +35,7 @@ export const EN: SceneTranslation = {
     pinguin: { name: "penguin", sentences: ["Wheee! The penguin slides into the water.", "The penguin is a good swimmer."] },
     pinguinkueken: { name: "penguin chick", sentences: ["The penguin chick waddles.", "The penguin chick is very fluffy."] },
     fisch: { name: "fish", sentences: ["Splash! The fish jumps out of the water.", "The fish is blue."] },
-    seehund: { name: "seal", sentences: ["Ow, ow! The seal plays with the ball.", "The seal claps its flippers."] },
+    seehund: { name: "seal", sentences: ["Arf, arf! The seal plays with the ball.", "The seal claps its flippers."] },
     erdmaennchen: { name: "meerkat", sentences: ["Oh! The meerkat peeks out of the hole.", "The meerkat keeps a close watch."] },
     schmetterling: { name: "butterfly", sentences: ["The butterfly flies to the flowers.", "The butterfly is yellow."] },
     schildkroete: { name: "turtle", sentences: ["The turtle hides in its shell.", "Hello! There it is again."] },
@@ -44,7 +44,7 @@ export const EN: SceneTranslation = {
     pelikan: { name: "pelican", sentences: ["Swoosh! The pelican catches a fish.", "The pelican has a big beak."] },
   },
   chains: [
-    ["The seal catches the fish. Ow, ow!", "And the penguin slides quickly after it!"],
+    ["The seal catches the fish. Arf, arf!", "And the penguin slides quickly after it!"],
     ["Oh! The ostrich runs away fast.", "And the lion cub roars too – very softly."],
     ["The baby elephant sprays back!", "Oh! The rhino gets all wet."],
   ],

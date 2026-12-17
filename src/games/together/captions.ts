@@ -42,7 +42,7 @@ export const CAPTIONS: Record<string, string> = {
   "schuh-socken": "Die Füße sind noch nackt. Erst kommt etwas Weiches, dann der Schuh. Was zieht man zuerst an?",
   "schal-handschuhe": "Es ist kalt. Wir wollen warme Pfoten haben. Was zieht man an die Hände?",
   "turnschuh-schnuersenkel": "Wir wollen den Schuh zubinden. Was braucht man dafür?",
-  "hose-guertel": "Die Hose rutscht! Sie soll oben bleiben. Was hält sie um die Taille?",
+  "hose-guertel": "Die Hose rutscht! Sie soll oben bleiben. Was kommt um den Bauch?",
   "buegelbrett-buegeleisen": "Das Hemd ist zerknittert. Wir wollen es glatt machen. Womit wird es glatt?",
   "schule-schulranzen": "Wir wollen die Hefte und Bücher auf dem Rücken tragen. Was nimmt man dafür mit?",
   "schere-buntpapier": "Wir wollen schnippeln und basteln. Was braucht man zum Schneiden?",

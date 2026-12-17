@@ -11,13 +11,23 @@
 import { arc, BALL_R, line, type Pt, quad } from "./path";
 import { BASKET, BASKET_IN, type Part, ROW9, type Row, rowParts, rowY, type Stretch, type TrackEvent, TURNS, type Turn, wallPart } from "./track";
 
-/** Builds a stretch step by step from the end of row 9: each step starts where the one before ended. */
-class Builder {
+/**
+ * Builds a stretch step by step from the end of row 9 – or a world's station from where its place begins
+ * (`new Builder(PLACES.swing.from, 0)`) –: each step starts where the one before ended.
+ */
+export class Builder {
   parts: Part[] = [];
   turns: Turn[] = [];
   rails: Row[] = [];
   cues = 0;
-  at: Pt = ROW9.to;
+  at: Pt;
+  /** Where its walls begin among the run's: after the shared ones for a stretch, at 0 for a station (`buildRoutes` places it). */
+  private turn0: number;
+
+  constructor(at: Pt = ROW9.to, turn0 = TURNS.length) {
+    this.at = at;
+    this.turn0 = turn0;
+  }
 
   /** The next cue's event. */
   cue(): TrackEvent {
@@ -40,7 +50,7 @@ class Builder {
   /** Against a wall standing at `x` and down onto the next row, which starts at `to`. */
   wall(x: number, to: Pt, bottom?: number) {
     const turn: Turn = { from: this.at, to, x, bottom };
-    this.parts.push(wallPart(turn, TURNS.length + this.turns.length));
+    this.parts.push(wallPart(turn, this.turn0 + this.turns.length));
     this.turns.push(turn);
     this.at = to;
   }

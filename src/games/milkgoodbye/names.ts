@@ -22,7 +22,7 @@ export const GOODBYE_MILK_TITLE: EnglishFirst = {
 export const GOODBYE_MILK_KIND: EnglishFirst = {
   en: "With a goodbye party",
   de: "Mit Abschiedsfest",
-  zh: "办个告别会",
+  zh: "办个告别派对",
   hi: "विदाई की पार्टी के साथ",
   es: "Con fiesta de despedida",
   ar: "مع حفلة وداع",

@@ -52,6 +52,7 @@ const TidySongVideoPage = page(() => import("@/pages/TidySongVideoPage"), "TidyS
 const TidySong10VideoPage = page(() => import("@/pages/TidySongVideoPage"), "TidySong10VideoPage");
 const EncourageSongVideoPage = page(() => import("@/pages/EncourageSongVideoPage"), "EncourageSongVideoPage");
 const FairyStoryVideoPage = page(() => import("@/pages/FairyStoryVideoPage"), "FairyStoryVideoPage");
+const IslandVideoPage = page(() => import("@/pages/IslandVideoPage"), "IslandVideoPage");
 const PottyVideoPage = page(() => import("@/pages/PottyVideoPage"), "PottyVideoPage");
 const PottyParentsVideoPage = page(() => import("@/pages/PottyParentsVideoPage"), "PottyParentsVideoPage");
 const ChoosePage = page(() => import("@/pages/ChoosePage"), "ChoosePage", "/du-waehlst/");
@@ -94,7 +95,7 @@ const HairStoryPage = page(
   "/haare-waschen/dusche/kurz/",
 );
 const BottleStoryPage = page(() => import("@/pages/BottleStoryPage"), "BottleStoryPage", "/flaeschchen/", "/flaeschchen/kurz/");
-const BedStoryPage = page(() => import("@/pages/BedStoryPage"), "BedStoryPage", "/grosses-bett/", "/grosses-bett/eigenes-bett/");
+const BedStoryPage = page(() => import("@/pages/BedStoryPage"), "BedStoryPage", "/grosses-bett/", "/grosses-bett/eigenes-bett/", "/letztes-licht/");
 const PottyPage = page(() => import("@/pages/PottyPage"), "PottyPage", "/toepfchen/");
 const RewardsPage = page(() => import("@/pages/RewardsPage"), "RewardsPage", "/belohnungstafel/");
 const PlannerPage = page(() => import("@/pages/RewardsPage"), "PlannerPage", "/tagesplan/");
@@ -171,6 +172,7 @@ export function App() {
           <Route path="flaeschchen/kurz" element={<BottleStoryPage />} />
           <Route path="grosses-bett" element={<BedStoryPage />} />
           <Route path="grosses-bett/eigenes-bett" element={<BedStoryPage />} />
+          <Route path="letztes-licht" element={<BedStoryPage />} />
           <Route path="belohnungstafel" element={<RewardsPage />} />
           {/* The Tagesplan shares the Belohnungstafel's page; its own address opens it on a plan (and keeps its search entry). */}
           <Route path="tagesplan" element={<PlannerPage />} />
@@ -210,6 +212,7 @@ export function App() {
           <Route path="management/video-aufraeumlied-10" element={<TidySong10VideoPage />} />
           <Route path="management/video-mutmachlied" element={<EncourageSongVideoPage />} />
           <Route path="management/video-schnullerfee" element={<FairyStoryVideoPage />} />
+          <Route path="management/video-schatzinsel" element={<IslandVideoPage />} />
           <Route path="management/video-toepfchen" element={<PottyVideoPage />} />
           <Route path="management/video-toepfchen-eltern" element={<PottyParentsVideoPage />} />
           {/* Its old name and address, for bookmarks. */}

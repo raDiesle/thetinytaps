@@ -58,7 +58,7 @@ export interface PhotoTarget {
 
 /** The window's words, English first, in every app language. */
 const WORDS = {
-  ownPhoto: { en: "Own photo", de: "Eigenes Foto", zh: "自己的照片", hi: "अपनी फ़ोटो", es: "Foto propia", ar: "صورة خاصة", ru: "Своё фото" },
+  ownPhoto: { en: "Your own photo", de: "Eigenes Foto", zh: "自己的照片", hi: "अपनी फ़ोटो", es: "Foto propia", ar: "صورة خاصة", ru: "Своё фото" },
   idea: {
     en: "Idea for the photo:",
     de: "Idee fürs Foto:",
@@ -97,7 +97,7 @@ const WORDS = {
     ru: "Каждое выбранное здесь фото остаётся для следующей таблицы, только на этом устройстве.",
   },
   remove: {
-    en: "Take out of “My photos”",
+    en: "Remove from “My photos”",
     de: "Aus „Meine Fotos“ nehmen",
     zh: "从“我的照片”中移除",
     hi: "“मेरी फ़ोटो” से हटाएँ",
@@ -117,7 +117,7 @@ const WORDS = {
   zoom: { en: "Zoom", de: "Vergrößern", zh: "放大", hi: "बड़ा करें", es: "Ampliar", ar: "تكبير", ru: "Увеличить" },
   shape: { en: "Shape", de: "Format", zh: "形状", hi: "आकार", es: "Formato", ar: "الشكل", ru: "Формат" },
   frame: { en: "Frame", de: "Rahmen", zh: "相框", hi: "फ़्रेम", es: "Marco", ar: "الإطار", ru: "Рамка" },
-  color: { en: "Colour", de: "Farbe", zh: "颜色", hi: "रंग", es: "Color", ar: "اللون", ru: "Цвет" },
+  color: { en: "Color", de: "Farbe", zh: "颜色", hi: "रंग", es: "Color", ar: "اللون", ru: "Цвет" },
   text: {
     en: "Words on the photo",
     de: "Text auf dem Foto",
@@ -137,8 +137,8 @@ const WORDS = {
     ru: "например, Наш стол",
   },
   onCard: {
-    en: "The frame is chosen for all photos of the chart above it. Words and a sticker are added right on the card.",
-    de: "Den Rahmen wählen Sie für alle Fotos der Tafel über ihr. Text und Sticker kommen direkt auf der Karte dazu.",
+    en: "You choose the frame for all of the chart’s photos at once, above the chart. Words and a sticker are added right on the card.",
+    de: "Den Rahmen für alle Fotos wählen Sie oberhalb der Tafel. Text und Sticker kommen direkt auf der Karte dazu.",
     zh: "相框在表上方为所有照片统一选择。文字和贴纸直接在卡片上添加。",
     hi: "फ़्रेम चार्ट के ऊपर सभी फ़ोटो के लिए एक साथ चुना जाता है। शब्द और स्टिकर सीधे कार्ड पर जोड़ें।",
     es: "El marco se elige para todas las fotos encima de la tabla. El texto y la pegatina se añaden directamente en la tarjeta.",
@@ -146,8 +146,8 @@ const WORDS = {
     ru: "Рамку выбирают для всех фото над таблицей. Надпись и наклейку добавляют прямо на карточке.",
   },
   frameAbove: {
-    en: "The frame is chosen for all photos of the chart above it.",
-    de: "Den Rahmen wählen Sie für alle Fotos der Tafel über ihr.",
+    en: "You choose the frame for all of the chart’s photos at once, above the chart.",
+    de: "Den Rahmen für alle Fotos wählen Sie oberhalb der Tafel.",
     zh: "相框在表上方为所有照片统一选择。",
     hi: "फ़्रेम चार्ट के ऊपर सभी फ़ोटो के लिए एक साथ चुना जाता है।",
     es: "El marco se elige para todas las fotos encima de la tabla.",
@@ -189,7 +189,7 @@ const WORDS = {
 const SHAPE_NAMES: Record<PhotoShape, EnglishFirst> = {
   portrait: { en: "Portrait", de: "Hoch", zh: "竖版", hi: "खड़ा", es: "Vertical", ar: "طولي", ru: "Вертикально" },
   square: { en: "Square", de: "Quadrat", zh: "方形", hi: "चौकोर", es: "Cuadrado", ar: "مربع", ru: "Квадрат" },
-  landscape: { en: "Landscape", de: "Quer", zh: "横版", hi: "लेटा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" },
+  landscape: { en: "Landscape", de: "Quer", zh: "横版", hi: "आड़ा", es: "Horizontal", ar: "عرضي", ru: "Горизонтально" },
 };
 
 /** An original opened for editing: its key, the picture read and the recipe being changed. */

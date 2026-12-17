@@ -2,6 +2,8 @@
 // looked up, how, what came out and which ideas it led to.
 // Newest first. Idea ids and game addresses are checked in content.test.ts.
 
+import type { TargetLanguageId } from "../targetLanguages";
+
 /** One topic parents search for, and what the app could answer it with. */
 export interface ResearchTopic {
   emoji: string;
@@ -39,6 +41,25 @@ export interface ResearchDomain {
   taken: string[];
   /** Why it is ranked so, in one or two sentences. */
   why: string;
+}
+
+/**
+ * A spoken line whose words a study found wrong or stiff while its recording is already made. The text in the game stays as it
+ * is, since text and recording must match, and a new recording costs money: the better words wait here until the user decides.
+ */
+export interface ResearchRecording {
+  /** The language of the line, e.g. "ru". */
+  language: TargetLanguageId;
+  /** The file its text stands in, below `src/`. */
+  file: string;
+  /** What is recorded today. */
+  now: string;
+  /** What it should say. */
+  better: string;
+  /** What is wrong with it, in English like the notes of whoever read it. */
+  why: string;
+  /** How much it matters: 1 is wrong or misleading, 2 a mistake a parent hears, 3 only stiff. */
+  weight: 1 | 2 | 3;
 }
 
 /**
@@ -82,4 +103,6 @@ export interface Research {
   sources: { label: string; url: string }[];
   /** For a domain research: the addresses checked, best first. */
   domains?: ResearchDomain[];
+  /** For a check of the texts: recorded lines worth a new recording, by language and weight. */
+  recordings?: ResearchRecording[];
 }

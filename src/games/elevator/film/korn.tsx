@@ -1025,7 +1025,7 @@ const breakfast = retold(bakersHome, [
 export const KORN: Film = {
   id: "korn",
   first: "en",
-  title: "From grain to bread",
+  title: "From Grain to Bread",
   end: "The farmer, the miller and the baker all helped. Thank you!",
   scenes: (picks) => (picks[0] ? [sow, grow, harvest, mill, shop, bake, breakfast] : [sow, grow, harvest, mill, shop]),
 };

@@ -7,11 +7,11 @@ import type { Localized } from "@/lib/language";
 export const TOGETHER_TITLE: Localized = {
   de: "Was gehört zusammen?",
   ru: "Что подходит друг к другу?",
-  en: "What goes together?",
-  zh: "什么是一对？",
-  hi: "किसके साथ क्या?",
-  es: "¿Qué va junto?",
-  ar: "ما الذي يتناسب معا؟",
+  en: "What Goes Together?",
+  zh: "什么和什么是一对？",
+  hi: "क्या किसके साथ जाता है?",
+  es: "¿Qué va con qué?",
+  ar: "ما الذي يتناسب معًا؟",
 };
 
 /** Its line in the book's table of contents. */

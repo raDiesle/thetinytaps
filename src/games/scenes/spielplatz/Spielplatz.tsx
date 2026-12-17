@@ -284,7 +284,7 @@ export const spielplatz: Scene = {
     {
       id: "schaukelpferd",
       name: "das Schaukelpferd",
-      sentences: ["Hü, hott! Das Schaukelpferd wippt.", "Das Pferd hat eine lila Mähne.", "Hopp, hopp, hopp, Pferdchen lauf Galopp!"],
+      sentences: ["Hü, hott! Das Schaukelpferd wippt.", "Das Pferd hat eine lila Mähne.", "Hopp, hopp, hopp, Pferdchen, lauf Galopp!"],
       sound: "boing",
       box: [-110, -226, 240, 226],
       place: ground(0, 0, 1166, 652),

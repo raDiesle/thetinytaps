@@ -20,6 +20,10 @@ export const PEG_STEP = 128;
 /** A nail's head. */
 export const PEG_R = 9;
 
+/** After this many marbles have landed, the level ends. */
+export const DONE_AFTER = 20;
+/** Between the last marble landing and the party: every animal does its trick once more, one after the other. */
+export const DONE_DELAY_MS = 3000;
 /** The five bins at the bottom, each with an animal waiting in it. */
 export const BINS = 5;
 export const BIN_W = (BOARD.right - BOARD.left) / BINS;

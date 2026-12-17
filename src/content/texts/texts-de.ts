@@ -3,6 +3,7 @@ import { TRANSLATION as winterForest } from "@/games/adventure/stories/winterFor
 import { HAIR_STORY_DE as hairStory } from "@/games/hairstory/de";
 import { HAIR_SHOWER_DE as hairShower } from "@/games/hairshower/de";
 import { OWN_BED_DE as ownBed } from "@/games/ownbed/de";
+import { LAST_LIGHT_DE as lastLight } from "@/games/lastlight/de";
 import { CHILDMINDER_DE as childminder } from "@/games/childminder/de";
 import { NIGHT_MILK_DE as nightMilk } from "@/games/nightmilk/de";
 import { GOODBYE_MILK_DE as goodbyeMilk } from "@/games/milkgoodbye/de";
@@ -21,6 +22,7 @@ export const TEXTS: LanguageTexts = {
   hairStory,
   hairShower,
   ownBed,
+  lastLight,
   childminder,
   nightMilk,
   goodbyeMilk,

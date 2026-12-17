@@ -12,7 +12,7 @@ export const EN: SceneTranslation = {
     schneewolke: { name: "snow cloud", sentences: ["The cloud makes it snow!", "Snowflakes fall very quietly.", "The cloud is white and soft."] },
     heli: { name: "helicopter", sentences: ["The helicopter flies over the snow.", "Chop, chop, goes the helicopter."] },
     hase: { name: "rabbit", sentences: ["Look, a rabbit in the snowy bush!", "Hop, hop, goes the rabbit."] },
-    klo: { name: "toilet", sentences: ["Knock, knock! The toilet is busy.", "There is snow on the toilet.", "The door opens. Who is in there?"] },
+    klo: { name: "toilet", sentences: ["Knock, knock! Someone is in there.", "There is snow on the toilet.", "The door opens. Who is in there?"] },
     bauwagen: {
       name: "site trailer",
       sentences: ["It is nice and warm in the site trailer.", "Yum, there is hot cocoa in the site trailer!", "A string of lights shines on the site trailer."],
@@ -41,7 +41,7 @@ export const EN: SceneTranslation = {
     bagger: { name: "excavator", sentences: ["The excavator shovels snow!", "Vroom, vroom! The excavator makes a snow mountain.", "The excavator is yellow."] },
     karre: { name: "wheelbarrow", sentences: ["The wheelbarrow rolls!", "There is snow in the wheelbarrow."] },
     schild: { name: "sign", sentences: ["Watch out, construction site!", "Watch out, it is slippery!"] },
-    teearbeiter: { name: "builder", sentences: ["The builder drinks hot tea. Blow, blow!", "He wears a warm hat.", "The fire warms the hands."] },
+    teearbeiter: { name: "builder", sentences: ["The builder drinks hot tea. Blow, blow!", "He wears a warm hat.", "The fire warms his hands."] },
     feuertonne: { name: "fire barrel", sentences: ["A fire is burning in the barrel.", "Crackle, crackle! The fire is warm.", "Don't touch, it is hot!"] },
     vogelhaus: { name: "bird feeder", sentences: ["The bird feeder has seeds for the birds.", "The suet ball swings."] },
     meise: { name: "blue tit", sentences: ["Tweet! The blue tit pecks at seeds.", "The blue tit has a blue head and a yellow tummy."] },
@@ -72,6 +72,6 @@ export const EN: SceneTranslation = {
   chains: [
     ["Here comes the salt truck and spreads salt.", "And the dump truck takes the snow away."],
     ["Who made them? The fox! Hop, it jumps into the snow.", "The mouse quickly hides in the pipe."],
-    ["The robin gets a fright and hops away.", "Plop! The traffic cone wobbles."],
+    ["The robin gets a scare and hops away.", "Plop! The traffic cone wobbles."],
   ],
 };

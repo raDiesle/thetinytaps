@@ -104,7 +104,7 @@ export function TimerGame() {
               options={[
                 ...TIMER_SECONDS.map((s) => ({ value: String(s), label: t(lengthWords(s)) })),
                 ...(own ? [{ value: OWN, label: ownLabel(own) }] : []),
-                { value: OTHER, label: t({ de: "Andere …", en: "Other …", zh: "其他……", hi: "अन्य …", es: "Otro …", ar: "غير ذلك …", ru: "Другое …" }) },
+                { value: OTHER, label: t({ de: "Andere …", en: "Other …", zh: "其他……", hi: "अन्य …", es: "Otro…", ar: "غير ذلك …", ru: "Другое …" }) },
               ]}
             />
           </div>

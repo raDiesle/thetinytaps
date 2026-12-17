@@ -7,6 +7,8 @@
 
 import { memo, useId } from "react";
 import { playMusicbox, playPing, playPlink, playPop, playTrill } from "@/lib/sfx";
+import { COLOR_SPOTS } from "./colorSpots";
+import { COLOR_STATIONS } from "./colorStations";
 import { countLine, SORT_COLORS, TUBE_FULL, TUBE_FULL_LINE, TUBE_TOP, TUBES, tubeSlot } from "./colors";
 import { VIEW_W, wobble, decay } from "./level";
 import { Ball } from "./parts";
@@ -291,6 +293,9 @@ export const COLOR_TRACK: TrackTheme = {
     full: TUBE_FULL,
     count: countLine,
   },
+  pieces: COLOR_SPOTS,
+  build: ["painttube", "pinwheel", "crayons", "umbrella", "paintpots", "canvas"],
+  stations: COLOR_STATIONS,
   stretch: STRETCHES.color,
   StretchArt: ColorStretch,
   cue: colorCue,

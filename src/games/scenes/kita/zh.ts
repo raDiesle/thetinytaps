@@ -21,7 +21,7 @@ export const ZH: SceneTranslation = {
     hamster: { name: "仓鼠", sentences: ["仓鼠在轮子里跑。", "快看，它的腮帮子鼓鼓的！", "小门打开了。"] },
     schrank: { name: "手工柜", sentences: ["手工柜打开了。", "有颜料、画笔和亮片。", "快看，谁坐在颜料后面！"] },
     rollo: { name: "卷帘", sentences: ["卷帘放下来了。该睡午觉啦。", "又拉上去了。早上好！"] },
-    gummistiefel: { name: "雨靴", sentences: ["啪嗒，啪嗒！雨靴在踩。", "穿上雨靴去踩水坑。"] },
+    gummistiefel: { name: "雨靴", sentences: ["啪嗒，啪嗒！雨靴踩呀踩。", "穿上雨靴去踩水坑。"] },
     winkekinder: { name: "窗边的小朋友", sentences: ["再见，爸爸！小朋友们在挥手。", "下午见！"] },
     schlafkind: { name: "睡觉的小朋友", sentences: ["嘘——！小朋友在睡觉。", "小朋友梦见一颗星星。"] },
     kisten: { name: "玩具筐", sentences: ["玩具筐打开了。", "里面有一辆汽车、一只小鸭子和一个球。"] },

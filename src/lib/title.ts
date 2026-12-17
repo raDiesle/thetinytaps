@@ -18,7 +18,7 @@ export function useTitle(page?: string) {
     de: "Spiele für die Kleinsten",
     ru: "Игры для самых маленьких",
     en: "Games for Little Ones",
-    zh: "给小宝宝的游戏",
+    zh: "给小小孩的游戏",
     hi: "नन्हे-मुन्नों के लिए खेल",
     es: "Juegos para los más pequeños",
     ar: "ألعاب للصغار",

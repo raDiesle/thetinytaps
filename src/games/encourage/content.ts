@@ -307,7 +307,7 @@ export const PRINT: EnglishFirst = { en: "Print", de: "Drucken", zh: "打印", h
 
 /** How to print it, small beside the print button. */
 export const PRINT_NOTE: EnglishFirst = {
-  en: "One sheet, upright, in colour. If the printer asks: actual size (100 %), margins “None”.",
+  en: "One sheet, upright, in color. If the printer asks: actual size (100 %), margins “None”.",
   de: "Ein Blatt, hochkant, in Farbe. Fragt der Drucker: tatsächliche Größe (100 %), Ränder „Keine“.",
   zh: "一张纸，竖向，彩色。如果打印机询问：选“实际大小（100%）”，边距选“无”。",
   hi: "एक पन्ना, खड़ा, रंगीन। प्रिंटर पूछे तो: असली आकार (100 %), मार्जिन “कोई नहीं”।",

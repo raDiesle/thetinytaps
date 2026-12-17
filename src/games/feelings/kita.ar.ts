@@ -245,7 +245,7 @@ export const SITUATIONS_AR: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "التخبّط والصراخ", answer: "همم، هكذا لا يستطيع أحد أن يساعده. الأفضل أن ينادي المعلمة." },
       },
       {
-        caption: "لصقة جروح",
+        caption: "وضع لصقة",
         question: "مع المعلمة لصقة. ماذا يفعل الدبدوب؟",
         beats: [{ narration: "المعلمة تضع لصقة وتنفخ عليها." }, { line: "هكذا. بعد قليل يتحسن." }],
         instead: { caption: "نزع اللصقة", answer: "همم، هكذا يؤلمه من جديد. الأفضل أن يترك اللصقة مكانها." },
@@ -258,7 +258,7 @@ export const SITUATIONS_AR: Partial<Record<SituationId, SituationText>> = {
       },
     ],
     outro: [{ narration: "رائع! طلب النجدة، اللصقة، ثم ببطء. الألم يزول." }],
-    endCaption: "الدبدوب يُري لصقته بفخر",
+    endCaption: "الدبدوب يعرض لصقته بفخر",
   },
   stop: {
     title: "لا يتوقف",
@@ -649,7 +649,7 @@ export const SITUATIONS_AR: Partial<Record<SituationId, SituationText>> = {
       },
     ],
     outro: [{ narration: "نجحنا! نضمّ الدمية، ننفخ، نختار لصقة." }],
-    endCaption: "الدبدوب يُري لصقة النجوم بفخر",
+    endCaption: "الدبدوب يعرض لصقة النجوم بفخر",
   },
   hairwash: {
     title: "خوف عند غسل الشعر",
@@ -1208,7 +1208,7 @@ export const SITUATIONS_AR: Partial<Record<SituationId, SituationText>> = {
   },
   envy: {
     title: "غيرة من الدرّاجة",
-    caption: "الثعلب الصغير يُري دراجته الجديدة، والدبدوب يغار",
+    caption: "الثعلب الصغير يعرض دراجته الجديدة، والدبدوب يغار",
     intro: [{ narration: "عند الثعلب الصغير دراجة توازن جديدة. حمراء، ولها جرس!" }, { narration: "عند الدبدوب فقط السكوتر القديم. إنه يغار." }],
     steps: [
       {
@@ -1231,7 +1231,7 @@ export const SITUATIONS_AR: Partial<Record<SituationId, SituationText>> = {
       },
     ],
     outro: [{ narration: "رائع! نضغط القبضتين، نسأل، نتبادل. الآن يركب الاثنان معًا." }],
-    endCaption: "الدبدوب والثعلب الصغير يركبان جنبًا إلى جنب، والدبدوب يرنّ الجرس",
+    endCaption: "الدبدوب والثعلب الصغير يركبان جنبًا إلى جنب، والدبدوب يقرع الجرس",
   },
   supermarket: {
     title: "خوف، وحده في السوبرماركت",
@@ -1372,7 +1372,7 @@ export const SITUATIONS_AR: Partial<Record<SituationId, SituationText>> = {
     endCaption: "الدبدوب والثعلب الصغير يحفران معًا",
   },
   pickup: {
-    title: "فرح عند المجيء لأخذه",
+    title: "فرح، جاء الدب الكبير ليأخذه",
     caption: "الدب الكبير يلوّح عند الباب، والدبدوب سعيد جدًّا",
     intro: [{ narration: "إنه بعد الظهر في الروضة. الدب الكبير واقف عند الباب!" }, { narration: "الدبدوب فرحان جدًّا!" }],
     steps: [
@@ -1789,10 +1789,10 @@ export const SITUATIONS_AR: Partial<Record<SituationId, SituationText>> = {
       },
     ],
     outro: [{ narration: "رائع! ندبدب، نقلب الساعة الرملية، ننظّف بأنفسنا. تلمع الأسنان!" }],
-    endCaption: "الدبدوب يُري أسنانه النظيفة في المرآة",
+    endCaption: "الدبدوب ينظر إلى أسنانه النظيفة في المرآة",
   },
   bedtime: {
-    title: "غاضب، ليس إلى السرير بعد",
+    title: "غاضب، لا يريد النوم الآن",
     caption: "وقت النوم، والدبدوب يريد أن يكمل اللعب",
     intro: [
       { narration: "إنه المساء. الدبدوب يلعب بقطاره وهو في البيجامة." },

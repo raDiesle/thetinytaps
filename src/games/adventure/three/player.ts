@@ -141,6 +141,41 @@ export const worldPose = (pose: Pose, result: FrameResult) => {
   return p;
 };
 
+/** A line the guide says in a frame, and what kind it is. */
+export interface DueLine {
+  text: string;
+  kind: LineKind;
+}
+
+/** What the guide begins to say between the frame before (`before`, story seconds) and this one. */
+export function dueLines(story: Story, f: StoryFrame, before: number): DueLine[] {
+  const due: DueLine[] = [];
+  if (f.opening !== null)
+    for (const line of story.opening?.lines ?? []) if (before < line.at && f.opening >= line.at) due.push({ text: line.text, kind: "opening" });
+  const lines = story.lines[f.step];
+  const at = (time: number) => f.prevLocal < time && f.local >= time;
+  if (lines.situation && at(0.05)) due.push({ text: lines.situation, kind: "situation" });
+  // Said while the guide shows the movement; without a walk, once the situation had time to be said.
+  const travel = f.lead - f.demo;
+  const instructionAt = travel > 0 ? travel : lines.situation ? 2.6 : 0.05;
+  if (at(instructionAt)) due.push({ text: lines.instruction, kind: "instruction" });
+  if (f.demo > 0 && at(f.lead)) due.push({ text: lines.turn ?? DEFAULT_TURN, kind: "turn" });
+  if (lines.again && at(f.lead + f.actLength * 0.55)) due.push({ text: lines.again, kind: "again" });
+  for (const line of lines.more ?? []) if (at(f.lead + line.at)) due.push({ text: line.text, kind: "again" });
+  if (at(f.lead + f.actLength + 0.1)) due.push({ text: lines.praise, kind: "praise" });
+  return due;
+}
+
+/** Whether a line waits for the one before it: a new step starts fresh, within a step lines wait for each other. */
+export const lineWaits = (story: Story, kind: LineKind, step: number) => kind !== "situation" && !(kind === "instruction" && !story.lines[step].situation);
+
+/** One step of a video's clock: the longest the world moves at once, as at the 60 frames a second it is made for. */
+const VIDEO_STEP = 1 / 60;
+/** How much of the story before a frame jumped to is played through unseen: longer than anything in the world lives on (splashes, the glow fading). */
+const SETTLE_SECONDS = 5;
+/** A frame at most this far after the one shown last follows it, instead of being jumped to. */
+const FOLLOWS_WITHIN = 0.1;
+
 export class StoryPlayer {
   readonly stage: Stage;
   private readonly guide = new Guide();
@@ -158,14 +193,17 @@ export class StoryPlayer {
   /** Seconds of the opening before the first step. */
   private readonly opening: number;
   private ended = false;
+  /** The second a video's frame stands at (`show`), null while the story plays by its own clock. */
+  private shownAt: number | null = null;
   paused = false;
 
   constructor(
     canvas: HTMLCanvasElement,
     private readonly story: Story,
     private readonly events: PlayerEvents,
+    options?: { keepPicture?: boolean },
   ) {
-    this.stage = new Stage(canvas);
+    this.stage = new Stage(canvas, options);
     this.stage.scene.add(this.guide.root);
     this.world = story.build(this.stage, this.guide, (c) => events.onCue(c));
     this.opening = story.opening?.seconds ?? 0;
@@ -233,24 +271,58 @@ export class StoryPlayer {
     return this.total;
   }
 
+  /**
+   * Shows second `t` of the story and nothing else, for a video made frame by frame (`speaking`: whether the voice
+   * speaks at a second). The world moves on from the frame shown before where `t` follows it; jumped to, the seconds
+   * before it are played through unseen, so its splashes, its glow and Tapsi's swinging ears are those of playing up to it.
+   */
+  show(t: number, speaking: (t: number) => boolean) {
+    if (t === this.shownAt) return;
+    let from = this.shownAt;
+    if (from === null || t < from || t - from > FOLLOWS_WITHIN) {
+      from = Math.max(0, t - SETTLE_SECONDS);
+      this.elapsed = from;
+      this.prevElapsed = from - VIDEO_STEP;
+      this.play(VIDEO_STEP, speaking(from));
+    }
+    const steps = Math.max(t > from ? 1 : 0, Math.round((t - from) / VIDEO_STEP));
+    for (let k = 1; k <= steps; k++) {
+      const at = from + ((t - from) * k) / steps;
+      this.elapsed = at;
+      this.play((t - from) / steps, speaking(at));
+    }
+    this.shownAt = t;
+    this.draw();
+  }
+
   private stepAt(t: number) {
     return stepAt(this.story, this.starts, t);
   }
 
   private tick(dt: number) {
+    this.play(dt, talking());
+    this.draw();
+    if (!this.ended && this.elapsed >= this.total) {
+      this.ended = true;
+      this.events.onEnd();
+    }
+  }
+
+  /** Moves everything to the clock's second, `dt` after the frame before, and tells what happened in between. */
+  private play(dt: number, speaking: boolean) {
     const t = Math.min(this.elapsed, this.total);
     const frame = storyFrame(this.story, this.starts, t, this.prevElapsed, dt);
     // The clock runs on past the end; the frame stays at it.
     frame.time = this.elapsed;
     const { step } = frame;
-    if (frame.opening !== null) this.speakOpening(t);
+    const lines = dueLines(this.story, frame, this.prevElapsed);
     this.prevElapsed = t;
 
     if (step !== this.currentStep) {
       this.currentStep = step;
       this.events.onStep(step);
     }
-    this.speak(frame);
+    for (const line of lines) this.events.onLine(line.text, line.kind, step);
 
     const result = this.world.update(frame);
     const pointing = result.pointing ?? null;
@@ -274,36 +346,14 @@ export class StoryPlayer {
     const root = this.guide.root;
     const cam = this.stage.camera.position;
     this.events.onPose?.(pose, frame, Math.atan2(cam.x - root.position.x, cam.z - root.position.z) - root.rotation.y);
-    this.guide.setTalking(talking());
+    this.guide.setTalking(speaking);
     this.events.onFlash(result.flash);
+  }
+
+  private draw() {
     this.stage.focusShadow(this.world.focus);
     this.stage.render();
     this.guide.drawGlow(this.stage.renderer, this.stage.camera);
-
-    if (!this.ended && this.elapsed >= this.total) {
-      this.ended = true;
-      this.events.onEnd();
-    }
-  }
-
-  private speak(f: StoryFrame) {
-    const lines = this.story.lines[f.step];
-    const at = (time: number) => f.prevLocal < time && f.local >= time;
-    if (lines.situation && at(0.05)) this.events.onLine(lines.situation, "situation", f.step);
-    // Said while the guide shows the movement; without a walk, once the situation had time to be said.
-    const travel = f.lead - f.demo;
-    const instructionAt = travel > 0 ? travel : lines.situation ? 2.6 : 0.05;
-    if (at(instructionAt)) this.events.onLine(lines.instruction, "instruction", f.step);
-    if (f.demo > 0 && at(f.lead)) this.events.onLine(lines.turn ?? DEFAULT_TURN, "turn", f.step);
-    if (lines.again && at(f.lead + f.actLength * 0.55)) this.events.onLine(lines.again, "again", f.step);
-    for (const line of lines.more ?? []) if (at(f.lead + line.at)) this.events.onLine(line.text, "again", f.step);
-    if (at(f.lead + f.actLength + 0.1)) this.events.onLine(lines.praise, "praise", f.step);
-  }
-
-  private speakOpening(t: number) {
-    for (const line of this.story.opening?.lines ?? []) {
-      if (this.prevElapsed < line.at && t >= line.at) this.events.onLine(line.text, "opening", 0);
-    }
   }
 
   dispose() {

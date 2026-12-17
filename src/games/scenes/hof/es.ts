@@ -30,7 +30,7 @@ export const ES: SceneTranslation = {
     pferd: {
       name: "caballo",
       gender: "m",
-      sentences: ["¡Iiiih! El caballo se levanta sobre las patas.", "El caballo tiene una crin larga.", "El caballo corre muy rápido."],
+      sentences: ["¡Iiiih! El caballo se levanta sobre dos patas.", "El caballo tiene una crin larga.", "El caballo corre muy rápido."],
     },
     hund: { name: "perro", gender: "m", sentences: ["¡Guau, guau! El perro se llama Bello.", "El perro cuida la granja."] },
     huhn: { name: "gallina", gender: "f", sentences: ["¡Coc, coc! La gallina picotea granos.", "La gallina pone huevos."] },

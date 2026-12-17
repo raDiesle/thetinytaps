@@ -24,15 +24,15 @@ export const KIND_NAMES: Record<LevelKind, EnglishFirst> = {
   joinIn: { en: "Join in", de: "Mitmachen", zh: "一起玩", hi: "चलो साथ खेलें", es: "Jugamos juntos", ar: "هيّا نشارك", ru: "Играем вместе" },
 };
 
-/** The small tag on a marble run's card: about how long one tap's marble rolls (`LevelEntry.tapSeconds`). */
-export const tapSecondsLabel = (seconds: number): EnglishFirst => ({
-  en: `≈ ${seconds} s`,
-  de: `≈ ${seconds} Sek.`,
-  zh: `约${seconds}秒`,
-  hi: `≈ ${seconds} सेकंड`,
-  es: `≈ ${seconds} s`,
-  ar: `≈ ${seconds} ثانية`,
-  ru: `≈ ${seconds} сек.`,
+/** The small tag on every level's card: how long it runs after the tap (`LevelEntry.seconds`), a plain number without „≈“. */
+export const secondsLabel = (seconds: number): EnglishFirst => ({
+  en: `${seconds} s`,
+  de: `${seconds} Sek.`,
+  zh: `${seconds}秒`,
+  hi: `${seconds} सेकंड`,
+  es: `${seconds} s`,
+  ar: `${seconds} ثانية`,
+  ru: `${seconds} сек.`,
 });
 
 /** Each level's name (mode card, „Weiter“ button, the picture's label) and the line said when it starts. */
@@ -108,7 +108,7 @@ export const LEVEL_TEXTS: Record<MarbleLevel, { name: Localized; intro: Localize
   sitetrack: {
     name: {
       de: "Baustellen-Bahn",
-      en: "Building Site Run",
+      en: "Construction Site Run",
       zh: "工地轨道",
       hi: "निर्माण स्थल का रास्ता",
       es: "La pista de la obra",
@@ -198,7 +198,7 @@ export const LEVEL_TEXTS: Record<MarbleLevel, { name: Localized; intro: Localize
     },
   },
   building: {
-    name: { de: "Baustelle", en: "Building Site", zh: "建筑工地", hi: "निर्माण स्थल", es: "La obra", ar: "موقع البناء", ru: "Стройка" },
+    name: { de: "Baustelle", en: "Construction Site", zh: "建筑工地", hi: "निर्माण स्थल", es: "La obra", ar: "موقع البناء", ru: "Стройка" },
     intro: {
       de: "Tipp! Dann geht es los auf der Baustelle.",
       en: "Tap! Then the building site gets going.",

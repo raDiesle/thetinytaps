@@ -35,7 +35,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   Bunny?“, U-40; `badDream.ts`: „A Bad Dream“, U-32; `scrapedKnee.ts`: „Ouch, My Knee!“, U-33; `wakingUp.ts`: „Waking Up
   Takes Time“, U-35; `stopMeansStop.ts`: „Stop Means Stop“, U-37; `justWatching.ts`: „Just Watching First“, U-41; `familyParty.ts`: „So Many People!“, U-38; `present.ts`: „The Present Is
   for Lina“, U-39; `different.ts`: „Everyone Is Different“, U-24; `byeLotta.ts`: „Bye-Bye, Lotta!“, U-19, the sequel of
-  „Tapsi Goes to Lotta's“; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
+  „Tapsi Goes to Lotta's“; from 16 December 2026 the two long ones, `newSibling.ts`: „A Baby Is Coming“, H-12, and
+  `dentist.ts`: „Tapsi at the Dentist“, H-107; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>-everyday.ts` (`everydayStories`, the part `everyday` loaded with the game's page), never imported by game code.
@@ -52,7 +53,23 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   or threatens, nothing differs for boy or girl; honest („it pricks for a moment“, never „it won't hurt“). Never the
   words „Social Story“, also not in search texts.
 - Each story is made to become a YouTube video without rework: 8 to 12 pages in 3 to 5 sections parents would search
-  for, one sentence a page (at most `MAX_LINE` letters in English), understood from picture and voice alone.
+  for (a long one 28 to 32 in 6 to 8, see below), one sentence a page (at most `MAX_LINE` letters in English),
+  understood from picture and voice alone.
+- **Long stories** (`long: true`, some thirty pages in six to eight sections; user feedback, 16 December 2026: 8 to 12
+  pages are „ganz schön kurz“) stand beside the short ones, with no label of their own – the card's „31 pages“ says it.
+  The short ones are not stretched: they are finished as told, their pictures and recordings made. A long one is for a
+  big change a family lives with for days or weeks (a new sibling, the first visit to the dentist), where there is
+  enough to tell: each section a small story with its own turn, so it can be read one evening at a time, never the short
+  arc with pages put in between, and in the middle it is really hard before it gets better. The step of the child's own
+  is practised early and comes back when it counts (the paw in the air, the crocodile's mouth). A new one gets its
+  picture date in `pictures.ts` (`LONG_2026_12_16`). Whom no family picture shows (the baby, the dentist) stands on
+  `NEWCOMERS` there: from their second page on they are drawn from a page that shows them (checked).
+- Juna, Bruno's baby sister, is a tiny dark-brown bear in a yellow romper with white clouds, never alone with Bruno in a
+  picture (checked). Mama Bear is pregnant only where a page's picture text says „big round belly“. The other stories
+  play without Juna: never put her into one by the way. The dentist is a bear woman with cream-coloured fur in a
+  light-violet tunic, with mask and gloves only where the page says so; no drill, needle or pointed tool is ever in her
+  room. Their places: the bears' bedroom (`baeren_schlafzimmer`), the maternity room (`wochenzimmer`), the dentist's
+  two rooms (`zahnarzt_warten`, `zahnarzt_zimmer`) and the foxes' bathroom (`bad`), drawn from „Hair Washing“'s.
 - English first, translated into all seven app languages in the same commit (`everyday.test.ts` fails on a missing
   section or page, and on Latin letters in Russian, Chinese, Hindi and Arabic: names in the language's script, „Бруно“,
   „布鲁诺“, „ब्रूनो“, „برونو“). Mark the story in `languageStatus.ts` (`"text"` until recorded) and list nothing new in
@@ -97,9 +114,14 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
-  Homes“) got theirs on 8 December 2026, their cards cut the same day. A picture drawn from another page copies that
+  Homes“) got theirs on 8 December 2026, their cards cut the same day. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
+- A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there
+  made Bruno light brown on six pages of „A Baby Is Coming“ and gave him Grandma's picture book (16 December 2026). So
+  such a picture is said to give only the grown-ups' look (`BEARS_ONLY_LOOK`, `GRANDMA_ONLY_LOOK`), and Bruno's fur is
+  looked at on every page made – a page drawn from one with a light Bruno is light too. Where it still comes out light,
+  a second reference with the dark Bruno (`geschwister-neuigkeit`) beside the room's picture fixed it.
 - Every story's card shows how many pages it has („10 Seiten“, `GameMode.tag` from `pagesLabel` in `names.ts`, by the
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the

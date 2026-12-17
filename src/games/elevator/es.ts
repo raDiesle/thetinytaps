@@ -437,7 +437,7 @@ export const ES: Record<string, string> = {
 
   // Films written English first, by their English text (translated on request, 19 November 2026)
   // The ambulance (film)
-  "The ambulance": "La ambulancia",
+  "The Ambulance": "La ambulancia",
   "Who needs the ambulance today?": "¿Quién necesita la ambulancia hoy?",
   "The little bear fell off the bike!": "¡El osito se cayó de la bici!",
   "The little bear fell off the scooter!": "¡El osito se cayó del monopatín!",
@@ -468,7 +468,7 @@ export const ES: Record<string, string> = {
   "What a day! Everyone is happy.": "¡Qué día! Todo el mundo está feliz.",
 
   // From grain to bread (film)
-  "From grain to bread": "Del grano al pan",
+  "From Grain to Bread": "Del grano al pan",
   "This is the farmer's field. Today we sow grain.": "Este es el campo del granjero. Hoy sembramos trigo.",
   "Start the tractor!": "¡Arranca el tractor!",
   "The tractor puts the seeds into the earth.": "El tractor mete las semillas en la tierra.",
@@ -519,7 +519,7 @@ export const ES: Record<string, string> = {
   "The farmer, the miller and the baker all helped. Thank you!": "El granjero, la molinera y el panadero ayudaron. ¡Gracias!",
 
   // We build a house (film)
-  "We build a house": "Construimos una casa",
+  "Building a House": "Construimos una casa",
   "Here we build a new house. First comes the digger.": "Aquí construimos una casa nueva. Primero llega la excavadora.",
   "Dig a hole!": "¡Cava un hoyo!",
   "The digger digs a big hole.": "La excavadora cava un hoyo grande.",
@@ -563,7 +563,7 @@ export const ES: Record<string, string> = {
   "So many helped to build our house. Thank you!": "Muchos ayudaron a construir nuestra casa. ¡Gracias!",
 
   // The rubbish truck (film)
-  "The rubbish truck": "El camión de la basura",
+  "The Garbage Truck": "El camión de la basura",
   "Today the rubbish truck comes!": "¡Hoy viene el camión de la basura!",
   "Which bin goes out today?": "¿Qué bote sale hoy?",
   "The grey bin, with the rubbish bags!": "¡El bote gris, con las bolsas de basura!",

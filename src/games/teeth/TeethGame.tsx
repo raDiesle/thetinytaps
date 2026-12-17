@@ -119,8 +119,8 @@ export function TeethGame() {
               />
               <p className="setting-note">
                 {t({
-                  en: "Kept for every brushing. While the song plays, everything stays: no step is left out. Changed before the brushing, it starts again.",
-                  de: "Bleibt für jedes Putzen gemerkt. Solange das Lied läuft, bleibt alles: Kein Schritt fällt weg. Vor dem Putzen geändert, beginnt es von vorn.",
+                  en: "Remembered for every brushing. While the song plays, nothing changes: no step is left out. If you change something before the brushing, it starts again.",
+                  de: "Gilt auch für jedes weitere Putzen. Solange das Lied läuft, bleibt alles, wie es ist: Kein Schritt fällt weg. Wer vor dem Putzen etwas ändert, beginnt von vorn.",
                   zh: "每次刷牙都会记住。歌在唱的时候，一切都保留，哪一步也不会少。刷牙前更改，会从头开始。",
                   hi: "हर बार के लिए याद रहता है। गाना चलते समय सब कुछ रहता है: कोई चरण नहीं छूटता। ब्रश शुरू होने से पहले बदलने पर यह फिर से शुरू होता है।",
                   es: "Se guarda para cada cepillado. Mientras suena la canción, todo se queda: no se salta ningún paso. Si se cambia antes del cepillado, empieza de nuevo.",
@@ -150,7 +150,7 @@ export function TeethGame() {
                   zh: "🎵 刷牙歌在每一步唱出该刷哪里，用的是应用的语言（首页的 🌐）。刷牙和歌一样长，两分多钟。即使关了音乐，它也会播放。",
                   hi: "🎵 ब्रश वाला गाना हर चरण पर गाता है कि अब क्या करना है, ऐप की भाषा में (मुख्य पेज पर 🌐)। ब्रश उतनी देर चलता है जितना गाना, 2 मिनट से थोड़ा ज़्यादा। संगीत बंद होने पर भी यह हमेशा बजता है।",
                   es: "🎵 La canción del cepillado canta en cada paso lo que toca, en el idioma de la app (🌐 en la página de inicio). El cepillado dura lo que la canción, algo más de 2 minutos. Suena siempre, aunque la música esté apagada.",
-                  ar: "🎵 أغنية تنظيف الأسنان تغنّي في كل خطوة ما هو دوره الآن، بلغة التطبيق (🌐 في الصفحة الرئيسية). يدوم التنظيف بقدر الأغنية، أكثر من دقيقتين بقليل. وتُعزف دائمًا، حتى عندما تكون الموسيقى مطفأة.",
+                  ar: "🎵 في كل خطوة تخبرنا أغنية تنظيف الأسنان بما نفعله الآن، بلغة التطبيق (🌐 في الصفحة الرئيسية). يدوم التنظيف بقدر الأغنية، أكثر من دقيقتين بقليل. وتُعزف دائمًا، حتى عندما تكون الموسيقى مطفأة.",
                   ru: "🎵 Песенка на каждом шаге поёт, что сейчас чистим, на языке приложения (🌐 на главной странице). Чистка длится столько же, сколько песенка, — чуть больше 2 минут. Она звучит всегда, даже когда музыка выключена.",
                 })}
               </p>

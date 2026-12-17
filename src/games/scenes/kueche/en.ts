@@ -16,7 +16,7 @@ export const EN: SceneTranslation = {
     uhr: { name: "clock", sentences: ["Tick, tock! The clock is ticking.", "The hands go round and round."] },
     haube: { name: "range hood", sentences: ["Whirr! The range hood sucks up the steam.", "Click! The light turns on."] },
     keksschrank: { name: "cookie cupboard", sentences: ["The doors open. There is the cookie jar!", "Hop! A cookie jumps out."] },
-    kuehlschrank: { name: "fridge", sentences: ["The fridge opens. Brr, it's cold!", "There is the milk and the jelly.", "Hum, hum! The fridge is humming."] },
+    kuehlschrank: { name: "fridge", sentences: ["The fridge opens. Brr, it's cold!", "There is the milk and the jello.", "Hum, hum! The fridge is humming."] },
     geschirrspueler: { name: "dishwasher", sentences: ["The dishwasher opens. Everything is clean!", "Look how the plates shine."] },
     spuele: { name: "sink", sentences: ["The water runs into the sink.", "Blub! Lots of bubbles for the dishes."] },
     backofen: { name: "oven", sentences: ["The cake is rising. Mmm, yummy!", "Ding! The cake is ready.", "Careful, the oven is hot!"] },

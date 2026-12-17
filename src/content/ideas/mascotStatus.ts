@@ -154,10 +154,11 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
   },
   {
     href: "/grosses-bett/",
-    note: "Gemini-Bilder wie bei „Abstillen“: Tapsi, Mama und Papa Fuchs in derselben Wohnung, im Bett, das Tapsi in den anderen Büchern hat; dazu Bruno, Tapsis Bärenfreund aus „Kita-Start“, mit Mama und Papa Bär in ihrem Schlafzimmer und in Brunos Zimmer. Die zweite Geschichte „Tapsi's Own Bed“ (H-148) spielt in derselben Wohnung, dazu im Schlafzimmer von Mama und Papa Fuchs.",
+    note: "Gemini-Bilder wie bei „Abstillen“: Tapsi, Mama und Papa Fuchs in derselben Wohnung, im Bett, das Tapsi in den anderen Büchern hat; dazu Bruno, Tapsis Bärenfreund aus „Kita-Start“, mit Mama und Papa Bär in ihrem Schlafzimmer und in Brunos Zimmer. Die zweite Geschichte „Tapsi's Own Bed“ (H-148) spielt in derselben Wohnung, dazu im Schlafzimmer von Mama und Papa Fuchs. Die Klappgeschichte „Das letzte Licht im Wald“ (Q-03): Tapsi und Papa Fuchs im Abendwald, Mama an der Haustür, Tapsis Zimmer; die Waldtiere bleiben Waldtiere.",
     tasks: [
       { label: "Tapsi, Mama, Papa Fuchs und Brunos Bärenfamilie in den Bildern", work: "picture", pictures: 34, effort: "M", state: "done" },
       { label: "Tapsi, Mama und Papa Fuchs in „Tapsi's Own Bed“", work: "picture", pictures: 21, effort: "M", state: "done" },
+      { label: "Tapsi, Mama und Papa Fuchs in „Das letzte Licht im Wald“ (Bilder in der Warteschlange)", work: "picture", pictures: 12, effort: "M" },
     ],
   },
   {
@@ -213,6 +214,8 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       { label: "Tapsi, Mama und Papa Fuchs, Lotta, Emil, Mia und Bruno in „Tschüss, Lotta!“", work: "picture", pictures: 10, effort: "M", idea: "U-19" },
       { label: "Bruno, Mama und Papa Bär und das Kaninchen Hoppel in „Abschied von Hoppel“", work: "picture", pictures: 10, effort: "M", idea: "U-20" },
       { label: "Mo und seine Bären-Eltern in „Zwei Zuhause“", work: "picture", pictures: 10, effort: "M", idea: "U-21" },
+      { label: "Bruno, Mama, Papa und Oma Bär und Baby Juna in „Ein Geschwisterchen kommt“", work: "picture", pictures: 31, effort: "L", idea: "H-12" },
+      { label: "Tapsi, Papa und Mama Fuchs und eine Bärin als Zahnärztin in „Tapsi beim Zahnarzt“", work: "picture", pictures: 30, effort: "L", idea: "H-107" },
     ],
   },
   {

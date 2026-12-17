@@ -257,6 +257,6 @@ export const PRINTABLES_PICTURE_QUEUE: QueuedPicture[] = OWN_PICTURES.filter((id
   quality: 72,
   ref: REFS,
   after:
-    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it on the long page): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once a sheet's pictures are all made it shows in the built site by itself (`sheetComplete`); then `bun run previews /gefuehle/`.",
+    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it on the long page): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once a sheet's pictures are all made it shows in the built site by itself (`sheetComplete`); then `bun run previews /gefuehle/`, and the search texts of `/zum-ausdrucken/` name the sheets again, in all seven languages (calming and comfort cards, the cosy corner's sign, making up, „I'm next!“; taken out on 16 December 2026, the words are in `git log -S\"Calming cards\" -- src/content/seo.en.ts`).",
   date: "2026-12-07",
 }));

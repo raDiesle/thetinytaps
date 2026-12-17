@@ -103,7 +103,7 @@ and hovered behind the bell's post); for Die Schatzinsel and Die Wolkenreise it 
 the apples and the gate – where something hangs over the way, Kiki waits beside it, `placeOf` in its `index.ts`). The
 check tests only triangles near Kiki's way (`gridOf`): three.js's raycast tested every triangle of the baked scenery and
 took over two minutes for the treasure island. Kiki chirps rarely and softly: a few moments per story, played at
-`TWEET_VOLUME` and at most every `TWEET_GAP_MS` (`AdventurePlay.tsx`; user feedback, 29 November 2026, far too loud and
+`TWEET_VOLUME` and at most every `TWEET_GAP_MS` (`cues.ts`; user feedback, 29 November 2026, far too loud and
 too often). `fireRescue.test.ts` checks whole goes, lengths, one kitten per go, where the lines
 hang and the gate's height. The card's and the trophy's picture show Tapsi spraying on Robo (`PLAYS` in
 `tools/previews.ts`; every story's picture is a station in play, without the dancer's box or the route, `HIDE_ALSO`). Die Schatzinsel's card is the whole screen's width 13.55 s in, where the long version showed 6:44 still to come before it rowed away, 7:11 since (opening
@@ -287,6 +287,12 @@ October 2026: 2,186 objects, 79 % busy, budget 60 %). So:
   scenarios and sequences only use movements that exist.
 - `__adventure.seek(seconds)` in the console jumps to a moment; arrow keys skip, Space or a tap on the picture pauses.
 - three.js is only imported below this folder, so the rest of the app stays small.
+- **The story is also a YouTube video** (`src/video/schatzinsel/`, Y-43), made from the same code: the player shows a
+  given second (`StoryPlayer.show`), what Tapsi says and when is told by `dueLines` and `lineWaits` (`three/player.ts`),
+  the world's sounds stand in `cues.ts`, the music's notes in `three/music.ts` (`playEighth`), when the child
+  figure shows in `outlineShown` (`three/silhouette.ts`). So nothing in a story's world moves by a bit per frame or by
+  the wall clock: it is placed from the story's `time` (the treasure island's clouds once drifted faster on a 120 Hz
+  screen), and a sound is asked for through `cue`, never played directly.
 - The start screen loads neither three.js nor a story (R-P11, November 2026: its chunk was 1.17 MB, now 3 KB): a
   story's card data (id, emoji, title, first language, translations) lives in `catalog.ts`, each story and
   `AdventurePlay` come by `import()` behind a `Suspense` showing `PageLoading`, and the player and a story load only

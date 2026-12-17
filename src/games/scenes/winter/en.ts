@@ -56,7 +56,7 @@ export const EN: SceneTranslation = {
     },
     schlittenmama: { name: "Mommy", sentences: ["Mommy pulls the sled.", "The baby waves. Hello!", "Crunch, crunch, goes the snow."] },
     parkbank: { name: "bench", sentences: ["There is snow on the bench.", "Plop! The snow falls off.", "You can have a rest here."] },
-    kakao: { name: "hot cocoa", sentences: ["Mmm, hot cocoa!", "Blow, blow! The cocoa is hot.", "The cocoa warms the hands."] },
+    kakao: { name: "hot cocoa", sentences: ["Mmm, hot cocoa!", "Blow, blow! The cocoa is hot.", "The cocoa warms your hands."] },
     rotkehlchen: { name: "robin", sentences: ["The robin sits on the bench.", "Tweedle-dee! The robin sings."] },
     pferdeschlitten: { name: "sleigh", sentences: ["The horse pulls the sleigh.", "Jingle, jingle! The little bells ring.", "Giddy-up, little horse, go!"] },
     laterne: { name: "street lamp", sentences: ["The street lamp turns on. It gets dark early in winter.", "The street lamp has a snow hat."] },
@@ -77,7 +77,7 @@ export const EN: SceneTranslation = {
   },
   chains: [
     ["The dog wants to play too. Woof, woof!", "Splat! A snowball hits the snowman. He tips his hat."],
-    ["Who made them? The fox! Hop, it jumps into the snow.", "The robin gets a fright and hops away."],
+    ["Who made them? The fox! Hop, it jumps into the snow.", "The robin gets a scare and hops away."],
     ["Now the saucer sled zooms down the hill.", "And the skier comes after it!"],
   ],
 };

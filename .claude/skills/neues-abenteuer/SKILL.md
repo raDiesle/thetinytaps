@@ -220,6 +220,7 @@ points with their times, then `to`; `sway` swings them (120 for the kite, 0 for 
 ## Checks before you finish
 
 Its menu card needs its picture: `bun run previews <its menu's folder or address>` writes it into the `vorschau/` folder (a new menu: add it to `MENUS` in `tools/previews.ts` and pass `previews` to `GameShell`); look at it before committing.
+Its page or level also needs its share picture, the one a link sent by WhatsApp shows: a recipe in `tools/shareSources.ts`, `bun run share <name>`, and what it shows in every `src/content/share/<lang>.ts` (root `CLAUDE.md`, Search engines).
 
 1. `bun run verify` – `levels.test.ts` runs for every level in `TRAIL_LEVELS`: unique
    station ids, ground and stations left to right, the bag never over three and

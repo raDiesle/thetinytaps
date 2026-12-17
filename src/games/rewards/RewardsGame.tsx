@@ -72,7 +72,7 @@ const DELETE_BOARD: Localized = {
 const DELETE_PLAN: Localized = {
   de: "Plan löschen",
   en: "Delete plan",
-  zh: "删除日程表",
+  zh: "删除时间表",
   hi: "योजना मिटाएँ",
   es: "Borrar plan",
   ar: "حذف الخطة",
@@ -82,7 +82,7 @@ const ASK_DELETE_BOARD: Localized = {
   de: "„{name}“ ganz löschen?",
   en: "Delete “{name}” completely?",
   zh: "彻底删除“{name}”吗？",
-  hi: "„{name}“ पूरी तरह मिटाएँ?",
+  hi: "“{name}” पूरी तरह मिटाएँ?",
   es: "¿Borrar «{name}» por completo?",
   ar: "حذف «{name}» نهائيًا؟",
   ru: "Удалить «{name}» полностью?",
@@ -505,7 +505,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                 aria-label={t({
                   de: "Tafeln und Pläne",
                   en: "Charts and plans",
-                  zh: "奖励表和日程表",
+                  zh: "奖励表和时间表",
                   hi: "चार्ट और योजनाएँ",
                   es: "Tablas y planes",
                   ar: "اللوحات والخطط",

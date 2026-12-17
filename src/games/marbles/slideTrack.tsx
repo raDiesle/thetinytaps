@@ -1,6 +1,8 @@
 // „Wasserrutsche“ (K-18): the marble run in a swimming hall. A beach ball, a
 // swim ring, a melon, a rubber duck and a water drop slide down blue water
 // chutes into a little pool, and when it is full fountains spray up out of it.
+// On the way a whale, a frog, an octopus and other water animals play with them
+// (`slideSpots.tsx`, `slideStations.tsx`).
 // On the way down the lower wall they bump over wave slides, dive off a diving
 // board into a whirlpool and go down its drain.
 
@@ -9,13 +11,12 @@ import { playBlub, playBoing, playDrops, playGlug, playPop, playSlide, playThump
 import { playQuack, playSplash } from "@/lib/realSounds";
 import { VIEW_W, wobble, decay } from "./level";
 import { BALL_R, type Pt } from "./path";
+import { FOAM, SLIDE_SPOTS, WATER } from "./slideSpots";
+import { SLIDE_STATIONS, SlideCarrier } from "./slideStations";
 import { BASKET, TRACK_H } from "./track";
 import { anyStirring, Piece } from "./trackPieces";
 import { BOARD, DRAIN, railPath, SLIDE_CUES, STRETCHES, sample, UNDER, WAVES, WHIRL, waveAt, whirlAt } from "./trackStretches";
 import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
-
-const WATER = "#4cc9f0";
-const FOAM = "#e0f7ff";
 
 /** A slice of a circle of radius `r` from `a0` to `a1` degrees, as a path from the middle. */
 const wedge = (r: number, a0: number, a1: number) => {
@@ -369,7 +370,11 @@ export const SLIDE_TRACK: TrackTheme = {
   peekers: ["🐬", "🐠", "🐳", "🦦", "🐢", "🐙"],
   magic: false,
   End: PoolEnd,
+  pieces: SLIDE_SPOTS,
+  build: ["lilies", "whale", "bucket", "tube", "octopus", "puffer"],
+  stations: SLIDE_STATIONS,
   stretch: STRETCHES.slide,
   StretchArt: SlideStretch,
   cue: slideCue,
+  Carrier: SlideCarrier,
 };

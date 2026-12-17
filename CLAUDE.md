@@ -12,9 +12,11 @@ bun test           # unit tests only (about 17 s one file after the other, `bun 
 bun run build      # production build into out/ (tools/build.ts) – never `bun build`, that is Bun's bare bundler
 bun run lint       # Biome alone; bun run typecheck: tsc alone (both are part of verify)
 bun run previews   # the menus' pictures of the games, see „Menus show pictures from the games“
+bun run share      # the pictures of shared links (og:image), one per page and level: what is missing, or `bun run share <words>` anew, see Search engines
 bun run voice ...  # recordings with ElevenLabs (paid, only when asked), see Rules for every game
 bun run image ...  # picture with Gemini, see /bild-erzeugen
 bun run paid       # every approved paid request at once (voice queue, cheap pictures, lists the sounds) – only in a Claude cloud session (/paid-queue), see Working here
+bun run media push # takes new MP3s to Cloudflare R2 and out of the working tree before a commit (`pull` fetches the second copy), see Architecture
 bun run song ...   # measure a song from Suno, see /musik-erzeugen
 bun run perf ...   # how smoothly the games run on a ten-year-old Android phone, see Language and style
 bun run video intro # the YouTube videos' intro as an MP4 into video-out/, frame by frame, see src/video/CLAUDE.md
@@ -54,7 +56,9 @@ Use `dev` – it moves to the next free port when another session has 3000, so
 never add configs with fixed ports (only `preview-pages` keeps its 3200). Bun's dev server can stay stuck on „Could not resolve“ after a merge brought new
 files with their importers; `tools/dev.ts` then restarts it on the same port (the page reloads), so a „Could not
 resolve“ that stays is a real typo or missing file – never work around it in the code. `preview-pages` serves the built site with
-the service worker. Sound and speech are muted when the browser
+the service worker – only once its build passes: a local build holds every MP3 and stops at `MAX_SITE_MB` (December 2026),
+and the tab then shows an older build from the worker's cache, as if the new code were broken; look in `preview_logs` for
+its address, and serve `bun run build --dry` with `bun run preview` on a free port instead. Sound and speech are muted when the browser
 is Claude's preview (`src/lib/silent.ts`), also at the pane's phone sizes, which swap in an Android user agent without
 „Claude/“ – sounds once reached the user's headset that way (user feedback, November 2026; `silent.test.ts`). A sound
 must never play on the user's device while Claude tests: every sound goes through the one `AudioContext` of
@@ -70,7 +74,7 @@ In a fresh worktree run `bun install` first.
   `CLAUDE_CODE_REMOTE` is set), which merges `origin/main` into the branch, verifies, fast-forwards `main`, pushes it
   and deletes the session's branch on GitHub once `main` holds it – no question asked (where the cloud's git proxy refuses the deletion, HTTP 403, it says so and the user deletes the branch on GitHub). It stops on a dirty tree, a failed
   verify, a conflict or a refused push and changes nothing then: fix it and run it again, or, where pushing `main` is
-  refused, leave the pushed branch and tell the user to merge it. It never forces or rewrites history (`ship.test.ts`). Other sessions merge into `main` all the time: merge `main` into your branch and verify there first, and when the merge into `main` still conflicts, `git merge --abort` it there at once and resolve on your branch – never resolve conflicts in the main checkout or leave it half-merged. Each session may run a dev server on its own
+  refused, leave the pushed branch and tell the user to merge it. It never forces or rewrites history (`ship.test.ts`). Other sessions merge into `main` all the time: merge `main` into your branch and verify there first, and when the merge into `main` still conflicts, `git merge --abort` it there at once and resolve on your branch – never resolve conflicts in the main checkout or leave it half-merged. Never squash a branch with `git reset --soft main`: `main` may have moved since you merged it, and the commit then takes the other session's work out again without a conflict (16 December 2026: thirteen ideas and half a study) – merge, and look in `git diff --stat main` for files you never touched before committing. Each session may run a dev server on its own
   port, so when you hand merged work over, name the URL of the one running from the repo root (local `main`) –
   the user once checked another session's server by mistake. **After every merge into local `main`, run `bun run
   dev:restart`** (`tools/restartDev.ts`; user request, 5 December 2026): it restarts the repo root's dev server on its
@@ -123,7 +127,7 @@ In a fresh worktree run `bun install` first.
   entry's `after`, so the session that makes it finishes the task without this conversation. Then merge into local main
   (pushing stays the user's move). **The queue is made only in a Claude cloud session** (claude.ai/code, user decision,
   21 November 2026): its container is outside Zscaler and its environment holds `ELEVENLABS_API_KEY`,
-  `ELEVENLABS_API_KEY_2` and `GEMINI_API_KEY` as secrets, so once main is pushed the user starts a cloud session on the
+  `ELEVENLABS_API_KEY_2`, `GEMINI_API_KEY` and the four `R2_…` settings (recordings and sounds go to R2, see Architecture) as secrets, so once main is pushed the user starts a cloud session on the
   repo and says `/paid-queue` (`.claude/skills/paid-queue/`: `bun run paid --dry`, `bun run paid`, the sound effects,
   look at everything made and redo what is wrong, do each `after`, take what was made out of its queue in the commit
   that brings its files, `bun run verify`, `bun run ship`). Running `bun run paid` on another computer (the user's
@@ -135,7 +139,14 @@ In a fresh worktree run `bun install` first.
   first thing on `/management/` (`CloudQueueStatus`, right under the title, `CloudQueueStatus.test.ts`), each queue there one short line folded open to its whole list (🎙️ Stimmen, 🔊 Geräusche, 🖼️ Offene Bilder; user request, 21 November 2026: never a section of its own further down again). `scripts/paid-queue.mjs` refuses to start where the filter answers. A cloud session
   asked to work on the queue may start the paid run there – the rule against paid runs is for this Mac. The free parts
   still run here (`bun run voice make --dry`, `bun run image queue`, `bun run paid --dry`). A job, picture or sound
-  leaves its queue in the commit that brings its files.
+  leaves its queue in the commit that brings its files (for an MP3 its line in `media.txt`).
+- **A backup the user asks for is one ZIP without the YouTube videos and without git's history** (user decision, 16
+  December 2026: the first one was 9.7 GB, 8.1 of it videos and 0.8 the history; like this it is about 0.8): the newest
+  state of `main` (`git archive`) in three folders, `code`, `mp3` and `bilder`, each keeping the repository's paths, so
+  laid over each other they are the whole project again. The MP3s that stand only in a `media.txt` belong in it too,
+  since git lacks them: `bun run media pull` first, then `media-store/`. No keys (`.env*`, `settings.local.json`),
+  `node_modules` or `out/`. It goes beside the repository (`thetinytaps-backup-<date>.zip`), is unpacked once on trial,
+  and the user takes it to Google Drive. Videos or the history only when the user names them.
 - **Every game with many scenes or rounds names the one on screen in the dev server** (user request, November 2026): a
   `<DevTag code id />` (`src/components/DevTag.tsx`) in the bottom right corner, visible only when `DEV`, with a short
   code (topic letter + number, „C07“) and the full id, so feedback can say exactly which scene is meant. A new game of
@@ -242,6 +253,10 @@ In a fresh worktree run `bun install` first.
   is the site's own language, at its root) – never a hard-coded `"de"`. Where a game lacks the language, it plays in English, then German.
   Code, comments, docs and commit messages are English, except
   the German names of the older games, modes and content.
+- **How each language sounds – the words parents use, Tapsi's neutral wording, what is always written wrong – stands in
+  `src/content/texts/TRANSLATION-RULES.md`: read it before writing or translating any text** (from proofreading every
+  text on 16 December 2026, study `textpruefung`; `wording.test.ts` beside it catches what a machine can see). A recorded
+  line that could be said better is never changed on the way: it goes onto that study's list (idea A-74).
 - **The whole app speaks German, English, Chinese, Hindi, Spanish, Arabic and Russian** (🌐 on the home page,
   `APP_LANGUAGES` in `src/lib/language.ts`): grown-ups' screens and what the child hears and sees (Russian, then the
   other five, October 2026; since 22 November 2026 every new text in all of them at once, see above). Write every user-facing text so it can be translated: short
@@ -416,7 +431,7 @@ In a fresh worktree run `bun install` first.
   off the outer edges of ◀ and ▶ in both games (`StepBack.test.ts`). One tap is one step there: a quick second tap (a child's
   hand often lands twice) changes nothing on the screen the first one just brought – every tap or key that turns to the
   next picture, page or choice asks `screenTap()` of `src/lib/tapGuard.ts`, and a screen that changes by itself calls
-  `screenChanged()` (user feedback, November 2026; Gefühle, Abstillen, Aufs Töpfchen; `tapGuard.test.ts`). Captions of a picture always stand under it, never on it, in every phase – small, since only grown-ups read them, at the one size of every caption (`--caption-size` in `base.css`), and the picture takes all the room they leave. A story's sentence a grown-up reads aloud under its picture is set alike in every story and game (user feedback from Abstillen, November 2026, and from Was gehört zusammen?'s round captions): the book's serif with its first letter big and red, as Gefühle's day pages and scenes, Abstillen and Was gehört zusammen? do – never a face, weight or size of its own.
+  `screenChanged()` (user feedback, November 2026; Gefühle, Abstillen, Aufs Töpfchen; `tapGuard.test.ts`). Captions of a picture always stand under it, never on it, in every phase – small, since only grown-ups read them, at the one size of every caption (`--caption-size` in `base.css`), and the picture takes all the room they leave. In a **flap story** (`ChapterBook flaps`, `src/components/FlapPicture.tsx`, `src/lib/flaps.ts`; Q-01, December 2026) the picture's paper parts are what a tap moves and only ▶ turns the page: one or two things a page that show just what its sentence says, followed without tapping too, nothing to tap on the last pages, the paper darker page by page – rules in `src/games/lastlight/CLAUDE.md`; a new flap story is data for these parts, never a page component of its own. A story's sentence a grown-up reads aloud under its picture is set alike in every story and game (user feedback from Abstillen, November 2026, and from Was gehört zusammen?'s round captions): the book's serif with its first letter big and red, as Gefühle's day pages and scenes, Abstillen and Was gehört zusammen? do – never a face, weight or size of its own.
 - **Players never see a picture that isn't made yet** (user request, November 2026): a story, scene, page, pair or round
   whose painted pictures are still waiting (in the queue, not generated) is left out of the built site – the rest of the
   game plays without it, a chapter or pass left empty goes too – while the dev server shows it with its placeholder, so
@@ -1069,6 +1084,20 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   content, and a list of all files (`static/built.<hash>.txt`, the offline manifest) is fetched only when it is needed.
   What is fetched ahead (other pages' code, the song) waits when the visitor
   saves data (`savesData()` in `src/lib/pwa.ts`).
+- **A new MP3 never goes into git** (A-68, user decision, 16 December 2026: git keeps every take for good, and they had
+  made the repository 760 MB of GitHub's advised 1 GB): after making, cutting and checking recordings, sounds or a song,
+  run `bun run media push` before the commit (`tools/pushMedia.ts`). It uploads each to R2, reads it back, keeps a second
+  copy, writes its line into the folder's `media.txt` (name, content hash, bytes, format; `tools/mediaList.ts`) and
+  deletes the file; the commit holds the lists. `mediaList.test.ts` fails on an MP3 new to git or still waiting: never
+  raise its number. The MP3s from before stay in git, whose history is never rewritten. Code, scripts and tests looking
+  for an MP3 never ask the disk alone (`existsSync`, `readdirSync`, a `Glob`), which misses the listed ones, but
+  `mp3Exists`, `mp3sIn`, `mp3Bytes`, `mp3FormatOf`, `listedBelow`, or `localMp3` (`tools/mediaStore.ts`) where the sound
+  itself is needed. A file on the disk wins over its line, so a take made anew plays before it is pushed. Every build
+  names a listed MP3 by its address on the media host, also one without the R2 settings, and the deploy stops when the
+  bucket lacks one. The second copy is the backup of what can't be bought again alike: `media-store/` in the main
+  checkout (not in git, shared by the worktrees), filled by the Mac's dev server as it starts – never delete it, nor
+  anything in the bucket. Pushing needs the four R2 settings in the environment (README); `voice make` and `bun run
+  paid` refuse to spend anything without them.
 - **The MP3s live on Cloudflare R2, not on GitHub Pages** (A-66, user decision, 9 December 2026: they were 600 of the
   build's 738 MB): every `.mp3` the code imports (the games' `stimme/`, the songs `musik-*.mp3`, `src/lib/sounds/`) is
   served from `https://media.littlestepstogrow.com` (bucket `littlestepstogrow-media`, its CORS allowing the site's two
@@ -1079,7 +1108,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   from Pages –, the build fails when an MP3 still lands in `out/`, and uploads what the bucket lacks through presigned
   PUTs with `Cache-Control: immutable` before `out/` is published, then checks one file's headers and CORS on the host
   (warnings in the deploy's log). It never deletes from the bucket: an older build's page or an offline copy may still
-  ask for a file. Without the settings (every local build, a fork) nothing changes and the MP3s are in `out/`; half of
+  ask for a file. Without the settings (every local build, a fork) the repository's own MP3s are in `out/`; half of
   them fails the build. `bun run build --dry` builds as with R2 and uploads nothing, linking the files into
   `media-out/` (`MEDIA_ORIGIN=http://localhost:3200/media bun run build --dry`, then `ln -s ../media-out out/media`,
   serves them from the preview's own port: the browser pane refuses a service worker's requests to another local port,
@@ -1329,7 +1358,19 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   Pages would answer with 404.html and status 404, which Google skips), plus `sitemap.xml`; the app keeps title
   and head in step (`useTitle`, `SeoHead`). Under `/de/`, `/ru/` … the router runs below the prefix (`routerBase()`,
   `src/lib/pageAddress.ts`), so links stay in that language's pages and routes need no change; players still get their
-  browser's language. A level's address (`/abenteuer/schatzinsel/`) gets the game's built page too, with the game's canonical link and out of the sitemap, and `seoFor` gives it the game's entry – GitHub Pages answered a shared level link with 404 before: a new game with levels, or a new level, is listed in `LEVEL_IDS` (`src/content/levelPages.ts`, ids only, since the build must not load a game; `levelPages.test.ts` checks it against the games). A title leaves „ | Little Steps to Grow“ out where both would be cut off in a search result (`fullTitle`, 60 letters wide; the home page keeps it), and every page but the home pages carries its way from the home page as a BreadcrumbList (`tools/structuredData.ts`). Each page's text tells in sentences of its own what is on that page (a scene: what is in its picture and what happens there), never only a template shared with its siblings – the scene pages had one template's 45 words each and stood among Google's pages „gecrawlt – zurzeit nicht indexiert“ (November 2026; `content.test.ts`). Texts say only what the page really does, and keep saying it: a change that adds, removes or
+  browser's language. **Every page and every level has its own share picture** (`og:image`, 1200 × 630, what a link
+  shared in WhatsApp shows; V-10, December 2026), and each page's words below the first screen show two or three of
+  them: a new page, scene, story or level gets a recipe in `tools/shareSources.ts` (a picture the app has, whole; or its
+  game pictured at a good moment – never a new Gemini picture), `bun run share <name>` (where a game is pictured after `bun run build --dry`, then with
+  `--no-build`: a plain local build holds the MP3s and stops at `MAX_SITE_MB`), a look at it (the whole
+  subject, nothing of the game's controls), and what it shows in all seven `src/content/share/<lang>.ts`, told from the
+  picture itself, never guessed from its name, and each
+  line compared with its picture once more before it is translated (December 2026: about forty of the first 293 told of
+  things not in the picture – a lost ball, a stethoscope, a lamp – and six translations had copied them). A story still waiting for its paintings borrows its game's
+  (`WAITING_PAGES` in `sharePictures.ts`). They lie in `out/share/`, written after the bundle was walked, so neither the
+  worker's start nor an offline copy holds one, and the page loads them only near the screen (`SeoPictures`;
+  `sharePictures.test.ts`). After a game's looks change much, make its picture anew.
+  A level's address (`/abenteuer/schatzinsel/`) gets the game's built page too, with the game's canonical link and out of the sitemap, and `seoFor` gives it the game's entry – GitHub Pages answered a shared level link with 404 before: a new game with levels, or a new level, is listed in `LEVEL_IDS` (`src/content/levelPages.ts`, ids only, since the build must not load a game; `levelPages.test.ts` checks it against the games). A title leaves „ | Little Steps to Grow“ out where both would be cut off in a search result (`fullTitle`, 60 letters wide; the home page keeps it), and every page but the home pages carries its way from the home page as a BreadcrumbList (`tools/structuredData.ts`). Each page's text tells in sentences of its own what is on that page (a scene: what is in its picture and what happens there), never only a template shared with its siblings – the scene pages had one template's 45 words each and stood among Google's pages „gecrawlt – zurzeit nicht indexiert“ (November 2026; `content.test.ts`). Texts say only what the page really does, and keep saying it: a change that adds, removes or
   renames something a page offers (a picture, a mode, a kind of round, a game moving to another book) updates that page's
   text in every language in the same commit, and its book's and the home page's where they name it, also for something new in every game (the trophies) or a new picture in a game (the Timer's Tennis), which both stayed missing from the texts for days (November 2026) – they had fallen
   behind a month of work (a slider long gone, a game moved elsewhere, the Alltagshelfer missing from the home page; user

@@ -18,7 +18,7 @@ import { goes, S } from "./script";
  * Plays the whole Schatzinsel without a screen, as the player does, and calls `look` with every frame of step `step`
  * once Tapsi is posed (every `every` s there; coarser before).
  */
-function playStep(step: number, every: number, look: (f: StoryFrame, guide: Guide, scene: THREE.Scene, world: StoryWorld) => void) {
+function playStep(step: number, every: number, look: (f: StoryFrame, guide: Guide, scene: THREE.Scene, world: StoryWorld, camera: THREE.Camera) => void) {
   const stage = quietStage();
   const guide = new Guide();
   stage.scene.add(guide.root);
@@ -31,7 +31,7 @@ function playStep(step: number, every: number, look: (f: StoryFrame, guide: Guid
     const result = world.update(f);
     guide.apply(worldPose(storyPose(TREASURE_ISLAND, f, result.walking ? 1 : 0), result), t);
     world.afterPose?.(f);
-    if (f.step === step && f.opening === null) look(f, guide, stage.scene, world);
+    if (f.step === step && f.opening === null) look(f, guide, stage.scene, world, stage.camera);
   }
 }
 
@@ -126,4 +126,19 @@ heavyTest("the big coconuts rolling between Tapsi's feet stay clear of the strad
   });
   expect(passed, "frames with a coconut right between the feet").toBeGreaterThan(0);
   expect(closest, "room between a coconut and a leg (m)").toBeGreaterThan(0.02);
+});
+
+// The camera looked at the lock itself, and as the lock dropped off the chest into the water it dipped after it: Tapsi
+// stood there without a head for three seconds (found looking through the story's video, 16 December 2026).
+heavyTest("while the key turns and the lock falls, Tapsi's head stays in the picture", () => {
+  let highest = -Infinity;
+  const forehead = new THREE.Vector3(0, 0.75, 0);
+  const head = new THREE.Vector3();
+  playStep(S.key, 0.05, (_, guide, _scene, _world, camera) => {
+    camera.updateMatrixWorld(true);
+    // The forehead, in the space of Tapsi's spine (the head sits 0.55 above it).
+    guide.bodyPoint(forehead, head);
+    highest = Math.max(highest, head.project(camera).y);
+  });
+  expect(highest, "Tapsi's head in the picture, 1 is its upper edge").toBeLessThan(1);
 });

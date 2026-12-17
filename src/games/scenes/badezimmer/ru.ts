@@ -42,7 +42,7 @@ export const RU: SceneTranslation = {
     frosch: { name: "лягушка", gender: "f", sentences: ["Ква! Лягушка прыгает.", "Лягушка брызгается водой!"] },
     hund: { name: "собака", gender: "f", sentences: ["Собака отряхивается. Всё мокрое!", "Гав-гав! Собака тоже купается."] },
     wasserball: { name: "мяч", gender: "m", sentences: ["Мяч прыгает. Прыг-скок!", "Мяч разноцветный."] },
-    seifenblasen: { name: "мыльные пузыри", plural: true, sentences: ["Фу-у! Летит много мыльных пузырей.", "Пах! Пузырь лопается."] },
+    seifenblasen: { name: "мыльные пузыри", plural: true, sentences: ["Ф-ф-ф! Летит много мыльных пузырей.", "Пах! Пузырь лопается."] },
     schiffchen: { name: "кораблик", gender: "m", sentences: ["Ту-ту! Кораблик качается.", "Ветер дует в парус."] },
     schwamm: { name: "губка", gender: "f", sentences: ["Губку сжимают. Плюх!", "Из губки капает вода."] },
   },

@@ -8,7 +8,7 @@ export const SOCKS_TITLE: Localized = {
   de: "Socken-Paare",
   en: "Sock Pairs",
   zh: "袜子配对",
-  hi: "मोज़ों के जोड़े",
+  hi: "मोज़ों की जोड़ियाँ",
   es: "Pares de calcetines",
   ar: "أزواج الجوارب",
   ru: "Пары носочков",

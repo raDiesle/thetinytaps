@@ -706,7 +706,7 @@ export const SELF_SITUATIONS: Situation[] = [
     id: "bored",
     emoji: "🌧️",
     title: "Langeweile am Regentag",
-    caption: "Draußen regnet es, Bär ist langweilig",
+    caption: "Draußen regnet es, dem Bären ist langweilig",
     intro: [{ narration: "Draußen regnet es. Der kleine Bär liegt auf dem Sofa." }, { narration: "Ihm ist so langweilig!" }],
     steps: [
       {

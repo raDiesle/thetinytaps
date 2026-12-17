@@ -90,6 +90,9 @@ export const firstVisitIdeas: IdeaArea = {
       text: "Jede Spielseite bekommt ein eigenes Vorschaubild (og:image), heute ist es überall das App-Symbol: ein Bild aus dem Spiel, beim Bauen aus der Vorschau aufgenommen oder mit /bild-erzeugen. Auf den Seiten für Suchmaschinen dazu zwei, drei Bilder aus dem Spiel.",
       why: "Wer einen Link per WhatsApp bekommt, sieht gleich das Spiel – der häufigste Weg, wie Eltern von so etwas erfahren.",
       effort: "M",
+      done: true,
+      partial:
+        "Dezember 2026: Jede Seite und jedes Level hat ein eigenes Bild von 1200 × 630 (293 Bilder, aus vorhandenen Bildern und den Spielen selbst gemacht, ohne Gemini), mit einer Beschreibung in allen sieben Sprachen; unter den Texten für Suchmaschinen stehen zwei oder drei davon. Die Startseite behält ihr Bild; zwei Geschichten ohne gemalte Bilder (Geschwister, Zahnarzt) zeigen bis dahin das ihres Spiels. Neu machen: `bun run share <Name>`.",
     },
     {
       id: "V-11",

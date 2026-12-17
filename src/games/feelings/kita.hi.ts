@@ -149,7 +149,7 @@ export const SITUATIONS_HI: Partial<Record<SituationId, SituationText>> = {
     endCaption: "भालू कार चलाता है, खरगोश के पास गेंद",
   },
   angry: {
-    title: "खुद को गुस्सा",
+    title: "जब खुद को गुस्सा आए",
     caption: "लोमड़ी मीनार गिराती है, भालू को गुस्सा",
     intro: [
       { narration: "छोटा भालू एक ऊँची मीनार बना रहा है।" },
@@ -274,7 +274,7 @@ export const SITUATIONS_HI: Partial<Record<SituationId, SituationText>> = {
         instead: { caption: "काटना", answer: "हम्म, काटने से चोट लगती है। इसकी जगह ज़ोर से बोलो: रुको! मुझे यह नहीं चाहिए!" },
       },
       {
-        caption: "पकड़म-पकड़ाई पूछना",
+        caption: "पकड़म-पकड़ाई के लिए पूछना",
         question: "लोमड़ी रुक गई है। छोटा भालू क्या कर सकता है?",
         beats: [{ line: "चलो, पकड़म-पकड़ाई खेलें?" }, { line: "हाँ, ज़रूर!" }],
         instead: {
