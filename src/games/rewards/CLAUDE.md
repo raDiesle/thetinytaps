@@ -125,7 +125,7 @@ least 30 px, every round on the sheet at least 24 px (`--rw-act`; user feedback,
 „sehr klein“; `rewards.test.ts`). The picture takes
 all the room the card leaves, in its middle (`.pl-card-pic`, a size container, the picture its shorter side). ⇄ (or a
 tap on the card) opens its window, which only swaps it for another card –
-its stars are its − ＋, its place is where it was put, 🗑️ takes it at once: never a second way in
+its stars are its − ＋, its place is where it is dragged (below), 🗑️ takes it at once: never a second way in
 the window to do what the sheet already does (user feedback, November 2026: „Früher / Später“, „Entfernen“, „Sterne“ and
 „Jeden Tag / Nur Freitag“ went); the reward's ⇄ „Belohnung ändern“ (or a tap on it) opens the rewards, with no 🗑️: „Ohne
 Belohnung“ is the first of them, a reward like any other, with Tapsi in confetti as its picture (below). A new card comes from a round ＋ „Schritt hinzufügen“
@@ -137,7 +137,15 @@ words then in its tooltip – words left out whole, never cut; in a grid of rows
 room beside the card, and in a week's column on the middle of a card's foot (over the first card on the middle of its
 top edge, between the 🗑️ and ⇄ rounds in its corners, however narrow the card; a counting week's row head too low for
 that keeps them at its left end) – never over a round or a card's picture. Under the mouse a blue bar shows where the
-card goes, in that part. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
+card goes, in that part. **A plan's cards are moved by dragging them right on the sheet** (user request, 17 December 2026;
+`useCardDrag` in `cardDrag.tsx`, `withCardMoved`): within the day, into another time of day (the card takes it; a time of
+day taken away comes back with it) and in a week onto another day, where a week whose days were alike is parted; a
+counting week's row goes up or down on every day (`withRowPlaced`; its ▲ ▼ stay for the keyboard). A mouse drags at once, a
+finger holds the card for a moment first, so a swipe over the sheet still scrolls the page, and a tap still opens the
+card's window. The card's picture is in the hand, its place stays pale, and an orange bar (a frame on an empty place)
+shows where it goes; Escape puts it back. A round on the card is never a place to grab it by, and a Countdown has nothing
+to move. Anything new on the sheet that cards can stand in must be a place to drop on too (`targetsFor`). Only while a
+chart is made, by grown-ups – in use a finger never drags. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
 editor need not place things exactly as the finished chart does“ of 4 December): every card, part sign, heading and
 reward has the size and place it has in „🖨️ Druckansicht“, and the editor's controls take no room of their own – the
 ＋ between a line's cards is an item of no width (`.pl-gap`, so `space-evenly` spreads the cards as on paper), a grid
@@ -1143,6 +1151,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `FirstThen` (`pairLayout`), `WeekColumns` (moons for the nights until a day), `Countdown` (a field of `NightCard`s,
   each the night's picture `NightPic` over one `StarFields` ring, ➜ the big day's card; once the big day has come only the card, big and golden). No date on the sheet: only a printed
   plan whose weekdays differ names its weekday.
+- `cardDrag.tsx` – moving a plan's cards and a week's rows by dragging them while the plan is made (`cardDrag.test.ts`).
 - `PlanScreen.tsx` – the sheet on screen and the tick flow (below);
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
   A4 with the cards to cut out (`CutCardPages`) – whether cards come is `printsCards`: a Countdown never, a Jetzt – Dann

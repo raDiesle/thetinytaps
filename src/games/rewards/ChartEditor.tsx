@@ -106,6 +106,7 @@ import {
 } from "./daySigns";
 import { RITUALS } from "./rituals";
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "./names";
+import { useCardDrag } from "./cardDrag";
 import { EditDialog, Pick } from "./pageParts";
 import { ItemPic, LazyPictures, MarkPic, NightPic, PartyPic } from "./pictures";
 import { PrizeBack, PrizeDeco } from "./RewardField";
@@ -631,9 +632,9 @@ const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T):
  * „Stil“, the „Darstellung“, the colours and the frame – what a tap on the sheet changes
  * (stars, reward, cards, the day's parts) is never there twice (user feedback, November 2026). Below, the sheet itself
  * in edit mode: each card and the reward have ⚙️ and 🗑️ in their corners (`SheetAction`), a card − ＋ at its stars; a
- * tap on a card swaps it, sets its stars for a day, moves or removes it; ＋ adds one; a part's sign takes its line
- * away (the last one only its sign, which ☀️ / 🌙 bring back); the reward is swapped, removed (the stars stay) or its
- * goal set; a plan's heading is typed where it stands. `more` holds only what needs typing and has no place on the sheet
+ * tap on a card swaps it, sets its stars for a day or removes it, dragging it moves it (`useCardDrag`); ＋ adds one; a
+ * part's sign takes its line away (the last one only its sign, which ☀️ / 🌙 bring back); the reward is swapped, removed
+ * (the stars stay) or its goal set; a plan's heading is typed where it stands. `more` holds only what needs typing and has no place on the sheet
  * („Weitere Einstellungen“) – only a board has it: a plan and a Countdown have none (user feedback, November 2026: what
  * the sheet changes is never asked a second time below it; a plan's numbers went to „Stil“, 5 December 2026). Deleting a chart is its tab's 🗑️ on the page, never here.
  */
@@ -758,7 +759,12 @@ export function ChartEditor({
     return () => observer.disconnect();
   }, []);
 
+  // A plan's cards and a week's rows are dragged to another place right on the sheet (user request, 17 December 2026).
+  const drag = useCardDrag(box, draft.type === "plan" && !proof ? draft.plan : undefined, setPlan);
+
   const onClick = (event: React.MouseEvent) => {
+    // The click a mouse sends as it lets go of a dragged card opens nothing.
+    if (drag.dragged()) return;
     // The second click of a double click on the preview that led here lands on this sheet, maybe on a card's 🗑️.
     if (!screenSettled()) return;
     // In the print view a tap on the sheet only brings the editor back – in „Stil“ the step „Bearbeiten“ (user request,
@@ -1037,6 +1043,7 @@ export function ChartEditor({
             <div
               ref={box}
               className={`rw-screen-box rw-edit-box${proof ? " rw-proof" : ""}`}
+              onPointerDown={drag.onPointerDown}
               onClick={onClick}
               onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
             >
@@ -1081,6 +1088,7 @@ export function ChartEditor({
           </div>
         </div>
       </div>
+      {drag.lifted}
       {stage === "edit" && spanOf(draft) === "week" && (
         <DayNamesChoice
           way={draft.type === "plan" ? draft.plan.dayNames : draft.board.dayNames}
