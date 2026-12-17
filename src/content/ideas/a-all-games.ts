@@ -482,6 +482,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Gefunden am 26. November 2026 in der Spur der Farbenbahn (`bun run perf ketten-colortrack --trace`, Abschnitt „Unten“, wo die Bahn schon zu Ende ist): sobald der `TapHint` (`src/components/TapHint.tsx`) in den Schritt kommt, in dem das Bild um die Stelle dunkler wird, malt der Browser `tap-hint-dim` und das ganze Dokument in jedem Bild neu (343 Mal in 14 Sekunden, je ein ganzer Bildschirm), und die Messung kommt auf 16–25 statt 5 Bildschirme pro Sekunde. Vermutlich ändern sich `--x`/`--y` des Hinweises jedes Bild (er folgt einer Stelle der Welt, während die Kamera gleitet), und das Abdunkeln ist ein `radial-gradient` über den ganzen Bildschirm, der dann ganz neu gemalt wird. Lösung: erst nachsehen, ob sich `--x`/`--y` wirklich jedes Bild ändern (und dann nur bei echter Bewegung setzen), sonst das Abdunkeln als feste Ebene mit dem Loch in der Mitte bauen, die nur per `transform` mit der Stelle mitgeht. Betrifft jedes Spiel mit `TapHint`; danach eine Kettenreaktion und ein anderes Spiel mit `bun run perf` messen, vorher `main` am selben Tag gleich.",
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; dort sehen sie das Spiel ruckeln – gerade wenn sie nicht weiterwissen und der Hinweis erscheint.",
       effort: "S",
+      done: true,
+      partial:
+        "Nachgemessen am 17. Dezember 2026: im Rahmen. Der neue Abschnitt „Bild wird dunkel“ im Szenario `tipp-hinweis` (er beginnt erst mit dem Dunkel-Schritt) malt 1,5 Bildschirme pro Sekunde neu, bei 4 % beschäftigt und ohne Hänger; die Farbenbahn kommt unten auf 13 statt 16–25 Bildschirme pro Sekunde (42 % beschäftigt). Ein Umbau – das Abdunkeln erst einhängen, wenn es zu sehen ist, Ring und Hand als eine Ebene, die per `transform` mitgeht – wurde gebaut und gemessen, brachte nichts Messbares und wurde deshalb nicht übernommen.",
     },
     {
       id: "A-52",
