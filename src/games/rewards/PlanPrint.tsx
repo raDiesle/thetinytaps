@@ -6,14 +6,15 @@ import { NO_LINKED } from "./board";
 import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
+import { a4Paper, a4Size, chosenPosterPaper, type PaperShape } from "./paperShape";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
 import { type CardMm, LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
 import { PhotoPrint, useCardPlace, usePhotoFacts } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
-import { type PosterOptions, posterFormatsFor } from "./poster";
+import { type PosterOptions, posterFormatsFor, type PosterUnit } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
 import { type FindList, PrintGuide } from "./PrintGuide";
-import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
+import { CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
 import { extrasFor, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { type PrintTab, PrintTabs } from "./PrintTabs";
 import { RitualPages } from "./RitualCard";
@@ -151,9 +152,6 @@ export const pickPlanExtras = (plan: Plan, extras: PrintExtra[]): { patch: Parti
   return { patch: { extras, tick, ...(plan.nowField && !nowField ? { way: "cards" as const } : {}) }, nowField };
 };
 
-/** The strip above a Jetzt – Dann's sheet that holds its arrow to cut out, in mm (`.pl-arrow-page` in `planner.css`). */
-const ARROW_STRIP_MM = 22;
-
 /** A photo service prints in colour. */
 const POSTER_LOOK: PlanLook = { print: true, color: true };
 
@@ -203,6 +201,18 @@ export const planOrientation = (plan: Plan, options: PlanPrintOptions, day: Date
     : plan.view === "day" && (plan.same ? plan.days[0] : plan.days[(day.getDay() + 6) % 7]).length <= 2
       ? "portrait"
       : "landscape";
+
+/** The poster sizes a plan may have. */
+const planFormats = (plan: Plan, day: Date, unit: PosterUnit) =>
+  posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
+
+/** The paper a plan is printed on with these options: the poster (the default) or A4 – its shape while it is made, too. */
+export function planPaper(made: Plan, day: Date, options: PlanPrintOptions, unit: PosterUnit, others: readonly { id: string }[] = []): PaperShape {
+  const plan = planWay(made, options) === "fixed" ? fixedPlan(made) : made;
+  return (options.medium ?? "poster") === "a4"
+    ? a4Paper("plan", planOrientation(plan, options, day), printsArrow(plan) && !planFields(plan, options))
+    : chosenPosterPaper(planFormats(plan, day, unit), options.poster ?? {}, others);
+}
 
 /** The question where a plan's cards to swap are printed, in the step „Wo drucken?“. */
 const PLAN_CARDS_ON: EnglishFirst = {
@@ -272,7 +282,7 @@ export function PlanPrint({
   );
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const unit = usePosterUnit();
-  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
+  const formats = planFormats(plan, day, unit);
   // The ideas this chart can have, and those picked: stickers or a pen, the arrow, the „Jetzt“ field and Velcro where they exist.
   const extras = planExtras(shown, options);
   const onExtras = (next: PrintExtra[]) => {
@@ -574,9 +584,7 @@ function PlanPages({
   posterArrow: boolean;
 }) {
   const label = useStepLabel();
-  const landscape = orientation === "landscape";
-  const width = landscape ? A4.long : A4.short;
-  const height = landscape ? A4.short : A4.long;
+  const { width, height } = a4Size(orientation);
   const fields = planFields(plan, options);
   const look: PlanLook = { print: true, color: options.color, fields };
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
@@ -597,7 +605,7 @@ function PlanPages({
             today={day}
             day={day}
             look={look}
-            aspect={(width - 20) / (height - 40 - (arrow ? ARROW_STRIP_MM : 0))}
+            aspect={a4Paper("plan", orientation, arrow).aspect}
           />
         </div>
       )}

@@ -4,6 +4,7 @@ import { Choice } from "@/components/SettingControls";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { type Theme, themeVars } from "./catalog";
 import { DoorScale, useBesideDoor } from "./DoorScale";
+import { companionOn, posterPaper, posterTurn } from "./paperShape";
 import type { CardMm } from "./photo";
 import { useCardPlace } from "./PhotoPrint";
 import { SaveShare } from "./SaveShare";
@@ -193,20 +194,20 @@ export function PosterPrint({
   const t = useT();
   const sizeName = useSizeName();
   const format = posterFormat(formats, options);
-  const companion = format.companion ? companions.find((c) => c.id === options.companion) : undefined;
+  const companion = companionOn(format, options, companions);
   const big = formats.find((f) => f.companion);
   // Two charts stand one over the other: the poster stands. Otherwise as the grown-up turned it, lying by default.
   const turnable = format.shape === "standard" && !companion;
-  const turn = companion ? "portrait" : (options.turn ?? "landscape");
+  const turn = posterTurn(options, !!companion);
   const real = posterSize(format, turn);
   const layout = layoutSize(format, turn);
-  // Room for the heading and the goal, as on A4: what a collecting way's path and the plan's cards fit into.
-  const aspectOf = (height: number) => layout.width / Math.max(20, height - 40);
+  // What the cards are set out by, the same as while the chart is made (`paperShape.ts`); two charts share it alike.
+  const { aspect } = posterPaper(format, options, !!companion);
   const besideDoor = useBesideDoor();
   const [shownBig, setShownBig] = useState(false);
 
-  const own = sheet(aspectOf(companion ? (layout.height - COMPANION_GAP) / 2 : layout.height));
-  const other = companion?.sheet(aspectOf((layout.height - COMPANION_GAP) / 2));
+  const own = sheet(aspect);
+  const other = companion?.sheet(aspect);
   // The routine goes on top, the chart of stars below (T-39); two of a kind keep this one on top.
   const ownFirst = !(companion && !plan && companion.kind === "plan");
   const sheets = companion ? (ownFirst ? [own, other] : [other, own]) : [own];
@@ -379,9 +380,6 @@ export function PosterPrint({
     </div>
   );
 }
-
-/** The room between two charts on one poster, in the layout's millimetres (`.rw-poster-sheets`' gap). */
-const COMPANION_GAP = 6;
 
 /**
  * The grown-up's own size: width and height typed in the country's unit, kept as millimetres – the longer side lying
