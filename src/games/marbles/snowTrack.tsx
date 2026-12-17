@@ -14,6 +14,7 @@ import { TRACK_H } from "./track";
 import { anyStirring, Piece } from "./trackPieces";
 import { BOB, CHAIRLIFT, INRUN, JUMP, OUTRUN, railPath, SNOW_CUES, STRETCHES, UNDER } from "./trackStretches";
 import { type EndProps, INK, type ThingProps, type StretchArtProps, type TrackTheme } from "./trackTheme";
+import { SnowBoot } from "./boots";
 
 /** The snowman stands where the wooden run has its basket. */
 const SX = 1415;
@@ -456,6 +457,7 @@ export const SNOW_TRACK: TrackTheme = {
   shelf: "#8fbfe3",
   hopper: "#7fc8f8",
   tunnel: { fill: SNOW, lines: "#b5d7ef" },
+  Boot: SnowBoot,
   Thing: SnowThing,
   release: { marble: playPuff, tennis: playSqueak, iron: playRumble, apple: playBlub, bubble: playTwinkle },
   landSound: (kind) => (kind === "iron" ? playThump() : playPuff()),

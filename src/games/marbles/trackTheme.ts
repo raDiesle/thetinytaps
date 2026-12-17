@@ -113,6 +113,8 @@ export interface TrackTheme {
   shelf: string;
   hopper: string;
   tunnel: { fill: string; lines: string };
+  /** Its own boot, which kicks every thing on over row 2 (`boots.tsx`). */
+  Boot: ComponentType;
   /** Draws each of the five things. */
   Thing: ComponentType<ThingProps>;
   /** What each thing sounds like as it goes into the hopper, and as it lands at the end. */

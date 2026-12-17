@@ -32,6 +32,7 @@ import { EXTRA_SOUND_GAP_MS } from "@/lib/spacing";
 import { type ColorSort, INK, TrackLook, type TrackTheme } from "./trackTheme";
 import { BALL_R, type Pt } from "./path";
 import { type Quirk, quirkDealer } from "./trackQuirks";
+import { bootAngle, DRAWN_BACK, type Kick, KICK_LEAD, KICK_TURBO, KICK_TURBO_IRON, ready } from "./kicker";
 import { useDevice } from "@/lib/device";
 import { useAppLanguage, useT } from "@/lib/language";
 import { songBeat, songFor } from "./song";
@@ -44,7 +45,7 @@ import {
   playClick,
   playCountNote,
   playDeepNote,
-  playDing,
+  playClonk,
   playDrumNote,
   playKnock,
   playPlop,
@@ -98,6 +99,7 @@ import {
   SLOTS,
   TRACK_H,
   TUNNEL,
+  TURBO_FADE,
   ZIGS,
   type Piece,
   type Place,
@@ -112,7 +114,7 @@ import {
   Drum,
   FLAP_DOWN,
   FLAP_UP,
-  Gate,
+  Kicker,
   Hopper,
   inset,
   Loop,
@@ -152,9 +154,8 @@ const NUDGE_MS = 650;
 const NUDGE_H = 110;
 const TURBO_TAP = 0.8;
 const TURBO_MAX = 1.4;
-const TURBO_FADE = 0.55;
-/** How high a quirk throws a thing (`trackQuirks.ts`): a springy wall, the seesaw's fling, a drum's bounce, a hop in the lower stretch. */
-const QUIRK_HOP = { spring: 80, fling: 150, drum: 70, stretch: 90 };
+/** How high a quirk throws a thing (`trackQuirks.ts`): a springy wall, the seesaw's fling, a drum's bounce, a hop in the lower stretch, the boot's big kick. */
+const QUIRK_HOP = { spring: 80, fling: 150, drum: 70, stretch: 90, kick: 100 };
 /** When a hop's landing thump sounds, in seconds. */
 const HOP_LAND_S = (NUDGE_MS / 1000) * 0.9;
 /** The bars of row 9, first and last, whose scale a thing with the quirk `scaleDown` plays downwards. */
@@ -443,8 +444,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   /** The key held down just now, so its cap on the screen goes down too (the picture is drawn on every frame anyway). */
   const held = useRef<string | null>(null);
   const { touchOnly } = useDevice();
-  /** When a finger last tapped the barrier (K-02), which always stays up: nothing waits behind it for a tap. */
-  const gateTapped = useRef(-Infinity);
+  /** What the boot over row 2 is doing (K-27). */
+  const kick = useRef<Kick>({ kind: "rest" });
   /** Since when nothing is on the run (ms; Infinity while something is), for the camera to go back up (`LOOK_UP_AFTER_MS`). */
   const emptySince = useRef(Infinity);
   /** The switch (K-01): the way it is set to, its flap's angle, when a marble last knocked the flap, and when it flips by itself. */
@@ -513,7 +514,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     });
     if (inView("seesaw")) seesawTapped.current = t;
     if (inView("basket")) basketTapped.current = t;
-    if (inView("gate")) gateTapped.current = t;
+    if (inView("kick")) kickAir(t);
     if (inView("flap")) flapHit.current = t;
     if (inView("loop")) looped.current = t;
     sound(playTwinkle);
@@ -642,8 +643,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
           sound(() => playHop(HOP_LAND_S));
         }
         break;
-      case "gate":
-        if (has(m, "gateDip")) ringGate(t);
+      case "kick":
+        kicked(m, t);
         break;
       case "basket":
         break;
@@ -816,10 +817,49 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     });
   };
 
-  /** A tap on the barrier (K-02), which stays up: it wobbles and rings its little bell. */
-  const ringGate = (t: number) => {
-    gateTapped.current = t;
-    sound(playDing);
+  /** The boot over row 2 (K-27) swings at the first thing that comes near it, and is drawn back again after its kick. */
+  const swingBoot = (t: number) => {
+    const { section, s } = routes.kick;
+    const now = kick.current;
+    if (now.kind === "swing") {
+      const m = marbles.current.find((it) => it.id === now.id);
+      now.k = m ? 1 - (s - m.s) / KICK_LEAD : 1;
+      return;
+    }
+    const from = bootAngle(now, t);
+    if (now.kind !== "rest" && from === DRAWN_BACK) kick.current = { kind: "rest" };
+    if (!ready(from)) return;
+    const next = marbles.current.find((m) => m.section === section && m.s < s && s - m.s <= KICK_LEAD);
+    if (next) kick.current = { kind: "swing", id: next.id, from, k: 1 - (s - next.s) / KICK_LEAD };
+  };
+
+  /**
+   * The boot meets a thing and kicks it on: off it zooms, one thing in a few high through the air (`bigKick`), the soap
+   * bubble floats up, and the iron ball hardly minds while the foot comes back trembling. A thing that came too soon
+   * after the last kick just rolls on.
+   */
+  const kicked = (m: Marble, t: number) => {
+    const now = kick.current;
+    if (now.kind !== "swing" || now.id !== m.id) return;
+    const iron = m.kind === "iron";
+    cheer(m, t);
+    boost(m, iron ? KICK_TURBO_IRON : KICK_TURBO);
+    sound(iron ? playClonk : () => playKnock(300));
+    // Never up into a part that hides it or carries it: it would show over that part's roof.
+    const ahead = routes.sections[m.section + 1];
+    const open = ahead.kind === "spot" && !routes.pieces[ahead.spot][build.current[ahead.spot]].zones.some((z) => z.inside || z.carry || z.scale);
+    if (open && (has(m, "bigKick") || m.kind === "bubble") && !iron) {
+      hopUp(m, t, QUIRK_HOP.kick);
+      sound(playBoing);
+    }
+    kick.current = { kind: "after", at: t, speed: m.v * ROLLER[m.kind].pace * (1 + m.turbo), sore: iron };
+  };
+
+  /** A finger on the boot (or Enter, or the song's dance): it kicks into the air, unless it is kicking just now. */
+  const kickAir = (t: number) => {
+    if (kick.current.kind !== "rest") return;
+    kick.current = { kind: "air", at: t };
+    sound(playWhoosh);
   };
 
   /** A rider calls „Juhuu!“, unless one called a moment ago (`RIDER_CALL_GAP_MS`); `always` for its climb out of the basket. */
@@ -915,6 +955,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       m.lastLift = up;
       m.y = pt.y - up;
     }
+    swingBoot(t);
     const arrived = marbles.current.filter((m) => m.section === lastSection && m.s >= routeOf(m).total);
     if (arrived.length) {
       marbles.current = marbles.current.filter((m) => !arrived.includes(m));
@@ -1087,7 +1128,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       flip(e.key === "ArrowLeft" ? "left" : "right");
     } else if (e.key === "Enter" || e.key === "ArrowDown") {
       e.preventDefault();
-      ringGate(levelNow());
+      kickAir(levelNow());
     } else if (place >= 0) take(place);
     else open();
   });
@@ -1304,15 +1345,15 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
               </g>
             )}
 
-            {/* The barrier before the funnel, always up: a tap rings it (K-02) */}
+            {/* The boot that kicks everything on towards the third spot by itself (K-27); a tap has it kick into the air */}
             <g
               data-tap
               onPointerDown={(e) => {
                 tapped(e);
-                ringGate(levelNow());
+                kickAir(levelNow());
               }}
             >
-              <Gate rang={age(gateTapped.current)} />
+              <Kicker angle={bootAngle(kick.current, t)} />
             </g>
 
             {/* The switch at the end of row 3: a tap flips it (K-01) */}

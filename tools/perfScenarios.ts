@@ -570,7 +570,7 @@ export const SCENARIOS: Scenario[] = [
   },
   { name: "kettenreaktion", path: "/kettenreaktion/", parts: [{ label: "Erstes Level", before: [START, { wait: 1500 }], ms: 10000, tap: TAPS }] },
   {
-    // The marble run's camera following three things down the wall (the barrier always up): the picture that
+    // The marble run's camera following three things down the wall: the picture that
     // moves most, and stuttered on phones while the camera was a changing viewBox.
     name: "kugelbahn",
     path: "/kettenreaktion/",
