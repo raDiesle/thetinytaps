@@ -135,8 +135,8 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * step be tapped, where the chart is made already (under „Bearbeiten“). **„Zurück“ and „Weiter“ stand side by side at
  * the row's start on every step** (user requests, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“,
  * then „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘ und Text soll immer gleich
- * ‚Weiter‘ heißen“), both in the row's own height so it grows no taller: „Zurück“ one step back, „Weiter“ (`next`) on
- * with the answer picked on the step – always that one word, never „Weiter zu Stil“ –, yellow, and glowing plainly once
+ * ‚Weiter‘ heißen“), and the row grows no taller for them: „Zurück“ one step back, „Weiter“ (`next`) on
+ * with the answer picked on the step – always that one word, never „Weiter zu Stil“ –, big and green, and glowing plainly once
  * something was picked or changed on the step (`changed`, `NextButton`). Where a step has no way back (the first) or on
  * (the print) its button's place stays, unseen, so the steps never move. The picked card's own „Weiter“ and a second
  * tap on it go on too (`OptionCard onNext`). **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position
@@ -288,8 +288,9 @@ export interface StepNext {
 }
 
 /**
- * „Weiter“, right beside „Zurück“ (user request, 7 December 2026): yellow with its arrow in a white round, as high as
- * „Zurück“, always the one word „Weiter“. Once something was picked or changed on the step it glows plainly – a warm
+ * „Weiter“, right beside „Zurück“ (user request, 7 December 2026): strong green with white words and its arrow in a white
+ * round, clearly bigger than „Zurück“ (user request, 17 December 2026: „größer und auffälliger“; yellow and as high as
+ * „Zurück“ it was overlooked), always the one word „Weiter“. Once something was picked or changed on the step it glows plainly – a warm
  * ring and halo on a layer of its own, swelling once at each change and settling, never a pulse that goes on (user
  * requests, 7 December 2026: first „nicht zu stark“, then „das visuelle Highlighten soll stärker werden“). It asks
  * `screenTap`, so a double click on it takes one step, though the next step's „Weiter“ lies under the pointer. With
@@ -338,7 +339,7 @@ function NextButton({ step, next }: { step: WizardStep; next?: StepNext }) {
       <span ref={glow} className="rw-step-next-glow" aria-hidden />
       <span className="rw-step-next-word">{word}</span>
       <span className="rw-step-next-arrow" aria-hidden>
-        →
+        <NextArrow />
       </span>
     </button>
   );
@@ -510,6 +511,7 @@ export function OptionCard({
   note,
   recommended = false,
   onNext,
+  lit,
 }: {
   selected: boolean;
   onClick: () => void;
@@ -529,6 +531,8 @@ export function OptionCard({
   recommended?: boolean;
   /** Goes on with this answer: „Weiter“ on the picked card, or a tap on the card while it is picked (the step's „Weiter“ beside „Zurück“ does too). */
   onNext?: () => void;
+  /** Each change of it lights „Weiter“ on the picked card: a tap that looked for the way on (the wizard's preview). */
+  lit?: number;
 }) {
   const t = useT();
   const points = !!note || pros.length + cons.length > 0;
@@ -578,21 +582,82 @@ export function OptionCard({
         )}
       </button>
       {/* Beside the card's button, never inside it: a button can't hold another. */}
-      {selected && onNext && (
-        <button
-          type="button"
-          className="rw-option-next"
-          title={`${t(NEXT)}: ${title}`}
-          aria-label={`${t(NEXT)}: ${title}`}
-          onClick={() => screenTap() && onNext()}
-        >
-          <span aria-hidden>{t(NEXT)}</span>
-          <span className="rw-option-next-arrow" aria-hidden>
-            →
-          </span>
-        </button>
-      )}
+      {selected && onNext && <OptionNext title={title} onNext={onNext} lit={lit} />}
     </div>
+  );
+}
+
+/**
+ * „Weiter“ on the picked card's foot, in a steady halo; where a tap looked for the way on (`lit` changes) it lights up
+ * plainly: button and halo swell three times and settle (user request, 17 December 2026: „soll der ‚Weiter‘-Button
+ * direkt an der Option deutlicher aufleuchten“) – never a pulse that goes on.
+ */
+function OptionNext({ title, onNext, lit }: { title: string; onNext: () => void; lit?: number }) {
+  const t = useT();
+  const button = useRef<HTMLButtonElement>(null);
+  const glow = useRef<HTMLSpanElement>(null);
+  const seen = useRef(lit);
+  useEffect(() => {
+    if (seen.current === lit) return;
+    seen.current = lit;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timing = { duration: 550, iterations: 3, easing: "ease-in-out" };
+    button.current?.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], timing);
+    glow.current?.animate?.([{ opacity: 0.45 }, { opacity: 1 }, { opacity: 0.45 }], timing);
+  }, [lit]);
+  return (
+    <button
+      ref={button}
+      type="button"
+      className="rw-option-next"
+      title={`${t(NEXT)}: ${title}`}
+      aria-label={`${t(NEXT)}: ${title}`}
+      onClick={() => screenTap() && onNext()}
+    >
+      <span ref={glow} className="rw-option-next-glow" aria-hidden />
+      <span aria-hidden>{t(NEXT)}</span>
+      <span className="rw-option-next-arrow" aria-hidden>
+        <NextArrow />
+      </span>
+    </button>
+  );
+}
+
+/** The arrow of every „Weiter“: drawn, so it is thick and sits in the middle of its round. */
+function NextArrow() {
+  return (
+    <svg viewBox="0 0 24 24">
+      <path d="M4 12 h15 M12.5 5.5 l6.5 6.5 -6.5 6.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** „Vorschau“: the word of `PreviewMark`, and the name of the wizard's previews. */
+export const PREVIEW: EnglishFirst = { en: "Preview", de: "Vorschau", zh: "预览", hi: "झलक", es: "Vista previa", ar: "معاينة", ru: "Предпросмотр" };
+
+/**
+ * An eye and „Vorschau“ on a small sign over a sheet's top edge, on every step of the wizard where the sheet only shows
+ * what the options above make and nothing on it is changed – „Art“, „Ansicht“, „Stil“ and the print (user request, 17
+ * December 2026: „dass klar ist, dass das Bild unter den Optionen im Wizard ein Vorschaubild ist“). Never tapped itself,
+ * and never on paper, which is drawn on its own (`PrintRoot`).
+ */
+export function PreviewMark() {
+  const t = useT();
+  return (
+    <span className="rw-preview-mark" aria-hidden>
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M2 12 C5.5 6.2 9 4.8 12 4.8 S18.5 6.2 22 12 C18.5 17.8 15 19.2 12 19.2 S5.5 17.8 2 12 z"
+          fill="#fff"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <circle cx="12" cy="12" r="4" fill="currentColor" />
+        <circle cx="13.5" cy="10.5" r="1.3" fill="#fff" />
+      </svg>
+      {t(PREVIEW)}
+    </span>
   );
 }
 

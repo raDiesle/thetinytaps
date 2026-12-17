@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Board } from "./board";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
-import { screenChanged } from "@/lib/tapGuard";
+import { screenChanged, screenTap } from "@/lib/tapGuard";
 import { useTimers } from "@/lib/timers";
 import { NO_LINKED } from "./board";
 import { BoardSheet } from "./BoardSheet";
@@ -29,7 +29,20 @@ import {
 import { Editor } from "./Editor";
 import { printsCards } from "./PlanPrint";
 import { PlanSheet } from "./PlanSheet";
-import { type MakeStep, makeSteps, OptionCard, OptionRow, STEP_WORDS, type StepNext, StepRow, WIZARD_QUESTIONS, type WizardStep } from "./PrintSteps";
+import {
+  type MakeStep,
+  makeSteps,
+  NEXT,
+  OptionCard,
+  OptionRow,
+  PREVIEW,
+  PreviewMark,
+  STEP_WORDS,
+  type StepNext,
+  StepRow,
+  WIZARD_QUESTIONS,
+  type WizardStep,
+} from "./PrintSteps";
 
 export type { Draft } from "./ChartEditor";
 
@@ -143,8 +156,11 @@ export function Wizard({
   const [chosen, setChosen] = useState<ChartKind | undefined>(() => (chart || start ? kindOf(draft) : undefined));
   // „Mehr“ tapped, or a kind from behind it already picked: all kinds are shown, and stay so.
   const [allKinds, setAllKinds] = useState(() => !FIRST_KINDS.includes(kindOf(draft)));
-  // How often the preview was tapped: each time „Weiter“ lights, the way on it points to.
+  // How often the preview was tapped before anything was picked: each time both „Weiter“ light, the way on it points to.
   const [pointed, setPointed] = useState(0);
+  // The questions answered by a tap on one of their cards, not only standing on the recommended or the chart's own
+  // answer: a tap on the preview below then goes on.
+  const [answered, setAnswered] = useState<{ kind?: boolean; span?: boolean }>({});
   const [chosenSpan, setChosenSpan] = useState<SpanId>(() => spanShownFirst(draft, spansOf(draft)));
   // The furthest stage reached (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner
   // vorherigen Auswahl zum gleichen Schritt springen“): back on a question, the steps reached before stay a tap away as
@@ -194,8 +210,8 @@ export function Wizard({
     setChosenSpan(spanShownFirst(made, madeSpans));
     go(madeSpans.length ? "span" : "edit", made !== draft);
   };
-  // A tap on a question's preview goes nowhere (user request, 17 December 2026): it says to go step by step, its
-  // question first, and lights „Weiter“.
+  // A tap on a question's preview before a card was tapped (user request, 17 December 2026): it only lights „Weiter“,
+  // on the picked card above all.
   const pointOn = () => {
     setPointed((n) => n + 1);
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -252,8 +268,12 @@ export function Wizard({
                 picture={<KindPic id={choice.id} />}
                 title={t(choice.label)}
                 note={t(KIND_HINTS[choice.id])}
-                onClick={() => setChosen(choice.id)}
+                onClick={() => {
+                  setChosen(choice.id);
+                  setAnswered({ kind: true });
+                }}
                 onNext={() => pickKind(choice.id)}
+                lit={pointed}
               />
             ))}
             {!allKinds && (
@@ -272,8 +292,8 @@ export function Wizard({
               key={chosen}
               title={t(CHART_KINDS.find((choice) => choice.id === chosen)?.label ?? CHART_KINDS[0].label)}
               draft={shown}
-              step={1}
-              onTap={pointOn}
+              onNext={answered.kind ? () => pickKind(chosen) : undefined}
+              onPoint={pointOn}
             />
           )}
         </section>
@@ -289,12 +309,16 @@ export function Wizard({
                 picture={<SpanPic id={s.id} />}
                 title={t(s.label)}
                 note={s.hint ? t(s.hint) : undefined}
-                onClick={() => setChosenSpan(s.id)}
+                onClick={() => {
+                  setChosenSpan(s.id);
+                  setAnswered((was) => ({ ...was, span: true }));
+                }}
                 onNext={() => onStep("edit")}
+                lit={pointed}
               />
             ))}
           </OptionRow>
-          <ChoiceShown key={span.id} title={t(span.label)} draft={shown} step={2} onTap={pointOn} />
+          <ChoiceShown key={span.id} title={t(span.label)} draft={shown} onNext={answered.span ? () => onStep("edit") : undefined} onPoint={pointOn} />
         </section>
       )}
       {(stage === "edit" || stage === "style") && (
@@ -324,21 +348,26 @@ export function Wizard({
  * read out). It is only as tall as the screen leaves below the cards (`--wiz-room`), so cards and preview are seen
  * together without scrolling (user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
  * scrollen“) – and a tap on a card never scrolls the page to it (same day: „den Scroll zum Planer … nicht machen“).
- * It is only a preview: a tap on it never goes on to „Bearbeiten“ but lays a slip over it that says to go step by step –
- * choose at this question's number (`step`) above, then „Weiter“, which lights with it (`onTap`; user request, 17
- * December 2026: „dem User klar gemacht wird, dass man dem Wizard folgen muss“). One button covers the whole sheet, so
+ * That it is only a preview says the eye on its top edge (`PreviewMark`). A tap on it goes on to the next step, as
+ * „Weiter“ does, once a card of the question was tapped (`onNext`); before that a few words ask to choose above and
+ * „Weiter“ on the picked card lights (`onPoint`; user request, 17 December 2026). One button covers the whole sheet, so
  * nothing drawn on it is tapped by itself; another answer takes the slip away (the preview is keyed by it).
  */
-function ChoiceShown({ title, draft, step, onTap }: { title: string; draft: Draft; step: number; onTap: () => void }) {
+function ChoiceShown({ title, draft, onNext, onPoint }: { title: string; draft: Draft; onNext?: () => void; onPoint: () => void }) {
   const t = useT();
   const { later, clearAll } = useTimers();
   const [told, setTold] = useState(false);
-  const tell = () => {
+  const tap = () => {
+    if (onNext) {
+      if (screenTap()) onNext();
+      return;
+    }
     clearAll();
     setTold(true);
     later(() => setTold(false), TOLD_MS);
-    onTap();
+    onPoint();
   };
+  const name = `${t(onNext ? NEXT : PREVIEW)}: ${title}`;
   const box = useRef<HTMLElement>(null);
   // Measured from the page's top, not the window's, so a scrolled page keeps the same size.
   useLayoutEffect(() => {
@@ -361,14 +390,10 @@ function ChoiceShown({ title, draft, step, onTap }: { title: string; draft: Draf
         ) : (
           <BoardSheet board={draft.board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={PREVIEW_ASPECT} />
         )}
-        <button type="button" className="rw-wiz-tap" title={t(PREVIEW)} aria-label={`${t(PREVIEW)}: ${title}`} onClick={tell} />
+        <button type="button" className={`rw-wiz-tap${onNext ? " rw-wiz-tap-on" : ""}`} title={onNext ? name : t(PREVIEW)} aria-label={name} onClick={tap} />
+        <PreviewMark />
         <p className="rw-wiz-told" role="status">
-          {told && (
-            <span>
-              <strong>{t(STEP_BY_STEP)}</strong>
-              {t(CHOOSE_FIRST).replace("{n}", String(step))}
-            </span>
-          )}
+          {told && <span>{t(CHOOSE_ABOVE)}</span>}
         </p>
       </div>
     </section>
@@ -384,32 +409,18 @@ const PREVIEW_FOOT = 12;
 /** The preview's sheet: an A4 page on its side, as most charts print. */
 const PREVIEW_ASPECT = 297 / 210;
 
-/** The preview's name, before the answer it shows. */
-const PREVIEW: EnglishFirst = { en: "Preview", de: "Vorschau", zh: "预览", hi: "झलक", es: "Vista previa", ar: "معاينة", ru: "Предпросмотр" };
-
 /** How long the slip over a tapped preview stays. */
-const TOLD_MS = 7000;
+const TOLD_MS = 2500;
 
-/** The slip over a tapped preview: its first words … */
-const STEP_BY_STEP: EnglishFirst = {
-  en: "One step at a time",
-  de: "Schritt für Schritt",
-  zh: "一步一步来",
-  hi: "एक-एक कदम करके",
-  es: "Paso a paso",
-  ar: "خطوة بخطوة",
-  ru: "Шаг за шагом",
-};
-
-/** … and what to do first, {n} the number of the step shown. */
-const CHOOSE_FIRST: EnglishFirst = {
-  en: "This is only a preview. First choose above for step {n}, then “Next”. You can change the chart after that.",
-  de: "Das ist nur die Vorschau. Erst oben bei Schritt {n} auswählen, dann „Weiter“. Bearbeiten können Sie danach.",
-  zh: "这只是预览。请先在上方完成第 {n} 步的选择，再点“下一步”，之后就可以编辑。",
-  hi: "यह सिर्फ़ झलक है। पहले ऊपर चरण {n} में चुनें, फिर “आगे”। उसके बाद आप इसे बदल सकते हैं।",
-  es: "Esto es solo una vista previa. Primero elija arriba en el paso {n} y luego «Siguiente». Después podrá editar la tabla.",
-  ar: "هذه معاينة فقط. اختاروا أولًا في الأعلى في الخطوة {n}، ثم «التالي». بعد ذلك يمكنكم التعديل.",
-  ru: "Это только предпросмотр. Сначала выберите вариант выше на шаге {n}, затем «Далее». Изменить таблицу можно потом.",
+/** The slip over a preview tapped before anything was picked: these few words, never a whole explanation. */
+const CHOOSE_ABOVE: EnglishFirst = {
+  en: "Please choose above",
+  de: "Bitte oben auswählen",
+  zh: "请在上方选择",
+  hi: "कृपया ऊपर चुनें",
+  es: "Elija arriba, por favor",
+  ar: "يُرجى الاختيار في الأعلى",
+  ru: "Пожалуйста, выберите выше",
 };
 
 /** The slip beside the first two kinds that brings the others … */
