@@ -231,7 +231,7 @@ on its left and little on its right, the picture, sky or emoji filling it (user 
 with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`) – yet never
 more than `PART_SIGN_SHARE` (30 %) of the sheet's width, and **a card never changes its shape to fill a row**: a part's
 line gives its cards the row's height only while they fit side by side (`--n`, `--ratio` on `.pl-steps.pl-line`), else
-they get smaller, and a row taller than wide (an upright poster) lays its cards out in rows of their own (`tallRows`).
+they get smaller, and a row taller than wide (an upright poster) lays its cards out in rows of their own (`dayLayout`).
 On a 50 × 70 cm poster standing upright the sign took more than half of each row and the line squeezed the cards into
 strips, which the photo cards, measured on these places, copied as 4 × 30 cm strips (7 December 2026; `plan.test.ts`). Cards are not
 numbered unless „Nummern“ in „Stil“ says so (`Plan.numbers`, user feedback, November 2026; a look of the sheet, shown as
@@ -1189,6 +1189,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `FirstThen` (`pairLayout`), `WeekColumns` (moons for the nights until a day), `Countdown` (a field of `NightCard`s,
   each the night's picture `NightPic` over one `StarFields` ring, ➜ the big day's card; once the big day has come only the card, big and golden). No date on the sheet: only a printed
   plan whose weekdays differ names its weekday.
+- `dayLayout.ts` – how a day's times of day share the sheet: each line's rows and height, and how wide its sign may be.
 - `cardDrag.tsx` – moving a plan's cards and a week's rows by dragging them while the plan is made (`cardDrag.test.ts`).
 - `PlanScreen.tsx` – the sheet on screen and the tick flow (below);
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
@@ -1312,7 +1313,8 @@ Only on the screen: the printed card keeps its own words.
   between them, so as many as possible fit a row.
 - In Jetzt – Dann every card stays fixed on one sheet in reading order and only a marker moves to show the card to do
   – on screen a paper arrow cut by hand, red card with a strip of tape, as one a family would make (user feedback,
-  November 2026), and on paper the room under every card where the real one goes – that is the default, since nothing is cut out and one sheet is the whole plan (user feedback, November 2026). The
+  November 2026), and on paper a narrow strip under every card where the real one goes (its head lies over the card's foot; never more
+  room than that under all the cards for an arrow pointing at one, 17 December 2026) – that is the default, since nothing is cut out and one sheet is the whole plan (user feedback, November 2026). The
   card that moves into a „Jetzt“ field is a variant (`nowField`), and its cost is said plainly wherever it is chosen
   (the print step's tile) and printed: its cards are printed separately, cut out and fixed with Velcro (`NOW_WAYS`'
   notes, `printsCards`). With the field, „Jetzt“ stands apart: its card big on a lit panel under a 👇 on a
@@ -1356,8 +1358,13 @@ Only on the screen: the printed card keeps its own words.
   them out anew (`plan.test.ts`). New cards come from the ＋ on a card's edge (`InsertCard`), a new night from the ＋ at
   the last night's edge.
 - A Jetzt – Dann's parts share the sheet's width, never leaving it empty on one side (user request, 4 December 2026:
-  the room on the right is the reward's, and only a Belohnungstafel has one): each part's line is laid out on its own
-  (`planLayout` per line in `DaySteps`), and a line in one row spreads its cards evenly across it (`.pl-line`,
+  the room on the right is the reward's, and only a Belohnungstafel has one), and **its pictures are as big as they can be
+  for every number of cards, above all in height** (user request, 17 December 2026: five cards in a part stood small,
+  with room left between and below them): `dayLayout` sets all the lines at once, trying every way to put them into rows
+  and giving each the height its cards need, never all alike – a line already as wide as the sheet leaves its spare
+  height to the others. It judges all the pictures together, small ones counting most, never the smallest alone (that
+  took a fifth from the others for one pixel more). A change there is looked at with 1 to 7 cards a part, uneven ones
+  too (5/2/3), with and without stars, lying and upright. A line in one row spreads its cards evenly across it (`.pl-line`,
   `space-evenly`), so a part of three cards beside one of four stands as wide as it.
 - A card standing alone in the row (the others in the Fertig-Kiste) keeps a card's shape: a day's slot is never wider
   than tall, or the last card stretched across the whole sheet.

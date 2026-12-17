@@ -372,7 +372,8 @@
   justify-content: center;
   /* Never more than `PART_SIGN_SHARE` of the sheet's width: on an upright poster a row is taller than its share of the
      width, and a square of its whole height took more than half of it, pressing the cards into strips (7 December 2026). */
-  height: min(90%, 30cqw);
+  /* And never taller than one of its cards (`--pl-sign`, `--rows` from `dayLayout`), so it leaves them the width. */
+  height: min(90% / var(--rows, 1), 30cqw, var(--pl-sign, 30cqw));
   aspect-ratio: 1;
   container-type: size;
 }
@@ -438,6 +439,17 @@
   min-width: 0;
 }
 
+/* Cards in several rows keep their shape in their places too, as big as the grid's cells let them. */
+.pl-steps.pl-fit {
+  container-type: size;
+  min-width: 0;
+}
+
+.pl-steps.pl-fit > .pl-slot {
+  align-self: center;
+  height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1));
+}
+
 /* A part's line shorter than the sheet is wide: its cards spread over it, never all on the left with the sheet's right
    empty (user request, 4 December 2026 – that room is the reward's only on a Belohnungstafel). */
 .pl-steps.pl-line {
@@ -457,16 +469,17 @@
 }
 
 /*
- * Jetzt – Dann with a marker: every card keeps its place, leaving room below it for the marker – an arrow cut out of
- * card, as one at home would be (`PaperArrow`) – which points up at the card to do, its tip over the card's lower edge
- * (no word stands there). It slides on after a tap (PlanScreen).
+ * Jetzt – Dann with a marker: every card keeps its place, and the marker – an arrow cut out of card, as one at home
+ * would be (`PaperArrow`) – points up at the card to do, lying over the card's lower edge and reaching into the gap
+ * below it (no word stands there). It slides on after a tap (PlanScreen). Only a narrow strip is kept for it: a sixth of
+ * every card's height once stood empty under the pictures (user request, 17 December 2026).
  */
 .pl-marked .pl-slot {
   position: relative;
 }
 
 .pl-marked .pl-slot > .pl-card {
-  margin: 1.5cqmin 1.5cqmin 17cqmin;
+  margin: 1.5cqmin 1.5cqmin 5cqmin;
 }
 
 .pl-paper-arrow {
@@ -477,10 +490,10 @@
 .pl-marker {
   position: absolute;
   z-index: 1;
-  bottom: 0;
+  bottom: -5cqmin;
   left: 50%;
-  width: 30cqmin;
-  height: 36cqmin;
+  width: 24cqmin;
+  height: 28.8cqmin;
   translate: -50% 0;
   rotate: -7deg;
   filter: drop-shadow(0 0.8cqmin 0.8cqmin #0004);
@@ -2614,6 +2627,16 @@
 .pl-editing .pl-steps.pl-gap-grid {
   column-gap: 0.5cqmin;
   margin-inline: -0.5cqmin;
+}
+
+/* Before the first of several rows the ＋ lies wholly on the cards' side: half of it lay over the ⇄ of the part's sign. */
+.pl-row-named > .pl-steps.pl-gap-grid > .pl-gap:first-child > .pl-gap-add {
+  left: clamp(12px, 2cqmin, 17px);
+}
+
+/* Nor do a card's − ＋ hang down onto the ⇄ of the card in the row below: there they lie further up on their own card. */
+.pl-steps.pl-gap-grid .pl-card > .pl-star-step {
+  bottom: calc(-0.15 * var(--pl-step));
 }
 
 .pl-gap {
