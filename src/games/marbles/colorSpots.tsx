@@ -178,7 +178,7 @@ const PinwheelPaper = memo(function PinwheelPaper() {
 });
 
 /** A big paper pinwheel on a striped stick; it turns with the marble that rides it and slowly comes to rest. */
-function PinwheelArt({ slot, layer, ages: [hit], angle }: SpotArtProps) {
+function PinwheelArt({ slot, layer, angle, turning }: SpotArtProps) {
   const { w, h } = slotSize(slot);
   if (layer === "front") return null;
   const x = w / 2;
@@ -194,7 +194,7 @@ function PinwheelArt({ slot, layer, ages: [hit], angle }: SpotArtProps) {
         layer="back"
         box={{ x: x - r, y: PIN.v - r, w: 2 * r, h: 2 * r }}
         turn={{ deg: (Math.abs(angle) * 180) / Math.PI, x, y: PIN.v }}
-        rest={!stirring(hit)}
+        rest={!turning}
       >
         <g transform={`translate(${x} ${PIN.v})`}>
           <PinwheelPaper />

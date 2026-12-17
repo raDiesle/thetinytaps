@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { BRIGHT_COLORS } from "@/components/TapFeedback";
 import {
+  boxSize,
   cameraLayer,
   cameraPoint,
+  glide,
   gliding,
   type LevelProps,
   useAnyKey,
@@ -85,6 +87,7 @@ import {
   ROW6,
   ROW7,
   ROW8,
+  type Row,
   ROW9,
   ROLL,
   ROLLER,
@@ -168,6 +171,10 @@ const QUIRK_TURBO = 1;
 const STREAKS_FROM = 0.15;
 /** Just before and in the tunnel nothing hops, or it would show over the tunnel's roof. */
 const NO_HOP = { x0: TUNNEL.x0 - 260, x1: TUNNEL.x1 + BALL_R };
+/** A flap or plank this close to where it goes (degrees) is there: less than a tenth of a pixel at its end. */
+const NEAR_DEG = 0.05;
+/** A spot's wheel turning slower than this (radians a second) stands still: its rim would creep on by about a pixel more. */
+const SPIN_REST = 0.03;
 /** A tap on the seesaw holds it tipped this long. */
 const SEESAW_TAP_MS = 380;
 const GLITTER_MS = 900;
@@ -179,6 +186,8 @@ const AUTO_FLIP_MS = 700;
 const CHEER_MS = 900;
 /** Riders call „Juhuu!“ at most this often, all of them together, so curves one after the other never make a din. */
 const RIDER_CALL_GAP_MS = 2 * EXTRA_SOUND_GAP_MS;
+/** How long a bar of the xylophone dips and shines after a hit. */
+const BAR_S = 1;
 /** In the basket a rider climbs out onto its ball, then waves: how long each takes, in seconds after it came to rest. */
 const CLIMB_S = 0.55;
 const WAVE_S = 1.8;
@@ -451,6 +460,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   /** The switch (K-01): the way it is set to, its flap's angle, when a marble last knocked the flap, and when it flips by itself. */
   const way = useRef<Way>("right");
   const flap = useRef(FLAP_UP);
+  /** The angle the flap goes to, the way it is set. */
+  const flapTo = () => (way.current === "left" ? FLAP_DOWN : FLAP_UP);
   const flapHit = useRef(-Infinity);
   const flipAt = useRef(Infinity);
   /** When a tap or key last reached the run (ms): what it set off draws until `SETTLED_S` later. */
@@ -492,6 +503,12 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     if (bar === SONG_BARS - 1 && m.line % lines.length === lines.length - 1) dance(t);
   };
 
+  /** Whether the part `key` (see `heights`) is in the camera's view just now, or a little outside it. */
+  const inView = (key: string) => {
+    const cam = camera.current;
+    return (heights.get(key) ?? []).some((y) => y > cam.y - DANCE_MARGIN && y < cam.y + cam.h + DANCE_MARGIN);
+  };
+
   /**
    * The song is over: every part of the run the camera shows sways, swings, flashes or hops once at the same moment,
    * with a soft twinkle. Only what is in view: the whole wall dancing at once made every part of its lower stretch a
@@ -499,8 +516,6 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
    * the fifth ending the German song (user feedback, 1 December 2026).
    */
   const dance = (t: number) => {
-    const cam = camera.current;
-    const inView = (key: string) => (heights.get(key) ?? []).some((y) => y > cam.y - DANCE_MARGIN && y < cam.y + cam.h + DANCE_MARGIN);
     const stir = (ats: number[], kind: string) => {
       for (let i = 0; i < ats.length; i++) if (inView(`${kind}:${i}`)) ats[i] = t;
     };
@@ -713,7 +728,8 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const put = (i: number, piece: Piece, t: number) => {
     build.current[i] = piece;
     keptBuilds.set(look.level, [...build.current]);
-    Object.assign(spots.current[i], { pending: null, swapped: t, hits: never(MAX_STEPS), angle: 0, spin: 0 });
+    // Out of the camera's view nobody sees it pop up.
+    Object.assign(spots.current[i], { pending: null, swapped: inView(`spot:${i}`) ? t : -Infinity, hits: never(MAX_STEPS), angle: 0, spin: 0 });
     sound(() => playKnock(520));
   };
 
@@ -902,7 +918,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       flipAt.current = Infinity;
       flip();
     }
-    flap.current += ((way.current === "left" ? FLAP_DOWN : FLAP_UP) - flap.current) * Math.min(1, dt * 14);
+    flap.current = glide(flap.current, flapTo(), dt * 14, NEAR_DEG);
     for (const m of marbles.current) {
       if (m.fly) {
         const k = (t - m.fly.at) / FLY_MS;
@@ -972,12 +988,13 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       if (spot.pending && !busy(i)) put(i, spot.pending, t);
       // A wheel turns while a marble rides it, then slowly stops.
       spot.spin = onWheel[i] ? SLOTS[i].dir * onWheel[i] : spot.spin * Math.exp(-dt * 1.2);
+      if (Math.abs(spot.spin) < SPIN_REST) spot.spin = 0;
       spot.angle += spot.spin * dt;
     });
     // The seesaw tips under a marble and swings back.
     const pushed = onSeesaw || t - seesawTapped.current < SEESAW_TAP_MS;
     const target = pushed ? SEESAW.tipped : SEESAW.rest;
-    tilt.current += (target - tilt.current) * Math.min(1, dt * (pushed ? 10 : 4));
+    tilt.current = glide(tilt.current, target, dt * (pushed ? 10 : 4), NEAR_DEG);
     if (glitters.current.some((g) => t - g.at >= GLITTER_MS)) glitters.current = glitters.current.filter((g) => t - g.at < GLITTER_MS);
     const panning = follow(dt);
     // Still while nothing is on the run, every part has swung back and the last tap's, key's or landing's wobble is over
@@ -989,9 +1006,9 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       marbles.current.length > 0 ||
       pops.current.length > 0 ||
       glitters.current.length > 0 ||
-      gliding(flap.current * 1000, (way.current === "left" ? FLAP_DOWN : FLAP_UP) * 1000) ||
-      gliding(tilt.current * 1000, target * 1000) ||
-      spots.current.some((spot) => Math.abs(spot.spin) > 0.001) ||
+      flap.current !== flapTo() ||
+      tilt.current !== target ||
+      spots.current.some((spot) => spot.spin !== 0) ||
       t - lastStir < SETTLED_S * 1000
     );
   });
@@ -1016,20 +1033,26 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
    */
   const follow = (dt: number) => {
     const cam = camera.current;
-    const el = box.current;
-    if (el?.clientWidth) cam.h = Math.min(TRACK_H + TOP_ROOM, Math.max(VIEW_H, (VIEW_W * el.clientHeight) / el.clientWidth));
-    const ys = marbles.current.filter((m) => m.id >= followFrom.current).map((m) => m.y);
-    let middle = landed.current.length && !lookingUp.current ? TRACK_H : -TOP_ROOM;
-    if (ys.length && !lookingUp.current) {
-      const lowest = Math.max(...ys);
-      middle = Math.max((Math.min(...ys) + lowest) / 2, lowest + LEAD_ROOM - cam.h / 2);
+    const fromY = cam.y;
+    const fromH = cam.h;
+    if (box.current) {
+      const { w, h } = boxSize(box.current);
+      cam.h = Math.min(TRACK_H + TOP_ROOM, Math.max(VIEW_H, (VIEW_W * h) / w));
     }
+    let highest = Infinity;
+    let lowest = -Infinity;
+    for (const m of marbles.current) {
+      if (m.id < followFrom.current) continue;
+      highest = Math.min(highest, m.y);
+      lowest = Math.max(lowest, m.y);
+    }
+    let middle = landed.current.length && !lookingUp.current ? TRACK_H : -TOP_ROOM;
+    if (lowest > -Infinity && !lookingUp.current) middle = Math.max((highest + lowest) / 2, lowest + LEAD_ROOM - cam.h / 2);
     const top = Math.min(TRACK_H - cam.h, Math.max(-TOP_ROOM, middle - cam.h / 2));
-    const from = { ...cam };
     cam.y += (top - cam.y) * Math.min(1, dt * CAMERA_PULL);
     cam.y = Math.min(TRACK_H - cam.h, Math.max(-TOP_ROOM, cam.y));
     // Whether the camera is still on its way (or the screen's shape changed it).
-    return gliding(from.y, top) || from.h !== cam.h;
+    return gliding(fromY, top) || fromH !== cam.h;
   };
 
   /** The ⬆ button (or the up arrow key, or the run being empty): back up to the shelf, to let out the next thing. */
@@ -1170,12 +1193,15 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
       age={age(spots.current[i].swapped)}
       ages={settledAges(look.level, `spot:${build.current[i]}`, spots.current[i].hits.map(age))}
       angle={spots.current[i].angle}
+      turning={spots.current[i].spin !== 0}
       layer={layer}
     />
   );
   const cam = camera.current;
   const age = (hit: number) => Math.min(SETTLED_S, (t - hit) / 1000);
-  const barAges = bars.current.map(age);
+  // A row of the xylophone gets only its own bars' ages, and only while they ring: with all of them each of the four rows
+  // was drawn again in every frame a marble rolled over one, and for eight seconds after it.
+  const barAges = (row: Row) => bars.current.map((hit, i) => (BARS[i].row === row && stirring(age(hit), BAR_S) ? age(hit) : SETTLED_S));
   const cueAges = cues.current.map(age);
   const stretchAges = settledAges(look.level, "stretch", cueAges.slice(0, look.stretch.cues));
   /** Whether the wooden run's station stands at `place`, since this world has none of its own there. */
@@ -1197,6 +1223,12 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     const y = (hop?.y ?? l.from.y + (l.to.y - l.from.y) * k * k) - Math.abs(bounce) - (radius(l) - BALL_R) - (look.pileLift?.(end.fullAge) ?? 0);
     return { k, x, y };
   };
+  /** Whether a landed thing is still on its way in, bouncing, jumping after a tap or being lifted with the pile. */
+  const landedMoves = (l: Landed, i: number) =>
+    t - l.at < landMs ||
+    stirring((t - l.at - landMs) / 1000, wobbleSeconds(8)) ||
+    stirring(basketAge - i * 0.06, wobbleSeconds(6)) ||
+    (!!look.pileLift && end.fullAge >= 0 && end.fullAge < SETTLED_S);
   /**
    * How a rider sits just now (K-05): it hides its eyes on the seesaw, is turned over once in a paddle wheel (the way
    * the wheel turns), and cheers in the loop and a moment after a curve, the funnel, the trampoline or a tap.
@@ -1211,6 +1243,31 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
     tapped(e);
     playBar(i, levelNow());
   };
+
+  // What stands still for the whole run is built once: the same elements again, React passes them over without a look.
+  const boards = useMemo(() => SLOTS.map((slot, i) => <SpotBoard key={i} slot={slot} />), []);
+  const rails = useMemo(() => {
+    const wooden = (place: Place) => !look.stations?.[place];
+    return (
+      <>
+        <TrackRail a={{ x: ROW2.from.x + 10, y: ROW2.from.y - 1 }} b={ROW2.to} />
+        {wooden("swing") && <TrackRail a={{ x: ROW2B.from.x + 12, y: ROW2B.from.y - 1 }} b={ROW2B.to} />}
+        {[
+          ...ZIGS,
+          ROW4,
+          ROW6,
+          ROW8,
+          ...(wooden("left") ? [LEFT2] : []),
+          ...(wooden("hops") ? [ROW5, ROW5B] : []),
+          ...(wooden("hang") ? [ROW7] : []),
+          ...PLACE_NAMES.flatMap((place) => look.stations?.[place]?.rails ?? []),
+        ].map((row, i) => (
+          <TrackRail key={i} a={inset(row.from, row, 10)} b={row.to} />
+        ))}
+      </>
+    );
+  }, [look]);
+  const stretchRails = useMemo(() => look.stretch.rails.map((row, i) => <TrackRail key={i} a={inset(row.from, row, 10)} b={row.to} />), [look]);
 
   const layerBox = `0 ${-TOP_ROOM} ${VIEW_W} ${TRACK_H + TOP_ROOM}`;
   const layerStyle = cameraLayer(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
@@ -1236,35 +1293,19 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
             <look.Backdrop />
           </svg>
           <svg ref={svg} className="marble-camera" viewBox={layerBox} style={layerStyle} aria-label={label}>
-            {/* The boards the spots sit on */}
-            {SLOTS.map((slot, i) => (
-              <SpotBoard key={i} slot={slot} />
-            ))}
+            {boards}
 
             {/* Rows 1a and 1b with the xylophone */}
-            <Xylophone row={ROW1A} ages={barAges} onTap={tapBar} />
-            <Xylophone row={ROW1B} ages={barAges} onTap={tapBar} />
+            <Xylophone row={ROW1A} ages={barAges(ROW1A)} onTap={tapBar} />
+            <Xylophone row={ROW1B} ages={barAges(ROW1B)} onTap={tapBar} />
 
             {/* The ledge, the walls the marble turns at, and the rows */}
             <TrackRail a={{ x: LEDGE.x0, y: LEDGE.y }} b={{ x: LEDGE.x1, y: LEDGE.y }} />
             {routes.turns.map((turn, i) => (
               <Wall key={i} turn={turn} index={i} age={age(bumps.current[i])} />
             ))}
-            <TrackRail a={{ x: ROW2.from.x + 10, y: ROW2.from.y - 1 }} b={ROW2.to} />
-            {classic("swing") && <TrackRail a={{ x: ROW2B.from.x + 12, y: ROW2B.from.y - 1 }} b={ROW2B.to} />}
-            {[
-              ...ZIGS,
-              ROW4,
-              ROW6,
-              ROW8,
-              ...(classic("left") ? [LEFT2] : []),
-              ...(classic("hops") ? [ROW5, ROW5B] : []),
-              ...(classic("hang") ? [ROW7] : []),
-              ...PLACE_NAMES.flatMap((place) => look.stations?.[place]?.rails ?? []),
-            ].map((row, i) => (
-              <TrackRail key={i} a={inset(row.from, row, 10)} b={row.to} />
-            ))}
-            {classic("left") && <Xylophone row={LEFT1} ages={barAges} onTap={tapBar} />}
+            {rails}
+            {classic("left") && <Xylophone row={LEFT1} ages={barAges(LEFT1)} onTap={tapBar} />}
             {classic("round") && (
               <g
                 data-tap
@@ -1299,12 +1340,10 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                 }}
               />
             )}
-            <Xylophone row={ROW9} ages={barAges} onTap={tapBar} />
+            <Xylophone row={ROW9} ages={barAges(ROW9)} onTap={tapBar} />
 
             {/* The world's own stretch down the lower wall: its rails, and its towers, hills and things */}
-            {look.stretch.rails.map((row, i) => (
-              <TrackRail key={i} a={inset(row.from, row, 10)} b={row.to} />
-            ))}
+            {stretchRails}
             <StretchArt layer="back" ages={stretchAges} onTap={tapCue} />
             {stations("back")}
 
@@ -1332,7 +1371,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                 had the phone paint the wall's bands again in every frame of it (A-41). Its pin turns with it, unchanged. */}
                 <Layer
                   layer="back"
-                  rest={!gliding(tilt.current * 1000, SEESAW.rest * 1000) && !gliding(tilt.current * 1000, SEESAW.tipped * 1000)}
+                  rest={tilt.current === SEESAW.rest || tilt.current === SEESAW.tipped}
                   box={{ x: SEESAW.cx - SEESAW.half - 8, y: SEESAW.cy - 40, w: SEESAW.half * 2 + 16, h: 52 }}
                   turn={{ deg: tilt.current, x: SEESAW.cx, y: SEESAW.cy }}
                 >
@@ -1381,7 +1420,18 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                 const { k, x, y } = landedAt(l, i);
                 // A thing that becomes part of the end (a snowman's ball) is gone once it is there; a rider is drawn below.
                 if ((look.absorb && k >= 1) || l.rider) return null;
-                return <RollerBody key={l.id} kind={l.kind} color={l.color} look={l.look} x={x} y={y} spin={0} grow={1} />;
+                // A layer while it flies in, bounces or jumps; it takes no tap of its own there, the basket's is in front.
+                return (
+                  <Layer
+                    key={l.id}
+                    layer="back"
+                    rest={!landedMoves(l, i)}
+                    box={{ x: l.to.x - 40, y: l.to.y - 40, w: 80, h: 80 }}
+                    turn={{ deg: 0, x: l.to.x, y: l.to.y, dx: x - l.to.x, dy: y - l.to.y }}
+                  >
+                    <RollerBody kind={l.kind} color={l.color} look={l.look} x={l.to.x} y={l.to.y} spin={0} grow={1} />
+                  </Layer>
+                );
               })}
             </g>
             {/* A rider climbs out onto its ball and waves (K-05): a small layer of its own while it moves, with a tap of its

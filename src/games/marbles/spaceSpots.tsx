@@ -119,7 +119,8 @@ function UfoArt({ slot, layer, ages: [caught, landed] }: SpotArtProps) {
   const foot = h + UNDER;
   const holds = between(caught, landed);
   const bright = holds ? Math.min(1, caught / 0.15) : Math.max(0, 1 - landed / 0.5);
-  const rest = !anyStirring([caught, landed], wobbleSeconds(UFO_BOB[2]));
+  // The rings run down its beam as long as it holds the ball, also after its own bob is over.
+  const rest = !holds && !anyStirring([caught, landed], wobbleSeconds(UFO_BOB[2]));
   const box = { x: cx - UFO.beamFoot - 8, y: top - 4, w: 2 * UFO.beamFoot + 16, h: foot - top + 14 };
   const cone = `M${cx - UFO.beamTop} ${top} L${cx + UFO.beamTop} ${top} L${cx + UFO.beamFoot} ${foot} A${UFO.beamFoot} 9 0 0 1 ${cx - UFO.beamFoot} ${foot} Z`;
   if (layer === "back") {
@@ -519,18 +520,18 @@ const SolarWing = memo(function SolarWing() {
 });
 
 /** The station between its solar wings: the ball floats round in its glass ring while its middle and its lamps turn along. */
-function StationArtSpot({ slot, layer, ages: [docked], angle }: SpotArtProps) {
+function StationArtSpot({ slot, layer, angle, turning }: SpotArtProps) {
   const { w, h } = slotSize(slot);
   const c = stationAt(w, h);
   const { r, tube } = STATION;
   const reach = r + tube / 2 + 10;
-  const turning = (drawing: ReactNode) => (
+  const rotor = (drawing: ReactNode) => (
     <SpotLayer
       layer={layer}
       box={{ x: c.x - reach, y: c.y - reach, w: 2 * reach, h: 2 * reach }}
       // The layer mirrors a turn for a spot going left, and the angle already goes the way the ball does.
       turn={{ deg: ((angle * 180) / Math.PI) * slot.dir, x: c.x, y: c.y }}
-      rest={!stirring(docked)}
+      rest={!turning}
     >
       <g transform={`translate(${c.x} ${c.y})`}>{drawing}</g>
     </SpotLayer>
@@ -553,7 +554,7 @@ function StationArtSpot({ slot, layer, ages: [docked], angle }: SpotArtProps) {
             <circle r={r} fill="none" stroke="#3f6fd8" strokeWidth={tube} />
           </g>
         </InSpot>
-        {turning(<StationRotor />)}
+        {rotor(<StationRotor />)}
       </>
     );
   }
@@ -576,7 +577,7 @@ function StationArtSpot({ slot, layer, ages: [docked], angle }: SpotArtProps) {
           />
         </g>
       </InSpot>
-      {turning(<StationLamps />)}
+      {rotor(<StationLamps />)}
       {/* The two docks the ball goes in and out by */}
       <InSpot>
         {STATION.docks.map((deg) => (

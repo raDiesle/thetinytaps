@@ -550,6 +550,22 @@ durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend
   number of seconds, or it switches back to the wall while still moving and the wall paints again. A wobbling part
   still drawn in the big svg costs about 100 ms of painting a second on the old phone while it moves: turn it into a
   piece when `bun run perf ketten-<run>` finds its stretch over.
+- **Nothing keeps the wall busy after it looks still** (perf, 17 December 2026: below their first rows the six runs changed
+  the wall's big svg in nearly every frame, though nothing in it was seen to move):
+  - What glides to a place (a flap, the seesaw's tilt) goes there by `glide` (`level.ts`), which lands on its target
+    exactly once it is near; a bare `x += (to - x) * k` never arrives and changed a transform by 0.0001° for good. A wheel
+    running out stops at `SPIN_REST`.
+  - A part turned by its spot's `angle` rests by `turning` (`SpotArtProps`), never by the age of its hit: a wheel turns on
+    long after its hit's wobble is over.
+  - `rest` waits for the slowest thing in the piece: the longest of all its wobbles (`wobbleSeconds` of each damping, not
+    the first one read), a glide, a hold (the UFO's rings run as long as it holds a ball).
+  - A landed thing is a piece while it falls, bounces or rises with the pile, and the snowman while it grows or waves.
+  - A part faded to nothing at rest is not drawn at all (`Piece` does it), so one turning unseen changes nothing.
+  - A tree that never changes (boards, rails) is built once with `useMemo`, and a row of bars gets only its own bars' ages.
+  - No step of the run reads the page's layout (`clientWidth`, `getBoundingClientRect`): the box's size comes from
+    `boxSize` (`level.ts`), measured again only when it changes.
+  - To find what still changes, count the mutations of the wall's svg per frame (a `MutationObserver` on the second
+    `svg.marble-camera` with `attributes`, `childList`, `subtree`), rather than guessing from the profile.
 - `track.css`: its styles (classes `run-`). While it is on, the background music is off (the run
   plays its own notes and scales).
 - Shared with the machines: `path.ts` (line, quad, arc), `parts.tsx` (Ball, Rail, BAR_COLORS) and `level.ts` (useFrames,

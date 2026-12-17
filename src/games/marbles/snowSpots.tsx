@@ -658,8 +658,6 @@ const SLEDGE_PART: SpotPart = { id: "sledge", steps: 2, way: sledgeWay, Art: Sle
 
 /** The big snowflake: how far its arms reach, how far from its middle a thing lies between two of them, and the piece of its round it rides. */
 const FLAKE = { r: 98, ride: 57, from: 212, to: 38, speed: 240 };
-/** Seconds after a ride until the flake has stopped turning. */
-const FLAKE_SPIN_S = 6.5;
 
 const flakeWay = localWay((w, h) => {
   const c = { x: w / 2, y: h / 2 + 2 };
@@ -694,7 +692,7 @@ const Snowflake = memo(function Snowflake() {
 });
 
 /** The snowflake, which turns with the thing that lies between its arms, and glitters. */
-function FlakeArt({ slot, layer, ages: [hit], angle }: SpotArtProps) {
+function FlakeArt({ slot, layer, ages: [hit], angle, turning }: SpotArtProps) {
   if (layer === "front") return null;
   const { w, h } = slotSize(slot);
   const c = { x: w / 2, y: h / 2 + 2 };
@@ -709,7 +707,7 @@ function FlakeArt({ slot, layer, ages: [hit], angle }: SpotArtProps) {
       {/* The thing passes under the middle, so the flake turns the other way round than `angle`, which is for a ride over the top. */}
       <SpotLayer
         layer="back"
-        rest={!stirring(hit, FLAKE_SPIN_S)}
+        rest={!turning && !stirring(hit, wobbleSeconds(4))}
         box={{ x: c.x - reach, y: c.y - reach, w: 2 * reach, h: 2 * reach }}
         turn={{ deg: (-angle * slot.dir * 180) / Math.PI, ...c, scale: 1 + wobble(hit, 0.05, 14, 4) }}
       >
