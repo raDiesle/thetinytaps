@@ -133,6 +133,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const keptId = useRef<string>(undefined);
   /** The step of the print's questions shown (after the wizard's own), none while the chart is used on screen or made. */
   const [step, setStep] = useState<MakeStep | null>(null);
+  /** The print's steps gone through this visit on one chart, so they stay ticked after a jump back (user request, 17 December 2026). */
+  const [been, setBeen] = useState<{ id: string; steps: MakeStep[] }>();
   /** Opened by the world „Drucken“: the question „print or on screen?“ starts with „Drucken“ picked, its question where to print shown. */
   const [printFirst, setPrintFirst] = useState(false);
   // The answer picked on „Drucken oder am Bildschirm?“, kept here so „Weiter“ beside „Zurück“ goes on with it.
@@ -284,6 +286,14 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     return makeSteps(cards, own === "cards", draft.type !== "board" && choosesNowWay(draft.plan));
   };
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
+  // A step shown is done from then on, and so are those before it; one that only comes later (Format, once the cards are
+  // to be swapped) is new until it was shown itself.
+  const beenSteps = been && been.id === shownId ? been.steps : undefined;
+  useEffect(() => {
+    if (wizard || !shownStep || !shownId) return;
+    const through = steps.slice(0, steps.indexOf(shownStep) + 1);
+    setBeen((was) => ({ id: shownId, steps: [...new Set([...(was?.id === shownId ? was.steps : []), ...through])] }));
+  }, [shownStep, shownId, !wizard]);
   // Every step of the wizard and of the print's questions has its own address, `?seite=art` … `?seite=drucken` (user
   // request, 7 December 2026: „jeder Schritt im Wizard sollte eine andere URL haben, damit das Analytics-Tracking
   // einfacher ist“); the chart in use and „Alle Pläne“ name none.
@@ -438,6 +448,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       chart={editing ? shownDraft : undefined}
       at={wizard.edit}
       stepsOf={stepsOf}
+      been={editing ? beenSteps : undefined}
+      onAnew={() => setBeen(undefined)}
       onDone={made}
       onKeep={keep}
       onStage={(stage) => setWizardAt({ opened: wizard.opened, stage })}
@@ -568,7 +580,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         )}
 
         {/* The stepper above the step, as in the wizard, „Zurück“ and „Weiter“ at its start; not sticky (user request, 5 December 2026). */}
-        {shownStep && !wizard && <StepRow steps={pageSteps} step={shownStep} onStep={goStep} free next={pageNext} />}
+        {shownStep && !wizard && <StepRow steps={pageSteps} step={shownStep} been={beenSteps} onStep={goStep} free next={pageNext} />}
         {main}
       </div>
       <SeoText />

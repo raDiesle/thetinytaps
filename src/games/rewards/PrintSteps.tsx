@@ -164,6 +164,7 @@ export function StepRow({
   onStep,
   free,
   reached,
+  been,
   next,
 }: {
   steps: WizardStep[];
@@ -172,6 +173,8 @@ export function StepRow({
   free?: boolean;
   /** The furthest step reached before (the wizard, back on an earlier step): it and those before it can be tapped too. */
   reached?: WizardStep;
+  /** The steps after the wizard's own gone through before on this chart (Nutzung, Karten, Drucken …): done too, wherever one went back to. */
+  been?: WizardStep[];
   /** „Weiter“ beside „Zurück“: on with the step's answer; none on the last step. */
   next?: StepNext;
 }) {
@@ -199,11 +202,13 @@ export function StepRow({
       <ol className="rw-stepper">
         {steps.map((s, i) => {
           // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
-          const state = i === at ? "now" : i < at || i <= upTo ? "done" : "later";
+          const done = i < at || i <= upTo || !!been?.includes(s);
+          const state = i === at ? "now" : done ? "done" : "later";
           // On „Drucken“ the guide after it glows red and is a tap away (user request, 7 December 2026: „irgendwo muss
-          // groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten lassen“).
-          const beckon = step === "print" && s === "guide";
-          const open = i !== at && (i < at || i <= upTo || !!free || beckon);
+          // groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten lassen“) –
+          // until it was seen, then it is green like every step done.
+          const beckon = step === "print" && s === "guide" && !done;
+          const open = i !== at && (done || !!free || beckon);
           const inner = (
             <>
               <span className="rw-stepper-dot" aria-hidden>
