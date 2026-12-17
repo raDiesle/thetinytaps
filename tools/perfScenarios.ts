@@ -59,6 +59,28 @@ const TO_THE_END = `(async () => {
   for (let i = 0; i < 12 && !location.search.includes("ende"); i++) await press("ArrowRight");
 })()`;
 
+/**
+ * Zähne putzen: to the very start of a part, by its id in the address (`useStepAddress`), with the game's own arrow keys:
+ * to the part before it, a moment for that jump to be drawn, then one → into it, so the stretch begins with the part.
+ */
+const toTeethPart = (part: string): Step => ({
+  eval: `(async () => {
+  const parts = ["sweets", "grow", "brush", "paste", "lion", "monsters", "lower-top", "upper-top", "outer-left", "outer-front", "outer-right", "inner-lower", "inner-upper", "ende"];
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const at = () => parts.indexOf(new URLSearchParams(location.search).get("seite"));
+  const press = async (key) => {
+    const was = at();
+    dispatchEvent(new KeyboardEvent("keydown", { key }));
+    for (let t = 0; t < 60 && at() === was; t++) await pause(50);
+  };
+  const goal = parts.indexOf(${JSON.stringify(part)});
+  for (let i = 0; i < 20 && at() !== goal - 1; i++) await press(at() < goal ? "ArrowRight" : "ArrowLeft");
+  await pause(600);
+  await press("ArrowRight");
+  if (at() !== goal) throw new Error("Zähne putzen never reached ${part}");
+})()`,
+});
+
 /** Lebendige Bilder: the items of the picture, and a finger landing on one (an `eval` step defines `tapItem` with it). */
 const TAP_ITEMS = `((window.tapItem = (el) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerType: "touch", isPrimary: true })); }), [...document.querySelectorAll("[data-item]")])`;
 
@@ -196,17 +218,18 @@ export const SCENARIOS: Scenario[] = [
     name: "zaehne",
     path: "/zaehne/",
     parts: [
-      { label: "Geschichte: Süßes", before: [START], ms: 9500 },
-      { label: "Geschichte: Monster wachsen", ms: 5500 },
-      { label: "Hinunter zum Waschbecken", ms: 6000 },
-      { label: "Waschbecken", ms: 8000 },
-      { label: "Hinauf in den Spiegel", ms: 5000 },
+      // Each stretch jumps to its part: the tool reads a stretch's trace for seconds while the game plays on, so running
+      // one after the other they slipped far behind their labels („Brüllen“ measured the brushing, December 2026).
+      { label: "Geschichte: Süßes", before: [START], ms: 5000 },
+      { label: "Geschichte: Monster wachsen", before: [toTeethPart("grow")], ms: 4500 },
+      { label: "Hinunter zum Waschbecken", before: [toTeethPart("brush")], ms: 4800 },
+      { label: "Waschbecken", before: [toTeethPart("paste")], ms: 5800 },
       // X-26: the lion, then the child beside it in its costume, three times a call and both roar right after it (as
-      // long as the language's lines need, `lionTiming`: 19.7 s in German); then the mirror, mouth open, and the song at once.
-      { label: "Brüllen wie ein Löwe", ms: 21200 },
-      { label: "Mund offen, Monster", ms: 2100 },
-      { label: "Putzen: Anfang", ms: 6000 },
-      { label: "Putzen: Monster antippen", ms: 6000, tap: { selector: ".monster-body", every: 700 } },
+      // long as the language's lines need, `lionTiming`: 19.7 s in German); then up into the mirror, mouth open, and the song at once.
+      { label: "Brüllen wie ein Löwe", before: [toTeethPart("lion")], ms: 19500 },
+      { label: "Mund offen, Monster", before: [toTeethPart("monsters")], ms: 4800 },
+      { label: "Putzen: Anfang", before: [toTeethPart("lower-top")], ms: 6000 },
+      { label: "Putzen: Monster antippen", before: [toTeethPart("upper-top")], ms: 6000, tap: { selector: ".monster-body", every: 700 } },
       { label: "Putzen: springen", ms: 12000, type: { keys: ["ArrowRight"], every: 2000 } },
       // The jumps above run on into the end and skip it to the buttons, so until November 2026 this stretch measured
       // only the still grin (X-18): it goes back to the cheer's start first and watches cheer, spitting and tidying whole.

@@ -376,7 +376,9 @@ In a fresh worktree run `bun install` first.
   its median with the spread beside it – one run alone says nothing there –, and `--trace` (paint per element in the trace) tells
   which layer is painted how often. A stretch after one that taps everything starts wherever those taps left the game: start it
   from a reload (`{ eval: "location.reload()" }`, a wait, then the fullscreen question's `.screen-hint-button`), as
-  „wie-gehts-dir“ does – its second stretch waited for a screen it never reached, and nobody saw it until it was run. The build ships React's production code
+  „wie-gehts-dir“ does – its second stretch waited for a screen it never reached, and nobody saw it until it was run. After each stretch the tool reads its trace for
+  seconds while the game plays on, so in a game running by its own clock every stretch jumps to its part first (`toTeethPart`) and
+  its `--shots` picture is looked at: „Brüllen“ once measured the brushing (December 2026). The build ships React's production code
   (`PRODUCTION` in `tools/appPlugin.ts`, checked in `buildTools.test.ts`): without it every game ran several times slower.
   A scheduled task on the user's Mac (`tinytaps-perf-weekly`, Mondays) measures every game, keeps the numbers in
   `tools/perf-history/<date>.json` to compare with the week before, and turns a game over budget or clearly worse into
