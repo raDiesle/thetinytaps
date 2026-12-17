@@ -16,10 +16,12 @@ import { Certificate, CERTIFICATE } from "./Certificate";
 import { photoKeysOf } from "./chartPhoto";
 import { keepOnlyEdits, readLibrary, seedLibrary } from "./photoEdit";
 import { keepOnlyPhotos } from "./photoStore";
-import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
+import type { ChartType } from "./catalog";
+import { toldApart } from "./chartNames";
+import { ChartTab } from "./ChartTab";
 import { loadLinkedDays } from "./linked";
 import { PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
-import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
+import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn } from "./plan";
 import { fixedPlan, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
 import {
   type MakeStep,
@@ -44,7 +46,6 @@ import { NO_STARS, pageStart, REWARDS_SETTINGS_KEY, REWARDS_STARS_KEY, rewardsDe
 import { type ChartKind, spansOf } from "./ChartEditor";
 import { opensEditor } from "./openEditor";
 import { type Draft, isStage, type Stage, Wizard, type WizardStart } from "./Wizard";
-import { ActSign } from "./SheetAction";
 import "./rewards.css";
 import "./planner.css";
 
@@ -218,16 +219,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const shownId = type === "board" ? `${board?.id}|${board?.kind}` : `${plan?.id}|${plan?.view}`;
   useEffect(() => setBack(0), [shownId]);
 
-  // A tab says which board or plan it is: its own heading or the child's name, else the template's name.
-  const boardTab = (b: Board) => {
-    const template = TEMPLATES.find((tpl) => tpl.id === b.template);
-    return b.title.trim() || b.childName.trim() || !template ? boardTitle(b) : t(template.label);
-  };
-  const planTab = (p: Plan) => {
-    const template = PLAN_TEMPLATES.find((tpl) => tpl.id === p.template);
-    // A Countdown in hours counts hours: its own heading, never the template's „Wie oft noch schlafen?“.
-    return p.childName.trim() || !template || (p.view === "countdown" && waitOf(p) === "hours") ? planTitle(p) : t(template.label);
-  };
+  // A chart is called what stands on its sheet: the heading typed there, or its automatic one – never the name of the
+  // ready-made chart it was made from, which called every plan „Mein Tag“ (user feedback, 17 December 2026).
+  const names = toldApart([...boards.boards.map(boardTitle), ...allPlans.map(planTitle)]);
+  const nameOf = new Map([...boards.boards, ...allPlans].map((chart, i) => [chart.id, names[i]]));
+  const chartName = (chart: Board | Plan) => nameOf.get(chart.id) ?? "";
 
   const changeBoard = (patch: Partial<Board>) => updateBoards({ boards: boards.boards.map((b) => (b.id === board?.id ? { ...b, ...patch } : b)) });
   const changePlan = (next: Plan) => updatePlans({ plans: allPlans.map((p) => (p.id === next.id ? next : p)) });
@@ -392,10 +388,10 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
 
   // The other charts that may share the big poster (T-39): a routine goes on top of a chart of stars.
   const posterCharts = [
-    ...boards.boards.map((b) => ({ id: b.id, label: boardTab(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),
+    ...boards.boards.map((b) => ({ id: b.id, label: chartName(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),
     ...allPlans.map((p) => ({
       id: p.id,
-      label: planTab(p),
+      label: chartName(p),
       kind: counting(p) ? ("board" as const) : ("plan" as const),
       sheet: planPosterSheet(fixedPlan(p), today),
     })),
@@ -537,28 +533,28 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                 <button type="button" className="rw-add" onClick={() => openWizard()}>
                   ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
                 </button>
-                {boards.boards.map((b) => {
-                  const shown = type === "board" && b.id === board?.id;
-                  return (
-                    <span key={b.id} className="rw-tab">
-                      <button type="button" className={shown ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
-                        <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
-                      </button>
-                      <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
-                    </span>
-                  );
-                })}
-                {allPlans.map((p) => {
-                  const shown = type === "plan" && p.id === plan?.id;
-                  return (
-                    <span key={p.id} className="rw-tab">
-                      <button type="button" className={shown ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
-                        <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
-                      </button>
-                      <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
-                    </span>
-                  );
-                })}
+                {boards.boards.map((b) => (
+                  <ChartTab
+                    key={b.id}
+                    chart={{ type: "board", board: b }}
+                    name={chartName(b)}
+                    shown={type === "board" && b.id === board?.id}
+                    removeLabel={`${t(DELETE_BOARD)}: ${chartName(b)}`}
+                    onShow={() => showBoard(b.id)}
+                    onDelete={() => askRemove(chartName(b), () => removeBoard(b))}
+                  />
+                ))}
+                {allPlans.map((p) => (
+                  <ChartTab
+                    key={p.id}
+                    chart={{ type: "plan", plan: p }}
+                    name={chartName(p)}
+                    shown={type === "plan" && p.id === plan?.id}
+                    removeLabel={`${t(DELETE_PLAN)}: ${chartName(p)}`}
+                    onShow={() => showPlan(p.id)}
+                    onDelete={() => askRemove(chartName(p), () => removePlan(p))}
+                  />
+                ))}
               </nav>
               {/*
                 In the same row as „＋ Neu“ and the tabs, right after them (user request, 6 December 2026: „verschiebe die
@@ -594,18 +590,6 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       </div>
       <SeoText />
     </main>
-  );
-}
-
-/**
- * A tab's 🗑️: a small round button on its right end, drawn bin in red under the mouse. Never on the chart open in the
- * editor, which can't delete itself while it is changed (user request, 1 December 2026).
- */
-function TabDelete({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button type="button" className="rw-tab-delete" title={label} aria-label={label} onClick={onClick}>
-      <ActSign act="delete" />
-    </button>
   );
 }
 

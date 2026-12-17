@@ -46,6 +46,7 @@ import {
   withWayReward,
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
+import { toldApart } from "./chartNames";
 import { pickPlanExtras, type PlanPrintOptions, planExtras, planIdeas, POSTER_ARROW_MM } from "./PlanPrint";
 import { DEFAULT_PLANNER_SETTINGS } from "./planSettings";
 import { ALL_PARTS } from "./daySigns";
@@ -995,8 +996,20 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   // While a chart is changed it is the wizard's, and the tabs with their 🗑️ fold away behind „Abbrechen“ (7 December 2026).
   test("a chart is deleted on its tab, never while it is changed", () => {
     expect(page).toContain('{world === "list" && (');
-    expect(page.match(/<TabDelete label=/g)?.length).toBe(2);
+    expect(page.match(/<ChartTab\s/g)?.length).toBe(2);
     expect(page).not.toContain("onRemove=");
+  });
+
+  // User feedback, 17 December 2026: every plan was called „Mein Tag“ with the same emoji, whatever its heading, since
+  // the list took both from the ready-made chart it was made from.
+  test("a chart in the list is called what stands on its sheet and shows that sheet, small", () => {
+    expect(page).toContain("toldApart([...boards.boards.map(boardTitle), ...allPlans.map(planTitle)])");
+    expect(page).not.toMatch(/TEMPLATES|\.emoji/);
+    const tab = readFileSync(new URL("./ChartTab.tsx", import.meta.url), "utf8");
+    expect(tab).toContain("<PlanSheet plan={plan}");
+    expect(tab).toContain("<BoardSheet board={board}");
+    expect(toldApart(["Mein Tag", "Oma", "Mein Tag", "Mein Tag"])).toEqual(["Mein Tag", "Oma", "Mein Tag (2)", "Mein Tag (3)"]);
+    expect(toldApart(["Mein Tag", "Mein Tag", "Mein Tag (2)"])).toEqual(["Mein Tag", "Mein Tag (3)", "Mein Tag (2)"]);
   });
 
   // The worlds on one switch (user request, 3 December 2026, replacing the three modes): „Am Bildschirm“ to use the
@@ -1512,7 +1525,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
       /printing=\{printFirst\}\s+picked=\{outputPicked\}\s+onPick=\{setOutputPick\}\s+onOutput=\{output\}\s+where=\{\(pick\) => print\("where", \(\) => output\("print"\), pick\)\}/,
     );
     // „＋ Neu“ stands first, left of the charts' tabs.
-    expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<TabDelete"));
+    expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<ChartTab"));
   });
 
   // User requests, 6 December 2026: „beim Schritt „Drucken oder am Bildschirm“ wird direkt bei Drucken gefragt, ob man zu
