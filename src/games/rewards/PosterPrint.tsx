@@ -17,8 +17,8 @@ export interface PosterCompanion {
   label: string;
   /** A routine of cards („plan“) or a chart of stars („board“: a board, or a plan with a Zähler). */
   kind: "board" | "plan";
-  /** Its sheet on paper, laid out for `aspect` (width / height). */
-  sheet: (aspect: number) => ReactNode;
+  /** Its sheet on paper, laid out for its cards' room `aspect` and the whole sheet's `ratio` (width / height, `PaperShape`). */
+  sheet: (aspect: number, ratio: number) => ReactNode;
 }
 
 /** What a tap on the door or the preview does. */
@@ -80,8 +80,8 @@ export function PosterPrint({
   theme: Theme;
   /** The start of the file name („tagesplan-poster“). */
   name: string;
-  /** The chart's sheet on paper, laid out for `aspect` (width / height). */
-  sheet: (aspect: number) => ReactNode;
+  /** The chart's sheet on paper, laid out for its cards' room `aspect` and the whole sheet's `ratio` (width / height). */
+  sheet: (aspect: number, ratio: number) => ReactNode;
   /** Charts of the other kind that may share the big poster (T-39). */
   companions?: PosterCompanion[];
   /** This chart is a routine without stars (it goes on top of a chart of stars). */
@@ -101,12 +101,13 @@ export function PosterPrint({
   const real = posterSize(format, turn);
   const layout = layoutSize(format, turn);
   // What the cards are set out by, the same as while the chart is made (`paperShape.ts`); two charts share it alike.
-  const { aspect } = posterPaper(format, options, !!companion);
+  const paper = posterPaper(format, options, !!companion);
+  const ratio = paper.width / paper.height;
   const besideDoor = useBesideDoor();
   const [shownBig, setShownBig] = useState(false);
 
-  const own = sheet(aspect);
-  const other = companion?.sheet(aspect);
+  const own = sheet(paper.aspect, ratio);
+  const other = companion?.sheet(paper.aspect, ratio);
   // The routine goes on top, the chart of stars below (T-39); two of a kind keep this one on top.
   const ownFirst = !(companion && !plan && companion.kind === "plan");
   const sheets = companion ? (ownFirst ? [own, other] : [other, own]) : [own];

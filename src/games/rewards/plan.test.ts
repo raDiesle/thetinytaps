@@ -312,43 +312,69 @@ describe("cards of a day", () => {
     expect(rule(".pl-steps.pl-fit")).toContain("container-type: size");
     const most = `${PART_SIGN_SHARE * 100}cqw`;
     expect(rule(".pl-row-named > .pl-part > .pl-part-sign")).toContain(`height: min(90% / var(--rows, 1), ${most}, var(--pl-sign, ${most}))`);
-    // Every line of cards tells the CSS how many share it and their shape.
-    expect(sheet.match(/className="pl-steps pl-line pl-gapped" style=\{lineShape\(/g)).toHaveLength(1);
+    // Every line of cards tells the CSS how many share it – the most any line has, so all pictures are one size – and their shape.
     expect(sheet).toContain("? lineShape(row.length)");
+    expect(sheet).toContain('({ "--n": Math.max(1, n, most), "--ratio": ratio })');
+    // In the joined bands every card's place has the one size `dayLayout` found for all of them.
+    expect(rule(".pl-band > .pl-steps.pl-band-cards > .pl-slot")).toContain("height: var(--pl-place)");
+    expect(sheet.match(/"--pl-place": inSheet\(card\)/g)).toHaveLength(1);
   });
 
-  // User request, 17 December 2026: five cards in a part stood small, with room left between and below them.
-  test("the times of day share the height so that every picture is as big as it can be", () => {
-    for (const width of [0.6, 0.9, 1.6, 2.6, 3.4]) {
+  // User requests, 17 December 2026: five cards in a part stood small, with room left around them – and the pictures of
+  // one plan are always all the same size, so `dayLayout` knows one `card` for the whole day.
+  test("a day's bands fill the sheet, and its pictures are as big as they can be, all of one size", () => {
+    for (const sheet of [0.6, 0.72, 1, 1.46, 2.2, 3]) {
       for (const ratio of [0.68, 0.8, 1, 1.36]) {
         for (let a = 1; a <= MAX_PART_STEPS; a++) {
           for (const counts of [[a], [a, 2], [a, 2, 5], [a, a, a]]) {
-            const lines = dayLayout(counts, width, ratio, true);
-            expect(lines.reduce((sum, line) => sum + line.height, 0)).toBeCloseTo(1);
-            lines.forEach(({ cols, rows, height, card }, i) => {
-              expect(cols * rows).toBeGreaterThanOrEqual(counts[i]);
-              expect(cols * (rows - 1)).toBeLessThan(counts[i]);
-              // The cards fit their line, in its height and beside its sign.
-              expect(rows * card).toBeLessThanOrEqual(height + 1e-9);
-              expect(cols * card * ratio + Math.min(card, PART_SIGN_SHARE * width)).toBeLessThanOrEqual(width + 1e-9);
-            });
-            // Nothing is given away: the height is used up, or every line fills the width.
-            const used = lines.reduce((sum, { rows, card }) => sum + rows * card, 0);
-            const wide = lines.every(({ cols, card }) => cols * card * ratio + Math.min(card, PART_SIGN_SHARE * width) > width * 0.9);
-            expect(used > 0.85 || wide).toBe(true);
+            for (const photo of [undefined, 0.75, 1, 1.33]) {
+              for (const reward of [false, true]) {
+                const day = dayLayout({ counts, sheet, ratio, signs: true, photo, reward });
+                const name = JSON.stringify({ counts, sheet, ratio, photo, reward });
+                expect(
+                  day.bands.reduce((sum, band) => sum + band.height, day.head),
+                  name,
+                ).toBeCloseTo(day.height);
+                day.bands.forEach(({ cols, rows, height }, i) => {
+                  expect(cols * rows, name).toBeGreaterThanOrEqual(counts[i]);
+                  expect(cols * (rows - 1), name).toBeLessThan(counts[i]);
+                  expect(rows * day.card, name).toBeLessThanOrEqual(height);
+                  for (let row = 0; row < rows; row++) {
+                    const n = Math.min(cols, counts[i] - row * cols);
+                    const end = day.reward?.band === i && day.reward.row === row ? day.reward.width : 0;
+                    expect(day.column + n * (day.card * ratio + day.pitch) + end, name).toBeLessThanOrEqual(day.width + 1e-6);
+                  }
+                });
+                expect(!!day.reward, name).toBe(reward);
+                // The photo and the morning's sign share the column over the morning's foot.
+                expect(day.sign, name).toBeGreaterThan(0);
+                if (day.photo) expect(day.photo.height + day.sign, name).toBeLessThan(day.head + day.bands[0].height);
+              }
+            }
           }
         }
       }
     }
   });
 
-  test("a line that fills the width leaves its height to the others, and a long part on an upright sheet gets rows", () => {
-    const [five, two] = dayLayout([5, 2, 5], 1.6, 1, true);
-    expect(five.rows).toBe(1);
-    expect(two.card).toBeGreaterThan(five.card * 1.2);
-    expect(dayLayout([5, 2, 5], 0.9, 1, true)[0].rows).toBeGreaterThan(1);
-    // As many cards, the same rows.
-    expect(new Set(dayLayout([5, 5, 5], 0.9, 1, true).map((line) => line.rows)).size).toBe(1);
+  test("the bands take the height their rows need: a long part on an upright sheet gets rows, as many cards the same", () => {
+    const day = (counts: number[], sheet: number) => dayLayout({ counts, sheet, ratio: 1, signs: true }).bands.map(({ rows }) => rows);
+    expect(day([5, 2, 5], 1.46)).toEqual([1, 1, 1]);
+    expect(day([5, 2, 5], 0.7)[0]).toBeGreaterThan(1);
+    expect(new Set(day([5, 5, 5], 0.7)).size).toBe(1);
+  });
+
+  // User decision, 17 December 2026: the reward's own column took a sixth of the width from every picture.
+  test("the reward stands in the day's free place, as late as it can without making the pictures clearly smaller", () => {
+    const of = (counts: number[], reward: boolean) => dayLayout({ counts, sheet: 1.46, ratio: 1, signs: true, reward });
+    for (const counts of [
+      [3, 2, 3],
+      [5, 2, 5],
+      [4, 3, 4],
+    ]) {
+      expect(of(counts, true).card).toBeGreaterThan(of(counts, false).card * 0.96);
+      expect(of(counts, true).reward?.band).toBeGreaterThan(0);
+    }
   });
 
   // The paper arrow's own strip was a sixth of every card's height, kept free under all of them though it points at one.

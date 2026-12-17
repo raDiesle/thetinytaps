@@ -17,7 +17,7 @@ const SmallSheet = memo(function SmallSheet({ board, plan }: { board?: Board; pl
   return (
     <LazyPictures.Provider value={true}>
       {board && <BoardSheet board={board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={TAB_ASPECT} />}
-      {plan && <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={PLAN_PROOF} aspect={TAB_ASPECT} />}
+      {plan && <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={PLAN_PROOF} aspect={TAB_ASPECT} ratio={TAB_ASPECT} />}
     </LazyPictures.Provider>
   );
 });

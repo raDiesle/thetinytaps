@@ -1126,7 +1126,8 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
     expect(source("./BoardSheet.tsx")).toContain(": <PartyPic lines={grey} />}");
     expect(source("./PlanSheet.tsx")).toContain(": <PartyPic lines={lines} />}");
     // The plan's goal stands whenever the plan counts, with or without a reward.
-    expect(source("./PlanSheet.tsx")).toContain(`{props.counts && plan.view !== "countdown" && <PlanGoal`);
+    expect(source("./PlanSheet.tsx")).toContain(`{props.counts && plan.view !== "countdown" && !bands && <PlanGoal`);
+    expect(source("./PlanSheet.tsx")).toContain("{counts && reward?.band === at && (");
     // Its line-art twin is made or waits in the queue; until then the colour picture is greyed.
     expect(existsSync(new URL("./bilder/fest-linie.webp", import.meta.url)) || FEST_LINE_QUEUE.some((p) => p.id === "fest-linie")).toBe(true);
   });

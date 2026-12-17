@@ -408,6 +408,7 @@ function ChoiceShown({ title, draft, paper, onNext, onPoint }: { title: string; 
             day={day}
             look={lookOn(PLAN_PROOF, paper)}
             aspect={paper.aspect}
+            ratio={paper.width / paper.height}
           />
         ) : (
           <BoardSheet board={draft.board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={paper.aspect} />

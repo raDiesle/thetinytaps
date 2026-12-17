@@ -1067,6 +1067,7 @@ export function ChartEditor({
                       day={day}
                       look={lookOn(proof ? PLAN_PROOF : PLAN_SCREEN, paper)}
                       aspect={paper.aspect}
+                      ratio={paper.width / paper.height}
                       edit
                       onTitle={(title) => setPlan({ ...draft.plan, title })}
                       onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}

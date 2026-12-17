@@ -236,7 +236,7 @@ circles for stickers or a pen it may have on paper are chosen in the print wizar
 and the sign a square of most of that height, the same while the chart is made as on paper, a little room
 on its left and little on its right, the picture, sky or emoji filling it (user feedback, 5 December 2026: small,
 with too little room left of it and too much right of it; `.pl-row-named > .pl-part` in `planner.css`) – yet never
-more than `PART_SIGN_SHARE` (30 %) of the sheet's width, and **a card never changes its shape to fill a row**: a part's
+more than `PART_SIGN_SHARE` (26 %) of the sheet's width, and **a card never changes its shape to fill a row**: a part's
 line gives its cards the row's height only while they fit side by side (`--n`, `--ratio` on `.pl-steps.pl-line`), else
 they get smaller, and a row taller than wide (an upright poster) lays its cards out in rows of their own (`dayLayout`).
 On a 50 × 70 cm poster standing upright the sign took more than half of each row and the line squeezed the cards into
@@ -392,7 +392,10 @@ photo, so „Ohne“ still showed a white frame and „Fotorand“ a double one 
 made in the photo window is looked at on the sheet too, in „Bearbeiten“, not only in the window. It is as big as the head
 allows (`--rw-portrait-h`), reaching a little into the sheet's edge and the gap under the head rather than taking that
 room from the cards. The photo makes the head as tall as itself (`photoHead`, `.rw-head-portrait`), so the cards are set
-out below it and never lie under it. It is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
+out below it and never lie under it – except on a day with times of day, where it costs the pictures no height (user
+request, 17 December 2026, chosen from several drafts): there it stands at the top of the column of the times of day's
+signs, right above the morning's sign, as wide as that column, with the low heading beside it (`DayBands`, `photo` in
+`dayLayout`); the cards keep to the right of that column, so none ever lies under it. It is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
 nothing), so screen, editor and both A4 orientations draw it from the same sheet, and a later export can too. **The photo never leaves the device**: it is
 read with its EXIF orientation, shrunk to `PHOTO_MAX_SIDE` and re-encoded as JPEG in a canvas (which drops EXIF: place,
 camera, time), kept in IndexedDB by a random key (`photoStore.ts`, the one file that touches IndexedDB), and shown by an
@@ -947,7 +950,9 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   the left, right and top; its viewBox is now `-2 -2 64 82`, checked in `rewards.test.ts`) – never count on the svg's
   overflow. On a plan the field is as big as one card and stands in the middle of the sheet's height beside them
   (`.pl-goal`: `align-self: center`, `aspect-ratio: 4 / 5`; user feedback, 5 December 2026: stretched over every row
-  it looked odd) – never grown to the sheet's whole height again.
+  it looked odd) – never grown to the sheet's whole height again. On a day with times of day it stands inside the latest
+  row with room for it at its right end, never in a column of its own beside all rows, which made every picture smaller
+  (`reward` in `dayLayout`; user request, 17 December 2026).
 - **A colour scheme is a set of matched colours, never one colour for everything** (user request, 4 December 2026:
   „die Wahl eines Themes soll nicht konsequent die Farbe vorgeben … Farbschemas, die gut aufeinander abgestimmte Farben
   anbieten … auch Hintergrundfarben“): each of `THEMES` („Farbschema“ in „Stil“) gives the paper, the main colour and the
@@ -1207,7 +1212,9 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `FirstThen` (`pairLayout`), `WeekColumns` (moons for the nights until a day), `Countdown` (a field of `NightCard`s,
   each the night's picture `NightPic` over one `StarFields` ring, ➜ the big day's card; once the big day has come only the card, big and golden). No date on the sheet: only a printed
   plan whose weekdays differ names its weekday.
-- `dayLayout.ts` – how a day's times of day share the sheet: each line's rows and height, and how wide its sign may be.
+- `dayLayout.ts` – how a day's times of day share the sheet: the one size of all its cards, each band's rows and height,
+  the signs' column, and where the photo and the reward stand (drawn by `DayBands` in `PlanSheet.tsx`, `.pl-banded` in
+  `planner.css`, whose lengths are in `--pl-u`, a hundredth of the sheet's shorter side).
 - `cardDrag.tsx` – moving a plan's cards and a week's rows by dragging them while the plan is made (`cardDrag.test.ts`).
 - `PlanScreen.tsx` – the sheet on screen and the tick flow (below);
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
@@ -1385,15 +1392,16 @@ Only on the screen: the printed card keeps its own words.
   first“): `planLayout` counts only the cards, never a ＋ place, so no empty place is kept, and a card added may set
   them out anew (`plan.test.ts`). New cards come from the ＋ on a card's edge (`InsertCard`), a new night from the ＋ at
   the last night's edge.
-- A Jetzt – Dann's parts share the sheet's width, never leaving it empty on one side (user request, 4 December 2026:
-  the room on the right is the reward's, and only a Belohnungstafel has one), and **its pictures are as big as they can be
-  for every number of cards, above all in height** (user request, 17 December 2026: five cards in a part stood small,
-  with room left between and below them): `dayLayout` sets all the lines at once, trying every way to put them into rows
-  and giving each the height its cards need, never all alike – a line already as wide as the sheet leaves its spare
-  height to the others. It judges all the pictures together, small ones counting most, never the smallest alone (that
-  took a fifth from the others for one pixel more). A change there is looked at with 1 to 7 cards a part, uneven ones
-  too (5/2/3), with and without stars, lying and upright. A line in one row spreads its cards evenly across it (`.pl-line`,
-  `space-evenly`), so a part of three cards beside one of four stands as wide as it.
+- **All action pictures on one plan are the same size** (user request, 17 December 2026, a lasting rule: a part with fewer
+  cards once showed them bigger than its neighbours), whatever the number of cards in each time of day, on screen, in the
+  editor and in print: `dayLayout` looks for the one card size that is biggest for all bands together, trying every way
+  to put them into rows; the cards stand in columns shared by all bands (`plan.test.ts`, „all of one size“). Never give a
+  band with room to spare bigger pictures: the room stays empty.
+- **A day with times of day wastes no height** (same request: bigger pictures, no gaps): its times of day are bands
+  from edge to edge, one right under the other with only a thin line between them – never boxes with a gap – and the
+  heading is a low strip (`DAY_HEAD`). A change there is looked at with 1 to 7 cards a part, uneven ones too (5/2/3),
+  with and without stars, reward, photo and signs, lying and upright, in the editor and on the poster; the sheet's whole
+  shape goes in as `ratio`, beside `aspect` for the plans without bands.
 - A card standing alone in the row (the others in the Fertig-Kiste) keeps a card's shape: a day's slot is never wider
   than tall, or the last card stretched across the whole sheet.
 

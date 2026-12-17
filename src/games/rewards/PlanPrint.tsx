@@ -158,7 +158,9 @@ const POSTER_LOOK: PlanLook = { print: true, color: true };
 /** A plan as it stands on a poster, in colour, laid out for the box it gets – with its rings to stick or tick, if any. */
 export const planPosterSheet = (plan: Plan, day: Date, fields = 0) => {
   const look: PlanLook = { ...POSTER_LOOK, fields };
-  return (aspect: number) => <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={aspect} />;
+  return (aspect: number, ratio: number) => (
+    <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={aspect} ratio={ratio} />
+  );
 };
 
 /** The most cards in one part of the day shown: whether a day fits a panorama (T-35). */
@@ -596,13 +598,23 @@ function PlanPages({
   // A plan whose arrow wanders gets it to cut out in a strip above the sheet, which is that much lower; one with rings to
   // stick or tick needs none.
   const arrow = printsArrow(plan) && !fields;
+  const paper = a4Paper("plan", orientation, arrow);
   return (
     <>
       <style>{`@page { size: A4 ${orientation}; margin: 0; }`}</style>
       {sheet && (
         <div className={`rw-page${arrow ? " pl-arrow-page" : ""}`} style={{ width: `${width}mm`, height: `${height}mm` }}>
           {arrow && <CutArrow />}
-          <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={a4Paper("plan", orientation, arrow).aspect} />
+          <PlanSheet
+            plan={plan}
+            ticks={undefined}
+            linked={NO_LINKED}
+            today={day}
+            day={day}
+            look={look}
+            aspect={paper.aspect}
+            ratio={paper.width / paper.height}
+          />
         </div>
       )}
       {posterArrow && <PosterArrowPage width={width} height={height} />}

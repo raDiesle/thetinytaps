@@ -24,8 +24,9 @@ import {
   themeVars,
 } from "./catalog";
 import { ALL_PARTS, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
-import { dayLayout, signShare } from "./dayLayout";
+import { DAY_HEAD, type DayLayout, dayLayout } from "./dayLayout";
 import { HourPic, ItemPic, MarkPic, NightPic, PartyPic } from "./pictures";
+import { frameRatio } from "./chartPhoto";
 import { ChildPhoto, photoHead } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
@@ -227,6 +228,7 @@ export function PlanSheet({
   day = today,
   look,
   aspect,
+  ratio,
   fresh,
   edit = false,
   onTitle,
@@ -241,8 +243,10 @@ export function PlanSheet({
   /** The day shown in the day views (or the week it is in). */
   day?: Date;
   look: PlanLook;
-  /** Width / height of the sheet, to lay out the cards. */
+  /** Width / height of the sheet's room for its cards, less the heading, to lay them out. */
   aspect: number;
+  /** Width / height of the whole sheet: a day's times of day are set out on all of it, heading and photo included. */
+  ratio: number;
   /** The card just ticked, to pop its tick in. */
   fresh?: string | null;
   /** Being made or changed: the places to add, take away and choose are drawn (`data-edit`), never on paper. */
@@ -267,13 +271,17 @@ export function PlanSheet({
 
   // The child's photo (user request, November 2026): in the head's top left corner; the head grows to hold it.
   // While it is made without a photo, a small example stands beside the heading, so the head is as tall as on paper.
-  const head = photoHead(plan.photo);
+  // A day with times of day has it in the column of their signs instead, above the morning's (`dayBandsOf`).
+  const bands = dayBandsOf(props, ratio);
+  const head = bands
+    ? { className: "rw-head pl-day-head", style: dayHeadStyle(bands.layout, title, sub, !!titleMarkOf(plan.titleMark, undefined)) }
+    : photoHead(plan.photo);
   const photo = <ChildPhoto photo={plan.photo} editing={editing} />;
 
   return (
     <div
-      className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${groundClass(plan.ground)}${motifClass(theme, grey)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}`}
-      style={style}
+      className={`rw-sheet pl-sheet pl-view-${plan.view}${frameClass(plan.frame)}${groundClass(plan.ground)}${motifClass(theme, grey)}${look.print ? " rw-on-paper" : ""}${grey ? " rw-grey" : ""}${editing ? " pl-editing" : ""}${bands ? " pl-banded" : ""}`}
+      style={bands ? { ...style, ...bandSizes(bands.layout) } : style}
     >
       <SheetGround ground={plan.ground} theme={theme} />
       <header className={head.className} style={head.style}>
@@ -290,7 +298,9 @@ export function PlanSheet({
         {sub && <span className="rw-blank">{sub}</span>}
       </header>
       <div className="rw-body">
-        {plan.view === "countdown" ? (
+        {bands ? (
+          <DayBands {...props} bands={bands} onWords={onRewardWords} />
+        ) : plan.view === "countdown" ? (
           <Countdown {...props} aspect={aspect} />
         ) : plan.view === "week" ? (
           <WeekColumns {...props} />
@@ -301,7 +311,7 @@ export function PlanSheet({
         )}
         {/* The reward is always there where the cards count stars, on paper too: „Ohne Belohnung“ shows Tapsi jumping in
             confetti (user request, 4 December 2026, replacing „none on paper“). */}
-        {props.counts && plan.view !== "countdown" && <PlanGoal {...props} onWords={onRewardWords} />}
+        {props.counts && plan.view !== "countdown" && !bands && <PlanGoal {...props} onWords={onRewardWords} />}
       </div>
     </div>
   );
@@ -1047,66 +1057,35 @@ export function PaperArrow({ className = "" }: { className?: string }) {
  * at home – so on paper that board is empty frames, and the cards come on a page of their own to cut out.
  */
 function DaySteps(props: StepsProps & { aspect: number }) {
-  const { plan, ticks, linked, day, look, aspect, fresh, counts, edit } = props;
+  const { plan, ticks, linked, day, look, aspect, counts, edit } = props;
   const steps = stepsOn(plan, day);
-  // Cards that count stars stay in their place: the stars show what is done, no field and no arrow are needed.
-  const field = !!plan.nowField && !counts && !edit;
+  const field = hasField(props);
   if (field && look.print) return <FieldFrames count={steps.length} aspect={aspect} />;
   const states = statesOf(props, day, steps);
   const { open, done } = field ? splitDone(steps, ticks, linked, day) : { open: steps, done: [] };
   const lead = field ? open.find((step) => states[steps.indexOf(step)] === "now") : undefined;
   const rest = open.filter((step) => step !== lead);
-  // The day's times of day (`Plan.dayParts`): a line each, also while one is still empty – a part whose cards are all
-  // done stays out on screen, unless the plan is being made. While it is made, a time of day taken away keeps a thin
-  // „＋ Mittag“ in its place, and a whole day one „＋ Tageszeiten“ under its line (`PartAdd`).
-  const parts = dayPartsOf(plan);
+  // Only beside the „Jetzt“ field the times of day are lines here (`DayBands` draws them everywhere else): a part whose
+  // cards are all done is left out.
+  const parts = steps.length > 0 ? dayPartsOf(plan) : [];
   const lines = (parts.length > 0 ? parts : [undefined])
     .map((part) => ({ part, steps: rest.filter((step) => partIn(step, parts) === part) }))
-    .filter((line) => line.steps.length > 0 || (edit && steps.length > 0));
-  const addable = edit && steps.length > 0;
+    .filter((line) => line.steps.length > 0);
   const named = parts.length > 0;
-  const signs = named && (edit || !!signSetOf(plan.signs));
+  const signs = named && !!signSetOf(plan.signs);
   const box = field ? dayBox(props, steps, done, open) : null;
   // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column and the reward (always
   // there with stars: „Ohne Belohnung“ is printed too).
   // Nothing here may depend on `edit`: the sheet being made has the rows it is printed with (user request, 17 December 2026).
   const width = (lead ? 0.62 : 1) * (counts ? 0.82 : 1);
   const insertable = edit && steps.length < stepLimit(steps);
-  const side = fieldSideOf(plan);
-  // `gaps`: the line puts its ＋ between its cards (`InsertGap`), so the card carries none of its own.
-  const card = (step: PlanStep, line: PlanStep[], gaps = false) => (
-    <StepCard
-      day={day}
-      step={step}
-      state={states[steps.indexOf(step)]}
-      number={plan.numbers ? steps.indexOf(step) + 1 : undefined}
-      look={look}
-      fresh={fresh}
-      got={starsGot(ticks, linked, day, step)}
-      counts={counts}
-      edit={edit}
-      insert={insertable && !gaps ? { axis: "row", first: step === line[0] } : undefined}
-      side={side}
-    />
-  );
-  // Cards with star fields stand taller than wide, so the fields under the picture are big (`STAR_CARD`); so do printed
-  // cards with rings to stick or tick, taller still with two rows of them.
-  const fields = look.fields ?? 0;
-  const cardAspect = fields ? (tickRows(fields) > 1 ? TICK_CARD_TWO : STAR_CARD) : counts ? (side === "right" ? RIGHT_CARD : STAR_CARD) : 1;
-  // All times of day at once, each line with the height its cards need, so the pictures are as big as they can be.
+  const ratio = cardRatio(props);
   const room = aspect * (box ? 1.5 : 1.12) * width;
-  const layout = named
-    ? dayLayout(
-        lines.map((line) => line.steps.length),
-        room,
-        cardAspect,
-        !!signSetOf(plan.signs),
-      )
-    : lines.map((line) => ({ ...planLayout(Math.max(1, line.steps.length), room / cardAspect, DAY_ROW_GAIN), height: 1 }));
+  const layout = named ? dayLayout({ counts: lines.map((line) => line.steps.length), sheet: room, ratio, signs, head: 0 }) : null;
+  const rowsOf = (count: number) => planLayout(Math.max(1, count), room / ratio, DAY_ROW_GAIN);
+  const most = layout ? Math.max(...layout.bands.map(({ cols }) => cols)) : 0;
   return (
-    <div
-      className={`pl-dayview${field ? "" : " pl-marked"}${counts || fields ? " pl-counts" : ""}${counts && !fields && side === "right" ? " pl-counts-right" : ""}${fields && tickRows(fields) > 1 ? " pl-ticks-two" : ""}`}
-    >
+    <div className={dayClass(props)}>
       {steps.length === 0 &&
         (edit ? (
           <ol className="pl-steps pl-line">
@@ -1117,121 +1096,254 @@ function DaySteps(props: StepsProps & { aspect: number }) {
         ) : (
           <NoSteps />
         ))}
-      {open.length > 0 || (edit && steps.length > 0) ? (
+      {open.length > 0 ? (
         <div className={`pl-flow${lead ? " has-now" : ""}`}>
           {lead && (
             <div className="pl-now">
               <NowSign />
-              <div className="pl-slot">{card(lead, [lead])}</div>
+              <div className="pl-slot">
+                <DayCard {...props} steps={steps} states={states} step={lead} />
+              </div>
             </div>
           )}
           {lines.length > 0 && (
             <div className="pl-then">
-              {(parts.length > 0 ? ALL_PARTS : [undefined]).map((at) => {
-                const line = lines.find((own) => own.part === at);
-                if (!line) return at && addable ? <PartAdd key={at} part={at} /> : null;
-                const { part, steps: row } = line;
-                // Each part on its own tint, its cards spread over its width (user request, 4 December 2026: never the
-                // right of the sheet left empty), in the rows and with the height `dayLayout` gave it.
-                const { cols, rows, height } = layout[lines.indexOf(line)];
-                const inLine = rows === 1;
-                // A part being made with room for more cards puts its ＋ between them (`InsertGap`), so a ＋ always stands
-                // in the middle between two cards, never glued to one card's edge (user feedback, 5 December 2026) – in
-                // items that take no room, so every card keeps the size and place it has on paper (user request, 6
-                // December 2026): a line spreads them as its cards, a grid has a zero-wide column between its card columns.
-                const gaps = insertable && row.length > 0;
-                const slot = (step: PlanStep) => (
-                  <li className="pl-slot">
-                    {/* The marker the child moves on, under the card to do (never printed: on paper it is a real one) –
-                        only where the cards count no stars, which show what is done by themselves. */}
-                    {!field && !counts && !edit && !look.print && states[steps.indexOf(step)] === "now" && <PaperArrow className="pl-marker" />}
-                    {card(step, row, gaps)}
-                  </li>
-                );
+              {lines.map(({ part, steps: row }, at) => {
+                const { cols, rows } = layout ? layout.bands[at] : rowsOf(row.length);
+                // A day being made with room for more cards puts its ＋ between them (`InsertGap`), in items that take no
+                // room, so every card keeps the size and place it has on paper (user request, 6 December 2026).
+                const gaps = insertable;
                 // How many cards share a row and their shape: they keep it however tall the row is (`.pl-line`, `.pl-fit`).
-                const lineShape = (n: number) => ({ "--n": Math.max(1, n), "--ratio": cardAspect }) as CSSProperties;
+                // Beside the „Jetzt“ field every line counts as many as the fullest, so all pictures are one size.
+                const lineShape = (n: number) => ({ "--n": Math.max(1, n, most), "--ratio": ratio }) as CSSProperties;
                 const rowShape = {
-                  flexGrow: height,
+                  flexGrow: layout ? layout.bands[at].height : 1,
                   "--rows": rows,
-                  "--pl-sign": `${(signShare(cols, cardAspect) * width * 100).toFixed(1)}cqw`,
+                  "--pl-sign": layout ? `${((layout.sign / layout.width) * width * 100).toFixed(1)}cqw` : undefined,
                 } as CSSProperties;
-                const gapped = (chunk: PlanStep[], first: boolean) => (
-                  <ol className="pl-steps pl-line pl-gapped" style={lineShape(chunk.length)}>
-                    {chunk.map((step, i) => (
-                      <Fragment key={step.id}>
-                        {first && i === 0 && <InsertGap cell={cellKey(day, step.id)} side="before" />}
-                        {slot(step)}
-                        <InsertGap cell={cellKey(day, step.id)} side="after" />
-                      </Fragment>
-                    ))}
-                  </ol>
-                );
-                const chunks = Array.from({ length: Math.ceil(row.length / cols) }, (_, i) => row.slice(i * cols, (i + 1) * cols));
+                const inLine = rows === 1;
                 return (
                   <div
                     key={part ?? "day"}
-                    className={`pl-row${signs ? " pl-row-named" : ""}${named ? ` pl-row-part rw-tint-${part === "noon" ? "day" : part}` : ""}`}
+                    className={`pl-row${signs ? " pl-row-named" : ""}${part ? ` pl-row-part rw-tint-${partClass(part)}` : ""}`}
                     style={rowShape}
                   >
                     {part && signs && <PartName plan={plan} part={part} lines={look.print && !look.color} edit={edit} />}
-                    {gaps ? (
-                      chunks.length === 1 ? (
-                        gapped(row, true)
-                      ) : (
-                        <ol
-                          className="pl-steps pl-fit pl-gapped pl-gap-grid"
-                          style={{
-                            ...lineShape(cols),
-                            gridTemplateColumns: `repeat(${cols}, 0px minmax(0, 1fr)) 0px`,
-                            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-                          }}
-                        >
-                          {chunks.map((chunk, c) =>
-                            chunk.map((step, i) => (
-                              <Fragment key={step.id}>
-                                {/* A row's first column: the ＋ before the first card, an empty one before the others (the ＋
-                                    between them is the row above's last). */}
-                                {i === 0 && (c === 0 ? <InsertGap cell={cellKey(day, step.id)} side="before" /> : <li className="pl-gap" aria-hidden />)}
-                                {slot(step)}
-                                <InsertGap cell={cellKey(day, step.id)} side="after" />
-                              </Fragment>
-                            )),
-                          )}
-                        </ol>
-                      )
-                    ) : (
-                      <ol
-                        className={`pl-steps${inLine ? " pl-line" : " pl-fit"}`}
-                        style={
-                          inLine
-                            ? lineShape(row.length)
-                            : {
-                                ...lineShape(cols),
-                                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                                gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-                              }
-                        }
-                      >
-                        {row.map((step) => (
-                          <Fragment key={step.id}>{slot(step)}</Fragment>
-                        ))}
-                        {/* An empty part of the day: the one place to put its first card. */}
-                        {row.length === 0 && (
-                          <li className="pl-slot">
-                            <AddCard part={part} />
-                          </li>
-                        )}
-                      </ol>
-                    )}
+                    <ol
+                      className={`pl-steps${inLine ? " pl-line" : " pl-fit"}${gaps ? " pl-gapped" : ""}${gaps && !inLine ? " pl-gap-grid" : ""}`}
+                      style={
+                        inLine
+                          ? lineShape(row.length)
+                          : {
+                              ...lineShape(cols),
+                              gridTemplateColumns: gaps ? `repeat(${cols}, 0px minmax(0, 1fr)) 0px` : `repeat(${cols}, minmax(0, 1fr))`,
+                              gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+                            }
+                      }
+                    >
+                      <RowCards {...props} steps={steps} states={states} row={row} cols={cols} gaps={gaps} insertable={insertable} />
+                    </ol>
                   </div>
                 );
               })}
-              {addable && parts.length === 0 && <PartAdd />}
+              {edit && parts.length === 0 && <PartAdd />}
             </div>
           )}
         </div>
       ) : null}
       {box}
+    </div>
+  );
+}
+
+/** Whether the card to do stands apart in the „Jetzt“ field: never where the stars show what is done, nor while the plan is made. */
+const hasField = ({ plan, counts, edit }: StepsProps) => !!plan.nowField && !counts && !edit;
+
+/**
+ * Width / height of a day's cards: square, or taller with star fields or printed rings under the picture (`STAR_CARD`),
+ * taller still with two rows of them, or wider with the circles right of it.
+ */
+function cardRatio({ plan, look, counts }: StepsProps): number {
+  const fields = look.fields ?? 0;
+  if (fields) return tickRows(fields) > 1 ? TICK_CARD_TWO : STAR_CARD;
+  return counts ? (fieldSideOf(plan) === "right" ? RIGHT_CARD : STAR_CARD) : 1;
+}
+
+/** A day view's classes: what its cards carry, and whether the paper arrow marks the one to do. */
+function dayClass(props: StepsProps): string {
+  const { plan, look, counts } = props;
+  const fields = look.fields ?? 0;
+  return `pl-dayview${hasField(props) ? "" : " pl-marked"}${counts || fields ? " pl-counts" : ""}${counts && !fields && fieldSideOf(plan) === "right" ? " pl-counts-right" : ""}${fields && tickRows(fields) > 1 ? " pl-ticks-two" : ""}`;
+}
+
+/** A day's step as its card: its state, number and stars among the day's `steps`. */
+function DayCard({
+  plan,
+  ticks,
+  linked,
+  day,
+  look,
+  fresh,
+  counts,
+  edit,
+  steps,
+  states,
+  step,
+  insert,
+}: StepsProps & { steps: PlanStep[]; states: StepState[]; step: PlanStep; insert?: { axis: "row"; first: boolean } }) {
+  const at = steps.indexOf(step);
+  return (
+    <StepCard
+      day={day}
+      step={step}
+      state={states[at]}
+      number={plan.numbers ? at + 1 : undefined}
+      look={look}
+      fresh={fresh}
+      got={starsGot(ticks, linked, day, step)}
+      counts={counts}
+      edit={edit}
+      insert={insert}
+      side={fieldSideOf(plan)}
+    />
+  );
+}
+
+/**
+ * One line's or band's cards, `cols` in a row: with `gaps` (the plan being made) the ＋ stands between them in items of
+ * no width (`InsertGap`), one before the first card and one after each – so it lies in the middle between two cards,
+ * never glued to one card's edge (user feedback, 5 December 2026).
+ */
+function RowCards(props: StepsProps & { steps: PlanStep[]; states: StepState[]; row: PlanStep[]; cols: number; gaps: boolean; insertable: boolean }) {
+  const { steps, states, row, cols, gaps, insertable, day, counts, edit, look } = props;
+  return row.map((step, i) => (
+    <Fragment key={step.id}>
+      {/* A further row's first column: an empty one, the ＋ between the rows is the row above's last. */}
+      {gaps && i % cols === 0 && (i === 0 ? <InsertGap cell={cellKey(day, step.id)} side="before" /> : <li className="pl-gap" aria-hidden />)}
+      <li className="pl-slot">
+        {/* The marker the child moves on, under the card to do (never printed: on paper it is a real one) – only where
+            the cards count no stars, which show what is done by themselves. */}
+        {!hasField(props) && !counts && !edit && !look.print && states[steps.indexOf(step)] === "now" && <PaperArrow className="pl-marker" />}
+        <DayCard {...props} step={step} insert={insertable && !gaps ? { axis: "row", first: i === 0 } : undefined} />
+      </li>
+      {gaps && <InsertGap cell={cellKey(day, step.id)} side="after" />}
+    </Fragment>
+  ));
+}
+
+/** A day's times of day with their cards, and where everything on the sheet stands. */
+interface Bands {
+  lines: { part: Slot; steps: PlanStep[] }[];
+  layout: DayLayout;
+}
+
+/**
+ * A day with times of day is set out on the whole sheet (user decision, 17 December 2026): their bands joined, the photo
+ * above the morning's sign, the reward in a row of cards. None for every other view, a day without times of day, an
+ * empty one, or one with its „Jetzt“ field (`DaySteps`).
+ */
+function dayBandsOf(props: StepsProps, ratio: number): Bands | null {
+  const { plan, day, counts, edit } = props;
+  const steps = stepsOn(plan, day);
+  if (plan.view !== "day" || steps.length === 0 || hasField(props)) return null;
+  const parts = dayPartsOf(plan);
+  // A time of day still empty keeps its band only while the plan is made, for its first card.
+  const lines = ALL_PARTS.filter((part) => parts.includes(part))
+    .map((part) => ({ part, steps: steps.filter((step) => partIn(step, parts) === part) }))
+    .filter((line) => line.steps.length > 0 || edit);
+  if (lines.length === 0) return null;
+  // Nothing else here may depend on `edit`: the sheet being made has the rows it is printed with (user request, 17 December 2026).
+  const layout = dayLayout({
+    counts: lines.map((line) => line.steps.length),
+    sheet: ratio,
+    ratio: cardRatio(props),
+    signs: !!signSetOf(plan.signs),
+    photo: plan.photo && frameRatio(plan.photo),
+    reward: counts,
+  });
+  return { lines, layout };
+}
+
+/** A length of `dayLayout` in CSS: `--pl-u` is a hundredth of the sheet's shorter side (`.pl-banded` in `planner.css`). */
+const inSheet = (length: number) => `calc(var(--pl-u) * ${length.toFixed(2)})`;
+
+/** The sheet's sizes for `--pl-u`, and the photo's. */
+const bandSizes = ({ width, height, photo }: DayLayout) =>
+  ({ "--pl-sheet-w": width.toFixed(2), "--pl-sheet-h": height.toFixed(2), ...(photo && { "--pl-photo-h": inSheet(photo.height) }) }) as CSSProperties;
+
+/** The heading's letters at most, in hundredths of the sheet's shorter side (`.rw-title`), and at least. */
+const TITLE_SIZE = { most: 6.4, least: 2.8 };
+
+/** A word's width in its own font size, roughly: Chinese letters are square, the others about 0.6 wide. */
+const wordWidth = (word: string) => [...word].reduce((sum, letter) => sum + (letter > "\u2e80" ? 1 : 0.6), 0);
+
+/** The heading's strip beside the photo: one line, its letters smaller where it is long, so it never takes a picture's room. */
+function dayHeadStyle({ width, head, photo }: DayLayout, title: string, sub: string, mark: boolean): CSSProperties {
+  const left = photo ? photo.width + 3 : 2.4;
+  const room = width - left - 2 - (sub ? wordWidth(sub) * 3.2 + 4 : 0);
+  const size = Math.min(TITLE_SIZE.most, Math.max(TITLE_SIZE.least, room / (wordWidth(title) + (mark ? 1.4 : 0))));
+  return { height: inSheet(head), paddingLeft: inSheet(left), "--pl-title": inSheet(size) } as CSSProperties;
+}
+
+/**
+ * A day's times of day as bands joined edge to edge, each with its sign before its cards (user decision, 17 December
+ * 2026, variant F of seven: the gaps, the photo's own row and the reward's own column took the pictures' room). Every
+ * picture has the same size, and the cards stand in columns shared by all bands (`dayLayout`). Not one size here
+ * comes from what is on screen, so screen, editor and print are the same picture.
+ */
+function DayBands(props: StepsProps & { bands: Bands; onWords?: (label: string | undefined) => void }) {
+  const { plan, day, look, counts, edit, bands, onWords } = props;
+  const { lines, layout } = bands;
+  const { card, pitch, column, sign, photo, reward } = layout;
+  const steps = stepsOn(plan, day);
+  const states = statesOf(props, day, steps);
+  const insertable = edit && steps.length < stepLimit(steps);
+  const place = inSheet(card * cardRatio(props));
+  return (
+    <div className={`${dayClass(props)} pl-bands`} style={{ "--pl-place": inSheet(card), "--pl-sign": inSheet(sign) } as CSSProperties}>
+      {ALL_PARTS.map((part) => {
+        const at = lines.findIndex((line) => line.part === part);
+        if (at < 0) return edit ? <PartAdd key={part} part={part} /> : null;
+        const { steps: row } = lines[at];
+        const { cols, rows, height } = layout.bands[at];
+        // A band being made with room for more cards puts its ＋ between them, in columns of no width (`RowCards`).
+        const gaps = insertable && row.length > 0;
+        const room = inSheet(gaps ? pitch / 2 : pitch);
+        return (
+          <div key={part} className={`pl-row pl-row-named pl-row-part pl-band rw-tint-${partClass(part)}`} style={{ flexGrow: height }}>
+            {/* The photo lies over the morning's column: its sign stands in what is left below. */}
+            <span
+              className={`pl-band-sign${photo || signSetOf(plan.signs) ? "" : " pl-band-bare"}`}
+              style={{ width: inSheet(column), paddingTop: at === 0 && photo ? inSheet(photo.height + 2.6 - DAY_HEAD) : undefined }}
+            >
+              <PartName plan={plan} part={part} lines={look.print && !look.color} edit={edit} />
+            </span>
+            <ol
+              className={`pl-steps pl-band-cards${gaps ? " pl-gapped pl-gap-grid" : ""}`}
+              style={{
+                gridTemplateColumns: gaps ? `repeat(${cols}, 0px ${place}) 0px` : `repeat(${cols}, ${place})`,
+                gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+                columnGap: room,
+                paddingInlineStart: room,
+              }}
+            >
+              <RowCards {...props} steps={steps} states={states} row={row} cols={cols} gaps={gaps} insertable={insertable} />
+              {/* An empty part of the day: the one place to put its first card. */}
+              {row.length === 0 && (
+                <li className="pl-slot">
+                  <AddCard part={part} />
+                </li>
+              )}
+            </ol>
+            {/* The reward is always there where the cards count stars, on paper too („Ohne Belohnung“ shows Tapsi). */}
+            {counts && reward?.band === at && (
+              <div className="pl-goal-spot" style={{ width: inSheet(reward.width), top: `${((reward.row + 0.5) / rows) * 100}%` }}>
+                <PlanGoal {...props} onWords={onWords} />
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

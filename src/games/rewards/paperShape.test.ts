@@ -23,7 +23,9 @@ const planOf = (kind: "plan" | "board"): Plan => {
 
 /** A day's rows as the sheet draws them: the cards in each line, and the columns of each grid. */
 const rowsOf = (plan: Plan, look: PlanLook, aspect: number, edit: boolean) => {
-  const html = renderToStaticMarkup(createElement(PlanSheet, { plan, ticks: undefined, linked: NO_LINKED, today: day, day, look, aspect, edit }));
+  const html = renderToStaticMarkup(
+    createElement(PlanSheet, { plan, ticks: undefined, linked: NO_LINKED, today: day, day, look, aspect, ratio: aspect * 0.87, edit }),
+  );
   return html
     .split('<div class="pl-row')
     .slice(1)
@@ -97,6 +99,7 @@ describe("a chart being made has the paper it is printed on", () => {
             day,
             look: made ? PLAN_SCREEN : PLAN_PROOF,
             aspect: 1.4,
+            ratio: 1.3,
             edit: made,
           }),
         );

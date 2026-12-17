@@ -373,14 +373,14 @@
   /* Never more than `PART_SIGN_SHARE` of the sheet's width: on an upright poster a row is taller than its share of the
      width, and a square of its whole height took more than half of it, pressing the cards into strips (7 December 2026). */
   /* And never taller than one of its cards (`--pl-sign`, `--rows` from `dayLayout`), so it leaves them the width. */
-  height: min(90% / var(--rows, 1), 30cqw, var(--pl-sign, 30cqw));
+  height: min(90% / var(--rows, 1), 26cqw, var(--pl-sign, 26cqw));
   aspect-ratio: 1;
   container-type: size;
 }
 
 /* The picture's box inside the sign measures the sign: on the sign itself, its own container, 80cqh measured the
    next container up and blew an emoji up past the sheet (user feedback, 7 December 2026). */
-.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in {
+.pl-part > .pl-part-sign > .pl-part-sign-in {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -389,7 +389,7 @@
   font-size: 72cqh;
 }
 
-.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in > .rw-pic {
+.pl-part > .pl-part-sign > .pl-part-sign-in > .rw-pic {
   width: 100%;
   height: 100%;
 }
@@ -498,6 +498,185 @@
   rotate: -7deg;
   filter: drop-shadow(0 0.8cqmin 0.8cqmin #0004);
   pointer-events: none;
+}
+
+/*
+ * A day's times of day as bands joined edge to edge over the whole sheet (`DayBands`; user decision, 17 December 2026):
+ * no gap between them, no row for the photo, hardly any margin round the heading, so the height is the pictures'. Every
+ * size comes from `dayLayout` in hundredths of the sheet's shorter side, `--pl-u` – smaller where the sheet's real shape
+ * differs a little, so nothing ever runs out of it. Only used on elements whose nearest container is the sheet.
+ */
+.rw-sheet.pl-banded {
+  --pl-u: min(100cqw / var(--pl-sheet-w), 100cqh / var(--pl-sheet-h));
+  position: relative;
+  gap: 0;
+  padding: 0;
+}
+
+/* The heading's strip, one line beside the photo. */
+.rw-head.pl-day-head {
+  box-sizing: border-box;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding-block: 0;
+  padding-inline-end: calc(var(--pl-u) * 2);
+}
+
+.pl-day-head :is(.rw-title, .rw-title-mark:not(.rw-ghost)) {
+  font-size: var(--pl-title);
+  white-space: nowrap;
+}
+
+/* The photo at the top of the signs' column, over the heading's strip and the morning's band. */
+.pl-day-head > .rw-portrait {
+  --rw-portrait-h: var(--pl-photo-h);
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--pl-u) * 1);
+  left: calc(var(--pl-u) * 1);
+  margin: 0;
+  rotate: -1.5deg;
+}
+
+/* While it is made: ⚙️ on the photo's lower corner, clear of the heading's sign beside its upper one. */
+.pl-day-head > .rw-portrait > .rw-act-right {
+  top: auto;
+  right: 4%;
+  bottom: 4%;
+}
+
+/* Without a photo the example hangs from the strip's top, hardly lower than it: its place on paper is the cards'. */
+.rw-head.pl-day-head .rw-portrait.rw-portrait-example {
+  --rw-portrait-h: max(44px, 8.4cqmin);
+  --rw-act: 24px;
+  z-index: 3;
+  align-self: flex-start;
+  margin-top: max(4px, 0.8cqmin);
+}
+
+.pl-dayview.pl-bands {
+  gap: 0;
+}
+
+.pl-row.pl-row-part.pl-band {
+  position: relative;
+  box-sizing: border-box;
+  flex-basis: 0;
+  gap: 0;
+  padding: 0;
+  border-top: calc(var(--pl-u) * 0.35) solid color-mix(in srgb, var(--rw-ink) 32%, transparent);
+  border-radius: 0;
+}
+
+/* The bands reach the sheet's edges: the last one follows its round corners. */
+.pl-row.pl-row-part.pl-band:last-child {
+  border-radius: 0 0 calc(var(--pl-u) * 3.2) calc(var(--pl-u) * 3.2);
+}
+
+.pl-band-sign {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.pl-band-sign > .pl-part {
+  position: relative;
+  flex: none;
+  padding: 0;
+}
+
+.pl-band-sign > .pl-part > .pl-part-sign {
+  display: flex;
+  flex: none;
+  width: var(--pl-sign);
+  aspect-ratio: 1;
+  container-type: size;
+}
+
+/* Without signs the pale „＋ Zeichen“ and its 🗑️ stand side by side, and with no photo either there is no column for them:
+   they lie over the first card's lower corner, where it has no button of its own, so the cards keep the print's places. */
+.pl-band-sign > .pl-part:has(> .pl-part-none) {
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pl-band-sign .pl-part-none {
+  width: clamp(2.1rem, 9cqmin, 4.4rem);
+}
+
+.pl-band-bare > .pl-part {
+  position: absolute;
+  z-index: 3;
+  bottom: 2px;
+  left: 2px;
+}
+
+.pl-band-bare .pl-part-none {
+  background: var(--rw-paper, #fff);
+}
+
+.pl-band > .pl-steps.pl-band-cards {
+  justify-content: start;
+  row-gap: 0;
+  margin: 0;
+}
+
+/* Every card of the day has this one size, whatever its band (`plan.test.ts`). */
+.pl-band > .pl-steps.pl-band-cards > .pl-slot {
+  align-self: center;
+  justify-self: stretch;
+  height: var(--pl-place);
+  aspect-ratio: auto;
+}
+
+.pl-marked.pl-bands .pl-slot > .pl-card {
+  margin: 0.75cqmin;
+}
+
+/* The reward at the end of a row of cards, as tall as they are. */
+.pl-goal-spot {
+  position: absolute;
+  right: calc(var(--pl-u) * 1.3);
+  display: flex;
+  translate: 0 -50%;
+}
+
+.pl-goal-spot > .pl-goal {
+  flex: 1;
+  margin: 0;
+}
+
+/* A frame with a line inside its border: drawn over the bands, which reach the sheet's edge. */
+.rw-sheet.rw-frame-wide.pl-banded {
+  box-shadow: none;
+}
+
+.rw-sheet.rw-frame-wide.pl-banded::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: 2.2cqmin;
+  box-shadow: inset 0 0 0 0.5cqmin var(--rw-ink, #222);
+  pointer-events: none;
+}
+
+/* While it is made: a time of day taken away is a slip on the line where its band would be, so the others keep the
+   print's height. */
+.pl-bands > .pl-part-add {
+  position: relative;
+  z-index: 4;
+  align-self: center;
+  height: 28px;
+  min-height: 0;
+  margin-block: -14px;
+  padding-inline: 0.8em;
+  border-radius: 999px;
+  background: var(--rw-paper, #fff);
 }
 
 .pl-marked .pl-card.now {
@@ -2768,8 +2947,18 @@
   background: color-mix(in srgb, var(--pl-tint) 15%, transparent);
 }
 
-.pl-row.pl-row-part + .pl-row.pl-row-part {
+.pl-row.pl-row-part:not(.pl-band) + .pl-row.pl-row-part {
   border-top: none;
+}
+
+/* Joined bands tell themselves apart by their tint alone: fuller, with a line between them and no edge of their own. */
+.pl-row.pl-row-part.pl-band:is(.rw-tint-morning, .rw-tint-day, .rw-tint-evening) {
+  background: color-mix(in srgb, var(--pl-tint) 72%, #fff);
+  box-shadow: none;
+}
+
+.rw-grounded .pl-row.pl-row-part.pl-band:is(.rw-tint-morning, .rw-tint-day, .rw-tint-evening) {
+  background: color-mix(in srgb, var(--pl-tint) 42%, transparent);
 }
 
 /*
