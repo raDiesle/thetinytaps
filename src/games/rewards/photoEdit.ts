@@ -113,9 +113,10 @@ export const frameFill = (color: string | undefined): string => FRAME_COLORS.fin
 
 /**
  * How wide a frame is, as a share of the photo's shorter side. The rounded corners every sheet gives a photo (14 % of
- * its width) never reach into the picture inside it.
+ * its width) never reach into the picture inside it. The white one is narrow: the sheet once laid a rim of its own round
+ * it, and nobody needs so much white (user feedback, 17 December 2026).
  */
-export const FRAME_SHARE: Record<PhotoFrame, number> = { print: 0.06, color: 0.08, dots: 0.09, none: 0 };
+export const FRAME_SHARE: Record<PhotoFrame, number> = { print: 0.05, color: 0.08, dots: 0.09, none: 0 };
 
 /**
  * The frame every own photo of a chart's cards and tasks gets, chosen once for the whole chart in the band of options
