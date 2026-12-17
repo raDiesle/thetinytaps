@@ -22,6 +22,7 @@ import {
   MAX_MONTH_NIGHTS,
   MAX_NIGHTS,
   monthLater,
+  MAX_PART_STEPS,
   MAX_STEPS,
   momentOn,
   moonsLeft,
@@ -40,6 +41,7 @@ import {
   withoutDayPart,
   withInserted,
   splitDone,
+  stepLimit,
   starsGot,
   stepDone,
   stepFromCatalog,
@@ -96,12 +98,18 @@ describe("plan catalogue", () => {
       expect([1, 7], tpl.id).toContain(lists.length);
       for (const list of lists) {
         expect(list.length, tpl.id).toBeGreaterThan(0);
-        expect(list.length, tpl.id).toBeLessThanOrEqual(MAX_STEPS);
-        // A plan of parts may have a card in two of them (Zähne putzen morning and evening), never twice in one.
+        if (!tpl.parts) expect(list.length, tpl.id).toBeLessThanOrEqual(MAX_STEPS);
+        // A plan of parts may have a card in two of them (Zähne putzen morning and evening) or twice in one (hands before and after lunch), never next to itself.
         if (!tpl.parts) expect(new Set(list).size, `${tpl.id}: a step twice in a day`).toBe(list.length);
         for (const id of list) expect(STEP_BY_ID.has(id), `${tpl.id}: ${id}`).toBe(true);
       }
-      for (const part of tpl.parts ?? []) expect(new Set(part.steps).size, `${tpl.id}: a step twice in ${part.slot}`).toBe(part.steps.length);
+      for (const { slot, steps } of tpl.parts ?? []) {
+        expect(steps.length, `${tpl.id}: ${slot}`).toBeLessThanOrEqual(MAX_PART_STEPS);
+        expect(
+          steps.some((id, i) => id === steps[i - 1]),
+          `${tpl.id}: a step next to itself in ${slot}`,
+        ).toBe(false);
+      }
       for (const id of Object.keys(tpl.slots ?? {})) expect(STEP_BY_ID.get(id)?.linked, `${tpl.id}: ${id} has a time but no game`).toBeDefined();
     }
   });
@@ -121,12 +129,13 @@ describe("plan catalogue", () => {
   });
 
   // Morning and evening belong together: nobody wants one without the other, and they print on one page.
-  test("„Mein Tag“ is the morning, midday and the evening on one plan, each card once per part", () => {
+  test("„Mein Tag“ is the morning, midday and the evening on one plan, each card with a tick of its own", () => {
     const plan = template("mein-tag");
     const steps = stepsOn(plan, WED);
     expect(partsOf(steps).map((p) => p.part)).toEqual(["morning", "noon", "evening"]);
     expect(new Set(steps.map((s) => s.id)).size).toBe(steps.length);
-    expect(steps.length).toBeLessThanOrEqual(MAX_STEPS);
+    expect(steps.length).toBeLessThanOrEqual(stepLimit(steps));
+    expect(steps.filter((s) => s.catalog === "haende").map((s) => s.id)).toEqual(["haende@morning", "haende@noon", "haende@noon@3"]);
     // The teeth card is there twice, each for its own time of day.
     expect(steps.filter((s) => s.linked === "teeth").map((s) => s.slot)).toEqual(["morning", "evening"]);
   });

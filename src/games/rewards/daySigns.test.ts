@@ -10,6 +10,7 @@ import {
   DAY_SIGN_SETS,
   DEFAULT_CLOCK,
   DEFAULT_SIGN_SET,
+  NEW_SIGN_SET,
   type PaintedSet,
   setMade,
   signFile,
@@ -22,7 +23,9 @@ import {
 } from "./daySigns";
 
 describe("the signs of the times of day on a chart", () => {
-  test("a chart shows the painted sun and moon unless another set was picked or 🗑️ hid them", () => {
+  // User request, 17 December 2026: a new chart shows the windows; one saved before, without a set, keeps its sun and moon.
+  test("a new chart shows the windows, an older one the sun and moon, unless another set was picked or 🗑️ hid them", () => {
+    expect(NEW_SIGN_SET).toBe("sky");
     expect(DEFAULT_SIGN_SET).toBe("sun");
     expect(signSetOf(undefined)).toBe("sun");
     // The fox child's pictures of before 7 December 2026 were cards of the plan too: such a chart shows the default.
@@ -31,18 +34,18 @@ describe("the signs of the times of day on a chart", () => {
     expect(signSetOf("none")).toBeUndefined();
   });
 
-  test("🗑️ hides them, „＋ Zeichen“ brings back the set they had", () => {
+  test("🗑️ hides them, „＋ Zeichen“ brings back a new chart's windows", () => {
     const sun: WithSigns = { signs: "sun" };
     const hidden = withSignsShown(sun, false);
     expect(hidden.signs).toBe("none");
-    expect(withSignsShown(hidden, true).signs).toBeUndefined();
+    expect(withSignsShown(hidden, true).signs).toBe(NEW_SIGN_SET);
     expect(withSignsShown(sun, true).signs).toBe("sun");
   });
 
   test("a set is for every part, a picture for one part alone, and picking either shows them again", () => {
     const hiddenSigns: WithSigns = { signs: "none" };
     const own = withPartSign(hiddenSigns, "morning", { emoji: "🏫", catalog: "kita" });
-    expect(own.signs).toBeUndefined();
+    expect(own.signs).toBe(NEW_SIGN_SET);
     expect(own.partSigns).toEqual({ morning: { emoji: "🏫", catalog: "kita" } });
     const set = withSignSet(own, "sky");
     expect(set.signs).toBe("sky");
