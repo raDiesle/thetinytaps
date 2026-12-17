@@ -1,6 +1,6 @@
 import type { PicturePrompt, PicturePromptSet } from "@/content/picturePrompts";
 import type { QueuedPicture } from "@/content/pictureQueue";
-import { ACTIVITIES, type DrawnGround, MARKS, REWARDS, SHEET_GROUNDS, type SheetGround, TASKS, THEMES } from "../catalog";
+import { ACTIVITIES, type DrawnGround, MARKS, REWARDS, SHEET_GROUNDS, type SheetGround, TASKS, THEMES, type ThemeGround } from "../catalog";
 import { type PaintedSet, signFile } from "../daySigns";
 import { picture } from "../pictures";
 import { RITUALS } from "../rituals";
@@ -406,7 +406,7 @@ type PaintedGround = Exclude<SheetGround, "none" | DrawnGround>;
  * 2 December 2026: the chart should look loved, not only its cards). A small world of its own along the border, never a
  * figure: no people, no fox or bear standing by.
  */
-const SHEET_GROUND_MOTIFS: Record<PaintedGround, string> = {
+const FIRST_GROUND_MOTIFS: Record<Exclude<PaintedGround, ThemeGround>, string> = {
   sunny:
     "a sunny sky: a big friendly round sun with soft rays in one top corner, a light blue sky softly fading in along the top edge, small white clouds along the top and down both sides, a few small birds and a soft rainbow arc low in one bottom corner, light green grass tufts along the bottom edge",
   meadow:
@@ -420,6 +420,44 @@ const SHEET_GROUND_MOTIFS: Record<PaintedGround, string> = {
   stars:
     "a calm starry night: small soft stars and dots of light scattered along all four edges, a round crescent moon in one top corner, a few soft clouds and a paper star garland along the top",
 };
+
+/**
+ * The grounds of a child's favourite theme (user request, 17 December 2026: „Themes, was Kinder mögen, wie Pferde,
+ * Feuerwehr“): its world along the border like every ground – vehicles without faces, animals as real animals, nothing
+ * frightening (no flames, no skulls, no weapons, no teeth bared).
+ */
+const THEME_GROUND_MOTIFS: Record<ThemeGround, string> = {
+  horses:
+    "a pony paddock: two or three friendly ponies and a foal grazing along the bottom edge on soft grass, a wooden fence running along the bottom and up one side, a horseshoe, hay bales and a few flowers in the corners, a small stable roof peeking in from one top corner",
+  fire: "a fire station: a red fire engine with its ladder along the bottom edge, a smaller fire truck, a fire hydrant, a coiled fire hose, a firefighter's helmet and a spotted dalmatian dog in the corners, a red fire-station door peeking in from one top corner",
+  dinos:
+    "a friendly dinosaur valley: a round long-necked dinosaur and a small baby triceratops along the bottom edge among ferns and palm leaves, a few dinosaur eggs in a nest in one corner, a gentle volcano with a puff of white cloud far off in one top corner, a flying pterosaur near the top",
+  digger:
+    "a building site: a yellow excavator digging, a dump truck with a load of sand and a small cement mixer along the bottom edge, orange traffic cones and a pile of sand in the corners, a tall crane rising up one side to the top corner",
+  trains:
+    "a toy railway: a little steam locomotive pulling colourful wagons along a track that runs along the bottom edge, a small station with a roof in one corner, a signal and a tunnel in a green hill at one side, puffs of white steam drifting up",
+  space:
+    "outer space for little ones: a rocket with a soft trail rising up one side, colourful planets with rings, a round moon with craters, a satellite and many little stars along the edges, a pale blue-violet night softly fading in only near the border",
+  farm: "a farm: a red barn in one bottom corner, a tractor, a cow, a pig, a sheep and a hen with chicks along the bottom edge on green grass, a wooden fence, sunflowers up one side and a silo in the other corner",
+  undersea:
+    "under the sea: colourful fish, a little turtle, an octopus, a seahorse and a crab among seaweed, corals and shells along the bottom edge and up the sides, small bubbles rising, light blue water softly fading in only near the border",
+  unicorns:
+    "a unicorn dreamland: two gentle white unicorns with pastel manes on soft clouds along the bottom edge, a rainbow arc in one top corner, little stars, hearts and flowers along the sides, pastel pink, lilac and mint",
+  pirates:
+    "a friendly pirate island: a small wooden pirate ship with patched sails along the bottom edge on gentle waves, a palm island with an open treasure chest of gold coins in one corner, a colourful parrot, a treasure map and a ship's wheel in the corners – no skulls, no swords",
+  jungle:
+    "a jungle: big green leaves and vines hanging in from the top corners, a monkey on a vine, a toucan, a parrot, a friendly elephant and a giraffe peeking in along the bottom edge and the sides, bright tropical flowers",
+  pets: "cats and dogs at home: a sleeping cat on a cushion, a puppy with a ball, a kitten playing with a ball of wool and a dog bowl along the bottom edge, paw prints, a bone and a little fish-shaped toy along the sides",
+  cars: "cars on a road: a road winding along the bottom edge with a little red car, a blue police car, a white ambulance, a yellow taxi and a bus driving on it, traffic lights and road signs without letters up the sides, small houses and trees in the corners",
+  planes:
+    "airplanes in the sky: a friendly passenger plane, a small propeller plane and a helicopter flying along the top edge among soft clouds, a hot-air balloon up one side, a little airport with a control tower and a runway along the bottom edge",
+  football:
+    "football: a green football pitch with white lines along the bottom edge, a small goal with a net in each bottom corner, footballs bouncing up the sides, a pennant garland and a little trophy cup in the top corners",
+  penguins:
+    "a snowy ice land: a family of penguins waddling and sliding on ice floes along the bottom edge, a seal on the ice, an igloo in one corner, snowflakes drifting along the sides and the top, light icy blue water near the border",
+};
+
+const SHEET_GROUND_MOTIFS: Record<PaintedGround, string> = { ...FIRST_GROUND_MOTIFS, ...THEME_GROUND_MOTIFS };
 
 /** The two shapes a sheet's ground is painted in: a lying sheet's and, with „-hoch“, a standing one's (`SheetGround.tsx`). */
 const SHEET_GROUND_SHAPES = [
@@ -447,7 +485,7 @@ export const SHEET_GROUND_QUEUE: QueuedPicture[] = SHEET_GROUNDS.filter((ground)
           : `Also cut its small picture for the „Stil“ button: \`sharp(file).resize(180, 120).webp({ quality: 80 })\` into ${DIR}/grund-${ground.id}-klein.webp. Where the search texts of /tagesplan/ and /belohnungstafel/ (seo.ts and every seo.<lang>.ts) don't name the painted backgrounds yet, add one sentence on them in all seven languages, naming only the grounds now made. `
       }Look at it on /tagesplan/ and /belohnungstafel/ under „Bearbeiten“ → Stil → Hintergrund „${ground.label.de}“ (${shape.where}, at 1400×900 and 844×390), then under „Drucken“ in the A4 preview (colour and grey) and on a Fotoposter: the cards must lie on the calm middle, the motifs only round them.`,
       // The sunny sky was a strip along the top until 6 December 2026 (user feedback: it covered only the top).
-      date: ground.id === "sunny" ? "2026-12-06" : "2026-12-02",
+      date: ground.id === "sunny" ? "2026-12-06" : ground.id in THEME_GROUND_MOTIFS ? "2026-12-17" : "2026-12-02",
     })),
   )
   .filter((p) => !picture(p.id));

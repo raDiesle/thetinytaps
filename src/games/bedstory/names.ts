@@ -44,11 +44,11 @@ export const BED_STORY_KIND: EnglishFirst = {
 
 /** Its line for grown-ups. */
 export const BED_STORY_BLURB: EnglishFirst = {
-  en: "Out of the crib and the parents' bed",
-  de: "Aus Gitterbett und Elternbett ins eigene",
-  zh: "从小床、从爸妈的床，搬到自己的床",
-  hi: "पालने और मम्मी-पापा के बिस्तर से अपने तक",
-  es: "De la cuna y la cama de papás a la propia",
-  ar: "من سرير الطفل وسرير الوالدين إلى سريره",
-  ru: "Из кроватки и кровати родителей – в свою",
+  en: "Own bed – and a flap book for bedtime",
+  de: "Ins eigene Bett – und ein Klappbuch abends",
+  zh: "搬到自己的床，还有一本睡前翻翻书",
+  hi: "अपने बिस्तर तक, और शाम की फ़्लैप किताब",
+  es: "A su propia cama, y un libro con solapas",
+  ar: "إلى سريره الخاص، وكتاب بطيّات للمساء",
+  ru: "В свою кровать – и книжка с окошками",
 };

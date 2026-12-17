@@ -236,12 +236,13 @@ export function siteMap(entries: SearchEntry[], language: TargetLanguageId): Map
     if (!game || game === entry.path) continue;
     parts.set(game, [...(parts.get(game) ?? []), entry]);
   }
-  // A part's address outside its game's (the calendar's `/tagesplan/`), by its volumes.
+  // A part's address outside its game's (the calendar's `/tagesplan/`, „Sleep Tight“'s `/letztes-licht/`), by its
+  // volumes and the addresses it also answers to (`Game.also`).
   for (const game of games)
-    for (const volume of game.volumes ?? []) {
-      const entry = byPath.get(volume.href);
+    for (const href of [...(game.volumes ?? []).map((volume) => volume.href), ...(game.also ?? [])]) {
+      const entry = byPath.get(href);
       const list = parts.get(game.href) ?? [];
-      if (entry && volume.href !== game.href && !list.includes(entry)) parts.set(game.href, [...list, entry]);
+      if (entry && href !== game.href && !list.includes(entry)) parts.set(game.href, [...list, entry]);
     }
   const mapGame = (game: (typeof games)[number]): MapGame[] => {
     const entry = byPath.get(game.href);

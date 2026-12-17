@@ -133,9 +133,9 @@ export const PARTS: Record<string, string> = {
   schilf:
     "One single thick wide row of green reeds with a few brown bulrush heads, standing upright, dense so that nothing shows through it, all growing from one line at the bottom.",
   zweig:
-    "One single wide leafy twig hanging straight down, with many dense round dark-green leaves so that nothing shows through it, hanging from one line at the top, wider than tall.",
+    "One single broad curtain of dense round dark-green leaves hanging straight down from one straight horizontal twig along its top edge, about twice as wide as it is tall: the leaves fill its whole width from end to end, so that nothing shows through it.",
   rinde:
-    "One single tall oval flap of smooth silver-grey beech bark with fine cross lines, seen straight from the front, flat, with two small knots of brown string at its right edge like hinges. No hole in it.",
+    "One single wide oval flap of smooth silver-grey beech bark with fine cross lines, seen straight from the front, flat, about two thirds as wide as it is tall, with two small knots of brown string at its right edge like hinges. No hole in it.",
   bettdecke:
     "One single plain blue child's blanket spread out flat and smooth, seen straight from the front, upright, wider than a pillow, its upper hem folded over as a light-blue stripe along the top edge, soft folds running down, its bottom edge straight. No bed, no pillow, nobody.",
 };
@@ -180,7 +180,61 @@ export function lastLightPart(part: string): QueuedPicture {
 }
 
 /** The pictures that are made, by their queue id; the others wait in the queue. */
-const MADE = new Set<string>([]);
+const MADE = new Set<string>([
+  "licht-abend",
+  "licht-draussen",
+  "licht-decke",
+  "licht-dunkel",
+  "licht-ende",
+  "licht-eichhoernchen",
+  "licht-enten",
+  "licht-fenster",
+  "licht-haus",
+  "licht-hummel",
+  "licht-igel",
+  "licht-laterne",
+  "licht-licht",
+  "licht-lichter",
+  "licht-meisen",
+  "licht-reh",
+  "licht-schmetterling",
+  "licht-schnecke",
+  "licht-specht",
+  "licht-stern",
+  "licht-still",
+  "licht-teich",
+  "licht-teil-bettdecke",
+  "licht-teil-blatt",
+  "licht-teil-blueten",
+  "licht-teil-eichhoernchen-schlaeft",
+  "licht-teil-eichhoernchen-wach",
+  "licht-teil-enten-schlaeft",
+  "licht-teil-enten-wach",
+  "licht-teil-gras",
+  "licht-teil-hummel-schlaeft",
+  "licht-teil-hummel-wach",
+  "licht-teil-igel-steht-auf",
+  "licht-teil-laub",
+  "licht-teil-meisen-schlaeft",
+  "licht-teil-meisen-wach",
+  "licht-teil-reh-schlaeft",
+  "licht-teil-reh-wach",
+  "licht-teil-schilf",
+  "licht-teil-schmetterling-schlaeft",
+  "licht-teil-schmetterling-wach",
+  "licht-teil-schnecke-wach",
+  "licht-teil-schneckenhaus",
+  "licht-teil-schneckentuer",
+  "licht-teil-specht-schlaeft",
+  "licht-teil-specht-wach",
+  "licht-teil-tuer",
+  "licht-teil-wolke",
+  "licht-teil-zweig",
+  "licht-teil-rinde",
+  "licht-tragen",
+  "licht-umarmung",
+  "licht-weg",
+]);
 
 /** Every picture of the story still to make: the pages, then the parts, an animal's two pictures on one sheet. */
 export const LAST_LIGHT_PICTURE_QUEUE: QueuedPicture[] = [...LAST_LIGHT_PAGES.map(lastLightPicture), ...Object.keys(PARTS).map(lastLightPart)].filter(

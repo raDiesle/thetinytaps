@@ -191,6 +191,8 @@ export default {
   "grosses-bett-2": "Papa Fox lifts the little fox out of the white crib in the morning",
   "grosses-bett-eigenes-bett": "Mama Fox kneels by the bed and tucks in the little fox and the bunny",
   "grosses-bett-eigenes-bett-2": "The little fox sleeps between Mama and Papa Fox in the big bed, and it's a tight squeeze",
+  "letztes-licht": "At night Papa Fox carries the little fox on the forest path towards a lit window, a lantern in his hand",
+  "letztes-licht-2": "Papa Fox and the little fox look at a big old tree full of small round windows and lanterns",
 
   "haare-waschen": "The little fox sits in the bathtub with a tower of foam on the head and looks in a mirror that Mama Fox holds",
   "haare-waschen-2": "The little fox is wrapped in a yellow towel after the bath and cuddles with Mama Fox",

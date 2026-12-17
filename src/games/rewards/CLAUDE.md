@@ -912,7 +912,14 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   (`streifen-sonne`, `-meer`, `-wiese`, `-beere`, `-nacht`) wait unused. In the
   built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
   its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
-  `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
+  `SHEET_GROUND_QUEUE` (`rewards.test.ts`). **Besides the calm nature grounds come the themes children love** (user
+  request, 17 December 2026: „viel mehr Hintergründe … Themes, was Kinder mögen, wie Pferde, Feuerwehr“; `ThemeGround`,
+  `THEME_GROUND_MOTIFS`): horses, fire trucks, dinosaurs, building site, trains, space, farm, under the sea, unicorns,
+  pirates, jungle, cats & dogs, cars, airplanes, football and penguins, offered after the nature grounds and before the
+  drawn ones. Painted in the same watercolour border with the calm middle; vehicles have no faces, animals are real
+  animals, and nothing frightens (no flames, skulls, weapons or bared teeth). A new theme is welcome the same way – its
+  names in seven languages, its motif in `THEME_GROUND_MOTIFS`, a close cut for its button, its name in the search texts
+  of /tagesplan/ and /belohnungstafel/ – and its two pictures are made together with others, two to a sheet.
 - The wizard and „Bearbeiten“ are one wizard (`Wizard`, its steps „Bearbeiten“ and „Stil“ in `ChartEditor`), the chart itself changed in place: a new choice joins
   it on the sheet (a tap on what it changes, opening a window of picture cards) or as an option in the chart's box or „Stil“,
   never as a step, a page or a second editor of its own (user decision, November 2026). Only what a board needs typed
