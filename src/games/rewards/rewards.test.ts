@@ -2147,15 +2147,21 @@ describe("the photo poster's panel", () => {
     for (const gone of ["rw-poster-safe", "POSTER_SAFE_MM", "posterBackdrop", "rw-poster-fancy", 'de: "Rand"']) expect(code).not.toContain(gone);
     expect(code).toContain("padding: 0");
   });
+  // User request, 17 December 2026: the sizes and the door say enough; a small photo is made sharp, not warned about.
+  test("no line under the sizes says what they are for, and none warns of a blurry photo", () => {
+    for (const gone of ["setting-note", "FORMAT_USE", "unscharf", "rw-poster-warning"]) expect(code).not.toContain(gone);
+  });
   test("lying is the default and the first answer, and an own size can be typed", () => {
     expect(code).toContain('options.turn ?? "landscape"');
     expect(code.indexOf('value: "landscape"')).toBeLessThan(code.indexOf('value: "portrait"'));
     expect(code).toContain("value: CUSTOM_POSTER");
   });
   test("the door sits with the size choices and opens the poster big; save and share sit on the preview's top edge", () => {
-    const size = code.slice(code.indexOf('className="rw-poster-size"'), code.indexOf("rw-poster-warning"));
+    const size = code.slice(code.indexOf('className="rw-poster-size"'), code.indexOf('className="rw-poster-figure"'));
     expect(size).toContain("<DoorScale");
     expect(size).toContain("onOpen=");
+    // User request, 17 December 2026: a magnifier says that the drawing can be tapped.
+    expect(readFileSync("src/games/rewards/DoorScale.tsx", "utf8")).toContain("<ZoomSign />");
     const figure = code.slice(code.indexOf('className="rw-poster-figure"'), code.indexOf("</figure>"));
     expect(figure).toContain("<SaveShare ");
     expect(figure.indexOf("<SaveShare ")).toBeLessThan(figure.indexOf("rw-poster-frame"));
