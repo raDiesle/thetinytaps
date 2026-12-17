@@ -1658,6 +1658,17 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(read("RewardsGame.tsx")).toContain('onEdit={() => openEdit("edit")}');
   });
 
+  // User request, 17 December 2026: a tap on the plan shown under a question of the wizard goes straight to „Bearbeiten“.
+  test("a tap on a question's preview leads to „Bearbeiten“, its second click touching nothing there", () => {
+    const wizard = read("Wizard.tsx");
+    const previews = wizard.match(/<ChoiceShown [^\n]*/g) ?? [];
+    expect(previews.length).toBeGreaterThan(0);
+    for (const preview of previews) expect(preview).toContain("onEdit={editShown}");
+    expect(wizard).toContain("onClick={() => screenTap() && onEdit()}");
+    expect(wizard).toMatch(/const go = [^}]*screenChanged\(\);/);
+    expect(read("ChartEditor.tsx")).toMatch(/const onClick = \(event: React\.MouseEvent\) => \{[^}]*if \(!screenSettled\(\)\) return;/);
+  });
+
   // User feedback, 6 December 2026: „Inhalt“ is called „Bearbeiten“; the steps wandered with the step shown, the line
   // broke at every step and the step shown was not plain enough.
   test("the stepper stays in place: equal columns, one track behind the rounds", () => {

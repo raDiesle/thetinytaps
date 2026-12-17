@@ -881,9 +881,30 @@
 }
 
 .rw-wiz-preview-sheet {
+  position: relative;
+  isolation: isolate;
   display: flex;
   width: min(100%, calc(var(--wiz-room, calc(100dvh - 16px)) * 297 / 210));
   aspect-ratio: 297 / 210;
+}
+
+/* The whole preview is one tap to „Bearbeiten“; under a mouse it is ringed in yellow like the picked card, which goes on
+   at a tap too. */
+.rw-wiz-to-edit {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .rw-wiz-to-edit:hover {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
+  }
 }
 
 /* „Empfohlen“ on the choice that suits most homes: a red prize ribbon with a golden star, stuck on askew over the card's
