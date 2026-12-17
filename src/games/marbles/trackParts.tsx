@@ -2,7 +2,7 @@
 // shelf, xylophones, switch, kicking boot, looping, drums, chimes, tunnel, and the wooden world (`WOODEN`) the other worlds replace,
 // with its own stretch down the lower wall (helix tower, step lifter, tipping troughs).
 import { memo, useId, type PointerEvent, type ReactNode } from "react";
-import { VIEW_W, wobble, decay } from "./level";
+import { VIEW_W, wobble, wobbleSeconds, decay } from "./level";
 import { Ball, BAR_COLORS, type BallLook, Rail, STAR_POINTS, still } from "./parts";
 import { HELIX, helixAt, LIFTER, lifterAt, sample, STRETCHES, TAU, TROUGHS, UNDER, WOOD_CUES } from "./trackStretches";
 import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
@@ -365,28 +365,32 @@ export const Xylophone = still(function Xylophone({ row, ages, onTap }: { row: R
 /**
  * The switch at the end of row 3 (K-01): a flap on a hinge, lifted to the right
  * or hanging down in the marble's way (`angle` in degrees), and a thick lever
- * with a red knob that leans towards the way the marble will go.
+ * with a red knob that leans towards the way the marble will go. It is a layer of its own only while it flips or its
+ * flap still quivers (`moving`).
  */
-export function Switch({ angle }: { angle: number }) {
+export const Switch = still(function Switch({ angle, moving }: { angle: number; moving: boolean }) {
   const { hinge, length } = SWITCH;
   const down = (angle - FLAP_UP) / (FLAP_DOWN - FLAP_UP);
   const lever = 35 - 70 * down;
   return (
     <g>
+      {/* What a finger finds stays in the wall; the layer over it lets taps through */}
       <circle cx={hinge.x} cy={hinge.y - 40} r="95" fill="transparent" />
-      <g transform={`translate(${hinge.x} ${hinge.y}) rotate(${lever})`}>
-        <rect x="-9" y="-86" width="18" height="86" rx="9" fill="#8a5a2b" stroke={INK} strokeWidth="3" />
-        <circle cy="-92" r="24" fill="#ff5d73" stroke={INK} strokeWidth="4" />
-        <circle cx="-8" cy="-100" r="7" fill="#fff" opacity="0.7" />
-      </g>
-      <g transform={`translate(${hinge.x} ${hinge.y}) rotate(${angle})`}>
-        <rect x="-9" y="-4" width="18" height={length} rx="8" fill="#ffb703" stroke={INK} strokeWidth="3" />
-      </g>
-      <circle cx={hinge.x} cy={hinge.y} r="13" fill="#b8763d" stroke={INK} strokeWidth="3" />
-      <circle cx={hinge.x} cy={hinge.y} r="4" fill={INK} />
+      <Layer layer="back" rest={!moving} box={{ x: hinge.x - 125, y: hinge.y - 125, w: 250, h: 130 + length }}>
+        <g transform={`translate(${hinge.x} ${hinge.y}) rotate(${lever})`}>
+          <rect x="-9" y="-86" width="18" height="86" rx="9" fill="#8a5a2b" stroke={INK} strokeWidth="3" />
+          <circle cy="-92" r="24" fill="#ff5d73" stroke={INK} strokeWidth="4" />
+          <circle cx="-8" cy="-100" r="7" fill="#fff" opacity="0.7" />
+        </g>
+        <g transform={`translate(${hinge.x} ${hinge.y}) rotate(${angle})`}>
+          <rect x="-9" y="-4" width="18" height={length} rx="8" fill="#ffb703" stroke={INK} strokeWidth="3" />
+        </g>
+        <circle cx={hinge.x} cy={hinge.y} r="13" fill="#b8763d" stroke={INK} strokeWidth="3" />
+        <circle cx={hinge.x} cy={hinge.y} r="4" fill={INK} />
+      </Layer>
     </g>
   );
-}
+});
 
 /** Where the boot turns on the wall as a whole, hanging straight down: its box, with the leg's round top. */
 const BOOT_BOX = { x: KICKER.x - 54, y: KICKER.y - 18, w: 84, h: 142 };
@@ -443,25 +447,47 @@ export const Wall = still(function Wall({ turn, index, age }: { turn: Turn; inde
   );
 });
 
-/** The looping: a round track the marble rides inside, glowing for a moment after each marble. */
+/** The looping's rails on either side, drawn over its ring. */
+const LoopRails = () => (
+  <>
+    <TrackRail a={inset(ROW4B.from, ROW4B, 10)} b={ROW4B.to} />
+    <TrackRail a={LOOP_OUT.from} b={LOOP_OUT.to} />
+  </>
+);
+
+/**
+ * The looping: a round track the marble rides inside, glowing for a moment after each marble. The glow is a layer that
+ * only fades (`fade`), so neither it nor the wall is painted again while it dies away: changing the opacity of the disc
+ * and the dashes in the wall's svg had the phone paint that svg in every frame of two seconds (A-76). It shows exactly
+ * what those did: the same yellow on top of the disc's 0.18, the dashes' white on top of their half, and the rails again
+ * over the dashes.
+ */
 export const Loop = still(function Loop({ age }: { age: number }) {
   const r = LOOP.r + BALL_R + 7;
   const glow = age >= 0 && age < 2 ? decay(age * 2) : 0;
+  const dashes = { cx: LOOP.cx, cy: LOOP.cy, r, fill: "none", stroke: "#fff", strokeWidth: 12, strokeDasharray: "22 22" };
   return (
     <g>
-      <circle cx={LOOP.cx} cy={LOOP.cy} r={r - 6} fill="#ffd23f" opacity={0.18 + 0.3 * glow} />
+      <circle cx={LOOP.cx} cy={LOOP.cy} r={r - 6} fill="#ffd23f" opacity="0.18" />
       <circle cx={LOOP.cx} cy={LOOP.cy} r={r} fill="none" stroke={INK} strokeWidth="18" />
       <circle cx={LOOP.cx} cy={LOOP.cy} r={r} fill="none" stroke="#ff5d73" strokeWidth="12" />
-      <circle cx={LOOP.cx} cy={LOOP.cy} r={r} fill="none" stroke="#fff" strokeWidth="12" strokeDasharray="22 22" opacity={0.5 + 0.5 * glow} />
-      <TrackRail a={inset(ROW4B.from, ROW4B, 10)} b={ROW4B.to} />
-      <TrackRail a={LOOP_OUT.from} b={LOOP_OUT.to} />
+      <circle {...dashes} opacity="0.5" />
+      <LoopRails />
       <rect x={LOOP.cx - 9} y={LOOP.cy + r + 8} width="18" height="70" fill="#8a5a2b" stroke={INK} strokeWidth="3" />
+      <Layer layer="back" rest={glow === 0} fade={glow} box={{ x: LOOP.cx - r - 10, y: LOOP.cy - r - 10, w: 2 * r + 20, h: 2 * r + 20 }}>
+        <circle cx={LOOP.cx} cy={LOOP.cy} r={r - 9} fill="#ffd23f" opacity={0.3 / 0.82} />
+        <circle {...dashes} />
+        <LoopRails />
+      </Layer>
     </g>
   );
 });
 
-/** Drum `i`, big to small: its skin sags and the drum jumps a little when a marble hits it. */
-export const Drum = still(function Drum({ i, age }: { i: number; age: number }) {
+/**
+ * Drum `i`, big to small: its skin sags and the drum jumps a little when a marble hits it. A thing hops over all three,
+ * so they are layers together while one of them moves (`moving`).
+ */
+export const Drum = still(function Drum({ i, age, moving }: { i: number; age: number; moving: boolean }) {
   const { x, top, r, h } = DRUMS[i];
   const ry = r * 0.3;
   const hit = age >= 0 && age < 1;
@@ -469,27 +495,31 @@ export const Drum = still(function Drum({ i, age }: { i: number; age: number }) 
   const jump = hit ? Math.abs(4 * decay(age * 7) * Math.sin(age * 26)) : 0;
   const body = ["#ff5d73", "#3a86ff", "#3ec300"][i % 3];
   return (
-    <g transform={`translate(0 ${-jump})`}>
-      <path
-        d={`M${x - r} ${top} L${x - r} ${top + h} A${r} ${ry} 0 0 0 ${x + r} ${top + h} L${x + r} ${top} Z`}
-        fill={body}
-        stroke={INK}
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      {[-0.6, -0.2, 0.2, 0.6].map((k) => (
+    <g>
+      {/* What a finger finds while the drum itself is a layer, which lets taps through */}
+      <rect x={x - r} y={top - ry} width={2 * r} height={h + 2 * ry} fill="transparent" />
+      <Layer layer="back" rest={!moving} box={{ x: x - r - 4, y: top - ry - 10, w: 2 * r + 8, h: h + 2 * ry + 14 }} turn={{ deg: 0, x, y: top, dy: -jump }}>
         <path
-          key={k}
-          d={`M${x + k * r} ${top + ry * 0.8} L${x + (k + 0.2) * r} ${top + h} L${x + (k + 0.4) * r} ${top + ry * 0.8}`}
-          fill="none"
-          stroke="#fff"
+          d={`M${x - r} ${top} L${x - r} ${top + h} A${r} ${ry} 0 0 0 ${x + r} ${top + h} L${x + r} ${top} Z`}
+          fill={body}
+          stroke={INK}
           strokeWidth="3"
-          opacity="0.8"
+          strokeLinejoin="round"
         />
-      ))}
-      <ellipse cx={x} cy={top} rx={r} ry={ry} fill="#fff8e8" stroke={INK} strokeWidth="3" />
-      <ellipse cx={x} cy={top + dip * 0.6} rx={r * 0.55} ry={ry * 0.45} fill="#e9dcc0" />
-      <rect x={x - r} y={top + h - 8} width={r * 2} height="8" fill="#ffd23f" stroke={INK} strokeWidth="2" />
+        {[-0.6, -0.2, 0.2, 0.6].map((k) => (
+          <path
+            key={k}
+            d={`M${x + k * r} ${top + ry * 0.8} L${x + (k + 0.2) * r} ${top + h} L${x + (k + 0.4) * r} ${top + ry * 0.8}`}
+            fill="none"
+            stroke="#fff"
+            strokeWidth="3"
+            opacity="0.8"
+          />
+        ))}
+        <ellipse cx={x} cy={top} rx={r} ry={ry} fill="#fff8e8" stroke={INK} strokeWidth="3" />
+        <ellipse cx={x} cy={top + dip * 0.6} rx={r * 0.55} ry={ry * 0.45} fill="#e9dcc0" />
+        <rect x={x - r} y={top + h - 8} width={r * 2} height="8" fill="#ffd23f" stroke={INK} strokeWidth="2" />
+      </Layer>
     </g>
   );
 });
@@ -497,6 +527,8 @@ export const Drum = still(function Drum({ i, age }: { i: number; age: number }) 
 /** The chimes hanging from their beam; one swings away and rings when a marble or a finger knocks it. */
 export const Chimes = still(function Chimes({ ages, onTap }: { ages: number[]; onTap: (chime: number, e: PointerEvent) => void }) {
   const { x0, x1, y } = CHIME_BEAM;
+  // A thing knocks all of them one after the other, so they are layers together while one still swings.
+  const hanging = !anyStirring(ages, wobbleSeconds(1.6));
   return (
     <g>
       <rect x={x0} y={y - 8} width={x1 - x0} height="16" rx="8" fill="#8a5a2b" stroke={INK} strokeWidth="3" />
@@ -505,13 +537,21 @@ export const Chimes = still(function Chimes({ ages, onTap }: { ages: number[]; o
         const tubeTop = bottom - chime.length;
         const age = ages[i];
         return (
-          <g key={i} transform={`rotate(${wobble(age, 16, 8, 1.6)} ${chime.x} ${y + 6})`} data-tap onPointerDown={(e) => onTap(i, e)}>
-            <rect x={chime.x - 28} y={tubeTop} width="56" height={chime.length} fill="transparent" />
-            <line x1={chime.x} y1={y + 6} x2={chime.x} y2={tubeTop} stroke={INK} strokeWidth="2.5" />
-            <rect x={chime.x - 8} y={tubeTop} width="16" height={chime.length} rx="5" fill="#cfd8e3" stroke={INK} strokeWidth="3" />
-            <line x1={chime.x - 3} y1={tubeTop + 8} x2={chime.x - 3} y2={bottom - 8} stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-            <rect x={chime.x - 8} y={tubeTop} width="16" height={chime.length} rx="5" fill="#fff" opacity={age >= 0 && age < 1 ? 0.7 * decay(age * 5) : 0} />
-          </g>
+          <Layer
+            key={i}
+            layer="back"
+            rest={hanging}
+            box={{ x: chime.x - 30, y: y + 2, w: 60, h: bottom - y + 2 }}
+            turn={{ deg: wobble(age, 16, 8, 1.6), x: chime.x, y: y + 6 }}
+          >
+            <g data-tap onPointerDown={(e) => onTap(i, e)}>
+              <rect x={chime.x - 28} y={tubeTop} width="56" height={chime.length} fill="transparent" />
+              <line x1={chime.x} y1={y + 6} x2={chime.x} y2={tubeTop} stroke={INK} strokeWidth="2.5" />
+              <rect x={chime.x - 8} y={tubeTop} width="16" height={chime.length} rx="5" fill="#cfd8e3" stroke={INK} strokeWidth="3" />
+              <line x1={chime.x - 3} y1={tubeTop + 8} x2={chime.x - 3} y2={bottom - 8} stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+              <rect x={chime.x - 8} y={tubeTop} width="16" height={chime.length} rx="5" fill="#fff" opacity={age >= 0 && age < 1 ? 0.7 * decay(age * 5) : 0} />
+            </g>
+          </Layer>
         );
       })}
     </g>

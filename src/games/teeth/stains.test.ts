@@ -64,11 +64,11 @@ test("the stain of a tooth being brushed fades as an HTML layer of its own", () 
 // round: an opening that went on round to the lips, with folds of cheek over the gum's end, left an odd gap between the
 // rows (user feedback, November 2026). So the opening is drawn round the rows alone, never from the lips.
 test("the open mouth's dark lies between the rows, never round to the lips", () => {
-  expect(mouth).toMatch(/function cavityPath\(model: MouthModel, all: ReturnType<typeof projectors>\): string/);
+  expect(mouth).toMatch(/function cavityPath\(rows: ReturnType<typeof cavityRows>\): string/);
   expect(mouth).not.toContain("cheekFold");
   expect(mouth).not.toMatch(/const CHEEK_INSIDE = GUM_FILLS/);
   // Taut: the outline round both rows' chewing surfaces with only its corners rounded, no bulge beside the last teeth.
-  expect(mouth).toMatch(/return roundedPath\(convexHullOf\(rows\.flat\(\)\), CAVITY_ROUND\);/);
+  expect(mouth).toMatch(/return roundedPath\(convexHullOf\(rows\), CAVITY_ROUND\);/);
   expect(mouth).not.toContain("CAVITY_BULGE");
 });
 

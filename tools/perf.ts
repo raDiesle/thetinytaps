@@ -2,6 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Cdp, evaluate, launchChrome, open, siteUrl, sleep } from "./chrome";
+import { seedRandom } from "./gameMoments";
 import { type Budget, BUDGET, DEVICES, type Device, type Part, SCENARIOS, type Scenario, type Step } from "./perfScenarios";
 import { type ChromeFrames, chromeFrames, rasteredPixels, type TraceEvent } from "./perfTrace";
 
@@ -22,6 +23,9 @@ import { type ChromeFrames, chromeFrames, rasteredPixels, type TraceEvent } from
 //   bun run perf --repeat 3            play each scenario 3 times and judge each stretch by the median of its runs, with
 //                                      the spread beside it (a stretch's raster swung from 21 to 39 screens/s on the
 //                                      same code, so one run alone can't tell whether a change helped)
+//   bun run perf --seed 1              deal every game's random choices alike each time (run 2 of --repeat takes the next
+//                                      seed), so two builds are compared on the same parts of a marble run, the same
+//                                      animals and the same rounds, not on other ones each time
 //
 // For each measured stretch it prints the frames per second the page drew, how many frames took too long
 // (over 50 ms is a stutter a child sees), the longest one, and how busy the main thread was (script, style,
@@ -34,11 +38,14 @@ const option = (name: string) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const optionValues = new Set(["url", "device", "json", "repeat"].map((n) => option(n)).filter(Boolean));
+const optionValues = new Set(["url", "device", "json", "repeat", "seed"].map((n) => option(n)).filter(Boolean));
 const filters = args.filter((a) => !a.startsWith("--") && !optionValues.has(a));
 const device: Device = DEVICES[option("device") ?? "oldAndroid"] ?? DEVICES.oldAndroid;
 /** How often each scenario is played (`--repeat`); above 1 a stretch is judged by the median of its runs. */
 const repeat = Math.max(1, Math.round(Number(option("repeat") ?? 1)) || 1);
+
+/** The first run's seed for `Math.random` in the page (`--seed`); without it every run deals its own. */
+const seed = option("seed") === undefined ? undefined : Math.round(Number(option("seed")));
 
 /** In the page: counts frames and long animation frames until `__perfStop()`. */
 const FRAME_COUNTER = `(() => {
@@ -536,11 +543,13 @@ async function main() {
         if (repeat > 1) console.log(`  run ${run} of ${repeat}`);
         const results: Measurement[] = [];
         runs.push(results);
+        const unseed = await seedRandom(cdp, seed === undefined ? undefined : seed + run - 1);
         try {
           await runScenario(cdp, site.url, scenario, shotsDir, results, repeat > 1 ? run : undefined);
         } catch (error) {
           console.log(`  ! ${(error as Error).message}`);
         }
+        await unseed();
       }
       if (repeat === 1) {
         all.push(...runs[0]);

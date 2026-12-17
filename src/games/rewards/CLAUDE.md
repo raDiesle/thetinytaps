@@ -472,7 +472,7 @@ targets) – keep it that way.
   times of day they come with – Zähne putzen: morning and evening), the times of day (`SLOTS`: ☀️ morgens, 🌤️ mittags,
   🌙 abends), rewards (time together first, the ice cream last), marks for a field (with an outline to colour in for
   some), the colour schemes (`THEMES`, below; `themeVars`, `motifClass`), the four views (`KINDS`: Tag, Woche, Monat, Sammeln, each with a line for grown-ups) and the
-  templates (each with a `hint`, and `slots` where a task has other times than in the catalogue: „Mein Tag“ dresses in
+  templates (without a name or sign of their own, since a chart is called what its sheet says; `slots` where a task has other times than in the catalogue: „Mein Tag“ dresses in
   the morning, bathes in the evening and brushes at both). Each entry has an
   emoji; its picture comes from `pictures.tsx`.
 - `board.ts` – a board and the star log, pure functions: days of a week or month board (a month is four weeks from
@@ -529,7 +529,13 @@ targets) – keep it that way.
 
 From the first visit, above the board: ‹ › to go back to earlier days, weeks or months (about two months, as long as stars are kept) to add a forgotten star; the
 label turns yellow while it shows the past, and another board or view starts at today again. Below it the
-row of tabs (a board's tab says the template's name until the board has a heading or a child's name). On phones both
+row of charts. **Each chart there is the sheet itself, small, with the heading that stands on it below** (`ChartTab`;
+user feedback, 17 December 2026: „ist doch quatsch wenn jeder plan gleich aussieht und heißt und man nichts hat woran man
+ihn identifizieren kann“ – name and emoji came from the ready-made chart it was once made from, so every plan was
+„🌅 Mein Tag“, whatever heading had been typed). The name is always `boardTitle` / `planTitle`, the same words as on the
+sheet, so a heading typed there renames it; charts with the same heading are told apart by a number, „Mein Tag (2)“
+(`toldApart` in `chartNames.ts`), in the list, the delete question and the poster's companion alike. Never a name, emoji
+or picture of a Vorlage in the list again (`rewards.test.ts`). On phones both
 rows share one line that scrolls sideways, so the board keeps the screen.
 
 The board takes the page's whole width: no gallery of Vorlagen beside it (taken out, user request, 26 November 2026).

@@ -336,6 +336,9 @@ Then a second part past the tree (`PART2`, `acornAt`, `beeAt`, `kiteAt`; a pure 
     reuses a tile's address in every layer – counted by address alone, the Licht-Kette's night looked like the cost
     (A-42) and the runs' start swung from 21 to 39 (A-41). `--profile` names each function with its line and column in the built chunk
     (one long line in `out/static/`), so a function of the level is found there by its column.
+    **A marble run is dealt anew each time** (which spot rebuilds itself, each thing's surprises), so two builds are only
+    compared with the same `--seed <n>`, one after the other in turns over a few seeds: without it the same stretch read
+    6 and 52 screens a second, and a change that cost nothing looked like a loss (A-39).
 
 ## Working on machines
 
@@ -550,6 +553,11 @@ durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend
   number of seconds, or it switches back to the wall while still moving and the wall paints again. A wobbling part
   still drawn in the big svg costs about 100 ms of painting a second on the old phone while it moves: turn it into a
   piece when `bun run perf ketten-<run>` finds its stretch over.
+  The wooden run's switch, drums, chimes and the looping's glow are pieces while they stir, too (A-76, 17 December 2026:
+  with five things rolling, the middle went from 76 to 52 % busy and from 35 to 10 screens a second). What a finger finds
+  then stays whole: a part whose tap sits on a group in the wall keeps a transparent shape of its size there, since its
+  piece lies outside that group, and one that takes its taps itself (a chime) carries its `data-tap` inside its piece.
+  A glow is a second drawing over the still one that only fades (`fade`), never the opacity of the wall's own shape.
 - **Nothing keeps the wall busy after it looks still** (perf, 17 December 2026: below their first rows the six runs changed
   the wall's big svg in nearly every frame, though nothing in it was seen to move):
   - What glides to a place (a flap, the seesaw's tilt) goes there by `glide` (`level.ts`), which lands on its target

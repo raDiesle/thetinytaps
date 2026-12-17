@@ -373,7 +373,10 @@ In a fresh worktree run `bun install` first.
   falls in a game's own clock (Zähne putzen's „Putzen: Los!“ passed and failed on the same code, and a marble run's
   start painted 21 and then 39 screens a second, November 2026): before blaming or crediting a change, measure `main`
   the same way on the same day, both with `--repeat 3`, which plays each scenario three times and judges each stretch by
-  its median with the spread beside it – one run alone says nothing there –, and `--trace` (paint per element in the trace) tells
+  its median with the spread beside it – one run alone says nothing there –, with
+  `--seed <n>` where a game deals its rounds at random (both builds then play the same ones), in turns rather than one
+  build after the other (A-39), and never across days: whether the Mac is in low power mode (`pmset -g`, `powermode 1`)
+  or busy belongs beside the numbers –, and `--trace` (paint per element in the trace) tells
   which layer is painted how often. A stretch after one that taps everything starts wherever those taps left the game: start it
   from a reload (`{ eval: "location.reload()" }`, a wait, then the fullscreen question's `.screen-hint-button`), as
   „wie-gehts-dir“ does – its second stretch waited for a screen it never reached, and nobody saw it until it was run. After each stretch the tool reads its trace for

@@ -1470,26 +1470,68 @@
 }
 
 /*
- * A chart's tab and its 🗑️ (`TabDelete`, user request, 1 December 2026: deleting is done on the tabs of the charts
- * made, never on the one open in the editor): a small round button joined to the tab's right end.
+ * A chart in „Alle Pläne“ (`ChartTab`, user feedback, 17 December 2026): the sheet itself, small, and its heading under
+ * it, so each is known at a glance; its 🗑️ a small round on the picture's top right corner (user request, 1 December
+ * 2026: deleting is done here, never on the chart open in the editor).
  */
 .rw-tab {
+  position: relative;
   display: inline-flex;
   flex: none;
-  align-items: center;
 }
 
-.rw-tab > button:has(+ .rw-tab-delete) {
-  padding-right: 22px;
+.rw-boards .rw-tab-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* The small sheet's width in px, without its unit, so the sheet can be scaled by it. */
+  --tab-w: 164;
+  width: calc(var(--tab-w) * 1px + 16px);
+  padding: 6px 6px 7px;
+  border-radius: 16px;
+}
+
+.rw-boards .rw-tab-sheet {
+  flex: none;
+  overflow: hidden;
+  width: calc(var(--tab-w) * 1px);
+  aspect-ratio: 297 / 210;
+}
+
+/*
+ * Drawn at a screen's size and scaled down as a whole: laid out this small, what has a least size in px (the frame's
+ * line, the reward's words) came out far too big for it.
+ */
+.rw-tab-full {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  width: 640px;
+  height: 452.5px;
+  transform: scale(calc(var(--tab-w) / 640));
+  transform-origin: 0 0;
+}
+
+/* One line, so all the pictures stand alike; a long heading ends in „…“, whole in the tooltip. */
+.rw-tab-name {
+  overflow: hidden;
+  width: 100%;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rw-boards .rw-tab-delete {
+  position: absolute;
+  top: -4px;
+  right: -4px;
   display: grid;
   place-items: center;
   width: 30px;
   min-height: 0;
   height: 30px;
-  margin-left: -18px;
   padding: 0;
   border-width: 2px;
   color: color-mix(in srgb, var(--ink) 70%, transparent);
@@ -1575,6 +1617,21 @@
     padding: 2px 12px;
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+
+  .rw-boards .rw-tab-chart {
+    --tab-w: 116;
+    gap: 2px;
+    width: calc(var(--tab-w) * 1px + 12px);
+    padding: 4px 4px 5px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+  }
+
+  /* The row scrolls sideways here, so what stands out above it is cut off. */
+  .rw-boards .rw-tab-delete {
+    top: 0;
+    right: 0;
   }
 
   .rw-period button {

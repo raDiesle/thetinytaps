@@ -16,21 +16,10 @@ export interface PlannerSettings {
 const OLD_FIRST: Plan = {
   ...planFromTemplate({
     id: "morgenroutine",
-    emoji: "🌅",
-    label: {
-      de: "Morgenroutine",
-      en: "Morning routine",
-      zh: "早晨日程",
-      hi: "सुबह का रूटीन",
-      es: "Rutina de la mañana",
-      ar: "روتين الصباح",
-      ru: "Утренний распорядок",
-    },
     view: "day",
     days: ["aufstehen", "anziehen", "fruehstueck", "zaehne", "schuhe"],
     slots: { zaehne: "morning" },
     title: { de: "Mein Morgen", en: "My morning", zh: "我的早上", hi: "मेरी सुबह", es: "Mi mañana", ar: "صباحي", ru: "Моё утро" },
-    hint: { de: "", en: "", zh: "", hi: "", es: "", ar: "", ru: "" },
   }),
   id: "erster-plan",
   // Older versions drew it with the plain line and no ground, before new charts started with a style of their own.
