@@ -24,6 +24,7 @@ import {
   themeVars,
 } from "./catalog";
 import { ALL_PARTS, PartSignPic, SLOT_EMOJI, signSetOf } from "./daySigns";
+import { dayLayout, signShare } from "./dayLayout";
 import { HourPic, ItemPic, MarkPic, NightPic, PartyPic } from "./pictures";
 import { ChildPhoto, photoHead } from "./ChildPhoto";
 import { PhotoOnCard } from "./PhotoOnCard";
@@ -189,11 +190,11 @@ function cardSize({ cols, rows }: { cols: number; rows: number }, aspect: number
   return Math.min(aspect / cols, 1 / rows);
 }
 
-/** The most of the sheet's width a part's sign takes (`.pl-part-sign`'s `30cqw` in `planner.css`). */
-const PART_SIGN_SHARE = 0.3;
-
 /** How much bigger the cards must get for another row: a day read in one line beats cards a little bigger. */
 const ROW_GAIN = 1.15;
+
+/** The same for a whole day without times of day: nearly any gain counts, its pictures fill the sheet. */
+const DAY_ROW_GAIN = 1.05;
 
 /** Width / height of a card with star fields: taller than wide, the picture on top and the big fields below it. */
 const STAR_CARD = 0.8;
@@ -1066,15 +1067,10 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   const named = parts.length > 0;
   const signs = named && (edit || !!signSetOf(plan.signs));
   const box = field ? dayBox(props, steps, done, open) : null;
-  // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column, the reward and the signs; each part a row of it.
-  // A part's sign is a square of its row's height, at most `PART_SIGN_SHARE` of the width: where a tall row (an upright
-  // poster) reaches that, the sign takes that share – and the wide rows' 1.12 below does not hold, the sign's margins and
-  // the rows' borders taking it back – so the cards there get rows of their own rather than one line with room above and
-  // below (7 December 2026: on a 50 × 70 cm poster standing upright the line squeezed them into strips).
+  // The room for the rows: the sheet less its heading and the box, less the „Jetzt“ column and the reward (always
+  // there with stars: „Ohne Belohnung“ is printed too).
   // Nothing here may depend on `edit`: the sheet being made has the rows it is printed with (user request, 17 December 2026).
-  const signed = named && !!signSetOf(plan.signs);
-  const tallRows = signed && 0.9 / (aspect * Math.max(1, lines.length)) > PART_SIGN_SHARE;
-  const width = (lead ? 0.62 : 1) * (counts ? 0.82 : 1) * (tallRows ? (1 - PART_SIGN_SHARE) / 1.12 : signed ? 0.9 : 1);
+  const width = (lead ? 0.62 : 1) * (counts ? 0.82 : 1);
   const insertable = edit && steps.length < stepLimit(steps);
   const side = fieldSideOf(plan);
   // `gaps`: the line puts its ＋ between its cards (`InsertGap`), so the card carries none of its own.
@@ -1097,6 +1093,16 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   // cards with rings to stick or tick, taller still with two rows of them.
   const fields = look.fields ?? 0;
   const cardAspect = fields ? (tickRows(fields) > 1 ? TICK_CARD_TWO : STAR_CARD) : counts ? (side === "right" ? RIGHT_CARD : STAR_CARD) : 1;
+  // All times of day at once, each line with the height its cards need, so the pictures are as big as they can be.
+  const room = aspect * (box ? 1.5 : 1.12) * width;
+  const layout = named
+    ? dayLayout(
+        lines.map((line) => line.steps.length),
+        room,
+        cardAspect,
+        !!signSetOf(plan.signs),
+      )
+    : lines.map((line) => ({ ...planLayout(Math.max(1, line.steps.length), room / cardAspect, DAY_ROW_GAIN), height: 1 }));
   return (
     <div
       className={`pl-dayview${field ? "" : " pl-marked"}${counts || fields ? " pl-counts" : ""}${counts && !fields && side === "right" ? " pl-counts-right" : ""}${fields && tickRows(fields) > 1 ? " pl-ticks-two" : ""}`}
@@ -1125,12 +1131,10 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                 const line = lines.find((own) => own.part === at);
                 if (!line) return at && addable ? <PartAdd key={at} part={at} /> : null;
                 const { part, steps: row } = line;
-                // Several parts (morning, evening): each a line of cards as tall as its row, on its own tint, spread over
-                // its width – or, where its cards come out clearly bigger so (a long part on an upright sheet), in two rows
-                // of its own (user request, 4 December 2026: never the right of the sheet left empty).
-                const share = lines.length > 1 ? lines.length : 1;
-                const { cols, rows } = planLayout(Math.max(1, row.length), (aspect * (box ? 1.5 : 1.12) * width * share) / cardAspect);
-                const inLine = lines.length > 1 && rows === 1;
+                // Each part on its own tint, its cards spread over its width (user request, 4 December 2026: never the
+                // right of the sheet left empty), in the rows and with the height `dayLayout` gave it.
+                const { cols, rows, height } = layout[lines.indexOf(line)];
+                const inLine = rows === 1;
                 // A part being made with room for more cards puts its ＋ between them (`InsertGap`), so a ＋ always stands
                 // in the middle between two cards, never glued to one card's edge (user feedback, 5 December 2026) – in
                 // items that take no room, so every card keeps the size and place it has on paper (user request, 6
@@ -1144,8 +1148,13 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                     {card(step, row, gaps)}
                   </li>
                 );
-                // How many cards share a line and their shape: the line keeps them in it (`.pl-steps.pl-line`).
+                // How many cards share a row and their shape: they keep it however tall the row is (`.pl-line`, `.pl-fit`).
                 const lineShape = (n: number) => ({ "--n": Math.max(1, n), "--ratio": cardAspect }) as CSSProperties;
+                const rowShape = {
+                  flexGrow: height,
+                  "--rows": rows,
+                  "--pl-sign": `${(signShare(cols, cardAspect) * width * 100).toFixed(1)}cqw`,
+                } as CSSProperties;
                 const gapped = (chunk: PlanStep[], first: boolean) => (
                   <ol className="pl-steps pl-line pl-gapped" style={lineShape(chunk.length)}>
                     {chunk.map((step, i) => (
@@ -1162,6 +1171,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                   <div
                     key={part ?? "day"}
                     className={`pl-row${signs ? " pl-row-named" : ""}${named ? ` pl-row-part rw-tint-${part === "noon" ? "day" : part}` : ""}`}
+                    style={rowShape}
                   >
                     {part && signs && <PartName plan={plan} part={part} lines={look.print && !look.color} edit={edit} />}
                     {gaps ? (
@@ -1169,8 +1179,12 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                         gapped(row, true)
                       ) : (
                         <ol
-                          className="pl-steps pl-gapped pl-gap-grid"
-                          style={{ gridTemplateColumns: `repeat(${cols}, 0px minmax(0, 1fr)) 0px`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+                          className="pl-steps pl-fit pl-gapped pl-gap-grid"
+                          style={{
+                            ...lineShape(cols),
+                            gridTemplateColumns: `repeat(${cols}, 0px minmax(0, 1fr)) 0px`,
+                            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+                          }}
                         >
                           {chunks.map((chunk, c) =>
                             chunk.map((step, i) => (
@@ -1187,11 +1201,15 @@ function DaySteps(props: StepsProps & { aspect: number }) {
                       )
                     ) : (
                       <ol
-                        className={`pl-steps${inLine ? " pl-line" : ""}`}
+                        className={`pl-steps${inLine ? " pl-line" : " pl-fit"}`}
                         style={
                           inLine
                             ? lineShape(row.length)
-                            : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
+                            : {
+                                ...lineShape(cols),
+                                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+                                gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+                              }
                         }
                       >
                         {row.map((step) => (

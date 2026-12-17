@@ -59,9 +59,12 @@ describe("a chart being made has the paper it is printed on", () => {
   for (const kind of ["plan", "board"] as const)
     for (const signs of ["none", undefined] as const)
       test(`${kind}: the edit view has the print's rows (signs: ${signs ?? "the default"})`, () => {
-        const plan = { ...planOf(kind), signs };
-        for (const aspect of [0.6, 0.85, 1.3, 1.6, 2.4])
-          expect(rowsOf(plan, PLAN_SCREEN, aspect, true), `${aspect}`).toEqual(rowsOf(plan, PLAN_PROOF, aspect, false));
+        // „Ohne Belohnung“ too: its field is printed like any reward's.
+        for (const reward of [planOf(kind).reward, null])
+          for (const aspect of [0.6, 0.85, 1.3, 1.6, 2.4]) {
+            const plan = { ...planOf(kind), signs, reward };
+            expect(rowsOf(plan, PLAN_SCREEN, aspect, true), `${aspect}`).toEqual(rowsOf(plan, PLAN_PROOF, aspect, false));
+          }
       });
 
   test("no place that makes or prints a chart sets it out by a shape of its own", () => {

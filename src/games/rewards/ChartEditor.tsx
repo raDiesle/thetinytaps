@@ -276,7 +276,10 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
   // Belohnungstafel again later knows whether to bring the ice cream (`draftOfKind`).
   const reward = from.type === "board" ? from.board.reward : from.plan.reward;
   // The Tageszeiten and their signs go along: „Ganzer Tag“ stays the whole day in every span (user feedback, November 2026).
-  const parts = from.type === "board" ? boardDayParts(from.board) : dayPartsOf(from.plan);
+  // A chart that has none by its kind (a Countdown, pairs, collecting) says nothing about the day: its times of day are a
+  // new chart's, or going back from it to a Zeitplan left a day without its windows.
+  const partless = from.type === "board" ? from.board.kind === "collect" : from.plan.view === "countdown" || from.plan.view === "first-then";
+  const parts = partless ? ALL_PARTS : from.type === "board" ? boardDayParts(from.board) : dayPartsOf(from.plan);
   const signs = from.type === "board" ? from.board.signs : from.plan.signs;
   if (span.type === "plan") {
     const template = PLAN_TEMPLATES.find((tpl) => tpl.view === span.id) ?? PLAN_TEMPLATES[0];

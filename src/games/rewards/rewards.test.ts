@@ -721,6 +721,15 @@ describe("one page for boards and plans", () => {
 
   // „Ohne Belohnung“ is a choice like any reward: a Belohnungstafel without one, turned into a Zeitplan or a Countdown
   // and back, came back with the ice cream (code review, December 2026).
+  test("a Zeitplan taken after looking at a kind without times of day has all three, with their windows", () => {
+    for (const between of ["countdown", "first-then", "collect"] as const) {
+      const back = draftOfKind("plan", draftOfKind(between, defaultDraft("de"), "de"), "de");
+      if (back.type !== "plan") throw new Error(between);
+      expect(back.plan.dayParts, between).toEqual(["morning", "noon", "evening"]);
+      expect(back.plan.signs, between).toBe(NEW_SIGN_SET);
+    }
+  });
+
   test("switching the kind keeps „Ohne Belohnung“ and brings the ice cream only where none was ever chosen", () => {
     const start = defaultDraft("de");
     if (start.type !== "plan") throw new Error("Mein Tag is a plan");

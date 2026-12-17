@@ -70,6 +70,7 @@ import { planFields, printsArrow, printsCards, ritualsOf } from "./PlanPrint";
 import { RITUALS, ritualOf } from "./rituals";
 import { PICTURE_QUEUE } from "@/content/pictureQueue";
 import { existsSync } from "node:fs";
+import { dayLayout, PART_SIGN_SHARE } from "./dayLayout";
 import { planLayout, ringLayout, tickRows } from "./PlanSheet";
 import { MAX_TICK_FIELDS, TICK_FIELDS } from "./settings";
 import { DEFAULT_PLANNER_SETTINGS, plannerDefaults } from "./planSettings";
@@ -301,11 +302,54 @@ describe("cards of a day", () => {
     const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split("}")[0];
     expect(rule(".pl-steps.pl-line > .pl-slot")).toContain("height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1))");
     expect(rule(".pl-steps.pl-line")).toContain("container-type: size");
-    const share = Number(sheet.match(/const PART_SIGN_SHARE = ([\d.]+)/)?.[1]);
-    expect(rule(".pl-row-named > .pl-part > .pl-part-sign")).toContain(`height: min(90%, ${share * 100}cqw)`);
+    expect(rule(".pl-steps.pl-fit > .pl-slot")).toContain("height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1))");
+    expect(rule(".pl-steps.pl-fit")).toContain("container-type: size");
+    const most = `${PART_SIGN_SHARE * 100}cqw`;
+    expect(rule(".pl-row-named > .pl-part > .pl-part-sign")).toContain(`height: min(90% / var(--rows, 1), ${most}, var(--pl-sign, ${most}))`);
     // Every line of cards tells the CSS how many share it and their shape.
     expect(sheet.match(/className="pl-steps pl-line pl-gapped" style=\{lineShape\(/g)).toHaveLength(1);
     expect(sheet).toContain("? lineShape(row.length)");
+  });
+
+  // User request, 17 December 2026: five cards in a part stood small, with room left between and below them.
+  test("the times of day share the height so that every picture is as big as it can be", () => {
+    for (const width of [0.6, 0.9, 1.6, 2.6, 3.4]) {
+      for (const ratio of [0.68, 0.8, 1, 1.36]) {
+        for (let a = 1; a <= MAX_PART_STEPS; a++) {
+          for (const counts of [[a], [a, 2], [a, 2, 5], [a, a, a]]) {
+            const lines = dayLayout(counts, width, ratio, true);
+            expect(lines.reduce((sum, line) => sum + line.height, 0)).toBeCloseTo(1);
+            lines.forEach(({ cols, rows, height, card }, i) => {
+              expect(cols * rows).toBeGreaterThanOrEqual(counts[i]);
+              expect(cols * (rows - 1)).toBeLessThan(counts[i]);
+              // The cards fit their line, in its height and beside its sign.
+              expect(rows * card).toBeLessThanOrEqual(height + 1e-9);
+              expect(cols * card * ratio + Math.min(card, PART_SIGN_SHARE * width)).toBeLessThanOrEqual(width + 1e-9);
+            });
+            // Nothing is given away: the height is used up, or every line fills the width.
+            const used = lines.reduce((sum, { rows, card }) => sum + rows * card, 0);
+            const wide = lines.every(({ cols, card }) => cols * card * ratio + Math.min(card, PART_SIGN_SHARE * width) > width * 0.9);
+            expect(used > 0.85 || wide).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  test("a line that fills the width leaves its height to the others, and a long part on an upright sheet gets rows", () => {
+    const [five, two] = dayLayout([5, 2, 5], 1.6, 1, true);
+    expect(five.rows).toBe(1);
+    expect(two.card).toBeGreaterThan(five.card * 1.2);
+    expect(dayLayout([5, 2, 5], 0.9, 1, true)[0].rows).toBeGreaterThan(1);
+    // As many cards, the same rows.
+    expect(new Set(dayLayout([5, 5, 5], 0.9, 1, true).map((line) => line.rows)).size).toBe(1);
+  });
+
+  // The paper arrow's own strip was a sixth of every card's height, kept free under all of them though it points at one.
+  test("the arrow keeps only a narrow strip under the cards", () => {
+    const css = readFileSync(new URL("./planner.css", import.meta.url), "utf8");
+    const margin = css.match(/\.pl-marked \.pl-slot > \.pl-card \{[^}]*margin: [\d.]+cqmin [\d.]+cqmin ([\d.]+)cqmin/)?.[1];
+    expect(Number(margin)).toBeLessThanOrEqual(6);
   });
 
   // Cards always take the room best (user feedback, November 2026): no ＋ card keeps a place free, and a card added
