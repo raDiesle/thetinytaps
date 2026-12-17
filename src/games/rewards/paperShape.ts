@@ -17,6 +17,14 @@ export interface PaperShape {
   aspect: number;
 }
 
+/** The paper of a chart being made, and how its cards are printed there. */
+export interface ChartPaper extends PaperShape {
+  /** A plan's empty rings under each card (`PlanLook.fields`), picked in the print step: they make its cards taller. */
+  fields?: number;
+  /** Every card is printed in its place, also where the plan kept a „Jetzt“ field from before (`fixedPlan`). */
+  fixed?: boolean;
+}
+
 /** The white margin round an A4 page's sheet (`.rw-page`'s padding). */
 const A4_MARGIN_MM = 10;
 

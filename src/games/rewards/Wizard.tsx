@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Board } from "./board";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
@@ -19,6 +19,7 @@ import {
   editedOfKind,
   KindPic,
   kindOf,
+  lookOn,
   PLAN_PROOF,
   type Span,
   type SpanId,
@@ -27,7 +28,8 @@ import {
   spansOf,
 } from "./ChartEditor";
 import { Editor } from "./Editor";
-import { printsCards } from "./PlanPrint";
+import type { ChartPaper } from "./paperShape";
+import { fixedPlan, printsCards } from "./PlanPrint";
 import { PlanSheet } from "./PlanSheet";
 import {
   type MakeStep,
@@ -114,6 +116,7 @@ export function Wizard({
   chart,
   at,
   stepsOf,
+  paperOf,
   been,
   onAnew,
   onDone,
@@ -130,6 +133,8 @@ export function Wizard({
   at?: Stage;
   /** The steps of a chart from its content on (`makeSteps` with the page's print options), so the stepper stays the same after saving. */
   stepsOf?: (draft: Draft) => MakeStep[];
+  /** The paper a chart is printed on with the page's print options: every sheet of the wizard has its shape. */
+  paperOf: (draft: Draft) => ChartPaper;
   /** The print's steps gone through before on this chart, still ticked in the stepper after a jump back. */
   been?: MakeStep[];
   /** Another kind or view was taken: the chart is a new one, so its print's steps are new again too. */
@@ -292,6 +297,7 @@ export function Wizard({
               key={chosen}
               title={t(CHART_KINDS.find((choice) => choice.id === chosen)?.label ?? CHART_KINDS[0].label)}
               draft={shown}
+              paper={paperOf(shown)}
               onNext={answered.kind ? () => pickKind(chosen) : undefined}
               onPoint={pointOn}
             />
@@ -318,12 +324,20 @@ export function Wizard({
               />
             ))}
           </OptionRow>
-          <ChoiceShown key={span.id} title={t(span.label)} draft={shown} onNext={answered.span ? () => onStep("edit") : undefined} onPoint={pointOn} />
+          <ChoiceShown
+            key={span.id}
+            title={t(span.label)}
+            draft={shown}
+            paper={paperOf(shown)}
+            onNext={answered.span ? () => onStep("edit") : undefined}
+            onPoint={pointOn}
+          />
         </section>
       )}
       {(stage === "edit" || stage === "style") && (
         <ChartEditor
           draft={draft}
+          paper={paperOf(draft)}
           onChange={setDraft}
           stage={stage}
           onEdit={() => go("edit")}
@@ -344,7 +358,7 @@ export function Wizard({
 
 /**
  * A question's preview, always there below its cards: the chart of the answer picked, drawn as the print view draws it
- * (the A4 colour print on its side, no tabs, no examples), with no caption and no paper round it (its name is only
+ * (in colour on the paper it is printed on, `paperOf`; no tabs, no examples), with no caption and no paper round it (its name is only
  * read out). It is only as tall as the screen leaves below the cards (`--wiz-room`), so cards and preview are seen
  * together without scrolling (user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
  * scrollen“) – and a tap on a card never scrolls the page to it (same day: „den Scroll zum Planer … nicht machen“).
@@ -353,7 +367,7 @@ export function Wizard({
  * „Weiter“ on the picked card lights (`onPoint`; user request, 17 December 2026). One button covers the whole sheet, so
  * nothing drawn on it is tapped by itself; another answer takes the slip away (the preview is keyed by it).
  */
-function ChoiceShown({ title, draft, onNext, onPoint }: { title: string; draft: Draft; onNext?: () => void; onPoint: () => void }) {
+function ChoiceShown({ title, draft, paper, onNext, onPoint }: { title: string; draft: Draft; paper: ChartPaper; onNext?: () => void; onPoint: () => void }) {
   const t = useT();
   const { later, clearAll } = useTimers();
   const [told, setTold] = useState(false);
@@ -384,11 +398,19 @@ function ChoiceShown({ title, draft, onNext, onPoint }: { title: string; draft: 
   const day = new Date();
   return (
     <section ref={box} className="rw-wiz-preview" aria-label={`${t(PREVIEW)}: ${title}`}>
-      <div className="rw-wiz-preview-sheet">
+      <div className="rw-wiz-preview-sheet" style={{ "--rw-ratio": paper.width / paper.height } as CSSProperties}>
         {draft.type === "plan" ? (
-          <PlanSheet plan={draft.plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={PLAN_PROOF} aspect={PREVIEW_ASPECT} />
+          <PlanSheet
+            plan={paper.fixed ? fixedPlan(draft.plan) : draft.plan}
+            ticks={undefined}
+            linked={NO_LINKED}
+            today={day}
+            day={day}
+            look={lookOn(PLAN_PROOF, paper)}
+            aspect={paper.aspect}
+          />
         ) : (
-          <BoardSheet board={draft.board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={PREVIEW_ASPECT} />
+          <BoardSheet board={draft.board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={paper.aspect} />
         )}
         <button type="button" className={`rw-wiz-tap${onNext ? " rw-wiz-tap-on" : ""}`} title={onNext ? name : t(PREVIEW)} aria-label={name} onClick={tap} />
         <PreviewMark />
@@ -405,9 +427,6 @@ const MIN_PREVIEW = 200;
 
 /** Room kept under the preview to the screen's foot. */
 const PREVIEW_FOOT = 12;
-
-/** The preview's sheet: an A4 page on its side, as most charts print. */
-const PREVIEW_ASPECT = 297 / 210;
 
 /** How long the slip over a tapped preview stays. */
 const TOLD_MS = 2500;

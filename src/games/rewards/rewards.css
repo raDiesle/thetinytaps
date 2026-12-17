@@ -985,8 +985,8 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  width: min(100%, calc(var(--wiz-room, calc(100dvh - 16px)) * 297 / 210));
-  aspect-ratio: 297 / 210;
+  width: min(100%, calc(var(--wiz-room, calc(100dvh - 16px)) * var(--rw-ratio)));
+  aspect-ratio: var(--rw-ratio);
 }
 
 /* One button over the whole preview: once a card was tapped a tap here goes on as „Weiter“ does, with the hand and the
@@ -1927,12 +1927,27 @@
 }
 
 /*
- * The sheet as big as the screen, whatever the options above it take: the page scrolls, so the chart never shrinks to a
- * strip under them.
+ * The sheet has the shape of the paper it is printed on (`--rw-ratio`, width / height, `paperShape.ts`), so what is made
+ * is what comes out of the printer (user request, 17 December 2026), about as big as the screen whatever the options
+ * above it take. Never smaller than its least size, the same area for every shape (`--rw-ratio-root`), so a card's
+ * rounds never cover its picture: on a phone held upright it is then wider than the screen and is pushed sideways in
+ * its folder.
  */
 .rw-sheet-dock > .rw-main {
+  --rw-sheet-room: clamp(300px, calc(100dvh - 120px), 1000px);
+  --rw-sheet-least: 880px;
+  --rw-sheet-most: 100%;
   flex: none;
-  height: clamp(300px, calc(100dvh - 120px), 1000px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.rw-sheet-dock > .rw-main > .rw-screen {
+  flex: none;
+  width: max(min(var(--rw-sheet-most), calc(var(--rw-sheet-least) * var(--rw-ratio-root))), min(100%, calc(var(--rw-sheet-room) * var(--rw-ratio))));
+  min-height: auto;
+  aspect-ratio: var(--rw-ratio);
+  margin-inline: auto;
 }
 
 .rw-box {
@@ -2860,15 +2875,17 @@
     padding: 6px 8px;
   }
 
-  /* The sheet as wide as the page and as tall as the paper's shape makes it, never squeezed into the screen's height
-     (user feedback, 5 December 2026: a flat sheet set the cards in one row, their pictures small and the edit tabs
-     crowded – a computer and the print show it in about this shape). A4 lying, as the print does, also on a phone
-     held upright: standing, Erst – Dann's rows shrank its cards to 35 px. The page scrolls to it. A sheet whose least
-     height is more (a month's four weeks on a phone held upright) grows it, never running over what follows. */
+  /* The sheet as tall as the paper's shape makes it, never squeezed into the screen's height (user feedback, 5 December
+     2026): the page scrolls to it. On a phone held upright it keeps its least size and is pushed sideways (user request,
+     17 December 2026: at the page's width seven cards were 27 px wide, under rounds of 30); the print view, where
+     nothing is tapped, is seen whole. A sheet whose least height is more (a month's four weeks) grows its box. */
   .rw-sheet-dock > .rw-main {
-    height: auto;
-    min-height: auto;
-    aspect-ratio: 297 / 210;
+    --rw-sheet-room: 580px;
+    --rw-sheet-least: 760px;
+  }
+
+  .rw-proof-dock > .rw-main {
+    --rw-sheet-least: 0px;
   }
 
   .rw-span-pic {
@@ -2968,6 +2985,13 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* Only a phone held upright pushes the sheet sideways: everywhere else it keeps inside the page. */
+@media (max-width: 479.98px) {
+  .rw-sheet-dock > .rw-main {
+    --rw-sheet-most: 1100px;
   }
 }
 
@@ -5702,6 +5726,15 @@
   :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-wizard > .rw-step-row {
     box-sizing: border-box;
     padding-inline: calc(var(--corner, 54px) + 180px) 52px;
+  }
+}
+
+/* Held upright nothing fits between the switch and the fullscreen note: „Weiter“ ran past the page's edge and the steps
+   shrank onto one heap. The steps' row stands below them there, with the page's whole width. */
+@media (max-width: 479.98px) {
+  :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-step-row,
+  :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-wizard > .rw-step-row {
+    padding: 66px 0 4px;
   }
 }
 

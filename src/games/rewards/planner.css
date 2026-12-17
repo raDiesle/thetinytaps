@@ -2242,6 +2242,7 @@
 }
 
 .pl-cd-day.pl-add {
+  aspect-ratio: auto;
   justify-content: center;
   border-style: dashed;
   color: var(--rw-ink);
@@ -2509,6 +2510,14 @@
   top: 50%;
 }
 
+/* On the big day's corner in a month whose last day is a Sunday (`MonthNights`). */
+.pl-insert-row.pl-cd-more {
+  --pl-plus: 26px;
+  top: 100%;
+  left: 100%;
+  translate: -60% -60%;
+}
+
 .pl-insert-row.before {
   right: calc(100% + var(--pl-insert-room, 40px) / 2);
   translate: 50% -50%;
@@ -2662,6 +2671,11 @@
 .pl-gap-add:is(:hover, :focus-visible) > .pl-insert-sign {
   background: var(--rw-ink);
   color: #fff;
+}
+
+/* In a grid of rows the first ＋ stands beside the sign's ⇄ on its top corner: it steps aside, down along its card. */
+.pl-row-named .pl-gap-grid > .pl-gap:first-child > .pl-gap-add {
+  translate: 0 14px;
 }
 
 /* The bar where the new card will go, behind the ＋. */

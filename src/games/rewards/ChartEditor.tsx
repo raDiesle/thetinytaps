@@ -51,6 +51,8 @@ import {
 } from "./photoEdit";
 import { type PhotoTarget, PhotoEditor } from "./PhotoEditor";
 import { type PhotoCardTools, PhotoTools } from "./PhotoOnCard";
+import type { ChartPaper } from "./paperShape";
+import { fixedPlan } from "./PlanPrint";
 import { PreviewMark } from "./PrintSteps";
 import { FRAME_COLOR_NAMES, FRAME_NAMES, FrameSwatch } from "./photoSwatches";
 import {
@@ -536,8 +538,11 @@ export function withLook(draft: Draft, look: ViewLook): Draft {
   return own ? { type: "plan", plan: { ...draft.plan, weekLook: own === WEEK_LOOKS[0] ? undefined : own } } : draft;
 }
 
-/** The print view of the editor's sheet: the A4 print in colour, empty fields and no examples, as the print wizard shows it. */
+/** The print view of the editor's sheet: the print in colour on the paper chosen (`paperShape.ts`), empty fields and no examples, as the print wizard shows it. */
 export const PLAN_PROOF: PlanLook = { print: true, color: true };
+
+/** A plan's look with the empty rings its paper has under each card. */
+export const lookOn = (look: PlanLook, paper: ChartPaper): PlanLook => ({ ...look, fields: paper.fields });
 export const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false };
 
 /** The box of the chart's looks: colours and frame now, more later (ideas in area T). */
@@ -639,6 +644,7 @@ const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T):
  */
 export function ChartEditor({
   draft,
+  paper,
   onChange,
   day = new Date(),
   more,
@@ -646,6 +652,8 @@ export function ChartEditor({
   onEdit,
 }: {
   draft: Draft;
+  /** The paper it is printed on: the sheet has its shape and sets its cards out as on it, in both views. */
+  paper: ChartPaper;
   onChange: (draft: Draft) => void;
   /** The day the sheet shows. */
   day?: Date;
@@ -658,7 +666,6 @@ export function ChartEditor({
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
-  const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
   // The print view („Druckansicht“): the sheet as it will be printed, without the editor's tabs, examples and dashed edge.
   // The step „Stil“ always shows it (user requests, 4 and 6 December 2026: while trying looks one wants to judge the
@@ -670,6 +677,7 @@ export function ChartEditor({
   useEffect(() => setProof(false), [stage]);
   const proof = stage === "style" || proofShown;
   const bar = useRef<HTMLDivElement>(null);
+  const ratio = paper.width / paper.height;
   const showProof = () => {
     setProof(true);
     // Where the sheet lies below the screen (a phone on its side, the Stil rows filling it), the page goes down to it:
@@ -749,14 +757,6 @@ export function ChartEditor({
     if (apply) return onChange(apply(now, key));
     onChange(withChartPhoto(now, { key, ratio }));
   };
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setAspect(el.clientWidth / Math.max(1, el.clientHeight)));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   // A plan's cards and a week's rows are dragged to another place right on the sheet (user request, 17 December 2026).
   const drag = useCardDrag(box, draft.type === "plan" && !proof ? draft.plan : undefined, setPlan);
@@ -1038,7 +1038,7 @@ export function ChartEditor({
         {stage === "style" && <PreviewMark />}
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
-          <div className="rw-screen">
+          <div className="rw-screen" style={{ "--rw-ratio": ratio, "--rw-ratio-root": Math.sqrt(ratio) } as CSSProperties}>
             {/* The sheet's own places to tap: one listener for all of them. */}
             {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
             <div
@@ -1057,13 +1057,13 @@ export function ChartEditor({
                 <div className="rw-edit-sheet">
                   {draft.type === "plan" ? (
                     <PlanSheet
-                      plan={draft.plan}
+                      plan={proof && paper.fixed ? fixedPlan(draft.plan) : draft.plan}
                       ticks={undefined}
                       linked={NO_LINKED}
                       today={today}
                       day={day}
-                      look={proof ? PLAN_PROOF : PLAN_SCREEN}
-                      aspect={aspect}
+                      look={lookOn(proof ? PLAN_PROOF : PLAN_SCREEN, paper)}
+                      aspect={paper.aspect}
                       edit
                       onTitle={(title) => setPlan({ ...draft.plan, title })}
                       onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}
@@ -1077,7 +1077,7 @@ export function ChartEditor({
                       today={today}
                       day={day}
                       look={proof ? BOARD_PROOF : SCREEN_LOOK}
-                      aspect={aspect}
+                      aspect={paper.aspect}
                       edit
                       onTitle={(title) => setBoard({ ...draft.board, title })}
                       onRewardWords={(label) => draft.board.reward && setBoard({ ...draft.board, reward: { ...draft.board.reward, label } })}

@@ -96,9 +96,9 @@ export interface PlanLook {
   print: boolean;
   color: boolean;
   /**
-   * On paper only: empty rings under every card of a Jetzt – Dann, so many each, for a sticker or a pen stroke when the
-   * step is done – chosen in the print wizard (`planFields`), never while the plan is made (not WYSIWYG, user request, 4
-   * December 2026). The arrow is then left out: the rings show what is done.
+   * On paper, and on the sheet being made since it looks as it prints: empty rings under every card of a Jetzt – Dann, so many each, for a sticker or a pen stroke when the
+   * step is done – chosen in the print wizard (`planFields`), never on the card itself (user request, 4
+   * December 2026), and never on the chart in use. The arrow is then left out: the rings show what is done.
    */
   fields?: number;
 }
@@ -377,7 +377,7 @@ function StepCard({
   const key = cellKey(day, step.id);
   const stars = starsOf(step);
   // Rings on paper for stickers or a pen (`PlanLook.fields`): the card is laid out like one that counts stars.
-  const fields = look.print ? (look.fields ?? 0) : 0;
+  const fields = look.fields ?? 0;
   // A card that counts stars lays out its circles by the plan's choice; the printed rings of a Zeitplan stay under it.
   const rings = !fields && (stars > 0 || counts);
   const opens = !look.print && !edit && state === "now" && !!gameOf(step);
@@ -1071,8 +1071,10 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   // poster) reaches that, the sign takes that share – and the wide rows' 1.12 below does not hold, the sign's margins and
   // the rows' borders taking it back – so the cards there get rows of their own rather than one line with room above and
   // below (7 December 2026: on a 50 × 70 cm poster standing upright the line squeezed them into strips).
-  const tallRows = signs && 0.9 / (aspect * Math.max(1, lines.length)) > PART_SIGN_SHARE;
-  const width = (lead ? 0.62 : 1) * (counts && (plan.reward || edit) ? 0.82 : 1) * (tallRows ? (1 - PART_SIGN_SHARE) / 1.12 : signs ? 0.9 : 1);
+  // Nothing here may depend on `edit`: the sheet being made has the rows it is printed with (user request, 17 December 2026).
+  const signed = named && !!signSetOf(plan.signs);
+  const tallRows = signed && 0.9 / (aspect * Math.max(1, lines.length)) > PART_SIGN_SHARE;
+  const width = (lead ? 0.62 : 1) * (counts ? 0.82 : 1) * (tallRows ? (1 - PART_SIGN_SHARE) / 1.12 : signed ? 0.9 : 1);
   const insertable = edit && steps.length < stepLimit(steps);
   const side = fieldSideOf(plan);
   // `gaps`: the line puts its ＋ between its cards (`InsertGap`), so the card carries none of its own.
@@ -1093,7 +1095,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   );
   // Cards with star fields stand taller than wide, so the fields under the picture are big (`STAR_CARD`); so do printed
   // cards with rings to stick or tick, taller still with two rows of them.
-  const fields = look.print ? (look.fields ?? 0) : 0;
+  const fields = look.fields ?? 0;
   const cardAspect = fields ? (tickRows(fields) > 1 ? TICK_CARD_TWO : STAR_CARD) : counts ? (side === "right" ? RIGHT_CARD : STAR_CARD) : 1;
   return (
     <div
@@ -2069,7 +2071,7 @@ const ONE_CALENDAR_WEEKS = 6;
  * holds its picture. The days round the waiting stay plain. Up to `ONE_CALENDAR_WEEKS` weeks it is one calendar, the
  * 1st of a new month naming it; a longer waiting (user request, 6 December 2026: „für mehrere Monate ausgelegt“) is a
  * calendar per month side by side, each week in the month that holds its Thursday, all of them with cells of one size.
- * While it is made a ＋ follows the big day.
+ * While it is made a ＋ follows the big day, or lies on its corner where the big day ends its week.
  */
 function MonthNights({
   plan,
@@ -2104,7 +2106,10 @@ function MonthNights({
   // From the evening of the first night: the calendar starts with the day the waiting begins (by default today).
   const start = nights[0] ? daysLater(nights[0].morning, -1) : big;
   const monday = daysLater(start, -weekday(start));
-  const last = adds ? daysLater(big, 1) : big;
+  // A waiting ending on a Sunday has no day left in its last week: a week more for the ＋ alone would make every day lower
+  // than on paper, so it lies on the big day's corner there.
+  const addsOnBig = adds && weekday(big) === 6;
+  const last = adds && !addsOnBig ? daysLater(big, 1) : big;
   const weeks = Math.floor(nightsUntil(monday, last) / 7) + 1;
   const mondays = Array.from({ length: weeks }, (_, i) => daysLater(monday, i * 7));
   const byDay = new Map(nights.map((night, i) => [dayKey(night.morning), { night, i }]));
@@ -2168,6 +2173,18 @@ function MonthNights({
           </span>
         )}
         {isBig && edit && <SheetAction act="configure" ask={t(BIG_DAY)} data={{ "data-edit": "big-day" }} />}
+        {isBig && addsOnBig && (
+          <span
+            className="pl-insert pl-insert-row pl-cd-more"
+            data-edit="add-night"
+            role="button"
+            tabIndex={0}
+            aria-label={t(ONE_MORE_DAY)}
+            title={t(ONE_MORE_DAY)}
+          >
+            <InsertTab label={t(ONE_MORE_DAY)} />
+          </span>
+        )}
         {night && <StarFields stars={1} got={night.state === "done" ? 1 : 0} />}
       </span>
     );

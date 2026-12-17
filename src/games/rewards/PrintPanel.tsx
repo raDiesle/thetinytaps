@@ -6,7 +6,7 @@ import { type Board, fourWeeks, NO_LINKED } from "./board";
 import { BoardSheet, type SheetLook, useRewardLabel, useTaskLabel } from "./BoardSheet";
 import { MARK_BY_ID, MARKS, THEME_BY_ID, type Theme, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
-import { A4, a4Paper, a4Size, chosenPosterPaper, type PaperShape } from "./paperShape";
+import { A4, a4Paper, a4Size, chosenPosterPaper, type ChartPaper } from "./paperShape";
 import { LEAST_CARD_MM, MIN_CARD_MM, MIN_STAR_MM, photoFormat, photoLayout } from "./photo";
 import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
@@ -81,8 +81,10 @@ export const orientationOf = (board: Board, options: PrintOptions): "landscape" 
 const boardFormats = (board: Board, unit: PosterUnit) => posterFormatsFor({ kind: "board", view: board.kind, parts: 1, cards: 0 }, unit);
 
 /** The paper a board is printed on with these options: the poster (the default) or A4 – its shape while it is made, too. */
-export const boardPaper = (board: Board, options: PrintOptions, unit: PosterUnit, others: readonly { id: string }[] = []): PaperShape =>
-  (options.medium ?? "poster") === "a4" ? a4Paper("board", orientationOf(board, options)) : chosenPosterPaper(boardFormats(board, unit), options.poster ?? {}, others);
+export const boardPaper = (board: Board, options: PrintOptions, unit: PosterUnit, others: readonly { id: string }[] = []): ChartPaper =>
+  (options.medium ?? "poster") === "a4"
+    ? a4Paper("board", orientationOf(board, options))
+    : chosenPosterPaper(boardFormats(board, unit), options.poster ?? {}, others);
 
 /** The question where a board's stars and cards to cut out are printed, in the step „Wo drucken?“. */
 const BOARD_CARDS_ON: EnglishFirst = {

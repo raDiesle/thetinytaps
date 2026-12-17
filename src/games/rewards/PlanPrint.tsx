@@ -6,7 +6,7 @@ import { NO_LINKED } from "./board";
 import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
-import { a4Paper, a4Size, chosenPosterPaper, type PaperShape } from "./paperShape";
+import { a4Paper, a4Size, chosenPosterPaper, type ChartPaper } from "./paperShape";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
 import { type CardMm, LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
 import { PhotoPrint, useCardPlace, usePhotoFacts } from "./PhotoPrint";
@@ -207,11 +207,15 @@ const planFormats = (plan: Plan, day: Date, unit: PosterUnit) =>
   posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
 
 /** The paper a plan is printed on with these options: the poster (the default) or A4 – its shape while it is made, too. */
-export function planPaper(made: Plan, day: Date, options: PlanPrintOptions, unit: PosterUnit, others: readonly { id: string }[] = []): PaperShape {
-  const plan = planWay(made, options) === "fixed" ? fixedPlan(made) : made;
-  return (options.medium ?? "poster") === "a4"
-    ? a4Paper("plan", planOrientation(plan, options, day), printsArrow(plan) && !planFields(plan, options))
-    : chosenPosterPaper(planFormats(plan, day, unit), options.poster ?? {}, others);
+export function planPaper(made: Plan, day: Date, options: PlanPrintOptions, unit: PosterUnit, others: readonly { id: string }[] = []): ChartPaper {
+  const fixed = planWay(made, options) === "fixed";
+  const plan = fixed ? fixedPlan(made) : made;
+  const fields = planFields(plan, options);
+  const shape =
+    (options.medium ?? "poster") === "a4"
+      ? a4Paper("plan", planOrientation(plan, options, day), printsArrow(plan) && !fields)
+      : chosenPosterPaper(planFormats(plan, day, unit), options.poster ?? {}, others);
+  return { ...shape, fields, fixed };
 }
 
 /** The question where a plan's cards to swap are printed, in the step „Wo drucken?“. */
@@ -598,15 +602,7 @@ function PlanPages({
       {sheet && (
         <div className={`rw-page${arrow ? " pl-arrow-page" : ""}`} style={{ width: `${width}mm`, height: `${height}mm` }}>
           {arrow && <CutArrow />}
-          <PlanSheet
-            plan={plan}
-            ticks={undefined}
-            linked={NO_LINKED}
-            today={day}
-            day={day}
-            look={look}
-            aspect={a4Paper("plan", orientation, arrow).aspect}
-          />
+          <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={a4Paper("plan", orientation, arrow).aspect} />
         </div>
       )}
       {posterArrow && <PosterArrowPage width={width} height={height} />}

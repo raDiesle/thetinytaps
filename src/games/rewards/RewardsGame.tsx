@@ -22,7 +22,7 @@ import { ChartTab } from "./ChartTab";
 import { loadLinkedDays } from "./linked";
 import { PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn } from "./plan";
-import { fixedPlan, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
+import { fixedPlan, planPaper, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
 import {
   type MakeStep,
   makeSteps,
@@ -40,7 +40,8 @@ import {
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
-import { boardPosterSheet, boardWay, PrintPanel } from "./PrintPanel";
+import { usePosterUnit } from "./PosterPrint";
+import { boardPaper, boardPosterSheet, boardWay, PrintPanel } from "./PrintPanel";
 import { EARLIER, LATER, REVIEW, Review, usePeriodLabel, YESTERDAY } from "./Review";
 import { NO_STARS, pageStart, REWARDS_SETTINGS_KEY, REWARDS_STARS_KEY, rewardsDefaults } from "./settings";
 import { type ChartKind, spansOf } from "./ChartEditor";
@@ -279,6 +280,12 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     const cards = draft.type === "board" || printsCards(draft.plan) !== "never";
     return makeSteps(cards, own === "cards");
   };
+  const unit = usePosterUnit();
+  /** The paper a chart being made is printed on as things stand, so the editor and the previews set it out as the print does. */
+  const paperOf = (draft: Draft) => {
+    const others = [...boards.boards, ...allPlans].filter((c) => c.id !== idOf(draft));
+    return draft.type === "board" ? boardPaper(draft.board, boards.print, unit, others) : planPaper(draft.plan, today, plans.print, unit, others);
+  };
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
   // The guide's button lights „Alle Pläne“ at the top left, until the guide is left (user request, 17 December 2026).
   const [listLit, setListLit] = useState(0);
@@ -453,6 +460,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       chart={editing ? shownDraft : undefined}
       at={wizard.edit}
       stepsOf={stepsOf}
+      paperOf={paperOf}
       been={editing ? beenSteps : undefined}
       onAnew={() => setBeen(undefined)}
       onDone={made}

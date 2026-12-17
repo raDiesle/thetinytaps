@@ -16,7 +16,7 @@ const MOUSE_PX = 6;
 const HOLD_MS = 280;
 const STRAY_PX = 10;
 
-/** How near the window's top or foot a dragged card scrolls the page, and how fast (px a frame). */
+/** How near the window's edge a dragged card scrolls – the page up and down, a sheet wider than a phone sideways – and how fast (px a frame). */
 const SCROLL_EDGE = 56;
 const SCROLL_STEP = 9;
 
@@ -197,6 +197,8 @@ export function useCardDrag(
     const grabbed = grabbedAt(sheet, now, e.target as Element);
     if (!grabbed) return;
     const { pointerId } = e;
+    // The folder a sheet wider than the screen is pushed sideways in (a phone held upright).
+    const sideways = sheet.closest<HTMLElement>(".rw-main");
     const start = { x: e.clientX, y: e.clientY };
     const axis = grabbed.row || now.view === "week" ? "column" : "row";
     point.current = start;
@@ -214,11 +216,14 @@ export function useCardDrag(
       setMark(next && markAt(targets, next, axis));
     };
     const scroll = () => {
-      const { y } = point.current;
-      const by = y < SCROLL_EDGE ? -SCROLL_STEP : y > window.innerHeight - SCROLL_EDGE ? SCROLL_STEP : 0;
-      const before = window.scrollY;
-      if (by) window.scrollBy(0, by);
-      if (window.scrollY !== before) look();
+      const { x, y } = point.current;
+      const step = (at: number, size: number) => (at < SCROLL_EDGE ? -SCROLL_STEP : at > size - SCROLL_EDGE ? SCROLL_STEP : 0);
+      const down = step(y, window.innerHeight);
+      const across = step(x, window.innerWidth);
+      const before = [window.scrollY, sideways?.scrollLeft];
+      if (down) window.scrollBy(0, down);
+      if (across && sideways) sideways.scrollLeft += across;
+      if (window.scrollY !== before[0] || sideways?.scrollLeft !== before[1]) look();
       frame = requestAnimationFrame(scroll);
     };
     const lift = () => {

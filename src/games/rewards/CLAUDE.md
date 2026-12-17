@@ -147,7 +147,14 @@ card's window. The card's picture is in the hand, its place stays pale, and an o
 shows where it goes; Escape puts it back. A round on the card is never a place to grab it by, and a Countdown has nothing
 to move. Anything new on the sheet that cards can stand in must be a place to drop on too (`targetsFor`). Only while a
 chart is made, by grown-ups – in use a finger never drags. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
-editor need not place things exactly as the finished chart does“ of 4 December): every card, part sign, heading and
+editor need not place things exactly as the finished chart does“ of 4 December), **on the paper it is printed on** (user
+request, 17 December 2026: „insbesondere auch für den Druck das gleiche“ – set out for the screen, seven cards stood in
+one row that an upright poster printed in three): the edit view, „Druckansicht“, „Stil“, the wizard's previews and the
+print all take one shape, the paper chosen in the print step (`paperShape.ts`, `planPaper`, `boardPaper`; the lying
+photo poster where nothing was chosen), as `aspect` for the rows and `--rw-ratio` for the box – never a fixed A4, a
+shape measured from the screen or a number of a place's own, and never a row or column there only because of `edit` (a
+month ending on a Sunday lays its ＋ on the big day's corner; `paperShape.test.ts`). Only „Am Bildschirm“, the chart in
+use, fills the screen with a layout of its own. Every card, part sign, heading and
 reward has the size and place it has in „🖨️ Druckansicht“, and the editor's controls take no room of their own – the
 ＋ between a line's cards is an item of no width (`.pl-gap`, so `space-evenly` spreads the cards as on paper), a grid
 of rows gets columns of no width between its card columns (`.pl-gap-grid`), the actions are rounds lying on corners,
@@ -178,7 +185,7 @@ editor takes at once, a part or a card by 🗑️, is gone): the „Bearbeiten /
 page's world „Bearbeiten“ starts with this editor, and the print wizard's preview is the Druckansicht;
 the sheet has a dashed edge while it is changed. **A tap on a style shows the print view** (user request, 4 December
 2026: while trying looks one wants to judge the paper, not the editor round it): any choice of „Stil“ – Farben, Rahmen,
-Hintergrund, Fotorahmen – draws the sheet as the A4 colour print (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
+Hintergrund, Fotorahmen – draws the sheet as the colour print on the paper chosen (`proof`, `PLAN_PROOF` / `BOARD_PROOF`: no tabs, no
 examples, no dashed edge); it stays while further styles are tried, and ends with „✏️ Bearbeiten“,
 a tap on the sheet (which then changes nothing it lands on) or any choice in the chart's box. Where the sheet lies below
 the screen (a phone on its side) the page goes down to it (`showProof`). **„Modus:“
@@ -259,7 +266,7 @@ too since 7 December 2026): no tabs of the kinds, no Zeitraum and no Darstellung
 options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. **Both questions show their preview below the cards once an answer is picked** (`ChoiceShown`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
 the chart of the answer picked, drawn as the print view
-(`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
+(`PLAN_PROOF` / `BOARD_PROOF`, on the paper chosen, `paperShape.ts`). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
 viel weißer Rand … es soll die Druckvorschau sein und Platz möglichst genutzt werden“): no caption line over it („Vorschau:
 …“ went; only the small sign on its edge, below), no white paper or padding round it and no fixed cap on its width – the page's whole width, only so tall that
 it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at least `MIN_PREVIEW`, where a phone
@@ -495,6 +502,8 @@ targets) – keep it that way.
 - `settings.ts` – boards, the current one and the print options (`tinytaps.rewards.v1`); stars live apart
   (`tinytaps.rewards.stars.v1`), so changing a board never loses them. The first board has the fixed id `erste`, so
   its stars stay before anything was saved.
+- `paperShape.ts` – the paper a chart is printed on as one shape for editor, previews and print (A4, a poster, half a
+  poster beside another chart; `paperShape.test.ts`).
 - `SheetGround.tsx` – the sheet's painted ground behind its cards (`SheetGround`, `groundClass`, `groundsOffered`; above).
 - `SheetTitle.tsx` – the heading of a board and a plan alike, typed on the sheet, with its sign (`titleMarkOf`).
 - `RewardField.tsx` – the reward's field's drawn looks (`PrizeDeco`, `PrizeBack`) and its words typed on the sheet
@@ -998,14 +1007,17 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
 - **The editor works on phones and tablets as on a computer** (user feedback, 5 December 2026: „nicht mobile friendly“).
   „Stil“ is a step of its own on every screen, its rows
   wrapping where narrow (beside the chart's box it left an empty space under the chart's options, and folded under it
-  it was one more bar; user request, 6 December 2026). On a phone the sheet is as
-  wide as the page and A4 lying in shape (`aspect-ratio: 297 / 210`), as the print and a computer show it, also on a
-  phone held upright – never squeezed into the screen's height, which set the cards in one flat row with small
-  pictures, nor A4 standing, where Erst – Dann's cards shrank to 35 px. The sheet's edit actions never lie over each
+  it was one more bar; user request, 6 December 2026). The sheet has its
+  paper's shape on every screen – never squeezed into the screen's height, which set the cards in one flat row with small
+  pictures – and while it is edited never less than a least size (`--rw-sheet-least`, the same area for every shape), so
+  a card's rounds leave its picture free: **on a phone held upright it is wider than the page and pushed sideways in its
+  folder** (user request, 17 December 2026: at the page's width seven cards were 27 px wide under rounds of 30), a card
+  dragged to the screen's edge pushing it on (`cardDrag.tsx`), while the print view is seen whole; on every other screen
+  it keeps inside the page. The steps' row stands below the worlds' switch there, with the page's whole width. The sheet's edit actions never lie over each
   other or over a card, at any size (check 844×390, 375×812, 1024×768 and a computer, every kind, with and without
   stars): where a card is too narrow for both rounds side by side ⇄ stays on top in the middle and 🗑️ moves to the
   foot's middle, stepping in past a week column's ＋ (`planner.css`, `@container (max-width: 68px)`, wide enough for two 30 px rounds); a counting week's
-  cell narrower than its − ＋ side by side stacks them (`max-width: 46px`); a sheet whose least height is more than A4's
+  cell narrower than its − ＋ side by side stacks them (`max-width: 46px`); a sheet whose least height is more than its paper's
   shape grows its box (`min-height: auto`), never lying over „Weitere Einstellungen“ below it.
 - **A window of pictures to pick is one list** (`PickGrid`, user request, 27 November 2026): every picture in its
   order – the own photo's tiles or „Ohne Belohnung“ first, then the rituals, then the day's pictures – with no headings

@@ -48,6 +48,7 @@ import {
 import { snakeLayout } from "./BoardSheet";
 import { toldApart } from "./chartNames";
 import { pickPlanExtras, type PlanPrintOptions, planExtras, planIdeas, POSTER_ARROW_MM } from "./PlanPrint";
+import { a4Paper, posterTurn } from "./paperShape";
 import { DEFAULT_PLANNER_SETTINGS } from "./planSettings";
 import { ALL_PARTS, NEW_SIGN_SET } from "./daySigns";
 import { dayPartsOf, fieldSideOf, type Plan, planFromTemplate, withCounter, withDayParts } from "./plan";
@@ -963,7 +964,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(top).toContain("onClickCapture={() => setProof(false)}");
     // In „Stil“, always the print view, a tap on the sheet goes back to the step „Bearbeiten“ (user request, 7 December 2026).
     expect(editor).toContain('if (proof) return stage === "style" ? onEdit?.() : setProof(false);');
-    expect(editor).toContain("look={proof ? PLAN_PROOF : PLAN_SCREEN}");
+    expect(editor).toContain("look={lookOn(proof ? PLAN_PROOF : PLAN_SCREEN, paper)}");
     expect(editor).toContain("look={proof ? BOARD_PROOF : SCREEN_LOOK}");
     expect(editor).toMatch(/const PLAN_PROOF: PlanLook = \{ print: true, color: true \}/);
   });
@@ -1215,7 +1216,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // The preview is the print view's sheet, of the very chart the answer makes.
     expect(wizard).toContain('const ofChosenKind = stage === "kind" && chosen ? ofKind(chosen) : draft;');
     expect(wizard).toContain('const shown = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;');
-    expect(wizard).toContain("look={PLAN_PROOF}");
+    expect(wizard).toContain("look={lookOn(PLAN_PROOF, paper)}");
     expect(wizard).toContain("look={BOARD_PROOF}");
     // No magnifier: both questions' previews always stand below their cards, a tap only picks, „Weiter“ goes on.
     expect(wizard).not.toContain("onPeek");
@@ -1230,7 +1231,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
   // taucht unten die Vorschau auf“, and „Sammeln“, „Erst – Dann“ and „Wie lange warten?“ „hinter einen ‚mehr‘ versteckt“.
   test("a new chart starts with nothing picked and no preview, two kinds shown and the others behind „Mehr“", () => {
     const row = (props: Partial<Parameters<typeof Wizard>[0]> = {}) =>
-      renderToStaticMarkup(createElement(Wizard, { onDone: () => {}, onKeep: () => {}, ...props }));
+      renderToStaticMarkup(createElement(Wizard, { paperOf: () => a4Paper("plan", "landscape"), onDone: () => {}, onKeep: () => {}, ...props }));
     const fresh = row();
     expect(fresh.match(/class="rw-option"/g)).toHaveLength(2);
     expect(fresh).not.toContain('aria-pressed="true"');
@@ -1624,7 +1625,9 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     // question with an answer picked for a new chart starts on it.
     expect(read("Wizard.tsx").match(/recommended=\{[^}]+\}/g)).toEqual(["recommended={i === 0}", "recommended={i === 0}"]);
     for (const { id } of CHART_KINDS.filter((kind) => spansOf(draftOfKind(kind.id, defaultDraft("de"), "de")).length)) {
-      const html = renderToStaticMarkup(createElement(Wizard, { start: { kind: id }, onDone: () => {}, onKeep: () => {} }));
+      const html = renderToStaticMarkup(
+        createElement(Wizard, { paperOf: () => a4Paper("plan", "landscape"), start: { kind: id }, onDone: () => {}, onKeep: () => {} }),
+      );
       const cards = html.split('class="rw-option"').slice(1);
       expect(cards[0], id).toContain("rw-option-badge");
       expect(cards[0].startsWith(' aria-pressed="true"'), id).toBe(true);
@@ -2152,7 +2155,7 @@ describe("the photo poster's panel", () => {
     for (const gone of ["setting-note", "FORMAT_USE", "unscharf", "rw-poster-warning"]) expect(code).not.toContain(gone);
   });
   test("lying is the default and the first answer, and an own size can be typed", () => {
-    expect(code).toContain('options.turn ?? "landscape"');
+    expect(posterTurn({}, false)).toBe("landscape");
     expect(code.indexOf('value: "landscape"')).toBeLessThan(code.indexOf('value: "portrait"'));
     expect(code).toContain("value: CUSTOM_POSTER");
   });
