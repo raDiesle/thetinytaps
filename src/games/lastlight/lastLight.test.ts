@@ -11,7 +11,6 @@ import { LAST_LIGHT_PICTURE_QUEUE, lastLightPicture, PARTS, partFile, pictureFil
 import { LAST_LIGHT_KIND, LAST_LIGHT_TITLE } from "./names";
 import { LAST_LIGHT_PARENTS } from "./parents";
 import { LAST_LIGHT_RU } from "./ru";
-import { standInOf } from "./standIns";
 import { LAST_LIGHT_ZH } from "./zh";
 
 /** Every translation of the story (root CLAUDE.md: every new text in all seven app languages at once). */
@@ -95,15 +94,16 @@ describe("The Last Light in the Forest", () => {
     }
   });
 
-  // Page and part pictures share the stand-ins' names: the page „decke“ once showed the part „decke“ as its ground.
-  test("every part has its prompt and its stand-in, and no page's name", () => {
+  // A part's picture never has a page's name: the stand-ins of then looked both up by name, and the page „decke“ once
+  // showed the part „decke“ as its ground.
+  test("every part has its prompt and its picture, and no page's name", () => {
     const used = new Set(Object.values(LAST_LIGHT_FLAPS).flatMap(partsOf));
     expect([...used].sort()).toEqual(Object.keys(PARTS).sort());
     for (const part of used) {
       expect(LAST_LIGHT_FLAPS[part] === undefined, part).toBe(true);
-      expect(standInOf(part), part).toBeTruthy();
+      expect(existsSync(partFile(part)), part).toBe(true);
     }
-    for (const page of LAST_LIGHT_PAGES) expect(standInOf(page.id), page.id).toBeTruthy();
+    for (const page of LAST_LIGHT_PAGES) expect(existsSync(pictureFile(page.id)), page.id).toBe(true);
   });
 
   test("the prompts name everybody in the picture, and the light the app puts out is not painted", () => {

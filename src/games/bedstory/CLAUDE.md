@@ -36,7 +36,7 @@ close and love Tapsi in the little bed and the big one.
   (`VoiceSwitch`); a page without its recording stays silent.
   **The third story, „The Last Light in the Forest“** (`src/games/lastlight`, its own `CLAUDE.md`; idea Q-03, December 2026),
   is the first one for falling asleep rather than about sleeping, a flap story at its own address `/letztes-licht/`; its
-  line shows once its pictures are made. The rules below are for the two stories about beds, not for it.
+  pictures were made on 17 December 2026 and its line stands in the choice since. The rules below are for the two stories about beds, not for it.
 - `names.ts`: the book's name on the shelf, the story's title, its name in the choice and its blurb, in all seven languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters and pages in the other languages (`StoryTranslation`,
   keyed by chapter and page id), loaded only with their language's texts (`texts-<lang>.ts`, `bedStory`) and read by

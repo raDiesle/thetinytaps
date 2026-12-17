@@ -229,7 +229,13 @@ request, 6 December 2026: „wie ein Wizard“): what to make, the five kinds as
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
 three) – which view, with them (`SpanPic`, each span's `hint`), the way on „Weiter“ beside „Zurück“ or a second tap on the picked view; Sammeln and
-Erst – Dann go straight to the editor. **The view's „Darstellung“ is a row of „Stil“** where it has several
+Erst – Dann go straight to the editor. **A new chart starts with no kind picked** (user request, 17 December 2026: „der
+User muss sich entscheiden, erst dann taucht unten die Vorschau auf“): no radio filled, nothing below the cards and
+„Weiter“ held until one is chosen; only a chart made (under „Bearbeiten“) or a wizard opened on a kind has its own
+picked. „Ansicht“, whose preview follows from the kind, starts on its first view. **Only Zeitplan and Belohnungstafel
+stand there at first** (same request: „somit hat der User den Fokus auf die ersten beiden Optionen“, `FIRST_KINDS`):
+Sammeln, Erst – Dann and Wie lange warten? come at a tap on „Mehr“, a narrow dashed slip beside the two without a radio
+(`.rw-kinds-more`), and then all five stay; with one of the three already picked they are there from the start. **The view's „Darstellung“ is a row of „Stil“** where it has several
 (`viewLooks`: a counting week „Eine Karte je Zeile“ or „Bild über jedem Kreis“, a counting day „Kreise rechts vom
 Bild“ or „Kreise unter dem Bild“, a month Kalender, Tabelle or Wochen), its first row, each look a small drawing
 (`LookPic`) like the frames, its name and hint in the tooltip (user request, 7 December 2026: „Darstellung in
@@ -239,9 +245,9 @@ Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`)
 low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
 them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the step „Bearbeiten“ never offers them again** (user request, 6 December 2026; for a chart in use
 too since 7 December 2026): no tabs of the kinds, no Zeitraum and no Darstellung in its box (the Darstellung is „Stil“'s) – only the chart's other
-options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
+options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. **Both questions show their preview below the cards once an answer is picked** (`ChoiceShown`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
-the chart of the answer picked – at first the draft's own (`kindOf`, `spanShownFirst`) –, drawn as the print view
+the chart of the answer picked, drawn as the print view
 (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
 viel weißer Rand … es soll die Druckvorschau sein und Platz möglichst genutzt werden“): no caption over it („Vorschau:
 …“ went), no white paper or padding round it and no fixed cap on its width – the page's whole width, only so tall that
@@ -249,11 +255,12 @@ it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at 
 then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
 scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
-… nicht machen“). **A tap on a preview goes straight to „Bearbeiten“ with the chart it shows** (user request, 17 December
-2026), from „Art“ too, past „Ansicht“, which stays a tap back – every sheet shown as a preview in the wizard leads to
-where it is changed, as „Stil“'s does (one button over it, `.rw-wiz-to-edit`, „Bearbeiten“ in its tooltip); a new
-preview there does the same. The second click of a double click on it changes nothing on the sheet it lands on
-(`screenSettled` in `ChartEditor`, else it could hit a card's 🗑️). And **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
+… nicht machen“). **A tap on a preview leads nowhere but says what to do** (user request,
+17 December 2026, replacing a tap to „Bearbeiten“ of the same day, which skipped the questions): a slip over the
+sheet's top, „Schritt für Schritt“, that this is only the preview, to choose at this step's number above and then
+„Weiter“, which lights with it (`ChoiceShown`, `pointOn`); it goes by itself or with another answer. So the preview has
+neither the hand nor a yellow ring under the mouse. Never a way past a question by its preview again; only „Stil“'s
+sheet, a step further on, leads back to „Bearbeiten“. And **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
 card already picked** – so a double click on any card picks it and goes on too (`OptionCard onNext`; the picked card's
 tooltip says „noch einmal klicken: weiter“). **Every question taking one answer has two „Weiter“** (user request, 7
 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen (also zwei Weiter-Buttons, wenn
@@ -276,7 +283,7 @@ next step's answer under the pointer – never a magnifier or a window for the p
 the step by itself – **on every question of the wizard alike**, the print's too (user request, 7 December 2026: „bei
 ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles
 Verhalten“: „Drucken oder am Bildschirm?“ with the tile's answers, and „Fest oder austauschbar?“ went on at the first
-tap): every `OptionCard` gets `onNext`, and a panel's answer only picks, never calls `onAnswered` (`rewards.test.ts`). On a phone on its side all five kinds stand in one row. In the editor a tap on a step done
+tap): every `OptionCard` gets `onNext`, and a panel's answer only picks, never calls `onAnswered` (`rewards.test.ts`). On a phone on its side all five kinds stand in one row once „Mehr“ was tapped. In the editor a tap on a step done
 („Art“, „Ansicht“) leads back to its question; an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's address with none made) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
@@ -818,11 +825,12 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   of the guide is a title and one short line, a tile a title and a sentence or two – never a paragraph, and nothing
   said twice between them (`rewards.test.ts` counts the words).
 - **Every question of the wizards marks its default answer „Empfohlen“** (`OptionCard recommended`, user request, 6
-  December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“): the answer a new
-  chart starts with – the kind of „Mein Tag“ (a Belohnungstafel), the view a new chart of that kind starts in, a view's
-  first look –, the same whatever was picked before, and in the print's questions the first card, which is always the
-  default (the arrow, the photo poster inside „Drucken“). A new question
-  marks one too, its default first where nothing else decides it (`rewards.test.ts` fails on a row without). The mark is
+  December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“), **and it is always
+  the first card** (user request, 17 December 2026: „‚empfohlen‘ soll immer die erste Option sein“ – it sat on the
+  Belohnungstafel, second, and on a Countdown's week): the Zeitplan, a kind's first view, a view's first look, the arrow,
+  the photo poster inside „Drucken“ – the same whatever was picked before. Where a question starts with an answer picked
+  for a new chart it is that one (`inFirstSpan`). To recommend another answer, move it to the front, never the mark
+  (`rewards.test.ts`). The mark is
   a red prize ribbon with a golden star and notched ends, stuck on askew over the card's top edge, white on the red of the
   book's titles (`.rw-option-badge`; user requests, 7 December 2026: the small green pill was hardly seen, then „noch
   sichtbarer, größer“: set bigger than the card's name, never smaller) – never a plain pill again, and still: no shine, no motion. Every such card has a
@@ -912,7 +920,14 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   (`streifen-sonne`, `-meer`, `-wiese`, `-beere`, `-nacht`) wait unused. In the
   built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
   its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
-  `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
+  `SHEET_GROUND_QUEUE` (`rewards.test.ts`). **Besides the calm nature grounds come the themes children love** (user
+  request, 17 December 2026: „viel mehr Hintergründe … Themes, was Kinder mögen, wie Pferde, Feuerwehr“; `ThemeGround`,
+  `THEME_GROUND_MOTIFS`): horses, fire trucks, dinosaurs, building site, trains, space, farm, under the sea, unicorns,
+  pirates, jungle, cats & dogs, cars, airplanes, football and penguins, offered after the nature grounds and before the
+  drawn ones. Painted in the same watercolour border with the calm middle; vehicles have no faces, animals are real
+  animals, and nothing frightens (no flames, skulls, weapons or bared teeth). A new theme is welcome the same way – its
+  names in seven languages, its motif in `THEME_GROUND_MOTIFS`, a close cut for its button, its name in the search texts
+  of /tagesplan/ and /belohnungstafel/ – and its two pictures are made together with others, two to a sheet.
 - The wizard and „Bearbeiten“ are one wizard (`Wizard`, its steps „Bearbeiten“ and „Stil“ in `ChartEditor`), the chart itself changed in place: a new choice joins
   it on the sheet (a tap on what it changes, opening a window of picture cards) or as an option in the chart's box or „Stil“,
   never as a step, a page or a second editor of its own (user decision, November 2026). Only what a board needs typed

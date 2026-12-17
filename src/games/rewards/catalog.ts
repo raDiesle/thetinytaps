@@ -556,7 +556,30 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
  * sun, once a strip along every colour print's top and then along the top of its own ground (5 December 2026), is
  * painted round the whole sheet like the others since 6 December 2026 (user feedback: it covered only the top).
  */
-export type SheetGround = "none" | "sunny" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | DrawnGround;
+export type SheetGround = "none" | "sunny" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | ThemeGround | DrawnGround;
+
+/**
+ * The painted grounds of a child's favourite theme (user request, 17 December 2026: „viel mehr Hintergründe … auch
+ * Themes, was Kinder mögen, wie Pferde, Feuerwehr“): a world a child loves round the sheet's edges, so the plan becomes
+ * the child's own. Painted like the others (`SHEET_GROUND_QUEUE`), offered once both shapes are made.
+ */
+export type ThemeGround =
+  | "horses"
+  | "fire"
+  | "dinos"
+  | "digger"
+  | "trains"
+  | "space"
+  | "farm"
+  | "undersea"
+  | "unicorns"
+  | "pirates"
+  | "jungle"
+  | "pets"
+  | "cars"
+  | "planes"
+  | "football"
+  | "penguins";
 
 /**
  * The grounds drawn in code rather than painted (`drawnGround.tsx`): the photo poster's former „Schmuck“ (T-33, T-40),
@@ -588,6 +611,58 @@ export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirs
     id: "stars",
     emoji: "⭐",
     label: { en: "Starry night", de: "Sternennacht", zh: "星空", hi: "तारों भरी रात", es: "Estrellas", ar: "ليلة النجوم", ru: "Звёзды" },
+  },
+  { id: "horses", emoji: "🐴", label: { en: "Horses", de: "Pferde", zh: "小马", hi: "घोड़े", es: "Caballos", ar: "خيول", ru: "Лошадки" } },
+  {
+    id: "fire",
+    emoji: "🚒",
+    label: { en: "Fire trucks", de: "Feuerwehr", zh: "消防车", hi: "दमकल गाड़ी", es: "Bomberos", ar: "سيارات الإطفاء", ru: "Пожарные машины" },
+  },
+  {
+    id: "dinos",
+    emoji: "🦕",
+    label: { en: "Dinosaurs", de: "Dinosaurier", zh: "恐龙", hi: "डायनासोर", es: "Dinosaurios", ar: "ديناصورات", ru: "Динозавры" },
+  },
+  {
+    id: "digger",
+    emoji: "🏗️",
+    label: { en: "Building site", de: "Baustelle", zh: "工地", hi: "निर्माण स्थल", es: "Obras", ar: "موقع بناء", ru: "Стройка" },
+  },
+  { id: "trains", emoji: "🚂", label: { en: "Trains", de: "Eisenbahn", zh: "火车", hi: "रेलगाड़ी", es: "Trenes", ar: "قطارات", ru: "Поезда" } },
+  { id: "space", emoji: "🚀", label: { en: "Space", de: "Weltraum", zh: "太空", hi: "अंतरिक्ष", es: "Espacio", ar: "الفضاء", ru: "Космос" } },
+  { id: "farm", emoji: "🐄", label: { en: "Farm", de: "Bauernhof", zh: "农场", hi: "खेत", es: "Granja", ar: "مزرعة", ru: "Ферма" } },
+  {
+    id: "undersea",
+    emoji: "🐠",
+    label: { en: "Under the sea", de: "Unterwasser", zh: "海底", hi: "समुद्र के नीचे", es: "Fondo del mar", ar: "تحت البحر", ru: "Под водой" },
+  },
+  {
+    id: "unicorns",
+    emoji: "🦄",
+    label: { en: "Unicorns", de: "Einhörner", zh: "独角兽", hi: "यूनिकॉर्न", es: "Unicornios", ar: "يونيكورن", ru: "Единороги" },
+  },
+  { id: "pirates", emoji: "🦜", label: { en: "Pirates", de: "Piraten", zh: "海盗", hi: "समुद्री डाकू", es: "Piratas", ar: "قراصنة", ru: "Пираты" } },
+  {
+    id: "jungle",
+    emoji: "🐒",
+    label: { en: "Jungle", de: "Dschungel", zh: "丛林", hi: "घना जंगल", es: "Selva", ar: "أدغال", ru: "Джунгли" },
+  },
+  {
+    id: "pets",
+    emoji: "🐶",
+    label: { en: "Cats & dogs", de: "Hund & Katze", zh: "猫和狗", hi: "कुत्ते-बिल्ली", es: "Perros y gatos", ar: "قطط وكلاب", ru: "Кошки и собаки" },
+  },
+  { id: "cars", emoji: "🚗", label: { en: "Cars", de: "Autos", zh: "汽车", hi: "गाड़ियाँ", es: "Coches", ar: "سيارات", ru: "Машинки" } },
+  {
+    id: "planes",
+    emoji: "✈️",
+    label: { en: "Airplanes", de: "Flugzeuge", zh: "飞机", hi: "हवाई जहाज़", es: "Aviones", ar: "طائرات", ru: "Самолёты" },
+  },
+  { id: "football", emoji: "⚽", label: { en: "Football", de: "Fußball", zh: "足球", hi: "फ़ुटबॉल", es: "Fútbol", ar: "كرة القدم", ru: "Футбол" } },
+  {
+    id: "penguins",
+    emoji: "🐧",
+    label: { en: "Penguins", de: "Pinguine", zh: "企鹅", hi: "पेंगुइन", es: "Pingüinos", ar: "بطاريق", ru: "Пингвины" },
   },
   { id: "vines", emoji: "🌿", drawn: true, label: { en: "Vines", de: "Ranken", zh: "藤蔓", hi: "बेलें", es: "Enredaderas", ar: "أغصان", ru: "Вьюнок" } },
   { id: "pennants", emoji: "🎏", drawn: true, label: { en: "Pennants", de: "Wimpel", zh: "彩旗", hi: "झंडियाँ", es: "Banderines", ar: "رايات", ru: "Флажки" } },

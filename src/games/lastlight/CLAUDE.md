@@ -1,7 +1,7 @@
 # The Last Light in the Forest (flap story)
 
 Route `/letztes-licht/` (level `letztes-licht` of the book „Sleep Tight“) · ideas Q-01 (the flap book) and Q-03 · research
-„klappbuch-schlafgeschichten“ · built 16 December 2026.
+„klappbuch-schlafgeschichten“ · built 16 December 2026, its pictures made and published 17 December 2026.
 
 The app's first flap story and its first one for falling asleep. Tapsi and Papa walk home through the evening forest with
 a lantern. Behind every door, leaf and petal somebody yawns (flap open) and their light goes out (flap shut), and the same
@@ -15,8 +15,8 @@ so trophies, play time and the way back find the book (`gameOfPath`).
 - `lastLight.ts`: the pages (`LAST_LIGHT_STORY`, three parts shown as one story, `sections`) with their flaps, lights and
   darkness (`dusk`); `bedtime()` is the shape of most pages: shut, open and yawning, shut with the light out, asleep.
 - `lastLightPictures.ts`: the prompts of the 25 pages and the 28 cut-out parts for the picture queue; a made one goes on `MADE`.
-- `story.ts`: voice, pictures, translations and the parents' page for `BedStoryGame.tsx`. `standIns.tsx`: what the dev
-  server shows for a picture not made yet; it goes once all are made.
+- `story.ts`: voice, pictures, translations and the parents' page for `BedStoryGame.tsx`. The stand-ins the dev server
+  showed before the pictures were made went with them; a new flap story's go the same way (`FlapBook.standIn`).
 - `parents.ts`: the words for parents after the last page and their sources. `names.ts`: title and line in the choice.
 - `<lang>.ts`: the translations, parents' words included; loaded only with their language's texts (`texts-<lang>.ts`).
 
@@ -60,3 +60,14 @@ so trophies, play time and the way back find the book (`gameOfPath`).
 - Pictures: the pages are painted without the parts and with the little lanterns unlit, since the app lays light, flap
   and animal on them. An animal's two pictures and everything of one page lie on the boxes in `lastLight.ts`: once they
   are made, look at each page at 844×390 with its flap shut, open and dark, and move the boxes to fit the painting.
+  What making them taught (17 December 2026), for the next flap story:
+  - Put a made id on `MADE` before the next run: the queue goes by `MADE`, not by the files, and a run before it paints
+    the pictures already there again.
+  - A page drawn from a reference keeps the reference's light: a room painted from a daytime room stayed daylight until
+    its prompt said night, a lamp's glow and dark windows. Say the time of day in every page's prompt.
+  - A part is painted in the shape of the hole it covers (a round knothole wants a round or tall oval bark lid, never
+    a square), and the page shows that hole plainly where the part's box lies.
+  - Gemini's 2K sheets come back with a thin white frame round some panels despite „full bleed“: look at each edge and
+    cut the frame off before the picture is kept.
+  - The dev server keeps the file list of its `?glob` from its start: restart it before looking at new pictures, or a
+    page shows its stand-in as if its picture were missing.

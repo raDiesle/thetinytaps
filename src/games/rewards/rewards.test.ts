@@ -99,6 +99,7 @@ import {
 import { PAGE_WORLDS } from "./pageParts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { Wizard } from "./Wizard";
 import { GuideNext, makeSteps, nextStepIn, PrintTips, STEP_ADDRESS, STEP_WORDS, type StepNext, StepRow, type WizardStep } from "./PrintSteps";
 import { PrintGuide } from "./PrintGuide";
 import { CATEGORIES } from "@/content/games";
@@ -1172,12 +1173,12 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
   test("the questions come in order, the view only where the kind has some, and each answer has its preview", () => {
     expect(wizard).toContain('type Stage = "kind" | "span" | "edit" | "style";');
     expect(wizard).toContain('go(madeSpans.length ? "span" : "edit"');
-    expect(wizard).toContain("CHART_KINDS.map(");
+    expect(wizard).toContain("CHART_KINDS.filter((choice) => allKinds || FIRST_KINDS.includes(choice.id)).map(");
     expect(wizard).toContain("spans.map(");
     // The stepper names the view's step only where the kind has views.
     expect(wizard).toContain('...(spans.length > 0 ? (["span"] as const) : [])');
     // The preview is the print view's sheet, of the very chart the answer makes.
-    expect(wizard).toContain('const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;');
+    expect(wizard).toContain('const ofChosenKind = stage === "kind" && chosen ? ofKind(chosen) : draft;');
     expect(wizard).toContain('const shown = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;');
     expect(wizard).toContain("look={PLAN_PROOF}");
     expect(wizard).toContain("look={BOARD_PROOF}");
@@ -1186,8 +1187,27 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(wizard).not.toContain("EditDialog");
     expect(wizard).toContain("onClick={() => setChosen(choice.id)}");
     expect(wizard).toContain("onClick={() => setChosenSpan(s.id)}");
-    expect(wizard.match(/<ChoiceShown /g)).toHaveLength(2);
-    expect(wizard).toContain('if (stage === "kind" && next !== "kind") pickKind(chosen);');
+    expect(wizard.match(/<ChoiceShown\s/g)).toHaveLength(2);
+    expect(wizard).toMatch(/if \(stage === "kind" && next !== "kind"\) \{\s*if \(chosen\) pickKind\(chosen\);/);
+  });
+
+  // User request, 17 December 2026: „beim ersten Schritt, wenn man neu anlegt, soll nichts ausgewählt sein … erst dann
+  // taucht unten die Vorschau auf“, and „Sammeln“, „Erst – Dann“ and „Wie lange warten?“ „hinter einen ‚mehr‘ versteckt“.
+  test("a new chart starts with nothing picked and no preview, two kinds shown and the others behind „Mehr“", () => {
+    const row = (props: Partial<Parameters<typeof Wizard>[0]> = {}) =>
+      renderToStaticMarkup(createElement(Wizard, { onDone: () => {}, onKeep: () => {}, ...props }));
+    const fresh = row();
+    expect(fresh.match(/class="rw-option"/g)).toHaveLength(2);
+    expect(fresh).not.toContain('aria-pressed="true"');
+    expect(fresh).not.toContain("rw-wiz-preview");
+    expect(fresh).toContain("rw-kinds-more");
+    expect(fresh.match(/<button[^>]*class="rw-step-next"[^>]*>/)?.[0]).toContain("disabled");
+    // A chart made from behind „Mehr“, back on „Art“: all five, its own picked, with its preview.
+    const collect = row({ chart: draftOfKind("collect", defaultDraft("de"), "de"), at: "kind" });
+    expect(collect.match(/class="rw-option"/g)).toHaveLength(CHART_KINDS.length);
+    expect(collect.match(/class="rw-option" aria-pressed="true"/g)).toHaveLength(1);
+    expect(collect).toContain("rw-wiz-preview");
+    expect(collect).not.toContain("rw-kinds-more");
   });
 
   // User request, 6 December 2026: „wenn ich zurück springe im wizard kann ich wieder mit meiner vorherigen Auswahl der
@@ -1253,7 +1273,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(editor).not.toContain("onNext");
     expect(css).not.toContain(".rw-edit-next");
     expect(wizard).toContain('onClick: () => onStep(stage === "edit" ? "style" : "output")');
-    expect(wizard).toContain("onClick: () => pickKind(chosen)");
+    expect(wizard).toContain("onClick: () => chosen && pickKind(chosen)");
     expect(wizard).not.toMatch(/<ChartEditor[^>]*onNext/);
     // „Bearbeiten“ of a chart in use is this very wizard, so the page has no editor of its own; its print's questions go on by the same „Weiter“.
     const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
@@ -1343,7 +1363,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(css).toMatch(/\n\.rw-option-goes \{\s*margin-bottom: 26px;/);
     expect(css).toMatch(/\.rw-option-on:hover > \.rw-option-next \{/);
     expect(steps).toContain("{!bare && <legend>{question}</legend>}");
-    expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>");
+    expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.span)} bare>");
     expect(wizard).toContain("onNext={() => pickKind(choice.id)}");
     expect(wizard).toContain('onNext={() => onStep("edit")}');
@@ -1383,7 +1403,7 @@ describe("„Bearbeiten“ is the wizard of „＋ Neu“, on the chart in use",
     const wizard = read("Wizard.tsx");
     expect(wizard).toContain('const [furthest, setFurthest] = useState<Stage>(chart ? "style" : stage);');
     expect(wizard).toContain("const free = !!chart && unchanged;");
-    expect(wizard).toContain("const ofKind = (next: ChartKind) => (chart ? editedOfKind : draftOfKind)(next, draft, language);");
+    expect(wizard).toContain("const ofKind = (next: ChartKind) => inFirstSpan((chart ? editedOfKind : draftOfKind)(next, draft, language), draft, language);");
   });
 
   test("another kind or view keeps what was written on the chart where both can hold it", () => {
@@ -1520,9 +1540,15 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
         expect(body, `${file}: ${body.slice(0, 160)}`).toMatch(/\srecommended(=\{[^}]+\})?\s/);
       }
     }
-    const wizard = read("Wizard.tsx");
-    expect(wizard).toContain("recommended={choice.id === defaultKind}");
-    expect(wizard).toContain("recommended={s.id === defaultSpan}");
+    // User request, 17 December 2026: „‚empfohlen‘ soll immer die erste Option sein“ – by its place alone, and a
+    // question with an answer picked for a new chart starts on it.
+    expect(read("Wizard.tsx").match(/recommended=\{[^}]+\}/g)).toEqual(["recommended={i === 0}", "recommended={i === 0}"]);
+    for (const { id } of CHART_KINDS.filter((kind) => spansOf(draftOfKind(kind.id, defaultDraft("de"), "de")).length)) {
+      const html = renderToStaticMarkup(createElement(Wizard, { start: { kind: id }, onDone: () => {}, onKeep: () => {} }));
+      const cards = html.split('class="rw-option"').slice(1);
+      expect(cards[0], id).toContain("rw-option-badge");
+      expect(cards[0].startsWith(' aria-pressed="true"'), id).toBe(true);
+    }
     const steps = read("PrintSteps.tsx");
     expect(steps).not.toContain("badge=");
   });
@@ -1658,13 +1684,15 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(read("RewardsGame.tsx")).toContain('onEdit={() => openEdit("edit")}');
   });
 
-  // User request, 17 December 2026: a tap on the plan shown under a question of the wizard goes straight to „Bearbeiten“.
-  test("a tap on a question's preview leads to „Bearbeiten“, its second click touching nothing there", () => {
+  // User request, 17 December 2026: „ändere, wenn man auf das Bild klickt, dass es nicht zu ‚Schritt bearbeiten‘ geht,
+  // sondern dem User klar gemacht wird, dass man dem Wizard folgen muss“ – it had led to „Bearbeiten“ for a day.
+  test("a tap on a question's preview says to go step by step and leads nowhere", () => {
     const wizard = read("Wizard.tsx");
-    const previews = wizard.match(/<ChoiceShown [^\n]*/g) ?? [];
-    expect(previews.length).toBeGreaterThan(0);
-    for (const preview of previews) expect(preview).toContain("onEdit={editShown}");
-    expect(wizard).toContain("onClick={() => screenTap() && onEdit()}");
+    expect(wizard.match(/onTap=\{pointOn\}/g)).toHaveLength(2);
+    const pointOn = wizard.slice(wizard.indexOf("const pointOn ="), wizard.indexOf("};", wizard.indexOf("const pointOn =")));
+    expect(pointOn).not.toMatch(/\bgo\(|setDraft|setStage/);
+    expect(wizard).toContain("onClick={tell}");
+    // The second click of a double click on „Weiter“ touches nothing on the sheet it brings.
     expect(wizard).toMatch(/const go = [^}]*screenChanged\(\);/);
     expect(read("ChartEditor.tsx")).toMatch(/const onClick = \(event: React\.MouseEvent\) => \{[^}]*if \(!screenSettled\(\)\) return;/);
   });

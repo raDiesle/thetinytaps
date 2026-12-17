@@ -387,6 +387,21 @@ export const SCENARIOS: Scenario[] = [
   { name: "haare-waschen", path: "/haare-waschen/", parts: [{ label: "Inhalt, dann Geschichte blättern", before: [{ wait: 1500 }], ms: 8000, tap: TAPS }] },
   { name: "flaeschchen", path: "/flaeschchen/", parts: [{ label: "Inhalt, dann Geschichte blättern", before: [{ wait: 1500 }], ms: 8000, tap: TAPS }] },
   { name: "grosses-bett", path: "/grosses-bett/", parts: [{ label: "Inhalt, dann Geschichte blättern", before: [{ wait: 1500 }], ms: 8000, tap: TAPS }] },
+  // The flap story (Q-01): a door of the squirrel's tree opened and shut again and again, then the last window put out.
+  // The paper parts move by transform and opacity alone (`FlapPicture.tsx`), so a tap should paint only the small part.
+  {
+    name: "letztes-licht",
+    path: "/letztes-licht/?seite=4",
+    parts: [
+      { label: "Klappe auf und zu", before: [{ wait: 1500 }], ms: 6000, tap: { selector: ".fp-spot", every: 900 } },
+      {
+        label: "Das letzte Licht ausmachen",
+        before: [{ eval: "location.replace('/letztes-licht/?seite=22')" }, { wait: 2500 }, { tap: ".screen-hint-button", optional: true }],
+        ms: 4000,
+        tap: { selector: ".fp-spot", every: 1500 },
+      },
+    ],
+  },
   { name: "belohnungstafel", path: "/belohnungstafel/", parts: [{ label: "Sterne kleben", before: [START, { wait: 1500 }], ms: 6000, tap: TAPS }] },
   // The Tidy-Up Song (H-119): the toys hopping one by one into their places and the place's light, quick and calm. The
   // built site has neither card until Gemini's room and the song are made (`content.ts`), so the tap is optional there:

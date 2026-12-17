@@ -888,9 +888,9 @@
   aspect-ratio: 297 / 210;
 }
 
-/* The whole preview is one tap to „Bearbeiten“; under a mouse it is ringed in yellow like the picked card, which goes on
-   at a tap too. */
-.rw-wiz-to-edit {
+/* One button over the whole preview: a tap never goes on but lays the slip below over it (user request, 17 December
+   2026), so it has neither the hand nor the yellow ring of what goes on. */
+.rw-wiz-tap {
   position: absolute;
   inset: 0;
   z-index: 10;
@@ -898,13 +898,80 @@
   border: 0;
   border-radius: 12px;
   background: none;
+  cursor: default;
+}
+
+/* The slip over a tapped preview: step by step, the question above first. At the sheet's top, right under the cards it
+   speaks of; its box is always there for screen readers, empty until then, and never in the way of a tap. */
+.rw-wiz-told {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 11;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  pointer-events: none;
+}
+
+.rw-wiz-told > span {
+  max-width: 30rem;
+  padding: 10px 16px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper-grain), #fff6c9;
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.rw-wiz-told strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+/* The two kinds most want, with „Mehr“ as a narrow slip beside them for the other three (user request, 17 December
+   2026): quieter than the cards, with no radio, since it is no answer. */
+.rw-wiz-question .rw-kinds-first .rw-options-cards {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.rw-kinds-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 84px;
+  margin: 0 0 26px;
+  padding: 8px 12px;
+  border: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
   cursor: pointer;
 }
 
-@media (hover: hover) {
-  .rw-wiz-to-edit:hover {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
-  }
+.rw-kinds-more:hover {
+  border-color: var(--ink);
+}
+
+.rw-kinds-more:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-kinds-more-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.rw-kinds-more-dots > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
 }
 
 /* „Empfohlen“ on the choice that suits most homes: a red prize ribbon with a golden star, stuck on askew over the card's

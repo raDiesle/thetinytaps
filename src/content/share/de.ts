@@ -190,6 +190,8 @@ export default {
   "grosses-bett-2": "Papa Fuchs hebt das Fuchskind am Morgen aus dem weißen Gitterbett",
   "grosses-bett-eigenes-bett": "Mama Fuchs kniet am Bett und deckt das Fuchskind und den Kuschelhasen zu",
   "grosses-bett-eigenes-bett-2": "Das Fuchskind schläft zwischen Mama und Papa Fuchs im großen Bett, und es ist ganz schön eng",
+  "letztes-licht": "Nachts trägt Papa Fuchs das Fuchskind mit der Laterne den Waldweg entlang, auf ein helles Fenster zu",
+  "letztes-licht-2": "Papa Fuchs und das Fuchskind schauen auf einen alten Baum voller kleiner runder Fenster und Laternen",
 
   "haare-waschen": "Das Fuchskind sitzt mit einem Turm aus Schaum auf dem Kopf in der Badewanne und schaut in den Spiegel, den Mama Fuchs hält",
   "haare-waschen-2": "Das Fuchskind ist nach dem Baden in ein gelbes Handtuch gewickelt und kuschelt mit Mama Fuchs",
