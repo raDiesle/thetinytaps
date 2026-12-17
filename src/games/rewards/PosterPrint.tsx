@@ -8,21 +8,7 @@ import { companionOn, posterPaper, posterTurn } from "./paperShape";
 import type { CardMm } from "./photo";
 import { useCardPlace } from "./PhotoPrint";
 import { SaveShare } from "./SaveShare";
-import {
-  blurriest,
-  CUSTOM_POSTER,
-  largestSharp,
-  layoutSize,
-  type PosterFormat,
-  type PosterOptions,
-  type PosterPicture,
-  type PosterUnit,
-  type PosterUse,
-  posterFormat,
-  posterPx,
-  posterSize,
-  posterUnit,
-} from "./poster";
+import { CUSTOM_POSTER, layoutSize, type PosterFormat, type PosterOptions, type PosterUnit, posterFormat, posterPx, posterSize, posterUnit } from "./poster";
 
 /** Another chart that may share the poster (T-39): the routine goes on top, the chart of stars below. */
 export interface PosterCompanion {
@@ -34,91 +20,6 @@ export interface PosterCompanion {
   /** Its sheet on paper, laid out for `aspect` (width / height). */
   sheet: (aspect: number) => ReactNode;
 }
-
-/** Under the size choice: what each size is good for. */
-const FORMAT_USE: Record<PosterUse, EnglishFirst> = {
-  small: {
-    en: "Small – a daily schedule on the door.",
-    de: "Klein – ein Tagesplan an der Tür.",
-    zh: "小号——贴在门上的一日计划。",
-    hi: "छोटा – दरवाज़े पर दिन की योजना।",
-    es: "Pequeño: un plan del día en la puerta.",
-    ar: "صغير – خطة يوم على الباب.",
-    ru: "Маленький – план дня на двери.",
-  },
-  standard: {
-    en: "Standard – a week.",
-    de: "Standard – eine Woche.",
-    zh: "标准——一周。",
-    hi: "सामान्य – एक हफ़्ता।",
-    es: "Estándar: una semana.",
-    ar: "قياسي – أسبوع.",
-    ru: "Стандарт – неделя.",
-  },
-  medium: {
-    en: "Medium – a week with big cards.",
-    de: "Mittel – eine Woche mit großen Karten.",
-    zh: "中号——一周，卡片更大。",
-    hi: "मध्यम – बड़े कार्डों वाला एक हफ़्ता।",
-    es: "Mediano: una semana con tarjetas grandes.",
-    ar: "متوسط – أسبوع ببطاقات كبيرة.",
-    ru: "Средний – неделя с большими карточками.",
-  },
-  large: {
-    en: "Large – a month, or a plan and a chart together.",
-    de: "Groß – ein Monat, oder Plan und Tafel zusammen.",
-    zh: "大号——一个月，或者把时间表和奖励表放在一起。",
-    hi: "बड़ा – एक महीना, या योजना और चार्ट एक साथ।",
-    es: "Grande: un mes, o un plan y una tabla juntos.",
-    ar: "كبير – شهر، أو خطة ولوحة معًا.",
-    ru: "Большой – месяц или план и таблица вместе.",
-  },
-  wall: {
-    en: "Wall – a month seen from across the room.",
-    de: "Wandposter – ein Monat, quer durchs Zimmer zu sehen.",
-    zh: "墙面海报——在房间另一头也能看清一个月。",
-    hi: "दीवार – कमरे के उस पार से दिखता एक महीना।",
-    es: "Mural: un mes que se ve desde el otro lado del cuarto.",
-    ar: "جداري – شهر يُرى من آخر الغرفة.",
-    ru: "Настенный – месяц, видный через всю комнату.",
-  },
-  row: {
-    en: "Panorama – the day as one long row, above the bed, in the hall or by the coat hooks at the child’s height.",
-    de: "Panorama – der Tag in einer langen Reihe, über dem Bett, im Flur oder an der Garderobe auf Kinderhöhe.",
-    zh: "全景——一整天排成长长的一行，挂在床头上方、走廊里或衣帽架旁孩子的高度。",
-    hi: "पैनोरमा – पूरा दिन एक लंबी पंक्ति में, बिस्तर के ऊपर, गलियारे में या खूँटियों के पास बच्चे की ऊँचाई पर।",
-    es: "Panorámico: el día en una larga fila, sobre la cama, en el pasillo o junto al perchero, a la altura de su peque.",
-    ar: "بانوراما – اليوم في صف طويل، فوق السرير أو في الممر أو عند المشجب بارتفاع الطفل.",
-    ru: "Панорама – день одной длинной полосой, над кроватью, в коридоре или у вешалки на уровне ребёнка.",
-  },
-  rows: {
-    en: "Panorama – morning and evening as two long rows, one above the other.",
-    de: "Panorama – Früh und Abend als zwei lange Reihen übereinander.",
-    zh: "全景——早上和晚上排成上下两长行。",
-    hi: "पैनोरमा – सुबह और शाम दो लंबी पंक्तियों में, एक के ऊपर एक।",
-    es: "Panorámico: mañana y noche en dos largas filas, una sobre otra.",
-    ar: "بانوراما – الصباح والمساء في صفين طويلين واحدًا فوق الآخر.",
-    ru: "Панорама – утро и вечер двумя длинными рядами друг над другом.",
-  },
-  square: {
-    en: "Square – the path winds across the whole picture, with no empty strip.",
-    de: "Quadratisch – der Weg schlängelt sich über das ganze Bild, ohne leeren Streifen.",
-    zh: "正方形——小路蜿蜒铺满整张图，没有空白条。",
-    hi: "चौकोर – रास्ता पूरी तस्वीर में घूमता है, कोई खाली पट्टी नहीं।",
-    es: "Cuadrado: el camino serpentea por toda la imagen, sin franjas vacías.",
-    ar: "مربع – يتعرّج الطريق على الصورة كلها بلا شريط فارغ.",
-    ru: "Квадрат – дорожка вьётся по всей картинке, без пустой полосы.",
-  },
-  custom: {
-    en: "Exactly the size your photo service offers.",
-    de: "Genau die Größe, die Ihr Fotoservice anbietet.",
-    zh: "正好是您的冲印服务提供的尺寸。",
-    hi: "ठीक वही साइज़ जो आपकी फ़ोटो सेवा देती है।",
-    es: "Justo el tamaño que ofrece su servicio de fotos.",
-    ar: "المقاس نفسه الذي تقدّمه خدمة الصور لديكم.",
-    ru: "Ровно тот размер, который предлагает ваш фотосервис.",
-  },
-};
 
 /** What a tap on the door or the preview does. */
 const SHOW_BIG: EnglishFirst = {
@@ -147,13 +48,12 @@ function useSizeName() {
   return (f: PosterFormat) => (f.unit === "in" ? `${f.name}″` : `${f.name} ${cm}`);
 }
 
-/** The poster drawn and ready to save: its JPG, an address for it, and the pictures measured on it. */
+/** The poster drawn and ready to save: its JPG and an address for it. */
 interface Drawn {
   blob: Blob;
   url: string;
   /** What was drawn, to tell a stale picture from the one asked for. */
   key: string;
-  pictures: PosterPicture[];
 }
 
 /**
@@ -195,7 +95,6 @@ export function PosterPrint({
   const sizeName = useSizeName();
   const format = posterFormat(formats, options);
   const companion = companionOn(format, options, companions);
-  const big = formats.find((f) => f.companion);
   // Two charts stand one over the other: the poster stands. Otherwise as the grown-up turned it, lying by default.
   const turnable = format.shape === "standard" && !companion;
   const turn = posterTurn(options, !!companion);
@@ -219,8 +118,6 @@ export function PosterPrint({
   const page = useRef<HTMLDivElement>(null);
   const drawn = useDrawn(page, key, format, real);
   const ready = drawn?.key === key;
-  const soft = drawn ? blurriest(drawn.pictures, format, turn) : undefined;
-  const better = drawn && soft ? largestSharp(drawn.pictures, formats, format, turn) : undefined;
   const file = `${name}-${format.id === CUSTOM_POSTER ? format.name.replace(/ × /, "x") : format.id}.jpg`;
   const posterAlt = t({ en: "The poster", de: "Das Poster", zh: "海报", hi: "पोस्टर", es: "El póster", ar: "الملصق", ru: "Постер" });
 
@@ -250,7 +147,6 @@ export function PosterPrint({
             ]}
           />
           {format.id === CUSTOM_POSTER && <OwnSize key={turn} format={format} turn={turn} onChange={onChange} />}
-          <p className="setting-note">{t(FORMAT_USE[format.use])}</p>
           {turnable && (
             <Choice
               label={t({ en: "Orientation", de: "Format", zh: "方向", hi: "दिशा", es: "Orientación", ar: "الاتجاه", ru: "Ориентация" })}
@@ -284,19 +180,6 @@ export function PosterPrint({
               ]}
             />
           )}
-          {companions.length > 0 && !format.companion && big && (
-            <p className="setting-note">
-              {t({
-                en: `On ${sizeName(big)} a plan and a chart fit on one poster together.`,
-                de: `Auf ${sizeName(big)} passen Plan und Tafel zusammen auf ein Poster.`,
-                zh: `${sizeName(big)} 的海报上可以同时放下时间表和奖励表。`,
-                hi: `${sizeName(big)} पर योजना और चार्ट एक साथ एक पोस्टर पर आ जाते हैं।`,
-                es: `En ${sizeName(big)} caben juntos un plan y una tabla en un póster.`,
-                ar: `على مقاس ${sizeName(big)} تتسع الخطة واللوحة معًا لملصق واحد.`,
-                ru: `На ${sizeName(big)} план и таблица помещаются на один постер.`,
-              })}
-            </p>
-          )}
         </div>
         <DoorScale
           width={real.width / 10}
@@ -309,30 +192,6 @@ export function PosterPrint({
           openLabel={t(SHOW_BIG)}
         />
       </div>
-      {soft && (
-        <p className="rw-poster-warning" role="status">
-          ⚠️{" "}
-          {better
-            ? t({
-                en: `${soft.photo ? "The photo" : "A picture"} will be blurry at ${sizeName(format)} – ${sizeName(better)} stays sharp.`,
-                de: `${soft.photo ? "Das Foto" : "Ein Bild"} wird bei ${sizeName(format)} unscharf – ${sizeName(better)} passt.`,
-                zh: `${soft.photo ? "照片" : "有一张图片"}在 ${sizeName(format)} 上会模糊——${sizeName(better)} 仍然清晰。`,
-                hi: `${sizeName(format)} पर ${soft.photo ? "फ़ोटो" : "एक तस्वीर"} धुंधली होगी – ${sizeName(better)} पर साफ़ रहेगी।`,
-                es: `${soft.photo ? "La foto" : "Una imagen"} saldrá borrosa en ${sizeName(format)}; en ${sizeName(better)} queda nítida.`,
-                ar: `${soft.photo ? "ستكون الصورة الشخصية" : "ستكون إحدى الصور"} غير واضحة على ${sizeName(format)} – أما ${sizeName(better)} فيبقى واضحًا.`,
-                ru: `${soft.photo ? "Фото" : "Одно из изображений"} будет нечётким на ${sizeName(format)} – на ${sizeName(better)} всё резко.`,
-              })
-            : t({
-                en: `${soft.photo ? "The photo" : "A picture"} is too small to be sharp on a poster – choose a bigger one, or leave it out.`,
-                de: `${soft.photo ? "Das Foto" : "Ein Bild"} ist für ein Poster zu klein, um scharf zu sein – nehmen Sie ein größeres oder lassen Sie es weg.`,
-                zh: `${soft.photo ? "照片" : "有一张图片"}太小，印成海报会模糊——请换一张更大的，或者去掉它。`,
-                hi: `${soft.photo ? "फ़ोटो" : "एक तस्वीर"} पोस्टर पर साफ़ दिखने के लिए बहुत छोटी है – बड़ी चुनें या हटा दें।`,
-                es: `${soft.photo ? "La foto" : "Una imagen"} es demasiado pequeña para salir nítida en un póster: elija una más grande o quítela.`,
-                ar: `${soft.photo ? "الصورة الشخصية" : "إحدى الصور"} أصغر من أن تبدو واضحة على ملصق – اختاروا صورة أكبر أو احذفوها.`,
-                ru: `${soft.photo ? "Фото" : "Одно из изображений"} слишком маленькое для чёткого постера – выберите побольше или уберите его.`,
-              })}
-        </p>
-      )}
       {/* The preview big, „Speichern“ and „Teilen“ on a strip fixed to its top edge (user request, 7 December 2026: „direkt
           oben am Bild … mehr integriert beim Bild“, earlier that day on its foot). */}
       <figure className="rw-poster-figure" style={{ "--rw-poster-ratio": real.width / real.height } as CSSProperties}>
@@ -458,13 +317,6 @@ function useDrawn(page: RefObject<HTMLDivElement | null>, key: string, format: P
       await Promise.all(images.map((img) => img.decode().catch(() => undefined)));
       if (cancelled || mine !== run) return;
       const box = node.getBoundingClientRect();
-      const pictures = images.flatMap((img): PosterPicture[] => {
-        const r = img.getBoundingClientRect();
-        if (!img.naturalWidth || !r.width) return [];
-        // An object-fit: contain picture fills its box only one way round.
-        const shown = Math.min(r.width, (r.height * img.naturalWidth) / img.naturalHeight);
-        return [{ px: img.naturalWidth, share: shown / box.width, photo: !!img.closest(".rw-portrait") }];
-      });
       const { toCanvas } = await import("html-to-image");
       const options = {
         width: box.width,
@@ -490,7 +342,7 @@ function useDrawn(page: RefObject<HTMLDivElement | null>, key: string, format: P
         const url = URL.createObjectURL(blob);
         if (last.current) URL.revokeObjectURL(last.current);
         last.current = url;
-        setDrawn({ blob, url, key, pictures });
+        setDrawn({ blob, url, key });
       } catch {
         // A canvas too big for this device: the size choice stays, and the A4 print still works.
       }
