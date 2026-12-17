@@ -49,7 +49,7 @@ import { snakeLayout } from "./BoardSheet";
 import { toldApart } from "./chartNames";
 import { pickPlanExtras, type PlanPrintOptions, planExtras, planIdeas, POSTER_ARROW_MM } from "./PlanPrint";
 import { DEFAULT_PLANNER_SETTINGS } from "./planSettings";
-import { ALL_PARTS } from "./daySigns";
+import { ALL_PARTS, NEW_SIGN_SET } from "./daySigns";
 import { dayPartsOf, fieldSideOf, type Plan, planFromTemplate, withCounter, withDayParts } from "./plan";
 import {
   CHART_KINDS,
@@ -633,7 +633,12 @@ describe("one page for boards and plans", () => {
     const draft = defaultDraft("de");
     if (draft.type !== "plan") throw new Error("Mein Tag is a plan");
     expect(draft.plan.view).toBe("day");
-    expect(draft.plan.days[0]).toHaveLength(8);
+    // The day a family really has (user request, 17 December 2026), in its order.
+    expect(ALL_PARTS.map((part) => draft.plan.days[0].filter((step) => step.part === part).map((step) => step.catalog))).toEqual([
+      ["toepfchen", "anziehen", "fruehstueck", "haende", "zaehne", "jacke", "schuhe"],
+      ["haende", "mittagessen", "haende", "spielen"],
+      ["abendessen", "zaehne", "vorlesen", "schlafen"],
+    ]);
     expect(dayPartsOf(draft.plan)).toEqual(ALL_PARTS);
     // Every time of day has its cards: midday is never an empty line on a new chart.
     for (const part of ALL_PARTS) expect(draft.plan.days[0].some((step) => step.part === part)).toBe(true);
@@ -968,10 +973,11 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(top).toContain("style={{ background: theme.main }}");
   });
 
-  // User request, 6 December 2026: „default Rahmen … Aufgeklebt“, „default Hintergrund ist Blumenwiese“, and „nicht
+  // User request, 6 December 2026: „default Rahmen … Aufgeklebt“, „default Hintergrund …“ (the jungle, with the
+  // windows as the times of day's signs, since 17 December 2026), and „nicht
   // jeder Typ hat andere Defaults von Stil“.
   test("every new chart, of every kind and view, starts in the one default style and keeps the whole style through every Zeitraum", () => {
-    expect([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]).toEqual(["sonne", "taped", "meadow"]);
+    expect([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]).toEqual(["sonne", "taped", "jungle"]);
     expect(SHEET_FRAMES.slice(0, 3).map((frame) => frame.id)).toEqual(["taped", "none", "line"]);
     const first = defaultDraft("de");
     const fresh: Draft[] = [first, ...CHART_KINDS.map((kind) => draftOfKind(kind.id, first, "de"))];
@@ -983,7 +989,12 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     );
     for (const draft of fresh) {
       const chart = draft.type === "plan" ? draft.plan : draft.board;
-      expect([chart.theme, chart.frame, chart.ground], chart.template).toEqual([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]);
+      expect([chart.theme, chart.frame, chart.ground, chart.signs], chart.template).toEqual([
+        DEFAULT_THEME,
+        DEFAULT_SHEET_FRAME,
+        DEFAULT_SHEET_GROUND,
+        NEW_SIGN_SET,
+      ]);
     }
     const styled: Draft = first.type === "plan" ? { type: "plan", plan: { ...first.plan, theme: "meer", frame: "taped", ground: "clouds" } } : first;
     for (const span of SPANS) {

@@ -84,14 +84,15 @@ its cards shared out in order. A week of stars and a board have no line per part
 offers „„Mittags“ entfernen“ (on a board every task loses that field and a task only at that time goes, `withoutBoardPart`), and a week's row tools show
 all three times of day, the ones the chart lacks pale (`.pl-wpart.absent`) – picking one gives it back with that row in
 it; a board's task gets one back with its `SlotChips` under „Weitere Einstellungen“. From one
-parts on each part has its **sign**, the painted sun and moon by default (`DEFAULT_SIGN_SET`, `signSetOf`), changed
+parts on each part has its **sign**, **a window's sky on every new chart** (`NEW_SIGN_SET`, stored with it; user request, 17 December
+2026), the sun and moon on a chart saved before without a set (`DEFAULT_SIGN_SET`, `signSetOf`), changed
 only on the sheet, never in the band (same request: the one real choice is shown or not): „Ohne Zeichen“ in the sign's
 window hides every sign (`Plan.signs`/`Board.signs` `"none"`, `withSignsShown`; the lines then told apart by their
 tints; the 🗑️ beside a day's sign takes its time of day, see above) and a pale
-„＋ Zeichen“ in its place brings them back; ⇄ „Tauschen“ or a tap on a sign (also a board's small `rw-slot` on a field,
+„＋ Zeichen“ in its place brings them back as a new chart has them; ⇄ „Tauschen“ or a tap on a sign (also a board's small `rw-slot` on a field,
 a week's row head) opens `SignDialog`, one `PickGrid`: an own photo first (a part's own sign, `Plan.partSigns`,
 `withPartSign`; its key joins `photoKeysOf`), „Ohne Zeichen“, then **the sets alone**, which every part follows
-(`withSignSet`): sun and moon (the default), **the clock** and the other painted sets – a window's sky, a
+(`withSignSet`): a window's sky (a new chart's), sun and moon, **the clock** and the other painted sets – a
 landscape, animals, cock, plate and bed (`daySigns.tsx`). **No set is made of pictures of things to do** (user
 decision, 7 December 2026, T-62): the fox child getting up, eating and going to sleep („Bilder“, the default until
 then) are cards of the plan too, and the sign beside its own card made the plan look doubled; a chart saved with them
@@ -200,11 +201,12 @@ scrolls with the page (`.rw-edit-bar`): nothing on top is sticky while a chart i
 never all its colours together (user feedback, 4 December 2026: one representative colour reads at a glance).
 **Defaults of „Stil“** (user request, 6 December 2026, replacing Breit in Farbe and Schlicht of 4 December): ☀️ Sonne
 (`DEFAULT_THEME`: warm, neither a boy's nor a girl's colour, the app's own yellow), **Aufgeklebt** (`DEFAULT_SHEET_FRAME`)
-and **🌼 Blumenwiese** (`DEFAULT_SHEET_GROUND`) – **one style for every new chart, of every kind, view and Vorlage**
+and **🐒 Dschungel** (`DEFAULT_SHEET_GROUND`, user request, 17 December 2026, replacing the Blumenwiese) – **one style for every new chart, of every kind, view and Vorlage**
 (same request: „nicht jeder Typ hat andere Defaults von ‚Stil‘“): `defaultDraft`, every kind of the wizard and every
 `planFromTemplate` / `boardFromTemplate` start in it, and no Vorlage carries a theme of its own (`Template` and
 `PlanTemplate` have no `theme`; `rewards.test.ts`). The wizard's preview of a kind or view shows that style too. A chart
-saved without a frame or ground keeps the plain line and no ground, so older ones stay as they were. „Rahmen“ offers
+saved without a frame, ground or signs keeps the plain line, no ground and the sun and moon, so older ones stay as they
+were: a new default is stored with each new chart, never put behind what an older one left out. „Rahmen“ offers
 the default first: Aufgeklebt, Ohne Rahmen, Linie, then the rest (`SHEET_FRAMES`). A Zeitraum keeps the whole style,
 ground included (`draftInSpan`). The stars are set where they are seen: − and ＋ lie on the card's bottom frame, ＋ in its
 right corner and − at the circles' other end (left of them where they stand under the picture, at the left edge of
@@ -301,7 +303,9 @@ tap): every `OptionCard` gets `onNext`, and a panel's answer only picks, never c
 („Art“, „Ansicht“) leads back to its question; an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's address with none made) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
-**„Mein Tag“** (`defaultDraft`): its cards in „Früh & Abend“ with their signs, a Zähler of 1 and the ice cream as its reward
+**„Mein Tag“** (`defaultDraft`): the day a family really has, in its order (user request, 17 December 2026: potty, dressing,
+breakfast, hands, teeth, jacket, shoes; hands, lunch, hands, playing; supper, teeth, reading aloud, sleep – hands twice at
+midday, each a card with a tick of its own), in three times of day with their signs, a Zähler of 1 and the ice cream as its reward
 (`DEFAULT_REWARD`, user request, 2 December 2026: a real reward, not the pale example); a Zeitraum keeps
 name, colours and reward (`draftInSpan`; the Woche with a Zähler is the board Vorlage „woche“'s tasks, the same every
 day). **The wizard's head is the same row as „Bearbeiten“** (`StepRow` in `PrintSteps.tsx`, user feedback, 5 December
@@ -637,7 +641,7 @@ with `SlotChips` under „Weitere Einstellungen“. A catalogue task has no time
 „Zähne-Woche“ brushes morning and evening (`Template.slots`). The week grid
 gives such a task a row per time under one head, the month and day views put its fields side by side; every such
 field carries the sign of its time on its edge, filled or not, on screen and on paper – the board's set
-(`Board.signs`, the painted sun and moon by default, or a part's own `partSigns`), none where 🗑️ hid them. A day is full with every time.
+(`Board.signs`, the windows on a new board, or a part's own `partSigns`), none where 🗑️ hid them. A day is full with every time.
 A day always runs in its order – the morning's fields first, then the day's (midday or once a day), then the
 evening's (`dayFields`, `weekRows`) – each part on its own tint (`--rw-tint-morning`, `-day`, `-evening`, grey on a
 black-and-white print) where a sheet has more than one. On a plan's lines the tint is a light wash with an edge in it,
@@ -957,7 +961,7 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   little sheets with two cards each could not be told apart). The frames stay plainly different from each other.
 - A painted ground („Hintergrund“, user request, 2 December 2026: „mit mehr Liebe“, so a chart is more than its cards)
   is a picture-book border of motifs round the sheet's edges with a calm, almost white middle where the cards lie
-  (`SHEET_GROUNDS`, `Board.ground`, `Plan.ground`; „Schlicht“ is saved as none, „Blumenwiese“ the default). It is the sheet's first
+  (`SHEET_GROUNDS`, `Board.ground`, `Plan.ground`; „Schlicht“ is saved as none, „Dschungel“ the default). It is the sheet's first
   child (`SheetGround`, `.rw-grounded` holds it behind everything, laid over the theme's paper by multiply), painted twice
   – `grund-<id>` lying, `grund-<id>-hoch` standing, chosen by the sheet's own shape (`@container (orientation:
   portrait)`) – so screen, A4 and poster draw it alike; a grey print greys and lightens it. Its „Stil“ button (64 × 48)
@@ -1182,7 +1186,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   to print, a card twice where one day has it twice).
 - `catalog.ts` – `ACTIVITIES` (the day's parts, beside the board's `TASKS`), `PLAN_VIEWS`, `NOW_WAYS` (the notes under the A4 sheet:
   what the marker or the „Jetzt“ field means to make) and `PLAN_TEMPLATES`: Mein Tag (Jetzt – Dann:
-  Morgen and Abend as `parts` on one page), Erst – Dann (four pairs), Wochenplan (own weekdays, with the Kita), Wie oft noch schlafen? (a
+  morning, midday and evening as `parts` on one page), Erst – Dann (four pairs), Wochenplan (own weekdays, with the Kita), Wie oft noch schlafen? (a
   Countdown to a birthday five nights away).
 - `PlanSheet.tsx` – the sheet for screen and print, one component per view: `DaySteps` (the rows – `planLayout` picks
   rows and columns for one part, as many in a row as fit unless another row makes the cards clearly bigger, several
@@ -1266,8 +1270,8 @@ Only on the screen: the printed card keeps its own words.
   card is „Jetzt“ (never a done or later card) and only on the chart in use, and the game always comes back to the plan. A finished game ticks the card it was opened for, whatever
   its own log says (by the clock a late morning brushing is an evening one), so the child never comes back to a card
   that still glows after brushing.
-- Few steps: three to six for two- and three-year-olds, `MAX_STEPS` at most, or `MAX_PART_STEPS` in each part of a day
-  in two parts (`stepLimit`); a template and every shape the wizard offers stay within it (`plan.test.ts`).
+- Few steps: three to six for two- and three-year-olds, `MAX_STEPS` at most, or `MAX_PART_STEPS` (seven, the
+  user's own morning) in each part of a day in parts (`stepLimit`); a template and every shape the wizard offers stay within it (`plan.test.ts`).
 - A Countdown is a chart of its own, never a view the Zeitraum switches into or out of on the page (its one card is
   a day, not a routine), and has its own name and address („Wie lange warten?“, `/wie-lange-warten/`), reached in the wizard by its card among the kinds. Everything
   of it is changed on the sheet (user feedback, November 2026): ＋ after the nights adds one, 🗑️ on a night still to

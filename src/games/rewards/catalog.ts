@@ -588,11 +588,11 @@ export type ThemeGround =
 export type DrawnGround = "vines" | "pennants" | "clouds" | "easter" | "birthday" | "autumn" | "advent";
 
 /**
- * The ground a new chart starts with, whatever its kind (user request, 6 December 2026: „default Hintergrund ist
- * Blumenwiese“, after „Schlicht“ from 4 December). A chart without one keeps „Schlicht“, so charts made before stay as
+ * The ground a new chart starts with, whatever its kind (user request, 17 December 2026: „als Hintergrundbild den
+ * Dschungel“, after „Blumenwiese“ from 6 December). A chart without one keeps „Schlicht“, so charts made before stay as
  * they were; where its pictures aren't made yet (the built site) the sheet stays plain.
  */
-export const DEFAULT_SHEET_GROUND: SheetGround = "meadow";
+export const DEFAULT_SHEET_GROUND: SheetGround = "jungle";
 
 /** The grounds in the order „Stil“ offers them, each with its emoji (the dev server's stand-in until its picture is made). */
 export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirst; drawn?: true }[] = [
@@ -1143,13 +1143,14 @@ export interface PlanTemplate {
 }
 
 /**
- * The parts of the day that belong together on one page: the morning routine, lunch and the nap, and the evening
- * routine (user request, 6 December 2026: a new chart shows all three times of day, so midday has its own cards).
+ * The parts of the day that belong together on one page, each card just as a family goes through its day (the order the
+ * user gave, 17 December 2026): the way out of the door in the morning, hands before and after lunch, then play, and the
+ * evening from supper to bed. All three times of day have their cards (user request, 6 December 2026).
  */
 const MY_DAY: PlanTemplatePart[] = [
-  { slot: "morning", steps: ["anziehen", "fruehstueck", "zaehne"] },
-  { slot: "noon", steps: ["mittagessen", "mittagsschlaf"] },
-  { slot: "evening", steps: ["zaehne", "vorlesen", "schlafen"] },
+  { slot: "morning", steps: ["toepfchen", "anziehen", "fruehstueck", "haende", "zaehne", "jacke", "schuhe"] },
+  { slot: "noon", steps: ["haende", "mittagessen", "haende", "spielen"] },
+  { slot: "evening", steps: ["abendessen", "zaehne", "vorlesen", "schlafen"] },
 ];
 
 /** The ready-made plans in the order of their views: the first of a view is where the wizard's Zeitraum starts it (`draftInSpan`). */
