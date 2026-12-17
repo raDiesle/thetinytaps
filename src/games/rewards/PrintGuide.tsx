@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { type EnglishFirst, useT } from "@/lib/language";
 import type { CardsMedium, PrintExtra, PrintMedium } from "./settings";
-import { VelcroLink } from "./shopLinks";
+import { ListIcon } from "./pageParts";
+import { MarkerLink, StickerLink, VelcroLink } from "./shopLinks";
 
 // The step „Anleitung“, the wizard's last (user request, 7 December 2026: „‚Anleitung: vom Foto zur Klett-Tafel‘ soll im
 // Wizard ein separater Schritt sein und sich anpassen je nach Selektion“): what to do with what the step „Drucken“ made,
@@ -15,6 +16,17 @@ export interface ExtraWords {
   poster: EnglishFirst;
   paper: EnglishFirst;
 }
+
+/** What goes into the „Jetzt“ field, on a poster and on paper alike. */
+const NOW_FIELD: EnglishFirst = {
+  en: "The current card goes into the big field, finished ones into a pocket.",
+  de: "Die Karte, die dran ist, kommt ins große Feld, fertige in eine Tasche.",
+  zh: "现在要做的卡片放进大格子，做完的放进袋子。",
+  hi: "जिस कार्ड की बारी है वह बड़े खाने में जाता है, पूरे हुए एक जेब में।",
+  es: "La tarjeta que toca va al recuadro grande; las hechas, a una bolsita.",
+  ar: "توضع البطاقة التي حان دورها في الخانة الكبيرة، والمنجزة في جيب.",
+  ru: "Текущая карточка идёт в большое поле, выполненные – в кармашек.",
+};
 
 /** The ideas' words, shared by their tiles at the step „Drucken“ and their steps in the guide. */
 export const EXTRA_WORDS: Record<PrintExtra, ExtraWords> = {
@@ -90,6 +102,20 @@ export const EXTRA_WORDS: Record<PrintExtra, ExtraWords> = {
       ru: "Вырежьте и передвигайте на скотче.",
     },
   },
+  // User request, 3 December 2026: the card itself moves along instead of an arrow.
+  field: {
+    title: {
+      en: "A “Now” field for the card",
+      de: "Ein Jetzt-Feld für die Karte",
+      zh: "放卡片的“现在”格",
+      hi: "कार्ड के लिए “अभी” वाला खाना",
+      es: "Un recuadro «Ahora» para la tarjeta",
+      ar: "خانة «الآن» للبطاقة",
+      ru: "Поле «Сейчас» для карточки",
+    },
+    poster: NOW_FIELD,
+    paper: NOW_FIELD,
+  },
   velcro: {
     title: { en: "Velcro dots", de: "Klettpunkte", zh: "魔术贴圆点", hi: "वेल्क्रो डॉट", es: "Puntos de velcro", ar: "نقاط فيلكرو", ru: "Липучки" },
     poster: {
@@ -130,6 +156,16 @@ export interface GuideFor {
   photo?: { size: string; inches: string; cm?: string };
 }
 
+/** The guide's button that shows where every chart made is found again: the page lights the world „Alle Pläne“ at its top left. */
+export interface FindList {
+  /** It glows right now. */
+  lit: boolean;
+  onFind: () => void;
+}
+
+/** What each idea needs from a shop, searched for at the store of the visitor's country (`shopLinks`). */
+const SHOP: Partial<Record<PrintExtra, ReactNode>> = { velcro: <VelcroLink />, stickers: <StickerLink />, crosses: <MarkerLink /> };
+
 /** „Jede Karte ist 4,5 cm groß.“ */
 const CARD_CM: EnglishFirst<(cm: string) => string> = {
   en: (cm) => `Each card is ${cm} cm.`,
@@ -154,9 +190,11 @@ const LIKE_PHOTOS: EnglishFirst<(size: string, inches: string) => string> = {
 
 /**
  * The guide: save or share, order the poster and the photos, print at home, cut out, then each idea picked, and last
- * what keeps little ones safe – each step only where the choices made need it.
+ * what keeps little ones safe – each step only where the choices made need it. Under it a button that shows where the
+ * chart is found again (`list`; user request, 17 December 2026: „einen Button …, der, wenn man ihn drückt, den Button
+ * oben links auf der Seite der ‚Liste‘ von Plänen aufleuchten lässt“).
  */
-export function PrintGuide({ medium, cards, a4, extras, photo }: GuideFor) {
+export function PrintGuide({ medium, cards, a4, extras, photo, list }: GuideFor & { list?: FindList }) {
   const t = useT();
   const poster = medium === "poster";
   const has = (extra: PrintExtra) => extras.includes(extra);
@@ -285,14 +323,14 @@ export function PrintGuide({ medium, cards, a4, extras, photo }: GuideFor) {
               ru: "Вырежьте карточки по линиям.",
             }),
     });
-  for (const extra of ["velcro", "arrow", "stickers", "crosses"] as const) {
+  for (const extra of ["velcro", "field", "arrow", "stickers", "crosses"] as const) {
     if (!has(extra)) continue;
     const words = EXTRA_WORDS[extra];
     steps.push({
       id: extra,
       title: t(words.title),
       text: t(poster ? words.poster : words.paper),
-      more: extra === "velcro" && <VelcroLink />,
+      more: SHOP[extra],
     });
   }
   steps.push({
@@ -337,6 +375,34 @@ export function PrintGuide({ medium, cards, a4, extras, photo }: GuideFor) {
           ))}
         </ol>
       </section>
+      {list && (
+        <div className="rw-guide-list">
+          <button type="button" className="rw-guide-list-button" onClick={list.onFind}>
+            <ListIcon />
+            {t({
+              en: "Where do I find my charts again?",
+              de: "Wo finde ich meine Pläne wieder?",
+              zh: "以后在哪里找到我做的表？",
+              hi: "मेरी योजनाएँ फिर कहाँ मिलेंगी?",
+              es: "¿Dónde vuelvo a encontrar mis planes?",
+              ar: "أين أجد خططي من جديد؟",
+              ru: "Где потом найти мои планы?",
+            })}
+          </button>
+          <span role="status">
+            {list.lit &&
+              t({
+                en: "At the top left, next to the ✕: the glowing list has all your charts.",
+                de: "Oben links neben dem ✕: In der leuchtenden Liste stehen alle Ihre Pläne.",
+                zh: "左上角 ✕ 旁边：发光的列表里有您做的所有表。",
+                hi: "ऊपर बाईं ओर ✕ के पास: चमकती सूची में आपकी सभी योजनाएँ हैं।",
+                es: "Arriba a la izquierda, junto a la ✕: en la lista iluminada están todos sus planes.",
+                ar: "في أعلى اليسار بجانب ✕: في القائمة المضيئة كل خططكم.",
+                ru: "Вверху слева, рядом с ✕: в светящемся списке – все ваши планы.",
+              })}
+          </span>
+        </div>
+      )}
     </section>
   );
 }

@@ -20,7 +20,7 @@ import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog
 import { loadLinkedDays } from "./linked";
 import { PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
 import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
-import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
+import { fixedPlan, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
 import {
   type MakeStep,
   makeSteps,
@@ -272,20 +272,22 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setPanel(panel === which ? null : which);
   };
   // A Countdown has no cards and skips the step that asks for them; „medium“ only where cards are cut out, since where
-  // the sheet goes is asked under „Drucken“; „finish“ only where there is something to choose – a Jetzt – Dann's
-  // marking (acrylic is no choice but an idea of the print step, user request, 7 December 2026). A step the chart lacks
-  // shows the next one it has.
+  // the sheet goes is asked under „Drucken“. How a Jetzt – Dann is marked is picked on the print step's tiles. A step the
+  // chart lacks shows the next one it has.
   const hasWay = type === "board" || (!!plan && printsCards(plan) !== "never");
   const way = type === "board" ? boardWay(boards.print) : plan ? planWay(plan, plans.print) : "fixed";
-  const finish = type !== "board" && !!plan && choosesNowWay(plan);
-  const steps = makeSteps(hasWay, way === "cards", finish);
+  const steps = makeSteps(hasWay, way === "cards");
   /** A chart's steps from its content on, with the page's print options – the wizard's stepper too, so it never changes on saving. */
   const stepsOf = (draft: Draft) => {
     const own = draft.type === "board" ? boardWay(boards.print) : planWay(draft.plan, plans.print);
     const cards = draft.type === "board" || printsCards(draft.plan) !== "never";
-    return makeSteps(cards, own === "cards", draft.type !== "board" && choosesNowWay(draft.plan));
+    return makeSteps(cards, own === "cards");
   };
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
+  // The guide's button lights „Alle Pläne“ at the top left, until the guide is left (user request, 17 December 2026).
+  const [listLit, setListLit] = useState(0);
+  useEffect(() => setListLit(0), [shownStep]);
+  const list = { lit: listLit > 0, onFind: () => setListLit((n) => n + 1) };
   // A step shown is done from then on, and so are those before it; one that only comes later (Format, once the cards are
   // to be swapped) is new until it was shown itself.
   const beenSteps = been && been.id === shownId ? been.steps : undefined;
@@ -391,7 +393,12 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   // The other charts that may share the big poster (T-39): a routine goes on top of a chart of stars.
   const posterCharts = [
     ...boards.boards.map((b) => ({ id: b.id, label: boardTab(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),
-    ...allPlans.map((p) => ({ id: p.id, label: planTab(p), kind: counting(p) ? ("board" as const) : ("plan" as const), sheet: planPosterSheet(p, today) })),
+    ...allPlans.map((p) => ({
+      id: p.id,
+      label: planTab(p),
+      kind: counting(p) ? ("board" as const) : ("plan" as const),
+      sheet: planPosterSheet(fixedPlan(p), today),
+    })),
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
@@ -416,6 +423,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             where={where}
             onAnswered={onAnswered}
             onChange={(patch) => updateBoards({ print: { ...boards.print, ...patch } })}
+            list={list}
           />
         )
       : plan && (
@@ -429,6 +437,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             onAnswered={onAnswered}
             onChange={(patch) => updatePlans({ print: { ...plans.print, ...patch } })}
             onPlan={changePlan}
+            list={list}
           />
         );
   const screen =
@@ -504,7 +513,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         */}
         {!empty && (
           <div className="rw-world-dock">
-            <WorldSwitch world={world} onWorld={switchWorld} />
+            <WorldSwitch world={world} onWorld={switchWorld} listLit={shownStep === "guide" ? listLit : 0} />
           </div>
         )}
         {/* Only in „Alle Pläne“: the tabs, „＋ Neu“ and the way to other days (the other worlds leave the page to the chart, the wizard or the print). */}

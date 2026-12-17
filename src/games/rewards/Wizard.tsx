@@ -165,7 +165,7 @@ export function Wizard({
   const steps: WizardStep[] = [
     "kind",
     ...(spans.length > 0 ? (["span"] as const) : []),
-    ...(stepsOf ? stepsOf(shown) : makeSteps(shown.type === "board" || printsCards(shown.plan) !== "never", false, false)),
+    ...(stepsOf ? stepsOf(shown) : makeSteps(shown.type === "board" || printsCards(shown.plan) !== "never", false)),
   ];
 
   // Every change on „Bearbeiten“ or „Stil“ is saved at once, the draft a question's „Weiter“ made too; the chart as it
