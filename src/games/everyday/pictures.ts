@@ -44,7 +44,10 @@ function brunoWears(page: EverydayPage) {
 
 /** Everyone who can be in a picture, in the same clothes as in the other books (Kita-Start, „Sleep Tight“, „Abstillen“). */
 const WHO: Record<Cast, (page: EverydayPage) => string> = {
-  bruno: (page) => `Bruno, a small bear toddler with dark-brown fur, as small as a toddler, ${brunoWears(page)}, ${BEAR_TAIL}`,
+  // „dark-brown“ alone came out light brown three times in „A Baby Is Coming“ (16 December 2026), beside a picture
+  // with a light-brown cub.
+  bruno: (page) =>
+    `Bruno, a small bear toddler with dark-brown fur, as dark as a grown-up bear's – never light or reddish brown, as small as a toddler, ${brunoWears(page)}, ${BEAR_TAIL}`,
   papa: (page) =>
     `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, ${page.place === "schwimmbad" ? "in dark-blue swimming trunks" : "in a mustard-yellow sweater and grey trousers"}, ${BEAR_TAIL}`,
   // „A Baby Is Coming“: her belly grows and is gone again once Juna is there; every other page says nothing of it.
@@ -557,8 +560,22 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
   const newcomers = newcomersOf(story, page).map(
     (c) => `Draw ${NAMED[c]} exactly as in the last reference picture: the same face, fur, size and clothes; take nothing else from that picture.`,
   );
-  return [place.text, ...redraw, cast, page.picture, ...newcomers, ...thingsOf(page), END].join(" ");
+  // The bear family's picture is a sticker of Mama Bear reading to her cub: told nothing, Gemini copied it – the book,
+  // the cub's light-blue shirt, and a third bear the page named was left out (16 December 2026, „geschwister-neuigkeit“).
+  // Grandma's picture reads to a light-brown cub: Bruno came out light brown beside her and she read a book where the
+  // page said she sings („geschwister-anruf“, „geschwister-vermissen“).
+  const refs = refOf(story, page);
+  const bears = [...(refs.includes(BEARS) ? [BEARS_ONLY_LOOK] : []), ...(refs.includes(GRANDMA) ? [GRANDMA_ONLY_LOOK] : [])];
+  return [place.text, ...redraw, cast, page.picture, ...newcomers, ...bears, ...thingsOf(page), END].join(" ");
 }
+
+/** Said where the bear family's picture is a reference: it gives the bears' look, never its scene. */
+const BEARS_ONLY_LOOK =
+  "The reference picture of the two bears shows only what the bears' fur and faces look like: take nothing else from it – not its picture book, not its pose, not its clothes. Every bear wears what this prompt says, and every character this prompt names is in the picture.";
+
+/** Said where Grandma Bear's picture is a reference: it gives her look, never the cub or the book beside her. */
+const GRANDMA_ONLY_LOOK =
+  "The reference picture of Grandma Bear with a cub shows only what Grandma Bear looks like: take nothing else from it – not the cub, its light-brown fur or its clothes, not the picture book, not the pose. Bruno has dark-brown fur, darker than Grandma's, and holds a book only where this prompt says so.";
 
 /** The first page of each place in a story, which the others there are drawn from. */
 const firstAt = (story: EverydayStory, place: Place) => pagesOf(story).find((p) => p.place === place);
@@ -1022,6 +1039,67 @@ const MADE = new Set<string>([
   "zweizuhause-anrufen",
   "zweizuhause-lied",
   "zweizuhause-schlafen",
+  "zahnarzt-putzen",
+  "zahnarzt-erzaehlen",
+  "zahnarzt-abend",
+  "zahnarzt-ankommen",
+  "geschwister-neuigkeit",
+  "geschwister-bettchen",
+  "geschwister-lieb",
+  "geschwister-backen",
+  "geschwister-umarmen",
+  "zahnarzt-zaehlen",
+  "zahnarzt-fragen",
+  "zahnarzt-hase",
+  "zahnarzt-lampe",
+  "zahnarzt-pfoteheben",
+  "zahnarzt-mama",
+  "zahnarzt-krokodil",
+  "zahnarzt-hallo",
+  "zahnarzt-selbst",
+  "zahnarzt-gaehnen",
+  "zahnarzt-stuhl",
+  "zahnarzt-winken",
+  "zahnarzt-verstecken",
+  "zahnarzt-hasefaehrt",
+  "zahnarzt-papazuerst",
+  "zahnarzt-schoss",
+  "zahnarzt-fahren",
+  "zahnarzt-spiegel",
+  "zahnarzt-maske",
+  "zahnarzt-zu",
+  "zahnarzt-krokodilmund",
+  "zahnarzt-eins",
+  "zahnarzt-pause",
+  "zahnarzt-weiter",
+  "zahnarzt-lack",
+  "zahnarzt-buerste",
+  "geschwister-waechst",
+  "geschwister-tritt",
+  "geschwister-foto",
+  "geschwister-strampler",
+  "geschwister-spielen",
+  "geschwister-plan",
+  "geschwister-los",
+  "geschwister-vermissen",
+  "geschwister-anruf",
+  "geschwister-winzig",
+  "geschwister-finger",
+  "geschwister-broetchen",
+  "geschwister-daheim",
+  "geschwister-warten",
+  "geschwister-babysein",
+  "geschwister-wiegen",
+  "geschwister-turm",
+  "geschwister-darf",
+  "geschwister-stampfen",
+  "geschwister-jetztich",
+  "geschwister-brunozeit",
+  "geschwister-windel",
+  "geschwister-summen",
+  "geschwister-kinderwagen",
+  "geschwister-laecheln",
+  "geschwister-alle",
 ]);
 
 /** Every picture of the stories still to make. */

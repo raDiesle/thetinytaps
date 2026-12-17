@@ -23,8 +23,6 @@ export const shareName = (path: string) => path.replace(/^\/|\/$/g, "").replaceA
  * others, and its line here goes.
  */
 export const WAITING_PAGES: Record<string, string> = {
-  "/alltagsgeschichten/geschwister/": "alltagsgeschichten",
-  "/alltagsgeschichten/zahnarzt/": "alltagsgeschichten",
   "/letztes-licht/": "grosses-bett",
 };
 

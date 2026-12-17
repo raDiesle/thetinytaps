@@ -8,6 +8,8 @@ import { memo, type PointerEvent, useId } from "react";
 import { playBoing, playClonk, playKnock, playRumble, playSqueak, playThump, playWhirr } from "@/lib/sfx";
 import { VIEW_W, wobble } from "./level";
 import { BALL_R, type Pt } from "./path";
+import { MagnetHook, SITE_SPOTS } from "./siteSpots";
+import { SITE_STATIONS } from "./siteStations";
 import { BASKET, TRACK_H } from "./track";
 import { anyStirring, Piece } from "./trackPieces";
 import { CHUTE, ELEVATOR, PLANKS, SITE_CUES, STRETCHES } from "./trackStretches";
@@ -361,8 +363,12 @@ function SiteStretch({ layer, ages, onTap }: StretchArtProps) {
   );
 }
 
-/** The bucket the things ride up the elevator in: its back behind them, its front in front of them. */
-function BucketCarrier({ layer }: { layer: "back" | "front" }) {
+/**
+ * What carries a thing: the bucket it rides up the elevator in, its back behind the thing and its front in front of it,
+ * or the magnet of the spot's part.
+ */
+function SiteCarrier({ layer, by }: { layer: "back" | "front"; by?: string }) {
+  if (by === "magnet") return layer === "front" ? <MagnetHook holds /> : null;
   if (layer === "back") return <rect x={-BALL_R - 8} y={-6} width={2 * BALL_R + 16} height={BALL_R + 14} rx="4" fill="#c27c00" stroke={INK} strokeWidth="3" />;
   return <Bucket x={0} y={0} />;
 }
@@ -402,8 +408,11 @@ export const SITE_TRACK: TrackTheme = {
   magic: false,
   End: SkipEnd,
   pileLift: liftAt,
+  pieces: SITE_SPOTS,
+  build: ["tyres", "digger", "gears", "lorry", "magnet", "lift"],
+  stations: SITE_STATIONS,
   stretch: STRETCHES.site,
   StretchArt: SiteStretch,
   cue: siteCue,
-  Carrier: BucketCarrier,
+  Carrier: SiteCarrier,
 };

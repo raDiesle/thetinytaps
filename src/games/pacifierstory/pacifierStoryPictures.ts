@@ -176,23 +176,7 @@ const MADE = new Set<string>([
  * Made pictures drawn again for a fault, each under a temporary file that its `after` moves over the old one (the queue
  * counts a picture as made once its file exists, so a redo can't wait under the old name).
  */
-const REDO: QueuedPicture[] = [
-  {
-    id: "fee-geschenk-lieb",
-    file: `${DIR}/fee-geschenk-lieb.webp`,
-    use: "Schnullerfee, „Tapsi und die Schnullerfee“, S8-3 („Geschenk“) neu: die Fee sah mit schräg nach unten gezogenen Augenbrauen böse aus, soll lieb und nett aussehen (Feedback 14.12.2026).",
-    prompt:
-      "Redraw this exact picture from the reference: keep everything as it is – the room, the window, the bed, Tapsi sleeping with the teddy, the present with its golden bow on the windowsill, the fairy's pose, dress, crown, wings, star wand and the box under her arm, the same camera framing, colours and line style. Change only the fairy's face: it is kind and gentle, smiling warmly with soft eyes, her eyebrows soft and raised in a friendly curve, never slanting down towards her nose – she looks loving and happy to bring the present, not concentrated, stern or mischievous. Only one fairy, only one present. The illustration fills the whole picture edge to edge (full bleed): no border, no frame, no white margin. No speech bubbles. No text, no letters, no numbers.",
-    aspect: "4:3",
-    size: "1200x900",
-    quality: 70,
-    ref: [pictureFile("geschenk")],
-    alone: "story picture",
-    after:
-      "Look at the fairy's face: kind, smiling, brows raised and soft (else draw again). Then move it over the old picture: `mv src/games/pacifierstory/bilder/fee-geschenk-lieb.webp src/games/pacifierstory/bilder/fee-geschenk.webp`, and take this entry out of `REDO`.",
-    date: "2026-12-14",
-  },
-];
+const REDO: QueuedPicture[] = [];
 
 /** Every picture of the story still to make, and the made ones drawn again. */
 export const PACIFIER_PICTURE_QUEUE: QueuedPicture[] = [...PACIFIER_PAGES.filter((p) => !MADE.has(p.id)).map(fairyPicture), ...REDO];

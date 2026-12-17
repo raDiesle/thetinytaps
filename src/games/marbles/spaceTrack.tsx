@@ -8,23 +8,14 @@ import { playBeam, playBoing, playPing, playPlink, playPop, playRumble, playSwir
 import { VIEW_W, wobble, decay } from "./level";
 import { STAR_POINTS } from "./parts";
 import { BALL_R, type Pt } from "./path";
+import { CRATER, GOLD, MOON, SPACE_SPOTS, SpaceCarrier, starPoints } from "./spaceSpots";
+import { SPACE_STATIONS } from "./spaceStations";
 import { BASKET, TRACK_H } from "./track";
 import { Piece } from "./trackPieces";
 import { ORBIT, ORBIT_CUES, ORBIT_IN, railPath, sample, SPACE_CUES, STRETCHES, UNDER, WORMHOLE } from "./trackStretches";
 import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
 
-const GOLD = "#ffd23f";
-const MOON = "#c9ccd6";
-const CRATER = "#a9adba";
-
-/** A star with five points, `outer` and `inner` wide, as SVG points around 0, 0. */
-const star = (outer: number, inner: number) =>
-  Array.from({ length: 10 }, (_, i) => {
-    const a = (i * Math.PI) / 5 - Math.PI / 2;
-    const r = i % 2 ? inner : outer;
-    return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
-  }).join(" ");
-const BIG_STAR = star(27, 12);
+const BIG_STAR = starPoints(27, 12);
 
 /** The night sky full of stars, with far planets at the edges, where the run leaves room. */
 const SpaceBackdrop = memo(function SpaceBackdrop() {
@@ -319,7 +310,11 @@ export const SPACE_TRACK: TrackTheme = {
   peekers: ["👽", "🤖", "🧑‍🚀", "👾", "🐙", "🦄"],
   magic: false,
   End: MoonEnd,
+  pieces: SPACE_SPOTS,
+  build: ["rings", "ufo", "moon", "station", "aliens", "rocket"],
+  stations: SPACE_STATIONS,
   stretch: STRETCHES.space,
   StretchArt: SpaceStretch,
   cue: spaceCue,
+  Carrier: SpaceCarrier,
 };

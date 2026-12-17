@@ -72,6 +72,7 @@ const STORY_PAGES: Record<string, [string, string]> = {
   fest: ["zuviel", "buch"],
   fliegen: ["start", "meer"],
   geschenk: ["freut", "geben"],
+  geschwister: ["finger", "laecheln"],
   gewitter: ["drinnen", "blitz"],
   hase: ["regal", "sofa"],
   hauen: ["wegnehmen", "stolz"],
@@ -97,6 +98,7 @@ const STORY_PAGES: Record<string, [string, string]> = {
   wiedergut: ["neu", "sagen"],
   wiederkommen: ["kommt", "kuss"],
   wut: ["stampfen", "kuscheln"],
+  zahnarzt: ["krokodilmund", "pause"],
   zuschauen: ["schauen", "buddeln"],
   zweizuhause: ["lieb", "blau"],
 };

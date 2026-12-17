@@ -213,9 +213,6 @@ export const SEO_PATHS: string[] = [
  * in the queue: its texts wait here like an unfinished game's, out of the search pages and `noindex` until it shows.
  */
 const WAITING_PATHS: string[] = [
-  // The long everyday stories of 16 December 2026 (H-12, H-107).
-  "/alltagsgeschichten/geschwister/",
-  "/alltagsgeschichten/zahnarzt/",
   // The flap story of the book „Schlafen“ (Q-03), its pictures in the queue since 16 December 2026.
   "/letztes-licht/",
 ];

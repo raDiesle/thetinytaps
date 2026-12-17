@@ -41,7 +41,8 @@ end's tune once played in the menu when ✕ was tapped right after the last ball
 long if the child plays along at once, a marble run's round 55–65 s – checked by each level's own test. A level only
 ever grows longer, never shorter, and it grows by new links or sections that are interesting and varied – each set off
 visibly by the one before and setting off the next with a sound – never by stretching old moves or adding pauses.
-Before → after the rebuild of 22 November 2026, in seconds:
+Before → after the rebuild of 22 November 2026, in seconds (the marble runs' after their own parts and stations of
+16 December 2026):
 
 | Level                         | Before           | After             | Measured as                                                                                           |
 | ----------------------------- | ---------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
@@ -60,12 +61,12 @@ Before → after the rebuild of 22 November 2026, in seconds:
 | Hatschi-Kette (`sneeze`)      | 25–26            | 57.9–58.4         | `plannedSeconds`, every row of animals (`sneeze.test.ts`)                                             |
 | Wasserbahn (`water`)          | 29.0             | 59.0              | sum of its stretches, the child tapping at once (`water.test.ts`)                                     |
 | Nagelbrett (`pegs`)           | ~30 (10 marbles) | 64.5 (20 marbles) | seeded simulation of 30 rounds, one marble at a time (a tap a second: 13.0 → 24.7), in `pegs.test.ts` |
-| Klingende Kugelbahn (`track`) | ~35.6            | 61.9              | whole round simulated in `track.test.ts` (+4 s on 25 November 2026 for the song, K-11)                |
-| Farbenbahn (`colortrack`)     | ~35.6            | 61.7              | as above                                                                                              |
-| Schneebahn (`snowtrack`)      | ~35.6            | 60.3              | as above                                                                                              |
-| Weltraumbahn (`spacetrack`)   | ~35.6            | 59.9              | as above (63.1 until the orbit went once round, 26 November 2026)                                     |
-| Wasserrutsche (`slidetrack`)  | ~35.6            | 64.0              | as above                                                                                              |
-| Baustellen-Bahn (`sitetrack`) | ~35.6            | 60.8              | as above                                                                                              |
+| Klingende Kugelbahn (`track`) | ~35.6            | 65.0              | whole round simulated in `track.test.ts` (+4 s on 25 November 2026 for the song, K-11)                |
+| Farbenbahn (`colortrack`)     | ~35.6            | 64.8              | as above                                                                                              |
+| Schneebahn (`snowtrack`)      | ~35.6            | 61.9              | as above                                                                                              |
+| Weltraumbahn (`spacetrack`)   | ~35.6            | 63.5              | as above (63.1 until the orbit went once round, 26 November 2026)                                     |
+| Wasserrutsche (`slidetrack`)  | ~35.6            | 64.5              | as above                                                                                              |
+| Baustellen-Bahn (`sitetrack`) | ~35.6            | 63.3              | as above                                                                                              |
 
 **Every level's card carries a small tag for grown-ups with its time, „60 Sek.“** (`LevelEntry.seconds` in `catalog.ts`,
 rounded to five seconds; user requests, 12 and 16 December 2026: first only the marble runs', then every level's) – a
@@ -388,8 +389,8 @@ Then a second part past the tree (`PART2`, `acornAt`, `beeAt`, `kiteAt`; a pure 
 Level `track` (`TrackLevel.tsx`, `trackParts.tsx`, `track.ts`). Ideas N-34, X-08, K-19 (more in the K area of the ideas page).
 
 A wooden marble run down a wall 1600 × 3700 (`TRACK_W`/`TRACK_H`, about four screens; 2250 until 22 November 2026). One tap or key opens the hopper,
-and six marbles come out one after the other. Each rolls over a xylophone, through six spots (bell, paddle wheel, funnel,
-trampoline, bell, funnel by default), passes under the barrier, rides the seesaw, goes through the tunnel, takes the switch's way
+and six marbles come out one after the other. Each rolls over a xylophone, through six spots (bell, cuckoo clock, funnel,
+organ pipes, chick box, dominoes by default), passes under the barrier, rides the seesaw, goes through the tunnel, takes the switch's way
 (zigzag down past bumpers, or the left way over its own xylophone), loops the loop,
 hops over three drums, knocks five chimes and plays a whole scale on the second xylophone; then it runs the wooden run's lower wall (helix tower, step lifter,
 tipping troughs, see Every run's lower wall) and drops into the basket.
@@ -397,7 +398,8 @@ A full basket raises the flag and ends the level (the round arrow / the next lev
 or key lets out one thing, and nothing leaves the shelf by itself (25 November 2026; from 24 November until then the
 shelf let out the next every two seconds): once nothing is on the run, the camera goes back up to the shelf after
 `LOOK_UP_AFTER_MS`, quietly, and the hint marks the next thing to tap. A first marble alone takes about 46 s, a round
-about 62 s when the child lets out the next thing every two seconds, once the one before has played its line of the song. Tapping a spot swaps its part (bell, trampoline, funnel, paddle wheel), always.
+about 62 s when the child lets out the next thing every two seconds, once the one before has played its line of the song. Tapping a spot swaps its part for the next of this world's
+own (`TrackTheme.pieces`, see Parts and stations), always.
 On a computer a yellow space-bar button sits at the bottom in the middle, and Space rebuilds the run to the next
 of all its builds, counting like a car's mileage: the first spot takes its next part, and each time it is back at the first
 part the next spot moves on too (`rebuildNext`).
@@ -436,7 +438,7 @@ only the things let out since, not the ones further down. Each rolls its own way
 the same route: the tennis ball hops along the rows, the iron ball is slow with deep notes and thumps, the apple bumps, the
 soap bubble floats at an even speed and bursts above the basket instead of landing (so it doesn't fill it).
 
-„Schranke und Stau“ (K-02): on row 2, just before the funnel (the default build keeps the funnel in the spot after it),
+„Schranke und Stau“ (K-02): on row 2, just before the third spot,
 a red-and-white arm hangs from a round green sign with a tick (`GATE`, `Gate`). It always stays up, so nothing waits behind it
 (24 November 2026; until then things queued there until the child tapped „Achtung, fertig – los!“); a tap or Enter / ↓
 wobbles it and rings its bell.
@@ -457,16 +459,16 @@ that multiplies how fast the thing goes everywhere (`pace`), each tap adding `TU
 it neither hops nor speeds up, since the carrier's machine keeps its own pace; the soap bubble only hops. The song's
 beat follows the turbo (its notes get shorter), and the streaks (`Streaks`) are drawn in the thing's own small layer,
 reaching out of its `MARBLE_PAD` by `overflow: visible` – never a pad grown for them, which would catch taps meant for
-the parts round it. The bars, seesaw, drums, chimes, looping and
-basket react to a tap without a marble, as do bell, trampoline, funnel and wheel when the spots can't be swapped; a tap on
+the parts round it. The bars, every station and the
+basket react to a tap without a marble; a tap on
 the tunnel lets an animal look out, and the bare wall sparkles where it is tapped (K-04). Taps on parts stop there, so the
 wall doesn't also take the next thing or sparkle. In the middle of the tunnel (the `tunnel` event) every marble changes, in
 turn from a random start: another colour, stripes, dots, a golden star, or an animal looks out (K-06; `Ball` in `parts.tsx`
 takes a `look`); other things keep their look and an animal looks out for them.
 „Mitfahrer“ (K-05, only where `TrackTheme.riders`, so far the wooden run): a ladybug, mouse or chick rides in a clear
 ball of `RIDER_R` (`riders.tsx`) – the first shelf's first marble always, then every other marble shown, the animals in
-turn (`nextRider`). It sits upright while the ball rolls (never turning with it), cheers with its arms up at trampoline,
-funnel, walls, loop and a tap, hides its eyes on the seesaw, is turned once upside down in the paddle wheel
+turn (`nextRider`). It sits upright while the ball rolls (never turning with it), cheers with its arms up at the spots' rides (`SpotPart.cheer`),
+walls, loop and a tap, hides its eyes on the seesaw, is turned once upside down in the paddle wheel (where a child swapped it in)
 (`riderNow`), and in the basket climbs out onto its ball and waves; a tap on it waves again. Its „Juhuu“ is synthesized
 (`playWhee`, higher for the smaller animals) and is an extra: at most every `RIDER_CALL_GAP_MS` across all riders, but
 always once as it waves from the basket. A rider keeps its clear ball in the tunnel (no K-06 look). A landed rider is a
@@ -551,9 +553,9 @@ To look at the whole wall at once, make the browser window tall and narrow (e.g.
 
 ## Bahnen mit Thema (K-18)
 
-Four more marble runs follow the wooden one, each its own card and level: the same wall, route, spots, shelf, keys and
-camera (`Run` in `TrackLevel.tsx`), only drawn in another world, with other things on the shelf, a lower wall of its
-own (see Every run's lower wall) and another end.
+Four more marble runs follow the wooden one, each its own card and level: the same rows, shelf, switch, song, keys and
+camera (`Run` in `TrackLevel.tsx`), drawn in another world, with other things on the shelf, parts for the spots and
+stations of its own (see Parts and stations), a lower wall of its own (see Every run's lower wall) and another end.
 - „Schneebahn“ (`snowTrack.tsx`, `snowtrack`): icy rails over snowy hills; a snowball (it grows from small to big along
   the way, `grow`), a penguin, a curling stone, a pine cone and a snowflake. What arrives builds a snowman part by part
   (three balls, face with carrot, arms and buttons, hat and scarf); full, it waves and its hat hops.
@@ -568,7 +570,8 @@ A world is a `TrackTheme` (`trackTheme.ts`): its backdrop, rail, colours of boar
 thing per `Roller` behaviour (`Thing`; the five behaviours stay as they are, only the drawing changes), its sounds, the line
 when full, the animals in the tunnel, and its `End` (drawn behind and in front of what landed, told how many have arrived,
 `fullAge` and `tapAge`). `TrackLook` hands it to every drawing in the run; the wooden run is `WOODEN` in `trackParts.tsx`.
-- A new world is a new file with a `TrackTheme`, a `MarbleLevel`, a `LEVELS` entry, `LEVEL_TEXTS`, its own lower
+- A new world is a new file with a `TrackTheme`, a `MarbleLevel`, a `LEVELS` entry, `LEVEL_TEXTS`, a line in `worlds.ts`
+  (which the tests go through), its own parts and stations, its own lower
   stretch in `STRETCHES` and `RUNS` in `catalog.ts` (no background music). Give it five things that look different from every other world's, and
   an end that does something of its own when full – never the wooden basket and flag again.
 - Their names, first lines and the line when full (`full` in each world's `TrackTheme`) speak every language, like
@@ -595,12 +598,61 @@ change a marble's colour).
   with its own agreement of number and colour), recorded only in German so far (`languageStatus.ts`, „🎨 Farbenbahn“);
   where a recording is missing only the notes count. `trackTheme.test.ts` checks the tubes, the counting and the hop.
 
+## Parts and stations: no two runs show the same things (16 December 2026)
+
+User feedback: the marble runs repeated their elements very often – all six shared the whole upper wall with the same
+bell, trampoline, funnel and wheel in the spots and the same seesaw, xylophone, looping, drums and chimes between them.
+So **no element stands in two runs** (`trackTheme.test.ts`: no part, no station and no stretch shared): a new world, or a
+new element, brings things of its own, made from that world's own things, and is never an old one in other colours.
+- **Spots** (`TrackTheme.pieces`, at least five, and `build`, what is in them at first): a `SpotPart` is its way (`way`,
+  laid out once with `localWay` in the spot's own frame, as if everything rolled right), its steps (`spotHit(i)`, up to
+  six), its drawing (`Art`: what lies still in `InSpot`, what moves in a `SpotLayer`) and its sound. It fits every spot
+  in both directions. `inside` hides a thing in it (no hopping there), `spins` turns a wheel with the ride, `carry: "name"`
+  has the world's `Carrier` draw what holds it. The numbers of a way and its drawing are the same constants.
+- **Stations** (`TrackTheme.stations`, `PLACES` in `track.ts`): five places between the shared rows – `swing` (where the
+  wooden run has its seesaw), `left` (the switch's left way), `round` (looping), `hops` (drums), `hang` (chimes). A
+  `WorldStation` starts and ends where its place does, stays in its `room`, and counts cues and walls from 0; where a
+  world has none, the wooden run's stands. A station keeps about the time the wooden one takes (1.9, 2.9, 2.8, 2.2, 2.9 s), or the round
+  leaves its 55–65 s.
+- `SHEET=<level> SHEET_OUT=<folder> bun test src/games/marbles/sheet.scan.test.tsx` draws every part (right and left, at rest
+  and hit) and every station with the things' way as PNGs: look at all of them before playing the run, then at the run.
+- What a part draws may not count on how many `ages` it is given beyond its own `steps` (`Spot` hands over just those).
+- How long a part still moves after a hit stands in `settles.ts`, measured, not guessed: after a new or changed part run
+  `SETTLES=1 bun test src/games/marbles/settles.test.tsx` and take over what it prints (the test fails on a part missing
+  there or held still too early). Without it every part hit is drawn again for eight seconds though it stands still after
+  two, and the value a context hands to all pieces (`pieceRoom`) is kept with `useMemo`: new in every frame, it drew every
+  piece of the run again – together these made the runs a fifth busier on the old phone (perf, 16 December 2026).
+
+What each run has (spots in the order they stand in at first; stations as `swing` · `left` · `round` · `hops` · `hang`):
+- **Holzbahn** (`woodSpots.tsx`, `spotParts.tsx`; toys of wood): bell, cuckoo clock, funnel, organ pipes, chick in a
+  box, dominoes – to swap in also the trampoline and the paddle wheel. Seesaw · xylophone · looping · drums · chimes.
+- **Farbenbahn** (`colorSpots.tsx`, `colorStations.tsx`; a paint studio): paint tube, paper pinwheel, crayons, umbrella,
+  paint pots, easel painting a flower. Hanging brush painting a stroke · shape cards turning over · palette · laughing
+  blobs of paint · colouring-book caterpillar.
+- **Schneebahn** (`snowSpots.tsx`, `snowStations.tsx`): sledge, ice floes, igloo, seal, snowdrift, ice snowflake. Fir with
+  an owl · frozen lake with beluga and walrus · snow globe · penguins · crystal cave with a whale.
+- **Weltraumbahn** (`spaceSpots.tsx`, `spaceStations.tsx`): gravity rings, UFO, moon, space station, aliens, rocket. Moon
+  swing · constellation of a whale · galaxy · sleepy asteroids · radar dishes and a satellite.
+- **Wasserrutsche** (`slideSpots.tsx`, `slideStations.tsx`): lily pads with a frog, whale, tipping bucket, tube slide,
+  octopus, puffer fish. Rubber duck swing · aquarium · dolphin through a hoop · turtles · starfish, fish and jellyfish.
+- **Baustellen-Bahn** (`siteSpots.tsx`, `siteStations.tsx`): tyres, digger, cogwheels, tipper lorry, magnet, scissor lift.
+  Wrecking ball and toy blocks · barriers and a steamroller · concrete mixer · jackhammers · hard hats with birds.
+
+What to know when changing one:
+- A round has hardly a second to spare under 65 s in any run: what is slowed in one part is won back in another. The
+  first spot lies before the song's handover, so its time counts about six times in a round: something quick stands there.
+  A part whose last piece is slow makes the thing crawl along the next row, which costs most: let it leave fast.
+- A part's or station's sound gets the step's (or cue's) number first: never hand it a sound function bare whose first
+  argument is a pitch or loudness (the dominoes' `sound: playKnock` knocked at 0 Hz, which the browser throws on and the
+  run's frame stopped). `worldSounds.test.ts` plays every sound of every run on a context that only checks.
+
 ## Every run's lower wall (22 November 2026)
 
 The wall is 1600 × 3700 (`TRACK_H`, was 2250), so a round lasts about a minute (55–65 s, simulated in `track.test.ts`).
-Rows 1–9 with shelf, barrier, switch, spots and second xylophone are the same in every world. After row 9 each world
+Rows 1–9 with shelf, barrier, switch, tunnel and second xylophone lie where they lie in every world; what stands between
+them doesn't (see Parts and stations). After row 9 each world
 runs a lower stretch of its own, built in `trackStretches.ts` (`STRETCHES`) from a short row and the right wall and
-passed to `buildRoutes(stretch)`. Each section fires numbered cues, which the world's theme draws and sounds
+passed to `buildRoutes(theme)` with the world's parts and stations. Each section fires numbered cues, which the world's theme draws and sounds
 (`TrackTheme.StretchArt` in a back and a front layer, `cue`, and `Carrier` for a thing riding in a chair or bucket);
 tapping a section's drawing sets it off too.
 - Wooden run (`track`): a helix tower four times round a pole (a higher note each round, a disc bobs); a step lifter

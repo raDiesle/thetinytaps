@@ -316,7 +316,8 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   and nothing of a video without a song; user question, 14 December 2026), embedding, comments and visibility
   (`youtubeTexts.test.ts`). A new field or
   answer goes there, never into a separate file beside the videos. A finished video is handed over in the chat by
-  naming those files and what was checked, its title and description also as code blocks to copy. Claude can't fill
+  naming those files and what was checked, its title, description and tags also as code blocks to copy (the tags too: user
+  request, 17 December 2026). Claude can't fill
   Studio in itself: it is blocked for its Chrome by the company's policy, and its upload takes no file over 10 MB.
   youtube.com as a whole is blocked in the built-in browser too (14 December 2026), so Claude can't look at an uploaded
   video either: check the files before the upload (subtitles against `sung/`, the description's link against
