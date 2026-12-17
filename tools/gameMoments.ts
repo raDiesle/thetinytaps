@@ -291,7 +291,8 @@ export const HIDE_OVERLAYS = `(() => {
 export const HIDE_ALSO: Record<string, string> = {
   // A story book's words, chapter line and turning buttons: the card is its picture alone – and its end with the trophy,
   // which comes over a cover that is the story's last page („The Big Dog“'s card once showed „Geschafft!“).
-  everyday: ".cb-words, .cb-chapter, .cb-turn, .cb-voice, .game-end",
+  // ◀ and ▶ are printed in the page's margin since 14 December 2026 and came into the long stories' cards.
+  everyday: ".cb-words, .cb-chapter, .cb-turn, .cb-back, .cb-next, .cb-voice, .game-end",
   adventure: ".adventure-outline, .adventure-route",
   // The hand showing the marbles to tap lay over the first part of every marble run.
   marbles: ".tap-hint",
