@@ -622,6 +622,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Wochenmessung vom 7. Dezember 2026 (dreimal, `bun run perf zaehne`): noch im Rahmen, aber deutlich schlechter als am 30. November – „Putzen: Los!“ 44–57 statt 29 % beschäftigt, „Monster antippen“ 53–58 statt 40 % mit langsamstem Zwanzigstel 33 ms, „Brüllen wie ein Löwe“ 5–7 statt 1 Hänger, „Putzen: springen“ 4–13 Hänger (einmal über dem Rahmen: langsamstes Zwanzigstel 50 ms, 49 Bilder pro Sekunde). `--profile`: fast alles in `facePath` (`src/games/teeth/mouth.tsx`, 66–333 ms je Abschnitt) mit `roundedPath`/`tenth` und Reacts `setValueForAttribute`/`updateProperties` – die Pfade aller sichtbaren Zahnflächen werden jedes Bild neu berechnet und als neue `d`-Attribute geschrieben. Seit dem 3. Dezember (c409b1b73) gleitet die Kamera zwischen den Phasen, und der Löwe (d8a006e28) bewegt den Mund; beides bringt dieses Neuzeichnen in mehr Bilder. Lösung: die Flächenpfade je Kamerastand nur einmal rechnen und, solange sich nur ein Teil des Gebisses bewegt (Mund, Kiefer), die stillen Zähne als `memo`-Block stehen lassen; das Gleiten zwischen den Phasen als `transform` der fertigen Zeichnung statt neuer Pfade je Bild prüfen. Rahmen von `bun run perf`: höchstens 60 % beschäftigt, höchstens ein Hänger alle zwei Sekunden, langsamstes Zwanzigstel ≤ 34 ms. Vorher `main` am selben Tag mit `--repeat 3` messen.",
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; dort sehen sie das Spiel ruckeln.",
       effort: "M",
+      done: true,
+      partial:
+        "Umgesetzt am 17. Dezember 2026: die Pfade der Zahnflächen werden ohne Zwischenobjekte gerechnet, kaum sichtbare Rundungen als ein Punkt geschrieben, und was nicht von der Kamera abhängt (Form der Flecken, Reihen um das Dunkel) nur noch einmal je Bild. Das Aussehen bleibt gleich. Gemessen am selben Tag (`bun run perf zaehne --repeat 3`, vorher → nachher) mit dem Mac im Stromsparmodus: `facePath` beim Springen 593 → rund 390 ms, „Putzen: springen“ 60 → 35 Hänger und 27 → 31 Bilder pro Sekunde, „Monster antippen“ 9 → 4 Hänger, „Putzen: Anfang“ langsamstes Zwanzigstel 50 → 33 ms, „Mund offen, Monster“ 7 → 5–6 Hänger. 7 von 12 Abschnitten sind damit im Rahmen; was noch darüber liegt, steht in A-77.",
     },
     {
       id: "A-66",
@@ -707,6 +710,14 @@ export const allGamesIdeas: IdeaArea = {
       title: "Stimme: die Zeilen neu aufnehmen, die beim Korrekturlesen aufgefallen sind",
       text: "Recherche „textpruefung“ (16. Dezember 2026): Beim Lesen aller Texte in sieben Sprachen blieben gut 300 Texte stehen, weil es dazu schon eine Aufnahme gibt (bei einigen gehört nur die Bildunterschrift dazu). Die Liste steht bei der Recherche, nach Sprache und danach, wie sehr es stört, mit dem alten und dem besseren Satz. Vorschlag: erst nur Stufe 1 (falsch oder irreführend, 14 Einträge) und Tapsi, der auf Russisch ein Junge ist, dazu auf Arabisch der Hund, der mit einem Schimpfwort gerufen wird („يا كلب“) – das sind rund 30 kurze Sätze. Stufe 2 und 3 lohnen sich, wenn eine Geschichte ohnehin neu aufgenommen wird. Beim Umsetzen: den Text ändern, die Bildunterschrift dazu, dann die Aufnahme in `voiceQueue.ts` einreihen – was zusammen gehört wird, aus einer Stimme. Vorher entscheiden: „kindergarten“ oder „daycare“ im englischen Gefühle-Spiel (20 Aufnahmen, nur alle oder keine).",
       why: "Ein paar Zeilen sagen heute etwas Falsches oder Unhöfliches, und nur eine neue Aufnahme kann das ändern. Der Rest ist nur steif und hat Zeit.",
+      effort: "S",
+    },
+    {
+      id: "A-77",
+      emoji: "🐢",
+      title: "Leistung: Zähne putzen – Rest beim Drehen des Kopfs, bei normalem Strom nachmessen",
+      text: "Nach A-65 lagen am 17. Dezember 2026 noch vier Abschnitte von `bun run perf zaehne` über dem Rahmen: „Putzen: springen“ (31 Bilder pro Sekunde, 35 Hänger, 91 % beschäftigt, 31 Bildschirme pro Sekunde), „Mund offen, Monster“ und „Putzen: Anfang“ (je 5–6 Hänger, 41 und 50 % beschäftigt) und „Monster antippen“ (4 Hänger, langsamstes Zwanzigstel 50 ms). Gemessen wurde mit dem Mac im Stromsparmodus (`pmset -g`: powermode 1) bei gut ausgelastetem Rechner. Mit der Wochenmessung vom 7. Dezember („springen“ dort 43 % beschäftigt) lässt sich das nicht vergleichen: seit dem 17. Dezember springt jeder Abschnitt erst zu dem Teil, den er nennt, vorher maßen einige etwas anderes. Zuerst also die nächste Wochenmessung ansehen und nur weitermachen, wenn dort noch etwas darüber liegt. Dann: jeder Zahn besteht aus mehreren Pfaden (`GumFaces`, `StainedFace` in `src/games/teeth/mouth.tsx`), die React beim Drehen in jedem Bild einzeln überträgt – Flächen gleicher Farbe, die sich nicht überdecken, zu einem Pfad zusammenfassen.",
+      why: "Beim Drehen des Kopfs und beim Öffnen des Munds ruckelt das Bild auf alten Handys noch am ehesten.",
       effort: "S",
     },
   ],

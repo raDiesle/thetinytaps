@@ -437,7 +437,11 @@ control, a chart, a button) stays out of the video.
   cheap – the model is built once per step of opening (`mouthAt`), points are written to a tenth by whole-number
   arithmetic (`tenth`, `fmt`), the paths of every tooth's faces (`roundedPath`) and the projection (`projector`'s
   `point`) are plain loops and arithmetic that make no object on the way (they were the costliest functions in
-  `bun run perf zaehne --profile`, December 2026), and a monster's drawing is kept while only its place changes
+  `bun run perf zaehne --profile`, December 2026; a whole face goes through `places` into two arrays that are kept), a
+  corner too flat to be seen rounded is written as one point (`FLAT_CORNER`: two thirds of all corners, and the shorter
+  a path, the less the browser reads and paints; `corners.test.ts`), what does not depend on the view is worked out once
+  per face or picture and only projected again (a stain's shape, `stainShape`; the rows round the dark,
+  `cavityRows`), and a monster's drawing is kept while only its place changes
   (`PlacedMonster`). Every layer with the picture's viewBox is
   painted whole in each of those frames, so as few as possible are drawn then: the stains' layers and the sparkles wait
   until the head holds still, and the lips with the waiting monsters join the still picture meanwhile (one screen per frame
