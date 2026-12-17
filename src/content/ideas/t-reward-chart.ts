@@ -345,7 +345,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "S",
       done: true,
       partial:
-        "Gebaut (25. November 2026): beim Zeichnen werden alle Bilder auf dem Blatt gemessen (Pixel gegen gedruckte Breite); liegt eines unter 100 dpi, sagt die Vorschau, welches (das Foto des Kindes beim Namen) und nennt das größte Format derselben Form, in dem alles scharf bleibt – oder bittet um ein größeres Foto (`blurriest`, `largestSharp`). Der 5-mm-Rand ist in der Vorschau gestrichelt. Noch nicht mit einem echten kleinen Foto im Browser angesehen.",
+        "Gebaut (25. November 2026): beim Zeichnen werden alle Bilder auf dem Blatt gemessen (Pixel gegen gedruckte Breite); liegt eines unter 100 dpi, sagt die Vorschau, welches (das Foto des Kindes beim Namen) und nennt das größte Format derselben Form, in dem alles scharf bleibt – oder bittet um ein größeres Foto (`blurriest`, `largestSharp`). Der 5-mm-Rand ist in der Vorschau gestrichelt. Am 17. Dezember 2026 wieder herausgenommen (Wunsch des Nutzers): statt zu warnen, werden Fotos größer aufbewahrt (3000 px) und kleine oder stark gezoomte beim Übernehmen vergrößert und nachgeschärft (`sharpened`).",
     },
     {
       id: "T-38",

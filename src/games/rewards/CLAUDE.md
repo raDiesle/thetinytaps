@@ -722,9 +722,9 @@ seasonal and all-year borders are drawn grounds of „Stil“ (`drawnGround.tsx`
 screen, A4 and poster show them alike. On 40 × 60 (18 × 24″) another chart may join it (T-39, `PosterCompanion`, built
 in `RewardsGame`): the poster stands upright, the plan above, the board below. **The panel's order** (same request): the
 guide and the ideas first (below), then the size choices with the door beside them (`.rw-poster-size`: a door of 2 m
-showing the poster at true size, `DoorScale`, whose tap shows the poster big in a window, `BigPoster`), the warning
-where a picture prints under `SHARP_DPI` with the largest sharp format (`blurriest`, `largestSharp`), and the preview,
-big – as wide as the page and up to 70 % of the screen's height. **Save and share sit on top of the picture they
+showing the poster at true size, `DoorScale`, whose tap shows the poster big in a window, `BigPoster` – a drawn
+magnifier on the print's lower right corner says so, `ZoomSign`, user request, 17 December 2026: a small drawing that a
+tap shows big carries that sign), and the preview, big – as wide as the page and up to 70 % of the screen's height. **Save and share sit on top of the picture they
 save, as two small drawn signs** (user requests, 7 December 2026: „direkt oben am Bild … mehr integriert … als darunter
 mit Abstand“, then „kleiner und … als nur Symbol direkt oben an das Bild“): a small paper tab joined to the picture's
 top edge at its right, holding a round sign each – an arrow into a tray, three dots joined – their words „Speichern“
@@ -732,6 +732,12 @@ and „Teilen“ only the tooltip and read out (`SaveShare`, `.rw-save-share`, b
 and photo prints alike – never under it or apart from it, never a strip across its width with words or emoji. A tap on the preview opens
 the same big window. The ideas (`PrintTips`, „Fotoservice prüfen“ with a poster) stand first in the print step, where
 one checks what one's photo service offers before picking the sizes.
+**The panel explains and warns of nothing** (user request, 17 December 2026): no line under a chosen size („Wandposter –
+ein Monat, quer durchs Zimmer zu sehen“), no „Auf 40 × 60 cm passen Plan und Tafel zusammen“, no „Das Foto wird bei 50 ×
+70 cm unscharf“ (T-37) – the sizes, the door and the preview say enough, and **what could come out badly is made better,
+never warned about**: originals are kept big (`LIBRARY_MAX_SIDE`), and a small or far zoomed photo is stored at full size,
+enlarged once and sharpened (`editedSize`, `sharpened`, `enlarged`): clearer edges on a big poster, though no detail the
+photo never had.
 
 **„Anleitung“ is the wizard's last step** (`"guide"`, `PrintGuide.tsx`, after „Drucken“, user request, 7 December 2026:
 „soll im Wizard ein separater Schritt sein und sich anpassen je nach Selektion“): a plain box, never folded (no

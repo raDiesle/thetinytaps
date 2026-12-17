@@ -16,8 +16,8 @@ export const SHAPE_RATIO: Record<PhotoShape, number> = { square: 1, portrait: 4 
 /** The longest side of a finished photo: a card about 7 cm wide on a 40 × 60 poster still prints at over 300 dpi. */
 export const EDITED_LONG_SIDE = 1200;
 
-/** The longest side an original is kept with in „Meine Fotos“: room to zoom in on a part and still be sharp. */
-export const LIBRARY_MAX_SIDE = 2000;
+/** The longest side an original is kept with in „Meine Fotos“: room to zoom in on a part and still be sharp on the biggest poster. */
+export const LIBRARY_MAX_SIDE = 3000;
 
 /** How far the grown-up may zoom into a photo: four times its cover size. */
 export const MAX_ZOOM = 4;
@@ -80,11 +80,54 @@ export function movedCrop(width: number, height: number, aspect: number, crop: P
 export const zoomedCrop = (width: number, height: number, aspect: number, crop: PhotoCrop, zoom: number): PhotoCrop =>
   clampCrop(width, height, aspect, { ...crop, zoom });
 
-/** The finished photo's size in pixels: the shape at `EDITED_LONG_SIDE`, never bigger than the cut holds twice over. */
-export function editedSize(shape: PhotoShape, cut: Rect): { width: number; height: number } {
+/**
+ * The finished photo's size in pixels: the shape at `EDITED_LONG_SIDE`, however small the cut is. A small photo is made
+ * bigger here, once and sharpened (`sharpened`), rather than stretched softly by the printer of a big poster.
+ */
+export function editedSize(shape: PhotoShape): { width: number; height: number } {
   const ratio = SHAPE_RATIO[shape];
-  const long = Math.round(Math.min(EDITED_LONG_SIDE, Math.max(cut.sw, cut.sh) * 2));
+  const long = EDITED_LONG_SIDE;
   return ratio >= 1 ? { width: long, height: Math.round(long / ratio) } : { width: Math.round(long * ratio), height: long };
+}
+
+/** How much of the edges' contrast `sharpened` gives back: crisp, without bright seams round everything. */
+const SHARPEN = 0.7;
+
+/**
+ * Sharpens a photo that was made `scale` times bigger, in place (`data` as RGBA, as a canvas gives it): what differs from
+ * the pixel's surroundings is made to differ more, the surroundings as wide as the enlargement smeared each pixel. It
+ * brings no detail back that the photo never had, but its edges are edges again on a big poster.
+ */
+export function sharpened(data: Uint8ClampedArray, width: number, height: number, scale: number) {
+  const r = Math.min(8, Math.max(1, Math.round(scale / 2)));
+  const size = width * height;
+  const across = new Float32Array(size);
+  const around = new Float32Array(size);
+  for (let channel = 0; channel < 3; channel++) {
+    // The mean of the pixels within `r`, first along the rows, then down the columns, as a sum that slides along.
+    for (let y = 0; y < height; y++) {
+      const at = (x: number) => data[(y * width + Math.min(width - 1, Math.max(0, x))) * 4 + channel];
+      let sum = 0;
+      for (let x = -r; x <= r; x++) sum += at(x);
+      for (let x = 0; x < width; x++) {
+        across[y * width + x] = sum / (2 * r + 1);
+        sum += at(x + r + 1) - at(x - r);
+      }
+    }
+    for (let x = 0; x < width; x++) {
+      const at = (y: number) => across[Math.min(height - 1, Math.max(0, y)) * width + x];
+      let sum = 0;
+      for (let y = -r; y <= r; y++) sum += at(y);
+      for (let y = 0; y < height; y++) {
+        around[y * width + x] = sum / (2 * r + 1);
+        sum += at(y + r + 1) - at(y - r);
+      }
+    }
+    for (let i = 0; i < size; i++) {
+      const value = data[i * 4 + channel];
+      data[i * 4 + channel] = value + SHARPEN * (value - around[i]);
+    }
+  }
 }
 
 /**

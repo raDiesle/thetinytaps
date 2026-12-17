@@ -6092,14 +6092,6 @@
 
 /* ---------- The photo poster (PosterPrint, T-32 to T-40) ---------- */
 
-.rw-poster-warning {
-  padding: 8px 12px;
-  border-left: 5px solid #d98a00;
-  border-radius: 8px;
-  background: #fff4d6;
-  font-weight: 600;
-}
-
 /* The size's choices, and beside them the door with the poster at its real size (user request, 7 December 2026: the door
    belongs to the size and the format; a tap on it shows the poster big). */
 .rw-poster-size {
@@ -6199,6 +6191,7 @@
 }
 
 .rw-door-open {
+  position: relative;
   display: block;
   width: 100%;
   padding: 0;
@@ -6209,11 +6202,30 @@
 }
 
 @media (hover: hover) {
-  .rw-door-open:hover svg {
+  .rw-door-open:hover > svg {
     box-shadow:
       0 0 0 3px var(--sunshine),
       0 3px 10px #2a1e5c40;
   }
+}
+
+/* The magnifier hangs on the lower right corner of the print on the wall, its place given as a share of the drawing
+   (`DoorScale`): mostly under the print, where the wall is always free, so it hides next to nothing of it. */
+.rw-door-zoom {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fffdf4;
+  box-shadow: 0 2px 6px #2a1e5c40;
+  transform: translate(-50%, -25%);
+  pointer-events: none;
+}
+
+.rw-door-scale .rw-door-zoom svg {
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .rw-door-scale figcaption {
