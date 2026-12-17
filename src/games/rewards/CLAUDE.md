@@ -152,7 +152,8 @@ sheet's head, beside the heading (`EditTasks`, user request, 6 December 2026: ov
 collecting board's „＋ Noch ein Weg“ stands there too (`WayAdd`): a
 tap swaps one, its 🗑️ takes it (never the last), ＋ adds one in the board's times of day; a collecting board has no
 strip, its tasks are its ways (Sammeln, below). The heading of every chart is typed right on the sheet (`SheetTitle`,
-its automatic title as the placeholder – so there is no field for the child's name), its sign before it a tap of its
+its automatic title as the placeholder – so there is no field for the child's name; the field shows what is typed as it
+is, never the trimmed heading, which took away every space as it was typed, user feedback, 17 December 2026), its sign before it a tap of its
 own to change it or take it away (`titleMark`, „Ohne Zeichen“), with a small ⇄ on its corner (`SwapBadge`) saying it
 can be swapped; without one an example sign (the star, `MARKS[0]`) stands there while the chart is made (placeholders,
 below). A chart is deleted only from its tab on top (`TabDelete`, 🗑️ beside its name, asking first), never in the
@@ -330,7 +331,12 @@ tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ every 
 how far it was** (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner vorherigen
 Auswahl zum gleichen Schritt springen“): back on a question, every step reached before stays done and a tap away
 (`StepRow reached`, `furthest` in `Wizard`), and a tap there, or „Weiter“, goes on with the draft as it was – while the
-question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again. Where a column is too
+question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again.
+**The same goes for the print's steps** (user request, 17 December 2026: „wenn ich ‚Nutzung‘, ‚Karten‘ und ‚Drucken‘ …
+schon war …, soll der Wizard-Schritt … grün … aber nicht grau“): Nutzung to Anleitung, once shown on this chart, stay
+green with their tick wherever one jumps back to, also into „Bearbeiten“ (`been` in `RewardsGame`, kept for the visit,
+`StepRow been`, `onAnew` forgets them); a step that only came since (Format, once the cards are swappable) is new, and
+„Anleitung“ stops glowing red once seen. A step visited is never grey again, nor the track from the step shown to a done one after it. Where a column is too
 narrow for its word (`@container rw-step`), only the step shown keeps it, reaching over its neighbours' columns. „Weiter“ on „Stil“ (the chart already saved) asks the
 next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
@@ -350,15 +356,18 @@ before the sign on paper – a little taller than the heading's line, and the ex
 chosen sign, since it is not printed (`EXAMPLE_PHOTO`, `.rw-title-mark.rw-ghost`; user requests, 6 December 2026: first
 no taller than the line, so the head is as tall as on paper, then „das Foto zuerst wie beim Druck, der Foto-Platzhalter
 größer und der Stern kleiner“; `SheetTitle` puts the photo first, on paper too; `ChildPhoto`, `data-edit="add-photo"`, „Foto wählen“), and
-a tap on it opens the photo window (below) – the one way in. Once there the photo is a print with a white
-rim, a little askew, held by a strip of tape, still (no animation), greyed with the rest in the grey print; it carries
-⚙️ and 🗑️ like a card, and ⚙️ (or a tap on it) opens its window: its place – **oben links** (default), **oben rechts**
-or **neben der Überschrift** (`PhotoPlace`, each a small drawn sheet) – and „✂️ Foto zuschneiden, rahmen oder wechseln“, which opens the photo window on it. Nothing else, never a
-second way to do what the sheet does. In a corner the photo makes the head as tall as itself (`photoHead`,
-`.rw-head-portrait-*`), so the cards are set out below it and never lie under it; beside the heading it is small and
-sits in the title's line. The place is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
-nothing), so screen, editor and both A4 orientations draw it from the same sheet, and a later export can too. No
-bottom corners: the sheets' feet hold the reward, the goal and the Zähler. **The photo never leaves the device**: it is
+a tap on it opens the photo window (below) – the one way in. Once there the photo is a print, a little askew, held by a
+strip of tape, still (no animation), greyed with the rest in the grey print; it carries ⚙️ and 🗑️ like a card, and ⚙️ (or
+a tap on it) opens the photo window on it at once. It always stands **top left**, before the heading: choosing its place
+(top right, beside the heading) was taken out, and so were words and stickers on it (user request, 17 December 2026) –
+never bring one of them back; a `place` an older chart saved is ignored, words and sticker of an older photo go when it is
+opened again. **Its frame is in the picture itself, the sheet adds none**: a white rim of the sheet's own lay round every
+photo, so „Ohne“ still showed a white frame and „Fotorand“ a double one (same request; `chartPhoto.test.ts`) – so a choice
+made in the photo window is looked at on the sheet too, in „Bearbeiten“, not only in the window. It is as big as the head
+allows (`--rw-portrait-h`), reaching a little into the sheet's edge and the gap under the head rather than taking that
+room from the cards. The photo makes the head as tall as itself (`photoHead`, `.rw-head-portrait`), so the cards are set
+out below it and never lie under it. It is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
+nothing), so screen, editor and both A4 orientations draw it from the same sheet, and a later export can too. **The photo never leaves the device**: it is
 read with its EXIF orientation, shrunk to `PHOTO_MAX_SIDE` and re-encoded as JPEG in a canvas (which drops EXIF: place,
 camera, time), kept in IndexedDB by a random key (`photoStore.ts`, the one file that touches IndexedDB), and shown by an
 object URL – never in a URL or address, `localStorage`, a log, `track()` or a picture prompt (`chartPhoto.test.ts`
@@ -406,8 +415,8 @@ Fotos“**: every original ever chosen, kept shrunk to `LIBRARY_MAX_SIDE` in the
 and listed in `LIBRARY_KEY` (`readLibrary`, `withLibraryPhoto`), so a photo is chosen once and used on every chart and
 poster; 🗑️ on its tile is the only thing that removes one. A picked photo opens the edit step: a canvas preview of the
 finished picture, dragged to move the cut (`movedCrop`), zoomed by two fingers, the wheel or a slider (`zoomedCrop`,
-`MAX_ZOOM`); for the child its shape (portrait, square, landscape, `SHAPE_RATIO`) and a frame (`PHOTO_FRAMES`: none,
-white print, colour or dots) in a colour of the sheet; one line of words on a paper strip (`photoText`, `TEXT_MAX`)
+`MAX_ZOOM`); for the child its shape (landscape first and picked at the start, square, portrait, `SHAPE_RATIO`; user request, 17 December 2026) and a frame (`PHOTO_FRAMES`: none,
+white print – narrow, 5 % –, colour or dots) in a colour of the sheet; but for the child's photo one line of words on a paper strip (`photoText`, `TEXT_MAX`)
 and a small sticker in a corner (a star, heart, sun or moon, or the card's own picture so the photo still reads as its
 card) – for a plan's card only cut there, its words and sticker on the card (above), and every other photo's frame the
 chart's. „Foto übernehmen“ draws it all into one JPEG (`drawEdited`, `editedSize`) stored under a new key
@@ -472,7 +481,7 @@ targets) – keep it that way.
 - `RewardField.tsx` – the reward's field's drawn looks (`PrizeDeco`, `PrizeBack`) and its words typed on the sheet
   (`RewardWords`).
 - `chartPhoto.ts` – the photo of the child on a chart as data (`ChartPhoto` on `Board.photo` and `Plan.photo`: its
-  key, `place`, frame `ratio`), its places (`PHOTO_PLACES`), the size it is shrunk to and its keys, pure functions;
+  key, frame `ratio`), the size it is shrunk to and its keys, pure functions;
   `photoStore.ts` – the photos themselves in IndexedDB (`tinytaps-photos`), shrunk and re-encoded first
   (`shrinkPhoto`), `keepOnlyPhotos`; `ChildPhoto.tsx` – the photo on the sheet (or its pale example portrait while
   the chart is made) and `photoHead`, the head's room for it (below).

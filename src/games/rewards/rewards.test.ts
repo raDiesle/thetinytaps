@@ -1222,9 +1222,33 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // The wizard keeps how far it was, offers it only while the question's answer is the draft's own, and a step
     // reached is gone to straight away, with the draft as it was; another kind or view starts the steps after it anew.
     expect(wizard).toContain("const reached: Stage = unchanged ? furthest : stage;");
-    expect(wizard).toContain("<StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} next={next} />");
+    expect(wizard).toContain(
+      "<StepRow steps={steps} step={stage} reached={reached} been={unchanged ? been : undefined} onStep={onStep} free={free} next={next} />",
+    );
     expect(wizard).toMatch(/STAGES\.indexOf\(next\) <= STAGES\.indexOf\(reached\)\) go\(next\);/);
     expect(wizard).toContain('go(madeSpans.length ? "span" : "edit", made !== draft);');
+  });
+
+  // User request, 17 December 2026: „wenn ich ‚Nutzung‘, ‚Karten‘ und ‚Drucken‘ … schon war und schon ausgewählt hatte,
+  // soll … der Wizard-Schritt markiert sein z. B. in einer grünen Checkbox, aber nicht grau“.
+  test("the print's steps gone through stay green after a jump back, one that came since is new", () => {
+    const states = (step: WizardStep, been: WizardStep[]) => {
+      const steps: WizardStep[] = ["kind", "edit", "style", "output", "way", "medium", "print", "guide"];
+      const html = renderToStaticMarkup(createElement(StepRow, { steps, step, reached: "style", been, free: true, onStep: () => {} }));
+      return [...html.matchAll(/rw-stepper-step rw-stepper-(\w+)[^"]*?( rw-stepper-beckon)?"/g)].map((m) => `${m[1]}${m[2] ? "!" : ""}`);
+    };
+    const been: WizardStep[] = ["edit", "style", "output", "way", "print"];
+    expect(states("edit", been)).toEqual(["done", "now", "done", "done", "done", "later", "done", "later"]);
+    expect(states("output", been)).toEqual(["done", "done", "done", "now", "done", "later", "done", "later"]);
+    // The guide beckons red on the print step only until it was seen.
+    expect(states("print", been).at(-1)).toBe("later!");
+    expect(states("print", [...been, "guide"]).at(-1)).toBe("done");
+    const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
+    expect(page).toContain("been={editing ? beenSteps : undefined}");
+    expect(page).toContain("onAnew={() => setBeen(undefined)}");
+    expect(wizard).toContain("if (fresh) onAnew?.();");
+    // The track between the step shown and a done one after it is green too.
+    expect(readFileSync("src/games/rewards/rewards.css", "utf8")).toContain(".rw-stepper-now:has(+ .rw-stepper-done)::after");
   });
 
   // User request, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“, then „verschiebe die
@@ -1278,7 +1302,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // „Bearbeiten“ of a chart in use is this very wizard, so the page has no editor of its own; its print's questions go on by the same „Weiter“.
     const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
     expect(page).not.toContain("<ChartEditor");
-    expect(page).toContain("<StepRow steps={pageSteps} step={shownStep} onStep={goStep} free next={pageNext} />");
+    expect(page).toContain("<StepRow steps={pageSteps} step={shownStep} been={beenSteps} onStep={goStep} free next={pageNext} />");
     // The print's questions still go on by a second tap on their picked card.
     expect(steps.slice(steps.indexOf("export function MediumStep")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
     expect(steps.slice(steps.indexOf("export function FinishStep"), steps.indexOf("export function WhereRow")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
