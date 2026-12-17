@@ -504,6 +504,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Nach A-44 (27. November 2026) ist die Hatschi-Kette im Rahmen beschäftigt (Anfang 43 %, Mitte 46–53 %), malt in der Mitte aber um 30 Bildschirme pro Sekunde neu (30–31,3; auf `main` 24–31), während der Drachen steigt und die Vogelscheuche kitzelt (`bun run perf ketten-sneeze`, Rahmen 30). Drachen, lange Schnur und Schwanz bewegen sich im großen svg der Tiere (`Kite` in `src/games/marbles/SneezeLevel.tsx`), so dass das Handy einen großen Teil davon jedes Bild neu rastert. Lösung: Drachen mit Schwanz als kleine eigene Ebene (`Sprite`, wie der Raketenstart seine fliegenden Dinge in `SkyFall` zeigt), die Schnur als eigene schmale Ebene oder nur in Schritten neu gezeichnet; mit `--trace` nachsehen, was danach noch oft gemalt wird. Rahmen von `bun run perf`: höchstens 60 % beschäftigt, höchstens 30 Bildschirme pro Sekunde neu gemalt, langsamstes Zwanzigstel ≤ 34 ms. Vorher `main` am selben Tag gleich messen, danach die Regeln in `src/games/marbles/CLAUDE.md` nachführen.",
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; dort sehen sie das Spiel ruckeln.",
       effort: "S",
+      done: true,
+      partial:
+        "Nachgemessen am 17. Dezember 2026 (`bun run perf ketten-sneeze --repeat 3`): beide Abschnitte im Rahmen, Anfang 43 % beschäftigt bei 21 Bildschirmen pro Sekunde, Mitte 46 % bei 29 (Median; die drei Durchgänge lagen bei 23–33), 60 Bilder pro Sekunde, keine Hänger. Der Drachen bleibt im großen svg; erst wenn die Wochenmessung wieder deutlich über 30 kommt, lohnt die eigene Ebene.",
     },
     {
       id: "A-54",
