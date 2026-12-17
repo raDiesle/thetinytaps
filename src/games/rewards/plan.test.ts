@@ -4,7 +4,7 @@ import { CATEGORIES } from "@/content/games";
 import { dayKey } from "@/lib/days";
 import { finishRoutineStep, routineReturn, takeFinishedStep, waitForStep } from "@/lib/routine";
 import { addStar, cellKey, type LinkedDays, NO_LINKED, type StarLog } from "./board";
-import { REWARDS_PICTURE_PROMPTS } from "./bilder/prompts";
+import { HAPPY_FACE, REWARDS_PICTURE_PROMPTS } from "./bilder/prompts";
 import { ALL_PARTS, nearestPart, withoutPart, withPart } from "./daySigns";
 import { ACTIVITIES, NIGHT_LOOKS, nightLookOf, PLAN_TEMPLATES, PLAN_VIEWS, STEP_BY_ID, TASKS } from "./catalog";
 import {
@@ -166,6 +166,12 @@ describe("plan catalogue", () => {
       expect(promptIds.has(`schritt-${id}`), id).toBe(true);
       expect(promptIds.has(`schritt-${id}-linie`), id).toBe(true);
     }
+  });
+
+  test("every task's and card's prompt asks for a happy face", () => {
+    const prompts = REWARDS_PICTURE_PROMPTS.groups.flatMap((g) => g.prompts);
+    const ids = [...TASKS.map((t) => `aufgabe-${t.id}`), ...ACTIVITIES.map((a) => `schritt-${a.id}`)];
+    for (const id of ids) expect(prompts.find((p) => p.id === id)?.prompt, id).toContain(HAPPY_FACE);
   });
 });
 

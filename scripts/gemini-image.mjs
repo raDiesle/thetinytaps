@@ -189,7 +189,8 @@ function toJob(o) {
     panels: o.panels ?? [],
     aspect: o.aspect,
     grid: o.grid,
-    size: o.size,
+    // A --jobs file may give the size as a number (768); it is read as text like the option.
+    size: o.size === undefined ? undefined : String(o.size),
     quality: o.quality ?? 80,
     transparent: Boolean(o.transparent),
     key: (o.key ?? "ff00ff").replace(/^#/, ""),

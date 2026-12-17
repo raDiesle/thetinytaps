@@ -215,6 +215,139 @@ export const TASKS: CatalogTask[] = [
     },
   },
   { id: "helfen", emoji: "🤝", label: { de: "Helfen", en: "Help out", zh: "帮忙", hi: "मदद करना", es: "Ayudar", ar: "المساعدة", ru: "Помогать" } },
+  // More of a toddler's day, and the undressing to each dressing (user request, 17 December 2026: „auch Bilder für
+  // ausziehen usw., nicht nur anziehen“); the first four had pictures since October 2026 waiting for their entry.
+  {
+    id: "schnuller",
+    emoji: "🎀",
+    label: {
+      de: "Schnuller abgeben",
+      en: "Give away the pacifier",
+      zh: "送走安抚奶嘴",
+      hi: "चुसनी दे देना",
+      es: "Dar el chupete",
+      ar: "التخلّي عن اللهّاية",
+      ru: "Отдать соску",
+    },
+  },
+  {
+    id: "schlafanzug",
+    emoji: "🌙",
+    label: {
+      de: "Schlafanzug anziehen",
+      en: "Put on pajamas",
+      zh: "穿睡衣",
+      hi: "रात के कपड़े पहनना",
+      es: "Ponerse el pijama",
+      ar: "ارتداء البيجامة",
+      ru: "Надевать пижаму",
+    },
+  },
+  {
+    id: "ausziehen",
+    emoji: "👚",
+    label: { de: "Ausziehen", en: "Get undressed", zh: "脱衣服", hi: "कपड़े उतारना", es: "Desvestirse", ar: "خلع الملابس", ru: "Раздеваться" },
+  },
+  {
+    id: "schuhe-aus",
+    emoji: "🥿",
+    label: { de: "Schuhe ausziehen", en: "Take off shoes", zh: "脱鞋", hi: "जूते उतारना", es: "Quitarse los zapatos", ar: "خلع الحذاء", ru: "Снимать обувь" },
+  },
+  {
+    id: "jacke-aus",
+    emoji: "🪝",
+    label: { de: "Jacke ausziehen", en: "Take off jacket", zh: "脱外套", hi: "जैकेट उतारना", es: "Quitarse la chaqueta", ar: "خلع السترة", ru: "Снимать куртку" },
+  },
+  {
+    id: "hausschuhe",
+    emoji: "🩴",
+    label: {
+      de: "Hausschuhe anziehen",
+      en: "Put on slippers",
+      zh: "穿拖鞋",
+      hi: "घर की चप्पल पहनना",
+      es: "Ponerse las pantuflas",
+      ar: "لبس خفّ البيت",
+      ru: "Надевать тапочки",
+    },
+  },
+  {
+    id: "muetze",
+    emoji: "🧤",
+    label: {
+      de: "Mütze und Handschuhe",
+      en: "Hat and mittens",
+      zh: "戴帽子和手套",
+      hi: "टोपी और दस्ताने पहनना",
+      es: "Gorro y guantes",
+      ar: "القبعة والقفازان",
+      ru: "Шапка и варежки",
+    },
+  },
+  {
+    id: "gummistiefel",
+    emoji: "🌂",
+    label: {
+      de: "Gummistiefel anziehen",
+      en: "Put on rain boots",
+      zh: "穿雨靴",
+      hi: "बरसाती जूते पहनना",
+      es: "Ponerse las botas de agua",
+      ar: "لبس حذاء المطر",
+      ru: "Надевать резиновые сапоги",
+    },
+  },
+  {
+    id: "kaemmen",
+    emoji: "💇",
+    label: { de: "Haare kämmen", en: "Comb hair", zh: "梳头", hi: "बाल सँवारना", es: "Peinarse", ar: "تمشيط الشعر", ru: "Причёсываться" },
+  },
+  {
+    id: "gesicht",
+    emoji: "💦",
+    label: { de: "Gesicht waschen", en: "Wash face", zh: "洗脸", hi: "मुँह धोना", es: "Lavarse la cara", ar: "غسل الوجه", ru: "Умываться" },
+  },
+  {
+    id: "trinken",
+    emoji: "🥤",
+    label: { de: "Wasser trinken", en: "Drink water", zh: "喝水", hi: "पानी पीना", es: "Beber agua", ar: "شرب الماء", ru: "Пить воду" },
+  },
+  {
+    id: "windel",
+    emoji: "👶",
+    label: { de: "Wickeln", en: "Diaper change", zh: "换尿布", hi: "डायपर बदलना", es: "Cambiar el pañal", ar: "تغيير الحفاض", ru: "Менять подгузник" },
+  },
+  {
+    id: "toilette",
+    emoji: "🧻",
+    label: { de: "Auf die Toilette", en: "Use the toilet", zh: "上厕所", hi: "टॉयलेट जाना", es: "Ir al baño", ar: "الذهاب إلى المرحاض", ru: "Ходить в туалет" },
+  },
+  {
+    id: "waesche",
+    emoji: "🧦",
+    label: {
+      de: "Wäsche in den Korb",
+      en: "Laundry in the basket",
+      zh: "脏衣服放进篮子",
+      hi: "कपड़े टोकरी में डालना",
+      es: "Ropa sucia al cesto",
+      ar: "الملابس في السلة",
+      ru: "Бельё в корзину",
+    },
+  },
+  {
+    id: "abraeumen",
+    emoji: "🍴",
+    label: {
+      de: "Geschirr abräumen",
+      en: "Clear the dishes",
+      zh: "收拾碗盘",
+      hi: "बर्तन उठाकर रखना",
+      es: "Recoger los platos",
+      ar: "رفع الأطباق",
+      ru: "Убирать посуду",
+    },
+  },
 ];
 
 /** Something to look forward to: time together first, as parents' guides advise, sweets last. */
@@ -1052,6 +1185,141 @@ export const ACTIVITIES: CatalogTask[] = [
     label: { de: "Geburtstag", en: "Birthday", zh: "生日", hi: "जन्मदिन", es: "Cumpleaños", ar: "عيد الميلاد", ru: "День рождения" },
   },
   { id: "urlaub", emoji: "🏖️", label: { de: "Urlaub", en: "Vacation", zh: "度假", hi: "छुट्टियाँ", es: "Vacaciones", ar: "العطلة", ru: "Отпуск" } },
+  // Cards from other families' visual schedules and a Kita's day (user request, 17 December 2026: many more action
+  // pictures for the Tagesplan; research „tagesplan-karten“): its stations, the ways there, play, outings and errands.
+  { id: "snack", emoji: "🍎", label: { de: "Snack", en: "Snack", zh: "加餐", hi: "स्नैक", es: "Merienda", ar: "وجبة خفيفة", ru: "Перекус" } },
+  {
+    id: "morgenkreis",
+    emoji: "⭕",
+    label: { de: "Morgenkreis", en: "Circle time", zh: "晨圈", hi: "सर्कल टाइम", es: "Asamblea", ar: "حلقة الصباح", ru: "Утренний круг" },
+  },
+  {
+    id: "abholen",
+    emoji: "🤗",
+    label: { de: "Abholen", en: "Pick-up time", zh: "接回家", hi: "लेने आना", es: "Hora de recoger", ar: "وقت العودة إلى البيت", ru: "Забирают домой" },
+  },
+  {
+    id: "tagesmutter",
+    emoji: "🏡",
+    label: { de: "Zur Tagesmutter", en: "Childminder", zh: "去保育阿姨家", hi: "होम डेकेयर", es: "A casa de la cuidadora", ar: "إلى المربّية", ru: "К няне" },
+  },
+  {
+    id: "autofahren",
+    emoji: "🚙",
+    label: { de: "Auto fahren", en: "Car ride", zh: "坐汽车", hi: "गाड़ी में जाना", es: "En coche", ar: "ركوب السيارة", ru: "Ехать на машине" },
+  },
+  {
+    id: "bus",
+    emoji: "🚌",
+    label: { de: "Bus fahren", en: "Bus ride", zh: "坐公交车", hi: "बस में जाना", es: "En autobús", ar: "ركوب الحافلة", ru: "Ехать на автобусе" },
+  },
+  {
+    id: "spazieren",
+    emoji: "🍂",
+    label: { de: "Spazieren gehen", en: "Go for a walk", zh: "去散步", hi: "टहलने जाना", es: "Ir de paseo", ar: "نزهة على الأقدام", ru: "Гулять в парке" },
+  },
+  {
+    id: "laufrad",
+    emoji: "🚲",
+    label: {
+      de: "Laufrad fahren",
+      en: "Balance bike",
+      zh: "骑平衡车",
+      hi: "बैलेंस साइकिल चलाना",
+      es: "Bici sin pedales",
+      ar: "ركوب درّاجة التوازن",
+      ru: "Кататься на беговеле",
+    },
+  },
+  {
+    id: "sandkasten",
+    emoji: "🪣",
+    label: { de: "Sandkasten", en: "Sandbox", zh: "玩沙子", hi: "रेत में खेलना", es: "Arenero", ar: "اللعب بالرمل", ru: "Песочница" },
+  },
+  {
+    id: "garten",
+    emoji: "🌻",
+    label: { de: "Im Garten", en: "In the garden", zh: "在花园里", hi: "बगीचे में", es: "En el jardín", ar: "في الحديقة", ru: "В саду" },
+  },
+  {
+    id: "pfuetzen",
+    emoji: "☔",
+    label: {
+      de: "Pfützen springen",
+      en: "Puddle jumping",
+      zh: "踩水坑",
+      hi: "पानी के गड्ढों में कूदना",
+      es: "Saltar en los charcos",
+      ar: "القفز في البرك",
+      ru: "Прыгать по лужам",
+    },
+  },
+  {
+    id: "schnee",
+    emoji: "⛄",
+    label: { de: "Schlitten fahren", en: "Sledding", zh: "坐雪橇", hi: "स्लेज पर फिसलना", es: "Ir en trineo", ar: "التزلّج بالمزلجة", ru: "Кататься на санках" },
+  },
+  {
+    id: "puzzle",
+    emoji: "🧩",
+    label: { de: "Puzzeln", en: "Puzzle", zh: "拼图", hi: "पज़ल जोड़ना", es: "Hacer un puzle", ar: "تركيب الأحجية", ru: "Собирать пазл" },
+  },
+  { id: "kneten", emoji: "🟣", label: { de: "Kneten", en: "Play dough", zh: "玩彩泥", hi: "क्ले से खेलना", es: "Plastilina", ar: "اللعب بالصلصال", ru: "Лепить" } },
+  {
+    id: "basteln",
+    emoji: "✂️",
+    label: { de: "Basteln", en: "Crafts", zh: "做手工", hi: "चिपकाकर कुछ बनाना", es: "Manualidades", ar: "الأشغال اليدوية", ru: "Мастерить" },
+  },
+  { id: "singen", emoji: "🎤", label: { de: "Singen", en: "Singing", zh: "唱歌", hi: "गाना गाना", es: "Cantar", ar: "الغناء", ru: "Петь" } },
+  { id: "tanzen", emoji: "💃", label: { de: "Tanzen", en: "Dancing", zh: "跳舞", hi: "नाचना", es: "Bailar", ar: "الرقص", ru: "Танцевать" } },
+  {
+    id: "kochen",
+    emoji: "🍳",
+    label: {
+      de: "Kochen helfen",
+      en: "Help cook",
+      zh: "帮忙做饭",
+      hi: "खाना बनाने में मदद करना",
+      es: "Ayudar a cocinar",
+      ar: "المساعدة في الطبخ",
+      ru: "Помогать готовить",
+    },
+  },
+  {
+    id: "tiere",
+    emoji: "🐱",
+    label: {
+      de: "Haustier füttern",
+      en: "Feed the pet",
+      zh: "喂宠物",
+      hi: "पालतू को खाना देना",
+      es: "Dar de comer a la mascota",
+      ar: "إطعام الحيوان الأليف",
+      ru: "Кормить питомца",
+    },
+  },
+  { id: "ruhe", emoji: "🛋️", label: { de: "Ausruhen", en: "Quiet time", zh: "安静休息", hi: "आराम करना", es: "Descansar", ar: "وقت الهدوء", ru: "Отдыхать" } },
+  { id: "kuscheln", emoji: "🫂", label: { de: "Kuscheln", en: "Cuddle time", zh: "抱抱", hi: "गले लगना", es: "Mimos", ar: "وقت العناق", ru: "Обниматься" } },
+  {
+    id: "zoo",
+    emoji: "🐘",
+    label: { de: "In den Zoo", en: "Zoo", zh: "去动物园", hi: "चिड़ियाघर जाना", es: "Al zoo", ar: "إلى حديقة الحيوان", ru: "В зоопарк" },
+  },
+  {
+    id: "bibliothek",
+    emoji: "📚",
+    label: { de: "Bücherei", en: "Library", zh: "去图书馆", hi: "पुस्तकालय जाना", es: "A la biblioteca", ar: "إلى المكتبة", ru: "В библиотеку" },
+  },
+  {
+    id: "zahnarzt",
+    emoji: "🦷",
+    label: { de: "Zum Zahnarzt", en: "Dentist", zh: "看牙医", hi: "दाँतों के डॉक्टर के पास", es: "Al dentista", ar: "إلى طبيب الأسنان", ru: "К стоматологу" },
+  },
+  {
+    id: "friseur",
+    emoji: "💈",
+    label: { de: "Zum Friseur", en: "Haircut", zh: "去理发", hi: "बाल कटवाना", es: "A la peluquería", ar: "قصّ الشعر", ru: "В парикмахерскую" },
+  },
 ];
 
 /**

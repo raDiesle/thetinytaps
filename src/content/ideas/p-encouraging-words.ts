@@ -233,7 +233,7 @@ export const encouragingWordsIdeas: IdeaArea = {
       effort: "S",
       done: true,
       partial:
-        "Gebaut am 7. Dezember 2026: die Ruhe-Karten von „Zum Ausdrucken“ (/zum-ausdrucken/ruhe-karten/) haben jetzt zehn Karten – dazu „Zähl mit den Fingern bis drei.“ (Fuchskind mit Mama Fuchs) und „Schüttel das Glitzerglas und schau, wie es sinkt.“ (Bärenkind mit Papa Bär), jede mit ihrer Zeile für Eltern, in allen sieben Sprachen und im Suchtext der Seite. Die zwei Bilder warten in der Bilder-Warteschlange (ausdrucken-calm-count, ausdrucken-calm-jar).",
+        "Gebaut am 7. Dezember 2026: die Ruhe-Karten von „Zum Ausdrucken“ (/zum-ausdrucken/ruhe-karten/) haben jetzt zehn Karten – dazu „Zähl mit den Fingern bis drei.“ (Fuchskind mit Mama Fuchs) und „Schüttel das Glitzerglas und schau, wie es sinkt.“ (Bärenkind mit Papa Bär), jede mit ihrer Zeile für Eltern, in allen sieben Sprachen und im Suchtext der Seite. Die zwei Bilder wurden am 17. Dezember 2026 gemalt.",
     },
     {
       id: "P-21",
