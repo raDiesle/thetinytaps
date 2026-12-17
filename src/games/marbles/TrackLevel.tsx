@@ -28,7 +28,7 @@ import { COLOR_TRACK } from "./colorTrack";
 import { settledAges } from "./settles";
 import { Spot, SpotBoard } from "./spotParts";
 import { TrackRail } from "./trackLook";
-import { Piece as Layer, PieceRoom, SETTLED_S, stirring } from "./trackPieces";
+import { anyStirring, Piece as Layer, PieceRoom, SETTLED_S, stirring } from "./trackPieces";
 import { cheerSound, RIDER_R, RIDERS, type Rider, type RiderLook } from "./riders";
 import { EXTRA_SOUND_GAP_MS } from "@/lib/spacing";
 import { type ColorSort, INK, TrackLook, type TrackTheme } from "./trackTheme";
@@ -1203,6 +1203,9 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   // was drawn again in every frame a marble rolled over one, and for eight seconds after it.
   const barAges = (row: Row) => bars.current.map((hit, i) => (BARS[i].row === row && stirring(age(hit), BAR_S) ? age(hit) : SETTLED_S));
   const cueAges = cues.current.map(age);
+  /** Whether one of the drums still jumps: a thing hops over all of them, so they are layers together. */
+  const drumming = anyStirring(drums.current.map(age), 1);
+  const flapHitAge = age(flapHit.current);
   const stretchAges = settledAges(look.level, "stretch", cueAges.slice(0, look.stretch.cues));
   /** Whether the wooden run's station stands at `place`, since this world has none of its own there. */
   const classic = (place: Place) => !look.stations?.[place];
@@ -1328,7 +1331,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                     playDrum(i, levelNow());
                   }}
                 >
-                  <Drum i={i} age={age(drums.current[i])} />
+                  <Drum i={i} age={age(drums.current[i])} moving={drumming} />
                 </g>
               ))}
             {classic("hang") && (
@@ -1403,7 +1406,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
                 flip();
               }}
             >
-              <Switch angle={flap.current + wobble(age(flapHit.current), 7, 30, 7)} />
+              <Switch angle={flap.current + wobble(flapHitAge, 7, 30, 7)} moving={flap.current !== flapTo() || stirring(flapHitAge, wobbleSeconds(7))} />
             </g>
 
             {/* Row 3, and the back of the end at the bottom (with the flag, the snowman, …) */}
