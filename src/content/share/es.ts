@@ -190,6 +190,8 @@ export default {
   "grosses-bett-2": "Por la mañana, papá Zorro saca al zorrito de la cuna blanca",
   "grosses-bett-eigenes-bett": "Mamá Zorro se arrodilla junto a la cama y arropa al zorrito y a su conejito",
   "grosses-bett-eigenes-bett-2": "El zorrito duerme entre mamá y papá en la cama grande, y están muy apretados",
+  "letztes-licht": "De noche, papá zorro lleva al zorrito por el sendero del bosque hacia una ventana encendida, con un farol en la mano",
+  "letztes-licht-2": "Papá zorro y el zorrito miran un gran árbol viejo lleno de ventanitas redondas y farolillos",
 
   "haare-waschen": "El zorrito está en la bañera con una torre de espuma en la cabeza y se mira en el espejo que sostiene mamá Zorro",
   "haare-waschen-2": "Después del baño, el zorrito se acurruca con mamá Zorro, envuelto en una toalla amarilla",
