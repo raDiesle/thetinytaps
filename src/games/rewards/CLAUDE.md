@@ -330,7 +330,12 @@ tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ every 
 how far it was** (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner vorherigen
 Auswahl zum gleichen Schritt springen“): back on a question, every step reached before stays done and a tap away
 (`StepRow reached`, `furthest` in `Wizard`), and a tap there, or „Weiter“, goes on with the draft as it was – while the
-question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again. Where a column is too
+question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again.
+**The same goes for the print's steps** (user request, 17 December 2026: „wenn ich ‚Nutzung‘, ‚Karten‘ und ‚Drucken‘ …
+schon war …, soll der Wizard-Schritt … grün … aber nicht grau“): Nutzung to Anleitung, once shown on this chart, stay
+green with their tick wherever one jumps back to, also into „Bearbeiten“ (`been` in `RewardsGame`, kept for the visit,
+`StepRow been`, `onAnew` forgets them); a step that only came since (Format, once the cards are swappable) is new, and
+„Anleitung“ stops glowing red once seen. A step visited is never grey again, nor the track from the step shown to a done one after it. Where a column is too
 narrow for its word (`@container rw-step`), only the step shown keeps it, reaching over its neighbours' columns. „Weiter“ on „Stil“ (the chart already saved) asks the
 next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture

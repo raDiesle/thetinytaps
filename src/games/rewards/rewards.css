@@ -390,7 +390,8 @@
   background: var(--rw-step-track);
 }
 
-.rw-stepper-done:not(:last-child)::after {
+.rw-stepper-done:not(:last-child)::after,
+.rw-stepper-now:has(+ .rw-stepper-done)::after {
   background: var(--rw-step-done);
 }
 

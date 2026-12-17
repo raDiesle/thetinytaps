@@ -101,6 +101,8 @@ export function Wizard({
   chart,
   at,
   stepsOf,
+  been,
+  onAnew,
   onDone,
   onKeep,
   onStartOver,
@@ -115,6 +117,10 @@ export function Wizard({
   at?: Stage;
   /** The steps of a chart from its content on (`makeSteps` with the page's print options), so the stepper stays the same after saving. */
   stepsOf?: (draft: Draft) => MakeStep[];
+  /** The print's steps gone through before on this chart, still ticked in the stepper after a jump back. */
+  been?: MakeStep[];
+  /** Another kind or view was taken: the chart is a new one, so its print's steps are new again too. */
+  onAnew?: () => void;
   /** The chart made or changed, and the step after the wizard's own to go on to. */
   onDone: (draft: Draft, next: MakeStep) => void;
   /** Each change of the chart once its questions are answered, saved at once. */
@@ -176,6 +182,7 @@ export function Wizard({
 
   const go = (next: Stage, fresh = false) => {
     screenChanged();
+    if (fresh) onAnew?.();
     setStage(next);
     setFurthest((was) => (fresh || STAGES.indexOf(next) > STAGES.indexOf(was) ? next : was));
     window.scrollTo({ top: 0 });
@@ -233,7 +240,7 @@ export function Wizard({
         chart ? STEP_WORDS.edit : { de: "Neu anlegen", en: "Create new", zh: "新建", hi: "नया बनाएँ", es: "Crear nuevo", ar: "إنشاء جديد", ru: "Создать" },
       )}
     >
-      <StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} next={next} />
+      <StepRow steps={steps} step={stage} reached={reached} been={unchanged ? been : undefined} onStep={onStep} free={free} next={next} />
       {stage === "kind" && (
         <section className="rw-step-body rw-wiz-question">
           <OptionRow question={t(WIZARD_QUESTIONS.kind)} bare className={allKinds ? undefined : "rw-kinds-first"}>
