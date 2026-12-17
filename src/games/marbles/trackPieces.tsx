@@ -111,6 +111,8 @@ export function Piece({
   const room = useContext(PieceRoom);
   const id = useId();
   const host = room?.[layer];
+  // Faded away and at rest there is nothing to see, so nothing for the wall to draw.
+  if (rest && fade === 0) return null;
   if (!room || !host || rest) {
     // Inline in the stretch's svg (at rest, in tests, and the moment before the layer is there).
     const turned = (

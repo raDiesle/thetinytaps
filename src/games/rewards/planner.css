@@ -2795,3 +2795,72 @@
 .pl-cut-arrow-words {
   max-width: 120mm;
 }
+
+/* ---------- Dragging a card to another place while a plan is made (`cardDrag.tsx`) ---------- */
+
+/* Grabbed to move it, tapped to swap it; a finger resting on it lifts it and never marks words or opens the browser's
+   menu. The words typed on an own photo stay a field to type in. */
+.pl-editing:not(.pl-view-countdown) :is(.pl-card, .pl-whead, .pl-wcell, .pl-wpic, .pl-whead > .pl-emoji) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.pl-editing :is(.pl-card, .pl-whead) input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Its place keeps it pale while it is in the hand. */
+.pl-editing :is(.pl-card, .pl-whead, .pl-wcell)[data-lifted] {
+  opacity: 0.35;
+}
+
+/* The picture in the hand, over everything, moved by its transform. */
+.pl-drag-hand {
+  container-type: size;
+  position: fixed;
+  z-index: var(--z-menu-sheet);
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pl-drag-pic {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-emoji);
+  font-size: 66cqmin;
+  line-height: 1;
+}
+
+.pl-drag-pic .rw-pic {
+  width: 88cqmin;
+  height: 88cqmin;
+}
+
+/* Where it will go: a bar between two cards, or a frame round an empty place. */
+.pl-drop-mark {
+  position: fixed;
+  z-index: var(--z-menu-sheet);
+  border-radius: 999px;
+  background: #e8590c;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.pl-drop-mark.place {
+  box-sizing: border-box;
+  border: 5px solid #e8590c;
+  border-radius: 14px;
+  background: none;
+}

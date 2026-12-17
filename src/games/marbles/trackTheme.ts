@@ -77,6 +77,8 @@ export interface SpotArtProps {
   ages: number[];
   /** How far the spot's wheel has turned, in radians (`Part.spins`). */
   angle: number;
+  /** Whether it turns just now: ridden by a thing, or still slowing down. Its hit's age doesn't tell, so this is its `rest`; left out, it stands still. */
+  turning?: boolean;
 }
 
 /** A part that fits into every spot of a world's run, drawn and sounded its own way. */

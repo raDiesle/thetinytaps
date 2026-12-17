@@ -17,7 +17,7 @@ import {
   type Slot,
   STEP_BY_ID,
 } from "./catalog";
-import { type ChartSigns, type ClockRange, type DayParts, inPartOrder, nearestPart, type PartSign, partsFromCount } from "./daySigns";
+import { type ChartSigns, type ClockRange, type DayParts, inPartOrder, nearestPart, type PartSign, partsFromCount, withPart } from "./daySigns";
 import { ritualOf } from "./rituals";
 import type { ChartPhoto } from "./chartPhoto";
 
@@ -553,6 +553,39 @@ export function withInserted(steps: PlanStep[], card: PlanStep, at?: { id: strin
   return [...steps.slice(0, last + 1), card, ...steps.slice(last + 1)];
 }
 
+/** Where a dragged card goes: a weekday's list, beside a card there – or at the end of the part `part` (an empty place). */
+export interface CardSpot {
+  /** Monday 0 … Sunday 6. */
+  day: number;
+  at?: { id: string; side: "before" | "after" };
+  part?: Slot;
+}
+
+/**
+ * A card dragged to another place (user request, 17 December 2026): within its day, into another part of the day (it
+ * counts for that part from then on) or, in a week, onto another day. In a week whose days are alike the days are
+ * parted first, so only the days touched change. The same plan where nothing would change.
+ */
+export function withCardMoved(plan: Plan, from: { day: number; id: string }, to: CardSpot): Plan {
+  const parted = plan.same && plan.view === "week" ? withSame(plan, false, from.day) : plan;
+  // Let go on a part of the day that was taken away („＋ Mittag“): the day has it again, with this card in it.
+  const parts = dayPartsOf(parted);
+  const own = to.part && !to.at && parts.length > 0 && !parts.includes(to.part) ? withDayParts(parted, withPart(parts, to.part)) : parted;
+  const list = (day: number) => own.days[own.same ? 0 : day] ?? [];
+  const card = list(from.day).find((step) => step.id === from.id);
+  if (!card || to.at?.id === from.id) return plan;
+  const rest = list(from.day).filter((step) => step.id !== from.id);
+  if (own.same || to.day === from.day) {
+    const next = withInserted(rest, to.at ? card : inPart(card, to.part), to.at);
+    const places = (steps: PlanStep[]) => steps.map((step) => `${step.id}|${step.part ?? ""}`).join();
+    return places(next) === places(list(from.day)) ? plan : withSteps(own, from.day, next);
+  }
+  // The days of a week share their cards' ids: a day that has this card already gets it as a card of its own.
+  const there = list(to.day);
+  const moved = there.some((step) => step.id === card.id) ? { ...card, id: newId() } : card;
+  return withSteps(withSteps(own, from.day, rest), to.day, withInserted(there, to.at ? moved : inPart(moved, to.part), to.at));
+}
+
 /** A card with its Zähler; 0 leaves it a plain card. */
 const withStars = (step: PlanStep, stars: number): PlanStep => {
   const { stars: _, ...plain } = step;
@@ -738,6 +771,22 @@ export function withRowMoved(plan: Plan, stepId: string, by: -1 | 1): Plan {
   const ids = rows.map((row) => row.id);
   [ids[at], ids[to]] = [ids[to], ids[at]];
   return inRowOrder(plan, ids);
+}
+
+/** A week's row dragged before or after another row, on every day, taking that row's time of day; the same plan where nothing would change. */
+export function withRowPlaced(plan: Plan, stepId: string, at: { id: string; side: "before" | "after" }): Plan {
+  const rows = weekRows(plan);
+  const row = rows.find((own) => own.id === stepId);
+  const target = rows.find((own) => own.id === at.id);
+  if (!row || !target || row === target) return plan;
+  const ids = withInserted(
+    rows.filter((own) => own !== row),
+    row,
+    at,
+  ).map((own) => own.id);
+  if (row.part === target.part && ids.every((id, i) => id === rows[i].id)) return plan;
+  const placed = row.part === target.part ? plan : withEveryDay(plan, (steps) => steps.map((step) => (step.id === stepId ? inPart(step, target.part) : step)));
+  return inRowOrder(placed, ids);
 }
 
 /** Whether a week's row can move up (`by` -1) or down within its part of the day. */

@@ -49,7 +49,7 @@ import {
 import { ItemPic, MarkPic, PartyPic } from "./pictures";
 import { PrizeBack, PrizeDeco, RewardWords } from "./RewardField";
 import { CHANGE_REWARD, NO_REWARD, PlusSign, RewardActions, SheetAction } from "./SheetAction";
-import { ChildPhoto, photoHead, photoInCorner } from "./ChildPhoto";
+import { ChildPhoto, photoHead } from "./ChildPhoto";
 import { SheetTitle, titleMarkOf } from "./SheetTitle";
 import { groundClass, SheetGround } from "./SheetGround";
 
@@ -185,11 +185,9 @@ export function BoardSheet({
   const fieldProps = { mark, look, fresh, example, signs: board as WithSigns };
   const dateFormat = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(speechLang, options);
 
-  // The child's photo (user request, November 2026): in a corner of the head, which grows to hold it, or beside the heading.
+  // The child's photo (user request, November 2026): in the head's top left corner; the head grows to hold it.
   // While it is made without a photo, a small example stands beside the heading, so the head is as tall as on paper.
-  const framed = board.photo;
-  const head = photoHead(framed);
-  const corner = photoInCorner(framed);
+  const head = photoHead(board.photo);
   const photo = <ChildPhoto photo={board.photo} editing={editing} />;
   const reward = board.reward;
 
@@ -200,15 +198,15 @@ export function BoardSheet({
     >
       <SheetGround ground={board.ground} theme={theme} />
       <header className={head.className} style={head.style}>
-        {corner && photo}
+        {board.photo && photo}
         <SheetTitle
           title={title}
-          own={!!board.title.trim()}
+          typed={board.title}
           auto={boardTitle({ ...board, title: "" })}
           mark={titleMarkOf(board.titleMark, board.mark)}
           editing={editing}
           onTitle={onTitle}
-          photo={corner ? undefined : photo}
+          photo={board.photo ? undefined : photo}
         />
         {look.print && board.kind === "week" && <span className="rw-blank">{t(WEEK_OF)} ____________</span>}
         {look.print && board.kind === "day" && (

@@ -5,7 +5,7 @@
 import { memo, type ReactNode } from "react";
 import { playBlub, playChimeNote, playCountNote, playDolphin, playInflate, playPlink, playPop, playTwinkle, playWhoosh } from "@/lib/sfx";
 import { playQuack, playSplash } from "@/lib/realSounds";
-import { decay, wobble } from "./level";
+import { decay, wobble, wobbleSeconds } from "./level";
 import { arc, BALL_R, type Pt, quad } from "./path";
 import { ease, Eye, FOAM, thereAndBack, WATER } from "./slideSpots";
 import { type Place, PLACES } from "./track";
@@ -780,7 +780,8 @@ const JELLIES = [
 const BUBBLE_R = 37;
 /** How fast it floats on. */
 const BUBBLE_SPEED = 320;
-const JELLY_S = 2.4;
+/** Until a jellyfish hangs still again: its tentacles swing the longest. */
+const JELLY_S = wobbleSeconds(1.6);
 
 /** Along the rail, up in a bubble, gently over the three jellyfish, and down onto the rail as it pops. */
 function hangWay() {

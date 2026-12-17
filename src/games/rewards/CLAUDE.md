@@ -125,7 +125,7 @@ least 30 px, every round on the sheet at least 24 px (`--rw-act`; user feedback,
 „sehr klein“; `rewards.test.ts`). The picture takes
 all the room the card leaves, in its middle (`.pl-card-pic`, a size container, the picture its shorter side). ⇄ (or a
 tap on the card) opens its window, which only swaps it for another card –
-its stars are its − ＋, its place is where it was put, 🗑️ takes it at once: never a second way in
+its stars are its − ＋, its place is where it is dragged (below), 🗑️ takes it at once: never a second way in
 the window to do what the sheet already does (user feedback, November 2026: „Früher / Später“, „Entfernen“, „Sterne“ and
 „Jeden Tag / Nur Freitag“ went); the reward's ⇄ „Belohnung ändern“ (or a tap on it) opens the rewards, with no 🗑️: „Ohne
 Belohnung“ is the first of them, a reward like any other, with Tapsi in confetti as its picture (below). A new card comes from a round ＋ „Schritt hinzufügen“
@@ -137,7 +137,15 @@ words then in its tooltip – words left out whole, never cut; in a grid of rows
 room beside the card, and in a week's column on the middle of a card's foot (over the first card on the middle of its
 top edge, between the 🗑️ and ⇄ rounds in its corners, however narrow the card; a counting week's row head too low for
 that keeps them at its left end) – never over a round or a card's picture. Under the mouse a blue bar shows where the
-card goes, in that part. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
+card goes, in that part. **A plan's cards are moved by dragging them right on the sheet** (user request, 17 December 2026;
+`useCardDrag` in `cardDrag.tsx`, `withCardMoved`): within the day, into another time of day (the card takes it; a time of
+day taken away comes back with it) and in a week onto another day, where a week whose days were alike is parted; a
+counting week's row goes up or down on every day (`withRowPlaced`; its ▲ ▼ stay for the keyboard). A mouse drags at once, a
+finger holds the card for a moment first, so a swipe over the sheet still scrolls the page, and a tap still opens the
+card's window. The card's picture is in the hand, its place stays pale, and an orange bar (a frame on an empty place)
+shows where it goes; Escape puts it back. A round on the card is never a place to grab it by, and a Countdown has nothing
+to move. Anything new on the sheet that cards can stand in must be a place to drop on too (`targetsFor`). Only while a
+chart is made, by grown-ups – in use a finger never drags. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
 editor need not place things exactly as the finished chart does“ of 4 December): every card, part sign, heading and
 reward has the size and place it has in „🖨️ Druckansicht“, and the editor's controls take no room of their own – the
 ＋ between a line's cards is an item of no width (`.pl-gap`, so `space-evenly` spreads the cards as on paper), a grid
@@ -152,7 +160,8 @@ sheet's head, beside the heading (`EditTasks`, user request, 6 December 2026: ov
 collecting board's „＋ Noch ein Weg“ stands there too (`WayAdd`): a
 tap swaps one, its 🗑️ takes it (never the last), ＋ adds one in the board's times of day; a collecting board has no
 strip, its tasks are its ways (Sammeln, below). The heading of every chart is typed right on the sheet (`SheetTitle`,
-its automatic title as the placeholder – so there is no field for the child's name), its sign before it a tap of its
+its automatic title as the placeholder – so there is no field for the child's name; the field shows what is typed as it
+is, never the trimmed heading, which took away every space as it was typed, user feedback, 17 December 2026), its sign before it a tap of its
 own to change it or take it away (`titleMark`, „Ohne Zeichen“), with a small ⇄ on its corner (`SwapBadge`) saying it
 can be swapped; without one an example sign (the star, `MARKS[0]`) stands there while the chart is made (placeholders,
 below). A chart is deleted only from its tab on top (`TabDelete`, 🗑️ beside its name, asking first), never in the
@@ -355,15 +364,18 @@ before the sign on paper – a little taller than the heading's line, and the ex
 chosen sign, since it is not printed (`EXAMPLE_PHOTO`, `.rw-title-mark.rw-ghost`; user requests, 6 December 2026: first
 no taller than the line, so the head is as tall as on paper, then „das Foto zuerst wie beim Druck, der Foto-Platzhalter
 größer und der Stern kleiner“; `SheetTitle` puts the photo first, on paper too; `ChildPhoto`, `data-edit="add-photo"`, „Foto wählen“), and
-a tap on it opens the photo window (below) – the one way in. Once there the photo is a print with a white
-rim, a little askew, held by a strip of tape, still (no animation), greyed with the rest in the grey print; it carries
-⚙️ and 🗑️ like a card, and ⚙️ (or a tap on it) opens its window: its place – **oben links** (default), **oben rechts**
-or **neben der Überschrift** (`PhotoPlace`, each a small drawn sheet) – and „✂️ Foto zuschneiden, rahmen oder wechseln“, which opens the photo window on it. Nothing else, never a
-second way to do what the sheet does. In a corner the photo makes the head as tall as itself (`photoHead`,
-`.rw-head-portrait-*`), so the cards are set out below it and never lie under it; beside the heading it is small and
-sits in the title's line. The place is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
-nothing), so screen, editor and both A4 orientations draw it from the same sheet, and a later export can too. No
-bottom corners: the sheets' feet hold the reward, the goal and the Zähler. **The photo never leaves the device**: it is
+a tap on it opens the photo window (below) – the one way in. Once there the photo is a print, a little askew, held by a
+strip of tape, still (no animation), greyed with the rest in the grey print; it carries ⚙️ and 🗑️ like a card, and ⚙️ (or
+a tap on it) opens the photo window on it at once. It always stands **top left**, before the heading: choosing its place
+(top right, beside the heading) was taken out, and so were words and stickers on it (user request, 17 December 2026) –
+never bring one of them back; a `place` an older chart saved is ignored, words and sticker of an older photo go when it is
+opened again. **Its frame is in the picture itself, the sheet adds none**: a white rim of the sheet's own lay round every
+photo, so „Ohne“ still showed a white frame and „Fotorand“ a double one (same request; `chartPhoto.test.ts`) – so a choice
+made in the photo window is looked at on the sheet too, in „Bearbeiten“, not only in the window. It is as big as the head
+allows (`--rw-portrait-h`), reaching a little into the sheet's edge and the gap under the head rather than taking that
+room from the cards. The photo makes the head as tall as itself (`photoHead`, `.rw-head-portrait`), so the cards are set
+out below it and never lie under it. It is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
+nothing), so screen, editor and both A4 orientations draw it from the same sheet, and a later export can too. **The photo never leaves the device**: it is
 read with its EXIF orientation, shrunk to `PHOTO_MAX_SIDE` and re-encoded as JPEG in a canvas (which drops EXIF: place,
 camera, time), kept in IndexedDB by a random key (`photoStore.ts`, the one file that touches IndexedDB), and shown by an
 object URL – never in a URL or address, `localStorage`, a log, `track()` or a picture prompt (`chartPhoto.test.ts`
@@ -411,8 +423,8 @@ Fotos“**: every original ever chosen, kept shrunk to `LIBRARY_MAX_SIDE` in the
 and listed in `LIBRARY_KEY` (`readLibrary`, `withLibraryPhoto`), so a photo is chosen once and used on every chart and
 poster; 🗑️ on its tile is the only thing that removes one. A picked photo opens the edit step: a canvas preview of the
 finished picture, dragged to move the cut (`movedCrop`), zoomed by two fingers, the wheel or a slider (`zoomedCrop`,
-`MAX_ZOOM`); for the child its shape (portrait, square, landscape, `SHAPE_RATIO`) and a frame (`PHOTO_FRAMES`: none,
-white print, colour or dots) in a colour of the sheet; one line of words on a paper strip (`photoText`, `TEXT_MAX`)
+`MAX_ZOOM`); for the child its shape (landscape first and picked at the start, square, portrait, `SHAPE_RATIO`; user request, 17 December 2026) and a frame (`PHOTO_FRAMES`: none,
+white print – narrow, 5 % –, colour or dots) in a colour of the sheet; but for the child's photo one line of words on a paper strip (`photoText`, `TEXT_MAX`)
 and a small sticker in a corner (a star, heart, sun or moon, or the card's own picture so the photo still reads as its
 card) – for a plan's card only cut there, its words and sticker on the card (above), and every other photo's frame the
 chart's. „Foto übernehmen“ draws it all into one JPEG (`drawEdited`, `editedSize`) stored under a new key
@@ -477,7 +489,7 @@ targets) – keep it that way.
 - `RewardField.tsx` – the reward's field's drawn looks (`PrizeDeco`, `PrizeBack`) and its words typed on the sheet
   (`RewardWords`).
 - `chartPhoto.ts` – the photo of the child on a chart as data (`ChartPhoto` on `Board.photo` and `Plan.photo`: its
-  key, `place`, frame `ratio`), its places (`PHOTO_PLACES`), the size it is shrunk to and its keys, pure functions;
+  key, frame `ratio`), the size it is shrunk to and its keys, pure functions;
   `photoStore.ts` – the photos themselves in IndexedDB (`tinytaps-photos`), shrunk and re-encoded first
   (`shrinkPhoto`), `keepOnlyPhotos`; `ChildPhoto.tsx` – the photo on the sheet (or its pale example portrait while
   the chart is made) and `photoHead`, the head's room for it (below).
@@ -1158,6 +1170,7 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `FirstThen` (`pairLayout`), `WeekColumns` (moons for the nights until a day), `Countdown` (a field of `NightCard`s,
   each the night's picture `NightPic` over one `StarFields` ring, ➜ the big day's card; once the big day has come only the card, big and golden). No date on the sheet: only a printed
   plan whose weekdays differ names its weekday.
+- `cardDrag.tsx` – moving a plan's cards and a week's rows by dragging them while the plan is made (`cardDrag.test.ts`).
 - `PlanScreen.tsx` – the sheet on screen and the tick flow (below);
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
   A4 with the cards to cut out (`CutCardPages`) – whether cards come is `printsCards`: a Countdown never, a Jetzt – Dann
