@@ -115,7 +115,7 @@ import {
   WayStep,
   type WizardStep,
 } from "./PrintSteps";
-import { PrintGuide } from "./PrintGuide";
+import { EXTRA_WORDS, PrintGuide } from "./PrintGuide";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -1887,6 +1887,22 @@ describe("the print step's ideas", () => {
     expect(html.match(/class="rw-print-tip-picture" aria-hidden="true"><svg/g)).toHaveLength(5);
   });
 
+  // User request, 17 December 2026: „entferne … die Texte von den Optionen“ – what to do with an idea stands in the guide.
+  test("a tile is its drawing and its title, with no line of explanation", () => {
+    const rings = { fields: 5, onFields: () => {} };
+    for (const poster of [true, false]) {
+      const html = renderToStaticMarkup(
+        createElement(PrintTips, { poster, cards: true, arrow: true, field: true, rings, picked: ["stickers", "arrow"], onPick: () => {} }),
+      );
+      for (const { title, poster: onPoster, paper } of Object.values(EXTRA_WORDS)) {
+        expect(html).toContain(`<strong>${title.en}</strong></span></button>`);
+        expect(html).not.toContain(onPoster.en);
+        expect(html).not.toContain(paper.en);
+      }
+      expect(html).not.toContain("Without the arrow");
+    }
+  });
+
   // User request, 7 December 2026: „die Optionen unter ‚Fotoservice prüfen‘ sind entweder oder“ – stickers or the pen,
   // like radios; the arrow and Velcro stay boxes of their own.
   test("stickers and the pen are one choice, the arrow and Velcro boxes of their own", () => {
@@ -1991,14 +2007,6 @@ describe("the print step's ideas", () => {
     expect(names).toContain('de: "Fotoposter"');
     expect(names).not.toMatch(/de: "Als /);
     expect(names).toContain('role="tab"');
-  });
-
-  // Same day: „verkürze auch Text … so kurz wie möglich“ – a title and a few words per tile.
-  test("the tiles say only the essentials", () => {
-    const html = render({ poster: true, cards: true, arrow: true });
-    const words = [...html.matchAll(/<\/(?:strong><\/span|s)><span>([^<]*)</g)].map((m) => m[1].trim().split(/\s+/).filter(Boolean).length);
-    expect(words).toHaveLength(5);
-    for (const n of words) expect(n).toBeLessThanOrEqual(16);
   });
 
   // User request, 7 December 2026: „der blaue Stift soll realistischer aussehen“.
@@ -2160,8 +2168,7 @@ describe("the photo poster's panel", () => {
     expect(plan).toContain('const a4 = medium === "a4" || onPaper || rituals || posterArrow;');
     expect(plan).toContain("{posterArrow && <PosterArrowPage ");
     expect(POSTER_ARROW_MM).toHaveLength(3);
-    // The tip says where the poster's arrows come from.
-    const html = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: false, arrow: true, picked: [], onPick: () => {} }));
-    expect(html).toMatch(/A4 page|A4-Blatt/);
+    // The guide says where the poster's arrows come from.
+    expect(EXTRA_WORDS.arrow.poster.en).toContain("A4 page");
   });
 });

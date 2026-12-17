@@ -1285,15 +1285,16 @@ function MagnetPic() {
  * Ideas for using and finishing the printed chart, at the top of the step „Drucken“ (user requests, 7 December 2026:
  * „‚im Acrylrahmen‘ soll keine Option sein … alles soll auch visuelle Hilfe bekommen“, „ganz oben … weil der User
  * überprüfen muss, was die Druckerei unterstützt“, „so kurz wie möglich“; then „man kann aktiv auswählen, was gespeichert
- * wird, für welche Variante bei ‚Fotoservice prüfen‘ man sich entscheidet“): each tile a small drawing, a title and a few
- * words, tapped on and off like a choice and saved, and the guide step after it follows what is picked (`PrintGuide`).
+ * wird, für welche Variante bei ‚Fotoservice prüfen‘ man sich entscheidet“): each tile a small drawing and a title –
+ * what to do with it stands in the guide alone (user request, 17 December 2026) –, tapped on and off like a choice
+ * and saved, and the guide step after it follows what is picked (`PrintGuide`).
  * For a poster they stand under „Fotoservice prüfen“, since what the service prints decides them. Never a shop's link,
  * a „second purchase“ tag or a print on acrylic of its own (that is the crosses' poster, same day), never „laminate
  * first“ on the Velcro tile. Velcro only where cards are swapped, the arrow only where a plan shows what is up.
  * **The tiles of a Jetzt – Dann decide its print too** (user request, 17 December 2026: a step „Extras“ before asked it
  * once more): with the arrow on it is printed to cut out, with the „Jetzt“ field on (only with cards to swap) the sheet
  * has empty frames, and with neither every card gets circles for the stickers or the pen, their number under the tiles
- * (`rings`); a line says so while the arrow is on.
+ * (`rings`).
  */
 export function PrintTips({ poster, cards, arrow, field, rings, picked, onPick }: TipsFor) {
   const t = useT();
@@ -1344,7 +1345,6 @@ export function PrintTips({ poster, cards, arrow, field, rings, picked, onPick }
       </p>
       <ul className="rw-print-tips-list">
         {shown.map((extra) => {
-          const words = EXTRA_WORDS[extra];
           const on = picked.includes(extra);
           const radio = MARKS.includes(extra);
           return (
@@ -1362,9 +1362,8 @@ export function PrintTips({ poster, cards, arrow, field, rings, picked, onPick }
                 </span>
                 <span className="rw-print-tip-head">
                   <span className="rw-print-tip-check" aria-hidden />
-                  <strong>{t(words.title)}</strong>
+                  <strong>{t(EXTRA_WORDS[extra].title)}</strong>
                 </span>
-                <span>{t(poster ? words.poster : words.paper)}</span>
               </button>
             </li>
           );
@@ -1390,19 +1389,6 @@ export function PrintTips({ poster, cards, arrow, field, rings, picked, onPick }
         )}
       </ul>
       {rings && !picked.includes("arrow") && !picked.includes("field") && <FieldCount {...rings} />}
-      {rings && picked.includes("arrow") && (
-        <p className="rw-print-tips-ask">
-          {t({
-            en: "Without the arrow, every card gets circles for stickers or a pen.",
-            de: "Ohne Pfeil bekommt jede Karte Kreise für Aufkleber oder Stift.",
-            zh: "不用箭头时，每张卡片下面会有圆圈，用来贴贴纸或打叉。",
-            hi: "तीर न हो तो हर कार्ड के नीचे स्टिकर या पेन के लिए गोले होंगे।",
-            es: "Sin la flecha, cada tarjeta lleva círculos para pegatinas o rotulador.",
-            ar: "من دون السهم تحصل كل بطاقة على دوائر للملصقات أو للقلم.",
-            ru: "Без стрелки под каждой карточкой будут кружки для наклеек или маркера.",
-          })}
-        </p>
-      )}
     </section>
   );
 }

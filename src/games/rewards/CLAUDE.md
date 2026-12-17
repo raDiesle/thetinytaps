@@ -848,8 +848,10 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   the service has), its tiles buttons that a tap picks or unpicks (`aria-pressed`, a ✓ in the corner, several at once),
   stored with the chart (`extras`, `PrintExtra`; untouched, `defaultExtras` picks stickers or crosses as the chart's
   ticks say, the arrow and Velcro where they fit), and the guide (above) follows what is picked. On a plan's Jetzt – Dann the tiles also decide what is printed (above). Each tile is a small
-  drawing, a title and a few words, in this order: **stickers first, a tile of their own apart from the crosses**, a
-  whiteboard marker's crosses, titled „Stift“: „Mit abwaschbarem Stift auf Fotopapier oder Acrylrahmen“ (user request,
+  drawing and a title, nothing more (user request, 17 December 2026: lines like „Gehen von Fotopapier und Acryl wieder
+  ab.“ and „Ohne Pfeil bekommt jede Karte Kreise …“ under the tiles were taken out) – what to do with it stands in the
+  guide's step alone; only the struck magnets say why. In this order: **stickers first, a tile of their own apart from the crosses**, a
+  whiteboard marker's crosses, titled „Stift“, in the guide „Mit abwaschbarem Stift auf Fotopapier oder Acrylrahmen“ (user request,
   7 December 2026; on a poster ordered on acrylic – so never a tile „Als Acrylglasbild“ beside them, same
   request), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet, beside a photo poster on an A4 page of its own in three sizes, `PosterArrowPage`), the „Jetzt“ field (only with cards to
   swap), and Velcro dots (only with cards to swap).
@@ -867,7 +869,7 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   blue stroke that wasn't seen as a pen. A new idea of that kind joins them with its drawing and its guide step, never
   as a question of the wizard (`rewards.test.ts`).
 - **The guide and the ideas say only the essentials** (user request, 7 December 2026: „so kurz wie möglich“): a step
-  of the guide is a title and one short line, a tile a title and a sentence or two – never a paragraph, and nothing
+  of the guide is a title and one short line, a tile its title alone – never a paragraph, and nothing
   said twice between them (`rewards.test.ts` counts the words).
 - **Every question of the wizards marks its default answer „Empfohlen“** (`OptionCard recommended`, user request, 6
   December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“), **and it is always
