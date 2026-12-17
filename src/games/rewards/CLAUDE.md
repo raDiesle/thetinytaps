@@ -1361,6 +1361,16 @@ Only on the screen: the printed card keeps its own words.
   (`photo.test.ts` checks). A generated picture that replaces an emoji must still be sharp there: at least 600 px
   square (5 cm at 300 dpi).
 - A new activity needs its `schritt-<id>` prompt and line-art twin in `bilder/prompts.ts` (`plan.test.ts` checks).
+- A new task or activity of the catalogue comes with its picture: its action goes into `TASK_ACTIONS` or
+  `ACTIVITY_ACTIONS` (who else stands in it into `CAST`, each once), and `CARD_PICTURE_QUEUE` puts it and its line-art
+  twin into the picture queue until made – in the commit that adds the entry, or `rewards.test.ts` fails. Dressing comes
+  with its undressing (Anziehen/Ausziehen, Schuhe, Jacke; user request, 17 December 2026): a routine runs both ways, so a
+  new piece to put on gets its card to take off too, the picture showing plainly the moment it comes off.
+- **Every face on a card is happy** (user request, 17 December 2026: „achte darauf, dass die Gesichter immer fröhlich
+  aussehen“): a warm smile, brows raised softly – never frowning, worried, sulky, startled or blank, also on a card about
+  something hard (the nose, the broccoli, the dentist). `HAPPY_FACE` stands in every card's prompt (`plan.test.ts`), and
+  every face is looked at magnified before a picture is kept; eight of the first cards were redrawn for it, only their
+  faces, with the old picture as the reference and their twins after them.
 - A ritual's words are for the grown-up, never on the child's card: the card is its picture like any other, the words
   open on a tap and are printed on cards of their own. They say what to say, in the family's own voice („Ich hab dich
   lieb, genau so, wie du bist“), never something that promises achievement („Ich bin der Beste“): self-statements a

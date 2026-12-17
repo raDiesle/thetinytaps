@@ -5,11 +5,11 @@ ideas P-02, P-04, P-05, P-11 to P-17 and P-20 (area P, `src/content/ideas/p-enco
 2026 from the study `mutmach-saetze` and the area's ideas, made one long page on 8 December 2026 (user request). The
 songs (P-07 to P-10, P-18, P-19) stay open; songs only when the user orders them from Suno.
 
-Published for everyone since 8 December 2026 (user decision: no „in Bearbeitung“ in a menu), while its last new
-pictures still wait in the picture queue (`ausdrucken-<id>`, `pictures.ts`: `turn-mine`, `calm-count`, `calm-jar`). In
-the built site a sheet whose pictures are not all made is left out (`sheetComplete`); the dev server shows every sheet
-with placeholders naming the file. What is left out stands in no search text either (`seo.<lang>.ts`, `/zum-ausdrucken/`): the
-calming, comfort and making-up sheets come back there with their pictures (each queue entry's `after`).
+Published for everyone since 8 December 2026 (user decision: no „in Bearbeitung“ in a menu). Its last pictures
+(`turn-mine`, `calm-count`, `calm-jar`) were made on 17 December 2026, so every sheet shows in the built site and the
+search texts (`seo.<lang>.ts`, `/zum-ausdrucken/`) name the calming, comfort and making-up sheets again. A new picture
+waits in the picture queue (`ausdrucken-<id>`, `pictures.ts`) until made; meanwhile a sheet whose pictures are not all
+made is left out of the built site (`sheetComplete`), and the dev server shows it with placeholders naming the file.
 
 ## How it plays
 
@@ -75,4 +75,6 @@ of the print root is decoded.
 - A new text gets its six translations in the same commit (`printables.test.ts` checks every key in every language and
   no Latin letters in Russian, Chinese, Hindi and Arabic).
 - Printing goes through the shared `PrintRoot`, never a rule of the game's own hiding `body > …`.
-- Once its pictures are made, the book's line gets its preview again (`bun run previews /gefuehle/`).
+- The book's line keeps its preview of the printed cards (`src/components/vorschau/zum-ausdrucken.webp`): `bun run
+  previews gefuehle` now pictures the page's top – the Mutmach-Sätze choices and a sheet's head – which looked worse
+  (17 December 2026), so look at a new one against the old before keeping it.

@@ -194,17 +194,18 @@ const MOMENTS: Record<OwnPicture, { look: "grown-up" | "two"; moment: string }> 
   },
   "turn-mine": {
     look: "two",
-    moment: "The little bear now sits on the swing and swings happily; the fox child stands nearby and watches with a smile.",
+    moment:
+      "Outdoors on the sandy playground of the reference pictures, at the same red A-frame swing: the little bear now sits on the swing and swings happily; the fox child, in its light-blue T-shirt and brown trousers, stands beside the frame and watches with a smile.",
   },
   "calm-count": {
     look: "grown-up",
     moment:
-      "The fox child, still a little cross with a slightly frowning face, sits on a cushion and holds up one paw showing three fingers, counting; Mama Fox, in a blue dress, sits beside it and holds up three fingers too, counting along calmly.",
+      "The fox child, still a little cross with a slightly frowning face, sits on a cushion and holds up one paw with exactly three fingers raised (thumb, first and middle finger), counting; Mama Fox, in a blue dress, sits beside it and holds up exactly three fingers too, counting along calmly. Not two fingers, not a V sign.",
   },
   "calm-jar": {
     look: "grown-up",
     moment:
-      "The little bear sits on a soft rug in a cosy corner and holds a big clear jar of water in both paws; colourful glitter swirls inside the jar and slowly sinks to the bottom (all of it stays inside the closed jar), and he watches it, calming down. Papa Bear, in a checked shirt, sits beside him and watches the jar too.",
+      "The little bear sits on a soft rug in a cosy corner and holds a big clear jar of water in both paws; colourful glitter swirls inside the jar and slowly sinks to the bottom (all of it stays inside the closed jar), and he watches it, calming down. Papa Bear – a grown-up brown bear like the bears of the third reference picture, no fox – in a red-and-white checked shirt, sits beside him and watches the jar too; his whole head is in the picture.",
   },
 };
 
@@ -244,6 +245,9 @@ const MADE = new Set<OwnPicture>([
   "waiting",
   "turn-play",
   "turn-give",
+  "turn-mine",
+  "calm-count",
+  "calm-jar",
 ]);
 
 /** The new pictures while they are not made. */
@@ -257,6 +261,6 @@ export const PRINTABLES_PICTURE_QUEUE: QueuedPicture[] = OWN_PICTURES.filter((id
   quality: 72,
   ref: REFS,
   after:
-    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it on the long page): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once a sheet's pictures are all made it shows in the built site by itself (`sheetComplete`); then `bun run previews /gefuehle/`, and the search texts of `/zum-ausdrucken/` name the sheets again, in all seven languages (calming and comfort cards, the cosy corner's sign, making up, „I'm next!“; taken out on 16 December 2026, the words are in `git log -S\"Calming cards\" -- src/content/seo.en.ts`).",
+    "Look at it in the dev server (`/zum-ausdrucken/`, the sheet using it on the long page): one or two children only as the prompt says, the grown-up named, nothing floating, no words in the picture, every fox and bear in clothes. Once a sheet's pictures are all made it shows in the built site by itself (`sheetComplete`); then the book's line keeps its preview unless a new `bun run previews gefuehle` pictures the cards better (CLAUDE.md), and the search texts of `/zum-ausdrucken/` name the sheets again, in all seven languages (calming and comfort cards, the cosy corner's sign, making up, „I'm next!“; taken out on 16 December 2026, the words are in `git log -S\"Calming cards\" -- src/content/seo.en.ts`).",
   date: "2026-12-07",
 }));

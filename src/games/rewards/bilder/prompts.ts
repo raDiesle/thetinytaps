@@ -56,19 +56,26 @@ const TASK_ACTIONS: Record<string, string> = {
   hand: `walks on a pavement holding the paw of ${MAMA}, seen from the side, both smiling`,
   abschied: "waves goodbye with a big smile, a little backpack on its back, an open door behind it",
   helfen: "waters a flower pot with a small green watering can",
+  schnuller: "puts its dummy (pacifier) into a small gift box with a ribbon, proud",
+  schlafanzug: "pulls on striped pyjama trousers, sitting on the edge of a bed",
+  kaemmen: "combs the fur on its head with a small comb in front of a round mirror",
+  trinken: "drinks from a small cup with both paws, eyes happily closed",
+  // The undressing beside each dressing (user request, 17 December 2026): the moment a piece comes off, plainly not on.
+  ausziehen:
+    "sits on a small stool in its white vest and underpants and pulls its blue trousers off one foot, its light blue T-shirt already lies folded on the stool beside it",
+  "schuhe-aus": "sits on a low step in a hallway and pulls a red shoe off one foot, the other red shoe already stands on a low shoe rack beside it",
+  "jacke-aus":
+    "seen from the front, turned towards the viewer with its smiling face, hangs its yellow rain jacket on a low coat hook beside it, in its light blue T-shirt; the hook board is small and wholly in the picture",
+  hausschuhe: "slips its feet into a pair of soft green slippers with little fox ears, sitting on the floor",
+  muetze: "pulls a red woolly hat with a pompom over its ears, red mittens already on its paws, a scarf round its neck",
+  gummistiefel: "steps into a pair of yellow rain boots, holding on to the top of one boot with both paws",
+  gesicht: "washes its face with both paws at a small sink, a few water drops, a towel hanging beside the sink",
+  windel: `lies on its back on a changing mat and laughs, holding its own feet, while ${MAMA} closes a fresh white diaper on it`,
+  toilette:
+    "sits on a small child's seat on a big white toilet, its feet on a little step stool, trousers down at the ankles, the T-shirt covers the tummy, only fur shows",
+  waesche: "drops a pair of socks into a round laundry basket that is already half full of clothes",
+  abraeumen: "puts its plate and cup into an open dishwasher, standing on tiptoe",
 };
-
-/** Tasks parents asked for that the catalogue has no emoji for yet; pictures would let them in. */
-const MORE_TASKS: { id: string; use: string; action: string }[] = [
-  {
-    id: "schnuller",
-    use: "Schnuller abgeben (fehlt im Katalog, es gibt kein Emoji dafür)",
-    action: "puts its dummy (pacifier) into a small gift box with a ribbon, proud",
-  },
-  { id: "schlafanzug", use: "Schlafanzug anziehen (fehlt im Katalog)", action: "pulls on striped pyjama trousers, sitting on the edge of a bed" },
-  { id: "kaemmen", use: "Haare kämmen (fehlt im Katalog)", action: "combs the fur on its head with a small comb in front of a round mirror" },
-  { id: "trinken", use: "Wasser trinken (fehlt im Katalog)", action: "drinks from a small cup with both paws, eyes happily closed" },
-];
 
 /** What Tapsi does on each card of the Tagesplan, by activity id: one moment of the day a toddler knows. */
 const ACTIVITY_ACTIONS: Record<string, string> = {
@@ -95,7 +102,62 @@ const ACTIVITY_ACTIONS: Record<string, string> = {
   geburtstag:
     "sits at a little table in front of a round birthday cake with three lit candles (small yellow flames, no glow), a paper party hat on its head, beaming, two balloons behind it",
   urlaub: "stands barefoot on a sunny sandy beach with a red bucket and spade, a small sandcastle beside it, blue sea waves behind",
+  // From other families' visual schedules and a Kita's day (research „tagesplan-karten“, 17 December 2026).
+  snack: "sits on a small chair and bites into a red apple, a few slices of cucumber on a small plate beside it",
+  morgenkreis:
+    "sits cross-legged on a round blue rug together with a little white rabbit friend and a little brown bear friend, the three facing each other, all clapping their paws and singing",
+  abholen: `runs with open arms towards ${MAMA}, who kneels at a small open garden gate with her arms open, both beaming; only the gate and a bit of fence, no building`,
+  tagesmutter:
+    "waves hello to a kind lady bear with an apron, who stands in an open front door and waves back; only the door in its frame with a doormat, no house round it",
+  autofahren:
+    "sits in a child car seat in the back of a small red car, seen from the side through the open window, holding a soft toy and looking out happily; the car has no face",
+  bus: "sits at the window of a big yellow city bus and waves out, seen from the side; the whole bus shows and has no face",
+  spazieren: "walks along a park path with colourful autumn leaves, holding a small leaf up in one paw",
+  laufrad: "rides a small red balance bike without pedals, wearing a blue helmet, feet pushing off the ground",
+  sandkasten: "sits in a sandbox and fills a red bucket with a small shovel, a sand cake shaped by a mould in front of it",
+  garten: "kneels in a garden bed and pulls a big orange carrot out of the soil, a sunflower behind it",
+  pfuetzen: "jumps into a puddle in yellow rain boots and a yellow rain jacket, water splashing up on both sides, laughing",
+  schnee: "sits on a small wooden sledge sliding down a gentle snowy hill, wearing a red woolly hat, scarf and mittens, laughing",
+  puzzle: "sits on the floor and puts the last piece into a big wooden puzzle with a picture of a cow",
+  kneten: "squeezes and rolls colourful play dough on a little table, a play-dough snail and a ball in front of it",
+  basteln: "glues paper shapes onto a sheet with a glue stick at a little table, child's safety scissors and coloured paper beside it",
+  singen: "stands and sings into a red toy microphone held in one paw, mouth wide open, eyes open and bright, a few music notes floating in the air",
+  tanzen: "dances, spinning on one foot with both arms up, a few music notes in the air",
+  kochen: `stands on a small step stool at the kitchen counter beside ${PAPA}, both stirring a big bowl of salad with wooden spoons; no stove, no flames`,
+  tiere: "kneels and fills a small bowl with cat food for a fluffy grey cat, who eats happily",
+  ruhe: "lies relaxed in a big soft beanbag with a soft toy rabbit on its tummy, eyes open, smiling contentedly",
+  kuscheln: `cuddles on a sofa with ${MAMA}, both arms round her, a soft blanket over their legs`,
+  zoo: "stands at a low wooden fence at the zoo and looks up at a friendly young grey elephant behind it, pointing at it; the whole elephant with its tail fits in the picture",
+  bibliothek:
+    "sits on a little green cushion in front of a low shelf full of colourful books, holding an open picture book (the pages show only pictures); no other cushions, no shadows on the floor",
+  zahnarzt: "sits in a dentist's chair and opens its mouth wide, laughing, while a friendly dentist bear in a white coat holds a small mirror",
+  friseur:
+    "sits on a booster cushion on a hairdresser's chair with a cape round its neck, beaming into a mirror, while a friendly hairdresser bear holds a comb and scissors",
 };
+
+/**
+ * Who else stands on a task's or card's picture, by id; Tapsi alone where nobody is named. Every one once, since
+ * Gemini otherwise draws a second Mama or a crowd of children.
+ */
+const CAST: Record<string, string> = {
+  windel: "Exactly two characters, each once: Tapsi and Mama fox.",
+  abholen: "Exactly two characters, each once: Tapsi and Mama fox.",
+  kochen: "Exactly two characters, each once: Tapsi and Papa fox.",
+  kuscheln: "Exactly two characters, each once: Tapsi and Mama fox.",
+  tagesmutter: "Exactly two characters, each once: Tapsi and the lady bear.",
+  zahnarzt: "Exactly two characters, each once: Tapsi and the dentist bear.",
+  friseur: "Exactly two characters, each once: Tapsi and the hairdresser bear; the mirror shows only Tapsi's smiling face.",
+  tiere: "Exactly two characters, each once: Tapsi and the grey cat.",
+  zoo: "Exactly two characters, each once: Tapsi and the elephant.",
+  morgenkreis: "Exactly three characters, each once: Tapsi, the rabbit and the bear cub.",
+};
+
+/**
+ * Tapsi's face on every card (user request, 17 December 2026: „achte darauf, dass die Gesichter immer fröhlich
+ * aussehen“): eight of the first cards came back frowning, worried, startled or blank and were redrawn.
+ */
+export const HAPPY_FACE =
+  "Tapsi's face plainly shows that it is happy: a big warm smile with the corners of the mouth curved up, soft eyebrows raised in a friendly curve – never frowning, worried, sulky, startled or blank, also while it concentrates; open eyes are bright and cheerful. Everyone else in the picture smiles kindly too.";
 
 /** What Tapsi (and its parents) do on each reward's picture, by catalogue id. */
 const REWARD_SCENES: Record<string, string> = {
@@ -140,16 +202,13 @@ const task = (id: string, use: string, action: string): PicturePrompt => ({
   id: `aufgabe-${id}`,
   file: `${DIR}/aufgabe-${id}.webp`,
   use,
-  prompt: `${REF_ONLY}${STYLE} ${STICKER} ${TAPSI}, ${action}. Tapsi is the only character.`,
+  prompt: `${REF_ONLY}${STYLE} ${STICKER} ${TAPSI}, ${action}. ${HAPPY_FACE} ${CAST[id] ?? "Tapsi is the only character."}`,
   // At least 600 px, so a card is still sharp as a 5 cm photo print at 300 dpi.
   options: "--transparent --size 768",
   ref: [TAPSI_REF],
 });
 
-const TASK_PROMPTS = [
-  ...TASKS.map((t) => task(t.id, `Aufgabe „${t.label.de}“ (statt ${t.emoji})`, TASK_ACTIONS[t.id])),
-  ...MORE_TASKS.map((t) => task(t.id, t.use, t.action)),
-];
+const TASK_PROMPTS = TASKS.map((t) => task(t.id, `Aufgabe „${t.label.de}“ (statt ${t.emoji})`, TASK_ACTIONS[t.id]));
 
 /** The cards of the Tagesplan: like a task's picture, a moment Tapsi lives through. */
 const STEP_PROMPTS: PicturePrompt[] = ACTIVITIES.map((a) => ({
@@ -347,6 +406,26 @@ export const RITUAL_PICTURE_QUEUE: QueuedPicture[] = [...RITUAL_PROMPTS, ...NIGH
     ...(p.options.includes("--transparent") ? { transparent: true } : {}),
     ref: p.ref,
     date: p.id.startsWith("nacht-") ? "2026-11-05" : "2026-11-04",
+  }));
+
+/**
+ * The tasks' and Tagesplan cards' pictures with their line-art twins as the picture queue takes them, until they are
+ * made: a card new in the catalogue waits here for its picture (user request, 17 December 2026: many more cards).
+ */
+export const CARD_PICTURE_QUEUE: QueuedPicture[] = [...TASK_PROMPTS, ...STEP_PROMPTS]
+  .flatMap((p) => [p, lineArt(p)])
+  .filter((p) => !picture(p.id))
+  .map((p) => ({
+    id: p.id,
+    file: p.file,
+    use: p.use,
+    prompt: p.prompt,
+    style: "",
+    aspect: "1:1",
+    size: p.options.match(/--size (\d+)/)?.[1],
+    ...(p.options.includes("--transparent") ? { transparent: true } : {}),
+    ref: p.ref,
+    date: "2026-12-17",
   }));
 
 /**
