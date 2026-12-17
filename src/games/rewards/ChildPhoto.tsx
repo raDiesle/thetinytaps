@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { type Figure, useFigure } from "@/lib/common";
 import { type Texts, useT } from "@/lib/language";
-import { type ChartPhoto, frameRatio, type PhotoPlace, photoPlaceOf } from "./chartPhoto";
+import { type ChartPhoto, frameRatio } from "./chartPhoto";
 import { photoUrl } from "./photoStore";
 import { picture } from "./pictures";
 import { GhostNote, NOT_PRINTED_TIP, SheetAction } from "./SheetAction";
@@ -26,21 +26,6 @@ export const PHOTO_STAYS: Texts = {
   es: "La foto se queda en este dispositivo y nunca se envía.",
   ar: "تبقى الصورة على هذا الجهاز ولا تُرسَل أبدًا.",
   ru: "Фото остаётся на этом устройстве и никуда не отправляется.",
-};
-
-/** The names of the places, in the photo's window. */
-export const PHOTO_PLACE_NAMES: Record<PhotoPlace, Texts> = {
-  "top-left": { en: "Top left", de: "Oben links", zh: "左上角", hi: "ऊपर बाईं ओर", es: "Arriba a la izquierda", ar: "أعلى اليسار", ru: "Вверху слева" },
-  "top-right": { en: "Top right", de: "Oben rechts", zh: "右上角", hi: "ऊपर दाईं ओर", es: "Arriba a la derecha", ar: "أعلى اليمين", ru: "Вверху справа" },
-  title: {
-    en: "Beside the heading",
-    de: "Neben der Überschrift",
-    zh: "标题旁边",
-    hi: "शीर्षक के पास",
-    es: "Junto al título",
-    ar: "بجانب العنوان",
-    ru: "Рядом с заголовком",
-  },
 };
 
 /** The photo's object URL once read from the store; undefined while it is read, null where it is not on this device. */
@@ -78,17 +63,14 @@ export function usePhotoUrls(keys: readonly string[]): ReadonlyMap<string, strin
   return urls;
 }
 
-/** Whether a sheet's head lays out a photo in a corner: the photo is there (or still being read). */
-export const photoInCorner = (photo: ChartPhoto | undefined): boolean => !!photo && photoPlaceOf(photo) !== "title";
-
 /**
- * The head's class and sizes for its photo, the board's and the plan's alike: a photo in a corner makes the head as
- * tall as itself, so the cards below make room for it (never lie under it).
+ * The head's class and sizes for its photo, the board's and the plan's alike: the photo makes the head as tall
+ * as itself, so the cards below make room for it (never lie under it).
  */
 export function photoHead(photo: ChartPhoto | undefined): { className: string; style?: CSSProperties } {
   if (!photo) return { className: "rw-head" };
   return {
-    className: `rw-head rw-head-portrait rw-head-portrait-${photoPlaceOf(photo)}`,
+    className: "rw-head rw-head-portrait",
     style: { "--rw-portrait-ratio": frameRatio(photo) } as CSSProperties,
   };
 }
@@ -96,28 +78,28 @@ export function photoHead(photo: ChartPhoto | undefined): { className: string; s
 /**
  * Where the example stands and its shape: beside the heading, as small as the heading's line, so the head takes no room
  * the print would not take (user request, 6 December 2026: „Bearbeiten“ as close as it can be to the print view – the
- * example in the top left corner made the head taller and every card below smaller). A chosen photo goes to its own
- * place (top left by default) and the head makes room for it there, on paper too.
+ * example in the top left corner made the head taller and every card below smaller). A chosen photo stands
+ * in the top left corner and the head makes room for it there, on paper too. It lies, as a chosen photo does at first.
  */
-const EXAMPLE_PHOTO: ChartPhoto = { key: "", place: "title", ratio: 4 / 5 };
+const EXAMPLE_PHOTO: ChartPhoto = { key: "", ratio: 5 / 4 };
 
 /** The example photos of a made-up child (painted by Gemini, `EXAMPLE_PHOTO_QUEUE`), the boy's and the girl's by „Wer spielt?“. */
 const EXAMPLE_PICTURES: Record<Figure, string> = { boy: "beispiel-kind-junge", girl: "beispiel-kind-maedchen" };
 
 /**
  * The photo of the child on a sheet (user request, November 2026), the same on screen, on paper and while the chart is
- * made: a print with a white rim, a little askew, held by a strip of tape – still, no animation. While the chart is
- * made it carries the sheet's ⚙️ / 🗑️ (`SheetAction`), and a tap on it opens its window like ⚙️ (`data-edit="photo"`).
+ * made: as the photo window drew it, its frame in the picture itself (the sheet adds no rim of its own, or
+ * „Ohne“ would still have one), a little askew, held by a strip of tape – still, no animation. While the chart is
+ * made it carries the sheet's ⚙️ / 🗑️ (`SheetAction`), and a tap on it opens the photo window like ⚙️ (`data-edit="photo"`).
  * Without a photo, while the chart is made, an example stands in its place (`ExamplePortrait`) – never on paper.
  */
 export function ChildPhoto({ photo, editing }: { photo: ChartPhoto | undefined; editing: boolean }) {
   const t = useT();
   const url = usePhotoUrl(photo?.key);
   if (!photo || url === null) return editing ? <ExamplePortrait /> : null;
-  const place = photoPlaceOf(photo);
   return (
     <span
-      className={`rw-portrait rw-portrait-${place}`}
+      className="rw-portrait"
       style={{ "--rw-portrait-ratio": frameRatio(photo) } as CSSProperties}
       data-edit={editing ? "photo" : undefined}
       role={editing ? "button" : undefined}
@@ -174,7 +156,7 @@ function ExamplePortrait() {
   });
   return (
     <span
-      className="rw-portrait rw-portrait-title rw-portrait-example rw-ghost"
+      className="rw-portrait rw-portrait-example rw-ghost"
       style={{ "--rw-portrait-ratio": frameRatio(EXAMPLE_PHOTO) } as CSSProperties}
       data-edit="add-photo"
       role="button"
@@ -202,24 +184,6 @@ function ExampleFace() {
     <svg className="rw-portrait-face" viewBox="0 0 40 50" aria-hidden>
       <circle cx="20" cy="19" r="9" />
       <path d="M4 50c1.5-10 7.5-15.5 16-15.5S34.5 40 36 50" />
-    </svg>
-  );
-}
-
-/** A small sheet with the photo's place on it, for the place's choice in the photo's window. */
-export function PhotoPlacePic({ place }: { place: PhotoPlace }) {
-  // The sheet, its heading as a line and its cards as squares below; the photo a filled frame at its place.
-  const photo = place === "top-left" ? { x: 5, y: 5, w: 11, h: 13 } : place === "top-right" ? { x: 32, y: 5, w: 11, h: 13 } : { x: 9, y: 6, w: 6, h: 7 };
-  const title = place === "top-left" ? { x: 19, w: 18 } : place === "top-right" ? { x: 8, w: 18 } : { x: 17, w: 18 };
-  const top = place === "title" ? 16 : 22;
-  return (
-    <svg className="rw-portrait-place-pic" viewBox="0 0 48 36" aria-hidden>
-      <rect x="1" y="1" width="46" height="34" rx="3" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
-      <rect x={title.x} y={place === "title" ? 8.5 : 10} width={title.w} height="2.5" rx="1" fill="currentColor" />
-      {[0, 1, 2, 3].map((i) => (
-        <rect key={i} x={6 + i * 9.5} y={top} width="7.5" height={33 - top - 3} rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
-      ))}
-      <rect x={photo.x} y={photo.y} width={photo.w} height={photo.h} rx="1" fill="#f6c453" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   );
 }

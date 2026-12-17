@@ -748,15 +748,18 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   it grew and got the rail, user feedback, November 2026). The top board holds two such groups (user request, 8 December
   2026): „Alltagshelfer“ under the calendar, the Timer, Zähne and Töpfchen, and „Vorlesegeschichten“
   (`READ_ALOUD_STORIES`) under the stories told in chapters (`Game.series`: Abstillen to Schlafen and the everyday
-  stories), which stand as one series in one cloth (`SERIES_COLOUR`), a little apart from the routines (`SERIES_GAP`) –
+  stories), which stand as one series in one cloth, a little apart from the routines (`SERIES_GAP`) –
   no bookends and no mark of its own on each label (user request, 8 December 2026: Tapsi's head on top looked like the
   girl's sticker, the wooden bookends with a moon looked odd) –; each rail is measured in the page from its first book to
   its last (`useGroupRails`). Each group has its own colour, rail and sign alike (`GroupSign group`, `data-group` in
   `bookshelf-books.css`): the helpers sunny yellow, the stories plum, the learning games leaf green – the rail of
   coloured metal, the sign painted over its grain – never three alike brown signs on brass, which looked like one group
   and hardly showed on the board (user request, 8 December 2026; `groupSigns.test.ts`); a new group gets a colour of its
-  own. The series ends in „More Stories“, the everyday stories searched for less, as a pile of books
-  lying flat, one per sort of its stories, each in a bright cloth of its own with the sort's short name across its spine
+  own. **Every book wears the colour of its group's sign** (`GROUP_CLOTH`; user request, 17 December 2026: a colour per
+  book made the shelf a jumble, with nothing for the eye to hold on to): the helpers' spines and the calendar's stand
+  yellow, the stories and their pile plum, the learning games' covers green, the paper labels tinted with it – never a
+  cloth of a single book's own again, which the picture on it tells apart well enough. The series ends in „More Stories“, the everyday stories searched for less, as a pile of books
+  lying flat, one per sort of its stories, each in the stories' plum with the sort's short name across its spine
   on a paper label in one line (`SORT_SPINES`, in every app language), and „More Stories“ in two lines on a paper tag
   standing on top (`Game.stack`, `ShelfStack`, `TagLines`; user choice of six drafts, 8 December 2026 – a crate holding
   the one book came first): a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
@@ -766,7 +769,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   pile. They are books to take, so bright and glowing, never the filler piles' `.shelf-lying`, which only rock. A new story told in chapters joins the series (`series: true`) and stands with it; a new
   routine stands left of it. And the picture books standing together on one board just so
   by „Lernspiele“ on the board under them (`labelOf`), its rail only under the picture books – a toy standing among
-  them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026); such a sign hangs only a little below its board, never over a
+  them (Tippzauber's poster) is no learning game and stays outside it (`groupWidth`, user feedback, 25 November 2026), taped at the far left of the back panel, its tape clear of the wall and its paper below the sign hanging from the board above (`POSTER_LEFT`, `POSTER_UNDER_SIGN`, user request, 17 December 2026); such a sign hangs only a little below its board, never over a
   book on the board below (measure it at 844×390, where it comes closest). No words are carved into the back panel any more (user request, 29 November 2026: „Für Groß & Klein“ and its sentence took the books' room, on every screen): the shelf says nothing in words but the name on its sign and the groups' signs, and the way to the texts for grown-ups is the small wooden „i“ block at the shelf's bottom left (see below; `content.test.ts` fails on any `shelf-carving` left). Every picture book's cover shows a picture painted for its
   book (`src/components/bilder/cover-<category>.webp`, made with `/bild-erzeugen`, user decision, October 2026), never
   emojis: a new category gets one with it (`content.test.ts` checks).
@@ -1299,9 +1302,9 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   Behind the cards a world stays plain: Lebendige Welten's meadow shows only its hills – the barn, fence and trees that
   stood on it were clutter behind the menu and were taken out (user feedback, November 2026; `Worlds.test.ts`); never
   bring back a drawn farm or trees there.
-  Every card has a `blurb`: one short line for grown-ups, shown only on tablets and computers with room for it; on a
-  picture book's cover it lies low, as far from the picture as the title (it once touched the picture, user feedback,
-  November 2026).
+  Every card has a `blurb`: one short line for grown-ups, shown only on tablets and computers with room for it – never
+  on a picture book's cover, which shows its title and picture alone (user request, 17 December 2026; there the line is
+  only the tooltip).
 - A game still being built is marked `unfinished: true` in `CATEGORIES` (user decision, November 2026): it stands
   neither on the shelf nor in its book, its page carries `noindex` and stays out of the sitemap (its texts wait in
   the `seo.<lang>.ts` files), and it is reached only from „🚧 In Arbeit“ on `/management/`, where its ✕ leads back.

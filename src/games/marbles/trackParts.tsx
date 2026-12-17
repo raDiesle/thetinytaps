@@ -1,5 +1,5 @@
 // The drawn parts of the marble run's wall (`Run` in TrackLevel.tsx draws them; the spots' parts are in spotParts.tsx): the
-// shelf, xylophones, switch, barrier, looping, drums, chimes, tunnel, and the wooden world (`WOODEN`) the other worlds replace,
+// shelf, xylophones, switch, kicking boot, looping, drums, chimes, tunnel, and the wooden world (`WOODEN`) the other worlds replace,
 // with its own stretch down the lower wall (helix tower, step lifter, tipping troughs).
 import { memo, useId, type PointerEvent, type ReactNode } from "react";
 import { VIEW_W, wobble, decay } from "./level";
@@ -15,11 +15,9 @@ import {
   CHIME_BEAM,
   CHIMES,
   DRUMS,
-  GATE,
   HOPPER,
   LOOP,
   LOOP_OUT,
-  ROW2,
   ROW3,
   ROW4B,
   ROW7,
@@ -41,6 +39,8 @@ import { TrackRail, useLook } from "./trackLook";
 import { anyStirring, Piece as Layer, stirring } from "./trackPieces";
 import { RIDER_R, type Rider, RiderBall, type RiderLook } from "./riders";
 import { WOOD_TOYS } from "./woodSpots";
+import { RubberBoot } from "./boots";
+import { DRAWN_BACK, KICKER } from "./kicker";
 
 /** The flag springs up out of the full basket; then the level is done. */
 const FLAG_MS = 500;
@@ -388,35 +388,29 @@ export function Switch({ angle }: { angle: number }) {
   );
 }
 
-/** Where the barrier's arm hangs from, high enough for every thing to pass under the lifted arm. */
-const gatePivot = (): Pt => ({ x: GATE.x - 8, y: rowY(ROW2, GATE.x) - 100 });
+/** Where the boot turns on the wall as a whole, hanging straight down: its box, with the leg's round top. */
+const BOOT_BOX = { x: KICKER.x - 54, y: KICKER.y - 18, w: 84, h: 142 };
 
 /**
- * The barrier before the funnel (K-02): a red-and-white arm hanging from a
- * round green sign with a tick on the wall, always swung up to the left, so
- * nothing waits behind it for a tap (user request, 24 November 2026); it
- * wobbles `rang` seconds after a tap.
+ * The boot that kicks everything rolling along row 2 on towards the third spot (K-27; in place of a barrier with a green
+ * tick that did nothing any more, user request, 17 December 2026), each world's its own (`TrackTheme.Boot`). `angle` is
+ * 0 hanging straight down; drawn back it lies in the wall's svg, and while it moves it is a layer turned as a whole.
  */
-export function Gate({ rang }: { rang: number }) {
-  const p = gatePivot();
-  const length = 118;
+export const Kicker = still(function Kicker({ angle }: { angle: number }) {
+  const { Boot, post } = useLook();
   return (
     <g>
-      <rect x={GATE.x - 85} y={p.y - 80} width="95" height="210" fill="transparent" />
-      <g transform={`translate(${p.x} ${p.y}) rotate(${90 + wobble(rang, 6, 20, 5)})`}>
-        <rect x="-8" y="-4" width="16" height={length} rx="8" fill="#fff" stroke={INK} strokeWidth="3" />
-        {[14, 46, 78].map((y) => (
-          <rect key={y} x="-6.5" y={y} width="13" height="16" fill="#ff5d73" />
-        ))}
-        <rect x="-8" y="-4" width="16" height={length} rx="8" fill="none" stroke={INK} strokeWidth="3" />
-      </g>
-      <g transform={`translate(${p.x} ${p.y}) rotate(${wobble(rang, 14, 16, 3)})`}>
-        <circle r="30" fill="#3ec300" stroke={INK} strokeWidth="4" />
-        <path d="M-13 1 L-4 10 L14 -9" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
+      <rect x={KICKER.x - 34} y={KICKER.y - 56} width="164" height="92" fill="transparent" />
+      <circle cx={KICKER.x} cy={KICKER.y} r="25" fill={post} stroke={INK} strokeWidth="3" />
+      <Layer layer="front" rest={angle === DRAWN_BACK} box={BOOT_BOX} turn={{ deg: angle, ...KICKER }}>
+        <g transform={`translate(${KICKER.x} ${KICKER.y})`}>
+          <Boot />
+          <circle r="5" fill={INK} />
+        </g>
+      </Layer>
     </g>
   );
-}
+});
 
 /** The wall at a turn, with a round bumper where the marble hits it; the bumper flashes `age` seconds after a hit. */
 export const Wall = still(function Wall({ turn, index, age }: { turn: Turn; index: number; age: number }) {
@@ -774,6 +768,7 @@ export const WOODEN: TrackTheme = {
   shelf: "#b8763d",
   hopper: "#8e7dff",
   tunnel: { fill: "#3ec300", lines: "#2a9100" },
+  Boot: RubberBoot,
   Thing: WoodenThing,
   release: { marble: playPop, tennis: playBoing, iron: playRumble, apple: () => playKnock(480), bubble: playBlub },
   landSound: (kind) => (kind === "iron" ? playThump() : playPlop()),

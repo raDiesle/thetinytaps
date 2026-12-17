@@ -150,6 +150,27 @@
   box-shadow: inset 0 3px 8px #3d304540;
 }
 
+/* The list's sign lit by the guide's button: yellow, with a red-golden ring and halo round it on a layer of its own
+   behind the capsule, which swells a few times and then stays still (`WorldSwitch`). */
+.rw-world.rw-world-lit {
+  background: var(--sunshine);
+}
+
+.rw-world-glow {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: -1;
+  width: 58px;
+  border-radius: 999px;
+  background: #ff8a3d;
+  box-shadow:
+    0 0 0 6px #ff8a3d,
+    0 0 0 10px #ffd23f,
+    0 0 22px 16px #ffb30099;
+  pointer-events: none;
+}
+
 .rw-world:focus-visible {
   outline: 3px solid var(--ocean);
   outline-offset: -6px;
@@ -390,7 +411,8 @@
   background: var(--rw-step-track);
 }
 
-.rw-stepper-done:not(:last-child)::after {
+.rw-stepper-done:not(:last-child)::after,
+.rw-stepper-now:has(+ .rw-stepper-done)::after {
   background: var(--rw-step-done);
 }
 
@@ -560,12 +582,6 @@
   min-width: 0;
 }
 
-/* A line after a choice with where to find what it needs („Acrylrahmen gibt es zum Beispiel hier.“). */
-.rw-shop-line {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
 /* A question and its answers as cards: a picture of what comes out, its name, and what speaks for and against it. */
 .rw-options-row {
   margin: 0;
@@ -589,7 +605,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 14px;
   /* Room for the big „Empfohlen“ ribbon, which lies above its card's name, over the edge. */
-  padding-top: 26px;
+  padding-top: 31px;
 }
 
 .rw-option {
@@ -623,6 +639,26 @@
 .rw-option-cell > .rw-option {
   flex: 1;
   min-width: 0;
+}
+
+/* The card measures itself: where it is wide enough, what it says stands right of its picture instead of under it, so
+   the card is low (user request, 17 December 2026: „rechts neben das Bild“). */
+.rw-option-cell {
+  container: rw-option / inline-size;
+}
+
+@container rw-option (min-width: 380px) {
+  .rw-option-told > .rw-option {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 10px 14px;
+  }
+
+  .rw-option-told > .rw-option > .rw-option-head {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The radio and the name in one line on the card's top: what is picked is seen at a glance. */
@@ -800,13 +836,27 @@
 }
 
 .rw-wiz-question .rw-option-pic > svg {
-  max-height: 56px;
+  max-height: 76px;
 }
 
 .rw-wiz-question .rw-option-points {
   grid-column: 1 / -1;
   font-size: 0.8rem;
   line-height: 1.25;
+}
+
+/* Where the card is wide, its line stands beside the drawing here too. */
+@container rw-option (min-width: 380px) {
+  .rw-wiz-question .rw-option-told > .rw-option {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+  }
+
+  .rw-wiz-question .rw-option-told > .rw-option > .rw-option-points {
+    grid-column: 3;
+    grid-row: 2;
+    font-size: 0.9rem;
+  }
 }
 
 /* „Empfohlen“ small on the questions' low cards. */
@@ -846,12 +896,12 @@
 
   .rw-wiz-question .rw-option-title {
     min-width: 0;
-    font-size: 0.85rem;
+    font-size: 0.92rem;
     line-height: 1.15;
   }
 
   .rw-wiz-question .rw-option-pic > svg {
-    max-height: 28px;
+    max-height: 36px;
   }
 
   .rw-wiz-question .rw-option-note {
@@ -860,11 +910,11 @@
 
   /* On the low cards the ribbon is a little smaller, and still lies wholly above the card's name. */
   .rw-wiz-question .rw-options-cards {
-    padding-top: 24px;
+    padding-top: 28px;
   }
 
   .rw-wiz-question .rw-option-badge {
-    top: calc(4px - 1.95em);
+    top: calc(0px - 1.95em);
     font-size: 0.95rem;
   }
 }
@@ -888,9 +938,9 @@
   aspect-ratio: 297 / 210;
 }
 
-/* The whole preview is one tap to „Bearbeiten“; under a mouse it is ringed in yellow like the picked card, which goes on
-   at a tap too. */
-.rw-wiz-to-edit {
+/* One button over the whole preview: a tap never goes on but lays the slip below over it (user request, 17 December
+   2026), so it has neither the hand nor the yellow ring of what goes on. */
+.rw-wiz-tap {
   position: absolute;
   inset: 0;
   z-index: 10;
@@ -898,13 +948,80 @@
   border: 0;
   border-radius: 12px;
   background: none;
+  cursor: default;
+}
+
+/* The slip over a tapped preview: step by step, the question above first. At the sheet's top, right under the cards it
+   speaks of; its box is always there for screen readers, empty until then, and never in the way of a tap. */
+.rw-wiz-told {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 11;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  pointer-events: none;
+}
+
+.rw-wiz-told > span {
+  max-width: 30rem;
+  padding: 10px 16px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper-grain), #fff6c9;
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.rw-wiz-told strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+/* The two kinds most want, with „Mehr“ as a narrow slip beside them for the other three (user request, 17 December
+   2026): quieter than the cards, with no radio, since it is no answer. */
+.rw-wiz-question .rw-kinds-first .rw-options-cards {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.rw-kinds-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 84px;
+  margin: 0 0 26px;
+  padding: 8px 12px;
+  border: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
   cursor: pointer;
 }
 
-@media (hover: hover) {
-  .rw-wiz-to-edit:hover {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
-  }
+.rw-kinds-more:hover {
+  border-color: var(--ink);
+}
+
+.rw-kinds-more:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-kinds-more-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.rw-kinds-more-dots > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
 }
 
 /* „Empfohlen“ on the choice that suits most homes: a red prize ribbon with a golden star, stuck on askew over the card's
@@ -916,8 +1033,8 @@
 .rw-option-badge {
   position: absolute;
   /* Above the card's name, never over it: the face is 1.65em high and the tilt lowers its far end by about 0.3em, so
-     its bottom stays in the card's top padding (12px, here 10px of it). */
-  top: calc(10px - 1.95em);
+     its bottom – and the ribbon's tail, 0.4em lower – stays in the card's top padding. */
+  top: calc(5px - 1.95em);
   inset-inline-end: 14px;
   font-size: 1.2rem;
   z-index: 2;
@@ -1001,18 +1118,22 @@
 .rw-option-pic > svg {
   display: block;
   width: 100%;
-  max-width: 220px;
+  max-width: 270px;
   height: auto;
+  max-height: 42vh;
 }
 
 .rw-option-note {
   opacity: 0.85;
 }
 
+/* The card's eye catcher (user request, 17 December 2026): its name well above every other size on the card. */
 .rw-option-title {
   align-self: center;
-  font-size: 1.05rem;
+  font-size: 1.5rem;
   font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 /* The chosen card's name gets the book's highlighter, as every choice that is on (`book-highlight-words`). */
@@ -1031,8 +1152,8 @@
 .rw-option-points {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-size: 0.85rem;
+  gap: 5px;
+  font-size: 0.9rem;
   line-height: 1.3;
 }
 
@@ -1080,19 +1201,12 @@
   border: 3px solid var(--ink);
 }
 
-.rw-print-tile-title {
+.rw-print-tile > .rw-print-tile-title {
   align-self: start;
+  font-size: 1.7rem;
 }
 
-/* The question inside the tile, smaller than the step's own; its answers a little whiter than the tile's paper. */
-.rw-where-row {
-  margin-top: 4px;
-}
-
-.rw-where-row > legend {
-  margin-bottom: 14px;
-  font-size: 0.95rem;
-}
+/* The tile's answers, with no question over them, a little whiter than the tile's paper. */
 
 .rw-where-row > .rw-options-cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
@@ -1101,6 +1215,35 @@
 
 .rw-where-row .rw-option:not([aria-pressed="true"]) {
   background-color: #fff;
+}
+
+/* On a phone the names stay the eye catcher, a size smaller; on its side the Nutzung's three answers stand in one row,
+   their pictures low enough to be seen whole. */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-option-title {
+    font-size: 1.2rem;
+  }
+
+  .rw-print-tile > .rw-print-tile-title {
+    font-size: 1.35rem;
+  }
+
+  .rw-option {
+    padding: 10px;
+  }
+
+  .rw-option-pic > svg {
+    max-height: max(84px, 27vh);
+  }
+
+  .rw-option-badge {
+    top: calc(3px - 1.95em);
+    font-size: 1.05rem;
+  }
+
+  .rw-where-row > .rw-options-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  }
 }
 
 /*
@@ -1293,6 +1436,10 @@
   .rw-world {
     width: 42px;
     height: 36px;
+  }
+
+  .rw-world-glow {
+    width: 48px;
   }
 
   .rw-world-icon {
@@ -3077,16 +3224,19 @@
 
 /* ---------- The photo of the child (`ChildPhoto`): the same on screen, on paper and while the chart is made ---------- */
 
-/* A photo in a corner makes the head as tall as itself, so the cards below make room for it and never lie under it. */
-.rw-head.rw-head-portrait-top-left,
-.rw-head.rw-head-portrait-top-right {
+/* The photo makes the head as tall as itself, so the cards below make room for it and never lie under it. */
+.rw-head.rw-head-portrait {
   flex-wrap: nowrap;
   align-items: center;
 }
 
-/* A print with a white rim, a little askew, held by a strip of tape – still, nothing moves. */
+/*
+ * The photo as its window drew it, its frame in the picture: no rim here, or „Ohne“ still had a white one (user feedback,
+ * 17 December 2026). A little askew, held by a strip of tape – still, nothing moves. It reaches a little into the
+ * sheet's edge and the gap under the head, so it is bigger than the room it takes from the cards.
+ */
 .rw-portrait {
-  --rw-portrait-h: 19cqmin;
+  --rw-portrait-h: 23cqmin;
   --rw-act: clamp(30px, 5cqmin, 38px);
   position: relative;
   box-sizing: border-box;
@@ -3094,25 +3244,10 @@
   flex: none;
   height: var(--rw-portrait-h);
   aspect-ratio: var(--rw-portrait-ratio, 0.8);
-  margin: 0.8cqmin 1.2cqmin 0.4cqmin 0.4cqmin;
-  padding: calc(var(--rw-portrait-h) * 0.05);
+  margin: -0.8cqmin 1.2cqmin -0.8cqmin 0.4cqmin;
   border-radius: 0.4cqmin;
-  background: #fff;
   box-shadow: 0 0.3cqmin 0.9cqmin rgb(0 0 0 / 25%);
   rotate: -2.5deg;
-}
-
-.rw-portrait-top-right {
-  order: 9;
-  margin: 0.8cqmin 0.4cqmin 0.4cqmin 1.2cqmin;
-  rotate: 2.5deg;
-}
-
-/* Beside the heading it is small, about two lines of it high, so the head hardly grows. */
-.rw-portrait-title {
-  --rw-portrait-h: 12cqmin;
-  margin: 0.6cqmin 0.4cqmin 0.2cqmin;
-  rotate: -3deg;
 }
 
 .rw-portrait-print {
@@ -3283,14 +3418,6 @@
   background: var(--rw-main, var(--sunshine));
 }
 
-/* The photo's window: the places as small sheets, then another photo and the note that it stays on this device. */
-.rw-portrait-place-pic {
-  display: block;
-  width: 2.1em;
-  height: 1.6em;
-  color: var(--ink, #222);
-}
-
 /* A card's or task's own photo in its window (T-13): a drawn camera to choose one, then the photo itself. */
 .rw-camera-sign {
   display: block;
@@ -3301,32 +3428,6 @@
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.rw-portrait-row {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.rw-portrait-replace {
-  padding: 8px 16px;
-  border: 2px solid var(--ink, #222);
-  border-radius: 999px;
-  background: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-portrait-replace:hover,
-.rw-portrait-replace:focus-visible {
-  background: var(--sunshine, #ffd84d);
-}
-
-.rw-portrait-note {
-  font-size: 0.9rem;
-  opacity: 0.8;
 }
 
 .rw-body {
@@ -5021,6 +5122,41 @@
   padding-top: 7px;
 }
 
+/* Under the guide: where the charts are found again – the button lights the list's sign at the page's top left. */
+.rw-guide-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.rw-guide-list-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 var(--ink);
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rw-guide-list-button:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-guide-list > span {
+  flex: 1 1 240px;
+}
+
 /* The print step's ideas for finishing and using the chart (`PrintTips`): tiles with a drawing each, picked and saved
    (user requests, 7 December 2026) – stickers or pen as radios (one of the two), arrow and Velcro as check boxes, the
    picked ones with the option cards' thick ink edge. The tiles share the box's whole width („sollen verfügbare Breite
@@ -5053,7 +5189,7 @@
 
 .rw-print-tips-list > li {
   display: flex;
-  flex: 1 1 180px;
+  flex: 1 1 144px;
 }
 
 .rw-print-tip {
@@ -6075,6 +6211,9 @@
   --rw-portrait-h: max(58px, 14cqmin);
   --rw-act: clamp(30px, 5cqmin, 38px);
   margin-block: 0;
+  /* the white frame a chosen photo has at first, which its window draws */
+  padding: calc(var(--rw-portrait-h) * 0.05);
+  background: #fff;
   /* its ⇄ reaches past its corner: the sign after it, and that sign's struck printer, keep clear of it */
   margin-inline-end: calc(var(--rw-act) * 0.4 + 10px);
 }
@@ -6083,4 +6222,9 @@
    of the head as it can; a sign chosen keeps the heading's size, as on paper. */
 .rw-title-mark.rw-ghost {
   font-size: max(28px, 5cqmin);
+}
+
+/* The example child's picture stands; cut to the lying frame it keeps the whole head. */
+.rw-portrait-example .rw-portrait-img {
+  object-position: 50% 15%;
 }

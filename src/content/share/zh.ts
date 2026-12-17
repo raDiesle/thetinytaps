@@ -189,6 +189,8 @@ export default {
   "grosses-bett-2": "早上，狐狸爸爸把小狐狸从白色的婴儿床里抱出来",
   "grosses-bett-eigenes-bett": "狐狸妈妈跪在床边，给小狐狸和小兔子盖好被子",
   "grosses-bett-eigenes-bett-2": "小狐狸睡在爸爸妈妈中间，大床上挤得满满的",
+  "letztes-licht": "夜里，狐狸爸爸提着灯笼，抱着小狐狸沿林间小路走向一扇亮着的窗户",
+  "letztes-licht-2": "狐狸爸爸和小狐狸望着一棵老树，树上满是小圆窗和小灯笼",
 
   "haare-waschen": "小狐狸坐在浴缸里，头上顶着高高的泡泡，照着狐狸妈妈手里的镜子",
   "haare-waschen-2": "洗完澡，小狐狸裹着黄色的毛巾，依偎在狐狸妈妈怀里",

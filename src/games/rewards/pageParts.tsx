@@ -161,7 +161,7 @@ export const BackArrowIcon = () => (
 );
 
 /** A list of three lines with a dot before each, in the same line: every chart made. */
-const ListIcon = () => (
+export const ListIcon = () => (
   <svg className="rw-world-icon" viewBox="0 0 24 24" aria-hidden>
     <path d="M9 6 H20 M9 12 H20 M9 18 H20" />
     <circle cx="4.5" cy="6" r="1.4" fill="currentColor" />
@@ -198,29 +198,41 @@ const WORLD_ICONS: Record<PageWorld, () => ReactNode> = {
 /**
  * The worlds as one capsule of four drawn signs, the one on filled yellow and pressed in, clipped at the page's top left
  * beside the ✕ corner (user request, 7 December 2026: in the place of „Tafeln & Optionen“ and „Abbrechen“), so they
- * take no row of their own.
+ * take no row of their own. `listLit` counts how often the guide's button asked for „Alle Pläne“ (`PrintGuide`): from the
+ * first time that sign glows, yellow in a red-golden ring on a layer of its own, swelling a few times at each tap and
+ * then still.
  */
-export function WorldSwitch({ world, onWorld }: { world: PageWorld; onWorld: (world: PageWorld) => void }) {
+export function WorldSwitch({ world, onWorld, listLit = 0 }: { world: PageWorld; onWorld: (world: PageWorld) => void; listLit?: number }) {
   const t = useT();
+  const glow = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!listLit || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const low = { opacity: 0.35, transform: "scale(0.94)" };
+    const high = { opacity: 1, transform: "scale(1.16)" };
+    glow.current?.animate?.([low, high, low, high, low, high, { opacity: 1, transform: "scale(1)" }], { duration: 3600, easing: "ease-in-out" });
+  }, [listLit]);
   return (
-    <div className="rw-worlds" role="group" aria-label={t({ en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" })}>
-      {PAGE_WORLDS.map((w) => {
-        const Icon = WORLD_ICONS[w.id];
-        return (
-          <button
-            key={w.id}
-            type="button"
-            className="rw-world"
-            aria-pressed={world === w.id}
-            aria-label={t(w.label)}
-            title={`${t(w.label)}: ${t(w.hint)}`}
-            onClick={() => onWorld(w.id)}
-          >
-            <Icon />
-          </button>
-        );
-      })}
-    </div>
+    <>
+      {listLit > 0 && <span ref={glow} className="rw-world-glow" aria-hidden />}
+      <div className="rw-worlds" role="group" aria-label={t({ en: "Mode", de: "Modus", zh: "模式", hi: "मोड", es: "Modo", ar: "الوضع", ru: "Режим" })}>
+        {PAGE_WORLDS.map((w) => {
+          const Icon = WORLD_ICONS[w.id];
+          return (
+            <button
+              key={w.id}
+              type="button"
+              className={`rw-world${listLit && w.id === "list" ? " rw-world-lit" : ""}`}
+              aria-pressed={world === w.id}
+              aria-label={t(w.label)}
+              title={`${t(w.label)}: ${t(w.hint)}`}
+              onClick={() => onWorld(w.id)}
+            >
+              <Icon />
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

@@ -11,7 +11,7 @@ import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
 import { posterFormatsFor } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
-import { PrintGuide } from "./PrintGuide";
+import { type FindList, PrintGuide } from "./PrintGuide";
 import { extrasFor, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { type PrintTab, PrintTabs } from "./PrintTabs";
 import { defaultExtras, type PrintOptions, type PrintWay, withOneMark } from "./settings";
@@ -106,6 +106,7 @@ export function PrintPanel({
   where,
   onAnswered,
   onChange,
+  list,
 }: {
   board: Board;
   options: PrintOptions;
@@ -118,6 +119,8 @@ export function PrintPanel({
   /** On to the next step: a second tap on the picked card of every question (the stepper's „Weiter“ goes on too). */
   onAnswered?: () => void;
   onChange: (patch: Partial<PrintOptions>) => void;
+  /** The guide's way to show where every chart made is found again. */
+  list?: FindList;
 }) {
   const t = useT();
   const taskLabel = useTaskLabel();
@@ -171,7 +174,14 @@ export function PrintPanel({
 
   if (step === "guide")
     return (
-      <PrintGuide medium={medium} cards={way === "cards" ? cardsOn : undefined} a4={medium === "a4" || onPaper} extras={extras} photo={{ size, inches }} />
+      <PrintGuide
+        medium={medium}
+        cards={way === "cards" ? cardsOn : undefined}
+        a4={medium === "a4" || onPaper}
+        extras={extras}
+        photo={{ size, inches }}
+        list={list}
+      />
     );
 
   const poster = (

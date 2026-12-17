@@ -103,12 +103,17 @@ request of three panels in `DAY_SIGN_QUEUE` (`bilder/prompts.ts`, `zeit-<set>-<p
 toddler knows of a day (the light through the window, the sun going up and down, a house by day and by night, the
 animals awake then, the day's anchors), and the built site offers a set only once its three are made (`setMade`,
 `signSetsOffered`; a chart whose set isn't made, the default's too, draws the clock, `READY_SIGN_SET`, `setDrawn`), the dev server its emoji stand-ins. A
-new set joins `DAY_SIGN_SETS` with seven names and its panels there. **The clock** (`ClockSign`, user request, 7
+new set joins `DAY_SIGN_SETS` with seven names and its panels there. **A day's sign never lies bare on the sheet's
+painted ground** (user feedback, 17 December 2026: the cut-out hill and clouds ran into the meadow's flowers): it stands
+on an opaque plate of its own, its time of day's pale tint with an edge in that time's strong colour and a white rim,
+rounder than a card and never in a card's colour (`.pl-part-sign-in` in `planner.css`, `daySigns.test.ts`; the clock has
+its own face and edge) – and so does any other cut-out picture laid on a ground: look at it on „Blumenwiese“ and
+„Wald“, never only on „Schlicht“. **The clock** (`ClockSign`, user request, 7
 December 2026: „die Uhrzeit-Range an einer Uhr als Variante“) is a face with the numbers 1–12 and no hands, the part's
 hours a wedge in its colour (`clockOf`, `Plan.clock`/`Board.clock`, `DEFAULT_CLOCK` 7–9, 12–14, 18–20); picked, the
 window stays open and asks „Von … bis …“ under the pictures in half hours, at most twelve apart (`ClockHours`,
 `clockRange`), the hours kept when another set is picked. **A part's sign is sized by its own box**: the picture sits
-in `.pl-part-sign-in`, whose `80cqh` measures the sign – on the sign itself, the size container, it measured the next
+in `.pl-part-sign-in`, whose `72cqh` measures the sign – on the sign itself, the size container, it measured the next
 container up and blew a sign up past the sheet (user feedback, 7 December 2026; `css.test.ts` fails on a size
 container setting its own font size in container units). On the
 sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a small round
@@ -120,7 +125,7 @@ least 30 px, every round on the sheet at least 24 px (`--rw-act`; user feedback,
 „sehr klein“; `rewards.test.ts`). The picture takes
 all the room the card leaves, in its middle (`.pl-card-pic`, a size container, the picture its shorter side). ⇄ (or a
 tap on the card) opens its window, which only swaps it for another card –
-its stars are its − ＋, its place is where it was put, 🗑️ takes it at once: never a second way in
+its stars are its − ＋, its place is where it is dragged (below), 🗑️ takes it at once: never a second way in
 the window to do what the sheet already does (user feedback, November 2026: „Früher / Später“, „Entfernen“, „Sterne“ and
 „Jeden Tag / Nur Freitag“ went); the reward's ⇄ „Belohnung ändern“ (or a tap on it) opens the rewards, with no 🗑️: „Ohne
 Belohnung“ is the first of them, a reward like any other, with Tapsi in confetti as its picture (below). A new card comes from a round ＋ „Schritt hinzufügen“
@@ -132,7 +137,15 @@ words then in its tooltip – words left out whole, never cut; in a grid of rows
 room beside the card, and in a week's column on the middle of a card's foot (over the first card on the middle of its
 top edge, between the 🗑️ and ⇄ rounds in its corners, however narrow the card; a counting week's row head too low for
 that keeps them at its left end) – never over a round or a card's picture. Under the mouse a blue bar shows where the
-card goes, in that part. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
+card goes, in that part. **A plan's cards are moved by dragging them right on the sheet** (user request, 17 December 2026;
+`useCardDrag` in `cardDrag.tsx`, `withCardMoved`): within the day, into another time of day (the card takes it; a time of
+day taken away comes back with it) and in a week onto another day, where a week whose days were alike is parted; a
+counting week's row goes up or down on every day (`withRowPlaced`; its ▲ ▼ stay for the keyboard). A mouse drags at once, a
+finger holds the card for a moment first, so a swipe over the sheet still scrolls the page, and a tap still opens the
+card's window. The card's picture is in the hand, its place stays pale, and an orange bar (a frame on an empty place)
+shows where it goes; Escape puts it back. A round on the card is never a place to grab it by, and a Countdown has nothing
+to move. Anything new on the sheet that cards can stand in must be a place to drop on too (`targetsFor`). Only while a
+chart is made, by grown-ups – in use a finger never drags. **The edit view keeps the print view's layout** (user request, 6 December 2026, replacing „the
 editor need not place things exactly as the finished chart does“ of 4 December): every card, part sign, heading and
 reward has the size and place it has in „🖨️ Druckansicht“, and the editor's controls take no room of their own – the
 ＋ between a line's cards is an item of no width (`.pl-gap`, so `space-evenly` spreads the cards as on paper), a grid
@@ -147,7 +160,8 @@ sheet's head, beside the heading (`EditTasks`, user request, 6 December 2026: ov
 collecting board's „＋ Noch ein Weg“ stands there too (`WayAdd`): a
 tap swaps one, its 🗑️ takes it (never the last), ＋ adds one in the board's times of day; a collecting board has no
 strip, its tasks are its ways (Sammeln, below). The heading of every chart is typed right on the sheet (`SheetTitle`,
-its automatic title as the placeholder – so there is no field for the child's name), its sign before it a tap of its
+its automatic title as the placeholder – so there is no field for the child's name; the field shows what is typed as it
+is, never the trimmed heading, which took away every space as it was typed, user feedback, 17 December 2026), its sign before it a tap of its
 own to change it or take it away (`titleMark`, „Ohne Zeichen“), with a small ⇄ on its corner (`SwapBadge`) saying it
 can be swapped; without one an example sign (the star, `MARKS[0]`) stands there while the chart is made (placeholders,
 below). A chart is deleted only from its tab on top (`TabDelete`, 🗑️ beside its name, asking first), never in the
@@ -224,7 +238,13 @@ request, 6 December 2026: „wie ein Wizard“): what to make, the five kinds as
 oder am Bildschirm?“ (`OptionCard`, `KindPic`, a line on what each is, `KIND_HINTS`), then – only where the kind has
 views of its own (`spansOf`: Zeitplan Tag and Woche, Belohnungstafel Tag, Woche and Monat, Wie lange warten? its
 three) – which view, with them (`SpanPic`, each span's `hint`), the way on „Weiter“ beside „Zurück“ or a second tap on the picked view; Sammeln and
-Erst – Dann go straight to the editor. **The view's „Darstellung“ is a row of „Stil“** where it has several
+Erst – Dann go straight to the editor. **A new chart starts with no kind picked** (user request, 17 December 2026: „der
+User muss sich entscheiden, erst dann taucht unten die Vorschau auf“): no radio filled, nothing below the cards and
+„Weiter“ held until one is chosen; only a chart made (under „Bearbeiten“) or a wizard opened on a kind has its own
+picked. „Ansicht“, whose preview follows from the kind, starts on its first view. **Only Zeitplan and Belohnungstafel
+stand there at first** (same request: „somit hat der User den Fokus auf die ersten beiden Optionen“, `FIRST_KINDS`):
+Sammeln, Erst – Dann and Wie lange warten? come at a tap on „Mehr“, a narrow dashed slip beside the two without a radio
+(`.rw-kinds-more`), and then all five stay; with one of the three already picked they are there from the start. **The view's „Darstellung“ is a row of „Stil“** where it has several
 (`viewLooks`: a counting week „Eine Karte je Zeile“ or „Bild über jedem Kreis“, a counting day „Kreise rechts vom
 Bild“ or „Kreise unter dem Bild“, a month Kalender, Tabelle or Wochen), its first row, each look a small drawing
 (`LookPic`) like the frames, its name and hint in the tooltip (user request, 7 December 2026: „Darstellung in
@@ -234,9 +254,9 @@ Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`)
 low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
 them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the step „Bearbeiten“ never offers them again** (user request, 6 December 2026; for a chart in use
 too since 7 December 2026): no tabs of the kinds, no Zeitraum and no Darstellung in its box (the Darstellung is „Stil“'s) – only the chart's other
-options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. **Both questions always show their preview below the cards** (`ChoiceShown`, user request, 6 December 2026:
+options, and no box at all where it has none; the stepper's „Art“ and „Ansicht“ lead back to them. **Both questions show their preview below the cards once an answer is picked** (`ChoiceShown`, user request, 6 December 2026:
 „im ersten Wizard-Schritt soll immer die Vorschau angezeigt werden“, „untendrunter“, then „auch dort“ for the view):
-the chart of the answer picked – at first the draft's own (`kindOf`, `spanShownFirst`) –, drawn as the print view
+the chart of the answer picked, drawn as the print view
 (`PLAN_PROOF` / `BOARD_PROOF`, A4 on its side). **A preview is the sheet alone** (user feedback, 6 December 2026: „so
 viel weißer Rand … es soll die Druckvorschau sein und Platz möglichst genutzt werden“): no caption over it („Vorschau:
 …“ went), no white paper or padding round it and no fixed cap on its width – the page's whole width, only so tall that
@@ -244,11 +264,12 @@ it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at 
 then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
 scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
-… nicht machen“). **A tap on a preview goes straight to „Bearbeiten“ with the chart it shows** (user request, 17 December
-2026), from „Art“ too, past „Ansicht“, which stays a tap back – every sheet shown as a preview in the wizard leads to
-where it is changed, as „Stil“'s does (one button over it, `.rw-wiz-to-edit`, „Bearbeiten“ in its tooltip); a new
-preview there does the same. The second click of a double click on it changes nothing on the sheet it lands on
-(`screenSettled` in `ChartEditor`, else it could hit a card's 🗑️). And **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
+… nicht machen“). **A tap on a preview leads nowhere but says what to do** (user request,
+17 December 2026, replacing a tap to „Bearbeiten“ of the same day, which skipped the questions): a slip over the
+sheet's top, „Schritt für Schritt“, that this is only the preview, to choose at this step's number above and then
+„Weiter“, which lights with it (`ChoiceShown`, `pointOn`); it goes by itself or with another answer. So the preview has
+neither the hand nor a yellow ring under the mouse. Never a way past a question by its preview again; only „Stil“'s
+sheet, a step further on, leads back to „Bearbeiten“. And **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
 card already picked** – so a double click on any card picks it and goes on too (`OptionCard onNext`; the picked card's
 tooltip says „noch einmal klicken: weiter“). **Every question taking one answer has two „Weiter“** (user request, 7
 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen (also zwei Weiter-Buttons, wenn
@@ -258,7 +279,7 @@ its room kept under every card of the question (`.rw-option-goes`) so picking mo
 card's „Weiter“ was moved beside „Zurück“ alone („verschiebe die ‚Weiter‘-Buttons … wieder neben das ‚Zurück‘“); the later
 request keeps that one and brings the card's back – never only one of the two again. **Each step has its own address**
 (user request, 7 December 2026: „jeder Schritt im Wizard sollte eine andere URL haben, damit das Analytics-Tracking
-einfacher ist“): `?seite=art`, `ansicht`, `bearbeiten`, `stil`, `nutzung`, `karten`, `format`, `extras`, `drucken`
+einfacher ist“): `?seite=art`, `ansicht`, `bearbeiten`, `stil`, `nutzung`, `karten`, `format`, `drucken`, `anleitung`
 (`STEP_ADDRESS` in `PrintSteps.tsx`, German like the stepper's words and never translated, so Umami's „seite“ counts
 one name per step in every language). Only the page calls `useStepAddress`: the wizard tells it its stage by `onStage`,
 kept with the wizard's `opened` so a stage of the last opening never names the next – a second call in `Wizard` would
@@ -271,7 +292,7 @@ next step's answer under the pointer – never a magnifier or a window for the p
 the step by itself – **on every question of the wizard alike**, the print's too (user request, 7 December 2026: „bei
 ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles
 Verhalten“: „Drucken oder am Bildschirm?“ with the tile's answers, and „Fest oder austauschbar?“ went on at the first
-tap): every `OptionCard` gets `onNext`, and a panel's answer only picks, never calls `onAnswered` (`rewards.test.ts`). On a phone on its side all five kinds stand in one row. In the editor a tap on a step done
+tap): every `OptionCard` gets `onNext`, and a panel's answer only picks, never calls `onAnswered` (`rewards.test.ts`). On a phone on its side all five kinds stand in one row once „Mehr“ was tapped. In the editor a tap on a step done
 („Art“, „Ansicht“) leads back to its question; an answer is built from the draft so far (`draftOfKind`, `draftWithSpan`), so going back keeps name, colours
 and photo. Opened on a kind (`WizardStart`: the Countdown's address with none made) it starts
 at „Welche Ansicht?“ of that kind, or in the editor where the kind has none. Behind the questions the chart is
@@ -302,8 +323,8 @@ the four worlds' switch at the top left (below), everything already saved; the t
 stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-Stepper, der mit einem Wort jeden
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
 languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Bearbeiten (the chart's content: user
-request, 6 December 2026, never „Inhalt“), Stil, Nutzung, Karten (where cards are a choice), Format, Extras (only a plan's
-Jetzt – Dann has some), Drucken. **Nothing in the row moves from step to step, and the line is one** (user feedback, 6 December
+request, 6 December 2026, never „Inhalt“), Stil, Nutzung, Karten (where cards are a choice), Format, Drucken,
+Anleitung. **Nothing in the row moves from step to step, and the line is one** (user feedback, 6 December
 2026: „dass die Position wandert … und dass die Linie nicht zusammenhängend mit jedem Schritt ist, ist komisch … aktueller
 Schritt nicht deutlich genug“): the steps are grid columns of one width, each round centred on the same line
 (`--rw-step-ring`) with its word under it, and one unbroken track runs from round to round behind them (each step's
@@ -318,7 +339,12 @@ tapped lies flat. A step done is a tap back to it; under „Bearbeiten“ every 
 how far it was** (user request, 6 December 2026: „wenn ich zurück springe … kann ich wieder mit meiner vorherigen
 Auswahl zum gleichen Schritt springen“): back on a question, every step reached before stays done and a tap away
 (`StepRow reached`, `furthest` in `Wizard`), and a tap there, or „Weiter“, goes on with the draft as it was – while the
-question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again. Where a column is too
+question's answer is still the one taken; another kind or view makes a new chart, so the steps after it are new again.
+**The same goes for the print's steps** (user request, 17 December 2026: „wenn ich ‚Nutzung‘, ‚Karten‘ und ‚Drucken‘ …
+schon war …, soll der Wizard-Schritt … grün … aber nicht grau“): Nutzung to Anleitung, once shown on this chart, stay
+green with their tick wherever one jumps back to, also into „Bearbeiten“ (`been` in `RewardsGame`, kept for the visit,
+`StepRow been`, `onAnew` forgets them); a step that only came since (Format, once the cards are swappable) is new, and
+„Anleitung“ stops glowing red once seen. A step visited is never grey again, nor the track from the step shown to a done one after it. Where a column is too
 narrow for its word (`@container rw-step`), only the step shown keeps it, reaching over its neighbours' columns. „Weiter“ on „Stil“ (the chart already saved) asks the
 next question, „Drucken oder am Bildschirm?“ (below). Never a „Weiter“ at the page's
 foot again: it was not seen there (same feedback). No note explains the Zeitraum: its picture
@@ -338,15 +364,18 @@ before the sign on paper – a little taller than the heading's line, and the ex
 chosen sign, since it is not printed (`EXAMPLE_PHOTO`, `.rw-title-mark.rw-ghost`; user requests, 6 December 2026: first
 no taller than the line, so the head is as tall as on paper, then „das Foto zuerst wie beim Druck, der Foto-Platzhalter
 größer und der Stern kleiner“; `SheetTitle` puts the photo first, on paper too; `ChildPhoto`, `data-edit="add-photo"`, „Foto wählen“), and
-a tap on it opens the photo window (below) – the one way in. Once there the photo is a print with a white
-rim, a little askew, held by a strip of tape, still (no animation), greyed with the rest in the grey print; it carries
-⚙️ and 🗑️ like a card, and ⚙️ (or a tap on it) opens its window: its place – **oben links** (default), **oben rechts**
-or **neben der Überschrift** (`PhotoPlace`, each a small drawn sheet) – and „✂️ Foto zuschneiden, rahmen oder wechseln“, which opens the photo window on it. Nothing else, never a
-second way to do what the sheet does. In a corner the photo makes the head as tall as itself (`photoHead`,
-`.rw-head-portrait-*`), so the cards are set out below it and never lie under it; beside the heading it is small and
-sits in the title's line. The place is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
-nothing), so screen, editor and both A4 orientations draw it from the same sheet, and a later export can too. No
-bottom corners: the sheets' feet hold the reward, the goal and the Zähler. **The photo never leaves the device**: it is
+a tap on it opens the photo window (below) – the one way in. Once there the photo is a print, a little askew, held by a
+strip of tape, still (no animation), greyed with the rest in the grey print; it carries ⚙️ and 🗑️ like a card, and ⚙️ (or
+a tap on it) opens the photo window on it at once. It always stands **top left**, before the heading: choosing its place
+(top right, beside the heading) was taken out, and so were words and stickers on it (user request, 17 December 2026) –
+never bring one of them back; a `place` an older chart saved is ignored, words and sticker of an older photo go when it is
+opened again. **Its frame is in the picture itself, the sheet adds none**: a white rim of the sheet's own lay round every
+photo, so „Ohne“ still showed a white frame and „Fotorand“ a double one (same request; `chartPhoto.test.ts`) – so a choice
+made in the photo window is looked at on the sheet too, in „Bearbeiten“, not only in the window. It is as big as the head
+allows (`--rw-portrait-h`), reaching a little into the sheet's edge and the gap under the head rather than taking that
+room from the cards. The photo makes the head as tall as itself (`photoHead`, `.rw-head-portrait`), so the cards are set
+out below it and never lie under it. It is data on the chart (`Board.photo`, `Plan.photo`, optional, so old charts need
+nothing), so screen, editor and both A4 orientations draw it from the same sheet, and a later export can too. **The photo never leaves the device**: it is
 read with its EXIF orientation, shrunk to `PHOTO_MAX_SIDE` and re-encoded as JPEG in a canvas (which drops EXIF: place,
 camera, time), kept in IndexedDB by a random key (`photoStore.ts`, the one file that touches IndexedDB), and shown by an
 object URL – never in a URL or address, `localStorage`, a log, `track()` or a picture prompt (`chartPhoto.test.ts`
@@ -394,8 +423,8 @@ Fotos“**: every original ever chosen, kept shrunk to `LIBRARY_MAX_SIDE` in the
 and listed in `LIBRARY_KEY` (`readLibrary`, `withLibraryPhoto`), so a photo is chosen once and used on every chart and
 poster; 🗑️ on its tile is the only thing that removes one. A picked photo opens the edit step: a canvas preview of the
 finished picture, dragged to move the cut (`movedCrop`), zoomed by two fingers, the wheel or a slider (`zoomedCrop`,
-`MAX_ZOOM`); for the child its shape (portrait, square, landscape, `SHAPE_RATIO`) and a frame (`PHOTO_FRAMES`: none,
-white print, colour or dots) in a colour of the sheet; one line of words on a paper strip (`photoText`, `TEXT_MAX`)
+`MAX_ZOOM`); for the child its shape (landscape first and picked at the start, square, portrait, `SHAPE_RATIO`; user request, 17 December 2026) and a frame (`PHOTO_FRAMES`: none,
+white print – narrow, 5 % –, colour or dots) in a colour of the sheet; but for the child's photo one line of words on a paper strip (`photoText`, `TEXT_MAX`)
 and a small sticker in a corner (a star, heart, sun or moon, or the card's own picture so the photo still reads as its
 card) – for a plan's card only cut there, its words and sticker on the card (above), and every other photo's frame the
 chart's. „Foto übernehmen“ draws it all into one JPEG (`drawEdited`, `editedSize`) stored under a new key
@@ -460,7 +489,7 @@ targets) – keep it that way.
 - `RewardField.tsx` – the reward's field's drawn looks (`PrizeDeco`, `PrizeBack`) and its words typed on the sheet
   (`RewardWords`).
 - `chartPhoto.ts` – the photo of the child on a chart as data (`ChartPhoto` on `Board.photo` and `Plan.photo`: its
-  key, `place`, frame `ratio`), its places (`PHOTO_PLACES`), the size it is shrunk to and its keys, pure functions;
+  key, frame `ratio`), the size it is shrunk to and its keys, pure functions;
   `photoStore.ts` – the photos themselves in IndexedDB (`tinytaps-photos`), shrunk and re-encoded first
   (`shrinkPhoto`), `keepOnlyPhotos`; `ChildPhoto.tsx` – the photo on the sheet (or its pale example portrait while
   the chart is made) and `photoHead`, the head's room for it (below).
@@ -540,46 +569,50 @@ later: at „Drucken oder am Bildschirm?“ with the tile „Drucken“ marked a
 (`printFirst` in `RewardsGame`, `OutputStep printing`; user request, 6 December 2026: „das Drucken startet den Wizard
 einfach später im Prozess und springt direkt hin zu der ersten Frage, die relevant für das Drucken ist“). The switch
 shows „Bearbeiten“ on during the wizard's steps up to „Stil“, „Drucken“ on every step after them. The chart
-is made one question at a time (`makeSteps(cards, cutOut, finish)` in `PrintSteps.tsx`): **edit** („Bearbeiten“, the chart itself
+is made one question at a time (`makeSteps(cards, cutOut)` in `PrintSteps.tsx`): **edit** („Bearbeiten“, the chart itself
 turned into the editor, above), **style** („Stil“, its looks over the print view), **output** – „Drucken oder am
 Bildschirm?“ (`OutputStep`; „Am Bildschirm“ a picture card that shows the chart in use) – **„Drucken“ is a tile holding
 its two answers, never a card to pick first** (`.rw-print-tile`, twice as wide as „Am Bildschirm“; user request, 7
 December 2026: „‚Wo möchten Sie drucken‘ soll innerhalb der Kachel von ‚Drucken‘ sein, weil es ja eine Teilauswahl
 dessen ist … die Optionen sofort innerhalb von ‚Drucken‘ anzeigen“, replacing the question that came under both cards
-after a tap on „Drucken“, 6 December): it says that grown-ups pick where they print and the site prescribes no
-service, has no drawing of its own, and shows at once „Wo möchten Sie die Tafel drucken?“ with **„Beim Fotoservice Ihrer Wahl“
-first, „Empfohlen“** (named by where it is printed, user request, 7 December 2026: „Als Fotoposter, beim Fotoservice
-Ihrer Wahl“ lost its start) – its first line what a photo service offers beyond a printer at home: a print on acrylic, a big
-format, photo quality (`POSTER_PROS`) – drawn as a photo service ordered from the phone (`PhotoServicePic`), and „Zu Hause auf
-Papier“ as a printer (`PrinterPic`) (`WhereRow`, rendered by the panels as their step `"where"`); a tap on either picks
+after a tap on „Drucken“, 6 December): it has no drawing of its own and shows at once, with no question over them,
+**„Beim Fotoservice Ihrer Wahl“ first, „Empfohlen“** (named by where it is printed, user request, 7 December 2026: „Als
+Fotoposter, beim Fotoservice Ihrer Wahl“ lost its start), drawn as a photo service ordered from the phone
+(`PhotoServicePic`), and „Zu Hause auf Papier“ as a printer (`PrinterPic`) (`WhereRow`, rendered by the panels as their
+step `"where"`, its legend only read out). **„Nutzung“ is names and drawings alone** (user request, 17 December 2026:
+its ✓ and – lines, „✓ Sie wählen selbst, wo Sie drucken“ and „Wo möchten Sie die Tafel drucken?“ were taken out as
+unnecessary) – never a line of pros, cons or explanation there again; a tap on either picks
 it and „Weiter“ beside „Zurück“ goes on – the tile's two answers and „Am Bildschirm“ are one choice, picking one unpicks
 the other (`OutputStep`'s `picked`, `WherePick`) –, and the poster is the default where nothing was answered (`medium ?? "poster"`) –, **way** – „Fest oder austauschbar?“, „Alles fest auf
 einem Bild“ marked „Empfohlen“ (`OptionCard`'s `recommended`; a Countdown has no way step, `printsCards` never), **medium** –
-„Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints), **finish**
-only on a Jetzt – Dann without a Zähler (`FinishStep`: the arrow, the „Jetzt“ field, stickers or pen) and **print**,
+„Wo die Karten drucken?“, only with swappable cards (`MediumStep`: paper to cut or photo prints) – and **print**,
 the only step with the preview: the poster's panel, the cards' photo prints, or the A4 group with its own options
 (orientation, ink, the note) and „Drucken“, and over it the ideas for finishing and using the chart (`PrintTips`, see
 the rules) – and last **guide** („Anleitung“, `PrintGuide`, address `?seite=anleitung`), the steps from the saved
 pictures to the chart on the wall for exactly what was chosen. Choices are cards (`OptionCard`): a small
-drawing of what comes out, its name, and what speaks for (✓) and against (–) it in a few words, the chosen one framed
-and its name highlighted. On top of every step the stepper alone (`StepRow`, above), never sticky. A tap on a choice
+drawing of what comes out, its name, and – but for „Nutzung“ – what speaks for (✓) and against (–) it in a few words,
+the chosen one framed and its name highlighted (how they are laid out: see the rules). On top of every step the stepper alone (`StepRow`, above), never sticky. A tap on a choice
 picks it, and every step goes on with „Weiter“ beside „Zurück“ (or a second tap on the picked card), as the wizard's
 first questions do. „＋ Neu“ stands first, far left, then the charts' tabs (`.rw-boards`); on a phone the tabs keep their
 sideways row and the switch a line of its own.
 
-**Pfeil, Karte wandert, Aufkleber oder Stift** (`NOW_WAYS`, `Plan.nowField`, `PlanPrintOptions.tick`) is chosen in the
-print wizard's step 2 (`WayStep`, only a Jetzt – Dann without a Zähler, `choosesNowWay`), never while editing: it decides
+**Pfeil, „Jetzt“-Feld, Aufkleber oder Stift** (`NOW_WAYS`, `Plan.nowField`, `PlanPrintOptions.tick`) is picked on the
+print step's tiles (`PrintTips`, `planIdeas`, `planExtras`, `pickPlanExtras`; only a Jetzt – Dann without a Zähler,
+`choosesNowWay`), never while editing and **never in a step of its own**: the step „Extras“ (`FinishStep`) asked the same
+thing right before those tiles and was taken out (user request, 17 December 2026). Arrow and „Jetzt“ field are either or;
+with neither, the sheet gets circles for the mark picked (stickers or pen). It decides
 what is cut out – the paper arrow (drawn under the sheet with a dashed cut line, `CutArrow`, and printed to cut out,
 `printsArrow`), every card (scissors at their dashed edges; the field only with swappable cards, and choosing fixed
-cards takes it away) – or nothing: **„Aufkleber zeigen, was geschafft ist“ and „Mit dem Stift ankreuzen“** (user
+cards takes it away; its poster shows the empty frames, as the A4 sheet does) – or nothing: **„Aufkleber zeigen, was geschafft ist“ and „Mit dem Stift ankreuzen“** (user
 request, 4 December 2026: like a Belohnungstafel, only without a reward) print empty circles under every card, the
 same round rings as the Belohnungstafel's (`TickFields`, `PlanLook.fields`, only on paper and the poster), and no
-arrow. How many is one number for the whole sheet, set by ▼ ▲ under the cards (`FieldCount`, 1 to `MAX_TICK_FIELDS`,
+arrow. How many is one number for the whole sheet, set by ▼ ▲ under the tiles (`FieldCount`, 1 to `MAX_TICK_FIELDS`,
 `TICK_FIELDS` = 5 by default, `planFields`): the circles count the days a sheet hangs, and each card stands once in its
 part of the day, so a count per card would only ask the same thing again – a card that needs more is a Belohnungstafel's
 − ＋. Above four they go in two rows (`tickRows`), so a week's seven stay big enough for a sticker, and the preview beside
 the choice shows them at once. The A4 note says what they are for, with the sticker link on German screens
-(`TICK_NOTES`). The screen follows the arrow or the field: the arrow moves along, or the card flies into the
+(`TICK_NOTES`). With the arrow on, a line under the tiles says that without it every card
+gets circles. The screen follows the arrow or the field: the arrow moves along, or the card flies into the
 Fertig-Kiste.
 
 ## Times of day
@@ -698,6 +731,11 @@ request, 7 December 2026: „irgendwo muss groß sichtbar sein, dass man noch ei
 lassen“): the stepper's „Anleitung“ is a red round in a still red halo with its word red and bold, a tap away
 (`rw-stepper-beckon`, never moving), and under the tabs a big red slip „Noch ein Schritt: die Anleitung“ leads there
 (`GuideNext`) – the one way on inside a step, allowed since it names the guide and is no „Weiter“.
+**Under the guide „Wo finde ich meine Pläne wieder?“** (`.rw-guide-list-button`, `FindList`; user request, 17 December
+2026: „einen Button …, der … den Button oben links auf der Seite der ‚Liste‘ von Plänen aufleuchten lässt“) lights the
+list's sign in the worlds' switch at the top left (`WorldSwitch listLit`, `.rw-world-glow`) and says in a line where it
+is: the glow swells three times, then stands still until the step is left; a second tap swells it anew. It only shows
+the way, never opens the list itself. The switch's signs keep their places in Arabic, so the glow is placed with `left`.
 Never a guide inside the print step again, nor a step „pick the same size“ (`rewards.test.ts`). The stickers' drawing
 (`TickPic`) shows the backing sheet with one column of stars to peel off, its first one gone, never a blank white label.
 
@@ -783,22 +821,28 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   a print of passport photos with a face on each, the print everyone knows cut apart the same way (same request).
 - **A choice of the print wizard shows what it makes** (user request, 3 December 2026): a card with a small drawing of
   the result, its name, and in a few words what speaks for and against it (`OptionCard`, ✓ and – at the start of each
-  line) – never a bare toggle or a paragraph of notes.
+  line; „Nutzung“ without those lines) – never a bare toggle or a paragraph of notes.
+- **A choice's name is what catches the eye** (user request, 17 December 2026: „da soll der Eye-Catcher drauf sein“):
+  the biggest, boldest thing on its card (`.rw-option-title`, well above the text's size; the tile „Drucken“ bigger
+  still), its drawing as big as the card allows. **Cards stay low where there is room**: on a card at least 380 px wide
+  the ✓ and – lines stand right of the drawing, never under it (the container `rw-option` on the card's cell, the cell
+  `rw-option-told` when it has lines), so a question fits the screen; a narrow card keeps them below. A card without
+  lines is drawing and name alone, with no empty column (`rewards.test.ts`).
 - **How the chart is finished and used is picked on tiles in the print step, never a question of the wizard** (user
   requests, 7 December 2026: „‚im Acrylrahmen‘ soll keine Option sein zum Auswählen … alles soll auch visuelle Hilfe
   bekommen“, then „man kann aktiv auswählen … für welche Variante bei ‚Fotoservice prüfen‘ man sich entscheidet“):
   `PrintTips` stands first in the print step („Fotoservice prüfen“ with a poster, a short ask what sizes and materials
   the service has), its tiles buttons that a tap picks or unpicks (`aria-pressed`, a ✓ in the corner, several at once),
   stored with the chart (`extras`, `PrintExtra`; untouched, `defaultExtras` picks stickers or crosses as the chart's
-  ticks say, the arrow and Velcro where they fit), and the guide (above) follows what is picked. Each tile is a small
+  ticks say, the arrow and Velcro where they fit), and the guide (above) follows what is picked. On a plan's Jetzt – Dann the tiles also decide what is printed (above). Each tile is a small
   drawing, a title and a few words, in this order: **stickers first, a tile of their own apart from the crosses**, a
   whiteboard marker's crosses, titled „Stift“: „Mit abwaschbarem Stift auf Fotopapier oder Acrylrahmen“ (user request,
   7 December 2026; on a poster ordered on acrylic – so never a tile „Als Acrylglasbild“ beside them, same
-  request), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet, beside a
-  photo poster on an A4 page of its own in three sizes, `PosterArrowPage`), and Velcro dots (only with cards to swap).
+  request), an arrow for what is up (a plan whose Jetzt – Dann uses the arrow: on A4 it comes on the sheet, beside a photo poster on an A4 page of its own in three sizes, `PosterArrowPage`), the „Jetzt“ field (only with cards to
+  swap), and Velcro dots (only with cards to swap).
   **Stickers and the pen are one choice, either or** (same day: „die Optionen … sind entweder oder“): their tiles are
   radios (`rw-print-tip-radio`, a round mark, picking one unpicks the other, `MARKS`), while the arrow and Velcro stay
-  boxes of their own (`rw-print-tip-box`, a square tick); the tiles share the box's whole width (`flex: 1 1 180px`).
+  boxes of their own (`rw-print-tip-box`, a square tick); the tiles share the box's whole width (`flex: 1 1 144px`, six in one row on a computer).
   **Magnets stand beside Velcro, small and struck through** (same day: „gefährlich für Kinder“): a narrow tile with a
   red-crossed horseshoe, „Magnete“ struck and „Gefährlich für Kinder“, never a button and never in the guide. The
   stickers' backing sheet and the Velcro dots carry a small drawn shopping cart in a corner (`CartMark`, same day) – a
@@ -813,11 +857,12 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   of the guide is a title and one short line, a tile a title and a sentence or two – never a paragraph, and nothing
   said twice between them (`rewards.test.ts` counts the words).
 - **Every question of the wizards marks its default answer „Empfohlen“** (`OptionCard recommended`, user request, 6
-  December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“): the answer a new
-  chart starts with – the kind of „Mein Tag“ (a Belohnungstafel), the view a new chart of that kind starts in, a view's
-  first look –, the same whatever was picked before, and in the print's questions the first card, which is always the
-  default (the arrow, the photo poster inside „Drucken“). A new question
-  marks one too, its default first where nothing else decides it (`rewards.test.ts` fails on a row without). The mark is
+  December 2026: „jede default empfohlene Option … markiert, damit es leichter ist zu entscheiden“), **and it is always
+  the first card** (user request, 17 December 2026: „‚empfohlen‘ soll immer die erste Option sein“ – it sat on the
+  Belohnungstafel, second, and on a Countdown's week): the Zeitplan, a kind's first view, a view's first look, the arrow,
+  the photo poster inside „Drucken“ – the same whatever was picked before. Where a question starts with an answer picked
+  for a new chart it is that one (`inFirstSpan`). To recommend another answer, move it to the front, never the mark
+  (`rewards.test.ts`). The mark is
   a red prize ribbon with a golden star and notched ends, stuck on askew over the card's top edge, white on the red of the
   book's titles (`.rw-option-badge`; user requests, 7 December 2026: the small green pill was hardly seen, then „noch
   sichtbarer, größer“: set bigger than the card's name, never smaller) – never a plain pill again, and still: no shine, no motion. Every such card has a
@@ -907,7 +952,14 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
   (`streifen-sonne`, `-meer`, `-wiese`, `-beere`, `-nacht`) wait unused. In the
   built site a ground is offered and drawn only once both its pictures are made (`groundsOffered`); the dev server shows
   its emoji in the sheet's corners. A new ground joins `SHEET_GROUNDS` with seven names and its prompts in
-  `SHEET_GROUND_QUEUE` (`rewards.test.ts`).
+  `SHEET_GROUND_QUEUE` (`rewards.test.ts`). **Besides the calm nature grounds come the themes children love** (user
+  request, 17 December 2026: „viel mehr Hintergründe … Themes, was Kinder mögen, wie Pferde, Feuerwehr“; `ThemeGround`,
+  `THEME_GROUND_MOTIFS`): horses, fire trucks, dinosaurs, building site, trains, space, farm, under the sea, unicorns,
+  pirates, jungle, cats & dogs, cars, airplanes, football and penguins, offered after the nature grounds and before the
+  drawn ones. Painted in the same watercolour border with the calm middle; vehicles have no faces, animals are real
+  animals, and nothing frightens (no flames, skulls, weapons or bared teeth). A new theme is welcome the same way – its
+  names in seven languages, its motif in `THEME_GROUND_MOTIFS`, a close cut for its button, its name in the search texts
+  of /tagesplan/ and /belohnungstafel/ – and its two pictures are made together with others, two to a sheet.
 - The wizard and „Bearbeiten“ are one wizard (`Wizard`, its steps „Bearbeiten“ and „Stil“ in `ChartEditor`), the chart itself changed in place: a new choice joins
   it on the sheet (a tap on what it changes, opening a window of picture cards) or as an option in the chart's box or „Stil“,
   never as a step, a page or a second editor of its own (user decision, November 2026). Only what a board needs typed
@@ -1107,8 +1159,8 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `Plan.fromHour`/`toHour`, `hoursOf`, `withBigHour`, `COUNTDOWN_HOURS`, `MAX_HOURS`, `WEEK_NIGHTS`, `MAX_MONTH_NIGHTS`, `monthLater`, the start `withWaitStart`/`startKey`, `noDayNames`, and
   `momentOn`, the real time when the day shown is today), `withSteps`, `withSame`, `joinLastPart` (a new card joins the last part), `distinctSteps` (the cards
   to print, a card twice where one day has it twice).
-- `catalog.ts` – `ACTIVITIES` (the day's parts, beside the board's `TASKS`), `PLAN_VIEWS`, `NOW_WAYS` (marker or
-  „Jetzt“ field, each with the note that says what it means to make) and `PLAN_TEMPLATES`: Mein Tag (Jetzt – Dann:
+- `catalog.ts` – `ACTIVITIES` (the day's parts, beside the board's `TASKS`), `PLAN_VIEWS`, `NOW_WAYS` (the notes under the A4 sheet:
+  what the marker or the „Jetzt“ field means to make) and `PLAN_TEMPLATES`: Mein Tag (Jetzt – Dann:
   Morgen and Abend as `parts` on one page), Erst – Dann (four pairs), Wochenplan (own weekdays, with the Kita), Wie oft noch schlafen? (a
   Countdown to a birthday five nights away).
 - `PlanSheet.tsx` – the sheet for screen and print, one component per view: `DaySteps` (the rows – `planLayout` picks
@@ -1118,11 +1170,12 @@ shares the board's page and parts (sheet look, themes, `A4`/`Preview`, the star 
   `FirstThen` (`pairLayout`), `WeekColumns` (moons for the nights until a day), `Countdown` (a field of `NightCard`s,
   each the night's picture `NightPic` over one `StarFields` ring, ➜ the big day's card; once the big day has come only the card, big and golden). No date on the sheet: only a printed
   plan whose weekdays differ names its weekday.
+- `cardDrag.tsx` – moving a plan's cards and a week's rows by dragging them while the plan is made (`cardDrag.test.ts`).
 - `PlanScreen.tsx` – the sheet on screen and the tick flow (below);
   `PlanPrint.tsx` – the plan's print wizard (steps 2 to 4): the poster, the cards as photo prints (`PhotoPrint`) or
   A4 with the cards to cut out (`CutCardPages`) – whether cards come is `printsCards`: a Countdown never, a Jetzt – Dann
   with the field always, every other plan as chosen; `PrintSteps.tsx` – the wizard's parts shared by board and plan
-  (`makeSteps`, `StepRow`, `OutputStep`, `WayStep`, `MediumStep`, `FinishStep`, `PrintTips`, the option cards and their drawings);
+  (`makeSteps`, `StepRow`, `OutputStep`, `WayStep`, `MediumStep`, `PrintTips`, the option cards and their drawings);
   `DoorScale.tsx` – a print beside a door at true size;
   `planSettings.ts` – plans, current one, print options
   (`tinytaps.planner.v1`); the page is `RewardsGame.tsx`; `pageParts.tsx` – `useComputer`, `PanelButton`, the four worlds (`WorldSwitch`, `PAGE_WORLDS`), `Pick` (a picture card to choose in the editor's windows);
@@ -1242,7 +1295,7 @@ Only on the screen: the printed card keeps its own words.
   – on screen a paper arrow cut by hand, red card with a strip of tape, as one a family would make (user feedback,
   November 2026), and on paper the room under every card where the real one goes – that is the default, since nothing is cut out and one sheet is the whole plan (user feedback, November 2026). The
   card that moves into a „Jetzt“ field is a variant (`nowField`), and its cost is said plainly wherever it is chosen
-  (the print wizard's step 2) and printed: its cards are printed separately, cut out and fixed with Velcro (`NOW_WAYS`'
+  (the print step's tile) and printed: its cards are printed separately, cut out and fixed with Velcro (`NOW_WAYS`'
   notes, `printsCards`). With the field, „Jetzt“ stands apart: its card big on a lit panel under a 👇 on a
   banner edged in the ink's colour, parted from the smaller cards to come by a line, so it is plain which card matters now (user feedback,
   October 2026). Erst – Dann is a view of a plan, like the week; it holds up to four pairs, a page of them
@@ -1259,8 +1312,8 @@ Only on the screen: the printed card keeps its own words.
 - Every print instruction that names something to buy links a search at the Amazon store of the visitor's country
   (`shopLinks.tsx`, `amazonStore` from the browser's languages, else the app language's; user request, 5 December
   2026), in every app language, the link's words never naming the shop: „Aufkleber“ → `StickerLink`, „Klettpunkte“ →
-  `VelcroLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the guide's steps (`PrintGuide`), the
-  finish step and the plan's note alike, never on the print step's tiles (user request, 7 December 2026;
+  `VelcroLink`, whiteboard markers → `MarkerLink` – in the board's A4 note, the guide's steps (`PrintGuide`) and
+  the plan's note alike, never on the print step's tiles (user request, 7 December 2026;
   `rewards.test.ts` checks). On amazon.de the user's own
   picks stay (`STICKER_EXAMPLE`, `VELCRO_EXAMPLE`); where the country has no store (Russia, China) nothing is linked.
   Links are cut to the product or search, without tracking parameters.

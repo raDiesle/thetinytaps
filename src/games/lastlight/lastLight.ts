@@ -119,11 +119,11 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         things: [
           bedtime("eichhoernchen", {
             flap: "tuer",
-            over: square(34, 28, 32),
-            inside: square(38, 34, 24),
+            over: square(32.5, 28, 36),
+            inside: square(37.5, 35, 26),
             move: { by: "hinge", edge: "left" },
             glow: { x: 22, y: 12, w: 56, h: 75 },
-            dark: { x: 33, y: 27, w: 34, h: 45 },
+            dark: { x: 34, y: 30, w: 33, h: 46 },
           }),
         ],
       },
@@ -167,11 +167,11 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         things: [
           bedtime("hummel", {
             flap: "blueten",
-            over: square(33, 24, 34),
-            inside: square(39, 30, 22),
+            over: square(33, 15, 34),
+            inside: square(39, 26, 22),
             move: { by: "hinge", edge: "bottom" },
-            glow: { x: 22, y: 8, w: 56, h: 75 },
-            dark: { x: 34, y: 25, w: 32, h: 43 },
+            glow: { x: 22, y: 4, w: 56, h: 75 },
+            dark: { x: 34, y: 20, w: 32, h: 40 },
           }),
         ],
       },
@@ -180,17 +180,17 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         id: "reh",
         text: `The fawn has had warm milk and lies down in the tall grass. ${REFRAIN}`,
         picture:
-          "A small clearing at dusk with tall soft grass all round. In the middle the grass is pressed down into a round, empty, cosy nest, seen a little from above, about a third of the picture's width; nobody lies in it. A tiny round paper lantern hangs on a bent stalk at the right of the nest. Far behind, at the edge of the trees, the calm doe, small, looks over. No other animal.",
+          "A small clearing at dusk with tall soft grass all round. In the middle the tall grass is pressed flat into a round, shallow, empty hollow of flattened green blades, seen a little from above, about a third of the picture's width; nobody lies in it. It is no bird's nest: no straw, no twigs, no woven rim. A tiny round paper lantern hangs on a bent stalk at the right of the hollow. Far behind, at the edge of the trees, the calm doe, small, looks over. No other animal.",
         cast: [],
         dusk: 0.24,
         things: [
           bedtime("reh", {
             flap: "gras",
-            over: square(31, 34, 38),
-            inside: square(35, 38, 30),
+            over: square(30, 28, 38),
+            inside: square(34, 35, 30),
             move: { by: "hinge", edge: "bottom" },
             glow: { x: 20, y: 18, w: 60, h: 80 },
-            dark: { x: 31, y: 38, w: 38, h: 46 },
+            dark: { x: 30, y: 45, w: 38, h: 32 },
           }),
         ],
       },
@@ -295,11 +295,11 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         things: [
           bedtime("meisen", {
             flap: "zweig",
-            over: square(28, 16, 44),
-            inside: square(31, 24, 38),
+            over: square(25, 17, 40),
+            inside: square(27, 26, 34),
             move: { by: "hinge", edge: "top" },
             glow: { x: 16, y: 2, w: 68, h: 90 },
-            dark: { x: 27, y: 26, w: 46, h: 46 },
+            dark: { x: 25, y: 28, w: 40, h: 40 },
           }),
         ],
       },
@@ -314,11 +314,11 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         things: [
           bedtime("specht", {
             flap: "rinde",
-            over: square(34, 27, 32),
-            inside: square(38, 32, 24),
+            over: square(25, 15, 53),
+            inside: square(39.5, 33, 24),
             move: { by: "hinge", edge: "right" },
             glow: { x: 22, y: 12, w: 56, h: 75 },
-            dark: { x: 33, y: 26, w: 34, h: 46 },
+            dark: { x: 39, y: 24, w: 25, h: 52 },
           }),
         ],
       },
@@ -372,17 +372,17 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         id: "decke",
         text: "Papa pulls the blanket up, all the way to Tapsi's chin.",
         picture:
-          "Tapsi in pyjamas lies on the back in the bed, head on the pillow in the upper middle of the picture, both arms along the body, looking up at Papa with sleepy happy eyes. No blanket lies on the bed: all of Tapsi in the pyjamas is seen, and the plain white sheet. Papa sits on the edge of the bed on the right and bends over Tapsi.",
+          "It is late in the evening: the window is shut and dark with stars outside, the bedside lamp is on, and the room lies in its warm dim light. Tapsi in pyjamas lies on the back in the bed, head on the pillow in the upper middle of the picture, both arms along the body, looking up at Papa with sleepy happy eyes. No blanket lies on the bed: all of Tapsi in the pyjamas is seen, and the plain white sheet. Papa sits on the edge of the bed on the right and bends over Tapsi.",
         cast: ["tapsi", "papa"],
         from: "zimmer",
         dusk: 0.42,
         things: [
           {
             id: "decke",
-            spot: { x: 30, y: 46, w: 38, h: 44 },
+            spot: { x: 33, y: 40, w: 40, h: 45 },
             steps: [["slide"], ["slide"]],
             again: 0,
-            parts: [{ picture: "bettdecke", box: square(27, 74, 46), move: { by: "slide", x: 0, y: -50 }, moved: [1] }],
+            parts: [{ picture: "bettdecke", box: square(30.5, 80, 46), move: { by: "slide", x: 0, y: -50 }, moved: [1] }],
           },
         ],
       },
@@ -400,7 +400,7 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         id: "licht",
         text: "Only one light is still on: Tapsi's window. Now it goes out, too.",
         picture:
-          "The same small house from outside, a little further away, quiet in the dark night forest under a sky full of stars. The door is shut and dark. The one big square window is seen large, exactly in the middle of the picture, plain warm yellow behind its cross bar, the only bright place in the whole picture. Nobody is there.",
+          "The same small house from outside, a little further away, quiet in the dark night forest under a sky full of stars. The camera stands further right than in the reference, so that the one big square window – the one right of the door, with the cross bar and the dark blue curtains, never a window in the door – is seen large, exactly in the middle of the picture, plain warm yellow behind its cross bar, the only bright place in the whole picture. The door is shut, dark and plain, with no window in it, at the left edge of the picture. Nobody is there.",
         cast: [],
         from: "haus",
         dusk: 0.42,
@@ -408,12 +408,12 @@ export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [
         things: [
           {
             id: "fenster",
-            spot: { x: 38, y: 34, w: 24, h: 32 },
+            spot: { x: 52, y: 32, w: 24, h: 34 },
             steps: [["light"], ["light"]],
             again: 0,
             lights: [
-              { box: { x: 12, y: 0, w: 76, h: 100 }, on: [0], dark: "all" },
-              { box: { x: 34, y: 26, w: 32, h: 48 }, on: [0], dark: { x: 41, y: 35, w: 18, h: 30 }, pane: true },
+              { box: { x: 24, y: 0, w: 76, h: 100 }, on: [0], dark: "all" },
+              { box: { x: 48, y: 24, w: 32, h: 48 }, on: [0], dark: { x: 53, y: 35, w: 20, h: 26 }, pane: true },
             ],
             parts: [],
           },

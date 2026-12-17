@@ -63,7 +63,9 @@ export function pagePicture(path: string, figure: Figure = "boy"): string | unde
     const picture = levels[`${parts[n - 1]}.webp`] ?? trophyPicture(at, "", figure) ?? shelfPictures[`plakat-${bookIdOf(at)}.webp`];
     if (picture) return picture;
   }
-  return undefined;
+  // An address of its own that a game also answers to (`Game.also`: „Sleep Tight“'s `/letztes-licht/`) shows the game's.
+  const owner = CATEGORIES.flatMap((category) => category.games).find((game) => game.also?.includes(path));
+  return owner ? pagePicture(owner.href, figure) : undefined;
 }
 
 /**

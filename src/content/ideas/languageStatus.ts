@@ -338,7 +338,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🏮 The Last Light in the Forest",
         recorded: true,
         languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die Klappgeschichte zum Einschlafen (Q-03, lastLight.ts, /letztes-licht/, 16. Dezember 2026), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen: Titel und Name in der Wahl (names.ts), Seiten und die Worte für Eltern in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts; die Suchtexte sind in allen sieben Sprachen da. Noch nicht vorgelesen: Tapsis Stimme nimmt sie erst auf, wenn es gewünscht wird (recordedLines.ts „letztes-licht“). Die Bilder warten in der Warteschlange, bis dahin fehlt die Geschichte auf der gebauten Seite.",
+        note: "Die Klappgeschichte zum Einschlafen (Q-03, lastLight.ts, /letztes-licht/, 16. Dezember 2026), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen: Titel und Name in der Wahl (names.ts), Seiten und die Worte für Eltern in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts; die Suchtexte sind in allen sieben Sprachen da. Noch nicht vorgelesen: Tapsis Stimme nimmt sie erst auf, wenn es gewünscht wird (recordedLines.ts „letztes-licht“). Bilder gemacht und veröffentlicht am 17. Dezember 2026.",
         files: [
           "src/games/lastlight/names.ts",
           "src/games/lastlight/story.ts",

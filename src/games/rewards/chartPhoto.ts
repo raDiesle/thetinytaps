@@ -1,27 +1,16 @@
 /**
- * A photo of the child on a chart (user request, November 2026): where it sits and how its frame is shaped. Pure data –
+ * A photo of the child on a chart (user request, November 2026): which one and how its frame is shaped. Pure data –
  * the picture itself never lives here but only in the browser's IndexedDB on this device (`photoStore.ts`), found by
- * `key`; a chart carries only that key, the place and the frame's shape, so a later photo poster can lay it out too.
+ * `key`; a chart carries only that key and the frame's shape, so a later photo poster can lay it out too.
  */
 
 /**
- * Where the photo sits on the sheet: big in the top left or top right corner of the sheet's head, or small right
- * beside the heading. The sheet's cards make room for it – the head grows to the photo's height – never lie under it.
+ * A photo on a chart: its key in the photo store and the shape of its frame. It stands in the sheet's top left corner,
+ * always (user decision, 17 December 2026: choosing its place was taken out) – a `place` an older chart saved is ignored.
  */
-export type PhotoPlace = "top-left" | "top-right" | "title";
-
-/** Every place, in the order the photo's window offers them; the first is the default. */
-export const PHOTO_PLACES: readonly PhotoPlace[] = ["top-left", "top-right", "title"];
-
-/** Where a new photo goes: the top left corner, where the eye starts. */
-export const DEFAULT_PHOTO_PLACE: PhotoPlace = "top-left";
-
-/** A photo on a chart: its key in the photo store, its place and the shape of its frame. */
 export interface ChartPhoto {
   /** Its key in `photoStore` (`newPhotoKey`): a random id, never the picture or anything about it. */
   key: string;
-  /** Missing (or unknown): `DEFAULT_PHOTO_PLACE`. */
-  place?: PhotoPlace;
   /** Width / height of the photo as stored, so the sheet lays its frame out before the picture is read. */
   ratio?: number;
 }
@@ -34,10 +23,6 @@ export const PHOTO_QUALITY = 0.85;
 
 /** The narrowest and widest frame: a very tall or wide photo is cut to these, its middle kept. */
 export const FRAME_RATIOS = { min: 3 / 4, max: 4 / 3 } as const;
-
-/** The photo's place, the default where none (or an unknown one) is saved – old charts need no migration. */
-export const photoPlaceOf = (photo: ChartPhoto | undefined): PhotoPlace =>
-  photo?.place && PHOTO_PLACES.includes(photo.place) ? photo.place : DEFAULT_PHOTO_PLACE;
 
 /** The frame's width / height: the photo's own shape within `FRAME_RATIOS`, a portrait's 4 : 5 where it is unknown. */
 export function frameRatio(photo: ChartPhoto | undefined): number {

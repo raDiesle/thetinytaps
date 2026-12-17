@@ -556,7 +556,30 @@ export const SHEET_FRAMES: { id: SheetFrame; label: Localized }[] = [
  * sun, once a strip along every colour print's top and then along the top of its own ground (5 December 2026), is
  * painted round the whole sheet like the others since 6 December 2026 (user feedback: it covered only the top).
  */
-export type SheetGround = "none" | "sunny" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | DrawnGround;
+export type SheetGround = "none" | "sunny" | "meadow" | "sea" | "sky" | "forest" | "garden" | "stars" | ThemeGround | DrawnGround;
+
+/**
+ * The painted grounds of a child's favourite theme (user request, 17 December 2026: „viel mehr Hintergründe … auch
+ * Themes, was Kinder mögen, wie Pferde, Feuerwehr“): a world a child loves round the sheet's edges, so the plan becomes
+ * the child's own. Painted like the others (`SHEET_GROUND_QUEUE`), offered once both shapes are made.
+ */
+export type ThemeGround =
+  | "horses"
+  | "fire"
+  | "dinos"
+  | "digger"
+  | "trains"
+  | "space"
+  | "farm"
+  | "undersea"
+  | "unicorns"
+  | "pirates"
+  | "jungle"
+  | "pets"
+  | "cars"
+  | "planes"
+  | "football"
+  | "penguins";
 
 /**
  * The grounds drawn in code rather than painted (`drawnGround.tsx`): the photo poster's former „Schmuck“ (T-33, T-40),
@@ -588,6 +611,58 @@ export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirs
     id: "stars",
     emoji: "⭐",
     label: { en: "Starry night", de: "Sternennacht", zh: "星空", hi: "तारों भरी रात", es: "Estrellas", ar: "ليلة النجوم", ru: "Звёзды" },
+  },
+  { id: "horses", emoji: "🐴", label: { en: "Horses", de: "Pferde", zh: "小马", hi: "घोड़े", es: "Caballos", ar: "خيول", ru: "Лошадки" } },
+  {
+    id: "fire",
+    emoji: "🚒",
+    label: { en: "Fire trucks", de: "Feuerwehr", zh: "消防车", hi: "दमकल गाड़ी", es: "Bomberos", ar: "سيارات الإطفاء", ru: "Пожарные машины" },
+  },
+  {
+    id: "dinos",
+    emoji: "🦕",
+    label: { en: "Dinosaurs", de: "Dinosaurier", zh: "恐龙", hi: "डायनासोर", es: "Dinosaurios", ar: "ديناصورات", ru: "Динозавры" },
+  },
+  {
+    id: "digger",
+    emoji: "🏗️",
+    label: { en: "Building site", de: "Baustelle", zh: "工地", hi: "निर्माण स्थल", es: "Obras", ar: "موقع بناء", ru: "Стройка" },
+  },
+  { id: "trains", emoji: "🚂", label: { en: "Trains", de: "Eisenbahn", zh: "火车", hi: "रेलगाड़ी", es: "Trenes", ar: "قطارات", ru: "Поезда" } },
+  { id: "space", emoji: "🚀", label: { en: "Space", de: "Weltraum", zh: "太空", hi: "अंतरिक्ष", es: "Espacio", ar: "الفضاء", ru: "Космос" } },
+  { id: "farm", emoji: "🐄", label: { en: "Farm", de: "Bauernhof", zh: "农场", hi: "खेत", es: "Granja", ar: "مزرعة", ru: "Ферма" } },
+  {
+    id: "undersea",
+    emoji: "🐠",
+    label: { en: "Under the sea", de: "Unterwasser", zh: "海底", hi: "समुद्र के नीचे", es: "Fondo del mar", ar: "تحت البحر", ru: "Под водой" },
+  },
+  {
+    id: "unicorns",
+    emoji: "🦄",
+    label: { en: "Unicorns", de: "Einhörner", zh: "独角兽", hi: "यूनिकॉर्न", es: "Unicornios", ar: "يونيكورن", ru: "Единороги" },
+  },
+  { id: "pirates", emoji: "🦜", label: { en: "Pirates", de: "Piraten", zh: "海盗", hi: "समुद्री डाकू", es: "Piratas", ar: "قراصنة", ru: "Пираты" } },
+  {
+    id: "jungle",
+    emoji: "🐒",
+    label: { en: "Jungle", de: "Dschungel", zh: "丛林", hi: "घना जंगल", es: "Selva", ar: "أدغال", ru: "Джунгли" },
+  },
+  {
+    id: "pets",
+    emoji: "🐶",
+    label: { en: "Cats & dogs", de: "Hund & Katze", zh: "猫和狗", hi: "कुत्ते-बिल्ली", es: "Perros y gatos", ar: "قطط وكلاب", ru: "Кошки и собаки" },
+  },
+  { id: "cars", emoji: "🚗", label: { en: "Cars", de: "Autos", zh: "汽车", hi: "गाड़ियाँ", es: "Coches", ar: "سيارات", ru: "Машинки" } },
+  {
+    id: "planes",
+    emoji: "✈️",
+    label: { en: "Airplanes", de: "Flugzeuge", zh: "飞机", hi: "हवाई जहाज़", es: "Aviones", ar: "طائرات", ru: "Самолёты" },
+  },
+  { id: "football", emoji: "⚽", label: { en: "Football", de: "Fußball", zh: "足球", hi: "फ़ुटबॉल", es: "Fútbol", ar: "كرة القدم", ru: "Футбол" } },
+  {
+    id: "penguins",
+    emoji: "🐧",
+    label: { en: "Penguins", de: "Pinguine", zh: "企鹅", hi: "पेंगुइन", es: "Pingüinos", ar: "بطاريق", ru: "Пингвины" },
   },
   { id: "vines", emoji: "🌿", drawn: true, label: { en: "Vines", de: "Ranken", zh: "藤蔓", hi: "बेलें", es: "Enredaderas", ar: "أغصان", ru: "Вьюнок" } },
   { id: "pennants", emoji: "🎏", drawn: true, label: { en: "Pennants", de: "Wimpel", zh: "彩旗", hi: "झंडियाँ", es: "Banderines", ar: "رايات", ru: "Флажки" } },
@@ -1132,15 +1207,13 @@ export const nightLookOf = (id: string | undefined, figure: "boy" | "girl"): Nig
 
 /**
  * What shows the card that is up on a Jetzt – Dann plan (`Plan.nowField`): an arrow (or a clothes peg) moving over cards
- * that stay, or the card itself moving into a „Jetzt“ field. Chosen in the print wizard's step „Fest oder austauschbar?“
- * (user request, 3 December 2026: swappable cards are a choice of their own, the arrow goes with both ways).
+ * that stay, or the card itself moving into a „Jetzt“ field (only with cards to swap). Picked on the print step's tiles
+ * (`PrintTips`).
  */
 export interface NowWay {
   /** The card to do moves into a „Jetzt“ field, rather than a marker moving over cards that stay. */
   field: boolean;
-  emoji: string;
-  label: Texts;
-  /** What it means at home, in a line for grown-ups under its button. */
+  /** What it means at home, in a line for grown-ups under the A4 sheet. */
   note: Texts;
 }
 
@@ -1148,16 +1221,6 @@ export interface NowWay {
 export const NOW_WAYS: NowWay[] = [
   {
     field: false,
-    emoji: "⬆️",
-    label: {
-      en: "An arrow shows the current card",
-      de: "Ein Pfeil zeigt, was dran ist",
-      zh: "箭头指出现在做什么",
-      hi: "तीर बताता है कि अभी क्या है",
-      es: "Una flecha señala lo que toca",
-      ar: "سهم يُظهر ما حان دوره",
-      ru: "Стрелка показывает, что сейчас",
-    },
     note: {
       en: "The cards stay in their place. A paper arrow (printed to cut out, held by a strip of tape) or a clothes peg points at the card that’s up – your child moves it along.",
       de: "Die Karten bleiben an ihrem Platz. Ein Papierpfeil (wird zum Ausschneiden mitgedruckt, mit einem Streifen Klebefilm gehalten) oder eine Wäscheklammer zeigt auf die Karte, die dran ist – Ihr Kind schiebt ihn weiter.",
@@ -1170,16 +1233,6 @@ export const NOW_WAYS: NowWay[] = [
   },
   {
     field: true,
-    emoji: "🃏",
-    label: {
-      en: "The card goes into a “Now” field",
-      de: "Die Karte kommt ins Jetzt-Feld",
-      zh: "卡片放进“现在”格",
-      hi: "कार्ड “अभी” वाले खाने में जाता है",
-      es: "La tarjeta va al recuadro «Ahora»",
-      ar: "توضع البطاقة في خانة «الآن»",
-      ru: "Карточка идёт в поле «Сейчас»",
-    },
     note: {
       en: "The sheet has empty frames. The card that’s up goes into the big Now field, finished ones into a pocket – your child holds every card in their own hands.",
       de: "Das Blatt hat leere Felder. Die Karte, die dran ist, kommt ins große Jetzt-Feld, fertige in eine Tasche – Ihr Kind hat jede Karte selbst in der Hand.",

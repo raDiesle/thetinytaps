@@ -36,7 +36,7 @@ export const flapStoriesIdeas: IdeaArea = {
       effort: "L",
       done: true,
       partial:
-        "Gebaut am 16. Dezember 2026: 25 Seiten in allen sieben Sprachen unter /letztes-licht/, im Buch „Schlafen“ als dritte Geschichte. 25 Seitenbilder und 28 Papierteile stehen in der Warteschlange; bis sie da sind, zeigt nur der Entwicklungsserver die Geschichte, mit einfachen Platzhaltern. Anders als hier gedacht, weil es so stimmt: Der Igel schläft am Tag und steht gerade auf, die Fledermaus ist abends wach und fehlt, und Pfote in Pfote schlafen nur Seeotter im Meer, keine Otter im Wald. Dafür schlafen Eichhörnchen, Zitronenfalter, Hummel, Rehkitz, Schnecke, Enten, Schwanzmeisen und Specht ein.",
+        "Gebaut am 16. Dezember 2026: 25 Seiten in allen sieben Sprachen unter /letztes-licht/, im Buch „Schlafen“ als dritte Geschichte. 25 Seitenbilder und 28 Papierteile am 17. Dezember 2026 gemalt, die Klappen auf die Bilder gesetzt, veröffentlicht. Anders als hier gedacht, weil es so stimmt: Der Igel schläft am Tag und steht gerade auf, die Fledermaus ist abends wach und fehlt, und Pfote in Pfote schlafen nur Seeotter im Meer, keine Otter im Wald. Dafür schlafen Eichhörnchen, Zitronenfalter, Hummel, Rehkitz, Schnecke, Enten, Schwanzmeisen und Specht ein.",
     },
     {
       id: "Q-04",

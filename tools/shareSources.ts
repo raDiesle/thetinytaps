@@ -184,6 +184,8 @@ const chapters = () => ({
   "grosses-bett-2": painted("bedstory", "bett-klettern"),
   "grosses-bett-eigenes-bett": painted("ownbed", "eigen-geschafft"),
   "grosses-bett-eigenes-bett-2": painted("ownbed", "eigen-eng"),
+  "letztes-licht": painted("lastlight", "licht-still"),
+  "letztes-licht-2": painted("lastlight", "licht-lichter"),
 });
 
 /** Where a Lebendige Bilder picture is shown close up when its busiest part (`bestCut`) cuts heads off or misses what it is about. */

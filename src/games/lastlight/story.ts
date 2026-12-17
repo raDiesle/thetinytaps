@@ -1,7 +1,7 @@
 import type { FlapBook } from "@/components/FlapPicture";
 import type { ParentsNote } from "@/components/ParentsPage";
 import { byLanguage } from "@/content/texts";
-import { DEV, PROD } from "@/lib/buildInfo";
+import { PROD } from "@/lib/buildInfo";
 import { partsOf } from "@/lib/flaps";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
@@ -9,7 +9,6 @@ import partFiles from "./bilder/teile/*.webp?glob";
 import voiceFiles from "./stimme/**/*.mp3?glob";
 import { LAST_LIGHT_FLAPS } from "./lastLight";
 import { LAST_LIGHT_PARENTS, LAST_LIGHT_SOURCES } from "./parents";
-import { standInOf } from "./standIns";
 
 // What the book „Sleep Tight“ (`BedStoryGame.tsx` in src/games/bedstory) needs to read this story: its pictures and
 // paper parts, its translations, Tapsi's voice and the words for its parents. Kept here, since a `?glob` finds its files
@@ -35,8 +34,8 @@ export function lastLightPictureOf(id: string): string | undefined {
   return PICTURES.get(`licht-${id}`);
 }
 
-/** Its paper parts and lights; on the dev server simple drawings stand in for the pictures still to make. */
-export const LAST_LIGHT_FLAP_BOOK: FlapBook = { pages: LAST_LIGHT_FLAPS, pictureOf: (part) => PARTS.get(part), standIn: DEV ? standInOf : undefined };
+/** Its paper parts and lights. */
+export const LAST_LIGHT_FLAP_BOOK: FlapBook = { pages: LAST_LIGHT_FLAPS, pictureOf: (part) => PARTS.get(part) };
 
 /** The story in the other languages, German too, by language, as each language's texts load (`texts-<id>.ts`). */
 export const LAST_LIGHT_TRANSLATIONS = byLanguage((texts) => texts.lastLight);

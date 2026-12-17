@@ -36,7 +36,7 @@ import { FRAME_COLOR_NAMES, FRAME_NAMES, FrameSwatch, STICKER_NAMES, StickerSwat
 
 // The one window every own photo of a chart goes through (user request, 1 December 2026): first what to photograph
 // (`photoHints.ts`) and the photos already in „Meine Fotos“, or a new one from the device; then the photo cut to its
-// shape by dragging and zooming, set in a frame, with a few words and a small sticker if wanted – all seen as it will
+// shape by dragging and zooming, set in a frame, and but for the child's photo with a few words and a small sticker if wanted – all seen as it will
 // be, drawn by the very function that draws the finished picture. Nothing here leaves the browser.
 
 /** What the photo is for: a card or task (its catalogue id), a part of the day's sign, the reward, or the child's photo. */
@@ -199,8 +199,8 @@ interface Editing {
 }
 
 /**
- * The photo window: what to photograph and „Meine Fotos“, then the photo cut – and for the child's photo framed and
- * written on too. A card's, task's or sign's photo takes the chart's frame (`target.style`) and keeps the words and
+ * The photo window: what to photograph and „Meine Fotos“, then the photo cut – and for the child's photo framed
+ * too, never written on. A card's, task's or sign's photo takes the chart's frame (`target.style`) and keeps the words and
  * sticker it had, which are changed on the card itself (`PhotoOnCard`). `onDone` gets the finished picture's key and
  * its width / height; nothing on the chart changes before it.
  */
@@ -212,9 +212,10 @@ export function PhotoEditor({ target, onDone, onClose }: { target: PhotoTarget; 
   const files = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const card = useCardImage(target.child ? undefined : target.card);
-  const firstShape: PhotoShape = target.child ? "portrait" : "square";
-  // A card's photo is framed as the chart frames them all; the child's photo keeps its own.
-  const styled = (recipe: PhotoRecipe) => (target.child ? recipe : inStyle(recipe, photoStyleOf(target.style)));
+  const firstShape: PhotoShape = target.child ? "landscape" : "square";
+  // A card's photo is framed as the chart frames them all; the child's photo keeps its own, but no words or sticker:
+  // it has no choice of them any more (user request, 17 December 2026), so one made before could not be taken off.
+  const styled = (recipe: PhotoRecipe) => (target.child ? { ...recipe, text: undefined, sticker: undefined } : inStyle(recipe, photoStyleOf(target.style)));
 
   const open = async (recipe: PhotoRecipe) => {
     setBusy(true);
@@ -477,7 +478,7 @@ function EditStep({
         {target.child &&
           choices(
             t(WORDS.shape),
-            ["portrait", "square", "landscape"] as const,
+            ["landscape", "square", "portrait"] as const,
             recipe.shape,
             (id) => t(SHAPE_NAMES[id]),
             (id) => <span className="rw-pe-shape" style={{ aspectRatio: `${SHAPE_RATIO[id]}` }} />,
@@ -516,7 +517,7 @@ function EditStep({
             )}
           </>
         )}
-        {!target.onCard && (
+        {!target.onCard && !target.child && (
           <>
             <label className="rw-pe-choices">
               <span className="rw-pe-label">{t(WORDS.text)}</span>
