@@ -1210,7 +1210,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(wizard).not.toContain("onPeek");
     expect(wizard).not.toContain("EditDialog");
     expect(wizard).toMatch(/onClick=\{\(\) => \{\s*setChosen\(choice\.id\);\s*setAnswered\(\{ kind: true \}\);\s*\}\}/);
-    expect(wizard).toContain("onClick={() => setChosenSpan(s.id)}");
+    expect(wizard).toMatch(/onClick=\{\(\) => \{\s*setChosenSpan\(s\.id\);\s*setAnswered\(/);
     expect(wizard.match(/<ChoiceShown\s/g)).toHaveLength(2);
     expect(wizard).toMatch(/if \(stage === "kind" && next !== "kind"\) \{\s*if \(chosen\) pickKind\(chosen\);/);
   });
