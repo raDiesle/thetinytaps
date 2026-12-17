@@ -103,12 +103,17 @@ request of three panels in `DAY_SIGN_QUEUE` (`bilder/prompts.ts`, `zeit-<set>-<p
 toddler knows of a day (the light through the window, the sun going up and down, a house by day and by night, the
 animals awake then, the day's anchors), and the built site offers a set only once its three are made (`setMade`,
 `signSetsOffered`; a chart whose set isn't made, the default's too, draws the clock, `READY_SIGN_SET`, `setDrawn`), the dev server its emoji stand-ins. A
-new set joins `DAY_SIGN_SETS` with seven names and its panels there. **The clock** (`ClockSign`, user request, 7
+new set joins `DAY_SIGN_SETS` with seven names and its panels there. **A day's sign never lies bare on the sheet's
+painted ground** (user feedback, 17 December 2026: the cut-out hill and clouds ran into the meadow's flowers): it stands
+on an opaque plate of its own, its time of day's pale tint with an edge in that time's strong colour and a white rim,
+rounder than a card and never in a card's colour (`.pl-part-sign-in` in `planner.css`, `daySigns.test.ts`; the clock has
+its own face and edge) – and so does any other cut-out picture laid on a ground: look at it on „Blumenwiese“ and
+„Wald“, never only on „Schlicht“. **The clock** (`ClockSign`, user request, 7
 December 2026: „die Uhrzeit-Range an einer Uhr als Variante“) is a face with the numbers 1–12 and no hands, the part's
 hours a wedge in its colour (`clockOf`, `Plan.clock`/`Board.clock`, `DEFAULT_CLOCK` 7–9, 12–14, 18–20); picked, the
 window stays open and asks „Von … bis …“ under the pictures in half hours, at most twelve apart (`ClockHours`,
 `clockRange`), the hours kept when another set is picked. **A part's sign is sized by its own box**: the picture sits
-in `.pl-part-sign-in`, whose `80cqh` measures the sign – on the sign itself, the size container, it measured the next
+in `.pl-part-sign-in`, whose `72cqh` measures the sign – on the sign itself, the size container, it measured the next
 container up and blew a sign up past the sheet (user feedback, 7 December 2026; `css.test.ts` fails on a size
 container setting its own font size in container units). On the
 sheet (`edit` on `PlanSheet` / `BoardSheet`, never on paper) every card carries its 🗑️ „Löschen“ as a small round

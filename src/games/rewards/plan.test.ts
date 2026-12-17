@@ -293,7 +293,7 @@ describe("cards of a day", () => {
     expect(rule(".pl-steps.pl-line > .pl-slot")).toContain("height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1))");
     expect(rule(".pl-steps.pl-line")).toContain("container-type: size");
     const share = Number(sheet.match(/const PART_SIGN_SHARE = ([\d.]+)/)?.[1]);
-    expect(rule(".pl-row-named > .pl-part > .pl-part-sign")).toContain(`height: min(84%, ${share * 100}cqw)`);
+    expect(rule(".pl-row-named > .pl-part > .pl-part-sign")).toContain(`height: min(90%, ${share * 100}cqw)`);
     // Every line of cards tells the CSS how many share it and their shape.
     expect(sheet.match(/className="pl-steps pl-line pl-gapped" style=\{lineShape\(/g)).toHaveLength(1);
     expect(sheet).toContain("? lineShape(row.length)");

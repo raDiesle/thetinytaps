@@ -1073,7 +1073,7 @@ function DaySteps(props: StepsProps & { aspect: number }) {
   // poster) reaches that, the sign takes that share – and the wide rows' 1.12 below does not hold, the sign's margins and
   // the rows' borders taking it back – so the cards there get rows of their own rather than one line with room above and
   // below (7 December 2026: on a 50 × 70 cm poster standing upright the line squeezed them into strips).
-  const tallRows = signs && 0.84 / (aspect * Math.max(1, lines.length)) > PART_SIGN_SHARE;
+  const tallRows = signs && 0.9 / (aspect * Math.max(1, lines.length)) > PART_SIGN_SHARE;
   const width = (lead ? 0.62 : 1) * (counts && (plan.reward || edit) ? 0.82 : 1) * (tallRows ? (1 - PART_SIGN_SHARE) / 1.12 : signs ? 0.9 : 1);
   const insertable = edit && steps.length < stepLimit(steps);
   const side = fieldSideOf(plan);

@@ -372,7 +372,7 @@
   justify-content: center;
   /* Never more than `PART_SIGN_SHARE` of the sheet's width: on an upright poster a row is taller than its share of the
      width, and a square of its whole height took more than half of it, pressing the cards into strips (7 December 2026). */
-  height: min(84%, 30cqw);
+  height: min(90%, 30cqw);
   aspect-ratio: 1;
   container-type: size;
 }
@@ -385,12 +385,40 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: 80cqh;
+  font-size: 72cqh;
 }
 
 .pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in > .rw-pic {
   width: 100%;
   height: 100%;
+}
+
+/* The sign stands on a plate of its own (user feedback, 17 December 2026: cut out and laid straight on the painted
+   ground, its hill and clouds ran into the meadow's flowers behind it): nothing of the ground shows through, its edge is
+   its time of day's colour (the morning's orange, midday's green, the evening's blue) with a white rim round it. Rounder
+   than a card and never in a card's colour, so it isn't taken for a thing to do. The clock is a face with an edge of its
+   own and needs none. */
+.pl-part-sign-in:not(:has(> .rw-clock-sign)) {
+  --pl-sign-tint: var(--pl-tint, var(--rw-tint-day));
+  --pl-sign-edge: #5fa777;
+  box-sizing: border-box;
+  padding: 4cqmin;
+  border: max(2px, 3cqmin) solid var(--pl-sign-edge);
+  border-radius: 20cqmin;
+  background: color-mix(in srgb, var(--pl-sign-tint) 45%, #fff);
+  box-shadow: 0 0 0 max(2px, 2.5cqmin) #fff;
+}
+
+.rw-tint-morning .pl-part-sign-in:not(:has(> .rw-clock-sign)) {
+  --pl-sign-edge: #e5935a;
+}
+
+.rw-tint-evening .pl-part-sign-in:not(:has(> .rw-clock-sign)) {
+  --pl-sign-edge: #6f86cf;
+}
+
+.pl-part-sign-in:not(:has(> .rw-clock-sign)) > .rw-pic {
+  border-radius: 13cqmin;
 }
 
 /* A part's cards in one line, each as tall as the row and square, smaller only when many share it. */

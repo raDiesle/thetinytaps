@@ -51,6 +51,20 @@ describe("the signs of the times of day on a chart", () => {
   });
 });
 
+describe("a sign on the sheet's painted ground", () => {
+  // User feedback, 17 December 2026: cut-out signs ran into the meadow's flowers behind them.
+  test("every painted sign stands on an opaque plate with an edge in its time of day's colour", () => {
+    const css = readFileSync("src/games/rewards/planner.css", "utf8");
+    const plate = ".pl-part-sign-in:not(:has(> .rw-clock-sign))";
+    const rule = (selector: string) => css.slice(css.indexOf(`\n${selector} {`)).split("}")[0];
+    expect(rule(plate)).toMatch(/\n {2}background: color-mix\(in srgb, var\(--pl-sign-tint\) \d+%, #fff\);/);
+    expect(rule(plate)).toMatch(/\n {2}border: .*solid var\(--pl-sign-edge\);/);
+    const edges = [plate, `.rw-tint-morning ${plate}`, `.rw-tint-evening ${plate}`].map((selector) => rule(selector).match(/--pl-sign-edge: (#\w+)/)?.[1]);
+    expect(new Set(edges).size).toBe(3);
+    expect(edges).not.toContain(undefined);
+  });
+});
+
 describe("the clock as a sign (user request, 7 December 2026)", () => {
   test("a part's hours keep to half hours, run forwards and span at most half a day", () => {
     expect(clockRange(7.2, 9.4)).toEqual({ from: 7, to: 9.5 });
