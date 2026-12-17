@@ -249,7 +249,11 @@ it fits the screen below the cards (`--wiz-room`, measured by `ChoiceShown`; at 
 then scrolls a little; user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
 scrollen“; `.rw-wiz-preview-sheet`, `rewards.test.ts`); a tap on a card only picks it – its big radio filled, its edge
 thick, its name highlighted – and the preview follows **without scrolling the page** (same day: „den Scroll zum Planer
-… nicht machen“), and **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
+… nicht machen“). **A tap on a preview goes straight to „Bearbeiten“ with the chart it shows** (user request, 17 December
+2026), from „Art“ too, past „Ansicht“, which stays a tap back – every sheet shown as a preview in the wizard leads to
+where it is changed, as „Stil“'s does (one button over it, `.rw-wiz-to-edit`, „Bearbeiten“ in its tooltip); a new
+preview there does the same. The second click of a double click on it changes nothing on the sheet it lands on
+(`screenSettled` in `ChartEditor`, else it could hit a card's 🗑️). And **the picked answer goes on by „Weiter“ beside „Zurück“** in the stepper's row (below) **or by a second tap on the
 card already picked** – so a double click on any card picks it and goes on too (`OptionCard onNext`; the picked card's
 tooltip says „noch einmal klicken: weiter“). **Every question taking one answer has two „Weiter“** (user request, 7
 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen (also zwei Weiter-Buttons, wenn

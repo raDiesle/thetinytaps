@@ -3,6 +3,7 @@ import type { TargetLanguageId } from "@/content/targetLanguages";
 import { dayKey } from "@/lib/days";
 import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useAppLanguage, useT } from "@/lib/language";
+import { screenSettled } from "@/lib/tapGuard";
 import {
   type Board,
   type BoardReward,
@@ -758,6 +759,8 @@ export function ChartEditor({
   }, []);
 
   const onClick = (event: React.MouseEvent) => {
+    // The second click of a double click on the preview that led here lands on this sheet, maybe on a card's 🗑️.
+    if (!screenSettled()) return;
     // In the print view a tap on the sheet only brings the editor back – in „Stil“ the step „Bearbeiten“ (user request,
     // 7 December 2026: „wenn man auf die Druckansicht klickt, soll er zu ‚Bearbeiten‘ wechseln“) –, so it never changes
     // what it lands on unseen.

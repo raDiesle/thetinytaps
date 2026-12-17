@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Board } from "./board";
 import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
+import { screenChanged, screenTap } from "@/lib/tapGuard";
 import { NO_LINKED } from "./board";
 import { BoardSheet } from "./BoardSheet";
 import {
@@ -152,6 +153,7 @@ export function Wizard({
   useEffect(() => onStage?.(stage), [stage]);
 
   const go = (next: Stage, fresh = false) => {
+    screenChanged();
     setStage(next);
     setFurthest((was) => (fresh || STAGES.indexOf(next) > STAGES.indexOf(was) ? next : was));
     window.scrollTo({ top: 0 });
@@ -162,6 +164,13 @@ export function Wizard({
     setDraft(made);
     setChosenSpan(spanShownFirst(made, madeSpans));
     go(madeSpans.length ? "span" : "edit", made !== draft);
+  };
+  // A tap on a question's preview goes straight to „Bearbeiten“ with the very chart it shows (user request, 17 December
+  // 2026), from the first question past „Ansicht“, which stays a tap back with the view taken.
+  const editShown = () => {
+    setDraft(shown);
+    setChosenSpan(spanShownFirst(shown, spans));
+    go("edit", shown !== draft);
   };
   // The question's answer is still the one the draft was made with: the steps reached after it are still that chart's.
   const unchanged = stage === "kind" ? chosen === kindOf(draft) : stage === "span" ? !span || span.id === spanOf(draft) : true;
@@ -219,7 +228,7 @@ export function Wizard({
               />
             ))}
           </OptionRow>
-          <ChoiceShown title={t(CHART_KINDS.find((choice) => choice.id === chosen)?.label ?? CHART_KINDS[0].label)} draft={shown} />
+          <ChoiceShown title={t(CHART_KINDS.find((choice) => choice.id === chosen)?.label ?? CHART_KINDS[0].label)} draft={shown} onEdit={editShown} />
         </section>
       )}
       {stage === "span" && span && (
@@ -238,7 +247,7 @@ export function Wizard({
               />
             ))}
           </OptionRow>
-          <ChoiceShown title={t(span.label)} draft={shown} />
+          <ChoiceShown title={t(span.label)} draft={shown} onEdit={editShown} />
         </section>
       )}
       {(stage === "edit" || stage === "style") && (
@@ -268,8 +277,10 @@ export function Wizard({
  * read out). It is only as tall as the screen leaves below the cards (`--wiz-room`), so cards and preview are seen
  * together without scrolling (user request, 6 December 2026: „die Vorschau etwas kleiner, damit man mehr sieht ohne zu
  * scrollen“) – and a tap on a card never scrolls the page to it (same day: „den Scroll zum Planer … nicht machen“).
+ * A tap on the sheet itself goes to the step „Bearbeiten“ with it (`onEdit`; user request, 17 December 2026), as a tap on
+ * the sheet of „Stil“ does: one button over the whole sheet, so nothing drawn on it is tapped by itself.
  */
-function ChoiceShown({ title, draft }: { title: string; draft: Draft }) {
+function ChoiceShown({ title, draft, onEdit }: { title: string; draft: Draft; onEdit: () => void }) {
   const t = useT();
   const box = useRef<HTMLElement>(null);
   // Measured from the page's top, not the window's, so a scrolled page keeps the same size.
@@ -293,6 +304,13 @@ function ChoiceShown({ title, draft }: { title: string; draft: Draft }) {
         ) : (
           <BoardSheet board={draft.board} stars={undefined} linked={NO_LINKED} today={day} day={day} look={BOARD_PROOF} aspect={PREVIEW_ASPECT} />
         )}
+        <button
+          type="button"
+          className="rw-wiz-to-edit"
+          title={t(STEP_WORDS.edit)}
+          aria-label={`${t(STEP_WORDS.edit)}: ${title}`}
+          onClick={() => screenTap() && onEdit()}
+        />
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { screenChanged, screenTap, TAP_GUARD_MS } from "./tapGuard";
+import { screenChanged, screenSettled, screenTap, TAP_GUARD_MS } from "./tapGuard";
 
 test("a second tap right after the first does nothing, a later one acts", () => {
   screenChanged(-10_000);
@@ -13,6 +13,13 @@ test("a screen that changed by itself guards the next tap too", () => {
   screenChanged(5000);
   expect(screenTap(5000 + 100)).toBe(false);
   expect(screenTap(5000 + TAP_GUARD_MS)).toBe(true);
+});
+
+test("asking whether the screen has settled does not count as a change itself", () => {
+  screenChanged(9000);
+  expect(screenSettled(9000 + 100)).toBe(false);
+  expect(screenSettled(9000 + TAP_GUARD_MS)).toBe(true);
+  expect(screenTap(9000 + TAP_GUARD_MS)).toBe(true);
 });
 
 // The games that go on screen by screen with a tap share the one guard (user feedback, November 2026: a double tap
