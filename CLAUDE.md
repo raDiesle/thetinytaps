@@ -1369,8 +1369,9 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   browser's language. **Every page and every level has its own share picture** (`og:image`, 1200 × 630, what a link
   shared in WhatsApp shows; V-10, December 2026), and each page's words below the first screen show two or three of
   them: a new page, scene, story or level gets a recipe in `tools/shareSources.ts` (a picture the app has, whole; or its
-  game pictured at a good moment – never a new Gemini picture), `bun run share <name>` (where a game is pictured after `bun run build --dry`, then with
-  `--no-build`: a plain local build holds the MP3s and stops at `MAX_SITE_MB`), a look at it (the whole
+  game pictured at a good moment – never a new Gemini picture), `bun run share <name>` (the tools that picture or measure the built site –
+  share, previews, perf, video – build it with `--dry` themselves and serve its MP3s on their own port, `siteUrl` in
+  `tools/chrome.ts`: a plain local build holds the MP3s and stops at `MAX_SITE_MB`), a look at it (the whole
   subject, nothing of the game's controls), and what it shows in all seven `src/content/share/<lang>.ts`, told from the
   picture itself, never guessed from its name, and each
   line compared with its picture once more before it is translated (December 2026: about forty of the first 293 told of

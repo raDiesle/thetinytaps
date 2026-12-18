@@ -544,9 +544,16 @@ durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend
   rolling over a row paint the wall twice per bar (A-40, a first try with each part on its own rastered 22–24 screens a
   second where a stretch was busy). Parts that overlap (the funnels hanging into the next) keep their order that way
   too. A piece only mounted while it shows (puffs, drops, the rainbow's flash) needs no `rest`; `trackPieces.test.ts`
-  fails on a piece with neither. A piece is a portal, and React sends a portal's events up
-  through the tree it was written in: never put it inside a `data-tap` group, or one tap sets its cue off twice – give
-  the piece its own `data-tap` beside the group. The parts the first rows hit are pieces while they stir (A-41, 26
+  fails on a piece with neither. What comes, pops up or flies off for a moment is a piece for that moment too, never
+  grown, moved or faded inside a big svg (A-78, December 2026): the animal peeking out of the tunnel, the stars where a
+  thing comes out, a thing popping up on the shelf, a part just put into a spot (the whole `Spot` grows as one layer)
+  and the trampoline's mat after a landing. What stood over the front svg (the shelf, the stars) goes into the third
+  host, `over`, which lies over everything of the run – a `front` piece lies under the front svg and would be hidden by
+  the shelf's glow. The rolling things' spin stays a `rotate` in their own small svg: turning their pattern by CSS as a
+  layer of its own was measured to save nothing (A-78: where only they move, 3–6 screens a second are rastered). A piece is a portal, and React sends a portal's events up
+  through the tree it was written in: never put a piece that carries a `data-tap` inside a `data-tap` group, or one tap
+  sets its cue off twice – give the piece its own `data-tap` beside the group (a piece without one, like the shelf's
+  thing popping up, can't be hit: the hosts take no pointer). The parts the first rows hit are pieces while they stir (A-41, 26
   November 2026): the spots' bell (swinging round its hook) and funnel (shaking by `scale`), the walls' bumpers and the
   seesaw's plank – each a wobble or glide that painted the whole wall in every frame of the run's start. A wobble's
   piece rests once the wobble is exactly 0, `wobbleSeconds(damp)` after the hit (`level.ts`), never at a guessed

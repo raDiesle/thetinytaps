@@ -420,6 +420,7 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   // Where the moving pieces of the world's stretch land, behind and in front of the rolling things (`Piece`).
   const [backPieces, setBackPieces] = useState<HTMLDivElement | null>(null);
   const [frontPieces, setFrontPieces] = useState<HTMLDivElement | null>(null);
+  const [overPieces, setOverPieces] = useState<HTMLDivElement | null>(null);
   const done = useRef(false);
   const now = useRef(levelNow());
   /** The top of the view and its height, in the wall's coordinates. */
@@ -1277,7 +1278,10 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
   const unit = (Number(layerStyle.width) || VIEW_W) / VIEW_W;
   const at = cameraPoint(box.current, WALL, { x: 0, y: cam.y, w: VIEW_W, h: cam.h });
   // Kept from frame to frame: a new one draws every piece of the run again, also all those lying still.
-  const pieceRoom = useMemo(() => ({ back: backPieces, front: frontPieces, unit, top: TOP_ROOM }), [backPieces, frontPieces, unit]);
+  const pieceRoom = useMemo(
+    () => ({ back: backPieces, front: frontPieces, over: overPieces, unit, top: TOP_ROOM }),
+    [backPieces, frontPieces, overPieces, unit],
+  );
   return (
     <div
       className="run-level"
@@ -1574,6 +1578,10 @@ function Run({ sound, say, onDone, onGoal, look }: LevelProps & { look: TrackThe
               onTake={take}
             />
           </svg>
+          {/* Over all of it, what pops up on the shelf and the stars flying off, each a small layer while it moves */}
+          <div className="marble-camera run-layer" style={layerStyle}>
+            <div ref={setOverPieces} className="run-pieces" />
+          </div>
         </PieceRoom.Provider>
       </TrackLook.Provider>
       {/* Before the first tap and after ⬆: the shared hint on the middle thing on the shelf says „tap me“ */}

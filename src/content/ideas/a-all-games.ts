@@ -753,6 +753,17 @@ export const allGamesIdeas: IdeaArea = {
       text: "Rest von A-76, Stand 17. Dezember 2026: Über 60 % beschäftigt waren zuletzt noch der Anfang der Holzbahn (64 %, gestreut 53 bis 69) und `kugelbahn-fuenf` oben (68 %), dazu nach der Messung von A-39 der Anfang der anderen fünf Bahnen (65 bis 72 %) und die Mitte von Rutschen (63) und Baustelle (69 %); nichts davon ruckelt (60 Bilder pro Sekunde, keine Hänger). Zwei Wege: (1) In `src/games/marbles/trackParts.tsx` und `spotParts.tsx` bewegen sich noch im großen svg der Gruß am Tunnel (`Peek`), die Sternchen (`Sparkles`), das Aufploppen auf dem Brett und der Wechselteile und das Trampolin – jedes als `Piece`, das nur eine Ebene ist, solange es sich bewegt. (2) Die Drehung der rollenden Dinge ändert in jedem Bild ein `rotate` in ihrem kleinen svg: Muster (dreht sich) und Glanz (bleibt stehen) als zwei Ebenen, nur das Muster per CSS gedreht (`WoodenThing`, `SnowThing`, `SiteThing` …). Vorher `main` am selben Tag messen, beide abwechselnd mit denselben `--seed`, danach die Regeln in `src/games/marbles/CLAUDE.md` nachführen.",
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; mit etwas Luft bleibt die Bahn auch dann flüssig, wenn das Handy warm wird.",
       effort: "M",
+      done: true,
+      partial:
+        "Weg (1) ist am 18. Dezember 2026 umgesetzt: das Tier am Tunnel, die Sternchen, was auf dem Brett aufploppt, ein eben eingesetztes Wechselteil (die ganze Stelle wächst als eine Ebene) und die Matte des Trampolins nach einer Landung sind eigene Ebenen, nur solange sie sich bewegen; was über dem vorderen svg lag (Brett, Sternchen), liegt in einer dritten Ebene `over` über allem. Gemessen gegen `main` vom selben Tag, abwechselnd zweimal je `--repeat 3 --seed 1`, der Mac im Stromsparmodus (`main` → neu, neu gemalte Bildschirme pro Sekunde am Anfang): Holz 17,3 / 16,9 → 7,9 / 7,7, Farben 25,6 / 24,5 → 14,4 / 14,3, Schnee 17,7 / 16 → 10,6, Weltraum 15,1 / 14,2 → 8,3 / 8,2, Rutschen 14,6 / 13,7 → 7,2, Baustelle 16,2 / 14,6 → 7,8 / 7,9, `kugelbahn` 12,3 / 12,4 → 5,8, `kugelbahn-fuenf` oben 26 / 23,4 → 12 / 12,2; in Mitte und Unten blieb es gleich (3 bis 6). Wie beschäftigt der Hauptthread war, schwankte mit der Last des Macs stärker als jeder Unterschied (`main` derselbe Code 52 / 90 %), daraus lässt sich nichts schließen; 60 Bilder pro Sekunde und keine Hänger überall. Weg (2), die Drehung der Kugeln per CSS, ist bewusst nicht gebaut: wo nur noch die Kugeln rollen (Mitte, Unten), werden kaum 3 bis 6 Bildschirme pro Sekunde neu gemalt, und eine zweite Ebene je Kugel spart dort nichts Messbares. Was bleibt, ist A-79.",
+    },
+    {
+      id: "A-79",
+      emoji: "🐢",
+      title: "Leistung: Murmelbahnen – die Rechenzeit je Bild",
+      text: "Rest von A-78, Stand 18. Dezember 2026: Gemalt wird in den Murmelbahnen jetzt wenig (höchstens 15 Bildschirme pro Sekunde, erlaubt sind 30), aber der Hauptthread ist auf dem alten Handy in manchen Abschnitten noch über 60 % beschäftigt, davon rund ein Drittel Skript (Physik, React je Bild); es ruckelt nichts. Mit `bun run perf track --profile` nachsehen, welche Funktionen je Bild kosten, und nur ändern, was dort deutlich vorne liegt. Wie A-78 zeigte, schwankt dieser Wert mit der Last des Macs um 20 bis 40 Punkte: `main` und Zweig am selben Tag abwechselnd messen, nicht im Stromsparmodus.",
+      why: "Kleinkinder spielen oft auf alten Handys der Eltern; mit etwas Luft bleibt die Bahn auch dann flüssig, wenn das Handy warm wird.",
+      effort: "M",
     },
   ],
 };

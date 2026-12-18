@@ -181,15 +181,23 @@ export function BubblePop({ x, y, age }: { x: number; y: number; age: number }) 
   );
 }
 
-/** Little stars flying up and apart from `x`, `y` and fading; `age` goes from 0 to 1. */
+/** How far the little stars fly from where they start, and how much higher they end up. */
+const SPARKLE_REACH = 110;
+const SPARKLE_RISE = 30;
+
+/**
+ * Little stars flying up and apart from `x`, `y` and fading; `age` goes from 0 to 1. A small layer over all of the run,
+ * mounted only while they fly: drawn in the front svg, they had the phone paint all of it again in every frame of them.
+ */
 export function Sparkles({ x, y, age }: { x: number; y: number; age: number }) {
   if (age < 0 || age >= 1) return null;
   const out = 1 - (1 - age) ** 2;
+  const reach = SPARKLE_REACH + 20;
   return (
-    <g pointerEvents="none" opacity={1 - age * age}>
+    <Layer layer="over" box={{ x: x - reach, y: y - reach - SPARKLE_RISE, w: 2 * reach, h: reach + SPARKLE_RISE + 20 }} fade={1 - age * age}>
       {BAR_COLORS.slice(0, 6).map((color, i) => {
         const a = ((-90 + (i - 2.5) * 30) * Math.PI) / 180;
-        const d = 30 + 80 * out;
+        const d = 30 + (SPARKLE_REACH - 30) * out;
         return (
           <polygon
             key={color}
@@ -197,24 +205,30 @@ export function Sparkles({ x, y, age }: { x: number; y: number; age: number }) {
             fill={color}
             stroke={INK}
             strokeWidth="1.5"
-            transform={`translate(${x + d * Math.cos(a)} ${y + d * Math.sin(a) - 30 * age}) rotate(${age * 160 * (i % 2 ? 1 : -1)}) scale(${0.8 + 0.4 * Math.sin(Math.PI * age)})`}
+            transform={`translate(${x + d * Math.cos(a)} ${y + d * Math.sin(a) - SPARKLE_RISE * age}) rotate(${age * 160 * (i % 2 ? 1 : -1)}) scale(${0.8 + 0.4 * Math.sin(Math.PI * age)})`}
           />
         );
       })}
-    </g>
+    </Layer>
   );
 }
 
-/** An animal climbing up over the tunnel's roof near its end, waving, and going down again; `age` goes from 0 to 1. */
+/**
+ * An animal climbing up over the tunnel's roof near its end, waving, and going down again; `age` goes from 0 to 1. A
+ * small layer behind the tunnel's roof (which lies in front of the rolling things), drawn the same in every frame and
+ * moved and rocked whole, mounted only while it peeks out.
+ */
 export function Peek({ animal, age }: { animal: string; age: number }) {
   if (age < 0 || age >= 1) return null;
   const x = TUNNEL.x1 - 60;
   const roof = rowY(ROW3, x) - 52;
   const up = 66 * Math.min(1, age * 6, (1 - age) * 6);
   return (
-    <text x={x} y={roof + 66 - up} fontSize="64" textAnchor="middle" pointerEvents="none" transform={`rotate(${wobble(age * 1.7, 12, 9, 0.5)} ${x} ${roof})`}>
-      {animal}
-    </text>
+    <Layer layer="back" box={{ x: x - 50, y: roof - 40, w: 100, h: 130 }} turn={{ deg: wobble(age * 1.7, 12, 9, 0.5), x, y: roof, dy: -up }}>
+      <text x={x} y={roof + 66} fontSize="64" textAnchor="middle" pointerEvents="none">
+        {animal}
+      </text>
+    </Layer>
   );
 }
 
@@ -263,9 +277,17 @@ export function Shelf({
             }}
           >
             <rect x={at.x - 58} y="-10" width="116" height={SHELF.y + 26} fill="transparent" />
-            <g transform={`translate(${at.x} ${SHELF.y}) scale(${k}) translate(${-at.x} ${-SHELF.y})`}>
+            {/* Popping up it is a small layer over the run, grown by a transform: grown in the front svg, it had the phone
+              paint all of that again in every frame, at every thing taken off the shelf */}
+            <Layer
+              layer="over"
+              rest={k === 1 || k === 0}
+              fade={k === 0 ? 0 : undefined}
+              box={{ x: at.x - 70, y: SHELF.y - 150, w: 140, h: 170 }}
+              turn={{ deg: 0, x: at.x, y: SHELF.y, scale: k }}
+            >
               <RollerBody kind={kind} color={colors[i]} x={at.x} y={at.y} spin={0} scale={SHELF.scale} rider={rider && { rider }} />
-            </g>
+            </Layer>
           </g>
         );
       })}

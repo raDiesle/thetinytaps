@@ -10,7 +10,8 @@ import { SETTLED_S, stirring } from "./trackPieces";
 const ALWAYS_LAYERS: Record<string, string> = {
   PLANET_BOX: "the planet rocks whenever a thing comes round, which it does all the time",
   "at.x - 70": "a wormhole's swirl, small and turned by its own transform – spaceTrack.tsx, left to A-49",
-  "WHEEL.cx - r": "the paddle wheel's spin follows its own state, not one age",
+  SPARKLE_RISE: "the little stars flying off, mounted only while they fly",
+  "roof - 40": "the animal peeking out of the tunnel, mounted only while it peeks",
   "x - 64": "a puff of snow, mounted only while it flies",
   "x - reach": "drops, mounted only while they fly",
   "RAINBOW.cx": "the rainbow's flash, mounted only while it shines",
