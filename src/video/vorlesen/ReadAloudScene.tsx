@@ -1,17 +1,14 @@
 import { type ReactElement, useLayoutEffect, useRef } from "react";
 import { Logo } from "@/components/Logo";
-import pictureFiles from "../../games/pacifierstory/bilder/*.webp?glob";
 import { pick } from "@/lib/language";
 import { CANVAS } from "../canvas";
 import { BOOK_INTRO_PICTURES, BookIntroScene } from "../intro/BookIntroScene";
 import { introVideo } from "../intro/videos";
 import { PINBOARD_PICTURES, PinboardScene } from "../outro/PinboardScene";
-import { type FairyVideo, type PageLook, PAPER, paperAt, partAt, pagesAt, type VideoLanguage, VIDEO_NAME } from "./timeline";
+import type { ReadAloudBook } from "./books";
+import { type PageLook, PAPER, pagesAt, paperAt, partAt, type StoryVideo, type VideoLanguage } from "./timeline";
 
-/** Each page's picture by its page id (`fee-<id>.webp`). */
-const PICTURES = new Map(Object.entries(pictureFiles).map(([file, url]) => [file.replace(/^fee-/, "").replace(/\.webp$/, ""), url]));
-
-/** The painted picture's width at the canvas's full height (the story's pictures are 4 : 3). */
+/** The painted picture's width at the canvas's full height (the books' pictures are 4 : 3). */
 const PICTURE_WIDTH = (CANVAS.height * 4) / 3;
 
 /** The room left of it and right of it, which its mirrored, softened copy fills (its own world, never a band of colour). */
@@ -25,8 +22,8 @@ const PERSPECTIVE = 3.2 * CANVAS.width;
  * both sides – mirrored, a little blurred and paler, so the eye stays on the middle – grown slowly towards its drift
  * point.
  */
-function Page({ shown: look }: { shown: PageLook }) {
-  const url = PICTURES.get(look.id);
+function Page({ book, shown: look }: { book: ReadAloudBook; shown: PageLook }) {
+  const url = book.pictures.get(look.id);
   if (!url) return null;
   return (
     <div className="vf-page" style={{ transform: `scale(${look.scale.toFixed(5)})`, transformOrigin: look.origin }}>
@@ -47,7 +44,7 @@ const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
  * at the spine on the right edge, standing edge on at first and coming down onto the page before until it lies flat –
  * lit more the flatter it lies, its shadow running ahead of its edge over the page beneath.
  */
-function Turn({ under, over, turn }: { under: PageLook; over: PageLook; turn: number }) {
+function Turn({ book, under, over, turn }: { book: ReadAloudBook; under: PageLook; over: PageLook; turn: number }) {
   const angle = 90 * (1 - ease(Math.min(Math.max(turn, 0), 1)));
   const rad = (angle * Math.PI) / 180;
   // Where the turning page's free edge falls on the screen: its point at the canvas's width from the hinge, rotated and
@@ -58,11 +55,11 @@ function Turn({ under, over, turn }: { under: PageLook; over: PageLook; turn: nu
   const shadow = 80 + 320 * lift;
   return (
     <>
-      <Page shown={under} />
+      <Page book={book} shown={under} />
       <div className="vf-shadow" style={{ left: edge - shadow, width: shadow, opacity: 0.45 * (1 - lift * 0.4) }} />
       {angle < 89.5 && (
         <div className="vf-leaf" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(${angle.toFixed(3)}deg)` }}>
-          <Page shown={over} />
+          <Page book={book} shown={over} />
           <div className="vf-leaf-shade" style={{ opacity: 0.55 * lift }} />
         </div>
       )}
@@ -71,14 +68,18 @@ function Turn({ under, over, turn }: { under: PageLook; over: PageLook; turn: nu
 }
 
 /** The story at second `t`: the page lying there, or the next one turning over it. */
-function Story({ video, t }: { video: FairyVideo; t: number }) {
+function Story({ video, t }: { video: StoryVideo; t: number }) {
   const frame = pagesAt(video, t);
-  return frame.turning ? <Turn under={frame.page} over={frame.turning.page} turn={frame.turning.turn} /> : <Page shown={frame.page} />;
+  return frame.turning ? (
+    <Turn book={video.book} under={frame.page} over={frame.turning.page} turn={frame.turning.turn} />
+  ) : (
+    <Page book={video.book} shown={frame.page} />
+  );
 }
 
 /** The story's first frame, the intro's first page: one element per video, so React leaves it as it is from frame to frame. */
-const firstFrames = new WeakMap<FairyVideo, ReactElement>();
-function firstFrame(video: FairyVideo) {
+const firstFrames = new WeakMap<StoryVideo, ReactElement>();
+function firstFrame(video: StoryVideo) {
   let frame = firstFrames.get(video);
   if (!frame) {
     frame = (
@@ -96,12 +97,12 @@ function firstFrame(video: FairyVideo) {
  * reading starts as it opens –, the story's pages turning one after the other, or the pin board, all in the video's
  * language, with the book's paper fading over into the pin board.
  */
-export function FairyStoryScene({ t, video }: { t: number; video: FairyVideo }) {
+export function ReadAloudScene({ t, video }: { t: number; video: StoryVideo }) {
   const at = partAt(video, t);
   const paper = paperAt(video, t);
   return (
     <div className="vf-scene" style={{ width: CANVAS.width, height: CANVAS.height }}>
-      {at.part === "intro" && <BookIntroScene t={at.t} language={video.language} video={introVideo(VIDEO_NAME)} page={firstFrame(video)} />}
+      {at.part === "intro" && <BookIntroScene t={at.t} language={video.language} video={introVideo(video.book.name)} page={firstFrame(video)} />}
       {at.part === "story" && <Story video={video} t={at.t} />}
       {at.part === "outro" && <PinboardScene t={at.t} language={video.language} />}
       {paper > 0 && <div className="vf-paper" style={{ background: PAPER, opacity: paper }} />}
@@ -109,20 +110,18 @@ export function FairyStoryScene({ t, video }: { t: number; video: FairyVideo }) 
   );
 }
 
-/** The page the thumbnail shows: the pacifier fairy flying in at the window while Tapsi sleeps with the teddy. */
-export const THUMBNAIL_PAGE = "kommt";
-
 /**
- * The thumbnail (Y-16): the fairy coming in at night as the video shows it, with the story's name and „read-aloud story“
+ * The thumbnail (Y-16): the book's `thumbnailPage` as the video shows it (the fairy coming in at night, Tapsi waving at
+ * the Kita's window), with the story's name and „read-aloud story“
  * in a band over the picture's foot in the video's language, set by code over the picture (never painted into it), and
  * the site's name small in a corner – the story's own picture, so no further picture is paid for.
  */
-export function FairyStoryThumbnail({ video }: { video: FairyVideo }) {
-  const [name, kind] = thumbnailWords(video.language);
+export function ReadAloudThumbnail({ video }: { video: StoryVideo }) {
+  const [name, kind] = thumbnailWords(video.book, video.language);
   const band = useThumbnailFit();
   return (
     <div className="vf-scene vf-thumb" style={{ width: CANVAS.width, height: CANVAS.height }} dir="ltr">
-      <Page shown={{ id: THUMBNAIL_PAGE, scale: 1, origin: "50% 50%" }} />
+      <Page book={video.book} shown={{ id: video.book.thumbnailPage, scale: 1, origin: "50% 50%" }} />
       <div ref={band} className="vf-thumb-words" dir={video.language === "ar" ? "rtl" : "ltr"}>
         <p className="vf-thumb-big" lang={video.language}>
           {name}
@@ -139,8 +138,8 @@ export function FairyStoryThumbnail({ video }: { video: FairyVideo }) {
 }
 
 /** The thumbnail's two words, the story's name and what the video is: the intro's cover's title, split at its „ – “. */
-export function thumbnailWords(language: VideoLanguage): [string, string] {
-  const [name = "", kind = ""] = pick(introVideo(VIDEO_NAME).title, language).split(" – ");
+export function thumbnailWords(book: ReadAloudBook, language: VideoLanguage): [string, string] {
+  const [name = "", kind = ""] = pick(introVideo(book.name).title, language).split(" – ");
   return [name, kind];
 }
 
@@ -160,5 +159,5 @@ function useThumbnailFit() {
   return band;
 }
 
-/** Every picture the video shows, so no frame shows one missing. */
-export const FAIRY_VIDEO_PICTURES = [...BOOK_INTRO_PICTURES, ...PICTURES.values(), ...PINBOARD_PICTURES];
+/** Every picture `book`'s video shows, so no frame shows one missing. */
+export const storyPictures = (book: ReadAloudBook) => [...BOOK_INTRO_PICTURES, ...book.pictures.values(), ...PINBOARD_PICTURES];

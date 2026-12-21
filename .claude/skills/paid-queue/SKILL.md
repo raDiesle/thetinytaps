@@ -35,7 +35,8 @@ retries of a picture or sound that came out wrong (step 4).
    only then make each as `src/lib/sounds/README.md` says („Made with ElevenLabs“: prompt, seconds, influence, cut by
    loudness to the sound itself, saved small) and add its row to the README's table.
 4. Look at everything made as `/bild-erzeugen` says (steps 3–5 there: what was asked, clean cut-outs, no text, judge as
-   the user does, not stricter): every sheet in `.image-raw/` and every saved file; a recording or sound by its length
+   the user does, not stricter – and a story's picture beside its sentence, the entry's `use`, and the picture before it:
+   does it show what the sentence says, in the same place?): every sheet in `.image-raw/` and every saved file; a recording or sound by its length
    and loudness (and `whisper-cli` for a line's words where it is at hand). For recordings without Whisper, compare each
    take's seconds per character with its language's median (lines from `RECORDED_GAMES`, `recordingName` for the file):
    a take far longer than its text has extra speech after it (`silencedetect` shows the pause before it). Never record
@@ -43,14 +44,11 @@ retries of a picture or sound that came out wrong (step 4).
    with a second of echo, twice alike) – cut it after its line as `src/games/adventure/CLAUDE.md` says for shortened
    lines (22,050 Hz mono, 32 kbit/s). A plainly broken picture or sound is made again with a
    better prompt, at most about three tries; what is still wrong keeps its queue entry, its file left out – say so.
-   **Once, while idea A-71 is open** (user decision, 9 December 2026: worth about $0.03 once, beyond the queue): the
-   first 2K sheet of Nano Banana 2.1 the run made is sent again unchanged with `gemini-nano-banana-3` (same price,
-   `imageSize: "2K"`, `thinking: "minimal"`): its job from the batch record in `.git/image-batches/` as a `--jobs` file
-   with that `model` and its `out` files in the scratchpad, never over the saved pictures. Lay both sheets side by side
-   and judge them as the user would (what each panel was asked to show, style, cut). Keep the 2.1 pictures unless 3's
-   are plainly better – then save 3's instead. If 3 is at least as good, change `ENGINES.sheet2k.model` in
-   `src/content/pictureQueuePlan.ts` to it (and the skill `/bild-erzeugen`'s line on 2.1). Either way write the result
-   and its cost into the study `gemini-bildpreise` and set A-71 `done` with a `partial` saying what came of it.
+   **The first batch of Nano Banana 3** (every picture's model since 21 December 2026, user decision; until
+   `ENGINES` in `src/content/pictureQueuePlan.ts` says „measured“): if Gemini refuses `thinkingLevel: "minimal"` for
+   it, take the lowest level it accepts, in `ENGINES` and `DEFAULT_THINKING` in `scripts/gemini-image.mjs`; check a 2K
+   sheet's pixels against `PICTURE_2K` and fix them where they differ; and set each size's `price` in `ENGINES` to
+   what the run printed, with the study `gemini-bildpreise` noting it.
 5. Do each entry's `after` (the run prints them at its end): a crop, a line of code, `bun run previews <folder>`, a
    placeholder taken out, a `languageStatus.ts` row. Where the game shows the new thing, look at it as the root
    `CLAUDE.md` says (`bun run perf --no-build --shots <scenario>` for a built page when no browser is at hand).

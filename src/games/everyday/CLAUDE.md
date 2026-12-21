@@ -114,7 +114,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
-  Homes“) got theirs on 8 December 2026, their cards cut the same day. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
+  Homes“) got theirs on 8 December 2026, their cards cut the same day; „Splash! At the Pool“'s ten and „First You, Then Me“'s eleven were
+  queued anew on 21 December 2026 (see the water rule and the one swing below), their old pictures playing until the new ones come. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there
@@ -122,6 +123,29 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   such a picture is said to give only the grown-ups' look (`BEARS_ONLY_LOOK`, `GRANDMA_ONLY_LOOK`), and Bruno's fur is
   looked at on every page made – a page drawn from one with a light Bruno is light too. Where it still comes out light,
   a second reference with the dark Bruno (`geschwister-neuigkeit`) beside the room's picture fixed it.
+- **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
+  stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
+  the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight
+  line across the picture, and each of its picture texts says where everyone is – on the dry tiles, on the edge with the
+  feet in the water, or in the pool in front of the edge with the water up to the waist; `thingsOf` adds that the water's
+  surface crosses a body as a line, the legs below it faint through the water, never missing or in the floor. Showering
+  and changing happen in a room of their own (`umkleide`: showers, cubicles, bench, no pool), never beside the water – a
+  new story with a pool, bath or beach thinks the same way about where a thing really is. A place whose first page shows
+  another arrangement than most of its pages (both bears on the tiles, then Papa in the water) draws them from a typical
+  page (`TYPICAL`), and every later page is told its reference is another moment, so it never keeps a pose from it
+  (the splash page had kept Bruno crying at Papa's leg; `everyday.test.ts`).
+- **A picture shows what its sentence says, in the same place as the pages before** (user feedback, 21 December 2026,
+  „Friends Again“: the push page showed the two building, a second sandpit stood where the slide was, a second red spade
+  lay beside the one they fought over, the castle stood whole before they rebuilt it, and between the two calm pages
+  everyone changed seats, Papa Bear on the sandpit's edge). So a page's picture text describes the sentence's action as
+  its biggest thing, at its plainest moment, and never says something else (the bucket page's text had Tapsi fill the
+  bucket where the sentence says Bruno fills); it says where everyone is, on something one really sits on (a bench, the
+  grass, never the sandpit's edge), and what is still as it was (the castle a broken heap until it is built again).
+  Every prompt carries its sentence (`promptOf`), a place says it has one of each of its things (`spielplatz`), and a
+  page going on with the moment before (the two calm pages) is drawn from that page and keeps everyone where they were
+  (`CONTINUES`; `everyday.test.ts`). Every picture made is looked at beside its sentence and the page before it, and
+  one that doesn't show its sentence or changes the place is made again – a wrong one already in the game is queued
+  anew with `REDONE` and taken off `MADE`, its old file playing until the new one comes.
 - Every story's card shows how many pages it has („10 Seiten“, `GameMode.tag` from `pagesLabel` in `names.ts`, by the
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the
@@ -131,9 +155,6 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   a free second one would have left nothing to wait for. Show only the one (`ONE_SWING`: one A-frame, one red seat, the
   same on every page, checked in `everyday.test.ts`) and let the sentence say there is only one. A thing a story turns
   on gets one exact description in `thingsOf`, said alike on every page.
-- Made pictures drawn again for a fault go on `REDO` in `pictures.ts` with the day and why: each page waits under
-  `bilder/neu/` (the game's glob doesn't look there, so the old picture plays until then), drawn from the story's
-  redone pages, and its `after` moves it over the old one and, once all are there, cuts the card and share pictures.
 - A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
   page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
   blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.

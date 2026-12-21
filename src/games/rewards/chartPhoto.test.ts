@@ -1,29 +1,47 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { defaultDraft, draftInSpan, SPANS } from "./ChartEditor";
-import {
-  DEFAULT_PHOTO_PLACE,
-  FRAME_RATIOS,
-  frameRatio,
-  newPhotoKey,
-  PHOTO_KEY,
-  PHOTO_MAX_SIDE,
-  PHOTO_PLACES,
-  type PhotoPlace,
-  photoKeysOf,
-  photoPlaceOf,
-  scaledSize,
-} from "./chartPhoto";
+import { FRAME_RATIOS, frameRatio, newPhotoKey, PHOTO_KEY, PHOTO_MAX_SIDE, photoKeysOf, scaledSize } from "./chartPhoto";
+import { FRAME_SHARE } from "./photoEdit";
 import { distinctSteps } from "./plan";
+import { SheetTitle } from "./SheetTitle";
+
+// User feedback, 17 December 2026: „man muss auch Leerzeichen im Text des Plans oben machen können“.
+test("a space typed in a chart's heading stays in the field", () => {
+  const field = (typed: string, title: string) =>
+    renderToStaticMarkup(createElement(SheetTitle, { title, typed, auto: "Tag", editing: true, onTitle: () => {} }));
+  expect(field("Mein ", "Mein")).toContain('value="Mein "');
+  expect(field("", "Tag")).toContain('value=""');
+});
 
 describe("the photo of the child on a chart", () => {
-  test("an old chart, or a place no longer known, takes the default place top left", () => {
-    expect(DEFAULT_PHOTO_PLACE).toBe("top-left");
-    expect(photoPlaceOf(undefined)).toBe("top-left");
-    expect(photoPlaceOf({ key: "foto-a-b" })).toBe("top-left");
-    expect(photoPlaceOf({ key: "foto-a-b", place: "bottom-left" as PhotoPlace })).toBe("top-left");
-    for (const place of PHOTO_PLACES) expect(photoPlaceOf({ key: "foto-a-b", place })).toBe(place);
+  // User request, 17 December 2026: „entferne die Möglichkeit, die Position des Bildes auf dem Plan zu positionieren“.
+  test("the photo has one place, and a tap on it opens the photo window at once", () => {
+    const editor = readFileSync(join(import.meta.dir, "ChartEditor.tsx"), "utf8");
+    expect(editor).toContain('edit === "photo") pickPhoto({ child: true');
+    expect(editor).not.toContain("PhotoPlace");
+  });
+
+  // Same request: „ohne Rahmen sollte wirklich keinen Rahmen haben, auch keinen kleinen weißen“ – the sheet's own rim
+  // lay round every photo, so „Ohne“ looked like a white frame and the white frame was twice as wide.
+  test("the sheet draws no rim round the photo: its frame is in the picture", () => {
+    const css = readFileSync(join(import.meta.dir, "rewards.css"), "utf8");
+    const rule = css.match(/\n\.rw-portrait \{[^}]*\}/)?.[0] ?? "";
+    expect(rule).toContain("--rw-portrait-h");
+    expect(rule).not.toMatch(/padding|border:|background/);
+    expect(FRAME_SHARE.none).toBe(0);
+    expect(FRAME_SHARE.print).toBeLessThanOrEqual(0.05);
+  });
+
+  // Same request: no words and no sticker on the child's photo, and lying is the first shape offered and the one picked.
+  test("the child's photo starts lying and offers no words or sticker", () => {
+    const window = readFileSync(join(import.meta.dir, "PhotoEditor.tsx"), "utf8");
+    expect(window).toContain('target.child ? "landscape" : "square"');
+    expect(window).toContain('["landscape", "square", "portrait"] as const');
+    expect(window).toContain("{!target.onCard && !target.child && (");
   });
 
   test("the frame keeps the photo's shape within its limits, a portrait's where it is unknown", () => {
@@ -49,7 +67,7 @@ describe("the photo of the child on a chart", () => {
   });
 
   test("the photos kept are exactly those a chart names", () => {
-    const keys = photoKeysOf([{ photo: { key: "foto-a-1" } }, {}, { photo: { key: "foto-b-2", place: "title" } }, { photo: { key: "foto-a-1" } }]);
+    const keys = photoKeysOf([{ photo: { key: "foto-a-1" } }, {}, { photo: { key: "foto-b-2" } }, { photo: { key: "foto-a-1" } }]);
     expect([...keys].sort()).toEqual(["foto-a-1", "foto-b-2"]);
   });
 
@@ -79,8 +97,8 @@ describe("the photo of the child on a chart", () => {
     expect(distinctSteps(plan).map((step) => step.photo)).toEqual([undefined, "foto-s-1"]);
   });
 
-  test("another Zeitraum in the wizard keeps the photo and its place", () => {
-    const photo = { key: "foto-a-1", place: "top-right" as const, ratio: 0.75 };
+  test("another Zeitraum in the wizard keeps the photo", () => {
+    const photo = { key: "foto-a-1", ratio: 0.75 };
     const start = defaultDraft("de");
     if (start.type !== "plan") throw new Error("the wizard starts on a plan");
     const draft = { ...start, plan: { ...start.plan, photo } };

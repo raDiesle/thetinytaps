@@ -17,7 +17,18 @@ import {
   type Slot,
   STEP_BY_ID,
 } from "./catalog";
-import { type ChartSigns, type ClockRange, type DayParts, inPartOrder, nearestPart, type PartSign, partsFromCount } from "./daySigns";
+import {
+  ALL_PARTS,
+  type ChartSigns,
+  type ClockRange,
+  type DayParts,
+  inPartOrder,
+  NEW_SIGN_SET,
+  nearestPart,
+  type PartSign,
+  partsFromCount,
+  withPart,
+} from "./daySigns";
 import { ritualOf } from "./rituals";
 import type { ChartPhoto } from "./chartPhoto";
 
@@ -144,7 +155,7 @@ export interface Plan {
   dayParts?: DayParts | number;
   /**
    * The signs of the parts (`DAY_SIGN_SETS`), or `"none"` where 🗑️ hid them, the parts then told apart by their tints;
-   * missing: the painted sun and moon (`DEFAULT_SIGN_SET`).
+   * a new chart's windows (`NEW_SIGN_SET`); missing: the sun and moon of older charts (`DEFAULT_SIGN_SET`).
    */
   signs?: ChartSigns;
   /** A part's own sign (a picture or an own photo), swapped on the sheet in place of the set's. */
@@ -172,11 +183,11 @@ export function fromOlder(plan: Plan): Plan {
 /** At most this many steps a day: more would not fit as pictures a child can follow. */
 export const MAX_STEPS = 8;
 
-/** At most this many steps in each part of a day in parts (Morgen, Abend): each is a routine of its own, in a row of its own. */
-export const MAX_PART_STEPS = 6;
+/** At most this many steps in each part of a day in parts (Morgen, Mittag, Abend): each is a routine of its own, in a row of its own – „Mein Tag“'s morning has seven. */
+export const MAX_PART_STEPS = 7;
 
-/** The most steps a day may have: `MAX_STEPS`, or `MAX_PART_STEPS` in each part of a day in parts. */
-export const stepLimit = (steps: PlanStep[]): number => (steps.some((step) => step.part) ? DAY_PARTS.length * MAX_PART_STEPS : MAX_STEPS);
+/** The most steps a day may have: `MAX_STEPS`, or `MAX_PART_STEPS` for each of the three parts of a day in parts. */
+export const stepLimit = (steps: PlanStep[]): number => (steps.some((step) => step.part) ? ALL_PARTS.length * MAX_PART_STEPS : MAX_STEPS);
 
 /** The game a linked card opens when the child taps it under „Jetzt“; it comes back to the plan afterwards. */
 const GAME_ROUTES: Partial<Record<LinkedGame, string>> = { teeth: "/zaehne/" };
@@ -227,7 +238,12 @@ export function templateLists(template: PlanTemplate): string[][] {
  */
 export function planFromTemplate(template: PlanTemplate, language: TargetLanguageId = "de", today = new Date()): Plan {
   const days = template.parts
-    ? [template.parts.flatMap(({ slot, steps }) => steps.map((id) => ({ ...stepFromCatalog(id, slot), id: `${id}@${slot}`, part: slot })))]
+    ? [
+        template.parts.flatMap(({ slot, steps }) =>
+          // A card a second time in its part (hands before and after lunch) is another card, with a tick of its own.
+          steps.map((id, i) => ({ ...stepFromCatalog(id, slot), id: steps.indexOf(id) === i ? `${id}@${slot}` : `${id}@${slot}@${i + 1}`, part: slot })),
+        ),
+      ]
     : templateLists(template).map((ids) => ids.map((id) => ({ ...stepFromCatalog(id, template.slots?.[id]), id })));
   return {
     id: newId(),
@@ -241,6 +257,7 @@ export function planFromTemplate(template: PlanTemplate, language: TargetLanguag
     theme: DEFAULT_THEME,
     frame: DEFAULT_SHEET_FRAME,
     ground: DEFAULT_SHEET_GROUND,
+    signs: NEW_SIGN_SET,
     // No example ticks (user feedback, 5 December 2026): the plan in use shows what is really done, and the first tap
     // is the child's tick; how a plan looks in use is the print view's to show.
     ...(template.view === "countdown" ? { bigDay: dayKey(daysLater(today, COUNTDOWN_NIGHTS)), since: dayKey(today) } : {}),
@@ -475,9 +492,6 @@ export function bigDayCome(plan: Plan, today: Date, ticks: Record<string, number
   return nights < 0 || (nights === 0 && nightsOf(plan, today, ticks).every((night) => night.state === "done"));
 }
 
-/** The parts of a day in two, in their order. */
-export const DAY_PARTS: Slot[] = ["morning", "evening"];
-
 /** The times of day a plan's day has: its choice, or for an older plan what its cards say (a midday card makes three). */
 export function dayPartsOf(plan: Plan): DayParts {
   if (Array.isArray(plan.dayParts)) return inPartOrder(plan.dayParts);
@@ -498,7 +512,7 @@ export function inPart(step: PlanStep, part: Slot | undefined): PlanStep {
 
 /**
  * The plan with its day in `parts`: none takes every card's part away; from a whole day the cards are shared out in
- * their order (the first third the morning … – „Mein Tag“ comes back as it was); otherwise a card stays in its part, and
+ * their order (the first third the morning …); otherwise a card stays in its part, and
  * the cards of a part taken away join the nearest part left (midday's the morning), while a part given back starts
  * empty. The same card is in the same part on every day.
  */
@@ -551,6 +565,39 @@ export function withInserted(steps: PlanStep[], card: PlanStep, at?: { id: strin
   const rank = partRank(card.part);
   const last = steps.findLastIndex((step) => partRank(step.part) <= rank);
   return [...steps.slice(0, last + 1), card, ...steps.slice(last + 1)];
+}
+
+/** Where a dragged card goes: a weekday's list, beside a card there – or at the end of the part `part` (an empty place). */
+export interface CardSpot {
+  /** Monday 0 … Sunday 6. */
+  day: number;
+  at?: { id: string; side: "before" | "after" };
+  part?: Slot;
+}
+
+/**
+ * A card dragged to another place (user request, 17 December 2026): within its day, into another part of the day (it
+ * counts for that part from then on) or, in a week, onto another day. In a week whose days are alike the days are
+ * parted first, so only the days touched change. The same plan where nothing would change.
+ */
+export function withCardMoved(plan: Plan, from: { day: number; id: string }, to: CardSpot): Plan {
+  const parted = plan.same && plan.view === "week" ? withSame(plan, false, from.day) : plan;
+  // Let go on a part of the day that was taken away („＋ Mittag“): the day has it again, with this card in it.
+  const parts = dayPartsOf(parted);
+  const own = to.part && !to.at && parts.length > 0 && !parts.includes(to.part) ? withDayParts(parted, withPart(parts, to.part)) : parted;
+  const list = (day: number) => own.days[own.same ? 0 : day] ?? [];
+  const card = list(from.day).find((step) => step.id === from.id);
+  if (!card || to.at?.id === from.id) return plan;
+  const rest = list(from.day).filter((step) => step.id !== from.id);
+  if (own.same || to.day === from.day) {
+    const next = withInserted(rest, to.at ? card : inPart(card, to.part), to.at);
+    const places = (steps: PlanStep[]) => steps.map((step) => `${step.id}|${step.part ?? ""}`).join();
+    return places(next) === places(list(from.day)) ? plan : withSteps(own, from.day, next);
+  }
+  // The days of a week share their cards' ids: a day that has this card already gets it as a card of its own.
+  const there = list(to.day);
+  const moved = there.some((step) => step.id === card.id) ? { ...card, id: newId() } : card;
+  return withSteps(withSteps(own, from.day, rest), to.day, withInserted(there, to.at ? moved : inPart(moved, to.part), to.at));
 }
 
 /** A card with its Zähler; 0 leaves it a plain card. */
@@ -738,6 +785,22 @@ export function withRowMoved(plan: Plan, stepId: string, by: -1 | 1): Plan {
   const ids = rows.map((row) => row.id);
   [ids[at], ids[to]] = [ids[to], ids[at]];
   return inRowOrder(plan, ids);
+}
+
+/** A week's row dragged before or after another row, on every day, taking that row's time of day; the same plan where nothing would change. */
+export function withRowPlaced(plan: Plan, stepId: string, at: { id: string; side: "before" | "after" }): Plan {
+  const rows = weekRows(plan);
+  const row = rows.find((own) => own.id === stepId);
+  const target = rows.find((own) => own.id === at.id);
+  if (!row || !target || row === target) return plan;
+  const ids = withInserted(
+    rows.filter((own) => own !== row),
+    row,
+    at,
+  ).map((own) => own.id);
+  if (row.part === target.part && ids.every((id, i) => id === rows[i].id)) return plan;
+  const placed = row.part === target.part ? plan : withEveryDay(plan, (steps) => steps.map((step) => (step.id === stepId ? inPart(step, target.part) : step)));
+  return inRowOrder(placed, ids);
 }
 
 /** Whether a week's row can move up (`by` -1) or down within its part of the day. */

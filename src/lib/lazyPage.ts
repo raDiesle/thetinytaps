@@ -8,12 +8,13 @@ export function loadOnceMore<T>(load: () => Promise<T>, waitMs = RETRY_WAIT_MS):
   return load().catch(() => new Promise<T>((resolve, reject) => setTimeout(() => load().then(resolve, reject), waitMs)));
 }
 
-/** Pages whose code failed to load, each with the way to make its loader new, for „Nochmal“ (`retryFailedPages`). */
+/** Pages whose code failed to load, each with the way to make its loader new (`retryFailedPages`). */
 const failed = new Set<() => void>();
 
 /**
  * Makes every page whose code failed to load ask for it again when it is drawn next. React's `lazy` keeps a failed
- * load failed for good, so the error page's „Nochmal“ (`PageErrorBoundary`) would only show the error again without this.
+ * load failed for good, so a new address after the error page (`PageErrorBoundary`) would only show it again without
+ * this. Its „Nochmal“ reloads the page instead: a chunk gone after a deploy never comes by asking again.
  */
 export function retryFailedPages() {
   for (const renew of failed) renew();

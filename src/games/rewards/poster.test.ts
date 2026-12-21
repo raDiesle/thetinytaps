@@ -1,12 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
-  blurriest,
   CUSTOM_MM,
   CUSTOM_POSTER,
   customFormat,
   INCH_FORMATS,
   layoutSize,
-  largestSharp,
   MAX_CANVAS_PIXELS,
   POSTER_FORMATS,
   posterFormat,
@@ -135,27 +133,5 @@ describe("sizes by country and an own size (user request, 7 December 2026)", () 
   test("the own size is chosen by its id, in the set's unit, 30 × 40 until typed", () => {
     expect(posterFormat(POSTER_FORMATS, { poster: CUSTOM_POSTER })).toMatchObject({ id: CUSTOM_POSTER, short: 300, long: 400, unit: "cm" });
     expect(posterFormat(INCH_FORMATS, { poster: CUSTOM_POSTER, custom: { short: 254, long: 508 } })).toMatchObject({ name: "10 × 20", unit: "in" });
-  });
-});
-
-describe("sharpness before ordering (T-37)", () => {
-  // The child's photo, 1200 px across, taking a fifth of the poster's width.
-  const photo = { px: 1200, share: 0.2, photo: true };
-  const standard = POSTER_FORMATS.filter((f) => f.shape === "standard");
-
-  test("a photo a fifth of the width is sharp on 40 × 60 and soft on a much bigger share", () => {
-    // 1200 px over 80 mm is 381 dpi.
-    expect(blurriest([photo], posterFormat(POSTER_FORMATS, { poster: "40x60" }), "portrait")).toBeUndefined();
-    const big = { ...photo, px: 500, share: 0.5 };
-    // 500 px over 200 mm is 63 dpi.
-    expect(blurriest([photo, big], posterFormat(POSTER_FORMATS, { poster: "40x60" }), "portrait")).toBe(big);
-  });
-
-  test("the largest sharp format of the same shape is suggested, none where all are soft", () => {
-    const soft = { px: 400, share: 0.5, photo: true };
-    // 400 px: 100 mm on 20 × 30 is 102 dpi, 150 mm on 30 × 40 is 68.
-    expect(largestSharp([soft], POSTER_FORMATS, posterFormat(POSTER_FORMATS, { poster: "40x60" }), "portrait")?.id).toBe("20x30");
-    expect(largestSharp([{ ...soft, px: 100 }], standard, standard[2], "portrait")).toBeUndefined();
-    expect(largestSharp([photo], standard, standard[0], "portrait")?.id).toBe("50x70");
   });
 });

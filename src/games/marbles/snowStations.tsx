@@ -865,7 +865,7 @@ function CaveArt({ layer, ages, onTap }: StretchArtProps) {
   const spout = ages[CRYSTALS.length + 1];
   const whale = ages[CRYSTALS.length];
   const foot = CAVE.y + UNDER;
-  const splashing = stirring(spout, SPOUT[2] + 0.6) || stirring(whale, 1.6);
+  const splashing = stirring(spout, SPOUT[2] + 0.6) || stirring(whale, wobbleSeconds(2.4));
   if (layer === "front") {
     // The pool's water in front of the whale.
     return (

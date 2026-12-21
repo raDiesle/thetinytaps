@@ -100,6 +100,14 @@ export const TOOL_GROUPS: { title: string; pages: ToolPage[] }[] = [
         ideas: ["Y-08"],
       },
       {
+        to: "/management/video-kita/",
+        emoji: "🏫",
+        label: "Kita-Start vorgelesen",
+        about:
+          "die ganze Geschichte „Tapsi geht in die Kita“: Intro, Seite für Seite mit Kamerafahrt, Tapsis Stimme und Umblättern, Pinnwand – in jeder Sprache, mit Untertiteln, Kapiteln und Vorschaubild",
+        ideas: ["Y-42"],
+      },
+      {
         to: "/management/video-schatzinsel/",
         emoji: "🏝️",
         label: "Die Schatzinsel zum Mitmachen",

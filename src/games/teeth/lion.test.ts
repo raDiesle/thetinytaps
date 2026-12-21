@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { APP_LANGUAGES } from "@/lib/language";
 import { EFFECTS_GAIN, VOICE_LUFS } from "@/lib/loudness";
-import { BEAT_MS, BOOM_AFTER_ROAR, BOTH_SEEN_BEAT, COUNT_BEATS, LION_LINE_SECONDS, lionCues, lionTiming, ROAR_LUFS, ROUNDS, roundStart } from "./lion";
+import { BEAT_MS, BOOM_AFTER_ROAR, BOTH_SEEN_BEAT, LION_LINE_SECONDS, lionCues, lionTiming, ROAR_LUFS, ROUNDS, roundStart } from "./lion";
 
 // The lion (X-26, user requests, November 2026): first the lion is seen briefly, then the child beside it already in its
 // lion costume, and both roar together three times, each roar louder and a little longer than the one before – one
-// phase, the voice saying when (lines.ts) and three knocks counting in, nothing on the picture counting or showing it
-// (three marks did, and were taken out). Every moving thing is an HTML layer of its own, each round's animations start
+// phase, the voice saying when (lines.ts), nothing heard or seen counting in to it (three marks and three knocks did, and
+// were taken out). Every moving thing is an HTML layer of its own, each round's animations start
 // with the round, and its roars fall where the mouths are open.
 
 const css = await Bun.file("src/games/teeth/teeth.css").text();
@@ -49,18 +49,18 @@ test("every part of it moves only as an HTML layer, each round's animations as l
   // The camera is the one whole layer moved, an HTML div round the picture; the rounds start where the timing says.
   expect(lion).toContain('<div className="lion-camera"');
   expect(lion).toContain("timing.roars.map((roar, k) => [`--round-${k + 1}`, `${roundStart(roar).toFixed(3)}s`])");
-  expect(roundStart(10)).toBeCloseTo((9 * BEAT_MS) / 1000, 6);
+  expect(roundStart(10 * BEAT_MS)).toBeCloseTo((9 * BEAT_MS) / 1000, 6);
 });
 
 test("the lion is seen only briefly, then the child beside it in its costume, which is on from the start", () => {
   // The camera starts close on the lion and has drawn back to both within a few beats (user feedback, November 2026:
-  // the lion alone took too long), before the first knock.
+  // the lion alone took too long), before the first roar's mouths open.
   expect(lion).toContain("fitBox(room, FOCUS_LION)");
   expect(keyframes("teeth-lion-camera")).toContain(
     "33.3333% {\n    transform: translate(var(--zoom-x), var(--zoom-y)) scale(var(--zoom));\n  }\n  100% {\n    transform: translate(0, 0) scale(1);",
   );
   expect(BOTH_SEEN_BEAT).toBeLessThanOrEqual(3);
-  for (const language of APP_LANGUAGES) expect(lionTiming(language).roars[0] - COUNT_BEATS).toBeGreaterThan(BOTH_SEEN_BEAT);
+  for (const language of APP_LANGUAGES) expect(lionTiming(language).roars[0] / BEAT_MS - 1).toBeGreaterThan(BOTH_SEEN_BEAT);
   // The mane never grows in: it is part of the still picture.
   expect(css).not.toContain("teeth-lion-mane");
   expect(lion).toMatch(/<Piece area=\{MANE_AREA\} className="lion-still">/);
@@ -68,7 +68,7 @@ test("the lion is seen only briefly, then the child beside it in its costume, wh
 
 test("three rounds of both roaring together, each louder and a little longer, nothing on the picture counting them", () => {
   expect(ROUNDS).toHaveLength(3);
-  // No numbers counted down and no marks filling (user feedback, November 2026): the voice and the knocks say when.
+  // No numbers counted down and no marks filling (user feedback, November 2026): the voice says when.
   for (const gone of ["lion-count", "lion-mark", "MarkRing"]) {
     expect({ gone, css: css.includes(gone) }).toEqual({ gone, css: false });
     expect({ gone, lion: lion.includes(gone) }).toEqual({ gone, lion: false });
@@ -130,8 +130,9 @@ test("the loudness meter climbs higher with each roar and bursts at the last", (
   expect(keyframes("teeth-lion-boom-stump")).toMatch(/100% \{\s*opacity: 1;\s*\}\s*$/);
 });
 
-// The phase was long (user feedback, 1 December 2026): no pause without voice, knocks or a roar, in any language.
-describe("no beat without voice, knocks or a roar", () => {
+// The phase was long (user feedback, 1 and 16 December 2026): the roar comes the moment its call has ended, in any
+// language – no knocks, no counting in, no waiting for a beat.
+describe("nothing between a call and its roar", () => {
   for (const language of APP_LANGUAGES)
     test(language, () => {
       const timing = lionTiming(language);
@@ -139,43 +140,26 @@ describe("no beat without voice, knocks or a roar", () => {
       let quiet = lines.intro * 1000;
       for (const [k, roar] of timing.roars.entries()) {
         // The call begins as soon as the voice is free, at the latest as the mouths of the round before close.
-        const said = Math.max(timing.calls[k], quiet) + lines.calls[k] * 1000;
-        const knocks = (roar - COUNT_BEATS) * BEAT_MS;
-        // The call has ended when the knocks begin, and they begin on the first beat after it.
-        expect(said).toBeLessThanOrEqual(knocks);
-        expect(knocks - said).toBeLessThan(BEAT_MS);
-        if (k > 0) expect(timing.calls[k]).toBeCloseTo((timing.roars[k - 1] + ROUNDS[k - 1].open) * BEAT_MS, 3);
-        quiet = said;
+        quiet = Math.max(timing.calls[k], quiet) + lines.calls[k] * 1000;
+        expect(roar).toBeCloseTo(quiet, 3);
+        if (k > 0) expect(timing.calls[k]).toBeCloseTo(timing.roars[k - 1] + ROUNDS[k - 1].open * BEAT_MS, 3);
       }
       // The scene ends a beat after the last mouths have closed.
       const last = ROUNDS.length - 1;
-      expect(timing.beats).toBe(timing.roars[last] + ROUNDS[last].open + 1);
-      expect(timing.ms).toBeCloseTo(timing.beats * BEAT_MS, 3);
+      expect(timing.ms).toBeCloseTo(timing.roars[last] + (ROUNDS[last].open + 1) * BEAT_MS, 3);
     });
 });
 
-test("three knocks count in to each roar, a beat apart, higher and louder, the roar on the beat after them", () => {
+test("each round is heard as its call and its roar alone, after the last the meter's burst", () => {
   const timing = lionTiming("de");
   const calls: number[] = [];
   const cues = lionCues(timing, (k) => calls.push(k));
-  // Each round's call, knocks and roar, and after the last roar the meter's burst.
-  expect(cues).toHaveLength(ROUNDS.length * (COUNT_BEATS + 2) + 1);
-  const boom = cues[cues.length - 1];
-  expect((boom.at + 120) / BEAT_MS).toBeCloseTo(timing.roars[ROUNDS.length - 1] + BOOM_AFTER_ROAR, 6);
-  expect(boom.play.toString()).toContain("playMeterBoom");
-  expect([...cues.map((c) => c.at)]).toEqual([...cues.map((c) => c.at)].sort((a, b) => a - b));
-  for (const [k, roar] of timing.roars.entries()) {
-    const round = cues.slice(k * (COUNT_BEATS + 2), (k + 1) * (COUNT_BEATS + 2));
-    expect(round[0].at).toBe(timing.calls[k]);
-    // Knocks and roar are cued a moment early and wait the rest themselves, so they fall exactly on their beats.
-    const beats = round.slice(1).map((c) => (c.at + 120) / BEAT_MS);
-    for (const [i, beat] of beats.entries()) expect(beat).toBeCloseTo(roar - COUNT_BEATS + i, 6);
-    for (const knock of round.slice(1, -1)) expect(knock.play.toString()).toContain("playCountIn");
-  }
+  // Roars and burst are cued 120 ms early and wait the rest themselves, so they fall exactly on their moment.
+  const heard = timing.roars.flatMap((roar, k) => [timing.calls[k], roar - 120]);
+  expect(cues.map((c) => c.at)).toEqual([...heard, timing.roars[2] + BOOM_AFTER_ROAR * BEAT_MS - 120]);
+  expect(cues[cues.length - 1].play.toString()).toContain("playMeterBoom");
   cues[0].play(0);
   expect(calls).toEqual([0]);
-  // One sound for counting in, its own in music.ts.
-  expect(lion).toContain("playCountIn(i, (AHEAD_MS - late) / 1000)");
 });
 
 test("no words on the picture, and the step is a scene of its own in the camera's round", () => {

@@ -719,14 +719,23 @@ export function projector(view: View) {
     const z1 = -x * sy + z * cy;
     return { x: left + (x * cy + z * sy) * zoom, y: top + (-y * cp + z1 * sp) * zoom, depth: z1 * cp + y * sp };
   };
+  /** Where `points` lie on the screen, written into `xs` and `ys`: `point` for a whole face, with no object made for each. */
+  const places = (points: Vec3[], xs: number[], ys: number[]) => {
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      const z1 = -p[0] * sy + p[2] * cy;
+      xs[i] = left + (p[0] * cy + p[2] * sy) * zoom;
+      ys[i] = top + (-p[1] * cp + z1 * sp) * zoom;
+    }
+  };
   /** How much a surface with normal `n` faces the viewer, -1 to 1. */
-  const facing = (n: Vec3) => turn(n).depth;
+  const facing = (n: Vec3) => (-n[0] * sy + n[2] * cy) * cp + n[1] * sp;
   /** Which way `n` points on the screen. */
   const direction = (n: Vec3) => {
     const r = turn(n);
     return { x: r.x, y: r.y };
   };
-  return { point, facing, direction, zoom: view.zoom };
+  return { point, places, facing, direction, zoom: view.zoom };
 }
 
 export type Projector = ReturnType<typeof projector>;
@@ -773,16 +782,24 @@ export function projectors(view: View): { face: Projector } & Record<Jaw, Projec
     // The front teeth's height on the screen, which the row is flattened towards (`TIPPED_FLATTEN`).
     const frontY = tipped.point([0, anchor[1], ARCH[jaw].b]).y;
     const flat = 1 - TIPPED_FLATTEN * k;
+    const point = (p: Vec3): Point2 => {
+      const q = tipped.point(p);
+      const behind = Math.max(0, front - q.depth);
+      const f = 1 / (1 + far * behind);
+      // Across, the back teeth bend in less, so the row reaches out towards the lips' corners.
+      const fx = 1 / (1 + far * TIPPED_ACROSS * behind);
+      const y = frontY + (q.y - frontY) * flat;
+      return { x: mid.x + (q.x - mid.x) * fx + dx, y: mid.y + (y - mid.y) * f + dy, depth: q.depth };
+    };
     return {
       ...tipped,
-      point: (p: Vec3) => {
-        const q = tipped.point(p);
-        const behind = Math.max(0, front - q.depth);
-        const f = 1 / (1 + far * behind);
-        // Across, the back teeth bend in less, so the row reaches out towards the lips' corners.
-        const fx = 1 / (1 + far * TIPPED_ACROSS * behind);
-        const y = frontY + (q.y - frontY) * flat;
-        return { x: mid.x + (q.x - mid.x) * fx + dx, y: mid.y + (y - mid.y) * f + dy, depth: q.depth };
+      point,
+      places: (points, xs, ys) => {
+        for (let i = 0; i < points.length; i++) {
+          const q = point(points[i]);
+          xs[i] = q.x;
+          ys[i] = q.y;
+        }
       },
     };
   };
