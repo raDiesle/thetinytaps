@@ -173,7 +173,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "fest",
     emoji: "🎉",
     sort: "angst",
-    pages: "ankommen voll zuviel leise kammer buch zurueck schoss kerzen muede schlafen",
+    pages:
+      "nachricht viele zeichen ueben teddy ankommen voll zuviel leise kammer buch vergessen zurueck schoss kerzen muede schlafen besuch laut drueckt weint entschuldigung ruhig leiser wieder puzzle naechstes sofort pause stolz",
     load: () => import("./familyParty").then((m) => m.FAMILY_PARTY),
   },
   {
