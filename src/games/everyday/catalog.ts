@@ -157,7 +157,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "besuch",
     emoji: "🧔",
     sort: "angst",
-    pages: "kommt verstecken schauen turm naeher klotz hoch waehlen winken",
+    pages:
+      "erzaehlen kennen aussuchen ueben kommt verstecken schauen turm naeher klotz hoch waehlen winken abend wieder schnell weinen stopp erschreckt pfote atmen klatsch vorlesen baeckerei hinter klein schultern hochoben umarmen naechstes",
     load: () => import("./visitor").then((m) => m.VISITOR),
   },
   {
