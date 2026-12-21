@@ -232,14 +232,15 @@ export const CLAWS: EverydayStory = {
           place: "wohnzimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Mama sits up on the green sofa and looks at a thin red scratch on her forearm, a little surprised; Tapsi sits beside her, startled, looking at the scratch too.",
+            "Mama sits up on the green sofa and holds out her bare forearm and looks at the one thin bright-red scratch line across it, plainly seen in the middle of the picture, a little surprised; Tapsi sits beside her, startled, looking at the scratch too.",
         },
         {
           id: "pustet",
           text: "Tapsi blows on Mama's arm, just as Mama did. “Better?” “Better.”",
           place: "wohnzimmer",
           cast: ["tapsi", "mama"],
-          picture: "Tapsi kneels on the green sofa and blows gently on the thin red scratch on Mama's forearm; Mama smiles warmly at Tapsi.",
+          picture:
+            "Tapsi kneels on the green sofa and bends close over Mama's held-out forearm, her one thin bright-red scratch line plainly seen, and blows on it with round puffed cheeks and pursed lips, eyes on the scratch; Mama smiles warmly at Tapsi.",
         },
         {
           id: "schon",
