@@ -269,6 +269,15 @@ export const STORY_TITLES: Record<string, EnglishFirst> = {
     ar: "مخالب صغيرة",
     ru: "Маленькие коготки",
   },
+  sonnencreme: {
+    en: "Sunscreen Dots",
+    de: "Sonnencreme-Punkte",
+    zh: "防晒霜小圆点",
+    hi: "धूप वाली क्रीम की बिंदियाँ",
+    es: "Puntitos de crema solar",
+    ar: "نقاط كريم الشمس",
+    ru: "Точки крема от солнца",
+  },
   verreisen: {
     en: "Papa Goes Away",
     de: "Papa verreist",

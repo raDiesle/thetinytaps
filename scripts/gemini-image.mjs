@@ -43,7 +43,11 @@ const { PICTURE_QUEUE } = await import("../src/content/pictureQueue.ts");
 const { costOf, ENGINES, jobOf, planQueue } = await import("../src/content/pictureQueuePlan.ts");
 
 const RAW_DIR = ".image-raw";
-const DEFAULT_MODEL = "gemini-3.1-flash-lite-image";
+// Nano Banana 3 for every picture (user decision, 21 December 2026): it keeps a story's things and a moving scene's
+// background the same; the queue's engines are in src/content/pictureQueuePlan.ts.
+const DEFAULT_MODEL = "gemini-nano-banana-3";
+/** How much Nano Banana 3 thinks first when nothing says otherwise: the least, since thinking only costs (its own default is "medium"). */
+const DEFAULT_THINKING = "minimal";
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const POLL_MS = 30_000;
 /** @type {Record<string, string>} */
@@ -196,11 +200,11 @@ function toJob(o) {
     key: (o.key ?? "ff00ff").replace(/^#/, ""),
     frames: Boolean(o.frames),
     // The picture's resolution ("1K", "2K", "4K"; Lite knows only 1K) and how much the model thinks first ("minimal",
-    // "medium", "high"): the model's default when not given. A --jobs file takes them from the command line too.
+    // "medium", "high"): "minimal" for Nano Banana 3 when not given, the model's default for another. A --jobs file takes them from the command line too.
     // The queue picks a model per request (src/content/pictureQueuePlan.ts); a job without one takes --model's.
     model: o.model,
     imageSize: o.imageSize ?? opts.imageSize,
-    thinking: o.thinking ?? opts.thinking,
+    thinking: o.thinking ?? opts.thinking ?? ((o.model ?? modelOf(opts)) === DEFAULT_MODEL ? DEFAULT_THINKING : undefined),
   };
   if (job.frames && !(job.grid && job.transparent)) fail("--frames is for the cut-out frames of one sheet: it needs --grid and --transparent");
   if (!/^[0-9a-f]{6}$/i.test(job.key)) fail("--key must be a colour like ff00ff");
@@ -379,7 +383,7 @@ function closeRecord(record, how) {
 const BATCH_PRICES = {
   "gemini-3.1-flash-lite-image": { input: 0.125, text: 0.75, image: 15 },
   "gemini-nano-banana-2.1": { input: 0.75, text: 3.75, image: 15 },
-  // Same prices as 2.1 (December 2026); compared with it on a 2K sheet in A-71.
+  // Same prices as 2.1 (December 2026); every picture's model since 21 December 2026.
   "gemini-nano-banana-3": { input: 0.75, text: 3.75, image: 15 },
 };
 
@@ -510,7 +514,7 @@ async function make(jobs) {
       await finish(job, /** @type {Buffer} no error, so a picture */ (picture), ROOT);
     }
   } else {
-    // A batch holds requests to one model, so the queue's sheets for Lite and for Nano Banana 2.1 go as two.
+    // A batch holds requests to one model, so jobs naming different models go as several batches.
     /** @type {BatchRecord[]} */
     const records = [];
     for (const model of new Set(jobs.map(modelOfJob)))
@@ -889,7 +893,8 @@ if (opts.out === "status") {
 } else if (opts.out === "queue") {
   // A picture whose file exists is made, only not yet taken out: making it again cost a second request and replaced a
   // good picture by a worse one, and its twin waited for it as if it were still missing.
-  const made = PICTURE_QUEUE.filter((p) => existsSync(resolve(ROOT, p.file)));
+  // A picture drawn again (`redo`) has its old file until the new one replaces it.
+  const made = PICTURE_QUEUE.filter((p) => !p.redo && existsSync(resolve(ROOT, p.file)));
   for (const p of made) console.log(`made already – take "${p.id}" out of src/content/pictureQueue.ts`);
   const plan = planQueue(
     PICTURE_QUEUE.filter((p) => !made.includes(p)),

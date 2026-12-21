@@ -125,6 +125,7 @@ export const SEO_PATHS: string[] = [
   "/alltagsgeschichten/fliegen/",
   "/alltagsgeschichten/schwimmbad/",
   "/alltagsgeschichten/krallen/",
+  "/alltagsgeschichten/sonnencreme/",
   "/alltagsgeschichten/verreisen/",
   "/alltagsgeschichten/lotta/",
   "/alltagsgeschichten/silvester/",
@@ -214,7 +215,12 @@ export const SEO_PATHS: string[] = [
  * Another address of a published game whose content players can't see yet – a story of a book whose pictures are still
  * in the queue: its texts wait here like an unfinished game's, out of the search pages and `noindex` until it shows.
  */
-const WAITING_PATHS: string[] = ["/alltagsgeschichten/kinderarzt/", "/alltagsgeschichten/windel/"];
+const WAITING_PATHS: string[] = [
+  "/alltagsgeschichten/krallen/",
+  "/alltagsgeschichten/sonnencreme/",
+  "/alltagsgeschichten/kinderarzt/",
+  "/alltagsgeschichten/windel/",
+];
 
 /** Whether a page should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet, and the waiting stories. */
 export const isPublished = (path: string) => !isUnfinished(path) && !WAITING_PATHS.includes(path);
@@ -252,6 +258,7 @@ export const NO_INDEX_PATHS = [
   "/management/video-mutmachlied/",
   "/management/video-schatzinsel/",
   "/management/video-schnullerfee/",
+  "/management/video-kita/",
   "/management/video-toepfchen/",
   "/management/video-toepfchen-eltern/",
   "/ideen/",

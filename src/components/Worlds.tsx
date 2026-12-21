@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
-
 /*
  * Each home category has a world of its own (idea V-08), so a child finds „its“ area again by the picture: a meadow
  * for Lebendige Welten, a table with toys for Zuordnen, building blocks for Buchstaben & Zahlen and a
- * children's room for the Alltagshelfer, a cosy living room with a sofa for Gefühle. Its menus show it behind the cards (Sky), its book on the home page's shelf a
- * small piece of it (WorldCardScene). The things are drawn once here, each in its own box, and placed by the two.
+ * children's room for the Alltagshelfer, a cosy living room with a sofa for Gefühle. Its menus show only its ground behind the cards
+ * (Sky, WorldGround: a floor, a table, no things on it), its book on the home page's shelf a small piece of it with its things
+ * (WorldCardScene). The things are drawn once here, each in its own box.
  */
 
 /** The categories that have a world drawn here: every one of the home menu (content.test.ts checks it). */
@@ -108,18 +107,6 @@ function RingStacker() {
   );
 }
 
-/** A yellow rubber duck; box 80 × 70. */
-function Duck() {
-  return (
-    <g className="world-line">
-      <path d="M6 40 Q8 66 40 66 Q72 66 74 44 Q60 48 52 40 Z" fill="#ffd23f" />
-      <circle cx="52" cy="24" r="18" fill="#ffd23f" />
-      <path d="M68 22 L80 27 L68 32 Z" fill="#ff9f5a" />
-      <circle cx="56" cy="20" r="3" className="world-dot" />
-    </g>
-  );
-}
-
 /** A toy chest with blocks peeping out; box 120 × 96. */
 function ToyChest() {
   return (
@@ -179,82 +166,32 @@ function Lamp() {
   );
 }
 
-/** One thing of a world on its own, placed by the styles (`world-<name>`). */
-function Thing({ name, box, children }: { name: string; box: string; children: ReactNode }) {
-  return (
-    <svg className={`world-thing world-${name}`} viewBox={box}>
-      {children}
-    </svg>
-  );
-}
-
-/** What stands in front of the backdrop of a world, along the bottom of the screen. */
+/**
+ * What stands in front of the backdrop of a world, along the bottom of the screen: only the ground – the room's floor
+ * and rug, the table. The things that stood on it (a toy chest and a teddy, a sofa and a lamp, toys on the table,
+ * blocks on the meadow, the farm) were clutter behind the menu's cards and were taken out (user feedback, November and
+ * December 2026; `Worlds.test.ts`). They stay drawn above for the covers' fallback scene (WorldCardScene).
+ */
 export function WorldGround({ world }: { world: WorldId }) {
   switch (world) {
-    // Only the meadow's hills: the farm's barn, fence and trees stood behind the cards as clutter and were taken out of
-    // the menus (user feedback, November 2026). Barn and tree stay in the cover's fallback scene (WorldCardScene).
     case "lebendige-welten":
-      return null;
     case "buchstaben-zahlen":
-      return (
-        <>
-          <Thing name="pile" box="0 0 150 130">
-            <BlockPile />
-          </Thing>
-          <Thing name="tower" box="0 0 56 140">
-            <BlockTower />
-          </Thing>
-        </>
-      );
+      return null;
     case "zuordnen":
       return (
-        <>
-          <svg className="world-table" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path className="world-table-top" d="M-10 4 H1210 V44 H-10 Z" />
-            <path className="world-table-front" d="M-10 44 H1210 V130 H-10 Z" />
-          </svg>
-          <Thing name="ball" box="0 0 60 60">
-            <Ball />
-          </Thing>
-          <Thing name="rings" box="0 0 70 100">
-            <RingStacker />
-          </Thing>
-          <Thing name="duck" box="0 0 80 70">
-            <Duck />
-          </Thing>
-        </>
+        <svg className="world-table" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path className="world-table-top" d="M-10 4 H1210 V44 H-10 Z" />
+          <path className="world-table-front" d="M-10 44 H1210 V130 H-10 Z" />
+        </svg>
       );
     case "alltag":
-      return (
-        <>
-          <svg className="world-floor" viewBox="0 0 1200 100" preserveAspectRatio="none">
-            <path className="world-floor-boards" d="M-10 4 H1210 V110 H-10 Z" />
-            <path className="world-floor-lines" d="M-10 36 H1210 M-10 70 H1210" />
-            <ellipse className="world-rug" cx="600" cy="62" rx="300" ry="30" />
-          </svg>
-          <Thing name="chest" box="0 0 120 96">
-            <ToyChest />
-          </Thing>
-          <Thing name="teddy" box="0 0 84 104">
-            <Teddy />
-          </Thing>
-        </>
-      );
     case "gefuehle":
       return (
-        <>
-          <svg className="world-floor" viewBox="0 0 1200 100" preserveAspectRatio="none">
-            <path className="world-floor-boards" d="M-10 4 H1210 V110 H-10 Z" />
-            <path className="world-floor-lines" d="M-10 36 H1210 M-10 70 H1210" />
-            <ellipse className="world-rug world-rug-calm" cx="600" cy="62" rx="300" ry="30" />
-          </svg>
-          <Thing name="sofa" box="0 0 160 90">
-            <Sofa />
-          </Thing>
-          <Thing name="lamp" box="0 0 50 130">
-            <Lamp />
-          </Thing>
-        </>
+        <svg className="world-floor" viewBox="0 0 1200 100" preserveAspectRatio="none">
+          <path className="world-floor-boards" d="M-10 4 H1210 V110 H-10 Z" />
+          <path className="world-floor-lines" d="M-10 36 H1210 M-10 70 H1210" />
+          <ellipse className={world === "gefuehle" ? "world-rug world-rug-calm" : "world-rug"} cx="600" cy="62" rx="300" ry="30" />
+        </svg>
       );
   }
 }

@@ -353,3 +353,14 @@ test.each(ROOMS)("room kept beside a picture book leaves every book on its board
   const kept = planShelf(width, height, spans, { ...OPTIONS(height), keep: { place: 4, span: 0.7 } });
   expect(kept.cells.map((cell) => cell.books ?? [])).toEqual(plain.cells.map((cell) => cell.books ?? []));
 });
+
+// The poster hangs at the far left of the back panel (user request, 17 December 2026): its tape, 0.15 of its width past
+// the paper, stays clear of the wall, and its paper below the group sign hanging from the board above.
+test("the toy's poster hangs at the far left, its tape clear of the wall, its paper clear of the group sign", () => {
+  const tsx = readFileSync(new URL("../components/Bookshelf.tsx", import.meta.url), "utf8");
+  const share = (name: string) => Number(tsx.match(new RegExp(`const ${name} = ([\\d.]+);`))?.[1]);
+  expect(share("POSTER_LEFT")).toBeGreaterThan(0.16);
+  expect(share("POSTER_LEFT")).toBeLessThan(0.22);
+  expect(share("POSTER_UNDER_SIGN")).toBeGreaterThan(0.05);
+  expect(tsx).toContain("cx = left + w * (POSTER_LEFT + 0.5)");
+});

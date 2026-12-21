@@ -70,7 +70,10 @@ export const PARENTS_ES: EverydayParentsTranslation = {
     "Un bebé menor de un año con un chichón, una hinchazón o un corte en la cabeza necesita ayuda urgente, y si su peque tiene menos de dos años, hable pronto con su médico.",
   ],
   krallen: [
-    "Las uñas están más blandas y son más fáciles de cortar después del baño. Vaya despacio: una o dos uñas cada vez es suficiente, y una lima es un comienzo suave. Sujetar bien el dedo y un poco de distracción ayudan.",
+    "Las uñas están más blandas y son más fáciles de cortar después del baño, y una lima es un comienzo suave.",
+    "Vaya despacio: una o dos uñas cada vez es suficiente. Sujetar bien el dedo y un poco de distracción ayudan.",
+  ],
+  sonnencreme: [
     "Al sol, lo primero es la sombra, sobre todo alrededor del mediodía; luego un sombrero y ropa que cubra. Los bebés no deben estar al sol directo.",
     "Use un protector solar con un factor de protección alto, 50+ según las recomendaciones alemanas y australianas, unos 20 minutos antes de salir y de nuevo cada dos horas y después de bañarse. Los puntitos en la nariz, como los que se pone Tapsi, lo convierten en un juego.",
   ],

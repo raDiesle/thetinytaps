@@ -185,6 +185,48 @@ describe("Geschichten aus dem Alltag", () => {
       expect(picture.prompt, picture.id).toContain("No text");
     }
   });
+  // User feedback, 21 December 2026 („Splash! At the Pool“): Papa stood „in the water“ on the tiles with his legs sunk
+  // into the floor, the splash page copied the first page's pose, and the showers stood beside the pool. Showering and
+  // changing happen in the changing room; the pool hall's prompts say where the water is; a later page at a place is told
+  // that its reference is another moment.
+  test("the pool hall has no showers or towels, and its pages say where the water is", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story)) {
+        const prompt = everydayPicture(story, page).prompt;
+        if (page.place === "schwimmbad") {
+          expect(page.picture, page.id).not.toMatch(/shower|towel|changing|dress/i);
+          expect(prompt, page.id).toContain("legs are never missing and never sink into the tiled floor");
+          expect(prompt, page.id).toContain("No showers");
+        }
+        if (page.place === "umkleide") expect(prompt, page.id).toContain("no pool and no pool water");
+        const first = pagesOf(story).find((p) => p.place === page.place);
+        if (first !== page) expect(prompt, `${story.id}-${page.id}`).toMatch(/another moment|the moment just before this one/);
+      }
+  });
+  // User feedback, 21 December 2026 („Friends Again“): the push page showed the two building, the calm pages a second
+  // sandpit and everyone on other seats. Every prompt carries the sentence it must show; a page that goes on with the
+  // moment before is drawn from that page and told to keep everyone where they are.
+  test("every picture is told the sentence it shows, and a page going on from another is drawn from it", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story)) {
+        const picture = everydayPicture(story, page);
+        expect(picture.prompt, picture.id).toContain(`“${page.text}”`);
+        if (/the moment just before this one/.test(picture.prompt)) expect(picture.ref?.[0], picture.id).toMatch(new RegExp(`/${story.id}-[a-z_]+\\.webp$`));
+      }
+  });
+  // User feedback, 21 December 2026: a second swing tied up over the bar came out as one swing with two seats.
+  test("the turn-taking story's playground has one swing, described alike on every page", () => {
+    const story = EVERYDAY_STORIES.find((s) => s.id === "abwechseln");
+    if (!story) throw new Error("abwechseln");
+    const swings = pagesOf(story).map((page) => {
+      const prompt = everydayPicture(story, page).prompt;
+      expect(page.picture, page.id).toContain("single swing");
+      expect(prompt, page.id).not.toMatch(/two swings|second swing is|tied up over/);
+      return prompt.match(/The swing frame is a wooden A-frame[\s\S]*?only how high the seat swings changes\./)?.[0];
+    });
+    expect(swings[0]).toBeDefined();
+    for (const swing of swings) expect(swing).toBe(swings[0]);
+  });
   // A thing's match word in `thingsOf` must catch only its own pages: „flash of light“ for the New Year's fireworks
   // would have caught the thunder story's „flash of lightning“ and told Gemini about fireworks in a thunderstorm.
   test("only the New Year's story speaks of fireworks", () => {

@@ -17,6 +17,7 @@ import { TRACK_H } from "./track";
 import { anyStirring, Piece } from "./trackPieces";
 import { COLOR_CUES, HOOP_SPOTS, HOOPS, RAINBOW, RAINBOW_DOWN, RAINBOW_RAMP, railPath, STRETCHES, UNDER } from "./trackStretches";
 import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
+import { PaintShoe } from "./boots";
 
 /** How long a marble's hop from the run's end into its tube takes, and how much of it goes up. */
 const HOP_MS = 900;
@@ -277,6 +278,7 @@ export const COLOR_TRACK: TrackTheme = {
   shelf: "#8e7dff",
   hopper: "#3ec300",
   tunnel: { fill: "#ff8c42", lines: "#ffd23f" },
+  Boot: PaintShoe,
   Thing: ColorThing,
   release: { marble: playPop, tennis: playPop, iron: playPop, apple: playPop, bubble: playPop },
   landSound: () => playPing(),

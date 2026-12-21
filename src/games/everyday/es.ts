@@ -374,7 +374,7 @@ export const EVERYDAY_ES: EverydayTranslation = {
     },
     pages: {
       ankommen: "Bruno y la abuela llegan al parque. ¡Bruno quiere columpiarse!",
-      nur_eine: "Pero Tapsi ya está en el columpio. El otro columpio hoy está atado muy arriba.",
+      nur_eine: "Pero Tapsi ya está en el columpio. Solo hay un columpio.",
       jetzt: "«¡Quiero columpiarme! ¡Ya!» Bruno está triste, y le salen las lágrimas.",
       schwer: "La abuela se arrodilla a su lado. «Tienes muchas ganas de columpiarte. Esperar es difícil.»",
       vorschlag: "La abuela dice: «Tapsi se columpia hasta que contemos a diez. Luego te toca a ti.» Tapsi asiente.",
@@ -454,7 +454,7 @@ export const EVERYDAY_ES: EverydayTranslation = {
     },
   },
   krallen: {
-    chapters: { lang: "Garritas largas", hase: "Primero el conejito", zaehlen: "Contar las garritas", sonne: "Crema solar" },
+    chapters: { lang: "Garritas largas", hase: "Primero el conejito", zaehlen: "Contar las garritas", andere: "Una pata cada vez" },
     pages: {
       lang: "Después del baño, las garritas de Tapsi están blanditas… y largas. Se enganchan en todo.",
       nein: "Tapsi esconde las dos patas. «¡Tijeras no!» Mamá asiente: «Vamos a ir muy despacito.»",
@@ -463,9 +463,20 @@ export const EVERYDAY_ES: EverydayTranslation = {
       zaehlen: "¡Tris! «¡Una!» ¡Tris! «¡Dos!» Tapsi cuenta cada garrita.",
       feile: "Luego Tapsi las deja lisitas con la limita. Shh, shh.",
       morgen: "Una pata hoy, la otra mañana. Tapsi acaricia al conejito: ¡qué suave!",
-      punkte: "A la mañana siguiente brilla el sol. Tapsi se pone puntitos de crema solar en la nariz y las mejillas.",
+      andere: "A la noche siguiente, Tapsi le da la otra pata sin que se lo pidan. ¡Tris! «¡Una!»",
+    },
+  },
+  sonnencreme: {
+    chapters: { sonne: "Sale el sol", punkte: "Puntitos de crema", draussen: "Sombrero y sombra" },
+    pages: {
+      sonne: "¡Brilla el sol! Tapsi quiere salir al jardín ahora mismo.",
+      kalt: "Mamá abre la crema solar. «¡No! ¡Está fría y pegajosa!» Tapsi se da la vuelta.",
+      selbst: "Mamá le acerca el tubo. «¿Quieres ponerte tú los puntitos?»",
+      punkte: "Tapsi se pone puntitos de crema solar en la nariz y las mejillas. ¡Pun, pun, pun!",
       verreiben: "Mamá los extiende. Tapsi se ríe: «¡Me hace cosquillas!»",
       raus: "El sombrero para el sol… ¡y afuera, al jardín!",
+      schatten: "Cuando el sol pica más, Tapsi y mamá juegan a la sombra del árbol.",
+      nochmal: "Más tarde toca otra vez crema solar. ¡Tapsi se pone los puntitos sin ayuda!",
     },
   },
   verreisen: {

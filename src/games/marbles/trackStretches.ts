@@ -1,5 +1,5 @@
 // Each marble run's own stretch below row 9 (K-18): the six worlds share the
-// upper run with its spots, switch and barrier, and then each goes its own way
+// upper run with its spots, switch and kicking boot, and then each goes its own way
 // down the rest of the wall – the wooden run through a helix tower and a step
 // lifter, the colours through hoops and over a rainbow, the snow over a ski jump
 // and up a chair lift, space round a planet and through a wormhole, the water

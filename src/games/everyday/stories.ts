@@ -35,6 +35,7 @@ import { PRESENT } from "./present";
 import { SCRAPED_KNEE } from "./scrapedKnee";
 import { SHADOW } from "./shadow";
 import { STOP_MEANS_STOP } from "./stopMeansStop";
+import { SUN_CREAM } from "./sunCream";
 import { TAKING_TURNS } from "./takingTurns";
 import { TASTING } from "./tasting";
 import { THUNDER } from "./thunder";
@@ -111,6 +112,7 @@ export type Place =
   | "ferienzimmer"
   | "strand"
   | "schwimmbad"
+  | "umkleide"
   | "garten"
   | "heimweg"
   | "park"
@@ -213,6 +215,7 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   BYE_NAPPY,
   TASTING,
   CLAWS,
+  SUN_CREAM,
   COMFORTING,
   PRESENT,
   DIFFERENT,

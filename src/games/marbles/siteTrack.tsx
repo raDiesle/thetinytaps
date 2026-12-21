@@ -14,6 +14,7 @@ import { BASKET, TRACK_H } from "./track";
 import { anyStirring, Piece } from "./trackPieces";
 import { CHUTE, ELEVATOR, PLANKS, SITE_CUES, STRETCHES } from "./trackStretches";
 import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
+import { WorkBoot } from "./boots";
 
 /** The crane's hook comes down for this long after the skip is full, then lifts it. */
 const HOOK_S = 0.7;
@@ -391,6 +392,7 @@ export const SITE_TRACK: TrackTheme = {
   shelf: "#e09a00",
   hopper: "#ff8c42",
   tunnel: { fill: "#b8b2a7", lines: "#8d877c" },
+  Boot: WorkBoot,
   Thing: SiteThing,
   release: { marble: () => playKnock(380), tennis: playBoing, iron: playRumble, apple: () => playKnock(900), bubble: playSqueak },
   landSound: (kind) => (kind === "iron" ? playThump() : playClonk()),

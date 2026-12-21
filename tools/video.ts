@@ -66,6 +66,7 @@ const VIDEOS: Record<string, VideoPage> = {
   "mutmachlied-short": { path: "/management/video-mutmachlied/", query: { short: "" }, upright: true },
   toepfchen: { path: "/management/video-toepfchen/" },
   schnullerfee: { path: "/management/video-schnullerfee/" },
+  kita: { path: "/management/video-kita/" },
   schatzinsel: { path: "/management/video-schatzinsel/" },
 };
 

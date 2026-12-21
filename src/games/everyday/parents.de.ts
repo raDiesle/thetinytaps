@@ -70,7 +70,10 @@ export const PARENTS_DE: EverydayParentsTranslation = {
     "Ein Baby unter einem Jahr mit einer Beule, Schwellung oder Wunde am Kopf braucht dringend Hilfe, und bei einem Kind unter zwei Jahren sprechen Sie zeitnah mit Ihrer Ärztin oder Ihrem Arzt.",
   ],
   krallen: [
-    "Nägel sind nach dem Baden weicher und leichter zu schneiden. Gehen Sie langsam vor: Ein oder zwei Nägel auf einmal reichen, und eine Nagelfeile ist ein sanfter Anfang. Den Finger gut festzuhalten und ein wenig Ablenkung helfen.",
+    "Nägel sind nach dem Baden weicher und leichter zu schneiden, und eine Nagelfeile ist ein sanfter Anfang.",
+    "Gehen Sie langsam vor: Ein oder zwei Nägel auf einmal reichen. Den Finger gut festzuhalten und ein wenig Ablenkung helfen.",
+  ],
+  sonnencreme: [
     "In der Sonne kommt zuerst der Schatten, besonders um die Mittagszeit, dann ein Sonnenhut und Kleidung, die bedeckt. Babys bleiben aus der direkten Sonne.",
     "Nehmen Sie eine Sonnencreme mit hohem Lichtschutzfaktor, 50+ nach deutschen und australischen Empfehlungen, etwa 20 Minuten bevor Sie hinausgehen, und erneut alle zwei Stunden und nach dem Schwimmen. Punkte auf der Nase, wie Tapsi sie tupft, machen ein Spiel daraus.",
   ],
