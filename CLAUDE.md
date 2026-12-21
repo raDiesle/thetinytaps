@@ -1110,7 +1110,10 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   off for the repository, and `deploy-pages` fails with 404 „Ensure GitHub Pages has been enabled“ after build and R2
   upload passed (21 December 2026). Only the user can fix it, under Settings → Pages (source „GitHub Actions“, custom
   domain `www.littlestepstogrow.com`, HTTPS enforced; a private repository needs a plan that allows Pages), then
-  re-runs the failed deploy – nothing in the code changes. `sw.js` never lists every file (it was
+  re-runs the failed deploy – nothing in the code changes. Never „Deploy from a branch“ (no folder holds the built
+  site, `out/` is not in git), nor a suggested workflow like „Static HTML“: for a few minutes the branch source
+  published the repository's development `index.html`, whose `/src/index.tsx` gave browsers a 404 and a blank page
+  until their copy (`max-age=600`) ran out or they reloaded hard. `sw.js` never lists every file (it was
   246 KB, fetched after each deploy and parsed at every start of the worker): what lies under `static/` is named by its
   content, and a list of all files (`static/built.<hash>.txt`, the offline manifest) is fetched only when it is needed.
   What is fetched ahead (other pages' code, the song) waits when the visitor
