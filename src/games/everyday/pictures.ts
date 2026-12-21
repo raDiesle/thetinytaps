@@ -33,7 +33,7 @@ const tapsiWears = (page: EverydayPage) =>
  * phrases – getting dressed at Grandma's („I Get Dressed!“) goes from pyjamas over a nappy to the green jumper.
  */
 function brunoWears(page: EverydayPage) {
-  if (page.place === "schwimmbad") return "in red swimming trunks with small white dots";
+  if (atPool(page)) return "in red swimming trunks with small white dots";
   if (/Bruno in only a nappy/.test(page.picture)) return "wearing only a white nappy";
   if (/Bruno in his red T-shirt and nappy/.test(page.picture)) return "in a red T-shirt and a white nappy, his blue dungarees not on yet";
   if (/Bruno in pyjamas/.test(page.picture)) return "in red pyjamas with small white dots";
@@ -42,6 +42,9 @@ function brunoWears(page: EverydayPage) {
   return "in a red T-shirt and blue dungarees";
 }
 
+/** Whether a page is at the indoor pool: its hall or its changing room, where Bruno and Papa Bear wear swimming trunks. */
+const atPool = (page: EverydayPage) => page.place === "schwimmbad" || page.place === "umkleide";
+
 /** Everyone who can be in a picture, in the same clothes as in the other books (Kita-Start, „Sleep Tight“, „Abstillen“). */
 const WHO: Record<Cast, (page: EverydayPage) => string> = {
   // „dark-brown“ alone came out light brown three times in „A Baby Is Coming“ (16 December 2026), beside a picture
@@ -49,7 +52,7 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
   bruno: (page) =>
     `Bruno, a small bear toddler with dark-brown fur, as dark as a grown-up bear's – never light or reddish brown, as small as a toddler, ${brunoWears(page)}, ${BEAR_TAIL}`,
   papa: (page) =>
-    `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, ${page.place === "schwimmbad" ? "in dark-blue swimming trunks" : "in a mustard-yellow sweater and grey trousers"}, ${BEAR_TAIL}`,
+    `Papa Bear, a grown-up bear man with dark-brown fur like Bruno's, ${atPool(page) ? "in dark-blue swimming trunks" : "in a mustard-yellow sweater and grey trousers"}, ${BEAR_TAIL}`,
   // „A Baby Is Coming“: her belly grows and is gone again once Juna is there; every other page says nothing of it.
   mama_baer: (page) =>
     `Mama Bear, a grown-up bear woman with dark-brown fur like Bruno's, in a pink cardigan over a light-pink shirt and dark-blue trousers${/big round belly/.test(page.picture) ? ", pregnant, with a big round belly under the light-pink shirt, the cardigan open over it" : page.cast.includes("baby") ? ", no longer pregnant" : ""}, ${BEAR_TAIL}`,
@@ -159,7 +162,7 @@ const isFox = (c: Cast) => c === "tapsi" || c === "mama" || c === "papa_fuchs";
  * `was` says where the foxes stood in, so Gemini leaves those places empty (Tapsis Milchkette: without it six of twenty
  * pages kept a second Tapsi or Mama, or a tail lying on the rug).
  */
-const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
+const PLACES: Record<Place, { text: string; ref: string; was?: string; firstRef?: string }> = {
   zuhause: {
     text: "The bear family's cosy living room in daylight, seen at a child's eye height: a soft round green rug in the middle, a light-brown sofa at the back, a low shelf with a few toys, a window with friendly daylight.",
     ref: BEARS,
@@ -242,9 +245,20 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     text: "A wide sandy beach on a sunny morning: pale sand in front, small gentle waves rolling onto the shore in the middle, the calm blue sea and a clear sky behind, a few shells in the sand; no one else on the beach.",
     ref: FOXES,
   },
+  // Seen from the water, so the pool's edge is one straight line across the picture and nobody can stand „in the water“
+  // on the tiles: in the first pictures (seen from the side along the pool) Papa stood on the walkway with his legs sunk
+  // into the floor (user feedback, 21 December 2026). The showers are in the changing room (`umkleide`), never here.
   schwimmbad: {
-    text: "A bright, friendly indoor swimming pool seen at a child's eye height: a wide pool of clear light-blue water with a broad shallow end and low tiled edges, pale-blue and white tiles, big windows with daylight high on the wall, a row of shower heads on the tiled wall at one side; no other swimmers.",
+    text: "A bright, friendly indoor swimming pool hall, seen from inside the shallow pool at a child's eye height: the pool's long straight tiled edge runs across the whole picture from left to right a little below its middle; in front of the edge, filling the lower part of the picture, the clear light-blue water of the shallow pool, its pale tiled bottom showing through; behind the edge a strip of dry pale tiled floor, then the back wall of pale-blue and white tiles with big windows and daylight high up. The pool is shallow: a grown-up standing in it has the water up to the waist. No showers, no benches and no changing room in this hall, no other swimmers.",
     ref: BEARS,
+  },
+  // A room of its own beside the pool hall (user feedback, 21 December 2026): showering and changing happen here.
+  // Drawn from the pool's first picture for the two bears in their swimming trunks, never for its hall.
+  umkleide: {
+    text: "The changing room of the indoor swimming pool, a warm bright room of its own – not the pool hall: no pool and no pool water anywhere in it. Seen at a child's eye height: on the left an open shower corner with three shower heads on a pale-blue tiled wall and a drain in the tiled floor; on the right a row of light-wooden changing cubicles with half-open doors, small lockers on the wall and a long low wooden bench in front of them; no other people.",
+    ref: "src/games/everyday/bilder/schwimmbad-ankommen.webp",
+    firstRef:
+      "The first reference picture shows the pool hall, another room: take only Bruno's and Papa Bear's look from it – their fur, faces and swimming trunks –, never its pool, water, windows or poses.",
   },
   garten: {
     text: "The sunny green garden behind Tapsi's home in the morning: a lawn of green grass, a flower bed, a round tree giving shade, the house's back wall on one side with its garden door standing open, a blue sky.",
@@ -523,6 +537,10 @@ function thingsOf(page: EverydayPage): string[] {
     things.push(
       "The crocodile is a big wooden toy for children, painted green, as long as Tapsi is tall, friendly, its mouth wide open with two rows of rounded white wooden teeth; a toy, not a living animal; there is only one.",
     );
+  if (page.place === "schwimmbad")
+    things.push(
+      "Whoever is in the water is inside the pool, in front of its edge, never on the tiled floor behind it: the water's surface crosses their body as a clear line, and below it their legs show faintly through the clear water, lighter and a little wobbly, standing on the pool's bottom – legs are never missing and never sink into the tiled floor. Whoever is out of the water is dry, on the tiles behind the edge or sitting on the edge with the feet hanging down into the water.",
+    );
   if (/mouth mirror/.test(page.picture))
     things.push("The mouth mirror is a dentist's tiny round mirror on a thin smooth silver handle, nothing pointed; there is only one.");
   if (/teaspoon/.test(page.picture)) things.push("The teaspoon is one small silver teaspoon, used in play as a dentist's mirror; there is only one.");
@@ -540,10 +558,10 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
   const n = page.cast.reduce((sum, c) => sum + (GROUP_SIZE[c] ?? 1), 0);
   const cast = `Exactly ${n === 1 ? "one character" : `${n} characters, each once`}: ${page.cast.map((c) => WHO[c](page)).join("; ")}. Nobody else in the whole picture.`;
   const place = PLACES[page.place];
-  const first = firstAt(story, page.place);
   // A place of the chapter books is redrawn from their picture, where the foxes stood at another moment.
-  // A later page there is drawn from the story's first page at that place, so what stood in its reference is that page.
-  const later = first && first !== page;
+  // A later page there is drawn from the story's first (or typical) page at that place, so its reference is that page.
+  const first = baseOf(story, page);
+  const later = first !== undefined;
   const was = place.was && (later ? `this happened: ${first.picture}` : place.was);
   // Told only that the reference's places are empty, Gemini kept a grown-up there (Kita-Start): name who is gone.
   const gone = later ? first.cast.filter((c) => !page.cast.includes(c)).map((c) => NAMED[c]) : [];
@@ -556,7 +574,13 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
           : []),
         ...(later ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
       ]
-    : [];
+    : later
+      ? [
+          // Told nothing, Gemini kept the reference's poses: the pool's splash page came back with Bruno crying at Papa's
+          // leg on the tiles as on its first page (21 December 2026).
+          `The first reference picture is this same place at another moment (there: ${first.picture}): keep the place as it is there, but draw each character only where and how this page says – never in a pose or spot of that picture.`,
+        ]
+      : [];
   const newcomers = newcomersOf(story, page).map(
     (c) => `Draw ${NAMED[c]} exactly as in the last reference picture: the same face, fur, size and clothes; take nothing else from that picture.`,
   );
@@ -566,7 +590,17 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
   // page said she sings („geschwister-anruf“, „geschwister-vermissen“).
   const refs = refOf(story, page);
   const bears = [...(refs.includes(BEARS) ? [BEARS_ONLY_LOOK] : []), ...(refs.includes(GRANDMA) ? [GRANDMA_ONLY_LOOK] : [])];
-  return [place.text, ...redraw, cast, page.picture, ...newcomers, ...bears, ...thingsOf(page), END].join(" ");
+  return [
+    place.text,
+    ...redraw,
+    ...(!later && place.firstRef ? [place.firstRef] : []),
+    cast,
+    page.picture,
+    ...newcomers,
+    ...bears,
+    ...thingsOf(page),
+    END,
+  ].join(" ");
 }
 
 /** Said where the bear family's picture is a reference: it gives the bears' look, never its scene. */
@@ -579,6 +613,22 @@ const GRANDMA_ONLY_LOOK =
 
 /** The first page of each place in a story, which the others there are drawn from. */
 const firstAt = (story: EverydayStory, place: Place) => pagesOf(story).find((p) => p.place === place);
+
+/**
+ * Per story, the typical page its place's other pages are drawn from instead of the first (`/bild-erzeugen`: the picture
+ * a place's pages come from shows the arrangement most of them have). The pool's first page has both bears on the dry
+ * tiles, most of its pages Papa in the water: drawn from it, Papa stood „in the water“ on the tiles (21 December 2026),
+ * so they come from „fragen“, Papa in the water and Bruno on the edge.
+ */
+const TYPICAL: Record<string, string> = { schwimmbad: "fragen" };
+
+/** The page a page is drawn from: its place's typical page where there is one, else the place's first; none for the first itself. */
+function baseOf(story: EverydayStory, page: EverydayPage): EverydayPage | undefined {
+  const first = firstAt(story, page.place);
+  if (!first || first === page) return undefined;
+  const typical = pagesOf(story).find((p) => p.id === TYPICAL[story.id] && p.place === page.place);
+  return typical && typical !== page ? typical : first;
+}
 
 /** Who no family picture shows and who comes back at several places of a long story: drawn from the page that first shows them. */
 const NEWCOMERS: Cast[] = ["baby", "zahnaerztin"];
@@ -594,13 +644,14 @@ function newcomersOf(story: EverydayStory, page: EverydayPage): Cast[] {
 
 /**
  * What a page is drawn from: a place's first page from the family pictures (Grandma's too where she is) – at a place of
- * the chapter books from that book's picture and the fox family –, every later page from that first one. A newcomer the
+ * the chapter books from that book's picture and the fox family –, every later page from that first one (or the
+ * place's typical page, `TYPICAL`). A newcomer the
  * place's first page doesn't show is drawn from their own first page, always the last reference.
  */
 function refOf(story: EverydayStory, page: EverydayPage): string[] {
-  const first = firstAt(story, page.place);
+  const first = baseOf(story, page);
   const newcomers = newcomersOf(story, page).map((who) => pictureFile(story, firstWith(story, who) ?? page));
-  if (first && first !== page) return [pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...newcomers];
+  if (first) return [pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...newcomers];
   return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : []), ...newcomers])];
 }
 
@@ -609,6 +660,13 @@ const after = (story: EverydayStory) =>
   story.unlisted
     ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
     : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
+
+/** What else to do once a story drawn again is made anew, beside `after`. */
+const REDONE: Record<string, string> = {
+  // User feedback, 21 December 2026: Papa stood „in the water“ on the tiles, legs sunk into the floor; showers beside the pool.
+  schwimmbad:
+    "Alle zehn Bilder neu (die alten lagen falsch: Papa „im Wasser“ auf den Fliesen, Dusche am Becken). Jedes gemachte Bild wieder auf `MADE` setzen (dann fällt es aus der Warteschlange) und ansehen: wer im Wasser ist, steht im Becken vor der Kante, die Beine schwach durchs Wasser sichtbar, nie im Boden versunken; Dusche und Handtuch in der Umkleide, kein Becken dort. Dann die Teilen-Bilder neu (`bun run share alltagsgeschichten-schwimmbad`) und ihre Zeilen in allen sieben `src/content/share/<lang>.ts` nach dem neuen Bild („alltagsgeschichten-schwimmbad-2“ sagt noch „am Beckenrand“: jetzt in der Umkleide), und die Karte neu (`bun run previews alltagsgeschichten`).",
+};
 
 /** The long stories queued on 16 December 2026 (H-12, H-107), some thirty pages each. */
 const LONG_2026_12_16 = ["geschwister", "zahnarzt"];
@@ -660,8 +718,9 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
     quality: 70,
     ref: refOf(story, page),
     alone: "story picture",
-    after: after(story),
-    date: LONG_2026_12_16.includes(story.id) ? "2026-12-16" : WAITING.includes(story.id) ? "2026-12-08" : "2026-12-07",
+    after: [after(story), REDONE[story.id]].filter(Boolean).join(" "),
+    ...(story.id in REDONE ? { redo: true as const } : {}),
+    date: story.id in REDONE ? "2026-12-21" : LONG_2026_12_16.includes(story.id) ? "2026-12-16" : WAITING.includes(story.id) ? "2026-12-08" : "2026-12-07",
   };
 }
 
@@ -777,7 +836,6 @@ const MADE = new Set<string>([
   "nachhause-eimer",
   "nachhause-rutschen",
   "probieren-tisch",
-  "schwimmbad-ankommen",
   "silvester-erzaehlen",
   "silvester-zimmer",
   "stopp-kitzeln",
@@ -861,15 +919,6 @@ const MADE = new Set<string>([
   "silvester-muede",
   "silvester-schlafen",
   "silvester-morgen",
-  "schwimmbad-rand",
-  "schwimmbad-pfote",
-  "schwimmbad-fragen",
-  "schwimmbad-rein",
-  "schwimmbad-blubber",
-  "schwimmbad-spritzer",
-  "schwimmbad-nochmal",
-  "schwimmbad-dusche",
-  "schwimmbad-handtuch",
   "hund-verstecken",
   "hund-arm",
   "hund-zuschauen",

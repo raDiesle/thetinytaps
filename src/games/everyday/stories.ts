@@ -109,6 +109,7 @@ export type Place =
   | "ferienzimmer"
   | "strand"
   | "schwimmbad"
+  | "umkleide"
   | "garten"
   | "heimweg"
   | "park"

@@ -114,7 +114,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
-  Homes“) got theirs on 8 December 2026, their cards cut the same day. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
+  Homes“) got theirs on 8 December 2026, their cards cut the same day; „Splash! At the Pool“'s ten were queued anew on 21
+  December 2026 (see the water rule below), its old pictures playing until the new ones come. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there
@@ -122,6 +123,17 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   such a picture is said to give only the grown-ups' look (`BEARS_ONLY_LOOK`, `GRANDMA_ONLY_LOOK`), and Bruno's fur is
   looked at on every page made – a page drawn from one with a light Bruno is light too. Where it still comes out light,
   a second reference with the dark Bruno (`geschwister-neuigkeit`) beside the room's picture fixed it.
+- **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
+  stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
+  the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight
+  line across the picture, and each of its picture texts says where everyone is – on the dry tiles, on the edge with the
+  feet in the water, or in the pool in front of the edge with the water up to the waist; `thingsOf` adds that the water's
+  surface crosses a body as a line, the legs below it faint through the water, never missing or in the floor. Showering
+  and changing happen in a room of their own (`umkleide`: showers, cubicles, bench, no pool), never beside the water – a
+  new story with a pool, bath or beach thinks the same way about where a thing really is. A place whose first page shows
+  another arrangement than most of its pages (both bears on the tiles, then Papa in the water) draws them from a typical
+  page (`TYPICAL`), and every later page is told its reference is another moment, so it never keeps a pose from it
+  (the splash page had kept Bruno crying at Papa's leg; `everyday.test.ts`).
 - Every story's card shows how many pages it has („10 Seiten“, `GameMode.tag` from `pagesLabel` in `names.ts`, by the
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the

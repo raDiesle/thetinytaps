@@ -49,6 +49,10 @@ scene (see `/neue-szene`); use pictures for illustrations, cards and backdrops.
 batch or a `--jobs` file with other pictures, and never offered – its pictures are made only when the user says the
 words its `parked` names. Filling a sheet or a batch is no such word.
 
+A picture drawn again over a wrong one is queued with `redo: true`: its old file plays until the new one replaces it,
+and the queue and `bun run image queue` don't take the old file for the new picture made (Splash! At the Pool,
+December 2026). The session that makes it takes it out of the queue as usual.
+
 Pictures are always made as cheap as they can be (user decision, November 2026). A request costs the same whether
 it brings one picture or a sheet of two or four (`--grid`), so pictures of one kind wait until their sheet is full,
 and later sessions bring the partners.
@@ -235,6 +239,12 @@ comma-separated, one `--panel "<what differs>"` each, the prompt holds what is s
   story drawn from one first picture names in every prompt where the characters stand in that reference and says those
   places are empty now (Tapsis Milchkette's `WAS_THERE`): „Nobody else“ alone left six of twenty pages with a second
   Tapsi or Mama, or only Tapsi's tail lying on the rug where the reference had Tapsi (November 2026).
+- **Water has a surface, and a body in it is cut by it, never sunk into the floor.** Asked for Papa „standing in the
+  water“ beside a pool seen along its length, Gemini drew him on the tiled walkway with his legs sunk into the floor or
+  gone (Geschichten aus dem Alltag, „Splash! At the Pool“, December 2026). Choose a camera that makes the edge one
+  clear line (seen from inside the pool, the edge across the picture), say on each picture who is on the dry tiles, on
+  the edge or in the water and up to where, and that the legs under the surface show faintly through it. What happens
+  in another room in real life (showers, changing) goes into that room, never beside the pool.
 - **A moment before a picture** (trousers still up, about to sit down) is drawn from that picture as the only `--ref`,
   so the room stays the same – but the model keeps the reference's pose unless told plainly what is not so yet:
   "Tapsi is NOT sitting yet: stands upright …, a visible gap between …". With only the wanted pose described, the

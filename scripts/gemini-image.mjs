@@ -889,7 +889,8 @@ if (opts.out === "status") {
 } else if (opts.out === "queue") {
   // A picture whose file exists is made, only not yet taken out: making it again cost a second request and replaced a
   // good picture by a worse one, and its twin waited for it as if it were still missing.
-  const made = PICTURE_QUEUE.filter((p) => existsSync(resolve(ROOT, p.file)));
+  // A picture drawn again (`redo`) has its old file until the new one replaces it.
+  const made = PICTURE_QUEUE.filter((p) => !p.redo && existsSync(resolve(ROOT, p.file)));
   for (const p of made) console.log(`made already – take "${p.id}" out of src/content/pictureQueue.ts`);
   const plan = planQueue(
     PICTURE_QUEUE.filter((p) => !made.includes(p)),

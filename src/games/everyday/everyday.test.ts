@@ -185,6 +185,24 @@ describe("Geschichten aus dem Alltag", () => {
       expect(picture.prompt, picture.id).toContain("No text");
     }
   });
+  // User feedback, 21 December 2026 („Splash! At the Pool“): Papa stood „in the water“ on the tiles with his legs sunk
+  // into the floor, the splash page copied the first page's pose, and the showers stood beside the pool. Showering and
+  // changing happen in the changing room; the pool hall's prompts say where the water is; a later page at a place is told
+  // that its reference is another moment.
+  test("the pool hall has no showers or towels, and its pages say where the water is", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story)) {
+        const prompt = everydayPicture(story, page).prompt;
+        if (page.place === "schwimmbad") {
+          expect(page.picture, page.id).not.toMatch(/shower|towel|changing|dress/i);
+          expect(prompt, page.id).toContain("legs are never missing and never sink into the tiled floor");
+          expect(prompt, page.id).toContain("No showers");
+        }
+        if (page.place === "umkleide") expect(prompt, page.id).toContain("no pool and no pool water");
+        const first = pagesOf(story).find((p) => p.place === page.place);
+        if (first !== page) expect(prompt, `${story.id}-${page.id}`).toMatch(/another moment/);
+      }
+  });
   // A thing's match word in `thingsOf` must catch only its own pages: „flash of light“ for the New Year's fireworks
   // would have caught the thunder story's „flash of lightning“ and told Gemini about fireworks in a thunderstorm.
   test("only the New Year's story speaks of fireworks", () => {

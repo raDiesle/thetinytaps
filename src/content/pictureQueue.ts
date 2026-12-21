@@ -100,6 +100,12 @@ export interface QueuedPicture {
   alone?: AloneReason;
   /** When it was asked for, YYYY-MM-DD. */
   date: string;
+  /**
+   * Drawn again over a picture that is wrong (Papa „in the water“ on the pool's tiles, 21 December 2026): its file is
+   * there and plays until the new one replaces it, so its file existing doesn't make it made. Taken out of the queue
+   * by the session that draws it, like any picture.
+   */
+  redo?: true;
 }
 
 /** Every picture waiting, oldest first. */
