@@ -115,7 +115,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "schatten",
     emoji: "🔦",
     sort: "angst",
-    pages: "gutenacht schatten kommt nachsehen taschenlampe bademantel hase baer wache einschlafen",
+    pages:
+      "gutenacht dunkel schatten kommt nachsehen taschenlampe bademantel hase baer wache einschlafen morgen platz garten fangen pruefen wind wackeln decke mama_kommt erinnern fenster tanzen besuch fragen zeigen lachen schlafen_beide morgen_bruno",
     load: () => import("./shadow").then((m) => m.SHADOW),
   },
   {
