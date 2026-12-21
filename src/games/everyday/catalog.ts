@@ -294,7 +294,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "nachhause",
     emoji: "🛝",
     sort: "alltag",
-    pages: "rutschen bald nein benennen eins zwei tschuess eimer schleichen buch",
+    pages:
+      "rutschen bald nein benennen eins zwei tschuess eimer schleichen buch abholen drei burg fuellen kitatschuess wolken sofort wut trotzdem sitzen tragen handtuch vergessen fensterwinken zusammen tapsinein helfen zaehlen heim stolz",
     load: () => import("./homeTime").then((m) => m.HOME_TIME),
   },
   {
