@@ -187,21 +187,24 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "wut",
     emoji: "🌋",
     sort: "wut",
-    pages: "bauen kaputt stampfen daneben werfen kissen pusten ruhig kuscheln neu",
+    pages:
+      "bauen kaputt stampfen daneben werfen kissen pusten ruhig kuscheln neu ueben will bricht schreien erinnern haelften vorlaufen hinwerfen hier nicht_pusten leise_pusten aufstehen heim faellt sagen selbst allein weiter milch auch vorbei",
     load: () => import("./anger").then((m) => m.ANGER),
   },
   {
     id: "hauen",
     emoji: "✋",
     sort: "wut",
-    pages: "sandkasten wegnehmen haut halten traurig pusten kuehl zeigen meins graben stolz",
+    pages:
+      "sandkasten wegnehmen haut halten traurig pusten kuehl zeigen meins graben stolz ueben stopp_hase tauschen laut hase_lernt turm zu_schnell au mia pusten_ben schwer wieder stopp haelt teilen zusammen_turm mia_lob erzaehlen",
     load: () => import("./noHitting").then((m) => m.NO_HITTING),
   },
   {
     id: "abwechseln",
     emoji: "🛝",
     sort: "wut",
-    pages: "ankommen nur_eine jetzt schwer vorschlag zaehlen zehn schaukeln fuer_tapsi zurueck lachen",
+    pages:
+      "ankommen nur_eine jetzt schwer vorschlag zaehlen zehn schaukeln fuer_tapsi zurueck lachen rutsche draengeln oma_rutsche bruno_sagt rutscht hintereinander mo zaehlt_allein weiter weinen oma_troestet fragen bitte fuenf danach zuerst wartet zaehlt ende",
     load: () => import("./takingTurns").then((m) => m.TAKING_TURNS),
   },
   {
