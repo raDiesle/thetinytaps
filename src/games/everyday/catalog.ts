@@ -267,7 +267,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "troesten",
     emoji: "🧸",
     sort: "alltag",
-    pages: "rutschen aua schauen fragen teddy streicheln pflaster lachen erzaehlen freuen",
+    pages:
+      "rutschen aua schauen fragen teddy streicheln pflaster lachen erzaehlen freuen stossen aufhoeren wehtun pusten danke schaukel weiss weg traurig moment bank schaut anbieten nimmt daneben zurueck turm fragt pfote neu",
     load: () => import("./comforting").then((m) => m.COMFORTING),
   },
   {
