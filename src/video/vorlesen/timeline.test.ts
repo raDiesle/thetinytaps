@@ -1,17 +1,16 @@
 import { beforeAll, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { StoryTranslation } from "@/components/ChapterBook";
-import { byLanguage, loadEveryText } from "@/content/texts";
-import { PACIFIER_STORY } from "@/games/pacifierstory/pacifierStory";
+import { loadEveryText } from "@/content/texts";
 import { chapterList, MIN_CHAPTERS, srt } from "../captions";
 import { BOOK_INTRO_SECONDS } from "../intro/bookIntro";
 import { PINBOARD_SECONDS } from "../outro/pinboard";
+import { READ_ALOUD_BOOKS, type ReadAloudBook } from "./books";
 import { hasRecording } from "./sound";
 import {
   AFTER,
   chapters,
-  fairyVideo,
+  storyVideo,
   LEAD,
   MIN_PAGE,
   paperAt,
@@ -25,28 +24,35 @@ import {
   VIDEO_LANGUAGES,
 } from "./timeline";
 
-const TRANSLATIONS = byLanguage((texts) => texts.pacifierStory);
-const translationOf = (language: string) => (TRANSLATIONS as Record<string, StoryTranslation | undefined>)[language];
-
 beforeAll(() => Promise.all(VIDEO_LANGUAGES.map(loadEveryText)));
 
 // Every line is taken as four seconds long here (the page measures the recordings).
 const LINE = 4;
-const videoIn = (language: (typeof VIDEO_LANGUAGES)[number]) => fairyVideo(language, readPages(language, translationOf(language)), () => LINE);
-const PAGE_COUNT = PACIFIER_STORY.reduce((n, chapter) => n + chapter.pages.length, 0);
+type Language = (typeof VIDEO_LANGUAGES)[number];
+const videoIn = (book: ReadAloudBook, language: Language) => storyVideo(book, language, readPages(book, language), () => LINE);
+const pageCount = (book: ReadAloudBook) => book.story.reduce((n, chapter) => n + chapter.pages.length, 0);
 
-test.each(VIDEO_LANGUAGES)("%s: every page of the story is read in its language, from its own recording", (language) => {
-  const pages = readPages(language, translationOf(language));
-  expect(pages).toHaveLength(PAGE_COUNT);
+/** Every book in every language, as `test.each` takes them. */
+const EVERY = READ_ALOUD_BOOKS.flatMap((book) => VIDEO_LANGUAGES.map((language) => [book.name, language, book] as const));
+
+test.each(EVERY)("%s, %s: every page of the story is read in its language, from its own recording, over its own picture", (_, language, book) => {
+  const pages = readPages(book, language);
+  expect(pages).toHaveLength(pageCount(book));
   for (const page of pages) {
-    if (language !== "de") expect(page.text, `${language} ${page.id}`).toBe(translationOf(language)!.pages[page.id]!);
-    // A page without its recording would stand silent: the story is recorded in every app language (23 November 2026).
-    expect(hasRecording(page.text, language), `${language} ${page.id}: ${page.text}`).toBe(true);
+    if (language !== "de") expect(page.text, `${language} ${page.id}`).toBe(book.translations[language]!.pages[page.id]!);
+    // A page without its recording would stand silent: each book is recorded in every app language (23 November 2026).
+    expect(hasRecording(book, page.text, language), `${language} ${page.id}: ${page.text}`).toBe(true);
+    // A page without its picture would show the paper behind it.
+    expect(book.pictures.has(page.id), `${book.name} ${page.id}`).toBe(true);
   }
 });
 
-test.each(VIDEO_LANGUAGES)("%s: the pages follow each other with a turn between, each read after a breath and looked at after", (language) => {
-  const video = videoIn(language);
+test.each(READ_ALOUD_BOOKS.map((book) => [book.name, book] as const))("%s: its thumbnail shows one of its pages", (_, book) => {
+  expect(readPages(book, "de").map((page) => page.id)).toContain(book.thumbnailPage);
+});
+
+test.each(EVERY)("%s, %s: the pages follow each other with a turn between, each read after a breath and looked at after", (_, language, book) => {
+  const video = videoIn(book, language);
   expect(video.pages[0]!.from).toBe(0);
   for (const [i, page] of video.pages.entries()) {
     expect(page.said).toBeCloseTo(page.from + LEAD, 6);
@@ -58,17 +64,20 @@ test.each(VIDEO_LANGUAGES)("%s: the pages follow each other with a turn between,
   expect(video.videoSeconds).toBeCloseTo(video.outroStart + PINBOARD_SECONDS, 6);
 });
 
-test("the story begins as the intro's book lies open, on its first page with no turn and no paper", () => {
-  const video = videoIn("en");
-  expect(STORY_START).toBe(BOOK_INTRO_SECONDS);
-  expect(partAt(video, STORY_START - 0.01).part).toBe("intro");
-  expect(partAt(video, STORY_START).part).toBe("story");
-  expect(paperAt(video, STORY_START)).toBe(0);
-  expect(pagesAt(video, 0)).toEqual({ page: { id: video.pages[0]!.id, scale: 1, origin: expect.any(String) } });
-});
+test.each(READ_ALOUD_BOOKS.map((book) => [book.name, book] as const))(
+  "%s: the story begins as the intro's book lies open, on its first page with no turn and no paper",
+  (_, book) => {
+    const video = videoIn(book, "en");
+    expect(STORY_START).toBe(BOOK_INTRO_SECONDS);
+    expect(partAt(video, STORY_START - 0.01).part).toBe("intro");
+    expect(partAt(video, STORY_START).part).toBe("story");
+    expect(paperAt(video, STORY_START)).toBe(0);
+    expect(pagesAt(video, 0)).toEqual({ page: { id: video.pages[0]!.id, scale: 1, origin: expect.any(String) } });
+  },
+);
 
 test("a page turns over the one before from lifted to lying flat, and the camera never jumps", () => {
-  const video = videoIn("en");
+  const video = videoIn(READ_ALOUD_BOOKS[0]!, "en");
   const [first, second] = video.pages;
   const before = pagesAt(video, first!.until - 0.001);
   const lifted = pagesAt(video, first!.until);
@@ -87,21 +96,21 @@ test("a page turns over the one before from lifted to lying flat, and the camera
   expect(Math.abs(before.page.scale - lifted.page.scale)).toBeLessThan(0.001);
 });
 
-test.each(VIDEO_LANGUAGES)("%s: the paper fades into the pin board only at its seam", (language) => {
-  const video = videoIn(language);
+test.each(EVERY)("%s, %s: the paper fades into the pin board only at its seam", (_, language, book) => {
+  const video = videoIn(book, language);
   expect(paperAt(video, video.outroStart)).toBe(1);
   expect(paperAt(video, video.outroStart - SEAM_SECONDS - 0.01)).toBe(0);
   expect(paperAt(video, video.outroStart + SEAM_SECONDS + 0.01)).toBe(0);
   expect(partAt(video, video.outroStart).part).toBe("outro");
 });
 
-test.each(VIDEO_LANGUAGES)("%s: the chapters are the story's own, in its language, and the pin board", (language) => {
-  const video = videoIn(language);
+test.each(EVERY)("%s, %s: the chapters are the story's own, in its language, and the pin board", (_, language, book) => {
+  const video = videoIn(book, language);
   const marks = chapters(video);
-  expect(marks).toHaveLength(PACIFIER_STORY.length + 1);
+  expect(marks).toHaveLength(book.story.length + 1);
   expect(marks[0]!.at).toBe(0);
-  for (const [i, chapter] of PACIFIER_STORY.entries()) {
-    const title = language === "de" ? chapter.title : translationOf(language)!.chapters[chapter.id];
+  for (const [i, chapter] of book.story.entries()) {
+    const title = language === "de" ? chapter.title : book.translations[language]!.chapters[chapter.id];
     expect(marks[i]!.title, `${language} ${chapter.id}`).toBe(title!);
   }
   expect(marks.at(-1)!.at).toBe(video.outroStart);
@@ -109,10 +118,10 @@ test.each(VIDEO_LANGUAGES)("%s: the chapters are the story's own, in its languag
   expect(chapterList(marks, video.videoSeconds).length).toBeGreaterThanOrEqual(MIN_CHAPTERS);
 });
 
-test.each(VIDEO_LANGUAGES)("%s: the subtitles hold every sentence read, in its language, while it is read", (language) => {
-  const video = videoIn(language);
+test.each(EVERY)("%s, %s: the subtitles hold every sentence read, in its language, while it is read", (_, language, book) => {
+  const video = videoIn(book, language);
   const lines = readLines(video);
-  expect(lines).toHaveLength(PAGE_COUNT);
+  expect(lines).toHaveLength(pageCount(book));
   for (const [i, line] of lines.entries()) {
     expect(line.text).toBe(video.pages[i]!.text);
     expect(line.at).toBeCloseTo(STORY_START + video.pages[i]!.said, 6);
@@ -123,6 +132,6 @@ test.each(VIDEO_LANGUAGES)("%s: the subtitles hold every sentence read, in its l
 
 test("the page lays out the story only once the video's language's texts are loaded", () => {
   // Without them every page but the German ones would fall back to German and find no recording in its language.
-  const page = readFileSync(join(import.meta.dir, "FairyStoryVideo.tsx"), "utf8");
+  const page = readFileSync(join(import.meta.dir, "ReadAloudVideo.tsx"), "utf8");
   expect(page).toContain("loadTexts(language)");
 });
