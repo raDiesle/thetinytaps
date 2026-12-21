@@ -74,6 +74,12 @@ export function spotAt(
 }
 
 /** The bar that shows where the card will go: in the middle of the room beside the target, or round an empty place. */
+/** Whether two drop marks stand at the same place in the same shape. */
+function sameMark(a: (Box & { place: boolean }) | null, b: (Box & { place: boolean }) | null): boolean {
+  if (!a || !b) return a === b;
+  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height && a.place === b.place;
+}
+
 export function markAt(targets: Target[], { target, spot }: { target: Target; spot: CardSpot }, axis: "row" | "column"): Box & { place: boolean } {
   const { box } = target;
   if (!spot.at) return { ...box, place: true };
@@ -213,7 +219,9 @@ export function useCardDrag(
       const at = spotAt(targets, grabbed, axis, x, y);
       const next = at && moved(now, grabbed, at.spot) !== now ? at : null;
       found = next;
-      setMark(next && markAt(targets, next, axis));
+      // Set only when the mark moved: each new object drew the whole editor again at every move of the pointer.
+      const box = next && markAt(targets, next, axis);
+      setMark((was) => (sameMark(was, box) ? was : box));
     };
     const scroll = () => {
       const { x, y } = point.current;
@@ -239,7 +247,7 @@ export function useCardDrag(
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", end);
-      window.removeEventListener("keydown", key);
+      window.removeEventListener("keydown", key, true);
       for (const el of grabbed.els) delete el.dataset.lifted;
       lifted.current = false;
       touch.current = false;

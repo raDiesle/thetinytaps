@@ -1733,12 +1733,15 @@ function PickGrid({ lead, items }: { lead?: ReactNode; items: PickItem[] }) {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <div className="rw-picks rw-picks-tiles">
-        {!words && lead}
-        {shown.map((item) => (
-          <Pick key={item.id} selected={item.selected} disabled={item.disabled} onClick={item.onPick} emoji={item.picture} label={item.label} />
-        ))}
-      </div>
+      {/* Over a hundred pictures in a window that scrolls: each loads once it comes near the screen. */}
+      <LazyPictures value={true}>
+        <div className="rw-picks rw-picks-tiles">
+          {!words && lead}
+          {shown.map((item) => (
+            <Pick key={item.id} selected={item.selected} disabled={item.disabled} onClick={item.onPick} emoji={item.picture} label={item.label} />
+          ))}
+        </div>
+      </LazyPictures>
       {shown.length === 0 && (
         <p className="setting-note">
           {t({
