@@ -1424,8 +1424,8 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   what is already as cheap as it gets; a picture whose shared sheet isn't full waits for later sessions, unless
   the user, asked in the session with the number of pictures short of their sheet, says to make it now. Never a
   picture generated alone where a sheet can hold it – unless the user says to make it faster (user decision, 12
-  November 2026): small ones go four to a 1K sheet of Lite, big ones four to a 2K sheet of Nano Banana 2.1, which the
-  queue picks itself (idea A-33). Music from Suno: `/musik-erzeugen`; the Zähneputzen-Lied in a new language: `/zahnputzlied`.
+  November 2026): small ones go four to a 1K sheet, big ones four to a 2K sheet, both of Nano Banana 3 (every picture's
+  model since 21 December 2026, user decision: it keeps what must stay the same), which the queue picks itself (idea A-33). Music from Suno: `/musik-erzeugen`; the Zähneputzen-Lied in a new language: `/zahnputzlied`.
 
 ## Checking your work
 

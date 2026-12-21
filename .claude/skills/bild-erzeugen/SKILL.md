@@ -23,16 +23,19 @@ scene (see `/neue-szene`); use pictures for illustrations, cards and backdrops.
 - Image models need billing enabled in AI Studio (the free tier allows 0 pictures;
   a `429 … free_tier … limit: 0` means billing is off). Don't generate dozens of
   variants without asking.
-- **Two engines, and the queue picks them** (`ENGINES` in `src/content/pictureQueuePlan.ts`, idea A-33, research
-  „gemini-bildpreise“ on `/management/`, decided November 2026): every sheet goes to whichever makes its pictures for
-  the least, as long as its panels are big enough.
-  - `gemini-3.1-flash-lite-image` (Nano Banana 2 Lite, $0.017 a request in a batch; 1K is its only size): small
-    pictures and cut-outs four to a 1K sheet (≈ $0.004 each), and every picture that must be drawn alone.
-  - `gemini-nano-banana-2.1` at 2K with minimal thinking (≈ $0.029 a sheet, measured from its tokens): big pictures
-    and whole ones four to a sheet, each panel as big as a whole 1K picture (≈ $0.0073 each, 58 % less than alone).
-    By hand: `--model gemini-nano-banana-2.1 --image-size 2K --thinking minimal`. **Never for a story's later
-    pictures drawn from its first** (`alone: "story picture"`): on its sheets they lost things every picture must keep
-    (the bunny gone in six of eight panels, even with „EVERY panel contains …“), Lite alone kept them.
+- **One model, Nano Banana 3, at two sizes, and the queue picks the size** (`ENGINES` in
+  `src/content/pictureQueuePlan.ts`; user decision, 21 December 2026: from now on every picture comes from
+  `gemini-nano-banana-3`, which keeps what must stay the same – a story's things, a moving scene's background – far
+  better; before, Lite and Nano Banana 2.1, idea A-33, research „gemini-bildpreise“ on `/management/`). Every sheet goes
+  to the size that makes its pictures for the least, as long as its panels are big enough; both think `minimal` (its
+  own default `medium` only costs – the script sends `minimal` for it unless `--thinking` says otherwise).
+  - 1K (≈ $0.019 a request in a batch, estimated – the picture costs what Lite's did, $0.0168, its prompt and
+    thinking tokens a little more; set the measured price in `ENGINES` after the first batch): small pictures and
+    cut-outs four to a sheet (≈ $0.005 each), and every picture that must be drawn alone.
+  - 2K (≈ $0.029 a sheet, as 2.1's was): big pictures and whole ones four to a sheet, each panel as big as a whole 1K
+    picture (≈ $0.0073 each). By hand: `--image-size 2K`. **Never for a story's later pictures drawn from its first**
+    (`alone: "story picture"`): on 2.1's sheets they lost things every picture must keep (the bunny gone in six of
+    eight panels, even with „EVERY panel contains …“), drawn alone they kept them – not tried with 3 yet.
   `gemini-3.1-flash-image` (Nano Banana 2, $0.067) or `gemini-3-pro-image` (Nano Banana Pro, $0.134) only for hard
   scenes with many characters – ask the user first. `gemini-2.5-flash-image` is deprecated (off on 15 March 2027) and
   dearer. Every batch prints its real cost from the tokens Gemini sends back (`BATCH_PRICES` in the script, a new
@@ -59,8 +62,8 @@ of „Was gehört zusammen?“ went out as two requests each, every frame alone,
 a reference – about twice what sheets would have cost). No `bun run image <file> "<prompt>"` for a new picture, no
 `--now`, no `--force` of a sheet not yet full without the user's word. Before writing a queue entry or a `--jobs` file,
 go through these, cheapest first, and take the first that works:
-- cards, cut-outs, backdrops and whole pictures share 2x2 sheets – small ones Lite's 1K, big ones and those without a
-  size 2.1's 2K (the queue picks): no `ref` and no `alone`, the prompt says what to draw by itself (a partner's look
+- cards, cut-outs, backdrops and whole pictures share 2x2 sheets – small ones at 1K, big ones and those without a
+  size at 2K (the queue picks): no `ref` and no `alone`, the prompt says what to draw by itself (a partner's look
   comes from its own words, not „from this picture“);
 - pictures that belong together (the two moments of one scene, a story's steps) go in one request as `panels`
   (`QueuedPicture.panels`, `--grid 1x2` / `2x2`), cut apart after – a before and after drawn so changed 8–12 % of the
@@ -89,7 +92,7 @@ the plan's line „cheap now – N requests, $…“ is read before sending: mor
    except pictures a game's rules keep for the user (Gefühle's „Geplant“, `src/games/feelings/CLAUDE.md`): those only
    wait in the queue for a batch the user asks for.
 4. **For what waits, ask the user in the session** (AskUserQuestion, „warten“ first), naming how many pictures don't
-   fill their sheet and what making them now would cost (the plan prints it per sheet: $0.017 Lite, $0.029 2.1):
+   fill their sheet and what making them now would cost (the plan prints it per sheet: $0.019 at 1K, $0.029 at 2K):
    wait for partners, or make it now. Now: `bun run image queue --make --force <id,…>` (or `all`) – the sheet's spare
    panels become variants of its pictures in `.image-raw/variants/`, to pick the best. Waiting: commit the queue entry
    with the feature, which shows a placeholder until then (see Workflow 0), and merge it, so the next session finds it.
@@ -173,6 +176,14 @@ comma-separated, one `--panel "<what differs>"` each, the prompt holds what is s
   movement changed, above all at the edge, which is background. It doesn't notice the opposite: the Lite model
   sometimes returns the second frame almost unchanged (a block put on a tower), so look at both, and name a
   movement big enough to see (a head turned, a paw waving).
+- **What is the same stays the same, and only what moves changes** (user decision, 21 December 2026, the reason for
+  Nano Banana 3): a thing that comes back in a story – the bunny, the bottle, the bed, a character's clothes and fur –
+  looks the same on every page, and in the second picture of a moving scene everything is as in the first but the one
+  thing that moves. So every later picture is drawn from the picture where that thing (or the scene) is already right as
+  `--ref`, its prompt names each recurring thing with the same words as the first picture's prompt („the grey bunny
+  with the light-blue scarf“), and the result is laid beside its reference before it is kept: a thing drawn anew in
+  another shape or colour, or a background that moved, is a fault to redraw. Where only a part may change (a paw, a
+  head, a flame), the edit with a mask (idea A-72, `--mask` once built) keeps the rest pixel for pixel.
 - **The same place stays the same** from picture to picture of a story: only the core
   of the picture (what the characters do) may change, never the background, objects or
   camera around it. Get the story's first picture right (cast, every object once), then
