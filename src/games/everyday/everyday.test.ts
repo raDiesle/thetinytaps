@@ -214,6 +214,19 @@ describe("Geschichten aus dem Alltag", () => {
         if (/the moment just before this one/.test(picture.prompt)) expect(picture.ref?.[0], picture.id).toMatch(new RegExp(`/${story.id}-[a-z_]+\\.webp$`));
       }
   });
+  // User feedback, 21 December 2026: a second swing tied up over the bar came out as one swing with two seats.
+  test("the turn-taking story's playground has one swing, described alike on every page", () => {
+    const story = EVERYDAY_STORIES.find((s) => s.id === "abwechseln");
+    if (!story) throw new Error("abwechseln");
+    const swings = pagesOf(story).map((page) => {
+      const prompt = everydayPicture(story, page).prompt;
+      expect(page.picture, page.id).toContain("single swing");
+      expect(prompt, page.id).not.toMatch(/two swings|second swing is|tied up over/);
+      return prompt.match(/The swing frame is a wooden A-frame[\s\S]*?only how high the seat swings changes\./)?.[0];
+    });
+    expect(swings[0]).toBeDefined();
+    for (const swing of swings) expect(swing).toBe(swings[0]);
+  });
   // A thing's match word in `thingsOf` must catch only its own pages: „flash of light“ for the New Year's fireworks
   // would have caught the thunder story's „flash of lightning“ and told Gemini about fireworks in a thunderstorm.
   test("only the New Year's story speaks of fireworks", () => {

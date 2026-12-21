@@ -118,8 +118,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
-  Homes“) got theirs on 8 December 2026, their cards cut the same day; „Splash! At the Pool“'s ten were queued anew on 21
-  December 2026 (see the water rule below), its old pictures playing until the new ones come. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
+  Homes“) got theirs on 8 December 2026, their cards cut the same day; „Splash! At the Pool“'s ten and „First You, Then Me“'s eleven were
+  queued anew on 21 December 2026 (see the water rule and the one swing below), their old pictures playing until the new ones come. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there
@@ -154,6 +154,11 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the
   pages as the book reads them (`withPictures`), so they always agree.
+- **Never show a thing „out of use“ to explain why there is only one** (user feedback, 21 December 2026, „First You,
+  Then Me“): a second swing tied up over the bar came out as one swing with two seats, differently on every page, and
+  a free second one would have left nothing to wait for. Show only the one (`ONE_SWING`: one A-frame, one red seat, the
+  same on every page, checked in `everyday.test.ts`) and let the sentence say there is only one. A thing a story turns
+  on gets one exact description in `thingsOf`, said alike on every page.
 - A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
   page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
   blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.

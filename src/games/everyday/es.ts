@@ -284,7 +284,7 @@ export const EVERYDAY_ES: EverydayTranslation = {
     },
     pages: {
       ankommen: "Bruno y la abuela llegan al parque. ¡Bruno quiere columpiarse!",
-      nur_eine: "Pero Tapsi ya está en el columpio. El otro columpio hoy está atado muy arriba.",
+      nur_eine: "Pero Tapsi ya está en el columpio. Solo hay un columpio.",
       jetzt: "«¡Quiero columpiarme! ¡Ya!» Bruno está triste, y le salen las lágrimas.",
       schwer: "La abuela se arrodilla a su lado. «Tienes muchas ganas de columpiarte. Esperar es difícil.»",
       vorschlag: "La abuela dice: «Tapsi se columpia hasta que contemos a diez. Luego te toca a ti.» Tapsi asiente.",

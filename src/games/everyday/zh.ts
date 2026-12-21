@@ -247,7 +247,7 @@ export const EVERYDAY_ZH: EverydayTranslation = {
     chapters: { spielplatz: "在游乐场", warten: "等待好难", zaehlen: "数到十", dran: "轮到布鲁诺了", abwechseln: "轮流玩" },
     pages: {
       ankommen: "布鲁诺和奶奶来到游乐场。布鲁诺想荡秋千！",
-      nur_eine: "可是塔普西已经坐在秋千上了。另一个秋千今天被高高地绑起来了。",
+      nur_eine: "可是塔普西已经坐在秋千上了。这里只有一个秋千。",
       jetzt: "“我要荡秋千！现在就要！”布鲁诺好难过，眼泪流了下来。",
       schwer: "奶奶在他身边跪下来：“你真的很想荡秋千。等待好难。”",
       vorschlag: "奶奶说：“塔普西再荡一会儿，我们数到十，就轮到你了。”塔普西点点头。",

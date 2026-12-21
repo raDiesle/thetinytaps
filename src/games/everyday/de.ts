@@ -260,7 +260,7 @@ export const EVERYDAY_DE: EverydayTranslation = {
     chapters: { spielplatz: "Auf dem Spielplatz", warten: "Warten ist schwer", zaehlen: "Bis zehn zählen", dran: "Bruno ist dran", abwechseln: "Abwechseln" },
     pages: {
       ankommen: "Bruno und Oma kommen zum Spielplatz. Bruno will schaukeln!",
-      nur_eine: "Aber Tapsi sitzt schon auf der Schaukel. Die andere Schaukel ist heute hoch oben festgebunden.",
+      nur_eine: "Aber Tapsi sitzt schon auf der Schaukel. Es gibt nur eine Schaukel.",
       jetzt: "„Ich will schaukeln! Jetzt!“ Bruno ist traurig, und die Tränen kommen.",
       schwer: "Oma kniet sich neben ihn. „Du willst so gern schaukeln. Warten ist schwer.“",
       vorschlag: "Oma sagt: „Tapsi schaukelt, bis wir bis zehn gezählt haben. Dann bist du dran.“ Tapsi nickt.",

@@ -432,8 +432,16 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🛝 Erst du, dann ich",
         recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "U-12, takingTurns.ts, /alltagsgeschichten/abwechseln/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto).",
+        languages: {
+          de: "text",
+          en: "text",
+          zh: "text",
+          hi: "text",
+          es: "text",
+          ar: "text",
+          ru: "text",
+        },
+        note: "U-12, takingTurns.ts, /alltagsgeschichten/abwechseln/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 wurde der Satz auf Seite 2 („nur_eine“) zu „But Tapsi is on the swing already. There is only one swing.“ (der Spielplatz hat nur noch eine Schaukel), in allen sieben Sprachen übersetzt; seine Aufnahmen fehlen, bis dahin ist die Seite still.",
       },
       {
         label: "👕 Ich zieh mich an!",
