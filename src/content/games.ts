@@ -319,7 +319,7 @@ export const CATEGORIES: Category[] = [
         href: "/alltagsgeschichten/",
         series: true,
         stack: true,
-        spine: { en: "More Stories", de: "Mehr Stories", zh: "更多故事", hi: "और कहानियाँ", es: "Más cuentos", ar: "المزيد من القصص", ru: "Ещё истории" },
+        spine: { en: "All Stories", de: "Alle Stories", zh: "全部故事", hi: "सभी कहानियाँ", es: "Todos los cuentos", ar: "كل القصص", ru: "Все истории" },
         emoji: "📚",
         title: EVERYDAY_TITLE,
         blurb: EVERYDAY_BLURB,

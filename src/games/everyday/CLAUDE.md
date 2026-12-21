@@ -12,11 +12,11 @@ the address follows, `useLevelOnScreen`); ✕ goes back to the cards. The user d
 2026) that the bigger transitions planned before – a new sibling (H-12), the doctor (H-13), the dentist (H-107) – become
 stories here too, never books of their own on the shelf.
 
-On the shelf it is no longer a spine but „More Stories“, a pile of books lying flat, one per sort (user choice, 8
+On the shelf it is no longer a spine but „All Stories“ („More Stories“ until 21 December 2026), a pile of books lying flat, one per sort (user choice, 8
 December 2026; `ShelfStack` in `Bookshelf.tsx`): each carries its sort's short name (`SORT_SPINES` in `names.ts`, one
 plain word or two, in every app language – a new sort gets one, and its own cloth in `SORT_COLOURS`), and a tap on it
 opens this menu with `openSort(sort)` in the router state (`openSort.ts`): once the page lies still the menu glides to
-that sort's name (`useGlideToSort`), never reordering the cards. The tag „More Stories“ on top opens the shelf's menu
+that sort's name (`useGlideToSort`), never reordering the cards. The big yellow tag „All Stories“ on top, which lights up now and then, opens the shelf's menu
 (`openMenuAt` in `SiteSearch.tsx`) scrolled to this game, where every story stands at once (user request, 8 December
 2026).
 

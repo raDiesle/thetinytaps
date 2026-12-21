@@ -969,13 +969,7 @@ const CarShape = still(function CarShape({
       </clipPath>
       <path d={`M-6 -112 L-6 -168 L${CABIN.top1 - 4} -168 L${CABIN.x1 - 14} -112 Z`} fill="#d9f2ff" />
       <g clipPath={`url(#${id}-window)`}>
-        <g transform={`translate(0 -167) scale(0.52) rotate(${shake} 50 62)`}>
-          {fluff > 0 && <FluffyFur fluff={fluff} />}
-          <MascotHead kind="fox" eyes={eyes} mouth={mouth}>
-            {foxWet > 0 && <WetFur wet={foxWet} />}
-            {beard > 0 && <FoamBeard beard={beard} />}
-          </MascotHead>
-        </g>
+        <Driver eyes={eyes} mouth={mouth} shake={shake} fluff={fluff} foxWet={foxWet} beard={beard} />
         {spray > 0 && <Spray k={spray} />}
         {glass > 0 && <WindowGlass up={glass} />}
       </g>
@@ -1022,6 +1016,64 @@ const CarShape = still(function CarShape({
     </g>
   );
 });
+
+/** The fox's shirt, seen through the car's front window. */
+const SHIRT = "#ffd23f";
+const SHIRT_SHADE = "#e9b81f";
+
+/**
+ * The fox at the wheel, in the car's units, clipped by the front window: its head turned to look ahead where the car goes,
+ * its shoulders in a yellow shirt, and its near paw on the steering wheel – never a head alone floating in the window
+ * (user feedback, 21 December 2026).
+ */
+function Driver({
+  eyes,
+  mouth,
+  shake,
+  fluff,
+  foxWet,
+  beard,
+}: {
+  eyes: MascotEyes;
+  mouth: MascotMouth;
+  /** How far the head is turned in its shake after the splash (degrees). */
+  shake: number;
+  /** How fluffed up its fur is after the blower (0–1). */
+  fluff: number;
+  /** How wet its fur is (0–1). */
+  foxWet: number;
+  /** How big its foam beard is (0–1). */
+  beard: number;
+}) {
+  const fur = MASCOT_COLORS.fox;
+  return (
+    <g>
+      {/* The steering wheel, seen from the side as a tilted ring on its column from the dashboard */}
+      <path d="M70 -112 L54 -126" stroke="#3b3550" strokeWidth="4" strokeLinecap="round" />
+      {/* The body under the head: shoulders and chest in the shirt, down behind the door */}
+      <path d="M4 -108 C4 -124 10 -134 24 -135 C38 -134 45 -124 45 -108 Z" fill={SHIRT} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M38 -131 C43 -126 45 -118 45 -108 L39 -108 C39 -117 38 -125 34 -130 Z" fill={SHIRT_SHADE} />
+      <path d="M18 -134 Q26 -129 32 -134" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <g transform={`translate(5 -168) scale(0.4) rotate(${shake} 50 62)`}>
+        {fluff > 0 && <FluffyFur fluff={fluff} />}
+        <MascotHead kind="fox" eyes={eyes} mouth={mouth} turn={0.9}>
+          {foxWet > 0 && <WetFur wet={foxWet} />}
+          {/* The beard follows the face, slid and squeezed as the head's own turn of 0.9 does */}
+          {beard > 0 && (
+            <g transform="translate(62.6 0) scale(0.82 1) translate(-50 0)">
+              <FoamBeard beard={beard} />
+            </g>
+          )}
+        </MascotHead>
+      </g>
+      <ellipse cx="52" cy="-129" rx="4.5" ry="11" transform="rotate(-18 52 -129)" fill="none" stroke="#3b3550" strokeWidth="3.5" />
+      {/* The near arm in its sleeve from the shoulder to the wheel, the paw dark like a fox's, holding on */}
+      <path d="M16 -124 Q30 -112 46 -124" fill="none" stroke={INK} strokeWidth="10" strokeLinecap="round" />
+      <path d="M16 -124 Q30 -112 46 -124" fill="none" stroke={SHIRT} strokeWidth="6.5" strokeLinecap="round" />
+      <circle cx="48" cy="-126" r="4.5" fill={fur.paw} stroke={INK} strokeWidth="2" />
+    </g>
+  );
+}
 
 /** How thick the foam lies at `dx` from the car's middle. */
 const foamDepth = (dx: number, foam: number, heap: number) => carTop(dx) - foamTop(dx, foam, heap);

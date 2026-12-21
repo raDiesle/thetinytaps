@@ -60,7 +60,7 @@ export function EverydayGame() {
 }
 
 /**
- * Opened from one of the shelf's lying books (`openSort`, the stack of „More Stories“): once the book has flown and the
+ * Opened from one of the shelf's lying books (`openSort`, the stack of „All Stories“): once the book has flown and the
  * page lies still, the menu glides down to that sort's cards – the cards keep their order and place (root CLAUDE.md), the
  * child only finds itself where the book it took said. Never before the page lies still: the flying book shows the menu
  * from its top.

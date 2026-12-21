@@ -82,7 +82,7 @@ export const SORTS: Record<StorySort, EnglishFirst> = {
 };
 
 /**
- * Each sort's short name, on its book lying in the stack „More Stories“ on the shelf (`ShelfStack`, user request, 8
+ * Each sort's short name, on its book lying in the stack „All Stories“ on the shelf (`ShelfStack`, user request, 8
  * December 2026): one or two plain words, so it stands in one line on the narrow book, where the sort's full name over its
  * cards would be too small to read.
  */

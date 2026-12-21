@@ -382,7 +382,10 @@ Then a second part past the tree (`PART2`, `acornAt`, `beeAt`, `kiteAt`; a pure 
   excavator, roller and crane have `CabDriver` (`scenery.tsx`, a head under a hard hat) at the wheel, the circus doll is
   a fox in a clown's suit, the acrobat on the circus's unicycle a bear in a striped suit, the astronaut at the rocket's
   window a bear in a white space suit (`MascotHead`, never a teddy's head of circles), and 🦊 and 🐻 look out of the
-  tunnels. A new driver takes `CabDriver` rather than a person. The toys of the playrooms (the teddy at the toy car's
+  tunnels. A new driver takes `CabDriver` rather than a person. A driver seen through a car's side window shows its upper body
+  too – shoulders in a shirt and the near paw on the steering wheel – and looks ahead where the car goes (`MascotHead
+  turn`), never a head alone floating in the window looking at us (user feedback, 21 December 2026, the Waschanlage's
+  fox, `Driver` in `CarWashLevel.tsx`). The toys of the playrooms (the teddy at the toy car's
   wheel, the good-night teddy) stay toys.
 - A machine runs 56–64 s (see How long a level lasts). It grows by new links, each set off visibly by the one before and setting off the next
   with a sound, never by stretching old moves or adding pauses; its test checks the new moments, hits and the length.

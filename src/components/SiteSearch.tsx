@@ -21,7 +21,7 @@ import { createStore, useStore } from "@/lib/store";
 const sheet = lazyPart(() => import("./SearchSheet"));
 
 /**
- * A request from elsewhere on the shelf to open the menu at one game's place in its map: the tag „More Stories“ on the
+ * A request from elsewhere on the shelf to open the menu at one game's place in its map: the tag „All Stories“ on the
  * pile of story books opens it at the Everyday Stories (user request, 8 December 2026). The address of the game, or null.
  */
 const menuRequest = createStore<string | null>(null);
