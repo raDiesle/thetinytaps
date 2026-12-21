@@ -337,8 +337,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🏮 The Last Light in the Forest",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die Klappgeschichte zum Einschlafen (Q-03, lastLight.ts, /letztes-licht/, 16. Dezember 2026), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen: Titel und Name in der Wahl (names.ts), Seiten und die Worte für Eltern in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts; die Suchtexte sind in allen sieben Sprachen da. Noch nicht vorgelesen: Tapsis Stimme nimmt sie erst auf, wenn es gewünscht wird (recordedLines.ts „letztes-licht“). Bilder gemacht und veröffentlicht am 17. Dezember 2026.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Die Klappgeschichte zum Einschlafen (Q-03, lastLight.ts, /letztes-licht/, 16. Dezember 2026), Englisch zuerst geschrieben und am selben Tag in alle sechs anderen Sprachen übersetzt, Deutsch eingeschlossen: Titel und Name in der Wahl (names.ts), Seiten und die Worte für Eltern in <Sprache>.ts im Ordner, geladen über texts-<Sprache>.ts; die Suchtexte sind in allen sieben Sprachen da. Vorgelesen von Tapsis Stimme (recordedLines.ts „letztes-licht“). Bilder gemacht und veröffentlicht am 17. Dezember 2026. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
         files: [
           "src/games/lastlight/names.ts",
           "src/games/lastlight/story.ts",
@@ -372,8 +372,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🤒 Tapsi ist krank",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder sind gemacht (7. Dezember 2026). Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen, und ihre Bilder warten in der Bilder-Warteschlange – bis dahin liest sich die Geschichte im gebauten Spiel wie vorher.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Die zweite Geschichte (U-03, feelingIll.ts, /alltagsgeschichten/krank/, 7. Dezember 2026): Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die elf Bilder sind gemacht (7. Dezember 2026). Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen (bis dahin still). Ihre neuen Bilder sind am 21. Dezember 2026 gemacht worden, also liest sich im gebauten Spiel die lange Geschichte, und ihre Suchseite erzählt sie seitdem auch. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "💉 Der kleine Pieks",
@@ -414,26 +414,26 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🩺 Tapsi bei der Kinderärztin",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "H-13, checkUp.ts, /alltagsgeschichten/kinderarzt/, 21. Dezember 2026, eine lange Geschichte mit 32 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still); die Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "H-13, checkUp.ts, /alltagsgeschichten/kinderarzt/, 21. Dezember 2026, eine lange Geschichte mit 32 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still). Ihre Bilder wurden am 21. Dezember 2026 gemacht, seitdem spielt sie im gebauten Spiel, und ihre Suchseite ist seit demselben Tag veröffentlicht. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🚽 Tschüss, Windel!",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-42, byeNappy.ts, /alltagsgeschichten/windel/, 21. Dezember 2026, eine lange Geschichte mit 30 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still); die Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-42, byeNappy.ts, /alltagsgeschichten/windel/, 21. Dezember 2026, eine lange Geschichte mit 30 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still). Ihre Bilder wurden am 21. Dezember 2026 gemacht, seitdem spielt sie im gebauten Spiel, und ihre Suchseite ist seit demselben Tag veröffentlicht. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🏥 Bruno im Krankenhaus",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-09, hospital.ts, /alltagsgeschichten/krankenhaus/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen, und ihre Bilder warten in der Bilder-Warteschlange – bis dahin liest sich die Geschichte im gebauten Spiel wie vorher.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-09, hospital.ts, /alltagsgeschichten/krankenhaus/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen (bis dahin still). Ihre neuen Bilder wurden am 21. Dezember 2026 gemacht, seitdem liest das gebaute Spiel die lange Geschichte mit 31 Seiten, und ihre Suchseite erzählt sie seit demselben Tag in allen sieben Sprachen nach. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "📦 Wir ziehen um",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-08, moving.ts, /alltagsgeschichten/umzug/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen, und ihre Bilder warten in der Bilder-Warteschlange – bis dahin liest sich die Geschichte im gebauten Spiel wie vorher.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-08, moving.ts, /alltagsgeschichten/umzug/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zwölf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen (bis dahin still). Ihre neuen Bilder wurden am 21. Dezember 2026 gemacht, seitdem liest das gebaute Spiel die lange Geschichte mit 30 Seiten, und ihre Suchseite erzählt sie seit demselben Tag in allen sieben Sprachen nach. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "✋ Stopp statt hauen",
@@ -445,15 +445,15 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         label: "🛝 Erst du, dann ich",
         recorded: true,
         languages: {
-          de: "text",
-          en: "text",
-          zh: "text",
-          hi: "text",
-          es: "text",
-          ar: "text",
-          ru: "text",
+          de: "done",
+          en: "done",
+          zh: "done",
+          hi: "done",
+          es: "done",
+          ar: "done",
+          ru: "done",
         },
-        note: "U-12, takingTurns.ts, /alltagsgeschichten/abwechseln/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 wurde der Satz auf Seite 2 („nur_eine“) zu „But Tapsi is on the swing already. There is only one swing.“ (der Spielplatz hat nur noch eine Schaukel), in allen sieben Sprachen übersetzt; seine Aufnahmen fehlen, bis dahin ist die Seite still.",
+        note: "U-12, takingTurns.ts, /alltagsgeschichten/abwechseln/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die elf Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 wurde der Satz auf Seite 2 („nur_eine“) zu „But Tapsi is on the swing already. There is only one swing.“ (der Spielplatz hat nur noch eine Schaukel), in allen sieben Sprachen übersetzt; am selben Tag in allen sieben Sprachen mit Tapsis eigener Stimme neu gesprochen (erstes Konto).",
       },
       {
         label: "👕 Ich zieh mich an!",
@@ -476,8 +476,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "✈️ Wir fliegen!",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-15, flying.ts, /alltagsgeschichten/fliegen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen, und ihre Bilder warten in der Bilder-Warteschlange – bis dahin liest sich die Geschichte im gebauten Spiel wie vorher.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-15, flying.ts, /alltagsgeschichten/fliegen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen (bis dahin still). Ihre neuen Bilder wurden am 21. Dezember 2026 gemacht, seitdem liest das gebaute Spiel die lange Geschichte mit 31 Seiten, und ihre Suchseite erzählt sie seit demselben Tag in allen sieben Sprachen nach. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🏊 Platsch! Im Schwimmbad",
@@ -488,20 +488,20 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "✂️ Kleine Krallen",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-17, claws.ts, /alltagsgeschichten/krallen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 gingen die drei Sonnencreme-Seiten in eine eigene Geschichte („Sonnencreme-Punkte“), und eine Seite kam dazu („andere“: am nächsten Abend die andere Pfote), in allen Sprachen übersetzt, noch nicht gesprochen.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-17, claws.ts, /alltagsgeschichten/krallen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 gingen die drei Sonnencreme-Seiten in eine eigene Geschichte („Sonnencreme-Punkte“), und eine Seite kam dazu („andere“: am nächsten Abend die andere Pfote), in allen Sprachen übersetzt, noch nicht gesprochen. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🧴 Sonnencreme-Punkte",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "sunCream.ts, /alltagsgeschichten/sonnencreme/, 21. Dezember 2026: aus „Kleine Krallen“ gelöst (Nutzer: eigene Geschichte), Englisch zuerst, am selben Tag in alle Sprachen übersetzt, mit eigener Suchseite. „verreiben“ und „raus“ sind mit Tapsis eigener Stimme gesprochen (aus „Kleine Krallen“), die anderen sechs Seiten noch nicht; fünf ihrer Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "sunCream.ts, /alltagsgeschichten/sonnencreme/, 21. Dezember 2026: aus „Kleine Krallen“ gelöst (Nutzer: eigene Geschichte), Englisch zuerst, am selben Tag in alle Sprachen übersetzt, mit eigener Suchseite. „verreiben“ und „raus“ sind mit Tapsis eigener Stimme gesprochen (aus „Kleine Krallen“), die anderen sechs Seiten noch nicht (bis dahin still). Ihre fünf neuen Bilder wurden am 21. Dezember 2026 gemacht, seitdem spielt sie im gebauten Spiel, und ihre Suchseite ist seit demselben Tag veröffentlicht. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🧳 Papa verreist",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-18, papaAway.ts, /alltagsgeschichten/verreisen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen, und ihre Bilder warten in der Bilder-Warteschlange – bis dahin liest sich die Geschichte im gebauten Spiel wie vorher.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-18, papaAway.ts, /alltagsgeschichten/verreisen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen (bis dahin still). Ihre neuen Bilder wurden am 21. Dezember 2026 gemacht, seitdem liest das gebaute Spiel die lange Geschichte mit 31 Seiten, und ihre Suchseite erzählt sie seit demselben Tag in allen sieben Sprachen nach. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🎆 Peng macht der Himmel",
@@ -602,8 +602,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "👋 Tschüss, Lotta!",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-19, byeLotta.ts, /alltagsgeschichten/lotta/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen, und ihre Bilder warten in der Bilder-Warteschlange – bis dahin liest sich die Geschichte im gebauten Spiel wie vorher.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-19, byeLotta.ts, /alltagsgeschichten/lotta/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen (bis dahin still). Ihre neuen Bilder wurden am 21. Dezember 2026 gemacht, seitdem liest das gebaute Spiel die lange Geschichte mit 31 Seiten, und ihre Suchseite erzählt sie seit demselben Tag in allen sieben Sprachen nach. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🐇 Abschied von Hoppel",
@@ -614,8 +614,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🏠 Zwei Zuhause",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "U-21, twoHomes.ts, /alltagsgeschichten/zweizuhause/, 8. Dezember 2026: ohne Karte und ohne Pokal, nur über ihre Adresse und Suchseite. Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen, und ihre Bilder warten in der Bilder-Warteschlange – bis dahin liest sich die Geschichte im gebauten Spiel wie vorher.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "U-21, twoHomes.ts, /alltagsgeschichten/zweizuhause/, 8. Dezember 2026: ohne Karte und ohne Pokal, nur über ihre Adresse und Suchseite. Englisch zuerst, am selben Tag in alle Sprachen übersetzt. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 auf etwa dreißig Seiten verlängert (long: true; Wunsch des Nutzers): die alten Seiten blieben, wie sie waren, mit Bildern und Aufnahmen; die neuen Abschnitte sind Englisch zuerst und gleich in alle Sprachen übersetzt, aber noch nicht gesprochen (bis dahin still). Ihre neuen Bilder wurden am 21. Dezember 2026 gemacht, seitdem liest das gebaute Spiel die lange Geschichte mit 29 Seiten, und ihre Suchseite erzählt sie seit demselben Tag in allen sieben Sprachen nach. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
     ],
   },
@@ -732,8 +732,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🚗 Waschanlage",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "Die Maschine Waschanlage (21. Dezember 2026, carwash.ts), Englisch zuerst und am selben Tag in alle sieben Sprachen übersetzt: ihr Name „Car Wash“, ihr erster Satz „Tap the button! Then the little car goes to the car wash.“ (content.ts) und ihre drei Sätze „Off to the car wash!“, „Colorful foam!“ und „Clean and shiny!“. Noch in keiner Sprache aufgenommen, bis dahin bleiben sie still; aufgenommen werden sie nur auf Wunsch, mit Tapsis eigener Stimme im ersten Konto wie die übrigen Sätze der Kettenreaktion.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "Die Maschine Waschanlage (21. Dezember 2026, carwash.ts), Englisch zuerst und am selben Tag in alle sieben Sprachen übersetzt: ihr Name „Car Wash“, ihr erster Satz „Tap the button! Then the little car goes to the car wash.“ (content.ts) und ihre drei Sätze „Off to the car wash!“, „Colorful foam!“ und „Clean and shiny!“. Noch in keiner Sprache aufgenommen, bis dahin bleiben sie still; aufgenommen werden sie nur auf Wunsch, mit Tapsis eigener Stimme im ersten Konto wie die übrigen Sätze der Kettenreaktion. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
     ],
   },
@@ -791,8 +791,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🐿️ Picknick im Wald: das Eichhörnchen kommt mit",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "G-34 (14. Dezember 2026): drei neue Sätze im Weg „Picknick im Wald“ – „Das Eichhörnchen kommt mit.“, „Das Reh möchte den Apfel. Der hängt zu hoch. Wer hilft?“ und „Das Eichhörnchen holt den Apfel. Mmh, lecker!“ –, gleich in alle Sprachen übersetzt, noch nicht aufgenommen: bis dahin liest sie die Stimme des Browsers.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "G-34 (14. Dezember 2026): drei neue Sätze im Weg „Picknick im Wald“ – „Das Eichhörnchen kommt mit.“, „Das Reh möchte den Apfel. Der hängt zu hoch. Wer hilft?“ und „Das Eichhörnchen holt den Apfel. Mmh, lecker!“ –, gleich in alle Sprachen übersetzt, noch nicht aufgenommen: bis dahin liest sie die Stimme des Browsers. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
       {
         label: "🚛 The rubbish truck",
@@ -803,8 +803,8 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "🌦️ Rain on the balloon's way",
         recorded: true,
-        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
-        note: "New (14 December 2026, G-12): in „Der Luftballon“ the park's sprinkler became a rain shower – „Oh, es regnet! Was hilft?“ and, at the cat, „Der Regen hört auf. Ein Regenbogen!“, written German first like the level and translated into every app language at once (the game's phrasebooks). Not recorded yet: until then the browser's voice says these two lines, the rest of the level keeps Tapsi's recordings. The level's other lines are unchanged.",
+        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
+        note: "New (14 December 2026, G-12): in „Der Luftballon“ the park's sprinkler became a rain shower – „Oh, es regnet! Was hilft?“ and, at the cat, „Der Regen hört auf. Ein Regenbogen!“, written German first like the level and translated into every app language at once (the game's phrasebooks). Not recorded yet: until then the browser's voice says these two lines, the rest of the level keeps Tapsi's recordings. The level's other lines are unchanged. Am 21. Dezember 2026 von Tapsis eigener Stimme (erstes Konto) in allen sieben Sprachen gesprochen, alles bis dahin Fehlende.",
       },
     ],
   },

@@ -55,7 +55,7 @@ export const BYE_NAPPY: EverydayStory = {
           place: "zuhause",
           cast: ["bruno", "mama_baer"],
           picture:
-            "Mama Bear sits on the sofa with Bruno standing between her knees; both have one paw flat on their own tummy, and Bruno tilts his head as if listening very carefully, his eyes looking up; Mama Bear smiles.",
+            "Mama Bear sits on the sofa with Bruno standing between her knees; both have one paw flat on their own tummy – Mama Bear's tummy is flat, she is not expecting a baby – and Bruno tilts his head as if listening very carefully, his eyes looking up; Mama Bear smiles.",
         },
       ],
     },
@@ -245,7 +245,7 @@ export const BYE_NAPPY: EverydayStory = {
           place: "baerenbad",
           cast: ["bruno", "mama_baer"],
           picture:
-            "Bruno in his red T-shirt and underpants stands on the little wooden step at the washbasin and rubs his foamy paws under the running water; Mama Bear stands behind him and washes her paws too, both smiling.",
+            "Bruno in his red T-shirt and underpants stands on the little wooden step right under the washbasin on the right wall and holds his foamy paws over the basin under the running tap; Mama Bear stands close behind him and holds her paws over the basin too, both smiling; the water runs only from the tap into the basin, nothing drips onto the floor; the toilet stays at the left with nobody beside it.",
         },
         {
           id: "grosses",

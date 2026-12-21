@@ -316,7 +316,7 @@ export const FEELING_ILL: EverydayStory = {
           place: "kita_raum",
           cast: ["tapsi", "bruno"],
           picture:
-            "Tapsi and Bruno kneel on the soft round play rug; the plush bunny lies on its back between them; Tapsi bends down and lays one ear on the bunny's tummy to listen like a doctor, very serious, while Bruno holds the bunny's paw and laughs.",
+            "Tapsi and Bruno kneel on the soft round play rug; the plush bunny lies on its back between them on the rug; Tapsi bends far down over the bunny, the side of Tapsi's head and one ear pressed flat on the bunny's round tummy, eyes closed, listening like a doctor and smiling happily, relieved: all well again (Tapsi's face is happy, not sad); Bruno holds the bunny's paw and laughs.",
         },
       ],
     },

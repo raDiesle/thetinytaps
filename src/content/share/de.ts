@@ -17,8 +17,9 @@ export default {
 
   alltagsgeschichten:
     "Sechs Bilder aus den Alltagsgeschichten: beim Arzt, bei Gewitter unter der Decke, beim Umzug, beim Hundestreicheln, krank auf dem Sofa und beim Familienfest",
-  "alltagsgeschichten-abwechseln": "Der Bär Bruno schaukelt, Oma Bär steht neben ihm, und Tapsi der Fuchs wartet, bis die Schaukel frei wird",
-  "alltagsgeschichten-abwechseln-2": "Tapsi der Fuchs schaukelt, und Oma Bär kniet im Gras neben Bruno, dem das Warten schwerfällt",
+  "alltagsgeschichten-abwechseln":
+    "Der Bär Bruno schaukelt, Oma Bär steht neben ihm auf dem Weg, und Tapsi der Fuchs steht an der Schaukel und wartet, bis sie frei wird",
+  "alltagsgeschichten-abwechseln-2": "Tapsi der Fuchs schaukelt, und Oma Bär kniet auf dem Weg neben Bruno, der sich beim Warten eine Träne wegwischt",
   "alltagsgeschichten-allein": "Der Bär Bruno versucht, den Reißverschluss seiner gelben Jacke zuzumachen, und Mama Bär kniet daneben",
   "alltagsgeschichten-allein-2": "Der Bär Bruno strahlt in seiner gelben Jacke, der Reißverschluss ist zu, und Mama Bär freut sich mit",
   "alltagsgeschichten-anschnallen": "Papa Bär beugt sich ins blaue Auto und schnallt Bruno im Kindersitz an",
@@ -48,6 +49,7 @@ export default {
   "alltagsgeschichten-knie": "Tapsi ist hingefallen, und Papa Fuchs kniet auf dem Weg im Park und nimmt Tapsi in den Arm",
   "alltagsgeschichten-knie-2": "Papa Fuchs klebt Tapsi auf dem grünen Sofa ein Pflaster aufs Knie, der Kuschelhase ist ganz nah",
   "alltagsgeschichten-krallen": "Tapsi sitzt mit Mama Fuchs auf dem Bett, und zusammen zählen sie die kleinen Krallen",
+  "alltagsgeschichten-krallen-2": "Tapsi kuschelt sich mit geschlossenen Augen und dem Kuschelhasen ins Bett, und Mama Fuchs deckt Tapsi zu",
   "alltagsgeschichten-krank": "Tapsi liegt krank unter einer Decke auf dem Sofa, und Mama Fuchs fühlt die heiße Stirn",
   "alltagsgeschichten-krank-2": "Tapsi liegt krank mit dem Kuschelhasen im Bett, und Papa Fuchs sitzt am Abend auf der Bettkante und liest vor",
   "alltagsgeschichten-krankenhaus": "Bruno atmet im Krankenhaus in eine Maske, der Pfleger zeigt Daumen hoch, und Papa Bär steht dicht bei ihm",
@@ -67,6 +69,8 @@ export default {
   "alltagsgeschichten-silvester": "Mama Fuchs und Tapsi schauen aus dem Schlafzimmerfenster auf das bunte Feuerwerk am Nachthimmel",
   "alltagsgeschichten-silvester-2": "Am Neujahrsmorgen läuft Tapsi Papa Fuchs in die Arme, und Mama Fuchs klatscht",
   "alltagsgeschichten-sonnencreme": "Tapsi der Fuchs tupft sich im Wohnzimmer Sonnencreme auf die Wangen, und Mama Fuchs lacht mit der Tube in der Pfote",
+  "alltagsgeschichten-sonnencreme-2":
+    "Tapsi sitzt mit gelbem Sonnenhut auf einer Decke unter dem Baum und tupft sich Sonnencreme-Punkte auf die Wange, und Mama Fuchs kniet daneben mit der Tube in der Pfote",
   "alltagsgeschichten-stopp": "Papa Fuchs nimmt sofort beide Pfoten hoch, denn Tapsi auf dem Sofa hat Stopp gesagt",
   "alltagsgeschichten-stopp-2": "Bruno hebt die Pfote und sagt Stopp, und Tapsi hört auf zu kitzeln, Papa Fuchs ist in der Nähe",
   "alltagsgeschichten-traum": "Papa Bär sitzt nachts auf dem Bett und hält Bruno nach einem bösen Traum im Arm",
@@ -80,7 +84,8 @@ export default {
   "alltagsgeschichten-verschieden": "Fünf Kita-Kinder spielen im Garten Zug, eines von ihnen sitzt im Rollstuhl, und die Erzieherin winkt",
   "alltagsgeschichten-verschieden-2": "Bruno kommt im Garten der Kita mit einem roten Ball aus dem bunten Tunnel, und die anderen Kinder klatschen",
   "alltagsgeschichten-wiedergut": "Tapsi und Bruno haben sich wieder vertragen und bauen im Sandkasten zusammen eine neue Sandburg",
-  "alltagsgeschichten-wiedergut-2": "Tapsi und Bruno reden im Sandkasten neben ihrer Sandburg miteinander, die Eltern sitzen auf der Bank",
+  "alltagsgeschichten-wiedergut-2":
+    "Tapsi und Bruno stehen im Sandkasten bei ihrer kaputten Sandburg und reden miteinander, hinter ihnen knien die Eltern im Gras",
   "alltagsgeschichten-wiederkommen": "Mama Fuchs verabschiedet sich von Tapsi, und die Babysitterin sitzt auf dem Teppich und winkt",
   "alltagsgeschichten-wiederkommen-2": "Mama Fuchs ist im roten Mantel wieder da und drückt Tapsi, und die Babysitterin lächelt",
   "alltagsgeschichten-wut": "Der Bär Bruno stampft vor Wut vor einem Turm aus Klötzen, und Mama Bär bleibt ruhig neben ihm",
@@ -89,6 +94,14 @@ export default {
   "alltagsgeschichten-geschwister-2": "Bruno liegt auf dem Bauch neben der kleinen Juna auf einer Decke, und Mama Bär kniet hinter den beiden",
   "alltagsgeschichten-zahnarzt": "Tapsi der Fuchs sitzt auf Papas Schoß im Zahnarztstuhl und macht den Mund so weit auf wie ein Krokodil",
   "alltagsgeschichten-zahnarzt-2": "Tapsi hebt im Zahnarztstuhl eine Pfote, und die Zahnärztin hebt ihre Pfoten und wartet",
+  "alltagsgeschichten-kinderarzt":
+    "Tapsi sitzt mit dem grauen Kuschelhasen auf dem Schoß von Mama Fuchs und macht den Mund weit auf, und die Bärenärztin im weißen Kittel lacht und hält eine kleine Lampe",
+  "alltagsgeschichten-kinderarzt-2":
+    "Tapsi sitzt in Unterhemd und Unterhose neben dem grauen Kuschelhasen auf der Liege, Mama Fuchs hält Tapsi an den Schultern, und die Bärenärztin hält ihr Stethoskop hin",
+  "alltagsgeschichten-windel":
+    "Der Bär Bruno steht in rotem T-Shirt und Raketenunterhose neben einem grünen Töpfchen, und Mama Bär kniet auf dem Teppich und hält vor Freude die Pfoten vor den Mund",
+  "alltagsgeschichten-windel-2":
+    "Bruno sitzt im roten T-Shirt auf dem grünen Töpfchen und hat ein Bilderbuch auf dem Schoß, und Mama Bär kniet neben ihm und legt ihm eine Pfote auf den Rücken",
   "alltagsgeschichten-zuschauen": "Bruno sitzt mit Oma Bär auf der Bank und schaut den anderen Kindern auf dem Spielplatz erst einmal zu",
   "alltagsgeschichten-zuschauen-2": "Bruno buddelt zusammen mit Tapsi im Sand, und Oma Bär und Papa Fuchs schauen von der Bank aus zu",
   "alltagsgeschichten-zweizuhause": "Im Zuhause mit der roten Tür kuschelt ein Bärenkind in den Armen seiner Mama",

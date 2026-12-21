@@ -114,15 +114,15 @@ export const CHECK_UP: EverydayStory = {
           place: "wartezimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Mama sits on one of the light-wooden chairs; Tapsi hangs over the chair beside her upside down, legs in the air, head almost on the floor, sighing and bored, the plush bunny on the seat; Mama looks at Tapsi with a patient smile.",
+            "The waiting room exactly as on the page before, the round fish tank on its low cabinet in the front left; behind it Mama sits on one of the row of light-wooden chairs; Tapsi hangs over the chair beside her upside down, legs in the air, head almost on the floor, sighing and bored, the plush bunny on the seat; Mama looks at Tapsi with a patient smile.",
         },
         {
           id: "zaehlen",
-          text: "Mama and Tapsi count the fish together. “One, two, three … seven orange fish!”",
+          text: "Mama and Tapsi count the fish together. “One, two, three … six orange fish!”",
           place: "wartezimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Mama kneels in front of the round fish tank with Tapsi standing close beside her, the plush bunny in Tapsi's arm; both point at the orange fish and count, Tapsi with the fingers of one paw spread out, laughing.",
+            "Mama kneels in front of the round fish tank with Tapsi standing close beside her, the plush bunny in Tapsi's arm; unlike the page before, the round tank now holds exactly six small orange fish, smaller than before so all fit, four in an upper row and two in a lower row, well apart, each whole and plainly seen – six, no more and no fewer; both point at them and count, Tapsi with the fingers of one paw spread out, laughing.",
         },
         {
           id: "aufrufen",
@@ -160,7 +160,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "Tapsi in vest and pants stands with the back against the tall painted giraffe on the wall, stretching up on tiptoe and laughing; the doctor holds a flat wooden ruler level on Tapsi's head, its end reaching the giraffe's neck; Mama watches, holding the plush bunny, and laughs too.",
+            "Tapsi in vest and pants stands right at the back wall, behind the floor scales, the back pressed flat against the tall painted giraffe between its legs, stretching up on tiptoe and laughing, the top of Tapsi's head reaching just where the giraffe's long neck begins; the doctor holds a flat wooden ruler level on Tapsi's head, its end touching the giraffe's neck; Mama watches, holding the plush bunny, and laughs too.",
         },
       ],
     },
@@ -198,7 +198,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "Tapsi in vest and pants sits on the examination couch wearing the doctor's stethoscope in the ears, holding its round end to the own chest, eyes wide with amazement; the doctor crouches beside Tapsi and holds the tube so it doesn't slip; Mama beams.",
+            "Tapsi in vest and pants sits on the examination couch wearing the doctor's stethoscope in the ears, holding its round end to the own chest, eyes wide with amazement; the doctor sits back on her stool beside the couch with both empty paws resting on her knees, nothing round her neck, only the open collar of her white coat (unlike the reference picture, where she wears it): there is only the one stethoscope, going from Tapsi's ears down to its round end, which Tapsi holds to the own chest with both paws; Mama beams.",
         },
       ],
     },
@@ -212,7 +212,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "Tapsi in vest and pants sits on the examination couch and turns away, both paws over the ears, the eyes squeezed shut; the doctor sits on a stool in front of the couch holding the small grey ear light; Mama stands beside the couch and reaches out a paw to Tapsi.",
+            "The room exactly as on the pages before: the couch along the left wall, the painted giraffe in the middle of the back wall, the desk under the window on the right; Tapsi in vest and pants sits on the examination couch and turns away, both paws over the ears, the eyes squeezed shut; the doctor sits on a stool in front of the couch holding the small grey ear light; Mama stands beside the couch and reaches out a paw to Tapsi.",
         },
         {
           id: "weinen",

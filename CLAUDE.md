@@ -115,15 +115,19 @@ In a fresh worktree run `bun install` first.
   model joins that list, and a new kind of ElevenLabs output (sound effects, music) gets the same check, only after
   ElevenLabs' own pages show it is no Beta Service and its terms allow publishing („Can I publish the content I
   generate on the platform?“ in the help center, the service-specific terms) – read there, never assumed.
+  **Sound effects are never generated with ElevenLabs** (user decision, 21 December 2026): they come from its existing
+  free sound library (elevenlabs.io/sound-effects), downloaded while signed in to a paid account, whose terms let a
+  downloaded sound be built into apps and videos but never passed on alone (`src/lib/sounds/README.md`, „From
+  ElevenLabs' sound library“; `soundQueue.test.ts` fails on code calling the sound generation).
 - **This Mac reaches neither ElevenLabs nor Gemini** (user decision, 21 November 2026): the company's Zscaler answers
   every request to api.elevenlabs.io and generativelanguage.googleapis.com with „Website blocked“, for good. So never
   start a paid run here (`bun run voice make`, `try`, `clone`, `credits`, `bun run image` with a prompt, `queue --make`,
-  a `curl` to ElevenLabs' sound effects) and never look for a way round the filter; the scripts ask before their first
+  a download from ElevenLabs' sound library) and never look for a way round the filter; the scripts ask before their first
   request and stop with a pointer to the queue (`scripts/networkFilter.mjs`). Every prompt that would go to Gemini or
   ElevenLabs – a picture, a recording, a sound effect – goes into a queue instead, in the same commit as the work that
   needs it: pictures into `src/content/pictureQueue.ts` as always, recordings as a job in `src/content/voiceQueue.ts`
   (parts, languages, the account and clone its voice lives in – `voiceQueue.test.ts` checks them), sound effects into
-  `src/content/soundQueue.ts` (prompt, seconds, influence, the file; `soundQueue.test.ts`). The game's code is wired up
+  `src/content/soundQueue.ts` (what to look for in the library, about how long, the file; `soundQueue.test.ts`). The game's code is wired up
   before (a picture plays once its file is there, what still waits for it stays out of the built site), and what is
   left to do once the file comes – a crop, a line of code, `bun run previews`, a placeholder to take out – goes into the
   entry's `after`, so the session that makes it finishes the task without this conversation. Then merge into local main

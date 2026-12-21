@@ -16,6 +16,12 @@ export const pictureFile = (story: EverydayStory, page: EverydayPage) => `${DIR}
 
 /** The bear family as the app draws it, and Grandma Bear. */
 const BEARS = "src/components/bilder/buch-baeren.webp";
+/**
+ * Bruno, Mama Bear and Papa Bear on their sofa, all dark brown: given beside every page that draws the bear family
+ * without a page of theirs to copy, since the family picture (`BEARS`) and the chapter books' rooms made them light
+ * brown – on nine of the pages made on 21 December 2026 (`DARK_BEARS_LOOK`).
+ */
+const DARK_BEARS = "src/games/everyday/bilder/geschwister-neuigkeit.webp";
 const GRANDMA = "src/components/bilder/buch-oma-baer.webp";
 
 /** A bear's tail, said for every bear: Kita-Start's Mia once came with a fox's bushy tail. */
@@ -116,7 +122,7 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
   hoppel: () =>
     "Hoppel, Bruno's old pet rabbit, a real rabbit drawn as an animal: brown with white patches, long soft ears, a little grey round his muzzle from old age; he sits or lies on four legs and wears no clothes – not a person and not a toy",
   mos_mama: () =>
-    `Mo's mama, a grown-up bear woman with grey-brown fur like Mo's and round ears, in a coral-red sweater and dark-blue jeans, her hair-tuft in a small bun, ${BEAR_TAIL}`,
+    `Mo's mama, a grown-up bear woman with grey-brown fur exactly like Mo's – never golden or yellow-brown like Mia the teacher – and round ears, in a coral-red sweater and dark-blue jeans, her hair-tuft in a small bun, ${BEAR_TAIL}`,
   mos_papa: () =>
     `Mo's papa, a grown-up bear man with grey-brown fur like Mo's and round ears, a short trimmed beard, in a navy-blue hoodie and grey trousers, ${BEAR_TAIL}`,
   baby: () =>
@@ -268,7 +274,7 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string; firstRef?
   // on the tiles: in the first pictures (seen from the side along the pool) Papa stood on the walkway with his legs sunk
   // into the floor (user feedback, 21 December 2026). The showers are in the changing room (`umkleide`), never here.
   schwimmbad: {
-    text: "A bright, friendly indoor swimming pool hall, seen from inside the shallow pool at a child's eye height: the pool's long straight tiled edge runs across the whole picture from left to right a little below its middle; in front of the edge, filling the lower part of the picture, the clear light-blue water of the shallow pool, its pale tiled bottom showing through; behind the edge a strip of dry pale tiled floor, then the back wall of pale-blue and white tiles with big windows and daylight high up. The pool is shallow: a grown-up standing in it has the water up to the waist. No showers, no benches and no changing room in this hall, no other swimmers.",
+    text: "A bright, friendly indoor swimming pool hall, seen from inside the learners' pool at a child's eye height: the pool's long straight tiled edge runs across the whole picture from left to right a little below its middle, its top just above the water's surface; in front of the edge, filling the lower part of the picture, the clear light-blue water of the pool, waist-deep for a grown-up, its bottom far down and only faintly seen; behind the edge a strip of dry pale tiled floor, then the back wall of pale-blue and white tiles with big windows and daylight high up. A grown-up standing in the pool has the water up to the waist, the swimming trunks wholly under the surface, the tiled edge about level with the grown-up's chest – never only knee- or shin-deep. No showers, no benches and no changing room in this hall, no other swimmers.",
     ref: BEARS,
   },
   // A room of its own beside the pool hall (user feedback, 21 December 2026): showering and changing happen here.
@@ -662,7 +668,11 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
   // Grandma's picture reads to a light-brown cub: Bruno came out light brown beside her and she read a book where the
   // page said she sings („geschwister-anruf“, „geschwister-vermissen“).
   const refs = refOf(story, page);
-  const bears = [...(refs.includes(BEARS) ? [BEARS_ONLY_LOOK] : []), ...(refs.includes(GRANDMA) ? [GRANDMA_ONLY_LOOK] : [])];
+  const bears = [
+    ...(refs.includes(BEARS) ? [BEARS_ONLY_LOOK] : []),
+    ...(refs.includes(GRANDMA) ? [GRANDMA_ONLY_LOOK] : []),
+    ...(refs.indexOf(DARK_BEARS) > 0 ? [DARK_BEARS_LOOK] : []),
+  ];
   return [
     place.text,
     ...redraw,
@@ -683,6 +693,10 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
 const BEARS_ONLY_LOOK =
   "The reference picture of the two bears shows only what the bears' fur and faces look like: take nothing else from it – not its picture book, not its pose, not its clothes. Every bear wears what this prompt says, and every character this prompt names is in the picture.";
 
+/** Said where the dark bear family's picture is a reference (`DARK_BEARS`): it gives their fur colour, never its scene. */
+const DARK_BEARS_LOOK =
+  "The reference picture of Bruno, Mama Bear and Papa Bear on a sofa shows only the colour of their fur: all three are dark brown, Bruno as dark as his parents – draw them so, also where another reference picture shows lighter bears. Take nothing else from it: not its sofa, room, light or poses, and Mama Bear has a big round belly only where this prompt says so.";
+
 /** Said where Grandma Bear's picture is a reference: it gives her look, never the cub or the book beside her. */
 const GRANDMA_ONLY_LOOK =
   "The reference picture of Grandma Bear with a cub shows only what Grandma Bear looks like: take nothing else from it – not the cub, its light-brown fur or its clothes, not the picture book, not the pose. Bruno has dark-brown fur, darker than Grandma's, and holds a book only where this prompt says so.";
@@ -694,9 +708,10 @@ const firstAt = (story: EverydayStory, place: Place) => pagesOf(story).find((p) 
  * Per story, the typical page its place's other pages are drawn from instead of the first (`/bild-erzeugen`: the picture
  * a place's pages come from shows the arrangement most of them have). The pool's first page has both bears on the dry
  * tiles, most of its pages Papa in the water: drawn from it, Papa stood „in the water“ on the tiles (21 December 2026),
- * so they come from „fragen“, Papa in the water and Bruno on the edge.
+ * so they come from „fragen“, Papa in the water and Bruno on the edge. Lotta's photo hangs in the Kita's hall only from
+ * „haken“ on: drawn from the hall's first page, without it, „hallo“ put a bunny photo on a locker (21 December 2026).
  */
-const TYPICAL: Record<string, string> = { schwimmbad: "fragen" };
+const TYPICAL: Record<string, string> = { schwimmbad: "fragen", lotta: "haken" };
 
 /**
  * Pages that go on with the moment of the page named, everyone where they were (`<story>-<page>` → that page's id): drawn
@@ -704,7 +719,14 @@ const TYPICAL: Record<string, string> = { schwimmbad: "fragen" };
  * drawn from the castle-building page, moved everyone to other seats and put Papa Bear on the sandpit's edge (user
  * feedback, 21 December 2026).
  */
-const CONTINUES: Record<string, string> = { "wiedergut-atmen": "abstand" };
+const CONTINUES: Record<string, string> = {
+  "wiedergut-atmen": "abstand",
+  "verreisen-zeigen": "anruf",
+  // Drawn from the move-in day's empty room, the bedtime pages after the crying one came in daylight without the lamp.
+  "umzug-halten": "weinen",
+  "umzug-abschied": "halten",
+  "sonnencreme-nochmal": "schatten",
+};
 
 /** The page a page goes on from, everyone kept where they were (`CONTINUES`). */
 const continued = (story: EverydayStory, page: EverydayPage) => pagesOf(story).find((p) => p.id === CONTINUES[`${story.id}-${page.id}`]);
@@ -718,6 +740,9 @@ function baseOf(story: EverydayStory, page: EverydayPage): EverydayPage | undefi
   const typical = pagesOf(story).find((p) => p.id === TYPICAL[story.id] && p.place === page.place);
   return typical && typical !== page ? typical : first;
 }
+
+/** The bears drawn dark brown as in `DARK_BEARS`. */
+const BEAR_FAMILY: Cast[] = ["bruno", "mama_baer", "papa"];
 
 /** Who no family picture shows and who comes back at several places of a long story: drawn from the page that first shows them. */
 const NEWCOMERS: Cast[] = ["baby", "zahnaerztin"];
@@ -740,8 +765,19 @@ function newcomersOf(story: EverydayStory, page: EverydayPage): Cast[] {
 function refOf(story: EverydayStory, page: EverydayPage): string[] {
   const first = baseOf(story, page);
   const newcomers = newcomersOf(story, page).map((who) => pictureFile(story, firstWith(story, who) ?? page));
-  if (first) return [pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...newcomers];
-  return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : []), ...newcomers])];
+  // The bear family comes out light brown unless a picture shows them dark: from the family picture, from a chapter
+  // book's room, or beside a page of theirs that doesn't show the one newly there (Mama Bear at the hospital).
+  const dark = BEAR_FAMILY.some((c) => page.cast.includes(c) && !first?.cast.includes(c)) && pictureFile(story, page) !== DARK_BEARS ? [DARK_BEARS] : [];
+  if (first) return [...new Set([pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...dark, ...newcomers])];
+  return [
+    ...new Set([
+      PLACES[page.place].ref,
+      ...(page.cast.some(isFox) ? [FOXES] : [BEARS]),
+      ...(page.cast.includes("oma") ? [GRANDMA] : []),
+      ...dark,
+      ...newcomers,
+    ]),
+  ];
 }
 
 /**
@@ -955,7 +991,6 @@ const MADE = new Set<string>([
   "krankenhaus-maske",
   "lotta-ansehen",
   "lotta-bald",
-  "lotta-bruno",
   "lotta-tschuess",
   "nachhause-buch",
   "nachhause-eimer",
@@ -1258,6 +1293,237 @@ const MADE = new Set<string>([
   "geschwister-kinderwagen",
   "geschwister-laecheln",
   "geschwister-alle",
+  "krank-zuhause",
+  "krank-nachtwach",
+  "krank-husten",
+  "krank-fische",
+  "krank-hasezuerst",
+  "krank-lang",
+  "krank-wuetend",
+  "krank-schwer",
+  "krank-puzzle",
+  "krank-malen",
+  "krank-besuch",
+  "krank-kita",
+  "kinderarzt-hose",
+  "kinderarzt-fische",
+  "kinderarzt-ausziehen",
+  "kinderarzt-abend",
+  "krankenhaus-fragen",
+  "krankenhaus-knopf",
+  "krankenhaus-tablett",
+  "krankenhaus-nacht",
+  "krankenhaus-hunger",
+  "krankenhaus-lesen",
+  "krankenhaus-ueben",
+  "krankenhaus-fahren",
+  "krankenhaus-weh",
+  "krankenhaus-atmen",
+  "krankenhaus-laufen",
+  "krankenhaus-arzt",
+  "umzug-neuigkeit",
+  "umzug-ansehen",
+  "umzug-klebeband",
+  "umzug-draussen",
+  "umzug-foto",
+  "umzug-weg",
+  "umzug-kita",
+  "umzug-erzaehlen",
+  "verreisen-schatz",
+  "verreisen-neuigkeit",
+  "verreisen-mond",
+  "verreisen-mitnehmen",
+  "verreisen-winken",
+  "verreisen-malen",
+  "verreisen-zweiter",
+  "verreisen-turm",
+  "verreisen-wut",
+  "verreisen-weinen",
+  "verreisen-warten",
+  "verreisen-erzaehlen",
+  "lotta-wer",
+  "lotta-lieblings",
+  "lotta-gleise",
+  "lotta-sandkasten",
+  "lotta-emil",
+  "lotta-gutenacht",
+  "lotta-erste",
+  "lotta-laut",
+  "lotta-bein",
+  "lotta-lok",
+  "lotta-morgen",
+  "lotta-bild",
+  "lotta-ella",
+  "lotta-spielen",
+  "lotta-winken",
+  "wiedergut-schaufel",
+  "wiedergut-schubsen",
+  "wiedergut-abstand",
+  "wiedergut-eimer",
+  "fliegen-ball",
+  "fliegen-decke",
+  "fliegen-warten",
+  "fliegen-idee",
+  "fliegen-lang",
+  "fliegen-weinen",
+  "fliegen-schlafen",
+  "fliegen-landen",
+  "fliegen-selbst",
+  "fliegen-rumms",
+  "fliegen-strandball",
+  "fliegen-heimweh",
+  "fliegen-schlaefe",
+  "fliegen-muschel",
+  "fliegen-ohren",
+  "fliegen-zuhause",
+  "windel-nachtwindel",
+  "krallen-andere",
+  "sonnencreme-sonne",
+  "zweizuhause-schuld",
+  "zweizuhause-neu",
+  "zweizuhause-bett",
+  "zweizuhause-regal",
+  "zweizuhause-da",
+  "zweizuhause-nein",
+  "zweizuhause-knien",
+  "zweizuhause-frage",
+  "zweizuhause-beide",
+  "zweizuhause-auchpapa",
+  "zweizuhause-malen",
+  // Made on 21 December 2026, second round.
+  "krank-trost",
+  "krank-tuch",
+  "krank-schluck",
+  "krank-summen",
+  "krank-abhoeren",
+  "krank-ohren",
+  "krank-erklaeren",
+  "krank-spielen",
+  "kinderarzt-morgen",
+  "kinderarzt-fragen",
+  "kinderarzt-koffer",
+  "kinderarzt-herz",
+  "kinderarzt-hasezuerst",
+  "kinderarzt-ohr",
+  "kinderarzt-loewe",
+  "kinderarzt-aufrufen",
+  "kinderarzt-waage",
+  "kinderarzt-stethoskop",
+  "kinderarzt-hasehoeren",
+  "kinderarzt-atmen",
+  "kinderarzt-weinen",
+  "kinderarzt-pause",
+  "kinderarzt-schoss",
+  "kinderarzt-haseohr",
+  "kinderarzt-aaah",
+  "kinderarzt-knie",
+  "kinderarzt-nochmal",
+  "kinderarzt-turm",
+  "kinderarzt-aufkleber",
+  "kinderarzt-tschuess",
+  "kinderarzt-doktor",
+  "krankenhaus-spielen",
+  "krankenhaus-abschied",
+  "krankenhaus-gross",
+  "krankenhaus-mama",
+  "krankenhaus-ab",
+  "krankenhaus-spielplatz",
+  "umzug-baum",
+  "umzug-aufwachen",
+  "umzug-gleich",
+  "umzug-weinen",
+  "umzug-besuch",
+  "umzug-zeigen",
+  "umzug-gutenacht",
+  "verreisen-nein",
+  "verreisen-ueben",
+  "verreisen-leer",
+  "verreisen-vorlesen",
+  "verreisen-mond_abend",
+  "verreisen-zeigen",
+  "verreisen-mond_hilft",
+  "verreisen-brummen",
+  "verreisen-gute_nacht",
+  "lotta-nein",
+  "lotta-weinen",
+  "lotta-abend",
+  "lotta-kitakind",
+  "lotta-herz",
+  "schwimmbad-ankommen",
+  "abwechseln-ankommen",
+  "wiedergut-atmen",
+  "fliegen-rein",
+  "fliegen-raus",
+  "fliegen-loewe",
+  "fliegen-fenster",
+  "fliegen-einsteigen",
+  "windel-nass",
+  "windel-spuelen",
+  "windel-spielplatz",
+  "windel-morgen",
+  "sonnencreme-kalt",
+  "sonnencreme-selbst",
+  "zweizuhause-fremd",
+  "zweizuhause-fluestern",
+  // Made on 21 December 2026, third round.
+  "kinderarzt-lang",
+  "kinderarzt-giraffe",
+  "kinderarzt-lampe",
+  "kinderarzt-zaehlen",
+  "krankenhaus-aufzug",
+  "umzug-halten",
+  "umzug-idee",
+  "schwimmbad-dusche",
+  "abwechseln-nur_eine",
+  "abwechseln-jetzt",
+  "abwechseln-schwer",
+  "abwechseln-vorschlag",
+  "abwechseln-zaehlen",
+  "abwechseln-zehn",
+  "abwechseln-schaukeln",
+  "abwechseln-fuer_tapsi",
+  "abwechseln-zurueck",
+  "abwechseln-lachen",
+  "wiedergut-sagen",
+  "windel-winken",
+  "windel-hut",
+  "windel-teddy",
+  "windel-buch",
+  "windel-nichts",
+  "windel-aussuchen",
+  "windel-leicht",
+  "windel-pfuetze",
+  "windel-wischen",
+  "windel-turm",
+  "windel-nein",
+  "windel-weinen",
+  "windel-pause",
+  "windel-warten",
+  "windel-nochmal",
+  "windel-lauschen",
+  "windel-rufen",
+  "windel-geschafft",
+  "windel-tanz",
+  "windel-ausleeren",
+  "windel-grosses",
+  "windel-reisetopf",
+  "windel-manchmal",
+  // Made on 21 December 2026, fourth round.
+  "kinderarzt-eigenesherz",
+  "umzug-abschied",
+  "lotta-bruno",
+  "lotta-hallo",
+  "schwimmbad-handtuch",
+  "windel-bauch",
+  "windel-haende",
+  "sonnencreme-schatten",
+  "zweizuhause-warten",
+  "sonnencreme-nochmal",
+  "zweizuhause-kommen",
+  "zweizuhause-winken",
+  "zweizuhause-wunsch",
+  "zweizuhause-antwort",
+  "zweizuhause-bild",
 ]);
 
 /** Every picture of the stories still to make. */

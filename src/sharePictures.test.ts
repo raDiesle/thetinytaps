@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import sharp from "sharp";
 import { levelPaths } from "@/content/levelPages";
+import { PICTURE_QUEUE } from "@/content/pictureQueue";
 import { isPublished, PREVIEW_IMAGE, PUBLISHED_PATHS, SEO_LANGUAGES, SEO_PATHS } from "@/content/seo";
 import { type AltTexts, picturesOf, SHARE_SIZE, shareName, shareNames, WAITING_PAGES } from "@/content/sharePictures";
 import { SHARE_SOURCES } from "../tools/shareSources";
@@ -29,12 +30,15 @@ describe("the pictures of shared links", () => {
     expect(existsSync(`public${PREVIEW_IMAGE.path}`)).toBe(true);
   });
 
-  test("a page borrows its game's picture only while none of its own is painted", () => {
+  // A long story is painted over several rounds of the queue (21 December 2026: half of „Tapsi at the Children's Doctor“
+  // came in the first), so it borrows the game's picture until its last one is made, and its queue's `after` gives it its own.
+  test("a page borrows its game's picture only while its own are not all painted", () => {
     const painted = readdirSync("src/games/everyday/bilder");
     for (const path of Object.keys(WAITING_PAGES)) {
       expect(SEO_PATHS, path).toContain(path);
       expect(isPublished(path), `${path} can be found now: give it a recipe in tools/shareSources.ts`).toBe(false);
       const story = path.split("/").at(-2);
+      if (PICTURE_QUEUE.some((picture) => picture.id.startsWith(`${story}-`))) continue;
       expect(
         painted.filter((file) => file.startsWith(`${story}-`)),
         `${path} is painted: give it a recipe in tools/shareSources.ts`,

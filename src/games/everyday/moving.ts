@@ -201,7 +201,7 @@ export const MOVING: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "papa"],
           picture:
-            "In bright morning sunshine Bruno sits on one of the two swings and swings up high, laughing with his arms holding the ropes; Papa Bear stands behind the swing and gives it a gentle push, smiling; the sandpit and the small red slide are empty, waiting to be tried.",
+            "In bright morning sunshine Bruno sits on the single swing and swings up high, laughing with his arms holding the ropes; Papa Bear stands behind the swing and gives it a gentle push, smiling; the sandpit and the small red slide are empty, waiting to be tried.",
         },
         {
           id: "fenster",
@@ -269,7 +269,7 @@ export const MOVING: EverydayStory = {
           place: "neues_zimmer",
           cast: ["bruno", "mama_baer"],
           picture:
-            "Mama Bear sits on the edge of Bruno's bed and holds Bruno in pyjamas on her lap, both arms round him, her cheek on his head; Bruno leans against her, still sad but quieter, holding his teddy tight.",
+            "The same evening, warm lamp light, the window dark blue: Mama Bear sits on the edge of Bruno's bed and holds Bruno in pyjamas on her lap, both arms round him, her cheek on his head; Bruno leans against her, still sad but quieter, holding his teddy tight.",
         },
         {
           id: "abschied",
@@ -277,7 +277,7 @@ export const MOVING: EverydayStory = {
           place: "neues_zimmer",
           cast: ["bruno", "mama_baer"],
           picture:
-            "Bruno in pyjamas sits on Mama Bear's lap on Bruno's bed and holds the photo of the old home in one paw, looking at it calmly, a little sad, and gently waves at it with his other paw; Mama Bear looks at it with him and smiles softly.",
+            "The same evening, warm lamp light, the window dark blue: Bruno in pyjamas sits on Mama Bear's lap on Bruno's bed and holds the photo of the old home in one paw, looking at it calmly, a little sad, and gently waves at it with his other paw; Mama Bear looks at it with him and smiles softly.",
         },
         {
           id: "idee",
@@ -285,7 +285,7 @@ export const MOVING: EverydayStory = {
           place: "neues_zimmer",
           cast: ["bruno", "papa"],
           picture:
-            "Morning sun in the window: Bruno stands in front of Papa Bear and points at the window and the green tree with a big, excited smile; Papa Bear crouches in front of him, laughing and nodding.",
+            "Morning sun in the window; the room is cosy now, Bruno's bed against the wall with his teddy on the pillow, his green picture book and striped ball on a small round rug: Bruno stands in front of Papa Bear and points at the window and the green tree with a big, excited smile; Papa Bear crouches in front of him, laughing and nodding.",
         },
         {
           id: "besuch",
@@ -301,7 +301,7 @@ export const MOVING: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "tapsi", "papa"],
           picture:
-            "Sunny afternoon: Bruno runs ahead along the path into the playground, pointing at the swings, proud; Tapsi runs right behind him, laughing; Papa Bear follows a few steps back, smiling.",
+            "Sunny afternoon: Bruno runs ahead along the path into the playground, pointing at the single swing, proud; Tapsi runs right behind him, laughing; Papa Bear follows a few steps back, smiling.",
         },
         {
           id: "gutenacht",

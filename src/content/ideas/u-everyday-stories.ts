@@ -502,5 +502,13 @@ export const everydayStoriesIdeas: IdeaArea = {
       partial:
         "Geschrieben am 21. Dezember 2026 als „Bye-Bye, Diaper!“ (byeNappy.ts, /alltagsgeschichten/windel/, 30 Seiten in acht Abschnitten, Sorte „Jeden Tag“) mit Bruno und Mama und Papa Bär, im Wohnzimmer der Bären, in ihrem neuen kleinen Bad (`baerenbad`), auf dem Spielplatz und in Brunos neuem Zimmer. In allen sieben Sprachen, mit Elternseite und eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt.",
     },
+    {
+      id: "U-43",
+      emoji: "🐻",
+      title: "Bärenfell einheitlich: die alten Seiten der verlängerten Geschichten dunkel neu malen?",
+      text: "In den am 21. Dezember 2026 verlängerten Geschichten sind die neuen Seiten mit der dunkelbraunen Bärenfamilie gemalt (`DARK_BEARS`), die alten vom 8. Dezember mit einem helleren Bruno (teils auch Mama Bär). So wechselt Bruno innerhalb einer Geschichte die Farbe: in „Papa Goes Away“ dunkel im Schlafzimmer, hell in Küche und Wohnzimmer; ähnlich in „Tapsi Feels Ill“, „Bye-Bye, Lotta!“, „Bruno Goes to Hospital“ und „We're Moving“ (dort auch Mama Bär mal hell, mal dunkel). Vorschlag: die alten Seiten dieser fünf Geschichten mit dunklen Bären neu malen (etwa 50 Bilder, im Stapel rund 1 $), ihre Sätze und Aufnahmen bleiben. Oder so lassen.",
+      why: "Gefunden bei der Durchsicht der zweiten Bilderrunde (21. Dezember 2026). Die Regel „eine Geschichte ganz neu malen oder gar nicht“ (src/games/everyday/CLAUDE.md) galt beim Verlängern nicht: `DARK_BEARS` kam auch auf neue Seiten von Geschichten, deren alte Seiten hell sind. Das entscheidet der Nutzer, weil es fertige, veröffentlichte Bilder ersetzt.",
+      effort: "S",
+    },
   ],
 };

@@ -18,8 +18,9 @@ export default {
 
   alltagsgeschichten:
     "Six pictures from the everyday stories: at the doctor's, under a blanket in a storm, moving, petting a dog, sick on the sofa, a family party",
-  "alltagsgeschichten-abwechseln": "Bruno the bear is on the swing with Grandma Bear beside him while Tapsi the fox waits for a turn",
-  "alltagsgeschichten-abwechseln-2": "Tapsi the fox swings, and Grandma Bear kneels on the grass beside Bruno, who finds waiting hard",
+  "alltagsgeschichten-abwechseln":
+    "Bruno the bear swings with Grandma Bear beside him on the path, while Tapsi the fox stands by the swing and waits for a turn",
+  "alltagsgeschichten-abwechseln-2": "Tapsi the fox swings, and Grandma Bear kneels on the path beside Bruno, who wipes away a tear while he waits",
   "alltagsgeschichten-allein": "Bruno the bear tries to close the zipper of a yellow jacket while Mama Bear kneels nearby",
   "alltagsgeschichten-allein-2": "Bruno the bear beams in a zipped yellow jacket, and Mama Bear is happy too",
   "alltagsgeschichten-anschnallen": "Papa Bear leans into the blue car and buckles Bruno into the car seat",
@@ -49,6 +50,7 @@ export default {
   "alltagsgeschichten-knie": "Papa Fox kneels on the path in the park and hugs Tapsi after a fall",
   "alltagsgeschichten-knie-2": "Papa Fox puts a bandage on Tapsi's knee on the green sofa, the cuddly bunny close by",
   "alltagsgeschichten-krallen": "Tapsi sits on the bed with Mama Fox, and together they count the little claws",
+  "alltagsgeschichten-krallen-2": "Tapsi lies in bed with eyes closed, cuddling the gray bunny, while Mama Fox tucks in the blanket",
   "alltagsgeschichten-krank": "Tapsi lies sick on the sofa under a blanket, and Mama Fox feels the hot forehead",
   "alltagsgeschichten-krank-2": "Papa Fox sits on the bed at night and reads to Tapsi, who is sick and holds the bunny",
   "alltagsgeschichten-krankenhaus": "In the hospital Bruno breathes into a mask, the nurse gives a thumbs-up, and Papa Bear stands close by",
@@ -68,6 +70,8 @@ export default {
   "alltagsgeschichten-silvester": "Mama Fox and Tapsi look out of the bedroom window at the colorful fireworks in the night sky",
   "alltagsgeschichten-silvester-2": "Tapsi runs into Papa Fox's arms on New Year's morning, and Mama Fox claps",
   "alltagsgeschichten-sonnencreme": "Tapsi the fox dabs sunscreen on both cheeks in the living room, and Mama Fox laughs with the tube in her paw",
+  "alltagsgeschichten-sonnencreme-2":
+    "Tapsi sits on a blanket under the tree in a yellow sun hat and dabs sunscreen dots on a cheek, and Mama Fox kneels beside Tapsi with the tube",
   "alltagsgeschichten-stopp": "Papa Fox holds up both paws at once, because Tapsi on the sofa said stop",
   "alltagsgeschichten-stopp-2": "Bruno holds up a paw and says stop, and Tapsi stops tickling, with Papa Fox nearby",
   "alltagsgeschichten-traum": "Papa Bear sits on the bed at night and holds Bruno after a bad dream",
@@ -81,7 +85,7 @@ export default {
   "alltagsgeschichten-verschieden": "Five daycare friends make a train in the yard, one of them in a wheelchair, and the teacher waves",
   "alltagsgeschichten-verschieden-2": "Bruno comes out of a colorful play tunnel with a red ball in the daycare yard, and the other children clap",
   "alltagsgeschichten-wiedergut": "Tapsi and Bruno build a new sandcastle together in the sandbox, friends again",
-  "alltagsgeschichten-wiedergut-2": "Tapsi and Bruno talk in the sandbox beside their sandcastle, their parents on the bench",
+  "alltagsgeschichten-wiedergut-2": "Tapsi and Bruno stand in the sandbox by their broken sandcastle and talk, their parents kneeling on the grass behind them",
   "alltagsgeschichten-wiederkommen": "Mama Fox says goodbye to Tapsi while the babysitter sits on the rug and waves",
   "alltagsgeschichten-wiederkommen-2": "Mama Fox is back in her red coat and hugs Tapsi, and the babysitter smiles",
   "alltagsgeschichten-wut": "Bruno the bear stomps with anger in front of a block tower, and Mama Bear stays calm beside him",
@@ -90,6 +94,14 @@ export default {
   "alltagsgeschichten-geschwister-2": "Bruno lies on his tummy beside baby Juna on a blanket, and Mama Bear kneels behind them",
   "alltagsgeschichten-zahnarzt": "Tapsi the fox sits on Papa's lap in the dentist's chair and opens the mouth wide like a crocodile",
   "alltagsgeschichten-zahnarzt-2": "Tapsi raises a paw in the dentist's chair, and the dentist lifts her paws and waits",
+  "alltagsgeschichten-kinderarzt":
+    "Tapsi the fox sits on Mama Fox's lap with the gray bunny and opens the mouth wide, and the bear doctor in a white coat laughs and holds up a little light",
+  "alltagsgeschichten-kinderarzt-2":
+    "Tapsi sits on the doctor's couch in vest and pants beside the gray bunny, Mama Fox holds Tapsi's shoulders, and the bear doctor reaches out with her stethoscope",
+  "alltagsgeschichten-windel":
+    "Bruno the bear stands beside a green potty in a red T-shirt and rocket underpants, and Mama Bear kneels on the rug with her paws at her mouth, delighted",
+  "alltagsgeschichten-windel-2":
+    "Bruno sits on the green potty in his red T-shirt with a picture book on his lap, and Mama Bear kneels beside him with a paw on his back",
   "alltagsgeschichten-zuschauen": "Bruno sits on the bench with Grandma Bear and first watches the other children on the playground",
   "alltagsgeschichten-zuschauen-2": "Bruno digs in the sand together with Tapsi while Grandma Bear and Papa Fox watch from the bench",
   "alltagsgeschichten-zweizuhause": "A little bear cuddles in a grown-up bear's arms in the home with the red door",

@@ -91,7 +91,7 @@ export const MAKING_UP: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "Back in the sandpit, beside the flat broken heap of the old sandcastle – not built again yet –, Tapsi and Bruno stand facing each other and look at each other openly; Tapsi talks with a little gesture of the paws, Bruno nods; the red spade lies in the sand between them; Mama Fox and Papa Bear crouch close behind them on the grass, listening.",
+            "Back in the sandpit, beside the flat broken heap of the old sandcastle – not built again yet –, Tapsi and Bruno stand facing each other and look at each other openly; Tapsi talks with a little gesture of the paws, Bruno nods; the red spade lies in the sand between them; Mama Fox and Papa Bear kneel on both knees on the grass right behind the sandpit, their lower legs lying flat on the grass, upright and listening; the one bench at the back stays empty, and there is no other seat.",
         },
         {
           id: "eimer",

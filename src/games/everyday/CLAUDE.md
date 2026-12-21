@@ -138,14 +138,25 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
   Homes“) got theirs on 8 December 2026, their cards cut the same day; „Splash! At the Pool“'s ten and „First You, Then Me“'s eleven were
-  queued anew on 21 December 2026 (see the water rule and the one swing below), their old pictures playing until the new ones come. The two long stories' pictures were made on 16 December 2026; the two of 21 December 2026 (`LONG_2026_12_21`) wait in the queue. A picture drawn from another page copies that
+  queued anew on 21 December 2026 (see the water rule and the one swing below), their old pictures playing until the new ones come – „First You, Then Me“ got all eleven the same day, while the pool's page „fragen“ came out three times with the water at Papa's knees and waits in the queue with the six water pages drawn from it (its old pictures still play). „Little Claws“, told anew without its sunscreen pages, has all
+  eight pictures since 21 December 2026: its card („zaehlen“) was cut and its search page published that day. The two long stories' pictures were made on 16 December 2026; the two of 21 December 2026 (`LONG_2026_12_21`, the check-up and the diaper) and „Sunscreen Dots“ got all theirs the same day, their cards cut and search pages published. All seven stories made longer that day („Tapsi Feels Ill“, „Papa Goes Away“, „We're Flying!“, „Bruno Goes to Hospital“, „We're Moving“, „Bye-Bye, Lotta!“ and „Two Homes“) have all their new pictures since 21 December 2026, and their search pages retold the long story the same day. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there
   made Bruno light brown on six pages of „A Baby Is Coming“ and gave him Grandma's picture book (16 December 2026). So
   such a picture is said to give only the grown-ups' look (`BEARS_ONLY_LOOK`, `GRANDMA_ONLY_LOOK`), and Bruno's fur is
-  looked at on every page made – a page drawn from one with a light Bruno is light too. Where it still comes out light,
-  a second reference with the dark Bruno (`geschwister-neuigkeit`) beside the room's picture fixed it.
+  looked at on every page made – a page drawn from one with a light Bruno is light too. The family picture itself made
+  Bruno, Mama and Papa Bear light brown on nine of the pages made on 21 December 2026 (the hospital, the pool, the
+  playground, the potty story), and a chapter book's room or a page without Mama Bear did the same: so every page
+  drawing one of the bear family that its reference page doesn't show gets the dark family (`DARK_BEARS`,
+  `geschwister-neuigkeit`) as a reference too, told it gives only their fur (`DARK_BEARS_LOOK`, checked in
+  `everyday.test.ts`). The stories made on 8 December keep the lighter Bruno they were drawn with: redraw a whole story
+  or none of it, never a few pages, so Bruno doesn't change colour within it. That holds for a story made longer too:
+  the seven lengthened on 21 December got their new pages with the dark family while their old pages stayed lighter,
+  so Bruno (and in „We're Moving“ Mama Bear) changes colour between rooms in „Papa Goes Away“, „Tapsi Feels Ill“, „Bye-Bye,
+  Lotta!“, „Bruno Goes to Hospital“ and „We're Moving“ – whether to redraw their old pages dark is the user's call
+  (U-43). Before lengthening a story whose bears are lighter, decide that first: redraw the old pages dark with the new
+  ones, or draw the new ones from the story's own bears instead of `DARK_BEARS`.
 - **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
   stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
   the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight
@@ -157,6 +168,10 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   another arrangement than most of its pages (both bears on the tiles, then Papa in the water) draws them from a typical
   page (`TYPICAL`), and every later page is told its reference is another moment, so it never keeps a pose from it
   (the splash page had kept Bruno crying at Papa's leg; `everyday.test.ts`).
+  Never call such a pool „shallow“ in a place's or page's text, and never say its bottom shows through: Gemini then drew
+  the water at Papa's knees or shins twice, his trunks dry above it, however often the page said „up to the waist“
+  (21 December 2026) – the place says how deep it is in what one sees (the trunks under the surface, the edge at a
+  grown-up's chest).
 - **A picture shows what its sentence says, in the same place as the pages before** (user feedback, 21 December 2026,
   „Friends Again“: the push page showed the two building, a second sandpit stood where the slide was, a second red spade
   lay beside the one they fought over, the castle stood whole before they rebuilt it, and between the two calm pages
@@ -173,6 +188,11 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the
   pages as the book reads them (`withPictures`), so they always agree.
+- **A sentence that counts keeps to what Gemini draws** (21 December 2026: „seven orange fish“ came out six, four, then
+  six again): keep a number a picture must show small (up to five), or count no further than its picture shows – the
+  check-up's fish became six in every language, to fit the third try. And a thing that arrives on a page (Lotta's photo
+  hung up in the Kita's hall) is in the place only from that page on: later pages there are drawn from it (`TYPICAL`),
+  never from the place's first page, which lacks it – drawn from that, „hallo“ put a bunny photo on a locker.
 - **Never show a thing „out of use“ to explain why there is only one** (user feedback, 21 December 2026, „First You,
   Then Me“): a second swing tied up over the bar came out as one swing with two seats, differently on every page, and
   a free second one would have left nothing to wait for. Show only the one (`ONE_SWING`: one A-frame, one red seat, the

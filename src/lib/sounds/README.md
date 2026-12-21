@@ -7,7 +7,7 @@ name, otherwise – and until the file is loaded – its synthesized sound.
 Most recordings are from [Freesound](https://freesound.org) under
 **CC0 1.0** (public domain): free to use, no attribution required. The sources
 are still listed, so a sound can be swapped or traced back. A few animal calls Freesound
-had no fitting recording for are made with ElevenLabs' sound effects (see „Made with ElevenLabs“ below).
+had no fitting recording for came from ElevenLabs (see „From ElevenLabs' sound library“ below; never generated since 21 December 2026).
 
 Each one is cut to the part used (column "Cut"), faded in and out, brought to
 a similar loudness – about −18 LUFS, a little under the voice's −17 (`src/lib/loudness.ts`; measure with
@@ -114,30 +114,33 @@ unless the search address ends in `&g=0`: add it, or whole packs of fitting reco
 | `yum.mp3`        | [Mmm girl 1.wav](https://freesound.org/people/esperar/sounds/170788/)                                                                    | esperar                   | 0.0–1.88 s         |
 | `zebra.mp3`      | [Zebras - Grant's Zebra Braying](https://freesound.org/people/TheKingOfGeeks360/sounds/850661/)                                          | TheKingOfGeeks360         | 0.20–1.40 s        |
 
-## Made with ElevenLabs
+## From ElevenLabs' sound library
 
-On the Mac behind Zscaler no request reaches ElevenLabs: a sound asked for there goes into `src/content/soundQueue.ts`
-(prompt, seconds, influence, file, what is left to do in `after`), and a Claude cloud session makes it as below with
-`/paid-queue` (root CLAUDE.md, „Working here“).
+**A sound effect is never generated with ElevenLabs any more** (user decision, 21 December 2026): a sound no CC0
+recording on Freesound fits is taken from ElevenLabs' existing free sound library (elevenlabs.io/sound-effects, the
+sounds its users made and shared), never asked for from `POST /v1/sound-generation` (`soundQueue.test.ts` fails on any
+script or code calling it). On the Mac behind Zscaler no request reaches ElevenLabs: a sound asked for there goes into
+`src/content/soundQueue.ts` (what to look for, about how long, the file, what is left to do in `after`), and a Claude
+cloud session finds it with `/paid-queue` (root CLAUDE.md, „Working here“).
 
-Animal calls Freesound has none of are made with ElevenLabs' sound effects (`POST /v1/sound-generation`, model
-`eleven_text_to_sound_v3` passed as `model_id` – v2, used for the calls below, is deprecated and goes in March 2027) on
-whichever paid account has credits (check both with `bun run voice credits` first; since November 2026 both are Creator
-plans). ElevenLabs' own pages, read 22 November 2026: Sound Effects is no Beta Service, and paid plans may use its
-output commercially, built into videos, games and apps (Creative Terms, Exhibit 4), never sold as loose samples. They
-are **not free**: about 11 credits a second asked for (a 1.5 s call cost 17, a 2 s one 22, November 2026), counted
-like the voice's characters, so check what the account has left first. Ask for the animal's own voice and nothing
-else – „A single … , close up, clean recording, no background noise“, 1.5–2 s, `prompt_influence` 0.7 –, look at the
-loudness every 50 ms to cut it to the call itself (≈1–1.5 s), and save it small: these calls need no quality, so
-mono, 22.05 kHz, 32 kbit/s, which makes 4–7 KB a call instead of the 15–30 KB of the Freesound ones at 96 kbit/s
-(`soundFiles.test.ts` checks the files below stay so):
+Licence, read 21 December 2026 in ElevenLabs' sound effects terms (elevenlabs.io/sound-effects-terms, Section 4 and
+Exhibit 4 §2): a shared sound is licensed by downloading it – browsing or previewing gives no right to use it –, may be
+built into videos, games and apps, commercially only where the plan allows commercial use, and never sold or passed on
+as a loose sample; no attribution is owed. So download it while signed in to one of the two paid accounts (both
+Creator plans), never on a free one, and note the library page it came from in the table below. Pick the one sound and
+nothing else, look at its loudness every 50 ms to cut it to the sound itself (≈1–1.5 s for a call), and save it small:
+these sounds need no quality, so mono, 22.05 kHz, 32 kbit/s, which makes 4–7 KB a call (`soundFiles.test.ts` checks
+the files below stay so):
 
 ```bash
-curl -s -o raw.mp3 -X POST "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128" \
-  -H "xi-api-key: $ELEVENLABS_API_KEY" -H "content-type: application/json" \
-  -d '{"text":"A pet hamster squeaking, a few tiny high-pitched squeaks, close up, clean recording, no background noise","duration_seconds":1.5,"prompt_influence":0.7,"model_id":"eleven_text_to_sound_v3"}'
-ffmpeg -ss 0.3 -t 1.05 -i raw.mp3 -af "highpass=f=60,afade=t=in:d=0.01,afade=t=out:st=0.93:d=0.12,loudnorm=I=-16:TP=-1.5:LRA=11" -ac 1 -ar 22050 -c:a libmp3lame -b:a 32k hamster.mp3
+ffmpeg -ss 0.3 -t 1.05 -i downloaded.mp3 -af "highpass=f=60,afade=t=in:d=0.01,afade=t=out:st=0.93:d=0.12,loudnorm=I=-16:TP=-1.5:LRA=11" -ac 1 -ar 22050 -c:a libmp3lame -b:a 32k hamster.mp3
 ```
+
+## Made with ElevenLabs (before 21 December 2026)
+
+The calls below were generated with ElevenLabs' sound effects (model `eleven_text_to_sound_v3`, on a paid Creator
+account, about 11 credits a second; Sound Effects is no Beta Service and paid plans may use its output commercially,
+Creative Terms, Exhibit 4, read 22 November 2026). They stay; a new sound comes from the library above instead.
 
 A fly's buzz asked for quietly („a housefly buzzing“) came back as faint noise; asked for loud and close it worked.
 Not yet heard by ear (Claude checked only spectrum and loudness): listen to them before building more on them.

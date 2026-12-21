@@ -17,8 +17,9 @@ export default {
 
   alltagsgeschichten:
     "Seis escenas de los cuentos del día a día: con la doctora, una tormenta bajo la manta, la mudanza, un perro, Tapsi con fiebre en el sofá y una fiesta familiar",
-  "alltagsgeschichten-abwechseln": "El osito Bruno se columpia con la abuela Osa a su lado, y el zorro Tapsi espera su turno",
-  "alltagsgeschichten-abwechseln-2": "El zorro Tapsi se columpia, y la abuela Osa se arrodilla en la hierba junto a Bruno, a quien le cuesta esperar",
+  "alltagsgeschichten-abwechseln": "El osito Bruno se columpia con la abuela Osa a su lado en el camino, y el zorro Tapsi espera su turno junto al columpio",
+  "alltagsgeschichten-abwechseln-2":
+    "El zorro Tapsi se columpia, y la abuela Osa se arrodilla en el camino junto a Bruno, que se seca una lágrima mientras espera",
   "alltagsgeschichten-allein": "El osito Bruno intenta subir la cremallera de una chaqueta amarilla, y mamá Osa está de rodillas a su lado",
   "alltagsgeschichten-allein-2": "El osito Bruno está feliz con su chaqueta amarilla bien cerrada, y mamá Osa también se alegra",
   "alltagsgeschichten-anschnallen": "Papá Oso se asoma al coche azul y le abrocha el cinturón a Bruno en su sillita",
@@ -48,6 +49,7 @@ export default {
   "alltagsgeschichten-knie": "Papá Zorro se arrodilla en el camino del parque y abraza a Tapsi después de una caída",
   "alltagsgeschichten-knie-2": "Papá Zorro le pone a Tapsi una curita en la rodilla, en el sofá verde, con el conejito de peluche al lado",
   "alltagsgeschichten-krallen": "En la cama, Tapsi y mamá Zorro cuentan las garritas una por una",
+  "alltagsgeschichten-krallen-2": "Tapsi está en la cama con los ojos cerrados y abraza al conejito de peluche, mientras mamá Zorro arropa a Tapsi",
   "alltagsgeschichten-krank": "Tapsi se siente mal y descansa en el sofá bajo una manta, y mamá Zorro le toca la frente caliente",
   "alltagsgeschichten-krank-2": "Es de noche, y papá Zorro le lee en la cama a Tapsi, que tiene fiebre y abraza al conejito",
   "alltagsgeschichten-krankenhaus": "En el hospital, Bruno respira por una mascarilla, el enfermero levanta el pulgar y papá Oso está a su lado",
@@ -67,6 +69,8 @@ export default {
   "alltagsgeschichten-silvester": "Mamá Zorro y Tapsi miran por la ventana los fuegos artificiales de colores en el cielo de la noche",
   "alltagsgeschichten-silvester-2": "La mañana de Año Nuevo, Tapsi corre a los brazos de papá Zorro, y mamá aplaude",
   "alltagsgeschichten-sonnencreme": "El zorro Tapsi se pone crema solar en las mejillas en la sala, y mamá Zorro se ríe con el tubo en la mano",
+  "alltagsgeschichten-sonnencreme-2":
+    "Tapsi, con sombrero amarillo, está en una manta bajo el árbol y se pone puntitos de crema solar en la mejilla; mamá Zorro, de rodillas al lado, sostiene el tubo",
   "alltagsgeschichten-stopp": "Papá Zorro levanta enseguida las dos manos, porque Tapsi dijo «¡Para!» en el sofá",
   "alltagsgeschichten-stopp-2": "Bruno levanta la pata y dice «¡Para!», y Tapsi deja de hacerle cosquillas, con papá Zorro cerca",
   "alltagsgeschichten-traum": "Es de noche, y papá Oso abraza a Bruno en la cama después de un mal sueño",
@@ -80,7 +84,8 @@ export default {
   "alltagsgeschichten-verschieden": "Cinco niños de la guardería juegan al tren en el jardín, una niña en su silla de ruedas, y la educadora saluda",
   "alltagsgeschichten-verschieden-2": "Bruno sale de un túnel de colores con una pelota roja, y los otros niños de la guardería aplauden",
   "alltagsgeschichten-wiedergut": "Tapsi y Bruno hacen otro castillo de arena en el arenero: ya son amigos otra vez",
-  "alltagsgeschichten-wiedergut-2": "Tapsi y Bruno hablan en el arenero junto a su castillo de arena, con sus papás en el banco",
+  "alltagsgeschichten-wiedergut-2":
+    "Tapsi y Bruno hablan de pie en el arenero junto a su castillo de arena roto, con sus papás de rodillas en la hierba detrás de ellos",
   "alltagsgeschichten-wiederkommen": "Mamá Zorro se despide de Tapsi, y la niñera saluda sentada en la alfombra",
   "alltagsgeschichten-wiederkommen-2": "Mamá Zorro ha vuelto, abraza a Tapsi con su abrigo rojo todavía puesto, y la niñera sonríe",
   "alltagsgeschichten-wut": "El osito Bruno da pisotones de enojo delante de una torre de bloques, y mamá Osa lo acompaña con calma",
@@ -89,6 +94,14 @@ export default {
   "alltagsgeschichten-geschwister-2": "Bruno está tumbado boca abajo junto a la bebé Juna sobre una manta, y mamá Osa está de rodillas detrás de ellos",
   "alltagsgeschichten-zahnarzt": "El zorro Tapsi está en el regazo de papá en el sillón del dentista y abre la boca tanto como un cocodrilo",
   "alltagsgeschichten-zahnarzt-2": "Tapsi levanta una pata en el sillón del dentista, y la dentista levanta las manos y espera",
+  "alltagsgeschichten-kinderarzt":
+    "El zorro Tapsi está en el regazo de mamá Zorro con el conejito gris y abre mucho la boca, y la pediatra, una osa con bata blanca, se ríe y sostiene una linternita",
+  "alltagsgeschichten-kinderarzt-2":
+    "Tapsi, en ropa interior, está en la camilla junto al conejito gris; mamá Zorro le sostiene los hombros, y la pediatra osa le acerca su estetoscopio",
+  "alltagsgeschichten-windel":
+    "El osito Bruno está de pie junto a un orinal verde, con camiseta roja y calzoncillos de cohetes, y mamá Osa, de rodillas en la alfombra, se tapa la boca de alegría",
+  "alltagsgeschichten-windel-2":
+    "Bruno está en el orinal verde con su camiseta roja y un libro ilustrado en el regazo, y mamá Osa, de rodillas a su lado, le pone una pata en la espalda",
   "alltagsgeschichten-zuschauen": "Bruno está en el banco con la abuela Osa y primero solo mira a los otros niños del parque",
   "alltagsgeschichten-zuschauen-2": "Bruno cava en la arena con Tapsi, y la abuela Osa y papá Zorro los miran desde el banco",
   "alltagsgeschichten-zweizuhause": "Un osito se acurruca en los brazos de mamá en la casa de la puerta roja",

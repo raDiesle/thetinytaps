@@ -94,7 +94,7 @@ export const TWO_HOMES: EverydayStory = {
           place: "mos_papa",
           cast: ["mo"],
           picture:
-            "Night: Mo lies awake in the small bed in pyjamas, eyes wide open, holding the knitted elephant close to his face and whispering to it; the small lamp on the night table glows softly, the window shows the dark night sky.",
+            "Night, a close view of the same small bed as in the reference picture, in the middle of the picture: Mo lies awake in it in pyjamas, the biggest thing in the picture, eyes wide open, holding the knitted elephant right at his mouth and whispering to it, his face and the elephant plainly seen; the small lamp on the night table glows softly, the window shows the dark night sky.",
         },
         {
           id: "da",
@@ -177,7 +177,7 @@ export const TWO_HOMES: EverydayStory = {
           place: "mos_mama",
           cast: ["mo", "mos_mama", "mos_papa"],
           picture:
-            "By the open red front door Mo holds the knitted elephant up to his mouth and whispers to it, with one paw already in Mo's papa's paw; Mo's papa holds the small travel bag in his other paw; Mo's mama kneels beside them and strokes Mo's head goodbye.",
+            "By the open red front door Mo holds the knitted elephant right up at his mouth, its ear at his lips, and whispers to it, with one paw already in Mo's papa's paw; Mo's papa holds the small travel bag in his other paw; Mo's mama kneels beside them and strokes Mo's head goodbye.",
         },
       ],
     },
@@ -227,7 +227,7 @@ export const TWO_HOMES: EverydayStory = {
           place: "kita_garten",
           cast: ["mo", "mia"],
           picture:
-            "The daycare garden on a sunny summer afternoon, colourful paper garlands hanging in the big tree: Mo stands at the low wooden fence on tiptoe and looks out, holding the door drawing in one paw and the knitted elephant under the other arm; Mia stands beside Mo and smiles.",
+            "The daycare garden on a sunny summer afternoon, colourful paper garlands hanging in the big tree: seen from a few steps behind Mo, one small closed wooden garden gate large in the middle of the picture, set in a low picket fence no higher than Mo's chin, the path running away beyond it; Mo stands right at the gate, on tiptoe, his chin over its top bar, his head turned to look out along the path for someone coming (seen from behind, his face in profile), holding the door drawing in one paw and the knitted elephant under the other arm; Mia stands one step behind him on the grass, not touching him, and smiles; no sandpit in this picture.",
         },
         {
           id: "kommen",
@@ -243,7 +243,7 @@ export const TWO_HOMES: EverydayStory = {
           place: "kita_garten",
           cast: ["mo", "mos_mama", "mos_papa"],
           picture:
-            "In the summer garden Mo's papa holds up the door drawing and looks at it with a big smile, Mo's mama stands beside him and looks at it too, smiling; Mo stands in front of them, proud, the knitted elephant under one arm.",
+            "In the summer garden Mo's papa holds up the door drawing and looks at it with a big smile, Mo's mama – her fur grey-brown exactly like Mo's and Papa's, never golden – stands close beside him and looks at it too, smiling; Mo stands in front of them, proud, the knitted elephant under one arm.",
         },
         {
           id: "wunsch",
