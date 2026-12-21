@@ -165,7 +165,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "zuschauen",
     emoji: "👫",
     sort: "angst",
-    pages: "ankommen festhalten schauen zuschauen sand buddeln bagger kuchen heim",
+    pages:
+      "fragen gross platz eimer ankommen festhalten schauen zuschauen sand buddeln bagger kuchen heim morgen fangen weinen benennen schoss ruhig loch daneben tiefer emil kennen leise schieben kuchen2 so erst abend",
     load: () => import("./justWatching").then((m) => m.JUST_WATCHING),
   },
   {
