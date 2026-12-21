@@ -25,6 +25,9 @@ wakes up like in the torch's light (moves, sounds, is counted), so the picture e
 - A tap on a waiting vehicle honks. Keys work as in „Freies Entdecken“ and also draw a road from the last waiting vehicle
   (or the bottom middle) to the key's item (`LaneControl.driveTo`).
 - Everything is still once the vehicles wait: wheels turn only while driving, and the frame loop stops.
+- The frame loop sets each driving vehicle's transform on its group itself; React draws the layer again only when a road
+  grows or a vehicle starts, stops or honks, never once per frame, and a road (`LaneRoad`, memo) only when its points
+  change – drawn every frame, the layer worked out every road's smooth path 60 times a second.
 - Its prompt is `roadPrompts` in `phrases.ts`, in every language.
 
 ## Geräusch-Rätsel (idea B-02)
@@ -90,6 +93,11 @@ trophy and the end's buttons (`curtainEndAt`). The bedtime picture goes dark ins
   the background's ids or structure: a gradient, filter or clip path it uses is defined in its own drawing (the grey
   filter of colouring in is the one shared reference). Cropping an item's svg to its own box measured worse – don't.
   The background's own movements (`<Poke>`, the gust of wind) still repaint it whole; they are short and only on a tap.
+- **The drawings are made once per picture** (code review, December 2026): every tap re-renders `ScenePlay` (a play
+  starts and ends, an effect comes and goes), so the background, the overlay and each item's drawing are memoized
+  elements (`background`, `overlay`, `arts`) – written as `<scene.Background />` or `<item.Art />` in its JSX, React
+  went through about 2,600 svg elements of the airport again at each of them (`layers.test.ts`). A drawing inside a
+  mark (the find question's `Thumbnail`, `KeyBadges`) is a `memo`, and an Art takes no props, so a memo always holds.
   `bun run perf bilder` measures the airport after changing what moves.
 - **The scene fills the whole screen** (user feedback, November 2026: on a phone the picture stood in the middle with
   plain bands of colour left and right): every picture is drawn 1600 × 1000 and shown whole (`meet`), and the room a

@@ -17,9 +17,18 @@ describe("the picture's layers (ScenePlay.tsx)", () => {
 
   test("the background's svg holds nothing that moves when tapped", () => {
     expect(start).toBeGreaterThan(-1);
-    expect(background).toContain("<scene.Background />");
+    expect(background).toContain("{background}");
     for (const moving of ["data-item", "item.Art", "SpotEffectArt", "scene.Overlay", "ExitSign", "HintRing", "FocusRing", "KeyBadges"])
       expect(background, moving).not.toContain(moving);
+  });
+
+  // Every tap, tick and state change re-renders ScenePlay: a drawing written as `<scene.Background />` in its JSX had
+  // React walk the whole background and every item's drawing again each time. Each is made once per picture instead.
+  test("the background, the overlay and the items' drawings are made once, not at every render", () => {
+    expect(source).toContain("useMemo(() => <scene.Background />, [scene])");
+    expect(source).toContain("useMemo(() => scene.Overlay && <scene.Overlay />, [scene])");
+    expect(source).toMatch(/useMemo\(\(\) => new Map<SceneItem, ReactElement>\(items\.map\(\(item\) => \[item, <item\.Art/);
+    expect(source.match(/<scene\.Background \/>|<scene\.Overlay \/>|<item\.Art/g)).toHaveLength(3);
   });
 
   test("every item gets a layer of its own, a layer of the graphics card while it moves", () => {

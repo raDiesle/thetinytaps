@@ -12,8 +12,6 @@ const ROCK = "#a99a8f";
 export function Vulkan() {
   return (
     <>
-      {/* Only with "Bild bewegt sich auch von allein": a small puff now and then. */}
-      <Puff x={10} y={-320} r={26} className="dt-vulkan-idle" />
       <g className="dt-vulkan-smoke">
         {[0, 1, 2].map((i) => (
           <Puff key={i} x={(i - 1) * 26} y={-330} r={30 - i * 3} fill={i === 1 ? "#f1f3f5" : "#fff"} className="dt-vulkan-puff" i={i} />
