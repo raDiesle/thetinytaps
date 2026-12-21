@@ -1,23 +1,19 @@
-// The read-aloud video of „Tapsi und die Schnullerfee“ (Y-08, user request, 14 December 2026): the intro's book, then
-// the whole story page by page as the app's book reads it – each page's painted picture with a slow camera move over it,
+// The read-aloud video of a chapter book (Y-08, user request, 14 December 2026, first for „Tapsi und die Schnullerfee“;
+// Y-42 the others, `books.ts`): the intro's book, then the whole story page by page as the app's book reads it – each page's painted picture with a slow camera move over it,
 // Tapsi's voice reading its sentence from the recording, the page turning over to the next as in the book –, then the
 // pin board. Every page is placed here in seconds of the video, measured from its recording's length, so the frame at
 // any second and the sound under it come from the same numbers.
 
-import type { StoryTranslation } from "@/components/ChapterBook";
-import { PACIFIER_STORY } from "@/games/pacifierstory/pacifierStory";
 import type { Chapter, SaidLine } from "../captions";
 import { BOOK_INTRO_SECONDS } from "../intro/bookIntro";
 import { PINBOARD_SECONDS } from "../outro/pinboard";
+import type { ReadAloudBook } from "./books";
 
-/** A language the video is made in: every app language, since the story is read in each. */
+/** A language the video is made in: every app language, since each book is read in each. */
 export type VideoLanguage = "de" | "en" | "zh" | "hi" | "es" | "ar" | "ru";
 
 /** Every language there is a video in, in the app's order. */
 export const VIDEO_LANGUAGES: readonly VideoLanguage[] = ["de", "en", "zh", "hi", "es", "ar", "ru"];
-
-/** The video's name: on the intro's cover (`INTRO_VIDEOS`), for the tool, in YouTube's texts and the files' names. */
-export const VIDEO_NAME = "schnullerfee";
 
 /** The story begins as the intro's book lies open, its first page the story's first picture. */
 export const STORY_START = BOOK_INTRO_SECONDS;
@@ -60,7 +56,7 @@ export const DRIFTS: readonly string[] = ["38% 42%", "62% 46%", "50% 36%", "42% 
 
 /** One page of the story as the video reads it, in the video's language. */
 export interface ReadPage {
-  /** The page's id, also its picture's name (`fee-<id>.webp`). */
+  /** The page's id, also its picture's name in its book (`fee-<id>.webp`, `kita-<id>.webp`). */
   id: string;
   /** The sentence Tapsi reads, in the video's language (German where a page lacks it). */
   text: string;
@@ -71,10 +67,13 @@ export interface ReadPage {
   opens: boolean;
 }
 
-/** The story's pages in `language`, each with its sentence and chapter title there (`translation` is its `<lang>.ts`). */
-export function readPages(language: VideoLanguage, translation: StoryTranslation | undefined): ReadPage[] {
-  const own = language === "de" ? undefined : translation;
-  return PACIFIER_STORY.flatMap((chapter) =>
+/**
+ * `book`'s pages in `language`, each with its sentence and chapter title there (from its `<lang>.ts`, which must be
+ * loaded by then: `loadTexts`).
+ */
+export function readPages(book: ReadAloudBook, language: VideoLanguage): ReadPage[] {
+  const own = language === "de" ? undefined : book.translations[language];
+  return book.story.flatMap((chapter) =>
     chapter.pages.map((page, i) => ({
       id: page.id,
       text: own?.pages[page.id] ?? page.text,
@@ -96,8 +95,9 @@ export interface PlacedPage extends ReadPage {
   until: number;
 }
 
-/** One language's video: its pages placed, and where the pin board begins. */
-export interface FairyVideo {
+/** One book's video in one language: its pages placed, and where the pin board begins. */
+export interface StoryVideo {
+  book: ReadAloudBook;
   language: VideoLanguage;
   pages: readonly PlacedPage[];
   /** The pin board begins as the last page has been looked at. */
@@ -107,11 +107,11 @@ export interface FairyVideo {
 }
 
 /**
- * The video in `language`: every page of `pages` after the one before, each standing `LEAD`, its sentence (`seconds`
+ * `book`'s video in `language`: every page of `pages` after the one before, each standing `LEAD`, its sentence (`seconds`
  * gives its recording's length, 0 where there is none) and `AFTER` – at least `MIN_PAGE` –, a chapter's first page
  * after a longer breath, and the turn to it in between.
  */
-export function fairyVideo(language: VideoLanguage, pages: readonly ReadPage[], seconds: (text: string) => number): FairyVideo {
+export function storyVideo(book: ReadAloudBook, language: VideoLanguage, pages: readonly ReadPage[], seconds: (text: string) => number): StoryVideo {
   const placed: PlacedPage[] = [];
   let at = 0;
   pages.forEach((page, i) => {
@@ -124,7 +124,7 @@ export function fairyVideo(language: VideoLanguage, pages: readonly ReadPage[], 
     at = until + TURN;
   });
   const outroStart = STORY_START + placed.at(-1)!.until;
-  return { language, pages: placed, outroStart, videoSeconds: outroStart + PINBOARD_SECONDS };
+  return { book, language, pages: placed, outroStart, videoSeconds: outroStart + PINBOARD_SECONDS };
 }
 
 /** A second of the story as a second of the video. */
@@ -134,7 +134,7 @@ export const storyToVideo = (storySecond: number) => STORY_START + storySecond;
 export type VideoPart = { part: "intro"; t: number } | { part: "story"; t: number } | { part: "outro"; t: number };
 
 /** The part shown at second `t` of `video`. */
-export function partAt(video: FairyVideo, t: number): VideoPart {
+export function partAt(video: StoryVideo, t: number): VideoPart {
   if (t < STORY_START) return { part: "intro", t };
   if (t < video.outroStart) return { part: "story", t: t - STORY_START };
   return { part: "outro", t: Math.min(t - video.outroStart, PINBOARD_SECONDS) };
@@ -145,7 +145,7 @@ export function partAt(video: FairyVideo, t: number): VideoPart {
  * fades through the book's paper into it. Between the intro and the story there is none: the book's first page already
  * is the story's first picture.
  */
-export function paperAt(video: FairyVideo, t: number): number {
+export function paperAt(video: StoryVideo, t: number): number {
   const d = Math.abs(t - video.outroStart);
   return d < SEAM_SECONDS ? 1 - d / SEAM_SECONDS : 0;
 }
@@ -167,13 +167,13 @@ export interface PagesNow {
 }
 
 /** Page `i`'s picture at second `t`: still at its start until it lies, then growing slowly towards its drift point. */
-function lookOf(video: FairyVideo, i: number, t: number): PageLook {
+function lookOf(video: StoryVideo, i: number, t: number): PageLook {
   const page = video.pages[i]!;
   return { id: page.id, scale: 1 + Math.min(Math.max(t - page.from, 0) * ZOOM_PER_SECOND, MAX_ZOOM), origin: DRIFTS[i % DRIFTS.length]! };
 }
 
 /** The frame at second `t` of the story. */
-export function pagesAt(video: FairyVideo, t: number): PagesNow {
+export function pagesAt(video: StoryVideo, t: number): PagesNow {
   const pages = video.pages;
   let i = 0;
   while (i + 1 < pages.length && pages[i]!.until + TURN <= t) i++;
@@ -183,7 +183,7 @@ export function pagesAt(video: FairyVideo, t: number): PagesNow {
 }
 
 /** The lines Tapsi reads, in seconds of the video: the subtitles. */
-export const readLines = (video: FairyVideo): SaidLine[] =>
+export const readLines = (video: StoryVideo): SaidLine[] =>
   video.pages.filter((page) => page.seconds > 0).map((page) => ({ at: storyToVideo(page.said), seconds: page.seconds, text: page.text }));
 
 /** The word over the chapter marks in the description, in each language. */
@@ -204,7 +204,7 @@ export const chaptersHeading = (language: VideoLanguage) => CHAPTERS_HEADING[lan
  * The video's chapters (YouTube's description): the story's own chapters by their titles in the video's language, each
  * from the turn that brings its first page (the first from the start), and the pin board.
  */
-export function chapters(video: FairyVideo): Chapter[] {
+export function chapters(video: StoryVideo): Chapter[] {
   const marks: Chapter[] = [];
   video.pages.forEach((page, i) => {
     if (!page.opens) return;
