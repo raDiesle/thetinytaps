@@ -224,6 +224,9 @@ const CUTS: Record<string, { x: number; y: number; size: number }> = {
   // The wooden one shows its bell, cuckoo clock and funnel: its seesaw alone left the picture empty.
   "marbles/track": { x: 0.656, y: 0.46, size: 0.56 },
   ...Object.fromEntries(["snowtrack", "spacetrack", "slidetrack", "sitetrack"].map((id) => [`marbles/${id}`, { x: 0.31, y: 0.6, size: 0.56 }])),
+  // The car wash's card is its start: the pay column's button, the muddy little car and the barrier it waits at. The
+  // busiest part of its whole world was an empty arch of the hall.
+  "marbles/carwash": { x: 0.52, y: 0.56, size: 0.64 },
   // Die Schatzinsel's card is the whole screen at its moment (`PLAYS`), as the outro's board shows it too.
   "adventure/schatzinsel": { x: 0.5, y: 0.5, size: SCREEN.width / ASPECT / SCREEN.height },
 };

@@ -3,10 +3,10 @@
 Route `/kettenreaktion/` (`/kugelbahn/`, its old address and then the marble run's, leads here). The „Klingende Kugelbahn“
 was a game of its own for a while and is the first level here again, so marble run and machines are one game on the home menu.
 
-Twenty-one levels in turn, each about a minute long, beginning with the one picked on the start screen; after each one the shared `GameEnd` with „Nochmal“ as the drawn round arrow and „Weiter“ as the next level's picture (any key goes on; after the last level the first), and at any moment the level can be paused and skipped from there (see Pause and skip).
+Twenty-two levels in turn, each about a minute long, beginning with the one picked on the start screen; after each one the shared `GameEnd` with „Nochmal“ as the drawn round arrow and „Weiter“ as the next level's picture (any key goes on; after the last level the first), and at any moment the level can be paused and skipped from there (see Pause and skip).
 **After the tap that starts it, every machine runs to its end by itself** (user request, 24 November 2026: „alle Level
 sollen von selbst durchlaufen, nur am Anfang sind Klicks nötig“): nothing on the way waits for another tap – no machine
-holds at a stop, the Wasserbahn's gates after the first open by themselves, the marble runs' barrier stays up and their
+holds at a stop, the Wasserbahn's gates after the first open by themselves, the marble runs' boot kicks everything on by itself and their
 switch flips itself. The child may still join in everywhere – every tap answers, a tapped ball hops and zooms on –
 but never has to. And **every ball finds something changed** (user request, 12 December 2026): in the marble runs and
 the Nagelbrett at least one thing behaves differently for each ball than for the one before (see „Every thing finds the
@@ -57,16 +57,17 @@ Before → after the rebuild of 22 November 2026, in seconds (the marble runs' a
 | Bauernhof (`farm`)            | 38.2             | 59.5              | `build…().duration`                                                                                   |
 | Gute-Nacht-Maschine (`night`) | 44.7             | 61.3              | `build…().duration` (29 → 39 events)                                                                  |
 | Aufräum-Maschine (`tidy`)     | 33.2             | 59.5              | `build…().duration`                                                                                   |
+| Waschanlage (`carwash`)       | new              | 58.6              | `build…().duration`                                                                                   |
 | Alles fällt um (`topple`)     | ~14              | 58.9–60.2         | fixed-step simulation, 12 rounds (`topple.test.ts`)                                                   |
 | Hatschi-Kette (`sneeze`)      | 25–26            | 57.9–58.4         | `plannedSeconds`, every row of animals (`sneeze.test.ts`)                                             |
 | Wasserbahn (`water`)          | 29.0             | 59.0              | sum of its stretches, the child tapping at once (`water.test.ts`)                                     |
 | Nagelbrett (`pegs`)           | ~30 (10 marbles) | 64.5 (20 marbles) | seeded simulation of 30 rounds, one marble at a time (a tap a second: 13.0 → 24.7), in `pegs.test.ts` |
-| Klingende Kugelbahn (`track`) | ~35.6            | 65.0              | whole round simulated in `track.test.ts` (+4 s on 25 November 2026 for the song, K-11)                |
-| Farbenbahn (`colortrack`)     | ~35.6            | 64.8              | as above                                                                                              |
-| Schneebahn (`snowtrack`)      | ~35.6            | 61.9              | as above                                                                                              |
-| Weltraumbahn (`spacetrack`)   | ~35.6            | 63.5              | as above (63.1 until the orbit went once round, 26 November 2026)                                     |
-| Wasserrutsche (`slidetrack`)  | ~35.6            | 64.5              | as above                                                                                              |
-| Baustellen-Bahn (`sitetrack`) | ~35.6            | 63.3              | as above                                                                                              |
+| Klingende Kugelbahn (`track`) | ~35.6            | 63.1              | whole round simulated in `track.test.ts` (+4 s on 25 November 2026 for the song, K-11)                |
+| Farbenbahn (`colortrack`)     | ~35.6            | 62.8              | as above                                                                                              |
+| Schneebahn (`snowtrack`)      | ~35.6            | 59.5              | as above                                                                                              |
+| Weltraumbahn (`spacetrack`)   | ~35.6            | 61.0              | as above                                                                                              |
+| Wasserrutsche (`slidetrack`)  | ~35.6            | 61.5              | as above                                                                                              |
+| Baustellen-Bahn (`sitetrack`) | ~35.6            | 60.9              | as above                                                                                              |
 
 **Every level's card carries a small tag for grown-ups with its time, „60 Sek.“** (`LevelEntry.seconds` in `catalog.ts`,
 rounded to five seconds; user requests, 12 and 16 December 2026: first only the marble runs', then every level's) – a
@@ -107,7 +108,7 @@ new one where the old shows something gone (the machine's dominoes), or give the
 
 „Alles fällt um“ (`ToppleLevel.tsx`, simulation in `topple.ts` – `layOut`, `stepSim` –, links drawn in `toppleLinks.tsx`, things picked by `pickRuns` in `things.tsx`; about 60 s): everyday things (`things.tsx`) stand in seven runs, each small to tall, and topple onto each other like dominoes; each round picks other things, and the last one is always the broom, which falls onto the drum, bang, and sparkles burst out of it. Between each two runs stands a link of its own kind, in a fixed order (`LINK_KINDS` in `topple.ts`): a bench tips a bolster into a pop-up tent; a space hopper bounces over; a toy hot-air balloon drops its sandbag; a roly-poly rocks a skateboard through a tunnel and up a ramp; a fan blows a sailboat on wheels; a hanging egg chair swings and flings the teddy. Each link stands still until the run's last thing falls against it, sounds when hit and again when it pushes the next run's first thing. A link's stand is what the run's last thing falls against; links that move away let it fall on.
 
-Eleven Rube Goldberg machines: one tap, and for about a minute one thing sets off the next while the camera follows whatever moves. Nothing on the way waits: the stations where a machine once held still until a tap (R-03, `stops`) were taken out on 24 November 2026. Each has its own world, and no element repeats from another level. They share the helpers in `machineKit.ts` (paths, rolling, hops, timeline, camera), the stage in `MachineStage.tsx` (clock, sounds, camera, tap) and wall pictures in `scenery.tsx`; each has a `<name>.test.ts` that checks the order of its moments, that each thing really reaches the next, and its length (56–64 s).
+Twelve Rube Goldberg machines: one tap, and for about a minute one thing sets off the next while the camera follows whatever moves. Nothing on the way waits: the stations where a machine once held still until a tap (R-03, `stops`) were taken out on 24 November 2026. Each has its own world, and no element repeats from another level. They share the helpers in `machineKit.ts` (paths, rolling, hops, timeline, camera), the stage in `MachineStage.tsx` (clock, sounds, camera, tap) and wall pictures in `scenery.tsx`; each has a `<name>.test.ts` that checks the order of its moments, that each thing really reaches the next, and its length (56–64 s).
 - "Große Maschine" (`machine.ts`, `MachineLevel.tsx`, a 12600 px playroom, about 59 s): the marble plays the xylophone, rings the bell and spirals down the funnel onto a Newton's cradle. The cradle's last ball taps a roly-poly penguin, which rocks on its round belly until it nudges the toy car. The car goes through a loop onto a seesaw catapult, which flings a beach ball down block stairs into a bucket that pulls up the gate for the train. The train bumps a humming top into a tower of stacking cups that plink as they tumble, and the top cup flicks off a paper plane that loops the loop. The plane glides onto the key of a toy cash register, whose drawer shoots out and sends a hula hoop rolling across the room into the lowest gondola of a toy Ferris wheel. The wheel carries a little parachutist up to the top; he jumps, floats down on his parachute and lands on the button of the jack-in-the-box. The cradle and penguin replace the ten dominoes, which were „Alles fällt um“'s idea. The cash register has coloured keys and coins, but no digits. Its line „Oh, a parachute!“ is new (22 November 2026).
 - „Verrückte Küche" (`kitchen.ts`, `KitchenLevel.tsx`, an 8654 px kitchen, about 60 s): the marble falls from the spice jar along the wooden spoon and knocks the rolling pin down the cutting board into the ladle, which flings a meatball into the spaghetti. The plate rolls into the salad spinner's crank: the spinner whirls, its lid pops off, lettuce flies out, and the biggest leaf slaps the egg timer on the cookie jar. The timer ticks back, rings and rattles off onto the pancake pan's handle, and the pancake somersaults onto a raspberry jelly. The jelly wobbles under it, and each sway to the right nudges the pepper mill: it rocks twice and falls the third time, coming to rest against the coffee machine's red button. The machine grinds and shakes, pours a cup, then puffs steam under a bottle of apple fizz. The fizz bubbles up, the cork creeps out and pops, flies onto an egg in its egg cup on the bread box, and drops onto the box. The egg tips out over the cup's rim onto a baking tray and rolls end over end, so it wobbles, down the tray and along the counter, and stops lying flat against the honey jar. The jar teeters, falls onto its side, and its lid pops off backwards. The honey oozes slowly to the cooktop's touch field: the popcorn pops into the mug on the toaster lever, and the toast flies onto the bunny's plate. Its line „Pop! There goes the cork!“ is new (22 November 2026).
 - „Im Garten" (`garden.ts`, `GardenLevel.tsx`, 8925 wide, about 61 s): a marble rolls out of the birdhouse along the gutter under the wind chimes into the watering can, which tips onto a water wheel; the wheel pushes the wheelbarrow onto a rake, whose handle shakes the apple tree, and the apple rolls down the slide into the robot mower, which beeps on and mows a stripe across the lawn to the bird feeder's pole. The bump swings the feeder, six nuts trickle out between pole and nut tree; the squirrel wakes, runs down, eats them from the tree outward, climbs back and leaps onto the head of a croquet mallet leaning on the trunk; its weight tips the mallet, whose head hits the croquet ball (knock, thump). The ball bonks the molehill: the dizzy mole digs off under the lawn (a ridge of earth runs along), looks out once, and comes up under the sleeping hedgehog, who curls into a prickly ball and rolls through a pile of leaves; the leaves spin the pinwheel, whose string pulls open the garden tap, and the sprinkler waters the sunflower until it blooms.
@@ -120,6 +121,19 @@ Eleven Rube Goldberg machines: one tap, and for about a minute one thing sets of
 - „Bauernhof" (`farm.ts`, `FarmLevel.tsx`, R-06, 9080 × 900, about 60 s): every link is an animal – the rooster crows, the pig jumps into the puddle, the mud wakes the cat, her ball of wool rolls onto the cow's nose, the moo wakes the goat, who butts the milk can (the first time it only wobbles) into the kennel. The barking dog rouses a turkey, which gobbles and fans its tail into seven feathers; the last tips over a grain sack, a rolling grain wakes the hen in her nest with three chicks, she pecks along four grains onto the tractor's mudguard and pecks the bulb horn; the fox farmer (`CabDriver`, only his straw hat shows) drives off to the pond, a second honk wakes the goose, who jumps into the pond and honks the ducks up onto the donkey's back; the donkey brays and kicks the barn, which throws the ducks onto the roof; a swallow darts out of her nest and turns the latch on the left door's edge, the doors swing open and the animals sing one after the other, then all together. Every call is a real recording from `src/lib/sounds/` (goat, heehaw, gobble, peep, goose and the tractor's engine among them), loaded when the level opens (`FARM_SOUNDS`), the synthesized call until then.
 - „Gute-Nacht-Maschine" (`night.ts`, `NightLevel.tsx`, R-07, 4650 × 900, about 61 s): the calm one – a children's room at dusk; the music box's crank nudges a golden star ball down a zigzag gutter into a basket, the basket sinks and its cord over two ceiling pulleys draws the curtain, and the curtain tips the rocking chair until its backrest taps the cuckoo clock's pendulum. The sleepy cuckoo calls a soft „kuckuck“ and yawns, and its beak pushes the arc lamp's pull chain: click, the light goes out. The camera turns to a hamster cage on a chest of drawers; the hamster wakes (`hamster.mp3`), drinks two sips, climbs into its wheel and runs; the wheel's axle drives a small cable car whose red cabin rides slowly up the rope to the round window and bumps the wooden shutter with a crescent cut-out; the shutter swings open, the moon rises, and a soft beam of moonlight slides down to the teddy, which yawns. Teddy, moon, cuckoo, star and the carousel sheep fall asleep („z z z“) while the camera glides back to the music box, and the hamster curls up asleep in its wheel. The room gets dark as a plain veil, and what is outside or glows is drawn over it. Slow pace and soft sounds only: no background song while it plays and its end plays `playLullaby` instead of the cheerful tune.
 - „Aufräum-Maschine" (`tidy.ts`, `TidyLevel.tsx`, R-08, about 59 s): an untidy children's room – the rocking horse kicks the football, which rolls the blocks into the toy chest and itself after them, the lid slams and sets off the wind-up truck, which pushes the books to the shelf, where they hop in. Then the truck bounces on the bellows: each puff runs along the hose and blows a sock into the laundry basket, each sock its own way in the same time (flip, over the rim, corkscrew …), and the last throws the rolled-up sock ball onto the full basket. It bounces off and rolls along the floor: the crayons it reaches hop into the pencil pot, each with its own note and its own way (hop, cartwheel, rocket …), and the jigsaw pieces go into the puzzle board until the picture is whole (hop, frisbee, scoot, tumble …). Then the sock ball bumps a rolled-up rug: it unrolls and turns the crank of a jack-in-the-box; the clown pops out and nudges the pyjamas, which zip down the clothes line, swing and kick a slinky; it walks down a four-step stool onto a ruler across an eraser; the ruler flings a paper plane through a loop onto the robot vacuum's button; the vacuum sweeps up seven crumbs and knocks the plug out of the air cushion – pfffft, the cushion jumps like a balloon let go and throws the cuddly bunny into bed (a bunny, not a teddy, so it isn't the circus's bear); the blanket spreads over it and everything glitters.
+- „Waschanlage" (`carwash.ts`, `CarWashLevel.tsx`, R-17, 6500 × 900, about 59 s): a little muddy car with the fox at
+  the wheel goes through a car wash. The button on the pay column drops a coin down a chute; it hops off the car's roof
+  into the barrier's bucket, whose weight lifts the barrier; the car rolls onto the tow chain, and its front wheel on
+  the plate starts the chain, which pulls it at one steady speed (`SPEED`) through the strip curtain into the hall. A
+  treadle starts the shower arch, whose water fills the tank until its float opens the foam valve; the foam arch heaps
+  colorful foam on the car, the heap pushes the paddle, and the paddle sends the big round brush along its rail,
+  scrubbing roof and bonnet clean and flinging a blob of foam onto the rinse arch's button. Out of the hall the car's
+  aerial catches the blower's pull cord, the blower dries the car, and its air runs through the duct into the air dancer
+  beside the road, who grows tall, dances and at the end bends over and taps the clean roof: the car's lights blink and
+  it shines. Rules: everything the car touches follows from its one way along the chain (`carX`), never a jump; the
+  brush, the blob and the dancer's arm are checked never to reach into the car (`carTop`, `carwash.test.ts`); the car
+  stops with a gap before the dancer's fan box; no rainbow, soap bubbles floating up, propeller or conveyor belt, which
+  other levels have.
 
 **⏪ runs a machine backwards only while it is held** (R-01, user request, 14 December 2026: „man muss auf einen Knopf
 gedrückt halten, dass der Rückwärtsgang weiter läuft“): `RewindButton`, the pause button's round paper twin just left of
@@ -336,6 +350,9 @@ Then a second part past the tree (`PART2`, `acornAt`, `beeAt`, `kiteAt`; a pure 
     reuses a tile's address in every layer – counted by address alone, the Licht-Kette's night looked like the cost
     (A-42) and the runs' start swung from 21 to 39 (A-41). `--profile` names each function with its line and column in the built chunk
     (one long line in `out/static/`), so a function of the level is found there by its column.
+    **A marble run is dealt anew each time** (which spot rebuilds itself, each thing's surprises), so two builds are only
+    compared with the same `--seed <n>`, one after the other in turns over a few seeds: without it the same stretch read
+    6 and 52 screens a second, and a change that cost nothing looked like a loss (A-39).
 
 ## Working on machines
 
@@ -354,7 +371,10 @@ Then a second part past the tree (`PART2`, `acornAt`, `beeAt`, `kiteAt`; a pure 
   excavator, roller and crane have `CabDriver` (`scenery.tsx`, a head under a hard hat) at the wheel, the circus doll is
   a fox in a clown's suit, the acrobat on the circus's unicycle a bear in a striped suit, the astronaut at the rocket's
   window a bear in a white space suit (`MascotHead`, never a teddy's head of circles), and 🦊 and 🐻 look out of the
-  tunnels. A new driver takes `CabDriver` rather than a person. The toys of the playrooms (the teddy at the toy car's
+  tunnels. A new driver takes `CabDriver` rather than a person. A driver seen through a car's side window shows its upper body
+  too – shoulders in a shirt and the near paw on the steering wheel – and looks ahead where the car goes (`MascotHead
+  turn`), never a head alone floating in the window looking at us (user feedback, 21 December 2026, the Waschanlage's
+  fox, `Driver` in `CarWashLevel.tsx`). The toys of the playrooms (the teddy at the toy car's
   wheel, the good-night teddy) stay toys.
 - A machine runs 56–64 s (see How long a level lasts). It grows by new links, each set off visibly by the one before and setting off the next
   with a sound, never by stretching old moves or adding pauses; its test checks the new moments, hits and the length.
@@ -390,7 +410,7 @@ Level `track` (`TrackLevel.tsx`, `trackParts.tsx`, `track.ts`). Ideas N-34, X-08
 
 A wooden marble run down a wall 1600 × 3700 (`TRACK_W`/`TRACK_H`, about four screens; 2250 until 22 November 2026). One tap or key opens the hopper,
 and six marbles come out one after the other. Each rolls over a xylophone, through six spots (bell, cuckoo clock, funnel,
-organ pipes, chick box, dominoes by default), passes under the barrier, rides the seesaw, goes through the tunnel, takes the switch's way
+organ pipes, chick box, dominoes by default), is kicked on by the boot, rides the seesaw, goes through the tunnel, takes the switch's way
 (zigzag down past bumpers, or the left way over its own xylophone), loops the loop,
 hops over three drums, knocks five chimes and plays a whole scale on the second xylophone; then it runs the wooden run's lower wall (helix tower, step lifter,
 tipping troughs, see Every run's lower wall) and drops into the basket.
@@ -438,10 +458,16 @@ only the things let out since, not the ones further down. Each rolls its own way
 the same route: the tennis ball hops along the rows, the iron ball is slow with deep notes and thumps, the apple bumps, the
 soap bubble floats at an even speed and bursts above the basket instead of landing (so it doesn't fill it).
 
-„Schranke und Stau“ (K-02): on row 2, just before the third spot,
-a red-and-white arm hangs from a round green sign with a tick (`GATE`, `Gate`). It always stays up, so nothing waits behind it
-(24 November 2026; until then things queued there until the child tapped „Achtung, fertig – los!“); a tap or Enter / ↓
-wobbles it and rings its bell.
+„Kick-Stiefel“ (K-27, 17 December 2026): over row 2, just before the third spot, a boot hangs drawn back on the wall and
+kicks everything that rolls under it on, by itself: off it zooms (`KICK_TURBO`), one thing in a few flies up high (the
+`bigKick` surprise), the soap bubble floats up, and the iron ball hardly minds while the foot comes back trembling. A tap
+or Enter / ↓ has it kick into the air. Each world has a boot of its own (`TrackTheme.Boot`, `boots.tsx`), never one in
+other colours. Numbers and angles are in `kicker.ts`: the swing follows how far the thing still is, not the clock, so the
+toe meets it at any speed; `track.test.ts` checks that it never goes into a thing nor into the rail or row 1.
+It took the place of the barrier (K-02), whose green sign with a tick had only been rung by a tap since nothing waited
+behind it any more (user feedback: „absolut unnötig und macht nichts mehr“). So **a part that loses its job goes or gets
+a new one in the same change**: nothing stays on the wall that only looks as if it did something – every part does
+something to what rolls past, by itself.
 
 „Weichen umlegen“ (K-01): at the end of row 3 a switch (`SWITCH`, `Switch`): a yellow flap on a hinge and a thick lever with a
 red knob that leans the way the marble will go. Lifted, the marble rolls on into the zigzag down the right edge; hanging
@@ -482,7 +508,7 @@ durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend
   and wobble; a spot something rolls through takes it once that thing is out, as a tap does.
 - Each thing gets `QUIRKS_PER_THING` surprises of its own (`trackQuirks.ts`, `quirkDealer`): springy walls that throw it
   up, the seesaw flinging it, a turbo from the loop or out of the tunnel, a bounce over each drum, row 9's scale
-  played downwards, the barrier dipping and ringing over it, a hop at its world's lower stretch. They are dealt from a
+  played downwards, the boot kicking it high into the air, a hop at its world's lower stretch. They are dealt from a
   shuffled deck so that no surprise of the thing before comes again at once, and within a basket every one comes up
   (`trackQuirks.test.ts`). The switch still flips after each thing and the tunnel still changes each marble, besides.
 - A surprise only throws a thing up (`hopUp`, the tap's hop) or gives it a turbo (`boost`) on top of its route: it never
@@ -494,17 +520,17 @@ durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend
   for every part, and one for the switch with a way for each side – so a marble takes whatever part is in a spot, and the way
   the switch is set to, when it gets there. `TURNS` are the walls the marble bounces off to change direction (`bottom` ends a
   wall above a row that passes under it). `track.test.ts` checks that every way through a section joins every way through
-  the next, nothing leaves the wall, spot boards don't overlap, the lifted flap is clear of the right way, and the barrier
-  has room for a long row: run it after moving anything.
+  the next, nothing leaves the wall, spot boards don't overlap, the lifted flap is clear of the right way, and the boot
+  meets what it kicks without going into it: run it after moving anything.
 - `TrackLevel.tsx`: the marbles (rolling downhill with gravity and friction, fixed speed on wheel, funnel, seesaw and loop),
   the layers they are drawn in, and the camera (`Run`). `trackParts.tsx`: the drawn parts of the wall (spots, shelf,
-  xylophones, switch, barrier, looping, drums, chimes, tunnel, `still`) and the wooden world `WOODEN`. The camera follows
+  xylophones, switch, kicking boot, looping, drums, chimes, tunnel, `still`) and the wooden world `WOODEN`. The camera follows
   the marbles down: on a tall screen it shows more of the wall (up to all of it), before the tap the hopper, after the last
   marble the basket.
 - The camera may go `TOP_ROOM` above the wall's top, so the shelf and the hopper sit clear of the top edge and the ✕.
   Never put what the child taps right at the wall's top edge: on a phone on its side the picture is cut there.
 - A pointing hand or glow added for a new tap target sits beside it, not over another part (the bars, a spot): check it
-  next to its neighbours in the preview: a finger above the barrier once covered row 1's xylophone.
+  next to its neighbours in the preview: a finger above row 2 once covered row 1's xylophone.
 - **The run is drawn in layers** (A-29, perf November 2026: 47–58 screens/s rastered while the camera followed, limit 30): the
   still wall is one big svg whose parts are `still(…)` (`trackParts.tsx`, a `memo` that compares props by content and ignores handlers; ages
   are held at `SETTLED_S`, so a part nobody hit stops changing), each rolling thing is a small svg layer of its own moved by a
@@ -535,15 +561,43 @@ durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend
   rolling over a row paint the wall twice per bar (A-40, a first try with each part on its own rastered 22–24 screens a
   second where a stretch was busy). Parts that overlap (the funnels hanging into the next) keep their order that way
   too. A piece only mounted while it shows (puffs, drops, the rainbow's flash) needs no `rest`; `trackPieces.test.ts`
-  fails on a piece with neither. A piece is a portal, and React sends a portal's events up
-  through the tree it was written in: never put it inside a `data-tap` group, or one tap sets its cue off twice – give
-  the piece its own `data-tap` beside the group. The parts the first rows hit are pieces while they stir (A-41, 26
+  fails on a piece with neither. What comes, pops up or flies off for a moment is a piece for that moment too, never
+  grown, moved or faded inside a big svg (A-78, December 2026): the animal peeking out of the tunnel, the stars where a
+  thing comes out, a thing popping up on the shelf, a part just put into a spot (the whole `Spot` grows as one layer)
+  and the trampoline's mat after a landing. What stood over the front svg (the shelf, the stars) goes into the third
+  host, `over`, which lies over everything of the run – a `front` piece lies under the front svg and would be hidden by
+  the shelf's glow. The rolling things' spin stays a `rotate` in their own small svg: turning their pattern by CSS as a
+  layer of its own was measured to save nothing (A-78: where only they move, 3–6 screens a second are rastered). A piece is a portal, and React sends a portal's events up
+  through the tree it was written in: never put a piece that carries a `data-tap` inside a `data-tap` group, or one tap
+  sets its cue off twice – give the piece its own `data-tap` beside the group (a piece without one, like the shelf's
+  thing popping up, can't be hit: the hosts take no pointer). The parts the first rows hit are pieces while they stir (A-41, 26
   November 2026): the spots' bell (swinging round its hook) and funnel (shaking by `scale`), the walls' bumpers and the
   seesaw's plank – each a wobble or glide that painted the whole wall in every frame of the run's start. A wobble's
   piece rests once the wobble is exactly 0, `wobbleSeconds(damp)` after the hit (`level.ts`), never at a guessed
   number of seconds, or it switches back to the wall while still moving and the wall paints again. A wobbling part
   still drawn in the big svg costs about 100 ms of painting a second on the old phone while it moves: turn it into a
   piece when `bun run perf ketten-<run>` finds its stretch over.
+  The wooden run's switch, drums, chimes and the looping's glow are pieces while they stir, too (A-76, 17 December 2026:
+  with five things rolling, the middle went from 76 to 52 % busy and from 35 to 10 screens a second). What a finger finds
+  then stays whole: a part whose tap sits on a group in the wall keeps a transparent shape of its size there, since its
+  piece lies outside that group, and one that takes its taps itself (a chime) carries its `data-tap` inside its piece.
+  A glow is a second drawing over the still one that only fades (`fade`), never the opacity of the wall's own shape.
+- **Nothing keeps the wall busy after it looks still** (perf, 17 December 2026: below their first rows the six runs changed
+  the wall's big svg in nearly every frame, though nothing in it was seen to move):
+  - What glides to a place (a flap, the seesaw's tilt) goes there by `glide` (`level.ts`), which lands on its target
+    exactly once it is near; a bare `x += (to - x) * k` never arrives and changed a transform by 0.0001° for good. A wheel
+    running out stops at `SPIN_REST`.
+  - A part turned by its spot's `angle` rests by `turning` (`SpotArtProps`), never by the age of its hit: a wheel turns on
+    long after its hit's wobble is over.
+  - `rest` waits for the slowest thing in the piece: the longest of all its wobbles (`wobbleSeconds` of each damping, not
+    the first one read), a glide, a hold (the UFO's rings run as long as it holds a ball).
+  - A landed thing is a piece while it falls, bounces or rises with the pile, and the snowman while it grows or waves.
+  - A part faded to nothing at rest is not drawn at all (`Piece` does it), so one turning unseen changes nothing.
+  - A tree that never changes (boards, rails) is built once with `useMemo`, and a row of bars gets only its own bars' ages.
+  - No step of the run reads the page's layout (`clientWidth`, `getBoundingClientRect`): the box's size comes from
+    `boxSize` (`level.ts`), measured again only when it changes.
+  - To find what still changes, count the mutations of the wall's svg per frame (a `MutationObserver` on the second
+    `svg.marble-camera` with `attributes`, `childList`, `subtree`), rather than guessing from the profile.
 - `track.css`: its styles (classes `run-`). While it is on, the background music is off (the run
   plays its own notes and scales).
 - Shared with the machines: `path.ts` (line, quad, arc), `parts.tsx` (Ball, Rail, BAR_COLORS) and `level.ts` (useFrames,
@@ -639,7 +693,7 @@ What each run has (spots in the order they stand in at first; stations as `swing
   Wrecking ball and toy blocks · barriers and a steamroller · concrete mixer · jackhammers · hard hats with birds.
 
 What to know when changing one:
-- A round has hardly a second to spare under 65 s in any run: what is slowed in one part is won back in another. The
+- A round has hardly two seconds to spare under 65 s in the wooden and the colour run: what is slowed in one part is won back in another. The
   first spot lies before the song's handover, so its time counts about six times in a round: something quick stands there.
   A part whose last piece is slow makes the thing crawl along the next row, which costs most: let it leave fast.
 - A part's or station's sound gets the step's (or cue's) number first: never hand it a sound function bare whose first
@@ -649,7 +703,7 @@ What to know when changing one:
 ## Every run's lower wall (22 November 2026)
 
 The wall is 1600 × 3700 (`TRACK_H`, was 2250), so a round lasts about a minute (55–65 s, simulated in `track.test.ts`).
-Rows 1–9 with shelf, barrier, switch, tunnel and second xylophone lie where they lie in every world; what stands between
+Rows 1–9 with shelf, boot, switch, tunnel and second xylophone lie where they lie in every world; what stands between
 them doesn't (see Parts and stations). After row 9 each world
 runs a lower stretch of its own, built in `trackStretches.ts` (`STRETCHES`) from a short row and the right wall and
 passed to `buildRoutes(theme)` with the world's parts and stations. Each section fires numbered cues, which the world's theme draws and sounds

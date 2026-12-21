@@ -1,8 +1,9 @@
 // Which waiting pictures are cheap to make now, and which are better kept for later (/bild-erzeugen).
 // A request to Gemini costs the same whether it brings one picture or a sheet of two or four (`--grid`), which
 // `bun run image` cuts apart. So pictures that look alike (same style, aspect, size, cut-out and references) share a
-// sheet, and each sheet goes to the engine that makes its pictures for the least money: small ones four to a 1K sheet of
-// the Lite model, big ones four to a 2K sheet of Nano Banana 2.1 (idea A-33, measured November 2026). A full sheet is
+// sheet, and each sheet goes to the size that makes its pictures for the least money: small ones four to a 1K sheet, big
+// ones four to a 2K sheet, both of Nano Banana 3 (idea A-33, measured November 2026 with Lite and 2.1; Nano Banana 3
+// since 21 December 2026, user decision, see `ENGINES`). A full sheet is
 // as cheap as it gets and is made at once, a sheet still short of pictures waits for partners, and only a picture that
 // can never share one (drawn from its own story's first picture, `alone`) is a request of its own. Used by
 // the management page and by `bun run image queue`, so this file imports nothing from the app.
@@ -17,7 +18,7 @@ export const BOOK_STYLE =
 export const CUTOUT_STYLE =
   "Children's picture-book illustration for 2–4 year olds, like a page of a printed picture book. Soft, flat, rounded shapes with thick dark plum ink outlines (#3d3045), warm friendly colours softened like gouache – still clear and easy to tell apart, never dull or grey – gentle shading. Every fox and bear wears clothes. Faces are kind and gentle, with soft eyebrows raised in a friendly curve – never slanting down towards the nose, also while someone concentrates on a task – unless the picture asks for that feeling. No text, no letters, no numbers, no speech bubbles, no frames, no book, page or paper edge drawn around the picture.";
 
-/** The pixels of a 1K picture per aspect Gemini can make (the Lite model's only size). */
+/** The pixels of a 1K picture per aspect Gemini can make. */
 export const PICTURE_1K: Record<string, [number, number]> = {
   "1:1": [1024, 1024],
   "2:3": [832, 1248],
@@ -31,7 +32,7 @@ export const PICTURE_1K: Record<string, [number, number]> = {
   "21:9": [1536, 672],
 };
 
-/** The pixels of a 2K picture per aspect (Nano Banana 2.1 with `imageSize: "2K"`; 4:3 measured as 2400 × 1792). */
+/** The pixels of a 2K picture per aspect (`imageSize: "2K"`; 4:3 measured as 2400 × 1792 from Nano Banana 2.1, Nano Banana 3's checked on its first sheet). */
 export const PICTURE_2K: Record<string, [number, number]> = {
   "1:1": [2048, 2048],
   "2:3": [1696, 2528],
@@ -60,13 +61,16 @@ export interface Engine {
 }
 
 /**
- * The engines the queue picks from, the cheapest request first. Nano Banana 2.1 asks the same for a 1K picture as Lite
- * but can make 2K, where four big pictures fit on one sheet: 0.029 $ a sheet, 0.0073 $ a 1200 × 900 picture against
- * 0.017 $ alone from Lite (A-33, research „gemini-bildpreise“).
+ * The engines the queue picks from, the cheapest request first: Nano Banana 3 at 1K and at 2K (user decision, 21
+ * December 2026: it keeps a story's things and a moving scene's background the same far better than the models before,
+ * see the skill /bild-erzeugen). Its 2K sheet costs what Nano Banana 2.1's did (0.029 $, four big pictures at 0.0073 $
+ * each, A-33); its 1K request costs the same for the picture as Lite's (0.0168 $) plus its dearer prompt and thinking
+ * tokens, about 0.019 $ against Lite's 0.017 $ – estimated from Google's prices, set to the measured one after the first
+ * batch (`bun run image` prints it). Research „gemini-bildpreise“.
  */
 export const ENGINES = {
-  lite: { model: "gemini-3.1-flash-lite-image", pixels: PICTURE_1K, price: 0.017 },
-  sheet2k: { model: "gemini-nano-banana-2.1", imageSize: "2K", thinking: "minimal", pixels: PICTURE_2K, price: 0.029 },
+  sheet1k: { model: "gemini-nano-banana-3", thinking: "minimal", pixels: PICTURE_1K, price: 0.019 },
+  sheet2k: { model: "gemini-nano-banana-3", imageSize: "2K", thinking: "minimal", pixels: PICTURE_2K, price: 0.029 },
 } satisfies Record<string, Engine>;
 
 /** One of `ENGINES`. */
@@ -95,7 +99,7 @@ export function gridAspect(aspect: string, cols: number, rows: number): string |
 }
 
 /** Roughly the longest side of one panel of this sheet (or of the whole picture), in pixels; undefined when Gemini can't make it. */
-export function panelSide(aspect: string, grid: Grid | undefined, engine: EngineId = "lite"): number | undefined {
+export function panelSide(aspect: string, grid: Grid | undefined, engine: EngineId = "sheet1k"): number | undefined {
   const [cols, rows] = grid ? gridSize(grid) : [1, 1];
   const whole = gridAspect(aspect, cols, rows);
   if (!whole) return undefined;

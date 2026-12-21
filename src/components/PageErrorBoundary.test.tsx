@@ -45,13 +45,18 @@ test("the error page shows the loading paper and two pictures, nothing to read",
   expect(html.replace(/<[^>]*>/g, "").trim()).toBe("");
 });
 
-test("the error page goes to the shelf by a real navigation and never reloads by itself", () => {
+test("the error page goes to the shelf by a real navigation, reloads only on „Nochmal“, never by itself", () => {
   const code = source("components/PageErrorBoundary.tsx");
   // Its labels are the shared ones, translated already (no new line waiting for its languages).
   expect(code).toContain("t(BACK_TO_SHELF)");
   expect(code).toContain("t(AGAIN)");
   expect(code).toContain("location.assign(routerBase())");
-  expect(code).not.toMatch(/location\.reload|setTimeout|setInterval/);
-  // „Nochmal“ loads a failed page anew: a lazy() that failed stays failed.
+  expect(code).not.toMatch(/setTimeout|setInterval|componentDidMount/);
+  // „Nochmal“ reloads the page: after a deploy the old build's chunk is gone and a failed import() stays failed, so
+  // asking for it again in place did nothing and the child was stuck (user feedback, December 2026).
+  expect(code).toContain("const reloadPage = () => location.reload();");
+  expect(code).toContain("<PageError onAgain={reloadPage} />");
+  expect(code.match(/location\.reload/g)?.length).toBe(1);
+  // A new address (the phone's back button) tries in place: a lazy() that failed stays failed without this.
   expect(code).toContain("retryFailedPages()");
 });

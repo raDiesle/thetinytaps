@@ -321,4 +321,24 @@ export const LEVEL_TEXTS: Record<MarbleLevel, { name: Localized; intro: Localize
       ru: "Нажми — и машина всё уберёт!",
     },
   },
+  carwash: {
+    name: {
+      de: "Waschanlage",
+      en: "Car Wash",
+      zh: "洗车房",
+      hi: "कार वॉश",
+      es: "Lavado de coches",
+      ar: "مغسلة السيارات",
+      ru: "Автомойка",
+    },
+    intro: {
+      de: "Tipp auf den Knopf! Dann fährt das kleine Auto in die Waschanlage.",
+      en: "Tap the button! Then the little car goes to the car wash.",
+      zh: "按一下按钮！小汽车就去洗车啦。",
+      hi: "बटन दबाओ! फिर छोटी गाड़ी धुलने जाएगी।",
+      es: "¡Toca el botón! Y el cochecito va al lavado.",
+      ar: "هيّا نضغط الزر! فتذهب السيارة الصغيرة إلى المغسلة.",
+      ru: "Нажми на кнопку — и машинка поедет на мойку!",
+    },
+  },
 };

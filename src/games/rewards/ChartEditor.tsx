@@ -3,6 +3,7 @@ import type { TargetLanguageId } from "@/content/targetLanguages";
 import { dayKey } from "@/lib/days";
 import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useAppLanguage, useT } from "@/lib/language";
+import { screenSettled } from "@/lib/tapGuard";
 import {
   type Board,
   type BoardReward,
@@ -33,8 +34,7 @@ import {
   NO_TITLE_MARK,
 } from "./board";
 import { BoardSheet, SCREEN_LOOK, type SheetLook, useRewardLabel, useTaskLabel } from "./BoardSheet";
-import { type ChartPhoto, DEFAULT_PHOTO_PLACE, PHOTO_PLACES, photoPlaceOf } from "./chartPhoto";
-import { PHOTO_NAME, PHOTO_PLACE_NAMES, PHOTO_STAYS, PhotoPlacePic } from "./ChildPhoto";
+import type { ChartPhoto } from "./chartPhoto";
 import { boardPhotos, boardWithPhotos, type OwnPhoto, planPhotos, planWithPhotos } from "./ownPhotos";
 import { bakePhoto, inStyle, recipeFor } from "./photoDraw";
 import {
@@ -51,6 +51,9 @@ import {
 } from "./photoEdit";
 import { type PhotoTarget, PhotoEditor } from "./PhotoEditor";
 import { type PhotoCardTools, PhotoTools } from "./PhotoOnCard";
+import type { ChartPaper } from "./paperShape";
+import { fixedPlan } from "./PlanPrint";
+import { PreviewMark } from "./PrintSteps";
 import { FRAME_COLOR_NAMES, FRAME_NAMES, FrameSwatch } from "./photoSwatches";
 import {
   ACTIVITIES,
@@ -105,6 +108,7 @@ import {
 } from "./daySigns";
 import { RITUALS } from "./rituals";
 import { REWARD_BOOK, SCHEDULE_BOOK, WAIT_BOOK } from "./names";
+import { useCardDrag } from "./cardDrag";
 import { EditDialog, Pick } from "./pageParts";
 import { ItemPic, LazyPictures, MarkPic, NightPic, PartyPic } from "./pictures";
 import { PrizeBack, PrizeDeco } from "./RewardField";
@@ -272,7 +276,10 @@ export function draftInSpan(span: Span, from: Draft, language: TargetLanguageId)
   // Belohnungstafel again later knows whether to bring the ice cream (`draftOfKind`).
   const reward = from.type === "board" ? from.board.reward : from.plan.reward;
   // The Tageszeiten and their signs go along: „Ganzer Tag“ stays the whole day in every span (user feedback, November 2026).
-  const parts = from.type === "board" ? boardDayParts(from.board) : dayPartsOf(from.plan);
+  // A chart that has none by its kind (a Countdown, pairs, collecting) says nothing about the day: its times of day are a
+  // new chart's, or going back from it to a Zeitplan left a day without its windows.
+  const partless = from.type === "board" ? from.board.kind === "collect" : from.plan.view === "countdown" || from.plan.view === "first-then";
+  const parts = partless ? ALL_PARTS : from.type === "board" ? boardDayParts(from.board) : dayPartsOf(from.plan);
   const signs = from.type === "board" ? from.board.signs : from.plan.signs;
   if (span.type === "plan") {
     const template = PLAN_TEMPLATES.find((tpl) => tpl.view === span.id) ?? PLAN_TEMPLATES[0];
@@ -418,7 +425,6 @@ type Editing =
   | { what: "add-task" }
   | { what: "big-day" }
   | { what: "night" }
-  | { what: "photo" }
   | { what: "part-sign"; part: Slot };
 
 /** The names of a month board's looks. */
@@ -535,8 +541,11 @@ export function withLook(draft: Draft, look: ViewLook): Draft {
   return own ? { type: "plan", plan: { ...draft.plan, weekLook: own === WEEK_LOOKS[0] ? undefined : own } } : draft;
 }
 
-/** The print view of the editor's sheet: the A4 print in colour, empty fields and no examples, as the print wizard shows it. */
+/** The print view of the editor's sheet: the print in colour on the paper chosen (`paperShape.ts`), empty fields and no examples, as the print wizard shows it. */
 export const PLAN_PROOF: PlanLook = { print: true, color: true };
+
+/** A plan's look with the empty rings its paper has under each card. */
+export const lookOn = (look: PlanLook, paper: ChartPaper): PlanLook => ({ ...look, fields: paper.fields });
 export const BOARD_PROOF: SheetLook = { print: true, color: true, colorIn: false };
 
 /** The box of the chart's looks: colours and frame now, more later (ideas in area T). */
@@ -630,14 +639,15 @@ const withSigned = (draft: Draft, change: <T extends WithSigns>(chart: T) => T):
  * „Stil“, the „Darstellung“, the colours and the frame – what a tap on the sheet changes
  * (stars, reward, cards, the day's parts) is never there twice (user feedback, November 2026). Below, the sheet itself
  * in edit mode: each card and the reward have ⚙️ and 🗑️ in their corners (`SheetAction`), a card − ＋ at its stars; a
- * tap on a card swaps it, sets its stars for a day, moves or removes it; ＋ adds one; a part's sign takes its line
- * away (the last one only its sign, which ☀️ / 🌙 bring back); the reward is swapped, removed (the stars stay) or its
- * goal set; a plan's heading is typed where it stands. `more` holds only what needs typing and has no place on the sheet
+ * tap on a card swaps it, sets its stars for a day or removes it, dragging it moves it (`useCardDrag`); ＋ adds one; a
+ * part's sign takes its line away (the last one only its sign, which ☀️ / 🌙 bring back); the reward is swapped, removed
+ * (the stars stay) or its goal set; a plan's heading is typed where it stands. `more` holds only what needs typing and has no place on the sheet
  * („Weitere Einstellungen“) – only a board has it: a plan and a Countdown have none (user feedback, November 2026: what
  * the sheet changes is never asked a second time below it; a plan's numbers went to „Stil“, 5 December 2026). Deleting a chart is its tab's 🗑️ on the page, never here.
  */
 export function ChartEditor({
   draft,
+  paper,
   onChange,
   day = new Date(),
   more,
@@ -645,6 +655,8 @@ export function ChartEditor({
   onEdit,
 }: {
   draft: Draft;
+  /** The paper it is printed on: the sheet has its shape and sets its cards out as on it, in both views. */
+  paper: ChartPaper;
   onChange: (draft: Draft) => void;
   /** The day the sheet shows. */
   day?: Date;
@@ -657,7 +669,6 @@ export function ChartEditor({
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
-  const [aspect, setAspect] = useState(1.6);
   const [editing, setEditing] = useState<Editing | null>(null);
   // The print view („Druckansicht“): the sheet as it will be printed, without the editor's tabs, examples and dashed edge.
   // The step „Stil“ always shows it (user requests, 4 and 6 December 2026: while trying looks one wants to judge the
@@ -669,6 +680,7 @@ export function ChartEditor({
   useEffect(() => setProof(false), [stage]);
   const proof = stage === "style" || proofShown;
   const bar = useRef<HTMLDivElement>(null);
+  const ratio = paper.width / paper.height;
   const showProof = () => {
     setProof(true);
     // Where the sheet lies below the screen (a phone on its side, the Stil rows filling it), the page goes down to it:
@@ -746,18 +758,17 @@ export function ChartEditor({
     setPhotoEdit(null);
     const now = latest.current;
     if (apply) return onChange(apply(now, key));
-    onChange(withChartPhoto(now, { key, place: chartOf(now).photo?.place ?? DEFAULT_PHOTO_PLACE, ratio }));
+    onChange(withChartPhoto(now, { key, ratio }));
   };
 
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setAspect(el.clientWidth / Math.max(1, el.clientHeight)));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  // A plan's cards and a week's rows are dragged to another place right on the sheet (user request, 17 December 2026).
+  const drag = useCardDrag(box, draft.type === "plan" && !proof ? draft.plan : undefined, setPlan);
 
   const onClick = (event: React.MouseEvent) => {
+    // The click a mouse sends as it lets go of a dragged card opens nothing.
+    if (drag.dragged()) return;
+    // The second click of a double click on the preview that led here lands on this sheet, maybe on a card's 🗑️.
+    if (!screenSettled()) return;
     // In the print view a tap on the sheet only brings the editor back – in „Stil“ the step „Bearbeiten“ (user request,
     // 7 December 2026: „wenn man auf die Druckansicht klickt, soll er zu ‚Bearbeiten‘ wechseln“) –, so it never changes
     // what it lands on unseen.
@@ -803,7 +814,7 @@ export function ChartEditor({
     else if (edit === "remove-part" && part) onChange(withoutTimeOfDay(draft, part as Slot));
     else if (draft.type === "plan" && edit === "add-part") setPlan(withDayParts(draft.plan, part ? withPart(dayPartsOf(draft.plan), part as Slot) : ALL_PARTS));
     else if (edit === "add-photo") pickPhoto({ child: true });
-    else if (edit === "photo") setEditing({ what: "photo" });
+    else if (edit === "photo") pickPhoto({ child: true, current: chartOf(draft).photo?.key });
     else if (edit === "delete-photo") onChange(withChartPhoto(draft, undefined));
     else if (edit === "add")
       setEditing(draft.type === "board" ? { what: "add-task" } : { what: "add", part: part as Slot | undefined, day: dayId, every: all });
@@ -1026,14 +1037,17 @@ export function ChartEditor({
             <ViewTabs proof={proof} onProof={(on) => (on ? showProof() : setProof(false))} />
           </div>
         )}
+        {/* Nothing on the sheet is changed in „Stil“: it says that it is a preview, as on the questions before. */}
+        {stage === "style" && <PreviewMark />}
         {/* In a row, like the chart on the page (`rw-main`): only there the sheet gets the box's whole height. */}
         <div className="rw-main">
-          <div className="rw-screen">
+          <div className="rw-screen" style={{ "--rw-ratio": ratio, "--rw-ratio-root": Math.sqrt(ratio) } as CSSProperties}>
             {/* The sheet's own places to tap: one listener for all of them. */}
             {/* biome-ignore lint/a11y/noStaticElementInteractions: the places inside are buttons (role, tabIndex), and Enter on one reaches this listener */}
             <div
               ref={box}
               className={`rw-screen-box rw-edit-box${proof ? " rw-proof" : ""}`}
+              onPointerDown={drag.onPointerDown}
               onClick={onClick}
               onKeyDown={(e) => e.key === "Enter" && onClick(e as unknown as React.MouseEvent)}
             >
@@ -1046,13 +1060,14 @@ export function ChartEditor({
                 <div className="rw-edit-sheet">
                   {draft.type === "plan" ? (
                     <PlanSheet
-                      plan={draft.plan}
+                      plan={proof && paper.fixed ? fixedPlan(draft.plan) : draft.plan}
                       ticks={undefined}
                       linked={NO_LINKED}
                       today={today}
                       day={day}
-                      look={proof ? PLAN_PROOF : PLAN_SCREEN}
-                      aspect={aspect}
+                      look={lookOn(proof ? PLAN_PROOF : PLAN_SCREEN, paper)}
+                      aspect={paper.aspect}
+                      ratio={paper.width / paper.height}
                       edit
                       onTitle={(title) => setPlan({ ...draft.plan, title })}
                       onRewardWords={(label) => draft.plan.reward && setPlan({ ...draft.plan, reward: { ...draft.plan.reward, label } })}
@@ -1066,7 +1081,7 @@ export function ChartEditor({
                       today={today}
                       day={day}
                       look={proof ? BOARD_PROOF : SCREEN_LOOK}
-                      aspect={aspect}
+                      aspect={paper.aspect}
                       edit
                       onTitle={(title) => setBoard({ ...draft.board, title })}
                       onRewardWords={(label) => draft.board.reward && setBoard({ ...draft.board, reward: { ...draft.board.reward, label } })}
@@ -1078,6 +1093,7 @@ export function ChartEditor({
           </div>
         </div>
       </div>
+      {drag.lifted}
       {stage === "edit" && spanOf(draft) === "week" && (
         <DayNamesChoice
           way={draft.type === "plan" ? draft.plan.dayNames : draft.board.dayNames}
@@ -1175,17 +1191,6 @@ export function ChartEditor({
               (now, key) => withSigned(now, (chart) => withPartSign(chart, part, { emoji: SLOT_EMOJI[part], photo: key })),
               from,
             );
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
-      {editing && editing.what === "photo" && (
-        <PhotoDialog
-          draft={draft}
-          onChange={onChange}
-          onReplace={() => {
-            setEditing(null);
-            pickPhoto({ child: true, current: chartOf(draft).photo?.key });
           }}
           onClose={() => setEditing(null)}
         />
@@ -2405,54 +2410,6 @@ function TitleMarkDialog({ draft, onChange, onClose }: { draft: Draft; onChange:
         {MARKS.map((mark) => (
           <Pick key={mark.id} selected={current === mark.id} onClick={() => set(mark.id)} emoji={<MarkPic mark={mark} />} label={t(mark.label)} />
         ))}
-      </div>
-    </EditDialog>
-  );
-}
-
-/**
- * The photo of the child tapped (or its ⚙️): where it sits on the sheet, or another photo in its place – its 🗑️ is on
- * the sheet, never here as well.
- */
-function PhotoDialog({ draft, onChange, onReplace, onClose }: { draft: Draft; onChange: (draft: Draft) => void; onReplace: () => void; onClose: () => void }) {
-  const t = useT();
-  const photo = chartOf(draft).photo;
-  if (!photo) return null;
-  const place = photoPlaceOf(photo);
-  return (
-    <EditDialog title={t(PHOTO_NAME)} onClose={onClose}>
-      <div
-        className="rw-picks rw-picks-tiles rw-portrait-places"
-        role="group"
-        aria-label={t({ en: "Where it sits", de: "Wo es sitzt", zh: "位置", hi: "कहाँ रहे", es: "Dónde va", ar: "مكانها", ru: "Где расположить" })}
-      >
-        {PHOTO_PLACES.map((id) => (
-          <Pick
-            key={id}
-            selected={id === place}
-            onClick={() => {
-              onChange(withChartPhoto(draft, { ...photo, place: id }));
-              onClose();
-            }}
-            emoji={<PhotoPlacePic place={id} />}
-            label={t(PHOTO_PLACE_NAMES[id])}
-          />
-        ))}
-      </div>
-      <div className="rw-edit-row rw-portrait-row">
-        <button type="button" className="rw-portrait-replace" onClick={onReplace}>
-          <span aria-hidden>✂️</span>{" "}
-          {t({
-            en: "Cut, frame or change the photo",
-            de: "Foto zuschneiden, rahmen oder wechseln",
-            zh: "裁剪、加框或更换照片",
-            hi: "फ़ोटो काटें, फ़्रेम लगाएँ या बदलें",
-            es: "Recortar, enmarcar o cambiar la foto",
-            ar: "قصّ الصورة أو تأطيرها أو تغييرها",
-            ru: "Обрезать, оформить или заменить фото",
-          })}
-        </button>
-        <span className="rw-portrait-note">{t(PHOTO_STAYS)}</span>
       </div>
     </EditDialog>
   );

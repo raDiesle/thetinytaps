@@ -372,25 +372,54 @@
   justify-content: center;
   /* Never more than `PART_SIGN_SHARE` of the sheet's width: on an upright poster a row is taller than its share of the
      width, and a square of its whole height took more than half of it, pressing the cards into strips (7 December 2026). */
-  height: min(84%, 30cqw);
+  /* And never taller than one of its cards (`--pl-sign`, `--rows` from `dayLayout`), so it leaves them the width. */
+  height: min(90% / var(--rows, 1), 26cqw, var(--pl-sign, 26cqw));
   aspect-ratio: 1;
   container-type: size;
 }
 
 /* The picture's box inside the sign measures the sign: on the sign itself, its own container, 80cqh measured the
    next container up and blew an emoji up past the sheet (user feedback, 7 December 2026). */
-.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in {
+.pl-part > .pl-part-sign > .pl-part-sign-in {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: 80cqh;
+  font-size: 72cqh;
 }
 
-.pl-row-named > .pl-part > .pl-part-sign > .pl-part-sign-in > .rw-pic {
+.pl-part > .pl-part-sign > .pl-part-sign-in > .rw-pic {
   width: 100%;
   height: 100%;
+}
+
+/* The sign stands on a plate of its own (user feedback, 17 December 2026: cut out and laid straight on the painted
+   ground, its hill and clouds ran into the meadow's flowers behind it): nothing of the ground shows through, its edge is
+   its time of day's colour (the morning's orange, midday's green, the evening's blue) with a white rim round it. Rounder
+   than a card and never in a card's colour, so it isn't taken for a thing to do. The clock is a face with an edge of its
+   own and needs none. */
+.pl-part-sign-in:not(:has(> .rw-clock-sign)) {
+  --pl-sign-tint: var(--pl-tint, var(--rw-tint-day));
+  --pl-sign-edge: #5fa777;
+  box-sizing: border-box;
+  padding: 4cqmin;
+  border: max(2px, 3cqmin) solid var(--pl-sign-edge);
+  border-radius: 20cqmin;
+  background: color-mix(in srgb, var(--pl-sign-tint) 45%, #fff);
+  box-shadow: 0 0 0 max(2px, 2.5cqmin) #fff;
+}
+
+.rw-tint-morning .pl-part-sign-in:not(:has(> .rw-clock-sign)) {
+  --pl-sign-edge: #e5935a;
+}
+
+.rw-tint-evening .pl-part-sign-in:not(:has(> .rw-clock-sign)) {
+  --pl-sign-edge: #6f86cf;
+}
+
+.pl-part-sign-in:not(:has(> .rw-clock-sign)) > .rw-pic {
+  border-radius: 13cqmin;
 }
 
 /* A part's cards in one line, each as tall as the row and square, smaller only when many share it. */
@@ -408,6 +437,17 @@
   align-self: center;
   height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1));
   min-width: 0;
+}
+
+/* Cards in several rows keep their shape in their places too, as big as the grid's cells let them. */
+.pl-steps.pl-fit {
+  container-type: size;
+  min-width: 0;
+}
+
+.pl-steps.pl-fit > .pl-slot {
+  align-self: center;
+  height: min(100%, 100cqw / var(--n, 1) / var(--ratio, 1));
 }
 
 /* A part's line shorter than the sheet is wide: its cards spread over it, never all on the left with the sheet's right
@@ -429,16 +469,17 @@
 }
 
 /*
- * Jetzt – Dann with a marker: every card keeps its place, leaving room below it for the marker – an arrow cut out of
- * card, as one at home would be (`PaperArrow`) – which points up at the card to do, its tip over the card's lower edge
- * (no word stands there). It slides on after a tap (PlanScreen).
+ * Jetzt – Dann with a marker: every card keeps its place, and the marker – an arrow cut out of card, as one at home
+ * would be (`PaperArrow`) – points up at the card to do, lying over the card's lower edge and reaching into the gap
+ * below it (no word stands there). It slides on after a tap (PlanScreen). Only a narrow strip is kept for it: a sixth of
+ * every card's height once stood empty under the pictures (user request, 17 December 2026).
  */
 .pl-marked .pl-slot {
   position: relative;
 }
 
 .pl-marked .pl-slot > .pl-card {
-  margin: 1.5cqmin 1.5cqmin 17cqmin;
+  margin: 1.5cqmin 1.5cqmin 5cqmin;
 }
 
 .pl-paper-arrow {
@@ -449,14 +490,193 @@
 .pl-marker {
   position: absolute;
   z-index: 1;
-  bottom: 0;
+  bottom: -5cqmin;
   left: 50%;
-  width: 30cqmin;
-  height: 36cqmin;
+  width: 24cqmin;
+  height: 28.8cqmin;
   translate: -50% 0;
   rotate: -7deg;
   filter: drop-shadow(0 0.8cqmin 0.8cqmin #0004);
   pointer-events: none;
+}
+
+/*
+ * A day's times of day as bands joined edge to edge over the whole sheet (`DayBands`; user decision, 17 December 2026):
+ * no gap between them, no row for the photo, hardly any margin round the heading, so the height is the pictures'. Every
+ * size comes from `dayLayout` in hundredths of the sheet's shorter side, `--pl-u` – smaller where the sheet's real shape
+ * differs a little, so nothing ever runs out of it. Only used on elements whose nearest container is the sheet.
+ */
+.rw-sheet.pl-banded {
+  --pl-u: min(100cqw / var(--pl-sheet-w), 100cqh / var(--pl-sheet-h));
+  position: relative;
+  gap: 0;
+  padding: 0;
+}
+
+/* The heading's strip, one line beside the photo. */
+.rw-head.pl-day-head {
+  box-sizing: border-box;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding-block: 0;
+  padding-inline-end: calc(var(--pl-u) * 2);
+}
+
+.pl-day-head :is(.rw-title, .rw-title-mark:not(.rw-ghost)) {
+  font-size: var(--pl-title);
+  white-space: nowrap;
+}
+
+/* The photo at the top of the signs' column, over the heading's strip and the morning's band. */
+.pl-day-head > .rw-portrait {
+  --rw-portrait-h: var(--pl-photo-h);
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--pl-u) * 1);
+  left: calc(var(--pl-u) * 1);
+  margin: 0;
+  rotate: -1.5deg;
+}
+
+/* While it is made: ⚙️ on the photo's lower corner, clear of the heading's sign beside its upper one. */
+.pl-day-head > .rw-portrait > .rw-act-right {
+  top: auto;
+  right: 4%;
+  bottom: 4%;
+}
+
+/* Without a photo the example hangs from the strip's top, hardly lower than it: its place on paper is the cards'. */
+.rw-head.pl-day-head .rw-portrait.rw-portrait-example {
+  --rw-portrait-h: max(44px, 8.4cqmin);
+  --rw-act: 24px;
+  z-index: 3;
+  align-self: flex-start;
+  margin-top: max(4px, 0.8cqmin);
+}
+
+.pl-dayview.pl-bands {
+  gap: 0;
+}
+
+.pl-row.pl-row-part.pl-band {
+  position: relative;
+  box-sizing: border-box;
+  flex-basis: 0;
+  gap: 0;
+  padding: 0;
+  border-top: calc(var(--pl-u) * 0.35) solid color-mix(in srgb, var(--rw-ink) 32%, transparent);
+  border-radius: 0;
+}
+
+/* The bands reach the sheet's edges: the last one follows its round corners. */
+.pl-row.pl-row-part.pl-band:last-child {
+  border-radius: 0 0 calc(var(--pl-u) * 3.2) calc(var(--pl-u) * 3.2);
+}
+
+.pl-band-sign {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.pl-band-sign > .pl-part {
+  position: relative;
+  flex: none;
+  padding: 0;
+}
+
+.pl-band-sign > .pl-part > .pl-part-sign {
+  display: flex;
+  flex: none;
+  width: var(--pl-sign);
+  aspect-ratio: 1;
+  container-type: size;
+}
+
+/* Without signs the pale „＋ Zeichen“ and its 🗑️ stand side by side, and with no photo either there is no column for them:
+   they lie over the first card's lower corner, where it has no button of its own, so the cards keep the print's places. */
+.pl-band-sign > .pl-part:has(> .pl-part-none) {
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pl-band-sign .pl-part-none {
+  width: clamp(2.1rem, 9cqmin, 4.4rem);
+}
+
+.pl-band-bare > .pl-part {
+  position: absolute;
+  z-index: 3;
+  bottom: 2px;
+  left: 2px;
+}
+
+.pl-band-bare .pl-part-none {
+  background: var(--rw-paper, #fff);
+}
+
+.pl-band > .pl-steps.pl-band-cards {
+  justify-content: start;
+  row-gap: 0;
+  margin: 0;
+}
+
+/* Every card of the day has this one size, whatever its band (`plan.test.ts`). */
+.pl-band > .pl-steps.pl-band-cards > .pl-slot {
+  align-self: center;
+  justify-self: stretch;
+  height: var(--pl-place);
+  aspect-ratio: auto;
+}
+
+.pl-marked.pl-bands .pl-slot > .pl-card {
+  margin: 0.75cqmin;
+}
+
+/* The reward at the end of a row of cards, as tall as they are. */
+.pl-goal-spot {
+  position: absolute;
+  right: calc(var(--pl-u) * 1.3);
+  display: flex;
+  translate: 0 -50%;
+}
+
+.pl-goal-spot > .pl-goal {
+  flex: 1;
+  margin: 0;
+}
+
+/* A frame with a line inside its border: drawn over the bands, which reach the sheet's edge. */
+.rw-sheet.rw-frame-wide.pl-banded {
+  box-shadow: none;
+}
+
+.rw-sheet.rw-frame-wide.pl-banded::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: 2.2cqmin;
+  box-shadow: inset 0 0 0 0.5cqmin var(--rw-ink, #222);
+  pointer-events: none;
+}
+
+/* While it is made: a time of day taken away is a slip on the line where its band would be, so the others keep the
+   print's height. */
+.pl-bands > .pl-part-add {
+  position: relative;
+  z-index: 4;
+  align-self: center;
+  height: 28px;
+  min-height: 0;
+  margin-block: -14px;
+  padding-inline: 0.8em;
+  border-radius: 999px;
+  background: var(--rw-paper, #fff);
 }
 
 .pl-marked .pl-card.now {
@@ -1151,6 +1371,23 @@
 
   .pl-whead > .pl-insert-column {
     left: 0;
+  }
+}
+
+/* Many rows on paper standing upright: a row head too low for both one over the other has 🗑️ in its top left corner, as
+   a card has, and where it is too narrow for that as well the two are smaller. */
+@container (min-width: 54px) and (max-width: 68px) and (max-height: 58px) {
+  .pl-whead > .rw-act-delete {
+    top: calc(-1 * var(--pl-frame));
+    right: auto;
+    bottom: auto;
+    left: calc(-1 * var(--pl-frame));
+  }
+}
+
+@container (max-width: 53.98px) and (max-height: 58px) {
+  .pl-whead > :is(.rw-act-swap, .rw-act-delete) {
+    --rw-act: 24px;
   }
 }
 
@@ -2214,6 +2451,7 @@
 }
 
 .pl-cd-day.pl-add {
+  aspect-ratio: auto;
   justify-content: center;
   border-style: dashed;
   color: var(--rw-ink);
@@ -2481,6 +2719,14 @@
   top: 50%;
 }
 
+/* On the big day's corner in a month whose last day is a Sunday (`MonthNights`). */
+.pl-insert-row.pl-cd-more {
+  --pl-plus: 26px;
+  top: 100%;
+  left: 100%;
+  translate: -60% -60%;
+}
+
 .pl-insert-row.before {
   right: calc(100% + var(--pl-insert-room, 40px) / 2);
   translate: 50% -50%;
@@ -2588,6 +2834,16 @@
   margin-inline: -0.5cqmin;
 }
 
+/* Before the first of several rows the ＋ lies wholly on the cards' side: half of it lay over the ⇄ of the part's sign. */
+.pl-row-named > .pl-steps.pl-gap-grid > .pl-gap:first-child > .pl-gap-add {
+  left: clamp(12px, 2cqmin, 17px);
+}
+
+/* Nor do a card's − ＋ hang down onto the ⇄ of the card in the row below: there they lie further up on their own card. */
+.pl-steps.pl-gap-grid .pl-card > .pl-star-step {
+  bottom: calc(-0.15 * var(--pl-step));
+}
+
 .pl-gap {
   position: relative;
   display: flex;
@@ -2691,8 +2947,18 @@
   background: color-mix(in srgb, var(--pl-tint) 15%, transparent);
 }
 
-.pl-row.pl-row-part + .pl-row.pl-row-part {
+.pl-row.pl-row-part:not(.pl-band) + .pl-row.pl-row-part {
   border-top: none;
+}
+
+/* Joined bands tell themselves apart by their tint alone: fuller, with a line between them and no edge of their own. */
+.pl-row.pl-row-part.pl-band:is(.rw-tint-morning, .rw-tint-day, .rw-tint-evening) {
+  background: color-mix(in srgb, var(--pl-tint) 72%, #fff);
+  box-shadow: none;
+}
+
+.rw-grounded .pl-row.pl-row-part.pl-band:is(.rw-tint-morning, .rw-tint-day, .rw-tint-evening) {
+  background: color-mix(in srgb, var(--pl-tint) 42%, transparent);
 }
 
 /*
@@ -2766,4 +3032,73 @@
 
 .pl-cut-arrow-words {
   max-width: 120mm;
+}
+
+/* ---------- Dragging a card to another place while a plan is made (`cardDrag.tsx`) ---------- */
+
+/* Grabbed to move it, tapped to swap it; a finger resting on it lifts it and never marks words or opens the browser's
+   menu. The words typed on an own photo stay a field to type in. */
+.pl-editing:not(.pl-view-countdown) :is(.pl-card, .pl-whead, .pl-wcell, .pl-wpic, .pl-whead > .pl-emoji) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.pl-editing :is(.pl-card, .pl-whead) input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Its place keeps it pale while it is in the hand. */
+.pl-editing :is(.pl-card, .pl-whead, .pl-wcell)[data-lifted] {
+  opacity: 0.35;
+}
+
+/* The picture in the hand, over everything, moved by its transform. */
+.pl-drag-hand {
+  container-type: size;
+  position: fixed;
+  z-index: var(--z-menu-sheet);
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pl-drag-pic {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-emoji);
+  font-size: 66cqmin;
+  line-height: 1;
+}
+
+.pl-drag-pic .rw-pic {
+  width: 88cqmin;
+  height: 88cqmin;
+}
+
+/* Where it will go: a bar between two cards, or a frame round an empty place. */
+.pl-drop-mark {
+  position: fixed;
+  z-index: var(--z-menu-sheet);
+  border-radius: 999px;
+  background: #e8590c;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.pl-drop-mark.place {
+  box-sizing: border-box;
+  border: 5px solid #e8590c;
+  border-radius: 14px;
+  background: none;
 }

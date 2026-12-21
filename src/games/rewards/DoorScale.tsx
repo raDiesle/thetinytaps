@@ -11,6 +11,17 @@ const FLOOR = 240;
 /** Where a print hangs: its lower edge at a small child's eye. */
 const LOWER_EDGE = 85;
 
+/** A magnifier with a plus: a tap shows the print big (user request, 17 December 2026: nothing said the drawing can be tapped). */
+function ZoomSign() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M14.4 14.4 L19 19" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="10.5" cy="10.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M10.5 8 v5 M8 10.5 h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /**
  * A wall with a door and the print hung beside it at true size: an A4 page, a photo print or a poster, so „30 × 40“
  * means something. `width` and `height` in centimetres; `picture` is drawn on the print where there is one (the poster
@@ -87,6 +98,9 @@ export function DoorScale({
       {onOpen ? (
         <button type="button" className="rw-door-open" onClick={onOpen} title={openLabel} aria-label={openLabel}>
           {drawing}
+          <span className="rw-door-zoom" style={{ left: `${((x + width) / room) * 100}%`, top: `${((y + height) / (FLOOR + 8)) * 100}%` }}>
+            <ZoomSign />
+          </span>
         </button>
       ) : (
         drawing

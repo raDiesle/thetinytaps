@@ -1,22 +1,20 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { screenTap } from "@/lib/tapGuard";
-import { NOW_WAYS } from "./catalog";
-import { BackArrowIcon, DESIGN, PRINT } from "./pageParts";
+import { BackArrowIcon, DESIGN, PencilIcon, PRINT, PrinterIcon } from "./pageParts";
 import { EXTRA_WORDS, GUIDE } from "./PrintGuide";
-import { type CardsMedium, MAX_TICK_FIELDS, type NowMark, type PrintExtra, type PrintMedium, type PrintWay, type TickWay } from "./settings";
-import { MarkerLink, StickerLink } from "./shopLinks";
+import { type CardsMedium, MAX_TICK_FIELDS, type PrintExtra, type PrintMedium, type PrintWay } from "./settings";
 
 // Making a chart as a wizard (user request, 3 December 2026: „das Drucken mehr als Wizard aufbauen, mit visuellen
 // Hilfen bei jedem Schritt … ggf. mit Vor- und Nachteilen der Wahl“): the chart's content is changed, then its style,
 // then it is decided whether it is printed or used on the screen, and for paper whether its cards stay fixed or can be
-// swapped, where it is printed, how it is marked, and last it is printed – the pages as they come out shown only there,
+// swapped, where it is printed, and last it is printed – the pages as they come out shown only there,
 // at the end of the questions. Each choice is a card with a small drawing of what it makes and its pros (✓) and cons
 // (–). A stepper names every step in one word (user request, 6 December 2026: „einen schönen Wizard-Stepper, der mit
 // einem Wort jeden Schritt beschreibt“, replacing the bare „Weiter“ of 5 December).
 
 /** The steps of making a chart, in their order. */
-export type MakeStep = "edit" | "style" | "output" | "way" | "medium" | "finish" | "print" | "guide";
+export type MakeStep = "edit" | "style" | "output" | "way" | "medium" | "print" | "guide";
 
 /** A step of the stepper: the wizard (＋ Neu) asks the kind and the view before the chart's own steps. */
 export type WizardStep = "kind" | "span" | MakeStep;
@@ -55,15 +53,6 @@ const STEP_NAMES: Record<MakeStep, Texts> = {
     ar: "أين تُطبع البطاقات؟",
     ru: "Где печатать карточки?",
   },
-  finish: {
-    en: "Frame & marking",
-    de: "Rahmen & Markieren",
-    zh: "相框和标记",
-    hi: "फ़्रेम और निशान",
-    es: "Marco y marcas",
-    ar: "الإطار والعلامات",
-    ru: "Рамка и отметки",
-  },
   print: PRINT,
   guide: GUIDE,
 };
@@ -91,7 +80,6 @@ export const STEP_WORDS: Record<WizardStep, EnglishFirst> = {
   output: { en: "Use", de: "Nutzung", zh: "用途", hi: "उपयोग", es: "Uso", ar: "الاستخدام", ru: "Режим" },
   way: { en: "Cards", de: "Karten", zh: "卡片", hi: "कार्ड", es: "Tarjetas", ar: "البطاقات", ru: "Карточки" },
   medium: { en: "Format", de: "Format", zh: "规格", hi: "आकार", es: "Formato", ar: "المقاس", ru: "Формат" },
-  finish: { en: "Extras", de: "Extras", zh: "细节", hi: "अतिरिक्त", es: "Extras", ar: "الإضافات", ru: "Детали" },
   print: { en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट", es: "Imprimir", ar: "الطباعة", ru: "Печать" },
   guide: GUIDE,
 };
@@ -109,32 +97,163 @@ export const STEP_ADDRESS: Record<WizardStep, string> = {
   output: "nutzung",
   way: "karten",
   medium: "format",
-  finish: "extras",
   print: "drucken",
   guide: "anleitung",
 };
 
 /**
+ * What to do on each step, one sentence in the stepper's bubble under the step shown (user request, 21 December 2026:
+ * „einen Satz bei jedem Wizard-Stepper schreiben, was zu tun ist … es muss klar sein, was im jeweiligen Schritt gemacht
+ * werden muss, also z. B. eine option auswählen“), in every app language.
+ */
+export const STEP_TODO: Record<WizardStep, EnglishFirst> = {
+  kind: {
+    en: "Pick what you'd like to make, then click “Next”.",
+    de: "Wählen Sie aus, was Sie erstellen möchten, und klicken Sie dann auf „Weiter“.",
+    zh: "请选择您想做的表，然后点击“下一步”。",
+    hi: "चुनिए कि आप क्या बनाना चाहते हैं, फिर “आगे” पर क्लिक कीजिए।",
+    es: "Elija qué quiere crear y luego haga clic en “Siguiente”.",
+    ar: "اختاروا ما تريدون صنعه، ثم انقروا على «التالي».",
+    ru: "Выберите, что вы хотите сделать, и нажмите «Далее».",
+  },
+  span: {
+    en: "Pick how much time the chart shows, then click “Next”.",
+    de: "Wählen Sie, welchen Zeitraum der Plan zeigt, und klicken Sie dann auf „Weiter“.",
+    zh: "请选择表上显示多长时间，然后点击“下一步”。",
+    hi: "चुनिए कि चार्ट कितना समय दिखाए, फिर “आगे” पर क्लिक कीजिए।",
+    es: "Elija cuánto tiempo muestra la tabla y luego haga clic en “Siguiente”.",
+    ar: "اختاروا المدة التي تعرضها اللوحة، ثم انقروا على «التالي».",
+    ru: "Выберите, какой срок показывает таблица, и нажмите «Далее».",
+  },
+  edit: {
+    en: "Make the chart your own right here: click a picture or a text to change it, ＋ adds a new one.",
+    de: "Hier gestalten Sie den Plan: Klicken Sie auf ein Bild oder einen Text, um es zu ändern – ＋ fügt etwas hinzu.",
+    zh: "在这里制作您的表：点击图片或文字即可修改，点 ＋ 可以添加。",
+    hi: "यहीं चार्ट बनाइए: बदलने के लिए किसी तस्वीर या शब्दों पर क्लिक कीजिए, ＋ से कुछ नया जोड़िए।",
+    es: "Aquí diseña su tabla: haga clic en una imagen o un texto para cambiarlo; ＋ añade algo nuevo.",
+    ar: "هنا تصمّمون لوحتكم: انقروا على صورة أو نص لتغييره، و＋ يضيف شيئًا جديدًا.",
+    ru: "Здесь вы оформляете таблицу: нажмите на картинку или текст, чтобы изменить их, ＋ добавляет новое.",
+  },
+  style: {
+    en: "Pick how the chart looks. The preview shows each choice right away.",
+    de: "Wählen Sie, wie der Plan aussieht. Die Vorschau zeigt jede Wahl sofort.",
+    zh: "请选择表的样式，预览会立刻显示每个选择。",
+    hi: "चुनिए कि चार्ट कैसा दिखे। झलक में हर बदलाव तुरंत दिखता है।",
+    es: "Elija cómo se ve la tabla. La vista previa muestra cada opción al instante.",
+    ar: "اختاروا شكل اللوحة، وستعرض المعاينة كل اختيار فورًا.",
+    ru: "Выберите, как выглядит таблица. Предпросмотр сразу показывает каждый выбор.",
+  },
+  output: {
+    en: "Pick whether to print the chart or use it on this screen.",
+    de: "Wählen Sie, ob Sie den Plan ausdrucken oder hier am Bildschirm nutzen.",
+    zh: "请选择把表打印出来，还是在屏幕上使用。",
+    hi: "चुनिए कि चार्ट प्रिंट करना है या इसी स्क्रीन पर इस्तेमाल करना है।",
+    es: "Elija si quiere imprimir la tabla o usarla en esta pantalla.",
+    ar: "اختاروا بين طباعة اللوحة واستخدامها على هذه الشاشة.",
+    ru: "Выберите, распечатать таблицу или пользоваться ею на экране.",
+  },
+  way: {
+    en: "Pick whether the pictures stay printed on the chart or become cards to swap.",
+    de: "Wählen Sie, ob die Bilder fest auf dem Plan stehen oder als Karten austauschbar sind.",
+    zh: "请选择图片直接印在表上，还是做成可以更换的卡片。",
+    hi: "चुनिए कि तस्वीरें चार्ट पर पक्की छपें या बदलने लायक कार्ड बनें।",
+    es: "Elija si las imágenes van impresas fijas en la tabla o en tarjetas intercambiables.",
+    ar: "اختاروا أن تكون الصور مطبوعة ثابتة على اللوحة أو بطاقات قابلة للتبديل.",
+    ru: "Выберите, будут картинки напечатаны прямо на таблице или станут сменными карточками.",
+  },
+  medium: {
+    en: "Pick where the cards to cut out are printed.",
+    de: "Wählen Sie, wo die Karten zum Ausschneiden gedruckt werden.",
+    zh: "请选择要剪下的卡片在哪里打印。",
+    hi: "चुनिए कि काटने वाले कार्ड कहाँ प्रिंट हों।",
+    es: "Elija dónde se imprimen las tarjetas para recortar.",
+    ar: "اختاروا مكان طباعة البطاقات التي ستقصّونها.",
+    ru: "Выберите, где печатать карточки для вырезания.",
+  },
+  print: {
+    en: "Set what you need, then save or print the pictures. The guide comes after.",
+    de: "Stellen Sie ein, was Sie brauchen, und speichern oder drucken Sie die Bilder. Danach folgt die Anleitung.",
+    zh: "设置好您需要的内容，然后保存或打印图片。之后是使用说明。",
+    hi: "जो चाहिए वह चुनिए, फिर तस्वीरें सेव या प्रिंट कीजिए। उसके बाद गाइड आती है।",
+    es: "Ajuste lo que necesite y guarde o imprima las imágenes. Después viene la guía.",
+    ar: "اضبطوا ما تحتاجونه، ثم احفظوا الصور أو اطبعوها. بعد ذلك يأتي الدليل.",
+    ru: "Настройте нужное и сохраните или распечатайте картинки. Потом — инструкция.",
+  },
+  guide: {
+    en: "Follow the guide from the printout to the chart on the wall.",
+    de: "Folgen Sie der Anleitung vom Ausdruck bis zur Tafel an der Wand.",
+    zh: "按照说明，从打印出来一直做到把表挂上墙。",
+    hi: "गाइड के साथ चलिए: प्रिंट से लेकर दीवार पर लगे चार्ट तक।",
+    es: "Siga la guía desde la impresión hasta la tabla en la pared.",
+    ar: "اتبعوا الدليل من الطباعة حتى اللوحة على الحائط.",
+    ru: "Следуйте инструкции — от распечатки до таблицы на стене.",
+  },
+};
+
+/** „Schritt 3 von 9“ at the start of the bubble: `{n}` the step shown, `{m}` how many there are. */
+const STEP_OF: EnglishFirst = {
+  en: "Step {n} of {m}",
+  de: "Schritt {n} von {m}",
+  zh: "第 {n} 步，共 {m} 步",
+  hi: "{m} में से चरण {n}",
+  es: "Paso {n} de {m}",
+  ar: "الخطوة {n} من {m}",
+  ru: "Шаг {n} из {m}",
+};
+
+/**
+ * The stepper's two groups (user request, 21 December 2026: „alle Schritte, die mit Drucken zu tun haben, könnte man
+ * kategorisiert visualisiert anzeigen“): the chart made – kind, view, content, style – and then used or printed.
+ */
+const STEP_GROUPS: { id: "make" | "print"; steps: WizardStep[]; label: EnglishFirst }[] = [
+  {
+    id: "make",
+    steps: ["kind", "span", "edit", "style"],
+    label: {
+      en: "Design the chart",
+      de: "Plan gestalten",
+      zh: "设计表格",
+      hi: "चार्ट बनाइए",
+      es: "Diseñar la tabla",
+      ar: "تصميم اللوحة",
+      ru: "Оформить таблицу",
+    },
+  },
+  {
+    id: "print",
+    steps: ["output", "way", "medium", "print", "guide"],
+    label: {
+      en: "Use & print",
+      de: "Nutzen & drucken",
+      zh: "使用和打印",
+      hi: "इस्तेमाल और प्रिंट",
+      es: "Usar e imprimir",
+      ar: "الاستخدام والطباعة",
+      ru: "Использовать и печатать",
+    },
+  },
+];
+
+/**
  * The steps a chart goes through: its content in the editor, its style, the question „print or on screen?“ (which
  * asks for paper at once where the sheet is printed, user request, 6 December 2026), then the way where it may have
  * cards (a Countdown has none), where the cards to cut out are printed (`cutOut`: only where they are swapped), the
- * frame and marking where there is something to choose (`finish`: a Jetzt – Dann's arrow, field,
- * stickers or pen), the print, and last the guide from the print to the chart on the wall (`PrintGuide`, user request,
- * 7 December 2026).
+ * print – with how a Jetzt – Dann is marked on its tiles (`PrintTips`; a step „Extras“ before it asked the same a second
+ * time and was taken out, user request, 17 December 2026) –, and last the guide from the print to the chart on the wall
+ * (`PrintGuide`, user request, 7 December 2026).
  */
-export const makeSteps = (cards: boolean, cutOut: boolean, finish: boolean): MakeStep[] => [
+export const makeSteps = (cards: boolean, cutOut: boolean): MakeStep[] => [
   "edit",
   "style",
   "output",
   ...(cards ? (["way"] as const) : []),
   ...(cards && cutOut ? (["medium"] as const) : []),
-  ...(finish ? (["finish"] as const) : []),
   "print",
   "guide",
 ];
 
 /** Every step in its order, whatever a chart skips. */
-const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "finish", "print", "guide"];
+const ALL_STEPS: MakeStep[] = ["edit", "style", "output", "way", "medium", "print", "guide"];
 
 /** The step shown for one the chart lacks (a choice changed it away): the next one it has, else the guide. */
 export const nextStepIn = (steps: MakeStep[], step: MakeStep): MakeStep => ALL_STEPS.slice(ALL_STEPS.indexOf(step)).find((s) => steps.includes(s)) ?? "guide";
@@ -149,8 +268,8 @@ export const stepAfter = (step: MakeStep): MakeStep => ALL_STEPS[ALL_STEPS.index
  * step be tapped, where the chart is made already (under „Bearbeiten“). **„Zurück“ and „Weiter“ stand side by side at
  * the row's start on every step** (user requests, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“,
  * then „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘ und Text soll immer gleich
- * ‚Weiter‘ heißen“), both in the row's own height so it grows no taller: „Zurück“ one step back, „Weiter“ (`next`) on
- * with the answer picked on the step – always that one word, never „Weiter zu Stil“ –, yellow, and glowing plainly once
+ * ‚Weiter‘ heißen“), and the row grows no taller for them: „Zurück“ one step back, „Weiter“ (`next`) on
+ * with the answer picked on the step – always that one word, never „Weiter zu Stil“ –, big and green, and glowing plainly once
  * something was picked or changed on the step (`changed`, `NextButton`). Where a step has no way back (the first) or on
  * (the print) its button's place stays, unseen, so the steps never move. The picked card's own „Weiter“ and a second
  * tap on it go on too (`OptionCard onNext`). **Nothing moves from step to step** (user feedback, 6 December 2026: „dass die Position
@@ -164,6 +283,7 @@ export function StepRow({
   onStep,
   free,
   reached,
+  been,
   next,
 }: {
   steps: WizardStep[];
@@ -172,6 +292,8 @@ export function StepRow({
   free?: boolean;
   /** The furthest step reached before (the wizard, back on an earlier step): it and those before it can be tapped too. */
   reached?: WizardStep;
+  /** The steps after the wizard's own gone through before on this chart (Nutzung, Karten, Drucken …): done too, wherever one went back to. */
+  been?: WizardStep[];
   /** „Weiter“ beside „Zurück“: on with the step's answer; none on the last step. */
   next?: StepNext;
 }) {
@@ -196,39 +318,72 @@ export function StepRow({
         <span className="rw-step-back-word">{t(BACK)}</span>
       </button>
       <NextButton step={step} next={next} />
-      <ol className="rw-stepper">
-        {steps.map((s, i) => {
-          // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
-          const state = i === at ? "now" : i < at || i <= upTo ? "done" : "later";
-          // On „Drucken“ the guide after it glows red and is a tap away (user request, 7 December 2026: „irgendwo muss
-          // groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten lassen“).
-          const beckon = step === "print" && s === "guide";
-          const open = i !== at && (i < at || i <= upTo || !!free || beckon);
-          const inner = (
-            <>
-              <span className="rw-stepper-dot" aria-hidden>
-                {state === "done" ? <StepTick /> : i + 1}
+      {/* The steps in their two groups, and under them a bubble pointing at the step shown, saying what to do there. */}
+      <div className="rw-stepper-wrap" style={{ "--rw-at": at, "--rw-steps": steps.length } as CSSProperties}>
+        <div className="rw-stepper-groups" aria-hidden>
+          {STEP_GROUPS.map((group) => {
+            const span = steps.filter((s) => group.steps.includes(s)).length;
+            return span ? (
+              <span key={group.id} className={`rw-stepper-group rw-stepper-group-${group.id}`} style={{ gridColumn: `span ${span}` }}>
+                <span className="rw-stepper-group-name">
+                  {group.id === "make" ? <PencilIcon /> : <PrinterIcon />}
+                  {t(group.label)}
+                </span>
               </span>
-              <span className="rw-stepper-word">{t(STEP_WORDS[s])}</span>
-            </>
-          );
-          return (
-            <li
-              key={s}
-              className={`rw-stepper-step rw-stepper-${state}${open ? " rw-stepper-open" : ""}${beckon ? " rw-stepper-beckon" : ""}`}
-              aria-current={state === "now" ? "step" : undefined}
-            >
-              {open ? (
-                <button type="button" title={`${t(GO_TO_STEP)}: ${name(s)}`} onClick={() => onStep(s)}>
-                  {inner}
-                </button>
-              ) : (
-                <span title={name(s)}>{inner}</span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+            ) : null;
+          })}
+        </div>
+        <ol className="rw-stepper">
+          {steps.map((s, i) => {
+            // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
+            const done = i < at || i <= upTo || !!been?.includes(s);
+            const state = i === at ? "now" : done ? "done" : "later";
+            // On „Drucken“ the guide after it glows red and is a tap away (user request, 7 December 2026: „irgendwo muss
+            // groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten lassen“) –
+            // until it was seen, then it is green like every step done.
+            const beckon = step === "print" && s === "guide" && !done;
+            const open = i !== at && (done || !!free || beckon);
+            const inner = (
+              <>
+                <span className="rw-stepper-dot" aria-hidden>
+                  {state === "done" ? <StepTick /> : i + 1}
+                  {/* „Bearbeiten“ is where the chart itself is changed (user request, 21 December 2026: „den Schritt
+                    Bearbeiten hervorheben“): its round carries a pencil, whatever its state. */}
+                  {s === "edit" && (
+                    <span className="rw-stepper-pencil">
+                      <PencilIcon />
+                    </span>
+                  )}
+                </span>
+                <span className="rw-stepper-word">{t(STEP_WORDS[s])}</span>
+              </>
+            );
+            return (
+              <li
+                key={s}
+                className={`rw-stepper-step rw-stepper-${state}${open ? " rw-stepper-open" : ""}${beckon ? " rw-stepper-beckon" : ""}`}
+                aria-current={state === "now" ? "step" : undefined}
+              >
+                {open ? (
+                  <button type="button" title={`${t(GO_TO_STEP)}: ${name(s)}`} onClick={() => onStep(s)}>
+                    {inner}
+                  </button>
+                ) : (
+                  <span title={name(s)}>{inner}</span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <p className={`rw-step-todo${step === "edit" ? " rw-step-todo-edit" : ""}`}>
+          <strong className="rw-step-todo-at">
+            {t(STEP_OF)
+              .replace("{n}", `${at + 1}`)
+              .replace("{m}", `${steps.length}`)}
+          </strong>
+          <span>{t(STEP_TODO[step])}</span>
+        </p>
+      </div>
     </nav>
   );
 }
@@ -297,8 +452,9 @@ export interface StepNext {
 }
 
 /**
- * „Weiter“, right beside „Zurück“ (user request, 7 December 2026): yellow with its arrow in a white round, as high as
- * „Zurück“, always the one word „Weiter“. Once something was picked or changed on the step it glows plainly – a warm
+ * „Weiter“, right beside „Zurück“ (user request, 7 December 2026): strong green with white words and its arrow in a white
+ * round, clearly bigger than „Zurück“ (user request, 17 December 2026: „größer und auffälliger“; yellow and as high as
+ * „Zurück“ it was overlooked), always the one word „Weiter“. Once something was picked or changed on the step it glows plainly – a warm
  * ring and halo on a layer of its own, swelling once at each change and settling, never a pulse that goes on (user
  * requests, 7 December 2026: first „nicht zu stark“, then „das visuelle Highlighten soll stärker werden“). It asks
  * `screenTap`, so a double click on it takes one step, though the next step's „Weiter“ lies under the pointer. With
@@ -347,7 +503,7 @@ function NextButton({ step, next }: { step: WizardStep; next?: StepNext }) {
       <span ref={glow} className="rw-step-next-glow" aria-hidden />
       <span className="rw-step-next-word">{word}</span>
       <span className="rw-step-next-arrow" aria-hidden>
-        →
+        <NextArrow />
       </span>
     </button>
   );
@@ -435,9 +591,9 @@ function ScreenPic() {
  * are one choice and behave as the wizard's first questions do (user request, 7 December 2026: „bei ‚Zu Hause auf
  * Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im Wizard, als auch gleiches visuelles Verhalten“): a
  * tap picks one, „Weiter“ beside „Zurück“ or on the picked card, or a second tap on it, goes on, and picking one of the tile's answers unpicks the
- * screen and back (`picked`, `WherePick`). The tile needs no drawing of its own: its answers have theirs. It says from
- * the start that the grown-up picks where it is printed: no service is set by the page. Opened by the page's world
- * „Drucken“ (`printing`), the tile is marked as the way taken.
+ * screen and back (`picked`, `WherePick`). The tile needs no drawing of its own: its answers have theirs. **Nothing on
+ * this step but the answers' names and drawings**: no pros and cons, and no question over the tile's answers (user
+ * request, 17 December 2026). Opened by the page's world „Drucken“ (`printing`), the tile is marked as the way taken.
  */
 export function OutputStep({
   onOutput,
@@ -457,31 +613,12 @@ export function OutputStep({
   const t = useT();
   const setPicked = onPick;
   const printTitle = t({ en: "Print", de: "Drucken", zh: "打印", hi: "प्रिंट करें", es: "Imprimir", ar: "الطباعة", ru: "Напечатать" });
-  const printPros = [
-    t({
-      en: "✓ It hangs where your child sees it all day",
-      de: "✓ Hängt da, wo Ihr Kind es den ganzen Tag sieht",
-      zh: "✓ 挂在孩子整天都能看到的地方",
-      hi: "✓ वहाँ टँगता है जहाँ बच्चा उसे दिन भर देखता है",
-      es: "✓ Cuelga donde su peque lo ve todo el día",
-      ar: "✓ يُعلّق حيث يراه طفلكم طوال اليوم",
-      ru: "✓ Висит там, где ребёнок видит его весь день",
-    }),
-    t(YOUR_CHOICE),
-  ];
   return (
     <section className="rw-step-body">
       <OptionRow question={t(STEP_NAMES.output)} className={where ? "rw-output-row" : undefined}>
         {where ? (
           <div className={`rw-print-tile${printing ? " on" : ""}`}>
             <span className="rw-option-title rw-print-tile-title">{printTitle}</span>
-            <span className="rw-option-points">
-              {printPros.map((p) => (
-                <span key={p} className="rw-option-pro">
-                  {p}
-                </span>
-              ))}
-            </span>
             {where({ off: picked === "screen", onPick: () => setPicked("print") })}
           </div>
         ) : (
@@ -492,7 +629,6 @@ export function OutputStep({
             onNext={() => onOutput("print")}
             picture={<PrinterPic />}
             title={printTitle}
-            pros={printPros}
           />
         )}
         <OptionCard
@@ -509,56 +645,15 @@ export function OutputStep({
             ar: "الاستخدام على الشاشة",
             ru: "Пользоваться на экране",
           })}
-          pros={[
-            t({
-              en: "✓ Ready at once, nothing to print",
-              de: "✓ Sofort fertig, nichts zu drucken",
-              zh: "✓ 马上就能用，不用打印",
-              hi: "✓ तुरंत तैयार, कुछ छापना नहीं",
-              es: "✓ Listo al momento, nada que imprimir",
-              ar: "✓ جاهز فورًا، لا شيء للطباعة",
-              ru: "✓ Готово сразу, ничего не печатать",
-            }),
-            t({
-              en: "✓ Your child taps the stars and cards with a sound",
-              de: "✓ Ihr Kind tippt Sterne und Karten an, mit Klang",
-              zh: "✓ 孩子点星星和卡片，还有声音",
-              hi: "✓ बच्चा सितारों और कार्डों को छूता है, आवाज़ के साथ",
-              es: "✓ Su peque toca estrellas y tarjetas, con sonido",
-              ar: "✓ يلمس طفلكم النجوم والبطاقات مع صوت",
-              ru: "✓ Ребёнок нажимает на звёзды и карточки – со звуком",
-            }),
-          ]}
-          cons={[
-            t({
-              en: "– The device has to be at hand",
-              de: "– Das Gerät muss griffbereit sein",
-              zh: "– 设备要放在手边",
-              hi: "– डिवाइस पास में होना चाहिए",
-              es: "– El dispositivo tiene que estar a mano",
-              ar: "– يجب أن يكون الجهاز في متناول اليد",
-              ru: "– Устройство должно быть под рукой",
-            }),
-          ]}
         />
       </OptionRow>
     </section>
   );
 }
 
-/** Said where printing starts: the grown-up picks where to print, the page sets no service (user request, 5 December 2026). */
-const YOUR_CHOICE: EnglishFirst = {
-  en: "✓ You choose where to print: at home or at any photo service you like – this site doesn’t tie you to one",
-  de: "✓ Sie wählen selbst, wo Sie drucken: zu Hause oder bei einem Fotoservice Ihrer Wahl – diese Seite gibt keinen vor",
-  zh: "✓ 在哪里打印由您决定：在家或任何您喜欢的冲印服务——本网站不指定任何一家",
-  hi: "✓ कहाँ प्रिंट करें, यह आप तय करते हैं: घर पर या अपनी पसंद की किसी भी फ़ोटो सेवा में – यह साइट कोई सेवा तय नहीं करती",
-  es: "✓ Usted elige dónde imprimir: en casa o en el servicio de fotos que prefiera; esta web no le ata a ninguno",
-  ar: "✓ أنتم تختارون مكان الطباعة: في البيت أو لدى أي خدمة صور تفضّلونها – هذا الموقع لا يفرض أيّ خدمة",
-  ru: "✓ Где печатать, решаете вы: дома или в любом фотосервисе на ваш выбор – сайт ни к какому не привязывает",
-};
-
 /**
- * A choice of the wizard: a drawing of what it makes, its name, what speaks for it and what against it. A big round
+ * A choice of the wizard: its name big on top, the card's eye catcher (user request, 17 December 2026), a drawing of
+ * what it makes, and beside it – under it where the card is narrow – what speaks for it and what against it. A big round
  * radio in its top corner says at a glance which is picked (user request, 6 December 2026: „was aktiv ausgewählt wurde
  * soll deutlicher sein … ein großer Radio-Button im Feld, kindgerecht“). The way on is „Weiter“ beside „Zurück“
  * in the stepper's row (`StepRow next`; user request, 7 December 2026: „verschiebe die ‚Weiter‘-Buttons in den
@@ -580,6 +675,7 @@ export function OptionCard({
   note,
   recommended = false,
   onNext,
+  lit,
 }: {
   selected: boolean;
   onClick: () => void;
@@ -599,10 +695,13 @@ export function OptionCard({
   recommended?: boolean;
   /** Goes on with this answer: „Weiter“ on the picked card, or a tap on the card while it is picked (the step's „Weiter“ beside „Zurück“ does too). */
   onNext?: () => void;
+  /** Each change of it lights „Weiter“ on the picked card: a tap that looked for the way on (the wizard's preview). */
+  lit?: number;
 }) {
   const t = useT();
+  const points = !!note || pros.length + cons.length > 0;
   return (
-    <div className={`rw-option-cell${onNext ? " rw-option-goes" : ""}${selected && onNext ? " rw-option-on" : ""}`}>
+    <div className={`rw-option-cell${points ? " rw-option-told" : ""}${onNext ? " rw-option-goes" : ""}${selected && onNext ? " rw-option-on" : ""}`}>
       <button
         type="button"
         className="rw-option"
@@ -630,36 +729,99 @@ export function OptionCard({
         <span className="rw-option-pic" aria-hidden>
           {picture}
         </span>
-        <span className="rw-option-points">
-          {note && <span className="rw-option-note">{note}</span>}
-          {pros.map((p) => (
-            <span key={p} className="rw-option-pro">
-              {p}
-            </span>
-          ))}
-          {cons.map((c) => (
-            <span key={c} className="rw-option-con">
-              {c}
-            </span>
-          ))}
-        </span>
+        {points && (
+          <span className="rw-option-points">
+            {note && <span className="rw-option-note">{note}</span>}
+            {pros.map((p) => (
+              <span key={p} className="rw-option-pro">
+                {p}
+              </span>
+            ))}
+            {cons.map((c) => (
+              <span key={c} className="rw-option-con">
+                {c}
+              </span>
+            ))}
+          </span>
+        )}
       </button>
       {/* Beside the card's button, never inside it: a button can't hold another. */}
-      {selected && onNext && (
-        <button
-          type="button"
-          className="rw-option-next"
-          title={`${t(NEXT)}: ${title}`}
-          aria-label={`${t(NEXT)}: ${title}`}
-          onClick={() => screenTap() && onNext()}
-        >
-          <span aria-hidden>{t(NEXT)}</span>
-          <span className="rw-option-next-arrow" aria-hidden>
-            →
-          </span>
-        </button>
-      )}
+      {selected && onNext && <OptionNext title={title} onNext={onNext} lit={lit} />}
     </div>
+  );
+}
+
+/**
+ * „Weiter“ on the picked card's foot, in a steady halo; where a tap looked for the way on (`lit` changes) it lights up
+ * plainly: button and halo swell three times and settle (user request, 17 December 2026: „soll der ‚Weiter‘-Button
+ * direkt an der Option deutlicher aufleuchten“) – never a pulse that goes on.
+ */
+function OptionNext({ title, onNext, lit }: { title: string; onNext: () => void; lit?: number }) {
+  const t = useT();
+  const button = useRef<HTMLButtonElement>(null);
+  const glow = useRef<HTMLSpanElement>(null);
+  const seen = useRef(lit);
+  useEffect(() => {
+    if (seen.current === lit) return;
+    seen.current = lit;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timing = { duration: 550, iterations: 3, easing: "ease-in-out" };
+    button.current?.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], timing);
+    glow.current?.animate?.([{ opacity: 0.45 }, { opacity: 1 }, { opacity: 0.45 }], timing);
+  }, [lit]);
+  return (
+    <button
+      ref={button}
+      type="button"
+      className="rw-option-next"
+      title={`${t(NEXT)}: ${title}`}
+      aria-label={`${t(NEXT)}: ${title}`}
+      onClick={() => screenTap() && onNext()}
+    >
+      <span ref={glow} className="rw-option-next-glow" aria-hidden />
+      <span aria-hidden>{t(NEXT)}</span>
+      <span className="rw-option-next-arrow" aria-hidden>
+        <NextArrow />
+      </span>
+    </button>
+  );
+}
+
+/** The arrow of every „Weiter“: drawn, so it is thick and sits in the middle of its round. */
+function NextArrow() {
+  return (
+    <svg viewBox="0 0 24 24">
+      <path d="M4 12 h15 M12.5 5.5 l6.5 6.5 -6.5 6.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** „Vorschau“: the word of `PreviewMark`, and the name of the wizard's previews. */
+export const PREVIEW: EnglishFirst = { en: "Preview", de: "Vorschau", zh: "预览", hi: "झलक", es: "Vista previa", ar: "معاينة", ru: "Предпросмотр" };
+
+/**
+ * An eye and „Vorschau“ on a small sign over a sheet's top edge, on every step of the wizard where the sheet only shows
+ * what the options above make and nothing on it is changed – „Art“, „Ansicht“, „Stil“ and the print (user request, 17
+ * December 2026: „dass klar ist, dass das Bild unter den Optionen im Wizard ein Vorschaubild ist“). Never tapped itself,
+ * and never on paper, which is drawn on its own (`PrintRoot`).
+ */
+export function PreviewMark() {
+  const t = useT();
+  return (
+    <span className="rw-preview-mark" aria-hidden>
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M2 12 C5.5 6.2 9 4.8 12 4.8 S18.5 6.2 22 12 C18.5 17.8 15 19.2 12 19.2 S5.5 17.8 2 12 z"
+          fill="#fff"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <circle cx="12" cy="12" r="4" fill="currentColor" />
+        <circle cx="13.5" cy="10.5" r="1.3" fill="#fff" />
+      </svg>
+      {t(PREVIEW)}
+    </span>
   );
 }
 
@@ -1019,7 +1181,7 @@ const CARDS_CONS: Point[] = [
   },
 ];
 
-const A4_PROS: Point[] = [
+const PAPER_CARDS_PROS: Point[] = [
   {
     en: "✓ Printed at once, at home",
     de: "✓ Sofort gedruckt, zu Hause",
@@ -1029,69 +1191,7 @@ const A4_PROS: Point[] = [
     ar: "✓ يُطبع فورًا في البيت",
     ru: "✓ Печатается сразу, дома",
   },
-  {
-    en: "✓ Costs next to nothing – in black and white to color in, too",
-    de: "✓ Kostet fast nichts – auch schwarz-weiß zum Ausmalen",
-    zh: "✓ 几乎不花钱——也可以打黑白版来涂色",
-    hi: "✓ लगभग मुफ़्त – रंग भरने के लिए काला-सफ़ेद भी",
-    es: "✓ Casi no cuesta nada, también en blanco y negro para colorear",
-    ar: "✓ يكاد لا يكلّف شيئًا – وبالأبيض والأسود للتلوين أيضًا",
-    ru: "✓ Почти ничего не стоит – можно и чёрно-белую раскраску",
-  },
 ];
-const A4_CONS: Point[] = [
-  {
-    en: "– Thin paper: laminate it or put it in a clear sleeve",
-    de: "– Dünnes Papier: laminieren oder in eine Klarsichthülle",
-    zh: "– 纸薄：最好过塑或放进透明文件套",
-    hi: "– पतला कागज़: लैमिनेट करें या प्लास्टिक कवर में रखें",
-    es: "– Papel fino: plastificarlo o meterlo en una funda",
-    ar: "– ورق رقيق: يُغلّف أو يوضع في غلاف شفاف",
-    ru: "– Тонкая бумага: заламинировать или вложить в файл",
-  },
-  {
-    en: "– Small on the wall",
-    de: "– Klein an der Wand",
-    zh: "– 挂在墙上比较小",
-    hi: "– दीवार पर छोटा दिखता है",
-    es: "– Pequeño en la pared",
-    ar: "– صغير على الجدار",
-    ru: "– На стене смотрится маленьким",
-  },
-];
-/** The poster's pros: first what it offers beyond a printer at home (user request, 7 December 2026). */
-const POSTER_PROS: Point[] = [
-  {
-    en: "✓ More ways to use the chart than at home: printed on acrylic, in a big format, in photo quality",
-    de: "✓ Mehr Möglichkeiten als zu Hause: als Acrylglasbild, im großen Format, in Fotoqualität",
-    zh: "✓ 比在家打印选择更多：印在亚克力上、做成大尺寸、照片画质",
-    hi: "✓ घर से ज़्यादा विकल्प: ऐक्रिलिक पर छपाई, बड़े आकार में, फ़ोटो जैसी क्वालिटी में",
-    es: "✓ Más posibilidades que en casa: impresa en metacrilato, en gran formato, con calidad fotográfica",
-    ar: "✓ إمكانات أكثر من البيت: مطبوعة على الأكريليك، بحجم كبير، بجودة الصور",
-    ru: "✓ Больше возможностей, чем дома: печать на акриле, большой формат, фотокачество",
-  },
-  {
-    en: "✓ Firm and wipeable, no laminating",
-    de: "✓ Fest und abwischbar, ohne Laminieren",
-    zh: "✓ 结实、可擦，不用过塑",
-    hi: "✓ मज़बूत और पोंछने लायक, लैमिनेशन नहीं",
-    es: "✓ Firme y lavable, sin plastificar",
-    ar: "✓ متين وقابل للمسح بلا تغليف",
-    ru: "✓ Плотный и моющийся, без ламинирования",
-  },
-];
-const POSTER_CONS: Point[] = [
-  {
-    en: "– A few days until it comes, and it costs a little",
-    de: "– Ein paar Tage, bis es da ist, und es kostet etwas",
-    zh: "– 要等几天，也要花一点钱",
-    hi: "– आने में कुछ दिन लगते हैं, और थोड़ा खर्च होता है",
-    es: "– Unos días hasta que llega, y cuesta algo",
-    ar: "– بضعة أيام حتى يصل، ويكلّف قليلًا",
-    ru: "– Несколько дней ожидания и небольшие расходы",
-  },
-];
-const PAPER_CARDS_PROS: Point[] = [A4_PROS[0]];
 const PAPER_CARDS_CONS: Point[] = [
   {
     en: "– Laminate them before the Velcro, or they bend",
@@ -1104,7 +1204,15 @@ const PAPER_CARDS_CONS: Point[] = [
   },
 ];
 const PHOTO_CARDS_PROS: Point[] = [
-  POSTER_PROS[1],
+  {
+    en: "✓ Firm and wipeable, no laminating",
+    de: "✓ Fest und abwischbar, ohne Laminieren",
+    zh: "✓ 结实、可擦，不用过塑",
+    hi: "✓ मज़बूत और पोंछने लायक, लैमिनेशन नहीं",
+    es: "✓ Firme y lavable, sin plastificar",
+    ar: "✓ متين وقابل للمسح بلا تغليف",
+    ru: "✓ Плотный и моющийся, без ламинирования",
+  },
   {
     en: "✓ Like vacation photos: at a photo service of your choice, or on your own photo printer",
     de: "✓ Wie Urlaubsfotos: beim Fotoservice Ihrer Wahl oder am eigenen Fotodrucker",
@@ -1133,106 +1241,6 @@ const PHOTO_CARDS_CONS: Point[] = [
     es: "– Del servicio de fotos, unos días hasta que llegan",
     ar: "– من خدمة الصور: بضعة أيام حتى تصل",
     ru: "– Из фотосервиса – несколько дней ожидания",
-  },
-];
-
-/** The way step's own choice of what shows the card that is up or done, on a plan of the day without a Zähler. */
-export interface NowWayPick {
-  /** The arrow, the „Jetzt“ field (only with cards to swap) or rings for stickers or a pen. */
-  mark: NowMark;
-  onMark: (mark: NowMark) => void;
-  /** How many rings every card gets, alike for the whole sheet. */
-  fields: number;
-  onFields: (fields: number) => void;
-}
-
-/** The two ways of marking a step done on paper, as option cards. */
-const TICK_WAYS: { id: TickWay; title: EnglishFirst; pros: Point[]; cons: Point[] }[] = [
-  {
-    id: "sticker",
-    title: {
-      en: "Stickers mark what’s done",
-      de: "Aufkleber zeigen, was geschafft ist",
-      zh: "用贴纸标出做完的事",
-      hi: "स्टिकर दिखाते हैं कि क्या हो गया",
-      es: "Las pegatinas marcan lo hecho",
-      ar: "الملصقات تُظهر ما أُنجز",
-      ru: "Наклейки отмечают, что сделано",
-    },
-    pros: [
-      {
-        en: "✓ Children love sticking – like a reward chart, without a reward",
-        de: "✓ Kinder kleben gern – wie eine Belohnungstafel, nur ohne Belohnung",
-        zh: "✓ 孩子爱贴贴纸——像奖励表，只是没有奖励",
-        hi: "✓ बच्चों को चिपकाना पसंद है – इनाम चार्ट जैसा, बस बिना इनाम के",
-        es: "✓ A los peques les encanta pegar: como una tabla de premios, pero sin premio",
-        ar: "✓ يحب الأطفال اللصق – كلوحة مكافآت لكن بلا مكافأة",
-        ru: "✓ Дети любят клеить – как таблица наград, только без награды",
-      },
-      {
-        en: "✓ Nothing to cut out",
-        de: "✓ Nichts zum Ausschneiden",
-        zh: "✓ 不用剪任何东西",
-        hi: "✓ कुछ भी काटना नहीं",
-        es: "✓ Nada que recortar",
-        ar: "✓ لا شيء للقص",
-        ru: "✓ Ничего не нужно вырезать",
-      },
-    ],
-    cons: [
-      {
-        en: "– A sheet lasts as many days as it has circles",
-        de: "– Ein Blatt reicht für so viele Tage, wie es Kreise hat",
-        zh: "– 一张纸有几个圆圈就只能用几天",
-        hi: "– एक पन्ना उतने ही दिन चलता है जितने उसमें गोले हैं",
-        es: "– Una hoja dura tantos días como círculos tiene",
-        ar: "– تكفي الورقة أيامًا بعدد دوائرها",
-        ru: "– Лист служит столько дней, сколько на нём кружков",
-      },
-    ],
-  },
-  {
-    id: "pen",
-    title: {
-      en: "Crossed off with a pen",
-      de: "Mit dem Stift ankreuzen",
-      zh: "用笔打叉",
-      hi: "पेन से क्रॉस लगाना",
-      es: "Tachar con un rotulador",
-      ar: "الشطب بالقلم",
-      ru: "Отмечать ручкой",
-    },
-    pros: [
-      {
-        en: "✓ Laminated, it wipes clean and starts again",
-        de: "✓ Laminiert wieder abwischbar, und es geht von vorn los",
-        zh: "✓ 过塑后能擦掉，重新开始",
-        hi: "✓ लैमिनेट हो तो पोंछकर फिर से शुरू",
-        es: "✓ Plastificada se borra y se empieza de nuevo",
-        ar: "✓ إذا غُلّفت تُمسح ونبدأ من جديد",
-        ru: "✓ Заламинированный лист стирается – и всё сначала",
-      },
-      {
-        en: "✓ No stickers to buy",
-        de: "✓ Keine Aufkleber nötig",
-        zh: "✓ 不用买贴纸",
-        hi: "✓ स्टिकर खरीदने की ज़रूरत नहीं",
-        es: "✓ No hace falta comprar pegatinas",
-        ar: "✓ لا حاجة لشراء ملصقات",
-        ru: "✓ Наклейки покупать не нужно",
-      },
-    ],
-    cons: [
-      {
-        en: "– Little hands need help with the pen",
-        de: "– Kleine Hände brauchen beim Stift etwas Hilfe",
-        zh: "– 小手用笔需要一点帮助",
-        hi: "– छोटे हाथों को पेन में थोड़ी मदद चाहिए",
-        es: "– Las manos pequeñas necesitan algo de ayuda con el rotulador",
-        ar: "– تحتاج الأيدي الصغيرة بعض المساعدة مع القلم",
-        ru: "– Маленьким рукам с ручкой нужна помощь",
-      },
-    ],
   },
 ];
 
@@ -1294,7 +1302,7 @@ function FieldCount({ fields, onFields }: { fields: number; onFields: (fields: n
  * The way step: whether the chart's cards stay printed on it or can be swapped (user request, 3 December 2026: „man
  * will eben einfach die Karten flexibel austauschen können – nicht nur für ‚Karte wandert‘“). „Alles fest auf einem
  * Bild“ is labelled „Empfohlen“ (user request, 5 December 2026): nothing to cut, it hangs at once. What shows the card
- * that is up is asked later, with the frame (`FinishStep`), as it depends on where and how it is printed. A tap picks,
+ * that is up is picked later, on the print step's tiles (`PrintTips`), as it depends on where and how it is printed. A tap picks,
  * „Weiter“ beside „Zurück“ or on the picked card (or a second tap on it) goes on, as on every question of the wizard (user
  * request, 7 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen“).
  */
@@ -1380,18 +1388,23 @@ export interface TipsFor {
   poster: boolean;
   /** Cards are cut out and swapped: Velcro holds them. */
   cards: boolean;
-  /** A plan's arrow shows the card that is up. */
+  /** A paper arrow may show the card that is up: a Jetzt – Dann. */
   arrow: boolean;
+  /** Or the card itself goes into a „Jetzt“ field: a Jetzt – Dann with cards to swap. */
+  field?: boolean;
+  /** A Jetzt – Dann without arrow or field gets circles under its cards for the stickers or the pen: how many. */
+  rings?: { fields: number; onFields: (fields: number) => void };
   /** The ideas picked (`PrintExtra`), saved with the print options; the guide step follows them (`PrintGuide`). */
   picked: PrintExtra[];
   onPick: (extras: PrintExtra[]) => void;
 }
 
-/** The ideas a chart can have: stickers and crosses always, the arrow where a plan shows what is up, Velcro where cards are swapped. */
-export const extrasFor = ({ cards, arrow }: { cards: boolean; arrow: boolean }): PrintExtra[] => [
+/** The ideas a chart can have: stickers and crosses always, the arrow (or the „Jetzt“ field) where a plan shows what is up, Velcro where cards are swapped. */
+export const extrasFor = ({ cards, arrow, field }: { cards: boolean; arrow: boolean; field?: boolean }): PrintExtra[] => [
   "stickers",
   "crosses",
   ...(arrow ? (["arrow"] as const) : []),
+  ...(field ? (["field"] as const) : []),
   ...(cards ? (["velcro"] as const) : []),
 ];
 
@@ -1400,11 +1413,21 @@ const EXTRA_PICTURES: Record<PrintExtra, () => ReactNode> = {
   stickers: () => <TickPic pen={false} cart />,
   crosses: () => <TickPic pen />,
   arrow: () => <ArrowPic />,
+  field: () => <FieldPic />,
   velcro: () => <VelcroPic cart />,
 };
 
 /** The two ways to mark what is done, of which a chart takes one (user request, 7 December 2026: „entweder oder“). */
 const MARKS: PrintExtra[] = ["stickers", "crosses"];
+
+/** The ideas picked after a tap on one: stickers or the pen like a radio, the others on and off – but the arrow and the „Jetzt“ field never both. */
+export const toggleExtra = (picked: PrintExtra[], extra: PrintExtra): PrintExtra[] => {
+  if (MARKS.includes(extra)) return [extra, ...picked.filter((e) => !MARKS.includes(e))];
+  const rest = picked.filter((e) => e !== extra);
+  // Without the „Jetzt“ field the arrow shows the card that is up again; the arrow off leaves the circles.
+  if (picked.includes(extra)) return extra === "field" ? [...rest, "arrow"] : rest;
+  return [...rest.filter((e) => !(extra === "arrow" && e === "field") && !(extra === "field" && e === "arrow")), extra];
+};
 
 /**
  * Magnets, struck through, beside the Velcro dots (user request, 7 December 2026: „zeige auch mit wenig Platz Magnete,
@@ -1426,24 +1449,20 @@ function MagnetPic() {
  * Ideas for using and finishing the printed chart, at the top of the step „Drucken“ (user requests, 7 December 2026:
  * „‚im Acrylrahmen‘ soll keine Option sein … alles soll auch visuelle Hilfe bekommen“, „ganz oben … weil der User
  * überprüfen muss, was die Druckerei unterstützt“, „so kurz wie möglich“; then „man kann aktiv auswählen, was gespeichert
- * wird, für welche Variante bei ‚Fotoservice prüfen‘ man sich entscheidet“): each tile a small drawing, a title and a few
- * words, tapped on and off like a choice and saved, and the guide step after it follows what is picked (`PrintGuide`).
+ * wird, für welche Variante bei ‚Fotoservice prüfen‘ man sich entscheidet“): each tile a small drawing and a title –
+ * what to do with it stands in the guide alone (user request, 17 December 2026) –, tapped on and off like a choice
+ * and saved, and the guide step after it follows what is picked (`PrintGuide`).
  * For a poster they stand under „Fotoservice prüfen“, since what the service prints decides them. Never a shop's link,
  * a „second purchase“ tag or a print on acrylic of its own (that is the crosses' poster, same day), never „laminate
  * first“ on the Velcro tile. Velcro only where cards are swapped, the arrow only where a plan shows what is up.
+ * **The tiles of a Jetzt – Dann decide its print too** (user request, 17 December 2026: a step „Extras“ before asked it
+ * once more): with the arrow on it is printed to cut out, with the „Jetzt“ field on (only with cards to swap) the sheet
+ * has empty frames, and with neither every card gets circles for the stickers or the pen, their number under the tiles
+ * (`rings`).
  */
-export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
+export function PrintTips({ poster, cards, arrow, field, rings, picked, onPick }: TipsFor) {
   const t = useT();
-  const shown = extrasFor({ cards, arrow });
-  // Stickers or pen: one of them, picked like a radio; the arrow and Velcro on and off.
-  const toggle = (extra: PrintExtra) =>
-    onPick(
-      MARKS.includes(extra)
-        ? [extra, ...picked.filter((e) => !MARKS.includes(e))]
-        : picked.includes(extra)
-          ? picked.filter((e) => e !== extra)
-          : [...picked, extra],
-    );
+  const shown = extrasFor({ cards, arrow, field });
   return (
     <section className="rw-print-tips">
       <h3>
@@ -1490,7 +1509,6 @@ export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
       </p>
       <ul className="rw-print-tips-list">
         {shown.map((extra) => {
-          const words = EXTRA_WORDS[extra];
           const on = picked.includes(extra);
           const radio = MARKS.includes(extra);
           return (
@@ -1501,16 +1519,15 @@ export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
                 data-tip={extra}
                 data-picked={on || undefined}
                 aria-pressed={on}
-                onClick={() => toggle(extra)}
+                onClick={() => onPick(toggleExtra(picked, extra))}
               >
                 <span className="rw-print-tip-picture" aria-hidden>
                   {EXTRA_PICTURES[extra]()}
                 </span>
                 <span className="rw-print-tip-head">
                   <span className="rw-print-tip-check" aria-hidden />
-                  <strong>{t(words.title)}</strong>
+                  <strong>{t(EXTRA_WORDS[extra].title)}</strong>
                 </span>
-                <span>{t(poster ? words.poster : words.paper)}</span>
               </button>
             </li>
           );
@@ -1535,65 +1552,7 @@ export function PrintTips({ poster, cards, arrow, picked, onPick }: TipsFor) {
           </li>
         )}
       </ul>
-    </section>
-  );
-}
-
-/**
- * The marking step (user request, 5 December 2026: „bei dieser Variante kann man dann entweder einen Pfeil wandern
- * lassen (z. B. Tesafilm), oder … mit Stift oder mit Sticker“): a Jetzt – Dann picks what shows the card that is up or
- * done – the paper arrow held by tape, the „Jetzt“ field (only with cards to swap), or circles for a pen or stickers,
- * their number chosen by ▲ ▼ (user request, 4 December 2026). Under it a search for what it needs at the Amazon store of
- * the visitor's country (`shopLinks.tsx`). Acrylic is no choice here: the crosses' idea at the print step says to order the poster on it.
- */
-export function FinishStep({ way, nowWay, onNext }: { way: PrintWay; nowWay: NowWayPick; onNext?: () => void }) {
-  const t = useT();
-  const all = (points: Point[]) => points.map((p) => t(p));
-  return (
-    <section className="rw-step-body">
-      <OptionRow
-        question={t({
-          en: "What shows which card is next – or what’s done?",
-          de: "Was zeigt, welche Karte dran ist – oder was geschafft ist?",
-          zh: "用什么表示现在轮到哪张卡——或者哪些做完了？",
-          hi: "क्या दिखाता है कि किस कार्ड की बारी है – या क्या हो गया?",
-          es: "¿Qué muestra qué tarjeta toca, o qué está hecho?",
-          ar: "ما الذي يُظهر البطاقة التي حان دورها – أو ما أُنجز؟",
-          ru: "Что показывает, какая карточка сейчас – или что уже сделано?",
-        })}
-      >
-        {/* The „Jetzt“ field moves the cards themselves, so it is offered only with cards to swap. */}
-        {NOW_WAYS.filter((w) => !w.field || way === "cards").map((w, i) => (
-          <OptionCard
-            key={w.emoji}
-            recommended={i === 0}
-            selected={nowWay.mark === (w.field ? "field" : "arrow")}
-            onClick={() => nowWay.onMark(w.field ? "field" : "arrow")}
-            picture={w.field ? <FieldPic /> : <ArrowPic />}
-            title={t(w.label)}
-            note={t(w.note)}
-            onNext={onNext}
-          />
-        ))}
-        {TICK_WAYS.map((w) => (
-          <OptionCard
-            key={w.id}
-            selected={nowWay.mark === w.id}
-            onClick={() => nowWay.onMark(w.id)}
-            picture={<TickPic pen={w.id === "pen"} />}
-            title={t(w.title)}
-            pros={all(w.pros)}
-            cons={all(w.cons)}
-            onNext={onNext}
-          />
-        ))}
-      </OptionRow>
-      {(nowWay.mark === "sticker" || nowWay.mark === "pen") && (
-        <>
-          <FieldCount fields={nowWay.fields} onFields={nowWay.onFields} />
-          <p className="rw-shop-line">{nowWay.mark === "pen" ? <MarkerLink /> : <StickerLink />}</p>
-        </>
-      )}
+      {rings && !picked.includes("arrow") && !picked.includes("field") && <FieldCount {...rings} />}
     </section>
   );
 }
@@ -1611,8 +1570,9 @@ export interface WherePick {
  * requests, 5 December 2026: „fragt nur ab, wo man drucken will“, 6 December 2026: „direkt bei Drucken“, and 7 December
  * 2026: „innerhalb der Kachel von ‚Drucken‘“): as a photo poster at a photo service of the grown-up's own choice, first
  * and recommended, since it offers more than a printer at home (a print on acrylic, a big format, photo quality – same request),
- * or at home on A4. Each shows what it is – a photo service ordered from the phone, a printer at home – with its pros
- * and cons; the size beside a door waits for the poster's own panel. A tap on either picks it, „Weiter“ beside „Zurück“
+ * or at home on A4. Each shows what it is – a photo service ordered from the phone, a printer at home – and says
+ * nothing more, nor does a question stand over them (`bare`; user request, 17 December 2026: „ist unnötig“); the size
+ * beside a door waits for the poster's own panel. A tap on either picks it, „Weiter“ beside „Zurück“
  * or on the picked card goes on (user request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten
  * Schritten im Wizard“). No shop is named: they differ from country to country.
  */
@@ -1628,10 +1588,10 @@ export function WhereRow({
   onNext?: () => void;
 }) {
   const t = useT();
-  const all = (points: Point[]) => points.map((p) => t(p));
   return (
     <OptionRow
       className="rw-where-row"
+      bare
       question={t({
         en: "Where would you like to print the chart?",
         de: "Wo möchten Sie die Tafel drucken?",
@@ -1656,8 +1616,6 @@ export function WhereRow({
           ar: "لدى خدمة الصور التي تختارونها",
           ru: "В фотосервисе на ваш выбор",
         })}
-        pros={all(POSTER_PROS)}
-        cons={all(POSTER_CONS)}
         onNext={onNext}
       />
       <OptionCard
@@ -1673,8 +1631,6 @@ export function WhereRow({
           ar: "في البيت على الورق",
           ru: "Дома на бумаге",
         })}
-        pros={all(A4_PROS)}
-        cons={all(A4_CONS)}
         onNext={onNext}
       />
     </OptionRow>

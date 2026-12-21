@@ -47,6 +47,10 @@ describe("marble run worlds", () => {
     }
   });
 
+  test("each world kicks its things on with a boot of its own (K-27)", () => {
+    expect(new Set(WORLDS.map((w) => w.Boot)).size).toBe(WORLDS.length);
+  });
+
   test("where things land stays on the wall", () => {
     for (const w of WORLDS) {
       if (!w.landAt) continue;

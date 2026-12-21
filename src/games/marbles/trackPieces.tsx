@@ -39,6 +39,11 @@ export interface PieceRoomValue {
   back: HTMLElement | null;
   /** In front of the rolling things. */
   front: HTMLElement | null;
+  /**
+   * Over everything of the run, also over the parts drawn in front of the rolling things (the shelf, the tunnel): what
+   * stood last in the front svg, popping up on the shelf or flying off as stars, still stands over all of it as a layer.
+   */
+  over: HTMLElement | null;
   /** How many pixels one world unit is in the layer. */
   unit: number;
   /** How far above the wall's top the layer begins, in world units (the run's `TOP_ROOM`). */
@@ -78,10 +83,13 @@ function cssTurn(t: PieceTurn, u: number) {
   return parts.length ? parts.join(" ") : "translate(0, 0)";
 }
 
+/** Where a piece lies: behind the rolling things, in front of them, or over everything of the run (see `PieceRoomValue`). */
+export type PieceLayer = "back" | "front" | "over";
+
 /**
  * Part of a stretch drawn as a layer of its own: `children` draw in world units inside `box` (nothing may reach out of
- * it, or it is cut off), behind (`back`) or in front of (`front`) the rolling things. `turn` turns the whole piece by a
- * transform, so a piece that only rocks or spins never paints again: keep what is drawn inside it the same from frame to
+ * it, or it is cut off), behind (`back`) or in front of (`front`) the rolling things, or over all of the run (`over`).
+ * `turn` turns the whole piece by a transform, so a piece that only rocks or spins never paints again: keep what is drawn inside it the same from frame to
  * frame and turn it this way. `clip` cuts it to a box of the world that stays still while the piece turns (the planet's
  * upper half in front of the things on the far side of their orbit, a chain running in its frame). `fade` is the whole
  * piece's opacity (a glow coming and going), another thing the compositor does alone. A piece whose drawing does change
@@ -100,7 +108,7 @@ export function Piece({
   rest,
   children,
 }: {
-  layer: "back" | "front";
+  layer: PieceLayer;
   box: WorldBox;
   turn?: PieceTurn;
   clip?: WorldBox;
@@ -111,6 +119,8 @@ export function Piece({
   const room = useContext(PieceRoom);
   const id = useId();
   const host = room?.[layer];
+  // Faded away and at rest there is nothing to see, so nothing for the wall to draw.
+  if (rest && fade === 0) return null;
   if (!room || !host || rest) {
     // Inline in the stretch's svg (at rest, in tests, and the moment before the layer is there).
     const turned = (

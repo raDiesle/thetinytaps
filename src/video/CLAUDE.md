@@ -250,8 +250,13 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
     line there takes `width: max-content` (the site's name broke into two lines on the Short's slip at first).
   - A Short is made to loop: no intro's book and no pin board, its first and last frame the same picture, its sound
     fading in over a breath and out at the end.
-- `schnullerfee/`: „Tapsi und die Schnullerfee“ read aloud, the whole story (Y-08, user request, 14 December 2026), at
-  `/management/video-schnullerfee/`, **one per app language** (the book is recorded in all seven): the intro's book with
+- `vorlesen/`: the chapter books read aloud, each whole (Y-08, user request, 14 December 2026, first „Tapsi und die
+  Schnullerfee“ at `/management/video-schnullerfee/`; Y-42, 21 December 2026, „Tapsi geht in die Kita“ at
+  `/management/video-kita/`), **one per book and app language** (the books are recorded in all seven). One timeline,
+  scene, sound and page for all of them (`ReadAloudVideo book`); a book is only its line in `books.ts` – its story, its
+  translations, its pictures and voice folder by `?glob`, the page its thumbnail shows – plus its route, its line in
+  `VIDEOS` of `tools/video.ts`, its `INTRO_VIDEOS` title and its `YOUTUBE_VIDEOS` entry; `timeline.test.ts` checks every
+  book in every language (each page's recording and picture). What follows says it for the Schnullerfee: the intro's book with
   its `INTRO_VIDEOS` title, whose first page is the story's first picture, then all 40 pages of `PACIFIER_STORY` – each
   painted picture at the canvas's height with its sides mirrored and blurred, growing slowly towards a drift point that
   changes from page to page (`DRIFTS`, `ZOOM_PER_SECOND`, at most `MAX_ZOOM`), Tapsi reading its sentence from the
@@ -259,12 +264,12 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   least `MIN_PAGE`, a breath more before a new chapter), then the next page turning over it from the right as the app's
   book turns forward (hinged at the right edge, `TURN` seconds, its shadow running ahead of its free edge, the book's
   `playPageTurn` under it) – then the pin board, the paper fading over. A page lasts as long as its recording, so the
-  story is placed only once the voice is decoded (`fairyVideo(language, pages, lineSeconds(voice))`). No song: the book
-  reads without one. `bun run video schnullerfee --sprache <language>` writes the MP4, the `.srt` (every sentence read),
+  story is placed only once the voice is decoded (`storyVideo(book, language, pages, lineSeconds(voice))`). No song: the
+  book reads without one. `bun run video schnullerfee --sprache <language>` (`kita` alike) writes the MP4, the `.srt` (every sentence read),
   `.youtube.txt` (`YOUTUBE_VIDEOS.schnullerfee`; the story's eleven chapters by their titles in the language, the pin
-  board) and with `--vorschaubild` the thumbnail (the fairy flying in, `THUMBNAIL_PAGE`, the title's band at the foot).
-  The timeline only knows pages, chapters and recordings: another chapter book's video (Y-42) is that book's pages and
-  voice folder, never a second copy of the scene. `timeline.test.ts` checks every language's pages, recordings, turns,
+  board) and with `--vorschaubild` the thumbnail (the fairy flying in, the book's `thumbnailPage`, the title's band at the
+  foot). The timeline only knows pages, chapters and recordings: another chapter book's video (Y-44) is a line in
+  `books.ts`, never a second copy of the scene. `timeline.test.ts` checks every language's pages, recordings, turns,
   seams, chapters and subtitles.
 - `schatzinsel/`: Bewegungsabenteuer's „Die Schatzinsel“ in its **long version** (Y-43, user request, 16 December 2026),
   at `/management/video-schatzinsel/`, **one per app language** (the story is recorded in all seven): the intro's book
@@ -316,7 +321,8 @@ the management page's contents by `TOOL_GROUPS`), never a link from the shelf or
   and nothing of a video without a song; user question, 14 December 2026), embedding, comments and visibility
   (`youtubeTexts.test.ts`). A new field or
   answer goes there, never into a separate file beside the videos. A finished video is handed over in the chat by
-  naming those files and what was checked, its title and description also as code blocks to copy. Claude can't fill
+  naming those files and what was checked, its title, description and tags also as code blocks to copy (the tags too: user
+  request, 17 December 2026). Claude can't fill
   Studio in itself: it is blocked for its Chrome by the company's policy, and its upload takes no file over 10 MB.
   youtube.com as a whole is blocked in the built-in browser too (14 December 2026), so Claude can't look at an uploaded
   video either: check the files before the upload (subtitles against `sung/`, the description's link against

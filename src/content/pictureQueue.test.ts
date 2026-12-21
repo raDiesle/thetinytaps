@@ -23,7 +23,7 @@ describe("picture queue", () => {
 
   // The management page shows every queued picture as still to make, so a made one must leave the queue.
   test("a queued picture is not made yet", () => {
-    for (const p of PICTURE_QUEUE) expect(existsSync(p.file), `${p.id}: ${p.file} exists – take it out of the queue`).toBe(false);
+    for (const p of PICTURE_QUEUE.filter((p) => !p.redo)) expect(existsSync(p.file), `${p.id}: ${p.file} exists – take it out of the queue`).toBe(false);
   });
 
   test("options are ones `bun run image` takes", () => {
@@ -52,23 +52,23 @@ describe("queue plan", () => {
     expect(plan.waiting).toEqual([expect.objectContaining({ grid: "2x2", missing: 3 })]);
   });
 
-  test("only a picture drawn alone goes now on its own, with Lite", () => {
+  test("only a picture drawn alone goes now on its own, at 1K", () => {
     const frame = picture("frame", { alone: "second frame" });
     const plan = planQueue([picture("card", { aspect: "4:3", size: "1200x900", transparent: false }), frame]);
-    expect(plan.now.map((s) => [s.grid, s.engine, s.pictures[0].id])).toEqual([[undefined, "lite", "frame"]]);
-    expect(jobOf(plan.now[0])).toEqual(expect.objectContaining({ model: ENGINES.lite.model }));
+    expect(plan.now.map((s) => [s.grid, s.engine, s.pictures[0].id])).toEqual([[undefined, "sheet1k", "frame"]]);
+    expect(jobOf(plan.now[0])).toEqual(expect.objectContaining({ model: ENGINES.sheet1k.model }));
     expect(jobOf(plan.now[0]).imageSize).toBeUndefined();
   });
 
-  // A request costs the same with two or four pictures: small ones four to Lite's 1K sheet, big ones four to a 2K
-  // sheet of Nano Banana 2.1 (A-33: 0.0073 $ a picture instead of 0.017 $ alone).
-  test("big pictures and whole ones share a 2K sheet of Nano Banana 2.1", () => {
+  // A request costs the same with two or four pictures: small ones four to a 1K sheet, big ones four to a 2K sheet
+  // (A-33: 0.0073 $ a picture instead of 0.019 $ alone).
+  test("big pictures and whole ones share a 2K sheet", () => {
     for (const more of [{ size: "1200x900" }, { size: undefined }]) {
       const plan = planQueue(["a", "b", "c", "d"].map((id) => picture(id, { aspect: "4:3", transparent: false, ...more })));
       expect(plan.now.map((s) => [s.grid, s.engine])).toEqual([["2x2", "sheet2k"]]);
       expect(jobOf(plan.now[0])).toEqual(expect.objectContaining({ model: ENGINES.sheet2k.model, imageSize: "2K", thinking: "minimal" }));
     }
-    expect(planQueue(["a", "b", "c", "d"].map((id) => picture(id))).now[0].engine).toBe("lite");
+    expect(planQueue(["a", "b", "c", "d"].map((id) => picture(id))).now[0].engine).toBe("sheet1k");
   });
 
   // User decision, November 2026: never a picture alone where a sheet works, always the cheapest way.
@@ -139,4 +139,10 @@ test("the management page shows how many pictures wait, and no prompts to review
   for (const source of [page, queue]) {
     expect(source).not.toMatch(/picturePrompts|PICTURE_PROMPTS|Bildvorschl/);
   }
+});
+
+// User decision, 21 December 2026: every picture comes from Nano Banana 3 – it keeps a story's things and a moving
+// scene's background the same – thinking as little as it can, since thinking only costs.
+test("every engine of the queue is Nano Banana 3 with minimal thinking", () => {
+  for (const engine of Object.values(ENGINES)) expect(engine).toEqual(expect.objectContaining({ model: "gemini-nano-banana-3", thinking: "minimal" }));
 });

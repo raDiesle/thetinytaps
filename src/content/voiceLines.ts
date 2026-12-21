@@ -46,6 +46,7 @@ import { buildMachine } from "@/games/marbles/machine";
 import { buildNight } from "@/games/marbles/night";
 import { buildSpace } from "@/games/marbles/space";
 import { buildTidy } from "@/games/marbles/tidy";
+import { buildCarWash } from "@/games/marbles/carwash";
 import { buildWater } from "@/games/marbles/water";
 import { NOTHING_STEPS as POTTY_NOTHING_STEPS, POTTY_TEXTS, STEPS as POTTY_STEPS, TAPSI, WAIT_SCENES } from "@/games/potty/content";
 import { ACTIVITIES, REWARDS, TASKS } from "@/games/rewards/catalog";
@@ -547,7 +548,20 @@ function filmLines(film: Film): (string | undefined)[] {
 }
 
 function marbles(language: TargetLanguageId): VoiceGroup[] {
-  const machines = [buildMachine, buildKitchen, buildGarden, buildBuilding, buildCircus, buildSpace, buildLight, buildBath, buildFarm, buildNight, buildTidy];
+  const machines = [
+    buildMachine,
+    buildKitchen,
+    buildGarden,
+    buildBuilding,
+    buildCircus,
+    buildSpace,
+    buildLight,
+    buildBath,
+    buildFarm,
+    buildNight,
+    buildTidy,
+    buildCarWash,
+  ];
   const events = [...machines.flatMap((build) => build().events), ...buildWater().stretches.flatMap((s) => s.events)];
   return [
     { label: "Erster Satz jedes Levels", lines: once(Object.values(MARBLE_LEVELS).map((l) => l.intro[language])) },

@@ -42,7 +42,7 @@ import { PRINTABLES_PICTURE_QUEUE } from "@/games/printables/pictures";
 /**
  * The only reasons a picture may take a request of its own where a sheet could hold it (user feedback, November 2026:
  * frames and cut-outs sent one by one cost twice what sheets would have; November 2026 again: never alone where a sheet
- * works). Small things share 1K sheets of Lite, big ones and whole pictures 2K sheets of Nano Banana 2.1, the moments of
+ * works). Small things share 1K sheets, big ones and whole pictures 2K sheets (Nano Banana 3 since 21 December 2026), the moments of
  * one scene go in one request as `panels`; a new reason comes here only once a check proved a sheet fails for it.
  */
 export const ALONE_REASONS = {
@@ -51,7 +51,8 @@ export const ALONE_REASONS = {
   /**
    * A later picture of a story drawn from its first one, keeping the place (Gefühle's stories and days). Proved on
    * 11 November 2026: on 2K sheets of Nano Banana 2.1 the pictures lost what they had to keep (the bunny gone in six of
-   * eight panels, though every panel said so), while Lite alone kept it (research „gemini-bildpreise“, A-33).
+   * eight panels, though every panel said so), while Lite alone kept it (research „gemini-bildpreise“, A-33); not tried
+   * on Nano Banana 3's sheets yet.
    */
   "story picture": "drawn from its scene's first picture, so the place stays the same",
 } as const;
@@ -100,6 +101,12 @@ export interface QueuedPicture {
   alone?: AloneReason;
   /** When it was asked for, YYYY-MM-DD. */
   date: string;
+  /**
+   * Drawn again over a picture that is wrong (Papa „in the water“ on the pool's tiles, 21 December 2026): its file is
+   * there and plays until the new one replaces it, so its file existing doesn't make it made. Taken out of the queue
+   * by the session that draws it, like any picture.
+   */
+  redo?: true;
 }
 
 /** Every picture waiting, oldest first. */

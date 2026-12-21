@@ -156,5 +156,16 @@ export const chainReactionIdeas: IdeaArea = {
       effort: "M",
       rejected: true,
     },
+    {
+      id: "R-17",
+      emoji: "🚗",
+      title: "Waschanlage",
+      text: "Eine Maschine wie eine Waschanlage: Ein schmutziges kleines Auto mit dem Fuchs am Steuer fährt hindurch, und jede Station stößt die nächste an – Schauer, bunter Schaum, eine große Bürste, Spülen, Föhn –, bis es am Ende glänzt.",
+      why: "Fahrzeuge und Wasser lieben Kleinkinder; eine Waschanlage kennen viele vom Rücksitz.",
+      effort: "L",
+      done: true,
+      partial:
+        "Gebaut am 21. Dezember 2026 (Wunsch des Nutzers, carwash.ts, /kettenreaktion/carwash/), etwa 59 Sekunden: Ein Tippen auf den Knopf der Bezahlsäule wirft eine Münze, die über das Dach des Autos in den Eimer der Schranke hüpft und sie hebt; das Auto rollt auf das Zugband, eine Platte lässt es durch die Lamellen in die Halle ziehen; ein Pedal startet den Schauer, der Tank füllt sich und öffnet den Schaumhahn, der bunte Schaumberg schiebt eine Klappe auf und schickt die Bürste los, die über das Auto schrubbt und einen Schaumklecks auf den Knopf der Spülung schleudert; die Antenne zieht an der Schnur des Föhns, und dessen Luft bläst draußen einen Luftmann auf, der zum Schluss mit dem Arm aufs saubere Dach tippt. Drei neue Sätze, noch nicht aufgenommen.",
+    },
   ],
 };

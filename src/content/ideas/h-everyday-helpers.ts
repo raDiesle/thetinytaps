@@ -127,6 +127,9 @@ export const everydayHelpersIdeas: IdeaArea = {
       text: "Ein Geschichten-Modus fürs Kinderarzt-Bild (S-16): Wartezimmer, Abhören, in die Ohren schauen, ein kleiner Pieks und Pflaster, Aufkleber zum Schluss. Dazu „Medizin schlucken“ beim Teddy; der Zahnarzt ist ein Kapitelbuch für sich (H-107). Entschieden (Nutzer, 7. Dezember 2026): wird eine Geschichte in „Geschichten aus dem Alltag“ (U-01) im Buch „Gefühle“, kein eigenes Buch.",
       why: "Eltern suchen „kind angst arzt“, „kind impfung angst“, „kind geht nicht zum zahnarzt“ und „medizin nehmen kinder video“. Was man schon kennt, macht weniger Angst.",
       effort: "M",
+      done: true,
+      partial:
+        "Gebaut am 21. Dezember 2026 als dritte lange Geschichte in „Geschichten aus dem Alltag“ (/alltagsgeschichten/kinderarzt/, checkUp.ts, 32 Seiten in acht Abschnitten): die Vorsorge (U7/U7a) Schritt für Schritt – die Hose ist zu kurz, zu Hause mit dem Spiel-Arztkoffer üben, Tapsis eigener Schritt „Erst der Hase!“, das Wartezimmer mit den Fischen, in Unterhemd und Unterhose wiegen und an der Giraffe messen, das kalte Stethoskop, das eigene Herz hören; in der Mitte wird es bei der Ohrenlampe zu viel, Tapsi weint, die Ärztin legt die Lampe weg und wartet, auf Mamas Schoß hilft „Erst der Hase“, das Löwen-Aaah öffnet den Mund; der kleine Hammer, ein Turm aus vier Klötzen, ein Löwen-Aufkleber, zu Hause ist Tapsi die Ärztin. Kein Pieks darin (den erzählt „Der kleine Pieks“, U-04), „Medizin schlucken“ erzählt „Tapsi ist krank“ (U-03). In allen sieben Sprachen, mit Elternseite und eigener Suchseite; Bilder in der Warteschlange, Aufnahmen nicht bestellt.",
     },
     {
       id: "H-14",

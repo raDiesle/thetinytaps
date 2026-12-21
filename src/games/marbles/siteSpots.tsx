@@ -175,7 +175,7 @@ const Gear = memo(function Gear({ r, teeth, fill, light }: { r: number; teeth: n
 });
 
 /** Three gear wheels that turn each other while a thing rides over the two big ones. */
-function GearsArt({ slot, layer, ages, angle }: SpotArtProps) {
+function GearsArt({ slot, layer, angle, turning }: SpotArtProps) {
   if (layer === "front") return null;
   const { a, b, small } = gearsIn(slotSize(slot).w);
   const bigStep = 360 / GEAR.bigTeeth;
@@ -203,8 +203,7 @@ function GearsArt({ slot, layer, ages, angle }: SpotArtProps) {
           <SpotLayer
             key={i}
             layer="back"
-            // Its turning dies away by itself after the last thing, over several seconds.
-            rest={!anyStirring(ages.slice(0, 2))}
+            rest={!turning}
             box={{ x: wheel.at.x - r, y: wheel.at.y - r, w: 2 * r, h: 2 * r }}
             turn={{ deg: wheel.turn, x: wheel.at.x, y: wheel.at.y }}
           >

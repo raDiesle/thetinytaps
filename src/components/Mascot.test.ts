@@ -66,6 +66,12 @@ describe("the shared fox and bear", () => {
           }
         }
       }
+      // Turned to look where it goes (a driver at the wheel), the face really moves, and still draws whole numbers.
+      const front = renderToStaticMarkup(createElement("svg", null, createElement(MascotHead, { kind })));
+      const turned = renderToStaticMarkup(createElement("svg", null, createElement(MascotHead, { kind, turn: 0.9 })));
+      expect(turned).not.toContain("NaN");
+      expect(turned).toContain("clipPath");
+      expect(turned).not.toBe(front);
       for (const pose of ["stand", "wave", "cheer", "clap", "point"] as const) {
         expect(renderToStaticMarkup(createElement(Mascot, { kind, pose, child: pose === "cheer" }))).not.toContain("NaN");
       }

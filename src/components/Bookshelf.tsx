@@ -13,7 +13,7 @@ import {
 import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
-import { loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
+import { armMenu, loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { VideoMark } from "@/components/VideoMark";
@@ -83,14 +83,13 @@ interface ShelfBook {
   poster?: string;
 }
 
-/** The cloths of the books standing spine out with a game's name, one after the other: bright, unlike the books only filling the shelf. */
-const DAILY_COLOURS = ["#2f78a8", "#3f8a4a", "#b0457a", "#c77d4f", "#2f5d62"];
-
 /**
- * The cloth of every read-aloud story (`Game.series`): one colour for all of them, as a series of picture books has, so
- * they are seen together at a glance, unlike the routines' different colours beside them (user request, 8 December 2026).
+ * The cloth of each group's books, in the colour of the group's sign under them (`GroupSign`, `--paint` in
+ * bookshelf-books.css): a book's colour says which sign it belongs to, and the shelf stays calm with three colours
+ * instead of one per book (user request, 17 December 2026). A book is told apart by the picture on it, not its cloth.
+ * The learning games' green is a light one, since their titles are printed on it in ink.
  */
-const SERIES_COLOUR = "#2c6e74";
+const GROUP_CLOTH: Record<ShelfGroup, string> = { helpers: "#eeb238", stories: "#8a57b0", learning: "#86c077" };
 
 /**
  * How wide each book spine out stands, in picture books' widths: wide enough for its name in one line, big enough to
@@ -110,19 +109,6 @@ const CALENDAR_SPINES = 3;
  * sort's short name across each book in one line, big enough to read (user request, 8 December 2026).
  */
 const STACK_SPINES = 1.8;
-
-/**
- * The cloth of each sort's book in the stack (`ShelfStack`), in the sorts' order: bright like every book to take, each
- * its own colour, so the books are told apart at a glance.
- */
-const SORT_COLOURS: Record<StorySort, string> = {
-  arzt: "#2f8a84",
-  abschied: "#7559b3",
-  angst: "#3b67a8",
-  wut: "#c25a3a",
-  unterwegs: "#4c8a37",
-  alltag: "#c48a28",
-};
 
 /** The sorts from the top of the stack down, as their cards follow each other in the game. */
 const STACK_SORTS = Object.keys(SORTS) as StorySort[];
@@ -196,30 +182,30 @@ for (const entry of SHELF) {
     video: entry.game?.video,
   };
   const volumes = (entry.game && shelfVolumes(entry.game))?.map(
-    (v, i): ShelfBook => ({
+    (v): ShelfBook => ({
       ...book,
       id: bookIdOf(v.href),
       href: v.href,
       title: v.title,
       spineTitle: undefined,
       emoji: v.emoji,
-      colour: DAILY_COLOURS[i % DAILY_COLOURS.length],
+      colour: GROUP_CLOTH.helpers,
       spine: pictures[`spine-${bookIdOf(v.href)}.webp`],
       spineGirl: pictures[`spine-${bookIdOf(v.href)}-maedchen.webp`],
     }),
   );
   const calendar = entry.game?.calendar ? { href: calendarHref(entry.game), calendar: true, state: OPEN_EDITOR } : undefined;
-  const daily = (n: number): ShelfBook => ({
+  const daily = (): ShelfBook => ({
     ...book,
-    colour: book.series ? SERIES_COLOUR : DAILY_COLOURS[n % DAILY_COLOURS.length],
+    colour: GROUP_CLOTH[book.series ? "stories" : "helpers"],
     spine: pictures[`spine-${book.id}.webp`],
     spineGirl: pictures[`spine-${book.id}-maedchen.webp`],
     volumes,
     ...calendar,
   });
   if (!entry.game) PLACES.push([book]);
-  else if (last?.[0].colour && last[0].world === book.world) last.push(daily(last.filter((b) => !b.volumes && !b.calendar && !b.series).length));
-  else PLACES.push([daily(0)]);
+  else if (last?.[0].colour && last[0].world === book.world) last.push(daily());
+  else PLACES.push([daily()]);
 }
 
 /**
@@ -560,12 +546,13 @@ let lastSort: StorySort | undefined;
 /**
  * „All Stories“ (`Game.stack`, user request, 8 December 2026: chosen from six drafts, after a crate with the one book;
  * „More Stories“ until 21 December 2026): a stack of books lying flat, one for each sort of the everyday stories
- * (`SORTS`), its short name across its spine on a paper label in one line (`SORT_SPINES`), its own bright cloth, and
+ * (`SORTS`), its short name across its spine on a paper label in one line (`SORT_SPINES`), all in the stories' cloth, and
  * „All Stories“ in two lines on a big sunny yellow tag taped on top (`TagLines`; user choice of four drafts, 21 December
  * 2026: the small cream tag was hardly seen). Once the shelf lies still (`data-light`) the tag lights up softly twice
  * every few seconds and a small glint flashes on its corner – besides the trophy sign's glints the one thing on the
- * shelf that moves by itself (user decision, 21 December 2026), so grown-ups find all the stories. A tap on a book takes it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies as the
- * stories' book – and opens the game at that sort's cards (`openSort`). A tap on the tag opens the shelf's menu
+ * shelf that moves by itself (user decision, 21 December 2026), so grown-ups find all the stories. A tap on a book takes
+ * it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies as the stories' book – and opens the game
+ * at that sort's cards (`openSort`). A tap on the tag opens the shelf's menu
  * (`RoomSearch`) scrolled to the Everyday Stories, where every story stands at once (user request, 8 December 2026).
  */
 function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
@@ -586,6 +573,7 @@ function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) =
         data-tap
         onPointerDown={loadMenu}
         onPointerEnter={loadMenu}
+        onPointerUp={() => armMenu(book.href)}
         onClick={() => openMenuAt(book.href)}
       >
         <TagLines text={tag} />
@@ -594,8 +582,8 @@ function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) =
         const name = t(SORT_SPINES[sort]);
         const sortBook: ShelfBook = { ...book, spineTitle: SORT_SPINES[sort], state: openSort(sort) };
         const style = {
-          "--c": SORT_COLOURS[sort],
-          "--w1": SORT_COLOURS[sort],
+          "--c": book.colour,
+          "--w1": book.colour,
           // Each a little shorter or longer and pushed a little aside, as books lie on a pile.
           "--lw": `${[0.9, 0.96, 0.88, 1, 0.92, 0.97][i % 6]}`,
           "--lx": `${[2, -2, 3, -1, 1, -3][i % 6]}%`,
@@ -1124,6 +1112,7 @@ function Book({ book, onClick }: { book: ShelfBook; onClick: (e: MouseEvent<HTML
     <Link
       to={book.href}
       className="shelf-book"
+      style={{ "--w1": GROUP_CLOTH.learning } as CSSProperties}
       data-book={book.id}
       data-world={book.world}
       data-tap
@@ -1155,6 +1144,15 @@ const POSTER_REACH = 1.5;
  * left tape – both looked cut off (user feedback, 25 November 2026).
  */
 const POSTER_MARGIN = 0.22;
+
+/**
+ * The room left of the poster's paper, as a part of its width: it hangs at the far left of the panel, its tape (0.15)
+ * just clear of the wall, away from the group sign above and the first book (user request, 17 December 2026).
+ */
+const POSTER_LEFT = 0.18;
+
+/** The clear room between the group sign hanging from the board above and the poster's paper, as a part of its width. */
+const POSTER_UNDER_SIGN = 0.1;
 
 /**
  * A toy's place on the board among the picture books instead of a book (`Category.toy`, user request, 24 November
@@ -1205,8 +1203,9 @@ function ShelfToy({ book }: { book: ShelfBook }) {
  * against the place itself (the link, standing in the row), it tells how far the panel moves and shrinks it there, and
  * the poster is moved back over its place and grown by that much (`--poster-x`, `--poster-k`) – but only as far as
  * it fits, tape and `POSTER_MARGIN` round it, into the compartment's panel as seen (`.shelf-cell-shade`, below the
- * board above's front edge, right of the wall) and left of the book beside it; it hangs in the middle between the
- * boards (`--poster-y`), clear of all of them (user feedback, 25 November 2026).
+ * board above's front edge, right of the wall) and left of the book beside it; it hangs at the far left (`POSTER_LEFT`),
+ * in the middle between the boards (`--poster-y`) or, where a group's sign hangs over it, lower, clear of all of them
+ * (user feedback, 25 November and 17 December 2026).
  */
 function usePosterPlace(link: RefObject<HTMLAnchorElement | null>) {
   useLayoutEffect(() => {
@@ -1231,12 +1230,18 @@ function usePosterPlace(link: RefObject<HTMLAnchorElement | null>) {
         // below, from the wall (or what stands before it in the row) to the book after it.
         const top = Math.max(shade.top, cell.getBoundingClientRect().top);
         const room = shade.bottom - top;
-        const left = Math.max(shade.left, place.previousElementSibling?.getBoundingClientRect().right ?? -Infinity);
+        // What stands there as seen, its sides too; the row's end may be there without a single book, only as room.
+        const before = [...(place.previousElementSibling?.querySelectorAll(".shelf-spine *, .shelf-lying *") ?? [])];
+        const left = Math.max(shade.left, ...before.map((e) => e.getBoundingClientRect().right));
         const right = Math.min(shade.right, place.nextElementSibling?.getBoundingClientRect().left ?? Infinity);
-        w = Math.min(w, room / (hw + 2 * POSTER_MARGIN), (right - left) / (1 + 2 * POSTER_MARGIN));
-        const m = w * POSTER_MARGIN;
-        cx = Math.min(Math.max(cx, left + m + w / 2), right - m - w / 2);
-        bottom = top + (room + w * hw) / 2;
+        w = Math.min(w, room / (hw + 2 * POSTER_MARGIN), (right - left) / (1 + POSTER_LEFT + POSTER_MARGIN));
+        // A group's sign hanging from the board above over the poster's place: the poster stays below it.
+        const reach = left + (1 + POSTER_LEFT + POSTER_MARGIN) * w;
+        const signs = [...(place.closest(".shelf")?.querySelectorAll(".shelf-group-label") ?? [])].map((e) => e.getBoundingClientRect());
+        const sign = Math.max(top, ...signs.filter((r) => r.left < reach && r.right > left && r.bottom < (top + shade.bottom) / 2).map((r) => r.bottom));
+        if (sign > top) w = Math.min(w, (shade.bottom - sign) / (hw + POSTER_UNDER_SIGN + POSTER_LEFT));
+        cx = left + w * (POSTER_LEFT + 0.5);
+        bottom = Math.max(top + (room + w * hw) / 2, sign > top ? sign + w * (POSTER_UNDER_SIGN + hw) : 0);
       }
       // Back from the screen to the panel, where one px is seen `shrink` px; the spot's foot is the scale's origin.
       const x = (cx - (back.left + back.width / 2)) / shrink;
@@ -1346,7 +1351,7 @@ function SpineLabel({ title, picture, video }: { title: string; picture?: string
 }
 
 /**
- * A picture book's faces: spine, pages' edge, top, and the cover with its title, picture and line for grown-ups. A
+ * A picture book's faces: spine, pages' edge, top, and the cover with its title and picture. A
  * game's own book (`spine`) has its name on its spine too, as it stood on the shelf.
  */
 function BookFaces({ book, spine }: { book: ShelfBook; spine?: boolean }) {
@@ -1384,7 +1389,6 @@ function BookFaces({ book, spine }: { book: ShelfBook; spine?: boolean }) {
               </>
             )}
           </span>
-          <span className="shelf-book-blurb">{t(book.blurb)}</span>
         </span>
       )}
     </>

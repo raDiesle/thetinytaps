@@ -108,7 +108,7 @@ export interface Category {
   id: string;
   emoji: string;
   title: Texts;
-  /** One short line for grown-ups under the name on its book, like `Game.blurb`. */
+  /** One short line for grown-ups, like `Game.blurb`: on the shelf only its book's tooltip, never printed on the cover. */
   blurb: Texts;
   games: Game[];
   /**

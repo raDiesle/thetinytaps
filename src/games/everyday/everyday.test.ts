@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
+import { recordingName } from "@/lib/voiceName";
+import { mp3Exists } from "../../../tools/mediaList";
 import { LEVEL_IDS } from "@/content/levelPages";
 import { isNoIndex } from "@/content/seo";
 import { SEO_TEXTS } from "@/content/seo.de";
@@ -82,6 +84,7 @@ describe("Geschichten aus dem Alltag", () => {
 
   // U-26: every story has a search page of its own, found only once players can read it – while a picture is missing the
   // built game leaves the story out (`withPictures`), so its page waits in `WAITING_PATHS`, noindex and out of the sitemap.
+  // A short story made long (`KEPT_PAGES`) is read as the short one until its new pictures are made, so its page stays found.
   test("a story's own search page is found exactly once all its pictures are there", () => {
     for (const story of EVERYDAY_STORIES) {
       const path = `/alltagsgeschichten/${story.id}/`;
@@ -89,7 +92,12 @@ describe("Geschichten aus dem Alltag", () => {
         SEO_TEXTS.some((page) => page.path === path),
         path,
       ).toBe(true);
-      const shown = pagesOf(story).every((page) => existsSync(pictureFile(story, page)));
+      // A story made long keeps showing its pages from before while the new ones wait (`KEPT_PAGES` below), and its
+      // search page keeps telling the short story until then.
+      const kept = KEPT_PAGES[story.id];
+      const shown = pagesOf(story)
+        .filter((page) => !kept || kept.includes(page.id))
+        .every((page) => existsSync(pictureFile(story, page)));
       expect(
         SEO_PAGES.some((page) => page.path === path),
         path,
@@ -115,6 +123,49 @@ describe("Geschichten aus dem Alltag", () => {
         expect(page.text.length, page.id).toBeLessThanOrEqual(MAX_LINE);
         expect(page.picture.length, page.id).toBeGreaterThan(40);
         expect(new Set(page.cast).size, page.id).toBe(page.cast.length);
+      }
+    }
+  });
+
+  // A prompt asks for the fox family's look only where a fox is drawn: in a page of bears alone at a place of the chapter
+  // books („Two Homes“ at the Kita's garden) the second reference is the bears' picture.
+  test("a prompt speaks of the fox family only where a fox is in the picture", () => {
+    const foxes = new Set(["tapsi", "mama", "papa_fuchs"]);
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story))
+        if (!page.cast.some((c) => foxes.has(c))) expect(everydayPicture(story, page).prompt, `${story.id}-${page.id}`).not.toContain("fox family");
+  });
+
+  // The short stories made long on 21 December 2026 (user request) keep every page they had, in the same order, with
+  // its picture and its sentence as recorded in every language: the built site shows only those until the new pages'
+  // pictures are made (`withPictures`), so they still tell the whole short story, and nothing recorded is lost.
+  const KEPT_PAGES: Record<string, string[]> = {
+    krank: ["heiss", "stirn", "messen", "piep", "waehlen", "schlucken", "becher", "tropfen", "hase", "buch", "morgen"],
+    krankenhaus: ["erzaehlen", "packen", "armband", "bett", "maske", "pusten", "einschlafen", "warten", "aufwachen", "eis", "heim", "verband"],
+    umzug: ["kisten", "eigene", "teddy", "traurig", "tschuess", "wagen", "fremd", "auspacken", "bett", "lied", "spielplatz", "fenster"],
+    verreisen: ["packen", "kiesel", "monde", "tschuess", "traurig", "streichen", "anruf", "letzter", "zurueck", "kiesel_zurueck"],
+    lotta: ["bald", "traurig", "ansehen", "malen", "foto", "tschuess", "haken", "bruno", "vermissen", "besuch"],
+    fliegen: ["packen", "gross", "tunnel", "wieder", "gurt", "start", "trinken", "wolken", "bett", "meer"],
+    zweizuhause: ["rot", "blau", "lieb", "woche", "packen", "abholen", "vermissen", "anrufen", "lied", "schlafen"],
+  };
+  test.each(Object.entries(KEPT_PAGES))("%s, made long, keeps its pages from before with their pictures and recordings", (id, kept) => {
+    const story = EVERYDAY_STORIES.find((s) => s.id === id);
+    if (!story) throw new Error(`no story ${id}`);
+    const pages = pagesOf(story);
+    const ids = pages.map((p) => p.id);
+    expect(
+      ids.filter((p) => kept.includes(p)),
+      id,
+    ).toEqual(kept);
+    for (const page of pages.filter((p) => kept.includes(p.id))) {
+      expect(existsSync(pictureFile(story, page)), `${id}-${page.id}`).toBe(true);
+      const lines: [string, string][] = [
+        ["en", page.text],
+        ...Object.entries(TRANSLATIONS).map(([language, t]): [string, string] => [language, t[id].pages[page.id]]),
+      ];
+      for (const [language, line] of lines) {
+        const folder = language === "de" ? "stimme" : `stimme/${language}`;
+        expect(mp3Exists(`src/games/everyday/${folder}/${recordingName(line, language)}.mp3`), `${language} ${id}-${page.id}: ${line}`).toBe(true);
       }
     }
   });
@@ -184,6 +235,48 @@ describe("Geschichten aus dem Alltag", () => {
       expect(picture.file).toStartWith("src/games/everyday/bilder/");
       expect(picture.prompt, picture.id).toContain("No text");
     }
+  });
+  // User feedback, 21 December 2026 („Splash! At the Pool“): Papa stood „in the water“ on the tiles with his legs sunk
+  // into the floor, the splash page copied the first page's pose, and the showers stood beside the pool. Showering and
+  // changing happen in the changing room; the pool hall's prompts say where the water is; a later page at a place is told
+  // that its reference is another moment.
+  test("the pool hall has no showers or towels, and its pages say where the water is", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story)) {
+        const prompt = everydayPicture(story, page).prompt;
+        if (page.place === "schwimmbad") {
+          expect(page.picture, page.id).not.toMatch(/shower|towel|changing|dress/i);
+          expect(prompt, page.id).toContain("legs are never missing and never sink into the tiled floor");
+          expect(prompt, page.id).toContain("No showers");
+        }
+        if (page.place === "umkleide") expect(prompt, page.id).toContain("no pool and no pool water");
+        const first = pagesOf(story).find((p) => p.place === page.place);
+        if (first !== page) expect(prompt, `${story.id}-${page.id}`).toMatch(/another moment|the moment just before this one/);
+      }
+  });
+  // User feedback, 21 December 2026 („Friends Again“): the push page showed the two building, the calm pages a second
+  // sandpit and everyone on other seats. Every prompt carries the sentence it must show; a page that goes on with the
+  // moment before is drawn from that page and told to keep everyone where they are.
+  test("every picture is told the sentence it shows, and a page going on from another is drawn from it", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story)) {
+        const picture = everydayPicture(story, page);
+        expect(picture.prompt, picture.id).toContain(`“${page.text}”`);
+        if (/the moment just before this one/.test(picture.prompt)) expect(picture.ref?.[0], picture.id).toMatch(new RegExp(`/${story.id}-[a-z_]+\\.webp$`));
+      }
+  });
+  // User feedback, 21 December 2026: a second swing tied up over the bar came out as one swing with two seats.
+  test("the turn-taking story's playground has one swing, described alike on every page", () => {
+    const story = EVERYDAY_STORIES.find((s) => s.id === "abwechseln");
+    if (!story) throw new Error("abwechseln");
+    const swings = pagesOf(story).map((page) => {
+      const prompt = everydayPicture(story, page).prompt;
+      expect(page.picture, page.id).toContain("single swing");
+      expect(prompt, page.id).not.toMatch(/two swings|second swing is|tied up over/);
+      return prompt.match(/The swing frame is a wooden A-frame[\s\S]*?only how high the seat swings changes\./)?.[0];
+    });
+    expect(swings[0]).toBeDefined();
+    for (const swing of swings) expect(swing).toBe(swings[0]);
   });
   // A thing's match word in `thingsOf` must catch only its own pages: „flash of light“ for the New Year's fireworks
   // would have caught the thunder story's „flash of lightning“ and told Gemini about fireworks in a thunderstorm.

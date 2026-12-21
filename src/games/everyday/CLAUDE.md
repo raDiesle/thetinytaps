@@ -29,14 +29,15 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   „We're Moving“, U-08; `hospital.ts`: „Bruno Goes to Hospital“, U-09; `gettingDressed.ts`: „I Get Dressed!“, U-10;
   `noHitting.ts`: „Stop, Not Hit“, U-11; `takingTurns.ts`: „First You, Then Me“, U-12; `tasting.ts`: „The Tasting
   Plate“, U-13; `thunder.ts`: „Boom Goes the Sky“, U-14; `flying.ts`: „We're Flying!“, U-15; `pool.ts`: „Splash! At
-  the Pool“, U-16; `claws.ts`: „Little Claws“, U-17; `papaAway.ts`: „Papa Goes Away“, U-18; `newYear.ts`: „Bang Goes the Sky“, U-29, the
+  the Pool“, U-16; `claws.ts`: „Little Claws“, U-17; `sunCream.ts`: „Sunscreen Dots“, its last section until 21 December 2026; `papaAway.ts`: „Papa Goes Away“, U-18; `newYear.ts`: „Bang Goes the Sky“, U-29, the
   New Year's Eve version of the thunder story; `makingUp.ts`: „Friends Again“, U-22; `comforting.ts`: „Bruno Comforts“, U-23; `bigDog.ts`: „The Big Dog“, U-31; `visitor.ts`: „Uncle Bear Visits“,
   U-36; `allByMyself.ts`: „All By Myself – Almost!“, U-34; `homeTime.ts`: „One More Slide“, U-30; `lostBunny.ts`: „Where Is
   Bunny?“, U-40; `badDream.ts`: „A Bad Dream“, U-32; `scrapedKnee.ts`: „Ouch, My Knee!“, U-33; `wakingUp.ts`: „Waking Up
   Takes Time“, U-35; `stopMeansStop.ts`: „Stop Means Stop“, U-37; `justWatching.ts`: „Just Watching First“, U-41; `familyParty.ts`: „So Many People!“, U-38; `present.ts`: „The Present Is
   for Lina“, U-39; `different.ts`: „Everyone Is Different“, U-24; `byeLotta.ts`: „Bye-Bye, Lotta!“, U-19, the sequel of
   „Tapsi Goes to Lotta's“; from 16 December 2026 the two long ones, `newSibling.ts`: „A Baby Is Coming“, H-12, and
-  `dentist.ts`: „Tapsi at the Dentist“, H-107; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
+  `dentist.ts`: „Tapsi at the Dentist“, H-107; from 21 December 2026 two more long ones, `checkUp.ts`: „Tapsi at the
+  Children's Doctor“, H-13, and `byeNappy.ts`: „Bye-Bye, Diaper!“, U-42; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>-everyday.ts` (`everydayStories`, the part `everyday` loaded with the game's page), never imported by game code.
@@ -52,14 +53,28 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   learns a step of its own, the grown-up helps beside it; feelings may be, nobody is „good“ or „naughty“, nothing shames
   or threatens, nothing differs for boy or girl; honest („it pricks for a moment“, never „it won't hurt“). Never the
   words „Social Story“, also not in search texts.
+- **One story tells one everyday trouble** (user feedback, 21 December 2026: „Little Claws“ ended with three pages of
+  sun cream – „das sollten separate Stories sein“): every section serves the story's one topic, its title and search
+  page name only that, and a second trouble, however close (cutting claws, then sunscreen), becomes a story of its own
+  with its own card, parents' page and search page – never a last section tacked on to fill the pages.
 - Each story is made to become a YouTube video without rework: 8 to 12 pages in 3 to 5 sections parents would search
   for (a long one 28 to 32 in 6 to 8, see below), one sentence a page (at most `MAX_LINE` letters in English),
   understood from picture and voice alone.
 - **Long stories** (`long: true`, some thirty pages in six to eight sections; user feedback, 16 December 2026: 8 to 12
   pages are „ganz schön kurz“) stand beside the short ones, with no label of their own – the card's „31 pages“ says it.
-  The short ones are not stretched: they are finished as told, their pictures and recordings made. A long one is for a
-  big change a family lives with for days or weeks (a new sibling, the first visit to the dentist), where there is
-  enough to tell: each section a small story with its own turn, so it can be read one evening at a time, never the short
+  A long one is for a big change a family lives with for days or weeks (a new sibling, the first visit to the dentist),
+  where there is enough to tell. **A short story about such a change is made long too** (user request, 21 December
+  2026: „wenn sinnvoll … etwa 30 Seiten“): „Tapsi Feels Ill“, „Bruno Goes to Hospital“, „We're Moving“, „We're
+  Flying!“, „Papa Goes Away“, „Bye-Bye, Lotta!“ and „Two Homes“ (`LONGER_2026_12_21` in `pictures.ts`). Such a story
+  keeps every page it had – its id, its sentence in every language, its picture, its recordings (named by the text's
+  hash) – in the same order, and grows by whole new sections and a few pages between the old ones: the built site
+  shows only the pages with pictures, so until the new ones are made it still reads as the short story, and its search
+  page tells the short one until then (`afterLonger` in its queue entries). `everyday.test.ts` (`KEPT_PAGES`) checks
+  it. Every page at a place is drawn from the story's first page there (`firstAt`): a new page put before the made
+  ones at an old place would be drawn afresh from the family pictures, and the place's later new pages would drift from
+  the made ones – so put new pages after them, or let that place's `ref` be a made picture of it (`neues_zimmer` is
+  drawn from `umzug-fremd` since „We're Moving“ looks at the empty room before the move). A story of one moment (buckling up, the tasting plate, a thunderstorm, a scraped knee) stays short: stretched to
+  thirty pages it would only put pages in between – never do that. And: each section a small story with its own turn, so it can be read one evening at a time, never the short
   arc with pages put in between, and in the middle it is really hard before it gets better. The step of the child's own
   is practised early and comes back when it counts (the paw in the air, the crocodile's mouth). A new one gets its
   picture date in `pictures.ts` (`LONG_2026_12_16`). Whom no family picture shows (the baby, the dentist) stands on
@@ -70,6 +85,14 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   light-violet tunic, with mask and gloves only where the page says so; no drill, needle or pointed tool is ever in her
   room. Their places: the bears' bedroom (`baeren_schlafzimmer`), the maternity room (`wochenzimmer`), the dentist's
   two rooms (`zahnarzt_warten`, `zahnarzt_zimmer`) and the foxes' bathroom (`bad`), drawn from „Hair Washing“'s.
+  At the check-up („Tapsi at the Children's Doctor“) the doctor is the bear woman in a white coat of the other doctor's
+  stories, her waiting room the one with the fish tank (`wartezimmer`), her room for check-ups `vorsorge` (scales, the
+  painted giraffe that measures, a low table with blocks, never a needle); Tapsi wears vest and pants where the page says
+  „vest and pants“, and where Tapsi wears her stethoscope („wearing the doctor's stethoscope“) none hangs round her neck.
+  „Bye-Bye, Diaper!“ plays at the bears' home, in their bathroom (`baerenbad`, a little step at the toilet and at the
+  basin), at the playground and in Bruno's new room; at home Bruno wears his red T-shirt with the nappy or with his
+  rocket underpants as the page says („Bruno in his red T-shirt and underpants“), and nothing is ever seen inside the
+  potty or the toilet.
 - English first, translated into all seven app languages in the same commit (`everyday.test.ts` fails on a missing
   section or page, and on Latin letters in Russian, Chinese, Hindi and Arabic: names in the language's script, „Бруно“,
   „布鲁诺“, „ब्रूनो“, „برونو“). Mark the story in `languageStatus.ts` (`"text"` until recorded) and list nothing new in
@@ -114,7 +137,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
-  Homes“) got theirs on 8 December 2026, their cards cut the same day. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
+  Homes“) got theirs on 8 December 2026, their cards cut the same day; „Splash! At the Pool“'s ten and „First You, Then Me“'s eleven were
+  queued anew on 21 December 2026 (see the water rule and the one swing below), their old pictures playing until the new ones come. The two long stories' pictures were made on 16 December 2026; the two of 21 December 2026 (`LONG_2026_12_21`) wait in the queue. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there
@@ -122,10 +146,38 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   such a picture is said to give only the grown-ups' look (`BEARS_ONLY_LOOK`, `GRANDMA_ONLY_LOOK`), and Bruno's fur is
   looked at on every page made – a page drawn from one with a light Bruno is light too. Where it still comes out light,
   a second reference with the dark Bruno (`geschwister-neuigkeit`) beside the room's picture fixed it.
+- **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
+  stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
+  the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight
+  line across the picture, and each of its picture texts says where everyone is – on the dry tiles, on the edge with the
+  feet in the water, or in the pool in front of the edge with the water up to the waist; `thingsOf` adds that the water's
+  surface crosses a body as a line, the legs below it faint through the water, never missing or in the floor. Showering
+  and changing happen in a room of their own (`umkleide`: showers, cubicles, bench, no pool), never beside the water – a
+  new story with a pool, bath or beach thinks the same way about where a thing really is. A place whose first page shows
+  another arrangement than most of its pages (both bears on the tiles, then Papa in the water) draws them from a typical
+  page (`TYPICAL`), and every later page is told its reference is another moment, so it never keeps a pose from it
+  (the splash page had kept Bruno crying at Papa's leg; `everyday.test.ts`).
+- **A picture shows what its sentence says, in the same place as the pages before** (user feedback, 21 December 2026,
+  „Friends Again“: the push page showed the two building, a second sandpit stood where the slide was, a second red spade
+  lay beside the one they fought over, the castle stood whole before they rebuilt it, and between the two calm pages
+  everyone changed seats, Papa Bear on the sandpit's edge). So a page's picture text describes the sentence's action as
+  its biggest thing, at its plainest moment, and never says something else (the bucket page's text had Tapsi fill the
+  bucket where the sentence says Bruno fills); it says where everyone is, on something one really sits on (a bench, the
+  grass, never the sandpit's edge), and what is still as it was (the castle a broken heap until it is built again).
+  Every prompt carries its sentence (`promptOf`), a place says it has one of each of its things (`spielplatz`), and a
+  page going on with the moment before (the two calm pages) is drawn from that page and keeps everyone where they were
+  (`CONTINUES`; `everyday.test.ts`). Every picture made is looked at beside its sentence and the page before it, and
+  one that doesn't show its sentence or changes the place is made again – a wrong one already in the game is queued
+  anew with `REDONE` and taken off `MADE`, its old file playing until the new one comes.
 - Every story's card shows how many pages it has („10 Seiten“, `GameMode.tag` from `pagesLabel` in `names.ts`, by the
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the
   pages as the book reads them (`withPictures`), so they always agree.
+- **Never show a thing „out of use“ to explain why there is only one** (user feedback, 21 December 2026, „First You,
+  Then Me“): a second swing tied up over the bar came out as one swing with two seats, differently on every page, and
+  a free second one would have left nothing to wait for. Show only the one (`ONE_SWING`: one A-frame, one red seat, the
+  same on every page, checked in `everyday.test.ts`) and let the sentence say there is only one. A thing a story turns
+  on gets one exact description in `thingsOf`, said alike on every page.
 - A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
   page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
   blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.
@@ -139,7 +191,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   on a story without its page and on a page found while its pictures are missing (or hidden once they are there).
 - A new story: its file, its line in `EVERYDAY_STORIES`, its title in `STORY_TITLES`, its id in `LEVEL_IDS`
   (`src/content/levelPages.ts`, in the cards' order), its search page in `seo.ts` and every `seo.<lang>.ts` (in
-  `WAITING_PATHS` until its pictures are made), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its
+  `WAITING_PATHS` until its pictures are made), its link's picture (`WAITING_PAGES` in `src/content/sharePictures.ts`,
+  the game's, until its own two pages get a recipe in `tools/shareSources.ts`), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its
   translations in every language file, its row part in `languageStatus.ts` and `mascotStatus.ts`, and the book's search
   texts in `seo*.ts` updated where they name the stories once it shows.
 - A new person, place or thing goes into `pictures.ts` (`WHO`/`NAMED`, `PLACES`, `thingsOf`) with a match word only its

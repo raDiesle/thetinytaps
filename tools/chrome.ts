@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -172,9 +172,18 @@ export async function launchChrome(screen: Screen) {
   return { cdp, stop };
 }
 
+/** The port the tools serve out/ on, and where a dry build's MP3s are served from it (`MEDIA_FOLDER`). */
+const SITE_PORT = 3400;
+const MEDIA_FOLDER = "media";
+
 /**
  * Builds the site and serves out/ (unless `build` is false: the out/ that is there), or uses the server at `url`.
  * `readable` keeps the build's function names, for profiles.
+ *
+ * It builds as the deploy does, with the MP3s on a media host (`--dry`): a plain local build keeps every MP3 in out/
+ * and stops at `MAX_SITE_MB` (December 2026: 844 MB, and `bun run perf` failed before measuring anything). The files
+ * the dry build links into media-out/ are served on the same port, under `/media/`, through a link in out/ – the
+ * browser refuses a service worker's requests to another local port. The build's own cleanup removes only that link.
  */
 export async function siteUrl({
   url,
@@ -188,14 +197,22 @@ export async function siteUrl({
   if (url) return { url: url.replace(/\/$/, ""), stop: () => {} };
   if (build) {
     console.log("Building …");
-    const built = Bun.spawnSync(["bun", "run", "build"], {
+    const built = Bun.spawnSync(["bun", "run", "build", "--dry"], {
       stdout: "ignore",
       stderr: "inherit",
-      env: { ...process.env, PUBLIC_BASE_PATH: "/", READABLE: readable ? "1" : "" },
+      env: {
+        ...process.env,
+        PUBLIC_BASE_PATH: "/",
+        READABLE: readable ? "1" : "",
+        MEDIA_ORIGIN: `http://localhost:${SITE_PORT}/${MEDIA_FOLDER}`,
+      },
     });
     if (built.exitCode !== 0) throw new Error("The build failed.");
   }
-  const server = Bun.spawn(["bun", join(import.meta.dir, "preview.ts"), "--port", "3400"], { stdout: "pipe", stderr: "inherit" });
+  const root = join(import.meta.dir, "..");
+  const mediaLink = join(root, "out", MEDIA_FOLDER);
+  if (existsSync(join(root, "media-out")) && !lstatSync(mediaLink, { throwIfNoEntry: false })) symlinkSync("../media-out", mediaLink);
+  const server = Bun.spawn(["bun", join(import.meta.dir, "preview.ts"), "--port", `${SITE_PORT}`], { stdout: "pipe", stderr: "inherit" });
   const reader = server.stdout.getReader();
   let text = "";
   while (!/http:\/\/\S+/.test(text)) {
