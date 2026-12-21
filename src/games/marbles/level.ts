@@ -43,10 +43,36 @@ export function cameraLayer(box: HTMLElement | null, world: WorldRect, view: Wor
   return { width: world.w * s, height: world.h * s, transform: `translate3d(${dx}px, ${dy}px, 0)${zoom === 1 ? "" : ` scale(${zoom})`}` };
 }
 
+/** The boxes measured so far (`boxSize`), forgotten when the window or the box changes its size. */
+let boxSizes = new WeakMap<HTMLElement, { w: number; h: number }>();
+let forgets: ResizeObserver | null = null;
+
+/**
+ * How big `box` is, measured once and kept until it changes: a level asks in every frame, right after React moved its
+ * things, and each `clientWidth` then had the phone lay the whole picture out at once (perf, 17 December 2026).
+ */
+export function boxSize(box: HTMLElement | null): { w: number; h: number } {
+  const known = box && boxSizes.get(box);
+  if (known) return known;
+  const size = { w: box?.clientWidth || window.innerWidth, h: box?.clientHeight || window.innerHeight };
+  if (box?.clientWidth && typeof ResizeObserver !== "undefined") {
+    if (!forgets) {
+      const forgetAll = () => {
+        boxSizes = new WeakMap();
+      };
+      // The window's event comes before a level draws for its new size (`useFrames`), the observer catches any other change.
+      window.addEventListener("resize", forgetAll);
+      forgets = new ResizeObserver(forgetAll);
+    }
+    forgets.observe(box);
+    boxSizes.set(box, size);
+  }
+  return size;
+}
+
 /** The numbers behind `cameraLayer`: the svg's scale `s` before zooming and where its top left corner lands in `box`. */
 function cameraFit(box: HTMLElement | null, world: WorldRect, view: WorldRect, zoom: number) {
-  const w = box?.clientWidth || window.innerWidth;
-  const h = box?.clientHeight || window.innerHeight;
+  const { w, h } = boxSize(box);
   const s = Math.min(w / view.w, h / view.h);
   const dx = (w - view.w * s) / 2 - (view.x - world.x) * s * zoom;
   const dy = (h - view.h * s) / 2 - (view.y - world.y) * s * zoom;
@@ -108,6 +134,16 @@ export const wobbleSeconds = (damp: number) => Math.min(SETTLE_S, Math.log(1 / W
 
 /** True while a camera (or anything gliding after a target) is still visibly on its way, in world units. */
 export const gliding = (from: number, to: number) => Math.abs(to - from) > 0.1;
+
+/**
+ * One step of a glide from `from` towards `to`, `k` of what is left (0–1). Within `near` it is there: a glide that only
+ * comes ever closer never ends, and the picture then changes by nothing to be seen in every frame (the marble run's
+ * switch had a phone work on the whole wall for good once it was flipped; perf, 17 December 2026).
+ */
+export const glide = (from: number, to: number, k: number, near: number) => {
+  const next = from + (to - from) * Math.min(1, k);
+  return Math.abs(to - next) < near ? to : next;
+};
 
 /**
  * The least time between two drawings of a level, in ms: a screen of 60 or 90 Hz draws every frame, one of 120 or 144 Hz

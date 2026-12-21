@@ -3,7 +3,7 @@ import type { SentenceId } from "./content";
 
 // The painted pictures of „Mutmach-Sätze“ (P-01), one per sentence, as the picture queue takes them until they are made
 // (`/bild-erzeugen`, in a Claude cloud session: Zscaler blocks Gemini on the Mac). Ten small pictures of one look, so they
-// share 1K sheets of Lite, four to a sheet (all with the same references). In each the child does the thing and the
+// share 1K sheets, four to a sheet (all with the same references). In each the child does the thing and the
 // grown-up is beside it, helping (root CLAUDE.md, the mascots): the little bear of the book „Gefühle“ with his family,
 // or the fox child with its family. Nothing floats up (no hearts, no stars), and no words are in the pictures – the
 // sentence stands under each. Plain data, no picture imports. A made picture goes on `MADE`, so it leaves the queue.

@@ -6,13 +6,14 @@ import { type Board, fourWeeks, NO_LINKED } from "./board";
 import { BoardSheet, type SheetLook, useRewardLabel, useTaskLabel } from "./BoardSheet";
 import { MARK_BY_ID, MARKS, THEME_BY_ID, type Theme, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
+import { A4, a4Paper, a4Size, chosenPosterPaper, type ChartPaper } from "./paperShape";
 import { LEAST_CARD_MM, MIN_CARD_MM, MIN_STAR_MM, photoFormat, photoLayout } from "./photo";
 import { itemPicture, ItemPic, MarkPic, markPicture } from "./pictures";
 import { PhotoPrint, usePhotoFacts } from "./PhotoPrint";
-import { posterFormatsFor } from "./poster";
+import { posterFormatsFor, type PosterUnit } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
-import { PrintGuide } from "./PrintGuide";
-import { extrasFor, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { type FindList, PrintGuide } from "./PrintGuide";
+import { extrasFor, GuideNext, MediumStep, PreviewMark, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { type PrintTab, PrintTabs } from "./PrintTabs";
 import { defaultExtras, type PrintOptions, type PrintWay, withOneMark } from "./settings";
 import { StickerLink, VelcroLink } from "./shopLinks";
@@ -67,8 +68,6 @@ export const boardPosterSheet = (board: Board, day: Date, options: PrintOptions)
   <BoardSheet board={board} stars={undefined} linked={NO_LINKED} today={day} look={posterLook(options)} aspect={aspect} />
 );
 
-/** A4 in millimetres. */
-export const A4 = { long: 297, short: 210 };
 /** CSS pixels per millimetre, to scale the preview. */
 const PX_PER_MM = 96 / 25.4;
 /** Marks on the cut-out page: a full page (7 × 5 of 34 mm either way round), enough for a few weeks. */
@@ -77,6 +76,15 @@ const STICKERS_PER_PAGE = 35;
 /** The page's orientation: the grown-up's choice, or what suits the kind of board. */
 export const orientationOf = (board: Board, options: PrintOptions): "landscape" | "portrait" =>
   options.orientation !== "auto" ? options.orientation : board.kind === "day" && board.tasks.length <= 2 ? "portrait" : "landscape";
+
+/** The poster sizes a board may have. */
+const boardFormats = (board: Board, unit: PosterUnit) => posterFormatsFor({ kind: "board", view: board.kind, parts: 1, cards: 0 }, unit);
+
+/** The paper a board is printed on with these options: the poster (the default) or A4 – its shape while it is made, too. */
+export const boardPaper = (board: Board, options: PrintOptions, unit: PosterUnit, others: readonly { id: string }[] = []): ChartPaper =>
+  (options.medium ?? "poster") === "a4"
+    ? a4Paper("board", orientationOf(board, options))
+    : chosenPosterPaper(boardFormats(board, unit), options.poster ?? {}, others);
 
 /** The question where a board's stars and cards to cut out are printed, in the step „Wo drucken?“. */
 const BOARD_CARDS_ON: EnglishFirst = {
@@ -106,6 +114,7 @@ export function PrintPanel({
   where,
   onAnswered,
   onChange,
+  list,
 }: {
   board: Board;
   options: PrintOptions;
@@ -118,6 +127,8 @@ export function PrintPanel({
   /** On to the next step: a second tap on the picked card of every question (the stepper's „Weiter“ goes on too). */
   onAnswered?: () => void;
   onChange: (patch: Partial<PrintOptions>) => void;
+  /** The guide's way to show where every chart made is found again. */
+  list?: FindList;
 }) {
   const t = useT();
   const taskLabel = useTaskLabel();
@@ -137,7 +148,7 @@ export function PrintPanel({
   const mark = MARK_BY_ID.get(board.mark) ?? MARKS[0];
   const stars = photoLayout(photoFormat(options.photo), MIN_STAR_MM);
   const unit = usePosterUnit();
-  const formats = posterFormatsFor({ kind: "board", view: board.kind, parts: 1, cards: 0 }, unit);
+  const formats = boardFormats(board, unit);
   const photos = usePhotoUrls(board.tasks.flatMap((task) => (task.photo ? [task.photo] : [])));
   // The ideas a board can have (no arrow), and those picked.
   const can = { cards: way === "cards", arrow: false };
@@ -171,7 +182,14 @@ export function PrintPanel({
 
   if (step === "guide")
     return (
-      <PrintGuide medium={medium} cards={way === "cards" ? cardsOn : undefined} a4={medium === "a4" || onPaper} extras={extras} photo={{ size, inches }} />
+      <PrintGuide
+        medium={medium}
+        cards={way === "cards" ? cardsOn : undefined}
+        a4={medium === "a4" || onPaper}
+        extras={extras}
+        photo={{ size, inches }}
+        list={list}
+      />
     );
 
   const poster = (
@@ -412,9 +430,7 @@ function PrintPages({
   /** Whether the sheet itself is printed: not where it goes on a poster and only the cut-outs come on A4. */
   sheet: boolean;
 }) {
-  const landscape = orientation === "landscape";
-  const width = landscape ? A4.long : A4.short;
-  const height = landscape ? A4.short : A4.long;
+  const { width, height } = a4Size(orientation);
   const mark = MARK_BY_ID.get(board.mark) ?? MARKS[0];
   const theme = THEME_BY_ID.get(board.theme) ?? THEMES[0];
   const taskLabel = useTaskLabel();
@@ -427,7 +443,7 @@ function PrintPages({
       ]
     : [];
   // The body of the sheet is roughly the page without heading and goal: what the path of a collecting board fits into.
-  const aspect = (width - 20) / (height - 60);
+  const { aspect } = a4Paper("board", orientation);
   const now = new Date();
   // Only a calendar month prints a date of its own: this month's or the next one's (four weeks have none).
   const day = board.kind === "month" && !fourWeeks(board) && options.nextMonth ? new Date(now.getFullYear(), now.getMonth() + 1, 1) : now;
@@ -517,22 +533,25 @@ export function Preview({ orientation, children }: { orientation: "landscape" | 
   const pageWidth = (orientation === "landscape" ? A4.long : A4.short) * PX_PER_MM;
   const scale = Math.min(1, width / pageWidth);
   return (
-    <div
-      ref={box}
-      className="rw-preview"
-      aria-label={t({
-        de: "So sieht der Ausdruck aus",
-        en: "This is how the printout looks",
-        zh: "打印效果预览",
-        hi: "प्रिंट ऐसा दिखेगा",
-        es: "Así se verá la impresión",
-        ar: "هكذا ستبدو الطباعة",
-        ru: "Так будет выглядеть распечатка",
-      })}
-    >
-      {/* zoom, not transform: the panel gets only as tall as the small pages. */}
-      <div className="rw-preview-pages" style={{ zoom: scale, width: `${pageWidth}px` }}>
-        {children}
+    <div className="rw-preview-held">
+      <PreviewMark />
+      <div
+        ref={box}
+        className="rw-preview"
+        aria-label={t({
+          de: "So sieht der Ausdruck aus",
+          en: "This is how the printout looks",
+          zh: "打印效果预览",
+          hi: "प्रिंट ऐसा दिखेगा",
+          es: "Así se verá la impresión",
+          ar: "هكذا ستبدو الطباعة",
+          ru: "Так будет выглядеть распечатка",
+        })}
+      >
+        {/* zoom, not transform: the panel gets only as tall as the small pages. */}
+        <div className="rw-preview-pages" style={{ zoom: scale, width: `${pageWidth}px` }}>
+          {children}
+        </div>
       </div>
     </div>
   );

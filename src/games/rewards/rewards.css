@@ -150,6 +150,27 @@
   box-shadow: inset 0 3px 8px #3d304540;
 }
 
+/* The list's sign lit by the guide's button: yellow, with a red-golden ring and halo round it on a layer of its own
+   behind the capsule, which swells a few times and then stays still (`WorldSwitch`). */
+.rw-world.rw-world-lit {
+  background: var(--sunshine);
+}
+
+.rw-world-glow {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: -1;
+  width: 58px;
+  border-radius: 999px;
+  background: #ff8a3d;
+  box-shadow:
+    0 0 0 6px #ff8a3d,
+    0 0 0 10px #ffd23f,
+    0 0 22px 16px #ffb30099;
+  pointer-events: none;
+}
+
 .rw-world:focus-visible {
   outline: 3px solid var(--ocean);
   outline-offset: -6px;
@@ -169,10 +190,21 @@
  * The stepper (`StepRow`): never sticky, each step a number in a round and one word (user request, 6 December 2026) –
  * the same row in the wizard (＋ Neu) and while a chart is changed or printed. „Zurück“ and „Weiter“ side by side at its
  * start on every step (user requests, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“, then
- * „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘“), in the row's own height, never a
- * row taller for them.
+ * „verschiebe die ‚Weiter‘-Buttons in den Wizard-Schritten wieder neben das ‚Zurück‘“), never a row taller for them.
  */
+/* The green of every „Weiter“, dark enough for white words (5 : 1). */
+.rw-step-row,
+.rw-options-cards {
+  --rw-next: #17803f;
+}
+
+/* The ring's room, the groups' names above it (`--rw-group-h`) and the line through the rounds' middles that „Zurück“
+   and „Weiter“ are centred on (`--rw-line`). Bigger on a tablet or computer, where the stepper is the page's guide
+   (user request, 21 December 2026: „den Wizard-Stepper auffälliger und deutlicher machen“). */
 .rw-step-row {
+  --rw-step-ring: 52px;
+  --rw-group-h: 30px;
+  --rw-line: calc(6px + var(--rw-group-h) + var(--rw-step-ring) / 2);
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -189,7 +221,7 @@
   gap: 6px;
   box-sizing: border-box;
   height: var(--rw-step-back-h, 40px);
-  margin: 0;
+  margin: calc(var(--rw-line) - var(--rw-step-back-h, 40px) / 2) 0 0;
   padding: 0 14px 0 10px;
   border: 1.5px solid #3d304599;
   border-radius: 999px;
@@ -219,40 +251,43 @@
 }
 
 /*
- * „Weiter“ (`NextButton` in `PrintSteps.tsx`): right beside „Zurück“, as high as it, always the one word „Weiter“ –
- * yellow with its arrow in a white round, raised on the ink's shadow and ringed in warm orange, so it is the plainest
- * thing in the row (user request, 7 December 2026: „das visuelle Highlighten soll stärker werden“). Once something was
- * picked or changed on the step its halo lights (`.rw-step-next-lit`) and swells once at each change, an opacity and
- * transform on a layer of its own – never a pulse that goes on. With no way on (the print) its place stays, unseen.
+ * „Weiter“ (`NextButton` in `PrintSteps.tsx`): right beside „Zurück“, always the one word „Weiter“ – the one thing in the
+ * wizard in strong green with white words, where cards, rounds and slips are yellow and cream, and clearly bigger than
+ * „Zurück“ (user request, 17 December 2026: „größer und auffälliger, damit man sie sieht“; yellow and as high as „Zurück“ it
+ * was overlooked). What it is taller than the row reaches over the row's edges, so the row grows no taller and its middle
+ * stays on the steps' line. Once something was picked or changed on the step its halo lights (`.rw-step-next-lit`) and
+ * swells once at each change, an opacity and transform on a layer of its own – never a pulse that goes on. With no way on
+ * (the print) its place stays, unseen.
  */
 .rw-step-row .rw-step-next {
+  --rw-next-h: 54px;
   position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   box-sizing: border-box;
-  height: var(--rw-step-back-h, 40px);
-  margin: 0;
-  padding: 0 5px 0 16px;
-  border: 2px solid var(--ink);
+  height: var(--rw-next-h);
+  margin: calc(var(--rw-line) - var(--rw-next-h) / 2) 6px 0;
+  padding: 0 7px 0 22px;
+  border: 2.5px solid var(--ink);
   border-radius: 999px;
-  background: var(--sunshine);
-  box-shadow:
-    0 3px 0 var(--ink),
-    0 0 0 4px color-mix(in srgb, #f59e0b 45%, transparent);
-  font-size: 1rem;
+  background: var(--rw-next);
+  box-shadow: 0 4px 0 var(--ink);
+  color: #fff;
+  font-size: 1.35rem;
   font-weight: 800;
   white-space: nowrap;
 }
 
-.rw-step-next-glow {
+.rw-step-next-glow,
+.rw-option-next-glow {
   position: absolute;
   inset: -3px;
   border-radius: inherit;
   box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--sunshine) 60%, #f59e0b),
-    0 0 22px 10px color-mix(in srgb, #f59e0b 70%, transparent);
+    0 0 0 5px #ffc21f,
+    0 0 24px 12px #ffa51fb3;
   opacity: 0;
   transition: opacity 0.4s ease-out;
   pointer-events: none;
@@ -265,14 +300,18 @@
 .rw-step-next-arrow {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--ink);
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #fff;
-  font-size: 0.95rem;
-  line-height: 1;
+  color: var(--rw-next);
   transition: transform 0.15s ease-out;
+}
+
+.rw-step-next-arrow svg,
+.rw-option-next-arrow svg {
+  width: 66%;
+  height: 66%;
 }
 
 :root[lang="ar"] .rw-step-next-arrow {
@@ -305,8 +344,8 @@
 }
 
 .rw-step-row .rw-step-next:disabled {
-  opacity: 0.45;
-  box-shadow: 0 3px 0 var(--ink);
+  opacity: 0.4;
+  box-shadow: 0 4px 0 var(--ink);
   cursor: default;
 }
 
@@ -322,14 +361,16 @@
   }
 
   .rw-step-row .rw-step-next {
-    gap: 6px;
-    padding-inline-start: 12px;
-    font-size: 0.9rem;
+    --rw-step-back-h: 36px;
+    --rw-next-h: 44px;
+    gap: 8px;
+    padding: 0 5px 0 14px;
+    font-size: 1.1rem;
   }
 
   .rw-step-next-arrow {
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
   }
 
   .rw-step-back-word {
@@ -339,6 +380,17 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* A phone held upright has no room for the rounds beside the two buttons (they lay on one heap): a line of their own. */
+@media (max-width: 479.98px) {
+  .rw-step-row {
+    flex-flow: row wrap;
+  }
+
+  .rw-step-row .rw-stepper-wrap {
+    flex-basis: 100%;
   }
 }
 
@@ -360,15 +412,154 @@
 .rw-stepper {
   --rw-step-done: #2e9d5b;
   --rw-step-track: color-mix(in srgb, var(--ink) 18%, transparent);
-  --rw-step-ring: 40px;
   display: grid;
-  flex: 1 1 520px;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: calc(6px + var(--rw-group-h)) 0 6px;
   list-style: none;
+}
+
+/*
+ * The steps, their groups behind them and the bubble under them, in one column of the row (user request, 21 December
+ * 2026: „damit der User weiß, dass es ein Wizard ist und er Schritt für Schritt auswählen muss“). The groups lie behind
+ * the rounds in the same grid cell, one band per group as wide as its steps' columns, its name with its sign on top:
+ * „Plan gestalten“ (Art to Stil) warm yellow, „Nutzen & drucken“ (Nutzung to Anleitung) sky blue – so the steps for paper
+ * are plainly one part of their own. The track still runs unbroken through both.
+ */
+.rw-stepper-wrap {
+  display: grid;
+  flex: 1 1 520px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.rw-stepper-groups,
+.rw-stepper-wrap > .rw-stepper {
+  grid-area: 1 / 1;
+}
+
+.rw-stepper-groups {
+  display: grid;
+  grid-template-columns: repeat(var(--rw-steps), minmax(0, 1fr));
+  gap: 0;
+}
+
+.rw-stepper-group {
+  --rw-group: var(--sunshine);
+  --rw-group-ink: #8a5a00;
+  display: flex;
+  justify-content: center;
+  margin-inline: 3px;
+  border: 2px solid color-mix(in srgb, var(--rw-group) 70%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--rw-group) 16%, transparent);
+}
+
+.rw-stepper-group-print {
+  --rw-group: #5aa4e0;
+  --rw-group-ink: #1d5f96;
+}
+
+.rw-stepper-group-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--rw-group-h);
+  padding-top: 4px;
+  color: var(--rw-group-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rw-stepper-group-name .rw-world-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* The bubble: „Schritt 3 von 9“ and what to do on it, its point under the step shown (`--rw-at` of `--rw-steps`). */
+.rw-step-todo {
+  position: relative;
+  grid-area: 2 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 12px 3px 2px;
+  padding: 9px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sunshine) 30%, #fff);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 35%, transparent);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.rw-step-todo::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  inset-inline-start: calc((var(--rw-at) + 0.5) / var(--rw-steps) * 100% - 11px);
+  width: 16px;
+  height: 16px;
+  border-top: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  background: inherit;
+  rotate: 45deg;
+}
+
+:root[lang="ar"] .rw-step-todo::before {
+  border-left: 0;
+  border-right: 2px solid var(--ink);
+  rotate: -45deg;
+}
+
+.rw-step-todo-at {
+  flex: none;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+/* On „Bearbeiten“ the bubble carries the stepper's pencil colour too: here the chart itself is changed. */
+.rw-step-todo-edit {
+  background: color-mix(in srgb, var(--sunshine) 55%, #fff);
+}
+
+/* The pencil on the round of „Bearbeiten“, a small yellow badge on its top right, so the step where the chart is changed
+   stands out among the questions (user request, 21 December 2026: „den Schritt Bearbeiten hervorheben“). */
+.rw-stepper-dot {
+  position: relative;
+}
+
+.rw-stepper-pencil {
+  position: absolute;
+  top: -10px;
+  inset-inline-end: -14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sunshine);
+  color: var(--ink);
+}
+
+.rw-stepper-dot .rw-stepper-pencil svg {
+  width: 16px;
+  height: 16px;
+}
+
+.rw-stepper-now .rw-stepper-pencil {
+  background: #fff;
 }
 
 .rw-stepper-step {
@@ -390,7 +581,8 @@
   background: var(--rw-step-track);
 }
 
-.rw-stepper-done:not(:last-child)::after {
+.rw-stepper-done:not(:last-child)::after,
+.rw-stepper-now:has(+ .rw-stepper-done)::after {
   background: var(--rw-step-done);
 }
 
@@ -415,7 +607,7 @@
 }
 
 .rw-stepper-dot {
-  --dot: 30px;
+  --dot: 38px;
   display: grid;
   flex: none;
   place-items: center;
@@ -426,18 +618,18 @@
   border: 2px solid var(--ink);
   border-radius: 50%;
   background: #fff;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 800;
   line-height: 1;
 }
 
 .rw-stepper-dot svg {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
 
 .rw-stepper-word {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   line-height: 1.2;
 }
 
@@ -456,13 +648,13 @@
   --dot: var(--rw-step-ring);
   border-width: 3px;
   background: var(--sunshine);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--sunshine) 45%, transparent);
-  font-size: 1.05rem;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--sunshine) 50%, transparent);
+  font-size: 1.3rem;
 }
 
 .rw-stepper-now .rw-stepper-word {
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   font-weight: 800;
 }
 
@@ -525,10 +717,44 @@
   }
 }
 
-/* On a phone the rounds are smaller, so the row stays low above the chart. */
+/* On a phone the rounds are smaller, so the row stays low above the chart: the groups are only their bands, without
+   names, and the bubble stays out – the stepper's words and „Weiter“ say it there (user request, 21 December 2026:
+   „vor allem auf PC“). */
 @media (max-width: 599.98px), (max-height: 599.98px) {
-  .rw-stepper {
+  .rw-step-row {
     --rw-step-ring: 32px;
+    --rw-group-h: 0px;
+  }
+
+  .rw-stepper {
+    padding: 3px 0 2px;
+  }
+
+  .rw-stepper-group {
+    border-width: 1.5px;
+    border-radius: 10px;
+  }
+
+  .rw-stepper-group-name,
+  .rw-step-todo {
+    display: none;
+  }
+
+  .rw-stepper-pencil {
+    top: -6px;
+    inset-inline-end: -8px;
+    width: 16px;
+    height: 16px;
+    border-width: 1.5px;
+  }
+
+  .rw-stepper-dot .rw-stepper-pencil svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .rw-stepper-word {
+    font-size: 0.8rem;
   }
 
   .rw-stepper-dot {
@@ -560,12 +786,6 @@
   min-width: 0;
 }
 
-/* A line after a choice with where to find what it needs („Acrylrahmen gibt es zum Beispiel hier.“). */
-.rw-shop-line {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
 /* A question and its answers as cards: a picture of what comes out, its name, and what speaks for and against it. */
 .rw-options-row {
   margin: 0;
@@ -589,7 +809,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 14px;
   /* Room for the big „Empfohlen“ ribbon, which lies above its card's name, over the edge. */
-  padding-top: 26px;
+  padding-top: 31px;
 }
 
 .rw-option {
@@ -623,6 +843,26 @@
 .rw-option-cell > .rw-option {
   flex: 1;
   min-width: 0;
+}
+
+/* The card measures itself: where it is wide enough, what it says stands right of its picture instead of under it, so
+   the card is low (user request, 17 December 2026: „rechts neben das Bild“). */
+.rw-option-cell {
+  container: rw-option / inline-size;
+}
+
+@container rw-option (min-width: 380px) {
+  .rw-option-told > .rw-option {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 10px 14px;
+  }
+
+  .rw-option-told > .rw-option > .rw-option-head {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The radio and the name in one line on the card's top: what is picked is seen at a glance. */
@@ -664,47 +904,73 @@
 
 /* „Weiter“ on the picked card's foot, over its edge in the bottom left corner, on every question that takes one answer
    (user request, 7 December 2026: „‚austauschbare Karten‘ soll auch einen ‚Weiter‘-Button direkt bekommen (also zwei
-   Weiter-Buttons, wenn nur eine Option auswählbar ist …)“): a yellow pill with the word and the arrow in a white round,
-   raised on the ink's shadow, beside the stepper's „Weiter“ next to „Zurück“. It covers only the card's padding, never
-   its words: the rest hangs below the card, in room every card of such a question keeps under it (`.rw-option-goes`),
-   so picking one moves nothing. */
+   Weiter-Buttons, wenn nur eine Option auswählbar ist …)“): the same green pill as the stepper's beside „Zurück“, nearly as
+   big, in a steady golden halo that swells when a tap looked for the way on (`OptionNext`, user request, 17 December
+   2026). It covers only the card's padding, never its words: the rest hangs below the card, in room every card of such a
+   question keeps under it (`.rw-option-goes`), so picking one moves nothing. */
+.rw-options-cards {
+  --rw-next-below: 40px;
+}
+
 .rw-option-goes {
-  margin-bottom: 26px;
+  margin-bottom: var(--rw-next-below);
 }
 
 .rw-option-next {
   position: absolute;
-  bottom: -26px;
+  bottom: calc(-1 * var(--rw-next-below));
   inset-inline-start: 14px;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
+  gap: 12px;
+  height: 50px;
   margin: 0;
-  padding: 0 5px 0 14px;
-  border: 2px solid var(--ink);
+  padding: 0 7px 0 20px;
+  border: 2.5px solid var(--ink);
   border-radius: 999px;
-  background: var(--sunshine);
-  box-shadow: 0 3px 0 var(--ink);
-  color: inherit;
+  background: var(--rw-next);
+  box-shadow: 0 4px 0 var(--ink);
+  color: #fff;
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.3rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
 }
 
+.rw-option-next-glow {
+  opacity: 0.45;
+}
+
 .rw-option-next-arrow {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--ink);
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: #fff;
-  font-size: 0.9rem;
+  color: var(--rw-next);
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-options-cards {
+    --rw-next-below: 34px;
+  }
+
+  .rw-option-next {
+    inset-inline-start: 8px;
+    gap: 8px;
+    height: 42px;
+    padding: 0 5px 0 14px;
+    font-size: 1.1rem;
+  }
+
+  .rw-option-next-arrow {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 /* The picked card that goes on is one button with its „Weiter“ (user request, 7 December 2026: „Mauszeiger auf eine
@@ -800,13 +1066,27 @@
 }
 
 .rw-wiz-question .rw-option-pic > svg {
-  max-height: 56px;
+  max-height: 76px;
 }
 
 .rw-wiz-question .rw-option-points {
   grid-column: 1 / -1;
   font-size: 0.8rem;
   line-height: 1.25;
+}
+
+/* Where the card is wide, its line stands beside the drawing here too. */
+@container rw-option (min-width: 380px) {
+  .rw-wiz-question .rw-option-told > .rw-option {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+  }
+
+  .rw-wiz-question .rw-option-told > .rw-option > .rw-option-points {
+    grid-column: 3;
+    grid-row: 2;
+    font-size: 0.9rem;
+  }
 }
 
 /* „Empfohlen“ small on the questions' low cards. */
@@ -846,12 +1126,12 @@
 
   .rw-wiz-question .rw-option-title {
     min-width: 0;
-    font-size: 0.85rem;
+    font-size: 0.92rem;
     line-height: 1.15;
   }
 
   .rw-wiz-question .rw-option-pic > svg {
-    max-height: 28px;
+    max-height: 36px;
   }
 
   .rw-wiz-question .rw-option-note {
@@ -860,11 +1140,11 @@
 
   /* On the low cards the ribbon is a little smaller, and still lies wholly above the card's name. */
   .rw-wiz-question .rw-options-cards {
-    padding-top: 24px;
+    padding-top: 28px;
   }
 
   .rw-wiz-question .rw-option-badge {
-    top: calc(4px - 1.95em);
+    top: calc(0px - 1.95em);
     font-size: 0.95rem;
   }
 }
@@ -881,9 +1161,161 @@
 }
 
 .rw-wiz-preview-sheet {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  width: min(100%, calc(var(--wiz-room, calc(100dvh - 16px)) * 297 / 210));
-  aspect-ratio: 297 / 210;
+  width: min(100%, calc(var(--wiz-room, calc(100dvh - 16px)) * var(--rw-ratio)));
+  aspect-ratio: var(--rw-ratio);
+}
+
+/* One button over the whole preview: once a card was tapped a tap here goes on as „Weiter“ does, with the hand and the
+   picked card's ring under the mouse (`.rw-wiz-tap-on`); before, it only asks to choose above (user request, 17 December
+   2026), so it has neither. */
+.rw-wiz-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: default;
+}
+
+.rw-wiz-tap-on {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .rw-wiz-tap-on:hover {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--sunshine) 85%, transparent);
+  }
+}
+
+/* The few words over a preview tapped too early, right under the cards they speak of; their box is always there for
+   screen readers, empty until then, and never in the way of a tap. */
+.rw-wiz-told {
+  position: absolute;
+  inset: 30px 12px auto;
+  z-index: 11;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  pointer-events: none;
+}
+
+.rw-wiz-told > span {
+  padding: 8px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-grain), #fff6c9;
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+/* The eye and „Vorschau“ over a sheet's top edge, where nothing on it is changed (`PreviewMark`, user request, 17
+   December 2026): a dark sign, unlike everything that can be tapped, half above the sheet so it covers nothing of it. */
+.rw-preview-mark {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  z-index: 11;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 2px 6px #2a1e5c40;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.rw-preview-mark svg {
+  width: 24px;
+  height: 24px;
+  color: var(--ink);
+}
+
+/* Where it stands over a whole dock or the printed pages, they keep its upper half free. */
+.rw-sheet-dock,
+.rw-preview-held {
+  position: relative;
+}
+
+.rw-sheet-dock:has(> .rw-preview-mark) {
+  margin-top: 16px;
+}
+
+.rw-preview-held {
+  margin-top: 28px;
+}
+
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-preview-mark {
+    top: -14px;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px 0 6px;
+    font-size: 0.85rem;
+  }
+
+  .rw-preview-mark svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* The two kinds most want, with „Mehr“ as a narrow slip beside them for the other three (user request, 17 December
+   2026): quieter than the cards, with no radio, since it is no answer. */
+.rw-wiz-question .rw-kinds-first .rw-options-cards {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.rw-kinds-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 84px;
+  margin: 0 0 var(--rw-next-below);
+  padding: 8px 12px;
+  border: 2px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rw-kinds-more:hover {
+  border-color: var(--ink);
+}
+
+.rw-kinds-more:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-kinds-more-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.rw-kinds-more-dots > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
 }
 
 /* „Empfohlen“ on the choice that suits most homes: a red prize ribbon with a golden star, stuck on askew over the card's
@@ -895,8 +1327,8 @@
 .rw-option-badge {
   position: absolute;
   /* Above the card's name, never over it: the face is 1.65em high and the tilt lowers its far end by about 0.3em, so
-     its bottom stays in the card's top padding (12px, here 10px of it). */
-  top: calc(10px - 1.95em);
+     its bottom – and the ribbon's tail, 0.4em lower – stays in the card's top padding. */
+  top: calc(5px - 1.95em);
   inset-inline-end: 14px;
   font-size: 1.2rem;
   z-index: 2;
@@ -980,18 +1412,22 @@
 .rw-option-pic > svg {
   display: block;
   width: 100%;
-  max-width: 220px;
+  max-width: 270px;
   height: auto;
+  max-height: 42vh;
 }
 
 .rw-option-note {
   opacity: 0.85;
 }
 
+/* The card's eye catcher (user request, 17 December 2026): its name well above every other size on the card. */
 .rw-option-title {
   align-self: center;
-  font-size: 1.05rem;
+  font-size: 1.5rem;
   font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 /* The chosen card's name gets the book's highlighter, as every choice that is on (`book-highlight-words`). */
@@ -1010,8 +1446,8 @@
 .rw-option-points {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-size: 0.85rem;
+  gap: 5px;
+  font-size: 0.9rem;
   line-height: 1.3;
 }
 
@@ -1059,19 +1495,12 @@
   border: 3px solid var(--ink);
 }
 
-.rw-print-tile-title {
+.rw-print-tile > .rw-print-tile-title {
   align-self: start;
+  font-size: 1.7rem;
 }
 
-/* The question inside the tile, smaller than the step's own; its answers a little whiter than the tile's paper. */
-.rw-where-row {
-  margin-top: 4px;
-}
-
-.rw-where-row > legend {
-  margin-bottom: 14px;
-  font-size: 0.95rem;
-}
+/* The tile's answers, with no question over them, a little whiter than the tile's paper. */
 
 .rw-where-row > .rw-options-cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
@@ -1080,6 +1509,35 @@
 
 .rw-where-row .rw-option:not([aria-pressed="true"]) {
   background-color: #fff;
+}
+
+/* On a phone the names stay the eye catcher, a size smaller; on its side the Nutzung's three answers stand in one row,
+   their pictures low enough to be seen whole. */
+@media (max-width: 599.98px), (max-height: 599.98px) {
+  .rw-option-title {
+    font-size: 1.2rem;
+  }
+
+  .rw-print-tile > .rw-print-tile-title {
+    font-size: 1.35rem;
+  }
+
+  .rw-option {
+    padding: 10px;
+  }
+
+  .rw-option-pic > svg {
+    max-height: max(84px, 27vh);
+  }
+
+  .rw-option-badge {
+    top: calc(3px - 1.95em);
+    font-size: 1.05rem;
+  }
+
+  .rw-where-row > .rw-options-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  }
 }
 
 /*
@@ -1191,26 +1649,68 @@
 }
 
 /*
- * A chart's tab and its 🗑️ (`TabDelete`, user request, 1 December 2026: deleting is done on the tabs of the charts
- * made, never on the one open in the editor): a small round button joined to the tab's right end.
+ * A chart in „Alle Pläne“ (`ChartTab`, user feedback, 17 December 2026): the sheet itself, small, and its heading under
+ * it, so each is known at a glance; its 🗑️ a small round on the picture's top right corner (user request, 1 December
+ * 2026: deleting is done here, never on the chart open in the editor).
  */
 .rw-tab {
+  position: relative;
   display: inline-flex;
   flex: none;
-  align-items: center;
 }
 
-.rw-tab > button:has(+ .rw-tab-delete) {
-  padding-right: 22px;
+.rw-boards .rw-tab-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* The small sheet's width in px, without its unit, so the sheet can be scaled by it. */
+  --tab-w: 164;
+  width: calc(var(--tab-w) * 1px + 16px);
+  padding: 6px 6px 7px;
+  border-radius: 16px;
+}
+
+.rw-boards .rw-tab-sheet {
+  flex: none;
+  overflow: hidden;
+  width: calc(var(--tab-w) * 1px);
+  aspect-ratio: 297 / 210;
+}
+
+/*
+ * Drawn at a screen's size and scaled down as a whole: laid out this small, what has a least size in px (the frame's
+ * line, the reward's words) came out far too big for it.
+ */
+.rw-tab-full {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  width: 640px;
+  height: 452.5px;
+  transform: scale(calc(var(--tab-w) / 640));
+  transform-origin: 0 0;
+}
+
+/* One line, so all the pictures stand alike; a long heading ends in „…“, whole in the tooltip. */
+.rw-tab-name {
+  overflow: hidden;
+  width: 100%;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rw-boards .rw-tab-delete {
+  position: absolute;
+  top: -4px;
+  right: -4px;
   display: grid;
   place-items: center;
   width: 30px;
   min-height: 0;
   height: 30px;
-  margin-left: -18px;
   padding: 0;
   border-width: 2px;
   color: color-mix(in srgb, var(--ink) 70%, transparent);
@@ -1274,6 +1774,10 @@
     height: 36px;
   }
 
+  .rw-world-glow {
+    width: 48px;
+  }
+
   .rw-world-icon {
     width: 22px;
     height: 22px;
@@ -1292,6 +1796,21 @@
     padding: 2px 12px;
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+
+  .rw-boards .rw-tab-chart {
+    --tab-w: 116;
+    gap: 2px;
+    width: calc(var(--tab-w) * 1px + 12px);
+    padding: 4px 4px 5px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+  }
+
+  /* The row scrolls sideways here, so what stands out above it is cut off. */
+  .rw-boards .rw-tab-delete {
+    top: 0;
+    right: 0;
   }
 
   .rw-period button {
@@ -1587,12 +2106,27 @@
 }
 
 /*
- * The sheet as big as the screen, whatever the options above it take: the page scrolls, so the chart never shrinks to a
- * strip under them.
+ * The sheet has the shape of the paper it is printed on (`--rw-ratio`, width / height, `paperShape.ts`), so what is made
+ * is what comes out of the printer (user request, 17 December 2026), about as big as the screen whatever the options
+ * above it take. Never smaller than its least size, the same area for every shape (`--rw-ratio-root`), so a card's
+ * rounds never cover its picture: on a phone held upright it is then wider than the screen and is pushed sideways in
+ * its folder.
  */
 .rw-sheet-dock > .rw-main {
+  --rw-sheet-room: clamp(300px, calc(100dvh - 120px), 1000px);
+  --rw-sheet-least: 880px;
+  --rw-sheet-most: 100%;
   flex: none;
-  height: clamp(300px, calc(100dvh - 120px), 1000px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.rw-sheet-dock > .rw-main > .rw-screen {
+  flex: none;
+  width: max(min(var(--rw-sheet-most), calc(var(--rw-sheet-least) * var(--rw-ratio-root))), min(100%, calc(var(--rw-sheet-room) * var(--rw-ratio))));
+  min-height: auto;
+  aspect-ratio: var(--rw-ratio);
+  margin-inline: auto;
 }
 
 .rw-box {
@@ -2520,15 +3054,17 @@
     padding: 6px 8px;
   }
 
-  /* The sheet as wide as the page and as tall as the paper's shape makes it, never squeezed into the screen's height
-     (user feedback, 5 December 2026: a flat sheet set the cards in one row, their pictures small and the edit tabs
-     crowded – a computer and the print show it in about this shape). A4 lying, as the print does, also on a phone
-     held upright: standing, Erst – Dann's rows shrank its cards to 35 px. The page scrolls to it. A sheet whose least
-     height is more (a month's four weeks on a phone held upright) grows it, never running over what follows. */
+  /* The sheet as tall as the paper's shape makes it, never squeezed into the screen's height (user feedback, 5 December
+     2026): the page scrolls to it. On a phone held upright it keeps its least size and is pushed sideways (user request,
+     17 December 2026: at the page's width seven cards were 27 px wide, under rounds of 30); the print view, where
+     nothing is tapped, is seen whole. A sheet whose least height is more (a month's four weeks) grows its box. */
   .rw-sheet-dock > .rw-main {
-    height: auto;
-    min-height: auto;
-    aspect-ratio: 297 / 210;
+    --rw-sheet-room: 580px;
+    --rw-sheet-least: 760px;
+  }
+
+  .rw-proof-dock > .rw-main {
+    --rw-sheet-least: 0px;
   }
 
   .rw-span-pic {
@@ -2628,6 +3164,13 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* Only a phone held upright pushes the sheet sideways: everywhere else it keeps inside the page. */
+@media (max-width: 479.98px) {
+  .rw-sheet-dock > .rw-main {
+    --rw-sheet-most: 1100px;
   }
 }
 
@@ -3056,16 +3599,19 @@
 
 /* ---------- The photo of the child (`ChildPhoto`): the same on screen, on paper and while the chart is made ---------- */
 
-/* A photo in a corner makes the head as tall as itself, so the cards below make room for it and never lie under it. */
-.rw-head.rw-head-portrait-top-left,
-.rw-head.rw-head-portrait-top-right {
+/* The photo makes the head as tall as itself, so the cards below make room for it and never lie under it. */
+.rw-head.rw-head-portrait {
   flex-wrap: nowrap;
   align-items: center;
 }
 
-/* A print with a white rim, a little askew, held by a strip of tape – still, nothing moves. */
+/*
+ * The photo as its window drew it, its frame in the picture: no rim here, or „Ohne“ still had a white one (user feedback,
+ * 17 December 2026). A little askew, held by a strip of tape – still, nothing moves. It reaches a little into the
+ * sheet's edge and the gap under the head, so it is bigger than the room it takes from the cards.
+ */
 .rw-portrait {
-  --rw-portrait-h: 19cqmin;
+  --rw-portrait-h: 23cqmin;
   --rw-act: clamp(30px, 5cqmin, 38px);
   position: relative;
   box-sizing: border-box;
@@ -3073,25 +3619,10 @@
   flex: none;
   height: var(--rw-portrait-h);
   aspect-ratio: var(--rw-portrait-ratio, 0.8);
-  margin: 0.8cqmin 1.2cqmin 0.4cqmin 0.4cqmin;
-  padding: calc(var(--rw-portrait-h) * 0.05);
+  margin: -0.8cqmin 1.2cqmin -0.8cqmin 0.4cqmin;
   border-radius: 0.4cqmin;
-  background: #fff;
   box-shadow: 0 0.3cqmin 0.9cqmin rgb(0 0 0 / 25%);
   rotate: -2.5deg;
-}
-
-.rw-portrait-top-right {
-  order: 9;
-  margin: 0.8cqmin 0.4cqmin 0.4cqmin 1.2cqmin;
-  rotate: 2.5deg;
-}
-
-/* Beside the heading it is small, about two lines of it high, so the head hardly grows. */
-.rw-portrait-title {
-  --rw-portrait-h: 12cqmin;
-  margin: 0.6cqmin 0.4cqmin 0.2cqmin;
-  rotate: -3deg;
 }
 
 .rw-portrait-print {
@@ -3262,14 +3793,6 @@
   background: var(--rw-main, var(--sunshine));
 }
 
-/* The photo's window: the places as small sheets, then another photo and the note that it stays on this device. */
-.rw-portrait-place-pic {
-  display: block;
-  width: 2.1em;
-  height: 1.6em;
-  color: var(--ink, #222);
-}
-
 /* A card's or task's own photo in its window (T-13): a drawn camera to choose one, then the photo itself. */
 .rw-camera-sign {
   display: block;
@@ -3280,32 +3803,6 @@
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.rw-portrait-row {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.rw-portrait-replace {
-  padding: 8px 16px;
-  border: 2px solid var(--ink, #222);
-  border-radius: 999px;
-  background: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rw-portrait-replace:hover,
-.rw-portrait-replace:focus-visible {
-  background: var(--sunshine, #ffd84d);
-}
-
-.rw-portrait-note {
-  font-size: 0.9rem;
-  opacity: 0.8;
 }
 
 .rw-body {
@@ -5000,6 +5497,41 @@
   padding-top: 7px;
 }
 
+/* Under the guide: where the charts are found again – the button lights the list's sign at the page's top left. */
+.rw-guide-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.rw-guide-list-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--sunshine);
+  box-shadow: 0 3px 0 var(--ink);
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rw-guide-list-button:focus-visible {
+  outline: 3px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+.rw-guide-list > span {
+  flex: 1 1 240px;
+}
+
 /* The print step's ideas for finishing and using the chart (`PrintTips`): tiles with a drawing each, picked and saved
    (user requests, 7 December 2026) – stickers or pen as radios (one of the two), arrow and Velcro as check boxes, the
    picked ones with the option cards' thick ink edge. The tiles share the box's whole width („sollen verfügbare Breite
@@ -5032,7 +5564,7 @@
 
 .rw-print-tips-list > li {
   display: flex;
-  flex: 1 1 180px;
+  flex: 1 1 144px;
 }
 
 .rw-print-tip {
@@ -5325,12 +5857,12 @@
   padding-left: calc(var(--page-left) + 16px);
 }
 
-/* What grown-ups read below the chart is on the page too, and the room's floor and toys at its foot stay out (the chart fills it). */
+/* What grown-ups read below the chart is on the page too, and the room's floor at its foot stays out (the chart fills it). */
 :root .rw-page-screen > .page-foot {
   position: static;
 }
 
-:root .rw-page-screen > .sky :is(.world-thing, .world-floor) {
+:root .rw-page-screen > .sky .world-floor {
   display: none;
 }
 
@@ -5373,6 +5905,15 @@
   :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-wizard > .rw-step-row {
     box-sizing: border-box;
     padding-inline: calc(var(--corner, 54px) + 180px) 52px;
+  }
+}
+
+/* Held upright nothing fits between the switch and the fullscreen note: „Weiter“ ran past the page's edge and the steps
+   shrank onto one heap. The steps' row stands below them there, with the page's whole width. */
+@media (max-width: 479.98px) {
+  :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-step-row,
+  :root .rw-making .rw-first > .menu-head + .rw-world-dock + .rw-wizard > .rw-step-row {
+    padding: 66px 0 4px;
   }
 }
 
@@ -5763,14 +6304,6 @@
 
 /* ---------- The photo poster (PosterPrint, T-32 to T-40) ---------- */
 
-.rw-poster-warning {
-  padding: 8px 12px;
-  border-left: 5px solid #d98a00;
-  border-radius: 8px;
-  background: #fff4d6;
-  font-weight: 600;
-}
-
 /* The size's choices, and beside them the door with the poster at its real size (user request, 7 December 2026: the door
    belongs to the size and the format; a tap on it shows the poster big). */
 .rw-poster-size {
@@ -5870,6 +6403,7 @@
 }
 
 .rw-door-open {
+  position: relative;
   display: block;
   width: 100%;
   padding: 0;
@@ -5880,11 +6414,30 @@
 }
 
 @media (hover: hover) {
-  .rw-door-open:hover svg {
+  .rw-door-open:hover > svg {
     box-shadow:
       0 0 0 3px var(--sunshine),
       0 3px 10px #2a1e5c40;
   }
+}
+
+/* The magnifier hangs on the lower right corner of the print on the wall, its place given as a share of the drawing
+   (`DoorScale`): mostly under the print, where the wall is always free, so it hides next to nothing of it. */
+.rw-door-zoom {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fffdf4;
+  box-shadow: 0 2px 6px #2a1e5c40;
+  transform: translate(-50%, -25%);
+  pointer-events: none;
+}
+
+.rw-door-scale .rw-door-zoom svg {
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .rw-door-scale figcaption {
@@ -6054,6 +6607,9 @@
   --rw-portrait-h: max(58px, 14cqmin);
   --rw-act: clamp(30px, 5cqmin, 38px);
   margin-block: 0;
+  /* the white frame a chosen photo has at first, which its window draws */
+  padding: calc(var(--rw-portrait-h) * 0.05);
+  background: #fff;
   /* its ⇄ reaches past its corner: the sign after it, and that sign's struck printer, keep clear of it */
   margin-inline-end: calc(var(--rw-act) * 0.4 + 10px);
 }
@@ -6062,4 +6618,9 @@
    of the head as it can; a sign chosen keeps the heading's size, as on paper. */
 .rw-title-mark.rw-ghost {
   font-size: max(28px, 5cqmin);
+}
+
+/* The example child's picture stands; cut to the lying frame it keeps the whole head. */
+.rw-portrait-example .rw-portrait-img {
+  object-position: 50% 15%;
 }

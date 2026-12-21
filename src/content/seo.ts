@@ -250,6 +250,7 @@ export const NO_INDEX_PATHS = [
   "/management/video-mutmachlied/",
   "/management/video-schatzinsel/",
   "/management/video-schnullerfee/",
+  "/management/video-kita/",
   "/management/video-toepfchen/",
   "/management/video-toepfchen-eltern/",
   "/ideen/",

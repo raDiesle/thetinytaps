@@ -77,6 +77,8 @@ export interface SpotArtProps {
   ages: number[];
   /** How far the spot's wheel has turned, in radians (`Part.spins`). */
   angle: number;
+  /** Whether it turns just now: ridden by a thing, or still slowing down. Its hit's age doesn't tell, so this is its `rest`; left out, it stands still. */
+  turning?: boolean;
 }
 
 /** A part that fits into every spot of a world's run, drawn and sounded its own way. */
@@ -113,6 +115,8 @@ export interface TrackTheme {
   shelf: string;
   hopper: string;
   tunnel: { fill: string; lines: string };
+  /** Its own boot, which kicks every thing on over row 2 (`boots.tsx`). */
+  Boot: ComponentType;
   /** Draws each of the five things. */
   Thing: ComponentType<ThingProps>;
   /** What each thing sounds like as it goes into the hopper, and as it lands at the end. */

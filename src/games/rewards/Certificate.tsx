@@ -7,7 +7,8 @@ import { useTaskLabel } from "./BoardSheet";
 import { MARK_BY_ID, MARKS, THEME_BY_ID, THEMES } from "./catalog";
 import { CHILD_NAME, NAME_EXAMPLE, Pick } from "./pageParts";
 import { ItemPic, MarkPic } from "./pictures";
-import { A4, Preview } from "./PrintPanel";
+import { A4 } from "./paperShape";
+import { Preview } from "./PrintPanel";
 import { TO_CHART } from "./Review";
 
 /** „🏅 Urkunde“: the button on top and the heading of the panel. */

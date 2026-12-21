@@ -1,4 +1,4 @@
-import { type ChartSigns, type ClockRange, type DayParts, inPartOrder, type PartSign } from "./daySigns";
+import { type ChartSigns, type ClockRange, type DayParts, inPartOrder, NEW_SIGN_SET, type PartSign } from "./daySigns";
 import type { PhotoStyle } from "./photoEdit";
 import { dayKey, weekOf } from "@/lib/days";
 import {
@@ -101,7 +101,7 @@ export interface Board {
   look?: MonthLook;
   /**
    * The signs of the parts (`DAY_SIGN_SETS`), or `"none"` where 🗑️ hid them, the parts then told apart by their tints;
-   * missing: the painted sun and moon (`DEFAULT_SIGN_SET`).
+   * a new chart's windows (`NEW_SIGN_SET`); missing: the sun and moon of older charts (`DEFAULT_SIGN_SET`).
    */
   signs?: ChartSigns;
   /** A part's own sign (a picture or an own photo), swapped on the sheet in place of the set's. */
@@ -276,6 +276,7 @@ function madeFromTemplate(template: Template, language: TargetLanguageId): Board
     theme: DEFAULT_THEME,
     frame: DEFAULT_SHEET_FRAME,
     ground: DEFAULT_SHEET_GROUND,
+    signs: NEW_SIGN_SET,
   };
 }
 

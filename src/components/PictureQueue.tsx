@@ -41,8 +41,8 @@ export function PictureQueue() {
       </h3>
       <p className="ideas-hint">
         Jedes Bild, um das gebeten wird, kommt erst hierher, und keins wird einzeln gemacht, wo es einen Bogen teilen kann. Eine Anfrage an Gemini kostet gleich
-        viel, ob sie ein Bild bringt oder einen Bogen aus zwei oder vier, die danach zerschnitten werden: kleine Bilder kommen auf 1K-Bögen von Lite (≈ 0,004 $
-        das Bild), große auf 2K-Bögen von Nano Banana 2.1 (≈ 0,007 $ statt 0,017 $ allein). Darum warten Bilder derselben Art, bis ihr Bogen voll ist; was schon
+        viel, ob sie ein Bild bringt oder einen Bogen aus zwei oder vier, die danach zerschnitten werden: alles kommt von Nano Banana 3, kleine Bilder auf
+        1K-Bögen (≈ 0,005 $ das Bild), große auf 2K-Bögen (≈ 0,007 $ statt 0,019 $ allein). Darum warten Bilder derselben Art, bis ihr Bogen voll ist; was schon
         so günstig geht wie möglich (ein voller Bogen, ein Geschichtenbild, das nach seinem eigenen ersten Bild gezeichnet wird), macht Claude gleich mit. Ein
         Bogen, der noch wartet, kostet jetzt gemacht eine Anfrage mehr – Claude fragt dann, ob er noch warten soll. Sag z. B. „mach die günstigen Bilder“ oder
         „mach die wartenden Sticker jetzt“.
