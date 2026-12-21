@@ -1,6 +1,6 @@
 import type { EverydayParentsTranslation } from "./story";
 
-/** The parents' pages in es, by story id (`parents.ts`), loaded only with the game's part (`texts-es-everyday.ts`). */
+/** The parents' pages in es, by story id (`parents.ts`), loaded only with the first story read (`texts-es-everyday.ts`). */
 export const PARENTS_ES: EverydayParentsTranslation = {
   wut: [
     "La torre de Bruno se cae, y el enojo es más grande que él. A esta edad, una rabieta no es desafío: los niños pequeños todavía no tienen las palabras ni el autocontrol para un sentimiento tan grande.",

@@ -1,6 +1,6 @@
 import type { EverydayTranslation } from "./story";
 
-/** The everyday stories in Hindi, loaded with the Hindi texts (`texts-hi.ts`). */
+/** The everyday stories in Hindi, loaded with the first story read in Hindi (`texts-hi-everyday.ts`, `loadStory` in catalog.ts). */
 export const EVERYDAY_HI: EverydayTranslation = {
   krank: {
     chapters: {

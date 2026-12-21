@@ -1,6 +1,6 @@
 import type { EverydayTranslation } from "./story";
 
-/** The everyday stories in Chinese, loaded with the Chinese texts (`texts-zh.ts`). */
+/** The everyday stories in Chinese, loaded with the first story read in Chinese (`texts-zh-everyday.ts`, `loadStory` in catalog.ts). */
 export const EVERYDAY_ZH: EverydayTranslation = {
   krank: {
     chapters: {

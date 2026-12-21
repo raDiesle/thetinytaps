@@ -1,6 +1,6 @@
 import type { EverydayTranslation } from "./story";
 
-/** The everyday stories in Spanish, loaded with the Spanish texts (`texts-es.ts`). */
+/** The everyday stories in Spanish, loaded with the first story read in Spanish (`texts-es-everyday.ts`, `loadStory` in catalog.ts). */
 export const EVERYDAY_ES: EverydayTranslation = {
   krank: {
     chapters: {

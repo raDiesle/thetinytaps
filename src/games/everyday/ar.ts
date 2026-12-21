@@ -1,6 +1,6 @@
 import type { EverydayTranslation } from "./story";
 
-/** The everyday stories in Arabic, loaded with the Arabic texts (`texts-ar.ts`). */
+/** The everyday stories in Arabic, loaded with the first story read in Arabic (`texts-ar-everyday.ts`, `loadStory` in catalog.ts). */
 export const EVERYDAY_AR: EverydayTranslation = {
   krank: {
     chapters: {

@@ -1,6 +1,6 @@
 import type { EverydayParentsTranslation } from "./story";
 
-/** The parents' pages in de, by story id (`parents.ts`), loaded only with the game's part (`texts-de-everyday.ts`). */
+/** The parents' pages in de, by story id (`parents.ts`), loaded only with the first story read (`texts-de-everyday.ts`). */
 export const PARENTS_DE: EverydayParentsTranslation = {
   wut: [
     "Brunos Turm fällt um, und die Wut ist größer als er selbst. Ein Wutanfall in diesem Alter ist kein Trotz: Ein Kleinkind hat noch nicht die Worte und nicht die Selbstbeherrschung für ein so großes Gefühl.",

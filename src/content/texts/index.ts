@@ -134,7 +134,8 @@ export const TEXTS_LANGUAGES = Object.keys(MODULES) as TextsLanguageId[];
 /**
  * The parts loaded only with their game's page, each language's a chunk of its own (texts-<id>-<part>.<hash>.js, which
  * src/lib/offlineParts.ts knows by its name); a language without one (German, but for Kleine Abenteuer's English-first films) loads nothing for it.
- * `seo` alone is no page's: src/lib/seoText.ts loads it after the page (`SEO_PART`).
+ * `seo` alone is no page's: src/lib/seoText.ts loads it after the page (`SEO_PART`). `everyday` comes with the first
+ * Everyday Story read, not with its menu (`loadStory` in src/games/everyday/catalog.ts, `LATER_TEXTS_PARTS` in tools/pageStart.ts).
  */
 const PART_MODULES = {
   together: {

@@ -49,6 +49,8 @@ import {
   pageModuleFor,
   pageModules,
   pageTextsParts,
+  LATER_TEXTS_PARTS,
+  laterTextsPartFor,
   PICTURE_IN_CODE,
   sceneModuleFor,
   sceneModules,
@@ -506,7 +508,7 @@ const sendOn = (language: SeoLanguage, target: string) =>
 
 /**
  * The chunks a page needs beyond the start's, as `<link rel="modulepreload">` tags (`preloadsOf`): its own page's code,
- * on a picture of Lebendige Bilder that picture's chunk, and on a story of the Everyday Stories that story's and its parents' pages' (App.tsx, ScenePage and EverydayGame load them lazily, so without these
+ * on a picture of Lebendige Bilder that picture's chunk, and on a story of the Everyday Stories that story's and its parents' pages' and, in `textsOf`, its translations (App.tsx, ScenePage and EverydayGame load them lazily, so without these
  * tags they were fetched only after the start's code had run, one round trip after another). And `textsOf`, which puts the script into a page's head that fetches the texts of the language the visitor
  * will play in (textsPreload) – the browser's, not the address's: a German page played in English needs the English
  * texts, an English page played in German none. They come down together with the start's code, while the page's title
@@ -538,7 +540,7 @@ async function pagePreloads(template: string, built: Built) {
     return all;
   };
   const byPart = new Map<string, Record<string, string[]>>();
-  for (const part of new Set(textsParts.values())) byPart.set(part, await withPart(part));
+  for (const part of new Set([...textsParts.values(), ...LATER_TEXTS_PARTS.values()])) byPart.set(part, await withPart(part));
   const stylesheet = '<link rel="stylesheet"';
   return {
     preloadsOf: async ({ page }: BuiltPage) => {
@@ -554,7 +556,8 @@ async function pagePreloads(template: string, built: Built) {
     },
     textsOf: (html: string, address: SeoLanguage, path?: string) => {
       const module = path === undefined ? undefined : pageModuleFor(path, modules);
-      const part = module ? textsParts.get(module) : undefined;
+      // A story of the Everyday Stories fetches its game's translations, which its menu's page leaves to the story.
+      const part = (module ? textsParts.get(module) : undefined) ?? (path === undefined ? undefined : laterTextsPartFor(path, stories));
       const texts = (part && byPart.get(part)) || own;
       return replaceOnce(html, stylesheet, `${textsPreload(texts, address, { key: LANGUAGE_KEY, crawler: CRAWLER })}${stylesheet}`);
     },
@@ -683,7 +686,7 @@ async function writeOfflineManifest({ files: ownFiles, read, chunkOf, closure }:
     // reached through the start's code here (src/content/texts loads them all), so they are left to the lines below.
     for (const each of await closure(chunk, { stop: pageChunks })) if (!start.has(each) && !textsPartLanguage(each)) used.push(...(await named(each)));
     // Its part of the texts in every language (`withTexts`): the start's code loads it, but only for this page.
-    const part = textsParts.get(module);
+    const part = textsParts.get(module) ?? LATER_TEXTS_PARTS.get(module);
     if (part) for (const language of SEO_LANGUAGES) for (const each of await textsChunks(language, part)) if (!start.has(each)) used.push(each);
     const lacking = needsEnglish(used)(SEO_LANGUAGES);
     for (const file of used) {

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadStory, pageIdsOf, STORY_ENTRIES } from "./catalog";
 import { PARENTS } from "./parents";
+import { EVERYDAY_PARENTS, EVERYDAY_TRANSLATIONS } from "./story";
 import { EVERYDAY_STORIES, pagesOf } from "./stories";
 
 // The menu loads no story's text (code review, December 2026: every story's body and the parents' pages were some 84 KB
@@ -44,6 +45,19 @@ describe("Everyday Stories' menu stays small", () => {
       expect(entry.pages, `${story.id}: pages: "${ids.join(" ")}"`).toBe(ids.join(" "));
       expect(pageIdsOf(entry)).toEqual(ids);
     }
+  });
+
+  test("a story loads its translation and its translated parents' page in the language it is read in, the menu none", async () => {
+    const entry = STORY_ENTRIES[0];
+    for (const language of ["de", "hi"] as const) {
+      await loadStory(entry, language);
+      expect(EVERYDAY_TRANSLATIONS[language]?.[entry.id], language).toBeDefined();
+      expect(EVERYDAY_PARENTS[language]?.[entry.id], language).toBeDefined();
+    }
+    // The menu's page brings no part of the texts with it (`withTexts`), and nothing of the menu imports one.
+    expect(readFileSync(join(import.meta.dir, "..", "..", "App.tsx"), "utf8")).not.toMatch(/withTexts\("everyday"/);
+    for (const file of ["EverydayGame.tsx", "story.ts", "catalog.ts", "names.ts"])
+      expect(source(file), file).not.toMatch(/texts-\w+-everyday|from "\.\/(de|zh|hi|es|ar|ru)"|parents\.\w\w"/);
   });
 
   test("each story loads its own text, with its parents' page", async () => {

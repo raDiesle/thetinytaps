@@ -15,8 +15,11 @@ import {
   storyModulesFor,
   textsPreload,
   HEAL_GAP_MS,
+  LATER_TEXTS_PARTS,
+  laterTextsPartFor,
+  STORY_TEXTS as STORY_TEXTS_IN_BUILD,
 } from "../tools/pageStart";
-import { STORY_ENTRIES } from "./games/everyday/catalog";
+import { STORY_ENTRIES, STORY_TEXTS } from "./games/everyday/catalog";
 import { SCENE_ENTRIES } from "./games/scenes/catalog";
 import { PageLoading } from "./components/PageLoading";
 import { SEO_LANGUAGES } from "./content/seo";
@@ -47,7 +50,8 @@ test("every part of the texts is loaded with a page, and that page's built page 
   expect(parts.get("TogetherPage")).toBe("together");
   expect(modules.get("/zusammen/")).toBe("TogetherPage");
   // The texts for search engines are no page's part: a built page holds its own, and the app fetches them after it (seoText.ts).
-  expect([...new Set(parts.values())].sort()).toEqual(TEXTS_PARTS.filter((part) => part !== SEO_PART).sort());
+  // The Everyday Stories' translations are their stories' (LATER_TEXTS_PARTS), loaded with the first one read.
+  expect([...new Set([...parts.values(), ...LATER_TEXTS_PARTS.values()])].sort()).toEqual(TEXTS_PARTS.filter((part) => part !== SEO_PART).sort());
   expect(parts.get("ScenePage")).toBe("scenes");
   expect(parts.get("PacifierStoryPage")).toBe("chapters");
   const build = readFileSync(join(import.meta.dir, "..", "tools", "build.ts"), "utf8");
@@ -81,6 +85,17 @@ test("every story of the Everyday Stories knows its own chunk, so its built page
   expect(existsSync(join(import.meta.dir, "games", "everyday", "parents.ts"))).toBe(true);
   expect(storyModulesFor("/alltagsgeschichten/", stories)).toEqual([]);
   expect(storyModulesFor("/bilder/bauernhof/", stories)).toEqual([]);
+});
+
+test("the Everyday Stories' menu fetches no story's translation; a story's built page fetches its language's", () => {
+  // Every story and parents' page in one language was 34–44 KB gzip that the menu fetched in every language but English.
+  expect(pageTextsParts(app).get("EverydayPage")).toBeUndefined();
+  expect(STORY_TEXTS_IN_BUILD).toBe(STORY_TEXTS);
+  expect(LATER_TEXTS_PARTS.get("EverydayPage")).toBe(STORY_TEXTS);
+  const stories = sceneModules(readFileSync(join(import.meta.dir, "games", "everyday", "catalog.ts"), "utf8"));
+  expect(laterTextsPartFor("/alltagsgeschichten/krank/", stories)).toBe(STORY_TEXTS);
+  expect(laterTextsPartFor("/alltagsgeschichten/", stories)).toBeUndefined();
+  expect(laterTextsPartFor("/bilder/bauernhof/", stories)).toBeUndefined();
 });
 
 test("a page whose code is still loading shows the paw track on paper, the same as a built page before the app starts", () => {

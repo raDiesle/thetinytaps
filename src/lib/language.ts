@@ -91,10 +91,17 @@ const askedParts = new Set<TextsPart>();
  * part is remembered for a later switch of language (`setAppLanguage`); German, without parts, loads nothing more.
  */
 export function withTexts<T>(part: TextsPart, load: () => Promise<T>): () => Promise<T> {
-  return () => {
-    askedParts.add(part);
-    return Promise.all([load(), loadTextsPart(part, current.get())]).then(([module]) => module);
-  };
+  return () => Promise.all([load(), askTextsPart(part)]).then(([module]) => module);
+}
+
+/**
+ * Loads `part` of the texts in `id` (the app language) and remembers it for a later switch of language, like
+ * `withTexts` – for a part a game loads later itself rather than with its page (the Everyday Stories' translations,
+ * loaded with the first story read, `loadStory` in src/games/everyday/catalog.ts).
+ */
+export function askTextsPart(part: TextsPart, id: TargetLanguageId = current.get()): Promise<void> {
+  askedParts.add(part);
+  return loadTextsPart(part, id);
 }
 
 /**

@@ -1,3 +1,6 @@
+import type { TargetLanguageId } from "@/content/targetLanguages";
+import type { TextsPart } from "@/content/texts";
+import { appLanguage, askTextsPart } from "@/lib/language";
 import { type LazyPart, lazyPart } from "@/lib/lazyPart";
 import type { StoryParents } from "./parents";
 import type { EverydayStory, StorySort } from "./stories";
@@ -7,6 +10,10 @@ import type { EverydayStory, StorySort } from "./stories";
 // (code review, December 2026; root CLAUDE.md, „Only what the visitor picks is loaded“). What the cards, the address
 // and „Weiter“ need before a story is loaded – its id, emoji and sort, whether it has a card, and its pages' ids (so the
 // built menu counts the pages with pictures, as the book will show them) – stands here, its title in `names.ts`.
+// The translations come with the first story read too: every story's sections and pages and every parents' page in one
+// language (the texts part `everyday`, `texts-<lang>-everyday.ts`) were 34 (German) to 44 KB gzip (Hindi) that the menu
+// downloaded in every language but English (December 2026) – so `loadStory` loads that part in the app language beside
+// the story, and the menu's page loads none of it (no `withTexts` in App.tsx).
 // `everyday.test.ts` checks the catalog against the stories themselves and that game code imports no story statically:
 // `stories.ts` (every story at once) is for tests, tools and the management page.
 
@@ -337,24 +344,36 @@ export interface LoadedStory {
 /** The parents' pages of every story, one chunk shared by all stories, loaded with the first one read. */
 const parentsPart = lazyPart(() => import("./parents"));
 
+/**
+ * The part of the texts with every story's translation and every translated parents' page in one language
+ * (`src/content/texts/texts-<lang>-everyday.ts`), loaded with the first story read in that language – never with the
+ * menu. `askTextsPart` remembers it, so a later switch of language brings it in the new language before switching.
+ * The build preloads it on a story's own page and keeps it offline with the book (`STORY_TEXTS` in tools/pageStart.ts).
+ */
+export const STORY_TEXTS = "everyday" satisfies TextsPart;
+
 const parts = new Map<string, LazyPart<LoadedStory>>();
-const partOf = (entry: StoryEntry) => {
-  let part = parts.get(entry.id);
+const partOf = (entry: StoryEntry, language: TargetLanguageId) => {
+  const key = `${entry.id} ${language}`;
+  let part = parts.get(key);
   if (!part) {
     part = lazyPart(() =>
-      Promise.all([entry.load(), parentsPart.load()]).then(([story, { PARENTS, READ_TOGETHER_STUDY }]) => ({
+      Promise.all([entry.load(), parentsPart.load(), askTextsPart(STORY_TEXTS, language)]).then(([story, { PARENTS, READ_TOGETHER_STUDY }]) => ({
         story,
         parents: PARENTS[story.id],
         study: READ_TOGETHER_STUDY,
       })),
     );
-    parts.set(entry.id, part);
+    parts.set(key, part);
   }
   return part;
 };
 
-/** A story with its parents' page, loaded once (the same promise every time, as `use()` needs). */
-export const loadStory = (entry: StoryEntry): Promise<LoadedStory> => partOf(entry).load();
+/**
+ * A story with its parents' page and its translation in `language` (the app language), loaded once (the same promise
+ * every time, as `use()` needs; another language is another promise, which loads that language's part).
+ */
+export const loadStory = (entry: StoryEntry, language: TargetLanguageId = appLanguage()): Promise<LoadedStory> => partOf(entry, language).load();
 
 /** Fetches a story ahead, quietly: a failure (offline) leaves it to the tap, which shows the loading paper and tries again. */
 export function prefetchStory(entry: StoryEntry | undefined) {

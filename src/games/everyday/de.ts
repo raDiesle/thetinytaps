@@ -1,6 +1,6 @@
 import type { EverydayTranslation } from "./story";
 
-/** The everyday stories in German, loaded with the German texts (`texts-de.ts`): they are written English first. */
+/** The everyday stories in German (they are written English first), loaded with the first story read in German (`texts-de-everyday.ts`). */
 export const EVERYDAY_DE: EverydayTranslation = {
   krank: {
     chapters: {

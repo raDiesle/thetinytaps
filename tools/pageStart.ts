@@ -75,6 +75,23 @@ export function storyModulesFor(path: string, stories: Map<string, string>) {
 /** The chunk of the Everyday Stories' parents' pages (`src/games/everyday/parents.ts`), loaded with any story. */
 export const STORY_PARENTS = "parents";
 
+/**
+ * The part of the texts the Everyday Stories load with a story rather than with their page (`STORY_TEXTS` in
+ * src/games/everyday/catalog.ts, `texts-<language>-everyday`): every story's translation and translated parents' page
+ * in one language. A story's built page fetches it in the visitor's language with the language's texts, while the
+ * menu's page fetches none of it.
+ */
+export const STORY_TEXTS = "everyday";
+
+/** The part of the texts a page of seo.ts needs that its page module loads only later itself: a story's (`STORY_TEXTS`). */
+export const laterTextsPartFor = (path: string, stories: Map<string, string>) => (storyModulesFor(path, stories).length ? STORY_TEXTS : undefined);
+
+/**
+ * The parts of the texts a page module loads later itself rather than with its page (`withTexts`), by module: so the
+ * offline copy keeps them with the page's book in each language.
+ */
+export const LATER_TEXTS_PARTS: ReadonlyMap<string, string> = new Map([["EverydayPage", STORY_TEXTS]]);
+
 /** The picture's own chunk a page of seo.ts needs besides its page module (`/bilder/bauernhof/` → `Bauernhof`), if any. */
 export function sceneModuleFor(path: string, scenes: Map<string, string>) {
   const id = /^\/bilder\/([^/]+)\/$/.exec(path)?.[1];
