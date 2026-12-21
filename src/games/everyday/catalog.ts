@@ -287,7 +287,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "stopp",
     emoji: "✋",
     sort: "alltag",
-    pages: "kitzeln zuviel haende atmen bestimmen fuesse spielen brunostopp turm",
+    pages:
+      "kitzeln zuviel haende atmen bestimmen fuesse testen spielen brunostopp turm idee einfrieren papa zaehlt kuss lieber abklatschen umarmen leise angst laut los fragen klatschen fangen mostopp stampfen buddeln erzaehlen jeder gutenacht",
     load: () => import("./stopMeansStop").then((m) => m.STOP_MEANS_STOP),
   },
   {
