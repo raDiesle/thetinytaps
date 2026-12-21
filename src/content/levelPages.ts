@@ -48,6 +48,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
   // One level per story (src/games/everyday/stories.ts).
   "/alltagsgeschichten/": [
     "krank",
+    "kinderarzt",
     "pieks",
     "krankenhaus",
     "zahnarzt",
@@ -74,8 +75,10 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "fliegen",
     "geschwister",
     "anziehen",
+    "windel",
     "probieren",
     "krallen",
+    "sonnencreme",
     "troesten",
     "geschenk",
     "verschieden",

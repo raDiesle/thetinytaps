@@ -12,8 +12,13 @@ import "./pageError.css";
  * played, or an old chunk gone after a deploy – `lazyPage` already tried once more) or that broke while drawing. An
  * empty screen in fullscreen had no way back, so instead it shows the loading paper (`PageLoading`'s `.boot`) with two
  * big pictures and nothing to read: the corner's ✕ goes to the shelf by a real navigation, so the app starts
- * afresh with its newest code, and a round arrow tries the page again. Nothing reloads by itself, so no loop.
- * A new address (the phone's back button) also tries again.
+ * afresh with its newest code, and a round arrow reloads this very page (`reloadPage`). Nothing reloads by itself, so
+ * no loop. A new address (the phone's back button) tries again in place.
+ *
+ * The arrow reloads rather than asking for the code once more in place: after a deploy the page still running knows
+ * only the old build's file names, and a chunk it never fetched is gone from the server, so asking again fetched the
+ * same missing file – and the browser keeps a failed `import()` of an address failed anyway. The tap did nothing,
+ * and the child was stuck (user feedback, December 2026).
  */
 export function PageErrorBoundary({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -39,9 +44,15 @@ class Boundary extends Component<BoundaryProps, { failed: boolean }> {
   };
 
   render() {
-    return this.state.failed ? <PageError onAgain={this.again} /> : this.props.children;
+    return this.state.failed ? <PageError onAgain={reloadPage} /> : this.props.children;
   }
 }
+
+/**
+ * „Nochmal“: the same address loaded afresh, so its page (level, `?seite=`) comes back with the newest build. A reload
+ * revalidates the page's HTML (the service worker passes the request on as it is), never the old one from a cache.
+ */
+const reloadPage = () => location.reload();
 
 /** What the boundary shows: the loading paper, the corner's ✕ back onto the shelf and „Nochmal“, both read out. */
 function PageError({ onAgain }: { onAgain: () => void }) {

@@ -33,7 +33,7 @@ export const MAKING_UP: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "In the sandpit Tapsi and Bruno both pull at the red spade, each holding one end, their faces cross; the sandcastle stands between them; Mama Fox and Papa Bear on the bench at the back look up.",
+            "In the sandpit Tapsi and Bruno kneel on either side of the small sandcastle and both pull hard at the one red spade, each holding one end of it with both paws, their faces cross; it is the only spade in the whole picture, no other spade lies in the sand; Mama Fox and Papa Bear on the bench at the back look up.",
         },
       ],
     },
@@ -47,7 +47,7 @@ export const MAKING_UP: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "In the sandpit Bruno has just pushed with both paws, holding the red spade, and Tapsi sits down hard in the sand, bumping into the sandcastle; nobody is hurt; Mama Fox and Papa Bear get up from the bench at the back.",
+            "The very moment of the push, the biggest thing in the picture: in the sandpit Bruno, up on his knees with the red spade in one paw, pushes Tapsi away from the side with his other paw flat against Tapsi's shoulder, his arm stretched out, his face cross; Tapsi tips over sideways, arms flung up, mouth open in surprise, and lands bottom first right on the sandcastle beside Tapsi, which breaks apart under Tapsi in a spray of sand; nobody is hurt; Mama Fox and Papa Bear jump up from the bench at the back, startled.",
         },
         {
           id: "kaputt",
@@ -69,7 +69,7 @@ export const MAKING_UP: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "At the edge of the sandpit, a little apart from each other: Tapsi sits on Mama Fox's lap and leans against her, Bruno sits on Papa Bear's lap and leans against him; both children still look sad, the grown-ups hold them calmly.",
+            "A little apart from each other, each pair at its own place of the playground: Mama Fox sits on the wooden bench at the back with Tapsi on her lap, Tapsi leaning against her; Papa Bear sits on the grass in front of the slide with Bruno on his lap, Bruno leaning against him; plain empty grass between the two pairs, and nobody sits on the sandpit's wooden edge. Both children still look sad, the grown-ups hold them calmly. In the one sandpit lie only the flat broken heap of the sandcastle and the red spade.",
         },
         {
           id: "atmen",
@@ -77,7 +77,7 @@ export const MAKING_UP: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "Still apart at the edge of the sandpit, Tapsi on Mama Fox's lap and Bruno on Papa Bear's lap both breathe out slowly with round cheeks and closed eyes, the grown-ups breathing along with them; the faces are calmer now.",
+            "Everyone exactly where they sat on the page before, still apart: Mama Fox on the wooden bench at the back with Tapsi on her lap, Papa Bear on the grass in front of the slide with Bruno on his lap. Tapsi and Bruno both breathe out slowly with round cheeks and closed eyes, the grown-ups breathing along with them; the faces are calmer now. The flat broken heap of sand and the red spade still lie in the sandpit.",
         },
       ],
     },
@@ -91,7 +91,7 @@ export const MAKING_UP: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "Tapsi and Bruno stand facing each other in the sandpit, looking at each other openly; Tapsi talks with a little gesture of the paws, Bruno nods; Mama Fox and Papa Bear crouch close behind them, listening.",
+            "Back in the sandpit, beside the flat broken heap of the old sandcastle – not built again yet –, Tapsi and Bruno stand facing each other and look at each other openly; Tapsi talks with a little gesture of the paws, Bruno nods; the red spade lies in the sand between them; Mama Fox and Papa Bear crouch close behind them on the grass, listening.",
         },
         {
           id: "eimer",
@@ -99,7 +99,7 @@ export const MAKING_UP: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "In the sandpit Tapsi digs with the red spade and tips the sand into the red bucket that Bruno holds out, both busy and friendly again; Mama Fox and Papa Bear sit back on the bench and smile.",
+            "In the sandpit beside the flat heap of the old sandcastle, each with a job of their own: Tapsi digs with the red spade, lifting a spadeful of sand out of a small hole; Bruno kneels next to Tapsi with his red bucket and fills it, scooping the dug sand into it with both paws. The red spade is in Tapsi's paw and is the only spade; both are busy and friendly again; Mama Fox and Papa Bear sit back on the bench and smile.",
         },
         {
           id: "neu",

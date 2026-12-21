@@ -1,4 +1,5 @@
 import { LEVEL_IDS } from "../src/content/levelPages";
+import { isPublished } from "../src/content/seo";
 import { shareName } from "../src/content/sharePictures";
 import { EVERYDAY_STORIES } from "../src/games/everyday/stories";
 import type { Cdp } from "./chrome";
@@ -61,7 +62,7 @@ const painted = (folder: string, name: string, inset?: number): Painted => ({ pa
 const preview = (folder: string, name: string) => `src/${folder}/vorschau/${name}.webp`;
 const six = (files: string[]): Grid => ({ grid: files, columns: 3 });
 
-/** The two pages of each everyday story that show what it is about: its own picture, and the second beside its words. */
+/** The two pages of each everyday story that show what it is about: its own picture, and the second beside its words (once its search page is published). */
 const STORY_PAGES: Record<string, [string, string]> = {
   abwechseln: ["schaukeln", "schwer"],
   allein: ["zipp", "geschafft"],
@@ -79,7 +80,7 @@ const STORY_PAGES: Record<string, [string, string]> = {
   hoppel: ["erinnern", "alt"],
   hund: ["streicheln", "fragen"],
   knie: ["halten", "kleben"],
-  krallen: ["zaehlen", "raus"],
+  krallen: ["zaehlen", "morgen"],
   krank: ["stirn", "buch"],
   krankenhaus: ["pusten", "eis"],
   lotta: ["tschuess", "malen"],
@@ -89,6 +90,7 @@ const STORY_PAGES: Record<string, [string, string]> = {
   schatten: ["hase", "schatten"],
   schwimmbad: ["blubber", "handtuch"],
   silvester: ["farben", "morgen"],
+  sonnencreme: ["punkte", "raus"],
   stopp: ["haende", "brunostopp"],
   traum: ["halten", "malen"],
   troesten: ["streicheln", "freuen"],
@@ -111,10 +113,10 @@ const everyday = () =>
     EVERYDAY_STORIES.filter(({ id }) => STORY_PAGES[id]).flatMap(({ id }) => {
       const inset = BORDERED.has(id) ? 0.035 : undefined;
       const [own, second] = STORY_PAGES[id].map((page) => painted("everyday", `${id}-${page}`, inset));
-      return [
-        [shareName(`/alltagsgeschichten/${id}/`), own],
-        [`${shareName(`/alltagsgeschichten/${id}/`)}-2`, second],
-      ];
+      const path = `/alltagsgeschichten/${id}/`;
+      // A story waiting for its pictures has no search page yet, so only its card's picture (the trophy room, the
+      // book's words show it): its second comes with the page.
+      return [[shareName(path), own], ...(isPublished(path) ? [[`${shareName(path)}-2`, second]] : [])];
     }),
   );
 

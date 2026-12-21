@@ -105,6 +105,18 @@ export const INTRO_VIDEOS: readonly IntroVideoInfo[] = [
     },
   },
   {
+    id: "kita",
+    title: {
+      en: "Tapsi Starts Daycare – Read-Aloud Story",
+      de: "Tapsi geht in die Kita – Vorlesegeschichte",
+      zh: "塔普西上托儿所 – 听故事",
+      hi: "टैप्सी और डेकेयर – सुनो कहानी",
+      es: "Tapsi va a la guardería – Cuento leído",
+      ar: "تابسي يذهب إلى الحضانة – قصة مسموعة",
+      ru: "Тапси идёт в садик – читаем вслух",
+    },
+  },
+  {
     id: "schatzinsel",
     title: {
       en: "Treasure Island – Move Along!",

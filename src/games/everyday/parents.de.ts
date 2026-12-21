@@ -70,7 +70,10 @@ export const PARENTS_DE: EverydayParentsTranslation = {
     "Ein Baby unter einem Jahr mit einer Beule, Schwellung oder Wunde am Kopf braucht dringend Hilfe, und bei einem Kind unter zwei Jahren sprechen Sie zeitnah mit Ihrer Ärztin oder Ihrem Arzt.",
   ],
   krallen: [
-    "Nägel sind nach dem Baden weicher und leichter zu schneiden. Gehen Sie langsam vor: Ein oder zwei Nägel auf einmal reichen, und eine Nagelfeile ist ein sanfter Anfang. Den Finger gut festzuhalten und ein wenig Ablenkung helfen.",
+    "Nägel sind nach dem Baden weicher und leichter zu schneiden, und eine Nagelfeile ist ein sanfter Anfang.",
+    "Gehen Sie langsam vor: Ein oder zwei Nägel auf einmal reichen. Den Finger gut festzuhalten und ein wenig Ablenkung helfen.",
+  ],
+  sonnencreme: [
     "In der Sonne kommt zuerst der Schatten, besonders um die Mittagszeit, dann ein Sonnenhut und Kleidung, die bedeckt. Babys bleiben aus der direkten Sonne.",
     "Nehmen Sie eine Sonnencreme mit hohem Lichtschutzfaktor, 50+ nach deutschen und australischen Empfehlungen, etwa 20 Minuten bevor Sie hinausgehen, und erneut alle zwei Stunden und nach dem Schwimmen. Punkte auf der Nase, wie Tapsi sie tupft, machen ein Spiel daraus.",
   ],
@@ -105,6 +108,18 @@ export const PARENTS_DE: EverydayParentsTranslation = {
     "Erzählen Sie davon wie von etwas ganz Normalem, in freundlichen Worten. Kinderzahnärzte raten, das Wort „wehtun“ ganz wegzulassen. Lassen Sie Ihr Kind etwas aussuchen: die Farbe der Zahnbürste oder ob das Kuscheltier mitkommt.",
     "Am besten ist der erste Besuch, wenn der erste Zahn da ist, spätestens um den ersten Geburtstag. In Deutschland zahlt die gesetzliche Krankenkasse sechs Früherkennungen zwischen sechs Monaten und sechs Jahren und in dieser Zeit zweimal je Halbjahr einen Fluoridlack.",
     "Lassen Sie Ihr Kind zuerst selbst putzen, und putzen Sie bis zum Schulalter nach. Wie viel Fluoridzahnpasta richtig ist, hängt vom Alter ab, und der Rat ist von Land zu Land verschieden – der erste Besuch ist ein guter Moment, danach zu fragen.",
+  ],
+  kinderarzt: [
+    "Erzählen Sie Ihrem Kind vorher in freundlichen, einfachen Worten, was passiert: Es wird gewogen und gemessen, die Kinderärztin hört mit dem Stethoskop ab, schaut in die Ohren und in den Mund und klopft aufs Knie. Spielen Sie es zu Hause mit einem Teddy oder einer Puppe durch. Eine Vorsorge hat jedes Kind, sie ist nie eine Strafe.",
+    "Seien Sie ehrlich. Hat Ihr Kind Angst, wischen Sie sie nicht mit „Da musst du keine Angst haben“ weg, sondern sagen Sie, dass Sie es verstehen. Wissen Sie nicht, ob etwas passiert, sagen Sie: „Das weiß ich nicht genau, wir können die Ärztin fragen.“ Und versprechen Sie, dass Sie die ganze Zeit im Zimmer bleiben.",
+    "Mittendrin zu weinen ist häufig. Ein kleines Kind darf für die Ohren auf Ihrem Schoß sitzen, den Kopf an Ihre Brust gelehnt, und das Schauen ins Ohr tut meist nicht weh. Sagen Sie der Ärztin, was Ihrem Kind früher geholfen hat – viele lassen ein Kind ein Instrument halten oder es zuerst am Kuscheltier ausprobieren –, und nehmen Sie ein Lieblingsbuch für die Wartezeit mit.",
+    "In Deutschland ist die U7 zwischen dem 21. und 24. Lebensmonat dran und die U7a zwischen dem 34. und 36. Lebensmonat: Die Kinderärztin wiegt und misst, schaut auf Bewegung, Hände, Sprechen und Sehen und prüft die Impfungen. Bringen Sie also das gelbe Heft, die Versichertenkarte und den Impfpass mit. In anderen Ländern liegen die U-Untersuchungen in anderem Alter; schreiben Sie Ihre wichtigsten Fragen vorher auf.",
+  ],
+  windel: [
+    "Die meisten Kinder lernen im dritten Lebensjahr, aufs Töpfchen zu gehen, manche schon mit zwei, andere erst mit vier; vor etwa 18 Monaten ist der Körper meist noch nicht so weit. Am besten beginnen Sie in einer ruhigen Zeit, nicht während eines Umzugs oder gleich nach der Geburt eines Geschwisterchens. Beim Warten auf Zeichen sind sich die Quellen nicht einig: Amerikanische Kinderärzte achten darauf, ob die Windel zwei Stunden trocken bleibt oder das Kind sagt, dass sie nass ist, während der NHS und ERIC sagen, dass Sie darauf nicht warten müssen.",
+    "Bereiten Sie es mit Bilderbüchern und einfachen Wörtern für Pipi und Kacka vor. Lassen Sie Ihr Kind zu festen Zeiten ein paar Minuten aufs Töpfchen setzen – nach dem Aufwachen, nach dem Essen, vor dem Rausgehen und vor dem Schlafen – und nie gegen seinen Willen. Kleidung, die sich leicht herunterziehen lässt, hilft, und jeder Versuch verdient Lob, auch wenn nichts kommt. Auf der großen Toilette geben ein Kindersitz und ein Tritt Sicherheit.",
+    "Missgeschicke gehören zum Lernen: Bleiben Sie ruhig, machen Sie es zusammen sauber und machen Sie weiter, ohne Schimpfen und ohne Strafe. Wehrt sich Ihr Kind oder weint es, macht Druck alles nur langwieriger und kann sogar zu Verstopfung führen. Sprechen Sie darüber, was Ihr Kind belastet, machen Sie ein paar Wochen Pause und versuchen Sie es dann noch einmal.",
+    "Die Nächte kommen später, und sie kommen von selbst: Behalten Sie die Windel für den Mittagsschlaf und die Nacht, und wissen Sie: Viele Kinder unter fünf machen noch ins Bett. Sprechen Sie mit Ihrer Kinderärztin, wenn der Stuhlgang hart ist oder wehtut, bevor Sie die Windel weglassen, wenn Ihr Kind mit vier oder älter das Töpfchen noch nicht benutzt oder wenn es nach mehr als sechs Monaten trocken wieder ins Bett macht.",
   ],
   anschnallen: [
     "Mit dem Spielen aufzuhören ist schwer. Sagen Sie vorher, was als Nächstes kommt, und benennen Sie zuerst das Gefühl: „Du willst lieber spielen.“",

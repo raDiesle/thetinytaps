@@ -35,7 +35,8 @@ retries of a picture or sound that came out wrong (step 4).
    only then make each as `src/lib/sounds/README.md` says („Made with ElevenLabs“: prompt, seconds, influence, cut by
    loudness to the sound itself, saved small) and add its row to the README's table.
 4. Look at everything made as `/bild-erzeugen` says (steps 3–5 there: what was asked, clean cut-outs, no text, judge as
-   the user does, not stricter): every sheet in `.image-raw/` and every saved file; a recording or sound by its length
+   the user does, not stricter – and a story's picture beside its sentence, the entry's `use`, and the picture before it:
+   does it show what the sentence says, in the same place?): every sheet in `.image-raw/` and every saved file; a recording or sound by its length
    and loudness (and `whisper-cli` for a line's words where it is at hand). For recordings without Whisper, compare each
    take's seconds per character with its language's median (lines from `RECORDED_GAMES`, `recordingName` for the file):
    a take far longer than its text has extra speech after it (`silencedetect` shows the pause before it). Never record

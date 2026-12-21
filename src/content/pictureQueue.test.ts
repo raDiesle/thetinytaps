@@ -23,7 +23,7 @@ describe("picture queue", () => {
 
   // The management page shows every queued picture as still to make, so a made one must leave the queue.
   test("a queued picture is not made yet", () => {
-    for (const p of PICTURE_QUEUE) expect(existsSync(p.file), `${p.id}: ${p.file} exists – take it out of the queue`).toBe(false);
+    for (const p of PICTURE_QUEUE.filter((p) => !p.redo)) expect(existsSync(p.file), `${p.id}: ${p.file} exists – take it out of the queue`).toBe(false);
   });
 
   test("options are ones `bun run image` takes", () => {
