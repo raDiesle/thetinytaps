@@ -115,21 +115,24 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "schatten",
     emoji: "🔦",
     sort: "angst",
-    pages: "gutenacht schatten kommt nachsehen taschenlampe bademantel hase baer wache einschlafen",
+    pages:
+      "gutenacht dunkel schatten kommt nachsehen taschenlampe bademantel hase baer wache einschlafen morgen platz garten fangen pruefen wind wackeln decke mama_kommt erinnern fenster tanzen besuch fragen zeigen lachen schlafen_beide morgen_bruno",
     load: () => import("./shadow").then((m) => m.SHADOW),
   },
   {
     id: "traum",
     emoji: "🌙",
     sort: "angst",
-    pages: "nacht licht halten erzaehlen atmen kissen teddy summen malen hut",
+    pages:
+      "nacht licht halten erzaehlen atmen kissen teddy summen malen hut aufhaengen mama angst ehrlich plan selbst wunsch wieder kommt fest ruhig umdrehen bleiben spielen troesten atmen_teddy zudecken herz allein papa_kurz erzaehlt",
     load: () => import("./badDream").then((m) => m.BAD_DREAM),
   },
   {
     id: "gewitter",
     emoji: "⛈️",
     sort: "angst",
-    pages: "dunkel blitz mama ohren erklaeren zaehlen weiter hoehle drinnen regenbogen",
+    pages:
+      "dunkel blitz mama ohren erklaeren zaehlen weiter hoehle drinnen regenbogen nass frage ueben korb hase weckt boom kommen halten korb_nacht zaehlen_nacht schlafen besuch blitz_bruno pfote ohren_bruno zaehlen_bruno hoehle_bruno lieber",
     load: () => import("./thunder").then((m) => m.THUNDER),
   },
   {
