@@ -1,3 +1,4 @@
+import { seeded } from "@/lib/random";
 import { depthScale, HORIZON } from "./layout";
 
 // Leaves and snow for the autumn and winter pictures: fallen leaves or snow
@@ -17,15 +18,7 @@ export function Leaf({ x, y, angle, scale, colour }: { x: number; y: number; ang
 }
 
 /** Always the same "random" numbers for a seed, so the leaves don't jump around between visits. */
-function random(seed: string) {
-  let a = [...seed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761), 1779033703);
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const random = (seed: string) => seeded([...seed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761), 1779033703));
 
 /** Somewhere on the ground: lower down is nearer, so there are more spots there. */
 function onGround(rnd: () => number): [number, number] {
