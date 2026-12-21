@@ -97,6 +97,18 @@ async function built(media: MediaFiles | undefined, DEV = false) {
   };
 }
 
+test("a list read once is read again when its file changes (a merge, another session), and a map handed out stays the caller's", async () => {
+  const folder = join(dir, "stimme/en");
+  const listed = join(folder, "en-22222222.mp3");
+  expect(mp3Exists(listed)).toBe(true);
+  listOf(folder).delete("en-22222222.mp3");
+  expect(mp3Exists(listed), "changing the map listOf gave changed the list").toBe(true);
+  await writeFile(join(folder, LIST_NAME), `en-33333333.mp3 ${line}\n`);
+  expect([mp3Exists(listed), mp3Exists(join(folder, "en-33333333.mp3"))]).toEqual([false, true]);
+  await rm(join(folder, LIST_NAME));
+  expect(mp3sIn(folder)).toEqual(["en-11111111.mp3"]);
+});
+
 test("every build gives a listed MP3 its address on the media host, a local one too, while files of the repository stay in it", async () => {
   const key = `static/en-22222222.${contentHash(bytes)}.mp3`;
   for (const all of [false, true]) {
