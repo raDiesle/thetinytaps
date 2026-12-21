@@ -47,6 +47,7 @@ export default {
   "alltagsgeschichten-knie": "塔普西在公园里摔倒了，狐狸爸爸跪在小路上，抱住塔普西",
   "alltagsgeschichten-knie-2": "在绿色的沙发上，狐狸爸爸给塔普西的膝盖贴上创可贴，小兔子就在旁边",
   "alltagsgeschichten-krallen": "塔普西和狐狸妈妈坐在床上，一起数小爪子上的指甲",
+  "alltagsgeschichten-krallen-2": "塔普西闭着眼睛躺在床上，抱着灰色的小兔子，狐狸妈妈给塔普西盖好被子",
   "alltagsgeschichten-krank": "塔普西生病了，盖着毯子躺在沙发上，狐狸妈妈摸摸发烫的额头",
   "alltagsgeschichten-krank-2": "夜里，狐狸爸爸坐在床上，读书给生病的塔普西听，塔普西抱着小兔子",
   "alltagsgeschichten-krankenhaus": "在医院里，布鲁诺对着面罩吹气，护士竖起大拇指，熊爸爸陪在身边",

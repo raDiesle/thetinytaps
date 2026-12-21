@@ -48,6 +48,7 @@ export default {
   "alltagsgeschichten-knie": "Papá Zorro se arrodilla en el camino del parque y abraza a Tapsi después de una caída",
   "alltagsgeschichten-knie-2": "Papá Zorro le pone a Tapsi una curita en la rodilla, en el sofá verde, con el conejito de peluche al lado",
   "alltagsgeschichten-krallen": "En la cama, Tapsi y mamá Zorro cuentan las garritas una por una",
+  "alltagsgeschichten-krallen-2": "Tapsi está en la cama con los ojos cerrados y abraza al conejito de peluche, mientras mamá Zorro arropa a Tapsi",
   "alltagsgeschichten-krank": "Tapsi se siente mal y descansa en el sofá bajo una manta, y mamá Zorro le toca la frente caliente",
   "alltagsgeschichten-krank-2": "Es de noche, y papá Zorro le lee en la cama a Tapsi, que tiene fiebre y abraza al conejito",
   "alltagsgeschichten-krankenhaus": "En el hospital, Bruno respira por una mascarilla, el enfermero levanta el pulgar y papá Oso está a su lado",

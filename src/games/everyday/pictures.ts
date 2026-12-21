@@ -984,6 +984,7 @@ const MADE = new Set<string>([
   "lotta-ansehen",
   "lotta-bald",
   "lotta-tschuess",
+  "lotta-bruno",
   "nachhause-buch",
   "nachhause-eimer",
   "nachhause-rutschen",

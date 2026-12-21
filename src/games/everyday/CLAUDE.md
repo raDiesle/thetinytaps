@@ -138,7 +138,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
   Homes“) got theirs on 8 December 2026, their cards cut the same day; „Splash! At the Pool“'s ten and „First You, Then Me“'s eleven were
-  queued anew on 21 December 2026 (see the water rule and the one swing below), their old pictures playing until the new ones come. The two long stories' pictures were made on 16 December 2026; the two of 21 December 2026 (`LONG_2026_12_21`) wait in the queue. A picture drawn from another page copies that
+  queued anew on 21 December 2026 (see the water rule and the one swing below), their old pictures playing until the new ones come. „Little Claws“, told anew without its sunscreen pages, has all
+  eight pictures since 21 December 2026: its card („zaehlen“) was cut and its search page published that day. The two long stories' pictures were made on 16 December 2026; the two of 21 December 2026 (`LONG_2026_12_21`) wait in the queue. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there

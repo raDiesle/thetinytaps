@@ -49,6 +49,7 @@ export default {
   "alltagsgeschichten-knie": "Papa Fox kneels on the path in the park and hugs Tapsi after a fall",
   "alltagsgeschichten-knie-2": "Papa Fox puts a bandage on Tapsi's knee on the green sofa, the cuddly bunny close by",
   "alltagsgeschichten-krallen": "Tapsi sits on the bed with Mama Fox, and together they count the little claws",
+  "alltagsgeschichten-krallen-2": "Tapsi lies in bed with eyes closed, cuddling the gray bunny, while Mama Fox tucks in the blanket",
   "alltagsgeschichten-krank": "Tapsi lies sick on the sofa under a blanket, and Mama Fox feels the hot forehead",
   "alltagsgeschichten-krank-2": "Papa Fox sits on the bed at night and reads to Tapsi, who is sick and holds the bunny",
   "alltagsgeschichten-krankenhaus": "In the hospital Bruno breathes into a mask, the nurse gives a thumbs-up, and Papa Bear stands close by",

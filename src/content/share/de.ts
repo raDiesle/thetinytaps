@@ -48,6 +48,7 @@ export default {
   "alltagsgeschichten-knie": "Tapsi ist hingefallen, und Papa Fuchs kniet auf dem Weg im Park und nimmt Tapsi in den Arm",
   "alltagsgeschichten-knie-2": "Papa Fuchs klebt Tapsi auf dem grünen Sofa ein Pflaster aufs Knie, der Kuschelhase ist ganz nah",
   "alltagsgeschichten-krallen": "Tapsi sitzt mit Mama Fuchs auf dem Bett, und zusammen zählen sie die kleinen Krallen",
+  "alltagsgeschichten-krallen-2": "Tapsi kuschelt sich mit geschlossenen Augen und dem Kuschelhasen ins Bett, und Mama Fuchs deckt Tapsi zu",
   "alltagsgeschichten-krank": "Tapsi liegt krank unter einer Decke auf dem Sofa, und Mama Fuchs fühlt die heiße Stirn",
   "alltagsgeschichten-krank-2": "Tapsi liegt krank mit dem Kuschelhasen im Bett, und Papa Fuchs sitzt am Abend auf der Bettkante und liest vor",
   "alltagsgeschichten-krankenhaus": "Bruno atmet im Krankenhaus in eine Maske, der Pfleger zeigt Daumen hoch, und Papa Bär steht dicht bei ihm",
