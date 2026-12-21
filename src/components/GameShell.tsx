@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GoodNight } from "@/components/GoodNight";
 import { CardPicture, pictureCard } from "@/components/GameCard";
-import { EndShown, GameExit, InnerBack, LeaveGame, LeavesToShelf, useInnerBackState, usePlayGuards } from "@/components/gameExit";
+import { EndShown, GameExit, InnerBack, LeaveGame, useInnerBackState, usePlayGuards } from "@/components/gameExit";
 import { LevelOnScreen, useLevelAddress, useLevelSync } from "@/components/gameLevelAddress";
 import { LevelMenu } from "@/components/LevelMenu";
 import { MenuHead } from "@/components/MenuTop";
@@ -30,7 +30,7 @@ import { forwardNearTaps } from "@/lib/tapTargets";
 import { hush as hushVoice } from "@/lib/voice";
 
 // Leaving, the level's address and play time live in modules of their own; games keep importing their hooks from here.
-export { useEndShown, useInnerBack, useLeaveGame, useLeavesToShelf } from "@/components/gameExit";
+export { useEndShown, useInnerBack, useLeaveGame } from "@/components/gameExit";
 export { useLevelOnScreen } from "@/components/gameLevelAddress";
 export { useCountsPlaytime } from "@/components/playtimeUi";
 
@@ -361,15 +361,13 @@ export function GameShell({
           <GoodNight />
         ) : (
           <LeaveGame value={leaveGame}>
-            <LeavesToShelf value={toShelf}>
-              <EndShown value={setEnded}>
-                <InnerBack value={setInnerBack}>
-                  <LevelOnScreen value={setOnScreen}>
-                    <CountsPlaytime value={!free}>{children}</CountsPlaytime>
-                  </LevelOnScreen>
-                </InnerBack>
-              </EndShown>
-            </LeavesToShelf>
+            <EndShown value={setEnded}>
+              <InnerBack value={setInnerBack}>
+                <LevelOnScreen value={setOnScreen}>
+                  <CountsPlaytime value={!free}>{children}</CountsPlaytime>
+                </LevelOnScreen>
+              </InnerBack>
+            </EndShown>
           </LeaveGame>
         )}
         {!free && !playtime.goodNight && playtime.dusk > 0 && <Dusk level={playtime.dusk} />}
