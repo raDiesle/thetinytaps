@@ -259,7 +259,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "sonnencreme",
     emoji: "🧴",
     sort: "alltag",
-    pages: "sonne kalt selbst punkte verreiben raus schatten nochmal",
+    pages:
+      "sonne kalt selbst punkte verreiben raus schatten nochmal papa hoch heiss baum bank abends urlaub schirm ohren wellen graben nein weinen schwer handtuch wieder besser kita kann versteckt zeigen probiert garten",
     load: () => import("./sunCream").then((m) => m.SUN_CREAM),
   },
   {
