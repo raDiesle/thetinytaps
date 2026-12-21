@@ -78,7 +78,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "knie",
     emoji: "🩹",
     sort: "arzt",
-    pages: "rennen stolpern weinen halten ruhig waschen aussuchen kleben schauen abziehen wieder",
+    pages:
+      "rennen stolpern weinen halten ruhig tragen waschen zaehlen aussuchen kleben zeigen erzaehlen bruno zuschauen wiederpark stehen verstehen gehen drei schauen abziehen wieder plumps nichts sagen faellt knien halten2 zaehlen2 rennen2",
     load: () => import("./scrapedKnee").then((m) => m.SCRAPED_KNEE),
   },
   {
