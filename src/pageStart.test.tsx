@@ -11,8 +11,10 @@ import {
   pageTextsParts,
   sceneModuleFor,
   sceneModules,
+  storyModulesFor,
   textsPreload,
 } from "../tools/pageStart";
+import { STORY_ENTRIES } from "./games/everyday/catalog";
 import { SCENE_ENTRIES } from "./games/scenes/catalog";
 import { PageLoading } from "./components/PageLoading";
 import { SEO_LANGUAGES } from "./content/seo";
@@ -66,6 +68,17 @@ test("every picture of Lebendige Bilder knows its own chunk, so its built page f
   }
   expect(sceneModuleFor("/bilder/", scenes)).toBeUndefined();
   expect(sceneModuleFor("/zaehne/", scenes)).toBeUndefined();
+});
+
+test("every story of the Everyday Stories knows its own chunk, so its built page fetches the story with the start", () => {
+  const stories = sceneModules(readFileSync(join(import.meta.dir, "games", "everyday", "catalog.ts"), "utf8"));
+  expect([...stories.keys()]).toEqual(STORY_ENTRIES.map((entry) => entry.id));
+  for (const [id, module] of stories)
+    expect({ id, found: existsSync(join(import.meta.dir, "games", "everyday", `${module}.ts`)) }).toEqual({ id, found: true });
+  expect(storyModulesFor("/alltagsgeschichten/krank/", stories)).toEqual(["feelingIll", "parents"]);
+  expect(existsSync(join(import.meta.dir, "games", "everyday", "parents.ts"))).toBe(true);
+  expect(storyModulesFor("/alltagsgeschichten/", stories)).toEqual([]);
+  expect(storyModulesFor("/bilder/bauernhof/", stories)).toEqual([]);
 });
 
 test("a page whose code is still loading shows the paw track on paper, the same as a built page before the app starts", () => {

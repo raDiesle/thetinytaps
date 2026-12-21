@@ -60,6 +60,21 @@ export function sceneModules(catalogSource: string) {
   return scenes;
 }
 
+/**
+ * The chunks a story of the Everyday Stories opens with besides its game's code (`/alltagsgeschichten/krank/` →
+ * `feelingIll`, and the parents' pages all stories share), read from src/games/everyday/catalog.ts with
+ * `sceneModules`: each story is a chunk of its own that the game loads only once it runs, so a story's built page
+ * preloads it as a picture's does.
+ */
+export function storyModulesFor(path: string, stories: Map<string, string>) {
+  const id = /^\/alltagsgeschichten\/([^/]+)\/$/.exec(path)?.[1];
+  const story = id === undefined ? undefined : stories.get(id);
+  return story ? [story, STORY_PARENTS] : [];
+}
+
+/** The chunk of the Everyday Stories' parents' pages (`src/games/everyday/parents.ts`), loaded with any story. */
+export const STORY_PARENTS = "parents";
+
 /** The picture's own chunk a page of seo.ts needs besides its page module (`/bilder/bauernhof/` → `Bauernhof`), if any. */
 export function sceneModuleFor(path: string, scenes: Map<string, string>) {
   const id = /^\/bilder\/([^/]+)\/$/.exec(path)?.[1];

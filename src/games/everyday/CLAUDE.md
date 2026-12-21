@@ -23,6 +23,17 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
 ## Files
 
 - `stories.ts` – the types (`EverydayStory` → sections → pages), `EVERYDAY_STORIES` in the cards' order, `MAX_LINE`.
+  It imports every story at once, so it is for tests, tools and the management page only: game code takes nothing but
+  types from it.
+- `catalog.ts` – what the menu needs before a story is loaded (code review, December 2026: the stories' bodies and the
+  parents' pages were some 84 KB gzip that every visitor of the menu downloaded): each story's id, emoji, sort, whether
+  it is `unlisted`, and its pages' ids as one string (so the built menu counts the pages with pictures, as the book
+  shows them), and its own chunk by `import()`. `loadStory` (`lazyPart`) loads a story with the parents' pages, one
+  chunk all stories share; the start screen passes `GameShell prepare`, so a tapped card's story is there before the
+  page turns, and a story being read fetches the next one for „Weiter“ (`prefetchStory`). A story's built page
+  preloads its chunk and the parents' (`storyModulesFor` in `tools/pageStart.ts`, read from this file). A new story, or
+  a page added to or taken from one, gets its line here too: `catalog.test.ts` names the exact `pages` string, and fails
+  on `EverydayGame.tsx`, `story.ts` or the catalog importing a story, `stories.ts`, `parents.ts` or `pictures.ts`.
 - `<story>.ts` – one story each, written English first (`feelingIll.ts`: „Tapsi Feels Ill“, U-03; `littlePrick.ts`: „The
   Little Prick“, U-04; `mamaComesBack.ts`: „Mama Comes Back“, U-05; `shadow.ts`: „Who Lives in the Shadow?“, U-06;
   `anger.ts`: „When Anger Comes“, U-07; `buckleUp.ts`: „Click! Buckle Up“, U-02; and from 8 December 2026 `moving.ts`:
@@ -45,7 +56,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   `parents.<lang>.ts` the points in the other six languages, loaded like the stories' translations.
 - `story.ts` – pictures (`bilder/<story>-<page>.webp`), the voice (`stimme/<lang>/`) and the translations by language.
 - `pictures.ts` – the Gemini prompts, queued in `src/content/pictureQueue.ts` until a Claude cloud session makes them.
-- `EverydayGame.tsx` – the cards and the story's book; `everyday.test.ts` – the checks below.
+- `EverydayGame.tsx` – the cards (from `catalog.ts`) and the story's book (`use(loadStory(…))` under `Suspense`);
+  `everyday.test.ts` – the checks below.
 
 ## Rules
 
@@ -209,7 +221,7 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   out, so its page stays in `WAITING_PATHS` (`seo.ts`: noindex, out of the sitemap) and the book's own text does not name
   it yet; the queue's `after` says to take it out and name it once the last picture is made. `everyday.test.ts` fails
   on a story without its page and on a page found while its pictures are missing (or hidden once they are there).
-- A new story: its file, its line in `EVERYDAY_STORIES`, its title in `STORY_TITLES`, its id in `LEVEL_IDS`
+- A new story: its file, its line in `EVERYDAY_STORIES` and in `STORY_ENTRIES` (`catalog.ts`), its title in `STORY_TITLES`, its id in `LEVEL_IDS`
   (`src/content/levelPages.ts`, in the cards' order), its search page in `seo.ts` and every `seo.<lang>.ts` (in
   `WAITING_PATHS` until its pictures are made), its link's picture (`WAITING_PAGES` in `src/content/sharePictures.ts`,
   the game's, until its own two pages get a recipe in `tools/shareSources.ts`), its trophy name comes from `STORY_TITLES` (`trophyNames.ts`), its
