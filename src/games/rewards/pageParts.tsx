@@ -144,7 +144,7 @@ export const PAGE_WORLDS: { id: PageWorld; label: Texts; hint: Texts }[] = [
 ];
 
 /** A pencil drawn in the ink line of the page's notes: where the charts are changed. */
-const PencilIcon = () => (
+export const PencilIcon = () => (
   <svg className="rw-world-icon" viewBox="0 0 24 24" aria-hidden>
     <path d="M4 20 L5.2 15.2 L16.4 4 A2.3 2.3 0 0 1 20 7.6 L8.8 18.8 Z" />
     <path d="M14.4 6 L18 9.6" />
@@ -179,7 +179,7 @@ const ScreenIcon = () => (
 );
 
 /** A printer with a sheet coming out, in the same line. */
-const PrinterIcon = () => (
+export const PrinterIcon = () => (
   <svg className="rw-world-icon" viewBox="0 0 24 24" aria-hidden>
     <path d="M7 9 V3.5 H17 V9" />
     <rect x="3" y="9" width="18" height="8" rx="1.8" />

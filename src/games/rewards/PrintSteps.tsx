@@ -1,7 +1,7 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { type EnglishFirst, type Texts, useT } from "@/lib/language";
 import { screenTap } from "@/lib/tapGuard";
-import { BackArrowIcon, DESIGN, PRINT } from "./pageParts";
+import { BackArrowIcon, DESIGN, PencilIcon, PRINT, PrinterIcon } from "./pageParts";
 import { EXTRA_WORDS, GUIDE } from "./PrintGuide";
 import { type CardsMedium, MAX_TICK_FIELDS, type PrintExtra, type PrintMedium, type PrintWay } from "./settings";
 
@@ -102,6 +102,139 @@ export const STEP_ADDRESS: Record<WizardStep, string> = {
 };
 
 /**
+ * What to do on each step, one sentence in the stepper's bubble under the step shown (user request, 21 December 2026:
+ * „einen Satz bei jedem Wizard-Stepper schreiben, was zu tun ist … es muss klar sein, was im jeweiligen Schritt gemacht
+ * werden muss, also z. B. eine option auswählen“), in every app language.
+ */
+export const STEP_TODO: Record<WizardStep, EnglishFirst> = {
+  kind: {
+    en: "Pick what you'd like to make, then click “Next”.",
+    de: "Wählen Sie aus, was Sie erstellen möchten, und klicken Sie dann auf „Weiter“.",
+    zh: "请选择您想做的表，然后点击“下一步”。",
+    hi: "चुनिए कि आप क्या बनाना चाहते हैं, फिर “आगे” पर क्लिक कीजिए।",
+    es: "Elija qué quiere crear y luego haga clic en “Siguiente”.",
+    ar: "اختاروا ما تريدون صنعه، ثم انقروا على «التالي».",
+    ru: "Выберите, что вы хотите сделать, и нажмите «Далее».",
+  },
+  span: {
+    en: "Pick how much time the chart shows, then click “Next”.",
+    de: "Wählen Sie, welchen Zeitraum der Plan zeigt, und klicken Sie dann auf „Weiter“.",
+    zh: "请选择表上显示多长时间，然后点击“下一步”。",
+    hi: "चुनिए कि चार्ट कितना समय दिखाए, फिर “आगे” पर क्लिक कीजिए।",
+    es: "Elija cuánto tiempo muestra la tabla y luego haga clic en “Siguiente”.",
+    ar: "اختاروا المدة التي تعرضها اللوحة، ثم انقروا على «التالي».",
+    ru: "Выберите, какой срок показывает таблица, и нажмите «Далее».",
+  },
+  edit: {
+    en: "Make the chart your own right here: click a picture or a text to change it, ＋ adds a new one.",
+    de: "Hier gestalten Sie den Plan: Klicken Sie auf ein Bild oder einen Text, um es zu ändern – ＋ fügt etwas hinzu.",
+    zh: "在这里制作您的表：点击图片或文字即可修改，点 ＋ 可以添加。",
+    hi: "यहीं चार्ट बनाइए: बदलने के लिए किसी तस्वीर या शब्दों पर क्लिक कीजिए, ＋ से कुछ नया जोड़िए।",
+    es: "Aquí diseña su tabla: haga clic en una imagen o un texto para cambiarlo; ＋ añade algo nuevo.",
+    ar: "هنا تصمّمون لوحتكم: انقروا على صورة أو نص لتغييره، و＋ يضيف شيئًا جديدًا.",
+    ru: "Здесь вы оформляете таблицу: нажмите на картинку или текст, чтобы изменить их, ＋ добавляет новое.",
+  },
+  style: {
+    en: "Pick how the chart looks. The preview shows each choice right away.",
+    de: "Wählen Sie, wie der Plan aussieht. Die Vorschau zeigt jede Wahl sofort.",
+    zh: "请选择表的样式，预览会立刻显示每个选择。",
+    hi: "चुनिए कि चार्ट कैसा दिखे। झलक में हर बदलाव तुरंत दिखता है।",
+    es: "Elija cómo se ve la tabla. La vista previa muestra cada opción al instante.",
+    ar: "اختاروا شكل اللوحة، وستعرض المعاينة كل اختيار فورًا.",
+    ru: "Выберите, как выглядит таблица. Предпросмотр сразу показывает каждый выбор.",
+  },
+  output: {
+    en: "Pick whether to print the chart or use it on this screen.",
+    de: "Wählen Sie, ob Sie den Plan ausdrucken oder hier am Bildschirm nutzen.",
+    zh: "请选择把表打印出来，还是在屏幕上使用。",
+    hi: "चुनिए कि चार्ट प्रिंट करना है या इसी स्क्रीन पर इस्तेमाल करना है।",
+    es: "Elija si quiere imprimir la tabla o usarla en esta pantalla.",
+    ar: "اختاروا بين طباعة اللوحة واستخدامها على هذه الشاشة.",
+    ru: "Выберите, распечатать таблицу или пользоваться ею на экране.",
+  },
+  way: {
+    en: "Pick whether the pictures stay printed on the chart or become cards to swap.",
+    de: "Wählen Sie, ob die Bilder fest auf dem Plan stehen oder als Karten austauschbar sind.",
+    zh: "请选择图片直接印在表上，还是做成可以更换的卡片。",
+    hi: "चुनिए कि तस्वीरें चार्ट पर पक्की छपें या बदलने लायक कार्ड बनें।",
+    es: "Elija si las imágenes van impresas fijas en la tabla o en tarjetas intercambiables.",
+    ar: "اختاروا أن تكون الصور مطبوعة ثابتة على اللوحة أو بطاقات قابلة للتبديل.",
+    ru: "Выберите, будут картинки напечатаны прямо на таблице или станут сменными карточками.",
+  },
+  medium: {
+    en: "Pick where the cards to cut out are printed.",
+    de: "Wählen Sie, wo die Karten zum Ausschneiden gedruckt werden.",
+    zh: "请选择要剪下的卡片在哪里打印。",
+    hi: "चुनिए कि काटने वाले कार्ड कहाँ प्रिंट हों।",
+    es: "Elija dónde se imprimen las tarjetas para recortar.",
+    ar: "اختاروا مكان طباعة البطاقات التي ستقصّونها.",
+    ru: "Выберите, где печатать карточки для вырезания.",
+  },
+  print: {
+    en: "Set what you need, then save or print the pictures. The guide comes after.",
+    de: "Stellen Sie ein, was Sie brauchen, und speichern oder drucken Sie die Bilder. Danach folgt die Anleitung.",
+    zh: "设置好您需要的内容，然后保存或打印图片。之后是使用说明。",
+    hi: "जो चाहिए वह चुनिए, फिर तस्वीरें सेव या प्रिंट कीजिए। उसके बाद गाइड आती है।",
+    es: "Ajuste lo que necesite y guarde o imprima las imágenes. Después viene la guía.",
+    ar: "اضبطوا ما تحتاجونه، ثم احفظوا الصور أو اطبعوها. بعد ذلك يأتي الدليل.",
+    ru: "Настройте нужное и сохраните или распечатайте картинки. Потом — инструкция.",
+  },
+  guide: {
+    en: "Follow the guide from the printout to the chart on the wall.",
+    de: "Folgen Sie der Anleitung vom Ausdruck bis zur Tafel an der Wand.",
+    zh: "按照说明，从打印出来一直做到把表挂上墙。",
+    hi: "गाइड के साथ चलिए: प्रिंट से लेकर दीवार पर लगे चार्ट तक।",
+    es: "Siga la guía desde la impresión hasta la tabla en la pared.",
+    ar: "اتبعوا الدليل من الطباعة حتى اللوحة على الحائط.",
+    ru: "Следуйте инструкции — от распечатки до таблицы на стене.",
+  },
+};
+
+/** „Schritt 3 von 9“ at the start of the bubble: `{n}` the step shown, `{m}` how many there are. */
+const STEP_OF: EnglishFirst = {
+  en: "Step {n} of {m}",
+  de: "Schritt {n} von {m}",
+  zh: "第 {n} 步，共 {m} 步",
+  hi: "{m} में से चरण {n}",
+  es: "Paso {n} de {m}",
+  ar: "الخطوة {n} من {m}",
+  ru: "Шаг {n} из {m}",
+};
+
+/**
+ * The stepper's two groups (user request, 21 December 2026: „alle Schritte, die mit Drucken zu tun haben, könnte man
+ * kategorisiert visualisiert anzeigen“): the chart made – kind, view, content, style – and then used or printed.
+ */
+const STEP_GROUPS: { id: "make" | "print"; steps: WizardStep[]; label: EnglishFirst }[] = [
+  {
+    id: "make",
+    steps: ["kind", "span", "edit", "style"],
+    label: {
+      en: "Design the chart",
+      de: "Plan gestalten",
+      zh: "设计表格",
+      hi: "चार्ट बनाइए",
+      es: "Diseñar la tabla",
+      ar: "تصميم اللوحة",
+      ru: "Оформить таблицу",
+    },
+  },
+  {
+    id: "print",
+    steps: ["output", "way", "medium", "print", "guide"],
+    label: {
+      en: "Use & print",
+      de: "Nutzen & drucken",
+      zh: "使用和打印",
+      hi: "इस्तेमाल और प्रिंट",
+      es: "Usar e imprimir",
+      ar: "الاستخدام والطباعة",
+      ru: "Использовать и печатать",
+    },
+  },
+];
+
+/**
  * The steps a chart goes through: its content in the editor, its style, the question „print or on screen?“ (which
  * asks for paper at once where the sheet is printed, user request, 6 December 2026), then the way where it may have
  * cards (a Countdown has none), where the cards to cut out are printed (`cutOut`: only where they are swapped), the
@@ -185,41 +318,72 @@ export function StepRow({
         <span className="rw-step-back-word">{t(BACK)}</span>
       </button>
       <NextButton step={step} next={next} />
-      <ol className="rw-stepper">
-        {steps.map((s, i) => {
-          // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
-          const done = i < at || i <= upTo || !!been?.includes(s);
-          const state = i === at ? "now" : done ? "done" : "later";
-          // On „Drucken“ the guide after it glows red and is a tap away (user request, 7 December 2026: „irgendwo muss
-          // groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten lassen“) –
-          // until it was seen, then it is green like every step done.
-          const beckon = step === "print" && s === "guide" && !done;
-          const open = i !== at && (done || !!free || beckon);
-          const inner = (
-            <>
-              <span className="rw-stepper-dot" aria-hidden>
-                {state === "done" ? <StepTick /> : i + 1}
+      {/* The steps in their two groups, and under them a bubble pointing at the step shown, saying what to do there. */}
+      <div className="rw-stepper-wrap" style={{ "--rw-at": at, "--rw-steps": steps.length } as CSSProperties}>
+        <div className="rw-stepper-groups" aria-hidden>
+          {STEP_GROUPS.map((group) => {
+            const span = steps.filter((s) => group.steps.includes(s)).length;
+            return span ? (
+              <span key={group.id} className={`rw-stepper-group rw-stepper-group-${group.id}`} style={{ gridColumn: `span ${span}` }}>
+                <span className="rw-stepper-group-name">
+                  {group.id === "make" ? <PencilIcon /> : <PrinterIcon />}
+                  {t(group.label)}
+                </span>
               </span>
-              <span className="rw-stepper-word">{t(STEP_WORDS[s])}</span>
-            </>
-          );
-          return (
-            <li
-              key={s}
-              className={`rw-stepper-step rw-stepper-${state}${open ? " rw-stepper-open" : ""}${beckon ? " rw-stepper-beckon" : ""}`}
-              aria-current={state === "now" ? "step" : undefined}
-            >
-              {open ? (
-                <button type="button" title={`${t(GO_TO_STEP)}: ${name(s)}`} onClick={() => onStep(s)}>
-                  {inner}
-                </button>
-              ) : (
-                <span title={name(s)}>{inner}</span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+            ) : null;
+          })}
+        </div>
+        <ol className="rw-stepper">
+          {steps.map((s, i) => {
+            // A step reached before and left by going back is done too: its choices are kept, a tap goes back to it.
+            const done = i < at || i <= upTo || !!been?.includes(s);
+            const state = i === at ? "now" : done ? "done" : "later";
+            // On „Drucken“ the guide after it glows red and is a tap away (user request, 7 December 2026: „irgendwo muss
+            // groß sichtbar sein, dass man noch einen Schritt weiter die Anleitung sieht … Anleitung rot leuchten lassen“) –
+            // until it was seen, then it is green like every step done.
+            const beckon = step === "print" && s === "guide" && !done;
+            const open = i !== at && (done || !!free || beckon);
+            const inner = (
+              <>
+                <span className="rw-stepper-dot" aria-hidden>
+                  {state === "done" ? <StepTick /> : i + 1}
+                  {/* „Bearbeiten“ is where the chart itself is changed (user request, 21 December 2026: „den Schritt
+                    Bearbeiten hervorheben“): its round carries a pencil, whatever its state. */}
+                  {s === "edit" && (
+                    <span className="rw-stepper-pencil">
+                      <PencilIcon />
+                    </span>
+                  )}
+                </span>
+                <span className="rw-stepper-word">{t(STEP_WORDS[s])}</span>
+              </>
+            );
+            return (
+              <li
+                key={s}
+                className={`rw-stepper-step rw-stepper-${state}${open ? " rw-stepper-open" : ""}${beckon ? " rw-stepper-beckon" : ""}`}
+                aria-current={state === "now" ? "step" : undefined}
+              >
+                {open ? (
+                  <button type="button" title={`${t(GO_TO_STEP)}: ${name(s)}`} onClick={() => onStep(s)}>
+                    {inner}
+                  </button>
+                ) : (
+                  <span title={name(s)}>{inner}</span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <p className={`rw-step-todo${step === "edit" ? " rw-step-todo-edit" : ""}`}>
+          <strong className="rw-step-todo-at">
+            {t(STEP_OF)
+              .replace("{n}", `${at + 1}`)
+              .replace("{m}", `${steps.length}`)}
+          </strong>
+          <span>{t(STEP_TODO[step])}</span>
+        </p>
+      </div>
     </nav>
   );
 }
