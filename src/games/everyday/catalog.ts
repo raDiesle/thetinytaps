@@ -123,7 +123,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "traum",
     emoji: "🌙",
     sort: "angst",
-    pages: "nacht licht halten erzaehlen atmen kissen teddy summen malen hut",
+    pages:
+      "nacht licht halten erzaehlen atmen kissen teddy summen malen hut aufhaengen mama angst ehrlich plan selbst wunsch wieder kommt fest ruhig umdrehen bleiben spielen troesten atmen_teddy zudecken herz allein papa_kurz erzaehlt",
     load: () => import("./badDream").then((m) => m.BAD_DREAM),
   },
   {
