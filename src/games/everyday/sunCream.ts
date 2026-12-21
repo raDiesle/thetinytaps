@@ -86,7 +86,7 @@ export const SUN_CREAM: EverydayStory = {
           place: "garten",
           cast: ["tapsi", "mama"],
           picture:
-            "High bright sun over the lawn; the same small round tree as on the page before casts a big, clearly darker patch of shade on the grass, and the small picnic rug lies right under the tree's crown inside that dark shade; Tapsi in the yellow sun hat and Mama sit on the rug and roll a big soft red ball to each other, laughing; the sunny grass all round the shade shines bright.",
+            "The shade is the biggest thing in the picture: seen closer, the same round tree as on the page before stands just left of the middle, its trunk right beside the small picnic rug and its crown spreading over it; under the crown a big dark round pool of shade on the grass, the whole rug inside it, and Tapsi in the yellow sun hat and Mama sit on it fully in the shade and roll a big soft red ball to each other, laughing, their fur and clothes drawn in cooler, darker shade colours; only outside the shade do the lawn and the house wall shine bright in the sun.",
         },
         {
           id: "nochmal",
@@ -94,7 +94,7 @@ export const SUN_CREAM: EverydayStory = {
           place: "garten",
           cast: ["tapsi", "mama"],
           picture:
-            "In the shade under the round tree: Tapsi in the yellow sun hat dabs white sun-cream dots on the nose with one finger all on Tapsi's own, proud and smiling; Mama sits beside Tapsi on the small picnic rug holding the sun-cream tube, ready to rub them in.",
+            "Everyone where they were on the page before, the whole picnic rug inside the round tree's big dark shadow, sunny grass only beyond its edge: Tapsi in the yellow sun hat dabs white sun-cream dots on the nose with one finger all on Tapsi's own, proud and smiling; Mama sits beside Tapsi on the small picnic rug holding the sun-cream tube, ready to rub them in.",
         },
       ],
     },

@@ -218,7 +218,7 @@ export const EVERYDAY_DE: EverydayTranslation = {
       loewe: "„Und jetzt Mund weit auf, wie ein Löwe: Aaah!“ Tapsi brüllt, und Papa kippt vor Lachen um.",
       fische: "Bei der Kinderärztin gibt es ein großes Aquarium mit Fischen. Tapsis Nase stupst an die Scheibe.",
       lang: "Warten dauert lange. Tapsi zappelt und seufzt. „Wann sind wir endlich dran?“",
-      zaehlen: "Mama und Tapsi zählen zusammen die Fische. „Eins, zwei, drei … sieben orange Fische!“",
+      zaehlen: "Mama und Tapsi zählen zusammen die Fische. „Eins, zwei, drei … sechs orange Fische!“",
       aufrufen: "Eine Tür geht auf. „Tapsi, bitte!“, ruft die Ärztin und lächelt. Tapsi hält Mamas Pfote ganz fest.",
       ausziehen: "Im Sprechzimmer zieht Tapsi T-Shirt und Hose aus. Brr, es ist ein bisschen kühl.",
       waage: "Tapsi steht auf der Waage und hält ganz still. Piep! Die Ärztin schreibt es auf.",

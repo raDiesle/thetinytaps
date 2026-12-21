@@ -224,7 +224,7 @@ export const EVERYDAY_ES: EverydayTranslation = {
       loewe: "«Y ahora abre bien la boca, como un león: ¡Aaah!» Tapsi ruge, y papá se cae de la risa.",
       fische: "En la consulta hay una pecera grande con peces. La nariz de Tapsi toca el cristal.",
       lang: "La espera se hace muy larga. Tapsi no para de moverse y suspira. «¿Cuándo nos toca?»",
-      zaehlen: "Mamá y Tapsi cuentan los peces juntos. «Uno, dos, tres… ¡siete peces naranjas!»",
+      zaehlen: "Mamá y Tapsi cuentan los peces juntos. «Uno, dos, tres… ¡seis peces naranjas!»",
       aufrufen: "Se abre una puerta. «¡Tapsi, adelante!», llama la pediatra con una sonrisa. Tapsi agarra fuerte la pata de mamá.",
       ausziehen: "En la sala de la pediatra, Tapsi se quita la camiseta y los pantalones. Brrr, hace un poco de fresco.",
       waage: "Tapsi se sube a la báscula y no se mueve nada. ¡Pip! La pediatra anota el número.",

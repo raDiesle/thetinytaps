@@ -57,7 +57,7 @@ export const POOL: EverydayStory = {
           place: "schwimmbad",
           cast: ["bruno", "papa"],
           picture:
-            "Papa Bear has gone into the pool: he stands in the water in front of the edge, the water up to his waist, and holds out both open paws, patient and friendly; Bruno still sits on the tiled edge behind him, his feet down in the water, and thinks, looking at Papa's paws.",
+            "Papa Bear has gone into the pool: he stands in the water in front of the edge; the pool is deep here: the water's surface crosses Papa Bear at his waist, his swimming trunks wholly under the water and seen only faintly through it, only his tummy, chest, arms and head above the surface, the tiled edge Bruno sits on level with Papa's chest; he holds out both open paws, patient and friendly; Bruno still sits on the tiled edge behind him, his feet down in the water, and thinks, looking at Papa's paws.",
         },
         {
           id: "rein",
