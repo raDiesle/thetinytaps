@@ -196,7 +196,8 @@ export const HOPPEL: EverydayStory = {
           text: "Mama holds him tight: “It's okay to be sad. And to be angry too.”",
           place: "baerengarten",
           cast: ["bruno", "mama_baer"],
-          picture: "Mama Bear sits in the grass and holds Bruno tight on her lap; he cries against her shoulder; she rocks him gently, her face kind and calm.",
+          picture:
+            "Mama Bear sits in the grass and holds Bruno tight on her lap; he cries against her shoulder; she rocks him gently, her face kind and calm. The hutch stands empty with its little door open: no rabbit anywhere in the picture.",
         },
         {
           id: "auch",

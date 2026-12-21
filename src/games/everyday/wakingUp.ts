@@ -201,7 +201,7 @@ export const WAKING_UP: EverydayStory = {
           place: "kinderzimmer",
           cast: ["tapsi", "papa_fuchs"],
           picture:
-            "Papa sits quietly on the edge of the bed, breathing out with his eyes closed for a moment, his paws in his lap; Tapsi is still a round hump under the blue blanket beside him; the morning light is calmer.",
+            "Papa sits quietly on the edge of the bed, breathing out with his eyes closed for a moment, his paws in his lap; Tapsi is still wholly hidden under the blue blanket beside him, only a round hump, no ear, paw or tail of Tapsi's showing; the morning light is calmer.",
         },
         {
           id: "leise",

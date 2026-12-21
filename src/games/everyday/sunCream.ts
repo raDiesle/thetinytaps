@@ -311,7 +311,7 @@ export const SUN_CREAM: EverydayStory = {
           place: "kita_garten",
           cast: ["tapsi", "bruno", "mia"],
           picture:
-            "In the daycare garden Tapsi in the yellow sun hat and Bruno in his small blue cap dig happily in the sandpit with sand toys; the big tree with low branches spreads its cool shade over the sandpit; Mia sits on the grass nearby and smiles.",
+            "In the daycare garden Tapsi in the yellow sun hat and Bruno in his small blue cap dig happily in the sandpit with sand toys; the big tree with low branches stands right beside the sandpit and its leafy crown spreads a big cool patch of shadow over the whole sandpit and the children in it; Mia sits on the grass a little away from the sandpit, never on its edge, and smiles.",
         },
       ],
     },

@@ -147,7 +147,7 @@ export const ANGER: EverydayStory = {
           place: "kueche",
           cast: ["bruno", "mama_baer"],
           picture:
-            "Bruno sits on the wooden child's chair at the kitchen table and stares at a peeled banana lying on his plate, his face starting to frown; Mama Bear sits on the grown-up's chair beside him, still holding the empty yellow banana peel in her paw.",
+            "Bruno sits on the wooden child's chair at the kitchen table and stares at a banana lying on his plate already peeled – only the bare pale-cream fruit, no yellow skin on it at all –, his face starting to frown; Mama Bear sits on the grown-up's chair beside him, still holding the empty yellow banana peel in her paw.",
         },
         {
           id: "bricht",

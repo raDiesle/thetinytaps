@@ -193,7 +193,19 @@ gets its line there.
   the car, in „The Family Party“ light in the little room and the car), a new page at such a place comes out like that
   place's old page whatever the fur reference says, and is kept so: within one place the bears look alike. A new page
   at a place no old page shows must match the fur reference (review, 21 December 2026: eleven new pages there came
-  out light and were drawn again, with `OWN_BEARS_LOOK` now calling a lighter reference wrong in its fur).
+  out light and were drawn again, with `OWN_BEARS_LOOK` now calling a lighter reference wrong in its fur). The fur
+  reference shows every bear of the family the new pages draw: one showing only Bruno left Papa without one, and he
+  came out light (`FUR_PAGE` of „A Bad Dream“ moved to „licht“). Beside the fur reference the light family picture
+  (`buch-baeren`) is never given – with both, the light one won on six pages of the second round (`refOf` drops it) –,
+  and the fur reference is told it gives only the fur also where it stands first (`furOnly` in `promptOf`). Where the
+  page drawn from shows the bears and its light still made them lighter, the story goes on `FUR_EVERY_PAGE` („Hoppel“'s
+  living room) and every page gets the fur reference too.
+- **A mistake in an old page is copied by every page drawn from it**: „Everyone Is Different“'s group page shows Bruno twice
+  (a second cub seen from behind on the rug), and eight new pages copied him. Such a page gets its line in
+  `REFERENCE_FAULTS` (`pictures.ts`), said wherever it is the first reference; whether to redraw the old page is the
+  user's call. Furniture a page's characters sit on may come forward from its place for a close-up (Grandma's bench in
+  „Just Watching First“, the sofa in „The Little Prick“ and „Uncle Bear Visits“) – kept, as long as it stays the one bench or sofa:
+  a second one beside it is drawn again (review, 21 December 2026).
 - **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
   stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
   the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight

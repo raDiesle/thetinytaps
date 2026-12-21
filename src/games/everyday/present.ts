@@ -144,7 +144,7 @@ export const PRESENT: EverydayStory = {
           place: "wohnzimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Mama sits in the big mustard-yellow armchair with Tapsi on her lap and hugs Tapsi; Tapsi looks up at her and starts to smile, remembering; morning light through the window.",
+            "Mama sits in the big mustard-yellow armchair with Tapsi on her lap and hugs Tapsi, both paws of Tapsi empty – the ball was given away and is nowhere in the picture; Tapsi looks up at her and starts to smile, remembering; morning light through the window.",
         },
         {
           id: "spielplatz",

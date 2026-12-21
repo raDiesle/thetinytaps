@@ -197,7 +197,7 @@ export const COMFORTING: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "tapsi", "papa_fuchs", "ben"],
           picture:
-            "Ben, sitting in the grass in front of the swing frame, has turned his back to Bruno and shouts over his shoulder with a cross, tear-wet face; Bruno, holding his teddy, has stopped a step away from him, startled; Tapsi watches from the sandpit.",
+            "Ben, sitting in the grass in front of the swing frame, sits with his back to Bruno – we see Ben from behind, his face turned only a little to the side – and shouts over his shoulder with a cross, tear-wet face; Bruno, holding his teddy, has stopped a step away from him, startled; Tapsi watches from the sandpit.",
         },
         {
           id: "traurig",

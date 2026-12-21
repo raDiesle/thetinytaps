@@ -275,7 +275,7 @@ export const DIFFERENT: EverydayStory = {
           place: "kita_garten",
           cast: ["tapsi", "bruno", "mia", "ben", "ella", "mo"],
           picture:
-            "Tapsi kneels at the sandpit's low wooden edge and waves Ella over; Ella rolls her wheelchair right up to the edge; Bruno, Ben and Mo look up from digging; Mia smiles by the slide.",
+            "Tapsi kneels at the sandpit's low wooden edge and waves Ella over (the sandpit stays exactly where it is in the first reference picture, and the ball is nowhere to be seen, never in the tree); Ella rolls her wheelchair right up to the edge; Bruno, Ben and Mo look up from digging; Mia smiles by the slide.",
         },
         {
           id: "burg",
@@ -305,7 +305,7 @@ export const DIFFERENT: EverydayStory = {
           place: "kita_raum",
           cast: ["tapsi", "bruno", "mia", "ben", "ella", "mo"],
           picture:
-            "Mia pins the group drawing to the wall; tall Ben, Bruno, Mo, Ella in her wheelchair and Tapsi stand in front of it, pointing at the little figures and laughing.",
+            "Mia pins the group drawing to the wall – a big child's crayon drawing of six small figures holding paws: a tall bear, a small brown bear, a white bear, a fox, a little girl in a wheelchair and a grown-up; tall Ben, Bruno, Mo, Ella in her wheelchair and Tapsi stand in front of it, pointing at the little figures and laughing.",
         },
         {
           id: "kreis",

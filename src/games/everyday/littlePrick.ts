@@ -82,7 +82,7 @@ export const LITTLE_PRICK: EverydayStory = {
           place: "wartezimmer",
           cast: ["bruno", "mama_baer"],
           picture:
-            "Bruno sits on Mama Bear's lap on the waiting-room chair and holds his small brown plush teddy up in front of his face, blowing towards it with puffed cheeks as if showing it how; Mama Bear watches and smiles.",
+            "Bruno sits on Mama Bear's lap on the waiting-room chair and holds his small brown plush teddy high up in both paws in front of his face and blows at it, his cheeks round and puffed and his lips pursed, a few tiny puff lines in the air between his mouth and the teddy; Mama Bear watches and smiles.",
         },
       ],
     },
@@ -232,7 +232,7 @@ export const LITTLE_PRICK: EverydayStory = {
           place: "wartezimmer",
           cast: ["bruno", "mama_baer"],
           picture:
-            "In the waiting room Bruno stands pressed against Mama Bear's leg with both arms round it and his face hidden, his small brown plush teddy squeezed under one arm; Mama Bear stands by the row of chairs and lays a calm paw on his head.",
+            "In the waiting room Bruno stands and clings tight to Mama Bear's leg, both arms wrapped all the way round her leg and his face pressed into it, his small brown plush teddy squeezed under one arm against her leg; Mama Bear stands by the row of chairs and lays a calm paw on his head.",
         },
         {
           id: "angst",

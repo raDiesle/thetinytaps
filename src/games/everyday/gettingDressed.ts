@@ -278,7 +278,7 @@ export const GETTING_DRESSED: EverydayStory = {
           place: "oma_zimmer",
           cast: ["bruno", "oma"],
           picture:
-            "Bruno in his red T-shirt and nappy stands on the round rug with both feet stuck in the same leg of the blue dungarees, wobbling and laughing out loud; Grandma Bear sits on the edge of the bed, laughs with him and holds out one paw in case he tips.",
+            "Bruno in his red T-shirt and nappy stands on the round rug with both feet stuck together in the same one leg of the blue dungarees, the other leg hanging empty beside them (there is only this one pair of dungarees in the picture), wobbling and laughing out loud; Grandma Bear sits on the edge of the bed, laughs with him and holds out one paw in case he tips.",
         },
         {
           id: "nochmal",

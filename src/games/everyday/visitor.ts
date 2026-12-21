@@ -243,7 +243,7 @@ export const VISITOR: EverydayStory = {
           place: "zuhause",
           cast: ["bruno", "papa", "onkel"],
           picture:
-            "Uncle Bear sits on the light-brown sofa with Bruno snuggled beside him and reads him a book with a red cover; Papa Bear sits in the other corner of the sofa and smiles.",
+            "Uncle Bear sits on the light-brown sofa with Bruno snuggled beside him and reads him a book with a red cover; Papa Bear sits in the other corner of the same sofa and smiles. There is only this one sofa in the room, at its place in the first reference picture.",
         },
       ],
     },

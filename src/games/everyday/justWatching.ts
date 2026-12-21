@@ -229,7 +229,7 @@ export const JUST_WATCHING: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "oma", "ole", "ida"],
           picture:
-            "Bruno and Ida kneel at one big hole in the sandpit and dig it deeper together, both smiling; Grandma Bear smiles on the bench; Ole swings in the background.",
+            "Bruno and Ida kneel inside the wooden sandpit, which is drawn big in the front of the picture, and dig its one big hole deeper together, the hole and its heap of sand wholly inside the sandpit's wooden edge, the grass round it untouched, both smiling; Grandma Bear smiles on the bench; Ole swings in the background.",
         },
       ],
     },

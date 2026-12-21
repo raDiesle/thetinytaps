@@ -195,7 +195,7 @@ export const CLAWS: EverydayStory = {
           place: "kinderzimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Tapsi in pyjamas sits in bed with both paws hidden under the blue blanket, frowning firmly; Mama sits on the edge of the bed, calm and patient, nothing in her paws.",
+            "Tapsi in pyjamas sits in bed with the blue blanket pulled up to the chest and both paws pushed deep under it – no paw, finger or claw of Tapsi's shows anywhere – frowning firmly; Mama sits on the edge of the bed, calm and patient, nothing in her paws.",
         },
         {
           id: "nurfeile",

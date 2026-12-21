@@ -215,7 +215,7 @@ export const TAKING_TURNS: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "oma", "mo"],
           picture:
-            "Bruno stands on the grass in front of the swing frame and counts on his raised paws, his lips moving, waiting; Mo swings on the single swing of the wooden swing frame without looking at him; Grandma Bear sits on the wooden bench at the back.",
+            "Bruno stands on the grass in front of the swing frame and holds up one paw with three fingers spread and counts them with the other, his lips moving, waiting – he does not wave; Mo swings on the single swing of the wooden swing frame without looking at him; Grandma Bear sits on the wooden bench at the back.",
         },
         {
           id: "weiter",
@@ -309,7 +309,7 @@ export const TAKING_TURNS: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "oma", "tapsi"],
           picture:
-            "Bruno has climbed off the single swing of the wooden swing frame and holds it still for Tapsi; Tapsi climbs onto the seat, beaming; Grandma Bear on the wooden bench at the back watches them both with a warm, proud smile.",
+            "Bruno has climbed off the single swing of the wooden swing frame and holds it still for Tapsi; Tapsi climbs onto the seat, beaming; Grandma Bear sits on the wooden bench at the back – never on the sandpit's edge – and watches them both with a warm, proud smile.",
         },
       ],
     },

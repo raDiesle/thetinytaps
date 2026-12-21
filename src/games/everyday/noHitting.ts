@@ -259,7 +259,7 @@ export const NO_HITTING: EverydayStory = {
           place: "kita_raum",
           cast: ["tapsi", "ben", "mia"],
           picture:
-            "Tapsi stands on the play rug in front of the tower and holds one paw out flat towards tall Ben, saying it loudly and firmly, standing tall; Ben is reaching towards the red block; Mia on her small chair looks up.",
+            "Tapsi stands on the play rug in front of the tower and holds one paw out flat towards tall Ben, saying it loudly and firmly, standing tall; Ben's paw has stopped in the air halfway to the red block, which still sits on top of the tower, untouched; Mia on her small chair looks up.",
         },
         {
           id: "haelt",

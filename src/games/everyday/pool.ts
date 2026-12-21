@@ -237,7 +237,7 @@ export const POOL: EverydayStory = {
           place: "schwimmbad",
           cast: ["bruno", "papa"],
           picture:
-            "Papa Bear and Bruno sit side by side on the pool's tiled edge facing us, Papa Bear's feet down in the water, Bruno's knees pulled up on the dry tiles beside him; Papa Bear looks at Bruno kindly, and Bruno thinks.",
+            "Papa Bear and Bruno sit side by side on the pool's tiled edge facing us, Papa Bear's feet down in the water, Bruno's knees pulled up and both his feet on the dry tiles beside him, not touching the water; Papa Bear looks at Bruno kindly, and Bruno thinks.",
         },
         {
           id: "zehen",
@@ -253,7 +253,7 @@ export const POOL: EverydayStory = {
           place: "schwimmbad",
           cast: ["bruno", "papa"],
           picture:
-            "Bruno sits on the pool's tiled edge facing us, both feet down in the water now, leans forward and blows at the water's surface, small rings of ripples running away; Papa Bear sits beside him on the edge and smiles.",
+            "Bruno sits on the pool's tiled edge facing us, both feet down in the water now, leans forward and blows at the water's surface with round puffed cheeks and pursed lips, his breath making small rings of ripples run away from his mouth; Papa Bear sits beside him on the edge and smiles.",
         },
         {
           id: "arme",
