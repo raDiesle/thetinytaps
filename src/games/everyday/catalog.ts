@@ -152,7 +152,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "hund",
     emoji: "🐕",
     sort: "angst",
-    pages: "park verstecken arm zuschauen fragen okay klein darf schnuppern streicheln",
+    pages:
+      "park verstecken arm zuschauen fragen okay erzaehlen spiel ueben ruecken rennen nah stopp zurueck zittern atmen weit frage bank schauen winken klein darf schnuppern streicheln zeigen grosser schlafen",
     load: () => import("./bigDog").then((m) => m.BIG_DOG),
   },
   {
