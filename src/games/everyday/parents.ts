@@ -16,6 +16,63 @@ export const READ_TOGETHER_STUDY: ParentsSource = {
 
 /** The pages read, by a short key; the research „elternseiten“ lists them all (research „elternseiten“, 8 December 2026). */
 export const PARENTS_SOURCES = {
+  // The check-up at the children's doctor and learning to use the potty (read 21 December 2026)
+  khDoctor: {
+    name: "Nemours KidsHealth – Preparing Your Child for Visits to the Doctor",
+    url: "https://www.nemours.org/kidshealth/parents/articles/dr-visits.html",
+  },
+  cmiDoctor: {
+    name: "Child Mind Institute – Help Kids Scared of Going to the Doctor",
+    url: "https://childmind.org/article/help-kids-scared-of-going-to-the-doctor/",
+  },
+  kpEarExam: {
+    name: "Kaiser Permanente – Ear Examination",
+    url: "https://healthy.kaiserpermanente.org/health-wellness/health-encyclopedia/he.Ear-Examination.hw222815",
+  },
+  bmgCheckups: {
+    name: "Bundesministerium für Gesundheit – Gesundheitsuntersuchungen für Kinder und Jugendliche",
+    url: "https://www.bundesgesundheitsministerium.de/themen/praevention/kindergesundheit/frueherkennungsuntersuchung-bei-kindern",
+  },
+  kgiU7: {
+    name: "kindergesundheit-info.de (BIÖG) – Elternbrief: Die Früherkennungsuntersuchung U7 steht an!",
+    url: "https://www.kindergesundheit-info.de/fileadmin/user_upload/kindergesundheit-info.de/Elternbriefe/Elternbrief-U7_BIOEG_kindergesundheit-info.pdf",
+  },
+  nhsReviews: {
+    name: "NHS – Your baby's health and development reviews",
+    url: "https://www.nhs.uk/baby/babys-development/height-weight-and-reviews/baby-reviews/",
+  },
+  aapWellChild: {
+    name: "HealthyChildren.org (AAP) – AAP Schedule of Well-Child Care Visits",
+    url: "https://www.healthychildren.org/English/family-life/health-management/Pages/Well-Child-Care-A-Check-Up-for-Success.aspx",
+  },
+  nhsPotty: {
+    name: "NHS – Potty training your child",
+    url: "https://www.nhs.uk/best-start-in-life/toddler/potty-training-your-child/",
+  },
+  khPotty: {
+    name: "Nemours KidsHealth – Potty Training",
+    url: "https://www.nemours.org/kidshealth/parents/articles/toilet-teaching.html",
+  },
+  aapPottyAge: {
+    name: "HealthyChildren.org (AAP) – The Right Age to Potty Train",
+    url: "https://www.healthychildren.org/English/ages-stages/toddler/toilet-training/Pages/The-Right-Age-to-Toilet-Train.aspx",
+  },
+  aapPottyEmotional: {
+    name: "HealthyChildren.org (AAP) – Emotional Growth Needed for Toilet Training",
+    url: "https://www.healthychildren.org/English/ages-stages/toddler/toilet-training/Pages/Emotional-Growth-Needed-For-Toilet-Training.aspx",
+  },
+  iqwigPotty: {
+    name: "Gesundheitsinformation.de (IQWiG) – Trocken- und Sauberwerden",
+    url: "https://www.gesundheitsinformation.de/trocken-und-sauberwerden.html",
+  },
+  ericPotty: {
+    name: "ERIC – Potty training",
+    url: "https://eric.org.uk/potty-training/",
+  },
+  nhsBedwetting: {
+    name: "NHS – Bedwetting in children",
+    url: "https://www.nhs.uk/symptoms/bedwetting/",
+  },
   // A new sibling and the first visit to the dentist (read 16 December 2026)
   aapNewBaby: {
     name: "HealthyChildren.org (AAP) – Preparing Your Older Child for a New Baby",
@@ -539,6 +596,40 @@ export const PARENTS: Record<string, StoryParents> = {
       "Let your child help if they like, with a nappy or the pram, but never make them. And keep a little time every day for this child alone, for example while the baby sleeps. It helps against jealousy.",
     ],
     sources: [PARENTS_SOURCES.aapNewBaby, PARENTS_SOURCES.khNewSibling, PARENTS_SOURCES.ifpNewBaby],
+  },
+  kinderarzt: {
+    points: [
+      "Tell your child beforehand, in friendly and plain words, what will happen: being weighed and measured, the doctor listening with the stethoscope, looking into ears and mouth, and tapping the knee. Play it through at home with a teddy or a doll. A check-up is something every child has, never a punishment.",
+      "Be honest. If your child is scared, don't wave it away with “there's nothing to be afraid of”: say that you understand. If you don't know whether something will happen, say “I'm not sure, we can ask the doctor”, and promise that you'll stay in the room the whole time.",
+      "Crying in the middle of it is common. A small child may sit on your lap for the ears, the head resting against your chest, and looking into the ear usually doesn't hurt. Tell the doctor what has helped your child before – many let a child hold an instrument or try it on a cuddly toy first – and bring a favorite book for the wait.",
+      "In Germany the U7 is due between 21 and 24 months and the U7a between 34 and 36 months: the doctor weighs and measures, looks at moving, hands, talking and seeing, and checks the vaccinations, so bring the yellow booklet, the insurance card and the vaccination record. In other countries the check-ups come at other ages; write down your most important questions beforehand.",
+    ],
+    sources: [
+      PARENTS_SOURCES.khDoctor,
+      PARENTS_SOURCES.cmiDoctor,
+      PARENTS_SOURCES.kpEarExam,
+      PARENTS_SOURCES.bmgCheckups,
+      PARENTS_SOURCES.kgiU7,
+      PARENTS_SOURCES.nhsReviews,
+      PARENTS_SOURCES.aapWellChild,
+    ],
+  },
+  windel: {
+    points: [
+      "Most children learn to use the potty in their third year, some at two and others only at four; before about 18 months the body usually isn't ready. A calm time is best to begin, not during a move or right after a new baby. The sources differ on waiting for signs: American pediatricians watch for a diaper dry for two hours or a child saying it's wet, while the NHS and ERIC say you needn't wait for them.",
+      "Prepare with picture books and simple words for wee and poo. Let your child sit on the potty for a few minutes at set times – after waking, after meals, before going out and before bed – and never against their will. Clothes that pull down easily help, and every try is worth praise, even when nothing comes. On the big toilet a child's seat and a step make it feel safe.",
+      "Accidents are part of learning: stay calm, clean up together and move on, without scolding or punishment. If your child resists or cries, pressure only makes it take longer and can even lead to constipation. Talk about what is upsetting them, take a break of a few weeks, and try again.",
+      "Nights come later, and they come on their own: keep a diaper for naps and nights, and know that many children under five still wet the bed. Talk to your doctor if poos are hard or painful before leaving the diaper off, if your child is four or older and still not using the potty, or starts wetting the bed again after being dry for more than six months.",
+    ],
+    sources: [
+      PARENTS_SOURCES.iqwigPotty,
+      PARENTS_SOURCES.nhsPotty,
+      PARENTS_SOURCES.khPotty,
+      PARENTS_SOURCES.aapPottyAge,
+      PARENTS_SOURCES.aapPottyEmotional,
+      PARENTS_SOURCES.ericPotty,
+      PARENTS_SOURCES.nhsBedwetting,
+    ],
   },
   zahnarzt: {
     points: [

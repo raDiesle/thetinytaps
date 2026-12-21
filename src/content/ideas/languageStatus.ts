@@ -412,6 +412,18 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         note: "H-107, dentist.ts, 16. Dezember 2026, eine lange Geschichte mit 30 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Am 16. Dezember 2026 in allen sieben Sprachen mit Tapsis eigener Stimme gesprochen (erstes Konto, Claude Cloud).",
       },
       {
+        label: "🩺 Tapsi bei der Kinderärztin",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "H-13, checkUp.ts, /alltagsgeschichten/kinderarzt/, 21. Dezember 2026, eine lange Geschichte mit 32 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still); die Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
+        label: "🚽 Tschüss, Windel!",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-42, byeNappy.ts, /alltagsgeschichten/windel/, 21. Dezember 2026, eine lange Geschichte mit 30 Seiten (long: true): Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre Elternseite und ihre Suchseite. Noch nicht gesprochen (bis dahin still); die Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
+      },
+      {
         label: "🏥 Bruno im Krankenhaus",
         recorded: true,
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },

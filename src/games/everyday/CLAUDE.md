@@ -36,7 +36,8 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   Takes Time“, U-35; `stopMeansStop.ts`: „Stop Means Stop“, U-37; `justWatching.ts`: „Just Watching First“, U-41; `familyParty.ts`: „So Many People!“, U-38; `present.ts`: „The Present Is
   for Lina“, U-39; `different.ts`: „Everyone Is Different“, U-24; `byeLotta.ts`: „Bye-Bye, Lotta!“, U-19, the sequel of
   „Tapsi Goes to Lotta's“; from 16 December 2026 the two long ones, `newSibling.ts`: „A Baby Is Coming“, H-12, and
-  `dentist.ts`: „Tapsi at the Dentist“, H-107; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
+  `dentist.ts`: „Tapsi at the Dentist“, H-107; from 21 December 2026 two more long ones, `checkUp.ts`: „Tapsi at the
+  Children's Doctor“, H-13, and `byeNappy.ts`: „Bye-Bye, Diaper!“, U-42; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
   `src/content/texts/texts-<lang>-everyday.ts` (`everydayStories`, the part `everyday` loaded with the game's page), never imported by game code.
@@ -70,6 +71,14 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   light-violet tunic, with mask and gloves only where the page says so; no drill, needle or pointed tool is ever in her
   room. Their places: the bears' bedroom (`baeren_schlafzimmer`), the maternity room (`wochenzimmer`), the dentist's
   two rooms (`zahnarzt_warten`, `zahnarzt_zimmer`) and the foxes' bathroom (`bad`), drawn from „Hair Washing“'s.
+  At the check-up („Tapsi at the Children's Doctor“) the doctor is the bear woman in a white coat of the other doctor's
+  stories, her waiting room the one with the fish tank (`wartezimmer`), her room for check-ups `vorsorge` (scales, the
+  painted giraffe that measures, a low table with blocks, never a needle); Tapsi wears vest and pants where the page says
+  „vest and pants“, and where Tapsi wears her stethoscope („wearing the doctor's stethoscope“) none hangs round her neck.
+  „Bye-Bye, Diaper!“ plays at the bears' home, in their bathroom (`baerenbad`, a little step at the toilet and at the
+  basin), at the playground and in Bruno's new room; at home Bruno wears his red T-shirt with the nappy or with his
+  rocket underpants as the page says („Bruno in his red T-shirt and underpants“), and nothing is ever seen inside the
+  potty or the toilet.
 - English first, translated into all seven app languages in the same commit (`everyday.test.ts` fails on a missing
   section or page, and on Latin letters in Russian, Chinese, Hindi and Arabic: names in the language's script, „Бруно“,
   „布鲁诺“, „ब्रूनो“, „برونو“). Mark the story in `languageStatus.ts` (`"text"` until recorded) and list nothing new in
@@ -114,7 +123,7 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   tool opens the cover page by its `?seite=` and hides the book's words and buttons (`PLAYS` and `HIDE_ALSO` under
   `everyday` in `tools/previews.ts`), so a new story needs nothing there. All six stories' pictures were made on 7
   December 2026 and their cards cut; the stories queued on 8 December (U-08 to U-41, with „Goodbye, Hoppel“ and „Two
-  Homes“) got theirs on 8 December 2026, their cards cut the same day. The two long stories' pictures were made on 16 December 2026. A picture drawn from another page copies that
+  Homes“) got theirs on 8 December 2026, their cards cut the same day. The two long stories' pictures were made on 16 December 2026; the two of 21 December 2026 (`LONG_2026_12_21`) wait in the queue. A picture drawn from another page copies that
   page's mistakes (a second Tapsi in `verschieden-ball` came back in `verschieden-hoch`): when a page is redone, look
   again at the pages drawn from it.
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there

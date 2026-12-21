@@ -6,6 +6,8 @@ import { BAD_DREAM } from "./badDream";
 import { BIG_DOG } from "./bigDog";
 import { BUCKLE_UP } from "./buckleUp";
 import { BYE_LOTTA } from "./byeLotta";
+import { BYE_NAPPY } from "./byeNappy";
+import { CHECK_UP } from "./checkUp";
 import { CLAWS } from "./claws";
 import { COMFORTING } from "./comforting";
 import { DENTIST } from "./dentist";
@@ -129,7 +131,9 @@ export type Place =
   | "wochenzimmer"
   | "bad"
   | "zahnarzt_warten"
-  | "zahnarzt_zimmer";
+  | "zahnarzt_zimmer"
+  | "vorsorge"
+  | "baerenbad";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
@@ -166,7 +170,7 @@ export interface EverydayStory {
   unlisted?: true;
   /**
    * A long story: 28 to 32 pages in 6 to 8 sections instead of 8 to 12 pages in 3 to 5, for a big change a family lives
-   * with for weeks (a new sibling, the first visit to the dentist; user request, 16 December 2026: the short ones are
+   * with for weeks (a new sibling, the first visit to the dentist, the check-up, the potty; user request, 16 December 2026: the short ones are
    * over too soon). Its card's „31 pages“ tells parents.
    */
   long?: true;
@@ -179,6 +183,7 @@ export const MAX_LINE = 110;
 /** Every story, in the order of their cards (sorts in `SORTS` order, then as written), then the unlisted ones. */
 export const EVERYDAY_STORIES: EverydayStory[] = [
   FEELING_ILL,
+  CHECK_UP,
   LITTLE_PRICK,
   HOSPITAL,
   DENTIST,
@@ -205,6 +210,7 @@ export const EVERYDAY_STORIES: EverydayStory[] = [
   FLYING,
   NEW_SIBLING,
   GETTING_DRESSED,
+  BYE_NAPPY,
   TASTING,
   CLAWS,
   COMFORTING,

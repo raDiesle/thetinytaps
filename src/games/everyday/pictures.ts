@@ -24,9 +24,16 @@ const BEAR_TAIL = "with only a tiny round bear tail, never a long bushy one";
 /** The fox family as the app draws it: Papa with glasses in green, Mama with a flower in yellow, the child in light blue. */
 const FOXES = "src/components/bilder/buch-fuechse.webp";
 
-/** Tapsi's clothes: pyjamas where the page says so (a child ill at home), else the light-blue clothes of the chapter books. */
+/**
+ * Tapsi's clothes: pyjamas where the page says so (a child ill at home), vest and pants at the check-up („Tapsi at the
+ * Children's Doctor“), else the light-blue clothes of the chapter books.
+ */
 const tapsiWears = (page: EverydayPage) =>
-  /pyjamas/.test(page.picture) ? "light-blue pyjamas with small yellow stars" : "a light-blue T-shirt and light-blue trousers";
+  /pyjamas/.test(page.picture)
+    ? "light-blue pyjamas with small yellow stars"
+    : /vest and pants/.test(page.picture)
+      ? "only a plain white vest and small plain white pants, no T-shirt and no trousers"
+      : "a light-blue T-shirt and light-blue trousers";
 
 /**
  * Bruno's clothes: his red T-shirt and blue dungarees, unless the page's picture text says otherwise by one of these
@@ -36,6 +43,9 @@ function brunoWears(page: EverydayPage) {
   if (page.place === "schwimmbad") return "in red swimming trunks with small white dots";
   if (/Bruno in only a nappy/.test(page.picture)) return "wearing only a white nappy";
   if (/Bruno in his red T-shirt and nappy/.test(page.picture)) return "in a red T-shirt and a white nappy, his blue dungarees not on yet";
+  // „Bye-Bye, Diaper!“: at home, learning to use the potty, he wears his new underpants without dungarees.
+  if (/Bruno in his red T-shirt and underpants/.test(page.picture))
+    return "in a red T-shirt and small white children's underpants with little blue rockets, no nappy and no dungarees";
   if (/Bruno in pyjamas/.test(page.picture)) return "in red pyjamas with small white dots";
   if (/Bruno in the green jumper/.test(page.picture))
     return "in a green knitted jumper with a big white snowflake on its front over his red T-shirt, the red collar just showing, and blue dungarees";
@@ -61,8 +71,9 @@ const WHO: Record<Cast, (page: EverydayPage) => string> = {
   papa_fuchs: () => "Papa, a grown-up fox man with round glasses, in a green sweater and brown trousers",
   lena: () =>
     `Lena, the babysitter, a young grown-up bear woman with light honey-brown fur and round ears, in a turquoise hoodie and dark-blue jeans, a small orange clip in her hair-tuft, ${BEAR_TAIL}`,
-  aerztin: () =>
-    `the doctor, a grown-up bear woman with grey-brown fur and round ears, small square glasses, in a white doctor's coat over a light-green shirt, a stethoscope round her neck, ${BEAR_TAIL}`,
+  // Lent to Tapsi at the check-up („eigenesherz“), her stethoscope is round Tapsi's neck: never a second one round hers.
+  aerztin: (page) =>
+    `the doctor, a grown-up bear woman with grey-brown fur and round ears, small square glasses, in a white doctor's coat over a light-green shirt${/wearing the doctor's stethoscope/.test(page.picture) ? "" : ", a stethoscope round her neck"}, ${BEAR_TAIL}`,
   pfleger: () =>
     `Theo the nurse, a grown-up bear man with light-brown fur and round ears and a kind smile, in light-blue scrubs (a short-sleeved light-blue top and light-blue trousers) and white soft shoes, ${BEAR_TAIL}`,
   onkel: () =>
@@ -332,6 +343,14 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     text: "A small, bright, friendly waiting room at a dentist's, seen at a child's eye height: on the left the front door with a round window, along the back wall three light-wooden chairs with mint-green seats, a closed white door at the back on the right, in the middle of the floor a soft round mint-green rug with a big wooden toy crocodile on it, a big window with daylight, a plant in a pot; no signs, no posters with words, no other patients.",
     ref: BEARS,
   },
+  vorsorge: {
+    text: "A bright, friendly children's doctor's room for check-ups, seen at a child's eye height: on the left an examination couch with a white paper sheet, a chair beside it; on the back wall a tall painted giraffe as a height chart, without any numbers or marks; on the floor in front of it flat white floor scales with a blank little screen; on the right a low round children's table with two small chairs and a few wooden blocks on it, behind it a desk with a small lamp and a round stool on wheels; a big window with daylight; nothing sharp anywhere: no needles, no syringes, no pointed tools.",
+    ref: BEARS,
+  },
+  baerenbad: {
+    text: "The bear family's small, bright bathroom, seen at a child's eye height: on the left a white toilet with its lid, a little wooden step in front of it, a big round flush button on the wall above it; on the right a low white washbasin with a little wooden step in front of it and a soap dispenser; a soft green bath mat, a green towel on a hook, light-green tiles to half the wall and warm cream walls above, a small window with daylight; clean and friendly.",
+    ref: BEARS,
+  },
   zahnarzt_zimmer: {
     text: "A bright, friendly dentist's room for children, seen at a child's eye height: in the middle one big soft mint-green dentist's chair that can lie back and ride up and down, a soft round lamp on an arm above it, a small round white stool on wheels beside it, a low white cabinet with rounded corners at the back, a big window with daylight and a green tree outside, a cheerful picture of a smiling whale on the light-yellow wall; everything is tidied away: no drill, no syringes, no needles, no pointed or sharp tools, no hoses anywhere.",
     ref: BEARS,
@@ -528,6 +547,31 @@ function thingsOf(page: EverydayPage): string[] {
   if (/teaspoon/.test(page.picture)) things.push("The teaspoon is one small silver teaspoon, used in play as a dentist's mirror; there is only one.");
   if (/red toothbrush/.test(page.picture)) things.push("The toothbrush is one small red children's toothbrush.");
   if (/yellow toothbrush/.test(page.picture)) things.push("Tapsi's new toothbrush is a small yellow children's toothbrush; there is only one yellow one.");
+  if (/toy doctor's kit|toy stethoscope|toy ear light|toy hammer/.test(page.picture))
+    things.push(
+      "The toy doctor's kit is a small red plastic case for children; its toys are a chunky toy stethoscope of blue and yellow plastic, a toy ear light and a toy hammer of bright plastic – toys, nothing real, nothing pointed; each only once.",
+    );
+  if (/small ear light/.test(page.picture))
+    things.push(
+      "The ear light is the doctor's small grey ear light with a short, smooth, rounded black tip and a tiny light, nothing pointed or sharp; there is only one.",
+    );
+  if (/reflex hammer/.test(page.picture))
+    things.push("The reflex hammer is small, with a thin silver handle and a soft red rubber triangle as its head; there is only one.");
+  if (/lion sticker/.test(page.picture))
+    things.push("The lion sticker is one small round sticker with a smiling yellow lion's face, no words; there is only one.");
+  if (/wooden ruler/.test(page.picture)) things.push("The ruler is one flat, plain, light wooden ruler with no numbers or marks; there is only one.");
+  if (/small card/.test(page.picture)) things.push("The card is one small blank white card with nothing written on it; there is only one.");
+  if (/green potty/.test(page.picture))
+    things.push(
+      "The potty is a small round green children's potty with a high back, plain, no pictures or words; there is only one, and nothing is ever seen inside it.",
+    );
+  if (/travel potty/.test(page.picture)) things.push("The travel potty is a small red children's potty that folds flat into a bag; there is only one.");
+  if (/floor cloth/.test(page.picture)) things.push("The floor cloth is one small soft yellow cloth; there is only one.");
+  if (/rocket underpants/.test(page.picture)) things.push("The rocket underpants are small white children's underpants printed with little blue rockets.");
+  if (/children's seat/.test(page.picture))
+    things.push("The children's seat is a small blue plastic toilet seat for children, lying on the toilet's own seat; there is only one.");
+  if (/puddle/.test(page.picture)) things.push("The puddle is small and clear, like a little spilt water on the floor; there is only one.");
+  if (/toy spade/.test(page.picture)) things.push("The toy spade is a small blue plastic spade for the sandpit; there is only one.");
   return things;
 }
 
@@ -608,10 +652,16 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   story.unlisted
     ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
-    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
+    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}${SHARE_WAITS.includes(story.id) ? ` Ihre Zeile in \`WAITING_PAGES\` (src/content/sharePictures.ts) nehmen, in tools/shareSources.ts ihre zwei Seiten in \`STORY_PAGES\` eintragen, \`bun run share alltagsgeschichten-${story.id}\` laufen lassen, die Bilder anschauen und in allen sieben src/content/share/<Sprache>.ts erzählen, was sie zeigen.` : ""}`;
 
 /** The long stories queued on 16 December 2026 (H-12, H-107), some thirty pages each. */
 const LONG_2026_12_16 = ["geschwister", "zahnarzt"];
+
+/** The long stories queued on 21 December 2026 (H-13 and the potty story), some thirty pages each. */
+const LONG_2026_12_21 = ["kinderarzt", "windel"];
+
+/** Stories whose links share the game's picture until theirs are made (`WAITING_PAGES` in src/content/sharePictures.ts). */
+const SHARE_WAITS = LONG_2026_12_21;
 
 /** The stories queued on 8 December 2026 and after (U-08 to U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
@@ -646,6 +696,7 @@ const WAITING = [
   "hoppel",
   "zweizuhause",
   ...LONG_2026_12_16,
+  ...LONG_2026_12_21,
 ];
 
 /** A page's queue entry. */
@@ -661,7 +712,13 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
     ref: refOf(story, page),
     alone: "story picture",
     after: after(story),
-    date: LONG_2026_12_16.includes(story.id) ? "2026-12-16" : WAITING.includes(story.id) ? "2026-12-08" : "2026-12-07",
+    date: LONG_2026_12_21.includes(story.id)
+      ? "2026-12-21"
+      : LONG_2026_12_16.includes(story.id)
+        ? "2026-12-16"
+        : WAITING.includes(story.id)
+          ? "2026-12-08"
+          : "2026-12-07",
   };
 }
 

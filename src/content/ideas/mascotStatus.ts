@@ -216,6 +216,14 @@ export const MASCOT_STATUS: MascotStatusRow[] = [
       { label: "Mo und seine Bären-Eltern in „Zwei Zuhause“", work: "picture", pictures: 10, effort: "M", idea: "U-21" },
       { label: "Bruno, Mama, Papa und Oma Bär und Baby Juna in „Ein Geschwisterchen kommt“", work: "picture", pictures: 31, effort: "L", idea: "H-12" },
       { label: "Tapsi, Papa und Mama Fuchs und eine Bärin als Zahnärztin in „Tapsi beim Zahnarzt“", work: "picture", pictures: 30, effort: "L", idea: "H-107" },
+      {
+        label: "Tapsi, Mama und Papa Fuchs und die Bärin als Kinderärztin in „Tapsi bei der Kinderärztin“",
+        work: "picture",
+        pictures: 32,
+        effort: "L",
+        idea: "H-13",
+      },
+      { label: "Bruno, Mama und Papa Bär in „Tschüss, Windel!“", work: "picture", pictures: 30, effort: "L", idea: "U-42" },
     ],
   },
   {
