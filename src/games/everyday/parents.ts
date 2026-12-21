@@ -565,11 +565,17 @@ export const PARENTS: Record<string, StoryParents> = {
   },
   krallen: {
     points: [
-      "Nails are softer and easier to cut after a bath. Go slowly: one or two nails at a time is enough, and a nail file is a gentle start. Holding the finger firmly and a little distraction help.",
+      "Nails are softer and easier to cut after a bath, and a nail file is a gentle start.",
+      "Go slowly: one or two nails at a time is enough. Holding the finger firmly and a little distraction help.",
+    ],
+    sources: [PARENTS_SOURCES.bucksNails],
+  },
+  sonnencreme: {
+    points: [
       "In the sun, shade comes first, especially around midday, then a sun hat and clothes that cover. Babies stay out of direct sun.",
       "Use a sunscreen with a high protection factor, 50+ in German and Australian advice, about 20 minutes before going out and again every two hours and after swimming. Dots on the nose, as Tapsi makes them, turn it into a game.",
     ],
-    sources: [PARENTS_SOURCES.bucksNails, PARENTS_SOURCES.nhsSun, PARENTS_SOURCES.rchSun, PARENTS_SOURCES.kgiSun],
+    sources: [PARENTS_SOURCES.nhsSun, PARENTS_SOURCES.rchSun, PARENTS_SOURCES.kgiSun],
   },
   traum: {
     points: [

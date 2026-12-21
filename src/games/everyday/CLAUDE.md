@@ -29,7 +29,7 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   „We're Moving“, U-08; `hospital.ts`: „Bruno Goes to Hospital“, U-09; `gettingDressed.ts`: „I Get Dressed!“, U-10;
   `noHitting.ts`: „Stop, Not Hit“, U-11; `takingTurns.ts`: „First You, Then Me“, U-12; `tasting.ts`: „The Tasting
   Plate“, U-13; `thunder.ts`: „Boom Goes the Sky“, U-14; `flying.ts`: „We're Flying!“, U-15; `pool.ts`: „Splash! At
-  the Pool“, U-16; `claws.ts`: „Little Claws“, U-17; `papaAway.ts`: „Papa Goes Away“, U-18; `newYear.ts`: „Bang Goes the Sky“, U-29, the
+  the Pool“, U-16; `claws.ts`: „Little Claws“, U-17; `sunCream.ts`: „Sunscreen Dots“, its last section until 21 December 2026; `papaAway.ts`: „Papa Goes Away“, U-18; `newYear.ts`: „Bang Goes the Sky“, U-29, the
   New Year's Eve version of the thunder story; `makingUp.ts`: „Friends Again“, U-22; `comforting.ts`: „Bruno Comforts“, U-23; `bigDog.ts`: „The Big Dog“, U-31; `visitor.ts`: „Uncle Bear Visits“,
   U-36; `allByMyself.ts`: „All By Myself – Almost!“, U-34; `homeTime.ts`: „One More Slide“, U-30; `lostBunny.ts`: „Where Is
   Bunny?“, U-40; `badDream.ts`: „A Bad Dream“, U-32; `scrapedKnee.ts`: „Ouch, My Knee!“, U-33; `wakingUp.ts`: „Waking Up
@@ -52,6 +52,10 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   learns a step of its own, the grown-up helps beside it; feelings may be, nobody is „good“ or „naughty“, nothing shames
   or threatens, nothing differs for boy or girl; honest („it pricks for a moment“, never „it won't hurt“). Never the
   words „Social Story“, also not in search texts.
+- **One story tells one everyday trouble** (user feedback, 21 December 2026: „Little Claws“ ended with three pages of
+  sun cream – „das sollten separate Stories sein“): every section serves the story's one topic, its title and search
+  page name only that, and a second trouble, however close (cutting claws, then sunscreen), becomes a story of its own
+  with its own card, parents' page and search page – never a last section tacked on to fill the pages.
 - Each story is made to become a YouTube video without rework: 8 to 12 pages in 3 to 5 sections parents would search
   for (a long one 28 to 32 in 6 to 8, see below), one sentence a page (at most `MAX_LINE` letters in English),
   understood from picture and voice alone.

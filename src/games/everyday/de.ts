@@ -340,7 +340,7 @@ export const EVERYDAY_DE: EverydayTranslation = {
     },
   },
   krallen: {
-    chapters: { lang: "Lange Krallen", hase: "Der Hase ist zuerst dran", zaehlen: "Krallen zählen", sonne: "Sonnencreme" },
+    chapters: { lang: "Lange Krallen", hase: "Der Hase ist zuerst dran", zaehlen: "Krallen zählen", andere: "Eine Pfote nach der anderen" },
     pages: {
       lang: "Nach dem Baden sind Tapsis Krallen weich – und lang. Sie bleiben überall hängen.",
       nein: "Tapsi versteckt beide Pfoten. „Keine Schere!“ Mama nickt: „Wir machen es ganz langsam.“",
@@ -349,9 +349,20 @@ export const EVERYDAY_DE: EverydayTranslation = {
       zaehlen: "Schnipp! „Eins!“ Schnipp! „Zwei!“ Tapsi zählt jede einzelne Kralle.",
       feile: "Dann feilt Tapsi die Krallen mit der kleinen Feile glatt. Schsch, schsch.",
       morgen: "Heute eine Pfote, morgen die andere. Tapsi streichelt den Hasen: so weich!",
-      punkte: "Am nächsten Morgen scheint die Sonne. Tapsi tupft Sonnencreme-Punkte auf Nase und Wangen.",
+      andere: "Am nächsten Abend streckt Tapsi die andere Pfote von selbst hin. Schnipp! „Eins!“",
+    },
+  },
+  sonnencreme: {
+    chapters: { sonne: "Die Sonne scheint", punkte: "Sonnencreme-Punkte", draussen: "Hut und Schatten" },
+    pages: {
+      sonne: "Die Sonne scheint! Tapsi will sofort raus in den Garten.",
+      kalt: "Mama macht die Sonnencreme auf. „Nein! Die ist kalt und klebt!“ Tapsi dreht sich weg.",
+      selbst: "Mama hält Tapsi die Tube hin. „Willst du die Punkte selbst machen?“",
+      punkte: "Tapsi tupft Sonnencreme-Punkte auf Nase und Wangen. Tupf, tupf, tupf!",
       verreiben: "Mama verreibt sie. Tapsi kichert: „Das kitzelt!“",
       raus: "Sonnenhut auf – und raus in den Garten!",
+      schatten: "Wenn die Sonne am heißesten ist, spielen Tapsi und Mama im Schatten vom Baum.",
+      nochmal: "Später gibt es noch einmal Sonnencreme. Tapsi macht die Punkte ganz allein!",
     },
   },
   verreisen: {

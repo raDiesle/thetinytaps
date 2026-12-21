@@ -321,7 +321,7 @@ export const EVERYDAY_ZH: EverydayTranslation = {
     },
   },
   krallen: {
-    chapters: { lang: "长长的指甲", hase: "小兔子先来", zaehlen: "数指甲", sonne: "防晒霜" },
+    chapters: { lang: "长长的指甲", hase: "小兔子先来", zaehlen: "数指甲", andere: "一次一只爪子" },
     pages: {
       lang: "洗完澡，塔普西的指甲软软的——也长长的，到处都会勾住。",
       nein: "塔普西把两只爪子藏起来。“不要剪刀！”妈妈点点头：“我们慢慢来。”",
@@ -330,9 +330,20 @@ export const EVERYDAY_ZH: EverydayTranslation = {
       zaehlen: "咔嚓！“一！”咔嚓！“二！”塔普西把每一个指甲都数一遍。",
       feile: "然后塔普西用小锉刀把指甲磨平。沙，沙。",
       morgen: "今天剪一只爪子，明天剪另一只。塔普西摸摸小兔子：好软呀！",
-      punkte: "第二天早上，太阳出来了。塔普西在鼻子和脸颊上点上防晒霜小圆点。",
+      andere: "第二天晚上，塔普西自己伸出另一只爪子。咔嚓！“一！”",
+    },
+  },
+  sonnencreme: {
+    chapters: { sonne: "出太阳了", punkte: "防晒霜小圆点", draussen: "帽子和树荫" },
+    pages: {
+      sonne: "太阳出来了！塔普西想马上去花园里玩。",
+      kalt: "妈妈打开防晒霜。“不要！凉凉的，黏黏的！”塔普西转过身去。",
+      selbst: "妈妈把防晒霜递过来：“你想自己点小圆点吗？”",
+      punkte: "塔普西在鼻子和脸颊上点上防晒霜小圆点。点，点，点！",
       verreiben: "妈妈把它们抹开。塔普西咯咯笑：“好痒！”",
       raus: "戴上遮阳帽——去花园里玩！",
+      schatten: "太阳最晒的时候，塔普西和妈妈在树荫下玩。",
+      nochmal: "过了一会儿，又该抹防晒霜了。塔普西自己点小圆点！",
     },
   },
   verreisen: {

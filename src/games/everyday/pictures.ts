@@ -608,12 +608,12 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   story.unlisted
     ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
-    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
+    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort. Ihr zweites Bild für geteilte Links machen (\`bun run share alltagsgeschichten-${story.id}-2\`, nach \`bun run build --dry\` mit \`--no-build\`; Seiten in STORY_PAGES in tools/shareSources.ts), anschauen und in allen sieben src/content/share/<Sprache>.ts sagen, was es zeigt.` : ""}`;
 
 /** The long stories queued on 16 December 2026 (H-12, H-107), some thirty pages each. */
 const LONG_2026_12_16 = ["geschwister", "zahnarzt"];
 
-/** The stories queued on 8 December 2026 and after (U-08 to U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
+/** The stories queued on 8 December 2026 and after (U-08 to U-24, U-29 to U-41, and „Sunscreen Dots“ split from U-17 on 21 December 2026), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
   "krankenhaus",
   "umzug",
@@ -625,6 +625,7 @@ const WAITING = [
   "fliegen",
   "schwimmbad",
   "krallen",
+  "sonnencreme",
   "verreisen",
   "silvester",
   "wiedergut",
@@ -764,8 +765,8 @@ const MADE = new Set<string>([
   "knie-waschen",
   "knie-wieder",
   "krallen-lang",
-  "krallen-punkte",
-  "krallen-raus",
+  "sonnencreme-punkte",
+  "sonnencreme-raus",
   "krankenhaus-armband",
   "krankenhaus-erzaehlen",
   "krankenhaus-maske",
@@ -970,7 +971,7 @@ const MADE = new Set<string>([
   "krallen-zaehlen",
   "krallen-feile",
   "krallen-morgen",
-  "krallen-verreiben",
+  "sonnencreme-verreiben",
   "troesten-aua",
   "troesten-schauen",
   "troesten-fragen",

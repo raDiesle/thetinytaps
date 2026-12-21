@@ -468,8 +468,14 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
       {
         label: "✂️ Kleine Krallen",
         recorded: true,
-        languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
-        note: "U-17, claws.ts, /alltagsgeschichten/krallen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto).",
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "U-17, claws.ts, /alltagsgeschichten/krallen/, 8. Dezember 2026: Englisch zuerst, am selben Tag in alle Sprachen übersetzt, auch ihre eigene Suchseite. Noch nicht gesprochen (bis dahin still); die zehn Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Die übrigen Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Arabisch, Russisch) am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto). Am 14. Dezember 2026 wurde der englische Satz „I love you just as you are.“ zu „I love you as you are.“ (ein Buchtitel, P-21), am 16. Dezember 2026 mit Tapsis eigener Stimme neu gesprochen (erstes Konto). Am 21. Dezember 2026 gingen die drei Sonnencreme-Seiten in eine eigene Geschichte („Sonnencreme-Punkte“), und eine Seite kam dazu („andere“: am nächsten Abend die andere Pfote), in allen Sprachen übersetzt, noch nicht gesprochen.",
+      },
+      {
+        label: "🧴 Sonnencreme-Punkte",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "sunCream.ts, /alltagsgeschichten/sonnencreme/, 21. Dezember 2026: aus „Kleine Krallen“ gelöst (Nutzer: eigene Geschichte), Englisch zuerst, am selben Tag in alle Sprachen übersetzt, mit eigener Suchseite. „verreiben“ und „raus“ sind mit Tapsis eigener Stimme gesprochen (aus „Kleine Krallen“), die anderen sechs Seiten noch nicht; fünf ihrer Bilder warten in der Bilder-Warteschlange, bis dahin fehlt die Geschichte im gebauten Spiel.",
       },
       {
         label: "🧳 Papa verreist",
