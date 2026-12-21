@@ -301,7 +301,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "aufwachen",
     emoji: "🥱",
     sort: "alltag",
-    pages: "wach nein still schoss vorhang apfel laecheln spielen",
+    pages:
+      "wach nein still schoss vorhang apfel laecheln spielen abend wagen hell bank schossfrage schatten los schnell zuschnell decke entschuldigung leise fruehstueck kita weggehen mia sagen turm sofa grummeln neben teller papawach",
     load: () => import("./wakingUp").then((m) => m.WAKING_UP),
   },
   {
