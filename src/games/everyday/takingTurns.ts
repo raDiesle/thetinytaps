@@ -8,13 +8,22 @@ import type { EverydayStory } from "./stories";
 // taking a thing away from a child. Written English first (root CLAUDE.md), translated into every app language
 // (`<language>.ts`). Every page is at the park playground (`pictures.ts`), the one of U-11 (Tapsi and Bruno in the
 // sandpit), kept here to the swing.
+//
+// Made long on 21 December 2026 (user request: every everyday story some thirty pages), keeping all eleven pages from
+// before as they were. The one trouble stays waiting for a turn, widened to other days at the same playground (every
+// picture still shows the one swing, `everyday.test.ts`): at the slide both push at the ladder, and Bruno himself says
+// „First you, then me!“; then Mo from the daycare is on the swing and knows nothing of counting – Bruno counts alone, Mo
+// swings on, and Bruno cries (the hard part), until Grandma helps him ask in words („Can I have a turn after you?“) and
+// Mo gives it after five more swings; and at last Bruno is on the swing first and counts to ten for Tapsi himself.
+// Taking turns, never taking a thing away from a child.
 
-/** „First You, Then Me“: from one swing for two, past waiting and counting to ten, to taking turns and laughing. */
+/** „First You, Then Me“: from one swing for two, past waiting and counting to ten, the slide's ladder and asking Mo in words, to Bruno giving the swing first. */
 export const TAKING_TURNS: EverydayStory = {
   id: "abwechseln",
   emoji: "🛝",
   sort: "wut",
   cover: "jetzt",
+  long: true,
   chapters: [
     {
       id: "spielplatz",
@@ -131,6 +140,176 @@ export const TAKING_TURNS: EverydayStory = {
           cast: ["bruno", "oma", "tapsi"],
           picture:
             "Tapsi swings on the single swing of the wooden swing frame, laughing out loud; Bruno stands on the grass in front of the swing frame, counting on his raised paws and laughing too, the two looking at each other happily; Grandma Bear sits on the wooden bench at the back and smiles at them both.",
+        },
+      ],
+    },
+    {
+      id: "rutsche",
+      title: "One after the other",
+      pages: [
+        {
+          id: "rutsche",
+          text: "Another day Bruno and Tapsi both run to the red slide at the same time.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Bruno and Tapsi run side by side across the grass towards the small red slide, both eager to be first; the single swing of the wooden swing frame hangs still and empty in the middle; Grandma Bear sits on the wooden bench at the back.",
+        },
+        {
+          id: "draengeln",
+          text: "Both want to climb up first. They push at the ladder. “Me first!” “No, me!”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "At the foot of the small red slide's ladder Bruno and Tapsi push against each other, each with a paw on the ladder, cross faces, both calling out; the single swing of the wooden swing frame hangs still in the background; Grandma Bear gets up from the wooden bench at the back.",
+        },
+        {
+          id: "oma_rutsche",
+          text: "Grandma comes over. “Only one fits on the ladder. Who goes first?”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Grandma Bear stands beside the small red slide and bends down to Bruno and Tapsi, calm and kind; the two stand at the foot of the ladder and look up at her, still a little cross; the single swing of the wooden swing frame hangs still behind them.",
+        },
+        {
+          id: "bruno_sagt",
+          text: "Bruno thinks of the swing. He steps back and says: “First you, then me!”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Bruno takes a step back from the ladder of the small red slide and holds out a paw to let Tapsi go first, smiling; Tapsi looks at him, surprised and glad; Grandma Bear beside the slide smiles warmly; the single swing of the wooden swing frame hangs still in the background.",
+        },
+        {
+          id: "rutscht",
+          text: "Whee! Tapsi slides down. And now Bruno climbs up the ladder.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Tapsi whizzes down the small red slide with arms up, laughing; Bruno climbs up the slide's ladder behind, beaming; Grandma Bear stands beside the slide and watches; the single swing of the wooden swing frame hangs still in the background.",
+        },
+        {
+          id: "hintereinander",
+          text: "One after the other, again and again. Nobody needs to push.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Bruno slides down the small red slide, laughing, while Tapsi waits calmly at the foot of the ladder for the next turn; Grandma Bear sits on the wooden bench at the back and smiles; the single swing of the wooden swing frame hangs still in the middle.",
+        },
+      ],
+    },
+    {
+      id: "mo",
+      title: "Mo doesn't know",
+      pages: [
+        {
+          id: "mo",
+          text: "One afternoon Mo is on the swing. Bruno wants to swing too.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Mo swings on the single swing of the wooden swing frame, happily, with his round red glasses on; Bruno stands on the grass at the side and watches the swing with longing eyes; Grandma Bear sits on the wooden bench at the back.",
+        },
+        {
+          id: "zaehlt_allein",
+          text: "Bruno waits and counts quietly to ten, all by himself.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Bruno stands on the grass in front of the swing frame and counts on his raised paws, his lips moving, waiting; Mo swings on the single swing of the wooden swing frame without looking at him; Grandma Bear sits on the wooden bench at the back.",
+        },
+        {
+          id: "weiter",
+          text: "Ten! But Mo doesn't know about counting. He just swings on and on.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Mo swings on and on on the single swing of the wooden swing frame, happily, paying no attention; Bruno stands on the grass with both paws still raised and his mouth open, upset that the counting did nothing; Grandma Bear on the wooden bench at the back looks over.",
+        },
+        {
+          id: "weinen",
+          text: "Bruno sits down on the grass and cries. Counting didn't work!",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Bruno sits on the grass beside the swing frame and cries with tears running down his cheeks, paws in his lap; Mo swings on the single swing of the wooden swing frame; Grandma Bear gets up from the wooden bench at the back.",
+        },
+        {
+          id: "oma_troestet",
+          text: "Grandma kneels down beside him. “You counted, and Mo didn't know. Waiting is hard.”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Grandma Bear kneels on the grass beside Bruno and lays a gentle paw on his back, kind and calm; Bruno, still teary, leans against her; Mo swings on the single swing of the wooden swing frame behind them.",
+        },
+        {
+          id: "fragen",
+          text: "“Mo can't hear the counting in your head,” says Grandma. “You can ask him.”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Grandma Bear kneels on the grass beside Bruno and points towards Mo on the single swing of the wooden swing frame, explaining softly; Bruno wipes his tears and looks over at Mo, listening; Mo lets the swing slow down.",
+        },
+        {
+          id: "bitte",
+          text: "Bruno walks to Mo. “Mo, can I have a turn after you?” Mo nods: “Five more swings.”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Bruno stands on the grass in front of the swing frame and asks Mo with a hopeful face; Mo sits on the single swing of the wooden swing frame, looks at Bruno through his round red glasses and nods; Grandma Bear kneels on the grass behind Bruno and watches.",
+        },
+        {
+          id: "fuenf",
+          text: "Bruno and Grandma count Mo's five swings. Then Mo climbs off and holds the swing for Bruno.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Mo has climbed off the single swing of the wooden swing frame and holds it still for Bruno, smiling; Bruno climbs onto the seat, beaming; Grandma Bear stands nearby and smiles.",
+        },
+        {
+          id: "danach",
+          text: "Bruno swings high. Later he calls: “Your turn again, Mo!”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "mo"],
+          picture:
+            "Bruno has stopped the single swing of the wooden swing frame and climbs off, offering it to Mo with a happy face; Mo reaches for the ropes, delighted; Grandma Bear sits on the wooden bench at the back and smiles.",
+        },
+      ],
+    },
+    {
+      id: "erst_du",
+      title: "Now Bruno is first",
+      pages: [
+        {
+          id: "zuerst",
+          text: "A few days later Bruno is at the playground first. He sits on the swing and swings high.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Bruno swings high on the single swing of the wooden swing frame, laughing; Tapsi arrives on the grass at the side and watches the swing; Grandma Bear sits on the wooden bench at the back.",
+        },
+        {
+          id: "wartet",
+          text: "Tapsi wants to swing too. Bruno calls: “Count to ten, Tapsi! Then it's your turn.”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Bruno, swinging on the single swing of the wooden swing frame, calls out to Tapsi with a friendly face; Tapsi stands on the grass in front of the swing frame, looking at him; Grandma Bear on the wooden bench at the back listens and smiles.",
+        },
+        {
+          id: "zaehlt",
+          text: "Tapsi counts out loud, and Bruno counts along: “… eight, nine, ten!”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Tapsi stands on the grass in front of the swing frame and counts out loud on raised paws; Bruno on the single swing slows down and counts along on his paws; Grandma Bear on the wooden bench at the back counts along too, smiling.",
+        },
+        {
+          id: "ende",
+          text: "Bruno climbs off and holds the swing for Tapsi. “Your turn!” First me, then you.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "tapsi"],
+          picture:
+            "Bruno has climbed off the single swing of the wooden swing frame and holds it still for Tapsi; Tapsi climbs onto the seat, beaming; Grandma Bear on the wooden bench at the back watches them both with a warm, proud smile.",
         },
       ],
     },

@@ -194,7 +194,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "abwechseln",
     emoji: "🛝",
     sort: "wut",
-    pages: "ankommen nur_eine jetzt schwer vorschlag zaehlen zehn schaukeln fuer_tapsi zurueck lachen",
+    pages:
+      "ankommen nur_eine jetzt schwer vorschlag zaehlen zehn schaukeln fuer_tapsi zurueck lachen rutsche draengeln oma_rutsche bruno_sagt rutscht hintereinander mo zaehlt_allein weiter weinen oma_troestet fragen bitte fuenf danach zuerst wartet zaehlt ende",
     load: () => import("./takingTurns").then((m) => m.TAKING_TURNS),
   },
   {
