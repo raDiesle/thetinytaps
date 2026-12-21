@@ -4,7 +4,7 @@ import { BASE_URL, PROD } from "@/lib/buildInfo";
 import { loadCommon } from "@/lib/common";
 import type { OfflineChoice } from "@/lib/offlineParts";
 import { isStandalone } from "@/lib/standalone";
-import { loadStored } from "@/lib/storage";
+import { loadStored, writeStored } from "@/lib/storage";
 import { createStore, useStore } from "@/lib/store";
 
 // Offline and "install as app" (PWA). The service worker itself is src/sw.js.
@@ -189,11 +189,8 @@ let lastSent = "";
 export function setOfflineSettings(changes: Partial<OfflineSettings>) {
   const before = keepsOffline();
   update({ offline: { ...state().offline, ...changes } });
-  try {
-    localStorage.setItem(OFFLINE_KEY, JSON.stringify(state().offline));
-  } catch {
-    // Storage full or disabled: it still applies for this visit.
-  }
+  // Storage full or disabled: it still applies for this visit.
+  writeStored(OFFLINE_KEY, state().offline);
   if (keepsOffline()) keepAllOffline();
   else if (before && PROD && "serviceWorker" in navigator) {
     update({ offlineReady: false, offlineProgress: null });
