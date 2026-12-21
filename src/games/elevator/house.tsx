@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import { type CSSProperties, memo, type PointerEvent, type ReactNode } from "react";
 import { useT } from "@/lib/language";
 import { tapState } from "@/lib/tapTargets";
 import { BUTTON_R, CABIN_H, FLOORS, GROUND, HOUSE_L, ROOF_TOP, ROOM_H, ROOM_L, SLAB, TOP, VIEW_L, floorLine, useLayout } from "./layout";
@@ -6,14 +6,15 @@ import type { Weather } from "./rooms";
 import { star } from "./things";
 
 // The house around the rooms: sky, roof, walls, the lift shaft with its cabin and the call buttons – and the action
-// button of the trail adventures.
+// button of the trail adventures. What stands still (sky, walls, slabs, shaft) is `memo`: the story's every step draws
+// the house again, and those parts change only with the screen's shape or the weather.
 
 const FLOOR_LIST = Array.from({ length: FLOORS }, (_, f) => f);
 /** How far the sky and the grass reach past the picture, to fill screens of another shape. */
 const FAR = 4000;
 
 /** Sky and ground around the house. */
-export function Backdrop({ weather }: { weather: Weather }) {
+export const Backdrop = memo(function Backdrop({ weather }: { weather: Weather }) {
   const { viewR, buttonX } = useLayout();
   const width = viewR - VIEW_L + 2 * FAR;
   const sky = weather === "evening" ? ["#1c2a6b", "#5c4bb5"] : weather === "rain" ? ["#7d8a99", "#c3ccd6"] : ["#74c0fc", "#d0ebff"];
@@ -57,13 +58,13 @@ export function Backdrop({ weather }: { weather: Weather }) {
       )}
     </>
   );
-}
+});
 
 /** How far the roof's slopes reach in from the walls. */
 const ROOF_RUN = 130;
 
 /** The roof with its chimney reaching up to the picture's top, and the walls behind and between the rooms. */
-export function Shell() {
+export const Shell = memo(function Shell() {
   const { houseR } = useLayout();
   const ridgeL = HOUSE_L + ROOF_RUN - 20;
   const ridgeR = houseR - ROOF_RUN + 20;
@@ -86,10 +87,10 @@ export function Shell() {
       <rect x={HOUSE_L - 34} y={TOP - 8} width={houseR - HOUSE_L + 68} height="14" rx="5" fill="#a33b38" />
     </>
   );
-}
+});
 
 /** The ceiling slabs between the floors, drawn over the rooms. */
-export function Slabs() {
+export const Slabs = memo(function Slabs() {
   const { shaftL } = useLayout();
   return (
     <>
@@ -102,10 +103,10 @@ export function Slabs() {
       <rect x={HOUSE_L} y={TOP} width={ROOM_L - HOUSE_L} height={GROUND - TOP} fill="#e6c79c" />
     </>
   );
-}
+});
 
 /** The open lift shaft behind the cabin, with its rails. */
-export function Shaft() {
+export const Shaft = memo(function Shaft() {
   const { shaftL, shaftR, houseR, cabinL, cabinR } = useLayout();
   return (
     <>
@@ -117,7 +118,7 @@ export function Shaft() {
       <rect x={shaftR} y={TOP} width={houseR - shaftR} height={GROUND - TOP} fill="#e6c79c" />
     </>
   );
-}
+});
 
 const rideStyle = (f: number, ride: number) => ({ transform: `translateY(${floorLine(f)}px)`, transitionDuration: `${ride}ms` }) as CSSProperties;
 
