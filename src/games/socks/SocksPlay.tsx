@@ -11,6 +11,7 @@ import { dealPairs, lookKey, nextLevel, type Side, SOCK_LEVELS, SOCK_TEXTS, type
 import { Basket, Peg, SockDrawing, WashingMachine } from "./drawings";
 import { socksVoice } from "./voice";
 import { useStepAddress } from "@/lib/stepAddress";
+import { useTimers } from "@/lib/timers";
 
 /** The full machine stands still for a moment before it starts on its own. */
 const INTRO_MS = 600;
@@ -151,20 +152,7 @@ export function SocksPlay() {
   const missesRef = useRef(0);
   /** Pairs found one after the other without another sock in between, over the washes: each one a note higher. */
   const streakRef = useRef(0);
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
-
-  const later = useCallback((ms: number, run: () => void) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      run();
-    }, ms);
-    timers.current.add(timer);
-  }, []);
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
+  const { later } = useTimers();
 
   // Its ElevenLabs recording; a sentence not translated yet is said in German.
   const say = useCallback((text: string) => socksVoice.say(text, language.id), [language.id]);
@@ -198,10 +186,10 @@ export function SocksPlay() {
   /** The socks of `next` tumble out of the machine onto the floor. */
   const tumble = (next: Round) => {
     setPhase("sorting");
-    next.socks.forEach((_, i) => later(200 + i * TUMBLE_STEP_MS, playPlop));
+    next.socks.forEach((_, i) => later(playPlop, 200 + i * TUMBLE_STEP_MS));
     const lying = (next.socks.length - 1) * TUMBLE_STEP_MS + TUMBLE_MS;
     const baskets = next.socks.some((s) => s.covered);
-    if (baskets) later(lying + BASKET_WAIT_MS + BASKET_DROP_MS * 0.8, () => playKnock(700));
+    if (baskets) later(() => playKnock(700), lying + BASKET_WAIT_MS + BASKET_DROP_MS * 0.8);
     // The clock for the difficulty starts once the last sock lies (and the baskets stand); a toddler can't pick one still
     // in the air.
     sortStartRef.current = performance.now() + lying + (baskets ? BASKET_WAIT_MS + BASKET_DROP_MS : 0);
@@ -213,14 +201,14 @@ export function SocksPlay() {
   useEffect(() => {
     // A real washing machine (src/lib/sounds/washer.mp3), loaded while the full machine is still standing there.
     loadRecordings(["washer"]);
-    later(INTRO_MS, () => {
+    later(() => {
       setPhase("washing");
       playRecorded("washer", playWash);
-    });
-    later(INTRO_MS + WASH_MS, () => {
+    }, INTRO_MS);
+    later(() => {
       say(texts.start);
       tumble(round);
-    });
+    }, INTRO_MS + WASH_MS);
   }, []);
 
   /** The next wash: a fresh floor and an empty line, at the difficulty `level`. */
@@ -244,15 +232,15 @@ export function SocksPlay() {
     // No melody: the pairs' own notes and the line are enough, a tune on top was too much (user feedback, November 2026).
     setPhase("cheer");
     aside(texts.done);
-    later(CHEER_MS, () => {
+    later(() => {
       // Every wash is a game for a game limit: with the last one played, the game says good night (GameShell).
       gameEnded();
       if (isPlaytimeOver()) return;
       countGame();
       setPhase("pull");
       playWhoosh();
-      later(PULL_MS, () => startRound(level));
-    });
+      later(() => startRound(level), PULL_MS);
+    }, CHEER_MS);
   };
 
   /** The two pieces `a` and `b` on the floor (a pair found by the child) hop onto their place on the line, left one left. */
@@ -281,19 +269,19 @@ export function SocksPlay() {
     // The rising note and one knock always answer a pair; the rest only when the last extras lie far enough back.
     const flourish = !last && extras.pass();
     // Each pair in a row a note higher up the scale, so a quick run climbs like a tune.
-    later(120, () => playCountNote(Math.min(streak - 1, 7)));
-    if (flourish) later(150, playBoing);
+    later(() => playCountNote(Math.min(streak - 1, 7)), 120);
+    if (flourish) later(playBoing, 150);
     if (!last) aside(oneOf(texts.pair));
 
-    later(FLY_MS, () => {
+    later(() => {
       setLanded((l) => [...l, ...pieces]);
       playKnock(1500);
-      if (flourish) later(120, () => playKnock(1300));
+      if (flourish) later(() => playKnock(1300), 120);
       // From the third pair in a row on a twinkle comes with it – a sound only, nothing floats up after an answer.
       if (flourish && streak >= 3) playTwinkle();
-    });
+    }, FLY_MS);
 
-    if (last) later(FLY_MS + LAST_LANDED_MS, finish);
+    if (last) later(finish, FLY_MS + LAST_LANDED_MS);
   };
 
   /** The child tapped (or chose by key) the sock at `index` on the floor. */
