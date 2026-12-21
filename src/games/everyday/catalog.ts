@@ -178,7 +178,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "wut",
     emoji: "🌋",
     sort: "wut",
-    pages: "bauen kaputt stampfen daneben werfen kissen pusten ruhig kuscheln neu",
+    pages:
+      "bauen kaputt stampfen daneben werfen kissen pusten ruhig kuscheln neu ueben will bricht schreien erinnern haelften vorlaufen hinwerfen hier nicht_pusten leise_pusten aufstehen heim faellt sagen selbst allein weiter milch auch vorbei",
     load: () => import("./anger").then((m) => m.ANGER),
   },
   {

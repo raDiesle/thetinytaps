@@ -620,6 +620,8 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The children's seat is a small blue plastic toilet seat for children, lying on the toilet's own seat; there is only one.");
   if (/puddle/.test(page.picture)) things.push("The puddle is small and clear, like a little spilt water on the floor; there is only one.");
   if (/blue toy spade/.test(page.picture)) things.push("The toy spade is a small blue plastic spade for the sandpit; there is only one.");
+  if (/banana/.test(page.picture)) things.push("The banana is one ripe yellow banana, peeled, on a plain plate; there is only one.");
+  if (/milk jug/.test(page.picture)) things.push("The milk jug is one small plain white jug; there is only one.");
   return things;
 }
 
