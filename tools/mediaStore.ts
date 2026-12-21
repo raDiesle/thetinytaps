@@ -2,8 +2,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { MEDIA_ORIGIN } from "./media";
+import { MEDIA_ORIGIN, SITE_ORIGIN } from "./media";
 import { contentHash, LIST_NAME, listed, listOf, mediaKey } from "./mediaList";
+import { inParallel } from "./parallel";
 
 // The second copy of the MP3s that are only on Cloudflare R2 (tools/mediaList.ts): `media-store/` in the main checkout,
 // left out of git and shared by all its worktrees, each file under its name on the media host. It is the backup of
@@ -43,9 +44,6 @@ export async function keep(key: string, bytes: Uint8Array) {
   return path;
 }
 
-/** The site's own address, sent as `Origin`: asked without one, R2 answers without CORS headers, and Cloudflare could keep that answer for the players. */
-const SITE = "https://www.littlestepstogrow.com";
-
 /**
  * The file on this computer that holds the MP3 of `path`: itself, or its copy in the store, fetched from the media host
  * when it isn't there yet and checked by its hash. Undefined where there is no such MP3; throws when it can't be fetched.
@@ -56,7 +54,7 @@ export async function localMp3(path: string, origin = MEDIA_ORIGIN): Promise<str
   if (!line) return undefined;
   const key = mediaKey(path, line.hash);
   if (existsSync(storedAt(key))) return storedAt(key);
-  const response = await fetch(`${origin}/${key}`, { headers: { Origin: SITE }, signal: AbortSignal.timeout(60_000) });
+  const response = await fetch(`${origin}/${key}`, { headers: { Origin: SITE_ORIGIN }, signal: AbortSignal.timeout(60_000) });
   if (!response.ok) throw new Error(`${origin}/${key} answered ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (contentHash(bytes) !== line.hash) throw new Error(`${origin}/${key} is not the file ${LIST_NAME} names`);
@@ -73,14 +71,6 @@ export const everyListed = (root = ROOT) =>
 export async function pullMedia() {
   const missing = everyListed().filter((path) => !existsSync(storedAt(mediaKey(path, listed(join(ROOT, path))?.hash ?? ""))));
   const failed: string[] = [];
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: 8 }, async () => {
-      while (next < missing.length) {
-        const path = missing[next++];
-        await localMp3(join(ROOT, path)).catch((error: Error) => failed.push(`${path}: ${error.message}`));
-      }
-    }),
-  );
+  await inParallel(missing, 8, (path) => localMp3(join(ROOT, path)).catch((error: Error) => failed.push(`${path}: ${error.message}`)));
   return { fetched: missing.length - failed.length, failed };
 }

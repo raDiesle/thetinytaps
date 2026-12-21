@@ -29,6 +29,7 @@ import { levelPaths } from "../src/content/levelPages";
 import { appPlugin, type MediaFiles, PRODUCTION } from "./appPlugin";
 import { checkMediaHost, MEDIA_ORIGIN, mediaHost, uploadMedia } from "./media";
 import { localMp3 } from "./mediaStore";
+import { inParallel } from "./parallel";
 import {
   fileNamesLanguage,
   isBackgroundSong,
@@ -107,12 +108,22 @@ function replaceOnce(html: string, search: RegExp | string, replacement: string,
 /** Every file written into out/ after the bundled site (`writeSite`), as paths relative to it with "/". */
 const written = new Set<string>();
 
-/** Writes a file into out/ (its folders too) and notes it for the closing count. */
+/**
+ * Writes a file into out/ (its folders too) and notes it for the closing count; a file already there with the same
+ * content stays as it is, as in `writeSite`.
+ */
 async function put(file: string, data: string | Uint8Array) {
-  await mkdir(join(OUT, file, ".."), { recursive: true });
-  await writeFile(join(OUT, file), data);
   written.add(file);
+  const path = join(OUT, file);
+  const there = Bun.file(path);
+  const bytes = typeof data === "string" ? Buffer.from(data) : data;
+  if ((await there.exists()) && there.size === bytes.length && Buffer.from(await there.bytes()).equals(bytes)) return;
+  await mkdir(join(path, ".."), { recursive: true });
+  await writeFile(path, bytes);
 }
+
+/** `put` for many files, a few at a time: the pages are thousands, and one after the other they took half a build. */
+const putAll = (files: [string, string | Uint8Array][]) => inParallel(files, 32, ([file, data]) => put(file, data));
 
 /** All files below a folder, as paths relative to it with "/". */
 async function filesIn(dir: string) {
@@ -155,14 +166,7 @@ async function writeSite(site: Site) {
     await rename(part, path);
     wrote++;
   };
-  // A few at a time: one after the other the disk waits, all at once the files run out.
-  const all = [...site];
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: 32 }, async () => {
-      while (next < all.length) await one(all[next++]);
-    }),
-  );
+  await inParallel([...site], 32, one);
   return wrote;
 }
 
@@ -423,9 +427,9 @@ function headTags({ language, page, text }: BuiltPage) {
  * walked (`walkOut`), so neither the service worker's list nor an offline copy ever holds one (V-10).
  */
 async function writeSharePictures() {
-  for (const name of shareNames(SEO_PAGES.map((page) => page.path))) {
-    await put(shareFile(name), new Uint8Array(await readFile(join(ROOT, "src/content/share", `${name}.jpg`))));
-  }
+  await inParallel(shareNames(SEO_PAGES.map((page) => page.path)), 32, async (name) =>
+    put(shareFile(name), new Uint8Array(await readFile(join(ROOT, "src/content/share", `${name}.jpg`)))),
+  );
 }
 
 // Search engines: GitHub Pages answers every address but the start page with 404.html and status 404,
@@ -447,7 +451,7 @@ async function writeSharePictures() {
 // 404.html stays the plain (English) start page, so any other deep link still boots the app.
 async function writePages(template: string, out: Built) {
   const { preloadsOf, textsOf } = await pagePreloads(template, out);
-  await put("404.html", textsOf(template, ROOT_LANGUAGE));
+  const pages: [string, string][] = [["404.html", textsOf(template, ROOT_LANGUAGE)]];
   const built = SEO_LANGUAGES.flatMap((language) => SEO_PAGES.map((page): BuiltPage => ({ language, page, text: textIn(page, language) })));
   for (const one of built) {
     let html = replaceOnce(textsOf(template, one.language, one.page.path), '<html lang="en">', `<html lang="${one.language}">`);
@@ -457,32 +461,36 @@ async function writePages(template: string, out: Built) {
     html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${staticBody(one)}</div>`);
     // A level's page is its game's, but a link to it shows the level's own picture.
     for (const path of [one.page.path, ...levelPaths(one.page.path)]) {
-      await put(`${languagePrefix(one.language)}${path}index.html`.slice(1), replaceOnce(html, LINK_TAGS, linkTags(path, one.language)));
+      pages.push([`${languagePrefix(one.language)}${path}index.html`.slice(1), replaceOnce(html, LINK_TAGS, linkTags(path, one.language))]);
     }
   }
   for (const language of SEO_LANGUAGES) {
     for (const path of NO_INDEX_PATHS) {
       const html = replaceOnce(textsOf(template, language), '<html lang="en">', `<html lang="${language}">`);
-      await put(`${languagePrefix(language)}${path}index.html`.slice(1), replaceOnce(html, "</head>", '<meta name="robots" content="noindex" /></head>'));
+      pages.push([`${languagePrefix(language)}${path}index.html`.slice(1), replaceOnce(html, "</head>", '<meta name="robots" content="noindex" /></head>')]);
     }
   }
   // A moved page sends on to its new address in the same language: GitHub Pages can't answer 301, and Google takes a
   // meta refresh at once with a canonical link as one (MOVED_PATHS).
   for (const language of SEO_LANGUAGES) {
     for (const [from, to] of Object.entries(MOVED_PATHS))
-      await put(`${languagePrefix(language)}${from}index.html`.slice(1), sendOn(language, urlOf(to, language)));
+      pages.push([`${languagePrefix(language)}${from}index.html`.slice(1), sendOn(language, urlOf(to, language))]);
   }
   // Every address the English pages had under /en/ sends on to the same page at its plain address, so the links in
   // search results, bookmarks and the published videos (littlestepstogrow.com/en/zaehne) keep working.
   const english = [...SEO_PAGES.flatMap((page) => [page.path, ...levelPaths(page.path)]), ...NO_INDEX_PATHS];
-  for (const path of english) await put(`${OLD_ENGLISH_PREFIX}${path}index.html`.slice(1), sendOn("en", urlOf(path, "en")));
-  for (const [from, to] of Object.entries(MOVED_PATHS)) await put(`${OLD_ENGLISH_PREFIX}${from}index.html`.slice(1), sendOn("en", urlOf(to, "en")));
+  for (const path of english) pages.push([`${OLD_ENGLISH_PREFIX}${path}index.html`.slice(1), sendOn("en", urlOf(path, "en"))]);
+  for (const [from, to] of Object.entries(MOVED_PATHS)) pages.push([`${OLD_ENGLISH_PREFIX}${from}index.html`.slice(1), sendOn("en", urlOf(to, "en"))]);
   const urls = built.map(({ language, page }) => `  <url><loc>${urlOf(page.path, language)}</loc></url>`);
-  await put(
+  pages.push([
     "sitemap.xml",
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
-  );
-  await put("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+  ]);
+  pages.push(["robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`]);
+  // A page written twice (two entries at one address) would be written by whichever came last: never on purpose.
+  const twice = pages.map(([file]) => file).filter((file, i, all) => all.indexOf(file) !== i);
+  if (twice.length) throw new Error(`build: ${twice.length} pages written twice: ${twice.slice(0, 3).join(", ")}`);
+  await putAll(pages);
 }
 
 /** A page that sends on to `target` at once: GitHub Pages can't answer 301, and Google takes this as one. */
@@ -799,13 +807,27 @@ async function toMediaHost(site: Site, { origin, files, listed }: MediaFiles) {
     if (sample) for (const problem of await checkMediaHost(origin, sample, new URL(siteUrl).origin)) console.warn(`warning: ${problem}`);
     return;
   }
-  await rm(MEDIA_OUT, { recursive: true, force: true });
   await mkdir(join(MEDIA_OUT, "static"), { recursive: true });
   // Those only on R2 come from the second copy on this computer (tools/mediaStore.ts), fetched once where it lacks them.
   const all = new Map(files);
   for (const [key, { path }] of listed) all.set(key, (await localMp3(path)) ?? path);
-  await Promise.all([...all].map(([key, path]) => link(path, join(MEDIA_OUT, key)).catch(() => copyFile(path, join(MEDIA_OUT, key)))));
-  console.log(`media host (dry run): ${all.size} files, ${megabytes} MB for ${origin}, not uploaded; linked into media-out/`);
+  // Like out/, media-out/ is changed only where this build differs: each file is named by its content, so one there is
+  // the same file. Emptied and linked anew, its 41,000 files took 15 s of every dry build (code review,
+  // December 2026). A file is linked or copied under a temp name and renamed, so a build cut off leaves no half a copy.
+  const there = new Set((await readdir(join(MEDIA_OUT, "static"))).map((name) => `static/${name}`));
+  await inParallel(
+    [...there].filter((key) => !all.has(key)),
+    32,
+    (key) => rm(join(MEDIA_OUT, key), { force: true }),
+  );
+  const missing = [...all].filter(([key]) => !there.has(key));
+  await inParallel(missing, 32, async ([key, path]) => {
+    const part = `${join(MEDIA_OUT, key)}.part-${process.pid}`;
+    await rm(part, { force: true });
+    await link(path, part).catch(() => copyFile(path, part));
+    await rename(part, join(MEDIA_OUT, key));
+  });
+  console.log(`media host (dry run): ${all.size} files, ${megabytes} MB for ${origin}, not uploaded; ${missing.length} linked anew into media-out/`);
 }
 
 /** The most out/ may weigh, in MB: GitHub Pages publishes at most 1 GB, and the deploy should fail long before. */

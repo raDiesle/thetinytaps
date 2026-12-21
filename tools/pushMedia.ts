@@ -5,6 +5,7 @@ import { missingSettings, mediaHost, uploadForGood } from "./media";
 import { contentHash, LIST_NAME, listOf, mediaKey, mp3Format, writeList } from "./mediaList";
 import { checkOnHost, everyListedMp3, mediaCheck } from "./mediaCheck";
 import { keep, pullMedia, storedAt, storeFolder } from "./mediaStore";
+import { inParallel } from "./parallel";
 
 // `bun run media push`: takes every new or changed MP3 below src/ to Cloudflare R2 and out of the repository (A-68,
 // tools/mediaList.ts). One after the other, each file is uploaded, read back and compared, copied into the second copy
@@ -50,7 +51,6 @@ async function push() {
   const bucket = mediaHost(process.env, [])?.bucket;
   if (!bucket) return fail("media: the R2 settings are incomplete");
   const done: string[] = [];
-  let next = 0;
   const one = async (path: string) => {
     const file = join(ROOT, path);
     const bytes = new Uint8Array(readFileSync(file));
@@ -66,11 +66,7 @@ async function push() {
     done.push(path);
   };
   try {
-    await Promise.all(
-      Array.from({ length: 8 }, async () => {
-        while (next < files.length) await one(files[next++]);
-      }),
-    );
+    await inParallel(files, 8, one);
   } finally {
     if (done.length) {
       // What git knew of them leaves its index too; the lists go in.
