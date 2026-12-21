@@ -47,6 +47,12 @@ test("the lockfile is text, and the deploy installs exactly what it says", () =>
   for (const flag of ["--no-verify", "--trust", "pm trust"]) expect(deploy).not.toContain(flag);
 });
 
+test("the lockfile records the empty trustedDependencies of package.json", () => {
+  // Without it every `bun install` in a fresh worktree wrote the line into bun.lock and left it uncommitted there
+  // (December 2026), and a frozen install would refuse a lockfile out of step with package.json.
+  expect(readFileSync(join(ROOT, "bun.lock"), "utf8")).toContain('"trustedDependencies": [],');
+});
+
 test("Bun is the only package manager", () => {
   expect(pkg.packageManager).toStartWith("bun@");
   expect(existsSync(join(ROOT, "bun.lock"))).toBe(true);
