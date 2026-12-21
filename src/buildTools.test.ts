@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DEV_FILES, mapModule, PRODUCTION } from "../tools/appPlugin";
 import { isTest } from "./testSources";
@@ -47,6 +47,16 @@ test("a `?glob` pattern has one extension and no braces, which Bun can't load", 
   for (const { file, text } of code)
     for (const [, pattern] of text.matchAll(/from "([^"]*)\?glob"/g)) if (/[{},]/.test(pattern) || !/\*\.\w+$/.test(pattern)) wrong.push(`${file}: ${pattern}`);
   expect(wrong).toEqual([]);
+});
+
+test("the font's files lie in the repository with their licence, not in a package (A-83)", () => {
+  // A package that only delivered two font files was one more thing to install and trust (study abhaengigkeiten).
+  const source = readFileSync(join(SRC, "styles", "font.css"), "utf8");
+  const paths = [...source.matchAll(/url\("([^"]+\.woff2)"\)/g)].map((match) => match[1]);
+  expect(paths).toEqual(["fonts/fredoka-latin-ext-wght-normal.woff2", "fonts/fredoka-latin-wght-normal.woff2"]);
+  for (const path of paths) expect(existsSync(join(SRC, "styles", path))).toBe(true);
+  expect(readFileSync(join(SRC, "styles", "fonts", "OFL.txt"), "utf8")).toContain("SIL Open Font License, Version 1.1");
+  expect(readFileSync(join(SRC, "video", "kanal", "banner.html"), "utf8")).not.toContain("node_modules");
 });
 
 test("fonts leave the start stylesheet as files of their own: embedded, they held up every page's first picture (R-P5)", async () => {

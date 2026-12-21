@@ -31,7 +31,7 @@ Bun does everything: installs, runs the scripts and tools (`[run] bun = true`, n
 registry, only versions at least 3 days old (`minimumReleaseAge`), no install scripts (also none of Bun's built-in
 trusted list: `trustedDependencies: []`), no packages fetched on the fly, a text lockfile, and no lifecycle or
 `pre…`/`post…` scripts in `package.json`, which `bun run` would run unseen around another (a step goes into the
-script itself). Why each package is there and whether to replace it: study `abhaengigkeiten`. Never loosen these; add a package with `bun add --exact <name>` (`-d` for tools), never with `bunx`
+script itself). Why each package is there and whether to replace it: study `abhaengigkeiten`. Never loosen these; a version younger than three days only when the user names it, for that one command (`bun add --exact --minimum-release-age=0 <name>@<version>`, as html-to-image 2.0.1 on 21 December 2026), never by lowering `minimumReleaseAge` or excluding a package in `bunfig.toml` (the frozen install of the deploy takes what the lockfile holds); the app's font is no package but `src/styles/fonts/` with its licence; add a package with `bun add --exact <name>` (`-d` for tools), never with `bunx`
 or `bun x`, which fetch past the lockfile. Tests import from `bun:test`.
 What a bundler adds to the code comes from one Bun plugin (`tools/appPlugin.ts`), used alike by build, dev server
 (`bunfig.toml`, `[serve.static]`) and tests (`src/testPreload.ts`): a folder of files is `import files from

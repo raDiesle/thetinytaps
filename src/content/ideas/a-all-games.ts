@@ -783,6 +783,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Aus der Recherche „abhaengigkeiten“ (21. Dezember 2026): html-to-image 2.0.0 erschien am 21. Dezember 2026 und darf erst nach drei Tagen installiert werden (`minimumReleaseAge`). Ab dem 25. Dezember die Änderungen von 2.0 lesen, `bun add --exact html-to-image@2.…` und den Ausdruck („Zum Ausdrucken“ der Belohnungstafel, `PosterPrint.tsx`) in Chrome und Safari als JPG speichern und ansehen; der doppelte Aufruf für Safari könnte dann entfallen. Passt 2.0 nicht, bei 1.11.13 bleiben.",
       why: "Die Bibliothek ist die einzige, die den Ausdruck als Bild macht; eine neue Hauptversion bringt Fehlerbehebungen, die Safari betreffen können.",
       effort: "S",
+      done: true,
+      partial:
+        "Am 21. Dezember 2026 auf ausdrücklichen Wunsch vor Ablauf der drei Tage installiert (Ausnahme nur für diesen einen Befehl, `bun add --exact --minimum-release-age=0 html-to-image@2.0.1`; `bunfig.toml` blieb bei drei Tagen): 2.0.1 statt 2.0.0. Die API für `toCanvas` blieb gleich; der Ausdruck der Belohnungstafel als JPG in Chrome geprüft. Safari ist noch offen (A-85).",
     },
     {
       id: "A-82",
@@ -791,6 +794,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Aus der Recherche „abhaengigkeiten“: Bun 1.5.0 erschien am 18. Dezember 2026; `package.json` nennt seit dem 21. Dezember bun@1.4.5 (der Deploy nimmt diese Version, `bun-version-file`), der Mac hat noch 1.4.3. Ab dem 22. Dezember die Release-Notes von 1.5 lesen (Bundler, `bun test`, `[install]`-Einstellungen, `Bun.serve`), auf dem Mac aktualisieren, `packageManager` auf die neue Version setzen, dann `bun run verify`, `bun run build --dry` und `bun run perf` gegen `main` am selben Tag.",
       why: "Mac und Deploy sollen dieselbe Bun-Version haben, und eine Version, die nicht mehr gepflegt wird, bekommt keine Sicherheitskorrekturen.",
       effort: "S",
+      done: true,
+      partial:
+        "Am 21. Dezember 2026 auf ausdrücklichen Wunsch vor Ablauf der drei Tage: Bun 1.5.0 auf dem Mac (`bun upgrade`) und in `packageManager`, also auch im Deploy. `bun run verify` und `bun run build --dry` liefen; `bun run perf` nicht, weil Bun nur baut und die Spiele im Browser laufen.",
     },
     {
       id: "A-83",
@@ -799,6 +805,9 @@ export const allGamesIdeas: IdeaArea = {
       text: "Aus der Recherche „abhaengigkeiten“: `@fontsource-variable/fredoka` liefert nur zwei Dateien, die `src/styles/font.css` aus `node_modules` holt (latin 29 KB, latin-ext 5 KB). Beide mit der Lizenz (SIL Open Font License 1.1, erlaubt das Weitergeben) nach `src/styles/fonts/` legen, die zwei `url(…)` dorthin zeigen lassen, das Paket entfernen und prüfen, dass `bun run build` die Schrift weiter vorlädt (`PRELOADED_FONT`, `buildTools.test.ts`).",
       why: "Ein Paket weniger, das aktualisiert und auf Angriffe über die Lieferkette geprüft werden muss, für eine Schrift, die sich nie ändert.",
       effort: "S",
+      done: true,
+      partial:
+        "Am 21. Dezember 2026: die zwei Dateien von 5.3.1 liegen mit `OFL.txt` in `src/styles/fonts/`, `font.css` und das Banner des YouTube-Kanals zeigen dorthin, das Paket ist entfernt; `buildTools.test.ts` prüft es, der Build lädt die Schrift weiter vor.",
     },
     {
       id: "A-84",
@@ -806,6 +815,14 @@ export const allGamesIdeas: IdeaArea = {
       title: "Die GitHub Actions des Deploys auf feste Commits festlegen",
       text: "Aus der Recherche „abhaengigkeiten“: `deploy.yml` nutzt `actions/checkout@v7`, `oven-sh/setup-bun@v2`, `actions/upload-pages-artifact@v5` und `actions/deploy-pages@v5` – Tags, die ihr Herausgeber jederzeit auf anderen Code zeigen lassen kann. GitHub rät, Actions auf den vollen Commit-Hash festzulegen (`uses: actions/checkout@<40 Zeichen> # v7.x`). Dann prüft `workflow.test.ts` die Hauptversionen am Kommentar; ein Update heißt, den Hash von Hand zu erneuern.",
       why: "Der Deploy hat Schreibrechte auf die Seite; eine gekaperte Action könnte dort beliebigen Code veröffentlichen.",
+      effort: "S",
+    },
+    {
+      id: "A-85",
+      emoji: "🧭",
+      title: "Ausdruck der Belohnungstafel mit html-to-image 2 in Safari prüfen",
+      text: "Rest von A-81: html-to-image 2.0.1 ist geprüft in Chrome, nicht in Safari (iPad, iPhone, Mac). Dort „Zum Ausdrucken“ öffnen, das JPG speichern und ansehen: fehlen Bilder, Schriften oder der gepunktete Weg der Sammeltafel? Fehlt nichts, `PosterPrint.tsx` vereinfachen – der zweite Aufruf von `toCanvas` für Safari und `inlineSvgStyles` könnten mit 2.0 entfallen (2.0 bringt eigene Behandlung von SVG-Stilen).",
+      why: "Viele Eltern nutzen ein iPad oder iPhone; ein leerer Ausdruck fiele dort erst beim Drucken auf.",
       effort: "S",
     },
   ],
