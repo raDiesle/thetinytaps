@@ -210,6 +210,12 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     text: "A friendly, bright room in a children's hospital, seen at a child's eye height: on the left a child's hospital bed with low side rails, white sheets and a light-blue blanket, right beside it a low fold-out bed for a parent with a green blanket, a small bedside cabinet with a lamp between them, a chair by a big window at the back, a cheerful painting of a smiling sun and clouds on the wall without any words; no medical machines, tubes or needles.",
     ref: BEARS,
   },
+  // „Bruno Goes to Hospital“ made long (21 December 2026): the way in, where the hospital is big and Bruno presses the
+  // elevator's button himself.
+  klinik_halle: {
+    text: "The big, bright entrance hall of a children's hospital, seen at a child's eye height: a very high ceiling and tall windows with daylight, a shiny light floor, a long reception counter of light wood on the left with nobody behind it, a few green plants in big pots, friendly painted animals (a giraffe and an elephant) on the walls, and on the right a pair of silver elevator doors with one big round button beside them; no signs, no words, no medical machines.",
+    ref: BEARS,
+  },
   narkose: {
     text: "The bright, calm room before the operation in a children's hospital: a hospital trolley bed with white sheets and a soft pillow in the middle, soft light, light-green walls with a painted rainbow and clouds without any words, a small low trolley beside the bed with the soft breathing mask on it; no needles, no syringes, no sharp tools, no blood, no machines with screens.",
     ref: BEARS,
