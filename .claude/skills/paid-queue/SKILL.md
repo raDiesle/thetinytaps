@@ -1,6 +1,6 @@
 ---
 name: paid-queue
-description: Run the open paid queue of Little Steps to Grow in a Claude cloud session – the approved ElevenLabs recordings (src/content/voiceQueue.ts) and sound effects (src/content/soundQueue.ts) and the Gemini pictures cheap now (src/content/pictureQueue.ts) – make them, check and cut them, finish each entry's `after`, take them out of the queues, verify, merge into main and push. Use in a Claude cloud session when the user says "/paid-queue", "run the queue", "Paid-Queue ausführen", "mach die offenen Aufnahmen und Bilder", or /management/ shows „Offen für Claude Cloud“. Never on the user's Mac (Zscaler blocks both services).
+description: Run the open paid queue of Little Steps to Grow in a Claude cloud session – the approved ElevenLabs recordings (src/content/voiceQueue.ts) and sound effects to find in ElevenLabs' sound library (src/content/soundQueue.ts) and the Gemini pictures cheap now (src/content/pictureQueue.ts) – make them, check and cut them, finish each entry's `after`, take them out of the queues, verify, merge into main and push. Use in a Claude cloud session when the user says "/paid-queue", "run the queue", "Paid-Queue ausführen", "mach die offenen Aufnahmen und Bilder", or /management/ shows „Offen für Claude Cloud“. Never on the user's Mac (Zscaler blocks both services).
 ---
 
 # Run the paid queue in Claude Cloud
@@ -30,10 +30,11 @@ retries of a picture or sound that came out wrong (step 4).
 3. Check the three keys and the four R2 settings are set (only that they are set – never print them; `bun run paid`
    refuses recordings and sounds without R2, since they never go into git: then tell the user which are missing), then `bun run paid` (in the background;
    it records, then makes the pictures). The voice script refuses unlicensed models and free accounts
-   (`requireLicense`): never work round that. Sound effects (`soundQueue.ts`, listed by the run): before the first one,
-   read ElevenLabs' own pages on sound effects (no Beta Service, and its terms allow publishing – root `CLAUDE.md`);
-   only then make each as `src/lib/sounds/README.md` says („Made with ElevenLabs“: prompt, seconds, influence, cut by
-   loudness to the sound itself, saved small) and add its row to the README's table.
+   (`requireLicense`): never work round that. Sound effects (`soundQueue.ts`, listed by the run) are
+   never generated with ElevenLabs (user decision, 21 December 2026): find each in ElevenLabs' free sound library
+   (elevenlabs.io/sound-effects) by its `search`, download it signed in to a paid account, and cut and save it as
+   `src/lib/sounds/README.md` („From ElevenLabs' sound library“) says, with its row and library page in the README's
+   table. Where no sound there fits, leave it queued and say so – never generate it instead.
 4. Look at everything made as `/bild-erzeugen` says (steps 3–5 there: what was asked, clean cut-outs, no text, judge as
    the user does, not stricter – and a story's picture beside its sentence, the entry's `use`, and the picture before it:
    does it show what the sentence says, in the same place?): every sheet in `.image-raw/` and every saved file; a recording or sound by its length

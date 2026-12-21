@@ -63,7 +63,8 @@ console.log(
     `${images ? cheap.length : 0} picture request${cheap.length === 1 ? "" : "s"} cheap now of ${waiting.length} waiting (src/content/pictureQueue.ts)`,
 );
 const sounds = voice ? SOUND_QUEUE.filter((sound) => !mp3Exists(resolve(ROOT, sound.file))) : [];
-if (sounds.length) console.log(`${sounds.length} sound effect${sounds.length === 1 ? "" : "s"} to make by hand (src/content/soundQueue.ts)`);
+if (sounds.length)
+  console.log(`${sounds.length} sound effect${sounds.length === 1 ? "" : "s"} to find in ElevenLabs' sound library (src/content/soundQueue.ts)`);
 if (!jobs.length && !pictures && !sounds.length) {
   console.log("nothing to make");
   process.exit(0);
@@ -106,7 +107,7 @@ if (images && waiting.length) {
 
 for (const sound of sounds) {
   console.log(`\n♪ ${sound.id} → ${sound.file}: ${sound.use}`);
-  console.log(`  "${sound.prompt}" (${sound.seconds} s, influence ${sound.influence}) – by hand, src/lib/sounds/README.md`);
+  console.log(`  look for "${sound.search}" (about ${sound.seconds} s) in ElevenLabs' sound library – never generated, src/lib/sounds/README.md`);
 }
 
 // What is left to do once a thing is made: the session that made it does it before committing.
