@@ -1143,7 +1143,10 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   search engines finds its code. A part loaded by its own `import()` that a built page opens with (a picture's scene)
   gets its modulepreload too (`sceneModules` in `tools/pageStart.ts`). A page's code is only ever loaded through
   `lazyPage` (`src/lib/lazyPage.ts`), which tries a failed download once more, under `PageErrorBoundary`, which shows
-  a paper page with the way back and „Again“ instead of an empty screen (code review, November 2026). Ahead of a tap only the service worker's start
+  a paper page with the way back and „Again“ instead of an empty screen (code review, November 2026). „Again“ after
+  a page or part failed to load reloads the page at its address, never asks for the code again in place: after a deploy
+  an old build's chunk is gone and the browser keeps a failed `import()` failed, so the tap did nothing and the child
+  was stuck (user feedback, December 2026; `PageErrorBoundary.test.tsx`). Ahead of a tap only the service worker's start
   (`shellFiles`) and the background song are fetched, after the page has loaded (`afterLoad`), the song only while music
   is on and the visitor doesn't save data.
 - **The app looks like a picture book a grown-up and a child read together** (A-20, area D on `/management/`,
