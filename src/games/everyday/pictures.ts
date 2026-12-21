@@ -195,7 +195,7 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     ref: BEARS,
   },
   spielplatz: {
-    text: "A friendly small playground in a park in daylight, seen at a child's eye height: on the left a sandpit with a low wooden edge, in the middle a wooden swing frame with two swings hanging on ropes, on the right a small red slide, green grass, a wooden bench at the back, a few round trees and a path.",
+    text: "A friendly small playground in a park in daylight, seen at a child's eye height: on the left a sandpit with a low wooden edge, in the middle a wooden swing frame, on the right a small red slide, green grass, a wooden bench at the back, a few round trees and a path.",
     ref: BEARS,
   },
   umzug: {
@@ -338,6 +338,14 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
   },
 };
 
+/**
+ * The one swing of „First You, Then Me“, drawn alike on every page (user feedback, 21 December 2026: a second swing
+ * tied up over the bar looked like a swing with two seats, came out differently on each page, and a free second swing
+ * would leave nothing to wait for). Matched by „single swing“; every other playground keeps its two swings.
+ */
+const ONE_SWING =
+  "The swing frame is a wooden A-frame: two slanted round wooden posts at each end and one round wooden top bar across them. From the middle of the top bar hangs one single swing: one flat red seat on two light ropes, the ropes tied round the bar side by side. It is the only swing in the whole picture: no second swing, no second seat, no empty ropes, nothing tied up or wound round the top bar. The frame and its swing look exactly like this on every page, only how high the seat swings changes.";
+
 /** What comes back from page to page, so it stays the same – each only once. */
 function thingsOf(page: EverydayPage): string[] {
   const things: string[] = [];
@@ -410,10 +418,8 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The toy digger is Tapsi's small yellow plastic toy excavator with a black arm and a little scoop, a toy for the sandpit; there is only one.");
   if (/bucket/.test(page.picture)) things.push("The sand bucket is Bruno's small red plastic toy bucket; there is only one.");
   if (/water bottle/.test(page.picture)) things.push("The water bottle is Papa's small green metal drinking bottle, cool to the touch; there is only one.");
-  if (/tied up over the top bar/.test(page.picture))
-    things.push(
-      "The swing frame is made of wood with two swings side by side, each a red seat on two ropes; only one can be used today: the second swing's seat is tied up over the top bar with its ropes wound round it, high out of reach, so nobody can sit on it. There is only one free swing.",
-    );
+  if (/single swing/.test(page.picture)) things.push(ONE_SWING);
+  else if (page.place === "spielplatz") things.push("The wooden swing frame has two swings side by side, each a red seat on two ropes.");
   if (/broccoli/.test(page.picture))
     things.push("The broccoli is one small green floret of cooked broccoli, like a tiny tree; there is only one on Bruno's plate.");
   if (/blue plate/.test(page.picture)) things.push("Bruno's plate is a round blue child's plate; there is only one.");
@@ -1102,9 +1108,57 @@ const MADE = new Set<string>([
   "geschwister-alle",
 ]);
 
-/** Every picture of the stories still to make. */
+/**
+ * Where a made picture drawn again waits until its `after` moves it over the old one: the queue counts a picture as made
+ * once its file exists, so a redo can't wait under the old name, and the game's `./bilder/*.webp?glob` doesn't look in
+ * here, so the story keeps playing with its old pictures until then.
+ */
+const REDO_DIR = `${DIR}/neu`;
+
+/** Stories whose made pictures are all drawn again: the day it was asked for and, in German for the grown-up, why. */
+const REDO: Record<string, { date: string; why: string }> = {
+  abwechseln: {
+    date: "2026-12-21",
+    why: "nur noch eine Schaukel, auf jeder Seite gleich gezeichnet (Rückmeldung: die hochgebundene zweite sah aus wie eine Schaukel mit zwei Sitzen, sah auf jeder Seite anders aus, und eine freie zweite ließe nichts zu warten); Bruno war auf Seite 1 hellbraun und auf zwei Seiten fast schwarz",
+  },
+};
+
+/** Bruno as „A Baby Is Coming“ drew him dark brown, the reference that fixed a light Bruno there (`CLAUDE.md`). */
+const DARK_BRUNO = `${DIR}/geschwister-neuigkeit.webp`;
+
+/** Said where `DARK_BRUNO` is a reference: it gives Bruno's fur and face, never its room or its grown-ups. */
+const DARK_BRUNO_LOOK =
+  "The last reference picture shows only what Bruno looks like – the small cub in the red T-shirt and blue dungarees on the sofa: draw Bruno with exactly that dark-brown fur and face, neither lighter nor black; take nothing else from that picture, not its room, not its grown-ups.";
+
+/** A made page of a `REDO` story, drawn again under `REDO_DIR` from the story's redone pages. */
+function redone(story: EverydayStory, page: EverydayPage): QueuedPicture {
+  const { date, why } = REDO[story.id];
+  const picture = everydayPicture(story, page);
+  const ownPage = (file: string) => (file.startsWith(`${DIR}/${story.id}-`) ? file.replace(DIR, REDO_DIR) : file);
+  const bruno = page.cast.includes("bruno");
+  const ref = (picture.ref ?? []).map(ownPage);
+  // A later page is drawn from the story's redone first page: say so, so the place and what comes back keep its look.
+  const later = ref[0]?.startsWith(REDO_DIR)
+    ? [
+        "Keep the place and everything in it exactly as in the first reference picture: the same sandpit, swing frame and its one swing, slide, bench, trees and path at the same places.",
+      ]
+    : [];
+  const added = [...later, ...(bruno ? [DARK_BRUNO_LOOK] : [])];
+  return {
+    ...picture,
+    id: `${picture.id}-neu`,
+    file: ownPage(picture.file),
+    use: `${picture.use} – neu gemalt: ${why}`,
+    prompt: picture.prompt.replace(END, [...added, END].join(" ")),
+    ref: [...ref, ...(bruno ? [DARK_BRUNO] : [])],
+    after: `Anschauen, ob es zu den anderen neuen Seiten passt (${why.split(" (")[0]}; Bruno dunkelbraun), dann über ${picture.file} schieben und die alte damit ersetzen. Wenn damit alle Bilder von „${story.id}“ neu da sind: ihren Eintrag aus \`REDO\` in src/games/everyday/pictures.ts nehmen, \`bun run previews alltagsgeschichten --url <Dev-Server>\` für die Karte (Bild „${story.cover}“) und \`bun run share ${story.id}\` für die Bilder geteilter Links, beides anschauen.`,
+    date,
+  };
+}
+
+/** Every picture of the stories still to make, and the made ones drawn again. */
 export const EVERYDAY_PICTURE_QUEUE: QueuedPicture[] = EVERYDAY_STORIES.flatMap((story) =>
   pagesOf(story)
-    .filter((page) => !MADE.has(`${story.id}-${page.id}`))
-    .map((page) => everydayPicture(story, page)),
+    .filter((page) => !MADE.has(`${story.id}-${page.id}`) || REDO[story.id])
+    .map((page) => (REDO[story.id] && MADE.has(`${story.id}-${page.id}`) ? redone(story, page) : everydayPicture(story, page))),
 );

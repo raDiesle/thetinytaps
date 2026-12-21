@@ -179,11 +179,27 @@ describe("Geschichten aus dem Alltag", () => {
     const pages = EVERYDAY_STORIES.flatMap((story) => pagesOf(story).map((page) => `${story.id}-${page.id}`));
     for (const page of pages)
       expect(EVERYDAY_PICTURE_QUEUE.some((p) => p.id === page) || existsSync(new URL(`./bilder/${page}.webp`, import.meta.url)), page).toBe(true);
-    for (const picture of EVERYDAY_PICTURE_QUEUE) expect(pages, picture.id).toContain(picture.id);
+    // A made page drawn again waits as „<page>-neu“ in `bilder/neu/`, beside its old picture, which plays until then.
+    for (const picture of EVERYDAY_PICTURE_QUEUE) expect(pages, picture.id).toContain(picture.id.replace(/-neu$/, ""));
     for (const picture of EVERYDAY_PICTURE_QUEUE) {
-      expect(picture.file).toStartWith("src/games/everyday/bilder/");
+      expect(picture.file).toStartWith(picture.id.endsWith("-neu") ? "src/games/everyday/bilder/neu/" : "src/games/everyday/bilder/");
+      if (picture.id.endsWith("-neu")) expect(existsSync(new URL(`./bilder/${picture.id.replace(/-neu$/, "")}.webp`, import.meta.url)), picture.id).toBe(true);
       expect(picture.prompt, picture.id).toContain("No text");
     }
+  });
+  // „First You, Then Me“ has one swing, drawn alike on every page (user feedback, 21 December 2026): a second one tied
+  // up over the bar looked like a swing with two seats and came out differently on each page.
+  test("the turn-taking story's playground has one swing, described alike on every page", () => {
+    const story = EVERYDAY_STORIES.find((s) => s.id === "abwechseln");
+    if (!story) throw new Error("abwechseln");
+    const swings = pagesOf(story).map((page) => {
+      const prompt = everydayPicture(story, page).prompt;
+      expect(page.picture, page.id).toContain("single swing");
+      expect(prompt, page.id).not.toMatch(/two swings|second swing is|tied up over/);
+      return prompt.match(/The swing frame is a wooden A-frame[\s\S]*?only how high the seat swings changes\./)?.[0];
+    });
+    expect(swings[0]).toBeDefined();
+    for (const swing of swings) expect(swing).toBe(swings[0]);
   });
   // A thing's match word in `thingsOf` must catch only its own pages: „flash of light“ for the New Year's fireworks
   // would have caught the thunder story's „flash of lightning“ and told Gemini about fireworks in a thunderstorm.

@@ -126,6 +126,14 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the
   pages as the book reads them (`withPictures`), so they always agree.
+- **Never show a thing „out of use“ to explain why there is only one** (user feedback, 21 December 2026, „First You,
+  Then Me“): a second swing tied up over the bar came out as one swing with two seats, differently on every page, and
+  a free second one would have left nothing to wait for. Show only the one (`ONE_SWING`: one A-frame, one red seat, the
+  same on every page, checked in `everyday.test.ts`) and let the sentence say there is only one. A thing a story turns
+  on gets one exact description in `thingsOf`, said alike on every page.
+- Made pictures drawn again for a fault go on `REDO` in `pictures.ts` with the day and why: each page waits under
+  `bilder/neu/` (the game's glob doesn't look there, so the old picture plays until then), drawn from the story's
+  redone pages, and its `after` moves it over the old one and, once all are there, cuts the card and share pictures.
 - A thing that comes back in a picture is described once in `thingsOf` (`pictures.ts`), matched by its word in the
   page's picture text – keep that word unique to it: „cup“ once matched Lena's cup of tea and „blocks“ the words „no
   blocks“, which would have told Gemini about two coloured cups and a box of blocks that aren't there.
