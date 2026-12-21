@@ -1299,9 +1299,10 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
 - Each home category has a world of its own (`src/components/Worlds.tsx`): its page and its games' start screens show
   it behind the cards (`Sky` finds it from the address), its cards come in its family of colours (`data-world`), and its
   book's cover on the shelf shows a piece of it. A new category draws its world (`content.test.ts` checks).
-  Behind the cards a world stays plain: Lebendige Welten's meadow shows only its hills – the barn, fence and trees that
-  stood on it were clutter behind the menu and were taken out (user feedback, November 2026; `Worlds.test.ts`); never
-  bring back a drawn farm or trees there.
+  Behind the cards a world stays plain: only its ground – the meadow's hills, the room's floor and rug, the table – and
+  nothing standing on it. The barn, fence and trees on the meadow (user feedback, November 2026), and the toy chest and
+  teddy, sofa and lamp, toys and blocks of the other worlds (user feedback, 21 December 2026, from „Everyday Stories“)
+  were clutter behind the menu and were taken out (`Worlds.test.ts`); never bring back a drawn thing there.
   Every card has a `blurb`: one short line for grown-ups, shown only on tablets and computers with room for it – never
   on a picture book's cover, which shows its title and picture alone (user request, 17 December 2026; there the line is
   only the tooltip).

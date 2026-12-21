@@ -5678,12 +5678,12 @@
   padding-left: calc(var(--page-left) + 16px);
 }
 
-/* What grown-ups read below the chart is on the page too, and the room's floor and toys at its foot stay out (the chart fills it). */
+/* What grown-ups read below the chart is on the page too, and the room's floor at its foot stays out (the chart fills it). */
 :root .rw-page-screen > .page-foot {
   position: static;
 }
 
-:root .rw-page-screen > .sky :is(.world-thing, .world-floor) {
+:root .rw-page-screen > .sky .world-floor {
   display: none;
 }
 
