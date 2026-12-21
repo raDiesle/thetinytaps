@@ -1,5 +1,6 @@
 import soundFiles from "../sounds/*.mp3?glob";
 import { EFFECTS_GAIN } from "../loudness";
+import { failureMemory } from "../retryLater";
 import { silent } from "../silent";
 
 // The audio context, recorded sounds and the note helpers every synthesized sound is made of.
@@ -114,18 +115,15 @@ export function unlockAudio() {
 const RECORDING_URLS = new Map(Object.entries(soundFiles).map(([file, url]) => [file.replace(/\.mp3$/, ""), url]));
 const recordings = new Map<string, Promise<AudioBuffer | null>>();
 const loaded = new Map<string, AudioBuffer>();
-/** When a recording last failed to load (`performance.now()`), so it is not asked for again right away. */
-const failedAt = new Map<string, number>();
-
 /**
- * How long a recording that failed to load is left alone: every tap on its sound asks for it again (playRecorded), and
- * a child hammering a key offline must not send a request with each press.
+ * Recordings that failed to load, left alone for a while (retryLater.ts): every tap on its sound asks for it again
+ * (playRecorded), and a child hammering a key offline must not send a request with each press.
  */
-export const RECORDING_RETRY_MS = 5000;
+const failures = failureMemory();
 
 /**
  * Starts loading these recordings, so they are ready by the first tap; names without a file are skipped. One that
- * failed is forgotten and loaded again by a later call (after RECORDING_RETRY_MS): kept as failed, one flaky request
+ * failed is forgotten and loaded again by a later call (after `RETRY_AFTER_MS`): kept as failed, one flaky request
  * left only the synthesized sound for the whole visit.
  */
 export function loadRecordings(names: Iterable<string>) {
@@ -134,15 +132,14 @@ export function loadRecordings(names: Iterable<string>) {
   for (const name of names) {
     const url = RECORDING_URLS.get(name);
     if (!url || recordings.has(name)) continue;
-    const failed = failedAt.get(name);
-    if (failed !== undefined && performance.now() - failed < RECORDING_RETRY_MS) continue;
+    if (!failures.mayTry(name)) continue;
     const buffer = loadSound(url).then((decoded) => {
       if (decoded) {
         loaded.set(name, decoded);
-        failedAt.delete(name);
+        failures.loaded(name);
       } else {
         recordings.delete(name);
-        failedAt.set(name, performance.now());
+        failures.failed(name);
       }
       return decoded;
     });

@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GoodNight } from "@/components/GoodNight";
 import { CardPicture, pictureCard } from "@/components/GameCard";
-import { EndShown, GameExit, InnerBack, LeaveGame, LeavesToShelf, useInnerBackState, usePlayGuards } from "@/components/gameExit";
+import { EndShown, GameExit, InnerBack, LeaveGame, useInnerBackState, usePlayGuards } from "@/components/gameExit";
 import { LevelOnScreen, useLevelAddress, useLevelSync } from "@/components/gameLevelAddress";
 import { LevelMenu } from "@/components/LevelMenu";
 import { MenuHead } from "@/components/MenuTop";
@@ -30,7 +30,7 @@ import { forwardNearTaps } from "@/lib/tapTargets";
 import { hush as hushVoice } from "@/lib/voice";
 
 // Leaving, the level's address and play time live in modules of their own; games keep importing their hooks from here.
-export { useEndShown, useInnerBack, useLeaveGame, useLeavesToShelf } from "@/components/gameExit";
+export { useEndShown, useInnerBack, useLeaveGame } from "@/components/gameExit";
 export { useLevelOnScreen } from "@/components/gameLevelAddress";
 export { useCountsPlaytime } from "@/components/playtimeUi";
 
@@ -324,10 +324,13 @@ export function GameShell({
     // The page turns back from the game to its menu: as many pages as lie between them, or the book
     // closes and goes back on the shelf.
     if (!returnTo && !playBackTo && menu === "/") putBookBack(location.pathname, leave);
-    else turnPageWith("back", leave, !returnTo && !playBackTo && menu ? pagesBetween(location.pathname, menu) : 1);
+    else turnPageWith("back", leave, !returnTo && !playBackTo && menu ? pagesBetween(location.pathname, menu) : 1, { leaving: true });
   };
   const stopRef = useRef(stop);
   stopRef.current = stop;
+  // The same function on every render, so the games' `useLeaveGame` don't draw again whenever the shell does (the
+  // dusk deepening each second before good night).
+  const [leaveGame] = useState(() => () => stopRef.current());
 
   usePlayGuards(playing, () => {
     if (innerBack.current) goInnerRef.current();
@@ -357,16 +360,14 @@ export function GameShell({
         {playtime.goodNight ? (
           <GoodNight />
         ) : (
-          <LeaveGame value={stop}>
-            <LeavesToShelf value={toShelf}>
-              <EndShown value={setEnded}>
-                <InnerBack value={setInnerBack}>
-                  <LevelOnScreen value={setOnScreen}>
-                    <CountsPlaytime value={!free}>{children}</CountsPlaytime>
-                  </LevelOnScreen>
-                </InnerBack>
-              </EndShown>
-            </LeavesToShelf>
+          <LeaveGame value={leaveGame}>
+            <EndShown value={setEnded}>
+              <InnerBack value={setInnerBack}>
+                <LevelOnScreen value={setOnScreen}>
+                  <CountsPlaytime value={!free}>{children}</CountsPlaytime>
+                </LevelOnScreen>
+              </InnerBack>
+            </EndShown>
           </LeaveGame>
         )}
         {!free && !playtime.goodNight && playtime.dusk > 0 && <Dusk level={playtime.dusk} />}

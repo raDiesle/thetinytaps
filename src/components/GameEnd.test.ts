@@ -81,7 +81,6 @@ test("the end of a level has no way back of its own: the corner's ✕ is it", as
   expect(end).toMatch(/\{!once && onAgain && \(/);
   const shell = await Bun.file("src/components/GameShell.tsx").text();
   expect(shell).toMatch(/<EndShown value=\{setEnded\}>/);
-  expect(shell).toMatch(/<LeavesToShelf value=\{toShelf\}>/);
   // The corner while playing lives in gameExit.tsx, which GameShell hands `ended` and `toShelf`.
   expect(shell).toMatch(/<GameExit\b[^>]*\bended=\{ended\}[^>]*\btoShelf=\{toShelf\}/);
   const exit = await Bun.file("src/components/gameExit.tsx").text();

@@ -1,4 +1,5 @@
 import pictures from "./bilder/*.webp?glob";
+import { readStored, writeStored } from "@/lib/storage";
 import { type Family, READER_FILES } from "./readerPictures";
 
 /** Their cut-out pictures (Gemini, `bilder/`). */
@@ -15,13 +16,9 @@ let visit: number | undefined;
 /** This visit's number, read and counted once per page load (0 where storage is unavailable). */
 function visitNumber(): number {
   if (visit !== undefined) return visit;
-  visit = 0;
-  try {
-    visit = Number(localStorage.getItem(VISITS_KEY)) || 0;
-    localStorage.setItem(VISITS_KEY, String(visit + 1));
-  } catch {
-    // No storage: the parents read, as on a first visit.
-  }
+  // No storage: the parents read, as on a first visit. The count is a plain number, which JSON reads and writes alike.
+  visit = Number(readStored(VISITS_KEY, 0)) || 0;
+  writeStored(VISITS_KEY, visit + 1);
   return visit;
 }
 

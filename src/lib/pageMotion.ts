@@ -38,18 +38,31 @@ export function isEntrance(effect: EffectLike | null) {
   return Number.isFinite(end) && end <= ENTRANCE_MS && String(effect.getKeyframes()[0]?.opacity) === "0";
 }
 
+/**
+ * Animations already looked at and found no entrance (a game's endless sway, a menu's own): asked once, not again in
+ * every frame of the motion, where `getKeyframes` and `closest` for each of a busy picture's animations cost an old
+ * phone time the turning page needs.
+ */
+let noEntrances = new WeakSet<Animation>();
+
 /** Shows the pictures of a game's page whole while it moves: their entrances are over at once, never played after it. */
 function showEntrances() {
   if (typeof document === "undefined" || typeof document.getAnimations !== "function") return;
   for (const animation of document.getAnimations()) {
+    if (animation.playState === "finished" || noEntrances.has(animation)) continue;
     const effect = animation.effect as KeyframeEffect | null;
-    if (animation.playState !== "finished" && effect?.target?.closest(".play-area") && isEntrance(effect)) animation.finish();
+    if (effect?.target?.closest(".play-area") && isEntrance(effect)) animation.finish();
+    else noEntrances.add(animation);
   }
 }
 
 /** While the page moves, every frame shows what has just come onto it whole (a round may come mid-motion). */
 function showEntrancesWhileMoving() {
-  if (running.get() === 0 || typeof requestAnimationFrame !== "function") return;
+  if (running.get() === 0 || typeof requestAnimationFrame !== "function") {
+    // The next motion looks afresh: an element may have moved into the game's picture meanwhile.
+    noEntrances = new WeakSet();
+    return;
+  }
   showEntrances();
   requestAnimationFrame(showEntrancesWhileMoving);
 }

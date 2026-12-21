@@ -56,7 +56,7 @@ test("a voice's list of files that failed to come is not fetched again at every 
 });
 
 test("every loader that forgets a failure to try again later asks the failure memory first", () => {
-  for (const file of ["voice.ts", "lazyPart.ts", "preloadPages.ts", "../games/scenes/catalog.ts"]) {
+  for (const file of ["voice.ts", "lazyPart.ts", "preloadPages.ts", "sfx/core.ts", "musicFile.ts", "../games/scenes/catalog.ts"]) {
     expect(readFileSync(new URL(file, import.meta.url), "utf8")).toContain("failureMemory()");
   }
 });

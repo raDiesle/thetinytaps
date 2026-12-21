@@ -113,7 +113,7 @@ export function useLevelSync({
       stopSpeaking();
       hushVoice();
       exitKidMode();
-      turnPageWith("back", () => setPlaying(false));
+      turnPageWith("back", () => setPlaying(false), 1, { leaving: true });
     }
   }, [addressed]);
 
