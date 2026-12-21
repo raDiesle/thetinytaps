@@ -124,7 +124,7 @@ export const FLYING: EverydayStory = {
           place: "flughafen",
           cast: ["tapsi", "mama", "papa_fuchs"],
           picture:
-            "Tapsi stands at the big glass wall at the back with both paws on the glass, the small backpack on the back, and looks at the white plane standing outside, amazed; Papa stands beside Tapsi and points at the plane; Mama stands just behind them, smiling.",
+            "Seen from behind and a little from the side, Tapsi stands right at the big glass wall at the back of the hall, both paws and the nose pressed against the glass, the small backpack on the back, looking out at the white plane standing outside, amazed (the glass wall is the hall's own back wall, no glass pane stands inside the hall); Papa stands beside Tapsi and points at the plane; Mama stands just behind them, smiling.",
         },
         {
           id: "warten",
@@ -148,7 +148,7 @@ export const FLYING: EverydayStory = {
           place: "flughafen",
           cast: ["tapsi", "mama", "papa_fuchs"],
           picture:
-            "Tapsi, the small backpack on the back, holds Papa's paw and walks proudly towards an open glass door in the big glass wall at the back, the white plane waiting outside; Mama walks beside them.",
+            "Seen from behind: Tapsi, the small backpack on the back, holds Papa's paw and walks away from the viewer towards the open glass door in the big glass wall at the back, Tapsi's face turned up to Papa, proud and happy; through the open door the white plane waits outside; Mama walks beside them.",
         },
       ],
     },

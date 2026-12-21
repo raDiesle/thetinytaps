@@ -202,7 +202,7 @@ export const PAPA_AWAY: EverydayStory = {
           place: "zuhause",
           cast: ["bruno", "mama_baer", "papa"],
           picture:
-            "Evening lamp light; Bruno kneels on the sofa and holds his crayon drawing (a big brown bear, a small brown bear and a big yellow moon) up to the tablet Mama Bear holds; on its screen Papa Bear is seen small, laughing; Mama Bear smiles.",
+            "Evening lamp light, the window dark; Mama Bear sits on the sofa beside Bruno, exactly as on the page before, holding the tablet turned towards Bruno; Bruno kneels on the sofa next to her and holds his crayon drawing (a big brown bear, a small brown bear and a big round yellow moon) right up in front of the tablet's screen; on the screen Papa Bear is seen small, laughing; Mama Bear smiles.",
         },
       ],
     },

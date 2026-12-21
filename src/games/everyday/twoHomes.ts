@@ -94,7 +94,7 @@ export const TWO_HOMES: EverydayStory = {
           place: "mos_papa",
           cast: ["mo"],
           picture:
-            "Night: Mo lies awake in the small bed in pyjamas, eyes wide open, holding the knitted elephant close to his face and whispering to it; the small lamp on the night table glows softly, the window shows the dark night sky.",
+            "Night, a close view of the same small bed as in the reference picture, in the middle of the picture: Mo lies awake in it in pyjamas, the biggest thing in the picture, eyes wide open, holding the knitted elephant right at his mouth and whispering to it, his face and the elephant plainly seen; the small lamp on the night table glows softly, the window shows the dark night sky.",
         },
         {
           id: "da",
@@ -177,7 +177,7 @@ export const TWO_HOMES: EverydayStory = {
           place: "mos_mama",
           cast: ["mo", "mos_mama", "mos_papa"],
           picture:
-            "By the open red front door Mo holds the knitted elephant up to his mouth and whispers to it, with one paw already in Mo's papa's paw; Mo's papa holds the small travel bag in his other paw; Mo's mama kneels beside them and strokes Mo's head goodbye.",
+            "By the open red front door Mo holds the knitted elephant right up at his mouth, its ear at his lips, and whispers to it, with one paw already in Mo's papa's paw; Mo's papa holds the small travel bag in his other paw; Mo's mama kneels beside them and strokes Mo's head goodbye.",
         },
       ],
     },
@@ -227,7 +227,7 @@ export const TWO_HOMES: EverydayStory = {
           place: "kita_garten",
           cast: ["mo", "mia"],
           picture:
-            "The daycare garden on a sunny summer afternoon, colourful paper garlands hanging in the big tree: Mo stands at the low wooden fence on tiptoe and looks out, holding the door drawing in one paw and the knitted elephant under the other arm; Mia stands beside Mo and smiles.",
+            "The daycare garden on a sunny summer afternoon, colourful paper garlands hanging in the big tree: Mo stands on the grass at the gate in the low wooden fence at the back of the garden, on tiptoe, looking out over it, holding the door drawing in one paw and the knitted elephant under the other arm; Mia stands on the grass beside Mo and smiles; the sandpit lies empty in the front, nothing stands in it.",
         },
         {
           id: "kommen",

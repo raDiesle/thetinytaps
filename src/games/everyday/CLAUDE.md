@@ -144,8 +144,13 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
 - A reference picture with a cub in it (`buch-baeren`, `buch-oma-baer`) hands its cub on: the light-brown cub there
   made Bruno light brown on six pages of „A Baby Is Coming“ and gave him Grandma's picture book (16 December 2026). So
   such a picture is said to give only the grown-ups' look (`BEARS_ONLY_LOOK`, `GRANDMA_ONLY_LOOK`), and Bruno's fur is
-  looked at on every page made – a page drawn from one with a light Bruno is light too. Where it still comes out light,
-  a second reference with the dark Bruno (`geschwister-neuigkeit`) beside the room's picture fixed it.
+  looked at on every page made – a page drawn from one with a light Bruno is light too. The family picture itself made
+  Bruno, Mama and Papa Bear light brown on nine of the pages made on 21 December 2026 (the hospital, the pool, the
+  playground, the potty story), and a chapter book's room or a page without Mama Bear did the same: so every page
+  drawing one of the bear family that its reference page doesn't show gets the dark family (`DARK_BEARS`,
+  `geschwister-neuigkeit`) as a reference too, told it gives only their fur (`DARK_BEARS_LOOK`, checked in
+  `everyday.test.ts`). The stories made on 8 December keep the lighter Bruno they were drawn with: redraw a whole story
+  or none of it, never a few pages, so Bruno doesn't change colour within it.
 - **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
   stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
   the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight

@@ -173,7 +173,7 @@ export const BYE_LOTTA: EverydayStory = {
           place: "kita_raum",
           cast: ["tapsi", "mia", "bruno"],
           picture:
-            "On the play rug Bruno and Tapsi build a tall tower of wooden blocks together, Bruno happily putting one more on top; Mia sits on the rug beside them and helps hold it.",
+            "On the play rug Bruno and Tapsi build a tall tower of wooden blocks together, both plainly seen: Bruno kneels on one side of the tower and waves at Tapsi with one paw, happily putting one more block on top with the other; Tapsi kneels on the other side, laughing; Mia sits on the rug beside them and helps hold it.",
         },
         {
           id: "vermissen",
@@ -219,7 +219,7 @@ export const BYE_LOTTA: EverydayStory = {
           place: "kita_flur",
           cast: ["tapsi", "mama", "mia"],
           picture:
-            "Tapsi, still holding Mama's paw, looks up at the small framed photo on the wall beside the hook below the yellow star sign and takes a deep breath, tears on the cheeks but calmer now; Mama in her red coat crouches beside Tapsi; Mia kneels close by.",
+            "Tapsi, still holding Mama's paw, turns the head up and to the side towards the small framed photo on the wall, close beside Tapsi at Tapsi's eye line by the hook below the yellow star sign; Tapsi is seen half in profile, eyes plainly on the photo, chest lifted in a deep breath, tears on the cheeks but calmer now; Mama in her red coat crouches beside Tapsi; Mia kneels close by.",
         },
         {
           id: "lok",

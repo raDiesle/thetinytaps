@@ -220,6 +220,24 @@ describe("Geschichten aus dem Alltag", () => {
       }
   });
 
+  // Drawn from the family picture, a chapter book's room or a page without them, the bears came out light brown on nine
+  // pages made on 21 December 2026: every page drawing one of the bear family that its reference doesn't show is given
+  // the dark family's picture too, and told it gives only their fur.
+  test("the bear family is drawn dark brown wherever no page of theirs shows them", () => {
+    const dark = "src/games/everyday/bilder/geschwister-neuigkeit.webp";
+    const family = ["bruno", "mama_baer", "papa"] as const;
+    for (const job of EVERYDAY_PICTURE_QUEUE) {
+      const story = EVERYDAY_STORIES.find((s) => job.id.startsWith(`${s.id}-`));
+      const page = story && pagesOf(story).find((p) => job.id === `${story.id}-${p.id}`);
+      if (!story || !page || !family.some((c) => page.cast.includes(c))) continue;
+      const refs = [job.ref ?? []].flat();
+      const base = pagesOf(story).find((p) => refs[0] === `src/games/everyday/bilder/${story.id}-${p.id}.webp`);
+      if (base && family.every((c) => !page.cast.includes(c) || base.cast.includes(c))) continue;
+      expect(refs, job.id).toContain(dark);
+      if (refs[0] !== dark) expect(job.prompt, job.id).toContain("shows only the colour of their fur");
+    }
+  });
+
   // Gentle and true (U ideas): nothing scolds, threatens or calls the child good or naughty.
   test("nothing scolds, threatens or praises the child for being good", () => {
     const words = /\b(naughty|bad boy|bad girl|good boy|good girl|or else|shame|stop crying|big boys|big girls)\b/i;

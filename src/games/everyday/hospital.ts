@@ -53,7 +53,7 @@ export const HOSPITAL: EverydayStory = {
           place: "zuhause",
           cast: ["bruno", "papa"],
           picture:
-            "Bruno kneels on the rug playing hospital: his small brown plush teddy lies on a soft cushion like a patient, and Bruno holds a plain white paper cup over his own nose and mouth like a mask, cheeks puffed out, blowing hard; Papa Bear kneels beside him and laughs.",
+            "Bruno kneels on the rug playing hospital: his small brown plush teddy lies on a soft cushion like a patient, and Bruno holds a plain white paper cup over his own nose and mouth like a mask, the cup covering both his nose and mouth, his cheeks puffed out wide, blowing hard (not drinking); Papa Bear kneels beside him and laughs.",
         },
         {
           id: "packen",
@@ -311,7 +311,7 @@ export const HOSPITAL: EverydayStory = {
           place: "sprechzimmer",
           cast: ["bruno", "papa", "aerztin"],
           picture:
-            "Bruno sits on Papa Bear's lap on the chair beside the examination couch; the doctor carefully unwinds the soft white bandage from his head; Bruno feels his free ear with one paw, surprised and relieved; Papa Bear holds him round the tummy and smiles.",
+            "Bruno sits on Papa Bear's lap on the chair beside the examination couch; the doctor holds the soft white bandage, already half unwound, hanging loose from her paw; one of Bruno's ears is free again, and Bruno touches that free ear with his own paw, surprised and relieved; Papa Bear holds him round the tummy and smiles.",
         },
         {
           id: "spielplatz",
@@ -319,7 +319,7 @@ export const HOSPITAL: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "tapsi", "papa"],
           picture:
-            "In the sandpit Bruno, his ear healed and free again, holds both paws cupped over his own nose and mouth like a mask and puffs out his cheeks, showing Tapsi how to blow, proud and lively; Tapsi kneels opposite him, listening with wide fascinated eyes and puffing out its cheeks too; Papa Bear sits on the bench at the back and smiles.",
+            "In the sandpit Bruno, his ear healed and free again, his eyes open, holds both paws cupped over his own nose and mouth like a mask, his cheeks puffed out hard, showing Tapsi how to blow, proud and lively; Tapsi kneels opposite him, watching with wide fascinated eyes, Tapsi's cheeks puffed out too; Papa Bear sits on the bench at the back and smiles.",
         },
       ],
     },

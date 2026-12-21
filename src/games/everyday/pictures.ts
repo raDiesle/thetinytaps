@@ -16,6 +16,12 @@ export const pictureFile = (story: EverydayStory, page: EverydayPage) => `${DIR}
 
 /** The bear family as the app draws it, and Grandma Bear. */
 const BEARS = "src/components/bilder/buch-baeren.webp";
+/**
+ * Bruno, Mama Bear and Papa Bear on their sofa, all dark brown: given beside every page that draws the bear family
+ * without a page of theirs to copy, since the family picture (`BEARS`) and the chapter books' rooms made them light
+ * brown – on nine of the pages made on 21 December 2026 (`DARK_BEARS_LOOK`).
+ */
+const DARK_BEARS = "src/games/everyday/bilder/geschwister-neuigkeit.webp";
 const GRANDMA = "src/components/bilder/buch-oma-baer.webp";
 
 /** A bear's tail, said for every bear: Kita-Start's Mia once came with a fox's bushy tail. */
@@ -662,7 +668,11 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
   // Grandma's picture reads to a light-brown cub: Bruno came out light brown beside her and she read a book where the
   // page said she sings („geschwister-anruf“, „geschwister-vermissen“).
   const refs = refOf(story, page);
-  const bears = [...(refs.includes(BEARS) ? [BEARS_ONLY_LOOK] : []), ...(refs.includes(GRANDMA) ? [GRANDMA_ONLY_LOOK] : [])];
+  const bears = [
+    ...(refs.includes(BEARS) ? [BEARS_ONLY_LOOK] : []),
+    ...(refs.includes(GRANDMA) ? [GRANDMA_ONLY_LOOK] : []),
+    ...(refs.indexOf(DARK_BEARS) > 0 ? [DARK_BEARS_LOOK] : []),
+  ];
   return [
     place.text,
     ...redraw,
@@ -682,6 +692,10 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
 /** Said where the bear family's picture is a reference: it gives the bears' look, never its scene. */
 const BEARS_ONLY_LOOK =
   "The reference picture of the two bears shows only what the bears' fur and faces look like: take nothing else from it – not its picture book, not its pose, not its clothes. Every bear wears what this prompt says, and every character this prompt names is in the picture.";
+
+/** Said where the dark bear family's picture is a reference (`DARK_BEARS`): it gives their fur colour, never its scene. */
+const DARK_BEARS_LOOK =
+  "The reference picture of Bruno, Mama Bear and Papa Bear on a sofa shows only the colour of their fur: all three are dark brown, Bruno as dark as his parents – draw them so, also where another reference picture shows lighter bears. Take nothing else from it: not its sofa, room, light or poses, and Mama Bear has a big round belly only where this prompt says so.";
 
 /** Said where Grandma Bear's picture is a reference: it gives her look, never the cub or the book beside her. */
 const GRANDMA_ONLY_LOOK =
@@ -704,7 +718,7 @@ const TYPICAL: Record<string, string> = { schwimmbad: "fragen" };
  * drawn from the castle-building page, moved everyone to other seats and put Papa Bear on the sandpit's edge (user
  * feedback, 21 December 2026).
  */
-const CONTINUES: Record<string, string> = { "wiedergut-atmen": "abstand" };
+const CONTINUES: Record<string, string> = { "wiedergut-atmen": "abstand", "verreisen-zeigen": "anruf" };
 
 /** The page a page goes on from, everyone kept where they were (`CONTINUES`). */
 const continued = (story: EverydayStory, page: EverydayPage) => pagesOf(story).find((p) => p.id === CONTINUES[`${story.id}-${page.id}`]);
@@ -718,6 +732,9 @@ function baseOf(story: EverydayStory, page: EverydayPage): EverydayPage | undefi
   const typical = pagesOf(story).find((p) => p.id === TYPICAL[story.id] && p.place === page.place);
   return typical && typical !== page ? typical : first;
 }
+
+/** The bears drawn dark brown as in `DARK_BEARS`. */
+const BEAR_FAMILY: Cast[] = ["bruno", "mama_baer", "papa"];
 
 /** Who no family picture shows and who comes back at several places of a long story: drawn from the page that first shows them. */
 const NEWCOMERS: Cast[] = ["baby", "zahnaerztin"];
@@ -740,8 +757,19 @@ function newcomersOf(story: EverydayStory, page: EverydayPage): Cast[] {
 function refOf(story: EverydayStory, page: EverydayPage): string[] {
   const first = baseOf(story, page);
   const newcomers = newcomersOf(story, page).map((who) => pictureFile(story, firstWith(story, who) ?? page));
-  if (first) return [pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...newcomers];
-  return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : []), ...newcomers])];
+  // The bear family comes out light brown unless a picture shows them dark: from the family picture, from a chapter
+  // book's room, or beside a page of theirs that doesn't show the one newly there (Mama Bear at the hospital).
+  const dark = BEAR_FAMILY.some((c) => page.cast.includes(c) && !first?.cast.includes(c)) && pictureFile(story, page) !== DARK_BEARS ? [DARK_BEARS] : [];
+  if (first) return [...new Set([pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...dark, ...newcomers])];
+  return [
+    ...new Set([
+      PLACES[page.place].ref,
+      ...(page.cast.some(isFox) ? [FOXES] : [BEARS]),
+      ...(page.cast.includes("oma") ? [GRANDMA] : []),
+      ...dark,
+      ...newcomers,
+    ]),
+  ];
 }
 
 /**
@@ -955,7 +983,6 @@ const MADE = new Set<string>([
   "krankenhaus-maske",
   "lotta-ansehen",
   "lotta-bald",
-  "lotta-bruno",
   "lotta-tschuess",
   "nachhause-buch",
   "nachhause-eimer",
@@ -1258,6 +1285,104 @@ const MADE = new Set<string>([
   "geschwister-kinderwagen",
   "geschwister-laecheln",
   "geschwister-alle",
+  "krank-zuhause",
+  "krank-nachtwach",
+  "krank-husten",
+  "krank-fische",
+  "krank-hasezuerst",
+  "krank-lang",
+  "krank-wuetend",
+  "krank-schwer",
+  "krank-puzzle",
+  "krank-malen",
+  "krank-besuch",
+  "krank-kita",
+  "kinderarzt-hose",
+  "kinderarzt-fische",
+  "kinderarzt-ausziehen",
+  "kinderarzt-abend",
+  "krankenhaus-fragen",
+  "krankenhaus-knopf",
+  "krankenhaus-tablett",
+  "krankenhaus-nacht",
+  "krankenhaus-hunger",
+  "krankenhaus-lesen",
+  "krankenhaus-ueben",
+  "krankenhaus-fahren",
+  "krankenhaus-weh",
+  "krankenhaus-atmen",
+  "krankenhaus-laufen",
+  "krankenhaus-arzt",
+  "umzug-neuigkeit",
+  "umzug-ansehen",
+  "umzug-klebeband",
+  "umzug-draussen",
+  "umzug-foto",
+  "umzug-weg",
+  "umzug-kita",
+  "umzug-erzaehlen",
+  "verreisen-schatz",
+  "verreisen-neuigkeit",
+  "verreisen-mond",
+  "verreisen-mitnehmen",
+  "verreisen-winken",
+  "verreisen-malen",
+  "verreisen-zweiter",
+  "verreisen-turm",
+  "verreisen-wut",
+  "verreisen-weinen",
+  "verreisen-warten",
+  "verreisen-erzaehlen",
+  "lotta-wer",
+  "lotta-lieblings",
+  "lotta-gleise",
+  "lotta-sandkasten",
+  "lotta-emil",
+  "lotta-gutenacht",
+  "lotta-erste",
+  "lotta-laut",
+  "lotta-bein",
+  "lotta-lok",
+  "lotta-morgen",
+  "lotta-bild",
+  "lotta-ella",
+  "lotta-spielen",
+  "lotta-winken",
+  "wiedergut-schaufel",
+  "wiedergut-schubsen",
+  "wiedergut-abstand",
+  "wiedergut-eimer",
+  "fliegen-ball",
+  "fliegen-decke",
+  "fliegen-warten",
+  "fliegen-idee",
+  "fliegen-lang",
+  "fliegen-weinen",
+  "fliegen-schlafen",
+  "fliegen-landen",
+  "fliegen-selbst",
+  "fliegen-rumms",
+  "fliegen-strandball",
+  "fliegen-heimweh",
+  "fliegen-schlaefe",
+  "fliegen-muschel",
+  "fliegen-ohren",
+  "fliegen-zuhause",
+  "windel-nachtwindel",
+  "krallen-andere",
+  "sonnencreme-sonne",
+  "sonnencreme-nochmal",
+  "zweizuhause-schuld",
+  "zweizuhause-neu",
+  "zweizuhause-bett",
+  "zweizuhause-regal",
+  "zweizuhause-da",
+  "zweizuhause-nein",
+  "zweizuhause-knien",
+  "zweizuhause-frage",
+  "zweizuhause-beide",
+  "zweizuhause-auchpapa",
+  "zweizuhause-malen",
 ]);
 
 /** Every picture of the stories still to make. */

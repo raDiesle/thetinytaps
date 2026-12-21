@@ -201,7 +201,7 @@ export const MOVING: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "papa"],
           picture:
-            "In bright morning sunshine Bruno sits on one of the two swings and swings up high, laughing with his arms holding the ropes; Papa Bear stands behind the swing and gives it a gentle push, smiling; the sandpit and the small red slide are empty, waiting to be tried.",
+            "In bright morning sunshine Bruno sits on the single swing and swings up high, laughing with his arms holding the ropes; Papa Bear stands behind the swing and gives it a gentle push, smiling; the sandpit and the small red slide are empty, waiting to be tried.",
         },
         {
           id: "fenster",
@@ -301,7 +301,7 @@ export const MOVING: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "tapsi", "papa"],
           picture:
-            "Sunny afternoon: Bruno runs ahead along the path into the playground, pointing at the swings, proud; Tapsi runs right behind him, laughing; Papa Bear follows a few steps back, smiling.",
+            "Sunny afternoon: Bruno runs ahead along the path into the playground, pointing at the single swing, proud; Tapsi runs right behind him, laughing; Papa Bear follows a few steps back, smiling.",
         },
         {
           id: "gutenacht",

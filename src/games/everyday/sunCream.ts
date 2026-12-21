@@ -86,7 +86,7 @@ export const SUN_CREAM: EverydayStory = {
           place: "garten",
           cast: ["tapsi", "mama"],
           picture:
-            "High bright sun over the lawn; Tapsi in the yellow sun hat and Mama sit on a small picnic rug in the cool shade under the round tree and roll a big soft red ball to each other, laughing; the sunny grass shines bright beyond the shade.",
+            "High bright sun over the lawn; the same small round tree as on the page before casts a big, clearly darker patch of shade on the grass, and the small picnic rug lies right under the tree's crown inside that dark shade; Tapsi in the yellow sun hat and Mama sit on the rug and roll a big soft red ball to each other, laughing; the sunny grass all round the shade shines bright.",
         },
         {
           id: "nochmal",
