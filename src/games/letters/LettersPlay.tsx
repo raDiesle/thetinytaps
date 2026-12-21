@@ -7,6 +7,7 @@ import type { Countable, LanguagePack, LetterEntry, WordEntry } from "@/content/
 import { loadRecordings, playBoing, playChime, playCountNote, playHonk, playWhistle, recorded } from "@/lib/sfx";
 import { pick, useAppLanguage, useT } from "@/lib/language";
 import { repeatPause } from "@/lib/spacing";
+import { useTimers } from "@/lib/timers";
 import { MIN_CHANGE_MS, SAME_KEY_PAUSE_MS } from "./pace";
 import { HalfNumberCard, LetterCard, NumberCard } from "./Cards";
 import { lettersVoice, useLettersSay } from "./voice";
@@ -112,7 +113,8 @@ export function LettersPlay({ pack, settings, numbersOnly = false }: { pack: Lan
   const lastThing = useRef<Countable | null>(null);
   /** The things the next number counts, picked ahead so their counting sentences are loaded before a key asks for them. */
   const nextThing = useRef<Countable | null>(null);
-  const countTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  /** The counting aloud still to come (one timeout per thing), dropped when something new comes or the game is left. */
+  const countTimers = useTimers();
   /** What is on screen right now (for the history), and what was before it. */
   const current = useRef<Shown | null>(null);
   const history = useRef<Shown[]>([]);
@@ -293,18 +295,20 @@ export function LettersPlay({ pack, settings, numbersOnly = false }: { pack: Lan
   useEffect(() => loadAhead(), [loadAhead]);
 
   /** Put `next` on screen; the one before goes on the history for Backspace. */
-  const replace = useCallback((next: Shown) => {
-    countTimers.current.forEach(clearTimeout);
-    countTimers.current = [];
-    countingUntil.current = 0;
-    if (current.current) history.current = [...history.current.slice(-(MAX_HISTORY - 1)), current.current];
-    current.current = next;
-    setFirstDigit(null);
-    setBackgroundIndex(next.id % BACKGROUNDS.length);
-    setPush([0, 0]);
-    setShown(next);
-    setTapped([]);
-  }, []);
+  const replace = useCallback(
+    (next: Shown) => {
+      countTimers.clearAll();
+      countingUntil.current = 0;
+      if (current.current) history.current = [...history.current.slice(-(MAX_HISTORY - 1)), current.current];
+      current.current = next;
+      setFirstDigit(null);
+      setBackgroundIndex(next.id % BACKGROUNDS.length);
+      setPush([0, 0]);
+      setShown(next);
+      setTapped([]);
+    },
+    [countTimers],
+  );
 
   /** Show `next` from stage `from`, either waiting for clicks or running through the stages on its own. */
   const present = useCallback(
@@ -340,19 +344,17 @@ export function LettersPlay({ pack, settings, numbersOnly = false }: { pack: Lan
       setStage(from);
       announce(next, from);
       for (let k = from + 1; k <= last; k++) {
-        countTimers.current.push(
-          setTimeout(
-            () => {
-              setStage(k);
-              announce(next, k, true);
-            },
-            (k - from) * COUNT_STEP_MS,
-          ),
+        countTimers.later(
+          () => {
+            setStage(k);
+            announce(next, k, true);
+          },
+          (k - from) * COUNT_STEP_MS,
         );
       }
       countingUntil.current = performance.now() + (last - from) * COUNT_STEP_MS + (last === full ? COUNT_SUMMARY_MS : 0);
     },
-    [announce, replace, loadAhead, byTap, stepByStep, holdDigit, settings.numbers],
+    [announce, replace, loadAhead, byTap, stepByStep, holdDigit, settings.numbers, countTimers],
   );
 
   const show = useCallback(
@@ -592,8 +594,6 @@ export function LettersPlay({ pack, settings, numbersOnly = false }: { pack: Lan
   // Touch screens: digits, then the alphabet (only the digits for Zählen).
   const touchKeys = useTouchKeys(settings.touchKeys, true);
   const rows = useMemo(() => keyRows([..."1234567890", ...(numbersOnly ? [] : pack.letters.map((l) => l.upper))]), [pack, numbersOnly]);
-
-  useEffect(() => () => countTimers.current.forEach(clearTimeout), []);
 
   useEffect(() => {
     loadRecordings(["honk", "whistle"]);

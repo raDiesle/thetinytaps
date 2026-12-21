@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { keyMatches } from "@/content/languages";
 import type { LanguagePack, LetterEntry, ThemeId } from "@/content/types";
 import { shuffle } from "@/lib/random";
@@ -53,12 +53,20 @@ export function findableLetters(pack: LanguagePack, theme: "all" | ThemeId): Let
   return matching.length > 0 ? matching : plain;
 }
 
-/** How many big keys to show for the next letter, and `found` to tell it how the last one went. */
+/**
+ * How many big keys to show for the next letter, and `found` to tell it how the last one went. The same object from
+ * render to render (while `mode` stays): the games' callbacks depend on it, and a new one at every render restarted
+ * „Wo ist das B?“'s timer to the next letter at every render while a letter waited for its lines, so letters were skipped.
+ */
 export function useKeyLevel(mode: BigKeysMode) {
   const level = useRef<KeyLevel>({ count: FEW_KEYS_MIN, streak: 0 });
-  const count = useCallback(() => (mode === "auto" ? level.current.count : mode === "all" ? 0 : Number(mode)), [mode]);
-  const found = useCallback((firstTry: boolean) => {
-    level.current = nextKeyLevel(level.current, firstTry);
-  }, []);
-  return { count, found };
+  return useMemo(
+    () => ({
+      count: () => (mode === "auto" ? level.current.count : mode === "all" ? 0 : Number(mode)),
+      found: (firstTry: boolean) => {
+        level.current = nextKeyLevel(level.current, firstTry);
+      },
+    }),
+    [mode],
+  );
 }
