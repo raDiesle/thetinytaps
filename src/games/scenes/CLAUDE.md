@@ -25,6 +25,9 @@ wakes up like in the torch's light (moves, sounds, is counted), so the picture e
 - A tap on a waiting vehicle honks. Keys work as in „Freies Entdecken“ and also draw a road from the last waiting vehicle
   (or the bottom middle) to the key's item (`LaneControl.driveTo`).
 - Everything is still once the vehicles wait: wheels turn only while driving, and the frame loop stops.
+- The frame loop sets each driving vehicle's transform on its group itself; React draws the layer again only when a road
+  grows or a vehicle starts, stops or honks, never once per frame, and a road (`LaneRoad`, memo) only when its points
+  change – drawn every frame, the layer worked out every road's smooth path 60 times a second.
 - Its prompt is `roadPrompts` in `phrases.ts`, in every language.
 
 ## Geräusch-Rätsel (idea B-02)
