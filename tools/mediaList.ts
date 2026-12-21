@@ -55,15 +55,34 @@ export const formatList = (files: ReadonlyMap<string, ListedFile>) =>
     .map(([name, { hash, bytes, format }]) => `${name} ${hash} ${bytes} ${format}\n`)
     .join("");
 
-/** The MP3s a folder's list names; none without a list. */
-export function listOf(folder: string): Map<string, ListedFile> {
+/** Each list read so far by its path, with the size and time of change it had then. */
+const parsedLists = new Map<string, { size: number; mtimeMs: number; files: ReadonlyMap<string, ListedFile> }>();
+
+/**
+ * A folder's list, parsed once and read again only when its file changed: the bundler asks `listed` twice for each of
+ * the ~3,900 listed MP3s, and parsing the whole list of a folder of 270 every time took most of a second of each build.
+ */
+function cachedList(folder: string): ReadonlyMap<string, ListedFile> {
   const path = join(folder, LIST_NAME);
-  return existsSync(path) ? parseList(readFileSync(path, "utf8"), path) : new Map();
+  const stat = statSync(path, { throwIfNoEntry: false });
+  if (!stat) {
+    parsedLists.delete(path);
+    return new Map();
+  }
+  const known = parsedLists.get(path);
+  if (known && known.size === stat.size && known.mtimeMs === stat.mtimeMs) return known.files;
+  const files = parseList(readFileSync(path, "utf8"), path);
+  parsedLists.set(path, { size: stat.size, mtimeMs: stat.mtimeMs, files });
+  return files;
 }
+
+/** The MP3s a folder's list names, as a map of its own to change; none without a list. */
+export const listOf = (folder: string): Map<string, ListedFile> => new Map(cachedList(folder));
 
 /** Writes a folder's list, or deletes it once it names nothing. */
 export function writeList(folder: string, files: ReadonlyMap<string, ListedFile>) {
   const path = join(folder, LIST_NAME);
+  parsedLists.delete(path);
   if (!files.size) return rmSync(path, { force: true });
   mkdirSync(folder, { recursive: true });
   // Written aside and renamed, so a run cut off never leaves half a list.
@@ -72,7 +91,7 @@ export function writeList(folder: string, files: ReadonlyMap<string, ListedFile>
 }
 
 /** What the list says about the MP3 that would lie at `path`, or undefined. */
-export const listed = (path: string) => listOf(dirname(path)).get(basename(path));
+export const listed = (path: string) => cachedList(dirname(path)).get(basename(path));
 
 /** Whether there is an MP3 at `path`: on the disk or on the media host. */
 export const mp3Exists = (path: string) => existsSync(path) || listed(path) !== undefined;
@@ -80,7 +99,7 @@ export const mp3Exists = (path: string) => existsSync(path) || listed(path) !== 
 /** The MP3s of a folder by name, on the disk or on the media host; none where the folder isn't there. */
 export function mp3sIn(folder: string): string[] {
   if (!existsSync(folder)) return [];
-  return [...new Set([...readdirSync(folder).filter((file) => file.endsWith(".mp3")), ...listOf(folder).keys()])].sort();
+  return [...new Set([...readdirSync(folder).filter((file) => file.endsWith(".mp3")), ...cachedList(folder).keys()])].sort();
 }
 
 /** How many bytes the MP3 at `path` has, 0 where there is none. */
@@ -94,7 +113,7 @@ export function listedBelow(root: string, glob: string): string[] {
   if (!glob.endsWith(".mp3") || !existsSync(root)) return [];
   const matches = new Bun.Glob(glob);
   return [...new Bun.Glob(`**/${LIST_NAME}`).scanSync({ cwd: root })].flatMap((list) =>
-    [...listOf(join(root, dirname(list))).keys()].map((name) => join(dirname(list), name)).filter((file) => matches.match(file)),
+    [...cachedList(join(root, dirname(list))).keys()].map((name) => join(dirname(list), name)).filter((file) => matches.match(file)),
   );
 }
 

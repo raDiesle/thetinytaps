@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { serveOnFreePort } from "./serve";
 
 // Headless Chrome for the tools that play the app (`bun run perf`, `bun run previews`): nothing to install, it drives
 // the Chrome that is on the computer through its DevTools protocol, over Bun's own WebSocket.
@@ -172,9 +173,23 @@ export async function launchChrome(screen: Screen) {
   return { cdp, stop };
 }
 
-/** The port the tools serve out/ on, and where a dry build's MP3s are served from it (`MEDIA_FOLDER`). */
+/** The first port the tools try to serve out/ on, and where a dry build's MP3s are served from it (`MEDIA_FOLDER`). */
 const SITE_PORT = 3400;
 const MEDIA_FOLDER = "media";
+
+/** The first port from `from` on that is free now: the build names it in every MP3's address, the server then takes it. */
+function freePort(from: number) {
+  const probe = serveOnFreePort(from, { fetch: () => new Response() });
+  const { port } = probe;
+  probe.stop(true);
+  return port;
+}
+
+/** The port the MP3s of the dry build in out/ are named on (its preconnect to `http://localhost:<port>/media`), if any. */
+export function builtMediaPort(indexHtml: string) {
+  const port = new RegExp(`<link rel="preconnect" href="http://localhost:(\\d+)/${MEDIA_FOLDER}"`).exec(indexHtml)?.[1];
+  return port ? Number(port) : undefined;
+}
 
 /**
  * Builds the site and serves out/ (unless `build` is false: the out/ that is there), or uses the server at `url`.
@@ -184,6 +199,8 @@ const MEDIA_FOLDER = "media";
  * and stops at `MAX_SITE_MB` (December 2026: 844 MB, and `bun run perf` failed before measuring anything). The files
  * the dry build links into media-out/ are served on the same port, under `/media/`, through a link in out/ – the
  * browser refuses a service worker's requests to another local port. The build's own cleanup removes only that link.
+ * That port is picked free before building and the server must get it: on another (two sessions previewing at once)
+ * every recording pointed at the other session's server, or at none (code review, December 2026).
  */
 export async function siteUrl({
   url,
@@ -195,6 +212,8 @@ export async function siteUrl({
   readable?: boolean;
 }): Promise<{ url: string; stop: () => void }> {
   if (url) return { url: url.replace(/\/$/, ""), stop: () => {} };
+  const root = join(import.meta.dir, "..");
+  const port = build ? freePort(SITE_PORT) : (builtMediaPort(readFileSync(join(root, "out", "index.html"), "utf8")) ?? SITE_PORT);
   if (build) {
     console.log("Building …");
     const built = Bun.spawnSync(["bun", "run", "build", "--dry"], {
@@ -204,15 +223,14 @@ export async function siteUrl({
         ...process.env,
         PUBLIC_BASE_PATH: "/",
         READABLE: readable ? "1" : "",
-        MEDIA_ORIGIN: `http://localhost:${SITE_PORT}/${MEDIA_FOLDER}`,
+        MEDIA_ORIGIN: `http://localhost:${port}/${MEDIA_FOLDER}`,
       },
     });
     if (built.exitCode !== 0) throw new Error("The build failed.");
   }
-  const root = join(import.meta.dir, "..");
   const mediaLink = join(root, "out", MEDIA_FOLDER);
   if (existsSync(join(root, "media-out")) && !lstatSync(mediaLink, { throwIfNoEntry: false })) symlinkSync("../media-out", mediaLink);
-  const server = Bun.spawn(["bun", join(import.meta.dir, "preview.ts"), "--port", `${SITE_PORT}`], { stdout: "pipe", stderr: "inherit" });
+  const server = Bun.spawn(["bun", join(import.meta.dir, "preview.ts"), "--port", `${port}`], { stdout: "pipe", stderr: "inherit" });
   const reader = server.stdout.getReader();
   let text = "";
   while (!/http:\/\/\S+/.test(text)) {
@@ -220,7 +238,12 @@ export async function siteUrl({
     if (done) throw new Error("The preview server did not start.");
     text += new TextDecoder().decode(value);
   }
-  return { url: text.match(/http:\/\/\S+/)![0].replace(/\/$/, ""), stop: () => server.kill() };
+  const served = text.match(/http:\/\/\S+/)![0].replace(/\/$/, "");
+  if (new URL(served).port !== String(port)) {
+    server.kill();
+    throw new Error(`Port ${port} was taken meanwhile, and the build's recordings are named on it: run it again.`);
+  }
+  return { url: served, stop: () => server.kill() };
 }
 
 /** Runs `expression` in the page and returns its value (awaited, as JSON), waiting at most `limitMs`. */

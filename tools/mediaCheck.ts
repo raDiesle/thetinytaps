@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { MEDIA_ORIGIN } from "./media";
+import { MEDIA_ORIGIN, SITE_ORIGIN } from "./media";
 import { LIST_NAME, mediaKey, parseList } from "./mediaList";
+import { inParallel } from "./parallel";
 
 // `bun tools/mediaCheck.ts`, a step of `bun run verify` and of `bun run ship`: every MP3 that a media.txt names and
 // that is not on GitHub yet must already be on the media host, before it can reach main and the deploy (user request,
@@ -15,9 +16,6 @@ import { LIST_NAME, mediaKey, parseList } from "./mediaList";
 // without it (verify) an offline computer only gets a warning, since nothing can be uploaded from there either.
 
 const ROOT = join(import.meta.dir, "..");
-
-/** The site's own address, sent as `Origin`: R2 answers without CORS headers otherwise, and Cloudflare could keep that. */
-const SITE = "https://www.littlestepstogrow.com";
 
 /** One MP3 a media.txt names: where it would lie, its key on the media host and its size. */
 export interface ListedMp3 {
@@ -88,7 +86,7 @@ const TRIES = 3;
  */
 export async function askHost(origin: string, mp3: ListedMp3, request: typeof fetch = fetch, waitMs = 500): Promise<HostAnswer> {
   for (let attempt = 1; attempt <= TRIES; attempt++) {
-    const response = await request(`${origin}/${mp3.key}`, { method: "HEAD", headers: { Origin: SITE }, signal: AbortSignal.timeout(20_000) }).catch(
+    const response = await request(`${origin}/${mp3.key}`, { method: "HEAD", headers: { Origin: SITE_ORIGIN }, signal: AbortSignal.timeout(20_000) }).catch(
       () => null,
     );
     if (response?.ok) {
@@ -106,17 +104,11 @@ export async function checkOnHost(mp3s: ListedMp3[], origin = MEDIA_ORIGIN, requ
   const missing: ListedMp3[] = [];
   const unreachable: ListedMp3[] = [];
   const unique = [...new Map(mp3s.map((mp3) => [mp3.key, mp3])).values()];
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: 16 }, async () => {
-      while (next < unique.length) {
-        const mp3 = unique[next++];
-        const answer = await askHost(origin, mp3, request, waitMs);
-        if (answer === "missing") missing.push(mp3);
-        if (answer === "unreachable") unreachable.push(mp3);
-      }
-    }),
-  );
+  await inParallel(unique, 16, async (mp3) => {
+    const answer = await askHost(origin, mp3, request, waitMs);
+    if (answer === "missing") missing.push(mp3);
+    if (answer === "unreachable") unreachable.push(mp3);
+  });
   return { checked: unique.length, missing, unreachable };
 }
 
