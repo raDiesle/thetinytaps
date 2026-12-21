@@ -254,7 +254,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "anziehen",
     emoji: "👕",
     sort: "alltag",
-    pages: "aufwachen spielen windel frisch hose zwei kopf da socken stiefel spiegel schnee",
+    pages:
+      "aufwachen spielen windel frisch hose zwei kopf da socken stiefel spiegel schnee nass rein kopfraus warm schlafanzug nein decke socke weinen hilfe geschafft schneemann selbst hoppla nochmal wobist teddy fertig",
     load: () => import("./gettingDressed").then((m) => m.GETTING_DRESSED),
   },
   {
@@ -269,10 +270,18 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "probieren",
     emoji: "🥦",
     sort: "alltag",
-    pages: "tisch brokkoli baeh schauen riechen tippen lecken papa wieder beissen genug",
+    pages:
+      "tisch brokkoli baeh schauen riechen tippen lecken papa wieder beissen genug muede alles weinen rueber reis helfen waschen aufschneiden streifen knack mittag tapsi zeigen lila tellerchen erbsen schote kugel handvoll abendessen",
     load: () => import("./tasting").then((m) => m.TASTING),
   },
-  { id: "krallen", emoji: "✂️", sort: "alltag", pages: "lang nein hase dran zaehlen feile morgen andere", load: () => import("./claws").then((m) => m.CLAWS) },
+  {
+    id: "krallen",
+    emoji: "✂️",
+    sort: "alltag",
+    pages:
+      "lang nein hase dran zaehlen feile morgen andere zehen kitzeln hasezeh stillhalten fuenf fuss autsch weinen pusten nie nurfeile langsam toben kratzer pustet schon holen mama zaehlt feilen gutenacht",
+    load: () => import("./claws").then((m) => m.CLAWS),
+  },
   {
     id: "sonnencreme",
     emoji: "🧴",

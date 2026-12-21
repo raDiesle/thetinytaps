@@ -8,6 +8,15 @@ import type { EverydayStory } from "./stories";
 // it oneself takes time, and Grandma gives it. Written English first (root CLAUDE.md), translated into every app language
 // (`<language>.ts`). Bruno wears what each page's picture says (pyjamas, only a nappy, his red T-shirt and blue
 // dungarees, the green jumper over them; `pictures.ts`); Grandma Bear is the app's (`src/components/bilder/buch-oma-baer.webp`).
+//
+// Made long on 21 December 2026 (user request: every everyday story about thirty pages), keeping every page it had. The
+// snow makes him wet and cold, and back inside the same steps go backwards: he picks the boot to come off first, the wet
+// jumper comes off as peekaboo, Grandma asks before she helps at the heel, and in the evening he pulls on his pyjamas
+// himself. The next morning is hard: no getting dressed, he hides under the quilt, the sock twists, he throws it and
+// cries „I can't do it!“; Grandma names it and waits, and he asks for the help he had the first day („help at the heel,
+// please“) – then the snowman. On the last morning he does almost all of it himself, laughs at both feet in one leg,
+// says „Where's Bruno?“ himself and dresses his teddy. All new pages stay in Grandma's room and garden, whose first
+// pages were drawn with the lighter Bruno of 8 December, so the new ones are drawn from them (no `DARK_BEARS`).
 
 /** „I Get Dressed!“: from pyjamas at Grandma's, past the nappy, the jumper and the boots, out into the snow. */
 export const GETTING_DRESSED: EverydayStory = {
@@ -15,6 +24,7 @@ export const GETTING_DRESSED: EverydayStory = {
   emoji: "👕",
   sort: "alltag",
   cover: "da",
+  long: true,
   chapters: [
     {
       id: "morgen",
@@ -139,6 +149,168 @@ export const GETTING_DRESSED: EverydayStory = {
           cast: ["bruno", "oma"],
           picture:
             "On a bright winter morning, Bruno in the green jumper, with his woolly hat and snow boots on, stamps out into the deep fresh snow in front of the little house, laughing, his boots leaving small footprints behind him; Grandma Bear stands in the open green front door and smiles after him.",
+        },
+      ],
+    },
+    {
+      id: "nass",
+      title: "Wet and cold",
+      pages: [
+        {
+          id: "nass",
+          text: "Bruno rolls in the snow until his paws are cold and his jumper is wet through.",
+          place: "schnee",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in the green jumper, with his woolly hat and snow boots on, sits in the deep snow in front of the little house, his jumper covered in snow, and holds up his cold paws with a little shiver; Grandma Bear stands beside him in the snow and holds out her paw to him.",
+        },
+        {
+          id: "rein",
+          text: "Back inside, the boots come off. Which one first? “This one!” says Bruno.",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in the green jumper, damp with melted snow, sits on the edge of the small bed and points at one of his snow boots; Grandma Bear kneels in front of him and gently pulls that boot off, the other boot still on his foot, a small puddle of melted snow on the floor.",
+        },
+        {
+          id: "kopfraus",
+          text: "Off with the wet jumper, over his head. “Where's Bruno?” – “Here!”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno stands on the round rug in his red T-shirt and blue dungarees, the wet green jumper halfway off over his head, his head hidden inside it and his arms up; Grandma Bear kneels beside him, holds the jumper's hem and looks around playfully as if searching for him.",
+        },
+        {
+          id: "warm",
+          text: "Dry socks now. “Help at the heel?” asks Grandma. Bruno nods.",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in his red T-shirt and blue dungarees sits on the round rug with the patchwork quilt round his shoulders and pulls a dry striped sock onto one foot; Grandma Bear kneels beside him and asks with a look before she helps the sock over his heel, and Bruno nods.",
+        },
+        {
+          id: "schlafanzug",
+          text: "In the evening Bruno pulls on his pyjamas all by himself: one leg, two legs!",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "In warm evening lamplight, dark blue night and snow outside the window, Bruno in pyjamas stands on the round rug and pulls the pyjama trousers up himself, proud and concentrating; Grandma Bear sits on the edge of the small bed with his teddy on her lap and watches him with a smile.",
+        },
+      ],
+    },
+    {
+      id: "schwer",
+      title: "A hard morning",
+      pages: [
+        {
+          id: "nein",
+          text: "Next morning Grandma says: “Today we'll build a snowman!” But Bruno says: “No getting dressed!”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "In the fresh morning light, Bruno in pyjamas sits in the small wooden bed with his arms crossed and a cross face, shaking his head; Grandma Bear stands beside the bed, calm and friendly, the pile of folded clothes ready on the chest of drawers and snow outside the window.",
+        },
+        {
+          id: "decke",
+          text: "Bruno hides under the quilt. Only his feet stick out. Grandma sits down and waits.",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in pyjamas is hidden under the patchwork quilt in the small wooden bed, only his two feet in red pyjama legs sticking out at the end; Grandma Bear sits calmly on the edge of the bed with her paws in her lap, waiting, the folded clothes on the chest of drawers.",
+        },
+        {
+          id: "socke",
+          text: "Later the dungarees go on, but the sock twists and sticks. Bruno throws it: “I can't do it!”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in his red T-shirt and blue dungarees sits on the round rug with one bare foot, his face cross and teary, and a striped sock lies on the floor where he threw it; Grandma Bear kneels a little way off, calm and kind.",
+        },
+        {
+          id: "weinen",
+          text: "Grandma says: “That sock is tricky. You're cross. I'm right here.”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in his red T-shirt and blue dungarees sits on the round rug and cries, his bare foot out in front of him; Grandma Bear kneels close beside him with one paw gently on his back, the striped sock lying on the rug.",
+        },
+        {
+          id: "hilfe",
+          text: "Bruno sniffs. Then he says: “Grandma, help at the heel, please!”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in his red T-shirt and blue dungarees sits on the round rug, a last tear on his cheek, and holds the striped sock out to Grandma Bear; she kneels beside him and smiles warmly.",
+        },
+        {
+          id: "geschafft",
+          text: "Together the sock goes on, and the other one too. Bruno takes a big breath.",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in his red T-shirt and blue dungarees sits on the round rug with both striped socks on and takes a big deep breath, his chest puffed up and his eyes closed; Grandma Bear kneels beside him and breathes with him.",
+        },
+        {
+          id: "schneemann",
+          text: "Then they build a snowman. “I put on my socks!” Bruno tells him.",
+          place: "schnee",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in the green jumper, with his woolly hat and snow boots on, stands beside a snowman as tall as he is, with a carrot nose and two pebble eyes, and pats its round snowy tummy, telling it something proudly; Grandma Bear stands behind the snowman and laughs.",
+        },
+      ],
+    },
+    {
+      id: "allein",
+      title: "Almost all by myself",
+      pages: [
+        {
+          id: "selbst",
+          text: "On the last morning at Grandma's, Bruno says: “I'll do it myself!”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "In the fresh morning light, Bruno in pyjamas stands at the chest of drawers and reaches for the pile of folded clothes, sure of himself; Grandma Bear sits on the edge of the small bed and watches with a smile.",
+        },
+        {
+          id: "hoppla",
+          text: "Oops – both feet in one leg of the dungarees! Bruno wobbles and laughs.",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in his red T-shirt and nappy stands on the round rug with both feet stuck in the same leg of the blue dungarees, wobbling and laughing out loud; Grandma Bear sits on the edge of the bed, laughs with him and holds out one paw in case he tips.",
+        },
+        {
+          id: "nochmal",
+          text: "Out again, and once more: one leg, two legs! Now it's right.",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in his red T-shirt and blue dungarees stands on the round rug and pulls the straps of the blue dungarees over his shoulders himself, pleased; Grandma Bear sits on the edge of the small bed and nods to him.",
+        },
+        {
+          id: "wobist",
+          text: "Head into the jumper. Now Bruno asks: “Where's Bruno?” Pop! “Here I am!”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in the green jumper stands on the round rug, his head has just popped out of the collar and he laughs, both arms up; Grandma Bear sits on the edge of the small bed and claps her paws in happy surprise.",
+        },
+        {
+          id: "teddy",
+          text: "Then Bruno dresses his teddy: “First we get dressed, then we go out!”",
+          place: "oma_zimmer",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in the green jumper sits on the round rug and pulls a small orange jumper over his teddy, much too big for it, the sleeves hanging down; Grandma Bear sits on the edge of the small bed and watches, smiling.",
+        },
+        {
+          id: "fertig",
+          text: "In the snow Grandma says: “That took time – and you did almost all of it yourself!”",
+          place: "schnee",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno in the green jumper, with his woolly hat and snow boots on and his teddy in the orange jumper under one arm, stands proudly in the snow beside the snowman with the carrot nose and two pebble eyes; Grandma Bear bends down to him and smiles warmly.",
         },
       ],
     },
