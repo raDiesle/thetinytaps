@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Ostern“ in English. */
 export const EN: SceneTranslation = {
-  title: "Easter",
   description: "Easter Bunny, chicks and hidden eggs.",
   items: {
     sonne: { name: "sun", sentences: ["The sun is shining!", "The sun is smiling."] },

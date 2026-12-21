@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Stadt“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "शहर",
   description: "शहर में बस, दमकल गाड़ी और बेकरी।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

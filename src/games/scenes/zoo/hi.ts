@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Zoo“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "चिड़ियाघर",
   description: "चिड़ियाघर में शेर, हाथी और पेंगुइन।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

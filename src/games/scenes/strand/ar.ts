@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Strand“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "الشاطئ",
   description: "الأمواج وقلعة الرمل والسلطعون والمنارة.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["الشمس تشرق دافئة!", "الشمس تبتسم فوق البحر."] },

@@ -274,9 +274,13 @@ const NETWORK_WAIT_MS = 3000;
 /** The page from the network, or the cached app when offline, on an error status or after NETWORK_WAIT_MS. */
 async function openPage(event, request) {
   const fromCache = async () => (await (await caches.open(CACHE)).match(SHELL)) ?? (await caches.match(SHELL));
-  // The request is passed on as it is: a copy with other options would lose its "navigate" mode, which
-  // some browsers refuse, and the redirects (/zaehne → /zaehne/) it lets the browser follow itself.
-  const network = fetch(request);
+  // An ordinary visit ("default") asks past the browser's own cache: GitHub Pages lets it keep a page for 10 minutes,
+  // and a page answered from there – a broken one GitHub served for a few minutes, or one naming the files a newer
+  // deploy removed – stayed on returning visitors' screens until they reloaded by hand (21 December 2026). "no-cache"
+  // asks the server whether the copy is still the newest (a 304 costs no download). The copy keeps the request's
+  // "manual" redirects (/zaehne → /zaehne/ comes back as an opaque redirect the browser follows itself); a reload or a
+  // step back and forth keeps the browser's own request as it is.
+  const network = fetch(request.cache === "default" ? new Request(request, { cache: "no-cache" }) : request);
   // Keeps the worker alive until the network answers, even when the cache answered first.
   event.waitUntil(network.catch(() => {}));
   const page = network.then((response) => (response.ok || response.type === "opaqueredirect" ? response : Promise.reject()));

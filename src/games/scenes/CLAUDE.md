@@ -156,9 +156,12 @@ trophy and the end's buttons (`curtainEndAt`). The bedtime picture goes dark ins
 
 The pictures speak the app language (chosen on the home page, `src/lib/language.ts`). Rules:
 - An item's words live in two places: German in the scene's item (`name`, `sentences`, chains), every other
-  language in the scene folder's `ru.ts`, `en.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts` (`SceneTranslation`: title,
-  description, items by id with name, sentences, `gender`/`plural`, chain sentences in order), listed in
-  `src/content/texts/texts-<lang>.ts` (loaded with the app language, `translations.ts` fills `SCENE_TRANSLATIONS`). New items and sentences are written English first and translated into every app language, German included, in the
+  language in the scene folder's `ru.ts`, `en.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts` (`SceneTranslation`: description,
+  items by id with name, sentences, `gender`/`plural`, chain sentences in order), listed in
+  `src/content/texts/texts-<lang>-scenes.ts` (the part „scenes“, loaded only with `/bilder/` and its pictures through
+  `withTexts`; `translations.ts` fills `SCENE_TRANSLATIONS`). A picture's title stands apart in `titles.<lang>.ts`
+  (`SCENE_TITLES`), in the language's chunk before the first screen, since the menu search, the trophies and „Weiter“
+  name pictures outside `/bilder/` (`sceneTitle` in `catalog.ts`); `scenes.test.ts` checks both agree. New items and sentences are written English first and translated into every app language, German included, in the
   same commit (root `CLAUDE.md`, user decision, 22 November 2026): the pictures so far are German first, so the first English-first one teaches the scene data and
   `sceneLanguage` a scene's first language, with a test (`/neue-szene`) – never by writing it German first after all.
   A changed line of a German-first picture is changed in its German; when a German

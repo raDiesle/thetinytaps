@@ -1,6 +1,6 @@
 import { type TargetLanguage, type TargetLanguageId, targetLanguageFor } from "@/content/targetLanguages";
-import { hasTexts, hasTextsPart, loadTexts, loadTextsPart, type TextsPart } from "@/content/texts";
-import { LANGUAGE_KEY, playLanguage } from "@/lib/locale";
+import { hasTexts, hasTextsPart, loadTexts, loadTextsPart, SEO_PART, type TextsPart } from "@/content/texts";
+import { isCrawler, LANGUAGE_KEY, playLanguage } from "@/lib/locale";
 import { addressLanguage } from "@/lib/pageAddress";
 import { keepTextsOffline } from "@/lib/pwa";
 import { createStore, useStore } from "@/lib/store";
@@ -73,7 +73,9 @@ apply(current.get());
  */
 export async function loadAppLanguage() {
   try {
-    await loadTexts(current.get());
+    // A search engine reads the page once the app ran: its words for search engines must be there at the first screen,
+    // while for a visitor they come after the page (seoText.ts).
+    await Promise.all([loadTexts(current.get()), isCrawler() ? loadTextsPart(SEO_PART, current.get()).catch(() => {}) : undefined]);
     keepTextsOffline(current.get());
   } catch {
     apply("de");
@@ -89,10 +91,17 @@ const askedParts = new Set<TextsPart>();
  * part is remembered for a later switch of language (`setAppLanguage`); German, without parts, loads nothing more.
  */
 export function withTexts<T>(part: TextsPart, load: () => Promise<T>): () => Promise<T> {
-  return () => {
-    askedParts.add(part);
-    return Promise.all([load(), loadTextsPart(part, current.get())]).then(([module]) => module);
-  };
+  return () => Promise.all([load(), askTextsPart(part)]).then(([module]) => module);
+}
+
+/**
+ * Loads `part` of the texts in `id` (the app language) and remembers it for a later switch of language, like
+ * `withTexts` – for a part a game loads later itself rather than with its page (the Everyday Stories' translations,
+ * loaded with the first story read, `loadStory` in src/games/everyday/catalog.ts).
+ */
+export function askTextsPart(part: TextsPart, id: TargetLanguageId = current.get()): Promise<void> {
+  askedParts.add(part);
+  return loadTextsPart(part, id);
 }
 
 /**

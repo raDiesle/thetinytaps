@@ -18,7 +18,7 @@ so trophies, play time and the way back find the book (`gameOfPath`).
 - `story.ts`: voice, pictures, translations and the parents' page for `BedStoryGame.tsx`. The stand-ins the dev server
   showed before the pictures were made went with them; a new flap story's go the same way (`FlapBook.standIn`).
 - `parents.ts`: the words for parents after the last page and their sources. `names.ts`: title and line in the choice.
-- `<lang>.ts`: the translations, parents' words included; loaded only with their language's texts (`texts-<lang>.ts`).
+- `<lang>.ts`: the translations, parents' words included; loaded only with their language's texts (`texts-<lang>-chapters.ts`, the part „chapters“ loaded with the stories' pages).
 
 ## Rules of every flap story
 

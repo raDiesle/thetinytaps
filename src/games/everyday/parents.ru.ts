@@ -1,6 +1,6 @@
 import type { EverydayParentsTranslation } from "./story";
 
-/** The parents' pages in ru, by story id (`parents.ts`), loaded only with the game's part (`texts-ru-everyday.ts`). */
+/** The parents' pages in ru, by story id (`parents.ts`), loaded only with the first story read (`texts-ru-everyday.ts`). */
 export const PARENTS_RU: EverydayParentsTranslation = {
   wut: [
     "Башня Бруно падает, и злость оказывается больше, чем он сам. Истерика в этом возрасте – не упрямство: у малыша ещё нет ни слов, ни самообладания для такого большого чувства.",

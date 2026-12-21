@@ -197,9 +197,10 @@ and `../sky`. When a helper of one scene is needed by another, move it up to
   `sceneLanguage` a scene's first language (its own sentences English, German as a translation like `ru.ts`, the
   whole scene in English where a translation is missing), with a test – never by writing it German first after all. Keep the
   `/bilder/` row of `src/content/ideas/languageStatus.ts` true. Each translation, Russian for example: `src/games/scenes/<id>/ru.ts`
-  (`export const RU: SceneTranslation`, see an existing scene) with the title, description, every item (`name` in
+  (`export const RU: SceneTranslation`, see an existing scene) with the description, every item (`name` in
   the nominative without article, starting with a Cyrillic letter – it is the item's key; `gender` m/f/n or
-  `plural: true` as Russian has it) and the chain sentences in order, imported in `src/content/texts/texts-ru.ts` (`scenes`);
+  `plural: true` as Russian has it) and the chain sentences in order, imported in `src/content/texts/texts-ru-scenes.ts`
+  (`scenes`, the part loaded with `/bilder/`), and the picture's title in `src/games/scenes/titles.ru.ts`;
   present tense, "ты", nothing that changes for boy or girl. Changing an item of a translated scene in its first
   language: translate it again in the same commit when the meaning changes.
 

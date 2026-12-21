@@ -1,6 +1,6 @@
 import type { EverydayParentsTranslation } from "./story";
 
-/** The parents' pages in hi, by story id (`parents.ts`), loaded only with the game's part (`texts-hi-everyday.ts`). */
+/** The parents' pages in hi, by story id (`parents.ts`), loaded only with the first story read (`texts-hi-everyday.ts`). */
 export const PARENTS_HI: EverydayParentsTranslation = {
   wut: [
     "ब्रूनो की मीनार गिर जाती है, और ग़ुस्सा उससे भी बड़ा हो जाता है। इस उम्र में ग़ुस्से का दौरा ज़िद नहीं है: छोटे बच्चे के पास इतनी बड़ी भावना के लिए अभी न शब्द होते हैं, न ख़ुद पर क़ाबू।",

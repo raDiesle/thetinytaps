@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Badezimmer“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Ванная",
   description: "Резиновая уточка, гора пены и унитаз с водичкой.",
   items: {
     luefter: { name: "вентилятор", gender: "m", sentences: ["Ж-ж-ж! Вентилятор крутится.", "Вентилятор выдувает пар."] },

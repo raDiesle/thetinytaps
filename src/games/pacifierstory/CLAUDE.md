@@ -27,7 +27,7 @@ pacifiers go („With the pacifier fairy“, `PACIFIER_FAIRY_KIND`; „At the pa
   `stimme/`, listed in `recordedLines.ts` as `schnullerfee`, recorded only when the user asks), and the voice's note in the top right corner
   switches it off (`VoiceSwitch`, user decision, 13 November 2026); a page without its recording stays silent.
 - `en.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters' titles and the pages' sentences in each language
-  (translated on request, 10 November 2026), imported only by `src/content/texts/texts-<lang>.ts` and read with
+  (translated on request, 10 November 2026), imported only by `src/content/texts/texts-<lang>-chapters.ts` (the part „chapters“, loaded with the stories' pages) and read with
   `byLanguage` (`pacifierStory`), passed to `ChapterBook` as `translations`.
 - `names.ts`: the book's name on the shelf („Schnuller stoppen“), the story's title and its blurb in every language.
 

@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Weltall“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "अंतरिक्ष",
   description: "चाँद पर रॉकेट और यूएफ़ओ, आसमान में ग्रह।",
   items: {
     erde: { name: "धरती", gender: "f", sentences: ["हेलो धरती! वहाँ हम रहते हैं।", "धरती घूमती है।", "धरती नीली और हरी है।"] },

@@ -75,6 +75,23 @@ export function storyModulesFor(path: string, stories: Map<string, string>) {
 /** The chunk of the Everyday Stories' parents' pages (`src/games/everyday/parents.ts`), loaded with any story. */
 export const STORY_PARENTS = "parents";
 
+/**
+ * The part of the texts the Everyday Stories load with a story rather than with their page (`STORY_TEXTS` in
+ * src/games/everyday/catalog.ts, `texts-<language>-everyday`): every story's translation and translated parents' page
+ * in one language. A story's built page fetches it in the visitor's language with the language's texts, while the
+ * menu's page fetches none of it.
+ */
+export const STORY_TEXTS = "everyday";
+
+/** The part of the texts a page of seo.ts needs that its page module loads only later itself: a story's (`STORY_TEXTS`). */
+export const laterTextsPartFor = (path: string, stories: Map<string, string>) => (storyModulesFor(path, stories).length ? STORY_TEXTS : undefined);
+
+/**
+ * The parts of the texts a page module loads later itself rather than with its page (`withTexts`), by module: so the
+ * offline copy keeps them with the page's book in each language.
+ */
+export const LATER_TEXTS_PARTS: ReadonlyMap<string, string> = new Map([["EverydayPage", STORY_TEXTS]]);
+
 /** The picture's own chunk a page of seo.ts needs besides its page module (`/bilder/bauernhof/` → `Bauernhof`), if any. */
 export function sceneModuleFor(path: string, scenes: Map<string, string>) {
   const id = /^\/bilder\/([^/]+)\/$/.exec(path)?.[1];
@@ -176,3 +193,21 @@ export function textsPreload(chunks: Record<string, string[]>, address: string, 
  * build (November 2026; `buildTools.test.ts`).
  */
 export const PICTURE_IN_CODE = /static\/[\w.-]+\.(?:webp|png|jpe?g|svg|woff2?)(?![\w.-])/g;
+
+/** How long after one healing reload a page waits before it may try another (sessionStorage, per tab). */
+export const HEAL_GAP_MS = 60_000;
+
+/**
+ * A little script for the very top of a built page's head that heals a start that failed: when one of the site's own
+ * scripts, module preloads or stylesheets fails to load before the page has loaded, it fetches the page anew past
+ * every cache and starts it again, by itself. A visitor never has to reload by hand (user request, 21 December 2026:
+ * a page GitHub served wrongly for a few minutes stayed on screens with a 404 for its start script, and a page kept by
+ * the browser after a deploy names files the deploy removed). Only the site's own files count – an ad blocker stopping
+ * the analytics scripts is no failed start – and only until the page's load event: what a game loads later is the
+ * error page's to handle (`PageErrorBoundary`). It reloads at most once every HEAL_GAP_MS, so a file that stays
+ * missing (offline, a broken deploy) never loops; without sessionStorage it does nothing.
+ */
+export function startHealer() {
+  const code = `(function(k,g){var on=1,f=function(e){var t=e.target,u=t&&(t.src||t.href),l;if(!on||!u||!/^(SCRIPT|LINK)$/.test(t.tagName)||t.tagName==="LINK"&&!/modulepreload|stylesheet/.test(t.rel))return;try{if(new URL(u,location.href).origin!==location.origin)return;l=+sessionStorage.getItem(k)||0;if(Date.now()-l<g)return;sessionStorage.setItem(k,String(Date.now()))}catch(x){return}on=0;var r=function(){location.reload()};try{fetch(location.href,{cache:"reload",credentials:"same-origin"}).then(r,r)}catch(x){r()}};addEventListener("error",f,true);addEventListener("load",function(){on=0})})(${JSON.stringify("tinytaps.startHealed")},${HEAL_GAP_MS})`;
+  return `<script>${code}</script>`;
+}

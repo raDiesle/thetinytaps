@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Küche“ in English. */
 export const EN: SceneTranslation = {
-  title: "Kitchen",
   description: "The pot bubbles, the toaster pops and the cake rises.",
   items: {
     schrank: { name: "cupboard", sentences: ["The doors open. There are the cups!", "Clink, clink! The cups are hopping."] },

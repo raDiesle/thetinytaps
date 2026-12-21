@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Feuerwache“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "مركز الإطفاء",
   description: "سيارة الإطفاء وصفارة الإنذار وكلب الإطفاء في مركز الإطفاء.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["الشمس تشرق!", "الشمس تبتسم."] },

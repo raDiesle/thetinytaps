@@ -28,13 +28,13 @@ the cup everywhere now, sometimes still thinks of the bottle and gets a cuddle, 
   switches it off (`VoiceSwitch`); a page without its recording stays silent.
 - `names.ts`: the book's name on the shelf, the story's title and its blurb in every language.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters' titles and the pages' sentences in each language,
-  imported only by `src/content/texts/texts-<lang>.ts` and read with `byLanguage`.
+  imported only by `src/content/texts/texts-<lang>-chapters.ts` (the part „chapters“, loaded with the stories' pages) and read with `byLanguage`.
 
 ## Rules
 
 - **Written English first, translated at once** (root CLAUDE.md, Language): pages, title, book name and blurb were
   written in English and translated the same day (21 November 2026, „übersetze alles in alle Sprachen“) into every app
-  language, German as one of them: `<language>.ts` here, loaded by `texts-<language>.ts` into `texts.bottleStory`, and
+  language, German as one of them: `<language>.ts` here, loaded by `texts-<language>-chapters.ts` (the part „chapters“, loaded with the stories' pages) into `texts.bottleStory`, and
   `names.ts`. A changed page is changed in English first and translated again in the same commit (user decision, 22 November
   2026; a page missing a translation falls back to English, never German); `bottlestory.test.ts` checks every language has every chapter and page, Tapsi in its own
   script (Тапси, 塔普西, टैप्सी, تابسي) and no Latin letters in Russian, Chinese, Hindi and Arabic. The rules for the

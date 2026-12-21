@@ -105,7 +105,7 @@ function useGlideToSort() {
 /** How far above a sort's name the menu stops gliding, in px, so the name is seen whole. */
 const GLIDE_MARGIN = 12;
 
-/** A story in the other languages, as far as they are loaded (`EVERYDAY_TRANSLATIONS` holds every story's by language). */
+/** A story in the other languages, as far as they are loaded (`EVERYDAY_TRANSLATIONS` holds every story's by language, `loadStory` loads the app language's). */
 const translationsOf = (story: EverydayStory) =>
   Object.fromEntries(Object.entries(EVERYDAY_TRANSLATIONS).flatMap(([language, stories]) => (stories?.[story.id] ? [[language, stories[story.id]]] : [])));
 
@@ -140,9 +140,13 @@ function Stories({ first }: { first: StoryEntry }) {
   );
 }
 
-/** A story's book once its text is there: the menu's tap and „Weiter“ fetch it ahead, a link waits on the loading paper. */
+/**
+ * A story's book once its text and its translation in the app language are there: the menu's tap and „Weiter“ fetch
+ * them ahead, a link waits on the loading paper.
+ */
 function LoadedPlay({ entry, ...props }: { entry: StoryEntry; next?: NextLevel; fromStart: boolean }) {
-  return <EverydayPlay loaded={use(loadStory(entry))} {...props} />;
+  const { id: language } = useAppLanguage();
+  return <EverydayPlay loaded={use(loadStory(entry, language))} {...props} />;
 }
 
 /**

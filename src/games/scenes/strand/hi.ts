@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Strand“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "समुद्र तट",
   description: "लहरें, रेत का क़िला, केकड़ा और लाइटहाउस।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज गरम-गरम चमकता है!", "सूरज समुद्र के ऊपर मुस्कुराता है।"] },

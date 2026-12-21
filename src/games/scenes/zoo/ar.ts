@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Zoo“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "حديقة الحيوان",
   description: "الأسد والفيل والبطاريق في حديقة الحيوان.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["الشمس تشرق!", "الشمس تبتسم."] },

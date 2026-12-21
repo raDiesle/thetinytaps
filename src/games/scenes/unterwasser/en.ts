@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Unterwasser“ in English. */
 export const EN: SceneTranslation = {
-  title: "Under the Sea",
   description: "Whale, octopus and treasure chest in the sea.",
   items: {
     leuchtturm: { name: "lighthouse", sentences: ["The lighthouse shines brightly.", "That is how the ships find their way."] },

@@ -1,6 +1,6 @@
 import type { EverydayParentsTranslation } from "./story";
 
-/** The parents' pages in zh, by story id (`parents.ts`), loaded only with the game's part (`texts-zh-everyday.ts`). */
+/** The parents' pages in zh, by story id (`parents.ts`), loaded only with the first story read (`texts-zh-everyday.ts`). */
 export const PARENTS_ZH: EverydayParentsTranslation = {
   wut: [
     "布鲁诺的塔倒了，他的怒气比他自己还要大。这个年龄的发脾气并不是故意对着干：幼儿还没有足够的语言和自控力来应对这么强烈的情绪。",

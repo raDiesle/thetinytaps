@@ -1,6 +1,6 @@
 import type { EverydayParentsTranslation } from "./story";
 
-/** The parents' pages in ar, by story id (`parents.ts`), loaded only with the game's part (`texts-ar-everyday.ts`). */
+/** The parents' pages in ar, by story id (`parents.ts`), loaded only with the first story read (`texts-ar-everyday.ts`). */
 export const PARENTS_AR: EverydayParentsTranslation = {
   wut: [
     "يسقط برج برونو، ويكون الغضب أكبر منه. نوبة الغضب في هذه السنّ ليست عنادًا: فالطفل الصغير لا يملك بعدُ الكلمات ولا ضبط النفس لشعور بهذا الحجم.",

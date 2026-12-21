@@ -2,9 +2,10 @@ import { Component, type CSSProperties, type ReactNode, Suspense, use, useEffect
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { PageLoading } from "@/components/PageLoading";
-import { useT } from "@/lib/language";
+import { appLanguage, useT } from "@/lib/language";
 import { routerBase } from "@/lib/pageAddress";
 import { lazyPart } from "@/lib/lazyPart";
+import { loadSeoWords } from "@/lib/seoText";
 import { createStore, useStore } from "@/lib/store";
 
 /*
@@ -17,23 +18,11 @@ import { createStore, useStore } from "@/lib/store";
  * site, and a field above it that narrows it to what a word finds (SearchSheet.tsx). A tap on a line opens that very page or level.
  */
 
-/** The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search. */
-const sheet = lazyPart(() => import("./SearchSheet"));
-
 /**
- * A request from elsewhere on the shelf to open the menu at one game's place in its map: the tag „All Stories“ on the
- * pile of story books opens it at the Everyday Stories (user request, 8 December 2026). The address of the game, or null.
+ * The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search, together
+ * with the texts for search engines it finds pages by (seoText.ts), which no page waits for before.
  */
-const menuRequest = createStore<string | null>(null);
-
-/** Opens the menu scrolled to the game at `path` in its map (`ShelfStack`'s tag). */
-export const openMenuAt = (path: string) => {
-  armMenu(path);
-  menuRequest.set(path);
-};
-
-/** Starts loading the menu's code, as a finger lands on something that opens it. */
-export const loadMenu = () => void sheet.load();
+const sheet = lazyPart(() => Promise.all([import("./SearchSheet"), loadSeoWords(appLanguage())]).then(([module]) => module));
 
 /** The words on the sign and the sheet's name. */
 export const MENU_LABEL = {
@@ -60,11 +49,8 @@ export const SEARCH_LABEL = {
 /** The address's question that holds the search open with its words, so a way back from a result comes back to it. */
 const SEARCH_PARAM = "suche";
 
-/** The address's question that opens the menu at one game's place (`openMenuAt`), after a reload brought it back. */
-const AT_PARAM = "bei";
-
 /*
- * A click on „Menu“ or „More Stories“ that brings no menu reloads the page with the menu open (user request, 21 December
+ * A click on „Menu“ that brings no menu reloads the page with the menu open (user request, 21 December
  * 2026: on a PC both did nothing on the live site, and it could not be found again). The click shows the loading paper
  * at once (`MenuLoading`), and `armMenu` starts a watch as the button is let go – even where no click follows –, which
  * the sheet ends as it shows (`menuShown`). Neither within `MENU_STUCK_MS`, or its code failing to load (`MenuFailed`),
@@ -84,10 +70,10 @@ const RELOAD_KEY = "tinytaps.menuReload";
 /** The watch of the click waiting for the menu. */
 let watch: ReturnType<typeof setTimeout> | undefined;
 
-/** Starts (or starts again) the watch for a menu asked for, at `at` (a game's address) or at its top. */
-export function armMenu(at?: string) {
+/** Starts (or starts again) the watch for a menu asked for. */
+export function armMenu() {
   clearTimeout(watch);
-  watch = setTimeout(() => reloadWithMenu(at), MENU_STUCK_MS);
+  watch = setTimeout(reloadWithMenu, MENU_STUCK_MS);
 }
 
 /** The menu shows: no reload. */
@@ -96,11 +82,9 @@ export function menuShown() {
   watch = undefined;
 }
 
-/** The shelf's address that opens the menu by itself, at `at` where given (below the router's language prefix). */
-export function menuAddress(at?: string) {
-  const query = new URLSearchParams({ [SEARCH_PARAM]: "" });
-  if (at) query.set(AT_PARAM, at);
-  return `${routerBase().replace(/\/$/, "")}/?${query}`;
+/** The shelf's address that opens the menu by itself (below the router's language prefix). */
+export function menuAddress() {
+  return `${routerBase().replace(/\/$/, "")}/?${new URLSearchParams({ [SEARCH_PARAM]: "" })}`;
 }
 
 /** Whether a reload for the menu may come now (not within `MENU_RELOAD_GUARD_MS` of the last); `now` for tests. */
@@ -109,7 +93,7 @@ export function mayReloadForMenu(last: string | null, now = Date.now()) {
 }
 
 /** Reloads the page with the menu open; returns false (and reloads nothing) when one came only a moment ago. */
-function reloadWithMenu(at?: string): boolean {
+function reloadWithMenu(): boolean {
   menuShown();
   let last: string | null = null;
   try {
@@ -122,7 +106,7 @@ function reloadWithMenu(at?: string): boolean {
   try {
     sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
   } catch {}
-  location.replace(menuAddress(at));
+  location.replace(menuAddress());
   return true;
 }
 
@@ -153,19 +137,13 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
   const navigate = useNavigate();
   // Come back from a result (its ✕, the phone's back button): the search stands open again on what was typed.
   const [initialQuery, setInitialQuery] = useState(() => new URLSearchParams(search).get(SEARCH_PARAM));
-  const [opened, setOpen] = useState(initialQuery !== null);
-  // Reloaded by `reloadWithMenu` at a game's place: the menu opens there again.
-  const [reloadedAt, setReloadedAt] = useState(() => new URLSearchParams(search).get(AT_PARAM));
-  const at = useStore(menuRequest) ?? reloadedAt;
-  const open = opened || at !== null;
+  const [open, setOpen] = useState(initialQuery !== null);
   const opener = useRef<HTMLButtonElement>(null);
   const label = t(MENU_LABEL);
   const close = () => {
     setOpen(false);
-    menuRequest.set(null);
     // Opened again later, it starts empty.
     setInitialQuery(null);
-    setReloadedAt(null);
     if (new URLSearchParams(search).has(SEARCH_PARAM)) navigate(pathname, { replace: true });
     opener.current?.focus({ preventScroll: true });
   };
@@ -176,9 +154,7 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
     if (gaveUp === seenGaveUp.current) return;
     seenGaveUp.current = gaveUp;
     setOpen(false);
-    menuRequest.set(null);
     setInitialQuery(null);
-    setReloadedAt(null);
   }, [gaveUp]);
   return (
     <>
@@ -203,9 +179,9 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
       </button>
       {open &&
         createPortal(
-          <MenuFailed at={at ?? undefined}>
+          <MenuFailed>
             <Suspense fallback={<MenuLoading />}>
-              <Sheet onClose={close} initialQuery={initialQuery ?? ""} at={at ?? undefined} />
+              <Sheet onClose={close} initialQuery={initialQuery ?? ""} />
             </Suspense>
           </MenuFailed>,
           document.body,
@@ -215,10 +191,10 @@ export function RoomSearch({ left, top, size }: { left: number; top: number; siz
 }
 
 /** The sheet, once its code is there. */
-function Sheet({ onClose, initialQuery, at }: { onClose: () => void; initialQuery: string; at?: string }) {
+function Sheet({ onClose, initialQuery }: { onClose: () => void; initialQuery: string }) {
   const { SearchSheet } = use(sheet.load());
   useEffect(menuShown, []);
-  return <SearchSheet onClose={onClose} initialQuery={initialQuery} at={at} />;
+  return <SearchSheet onClose={onClose} initialQuery={initialQuery} />;
 }
 
 /** The paper with the paw track over the whole screen, at once, while the menu's code still comes. */
@@ -231,7 +207,7 @@ function MenuLoading() {
 }
 
 /** Catches the menu failing to load or draw, and reloads the page with it open (`reloadWithMenu`). */
-class MenuFailed extends Component<{ at?: string; children: ReactNode }, { failed: boolean }> {
+class MenuFailed extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -239,7 +215,7 @@ class MenuFailed extends Component<{ at?: string; children: ReactNode }, { faile
   }
 
   componentDidCatch() {
-    reloadWithMenu(this.props.at);
+    reloadWithMenu();
   }
 
   render() {

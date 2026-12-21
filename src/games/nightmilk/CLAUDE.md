@@ -29,7 +29,7 @@ wakes, sees the moon, hugs the teddy and sleeps on. Milk in the day, sleep at ni
   `/abstillen/` by the address), switched off by the voice's note (`VoiceSwitch`).
 - `names.ts`: the story's title and its name in the book's choice, in all seven languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the story in the other languages (`StoryTranslation`, keyed by
-  chapter and page id), loaded only with `texts-<language>.ts` (`nightMilk`) and read through `byLanguage` – never
+  chapter and page id), loaded only with `texts-<language>-chapters.ts` (the part „chapters“, loaded with the stories' pages) (`nightMilk`) and read through `byLanguage` – never
   imported by the game.
 
 ## Rules

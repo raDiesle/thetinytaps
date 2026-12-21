@@ -16,9 +16,11 @@ On the shelf it is no longer a spine but „All Stories“ („More Stories“ u
 December 2026; `ShelfStack` in `Bookshelf.tsx`): each carries its sort's short name (`SORT_SPINES` in `names.ts`, one
 plain word or two, in every app language – a new sort gets one, and its own cloth in `SORT_COLOURS`), and a tap on it
 opens this menu with `openSort(sort)` in the router state (`openSort.ts`): once the page lies still the menu glides to
-that sort's name (`useGlideToSort`), never reordering the cards. The big yellow tag „All Stories“ on top, which lights up now and then, opens the shelf's menu
-(`openMenuAt` in `SiteSearch.tsx`) scrolled to this game, where every story stands at once (user request, 8 December
-2026).
+that sort's name (`useGlideToSort`), never reordering the cards. The big yellow tag „All Stories“ on top, which lights up now and then, takes the pile's top book and opens this menu
+at its top, with every sort (user request, 21 December 2026: „man soll das normale Menü der Stories sehen, nicht das
+Such-Menü“ – until then it opened the shelf's menu at this game). The shelf's menu shows the stories in the same sorts,
+from `STORY_SORTS` in `names.ts` (the cards' order and each story's sort, checked against `EVERYDAY_STORIES`): a new story
+gets its line there.
 
 ## Files
 
@@ -29,9 +31,10 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   parents' pages were some 84 KB gzip that every visitor of the menu downloaded): each story's id, emoji, sort, whether
   it is `unlisted`, and its pages' ids as one string (so the built menu counts the pages with pictures, as the book
   shows them), and its own chunk by `import()`. `loadStory` (`lazyPart`) loads a story with the parents' pages, one
-  chunk all stories share; the start screen passes `GameShell prepare`, so a tapped card's story is there before the
+  chunk all stories share, and the translations of the app language (below); the start screen passes `GameShell prepare`, so a tapped card's story is there before the
   page turns, and a story being read fetches the next one for „Weiter“ (`prefetchStory`). A story's built page
-  preloads its chunk and the parents' (`storyModulesFor` in `tools/pageStart.ts`, read from this file). A new story, or
+  preloads its chunk and the parents' (`storyModulesFor` in `tools/pageStart.ts`, read from this file), and its
+  language's translations with the language's texts. A new story, or
   a page added to or taken from one, gets its line here too: `catalog.test.ts` names the exact `pages` string, and fails
   on `EverydayGame.tsx`, `story.ts` or the catalog importing a story, `stories.ts`, `parents.ts` or `pictures.ts`.
 - `<story>.ts` – one story each, written English first (`feelingIll.ts`: „Tapsi Feels Ill“, U-03; `littlePrick.ts`: „The
@@ -51,9 +54,22 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   Children's Doctor“, H-13, and `byeNappy.ts`: „Bye-Bye, Diaper!“, U-42; and without a card, `hoppel.ts`: „Goodbye, Hoppel“, U-20, and `twoHomes.ts`: „Two Homes“, U-21).
 - `names.ts` – the game's name and blurb, the sorts and each story's title, in all seven app languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts` – each story's sections and pages by id, loaded only through
-  `src/content/texts/texts-<lang>-everyday.ts` (`everydayStories`, the part `everyday` loaded with the game's page), never imported by game code.
+  `src/content/texts/texts-<lang>-everyday.ts` (`everydayStories`, the texts part `everyday`), never imported by game code.
 - `parents.ts` – each story's parents' page (U-25) in English with its sources, `PARENTS_SOURCES` all pages read;
-  `parents.<lang>.ts` the points in the other six languages, loaded like the stories' translations.
+  `parents.<lang>.ts` the points in the other six languages, in the same part as the stories' translations.
+- **How the translations load**: the part `everyday` (every story's translation and translated parents' page in one
+  language, 34 KB gzip in German to 44 in Hindi) comes with the first story read, never with the menu (code review, 21
+  December 2026: the menu's page fetched it in every language but English). `loadStory(entry, language)` loads the
+  story's chunk, the parents' chunk and that part in the app language together (`askTextsPart` in `src/lib/language.ts`,
+  which also remembers it, so a later switch of 🌐 brings the new language's part before switching), one promise per
+  story and language; `LoadedPlay` passes the app language, so `GameShell prepare` and „Weiter“'s `prefetchStory` fetch
+  the translation with the story and the book is drawn before the page turns. App.tsx loads `EverydayPage` without
+  `withTexts`. The build knows the part from `STORY_TEXTS` and `LATER_TEXTS_PARTS` in `tools/pageStart.ts` (checked
+  against `catalog.ts` in `src/pageStart.test.tsx`): a story's built page fetches it in the visitor's language with the
+  language's texts (`laterTextsPartFor`), the menu's page doesn't, and the offline copy keeps it with the book in the
+  chosen language. One chunk per language rather than per story: per story it would be some 250 files that every new
+  story and every translation would have to be split into. Tests and tools read every language as before
+  (`loadEveryText`), so the voice lists, `languageStatus` and `everyday.test.ts` see every translation.
 - `story.ts` – pictures (`bilder/<story>-<page>.webp`), the voice (`stimme/<lang>/`) and the translations by language.
 - `pictures.ts` – the Gemini prompts, queued in `src/content/pictureQueue.ts` until a Claude cloud session makes them.
 - `EverydayGame.tsx` – the cards (from `catalog.ts`) and the story's book (`use(loadStory(…))` under `Suspense`);
@@ -259,7 +275,7 @@ that sort's name (`useGlideToSort`), never reordering the cards. The big yellow 
   `src/components/`, `ChapterBook parents`), with its own step in the address (`?seite=` one past the last page) and ◀
   back to the end, which stays mounted under it (so its trophy isn't handed over twice). It says what the story shows and
   what helps, in two to four short paragraphs (`parents.ts`, English first; the other six languages in
-  `parents.<lang>.ts`, loaded only with the game's page as the part `everyday`, `texts-<lang>-everyday.ts`), then the
+  `parents.<lang>.ts`, loaded with the first story read as the part `everyday`, `texts-<lang>-everyday.ts`), then the
   advice every page shares, to read it together several times and ask along the way (`READ_TOGETHER` there, from the
   study „Tom is in Hospital“, `READ_TOGETHER_STUDY`), and its sources as links. Every point rests on a page that was read
   before writing it (research „elternseiten“ on `/management/recherchen/`): a new story gets its parents' page in the same

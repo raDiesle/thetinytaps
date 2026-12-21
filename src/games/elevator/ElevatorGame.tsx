@@ -4,18 +4,12 @@ import { PageLoading } from "@/components/PageLoading";
 import { useGameSettings } from "@/lib/common";
 import { useFigurePictures } from "@/lib/figurePictures";
 import { useAppLanguage, useT } from "@/lib/language";
-import { CARDS, type CardEntry, cardOf, loadCard, type PlayProps } from "./catalog";
+import { CARD_KINDS, CARDS, type CardEntry, cardOf, loadCard, type PlayProps } from "./catalog";
 import { titleIn } from "./phrases";
 import { DEFAULT_ELEVATOR_SETTINGS, ELEVATOR_SETTINGS_KEY, type ElevatorSettings } from "./settings";
 import "./elevator.css";
 import previews from "./vorschau/*.webp?glob";
 import girlPreviews from "./vorschau-maedchen/*.webp?glob";
-
-/** The names of the card groups: which levels ride the lift in the house, which walk through the world, which are films. */
-const LIFT = { de: "🛗 Aufzug", ru: "🛗 Лифт", en: "🛗 Elevator", zh: "🛗 电梯", hi: "🛗 लिफ़्ट", es: "🛗 Ascensor", ar: "🛗 المصعد" };
-const TRAIL = { de: "🚶 Laufen", ru: "🚶 Пешком", en: "🚶 Walking", zh: "🚶 走路", hi: "🚶 पैदल", es: "🚶 A pie", ar: "🚶 مشيًا" };
-const FILM = { de: "🎬 Filme", ru: "🎬 Фильмы", en: "🎬 Films", zh: "🎬 电影", hi: "🎬 फ़िल्में", es: "🎬 Películas", ar: "🎬 أفلام" };
-const KINDS = { lift: LIFT, trail: TRAIL, film: FILM };
 
 /** "Kleine Abenteuer": the lift stories in the house and the trail levels through the world. */
 export function ElevatorGame() {
@@ -37,7 +31,7 @@ export function ElevatorGame() {
         es: "Pequeñas aventuras",
         ar: "مغامرات صغيرة",
       })}
-      modes={CARDS.map((card) => ({ id: card.id, emoji: card.emoji, title: titleIn(card.title, language, card.first), kind: t(KINDS[card.kind]) }))}
+      modes={CARDS.map((card) => ({ id: card.id, emoji: card.emoji, title: titleIn(card.title, language, card.first), kind: t(CARD_KINDS[card.kind]) }))}
       mode={settings.story}
       onMode={(story) => update({ story })}
       // A tap on a card waits a moment for its code, so the level is drawn before the page turns to it; nothing is fetched before a card is pressed.

@@ -39,7 +39,7 @@ close and love Tapsi in the little bed and the big one.
   pictures were made on 17 December 2026 and its line stands in the choice since. The rules below are for the two stories about beds, not for it.
 - `names.ts`: the book's name on the shelf, the story's title, its name in the choice and its blurb, in all seven languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters and pages in the other languages (`StoryTranslation`,
-  keyed by chapter and page id), loaded only with their language's texts (`texts-<lang>.ts`, `bedStory`) and read by
+  keyed by chapter and page id), loaded only with their language's texts (`texts-<lang>-chapters.ts`, the part „chapters“ loaded with the stories' pages, `bedStory`) and read by
   `BedStoryGame.tsx` through `byLanguage`; never import them from game code (`texts.test.ts`).
 
 ## Rules

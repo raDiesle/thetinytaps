@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Weltall“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Космос",
   description: "Ракета и летающая тарелка на Луне, а в небе планеты.",
   items: {
     erde: { name: "Земля", gender: "f", sentences: ["Привет, Земля! Здесь мы живём.", "Земля крутится.", "Земля голубая и зелёная."] },

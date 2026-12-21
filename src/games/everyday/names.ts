@@ -82,6 +82,53 @@ export const SORTS: Record<StorySort, EnglishFirst> = {
 };
 
 /**
+ * Each story with a card and its sort, in the cards' order: the menu's small catalog for the shelf's menu (SearchSheet.tsx),
+ * which groups the stories by sort as this game's own menu does without loading the stories themselves.
+ * `everyday.test.ts` checks it against `EVERYDAY_STORIES`.
+ */
+export const STORY_SORTS: Record<string, StorySort> = {
+  krank: "arzt",
+  kinderarzt: "arzt",
+  pieks: "arzt",
+  krankenhaus: "arzt",
+  zahnarzt: "arzt",
+  knie: "arzt",
+  wiederkommen: "abschied",
+  umzug: "abschied",
+  verreisen: "abschied",
+  lotta: "abschied",
+  schatten: "angst",
+  traum: "angst",
+  gewitter: "angst",
+  silvester: "angst",
+  schwimmbad: "angst",
+  hund: "angst",
+  besuch: "angst",
+  zuschauen: "angst",
+  fest: "angst",
+  wut: "wut",
+  hauen: "wut",
+  abwechseln: "wut",
+  wiedergut: "wut",
+  allein: "wut",
+  anschnallen: "unterwegs",
+  fliegen: "unterwegs",
+  geschwister: "alltag",
+  anziehen: "alltag",
+  windel: "alltag",
+  probieren: "alltag",
+  krallen: "alltag",
+  sonnencreme: "alltag",
+  troesten: "alltag",
+  geschenk: "alltag",
+  verschieden: "alltag",
+  stopp: "alltag",
+  nachhause: "alltag",
+  aufwachen: "alltag",
+  hase: "alltag",
+};
+
+/**
  * Each sort's short name, on its book lying in the stack „All Stories“ on the shelf (`ShelfStack`, user request, 8
  * December 2026): one or two plain words, so it stands in one line on the narrow book, where the sort's full name over its
  * cards would be too small to read.

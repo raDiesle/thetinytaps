@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Weltall“ in English. */
 export const EN: SceneTranslation = {
-  title: "Outer Space",
   description: "Rocket and flying saucer on the moon, planets in the sky.",
   items: {
     erde: { name: "Earth", sentences: ["Hello, Earth! That is where we live.", "The Earth is turning.", "The Earth is blue and green."] },

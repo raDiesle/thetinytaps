@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Winter-Baustelle“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "बर्फ़ में कंस्ट्रक्शन साइट",
   description: "बर्फ़ से ढकी कंस्ट्रक्शन साइट पर बर्फ़ हटाने वाली गाड़ी, स्नोमैन और स्लेज।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सर्दी का सूरज चमकता है!", "सूरज मुस्कुराता है। पर ठंड है!"] },

@@ -7,7 +7,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Wald“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Bosque",
   description: "Búho, pájaro carpintero, cierva y zorro en el claro junto al arroyo.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["El sol brilla entre los árboles.", "El sol sonríe."] },

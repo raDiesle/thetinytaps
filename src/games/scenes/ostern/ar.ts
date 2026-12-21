@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Ostern“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "عيد الفصح",
   description: "أرنب الفصح والكتاكيت والبيض المخبأ.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["الشمس تشرق!", "الشمس تبتسم."] },

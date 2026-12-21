@@ -11,7 +11,7 @@ import { EVERYDAY_AR } from "./ar";
 import { EVERYDAY_DE } from "./de";
 import { EVERYDAY_ES } from "./es";
 import { EVERYDAY_HI } from "./hi";
-import { SORT_SPINES, SORTS, STORY_TITLES } from "./names";
+import { SORT_SPINES, SORTS, STORY_SORTS, STORY_TITLES } from "./names";
 import { openSort, sortToOpen } from "./openSort";
 import { PARENTS } from "./parents";
 import { PARENTS_AR } from "./parents.ar";
@@ -337,4 +337,9 @@ describe("Geschichten aus dem Alltag", () => {
       }
     }
   });
+});
+
+// The shelf's menu groups the stories by sort from this small list, never from the stories themselves.
+test("STORY_SORTS names every story with a card, in the cards' order, with its sort", () => {
+  expect(Object.entries(STORY_SORTS)).toEqual(EVERYDAY_STORIES.filter((story) => !story.unlisted).map((story) => [story.id, story.sort]));
 });

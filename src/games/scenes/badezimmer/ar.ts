@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Badezimmer“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "الحمام",
   description: "البطة المطاطية وجبل الرغوة وماء المرحاض.",
   items: {
     luefter: { name: "المروحة", gender: "f", sentences: ["ززز! المروحة تدور.", "المروحة تطرد البخار."] },

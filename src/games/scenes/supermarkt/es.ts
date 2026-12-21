@@ -7,7 +7,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Supermarkt“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Supermercado",
   description: "La caja pita, el carro rueda y pesamos la fruta.",
   items: {
     schiebetuer: { name: "puerta automática", gender: "f", sentences: ["¡Fiuuu! La puerta automática se abre.", "La abuela entra y saluda."] },

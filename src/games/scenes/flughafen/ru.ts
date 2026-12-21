@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Flughafen & Bahnhof“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Аэропорт и вокзал",
   description: "Самолёт, поезд и багажная лента в аэропорту и на вокзале.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Солнце светит!", "Солнышко улыбается."] },

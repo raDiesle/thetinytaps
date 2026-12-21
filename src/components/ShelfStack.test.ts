@@ -32,3 +32,13 @@ test("the tag „All Stories“ lights up only by opacity and transform, once th
   // Still for those who ask for less motion.
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.shelf-story-tag\[data-light\][^}]*animation: none;/);
 });
+
+// The tag „All Stories“ opens the stories' own menu, with their sorts and cards – never the shelf's menu and its map
+// (user request, 21 December 2026: „man soll das normale Menü der Stories sehen, nicht das Such-Menü“).
+test("the tag „All Stories“ takes the pile's top book and opens the stories' menu, not the shelf's menu", () => {
+  const stack = code.slice(code.indexOf("function ShelfStack("), code.indexOf("function TagLines("));
+  expect(stack).toContain('className="shelf-story-tag"');
+  expect(stack).toContain("takeFrom(book, top)");
+  expect(stack).not.toMatch(/openMenuAt|armMenu|loadMenu/);
+  expect(code).not.toContain("openMenuAt");
+});
