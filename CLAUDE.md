@@ -156,7 +156,7 @@ In a fresh worktree run `bun install` first.
   in `src/content/picturesRedrawn.json` the moment it is saved (`tools/pictureMade.ts`), pictures are committed and the
   branch pushed right after they are saved, and `tools/paidGuard.ts` (`bun run guard`; the Stop hook of
   `.claude/settings.json` at the end of every cloud turn, the end of `paid` and of `ship`, which also pushes the branch
-  when it stops) shows a red box of everything that would be lost. When it shows one, the session's last message opens
+  when it stops) shows a red box of everything that would be lost – a Gemini batch still running too, whose pictures are paid and would never be fetched once its note in `.git/image-batches/` goes with the container (`bun run image fetch --wait` first). When it shows one, the session's last message opens
   with that warning, big and plain – never a quiet line (`paidGuard.test.ts`).
 - **A backup the user asks for is one ZIP without the YouTube videos and without git's history** (user decision, 16
   December 2026: the first one was 9.7 GB, 8.1 of it videos and 0.8 the history; like this it is about 0.8): the newest

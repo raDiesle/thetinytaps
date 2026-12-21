@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { banner, summary } from "../tools/paidGuard";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { banner, summary, waitingBatchPictures } from "../tools/paidGuard";
 
 // What a paid run made in a cloud session's container is lost with it unless it is pushed (a picture) or on R2 (a
 // recording), and the queues would then make and pay for it again (user request, 21 December 2026). tools/paidGuard.ts
@@ -16,6 +18,17 @@ describe("paid-file guard", () => {
     expect(box).toContain("… and 2 more");
     expect(box).toContain("→ commit them");
     expect(summary(unsaved)).toBe("10 × pictures not committed → commit them");
+  });
+
+  test("a Gemini batch still running counts as unsaved until its pictures are saved", () => {
+    const dir = mkdtempSync(join(tmpdir(), "batches-"));
+    mkdirSync(join(dir, "done"));
+    const job = (out: string) => ({ outs: [`/work/repo/${out}`] });
+    writeFileSync(join(dir, "batches-a.json"), JSON.stringify({ checkout: "/work/repo", jobs: [job("src/a.webp"), job("src/b.webp")] }));
+    writeFileSync(join(dir, "done", "batches-old.json"), JSON.stringify({ checkout: "/work/repo", jobs: [job("src/old.webp")] }));
+    expect(waitingBatchPictures(dir)).toEqual(["src/a.webp", "src/b.webp"]);
+    expect(waitingBatchPictures(join(dir, "missing"))).toEqual([]);
+    expect(readFileSync("scripts/gemini-image.mjs", "utf8")).toContain('join(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "image-batches")');
   });
 
   test("a cloud session's every turn, the paid run and ship ask the guard", () => {

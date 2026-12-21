@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 
 // `bun run guard`: is everything a paid run made safe beyond this computer? (User request, 21 December 2026: „gehe
 // sicher, dass wir sie nicht … jedesmal neu erzeugen … und dann was mit R2 nicht geht und wir die Bilder verlieren …
@@ -36,6 +36,28 @@ export interface Unsaved {
   fix: string;
 }
 
+/**
+ * The pictures of Gemini batches sent but not yet saved: `scripts/gemini-image.mjs` notes each batch it sends in the
+ * shared .git folder (`image-batches/<name>.json`) and moves the note into a subfolder once it saved its pictures. A
+ * session that ends while a batch still runs loses that note with its container – the batch is paid for, its pictures
+ * are never fetched, and the queue sends them again (21 December 2026: a batch took over an hour instead of minutes).
+ */
+export function waitingBatchPictures(
+  dir = join(paths("rev-parse", "--path-format=absolute", "--git-common-dir")[0] ?? join(ROOT, ".git"), "image-batches"),
+): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".json"))
+    .flatMap((file) => {
+      try {
+        const record = JSON.parse(readFileSync(join(dir, file), "utf8")) as { checkout?: string; jobs?: { outs?: string[] }[] };
+        return (record.jobs ?? []).flatMap((job) => job.outs ?? []).map((out) => (record.checkout ? relative(record.checkout, out) : out));
+      } catch {
+        return [file];
+      }
+    });
+}
+
 /** Everything made in this checkout that lives nowhere but here, grouped by what makes it safe. */
 export function unsavedPaidFiles(): Unsaved[] {
   const found: Unsaved[] = [];
@@ -45,6 +67,11 @@ export function unsavedPaidFiles(): Unsaved[] {
   };
   const changed = (...pattern: string[]) =>
     paths("ls-files", "-z", "--others", "--modified", "--exclude-standard", "--", ...pattern).filter((path) => existsSync(join(ROOT, path)));
+  add(
+    "pictures of a Gemini batch still running (paid, not yet saved)",
+    waitingBatchPictures(),
+    "bun run image fetch --wait, then commit and push them – never end the session before",
+  );
   // A recording leaves the working tree only once it is on R2 (tools/pushMedia.ts deletes it after reading it back).
   add(
     "recordings only in this container, not on Cloudflare R2",
