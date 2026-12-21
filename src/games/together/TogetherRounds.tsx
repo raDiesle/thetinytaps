@@ -152,7 +152,11 @@ export function TogetherRounds({ settings }: { settings: TogetherSettings }) {
     levelRef.current = level;
   }, []);
 
+  // The turn on screen now: a round's „next“, set off as its pick was made, comes too late after ◀ stepped back meanwhile.
+  const turnNow = useRef(turn);
+  turnNow.current = turn;
   const onNext = useCallback(() => {
+    if (turnNow.current !== turn) return;
     // Every few rounds are a game for a game limit: with the last one played, the game says good night.
     if (turn + 1 > furthest.current) {
       furthest.current = turn + 1;
