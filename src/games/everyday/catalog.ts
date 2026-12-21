@@ -277,21 +277,24 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "sonnencreme",
     emoji: "🧴",
     sort: "alltag",
-    pages: "sonne kalt selbst punkte verreiben raus schatten nochmal",
+    pages:
+      "sonne kalt selbst punkte verreiben raus schatten nochmal papa hoch heiss baum bank abends urlaub schirm ohren wellen graben nein weinen schwer handtuch wieder besser kita kann versteckt zeigen probiert garten",
     load: () => import("./sunCream").then((m) => m.SUN_CREAM),
   },
   {
     id: "troesten",
     emoji: "🧸",
     sort: "alltag",
-    pages: "rutschen aua schauen fragen teddy streicheln pflaster lachen erzaehlen freuen",
+    pages:
+      "rutschen aua schauen fragen teddy streicheln pflaster lachen erzaehlen freuen stossen aufhoeren wehtun pusten danke schaukel weiss weg traurig moment bank schaut anbieten nimmt daneben zurueck turm fragt pfote neu",
     load: () => import("./comforting").then((m) => m.COMFORTING),
   },
   {
     id: "geschenk",
     emoji: "🎁",
     sort: "alltag",
-    pages: "ball einpacken tuer schwer geben auspacken freut kuchen tuete seifenblasen",
+    pages:
+      "ball einpacken tuer schwer geben auspacken freut kuchen tuete seifenblasen denken erinnern spielplatz rollen hin bald malen behalten band hinten fuermich hart zeit atmen ueberreichen wand pfluecken fuerdich warm",
     load: () => import("./present").then((m) => m.PRESENT),
   },
   {
