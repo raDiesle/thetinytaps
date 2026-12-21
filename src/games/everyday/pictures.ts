@@ -786,7 +786,46 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
  * shows only those until the new pages' pictures are made (`withPictures`), so the search page keeps telling the short
  * story until then and is told anew afterwards.
  */
-const LONGER_2026_12_21 = ["krank", "krankenhaus", "umzug", "fliegen", "verreisen", "lotta", "zweizuhause"];
+const LONGER_2026_12_21 = [
+  "krank",
+  "krankenhaus",
+  "umzug",
+  "fliegen",
+  "verreisen",
+  "lotta",
+  "zweizuhause",
+  // The rest, made long the same evening (user request: „idealerweise für alle“).
+  "pieks",
+  "knie",
+  "wiederkommen",
+  "schatten",
+  "traum",
+  "gewitter",
+  "silvester",
+  "schwimmbad",
+  "hund",
+  "besuch",
+  "zuschauen",
+  "fest",
+  "wut",
+  "hauen",
+  "abwechseln",
+  "wiedergut",
+  "allein",
+  "anschnallen",
+  "anziehen",
+  "probieren",
+  "krallen",
+  "sonnencreme",
+  "troesten",
+  "geschenk",
+  "verschieden",
+  "stopp",
+  "nachhause",
+  "aufwachen",
+  "hase",
+  "hoppel",
+];
 
 /** What is left once the last new picture of a story made long is there: its search texts tell the long story. */
 const afterLonger = (story: EverydayStory) =>
