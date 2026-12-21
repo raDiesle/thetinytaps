@@ -58,18 +58,6 @@ export interface VoiceJob {
 /** Approved and not made yet, in the order `bun run paid` records them. */
 export const VOICE_QUEUE: VoiceJob[] = [
   {
-    id: "alltag-lang-es-klon",
-    why: "Alltagsgeschichten auf etwa 30 Seiten verlängert: die neuen Zeilen auf Spanisch mit dem Klon (die Credits des ersten Kontos reichen nicht)",
-    date: "2026-12-21",
-    only: ["alltagsgeschichten"],
-    lang: ["es"],
-    account: "second",
-    voice: "iGb9o2uzfokG3rIleRfg",
-    parallel: 2,
-    after:
-      "In `src/content/ideas/languageStatus.ts` bei den Alltagsgeschichten für es vermerken, dass die neuen Seiten vom 21. Dezember 2026 mit „Tapsi Coach (Klon)“ aufgenommen sind, die alten mit Tapsis eigener Stimme.",
-  },
-  {
     id: "alltag-lang-de-rest",
     why: "Alltagsgeschichten auf etwa 30 Seiten verlängert: die letzten acht deutschen Zeilen (Ende von „Hoppel“), für die die Credits des ersten Kontos am 21. Dezember 2026 nicht mehr reichten – in Tapsis eigener Stimme, sobald das erste Konto wieder Credits hat",
     date: "2026-12-21",
