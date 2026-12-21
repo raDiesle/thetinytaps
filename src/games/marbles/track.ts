@@ -32,7 +32,7 @@ export type TrackEvent =
   | { kind: "chime"; chime: number }
   | { kind: "tunnel" }
   | { kind: "flap"; fork: number }
-  | { kind: "gate" }
+  | { kind: "kick" }
   | { kind: "basket" }
   /** Something in a world's own stretch (its helix, ski jump, orbit, …) or, with `place`, in its station there: number `cue` of the run. */
   | { kind: "cue"; cue: number; place?: Place };
@@ -57,11 +57,8 @@ export const LEDGE = { x0: 1490, x1: 1552, y: 455 };
 
 export const ROW2: Row = { from: { x: 1550, y: 497 }, to: { x: 1000, y: 520 } };
 
-/**
- * The barrier on row 2, just before the funnel (K-02): closed, the marbles wait
- * in a row behind it until the child taps it. `x` is where the first one stops.
- */
-export const GATE = { x: 1090 };
+/** Where on row 2 the boot kicks a thing on towards the third spot (K-27, `kicker.ts`): the middle of a marble there. */
+export const KICK_AT = { x: 1065 };
 
 export const ROW2B: Row = { from: { x: 720, y: 663 }, to: { x: 480, y: 683 } };
 
@@ -194,6 +191,9 @@ export interface RollerKind {
  * never get slower than `min` (so one always reaches the end) nor faster than `max`; the soap bubble floats at `float`.
  */
 export const ROLL = { gravity: 1600, friction: 0.3, min: 280, max: 950, float: 330 };
+
+/** A turbo (a tap, a quirk, the boot's kick) multiplies how fast a thing goes by 1 + it, and fades by this much a second. */
+export const TURBO_FADE = 0.55;
 
 /** The speed after `dt` seconds on a slope (dy/ds) of `slope`, starting at `v`. */
 export const rolled = (v: number, slope: number, dt: number) => Math.min(ROLL.max, Math.max(ROLL.min, v + (ROLL.gravity * slope - ROLL.friction * v) * dt));
@@ -466,8 +466,8 @@ function classicStations(): Record<Place, Station> {
 function fixedParts(stretch: Stretch, stations: Record<Place, Station>): Part[][] {
   const start: Part[] = [{ pts: [...line(HOPPER, { x: 120, y: 88 }), ...quad({ x: 120, y: 88 }, { x: 121, y: 108 }, ROW1A.from).slice(1)] }, ...songRow(ROW1A)];
   const middle = songRow(ROW1B);
-  // Against the wall, down onto row 2, past the barrier and along it to the third spot.
-  const turn: Part[] = [turnPart(0), ...rowParts(ROW2, [{ x: GATE.x, event: { kind: "gate" } }])];
+  // Against the wall, down onto row 2 and, kicked by the boot, along it to the third spot.
+  const turn: Part[] = [turnPart(0), ...rowParts(ROW2, [{ x: KICK_AT.x, event: { kind: "kick" } }])];
   // Over the first station (the seesaw) and through the tunnel to the switch.
   const tunnel: Part[] = [...stations.swing.parts, ...rowParts(ROW3, [{ x: TUNNEL_MID, event: { kind: "tunnel" } }])];
   // Where both ways of the switch meet, along row 4 to the fourth spot.
@@ -633,8 +633,8 @@ export interface Routes {
   cues: number;
   /** The two ways at the switch. */
   ways: Record<Way, Route>;
-  /** The section with the barrier, the distance along it where the first waiting marble's front touches it, and where row 2 begins on it (the waiting row may reach back that far). */
-  gate: { section: number; s: number; start: number };
+  /** The section with the boot (K-27), and the distance along it where it kicks. */
+  kick: { section: number; s: number };
   /** Every wall of the run: `TURNS`, then the stretch's, then the stations'. */
   turns: Turn[];
 }
@@ -682,8 +682,8 @@ export function buildRoutes({ pieces, stations: own, stretch }: RunPlan): Routes
     if (i === 3) sections.push({ kind: "switch" });
     else if (i < fixed.length - 1) sections.push({ kind: "spot", spot: i < 3 ? i : i - 1 });
   });
-  const gateSection = sections.findIndex((sec) => sec.kind === "fixed" && sec.route.events.some((e) => e.event.kind === "gate"));
-  const gateRoute = (sections[gateSection] as { route: Route }).route;
+  const kickSection = sections.findIndex((sec) => sec.kind === "fixed" && sec.route.events.some((e) => e.event.kind === "kick"));
+  const kickRoute = (sections[kickSection] as { route: Route }).route;
   return {
     sections,
     pieces: SLOTS.map((slot, i) =>
@@ -697,11 +697,7 @@ export function buildRoutes({ pieces, stations: own, stretch }: RunPlan): Routes
     stations: stations as Routes["stations"],
     cues,
     ways: { left: toRoute(wayParts("left", classic.left)), right: toRoute(wayParts("right", classic.left)) },
-    gate: {
-      section: gateSection,
-      s: gateRoute.events.find((e) => e.event.kind === "gate")?.s ?? 0,
-      start: gateRoute.s[gateRoute.pts.findIndex((pt) => pt.x === ROW2.from.x && pt.y === ROW2.from.y)],
-    },
+    kick: { section: kickSection, s: kickRoute.events.find((e) => e.event.kind === "kick")?.s ?? 0 },
     turns,
   };
 }

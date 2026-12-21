@@ -268,7 +268,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "M",
       done: true,
       partial:
-        "Gebaut (November 2026): ein blasser ＋-Platz neben dem Zeichen der Überschrift öffnet die Dateiauswahl (auf dem Handy auch die Kamera); das Foto trägt ⚙️ und 🗑️ wie eine Karte, ⚙️ wählt den Platz (oben links, oben rechts, neben der Überschrift) und ein anderes Foto. Als Abzug mit weißem Rand, schief und mit Klebestreifen, im Graudruck grau; in einer Ecke rücken die Karten darunter. Verkleinert auf 1200 px, als JPEG ohne Ortsangaben nur in der IndexedDB des Browsers gespeichert, gelöscht mit der Tafel oder 🗑️; Datenschutzerklärung und Suchtexte in allen sieben Sprachen ergänzt. Bewusst weggelassen: die unteren Ecken, dort stehen schon Belohnung, Ziel und Zähler. Noch nicht geprüft: das Foto auf dem Fotoabzug der Karten.",
+        "Gebaut (November 2026): ein blasser ＋-Platz neben dem Zeichen der Überschrift öffnet die Dateiauswahl (auf dem Handy auch die Kamera); das Foto trägt ⚙️ und 🗑️ wie eine Karte, ⚙️ wählt den Platz (oben links, oben rechts, neben der Überschrift) und ein anderes Foto. Als Abzug mit weißem Rand, schief und mit Klebestreifen, im Graudruck grau; in einer Ecke rücken die Karten darunter. Verkleinert auf 1200 px, als JPEG ohne Ortsangaben nur in der IndexedDB des Browsers gespeichert, gelöscht mit der Tafel oder 🗑️; Datenschutzerklärung und Suchtexte in allen sieben Sprachen ergänzt. Bewusst weggelassen: die unteren Ecken, dort stehen schon Belohnung, Ziel und Zähler. Noch nicht geprüft: das Foto auf dem Fotoabzug der Karten. Seit 17. Dezember 2026 steht das Foto immer oben links: Die Wahl des Platzes, Text und Sticker auf dem Kinderfoto sind wieder entfernt, es ist größer und liegt zuerst quer.",
     },
     {
       id: "T-31",
@@ -345,7 +345,7 @@ export const rewardChartIdeas: IdeaArea = {
       effort: "S",
       done: true,
       partial:
-        "Gebaut (25. November 2026): beim Zeichnen werden alle Bilder auf dem Blatt gemessen (Pixel gegen gedruckte Breite); liegt eines unter 100 dpi, sagt die Vorschau, welches (das Foto des Kindes beim Namen) und nennt das größte Format derselben Form, in dem alles scharf bleibt – oder bittet um ein größeres Foto (`blurriest`, `largestSharp`). Der 5-mm-Rand ist in der Vorschau gestrichelt. Noch nicht mit einem echten kleinen Foto im Browser angesehen.",
+        "Gebaut (25. November 2026): beim Zeichnen werden alle Bilder auf dem Blatt gemessen (Pixel gegen gedruckte Breite); liegt eines unter 100 dpi, sagt die Vorschau, welches (das Foto des Kindes beim Namen) und nennt das größte Format derselben Form, in dem alles scharf bleibt – oder bittet um ein größeres Foto (`blurriest`, `largestSharp`). Der 5-mm-Rand ist in der Vorschau gestrichelt. Am 17. Dezember 2026 wieder herausgenommen (Wunsch des Nutzers): statt zu warnen, werden Fotos größer aufbewahrt (3000 px) und kleine oder stark gezoomte beim Übernehmen vergrößert und nachgeschärft (`sharpened`).",
     },
     {
       id: "T-38",

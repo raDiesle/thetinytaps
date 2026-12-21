@@ -8,6 +8,7 @@ import {
   cropRect,
   EDITED_LONG_SIDE,
   editedSize,
+  sharpened,
   FRAME_SHARE,
   MAX_ZOOM,
   movedCrop,
@@ -57,14 +58,25 @@ describe("cutting a photo", () => {
     expect(zoomed.x - moved.x).toBeCloseTo(0.1);
   });
 
-  test("a finished photo has its shape and is never blown up past twice its cut", () => {
-    const big = editedSize("square", { sx: 0, sy: 0, sw: 3000, sh: 3000 });
-    expect(big).toEqual({ width: EDITED_LONG_SIDE, height: EDITED_LONG_SIDE });
-    const small = editedSize("square", { sx: 0, sy: 0, sw: 300, sh: 300 });
-    expect(small.width).toBe(600);
-    const portrait = editedSize("portrait", { sx: 0, sy: 0, sw: 2400, sh: 3000 });
+  test("a finished photo has its shape and its full size, however small its cut", () => {
+    expect(editedSize("square")).toEqual({ width: EDITED_LONG_SIDE, height: EDITED_LONG_SIDE });
+    const portrait = editedSize("portrait");
     expect(portrait.height).toBe(EDITED_LONG_SIDE);
     expect(portrait.width / portrait.height).toBeCloseTo(SHAPE_RATIO.portrait, 2);
+  });
+
+  test("a photo made bigger gets its edges back, its even parts stay as they were", () => {
+    // A soft edge from dark to light across a strip of 40 × 8 pixels, as an enlargement leaves it.
+    const [width, height] = [40, 8];
+    const soft = (x: number) => 60 + 120 * Math.min(1, Math.max(0, (x - 16) / 8));
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let i = 0; i < width * height; i++) data.set([soft(i % width), soft(i % width), soft(i % width), 255], i * 4);
+    sharpened(data, width, height, 8);
+    const at = (x: number) => data[(3 * width + x) * 4];
+    expect(at(18)).toBeLessThan(soft(18));
+    expect(at(22)).toBeGreaterThan(soft(22));
+    expect([at(2), at(37)]).toEqual([60, 180]);
+    expect(data[3]).toBe(255);
   });
 
   test("a frame never reaches under the rounded corners of a sheet's photo (14 % of its width)", () => {

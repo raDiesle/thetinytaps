@@ -10,7 +10,7 @@ import { useCommonSettings } from "@/lib/common";
 import { useDevice } from "@/lib/device";
 import { type Texts, useAppLanguage, useT, type Spoken, spokenIn } from "@/lib/language";
 import type { TargetLanguage } from "@/content/targetLanguages";
-import { loadRecordings, playChime, playCountNote, playDrumRoll, playRecorded, playSqueak, playTusch } from "@/lib/sfx";
+import { loadRecordings, playChime, playCountNote, playRecorded, playSqueak, playTusch } from "@/lib/sfx";
 import { pageMoving, usePageStill } from "@/lib/pageMotion";
 import { finishRoutineStep } from "@/lib/routine";
 import { useTimers } from "@/lib/timers";
@@ -59,17 +59,14 @@ const TURN_MS = 1600;
 const MOUTH_MS = 2100;
 /** How long the arrows on the lips show after the mouth has to open or close. */
 const ACTION_MS = 3500;
-/** The last seconds before the brushing are counted down big, with a drum roll. */
-const COUNTDOWN = 3;
-/** How long „Los!“ shows when the brushing begins. */
-const GO_MS = 1300;
 /** One beat of the song (112 BPM): the prelude's own parts are counted in them too. */
 const BEAT_MS = 60000 / 112;
 /**
  * The look in the mirror after roaring like a lion (X-26, `lion.tsx`): the mouth there opened wide while the lion was on
  * (as slowly as a step's, `MOUTH_MS`), so the mirror shows it open with the monsters on the teeth, and the voice's
- * „Oh no, there they are!“ (its longest recording, English, 4.7 s, ends within it); then 3, 2, 1 with the mouth still
- * open, so the song begins on an open mouth and its first verse needs no opening of its own.
+ * „Oh no, there they are!“ (its longest recording, English, 4.7 s, ends within it); then the song begins at once, on the
+ * open mouth, so its first verse needs no opening of its own. No 3, 2, 1 before it (user request, 16 December 2026: the
+ * time belongs to the song).
  */
 const MONSTERS_MS = 9 * BEAT_MS;
 /**
@@ -172,7 +169,7 @@ export interface VideoHearing {
 
 /**
  * Every sound and line of `routine` at `daytime` in `language`, at the moments the game plays them as its clock passes
- * them (the part-change effect, the cue effect and the drum roll below): the song sings the steps and the end, so the
+ * them (the part-change effect, the cue effect below): the song sings the steps and the end, so the
  * voice speaks only before the brushing.
  */
 export function videoHearing(routine: VideoRoutine, daytime: Daytime, language: TargetLanguage): VideoHearing {
@@ -190,8 +187,7 @@ export function videoHearing(routine: VideoRoutine, daytime: Daytime, language: 
     if (part === "lion") lion.calls.forEach((call, k) => lines.push({ at: at + call, line: spokenIn(LION_CALLS[k], language), queue: true }));
     cued(at, part === "sweets" ? ORIGIN_CUES : part === "lion" ? lionCues(lion, () => undefined) : (PRELUDE[part].sounds ?? []));
   });
-  for (let i = 0; i < COUNTDOWN; i++) sounds.push({ at: routine.introMs - (COUNTDOWN - i) * 1000, play: () => playDrumRoll(i) });
-  routine.steps.slice(0, STEPS.length).forEach((at, k) => sounds.push({ at, play: k === 0 ? playTusch : playChime }));
+  routine.steps.slice(0, STEPS.length).forEach((at) => sounds.push({ at, play: playChime }));
   const done = routine.steps[STEPS.length];
   for (let i = 0; i < 6; i++) sounds.push({ at: done + i * 120, play: () => playCountNote(i) });
   sounds.push({ at: done + 700, play: () => playRecorded("cheer", playTusch) });
@@ -214,11 +210,10 @@ export const PRELUDE: Record<Prelude, { ms?: number; title: Texts; cue?: Texts; 
   grow: { ...PRELUDE_TEXTS.grow, ms: ORIGIN_MS.grow },
   brush: { ...PRELUDE_TEXTS.brush, ms: PREP_MS.brush, sounds: PREP_CUES.brush },
   paste: { ...PRELUDE_TEXTS.paste, ms: PREP_MS.paste, sounds: PREP_CUES.paste },
-  // The lion and roaring with it, one part, as long as its lines take in the language (its calls, knocks and roars are
+  // The lion and roaring with it, one part, as long as its lines take in the language (its calls and roars are
   // cued by TeethPlay, `lionSounds`).
   lion: { ...PRELUDE_TEXTS.lion },
-  // The countdown's 3, 2, 1 are the last seconds of the prelude, so they follow the look in the mirror here.
-  monsters: { ...PRELUDE_TEXTS.monsters, ms: MONSTERS_MS + COUNTDOWN * 1000 },
+  monsters: { ...PRELUDE_TEXTS.monsters, ms: MONSTERS_MS },
 };
 
 interface Monster {
@@ -332,7 +327,7 @@ interface Clock {
   banked: number;
   /** When it was last started; null while paused. */
   since: number | null;
-  /** While the song is still loading, the clock stands still here (just before the countdown) until it is there. */
+  /** While the song is still loading, the clock stands still here (just before the lion) until it is there. */
   until?: number;
 }
 
@@ -360,7 +355,7 @@ const introOf = (prelude: Prelude[], lengths: PartLengths) => prelude.reduce((su
 
 /**
  * Where the clock waits while the song is still loading: just before the lion, so the brushing never starts without its
- * song and the lion, the roars, the open mouth in the mirror and 3, 2, 1 run straight into it.
+ * song and the lion, the roars and the open mouth in the mirror run straight into it.
  */
 const waitAt = (prelude: Prelude[], lengths: PartLengths) => preludeStart(prelude, "lion", lengths) - 1;
 
@@ -386,7 +381,7 @@ const PHASE_SYMBOL: Record<BarPhase, TeethSymbol> = { eat: "bonbon", fetch: "zah
 /**
  * The prelude's parts as the bar's tiles before the brushing: the story is eating, the sink is getting the brush, and
  * the lion with roaring is one phase with the roaring lion's symbol (user requests, November 2026: the lion's and the
- * roaring's two phases became one), the look in the mirror with the mouth open and 3, 2, 1 at its end.
+ * roaring's two phases became one), the look in the mirror with the mouth open at its end.
  */
 export function preludeTiles(prelude: Prelude[]): { phase: BarPhase; parts: Prelude[] }[] {
   const tiles: { phase: BarPhase; parts: Prelude[] }[] = [];
@@ -535,8 +530,6 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   const isGone = (m: Monster) => elapsed >= introMs + stepStarts[m.step] + catches[m.step][m.order];
   const step = phase >= 0 && !done ? STEPS[phase] : null;
   const cue = before ? preludeCue(before) : step && stepText(step, "cue", language);
-  /** In the last seconds before the brushing: 3, 2, 1. */
-  const count = brushed < 0 && -brushed <= COUNTDOWN * 1000 ? Math.ceil(-brushed / 1000) : null;
   // The part on screen in the address (`?seite=sweets`, `lower-top`, `ende`), so the time-on-page event tells where brushing was left.
   useStepAddress(before ?? step?.id ?? (done ? "ende" : undefined));
 
@@ -587,8 +580,8 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
   }, [settings.origin, settings.prep]);
 
   /**
-   * The lion's sounds: the voice's call before each round (queued after a line still said), the three knocks counting
-   * in and both roars, each when the clock passes it.
+   * The lion's sounds: the voice's call before each round (queued after a line still said) and both
+   * roars right after it, each when the clock passes it.
    */
   const lionSounds = useMemo(() => lionCues(lion, (k) => say(spokenIn(LION_CALLS[k], language), true)), [lion, say, language]);
 
@@ -635,8 +628,7 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
       const line = preludeCue(before);
       if (line) say(line, part === 0);
     } else if (phase < STEPS.length) {
-      // The drum roll before the brushing ends with a „Tusch“.
-      (phase === 0 ? playTusch : playChime)();
+      playChime();
       if (!sung) say(stepText(STEPS[phase], "cue", language));
     } else {
       // Done: a fanfare of notes and children cheering; the medal and the grin say the rest, nothing rises.
@@ -661,12 +653,6 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
     if (ending === "rest") say(daytimeText(daytime, "after", language), true);
     // Only when the end moves on.
   }, [ending]);
-
-  // A drum roll under the countdown, louder each second.
-  useEffect(() => {
-    if (count !== null && !paused && !video) playDrumRoll(COUNTDOWN - count);
-    // Only when the number changes.
-  }, [count, round]);
 
   useEffect(
     () => () => {
@@ -966,8 +952,8 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
                 if (e.currentTarget.hasPointerCapture(e.pointerId)) seekFromPointer(e, false);
               }}
             >
-              {/* Before the song: eating, getting the brush and roaring with the lion (the first look in the mirror and
-                  3, 2, 1 end it), in a frame of their own like the song's – a tap on its surface plays eating (user
+              {/* Before the song: eating, getting the brush and roaring with the lion (the first look in the mirror
+                  ends it), in a frame of their own like the song's – a tap on its surface plays eating (user
                   request, 1 December 2026). */}
               <div className="teeth-frame teeth-before" data-first={0} style={{ "--n": tiles.length } as CSSProperties}>
                 {tiles.map(({ phase: kind, parts }, i) => (
@@ -1060,18 +1046,6 @@ export function TeethPlay({ settings, video, options }: { settings: TeethSetting
             )}
           </div>
         </>
-      )}
-
-      {/* Under the pause screen. */}
-      {count !== null && (
-        <p className="teeth-count" key={count} aria-live="polite">
-          {count}
-        </p>
-      )}
-      {step && phase === 0 && brushed < GO_MS && (
-        <p className="teeth-count go" aria-live="polite">
-          {t({ de: "Los!", en: "Go!", zh: "开始！", hi: "चलो!", es: "¡Ya!", ar: "هيّا!", ru: "Поехали!" })}
-        </p>
       )}
 
       {/* Only when the song is still not there after the story: the brushing waits for it. */}

@@ -76,6 +76,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "anziehen",
     "probieren",
     "krallen",
+    "sonnencreme",
     "troesten",
     "geschenk",
     "verschieden",

@@ -53,11 +53,6 @@
 
 /* ----- The backdrop ----- */
 
-.world-thing {
-  position: absolute;
-  overflow: visible;
-}
-
 .world-line {
   stroke: var(--ink);
   stroke-width: 4;
@@ -76,19 +71,6 @@
   fill: #fff;
   stroke-width: 3;
   paint-order: stroke;
-}
-
-/* Buchstaben & Zahlen: building blocks on the meadow. */
-.world-pile {
-  bottom: 2vh;
-  left: 3%;
-  width: clamp(90px, 17vh, 200px);
-}
-
-.world-tower {
-  right: 5%;
-  bottom: 3vh;
-  width: clamp(36px, 7vh, 76px);
 }
 
 /* The two worlds in a room: a wall instead of the sky, and the sun looks in at the window in the top left corner. */
@@ -111,7 +93,7 @@
     #e3efff;
 }
 
-/* Zuordnen: a table with toys on it. */
+/* Zuordnen: a table. */
 .world-table {
   position: absolute;
   bottom: 0;
@@ -135,25 +117,7 @@
   fill: #c98250;
 }
 
-.world-ball {
-  bottom: calc(clamp(60px, 12vh, 130px) * 0.7);
-  left: 4%;
-  width: clamp(40px, 8vh, 80px);
-}
-
-.world-rings {
-  bottom: calc(clamp(60px, 12vh, 130px) * 0.68);
-  left: calc(5% + clamp(40px, 8vh, 80px));
-  width: clamp(44px, 9vh, 92px);
-}
-
-.world-duck {
-  right: 5%;
-  bottom: calc(clamp(60px, 12vh, 130px) * 0.7);
-  width: clamp(54px, 10vh, 110px);
-}
-
-/* Alltagshelfer: the children's room, with a wooden floor, a rug, a toy chest and a teddy. */
+/* Alltagshelfer and Gefühle: a room's wooden floor with a rug. */
 .world-floor {
   position: absolute;
   bottom: 0;
@@ -183,32 +147,8 @@
   vector-effect: non-scaling-stroke;
 }
 
-.world-chest {
-  bottom: calc(clamp(56px, 11vh, 120px) * 0.5);
-  left: 3%;
-  width: clamp(80px, 14vh, 160px);
-}
-
-.world-teddy {
-  right: 5%;
-  bottom: calc(clamp(56px, 11vh, 120px) * 0.45);
-  width: clamp(56px, 11vh, 120px);
-}
-
 .world-rug-calm {
   fill: #b8e0c8;
-}
-
-.world-sofa {
-  bottom: calc(clamp(56px, 11vh, 120px) * 0.45);
-  left: 3%;
-  width: clamp(120px, 22vh, 260px);
-}
-
-.world-lamp {
-  right: 5%;
-  bottom: calc(clamp(56px, 11vh, 120px) * 0.45);
-  width: clamp(40px, 8vh, 84px);
 }
 
 /* ----- The cards ----- */

@@ -17,6 +17,7 @@ import { BASKET, TRACK_H } from "./track";
 import { anyStirring, Piece } from "./trackPieces";
 import { BOARD, DRAIN, railPath, SLIDE_CUES, STRETCHES, sample, UNDER, WAVES, WHIRL, waveAt, whirlAt } from "./trackStretches";
 import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
+import { SwimFin } from "./boots";
 
 /** A slice of a circle of radius `r` from `a0` to `a1` degrees, as a path from the middle. */
 const wedge = (r: number, a0: number, a1: number) => {
@@ -354,6 +355,7 @@ export const SLIDE_TRACK: TrackTheme = {
   shelf: "#ff8c42",
   hopper: "#ffb703",
   tunnel: { fill: "#ff8c42", lines: "#e06b1f" },
+  Boot: SwimFin,
   Thing: SlideThing,
   release: { marble: playPop, tennis: playBoing, iron: playThump, apple: playQuack, bubble: playBlub },
   landSound: playSplash,

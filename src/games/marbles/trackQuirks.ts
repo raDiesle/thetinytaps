@@ -19,13 +19,13 @@ export type Quirk =
   | "scaleDown"
   /** It comes out of the tunnel with a turbo. */
   | "tunnelZoom"
-  /** The barrier dips and rings as it rolls under it. */
-  | "gateDip"
+  /** The boot kicks it high into the air, not only on along the row. */
+  | "bigKick"
   /** It hops at the first thing of its world's own lower stretch (the helix, the arches, the ski jump, …). */
   | "stretchHop";
 
 /** Every quirk there is, in the order a dealer starts its first deck from (shuffled). */
-export const QUIRKS: Quirk[] = ["springWalls", "seesawFling", "loopTurbo", "drumBounce", "scaleDown", "tunnelZoom", "gateDip", "stretchHop"];
+export const QUIRKS: Quirk[] = ["springWalls", "seesawFling", "loopTurbo", "drumBounce", "scaleDown", "tunnelZoom", "bigKick", "stretchHop"];
 
 /** How many quirks each thing gets: two, so even where one can't show (a hop inside a chair lift) another does. */
 export const QUIRKS_PER_THING = 2;

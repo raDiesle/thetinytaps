@@ -6,15 +6,16 @@ import { NO_LINKED } from "./board";
 import { NOW_WAYS, THEME_BY_ID, THEMES } from "./catalog";
 import { usePhotoUrls } from "./ChildPhoto";
 import { counting, dayPartsOf, distinctSteps, partIn, type Plan, stepsOn, waitOf } from "./plan";
+import { a4Paper, a4Size, chosenPosterPaper, type ChartPaper } from "./paperShape";
 import { PaperArrow, PlanSheet, type PlanLook, useStepLabel } from "./PlanSheet";
 import { type CardMm, LEAST_CARD_MM, MIN_CARD_MM, type PhotoFormat } from "./photo";
 import { PhotoPrint, useCardPlace, usePhotoFacts } from "./PhotoPrint";
 import { itemPicture, ItemPic } from "./pictures";
-import { type PosterOptions, posterFormatsFor } from "./poster";
+import { type PosterOptions, posterFormatsFor, type PosterUnit } from "./poster";
 import { type PosterCompanion, PosterPrint, usePosterUnit } from "./PosterPrint";
-import { PrintGuide } from "./PrintGuide";
-import { A4, CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
-import { extrasFor, FinishStep, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
+import { type FindList, PrintGuide } from "./PrintGuide";
+import { CutCardPages, InkChoice, PRINT_WORDS, Preview } from "./PrintPanel";
+import { extrasFor, GuideNext, MediumStep, PrintTips, type PrintStep, WayStep, type WherePick, WhereRow } from "./PrintSteps";
 import { type PrintTab, PrintTabs } from "./PrintTabs";
 import { RitualPages } from "./RitualCard";
 import { type Ritual, ritualOf } from "./rituals";
@@ -23,7 +24,6 @@ import {
   defaultExtras,
   withOneMark,
   MAX_TICK_FIELDS,
-  type NowMark,
   type PrintExtra,
   type PrintMedium,
   type PrintWay,
@@ -54,7 +54,7 @@ export interface PlanPrintOptions {
   tick?: TickWay;
   /** How many rings each card gets, alike for the whole sheet (`TICK_FIELDS` where missing). */
   tickFields?: number;
-  /** What is used with the chart, picked at the print step; missing: `defaultExtras`. */
+  /** What is used with the chart, picked at the print step (`planExtras`); missing: `defaultExtras`. */
   extras?: PrintExtra[];
   /**
    * The size of the picture cards' places on the sheet, as last measured where it goes (`on`), in mm: the photo cards
@@ -119,8 +119,38 @@ export const printsArrow = (plan: Plan) => choosesNowWay(plan) && !plan.nowField
 /** The plan as made the fixed way: every card on the sheet, the paper arrow showing the one to do, nothing to cut out. */
 export const fixedPlan = (plan: Plan): Plan => (plan.nowField ? { ...plan, nowField: false } : plan);
 
-/** The strip above a Jetzt – Dann's sheet that holds its arrow to cut out, in mm (`.pl-arrow-page` in `planner.css`). */
-const ARROW_STRIP_MM = 22;
+/** The ideas a plan can have at the print step: the arrow on a Jetzt – Dann, its „Jetzt“ field only with cards to swap. */
+export const planIdeas = (plan: Plan, options: PlanPrintOptions) => {
+  const cards = planWay(plan, options) === "cards";
+  return { cards, arrow: choosesNowWay(plan), field: choosesNowWay(plan) && cards };
+};
+
+/**
+ * The ideas picked for a plan: those saved, but on a Jetzt – Dann what is really printed (`Plan.nowField`,
+ * `PlanPrintOptions.tick`) says whether the arrow or the „Jetzt“ field is on, and which mark the circles are for.
+ */
+export const planExtras = (plan: Plan, options: PlanPrintOptions): PrintExtra[] => {
+  const can = planIdeas(plan, options);
+  const tick = can.arrow && !plan.nowField ? options.tick : undefined;
+  const saved = (options.extras ?? defaultExtras({ cards: can.cards, arrow: false })).filter(
+    (e) => e !== "arrow" && e !== "field" && extrasFor(can).includes(e),
+  );
+  const marked = tick ? saved.filter((e) => e !== "stickers" && e !== "crosses") : saved;
+  const up: PrintExtra[] = can.field && plan.nowField ? ["field"] : can.arrow && !tick ? ["arrow"] : [];
+  return withOneMark([...marked, ...up], tick === "pen");
+};
+
+/**
+ * What changes when the ideas are picked anew: the „Jetzt“ field moves a Jetzt – Dann's cards off its sheet, the arrow
+ * keeps them on it, and with neither they get circles for the stickers or the pen picked.
+ */
+export const pickPlanExtras = (plan: Plan, extras: PrintExtra[]): { patch: Partial<PlanPrintOptions>; nowField: boolean } => {
+  if (!choosesNowWay(plan)) return { patch: { extras }, nowField: !!plan.nowField };
+  const nowField = extras.includes("field");
+  const tick = nowField || extras.includes("arrow") ? undefined : extras.includes("crosses") ? "pen" : "sticker";
+  // A „Jetzt“ field always has its cards to swap: without it they stay so.
+  return { patch: { extras, tick, ...(plan.nowField && !nowField ? { way: "cards" as const } : {}) }, nowField };
+};
 
 /** A photo service prints in colour. */
 const POSTER_LOOK: PlanLook = { print: true, color: true };
@@ -128,7 +158,9 @@ const POSTER_LOOK: PlanLook = { print: true, color: true };
 /** A plan as it stands on a poster, in colour, laid out for the box it gets – with its rings to stick or tick, if any. */
 export const planPosterSheet = (plan: Plan, day: Date, fields = 0) => {
   const look: PlanLook = { ...POSTER_LOOK, fields };
-  return (aspect: number) => <PlanSheet plan={fixedPlan(plan)} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={aspect} />;
+  return (aspect: number, ratio: number) => (
+    <PlanSheet plan={plan} ticks={undefined} linked={NO_LINKED} today={day} day={day} look={look} aspect={aspect} ratio={ratio} />
+  );
 };
 
 /** The most cards in one part of the day shown: whether a day fits a panorama (T-35). */
@@ -172,6 +204,22 @@ export const planOrientation = (plan: Plan, options: PlanPrintOptions, day: Date
       ? "portrait"
       : "landscape";
 
+/** The poster sizes a plan may have. */
+const planFormats = (plan: Plan, day: Date, unit: PosterUnit) =>
+  posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
+
+/** The paper a plan is printed on with these options: the poster (the default) or A4 – its shape while it is made, too. */
+export function planPaper(made: Plan, day: Date, options: PlanPrintOptions, unit: PosterUnit, others: readonly { id: string }[] = []): ChartPaper {
+  const fixed = planWay(made, options) === "fixed";
+  const plan = fixed ? fixedPlan(made) : made;
+  const fields = planFields(plan, options);
+  const shape =
+    (options.medium ?? "poster") === "a4"
+      ? a4Paper("plan", planOrientation(plan, options, day), printsArrow(plan) && !fields)
+      : chosenPosterPaper(planFormats(plan, day, unit), options.poster ?? {}, others);
+  return { ...shape, fields, fixed };
+}
+
 /** The question where a plan's cards to swap are printed, in the step „Wo drucken?“. */
 const PLAN_CARDS_ON: EnglishFirst = {
   en: "Where are the cards printed?",
@@ -185,9 +233,9 @@ const PLAN_CARDS_ON: EnglishFirst = {
 
 /**
  * Printing a plan, as the steps after „Drucken oder am Bildschirm?“, the same as a board's (`PrintPanel`): „way“ – every
- * card fixed on the sheet, or cards to swap; „medium“ – where the sheet and the cards are printed; „finish“ – on a
- * Jetzt – Dann what shows the card that is up or done; „print“ – only what was chosen, with the print as it comes:
- * over it the ideas for finishing and using the chart to pick (`PrintTips`), then the picture cards as photo prints,
+ * card fixed on the sheet, or cards to swap; „medium“ – where the cards are printed; „print“ – only what was chosen, with
+ * the print as it comes: over it the ideas for finishing and using the chart to pick (`PrintTips`), which on a Jetzt –
+ * Dann also decide what shows the card that is up or done, then the picture cards as photo prints,
  * then the chart itself (user request, 7 December 2026: „Bildkarten vor dem eigentlichen Planer“); „guide“ – what to do
  * with it all, following those choices (`PrintGuide`). A Countdown has no cards and skips „way“.
  */
@@ -201,6 +249,7 @@ export function PlanPrint({
   onAnswered,
   onChange,
   onPlan,
+  list,
 }: {
   plan: Plan;
   day: Date;
@@ -216,6 +265,8 @@ export function PlanPrint({
   onChange: (patch: Partial<PlanPrintOptions>) => void;
   /** The plan changed here: what moves along (`nowField`), which the screen follows too. */
   onPlan: (plan: Plan) => void;
+  /** The guide's way to show where every chart made is found again. */
+  list?: FindList;
 }) {
   const t = useT();
   // The cards' own photos (T-13), read from this device for the photo prints' canvas.
@@ -237,14 +288,14 @@ export function PlanPrint({
   );
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
   const unit = usePosterUnit();
-  const formats = posterFormatsFor({ kind: "plan", view: plan.view, parts: Math.max(1, dayPartsOf(plan).length), cards: mostCards(plan, day) }, unit);
-  // The ideas this chart can have, and those picked: stickers (crosses where a pen marks), the arrow and Velcro where they exist.
-  const can = { cards, arrow: printsArrow(plan) && !fields };
-  const pen = options.tick === "pen";
-  const extras = withOneMark(
-    (options.extras ?? defaultExtras({ ...can, pen })).filter((e) => extrasFor(can).includes(e)),
-    pen,
-  );
+  const formats = planFormats(plan, day, unit);
+  // The ideas this chart can have, and those picked: stickers or a pen, the arrow, the „Jetzt“ field and Velcro where they exist.
+  const extras = planExtras(shown, options);
+  const onExtras = (next: PrintExtra[]) => {
+    const { patch, nowField } = pickPlanExtras(shown, next);
+    if (nowField !== !!shown.nowField) onPlan({ ...shown, nowField });
+    onChange(patch);
+  };
   // The picture cards' places on the sheet, measured on the poster or the A4 preview: the photo cards take their size.
   const placed = options.cardPlace?.on === medium ? options.cardPlace : undefined;
   const cardPlace = placed && { w: placed.w, h: placed.h };
@@ -284,27 +335,10 @@ export function PlanPrint({
     );
   if (step === "medium")
     return <MediumStep cardsTitle={t(PLAN_CARDS_ON)} cardsOn={cardsOn} onCardsOn={(next) => onChange({ cardsOn: next })} onNext={onAnswered} />;
-  if (step === "finish" && choosesNowWay(shown))
-    return (
-      <FinishStep
-        way={way}
-        nowWay={{
-          mark: shown.nowField ? "field" : (options.tick ?? "arrow"),
-          onMark: (mark: NowMark) => {
-            // The „Jetzt“ field moves the cards off the sheet; the arrow and the rings keep them on it.
-            if ((mark === "field") !== !!shown.nowField) onPlan({ ...shown, nowField: mark === "field" });
-            onChange({ tick: mark === "sticker" || mark === "pen" ? mark : undefined });
-          },
-          fields: options.tickFields ?? TICK_FIELDS,
-          onFields: (tickFields) => onChange({ tickFields }),
-        }}
-        onNext={onAnswered}
-      />
-    );
 
   // On A4 come the sheet where it goes there, the cards where they go on paper, and the rituals' words in any case.
   const a4 = medium === "a4" || onPaper || rituals || posterArrow;
-  if (step === "guide") return <PrintGuide medium={medium} cards={cards ? cardsOn : undefined} a4={a4} extras={extras} photo={photoFacts} />;
+  if (step === "guide") return <PrintGuide medium={medium} cards={cards ? cardsOn : undefined} a4={a4} extras={extras} photo={photoFacts} list={list} />;
 
   const poster = (
     <PosterPrint
@@ -421,7 +455,13 @@ export function PlanPrint({
   return (
     <section className="settings rw-print-panel">
       {/* What the photo service offers and how the chart is used decide the choices below: first (user request, 7 December 2026). */}
-      <PrintTips poster={medium === "poster"} {...can} picked={extras} onPick={(next) => onChange({ extras: next })} />
+      <PrintTips
+        poster={medium === "poster"}
+        {...planIdeas(shown, options)}
+        rings={choosesNowWay(shown) ? { fields: options.tickFields ?? TICK_FIELDS, onFields: (tickFields) => onChange({ tickFields }) } : undefined}
+        picked={extras}
+        onPick={onExtras}
+      />
       <PrintTabs tabs={tabs} />
       {onAnswered && <GuideNext onClick={onAnswered} />}
       <PrintRoot className="rw-print-root">{pages}</PrintRoot>
@@ -550,9 +590,7 @@ function PlanPages({
   posterArrow: boolean;
 }) {
   const label = useStepLabel();
-  const landscape = orientation === "landscape";
-  const width = landscape ? A4.long : A4.short;
-  const height = landscape ? A4.short : A4.long;
+  const { width, height } = a4Size(orientation);
   const fields = planFields(plan, options);
   const look: PlanLook = { print: true, color: options.color, fields };
   const theme = THEME_BY_ID.get(plan.theme) ?? THEMES[0];
@@ -560,6 +598,7 @@ function PlanPages({
   // A plan whose arrow wanders gets it to cut out in a strip above the sheet, which is that much lower; one with rings to
   // stick or tick needs none.
   const arrow = printsArrow(plan) && !fields;
+  const paper = a4Paper("plan", orientation, arrow);
   return (
     <>
       <style>{`@page { size: A4 ${orientation}; margin: 0; }`}</style>
@@ -573,7 +612,8 @@ function PlanPages({
             today={day}
             day={day}
             look={look}
-            aspect={(width - 20) / (height - 40 - (arrow ? ARROW_STRIP_MM : 0))}
+            aspect={paper.aspect}
+            ratio={paper.width / paper.height}
           />
         </div>
       )}

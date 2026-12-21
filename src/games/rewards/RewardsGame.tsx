@@ -16,11 +16,13 @@ import { Certificate, CERTIFICATE } from "./Certificate";
 import { photoKeysOf } from "./chartPhoto";
 import { keepOnlyEdits, readLibrary, seedLibrary } from "./photoEdit";
 import { keepOnlyPhotos } from "./photoStore";
-import { type ChartType, MARK_BY_ID, PLAN_TEMPLATES, TEMPLATES } from "./catalog";
+import type { ChartType } from "./catalog";
+import { toldApart } from "./chartNames";
+import { ChartTab } from "./ChartTab";
 import { loadLinkedDays } from "./linked";
 import { PanelButton, type PageWorld, useComputer, WorldSwitch } from "./pageParts";
-import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn, waitOf } from "./plan";
-import { choosesNowWay, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
+import { counting, fromOlder, type Plan, parseRoutineStep, starsOf, stepsOn } from "./plan";
+import { fixedPlan, planPaper, PlanPrint, planPosterSheet, planWay, printsCards } from "./PlanPrint";
 import {
   type MakeStep,
   makeSteps,
@@ -38,13 +40,13 @@ import {
 import { PlanScreen } from "./PlanScreen";
 import { TODAY, usePlanTitle } from "./PlanSheet";
 import { PLANNER_SETTINGS_KEY, plannerDefaults } from "./planSettings";
-import { boardPosterSheet, boardWay, PrintPanel } from "./PrintPanel";
+import { usePosterUnit } from "./PosterPrint";
+import { boardPaper, boardPosterSheet, boardWay, PrintPanel } from "./PrintPanel";
 import { EARLIER, LATER, REVIEW, Review, usePeriodLabel, YESTERDAY } from "./Review";
 import { NO_STARS, pageStart, REWARDS_SETTINGS_KEY, REWARDS_STARS_KEY, rewardsDefaults } from "./settings";
 import { type ChartKind, spansOf } from "./ChartEditor";
 import { opensEditor } from "./openEditor";
 import { type Draft, isStage, type Stage, Wizard, type WizardStart } from "./Wizard";
-import { ActSign } from "./SheetAction";
 import "./rewards.css";
 import "./planner.css";
 
@@ -133,6 +135,8 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const keptId = useRef<string>(undefined);
   /** The step of the print's questions shown (after the wizard's own), none while the chart is used on screen or made. */
   const [step, setStep] = useState<MakeStep | null>(null);
+  /** The print's steps gone through this visit on one chart, so they stay ticked after a jump back (user request, 17 December 2026). */
+  const [been, setBeen] = useState<{ id: string; steps: MakeStep[] }>();
   /** Opened by the world „Drucken“: the question „print or on screen?“ starts with „Drucken“ picked, its question where to print shown. */
   const [printFirst, setPrintFirst] = useState(false);
   // The answer picked on „Drucken oder am Bildschirm?“, kept here so „Weiter“ beside „Zurück“ goes on with it.
@@ -216,16 +220,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
   const shownId = type === "board" ? `${board?.id}|${board?.kind}` : `${plan?.id}|${plan?.view}`;
   useEffect(() => setBack(0), [shownId]);
 
-  // A tab says which board or plan it is: its own heading or the child's name, else the template's name.
-  const boardTab = (b: Board) => {
-    const template = TEMPLATES.find((tpl) => tpl.id === b.template);
-    return b.title.trim() || b.childName.trim() || !template ? boardTitle(b) : t(template.label);
-  };
-  const planTab = (p: Plan) => {
-    const template = PLAN_TEMPLATES.find((tpl) => tpl.id === p.template);
-    // A Countdown in hours counts hours: its own heading, never the template's „Wie oft noch schlafen?“.
-    return p.childName.trim() || !template || (p.view === "countdown" && waitOf(p) === "hours") ? planTitle(p) : t(template.label);
-  };
+  // A chart is called what stands on its sheet: the heading typed there, or its automatic one – never the name of the
+  // ready-made chart it was made from, which called every plan „Mein Tag“ (user feedback, 17 December 2026).
+  const names = toldApart([...boards.boards.map(boardTitle), ...allPlans.map(planTitle)]);
+  const nameOf = new Map([...boards.boards, ...allPlans].map((chart, i) => [chart.id, names[i]]));
+  const chartName = (chart: Board | Plan) => nameOf.get(chart.id) ?? "";
 
   const changeBoard = (patch: Partial<Board>) => updateBoards({ boards: boards.boards.map((b) => (b.id === board?.id ? { ...b, ...patch } : b)) });
   const changePlan = (next: Plan) => updatePlans({ plans: allPlans.map((p) => (p.id === next.id ? next : p)) });
@@ -270,20 +269,36 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
     setPanel(panel === which ? null : which);
   };
   // A Countdown has no cards and skips the step that asks for them; „medium“ only where cards are cut out, since where
-  // the sheet goes is asked under „Drucken“; „finish“ only where there is something to choose – a Jetzt – Dann's
-  // marking (acrylic is no choice but an idea of the print step, user request, 7 December 2026). A step the chart lacks
-  // shows the next one it has.
+  // the sheet goes is asked under „Drucken“. How a Jetzt – Dann is marked is picked on the print step's tiles. A step the
+  // chart lacks shows the next one it has.
   const hasWay = type === "board" || (!!plan && printsCards(plan) !== "never");
   const way = type === "board" ? boardWay(boards.print) : plan ? planWay(plan, plans.print) : "fixed";
-  const finish = type !== "board" && !!plan && choosesNowWay(plan);
-  const steps = makeSteps(hasWay, way === "cards", finish);
+  const steps = makeSteps(hasWay, way === "cards");
   /** A chart's steps from its content on, with the page's print options – the wizard's stepper too, so it never changes on saving. */
   const stepsOf = (draft: Draft) => {
     const own = draft.type === "board" ? boardWay(boards.print) : planWay(draft.plan, plans.print);
     const cards = draft.type === "board" || printsCards(draft.plan) !== "never";
-    return makeSteps(cards, own === "cards", draft.type !== "board" && choosesNowWay(draft.plan));
+    return makeSteps(cards, own === "cards");
+  };
+  const unit = usePosterUnit();
+  /** The paper a chart being made is printed on as things stand, so the editor and the previews set it out as the print does. */
+  const paperOf = (draft: Draft) => {
+    const others = [...boards.boards, ...allPlans].filter((c) => c.id !== idOf(draft));
+    return draft.type === "board" ? boardPaper(draft.board, boards.print, unit, others) : planPaper(draft.plan, today, plans.print, unit, others);
   };
   const shownStep = step && !steps.includes(step) ? nextStepIn(steps, step) : step;
+  // The guide's button lights „Alle Pläne“ at the top left, until the guide is left (user request, 17 December 2026).
+  const [listLit, setListLit] = useState(0);
+  useEffect(() => setListLit(0), [shownStep]);
+  const list = { lit: listLit > 0, onFind: () => setListLit((n) => n + 1) };
+  // A step shown is done from then on, and so are those before it; one that only comes later (Format, once the cards are
+  // to be swapped) is new until it was shown itself.
+  const beenSteps = been && been.id === shownId ? been.steps : undefined;
+  useEffect(() => {
+    if (wizard || !shownStep || !shownId) return;
+    const through = steps.slice(0, steps.indexOf(shownStep) + 1);
+    setBeen((was) => ({ id: shownId, steps: [...new Set([...(was?.id === shownId ? was.steps : []), ...through])] }));
+  }, [shownStep, shownId, !wizard]);
   // Every step of the wizard and of the print's questions has its own address, `?seite=art` … `?seite=drucken` (user
   // request, 7 December 2026: „jeder Schritt im Wizard sollte eine andere URL haben, damit das Analytics-Tracking
   // einfacher ist“); the chart in use and „Alle Pläne“ name none.
@@ -380,8 +395,13 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
 
   // The other charts that may share the big poster (T-39): a routine goes on top of a chart of stars.
   const posterCharts = [
-    ...boards.boards.map((b) => ({ id: b.id, label: boardTab(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),
-    ...allPlans.map((p) => ({ id: p.id, label: planTab(p), kind: counting(p) ? ("board" as const) : ("plan" as const), sheet: planPosterSheet(p, today) })),
+    ...boards.boards.map((b) => ({ id: b.id, label: chartName(b), kind: "board" as const, sheet: boardPosterSheet(b, today, boards.print) })),
+    ...allPlans.map((p) => ({
+      id: p.id,
+      label: chartName(p),
+      kind: counting(p) ? ("board" as const) : ("plan" as const),
+      sheet: planPosterSheet(fixedPlan(p), today),
+    })),
   ];
   const shownChart = type === "board" ? board?.id : plan?.id;
   const companions = posterCharts.filter((c) => c.id !== shownChart);
@@ -406,6 +426,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             where={where}
             onAnswered={onAnswered}
             onChange={(patch) => updateBoards({ print: { ...boards.print, ...patch } })}
+            list={list}
           />
         )
       : plan && (
@@ -419,6 +440,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
             onAnswered={onAnswered}
             onChange={(patch) => updatePlans({ print: { ...plans.print, ...patch } })}
             onPlan={changePlan}
+            list={list}
           />
         );
   const screen =
@@ -438,6 +460,9 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
       chart={editing ? shownDraft : undefined}
       at={wizard.edit}
       stepsOf={stepsOf}
+      paperOf={paperOf}
+      been={editing ? beenSteps : undefined}
+      onAnew={() => setBeen(undefined)}
       onDone={made}
       onKeep={keep}
       onStage={(stage) => setWizardAt({ opened: wizard.opened, stage })}
@@ -492,7 +517,7 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         */}
         {!empty && (
           <div className="rw-world-dock">
-            <WorldSwitch world={world} onWorld={switchWorld} />
+            <WorldSwitch world={world} onWorld={switchWorld} listLit={shownStep === "guide" ? listLit : 0} />
           </div>
         )}
         {/* Only in „Alle Pläne“: the tabs, „＋ Neu“ and the way to other days (the other worlds leave the page to the chart, the wizard or the print). */}
@@ -516,28 +541,28 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
                 <button type="button" className="rw-add" onClick={() => openWizard()}>
                   ＋ {t({ de: "Neu", en: "New", zh: "新建", hi: "नया", es: "Nuevo", ar: "جديد", ru: "Создать" })}
                 </button>
-                {boards.boards.map((b) => {
-                  const shown = type === "board" && b.id === board?.id;
-                  return (
-                    <span key={b.id} className="rw-tab">
-                      <button type="button" className={shown ? "selected" : undefined} aria-pressed={shown} onClick={() => showBoard(b.id)}>
-                        <span aria-hidden>{TEMPLATES.find((tpl) => tpl.id === b.template)?.emoji ?? MARK_BY_ID.get(b.mark)?.emoji}</span> {boardTab(b)}
-                      </button>
-                      <TabDelete label={`${t(DELETE_BOARD)}: ${boardTab(b)}`} onClick={() => askRemove(boardTab(b), () => removeBoard(b))} />
-                    </span>
-                  );
-                })}
-                {allPlans.map((p) => {
-                  const shown = type === "plan" && p.id === plan?.id;
-                  return (
-                    <span key={p.id} className="rw-tab">
-                      <button type="button" className={shown ? "selected" : undefined} aria-pressed={shown} onClick={() => showPlan(p.id)}>
-                        <span aria-hidden>{PLAN_TEMPLATES.find((tpl) => tpl.id === p.template)?.emoji ?? "🗓️"}</span> {planTab(p)}
-                      </button>
-                      <TabDelete label={`${t(DELETE_PLAN)}: ${planTab(p)}`} onClick={() => askRemove(planTab(p), () => removePlan(p))} />
-                    </span>
-                  );
-                })}
+                {boards.boards.map((b) => (
+                  <ChartTab
+                    key={b.id}
+                    chart={{ type: "board", board: b }}
+                    name={chartName(b)}
+                    shown={type === "board" && b.id === board?.id}
+                    removeLabel={`${t(DELETE_BOARD)}: ${chartName(b)}`}
+                    onShow={() => showBoard(b.id)}
+                    onDelete={() => askRemove(chartName(b), () => removeBoard(b))}
+                  />
+                ))}
+                {allPlans.map((p) => (
+                  <ChartTab
+                    key={p.id}
+                    chart={{ type: "plan", plan: p }}
+                    name={chartName(p)}
+                    shown={type === "plan" && p.id === plan?.id}
+                    removeLabel={`${t(DELETE_PLAN)}: ${chartName(p)}`}
+                    onShow={() => showPlan(p.id)}
+                    onDelete={() => askRemove(chartName(p), () => removePlan(p))}
+                  />
+                ))}
               </nav>
               {/*
                 In the same row as „＋ Neu“ and the tabs, right after them (user request, 6 December 2026: „verschiebe die
@@ -568,23 +593,11 @@ export function RewardsGame({ type: routeType = "board" }: { type?: PageKind }) 
         )}
 
         {/* The stepper above the step, as in the wizard, „Zurück“ and „Weiter“ at its start; not sticky (user request, 5 December 2026). */}
-        {shownStep && !wizard && <StepRow steps={pageSteps} step={shownStep} onStep={goStep} free next={pageNext} />}
+        {shownStep && !wizard && <StepRow steps={pageSteps} step={shownStep} been={beenSteps} onStep={goStep} free next={pageNext} />}
         {main}
       </div>
       <SeoText />
     </main>
-  );
-}
-
-/**
- * A tab's 🗑️: a small round button on its right end, drawn bin in red under the mouse. Never on the chart open in the
- * editor, which can't delete itself while it is changed (user request, 1 December 2026).
- */
-function TabDelete({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button type="button" className="rw-tab-delete" title={label} aria-label={label} onClick={onClick}>
-      <ActSign act="delete" />
-    </button>
   );
 }
 

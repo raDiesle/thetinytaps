@@ -14,6 +14,7 @@ import { BASKET, TRACK_H } from "./track";
 import { Piece } from "./trackPieces";
 import { ORBIT, ORBIT_CUES, ORBIT_IN, railPath, sample, SPACE_CUES, STRETCHES, UNDER, WORMHOLE } from "./trackStretches";
 import { type EndProps, INK, type StretchArtProps, type ThingProps, type TrackTheme } from "./trackTheme";
+import { MoonBoot } from "./boots";
 
 const BIG_STAR = starPoints(27, 12);
 
@@ -294,6 +295,7 @@ export const SPACE_TRACK: TrackTheme = {
   shelf: "#8e7dff",
   hopper: "#ff7bd0",
   tunnel: { fill: "#3a2a8c", lines: "#8e7dff" },
+  Boot: MoonBoot,
   Thing: SpaceThing,
   release: { marble: playBeam, tennis: playBoing, iron: playRumble, apple: playTwinkle, bubble: playWhoosh },
   landSound: (kind) => (kind === "iron" ? playThump() : playPing()),
