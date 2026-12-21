@@ -134,6 +134,18 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   another arrangement than most of its pages (both bears on the tiles, then Papa in the water) draws them from a typical
   page (`TYPICAL`), and every later page is told its reference is another moment, so it never keeps a pose from it
   (the splash page had kept Bruno crying at Papa's leg; `everyday.test.ts`).
+- **A picture shows what its sentence says, in the same place as the pages before** (user feedback, 21 December 2026,
+  „Friends Again“: the push page showed the two building, a second sandpit stood where the slide was, a second red spade
+  lay beside the one they fought over, the castle stood whole before they rebuilt it, and between the two calm pages
+  everyone changed seats, Papa Bear on the sandpit's edge). So a page's picture text describes the sentence's action as
+  its biggest thing, at its plainest moment, and never says something else (the bucket page's text had Tapsi fill the
+  bucket where the sentence says Bruno fills); it says where everyone is, on something one really sits on (a bench, the
+  grass, never the sandpit's edge), and what is still as it was (the castle a broken heap until it is built again).
+  Every prompt carries its sentence (`promptOf`), a place says it has one of each of its things (`spielplatz`), and a
+  page going on with the moment before (the two calm pages) is drawn from that page and keeps everyone where they were
+  (`CONTINUES`; `everyday.test.ts`). Every picture made is looked at beside its sentence and the page before it, and
+  one that doesn't show its sentence or changes the place is made again – a wrong one already in the game is queued
+  anew with `REDONE` and taken off `MADE`, its old file playing until the new one comes.
 - Every story's card shows how many pages it has („10 Seiten“, `GameMode.tag` from `pagesLabel` in `names.ts`, by the
   language's plural forms), lying on the picture just above the name's band, and the story shows under its words which
   page this is of how many („Seite 3 von 10“, `ChapterBook pageCount`; user request, 8 December 2026). Both count the

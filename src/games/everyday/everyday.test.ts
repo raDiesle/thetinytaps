@@ -200,7 +200,18 @@ describe("Geschichten aus dem Alltag", () => {
         }
         if (page.place === "umkleide") expect(prompt, page.id).toContain("no pool and no pool water");
         const first = pagesOf(story).find((p) => p.place === page.place);
-        if (first !== page) expect(prompt, `${story.id}-${page.id}`).toMatch(/another moment/);
+        if (first !== page) expect(prompt, `${story.id}-${page.id}`).toMatch(/another moment|the moment just before this one/);
+      }
+  });
+  // User feedback, 21 December 2026 („Friends Again“): the push page showed the two building, the calm pages a second
+  // sandpit and everyone on other seats. Every prompt carries the sentence it must show; a page that goes on with the
+  // moment before is drawn from that page and told to keep everyone where they are.
+  test("every picture is told the sentence it shows, and a page going on from another is drawn from it", () => {
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story)) {
+        const picture = everydayPicture(story, page);
+        expect(picture.prompt, picture.id).toContain(`“${page.text}”`);
+        if (/the moment just before this one/.test(picture.prompt)) expect(picture.ref?.[0], picture.id).toMatch(new RegExp(`/${story.id}-[a-z_]+\\.webp$`));
       }
   });
   // A thing's match word in `thingsOf` must catch only its own pages: „flash of light“ for the New Year's fireworks

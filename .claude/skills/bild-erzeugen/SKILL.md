@@ -389,7 +389,12 @@ names – use those.
    breath blown towards the table, a ball or bunny drawn twice, a cup gone, the little bear drawn twice (still lying
    where the first picture had him, and in the corner he moves to), the user took all of them and turned down only a
    bear's head floating on its own. A picture fails only where it is plainly broken – a head or limb without its
-   body, text or letters. Everything less goes into the game; where two tries of the
+   body, text or letters – **or where it doesn't show what it is for** (user feedback, 21 December 2026, „Friends
+   Again“): a story's picture is looked at beside the sentence read under it and the picture before it, and fails when
+   the sentence's action isn't there (a push drawn as building), what the sentence is about is wrong (a second spade
+   beside the one two children fight over, the castle whole before they rebuild it), or the place changed (a second
+   sandpit where the slide stood, everyone on other seats between two pages of one moment, someone sitting on a
+   sandpit's edge). Write the sentence into the prompt and the action as its biggest thing. Everything less goes into the game; where two tries of the
    same picture exist, keep the one with the fewest faults, and show the borderline ones to the user on a sheet
    (first picture, each try, what is off) instead of paying for another round.
 5. Keep files small: cards ~1200×900 at quality 80 (< 200 KB), sprites 512–768 px.

@@ -198,7 +198,7 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string; firstRef?
     ref: BEARS,
   },
   spielplatz: {
-    text: "A friendly small playground in a park in daylight, seen at a child's eye height: on the left a sandpit with a low wooden edge, in the middle a wooden swing frame with two swings hanging on ropes, on the right a small red slide, green grass, a wooden bench at the back, a few round trees and a path.",
+    text: "A friendly small playground in a park in daylight, seen at a child's eye height: on the left a sandpit with a low wooden edge, in the middle a wooden swing frame with two swings hanging on ropes, on the right a small red slide, green grass, a wooden bench at the back, a few round trees and a path. There is exactly one sandpit, one swing frame, one slide and one bench – never a second of any, and none of them moves or goes from picture to picture.",
     ref: BEARS,
   },
   umzug: {
@@ -449,7 +449,10 @@ function thingsOf(page: EverydayPage): string[] {
     );
   if (/red crayon/.test(page.picture)) things.push("The red crayon is one thick red wax crayon; there is only one.");
   if (/tablet/.test(page.picture)) things.push("The tablet is a plain tablet with a dark frame and no logo; there is only one.");
-  if (/red spade/.test(page.picture)) things.push("The red spade is a small red plastic toy spade for the sandpit; there is only one.");
+  if (/red spade/.test(page.picture))
+    things.push(
+      "The red spade is a small red plastic toy spade for the sandpit; there is only one in the whole picture – where someone holds it, no other spade lies anywhere.",
+    );
   if (/sandcastle/.test(page.picture)) things.push("The sandcastle is built of wet sand in the sandpit, with no flags; there is only one.");
   if (/seashell/.test(page.picture)) things.push("The seashell is one small white seashell; there is only one.");
   if (/star patch/.test(page.picture))
@@ -574,13 +577,17 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
           : []),
         ...(later ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
       ]
-    : later
+    : later && continued(story, page)
       ? [
-          // Told nothing, Gemini kept the reference's poses: the pool's splash page came back with Bruno crying at Papa's
-          // leg on the tiles as on its first page (21 December 2026).
-          `The first reference picture is this same place at another moment (there: ${first.picture}): keep the place as it is there, but draw each character only where and how this page says – never in a pose or spot of that picture.`,
+          `The first reference picture is the moment just before this one (there: ${first.picture}): keep the place exactly as it is there, and everyone exactly where they are there, sitting or standing in the same spot; only their faces and what they do change, as this page says.`,
         ]
-      : [];
+      : later
+        ? [
+            // Told nothing, Gemini kept the reference's poses: the pool's splash page came back with Bruno crying at Papa's
+            // leg on the tiles as on its first page (21 December 2026).
+            `The first reference picture is this same place at another moment (there: ${first.picture}): keep the place as it is there, but draw each character only where and how this page says – never in a pose or spot of that picture.`,
+          ]
+        : [];
   const newcomers = newcomersOf(story, page).map(
     (c) => `Draw ${NAMED[c]} exactly as in the last reference picture: the same face, fur, size and clothes; take nothing else from that picture.`,
   );
@@ -596,6 +603,9 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
     ...(!later && place.firstRef ? [place.firstRef] : []),
     cast,
     page.picture,
+    // Told only the pose, Gemini drew „Friends Again“'s push as children building, and the castle whole again before they
+    // rebuild it (user feedback, 21 December 2026): the picture is told the sentence it has to show.
+    `This picture must show plainly, as its biggest thing, what the sentence read aloud under it says: “${page.text}” – a child who can't read sees it happen. Never write the sentence or any word into the picture.`,
     ...newcomers,
     ...bears,
     ...thingsOf(page),
@@ -622,8 +632,21 @@ const firstAt = (story: EverydayStory, place: Place) => pagesOf(story).find((p) 
  */
 const TYPICAL: Record<string, string> = { schwimmbad: "fragen" };
 
-/** The page a page is drawn from: its place's typical page where there is one, else the place's first; none for the first itself. */
+/**
+ * Pages that go on with the moment of the page named, everyone where they were (`<story>-<page>` → that page's id): drawn
+ * from it rather than from the place's first page, and told to keep who is where. „Friends Again“'s breathing page,
+ * drawn from the castle-building page, moved everyone to other seats and put Papa Bear on the sandpit's edge (user
+ * feedback, 21 December 2026).
+ */
+const CONTINUES: Record<string, string> = { "wiedergut-atmen": "abstand" };
+
+/** The page a page goes on from, everyone kept where they were (`CONTINUES`). */
+const continued = (story: EverydayStory, page: EverydayPage) => pagesOf(story).find((p) => p.id === CONTINUES[`${story.id}-${page.id}`]);
+
+/** The page a page is drawn from: the page it goes on from, its place's typical page where there is one, else the place's first; none for the first itself. */
 function baseOf(story: EverydayStory, page: EverydayPage): EverydayPage | undefined {
+  const goesOn = continued(story, page);
+  if (goesOn) return goesOn;
   const first = firstAt(story, page.place);
   if (!first || first === page) return undefined;
   const typical = pagesOf(story).find((p) => p.id === TYPICAL[story.id] && p.place === page.place);
@@ -661,8 +684,12 @@ const after = (story: EverydayStory) =>
     ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
     : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
-/** What else to do once a story drawn again is made anew, beside `after`. */
+/** What else to do once a story drawn again is made anew, beside `after`; its pages drawn again are those taken off `MADE`. */
 const REDONE: Record<string, string> = {
+  // User feedback, 21 December 2026: the push showed children building, a second sandpit replaced the slide, everyone
+  // changed seats between the two calm pages with Papa Bear on the sandpit's edge, and the bucket page didn't show who digs.
+  wiedergut:
+    "Sechs Bilder neu (schaufel, schubsen, abstand, atmen, sagen, eimer – die alten zeigten nicht, was der Satz sagt: kein Schubsen, ein zweiter Sandkasten statt der Rutsche, eine zweite Schaufel, die Burg schon wieder heil, auf den zwei ruhigen Seiten saßen alle anders und Papa Bär auf dem Sandkastenrand). Jedes gemachte Bild wieder auf `MADE` setzen und neben seinen Satz und das Bild davor legen: zeigt es, was der Satz sagt, ist der Spielplatz derselbe (ein Sandkasten, Schaukel, Rutsche, Bank), nur eine rote Schaufel, sitzen auf „abstand“ und „atmen“ alle an denselben Plätzen (Mama Fuchs mit Tapsi auf der Bank, Papa Bär mit Bruno im Gras vor der Rutsche)? Dann das zweite Teilen-Bild neu (`bun run share alltagsgeschichten-wiedergut`, „sagen“) und seine Zeile „alltagsgeschichten-wiedergut-2“ in allen sieben `src/content/share/<lang>.ts` nach dem neuen Bild (die Burg ist dort noch kaputt, die Eltern hocken hinter den Kindern).",
   // User feedback, 21 December 2026: Papa stood „in the water“ on the tiles, legs sunk into the floor; showers beside the pool.
   schwimmbad:
     "Alle zehn Bilder neu (die alten lagen falsch: Papa „im Wasser“ auf den Fliesen, Dusche am Becken). Jedes gemachte Bild wieder auf `MADE` setzen (dann fällt es aus der Warteschlange) und ansehen: wer im Wasser ist, steht im Becken vor der Kante, die Beine schwach durchs Wasser sichtbar, nie im Boden versunken; Dusche und Handtuch in der Umkleide, kein Becken dort. Dann die Teilen-Bilder neu (`bun run share alltagsgeschichten-schwimmbad`) und ihre Zeilen in allen sieben `src/content/share/<lang>.ts` nach dem neuen Bild („alltagsgeschichten-schwimmbad-2“ sagt noch „am Beckenrand“: jetzt in der Umkleide), und die Karte neu (`bun run previews alltagsgeschichten`).",
@@ -970,13 +997,7 @@ const MADE = new Set<string>([
   "abwechseln-fuer_tapsi",
   "abwechseln-zurueck",
   "abwechseln-lachen",
-  "wiedergut-schaufel",
-  "wiedergut-schubsen",
   "wiedergut-kaputt",
-  "wiedergut-abstand",
-  "wiedergut-atmen",
-  "wiedergut-sagen",
-  "wiedergut-eimer",
   "wiedergut-neu",
   "wiedergut-muschel",
   "allein-klemmt",
