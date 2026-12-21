@@ -63,6 +63,8 @@ export function DayPage({
   useEffect(() => {
     const go = onNext ?? onEndKey;
     const onKeyDown = (e: KeyboardEvent) => {
+      // Esc is held to leave the game (`GameShell`): its first press picks or turns nothing.
+      if (e.key === "Escape") return;
       e.preventDefault();
       if (!e.repeat && screenTap()) go?.();
     };
