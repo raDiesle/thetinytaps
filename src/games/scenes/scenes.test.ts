@@ -498,9 +498,10 @@ describe("the engine's grammar in other languages", () => {
 // through Baustelle and Stadt, the sea, the forest's light beams and the falling leaves and snow kept keyframes nothing
 // played any more. A keyframe of a picture is played by some `animation` (a tap's own movements go through the Web
 // Animations API with frames in the code, never by a keyframe's name).
-test("every keyframe in the pictures' stylesheets is played by an animation", async () => {
-  const sheets: { file: string; css: string }[] = [];
-  for await (const file of new Bun.Glob("src/**/*.css").scan(".")) sheets.push({ file, css: await Bun.file(file).text() });
+test("every keyframe in the pictures' stylesheets is played by an animation", () => {
+  // git's list of the stylesheets, not a walk over src, which goes through 25,000 recordings.
+  const files = Bun.spawnSync(["git", "ls-files", "src/*.css"]).stdout.toString().split("\n").filter(Boolean);
+  const sheets = files.map((file) => ({ file, css: readFileSync(file, "utf8") }));
   const played = new Set(
     sheets.flatMap(({ css }) => [...css.matchAll(/animation(?:-name)?\s*:([^;}]+)/g)].flatMap((m) => m[1].match(/[A-Za-z][\w-]*/g) ?? [])),
   );
