@@ -129,7 +129,8 @@ export type Place =
   | "wochenzimmer"
   | "bad"
   | "zahnarzt_warten"
-  | "zahnarzt_zimmer";
+  | "zahnarzt_zimmer"
+  | "klinik_halle";
 
 /** One page: the sentence read aloud and what its Gemini picture shows. */
 export interface EverydayPage {
