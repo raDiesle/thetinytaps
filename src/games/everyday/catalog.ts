@@ -309,7 +309,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "hase",
     emoji: "🐰",
     sort: "alltag",
-    pages: "fehlt weint ernst bett sofa halstuch schlafen baeckerei regal druecken",
+    pages:
+      "garten ohren park bank fehlt weint ernst bett sofa halstuch schlafen baeckerei regal druecken tagsueber angst vergessen ueben broetchen tuer zurueck spielplatz wissen rutsche idee sand umarmen heim gutenacht",
     load: () => import("./lostBunny").then((m) => m.LOST_BUNNY),
   },
   {
