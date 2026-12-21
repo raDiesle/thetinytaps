@@ -570,7 +570,8 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
         ...(gone.length
           ? [`${gone.join(" and ")} ${gone.length === 1 ? "is" : "are"} not in this picture at all: give nobody else their place or clothes.`]
           : []),
-        ...(later ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
+        // Only where foxes are drawn: without one the second reference is the bears' picture (`refOf`).
+        ...(later || !page.cast.some(isFox) ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
       ]
     : [];
   const newcomers = newcomersOf(story, page).map(

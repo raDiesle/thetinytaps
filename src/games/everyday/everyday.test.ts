@@ -126,6 +126,15 @@ describe("Geschichten aus dem Alltag", () => {
     }
   });
 
+  // A prompt asks for the fox family's look only where a fox is drawn: in a page of bears alone at a place of the chapter
+  // books („Two Homes“ at the Kita's garden) the second reference is the bears' picture.
+  test("a prompt speaks of the fox family only where a fox is in the picture", () => {
+    const foxes = new Set(["tapsi", "mama", "papa_fuchs"]);
+    for (const story of EVERYDAY_STORIES)
+      for (const page of pagesOf(story))
+        if (!page.cast.some((c) => foxes.has(c))) expect(everydayPicture(story, page).prompt, `${story.id}-${page.id}`).not.toContain("fox family");
+  });
+
   // The short stories made long on 21 December 2026 (user request) keep every page they had, in the same order, with
   // its picture and its sentence as recorded in every language: the built site shows only those until the new pages'
   // pictures are made (`withPictures`), so they still tell the whole short story, and nothing recorded is lost.
