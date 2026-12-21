@@ -16,7 +16,7 @@ import { ROUTINE_START, type TeethVideo } from "./timeline";
 // The video's sound on one time line, as the game plays it while its clock runs: the intro's own sound; on the way to the
 // sink the shared background song, lower under the voice and the lion's roars; the voice's lines from their recordings,
 // each after the one before or cutting it off as `say` does; the game's own sounds (the story's crunches, the sink's
-// clinks, the lion's knocks and roars, the drum roll, the chimes, the fanfare, spitting and rinsing), made by the very
+// clinks, the lion's roars, the chimes, the fanfare, spitting and rinsing), made by the very
 // functions the game calls (`soundsAt`); the brushing song from the first step to its last chord, as loud as in the
 // game; and the pin board's sound.
 

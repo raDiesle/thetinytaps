@@ -46,9 +46,12 @@ import {
   withWayReward,
 } from "./board";
 import { snakeLayout } from "./BoardSheet";
-import { POSTER_ARROW_MM } from "./PlanPrint";
-import { ALL_PARTS } from "./daySigns";
-import { dayPartsOf, fieldSideOf, planFromTemplate, withCounter, withDayParts } from "./plan";
+import { toldApart } from "./chartNames";
+import { pickPlanExtras, type PlanPrintOptions, planExtras, planIdeas, POSTER_ARROW_MM } from "./PlanPrint";
+import { a4Paper, posterTurn } from "./paperShape";
+import { DEFAULT_PLANNER_SETTINGS } from "./planSettings";
+import { ALL_PARTS, NEW_SIGN_SET } from "./daySigns";
+import { dayPartsOf, fieldSideOf, type Plan, planFromTemplate, withCounter, withDayParts } from "./plan";
 import {
   CHART_KINDS,
   type Draft,
@@ -96,11 +99,25 @@ import {
   motifClass,
   themeVars,
 } from "./catalog";
-import { PAGE_WORLDS } from "./pageParts";
+import { PAGE_WORLDS, WorldSwitch } from "./pageParts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GuideNext, makeSteps, nextStepIn, PrintTips, STEP_ADDRESS, STEP_WORDS, type StepNext, StepRow, type WizardStep } from "./PrintSteps";
-import { PrintGuide } from "./PrintGuide";
+import { Wizard } from "./Wizard";
+import {
+  GuideNext,
+  makeSteps,
+  nextStepIn,
+  PrintTips,
+  STEP_ADDRESS,
+  STEP_TODO,
+  STEP_WORDS,
+  type StepNext,
+  StepRow,
+  toggleExtra,
+  WayStep,
+  type WizardStep,
+} from "./PrintSteps";
+import { EXTRA_WORDS, PrintGuide } from "./PrintGuide";
 import { CATEGORIES } from "@/content/games";
 import { APP_LANGUAGES } from "@/lib/language";
 import { FEST_LINE_QUEUE, REWARDS_PICTURE_PROMPTS, SHEET_GROUND_QUEUE } from "./bilder/prompts";
@@ -618,7 +635,12 @@ describe("one page for boards and plans", () => {
     const draft = defaultDraft("de");
     if (draft.type !== "plan") throw new Error("Mein Tag is a plan");
     expect(draft.plan.view).toBe("day");
-    expect(draft.plan.days[0]).toHaveLength(8);
+    // The day a family really has (user request, 17 December 2026), in its order.
+    expect(ALL_PARTS.map((part) => draft.plan.days[0].filter((step) => step.part === part).map((step) => step.catalog))).toEqual([
+      ["toepfchen", "anziehen", "fruehstueck", "haende", "zaehne", "jacke", "schuhe"],
+      ["haende", "mittagessen", "haende", "spielen"],
+      ["abendessen", "zaehne", "vorlesen", "schlafen"],
+    ]);
     expect(dayPartsOf(draft.plan)).toEqual(ALL_PARTS);
     // Every time of day has its cards: midday is never an empty line on a new chart.
     for (const part of ALL_PARTS) expect(draft.plan.days[0].some((step) => step.part === part)).toBe(true);
@@ -700,6 +722,15 @@ describe("one page for boards and plans", () => {
 
   // „Ohne Belohnung“ is a choice like any reward: a Belohnungstafel without one, turned into a Zeitplan or a Countdown
   // and back, came back with the ice cream (code review, December 2026).
+  test("a Zeitplan taken after looking at a kind without times of day has all three, with their windows", () => {
+    for (const between of ["countdown", "first-then", "collect"] as const) {
+      const back = draftOfKind("plan", draftOfKind(between, defaultDraft("de"), "de"), "de");
+      if (back.type !== "plan") throw new Error(between);
+      expect(back.plan.dayParts, between).toEqual(["morning", "noon", "evening"]);
+      expect(back.plan.signs, between).toBe(NEW_SIGN_SET);
+    }
+  });
+
   test("switching the kind keeps „Ohne Belohnung“ and brings the ice cream only where none was ever chosen", () => {
     const start = defaultDraft("de");
     if (start.type !== "plan") throw new Error("Mein Tag is a plan");
@@ -845,8 +876,7 @@ describe("the black-and-white print to colour in is advertised", () => {
     }
   });
 
-  test("the print step and the print panel name it", () => {
-    expect(readFileSync(new URL("./PrintSteps.tsx", import.meta.url), "utf8")).toContain("schwarz-weiß zum Ausmalen");
+  test("the print panels name it", () => {
     const panel = readFileSync(new URL("./PrintPanel.tsx", import.meta.url), "utf8");
     expect(panel).toContain("Schwarz-weiß zum Ausmalen");
     expect(readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8")).toContain("<InkChoice");
@@ -944,7 +974,7 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(top).toContain("onClickCapture={() => setProof(false)}");
     // In „Stil“, always the print view, a tap on the sheet goes back to the step „Bearbeiten“ (user request, 7 December 2026).
     expect(editor).toContain('if (proof) return stage === "style" ? onEdit?.() : setProof(false);');
-    expect(editor).toContain("look={proof ? PLAN_PROOF : PLAN_SCREEN}");
+    expect(editor).toContain("look={lookOn(proof ? PLAN_PROOF : PLAN_SCREEN, paper)}");
     expect(editor).toContain("look={proof ? BOARD_PROOF : SCREEN_LOOK}");
     expect(editor).toMatch(/const PLAN_PROOF: PlanLook = \{ print: true, color: true \}/);
   });
@@ -954,10 +984,11 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(top).toContain("style={{ background: theme.main }}");
   });
 
-  // User request, 6 December 2026: „default Rahmen … Aufgeklebt“, „default Hintergrund ist Blumenwiese“, and „nicht
+  // User request, 6 December 2026: „default Rahmen … Aufgeklebt“, „default Hintergrund …“ (the jungle, with the
+  // windows as the times of day's signs, since 17 December 2026), and „nicht
   // jeder Typ hat andere Defaults von Stil“.
   test("every new chart, of every kind and view, starts in the one default style and keeps the whole style through every Zeitraum", () => {
-    expect([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]).toEqual(["sonne", "taped", "meadow"]);
+    expect([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]).toEqual(["sonne", "taped", "jungle"]);
     expect(SHEET_FRAMES.slice(0, 3).map((frame) => frame.id)).toEqual(["taped", "none", "line"]);
     const first = defaultDraft("de");
     const fresh: Draft[] = [first, ...CHART_KINDS.map((kind) => draftOfKind(kind.id, first, "de"))];
@@ -969,7 +1000,12 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     );
     for (const draft of fresh) {
       const chart = draft.type === "plan" ? draft.plan : draft.board;
-      expect([chart.theme, chart.frame, chart.ground], chart.template).toEqual([DEFAULT_THEME, DEFAULT_SHEET_FRAME, DEFAULT_SHEET_GROUND]);
+      expect([chart.theme, chart.frame, chart.ground, chart.signs], chart.template).toEqual([
+        DEFAULT_THEME,
+        DEFAULT_SHEET_FRAME,
+        DEFAULT_SHEET_GROUND,
+        NEW_SIGN_SET,
+      ]);
     }
     const styled: Draft = first.type === "plan" ? { type: "plan", plan: { ...first.plan, theme: "meer", frame: "taped", ground: "clouds" } } : first;
     for (const span of SPANS) {
@@ -982,8 +1018,20 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
   // While a chart is changed it is the wizard's, and the tabs with their 🗑️ fold away behind „Abbrechen“ (7 December 2026).
   test("a chart is deleted on its tab, never while it is changed", () => {
     expect(page).toContain('{world === "list" && (');
-    expect(page.match(/<TabDelete label=/g)?.length).toBe(2);
+    expect(page.match(/<ChartTab\s/g)?.length).toBe(2);
     expect(page).not.toContain("onRemove=");
+  });
+
+  // User feedback, 17 December 2026: every plan was called „Mein Tag“ with the same emoji, whatever its heading, since
+  // the list took both from the ready-made chart it was made from.
+  test("a chart in the list is called what stands on its sheet and shows that sheet, small", () => {
+    expect(page).toContain("toldApart([...boards.boards.map(boardTitle), ...allPlans.map(planTitle)])");
+    expect(page).not.toMatch(/TEMPLATES|\.emoji/);
+    const tab = readFileSync(new URL("./ChartTab.tsx", import.meta.url), "utf8");
+    expect(tab).toContain("<PlanSheet plan={plan}");
+    expect(tab).toContain("<BoardSheet board={board}");
+    expect(toldApart(["Mein Tag", "Oma", "Mein Tag", "Mein Tag"])).toEqual(["Mein Tag", "Oma", "Mein Tag (2)", "Mein Tag (3)"]);
+    expect(toldApart(["Mein Tag", "Mein Tag", "Mein Tag (2)"])).toEqual(["Mein Tag", "Mein Tag (3)", "Mein Tag (2)"]);
   });
 
   // The worlds on one switch (user request, 3 December 2026, replacing the three modes): „Am Bildschirm“ to use the
@@ -1017,23 +1065,22 @@ describe("the editor's boxes and the page's two actions (user request, 1 Decembe
     expect(page).not.toMatch(/de: "Gestalten"/);
     for (const w of PAGE_WORLDS) for (const text of [w.label, w.hint]) expect(Object.keys(text).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
     // The content, then its style, then print or on screen (asking at once where the sheet is printed), fixed or
-    // swappable, where the cards to cut out are printed, marking – the preview last.
-    expect(makeSteps(true, true, true)).toEqual(["edit", "style", "output", "way", "medium", "finish", "print", "guide"]);
-    expect(makeSteps(true, false, true)).toEqual(["edit", "style", "output", "way", "finish", "print", "guide"]);
-    expect(makeSteps(false, false, false)).toEqual(["edit", "style", "output", "print", "guide"]);
+    // swappable, where the cards to cut out are printed – the preview last. No step „Extras“ before it: its tiles
+    // stand in „Drucken“ (user request, 17 December 2026).
+    expect(makeSteps(true, true)).toEqual(["edit", "style", "output", "way", "medium", "print", "guide"]);
+    expect(makeSteps(true, false)).toEqual(["edit", "style", "output", "way", "print", "guide"]);
+    expect(makeSteps(false, false)).toEqual(["edit", "style", "output", "print", "guide"]);
     // A step a choice took away shows the next one there is.
-    expect(nextStepIn(makeSteps(true, false, true), "medium")).toBe("finish");
-    expect(nextStepIn(makeSteps(false, false, false), "way")).toBe("print");
+    expect(nextStepIn(makeSteps(true, false), "medium")).toBe("print");
+    expect(nextStepIn(makeSteps(false, false), "way")).toBe("print");
     // Rückblick, Urkunde and ‹ › belong to the list of charts, never to their making or printing.
     expect(page).toContain('const world: PageWorld = wizard ? "make" : shownStep ? "print" : listOpen ? "list" : "use";');
     const list = page.slice(page.indexOf('{world === "list" && ('), page.indexOf("{/* The stepper with"));
     for (const part of ['className="rw-topbar-tools"', "<DayNav", "<PeriodNav", "(review || certificate) && ("]) expect(list).toContain(part);
   });
 
-  test("arrow, card, stickers or pen are chosen in the print wizard, drawn as what they make, and the arrow still printed to cut out", () => {
+  test("arrow, card, stickers or pen are picked on the print step's tiles, drawn as what they make, and the arrow still printed to cut out", () => {
     const steps = readFileSync(new URL("./PrintSteps.tsx", import.meta.url), "utf8");
-    expect(steps).toContain("NOW_WAYS.filter");
-    expect(steps).toContain("TICK_WAYS.map");
     // The circles' count is set by ▼ ▲ for the whole sheet (user request, 4 December 2026), never per card.
     expect(steps).toContain("<FieldCount");
     const print = readFileSync(new URL("./PlanPrint.tsx", import.meta.url), "utf8");
@@ -1080,7 +1127,8 @@ describe("examples while a chart is made (user request, 1 December 2026)", () =>
     expect(source("./BoardSheet.tsx")).toContain(": <PartyPic lines={grey} />}");
     expect(source("./PlanSheet.tsx")).toContain(": <PartyPic lines={lines} />}");
     // The plan's goal stands whenever the plan counts, with or without a reward.
-    expect(source("./PlanSheet.tsx")).toContain(`{props.counts && plan.view !== "countdown" && <PlanGoal`);
+    expect(source("./PlanSheet.tsx")).toContain(`{props.counts && plan.view !== "countdown" && !bands && <PlanGoal`);
+    expect(source("./PlanSheet.tsx")).toContain("{counts && reward?.band === at && (");
     // Its line-art twin is made or waits in the queue; until then the colour picture is greyed.
     expect(existsSync(new URL("./bilder/fest-linie.webp", import.meta.url)) || FEST_LINE_QUEUE.some((p) => p.id === "fest-linie")).toBe(true);
   });
@@ -1172,22 +1220,41 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
   test("the questions come in order, the view only where the kind has some, and each answer has its preview", () => {
     expect(wizard).toContain('type Stage = "kind" | "span" | "edit" | "style";');
     expect(wizard).toContain('go(madeSpans.length ? "span" : "edit"');
-    expect(wizard).toContain("CHART_KINDS.map(");
+    expect(wizard).toContain("CHART_KINDS.filter((choice) => allKinds || FIRST_KINDS.includes(choice.id)).map(");
     expect(wizard).toContain("spans.map(");
     // The stepper names the view's step only where the kind has views.
     expect(wizard).toContain('...(spans.length > 0 ? (["span"] as const) : [])');
     // The preview is the print view's sheet, of the very chart the answer makes.
-    expect(wizard).toContain('const ofChosenKind = stage === "kind" ? ofKind(chosen) : draft;');
+    expect(wizard).toContain('const ofChosenKind = stage === "kind" && chosen ? ofKind(chosen) : draft;');
     expect(wizard).toContain('const shown = stage === "span" && span ? toSpan(span, draft, language) : ofChosenKind;');
-    expect(wizard).toContain("look={PLAN_PROOF}");
+    expect(wizard).toContain("look={lookOn(PLAN_PROOF, paper)}");
     expect(wizard).toContain("look={BOARD_PROOF}");
     // No magnifier: both questions' previews always stand below their cards, a tap only picks, „Weiter“ goes on.
     expect(wizard).not.toContain("onPeek");
     expect(wizard).not.toContain("EditDialog");
-    expect(wizard).toContain("onClick={() => setChosen(choice.id)}");
-    expect(wizard).toContain("onClick={() => setChosenSpan(s.id)}");
-    expect(wizard.match(/<ChoiceShown /g)).toHaveLength(2);
-    expect(wizard).toContain('if (stage === "kind" && next !== "kind") pickKind(chosen);');
+    expect(wizard).toMatch(/onClick=\{\(\) => \{\s*setChosen\(choice\.id\);\s*setAnswered\(\{ kind: true \}\);\s*\}\}/);
+    expect(wizard).toMatch(/onClick=\{\(\) => \{\s*setChosenSpan\(s\.id\);\s*setAnswered\(/);
+    expect(wizard.match(/<ChoiceShown\s/g)).toHaveLength(2);
+    expect(wizard).toMatch(/if \(stage === "kind" && next !== "kind"\) \{\s*if \(chosen\) pickKind\(chosen\);/);
+  });
+
+  // User request, 17 December 2026: „beim ersten Schritt, wenn man neu anlegt, soll nichts ausgewählt sein … erst dann
+  // taucht unten die Vorschau auf“, and „Sammeln“, „Erst – Dann“ and „Wie lange warten?“ „hinter einen ‚mehr‘ versteckt“.
+  test("a new chart starts with nothing picked and no preview, two kinds shown and the others behind „Mehr“", () => {
+    const row = (props: Partial<Parameters<typeof Wizard>[0]> = {}) =>
+      renderToStaticMarkup(createElement(Wizard, { paperOf: () => a4Paper("plan", "landscape"), onDone: () => {}, onKeep: () => {}, ...props }));
+    const fresh = row();
+    expect(fresh.match(/class="rw-option"/g)).toHaveLength(2);
+    expect(fresh).not.toContain('aria-pressed="true"');
+    expect(fresh).not.toContain("rw-wiz-preview");
+    expect(fresh).toContain("rw-kinds-more");
+    expect(fresh.match(/<button[^>]*class="rw-step-next"[^>]*>/)?.[0]).toContain("disabled");
+    // A chart made from behind „Mehr“, back on „Art“: all five, its own picked, with its preview.
+    const collect = row({ chart: draftOfKind("collect", defaultDraft("de"), "de"), at: "kind" });
+    expect(collect.match(/class="rw-option"/g)).toHaveLength(CHART_KINDS.length);
+    expect(collect.match(/class="rw-option" aria-pressed="true"/g)).toHaveLength(1);
+    expect(collect).toContain("rw-wiz-preview");
+    expect(collect).not.toContain("rw-kinds-more");
   });
 
   // User request, 6 December 2026: „wenn ich zurück springe im wizard kann ich wieder mit meiner vorherigen Auswahl der
@@ -1202,9 +1269,33 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // The wizard keeps how far it was, offers it only while the question's answer is the draft's own, and a step
     // reached is gone to straight away, with the draft as it was; another kind or view starts the steps after it anew.
     expect(wizard).toContain("const reached: Stage = unchanged ? furthest : stage;");
-    expect(wizard).toContain("<StepRow steps={steps} step={stage} reached={reached} onStep={onStep} free={free} next={next} />");
+    expect(wizard).toContain(
+      "<StepRow steps={steps} step={stage} reached={reached} been={unchanged ? been : undefined} onStep={onStep} free={free} next={next} />",
+    );
     expect(wizard).toMatch(/STAGES\.indexOf\(next\) <= STAGES\.indexOf\(reached\)\) go\(next\);/);
     expect(wizard).toContain('go(madeSpans.length ? "span" : "edit", made !== draft);');
+  });
+
+  // User request, 17 December 2026: „wenn ich ‚Nutzung‘, ‚Karten‘ und ‚Drucken‘ … schon war und schon ausgewählt hatte,
+  // soll … der Wizard-Schritt markiert sein z. B. in einer grünen Checkbox, aber nicht grau“.
+  test("the print's steps gone through stay green after a jump back, one that came since is new", () => {
+    const states = (step: WizardStep, been: WizardStep[]) => {
+      const steps: WizardStep[] = ["kind", "edit", "style", "output", "way", "medium", "print", "guide"];
+      const html = renderToStaticMarkup(createElement(StepRow, { steps, step, reached: "style", been, free: true, onStep: () => {} }));
+      return [...html.matchAll(/rw-stepper-step rw-stepper-(\w+)[^"]*?( rw-stepper-beckon)?"/g)].map((m) => `${m[1]}${m[2] ? "!" : ""}`);
+    };
+    const been: WizardStep[] = ["edit", "style", "output", "way", "print"];
+    expect(states("edit", been)).toEqual(["done", "now", "done", "done", "done", "later", "done", "later"]);
+    expect(states("output", been)).toEqual(["done", "done", "done", "now", "done", "later", "done", "later"]);
+    // The guide beckons red on the print step only until it was seen.
+    expect(states("print", been).at(-1)).toBe("later!");
+    expect(states("print", [...been, "guide"]).at(-1)).toBe("done");
+    const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
+    expect(page).toContain("been={editing ? beenSteps : undefined}");
+    expect(page).toContain("onAnew={() => setBeen(undefined)}");
+    expect(wizard).toContain("if (fresh) onAnew?.();");
+    // The track between the step shown and a done one after it is green too.
+    expect(readFileSync("src/games/rewards/rewards.css", "utf8")).toContain(".rw-stepper-now:has(+ .rw-stepper-done)::after");
   });
 
   // User request, 7 December 2026: „bei jedem Schritt im Wizard einen ‚Zurück‘-Button“, then „verschiebe die
@@ -1216,7 +1307,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(row).not.toContain("rw-step-nav");
     expect(row).not.toContain("onStep(after)");
     expect(row).toMatch(
-      /<nav className="rw-step-row"[^>]*>[\s\S]*<button[^>]*className="rw-step-back"[\s\S]*<\/button>\s*<NextButton step=\{step\} next=\{next\} \/>\s*<ol className="rw-stepper">/,
+      /<nav className="rw-step-row"[^>]*>[\s\S]*<button[^>]*className="rw-step-back"[\s\S]*<\/button>\s*<NextButton step=\{step\} next=\{next\} \/>[\s\S]*<div className="rw-stepper-wrap"[\s\S]*<ol className="rw-stepper">/,
     );
     // One back on every step but the first, whose place stays unseen so the steps never move.
     const render = (step: WizardStep, next?: StepNext) =>
@@ -1239,10 +1330,16 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const css = readFileSync("src/games/rewards/rewards.css", "utf8");
     expect(css).not.toContain(".rw-step-nav");
     expect(css).not.toMatch(/\.rw-step-row \{[^}]*flex-wrap: wrap/);
-    // As high as „Zurück“, yellow and ringed; its halo lights at each change on a layer of its own, never a pulse that goes on.
+    // Green with white words and bigger than „Zurück“ (user request, 17 December 2026: „größer und auffälliger“), the row no
+    // taller for it; its halo lights at each change on a layer of its own, never a pulse that goes on.
     const rule = css.match(/\n\.rw-step-row \.rw-step-next \{([^}]*)\}/)?.[1] ?? "";
-    expect(rule).toContain("height: var(--rw-step-back-h, 40px);");
-    expect(rule).toContain("background: var(--sunshine);");
+    expect(Number(rule.match(/--rw-next-h: (\d+)px;/)?.[1])).toBeGreaterThanOrEqual(50);
+    expect(rule).toContain("height: var(--rw-next-h);");
+    // Centred on the line through the rounds, as „Zurück“ is (`--rw-line`).
+    expect(rule).toContain("margin: calc(var(--rw-line) - var(--rw-next-h) / 2)");
+    expect(css).toContain("margin: calc(var(--rw-line) - var(--rw-step-back-h, 40px) / 2) 0 0;");
+    expect(rule).toContain("background: var(--rw-next);");
+    expect(css.match(/\n\.rw-option-next \{([^}]*)\}/)?.[1]).toContain("background: var(--rw-next);");
     expect(css).toMatch(/\.rw-step-next-lit \.rw-step-next-glow \{\s*opacity:/);
     expect(css).not.toMatch(/\.rw-step-next[^{]*\{[^}]*animation:[^}]*infinite/);
     expect(css).toMatch(/\.rw-step-row \.rw-step-next\[data-none\] \{\s*visibility: hidden;/);
@@ -1253,21 +1350,17 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(editor).not.toContain("onNext");
     expect(css).not.toContain(".rw-edit-next");
     expect(wizard).toContain('onClick: () => onStep(stage === "edit" ? "style" : "output")');
-    expect(wizard).toContain("onClick: () => pickKind(chosen)");
+    expect(wizard).toContain("onClick: () => chosen && pickKind(chosen)");
     expect(wizard).not.toMatch(/<ChartEditor[^>]*onNext/);
     // „Bearbeiten“ of a chart in use is this very wizard, so the page has no editor of its own; its print's questions go on by the same „Weiter“.
     const page = readFileSync("src/games/rewards/RewardsGame.tsx", "utf8");
     expect(page).not.toContain("<ChartEditor");
-    expect(page).toContain("<StepRow steps={pageSteps} step={shownStep} onStep={goStep} free next={pageNext} />");
+    expect(page).toContain("<StepRow steps={pageSteps} step={shownStep} been={beenSteps} onStep={goStep} free next={pageNext} />");
     // The print's questions still go on by a second tap on their picked card.
     expect(steps.slice(steps.indexOf("export function MediumStep")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
-    expect(steps.slice(steps.indexOf("export function FinishStep"), steps.indexOf("export function WhereRow")).match(/onNext=\{onNext\}/g)).toHaveLength(2);
-    // A board has no „finish“ step any more: its questions are way, where and the cards' medium.
-    for (const [panel, questions] of [
-      ["PrintPanel.tsx", 3],
-      ["PlanPrint.tsx", 4],
-    ] as const)
-      expect(readFileSync(`src/games/rewards/${panel}`, "utf8").match(/onNext=\{onAnswered\}/g)).toHaveLength(questions);
+    // The questions of a board and of a plan alike: way, where and the cards' medium.
+    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"])
+      expect(readFileSync(`src/games/rewards/${panel}`, "utf8").match(/onNext=\{onAnswered\}/g)).toHaveLength(3);
   });
 
   // User request, 7 December 2026: „bei ‚Zu Hause auf Papier‘ auch einen ‚Weiter‘-Knopf wie bei den ersten Schritten im
@@ -1290,7 +1383,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
       }
     // Picking only picks: the step's way on is never called from an answer's tap.
     const steps = files[0];
-    const output = steps.slice(steps.indexOf("export function OutputStep"), steps.indexOf("const YOUR_CHOICE"));
+    const output = steps.slice(steps.indexOf("export function OutputStep"), steps.indexOf("export function OptionCard"));
     expect(output).not.toMatch(/onClick=\{\(\) => onOutput/);
     expect(output).toContain('onNext={() => onOutput("screen")}');
     for (const panel of [files[2], files[3]]) {
@@ -1308,8 +1401,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
     const table = steps.slice(steps.indexOf("export const STEP_ADDRESS"), steps.indexOf("};", steps.indexOf("export const STEP_ADDRESS")));
     const names = [...table.matchAll(/(\w+): "([^"]+)"/g)].map((m) => m[2]);
-    for (const step of ["kind", "span", "edit", "style", "output", "way", "medium", "finish", "print", "guide"])
-      expect(table).toMatch(new RegExp(`\\b${step}: "`));
+    for (const step of ["kind", "span", "edit", "style", "output", "way", "medium", "print", "guide"]) expect(table).toMatch(new RegExp(`\\b${step}: "`));
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) expect(name).toMatch(/^[a-z]+$/);
     // One place alone sets it: the page, told each step by the wizard (two would undo each other on unmount).
@@ -1336,14 +1428,18 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     // (user request, 7 December 2026: „also zwei Weiter-Buttons, wenn nur eine Option auswählbar ist“).
     expect(card).toContain("if (!(selected && onNext)) onClick();");
     expect(card).toContain("else if (screenTap()) onNext();");
-    expect(card).toMatch(/\{selected && onNext && \(\s*<button\s+type="button"\s+className="rw-option-next"/);
-    expect(card).toContain("onClick={() => screenTap() && onNext()}");
-    expect(css).toMatch(/\n\.rw-option-next \{[^}]*position: absolute;[^}]*background: var\(--sunshine\);/);
+    expect(card).toContain("{selected && onNext && <OptionNext title={title} onNext={onNext} lit={lit} />}");
+    const own = steps.slice(steps.indexOf("function OptionNext("), steps.indexOf("function NextArrow("));
+    expect(own).toContain('className="rw-option-next"');
+    expect(own).toContain("onClick={() => screenTap() && onNext()}");
+    // Lit, it swells three times and settles, never a pulse that goes on.
+    expect(own).toContain("iterations: 3");
+    expect(css).toMatch(/\n\.rw-option-next \{[^}]*position: absolute;[^}]*background: var\(--rw-next\);/);
     // Its room is kept under every card of such a question, so picking one moves nothing.
-    expect(css).toMatch(/\n\.rw-option-goes \{\s*margin-bottom: 26px;/);
+    expect(css).toMatch(/\n\.rw-option-goes \{\s*margin-bottom: var\(--rw-next-below\);/);
     expect(css).toMatch(/\.rw-option-on:hover > \.rw-option-next \{/);
     expect(steps).toContain("{!bare && <legend>{question}</legend>}");
-    expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare>");
+    expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.kind)} bare");
     expect(wizard).toContain("<OptionRow question={t(WIZARD_QUESTIONS.span)} bare>");
     expect(wizard).toContain("onNext={() => pickKind(choice.id)}");
     expect(wizard).toContain('onNext={() => onStep("edit")}');
@@ -1383,7 +1479,7 @@ describe("„Bearbeiten“ is the wizard of „＋ Neu“, on the chart in use",
     const wizard = read("Wizard.tsx");
     expect(wizard).toContain('const [furthest, setFurthest] = useState<Stage>(chart ? "style" : stage);');
     expect(wizard).toContain("const free = !!chart && unchanged;");
-    expect(wizard).toContain("const ofKind = (next: ChartKind) => (chart ? editedOfKind : draftOfKind)(next, draft, language);");
+    expect(wizard).toContain("const ofKind = (next: ChartKind) => inFirstSpan((chart ? editedOfKind : draftOfKind)(next, draft, language), draft, language);");
   });
 
   test("another kind or view keeps what was written on the chart where both can hold it", () => {
@@ -1462,7 +1558,7 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
       /printing=\{printFirst\}\s+picked=\{outputPicked\}\s+onPick=\{setOutputPick\}\s+onOutput=\{output\}\s+where=\{\(pick\) => print\("where", \(\) => output\("print"\), pick\)\}/,
     );
     // „＋ Neu“ stands first, left of the charts' tabs.
-    expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<TabDelete"));
+    expect(page.indexOf('＋ {t({ de: "Neu"')).toBeLessThan(page.indexOf("<ChartTab"));
   });
 
   // User requests, 6 December 2026: „beim Schritt „Drucken oder am Bildschirm“ wird direkt bei Drucken gefragt, ob man zu
@@ -1488,7 +1584,11 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
     expect(where).toContain("<PrinterPic />");
     expect(where).toContain("<PhotoServicePic />");
     expect(where).not.toContain("<DoorScale");
-    expect(steps).toContain('de: "✓ Mehr Möglichkeiten als zu Hause: als Acrylglasbild, im großen Format, in Fotoqualität"');
+    // Names and drawings alone (user request, 17 December 2026: the pros and cons „auf der gesamten Seite von ‚Nutzung‘“
+    // and the question over the tile's answers are gone).
+    for (const part of [output, where]) expect(part).not.toMatch(/\b(pros|cons|note)=/);
+    expect(where).toMatch(/\n\s+bare\n/);
+    expect(steps).not.toMatch(/Hängt da, wo Ihr Kind|Sie wählen selbst, wo Sie drucken|Mehr Möglichkeiten als zu Hause/);
     // The poster is the default where nothing was answered.
     for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(read(panel)).toMatch(/medium \?\? "poster"/);
     // The later step asks only for the cards, and only where they are cut out.
@@ -1499,14 +1599,28 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
 
   test("print or on screen, then fixed (recommended) or swappable: a tap goes on by itself, the preview comes last", () => {
     const steps = read("PrintSteps.tsx");
-    expect(steps.slice(steps.indexOf("export function WayStep"), steps.indexOf("export function FinishStep"))).toContain("recommended");
+    expect(steps.slice(steps.indexOf("export function WayStep"), steps.indexOf("/** How „Am Bildschirm“"))).toContain("recommended");
     expect(steps).toMatch(/de: "Empfohlen"/);
-    // Where to print is the grown-up's own choice, said right at the first question about printing.
-    expect(steps).toMatch(/Sie wählen selbst, wo Sie drucken/);
     for (const file of ["PrintPanel.tsx", "PlanPrint.tsx"]) expect(read(file)).not.toContain("StepWithPreview");
-    // Only a plan's Jetzt – Dann has something to choose in „Extras“; a board has no such step.
-    expect(read("PlanPrint.tsx")).toContain("<FinishStep");
-    expect(read("PrintPanel.tsx")).not.toContain("<FinishStep");
+    for (const file of ["PrintSteps.tsx", "PlanPrint.tsx", "PrintPanel.tsx"]) expect(read(file)).not.toContain("FinishStep");
+  });
+
+  // User request, 17 December 2026: „mach die Sichtbarkeit größer der Header der Optionen … da soll der Eye-Catcher drauf
+  // sein … die Optionskacheln kompakter, wenn der Platz auf dem Device da ist – … rechts … neben das Bild“.
+  test("a choice's name is the biggest thing on its card, and its ✓ and – stand beside the drawing where there is room", () => {
+    const css = read("rewards.css");
+    const size = (selector: string) => {
+      const at = css.indexOf(`\n${selector} {`);
+      expect(at, selector).toBeGreaterThan(-1);
+      return Number(css.slice(at, css.indexOf("}", at)).match(/font-size: ([\d.]+)rem/)?.[1]);
+    };
+    expect(size(".rw-option-title")).toBeGreaterThanOrEqual(1.5);
+    expect(size(".rw-print-tile > .rw-print-tile-title")).toBeGreaterThan(size(".rw-option-title"));
+    expect(css).toMatch(/\.rw-option-cell \{\s*container: rw-option \/ inline-size;/);
+    expect(css).toMatch(/@container rw-option \(min-width: 380px\) \{\s*\.rw-option-told > \.rw-option \{\s*display: grid;/);
+    // Only a card with lines is split: „Nutzung“'s have none.
+    const html = renderToStaticMarkup(createElement(WayStep, { way: "fixed", onWay: () => {} }));
+    expect(html).toContain("rw-option-told");
   });
 
   // User request, 6 December 2026: „jede default empfohlene Option im Wizard soll markiert werden … default ist immer die
@@ -1520,9 +1634,17 @@ describe("the wizard's end, the views and the sky (user feedback, 5 December 202
         expect(body, `${file}: ${body.slice(0, 160)}`).toMatch(/\srecommended(=\{[^}]+\})?\s/);
       }
     }
-    const wizard = read("Wizard.tsx");
-    expect(wizard).toContain("recommended={choice.id === defaultKind}");
-    expect(wizard).toContain("recommended={s.id === defaultSpan}");
+    // User request, 17 December 2026: „‚empfohlen‘ soll immer die erste Option sein“ – by its place alone, and a
+    // question with an answer picked for a new chart starts on it.
+    expect(read("Wizard.tsx").match(/recommended=\{[^}]+\}/g)).toEqual(["recommended={i === 0}", "recommended={i === 0}"]);
+    for (const { id } of CHART_KINDS.filter((kind) => spansOf(draftOfKind(kind.id, defaultDraft("de"), "de")).length)) {
+      const html = renderToStaticMarkup(
+        createElement(Wizard, { paperOf: () => a4Paper("plan", "landscape"), start: { kind: id }, onDone: () => {}, onKeep: () => {} }),
+      );
+      const cards = html.split('class="rw-option"').slice(1);
+      expect(cards[0], id).toContain("rw-option-badge");
+      expect(cards[0].startsWith(' aria-pressed="true"'), id).toBe(true);
+    }
     const steps = read("PrintSteps.tsx");
     expect(steps).not.toContain("badge=");
   });
@@ -1658,6 +1780,35 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(read("RewardsGame.tsx")).toContain('onEdit={() => openEdit("edit")}');
   });
 
+  // User request, 17 December 2026: „wenn man schon eine erste Klick-Wahl einer Option getroffen hat, soll es zum nächsten
+  // Schritt springen“, before that only a few words, and „Weiter“ on the option lights up.
+  test("a tap on a question's preview goes on once an answer was tapped, else it lights „Weiter“ and says a few words", () => {
+    const wizard = read("Wizard.tsx");
+    expect(wizard).toContain("onNext={answered.kind ? () => pickKind(chosen) : undefined}");
+    expect(wizard).toContain('onNext={answered.span ? () => onStep("edit") : undefined}');
+    expect(wizard.match(/onPoint=\{pointOn\}/g)).toHaveLength(2);
+    expect(wizard.match(/lit=\{pointed\}/g)).toHaveLength(2);
+    const pointOn = wizard.slice(wizard.indexOf("const pointOn ="), wizard.indexOf("};", wizard.indexOf("const pointOn =")));
+    expect(pointOn).not.toMatch(/\bgo\(|setDraft|setStage/);
+    // Never a long explanation over the sheet again.
+    const told = wizard.match(/const CHOOSE_ABOVE: EnglishFirst = \{([^}]*)\}/)?.[1] ?? "";
+    const texts = [...told.matchAll(/"([^"]+)"/g)].map((text) => text[1]);
+    expect(texts).toHaveLength(7);
+    for (const text of texts) expect(text.split(" ").length).toBeLessThanOrEqual(5);
+    // The second click of a double click on „Weiter“ touches nothing on the sheet it brings.
+    expect(wizard).toMatch(/const go = [^}]*screenChanged\(\);/);
+    expect(read("ChartEditor.tsx")).toMatch(/const onClick = \(event: React\.MouseEvent\) => \{[^}]*if \(!screenSettled\(\)\) return;/);
+  });
+
+  // User request, 17 December 2026: „in den Schritten, die keine Bearbeitung haben, … dass klar ist, dass das Bild unter
+  // den Optionen im Wizard ein Vorschaubild ist“.
+  test("where nothing on the sheet is changed, an eye and „Vorschau“ say it is a preview – never on „Bearbeiten“", () => {
+    expect(read("Wizard.tsx")).toContain("<PreviewMark />");
+    expect(read("ChartEditor.tsx")).toContain('{stage === "style" && <PreviewMark />}');
+    expect(read("PrintPanel.tsx")).toContain("<PreviewMark />");
+    for (const paper of ["PlanSheet.tsx", "BoardSheet.tsx"]) expect(read(paper)).not.toContain("PreviewMark");
+  });
+
   // User feedback, 6 December 2026: „Inhalt“ is called „Bearbeiten“; the steps wandered with the step shown, the line
   // broke at every step and the step shown was not plain enough.
   test("the stepper stays in place: equal columns, one track behind the rounds", () => {
@@ -1670,8 +1821,34 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(css).toMatch(/\.rw-stepper-now \.rw-stepper-dot \{[^}]*--dot: var\(--rw-step-ring\);[^}]*background: var\(--sunshine\);/);
   });
 
+  // User request, 21 December 2026: „vor allem auf PC … damit der User weiß, dass es ein Wizard ist und er Schritt für
+  // Schritt auswählen muss … den Schritt Bearbeiten hervorheben … alle Schritte, die mit Drucken zu tun haben,
+  // kategorisiert … einen Satz bei jedem Wizard-Stepper, was zu tun ist“.
+  test("the stepper says what to do on the step shown, groups the steps for paper and marks „Bearbeiten“", () => {
+    const steps: WizardStep[] = ["kind", "span", ...makeSteps(true, true)];
+    for (const step of steps) {
+      expect(Object.keys(STEP_TODO[step]).sort(), step).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
+      // A sentence saying what to do, not a word: the stepper's word already names the step.
+      for (const text of Object.values(STEP_TODO[step])) expect(text.length, `${step}: ${text}`).toBeGreaterThan(12);
+    }
+    const html = (step: WizardStep) => renderToStaticMarkup(createElement(StepRow, { steps, step, onStep: () => {} }));
+    // The bubble: „Step 3 of 9“ and the step's sentence, its point under the step shown.
+    expect(html("edit")).toContain(`Step 3 of ${steps.length}`);
+    expect(html("edit")).toContain(STEP_TODO.edit.en);
+    expect(html("edit")).toContain("rw-step-todo rw-step-todo-edit");
+    expect(html("print")).toContain(STEP_TODO.print.en);
+    expect(html("kind")).toContain("--rw-at:0");
+    // Two groups, as wide as their steps: the chart made (Art to Stil), then used and printed (Nutzung to Anleitung).
+    const spans = [...html("kind").matchAll(/rw-stepper-group-(make|print)" style="grid-column:span (\d+)"/g)].map((m) => `${m[1]}${m[2]}`);
+    expect(spans).toEqual(["make4", `print${steps.length - 4}`]);
+    // A pencil on the round of „Bearbeiten“ alone, on every step shown.
+    for (const step of steps) expect(html(step).match(/rw-stepper-pencil/g), step).toHaveLength(1);
+    const css = read("rewards.css");
+    expect(css).toMatch(/\.rw-step-todo::before \{[^}]*inset-inline-start: calc\(\(var\(--rw-at\) \+ 0\.5\) \/ var\(--rw-steps\) \* 100%/);
+  });
+
   test("every step of the stepper has one word in every app language", () => {
-    for (const step of ["kind", "span", ...makeSteps(true, true, true)] as const) {
+    for (const step of ["kind", "span", ...makeSteps(true, true)] as const) {
       const word = STEP_WORDS[step];
       expect(Object.keys(word).sort(), step).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
       for (const text of Object.values(word)) expect(text.trim().split(/\s+/), `${step}: ${text}`).toHaveLength(1);
@@ -1751,7 +1928,7 @@ describe("the print step's ideas", () => {
     expect(html).not.toMatch(/laminieren\.|Laminate paper cards/);
     const steps = readFileSync("src/games/rewards/PrintSteps.tsx", "utf8");
     expect(steps).not.toContain("SECOND_PURCHASE");
-    const tips = steps.slice(steps.indexOf("export function PrintTips"), steps.indexOf("export function FinishStep"));
+    const tips = steps.slice(steps.indexOf("export function PrintTips"), steps.indexOf("/** How „Am Bildschirm“"));
     for (const link of ["<MarkerLink", "<StickerLink", "<VelcroLink"]) expect(tips).not.toContain(link);
   });
 
@@ -1761,6 +1938,22 @@ describe("the print step's ideas", () => {
     expect(html.match(/<li>/g)).toHaveLength(4);
     // Four tiles to pick and the struck magnets beside them, each with its drawing.
     expect(html.match(/class="rw-print-tip-picture" aria-hidden="true"><svg/g)).toHaveLength(5);
+  });
+
+  // User request, 17 December 2026: „entferne … die Texte von den Optionen“ – what to do with an idea stands in the guide.
+  test("a tile is its drawing and its title, with no line of explanation", () => {
+    const rings = { fields: 5, onFields: () => {} };
+    for (const poster of [true, false]) {
+      const html = renderToStaticMarkup(
+        createElement(PrintTips, { poster, cards: true, arrow: true, field: true, rings, picked: ["stickers", "arrow"], onPick: () => {} }),
+      );
+      for (const { title, poster: onPoster, paper } of Object.values(EXTRA_WORDS)) {
+        expect(html).toContain(`<strong>${title.en}</strong></span></button>`);
+        expect(html).not.toContain(onPoster.en);
+        expect(html).not.toContain(paper.en);
+      }
+      expect(html).not.toContain("Without the arrow");
+    }
   });
 
   // User request, 7 December 2026: „die Optionen unter ‚Fotoservice prüfen‘ sind entweder oder“ – stickers or the pen,
@@ -1801,11 +1994,49 @@ describe("the print step's ideas", () => {
     const html = render({ poster: true, cards: true, arrow: false, picked: ["velcro"] });
     expect(html).toMatch(/<button type="button" class="rw-print-tip rw-print-tip-box" data-tip="velcro" data-picked="true" aria-pressed="true"/);
     expect(html).toMatch(/<button type="button" class="rw-print-tip rw-print-tip-radio" data-tip="stickers" aria-pressed="false"/);
-    for (const panel of ["PrintPanel.tsx", "PlanPrint.tsx"])
-      expect(readFileSync(`src/games/rewards/${panel}`, "utf8")).toContain("onPick={(next) => onChange({ extras: next })}");
+    expect(readFileSync("src/games/rewards/PrintPanel.tsx", "utf8")).toContain("onPick={(next) => onChange({ extras: next })}");
+    expect(readFileSync("src/games/rewards/PlanPrint.tsx", "utf8")).toContain("onPick={onExtras}");
     expect(readFileSync("src/games/rewards/settings.ts", "utf8")).toContain("extras?: PrintExtra[];");
     expect(defaultExtras({ cards: true, arrow: true })).toEqual(["stickers", "arrow", "velcro"]);
     expect(defaultExtras({ cards: false, arrow: false, pen: true })).toEqual(["crosses"]);
+  });
+
+  // User request, 17 December 2026: „der Schritt ‚Extras‘ … ist doch schon umgebaut worden direkt in Schritt 8“ – the
+  // tiles decide what a Jetzt – Dann's sheet is printed with, so nothing the step chose is lost.
+  test("a Jetzt – Dann's tiles decide arrow, „Jetzt“ field or circles", () => {
+    const start = defaultDraft("de");
+    if (start.type !== "plan") throw new Error("Mein Tag is a plan");
+    // Without a Zähler: its stars would show what is done, and there is nothing to choose.
+    const day: Plan = { ...start.plan, view: "day", days: start.plan.days.map((d) => d.map((step) => ({ ...step, stars: 0 }))) };
+    const swap: PlanPrintOptions = { ...DEFAULT_PLANNER_SETTINGS.print, way: "cards" };
+    expect(planIdeas(day, swap)).toEqual({ cards: true, arrow: true, field: true });
+    expect(planIdeas(day, { ...swap, way: "fixed" })).toEqual({ cards: false, arrow: true, field: false });
+    // Untouched: the arrow and stickers, as before.
+    expect(planExtras(day, swap)).toEqual(expect.arrayContaining(["stickers", "arrow", "velcro"]));
+    let plan = day;
+    let options = swap;
+    const tap = (extra: PrintExtra) => {
+      const { patch, nowField } = pickPlanExtras(plan, toggleExtra(planExtras(plan, options), extra));
+      plan = { ...plan, nowField };
+      options = { ...options, ...patch };
+      return planExtras(plan, options).sort();
+    };
+    expect(tap("field")).toEqual(["field", "stickers", "velcro"]);
+    expect(plan.nowField).toBe(true);
+    expect(tap("field")).toEqual(["arrow", "stickers", "velcro"]);
+    expect(tap("arrow")).toEqual(["stickers", "velcro"]);
+    expect(options.tick).toBe("sticker");
+    expect(tap("crosses")).toEqual(["crosses", "velcro"]);
+    expect(options.tick).toBe("pen");
+    expect(tap("arrow")).toEqual(["arrow", "crosses", "velcro"]);
+    expect(options.tick).toBeUndefined();
+    // Their number is asked only while there are circles.
+    const rings = { fields: 5, onFields: () => {} };
+    const html = (picked: PrintExtra[]) =>
+      renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: true, arrow: true, field: true, rings, picked, onPick: () => {} }));
+    expect(html(["stickers"])).toContain("rw-field-count");
+    expect(html(["stickers", "arrow"])).not.toContain("rw-field-count");
+    expect(html(["stickers", "field"])).not.toContain("rw-field-count");
   });
 
   // User request, 7 December 2026: „ganz oben“, then „zeige ‚Bildkarten‘ vor dem eigentlichen Planer“, then „‚Bildkarten‘
@@ -1819,7 +2050,7 @@ describe("the print step's ideas", () => {
       expect(cards).toBeGreaterThan(0);
       for (const later of ['id: "poster"', 'id: "a4"']) expect(tabs.indexOf(later)).toBeGreaterThan(cards);
       const body = code.slice(code.indexOf('className="settings rw-print-panel"'));
-      const tips = body.indexOf("<PrintTips ");
+      const tips = body.search(/<PrintTips\s/);
       expect(tips).toBeGreaterThan(0);
       expect(body.indexOf("<PrintTabs ")).toBeGreaterThan(tips);
       expect(body.indexOf("<GuideNext ")).toBeGreaterThan(body.indexOf("<PrintTabs "));
@@ -1829,14 +2060,6 @@ describe("the print step's ideas", () => {
     expect(names).toContain('de: "Fotoposter"');
     expect(names).not.toMatch(/de: "Als /);
     expect(names).toContain('role="tab"');
-  });
-
-  // Same day: „verkürze auch Text … so kurz wie möglich“ – a title and a few words per tile.
-  test("the tiles say only the essentials", () => {
-    const html = render({ poster: true, cards: true, arrow: true });
-    const words = [...html.matchAll(/<\/(?:strong><\/span|s)><span>([^<]*)</g)].map((m) => m[1].trim().split(/\s+/).filter(Boolean).length);
-    expect(words).toHaveLength(5);
-    for (const n of words) expect(n).toBeLessThanOrEqual(16);
   });
 
   // User request, 7 December 2026: „der blaue Stift soll realistischer aussehen“.
@@ -1873,9 +2096,29 @@ describe("the guide step", () => {
   const steps = (html: string) => [...html.matchAll(/data-step="([a-z]+)"/g)].map((m) => m[1]);
   const photo = { size: "10 × 15 cm", inches: "4 × 6″", cm: "5" };
 
+  // User request, 17 December 2026: „einen Button …, der, wenn man ihn drückt, den Button oben links auf der Seite der
+  // ‚Liste‘ von Plänen aufleuchten lässt“.
+  test("a button under it lights the list of charts at the page's top left", () => {
+    const base = { medium: "a4", cards: undefined, a4: true, extras: [], photo } as const;
+    expect(guide({ ...base, extras: [] })).not.toContain("rw-guide-list");
+    const off = guide({ ...base, extras: [], list: { lit: false, onFind: () => {} } });
+    expect(off).toContain("Where do I find my charts again?");
+    expect(off).not.toContain("At the top left");
+    expect(guide({ ...base, extras: [], list: { lit: true, onFind: () => {} } })).toContain("At the top left");
+    const dock = (listLit: number) => renderToStaticMarkup(createElement(WorldSwitch, { world: "print", onWorld: () => {}, listLit }));
+    expect(dock(0)).not.toMatch(/rw-world-lit|rw-world-glow/);
+    expect(dock(1).match(/rw-world-lit/g)).toHaveLength(1);
+    expect(dock(1)).toContain("rw-world-glow");
+    // The signs keep their places in Arabic too, so the glow is placed from the left.
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    const glow = css.slice(css.indexOf(".rw-world-glow {"), css.indexOf("}", css.indexOf(".rw-world-glow {")));
+    expect(glow).toContain("left: 0;");
+    expect(glow).not.toContain("animation");
+  });
+
   test("comes last, after the print, with its own address", () => {
-    expect(makeSteps(true, true, true).at(-1)).toBe("guide");
-    expect(makeSteps(false, false, false).slice(-2)).toEqual(["print", "guide"]);
+    expect(makeSteps(true, true).at(-1)).toBe("guide");
+    expect(makeSteps(false, false).slice(-2)).toEqual(["print", "guide"]);
     expect(STEP_ADDRESS.guide).toBe("anleitung");
   });
 
@@ -1946,15 +2189,21 @@ describe("the photo poster's panel", () => {
     for (const gone of ["rw-poster-safe", "POSTER_SAFE_MM", "posterBackdrop", "rw-poster-fancy", 'de: "Rand"']) expect(code).not.toContain(gone);
     expect(code).toContain("padding: 0");
   });
+  // User request, 17 December 2026: the sizes and the door say enough; a small photo is made sharp, not warned about.
+  test("no line under the sizes says what they are for, and none warns of a blurry photo", () => {
+    for (const gone of ["setting-note", "FORMAT_USE", "unscharf", "rw-poster-warning"]) expect(code).not.toContain(gone);
+  });
   test("lying is the default and the first answer, and an own size can be typed", () => {
-    expect(code).toContain('options.turn ?? "landscape"');
+    expect(posterTurn({}, false)).toBe("landscape");
     expect(code.indexOf('value: "landscape"')).toBeLessThan(code.indexOf('value: "portrait"'));
     expect(code).toContain("value: CUSTOM_POSTER");
   });
   test("the door sits with the size choices and opens the poster big; save and share sit on the preview's top edge", () => {
-    const size = code.slice(code.indexOf('className="rw-poster-size"'), code.indexOf("rw-poster-warning"));
+    const size = code.slice(code.indexOf('className="rw-poster-size"'), code.indexOf('className="rw-poster-figure"'));
     expect(size).toContain("<DoorScale");
     expect(size).toContain("onOpen=");
+    // User request, 17 December 2026: a magnifier says that the drawing can be tapped.
+    expect(readFileSync("src/games/rewards/DoorScale.tsx", "utf8")).toContain("<ZoomSign />");
     const figure = code.slice(code.indexOf('className="rw-poster-figure"'), code.indexOf("</figure>"));
     expect(figure).toContain("<SaveShare ");
     expect(figure.indexOf("<SaveShare ")).toBeLessThan(figure.indexOf("rw-poster-frame"));
@@ -1978,8 +2227,7 @@ describe("the photo poster's panel", () => {
     expect(plan).toContain('const a4 = medium === "a4" || onPaper || rituals || posterArrow;');
     expect(plan).toContain("{posterArrow && <PosterArrowPage ");
     expect(POSTER_ARROW_MM).toHaveLength(3);
-    // The tip says where the poster's arrows come from.
-    const html = renderToStaticMarkup(createElement(PrintTips, { poster: true, cards: false, arrow: true, picked: [], onPick: () => {} }));
-    expect(html).toMatch(/A4 page|A4-Blatt/);
+    // The guide says where the poster's arrows come from.
+    expect(EXTRA_WORDS.arrow.poster.en).toContain("A4 page");
   });
 });

@@ -23,16 +23,19 @@ scene (see `/neue-szene`); use pictures for illustrations, cards and backdrops.
 - Image models need billing enabled in AI Studio (the free tier allows 0 pictures;
   a `429 … free_tier … limit: 0` means billing is off). Don't generate dozens of
   variants without asking.
-- **Two engines, and the queue picks them** (`ENGINES` in `src/content/pictureQueuePlan.ts`, idea A-33, research
-  „gemini-bildpreise“ on `/management/`, decided November 2026): every sheet goes to whichever makes its pictures for
-  the least, as long as its panels are big enough.
-  - `gemini-3.1-flash-lite-image` (Nano Banana 2 Lite, $0.017 a request in a batch; 1K is its only size): small
-    pictures and cut-outs four to a 1K sheet (≈ $0.004 each), and every picture that must be drawn alone.
-  - `gemini-nano-banana-2.1` at 2K with minimal thinking (≈ $0.029 a sheet, measured from its tokens): big pictures
-    and whole ones four to a sheet, each panel as big as a whole 1K picture (≈ $0.0073 each, 58 % less than alone).
-    By hand: `--model gemini-nano-banana-2.1 --image-size 2K --thinking minimal`. **Never for a story's later
-    pictures drawn from its first** (`alone: "story picture"`): on its sheets they lost things every picture must keep
-    (the bunny gone in six of eight panels, even with „EVERY panel contains …“), Lite alone kept them.
+- **One model, Nano Banana 3, at two sizes, and the queue picks the size** (`ENGINES` in
+  `src/content/pictureQueuePlan.ts`; user decision, 21 December 2026: from now on every picture comes from
+  `gemini-nano-banana-3`, which keeps what must stay the same – a story's things, a moving scene's background – far
+  better; before, Lite and Nano Banana 2.1, idea A-33, research „gemini-bildpreise“ on `/management/`). Every sheet goes
+  to the size that makes its pictures for the least, as long as its panels are big enough; both think `minimal` (its
+  own default `medium` only costs – the script sends `minimal` for it unless `--thinking` says otherwise).
+  - 1K (≈ $0.019 a request in a batch, estimated – the picture costs what Lite's did, $0.0168, its prompt and
+    thinking tokens a little more; set the measured price in `ENGINES` after the first batch): small pictures and
+    cut-outs four to a sheet (≈ $0.005 each), and every picture that must be drawn alone.
+  - 2K (≈ $0.029 a sheet, as 2.1's was): big pictures and whole ones four to a sheet, each panel as big as a whole 1K
+    picture (≈ $0.0073 each). By hand: `--image-size 2K`. **Never for a story's later pictures drawn from its first**
+    (`alone: "story picture"`): on 2.1's sheets they lost things every picture must keep (the bunny gone in six of
+    eight panels, even with „EVERY panel contains …“), drawn alone they kept them – not tried with 3 yet.
   `gemini-3.1-flash-image` (Nano Banana 2, $0.067) or `gemini-3-pro-image` (Nano Banana Pro, $0.134) only for hard
   scenes with many characters – ask the user first. `gemini-2.5-flash-image` is deprecated (off on 15 March 2027) and
   dearer. Every batch prints its real cost from the tokens Gemini sends back (`BATCH_PRICES` in the script, a new
@@ -49,6 +52,10 @@ scene (see `/neue-szene`); use pictures for illustrations, cards and backdrops.
 batch or a `--jobs` file with other pictures, and never offered – its pictures are made only when the user says the
 words its `parked` names. Filling a sheet or a batch is no such word.
 
+A picture drawn again over a wrong one is queued with `redo: true`: its old file plays until the new one replaces it,
+and the queue and `bun run image queue` don't take the old file for the new picture made (Splash! At the Pool,
+December 2026). The session that makes it takes it out of the queue as usual.
+
 Pictures are always made as cheap as they can be (user decision, November 2026). A request costs the same whether
 it brings one picture or a sheet of two or four (`--grid`), so pictures of one kind wait until their sheet is full,
 and later sessions bring the partners.
@@ -59,8 +66,8 @@ of „Was gehört zusammen?“ went out as two requests each, every frame alone,
 a reference – about twice what sheets would have cost). No `bun run image <file> "<prompt>"` for a new picture, no
 `--now`, no `--force` of a sheet not yet full without the user's word. Before writing a queue entry or a `--jobs` file,
 go through these, cheapest first, and take the first that works:
-- cards, cut-outs, backdrops and whole pictures share 2x2 sheets – small ones Lite's 1K, big ones and those without a
-  size 2.1's 2K (the queue picks): no `ref` and no `alone`, the prompt says what to draw by itself (a partner's look
+- cards, cut-outs, backdrops and whole pictures share 2x2 sheets – small ones at 1K, big ones and those without a
+  size at 2K (the queue picks): no `ref` and no `alone`, the prompt says what to draw by itself (a partner's look
   comes from its own words, not „from this picture“);
 - pictures that belong together (the two moments of one scene, a story's steps) go in one request as `panels`
   (`QueuedPicture.panels`, `--grid 1x2` / `2x2`), cut apart after – a before and after drawn so changed 8–12 % of the
@@ -89,7 +96,7 @@ the plan's line „cheap now – N requests, $…“ is read before sending: mor
    except pictures a game's rules keep for the user (Gefühle's „Geplant“, `src/games/feelings/CLAUDE.md`): those only
    wait in the queue for a batch the user asks for.
 4. **For what waits, ask the user in the session** (AskUserQuestion, „warten“ first), naming how many pictures don't
-   fill their sheet and what making them now would cost (the plan prints it per sheet: $0.017 Lite, $0.029 2.1):
+   fill their sheet and what making them now would cost (the plan prints it per sheet: $0.019 at 1K, $0.029 at 2K):
    wait for partners, or make it now. Now: `bun run image queue --make --force <id,…>` (or `all`) – the sheet's spare
    panels become variants of its pictures in `.image-raw/variants/`, to pick the best. Waiting: commit the queue entry
    with the feature, which shows a placeholder until then (see Workflow 0), and merge it, so the next session finds it.
@@ -173,6 +180,14 @@ comma-separated, one `--panel "<what differs>"` each, the prompt holds what is s
   movement changed, above all at the edge, which is background. It doesn't notice the opposite: the Lite model
   sometimes returns the second frame almost unchanged (a block put on a tower), so look at both, and name a
   movement big enough to see (a head turned, a paw waving).
+- **What is the same stays the same, and only what moves changes** (user decision, 21 December 2026, the reason for
+  Nano Banana 3): a thing that comes back in a story – the bunny, the bottle, the bed, a character's clothes and fur –
+  looks the same on every page, and in the second picture of a moving scene everything is as in the first but the one
+  thing that moves. So every later picture is drawn from the picture where that thing (or the scene) is already right as
+  `--ref`, its prompt names each recurring thing with the same words as the first picture's prompt („the grey bunny
+  with the light-blue scarf“), and the result is laid beside its reference before it is kept: a thing drawn anew in
+  another shape or colour, or a background that moved, is a fault to redraw. Where only a part may change (a paw, a
+  head, a flame), the edit with a mask (idea A-72, `--mask` once built) keeps the rest pixel for pixel.
 - **The same place stays the same** from picture to picture of a story: only the core
   of the picture (what the characters do) may change, never the background, objects or
   camera around it. Get the story's first picture right (cast, every object once), then
@@ -235,6 +250,12 @@ comma-separated, one `--panel "<what differs>"` each, the prompt holds what is s
   story drawn from one first picture names in every prompt where the characters stand in that reference and says those
   places are empty now (Tapsis Milchkette's `WAS_THERE`): „Nobody else“ alone left six of twenty pages with a second
   Tapsi or Mama, or only Tapsi's tail lying on the rug where the reference had Tapsi (November 2026).
+- **Water has a surface, and a body in it is cut by it, never sunk into the floor.** Asked for Papa „standing in the
+  water“ beside a pool seen along its length, Gemini drew him on the tiled walkway with his legs sunk into the floor or
+  gone (Geschichten aus dem Alltag, „Splash! At the Pool“, December 2026). Choose a camera that makes the edge one
+  clear line (seen from inside the pool, the edge across the picture), say on each picture who is on the dry tiles, on
+  the edge or in the water and up to where, and that the legs under the surface show faintly through it. What happens
+  in another room in real life (showers, changing) goes into that room, never beside the pool.
 - **A moment before a picture** (trousers still up, about to sit down) is drawn from that picture as the only `--ref`,
   so the room stays the same – but the model keeps the reference's pose unless told plainly what is not so yet:
   "Tapsi is NOT sitting yet: stands upright …, a visible gap between …". With only the wanted pose described, the
@@ -279,8 +300,16 @@ nose, and on a cute round face that reads as angry or mean. So the block says so
 character whose face shows, above all one doing something with care („smiling kindly, soft brows raised in a friendly
 curve“), a recurring character carries it in its description (the fairy's in `pacifierStoryPictures.ts`), and every face
 is looked at before keeping a picture – brows slanting inwards on a calm, kind or happy page are a fault to fix, never
-borderline (see Workflow 4). A picture already in the game with such a face is queued again under a temporary file
-(`<name>-lieb.webp`, its old picture as `--ref`, changing only the face) whose `after` moves it over the old file.
+borderline (see Workflow 4). A picture already in the game with such a face is **first repainted by hand** (user
+request, 21 December 2026: „manuell korrigieren, ansonsten neu generieren“): an SVG drawn over the picture in its own
+pixels, every other pixel kept – the old brows, lid lines and frown covered by softly blurred patches of the fur's and
+muzzle's colour sampled from the picture, the eyes redrawn round and open in their own ink, pupil and highlight, soft
+arched brows a little higher, a small smile in the picture's mouth style; zoomed in until no speck of the old lines is
+left, then looked at whole, and saved from the original as WebP at quality 80 like every picture (90 made them half
+again as big; study `gesichter-pruefung`, 16 faces fixed so, its method says how). Only a face that can't be made to look drawn by the same hand is queued again under a temporary file
+(`<name>-lieb.webp`, its old picture as `--ref`, changing only the face; with Nano Banana 3's mask, A-72, once built)
+whose `after` moves it over the old file. A share picture or menu preview cut from a repainted picture is made anew
+(`bun run share <name>`, `bun run previews`).
 
 The app draws the book, its page and margin round every picture itself: never ask Gemini for them, and keep the
 last line of the block, so „a page of a picture book“ doesn't come back as a drawn open book. Never call the picture a
@@ -360,7 +389,12 @@ names – use those.
    breath blown towards the table, a ball or bunny drawn twice, a cup gone, the little bear drawn twice (still lying
    where the first picture had him, and in the corner he moves to), the user took all of them and turned down only a
    bear's head floating on its own. A picture fails only where it is plainly broken – a head or limb without its
-   body, text or letters. Everything less goes into the game; where two tries of the
+   body, text or letters – **or where it doesn't show what it is for** (user feedback, 21 December 2026, „Friends
+   Again“): a story's picture is looked at beside the sentence read under it and the picture before it, and fails when
+   the sentence's action isn't there (a push drawn as building), what the sentence is about is wrong (a second spade
+   beside the one two children fight over, the castle whole before they rebuild it), or the place changed (a second
+   sandpit where the slide stood, everyone on other seats between two pages of one moment, someone sitting on a
+   sandpit's edge). Write the sentence into the prompt and the action as its biggest thing. Everything less goes into the game; where two tries of the
    same picture exist, keep the one with the fewest faults, and show the borderline ones to the user on a sheet
    (first picture, each try, what is off) instead of paying for another round.
 5. Keep files small: cards ~1200×900 at quality 80 (< 200 KB), sprites 512–768 px.

@@ -406,26 +406,55 @@ function mouthAt(open: number) {
   return model;
 }
 
-/** A polygon with its corners rounded off by up to `radius`. Plain loops and numbers, no closures or points made on the
- * way: it draws every face of every tooth in each frame of a glide, and was the costliest function there (`bun run perf`). */
-function roundedPath(points: { x: number; y: number }[], radius = 3) {
-  const n = points.length;
+/** The corners of the polygon being written and how long the edge after each is, used again for every one (`cornersPath`). */
+const xs: number[] = [];
+const ys: number[] = [];
+const edges: number[] = [];
+
+/** A corner whose rounding would lie no further than this from the corner itself is written as the plain corner: a tenth of
+ * a screen pixel or two, and two thirds of all corners of the teeth and gums, whose edges are drawn in short pieces. */
+export const FLAT_CORNER = 0.05;
+
+/**
+ * The polygon of the first `n` corners in `xs` and `ys` with its corners rounded off by up to `radius`. Plain loops over
+ * arrays that are kept, no closures or points made on the way, each edge measured once: it writes every face of every
+ * tooth in each frame of a glide, and was the costliest function there (`bun run perf`). The shorter the path, the less
+ * the browser has to read and paint too, so a corner too flat to be seen rounded isn't (`FLAT_CORNER`).
+ */
+function cornersPath(n: number, radius: number) {
+  for (let i = 0; i < n; i++) {
+    const j = i === n - 1 ? 0 : i + 1;
+    const dx = xs[j] - xs[i];
+    const dy = ys[j] - ys[i];
+    edges[i] = Math.sqrt(dx * dx + dy * dy) || 1;
+  }
   let d = "";
   for (let i = 0; i < n; i++) {
-    const cur = points[i];
-    const before = points[i === 0 ? n - 1 : i - 1];
-    const after = points[i === n - 1 ? 0 : i + 1];
-    let dx = before.x - cur.x;
-    let dy = before.y - cur.y;
-    let k = Math.min(0.5, radius / (Math.sqrt(dx * dx + dy * dy) || 1));
-    const ax = cur.x + dx * k;
-    const ay = cur.y + dy * k;
-    dx = after.x - cur.x;
-    dy = after.y - cur.y;
-    k = Math.min(0.5, radius / (Math.sqrt(dx * dx + dy * dy) || 1));
-    d += `${i === 0 ? "M" : "L"}${tenth(ax)} ${tenth(ay)} Q${tenth(cur.x)} ${tenth(cur.y)} ${tenth(cur.x + dx * k)} ${tenth(cur.y + dy * k)} `;
+    const before = i === 0 ? n - 1 : i - 1;
+    const after = i === n - 1 ? 0 : i + 1;
+    const x = xs[i];
+    const y = ys[i];
+    const k = Math.min(0.5, radius / edges[before]);
+    const l = Math.min(0.5, radius / edges[i]);
+    const ax = (xs[before] - x) * k;
+    const ay = (ys[before] - y) * k;
+    const bx = (xs[after] - x) * l;
+    const by = (ys[after] - y) * l;
+    const to = i === 0 ? "M" : "L";
+    // The curve's middle lies a quarter of both ends' way from the corner.
+    if (Math.abs(ax + bx) < 4 * FLAT_CORNER && Math.abs(ay + by) < 4 * FLAT_CORNER) d += `${to}${tenth(x)} ${tenth(y)} `;
+    else d += `${to}${tenth(x + ax)} ${tenth(y + ay)} Q${tenth(x)} ${tenth(y)} ${tenth(x + bx)} ${tenth(y + by)} `;
   }
   return `${d}Z`;
+}
+
+/** A polygon of points on the screen with its corners rounded off by up to `radius`. */
+export function roundedPath(points: { x: number; y: number }[], radius: number) {
+  for (let i = 0; i < points.length; i++) {
+    xs[i] = points[i].x;
+    ys[i] = points[i].y;
+  }
+  return cornersPath(points.length, radius);
 }
 
 /** A smooth closed curve through the points (Catmull-Rom as cubic Béziers). */
@@ -448,7 +477,11 @@ function smoothPart(points: { x: number; y: number }[], from: number, count: num
   return d;
 }
 
-const facePath = (face: Face, project: Project, radius = 3) => roundedPath(face.points.map(project.point), radius);
+/** A face of the model as it is seen, its corners rounded off by up to `radius`. */
+function facePath(face: Face, project: Project, radius = 3) {
+  project.places(face.points, xs, ys);
+  return cornersPath(face.points.length, radius);
+}
 
 /** The faces of a crown that show: slivers of the sides between teeth only add clutter. */
 const shownFaces = (t: MouthModel["teeth"][number], project: Project) =>
@@ -502,16 +535,47 @@ function onFace(face: Face, u: number, v: number): Vec3 {
   return lerp3(a, b, v);
 }
 
-/** A closed shape on a face from points given as (u, v), in the face's own perspective. */
-const facePatch = (face: Face, project: Project, uv: [number, number][]) => `M${uv.map(([u, v]) => fmt(project.point(onFace(face, u, v)))).join(" L")} Z`;
+/** A closed shape through points of the model. */
+function patchPath(points: Vec3[], project: Project) {
+  let d = "";
+  for (let i = 0; i < points.length; i++) d += `${i === 0 ? "M" : " L"}${fmt(project.point(points[i]))}`;
+  return `${d} Z`;
+}
 
 /** A round spot on a face, (u, v) its middle and (ru, rv) how far it reaches. */
-const faceSpot = (face: Face, project: Project, u: number, v: number, ru: number, rv: number) =>
-  facePatch(
-    face,
-    project,
-    Array.from({ length: 10 }, (_, i): [number, number] => [u + ru * Math.cos((i * Math.PI) / 5), v + rv * Math.sin((i * Math.PI) / 5)]),
-  );
+const faceSpot = (face: Face, u: number, v: number, ru: number, rv: number) =>
+  Array.from({ length: 10 }, (_, i) => onFace(face, u + ru * Math.cos((i * Math.PI) / 5), v + rv * Math.sin((i * Math.PI) / 5)));
+
+/** A face's stain in the model's own space: the plaque's outline and the two spots'. */
+interface StainShape {
+  plaque: Vec3[];
+  spots: [Vec3[], Vec3[]];
+}
+
+/** Every face's stain, worked out once: while the head turns only its projection changes (`stainShape`). */
+const stainShapes = new WeakMap<Face, StainShape>();
+
+/**
+ * Where a face's stain lies: the plaque along the gum a wavy band, on a chewing surface a patch along the middle, where
+ * the groove is; and two round spots. A face belongs to one tooth of one kept model (`mouthAt`), so to one `seed`.
+ */
+function stainShape(face: Face, seed: number): StainShape {
+  const kept = stainShapes.get(face);
+  if (kept) return kept;
+  const wave = (u: number, by: number) => by * Math.sin(u * Math.PI * 3 + seed);
+  const us = Array.from({ length: 9 }, (_, i) => 0.04 + (0.92 * i) / 8);
+  const plaque: [number, number][] =
+    face.kind === "top"
+      ? [...us.map((u): [number, number] => [u, 0.36 + wave(u, 0.06)]), ...[...us].reverse().map((u): [number, number] => [u, 0.64 + wave(u + 0.4, 0.06)])]
+      : [...us.map((u): [number, number] => [u, 0.6 + wave(u, 0.08)]), [0.96, 1], [0.04, 1]];
+  const at = (k: number) => 0.2 + ((seed * 0.37 + k) % 1) * 0.6;
+  const shape: StainShape = {
+    plaque: plaque.map(([u, v]) => onFace(face, u, v)),
+    spots: [faceSpot(face, at(0), face.kind === "top" ? 0.25 : 0.32, 0.1, 0.12), faceSpot(face, at(0.5), face.kind === "top" ? 0.72 : 0.5, 0.07, 0.09)],
+  };
+  stainShapes.set(face, shape);
+  return shape;
+}
 
 /**
  * A face not brushed yet: a little yellow, grey-yellow plaque where a real tooth gathers it – along the gum, or in the
@@ -519,20 +583,13 @@ const faceSpot = (face: Face, project: Project, u: number, v: number, ru: number
  */
 function StainedFace({ face, project, seed }: { face: Face; project: Project; seed: number }) {
   const d = facePath(face, project, faceRadius(face));
-  const wave = (u: number, by: number) => by * Math.sin(u * Math.PI * 3 + seed);
-  const us = Array.from({ length: 9 }, (_, i) => 0.04 + (0.92 * i) / 8);
-  // Along the gum a wavy band; on a chewing surface a patch along the middle, where the groove is.
-  const plaque: [number, number][] =
-    face.kind === "top"
-      ? [...us.map((u): [number, number] => [u, 0.36 + wave(u, 0.06)]), ...[...us].reverse().map((u): [number, number] => [u, 0.64 + wave(u + 0.4, 0.06)])]
-      : [...us.map((u): [number, number] => [u, 0.6 + wave(u, 0.08)]), [0.96, 1], [0.04, 1]];
-  const at = (k: number) => 0.2 + ((seed * 0.37 + k) % 1) * 0.6;
+  const { plaque, spots } = stainShape(face, seed);
   return (
     <>
       <path d={d} fill={STAIN_FILLS[face.kind]} />
-      <path d={facePatch(face, project, plaque)} fill={STAIN.plaque} opacity={STAIN.plaqueOpacity} />
-      <path d={faceSpot(face, project, at(0), face.kind === "top" ? 0.25 : 0.32, 0.1, 0.12)} fill={STAIN.spot} opacity={STAIN.spotOpacity} />
-      <path d={faceSpot(face, project, at(0.5), face.kind === "top" ? 0.72 : 0.5, 0.07, 0.09)} fill={STAIN.spot} opacity={STAIN.spotOpacity * 0.8} />
+      <path d={patchPath(plaque, project)} fill={STAIN.plaque} opacity={STAIN.plaqueOpacity} />
+      <path d={patchPath(spots[0], project)} fill={STAIN.spot} opacity={STAIN.spotOpacity} />
+      <path d={patchPath(spots[1], project)} fill={STAIN.spot} opacity={STAIN.spotOpacity * 0.8} />
       <path d={d} fill="none" stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
     </>
   );
@@ -899,18 +956,19 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
     // The tongue's top is seen only where the lower jaw is tipped to show it; else only its back rises behind the teeth.
     const tongueUp = all.lower.facing([0, 1, 0]) > 0.3;
     const palateDown = all.upper.facing([0, -1, 0.2]) > 0.05;
+    const rows = view.open > DARK_FROM ? cavityRows(model, all) : null;
     return (
       <>
         <KidFace project={all.face} head={all.face.point(HEAD_MIDDLE)} happy={happy} open={view.open} lips={lipPoints} />
         <g clipPath="url(#mouth-inside)">
           <path d={lipsPath} fill={CHEEK_INSIDE} />
-          {view.open > DARK_FROM && (
+          {rows && (
             <MouthInside
               model={model}
               upper={all.upper}
               lower={all.lower}
-              cavity={cavityPath(model, all)}
-              around={cavityRows(model, all).flat()}
+              cavity={cavityPath(rows)}
+              around={rows}
               tongueUp={tongueUp}
               palateDown={palateDown}
             />
@@ -1211,14 +1269,13 @@ export function Mouth({ view, zone, monsters, dirty, brush, happy, spat = false,
  * rounded (`CAVITY_ROUND`): the opening once went on round to the lips there, with folds of cheek over the gum's end,
  * and the gap between the rows looked odd; then a bulge out beside the last teeth looked slack (user feedback, November 2026).
  */
-function cavityPath(model: MouthModel, all: ReturnType<typeof projectors>): string {
-  const rows = cavityRows(model, all);
-  return roundedPath(convexHullOf(rows.flat()), CAVITY_ROUND);
+function cavityPath(rows: ReturnType<typeof cavityRows>): string {
+  return roundedPath(convexHullOf(rows), CAVITY_ROUND);
 }
 
 /** The chewing surfaces' points of both rows on the screen, the upper row's first: the opening (`cavityPath`) lies round them. */
 function cavityRows(model: MouthModel, all: ReturnType<typeof projectors>) {
-  return (["upper", "lower"] as const).map((jaw) =>
+  return (["upper", "lower"] as const).flatMap((jaw) =>
     model.teeth.filter((t) => t.id.jaw === jaw).flatMap((t) => surfaceFace(t.faces, "top").points.map(all[jaw].point)),
   );
 }

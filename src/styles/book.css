@@ -1382,10 +1382,6 @@
   :root .book-family.bear {
     right: 14px;
   }
-
-  :root .sky .world-thing {
-    display: none;
-  }
 }
 
 /* A wide page has room beside the cards: the families stand on its margins, as tall as the margin is wide. */

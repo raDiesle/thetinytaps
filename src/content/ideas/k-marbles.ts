@@ -28,7 +28,7 @@ export const marblesIdeas: IdeaArea = {
       effort: "S",
       done: true,
       partial:
-        "Gebaut, mit „Achtung, fertig – los!“. Seit dem 24. November 2026 bleibt die Schranke immer oben (Wunsch: nach dem ersten Tippen läuft jedes Level von selbst bis zum Ende); ein Tipp lässt nur ihre Glocke klingeln.",
+        "Gebaut, mit „Achtung, fertig – los!“. Seit dem 24. November 2026 bleibt die Schranke immer oben (Wunsch: nach dem ersten Tippen läuft jedes Level von selbst bis zum Ende); ein Tipp ließ nur ihre Glocke klingeln. Seit dem 17. Dezember 2026 hängt dort der Kick-Stiefel (K-27).",
     },
     {
       id: "K-03",
@@ -261,6 +261,16 @@ export const marblesIdeas: IdeaArea = {
       effort: "L",
       done: true,
       partial: "Umgesetzt am 16. Dezember 2026 auf Wunsch des Nutzers. Kein Teil kommt in zwei Bahnen vor, ein Test achtet darauf.",
+    },
+    {
+      id: "K-27",
+      emoji: "🥾",
+      title: "Kick-Stiefel statt Schranke",
+      text: "Wo die Schranke mit dem grünen Häkchen hing, hängt jetzt ein Stiefel an der Wand. Rollt eine Kugel unter ihm vorbei, holt er von selbst aus und schießt sie weiter; manche fliegen dabei hoch durch die Luft, und nach der schweren Eisenkugel zittert der Fuß. Jede Bahn hat ihren eigenen Schuh: Gummistiefel, Turnschuh mit Farbklecksen, Winterstiefel, Mondstiefel, Schwimmflosse und Arbeitsschuh.",
+      why: "Die Schranke tat nichts mehr, seit keine Kugel auf ein Antippen wartet. Der Stiefel macht an derselben Stelle etwas Lustiges, ohne dass das Kind tippen muss.",
+      effort: "S",
+      done: true,
+      partial: "Umgesetzt am 17. Dezember 2026 auf Wunsch des Nutzers, in allen sechs Kugelbahnen.",
     },
   ],
 };

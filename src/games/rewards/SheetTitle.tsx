@@ -27,13 +27,12 @@ const CHANGE_SIGN: Localized = {
  * where it stands, its automatic title as the placeholder – so no field for the child's name is needed – and its sign
  * before it is a tap of its own (`data-edit="title-mark"`), to change it or take it away, with a small ⇄ on its corner
  * saying so (`SwapBadge`). Without a sign an example (the star) stands there while the chart is made, pale and marked
- * not printed – never on paper. `photo` is the child's photo where it stands beside the heading
- * (`ChildPhoto`), or its pale example while the chart is made – before the sign, as a photo in the top left corner
- * stands before it on paper.
+ * not printed – never on paper. `photo` is the pale example of the child's photo while the chart is
+ * made without one (`ChildPhoto`) – before the sign, as a chosen photo in the top left corner stands before it.
  */
 export function SheetTitle({
   title,
-  own,
+  typed,
   auto,
   mark,
   editing,
@@ -42,18 +41,22 @@ export function SheetTitle({
 }: {
   /** The heading shown. */
   title: string;
-  /** Whether the grown-up typed one (else the placeholder shows the automatic one). */
-  own: boolean;
+  /** The heading as the grown-up typed it, spaces and all; empty: the placeholder shows the automatic one. */
+  typed: string;
   /** The automatic heading, the placeholder while it is typed. */
   auto: string;
   /** The sign before it, if any. */
   mark?: ReturnType<typeof titleMarkOf>;
   editing: boolean;
   onTitle?: (title: string) => void;
-  /** The photo of the child beside the heading, before its sign. */
+  /** The example photo of the child beside the heading, before its sign. */
   photo?: ReactNode;
 }) {
   const t = useT();
+  // What is typed stays as it is: the shown heading is trimmed, and put back into the field it took away every space the
+  // moment it was typed (user feedback, 17 December 2026). Only a ready-made chart's heading shows in the app language.
+  const own = typed.trim();
+  const value = own && own !== title ? title : typed;
   const heading = t({ de: "Überschrift", en: "Heading", zh: "标题", hi: "शीर्षक", es: "Título", ar: "العنوان", ru: "Заголовок" });
   return (
     <span className="rw-title-line">
@@ -79,7 +82,7 @@ export function SheetTitle({
         <input
           className="rw-title rw-title-input"
           type="text"
-          value={own ? title : ""}
+          value={value}
           maxLength={40}
           placeholder={auto}
           aria-label={heading}

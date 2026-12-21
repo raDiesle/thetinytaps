@@ -721,11 +721,11 @@ export type ThemeGround =
 export type DrawnGround = "vines" | "pennants" | "clouds" | "easter" | "birthday" | "autumn" | "advent";
 
 /**
- * The ground a new chart starts with, whatever its kind (user request, 6 December 2026: „default Hintergrund ist
- * Blumenwiese“, after „Schlicht“ from 4 December). A chart without one keeps „Schlicht“, so charts made before stay as
+ * The ground a new chart starts with, whatever its kind (user request, 17 December 2026: „als Hintergrundbild den
+ * Dschungel“, after „Blumenwiese“ from 6 December). A chart without one keeps „Schlicht“, so charts made before stay as
  * they were; where its pictures aren't made yet (the built site) the sheet stays plain.
  */
-export const DEFAULT_SHEET_GROUND: SheetGround = "meadow";
+export const DEFAULT_SHEET_GROUND: SheetGround = "jungle";
 
 /** The grounds in the order „Stil“ offers them, each with its emoji (the dev server's stand-in until its picture is made). */
 export const SHEET_GROUNDS: { id: SheetGround; emoji: string; label: EnglishFirst; drawn?: true }[] = [
@@ -925,8 +925,6 @@ export const KINDS: KindInfo[] = [
 /** A ready-made board to start from; the grown-up changes what they like afterwards. */
 export interface Template {
   id: string;
-  emoji: string;
-  label: Localized;
   kind: BoardKind;
   /** Catalogue task ids. */
   tasks: string[];
@@ -937,37 +935,22 @@ export interface Template {
   title?: Localized;
   /** Times of day of a task (Zähne-Woche brushes morning and evening); without: once a day, the board's default. */
   slots?: Record<string, Slot[]>;
-  /** One line for grown-ups about what it is for. */
-  hint: Localized;
 }
 
 /** The ready-made boards in the order of KINDS: the first of a kind is where the wizard's Zeitraum starts that kind (`draftInSpan`). */
 export const TEMPLATES: Template[] = [
   {
     id: "zaehne-woche",
-    emoji: "🪥",
-    label: { de: "Zähne-Woche", en: "Teeth week", zh: "刷牙周", hi: "दाँतों का हफ़्ता", es: "Semana de dientes", ar: "أسبوع الأسنان", ru: "Неделя зубов" },
     kind: "week",
     tasks: ["zaehne"],
     slots: { zaehne: ["morning", "evening"] },
     goal: 10,
     reward: "buch",
     mark: "stern",
-    hint: {
-      de: "Morgens und abends ein Stern – nach „Zähne putzen“ kommt er von selbst",
-      en: "A star morning and evening – after “Brushing Teeth” it comes by itself",
-      zh: "早晚各一颗星——玩完“刷牙”会自动出现",
-      hi: "सुबह और शाम एक सितारा – “दाँत साफ़ करना” के बाद अपने-आप आता है",
-      es: "Una estrella por la mañana y otra por la noche: después de «Lavarse los dientes» llega sola",
-      ar: "نجمة صباحًا ومساءً – بعد «تنظيف الأسنان» تأتي وحدها",
-      ru: "Звезда утром и вечером – после «Чистим зубы» она появляется сама",
-    },
   },
   {
     // Morning and evening on one board: nobody wants the one without the other (user feedback, October 2026).
     id: "mein-tag",
-    emoji: "🌞",
-    label: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     kind: "day",
     tasks: ["anziehen", "zaehne", "baden"],
     slots: { anziehen: ["morning"], zaehne: ["morning", "evening"], baden: ["evening"] },
@@ -975,161 +958,54 @@ export const TEMPLATES: Template[] = [
     reward: null,
     mark: "sonne",
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
-    hint: {
-      de: "Morgens anziehen, abends baden, Zähne putzen bei beidem – auf einer Seite",
-      en: "Get dressed in the morning, bath in the evening, brush teeth both times – on one page",
-      zh: "早上穿衣，晚上洗澡，早晚都刷牙——都在一页上",
-      hi: "सुबह कपड़े पहनना, शाम को नहाना, दोनों बार दाँत साफ़ करना – एक ही पेज पर",
-      es: "Vestirse por la mañana, bañarse por la noche y lavarse los dientes en ambos momentos, en una sola página",
-      ar: "ارتداء الملابس صباحًا، والاستحمام مساءً، وتنظيف الأسنان في الوقتين – في صفحة واحدة",
-      ru: "Утром одеться, вечером искупаться, зубы чистить и утром, и вечером – на одной странице",
-    },
   },
   {
     id: "toepfchen",
-    emoji: "🚽",
-    label: { de: "Töpfchen-Woche", en: "Potty week", zh: "便盆周", hi: "पॉटी का हफ़्ता", es: "Semana del orinal", ar: "أسبوع النونية", ru: "Неделя горшка" },
     kind: "week",
     tasks: ["toepfchen"],
     goal: 5,
     reward: "seifenblasen",
     mark: "stern",
-    hint: {
-      de: "Ein Stern an jedem Tag mit Töpfchen",
-      en: "A star for every day with the potty",
-      zh: "每天用便盆就得一颗星",
-      hi: "पॉटी वाले हर दिन एक सितारा",
-      es: "Una estrella cada día con orinal",
-      ar: "نجمة في كل يوم مع النونية",
-      ru: "Звезда за каждый день с горшком",
-    },
   },
   {
     id: "woche",
-    emoji: "📅",
-    label: {
-      de: "Woche mit drei Aufgaben",
-      en: "Week with three tasks",
-      zh: "三项任务的一周",
-      hi: "तीन कामों वाला हफ़्ता",
-      es: "Semana con tres tareas",
-      ar: "أسبوع بثلاث مهام",
-      ru: "Неделя с тремя заданиями",
-    },
     kind: "week",
     tasks: ["zaehne", "anziehen", "aufraeumen"],
     goal: 15,
     reward: "zoo",
     mark: "stern",
-    hint: {
-      de: "Zähne morgens und abends, Anziehen, Aufräumen",
-      en: "Teeth morning and evening, getting dressed, tidying up",
-      zh: "早晚刷牙、穿衣、收拾",
-      hi: "सुबह-शाम दाँत, कपड़े पहनना, सामान समेटना",
-      es: "Dientes mañana y noche, vestirse, recoger",
-      ar: "الأسنان صباحًا ومساءً، ارتداء الملابس، الترتيب",
-      ru: "Зубы утром и вечером, одеваться, убирать игрушки",
-    },
   },
   {
     id: "zaehne-monat",
-    emoji: "🗓️",
-    label: { de: "Zähne-Monat", en: "Teeth month", zh: "刷牙月", hi: "दाँतों का महीना", es: "Mes de dientes", ar: "شهر الأسنان", ru: "Месяц зубов" },
     kind: "month",
     tasks: ["zaehne"],
     goal: 40,
     reward: "zoo",
     mark: "stern",
-    hint: {
-      de: "Ein ganzer Monat Zähneputzen, morgens und abends",
-      en: "A whole month of brushing, morning and evening",
-      zh: "整整一个月，早晚刷牙",
-      hi: "पूरे महीने दाँत साफ़ करना, सुबह और शाम",
-      es: "Un mes entero de cepillado, mañana y noche",
-      ar: "شهر كامل من تنظيف الأسنان، صباحًا ومساءً",
-      ru: "Целый месяц чистки зубов, утром и вечером",
-    },
   },
   {
     id: "monat",
-    emoji: "📆",
-    label: {
-      de: "Monat mit zwei Aufgaben",
-      en: "Month with two tasks",
-      zh: "两项任务的一个月",
-      hi: "दो कामों वाला महीना",
-      es: "Mes con dos tareas",
-      ar: "شهر بمهمتين",
-      ru: "Месяц с двумя заданиями",
-    },
     kind: "month",
     tasks: ["toepfchen", "bett"],
     goal: 30,
     reward: "schwimmen",
     mark: "herz",
-    hint: {
-      de: "Töpfchen und eigenes Bett, für größere Ziele",
-      en: "Potty and sleeping in their own bed, for bigger goals",
-      zh: "便盆和自己睡，适合更大的目标",
-      hi: "पॉटी और अपना बिस्तर, बड़े लक्ष्यों के लिए",
-      es: "Orinal y cama propia, para metas más grandes",
-      ar: "النونية والسرير الخاص، لأهداف أكبر",
-      ru: "Горшок и своя кровать – для целей побольше",
-    },
   },
   {
     id: "fuenf",
-    emoji: "⭐",
-    label: {
-      de: "5 Sterne bis zum Spielplatz",
-      en: "5 stars to the playground",
-      zh: "5颗星去游乐场",
-      hi: "पार्क तक 5 सितारे",
-      es: "5 estrellas hasta el parque",
-      ar: "5 نجوم حتى حديقة الألعاب",
-      ru: "5 звёзд до площадки",
-    },
     kind: "collect",
     tasks: ["anziehen"],
     goal: 5,
     reward: "spielplatz",
     mark: "stern",
-    hint: {
-      de: "Kurz und bald: für die Kleinsten",
-      en: "Short and quick: for the littlest ones",
-      zh: "短而快：给最小的孩子",
-      hi: "छोटा और जल्दी: सबसे छोटों के लिए",
-      es: "Corto y pronto: para los más peques",
-      ar: "قصير وقريب: للأصغر سنًّا",
-      ru: "Коротко и скоро: для самых маленьких",
-    },
   },
   {
     id: "bett",
-    emoji: "🛏️",
-    label: {
-      de: "7 Nächte im eigenen Bett",
-      en: "7 nights in my own bed",
-      zh: "在自己床上睡7晚",
-      hi: "अपने बिस्तर में 7 रातें",
-      es: "7 noches en la cama propia",
-      ar: "7 ليالٍ في السرير الخاص",
-      ru: "7 ночей в своей кровати",
-    },
     kind: "collect",
     tasks: ["bett"],
     goal: 7,
     reward: "backen",
     mark: "herz",
-    hint: {
-      de: "Jede Nacht im eigenen Bett ein Herz",
-      en: "A heart for every night in their own bed",
-      zh: "每在自己床上睡一晚，就得一颗爱心",
-      hi: "अपने बिस्तर में हर रात एक दिल",
-      es: "Un corazón por cada noche en la cama propia",
-      ar: "قلب عن كل ليلة في السرير الخاص",
-      ru: "Сердечко за каждую ночь в своей кровати",
-    },
   },
 ];
 
@@ -1475,15 +1351,13 @@ export const nightLookOf = (id: string | undefined, figure: "boy" | "girl"): Nig
 
 /**
  * What shows the card that is up on a Jetzt – Dann plan (`Plan.nowField`): an arrow (or a clothes peg) moving over cards
- * that stay, or the card itself moving into a „Jetzt“ field. Chosen in the print wizard's step „Fest oder austauschbar?“
- * (user request, 3 December 2026: swappable cards are a choice of their own, the arrow goes with both ways).
+ * that stay, or the card itself moving into a „Jetzt“ field (only with cards to swap). Picked on the print step's tiles
+ * (`PrintTips`).
  */
 export interface NowWay {
   /** The card to do moves into a „Jetzt“ field, rather than a marker moving over cards that stay. */
   field: boolean;
-  emoji: string;
-  label: Texts;
-  /** What it means at home, in a line for grown-ups under its button. */
+  /** What it means at home, in a line for grown-ups under the A4 sheet. */
   note: Texts;
 }
 
@@ -1491,16 +1365,6 @@ export interface NowWay {
 export const NOW_WAYS: NowWay[] = [
   {
     field: false,
-    emoji: "⬆️",
-    label: {
-      en: "An arrow shows the current card",
-      de: "Ein Pfeil zeigt, was dran ist",
-      zh: "箭头指出现在做什么",
-      hi: "तीर बताता है कि अभी क्या है",
-      es: "Una flecha señala lo que toca",
-      ar: "سهم يُظهر ما حان دوره",
-      ru: "Стрелка показывает, что сейчас",
-    },
     note: {
       en: "The cards stay in their place. A paper arrow (printed to cut out, held by a strip of tape) or a clothes peg points at the card that’s up – your child moves it along.",
       de: "Die Karten bleiben an ihrem Platz. Ein Papierpfeil (wird zum Ausschneiden mitgedruckt, mit einem Streifen Klebefilm gehalten) oder eine Wäscheklammer zeigt auf die Karte, die dran ist – Ihr Kind schiebt ihn weiter.",
@@ -1513,16 +1377,6 @@ export const NOW_WAYS: NowWay[] = [
   },
   {
     field: true,
-    emoji: "🃏",
-    label: {
-      en: "The card goes into a “Now” field",
-      de: "Die Karte kommt ins Jetzt-Feld",
-      zh: "卡片放进“现在”格",
-      hi: "कार्ड “अभी” वाले खाने में जाता है",
-      es: "La tarjeta va al recuadro «Ahora»",
-      ar: "توضع البطاقة في خانة «الآن»",
-      ru: "Карточка идёт в поле «Сейчас»",
-    },
     note: {
       en: "The sheet has empty frames. The card that’s up goes into the big Now field, finished ones into a pocket – your child holds every card in their own hands.",
       de: "Das Blatt hat leere Felder. Die Karte, die dran ist, kommt ins große Jetzt-Feld, fertige in eine Tasche – Ihr Kind hat jede Karte selbst in der Hand.",
@@ -1546,8 +1400,6 @@ export interface PlanTemplatePart {
 /** A ready-made plan: catalogue ids per weekday (Monday first), one list for every day, or the parts of a day. */
 export interface PlanTemplate {
   id: string;
-  emoji: string;
-  label: Localized;
   view: PlanView;
   /** One list for every day, or seven (Monday first); left out where the day comes in `parts`. */
   days?: string[] | string[][];
@@ -1556,54 +1408,32 @@ export interface PlanTemplate {
   /** The time of day a linked step belongs to: a morning routine's brushing is the morning one. */
   slots?: Record<string, Slot>;
   title?: Localized;
-  /** One line for grown-ups under its picture. */
-  hint: Localized;
 }
 
 /**
- * The parts of the day that belong together on one page: the morning routine, lunch and the nap, and the evening
- * routine (user request, 6 December 2026: a new chart shows all three times of day, so midday has its own cards).
+ * The parts of the day that belong together on one page, each card just as a family goes through its day (the order the
+ * user gave, 17 December 2026): the way out of the door in the morning, hands before and after lunch, then play, and the
+ * evening from supper to bed. All three times of day have their cards (user request, 6 December 2026).
  */
 const MY_DAY: PlanTemplatePart[] = [
-  { slot: "morning", steps: ["anziehen", "fruehstueck", "zaehne"] },
-  { slot: "noon", steps: ["mittagessen", "mittagsschlaf"] },
-  { slot: "evening", steps: ["zaehne", "vorlesen", "schlafen"] },
+  { slot: "morning", steps: ["toepfchen", "anziehen", "fruehstueck", "haende", "zaehne", "jacke", "schuhe"] },
+  { slot: "noon", steps: ["haende", "mittagessen", "haende", "spielen"] },
+  { slot: "evening", steps: ["abendessen", "zaehne", "vorlesen", "schlafen"] },
 ];
 
 /** The ready-made plans in the order of their views: the first of a view is where the wizard's Zeitraum starts it (`draftInSpan`). */
 export const PLAN_TEMPLATES: PlanTemplate[] = [
   {
     id: "mein-tag",
-    emoji: "🌅",
-    label: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
     view: "day",
     parts: MY_DAY,
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
-    hint: {
-      de: "Mein Morgen, mein Mittag und mein Abend auf einer Seite",
-      en: "My morning, my midday and my evening on one page",
-      zh: "我的早上、中午和晚上在一页上",
-      hi: "मेरी सुबह, मेरी दोपहर और मेरी शाम एक ही पेज पर",
-      es: "Mi mañana, mi mediodía y mi noche en una página",
-      ar: "صباحي وظهري ومسائي في صفحة واحدة",
-      ru: "Моё утро, мой день и мой вечер на одной странице",
-    },
   },
   {
     // H-58: the same day with its rituals – brave sentences in the morning, telling about the day after Kita or school,
     // good-night sentences in bed, „Wie geht's dir?“ in the morning and the evening (C-33); each card opens its words
     // for the grown-up, or its game (rituals.ts).
     id: "rituale",
-    emoji: "💛",
-    label: {
-      de: "Mein Tag mit Ritualen",
-      en: "My day with rituals",
-      zh: "带仪式的一天",
-      hi: "रस्मों के साथ मेरा दिन",
-      es: "Mi día con rituales",
-      ar: "يومي مع الطقوس",
-      ru: "Мой день с ритуалами",
-    },
     view: "day",
     parts: [
       // At most MAX_STEPS in all: the rituals take the places of breakfast, the book and the bed (Gute-Nacht-Sätze are said in it).
@@ -1611,37 +1441,15 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
       { slot: "evening", steps: ["erzaehlen", "zaehne", "wiegehts", "gutenacht"] },
     ],
     title: { de: "Mein Tag", en: "My day", zh: "我的一天", hi: "मेरा दिन", es: "Mi día", ar: "يومي", ru: "Мой день" },
-    hint: {
-      de: "Mit Mutmach-Sätzen, „Wie geht's dir?“, Erzählen nach der Kita und Gute-Nacht-Sätzen – die Worte stehen auf der Karte",
-      en: "With brave words, “How are you?”, sharing the day after daycare and good-night words – the words are on the card",
-      zh: "有鼓励的话、“心情怎么样？”、从幼儿园回来后聊聊今天和晚安的话——要说的话都写在卡片上",
-      hi: "हिम्मत वाले वाक्य, “कैसा लग रहा है?”, प्ले स्कूल के बाद दिन की बातें और शुभ रात्रि वाक्य – कहने की बातें कार्ड पर लिखी हैं",
-      es: "Con frases de ánimo, «¿Cómo estás?», contar el día después de la guardería y frases de buenas noches: las palabras están en la tarjeta",
-      ar: "مع عبارات التشجيع و«كيف حالك؟» والحكي عن اليوم بعد الحضانة وعبارات قبل النوم – الكلمات مكتوبة على البطاقة",
-      ru: "Со словами поддержки, «Как дела?», рассказом о дне после садика и словами на ночь – слова написаны на карточке",
-    },
   },
   {
     id: "erst-dann",
-    emoji: "➡️",
-    label: { de: "Erst – Dann", en: "First – Then", zh: "先 – 然后", hi: "पहले – फिर", es: "Primero – Después", ar: "أولًا – ثم", ru: "Сначала – потом" },
     view: "first-then",
     days: ["schuhe", "spielplatz", "zaehne", "vorlesen", "anziehen", "draussen", "aufraeumen", "spielen"],
     title: { de: "Erst – Dann", en: "First – Then", zh: "先 – 然后", hi: "पहले – फिर", es: "Primero – Después", ar: "أولًا – ثم", ru: "Сначала – потом" },
-    hint: {
-      de: "Vier Paare auf einer Seite: erst das eine, dann das Schöne",
-      en: "Four pairs on one page: first one thing, then the nice one",
-      zh: "一页四组：先做一件事，再做喜欢的事",
-      hi: "एक पेज पर चार जोड़ियाँ: पहले एक काम, फिर मज़े वाला",
-      es: "Cuatro parejas en una página: primero una cosa y luego la bonita",
-      ar: "أربعة أزواج في صفحة واحدة: أولًا شيء، ثم الشيء الممتع",
-      ru: "Четыре пары на одной странице: сначала одно, потом приятное",
-    },
   },
   {
     id: "wochenplan",
-    emoji: "📅",
-    label: { de: "Wochenplan", en: "Weekly plan", zh: "一周计划", hi: "हफ़्ते की योजना", es: "Plan semanal", ar: "خطة الأسبوع", ru: "План на неделю" },
     view: "week",
     days: [
       ["kita", "turnen"],
@@ -1653,28 +1461,9 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
       ["oma", "spielplatz"],
     ],
     title: { de: "Meine Woche", en: "My week", zh: "我的一周", hi: "मेरा हफ़्ता", es: "Mi semana", ar: "أسبوعي", ru: "Моя неделя" },
-    hint: {
-      de: "Was ist wann? Kita, Oma, Schwimmen – und wie oft noch schlafen",
-      en: "What’s when? Daycare, Grandma, swimming – and how many sleeps to go",
-      zh: "什么时候做什么？幼儿园、奶奶、游泳——还要睡几觉",
-      hi: "कब क्या है? प्ले स्कूल, दादी, तैराकी – और कितनी बार सोना बाकी",
-      es: "¿Qué toca y cuándo? Guardería, abuela, natación… y cuántas noches faltan",
-      ar: "ماذا ومتى؟ الحضانة، الجدّة، السباحة – وكم نومة باقية",
-      ru: "Что когда? Садик, бабушка, бассейн – и сколько раз ещё спать",
-    },
   },
   {
     id: "countdown",
-    emoji: "🌙",
-    label: {
-      de: "Wie oft noch schlafen?",
-      en: "How many more sleeps?",
-      zh: "还要睡几觉？",
-      hi: "और कितनी बार सोना है?",
-      es: "¿Cuántas noches faltan?",
-      ar: "كم نومة باقية؟",
-      ru: "Сколько ещё спать?",
-    },
     view: "countdown",
     days: ["geburtstag"],
     title: {
@@ -1685,15 +1474,6 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
       es: "¿Cuántas noches faltan?",
       ar: "كم نومة باقية؟",
       ru: "Сколько ещё спать?",
-    },
-    hint: {
-      de: "Ein Feld für jede Nacht bis zum Geburtstag, zum Urlaub oder bis Oma kommt",
-      en: "A field for every night until the birthday, the vacation or Grandma’s visit",
-      zh: "每个晚上一格，直到生日、假期或奶奶来的那天",
-      hi: "जन्मदिन, छुट्टी या दादी के आने तक हर रात के लिए एक खाना",
-      es: "Una casilla por noche hasta el cumpleaños, las vacaciones o la visita de la abuela",
-      ar: "خانة لكل ليلة حتى عيد الميلاد أو العطلة أو قدوم الجدّة",
-      ru: "По клеточке на каждую ночь до дня рождения, отпуска или приезда бабушки",
     },
   },
 ];

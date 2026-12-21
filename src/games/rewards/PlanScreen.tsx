@@ -452,7 +452,7 @@ export function PlanScreen({
   return (
     <div className="rw-screen">
       <div ref={box} className="rw-screen-box" onPointerDown={onPointerDown}>
-        <PlanSheet plan={plan} ticks={ticks} linked={linked} today={today} day={day} look={PLAN_SCREEN} aspect={aspect} fresh={fresh} />
+        <PlanSheet plan={plan} ticks={ticks} linked={linked} today={today} day={day} look={PLAN_SCREEN} aspect={aspect} ratio={aspect} fresh={fresh} />
       </div>
       {(allDone || pairsDone.length > 0) && dayKey(day) === dayKey(today) && (
         <button type="button" className="pl-again" onClick={startOver}>

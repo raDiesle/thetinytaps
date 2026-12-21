@@ -14,51 +14,6 @@
   background: linear-gradient(#c4f1ff, #fff4d6);
 }
 
-/* 3, 2, 1, Los! – big in the middle, over the picture. */
-.teeth-count {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  pointer-events: none;
-  color: #fff;
-  font-size: clamp(6rem, 40vmin, 18rem);
-  font-weight: 700;
-  -webkit-text-stroke: 0.05em var(--ink);
-  paint-order: stroke fill;
-  animation: teeth-count 1s ease-out forwards;
-}
-
-.teeth-count.go {
-  color: var(--sunshine);
-  font-size: clamp(4rem, 25vmin, 12rem);
-  animation-duration: 1.3s;
-}
-
-@keyframes teeth-count {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  20% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-  35% {
-    transform: scale(1);
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.15);
-  }
-}
-
 /* The mirror (or the sink) fills the whole screen behind the heading and the controls; what matters
    fits into .teeth-room, the free part between them (see fitBox in mouth.tsx). */
 .teeth-stage {
@@ -2115,7 +2070,7 @@
   }
 }
 
-/* The rounds of roaring: each round's keyframes run from the beat before its roar (when its last knock sounds) to a
+/* The rounds of roaring: each round's keyframes run from the beat before its roar (as its call ends) to a
    beat after its mouths close, a whole number of beats, and start with the round's delay (`--round-1` …, set by `Lion`
    from `lionTiming`, as the lines take longer or shorter in each language). An element lists the three rounds' in
    order, each holding its last frame (`forwards`) until the next one starts. On the roar (a beat in) the mouths are
@@ -2900,7 +2855,6 @@
 }
 
 /* Important for the same reason as the story's: `.prep.at-paste .prep-tube-squeeze` outranks it. */
-.teeth-play.teeth-on-hold .teeth-count,
 .teeth-scene-held .prep *,
 .teeth-scene-held .spit-scene *,
 .teeth-scene-held .lion-scene *,

@@ -4,7 +4,7 @@ import { OWN_PICTURES, type OwnPicture } from "./sheets";
 // The new painted pictures of „Sprüche & Karten“ (P-02, P-04, P-13, P-14, P-15), as the picture queue takes them until
 // they are made (`/bild-erzeugen`, in a Claude cloud session: Zscaler blocks Gemini on the Mac). Everything that already
 // has a picture elsewhere takes that one (the poster's ten, Gefühle's faces, needs and comfort, Kita-Start's day), so
-// these are only the moments no game paints yet. Small pictures of one look, four to a 1K sheet of Lite, with the same
+// these are only the moments no game paints yet. Small pictures of one look, four to a 1K sheet, with the same
 // references as the poster „Mutmach-Sätze“, so cards from both look alike in one jar. Plain data, no picture imports. A
 // made picture goes on `MADE`, so it leaves the queue.
 

@@ -12,8 +12,9 @@ import {
   type PhotoSticker,
   type PhotoStyle,
   photoText,
+  type Rect,
   readEdits,
-  SHAPE_RATIO,
+  sharpened,
   writeEdit,
 } from "./photoEdit";
 import { photoUrl, putPhoto } from "./photoStore";
@@ -98,12 +99,35 @@ export function drawShape(c: CanvasRenderingContext2D, sticker: PhotoSticker, x:
   c.restore();
 }
 
+/** The cut of a photo made bigger to `width` × `height` and sharpened, on a canvas of its own. */
+function enlarged(image: HTMLImageElement, cut: Rect, width: number, height: number): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width);
+  canvas.height = Math.round(height);
+  const c = canvas.getContext("2d");
+  if (!c) return canvas;
+  c.imageSmoothingQuality = "high";
+  c.drawImage(image, cut.sx, cut.sy, cut.sw, cut.sh, 0, 0, canvas.width, canvas.height);
+  const pixels = c.getImageData(0, 0, canvas.width, canvas.height);
+  sharpened(pixels.data, canvas.width, canvas.height, width / cut.sw);
+  c.putImageData(pixels, 0, 0);
+  return canvas;
+}
+
 /**
  * The finished photo drawn onto `canvas` at its size: the frame, the cut of the original inside it, the words on a
  * band at its foot and the sticker in its top right corner. The window's preview and the stored picture are drawn by
- * this same function, so what is seen is what every sheet and poster shows.
+ * this same function, so what is seen is what every sheet and poster shows. `crisp` (the stored picture) sharpens a cut
+ * that had to be made bigger; the preview leaves it out, as it is drawn anew at every move of a finger.
  */
-export function drawEdited(canvas: HTMLCanvasElement, image: HTMLImageElement, recipe: PhotoRecipe, cardPicture?: HTMLImageElement, font = "sans-serif") {
+export function drawEdited(
+  canvas: HTMLCanvasElement,
+  image: HTMLImageElement,
+  recipe: PhotoRecipe,
+  cardPicture?: HTMLImageElement,
+  font = "sans-serif",
+  crisp = false,
+) {
   const c = canvas.getContext("2d");
   if (!c) return;
   const { width: W, height: H } = canvas;
@@ -146,7 +170,8 @@ export function drawEdited(canvas: HTMLCanvasElement, image: HTMLImageElement, r
     c.clip();
   }
   c.imageSmoothingQuality = "high";
-  c.drawImage(image, cut.sx, cut.sy, cut.sw, cut.sh, px, py, pw, ph);
+  if (crisp && pw > cut.sw * 1.1) c.drawImage(enlarged(image, cut, pw, ph), px, py, pw, ph);
+  else c.drawImage(image, cut.sx, cut.sy, cut.sw, cut.sh, px, py, pw, ph);
   c.restore();
   if (recipe.frame === "print") {
     // A hair line round the picture, as a photo print's edge.
@@ -242,12 +267,11 @@ export async function bakePhoto(recipe: PhotoRecipe, card?: string, original?: H
   if (!image) return undefined;
   const cardUrl = recipe.sticker === "card" ? cardPictureUrl(card) : undefined;
   const cardImage = cardUrl ? await loadImage(cardUrl).catch(() => undefined) : undefined;
-  const cut = cropRect(image.naturalWidth, image.naturalHeight, SHAPE_RATIO[recipe.shape], recipe.crop);
-  const size = editedSize(recipe.shape, cut);
+  const size = editedSize(recipe.shape);
   const canvas = document.createElement("canvas");
   canvas.width = size.width;
   canvas.height = size.height;
-  drawEdited(canvas, image, recipe, cardImage, pageFont());
+  drawEdited(canvas, image, recipe, cardImage, pageFont(), true);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
   const key = newEditedKey();
   if (!blob || !(await putPhoto(key, blob))) return undefined;

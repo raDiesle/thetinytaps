@@ -3,7 +3,7 @@ import { useT } from "@/lib/language";
 import type { Theme } from "./catalog";
 import { ItemPic } from "./pictures";
 import { GoodNightSentence } from "./GoodNightSentence";
-import { A4 } from "./PrintPanel";
+import { A4 } from "./paperShape";
 import type { Ritual } from "./rituals";
 
 // A ritual's card (H-58): its picture, when it belongs and the words for the grown-up – what to ask, what to say, what

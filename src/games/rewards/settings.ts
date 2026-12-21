@@ -15,9 +15,6 @@ export type CardsMedium = "a4" | "photo";
 /** How the child marks a printed step of the day as done: a sticker in its ring, or the ring crossed or coloured with a pen. */
 export type TickWay = "sticker" | "pen";
 
-/** What shows on a printed Jetzt – Dann what is up or done: the arrow, the „Jetzt“ field, or rings for stickers or a pen. */
-export type NowMark = "arrow" | "field" | TickWay;
-
 /** Rings per card where none were chosen: a week of Kita days. */
 export const TICK_FIELDS = 5;
 
@@ -27,9 +24,9 @@ export const MAX_TICK_FIELDS = 7;
 /**
  * What the grown-up will use with the printed chart, picked from the print step's tiles (user request, 7 December 2026:
  * „man kann aktiv auswählen … für welche Variante man sich entscheidet“): stickers, crosses with a whiteboard marker,
- * the paper arrow, Velcro dots. The guide step after it (`PrintGuide`) follows what is picked.
+ * the paper arrow, the „Jetzt“ field the card goes into, Velcro dots. The guide step after it (`PrintGuide`) follows what is picked.
  */
-export type PrintExtra = "stickers" | "crosses" | "arrow" | "velcro";
+export type PrintExtra = "stickers" | "crosses" | "arrow" | "field" | "velcro";
 
 /** The ideas picked where none were picked yet: stickers (or crosses where a pen marks), the arrow and Velcro where they exist. */
 export const defaultExtras = ({ cards, arrow, pen }: { cards: boolean; arrow: boolean; pen?: boolean }): PrintExtra[] => [
@@ -88,7 +85,7 @@ export interface RewardsSettings {
  * The board that older versions showed before anything was saved (a week of brushing teeth, fixed id): no longer made,
  * a first visit starts with the wizard, but kept where it already has stars, so they are never lost.
  */
-const OLD_FIRST: Board = { ...boardFromTemplate(TEMPLATES[0]), id: "erste", theme: "meer", frame: undefined, ground: undefined };
+const OLD_FIRST: Board = { ...boardFromTemplate(TEMPLATES[0]), id: "erste", theme: "meer", frame: undefined, ground: undefined, signs: undefined };
 
 /** No board yet: the page opens with the wizard until one is made. */
 export const DEFAULT_REWARDS_SETTINGS: RewardsSettings = {

@@ -132,14 +132,13 @@ test("a brushed monster dissolves without a sound of its own", async () => {
     "loadRecordings",
     // A new part of the story or the sink, and each new step of the brushing.
     "playChime",
-    // The countdown before the brushing.
+    // The end's fanfare.
     "playCountNote",
-    "playDrumRoll",
     // The end's cheer (the lion's step plays its roars itself, lion.tsx).
     "playRecorded",
     // A monster the child taps giggles.
     "playSqueak",
-    // „Los!“ and the end's fanfare.
+    // Where the end's cheer could not load.
     "playTusch",
   ]);
   expect(mouth).not.toMatch(/from "@\/lib\/sfx"/);

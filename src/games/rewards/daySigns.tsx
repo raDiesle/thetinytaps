@@ -4,7 +4,7 @@ import type { Slot } from "./catalog";
 import { ItemPic, Pic, picture } from "./pictures";
 
 // The signs of the times of day on a chart in parts (morning, midday, evening): shown by default (user request, 27
-// November 2026, replacing „none unless chosen“), the painted sun and moon (`DEFAULT_SIGN_SET`), changed right on the sheet – 🗑️ hides them, the
+// November 2026, replacing „none unless chosen“), a window on a new chart (`NEW_SIGN_SET`), the sun and moon on an older one (`DEFAULT_SIGN_SET`), changed right on the sheet – 🗑️ hides them, the
 // rows then told apart by their tints alone, and ⇄ „Bild austauschen“ picks another set or an own photo. Never a choice
 // in the band. Every set is painted (or the clock, drawn exactly): no emoji and no small drawn icon (user request,
 // 7 December 2026: „keine Emoticons oder Favicons, sondern Gemini-Bilder in guter Qualität“).
@@ -65,8 +65,17 @@ export type PaintedSet = "sky" | "sun" | "landscape" | "animals" | "routine";
  */
 export type ChartSigns = DaySignSet | "none" | "pictures";
 
-/** The set a chart shows where none was picked: the sun rising, high and the moon (user decision, 7 December 2026, T-63). */
+/**
+ * The set a chart shows that names none: the sun rising, high and the moon (T-63), the default of charts made before 17
+ * December 2026, which stay as they were.
+ */
 export const DEFAULT_SIGN_SET: DaySignSet = "sun";
+
+/**
+ * The set every new chart is made with, stored on it: the window with the morning's, midday's and evening's sky (user
+ * request, 17 December 2026: „die Ansicht für Tageszeit: nehme die Fenster“).
+ */
+export const NEW_SIGN_SET: DaySignSet = "sky";
 
 /** The set the built site draws while a chart's painted set waits for its pictures: the clock, drawn exactly. */
 export const READY_SIGN_SET: DaySignSet = "clock";
@@ -130,9 +139,9 @@ export const withClock = <T extends WithSigns>(chart: T, part: Slot, range: Cloc
   clock: { ...chart.clock, [part]: clockRange(range.from, range.to) },
 });
 
-/** The chart with its signs hidden (🗑️), or shown again in the set they had. */
+/** The chart with its signs hidden (🗑️), or shown again: in the windows every new chart has, as hiding keeps no set. */
 export const withSignsShown = <T extends WithSigns>(chart: T, shown: boolean): T =>
-  shown ? { ...chart, signs: chart.signs === "none" ? undefined : chart.signs } : { ...chart, signs: "none" };
+  shown ? { ...chart, signs: chart.signs === "none" ? NEW_SIGN_SET : chart.signs } : { ...chart, signs: "none" };
 
 /** A set picked for one part: every part follows it (a set's signs belong together), own signs given up. */
 export const withSignSet = <T extends WithSigns>(chart: T, set: DaySignSet): T => ({ ...chart, signs: set, partSigns: undefined });
@@ -141,7 +150,7 @@ export const withSignSet = <T extends WithSigns>(chart: T, set: DaySignSet): T =
 export function withPartSign<T extends WithSigns>(chart: T, part: Slot, sign: PartSign | undefined): T {
   const { [part]: _old, ...rest } = chart.partSigns ?? {};
   const partSigns = sign ? { ...rest, [part]: sign } : rest;
-  return { ...chart, signs: chart.signs === "none" ? undefined : chart.signs, partSigns: Object.keys(partSigns).length ? partSigns : undefined };
+  return { ...chart, signs: chart.signs === "none" ? NEW_SIGN_SET : chart.signs, partSigns: Object.keys(partSigns).length ? partSigns : undefined };
 }
 
 /** A chart's sign for a part: its own where swapped, else the set's; nothing where the signs are hidden. */

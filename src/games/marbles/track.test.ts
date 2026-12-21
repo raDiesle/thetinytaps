@@ -7,9 +7,9 @@ import {
   BASKET_SLOTS,
   BARS,
   buildRoutes,
-  GATE,
   HOPPER,
   JOIN,
+  KICK_AT,
   LEFT1,
   type Place,
   PLACE_NAMES,
@@ -19,6 +19,7 @@ import {
   ROLLER,
   ROLLERS,
   ROW1A,
+  ROW1B,
   ROW2,
   rolled,
   rowY,
@@ -32,9 +33,11 @@ import {
   SWITCH,
   TRACK_H,
   TRACK_W,
+  TURBO_FADE,
   TURNS,
 } from "./track";
 import { LEVELS } from "./catalog";
+import { BOOT, bootAngle, DRAWN_BACK, KICK_LEAD, KICK_TURBO, KICKER } from "./kicker";
 import { COLOR_END } from "./trackStretches";
 import { WORLDS } from "./worlds";
 
@@ -180,7 +183,7 @@ test("the shelf lies between the hopper and the first spot, over row 1a, with ro
   for (const kind of ROLLERS) expect(shelfSpot(0, kind).y).toBeLessThan(SHELF.y);
 });
 
-// The switch (K-01) and the barrier (K-02).
+// The switch (K-01) and the boot (K-27).
 
 test("the lifted flap stays clear of the right way", () => {
   // Lifted, the flap lies flat to the right of its hinge, above every marble on the right way.
@@ -189,32 +192,80 @@ test("the lifted flap stays clear of the right way", () => {
     if (pt.x > SWITCH.hinge.x - 10 && pt.x < SWITCH.hinge.x + SWITCH.length + 10) expect(pt.y - BALL_R).toBeGreaterThan(lifted.y);
 });
 
-test("the barrier stands on row 2 with room for a long row of waiting marbles behind it", () => {
-  const sec = routes.sections[routes.gate.section];
-  expect(sec.kind).toBe("fixed");
-  expect(routes.gate.s).toBeGreaterThan(0);
-  expect(GATE.x).toBeLessThan(ROW2.from.x);
-  expect(GATE.x).toBeGreaterThan(ROW2.to.x);
-  // At least eight marbles fit between the barrier and the wall at the start of the row.
-  expect((ROW2.from.x - GATE.x) / (2 * BALL_R)).toBeGreaterThanOrEqual(8);
-  // It stands before a spot.
-  expect(routes.sections[routes.gate.section + 1].kind).toBe("spot");
+// The boot (K-27), hanging from `KICKER` and turned by `angle` degrees: where a point of it lies on the wall.
+const onBoot = (p: Pt, angle: number): Pt => {
+  const a = (angle * Math.PI) / 180;
+  return { x: KICKER.x + p.x * Math.cos(a) - p.y * Math.sin(a), y: KICKER.y + p.x * Math.sin(a) + p.y * Math.cos(a) };
+};
+/** The boot's outline, from its toe along the sole to the heel and up its back and front. */
+const OUTLINE: Pt[] = [
+  BOOT.toe,
+  ...Array.from({ length: 9 }, (_, i) => ({ x: -42 + (i * (42 + BOOT.heel)) / 8, y: BOOT.sole })),
+  { x: BOOT.heel, y: 60 },
+  { x: -BOOT.heel, y: 60 },
+  { x: -26, y: 84 },
+];
+/** How far the boot at `angle` is from the edge of a marble at `x` on row 2 (negative: inside it). */
+const gapTo = (x: number, angle: number) => Math.min(...OUTLINE.map((p) => onBoot(p, angle)).map((p) => Math.hypot(p.x - x, p.y - rowY(ROW2, x)))) - BALL_R;
+
+test("the boot hangs over row 2, before a spot, and its toe just meets the marble it kicks", () => {
+  const { section, s } = routes.kick;
+  const sec = routes.sections[section];
+  if (sec.kind !== "fixed") throw new Error("the boot's section is fixed");
+  expect(pointAt(sec.route, s).pt.x).toBeCloseTo(KICK_AT.x, 0);
+  expect(routes.sections[section + 1].kind).toBe("spot");
+  expect(Math.abs(gapTo(KICK_AT.x, 0))).toBeLessThan(3);
+});
+
+test("swinging, the boot never goes into the marble, not before the kick nor after it", () => {
+  for (const from of [DRAWN_BACK, -80])
+    for (let k = 0; k < 1; k += 0.02)
+      expect(gapTo(KICK_AT.x + KICK_LEAD * (1 - k), bootAngle({ kind: "swing", id: 1, from, k }, 0)), `swing ${k.toFixed(2)}`).toBeGreaterThan(-3);
+  // Kicked, the marble goes on at least this fast, its turbo fading a little.
+  for (const speed of [250, 400, 700])
+    for (let t = 0; t < 2500; t += 20) {
+      const x = KICK_AT.x - (speed * 0.9 * t) / 1000;
+      expect(gapTo(x, bootAngle({ kind: "after", at: 0, speed, sore: false }, t)), `${speed} after ${t} ms`).toBeGreaterThan(-3);
+    }
+});
+
+test("the boot stays above row 2 and clear of what stands beside it, and comes back to rest", () => {
+  const row1 = BARS.filter((bar) => bar.row === ROW1B).map((bar) => rowY(ROW1B, bar.x));
+  for (let angle = DRAWN_BACK; angle <= 45; angle += 5)
+    for (const p of OUTLINE.map((pt) => onBoot(pt, angle))) {
+      expect(p.y, `row 2 at ${angle}`).toBeLessThan(rowY(ROW2, p.x) + BALL_R);
+      expect(p.y, `row 1 at ${angle}`).toBeGreaterThan(Math.max(...row1) + 2 * BALL_R);
+      expect(p.x, `the second spot at ${angle}`).toBeLessThan(slotBoard(SLOTS[1]).x);
+    }
+  // Drawn back it hangs clear of everything rolling below it, a hopping tennis ball too.
+  for (const p of OUTLINE.map((pt) => onBoot(pt, DRAWN_BACK))) expect(rowY(ROW2, p.x) - p.y, "room below").toBeGreaterThan(BALL_R + 46);
+  for (const kick of [
+    { kind: "after", at: 0, speed: 400, sore: false },
+    { kind: "after", at: 0, speed: 200, sore: true },
+    { kind: "air", at: 0 },
+  ] as const)
+    expect(bootAngle(kick, 2500)).toBe(DRAWN_BACK);
 });
 
 // Each world ends in a stretch of its own (`trackStretches.ts`): the same checks for every one of them.
 
-/** Seconds a marble takes along `routes`, rolling as `TrackLevel` rolls it. */
+/** Seconds a marble takes along `routes`, rolling as `TrackLevel` rolls it, kicked on by the boot. */
 function seconds(rs: Route[], until?: (r: Route, s: number) => boolean) {
   const dt = 1 / 120;
   let t = 0;
   let v = 0;
+  let turbo = 0;
   for (const r of rs) {
     let s = 0;
+    const kickS = r.events.find((e) => e.event.kind === "kick")?.s ?? Infinity;
     while (s < r.total) {
       if (until?.(r, s)) return t;
       const zone = r.zones.find((z) => s >= z.s0 && s < z.s1);
       v = zone?.speed ?? rolled(v, pointAt(r, s).slope, dt);
-      s += v * dt;
+      const before = s;
+      s += v * (zone?.carry ? 1 : 1 + turbo) * dt;
+      turbo = Math.max(0, turbo - TURBO_FADE * dt);
+      if (before < kickS && s >= kickS) turbo = KICK_TURBO;
       t += dt;
     }
   }
@@ -279,7 +330,7 @@ describe.each(WORLDS.map((w) => [w.level, w] as const))("the stretch of the %s",
     const handover = (r: Route, s: number) => r.events.some((e) => e.event.kind === "note" && e.event.bar === SONG_HANDOVER && e.s <= s);
     const gap = Math.max(2, 0.38 + seconds(seq, handover));
     expect(gap, name).toBeLessThan(3.2);
-    const round = (BASKET_FULL - 1) * gap + seconds(seq.slice(0, built.gate.section)) + 1.1 + seconds(seq.slice(built.gate.section)) + 0.8;
+    const round = (BASKET_FULL - 1) * gap + seconds(seq) + 0.8;
     expect(round, name).toBeGreaterThan(55);
     expect(round, name).toBeLessThan(65);
   });
@@ -291,8 +342,8 @@ test.each(WORLDS.map((w) => [w.level, w] as const))("the card of the %s tells ho
   const seq = built.sections.map((sec) =>
     sec.kind === "fixed" ? sec.route : sec.kind === "spot" ? built.pieces[sec.spot][world.build[sec.spot]] : built.ways.right,
   );
-  // As the round above: the wait at the barrier and the drop into the basket.
-  const alone = seconds(seq.slice(0, built.gate.section)) + 1.1 + seconds(seq.slice(built.gate.section)) + 0.8;
+  // As the round above, with the drop into the basket.
+  const alone = seconds(seq) + 0.8;
   const told = LEVELS.find((l) => l.id === name)?.seconds;
   expect(told, name).toBeDefined();
   expect(told ?? 0, name).toBeGreaterThanOrEqual(alone - 2.5);
@@ -319,7 +370,7 @@ test("the song's dance finds every part a thing sets off, at its height on the w
       ...Array.from({ length: built.cues }, (_, i) => `cue:${i}`),
       ...(stations?.swing ? [] : ["seesaw"]),
       ...(stations?.round ? [] : ["loop"]),
-      "gate",
+      "kick",
       "flap",
       "basket",
     ];

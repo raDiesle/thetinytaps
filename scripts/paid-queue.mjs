@@ -53,7 +53,7 @@ function run(command, env = {}) {
 plugin(appPlugin());
 const { PICTURE_QUEUE } = await import("../src/content/pictureQueue.ts");
 const { planQueue } = await import("../src/content/pictureQueuePlan.ts");
-const waiting = PICTURE_QUEUE.filter((p) => !existsSync(resolve(ROOT, p.file)));
+const waiting = PICTURE_QUEUE.filter((p) => p.redo || !existsSync(resolve(ROOT, p.file)));
 const cheap = planQueue(waiting).now;
 
 const jobs = voice ? VOICE_QUEUE : [];
