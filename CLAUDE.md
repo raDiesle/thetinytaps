@@ -1164,7 +1164,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   shelf's „Menu“ and „More Stories“ did nothing on a PC on the live site and could not be found again (21 December 2026),
   so a press let go there starts a watch (`armMenu` in `SiteSearch.tsx`) that the sheet ends as it shows, and failing
   that, or its code failing to load, the page loads anew with the menu open – at most once a minute
-  (`SiteSearch.test.ts`). A built page fetches its own page's code, and on an English page the English
+  (`SiteSearch.test.ts`). **A file that failed to load is never asked for again and again by itself** (user request, 21
+  December 2026, after the live site answered 429 to a game's chunks): a loader that forgets a failure so a later ask
+  may try again remembers it with `failureMemory()` (`src/lib/retryLater.ts`) and tries again only after
+  `RETRY_AFTER_MS` – a reminder line said every 7 s fetched its missing recording each time, a hover a failed page's
+  code; until then it hands out the same failure (`retryLater.test.ts`). Retries a loader makes by itself are counted
+  and few (`loadOnceMore`: one). A built page fetches its own page's code, and on an English page the English
   texts, together with the start's (`modulepreload`, `pagePreloads` in `tools/build.ts`), not one after the other: a
   new lazy page is a `page(…)` line in `App.tsx` with its addresses, and `pageStart.test.tsx` checks every page for
   search engines finds its code. A part loaded by its own `import()` that a built page opens with (a picture's scene)

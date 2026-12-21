@@ -2,6 +2,7 @@ import type { TargetLanguageId } from "@/content/targetLanguages";
 import { registerPage } from "@/lib/preloadPages";
 import { SCENE_TRANSLATIONS } from "./translations";
 import type { Scene } from "./types";
+import { failureMemory } from "@/lib/retryLater";
 
 // Every picture is a chunk of its own, loaded only when it is played (or its menu card waits for a tap): all 23
 // pictures in one chunk were 1.6 MB of code, which the menu and every single picture downloaded and ran first (perf
@@ -66,19 +67,29 @@ const loaded = new Map<string, Scene>();
 /** Loads under way or done, by id: one promise per picture, so React's `use` gets the same one every time. */
 const loading = new Map<string, Promise<Scene>>();
 
+/** Loads that failed, kept and handed out until they may be tried again (retryLater.ts). */
+const failedLoads = new Set<Promise<Scene>>();
+const sceneFailures = failureMemory();
+
 /** Loads picture `id` (once; later calls get the same promise). */
 export function loadScene(id: string): Promise<Scene> {
   const entry = sceneEntry(id);
   if (!entry) return Promise.reject(new Error(`no picture ${id}`));
   let promise = loading.get(id);
-  if (!promise) {
-    promise = entry.load().then((scene) => {
+  if (!promise || (failedLoads.has(promise) && sceneFailures.mayTry(id))) {
+    const started = entry.load().then((scene) => {
       loaded.set(id, scene);
+      sceneFailures.loaded(id);
       return scene;
     });
-    // A failed load (offline before the worker kept it) may be tried again.
-    promise.catch(() => loading.delete(id));
-    loading.set(id, promise);
+    // A failed load (offline before the worker kept it) may be tried again, but only after a while: until then every
+    // ask gets the same failed promise, so neither a render nor a hover asks again and again.
+    started.catch(() => {
+      failedLoads.add(started);
+      sceneFailures.failed(id);
+    });
+    loading.set(id, started);
+    promise = started;
   }
   return promise;
 }

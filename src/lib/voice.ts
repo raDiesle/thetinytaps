@@ -4,6 +4,7 @@ import { audioContext, decodeSound, speaker } from "@/lib/sfx";
 import { atMost, waitingFor } from "./soundWait";
 import { speak, stopSpeaking } from "./speech";
 import { recordingName } from "./voiceName";
+import { failureMemory } from "./retryLater";
 
 // What the games say, from high-quality ElevenLabs recordings (scripts/elevenlabs-voice.mjs, `bun run voice`):
 // one file per line in the game's stimme/ folder (German) or stimme/<language>/ (the others), named by the hash
@@ -70,16 +71,28 @@ const decoded = new Map<string, AudioBuffer>();
 /** Recordings being decoded. */
 const decoding = new Map<string, Promise<AudioBuffer | null>>();
 
-/** The file at `url`, fetched once per visit; null when it failed (offline), and then tried again next time. */
+/** Recordings whose file failed to come: asked for again only after a while (retryLater.ts). */
+const fileFailures = failureMemory();
+
+/**
+ * The file at `url`, fetched once per visit; null when it failed (offline, missing on the media host), and then tried
+ * again only after `RETRY_AFTER_MS`: a reminder saying its line every 7 s fetched a missing file each time, without end.
+ */
 function fileOf(url: string) {
   const known = files.get(url);
   if (known) return known;
+  if (!fileFailures.mayTry(url)) return Promise.resolve(null);
   const file = fetch(url)
     .then((response) => (response.ok ? response.arrayBuffer() : null))
     .catch(() => null)
     .then((bytes) => {
-      if (bytes) fetched.add(url);
-      else files.delete(url);
+      if (bytes) {
+        fetched.add(url);
+        fileFailures.loaded(url);
+      } else {
+        files.delete(url);
+        fileFailures.failed(url);
+      }
       return bytes;
     });
   files.set(url, file);
@@ -215,21 +228,24 @@ export function recordedVoice(files: VoiceFiles, { browser = false }: { browser?
   };
   const parts = Object.values(files).some((value) => typeof value === "function") ? (files as Readonly<Record<string, LanguagePart>>) : null;
   if (!parts) add(files as Readonly<Record<string, string>>);
-  /** The parts loading or loaded, by language; one that failed (offline) is tried again next time. */
+  /** The parts loading or loaded, by language; one that failed (offline) is tried again, but only after a while. */
   const loading = new Map<string, Promise<void>>();
   const loaded = new Set<string>();
+  const partFailures = failureMemory();
   const part = (language: string) => {
     const known = loading.get(language);
     if (known) return known;
     const load = parts?.[language];
-    if (!load) return Promise.resolve();
+    if (!load || !partFailures.mayTry(language)) return Promise.resolve();
     const next = load()
       .then((module) => {
         add(module.default);
         loaded.add(language);
+        partFailures.loaded(language);
       })
       .catch(() => {
         loading.delete(language);
+        partFailures.failed(language);
       });
     loading.set(language, next);
     return next;

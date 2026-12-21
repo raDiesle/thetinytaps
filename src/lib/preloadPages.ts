@@ -1,5 +1,6 @@
 import type { PointerEvent } from "react";
 import { codeSoon } from "@/lib/lazyPart";
+import { failureMemory } from "@/lib/retryLater";
 
 // Every game page is lazy-loaded (App.tsx), and a page's code is loaded only once the visitor shows they want it: as a
 // finger lands on its card or book, as a mouse comes over it, or with the tap itself. Menus loaded the pages behind
@@ -22,12 +23,24 @@ export const pagePaths = () => [...loaders.keys()];
 /** The address without its query or hash, as pages are registered. */
 const pathOf = (href: string) => href.replace(/[?#].*$/, "");
 
-/** Starts loading the page at `href` (a card's link); a page loaded already, or none of ours, costs nothing. */
+/** Pages whose code failed to come: a hover or press asks again only after a while (retryLater.ts). */
+const pageFailures = failureMemory();
+
+/**
+ * Starts loading the page at `href` (a card's link); a page loaded already, or none of ours, costs nothing. One whose
+ * code just failed is not asked for again before `RETRY_AFTER_MS`: a browser fetches a failed `import()` anew each
+ * time, so a mouse moving over the cards asked a refusing server again and again.
+ */
 export function preloadPage(href: string): Promise<unknown> | undefined {
-  const loading = loaders.get(pathOf(href))?.();
-  loading?.catch(() => {
-    // Offline before the worker is there: the tap will show it.
-  });
+  const path = pathOf(href);
+  const load = loaders.get(path);
+  if (!load || !pageFailures.mayTry(path)) return undefined;
+  const loading = load();
+  loading.then(
+    () => pageFailures.loaded(path),
+    // Offline before the worker is there, or refused: the tap will show it.
+    () => pageFailures.failed(path),
+  );
   return loading;
 }
 
