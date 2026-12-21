@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { playChime, playPop, playRandomNote } from "@/lib/sfx";
 import { pick, useAppLanguage } from "@/lib/language";
@@ -10,6 +10,7 @@ import type { PeekLevel } from "./levels";
 import { emojiGlyph, pickPeepholes, type Glyph } from "./glyph";
 import { BUSH, Bush, POND, Pond, STAGE } from "./hideouts";
 import { animalsVoice } from "@/games/animals/voice";
+import { useTimers } from "@/lib/timers";
 
 /** Time to watch the animal that came out before the next one hides. */
 const CELEBRATE_MS = 3000;
@@ -116,8 +117,6 @@ export interface PeekPlayProps {
   /** The whole animals to choose from, `item` among them. */
   choices: ShadowItem[];
   level: PeekLevel;
-  /** What the round is about, for grown-ups: shown under the stage. */
-  topic?: ReactNode;
   /** The right animal was picked after `misses` wrong ones. */
   onSolved: (misses: number) => void;
   /** Its coming out has been watched: the next round may come. */
@@ -129,7 +128,7 @@ export interface PeekPlayProps {
  * only bits of it show through gaps in the leaves); tap the whole animal below. The other kind of round of
  * „Erkennen“, next to the shadows, with which it shares the stage, pictures and glyphs.
  */
-export function PeekPlay({ item, choices, level, topic, onSolved, onNext }: PeekPlayProps) {
+export function PeekPlay({ item, choices, level, onSolved, onNext }: PeekPlayProps) {
   const language = useAppLanguage();
   const texts = pick(SHADOW_TEXTS, language.id);
   const [round] = useState(() => hideAnimal(item, choices, level));
@@ -145,20 +144,7 @@ export function PeekPlay({ item, choices, level, topic, onSolved, onNext }: Peek
   const { effects, ripple } = useTapFeedback();
   /** Wrong animals picked in this round, for the difficulty. */
   const misses = useRef(0);
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
-
-  const later = useCallback((ms: number, run: () => void) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      run();
-    }, ms);
-    timers.current.add(timer);
-  }, []);
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
+  const { later } = useTimers();
 
   // Its ElevenLabs recording; a sentence not translated yet is said in German.
   const say = useCallback((text: string, queue = false) => animalsVoice.say(text, language.id, { queue }), [language.id]);
@@ -184,26 +170,26 @@ export function PeekPlay({ item, choices, level, topic, onSolved, onNext }: Peek
       // Never a "wrong" for the child; only the difficulty takes note.
       misses.current++;
       const owner = round.choices[index];
-      later(250, () => (owner.sound ?? playPop)());
+      later(() => (owner.sound ?? playPop)(), 250);
       say(texts.thatIs(owner));
       say(texts.peek, true);
-      later(WRONG_MS, () => {
+      later(() => {
         busy.current = false;
         setOutcome(null);
-      });
+      }, WRONG_MS);
       return;
     }
 
     // The whole animal comes out: from the bush it hops to the front, out of the pond it leaps up.
     if (round.hideout === "bush") {
       setPhase("out");
-      later(450, () => setPhase("front"));
+      later(() => setPhase("front"), 450);
     } else setPhase("front");
-    later(200, playChime);
-    later(600, () => round.item.sound?.());
+    later(playChime, 200);
+    later(() => round.item.sound?.(), 600);
     say(texts.there(round.item));
     onSolved(misses.current);
-    later(CELEBRATE_MS, onNext);
+    later(onNext, CELEBRATE_MS);
   };
 
   /** Tapping the hiding place: it rustles, the animal wiggles and makes its noise, as a hint. */
@@ -319,9 +305,7 @@ export function PeekPlay({ item, choices, level, topic, onSolved, onNext }: Peek
               ))}
           </div>
         </div>
-        {/* Tapped, they wave and grin while the bush rustles and the animal calls, like a tap on the bush. */}
       </div>
-      {topic}
       <div className="sh-ground">
         <div className="sh-options" style={choiceRows(round.choices.length)}>
           {round.choices.map((c, i) => (
