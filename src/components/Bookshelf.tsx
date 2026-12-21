@@ -12,7 +12,7 @@ import {
 import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
-import { loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
+import { armMenu, loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { VideoMark } from "@/components/VideoMark";
@@ -563,6 +563,7 @@ function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) =
         data-tap
         onPointerDown={loadMenu}
         onPointerEnter={loadMenu}
+        onPointerUp={() => armMenu(book.href)}
         onClick={() => openMenuAt(book.href)}
       >
         <TagLines text={tag} />

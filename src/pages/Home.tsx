@@ -3,13 +3,17 @@ import { Link, useNavigate } from "react-router";
 import { Bookshelf } from "@/components/Bookshelf";
 import { useTurnPage } from "@/lib/look";
 import { useT } from "@/lib/language";
-import { useUpdateBetweenGames } from "@/lib/pwa";
+import { buildDate, useUpdateBetweenGames } from "@/lib/pwa";
 import { useTitle } from "@/lib/title";
 
 /** Holding Papa Fox and his child on the title's o this long opens the hidden management page. */
 const IDEAS_HOLD_MS = 2000;
 
-/** Impressum and Datenschutz, for grown-ups: small in the room's corner. */
+/**
+ * Impressum and Datenschutz, for grown-ups: small in the room's corner, and after them when the running build was made
+ * (user request, 21 December 2026: to see whether the newest version is deployed). The time comes from the page's
+ * `<meta name="build-time">` (`buildDate`), never from the code, which would rename chunks on every build.
+ */
 function LegalLinks() {
   const t = useT();
   return (
@@ -20,7 +24,8 @@ function LegalLinks() {
       ·{" "}
       <LegalLink to="/datenschutz/">
         {t({ de: "Datenschutz", ru: "Конфиденциальность", en: "Privacy", zh: "隐私", hi: "गोपनीयता", es: "Privacidad", ar: "الخصوصية" })}
-      </LegalLink>
+      </LegalLink>{" "}
+      · <span className="room-build">{buildDate()}</span>
     </>
   );
 }

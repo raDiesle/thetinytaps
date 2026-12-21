@@ -325,6 +325,13 @@
   color: inherit;
 }
 
+/* When the running build was made (`buildDate`), so a grown-up sees whether the newest one is deployed. */
+.room-build {
+  font-weight: 400;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
 /* „Write to us“ behind the „i“ block (FeedbackNote): the mail button, and below it the address to copy. */
 .feedback-mail {
   display: flex;
@@ -680,6 +687,13 @@
     3px 3px 6px #3a261452;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The paper with the paw track over the whole screen while the menu's code comes (`MenuLoading`, SiteSearch.tsx). */
+.shelf-menu-loading {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu-sheet-panel);
 }
 
 /* The nail it hangs on, driven into the board through its top. */
