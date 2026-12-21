@@ -475,6 +475,8 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The conveyor belt and its box tunnel are plain grey, with no screens, words or pictures, and nothing sharp; there is only one.");
   if (/drinking beaker/.test(page.picture))
     things.push("The drinking beaker is a small green plastic children's beaker with a lid and a straw; there is only one.");
+  if (/stroller/.test(page.picture))
+    things.push("The stroller is Tapsi's small light-blue child's stroller with a sunshade, a seat and a safety bar; there is only one.");
   if (/nail scissors/.test(page.picture))
     things.push("The nail scissors are small children's nail scissors with round tips and a yellow handle; there is only one pair, and no claw is ever hurt.");
   if (/nail file/.test(page.picture)) things.push("The nail file is a short soft pink children's nail file; there is only one.");
@@ -562,6 +564,10 @@ function thingsOf(page: EverydayPage): string[] {
       "The week picture is a sheet of paper held on the fridge by a magnet, with a row of seven big painted circles, the first four red and the last three blue, no letters or numbers; there is only one.",
     );
   if (/travel bag/.test(page.picture)) things.push("The travel bag is a small soft green child's travel bag; there is only one.");
+  if (/rabbit drawing/.test(page.picture))
+    things.push(
+      "The rabbit drawing is one sheet of white paper with a toddler's simple crayon drawing of a brown-and-white rabbit with long ears beside a big orange carrot, no letters; there is only one.",
+    );
   if (/door drawing/.test(page.picture))
     things.push(
       "The door drawing is one sheet of white paper with a toddler's simple crayon drawing of a red door and a blue door side by side, no letters; there is only one.",

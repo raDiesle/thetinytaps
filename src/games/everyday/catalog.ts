@@ -319,14 +319,16 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "aufwachen",
     emoji: "🥱",
     sort: "alltag",
-    pages: "wach nein still schoss vorhang apfel laecheln spielen",
+    pages:
+      "wach nein still schoss vorhang apfel laecheln spielen abend wagen hell bank schossfrage schatten los schnell zuschnell decke entschuldigung leise fruehstueck kita weggehen mia sagen turm sofa grummeln neben teller papawach",
     load: () => import("./wakingUp").then((m) => m.WAKING_UP),
   },
   {
     id: "hase",
     emoji: "🐰",
     sort: "alltag",
-    pages: "fehlt weint ernst bett sofa halstuch schlafen baeckerei regal druecken",
+    pages:
+      "garten ohren park bank fehlt weint ernst bett sofa halstuch schlafen baeckerei regal druecken tagsueber angst vergessen ueben broetchen tuer zurueck spielplatz wissen rutsche idee sand umarmen heim gutenacht",
     load: () => import("./lostBunny").then((m) => m.LOST_BUNNY),
   },
   {
@@ -334,7 +336,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     emoji: "🐇",
     sort: "abschied",
     unlisted: true,
-    pages: "alt still gestorben weh weinen kiste begraben zurueck erinnern blume",
+    pages:
+      "alt loewenzahn muede still gestorben weh weinen kiste begraben zurueck leer vergessen wieder fuerdich ball wuetend traenen halten auch lange erinnern blume besuch erzaehlen gemeinsam hoppeln malen aufhaengen gutenacht",
     load: () => import("./hoppel").then((m) => m.HOPPEL),
   },
   {
