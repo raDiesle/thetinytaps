@@ -102,6 +102,9 @@ test("a build over the last one trusts a file's name only where it is a hash of 
   expect(build.match(/namedByOwnBytes\(file\)/g)?.length).toBe(2);
   expect(build).not.toMatch(/filesIn\(OUT\)/);
   expect(build).toContain("removeOthers(");
+  // What the plugin collects comes in the order Bun loads the modules: hashed unsorted, the worker's version and the
+  // offline manifest's name changed with every build, though nothing else did.
+  expect(build).toMatch(/const onMediaHost = \(\) => \[[^\n]*\]\.sort\(\);/);
 });
 
 test("the build for players has React without its development code (several times faster on phones)", async () => {

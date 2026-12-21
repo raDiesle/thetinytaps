@@ -84,8 +84,13 @@ const siteUrl = `${process.env.SITE_ORIGIN || "https://www.littlestepstogrow.com
 // that are only there (tools/mediaList.ts), which every build names by their address.
 const media = mediaHost(process.env, process.argv);
 const mediaFiles: MediaFiles = { origin: media?.origin ?? MEDIA_ORIGIN, all: !!media, files: new Map(), listed: new Map() };
-/** The keys of every MP3 this build has on the media host. */
-const onMediaHost = () => [...mediaFiles.files.keys(), ...mediaFiles.listed.keys()];
+/**
+ * The keys of every MP3 this build has on the media host, sorted: the plugin fills the maps in the order Bun happens to
+ * load the modules, and the worker's version and the offline manifest's name are hashed over this list – unsorted, both
+ * changed with every build, so each deploy, even one that changed nothing, installed a new worker for every visitor and
+ * had installed apps fetch the 6.6 MB manifest again (code review, December 2026; buildTools.test.ts).
+ */
+const onMediaHost = () => [...mediaFiles.files.keys(), ...mediaFiles.listed.keys()].sort();
 /** The media host's origin where this build has anything there (known once it is bundled), else null. */
 const mediaOrigin = () => (mediaFiles.all || mediaFiles.listed.size ? mediaFiles.origin : null);
 /** Where `--dry` puts the files it would upload (as links to src/), to serve them as the media host when looking at such a build. */
