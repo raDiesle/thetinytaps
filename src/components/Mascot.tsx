@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 // The app's two mascots, the fox and the bear, drawn once for every game: a head (`MascotHead`) that every drawing of a
 // fox or bear uses, whatever its body or clothes, and a whole figure standing (`Mascot`). They follow the families of
@@ -86,6 +86,8 @@ export type MascotMouth = "smile" | "open" | "grin" | "frown" | "o";
  * A fox's or a bear's head facing us in a 100 × 100 box (the head's middle at about 50, 56, its ears up to the top), to be
  * placed with a transform in any drawing; what is drawn as `children` (a hat, a bow, glasses) lies over it in the same box.
  * `child` has bigger eyes; `lashes` are for Mama, Oma or a girl; without `outline` it fits pictures drawn without lines.
+ * `turn` turns the face towards our right (up to 1), for a head that looks where it goes rather than at us: a driver at
+ * the wheel (the car wash's fox). Its eyes, nose and white muzzle slide that way, the ears a little, the far side squeezed.
  */
 export function MascotHead({
   kind,
@@ -95,6 +97,7 @@ export function MascotHead({
   brows = "soft",
   lashes = false,
   outline = true,
+  turn = 0,
   children,
 }: {
   kind: MascotKind;
@@ -105,8 +108,11 @@ export function MascotHead({
   brows?: MascotBrows;
   lashes?: boolean;
   outline?: boolean;
+  /** How far the face turns towards our right, 0 (at us) to 1. */
+  turn?: number;
   children?: ReactNode;
 }) {
+  const clipId = useId();
   const fox = kind === "fox";
   const c = MASCOT_COLORS[kind];
   const line = outline ? { stroke: MASCOT_INK, strokeWidth: 3.2, strokeLinejoin: "round" as const } : {};
@@ -114,65 +120,85 @@ export function MascotHead({
   // The nose sits a little higher on the bear's short snout than on the fox's.
   const noseY = fox ? 0 : -1;
   const lash = child ? CHILD_LASH : LASH;
+  // Turned, the face slides towards where it looks and its far half is squeezed; what lies on the fur is clipped to the
+  // head, and the white muzzle is drawn both where it was and where it slid, so the near cheek stays white.
+  const turned = turn !== 0;
+  const faceShift = turned ? `translate(${+(50 + 14 * turn).toFixed(2)} 0) scale(${+(1 - 0.2 * Math.abs(turn)).toFixed(3)} 1) translate(-50 0)` : undefined;
+  const clip = turned ? `url(#${clipId})` : undefined;
+  const muzzle = fox ? (
+    <>
+      <path d={FOX_WHITE} fill={c.pale} />
+      <path d="M80 75 C73 84 63 90 50 91 C61 86 70 80 75 72 Z" fill={c.paleShade} opacity="0.8" />
+    </>
+  ) : (
+    <>
+      <ellipse cx="50" cy="70.5" rx="19" ry="14" fill={c.pale} />
+      <path d={BEAR_SNOUT_SHADE} fill={c.paleShade} opacity="0.8" />
+    </>
+  );
   return (
     <g>
-      {fox ? (
-        <>
-          <path d={FOX_EARS} fill={c.fur} {...line} />
-          <path d={FOX_EARS_IN} fill={c.earIn} />
-          <path d={FOX_EARS_FLUFF} fill={c.pale} />
-        </>
-      ) : (
-        <>
-          <circle cx="23" cy="29" r="13" fill={c.fur} {...line} />
-          <circle cx="77" cy="29" r="13" fill={c.fur} {...line} />
-          <circle cx="24.5" cy="31" r="7.5" fill={c.earIn} />
-          <circle cx="75.5" cy="31" r="7.5" fill={c.earIn} />
-          <path d="M18.5 33 Q20 26 27 25" fill="none" stroke={c.paleShade} strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M81.5 33 Q80 26 73 25" fill="none" stroke={c.paleShade} strokeWidth="2.4" strokeLinecap="round" />
-        </>
+      {turned && (
+        <clipPath id={clipId}>
+          <path d={head} />
+        </clipPath>
       )}
+      <g transform={turned ? `translate(${+(5 * turn).toFixed(2)} 0)` : undefined}>
+        {fox ? (
+          <>
+            <path d={FOX_EARS} fill={c.fur} {...line} />
+            <path d={FOX_EARS_IN} fill={c.earIn} />
+            <path d={FOX_EARS_FLUFF} fill={c.pale} />
+          </>
+        ) : (
+          <>
+            <circle cx="23" cy="29" r="13" fill={c.fur} {...line} />
+            <circle cx="77" cy="29" r="13" fill={c.fur} {...line} />
+            <circle cx="24.5" cy="31" r="7.5" fill={c.earIn} />
+            <circle cx="75.5" cy="31" r="7.5" fill={c.earIn} />
+            <path d="M18.5 33 Q20 26 27 25" fill="none" stroke={c.paleShade} strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M81.5 33 Q80 26 73 25" fill="none" stroke={c.paleShade} strokeWidth="2.4" strokeLinecap="round" />
+          </>
+        )}
+      </g>
       <path d={head} fill={c.fur} />
       <path d={fox ? FOX_SHADE : BEAR_SHADE} fill={c.shade} opacity="0.75" />
-      <path d={FOREHEAD_LIGHT} fill={c.light} opacity="0.55" />
-      <path d={FUR_FLICKS} fill="none" stroke={c.shade} strokeWidth="1.6" strokeLinecap="round" opacity="0.6" />
-      {fox ? (
-        <>
-          <path d={FOX_WHITE} fill={c.pale} />
-          <path d="M80 75 C73 84 63 90 50 91 C61 86 70 80 75 72 Z" fill={c.paleShade} opacity="0.8" />
-        </>
-      ) : (
-        <>
-          <ellipse cx="50" cy="70.5" rx="19" ry="14" fill={c.pale} />
-          <path d={BEAR_SNOUT_SHADE} fill={c.paleShade} opacity="0.8" />
-        </>
-      )}
-      {outline && <path d={head} fill="none" {...line} />}
-      <ellipse cx="27" cy="66.5" rx="6" ry="3.8" fill="#ff8f8f" opacity={child ? 0.5 : 0.38} />
-      <ellipse cx="73" cy="66.5" rx="6" ry="3.8" fill="#ff8f8f" opacity={child ? 0.5 : 0.38} />
-      <path
-        d={`${BROWS[brows]} ${mirror(BROWS[brows])}`}
-        fill="none"
-        stroke={brows === "soft" ? c.shade : MASCOT_INK}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <Eyes eyes={eyes} child={child} bear={!fox} />
-      {lashes && (eyes === "open" || eyes === "wide") && (
-        <path d={`${lash} ${mirror(lash)}`} fill="none" stroke={MASCOT_INK} strokeWidth="1.8" strokeLinecap="round" />
-      )}
-      {fox && (
-        <g fill={c.paleShade}>
-          <circle cx="40" cy="70" r="0.9" />
-          <circle cx="37" cy="73" r="0.9" />
-          <circle cx="60" cy="70" r="0.9" />
-          <circle cx="63" cy="73" r="0.9" />
+      <g clipPath={clip}>
+        {turned && muzzle}
+        <g transform={faceShift}>
+          <path d={FOREHEAD_LIGHT} fill={c.light} opacity="0.55" />
+          <path d={FUR_FLICKS} fill="none" stroke={c.shade} strokeWidth="1.6" strokeLinecap="round" opacity="0.6" />
+          {muzzle}
         </g>
-      )}
-      <g transform={`translate(0 ${noseY})`}>
-        <Mouth mouth={mouth} bear={!fox} />
-        <path d={fox ? "M44 64 Q50 61 56 64 Q55 69 50 70 Q45 69 44 64 Z" : "M42.5 63 Q50 59 57.5 63 Q56 69 50 70.5 Q44 69 42.5 63 Z"} fill={MASCOT_INK} />
-        <ellipse cx={fox ? 47.6 : 47.4} cy={fox ? 63.8 : 62.8} rx={fox ? 2 : 2.3} ry="1.1" fill="#fff" opacity="0.75" />
+      </g>
+      {outline && <path d={head} fill="none" {...line} />}
+      <g transform={faceShift}>
+        <ellipse cx="27" cy="66.5" rx="6" ry="3.8" fill="#ff8f8f" opacity={child ? 0.5 : 0.38} />
+        <ellipse cx="73" cy="66.5" rx="6" ry="3.8" fill="#ff8f8f" opacity={child ? 0.5 : 0.38} />
+        <path
+          d={`${BROWS[brows]} ${mirror(BROWS[brows])}`}
+          fill="none"
+          stroke={brows === "soft" ? c.shade : MASCOT_INK}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <Eyes eyes={eyes} child={child} bear={!fox} />
+        {lashes && (eyes === "open" || eyes === "wide") && (
+          <path d={`${lash} ${mirror(lash)}`} fill="none" stroke={MASCOT_INK} strokeWidth="1.8" strokeLinecap="round" />
+        )}
+        {fox && (
+          <g fill={c.paleShade}>
+            <circle cx="40" cy="70" r="0.9" />
+            <circle cx="37" cy="73" r="0.9" />
+            <circle cx="60" cy="70" r="0.9" />
+            <circle cx="63" cy="73" r="0.9" />
+          </g>
+        )}
+        <g transform={`translate(0 ${noseY})`}>
+          <Mouth mouth={mouth} bear={!fox} />
+          <path d={fox ? "M44 64 Q50 61 56 64 Q55 69 50 70 Q45 69 44 64 Z" : "M42.5 63 Q50 59 57.5 63 Q56 69 50 70.5 Q44 69 42.5 63 Z"} fill={MASCOT_INK} />
+          <ellipse cx={fox ? 47.6 : 47.4} cy={fox ? 63.8 : 62.8} rx={fox ? 2 : 2.3} ry="1.1" fill="#fff" opacity="0.75" />
+        </g>
       </g>
       {children}
     </g>

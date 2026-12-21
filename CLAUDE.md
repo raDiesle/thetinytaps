@@ -410,7 +410,8 @@ In a fresh worktree run `bun install` first.
   from circles and triangles: those flat heads looked poor (user feedback, November 2026). Cuddly and true to the
   animal, for children (user feedback, November 2026): eyes a little below the head's middle with a warm brown iris
   round the pupil (a child's bigger and lower), light in the fur as soft tufts, never a round plastic shine; bodies
-  round with chubby arms and round paws with toes, the fox's legs dark below the elbow as a real fox's. Hats, bows and glasses go
+  round with chubby arms and round paws with toes, the fox's legs dark below the elbow as a real fox's. A head that looks where it goes rather than at us (a driver at the wheel) takes `turn`, and never floats alone:
+  its body shows below it (user feedback, 21 December 2026). Hats, bows and glasses go
   in as its `children`, clothes and bodies round it in its colours and line; a better fox or bear is made there, so
   every game gets it. Toys (a teddy), wild animals of a scene and tiny patterns stay drawn on their own. `Mascot.test.ts` checks.
 - TypeScript is strict with `noUnusedLocals`/`noUnusedParameters`: delete what is no
