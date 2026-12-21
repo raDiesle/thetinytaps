@@ -327,8 +327,7 @@ function travel(built: Built, m: ReturnType<typeof moves>, direction: "normal" |
 }
 
 /**
- * The room round the book picked dims softly as the book lifts, a warm light left where it comes to the middle, so the
- * child sees which book was taken and follows it (user request, 21 December 2026: the book picked should stand out more
+ * The room round the book picked dims softly as the book lifts, so the child sees which book was taken and follows it (user request, 21 December 2026: the book picked should stand out more
  * at the moment it is taken). Only the layer's opacity moves, the layer drawn once (`.bt-hush`, `bookTravel.test.ts`);
  * the way back plays it backwards, the room brightening as the book goes into its gap.
  */

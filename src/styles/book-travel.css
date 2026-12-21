@@ -21,7 +21,8 @@
 
 /*
  * The room dimming round the book picked (`HUSH` in bookTravel.ts): over the room's copy and under the book, a soft
- * shade with a warm light where the book comes to the middle. Drawn once; only its opacity moves.
+ * shade; only its opacity moves. One plain colour, never a gradient: a plain layer needs no raster, while a gradient's
+ * full-screen raster as the book lifted cost the old phone a stutter (`bun run perf zaehne-vom-regal`, 21 December 2026).
  */
 .bt-hush {
   position: absolute;
@@ -29,7 +30,7 @@
   pointer-events: none;
   opacity: 0;
   will-change: opacity;
-  background: radial-gradient(ellipse 60% 75% at 50% 50%, #ffe7b833, #ffe7b812 45%, #0000 70%), #24160c80;
+  background: #24160c80;
 }
 
 .bt-book {

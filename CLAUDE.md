@@ -1260,9 +1260,9 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   fill room above them: grown taller on a computer they looked odd (user feedback, 29 November 2026) – and
   show that they are there to be taken: they stand at the board's front edge, before the books spine out, their tops
   tipped forwards as a hand takes a book out, with a warm glow round the cover; a mouse over one tips it further out.
-  A tap on a book takes it out (`takeOutBook`, `bookTravel.ts`): the room dims softly round it as it lifts, a warm
-  light left in the middle where it comes, so the book picked plainly stands out (`.bt-hush`, one layer under the book
-  whose opacity alone moves, played backwards on the way back; user request, 21 December 2026; `bookTravel.test.ts`) – it comes off its board, into the middle, its cover swings open
+  A tap on a book takes it out (`takeOutBook`, `bookTravel.ts`): the room dims softly round it as it lifts, so the
+  book picked plainly stands out (`.bt-hush`, one layer of plain colour under the book – a gradient's raster cost a
+  stutter – whose opacity alone moves, played backwards on the way back; user request, 21 December 2026; `bookTravel.test.ts`) – it comes off its board, into the middle, its cover swings open
   to the left, and its left page, the next menu printed on it, comes close until it is the screen – **no page turns on
   the way into a book**. Back to the shelf (`useTurnPage("/")` → `putBookBack`) is the same backwards: the book closes
   and goes back into its own gap (`shelfBookOf`, `bookTravel.test.ts`). The screen is copied onto the book's page both ways (`seenCopy`), and the

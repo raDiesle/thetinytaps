@@ -157,5 +157,5 @@ test("the room dims round the book picked, by the opacity of one layer under the
   const rule = css.slice(css.indexOf(".bt-hush {"), css.indexOf("}", css.indexOf(".bt-hush {")));
   expect(rule).toContain("will-change: opacity");
   expect(rule).toContain("pointer-events: none");
-  expect(rule).not.toMatch(/animation|transition|filter/);
+  expect(rule).not.toMatch(/animation|transition|filter|gradient|url\(/);
 });
