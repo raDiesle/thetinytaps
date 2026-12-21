@@ -13,7 +13,7 @@ import {
 import { Link, useNavigate } from "react-router";
 import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
-import { armMenu, loadMenu, openMenuAt, RoomSearch } from "@/components/SiteSearch";
+import { RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
 import { TrophySign } from "@/components/TrophySign";
 import { VideoMark } from "@/components/VideoMark";
@@ -331,10 +331,13 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
     };
   }, []);
 
+  /** Takes `book` out of the shelf from the element `from` (its box on the board) and opens it. */
+  const takeFrom = (book: ShelfBook, from: HTMLElement) =>
+    takeOutBook(from, () => navigate(book.href, book.state === undefined ? undefined : { state: book.state }));
   const take = (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    takeOutBook(e.currentTarget, () => navigate(book.href, book.state === undefined ? undefined : { state: book.state }));
+    takeFrom(book, e.currentTarget);
   };
 
   const layout = plan?.layout;
@@ -410,7 +413,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                   >
                     {cell.books?.map((b) =>
                       PLACES[b][0].colour ? (
-                        <DailyGroup key={PLACES[b][0].id} books={PLACES[b]} take={take} />
+                        <DailyGroup key={PLACES[b][0].id} books={PLACES[b]} take={take} takeFrom={takeFrom} />
                       ) : PLACES[b][0].toy ? (
                         <ShelfToy key={PLACES[b][0].id} book={PLACES[b][0]} />
                       ) : (
@@ -468,7 +471,15 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
  * the routines left of them (user request, 8 December 2026): each rail spans its own books, measured in the page
  * (`useGroupRails`), since the calendar's width and the books' depend on the screen.
  */
-function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
+function DailyGroup({
+  books,
+  take,
+  takeFrom,
+}: {
+  books: ShelfBook[];
+  take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void;
+  takeFrom: (book: ShelfBook, from: HTMLElement) => void;
+}) {
   const t = useT();
   const name = t(CATEGORIES.find((c) => c.id === books[0].world)?.title ?? books[0].title);
   const ordered = inShelfOrder(books);
@@ -484,7 +495,7 @@ function DailyGroup({ books, take }: { books: ShelfBook[]; take: (book: ShelfBoo
           book.calendar ? (
             <ShelfCalendar key={book.id} book={book} onClick={take(book)} />
           ) : book.stack ? (
-            <ShelfStack key={book.id} book={book} take={take} />
+            <ShelfStack key={book.id} book={book} take={take} takeFrom={takeFrom} />
           ) : book.volumes ? (
             <BookBundle key={book.id} volumes={book.volumes} take={take} />
           ) : (
@@ -552,10 +563,19 @@ let lastSort: StorySort | undefined;
  * every few seconds and a small glint flashes on its corner – besides the trophy sign's glints the one thing on the
  * shelf that moves by itself (user decision, 21 December 2026), so grown-ups find all the stories. A tap on a book takes
  * it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies as the stories' book – and opens the game
- * at that sort's cards (`openSort`). A tap on the tag opens the shelf's menu
- * (`RoomSearch`) scrolled to the Everyday Stories, where every story stands at once (user request, 8 December 2026).
+ * at that sort's cards (`openSort`). A tap on the tag takes the pile's top book and opens the stories' own menu at its
+ * top, with every sort and story in their groups – never the shelf's menu (`RoomSearch`), whose map it opened until 21
+ * December 2026 (user request: „man soll das normale Menü der Stories sehen, nicht das Such-Menü“).
  */
-function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
+function ShelfStack({
+  book,
+  take,
+  takeFrom,
+}: {
+  book: ShelfBook;
+  take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void;
+  takeFrom: (book: ShelfBook, from: HTMLElement) => void;
+}) {
   const t = useT();
   const back = lastSort ?? STACK_SORTS[0];
   const tag = t(book.spineTitle ?? book.title);
@@ -568,13 +588,16 @@ function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) =
         type="button"
         className="shelf-story-tag"
         data-light={light || undefined}
-        aria-haspopup="dialog"
         title={tag}
         data-tap
-        onPointerDown={loadMenu}
-        onPointerEnter={loadMenu}
-        onPointerUp={() => armMenu(book.href)}
-        onClick={() => openMenuAt(book.href)}
+        {...loadOnIntent(book.href)}
+        onClick={(e) => {
+          // The top book, right under the tag, flies – and is the one the way back puts on the pile again.
+          const top = e.currentTarget.parentElement?.querySelector<HTMLElement>(".shelf-story-book");
+          if (!top) return;
+          lastSort = STACK_SORTS[0];
+          takeFrom(book, top);
+        }}
       >
         <TagLines text={tag} />
       </button>

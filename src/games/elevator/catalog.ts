@@ -1,5 +1,6 @@
 import { type ComponentType, createElement } from "react";
 import type { TargetLanguage } from "@/content/targetLanguages";
+import type { Localized } from "@/lib/language";
 import { type LazyPart, lazyPart } from "@/lib/lazyPart";
 import type { Film } from "./film/types";
 import type { TrailLevel } from "./trail/types";
@@ -40,6 +41,16 @@ export type CardEntry = {
       film: () => Promise<Film>;
     }
 );
+
+/**
+ * The names of the card groups: which levels ride the lift in the house, which walk through the world, which are films.
+ * Here with the catalog, so the shelf's menu groups the levels alike without loading the game (SearchSheet.tsx).
+ */
+export const CARD_KINDS: Record<CardEntry["kind"], Localized> = {
+  lift: { de: "🛗 Aufzug", ru: "🛗 Лифт", en: "🛗 Elevator", zh: "🛗 电梯", hi: "🛗 लिफ़्ट", es: "🛗 Ascensor", ar: "🛗 المصعد" },
+  trail: { de: "🚶 Laufen", ru: "🚶 Пешком", en: "🚶 Walking", zh: "🚶 走路", hi: "🚶 पैदल", es: "🚶 A pie", ar: "🚶 مشيًا" },
+  film: { de: "🎬 Filme", ru: "🎬 Фильмы", en: "🎬 Films", zh: "🎬 电影", hi: "🎬 फ़िल्में", es: "🎬 Películas", ar: "🎬 أفلام" },
+};
 
 /** Every story of the game in play order: the films first, then the lift stories, then the trail levels (user requests,
  * 3 December 2026: „Filme“ before „Laufen“; 10 December 2026: „Filme“ before „Aufzug“). */

@@ -17,7 +17,8 @@ export const formatTime = (seconds: number) => {
 
 /** What the bar shows: the song's parts while it sings, else the ten pictures read aloud one after the other. */
 export type StripShows =
-  { kind: "song"; parts: readonly number[]; position: () => number | null | undefined; length: () => number | null } | { kind: "read"; shown: number };
+  | { kind: "song"; parts: readonly number[]; position: () => number | null | undefined; length: () => number | null }
+  | { kind: "read"; shown: number };
 
 /** One step of the bar: its picture small beside a groove that fills as it goes by, the one on now taller with a golden ring. */
 function Step({ id, now, done, title, onPick }: { id: string; now: boolean; done: number; title: string; onPick: () => void }) {
