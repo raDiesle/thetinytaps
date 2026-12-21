@@ -84,6 +84,7 @@ describe("Geschichten aus dem Alltag", () => {
 
   // U-26: every story has a search page of its own, found only once players can read it – while a picture is missing the
   // built game leaves the story out (`withPictures`), so its page waits in `WAITING_PATHS`, noindex and out of the sitemap.
+  // A short story made long (`KEPT_PAGES`) is read as the short one until its new pictures are made, so its page stays found.
   test("a story's own search page is found exactly once all its pictures are there", () => {
     for (const story of EVERYDAY_STORIES) {
       const path = `/alltagsgeschichten/${story.id}/`;
@@ -91,7 +92,10 @@ describe("Geschichten aus dem Alltag", () => {
         SEO_TEXTS.some((page) => page.path === path),
         path,
       ).toBe(true);
-      const shown = pagesOf(story).every((page) => existsSync(pictureFile(story, page)));
+      const kept = KEPT_PAGES[story.id];
+      const shown = pagesOf(story)
+        .filter((page) => !kept || kept.includes(page.id))
+        .every((page) => existsSync(pictureFile(story, page)));
       expect(
         SEO_PAGES.some((page) => page.path === path),
         path,
