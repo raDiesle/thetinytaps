@@ -52,6 +52,7 @@ import {
   PICTURE_IN_CODE,
   sceneModuleFor,
   sceneModules,
+  startHealer,
   textsPreload,
 } from "./pageStart";
 import { type AltTexts, picturesOf, SHARE_FOLDER, SHARE_SIZE, shareFile, sharedPicture, shareNames } from "../src/content/sharePictures";
@@ -855,7 +856,9 @@ const BUILD_TIME_TAG = `<meta name="build-time" content="${new Date().toISOStrin
 const bundled = replaceOnce(await (site.get("index.html") as Blob).text(), '<link rel="stylesheet"', `${fontPreload}<link rel="stylesheet"`);
 // With the media host, the browser opens its connection early: a game's first line comes from there.
 const mediaLinks = mediaOrigin() ? [`<link rel="preconnect" href="${mediaOrigin()}" crossorigin />`] : [];
-const template = replaceOnce(bundled, "</head>", `${[BUILD_TIME_TAG, ...APP_LINKS, ...mediaLinks, ...ANALYTICS].join("")}</head>`);
+// The start's healer stands first in the head, so it hears a start script or stylesheet failing (startHealer).
+const healed = replaceOnce(bundled, "<head>", `<head>${startHealer()}`);
+const template = replaceOnce(healed, "</head>", `${[BUILD_TIME_TAG, ...APP_LINKS, ...mediaLinks, ...ANALYTICS].join("")}</head>`);
 site.set("index.html", template);
 const changed = await writeSite(site);
 const built = walkOut(site);

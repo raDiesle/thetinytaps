@@ -161,3 +161,21 @@ export function textsPreload(chunks: Record<string, string[]>, address: string, 
  * build (November 2026; `buildTools.test.ts`).
  */
 export const PICTURE_IN_CODE = /static\/[\w.-]+\.(?:webp|png|jpe?g|svg|woff2?)(?![\w.-])/g;
+
+/** How long after one healing reload a page waits before it may try another (sessionStorage, per tab). */
+export const HEAL_GAP_MS = 60_000;
+
+/**
+ * A little script for the very top of a built page's head that heals a start that failed: when one of the site's own
+ * scripts, module preloads or stylesheets fails to load before the page has loaded, it fetches the page anew past
+ * every cache and starts it again, by itself. A visitor never has to reload by hand (user request, 21 December 2026:
+ * a page GitHub served wrongly for a few minutes stayed on screens with a 404 for its start script, and a page kept by
+ * the browser after a deploy names files the deploy removed). Only the site's own files count – an ad blocker stopping
+ * the analytics scripts is no failed start – and only until the page's load event: what a game loads later is the
+ * error page's to handle (`PageErrorBoundary`). It reloads at most once every HEAL_GAP_MS, so a file that stays
+ * missing (offline, a broken deploy) never loops; without sessionStorage it does nothing.
+ */
+export function startHealer() {
+  const code = `(function(k,g){var on=1,f=function(e){var t=e.target,u=t&&(t.src||t.href),l;if(!on||!u||!/^(SCRIPT|LINK)$/.test(t.tagName)||t.tagName==="LINK"&&!/modulepreload|stylesheet/.test(t.rel))return;try{if(new URL(u,location.href).origin!==location.origin)return;l=+sessionStorage.getItem(k)||0;if(Date.now()-l<g)return;sessionStorage.setItem(k,String(Date.now()))}catch(x){return}on=0;var r=function(){location.reload()};try{fetch(location.href,{cache:"reload",credentials:"same-origin"}).then(r,r)}catch(x){r()}};addEventListener("error",f,true);addEventListener("load",function(){on=0})})(${JSON.stringify("tinytaps.startHealed")},${HEAL_GAP_MS})`;
+  return `<script>${code}</script>`;
+}

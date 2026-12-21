@@ -100,7 +100,7 @@ function worker(
   const requests: { url: string; cache?: string; mode?: string }[] = [];
   class FakeRequest {
     url: string;
-    constructor(url: string, init?: { cache?: string; mode?: string }) {
+    constructor(url: string | { url: string }, init?: { cache?: string; mode?: string }) {
       this.url = address(url);
       requests.push({ url: this.url.replace(SCOPE, ""), cache: init?.cache, mode: init?.mode });
     }
@@ -144,9 +144,9 @@ function worker(
       return response?.text();
     },
     /** What the worker answers for a page opened at `path`. */
-    open: async (path: string) => {
+    open: async (path: string, cache = "default") => {
       // A page doesn't wait for the network the worker keeps waiting for in the background.
-      const response = await dispatch("fetch", { request: { url: SCOPE + path, method: "GET", mode: "navigate" } }, false);
+      const response = await dispatch("fetch", { request: { url: SCOPE + path, method: "GET", mode: "navigate", cache } }, false);
       if (!response) throw new Error("the worker left the page to the browser");
       return response.text();
     },
@@ -172,6 +172,17 @@ test("online, a page comes from the network with the newest build", async () => 
   const { open } = worker(async () => new Response("new build"), { store: withOldPage() });
   expect(await open("")).toBe("new build");
   expect(await open("zaehne/")).toBe("new build");
+});
+
+test("an ordinary visit asks past the browser's cache, a reload keeps the browser's own request (21 December 2026)", async () => {
+  // GitHub Pages lets the browser keep a page for 10 minutes: answered from there, a broken page GitHub served for a few
+  // minutes stayed on returning visitors' screens until they reloaded by hand.
+  const { open, requests } = worker(async () => new Response("new build"), { store: withOldPage() });
+  expect(await open("zaehne/")).toBe("new build");
+  expect(requests).toContainEqual({ url: "zaehne/", cache: "no-cache", mode: undefined });
+  const before = requests.length;
+  expect(await open("", "no-cache")).toBe("new build");
+  expect(requests.length).toBe(before);
 });
 
 test("offline, a page is the cached app", async () => {

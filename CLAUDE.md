@@ -1078,7 +1078,15 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
 - Updates: a page opened online always comes from the network, so it runs the newest build; the service worker answers
   it from its cache only offline, on an error status or after 3 s without an answer (`src/sw.js`, `sw.test.ts`). Never
   answer pages from the cache first: phones then kept the old build through several reloads, until the new worker had
-  downloaded every file in the background (user feedback, November 2026).
+  downloaded every file in the background (user feedback, November 2026). „From the network“ means past the browser's
+  own cache too: GitHub Pages lets it keep a page for 10 minutes, so the worker asks an ordinary visit's page with
+  `cache: "no-cache"` (a 304 when unchanged), and a broken page GitHub served for a few minutes otherwise stayed on
+  returning visitors' screens. **A visitor never has to reload by hand** (user request, 21 December 2026: „i do not
+  want to tell users to hard reload“): every built page starts with `startHealer` (`tools/pageStart.ts`), which, when
+  one of the site's own start scripts, preloads or stylesheets fails before the page has loaded, fetches the page past
+  every cache and starts it again – at most once a minute, so a file that stays missing never loops
+  (`pageStart.test.tsx`, `sw.test.ts`). A new way a start can fail is healed there, never answered with a note asking
+  the visitor to reload.
   An installed app that stays open looks for a new version every hour and when it comes back, and restarts with it
   only between games, while it is in the background on a menu: menu pages call `useUpdateBetweenGames()`
   (`src/lib/pwa.ts`) – a new menu page does too, a game never. Never restart or reload on a tap: restarting when a

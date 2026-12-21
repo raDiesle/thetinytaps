@@ -10,8 +10,10 @@ import {
   pageModules,
   pageTextsParts,
   sceneModuleFor,
+  startHealer,
   sceneModules,
   textsPreload,
+  HEAL_GAP_MS,
 } from "../tools/pageStart";
 import { SCENE_ENTRIES } from "./games/scenes/catalog";
 import { PageLoading } from "./components/PageLoading";
@@ -136,4 +138,60 @@ test("the texts' script stands before the stylesheet in every built page's head,
   const build = readFileSync(join(import.meta.dir, "..", "tools", "build.ts"), "utf8");
   expect(build).toMatch(/\$\{textsPreload\(texts, address, [^\n]*\)\}\$\{stylesheet\}/);
   expect(build).toContain("const stylesheet = '<link rel=\"stylesheet\"';");
+});
+
+/** Runs the start's healer in a fake page at https://site.test/zaehne/ and tells what it did. */
+function healerPage(stored: Map<string, string> = new Map()) {
+  const listeners: Record<string, ((event: { target: unknown }) => void)[]> = {};
+  const did: string[] = [];
+  const code = startHealer().replace(/^<script>|<\/script>$/g, "");
+  new Function("addEventListener", "location", "sessionStorage", "fetch", code)(
+    (type: string, listener: (event: { target: unknown }) => void) => {
+      listeners[type] = [...(listeners[type] ?? []), listener];
+    },
+    { href: "https://site.test/zaehne/", origin: "https://site.test", reload: () => did.push("reload") },
+    { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => void stored.set(key, value) },
+    (url: string, init: { cache: string }) => {
+      did.push(`fetch ${url} ${init.cache}`);
+      return Promise.resolve();
+    },
+  );
+  const fire = (type: string, target: unknown = {}) => {
+    for (const listener of listeners[type] ?? []) listener({ target });
+  };
+  return { did, fire, stored, settle: () => new Promise((resolve) => setTimeout(resolve, 0)) };
+}
+
+test("a start script of the site's own that fails to load fetches the page past every cache and starts it again (21 December 2026)", async () => {
+  const page = healerPage();
+  page.fire("error", { tagName: "SCRIPT", src: "https://site.test/src/index.tsx" });
+  await page.settle();
+  expect(page.did).toEqual(["fetch https://site.test/zaehne/ reload", "reload"]);
+  // The page that comes then fails again at once: it waits HEAL_GAP_MS, so a missing file never loops.
+  const again = healerPage(page.stored);
+  again.fire("error", { tagName: "LINK", rel: "modulepreload", href: "/static/index.ab12.js" });
+  await again.settle();
+  expect(again.did).toEqual([]);
+  expect(HEAL_GAP_MS).toBeGreaterThanOrEqual(30_000);
+});
+
+test("the healer leaves alone what is no failed start: other hosts' scripts, pictures, icons, and everything after load", async () => {
+  const page = healerPage();
+  page.fire("error", { tagName: "SCRIPT", src: "https://cloud.umami.is/script.js" });
+  page.fire("error", { tagName: "IMG", src: "https://site.test/static/cover.ab12.webp" });
+  page.fire("error", { tagName: "LINK", rel: "icon", href: "/favicon.png" });
+  page.fire("load");
+  page.fire("error", { tagName: "SCRIPT", src: "https://site.test/static/zaehne.ab12.js" });
+  await page.settle();
+  expect(page.did).toEqual([]);
+  // A stylesheet of the site's own counts like a script.
+  const styled = healerPage();
+  styled.fire("error", { tagName: "LINK", rel: "stylesheet", href: "/static/index.ab12.css" });
+  await styled.settle();
+  expect(styled.did).toContain("reload");
+});
+
+test("every built page starts with the healer, first in its head", () => {
+  const build = readFileSync(join(import.meta.dir, "..", "tools", "build.ts"), "utf8");
+  expect(build).toContain('replaceOnce(bundled, "<head>", `<head>${startHealer()}`)');
 });
