@@ -109,6 +109,7 @@ import {
   nextStepIn,
   PrintTips,
   STEP_ADDRESS,
+  STEP_TODO,
   STEP_WORDS,
   type StepNext,
   StepRow,
@@ -1306,7 +1307,7 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     expect(row).not.toContain("rw-step-nav");
     expect(row).not.toContain("onStep(after)");
     expect(row).toMatch(
-      /<nav className="rw-step-row"[^>]*>[\s\S]*<button[^>]*className="rw-step-back"[\s\S]*<\/button>\s*<NextButton step=\{step\} next=\{next\} \/>\s*<ol className="rw-stepper">/,
+      /<nav className="rw-step-row"[^>]*>[\s\S]*<button[^>]*className="rw-step-back"[\s\S]*<\/button>\s*<NextButton step=\{step\} next=\{next\} \/>[\s\S]*<div className="rw-stepper-wrap"[\s\S]*<ol className="rw-stepper">/,
     );
     // One back on every step but the first, whose place stays unseen so the steps never move.
     const render = (step: WizardStep, next?: StepNext) =>
@@ -1334,7 +1335,9 @@ describe("the wizard asks the kind, then the view, each with a preview", () => {
     const rule = css.match(/\n\.rw-step-row \.rw-step-next \{([^}]*)\}/)?.[1] ?? "";
     expect(Number(rule.match(/--rw-next-h: (\d+)px;/)?.[1])).toBeGreaterThanOrEqual(50);
     expect(rule).toContain("height: var(--rw-next-h);");
-    expect(rule).toContain("margin: calc((var(--rw-step-back-h, 40px) - var(--rw-next-h)) / 2)");
+    // Centred on the line through the rounds, as „Zurück“ is (`--rw-line`).
+    expect(rule).toContain("margin: calc(var(--rw-line) - var(--rw-next-h) / 2)");
+    expect(css).toContain("margin: calc(var(--rw-line) - var(--rw-step-back-h, 40px) / 2) 0 0;");
     expect(rule).toContain("background: var(--rw-next);");
     expect(css.match(/\n\.rw-option-next \{([^}]*)\}/)?.[1]).toContain("background: var(--rw-next);");
     expect(css).toMatch(/\.rw-step-next-lit \.rw-step-next-glow \{\s*opacity:/);
@@ -1816,6 +1819,32 @@ describe("the editor on phones and tablets (user feedback, 5 December 2026)", ()
     expect(css).not.toMatch(/\.rw-stepper-step \+ \.rw-stepper-step::before/);
     expect(css).not.toMatch(/\.rw-stepper-now > span \{/);
     expect(css).toMatch(/\.rw-stepper-now \.rw-stepper-dot \{[^}]*--dot: var\(--rw-step-ring\);[^}]*background: var\(--sunshine\);/);
+  });
+
+  // User request, 21 December 2026: „vor allem auf PC … damit der User weiß, dass es ein Wizard ist und er Schritt für
+  // Schritt auswählen muss … den Schritt Bearbeiten hervorheben … alle Schritte, die mit Drucken zu tun haben,
+  // kategorisiert … einen Satz bei jedem Wizard-Stepper, was zu tun ist“.
+  test("the stepper says what to do on the step shown, groups the steps for paper and marks „Bearbeiten“", () => {
+    const steps: WizardStep[] = ["kind", "span", ...makeSteps(true, true)];
+    for (const step of steps) {
+      expect(Object.keys(STEP_TODO[step]).sort(), step).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
+      // A sentence saying what to do, not a word: the stepper's word already names the step.
+      for (const text of Object.values(STEP_TODO[step])) expect(text.length, `${step}: ${text}`).toBeGreaterThan(12);
+    }
+    const html = (step: WizardStep) => renderToStaticMarkup(createElement(StepRow, { steps, step, onStep: () => {} }));
+    // The bubble: „Step 3 of 9“ and the step's sentence, its point under the step shown.
+    expect(html("edit")).toContain(`Step 3 of ${steps.length}`);
+    expect(html("edit")).toContain(STEP_TODO.edit.en);
+    expect(html("edit")).toContain("rw-step-todo rw-step-todo-edit");
+    expect(html("print")).toContain(STEP_TODO.print.en);
+    expect(html("kind")).toContain("--rw-at:0");
+    // Two groups, as wide as their steps: the chart made (Art to Stil), then used and printed (Nutzung to Anleitung).
+    const spans = [...html("kind").matchAll(/rw-stepper-group-(make|print)" style="grid-column:span (\d+)"/g)].map((m) => `${m[1]}${m[2]}`);
+    expect(spans).toEqual(["make4", `print${steps.length - 4}`]);
+    // A pencil on the round of „Bearbeiten“ alone, on every step shown.
+    for (const step of steps) expect(html(step).match(/rw-stepper-pencil/g), step).toHaveLength(1);
+    const css = read("rewards.css");
+    expect(css).toMatch(/\.rw-step-todo::before \{[^}]*inset-inline-start: calc\(\(var\(--rw-at\) \+ 0\.5\) \/ var\(--rw-steps\) \* 100%/);
   });
 
   test("every step of the stepper has one word in every app language", () => {

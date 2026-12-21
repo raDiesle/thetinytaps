@@ -259,7 +259,8 @@ Bild“ or „Kreise unter dem Bild“, a month Kalender, Tabelle or Wochen), it
 (`LookPic`) like the frames, its name and hint in the tooltip (user request, 7 December 2026: „Darstellung in
 Schritt 2 soll verschoben werden zur ‚Stil‘-Seite“ – from 6 December it stood under the views of „Ansicht“; never ask
 it there again, `rewards.test.ts`). **No question stands over their cards** (user request, 6 December 2026: „ist selbsterklärend“): „Was möchten
-Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips. The cards are
+Sie erstellen?“ and „Welche Ansicht?“ are only read out (`OptionRow bare`) and name the steps' tooltips; what to do
+there stands once, in the stepper's bubble (below). The cards are
 low – the name on top, the big radio beside a small drawing under it, a short line – so the preview below is seen with
 them (same request: „nicht so viel Höhe, damit man mehr der Vorschau sieht“). **Once answered, the step „Bearbeiten“ never offers them again** (user request, 6 December 2026; for a chart in use
 too since 7 December 2026): no tabs of the kinds, no Zeitraum and no Darstellung in its box (the Darstellung is „Stil“'s) – only the chart's other
@@ -342,7 +343,19 @@ stepper** (`.rw-stepper`, user request, 6 December 2026: „ein schöner Wizard-
 Schritt beschreibt“): every step as a number in a round and one word (`STEP_WORDS`, one word in each of the seven
 languages, `rewards.test.ts`) – Art, Ansicht (only where the kind has views), Bearbeiten (the chart's content: user
 request, 6 December 2026, never „Inhalt“), Stil, Nutzung, Karten (where cards are a choice), Format, Drucken,
-Anleitung. **Nothing in the row moves from step to step, and the line is one** (user feedback, 6 December
+Anleitung. **The stepper shows plainly that this is a wizard, step by step** (user request, 21 December 2026, „vor
+allem auf PC“: „damit der User weiß, dass es ein Wizard ist und er Schritt für Schritt auswählen muss, bis er die
+Aktionen im passenden Schritt bearbeiten kann … es muss klar sein, was im jeweiligen Schritt gemacht werden muss“): on a
+tablet or computer its rounds are big (`--rw-step-ring` 52 px on `.rw-step-row`), and **under it a bubble points at the
+step shown** (`.rw-step-todo`, its point at `--rw-at` of `--rw-steps`) with „Schritt 3 von 9“ on a dark tag and one
+sentence of what to do there – pick an option and click „Weiter“, change the chart right on it, save or print
+(`STEP_TODO`, one sentence per step in every app language; a new step gets its sentence, `rewards.test.ts`). The steps
+stand in **two groups**, bands behind their rounds with a name and a sign on top (`STEP_GROUPS`): „Plan gestalten“ with
+the pencil, warm yellow, from Art to Stil, and „Nutzen & drucken“ with the printer, sky blue, from Nutzung to Anleitung –
+so everything for paper is plainly one part; the track runs on through both. **„Bearbeiten“ carries a pencil** on its
+round in every state (`.rw-stepper-pencil`), the step where the chart itself is changed, and its bubble is a deeper
+yellow. On a phone (shorter side below 600 px) the bands stay without their names and the bubble stays out, so the row
+keeps its height above the chart. **Nothing in the row moves from step to step, and the line is one** (user feedback, 6 December
 2026: „dass die Position wandert … und dass die Linie nicht zusammenhängend mit jedem Schritt ist, ist komisch … aktueller
 Schritt nicht deutlich genug“): the steps are grid columns of one width, each round centred on the same line
 (`--rw-step-ring`) with its word under it, and one unbroken track runs from round to round behind them (each step's
