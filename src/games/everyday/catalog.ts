@@ -280,7 +280,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "verschieden",
     emoji: "🌈",
     sort: "alltag",
-    pages: "gruppe gross brille sprachen schwanz raeder ball hoch tunnel zug kreis",
+    pages:
+      "gruppe gross brille sprachen schwanz raeder brillefrage klein leise hallo nachsagen kitawort ball hoch tunnel zug baeren nicht allein ellakommt sagen auch springen alle sandkasten ellafrage rand burg malen wand kreis",
     load: () => import("./different").then((m) => m.DIFFERENT),
   },
   {
