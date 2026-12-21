@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use } from "react";
+import { createContext, memo, type ReactNode, use } from "react";
 import { DEV } from "@/lib/buildInfo";
 import encouragePictures from "../encourage/bilder/*.webp?glob";
 import needPictures from "../feelings/bilder/brauche-*.webp?glob";
@@ -27,10 +27,10 @@ const FOLDERS = {
 const FOLDER_PATHS = { own: "printables", poster: "encourage", feelings: "feelings", kita: "kitastory" };
 
 /** The url of a painted picture, or undefined while it is not made. */
-export const pictureUrl = (pic: Pic) => ("draw" in pic ? undefined : FOLDERS[pic.from].get(pic.file));
+const pictureUrl = (pic: Pic) => ("draw" in pic ? undefined : FOLDERS[pic.from].get(pic.file));
 
 /** Whether a tile's picture is there: drawn, or painted and made. */
-export const hasPicture = (pic: Pic) => "draw" in pic || pictureUrl(pic) !== undefined;
+const hasPicture = (pic: Pic) => "draw" in pic || pictureUrl(pic) !== undefined;
 
 /** Whether every picture a sheet shows is there: the built site leaves a sheet out until then. */
 export const sheetComplete = (sheet: Sheet) => sheetItems(sheet).every((item) => hasPicture(item.pic));
@@ -210,7 +210,7 @@ const SOURCES = [
 ];
 
 /** P-05: why these sentences, for grown-ups, one page to read. */
-export function WhyPage() {
+function WhyPage() {
   const w = useWords();
   return (
     <Page title={w("sheetWhy")} className="prn-page-read">
@@ -337,10 +337,13 @@ function PartPages({ part }: { part: Part }) {
   }
 }
 
-/** Every page of a sheet, in print order. */
-export function SheetPages({ sheet }: { sheet: Sheet }) {
+/**
+ * Every page of a sheet, in print order. Sheets are fixed data, so scrolling the long page (which names the sheet in
+ * view) or printing another sheet never draws these pages again (`memo`); a new language still does, through `useWords`.
+ */
+export const SheetPages = memo(function SheetPages({ sheet }: { sheet: Sheet }) {
   return sheet.parts.map((part, i) => <PartPages key={i} part={part} />);
-}
+});
 
 /** How many A4 pages a sheet prints. */
 export const pageCount = (sheet: Sheet) =>
