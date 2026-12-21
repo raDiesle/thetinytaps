@@ -30,3 +30,11 @@ test("on a phone the table of contents shows no dots and no page numbers", () =>
   expect(phone).toBeDefined();
   expect(phone).toMatch(/^\s*\.toc \{[^}]*\}\s*\.toc-dots,\s*\.toc-page \{\s*display: none;/);
 });
+
+// A game's blurb stood cut off under its name on wide screens („Verstecke, Futter…“) and said nothing the picture
+// didn't (user request, 21 December 2026): a line of the table of contents is its picture and its name only.
+test("a table of contents' line shows no blurb under the name", () => {
+  const source = readFileSync(new URL("./BookContents.tsx", import.meta.url), "utf8");
+  expect(source).not.toContain("blurb");
+  expect(readFileSync(new URL("../styles/book.css", import.meta.url), "utf8")).not.toContain("toc-blurb");
+});

@@ -331,23 +331,6 @@
   -webkit-box-orient: vertical;
 }
 
-/* One line for grown-ups, only where the line is tall and wide enough to read it beside the name. */
-.toc-blurb {
-  display: none;
-  overflow: hidden;
-  font-size: min(13cqh, 3.6cqw);
-  line-height: 1.25;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  opacity: 0.75;
-}
-
-@container (min-height: 120px) and (min-width: 520px) {
-  .toc-blurb {
-    display: block;
-  }
-}
-
 /* The dots leading the eye from the name to its page. */
 .toc-dots {
   flex: 1 1 1.5em;
@@ -415,10 +398,6 @@
     .toc-title {
       font-size: calc(max(15px, min(6.4cqw, 9cqh)) * var(--name-fit, 1));
       -webkit-line-clamp: 1;
-    }
-
-    .toc-blurb {
-      display: none;
     }
 
     .toc-dots,
@@ -526,10 +505,6 @@
       line-height: 1.2;
       white-space: nowrap;
       -webkit-line-clamp: 1;
-    }
-
-    .toc-blurb {
-      display: none;
     }
   }
 }

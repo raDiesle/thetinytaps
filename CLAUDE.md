@@ -1322,7 +1322,8 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   were clutter behind the menu and were taken out (`Worlds.test.ts`); never bring back a drawn thing there.
   Every card has a `blurb`: one short line for grown-ups, shown only on tablets and computers with room for it – never
   on a picture book's cover, which shows its title and picture alone (user request, 17 December 2026; there the line is
-  only the tooltip).
+  only the tooltip), nor under a name in a book's table of contents, where it stood cut off with „…“ and said nothing
+  the picture didn't (user request, 21 December 2026: „Verstecke, Futter…“ in Zuordnen; `BookContents.test.ts`).
 - A game still being built is marked `unfinished: true` in `CATEGORIES` (user decision, November 2026): it stands
   neither on the shelf nor in its book, its page carries `noindex` and stays out of the sitemap (its texts wait in
   the `seo.<lang>.ts` files), and it is reached only from „🚧 In Arbeit“ on `/management/`, where its ✕ leads back.

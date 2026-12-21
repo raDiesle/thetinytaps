@@ -95,7 +95,6 @@ function ContentsLine({ game, page, from }: { game: Game; page?: number; from?: 
   const name = (
     <span className="toc-name">
       <span className="toc-title">{title}</span>
-      <span className="toc-blurb">{t(game.blurb)}</span>
     </span>
   );
   return (
