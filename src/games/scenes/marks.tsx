@@ -1,4 +1,4 @@
-import { useMemo, type PointerEvent } from "react";
+import { memo, useMemo, type PointerEvent } from "react";
 import { pick, useAppLanguage } from "@/lib/language";
 import { sceneEntry } from "./catalog";
 import { SCENE_PHRASES } from "./phrases";
@@ -77,9 +77,10 @@ const BADGE_R = 13;
 
 /**
  * Keys mode: each item's key in a little bubble next to it. The bubble of the
- * item that was just started lights up, so the child sees where to look.
+ * item that was just started lights up, so the child sees where to look. Drawn
+ * again only when a badge lights up, not at every tap of the picture.
  */
-export function KeyBadges({ scene, keyOf, lit }: { scene: Scene; keyOf: Map<string, string>; lit: Lit | null }) {
+export const KeyBadges = memo(function KeyBadges({ scene, keyOf, lit }: { scene: Scene; keyOf: Map<string, string>; lit: Lit | null }) {
   const spots = useMemo(() => badgeSpots(scene, BADGE_R), [scene]);
   return (
     <g className="scene-keys" aria-hidden>
@@ -100,7 +101,7 @@ export function KeyBadges({ scene, keyOf, lit }: { scene: Scene; keyOf: Map<stri
       })}
     </g>
   );
-}
+});
 
 /**
  * Where the key badges go: just outside each item, at the spot that covers the
@@ -144,12 +145,12 @@ function badgeSpots(scene: Scene, r: number): [number, number][] {
   });
 }
 
-/** The item drawn on its own, for the find question. */
-export function Thumbnail({ item }: { item: SceneItem }) {
+/** The item drawn on its own, for the find question; drawn once per question, not again at every tap of the picture. */
+export const Thumbnail = memo(function Thumbnail({ item }: { item: SceneItem }) {
   const [x, y, w, h] = item.box;
   return (
     <svg className="find-thumb" viewBox={`${x} ${y} ${w} ${h}`} aria-hidden>
       <item.Art />
     </svg>
   );
-}
+});
