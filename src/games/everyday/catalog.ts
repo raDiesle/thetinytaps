@@ -199,21 +199,24 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "wiedergut",
     emoji: "🏰",
     sort: "wut",
-    pages: "bauen schaufel schubsen kaputt abstand atmen sagen eimer neu muschel",
+    pages:
+      "bauen schaufel schubsen kaputt abstand atmen sagen eimer neu muschel tschuess abend geholfen ueben schlafen regen zug nichtfreund traenen knien luft woerter idee freunde kuchen heiss stopp sagt zusammen mia",
     load: () => import("./makingUp").then((m) => m.MAKING_UP),
   },
   {
     id: "allein",
     emoji: "🧩",
     sort: "wut",
-    pages: "jacke klemmt wirft wartet fragen nochmal zipp geschafft puzzle hilfst",
+    pages:
+      "jacke klemmt wirft wartet fragen nochmal zipp geschafft puzzle hilfst morgen klett atmen druecken fertig malen knuellen socke hinwerfen schwer schoss sockehilfe sonne wand rad knifflig fragt versucht klack",
     load: () => import("./allByMyself").then((m) => m.ALL_BY_MYSELF),
   },
   {
     id: "anschnallen",
     emoji: "🚗",
     sort: "unterwegs",
-    pages: "packen bescheid steif sehen wahl klettern klick teddy fahren ankommen stolz",
+    pages:
+      "packen bescheid steif sehen wahl klettern klick teddy fahren ankommen stolz blumen spaet festhalten weinen verstehen heben papaklick schlafen morgen plan kissen teddywahl ueben winken traurig selbst papagurt tschuess",
     load: () => import("./buckleUp").then((m) => m.BUCKLE_UP),
   },
   {
