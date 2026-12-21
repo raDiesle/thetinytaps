@@ -395,6 +395,28 @@ const ONE_SWING =
 /** What comes back from page to page, so it stays the same – each only once. */
 function thingsOf(page: EverydayPage): string[] {
   const things: string[] = [];
+  // Told only „on the wooden bench at the back“, Gemini sat Grandma on a stool, a second bench or the sandpit's edge on
+  // six of nineteen new playground pages of „First You, Then Me“, and on four of „Just Watching“ it drew a second bench in
+  // front for her while the playground's own stood empty behind, a second sandpit and a hole dug in the grass beside it
+  // (21 December 2026): on the playground, its one bench and one sandpit are said again on every page naming them.
+  if (page.place === "spielplatz" && /\bbench\b/.test(page.picture))
+    things.push(
+      "Whoever sits on the bench sits on the playground's one wooden bench at the back, at its place in the first reference picture – no stool, chair, second bench or the sandpit's edge is added as a seat, no bench stands in front, and the bench is never left empty while someone sits elsewhere.",
+    );
+  if (page.place === "spielplatz" && /\bsand(pit)?\b/.test(page.picture))
+    things.push(
+      "There is one single sandpit with a low wooden edge, at its place in the first reference picture, and every digging, hole or sand heap is inside it – never a second sandpit, never a hole in the grass.",
+    );
+  // Bruno's mattress went missing on two night pages of „The Big Shadow“, and Mama Bear's toy train changed its look
+  // between pages of „All by Myself“ (review, 21 December 2026).
+  if (/\bmattress\b/.test(page.picture) && page.place === "kinderzimmer")
+    things.push(
+      "Bruno's mattress is one low mattress with a red blanket on the round rug right beside Tapsi's bed, at the same place on every page; it is never left out.",
+    );
+  if (/toy train/.test(page.picture) && /wheel/.test(page.picture))
+    things.push(
+      "The toy train is one small wooden engine of natural wood with a blue roof and four red wheels – one of them comes loose – the same on every page; there is only one.",
+    );
   if (/teddy/.test(page.picture)) things.push("The teddy is Bruno's small brown plush teddy bear, a toy, not a living bear; there is only one.");
   if (/backpack/.test(page.picture)) things.push("The backpack is small and red; there is only one.");
   if (/car seat/.test(page.picture))
@@ -708,7 +730,7 @@ const DARK_BEARS_LOOK =
 
 /** Said where a story's own earlier page gives the bears' fur (`bearFurOf`): their colour as this story has drawn them. */
 const OWN_BEARS_LOOK =
-  "One reference picture is an earlier page of this same story with the bear family in it: it shows only the colour of their fur – Bruno, Mama Bear and Papa Bear keep exactly the fur colour they have there, Bruno's never lighter or darker than on that page. Take nothing else from it: not its room, light, poses or clothes.";
+  "One reference picture is an earlier page of this same story with the bear family in it: it shows only the colour of their fur – Bruno, Mama Bear and Papa Bear keep exactly the fur colour they have there, Bruno's never lighter or darker than on that page, even where another reference picture shows a bear lighter or darker: that one is wrong in its fur. Take nothing else from it: not its room, light, poses or clothes.";
 
 /** `GRANDMA_ONLY_LOOK` in a story whose bears keep the fur of its own pages (`OWN_BEARS`). */
 const GRANDMA_ONLY_LOOK_OWN =
@@ -759,14 +781,39 @@ function baseOf(story: EverydayStory, page: EverydayPage): EverydayPage | undefi
 }
 
 /**
+ * The old page of each story made long on the evening of 21 December 2026 (`OWN_BEARS`) whose bears the new pages take
+ * their fur from: its first page with the bear family. Named here, not searched for in `MADE`, so new pages put on `MADE`
+ * never become the reference of the pages after them. The stories missing here have no such page and take `DARK_BEARS`.
+ */
+const FUR_PAGE: Record<string, string> = {
+  pieks: "ehrlich",
+  traum: "nacht",
+  besuch: "kommt",
+  zuschauen: "ankommen",
+  fest: "ankommen",
+  wut: "bauen",
+  hauen: "sandkasten",
+  allein: "jacke",
+  anschnallen: "packen",
+  anziehen: "aufwachen",
+  probieren: "tisch",
+  troesten: "rutschen",
+  geschenk: "kuchen",
+  verschieden: "gruppe",
+  stopp: "spielen",
+  nachhause: "rutschen",
+  hoppel: "alt",
+};
+
+/**
  * The picture a story's bears take their fur from where the page they are drawn from doesn't show them: the dark family
- * (`DARK_BEARS`), or in a story made long on the evening of 21 December 2026 its own first made page with the bear family,
- * so Bruno keeps the colour its old pages gave him (U-43: never a few pages dark among lighter ones in one story). A story
- * drawn again whole (`REDONE`) and one with no such page yet take the dark family.
+ * (`DARK_BEARS`), or in a story made long on the evening of 21 December 2026 its own old page with the bear family
+ * (`FUR_PAGE`), so Bruno keeps the colour its old pages gave him (U-43: never a few pages dark among lighter ones in one
+ * story). A story drawn again whole (`REDONE`) and one with no such page take the dark family.
  */
 export function bearFurOf(story: EverydayStory): string {
   if (!OWN_BEARS.includes(story.id) || story.id in REDONE) return DARK_BEARS;
-  const own = pagesOf(story).find((p) => MADE.has(`${story.id}-${p.id}`) && BEAR_FAMILY.some((c) => p.cast.includes(c)));
+  const own = pagesOf(story).find((p) => p.id === FUR_PAGE[story.id]);
   return own ? pictureFile(story, own) : DARK_BEARS;
 }
 
@@ -954,6 +1001,162 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
 
 /** The pages whose pictures are made (`bilder/<story id>-<page id>.webp`); the others wait in the queue. */
 const MADE = new Set<string>([
+  // Made in the first round for the stories made long on 21 December 2026 and looked at.
+  "schatten-dunkel",
+  "schatten-morgen",
+  "schatten-platz",
+  "schatten-garten",
+  "schatten-pruefen",
+  "schatten-wind",
+  "schatten-wackeln",
+  "schatten-decke",
+  "schatten-mama_kommt",
+  "schatten-erinnern",
+  "schatten-fenster",
+  "schatten-tanzen",
+  "schatten-besuch",
+  "schatten-fragen",
+  "schatten-schlafen_beide",
+  "schatten-morgen_bruno",
+  "traum-aufhaengen",
+  "traum-angst",
+  "traum-plan",
+  "traum-selbst",
+  "traum-wunsch",
+  "traum-wieder",
+  "traum-kommt",
+  "traum-fest",
+  "traum-ruhig",
+  "traum-umdrehen",
+  "traum-bleiben",
+  "traum-troesten",
+  "traum-herz",
+  "traum-allein",
+  "traum-erzaehlt",
+  "gewitter-nass",
+  "gewitter-frage",
+  "gewitter-ueben",
+  "gewitter-korb",
+  "gewitter-hase",
+  "gewitter-weckt",
+  "silvester-bald",
+  "silvester-wach",
+  "silvester-rufen",
+  "silvester-da",
+  "silvester-selbst",
+  "silvester-summen",
+  "silvester-wieder",
+  "silvester-erzaehlt",
+  "silvester-einpacken",
+  "silvester-malen",
+  "silvester-zeigen",
+  "silvester-aufhaengen",
+  "hund-erzaehlen",
+  "hund-rennen",
+  "hund-nah",
+  "hund-stopp",
+  "hund-zurueck",
+  "hund-zittern",
+  "hund-atmen",
+  "hund-weit",
+  "hund-frage",
+  "hund-bank",
+  "hund-schauen",
+  "hund-winken",
+  "hund-zeigen",
+  "besuch-wieder",
+  "besuch-schnell",
+  "besuch-weinen",
+  "besuch-stopp",
+  "besuch-erschreckt",
+  "besuch-pfote",
+  "besuch-atmen",
+  "besuch-klatsch",
+  "besuch-schultern",
+  "besuch-umarmen",
+  "besuch-naechstes",
+  "zuschauen-fragen",
+  "zuschauen-morgen",
+  "zuschauen-fangen",
+  "zuschauen-weinen",
+  "zuschauen-benennen",
+  "zuschauen-daneben",
+  "zuschauen-emil",
+  "zuschauen-kennen",
+  "zuschauen-leise",
+  "zuschauen-kuchen2",
+  "zuschauen-so",
+  "zuschauen-erst",
+  "fest-vergessen",
+  "fest-ruhig",
+  "fest-naechstes",
+  "fest-sofort",
+  "fest-pause",
+  "fest-stolz",
+  "wut-ueben",
+  "wut-vorlaufen",
+  "wut-faellt",
+  "wut-sagen",
+  "wut-selbst",
+  "wut-allein",
+  "wut-weiter",
+  "hauen-ueben",
+  "hauen-turm",
+  "allein-morgen",
+  "allein-klett",
+  "allein-atmen",
+  "allein-druecken",
+  "allein-fertig",
+  "allein-malen",
+  "allein-knuellen",
+  "allein-socke",
+  "allein-hinwerfen",
+  "allein-schwer",
+  "allein-schoss",
+  "allein-sockehilfe",
+  "allein-sonne",
+  "allein-wand",
+  "allein-rad",
+  "allein-fragt",
+  "allein-versucht",
+  "allein-klack",
+  "anschnallen-blumen",
+  "anschnallen-spaet",
+  "anschnallen-festhalten",
+  "anschnallen-weinen",
+  "anschnallen-heben",
+  "anschnallen-papaklick",
+  "anschnallen-schlafen",
+  "anschnallen-morgen",
+  "anschnallen-plan",
+  "anschnallen-kissen",
+  "anschnallen-teddywahl",
+  "anschnallen-ueben",
+  "anschnallen-winken",
+  "anschnallen-traurig",
+  "anschnallen-selbst",
+  "anschnallen-papagurt",
+  "anschnallen-tschuess",
+  "abwechseln-bitte",
+  "abwechseln-bruno_sagt",
+  "abwechseln-danach",
+  "abwechseln-draengeln",
+  "abwechseln-fragen",
+  "abwechseln-fuenf",
+  "abwechseln-hintereinander",
+  "abwechseln-oma_rutsche",
+  "abwechseln-oma_troestet",
+  "abwechseln-rutsche",
+  "abwechseln-rutscht",
+  "abwechseln-weinen",
+  "schwimmbad-abend",
+  "schwimmbad-erzaehlen",
+  "schwimmbad-fragen",
+  "schwimmbad-waschbecken",
+  "wiedergut-abend",
+  "wiedergut-kuchen",
+  "wiedergut-regen",
+  "wiedergut-tschuess",
   "anschnallen-bescheid",
   "krank-heiss",
   "krank-buch",

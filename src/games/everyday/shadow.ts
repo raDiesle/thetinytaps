@@ -283,7 +283,7 @@ export const SHADOW: EverydayStory = {
           place: "kinderzimmer",
           cast: ["tapsi", "bruno"],
           picture:
-            "At night; Tapsi in pyjamas holds the small yellow flashlight, and Bruno in pyjamas holds up his paws in the beam, making a big round shadow bear head on the wall next to the blue bathrobe on its hook; Tapsi and Bruno both laugh out loud.",
+            "At night; Tapsi in pyjamas holds the small yellow flashlight, and Bruno in pyjamas kneels on his mattress on the rug and holds up his paws in the beam, making a big round shadow bear head on the wall next to the blue bathrobe on its hook; Tapsi and Bruno both laugh out loud.",
         },
         {
           id: "schlafen_beide",

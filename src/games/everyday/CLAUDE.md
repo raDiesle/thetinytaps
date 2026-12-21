@@ -186,9 +186,14 @@ gets its line there.
   so Bruno (and in „We're Moving“ Mama Bear) changes colour between rooms in „Papa Goes Away“, „Tapsi Feels Ill“, „Bye-Bye,
   Lotta!“, „Bruno Goes to Hospital“ and „We're Moving“ – whether to redraw their old pages dark is the user's call
   (U-43). The thirty stories made long the same evening (`OWN_BEARS` in `pictures.ts`) draw their new pages from the
-  story's own bears instead: `bearFurOf` gives each the story's first made page with the bear family as the fur's
+  story's own bears instead: `bearFurOf` gives each its old page with the bear family (`FUR_PAGE`, named so new pages never take its place) as the fur's
   reference (told so by `OWN_BEARS_LOOK`), and `DARK_BEARS` only where the story has no such page or is drawn again
-  whole (`REDONE`) – a story made longer later does the same, never a few pages dark among lighter ones.
+  whole (`REDONE`) – a story made longer later does the same, never a few pages dark among lighter ones. Where a story's old
+  pages already differ by place (in „Buckle Up!“ Bruno is dark at home and on the street but light at Grandma's and in
+  the car, in „The Family Party“ light in the little room and the car), a new page at such a place comes out like that
+  place's old page whatever the fur reference says, and is kept so: within one place the bears look alike. A new page
+  at a place no old page shows must match the fur reference (review, 21 December 2026: eleven new pages there came
+  out light and were drawn again, with `OWN_BEARS_LOOK` now calling a lighter reference wrong in its fur).
 - **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
   stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
   the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight
@@ -203,7 +208,9 @@ gets its line there.
   Never call such a pool „shallow“ in a place's or page's text, and never say its bottom shows through: Gemini then drew
   the water at Papa's knees or shins twice, his trunks dry above it, however often the page said „up to the waist“
   (21 December 2026) – the place says how deep it is in what one sees (the trunks under the surface, the edge at a
-  grown-up's chest).
+  grown-up's chest). The new page „fragen“ still came out knee-deep on its fourth try, Papa plainly standing in the
+  pool with his legs seen through the water: it was kept (21 December 2026) rather than drawn a fifth time, since it is
+  drawn right otherwise – look at it again if the pool's later pages show it much deeper.
 - **A picture shows what its sentence says, in the same place as the pages before** (user feedback, 21 December 2026,
   „Friends Again“: the push page showed the two building, a second sandpit stood where the slide was, a second red spade
   lay beside the one they fought over, the castle stood whole before they rebuilt it, and between the two calm pages
