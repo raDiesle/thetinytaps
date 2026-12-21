@@ -130,7 +130,18 @@ Twelve Rube Goldberg machines: one tap, and for about a minute one thing sets of
   scrubbing roof and bonnet clean and flinging a blob of foam onto the rinse arch's button. Out of the hall the car's
   aerial catches the blower's pull cord, the blower dries the car, and its air runs through the duct into the air dancer
   beside the road, who grows tall, dances and at the end bends over and taps the clean roof: the car's lights blink and
-  it shines. Rules: everything the car touches follows from its one way along the chain (`carX`), never a jump; the
+  it shines. Beside the chain run small stories, so it is never only one station after the other (user feedback, 21
+  December 2026: „nicht so geradlinig und vorhersehbar“): a blue tit rides the barrier's arm, flutters onto the car's
+  roof as the barrier lifts, rides along and is swept off by the entrance's flaps, flips over and sits ruffled on their
+  bar (`birdAt`, its contact with the first flap found from the flap's angle). The fox's window is open: the shower
+  splashes it in the face, it shakes its head, the window gets stuck half way up (`GLASS_STUCK`); the foam gives it a
+  white beard and it giggles, the brush tickles the car into a jiggle (`carBob`), the rinse washes the beard off, the
+  blower puffs its fur into a big fluffy ball, and the dancer's tap at the end shuts the window. The brush bends the
+  aerial back under it (`brushPress`, never into the bristles) and lets it twang up with a boing (`twangs`). The scenery
+  tells what each station does on a round picture sign, a mop leans in its bucket by the entrance, puddles lie under the
+  arches, the car starts in a mud puddle with muddy tracks behind it, and flowers stand beyond the exit. The foam is white
+  and puffy with soft pastel clouds inside (`Foam`): it was a white heap with pastel dots along its top, which read as
+  beads on the car (user feedback, 21 December 2026). Rules: everything the car touches follows from its one way along the chain (`carX`), never a jump; the
   brush, the blob and the dancer's arm are checked never to reach into the car (`carTop`, `carwash.test.ts`); the car
   stops with a gap before the dancer's fan box; no rainbow, soap bubbles floating up, propeller or conveyor belt, which
   other levels have.
@@ -390,6 +401,14 @@ Then a second part past the tree (`PART2`, `acornAt`, `beeAt`, `kiteAt`; a pure 
 - A thing rolling end over end (an egg) gets a rolling radius of its own, so it comes to rest lying flat, not on its tip.
 - A tall thing that tips onto a handle needs the handle to be a crosswise bar that only moves down: one that followed
   the knob sideways moved into the lid's swing (the Badezimmer's cistern chain).
+- **A machine is no straight line** (user feedback from the Waschanlage, 21 December 2026: „nicht so geradlinig und
+  vorhersehbar“): besides the chain of stations it has small surprises a child laughs at – an animal riding along and
+  thrown off, the driver reacting to each station (splashed, stuck, a foam beard, fluffed up), something that twangs
+  back –, each set off by the machine's own moves and tested like any link, and the scenery has details to discover.
+  They fit into the minute instead of adding seconds.
+- **Every thing reads as what it is to a small child**: foam is white and puffy, its colour only soft clouds inside,
+  never a row of coloured dots or rings, which read as beads (Waschanlage, user feedback, 21 December 2026); water is
+  blue drops and streams, mud brown blots. When the user asks what a thing is meant to be, it doesn't read: draw it anew.
 - Where a machine repeats one kind of thing (socks, crayons, puzzle pieces), each goes its own way in the same time
   (`SOCK_WAYS` in `tidy.ts`), never the same hop again and again.
 - Whatever flies or hops stays inside the world's picture, head included – under the circus tent's scalloped edge, below

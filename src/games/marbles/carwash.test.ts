@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { VIEW_H } from "./level";
 import {
   AERIAL,
+  BIRD,
+  BIRD_PERCH,
   BLOB_R,
   BLOWER,
   BRUSH,
@@ -16,9 +18,11 @@ import {
   CONVEYOR,
   CORD,
   DANCER,
+  FLAPS,
   FLOOR,
   FOAM,
   foamTop,
+  GLASS_STUCK,
   HALL,
   IN_BUCKET,
   PADDLE,
@@ -84,6 +88,65 @@ describe("Waschanlage", () => {
       wash.tDone,
     ];
     for (let i = 1; i < order.length; i++) expect({ i, after: order[i] > order[i - 1] }).toEqual({ i, after: true });
+  });
+
+  test("the gags come in their places: bird, splash, stuck window, beard, fluff, window shut by the tap", () => {
+    const pairs: [string, number, number][] = [
+      ["bird startled as the barrier lifts", wash.tLift0, wash.tStartle],
+      ["bird lands on the roof before the car moves on", wash.tLand, wash.tGo],
+      ["swept off once the car drives", wash.tGo, wash.tSwept],
+      ["perched before the shower splashes", wash.tPerch, wash.tSplash],
+      ["splash in the shower", wash.tRain0, wash.tSplash],
+      ["window sticks before the foam", wash.tGlass1, wash.tFoam0],
+      ["beard from the foam", wash.tFoam0, wash.tBeard0],
+      ["beard washed off in the rinse", wash.tRinse0, wash.tBeardOff],
+      ["fluffed by the blower", wash.tBlow, wash.tFluff1],
+      ["fluffy before the tap", wash.tFluff1, wash.tTap],
+      ["window shuts after the tap", wash.tTap, wash.tShut0],
+      ["shut before the end", wash.tShut1, wash.tDone],
+    ];
+    for (const [what, a, b] of pairs) expect({ what, after: b > a }).toEqual({ what, after: true });
+    expect(wash.glass(0)).toBe(0);
+    for (const t of moments(wash.tGlass1 + 0.6, wash.tShut0)) expect(Math.abs(wash.glass(t) - GLASS_STUCK)).toBeLessThan(0.01);
+    expect(wash.glass(end)).toBe(1);
+    expect(wash.beard(wash.tBeard0 - 0.01)).toBe(0);
+    expect(wash.beard(wash.tBeard0 + 1)).toBeGreaterThan(0.9);
+    expect(wash.beard(wash.tBeardOff + 1.5)).toBe(0);
+    expect(wash.fluff(wash.tBlow)).toBe(0);
+    expect(wash.fluff(end)).toBe(1);
+  });
+
+  test("the bird rides the roof until the first flap meets it, then sits on the flaps' bar", () => {
+    const roof = FLOOR + CAR.roof;
+    for (const t of moments(wash.tLand, wash.tSwept - 0.01)) {
+      const b = wash.birdAt(t);
+      expect(b.pt.y).toBeCloseTo(roof, 3);
+      expect(b.pt.x - wash.carX(t)).toBeCloseTo(BIRD.dx, 3);
+    }
+    // The first flap, pushed aside by the car, meets the bird under its hinge: never before the doorway, never past the flap's reach.
+    expect(wash.carX(wash.tSwept) + BIRD.dx + BIRD.half).toBeGreaterThan(HALL.x0);
+    expect(wash.carX(wash.tSwept) + BIRD.dx + BIRD.half).toBeLessThan(HALL.x0 + FLAPS.len);
+    expect(wash.tSwept).toBeLessThan(wash.tGo + 10);
+    const perched = wash.birdAt(wash.tPerch + 0.1);
+    expect(perched.pt).toEqual(BIRD_PERCH);
+    expect(perched.flying).toBe(false);
+    expect(wash.birdAt(end).pt).toEqual(BIRD_PERCH);
+  });
+
+  test("the aerial never reaches into the brush: pressed down under it, it springs up once let go", () => {
+    expect(wash.twangs.length).toBeGreaterThan(0);
+    for (const t of moments(wash.tB0 - 1, wash.tAerial - 0.01)) {
+      const b = wash.brushAt(t);
+      const cx = wash.carX(t);
+      const bend = wash.aerialBend(t);
+      for (let s = 0.2; s <= 1.0001; s += 0.05) {
+        const dx = s * (AERIAL.tip.x - AERIAL.foot.x);
+        const dy = s * (AERIAL.tip.y - AERIAL.foot.y);
+        const x = cx + AERIAL.foot.x + dx * Math.cos(bend) - dy * Math.sin(bend);
+        const y = FLOOR + AERIAL.foot.y + dx * Math.sin(bend) + dy * Math.cos(bend);
+        expect({ t, inside: Math.hypot(x - b.x, y - b.y) < BRUSH.r }).toEqual({ t, inside: false });
+      }
+    }
   });
 
   test("the start button and its glow lie wholly in the first picture", () => {
@@ -264,6 +327,13 @@ describe("Waschanlage", () => {
         wash.chainRuns(t),
         wash.rollerAt(t),
         wash.face(t),
+        wash.birdAt(t),
+        wash.glass(t),
+        wash.spray(t),
+        wash.shake(t),
+        wash.foxWet(t),
+        wash.beard(t),
+        wash.fluff(t),
       ]);
     const done = at(end);
     for (const t of [end + 0.5, end + 3, end + 10]) expect(at(t)).toBe(done);

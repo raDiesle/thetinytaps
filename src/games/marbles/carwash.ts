@@ -45,10 +45,10 @@ import {
   playWhirr,
   playWhoosh,
 } from "@/lib/sfx";
-import { playEngine, playGiggle, playHonk, playSplash } from "@/lib/realSounds";
+import { playEngine, playGiggle, playHonk, playSplash, playTweet } from "@/lib/realSounds";
 import type { MascotEyes, MascotMouth } from "@/components/Mascot";
 import { decay, VIEW_W, WOBBLE_REST, wobble } from "./level";
-import { cameraOn, easeIn, easeInOut, easeOut, hop, lerp, rad, seg, timeline, turn } from "./machineKit";
+import { cameraOn, easeIn, easeInOut, easeOut, hop, hump, lerp, rad, seg, timeline, turn } from "./machineKit";
 import type { Pt } from "./path";
 
 export const FLOOR = 790;
@@ -156,6 +156,17 @@ export const DUCT_Y = 300;
 export const DANCER = { x: 5960, base: FLOOR - 62, seg: 70, segs: 4, arm: 160, head: 34 };
 /** Where the dancer's arm taps the car's roof at the end. */
 export const TAP_SPOT = { x: CAR_STOP + 26, y: FLOOR + CAR.roof };
+
+/**
+ * The little bird: it sits on the barrier's arm (`onArm` from the pivot), flutters onto the car's roof as the barrier
+ * lifts and rides along (`dx` from the car's middle, facing ahead), until the entrance's rubber flaps sweep it off; its
+ * height and half its width, round its feet.
+ */
+export const BIRD = { onArm: 200, dx: 6, h: 32, half: 17 };
+/** Where the swept-off bird sits for the rest of the wash: on the bar the entrance's flaps hang from. */
+export const BIRD_PERCH = { x: HALL.x0 + 2 * FLAPS.step, y: HALL.door - 8 };
+/** How far the fox's side window winds up before it sticks (0 down, 1 shut): the gap lets in water, foam and air. */
+export const GLASS_STUCK = 0.5;
 
 /* ---------- The dancer's pose ---------- */
 
@@ -462,6 +473,56 @@ export function buildCarWash() {
   /** How far the rinse button is pressed in (0–1). */
   const buttonIn = (t: number) => seg(t, tSplat, tSplat + 0.08);
 
+  /* The brush rolls over the car's back and bends the aerial down; let go, it springs up with a boing. */
+  /** The bend (radians, negative: back) that keeps the aerial and its ball out of the brush's bristles at `t`; 0 when clear. */
+  const brushPress = (t: number) => {
+    if (t < tSwitch || t > tParked) return 0;
+    const b = brushAt(t);
+    const hub = { x: b.x - carX(t), y: b.y - FLOOR };
+    const reach = BRUSH.r + 6;
+    const clear = (bend: number) => {
+      for (let s = 0.2; s <= 1.0001; s += 0.05) {
+        const dx = s * (AERIAL.tip.x - AERIAL.foot.x);
+        const dy = s * (AERIAL.tip.y - AERIAL.foot.y);
+        const x = AERIAL.foot.x + dx * Math.cos(bend) - dy * Math.sin(bend);
+        const y = AERIAL.foot.y + dx * Math.sin(bend) + dy * Math.cos(bend);
+        if (Math.hypot(x - hub.x, y - hub.y) < reach) return false;
+      }
+      return true;
+    };
+    if (clear(0)) return 0;
+    let lo = -1.5;
+    let hi = 0;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (clear(mid)) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  };
+  /** Each moment the brush lets go of the aerial, and how far down it had pressed it just before. */
+  const twangs: { at: number; from: number }[] = [];
+  {
+    let deepest = 0;
+    for (let t = tSwitch; t <= tParked + 1 / 120; t += 1 / 120) {
+      const p = brushPress(t);
+      if (p < 0) deepest = Math.min(deepest, p);
+      else if (deepest < -0.15) {
+        twangs.push({ at: t, from: deepest });
+        deepest = 0;
+      } else deepest = 0;
+    }
+  }
+  for (const w of twangs) at(w.at, { sound: playBoing });
+  /** The aerial while the brush is about: pressed down under it, then wobbling back up after each let-go. */
+  const brushBend = (t: number) => {
+    const p = brushPress(t);
+    if (p < 0) return p;
+    let last: { at: number; from: number } | undefined;
+    for (const w of twangs) if (w.at <= t) last = w;
+    return last ? wobble(t - last.at, 0.3 * last.from, 16, 3.2) : 0;
+  };
+
   /* The aerial drags the pull cord: the blower roars and its air runs out to the air dancer. */
   at(tAerial, { sound: playSqueak });
   at(tSlip, { sound: playClick });
@@ -482,7 +543,7 @@ export function buildCarWash() {
   const caught = (t: number) => carX(t) - carX(tAerial);
   const cordLen = CORD.ring - CORD.ringR - CORD.top;
   /** The aerial's bend back while it drags the cord (radians), springing on after it lets go. */
-  const aerialBend = (t: number) => (hooked(t) ? -0.005 * caught(t) : springBack(t - tSlip, -0.005 * DRAG, 16, 3));
+  const aerialBend = (t: number) => (hooked(t) ? -0.005 * caught(t) : t >= tSlip ? springBack(t - tSlip, -0.005 * DRAG, 16, 3) : brushBend(t));
   /** The cord's turn from hanging straight down (radians, positive: to the right): dragged, then swinging back. */
   const slipAngle = Math.atan2(aerialTip(tSlip, -0.005 * DRAG).x - CORD.x, cordLen);
   const cordAngle = (t: number) => (hooked(t) ? Math.atan2(aerialTip(t, aerialBend(t)).x - CORD.x, cordLen) : springBack(t - tSlip, slipAngle, 7, 1.6));
@@ -570,22 +631,115 @@ export function buildCarWash() {
     return dancerPose(k, bends, armL, armR);
   };
 
-  /** The car's bounce (units down): when the token bonks it, and when the dancer taps it. */
-  const carBob = (t: number) => wobble(t - tRoof, 5, 18, 3.5) + wobble(t - tTap, 6, 16, 3);
+  /**
+   * The car's bounce (units down): when the token bonks it, when the dancer taps it, and a giggly jiggle while the brush
+   * tickles it – always down, away from the brush.
+   */
+  const tickle = (t: number) => (t > tB0 && t < tB1 ? 2.5 * Math.abs(Math.sin(2 * Math.PI * 6 * (t - tB0))) * hump(seg(t, tB0, tB1)) : 0);
+  const carBob = (t: number) => wobble(t - tRoof, 5, 18, 3.5) + wobble(t - tTap, 6, 16, 3) + tickle(t);
+
+  /* The bird: it rides the barrier until it lifts, flutters onto the car's roof, and the flaps sweep it off onto their bar. */
+  const tStartle = tLift0 + 0.12;
+  const tLand = tStartle + 1.1;
+  at(tStartle, { sound: playTweet });
+  at(tLand, { sound: () => playKnock(1600) });
+  const armSpot = (angle: number) => turn({ x: BARRIER.x + BIRD.onArm, y: BARRIER.y - 9 }, BARRIER, rad(angle));
+  const roofSpot = (t: number) => ({ x: carX(t) + BIRD.dx, y: FLOOR + CAR.roof + carBob(t) });
+  /** The first flap's edge facing the bird, at height `y`, while the car pushes it (the bird doesn't). */
+  const flapEdge = (t: number, y: number) => {
+    const a = restAngle(HALL.x0, HALL.door, FLAPS.len, (x) => FLOOR + carTop(x - carX(t)));
+    return HALL.x0 + (y - HALL.door) * Math.tan(a) - 7 / Math.cos(a);
+  };
+  /** The bird's front top corner, where the flap meets it first (the flap slopes down to the right). */
+  const birdCorner = (t: number) => ({ x: carX(t) + BIRD.dx + BIRD.half, y: FLOOR + CAR.roof - BIRD.h });
+  let tSwept = tGo;
+  while (birdCorner(tSwept).x < flapEdge(tSwept, birdCorner(tSwept).y) && tSwept < tGo + 20) tSwept += 1 / 240;
+  at(tSwept, { sound: playRustle });
+  at(tSwept + 0.08, { sound: playTweet });
+  const tPerch = tSwept + 1.2;
+  at(tPerch, { sound: () => playKnock(1500) });
+  /** The bird: its feet, how far it has flipped over (radians), whether its wings beat, which way it looks and whether it is ruffled. */
+  const birdAt = (t: number): { pt: Pt; spin: number; flying: boolean; facing: 1 | -1; ruffled: boolean } => {
+    if (t < tStartle) return { pt: armSpot(barrierAngle(t)), spin: 0, flying: false, facing: -1, ruffled: false };
+    if (t < tLand)
+      return {
+        pt: hop(armSpot(barrierAngle(tStartle)), roofSpot(t), 120, easeInOut(seg(t, tStartle, tLand))),
+        spin: 0,
+        flying: true,
+        facing: -1,
+        ruffled: false,
+      };
+    if (t < tSwept) return { pt: roofSpot(t), spin: 0, flying: false, facing: 1, ruffled: false };
+    if (t < tPerch) {
+      const k = seg(t, tSwept, tPerch);
+      const from = roofSpot(tSwept);
+      return {
+        pt: hop(from, BIRD_PERCH, 130, easeOut(k)),
+        spin: -2 * Math.PI * easeOut(seg(t, tSwept, tSwept + 0.55)),
+        flying: true,
+        facing: 1,
+        ruffled: true,
+      };
+    }
+    return { pt: BIRD_PERCH, spin: 0, flying: false, facing: 1, ruffled: true };
+  };
   /** The headlights: they flash after the tap. */
   const lights = (t: number) => t >= tTap + 0.15 && t < tTap + 1.75 && Math.floor((t - tTap - 0.15) * 5) % 2 === 0;
   /** How much the car shines at the end (0–1). */
   const shine = (t: number) => seg(t, tTap + 0.2, tTap + 0.8);
+
+  /*
+   * The fox left its side window open. The shower splashes in; it shakes its head and winds the window up, which sticks
+   * half way. Through the gap the foam gives it a foam beard (it giggles), the rinse washes the beard off, and the
+   * blower's warm air puffs its fur up into a big fluffy ball. The dancer's tap on the roof unsticks the window: it shuts.
+   */
+  const tSplash = tRain0 + 0.1;
+  at(tSplash, { sound: playSplash });
+  const tGlass0 = tSplash + 0.9;
+  const tGlass1 = tGlass0 + 0.9;
+  at(tGlass0, { sound: playSqueak });
+  at(tGlass0 + 0.45, { sound: playSqueak });
+  at(tGlass1, { sound: () => playKnock(700) });
+  const tShut0 = tTap + 0.3;
+  const tShut1 = tShut0 + 0.4;
+  at(tShut1, { sound: playClick });
+  /** How far up the side window is (0 down, 1 shut); it jiggles where it sticks. */
+  const glass = (t: number) =>
+    GLASS_STUCK * easeInOut(seg(t, tGlass0, tGlass1)) +
+    (1 - GLASS_STUCK) * easeInOut(seg(t, tShut0, tShut1)) +
+    (t < tShut0 ? wobble(t - tGlass1, 0.04, 34, 5) : 0);
+  /** How far the shower's splash has flown in through the window (0–1), only while it flies. */
+  const spray = (t: number) => (t > tSplash && t < tSplash + 0.7 ? seg(t, tSplash, tSplash + 0.7) : 0);
+  /** The fox shaking the water off its head (degrees). */
+  const shake = (t: number) => {
+    const u = seg(t, tSplash + 0.7, tSplash + 1.9);
+    return u > 0 && u < 1 ? 14 * Math.sin(2 * Math.PI * 3.5 * u) * (1 - u) : 0;
+  };
+  /** How wet the fox's fur is: from the splash until the blower's warm air. */
+  const foxWet = (t: number) => seg(t, tSplash, tSplash + 0.3) * (1 - seg(t, tBlow + 0.3, tBlow + 1.8));
+  /** The foam beard: squeezed in through the gap as the first foam nozzles come over the window, washed off by the rinse. */
+  const tBeard0 = onChain(FOAM.x0 - 20);
+  const tBeardOff = Math.max(tRinse0, onChain(RINSE.x0 - 20));
+  at(tBeard0, { sound: playPlop });
+  const beard = (t: number) => easeOut(seg(t, tBeard0, tBeard0 + 0.6)) * (1 - easeIn(seg(t, tBeardOff, tBeardOff + 0.7)));
+  /** How puffed up the fox's fur is: the blower's air through the gap blows it up, and so it stays. */
+  const tFluff1 = tBlow + 2.2;
+  at(tFluff1, { sound: playPop });
+  const fluff = (t: number) => easeOut(seg(t, tBlow + 0.4, tFluff1));
 
   /** The fox's face. */
   const face = (t: number): { eyes: MascotEyes; mouth: MascotMouth } => {
     if (t < tWake) return { eyes: "shut", mouth: "smile" };
     if (t < tWake + 1.1) return { eyes: "wide", mouth: "o" };
     if (t >= tHonk && t < tHonk + 0.6) return { eyes: "open", mouth: "open" };
-    if (t >= tRain0 && t < tRain0 + 2.5) return { eyes: "half", mouth: "smile" };
-    if (t >= tCoverIn && t < tGiggle - 0.3) return { eyes: "wide", mouth: "o" };
+    if (t >= tSwept && t < tSwept + 1.2) return { eyes: "wide", mouth: "o" };
+    if (t >= tSplash && t < tSplash + 0.7) return { eyes: "wide", mouth: "o" };
+    if (t >= tSplash + 0.7 && t < tGlass1) return { eyes: "shut", mouth: "open" };
+    if (t >= tGlass1 && t < tGlass1 + 1.0) return { eyes: "wide", mouth: "o" };
+    if (t >= tBeard0 && t < tGiggle - 0.3) return { eyes: "wide", mouth: "o" };
     if (t >= tGiggle - 0.3 && t < tGiggle + 1.6) return { eyes: "happy", mouth: "grin" };
-    if (t >= tSwitch && t < tB1) return { eyes: "half", mouth: "grin" };
+    if (t >= tSwitch && t < tB1) return { eyes: "happy", mouth: "grin" };
+    if (t >= tBeardOff && t < tBeardOff + 1.2) return { eyes: "shut", mouth: "o" };
     if (t >= tBlow && t < tBlow + 3.2) return { eyes: "shut", mouth: "o" };
     if (t >= tTap) return { eyes: "happy", mouth: "grin" };
     return { eyes: "open", mouth: "smile" };
@@ -652,6 +806,27 @@ export function buildCarWash() {
     tSunk,
     tDone,
     tPassed,
+    tStartle,
+    tLand,
+    tSwept,
+    tPerch,
+    tSplash,
+    tGlass0,
+    tGlass1,
+    tShut0,
+    tShut1,
+    tBeard0,
+    tBeardOff,
+    tFluff1,
+    twangs,
+    birdAt,
+    glass,
+    spray,
+    shake,
+    foxWet,
+    beard,
+    fluff,
+    brushPress,
     onChain,
     carX,
     carBob,
