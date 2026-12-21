@@ -1,4 +1,5 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useTimers } from "@/lib/timers";
 import { choiceRows } from "@/lib/rounds";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { playChime, playPop, playRandomNote } from "@/lib/sfx";
@@ -83,21 +84,11 @@ export function TogetherPlay({ round, onSolved, onNext, topic, back }: TogetherP
   const topRef = useRef<HTMLDivElement>(null);
   /** The plates, which stay where they are while their partner is dragged. */
   const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
-
-  const later = useCallback((ms: number, run: () => void) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      run();
-    }, ms);
-    timers.current.add(timer);
-  }, []);
+  const { later } = useTimers();
 
   useEffect(() => {
-    const pending = timers.current;
     // A new round is a new screen: a second tap of the hand that brought it (or ◀) picks nothing on it (`tapGuard`).
     screenChanged();
-    return () => pending.forEach(clearTimeout);
   }, []);
 
   // Its ElevenLabs recording; a sentence not translated yet is said in German.
@@ -130,13 +121,13 @@ export function TogetherPlay({ round, onSolved, onNext, topic, back }: TogetherP
     if (!ok) {
       // Never a "wrong" for the child; only the difficulty takes note. The one it belongs to pops up.
       misses.current++;
-      later(250, playPop);
+      later(playPop, 250);
       say(texts.belongs(round.choices[index]));
       say(texts.question(round.pair), true);
-      later(WRONG_MS, () => {
+      later(() => {
         busy.current = false;
         setOutcome(null);
-      });
+      }, WRONG_MS);
       return;
     }
 
@@ -149,12 +140,12 @@ export function TogetherPlay({ round, onSolved, onNext, topic, back }: TogetherP
       const end = centre(to);
       setFlight({ x: end.x - start.x, y: end.y - start.y });
     }
-    later(FLIGHT_MS, () => setWorking(true));
-    later(200, playChime);
-    for (const [ms, sound] of round.pair.sounds) later(FLIGHT_MS + ms, sound);
+    later(() => setWorking(true), FLIGHT_MS);
+    later(playChime, 200);
+    for (const [ms, sound] of round.pair.sounds) later(sound, FLIGHT_MS + ms);
     say(texts.right(round.pair));
     onSolved(misses.current);
-    later(FLIGHT_MS + WORK_MS, onNext);
+    later(onNext, FLIGHT_MS + WORK_MS);
   };
 
   /** Tapping the picture asks again; it hops. */

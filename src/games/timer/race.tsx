@@ -1401,7 +1401,10 @@ export function RaceScene({
   quiet?: boolean;
   players?: Players;
 }) {
-  useEffect(() => loadRealSounds([playEngine]), []);
+  // A quiet race (the menu's card) makes no sound: its engine is not fetched for it.
+  useEffect(() => {
+    if (!quiet) loadRealSounds([playEngine]);
+  }, [quiet]);
   return (
     <div className="tm-race">
       <RaceGround />

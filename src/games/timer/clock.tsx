@@ -106,8 +106,11 @@ function Digit({ char, x }: { char: string; x: number }) {
   );
 }
 
-/** The digits as text is laid out: centred on the screen, a colon narrower than a digit. */
-function Digits({ text }: { text: string }) {
+/**
+ * The digits as text is laid out: centred on the screen, a colon narrower than a digit. Kept (`memo`) while the text
+ * stays: the time left is read four times a second and changes once.
+ */
+const Digits = memo(function Digits({ text }: { text: string }) {
   const width = [...text].reduce((sum, c) => sum + (c === ":" ? DIGIT.colon : DIGIT.advance), 0) - (DIGIT.advance - DIGIT.w);
   const scale = Math.min(1, DIGITS.w / width);
   let x = 0;
@@ -131,7 +134,7 @@ function Digits({ text }: { text: string }) {
       <g transform={`translate(${(DIGITS.w - width * scale) / 2} ${(DIGITS.h - DIGIT.h * scale) / 2}) scale(${scale})`}>{parts}</g>
     </svg>
   );
-}
+});
 
 /**
  * The time left on the screen, ticking while it runs (only this small layer is drawn again); 0:00 once it is up. `still`

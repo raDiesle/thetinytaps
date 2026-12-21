@@ -29,6 +29,8 @@ export function usePickKeys<T>(active: boolean, items: readonly T[], pick: (item
   useEffect(() => {
     if (!active) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      // Esc is held to leave the game (`GameShell`): its first press picks or turns nothing.
+      if (e.key === "Escape") return;
       e.preventDefault();
       if (e.repeat) return;
       const digit = Number(e.key) - 1;

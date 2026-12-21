@@ -152,6 +152,8 @@ export function RoundPlay({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Esc is held to leave the game (`GameShell`): its first press picks or turns nothing.
+      if (e.key === "Escape") return;
       e.preventDefault();
       if (!e.repeat) pressKey(e.key);
     };

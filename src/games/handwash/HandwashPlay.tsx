@@ -160,13 +160,17 @@ const formatTime = (ms: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 
-/** The time left of the whole washing, for the grown-up beside the bar: it counts by itself, so the picture is never drawn again for it. */
-function TimeLeft({ left, label }: { left: () => number; label: string }) {
+/**
+ * The time left of the whole washing, for the grown-up beside the bar: it counts by itself, so the picture is never
+ * drawn again for it – and only while the washing runs (`ticking`), since paused or ended the time stays.
+ */
+function TimeLeft({ left, label, ticking }: { left: () => number; label: string; ticking: boolean }) {
   const [, tick] = useState(0);
   useEffect(() => {
+    if (!ticking) return;
     const timer = setInterval(() => tick((n) => n + 1), 250);
     return () => clearInterval(timer);
-  }, []);
+  }, [ticking]);
   return (
     <span className="hw-time" aria-label={label}>
       {formatTime(left())}
@@ -257,11 +261,14 @@ export function HandwashPlay({ video }: { video?: VideoRun }) {
 
   // The clock: each step lasts its beats, and a pause keeps what is left of the step it fell into (`left`); while it
   // runs, `since` knows when the step's rest began, so the time beside the bar can count down.
-  const left = useRef<{ index: number; ms: number } | null>(null);
+  // `restart` counts the taps on the step already playing, which start it again from its start, its fill in the bar too.
+  const [restart, setRestart] = useState(0);
+  const left = useRef<{ index: number; restart: number; ms: number } | null>(null);
   const since = useRef<{ index: number; at: number; ms: number } | null>(null);
   useEffect(() => {
     if (!running) return;
-    const ms = left.current?.index === index && left.current.ms > 0 ? left.current.ms : stepMs(PLAYED[index]);
+    const kept = left.current;
+    const ms = kept?.index === index && kept.restart === restart && kept.ms > 0 ? kept.ms : stepMs(PLAYED[index]);
     const from = performance.now();
     since.current = { index, at: from, ms };
     const timer = later(() => {
@@ -271,9 +278,9 @@ export function HandwashPlay({ video }: { video?: VideoRun }) {
     return () => {
       clearTimeout(timer);
       since.current = null;
-      left.current = { index, ms: ms - (performance.now() - from) };
+      left.current = { index, restart, ms: ms - (performance.now() - from) };
     };
-  }, [running, index, later]);
+  }, [running, index, restart, later]);
 
   /** What is left of the whole washing, in ms: the rest of this step and every step after it. */
   const timeLeft = () => {
@@ -313,6 +320,7 @@ export function HandwashPlay({ video }: { video?: VideoRun }) {
     left.current = null;
     setDone(false);
     setIndex(to);
+    setRestart((r) => r + 1);
   }, []);
 
   const togglePause = useCallback(() => setPaused((p) => !p), []);
@@ -461,12 +469,13 @@ export function HandwashPlay({ video }: { video?: VideoRun }) {
                 style={{ "--beats": s.beats, "--step": `${stepMs(s)}ms` } as CSSProperties}
                 title={t(s.name)}
               >
-                <span />
+                <span key={i === index ? restart : undefined} />
               </span>
             ))}
           </div>
           <TimeLeft
             left={timeLeft}
+            ticking={running}
             label={t({ de: "Restzeit", en: "Time left", zh: "剩余时间", hi: "बाकी समय", es: "Tiempo restante", ar: "الوقت المتبقي", ru: "Осталось времени" })}
           />
         </div>
