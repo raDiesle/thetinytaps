@@ -1,5 +1,6 @@
-import { expect, test } from "bun:test";
+import { expect, setSystemTime, test } from "bun:test";
 import { CODE_WAIT_MS, codeSoon, lazyPart } from "./lazyPart";
+import { RETRY_AFTER_MS } from "./retryLater";
 
 test("a part is fetched once and read at once when it is there", async () => {
   let fetches = 0;
@@ -12,7 +13,7 @@ test("a part is fetched once and read at once when it is there", async () => {
   expect(fetches).toBe(1);
 });
 
-test("a failed download is tried again next time", async () => {
+test("a failed download is tried again, but only after a while, never at every ask", async () => {
   let fetches = 0;
   const part = lazyPart(async () => {
     if (++fetches === 1) throw new Error("offline");
@@ -21,7 +22,15 @@ test("a failed download is tried again next time", async () => {
   const failed = part.load() as Promise<string> & { status?: string };
   await failed.catch(() => undefined);
   expect(failed.status).toBeUndefined();
-  expect(await part.load()).toBe("level");
+  // Asked again at once (a render, a hover): the same failed promise, nothing fetched.
+  expect(part.load()).toBe(failed);
+  expect(fetches).toBe(1);
+  setSystemTime(Date.now() + RETRY_AFTER_MS);
+  try {
+    expect(await part.load()).toBe("level");
+  } finally {
+    setSystemTime();
+  }
   expect(fetches).toBe(2);
 });
 

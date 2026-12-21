@@ -1,8 +1,13 @@
+import { failureMemory } from "./retryLater";
+
 /**
  * A part of a game loaded by its own `import()` only when it is played (a level, a story, a heavy player).
  */
 export interface LazyPart<T> {
-  /** Loads it once (the same promise every time, as `use()` needs); a failed download (offline) is tried again next time. */
+  /**
+   * Loads it once (the same promise every time, as `use()` needs); a failed download (offline) is tried again, but only
+   * after `RETRY_AFTER_MS` – until then every ask gets the same failed promise, so no render or hover asks without end.
+   */
   load(): Promise<T>;
 }
 
@@ -19,18 +24,23 @@ type Tracked<T> = Promise<T> & { status?: "fulfilled"; value?: T };
  */
 export function lazyPart<T>(fetch: () => Promise<T>): LazyPart<T> {
   let promise: Tracked<T> | undefined;
+  /** The promise that failed last, kept and handed out until it may be tried again. */
+  let failed: Tracked<T> | undefined;
+  const failures = failureMemory();
   return {
     load() {
-      if (!promise) {
+      if (!promise || (promise === failed && failures.mayTry("part"))) {
         const started: Tracked<T> = fetch();
         promise = started;
         started.then(
           (it) => {
             started.status = "fulfilled";
             started.value = it;
+            failures.loaded("part");
           },
           () => {
-            if (promise === started) promise = undefined;
+            failed = started;
+            failures.failed("part");
           },
         );
       }

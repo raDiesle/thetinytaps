@@ -47,6 +47,8 @@ if (!run("git", ["merge", "--no-edit", "origin/main"])) {
 }
 // Verify what main will hold: the branch with main merged in.
 if (!run("bun", ["run", "verify"])) fail("verify failed: fix it on the branch and run ship again");
+// And strictly what verify only warns about offline: every MP3 a media.txt names that main lacks is on the media host.
+if (!run("bun", ["run", "media", "check"])) fail("an MP3 a media.txt names is not on the media host: `bun run media push` it, then run ship again");
 
 if (!run("git", ["checkout", "-B", "main", "origin/main"])) fail("could not check out main");
 const merged = run("git", ["merge", "--ff-only", branch]);

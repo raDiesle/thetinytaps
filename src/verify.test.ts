@@ -22,7 +22,7 @@ test("verify's last line names what failed", () => {
 });
 
 test("verify runs lint, typecheck and the tests, and package.json starts it", () => {
-  expect(STEPS.map((step) => step.name)).toEqual(["lint", "typecheck", "typecheck scripts", "tests"]);
+  expect(STEPS.map((step) => step.name)).toEqual(["lint", "typecheck", "typecheck scripts", "tests", "media"]);
   expect(STEPS[3].args).toEqual(["test", "--parallel"]);
   // GitHub's slow runner keeps the plain run, whose tests it is known to finish in time.
   expect(CI_TESTS.args).toEqual(["test"]);
