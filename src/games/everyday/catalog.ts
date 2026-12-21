@@ -207,7 +207,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "allein",
     emoji: "🧩",
     sort: "wut",
-    pages: "jacke klemmt wirft wartet fragen nochmal zipp geschafft puzzle hilfst",
+    pages:
+      "jacke klemmt wirft wartet fragen nochmal zipp geschafft puzzle hilfst morgen klett atmen druecken fertig malen knuellen socke hinwerfen schwer schoss sockehilfe sonne wand rad knifflig fragt versucht klack",
     load: () => import("./allByMyself").then((m) => m.ALL_BY_MYSELF),
   },
   {
