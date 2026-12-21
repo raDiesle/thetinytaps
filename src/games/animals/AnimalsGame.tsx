@@ -2,7 +2,6 @@ import { CornerChoices } from "@/components/CornerChoices";
 import { GameShell } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
 import { type Localized, useT } from "@/lib/language";
-import "@/games/shadows/shadows.css";
 import { AnimalsRounds } from "./AnimalsRounds";
 import { KIND_ORDER, type RoundKind } from "./levels";
 import { ANIMALS_SETTINGS_KEY, DEFAULT_ANIMALS_SETTINGS } from "./settings";
