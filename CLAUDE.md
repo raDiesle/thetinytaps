@@ -71,7 +71,10 @@ In a fresh worktree run `bun install` first.
 
 - Several Claude sessions work in parallel, each in its own worktree. When a task
   is done: `bun run verify`, commit on the branch, merge into **local** `main` without asking,
-  never push (and don't offer to – pushing is the user's move). **A Claude cloud session ships instead** (user request,
+  never push (and don't offer to – pushing is the user's move). When the user asks you to push `main`, run `bun run
+  verify` in the main checkout on exactly the commit you push, right before it: other sessions merge into `main` between
+  your branch's verify and the push, and on 21 December 2026 another session's unformatted file stopped the deploy at
+  lint – a branch verified green says nothing about the `main` pushed. **A Claude cloud session ships instead** (user request,
   21 November 2026): after every task it finished well it commits and runs `bun run ship` (`tools/ship.ts`, only where
   `CLAUDE_CODE_REMOTE` is set), which merges `origin/main` into the branch, verifies, fast-forwards `main`, pushes it
   and deletes the session's branch on GitHub once `main` holds it – no question asked (where the cloud's git proxy refuses the deletion, HTTP 403, it says so and the user deletes the branch on GitHub). It stops on a dirty tree, a failed
