@@ -169,7 +169,9 @@ function buildBook(book: HTMLElement) {
   // Where the book leans on its corner, in the copy's own place (its origin at `x`, its top).
   const px = pivot ? pivot.left - x : 0;
   const py = pivot ? pivot.bottom - rect.top : 0;
-  return { book: copy, right, lid, left, w, h: rect.height, x, y: rect.top, turned: Boolean(spine), lean, px, py };
+  // The room dimming round the book picked, under it on the layer (`.bt-hush`).
+  const hush = element("bt-hush");
+  return { book: copy, hush, right, lid, left, w, h: rect.height, x, y: rect.top, turned: Boolean(spine), lean, px, py };
 }
 
 /**
@@ -315,6 +317,7 @@ function travel(built: Built, m: ReturnType<typeof moves>, direction: "normal" |
     [built.right, m.right],
     [built.lid, m.lid],
     [built.book, m.book],
+    [built.hush, HUSH],
   ];
   for (const [part, frames] of parts) {
     const { offset, easing, ...first } = frames[direction === "normal" ? 0 : frames.length - 1];
@@ -322,6 +325,19 @@ function travel(built: Built, m: ReturnType<typeof moves>, direction: "normal" |
   }
   return () => Promise.all(parts.map(([part, frames]) => part?.animate(frames, timing).finished));
 }
+
+/**
+ * The room round the book picked dims softly as the book lifts, a warm light left where it comes to the middle, so the
+ * child sees which book was taken and follows it (user request, 21 December 2026: the book picked should stand out more
+ * at the moment it is taken). Only the layer's opacity moves, the layer drawn once (`.bt-hush`, `bookTravel.test.ts`);
+ * the way back plays it backwards, the room brightening as the book goes into its gap.
+ */
+const HUSH: Keyframe[] = [
+  { offset: 0, opacity: 0, easing: "cubic-bezier(.3,0,.4,1)" },
+  { offset: AT_LIFTED, opacity: 0.7, easing: "cubic-bezier(.3,0,.5,1)" },
+  { offset: AT_MIDDLE, opacity: 1 },
+  { offset: 1, opacity: 1 },
+];
 
 /** A layer over the app for the book to travel on; it takes the taps meanwhile, so nothing under it starts. */
 function layer() {
@@ -398,7 +414,7 @@ export function takeOutBook(book: HTMLElement, go: () => void) {
     Object.assign(backdrop.style, { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px` });
     scene.push(backdrop);
   }
-  scene.push(built.book);
+  scene.push(built.hush, built.book);
   const moving = travel(built, m, "normal");
   void (async () => {
     try {
@@ -470,7 +486,7 @@ export function putBookBack(from: string, go: () => void) {
       print.classList.remove("bt-print-full");
       print.style.transform = m.print;
       built.left.append(print);
-      root.append(built.book);
+      root.append(built.hush, built.book);
       setTimeout(() => playPageTurn(OPEN / 1000), ZOOM);
       await travel(built, m, "reverse")();
     } catch {

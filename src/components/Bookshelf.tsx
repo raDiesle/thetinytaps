@@ -559,9 +559,10 @@ let lastSort: StorySort | undefined;
  * „More Stories“ until 21 December 2026): a stack of books lying flat, one for each sort of the everyday stories
  * (`SORTS`), its short name across its spine on a paper label in one line (`SORT_SPINES`), all in the stories' cloth, and
  * „All Stories“ in two lines on a big sunny yellow tag taped on top (`TagLines`; user choice of four drafts, 21 December
- * 2026: the small cream tag was hardly seen). Once the shelf lies still (`data-light`) the tag lights up softly twice
- * every few seconds and a small glint flashes on its corner – besides the trophy sign's glints the one thing on the
- * shelf that moves by itself (user decision, 21 December 2026), so grown-ups find all the stories. A tap on a book takes
+ * 2026: the small cream tag was hardly seen). Once the shelf lies still (`data-light`) a soft light wanders slowly round
+ * the tag's edge, now and then – besides the trophy sign's glints the one thing on the shelf that moves by itself (user
+ * decision, 21 December 2026, so grown-ups find all the stories; a glow lighting up twice with a glint on its corner,
+ * the first try, blinked too much, user feedback the same day). A tap on a book takes
  * it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies as the stories' book – and opens the game
  * at that sort's cards (`openSort`). A tap on the tag takes the pile's top book and opens the stories' own menu at its
  * top, with every sort and story in their groups – never the shelf's menu (`RoomSearch`), whose map it opened until 21
@@ -663,7 +664,12 @@ function TagLines({ text }: { text: string }) {
       {lines.map((line) => (
         <span key={line}>{line}</span>
       ))}
-      <span className="shelf-story-glint" aria-hidden />
+      {/* The light wandering round its edge: one track across, one up and down, the light itself riding on both. */}
+      <span className="shelf-story-trail" aria-hidden>
+        <span className="shelf-story-trail-y">
+          <span className="shelf-story-trail-light" />
+        </span>
+      </span>
     </span>
   );
 }

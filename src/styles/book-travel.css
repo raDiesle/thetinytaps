@@ -19,6 +19,19 @@
   pointer-events: none;
 }
 
+/*
+ * The room dimming round the book picked (`HUSH` in bookTravel.ts): over the room's copy and under the book, a soft
+ * shade with a warm light where the book comes to the middle. Drawn once; only its opacity moves.
+ */
+.bt-hush {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: radial-gradient(ellipse 60% 75% at 50% 50%, #ffe7b833, #ffe7b812 45%, #0000 70%), #24160c80;
+}
+
 .bt-book {
   position: absolute;
   transform-origin: 0 0;

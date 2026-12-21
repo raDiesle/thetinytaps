@@ -218,7 +218,7 @@
 
 .search-map-games {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
   gap: 12px 18px;
   margin: 0;
   padding: 0;
@@ -231,15 +231,15 @@
 }
 
 .search-map .search-picture {
-  width: 200px;
+  width: 280px;
 }
 
 .search-map .search-name {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
 }
 
 .search-map .search-about {
-  font-size: 0.9rem;
+  font-size: 1rem;
   -webkit-line-clamp: 3;
 }
 
@@ -253,7 +253,7 @@
 
 .search-map-game.with-parts > .search-result {
   height: auto;
-  max-width: 720px;
+  max-width: 900px;
 }
 
 .search-map-sorts {
@@ -312,16 +312,20 @@
   border-radius: 999px;
   background: #fff;
   color: var(--group-ink);
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 800;
   white-space: nowrap;
 }
 
-/* The parts as picture cards, as big as a start screen's on a computer, smaller on a phone. */
+/*
+ * The parts as picture cards, as big as a start screen's: at least 300 px wide (three or four in a row on a tablet, five
+ * on a big screen), 230 on a phone (three in a row at 844×390) – user request, 21 December 2026, asked twice: the
+ * pictures and names were still too small (`SiteSearch.test.ts`).
+ */
 .search-map-parts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
-  gap: 16px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 18px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -356,18 +360,19 @@
   object-fit: cover;
 }
 
-/* Its name whole, for the grown-up reading it: on a second line where one is too short, never cut off. */
+/* Its name whole, for the grown-up reading it: on a second line where one is too short – a third for the longest
+   (Russian) –, never cut off. */
 .search-part-name {
   position: relative;
   z-index: 1;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   padding: 0.15em 8px 0.22em;
   border-top: 1px solid #3d304533;
   background: color-mix(in srgb, var(--paper) 88%, #0000);
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
@@ -412,24 +417,24 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
 }
 
 @media (max-width: 599.98px), (max-height: 599.98px) {
   .search-map .search-picture {
-    width: 140px;
+    width: 190px;
   }
 
   .search-map .search-name {
-    font-size: 1.1rem;
+    font-size: 1.25rem;
   }
 
   .search-map-parts {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
-    gap: 12px 10px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+    gap: 14px 12px;
   }
 
   .search-part-name {
-    font-size: 0.9rem;
+    font-size: 1.05rem;
   }
 }

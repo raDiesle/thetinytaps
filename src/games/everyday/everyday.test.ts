@@ -343,3 +343,20 @@ describe("Geschichten aus dem Alltag", () => {
 test("STORY_SORTS names every story with a card, in the cards' order, with its sort", () => {
   expect(Object.entries(STORY_SORTS)).toEqual(EVERYDAY_STORIES.filter((story) => !story.unlisted).map((story) => [story.id, story.sort]));
 });
+
+test("its menu holds every read-aloud book of the shelf's series first, each opening that book and coming back here", async () => {
+  // User request, 21 December 2026: „All Stories“ is the menu of every read-aloud story, the chapter books included.
+  const { readFileSync } = await import("node:fs");
+  const { CATEGORIES, bookIdOf } = await import("@/content/games");
+  const source = readFileSync("src/games/everyday/EverydayGame.tsx", "utf8");
+  expect(source).toContain("CATEGORIES.flatMap((c) => c.games).filter((g) => g.series && !g.stack && !g.unfinished)");
+  expect(source).toContain("const modes = [...books, ...stories];");
+  const books = CATEGORIES.flatMap((c) => c.games).filter((g) => g.series && !g.stack && !g.unfinished);
+  expect(books.length).toBeGreaterThanOrEqual(6);
+  // Each card shows its book's spine, the picture the shelf knows it by.
+  for (const book of books) expect(existsSync(`src/components/bilder/spine-${bookIdOf(book.href)}.webp`), book.href).toBe(true);
+  // A card opening another game passes the way back to these cards, and is never a level of this game's address.
+  const shell = readFileSync("src/components/GameShell.tsx", "utf8");
+  expect(shell).toContain('turnTo(href, "forward", { backTo: location.pathname } satisfies BackVisit)');
+  expect(readFileSync("src/components/gameLevelAddress.ts", "utf8")).toContain("m.id === id && !m.href");
+});

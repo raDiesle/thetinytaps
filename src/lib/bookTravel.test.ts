@@ -139,3 +139,23 @@ test("a lying book is measured as the standing book that, turned a quarter left,
   const ys = corners.map(([, y]) => y);
   expect([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]).toEqual([box.left, box.top, box.right, box.bottom]);
 });
+
+test("the room dims round the book picked, by the opacity of one layer under the book, both ways", async () => {
+  // User request, 21 December 2026: the book picked should stand out more at the moment it is taken out.
+  const { readFileSync } = await import("node:fs");
+  const code = readFileSync("src/lib/bookTravel.ts", "utf8");
+  const hush = code.slice(code.indexOf("const HUSH: Keyframe[] = ["), code.indexOf("];", code.indexOf("const HUSH")));
+  // Only opacity moves: the layer is drawn once and the phone only blends it.
+  for (const line of hush.split("\n").filter((l) => l.includes("offset:")))
+    expect(line.replace(/offset|easing|opacity|cubic-bezier\([^)]*\)|"[^"]*"|[\d.:,{} A-Z_]/g, "")).toBe("");
+  expect(hush).toContain("{ offset: 0, opacity: 0");
+  // Under the book on the layer, on the way out and on the way back.
+  expect(code).toContain("scene.push(built.hush, built.book)");
+  expect(code).toContain("root.append(built.hush, built.book)");
+  expect(code).toContain("[built.hush, HUSH]");
+  const css = readFileSync("src/styles/book-travel.css", "utf8");
+  const rule = css.slice(css.indexOf(".bt-hush {"), css.indexOf("}", css.indexOf(".bt-hush {")));
+  expect(rule).toContain("will-change: opacity");
+  expect(rule).toContain("pointer-events: none");
+  expect(rule).not.toMatch(/animation|transition|filter/);
+});
