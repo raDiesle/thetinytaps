@@ -136,7 +136,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "silvester",
     emoji: "🎆",
     sort: "angst",
-    pages: "erzaehlen knall ernst ohren zimmer fenster farben muede schlafen morgen",
+    pages:
+      "bald sorge probieren klatschen hase erzaehlen knall ernst ohren zimmer fenster farben muede schlafen wach rufen da selbst summen wieder morgen erzaehlt einpacken peng halten weiter malen zeigen aufhaengen",
     load: () => import("./newYear").then((m) => m.NEW_YEAR),
   },
   {
