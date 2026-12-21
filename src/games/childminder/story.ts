@@ -1,7 +1,7 @@
 import { byLanguage } from "@/content/texts";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 
 // What the book „Kita-Start“ (`KitaStoryGame.tsx` in src/games/kitastory) needs to read this story: its pictures, its
 // translations and Tapsi's voice. Kept here, since a `?glob` finds its files only relative to the importing file.

@@ -2,7 +2,7 @@ import { type BookStory, SHORT_STORY, StoryBookGame, storyBook, WHOLE_STORY } fr
 import { byLanguage } from "@/content/texts";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { BOTTLE_STORY, BOTTLE_STORY_SHORT } from "./bottleStory";
 import { BOTTLE_STORY_BOOK, BOTTLE_STORY_TITLE } from "./names";
 

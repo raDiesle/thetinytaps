@@ -5,7 +5,7 @@ import { TREE_STORY, TREE_STORY_SHORT } from "@/games/pacifiertree/pacifierTree"
 import { TREE_TRANSLATIONS, TREE_VOICE, treePictureOf } from "@/games/pacifiertree/story";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { PACIFIER_STORY, PACIFIER_STORY_SHORT } from "./pacifierStory";
 import { PACIFIER_FAIRY_KIND, PACIFIER_STORY_BOOK, PACIFIER_STORY_TITLE } from "./names";
 

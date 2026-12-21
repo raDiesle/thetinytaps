@@ -6,7 +6,7 @@ import { partsOf } from "@/lib/flaps";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
 import partFiles from "./bilder/teile/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { LAST_LIGHT_FLAPS } from "./lastLight";
 import { LAST_LIGHT_PARENTS, LAST_LIGHT_SOURCES } from "./parents";
 
