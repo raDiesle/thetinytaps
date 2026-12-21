@@ -503,6 +503,10 @@ function thingsOf(page: EverydayPage): string[] {
       "The week picture is a sheet of paper held on the fridge by a magnet, with a row of seven big painted circles, the first four red and the last three blue, no letters or numbers; there is only one.",
     );
   if (/travel bag/.test(page.picture)) things.push("The travel bag is a small soft green child's travel bag; there is only one.");
+  if (/door drawing/.test(page.picture))
+    things.push(
+      "The door drawing is one sheet of white paper with a toddler's simple crayon drawing of a red door and a blue door side by side, no letters; there is only one.",
+    );
   if (/his phone/.test(page.picture))
     things.push(
       "The phone is a plain smartphone; on its screen Mo's mama (the bear woman in the coral-red sweater) is seen small in a video call – only on the screen, not in the room – with no words or icons.",
