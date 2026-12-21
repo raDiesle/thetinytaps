@@ -213,7 +213,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "anschnallen",
     emoji: "🚗",
     sort: "unterwegs",
-    pages: "packen bescheid steif sehen wahl klettern klick teddy fahren ankommen stolz",
+    pages:
+      "packen bescheid steif sehen wahl klettern klick teddy fahren ankommen stolz blumen spaet festhalten weinen verstehen heben papaklick schlafen morgen plan kissen teddywahl ueben winken traurig selbst papagurt tschuess",
     load: () => import("./buckleUp").then((m) => m.BUCKLE_UP),
   },
   {
