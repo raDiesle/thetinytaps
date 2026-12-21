@@ -144,7 +144,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "schwimmbad",
     emoji: "🏊",
     sort: "angst",
-    pages: "ankommen rand pfote fragen rein blubber spritzer nochmal dusche handtuch",
+    pages:
+      "abend gross becher waschbecken ankommen rand pfote fragen rein blubber spritzer nochmal dusche handtuch wiederda strampeln rutschen husten kante beine abwischen entscheiden zehen pusten arme lachen erzaehlen zeigen teppich",
     load: () => import("./pool").then((m) => m.POOL),
   },
   {
