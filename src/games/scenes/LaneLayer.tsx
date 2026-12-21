@@ -1,4 +1,4 @@
-import { useEffect, useId, useImperativeHandle, useReducer, useRef, type ComponentType, type PointerEvent as ReactPointerEvent, type Ref } from "react";
+import { memo, useEffect, useId, useImperativeHandle, useReducer, useRef, type PointerEvent as ReactPointerEvent, type ReactElement, type Ref } from "react";
 import "./lanes.css";
 import {
   addPoint,
@@ -80,6 +80,8 @@ export function LaneLayer({
   const pen = useRef<{ pointerId: number; lane: Lane; shown: boolean } | null>(null);
   const [, render] = useReducer((n: number) => n + 1, 0);
   const frame = useRef(0);
+  /** Each vehicle's group: while it drives, the frame loop moves it here, without drawing the layer again each frame. */
+  const vehicleGroups = useRef(new Map<LaneKind, SVGGElement>());
   const props = useRef({ items, onPass });
   props.current = { items, onPass };
   const maskId = `lane-${useId().replace(/[^\w-]/g, "")}`;
@@ -91,15 +93,21 @@ export function LaneLayer({
     sound(HONK[vehicle.kind]);
   };
 
-  /** Moves every driving vehicle on, wakes what it passes, and honks at the end of a finished road. */
+  /**
+   * Moves every driving vehicle on, wakes what it passes, and honks at the end of a finished road. Only the vehicles'
+   * transforms change from frame to frame, so they are set on their groups directly; React draws the layer again only
+   * when a vehicle stops (its wheels stand still, it hops) – drawing it in every frame went through every road again.
+   */
   const tick = (now: number, last: number) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     let busy = false;
+    let stopped = false;
     for (const vehicle of world.current.vehicles) {
       if (!vehicle.driving) continue;
       const { lane } = vehicle;
       vehicle.s = Math.min(lane.length, vehicle.s + LANE_SPEED * dt);
       vehicle.pose = poseAt(lane.points, vehicle.s);
+      vehicleGroups.current.get(vehicle.kind)?.setAttribute("transform", vehicleTransform(vehicle.pose));
       // Its middle, a little above the road, is what comes close to the items.
       const near = itemsNear(props.current.items, vehicle.pose.x, vehicle.pose.y - 30 * vehicleScale(vehicle.pose.y), WAKE_REACH);
       for (const item of near) if (!vehicle.near.has(item.id)) props.current.onPass(item);
@@ -108,9 +116,10 @@ export function LaneLayer({
       else {
         vehicle.driving = false;
         honk(vehicle);
+        stopped = true;
       }
     }
-    render();
+    if (stopped) render();
     frame.current = busy ? requestAnimationFrame((next) => tick(next, now)) : 0;
   };
 
@@ -148,6 +157,7 @@ export function LaneLayer({
       lanes.splice(old, 1);
     }
     sound(DRIVE_SOUND);
+    render();
     run();
   };
 
@@ -239,31 +249,51 @@ export function LaneLayer({
       <svg ref={svgRef} className="lane-svg" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
         <g aria-hidden>
           {lanes.map((lane) => (
-            <LaneRoad key={lane.id} lane={lane} maskId={`${maskId}-${lane.id}`} width={width} height={height} />
+            <LaneRoad key={lane.id} kind={lane.kind} points={lane.points} maskId={`${maskId}-${lane.id}`} width={width} height={height} />
           ))}
         </g>
-        {vehicles.map((vehicle) => {
-          const Art = VEHICLES[vehicle.kind];
-          return (
-            <g key={vehicle.kind} className="lane-vehicle" transform={vehicleTransform(vehicle.pose)} data-tap="" onPointerDown={(e) => tapVehicle(vehicle, e)}>
-              <g key={vehicle.honks} className={vehicle.honks ? "lane-honk" : undefined}>
-                <g className={vehicle.driving ? "lane-art lane-driving" : "lane-art"}>
-                  <Art />
-                </g>
-                <rect className="scene-hit" data-tap-area x={-86} y={-112} width={172} height={114} />
-              </g>
+        {vehicles.map((vehicle) => (
+          <g
+            key={vehicle.kind}
+            ref={(group) => {
+              if (group) vehicleGroups.current.set(vehicle.kind, group);
+              else vehicleGroups.current.delete(vehicle.kind);
+            }}
+            className="lane-vehicle"
+            transform={vehicleTransform(vehicle.pose)}
+            data-tap=""
+            onPointerDown={(e) => tapVehicle(vehicle, e)}
+          >
+            <g key={vehicle.honks} className={vehicle.honks ? "lane-honk" : undefined}>
+              <g className={vehicle.driving ? "lane-art lane-driving" : "lane-art"}>{VEHICLES[vehicle.kind]}</g>
+              <rect className="scene-hit" data-tap-area x={-86} y={-112} width={172} height={114} />
             </g>
-          );
-        })}
+          </g>
+        ))}
       </svg>
     </div>
   );
 }
 
-/** One road, by what drives on it: asphalt with a dashed middle line, a dirt track, or rails on sleepers. */
-function LaneRoad({ lane, maskId, width, height }: { lane: Lane; maskId: string; width: number; height: number }) {
-  const d = laneD(lane.points);
-  if (lane.kind === "train")
+/**
+ * One road, by what drives on it: asphalt with a dashed middle line, a dirt track, or rails on sleepers. Drawn again only
+ * when its points change (`addPoint` gives a new list), not each time the layer is: its smooth path is long to work out.
+ */
+const LaneRoad = memo(function LaneRoad({
+  kind,
+  points,
+  maskId,
+  width,
+  height,
+}: {
+  kind: LaneKind;
+  points: Point[];
+  maskId: string;
+  width: number;
+  height: number;
+}) {
+  const d = laneD(points);
+  if (kind === "train")
     return (
       <g className="lane-road lane-rails">
         <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={width} height={height}>
@@ -276,13 +306,13 @@ function LaneRoad({ lane, maskId, width, height }: { lane: Lane; maskId: string;
       </g>
     );
   return (
-    <g className={`lane-road lane-${lane.kind === "car" ? "asphalt" : "track"}`}>
+    <g className={`lane-road lane-${kind === "car" ? "asphalt" : "track"}`}>
       <path className="lane-edge" d={d} />
       <path className="lane-top" d={d} />
       <path className="lane-mark" d={d} />
     </g>
   );
-}
+});
 
 /** A wheel at (x, y) with radius r; its hub has a spoke, so it can be seen turning. */
 function Wheel({ x, y, r, hub = "#dee2e6" }: { x: number; y: number; r: number; hub?: string }) {
@@ -345,4 +375,5 @@ function Train() {
   );
 }
 
-const VEHICLES: Record<LaneKind, ComponentType> = { car: Car, tractor: Tractor, train: Train };
+/** Each vehicle's drawing, made once: it never changes, only the group round it moves. */
+const VEHICLES: Record<LaneKind, ReactElement> = { car: <Car />, tractor: <Tractor />, train: <Train /> };

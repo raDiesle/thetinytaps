@@ -1,11 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { sourceFiles } from "./testSources";
+import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 
 // Games don't count the rounds or finds with a row of stars (user feedback, November 2026): they flow on with nothing
 // to collect. Lebendige Bilder is the exception grown-ups need: how many of a picture's things are found, out of all.
 
 /** The games' drawn code, by path. */
-const files = readdirSync("src/games", { recursive: true, encoding: "utf8" })
+const files = sourceFiles("src/games")
   .filter((f) => f.endsWith(".tsx") && !f.includes(".test."))
   .map((f) => `src/games/${f}`);
 

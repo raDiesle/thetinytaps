@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SHADOW_RECORDINGS } from "@/games/shadows/content";
 import { nextLevel, useDeck } from "@/lib/rounds";
 import { DEV } from "@/lib/buildInfo";
 import { useAppLanguage, useT } from "@/lib/language";
@@ -52,7 +51,7 @@ export function AnimalsRounds({ settings }: { settings: AnimalsSettings }) {
   /** While developing, `?animal=<id>` feeds, houses or asks only that animal, to look at its rounds and its home. */
   const [devAnimal] = useState(() => (DEV ? ANIMALS.find((a) => a.id === new URLSearchParams(window.location.search).get("animal")) : undefined));
   // The real animal sounds (and the munch), loaded at once so even the first round sounds real.
-  useEffect(() => loadRecordings([...ANIMAL_RECORDINGS, ...SHADOW_RECORDINGS, "munch"]), []);
+  useEffect(() => loadRecordings([...ANIMAL_RECORDINGS, "munch"]), []);
 
   /** The next animal to feed, house or ask, never the one of the round before (the kinds share some). */
   const drawAnimal = (draw: () => Animal, has: (a: Animal) => unknown) => {

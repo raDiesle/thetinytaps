@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { track } from "@/lib/analytics";
+import { writeStored } from "@/lib/storage";
 
 const PLAYTIME_SETTINGS_KEY = "tt-playtime";
 
@@ -112,14 +113,6 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: object) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Without storage it counts for this page only.
-  }
-}
-
 // One copy for the whole app, so the lock over the menus, the game and the options on the
 // home page all see a change at once.
 let settings: PlaytimeSettings | null = null;
@@ -157,7 +150,7 @@ let unsaved = false;
 function savePlayed(next: Played) {
   played = next;
   unsaved = false;
-  write(PLAYED_KEY, next);
+  writeStored(PLAYED_KEY, next);
   changed();
 }
 
@@ -165,7 +158,7 @@ function savePlayed(next: Played) {
 function flushPlayed() {
   if (!unsaved || !played) return;
   unsaved = false;
-  write(PLAYED_KEY, played);
+  writeStored(PLAYED_KEY, played);
 }
 
 // A page hidden (another app, the screen off) or closed may never come back: what was counted is written then.
@@ -234,7 +227,7 @@ export function usePlaytimeSettings() {
     settings = { ...currentSettings(), ...patch };
     // Which kind of limit grown-ups set (analytics.ts) – not each step of its slider, which would be one event per step.
     if (patch.by) track("einstellung", { name: "spielzeit", wert: patch.by });
-    write(PLAYTIME_SETTINGS_KEY, settings);
+    writeStored(PLAYTIME_SETTINGS_KEY, settings);
     changed();
   }, []);
   return [value, update] as const;

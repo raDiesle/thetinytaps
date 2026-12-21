@@ -368,6 +368,11 @@
   animation: pt-clock-in 0.5s ease-out;
 }
 
+.pt-clock-face {
+  position: absolute;
+  overflow: visible;
+}
+
 @keyframes pt-clock-in {
   from {
     opacity: 0;

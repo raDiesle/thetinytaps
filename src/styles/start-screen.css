@@ -81,19 +81,6 @@
   outline-offset: 3px;
 }
 
-.panel-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.settings-summary-note {
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--sunshine);
-  font-size: 0.95rem;
-}
-
 .settings-group {
   display: flex;
   flex-direction: column;
@@ -188,9 +175,7 @@
   margin-right: 8px;
 }
 
-.choice button,
-.voice-setting select,
-.voice-setting button {
+.choice button {
   min-width: 56px;
   min-height: 44px;
   padding: 6px 16px;
@@ -204,8 +189,7 @@
   cursor: pointer;
 }
 
-.choice button:active,
-.voice-setting button:active {
+.choice button:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--ink);
 }
@@ -244,13 +228,6 @@
   background: var(--sunshine);
   font-weight: 700;
   text-align: center;
-}
-
-.voice-setting {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
 }
 
 .setting-note {

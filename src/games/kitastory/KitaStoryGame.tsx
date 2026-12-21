@@ -5,7 +5,7 @@ import { CHILDMINDER_KIND, CHILDMINDER_TITLE } from "@/games/childminder/names";
 import { CHILDMINDER_TRANSLATIONS, CHILDMINDER_VOICE, childminderPictureOf } from "@/games/childminder/story";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { KITA_STORY, KITA_STORY_SHORT } from "./kitaStory";
 import { KITA_CENTRE_KIND, KITA_STORY_BOOK, KITA_STORY_TITLE } from "./names";
 

@@ -156,13 +156,6 @@
   }
 }
 
-@keyframes bs-car {
-  40%,
-  100% {
-    transform: translateX(2500px);
-  }
-}
-
 @keyframes bs-blink {
   50% {
     opacity: 0.25;

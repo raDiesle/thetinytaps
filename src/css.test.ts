@@ -1,12 +1,13 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
 import { PHONE_SCREEN } from "@/lib/fitGrid";
+import { isTest, read, sourceFiles } from "@/testSources";
 
 // All CSS is global, and games are loaded one by one: a name used twice means the
 // look depends on which game was opened first. Prefix names by game or scene.
 
-const cssFiles = readdirSync("src", { recursive: true, encoding: "utf8" })
+const cssFiles = sourceFiles("src")
   .filter((file) => file.endsWith(".css"))
   .map((file) => join("src", file));
 
@@ -356,4 +357,31 @@ test("the sorts' area colours are edged and lie far apart in hue", () => {
   });
   expect(Math.min(...apart)).toBeGreaterThanOrEqual(60);
   expect(css).toMatch(/\.mode-group-frame \{[^}]*border: var\(--group-line\) solid var\(--group-ink\)/);
+});
+
+// The stylesheets of src/styles/ arrive with the first page or a grown-ups' page, so a rule for a class no code sets any
+// more is downloaded by every visitor for nothing: `.voice-setting` outlived the voice setting it styled by weeks, kept
+// alive in three shared button rules (code review, December 2026). A class built from a string (`effort-${e}`) counts by
+// its prefix; comments in the code don't count.
+test("every class src/styles/ styles is set by some code", () => {
+  const code = ["src", "tools"]
+    .flatMap((folder) => sourceFiles(folder).map((file) => join(folder, file)))
+    .filter((file) => /\.(tsx?|html)$/.test(file) && !isTest(file))
+    .map((file) =>
+      read(file)
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/(^|\s)\/\/.*$/gm, ""),
+    )
+    .join("\n");
+  const words = new Set(code.match(/[\w-]+/g));
+  const prefixes = new Set([...code.matchAll(/([\w-]+-)\$\{/g)].map(([, prefix]) => prefix.match(/[a-zA-Z][\w-]*$/)?.[0] ?? prefix));
+  const unused: string[] = [];
+  for (const file of cssFiles.filter((f) => f.startsWith(join("src", "styles")))) {
+    const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const name of new Set([...css.matchAll(/\.([a-zA-Z_][\w-]*)/g)].map(([, name]) => name))) {
+      const built = [...prefixes].some((prefix) => name.startsWith(prefix));
+      if (!words.has(name) && !built) unused.push(`${file}: .${name}`);
+    }
+  }
+  expect(unused).toEqual([]);
 });

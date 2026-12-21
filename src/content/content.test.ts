@@ -49,7 +49,7 @@ import { WORLDS } from "../components/Worlds";
 import { TARGET_LANGUAGES } from "./targetLanguages";
 import { LOGO_WORDS } from "../components/Logo";
 import { structuredData } from "../../tools/structuredData";
-import { isTest } from "../testSources";
+import { isTest, sourceFiles } from "../testSources";
 import { mp3sIn } from "../../tools/mediaList";
 
 describe("home menu", () => {
@@ -589,7 +589,7 @@ describe("the app's name", () => {
   });
 
   test("the old name is gone from what players and search engines see", () => {
-    const seen = ["index.html", "public/manifest.webmanifest", ...readdirSync("src", { recursive: true, encoding: "utf8" }).map((f) => `src/${f}`)].filter(
+    const seen = ["index.html", "public/manifest.webmanifest", ...sourceFiles("src").map((f) => `src/${f}`)].filter(
       (file) => /\.(tsx?|html|webmanifest|css)$/.test(file) && !file.includes("/ideas/") && !file.includes("/research/") && !isTest(file),
     );
     for (const file of seen) expect(readFileSync(file, "utf8").includes("Tiny Taps"), file).toBe(false);

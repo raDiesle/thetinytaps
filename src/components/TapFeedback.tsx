@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { pick } from "@/lib/random";
+import { createStore } from "@/lib/store";
+import { timerSet } from "@/lib/timers";
 
 /** A five-pointed star in a 100 × 100 box, drawn in several games. */
 export const STAR_PATH = "M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38 Z";
@@ -83,35 +85,23 @@ const NONE: readonly Effect[] = [];
 
 /** A store of effects: what `useTapFeedback` keeps for its lifetime, exported for its test. */
 export function createFeedbackEffects(): FeedbackEffects {
-  let effects = NONE;
+  const effects = createStore(NONE);
+  const timers = timerSet();
   let nextId = 0;
-  const listeners = new Set<() => void>();
-  const timers = new Set<ReturnType<typeof setTimeout>>();
-  const set = (next: readonly Effect[]) => {
-    effects = next;
-    for (const listener of listeners) listener();
-  };
   return {
-    current: () => effects,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    current: effects.get,
+    subscribe: effects.subscribe,
     add(added, lifetime) {
       const withIds = added.map((e) => ({ ...e, id: nextId++ }));
       const ids = new Set(withIds.map((e) => e.id));
-      set([...effects, ...withIds].slice(-MAX_EFFECTS));
-      const timer = setTimeout(() => {
-        timers.delete(timer);
+      effects.set([...effects.get(), ...withIds].slice(-MAX_EFFECTS));
+      timers.later(() => {
         // Dropped already when more came: then nothing changes and no one is told.
-        if (effects.some((e) => ids.has(e.id))) set(effects.filter((e) => !ids.has(e.id)));
+        const now = effects.get();
+        if (now.some((e) => ids.has(e.id))) effects.set(now.filter((e) => !ids.has(e.id)));
       }, lifetime);
-      timers.add(timer);
     },
-    dispose() {
-      for (const timer of timers) clearTimeout(timer);
-      timers.clear();
-    },
+    dispose: timers.clearAll,
   };
 }
 

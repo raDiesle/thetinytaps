@@ -1,4 +1,16 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { useLocation, useNavigate } from "react-router";
 // First of the game's own stylesheets, as it was when it was global: the engine's rules come before its parts' and pictures'.
 import "./scenes.css";
@@ -13,6 +25,7 @@ import { afterPageMotion } from "@/lib/pageMotion";
 import { REPEAT_PAUSE_MS } from "@/lib/spacing";
 import { touchOnly } from "@/lib/device";
 import { tapState } from "@/lib/tapTargets";
+import { useTimers } from "@/lib/timers";
 import { preloadScene, SCENE_ENTRIES, scenePath, sceneTitle } from "./catalog";
 import { BOW_AFTER_MS, BOW_KEYFRAMES, BOW_MS, bowFoot, bowOrder, bowStep, curtainEndAt, curtainSoundAt, EVENING_AFTER_MS, layerPoint } from "./curtainCall";
 import { intoPicture, mirrorsFor } from "./bleed";
@@ -162,6 +175,12 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
   const [arrival] = useState(() => (roadsOn ? tripTo(scene.id, location.state) : null));
   const [guest] = useState(() => (arrival && !arrival.home ? (guestFor(arrival.road, language.id) ?? null) : null));
   const items = useMemo(() => (guest ? withGuest(scene.items, guest) : scene.items), [scene, guest]);
+  // The drawings are made once: every tap, ripple of state and tick re-renders this component, and a fresh element
+  // would have React go through the whole background and every item's drawing again (hundreds of svg elements; an old
+  // phone's frame). The same element is skipped; a tapped item still starts afresh, its group is keyed by its play.
+  const background = useMemo(() => <scene.Background />, [scene]);
+  const overlay = useMemo(() => scene.Overlay && <scene.Overlay />, [scene]);
+  const arts = useMemo(() => new Map<SceneItem, ReactElement>(items.map((item) => [item, <item.Art key={item.id} />])), [items]);
   const [drives, setDrives] = useState<Record<string, Drive>>(() => {
     const item = guest?.item ?? scene.items.find((i) => i.id === arrival?.road.item);
     if (!arrival || !item) return {};
@@ -189,7 +208,6 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
   /** Hidden surprises: the one each hideout showed last, and the last one shown anywhere. */
   const lastSurprise = useRef(new Map<string, number>());
   const lastSurpriseAnywhere = useRef(-1);
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const nextEffect = useRef(0);
   /** Taps per background spot, so its kinds take turns. */
   const spotTaps = useRef(new Map<number, number>());
@@ -247,18 +265,7 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
   // The good-night picture is about getting calm: no song in the background there.
   useNoBackgroundMusic(!!scene.bedtime);
 
-  const later = useCallback((fn: () => void, ms: number) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      fn();
-    }, ms);
-    timers.current.add(timer);
-  }, []);
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
+  const { later } = useTimers();
 
   useEffect(() => {
     loadRecordings(new Set(items.map((item) => item.sound)));
@@ -904,9 +911,7 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
         </clipPath>
         <g id={`${svgId}-picture`} clipPath={`url(#${svgId}-box)`}>
           {/* Colour mode: the picture in colour, and its grey copy on top until it is all painted. */}
-          <g id={`${svgId}-bg`}>
-            <scene.Background />
-          </g>
+          <g id={`${svgId}-bg`}>{background}</g>
           {/* Taps go through the grey copy to the background, whose things move (`<Poke>`). */}
           {grey && <use href={`#${svgId}-bg`} {...greyCopy} pointerEvents="none" />}
         </g>
@@ -944,9 +949,7 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
                   {item.shadow && (
                     <ellipse className="scene-shadow" cx={item.shadow[0]} cy={item.shadow[1]} rx={item.shadow[2]} ry={Math.max(6, item.shadow[2] * 0.12)} />
                   )}
-                  <HideoutContext.Provider value={peek}>
-                    <item.Art />
-                  </HideoutContext.Provider>
+                  <HideoutContext.Provider value={peek}>{arts.get(item)}</HideoutContext.Provider>
                   {(item.hitAreas ?? [item.box]).map(([x, y, w, h], i) => (
                     <rect key={i} className="scene-hit" data-tap-area x={x} y={y} width={w} height={h} />
                   ))}
@@ -967,9 +970,7 @@ export function ScenePlay({ scene, settings, onKeys }: { scene: Scene; settings:
             <rect width={scene.width} height={scene.height} />
           </clipPath>
           <g id={`${svgId}-overlay-picture`} clipPath={`url(#${svgId}-overlay-box)`}>
-            <g id={`${svgId}-overlay`}>
-              <scene.Overlay />
-            </g>
+            <g id={`${svgId}-overlay`}>{overlay}</g>
             {grey && <use href={`#${svgId}-overlay`} {...greyCopy} />}
           </g>
           <MirroredEdges href={`#${svgId}-overlay-picture`} mirrors={mirrors} />

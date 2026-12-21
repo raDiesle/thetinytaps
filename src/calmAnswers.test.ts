@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { sourceFiles } from "./testSources";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
 
@@ -6,7 +7,7 @@ import { expect, test } from "bun:test";
 // button or frame hops, shakes, pulses, blinks or grows (root CLAUDE.md, „Rules for every game“; user feedback from
 // Gefühle, November 2026: too much fast blinking and movement for small children).
 
-const files = readdirSync("src", { recursive: true, encoding: "utf8" });
+const files = sourceFiles("src");
 const cssFiles = files.filter((file) => file.endsWith(".css")).map((file) => join("src", file));
 
 /** Every plain rule of a stylesheet (no nesting), as its selector and its declarations, comments left out. */

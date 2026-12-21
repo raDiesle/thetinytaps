@@ -1,3 +1,4 @@
+import { sourceFiles } from "../../testSources";
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,10 +41,9 @@ describe("the catalog of pictures (catalog.ts)", () => {
   test("the game imports pictures only through loadScene, never all of them from index.ts", () => {
     // index.ts imports all 23 pictures at once (1.6 MB of code): only the tests and the management page may use it.
     const dir = import.meta.dir;
-    const files = [
-      ...readdirSync(dir, { recursive: true, encoding: "utf8" }).map((f) => join(dir, f)),
-      ...readdirSync(join(dir, "../../pages")).map((f) => join(dir, "../../pages", f)),
-    ].filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts") && !f.endsWith(".test.tsx") && !f.endsWith("ManagementPage.tsx"));
+    const files = [...sourceFiles(dir).map((f) => join(dir, f)), ...readdirSync(join(dir, "../../pages")).map((f) => join(dir, "../../pages", f))].filter(
+      (f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts") && !f.endsWith(".test.tsx") && !f.endsWith("ManagementPage.tsx"),
+    );
     const offenders = files.filter((f) => /from "(\.|@\/games\/scenes|@\/games\/scenes\/index|\.\/index)"/.test(readFileSync(f, "utf8")));
     expect(offenders.map((f) => f.slice(dir.length))).toEqual([]);
   });
@@ -492,4 +492,26 @@ describe("the engine's grammar in other languages", () => {
     expect(pressedKey({ key: "ñ", code: "Semicolon" }, "es")).toBe("N");
     expect(pressedKey({ key: "a", code: "KeyA" }, "en")).toBe("A");
   });
+});
+
+// The pictures once moved by themselves („Bild bewegt sich auch von allein“); when that option went, the cars driving
+// through Baustelle and Stadt, the sea, the forest's light beams and the falling leaves and snow kept keyframes nothing
+// played any more. A keyframe of a picture is played by some `animation` (a tap's own movements go through the Web
+// Animations API with frames in the code, never by a keyframe's name).
+test("every keyframe in the pictures' stylesheets is played by an animation", () => {
+  // git's list of the stylesheets, not a walk over src, which goes through 25,000 recordings.
+  const files = Bun.spawnSync(["git", "ls-files", "src/*.css"]).stdout.toString().split("\n").filter(Boolean);
+  const sheets = files.map((file) => ({ file, css: readFileSync(file, "utf8") }));
+  const played = new Set(
+    sheets.flatMap(({ css }) => [...css.matchAll(/animation(?:-name)?\s*:([^;}]+)/g)].flatMap((m) => m[1].match(/[A-Za-z][\w-]*/g) ?? [])),
+  );
+  const unplayed = sheets
+    .filter(({ file }) => file.startsWith("src/games/scenes/"))
+    .flatMap(({ file, css }) =>
+      [...css.matchAll(/@keyframes\s+([\w-]+)/g)]
+        .map((m) => m[1])
+        .filter((name) => !played.has(name))
+        .map((name) => `${file}: ${name}`),
+    );
+  expect(unplayed).toEqual([]);
 });

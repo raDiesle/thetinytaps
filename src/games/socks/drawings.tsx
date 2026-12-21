@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import type { Side, SockLook, SockPattern } from "./content";
 
 /** The sock's outline in its 64 × 96 box: leg down from the cuff, heel at the left, toe pointing right. */
@@ -88,8 +88,11 @@ const BOOT_PATH = "M22 6 H54 L52 64 Q52 72 54 80 V86 H1 V82 Q1 64 20 61 Q26 60 2
  */
 const SLIPPER_PATH = "M40 6 C49 6 52 14 51 26 C50 40 51 56 48 72 C45 86 36 93 25 92 C13 91 8 82 10 70 C12 58 24 46 28 30 C31 16 32 6 40 6 Z";
 
-/** One piece of laundry (a sock, mitten, boot or slipper), drawn upright; it fills the height of its box. */
-export function SockDrawing({ look, side = "left" }: { look: SockLook; side?: Side }) {
+/**
+ * One piece of laundry (a sock, mitten, boot or slipper), drawn upright; it fills the height of its box. A wash keeps
+ * its looks, so a tap, a key or a sock flying never draws the others again (`memo`).
+ */
+export const SockDrawing = memo(function SockDrawing({ look, side = "left" }: { look: SockLook; side?: Side }) {
   // useId may contain characters that don't work inside url(#…).
   const id = `sock${useId().replace(/[^\w-]/g, "")}`;
   const { garment, color, pattern } = look;
@@ -135,7 +138,7 @@ export function SockDrawing({ look, side = "left" }: { look: SockLook; side?: Si
       </g>
     </svg>
   );
-}
+});
 
 /** The bear's head on a slipper's toes: round ears, eyes and a snout (the app's mascot, user decision October 2026). */
 function BearFace({ color }: { color: SockLook["color"] }) {
@@ -170,8 +173,8 @@ function Cuff({ x, y, width, color }: { x: number; y: number; width: number; col
   );
 }
 
-/** A wooden clothes peg that holds a sock by its cuff. */
-export function Peg() {
+/** A wooden clothes peg that holds a sock by its cuff; drawn once (`memo`). */
+export const Peg = memo(function Peg() {
   return (
     <svg className="sock-peg" viewBox="0 0 12 28" aria-hidden>
       <rect x="1" y="0" width="10" height="28" rx="3" fill="#e9c48a" stroke="#a0673c" strokeWidth="1.5" />
@@ -179,14 +182,14 @@ export function Peg() {
       <rect x="0.5" y="10" width="11" height="4" rx="1" fill="#bfc6cf" />
     </svg>
   );
-}
+});
 
 /**
  * The washing machine: a white front with knob and lights, and a round door.
  * Behind the glass the drum with water and socks turns while it washes (class
- * `washing` on the machine); `open` swings the door aside.
+ * `washing` on the machine); `open` swings the door aside. Drawn again only with a new wash's looks (`memo`).
  */
-export function WashingMachine({ looks }: { looks: SockLook[] }) {
+export const WashingMachine = memo(function WashingMachine({ looks }: { looks: SockLook[] }) {
   return (
     <svg className="sock-machine-svg" viewBox="0 0 200 236" aria-hidden>
       <rect x="6" y="6" width="188" height="222" rx="18" fill="#f4f7fa" stroke="#9aa7b4" strokeWidth="4" />
@@ -231,10 +234,10 @@ export function WashingMachine({ looks }: { looks: SockLook[] }) {
       </g>
     </svg>
   );
-}
+});
 
-/** An upside-down laundry basket of woven willow, put over a sock so it can't be seen (100 × 110). */
-export function Basket() {
+/** An upside-down laundry basket of woven willow, put over a sock so it can't be seen (100 × 110); drawn once (`memo`). */
+export const Basket = memo(function Basket() {
   const clip = `basket${useId().replace(/[^\w-]/g, "")}`;
   return (
     <svg className="sock-basket-svg" viewBox="0 0 100 110" aria-hidden>
@@ -260,4 +263,4 @@ export function Basket() {
       <rect x="15" y="4" width="70" height="8" rx="4" fill="#c98f3e" stroke="#a8742f" strokeWidth="3" />
     </svg>
   );
-}
+});

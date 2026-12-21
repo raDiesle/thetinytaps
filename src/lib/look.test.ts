@@ -114,11 +114,16 @@ test("a page turns with as little to raster as it can", () => {
   const start = body.indexOf("document.startViewTransition(");
   expect(body.indexOf('html.dataset.leaving = ""')).toBeGreaterThan(-1);
   expect(body.indexOf('html.dataset.leaving = ""')).toBeLessThan(start);
+  expect(body.indexOf("if (leaving) stopLoops()")).toBeGreaterThan(-1);
   expect(body.indexOf("stopLoops()")).toBeLessThan(start);
   // The new page keeps its layers: `data-leaving` goes before the change, inside the callback.
   expect(body.indexOf("delete html.dataset.leaving")).toBeGreaterThan(start);
   expect(look).toMatch(/function stopLoops\(\)[\s\S]*?Number\.POSITIVE_INFINITY[\s\S]*?\.cancel\(\)/);
   expect(rule(":root[data-leaving] .play-area *")).toMatch(/will-change:\s*auto !important/);
+  // A cancelled CSS animation never restarts on its element: only a turn out of the game ends them, never one inside it
+  // („Nochmal“, „Weiter“, a story's next page), which would leave what stays on screen standing still for good.
+  for (const file of ["src/components/GameShell.tsx", "src/components/gameLevelAddress.ts"]) expect(read(file)).toContain("{ leaving: true }");
+  expect(read("src/components/GameEnd.tsx")).not.toContain("leaving: true");
   const page = rule(":root[data-turning]:not([data-scrolled]) #root");
   expect(page).toMatch(/max-height:\s*100dvh/);
   expect(page).toMatch(/overflow:\s*clip/);

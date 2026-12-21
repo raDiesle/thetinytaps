@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState, type ReactNode } from "react";
-import { cameraLayer, cameraPoint, gliding, rewinding, useAnyKey, useFrames, useLevelName, VIEW_H, VIEW_W, worldHint, type LevelProps } from "./level";
+import { boxSize, cameraLayer, cameraPoint, gliding, rewinding, useAnyKey, useFrames, useLevelName, VIEW_H, VIEW_W, worldHint, type LevelProps } from "./level";
 import { RewindButton } from "./RewindButton";
 import type { MarbleLevel } from "./settings";
 import type { MachineEvent } from "./machineKit";
@@ -195,8 +195,8 @@ export function MachineStage({
   const at = cameraPoint(box.current, world, view);
   const cameraStyle = cameraLayer(box.current, world, view);
   // A screen wider than 16 : 9 shows more than the view, so half a view's width on both sides counts as near (up to 32 : 9).
-  const w = box.current?.clientWidth || window.innerWidth;
-  const h = box.current?.clientHeight || window.innerHeight;
+  // Measured once and kept (`boxSize`): read in every frame, the box's size had the phone lay out the page each time.
+  const { w, h } = boxSize(box.current);
   const wide = Math.max(0, (w / Math.min(w / VIEW_W, h / VIEW_H) - VIEW_W) / 2);
   const seen: Seen = Object.assign((x0: number, x1: number) => x1 >= camera.current - VIEW_W / 2 && x0 <= camera.current + 1.5 * VIEW_W, {
     wide,

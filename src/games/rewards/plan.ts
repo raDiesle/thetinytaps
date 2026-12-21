@@ -214,16 +214,6 @@ export function stepFromCatalog(id: string, slot?: Slot): PlanStep {
   return step;
 }
 
-/**
- * A card added at the end of a day: in a plan of parts (morning and evening) it joins the last part, and a card a game
- * ticks counts for that part's time of day.
- */
-export function joinLastPart(steps: PlanStep[], step: PlanStep): PlanStep {
-  const part = steps.at(-1)?.part;
-  if (!part) return step;
-  return step.linked ? { ...step, part, slot: part } : { ...step, part };
-}
-
 /** A template's lists of catalogue ids: one for every day, seven (Monday first), or the parts of the day in one. */
 export function templateLists(template: PlanTemplate): string[][] {
   if (template.parts) return [template.parts.flatMap((part) => part.steps)];

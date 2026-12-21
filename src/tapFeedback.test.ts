@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { sourceFiles } from "./testSources";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
 import { CELEBRATION } from "@/components/TapFeedback";
@@ -23,7 +24,7 @@ test("tap feedback moves only by transform and opacity", () => {
 // Taps that set nothing off, taps that set something off and success each have their own feedback in
 // `TapFeedback.tsx`; random shapes popping up (the old `Bursts`) fitted none of them.
 test("no game brings back random shapes as tap feedback", () => {
-  const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
+  const files = sourceFiles("src").filter((f) => f.endsWith(".tsx"));
   const offenders = files.filter((f) => /components\/Bursts|useBursts|BurstLayer/.test(readFileSync(join("src", f), "utf8")));
   expect(offenders).toEqual([]);
 });

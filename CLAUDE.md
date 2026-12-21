@@ -161,7 +161,10 @@ In a fresh worktree run `bun install` first.
   never `@ts-nocheck` or a loosened option: two of them spend money when they run (voice, image), so a typo must fail
   before it costs credits (`src/verify.test.ts`; code review, November 2026).
 - Look for files with `git ls-files '*.ts*'` and `git grep -l`, never `find` or `ls -R` over `src`: about 25,000
-  recordings under the games' `stimme/` folders flood the output (code review, November 2026).
+  recordings under the games' `stimme/` folders flood the output (code review, November 2026). Tests list files the same
+  way, through `sourceFiles` of `src/testSources.ts` (which asks git), never `readdirSync(…, { recursive: true })`:
+  walking the recordings took 4.7 s per test process on a busy Mac and timed out dozens of tests (code review, December
+  2026; `testSources.test.ts`).
 - Commit messages: `<Game or area>: <what changed, in plain words>`, e.g.
   `Lebendige Bilder: the belt loader at the airport has wheels too`.
 - Each game documents itself in a `CLAUDE.md` in its folder (loaded when you work
@@ -1297,7 +1300,9 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   What a turn takes as its pictures stays small, or a phone short of graphics memory drops tiles and parts of the page
   stay white while it turns (user feedback, December 2026: Kleine Abenteuer's trail turning back to the menu, on
   Android): the game left is taken flat – its layers let go (`data-leaving` in `book.css`) and its endless animations
-  ended (`stopLoops` in `look.ts`) for that one frame – and a menu's turning page only as tall as the screen (its words
+  ended (`stopLoops` in `look.ts`, only on a turn out of the game, `turnPageWith(…, { leaving: true })`: a cancelled CSS
+  animation never restarts on its element, so a turn inside the game would leave what stays on screen still for good)
+  for that one frame – and a menu's turning page only as tall as the screen (its words
   for search engines below cut off while the page is at its top). Never give a turning page a layer of its own or more
   height. Such a fault shows only with little graphics memory: headless Chrome at 3× pixels with
   `--force-gpu-mem-available-mb=112` (or 96), the turn's animations paused mid-turn and compared with a run at 1024.

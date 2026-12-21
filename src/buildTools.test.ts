@@ -1,15 +1,16 @@
 import { expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DEV_FILES, mapModule, PRODUCTION } from "../tools/appPlugin";
-import { isTest } from "./testSources";
+import { builtMediaPort } from "../tools/chrome";
+import { isTest, sourceFiles } from "./testSources";
 import { fontsAsFiles, namedByOwnBytes, PICTURE_IN_CODE } from "../tools/pageStart";
 
 // Bun bundles the app with one plugin (tools/appPlugin.ts); code written for another bundler would build
 // with holes (no sounds, no pictures) or not at all. These checks keep the code to what the plugin offers.
 
 const SRC = import.meta.dir;
-const code = (readdirSync(SRC, { recursive: true, encoding: "utf8" }) as string[])
+const code = sourceFiles(SRC)
   .filter((file) => /\.(ts|tsx)$/.test(file) && !isTest(file))
   .map((file) => ({ file, text: readFileSync(join(SRC, file), "utf8") }));
 
@@ -83,7 +84,7 @@ test("fonts leave the start stylesheet as files of their own: embedded, they hel
   expect(build).toContain('const PRELOADED_FONT = "fredoka-latin-wght-normal"');
   expect(build).toContain('rel="preload" as="font" type="font/woff2" crossorigin');
   // And no stylesheet of src/ embeds one itself.
-  const styles = (readdirSync(SRC, { recursive: true, encoding: "utf8" }) as string[]).filter((file) => file.endsWith(".css"));
+  const styles = sourceFiles(SRC).filter((file) => file.endsWith(".css"));
   expect(styles.filter((file) => readFileSync(join(SRC, file), "utf8").includes("data:font"))).toEqual([]);
 });
 
@@ -101,6 +102,9 @@ test("a build over the last one trusts a file's name only where it is a hash of 
   expect(build.match(/namedByOwnBytes\(file\)/g)?.length).toBe(2);
   expect(build).not.toMatch(/filesIn\(OUT\)/);
   expect(build).toContain("removeOthers(");
+  // What the plugin collects comes in the order Bun loads the modules: hashed unsorted, the worker's version and the
+  // offline manifest's name changed with every build, though nothing else did.
+  expect(build).toMatch(/const onMediaHost = \(\) => \[[^\n]*\]\.sort\(\);/);
 });
 
 test("the build for players has React without its development code (several times faster on phones)", async () => {
@@ -120,4 +124,11 @@ test("the build for players has React without its development code (several time
 test("a picture named in a built script is found whole, never in a chunk whose hash begins like an extension", () => {
   const code = 'import"/static/index.jpg4hze3.js";const a="/static/fox.ab12cd.webp",b="/static/sun.png";';
   expect([...code.matchAll(PICTURE_IN_CODE)].map((m) => m[0])).toEqual(["static/fox.ab12cd.webp", "static/sun.png"]);
+});
+
+test("the tools serve a dry build on the very port its recordings are named on", () => {
+  // `siteUrl` (tools/chrome.ts) picks a free port before building, and serves an existing out/ (`--no-build`) on the
+  // port its build named: with the server on another port, every recording pointed at another session's server.
+  expect(builtMediaPort('<link rel="preconnect" href="http://localhost:3401/media" crossorigin />')).toBe(3401);
+  expect(builtMediaPort('<link rel="preconnect" href="https://media.littlestepstogrow.com" crossorigin />')).toBeUndefined();
 });

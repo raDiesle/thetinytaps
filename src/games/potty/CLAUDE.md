@@ -62,8 +62,9 @@ still plays (its pending sounds stop). Jumping to „fertig“ or later without 
 right on one jumps: a tap beside the row goes on with the story, and the grown-ups' buttons next to it keep their reach.
 
 The waiting (`WAIT_SCENES`, `scenesFor`): while Tapsi sits, the bathroom picture (`sitzen`, Mama and Papa clapping
-softly) stays as it is, a clock ticks on the wall above the bathtub (`WaitClock.tsx`, SVG in
-`.pt-scene`, a layer cut exactly like the pictures so it stays on the wall on every screen) and a big thought bubble top
+softly) stays as it is, a clock ticks on the wall above the bathtub (`WaitClock.tsx`, a small SVG
+of its own placed in `.pt-scene`, a layer cut exactly like the pictures so it stays on the wall on every screen – never an
+svg as big as the picture, whose turning hands had the phone paint the whole screen's layer again in every frame) and a big thought bubble top
 left (`.pt-think`, filling the room left of Tapsi up to its ear, found from where the picture lies on the screen, its
 picture zoomed past the white edges) shows
 what Tapsi thinks of: the next thought comes by itself every `WAIT_SCENE_MS` (14 s, its two frames taking turns every

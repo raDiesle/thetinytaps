@@ -8,7 +8,7 @@ import { NIGHT_MILK_KIND, NIGHT_MILK_TITLE } from "@/games/nightmilk/names";
 import { NIGHT_TRANSLATIONS, NIGHT_VOICE, nightPictureOf } from "@/games/nightmilk/story";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { MILK_CHAIN, MILK_CHAIN_SHORT } from "./milkChain";
 import { MILK_CHAIN_BOOK, MILK_CHAIN_KIND, MILK_CHAIN_TITLE } from "./names";
 

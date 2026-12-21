@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DrawnGround, Theme } from "./catalog";
 
 // The drawn grounds of „Stil“ → „Hintergrund“ (T-33, T-40; user request, 3 December 2026: the photo poster's „Schmuck“
@@ -297,8 +297,13 @@ export function DrawnGroundLayer({ ground, theme }: { ground: DrawnGround; theme
     const page = el.closest<HTMLElement>(".rw-page");
     const mm = (value: string | undefined) => (value?.endsWith("mm") ? Number.parseFloat(value) : 0);
     const measure = () => {
-      if (el.clientWidth > 0 && el.clientHeight > 0) setBox({ width: el.clientWidth, height: el.clientHeight });
-      else if (page && mm(page.style.width) > 0) setBox({ width: mm(page.style.width) - 20, height: mm(page.style.height) - 20 });
+      const next =
+        el.clientWidth > 0 && el.clientHeight > 0
+          ? { width: el.clientWidth, height: el.clientHeight }
+          : page && mm(page.style.width) > 0
+            ? { width: mm(page.style.width) - 20, height: mm(page.style.height) - 20 }
+            : null;
+      if (next) setBox((was) => (was.width === next.width && was.height === next.height ? was : next));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -308,10 +313,12 @@ export function DrawnGroundLayer({ ground, theme }: { ground: DrawnGround; theme
   const scale = SHORT_UNITS / Math.max(1, Math.min(box.width, box.height));
   const width = box.width * scale;
   const height = box.height * scale;
+  // Dozens of motifs, drawn again only when the sheet's size or ground changes, never with every tick or edit of the sheet.
+  const art = useMemo(() => motifs(ground, width, height, theme), [ground, width, height, theme]);
   return (
     <div ref={ref} className="rw-ground rw-ground-drawn" aria-hidden>
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
-        {motifs(ground, width, height, theme)}
+        {art}
       </svg>
     </div>
   );

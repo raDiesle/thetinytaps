@@ -1,11 +1,5 @@
 /* Animations of the scene Wald. Durations match durationMs in Wald.tsx. Sun and cloud: ../sky.css. */
 
-@keyframes wd-beams {
-  to {
-    opacity: 0.45;
-  }
-}
-
 /* Puffs, crumbs, notes, splashes and visitors are hidden until their animation shows them, and can't be tapped meanwhile. */
 .wd-tanne-fall,
 .wd-tanne-needles path,

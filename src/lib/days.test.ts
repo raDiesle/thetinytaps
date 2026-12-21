@@ -68,11 +68,22 @@ test("missing or broken storage gives the empty log", () => {
   expect(() => writeStored("tinytaps.potty.stars.v1", { "2026-10-24": 1 })).not.toThrow();
 });
 
-test("a game's saved record goes through src/lib/storage.ts, never localStorage by hand", () => {
-  // Three day logs had their own try/catch round localStorage (code review, November 2026); one moving an old key may stay.
-  const MAY = ["games/scenes/settings.ts"];
+test("a game's or shared module's saved record goes through src/lib/storage.ts, never localStorage by hand", () => {
+  // Three day logs had their own try/catch round localStorage (code review, November 2026), and so did the shared
+  // options, the trophies, the offline choice, play time and the readers' count (code review, December 2026). What may
+  // stay: storage.ts itself, a module moving or dropping an old key, and values saved as a bare string, not JSON.
+  const MAY = [
+    "games/scenes/settings.ts",
+    "lib/storage.ts",
+    // Drops the old look's stored choice.
+    "lib/look.ts",
+    // The language is saved as its bare id („de“), which JSON can't read.
+    "lib/language.ts",
+    // Reads the raw text its own checked parsers take apart (`parsePlayed`, `parseSettings`).
+    "lib/playtime.ts",
+  ];
   const byHand = sourceFiles()
-    .filter((file) => file.startsWith("games/") && /\.tsx?$/.test(file) && !isTest(file) && !MAY.includes(file))
+    .filter((file) => /^(games|lib|components)\//.test(file) && /\.tsx?$/.test(file) && !isTest(file) && !MAY.includes(file))
     .filter((file) => /\blocalStorage\./.test(read(`src/${file}`)));
   expect(byHand).toEqual([]);
 });

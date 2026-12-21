@@ -171,14 +171,15 @@ export function PlanScreen({
   }, [plan.view]);
 
   // A Countdown in hours: the next hour lights up when the clock reaches it, so the sheet is drawn again then.
-  const [, setHourShown] = useState(0);
+  // Set again only by its own timeout: run after every render, it left one id behind in `timers` each time.
+  const [hourShown, setHourShown] = useState(0);
   useEffect(() => {
     if (!hours) return;
     const now = new Date();
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0, 1);
-    const timer = timers.later(() => setHourShown(next.getTime()), next.getTime() - now.getTime());
+    const timer = setTimeout(() => setHourShown(next.getTime()), next.getTime() - now.getTime());
     return () => clearTimeout(timer);
-  });
+  }, [hours, hourShown]);
 
   // A card that just went into the box or came out of it flies there from where it was (only after a tap).
   useLayoutEffect(() => {

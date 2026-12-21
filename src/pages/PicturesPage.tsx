@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, memo, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { MenuTop } from "@/components/MenuTop";
 import { allPictures, type GalleryPicture, KIND_TITLES, PICTURE_SOURCES, type PictureSet, type PictureShelf, shelvesOf } from "@/content/pictureGallery";
@@ -29,22 +29,30 @@ export function PicturesPage() {
   const [size, setSize] = useState<Size>("m");
   const [open, setOpen] = useState<GalleryPicture>();
 
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = shelves
-    .filter((shelf) => !source || shelf.source === source)
-    .map((shelf) => ({
-      ...shelf,
-      stories: shelf.stories.map((s) => ({ ...s, sets: s.sets.filter((set) => matches(set, words)) })).filter((s) => s.sets.length),
-    }))
-    .filter((shelf) => shelf.stories.length > 0);
-  const flat = shown.flatMap((shelf) => shelf.stories.flatMap((s) => s.sets.flatMap((set) => set.members.map((m) => m.picture))));
-  const setOf = new Map(
-    shelves.flatMap((shelf) => shelf.stories.flatMap((s) => s.sets.flatMap((set) => set.members.map((m) => [m.picture.path, set] as const)))),
-  );
-  const counts = new Map<string, number>();
-  for (const shelf of shelves) counts.set(shelf.source, (counts.get(shelf.source) ?? 0) + shelf.count);
-  const total = [...counts.values()].reduce((a, b) => a + b, 0);
-  const sets = shown.reduce((n, shelf) => n + shelf.stories.reduce((m, s) => m + s.sets.length, 0), 0);
+  // Worked out only when the source or the words change: the viewer opening or stepping on draws only itself, never
+  // the hundreds of pictures under it again (`Shelf` is memoized for the same reason).
+  const { shown, flat, sets } = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = shelves
+      .filter((shelf) => !source || shelf.source === source)
+      .map((shelf) => ({
+        ...shelf,
+        stories: shelf.stories.map((s) => ({ ...s, sets: s.sets.filter((set) => matches(set, words)) })).filter((s) => s.sets.length),
+      }))
+      .filter((shelf) => shelf.stories.length > 0);
+    const flat = shown.flatMap((shelf) => shelf.stories.flatMap((s) => s.sets.flatMap((set) => set.members.map((m) => m.picture))));
+    const sets = shown.reduce((n, shelf) => n + shelf.stories.reduce((m, s) => m + s.sets.length, 0), 0);
+    return { shown, flat, sets };
+  }, [shelves, source, query]);
+  const { setOf, counts, total } = useMemo(() => {
+    const setOf = new Map(
+      shelves.flatMap((shelf) => shelf.stories.flatMap((s) => s.sets.flatMap((set) => set.members.map((m) => [m.picture.path, set] as const)))),
+    );
+    const counts = new Map<string, number>();
+    for (const shelf of shelves) counts.set(shelf.source, (counts.get(shelf.source) ?? 0) + shelf.count);
+    const total = [...counts.values()].reduce((a, b) => a + b, 0);
+    return { setOf, counts, total };
+  }, [shelves]);
 
   return (
     <main className="home ideas pics" data-size={size}>
@@ -100,7 +108,7 @@ export function PicturesPage() {
 }
 
 /** One game's pictures of one kind, story by story. */
-function Shelf({ shelf, moving, onOpen }: { shelf: PictureShelf; moving: boolean; onOpen: (p: GalleryPicture) => void }) {
+const Shelf = memo(function Shelf({ shelf, moving, onOpen }: { shelf: PictureShelf; moving: boolean; onOpen: (p: GalleryPicture) => void }) {
   const source = PICTURE_SOURCES[shelf.source];
   return (
     <section className="ideas-panel pics-shelf">
@@ -124,7 +132,7 @@ function Shelf({ shelf, moving, onOpen }: { shelf: PictureShelf; moving: boolean
       ))}
     </section>
   );
-}
+});
 
 /** A set of pictures that belong together, in one frame; a single picture alone. */
 function SetCard({ set, moving, onOpen }: { set: PictureSet; moving: boolean; onOpen: (p: GalleryPicture) => void }) {

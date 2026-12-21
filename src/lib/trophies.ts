@@ -1,6 +1,7 @@
 import { CATEGORIES, type Game } from "@/content/games";
 import { LEVEL_IDS } from "@/content/levelPages";
 import { levelHref } from "@/lib/levelAddress";
+import { readStored, writeStored } from "@/lib/storage";
 import { createStore, useStore } from "@/lib/store";
 
 /*
@@ -25,17 +26,12 @@ export interface TrophyWon {
 const KEY = "tinytaps.trophies.v1";
 
 function read(): TrophyWon[] {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const list = raw ? (JSON.parse(raw) as { won?: TrophyWon[] }).won : undefined;
-    if (!Array.isArray(list)) return [];
-    // Trophies kept before they were counted were won once.
-    return list
-      .filter((t) => typeof t?.game === "string" && typeof t.level === "string")
-      .map((t) => ({ ...t, wins: typeof t.wins === "number" && t.wins > 0 ? t.wins : 1 }));
-  } catch {
-    return [];
-  }
+  const list = readStored<{ won?: TrophyWon[] } | null>(KEY, null)?.won;
+  if (!Array.isArray(list)) return [];
+  // Trophies kept before they were counted were won once.
+  return list
+    .filter((t) => typeof t?.game === "string" && typeof t.level === "string")
+    .map((t) => ({ ...t, wins: typeof t.wins === "number" && t.wins > 0 ? t.wins : 1 }));
 }
 
 /** The trophies won, read from storage the first time they are asked for. */
@@ -70,11 +66,8 @@ export function awardTrophy(game: string, level: string, now = Date.now(), { ear
   claimed = early ? key : undefined;
   const before = current().find((t) => t.game === game && t.level === level);
   const next = before ? current().map((t) => (t === before ? { ...t, wins: t.wins + 1 } : t)) : [...current(), { game, level, at: now, wins: 1 }];
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ won: next }));
-  } catch {
-    // Storage full or disabled: the trophy still stands on the shelf for this visit.
-  }
+  // Storage full or disabled: the trophy still stands on the shelf for this visit.
+  writeStored(KEY, { won: next });
   won.set(next);
   return !before;
 }

@@ -27,6 +27,17 @@ const textOf = (r: Research) =>
     .join(" ")
     .toLowerCase();
 
+/** Each study's `textOf`, worked out once, with the first search: a search runs through all of them at every key typed. */
+const searchTexts = new Map<string, string>();
+function searchText(r: Research) {
+  let text = searchTexts.get(r.id);
+  if (text === undefined) {
+    text = textOf(r);
+    searchTexts.set(r.id, text);
+  }
+  return text;
+}
+
 /**
  * Hidden page for grown-ups, reached from /management/: every piece of research (`content/research/`) – what was looked
  * up, how, what came out and which ideas it led to – on a page of its own, so the management page stays with what is
@@ -53,7 +64,7 @@ export function ResearchPage() {
   useHashPlace(show);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = RESEARCH.filter((r) => words.every((w) => textOf(r).includes(w)));
+  const shown = RESEARCH.filter((r) => words.every((w) => searchText(r).includes(w)));
   const areas = (Object.keys(RESEARCH_AREAS) as ResearchArea[])
     .map((area) => ({ area, ...RESEARCH_AREAS[area], studies: shown.filter((r) => r.area === area) }))
     .filter((a) => a.studies.length > 0);

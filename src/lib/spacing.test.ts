@@ -1,5 +1,6 @@
+import { sourceFiles } from "../testSources";
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repeatPause, spaced } from "./spacing";
 
@@ -67,7 +68,7 @@ describe("lines that only accompany the play", () => {
   test("praise goes through a gap (an `aside` or `praise` of the game), not a plain say", () => {
     const games = new URL("../games/", import.meta.url).pathname;
     const plain: string[] = [];
-    for (const file of readdirSync(games, { recursive: true }) as string[]) {
+    for (const file of sourceFiles(games)) {
       if (!file.endsWith(".tsx") || PLAIN_PRAISE[file]) continue;
       readFileSync(join(games, file), "utf8")
         .split("\n")

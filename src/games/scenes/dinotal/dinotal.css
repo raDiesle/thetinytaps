@@ -4,7 +4,6 @@
 .dt-lid,
 .dt-lines path,
 .dt-notes text,
-.dt-vulkan-idle,
 .dt-vulkan-puff,
 .dt-vulkan-heart,
 .dt-vulkan-sparks path,
@@ -37,7 +36,6 @@
 }
 
 /* Puffs, drops and little parts that grow, spin or wobble around their own middle. */
-.dt-vulkan-idle,
 .dt-vulkan-puff,
 .dt-vulkan-heart,
 .dt-vulkan-sparks path,

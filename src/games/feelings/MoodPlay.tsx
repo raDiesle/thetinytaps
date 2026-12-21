@@ -115,6 +115,8 @@ function Strengths({ mood, say, onNeeds }: { mood: Mood; say: (text: string) => 
   useEffect(() => {
     const last = STRENGTHS.length - 1;
     const onKeyDown = (e: KeyboardEvent) => {
+      // Esc is held to leave the game (`GameShell`): its first press picks or turns nothing.
+      if (e.key === "Escape") return;
       e.preventDefault();
       if (e.repeat) return;
       const now = pickedRef.current ?? 1;

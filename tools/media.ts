@@ -1,4 +1,5 @@
 import { contentHash, mediaKey } from "./mediaList";
+import { inParallel } from "./parallel";
 
 // The recordings, songs and sounds (every .mp3 the code imports) live on Cloudflare R2 and come from MEDIA_ORIGIN,
 // not from GitHub Pages (A-66, December 2026): they were 600 of the build's 738 MB, Pages publishes at most 1 GB and
@@ -13,6 +14,12 @@ import { contentHash, mediaKey } from "./mediaList";
 
 /** Where the media host serves the bucket (the bucket's custom domain in Cloudflare). */
 export const MEDIA_ORIGIN = "https://media.littlestepstogrow.com";
+
+/**
+ * The site's own address (as the build's `siteUrl` in tools/build.ts), sent as `Origin` when the tools ask the media
+ * host: asked without one, R2 answers without CORS headers, and Cloudflare could keep that answer for the players.
+ */
+export const SITE_ORIGIN = "https://www.littlestepstogrow.com";
 
 /** The four settings of the R2 bucket, all needed to upload; the deploy passes them (.github/workflows/deploy.yml). */
 export const R2_SETTINGS = ["R2_ACCOUNT_ID", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"] as const;
@@ -200,17 +207,11 @@ export async function uploadMedia(bucket: R2Bucket, files: ReadonlyMap<string, s
     );
   const missing = [...files].filter(([key]) => !there.has(key));
   let bytes = 0;
-  let next = 0;
-  const one = async ([key, path]: [string, string]) => {
+  await inParallel(missing, PARALLEL, async ([key, path]) => {
     const file = Bun.file(path);
     await put(client, key, file);
     bytes += file.size;
-  };
-  await Promise.all(
-    Array.from({ length: PARALLEL }, async () => {
-      while (next < missing.length) await one(missing[next++]);
-    }),
-  );
+  });
   log(`media host: ${files.size} files, ${there.size} in the bucket already, ${missing.length} uploaded (${Math.round(bytes / 1e6)} MB)`);
   return missing.map(([key]) => key);
 }

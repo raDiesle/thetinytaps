@@ -2,19 +2,6 @@
    beach ball are the playground's drawings and are animated in spielplatz.css, as are the
    blinking eyelids (sp-lid) and the floating music notes (sp-notes). */
 
-@keyframes sd-sea {
-  to {
-    transform: translateX(8px);
-  }
-}
-
-@keyframes sd-foam {
-  to {
-    transform: translateY(5px);
-    opacity: 0.6;
-  }
-}
-
 @keyframes sd-flag {
   to {
     transform: scaleX(0.75) skewY(6deg);

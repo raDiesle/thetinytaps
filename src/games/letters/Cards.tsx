@@ -1,9 +1,10 @@
-import { type CSSProperties, useEffect, useRef, useState, type PointerEvent, type PointerEventHandler, type ReactNode } from "react";
+import { type CSSProperties, useRef, useState, type PointerEvent, type PointerEventHandler, type ReactNode } from "react";
 import { Picture } from "@/components/Picture";
 import { letterIndex } from "@/content/languages";
 import { isRightToLeft, joinedForms, spellingOf, textUnits } from "@/content/spelling";
 import type { Countable, LanguagePack, LetterEntry, WordEntry } from "@/content/types";
 import { tapState } from "@/lib/tapTargets";
+import { type Timer, useTimers } from "@/lib/timers";
 import type { LettersSettings } from "./settings";
 import { TraceGlyphs } from "./TraceGlyphs";
 import { TENS_ROW, TWO_DIGIT_MIN, tensRows } from "./twoDigits";
@@ -110,14 +111,14 @@ const GROWN_MS = 1600;
  */
 function LetterFamily({ letter }: { letter: LetterEntry }) {
   const [grown, setGrown] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const { later } = useTimers();
+  const timer = useRef<Timer>(undefined);
 
   const grow = (e: PointerEvent) => {
     e.stopPropagation();
     setGrown(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setGrown(false), GROWN_MS);
+    timer.current = later(() => setGrown(false), GROWN_MS);
   };
 
   return (
