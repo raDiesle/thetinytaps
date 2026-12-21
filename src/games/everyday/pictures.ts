@@ -204,7 +204,9 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
   },
   neues_zimmer: {
     text: "Bruno's new small bedroom in the bear family's new home, seen at a child's eye height: pale-yellow walls, a light wooden floor, a door on the left, a big window on the right with a wide white windowsill and a view of a green tree and the quiet street outside. What stands in the room changes from page to page as the picture says.",
-    ref: BEARS,
+    // Drawn from the made picture of the empty room in „We're Moving“, so a story whose first page there comes before
+    // „umzug-fremd“ (the long „We're Moving“ looks at the room before the move) keeps the room of the pages made before.
+    ref: `${DIR}/umzug-fremd.webp`,
   },
   krankenzimmer: {
     text: "A friendly, bright room in a children's hospital, seen at a child's eye height: on the left a child's hospital bed with low side rails, white sheets and a light-blue blanket, right beside it a low fold-out bed for a parent with a green blanket, a small bedside cabinet with a lamp between them, a chair by a big window at the back, a cheerful painting of a smiling sun and clouds on the wall without any words; no medical machines, tubes or needles.",
@@ -482,6 +484,10 @@ function thingsOf(page: EverydayPage): string[] {
   if (/crawl tunnel/.test(page.picture))
     things.push("The crawl tunnel is a long children's play tunnel of colourful fabric on the lawn, open at both ends; there is only one.");
   if (/apple slice/.test(page.picture)) things.push("The apple slices are a few thin slices of a red apple on a small white plate; there is only one plate.");
+  if (/photo of the old home/.test(page.picture))
+    things.push(
+      "The photo of the old home is one small printed photo in a plain white wooden frame, showing only Bruno waving on the doorstep in front of an open front door; there is only one.",
+    );
   if (/framed photo/.test(page.picture))
     things.push(
       "The photo is a small photo in a simple light wooden frame, showing a laughing bear woman, a small bear child and a little fox; there is only one.",
