@@ -236,7 +236,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "anziehen",
     emoji: "👕",
     sort: "alltag",
-    pages: "aufwachen spielen windel frisch hose zwei kopf da socken stiefel spiegel schnee",
+    pages:
+      "aufwachen spielen windel frisch hose zwei kopf da socken stiefel spiegel schnee nass rein kopfraus warm schlafanzug nein decke socke weinen hilfe geschafft schneemann selbst hoppla nochmal wobist teddy fertig",
     load: () => import("./gettingDressed").then((m) => m.GETTING_DRESSED),
   },
   {
