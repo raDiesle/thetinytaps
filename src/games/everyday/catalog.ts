@@ -301,21 +301,24 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "verschieden",
     emoji: "🌈",
     sort: "alltag",
-    pages: "gruppe gross brille sprachen schwanz raeder ball hoch tunnel zug kreis",
+    pages:
+      "gruppe gross brille sprachen schwanz raeder brillefrage klein leise hallo nachsagen kitawort ball hoch tunnel zug baeren nicht allein ellakommt sagen auch springen alle sandkasten ellafrage rand burg malen wand kreis",
     load: () => import("./different").then((m) => m.DIFFERENT),
   },
   {
     id: "stopp",
     emoji: "✋",
     sort: "alltag",
-    pages: "kitzeln zuviel haende atmen bestimmen fuesse spielen brunostopp turm",
+    pages:
+      "kitzeln zuviel haende atmen bestimmen fuesse testen spielen brunostopp turm idee einfrieren papa zaehlt kuss lieber abklatschen umarmen leise angst laut los fragen klatschen fangen mostopp stampfen buddeln erzaehlen jeder gutenacht",
     load: () => import("./stopMeansStop").then((m) => m.STOP_MEANS_STOP),
   },
   {
     id: "nachhause",
     emoji: "🛝",
     sort: "alltag",
-    pages: "rutschen bald nein benennen eins zwei tschuess eimer schleichen buch",
+    pages:
+      "rutschen bald nein benennen eins zwei tschuess eimer schleichen buch abholen drei burg fuellen kitatschuess wolken sofort wut trotzdem sitzen tragen handtuch vergessen fensterwinken zusammen tapsinein helfen zaehlen heim stolz",
     load: () => import("./homeTime").then((m) => m.HOME_TIME),
   },
   {
