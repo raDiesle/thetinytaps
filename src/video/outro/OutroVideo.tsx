@@ -101,11 +101,7 @@ export function OutroVideo() {
               : "eigener Klang (Zuklappen, Klopfen, ein Ton je Buch, die drei Glockentöne des Intros, Akkord), noch ohne Stimme",
         ],
       ]}
-      options={
-        <>
-          <VideoChoice label="Variante" value={variant} options={VARIANTS} onChange={setVariant} />
-        </>
-      }
+      options={<VideoChoice label="Variante" value={variant} options={VARIANTS} onChange={setVariant} />}
       ready={ready}
       loading="Bilder …"
       fileName={(extension) => `abspann-${variant}-${language}.${extension}`}

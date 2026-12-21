@@ -1068,7 +1068,7 @@ function Kitchen({ children }: { children?: ReactNode }) {
       ))}
       <path d={`M${left - 10} ${top} H${right + 10} V${top + 60} H${left - 10} Z`} fill="#fff" stroke={INK} strokeWidth="3" />
       <path
-        d={Array.from({ length: 13 }, (_, i) => `M${left - 10 + i * 40} ${top} V${top + 60}`).join(" ") + ` M${left - 10} ${top + 30} H${right + 10}`}
+        d={`${Array.from({ length: 13 }, (_, i) => `M${left - 10 + i * 40} ${top} V${top + 60}`).join(" ")} M${left - 10} ${top + 30} H${right + 10}`}
         stroke="#74c0fc"
         strokeWidth="8"
         opacity="0.7"

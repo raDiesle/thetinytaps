@@ -34,18 +34,16 @@ export function Muelleimer() {
 /** The beach ball: it bounces high, spins and lands. */
 export function Ball() {
   return (
-    <>
-      <g className="sp-ball-bounce">
-        <g className="sp-ball-spin" style={{ transformOrigin: "0px -36px" }}>
-          <circle cx="0" cy="-36" r="36" fill="#fff" />
-          <path d="M0 -72 Q-30 -36 0 0 Q-44 -6 -36 -36 Q-40 -64 0 -72 Z" fill="#ff6b6b" />
-          <path d="M0 -72 Q30 -36 0 0 Q44 -6 36 -36 Q40 -64 0 -72 Z" fill="#4dabf7" />
-          <path d="M0 -72 Q10 -36 0 0 Q-10 -36 0 -72 Z" fill="#ffd43b" />
-          <circle cx="0" cy="-36" r="6" fill="#fff" />
-          <circle cx="-14" cy="-54" r="8" fill="#fff" opacity="0.6" />
-        </g>
+    <g className="sp-ball-bounce">
+      <g className="sp-ball-spin" style={{ transformOrigin: "0px -36px" }}>
+        <circle cx="0" cy="-36" r="36" fill="#fff" />
+        <path d="M0 -72 Q-30 -36 0 0 Q-44 -6 -36 -36 Q-40 -64 0 -72 Z" fill="#ff6b6b" />
+        <path d="M0 -72 Q30 -36 0 0 Q44 -6 36 -36 Q40 -64 0 -72 Z" fill="#4dabf7" />
+        <path d="M0 -72 Q10 -36 0 0 Q-10 -36 0 -72 Z" fill="#ffd43b" />
+        <circle cx="0" cy="-36" r="6" fill="#fff" />
+        <circle cx="-14" cy="-54" r="8" fill="#fff" opacity="0.6" />
       </g>
-    </>
+    </g>
   );
 }
 

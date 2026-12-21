@@ -119,6 +119,6 @@ const s = (/** @type {number} */ t) => `${t.toFixed(2)} s`;
 console.log(`duration      ${s(duration)}`);
 console.log(`tempo         ${tempo.bpm} BPM (beat ${s(beat)}, ${bars}-bar part ${s(part)})`);
 console.log(`first beat    ${s(tempo.phase)}  (the beat grid's phase; a part may start a few beats later)`);
-console.log("part starts   " + Array.from({ length: Math.floor((duration - tempo.phase) / part) + 1 }, (_, k) => s(tempo.phase + k * part)).join(", "));
-console.log("quiet bass    " + (quiet.length ? quiet.map(([a, b]) => `${s(a)}–${s(b)}`).join(", ") : "none"));
+console.log(`part starts   ${Array.from({ length: Math.floor((duration - tempo.phase) / part) + 1 }, (_, k) => s(tempo.phase + k * part)).join(", ")}`);
+console.log(`quiet bass    ${quiet.length ? quiet.map(([a, b]) => `${s(a)}–${s(b)}`).join(", ") : "none"}`);
 console.log(`spectrogram   ${png}`);

@@ -11,8 +11,10 @@ registry = "https://registry.npmjs.org/"
 # A version must be at least 3 days old (in seconds) before it is installed: a hijacked release is
 # usually found and pulled within that time.
 minimumReleaseAge = 259200
-# Packages never run install scripts (none of ours needs one: biome and sharp ship binaries
-# as optional packages). Re-check with `bun pm untrusted` before turning this off for one package.
+# No install scripts run, neither the packages' nor this project's own (preinstall, install, postinstall,
+# prepare): none of ours needs one, since biome and sharp ship binaries as optional packages. package.json's
+# empty `trustedDependencies` also switches off Bun's built-in list of packages allowed to run them, so a
+# hijacked release of a popular package can't either. Re-check with `bun pm untrusted` before trusting one.
 ignoreScripts = true
 # `bun some-script.ts` never downloads a missing package on the fly: everything comes from bun.lock.
 auto = "disable"
@@ -20,6 +22,8 @@ auto = "disable"
 linker = "isolated"
 # `bun add` writes exact versions, so package.json says what bun.lock installs.
 exact = true
+# The lockfile is text (bun.lock), so every change to what gets installed shows in review and in git's history.
+saveTextLockfile = true
 
 [run]
 # `bun run <script>` runs tools written for Node (tsc) on Bun too: Node isn't needed.

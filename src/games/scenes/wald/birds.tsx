@@ -48,25 +48,23 @@ const GREY = "#8d99ae";
 /** Cuckoo on a branch of the fir; it bobs, lifts its tail, opens its beak and calls "Kuckuck!" twice. */
 export function Kuckuck() {
   return (
-    <>
-      <g className="wd-kuckuck-body" style={{ transformOrigin: "112px -194px" }}>
-        <path className="wd-kuckuck-tail" d="M94 -212 L56 -196 L60 -188 L96 -204 Z" fill="#6c757d" style={{ transformOrigin: "94px -208px" }} />
-        <path d="M60 -194 l6 -2 M66 -196 l6 -2" stroke="#fff" strokeWidth="2" />
-        <ellipse cx="110" cy="-216" rx="23" ry="14" transform="rotate(-14 110 -216)" fill={GREY} />
-        <ellipse cx="114" cy="-208" rx="15" ry="8" fill="#f8f9fa" />
-        <path d="M104 -210 h14 M106 -204 h12" stroke="#adb5bd" strokeWidth="2" />
-        <path className="wd-kuckuck-wing" d="M96 -222 Q112 -230 122 -216 Q108 -208 96 -222 Z" fill="#6c757d" style={{ transformOrigin: "100px -220px" }} />
-        <g className="wd-kuckuck-head" style={{ transformOrigin: "126px -226px" }}>
-          <circle cx="130" cy="-234" r="11" fill={GREY} />
-          <circle cx="133" cy="-236" r="4" fill="#ffd60a" />
-          <circle cx="133.5" cy="-236" r="2.2" fill={EYE} />
-          <path d="M140 -236 L152 -233 L140 -231 Z" fill="#495057" />
-          <path className="wd-kuckuck-beak" d="M140 -232 L150 -230 L140 -228 Z" fill="#ffb703" style={{ transformOrigin: "140px -231px" }} />
-          <Lid cx={133} cy={-236} r={4} fill={GREY} />
-        </g>
-        <path d="M108 -202 v8 M116 -202 v8" stroke="#ffb703" strokeWidth="2.5" strokeLinecap="round" />
+    <g className="wd-kuckuck-body" style={{ transformOrigin: "112px -194px" }}>
+      <path className="wd-kuckuck-tail" d="M94 -212 L56 -196 L60 -188 L96 -204 Z" fill="#6c757d" style={{ transformOrigin: "94px -208px" }} />
+      <path d="M60 -194 l6 -2 M66 -196 l6 -2" stroke="#fff" strokeWidth="2" />
+      <ellipse cx="110" cy="-216" rx="23" ry="14" transform="rotate(-14 110 -216)" fill={GREY} />
+      <ellipse cx="114" cy="-208" rx="15" ry="8" fill="#f8f9fa" />
+      <path d="M104 -210 h14 M106 -204 h12" stroke="#adb5bd" strokeWidth="2" />
+      <path className="wd-kuckuck-wing" d="M96 -222 Q112 -230 122 -216 Q108 -208 96 -222 Z" fill="#6c757d" style={{ transformOrigin: "100px -220px" }} />
+      <g className="wd-kuckuck-head" style={{ transformOrigin: "126px -226px" }}>
+        <circle cx="130" cy="-234" r="11" fill={GREY} />
+        <circle cx="133" cy="-236" r="4" fill="#ffd60a" />
+        <circle cx="133.5" cy="-236" r="2.2" fill={EYE} />
+        <path d="M140 -236 L152 -233 L140 -231 Z" fill="#495057" />
+        <path className="wd-kuckuck-beak" d="M140 -232 L150 -230 L140 -228 Z" fill="#ffb703" style={{ transformOrigin: "140px -231px" }} />
+        <Lid cx={133} cy={-236} r={4} fill={GREY} />
       </g>
-    </>
+      <path d="M108 -202 v8 M116 -202 v8" stroke="#ffb703" strokeWidth="2.5" strokeLinecap="round" />
+    </g>
   );
 }
 

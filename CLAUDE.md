@@ -28,8 +28,10 @@ bun run frames     # do the two frames of each moving picture stay the same scen
 Bun does everything: installs, runs the scripts and tools (`[run] bun = true`, no Node needed), tests, bundles
 (`tools/build.ts`) and serves (`tools/dev.ts`, `tools/preview.ts`); no other bundler, no Node.
 `bunfig.toml` keeps installs safe and `src/packageSafety.test.ts` checks it stays so: only the public npm
-registry, only versions at least 3 days old (`minimumReleaseAge`), no install scripts, no packages fetched on
-the fly. Never loosen these; add a package with `bun add --exact <name>` (`-d` for tools), never with `bunx`
+registry, only versions at least 3 days old (`minimumReleaseAge`), no install scripts (also none of Bun's built-in
+trusted list: `trustedDependencies: []`), no packages fetched on the fly, a text lockfile, and no lifecycle or
+`pre…`/`post…` scripts in `package.json`, which `bun run` would run unseen around another (a step goes into the
+script itself). Why each package is there and whether to replace it: study `abhaengigkeiten`. Never loosen these; add a package with `bun add --exact <name>` (`-d` for tools), never with `bunx`
 or `bun x`, which fetch past the lockfile. Tests import from `bun:test`.
 What a bundler adds to the code comes from one Bun plugin (`tools/appPlugin.ts`), used alike by build, dev server
 (`bunfig.toml`, `[serve.static]`) and tests (`src/testPreload.ts`): a folder of files is `import files from

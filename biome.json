@@ -27,7 +27,8 @@
       "suspicious": {
         "noArrayIndexKey": "off",
         "useIterableCallbackReturn": "off",
-        "noDuplicateProperties": "off"
+        "noDuplicateProperties": "off",
+        "noTemplateCurlyInString": "off"
       },
       "style": {
         "noNonNullAssertion": "off",
@@ -42,6 +43,11 @@
         "useFocusableInteractive": "off",
         "useAriaPropsSupportedByRole": "off"
       }
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
     }
   },
   "assist": {

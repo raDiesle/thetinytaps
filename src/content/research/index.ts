@@ -1,6 +1,7 @@
 // Research for grown-ups, shown on the hidden page /management/recherchen/ by topic (`area`),
 // one file per study. Newest first. Idea ids and game addresses are checked in content.test.ts.
 
+import { abhaengigkeiten } from "./abhaengigkeiten";
 import type { Research } from "./types";
 import { gesichterPruefung } from "./gesichter-pruefung";
 import { tagesplanKarten } from "./tagesplan-karten";
@@ -51,6 +52,7 @@ export { RESEARCH_AREAS } from "./types";
 export type { Research, ResearchArea, ResearchDomain, ResearchExclusion, ResearchGameMatch, ResearchRecording, ResearchTopic } from "./types";
 
 export const RESEARCH: Research[] = [
+  abhaengigkeiten,
   gesichterPruefung,
   tagesplanKarten,
   klappbuchSchlafgeschichten,

@@ -149,49 +149,47 @@ export function Mama() {
 /** The pram: it rolls to and fro, the baby shakes its rattle and giggles, the hood closes and opens. */
 export function Kinderwagen() {
   return (
-    <>
-      <g className="sp-wagen-roll">
-        {/* Handle */}
-        <path d="M6 -98 L-18 -166" stroke="#495057" strokeWidth="7" strokeLinecap="round" />
-        <rect x="-30" y="-176" width="26" height="12" rx="6" fill="#343a40" />
-        {/* Wheels and chassis */}
-        <path d="M30 -24 L60 -50 L136 -24 M60 -50 V-60" stroke="#495057" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <g className="sp-wagen-wheel" style={{ transformOrigin: "30px -24px" }}>
-          <Wheel cx={30} cy={-24} r={24} />
-        </g>
-        <g className="sp-wagen-wheel" style={{ transformOrigin: "136px -24px" }}>
-          <Wheel cx={136} cy={-24} r={24} />
-        </g>
-        {/* Tub, baby and blanket */}
-        <path d="M0 -112 H166 Q170 -56 120 -54 H36 Q0 -56 0 -112 Z" fill="#364fc7" />
-        <path d="M6 -104 H160" stroke="#5c7cfa" strokeWidth="5" strokeLinecap="round" />
-        <g className="sp-wagen-baby" style={{ transformOrigin: "104px -112px" }}>
-          <circle cx="104" cy="-124" r="17" fill={SKIN} />
-          <path d="M90 -132 Q104 -146 118 -132 Q104 -138 90 -132 Z" fill="#e9c46a" />
-          <circle cx="98" cy="-125" r="2.2" fill={INK} />
-          <circle cx="110" cy="-125" r="2.2" fill={INK} />
-          <Lid cx={98} cy={-125} r={2.3} fill={SKIN} />
-          <Lid cx={110} cy={-125} r={2.3} fill={SKIN} />
-          <ellipse cx="104" cy="-116" rx="4" ry="3" fill="#e5383b" />
-          <circle cx="94" cy="-118" r="3.4" fill="#ff8fa3" opacity="0.6" />
-          <circle cx="114" cy="-118" r="3.4" fill="#ff8fa3" opacity="0.6" />
-        </g>
-        <g className="sp-wagen-rattle" style={{ transformOrigin: "140px -110px" }}>
-          <path d="M140 -110 L148 -136" stroke="#fab005" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="150" cy="-142" r="9" fill="#ff6b9a" />
-          <circle cx="147" cy="-145" r="3" fill="#fff" opacity="0.7" />
-          <circle cx="140" cy="-110" r="5" fill={SKIN} />
-        </g>
-        <path d="M70 -114 Q120 -122 166 -114 V-104 H70 Z" fill="#ffd8a8" />
-        <path d="M80 -112 H160" stroke="#ffc078" strokeWidth="3" strokeDasharray="6 6" />
-        {/* Hood: it folds forward over the baby when it rains */}
-        <g className="sp-wagen-hood" style={{ transformOrigin: "10px -112px" }}>
-          <path d="M2 -112 Q0 -186 74 -182 L84 -112 Z" fill="#e64980" />
-          <path d="M10 -116 Q14 -170 66 -172" stroke="#f783ac" strokeWidth="6" strokeLinecap="round" fill="none" />
-          <path d="M28 -112 Q28 -166 74 -172 M52 -112 Q52 -164 78 -168" stroke="#c2255c" strokeWidth="3" fill="none" />
-        </g>
+    <g className="sp-wagen-roll">
+      {/* Handle */}
+      <path d="M6 -98 L-18 -166" stroke="#495057" strokeWidth="7" strokeLinecap="round" />
+      <rect x="-30" y="-176" width="26" height="12" rx="6" fill="#343a40" />
+      {/* Wheels and chassis */}
+      <path d="M30 -24 L60 -50 L136 -24 M60 -50 V-60" stroke="#495057" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <g className="sp-wagen-wheel" style={{ transformOrigin: "30px -24px" }}>
+        <Wheel cx={30} cy={-24} r={24} />
       </g>
-    </>
+      <g className="sp-wagen-wheel" style={{ transformOrigin: "136px -24px" }}>
+        <Wheel cx={136} cy={-24} r={24} />
+      </g>
+      {/* Tub, baby and blanket */}
+      <path d="M0 -112 H166 Q170 -56 120 -54 H36 Q0 -56 0 -112 Z" fill="#364fc7" />
+      <path d="M6 -104 H160" stroke="#5c7cfa" strokeWidth="5" strokeLinecap="round" />
+      <g className="sp-wagen-baby" style={{ transformOrigin: "104px -112px" }}>
+        <circle cx="104" cy="-124" r="17" fill={SKIN} />
+        <path d="M90 -132 Q104 -146 118 -132 Q104 -138 90 -132 Z" fill="#e9c46a" />
+        <circle cx="98" cy="-125" r="2.2" fill={INK} />
+        <circle cx="110" cy="-125" r="2.2" fill={INK} />
+        <Lid cx={98} cy={-125} r={2.3} fill={SKIN} />
+        <Lid cx={110} cy={-125} r={2.3} fill={SKIN} />
+        <ellipse cx="104" cy="-116" rx="4" ry="3" fill="#e5383b" />
+        <circle cx="94" cy="-118" r="3.4" fill="#ff8fa3" opacity="0.6" />
+        <circle cx="114" cy="-118" r="3.4" fill="#ff8fa3" opacity="0.6" />
+      </g>
+      <g className="sp-wagen-rattle" style={{ transformOrigin: "140px -110px" }}>
+        <path d="M140 -110 L148 -136" stroke="#fab005" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="150" cy="-142" r="9" fill="#ff6b9a" />
+        <circle cx="147" cy="-145" r="3" fill="#fff" opacity="0.7" />
+        <circle cx="140" cy="-110" r="5" fill={SKIN} />
+      </g>
+      <path d="M70 -114 Q120 -122 166 -114 V-104 H70 Z" fill="#ffd8a8" />
+      <path d="M80 -112 H160" stroke="#ffc078" strokeWidth="3" strokeDasharray="6 6" />
+      {/* Hood: it folds forward over the baby when it rains */}
+      <g className="sp-wagen-hood" style={{ transformOrigin: "10px -112px" }}>
+        <path d="M2 -112 Q0 -186 74 -182 L84 -112 Z" fill="#e64980" />
+        <path d="M10 -116 Q14 -170 66 -172" stroke="#f783ac" strokeWidth="6" strokeLinecap="round" fill="none" />
+        <path d="M28 -112 Q28 -166 74 -172 M52 -112 Q52 -164 78 -168" stroke="#c2255c" strokeWidth="3" fill="none" />
+      </g>
+    </g>
   );
 }
 

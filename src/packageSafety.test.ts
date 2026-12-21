@@ -9,7 +9,11 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const bunfig = Bun.TOML.parse(readFileSync(join(ROOT, "bunfig.toml"), "utf8")) as { telemetry?: boolean; install?: Record<string, unknown> };
 const install = bunfig.install ?? {};
-const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { packageManager?: string; trustedDependencies?: string[] };
+const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+  packageManager?: string;
+  trustedDependencies?: string[];
+  scripts?: Record<string, string>;
+};
 
 test("installs come only from the public npm registry and only versions at least 3 days old", () => {
   expect(install.registry).toBe("https://registry.npmjs.org/");
@@ -19,8 +23,28 @@ test("installs come only from the public npm registry and only versions at least
 test("packages run no install scripts and nothing is installed on the fly", () => {
   expect(install.ignoreScripts).toBe(true);
   expect(install.auto).toBe("disable");
-  expect(pkg.trustedDependencies ?? []).toEqual([]);
+  // Present and empty: an empty list switches off Bun's built-in list of popular packages allowed to run their
+  // install scripts, while leaving it out would keep that list.
+  expect(pkg.trustedDependencies).toEqual([]);
   expect(bunfig.telemetry).toBe(false);
+});
+
+test("package.json has no lifecycle scripts, and no pre… or post… script runs unseen around another", () => {
+  // `bun run build` also runs `prebuild` and `postbuild` when they exist, and installing runs `preinstall`, `install`,
+  // `postinstall` and `prepare`: code nobody asked for when typing the command. Put such a step into the script itself.
+  const names = Object.keys(pkg.scripts ?? {});
+  const lifecycle = ["preinstall", "install", "postinstall", "prepare", "prepublish", "prepublishOnly", "prepack", "postpack", "preuninstall", "postuninstall"];
+  expect(names.filter((name) => lifecycle.includes(name))).toEqual([]);
+  expect(names.filter((name) => names.includes(`pre${name}`) || names.includes(`post${name}`))).toEqual([]);
+});
+
+test("the lockfile is text, and the deploy installs exactly what it says", () => {
+  expect(install.saveTextLockfile).toBe(true);
+  expect(existsSync(join(ROOT, "bun.lockb"))).toBe(false);
+  const deploy = readFileSync(join(ROOT, ".github/workflows/deploy.yml"), "utf8");
+  expect(deploy).toContain("bun install --frozen-lockfile");
+  // Never skip the integrity check of what is downloaded, nor trust a package to run its scripts.
+  for (const flag of ["--no-verify", "--trust", "pm trust"]) expect(deploy).not.toContain(flag);
 });
 
 test("Bun is the only package manager", () => {

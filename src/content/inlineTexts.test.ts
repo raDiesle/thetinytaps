@@ -163,7 +163,6 @@ describe("inline texts against the language status", () => {
 
   test("the scanner finds texts and their languages", () => {
     const found = inlineTexts(
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the sample is source code with a template literal in it
       't({ de: `A ${b.c}`, en: "B" }); x = { de: "Hallo", ru: \'Привет\' }; y = { de: (n) => `${n}-mal`, en: (n) => n }; z = { de: n => n }; e = { en: "Hi", ru: "Привет" }; type L = { de: T };',
     );
     expect(found.map((f) => [f.text.slice(0, 3), f.keys])).toEqual([

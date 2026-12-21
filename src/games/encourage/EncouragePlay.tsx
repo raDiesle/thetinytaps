@@ -86,7 +86,7 @@ export function EncouragePlay({ reading = false }: { reading?: boolean }) {
 
   // The card „Lied“ was the tap that asked for it: the song starts at once (it waits for the page to lie still by
   // itself). A link to one sentence (`?seite=cry`) and the card „Zum Vorlesen“ open a picture to read instead.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, as the mode opens.
+  // Once, as the mode opens.
   useEffect(() => {
     if (!reading && linked < 0) songRef.current.start();
   }, []);

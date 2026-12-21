@@ -187,8 +187,11 @@ export const playedSteps = (steps: readonly Step[], made: (picture: PictureId) =
   dev ? steps : steps.filter((step) => (step.pictures ?? []).every(made));
 
 /** Where each step begins, in ms from the start, and the end of the last one after them. */
-export const stepStarts = (steps: readonly Step[]): readonly number[] =>
-  steps.reduce<number[]>((starts, step) => [...starts, starts[starts.length - 1] + step.beats * BEAT_MS], [0]);
+export const stepStarts = (steps: readonly Step[]): readonly number[] => {
+  const starts = [0];
+  for (const step of steps) starts.push(starts[starts.length - 1] + step.beats * BEAT_MS);
+  return starts;
+};
 
 /** The index of the step running at `ms` from the start (the last one once it is over). */
 export const stepAt = (starts: readonly number[], ms: number) => {

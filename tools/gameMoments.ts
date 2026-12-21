@@ -76,6 +76,7 @@ export async function seedRandom(cdp: Cdp, seed: number | undefined): Promise<()
  * What a child does before the picture, by `keyOf`: the keyboard games wait for a key on an empty page („Drück eine
  * Taste!“), and only then show what they are about; others show their best only after playing a while.
  */
+// biome-ignore lint/suspicious/noConfusingVoidType: a moment's helpers return Promise<void>; `false` says the moment can't be shown.
 export const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
   // An everyday story's card shows its cover page's picture (`EverydayStory.cover`), never its first page with its words.
   ...Object.fromEntries(
