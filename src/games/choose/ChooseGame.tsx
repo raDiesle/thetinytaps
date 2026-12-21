@@ -29,9 +29,6 @@ const GAMES: { id: string; href: string; emoji: string; title: Texts; note: Text
   { id: "wie-gehts", href: "/wie-gehts-dir/", emoji: "😊", title: MOOD_TITLE, note: MOOD_BLURB },
 ];
 
-/** Where the cards lead, for the tests and `bun run previews`. */
-export const CHOOSE_HREFS = GAMES.map((game) => game.href);
-
 /**
  * „Du wählst“, a line of the book „Gefühle“ (user request, 8 December 2026): the three games where the child picks the
  * answer – „Wie verhalten?“ („Alltagssituationen“), „Was ist passiert?“ and „Wie geht's dir?“ – as three cards. A card
