@@ -608,8 +608,6 @@
     .home-menu-button,
     .install-button,
     .choice button,
-    .voice-setting button,
-    .voice-setting select,
     .panel-button,
     .start-button,
     .game-end-button,
@@ -624,7 +622,7 @@
     0 4px 8px -4px #5a3c1f73;
 }
 
-:root :is(.home-menu-button, .choice button, .voice-setting button, .voice-setting select, .panel-button, .game-end-button, .play-options-close) {
+:root :is(.home-menu-button, .choice button, .panel-button, .game-end-button, .play-options-close) {
   background-color: var(--paper);
 }
 
@@ -636,8 +634,7 @@
   background-color: color-mix(in srgb, var(--sunshine) 75%, var(--paper));
 }
 
-:root
-  :is(.home-menu-button, .install-button, .choice button, .voice-setting button, .panel-button, .start-button, .game-end-button, .play-options-close):active {
+:root :is(.home-menu-button, .install-button, .choice button, .panel-button, .start-button, .game-end-button, .play-options-close):active {
   translate: 0 2px;
   transform: none;
   box-shadow: 0 0 0 #0000;

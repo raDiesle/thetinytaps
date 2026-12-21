@@ -353,15 +353,19 @@ export function ManagementPage() {
               </h2>
               {intro && <p className="ideas-intro">{intro}</p>}
               <ul className="ideas-list">
-                {ideas.map((idea) => (
-                  <IdeaRow
-                    key={idea.id}
-                    idea={idea}
-                    area={saved.groupBy === "effort" ? AREA_OF.get(idea.id) : undefined}
-                    spotted={spot?.area === AREA_OF.get(idea.id)?.prefix && (!spot?.effort || spot.effort === idea.effort)}
-                    {...markProps}
-                  />
-                ))}
+                {ideas.map((idea) => {
+                  const area = AREA_OF.get(idea.id) as IdeaArea;
+                  return (
+                    <IdeaRow
+                      key={idea.id}
+                      idea={idea}
+                      area={saved.groupBy === "effort" ? area : undefined}
+                      // The overview picks an area by its key: areas sharing a prefix (H, its Timer, its potty) are told apart by it.
+                      spotted={spot?.area === areaKey(area) && (!spot?.effort || spot.effort === idea.effort)}
+                      {...markProps}
+                    />
+                  );
+                })}
               </ul>
             </section>
           ),
