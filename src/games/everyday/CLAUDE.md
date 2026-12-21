@@ -65,7 +65,10 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   hash) – in the same order, and grows by whole new sections and a few pages between the old ones: the built site
   shows only the pages with pictures, so until the new ones are made it still reads as the short story, and its search
   page tells the short one until then (`afterLonger` in its queue entries). `everyday.test.ts` (`KEPT_PAGES`) checks
-  it. A story of one moment (buckling up, the tasting plate, a thunderstorm, a scraped knee) stays short: stretched to
+  it. Every page at a place is drawn from the story's first page there (`firstAt`): a new page put before the made
+  ones at an old place would be drawn afresh from the family pictures, and the place's later new pages would drift from
+  the made ones – so put new pages after them, or let that place's `ref` be a made picture of it (`neues_zimmer` is
+  drawn from `umzug-fremd` since „We're Moving“ looks at the empty room before the move). A story of one moment (buckling up, the tasting plate, a thunderstorm, a scraped knee) stays short: stretched to
   thirty pages it would only put pages in between – never do that. And: each section a small story with its own turn, so it can be read one evening at a time, never the short
   arc with pages put in between, and in the middle it is really hard before it gets better. The step of the child's own
   is practised early and comes back when it counts (the paw in the air, the crocodile's mouth). A new one gets its
