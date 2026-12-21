@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, memo, useEffect, useState } from "react";
 import { Choice } from "@/components/SettingControls";
 import { useT } from "@/lib/language";
 import { useRunClock } from "./pause";
@@ -63,7 +63,7 @@ export function TimeShownChoice({ value, onChange }: { value: TimeShown; onChang
  * The marks in bundles of five, as tallies are written: four upright, the fifth across them. Room stays for the
  * `slots` marks of the start, the gone ones left empty, so the note keeps its size while its marks go.
  */
-function Tally({ count, slots }: { count: number; slots: number }) {
+const Tally = memo(function Tally({ count, slots }: { count: number; slots: number }) {
   const bundles = Array.from({ length: Math.ceil(Math.max(count, slots) / 5) }, (_, i) => Math.max(0, Math.min(5, count - i * 5)));
   return (
     <span className="tm-tally">
@@ -77,7 +77,7 @@ function Tally({ count, slots }: { count: number; slots: number }) {
       ))}
     </span>
   );
-}
+});
 
 /** How wide a digit and a colon of the note are, in ems: each sits in a cell of its own, so no second changes its width. */
 const DIGIT_EM = 0.64;
@@ -146,8 +146,11 @@ export function TimeShownNote({ shown, endsAt, total, up, withTotal }: { shown: 
   );
 }
 
-/** The digits of the note, each in a cell of its own, the note as wide as the run's longest text. */
-function Digits({ text, total }: { text: string; total: number }) {
+/**
+ * The digits of the note, each in a cell of its own, the note as wide as the run's longest text. Kept (`memo`) while
+ * they stay, like the marks: the time left is read four times a second.
+ */
+const Digits = memo(function Digits({ text, total }: { text: string; total: number }) {
   return (
     <b style={{ "--tm-note-em": digitsEm(total) } as CSSProperties}>
       {[...text].map((ch, i) => (
@@ -157,7 +160,7 @@ function Digits({ text, total }: { text: string; total: number }) {
       ))}
     </b>
   );
-}
+});
 
 /** The whole length beside the time left, smaller and lighter: „/ 5:00“. */
 function TotalTime({ total }: { total: number }) {
