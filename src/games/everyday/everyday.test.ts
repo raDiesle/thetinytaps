@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
+import { recordingName } from "@/lib/voiceName";
+import { mp3Exists } from "../../../tools/mediaList";
 import { LEVEL_IDS } from "@/content/levelPages";
 import { isNoIndex } from "@/content/seo";
 import { SEO_TEXTS } from "@/content/seo.de";
@@ -115,6 +117,40 @@ describe("Geschichten aus dem Alltag", () => {
         expect(page.text.length, page.id).toBeLessThanOrEqual(MAX_LINE);
         expect(page.picture.length, page.id).toBeGreaterThan(40);
         expect(new Set(page.cast).size, page.id).toBe(page.cast.length);
+      }
+    }
+  });
+
+  // The short stories made long on 21 December 2026 (user request) keep every page they had, in the same order, with
+  // its picture and its sentence as recorded in every language: the built site shows only those until the new pages'
+  // pictures are made (`withPictures`), so they still tell the whole short story, and nothing recorded is lost.
+  const KEPT_PAGES: Record<string, string[]> = {
+    krank: ["heiss", "stirn", "messen", "piep", "waehlen", "schlucken", "becher", "tropfen", "hase", "buch", "morgen"],
+    krankenhaus: ["erzaehlen", "packen", "armband", "bett", "maske", "pusten", "einschlafen", "warten", "aufwachen", "eis", "heim", "verband"],
+    umzug: ["kisten", "eigene", "teddy", "traurig", "tschuess", "wagen", "fremd", "auspacken", "bett", "lied", "spielplatz", "fenster"],
+    verreisen: ["packen", "kiesel", "monde", "tschuess", "traurig", "streichen", "anruf", "letzter", "zurueck", "kiesel_zurueck"],
+    lotta: ["bald", "traurig", "ansehen", "malen", "foto", "tschuess", "haken", "bruno", "vermissen", "besuch"],
+    fliegen: ["packen", "gross", "tunnel", "wieder", "gurt", "start", "trinken", "wolken", "bett", "meer"],
+    zweizuhause: ["rot", "blau", "lieb", "woche", "packen", "abholen", "vermissen", "anrufen", "lied", "schlafen"],
+  };
+  test.each(Object.entries(KEPT_PAGES))("%s, made long, keeps its pages from before with their pictures and recordings", (id, kept) => {
+    const story = EVERYDAY_STORIES.find((s) => s.id === id);
+    if (!story) throw new Error(`no story ${id}`);
+    const pages = pagesOf(story);
+    const ids = pages.map((p) => p.id);
+    expect(
+      ids.filter((p) => kept.includes(p)),
+      id,
+    ).toEqual(kept);
+    for (const page of pages.filter((p) => kept.includes(p.id))) {
+      expect(existsSync(pictureFile(story, page)), `${id}-${page.id}`).toBe(true);
+      const lines: [string, string][] = [
+        ["en", page.text],
+        ...Object.entries(TRANSLATIONS).map(([language, t]): [string, string] => [language, t[id].pages[page.id]]),
+      ];
+      for (const [language, line] of lines) {
+        const folder = language === "de" ? "stimme" : `stimme/${language}`;
+        expect(mp3Exists(`src/games/everyday/${folder}/${recordingName(line, language)}.mp3`), `${language} ${id}-${page.id}: ${line}`).toBe(true);
       }
     }
   });

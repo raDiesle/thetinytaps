@@ -57,9 +57,16 @@ that sort's name (`useGlideToSort`), never reordering the cards. The tag „More
   understood from picture and voice alone.
 - **Long stories** (`long: true`, some thirty pages in six to eight sections; user feedback, 16 December 2026: 8 to 12
   pages are „ganz schön kurz“) stand beside the short ones, with no label of their own – the card's „31 pages“ says it.
-  The short ones are not stretched: they are finished as told, their pictures and recordings made. A long one is for a
-  big change a family lives with for days or weeks (a new sibling, the first visit to the dentist), where there is
-  enough to tell: each section a small story with its own turn, so it can be read one evening at a time, never the short
+  A long one is for a big change a family lives with for days or weeks (a new sibling, the first visit to the dentist),
+  where there is enough to tell. **A short story about such a change is made long too** (user request, 21 December
+  2026: „wenn sinnvoll … etwa 30 Seiten“): „Tapsi Feels Ill“, „Bruno Goes to Hospital“, „We're Moving“, „We're
+  Flying!“, „Papa Goes Away“, „Bye-Bye, Lotta!“ and „Two Homes“ (`LONGER_2026_12_21` in `pictures.ts`). Such a story
+  keeps every page it had – its id, its sentence in every language, its picture, its recordings (named by the text's
+  hash) – in the same order, and grows by whole new sections and a few pages between the old ones: the built site
+  shows only the pages with pictures, so until the new ones are made it still reads as the short story, and its search
+  page tells the short one until then (`afterLonger` in its queue entries). `everyday.test.ts` (`KEPT_PAGES`) checks
+  it. A story of one moment (buckling up, the tasting plate, a thunderstorm, a scraped knee) stays short: stretched to
+  thirty pages it would only put pages in between – never do that. And: each section a small story with its own turn, so it can be read one evening at a time, never the short
   arc with pages put in between, and in the middle it is really hard before it gets better. The step of the child's own
   is practised early and comes back when it counts (the paw in the air, the crocodile's mouth). A new one gets its
   picture date in `pictures.ts` (`LONG_2026_12_16`). Whom no family picture shows (the baby, the dentist) stands on

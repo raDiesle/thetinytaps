@@ -604,11 +604,25 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
   return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : []), ...newcomers])];
 }
 
+/**
+ * The short stories made long on 21 December 2026 (user request: everyday stories of some thirty pages, where a story
+ * has that much to tell). Their pages from before stay as they were – text, picture, recordings – and the built site
+ * shows only those until the new pages' pictures are made (`withPictures`), so the search page keeps telling the short
+ * story until then and is told anew afterwards.
+ */
+const LONGER_2026_12_21 = ["krank", "krankenhaus", "umzug", "fliegen", "verreisen", "lotta", "zweizuhause"];
+
+/** What is left once the last new picture of a story made long is there: its search texts tell the long story. */
+const afterLonger = (story: EverydayStory) =>
+  `Wenn damit das letzte neue Bild von „${story.id}“ gemacht ist (die Geschichte wurde am 21. Dezember 2026 von etwa zehn auf etwa dreißig Seiten verlängert, ihre alten Seiten blieben, wie sie waren): ihre Suchseite „/alltagsgeschichten/${story.id}/“ in src/content/seo.ts und allen sechs seo.<Sprache>.ts neu erzählen – Titel, Beschreibung und Text sagen nun die lange Geschichte Abschnitt für Abschnitt, in allen sieben Sprachen (TRANSLATION-RULES.md) –, in src/games/everyday/CLAUDE.md vermerken, dass ihre neuen Bilder da sind, und in languageStatus.ts die Notiz der Geschichte nachziehen.${story.unlisted ? "" : ` Das Kartenbild (Bild „${story.cover}“) bleibt, es sei denn, ein neues Bild zeigt die Geschichte besser.`}`;
+
 /** What is left once a story's last picture is made; a story without a card (`unlisted`) needs no card picture and stays unnamed in the book's text. */
 const after = (story: EverydayStory) =>
-  story.unlisted
-    ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
-    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
+  LONGER_2026_12_21.includes(story.id)
+    ? afterLonger(story)
+    : story.unlisted
+      ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
+      : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
 
 /** The long stories queued on 16 December 2026 (H-12, H-107), some thirty pages each. */
 const LONG_2026_12_16 = ["geschwister", "zahnarzt"];
@@ -661,7 +675,13 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
     ref: refOf(story, page),
     alone: "story picture",
     after: after(story),
-    date: LONG_2026_12_16.includes(story.id) ? "2026-12-16" : WAITING.includes(story.id) ? "2026-12-08" : "2026-12-07",
+    date: LONGER_2026_12_21.includes(story.id)
+      ? "2026-12-21"
+      : LONG_2026_12_16.includes(story.id)
+        ? "2026-12-16"
+        : WAITING.includes(story.id)
+          ? "2026-12-08"
+          : "2026-12-07",
   };
 }
 
