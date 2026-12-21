@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Installing packages is where a supply-chain attack gets in, so bunfig.toml keeps Bun careful
@@ -54,11 +54,33 @@ test("Bun is the only package manager", () => {
 });
 
 test("docs, skills, scripts and tests say bun, not yarn, npx or Rstest (branches started before the move still might)", () => {
-  // git's list, not a walk of the disk: src/ holds about 25,000 recordings, and walking them made this test pass its
-  // 5 s under the load of a parallel verify (December 2026).
-  const listed = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "src", ".claude/skills"], { cwd: ROOT });
-  const files = ["CLAUDE.md", "README.md", ...readdirSync(join(ROOT, "scripts")).map((f) => `scripts/${f}`)];
-  for (const f of listed.stdout.toString().split("\n")) if (/\.(md|ts|tsx|mjs)$/.test(f) && existsSync(join(ROOT, f))) files.push(f);
+  // git grep finds the few files that might hold such a word in one quick pass, and only those are read: walking src/
+  // (about 25,000 recordings) and then reading its 3,000 sources one by one made this test pass its 5 s under the load
+  // of a parallel verify in low power mode (December 2026). --untracked also searches new files not yet added.
+  const candidates = Bun.spawnSync(
+    [
+      "git",
+      "grep",
+      "-l",
+      "--untracked",
+      "-E",
+      "(yarn|npx) [a-z]|@rstest/core",
+      "--",
+      "CLAUDE.md",
+      "README.md",
+      "scripts",
+      "src/*.md",
+      "src/*.ts",
+      "src/*.tsx",
+      "src/*.mjs",
+      ".claude/skills",
+    ],
+    { cwd: ROOT },
+  );
+  const files = candidates.stdout
+    .toString()
+    .split("\n")
+    .filter((f) => /^(CLAUDE|README)\.md$|^scripts\/|\.(md|ts|tsx|mjs)$/.test(f));
   const old = /\b(?:yarn|npx) (?!or |and )[a-z]|@rstest\/core/;
   const found = files.filter((f) => f !== "src/packageSafety.test.ts" && old.test(readFileSync(join(ROOT, f), "utf8")));
   expect(found).toEqual([]);
