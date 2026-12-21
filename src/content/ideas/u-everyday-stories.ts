@@ -246,7 +246,7 @@ export const everydayStoriesIdeas: IdeaArea = {
       high: true,
       done: true,
       partial:
-        "Gebaut am 8. Dezember 2026 als „Abschied von Hoppel“ (hoppel.ts, /alltagsgeschichten/hoppel/): Brunos altes Kaninchen. Ohne Karte unter den anderen (`GameMode.unlisted`) und ohne Pokal (`GameEnd trophy={false}`), nur über ihre Adresse und ihre eigene Suchseite zu finden, auch kein „Weiter“ zu ihr oder von ihr. Die Elternseite gehört zu U-25.",
+        "Gebaut am 8. Dezember 2026 als „Abschied von Hoppel“ (hoppel.ts, /alltagsgeschichten/hoppel/): Brunos altes Kaninchen. Ohne Karte unter den anderen (`GameMode.unlisted`) und ohne Pokal (`GameEnd trophy={false}`), nur über ihre Adresse und ihre eigene Suchseite zu finden, auch kein „Weiter“ zu ihr oder von ihr. Die Elternseite gehört zu U-25. Am 21. Dezember 2026 behutsam auf 29 Seiten in acht Abschnitten verlängert (long: true), über die Tage und Wochen der Trauer: vorher Brunos tägliches Löwenzahnblatt und Mamas klare Worte, dass Hoppels Körper schwächer wird; nach dem Abschied „Der leere Stall“ (Bruno vergisst es kurz, fragt wieder und bekommt wieder eine ruhige Antwort), „Ein ganz trauriger Tag“ (Wut wird zu Tränen, Mama ist auch traurig und hält ihn), „Tapsi kommt zu Besuch“ (Bruno erzählt es selbst, dann hoppeln sie lachend wie Hoppel) und „Ein Bild von Hoppel“ (zu Hause aufgehängt); die alten zehn Seiten blieben, wie sie waren, die neuen Gartenseiten zeigen nur Bruno, Mama Bär und Tapsi, damit die Bären so hell bleiben wie auf den Bildern vom 8. Dezember; die neuen Bilder warten in der Warteschlange.",
     },
     {
       id: "U-21",

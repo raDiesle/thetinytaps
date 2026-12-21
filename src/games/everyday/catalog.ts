@@ -318,7 +318,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     emoji: "🐇",
     sort: "abschied",
     unlisted: true,
-    pages: "alt still gestorben weh weinen kiste begraben zurueck erinnern blume",
+    pages:
+      "alt loewenzahn muede still gestorben weh weinen kiste begraben zurueck leer vergessen wieder fuerdich ball wuetend traenen halten auch lange erinnern blume besuch erzaehlen gemeinsam hoppeln malen aufhaengen gutenacht",
     load: () => import("./hoppel").then((m) => m.HOPPEL),
   },
   {
