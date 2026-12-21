@@ -9,14 +9,58 @@ import type { EverydayStory } from "./stories";
 // 2026: showers beside the pool were wrong), Bruno and Papa in swimming trunks at both (`brunoWears`, `WHO.papa`). Each
 // picture text says where everyone is – on the dry tiles, on the edge or in the water up to Papa's waist –, since the
 // first pictures had Papa „in the water“ with his legs sunk into the tiled floor.
+//
+// Made long on 21 December 2026 (about thirty pages): the evening before, Bruno practices at dinner and at the washbasin
+// what he does in the pool – wiping water off his face himself. A week later water goes in his nose and he wants out;
+// sitting on Papa's lap at the edge he wipes his face himself, decides, and goes back in one toe at a time. At home he
+// shows Mama. The kitchen, the bathroom and the living room are the bear family's (`kueche`, `baerenbad`, `zuhause`).
 
-/** „Splash! At the Pool“: from clinging to Papa, past the edge and bubbles, to a warm shower and wanting to come again. */
+/** „Splash! At the Pool“: from practicing at home, past the edge and bubbles, a fright in the water and one toe at a time, to telling Mama. */
 export const POOL: EverydayStory = {
   id: "schwimmbad",
   emoji: "🏊",
   sort: "angst",
   cover: "blubber",
+  long: true,
   chapters: [
+    {
+      id: "vorher",
+      title: "Tomorrow we go swimming",
+      pages: [
+        {
+          id: "abend",
+          text: "At dinner Papa says: “Tomorrow we go to the swimming pool, Bruno.”",
+          place: "kueche",
+          cast: ["bruno", "papa", "mama_baer"],
+          picture:
+            "At the kitchen table at dinner, Bruno sits on the wooden child's chair beside Papa Bear, Mama Bear on the chair at the table's other end; Papa Bear turns to Bruno and tells him something with a warm smile, and Bruno listens with wide curious eyes, a spoon in his paw.",
+        },
+        {
+          id: "gross",
+          text: "“Is the water deep?” asks Bruno. Mama says: “Papa holds you. And you decide.”",
+          place: "kueche",
+          cast: ["bruno", "papa", "mama_baer"],
+          picture:
+            "At the kitchen table, Bruno has put his spoon down and looks up with a worried little frown, asking; Mama Bear leans towards him from the table's other end and answers kindly; Papa Bear beside him nods.",
+        },
+        {
+          id: "becher",
+          text: "Papa drips a little water on Bruno's nose. Bruno blinks – and wipes it away himself.",
+          place: "kueche",
+          cast: ["bruno", "papa", "mama_baer"],
+          picture:
+            "At the kitchen table, Papa Bear holds a small cup of water above Bruno and lets a few drops fall onto Bruno's nose; Bruno blinks and wipes his nose with his own paw, giggling; Mama Bear watches from the table's other end and laughs.",
+        },
+        {
+          id: "waschbecken",
+          text: "Before bed Bruno splashes his face at the washbasin. “Look, I wipe it away myself!”",
+          place: "baerenbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Bruno in pyjamas stands on the little wooden step in front of the low washbasin, drops of water on his face, and wipes his eyes with his own paw, proud; Papa Bear stands beside him and smiles.",
+        },
+      ],
+    },
     {
       id: "becken",
       title: "The big pool",
@@ -118,6 +162,144 @@ export const POOL: EverydayStory = {
           cast: ["bruno", "papa"],
           picture:
             "In the changing room, Bruno stands on the long wooden bench in front of the changing cubicles, wrapped up to his ears in a big soft orange towel, and beams proudly up at Papa Bear; Papa Bear stands in front of him, a plain blue towel over his own shoulders, and smiles; beside Bruno on the bench lie their dry clothes, folded: a small red T-shirt, small blue dungarees and a mustard-yellow sweater.",
+        },
+      ],
+    },
+    {
+      id: "zuviel",
+      title: "Too much water",
+      pages: [
+        {
+          id: "wiederda",
+          text: "A week later they are back. Bruno hops on the tiles: “Quick, into the water!”",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Bruno stands on the dry tiled floor behind the pool's edge and hops with excitement, one arm up, pointing at the water; Papa Bear stands beside him on the dry tiles and laughs.",
+        },
+        {
+          id: "strampeln",
+          text: "Papa holds Bruno in the water. Bruno kicks and wriggles, wilder and wilder.",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear stands in the pool in front of the edge, the water up to his waist, and holds Bruno under his arms in the water; Bruno kicks his legs and wriggles wildly, big splashes all round them; Papa Bear holds on, a little surprised.",
+        },
+        {
+          id: "rutschen",
+          text: "Suddenly Bruno slips. Splosh – water in his nose and in his mouth!",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear stands in the pool in front of the edge, the water up to his waist; Bruno has slipped lower in his paws, a big splash of water over Bruno's face, his eyes squeezed shut and his mouth open in surprise; Papa Bear holds him firmly.",
+        },
+        {
+          id: "husten",
+          text: "Papa lifts him up at once. Bruno coughs and cries: “Out! I want out!”",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear stands in the pool in front of the edge, the water up to his waist, and lifts Bruno high out of the water against his shoulder; Bruno coughs and cries, water dripping from his fur; Papa Bear holds him close, calm and caring.",
+        },
+        {
+          id: "kante",
+          text: "Papa sits down on the edge with him. “That was a fright. I've got you.”",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear sits on the pool's tiled edge facing us, his feet down in the water; Bruno sits on Papa Bear's lap with both legs pulled up high, away from the water, clinging to Papa's chest, still teary; Papa Bear holds him in both arms.",
+        },
+        {
+          id: "beine",
+          text: "Bruno keeps his feet up high. “No more water,” he whispers.",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear sits on the pool's tiled edge facing us, his feet down in the water; Bruno sits curled up on Papa Bear's lap, his feet held up high, and looks down at the water warily; Papa Bear strokes his back and waits.",
+        },
+      ],
+    },
+    {
+      id: "wieder",
+      title: "One toe at a time",
+      pages: [
+        {
+          id: "abwischen",
+          text: "Bruno wipes the last drops off his face himself. His breathing gets slow again.",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear sits on the pool's tiled edge facing us, his feet down in the water; Bruno sits on his lap and wipes the last drops off his face with his own paw, calmer now; Papa Bear smiles at him.",
+        },
+        {
+          id: "entscheiden",
+          text: "Papa says: “We can stay here and watch, or go home. You decide.”",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear and Bruno sit side by side on the pool's tiled edge facing us, Papa Bear's feet down in the water, Bruno's knees pulled up on the dry tiles beside him; Papa Bear looks at Bruno kindly, and Bruno thinks.",
+        },
+        {
+          id: "zehen",
+          text: "After a while Bruno dips in one toe. Just one. Then a whole foot.",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Bruno sits on the pool's tiled edge facing us and carefully dips one foot down into the water, concentrating hard; Papa Bear sits beside him on the edge, his feet in the water, and watches quietly.",
+        },
+        {
+          id: "pusten",
+          text: "He leans forward and blows at the water. Fff! Little ripples run away.",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Bruno sits on the pool's tiled edge facing us, both feet down in the water now, leans forward and blows at the water's surface, small rings of ripples running away; Papa Bear sits beside him on the edge and smiles.",
+        },
+        {
+          id: "arme",
+          text: "Papa stands in the water again. Bruno slides into his paws, slowly, slowly.",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear stands in the pool in front of the edge, the water up to his waist, and holds out his open paws; Bruno slides from the tiled edge into Papa Bear's paws, holding Papa's arms tight, with a careful little smile.",
+        },
+        {
+          id: "lachen",
+          text: "A drop lands on his nose. Bruno wipes it away himself – and laughs again.",
+          place: "schwimmbad",
+          cast: ["bruno", "papa"],
+          picture:
+            "Papa Bear stands in the pool in front of the edge, the water up to his waist, and holds Bruno close in the water; Bruno wipes his nose with his own paw and laughs; Papa Bear laughs with him.",
+        },
+      ],
+    },
+    {
+      id: "zuhause",
+      title: "Look, Mama!",
+      pages: [
+        {
+          id: "erzaehlen",
+          text: "At home Bruno tells Mama: “Water went in my nose. I cried. Then I went in again.”",
+          place: "zuhause",
+          cast: ["bruno", "papa", "mama_baer"],
+          picture:
+            "In the living room, Bruno stands on the round green rug and tells Mama Bear about the pool with big gestures; Mama Bear kneels in front of him and listens; Papa Bear sits on the sofa behind them and smiles.",
+        },
+        {
+          id: "zeigen",
+          text: "“And when it splashes, I do this!” Bruno wipes his face with his paw.",
+          place: "zuhause",
+          cast: ["bruno", "papa", "mama_baer"],
+          picture:
+            "In the living room, Bruno stands on the round green rug and proudly wipes his face with his own paw to show how; Mama Bear kneels in front of him, delighted; Papa Bear sits on the sofa behind them and smiles.",
+        },
+        {
+          id: "teppich",
+          text: "Bruno lies on the rug and kicks his legs. “Next time Papa holds me tight again.”",
+          place: "zuhause",
+          cast: ["bruno", "papa", "mama_baer"],
+          picture:
+            "In the living room, Bruno lies on his tummy on the round green rug and kicks his legs as if swimming, laughing; Mama Bear and Papa Bear sit together on the sofa behind him and laugh along.",
         },
       ],
     },

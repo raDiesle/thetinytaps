@@ -139,21 +139,24 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "silvester",
     emoji: "🎆",
     sort: "angst",
-    pages: "erzaehlen knall ernst ohren zimmer fenster farben muede schlafen morgen",
+    pages:
+      "bald sorge probieren klatschen hase erzaehlen knall ernst ohren zimmer fenster farben muede schlafen wach rufen da selbst summen wieder morgen erzaehlt einpacken peng halten weiter malen zeigen aufhaengen",
     load: () => import("./newYear").then((m) => m.NEW_YEAR),
   },
   {
     id: "schwimmbad",
     emoji: "🏊",
     sort: "angst",
-    pages: "ankommen rand pfote fragen rein blubber spritzer nochmal dusche handtuch",
+    pages:
+      "abend gross becher waschbecken ankommen rand pfote fragen rein blubber spritzer nochmal dusche handtuch wiederda strampeln rutschen husten kante beine abwischen entscheiden zehen pusten arme lachen erzaehlen zeigen teppich",
     load: () => import("./pool").then((m) => m.POOL),
   },
   {
     id: "hund",
     emoji: "🐕",
     sort: "angst",
-    pages: "park verstecken arm zuschauen fragen okay klein darf schnuppern streicheln",
+    pages:
+      "park verstecken arm zuschauen fragen okay erzaehlen spiel ueben ruecken rennen nah stopp zurueck zittern atmen weit frage bank schauen winken klein darf schnuppern streicheln zeigen grosser schlafen",
     load: () => import("./bigDog").then((m) => m.BIG_DOG),
   },
   {
