@@ -198,7 +198,7 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string; firstRef?
     ref: BEARS,
   },
   spielplatz: {
-    text: "A friendly small playground in a park in daylight, seen at a child's eye height: on the left a sandpit with a low wooden edge, in the middle a wooden swing frame with two swings hanging on ropes, on the right a small red slide, green grass, a wooden bench at the back, a few round trees and a path. There is exactly one sandpit, one swing frame, one slide and one bench – never a second of any, and none of them moves or goes from picture to picture.",
+    text: "A friendly small playground in a park in daylight, seen at a child's eye height: on the left a sandpit with a low wooden edge, in the middle a wooden swing frame, on the right a small red slide, green grass, a wooden bench at the back, a few round trees and a path. There is exactly one sandpit, one swing frame, one slide and one bench – never a second of any, and none of them moves or goes from picture to picture.",
     ref: BEARS,
   },
   umzug: {
@@ -352,6 +352,13 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string; firstRef?
   },
 };
 
+/**
+ * The one swing of „First You, Then Me“ (user feedback, 21 December 2026): a second swing tied up over the bar came out
+ * as one swing with two seats, differently on every page, so the playground has only this one, said alike on every page.
+ */
+const ONE_SWING =
+  "The swing frame is a wooden A-frame: two slanted round wooden posts at each end and one round wooden top bar across them. From the middle of the top bar hangs one single swing: one flat red seat on two light ropes, the ropes tied round the bar side by side. It is the only swing in the whole picture: no second swing, no second seat, no empty ropes, nothing tied up or wound round the top bar. The frame and its swing look exactly like this on every page, only how high the seat swings changes.";
+
 /** What comes back from page to page, so it stays the same – each only once. */
 function thingsOf(page: EverydayPage): string[] {
   const things: string[] = [];
@@ -424,10 +431,8 @@ function thingsOf(page: EverydayPage): string[] {
     things.push("The toy digger is Tapsi's small yellow plastic toy excavator with a black arm and a little scoop, a toy for the sandpit; there is only one.");
   if (/bucket/.test(page.picture)) things.push("The sand bucket is Bruno's small red plastic toy bucket; there is only one.");
   if (/water bottle/.test(page.picture)) things.push("The water bottle is Papa's small green metal drinking bottle, cool to the touch; there is only one.");
-  if (/tied up over the top bar/.test(page.picture))
-    things.push(
-      "The swing frame is made of wood with two swings side by side, each a red seat on two ropes; only one can be used today: the second swing's seat is tied up over the top bar with its ropes wound round it, high out of reach, so nobody can sit on it. There is only one free swing.",
-    );
+  if (/single swing/.test(page.picture)) things.push(ONE_SWING);
+  else if (page.place === "spielplatz") things.push("The wooden swing frame has two swings side by side, each a red seat on two ropes.");
   if (/broccoli/.test(page.picture))
     things.push("The broccoli is one small green floret of cooked broccoli, like a tiny tree; there is only one on Bruno's plate.");
   if (/blue plate/.test(page.picture)) things.push("Bruno's plate is a round blue child's plate; there is only one.");
@@ -682,7 +687,7 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
 const after = (story: EverydayStory) =>
   story.unlisted
     ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
-    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort.` : ""}`;
+    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort. Ihr zweites Bild für geteilte Links machen (\`bun run share alltagsgeschichten-${story.id}-2\`, nach \`bun run build --dry\` mit \`--no-build\`; Seiten in STORY_PAGES in tools/shareSources.ts), anschauen und in allen sieben src/content/share/<Sprache>.ts sagen, was es zeigt.` : ""}`;
 
 /** What else to do once a story drawn again is made anew, beside `after`; its pages drawn again are those taken off `MADE`. */
 const REDONE: Record<string, string> = {
@@ -693,12 +698,16 @@ const REDONE: Record<string, string> = {
   // User feedback, 21 December 2026: Papa stood „in the water“ on the tiles, legs sunk into the floor; showers beside the pool.
   schwimmbad:
     "Alle zehn Bilder neu (die alten lagen falsch: Papa „im Wasser“ auf den Fliesen, Dusche am Becken). Jedes gemachte Bild wieder auf `MADE` setzen (dann fällt es aus der Warteschlange) und ansehen: wer im Wasser ist, steht im Becken vor der Kante, die Beine schwach durchs Wasser sichtbar, nie im Boden versunken; Dusche und Handtuch in der Umkleide, kein Becken dort. Dann die Teilen-Bilder neu (`bun run share alltagsgeschichten-schwimmbad`) und ihre Zeilen in allen sieben `src/content/share/<lang>.ts` nach dem neuen Bild („alltagsgeschichten-schwimmbad-2“ sagt noch „am Beckenrand“: jetzt in der Umkleide), und die Karte neu (`bun run previews alltagsgeschichten`).",
+  // User feedback, 21 December 2026: the second swing, tied up over the bar, came out as one swing with two seats, and
+  // differently on every page; Bruno was light brown on the first page and nearly black on two.
+  abwechseln:
+    "Alle elf Bilder neu (die alten zeigen eine zweite, hochgebundene Schaukel, auf jeder Seite anders, und Bruno mal hell, mal fast schwarz). Jedes gemachte Bild wieder auf `MADE` setzen und neben seinen Satz und das Bild davor legen: nur eine Schaukel (ein Holzgestell, ein roter Sitz an zwei Seilen, nichts hochgebunden), auf jeder Seite gleich und am selben Platz, Bruno überall dunkelbraun wie in „geschwister-neuigkeit“ (wo er hell kommt, dieses Bild als zweite Vorlage dazugeben). Dann die Teilen-Bilder neu (`bun run share alltagsgeschichten-abwechseln`) und ihre Zeilen in allen sieben `src/content/share/<lang>.ts` nach dem neuen Bild, und die Karte neu (`bun run previews alltagsgeschichten`, Bild „jetzt“).",
 };
 
 /** The long stories queued on 16 December 2026 (H-12, H-107), some thirty pages each. */
 const LONG_2026_12_16 = ["geschwister", "zahnarzt"];
 
-/** The stories queued on 8 December 2026 and after (U-08 to U-24, U-29 to U-41), whose search pages wait for their pictures (`WAITING_PATHS`). */
+/** The stories queued on 8 December 2026 and after (U-08 to U-24, U-29 to U-41, and „Sunscreen Dots“ split from U-17 on 21 December 2026), whose search pages wait for their pictures (`WAITING_PATHS`). */
 const WAITING = [
   "krankenhaus",
   "umzug",
@@ -710,6 +719,7 @@ const WAITING = [
   "fliegen",
   "schwimmbad",
   "krallen",
+  "sonnencreme",
   "verreisen",
   "silvester",
   "wiedergut",
@@ -818,7 +828,6 @@ const MADE = new Set<string>([
   "anschnallen-klick",
   "anschnallen-teddy",
   "anschnallen-stolz",
-  "abwechseln-ankommen",
   "allein-jacke",
   "anziehen-aufwachen",
   "anziehen-schnee",
@@ -850,8 +859,8 @@ const MADE = new Set<string>([
   "knie-waschen",
   "knie-wieder",
   "krallen-lang",
-  "krallen-punkte",
-  "krallen-raus",
+  "sonnencreme-punkte",
+  "sonnencreme-raus",
   "krankenhaus-armband",
   "krankenhaus-erzaehlen",
   "krankenhaus-maske",
@@ -987,16 +996,6 @@ const MADE = new Set<string>([
   "hauen-meins",
   "hauen-graben",
   "hauen-stolz",
-  "abwechseln-nur_eine",
-  "abwechseln-jetzt",
-  "abwechseln-schwer",
-  "abwechseln-vorschlag",
-  "abwechseln-zaehlen",
-  "abwechseln-zehn",
-  "abwechseln-schaukeln",
-  "abwechseln-fuer_tapsi",
-  "abwechseln-zurueck",
-  "abwechseln-lachen",
   "wiedergut-kaputt",
   "wiedergut-neu",
   "wiedergut-muschel",
@@ -1040,7 +1039,7 @@ const MADE = new Set<string>([
   "krallen-zaehlen",
   "krallen-feile",
   "krallen-morgen",
-  "krallen-verreiben",
+  "sonnencreme-verreiben",
   "troesten-aua",
   "troesten-schauen",
   "troesten-fragen",
