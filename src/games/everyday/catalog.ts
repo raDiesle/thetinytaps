@@ -199,7 +199,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "wiedergut",
     emoji: "🏰",
     sort: "wut",
-    pages: "bauen schaufel schubsen kaputt abstand atmen sagen eimer neu muschel",
+    pages:
+      "bauen schaufel schubsen kaputt abstand atmen sagen eimer neu muschel tschuess abend geholfen ueben schlafen regen zug nichtfreund traenen knien luft woerter idee freunde kuchen heiss stopp sagt zusammen mia",
     load: () => import("./makingUp").then((m) => m.MAKING_UP),
   },
   {
