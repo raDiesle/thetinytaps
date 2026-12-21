@@ -91,7 +91,12 @@ describe("Geschichten aus dem Alltag", () => {
         SEO_TEXTS.some((page) => page.path === path),
         path,
       ).toBe(true);
-      const shown = pagesOf(story).every((page) => existsSync(pictureFile(story, page)));
+      // A story made long keeps showing its pages from before while the new ones wait (`KEPT_PAGES` below), and its
+      // search page keeps telling the short story until then.
+      const kept = KEPT_PAGES[story.id];
+      const shown = pagesOf(story)
+        .filter((page) => !kept || kept.includes(page.id))
+        .every((page) => existsSync(pictureFile(story, page)));
       expect(
         SEO_PAGES.some((page) => page.path === path),
         path,
