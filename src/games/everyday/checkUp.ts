@@ -212,7 +212,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "Tapsi in vest and pants sits on the examination couch and turns away, both paws over the ears, the eyes squeezed shut; the doctor sits on a stool in front of the couch holding the small ear light; Mama stands beside the couch and reaches out a paw to Tapsi.",
+            "Tapsi in vest and pants sits on the examination couch and turns away, both paws over the ears, the eyes squeezed shut; the doctor sits on a stool in front of the couch holding the small grey ear light; Mama stands beside the couch and reaches out a paw to Tapsi.",
         },
         {
           id: "weinen",
@@ -228,7 +228,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "The doctor puts the small ear light down on her desk and turns back with empty paws and a gentle smile; Mama sits on the chair beside the examination couch with Tapsi in vest and pants on her lap, stroking Tapsi's back; Tapsi has stopped crying, sniffs and peeks at the doctor.",
+            "The doctor puts the small grey ear light down on her desk and turns back with empty paws and a gentle smile; Mama sits on the chair beside the examination couch with Tapsi in vest and pants on her lap, stroking Tapsi's back; Tapsi has stopped crying, sniffs and peeks at the doctor.",
         },
         {
           id: "schoss",
@@ -236,7 +236,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "Tapsi in vest and pants sits on Mama's lap on the chair, leaning back against her, and holds the plush bunny out towards the doctor with both paws; the doctor sits on her stool in front of them, the small ear light in her paw again, and nods with a warm smile; Mama has both arms round Tapsi.",
+            "Tapsi in vest and pants sits on Mama's lap on the chair, leaning back against her, and holds the plush bunny out towards the doctor with both paws; the doctor sits on her stool in front of them, the small grey ear light in her paw again, and nods with a warm smile; Mama has both arms round Tapsi.",
         },
         {
           id: "haseohr",
@@ -244,7 +244,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "Tapsi in vest and pants sits on Mama's lap, the head leaning against Mama's chest, holding the plush bunny; the doctor gently holds the small ear light at Tapsi's ear and looks in; Tapsi holds still with a funny, scrunched-up face; Mama holds Tapsi close.",
+            "Tapsi in vest and pants sits on Mama's lap, the head leaning against Mama's chest, holding the plush bunny; the doctor gently holds the small grey ear light at Tapsi's ear and looks in; Tapsi holds still with a funny, scrunched-up face; Mama holds Tapsi close.",
         },
         {
           id: "aaah",
@@ -252,7 +252,7 @@ export const CHECK_UP: EverydayStory = {
           place: "vorsorge",
           cast: ["tapsi", "mama", "aerztin"],
           picture:
-            "Close up: Tapsi in vest and pants sits on Mama's lap and opens the mouth wide like a roaring lion, paws raised like claws, the eyes bright and full of fun, the plush bunny in Mama's paw; the doctor shines the small ear light into Tapsi's mouth and laughs; Mama laughs over Tapsi's shoulder.",
+            "Close up: Tapsi in vest and pants sits on Mama's lap and opens the mouth wide like a roaring lion, paws raised like claws, the eyes bright and full of fun, the plush bunny in Mama's paw; the doctor shines the small grey ear light into Tapsi's mouth and laughs; Mama laughs over Tapsi's shoulder.",
         },
       ],
     },

@@ -218,10 +218,18 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string; firstRef?
   },
   neues_zimmer: {
     text: "Bruno's new small bedroom in the bear family's new home, seen at a child's eye height: pale-yellow walls, a light wooden floor, a door on the left, a big window on the right with a wide white windowsill and a view of a green tree and the quiet street outside. What stands in the room changes from page to page as the picture says.",
-    ref: BEARS,
+    // Drawn from the made picture of the empty room in „We're Moving“, so a story whose first page there comes before
+    // „umzug-fremd“ (the long „We're Moving“ looks at the room before the move) keeps the room of the pages made before.
+    ref: `${DIR}/umzug-fremd.webp`,
   },
   krankenzimmer: {
     text: "A friendly, bright room in a children's hospital, seen at a child's eye height: on the left a child's hospital bed with low side rails, white sheets and a light-blue blanket, right beside it a low fold-out bed for a parent with a green blanket, a small bedside cabinet with a lamp between them, a chair by a big window at the back, a cheerful painting of a smiling sun and clouds on the wall without any words; no medical machines, tubes or needles.",
+    ref: BEARS,
+  },
+  // „Bruno Goes to Hospital“ made long (21 December 2026): the way in, where the hospital is big and Bruno presses the
+  // elevator's button himself.
+  klinik_halle: {
+    text: "The big, bright entrance hall of a children's hospital, seen at a child's eye height: a very high ceiling and tall windows with daylight, a shiny light floor, a long reception counter of light wood on the left with nobody behind it, a few green plants in big pots, friendly painted animals (a giraffe and an elephant) on the walls, and on the right a pair of silver elevator doors with one big round button beside them; no signs, no words, no medical machines.",
     ref: BEARS,
   },
   narkose: {
@@ -237,7 +245,7 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string; firstRef?
     ref: GRANDMA,
   },
   kueche: {
-    text: "The bear family's cosy kitchen at dinner time, seen at a child's eye height: a light wooden table in the middle with a wooden child's chair and a grown-up's chair side by side at it, kitchen cupboards in soft green at the back, a window with warm evening light, a pot on the stove.",
+    text: "The bear family's cosy kitchen at dinner time, seen at a child's eye height: a light wooden table in the middle with a wooden child's chair and a grown-up's chair side by side at it and a third chair at the table's other end, kitchen cupboards in soft green at the back, a window with warm evening light, a pot on the stove.",
     ref: BEARS,
   },
   flughafen: {
@@ -523,6 +531,10 @@ function thingsOf(page: EverydayPage): string[] {
   if (/crawl tunnel/.test(page.picture))
     things.push("The crawl tunnel is a long children's play tunnel of colourful fabric on the lawn, open at both ends; there is only one.");
   if (/apple slice/.test(page.picture)) things.push("The apple slices are a few thin slices of a red apple on a small white plate; there is only one plate.");
+  if (/photo of the old home/.test(page.picture))
+    things.push(
+      "The photo of the old home is one small printed photo in a plain white wooden frame, showing only Bruno waving on the doorstep in front of an open front door; there is only one.",
+    );
   if (/framed photo/.test(page.picture))
     things.push(
       "The photo is a small photo in a simple light wooden frame, showing a laughing bear woman, a small bear child and a little fox; there is only one.",
@@ -544,6 +556,10 @@ function thingsOf(page: EverydayPage): string[] {
       "The week picture is a sheet of paper held on the fridge by a magnet, with a row of seven big painted circles, the first four red and the last three blue, no letters or numbers; there is only one.",
     );
   if (/travel bag/.test(page.picture)) things.push("The travel bag is a small soft green child's travel bag; there is only one.");
+  if (/door drawing/.test(page.picture))
+    things.push(
+      "The door drawing is one sheet of white paper with a toddler's simple crayon drawing of a red door and a blue door side by side, no letters; there is only one.",
+    );
   if (/his phone/.test(page.picture))
     things.push(
       "The phone is a plain smartphone; on its screen Mo's mama (the bear woman in the coral-red sweater) is seen small in a video call – only on the screen, not in the room – with no words or icons.",
@@ -577,7 +593,7 @@ function thingsOf(page: EverydayPage): string[] {
     things.push(
       "The toy doctor's kit is a small red plastic case for children; its toys are a chunky toy stethoscope of blue and yellow plastic, a toy ear light and a toy hammer of bright plastic – toys, nothing real, nothing pointed; each only once.",
     );
-  if (/small ear light/.test(page.picture))
+  if (/small grey ear light/.test(page.picture))
     things.push(
       "The ear light is the doctor's small grey ear light with a short, smooth, rounded black tip and a tiny light, nothing pointed or sharp; there is only one.",
     );
@@ -597,7 +613,7 @@ function thingsOf(page: EverydayPage): string[] {
   if (/children's seat/.test(page.picture))
     things.push("The children's seat is a small blue plastic toilet seat for children, lying on the toilet's own seat; there is only one.");
   if (/puddle/.test(page.picture)) things.push("The puddle is small and clear, like a little spilt water on the floor; there is only one.");
-  if (/toy spade/.test(page.picture)) things.push("The toy spade is a small blue plastic spade for the sandpit; there is only one.");
+  if (/blue toy spade/.test(page.picture)) things.push("The toy spade is a small blue plastic spade for the sandpit; there is only one.");
   return things;
 }
 
@@ -624,7 +640,8 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
         ...(gone.length
           ? [`${gone.join(" and ")} ${gone.length === 1 ? "is" : "are"} not in this picture at all: give nobody else their place or clothes.`]
           : []),
-        ...(later ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
+        // Only where foxes are drawn: without one the second reference is the bears' picture (`refOf`).
+        ...(later || !page.cast.some(isFox) ? [] : ["Draw the foxes like the fox family in the second reference picture: the same fur and faces."]),
       ]
     : later && continued(story, page)
       ? [
@@ -727,11 +744,25 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
   return [...new Set([PLACES[page.place].ref, ...(page.cast.some(isFox) ? [FOXES] : [BEARS]), ...(page.cast.includes("oma") ? [GRANDMA] : []), ...newcomers])];
 }
 
+/**
+ * The short stories made long on 21 December 2026 (user request: everyday stories of some thirty pages, where a story
+ * has that much to tell). Their pages from before stay as they were – text, picture, recordings – and the built site
+ * shows only those until the new pages' pictures are made (`withPictures`), so the search page keeps telling the short
+ * story until then and is told anew afterwards.
+ */
+const LONGER_2026_12_21 = ["krank", "krankenhaus", "umzug", "fliegen", "verreisen", "lotta", "zweizuhause"];
+
+/** What is left once the last new picture of a story made long is there: its search texts tell the long story. */
+const afterLonger = (story: EverydayStory) =>
+  `Wenn damit das letzte neue Bild von „${story.id}“ gemacht ist (die Geschichte wurde am 21. Dezember 2026 von etwa zehn auf etwa dreißig Seiten verlängert, ihre alten Seiten blieben, wie sie waren): ihre Suchseite „/alltagsgeschichten/${story.id}/“ in src/content/seo.ts und allen sechs seo.<Sprache>.ts neu erzählen – Titel, Beschreibung und Text sagen nun die lange Geschichte Abschnitt für Abschnitt, in allen sieben Sprachen (TRANSLATION-RULES.md) –, in src/games/everyday/CLAUDE.md vermerken, dass ihre neuen Bilder da sind, und in languageStatus.ts die Notiz der Geschichte nachziehen.${story.unlisted ? "" : ` Das Kartenbild (Bild „${story.cover}“) bleibt, es sei denn, ein neues Bild zeigt die Geschichte besser.`}`;
+
 /** What is left once a story's last picture is made; a story without a card (`unlisted`) needs no card picture and stays unnamed in the book's text. */
 const after = (story: EverydayStory) =>
-  story.unlisted
-    ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
-    : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort. Ihr zweites Bild für geteilte Links machen (\`bun run share alltagsgeschichten-${story.id}-2\`, nach \`bun run build --dry\` mit \`--no-build\`; Seiten in STORY_PAGES in tools/shareSources.ts), anschauen und in allen sieben src/content/share/<Sprache>.ts sagen, was es zeigt.` : ""}${SHARE_WAITS.includes(story.id) ? ` Ihre Zeile in \`WAITING_PAGES\` (src/content/sharePictures.ts) nehmen, in tools/shareSources.ts ihre zwei Seiten in \`STORY_PAGES\` eintragen, \`bun run share alltagsgeschichten-${story.id}\` laufen lassen, die Bilder anschauen und in allen sieben src/content/share/<Sprache>.ts erzählen, was sie zeigen.` : ""}`;
+  LONGER_2026_12_21.includes(story.id)
+    ? afterLonger(story)
+    : story.unlisted
+      ? `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind. Sie hat keine Karte (nur für Eltern, die sie suchen), also kein Kartenbild und kein \`bun run previews\`. Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online); im Text des Buchs „/alltagsgeschichten/“ wird sie nicht genannt.`
+      : `Wenn damit das letzte Bild von „${story.id}“ gemacht ist: \`bun run previews alltagsgeschichten\` laufen lassen (gegen den Dev-Server mit \`--url\`, da der Build eine Geschichte erst mit Bildern zeigt) für die Karte der Geschichte (Bild „${story.cover}“) und sie anschauen, in src/games/everyday/CLAUDE.md vermerken, dass ihre Bilder da sind.${WAITING.includes(story.id) ? ` Dann „/alltagsgeschichten/${story.id}/“ aus \`WAITING_PATHS\` in src/content/seo.ts nehmen (ihre Suchseite geht damit online) und die Geschichte im Text des Buchs „/alltagsgeschichten/“ in seo.ts und allen seo.<Sprache>.ts nennen, wie die anderen dort. Ihr zweites Bild für geteilte Links machen (\`bun run share alltagsgeschichten-${story.id}-2\`, nach \`bun run build --dry\` mit \`--no-build\`; Seiten in STORY_PAGES in tools/shareSources.ts), anschauen und in allen sieben src/content/share/<Sprache>.ts sagen, was es zeigt.` : ""}${SHARE_WAITS.includes(story.id) ? ` Ihre Zeile in \`WAITING_PAGES\` (src/content/sharePictures.ts) nehmen, in tools/shareSources.ts ihre zwei Seiten in \`STORY_PAGES\` eintragen, \`bun run share alltagsgeschichten-${story.id}\` laufen lassen, die Bilder anschauen und in allen sieben src/content/share/<Sprache>.ts erzählen, was sie zeigen.` : ""}`;
 
 /** What else to do once a story drawn again is made anew, beside `after`; its pages drawn again are those taken off `MADE`. */
 const REDONE: Record<string, string> = {
@@ -809,7 +840,7 @@ export function everydayPicture(story: EverydayStory, page: EverydayPage): Queue
     after: [after(story), REDONE[story.id]].filter(Boolean).join(" "),
     ...(story.id in REDONE ? { redo: true as const } : {}),
     date:
-      story.id in REDONE || LONG_2026_12_21.includes(story.id)
+      story.id in REDONE || LONGER_2026_12_21.includes(story.id) || LONG_2026_12_21.includes(story.id)
         ? "2026-12-21"
         : LONG_2026_12_16.includes(story.id)
           ? "2026-12-16"

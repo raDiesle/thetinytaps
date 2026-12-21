@@ -267,7 +267,7 @@ export const BYE_NAPPY: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "papa"],
           picture:
-            "Bruno stands in the sandpit with a toy spade in one paw and the other paw on his tummy, calling to Papa Bear; Papa Bear sitting on the bench has jumped up and is already coming, with a small bag over his shoulder.",
+            "Bruno stands in the sandpit with a blue toy spade in one paw and the other paw on his tummy, calling to Papa Bear; Papa Bear sitting on the bench has jumped up and is already coming, with a small bag over his shoulder.",
         },
         {
           id: "reisetopf",
@@ -275,7 +275,7 @@ export const BYE_NAPPY: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "papa"],
           picture:
-            "Papa Bear crouches by the bench and unfolds the little red travel potty from his bag; Bruno stands beside him and looks at it with interest, the toy spade still in his paw.",
+            "Papa Bear crouches by the bench and unfolds the little red travel potty from his bag; Bruno stands beside him and looks at it with interest, the blue toy spade still in his paw.",
         },
         {
           id: "manchmal",
