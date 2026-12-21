@@ -54,7 +54,12 @@ function bakeColours(meshes: THREE.Mesh[], parts: THREE.BufferGeometry[]) {
   parts.forEach((part, i) => {
     const { r, g, b } = materials[i].color;
     const colours = new Float32Array(part.attributes.position.count * 3);
-    for (let v = 0; v < colours.length; v += 3) colours.set([r, g, b], v);
+    // Written one number at a time: a new array per vertex was thousands of them for every story's start.
+    for (let v = 0; v < colours.length; v += 3) {
+      colours[v] = r;
+      colours[v + 1] = g;
+      colours[v + 2] = b;
+    }
     part.setAttribute("color", new THREE.BufferAttribute(colours, 3));
   });
   const white = materials[0].clone();
