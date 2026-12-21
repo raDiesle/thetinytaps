@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Dinotal“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Valle de los dinosaurios",
   description: "Braquiosaurio, triceratops, huevos de dinosaurio y un tiranosaurio que estornuda.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["El sol calienta el valle de los dinosaurios.", "El sol sonríe."] },

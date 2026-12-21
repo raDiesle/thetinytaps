@@ -72,15 +72,12 @@ describe("parts loaded with their game's page", () => {
   });
 
   test.each(TEXTS_LANGUAGES)("%s: its texts before the first screen hold nothing of a part's game", (id) => {
-    // A part's game is the folder its files are in (games/together/); none of its files may come back into the language's chunk.
-    const folders = new Set(
-      partModules.flatMap((m) =>
-        importsOf(m.file)
-          .filter((f) => languageFiles.includes(f))
-          .map((f) => dirname(f)),
-      ),
-    );
-    expect(folders.size).toBeGreaterThanOrEqual(TEXTS_PARTS.length);
-    expect(importsOf(`content/texts/texts-${id}.ts`).filter((f) => folders.has(dirname(f)))).toEqual([]);
+    // A part's game is the folder its files are in (games/together/); none of its files may come back into the language's
+    // chunk. The texts for search engines (content/seo.<language>.ts) share their folder with the language's words pack,
+    // so there the files themselves are compared.
+    const files = partModules.flatMap((m) => importsOf(m.file).filter((f) => languageFiles.includes(f)));
+    const folders = new Set(files.map((f) => dirname(f)).filter((folder) => folder !== "content"));
+    expect(new Set(partModules.map((m) => m.part)).size).toBe(TEXTS_PARTS.length);
+    expect(importsOf(`content/texts/texts-${id}.ts`).filter((f) => folders.has(dirname(f)) || files.includes(f))).toEqual([]);
   });
 });

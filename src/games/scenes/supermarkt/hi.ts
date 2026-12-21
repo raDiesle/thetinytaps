@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Supermarkt“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "सुपरमार्केट",
   description: "कैश मशीन बीप करती है, ट्रॉली चलती है और फल तौले जाते हैं।",
   items: {
     schiebetuer: { name: "दरवाज़ा", gender: "m", sentences: ["सर्र! दरवाज़ा अपने आप खुलता है।", "दादी अंदर आती हैं और हाथ हिलाती हैं।"] },

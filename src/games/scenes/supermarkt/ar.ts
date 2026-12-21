@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Supermarkt“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "السوبرماركت",
   description: "صندوق الدفع يصفر، وعربة التسوق تتدحرج، ونزن الفواكه.",
   items: {
     schiebetuer: { name: "الباب المنزلق", gender: "m", sentences: ["ووش! الباب المنزلق يفتح.", "الجدة تدخل وتلوح."] },

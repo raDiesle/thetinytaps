@@ -17,7 +17,7 @@ import { SCENE_ENTRIES } from "./games/scenes/catalog";
 import { PageLoading } from "./components/PageLoading";
 import { SEO_LANGUAGES } from "./content/seo";
 import { SEO_PAGES } from "../tools/seoPages";
-import { TEXTS_PARTS } from "./content/texts";
+import { SEO_PART, TEXTS_PARTS } from "./content/texts";
 import { APP_LANGUAGES } from "./lib/language";
 import { CRAWLER, LANGUAGE_KEY, playLanguage } from "./lib/locale";
 
@@ -42,7 +42,10 @@ test("every part of the texts is loaded with a page, and that page's built page 
   const parts = pageTextsParts(app);
   expect(parts.get("TogetherPage")).toBe("together");
   expect(modules.get("/zusammen/")).toBe("TogetherPage");
-  expect([...new Set(parts.values())].sort()).toEqual([...TEXTS_PARTS].sort());
+  // The texts for search engines are no page's part: a built page holds its own, and the app fetches them after it (seoText.ts).
+  expect([...new Set(parts.values())].sort()).toEqual(TEXTS_PARTS.filter((part) => part !== SEO_PART).sort());
+  expect(parts.get("ScenePage")).toBe("scenes");
+  expect(parts.get("PacifierStoryPage")).toBe("chapters");
   const build = readFileSync(join(import.meta.dir, "..", "tools", "build.ts"), "utf8");
   expect(build).toContain("textsOf(template, one.language, one.page.path)");
 });

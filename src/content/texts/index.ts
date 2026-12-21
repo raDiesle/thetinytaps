@@ -32,7 +32,12 @@ import type { StepId, StepTexts } from "@/games/teeth/steps";
 //
 // The biggest games' texts (Was gehört zusammen?, Gefühle, Kleine Abenteuer: about half of a language's texts) are
 // parts of their own (`TextsPart`, texts-<id>-<part>.ts), loaded only with their game's page (`withTexts` in
-// src/lib/language.ts, App.tsx), so the first screen of a visit in another language doesn't wait for them (R-P4).
+// src/lib/language.ts, App.tsx), so the first screen of a visit in another language doesn't wait for them (R-P4). So
+// are Lebendige Bilder's pictures' words (`scenes`, with /bilder/; their titles stay, for the cards, trophies and
+// search) and the stories told in chapters (`chapters`, with their books). The texts for search engines (`seo`, about
+// half of what each language had before the first screen) are a part no page waits for: they come once the page has
+// loaded (`useSeoWords` in src/lib/seoText.ts), for the tab's title, the words below a menu's first screen and the
+// menu search – a built page holds its own words already (code review, December 2026).
 //
 // The games keep their tables by language (`PHRASEBOOKS`, `SHADOW_TRANSLATIONS`, …); `byLanguage` makes such
 // a table and fills it as languages load, so a game reads it as before.
@@ -44,7 +49,9 @@ export type TextsLanguageId = TargetLanguageId | LanguageId;
 export interface LanguageTexts {
   /** The pack of the letters and words games (`src/content/<id>.ts`). */
   pack?: LanguagePack;
-  /** Lebendige Bilder: each picture's translation by scene id (`scenes/<scene>/<id>.ts`). */
+  /** Lebendige Bilder: each picture's title by scene id (`scenes/titles.<id>.ts`), for its card, trophy and the search before it is played. */
+  sceneTitles?: Record<string, string>;
+  /** Lebendige Bilder: each picture's words by scene id (`scenes/<scene>/<id>.ts`), in its part. */
   scenes?: Record<string, SceneTranslation>;
   /** Kleine Abenteuer: the phrasebook by German sentence, and by English one for the films written English first (`elevator/<id>.ts`, German only for those), in its part (`texts-<id>-elevator.ts`). */
   elevator?: Record<string, string>;
@@ -67,7 +74,7 @@ export interface LanguageTexts {
   situations?: Partial<Record<SituationId, SituationText>>;
   /** Gefühle, the days' pages of the story by day id (`feelings/days.<id>.ts`). */
   days?: Partial<Record<string, DayText>>;
-  /** Tapsis Milchkette: chapter titles and pages (`milkchain/<id>.ts`). */
+  /** Tapsis Milchkette: chapter titles and pages (`milkchain/<id>.ts`); this and the other chapter stories below are in the part `chapters`. */
   milkChain?: MilkChainTranslation;
   /** Tapsi und die Schnullerfee: chapter titles and pages (`pacifierstory/<id>.ts`). */
   pacifierStory?: MilkChainTranslation;
@@ -101,7 +108,7 @@ export interface LanguageTexts {
   cause?: CauseTranslation;
   /** Zum Ausdrucken, written English first: every text by key (`printables/printables.<id>.ts`, German too), in its part. */
   printables?: PrintablesWords;
-  /** What search engines read on the pages under /<id>/, shown below a menu's first screen too (`content/seo.<id>.ts`). */
+  /** What search engines read on the pages under /<id>/, shown below a menu's first screen too (`content/seo.<id>.ts`), in its part (`seo`). */
   seo?: SeoTranslation;
   /** Bewegungsabenteuer: Tapsi's lines by story folder (`adventure/stories/<story>/lines.<id>.ts`). */
   stories?: Partial<Record<"cloudTrip" | "fireRescue" | "treasureIsland" | "winterForest", StoryTranslation>>;
@@ -127,6 +134,7 @@ export const TEXTS_LANGUAGES = Object.keys(MODULES) as TextsLanguageId[];
 /**
  * The parts loaded only with their game's page, each language's a chunk of its own (texts-<id>-<part>.<hash>.js, which
  * src/lib/offlineParts.ts knows by its name); a language without one (German, but for Kleine Abenteuer's English-first films) loads nothing for it.
+ * `seo` alone is no page's: src/lib/seoText.ts loads it after the page (`SEO_PART`).
  */
 const PART_MODULES = {
   together: {
@@ -170,10 +178,39 @@ const PART_MODULES = {
     ar: () => import("./texts-ar-printables"),
     ru: () => import("./texts-ru-printables"),
   },
+  scenes: {
+    en: () => import("./texts-en-scenes"),
+    zh: () => import("./texts-zh-scenes"),
+    hi: () => import("./texts-hi-scenes"),
+    es: () => import("./texts-es-scenes"),
+    ar: () => import("./texts-ar-scenes"),
+    ru: () => import("./texts-ru-scenes"),
+  },
+  chapters: {
+    de: () => import("./texts-de-chapters"),
+    en: () => import("./texts-en-chapters"),
+    zh: () => import("./texts-zh-chapters"),
+    hi: () => import("./texts-hi-chapters"),
+    es: () => import("./texts-es-chapters"),
+    ar: () => import("./texts-ar-chapters"),
+    ru: () => import("./texts-ru-chapters"),
+  },
+  seo: {
+    de: () => import("./texts-de-seo"),
+    en: () => import("./texts-en-seo"),
+    zh: () => import("./texts-zh-seo"),
+    hi: () => import("./texts-hi-seo"),
+    es: () => import("./texts-es-seo"),
+    ar: () => import("./texts-ar-seo"),
+    ru: () => import("./texts-ru-seo"),
+  },
 } satisfies Record<string, Partial<Record<TextsLanguageId, () => Promise<{ TEXTS: LanguageTexts }>>>>;
 
 /** A game's texts loaded with its page rather than before the first screen (`withTexts` in src/lib/language.ts). */
 export type TextsPart = keyof typeof PART_MODULES;
+
+/** The part of the texts for search engines, loaded by src/lib/seoText.ts after the page rather than with one (`withTexts`). */
+export const SEO_PART = "seo" satisfies TextsPart;
 
 /** Every part, e.g. for the tests and tools, which load them all (`loadEveryText`). */
 export const TEXTS_PARTS = Object.keys(PART_MODULES) as TextsPart[];

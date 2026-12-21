@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Ostern“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Пасха",
   description: "Пасхальный заяц, цыплята и спрятанные яйца.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Солнышко светит!", "Солнце улыбается."] },

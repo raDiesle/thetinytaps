@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Flughafen & Bahnhof“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Aeropuerto y estación",
   description: "Avión, tren y cinta de equipaje en el aeropuerto y la estación.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol brilla!", "El sol sonríe."] },

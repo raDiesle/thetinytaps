@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Feuerwache“ in English. */
 export const EN: SceneTranslation = {
-  title: "Fire Station",
   description: "Ladder truck, siren and fire dog at the fire station.",
   items: {
     sonne: { name: "sun", sentences: ["The sun is shining!", "The sun is smiling."] },

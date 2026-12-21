@@ -40,7 +40,11 @@ const CasePage = page(() => import("@/pages/LettersPage"), "CasePage", "/gross-k
 const TapAwayPage = page(() => import("@/pages/TapAwayPage"), "TapAwayPage", "/drauflos/");
 const ImprintPage = page(() => import("@/pages/LegalPage"), "ImprintPage");
 const PrivacyPage = page(() => import("@/pages/LegalPage"), "PrivacyPage");
-const ManagementPage = page(() => import("@/pages/ManagementPage"), "ManagementPage");
+// The management page's list of lines still to record reads the chapter stories' German translations.
+const ManagementPage = page(
+  withTexts("chapters", () => import("@/pages/ManagementPage")),
+  "ManagementPage",
+);
 const PicturesPage = page(() => import("@/pages/PicturesPage"), "PicturesPage");
 const ResearchPage = page(() => import("@/pages/ResearchPage"), "ResearchPage");
 const SongsPage = page(() => import("@/pages/SongsPage"), "SongsPage");
@@ -75,7 +79,7 @@ const MarblePage = page(() => import("@/pages/MarblePage"), "MarblePage", "/kett
 // The book „Schnullerfee“ and its stories: the fairy's at its own address and its short version, the pacifier tree's
 // whole and short below it.
 const PacifierStoryPage = page(
-  () => import("@/pages/PacifierStoryPage"),
+  withTexts("chapters", () => import("@/pages/PacifierStoryPage")),
   "PacifierStoryPage",
   "/schnullerfee/",
   "/schnullerfee/kurz/",
@@ -84,25 +88,50 @@ const PacifierStoryPage = page(
 );
 // The book „Kita-Start“ and its stories: the Kita's at its own address and its short version, the childminder's whole and
 // short below it.
-const KitaStoryPage = page(() => import("@/pages/KitaStoryPage"), "KitaStoryPage", "/kita/", "/kita/kurz/", "/kita/tagesmutter/", "/kita/tagesmutter/kurz/");
+const KitaStoryPage = page(
+  withTexts("chapters", () => import("@/pages/KitaStoryPage")),
+  "KitaStoryPage",
+  "/kita/",
+  "/kita/kurz/",
+  "/kita/tagesmutter/",
+  "/kita/tagesmutter/kurz/",
+);
 // The book „Haare waschen“ and its stories: the bath's at its own address and its short version, the shower's whole and
 // short below it.
 const HairStoryPage = page(
-  () => import("@/pages/HairStoryPage"),
+  withTexts("chapters", () => import("@/pages/HairStoryPage")),
   "HairStoryPage",
   "/haare-waschen/",
   "/haare-waschen/kurz/",
   "/haare-waschen/dusche/",
   "/haare-waschen/dusche/kurz/",
 );
-const BottleStoryPage = page(() => import("@/pages/BottleStoryPage"), "BottleStoryPage", "/flaeschchen/", "/flaeschchen/kurz/");
-const BedStoryPage = page(() => import("@/pages/BedStoryPage"), "BedStoryPage", "/grosses-bett/", "/grosses-bett/eigenes-bett/", "/letztes-licht/");
+const BottleStoryPage = page(
+  withTexts("chapters", () => import("@/pages/BottleStoryPage")),
+  "BottleStoryPage",
+  "/flaeschchen/",
+  "/flaeschchen/kurz/",
+);
+const BedStoryPage = page(
+  withTexts("chapters", () => import("@/pages/BedStoryPage")),
+  "BedStoryPage",
+  "/grosses-bett/",
+  "/grosses-bett/eigenes-bett/",
+  "/letztes-licht/",
+);
 const PottyPage = page(() => import("@/pages/PottyPage"), "PottyPage", "/toepfchen/");
 const RewardsPage = page(() => import("@/pages/RewardsPage"), "RewardsPage", "/belohnungstafel/");
 const PlannerPage = page(() => import("@/pages/RewardsPage"), "PlannerPage", "/tagesplan/");
 const WaitPage = page(() => import("@/pages/RewardsPage"), "WaitPage", "/wie-lange-warten/");
-const ScenePage = page(() => import("@/pages/ScenePage"), "ScenePage");
-const ScenesMenu = page(() => import("@/pages/ScenesMenu"), "ScenesMenu", "/bilder/");
+const ScenePage = page(
+  withTexts("scenes", () => import("@/pages/ScenePage")),
+  "ScenePage",
+);
+const ScenesMenu = page(
+  withTexts("scenes", () => import("@/pages/ScenesMenu")),
+  "ScenesMenu",
+  "/bilder/",
+);
 const ShadowsPage = page(() => import("@/pages/ShadowsPage"), "ShadowsPage", "/schatten/");
 const SocksPage = page(() => import("@/pages/SocksPage"), "SocksPage", "/socken/");
 const TeethPage = page(() => import("@/pages/TeethPage"), "TeethPage", "/zaehne/");
@@ -116,7 +145,7 @@ const TimerPage = page(() => import("@/pages/TimerPage"), "TimerPage", "/timer/"
 // The book „Abstillen“ and its stories: the long one at its own address, its short version, the goodbye party and the
 // night one below it.
 const MilkChainPage = page(
-  () => import("@/pages/MilkChainPage"),
+  withTexts("chapters", () => import("@/pages/MilkChainPage")),
   "MilkChainPage",
   "/abstillen/",
   "/abstillen/kurz/",

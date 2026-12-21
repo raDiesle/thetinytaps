@@ -7,7 +7,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kita“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Guardería",
   description: "Chaquetas en el perchero, rincón de construcciones, cuentos, comida y siesta.",
   items: {
     wimpelkette: {

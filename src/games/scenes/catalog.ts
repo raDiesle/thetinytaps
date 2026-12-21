@@ -1,6 +1,7 @@
 import type { TargetLanguageId } from "@/content/targetLanguages";
+import { withTexts } from "@/lib/language";
 import { registerPage } from "@/lib/preloadPages";
-import { SCENE_TRANSLATIONS } from "./translations";
+import { SCENE_TITLES } from "./translations";
 import type { Scene } from "./types";
 import { failureMemory } from "@/lib/retryLater";
 
@@ -103,14 +104,20 @@ export function preloadScene(id: string) {
 export const loadedScene = (id: string) => loaded.get(id);
 
 /**
- * The title of picture `id` in `languageId`, before it is loaded: its translation's title where there is one. A picture
- * translated only in part plays in German (`sceneLanguage`), but its card already shows the translated title.
+ * The title of picture `id` in `languageId`, before it or its words are loaded: its translated title where there is one
+ * (`titles.<lang>.ts`, with the language's texts). A picture translated only in part plays in German (`sceneLanguage`),
+ * but its card already shows the translated title.
  */
 export function sceneTitle(id: string, languageId: TargetLanguageId) {
   const entry = sceneEntry(id);
-  return (languageId === "de" ? undefined : SCENE_TRANSLATIONS[id]?.[languageId]?.title) ?? entry?.title ?? id;
+  return (languageId === "de" ? undefined : SCENE_TITLES[id]?.[languageId]) ?? entry?.title ?? id;
 }
 
 // A card loads its picture as the finger lands on it (loadOnIntent, preloadPage), as it does the lazy pages of App.tsx:
 // the picture with the page that plays it – never the pictures behind every card while the menu waits.
-for (const entry of SCENE_ENTRIES) registerPage([scenePath(entry.id)], () => Promise.all([import("@/pages/ScenePage"), loadScene(entry.id)]));
+// The pictures' words in the app language come with them (`withTexts`), as App.tsx's ScenePage loads them.
+for (const entry of SCENE_ENTRIES)
+  registerPage(
+    [scenePath(entry.id)],
+    withTexts("scenes", () => Promise.all([import("@/pages/ScenePage"), loadScene(entry.id)])),
+  );

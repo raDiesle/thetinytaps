@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Küche“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "रसोई",
   description: "पतीला बुलबुलाता है, टोस्टर उछलता है और केक फूलता है।",
   items: {
     schrank: { name: "अलमारी", gender: "f", sentences: ["दरवाज़े खुलते हैं। अंदर कप हैं!", "खन, खन! कप उछलते हैं।"] },

@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kinderarzt“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "عند الطبيب",
   description: "الميزان والسماعة وفي النهاية ملصق.",
   items: {
     mobile: { name: "الدوارة", gender: "f", sentences: ["الدوارة تدور. بلينغ، بلينغ!", "الغيمة والنجمة والقمر تتأرجح."] },

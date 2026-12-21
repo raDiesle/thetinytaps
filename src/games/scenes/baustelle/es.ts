@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Baustelle“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Obra",
   description: "Excavadora, grúa y camión volquete trabajando.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol brilla!", "El sol sonríe."] },

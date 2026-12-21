@@ -26,7 +26,7 @@ wants milk, is angry and cries, held by Mama and Papa; every day gets easier –
   (`first="en"`, dev tags `F<chapter>-<page>`, `level="abschied"` so its trophy is its own, named in `trophyNames.ts`).
 - `names.ts`: the story's title and its name in the book's choice, in all seven languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the story in the other languages (`StoryTranslation`, keyed by
-  chapter and page id), loaded only with `texts-<language>.ts` (`goodbyeMilk`) – never imported by the game.
+  chapter and page id), loaded only with `texts-<language>-chapters.ts` (the part „chapters“, loaded with the stories' pages) (`goodbyeMilk`) – never imported by the game.
 
 ## Rules
 

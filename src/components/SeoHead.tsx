@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { isNoIndex, seoPathFor } from "@/content/seo";
 import { addressLanguage, addressOf } from "@/lib/pageAddress";
-import { seoWords } from "@/lib/seoText";
+import { useSeoWords } from "@/lib/seoText";
 
 /** The head tag with this name or rel, made when the built page has none (404.html, the dev server). */
 function headTag<T extends HTMLElement>(selector: string, make: () => T) {
@@ -22,11 +22,12 @@ function headTag<T extends HTMLElement>(selector: string, make: () => T) {
  */
 export function SeoHead() {
   const { pathname } = useLocation();
+  // Only there once the language's texts for search engines are loaded (seoText.ts; asked for by the page's title in
+  // the app language, never here for another one); until then the built page's description stays.
+  const words = useSeoWords(pathname, addressLanguage(), { load: false });
   useEffect(() => {
     // A level's address has its game's entry, so its canonical link is the game's page, as on its built page.
     const page = seoPathFor(pathname);
-    // Only there once the language's texts are loaded; until then the built page's description stays.
-    const words = seoWords(pathname, addressLanguage());
     if (words) {
       headTag<HTMLMetaElement>('meta[name="description"]', () => Object.assign(document.createElement("meta"), { name: "description" })).content =
         words.description;
@@ -42,6 +43,6 @@ export function SeoHead() {
     const robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (noIndex) headTag<HTMLMetaElement>('meta[name="robots"]', () => Object.assign(document.createElement("meta"), { name: "robots" })).content = "noindex";
     else robots?.remove();
-  }, [pathname]);
+  }, [pathname, words]);
   return null;
 }

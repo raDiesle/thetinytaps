@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kita“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "प्ले स्कूल",
   description: "खूँटी पर जैकेट, ब्लॉक कोना, कहानी, खाना और दोपहर की नींद।",
   items: {
     wimpelkette: { name: "झंडियाँ", gender: "f", plural: true, sentences: ["रंग-बिरंगी झंडियाँ इधर-उधर हिलती हैं।", "आज प्ले स्कूल में उत्सव है!"] },

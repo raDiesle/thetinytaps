@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Unterwasser“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "تحت الماء",
   description: "الحوت والأخطبوط وصندوق الكنز في البحر.",
   items: {
     leuchtturm: { name: "المنارة", gender: "f", sentences: ["المنارة تضيء بقوة.", "هكذا تجد السفن طريقها."] },

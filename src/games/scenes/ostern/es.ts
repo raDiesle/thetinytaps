@@ -7,7 +7,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Ostern“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Pascua",
   description: "Conejo de Pascua, pollitos y huevos escondidos.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol brilla!", "El sol sonríe."] },

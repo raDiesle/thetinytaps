@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Supermarkt“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "超市",
   description: "收银台嘀嘀响，购物车在滚，水果放上秤。",
   items: {
     schiebetuer: { name: "自动门", sentences: ["呼！自动门打开了。", "奶奶走进来，挥挥手。"] },

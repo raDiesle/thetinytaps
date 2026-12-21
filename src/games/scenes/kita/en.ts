@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kita“ in English. */
 export const EN: SceneTranslation = {
-  title: "Daycare",
   description: "Jackets on hooks, the block corner, story time, lunch and nap time.",
   items: {
     wimpelkette: { name: "bunting", sentences: ["The colorful little flags wiggle back and forth.", "Today there is a party at daycare!"] },

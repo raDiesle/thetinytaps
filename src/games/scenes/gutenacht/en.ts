@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Gute Nacht“ in English. */
 export const EN: SceneTranslation = {
-  title: "Good Night",
   description: "Everyone says good night – until the room is dark.",
   items: {
     lichterkette: {

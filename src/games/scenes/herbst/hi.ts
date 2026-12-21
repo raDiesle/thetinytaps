@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Herbst“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "पतझड़",
   description: "रंग-बिरंगे पत्ते, कद्दू और हवा में पतंग।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["पतझड़ का सूरज चमकता है!", "सूरज मुस्कुराता है।", "सूरज अभी भी थोड़ी गरमी देता है।"] },

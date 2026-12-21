@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Baustelle“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "موقع البناء",
   description: "الحفارة والرافعة والشاحنة القلابة في العمل.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["الشمس تشرق!", "الشمس تبتسم."] },

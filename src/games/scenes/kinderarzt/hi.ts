@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kinderarzt“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "डॉक्टर के पास",
   description: "वज़न मशीन, स्टेथोस्कोप और आख़िर में एक स्टिकर।",
   items: {
     mobile: { name: "लटकन", gender: "f", sentences: ["लटकन घूमती है। टिंग, टिंग!", "बादल, तारा और चाँद झूलते हैं।"] },

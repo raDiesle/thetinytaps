@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Gute Nacht“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Buenas noches",
   description: "Todos dicen buenas noches, hasta que el cuarto queda a oscuras.",
   items: {
     lichterkette: {

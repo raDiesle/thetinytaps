@@ -2,9 +2,10 @@ import { Component, type CSSProperties, type ReactNode, Suspense, use, useEffect
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { PageLoading } from "@/components/PageLoading";
-import { useT } from "@/lib/language";
+import { appLanguage, useT } from "@/lib/language";
 import { routerBase } from "@/lib/pageAddress";
 import { lazyPart } from "@/lib/lazyPart";
+import { loadSeoWords } from "@/lib/seoText";
 import { createStore, useStore } from "@/lib/store";
 
 /*
@@ -17,8 +18,11 @@ import { createStore, useStore } from "@/lib/store";
  * site, and a field above it that narrows it to what a word finds (SearchSheet.tsx). A tap on a line opens that very page or level.
  */
 
-/** The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search. */
-const sheet = lazyPart(() => import("./SearchSheet"));
+/**
+ * The sheet's code (and its list of what can be found), loaded only when a grown-up reaches for the search, together
+ * with the texts for search engines it finds pages by (seoText.ts), which no page waits for before.
+ */
+const sheet = lazyPart(() => Promise.all([import("./SearchSheet"), loadSeoWords(appLanguage())]).then(([module]) => module));
 
 /**
  * A request from elsewhere on the shelf to open the menu at one game's place in its map: the tag „All Stories“ on the

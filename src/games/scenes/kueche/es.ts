@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Küche“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Cocina",
   description: "La olla burbujea, la tostadora salta y el pastel sube.",
   items: {
     schrank: { name: "armario", gender: "m", sentences: ["Las puertas se abren. ¡Ahí están las tazas!", "¡Clin, clin! Las tazas saltan."] },

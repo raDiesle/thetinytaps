@@ -41,7 +41,7 @@ Tapsi misses it, lays the head on Mama's breast and hears her heart, and Mama an
   page and the sentence to read aloud, small and decorated; a page whose picture isn't made yet is left out for players and shows a paper placeholder only in the dev server (`withPictures`); `GameEnd` small in the
   corners on the last page, „Nochmal“ opening the choice; `DevTag` `K<chapter>-<page>` and `N<chapter>-<page>`.
 - `en.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the chapters' titles and the pages' sentences in each language
-  (user request, 9 November 2026), imported only by `src/content/texts/texts-<lang>.ts` and read with `byLanguage`.
+  (user request, 9 November 2026), imported only by `src/content/texts/texts-<lang>-chapters.ts` (the part „chapters“, loaded with the stories' pages) and read with `byLanguage`.
 - `names.ts`: the book's name on the shelf („Abstillen“), the story's title, its name in the choice and the book's blurb
   in every language.
 

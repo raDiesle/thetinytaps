@@ -92,5 +92,5 @@ test("the thumbnail's moment is Tapsi waving to Kiki, the story's first step", (
 
 test("the page lays out the story only once the video's language's texts are loaded", () => {
   // Without them every language but German would be told in German and find no recording of its own.
-  expect(readFileSync(join(import.meta.dir, "IslandVideo.tsx"), "utf8")).toContain("loadTexts(language)");
+  expect(readFileSync(join(import.meta.dir, "IslandVideo.tsx"), "utf8")).toContain("loadEveryText(language)");
 });

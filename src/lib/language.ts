@@ -1,6 +1,6 @@
 import { type TargetLanguage, type TargetLanguageId, targetLanguageFor } from "@/content/targetLanguages";
-import { hasTexts, hasTextsPart, loadTexts, loadTextsPart, type TextsPart } from "@/content/texts";
-import { LANGUAGE_KEY, playLanguage } from "@/lib/locale";
+import { hasTexts, hasTextsPart, loadTexts, loadTextsPart, SEO_PART, type TextsPart } from "@/content/texts";
+import { isCrawler, LANGUAGE_KEY, playLanguage } from "@/lib/locale";
 import { addressLanguage } from "@/lib/pageAddress";
 import { keepTextsOffline } from "@/lib/pwa";
 import { createStore, useStore } from "@/lib/store";
@@ -73,7 +73,9 @@ apply(current.get());
  */
 export async function loadAppLanguage() {
   try {
-    await loadTexts(current.get());
+    // A search engine reads the page once the app ran: its words for search engines must be there at the first screen,
+    // while for a visitor they come after the page (seoText.ts).
+    await Promise.all([loadTexts(current.get()), isCrawler() ? loadTextsPart(SEO_PART, current.get()).catch(() => {}) : undefined]);
     keepTextsOffline(current.get());
   } catch {
     apply("de");

@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Weltall“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "太空",
   description: "月球上有火箭和飞碟，天上有行星。",
   items: {
     erde: { name: "地球", sentences: ["你好，地球！我们住在那里。", "地球在转。", "地球是蓝色和绿色的。"] },

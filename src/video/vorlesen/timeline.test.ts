@@ -133,5 +133,5 @@ test.each(EVERY)("%s, %s: the subtitles hold every sentence read, in its languag
 test("the page lays out the story only once the video's language's texts are loaded", () => {
   // Without them every page but the German ones would fall back to German and find no recording in its language.
   const page = readFileSync(join(import.meta.dir, "ReadAloudVideo.tsx"), "utf8");
-  expect(page).toContain("loadTexts(language)");
+  expect(page).toContain("loadEveryText(language)");
 });

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { VideoChoice, VideoRecorder } from "@/components/VideoRecorder";
-import { loadTexts } from "@/content/texts";
+import { loadEveryText } from "@/content/texts";
 import { useCommonSettings, useFigure } from "@/lib/common";
 import type { Daytime } from "@/lib/days";
 import { OWN_NAMES, setAppLanguage, useAppLanguage } from "@/lib/language";
@@ -58,7 +58,7 @@ function useSetUp(video: TeethVideo) {
   });
   useEffect(() => {
     setTexts(false);
-    loadTexts(video.language).then(
+    loadEveryText(video.language).then(
       () => setTexts(true),
       () => setTexts(true),
     );

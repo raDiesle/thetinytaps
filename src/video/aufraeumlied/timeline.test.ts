@@ -102,7 +102,7 @@ test("the room fills the picture without the Timer's bar and digits: YouTube's p
 // YouTube came out in English for Chinese, Hindi and Arabic until the page loaded its video's language (3 December 2026).
 test("the video page loads its language's texts before the render starts", () => {
   const page = readFileSync(join(import.meta.dir, "TidySongVideo.tsx"), "utf8");
-  expect(page).toContain("loadTexts(video.language)");
+  expect(page).toContain("loadEveryText(video.language)");
 });
 
 test.each(VIDEOS)("$language: the text for YouTube is all in its language", async (video) => {

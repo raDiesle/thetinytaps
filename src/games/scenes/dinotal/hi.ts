@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Dinotal“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "डायनासोर घाटी",
   description: "ब्रैकियोसॉरस, ट्राइसेराटॉप्स, डायनासोर के अंडे और छींकता टी-रेक्स।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज डायनासोर घाटी में गरम-गरम चमकता है।", "सूरज मुस्कुराता है।"] },

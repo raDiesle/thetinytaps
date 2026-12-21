@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Gute Nacht“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "ليلة سعيدة",
   description: "الجميع يقولون ليلة سعيدة – حتى تصبح الغرفة مظلمة.",
   items: {
     lichterkette: {

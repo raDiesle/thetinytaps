@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Gute Nacht“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Спокойной ночи",
   description: "Все говорят «Спокойной ночи» – пока в комнате не станет темно.",
   items: {
     lichterkette: {

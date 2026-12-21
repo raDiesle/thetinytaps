@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Gute Nacht“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "गुड नाइट",
   description: "सब गुड नाइट कहते हैं – जब तक कमरे में अँधेरा न हो जाए।",
   items: {
     lichterkette: { name: "झालर", gender: "f", sentences: ["झालर रंग-बिरंगी चमकती है। गुड नाइट, बत्तियो!", "एक-एक करके बत्तियाँ बुझती हैं।"] },
