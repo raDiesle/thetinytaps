@@ -139,7 +139,7 @@ export const WAKING_UP: EverydayStory = {
           place: "park",
           cast: ["tapsi", "papa_fuchs"],
           picture:
-            "The stroller stands beside the wooden bench at the front of the path; Papa sits on the bench with his paws resting on his knees and a calm, patient face; Tapsi sits grumpily in the stroller with crossed arms and peeks at him.",
+            "The stroller stands beside the park's one wooden bench, at its place in the first reference picture – no second bench anywhere; Papa sits on the bench with his paws resting on his knees and a calm, patient face; Tapsi sits grumpily in the stroller with crossed arms and peeks at him.",
         },
         {
           id: "schossfrage",

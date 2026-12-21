@@ -309,7 +309,7 @@ export const TAKING_TURNS: EverydayStory = {
           place: "spielplatz",
           cast: ["bruno", "oma", "tapsi"],
           picture:
-            "Bruno has climbed off the single swing of the wooden swing frame and holds it still for Tapsi; Tapsi climbs onto the seat, beaming; Grandma Bear sits on the wooden bench at the back – never on the sandpit's edge – and watches them both with a warm, proud smile.",
+            "Bruno has climbed off the single swing of the wooden swing frame and holds it still for Tapsi; Tapsi climbs onto the seat, beaming; Grandma Bear stands on the grass a few steps behind the swing frame and watches them both with a warm, proud smile; nobody sits anywhere, and there is no bench at the sandpit.",
         },
       ],
     },
