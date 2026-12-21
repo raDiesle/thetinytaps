@@ -20,7 +20,7 @@ import { PARENTS_ES } from "./parents.es";
 import { PARENTS_HI } from "./parents.hi";
 import { PARENTS_RU } from "./parents.ru";
 import { PARENTS_ZH } from "./parents.zh";
-import { EVERYDAY_PICTURE_QUEUE, everydayPicture, pictureFile } from "./pictures";
+import { bearFurOf, EVERYDAY_PICTURE_QUEUE, everydayPicture, pictureFile } from "./pictures";
 import { EVERYDAY_RU } from "./ru";
 import type { EverydayTranslation } from "./story";
 import { EVERYDAY_STORIES, MAX_LINE, pagesOf } from "./stories";
@@ -254,8 +254,9 @@ describe("Geschichten aus dem Alltag", () => {
   // Drawn from the family picture, a chapter book's room or a page without them, the bears came out light brown on nine
   // pages made on 21 December 2026: every page drawing one of the bear family that its reference doesn't show is given
   // the dark family's picture too, and told it gives only their fur.
+  // A story made long on the evening of 21 December 2026 takes that fur from its own first made page instead, so Bruno
+  // keeps one colour within the story (U-43).
   test("the bear family is drawn dark brown wherever no page of theirs shows them", () => {
-    const dark = "src/games/everyday/bilder/geschwister-neuigkeit.webp";
     const family = ["bruno", "mama_baer", "papa"] as const;
     for (const job of EVERYDAY_PICTURE_QUEUE) {
       const story = EVERYDAY_STORIES.find((s) => job.id.startsWith(`${s.id}-`));
@@ -264,7 +265,10 @@ describe("Geschichten aus dem Alltag", () => {
       const refs = [job.ref ?? []].flat();
       const base = pagesOf(story).find((p) => refs[0] === `src/games/everyday/bilder/${story.id}-${p.id}.webp`);
       if (base && family.every((c) => !page.cast.includes(c) || base.cast.includes(c))) continue;
+      const dark = bearFurOf(story);
+      if (dark === job.file) continue;
       expect(refs, job.id).toContain(dark);
+      if (!dark.endsWith("geschwister-neuigkeit.webp")) expect(refs, job.id).not.toContain("src/games/everyday/bilder/geschwister-neuigkeit.webp");
       if (refs[0] !== dark) expect(job.prompt, job.id).toContain("shows only the colour of their fur");
     }
   });

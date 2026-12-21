@@ -672,8 +672,9 @@ function promptOf(story: EverydayStory, page: EverydayPage): string {
   const refs = refOf(story, page);
   const bears = [
     ...(refs.includes(BEARS) ? [BEARS_ONLY_LOOK] : []),
-    ...(refs.includes(GRANDMA) ? [GRANDMA_ONLY_LOOK] : []),
+    ...(refs.includes(GRANDMA) ? [bearFurOf(story) === DARK_BEARS ? GRANDMA_ONLY_LOOK : GRANDMA_ONLY_LOOK_OWN] : []),
     ...(refs.indexOf(DARK_BEARS) > 0 ? [DARK_BEARS_LOOK] : []),
+    ...(bearFurOf(story) !== DARK_BEARS && refs.indexOf(bearFurOf(story)) > 0 ? [OWN_BEARS_LOOK] : []),
   ];
   return [
     place.text,
@@ -698,6 +699,14 @@ const BEARS_ONLY_LOOK =
 /** Said where the dark bear family's picture is a reference (`DARK_BEARS`): it gives their fur colour, never its scene. */
 const DARK_BEARS_LOOK =
   "The reference picture of Bruno, Mama Bear and Papa Bear on a sofa shows only the colour of their fur: all three are dark brown, Bruno as dark as his parents – draw them so, also where another reference picture shows lighter bears. Take nothing else from it: not its sofa, room, light or poses, and Mama Bear has a big round belly only where this prompt says so.";
+
+/** Said where a story's own earlier page gives the bears' fur (`bearFurOf`): their colour as this story has drawn them. */
+const OWN_BEARS_LOOK =
+  "One reference picture is an earlier page of this same story with the bear family in it: it shows only the colour of their fur – Bruno, Mama Bear and Papa Bear keep exactly the fur colour they have there, Bruno's never lighter or darker than on that page. Take nothing else from it: not its room, light, poses or clothes.";
+
+/** `GRANDMA_ONLY_LOOK` in a story whose bears keep the fur of its own pages (`OWN_BEARS`). */
+const GRANDMA_ONLY_LOOK_OWN =
+  "The reference picture of Grandma Bear with a cub shows only what Grandma Bear looks like: take nothing else from it – not the cub, its fur or its clothes, not the picture book, not the pose. Bruno keeps the fur colour he has in this story's own pictures among the references, and holds a book only where this prompt says so.";
 
 /** Said where Grandma Bear's picture is a reference: it gives her look, never the cub or the book beside her. */
 const GRANDMA_ONLY_LOOK =
@@ -743,6 +752,18 @@ function baseOf(story: EverydayStory, page: EverydayPage): EverydayPage | undefi
   return typical && typical !== page ? typical : first;
 }
 
+/**
+ * The picture a story's bears take their fur from where the page they are drawn from doesn't show them: the dark family
+ * (`DARK_BEARS`), or in a story made long on the evening of 21 December 2026 its own first made page with the bear family,
+ * so Bruno keeps the colour its old pages gave him (U-43: never a few pages dark among lighter ones in one story). A story
+ * drawn again whole (`REDONE`) and one with no such page yet take the dark family.
+ */
+export function bearFurOf(story: EverydayStory): string {
+  if (!OWN_BEARS.includes(story.id) || story.id in REDONE) return DARK_BEARS;
+  const own = pagesOf(story).find((p) => MADE.has(`${story.id}-${p.id}`) && BEAR_FAMILY.some((c) => p.cast.includes(c)));
+  return own ? pictureFile(story, own) : DARK_BEARS;
+}
+
 /** The bears drawn dark brown as in `DARK_BEARS`. */
 const BEAR_FAMILY: Cast[] = ["bruno", "mama_baer", "papa"];
 
@@ -769,7 +790,8 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
   const newcomers = newcomersOf(story, page).map((who) => pictureFile(story, firstWith(story, who) ?? page));
   // The bear family comes out light brown unless a picture shows them dark: from the family picture, from a chapter
   // book's room, or beside a page of theirs that doesn't show the one newly there (Mama Bear at the hospital).
-  const dark = BEAR_FAMILY.some((c) => page.cast.includes(c) && !first?.cast.includes(c)) && pictureFile(story, page) !== DARK_BEARS ? [DARK_BEARS] : [];
+  const fur = bearFurOf(story);
+  const dark = BEAR_FAMILY.some((c) => page.cast.includes(c) && !first?.cast.includes(c)) && pictureFile(story, page) !== fur ? [fur] : [];
   if (first) return [...new Set([pictureFile(story, first), ...(page.cast.includes("oma") && page.place !== "oma" ? [GRANDMA] : []), ...dark, ...newcomers])];
   return [
     ...new Set([
@@ -782,21 +804,8 @@ function refOf(story: EverydayStory, page: EverydayPage): string[] {
   ];
 }
 
-/**
- * The short stories made long on 21 December 2026 (user request: everyday stories of some thirty pages, where a story
- * has that much to tell). Their pages from before stay as they were – text, picture, recordings – and the built site
- * shows only those until the new pages' pictures are made (`withPictures`), so the search page keeps telling the short
- * story until then and is told anew afterwards.
- */
-const LONGER_2026_12_21 = [
-  "krank",
-  "krankenhaus",
-  "umzug",
-  "fliegen",
-  "verreisen",
-  "lotta",
-  "zweizuhause",
-  // The rest, made long the same evening (user request: „idealerweise für alle“).
+/** The rest, made long the same evening (user request: „idealerweise für alle“); their new pages keep the bears of their old ones (`bearFurOf`). */
+const OWN_BEARS = [
   "pieks",
   "knie",
   "wiederkommen",
@@ -828,6 +837,14 @@ const LONGER_2026_12_21 = [
   "hase",
   "hoppel",
 ];
+
+/**
+ * The short stories made long on 21 December 2026 (user request: everyday stories of some thirty pages, where a story
+ * has that much to tell). Their pages from before stay as they were – text, picture, recordings – and the built site
+ * shows only those until the new pages' pictures are made (`withPictures`), so the search page keeps telling the short
+ * story until then and is told anew afterwards.
+ */
+const LONGER_2026_12_21 = ["krank", "krankenhaus", "umzug", "fliegen", "verreisen", "lotta", "zweizuhause", ...OWN_BEARS];
 
 /** What is left once the last new picture of a story made long is there: its search texts tell the long story. */
 const afterLonger = (story: EverydayStory) =>

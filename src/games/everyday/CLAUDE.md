@@ -185,8 +185,10 @@ gets its line there.
   the seven lengthened on 21 December got their new pages with the dark family while their old pages stayed lighter,
   so Bruno (and in „We're Moving“ Mama Bear) changes colour between rooms in „Papa Goes Away“, „Tapsi Feels Ill“, „Bye-Bye,
   Lotta!“, „Bruno Goes to Hospital“ and „We're Moving“ – whether to redraw their old pages dark is the user's call
-  (U-43). Before lengthening a story whose bears are lighter, decide that first: redraw the old pages dark with the new
-  ones, or draw the new ones from the story's own bears instead of `DARK_BEARS`.
+  (U-43). The thirty stories made long the same evening (`OWN_BEARS` in `pictures.ts`) draw their new pages from the
+  story's own bears instead: `bearFurOf` gives each the story's first made page with the bear family as the fur's
+  reference (told so by `OWN_BEARS_LOOK`), and `DARK_BEARS` only where the story has no such page or is drawn again
+  whole (`REDONE`) – a story made longer later does the same, never a few pages dark among lighter ones.
 - **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
   stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
   the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight
