@@ -232,7 +232,7 @@ export const LITTLE_PRICK: EverydayStory = {
           place: "wartezimmer",
           cast: ["bruno", "mama_baer"],
           picture:
-            "In the waiting room Bruno stands and hugs Mama Bear's leg tight with both arms, as one hugs a tree trunk, his paws meeting behind her leg and his cheek pressed against her knee; his small brown plush teddy sits on the chair beside them; Mama Bear stands by the row of chairs and lays a calm paw on his head.",
+            "In the waiting room Mama Bear stands upright beside the row of chairs, and Bruno stands at her side wrapping both arms all the way round her one leg, as a child hugs a tree trunk, his two paws locked together behind her leg and his cheek pressed against her knee, eyes shut; his small brown plush teddy sits alone on the chair beside them; Mama Bear lays a calm paw on his head.",
         },
         {
           id: "angst",

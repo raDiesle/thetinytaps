@@ -55,7 +55,8 @@ export const FAMILY_PARTY: EverydayStory = {
           text: "Bruno tries it: squeeze, squeeze! Mama whispers: “Quiet room?” Bruno giggles.",
           place: "kueche",
           cast: ["bruno", "mama_baer"],
-          picture: "At the kitchen table Bruno squeezes Mama's paw with both of his and giggles; Mama leans close to him and whispers with a playful smile.",
+          picture:
+            "Close-up at the kitchen table: in the middle of the picture Bruno's two paws are wrapped round Mama's one paw and squeeze it, the biggest thing in the picture; nothing else is in his paws, no bowl and no spoon on the table before him; Bruno giggles; Mama bends close to his ear and whispers with a playful smile.",
         },
         {
           id: "teddy",
@@ -205,7 +206,7 @@ export const FAMILY_PARTY: EverydayStory = {
           place: "zuhause",
           cast: ["bruno", "mama_baer", "onkel", "tante", "cousins"],
           picture:
-            "The two cousins chase each other round the light-brown sofa shrieking, Uncle Bear laughs with his head thrown back, Aunt Bear talks loudly; Bruno stands in the middle with his ears drooping and his teddy pressed to him; Mama talks with Aunt Bear.",
+            "The two cousins chase each other round the room's one light-brown sofa shrieking; Uncle Bear stands beside the sofa and laughs with his head thrown back; Aunt Bear stands and talks loudly; Bruno stands in the middle with his ears drooping and his teddy pressed to him; Mama talks with Aunt Bear. No armchair and no other seat in the room, only that one sofa.",
         },
         {
           id: "drueckt",
@@ -259,7 +260,7 @@ export const FAMILY_PARTY: EverydayStory = {
           place: "zuhause",
           cast: ["bruno", "mama_baer", "onkel", "tante", "cousins"],
           picture:
-            "Bruno comes back into the living room holding Mama's paw and his teddy; the two cousins kneel on the green rug over a jigsaw puzzle; Uncle Bear and Aunt Bear sit calmly on the sofa.",
+            "Bruno comes back into the living room holding Mama's paw and his teddy; the two cousins kneel on the green rug over a jigsaw puzzle; Uncle Bear and Aunt Bear sit calmly side by side on the room's one light-brown sofa, the same sofa as in the reference picture – no second sofa, bench or armchair anywhere in the room.",
         },
         {
           id: "puzzle",

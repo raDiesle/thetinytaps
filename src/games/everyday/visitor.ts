@@ -34,7 +34,7 @@ export const VISITOR: EverydayStory = {
           place: "kueche",
           cast: ["bruno", "papa", "mama_baer"],
           picture:
-            "At the kitchen table at dinner Papa Bear tells Bruno the news with a happy face; Bruno sits on his wooden child's chair and listens with his spoon in his paw; Mama Bear sits at the table's other end and smiles. The kitchen's light is soft evening lamplight, and all three bears keep the deep dark-brown fur they have in the reference picture, never warm or caramel brown.",
+            "At the kitchen table at dinner Papa Bear tells Bruno the news with a happy face; Bruno sits on his wooden child's chair and listens with his spoon in his paw; Mama Bear sits at the table's other end and smiles. The kitchen is lit by a clear white ceiling lamp, no orange or golden glow, and all three bears keep the deep dark chocolate-brown fur they have in the reference picture – Mama Bear exactly as dark as Papa Bear –, never warm, golden or caramel brown.",
         },
         {
           id: "kennen",

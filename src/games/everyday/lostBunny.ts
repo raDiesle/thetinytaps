@@ -282,7 +282,7 @@ export const LOST_BUNNY: EverydayStory = {
           place: "spielplatz",
           cast: ["tapsi", "bruno", "mama", "papa"],
           picture:
-            "At the edge of the playground Bruno with his teddy and Tapsi with the plush bunny stand in front on the path with their backs half to us and look back over their shoulders at the empty sandpit and the empty bench in the middle of the picture, laughing – nothing lies there; Mama and Papa Bear wait on the path, smiling.",
+            "Seen from behind, at the edge of the playground: Bruno with his teddy and Tapsi with the plush bunny stand in front on the path with their backs to us and look together into the picture at the empty sandpit and the empty bench, their heads turned to each other a little, laughing – nothing lies there any more; Mama and Papa Bear wait further along the path, smiling.",
         },
         {
           id: "gutenacht",

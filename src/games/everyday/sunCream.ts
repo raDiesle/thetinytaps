@@ -187,7 +187,7 @@ export const SUN_CREAM: EverydayStory = {
           place: "strand",
           cast: ["tapsi", "mama", "papa_fuchs"],
           picture:
-            "In the round shade of the striped beach umbrella Tapsi in the yellow sun hat sits on the white beach towel and dabs a white sun-cream dot on the tip of one ear with one finger, very proud, white dots already on the nose and cheeks; Mama sits beside Tapsi, her paws in her lap holding the closed sun-cream tube, not touching Tapsi, and laughs; Papa sits behind them.",
+            "In the round shade of the striped beach umbrella Tapsi in the yellow sun hat sits on the white beach towel and, all alone, dabs a white sun-cream dot on the tip of one ear with one own finger, very proud, white dots already on the nose and cheeks; Mama sits an arm's length away on the towel's other end, both her paws resting in her own lap round the closed sun-cream tube, far from Tapsi's face, and laughs; Papa sits behind them; no grown-up paw is near Tapsi's head.",
         },
         {
           id: "wellen",
@@ -311,7 +311,7 @@ export const SUN_CREAM: EverydayStory = {
           place: "kita_garten",
           cast: ["tapsi", "bruno", "mia"],
           picture:
-            "In the daycare garden Tapsi in the yellow sun hat and Bruno in his small blue cap dig happily in the sandpit with sand toys; the big tree's low leafy branches reach in over the sandpit from the top of the picture, and the whole sandpit and the two children in it lie in their dark, cool shade, dappled with leaf shadows, while the grass beyond shines in the sun; Mia sits on the grass a little away from the sandpit, never on its edge, and smiles.",
+            "In the daycare garden the big tree stands right beside the sandpit, its wide leafy crown filling the whole top of the picture and spreading over the sandpit like a roof, so the sandpit with Tapsi in the yellow sun hat and Bruno in his small blue cap lies wholly in one big dark-green shadow, dappled with small leaf spots of light; the two dig happily with sand toys; only the grass far behind shines bright in the sun; Mia sits on the grass a little away from the sandpit, in the shade too, never on its edge, and smiles.",
         },
       ],
     },

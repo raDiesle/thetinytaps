@@ -171,7 +171,7 @@ export const ANGER: EverydayStory = {
           place: "kueche",
           cast: ["bruno", "mama_baer"],
           picture:
-            "Bruno sits on his child's chair at the kitchen table with his cheeks puffed out and blows a long breath with round lips, his paws opening, the anger leaving his face; Mama Bear beside him watches with a soft smile and blows quietly along.",
+            "Bruno sits on his child's chair at the kitchen table with his cheeks puffed out and blows a long breath with round lips, his paws opening, the anger leaving his face; on his plate still lie the two halves of the broken banana, apart, peeled pale cream; Mama Bear beside him watches with a soft smile and blows quietly along.",
         },
         {
           id: "haelften",

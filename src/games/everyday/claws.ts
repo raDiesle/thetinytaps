@@ -232,7 +232,7 @@ export const CLAWS: EverydayStory = {
           place: "wohnzimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Mama sits up on the green sofa and holds out her bare forearm and looks at the one thin bright-red scratch line across it, plainly seen in the middle of the picture, a little surprised; Tapsi sits beside her, startled, looking at the scratch too.",
+            "Close-up on the green sofa: Mama holds her bare forearm out towards us in the middle of the picture, and across it, from wrist to elbow, runs one long bright-red scratch line, thick enough to be seen at once, the biggest thing in the picture; Mama looks at it, a little surprised; Tapsi sits next to Mama on the sofa cushion – not on her lap – startled, eyes on the scratch.",
         },
         {
           id: "pustet",
@@ -240,7 +240,7 @@ export const CLAWS: EverydayStory = {
           place: "wohnzimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Tapsi kneels on the green sofa and bends close over Mama's held-out forearm, her one thin bright-red scratch line plainly seen, and blows on it with round puffed cheeks and pursed lips, eyes on the scratch; Mama smiles warmly at Tapsi.",
+            "Close-up on the green sofa: Mama's bare forearm with its one long bright-red scratch line lies across the middle of the picture, and Tapsi's face bends right down over it, cheeks blown up big and round like two balloons, lips pushed into a small tight O, blowing a stream of air onto the scratch; Tapsi sits next to Mama, not on her lap; Mama's face above smiles warmly.",
         },
         {
           id: "schon",
