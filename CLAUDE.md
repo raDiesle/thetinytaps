@@ -20,6 +20,7 @@ bun run media push # takes new MP3s to Cloudflare R2 and out of the working tree
 bun run song ...   # measure a song from Suno, see /musik-erzeugen
 bun run perf ...   # how smoothly the games run on a ten-year-old Android phone, see Language and style
 bun run video intro # the YouTube videos' intro as an MP4 into video-out/, frame by frame, see src/video/CLAUDE.md
+bun run guard      # in a Claude cloud session: is every picture made here pushed and every recording on R2? A red box says what would be lost (also at the end of every cloud turn, `paid` and `ship`), see Working here
 bun run ship       # in a Claude cloud session after every finished task: merge into main, push, delete the branch, see Working here
 bun run dev:restart # after every merge into local main: restarts the repo root's dev server if one runs, see Working here
 bun run frames     # do the two frames of each moving picture stay the same scene? --scenes: every picture of a story
@@ -149,6 +150,14 @@ In a fresh worktree run `bun install` first.
   asked to work on the queue may start the paid run there – the rule against paid runs is for this Mac. The free parts
   still run here (`bun run voice make --dry`, `bun run image queue`, `bun run paid --dry`). A job, picture or sound
   leaves its queue in the commit that brings its files (for an MP3 its line in `media.txt`).
+  **Nothing paid for is lost with a cloud session's container** (user request, 21 December 2026: pictures or recordings
+  that never reached git or R2 would be made and paid for again by the next session, unnoticed): `bun run paid` writes
+  a test file to R2 before the first credit and pushes each job's takes to R2 at once, a redone picture is noted as made
+  in `src/content/picturesRedrawn.json` the moment it is saved (`tools/pictureMade.ts`), pictures are committed and the
+  branch pushed right after they are saved, and `tools/paidGuard.ts` (`bun run guard`; the Stop hook of
+  `.claude/settings.json` at the end of every cloud turn, the end of `paid` and of `ship`, which also pushes the branch
+  when it stops) shows a red box of everything that would be lost. When it shows one, the session's last message opens
+  with that warning, big and plain – never a quiet line (`paidGuard.test.ts`).
 - **A backup the user asks for is one ZIP without the YouTube videos and without git's history** (user decision, 16
   December 2026: the first one was 9.7 GB, 8.1 of it videos and 0.8 the history; like this it is about 0.8): the newest
   state of `main` (`git archive`) in three folders, `code`, `mp3` and `bilder`, each keeping the repository's paths, so

@@ -29,7 +29,14 @@ retries of a picture or sound that came out wrong (step 4).
    sent them (30 November 2026: both sent the six cheap sheets, paid twice, the second overwriting the first).
 3. Check the three keys and the four R2 settings are set (only that they are set – never print them; `bun run paid`
    refuses recordings and sounds without R2, since they never go into git: then tell the user which are missing), then `bun run paid` (in the background;
-   it records, then makes the pictures). The voice script refuses unlicensed models and free accounts
+   it records, then makes the pictures). Before the first credit it writes a test file to R2 and stops when R2 refuses,
+   and after each job it runs `bun run media push` itself, so every take paid for is on R2 within the run (user request,
+   21 December 2026: a session that ended with its MP3s only in the container lost them, and the next session would pay
+   for them again). **As soon as the pictures are saved, commit them with their queue changes and push the branch**
+   (`git push -u origin <branch>`), before looking at them – redo and fix in later commits. A redone picture (`redo`) is
+   noted in `src/content/picturesRedrawn.json` as it is saved (`tools/pictureMade.ts`), so no later run draws it again;
+   take it off `redo` (or onto the story's `MADE`) and its line out of that file in the same commit
+   (`pictureQueue.test.ts` fails otherwise). The voice script refuses unlicensed models and free accounts
    (`requireLicense`): never work round that. Sound effects (`soundQueue.ts`, listed by the run) are
    never generated with ElevenLabs (user decision, 21 December 2026): find each in ElevenLabs' free sound library
    (elevenlabs.io/sound-effects) by its `search`, download it signed in to a paid account, and cut and save it as
@@ -53,8 +60,8 @@ retries of a picture or sound that came out wrong (step 4).
 5. Do each entry's `after` (the run prints them at its end): a crop, a line of code, `bun run previews <folder>`, a
    placeholder taken out, a `languageStatus.ts` row. Where the game shows the new thing, look at it as the root
    `CLAUDE.md` says (`bun run perf --no-build --shots <scenario>` for a built page when no browser is at hand).
-6. `bun run media push`, once every recording and sound is as it shall stay (cut, redone): it takes the MP3s to R2 and
-   leaves their lines in `media.txt` (root `CLAUDE.md`, Architecture). If the network refuses it, the environment's
+6. `bun run media push` again for whatever was cut or redone after the run (a cut take fetched with `localMp3` is pushed
+   under its new content's name): it takes the MP3s to R2 and leaves their lines in `media.txt` (root `CLAUDE.md`, Architecture). If the network refuses it, the environment's
    network access must allow `*.r2.cloudflarestorage.com` and `media.littlestepstogrow.com`: tell the user, and leave
    the jobs in their queues – never commit the MP3s instead.
    Then take every made job out of `VOICE_QUEUE`, every made sound out of `SOUND_QUEUE` and every made picture out of its
@@ -64,3 +71,6 @@ retries of a picture or sound that came out wrong (step 4).
 8. Commit (`Paid runs: <what was made, in plain words>`), then `bun run ship`: it merges into main, pushes it and
    deletes the session's branch (where pushing main is refused it says so: push the branch and tell the user to merge it).
 9. Report: what was recorded, generated and built in, the cost, what was left out and why, and what was pushed.
+   `bun run guard` must say everything is safe; where it shows its red box (a picture not pushed, a recording not on
+   R2 – the Stop hook shows it at the end of every turn too), the report opens with that warning, big and plain,
+   saying what would be lost and what the user must do – never a quiet line at the end.

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
+import { isRedrawn, redrawn } from "../../tools/pictureMade";
 import { PICTURE_QUEUE, type QueuedPicture } from "./pictureQueue";
 import { BOOK_STYLE, CUTOUT_STYLE, ENGINES, jobOf, PICTURE_1K, planQueue } from "./pictureQueuePlan";
 
@@ -24,6 +25,15 @@ describe("picture queue", () => {
   // The management page shows every queued picture as still to make, so a made one must leave the queue.
   test("a queued picture is not made yet", () => {
     for (const p of PICTURE_QUEUE.filter((p) => !p.redo)) expect(existsSync(p.file), `${p.id}: ${p.file} exists – take it out of the queue`).toBe(false);
+  });
+
+  // A redone picture keeps its file name: `bun run image` notes its new content (tools/pictureMade.ts), and once made it
+  // leaves `redo` in the same commit – left there, every later cloud session would draw and pay for it again.
+  test("a picture drawn again is taken off redo, and only redone pictures waiting are noted", () => {
+    for (const p of PICTURE_QUEUE) expect(isRedrawn(p), `${p.id} is drawn again – take it off \`redo\` (or put it on the story's MADE)`).toBe(false);
+    const redoing = new Set(PICTURE_QUEUE.filter((p) => p.redo).map((p) => p.id));
+    for (const id of Object.keys(redrawn()))
+      expect(redoing.has(id), `${id} in src/content/picturesRedrawn.json is no redone picture waiting – take its line out`).toBe(true);
   });
 
   test("options are ones `bun run image` takes", () => {

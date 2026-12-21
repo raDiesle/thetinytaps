@@ -33,6 +33,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { plugin } from "bun";
 import sharp from "sharp";
 import { appPlugin } from "../tools/appPlugin.ts";
+import { noteRedrawn, stillWaiting } from "../tools/pictureMade.ts";
 import { requireReachable } from "./networkFilter.mjs";
 
 // The queue gathers prompts kept by the games (the Belohnungstafel's, the Gefühle days'), whose data imports like the
@@ -871,6 +872,8 @@ async function save(input, { out, size, quality, transparent }) {
   // Saved into this checkout or the one that sent the batch: the path ends in the queued file's.
   const queued = PICTURE_QUEUE.find((p) => out.endsWith(`/${p.file}`));
   if (queued) console.log(`  made: take "${queued.id}" out of src/content/pictureQueue.ts`);
+  // A redone picture keeps its file name, so only this note tells later runs it is made (tools/pictureMade.ts).
+  if (queued?.redo) noteRedrawn(queued, out);
 }
 
 // ---------- Main ----------
@@ -893,8 +896,9 @@ if (opts.out === "status") {
 } else if (opts.out === "queue") {
   // A picture whose file exists is made, only not yet taken out: making it again cost a second request and replaced a
   // good picture by a worse one, and its twin waited for it as if it were still missing.
-  // A picture drawn again (`redo`) has its old file until the new one replaces it.
-  const made = PICTURE_QUEUE.filter((p) => !p.redo && existsSync(resolve(ROOT, p.file)));
+  // A picture drawn again (`redo`) has its old file until the new one replaces it: it is made once its file is the
+  // one this script saved for it (tools/pictureMade.ts), never drawn and paid for again.
+  const made = PICTURE_QUEUE.filter((p) => !stillWaiting(p, ROOT));
   for (const p of made) console.log(`made already – take "${p.id}" out of src/content/pictureQueue.ts`);
   const plan = planQueue(
     PICTURE_QUEUE.filter((p) => !made.includes(p)),

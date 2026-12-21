@@ -22,6 +22,16 @@
     "deny": ["Bash(npm *)", "Bash(npx *)", "Bash(yarn *)", "Bash(bunx *)", "Bash(bun x *)"]
   },
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && bun tools/paidGuard.ts --hook 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [

@@ -20,6 +20,7 @@
     "song:verses": "bun scripts/song-verses.mjs",
     "archive-check": "bun scripts/archive-check.mjs",
     "frames": "bun scripts/frame-check.mjs",
+    "guard": "bun tools/paidGuard.ts",
     "paid": "bun scripts/paid-queue.mjs",
     "perf": "bun tools/perf.ts",
     "media": "bun tools/pushMedia.ts",

@@ -13,14 +13,15 @@
 // and the four R2_… settings of tools/media.ts for anything with a sound);
 // afterwards take what was made out of its queue and commit the new files with it (.claude/skills/paid-queue/).
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { plugin } from "bun";
 import { SOUND_QUEUE } from "../src/content/soundQueue.ts";
 import { ACCOUNT_KEYS, VOICE_QUEUE } from "../src/content/voiceQueue.ts";
 import { appPlugin } from "../tools/appPlugin.ts";
-import { missingSettings } from "../tools/media.ts";
+import { mediaHost, missingSettings, probeBucket } from "../tools/media.ts";
 import { mp3Exists } from "../tools/mediaList.ts";
+import { reportUnsaved } from "../tools/paidGuard.ts";
+import { stillWaiting } from "../tools/pictureMade.ts";
 import { reachable } from "./networkFilter.mjs";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -53,7 +54,7 @@ function run(command, env = {}) {
 plugin(appPlugin());
 const { PICTURE_QUEUE } = await import("../src/content/pictureQueue.ts");
 const { planQueue } = await import("../src/content/pictureQueuePlan.ts");
-const waiting = PICTURE_QUEUE.filter((p) => p.redo || !existsSync(resolve(ROOT, p.file)));
+const waiting = PICTURE_QUEUE.filter((p) => stillWaiting(p, ROOT));
 const cheap = planQueue(waiting).now;
 
 const jobs = voice ? VOICE_QUEUE : [];
@@ -84,6 +85,19 @@ if (!dry) {
   if (pictures && !(await reachable("https://generativelanguage.googleapis.com/v1beta/models"))) blocked.push("Gemini");
   if (blocked.length)
     fail(`this network blocks ${blocked.join(" and ")} (a filter like Zscaler answers instead) – a Claude cloud session runs it: /paid-queue`);
+  // A recording that can't reach R2 afterwards is lost with the container and paid for again by the next session:
+  // so R2 must take a file before the first credit is spent (user request, 21 December 2026).
+  if (jobs.length) {
+    const bucket = mediaHost(process.env, [])?.bucket;
+    if (!bucket) fail("the R2 settings are incomplete – nothing recorded");
+    try {
+      await probeBucket(bucket);
+    } catch (error) {
+      fail(
+        `R2 refuses a test file (${error instanceof Error ? error.message : error}) – nothing recorded, since the recordings could not be kept. The environment's network must allow *.r2.cloudflarestorage.com.`,
+      );
+    }
+  }
 }
 
 /** @type {string[]} */
@@ -96,8 +110,14 @@ for (const job of jobs) {
   if (job.parallel) command.push("--parallel", String(job.parallel));
   if (dry) command.push("--dry");
   // The voice script reads ELEVENLABS_API_KEY: a job on the second account gets that account's key under this name.
-  if (!run(command, dry ? {} : { ELEVENLABS_API_KEY: process.env[ACCOUNT_KEYS[job.account]] }))
-    fail(`\n${job.id} stopped – nothing after it was started. Started again, \`bun run paid\` goes on where it stopped.`);
+  const recorded = run(command, dry ? {} : { ELEVENLABS_API_KEY: process.env[ACCOUNT_KEYS[job.account]] });
+  // Each job's takes go to R2 at once, even after a failed job, so a session that ends early loses none it paid for;
+  // a take cut afterwards is fetched with `localMp3` and pushed again under its new content's name.
+  if (!dry && !run(["tools/pushMedia.ts", "push"])) {
+    reportUnsaved(console.error);
+    fail(`\nthe recordings of ${job.id} did not reach R2 – nothing after it was started; \`bun run media push\` again before anything else`);
+  }
+  if (!recorded) fail(`\n${job.id} stopped – nothing after it was started. Started again, \`bun run paid\` goes on where it stopped.`);
   if (!dry) made.push(job.id);
 }
 
@@ -123,3 +143,7 @@ else {
   if (made.length) console.log(`\nrecorded – take ${made.map((id) => `"${id}"`).join(", ")} out of src/content/voiceQueue.ts`);
   console.log("then `bun run media push` takes the new MP3s to R2, and commit their media.txt and the new bilder/ together with the shorter queues.");
 }
+
+// Whatever this run made that lives only in this checkout is named in a box nobody can miss (tools/paidGuard.ts):
+// pictures to commit and push, recordings to push to R2.
+if (!dry) reportUnsaved();

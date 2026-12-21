@@ -85,8 +85,8 @@ gets its line there.
   sun cream – „das sollten separate Stories sein“): every section serves the story's one topic, its title and search
   page name only that, and a second trouble, however close (cutting claws, then sunscreen), becomes a story of its own
   with its own card, parents' page and search page – never a last section tacked on to fill the pages.
-- Each story is made to become a YouTube video without rework: 8 to 12 pages in 3 to 5 sections parents would search
-  for (a long one 28 to 32 in 6 to 8, see below), one sentence a page (at most `MAX_LINE` letters in English),
+- Each story is made to become a YouTube video without rework: 28 to 32 pages in 6 to 8 sections parents would search
+  for (see „Long stories“ below; 8 to 12 in 3 to 5 was the short form until 21 December 2026), one sentence a page (at most `MAX_LINE` letters in English),
   understood from picture and voice alone.
 - **Long stories** (`long: true`, some thirty pages in six to eight sections; user feedback, 16 December 2026: 8 to 12
   pages are „ganz schön kurz“) stand beside the short ones, with no label of their own – the card's „31 pages“ says it.
@@ -101,8 +101,10 @@ gets its line there.
   it. Every page at a place is drawn from the story's first page there (`firstAt`): a new page put before the made
   ones at an old place would be drawn afresh from the family pictures, and the place's later new pages would drift from
   the made ones – so put new pages after them, or let that place's `ref` be a made picture of it (`neues_zimmer` is
-  drawn from `umzug-fremd` since „We're Moving“ looks at the empty room before the move). A story of one moment (buckling up, the tasting plate, a thunderstorm, a scraped knee) stays short: stretched to
-  thirty pages it would only put pages in between – never do that. And: each section a small story with its own turn, so it can be read one evening at a time, never the short
+  drawn from `umzug-fremd` since „We're Moving“ looks at the empty room before the move). **Every story is long** (user request, the same evening, 21 December 2026: „idealerweise für alle“ – the rule that a
+  story of one moment stays short was taken out): a story of one moment (buckling up, the tasting plate, a thunderstorm,
+  a scraped knee) grows across days, places and situations of that same trouble – never by putting pages in between the
+  old arc, and never by a second trouble. And: each section a small story with its own turn, so it can be read one evening at a time, never the short
   arc with pages put in between, and in the middle it is really hard before it gets better. The step of the child's own
   is practised early and comes back when it counts (the paw in the air, the crocodile's mouth). A new one gets its
   picture date in `pictures.ts` (`LONG_2026_12_16`). Whom no family picture shows (the baby, the dentist) stands on

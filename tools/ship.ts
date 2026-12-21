@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { reportUnsaved, unsavedPaidFiles } from "./paidGuard";
 
 // `bun run ship`: what a Claude cloud session does after every task it finished well (user request, 21 November 2026):
 // verify, bring the latest main in, merge into main, push main, and delete its own branch once main holds it. Only in a
@@ -22,6 +23,11 @@ function git(...args: string[]): string | null {
 
 function fail(message: string): never {
   console.error(`\nship: STOPPED – ${message}`);
+  // What a paid run made and only this container holds is pushed with the session's branch at least, so a session
+  // ending here loses nothing (tools/paidGuard.ts); whatever stays unsaved is shown so nobody can miss it.
+  const branch = git("rev-parse", "--abbrev-ref", "HEAD");
+  if (process.env.CLAUDE_CODE_REMOTE && branch && branch !== "HEAD" && branch !== "main" && unsavedPaidFiles().length) push("-u", "origin", branch);
+  reportUnsaved(console.error);
   process.exit(1);
 }
 
@@ -69,6 +75,7 @@ let cleaned = !git("ls-remote", "--heads", "origin", branch);
 if (!cleaned) cleaned = run("git", ["push", "origin", "--delete", branch]);
 run("git", ["checkout", "-B", branch, "main"]);
 git("branch", "--unset-upstream");
+reportUnsaved();
 console.log(
   cleaned
     ? `\nship: OK – main pushed, origin/${branch} deleted`

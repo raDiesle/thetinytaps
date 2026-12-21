@@ -181,6 +181,15 @@ export async function uploadForGood(bucket: R2Bucket, key: string, bytes: Uint8A
 }
 
 /**
+ * Writes a small file to the bucket and reads it back, before a paid run spends anything on recordings: a run whose
+ * MP3s could not reach R2 afterwards would lose them with the cloud session's container, and the queue would pay for
+ * them again (tools/paidGuard.ts). The one key is overwritten each time, nothing is ever deleted.
+ */
+export async function probeBucket(bucket: R2Bucket) {
+  await uploadForGood(bucket, "health/paid-run-probe", new TextEncoder().encode(new Date().toISOString()));
+}
+
+/**
  * Uploads to the bucket every file of `files` (its key under static/ → the file on disk) it doesn't hold yet, and
  * never deletes anything: a page of an earlier build, or an app kept offline, may still ask for an older file.
  * Bun's S3 client sets no Cache-Control, so each file goes up through a presigned PUT carrying the headers.
