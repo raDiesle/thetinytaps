@@ -131,7 +131,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "gewitter",
     emoji: "⛈️",
     sort: "angst",
-    pages: "dunkel blitz mama ohren erklaeren zaehlen weiter hoehle drinnen regenbogen",
+    pages:
+      "dunkel blitz mama ohren erklaeren zaehlen weiter hoehle drinnen regenbogen nass frage ueben korb hase weckt boom kommen halten korb_nacht zaehlen_nacht schlafen besuch blitz_bruno pfote ohren_bruno zaehlen_bruno hoehle_bruno lieber",
     load: () => import("./thunder").then((m) => m.THUNDER),
   },
   {
