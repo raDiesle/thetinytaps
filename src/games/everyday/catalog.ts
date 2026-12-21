@@ -186,7 +186,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "hauen",
     emoji: "✋",
     sort: "wut",
-    pages: "sandkasten wegnehmen haut halten traurig pusten kuehl zeigen meins graben stolz",
+    pages:
+      "sandkasten wegnehmen haut halten traurig pusten kuehl zeigen meins graben stolz ueben stopp_hase tauschen laut hase_lernt turm zu_schnell au mia pusten_ben schwer wieder stopp haelt teilen zusammen_turm mia_lob erzaehlen",
     load: () => import("./noHitting").then((m) => m.NO_HITTING),
   },
   {

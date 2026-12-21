@@ -7,13 +7,21 @@ import type { EverydayStory } from "./stories";
 // and uses them when Bruno reaches for the digger again. In the end they dig together. Hitting is common at this age
 // because the words are missing (U-11). Written English first (root CLAUDE.md), translated into every app language
 // (`<language>.ts`). Bruno and Mama Bear are the ones of „Sleep Tight“, Papa the fox of the chapter books (`pictures.ts`).
+//
+// Made long on 21 December 2026 (user request: every everyday story some thirty pages), keeping all eleven pages from
+// before as they were. The one trouble stays the hitting paw, widened to another day and place: at home Tapsi and Papa
+// practise the flat paw and the loud „Stop! Mine!“ with the plush bunny, taking turns; at the daycare Ben takes the red
+// block off Tapsi's tower and the paw is faster than the words – it hits again, Ben cries, Mia holds the paw calmly and
+// helps make it better, and Tapsi says how hard it was (the hard part, no shaming); the next time Tapsi holds the paw
+// flat and says „Stop!“, Ben stops, and they build together; at home Tapsi tells Papa about it.
 
-/** „Stop, Not Hit“: from a toy digger taken, past a hit and making it better, to saying „Stop!“ and digging together. */
+/** „Stop, Not Hit“: from a toy digger taken, past a hit and making it better, to saying „Stop!“ – practised at home and found again at the daycare. */
 export const NO_HITTING: EverydayStory = {
   id: "hauen",
   emoji: "✋",
   sort: "wut",
   cover: "wegnehmen",
+  long: true,
   chapters: [
     {
       id: "spielplatz",
@@ -130,6 +138,168 @@ export const NO_HITTING: EverydayStory = {
           cast: ["tapsi", "bruno", "papa_fuchs", "mama_baer"],
           picture:
             "Papa sits on the low wooden edge of the sandpit beside the two and smiles warmly at Tapsi; Tapsi and Bruno kneel side by side at their sand hill, the toy digger on top of it and the red sand bucket beside it, Tapsi beaming and proud; Mama Bear sits on the wooden bench at the back and smiles.",
+        },
+      ],
+    },
+    {
+      id: "ueben",
+      title: "Practicing at home",
+      pages: [
+        {
+          id: "ueben",
+          text: "At home Papa says: “Let's practice. When someone takes your toy, your paw stays flat.”",
+          place: "wohnzimmer",
+          cast: ["tapsi", "papa_fuchs"],
+          picture:
+            "In the living room Tapsi and Papa sit facing each other on the round rug; Papa holds up one paw flat, showing how, and smiles; Tapsi looks at Papa's flat paw with interest; Tapsi's plush bunny sits on the rug between them.",
+        },
+        {
+          id: "stopp_hase",
+          text: "Papa takes the plush bunny. Tapsi holds out a flat paw and says: “Stop! Mine!”",
+          place: "wohnzimmer",
+          cast: ["tapsi", "papa_fuchs"],
+          picture:
+            "On the round rug Papa holds Tapsi's plush bunny in his paws as if taking it, playfully; Tapsi kneels in front of him, holds one paw out flat towards him and says it with a firm face, practising.",
+        },
+        {
+          id: "tauschen",
+          text: "Now Tapsi takes the bunny, and Papa says: “Stop! Mine!” They laugh.",
+          place: "wohnzimmer",
+          cast: ["tapsi", "papa_fuchs"],
+          picture:
+            "On the round rug Tapsi holds the plush bunny and grins; Papa holds out one paw flat towards Tapsi in play, pretending to be firm; both are laughing.",
+        },
+        {
+          id: "laut",
+          text: "“Louder!” says Papa. Tapsi says it very loudly: “STOP! MINE!”",
+          place: "wohnzimmer",
+          cast: ["tapsi", "papa_fuchs"],
+          picture:
+            "Tapsi stands on the round rug, holding one paw out flat, and calls out loudly with the mouth wide open and a proud face; Papa sits on the rug, covering his ears with his paws in play and laughing; the plush bunny lies on the rug.",
+        },
+        {
+          id: "hase_lernt",
+          text: "Even the bunny practices: its soft paw stays flat. “Stop! Mine!” squeaks Tapsi for it.",
+          place: "wohnzimmer",
+          cast: ["tapsi", "papa_fuchs"],
+          picture:
+            "Tapsi sits on the round rug and holds up the plush bunny, lifting one of its soft paws flat, and speaks for it in a funny squeaky voice; Papa sits beside Tapsi and laughs.",
+        },
+      ],
+    },
+    {
+      id: "schnell",
+      title: "Too fast",
+      pages: [
+        {
+          id: "turm",
+          text: "At the daycare Tapsi builds a tall tower. Ben comes and takes the red block from the top.",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "In the daycare play room Tapsi kneels on the round play rug beside a tower of colourful wooden blocks; tall Ben stands beside the tower and lifts the red block off its top; Mia sits on a small chair nearby and looks over.",
+        },
+        {
+          id: "zu_schnell",
+          text: "Tapsi gets so angry! Before Tapsi can think, Tapsi's paw hits Ben on the arm.",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "On the play rug Tapsi, furious with ears flat, has just hit tall Ben on the arm with a paw; Ben holds the red block and pulls back in surprise; Mia gets up from her small chair, calm.",
+        },
+        {
+          id: "au",
+          text: "Ben cries: “Ow!” Tapsi gets a scare and feels very sad.",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Tall Ben stands on the play rug crying and rubbing his arm, the red block in his other paw; Tapsi sits on the rug looking at him with big frightened eyes and a sad face; Mia comes over to them.",
+        },
+        {
+          id: "mia",
+          text: "Mia kneels down and holds Tapsi's paw. “You were angry. I won't let you hit.”",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Mia kneels on the play rug and gently holds Tapsi's paw in her paw, calm and kind; Tapsi looks at her, sad; tall Ben stands beside them, still sniffing, rubbing his arm.",
+        },
+        {
+          id: "pusten_ben",
+          text: "Tapsi looks at Ben's arm. Then Tapsi blows on it, softly: Fooo.",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Tapsi kneels on the play rug and blows softly on tall Ben's arm, which Ben holds out; Ben has stopped crying and watches; Mia kneels beside them with a gentle smile.",
+        },
+        {
+          id: "schwer",
+          text: "“My paw was too fast,” says Tapsi. Mia nods. “That's hard. We'll keep practicing.”",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Tapsi sits on the play rug and looks down at one paw, thinking hard; Mia kneels beside Tapsi and nods kindly; tall Ben sits on the rug a little apart and builds with the red block again.",
+        },
+      ],
+    },
+    {
+      id: "flach",
+      title: "A flat paw",
+      pages: [
+        {
+          id: "wieder",
+          text: "The next day Tapsi builds again. And again Ben reaches for the red block.",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "On the play rug Tapsi puts the red block on top of a new tower of colourful wooden blocks; tall Ben comes and reaches for the red block with an outstretched paw; Mia sits on a small chair nearby and watches.",
+        },
+        {
+          id: "stopp",
+          text: "Tapsi feels the anger. But this time the paw stays flat: “Stop! Mine!”",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Tapsi stands on the play rug in front of the tower and holds one paw out flat towards tall Ben, saying it loudly and firmly, standing tall; Ben is reaching towards the red block; Mia on her small chair looks up.",
+        },
+        {
+          id: "haelt",
+          text: "Ben stops. His paw stays in the air. He looks at Tapsi.",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Tall Ben has stopped with his paw in the air halfway to the red block on top of the tower and looks at Tapsi, listening; Tapsi still holds a flat paw up towards him; Mia on her small chair watches calmly.",
+        },
+        {
+          id: "teilen",
+          text: "Then Tapsi gives Ben a blue block. “You can build too!”",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "On the play rug Tapsi holds out a blue block to tall Ben with a friendly face; Ben takes it with a smile; the tower of colourful wooden blocks stands between them, the red block on its top; Mia smiles from her small chair.",
+        },
+        {
+          id: "zusammen_turm",
+          text: "Together they build the tallest tower in the room, with the red block on top.",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Tapsi and tall Ben kneel side by side on the play rug and build a very tall tower of colourful wooden blocks together, the red block on its very top, both laughing; Mia sits on her small chair and watches happily.",
+        },
+        {
+          id: "mia_lob",
+          text: "Mia smiles. “Your paw said Stop, and your voice said it too.”",
+          place: "kita_raum",
+          cast: ["tapsi", "ben", "mia"],
+          picture:
+            "Mia kneels on the play rug beside Tapsi and smiles warmly; Tapsi beams with pride; tall Ben sits beside the tall block tower and smiles too.",
+        },
+        {
+          id: "erzaehlen",
+          text: "At home Tapsi tells Papa: “My paw wanted to hit. But my voice said: Stop!” Papa hugs Tapsi.",
+          place: "wohnzimmer",
+          cast: ["tapsi", "papa_fuchs"],
+          picture:
+            "In the living room Papa sits on the green sofa and hugs Tapsi, who stands close to him, beaming and telling him all about it with a flat paw held up; Tapsi's plush bunny sits on the sofa beside them.",
         },
       ],
     },
