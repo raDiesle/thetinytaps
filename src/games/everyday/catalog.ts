@@ -54,7 +54,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "pieks",
     emoji: "💉",
     sort: "arzt",
-    pages: "ehrlich teddy schoss pusten aerztin festhalten aua vorbei aussuchen geschafft teddyimpfen teddypflaster",
+    pages:
+      "ehrlich weinen teddy schoss pusten teddypusten aerztin festhalten aua vorbei aussuchen geschafft teddyimpfen teddypflaster abends bescheid nein erinnern weisstdu ueben klammern angst selbst bereit plan gepiekst kurz stolz mamaimpfen mamapflaster",
     load: () => import("./littlePrick").then((m) => m.LITTLE_PRICK),
   },
   {
