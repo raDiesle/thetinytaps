@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent } from "react";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { loadRecordings, playDing, playKnock, playLift, playLullaby, playMelody, playRandomNote, playSlide } from "@/lib/sfx";
 import { playGiggle } from "@/lib/realSounds";
@@ -23,7 +23,7 @@ import {
   roomWidthFor,
 } from "./layout";
 import { linesReady, loadLines, sayIn } from "./voice";
-import { WeatherContext, kidAnchor } from "./rooms";
+import { WeatherContext, kidAnchor, type RoomProps } from "./rooms";
 import { useStepAddress } from "@/lib/stepAddress";
 
 /** Time the lift takes per floor. */
@@ -123,6 +123,18 @@ const actorAt = (floor: number, x: number, face: 1 | -1, pose: Pose): Actor => (
   joined: false,
   hop: 0,
 });
+
+/** Each room once as `memo`: the story draws the whole house at every step (a child walking, the cabin, a bubble), and a
+ * room is drawn again only when its own props change. */
+const stillRooms = new WeakMap<ComponentType<RoomProps>, ComponentType<RoomProps>>();
+const stillRoom = (Room: ComponentType<RoomProps>) => {
+  let still = stillRooms.get(Room);
+  if (!still) {
+    still = memo(Room);
+    stillRooms.set(Room, still);
+  }
+  return still;
+};
 
 /** "Aufzug": picture stories – the bubble shows what the child needs, and the lift takes it to the floor where it is. */
 export function ElevatorPlay({
@@ -511,7 +523,7 @@ export function ElevatorPlay({
             {story && (
               <>
                 <Shell />
-                {story.rooms.map((Room, f) => (
+                {story.rooms.map(stillRoom).map((Room, f) => (
                   <g key={`${story.id}${f}`} transform={`translate(0 ${floorLine(f)})`}>
                     <clipPath id={`el-room-${f}`}>
                       <rect x={ROOM_L} y={-ROOM_H} width={layout.roomW} height={ROOM_H} />
