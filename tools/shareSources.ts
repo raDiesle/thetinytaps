@@ -288,6 +288,7 @@ const drawn = (): Record<string, Recipe> => ({
       farm: { play: runFor(4) },
       night: { play: runFor(4) },
       tidy: { play: runFor(4) },
+      carwash: { play: runFor(24) },
       sneeze: { play: runFor(18) },
     },
   ),

@@ -218,6 +218,7 @@ export default {
   "kettenreaktion-space": "月球上的弹珠轨道穿过一个个发光的圆环，从机器人旁边经过",
   "kettenreaktion-spacetrack": "星空中的弹珠轨道，有发光的圆环、飞碟和睡着的月亮",
   "kettenreaktion-tidy": "足球停在斜坡顶上，旁边是蓝色的玩具箱和一辆绿色的玩具卡车",
+  "kettenreaktion-carwash": "一辆蓝色的小汽车，狐狸坐在驾驶座上，正穿过洗车房里的彩色泡沫，旁边有一把彩色的大刷子在等着",
   "kettenreaktion-topple": "圆滚滚的橙色小兔子前面排着笔、瓶子和书，马上就要一个接一个倒下",
   "kettenreaktion-track": "木头弹珠轨道，有铃铛、布谷鸟钟和漏斗，还有三样东西可以选",
   "kettenreaktion-water": "水哗哗地浇在水车上，下面的池塘边有鸭子、鹳鸟和香蒲",

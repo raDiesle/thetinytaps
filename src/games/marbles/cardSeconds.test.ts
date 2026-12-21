@@ -14,6 +14,7 @@ import { buildNight } from "./night";
 import type { MarbleLevel } from "./settings";
 import { layOutRow, pickAnimals, plannedSeconds } from "./sneeze";
 import { buildSpace } from "./space";
+import { buildCarWash } from "./carwash";
 import { buildTidy } from "./tidy";
 import { buildWater } from "./water";
 
@@ -33,6 +34,7 @@ const RUNS_FOR: Partial<Record<MarbleLevel, () => number>> = {
   farm: () => buildFarm().duration,
   night: () => buildNight().duration,
   tidy: () => buildTidy().duration,
+  carwash: () => buildCarWash().duration,
   sneeze: () => plannedSeconds(layOutRow(pickAnimals(() => 0.5))),
   water: () => buildWater().stretches.reduce((sum, s) => sum + s.duration, 0),
 };

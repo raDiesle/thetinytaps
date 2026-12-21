@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Localized } from "@/lib/language";
 import { buildBath } from "./bath";
+import { buildCarWash } from "./carwash";
 import { buildBuilding } from "./building";
 import { buildCircus } from "./circus";
 import { GAME_TITLE, LEVEL_TEXTS } from "./content";
@@ -54,6 +55,7 @@ describe("Kettenreaktion texts", () => {
       buildFarm,
       buildNight,
       buildTidy,
+      buildCarWash,
       buildWater: () => water,
     };
     for (const [name, build] of Object.entries(machines)) {

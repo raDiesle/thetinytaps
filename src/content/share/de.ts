@@ -220,6 +220,8 @@ export default {
   "kettenreaktion-space": "Eine Kugelbahn mit leuchtenden Ringen führt auf dem Mond an einem Roboter vorbei",
   "kettenreaktion-spacetrack": "Eine Kugelbahn zwischen den Sternen mit leuchtenden Ringen, einem Ufo und einem schlafenden Mond",
   "kettenreaktion-tidy": "Ein Fußball liegt oben auf einer Rampe und rollt gleich los, daneben eine blaue Spielzeugkiste und ein grüner Spielzeuglaster",
+  "kettenreaktion-carwash":
+    "Ein kleines blaues Auto mit einem Fuchs am Steuer fährt in der Waschanlage durch bunten Schaum, daneben wartet eine große bunte Bürste",
   "kettenreaktion-topple": "Ein kugelrunder orangefarbener Hase steht vor einem Stift, einer Flasche und Büchern, die gleich nacheinander umfallen",
   "kettenreaktion-track": "Eine Kugelbahn aus Holz mit Glocke, Kuckucksuhr und Trichter, dazu drei Dinge zum Aussuchen",
   "kettenreaktion-water": "Wasser fällt auf ein Wasserrad, darunter ein Teich mit Ente, Storch und Rohrkolben",

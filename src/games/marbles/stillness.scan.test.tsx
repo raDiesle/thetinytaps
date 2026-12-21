@@ -39,7 +39,7 @@ function Stand({ machine, back, front, children }: ComponentProps<typeof real.Ma
 }
 const stand = () => mock.module("./MachineStage", () => ({ ...real, MachineStage: Stand }));
 
-const LEVELS = (process.env.LEVELS ?? "machine,kitchen,garden,building,circus,space,light,bath,farm,night,tidy").split(",");
+const LEVELS = (process.env.LEVELS ?? "machine,kitchen,garden,building,circus,space,light,bath,farm,night,tidy,carwash").split(",");
 const noop = () => {};
 /** Each machine's length in seconds (CLAUDE.md, How long a level lasts). */
 const DURATIONS: Record<string, number> = {
@@ -54,13 +54,16 @@ const DURATIONS: Record<string, number> = {
   farm: 59.5,
   night: 61.3,
   tidy: 59.5,
+  carwash: 58.6,
 };
 test.skipIf(!process.env.KETTEN_SCAN)(
   "scan: what still changes from frame to frame",
   async () => {
     stand();
     for (const id of LEVELS) {
-      const name = `${id[0].toUpperCase()}${id.slice(1)}Level`;
+      // The file and component are named by the level, in any case (`carwash` is CarWashLevel).
+      const files = new Bun.Glob("*Level.tsx").scanSync(import.meta.dir);
+      const name = [...files].map((f) => f.replace(/\.tsx$/, "")).find((f) => f.toLowerCase() === `${id}level`) ?? `${id}Level`;
       const mod = await import(`./${name}`);
       const Level = mod[name] as FunctionComponent<LevelProps>;
       const props: LevelProps = { sound: noop, say: noop, onDone: noop, onGoal: noop };

@@ -703,6 +703,12 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         languages: { de: "done", en: "done", zh: "done", hi: "done", es: "done", ar: "done", ru: "done" },
         note: "Vier neue Sätze der längeren Maschinen (22. November 2026), englisch zuerst und am selben Tag in alle sieben Sprachen übersetzt, noch in keiner aufgenommen (bis dahin bleiben sie stumm): Licht-Kette „Look, a rainbow!“ (light.ts), Badezimmer „The washing machine walks off!“ (bath.ts), Große Maschine „Oh, a parachute!“ (machine.ts), Verrückte Küche „Pop! There goes the cork!“ (kitchen.ts). Das „Überspringen“ der Pause (nur vorgelesen, kein Satz der Stimme) steht in allen sieben Sprachen in PauseVeil.tsx. Russisch am 23. November 2026 mit „Tapsi Coach (Klon ru)“ aufgenommen, wie alle russischen Sätze der Kettenreaktion. In den anderen Sprachen bleiben sie mit Absicht stumm: aufgenommen hätte sie nur ein Klon, mitten unter Tapsis echten Sätzen ihres Levels (die Aufnahmen vom 23. November 2026 wurden wieder gelöscht); sie kommen erst mit Tapsis eigener Stimme im ersten Konto. Deutsch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen. Englisch, Chinesisch, Hindi, Spanisch und Arabisch am 9. Dezember 2026 mit Tapsis eigener Stimme gesprochen (erstes Konto).",
       },
+      {
+        label: "🚗 Waschanlage",
+        recorded: true,
+        languages: { de: "text", en: "text", zh: "text", hi: "text", es: "text", ar: "text", ru: "text" },
+        note: "Die Maschine Waschanlage (21. Dezember 2026, carwash.ts), Englisch zuerst und am selben Tag in alle sieben Sprachen übersetzt: ihr Name „Car Wash“, ihr erster Satz „Tap the button! Then the little car goes to the car wash.“ (content.ts) und ihre drei Sätze „Off to the car wash!“, „Colorful foam!“ und „Clean and shiny!“. Noch in keiner Sprache aufgenommen, bis dahin bleiben sie still; aufgenommen werden sie nur auf Wunsch, mit Tapsis eigener Stimme im ersten Konto wie die übrigen Sätze der Kettenreaktion.",
+      },
     ],
   },
   {

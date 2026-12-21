@@ -221,6 +221,7 @@ export default {
   "kettenreaktion-space": "A marble track with glowing rings leads past a robot on the moon",
   "kettenreaktion-spacetrack": "A marble run among the stars with glowing rings, a UFO and a sleeping moon",
   "kettenreaktion-tidy": "A soccer ball waits at the top of a ramp beside a blue toy box and a green toy truck",
+  "kettenreaktion-carwash": "A little blue car with a fox at the wheel rides through colorful foam in a car wash, a big colorful brush waiting beside it",
   "kettenreaktion-topple": "A round orange bunny in front of a row of things ready to topple: a crayon, a bottle and books",
   "kettenreaktion-track": "A wooden marble run with a bell, a cuckoo clock and a funnel, and three things to choose from",
   "kettenreaktion-water": "Water falls onto a water wheel above a pond with a duck, a stork and cattails",

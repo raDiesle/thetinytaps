@@ -59,6 +59,10 @@
   background: #ffe8b0;
 }
 
+.marble-play[data-level="carwash"] {
+  background: #bfe8ff;
+}
+
 .marble-svg {
   display: block;
   width: 100%;

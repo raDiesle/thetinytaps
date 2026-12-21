@@ -20,7 +20,8 @@ export type MarbleLevel =
   | "bath"
   | "farm"
   | "night"
-  | "tidy";
+  | "tidy"
+  | "carwash";
 
 export interface MarbleSettings {
   /**

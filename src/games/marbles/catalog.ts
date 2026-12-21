@@ -54,6 +54,7 @@ export const LEVELS: LevelEntry[] = [
   { id: "farm", emoji: "🐓", kind: "machines", seconds: 60, load: () => import("./FarmLevel").then((m) => m.FarmLevel) },
   { id: "night", emoji: "🌙", kind: "machines", seconds: 60, load: () => import("./NightLevel").then((m) => m.NightLevel) },
   { id: "tidy", emoji: "🧸", kind: "machines", seconds: 60, load: () => import("./TidyLevel").then((m) => m.TidyLevel) },
+  { id: "carwash", emoji: "🚗", kind: "machines", seconds: 60, load: () => import("./CarWashLevel").then((m) => m.CarWashLevel) },
   { id: "sneeze", emoji: "🤧", kind: "joinIn", seconds: 60, load: () => import("./SneezeLevel").then((m) => m.SneezeLevel) },
   { id: "pegs", emoji: "📍", kind: "joinIn", seconds: 65, load: () => import("./PegsLevel").then((m) => m.PegsLevel) },
   { id: "water", emoji: "🦆", kind: "joinIn", seconds: 60, load: () => import("./WaterLevel").then((m) => m.WaterLevel) },

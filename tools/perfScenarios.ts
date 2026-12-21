@@ -172,6 +172,7 @@ export const KETTEN_LEVELS = [
   "farm",
   "night",
   "tidy",
+  "carwash",
 ] as const;
 
 /** A marble run, started as a child does: the three things on the shelf tapped one after the other. */

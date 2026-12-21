@@ -222,6 +222,8 @@ export default {
   "kettenreaktion-space": "Una pista de canicas con aros luminosos pasa junto a un robot en la luna",
   "kettenreaktion-spacetrack": "Una pista de canicas entre las estrellas con aros luminosos, un ovni y una luna dormida",
   "kettenreaktion-tidy": "Una pelota de fútbol espera en lo alto de una rampa, junto a una caja azul de juguetes y un camión verde de juguete",
+  "kettenreaktion-carwash":
+    "Un cochecito azul con un zorro al volante pasa por espuma de colores en un lavado de coches, y a su lado espera un gran cepillo de colores",
   "kettenreaktion-topple": "Un conejito naranja y redondo está frente a un lápiz, una botella y unos libros, listos para caer uno tras otro",
   "kettenreaktion-track": "Una pista de canicas de madera con una campana, un reloj de cuco y un embudo, y tres cosas para elegir",
   "kettenreaktion-water": "El agua cae sobre una rueda de agua en un estanque con un pato, una cigüeña y juncos",

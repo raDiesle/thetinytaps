@@ -108,6 +108,7 @@ export const LEVEL_IDS: Record<string, readonly string[]> = {
     "farm",
     "night",
     "tidy",
+    "carwash",
     "sneeze",
     "pegs",
     "water",
