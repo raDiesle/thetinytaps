@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Badezimmer“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Baño",
   description: "Patito de goma, montaña de espuma y cadena del inodoro.",
   items: {
     luefter: { name: "ventilador", gender: "m", sentences: ["¡Zzz, zzz! El ventilador gira.", "El ventilador se lleva el vapor."] },

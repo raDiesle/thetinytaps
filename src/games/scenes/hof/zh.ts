@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Hof am Teich“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "池塘边的农家院",
   description: "农家院池塘边的鸭子、青蛙和小猪。",
   items: {
     sonne: { name: "太阳", sentences: ["太阳出来啦！", "太阳在笑。"] },

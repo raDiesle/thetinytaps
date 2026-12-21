@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Wald“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "森林",
   description: "小溪边林间空地上的猫头鹰、啄木鸟、小鹿和狐狸。",
   items: {
     sonne: { name: "太阳", sentences: ["阳光穿过大树照下来。", "太阳在笑。"] },

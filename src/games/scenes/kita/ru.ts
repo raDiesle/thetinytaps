@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kita“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Детский сад",
   description: "Куртки на крючках, кубики, сказка, обед и тихий час.",
   items: {
     wimpelkette: { name: "гирлянда из флажков", gender: "f", sentences: ["Разноцветные флажки качаются туда-сюда.", "Сегодня в детском саду праздник!"] },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { VideoRecorder } from "@/components/VideoRecorder";
-import { loadTexts } from "@/content/texts";
+import { loadEveryText } from "@/content/texts";
 import { OWN_NAMES, useAppLanguage } from "@/lib/language";
 import { chapterList, chapterText, srt } from "../captions";
 import { isRender, LivePlay, RenderPlay, usePicturesDecoded } from "../frames";
@@ -44,7 +44,7 @@ function useStoryVideo(book: ReadAloudBook, language: VideoLanguage) {
   useEffect(() => {
     let live = true;
     setMade(undefined);
-    loadTexts(language)
+    loadEveryText(language)
       .then(async () => {
         const pages = readPages(book, language);
         const voice = await loadStoryVoice(book, language, pages);

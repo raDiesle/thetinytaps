@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Badezimmer“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "बाथरूम",
   description: "रबर की बत्तख, झाग का पहाड़ और फ़्लश होता टॉयलेट।",
   items: {
     luefter: { name: "पंखा", gender: "m", sentences: ["घर्र-घर्र! पंखा घूमता है।", "पंखा भाप को बाहर उड़ाता है।"] },

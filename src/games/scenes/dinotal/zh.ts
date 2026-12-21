@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Dinotal“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "恐龙谷",
   description: "腕龙、三角龙、恐龙蛋，还有一只要打喷嚏的霸王龙。",
   items: {
     sonne: { name: "太阳", sentences: ["太阳暖暖地照着恐龙谷。", "太阳在笑。"] },

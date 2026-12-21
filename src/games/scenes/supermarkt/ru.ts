@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Supermarkt“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Супермаркет",
   description: "Касса пищит, тележка катится, фрукты на весах.",
   items: {
     schiebetuer: { name: "дверь", gender: "f", sentences: ["Вжух! Дверь открывается сама.", "Входит бабушка и машет рукой."] },

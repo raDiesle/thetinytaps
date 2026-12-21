@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kita“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "幼儿园",
   description: "挂衣服、搭积木、听故事、吃午饭和睡午觉。",
   items: {
     wimpelkette: { name: "彩旗", sentences: ["彩色的小旗子晃来晃去。", "今天幼儿园过节啦！"] },

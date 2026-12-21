@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Spielplatz“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Parque infantil",
   description: "Tobogán, columpio, balancín y arenero.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol brilla!", "El sol sonríe."] },

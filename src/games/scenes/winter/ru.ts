@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Winter“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Зима",
   description: "Снеговик, санки, коньки и сани с лошадкой в снегу.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Зимнее солнышко светит!", "Солнце улыбается. Но холодно!"] },

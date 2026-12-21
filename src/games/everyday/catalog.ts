@@ -1,0 +1,362 @@
+import { type LazyPart, lazyPart } from "@/lib/lazyPart";
+import type { StoryParents } from "./parents";
+import type { EverydayStory, StorySort } from "./stories";
+
+// Every story is a chunk of its own, loaded only when it is read: all forty stories' bodies with their picture texts
+// were some 66 KB gzip, and the parents' pages 18 KB more, which every visitor of the menu downloaded and ran first
+// (code review, December 2026; root CLAUDE.md, „Only what the visitor picks is loaded“). What the cards, the address
+// and „Weiter“ need before a story is loaded – its id, emoji and sort, whether it has a card, and its pages' ids (so the
+// built menu counts the pages with pictures, as the book will show them) – stands here, its title in `names.ts`.
+// `everyday.test.ts` checks the catalog against the stories themselves and that game code imports no story statically:
+// `stories.ts` (every story at once) is for tests, tools and the management page.
+
+/** A story as the menu knows it before its text is loaded. */
+export interface StoryEntry {
+  /** The story's id (`EverydayStory.id`). */
+  id: string;
+  /** The card's sign while its menu picture isn't made yet. */
+  emoji: string;
+  sort: StorySort;
+  /** Read only from its own address, no card, no trophy, no „Weiter“ (`EverydayStory.unlisted`). */
+  unlisted?: true;
+  /** Its pages' ids in reading order, separated by spaces – kept short, since every visitor of the menu loads them. */
+  pages: string;
+  /** Loads the story's own chunk. */
+  load: () => Promise<EverydayStory>;
+}
+
+/** Every story, in the order of `EVERYDAY_STORIES` (the cards' order within each sort, then the unlisted ones). */
+export const STORY_ENTRIES: StoryEntry[] = [
+  {
+    id: "krank",
+    emoji: "🤒",
+    sort: "arzt",
+    pages:
+      "heiss stirn messen piep zuhause waehlen schlucken becher tropfen hase nachtwach trost tuch schluck summen husten fische hasezuerst abhoeren ohren erklaeren lang wuetend schwer puzzle malen besuch buch morgen kita spielen",
+    load: () => import("./feelingIll").then((m) => m.FEELING_ILL),
+  },
+  {
+    id: "kinderarzt",
+    emoji: "🩺",
+    sort: "arzt",
+    pages:
+      "hose morgen fragen koffer herz hasezuerst ohr loewe fische lang zaehlen aufrufen ausziehen waage giraffe stethoskop hasehoeren atmen eigenesherz lampe weinen pause schoss haseohr aaah knie nochmal turm aufkleber tschuess doktor abend",
+    load: () => import("./checkUp").then((m) => m.CHECK_UP),
+  },
+  {
+    id: "pieks",
+    emoji: "💉",
+    sort: "arzt",
+    pages: "ehrlich teddy schoss pusten aerztin festhalten aua vorbei aussuchen geschafft teddyimpfen teddypflaster",
+    load: () => import("./littlePrick").then((m) => m.LITTLE_PRICK),
+  },
+  {
+    id: "krankenhaus",
+    emoji: "🏥",
+    sort: "arzt",
+    pages:
+      "erzaehlen fragen spielen packen abschied gross aufzug armband knopf tablett bett nacht hunger lesen ueben fahren maske pusten einschlafen warten aufwachen weh atmen eis laufen mama arzt heim verband ab spielplatz",
+    load: () => import("./hospital").then((m) => m.HOSPITAL),
+  },
+  {
+    id: "zahnarzt",
+    emoji: "🦷",
+    sort: "arzt",
+    pages:
+      "putzen zaehlen erzaehlen fragen hase lampe pfoteheben mama abend ankommen krokodil hallo verstecken stuhl hasefaehrt papazuerst schoss fahren spiegel maske zu krokodilmund eins pause weiter lack buerste winken selbst gaehnen",
+    load: () => import("./dentist").then((m) => m.DENTIST),
+  },
+  {
+    id: "knie",
+    emoji: "🩹",
+    sort: "arzt",
+    pages: "rennen stolpern weinen halten ruhig waschen aussuchen kleben schauen abziehen wieder",
+    load: () => import("./scrapedKnee").then((m) => m.SCRAPED_KNEE),
+  },
+  {
+    id: "wiederkommen",
+    emoji: "🧣",
+    sort: "abschied",
+    pages: "kommt spielen mantel traurig kuss versprechen winken halstuch essen lesen wecken",
+    load: () => import("./mamaComesBack").then((m) => m.MAMA_COMES_BACK),
+  },
+  {
+    id: "umzug",
+    emoji: "📦",
+    sort: "abschied",
+    pages:
+      "neuigkeit ansehen baum kisten eigene klebeband draussen teddy traurig tschuess wagen foto fremd auspacken bett lied aufwachen spielplatz fenster weg gleich kita erzaehlen weinen halten abschied idee besuch zeigen gutenacht",
+    load: () => import("./moving").then((m) => m.MOVING),
+  },
+  {
+    id: "verreisen",
+    emoji: "🧳",
+    sort: "abschied",
+    pages:
+      "schatz neuigkeit nein mond ueben packen mitnehmen kiesel monde tschuess winken traurig leer vorlesen mond_abend streichen malen anruf zeigen zweiter turm wut weinen mond_hilft letzter warten zurueck kiesel_zurueck erzaehlen brummen gute_nacht",
+    load: () => import("./papaAway").then((m) => m.PAPA_AWAY),
+  },
+  {
+    id: "lotta",
+    emoji: "👋",
+    sort: "abschied",
+    pages:
+      "bald traurig wer ansehen lieblings gleise sandkasten emil malen foto tschuess gutenacht erste haken laut bruno vermissen nein weinen bein hallo lok abend morgen bild ella kitakind besuch spielen winken herz",
+    load: () => import("./byeLotta").then((m) => m.BYE_LOTTA),
+  },
+  {
+    id: "schatten",
+    emoji: "🔦",
+    sort: "angst",
+    pages: "gutenacht schatten kommt nachsehen taschenlampe bademantel hase baer wache einschlafen",
+    load: () => import("./shadow").then((m) => m.SHADOW),
+  },
+  {
+    id: "traum",
+    emoji: "🌙",
+    sort: "angst",
+    pages: "nacht licht halten erzaehlen atmen kissen teddy summen malen hut",
+    load: () => import("./badDream").then((m) => m.BAD_DREAM),
+  },
+  {
+    id: "gewitter",
+    emoji: "⛈️",
+    sort: "angst",
+    pages: "dunkel blitz mama ohren erklaeren zaehlen weiter hoehle drinnen regenbogen",
+    load: () => import("./thunder").then((m) => m.THUNDER),
+  },
+  {
+    id: "silvester",
+    emoji: "🎆",
+    sort: "angst",
+    pages: "erzaehlen knall ernst ohren zimmer fenster farben muede schlafen morgen",
+    load: () => import("./newYear").then((m) => m.NEW_YEAR),
+  },
+  {
+    id: "schwimmbad",
+    emoji: "🏊",
+    sort: "angst",
+    pages: "ankommen rand pfote fragen rein blubber spritzer nochmal dusche handtuch",
+    load: () => import("./pool").then((m) => m.POOL),
+  },
+  {
+    id: "hund",
+    emoji: "🐕",
+    sort: "angst",
+    pages: "park verstecken arm zuschauen fragen okay klein darf schnuppern streicheln",
+    load: () => import("./bigDog").then((m) => m.BIG_DOG),
+  },
+  {
+    id: "besuch",
+    emoji: "🧔",
+    sort: "angst",
+    pages: "kommt verstecken schauen turm naeher klotz hoch waehlen winken",
+    load: () => import("./visitor").then((m) => m.VISITOR),
+  },
+  {
+    id: "zuschauen",
+    emoji: "👫",
+    sort: "angst",
+    pages: "ankommen festhalten schauen zuschauen sand buddeln bagger kuchen heim",
+    load: () => import("./justWatching").then((m) => m.JUST_WATCHING),
+  },
+  {
+    id: "fest",
+    emoji: "🎉",
+    sort: "angst",
+    pages: "ankommen voll zuviel leise kammer buch zurueck schoss kerzen muede schlafen",
+    load: () => import("./familyParty").then((m) => m.FAMILY_PARTY),
+  },
+  {
+    id: "wut",
+    emoji: "🌋",
+    sort: "wut",
+    pages: "bauen kaputt stampfen daneben werfen kissen pusten ruhig kuscheln neu",
+    load: () => import("./anger").then((m) => m.ANGER),
+  },
+  {
+    id: "hauen",
+    emoji: "✋",
+    sort: "wut",
+    pages: "sandkasten wegnehmen haut halten traurig pusten kuehl zeigen meins graben stolz",
+    load: () => import("./noHitting").then((m) => m.NO_HITTING),
+  },
+  {
+    id: "abwechseln",
+    emoji: "🛝",
+    sort: "wut",
+    pages: "ankommen nur_eine jetzt schwer vorschlag zaehlen zehn schaukeln fuer_tapsi zurueck lachen",
+    load: () => import("./takingTurns").then((m) => m.TAKING_TURNS),
+  },
+  {
+    id: "wiedergut",
+    emoji: "🏰",
+    sort: "wut",
+    pages: "bauen schaufel schubsen kaputt abstand atmen sagen eimer neu muschel",
+    load: () => import("./makingUp").then((m) => m.MAKING_UP),
+  },
+  {
+    id: "allein",
+    emoji: "🧩",
+    sort: "wut",
+    pages: "jacke klemmt wirft wartet fragen nochmal zipp geschafft puzzle hilfst",
+    load: () => import("./allByMyself").then((m) => m.ALL_BY_MYSELF),
+  },
+  {
+    id: "anschnallen",
+    emoji: "🚗",
+    sort: "unterwegs",
+    pages: "packen bescheid steif sehen wahl klettern klick teddy fahren ankommen stolz",
+    load: () => import("./buckleUp").then((m) => m.BUCKLE_UP),
+  },
+  {
+    id: "fliegen",
+    emoji: "✈️",
+    sort: "unterwegs",
+    pages:
+      "packen ball decke rein raus loewe gross tunnel wieder fenster warten idee einsteigen gurt start trinken wolken lang weinen schlafen landen selbst rumms bett meer strandball heimweh schlaefe muschel ohren zuhause",
+    load: () => import("./flying").then((m) => m.FLYING),
+  },
+  {
+    id: "geschwister",
+    emoji: "👶",
+    sort: "alltag",
+    pages:
+      "neuigkeit waechst tritt foto bettchen strampler spielen lieb plan los backen vermissen anruf umarmen winzig finger broetchen daheim warten babysein wiegen turm darf stampfen jetztich brunozeit windel summen kinderwagen laecheln alle",
+    load: () => import("./newSibling").then((m) => m.NEW_SIBLING),
+  },
+  {
+    id: "anziehen",
+    emoji: "👕",
+    sort: "alltag",
+    pages: "aufwachen spielen windel frisch hose zwei kopf da socken stiefel spiegel schnee",
+    load: () => import("./gettingDressed").then((m) => m.GETTING_DRESSED),
+  },
+  {
+    id: "windel",
+    emoji: "🚽",
+    sort: "alltag",
+    pages:
+      "nass spuelen winken bauch hut teddy buch nichts aussuchen leicht pfuetze wischen turm nein weinen pause warten nochmal lauschen rufen geschafft tanz ausleeren haende grosses spielplatz reisetopf manchmal nachtwindel morgen",
+    load: () => import("./byeNappy").then((m) => m.BYE_NAPPY),
+  },
+  {
+    id: "probieren",
+    emoji: "🥦",
+    sort: "alltag",
+    pages: "tisch brokkoli baeh schauen riechen tippen lecken papa wieder beissen genug",
+    load: () => import("./tasting").then((m) => m.TASTING),
+  },
+  { id: "krallen", emoji: "✂️", sort: "alltag", pages: "lang nein hase dran zaehlen feile morgen andere", load: () => import("./claws").then((m) => m.CLAWS) },
+  {
+    id: "sonnencreme",
+    emoji: "🧴",
+    sort: "alltag",
+    pages: "sonne kalt selbst punkte verreiben raus schatten nochmal",
+    load: () => import("./sunCream").then((m) => m.SUN_CREAM),
+  },
+  {
+    id: "troesten",
+    emoji: "🧸",
+    sort: "alltag",
+    pages: "rutschen aua schauen fragen teddy streicheln pflaster lachen erzaehlen freuen",
+    load: () => import("./comforting").then((m) => m.COMFORTING),
+  },
+  {
+    id: "geschenk",
+    emoji: "🎁",
+    sort: "alltag",
+    pages: "ball einpacken tuer schwer geben auspacken freut kuchen tuete seifenblasen",
+    load: () => import("./present").then((m) => m.PRESENT),
+  },
+  {
+    id: "verschieden",
+    emoji: "🌈",
+    sort: "alltag",
+    pages: "gruppe gross brille sprachen schwanz raeder ball hoch tunnel zug kreis",
+    load: () => import("./different").then((m) => m.DIFFERENT),
+  },
+  {
+    id: "stopp",
+    emoji: "✋",
+    sort: "alltag",
+    pages: "kitzeln zuviel haende atmen bestimmen fuesse spielen brunostopp turm",
+    load: () => import("./stopMeansStop").then((m) => m.STOP_MEANS_STOP),
+  },
+  {
+    id: "nachhause",
+    emoji: "🛝",
+    sort: "alltag",
+    pages: "rutschen bald nein benennen eins zwei tschuess eimer schleichen buch",
+    load: () => import("./homeTime").then((m) => m.HOME_TIME),
+  },
+  {
+    id: "aufwachen",
+    emoji: "🥱",
+    sort: "alltag",
+    pages: "wach nein still schoss vorhang apfel laecheln spielen",
+    load: () => import("./wakingUp").then((m) => m.WAKING_UP),
+  },
+  {
+    id: "hase",
+    emoji: "🐰",
+    sort: "alltag",
+    pages: "fehlt weint ernst bett sofa halstuch schlafen baeckerei regal druecken",
+    load: () => import("./lostBunny").then((m) => m.LOST_BUNNY),
+  },
+  {
+    id: "hoppel",
+    emoji: "🐇",
+    sort: "abschied",
+    unlisted: true,
+    pages: "alt still gestorben weh weinen kiste begraben zurueck erinnern blume",
+    load: () => import("./hoppel").then((m) => m.HOPPEL),
+  },
+  {
+    id: "zweizuhause",
+    emoji: "🏠",
+    sort: "abschied",
+    unlisted: true,
+    pages:
+      "rot blau lieb schuld neu bett regal fremd da woche packen abholen nein knien frage beide fluestern vermissen anrufen auchpapa malen warten kommen bild wunsch antwort winken lied schlafen",
+    load: () => import("./twoHomes").then((m) => m.TWO_HOMES),
+  },
+];
+
+/** A story's page ids from its entry, in reading order. */
+export const pageIdsOf = (entry: StoryEntry) => entry.pages.split(" ");
+
+/** Everything one story's book needs: the story and, where it has one, its parents' page (U-25) with the shared study. */
+export interface LoadedStory {
+  story: EverydayStory;
+  parents?: StoryParents;
+  /** The study every parents' page ends with (`READ_TOGETHER_STUDY`). */
+  study: StoryParents["sources"][number];
+}
+
+/** The parents' pages of every story, one chunk shared by all stories, loaded with the first one read. */
+const parentsPart = lazyPart(() => import("./parents"));
+
+const parts = new Map<string, LazyPart<LoadedStory>>();
+const partOf = (entry: StoryEntry) => {
+  let part = parts.get(entry.id);
+  if (!part) {
+    part = lazyPart(() =>
+      Promise.all([entry.load(), parentsPart.load()]).then(([story, { PARENTS, READ_TOGETHER_STUDY }]) => ({
+        story,
+        parents: PARENTS[story.id],
+        study: READ_TOGETHER_STUDY,
+      })),
+    );
+    parts.set(entry.id, part);
+  }
+  return part;
+};
+
+/** A story with its parents' page, loaded once (the same promise every time, as `use()` needs). */
+export const loadStory = (entry: StoryEntry): Promise<LoadedStory> => partOf(entry).load();
+
+/** Fetches a story ahead, quietly: a failure (offline) leaves it to the tap, which shows the loading paper and tries again. */
+export function prefetchStory(entry: StoryEntry | undefined) {
+  if (entry) loadStory(entry).catch(() => {});
+}

@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Zoo“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Зоопарк",
   description: "Лев, слон и пингвины в зоопарке.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Солнце светит!", "Солнце улыбается."] },

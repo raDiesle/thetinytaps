@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Dinotal“ in English. */
 export const EN: SceneTranslation = {
-  title: "Dino Valley",
   description: "Brachiosaurus, triceratops, dino eggs and a T. rex who has to sneeze.",
   items: {
     sonne: { name: "sun", sentences: ["The sun shines warmly into Dino Valley.", "The sun is smiling."] },

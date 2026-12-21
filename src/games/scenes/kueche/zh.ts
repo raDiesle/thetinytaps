@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Küche“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "厨房",
   description: "锅里咕嘟咕嘟，吐司跳出来，蛋糕越长越高。",
   items: {
     schrank: { name: "碗柜", sentences: ["柜门打开了。里面有杯子！", "叮当，叮当！杯子跳起来。"] },

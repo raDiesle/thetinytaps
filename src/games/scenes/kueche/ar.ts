@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Küche“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "المطبخ",
   description: "القدر يغلي، والمحمصة تقفز، والكعكة تنتفخ.",
   items: {
     schrank: { name: "الخزانة", gender: "f", sentences: ["الأبواب تفتح. هنا الأكواب!", "طن، طن! الأكواب تقفز."] },

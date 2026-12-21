@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kinderarzt“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "У доктора",
   description: "Весы, стетоскоп и в конце наклейка.",
   items: {
     mobile: { name: "мобиль", gender: "m", sentences: ["Мобиль кружится. Динь-динь!", "Облачко, звёздочка и месяц качаются."] },

@@ -7,7 +7,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Unterwasser“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Bajo el mar",
   description: "Ballena, pulpo y cofre del tesoro en el mar.",
   items: {
     leuchtturm: { name: "faro", gender: "m", sentences: ["El faro brilla mucho.", "Así los barcos encuentran el camino."] },

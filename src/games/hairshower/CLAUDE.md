@@ -27,7 +27,7 @@ sand in the hair and with clean hair.
   (`first="en"`, dev tags `D…`/`Dk…`, `level="dusche"` so its trophy is its own, named in `trophyNames.ts`).
 - `names.ts`: the story's title and its name in the book's choice, in all seven languages.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the story in the other languages (`StoryTranslation`), loaded only
-  with `texts-<language>.ts` (`hairShower`) – never imported by the game.
+  with `texts-<language>-chapters.ts` (the part „chapters“, loaded with the stories' pages) (`hairShower`) – never imported by the game.
 
 ## Rules
 

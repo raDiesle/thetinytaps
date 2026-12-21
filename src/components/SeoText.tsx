@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useAppLanguage } from "@/lib/language";
 import { isCrawler } from "@/lib/locale";
-import { type PageWords, seoWords } from "@/lib/seoText";
+import { type PageWords, useSeoWords as useWords } from "@/lib/seoText";
 
 /**
  * Below the first screen of a menu, for grown-ups who scroll down: what the page is, in the words search
@@ -19,11 +19,11 @@ export function SeoText() {
   );
 }
 
-/** The page's words for search engines, in the app language where it has them. */
+/** The page's words for search engines, in the app language where it has them; they come after the page (seoText.ts). */
 function useSeoWords() {
   const { pathname } = useLocation();
   const { id } = useAppLanguage();
-  return seoWords(pathname, id);
+  return useWords(pathname, id);
 }
 
 /**

@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Winter-Baustelle“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Obra en invierno",
   description: "Quitanieves, muñeco de nieve y trineo en la obra nevada.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol de invierno brilla!", "El sol sonríe, pero hace frío."] },

@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Dinotal“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "وادي الديناصورات",
   description: "البراكيوصور والترايسيراتوبس وبيض الديناصورات وتيرانوصور يعطس.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["الشمس تشرق دافئة على وادي الديناصورات.", "الشمس تبتسم."] },

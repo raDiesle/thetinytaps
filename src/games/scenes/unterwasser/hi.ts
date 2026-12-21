@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Unterwasser“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "समुद्र के अंदर",
   description: "समुद्र में व्हेल, ऑक्टोपस और ख़ज़ाने का संदूक।",
   items: {
     leuchtturm: { name: "लाइटहाउस", gender: "m", sentences: ["लाइटहाउस तेज़ चमकता है।", "ऐसे जहाज़ों को रास्ता मिलता है।"] },

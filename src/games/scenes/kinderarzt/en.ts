@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kinderarzt“ in English. */
 export const EN: SceneTranslation = {
-  title: "Doctor",
   description: "Scale, stethoscope and a sticker at the end.",
   items: {
     mobile: { name: "mobile", sentences: ["The mobile turns. Ping, ping!", "The cloud, the star and the moon swing."] },

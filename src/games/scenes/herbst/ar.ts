@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Herbst“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "الخريف",
   description: "أوراق ملونة ويقطين وطائرة ورقية في الريح.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["شمس الخريف تشرق!", "الشمس تبتسم.", "الشمس ما زالت تدفئ قليلًا."] },

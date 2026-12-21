@@ -52,6 +52,8 @@ import {
   PICTURE_IN_CODE,
   sceneModuleFor,
   sceneModules,
+  startHealer,
+  storyModulesFor,
   textsPreload,
 } from "./pageStart";
 import { type AltTexts, picturesOf, SHARE_FOLDER, SHARE_SIZE, shareFile, sharedPicture, shareNames } from "../src/content/sharePictures";
@@ -504,7 +506,7 @@ const sendOn = (language: SeoLanguage, target: string) =>
 
 /**
  * The chunks a page needs beyond the start's, as `<link rel="modulepreload">` tags (`preloadsOf`): its own page's code,
- * and on a picture of Lebendige Bilder that picture's chunk (App.tsx and ScenePage load them lazily, so without these
+ * on a picture of Lebendige Bilder that picture's chunk, and on a story of the Everyday Stories that story's and its parents' pages' (App.tsx, ScenePage and EverydayGame load them lazily, so without these
  * tags they were fetched only after the start's code had run, one round trip after another). And `textsOf`, which puts the script into a page's head that fetches the texts of the language the visitor
  * will play in (textsPreload) – the browser's, not the address's: a German page played in English needs the English
  * texts, an English page played in German none. They come down together with the start's code, while the page's title
@@ -516,6 +518,7 @@ async function pagePreloads(template: string, built: Built) {
   const modules = pageModules(app);
   const textsParts = pageTextsParts(app);
   const scenes = sceneModules(await readFile(join(ROOT, "src/games/scenes/catalog.ts"), "utf8"));
+  const stories = sceneModules(await readFile(join(ROOT, "src/games/everyday/catalog.ts"), "utf8"));
   const linked = new Set([...template.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]));
   const chunkOf = (name: string) => {
     const found = built.chunkOf(name);
@@ -544,7 +547,9 @@ async function pagePreloads(template: string, built: Built) {
       // A picture of Lebendige Bilder needs its own chunk too, which ScenePage would ask for only once it runs.
       const scene = sceneModuleFor(page.path, scenes);
       if (module === "ScenePage" && !scene) throw new Error(`build: no picture of src/games/scenes/catalog.ts is at ${page.path}`);
-      const urls = new Set([...(module ? await unlinked(chunkOf(module)) : []), ...(scene ? await unlinked(chunkOf(scene)) : [])]);
+      // A story of the Everyday Stories likewise, with the parents' pages it ends with.
+      const story = (await Promise.all(storyModulesFor(page.path, stories).map((name) => unlinked(chunkOf(name))))).flat();
+      const urls = new Set([...(module ? await unlinked(chunkOf(module)) : []), ...(scene ? await unlinked(chunkOf(scene)) : []), ...story]);
       return [...urls].map((url) => `<link rel="modulepreload" crossorigin href="${url}">`);
     },
     textsOf: (html: string, address: SeoLanguage, path?: string) => {
@@ -855,7 +860,9 @@ const BUILD_TIME_TAG = `<meta name="build-time" content="${new Date().toISOStrin
 const bundled = replaceOnce(await (site.get("index.html") as Blob).text(), '<link rel="stylesheet"', `${fontPreload}<link rel="stylesheet"`);
 // With the media host, the browser opens its connection early: a game's first line comes from there.
 const mediaLinks = mediaOrigin() ? [`<link rel="preconnect" href="${mediaOrigin()}" crossorigin />`] : [];
-const template = replaceOnce(bundled, "</head>", `${[BUILD_TIME_TAG, ...APP_LINKS, ...mediaLinks, ...ANALYTICS].join("")}</head>`);
+// The start's healer stands first in the head, so it hears a start script or stylesheet failing (startHealer).
+const healed = replaceOnce(bundled, "<head>", `<head>${startHealer()}`);
+const template = replaceOnce(healed, "</head>", `${[BUILD_TIME_TAG, ...APP_LINKS, ...mediaLinks, ...ANALYTICS].join("")}</head>`);
 site.set("index.html", template);
 const changed = await writeSite(site);
 const built = walkOut(site);

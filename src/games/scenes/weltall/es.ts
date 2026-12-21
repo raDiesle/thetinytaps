@@ -7,7 +7,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Weltall“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Espacio",
   description: "En la Luna, con cohete, ovni y planetas en el cielo.",
   items: {
     erde: { name: "Tierra", gender: "f", sentences: ["¡Hola, Tierra! Ahí vivimos.", "La Tierra gira.", "La Tierra es azul y verde."] },

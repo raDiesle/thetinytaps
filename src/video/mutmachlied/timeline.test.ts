@@ -142,7 +142,7 @@ test.each(SONG_WRITTEN)("%s: the intro's cover and the thumbnail name the song a
 // Tests load every language's texts up front, the rendered page only the app language's.
 test("the video page loads its language's texts before the render starts, and fetches its song by its own address", () => {
   const page = readFileSync(join(import.meta.dir, "EncourageSongVideo.tsx"), "utf8");
-  expect(page).toContain("loadTexts(video.language)");
+  expect(page).toContain("loadEveryText(video.language)");
   const sound = readFileSync(join(import.meta.dir, "sound.ts"), "utf8");
   expect(sound).not.toContain("downloadMusic(");
 });

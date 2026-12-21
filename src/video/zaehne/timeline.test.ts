@@ -149,7 +149,7 @@ test.each(VIDEOS)("$language: the background song is low while the voice speaks 
 // Tests load every language's texts up front, the rendered page only the app language's (3 December 2026, the Tidy-Up Song).
 test("the video page loads its language's texts and sets its child before the render starts", () => {
   const page = readFileSync(join(import.meta.dir, "TeethSongVideo.tsx"), "utf8");
-  expect(page).toContain("loadTexts(video.language)");
+  expect(page).toContain("loadEveryText(video.language)");
   expect(page).toContain("update({ figure: video.child })");
 });
 

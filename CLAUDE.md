@@ -279,12 +279,18 @@ In a fresh worktree run `bun install` first.
   A visit downloads only its own language: such a file is imported only by `src/content/texts/texts-<lang>.ts` (one chunk
   per language, loaded before the first screen; the service worker keeps only the languages played), and the game's
   table fills from there with `byLanguage(…)` – never import it from game code, or every visitor downloads it
-  (`texts.test.ts` checks this). A game whose translations are big (Was gehört zusammen?, Gefühle, Kleine Abenteuer)
-  keeps them in a part of its own, `texts-<lang>-<part>.ts` (`PART_MODULES` in `src/content/texts/index.ts`), loaded
-  with its page by `withTexts(part, …)` in `App.tsx`, never in the language's chunk the first screen waits for (that
-  chunk was 88 KB gz in English and 112 KB in Russian and Hindi, now 56 and 73): a new big game's translations go into
-  such a part, another page that shows them loads the part too, and tests and tools load everything with
-  `loadEveryText`. Inline texts stay in the code with all their languages: moving them into the language
+  (`texts.test.ts` checks this). A game whose translations are big (Was gehört zusammen?, Gefühle, Kleine Abenteuer,
+  Lebendige Bilder's pictures, the stories told in chapters) keeps them in a part of its own, `texts-<lang>-<part>.ts`
+  (`PART_MODULES` in `src/content/texts/index.ts`), loaded with its page by `withTexts(part, …)` in `App.tsx` (the
+  pictures' pages in `catalog.ts`), never in the language's chunk the first screen waits for: a new big game's
+  translations go into such a part, another page that shows them loads the part too (the management page loads the
+  stories' part for its voice list), what other pages name stays in the chunk (the pictures' titles, `titles.<lang>.ts`),
+  and tests, tools and the video pages load everything with `loadEveryText`. The words for search engines
+  (`seo.<lang>.ts`) are the part „seo“ of every language, no page's: a built page holds its own words already, so the app
+  fetches them after the page has loaded (`useSeoWords` in `src/lib/seoText.ts`, which the title, `SeoHead`, `SeoText`
+  and the menu's search follow; a crawler gets them before the first screen, `loadAppLanguage`), and the title waits for
+  them rather than showing another first. The chunk the first screen waits for was 88 KB gz in English and 112 KB in
+  Russian and Hindi, then 90 and 123 again by December 2026, and after these parts 12 (English) to 17 KB (Russian). Inline texts stay in the code with all their languages: moving them into the language
   chunks at build time was tried (October 2026) and saved too little for what it cost (the app waiting for its
   language, a reload on every switch, a build step), so don't do it again.
   A text without a translation shows in its first language – German for the older texts, English for what is new
@@ -1079,7 +1085,15 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
 - Updates: a page opened online always comes from the network, so it runs the newest build; the service worker answers
   it from its cache only offline, on an error status or after 3 s without an answer (`src/sw.js`, `sw.test.ts`). Never
   answer pages from the cache first: phones then kept the old build through several reloads, until the new worker had
-  downloaded every file in the background (user feedback, November 2026).
+  downloaded every file in the background (user feedback, November 2026). „From the network“ means past the browser's
+  own cache too: GitHub Pages lets it keep a page for 10 minutes, so the worker asks an ordinary visit's page with
+  `cache: "no-cache"` (a 304 when unchanged), and a broken page GitHub served for a few minutes otherwise stayed on
+  returning visitors' screens. **A visitor never has to reload by hand** (user request, 21 December 2026: „i do not
+  want to tell users to hard reload“): every built page starts with `startHealer` (`tools/pageStart.ts`), which, when
+  one of the site's own start scripts, preloads or stylesheets fails before the page has loaded, fetches the page past
+  every cache and starts it again – at most once a minute, so a file that stays missing never loops
+  (`pageStart.test.tsx`, `sw.test.ts`). A new way a start can fail is healed there, never answered with a note asking
+  the visitor to reload.
   An installed app that stays open looks for a new version every hour and when it comes back, and restarts with it
   only between games, while it is in the background on a menu: menu pages call `useUpdateBetweenGames()`
   (`src/lib/pwa.ts`) – a new menu page does too, a game never. Never restart or reload on a tap: restarting when a
@@ -1398,8 +1412,8 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   (`SEO_LANGUAGES` = `APP_LANGUAGES`: the pages are part
   of being found, A-22 – English since October, the other five since November 2026, user request). A new entry or a
   changed meaning gets its lines in all seven in the same commit, like every text: a page missing a language would
-  leave a hole in the hreflang set. The texts themselves never go into the start's code: `seo.de.ts` is loaded with
-  the German language chunk (`texts-de.ts`) and read by the build and tests through `tools/seoPages.ts` – kept in
+  leave a hole in the hreflang set. The texts themselves never go into the start's code: `seo.<lang>.ts` is loaded as
+  the language's part „seo“ after the page (`texts-<lang>-seo.ts`, see Language) and read by the build and tests through `tools/seoPages.ts` – kept in
   `seo.ts`, the German texts of every page were 200 KB of the service worker's start and pushed it over its 1.6 MB
   (December 2026; `texts.test.ts` fails when a `seo.<lang>.ts` is imported elsewhere). **Every new feature updates the search texts in the same commit, unasked** (user
   decision, 22 November 2026): not only the page's text but its `title` and `description` too – they become the

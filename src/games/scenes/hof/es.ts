@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Hof am Teich“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Granja del estanque",
   description: "Pato, rana y cerditos junto al estanque de la granja.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol brilla!", "El sol sonríe."] },

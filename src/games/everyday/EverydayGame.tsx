@@ -1,18 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, use, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
-import { ChapterBook, withPictures } from "@/components/ChapterBook";
+import { ChapterBook } from "@/components/ChapterBook";
 import type { NextLevel } from "@/components/GameEnd";
+import { PageLoading } from "@/components/PageLoading";
 import type { ParentsNote } from "@/components/ParentsPage";
 import { GameShell, type GameMode, useLeaveGame, useLevelOnScreen } from "@/components/GameShell";
 import { useGameSettings } from "@/lib/common";
 import { useAppLanguage, useT } from "@/lib/language";
+import { PROD } from "@/lib/buildInfo";
 import { afterPageMotion } from "@/lib/pageMotion";
+import { savesData } from "@/lib/pwa";
 import { stepIndexInAddress } from "@/lib/stepAddress";
-import { EVERYDAY_TITLE, pagesLabel, SORTS } from "./names";
+import { type LoadedStory, loadStory, pageIdsOf, prefetchStory, STORY_ENTRIES, type StoryEntry } from "./catalog";
+import { EVERYDAY_TITLE, pagesLabel, SORTS, STORY_TITLES } from "./names";
 import { sortToOpen } from "./openSort";
 import { DEFAULT_EVERYDAY_SETTINGS, EVERYDAY_SETTINGS_KEY } from "./settings";
-import { EVERYDAY_STORIES, type EverydayStory, pagesOf, type StorySort, titleOf } from "./stories";
-import { PARENTS, READ_TOGETHER_STUDY } from "./parents";
+import type { EverydayStory, StorySort } from "./stories";
 import { EVERYDAY_PARENTS, EVERYDAY_TRANSLATIONS, EVERYDAY_VOICE, picturesOf } from "./story";
 import previews from "./vorschau/*.webp?glob";
 
@@ -20,17 +23,25 @@ import previews from "./vorschau/*.webp?glob";
 const SORT_ORDER = Object.keys(SORTS) as StorySort[];
 
 /**
+ * How many pages a story's book shows, counted from the catalog's page ids, so the menu needs no story's text: in the
+ * built site only the pages with a picture made, in the dev server all – as `withPictures` leaves them to `ChapterBook`.
+ */
+const shownPages = (entry: StoryEntry) => {
+  const pictureOf = picturesOf(entry.id);
+  return pageIdsOf(entry).filter((id) => !PROD || pictureOf(id)).length;
+};
+
+/**
  * The stories players see: in the built site only those with a picture made (a story whose pictures all wait stays out,
  * root CLAUDE.md), in the dev server all of them with their placeholders; sorted by sort.
  */
-const PLAYED = EVERYDAY_STORIES.filter((story) => withPictures(story.chapters, picturesOf(story.id)).length > 0).sort(
-  (a, b) => SORT_ORDER.indexOf(a.sort) - SORT_ORDER.indexOf(b.sort),
-);
+const PLAYED = STORY_ENTRIES.filter((entry) => shownPages(entry) > 0).sort((a, b) => SORT_ORDER.indexOf(a.sort) - SORT_ORDER.indexOf(b.sort));
 
-/** Each story's number of pages as its book shows them (`withPictures`, as `ChapterBook` reads it). */
-const PAGE_COUNT: Record<string, number> = Object.fromEntries(
-  PLAYED.map((story) => [story.id, withPictures(story.chapters, picturesOf(story.id)).reduce((sum, c) => sum + c.pages.length, 0)]),
-);
+/** Each story's number of pages as its book shows them. */
+const PAGE_COUNT: Record<string, number> = Object.fromEntries(PLAYED.map((entry) => [entry.id, shownPages(entry)]));
+
+/** A story's title, in every app language (`names.ts`). */
+const titleOf = (entry: { id: string }) => STORY_TITLES[entry.id];
 
 /**
  * „Everyday Stories“ (idea U-01): one card per story with its picture, grouped by sort („On the go“, „Fear“ …, named once
@@ -53,7 +64,18 @@ export function EverydayGame() {
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
   useGlideToSort();
   return (
-    <GameShell previews={previews} title={t(EVERYDAY_TITLE)} modes={modes} mode={story?.id} onMode={(id) => update({ story: id })}>
+    <GameShell
+      previews={previews}
+      title={t(EVERYDAY_TITLE)}
+      modes={modes}
+      mode={story?.id}
+      onMode={(id) => update({ story: id })}
+      // A tap on a card waits a moment for its story's text, so the book is drawn before the page turns to it.
+      prepare={(id) => {
+        const entry = PLAYED.find((s) => s.id === (id ?? story?.id)) ?? story;
+        return entry ? loadStory(entry) : Promise.resolve();
+      }}
+    >
       {story && <Stories key={story.id} first={story} />}
     </GameShell>
   );
@@ -95,7 +117,7 @@ const LISTED = PLAYED.filter((story) => !story.unlisted);
  * order, after the last the first, shown with its card's picture. The address names the story on screen. An unlisted
  * story ends without „Weiter“ and without a trophy: parents who looked for it read it, and it leads nowhere else.
  */
-function Stories({ first }: { first: EverydayStory }) {
+function Stories({ first }: { first: StoryEntry }) {
   const t = useT();
   const [run, setRun] = useState({ id: first.id, n: 0 });
   useLevelOnScreen(run.id);
@@ -107,27 +129,43 @@ function Stories({ first }: { first: EverydayStory }) {
     onNext: () => setRun((r) => ({ id: following.id, n: r.n + 1 })),
     picture: previews[`${following.id}.webp`],
   };
-  return <EverydayPlay key={run.n} story={story} next={next} fromStart={run.n > 0} />;
+  // „Weiter“ should not wait for the next story's text: fetched while this one is read, so its book is drawn at once.
+  useEffect(() => {
+    if (following && !savesData()) prefetchStory(following);
+  }, [following]);
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <LoadedPlay key={run.n} entry={story} next={next} fromStart={run.n > 0} />
+    </Suspense>
+  );
+}
+
+/** A story's book once its text is there: the menu's tap and „Weiter“ fetch it ahead, a link waits on the loading paper. */
+function LoadedPlay({ entry, ...props }: { entry: StoryEntry; next?: NextLevel; fromStart: boolean }) {
+  return <EverydayPlay loaded={use(loadStory(entry))} {...props} />;
 }
 
 /**
  * A story's parents' page (U-25) in the app language: its translated points where the language has them, else the
  * English ones; its sources as they are, and last the study the advice to read it together comes from.
  */
-function parentsOf(story: EverydayStory, language: string): ParentsNote | undefined {
-  const own = PARENTS[story.id];
+function parentsOf({ story, parents: own, study }: LoadedStory, language: string): ParentsNote | undefined {
   if (!own) return undefined;
   const translated = language === "en" ? own.points : EVERYDAY_PARENTS[language as keyof typeof EVERYDAY_PARENTS]?.[story.id];
-  return { points: translated ?? own.points, sources: [...own.sources, READ_TOGETHER_STUDY], lang: translated ? undefined : "en" };
+  return { points: translated ?? own.points, sources: [...own.sources, study], lang: translated ? undefined : "en" };
 }
 
+/** Every page of a story, in reading order. */
+const pagesOf = (story: EverydayStory) => story.chapters.flatMap((c) => c.pages);
+
 /** One story read as a book; „Nochmal“ at its end opens it again from its first page, the corner goes back to the cards. */
-function EverydayPlay({ story, next, fromStart }: { story: EverydayStory; next?: NextLevel; fromStart: boolean }) {
+function EverydayPlay({ loaded, next, fromStart }: { loaded: LoadedStory; next?: NextLevel; fromStart: boolean }) {
+  const { story } = loaded;
   const leave = useLeaveGame();
   const t = useT();
   const { id: language } = useAppLanguage();
   const pictureOf = useMemo(() => picturesOf(story.id), [story.id]);
-  const note = parentsOf(story, language);
+  const note = parentsOf(loaded, language);
   // A link to one of its pages (`?seite=4`) opens it there, the step after its last page its parents' page; else it
   // starts on its first page. A story „Weiter“ went on to starts on its first page, whatever the address said before.
   const [opened] = useState(() => (fromStart ? 0 : (stepIndexInAddress(pagesOf(story).length + (note ? 1 : 0)) ?? 0)));

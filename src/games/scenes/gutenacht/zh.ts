@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Gute Nacht“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "晚安",
   description: "大家都说晚安——直到房间黑下来。",
   items: {
     lichterkette: { name: "彩灯串", sentences: ["彩灯串亮着好多颜色。晚安，小彩灯！", "小灯一盏一盏地熄灭了。"] },

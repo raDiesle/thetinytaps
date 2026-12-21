@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Flughafen & Bahnhof“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "एयरपोर्ट और स्टेशन",
   description: "एयरपोर्ट और रेलवे स्टेशन पर हवाई जहाज़, ट्रेन और सामान की बेल्ट।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

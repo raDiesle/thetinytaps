@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kita“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "الروضة",
   description: "السترات على المشاجب وركن المكعبات والقصة والغداء وقيلولة الظهر.",
   items: {
     wimpelkette: { name: "سلسلة الأعلام", gender: "f", sentences: ["الأعلام الملونة تتمايل هنا وهناك.", "اليوم حفلة في الروضة!"] },

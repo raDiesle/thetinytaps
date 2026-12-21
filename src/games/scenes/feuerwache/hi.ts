@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Feuerwache“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "फ़ायर स्टेशन",
   description: "फ़ायर स्टेशन पर सीढ़ी वाली गाड़ी, सायरन और दमकल का कुत्ता।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

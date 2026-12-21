@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Unterwasser“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "海底世界",
   description: "大海里的鲸鱼、章鱼和宝箱。",
   items: {
     leuchtturm: { name: "灯塔", sentences: ["灯塔亮亮的。", "船就能找到路。"] },

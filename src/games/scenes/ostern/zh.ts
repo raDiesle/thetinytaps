@@ -7,7 +7,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Ostern“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "复活节",
   description: "复活节兔子、小鸡和藏起来的彩蛋。",
   items: {
     sonne: { name: "太阳", sentences: ["太阳出来啦！", "太阳在笑。"] },

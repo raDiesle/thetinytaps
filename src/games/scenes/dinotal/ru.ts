@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Dinotal“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Долина динозавров",
   description: "Брахиозавр, трицератопс, яйца динозавров и тираннозавр, который чихает.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Солнышко тепло светит в долину динозавров.", "Солнце улыбается."] },

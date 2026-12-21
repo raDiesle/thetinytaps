@@ -10,6 +10,7 @@ import { useFigure } from "@/lib/common";
 import { touchOnly } from "@/lib/device";
 import type { BackVisit } from "@/lib/goBack";
 import { useAppLanguage, useT } from "@/lib/language";
+import { useSeoWords } from "@/lib/seoText";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { levelEntries, type MapSection, pageEntries, type SearchEntry, search, siteMap } from "@/lib/siteSearch";
 
@@ -30,6 +31,9 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
   const [query, setQuery] = useState(initialQuery);
   const levelName = useLevelNames(NAMED_GAMES, language.id);
   const sortOf = usePartSorts(language.id);
+  // The pages are found by their texts for search engines, loaded with the sheet; after a switch of language the new
+  // language's come a moment later and the sheet draws again (seoText.ts).
+  useSeoWords("/", language.id);
   // Rebuilt as the level names come in (each game's a moment after the sheet opens): cheap, the texts are folded once.
   const entries = [...pageEntries(language.id, levelName), ...levelEntries(language.id, levelName)];
   const results = search(entries, query);
