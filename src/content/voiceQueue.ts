@@ -56,4 +56,19 @@ export interface VoiceJob {
 }
 
 /** Approved and not made yet, in the order `bun run paid` records them. */
-export const VOICE_QUEUE: VoiceJob[] = [];
+export const VOICE_QUEUE: VoiceJob[] = [
+  // „First You, Then Me“ has one swing only (user feedback and order, 21 December 2026): page 2's line changed, so its
+  // old recordings no longer fit and the page is silent until these are made.
+  {
+    id: "abwechseln-nur-eine",
+    why: "„Erst du, dann ich“, Seite 2, der neue Satz „Es gibt nur eine Schaukel.“ in allen sieben Sprachen, Tapsis eigene Stimme wie der Rest der Geschichte",
+    date: "2026-12-21",
+    only: ["alltagsgeschichten"],
+    lang: ["en", "de", "zh", "hi", "es", "ar", "ru"],
+    account: "first",
+    match:
+      ".*(?:There is only one swing|Es gibt nur eine Schaukel|Solo hay un columpio|यहाँ बस एक ही झूला है|А качели здесь только одни|这里只有一个秋千|وهنا أرجوحة واحدة فقط).",
+    after:
+      "In src/content/ideas/languageStatus.ts the part „🛝 Erst du, dann ich“ of /alltagsgeschichten/ gets „done“ in every language recorded, its note saying the day and the voice (Tapsi's own; where the first account's credits were spent, each language from its clone, said there). Listen to each: the whole sentence, nothing cut off, „Tapsi“ in the language's own way. Then restart the dev server, whose `?glob` list of stimme/ is kept from its start.",
+  },
+];
