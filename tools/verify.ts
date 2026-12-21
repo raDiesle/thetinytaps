@@ -49,6 +49,9 @@ export const STEPS: Step[] = [
     shown: "tsc --noEmit -p tsconfig.scripts.json",
   },
   { name: "tests", args: ["test", "--parallel"], shown: "bun test --parallel" },
+  // Every MP3 a media.txt names that origin/main lacks is on the media host already (tools/mediaCheck.ts): a line without
+  // its file stopped the deploy only after the push. A few HEAD requests, alongside the rest; offline only a warning.
+  { name: "media", args: [join(ROOT, "tools/mediaCheck.ts")], shown: "bun tools/mediaCheck.ts" },
 ];
 
 /** The tests as GitHub's runner runs them: one file after the other. */

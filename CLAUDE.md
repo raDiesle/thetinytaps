@@ -16,7 +16,7 @@ bun run share      # the pictures of shared links (og:image), one per page and l
 bun run voice ...  # recordings with ElevenLabs (paid, only when asked), see Rules for every game
 bun run image ...  # picture with Gemini, see /bild-erzeugen
 bun run paid       # every approved paid request at once (voice queue, cheap pictures, lists the sounds) – only in a Claude cloud session (/paid-queue), see Working here
-bun run media push # takes new MP3s to Cloudflare R2 and out of the working tree before a commit (`pull` fetches the second copy), see Architecture
+bun run media push # takes new MP3s to Cloudflare R2 and out of the working tree before a commit (`pull` fetches the second copy, `check` asks R2 for every listed one main lacks, `repair` uploads missing ones from the second copy), see Architecture
 bun run song ...   # measure a song from Suno, see /musik-erzeugen
 bun run perf ...   # how smoothly the games run on a ten-year-old Android phone, see Language and style
 bun run video intro # the YouTube videos' intro as an MP4 into video-out/, frame by frame, see src/video/CLAUDE.md
@@ -1105,7 +1105,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   made the repository 760 MB of GitHub's advised 1 GB): after making, cutting and checking recordings, sounds or a song,
   run `bun run media push` before the commit (`tools/pushMedia.ts`). It uploads each to R2, reads it back, keeps a second
   copy, writes its line into the folder's `media.txt` (name, content hash, bytes, format; `tools/mediaList.ts`) and
-  deletes the file; the commit holds the lists. `mediaList.test.ts` fails on an MP3 new to git or still waiting: never
+  deletes the file; the commit holds the lists. **No line reaches main without its file on R2** (user request, 21
+  December 2026): `bun run verify` asks the media host for every MP3 a media.txt names that origin/main lacks
+  (`tools/mediaCheck.ts`, its step „media“) and fails on one missing, `bun run ship` does so strictly before it pushes –
+  the deploy's own check of the bucket came only after the push, and the site stayed old. Offline verify only warns;
+  then run `bun run media check` before merging into main. A missing file is uploaded with `bun run media push` where
+  it lies or `bun run media repair` from the second copy – never by deleting its line, which leaves the game silent. `mediaList.test.ts` fails on an MP3 new to git or still waiting: never
   raise its number. The MP3s from before stay in git, whose history is never rewritten. Code, scripts and tests looking
   for an MP3 never ask the disk alone (`existsSync`, `readdirSync`, a `Glob`), which misses the listed ones, but
   `mp3Exists`, `mp3sIn`, `mp3Bytes`, `mp3FormatOf`, `listedBelow`, or `localMp3` (`tools/mediaStore.ts`) where the sound
