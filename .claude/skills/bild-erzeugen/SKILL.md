@@ -290,8 +290,16 @@ nose, and on a cute round face that reads as angry or mean. So the block says so
 character whose face shows, above all one doing something with care („smiling kindly, soft brows raised in a friendly
 curve“), a recurring character carries it in its description (the fairy's in `pacifierStoryPictures.ts`), and every face
 is looked at before keeping a picture – brows slanting inwards on a calm, kind or happy page are a fault to fix, never
-borderline (see Workflow 4). A picture already in the game with such a face is queued again under a temporary file
-(`<name>-lieb.webp`, its old picture as `--ref`, changing only the face) whose `after` moves it over the old file.
+borderline (see Workflow 4). A picture already in the game with such a face is **first repainted by hand** (user
+request, 21 December 2026: „manuell korrigieren, ansonsten neu generieren“): an SVG drawn over the picture in its own
+pixels, every other pixel kept – the old brows, lid lines and frown covered by softly blurred patches of the fur's and
+muzzle's colour sampled from the picture, the eyes redrawn round and open in their own ink, pupil and highlight, soft
+arched brows a little higher, a small smile in the picture's mouth style; zoomed in until no speck of the old lines is
+left, then looked at whole, and saved from the original as WebP at quality 80 like every picture (90 made them half
+again as big; study `gesichter-pruefung`, 16 faces fixed so, its method says how). Only a face that can't be made to look drawn by the same hand is queued again under a temporary file
+(`<name>-lieb.webp`, its old picture as `--ref`, changing only the face; with Nano Banana 3's mask, A-72, once built)
+whose `after` moves it over the old file. A share picture or menu preview cut from a repainted picture is made anew
+(`bun run share <name>`, `bun run previews`).
 
 The app draws the book, its page and margin round every picture itself: never ask Gemini for them, and keep the
 last line of the block, so „a page of a picture book“ doesn't come back as a drawn open book. Never call the picture a

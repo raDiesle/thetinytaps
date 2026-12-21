@@ -768,5 +768,13 @@ export const allGamesIdeas: IdeaArea = {
       why: "Kleinkinder spielen oft auf alten Handys der Eltern; mit etwas Luft bleibt die Bahn auch dann flüssig, wenn das Handy warm wird.",
       effort: "M",
     },
+    {
+      id: "A-80",
+      emoji: "🙂",
+      title: "Gesichter prüfen: Gefühle und die übrigen gemalten Bilder",
+      text: "Rest der Recherche „gesichter-pruefung“ (21. Dezember 2026): Geprüft wurden nur die Geschichten, die vorgelesen werden (Abstillen, Flasche, Schnullerfee, Kita, Tagesmutter, Haare waschen, Schlafen, eigenes Bett, Alltagsgeschichten, „Letztes Licht“). Offen sind Gefühles Bilder (rund 760, dort sind böse Gesichter oft gewollt – nur die, deren Szene freundlich ist) und die übrigen gemalten Bilder (Mitmachen, Belohnungstafel, Mutmach-Seiten, Ausdrucke). Wie dort: Kontaktbögen zu viert, Verdächtiges in voller Größe ansehen, von Hand mit einem SVG über dem Gesicht ausbessern, nur was so nicht gelingt neu in die Warteschlange.",
+      why: "Ein Kind, das auf einer freundlichen Seite böse schaut, verwirrt kleine Kinder, die Gesichter gerade lesen lernen.",
+      effort: "M",
+    },
   ],
 };
