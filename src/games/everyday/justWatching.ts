@@ -6,14 +6,60 @@ import type { EverydayStory } from "./stories";
 // Little children play side by side first, only later together; watching is a beginning, not a problem, and a child is
 // never called „shy“ in front of others (Grandma Bear instead of the idea's Grandpa: she is drawn already). Written
 // English first (root CLAUDE.md), translated into every app language. The playground and the way home.
+//
+// Made long on 21 December 2026 (user request: every everyday story about thirty pages), keeping every page it had.
+// At home before the first visit Bruno says the playground is so loud, and Grandma names the step of his own: watch
+// first, her lap is his watching spot. The next day Tapsi isn't there, Ole and Ida race past shouting, and Bruno cries
+// that he wants to go home; Grandma names it and gives him her lap. From there he watches again, until Ida digs a hole
+// and he digs beside her, then together. Another day Emil (Lotta's child of „Bye-Bye, Lotta!“) comes, new and holding
+// Lotta's paw at the edge – Bruno knows the feeling, digs near him quietly and pushes his bucket over, and on the way
+// home tells Grandma his way: first watching, then digging, then playing.
 
-/** „Just Watching First“: from the loud playground over Grandma's lap and side-by-side digging to sand cakes together. */
+/** „Just Watching First“: from a watching spot on Grandma's lap over a hard day without Tapsi to letting a new child watch first. */
 export const JUST_WATCHING: EverydayStory = {
   id: "zuschauen",
   emoji: "👫",
   sort: "angst",
   cover: "buddeln",
+  long: true,
   chapters: [
+    {
+      id: "los",
+      title: "Off to the playground",
+      pages: [
+        {
+          id: "fragen",
+          text: "Grandma asks: “Shall we go to the playground today?” Bruno isn't sure.",
+          place: "zuhause",
+          cast: ["bruno", "oma"],
+          picture:
+            "Grandma Bear stands in the living room with her coat on and asks Bruno with a warm smile; Bruno sits on the green rug and looks up at her, unsure, his head tilted.",
+        },
+        {
+          id: "gross",
+          text: "“There are so many big children there,” says Bruno. “And it's so loud.”",
+          place: "zuhause",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno, sitting on the green rug, holds his paws over his ears and makes a face as he tells Grandma Bear; Grandma Bear sits down on the sofa beside him and listens closely.",
+        },
+        {
+          id: "platz",
+          text: "Grandma says: “Then we watch first. My lap is your watching spot.”",
+          place: "zuhause",
+          cast: ["bruno", "oma"],
+          picture: "Grandma Bear sits on the light-brown sofa and pats her lap invitingly; Bruno climbs onto it and leans against her, relieved.",
+        },
+        {
+          id: "eimer",
+          text: "Bruno packs his red bucket. “For later,” he says.",
+          place: "zuhause",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno stands in the living room holding his small red bucket up to show Grandma Bear, a little smile on his face; Grandma Bear, by the door with her coat on, smiles back.",
+        },
+      ],
+    },
     {
       id: "laut",
       title: "So many children",
@@ -100,6 +146,164 @@ export const JUST_WATCHING: EverydayStory = {
           place: "heimweg",
           cast: ["bruno", "oma"],
           picture: "Bruno walks home beside Grandma on the path, swinging his bucket and chatting happily up at her; Grandma listens with a smile.",
+        },
+      ],
+    },
+    {
+      id: "ohne",
+      title: "Tapsi isn't there",
+      pages: [
+        {
+          id: "morgen",
+          text: "The next day Bruno looks for Tapsi. But Tapsi isn't there today.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Bruno stands by the empty sandpit with his bucket and looks around for someone, disappointed; Grandma Bear stands beside him; Ole and Ida play on the slide in the background.",
+        },
+        {
+          id: "fangen",
+          text: "Ole and Ida play tag. They run and shout right past Bruno.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Ole and Ida race across the grass shouting and laughing, right past Bruno, who flinches and pulls his arms in; Grandma Bear stands close beside him.",
+        },
+        {
+          id: "weinen",
+          text: "Bruno cries: “I want to go home!” Without Tapsi everything feels too big.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Bruno stands on the grass and cries loudly, his bucket dropped beside him; Grandma Bear bends down to him; Ole and Ida have stopped by the swing frame and look over.",
+        },
+        {
+          id: "benennen",
+          text: "Grandma kneels down. “You hoped Tapsi would be here. Now it's hard.”",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Grandma Bear kneels on the grass in front of Bruno and holds his paws, talking to him softly face to face; Bruno sniffs, tears on his cheeks; Ole and Ida play on the slide in the background.",
+        },
+        {
+          id: "schoss",
+          text: "Bruno climbs onto Grandma's lap on the bench and hides his face.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Grandma Bear sits on the wooden bench with Bruno on her lap; Bruno hides his face against her and she holds him close; Ole and Ida play in the background.",
+        },
+      ],
+    },
+    {
+      id: "spot",
+      title: "The watching spot",
+      pages: [
+        {
+          id: "ruhig",
+          text: "On Grandma's lap Bruno breathes slowly. Then he peeks out and watches again.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Bruno sits calmer now on Grandma Bear's lap on the bench and peeks out at the playground, his cheeks dry; Grandma Bear strokes his back; Ole slides down the red slide and Ida stands by the sandpit.",
+        },
+        {
+          id: "loch",
+          text: "Ida stops running and digs a big hole in the sandpit.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Ida kneels in the sandpit and digs a big hole with her paws, sand flying; Bruno watches her from Grandma Bear's lap on the bench; Ole climbs the slide's ladder.",
+        },
+        {
+          id: "daneben",
+          text: "Bruno takes his bucket and digs too – right next to Ida.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Bruno sits in the sandpit a little way from Ida and digs on his own, filling his bucket; Ida digs her hole; Grandma Bear watches from the bench; Ole is on the swing.",
+        },
+        {
+          id: "tiefer",
+          text: "Ida digs towards him. Soon there is one big hole for two.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "ole", "ida"],
+          picture:
+            "Bruno and Ida kneel at one big hole in the sandpit and dig it deeper together, both smiling; Grandma Bear smiles on the bench; Ole swings in the background.",
+        },
+      ],
+    },
+    {
+      id: "neu",
+      title: "A new child",
+      pages: [
+        {
+          id: "emil",
+          text: "Another day a small child comes with Lotta: Emil. Emil holds Lotta's paw tight.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "emil", "lotta"],
+          picture:
+            "At the edge of the playground Emil stands close to Lotta and holds her paw tight, looking at everything with big, unsure eyes; Bruno sits in the sandpit and looks over; Grandma Bear sits on the bench.",
+        },
+        {
+          id: "kennen",
+          text: "Bruno knows that feeling. “Emil is watching first,” he whispers to Grandma.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "emil", "lotta"],
+          picture:
+            "Bruno stands by the bench and whispers into Grandma Bear's ear, pointing over at Emil; Grandma Bear nods; Emil still stands at the edge holding Lotta's paw.",
+        },
+        {
+          id: "leise",
+          text: "Bruno digs quietly in the sandpit, not too close to Emil.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "emil", "lotta"],
+          picture:
+            "Bruno sits in the sandpit and digs quietly, his back half turned, keeping a little distance; Emil now sits on the sandpit's other side beside Lotta, who kneels on the grass; Grandma Bear watches from the bench.",
+        },
+        {
+          id: "schieben",
+          text: "Then Bruno pushes his red bucket a little towards Emil.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "emil", "lotta"],
+          picture:
+            "Bruno pushes his small red bucket across the sand towards Emil with a friendly look; Emil looks at the bucket, curious; Lotta kneels on the grass behind Emil; Grandma Bear watches from the bench.",
+        },
+        {
+          id: "kuchen2",
+          text: "Emil fills the bucket. Together they tip out a big sand cake.",
+          place: "spielplatz",
+          cast: ["bruno", "oma", "emil", "lotta"],
+          picture:
+            "Bruno and Emil kneel side by side in the sandpit and lift the bucket off a round sand cake together, both smiling; Lotta and Grandma Bear smile at each other from the bench.",
+        },
+      ],
+    },
+    {
+      id: "weg",
+      title: "First watching",
+      pages: [
+        {
+          id: "so",
+          text: "On the way home Grandma says: “You let Emil watch first. Just like you did.”",
+          place: "heimweg",
+          cast: ["bruno", "oma"],
+          picture: "On the gravel path home Grandma Bear walks beside Bruno and smiles down at him as she speaks; Bruno swings his bucket and listens.",
+        },
+        {
+          id: "erst",
+          text: "Bruno nods. “First watching, then digging, then playing.”",
+          place: "heimweg",
+          cast: ["bruno", "oma"],
+          picture: "Bruno counts on his fingers as he walks along the path, proud and cheerful; Grandma Bear holds his other paw and laughs.",
+        },
+        {
+          id: "abend",
+          text: "At home Bruno says: “Tomorrow we'll go again. I know my watching spot.”",
+          place: "zuhause",
+          cast: ["bruno", "oma"],
+          picture:
+            "Bruno sits on Grandma Bear's lap on the light-brown sofa and points at her lap with a happy grin; Grandma Bear hugs him; his red bucket stands on the green rug.",
         },
       ],
     },

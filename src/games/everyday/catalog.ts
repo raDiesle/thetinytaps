@@ -163,21 +163,24 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "besuch",
     emoji: "🧔",
     sort: "angst",
-    pages: "kommt verstecken schauen turm naeher klotz hoch waehlen winken",
+    pages:
+      "erzaehlen kennen aussuchen ueben kommt verstecken schauen turm naeher klotz hoch waehlen winken abend wieder schnell weinen stopp erschreckt pfote atmen klatsch vorlesen baeckerei hinter klein schultern hochoben umarmen naechstes",
     load: () => import("./visitor").then((m) => m.VISITOR),
   },
   {
     id: "zuschauen",
     emoji: "👫",
     sort: "angst",
-    pages: "ankommen festhalten schauen zuschauen sand buddeln bagger kuchen heim",
+    pages:
+      "fragen gross platz eimer ankommen festhalten schauen zuschauen sand buddeln bagger kuchen heim morgen fangen weinen benennen schoss ruhig loch daneben tiefer emil kennen leise schieben kuchen2 so erst abend",
     load: () => import("./justWatching").then((m) => m.JUST_WATCHING),
   },
   {
     id: "fest",
     emoji: "🎉",
     sort: "angst",
-    pages: "ankommen voll zuviel leise kammer buch zurueck schoss kerzen muede schlafen",
+    pages:
+      "nachricht viele zeichen ueben teddy ankommen voll zuviel leise kammer buch vergessen zurueck schoss kerzen muede schlafen besuch laut drueckt weint entschuldigung ruhig leiser wieder puzzle naechstes sofort pause stolz",
     load: () => import("./familyParty").then((m) => m.FAMILY_PARTY),
   },
   {
