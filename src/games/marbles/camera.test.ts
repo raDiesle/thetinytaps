@@ -22,6 +22,14 @@ describe("marble cameras", () => {
     expect(moving).toEqual([]);
   });
 
+  // A level draws in every frame; reading the page's layout there (`clientWidth`, `getBoundingClientRect`) had the phone
+  // lay out the whole picture each time. The box's size comes from `boxSize` (level.ts), measured once and kept – the
+  // stage and the Licht-Kette's night still read it per frame until December 2026.
+  test("nothing a level draws reads the page's layout", () => {
+    const reading = files.filter((f) => /\.(clientWidth|clientHeight|offsetWidth|offsetHeight|getBoundingClientRect)\b/.test(f.code)).map((f) => f.name);
+    expect(reading).toEqual([]);
+  });
+
   test("every level with a camera moves it as a layer", () => {
     const withCamera = files.filter((f) => /const (cam|camera)\b/.test(f.code));
     expect(withCamera.length).toBeGreaterThanOrEqual(5);

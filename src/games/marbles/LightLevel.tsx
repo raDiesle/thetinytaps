@@ -1,5 +1,5 @@
 import { memo, useId, useLayoutEffect, useMemo, useRef } from "react";
-import { VIEW_H, type LevelProps } from "./level";
+import { boxSize, VIEW_H, type LevelProps } from "./level";
 import {
   BEAM,
   BED,
@@ -1113,8 +1113,10 @@ function NightVeil({ light, t, at }: { light: Light; t: number; at: (x: number, 
     const box = c?.parentElement;
     const ctx = c?.getContext("2d");
     if (!c || !box || !ctx) return;
-    const w = Math.ceil(box.clientWidth / VEIL_PX);
-    const h = Math.ceil(box.clientHeight / VEIL_PX);
+    // The box's size as measured and kept (`boxSize`): read here after every frame's change, it had the page laid out anew.
+    const size = boxSize(box);
+    const w = Math.ceil(size.w / VEIL_PX);
+    const h = Math.ceil(size.h / VEIL_PX);
     // What is drawn, in the canvas's own pixels, rounded to a quarter of one (a screen pixel) and the dark to 1/256: the
     // canvas is drawn again only when that changes, never for a hole that moved by a fraction no one sees (A-42: drawing
     // it in every frame was the level's biggest piece of script on the old phone).

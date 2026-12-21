@@ -614,7 +614,8 @@ durchfliegt, soll sich mindestens eine Sache anders verhalten, damit es spannend
   - A part faded to nothing at rest is not drawn at all (`Piece` does it), so one turning unseen changes nothing.
   - A tree that never changes (boards, rails) is built once with `useMemo`, and a row of bars gets only its own bars' ages.
   - No step of the run reads the page's layout (`clientWidth`, `getBoundingClientRect`): the box's size comes from
-    `boxSize` (`level.ts`), measured again only when it changes.
+    `boxSize` (`level.ts`), measured again only when it changes – in every level, the machines' stage and their layers
+    too (`camera.test.ts`).
   - To find what still changes, count the mutations of the wall's svg per frame (a `MutationObserver` on the second
     `svg.marble-camera` with `attributes`, `childList`, `subtree`), rather than guessing from the profile.
 - `track.css`: its styles (classes `run-`). While it is on, the background music is off (the run

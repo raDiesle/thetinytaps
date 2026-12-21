@@ -62,7 +62,12 @@ export function boxSize(box: HTMLElement | null): { w: number; h: number } {
       };
       // The window's event comes before a level draws for its new size (`useFrames`), the observer catches any other change.
       window.addEventListener("resize", forgetAll);
-      forgets = new ResizeObserver(forgetAll);
+      // A level's box leaving the page is told with its size gone to nothing: it is let go then, or the observer held
+      // every level played, with its whole drawing, for the rest of the visit.
+      forgets = new ResizeObserver((entries) => {
+        forgetAll();
+        for (const entry of entries) if (!entry.target.isConnected) forgets?.unobserve(entry.target);
+      });
     }
     forgets.observe(box);
     boxSizes.set(box, size);
