@@ -11,7 +11,7 @@ export type PosterShape = "standard" | "panorama" | "square";
 /** How a country's photo services measure posters: centimetres, or inches in the United States and Canada. */
 export type PosterUnit = "cm" | "in";
 
-/** What a size is good for, said under the size choice (`FORMAT_USE` in PosterPrint.tsx). */
+/** What a size is good for: which charts are offered it, and which size is its twin in the other unit. Never said on the page. */
 export type PosterUse = "small" | "standard" | "medium" | "large" | "wall" | "row" | "rows" | "square" | "custom";
 
 /** A poster size to order, its short and long side in millimetres. */
@@ -167,48 +167,6 @@ export function layoutSize(format: PosterFormat, orientation: "landscape" | "por
   const real = posterSize(format, orientation);
   const scale = LAYOUT_SHORT_MM / Math.min(real.width, real.height);
   return { width: real.width * scale, height: real.height * scale };
-}
-
-/**
- * Dots per inch a picture of `px` pixels across has where it is printed `mm` millimetres wide. Below `SHARP_DPI` a
- * photo printed at arm's length looks soft (photo services warn at about 100).
- */
-export const effectiveDpi = (px: number, mm: number) => (mm <= 0 ? Number.POSITIVE_INFINITY : px / (mm / 25.4));
-
-/** A picture on a poster is sharp enough from here on: posters are seen from a step away, not held like a photo. */
-export const SHARP_DPI = 100;
-
-/** A picture on the poster as measured: its pixels and the share of the poster's width it takes. */
-export interface PosterPicture {
-  px: number;
-  /** Its printed width over the poster's width, 0 to 1. */
-  share: number;
-  /** The child's own photo (T-30), named in the warning; else a picture of the chart. */
-  photo: boolean;
-}
-
-/** The picture printed least sharp on a format (lowest dpi), or none where every one is sharp enough. */
-export function blurriest(pictures: PosterPicture[], format: PosterFormat, orientation: "landscape" | "portrait"): PosterPicture | undefined {
-  const { width } = posterSize(format, orientation);
-  const dpi = (p: PosterPicture) => effectiveDpi(p.px, p.share * width);
-  const worst = [...pictures].sort((a, b) => dpi(a) - dpi(b))[0];
-  return worst && dpi(worst) < SHARP_DPI ? worst : undefined;
-}
-
-/**
- * The largest of the offered formats of the same shape in which every picture stays sharp (T-37), measured by the share
- * of the width each takes on the format shown (the same shape keeps the shares); none where even the smallest is soft.
- */
-export function largestSharp(
-  pictures: PosterPicture[],
-  formats: PosterFormat[],
-  shown: PosterFormat,
-  orientation: "landscape" | "portrait",
-): PosterFormat | undefined {
-  return formats
-    .filter((f) => f.shape === shown.shape)
-    .sort((a, b) => b.long * b.short - a.long * a.short)
-    .find((f) => !blurriest(pictures, f, orientation));
 }
 
 /** What the grown-up chose for the poster, saved with the print options. */

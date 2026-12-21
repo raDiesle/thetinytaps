@@ -410,9 +410,12 @@ export const youtubeIdeas: IdeaArea = {
       id: "Y-42",
       emoji: "📖",
       title: "Die anderen Kapitelbücher als Vorlese-Video",
-      text: "Wie das Schnullerfee-Video (Y-08, `src/video/schnullerfee/`): Abstillen, Kita-Start, Tagesmutter, der Schnullerbaum und die anderen Vorlesegeschichten Seite für Seite mit Kamerafahrt, Tapsis Stimme und Umblättern, in jeder Sprache, in der ihre Aufnahmen da sind. Die Zeitleiste ist schon allgemein (Seiten, Kapitel, Aufnahmen); am meisten lohnt Kita-Start („Kita Eingewöhnung Geschichte“).",
+      text: "Wie das Schnullerfee-Video (Y-08, heute `src/video/vorlesen/`): Abstillen, Kita-Start, Tagesmutter, der Schnullerbaum und die anderen Vorlesegeschichten Seite für Seite mit Kamerafahrt, Tapsis Stimme und Umblättern, in jeder Sprache, in der ihre Aufnahmen da sind. Die Zeitleiste ist schon allgemein (Seiten, Kapitel, Aufnahmen); am meisten lohnt Kita-Start („Kita Eingewöhnung Geschichte“).",
       why: "Eltern suchen diese Geschichten gezielt vor dem Schritt, und Bilder wie Aufnahmen gibt es schon – neu ist nur je Buch ein Eintrag.",
       effort: "S",
+      done: true,
+      partial:
+        "Gebaut für Kita-Start (Wunsch vom 21. Dezember 2026): „Tapsi geht in die Kita“ als `/management/video-kita/`, `bun run video kita --sprache <Sprache>`, in allen sieben Sprachen mit Untertiteln, den sieben Kapiteln der Geschichte, Text für YouTube und Vorschaubild (Tapsi winkt am Fenster). Dafür wurde das Schnullerfee-Video zur gemeinsamen Vorlese-Technik aller Kapitelbücher (`src/video/vorlesen/`, ein Buch ist ein Eintrag in `books.ts`). Die übrigen Bücher sind Y-44.",
     },
     {
       id: "Y-43",
@@ -424,6 +427,14 @@ export const youtubeIdeas: IdeaArea = {
       done: true,
       partial:
         "Gebaut als `/management/video-schatzinsel/` (Wunsch vom 16. Dezember 2026): Bild für Bild aus dem 3D-Spiel gerendert (`bun run video schatzinsel --sprache <Sprache>`), etwa 7:40 Minuten je Sprache, mit Tapsis Stimme, den Geräuschen und der Musik des Spiels, Untertiteln, fünfzehn Kapiteln, Text für YouTube und Vorschaubild.",
+    },
+    {
+      id: "Y-44",
+      emoji: "📚",
+      title: "Die übrigen Kapitelbücher als Vorlese-Video",
+      text: "Nach Schnullerfee (Y-08) und Kita-Start (Y-42) die anderen Vorlesegeschichten, deren Bilder und Aufnahmen in allen Sprachen da sind: bei der Tagesmutter, nachts abstillen, die Milchkette, Abschied von der Milch, der Schnullerbaum, Haare waschen in der Wanne und unter der Dusche, aus dem Gitterbett und ins eigene Bett. Je Buch ein Eintrag in `src/video/vorlesen/books.ts` (Seiten, Bilder, Stimmen-Ordner, Bild fürs Vorschaubild), eine Route, eine Zeile in `tools/video.ts`, Intro-Titel und YouTube-Text in allen sieben Sprachen. Zuerst nachts abstillen: die meisten Suchvorschläge aller Abstill-Suchen und auf Deutsch keine Geschichte fürs Kind (Recherche „youtube-themen“).",
+      why: "Jedes Buch ist ein weiteres Video zu einer Suche mit wenig Konkurrenz, ohne ein neues Bild oder eine neue Aufnahme.",
+      effort: "S",
     },
   ],
 };

@@ -264,22 +264,6 @@
   justify-self: center;
 }
 
-/* One line for grown-ups, only where the book is big enough to read it. */
-.shelf-book-blurb {
-  display: none;
-  font-size: 5.6cqh;
-  line-height: 1.15;
-  text-align: center;
-}
-
-/* Clear of the picture as the title is, and low on the cover, down into its bottom margin. */
-@container (min-height: 250px) {
-  .shelf-book-blurb {
-    display: block;
-    margin: 3.5cqh 0 -4cqh;
-  }
-}
-
 /* The picture pasted on a cover (bilder/cover-*.webp), filling its frame. */
 .shelf-book-art {
   position: absolute;
@@ -676,7 +660,8 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--paper-grain, none), #f6ead0;
+  /* Its paper takes a breath of its group's colour, so the group is seen over the whole spine (17 December 2026). */
+  background: var(--paper-grain, none), color-mix(in srgb, var(--c) 20%, #fffdf6);
   box-shadow: inset 0 0 0 1px #3d304559;
   font-size: min(68cqh, calc(80cqw / var(--len) * var(--per-letter, 1.65)));
   font-weight: 700;
@@ -744,17 +729,17 @@
 }
 
 /*
- * The stand: cardboard in the calendar's teal linen, a little bigger than the pages, so its edge shows round them as a
+ * The stand: cardboard in the everyday helpers' yellow linen, a little bigger than the pages, so its edge shows round them as a
  * board behind; darker in the shadow under the pages, its edge lit.
  */
 .shelf-calendar-stand {
   inset-inline: -5%;
   top: -2%;
   border-radius: 3px;
-  background: linear-gradient(#00000059, #0000001a 40%, #00000040), repeating-linear-gradient(90deg, #ffffff0d 0 1px, #0000 1px 3px), #2f7f86;
+  background: linear-gradient(#00000059, #0000001a 40%, #00000040), repeating-linear-gradient(90deg, #ffffff0d 0 1px, #0000 1px 3px), #e0a22e;
   box-shadow:
-    inset 0 0 0 1.5px #1d5459,
-    inset -3px 0 0 #6fb3b8;
+    inset 0 0 0 1.5px #9a6512,
+    inset -3px 0 0 #ffd97a;
   transform: translateZ(var(--ridge)) rotateX(calc(-1 * var(--tilt)));
 }
 
@@ -1200,7 +1185,8 @@
   overflow: hidden;
   container-type: size;
   border-radius: 2px;
-  background: var(--paper-grain, none), #f6ead0;
+  /* Its paper takes a breath of its group's colour, so the group is seen over the whole spine (17 December 2026). */
+  background: var(--paper-grain, none), color-mix(in srgb, var(--c) 20%, #fffdf6);
   box-shadow:
     inset 0 0 0 1px #3d304559,
     inset 0 0 4px #0000002e;
