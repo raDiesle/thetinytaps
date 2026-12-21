@@ -54,7 +54,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "pieks",
     emoji: "💉",
     sort: "arzt",
-    pages: "ehrlich teddy schoss pusten aerztin festhalten aua vorbei aussuchen geschafft teddyimpfen teddypflaster",
+    pages:
+      "ehrlich weinen teddy schoss pusten teddypusten aerztin festhalten aua vorbei aussuchen geschafft teddyimpfen teddypflaster abends bescheid nein erinnern weisstdu ueben klammern angst selbst bereit plan gepiekst kurz stolz mamaimpfen mamapflaster",
     load: () => import("./littlePrick").then((m) => m.LITTLE_PRICK),
   },
   {
@@ -77,14 +78,16 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "knie",
     emoji: "🩹",
     sort: "arzt",
-    pages: "rennen stolpern weinen halten ruhig waschen aussuchen kleben schauen abziehen wieder",
+    pages:
+      "rennen stolpern weinen halten ruhig tragen waschen zaehlen aussuchen kleben zeigen erzaehlen bruno zuschauen wiederpark stehen verstehen gehen drei schauen abziehen wieder plumps nichts sagen faellt knien halten2 zaehlen2 rennen2",
     load: () => import("./scrapedKnee").then((m) => m.SCRAPED_KNEE),
   },
   {
     id: "wiederkommen",
     emoji: "🧣",
     sort: "abschied",
-    pages: "kommt spielen mantel traurig kuss versprechen winken halstuch essen lesen wecken",
+    pages:
+      "kommt spielen tschuess ankuendigen mantel traurig kuss versprechen winken halstuch essen wo lesen wecken erzaehlen zurueck wieder nein bleib abschied2 lenahaelt aufwachen lenakommt riechen tuer einschlafen weiss zuerst umarmung sagt turm",
     load: () => import("./mamaComesBack").then((m) => m.MAMA_COMES_BACK),
   },
   {
