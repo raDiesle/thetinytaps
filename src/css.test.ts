@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { sourceFiles } from "./testSources";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
 import { PHONE_SCREEN } from "@/lib/fitGrid";
@@ -6,7 +7,7 @@ import { PHONE_SCREEN } from "@/lib/fitGrid";
 // All CSS is global, and games are loaded one by one: a name used twice means the
 // look depends on which game was opened first. Prefix names by game or scene.
 
-const cssFiles = readdirSync("src", { recursive: true, encoding: "utf8" })
+const cssFiles = sourceFiles("src")
   .filter((file) => file.endsWith(".css"))
   .map((file) => join("src", file));
 

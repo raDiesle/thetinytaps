@@ -1,3 +1,4 @@
+import { sourceFiles } from "../../testSources";
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,10 +41,9 @@ describe("the catalog of pictures (catalog.ts)", () => {
   test("the game imports pictures only through loadScene, never all of them from index.ts", () => {
     // index.ts imports all 23 pictures at once (1.6 MB of code): only the tests and the management page may use it.
     const dir = import.meta.dir;
-    const files = [
-      ...readdirSync(dir, { recursive: true, encoding: "utf8" }).map((f) => join(dir, f)),
-      ...readdirSync(join(dir, "../../pages")).map((f) => join(dir, "../../pages", f)),
-    ].filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts") && !f.endsWith(".test.tsx") && !f.endsWith("ManagementPage.tsx"));
+    const files = [...sourceFiles(dir).map((f) => join(dir, f)), ...readdirSync(join(dir, "../../pages")).map((f) => join(dir, "../../pages", f))].filter(
+      (f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts") && !f.endsWith(".test.tsx") && !f.endsWith("ManagementPage.tsx"),
+    );
     const offenders = files.filter((f) => /from "(\.|@\/games\/scenes|@\/games\/scenes\/index|\.\/index)"/.test(readFileSync(f, "utf8")));
     expect(offenders.map((f) => f.slice(dir.length))).toEqual([]);
   });

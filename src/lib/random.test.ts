@@ -1,5 +1,6 @@
+import { sourceFiles } from "../testSources";
 import { afterEach, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pick, seeded, shuffle } from "./random";
 
@@ -58,7 +59,7 @@ describe("pick", () => {
 // Every game once had its own copy of these two, and one shuffled by sorting with a random comparison, which favours
 // some orders: chance comes from here.
 describe("the games' code", () => {
-  const sources = readdirSync("src", { recursive: true, encoding: "utf8" })
+  const sources = sourceFiles("src")
     .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file) && file !== join("lib", "random.ts"))
     .map((file) => ({ file, code: readFileSync(join("src", file), "utf8") }));
   const filesWith = (pattern: RegExp) => sources.filter(({ code }) => pattern.test(code)).map(({ file }) => file);

@@ -161,7 +161,10 @@ In a fresh worktree run `bun install` first.
   never `@ts-nocheck` or a loosened option: two of them spend money when they run (voice, image), so a typo must fail
   before it costs credits (`src/verify.test.ts`; code review, November 2026).
 - Look for files with `git ls-files '*.ts*'` and `git grep -l`, never `find` or `ls -R` over `src`: about 25,000
-  recordings under the games' `stimme/` folders flood the output (code review, November 2026).
+  recordings under the games' `stimme/` folders flood the output (code review, November 2026). Tests list files the same
+  way, through `sourceFiles` of `src/testSources.ts` (which asks git), never `readdirSync(…, { recursive: true })`:
+  walking the recordings took 4.7 s per test process on a busy Mac and timed out dozens of tests (code review, December
+  2026; `testSources.test.ts`).
 - Commit messages: `<Game or area>: <what changed, in plain words>`, e.g.
   `Lebendige Bilder: the belt loader at the airport has wheels too`.
 - Each game documents itself in a `CLAUDE.md` in its folder (loaded when you work

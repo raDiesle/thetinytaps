@@ -1,15 +1,15 @@
 import { expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DEV_FILES, mapModule, PRODUCTION } from "../tools/appPlugin";
-import { isTest } from "./testSources";
+import { isTest, sourceFiles } from "./testSources";
 import { fontsAsFiles, namedByOwnBytes, PICTURE_IN_CODE } from "../tools/pageStart";
 
 // Bun bundles the app with one plugin (tools/appPlugin.ts); code written for another bundler would build
 // with holes (no sounds, no pictures) or not at all. These checks keep the code to what the plugin offers.
 
 const SRC = import.meta.dir;
-const code = (readdirSync(SRC, { recursive: true, encoding: "utf8" }) as string[])
+const code = sourceFiles(SRC)
   .filter((file) => /\.(ts|tsx)$/.test(file) && !isTest(file))
   .map((file) => ({ file, text: readFileSync(join(SRC, file), "utf8") }));
 
@@ -83,7 +83,7 @@ test("fonts leave the start stylesheet as files of their own: embedded, they hel
   expect(build).toContain('const PRELOADED_FONT = "fredoka-latin-wght-normal"');
   expect(build).toContain('rel="preload" as="font" type="font/woff2" crossorigin');
   // And no stylesheet of src/ embeds one itself.
-  const styles = (readdirSync(SRC, { recursive: true, encoding: "utf8" }) as string[]).filter((file) => file.endsWith(".css"));
+  const styles = sourceFiles(SRC).filter((file) => file.endsWith(".css"));
   expect(styles.filter((file) => readFileSync(join(SRC, file), "utf8").includes("data:font"))).toEqual([]);
 });
 
