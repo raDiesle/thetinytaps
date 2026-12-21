@@ -155,9 +155,9 @@ Kettenreaktion follows the app language (home page): start screen, the level nam
   explains itself by playing, and the shelf and the 🔧 spots are always on). Don't add either back.
 - `say` (in `LevelProps`) and a machine event's `say` take a `Localized` line, `{ de, en, zh, hi, es, ar, ru }`, written next to its moment;
   `MarblePlay` plays its ElevenLabs recording (`voice.ts`, files in `stimme/`) in the app language, or the German line's where a translation is missing. Never pass a bare German string.
-  Recorded in every app language (November 2026), but for the four lines the longer machines brought on 22 November
-  2026 (Große Maschine, Küche, Licht-Kette, Badezimmer), translated into all seven and waiting for their recording
-  (`languageStatus.ts`, „⏱️ Die Level werden eine Minute lang“). A new or changed line is listed on `/management/` (`voiceLines.ts`: machine events and level intros are
+  Recorded in every app language (November 2026; the four lines the longer machines brought on 22 November 2026 on 21
+  December 2026). A level says one line as it starts, so `MarblePlay` fetches only this level's and the next one's
+  (`marblesVoice.load`), never the whole voice: with over 80 lines a language, `loadAll` is too much (`voice.test.ts`). A new or changed line is listed on `/management/` (`voiceLines.ts`: machine events and level intros are
   read from the data, a line written inline in a level goes into `INLINE_LINES`, or it is never recorded) and recorded
   with `bun run voice make --only kettenreaktion`, only when the user asks.
 - Text drawn in a picture (the „START!“/„ПУСК!“/„发射！“ on the rocket's board) uses `useT()`; in files where `t` is the time,

@@ -70,8 +70,12 @@ export function MarblePlay({ settings }: { settings: MarbleSettings }) {
   // Every line is said from its ElevenLabs recording in the app language; a line not translated yet in German. Lines wait
   // for each other, but a level's first line cuts off what is still said from before.
   const say = useCallback((text: Localized, queue = true) => marblesVoice.say(pick(text, language.id), language.id, { queue }), [language.id]);
-  // Its few dozen lines are fetched as it starts, so none comes late (src/lib/voice.ts: `loadAll` only for so few).
-  useEffect(() => marblesVoice.loadAll(language.id), [language.id]);
+  // A level says one line, its intro: this level's and the next one's are fetched, never the whole voice – over 80 lines
+  // a language since the car wash's lines (December 2026), too many for `loadAll` (src/lib/voice.test.ts).
+  useEffect(
+    () => marblesVoice.load([pick(LEVEL_TEXTS[level.id].intro, language.id), pick(LEVEL_TEXTS[next.id].intro, language.id)], language.id),
+    [level.id, next.id, language.id],
+  );
 
   const onDone = useCallback(() => {
     setParty(true);
