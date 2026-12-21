@@ -54,8 +54,13 @@ let turning = 0;
  * little behind it. The turning page is the app (`#root`, `view-transition-name: turn-page`) in the state that turns – the
  * old one back, the new one forward – and the sheets (`.turn-sheet`) are there in that state only, so they lie between
  * it and the page beneath, which is the rest of the screen (`root`).
+ *
+ * `leaving` says the turn leaves the game for a menu (✕, the phone's back button): only then are the game's endless
+ * animations ended for the picture the turn takes (`stopLoops`). A CSS animation once cancelled never comes back on its
+ * element, so on a turn inside the game – „Nochmal“, „Weiter“, the next page of a story – what stays on screen (the
+ * hand of a tap hint, the key a keyboard waits for) would stand still from then on.
  */
-export function turnPageWith(direction: TurnDirection, update: () => void, pages = 1) {
+export function turnPageWith(direction: TurnDirection, update: () => void, pages = 1, { leaving = false } = {}) {
   if (!document.startViewTransition) {
     update();
     return;
@@ -81,7 +86,7 @@ export function turnPageWith(direction: TurnDirection, update: () => void, pages
   // The page left is taken as one flat picture (`data-leaving` in book.css, `stopLoops`): a phone short of graphics
   // memory left parts of a game's picture white on the page turning back to the menu (user feedback, December 2026).
   html.dataset.leaving = "";
-  stopLoops();
+  if (leaving) stopLoops();
   const transition = document.startViewTransition(async () => {
     delete html.dataset.leaving;
     flushSync(update);

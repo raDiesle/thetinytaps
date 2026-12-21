@@ -324,7 +324,7 @@ export function GameShell({
     // The page turns back from the game to its menu: as many pages as lie between them, or the book
     // closes and goes back on the shelf.
     if (!returnTo && !playBackTo && menu === "/") putBookBack(location.pathname, leave);
-    else turnPageWith("back", leave, !returnTo && !playBackTo && menu ? pagesBetween(location.pathname, menu) : 1);
+    else turnPageWith("back", leave, !returnTo && !playBackTo && menu ? pagesBetween(location.pathname, menu) : 1, { leaving: true });
   };
   const stopRef = useRef(stop);
   stopRef.current = stop;
