@@ -86,7 +86,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "wiederkommen",
     emoji: "🧣",
     sort: "abschied",
-    pages: "kommt spielen mantel traurig kuss versprechen winken halstuch essen lesen wecken",
+    pages:
+      "kommt spielen tschuess ankuendigen mantel traurig kuss versprechen winken halstuch essen wo lesen wecken erzaehlen zurueck wieder nein bleib abschied2 lenahaelt aufwachen lenakommt riechen tuer einschlafen weiss zuerst umarmung sagt turm",
     load: () => import("./mamaComesBack").then((m) => m.MAMA_COMES_BACK),
   },
   {
