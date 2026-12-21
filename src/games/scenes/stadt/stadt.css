@@ -120,16 +120,6 @@
   transform-origin: center bottom;
 }
 
-@keyframes st-car {
-  0% {
-    transform: translateX(0);
-  }
-  45%,
-  100% {
-    transform: translateX(-4200px);
-  }
-}
-
 @keyframes st-prop {
   to {
     transform: scaleY(0.2);
