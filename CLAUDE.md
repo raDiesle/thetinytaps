@@ -1145,7 +1145,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   for seconds on a phone, showing only the small words for search engines on the table): a built page shows its title
   on a sheet of paper with a paw track coming and going (`.boot` in `base.css`, `BOOT_WAIT` in `tools/pageStart.ts`),
   its words for search engines below it, and the app's `Suspense` shows the same paper and paws while a page's code still
-  loads (`PageLoading`), never nothing. A built page fetches its own page's code, and on an English page the English
+  loads (`PageLoading`), never nothing. Likewise a sheet or part a tap opens by loading its code shows that paper at once (never `Suspense
+  fallback={null}`), and where a tap may bring nothing at all, it reloads the page at an address that opens it again: the
+  shelf's „Menu“ and „More Stories“ did nothing on a PC on the live site and could not be found again (21 December 2026),
+  so a press let go there starts a watch (`armMenu` in `SiteSearch.tsx`) that the sheet ends as it shows, and failing
+  that, or its code failing to load, the page loads anew with the menu open – at most once a minute
+  (`SiteSearch.test.ts`). A built page fetches its own page's code, and on an English page the English
   texts, together with the start's (`modulepreload`, `pagePreloads` in `tools/build.ts`), not one after the other: a
   new lazy page is a `page(…)` line in `App.tsx` with its addresses, and `pageStart.test.tsx` checks every page for
   search engines finds its code. A part loaded by its own `import()` that a built page opens with (a picture's scene)
@@ -1419,7 +1424,8 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   never what a child typed or chose; never one event per tap or per slider step – keep Umami's free 100 000 events a
   month in mind (every page shown counts too) – and name each new kind in the Datenschutzerklärung.
 - Impressum and Datenschutz (`/impressum/`, `/datenschutz/`, `src/pages/LegalPage.tsx`, linked small in the bookshelf room's
-  bottom right corner; who runs the site in `src/content/legal.ts`) stay true: a change that sends,
+  bottom right corner, followed by when the running build was made, `buildDate`, so the user sees whether the newest
+  build is deployed – user request, 21 December 2026; who runs the site in `src/content/legal.ts`) stay true: a change that sends,
   stores or reads something new (a service, a tracker, camera, microphone, location) updates the Datenschutzerklärung
   and its `PRIVACY_UPDATED` in the same commit (`tracking.test.ts` checks the main ones). Both stay out of search results.
 - A new Lebendige-Bilder picture: `/neue-szene`. A new Kleine-Abenteuer level: `/neues-abenteuer`. A generated picture: `/bild-erzeugen`
