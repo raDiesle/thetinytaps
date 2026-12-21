@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { useAppLanguage } from "@/lib/language";
 import { pageMoving } from "@/lib/pageMotion";
+import { useTimers } from "@/lib/timers";
 import { voiceQuiet } from "@/lib/voice";
 import { animalsVoice } from "./voice";
 
@@ -8,20 +9,19 @@ import { animalsVoice } from "./voice";
 const QUIET_CHECK_MS = 100;
 
 /**
- * A round's timers, all cleared when the round goes: `later` runs after `ms`; `whenQuiet` after `ms` and then only once
+ * A round's timers (`useTimers`), all cleared when the round goes: `later` runs after `ms`; `whenQuiet` after `ms` and then only once
  * nothing is said or waiting to be said and the page lies still – so a round goes on to the next (or lets the child pick
  * again) only when its line is over, never cutting it off (user feedback, November 2026).
  */
 export function useRoundTime() {
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const timers = useTimers();
 
-  const later = useCallback((ms: number, run: () => void) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      run();
-    }, ms);
-    timers.current.add(timer);
-  }, []);
+  const later = useCallback(
+    (ms: number, run: () => void) => {
+      timers.later(run, ms);
+    },
+    [timers],
+  );
 
   const whenQuiet = useCallback(
     (ms: number, run: () => void) => {
@@ -33,11 +33,6 @@ export function useRoundTime() {
     },
     [later],
   );
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
 
   return { later, whenQuiet };
 }

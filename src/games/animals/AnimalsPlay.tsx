@@ -193,9 +193,12 @@ export function AnimalsPlay({ round, topic, intro, onSolved, onNext }: AnimalsPl
     whenQuiet(round.kind === "gift" ? GIFT_CELEBRATE_MS : CELEBRATE_MS, onNext);
   };
 
-  /** Tapping the animal asks again (unless a line is still being said); it makes its noise and hops. */
+  /**
+   * Tapping the animal asks again (unless a line is still being said, or the pick is made and the question would be
+   * stale); it makes its noise and hops.
+   */
   const askAgain = () => {
-    if (voiceQuiet()) ask();
+    if (voiceQuiet() && !busy.current) ask();
     round.animal.sound?.();
     setNudge((prev) => ({ who: "animal", n: (prev?.n ?? 0) + 1 }));
   };

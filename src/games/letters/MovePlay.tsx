@@ -5,6 +5,7 @@ import { keyOf } from "@/content/languages";
 import type { Action, LanguagePack } from "@/content/types";
 import { playChime, playClap, playCountNote, playHop, playStamp } from "@/lib/sfx";
 import { useAppLanguage, useT, type Localized } from "@/lib/language";
+import { useTimers } from "@/lib/timers";
 import { lettersVoice, useLettersSay } from "./voice";
 import type { LettersSettings } from "./settings";
 import pictureFiles from "./bilder/*.webp?glob";
@@ -16,7 +17,7 @@ import { useSoftTap } from "./softTap";
 export type Move = "hop" | "clap" | "stomp";
 
 /** The moves in their turn. */
-export const MOVES: Move[] = ["hop", "clap", "stomp"];
+const MOVES: Move[] = ["hop", "clap", "stomp"];
 
 /** Between the invitation („Hüpf mit!“) and the first hop: time to get ready. */
 const READY_MS = 1400;
@@ -114,7 +115,8 @@ export function MovePlay({ pack, settings }: { pack: LanguagePack; settings: Let
   const t = useT();
   const { id: language } = useAppLanguage();
   const say = useLettersSay();
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  /** A round's moves still to come, dropped when a new round starts or the game is left. */
+  const { later, clearAll: stop } = useTimers();
   const busyUntil = useRef(0);
   const nextId = useRef(0);
   const nextMove = useRef(0);
@@ -175,11 +177,6 @@ export function MovePlay({ pack, settings }: { pack: LanguagePack; settings: Let
     }
   }, []);
 
-  const stop = useCallback(() => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  }, []);
-
   /** Starts a round: the digit and its empty marks, the invitation, then one move per beat, each counted aloud. */
   const start = useCallback(
     (n: number, move: Move, kind: Kind) => {
@@ -195,24 +192,22 @@ export function MovePlay({ pack, settings }: { pack: LanguagePack; settings: Let
       const line = invite(move);
       if (line) say(line);
       for (let k = 1; k <= n; k++) {
-        timers.current.push(
-          setTimeout(
-            () => {
-              act(move);
-              SOUNDS[move]();
-              playCountNote(k - 1);
-              say(`${pack.numberWords[k]}!`, true);
-              setRound((r) => (r?.id === id ? { ...r, done: k } : r));
-            },
-            READY_MS + (k - 1) * BEAT_MS,
-          ),
+        later(
+          () => {
+            act(move);
+            SOUNDS[move]();
+            playCountNote(k - 1);
+            say(`${pack.numberWords[k]}!`, true);
+            setRound((r) => (r?.id === id ? { ...r, done: k } : r));
+          },
+          READY_MS + (k - 1) * BEAT_MS,
         );
       }
       const end = READY_MS + (n - 1) * BEAT_MS + DONE_MS;
-      timers.current.push(setTimeout(() => playChime(), end));
+      later(playChime, end);
       busyUntil.current = performance.now() + end;
     },
-    [stop, say, pack, invite, act],
+    [stop, later, say, pack, invite, act],
   );
 
   const softTap = useSoftTap(ripple);
@@ -241,8 +236,6 @@ export function MovePlay({ pack, settings }: { pack: LanguagePack; settings: Let
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [pressKey, pack]);
-
-  useEffect(() => stop, [stop]);
 
   const touchKeys = useTouchKeys(settings.touchKeys, true);
   const rows = useMemo(() => keyRows([..."1234567890"]), []);

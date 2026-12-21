@@ -14,6 +14,7 @@ import { PeekPlay } from "./PeekPlay";
 import type { ShadowTheme } from "./settings";
 import { shadowsVoice } from "./voice";
 import { useStepAddress } from "@/lib/stepAddress";
+import { useTimers } from "@/lib/timers";
 
 /** A finger that moves less than this is a tap, not a drag. */
 const TAP_PX = 12;
@@ -141,7 +142,8 @@ export function ShadowsPlay() {
   const shadowRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pointer = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  // Everything that comes a moment later ends with the game, and a new kind of pictures drops what still waits.
+  const { later, clearAll } = useTimers();
   // Refs, since `nextRound` is also called from timers set before a change: it always deals at the current ones.
   const themeRef = useRef(theme);
   /** The difficulty step (an index into `SHADOW_LEVELS`); every visit begins on the first (while developing, `?level=N` on step N). */
@@ -157,19 +159,6 @@ export function ShadowsPlay() {
   // The picture on screen in the address (`?seite=3`, `3-tier` while an animal peeks out after it), so the time-on-page event tells how far the child got.
   useStepAddress(round ? (peek ? `${round.id + 1}-tier` : round.id + 1) : undefined);
   const drawPeek = useDeck(PEEK_ITEMS);
-
-  const later = useCallback((ms: number, run: () => void) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      run();
-    }, ms);
-    timers.current.add(timer);
-  }, []);
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
 
   // Its ElevenLabs recording; a sentence not translated yet is said in German.
   const say = useCallback((text: string, queue = false) => shadowsVoice.say(text, language.id, { queue }), [language.id]);
@@ -263,7 +252,7 @@ export function ShadowsPlay() {
     if (!round || peek || !shadowReady || asked.current === round.id) return;
     asked.current = round.id;
     say(texts.search(round.item));
-    later(400, () => round.item.sound?.());
+    later(() => round.item.sound?.(), 400);
   }, [round, peek, shadowReady]);
 
   const softTap = useCallback(
@@ -288,13 +277,13 @@ export function ShadowsPlay() {
       missesRef.current++;
       // The shadow lights up and shows who it really belongs to.
       const owner = round.shadows[index];
-      later(250, () => (owner.sound ?? playPop)());
+      later(() => (owner.sound ?? playPop)(), 250);
       say(texts.thatIs(owner));
       say(texts.search(round.item), true);
-      later(WRONG_MS, () => {
+      later(() => {
         busy.current = false;
         setOutcome(null);
-      });
+      }, WRONG_MS);
       return;
     }
 
@@ -317,10 +306,10 @@ export function ShadowsPlay() {
         pose: round.poses[index],
       });
     }
-    later(200, playChime);
-    later(700, () => round.item.sound?.());
+    later(playChime, 200);
+    later(() => round.item.sound?.(), 700);
     say(texts.found(round.item));
-    later(CELEBRATE_MS, () => advanceRef.current());
+    later(() => advanceRef.current(), CELEBRATE_MS);
   };
 
   /** Whether shadow `index` still lies under its flap: a tap or a drop there lifts the flap instead of picking it. */
@@ -435,8 +424,7 @@ export function ShadowsPlay() {
       firstTheme.current = false;
       return;
     }
-    timers.current.forEach(clearTimeout);
-    timers.current.clear();
+    clearAll();
     resultsRef.current = [];
     nextRound();
   }, [theme]);

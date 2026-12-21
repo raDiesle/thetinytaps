@@ -2,6 +2,8 @@
 // on a stage of 600 × 400 units (`STAGE`); the boxes below say where, so the
 // animal behind can be placed to show just a part of itself.
 
+import { memo } from "react";
+
 const INK = "#2a1e5c";
 
 export const STAGE = { width: 600, height: 400 };
@@ -35,7 +37,8 @@ function BushShape({ fill, stroke }: { fill: string; stroke?: number }) {
   );
 }
 
-export function Bush() {
+/** The bush, drawn once: it takes no props, so a tap, a key or the animal moving never draws it again (`memo`). */
+export const Bush = memo(function Bush() {
   return (
     <svg viewBox={`0 0 ${BUSH.width} ${BUSH.height}`} preserveAspectRatio="none" aria-hidden>
       <BushShape fill={INK} stroke={9} />
@@ -62,7 +65,7 @@ export function Bush() {
       </g>
     </svg>
   );
-}
+});
 
 /** The wavy water line across the pond: crests at y 15, troughs at 35. */
 function waves(width: number) {
@@ -74,7 +77,8 @@ function waves(width: number) {
   return d;
 }
 
-export function Pond() {
+/** The pond, drawn once like the bush (`memo`). */
+export const Pond = memo(function Pond() {
   const { width, height } = POND;
   const water = `M 0 ${height} C 0 70 8 25 20 25${waves(width)} C ${width - 8} 25 ${width} 70 ${width} ${height} Z`;
   return (
@@ -101,4 +105,4 @@ export function Pond() {
       ))}
     </svg>
   );
-}
+});

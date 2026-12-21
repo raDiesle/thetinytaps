@@ -63,11 +63,14 @@ export function GrowPlay({ round, topic, intro, onSolved, onNext }: GrowPlayProp
   const { later, whenQuiet } = useRoundTime();
   const say = useSay();
 
-  // The kind's question when the kind changed and the round's question come with the round, each after what is being
-  // said; the round is mounted anew for every small one.
+  // The kind's question when the kind changed and the round's question come with the round – once the line before is
+  // over and the page lies still, as in the other kinds (a timer, so it is said once even when the effect runs twice);
+  // the round is mounted anew for every small one.
   useEffect(() => {
-    if (intro) say(intro);
-    say(texts.whatBecomes(round.growth));
+    whenQuiet(0, () => {
+      if (intro) say(intro);
+      say(texts.whatBecomes(round.growth));
+    });
   }, []);
 
   const softTap = useCallback(

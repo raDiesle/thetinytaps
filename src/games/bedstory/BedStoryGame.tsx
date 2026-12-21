@@ -8,7 +8,7 @@ import { OWN_BED_KIND, OWN_BED_TITLE } from "@/games/ownbed/names";
 import { OWN_BED_TRANSLATIONS, OWN_BED_VOICE, ownBedPictureOf } from "@/games/ownbed/story";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { BED_STORY } from "./bedStory";
 import { BED_STORY_BOOK, BED_STORY_KIND, BED_STORY_TITLE } from "./names";
 

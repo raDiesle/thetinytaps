@@ -5,7 +5,7 @@ import { SHOWER_KIND, SHOWER_TITLE } from "@/games/hairshower/names";
 import { SHOWER_TRANSLATIONS, SHOWER_VOICE, showerPictureOf } from "@/games/hairshower/story";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
-import voiceFiles from "./stimme/**/*.mp3?glob";
+import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { HAIR_STORY, HAIR_STORY_SHORT } from "./hairStory";
 import { HAIR_BATH_KIND, HAIR_STORY_BOOK, HAIR_STORY_TITLE } from "./names";
 

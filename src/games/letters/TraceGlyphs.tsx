@@ -50,11 +50,16 @@ export function TraceGlyphs({ glyphs }: { glyphs: string[] }) {
   // Draw on a canvas so the dots and the hit test use exactly the same letter shapes.
   useEffect(() => {
     let cancelled = false;
+    const stage = box.current?.closest(".stage");
+    /** The stage's size the letter was last drawn for: the observer's first call, at once, brings nothing new. */
+    let drawnFor = "";
+    const stageSize = () => (stage ? `${stage.clientWidth}x${stage.clientHeight}` : "");
     const draw = () => {
       const el = box.current;
       const c = canvas.current;
       const ctx = c?.getContext("2d");
       if (cancelled || !el || !c || !ctx) return;
+      drawnFor = stageSize();
       const style = getComputedStyle(el);
       const size = parseFloat(style.fontSize);
       const font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
@@ -115,10 +120,12 @@ export function TraceGlyphs({ glyphs }: { glyphs: string[] }) {
     };
 
     draw();
-    // The font may still be loading, and the letter follows the size of the stage.
-    void document.fonts.ready.then(draw);
-    const stage = box.current?.closest(".stage");
-    const observer = new ResizeObserver(draw);
+    // The font may still be loading (drawn again once it is there, never again and again), and the letter follows the
+    // size of the stage. Each draw paints the canvas and reads its mask back, so a letter popping in is drawn once.
+    if (document.fonts.status !== "loaded") void document.fonts.ready.then(draw);
+    const observer = new ResizeObserver(() => {
+      if (stageSize() !== drawnFor) draw();
+    });
     if (stage) observer.observe(stage);
     return () => {
       cancelled = true;
