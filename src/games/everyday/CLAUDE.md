@@ -206,6 +206,11 @@ gets its line there.
   user's call. Furniture a page's characters sit on may come forward from its place for a close-up (Grandma's bench in
   „Just Watching First“, the sofa in „The Little Prick“ and „Uncle Bear Visits“) – kept, as long as it stays the one bench or sofa:
   a second one beside it is drawn again (review, 21 December 2026).
+- **A small action that two tries missed is drawn as a close-up**: a scratch, a breath blown, a paw squeezed or an
+  ear dabbed came out tiny, missing or done by the grown-up in a wide room three times on 21 December 2026 („Little
+  Claws“, „Sunscreen Dots“, „The Family Party“, „The Little Prick“, „Splash! At the Pool“). A page's third text frames it
+  close, names the action as the picture's biggest thing and says plainly what the others' paws do instead (in their own
+  lap, an arm's length away) – never the same wide room with louder words.
 - **Water and the rooms round it are drawn as they are** (user feedback, 21 December 2026, „Splash! At the Pool“: Papa
   stood „in the water“ on the tiles with his legs sunk into the floor or gone, Bruno stood where his leg was cut off, and
   the shower stood beside the pool). The pool hall (`schwimmbad`) is seen from inside the pool, its edge one straight
