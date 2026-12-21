@@ -231,7 +231,7 @@ const PLACES: Record<Place, { text: string; ref: string; was?: string }> = {
     ref: GRANDMA,
   },
   kueche: {
-    text: "The bear family's cosy kitchen at dinner time, seen at a child's eye height: a light wooden table in the middle with a wooden child's chair and a grown-up's chair side by side at it, kitchen cupboards in soft green at the back, a window with warm evening light, a pot on the stove.",
+    text: "The bear family's cosy kitchen at dinner time, seen at a child's eye height: a light wooden table in the middle with a wooden child's chair and a grown-up's chair side by side at it and a third chair at the table's other end, kitchen cupboards in soft green at the back, a window with warm evening light, a pot on the stove.",
     ref: BEARS,
   },
   flughafen: {
