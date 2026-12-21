@@ -1,5 +1,5 @@
 import { memo, useId, useMemo } from "react";
-import { MascotHead, type MascotEyes, type MascotMouth } from "@/components/Mascot";
+import { MASCOT_COLORS, MASCOT_INK, MascotHead, type MascotEyes, type MascotMouth } from "@/components/Mascot";
 import { VIEW_H, type LevelProps, wobble } from "./level";
 import { deg } from "./machineKit";
 import { MachineStage } from "./MachineStage";
@@ -9,6 +9,7 @@ import type { Pt } from "./path";
 import {
   AERIAL,
   BARRIER,
+  BIRD,
   BLOB_R,
   BLOWER,
   BRUSH,
@@ -17,6 +18,7 @@ import {
   buildCarWash,
   CABIN,
   CAR,
+  CAR_X0,
   carTop,
   type CarWash,
   CHUTE,
@@ -90,6 +92,7 @@ export function CarWashLevel(props: LevelProps) {
           <TokenFlying wash={wash} t={t} at={at} />
           <Flaps wash={wash} t={t} at={at} x0={HALL.x0} />
           <Flaps wash={wash} t={t} at={at} x0={HALL.x1} />
+          <BirdFlying wash={wash} t={t} at={at} />
           <Brush wash={wash} t={t} at={at} />
           <BlobFlying wash={wash} t={t} at={at} />
           <Air wash={wash} t={t} at={at} />
@@ -157,7 +160,9 @@ const Scenery = memo(function Scenery() {
       {Array.from({ length: 4 }, (_, i) => (
         <rect key={i} x={5500 + i * 260} y={FLOOR + 48} width="120" height="12" rx="6" fill="#fff" opacity="0.8" />
       ))}
+      <MudPuddle />
       <Hall />
+      <HallThings />
       <PayColumn />
       <Chute />
       <BarrierPost />
@@ -171,9 +176,105 @@ const Scenery = memo(function Scenery() {
       <Blower />
       <Duct />
       <FanBox />
+      <Flowers />
     </g>
   );
 });
+
+/** The muddy puddle the car stands in at first, and its muddy tracks coming from the left: why it needs a wash. */
+function MudPuddle() {
+  return (
+    <g fill={MUD}>
+      <ellipse cx={CAR_X0 - 20} cy={FLOOR + 26} rx="190" ry="13" opacity="0.85" />
+      <ellipse cx={CAR_X0 - 150} cy={FLOOR + 22} rx="50" ry="7" opacity="0.85" />
+      {Array.from({ length: 6 }, (_, i) => (
+        <rect key={i} x={CAR_X0 - 300 - i * 70} y={FLOOR + 16 + (i % 2) * 18} width="34" height="8" rx="4" opacity="0.5" />
+      ))}
+    </g>
+  );
+}
+
+/** What stands in the hall besides the machines: a sign with a picture at each station, a mop in its bucket, puddles. */
+function HallThings() {
+  return (
+    <g>
+      {/* Puddles on the hall's floor under the showers */}
+      {[SOAK, FOAM, RINSE].map(({ x0, x1 }) => (
+        <ellipse key={x0} cx={(x0 + x1) / 2} cy={FLOOR + 32} rx={(x1 - x0) / 2 + 40} ry="9" fill="#a9d8f5" opacity="0.7" />
+      ))}
+      {/* A mop leaning in its bucket by the entrance */}
+      <line x1="1900" y1={FLOOR - 60} x2="1958" y2={FLOOR - 300} stroke="#c98b4a" strokeWidth="10" strokeLinecap="round" />
+      <line x1="1900" y1={FLOOR - 60} x2="1958" y2={FLOOR - 300} stroke={INK} strokeWidth="2" strokeLinecap="round" opacity="0.4" />
+      <path d="M1862 712 L1938 712 L1930 786 L1870 786 Z" fill="#ffd23f" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M1872 712 Q1900 690 1928 712" fill="none" stroke={INK} strokeWidth="3" />
+      <path d="M1880 716 q6 18 12 0 q6 18 12 0 q6 18 12 0" fill="#e6ecf5" stroke={INK} strokeWidth="2.5" />
+      {/* A sign at each station: what happens there, in a picture */}
+      <StationSign x={1960} y={410} kind="shower" />
+      <StationSign x={2660} y={360} kind="foam" />
+      <StationSign x={3130} y={420} kind="brush" />
+      <StationSign x={4190} y={400} kind="rinse" />
+      <StationSign x={4840} y={420} kind="wind" />
+    </g>
+  );
+}
+
+/** A round sign on the hall's wall with a picture of what its station does. */
+function StationSign({ x, y, kind }: { x: number; y: number; kind: "shower" | "foam" | "brush" | "rinse" | "wind" }) {
+  const drop = (dx: number, dy: number, color: string) => (
+    <path key={`${dx},${dy}`} d={`M${dx} ${dy - 10} q-7 11 0 15 q7 -4 0 -15 Z`} fill={color} stroke={INK} strokeWidth="2" />
+  );
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="32" fill="#fff" stroke={INK} strokeWidth="4" />
+      {kind === "shower" && [drop(-12, -2, WATER), drop(2, 8, WATER), drop(14, -6, WATER)]}
+      {kind === "rinse" && [drop(-12, 4, "#36c5e8"), drop(0, -8, "#36c5e8"), drop(12, 4, "#36c5e8")]}
+      {kind === "foam" &&
+        [
+          [-10, 4, 11, 0],
+          [9, 6, 10, 2],
+          [0, -8, 11, 1],
+        ].map(([cx, cy, r, c]) => <circle key={cx} cx={cx} cy={cy} r={r} fill={FOAM_COLORS[c]} stroke={INK} strokeWidth="2" />)}
+      {kind === "brush" && (
+        <g>
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i * Math.PI) / 6;
+            return (
+              <line
+                key={i}
+                x1={7 * Math.cos(a)}
+                y1={7 * Math.sin(a)}
+                x2={20 * Math.cos(a)}
+                y2={20 * Math.sin(a)}
+                stroke={i % 2 ? "#ff7bd0" : "#3a86ff"}
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+            );
+          })}
+          <circle r="7" fill={STEEL} stroke={INK} strokeWidth="2" />
+        </g>
+      )}
+      {kind === "wind" && (
+        <path d="M-18 -10 h22 q8 0 8 -7 M-18 0 h28 q8 0 8 7 M-18 10 h16" fill="none" stroke="#7aa7e0" strokeWidth="4.5" strokeLinecap="round" />
+      )}
+    </g>
+  );
+}
+
+/** Flowers in the grass beyond the exit, where the clean car ends up. */
+function Flowers() {
+  return (
+    <g>
+      {[6200, 6260, 6330, 6400, 6460].map((x, i) => (
+        <g key={x}>
+          <line x1={x} y1={FLOOR} x2={x} y2={FLOOR - 40 - (i % 2) * 14} stroke="#3e9e3a" strokeWidth="5" />
+          <circle cx={x} cy={FLOOR - 44 - (i % 2) * 14} r="12" fill={["#ff7bd0", "#ffd23f", "#ff8c42"][i % 3]} stroke={INK} strokeWidth="3" />
+          <circle cx={x} cy={FLOOR - 44 - (i % 2) * 14} r="4" fill="#fff6b8" />
+        </g>
+      ))}
+    </g>
+  );
+}
 
 /** The tunnel's back wall, tiled, with its doorways' walls at both ends. */
 function Hall() {
@@ -522,12 +623,20 @@ const RinseButton = still(function RinseButton({ pressed, blob }: { pressed: num
 
 /** A lump of foam in the three colours; `squash` flattens it where it lies. */
 function FoamLump({ squash = 1 }: { squash?: number }) {
+  const puffs = [
+    [-8, 2, 0.75],
+    [9, 0, 0.7],
+    [0, -9, 0.7],
+  ] as const;
   return (
     <g transform={`scale(1 ${squash})`}>
-      <circle cx="-8" cy="2" r={BLOB_R * 0.75} fill={FOAM_COLORS[0]} stroke={INK} strokeWidth="3" />
-      <circle cx="9" cy="0" r={BLOB_R * 0.7} fill={FOAM_COLORS[2]} stroke={INK} strokeWidth="3" />
-      <circle cx="0" cy="-9" r={BLOB_R * 0.7} fill={FOAM_COLORS[1]} stroke={INK} strokeWidth="3" />
-      <circle cx="-4" cy="-13" r="4" fill="#fff" />
+      {puffs.map(([x, y, r]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={BLOB_R * r} fill="#fffafc" stroke={INK} strokeWidth="3" />
+      ))}
+      {puffs.map(([x, y, r], i) => (
+        <circle key={`tint${x},${y}`} cx={x + 2} cy={y + 2} r={BLOB_R * r * 0.62} fill={FOAM_COLORS[i]} opacity="0.5" />
+      ))}
+      <circle cx="-5" cy="-12" r="3.5" fill="#fff" stroke="#a9bfdc" strokeWidth="1.4" />
     </g>
   );
 }
@@ -675,6 +784,38 @@ function Air({ wash, t, at }: { wash: CarWash; t: number; at: ScreenAt }) {
 
 /* ---------- The car ---------- */
 
+/** The little bird: a small layer of its own, moved by its feet's point; its wings beat while it flies. */
+function BirdFlying({ wash, t, at }: { wash: CarWash; t: number; at: ScreenAt }) {
+  const b = wash.birdAt(t);
+  return (
+    <Sprite at={at} x={b.pt.x} y={b.pt.y - BIRD.h / 2} pad={BIRD.h} angle={b.spin}>
+      <g transform={`translate(0 ${BIRD.h / 2})`}>
+        <BirdShape facing={b.facing} wings={b.flying ? (Math.floor(t * 12) % 2 ? "up" : "down") : "folded"} ruffled={b.ruffled} />
+      </g>
+    </Sprite>
+  );
+}
+
+/** A round little blue tit standing on 0, 0, looking right (or left), its wings folded or beating, a few feathers up once ruffled. */
+const BirdShape = still(function BirdShape({ facing, wings, ruffled }: { facing: 1 | -1; wings: "folded" | "up" | "down"; ruffled: boolean }) {
+  return (
+    <g transform={`scale(${facing} 1)`}>
+      <path d="M-3 -4 L-4 0 M5 -4 L6 0" stroke="#e07a1f" strokeWidth="3" strokeLinecap="round" />
+      <path d="M-14 -16 L-28 -22 L-24 -10 Z" fill="#3a6fd8" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+      <ellipse cx="0" cy="-15" rx={BIRD.half} ry="12" fill="#5bc0eb" stroke={INK} strokeWidth="3" />
+      <ellipse cx="4" cy="-11" rx="10" ry="7" fill="#ffe066" />
+      <circle cx="9" cy="-26" r="9" fill="#fff" stroke={INK} strokeWidth="3" />
+      <path d="M1 -30 Q9 -38 17 -30 Q9 -33 1 -30 Z" fill="#3a6fd8" stroke={INK} strokeWidth="2" />
+      <circle cx="12" cy="-27" r="2.4" fill={INK} />
+      <path d="M17 -27 L25 -24 L17 -21 Z" fill="#ff9f1c" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      {ruffled && <path d="M4 -34 L1 -42 M9 -35 L10 -44 M13 -34 L17 -41" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />}
+      {wings === "folded" && <path d="M-10 -20 Q2 -22 6 -12 Q-4 -8 -10 -20 Z" fill="#3a6fd8" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />}
+      {wings === "up" && <path d="M-6 -18 Q-10 -40 6 -44 Q4 -28 4 -16 Z" fill="#3a6fd8" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />}
+      {wings === "down" && <path d="M-6 -14 Q-12 4 4 6 Q2 -6 4 -14 Z" fill="#3a6fd8" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />}
+    </g>
+  );
+});
+
 /** The tow chain's roller pushing the rear wheel: a small layer of its own while it is up. */
 function Roller({ wash, t, at }: { wash: CarWash; t: number; at: ScreenAt }) {
   const { x, up } = wash.rollerAt(t);
@@ -709,6 +850,12 @@ function CarDriving({ wash, t, at, ids }: { wash: CarWash; t: number; at: Screen
             eyes={eyes}
             mouth={mouth}
             aerial={Math.round(deg(wash.aerialBend(t)))}
+            glass={q(wash.glass(t))}
+            spray={q(wash.spray(t))}
+            shake={Math.round(wash.shake(t))}
+            foxWet={q(wash.foxWet(t))}
+            beard={q(wash.beard(t))}
+            fluff={q(wash.fluff(t))}
           />
         </g>
       </Sprite>
@@ -773,6 +920,12 @@ const CarShape = still(function CarShape({
   eyes,
   mouth,
   aerial,
+  glass,
+  spray,
+  shake,
+  foxWet,
+  beard,
+  fluff,
 }: {
   id: string;
   mud: number;
@@ -784,6 +937,18 @@ const CarShape = still(function CarShape({
   eyes: MascotEyes;
   mouth: MascotMouth;
   aerial: number;
+  /** How far up the side window is (0 down, 1 shut). */
+  glass: number;
+  /** How far the shower's splash has flown in through the open window (0–1). */
+  spray: number;
+  /** The fox shaking its head (degrees). */
+  shake: number;
+  /** How wet the fox's fur is (0–1). */
+  foxWet: number;
+  /** The foam beard (0–1). */
+  beard: number;
+  /** How puffed up the fox's fur is (0–1). */
+  fluff: number;
 }) {
   const body = `M${-CAR.half} -70 Q${-CAR.half} ${CAR.body} ${-CAR.half + CAR.corner} ${CAR.body} L${CAR.half - CAR.corner} ${CAR.body} Q${CAR.half} ${CAR.body} ${CAR.half} -70 L${CAR.half} -44 Q${CAR.half} -38 ${CAR.half - 6} -38 L${-CAR.half + 6} -38 Q${-CAR.half} -38 ${-CAR.half} -44 Z`;
   const cabin = `M${CABIN.x0} ${CABIN.foot} L${CABIN.top0} ${CAR.roof} L${CABIN.top1} ${CAR.roof} L${CABIN.x1} ${CABIN.foot} Z`;
@@ -804,9 +969,15 @@ const CarShape = still(function CarShape({
       </clipPath>
       <path d={`M-6 -112 L-6 -168 L${CABIN.top1 - 4} -168 L${CABIN.x1 - 14} -112 Z`} fill="#d9f2ff" />
       <g clipPath={`url(#${id}-window)`}>
-        <g transform="translate(0 -167) scale(0.52)">
-          <MascotHead kind="fox" eyes={eyes} mouth={mouth} />
+        <g transform={`translate(0 -167) scale(0.52) rotate(${shake} 50 62)`}>
+          {fluff > 0 && <FluffyFur fluff={fluff} />}
+          <MascotHead kind="fox" eyes={eyes} mouth={mouth}>
+            {foxWet > 0 && <WetFur wet={foxWet} />}
+            {beard > 0 && <FoamBeard beard={beard} />}
+          </MascotHead>
         </g>
+        {spray > 0 && <Spray k={spray} />}
+        {glass > 0 && <WindowGlass up={glass} />}
       </g>
       <path d={`M-6 -112 L-6 -168 L${CABIN.top1 - 4} -168 L${CABIN.x1 - 14} -112 Z`} fill="none" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
       <path d={`M${CABIN.top1 + 10} -160 L${CABIN.top1 + 26} -136`} stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.7" />
@@ -840,8 +1011,7 @@ const CarShape = still(function CarShape({
         </g>
       )}
       {/* The foam over the car's top and the mountain over the cabin, with the fox's eyes still peeking out */}
-      {foamPath && <path d={foamPath} fill="#fff2fa" stroke={INK} strokeWidth="3" strokeLinejoin="round" />}
-      {foamPath && <FoamBubbles foam={foam} heap={heap} />}
+      {foamPath && <Foam id={`${id}-foam`} d={foamPath} foam={foam} heap={heap} />}
       {shine > 0 && (
         <g opacity={shine} stroke="#fff" strokeWidth="6" strokeLinecap="round">
           <path d="M-100 -100 L-80 -100" />
@@ -853,29 +1023,150 @@ const CarShape = still(function CarShape({
   );
 });
 
-/** The outline of the foam lying on the car: along its top with the foam on it, and back along the car's top below. */
+/** How thick the foam lies at `dx` from the car's middle. */
+const foamDepth = (dx: number, foam: number, heap: number) => carTop(dx) - foamTop(dx, foam, heap);
+
+/**
+ * The outline of the foam lying on the car: a row of soft round puffs along its top – their tops on the foam's surface,
+ * dipping between them – and back along the car's top below.
+ */
 function foamOutline(foam: number, heap: number) {
   const top: string[] = [];
   const under: string[] = [];
-  for (let dx = -CAR.half + 2; dx <= CAR.half - 2; dx += 6) {
-    top.push(`${dx} ${foamTop(dx, foam, heap).toFixed(1)}`);
+  for (let dx = -CAR.half + 2; dx <= CAR.half - 2; dx += 3) {
+    const dip = Math.min(7, 0.35 * foamDepth(dx, foam, heap)) * (1 - Math.abs(Math.sin((Math.PI * (dx + 300)) / 26)));
+    top.push(`${dx} ${(foamTop(dx, foam, heap) + dip).toFixed(1)}`);
     under.unshift(`${dx} ${(carTop(dx) + 3).toFixed(1)}`);
   }
   return `M${top.join(" L")} L${under.join(" L")} Z`;
 }
 
-/** Round bubbles of the three colours along the foam's top. */
-function FoamBubbles({ foam, heap }: { foam: number; heap: number }) {
-  const r = 4 + 8 * Math.max(foam, heap);
-  const spots: [number, number][] = [];
-  for (let dx = -CAR.half + 14; dx <= CAR.half - 14; dx += 20) spots.push([dx, foamTop(dx, foam, heap) + r * 0.6]);
+/** Where soft patches of colour lie in the foam, along the car, and where little bubbles shine near its top. */
+const FOAM_TINTS = [-92, -30, 30, 92];
+const FOAM_RINGS = [
+  [-112, 4],
+  [-74, 6],
+  [-40, 3.5],
+  [-6, 5],
+  [26, 3.5],
+  [58, 6],
+  [96, 4],
+  [118, 3],
+] as const;
+
+/**
+ * The foam on the car: white and puffy like a bubble bath, with soft clouds of pink, yellow and blue in it (it is the
+ * colourful foam) and a few little bubbles shining near its top – never a row of coloured dots, which read as beads, not
+ * foam (user feedback, December 2026).
+ */
+function Foam({ id, d, foam, heap }: { id: string; d: string; foam: number; heap: number }) {
   return (
-    <g stroke={INK} strokeWidth="2.5">
-      {spots.map(([x, y], i) => (
-        <circle key={x} cx={x} cy={y} r={r} fill={FOAM_COLORS[i % 3]} />
+    <g>
+      <clipPath id={id}>
+        <path d={d} />
+      </clipPath>
+      <path d={d} fill="#fffafc" />
+      <g clipPath={`url(#${id})`}>
+        {FOAM_TINTS.map((dx, i) => {
+          const depth = foamDepth(dx, foam, heap);
+          return (
+            <ellipse key={dx} cx={dx} cy={carTop(dx) - depth * 0.45} rx="40" ry={depth * 0.55 + 6} fill={FOAM_COLORS[i % FOAM_COLORS.length]} opacity="0.5" />
+          );
+        })}
+        {FOAM_RINGS.map(([dx, r]) =>
+          foamDepth(dx, foam, heap) > 3 * r ? (
+            <g key={dx}>
+              <circle cx={dx} cy={foamTop(dx, foam, heap) + r + 4} r={r} fill="#fff" stroke="#a9bfdc" strokeWidth="1.6" />
+              <circle cx={dx - r * 0.35} cy={foamTop(dx, foam, heap) + r * 0.6 + 4} r={r * 0.3} fill="#a9bfdc" opacity="0.7" />
+            </g>
+          ) : null,
+        )}
+      </g>
+      <path d={d} fill="none" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/** The side window's glass, wound up from the door to `up` of the window's height, with a shine on it. */
+function WindowGlass({ up }: { up: number }) {
+  const top = -112 - 56 * up;
+  return (
+    <g>
+      <rect x="-8" y={top} width="90" height={-112 - top + 2} fill="#bfe6ff" opacity="0.45" />
+      <line x1="-8" y1={top} x2="82" y2={top} stroke={INK} strokeWidth="3" />
+      <path d={`M8 ${-114} L${8 + 30 * up} ${top + 4}`} stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.7" />
+    </g>
+  );
+}
+
+/** The shower's water splashing in through the open window onto the fox, `k` of its way. */
+function Spray({ k }: { k: number }) {
+  return (
+    <g fill={WATER} stroke={INK} strokeWidth="1.5">
+      {[
+        [70, -166, 20, -150],
+        [76, -150, 30, -132],
+        [66, -140, 10, -128],
+        [80, -134, 40, -118],
+      ].map(([x0, y0, x1, y1], i) => {
+        const x = x0 + (x1 - x0) * k;
+        const y = y0 + (y1 - y0) * k;
+        return <path key={i} d={`M${x} ${y - 6} q-5 7 0 10 q5 -3 0 -10 Z`} />;
+      })}
+    </g>
+  );
+}
+
+/** Drops in the fox's fur while it is wet: on its ears' tips and cheeks, in the head's own units. */
+function WetFur({ wet }: { wet: number }) {
+  return (
+    <g opacity={wet} fill="#dff4ff" stroke={MASCOT_INK} strokeWidth="2">
+      {[
+        [22, 8],
+        [78, 8],
+        [12, 70],
+        [88, 70],
+        [50, 96],
+      ].map(([x, y]) => (
+        <path key={`${x},${y}`} d={`M${x} ${y - 9} q-7 10 0 14 q7 -4 0 -14 Z`} />
       ))}
     </g>
   );
+}
+
+/** A beard of foam round the fox's chin, squeezed in through the window's gap, in the head's own units. */
+function FoamBeard({ beard }: { beard: number }) {
+  return (
+    <g transform={`translate(50 84) scale(${beard}) translate(-50 -84)`}>
+      {[
+        [30, 80, 13],
+        [50, 88, 16],
+        [70, 80, 13],
+        [40, 94, 11],
+        [60, 94, 11],
+      ].map(([x, y, r]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={r} fill="#fffafc" stroke={MASCOT_INK} strokeWidth="2.4" />
+      ))}
+      <circle cx="44" cy="84" r="9" fill={FOAM_COLORS[0]} opacity="0.45" />
+      <circle cx="62" cy="90" r="8" fill={FOAM_COLORS[2]} opacity="0.45" />
+      <circle cx="38" cy="78" r="4" fill="#fff" stroke="#a9bfdc" strokeWidth="1.4" />
+    </g>
+  );
+}
+
+/** The fox's fur blown up into a big fluffy ball round its head by the blower's warm air, in the head's own units. */
+function FluffyFur({ fluff }: { fluff: number }) {
+  const c = MASCOT_COLORS.fox;
+  const n = 16;
+  const r = 36 + 16 * fluff;
+  const tuft = 6 + 8 * fluff;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * 2 * Math.PI;
+    const b = ((i + 0.5) / n) * 2 * Math.PI;
+    return `Q${(50 + (r + tuft) * Math.cos(a)).toFixed(1)} ${(56 + (r + tuft) * Math.sin(a)).toFixed(1)} ${(50 + r * Math.cos(b)).toFixed(1)} ${(56 + r * Math.sin(b)).toFixed(1)}`;
+  });
+  const start = `M${(50 + r * Math.cos(-Math.PI / n)).toFixed(1)} ${(56 + r * Math.sin(-Math.PI / n)).toFixed(1)}`;
+  return <path d={`${start} ${pts.join(" ")} Z`} fill={c.fur} stroke={MASCOT_INK} strokeWidth="3.2" strokeLinejoin="round" />;
 }
 
 /* ---------- Flaps, brush, dancer ---------- */
