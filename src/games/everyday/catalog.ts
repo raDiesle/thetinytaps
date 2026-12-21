@@ -275,7 +275,8 @@ export const STORY_ENTRIES: StoryEntry[] = [
     id: "geschenk",
     emoji: "🎁",
     sort: "alltag",
-    pages: "ball einpacken tuer schwer geben auspacken freut kuchen tuete seifenblasen",
+    pages:
+      "ball einpacken tuer schwer geben auspacken freut kuchen tuete seifenblasen denken erinnern spielplatz rollen hin bald malen behalten band hinten fuermich hart zeit atmen ueberreichen wand pfluecken fuerdich warm",
     load: () => import("./present").then((m) => m.PRESENT),
   },
   {
