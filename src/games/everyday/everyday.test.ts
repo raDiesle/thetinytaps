@@ -43,7 +43,7 @@ const PARENTS_TRANSLATIONS: Record<string, Record<string, string[]>> = {
 };
 
 describe("Geschichten aus dem Alltag", () => {
-  // The shelf's pile of „More Stories“ has one book per sort, its short name across the spine in one line (user choice,
+  // The shelf's pile of „All Stories“ has one book per sort, its short name across the spine in one line (user choice,
   // 8 December 2026): every sort has that name in every app language, short enough for a lying book.
   test("every sort has a short name for its book on the shelf's pile, in every app language", () => {
     expect(Object.keys(SORT_SPINES).sort()).toEqual(Object.keys(SORTS).sort());

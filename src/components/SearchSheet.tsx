@@ -32,7 +32,7 @@ export function SearchSheet({ onClose, initialQuery = "", at }: { onClose: () =>
   const entries = [...pageEntries(language.id, levelName), ...levelEntries(language.id, levelName)];
   const results = search(entries, query);
   const body = useRef<HTMLDivElement>(null);
-  // Opened at a game (`at`, the tag „More Stories“): its place in the map stands at the top. The level names coming in
+  // Opened at a game (`at`, the tag „All Stories“): its place in the map stands at the top. The level names coming in
   // a moment later grow the games above it, so it is kept there until the grown-up scrolls or types themself.
   const follow = useRef(at !== undefined);
   useLayoutEffect(() => {

@@ -862,7 +862,7 @@ test("the Alltagshelfer stand first on the shelf, the Timer top left, Zähne put
     .join("")
     .match(/s+/g);
   expect(runs).toHaveLength(1);
-  // „More Stories“ lies as a pile of books, one per sort, the series' last thing (`ShelfStack`, user choice, 8
+  // „All Stories“ lies as a pile of books, one per sort, the series' last thing (`ShelfStack`, user choice, 8
   // December 2026): only one, and only a story of the series.
   const series = helpers.filter((e) => e.game?.series);
   expect(SHELF.filter((e) => e.game?.stack).map((e) => e.href)).toEqual(["/alltagsgeschichten/"]);

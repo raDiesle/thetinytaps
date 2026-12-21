@@ -518,7 +518,8 @@ In a fresh worktree run `bun install` first.
   in Bookshelf.tsx; user request, 8 December 2026: the right column it stood in before went into the drawer), so it
   never covers the last picture book (`trophySignAt`) (`TrophySign`, only once a trophy is won;
   user feedback, November 2026: a small sign with a cup in a doorway was hardly recognised – it is
-  sized by the books or its compartment, `--trophy-sign`, and is the one thing on the shelf that moves by itself: two small glints flash on
+  sized by the books or its compartment, `--trophy-sign`, and is one of the two things on the shelf that move by themselves (the other the
+  tag „All Stories“, see below): two small glints flash on
   the cup now and then, gently, as a trophy does in a game, each a tiny layer of its own, never a glow or a bounce) – a tap
   turns the eye to the right, a wall comes round with a door, it opens and one walks in – and by a tap on the trophy
   landed beside a level's end buttons, which opens the room at that trophy shown big. Inside it is a little museum in
@@ -561,7 +562,8 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   buttons with room to spare, a loud topic bubble; `choiceRows` in `src/lib/rounds.ts`).
 - Silent and still until the child acts: no sound without a tap/hover/key, no idle
   animation unless the parent turns it on (`document.getAnimations()` is empty after load; only a `TapHint` left
-  waiting starts to move after its first stage, on the shelf the trophy sign's two glints, and in Lebendige Bilder a
+  waiting starts to move after its first stage, on the shelf the trophy sign's two glints and the light of the tag
+  „All Stories“, and in Lebendige Bilder a
   few items waving one after the other before the first tap, B-15 – each with its own sound, softly, the one sound
   allowed before a tap, user decision, November 2026). In a game that plays
   at once (`startMode`), the tap on its card is that act: it may start moving and sounding right away – but never
@@ -750,11 +752,16 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   `bookshelf-books.css`): the helpers sunny yellow, the stories plum, the learning games leaf green – the rail of
   coloured metal, the sign painted over its grain – never three alike brown signs on brass, which looked like one group
   and hardly showed on the board (user request, 8 December 2026; `groupSigns.test.ts`); a new group gets a colour of its
-  own. The series ends in „More Stories“, the everyday stories searched for less, as a pile of books
-  lying flat, one per sort of its stories, each in a bright cloth of its own with the sort's short name across its spine
-  on a paper label in one line (`SORT_SPINES`, in every app language), and „More Stories“ in two lines on a paper tag
-  standing on top (`Game.stack`, `ShelfStack`, `TagLines`; user choice of six drafts, 8 December 2026 – a crate holding
-  the one book came first): a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
+  own. The series ends in „All Stories“ („More Stories“ until 21 December 2026), the everyday stories searched for less,
+  as a pile of books lying flat, one per sort of its stories, each in a bright cloth of its own with the sort's short
+  name across its spine on a paper label in one line (`SORT_SPINES`, in every app language), and „All Stories“ in two
+  lines on a big sunny yellow tag taped on top, reaching a little out over the pile's right side (`Game.stack`,
+  `ShelfStack`, `TagLines`; user choice of six drafts, 8 December 2026 – a crate holding the one book came first; the
+  tag's look a user choice of four drafts, 21 December 2026, since the small cream tag was hardly seen). It is the second
+  thing on the shelf allowed to move by itself (user decision, 21 December 2026, so grown-ups find all the stories):
+  once the shelf lies still (`data-light`, `afterPageMotion`) a warm glow behind the tag lights up softly twice every
+  few seconds and a small glint flashes on its corner – each a layer of its own moved only by opacity and transform,
+  never a bounce, a wobble or a size change (`ShelfStack.test.ts`): a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
   `bookTravel.ts`) and opens the stories' menu gliding down to its sort once the page lies still (`openSort`) – the
   cards keep their order –, a tap on the tag opens the shelf's menu (`RoomSearch`) scrolled to the everyday stories,
   where all of them stand at once (`openMenuAt`; user request, 8 December 2026), and the way back puts the book last taken back on the
@@ -1281,7 +1288,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   paper's grain over them, `book.css`). While playing, the ✕ is the page's corner, lying flush in the screen's very corner with no gap to either edge, also
   on a phone with a camera cut-out or rounded corners: it never steps in by the safe area (that left a strip of the
   picture beside it), it grows by it instead (`--play-corner`, user feedback, November 2026; `MenuTop.test.ts`). Pictures of the fox and the bear family reading with their
-  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the trophy sign's two glints, see trophies): the sky's clouds stand still in the book, and it has no sun (user request, 29 November 2026).
+  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the trophy sign's two glints, see trophies, and the light of the tag „All Stories“): the sky's clouds stand still in the book, and it has no sun (user request, 29 November 2026).
   Fox and bear, the app's mascots, are never a lone animal but a grown-up with a child – Mama, Papa, Oma or Opa Fuchs
   or Bär with its child (user feedback, October 2026): the book is about grown-up and child experiencing it together,
   with the child at the centre. Wherever they turn up (a menu, a game, an idea in `d-book.ts` or `mascotStatus.ts`), the

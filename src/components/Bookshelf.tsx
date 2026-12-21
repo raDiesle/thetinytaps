@@ -5,6 +5,7 @@ import {
   type PointerEvent,
   type ReactNode,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -28,6 +29,7 @@ import { hasTouch } from "@/lib/device";
 import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/language";
 import { CALENDAR_TITLE, LEARNING_GAMES, READ_ALOUD_STORIES } from "@/lib/sharedTexts";
+import { afterPageMotion } from "@/lib/pageMotion";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
 import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, toySpan, railUnder } from "@/lib/shelfLayout";
@@ -556,22 +558,29 @@ function useGroupRails(row: RefObject<HTMLSpanElement | null>, first: number, la
 let lastSort: StorySort | undefined;
 
 /**
- * „More Stories“ (`Game.stack`, user request, 8 December 2026: chosen from six drafts, after a crate with the one book):
- * a stack of books lying flat, one for each sort of the everyday stories (`SORTS`), its short name across its spine on a
- * paper label in one line (`SORT_SPINES`), its own bright cloth, and „More Stories“ in two lines on a paper tag lying on
- * top (`TagLines`). A tap on a book takes it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies
- * as the stories' book – and opens the game at that sort's cards (`openSort`). A tap on the tag opens the shelf's menu
+ * „All Stories“ (`Game.stack`, user request, 8 December 2026: chosen from six drafts, after a crate with the one book;
+ * „More Stories“ until 21 December 2026): a stack of books lying flat, one for each sort of the everyday stories
+ * (`SORTS`), its short name across its spine on a paper label in one line (`SORT_SPINES`), its own bright cloth, and
+ * „All Stories“ in two lines on a big sunny yellow tag taped on top (`TagLines`; user choice of four drafts, 21 December
+ * 2026: the small cream tag was hardly seen). Once the shelf lies still (`data-light`) the tag lights up softly twice
+ * every few seconds and a small glint flashes on its corner – besides the trophy sign's glints the one thing on the
+ * shelf that moves by itself (user decision, 21 December 2026), so grown-ups find all the stories. A tap on a book takes it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies as the
+ * stories' book – and opens the game at that sort's cards (`openSort`). A tap on the tag opens the shelf's menu
  * (`RoomSearch`) scrolled to the Everyday Stories, where every story stands at once (user request, 8 December 2026).
  */
 function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) => (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useT();
   const back = lastSort ?? STACK_SORTS[0];
   const tag = t(book.spineTitle ?? book.title);
+  const [light, setLight] = useState(false);
+  // Its light waits until the shelf lies still: nothing moves while a book flies back into its gap.
+  useEffect(() => afterPageMotion(() => setLight(true)), []);
   return (
     <span className="shelf-story-stack" style={{ "--spines": STACK_SPINES, "--count": STACK_SORTS.length } as CSSProperties}>
       <button
         type="button"
         className="shelf-story-tag"
+        data-light={light || undefined}
         aria-haspopup="dialog"
         title={tag}
         data-tap
@@ -630,7 +639,7 @@ function ShelfStack({ book, take }: { book: ShelfBook; take: (book: ShelfBook) =
 }
 
 /**
- * The stack's paper tag, its name in two lines (user request, 8 December 2026: „Mehr Stories“ in two lines): broken at
+ * The stack's paper tag, its name in two lines (user request, 8 December 2026: „Mehr Stories“, now „Alle Stories“, in two lines): broken at
  * its first space, or, in a language written without spaces (Chinese), after half its letters.
  */
 function TagLines({ text }: { text: string }) {
@@ -643,6 +652,7 @@ function TagLines({ text }: { text: string }) {
       {lines.map((line) => (
         <span key={line}>{line}</span>
       ))}
+      <span className="shelf-story-glint" aria-hidden />
     </span>
   );
 }
