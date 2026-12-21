@@ -328,6 +328,9 @@ export function GameShell({
   };
   const stopRef = useRef(stop);
   stopRef.current = stop;
+  // The same function on every render, so the games' `useLeaveGame` don't draw again whenever the shell does (the
+  // dusk deepening each second before good night).
+  const [leaveGame] = useState(() => () => stopRef.current());
 
   usePlayGuards(playing, () => {
     if (innerBack.current) goInnerRef.current();
@@ -357,7 +360,7 @@ export function GameShell({
         {playtime.goodNight ? (
           <GoodNight />
         ) : (
-          <LeaveGame value={stop}>
+          <LeaveGame value={leaveGame}>
             <LeavesToShelf value={toShelf}>
               <EndShown value={setEnded}>
                 <InnerBack value={setInnerBack}>
