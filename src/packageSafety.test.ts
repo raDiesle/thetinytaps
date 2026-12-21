@@ -54,9 +54,11 @@ test("Bun is the only package manager", () => {
 });
 
 test("docs, skills, scripts and tests say bun, not yarn, npx or Rstest (branches started before the move still might)", () => {
+  // git's list, not a walk of the disk: src/ holds about 25,000 recordings, and walking them made this test pass its
+  // 5 s under the load of a parallel verify (December 2026).
+  const listed = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "src", ".claude/skills"], { cwd: ROOT });
   const files = ["CLAUDE.md", "README.md", ...readdirSync(join(ROOT, "scripts")).map((f) => `scripts/${f}`)];
-  for (const folder of ["src", ".claude/skills"])
-    for (const f of readdirSync(join(ROOT, folder), { recursive: true }) as string[]) if (/\.(md|ts|tsx|mjs)$/.test(f)) files.push(`${folder}/${f}`);
+  for (const f of listed.stdout.toString().split("\n")) if (/\.(md|ts|tsx|mjs)$/.test(f) && existsSync(join(ROOT, f))) files.push(f);
   const old = /\b(?:yarn|npx) (?!or |and )[a-z]|@rstest\/core/;
   const found = files.filter((f) => f !== "src/packageSafety.test.ts" && old.test(readFileSync(join(ROOT, f), "utf8")));
   expect(found).toEqual([]);

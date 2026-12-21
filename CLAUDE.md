@@ -1102,7 +1102,12 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   the home page loads) or many files runs `bun run build` before its merge into `main`. The limit of 70 files stopped
   every deploy for a day and a half while verify passed and nobody saw it (8–9 December 2026: „new changes aren't on
   my phone“). When the user says the site doesn't show new work, look at the deploy first (`gh run list --limit 5`,
-  `gh run view <id> --log-failed`). `sw.js` never lists every file (it was
+  `gh run view <id> --log-failed`; where `gh` can't see the repo, the user reads the Actions tab). When www and
+  `radiesle.github.io/thetinytaps/` both answer „Site not found · GitHub Pages“, no build is at fault: GitHub Pages is
+  off for the repository, and `deploy-pages` fails with 404 „Ensure GitHub Pages has been enabled“ after build and R2
+  upload passed (21 December 2026). Only the user can fix it, under Settings → Pages (source „GitHub Actions“, custom
+  domain `www.littlestepstogrow.com`, HTTPS enforced; a private repository needs a plan that allows Pages), then
+  re-runs the failed deploy – nothing in the code changes. `sw.js` never lists every file (it was
   246 KB, fetched after each deploy and parsed at every start of the worker): what lies under `static/` is named by its
   content, and a list of all files (`static/built.<hash>.txt`, the offline manifest) is fetched only when it is needed.
   What is fetched ahead (other pages' code, the song) waits when the visitor
