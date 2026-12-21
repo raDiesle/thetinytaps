@@ -1,4 +1,3 @@
-import { sourceFiles } from "./testSources";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "bun:test";
