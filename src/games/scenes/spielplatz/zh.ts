@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Spielplatz“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "游乐场",
   description: "滑梯、秋千、跷跷板和沙坑。",
   items: {
     sonne: { name: "太阳", sentences: ["太阳出来啦！", "太阳在笑。"] },

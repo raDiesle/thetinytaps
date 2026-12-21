@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Supermarkt“ in English. */
 export const EN: SceneTranslation = {
-  title: "Supermarket",
   description: "The register beeps, the cart rolls and the fruit gets weighed.",
   items: {
     schiebetuer: { name: "sliding door", sentences: ["Whoosh! The sliding door opens.", "Grandma comes in and waves."] },

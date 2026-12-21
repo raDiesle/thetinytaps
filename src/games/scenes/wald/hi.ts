@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Wald“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "जंगल",
   description: "नदी किनारे खुले मैदान में उल्लू, कठफोड़वा, हिरण और लोमड़ी।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज पेड़ों के बीच से चमकता है।", "सूरज मुस्कुराता है।"] },

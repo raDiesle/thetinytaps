@@ -17,7 +17,7 @@ import { SCENE_PHRASES } from "./phrases";
 import { questsFor } from "./quests";
 import { ROADS } from "./roads";
 import { spotAt } from "./spots";
-import { SCENE_TRANSLATIONS } from "./translations";
+import { SCENE_TITLES, SCENE_TRANSLATIONS } from "./translations";
 import { placeBox, type Scene, type SceneItem, type SceneItemTranslation, type SceneTranslation } from "./types";
 
 // The checks from the neue-szene skill that need no browser: they run on the
@@ -203,7 +203,6 @@ function grammarProblem(language: string, words: SceneItemTranslation): string |
 function translationProblems(scene: Scene, translation: SceneTranslation, language: string): string[] {
   const problems: string[] = [];
   const ids = new Set(scene.items.map((item) => item.id));
-  if (!translation.title.trim()) problems.push("no title");
   if (!translation.description.trim()) problems.push("no description");
   // Items and chains may be missing (translations come only on request; the picture then plays in German), what is there must be whole.
   for (const [id, words] of Object.entries(translation.items)) {
@@ -243,6 +242,14 @@ describe("scene translations", () => {
     }
   });
 
+  test("every translated picture has its title in that language, apart in titles.<lang>.ts, and every title a picture", () => {
+    for (const { sceneId, language } of translations)
+      expect(SCENE_TITLES[sceneId]?.[language as TargetLanguageId]?.trim(), `${sceneId} ${language}`).toBeTruthy();
+    for (const [sceneId, byLanguage] of Object.entries(SCENE_TITLES))
+      for (const language of Object.keys(byLanguage))
+        expect(SCENE_TRANSLATIONS[sceneId]?.[language as TargetLanguageId], `${sceneId} ${language}`).toBeDefined();
+  });
+
   test("names start with a letter of their language, so keys mode can give them their own key", () => {
     for (const { sceneId, language, translation } of translations) {
       const script = SCRIPTS[language as TargetLanguageId] ?? /\p{Script=Latin}/u;
@@ -263,7 +270,7 @@ describe("scene translations", () => {
     for (const { sceneId, language, translation } of translations) {
       if (!SCRIPTS[language as TargetLanguageId]) continue;
       const lines = [
-        translation.title,
+        SCENE_TITLES[sceneId]?.[language as TargetLanguageId] ?? "",
         translation.description,
         ...Object.values(translation.items).flatMap((words) => [words.name, ...words.sentences]),
         ...(translation.chains ?? []).flat(),
@@ -352,7 +359,6 @@ describe("a scene in Russian (fixture)", () => {
   const baustelle = SCENES.find((s) => s.id === "baustelle")!;
   const [first, second] = baustelle.items;
   const fixture: SceneTranslation = {
-    title: "Стройка",
     description: "Машины работают.",
     items: {
       ...Object.fromEntries(baustelle.items.map((item, i) => [item.id, { name: `предмет ${i}`, sentences: ["Привет!"], gender: "m" as const }])),

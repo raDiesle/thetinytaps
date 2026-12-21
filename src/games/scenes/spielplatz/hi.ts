@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Spielplatz“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "खेल का मैदान",
   description: "फिसलपट्टी, झूला, सी-सॉ और रेत का गड्ढा।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

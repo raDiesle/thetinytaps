@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Wald“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Лес",
   description: "Сова, дятел, косуля и лиса на поляне у ручья.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Солнце светит сквозь деревья.", "Солнышко улыбается."] },

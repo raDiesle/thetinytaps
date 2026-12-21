@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Strand“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Playa",
   description: "Olas, castillo de arena, cangrejo y faro.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol calienta!", "El sol sonríe sobre el mar."] },

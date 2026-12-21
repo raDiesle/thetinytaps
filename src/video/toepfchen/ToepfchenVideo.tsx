@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { loadTexts } from "@/content/texts";
+import { loadEveryText } from "@/content/texts";
 import { setAppLanguage, useAppLanguage } from "@/lib/language";
 import { chapterList, chapterText, srt } from "../captions";
 import { RenderPlay } from "../frames";
@@ -43,7 +43,7 @@ function useSetUp(language: VideoLanguage) {
   });
   useEffect(() => {
     setTexts(false);
-    loadTexts(language).then(
+    loadEveryText(language).then(
       () => setTexts(true),
       () => setTexts(true),
     );

@@ -23,7 +23,7 @@ table, the nap in a little bed at Lotta's), and right after the nap Mama is ther
 - `story.ts`: what the book needs to read it (pictures, translations, Tapsi's voice from `stimme/`, listed in
   `recordedLines.ts` as `kita-tagesmutter`, recorded only when the user asks).
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: chapters and pages in each language, imported only by
-  `src/content/texts/texts-<lang>.ts` (`childminder`).
+  `src/content/texts/texts-<lang>-chapters.ts` (the part „chapters“, loaded with the stories' pages) (`childminder`).
 - `names.ts`: its title and its name in the book's choice („At a childminder's“ / „Bei der Tagesmutter“).
 - The book itself (`KitaStoryGame.tsx`) holds its `BookStory` (level `tagesmutter`, code `T`, short `Tk`).
 

@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Wald“ in English. */
 export const EN: SceneTranslation = {
-  title: "Forest",
   description: "Owl, woodpecker, deer and fox in the clearing by the stream.",
   items: {
     sonne: { name: "sun", sentences: ["The sun shines through the trees.", "The sun is smiling."] },

@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Spielplatz“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Детская площадка",
   description: "Горка, качели, качалка и песочница.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Солнце светит!", "Солнышко улыбается."] },

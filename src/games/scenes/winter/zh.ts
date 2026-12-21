@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Winter“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "冬天",
   description: "雪人、雪橇、滑冰，还有雪地里的马拉雪橇。",
   items: {
     sonne: { name: "太阳", sentences: ["冬天的太阳出来啦！", "太阳在笑。可是天好冷！"] },

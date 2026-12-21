@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Bauernhof“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "खेत",
   description: "खेत पर गाय, ट्रैक्टर और सुअर।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

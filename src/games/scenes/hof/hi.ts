@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Hof am Teich“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "तालाब वाला आँगन",
   description: "आँगन के तालाब पर बत्तख, मेंढक और सुअर के बच्चे।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

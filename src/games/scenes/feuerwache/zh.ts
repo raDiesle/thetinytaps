@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Feuerwache“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "消防站",
   description: "消防站里的云梯车、警笛和消防狗。",
   items: {
     sonne: { name: "太阳", sentences: ["太阳出来啦！", "太阳在笑。"] },

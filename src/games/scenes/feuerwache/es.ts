@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Feuerwache“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Estación de bomberos",
   description: "Camión con escalera, sirena y perro bombero en la estación de bomberos.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol brilla!", "El sol sonríe."] },

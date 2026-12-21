@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Wald“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "الغابة",
   description: "البومة ونقار الخشب والظبية والثعلب عند الجدول في الغابة.",
   items: {
     sonne: { name: "الشمس", gender: "f", sentences: ["الشمس تشرق بين الأشجار.", "الشمس تبتسم."] },

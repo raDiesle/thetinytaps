@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Badezimmer“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "浴室",
   description: "小黄鸭、泡泡山和冲水马桶。",
   items: {
     luefter: { name: "排气扇", sentences: ["呼呼！排气扇在转。", "排气扇把水汽吹走。"] },

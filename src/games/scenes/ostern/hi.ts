@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Ostern“ in Hindi. */
 export const HI: SceneTranslation = {
-  title: "ईस्टर",
   description: "ईस्टर खरगोश, चूज़े और छिपे हुए अंडे।",
   items: {
     sonne: { name: "सूरज", gender: "m", sentences: ["सूरज चमकता है!", "सूरज मुस्कुराता है।"] },

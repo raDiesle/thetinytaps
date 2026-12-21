@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { VideoRecorder } from "@/components/VideoRecorder";
-import { loadTexts } from "@/content/texts";
+import { loadEveryText } from "@/content/texts";
 import type { SongVersion } from "@/games/timer/tidySong";
 import { OWN_NAMES, useAppLanguage } from "@/lib/language";
 import { chapterList, chapterText, srt } from "../captions";
@@ -47,7 +47,7 @@ function useSong(video: TidyVideo) {
   const [song, setSong] = useState<AudioBuffer | null | undefined>(undefined);
   useEffect(() => {
     setSong(undefined);
-    Promise.all([loadSong(video), loadTexts(video.language)]).then(
+    Promise.all([loadSong(video), loadEveryText(video.language)]).then(
       ([decoded]) => setSong(decoded),
       () => setSong(null),
     );

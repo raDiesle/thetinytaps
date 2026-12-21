@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Weltall“ in Arabic. */
 export const AR: SceneTranslation = {
-  title: "الفضاء",
   description: "صاروخ وصحن طائر على القمر، وكواكب في السماء.",
   items: {
     erde: { name: "الأرض", gender: "f", sentences: ["مرحبًا أيتها الأرض! هنا نعيش.", "الأرض تدور.", "الأرض زرقاء وخضراء."] },

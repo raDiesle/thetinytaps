@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Herbst“ in Spanish. */
 export const ES: SceneTranslation = {
-  title: "Otoño",
   description: "Hojas de colores, calabaza y cometa al viento.",
   items: {
     sonne: { name: "sol", gender: "m", sentences: ["¡El sol de otoño brilla!", "El sol sonríe.", "El sol todavía calienta un poquito."] },

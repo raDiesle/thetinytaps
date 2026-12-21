@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Unterwasser“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Под водой",
   description: "Кит, осьминог и сундук с сокровищами в море.",
   items: {
     leuchtturm: { name: "маяк", gender: "m", sentences: ["Маяк ярко светит.", "Так корабли находят дорогу."] },

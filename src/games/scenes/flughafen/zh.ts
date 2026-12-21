@@ -6,7 +6,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Flughafen & Bahnhof“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "机场和火车站",
   description: "机场和火车站的飞机、火车和行李传送带。",
   items: {
     sonne: { name: "太阳", sentences: ["太阳出来啦！", "太阳在笑。"] },

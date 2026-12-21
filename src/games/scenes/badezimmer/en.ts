@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Badezimmer“ in English. */
 export const EN: SceneTranslation = {
-  title: "Bathroom",
   description: "Rubber duck, a mountain of bubbles and a flushing toilet.",
   items: {
     luefter: { name: "fan", sentences: ["Whirr, whirr! The fan is spinning.", "The fan blows the steam away."] },

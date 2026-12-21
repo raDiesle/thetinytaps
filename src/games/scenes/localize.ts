@@ -1,6 +1,6 @@
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { loadedScene } from "./catalog";
-import { SCENE_TRANSLATIONS } from "./translations";
+import { SCENE_TITLES, SCENE_TRANSLATIONS } from "./translations";
 import type { Scene, SceneItem, SceneTranslation } from "./types";
 
 // A picture in the app language: its title, description, the names and sentences
@@ -45,7 +45,7 @@ export function localizeScene(scene: Scene, languageId: TargetLanguageId): Scene
   if (cached) return cached;
   const localized: Scene = {
     ...scene,
-    title: translation.title,
+    title: SCENE_TITLES[scene.id]?.[languageId] ?? scene.title,
     description: translation.description,
     items: scene.items.map((item) => localizeItem(scene.id, item, languageId)),
     chains: scene.chains?.map((chain, c) => ({

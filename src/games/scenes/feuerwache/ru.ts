@@ -4,7 +4,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Feuerwache“ in Russian. */
 export const RU: SceneTranslation = {
-  title: "Пожарная часть",
   description: "Машина с лестницей, сирена и пожарный пёс.",
   items: {
     sonne: { name: "солнце", gender: "n", sentences: ["Солнце светит!", "Солнышко улыбается."] },

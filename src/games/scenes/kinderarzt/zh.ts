@@ -5,7 +5,6 @@ import type { SceneTranslation } from "../types";
 
 /** „Kinderarzt“ in Chinese. */
 export const ZH: SceneTranslation = {
-  title: "儿科医生",
   description: "体重秤、听诊器，最后还有一张贴纸。",
   items: {
     mobile: { name: "风铃", sentences: ["风铃在转。叮，叮！", "云朵、星星和月亮荡呀荡。"] },

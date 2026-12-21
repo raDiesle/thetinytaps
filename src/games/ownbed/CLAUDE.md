@@ -21,7 +21,7 @@ In the morning Tapsi climbs into the big bed for the cuddle – they love Tapsi 
 - `story.ts`: what `BedStoryGame.tsx` needs of it – Tapsi's voice from `stimme/` (listed in `recordedLines.ts` as
   `grosses-bett-eigenes`, recorded only when the user asks), its pictures from `bilder/`, its translations.
 - `de.ts`, `zh.ts`, `hi.ts`, `es.ts`, `ar.ts`, `ru.ts`: the story in the other languages, loaded only with their
-  language's texts (`texts-<lang>.ts`, `ownBed`); never import them from game code (`texts.test.ts`).
+  language's texts (`texts-<lang>-chapters.ts`, the part „chapters“ loaded with the stories' pages, `ownBed`); never import them from game code (`texts.test.ts`).
 
 ## Rules
 

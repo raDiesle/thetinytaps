@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { VideoRecorder } from "@/components/VideoRecorder";
-import { loadTexts } from "@/content/texts";
+import { loadEveryText } from "@/content/texts";
 import { storyIn } from "@/games/adventure/stories/story";
 import { TREASURE_ISLAND } from "@/games/adventure/stories/treasureIsland";
 import { storyTimes } from "@/games/adventure/three/player";
@@ -47,7 +47,7 @@ interface Made {
 
 /** Makes the video in `language`: its texts first (the page loads only the app language's by itself), then its voice, then the picture. */
 async function make(language: VideoLanguage): Promise<Made> {
-  await loadTexts(language);
+  await loadEveryText(language);
   // The whole story as it stands in the catalog is its long version.
   const story = storyIn(TREASURE_ISLAND, language);
   const hearing = hearStory(story);

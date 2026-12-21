@@ -219,9 +219,11 @@ export interface SceneItemTranslation {
   plural?: boolean;
 }
 
-/** A scene's words in another language: its title and description, every item by id and the chain sentences. */
+/**
+ * A scene's words in another language: its description, every item by id and the chain sentences. Its title stands
+ * apart (`titles.<lang>.ts`, `SCENE_TITLES`), loaded before the first screen for the menu, trophies and search.
+ */
 export interface SceneTranslation {
-  title: string;
   description: string;
   items: Record<string, SceneItemTranslation>;
   /** For each chain of the scene, in order: the sentence of each step, in order. */
