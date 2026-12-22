@@ -70,6 +70,9 @@ How a new one is built, from its first idea to its registration: `src/components
   - A part is painted in the shape of the hole it covers (a round knothole wants a round or tall oval bark lid, never
     a square), and the page shows that hole plainly where the part's box lies.
   - Gemini's 2K sheets come back with a thin white frame round some panels despite „full bleed“: look at each edge and
-    cut the frame off before the picture is kept.
+    cut the frame off before the picture is kept. Nano Banana 3 also paints a wide scene alone (a house, a snowy garden)
+    as a watercolour vignette on white, and every page drawn from it keeps the frame (22 December 2026: six pictures of
+    „The House That Couldn't Sleep“ and „Snow Tucks Everyone In“): `bun run image` warns of a frame as it saves; cut it
+    off keeping 4:3 before a page is drawn from it, and fit the flaps' boxes only after.
   - The dev server keeps the file list of its `?glob` from its start: restart it before looking at new pictures, or a
     page shows its stand-in as if its picture were missing.

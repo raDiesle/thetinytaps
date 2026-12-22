@@ -850,6 +850,34 @@ async function cutOut(input, keyHex, crop = true) {
 }
 
 /**
+ * Warns of a white frame round a whole picture. Nano Banana 3 painted some wide scenes (a house, a snowy garden) as a
+ * watercolour vignette on white, alone as well as on sheets, though the prompt said edge to edge (22 December 2026),
+ * and the pages drawn from such a picture keep it. Every row and column within 5 px of an edge mostly white means a
+ * frame; a white wall or snow inside the picture never fills the outermost lines.
+ * @param {string} file
+ */
+async function warnOfFrame(file) {
+  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  /** @param {number} x @param {number} y */
+  const white = (x, y) => {
+    const i = (y * w + x) * 3;
+    return data[i] > 232 && data[i + 1] > 232 && data[i + 2] > 232;
+  };
+  /** @param {(k: number) => boolean} at @param {number} n */
+  const share = (at, n) => {
+    let count = 0;
+    for (let k = 0; k < n; k++) count += at(k) ? 1 : 0;
+    return count / n;
+  };
+  const edges = [share((x) => white(x, 5), w), share((x) => white(x, h - 6), w), share((y) => white(5, y), h), share((y) => white(w - 6, y), h)];
+  if (edges.filter((e) => e > 0.8).length >= 2)
+    console.warn(
+      `  warning: ${relative(process.cwd(), file)} has a white frame round it – cut it off (keeping its shape) before it is kept, and draw no page from it until then`,
+    );
+}
+
+/**
  * @param {Buffer} input
  * @param {{ out: string; size?: string; quality: number; transparent: boolean }} job
  */
@@ -871,6 +899,7 @@ async function save(input, { out, size, quality, transparent }) {
   mkdirSync(dirname(out), { recursive: true });
   const info = await img.toFile(out);
   console.log(`saved ${relative(process.cwd(), out)} (${info.width}×${info.height}, ${Math.round(info.size / 1024)} KB)`);
+  if (!transparent) await warnOfFrame(out);
   // Saved into this checkout or the one that sent the batch: the path ends in the queued file's.
   const queued = PICTURE_QUEUE.find((p) => out.endsWith(`/${p.file}`));
   if (queued) console.log(`  made: take "${queued.id}" out of src/content/pictureQueue.ts`);

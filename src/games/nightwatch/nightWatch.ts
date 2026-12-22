@@ -125,7 +125,7 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         id: "strasse",
         text: "Down the quiet street come two round lights, slowly, slowly.",
         picture:
-          "A quiet street of the little town winding down between the houses, seen from the top of the hill; the houses' windows are dark, street lamps glow softly. Far down the street come two small round headlights, a friendly bus still small and far away. Nobody on the street.",
+          "A quiet street of the little town winding down between the houses, seen from the top of the hill; the houses' windows are dark, only the street lamps glow softly. In the middle of the picture, halfway down the street and plain to see, comes the friendly blue bus towards us, its two round headlights shining warm yellow like two big bright eyes with soft beams of light on the cobbles before it – the two headlights are the brightest thing in the picture. Nobody on the street.",
         cast: [],
         from: "stadt",
         light: "late",
