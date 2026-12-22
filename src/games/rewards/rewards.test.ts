@@ -2231,3 +2231,18 @@ describe("the photo poster's panel", () => {
     expect(EXTRA_WORDS.arrow.poster.en).toContain("A4 page");
   });
 });
+
+describe("empty star fields", () => {
+  // An empty ring is plainly seen, on screen and on paper (user feedback, 22 December 2026: a thin ring in the sheet's
+  // light main colour on white was hardly seen, while it is the chart's point): a thick dashed line darker than the
+  // main colour, and a tinted inside.
+  test("the empty ring has a thick dark line and a tinted inside", () => {
+    const css = readFileSync("src/games/rewards/rewards.css", "utf8");
+    const ring = css.slice(css.indexOf("\n.rw-ring {")).split("}")[0];
+    expect(ring).toContain("dashed color-mix(in srgb, var(--rw-main)");
+    expect(ring).toContain("var(--rw-ink))");
+    expect(ring).not.toMatch(/background: #fff;/);
+    const width = Number(ring.match(/border: max\(([\d.]+)px/)?.[1]);
+    expect(width).toBeGreaterThanOrEqual(2.5);
+  });
+});
