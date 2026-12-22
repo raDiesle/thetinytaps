@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { FIREWORK_KINDS, SURPRISE } from "@/games/letters/Surprises";
+import { MAGIC_FIREWORKS } from "./magic";
 import { freeSpot, type Placed } from "./place";
 import { SHAPES } from "./shapes";
 import {
@@ -85,7 +86,7 @@ describe("Tap Magic stays light and full of fireworks", () => {
 
   test("over half of its surprises are fireworks", () => {
     const bag = TAP_AWAY_SURPRISES.bag ?? [];
-    const fireworks = bag.filter((k) => (FIREWORK_KINDS as readonly string[]).includes(k)).length;
+    const fireworks = bag.filter((k) => (typeof k === "string" ? (FIREWORK_KINDS as readonly string[]).includes(k) : MAGIC_FIREWORKS.includes(k))).length;
     expect(fireworks / bag.length).toBeGreaterThan(0.5);
   });
 

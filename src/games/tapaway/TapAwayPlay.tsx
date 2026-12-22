@@ -10,8 +10,9 @@ import { useTimers } from "@/lib/timers";
 import { talking } from "@/lib/voice";
 import { SAME_KEY_PAUSE_MS } from "@/games/letters/pace";
 import { useSoftTap } from "@/games/letters/softTap";
-import { FIREWORK_KINDS, SURPRISE_KINDS, SurpriseLayer, type SurpriseLimits, useSurprises } from "@/games/letters/Surprises";
+import { type BagEntry, FIREWORK_KINDS, SURPRISE_KINDS, SurpriseLayer, type SurpriseLimits, useSurprises } from "@/games/letters/Surprises";
 import { lettersVoice } from "@/games/letters/voice";
+import { MAGIC_FIREWORKS, MAGIC_SURPRISES } from "./magic";
 import { freeSpot, type Placed } from "./place";
 import { SHAPES, type ShapeKind, ShapeView } from "./shapes";
 import "./tapaway.css";
@@ -59,11 +60,21 @@ export const MAX_POPS = 8;
  * (user request, 24 November 2026), slower than a held-down hand's flood.
  */
 export const POP_GAP_MS = 90;
+/** Every firework there is here: Frei tippen's and this toy's own. */
+const ALL_FIREWORKS: readonly BagEntry[] = [...FIREWORK_KINDS, ...MAGIC_FIREWORKS];
+/** Every other surprise: Frei tippen's and this toy's own (`magic/`). */
+const NOT_FIREWORKS: readonly BagEntry[] = [...SURPRISE_KINDS.filter((k) => !(FIREWORK_KINDS as readonly string[]).includes(k)), ...MAGIC_SURPRISES];
+
 /**
- * Surprises here come quicker and more at once than in Frei tippen, where they answer beside a card, and fireworks
- * three times as often as the other kinds – over half of all surprises (user request, 25 November 2026: more fireworks).
+ * Surprises here come quicker and more at once than in Frei tippen, where they answer beside a card, with kinds of this
+ * toy's own besides Frei tippen's (`magic/`), and the fireworks listed as often as it takes for them to be over half of
+ * all surprises (user request, 25 November 2026: more fireworks).
  */
-export const TAP_AWAY_SURPRISES: SurpriseLimits = { gapMs: 150, maxAtOnce: 5, bag: [...SURPRISE_KINDS, ...FIREWORK_KINDS, ...FIREWORK_KINDS] };
+export const TAP_AWAY_SURPRISES: SurpriseLimits = {
+  gapMs: 150,
+  maxAtOnce: 5,
+  bag: [...NOT_FIREWORKS, ...Array.from({ length: Math.floor(NOT_FIREWORKS.length / ALL_FIREWORKS.length) + 1 }, () => ALL_FIREWORKS).flat()],
+};
 /** The little burst of sparks every glyph and shape comes with: this many sparks, flying this many of its sizes. */
 export const POP_SPARKS = 12;
 const SPARK_REACH: [number, number] = [0.55, 0.85];
