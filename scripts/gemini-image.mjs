@@ -10,8 +10,9 @@
 //   bun run image <out.webp> --from <picture.png> [--transparent] [--size ...]
 //   bun run image status                      batches still running, in all checkouts
 //   bun run image fetch [--wait]              saves what is ready (and waits for the rest)
-//   bun run image queue [--make] [--force <id,…|all>]
-//                                             what of src/content/pictureQueue.ts is cheap now, and makes it
+//   bun run image queue [--make] [--force <id,…|all>] [--only <folder,…>]
+//                                             what of src/content/pictureQueue.ts is cheap now, and makes it;
+//                                             --only keeps to the pictures saved under those folders (one story's)
 //
 // By default the pictures go through the Batch API: half the price, but they can
 // take minutes to hours. The script waits and saves them when they are ready;
@@ -77,7 +78,7 @@ const BATCH_DIR = join(git("rev-parse", "--path-format=absolute", "--git-common-
  * The command line's options; `out` and `prompt` are its first two words.
  * @typedef {{ refs: string[]; panels: string[]; key: string; quality: number; grid?: string; jobs?: string; from?: string; aspect?: string;
  *   size?: string; transparent?: boolean; frames?: boolean; model?: string; imageSize?: string; thinking?: string; now?: boolean;
- *   wait?: boolean; make?: boolean; force?: string; out?: string; prompt?: string }} Options
+ *   wait?: boolean; make?: boolean; force?: string; only?: string; out?: string; prompt?: string }} Options
  */
 
 /**
@@ -138,6 +139,7 @@ function parseArgs(argv) {
     else if (a === "--wait") opts.wait = true;
     else if (a === "--make") opts.make = true;
     else if (a === "--force") opts.force = next();
+    else if (a === "--only") opts.only = next();
     else if (a.startsWith("--")) fail(`unknown option ${a}`);
     else rest.push(a);
   }
@@ -898,13 +900,17 @@ if (opts.out === "status") {
   // good picture by a worse one, and its twin waited for it as if it were still missing.
   // A picture drawn again (`redo`) has its old file until the new one replaces it: it is made once its file is the
   // one this script saved for it (tools/pictureMade.ts), never drawn and paid for again.
-  const made = PICTURE_QUEUE.filter((p) => !stillWaiting(p, ROOT));
+  // --only: a session making the pictures of its own new work leaves the rest of the queue to /paid-queue.
+  const folders = opts.only?.split(",").map((folder) => `${folder.replace(/\/+$/, "")}/`);
+  const queue = folders ? PICTURE_QUEUE.filter((p) => folders.some((folder) => p.file.startsWith(folder))) : PICTURE_QUEUE;
+  if (folders && !queue.length) fail(`nothing queued under ${folders.join(", ")}`);
+  const made = queue.filter((p) => !stillWaiting(p, ROOT));
   for (const p of made) console.log(`made already – take "${p.id}" out of src/content/pictureQueue.ts`);
   const plan = planQueue(
-    PICTURE_QUEUE.filter((p) => !made.includes(p)),
+    queue.filter((p) => !made.includes(p)),
     opts.force === "all" ? "all" : (opts.force?.split(",") ?? []),
   );
-  const unknown = opts.force && opts.force !== "all" ? opts.force.split(",").filter((id) => !PICTURE_QUEUE.some((p) => p.id === id)) : [];
+  const unknown = opts.force && opts.force !== "all" ? opts.force.split(",").filter((id) => !queue.some((p) => p.id === id)) : [];
   if (unknown.length) fail(`not in the queue: ${unknown.join(", ")}`);
   printPlan(plan);
   if (opts.make) {

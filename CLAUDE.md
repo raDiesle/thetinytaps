@@ -148,7 +148,12 @@ In a fresh worktree run `bun install` first.
   evening with „Run /paid-queue“ – scheduled tasks are off for the organization so far (an admin turns them on under
   Organization settings → Capabilities); create it once they are on. Whether anything is open for Claude Cloud is the
   first thing on `/management/` (`CloudQueueStatus`, right under the title, `CloudQueueStatus.test.ts`), each queue there one short line folded open to its whole list (🎙️ Stimmen, 🔊 Geräusche, 🖼️ Offene Bilder; user request, 21 November 2026: never a section of its own further down again). `scripts/paid-queue.mjs` refuses to start where the filter answers. A cloud session
-  asked to work on the queue may start the paid run there – the rule against paid runs is for this Mac. The free parts
+  asked to work on the queue may start the paid run there – the rule against paid runs is for this Mac. **A cloud session makes the pictures of
+  its own new work itself**, in the same session, before handing it over (user feedback, 22 December 2026: three
+  stories written in a cloud session were left waiting for `/paid-queue`): `bun run image queue --make --only <its
+  folders>` keeps to them (the sheets they don't fill forced too, where the work is only done with every picture), then it
+  looks at them and does their `after` as `/paid-queue` would; the rest of the queue stays for `/paid-queue`. A
+  refusal of the service (a 402 for spent credits) is told to the user, the pictures left queued. The free parts
   still run here (`bun run voice make --dry`, `bun run image queue`, `bun run paid --dry`). A job, picture or sound
   leaves its queue in the commit that brings its files (for an MP3 its line in `media.txt`).
   **Nothing paid for is lost with a cloud session's container** (user request, 21 December 2026: pictures or recordings

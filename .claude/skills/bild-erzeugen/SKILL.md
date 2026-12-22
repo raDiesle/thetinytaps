@@ -20,6 +20,9 @@ scene (see `/neue-szene`); use pictures for illustrations, cards and backdrops.
   picture plays once its file is there; steps 3–5 below are done by a Claude cloud session with `/paid-queue`, never by
   a bare script on another computer (deprecated, user decision, 21 November 2026). A sheet the user wants made now is
   named in the queue's entry (or to the cloud session) as `bun run image queue --make --force <id,…>`.
+  In a cloud session the pictures of the session's own new work are made right there, not left for `/paid-queue`
+  (root `CLAUDE.md`): `bun run image queue --make --only <folder,…>` plans and makes only what is saved under those
+  folders.
 - Image models need billing enabled in AI Studio (the free tier allows 0 pictures;
   a `429 … free_tier … limit: 0` means billing is off). Don't generate dozens of
   variants without asking.
