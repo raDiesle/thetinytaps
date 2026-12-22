@@ -124,12 +124,6 @@ export interface ShelfOptions {
   legs?: number;
   /** Only a mouse or trackpad points, no finger: the books stand closer (`MOUSE_BOOK_GAP`). */
   mouse?: boolean;
-  /**
-   * Room kept free on the board beside a place, in picture books' widths (the trophy sign's beside the last picture
-   * book): the books there are sized as if the place were that much wider, while which board it stands on still
-   * follows its own width – counted into the place's width, a picture book became „wide“ and went up to the helpers.
-   */
-  keep?: { place: number; span: number };
 }
 
 /** The sign with the app's name, in px: its board's width and height, and how far the foxes on its o rise above it. */
@@ -194,7 +188,7 @@ function uprightBoards(spans: number[]): number[][] {
   const wide = spans.flatMap((s, i) => (s > 1 ? [[i]] : []));
   const rest = spans.flatMap((s, i) => (s > 1 ? [] : [i]));
   // A small toy (`TOY_SPAN`) stands before the last pair rather than alone on a board of its own, which took a board's
-  // height from every picture book – at the board's left, since the trophy sign hangs at its right end.
+  // height from every picture book – at the board's left, where its poster hangs.
   const books = rest.filter((i) => spans[i] >= 1);
   const pairs = Array.from({ length: Math.ceil(books.length / 2) }, (_, r) => books.slice(2 * r, 2 * r + 2));
   const toys = rest.filter((i) => spans[i] < 1);
@@ -219,10 +213,8 @@ export function planShelf(width: number, height: number, spans: number[], option
   const upright = options.upright ?? width / height < 0.95;
   const legs = options.legs ?? 0;
   const gap = options.mouse ? MOUSE_BOOK_GAP : BOOK_GAP;
-  const { keep } = options;
-  const sized = keep ? spans.map((span, i) => (i === keep.place ? span + keep.span : span)) : spans;
-  if (upright) return { ...planUpright(width, height - legs, sized, spans, legs, gap), gap };
-  return { ...planWide(width, height - legs, sized, spans, legs, options.sign ?? { width: 0, height: 0 }, gap), gap };
+  if (upright) return { ...planUpright(width, height - legs, spans, legs, gap), gap };
+  return { ...planWide(width, height - legs, spans, legs, options.sign ?? { width: 0, height: 0 }, gap), gap };
 }
 
 /**
@@ -248,8 +240,8 @@ const signAt = (frame: ShelfFrame, sign: Sign): ShelfRect => ({
   h: sign.height,
 });
 
-/** A wide shelf; `spans` size the books, `kinds` (the places' own widths) choose their boards (`boardsOf`). */
-function planWide(width: number, height: number, spans: number[], kinds: number[], legs: number, sign: Sign, gap: number): Omit<ShelfLayout, "gap"> {
+/** A wide shelf; `spans` size the books and choose their boards (`boardsOf`). */
+function planWide(width: number, height: number, spans: number[], legs: number, sign: Sign, gap: number): Omit<ShelfLayout, "gap"> {
   const count = spans.length;
   const frame = frameFor(width, height);
   const { post, crown, board } = frame;
@@ -257,7 +249,7 @@ function planWide(width: number, height: number, spans: number[], kinds: number[
   const room = width - 2 * post;
   const option = (rows: number) => {
     const tier = (inner - (rows - 1) * board) / rows;
-    return { rows, tier, ...rowsOf(spans, rows, room, tier, gap, boardsOf(kinds, rows)) };
+    return { rows, tier, ...rowsOf(spans, rows, room, tier, gap, boardsOf(spans, rows)) };
   };
   const plan = count > 1 ? prefer(option(2), option(1)) : option(1);
   const middle = Math.min(room, plan.middle);
@@ -282,9 +274,9 @@ function planWide(width: number, height: number, spans: number[], kinds: number[
   };
 }
 
-/** An upright shelf; `spans` size the books, `kinds` (the places' own widths) choose their boards and heights. */
-function planUpright(width: number, height: number, spans: number[], kinds: number[], legs: number, gap: number): Omit<ShelfLayout, "gap"> {
-  const boards = uprightBoards(kinds);
+/** An upright shelf; `spans` size the books and choose their boards and heights. */
+function planUpright(width: number, height: number, spans: number[], legs: number, gap: number): Omit<ShelfLayout, "gap"> {
+  const boards = uprightBoards(spans);
   const frame = frameFor(width, height);
   const { post, crown, board } = frame;
   const inner = height - crown - frame.plinth;
@@ -294,7 +286,7 @@ function planUpright(width: number, height: number, spans: number[], kinds: numb
   const plan = rowsOf(spans, rows, room, Infinity, gap, boards);
   // Each board only as high as its books need – the everyday helpers' taller (`DAILY_TALL`) –, as big as its width
   // allows; where the boards would not fit so, the biggest books shrink first.
-  const tall = boards.map((books) => (spanOf(kinds, books) > 1 ? DAILY_TALL : 1));
+  const tall = boards.map((books) => (spanOf(spans, books) > 1 ? DAILY_TALL : 1));
   const need = (cap: number) => plan.bhs.reduce((sum, bh, r) => sum + (Math.min(bh, cap) * tall[r]) / TAKE_OUT, 0);
   let cap = Math.max(...plan.bhs);
   if (need(cap) > avail) {
@@ -325,20 +317,12 @@ function planUpright(width: number, height: number, spans: number[], kinds: numb
 /**
  * Where the rail of a group's sign runs under a compartment's books, `bh` high, standing together in its middle with
  * `gap` between them (`ShelfLayout.gap`): from the first to the last that belongs to the group – a toy among them (`isToy`, Tippzauber's
- * poster) is no learning game, so the rail of „Lernspiele“ leaves it out (user feedback, 25 November 2026). `keep` px
- * at the board's right end stay free (the trophy sign's corner), so the books stand in the middle of the rest.
+ * poster) is no learning game, so the rail of „Lernspiele“ leaves it out (user feedback, 25 November 2026).
  */
-export function railUnder(
-  cell: ShelfCell,
-  bh: number,
-  spans: number[],
-  isToy: (place: number) => boolean,
-  gap = BOOK_GAP,
-  keep = 0,
-): { left: number; width: number } {
+export function railUnder(cell: ShelfCell, bh: number, spans: number[], isToy: (place: number) => boolean, gap = BOOK_GAP): { left: number; width: number } {
   const books = cell.books ?? [];
   const all = books.reduce((sum, b) => sum + spans[b], 0) * bh * BOOK_ASPECT + (books.length - 1) * gap * bh;
-  let x = (cell.w - keep - all) / 2;
+  let x = (cell.w - all) / 2;
   let left: number | undefined;
   let right = x;
   for (const b of books) {
@@ -349,5 +333,5 @@ export function railUnder(
     }
     x += w + gap * bh;
   }
-  return left === undefined ? { left: (cell.w - keep - all) / 2, width: all } : { left, width: right - left };
+  return left === undefined ? { left: (cell.w - all) / 2, width: all } : { left, width: right - left };
 }

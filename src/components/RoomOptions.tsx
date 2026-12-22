@@ -6,6 +6,7 @@ import { ParentsNote } from "@/components/ParentsNote";
 import { PlaytimeOptions } from "@/components/PlaytimeOptions";
 import { SettingsGroup } from "@/components/SettingControls";
 import { SeoWords } from "@/components/SeoText";
+import { TrophyPlate } from "@/components/TrophyPlate";
 import { CONTACT_EMAIL } from "@/content/legal";
 import { type Figure, useCommonSettings } from "@/lib/common";
 import { type EnglishFirst, OWN_NAMES, useAppLanguage, useT } from "@/lib/language";
@@ -14,7 +15,7 @@ import { type EnglishFirst, OWN_NAMES, useAppLanguage, useT } from "@/lib/langua
  * The grown-ups' options on the home page, as things of the bookshelf (Bookshelf.tsx) instead of buttons, all under it,
  * so the shelf itself is all books (user request, 8 December 2026): a wooden drawer at its right (RoomDrawer) holding
  * play time, how a game is left, who plays (stickers of a fox girl and a bear boy) and the offline copy behind the
- * brass plate „For grown-ups“ on its front, with the language and the music as two plates alike beside it; and at its left a little wooden block with an „i“ and a letter
+ * brass plate „For grown-ups“ on its front, with the language, the music and the trophy room as plates alike beside it; and at its left a little wooden block with an „i“ and a letter
  * leaning against it, with what grown-ups read about the app and how to write to us (RoomNotes). Each opens its menu
  * (HomeOptions.tsx), or switches with one tap where that has none.
  */
@@ -43,11 +44,12 @@ const WHO_PLAYS: EnglishFirst = {
 
 /**
  * The grown-ups' drawer under the shelf at its right (user request, 8 December 2026: the column of an hourglass,
- * stickers, a globe and a loudspeaker beside the books took their room). Three brass plates alike sit on its front: in
+ * stickers, a globe and a loudspeaker beside the books took their room). Brass plates alike sit on its front: in
  * its middle „For grown-ups“, opening play time, how a game is left, who plays and the offline copy – a plate like the
  * others, never a card holder with a pull bar under it, which looked as if something golden lay hidden beneath (user
  * feedback, 8 December 2026) –; at its sides the language, naming it in its own words (a tap opens the choice), and the
- * music, a note (one tap switches it, struck through while off).
+ * music, a note (one tap switches it, struck through while off) – and last, at the far right, the trophy room's cup once a
+ * trophy is won (TrophyPlate; user request, 22 December 2026: as a big wooden sign in the shelf it caught the eye too much).
  */
 export function RoomDrawer() {
   const t = useT();
@@ -93,6 +95,7 @@ export function RoomDrawer() {
           {!music.on && <path className="room-plate-off" d="M3 3 L17 17" />}
         </svg>
       </button>
+      <TrophyPlate />
     </div>
   );
 }

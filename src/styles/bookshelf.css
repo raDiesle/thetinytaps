@@ -513,8 +513,9 @@
 
 /*
  * The grown-ups' drawer (RoomDrawer): a wooden front hanging from the shelf's underside, darker in the shadow under it,
- * with three brass plates alike on it – the language's name, „For grown-ups“ in the middle, the music's note. As wide as
- * its plates need, never across the screen's middle.
+ * with brass plates alike on it – the language's name, „For grown-ups“ in the middle, the music's note and, at the far
+ * right once a trophy is won, the trophy room's cup (TrophyPlate). As wide as its plates need, never across the screen's
+ * middle.
  */
 .room-drawer {
   display: flex;
@@ -535,8 +536,8 @@
   font-size: clamp(10px, calc(var(--under) * 0.22), 15px);
 }
 
-/* The three brass plates screwed onto the front, all alike: the language's with its name, „For grown-ups“ in the
-   middle, the music's with its note. */
+/* The brass plates screwed onto the front, all alike: the language's with its name, „For grown-ups“ in the middle, the
+   music's with its note, the trophy room's with its cup – no bigger, brighter or moving than the others. */
 .room-plate {
   display: flex;
   align-items: center;
@@ -1046,9 +1047,8 @@
   height: 100%;
 }
 
-/* The right end keeps `--keep` free besides its half (the trophy sign's corner on the lowest board of picture books). */
+/* The right end's spines stand next to the books. */
 .shelf-end:last-child {
-  flex-basis: var(--keep, 0px);
   justify-content: flex-start;
 }
 
@@ -1101,130 +1101,7 @@
 }
 
 /*
- * The way into the trophy room (TrophySign): a little wooden board in 3D with a big golden cup painted on it, nailed
- * into the bottom right corner of the picture books' compartment (`left`/`top` are that corner) and reaching left over
- * the books spine out there (user request, November 2026: a paper sign hanging above the board looked flat and loose).
- * Sized by the books, big enough to be recognised at a glance (user request, November 2026), yet small beside them (user
- * request, 8 December 2026: at 0.56 of their height it was too big; `trophyKeep` in Bookshelf.tsx follows it). Two glints on the cup
- * flash now and then, gently, as a trophy does in a game: the one thing on the shelf that moves by itself (user
- * request, November 2026), two tiny layers of their own moved by transform and opacity only.
- */
-.shelf-trophy-sign {
-  --trophy-sign: clamp(52px, calc(var(--bh) * 0.4), 90px);
-  --nail: max(5px, calc(var(--trophy-sign) * 0.1));
-  --edge: max(3px, calc(var(--trophy-sign) * 0.05));
-  position: absolute;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: var(--trophy-sign);
-  height: calc(var(--trophy-sign) * 1.1);
-  /* Room for the nails in its corners; a percentage would measure the whole shelf. */
-  padding: calc(var(--trophy-sign) * 0.11);
-  border: 0;
-  border-radius: 4px;
-  /* A board of warm wood: grain running across it, lit from above, its edges bevelled (the inset shadows). */
-  background:
-    linear-gradient(#fff3d84d, #0000 35%, #0000 70%, #3a1e0838),
-    var(--wood-grain-h) 0 0 / 600px 180px,
-    #c48a4f;
-  /*
-   * In the bottom right corner of the compartment (user request, November 2026): its foot on the board and its right
-   * edge against the post, so it sits in the corner, never hanging in the air above the board.
-   */
-  translate: calc(var(--post) * 0.35 - 100%) calc(-100% - var(--edge));
-  /* Its thickness: the board's lower and right edges seen below it, then its shadow on the back panel. */
-  box-shadow:
-    inset 0 2px 0 #ffe9c299,
-    inset 2px 0 0 #ffe2b066,
-    inset 0 -2px 0 #5a33144d,
-    inset -2px 0 0 #5a33144d,
-    0 0 0 1px #5a3314,
-    calc(var(--edge) * 0.5) calc(var(--edge) * 0.5) 0 1px #8a5a2c,
-    var(--edge) var(--edge) 0 1px #6b4120,
-    calc(var(--edge) + 3px) calc(var(--edge) + 4px) 8px 1px #2a14066b;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/*
- * Three nails hold it (user request, November 2026): in its top corners and its bottom left one, each a round head with
- * a light on it and a little shadow; the bottom right corner sits in the shelf's corner.
- */
-.shelf-trophy-sign::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--trophy-sign) * 0.03);
-  --head: radial-gradient(circle at 38% 34%, #f4efe6, #9a8f84 38%, #4a4038 64%, #2a201a26 72%, #0000 78%);
-  background:
-    var(--head) 0 0 / var(--nail) var(--nail) no-repeat,
-    var(--head) 100% 0 / var(--nail) var(--nail) no-repeat,
-    var(--head) 0 100% / var(--nail) var(--nail) no-repeat;
-  pointer-events: none;
-}
-
-.shelf-trophy-sign-art {
-  width: 100%;
-  height: 100%;
-}
-
-/* The glints: one at the bowl's rim on the right, one smaller on its left side, flashing one after the other. */
-.shelf-trophy-glint {
-  position: absolute;
-  top: 18%;
-  left: 66%;
-  width: 26%;
-  aspect-ratio: 1;
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: trophy-glint 5s 1.2s ease-in-out infinite;
-}
-
-.shelf-trophy-glint + .shelf-trophy-glint {
-  top: 38%;
-  left: 18%;
-  width: 18%;
-  animation-delay: 1.65s;
-}
-
-.shelf-trophy-glint > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Most of the time nothing; then a short glint, growing and turning a little, and gone again. */
-@keyframes trophy-glint {
-  0%,
-  80%,
-  100% {
-    opacity: 0;
-    transform: scale(0.2) rotate(0deg);
-  }
-  87% {
-    opacity: 0.95;
-    transform: scale(1) rotate(45deg);
-  }
-  94% {
-    opacity: 0;
-    transform: scale(0.4) rotate(90deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shelf-trophy-glint {
-    animation: none;
-  }
-}
-
-.shelf-trophy-sign:focus-visible {
-  outline: 3px solid var(--ocean);
-  outline-offset: 3px;
-}
-
-/*
- * The walk into the trophy room (MuseumDoorway in TrophySign.tsx), DOORWAY_MS long: the eye turns right – the shelf's
+ * The walk into the trophy room (MuseumDoorway in TrophyPlate.tsx), DOORWAY_MS long: the eye turns right – the shelf's
  * room swings away to the left about its right edge while the room's right wall comes round about its left edge, as two
  * walls meeting in a corner do –, the door in that wall swings open on warm light, and the eye walks through it. Only
  * transforms and opacity, which a phone moves cheaply.

@@ -555,17 +555,11 @@ In a fresh worktree run `bun install` first.
   Each looks like no other (`Trophy.tsx`: its metal by the game, form, handles, lid and foot by the level, the level's
   own picture in its medallion, `trophyPictures.ts`), drawn still, handed over once slowly – never shining, sparkling or
   bouncing. They stand in the trophy room, a page of its own at `/pokale/` (`TrophyMuseum`, user request, November
-  2026), never in the bookshelf (between its books a trophy stood as if in the wall) nor in a popup: reached by a little
-  wooden board in 3D (grain, bevelled edges, its thickness seen below and right of it) with a big golden cup on it,
-  standing at the right end of the lowest board of picture books, its foot on the board and its right edge against
-  the post, held by three nails in its corners (the top two and the bottom left; user request, November 2026: a paper
-  sign hanging there looked flat and loose) – the plan keeps room for it beside the books (`trophyKeep`, `TROPHY_SPAN`
-  in Bookshelf.tsx; user request, 8 December 2026: the right column it stood in before went into the drawer), so it
-  never covers the last picture book (`trophySignAt`) (`TrophySign`, only once a trophy is won;
-  user feedback, November 2026: a small sign with a cup in a doorway was hardly recognised – it is
-  sized by the books or its compartment, `--trophy-sign`, and is one of the two things on the shelf that move by themselves (the other the
-  tag „All Stories“, see below): two small glints flash on
-  the cup now and then, gently, as a trophy does in a game, each a tiny layer of its own, never a glow or a bounce) – a tap
+  2026), never in the bookshelf (between its books a trophy stood as if in the wall) nor in a popup: reached by a small
+  brass plate with a cup drawn on it, the last of the plates on the grown-ups' drawer under the shelf, at its far right
+  beside the music's (`TrophyPlate`, only once a trophy is won) – alike to the other plates, never bigger, brighter,
+  glinting or anywhere in the shelf (user request, 22 December 2026: a wooden board with a big golden cup nailed into the
+  picture books' corner, glinting now and then, caught the eye too much; `TrophyPlate.test.ts`) – a tap
   turns the eye to the right, a wall comes round with a door, it opens and one walks in – and by a tap on the trophy
   landed beside a level's end buttons, which opens the room at that trophy shown big. Inside it is a little museum in
   simple pseudo-3D using the whole screen (user request, November 2026): one walks into a hall with a door and a sign
@@ -607,8 +601,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   buttons with room to spare, a loud topic bubble; `choiceRows` in `src/lib/rounds.ts`).
 - Silent and still until the child acts: no sound without a tap/hover/key, no idle
   animation unless the parent turns it on (`document.getAnimations()` is empty after load; only a `TapHint` left
-  waiting starts to move after its first stage, on the shelf the trophy sign's two glints and the light of the tag
-  „All Stories“, and in Lebendige Bilder a
+  waiting starts to move after its first stage, on the shelf the ladybug on the sign „All Stories“, and in Lebendige Bilder a
   few items waving one after the other before the first tap, B-15 – each with its own sound, softly, the one sound
   allowed before a tap, user decision, November 2026). In a game that plays
   at once (`startMode`), the tap on its card is that act: it may start moving and sounding right away – but never
@@ -803,15 +796,20 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   cloth of a single book's own again, which the picture on it tells apart well enough. The series ends in „All Stories“
   („More Stories“ until 21 December 2026), the everyday stories searched for less, as a pile of books lying flat, one per
   sort of its stories, each in the stories' plum with the sort's short name across its spine on a paper label in one
-  line (`SORT_SPINES`, in every app language), and „All Stories“ in two lines on a big sunny yellow tag taped on top,
-  reaching a little out over the pile's right side (`Game.stack`, `ShelfStack`, `TagLines`; user choice of six drafts,
-  8 December 2026 – a crate holding the one book came first; the tag's look a user choice of four drafts, 21 December
-  2026, since the small cream tag was hardly seen). It is the second thing on the shelf allowed to move by itself (user
-  decision, 21 December 2026, so grown-ups find all the stories): once the shelf lies still (`data-light`,
-  `afterPageMotion`) a soft light wanders slowly once round the tag's edge, just outside its paper, then rests, every
-  12 s – a light on two tracks of its own, the tracks moved only by transform and the light only by opacity, never a
-  bounce, a wobble, a size change or a flash: a glow lighting up twice with a glint on its corner, the first try, blinked
-  too much (user feedback, 21 December 2026; `ShelfStack.test.ts`): a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
+  line (`SORT_SPINES`, in every app language), and „All Stories“ in cream on a wooden sign painted in
+  the stories' plum, hanging on two cords from brass nails over the pile and reaching a little out over its right side,
+  a fan of three books painted over the name so it reads as „all of them“ (`Game.stack`, `ShelfStack`, `StoryTag`; user
+  choice of six drafts, 8 December 2026 – a crate holding the one book came first; the sign a user choice of four drafts,
+  22 December 2026 – a sunny yellow tag before it matched none of the stories' plum). It is the one thing on the
+  shelf allowed to move by itself (user decisions, 21 and 22 December 2026, so grown-ups find all the stories): once the
+  shelf lies still (`afterPageMotion`) a ladybug walks about on the sign now and then, slowly, turning on the spot
+  before it sets off, to a few random places all over it, and rests a few seconds – its body always wholly on the
+  sign, never over its edge, where the „Menu“ sign above covered it, and resting only off the name and the fan, so it
+  crosses the words but never sits on them long (user feedback, 22 December 2026; `src/lib/ladybugWalk.ts`,
+  `ladybugWalk.test.ts`). It is a small layer of its own moved by transform alone (the Web Animations API), waddling only
+  while it walks; for less motion it only sits. A tap sets the sign swinging on its cords and the ladybug flies off,
+  then the book flies (`SIGN_SWING_MS`) – a light running round a tag's edge came first and went (`ShelfStack.test.ts`):
+  a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
   `bookTravel.ts`) and opens the stories' menu gliding down to its sort once the page lies still (`openSort`) – the
   cards keep their order –, a tap on the tag takes the pile's top book and opens the stories' own menu at its top – the
   very menu a pile book opens, holding every read-aloud story: first „Big steps“, a card for each other book of the
@@ -1303,13 +1301,14 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   no room from the books (user request, 8 December 2026: the right column of narrow compartments – hourglass, stickers
   under „Wer spielt?“, globe, loudspeaker, `SIDE_COLUMN` – took a fifth of the width the books needed): every compartment
   holds books from post to post, and the options lie in a wooden drawer hanging from the shelf's underside at its right,
-  between its legs (`RoomDrawer` in `RoomOptions.tsx`, `.shelf-under.right`). Its front holds three brass plates alike: in
+  between its legs (`RoomDrawer` in `RoomOptions.tsx`, `.shelf-under.right`). Its front holds brass plates alike: in
   its middle „Für Erwachsene“, whose tap opens the grown-ups' menu – play time, „Spiel verlassen“, „Wer
   spielt?“ with the two stickers, installing the app and „Ohne Internet spielen“ – (a plate like the others, never a
   card holder with a golden pull bar under it, which looked as if something lay hidden beneath, user feedback, 8
   December 2026), and two beside it for
   what is changed most and must stay one tap: the language (🌐 and its name) on the left and the music's note on the
-  right (one tap, struck through while off). Never buttons loose around the room, and never back into compartments
+  right (one tap, struck through while off), and last, at the far right once a trophy is won, the trophy room's cup
+  (`TrophyPlate`, see trophies). Never buttons loose around the room, and never back into compartments
   of their own. What hangs under the shelf grows with its legs but at most 48 px (`--under`), so on an upright screen
   it stays beside the „i“ block. The texts that stood below
   the shelf – what the app is (the page's words for search engines, `SeoWords`) and „Ein paar Worte von uns“
@@ -1380,7 +1379,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   paper's grain over them, `book.css`). While playing, the ✕ is the page's corner, lying flush in the screen's very corner with no gap to either edge, also
   on a phone with a camera cut-out or rounded corners: it never steps in by the safe area (that left a strip of the
   picture beside it), it grows by it instead (`--play-corner`, user feedback, November 2026; `MenuTop.test.ts`). Pictures of the fox and the bear family reading with their
-  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the trophy sign's two glints, see trophies, and the light of the tag „All Stories“): the sky's clouds stand still in the book, and it has no sun (user request, 29 November 2026).
+  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the ladybug on the sign „All Stories“): the sky's clouds stand still in the book, and it has no sun (user request, 29 November 2026).
   Fox and bear, the app's mascots, are never a lone animal but a grown-up with a child – Mama, Papa, Oma or Opa Fuchs
   or Bär with its child (user feedback, October 2026): the book is about grown-up and child experiencing it together,
   with the child at the centre. Wherever they turn up (a menu, a game, an idea in `d-book.ts` or `mascotStatus.ts`), the
