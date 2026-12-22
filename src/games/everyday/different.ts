@@ -107,7 +107,7 @@ export const DIFFERENT: EverydayStory = {
           place: "kita_raum",
           cast: ["tapsi", "bruno", "mia", "ben", "ella", "mo"],
           picture:
-            "Morning circle on the round play rug, everyone facing us: Tapsi with Bruno beside her, Mo and Ella in her wheelchair at the rug's edge chat with Mia; tall Ben sits among them with his head down and his paws in his lap, quiet and a little shy. There is only one Bruno, the one beside Tapsi, and nobody sits on the rug with the back to us.",
+            "Morning circle on the round play rug, seen closer, everyone facing us: tall Ben sits in the middle of the picture, the biggest figure, his head bowed, eyes looking down at his paws in his lap, mouth a small closed unsure line and ears a little down – he does not smile and says nothing; round him the others are smaller and chat with open mouths and lively paws: Tapsi with Bruno beside her at the left, Mo and Ella in her wheelchair at the right talking with Mia. There is only one Bruno, the one beside Tapsi, and nobody sits on the rug with the back to us.",
         },
         {
           id: "hallo",

@@ -253,7 +253,7 @@ export const POOL: EverydayStory = {
           place: "schwimmbad",
           cast: ["bruno", "papa"],
           picture:
-            "Seen from the side, close: Bruno sits on the pool's tiled edge and leans his head far down until his mouth is just above the water, cheeks puffed out round, blowing; right under his mouth the water's surface is pushed into a small dent with rings of ripples spreading from it, the only ripples in the picture – his feet in the water hang still; Papa Bear sits beside him on the edge and smiles.",
+            "A close-up from the side, framed tight like a photo, so the hall is only a blur of tiles behind: Bruno lies on his tummy on the dry tiled edge of the pool, his chest on the tiles and his head stretched out over the water, his mouth a hand's width above the surface, cheeks puffed out round, blowing; right under his mouth the water's surface is pushed into a small dent with three rings of ripples spreading from it, the biggest thing in the picture and the only ripples in it; Bruno's paws hold on to the edge; at the right edge of the picture only Papa Bear's knee and paw are seen, his paw lying in his own lap.",
         },
         {
           id: "arme",

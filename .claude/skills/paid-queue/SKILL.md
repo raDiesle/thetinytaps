@@ -52,11 +52,10 @@ retries of a picture or sound that came out wrong (step 4).
    with a second of echo, twice alike) – cut it after its line as `src/games/adventure/CLAUDE.md` says for shortened
    lines (22,050 Hz mono, 32 kbit/s). A plainly broken picture or sound is made again with a
    better prompt, at most about three tries; what is still wrong keeps its queue entry, its file left out – say so.
-   **The first batch of Nano Banana 3** (every picture's model since 21 December 2026, user decision; until
-   `ENGINES` in `src/content/pictureQueuePlan.ts` says „measured“): if Gemini refuses `thinkingLevel: "minimal"` for
-   it, take the lowest level it accepts, in `ENGINES` and `DEFAULT_THINKING` in `scripts/gemini-image.mjs`; check a 2K
-   sheet's pixels against `PICTURE_2K` and fix them where they differ; and set each size's `price` in `ENGINES` to
-   what the run printed, with the study `gemini-bildpreise` noting it.
+   **Nano Banana 3** (every picture's model since 21 December 2026, user decision) was measured on 22 December 2026:
+   it takes `thinkingLevel: "minimal"`, draws 4:3 at 1152 × 864 (1K) and 2336 × 1752 (2K), and costs about 0.021 $ a
+   1K request and 0.031 $ a 2K sheet (`ENGINES`, study `gemini-bildpreise`). Where a run prints clearly other prices or
+   a sheet other pixels, set them there and note it in the study.
 5. Do each entry's `after` (the run prints them at its end): a crop, a line of code, `bun run previews <folder>`, a
    placeholder taken out, a `languageStatus.ts` row. Where the game shows the new thing, look at it as the root
    `CLAUDE.md` says (`bun run perf --no-build --shots <scenario>` for a built page when no browser is at hand).

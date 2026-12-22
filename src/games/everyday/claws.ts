@@ -232,7 +232,7 @@ export const CLAWS: EverydayStory = {
           place: "wohnzimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Close-up on the green sofa: Mama holds her bare forearm out towards us in the middle of the picture, and across it, from wrist to elbow, runs one long bright-red scratch line, thick enough to be seen at once, the biggest thing in the picture; Mama looks at it, a little surprised; Tapsi sits next to Mama on the sofa cushion – not on her lap – startled, eyes on the scratch.",
+            "A close-up, framed tight like a photo taken from an arm's length away, so the room is only a blur of green sofa behind: across the middle of the picture lies Mama's forearm, her yellow sleeve pushed up to the elbow, and on the bare orange fur of the inside of the arm runs one long bright-red scratch line from wrist to elbow, as thick as a pencil line, the biggest and clearest thing in the picture; at the top right Mama's face looks down at it, a little surprised; at the left Tapsi's face and one front paw, the claws out, startled, the mouth open in an \"oops\"; Tapsi's paw has just slipped off the arm and is in the air beside it, not holding it.",
         },
         {
           id: "pustet",
@@ -240,7 +240,7 @@ export const CLAWS: EverydayStory = {
           place: "wohnzimmer",
           cast: ["tapsi", "mama"],
           picture:
-            "Close-up on the green sofa: Mama's bare forearm with its one long bright-red scratch line lies across the middle of the picture, and Tapsi's face bends right down over it, cheeks blown up big and round like two balloons, lips pushed into a small tight O, blowing a stream of air onto the scratch; Tapsi sits next to Mama, not on her lap; Mama's face above smiles warmly.",
+            "A close-up, framed tight like a photo taken from an arm's length away, so the room is only a blur of green sofa behind: across the middle of the picture lies Mama's forearm, her yellow sleeve pushed up to the elbow, with its one long bright-red scratch line on the bare orange fur; Tapsi's head bends right down over it from the left, so close that Tapsi's muzzle is a finger's width above the scratch, cheeks blown up big and round like two balloons, lips pushed into a small tight O, and three small curved puff lines float from the lips onto the scratch – the blowing is the biggest thing in the picture; at the top right Mama's face looks down and smiles warmly; Tapsi's paws rest on the sofa cushion, not on Mama's lap.",
         },
         {
           id: "schon",

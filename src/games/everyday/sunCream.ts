@@ -185,9 +185,9 @@ export const SUN_CREAM: EverydayStory = {
           id: "ohren",
           text: "Tapsi makes the dots alone: nose, cheeks – and on the ears too!",
           place: "strand",
-          cast: ["tapsi", "mama", "papa_fuchs"],
+          cast: ["tapsi", "mama"],
           picture:
-            "In the round shade of the striped beach umbrella Tapsi in the yellow sun hat sits on the white beach towel and, all alone, dabs a white sun-cream dot on the tip of one ear with one own finger, very proud, white dots already on the nose and cheeks; Mama sits an arm's length away on the towel's other end, both her paws resting in her own lap round the closed sun-cream tube, far from Tapsi's face, and laughs; Papa sits behind them; no grown-up paw is near Tapsi's head.",
+            "A close-up of Tapsi from the chest up, framed tight like a photo, so the beach behind is only a blur of sand and blue sea under the striped umbrella's shade: Tapsi in the yellow sun hat raises one finger with a blob of white sun cream on its tip and touches it to the tip of one ear, which sticks out from under the hat's brim – finger and ear the biggest thing in the picture; three plain white sun-cream dots already shine on Tapsi's nose and on both cheeks; Tapsi's eyes look up towards the ear, very proud; at the picture's right edge only Mama's knee and her two paws are seen, resting in her own lap round the closed sun-cream tube; no grown-up paw is near Tapsi's head.",
         },
         {
           id: "wellen",
@@ -311,7 +311,7 @@ export const SUN_CREAM: EverydayStory = {
           place: "kita_garten",
           cast: ["tapsi", "bruno", "mia"],
           picture:
-            "In the daycare garden the big tree stands right beside the sandpit, its wide leafy crown filling the whole top of the picture and spreading over the sandpit like a roof, so the sandpit with Tapsi in the yellow sun hat and Bruno in his small blue cap lies wholly in one big dark-green shadow, dappled with small leaf spots of light; the two dig happily with sand toys; only the grass far behind shines bright in the sun; Mia sits on the grass a little away from the sandpit, in the shade too, never on its edge, and smiles.",
+            "A closer view of the sandpit in the daycare garden: the big tree's dark-green leafy crown fills the whole top third of the picture right above the sandpit, and below it the whole sandpit, Tapsi in the yellow sun hat and Bruno in his small blue cap lie in its deep cool blue-green shadow, the sand there darker, dappled with a few small round spots of light; only a strip of grass along the picture's bottom edge and the lawn far behind shine bright yellow-green in the sun, so it is plain that the two play in the shade; they dig happily with sand toys; Mia sits on the grass beside the sandpit, in the shade too, never on its edge, and smiles.",
         },
       ],
     },
