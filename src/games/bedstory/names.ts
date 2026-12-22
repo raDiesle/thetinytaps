@@ -44,13 +44,13 @@ export const BED_STORY_KIND: EnglishFirst = {
 
 /** Its line for grown-ups. */
 export const BED_STORY_BLURB: EnglishFirst = {
-  en: "Own bed – and a flap book for bedtime",
-  de: "Ins eigene Bett – und ein Klappbuch abends",
-  zh: "搬到自己的床，还有一本睡前翻翻书",
-  hi: "अपने बिस्तर तक, और शाम की फ़्लैप किताब",
-  es: "A su propia cama, y un libro con solapas",
-  ar: "إلى سريره الخاص، وكتاب بطيّات للمساء",
-  ru: "В свою кровать – и книжка с окошками",
+  en: "Own bed – and flap books for bedtime",
+  de: "Ins eigene Bett – und Klappbücher abends",
+  zh: "搬到自己的床，还有睡前翻翻书",
+  hi: "अपने बिस्तर तक, और शाम की फ़्लैप किताबें",
+  es: "A su propia cama, y libros con solapas",
+  ar: "إلى سريره الخاص، وكتب بطيّات للمساء",
+  ru: "В свою кровать – и книжки с окошками",
 };
 
 /** The sort of the two stories that prepare a child for a bed of its own, in the book's choice (`BookSort`). */

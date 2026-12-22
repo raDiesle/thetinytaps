@@ -555,8 +555,20 @@
 
 /* Beside its name, a picture in a sort keeps the print's 4 : 3: cut to a tall strip, it showed half a bed. */
 .cb-sort-lines .cb-story {
-  --pic-h: min(calc(100cqh - 2 * var(--pad)), calc(56cqw * 3 / 4));
+  --pic-h: min(calc(100cqh - 2 * var(--pad)), calc(50cqw * 3 / 4));
   --pic-w: calc(var(--pic-h) * 4 / 3);
+}
+
+/*
+ * A line in a sort is narrow on a phone: its slip stays inside the name's column and its pictures and minutes break onto
+ * a second line there, never running over the next story's picture (844×390 with two good-night stories a row, December 2026).
+ */
+.cb-sort-lines .cb-story-start {
+  max-width: 100%;
+}
+
+.cb-sort-lines .cb-story-start-size {
+  white-space: normal;
 }
 
 .cb-sort-lines .cb-story-picture {

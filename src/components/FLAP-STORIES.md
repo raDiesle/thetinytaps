@@ -85,7 +85,8 @@ One folder per story in `src/games/<name>/`, made like `src/games/lastlight/`:
   before teeth, never a screen in bed, no promise of sleep), `<lang>.ts` for de, zh, hi, es, ar, ru, a `CLAUDE.md` and
   a test that runs the shared checks of `src/components/flapStoryChecks.ts` plus the story's own.
 - Then it is registered like „The Last Light in the Forest“ (`git grep -n letztes-licht`): a line in `BedStoryGame.tsx`
-  under `GOOD_NIGHT_SORT`, its address in `App.tsx`, `Game.also` in `games.ts`, `SEO_PATHS` and every `seo.<lang>.ts`,
+  under `GOOD_NIGHT_SORT` and in `BED_STORIES`, its `cover` a page's id, never a chapter's (a chapter's broke the built book
+  once its pictures were made, `bedStoryGame.test.ts`), its address in `App.tsx`, `Game.also` in `games.ts`, `SEO_PATHS` and every `seo.<lang>.ts`,
   `languageStatus.ts`, `recordedLines.ts`, `voiceLines.ts`, the language chunks `texts-<lang>-chapters.ts` with its key
   in `src/content/texts/index.ts`, `trophyNames.ts`, `pictureGallery.ts`, `pictureQueue.ts`, `shareSources.ts` and
   `share/<lang>.ts`, and the tests that list the read-aloud books (`VoiceSwitch.test.ts`, `inlineTexts.test.ts`,

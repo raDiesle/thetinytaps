@@ -65,7 +65,8 @@ export default {
   "alltagsgeschichten-schatten": "Papá Zorro sostiene una linterna junto a la cama, y Tapsi hace la sombra de un conejo en la pared",
   "alltagsgeschichten-schatten-2": "Es de noche, y Tapsi se incorpora en la cama y mira una sombra grande y oscura en la puerta",
   "alltagsgeschichten-schwimmbad": "El osito Bruno hace burbujas en el agua de la piscina, y papá Oso lo sujeta bien",
-  "alltagsgeschichten-schwimmbad-2": "Papá Oso envuelve a Bruno en una toalla naranja al borde de la piscina",
+  "alltagsgeschichten-schwimmbad-2":
+    "Después de nadar, Bruno está de pie en el banco del vestuario, envuelto en una toalla naranja, junto a su ropa y Papá Oso",
   "alltagsgeschichten-silvester": "Mamá Zorro y Tapsi miran por la ventana los fuegos artificiales de colores en el cielo de la noche",
   "alltagsgeschichten-silvester-2": "La mañana de Año Nuevo, Tapsi corre a los brazos de papá Zorro, y mamá aplaude",
   "alltagsgeschichten-sonnencreme": "El zorro Tapsi se pone crema solar en las mejillas en la sala, y mamá Zorro se ríe con el tubo en la mano",
@@ -205,6 +206,13 @@ export default {
   "grosses-bett-eigenes-bett-2": "El zorrito duerme entre mamá y papá en la cama grande, y están muy apretados",
   "letztes-licht": "De noche, papá zorro lleva al zorrito por el sendero del bosque hacia una ventana encendida, con un farol en la mano",
   "letztes-licht-2": "Papá zorro y el zorrito miran un gran árbol viejo lleno de ventanitas redondas y farolillos",
+  "das-haus-schlaeft":
+    "Una casa abierta por dentro al atardecer: el baño, el cuarto de Tapsi, la cocina, la escalera y la sala con su contraventana, todo iluminado",
+  "das-haus-schlaeft-2": "En la sala, papá zorro, mamá zorra y Tapsi con pijama de estrellas bostezan a la vez",
+  "wer-ist-wach": "Un pueblito de puerto de noche bajo la luna, con ventanas encendidas, barcas en el puerto y un faro que brilla",
+  "wer-ist-wach-2": "Bruno, con pijama rojo, está de pie en un taburete junto a la ventana con mamá osa y mira el pueblo y el faro",
+  "schnee-deckt-zu": "Tapsi, con gorro rojo, y la abuela caminan de la mano por la tarde nevada; Tapsi lleva una linterna",
+  "schnee-deckt-zu-2": "En la sala cálida, Tapsi se arrodilla en el banco de la ventana junto a la abuela y mira caer los copos",
 
   "haare-waschen": "El zorrito está en la bañera con una torre de espuma en la cabeza y se mira en el espejo que sostiene mamá Zorro",
   "haare-waschen-2": "Después del baño, el zorrito se acurruca con mamá Zorro, envuelto en una toalla amarilla",

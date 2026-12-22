@@ -190,6 +190,12 @@ const chapters = () => ({
   "grosses-bett-eigenes-bett-2": painted("ownbed", "eigen-eng"),
   "letztes-licht": painted("lastlight", "licht-still"),
   "letztes-licht-2": painted("lastlight", "licht-lichter"),
+  "das-haus-schlaeft": painted("sleepyhouse", "schlafhaus-wach"),
+  "das-haus-schlaeft-2": painted("sleepyhouse", "schlafhaus-gaehnen"),
+  "wer-ist-wach": painted("nightwatch", "wach-draussen"),
+  "wer-ist-wach-2": painted("nightwatch", "wach-zeigen"),
+  "schnee-deckt-zu": painted("snowblanket", "schnee-knirschen"),
+  "schnee-deckt-zu-2": painted("snowblanket", "schnee-flocken"),
 });
 
 /** Where a Lebendige Bilder picture is shown close up when its busiest part (`bestCut`) cuts heads off or misses what it is about. */

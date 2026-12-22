@@ -779,6 +779,8 @@ const CONTINUES: Record<string, string> = {
   "umzug-halten": "weinen",
   "umzug-abschied": "halten",
   "sonnencreme-nochmal": "schatten",
+  // Drawn from the dinner's first page, Mama and Papa Bear swapped seats between two pages of one talk (22 December 2026).
+  "besuch-aussuchen": "kennen",
 };
 
 /** The page a page goes on from, everyone kept where they were (`CONTINUES`). */
@@ -2249,6 +2251,23 @@ const MADE = new Set<string>([
   "wut-milch",
   "wut-schreien",
   "wut-vorbei",
+  // Made on 22 December 2026 and looked at beside their sentences.
+  "pieks-klammern",
+  "schwimmbad-pusten",
+  "besuch-erzaehlen",
+  "besuch-kennen",
+  "besuch-ueben",
+  "fest-ueben",
+  "fest-laut",
+  "fest-wieder",
+  "wut-erinnern",
+  "krallen-kratzer",
+  "krallen-pustet",
+  "sonnencreme-ohren",
+  "sonnencreme-garten",
+  "verschieden-leise",
+  "hase-heim",
+  "besuch-aussuchen",
 ]);
 
 /** Every picture of the stories still to make. */

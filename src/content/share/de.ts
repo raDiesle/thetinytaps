@@ -65,7 +65,8 @@ export default {
   "alltagsgeschichten-schatten": "Papa Fuchs hält am Bett eine Taschenlampe, und Tapsi zaubert einen Schattenhasen an die Wand",
   "alltagsgeschichten-schatten-2": "Tapsi sitzt nachts im Bett und schaut auf einen großen dunklen Schatten an der Tür",
   "alltagsgeschichten-schwimmbad": "Der Bär Bruno pustet im Schwimmbad Blasen ins Wasser, und Papa Bär hält ihn gut fest",
-  "alltagsgeschichten-schwimmbad-2": "Papa Bär wickelt Bruno am Beckenrand in ein orangefarbenes Handtuch",
+  "alltagsgeschichten-schwimmbad-2":
+    "Nach dem Schwimmen steht Bruno in ein orangefarbenes Handtuch gewickelt auf der Bank im Umkleideraum, neben seinen Kleidern und Papa Bär",
   "alltagsgeschichten-silvester": "Mama Fuchs und Tapsi schauen aus dem Schlafzimmerfenster auf das bunte Feuerwerk am Nachthimmel",
   "alltagsgeschichten-silvester-2": "Am Neujahrsmorgen läuft Tapsi Papa Fuchs in die Arme, und Mama Fuchs klatscht",
   "alltagsgeschichten-sonnencreme": "Tapsi der Fuchs tupft sich im Wohnzimmer Sonnencreme auf die Wangen, und Mama Fuchs lacht mit der Tube in der Pfote",
@@ -205,6 +206,12 @@ export default {
   "grosses-bett-eigenes-bett-2": "Das Fuchskind schläft zwischen Mama und Papa Fuchs im großen Bett, und es ist ganz schön eng",
   "letztes-licht": "Nachts trägt Papa Fuchs das Fuchskind mit der Laterne den Waldweg entlang, auf ein helles Fenster zu",
   "letztes-licht-2": "Papa Fuchs und das Fuchskind schauen auf einen alten Baum voller kleiner runder Fenster und Laternen",
+  "das-haus-schlaeft": "Ein aufgeschnittenes Haus am Abend: Bad, Tapsis Zimmer, Küche, Treppe und Wohnzimmer mit seinem Fensterladen, überall Licht",
+  "das-haus-schlaeft-2": "Im Wohnzimmer gähnen Papa Fuchs, Mama Fuchs und Tapsi im Sternenschlafanzug alle zugleich",
+  "wer-ist-wach": "Eine kleine Hafenstadt nachts unter dem Mond, mit hellen Fenstern, Booten im Hafen und einem leuchtenden Leuchtturm",
+  "wer-ist-wach-2": "Bruno im roten Schlafanzug steht mit Mama Bär auf einem Hocker am Fenster und schaut auf die Stadt und den Leuchtturm",
+  "schnee-deckt-zu": "Tapsi mit roter Mütze und Oma gehen Hand in Hand durch den verschneiten Abend, Tapsi hält eine Taschenlampe",
+  "schnee-deckt-zu-2": "Tapsi kniet in der warmen Stube neben Oma auf der Fensterbank und schaut den Schneeflocken zu",
 
   "haare-waschen": "Das Fuchskind sitzt mit einem Turm aus Schaum auf dem Kopf in der Badewanne und schaut in den Spiegel, den Mama Fuchs hält",
   "haare-waschen-2": "Das Fuchskind ist nach dem Baden in ein gelbes Handtuch gewickelt und kuschelt mit Mama Fuchs",

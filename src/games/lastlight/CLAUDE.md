@@ -68,7 +68,12 @@ How a new one is built, from its first idea to its registration: `src/components
   - A page drawn from a reference keeps the reference's light: a room painted from a daytime room stayed daylight until
     its prompt said night, a lamp's glow and dark windows. Say the time of day in every page's prompt.
   - A part is painted in the shape of the hole it covers (a round knothole wants a round or tall oval bark lid, never
-    a square), and the page shows that hole plainly where the part's box lies.
+    a square), and the page shows that hole plainly where the part's box lies. A hole that is not square gets its part
+    painted in a frame of its shape (`SHAPE` in the story's pictures file: 9:16 for a tall door or shutter, 4:3 or 3:2
+    for a wide one), trimmed to its outline after: on 22 December 2026 four square parts (two shutters, a wardrobe
+    door, a piece of bark) left half their tall or wide holes open and were drawn again. Its page never paints the part
+    itself too (an open door leaf beside the doorway, a window wing swung out) nor a figure reaching into the hole,
+    which the shut part would cover – two pages were drawn again for that.
   - Gemini's 2K sheets come back with a thin white frame round some panels despite „full bleed“: look at each edge and
     cut the frame off before the picture is kept. Nano Banana 3 also paints a wide scene alone (a house, a snowy garden)
     as a watercolour vignette on white, and every page drawn from it keeps the frame (22 December 2026: six pictures of

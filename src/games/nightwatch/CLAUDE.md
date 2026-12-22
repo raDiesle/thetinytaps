@@ -1,7 +1,7 @@
 # Who Is Awake at Night? (flap story)
 
-Route `/wer-ist-wach/` (level `wer-ist-wach` of the book „Sleep Tight“) · idea Q-05 · written 22 December 2026, its
-pictures still in the queue (`NIGHT_WATCH_PICTURE_QUEUE`).
+Route `/wer-ist-wach/` (level `wer-ist-wach` of the book „Sleep Tight“) · idea Q-05 · written, its pictures made and
+published on 22 December 2026.
 
 The app's second good-night flap story, built as `src/components/FLAP-STORIES.md` says; every rule of
 `src/games/lastlight/CLAUDE.md` („Rules of every flap story“) holds here too. Bruno (Tapsi's bear friend from
@@ -15,8 +15,8 @@ the hall and reads. The last three pages have nothing to tap.
 - `nightWatch.ts`: the pages (`NIGHT_WATCH_STORY`, three parts shown as one story) with their flaps, lights and darkness.
 - `nightWatchPictures.ts`: the prompts of the 19 pages and the 6 cut-out parts; a made one goes on `MADE`, and `AFTER`
   says what to do once they come (crop the two door parts, move the boxes onto the painting, publish).
-- `story.ts`: voice, pictures, translations, parents' page and dev stand-ins (`standIns.tsx`, deleted once the pictures
-  are made). `parents.ts`, `names.ts`, `<lang>.ts` as in „The Last Light in the Forest“.
+- `story.ts`: voice, pictures, translations, and parents' page; the dev server's stand-ins went once the
+  pictures were made. `parents.ts`, `names.ts`, `<lang>.ts` as in „The Last Light in the Forest“.
 
 ## Rules of this story
 

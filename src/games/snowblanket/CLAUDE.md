@@ -1,6 +1,6 @@
 # The Snow Tucks Everyone In („Der Schnee deckt alle zu“, idea Q-09)
 
-A good-night flap story (`src/components/FLAP-STORIES.md`, read it first) in the book „Sleep Tight“, at
+A good-night flap story (`src/components/FLAP-STORIES.md`, read it first; its pictures made and published on 22 December 2026) in the book „Sleep Tight“, at
 `/schnee-deckt-zu/`: on the evening of the first snow, Tapsi and Grandma Fox peek under the snow in Grandma's garden
 with a flashlight. Its story sheet stands at the top of `snowBlanket.ts`; the pictures' prompts in
 `snowBlanketPictures.ts`, everything the book needs to read it in `story.ts`, its parents' page in `parents.ts`, one
@@ -24,6 +24,11 @@ with a flashlight. Its story sheet stands at the top of `snowBlanket.ts`; the pi
 - English avoids „alone“ (banned by `checkFlapStory`; „all by herself“ for the queen) and „it“ for an animal.
 - Pictures: every prompt says the time of day (evening snow, dusk, night); the two flashlight pages paint it switched
   off (its light is CSS); a sleeper's page shows only the empty hollow, the sleeper and its cover are cut-outs.
+- The guest room is one room on every page: the bed with its head at the left, the lamp left of it, the small window
+  with pink curtains in the middle, the door at the right with the yellow boots, and on the bed one plain blue blanket
+  with a light-blue hem – never a patchwork quilt (22 December 2026: the first „warm“ had a quilt, its redraw another
+  room). A page drawn again after the room's later pages exist takes the room from one of them as a second reference
+  (`ROOM_FROM` in `snowBlanketPictures.ts`).
 
 ## Sources (read December 2026)
 

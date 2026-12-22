@@ -100,7 +100,7 @@ const TALL = "It is tall and narrow, standing upright, and fills the whole heigh
  */
 export const PARTS: Record<string, string> = {
   fensterladen:
-    "One single square wooden window shutter, closed, seen straight from the front, made of warm red-brown upright boards with a diagonal board across them, two small dark iron hinges on its left edge and a small round iron knob on its right edge, a little heart cut out near its top. Flat, no frame, no wall.",
+    "One pair of wooden window shutters, closed, side by side and meeting in the middle, seen straight from the front, together about one and a half times as wide as they are tall and filling the picture from its left edge to its right edge, made of warm red-brown upright boards with a diagonal board across each, small dark iron hinges on the outer edges and two small round iron knobs where they meet, a little heart cut out near the top of each. Flat, no frame, no wall.",
   bustuer: `One single bus door leaf, closed, seen straight from the front: a blue metal frame round two tall glass panes, one above the other, the glass pale grey-blue and not see-through, a long silver handle bar on its right edge. ${TALL} No bus round it.`,
   gardine:
     "One single square curtain of soft pale-blue cloth with small white stars on it, hanging straight down in gentle folds from a thin wooden rod along its top edge, closed, seen straight from the front, not see-through.",
@@ -134,6 +134,11 @@ export function nightWatchPicture(page: NightWatchPage): QueuedPicture {
   };
 }
 
+/** The frame a part is painted in where its hole is not square (`src/games/lastlight/CLAUDE.md`: a part has the hole's shape); trimmed to its outline after. */
+const SHAPE: Record<string, { aspect: string; size: string }> = {
+  fensterladen: { aspect: "4:3", size: "640x480" },
+};
+
 /** The queue entry of a paper part. */
 export function nightWatchPart(part: string): QueuedPicture {
   return {
@@ -141,8 +146,7 @@ export function nightWatchPart(part: string): QueuedPicture {
     file: partFile(part),
     use: `Schlaf gut, „Who Is Awake at Night?“: bewegliches Teil „${part}“`,
     prompt: `${PARTS[part]} ${PART_END}`,
-    aspect: "1:1",
-    size: "512x512",
+    ...(SHAPE[part] ?? { aspect: "1:1", size: "512x512" }),
     transparent: true,
     after: AFTER,
     date: DATE,
@@ -153,6 +157,8 @@ export function nightWatchPart(part: string): QueuedPicture {
 const MADE = new Set<string>([
   // Made on 22 December 2026 and looked at.
   "wach-strasse",
+  "wach-tuer",
+  "wach-teil-fensterladen",
   "wach-abend",
   "wach-frage",
   "wach-zeigen",
@@ -167,11 +173,9 @@ const MADE = new Set<string>([
   "wach-muell",
   "wach-schauen",
   "wach-lampe",
-  "wach-tuer",
   "wach-dunkel",
   "wach-draussen",
   "wach-ende",
-  "wach-teil-fensterladen",
   "wach-teil-bustuer",
   "wach-teil-gardine",
   "wach-teil-boot",

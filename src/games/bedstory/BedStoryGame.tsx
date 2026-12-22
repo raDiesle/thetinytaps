@@ -78,7 +78,7 @@ const LAST_LIGHT: BookStory = {
 
 /**
  * The good-night flap stories after it (FLAP-STORIES.md, ideas Q-04, Q-05, Q-09; 22 December 2026), each at an address of
- * its own like „The Last Light in the Forest“. Their pictures wait in the queue, so the built site leaves them out.
+ * its own like „The Last Light in the Forest“. Their pictures were made and they were published on 22 December 2026.
  */
 const SLEEPY_HOUSE: BookStory = {
   href: "/das-haus-schlaeft/",
@@ -105,7 +105,7 @@ const NIGHT_WATCH: BookStory = {
   title: NIGHT_WATCH_TITLE,
   chapters: NIGHT_WATCH_STORY,
   pictureOf: nightWatchPictureOf,
-  cover: "stadt",
+  cover: "draussen",
   tone: "night",
   voice: NIGHT_WATCH_VOICE,
   translations: NIGHT_WATCH_TRANSLATIONS,
@@ -123,7 +123,7 @@ const SNOW_BLANKET: BookStory = {
   title: SNOW_BLANKET_TITLE,
   chapters: SNOW_BLANKET_STORY,
   pictureOf: snowBlanketPictureOf,
-  cover: "garten",
+  cover: "knirschen",
   tone: "night",
   voice: SNOW_BLANKET_VOICE,
   translations: SNOW_BLANKET_TRANSLATIONS,
@@ -141,6 +141,9 @@ const SNOW_BLANKET: BookStory = {
  * two stories that prepare a child for a bed of its own, and the good-night stories, flap books to wind down with. A
  * story whose pictures still wait stays out of the built site (`storyBook`).
  */
+/** Every story of the book, for the checks (`bedStoryGame.test.ts`: each cover is a page of its own story). */
+export const BED_STORIES: readonly BookStory[] = [STORY, OWN_BED, LAST_LIGHT, SLEEPY_HOUSE, NIGHT_WATCH, SNOW_BLANKET];
+
 const BOOK = storyBook(BED_STORY_BOOK, "B", [
   { name: OWN_BED_SORT, lines: [[STORY], [OWN_BED]] },
   { name: GOOD_NIGHT_SORT, lines: [[LAST_LIGHT], [SLEEPY_HOUSE], [NIGHT_WATCH], [SNOW_BLANKET]] },

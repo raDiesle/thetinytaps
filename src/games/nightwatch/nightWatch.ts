@@ -119,7 +119,9 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         from: "stadt",
         light: "late",
         dusk: 0.09,
-        things: [{ ...peek("laden", "fensterladen", square(35, 27, 30), "left"), lights: [{ box: { x: 26, y: 16, w: 48, h: 62 }, on: [0, 1] }] }],
+        things: [
+          { ...peek("laden", "fensterladen", { x: 21.4, y: 37.8, w: 32.5, h: 34.6 }, "left"), lights: [{ box: { x: 14, y: 24, w: 48, h: 62 }, on: [0, 1] }] },
+        ],
       },
       {
         id: "strasse",
@@ -141,7 +143,7 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         from: "stadt",
         light: "late",
         dusk: 0.15,
-        things: [peek("bus", "bustuer", { x: 43, y: 30, w: 14, h: 46 }, "left")],
+        things: [peek("bus", "bustuer", { x: 46.8, y: 42.8, w: 13.6, h: 38.3 }, "left", -80)],
       },
       {
         id: "weiter",
@@ -177,11 +179,11 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         things: [
           {
             id: "gardine",
-            spot: square(35, 22, 30),
+            spot: square(32.3, 34.6, 35.7),
             steps: [["slide"], ["slide"]],
             again: 0,
-            lights: [{ box: { x: 26, y: 12, w: 48, h: 62 }, on: [0, 1] }],
-            parts: [{ picture: "gardine", box: square(35, 22, 30), move: { by: "slide", x: 85, y: 0 }, moved: [1] }],
+            lights: [{ box: { x: 26, y: 27, w: 48, h: 62 }, on: [0, 1] }],
+            parts: [{ picture: "gardine", box: square(32.3, 34.6, 35.7), move: { by: "slide", x: 90, y: 0 }, moved: [1] }],
           },
         ],
       },
@@ -209,11 +211,11 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         things: [
           {
             id: "boot",
-            spot: square(24, 50, 22),
+            spot: { x: 31.7, y: 38.9, w: 15, h: 20 },
             steps: [["slide"], ["slide"]],
             again: 0,
-            lights: [{ box: { x: 0, y: 0, w: 34, h: 40 }, on: [0, 1] }],
-            parts: [{ picture: "boot", box: square(24, 50, 22), move: { by: "slide", x: 160, y: -14, size: 0.75 }, moved: [1] }],
+            lights: [{ box: { x: 5, y: 5, w: 24, h: 32 }, on: [0, 1] }],
+            parts: [{ picture: "boot", box: { x: 31.7, y: 38.9, w: 15, h: 20 }, move: { by: "slide", x: 122, y: 130.6, size: 1.1 }, moved: [1] }],
           },
         ],
       },
@@ -237,7 +239,7 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         from: "stadt",
         light: "night",
         dusk: 0.36,
-        things: [peek("tor", "garagentor", square(33, 30, 34), "top", 80)],
+        things: [peek("tor", "garagentor", square(34, 42.2, 31.8), "top", 80)],
       },
     ],
   },
@@ -269,10 +271,10 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         things: [
           {
             id: "lampe",
-            spot: { x: 30, y: 34, w: 18, h: 26 },
+            spot: { x: 32, y: 37, w: 12, h: 18 },
             steps: [["light"], ["light"]],
             again: 0,
-            lights: [{ box: { x: 10, y: 10, w: 56, h: 74 }, on: [0], dark: "all" }],
+            lights: [{ box: { x: 18.2, y: 19, w: 40, h: 53.3 }, on: [0], dark: "all" }],
             parts: [],
           },
         ],
@@ -281,12 +283,14 @@ export const NIGHT_WATCH_STORY: (StoryChapter & { pages: NightWatchPage[] })[] =
         id: "tuer",
         text: `Outside the door, Papa Bear sits in the hall and reads. ${REFRAIN}`,
         picture:
-          "Bruno's room at night seen from beside the bed, looking towards the room's door in the right part of the room, which the reference does not show: a plain wooden door. Bruno in pajamas lies in his bed in the lower left, under the green blanket, eyes half shut and smiling. The room is in dark blue moonlight, the lamp off. Exactly where the door is, its doorway stands open, the door leaf not painted: through it we see the warm lit hall, where Papa Bear sits on a chair with a book on his knees, reading, calm. Mama Bear is not in this picture.",
+          "Bruno's room at night seen from beside the bed, looking towards the room's door in the right part of the room, which the reference does not show: a plain wooden door. Bruno in pajamas lies in his bed in the lower left, under the green blanket, eyes half shut and smiling. The room is in dark blue moonlight, the lamp off. Exactly where the door is, the doorway is an empty opening in the wall with only its plain frame: no door leaf in it or beside it, neither open nor shut, nothing swung into the room – the door is not in this picture at all. Through the opening we see the warm lit hall, where Papa Bear sits on a chair in the middle of the opening, a little back from it, with a book on his knees, reading, calm. Mama Bear is not in this picture.",
         cast: ["bruno", "papaBaer"],
         from: "zimmer",
         light: "night",
         dusk: 0.82,
-        things: [{ ...peek("tuer", "zimmertuer", { x: 58, y: 14, w: 20, h: 62 }, "left"), lights: [{ box: { x: 52, y: 8, w: 32, h: 76 }, on: [0, 1] }] }],
+        things: [
+          { ...peek("tuer", "zimmertuer", { x: 67.2, y: 8.9, w: 27.2, h: 63.3 }, "left", 105), lights: [{ box: { x: 62, y: 59, w: 37, h: 30 }, on: [0, 1] }] },
+        ],
       },
       {
         id: "dunkel",

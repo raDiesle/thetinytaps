@@ -78,11 +78,24 @@ const CLOSE_VIEW =
 /** The pages whose flashlight the app lights or puts out. */
 const LIT_BY_THE_APP = new Set(["taschenlampe", "lampe"]);
 
+/**
+ * A page drawn again after the room's later pages were made takes the room from one of them, so the guest room stays one
+ * room (22 December 2026: „warm“ drawn again from the family picture alone came out as another room, its bed, window and
+ * door elsewhere than on „decke“ and „lampe“).
+ */
+const ROOM_FROM: Record<string, { ref: string; says: string }> = {
+  warm: {
+    ref: pictureFile("lampe"),
+    says: "The second reference picture shows this same guest room later in the night: keep that room exactly – the bed with its head at the left, the bedside table with its lamp left of the bed, the small window with pink curtains in the middle of the back wall, the wooden door at the right with the little yellow boots on a mat beside it, the slanted wooden ceiling – only lit warmly by the bedside lamp now, early in the evening, with nobody in the bed. Take nothing else from it.",
+  },
+};
+
 /** The prompt of a page's painted picture, without the style block. */
 export function promptOf(page: SnowBlanketPage): string {
   const view = page.from !== "zimmer" ? "" : CLOSE.has(page.id) ? CLOSE_VIEW : SAME_VIEW;
   return [
     page.from ? FROM[page.from].says : "",
+    ROOM_FROM[page.id]?.says ?? "",
     view,
     `This is the picture: ${page.picture}`,
     castOf(page),
@@ -116,7 +129,7 @@ export const PARTS: Record<string, string> = {
   "marienkaefer-schlaeft":
     "About ten small round red ladybugs with black spots, huddled close together in one little heap, their legs tucked in, all fast asleep with tiny closed eyes, seen from above. Nothing under them.",
   rinde:
-    "One single tall oval piece of rough brown tree bark with deep cracks, seen straight from the front, flat, about two thirds as wide as it is tall, a thin line of white snow along its top edge. No hole in it.",
+    "One single wide oval piece of rough brown tree bark with deep cracks running across it, seen straight from the front, flat, about one and a half times as wide as it is tall and filling the picture from its left edge to its right edge, a thin line of white snow along its top edge. No hole in it.",
   "haselmaus-schlaeft":
     "A small golden-brown hazel dormouse with a pale belly, curled up in a tight round ball and fast asleep, its long fluffy tail wrapped over its face and round its body, eyes shut, a tiny smile, lying in a small round cup of woven dry grass.",
   schneeblatt:
@@ -145,13 +158,18 @@ export function snowBlanketPicture(page: SnowBlanketPage): QueuedPicture {
     aspect: "4:3",
     size: "1200x900",
     quality: 70,
-    ...(page.from && { ref: [FROM[page.from].ref] }),
+    ...(page.from && { ref: [FROM[page.from].ref, ...(ROOM_FROM[page.id] ? [ROOM_FROM[page.id].ref] : [])] }),
     // Drawn from the story's own garden or room, sheets lost what must stay the same; the other pages share sheets.
     ...((page.from === "garten" || page.from === "zimmer") && { alone: "story picture" as const }),
     after: AFTER,
     date: DATE,
   };
 }
+
+/** The frame a part is painted in where its hole is not square (`src/games/lastlight/CLAUDE.md`: a part has the hole's shape); trimmed to its outline after. */
+const SHAPE: Record<string, { aspect: string; size: string }> = {
+  rinde: { aspect: "3:2", size: "768x512" },
+};
 
 /** The queue entry of a paper part. */
 export function snowBlanketPart(part: string): QueuedPicture {
@@ -160,8 +178,7 @@ export function snowBlanketPart(part: string): QueuedPicture {
     file: partFile(part),
     use: `Schlaf gut, „The Snow Tucks Everyone In“: bewegliches Teil „${part}“`,
     prompt: `${PARTS[part]} ${PART_END}`,
-    aspect: "1:1",
-    size: "512x512",
+    ...(SHAPE[part] ?? { aspect: "1:1", size: "512x512" }),
     transparent: true,
     after: AFTER,
     date: DATE,
@@ -169,7 +186,43 @@ export function snowBlanketPart(part: string): QueuedPicture {
 }
 
 /** The pictures that are made, by their queue id; the others wait in the queue. */
-const MADE = new Set<string>([]);
+const MADE = new Set<string>([
+  // Made on 22 December 2026 and looked at.
+  "schnee-oma",
+  "schnee-warm",
+  "schnee-dunkel",
+  "schnee-teil-rinde",
+  "schnee-flocken",
+  "schnee-zudecken",
+  "schnee-taschenlampe",
+  "schnee-igel",
+  "schnee-knirschen",
+  "schnee-tulpe",
+  "schnee-frosch",
+  "schnee-sterne",
+  "schnee-marienkaefer",
+  "schnee-bienen",
+  "schnee-haselmaus",
+  "schnee-gaehnen",
+  "schnee-hummel",
+  "schnee-heim",
+  "schnee-decke",
+  "schnee-lampe",
+  "schnee-draussen",
+  "schnee-ende",
+  "schnee-teil-igel-schlaeft",
+  "schnee-teil-schneehaufen",
+  "schnee-teil-tulpe-schlaeft",
+  "schnee-teil-erdscholle",
+  "schnee-teil-frosch-schlaeft",
+  "schnee-teil-eisschnee",
+  "schnee-teil-marienkaefer-schlaeft",
+  "schnee-teil-haselmaus-schlaeft",
+  "schnee-teil-schneeblatt",
+  "schnee-teil-hummel-schlaeft",
+  "schnee-teil-moospolster",
+  "schnee-teil-bettdecke",
+]);
 
 /** Every picture of the story still to make: the pages, then the parts. */
 export const SNOW_BLANKET_PICTURE_QUEUE: QueuedPicture[] = [...SNOW_BLANKET_PAGES.map(snowBlanketPicture), ...Object.keys(PARTS).map(snowBlanketPart)].filter(

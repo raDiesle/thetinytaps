@@ -1,7 +1,7 @@
 import type { FlapBook } from "@/components/FlapPicture";
 import type { ParentsNote } from "@/components/ParentsPage";
 import { byLanguage } from "@/content/texts";
-import { DEV, PROD } from "@/lib/buildInfo";
+import { PROD } from "@/lib/buildInfo";
 import { partsOf } from "@/lib/flaps";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
@@ -9,7 +9,6 @@ import partFiles from "./bilder/teile/*.webp?glob";
 import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { NIGHT_WATCH_FLAPS } from "./nightWatch";
 import { NIGHT_WATCH_PARENTS, NIGHT_WATCH_SOURCES } from "./parents";
-import { standInOf } from "./standIns";
 
 // What the book „Sleep Tight“ (`BedStoryGame.tsx` in src/games/bedstory) needs to read „Who Is Awake at Night?“ at its
 // own address `/wer-ist-wach/`: its pictures and paper parts, its translations, Tapsi's voice and the words for its
@@ -32,8 +31,8 @@ export function nightWatchPictureOf(id: string): string | undefined {
   return PICTURES.get(`wach-${id}`);
 }
 
-/** Its paper parts and lights; on the dev server simple drawings stand in for the pictures still to make. */
-export const NIGHT_WATCH_FLAP_BOOK: FlapBook = { pages: NIGHT_WATCH_FLAPS, pictureOf: (part) => PARTS.get(part), standIn: DEV ? standInOf : undefined };
+/** Its paper parts and lights. */
+export const NIGHT_WATCH_FLAP_BOOK: FlapBook = { pages: NIGHT_WATCH_FLAPS, pictureOf: (part) => PARTS.get(part) };
 
 /**
  * The story in the other app languages, loaded with each language's texts (`texts-<id>-chapters.ts`).

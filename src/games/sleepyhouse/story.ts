@@ -1,7 +1,7 @@
 import type { FlapBook } from "@/components/FlapPicture";
 import type { ParentsNote } from "@/components/ParentsPage";
 import { byLanguage } from "@/content/texts";
-import { DEV, PROD } from "@/lib/buildInfo";
+import { PROD } from "@/lib/buildInfo";
 import { partsOf } from "@/lib/flaps";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
@@ -9,7 +9,6 @@ import partFiles from "./bilder/teile/*.webp?glob";
 import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { SLEEPY_HOUSE_PARENTS, SLEEPY_HOUSE_SOURCES } from "./parents";
 import { SLEEPY_HOUSE_FLAPS } from "./sleepyHouse";
-import { standInOf } from "./standIns";
 
 // What the book „Sleep Tight“ (`BedStoryGame.tsx` in src/games/bedstory) needs to read this story: its pictures and
 // paper parts, its translations, Tapsi's voice and the words for its parents. Kept here, since a `?glob` finds its files
@@ -38,11 +37,10 @@ export function sleepyHousePictureOf(id: string): string | undefined {
   return PICTURES.get(`schlafhaus-${id}`);
 }
 
-/** Its paper parts and lights; on the dev server plain drawings stand in for what isn't painted yet (`standIns.tsx`). */
+/** Its paper parts and lights. */
 export const SLEEPY_HOUSE_FLAP_BOOK: FlapBook = {
   pages: SLEEPY_HOUSE_FLAPS,
   pictureOf: (part) => PARTS.get(part),
-  standIn: DEV ? standInOf : undefined,
 };
 
 /** The story in the other languages, German too, by language, as each language's texts load (`texts-<id>-chapters.ts`). */

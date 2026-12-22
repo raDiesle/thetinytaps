@@ -112,10 +112,10 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         things: [
           {
             id: "laden",
-            spot: square(50, 20, 24),
+            spot: { x: 61, y: 13, w: 22, h: 62 },
             steps: [["open"], ["shut"]],
             again: 0,
-            parts: [{ picture: "fensterladen", box: square(50, 20, 24), move: { by: "hinge", edge: "right" }, moved: [0] }],
+            parts: [{ picture: "fensterladen", box: { x: 61.2, y: 12, w: 22.4, h: 65.3 }, move: { by: "hinge", edge: "right" }, moved: [0] }],
           },
         ],
       },
@@ -140,10 +140,10 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         things: [
           {
             id: "tropfen",
-            spot: { x: 36, y: 22, w: 28, h: 42 },
+            spot: { x: 26, y: 40, w: 20, h: 36 },
             steps: [["slide"], ["slide"]],
             again: 0,
-            parts: [{ picture: "tropfen", box: square(48, 38, 5), move: { by: "slide", x: 0, y: 450, size: 0.3 }, moved: [1] }],
+            parts: [{ picture: "tropfen", box: square(35.2, 53, 4), move: { by: "slide", x: 0, y: 320, size: 0.3 }, moved: [1] }],
           },
         ],
       },
@@ -158,10 +158,10 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         things: [
           {
             id: "kuehlschrank",
-            spot: square(36, 10, 26),
+            spot: { x: 38, y: 7, w: 27, h: 34 },
             steps: [["open"], ["shut"]],
             again: 0,
-            parts: [{ picture: "kuehlschranktuer", box: square(36, 10, 26), move: { by: "hinge", edge: "right", turn: 40 }, moved: [0] }],
+            parts: [{ picture: "kuehlschranktuer", box: square(38.7, 7, 25.5), move: { by: "hinge", edge: "right", turn: 40 }, moved: [0] }],
           },
         ],
       },
@@ -186,10 +186,10 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         things: [
           {
             id: "schrank",
-            spot: square(34, 16, 30),
+            spot: { x: 34, y: 14, w: 26, h: 72 },
             steps: [["open"], ["shut"]],
             again: 0,
-            parts: [{ picture: "schranktuer", box: square(34, 16, 30), move: { by: "hinge", edge: "left", turn: 70 }, moved: [0] }],
+            parts: [{ picture: "schranktuer", box: { x: 35.3, y: 12.3, w: 23.7, h: 76.2 }, move: { by: "hinge", edge: "left", turn: 70 }, moved: [0] }],
           },
         ],
       },
@@ -204,10 +204,10 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         things: [
           {
             id: "socke",
-            spot: { x: 24, y: 44, w: 40, h: 46 },
+            spot: { x: 28, y: 44, w: 36, h: 32 },
             steps: [["slide"], ["slide"]],
             again: 0,
-            parts: [{ picture: "socke", box: square(46, 48, 12), move: { by: "slide", x: -160, y: 150, turn: -25 }, moved: [0] }],
+            parts: [{ picture: "socke", box: square(48, 49.5, 10), move: { by: "slide", x: -175, y: 201, turn: -25 }, moved: [0] }],
           },
         ],
       },
@@ -231,17 +231,17 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         id: "bad",
         text: `Hoo, whistles the bathroom window. Mama lifts Tapsi up, and Tapsi shuts it. ${REFRAIN}`,
         picture:
-          "The small bathroom in the evening, the light on: in the upper middle of the picture is a small square window high in the wall. Its glass pane is not there: only its white frame, with the windy dark-blue night and a bare branch outside. Mama stands under it and lifts Tapsi in pyjamas up towards it on her arms.",
+          "The small bathroom in the evening, the light on: in the upper middle of the picture is a small square window high in the wall. Its glass pane is not there: only its white frame round the empty opening, with the windy dark-blue night and a bare branch outside – no open window wing anywhere, nothing swung out beside it. Mama stands below it a little to the left with Tapsi in pyjamas on her arm, both looking up at it; Tapsi's head stays well below the window's sill, and nothing of them reaches into the window.",
         cast: ["tapsi", "mama"],
         from: "bad",
         dusk: 0.36,
         things: [
           {
             id: "badfenster",
-            spot: square(38, 10, 24),
+            spot: { x: 42, y: 16, w: 16, h: 22 },
             steps: [["open"], ["shut"]],
             again: 0,
-            parts: [{ picture: "badfenster", box: square(38, 10, 24), move: { by: "hinge", edge: "bottom", turn: 28 }, moved: [0] }],
+            parts: [{ picture: "badfenster", box: square(44.2, 18.85, 11.9), move: { by: "hinge", edge: "bottom", turn: 28 }, moved: [0] }],
           },
         ],
       },
@@ -257,10 +257,10 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         things: [
           {
             id: "lampe",
-            spot: { x: 38, y: 4, w: 24, h: 32 },
+            spot: { x: 38, y: 0, w: 24, h: 27 },
             steps: [["light"], ["light"]],
             again: 0,
-            lights: [{ box: { x: 26, y: 0, w: 48, h: 56 }, on: [0], dark: { x: 18, y: 0, w: 64, h: 72 } }],
+            lights: [{ box: { x: 30, y: -13, w: 40, h: 53 }, on: [0], dark: { x: 20, y: -16, w: 60, h: 80 } }],
             parts: [],
           },
         ],
@@ -287,11 +287,11 @@ export const SLEEPY_HOUSE_STORY: (StoryChapter & { pages: SleepyHousePage[] })[]
         things: [
           {
             id: "vorhang",
-            spot: square(40, 12, 26),
+            spot: { x: 13, y: 6, w: 40, h: 50 },
             steps: [["slide"], ["slide"]],
             again: 0,
-            lights: [{ box: { x: 30, y: 4, w: 46, h: 60 }, on: [0] }],
-            parts: [{ picture: "gardine", box: square(40, 12, 26), move: { by: "slide", x: -75, y: 0 }, moved: [0] }],
+            lights: [{ box: { x: 10, y: 7, w: 46, h: 61 }, on: [0] }],
+            parts: [{ picture: "gardine", box: square(11.2, 4, 38.1), move: { by: "slide", x: -80, y: 0 }, moved: [0] }],
           },
         ],
       },

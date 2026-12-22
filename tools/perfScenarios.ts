@@ -407,6 +407,48 @@ export const SCENARIOS: Scenario[] = [
       },
     ],
   },
+  // The good-night flap stories of 22 December 2026, measured like „letztes-licht“: the shutter, then Tapsi's curtain.
+  {
+    name: "das-haus-schlaeft",
+    path: "/das-haus-schlaeft/?seite=5",
+    parts: [
+      { label: "Laden zu und auf", before: [{ wait: 1500 }], ms: 6000, tap: { selector: ".fp-spot", every: 900 } },
+      {
+        label: "Den Vorhang zuziehen",
+        before: [{ eval: "location.replace('/das-haus-schlaeft/?seite=16')" }, { wait: 2500 }, { tap: ".screen-hint-button", optional: true }],
+        ms: 4000,
+        tap: { selector: ".fp-spot", every: 1500 },
+      },
+    ],
+  },
+  // The bakery's shutter, then the lamp put out over the dark page.
+  {
+    name: "wer-ist-wach",
+    path: "/wer-ist-wach/?seite=4",
+    parts: [
+      { label: "Laden der Bäckerei auf und zu", before: [{ wait: 1500 }], ms: 6000, tap: { selector: ".fp-spot", every: 900 } },
+      {
+        label: "Die Lampe ausmachen",
+        before: [{ eval: "location.replace('/wer-ist-wach/?seite=15')" }, { wait: 2500 }, { tap: ".screen-hint-button", optional: true }],
+        ms: 4000,
+        tap: { selector: ".fp-spot", every: 1500 },
+      },
+    ],
+  },
+  // The snow lifted off the hedgehog and laid back, then the flashlight put out.
+  {
+    name: "schnee-deckt-zu",
+    path: "/schnee-deckt-zu/?seite=5",
+    parts: [
+      { label: "Schnee weg und wieder drauf", before: [{ wait: 1500 }], ms: 6000, tap: { selector: ".fp-spot", every: 900 } },
+      {
+        label: "Die Taschenlampe ausmachen",
+        before: [{ eval: "location.replace('/schnee-deckt-zu/?seite=18')" }, { wait: 2500 }, { tap: ".screen-hint-button", optional: true }],
+        ms: 4000,
+        tap: { selector: ".fp-spot", every: 1500 },
+      },
+    ],
+  },
   { name: "belohnungstafel", path: "/belohnungstafel/", parts: [{ label: "Sterne kleben", before: [START, { wait: 1500 }], ms: 6000, tap: TAPS }] },
   // The Tidy-Up Song (H-119): the toys hopping one by one into their places and the place's light, quick and calm. The
   // built site has neither card until Gemini's room and the song are made (`content.ts`), so the tap is optional there:

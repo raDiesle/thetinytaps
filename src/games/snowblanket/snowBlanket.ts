@@ -119,10 +119,10 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           {
             id: "taschenlampe",
-            spot: { x: 40, y: 38, w: 20, h: 26 },
+            spot: { x: 50, y: 51, w: 18, h: 22 },
             steps: [["light"], ["light"]],
             again: 0,
-            lights: [{ box: { x: 14, y: 8, w: 72, h: 92 }, on: [1] }],
+            lights: [{ box: { x: 39.5, y: 37.5, w: 36, h: 48 }, on: [1] }],
             parts: [],
           },
         ],
@@ -144,9 +144,9 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           underSnow("igel", {
             cover: "schneehaufen",
-            over: square(32, 33, 36),
-            sleeper: square(38, 40, 24),
-            move: { by: "slide", x: 70, y: -6, turn: 10 },
+            over: square(28, 29.5, 43),
+            sleeper: square(35.5, 39.5, 29),
+            move: { by: "slide", x: 85, y: -6, turn: 10 },
           }),
         ],
       },
@@ -171,8 +171,8 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           underSnow("tulpe", {
             cover: "erdscholle",
-            over: square(34, 42, 32),
-            sleeper: square(40, 48, 20),
+            over: square(26.5, 37.8, 47),
+            sleeper: square(37, 54, 27),
             move: { by: "slide", x: -80, y: 4, turn: -8 },
           }),
         ],
@@ -188,9 +188,9 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           underSnow("frosch", {
             cover: "eisschnee",
-            over: square(30, 26, 40),
-            sleeper: square(40, 36, 22),
-            move: { by: "slide", x: 55, y: -30, turn: 12 },
+            over: square(30, 33.5, 40),
+            sleeper: square(39, 45.5, 22),
+            move: { by: "slide", x: 80, y: -40, turn: 12 },
           }),
         ],
       },
@@ -214,12 +214,13 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           {
             id: "marienkaefer",
-            spot: square(35, 29, 30),
+            spot: { x: 26, y: 36, w: 48, h: 33 },
             steps: [["shut"], ["open"], ["shut"]],
             again: 1,
             parts: [
-              { picture: "marienkaefer-schlaeft", box: square(39, 34, 22) },
-              { picture: "rinde", box: square(35, 29, 30), move: { by: "hinge", edge: "left" }, moved: [1] },
+              { picture: "marienkaefer-schlaeft", box: square(40, 39.5, 20) },
+              // The bark is a wide oval (738 × 381), so its box keeps that shape: h = w × 12 / 9 / 1.937.
+              { picture: "rinde", box: { x: 26, y: 36, w: 48, h: 33 }, move: { by: "hinge", edge: "left" }, moved: [1] },
             ],
           },
         ],
@@ -247,8 +248,8 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           underSnow("haselmaus", {
             cover: "schneeblatt",
-            over: square(33, 34, 34),
-            sleeper: square(40, 42, 20),
+            over: square(23, 28.5, 54),
+            sleeper: square(36.5, 45.5, 28),
             move: { by: "slide", x: -70, y: -25, turn: -20 },
           }),
         ],
@@ -274,9 +275,9 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           underSnow("hummel", {
             cover: "moospolster",
-            over: square(36, 42, 28),
-            sleeper: square(42, 50, 16),
-            move: { by: "slide", x: 75, y: -10, turn: 8 },
+            over: square(30.5, 43, 39),
+            sleeper: square(40.5, 57, 19),
+            move: { by: "slide", x: 92, y: -10, turn: 8 },
           }),
         ],
       },
@@ -300,7 +301,7 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         id: "warm",
         text: "Inside, it is warm. Tapsi puts on cozy pajamas.",
         picture:
-          "Late evening in Grandma's small guest room under the roof, lit by a warm bedside lamp: a wooden bed with a white pillow, a slanted ceiling, a small window with snow on its sill and stars outside. Tapsi, already in pajamas, stands beside the bed and pulls the pajama top straight, smiling. Grandma sits on a chair by the bed. Little snowy boots stand by the door.",
+          "Late evening in Grandma's small guest room under the roof, lit by a warm bedside lamp: a wooden bed with a white pillow, a slanted ceiling, a small window with snow on its sill and stars outside. Tapsi, already in pajamas, stands beside the bed and pulls the pajama top straight, smiling. Grandma sits on a chair by the bed. The bed's one blanket, a plain blue child's blanket with a light-blue hem, lies folded back at the foot of the bed; no patchwork quilt, no second blanket. Little snowy boots stand by the door.",
         cast: ["tapsi", "oma"],
         clothes: "night",
         from: "oma",
@@ -322,7 +323,7 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
             spot: { x: 33, y: 40, w: 40, h: 45 },
             steps: [["slide"], ["slide"]],
             again: 0,
-            parts: [{ picture: "bettdecke", box: square(30.5, 80, 46), move: { by: "slide", x: 0, y: -50 }, moved: [1] }],
+            parts: [{ picture: "bettdecke", box: square(30.5, 86.4, 46), move: { by: "slide", x: 0, y: -50 }, moved: [1] }],
           },
         ],
       },
@@ -339,10 +340,10 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         things: [
           {
             id: "lampe",
-            spot: { x: 42, y: 30, w: 18, h: 26 },
+            spot: { x: 20, y: 44, w: 16, h: 22 },
             steps: [["light"], ["light"]],
             again: 0,
-            lights: [{ box: { x: 18, y: 0, w: 66, h: 88 }, on: [0], dark: "all" }],
+            lights: [{ box: { x: 10, y: 30, w: 36, h: 48 }, on: [0], dark: "all" }],
             parts: [],
           },
         ],
@@ -351,7 +352,7 @@ export const SNOW_BLANKET_STORY: (StoryChapter & { pages: SnowBlanketPage[] })[]
         id: "dunkel",
         text: "It is dark and warm. Grandma sits by the bed and hums very softly.",
         picture:
-          "The guest room in deep blue darkness, every lamp off, a little snowy moonlight from the window on the blanket. Tapsi in pajamas lies in bed under the blue blanket with eyes closed, the flashlight on the bedside table. Grandma sits on the edge of the bed, one paw resting on the blanket, eyes half closed, humming. Everything is still clearly seen.",
+          "The guest room in deep blue darkness, every lamp off, a little snowy moonlight from the window on the blanket. Tapsi in pajamas lies in bed under the plain blue blanket with its light-blue hem, tucked up to the chest, with eyes closed (never a patchwork quilt), the flashlight on the bedside table. Grandma sits on the edge of the bed, one paw resting on the blanket, eyes half closed, humming. Everything is still clearly seen.",
         cast: ["tapsi", "oma"],
         clothes: "night",
         from: "zimmer",

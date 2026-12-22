@@ -13,8 +13,8 @@ creaks any more, the whole house breathes out, and only Papa is heard, snoring s
   `REFRAIN` and the stations (`SLEEPY_HOUSE_STATIONS`).
 - `sleepyHousePictures.ts`: the prompts of the 21 pages and the 7 cut-out parts for the picture queue
   (`SLEEPY_HOUSE_PICTURE_QUEUE`); a made one goes on `MADE`.
-- `story.ts`: voice, pictures, translations and the parents' page; `standIns.tsx`: plain drawings on the dev server
-  until the pictures are made – both go once the queue is empty.
+- `story.ts`: voice, pictures, translations and the parents' page (the dev server's stand-ins went once the pictures
+  were made).
 - `parents.ts`, `names.ts`, `<lang>.ts`: the parents' words and sources, the title and line, the translations.
 
 The rules of every flap story stand in `src/games/lastlight/CLAUDE.md` and `src/components/FLAP-STORIES.md`.

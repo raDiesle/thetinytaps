@@ -99,12 +99,12 @@ const PART_END =
 /** What each part's picture shows, in the shape of the place it covers on its page. */
 export const PARTS: Record<string, string> = {
   fensterladen:
-    "One single square wooden inside window shutter, seen straight from the front, flat, made of warm honey-brown upright boards with one cross board, two small dark iron hinges at its right edge and a small round wooden knob at its left edge. Perfectly square, filling its square.",
+    "One single tall narrow wooden inside window shutter, seen straight from the front, flat, about half as wide as it is tall, made of warm honey-brown upright boards with two cross boards, two small dark iron hinges at its right edge and a small round wooden knob at its left edge, filling the picture from its top edge to its bottom edge.",
   tropfen: "One single small round water drop, clear light blue with one soft white light in it, plump and friendly, pointed at the top like a drop.",
   kuehlschranktuer:
     "One single square cream-coloured fridge door, seen straight from the front, flat, with soft rounded corners and one long upright silver handle along its left edge. Shut, plain, nothing stuck on it.",
   schranktuer:
-    "One single square wooden cupboard door, seen straight from the front, flat, painted soft sage green with a simple inset panel, two small brass hinges at its left edge and a small round brass knob at its right edge.",
+    "One single tall narrow wardrobe door of warm medium-brown wood, seen straight from the front, flat, about a third as wide as it is tall, with two simple inset panels one above the other, two small brass hinges at its left edge and a small round brass knob at its right edge, filling the picture from its top edge to its bottom edge.",
   socke:
     "One single soft, thick child's sock, light blue with small yellow stars like the pyjamas, a little crumpled, lying flat, seen from above, its heel and toe round.",
   badfenster:
@@ -137,6 +137,12 @@ export function sleepyHousePicture(page: SleepyHousePage): QueuedPicture {
   };
 }
 
+/** The frame a part is painted in where its hole is not square (`src/games/lastlight/CLAUDE.md`: a part has the hole's shape); trimmed to its outline after. */
+const SHAPE: Record<string, { aspect: string; size: string }> = {
+  fensterladen: { aspect: "9:16", size: "432x768" },
+  schranktuer: { aspect: "9:16", size: "432x768" },
+};
+
 /** The queue entry of a paper part. */
 export function sleepyHousePart(part: string): QueuedPicture {
   return {
@@ -144,8 +150,7 @@ export function sleepyHousePart(part: string): QueuedPicture {
     file: partFile(part),
     use: `Schlaf gut, „The House That Couldn't Sleep“: bewegliches Teil „${part}“`,
     prompt: `${PARTS[part]} ${PART_END}`,
-    aspect: "1:1",
-    size: "512x512",
+    ...(SHAPE[part] ?? { aspect: "1:1", size: "512x512" }),
     transparent: true,
     after: AFTER,
     date: DATE,
@@ -154,6 +159,7 @@ export function sleepyHousePart(part: string): QueuedPicture {
 
 /** The pictures that are made, by their queue id; the others wait in the queue. */
 const MADE = new Set<string>([
+  // Made on 22 December 2026 and looked at.
   "schlafhaus-kueche",
   "schlafhaus-hahn",
   "schlafhaus-kuehlschrank",
@@ -162,6 +168,26 @@ const MADE = new Set<string>([
   "schlafhaus-vorhang",
   "schlafhaus-bett",
   "schlafhaus-lauschen",
+  "schlafhaus-haus",
+  "schlafhaus-gaehnen",
+  "schlafhaus-wach",
+  "schlafhaus-los",
+  "schlafhaus-laden",
+  "schlafhaus-schrank",
+  "schlafhaus-treppe",
+  "schlafhaus-fluestern",
+  "schlafhaus-flur",
+  "schlafhaus-ausatmen",
+  "schlafhaus-schnarchen",
+  "schlafhaus-ende",
+  "schlafhaus-teil-tropfen",
+  "schlafhaus-teil-kuehlschranktuer",
+  "schlafhaus-bad",
+  "schlafhaus-teil-fensterladen",
+  "schlafhaus-teil-schranktuer",
+  "schlafhaus-teil-socke",
+  "schlafhaus-teil-badfenster",
+  "schlafhaus-teil-gardine",
 ]);
 
 /** Every picture of the story still to make: the pages, then the parts. */
