@@ -115,8 +115,8 @@ many pictures are open) – never bring a prompt review back there; ask in the s
 
 ## Feedback by picture key, and fixing a picture without drawing it anew
 
-**The user names a wrong picture by its key** (user request, 22 December 2026): three quick taps on the app's name over
-the shelf show every painted picture's 5-letter key in its corner, on the live site too (`src/lib/pictureKey.ts`,
+**The user names a wrong picture by its key** (user request, 22 December 2026): every painted picture's 5-letter key
+shows in its corner on the dev server, and on the live site after three quick taps on the app's name over the shelf (`src/lib/pictureKey.ts`,
 `PictureKeys`). `bun run picture-key <key> …` prints the file and the files naming it – its prompt (a game's
 `prompts/`, `*Pictures.ts`, `picturePrompts.ts`) and its use. Look at the picture and its prompt first, then fix it as
 below, cheapest first; the key stays the same, since it comes from the file's path.
@@ -135,6 +135,16 @@ change, say what stays):
    Look at the result beside the old picture, and flicked over it: only the named place may differ.
 3. **Drawn again whole** only where the picture is wrong as a whole (wrong place, wrong action) – with the better prompt
    (Workflow 4), from the story's reference as always.
+
+**Spend Claude's work, not Gemini's requests** (user decision, 22 December 2026: „i care less about claude tokens than
+gemini issues and costs“). A prompt's words cost next to nothing at Gemini – a thousand more words are about 1,300 input
+tokens, a fraction of a cent beside the picture's ≈ $0.02 – while every redraw costs a whole picture and a session. So a
+prompt is as long as it needs to be precise: where each character stands and faces, what each wears and holds (its
+fixed description), how many of each thing, what the camera sees and where the picture ends, the one moment of the
+action. Longer helps only with what *is* in the picture: a long prompt describing what is absent, a whole room's
+furniture, or the story around the picture puts those things in. Before a batch goes out, read every prompt once more
+against its sentence and its reference (a subagent may do this for a big batch); after it, check every picture against
+its list (count, compare, read, brows). Both are cheaper than one picture drawn again.
 
 Ways of writing a prompt that keep pictures as asked (the rules further down each came from a picture gone wrong):
 - **Say what is there, not what isn't.** A thing named is drawn, even after „no“: „no second bunny“ puts the word bunny

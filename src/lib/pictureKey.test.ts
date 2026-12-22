@@ -35,6 +35,14 @@ describe("picture keys", () => {
     expect(typedKey(" 9e4-xz ")).toBe("9E4XZ");
   });
 
+  test("the keys show from the start only on the dev server, on the live site only once switched on", () => {
+    expect(readFileSync("src/lib/pictureKey.ts", "utf8")).toContain("readStored(STORAGE_KEY, DEV)");
+  });
+
+  test("the tools picturing the games hide the keys like every overlay", () => {
+    expect(readFileSync("tools/gameMoments.ts", "utf8")).toContain(".picture-key");
+  });
+
   test("the app's name on the shelf switches the keys, and the keys are mounted once beside the app", () => {
     expect(readFileSync("src/components/Bookshelf.tsx", "utf8")).toMatch(/className="shelf-sign"[^>]*onPointerDown=\{keySwitch\}/);
     expect(readFileSync("src/index.tsx", "utf8")).toContain("<PictureKeys />");

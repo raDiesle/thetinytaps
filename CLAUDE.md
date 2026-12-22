@@ -161,9 +161,11 @@ In a fresh worktree run `bun install` first.
   `<DevTag code id />` (`src/components/DevTag.tsx`) in the bottom right corner, visible only when `DEV`, with a short
   code (topic letter + number, „C07“) and the full id, so feedback can say exactly which scene is meant. A new game of
   that kind mounts one (so far Was gehört zusammen?, Gefühle, Was ist passiert? and the chapter books, `ChapterBook`).
-- **Every painted picture has a key, shown on the live site too** (user request, 22 December 2026): three quick taps on
-  the app's name over the shelf switch on (and off) a 5-letter key in each painted picture's bottom right corner
-  (`src/lib/pictureKey.ts`, `PictureKeys` mounted in `index.tsx`, kept across visits), unique across all games and
+- **Every painted picture has a key, shown only to the user** (user requests, 22 December 2026): a 5-letter key in each
+  painted picture's bottom right corner, on the dev server from the start, on the live site only after three quick taps
+  on the app's name over the shelf – never for a visitor who didn't tap so; three taps hide them again, there and on the
+  dev server (`src/lib/pictureKey.ts`, `PictureKeys` mounted in `index.tsx`, kept across visits; the tools picturing the
+  games hide them, `gameMoments.ts`). Unique across all games and
   stories, so feedback on a wrong picture is the key alone. The key comes from the file's path, so a picture drawn again
   keeps it; `bun run picture-key <key>` names the file and where its prompt is, /management/bilder/ shows each key, and
   `/bild-erzeugen` says how to fix it. It finds the pictures on screen by their address (`allPictures`, loaded only

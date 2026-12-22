@@ -1,14 +1,16 @@
 import type { PointerEvent } from "react";
+import { DEV } from "./buildInfo";
 import { readStored, writeStored } from "./storage";
 import { createStore } from "./store";
 
 /*
  * Picture keys (user request, 22 December 2026): every painted picture of the app has a short key of its own, unique
  * across all games and stories, so feedback on a wrong Gemini picture needs only that key – „7KQM2: the bunny has no
- * scarf“ – and never the game's or the story's name. Three quick taps on the app's name over the shelf switch the keys
- * on, also on the live site; then each painted picture on screen shows its key in its bottom right corner
- * (`PictureKeys`), until three taps switch them off again. `bun run picture-key <key>` names the file, and
- * /management/bilder/ shows each picture's key.
+ * scarf“ – and never the game's or the story's name. Only the user sees them (user request, 22 December 2026): on the
+ * dev server they show from the start, on the live site only once three quick taps on the app's name over the shelf
+ * switch them on – never for a visitor who did not. Then each painted picture on screen shows its key in its bottom
+ * right corner (`PictureKeys`), until three taps switch them off again (on the dev server too). `bun run picture-key
+ * <key>` names the file, and /management/bilder/ shows each picture's key.
  */
 
 /** The letters a key is written in: no 0, 1, I or O, which are read as one another. */
@@ -62,8 +64,8 @@ export function typedKey(typed: string): string {
 /** Where the switch is kept: it stays on across visits until switched off again. */
 const STORAGE_KEY = "tinytaps.pictureKeys.v1";
 
-/** Whether the picture keys are shown. */
-export const pictureKeysShown = createStore(() => readStored(STORAGE_KEY, false));
+/** Whether the picture keys are shown: on the dev server until switched off, on the live site only once switched on. */
+export const pictureKeysShown = createStore(() => readStored(STORAGE_KEY, DEV));
 
 /** Shows or hides the picture keys, and keeps the choice. */
 export function showPictureKeys(on: boolean) {
