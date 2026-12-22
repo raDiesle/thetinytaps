@@ -551,7 +551,10 @@ and the shared `Layer`, `Draw`, `LeftGlow`), `timer.css`, `content.ts`
   little of how a picture runs): a new picture gets its card from `SceneParts` by itself, its animations seeked to the
   middle (`holdAt`), and what its own clock counts in React (the caterpillar's bites, the Wecker's digits) counts once
   for that moment and no more (`still`). Where the middle shows little (the Sonnenaufgang between moon and sun), the
-  card takes a later moment (`LATER`) – look at every card (`timer.test.ts`).
+  card takes a later moment (`LATER`) – look at every card (`timer.test.ts`). The shelf's menu and the trophies show these cards as still
+  pictures, `vorschau/<id>.webp`, cut from this menu by `bun run previews timer` (`ART_MENUS` in `tools/previews.ts`): a
+  new picture, or a card that looks different, runs it and its picture is looked at (`partFacts.test.ts` fails on a level
+  without one).
 
 - **A figure on a way moves as it would in life** (user feedback on Up to the Moon, 23 November 2026; that picture is
   gone, the rule stays for the next figure): every kind of

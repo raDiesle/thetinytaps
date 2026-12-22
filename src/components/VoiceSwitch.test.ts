@@ -12,22 +12,22 @@ const SOURCES = [...new Bun.Glob("src/**/*.{ts,tsx}").scanSync()].filter((file) 
 
 /** The chapter books read aloud: their game file, route and recording list. */
 const BOOKS = [
-  { file: "src/games/milkchain/MilkChainGame.tsx", href: "/abstillen/", name: "abstillen", folder: "src/games/milkchain/stimme" },
-  { file: "src/games/pacifierstory/PacifierStoryGame.tsx", href: "/schnullerfee/", name: "schnullerfee", folder: "src/games/pacifierstory/stimme" },
-  { file: "src/games/kitastory/KitaStoryGame.tsx", href: "/kita/", name: "kita", folder: "src/games/kitastory/stimme" },
-  { file: "src/games/kitastory/KitaStoryGame.tsx", href: "/kita/tagesmutter/", name: "kita-tagesmutter", folder: "src/games/childminder/stimme" },
-  { file: "src/games/hairstory/HairStoryGame.tsx", href: "/haare-waschen/", name: "haare-waschen", folder: "src/games/hairstory/stimme" },
+  { file: "src/games/milkchain/book.ts", href: "/abstillen/", name: "abstillen", folder: "src/games/milkchain/stimme" },
+  { file: "src/games/pacifierstory/book.ts", href: "/schnullerfee/", name: "schnullerfee", folder: "src/games/pacifierstory/stimme" },
+  { file: "src/games/kitastory/book.ts", href: "/kita/", name: "kita", folder: "src/games/kitastory/stimme" },
+  { file: "src/games/kitastory/book.ts", href: "/kita/tagesmutter/", name: "kita-tagesmutter", folder: "src/games/childminder/stimme" },
+  { file: "src/games/hairstory/book.ts", href: "/haare-waschen/", name: "haare-waschen", folder: "src/games/hairstory/stimme" },
   // The night story is read in the same book (`WeaningBook`), its voice from its own folder.
-  { file: "src/games/milkchain/MilkChainGame.tsx", href: "/abstillen/nachts/", name: "abstillen-nachts", folder: "src/games/nightmilk/stimme" },
-  { file: "src/games/milkchain/MilkChainGame.tsx", href: "/abstillen/abschied/", name: "abstillen-abschied", folder: "src/games/milkgoodbye/stimme" },
+  { file: "src/games/milkchain/book.ts", href: "/abstillen/nachts/", name: "abstillen-nachts", folder: "src/games/nightmilk/stimme" },
+  { file: "src/games/milkchain/book.ts", href: "/abstillen/abschied/", name: "abstillen-abschied", folder: "src/games/milkgoodbye/stimme" },
   // „Tapsi and the Pacifier Tree“ is read in the book Schnullerfee, its voice from its own folder.
   // „Tapsi and the Warm Rain“ is read in the book Haare waschen, its voice from its own folder.
-  { file: "src/games/hairstory/HairStoryGame.tsx", href: "/haare-waschen/dusche/", name: "haare-dusche", folder: "src/games/hairshower/stimme" },
-  { file: "src/games/pacifierstory/PacifierStoryGame.tsx", href: "/schnullerfee/baum/", name: "schnullerbaum", folder: "src/games/pacifiertree/stimme" },
-  { file: "src/games/bottlestory/BottleStoryGame.tsx", href: "/flaeschchen/", name: "flaeschchen", folder: "src/games/bottlestory/stimme" },
-  { file: "src/games/bedstory/BedStoryGame.tsx", href: "/grosses-bett/", name: "grosses-bett", folder: "src/games/bedstory/stimme" },
-  { file: "src/games/bedstory/BedStoryGame.tsx", href: "/grosses-bett/eigenes-bett/", name: "grosses-bett-eigenes", folder: "src/games/ownbed/stimme" },
-  { file: "src/games/bedstory/BedStoryGame.tsx", href: "/letztes-licht/", name: "letztes-licht", folder: "src/games/lastlight/stimme" },
+  { file: "src/games/hairstory/book.ts", href: "/haare-waschen/dusche/", name: "haare-dusche", folder: "src/games/hairshower/stimme" },
+  { file: "src/games/pacifierstory/book.ts", href: "/schnullerfee/baum/", name: "schnullerbaum", folder: "src/games/pacifiertree/stimme" },
+  { file: "src/games/bottlestory/book.ts", href: "/flaeschchen/", name: "flaeschchen", folder: "src/games/bottlestory/stimme" },
+  { file: "src/games/bedstory/book.ts", href: "/grosses-bett/", name: "grosses-bett", folder: "src/games/bedstory/stimme" },
+  { file: "src/games/bedstory/book.ts", href: "/grosses-bett/eigenes-bett/", name: "grosses-bett-eigenes", folder: "src/games/ownbed/stimme" },
+  { file: "src/games/bedstory/book.ts", href: "/letztes-licht/", name: "letztes-licht", folder: "src/games/lastlight/stimme" },
   // The everyday stories (U-01) are read by the same book, one story at a time from their cards.
   { file: "src/games/everyday/EverydayGame.tsx", href: "/alltagsgeschichten/", name: "alltagsgeschichten", folder: "src/games/everyday/stimme" },
 ];

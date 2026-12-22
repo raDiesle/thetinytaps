@@ -542,8 +542,8 @@
 
 /*
  * „All Stories“ (`ShelfStack`, user request, 8 December 2026: chosen from six drafts, after a crate with one book): a
- * pile of books lying flat, one per sort of the everyday stories, each in its own bright cloth with its short name across
- * the spine on a paper label in one line, and „All Stories“ in two lines on a big yellow tag taped on top. They are books
+ * pile of books lying flat, one per sort of the everyday stories, each in the stories' cloth with its short name across
+ * the spine on a paper label in one line, and „All Stories“ on a plum sign hanging over it. They are books
  * to take, so bright and glowing like the books spine out beside them, never dull like the piles only filling the shelf.
  */
 .shelf-story-stack {
@@ -562,9 +562,9 @@
 }
 
 /*
- * The tag stands on the pile, a little askew, as big as the room above the books allows and reaching a little out over
- * the pile's right side (user choice of four drafts, 21 December 2026: the small cream tag was hardly seen). It is a
- * button of its own: its tap opens the shelf's menu at the stories (`ShelfStack`), so it drops a button's own look.
+ * The sign „All Stories“ hangs over the pile (`StoryTag`, user choice of four drafts, 22 December 2026): as big as the
+ * room above the books allows and reaching a little out over the pile's right side. It is a button of its own: its tap
+ * takes the pile's top book (`ShelfStack`), so it drops a button's own look.
  */
 .shelf-story-tag {
   position: relative;
@@ -586,146 +586,165 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.shelf-story-tag:focus-visible > .shelf-story-tag-paper {
+.shelf-story-tag:focus-visible .shelf-story-sign {
   outline: 3px solid var(--ocean);
   outline-offset: 2px;
 }
 
-/* Its name in two lines, one over the other (`TagLines`), on sunny yellow paper with a strip of tape over its top. */
-.shelf-story-tag-paper {
+/* The sign with its cords, swinging from their nails when tapped. */
+.shelf-story-board {
+  position: relative;
+  transform-origin: 50% -26cqh;
+}
+
+/* Two cords of light twine from the sign's top up to two brass nails. */
+.shelf-story-cords {
+  position: absolute;
+  bottom: 100%;
+  left: 18%;
+  right: 18%;
+  height: 26cqh;
+  border-inline: 2.5px solid #e8d6ad;
+  filter: drop-shadow(1px 1px 0 #00000066);
+}
+
+.shelf-story-cords::before,
+.shelf-story-cords::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7cf, #d78d10 55%, #8a5206);
+}
+
+.shelf-story-cords::before {
+  left: -4px;
+}
+
+.shelf-story-cords::after {
+  right: -4px;
+}
+
+/*
+ * Wood painted in the stories' plum, its grain showing through, the name in cream under a fan of three books – the
+ * overview of every story. Its padding leaves room beside the fan and round the name, where the ladybug rests.
+ */
+.shelf-story-sign {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.12em 0.4em 0.08em;
-  border-radius: 2px;
-  background: var(--paper-grain, none), #ffd95e;
+  padding: 0.12em 0.42em 0.2em;
+  border: 0.06em solid #43245c;
+  border-radius: 0.2em;
+  background:
+    repeating-linear-gradient(176deg, #ffffff0d 0 2px, transparent 2px 7px, #0000000f 7px 8px, transparent 8px 13px), linear-gradient(#9563bd, #6b3f8c);
   box-shadow:
-    0 3px 6px #00000066,
-    inset 0 0 0 1.5px #8a5a0e66;
-  color: #3d2306;
-  font-size: min(40cqh, calc(160cqw / var(--len)));
+    0 4px 7px #00000070,
+    inset 0 1px 0 #ffffff40;
+  color: #fff3fb;
+  font-size: min(29cqh, calc(140cqw / var(--len)));
+  text-shadow: 0 -1px 0 #1f0d2c99;
+}
+
+.shelf-story-icon {
+  width: 0.95em;
+  height: 0.95em;
+  margin-bottom: -0.05em;
+}
+
+.shelf-story-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   font-weight: 800;
   line-height: 1.02;
   white-space: nowrap;
-  rotate: -4deg;
 }
 
-.shelf-story-tag-paper::before {
-  content: "";
-  position: absolute;
-  top: -0.3em;
-  left: 50%;
-  width: 1.6em;
-  height: 0.5em;
-  translate: -50% 0;
-  rotate: 4deg;
-  background: #fffdf3c4;
-  box-shadow: 0 0 0 1px #00000012;
+/* Tapped, it swings on its cords, less and less, as a hanging sign does when touched. */
+.shelf-story-tag[data-picked] .shelf-story-board {
+  animation: shelf-story-swing 0.65s ease-out;
+}
+
+@keyframes shelf-story-swing {
+  0% {
+    transform: rotate(0);
+  }
+  18% {
+    transform: rotate(12deg);
+  }
+  42% {
+    transform: rotate(-8deg);
+  }
+  64% {
+    transform: rotate(4.5deg);
+  }
+  84% {
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
 }
 
 /*
- * Its light (user decision, 21 December 2026: the one thing on the shelf that moves by itself, since the trophy sign's
- * glints went with the sign on 22 December 2026): once the shelf lies still (`data-light`), a soft warm light wanders slowly once round the tag's edge, then
- * rests – like light running along a frame, never a glow lighting up the whole tag or a glint flashing (that first try
- * blinked too much, user feedback the same day). It rides on two tracks as big as the tag, one moving it across and one
- * up and down (`translate` in % of their own size, the tag's), so it goes round any tag in any language; all three are
- * layers of their own moved only by transform and opacity, so a phone never paints the tag or the shelf again for it.
+ * The ladybug living on the sign (`useLadybugWalk`): a small layer of its own, its middle placed by a transform from the
+ * sign's top left corner, always wholly on the sign. It waddles a little only while it walks.
  */
-/* Its tracks run just outside the paper, so the light shows on the dark wood round it more than on the yellow. */
-.shelf-story-trail {
+.shelf-story-bug {
   position: absolute;
-  inset: -0.08em;
+  top: 0;
+  left: 0;
+  width: max(0.72em, 12px);
+  height: max(0.72em, 12px);
+  margin: calc(max(0.72em, 12px) / -2) 0 0 calc(max(0.72em, 12px) / -2);
   pointer-events: none;
-}
-
-.shelf-story-trail-y {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.shelf-story-trail {
   will-change: transform;
 }
 
-.shelf-story-trail-y {
+.shelf-story-bug-body {
+  display: block;
+  width: 100%;
+  height: 100%;
   will-change: transform;
 }
 
-/* The light itself, its middle on the edge: bright at its heart, fading into the paper and the wood round it. */
-.shelf-story-trail-light {
-  position: absolute;
-  top: -0.6em;
-  left: -0.6em;
-  width: 1.2em;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fff, #fffdf0 18%, #ffeeaacc 38%, #ffd75c66 62%, transparent);
-  opacity: 0;
-  will-change: opacity;
+.shelf-story-bug-body > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px #00000066);
 }
 
-/* One round in 9 of every 12 s: across the top, down the right, back along the bottom, up the left, by the sides' lengths. */
-.shelf-story-tag[data-light] .shelf-story-trail {
-  animation: shelf-story-trail-x 12s 0.9s linear infinite;
+.shelf-story-bug[data-walking] .shelf-story-bug-body {
+  animation: shelf-story-waddle 0.26s linear infinite alternate;
 }
 
-.shelf-story-tag[data-light] .shelf-story-trail-y {
-  animation: shelf-story-trail-y 12s 0.9s linear infinite;
-}
-
-.shelf-story-tag[data-light] .shelf-story-trail-light {
-  animation: shelf-story-trail-light 12s 0.9s ease-in-out infinite;
-}
-
-@keyframes shelf-story-trail-x {
+@keyframes shelf-story-waddle {
   0% {
-    transform: translateX(0);
+    transform: rotate(-7deg);
   }
-  24%,
-  37.5% {
-    transform: translateX(100%);
-  }
-  61.5%,
   100% {
-    transform: translateX(0);
+    transform: rotate(7deg);
   }
 }
 
-@keyframes shelf-story-trail-y {
-  0%,
-  24% {
-    transform: translateY(0);
-  }
-  37.5%,
-  61.5% {
-    transform: translateY(100%);
-  }
-  75%,
-  100% {
-    transform: translateY(0);
-  }
+/* Tapped, it flies off. */
+.shelf-story-tag[data-picked] .shelf-story-bug-body {
+  animation: shelf-story-bug-away 0.55s ease-in forwards;
 }
 
-/* Coming softly as it sets out and going as it is round, then resting till the next round. */
-@keyframes shelf-story-trail-light {
-  0%,
-  77%,
-  100% {
-    opacity: 0;
-  }
-  6%,
-  69% {
+@keyframes shelf-story-bug-away {
+  0% {
+    transform: none;
     opacity: 1;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shelf-story-tag[data-light] .shelf-story-trail,
-  .shelf-story-tag[data-light] .shelf-story-trail-y,
-  .shelf-story-tag[data-light] .shelf-story-trail-light {
-    animation: none;
+  100% {
+    transform: translate(60%, -260%) rotate(-25deg) scale(1.3);
+    opacity: 0;
   }
 }
 

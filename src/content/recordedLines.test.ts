@@ -21,10 +21,10 @@ const PLAYERS: Record<string, string> = {
   "src/games/socks/stimme": "src/games/socks/voice.ts",
   "src/games/letters/stimme": "src/games/letters/voice.ts",
   "src/games/timer/stimme": "src/games/timer/voice.ts",
-  "src/games/milkchain/stimme": "src/games/milkchain/MilkChainGame.tsx",
-  "src/games/pacifierstory/stimme": "src/games/pacifierstory/PacifierStoryGame.tsx",
-  "src/games/kitastory/stimme": "src/games/kitastory/KitaStoryGame.tsx",
-  "src/games/hairstory/stimme": "src/games/hairstory/HairStoryGame.tsx",
+  "src/games/milkchain/stimme": "src/games/milkchain/book.ts",
+  "src/games/pacifierstory/stimme": "src/games/pacifierstory/book.ts",
+  "src/games/kitastory/stimme": "src/games/kitastory/book.ts",
+  "src/games/hairstory/stimme": "src/games/hairstory/book.ts",
   "src/games/nightmilk/stimme": "src/games/nightmilk/story.ts",
   "src/games/milkgoodbye/stimme": "src/games/milkgoodbye/story.ts",
   "src/games/pacifiertree/stimme": "src/games/pacifiertree/story.ts",
@@ -33,8 +33,8 @@ const PLAYERS: Record<string, string> = {
   "src/games/lastlight/stimme": "src/games/lastlight/story.ts",
   "src/games/everyday/stimme": "src/games/everyday/story.ts",
   "src/games/childminder/stimme": "src/games/childminder/story.ts",
-  "src/games/bottlestory/stimme": "src/games/bottlestory/BottleStoryGame.tsx",
-  "src/games/bedstory/stimme": "src/games/bedstory/BedStoryGame.tsx",
+  "src/games/bottlestory/stimme": "src/games/bottlestory/book.ts",
+  "src/games/bedstory/stimme": "src/games/bedstory/book.ts",
 };
 
 test("no two lines of a game share a recording", () => {
