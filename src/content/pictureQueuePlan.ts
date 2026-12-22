@@ -18,13 +18,13 @@ export const BOOK_STYLE =
 export const CUTOUT_STYLE =
   "Children's picture-book illustration for 2–4 year olds, like a page of a printed picture book. Soft, flat, rounded shapes with thick dark plum ink outlines (#3d3045), warm friendly colours softened like gouache – still clear and easy to tell apart, never dull or grey – gentle shading. Every fox and bear wears clothes. Faces are kind and gentle, with soft eyebrows raised in a friendly curve – never slanting down towards the nose, also while someone concentrates on a task – unless the picture asks for that feeling. No text, no letters, no numbers, no speech bubbles, no frames, no book, page or paper edge drawn around the picture.";
 
-/** The pixels of a 1K picture per aspect Gemini can make. */
+/** The pixels of a 1K picture per aspect Gemini can make (Lite's; Nano Banana 3 drew 4:3 at 1152 × 864, 22 December 2026). */
 export const PICTURE_1K: Record<string, [number, number]> = {
   "1:1": [1024, 1024],
   "2:3": [832, 1248],
   "3:2": [1248, 832],
   "3:4": [864, 1184],
-  "4:3": [1184, 864],
+  "4:3": [1152, 864],
   "4:5": [896, 1152],
   "5:4": [1152, 896],
   "9:16": [768, 1344],
@@ -32,13 +32,13 @@ export const PICTURE_1K: Record<string, [number, number]> = {
   "21:9": [1536, 672],
 };
 
-/** The pixels of a 2K picture per aspect (`imageSize: "2K"`; 4:3 measured as 2400 × 1792 from Nano Banana 2.1, Nano Banana 3's checked on its first sheet). */
+/** The pixels of a 2K picture per aspect (`imageSize: "2K"`; 4:3 measured as 2336 × 1752 on Nano Banana 3's first sheets, 22 December 2026 – 2.1 drew 2400 × 1792). */
 export const PICTURE_2K: Record<string, [number, number]> = {
   "1:1": [2048, 2048],
   "2:3": [1696, 2528],
   "3:2": [2528, 1696],
   "3:4": [1792, 2400],
-  "4:3": [2400, 1792],
+  "4:3": [2336, 1752],
   "4:5": [1856, 2304],
   "5:4": [2304, 1856],
   "9:16": [1536, 2752],
@@ -63,14 +63,14 @@ export interface Engine {
 /**
  * The engines the queue picks from, the cheapest request first: Nano Banana 3 at 1K and at 2K (user decision, 21
  * December 2026: it keeps a story's things and a moving scene's background the same far better than the models before,
- * see the skill /bild-erzeugen). Its 2K sheet costs what Nano Banana 2.1's did (0.029 $, four big pictures at 0.0073 $
- * each, A-33); its 1K request costs the same for the picture as Lite's (0.0168 $) plus its dearer prompt and thinking
- * tokens, about 0.019 $ against Lite's 0.017 $ – estimated from Google's prices, set to the measured one after the first
- * batch (`bun run image` prints it). Research „gemini-bildpreise“.
+ * see the skill /bild-erzeugen). Measured on its first batch (22 December 2026, `bun run image` prints it; thinking
+ * „minimal“ is accepted and still thinks some 600–1100 tokens): a 1K request about 0.021 $ (1 650 tokens in with one
+ * reference, 1 120 picture, 750 thinking), a 2K sheet about 0.031 $ (four big pictures at 0.008 $ each). Research
+ * „gemini-bildpreise“.
  */
 export const ENGINES = {
-  sheet1k: { model: "gemini-nano-banana-3", thinking: "minimal", pixels: PICTURE_1K, price: 0.019 },
-  sheet2k: { model: "gemini-nano-banana-3", imageSize: "2K", thinking: "minimal", pixels: PICTURE_2K, price: 0.029 },
+  sheet1k: { model: "gemini-nano-banana-3", thinking: "minimal", pixels: PICTURE_1K, price: 0.021 },
+  sheet2k: { model: "gemini-nano-banana-3", imageSize: "2K", thinking: "minimal", pixels: PICTURE_2K, price: 0.031 },
 } satisfies Record<string, Engine>;
 
 /** One of `ENGINES`. */

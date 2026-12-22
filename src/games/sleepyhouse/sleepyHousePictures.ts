@@ -153,7 +153,16 @@ export function sleepyHousePart(part: string): QueuedPicture {
 }
 
 /** The pictures that are made, by their queue id; the others wait in the queue. */
-const MADE = new Set<string>([]);
+const MADE = new Set<string>([
+  "schlafhaus-kueche",
+  "schlafhaus-hahn",
+  "schlafhaus-kuehlschrank",
+  "schlafhaus-leise",
+  "schlafhaus-zimmer",
+  "schlafhaus-vorhang",
+  "schlafhaus-bett",
+  "schlafhaus-lauschen",
+]);
 
 /** Every picture of the story still to make: the pages, then the parts. */
 export const SLEEPY_HOUSE_PICTURE_QUEUE: QueuedPicture[] = [...SLEEPY_HOUSE_PAGES.map(sleepyHousePicture), ...Object.keys(PARTS).map(sleepyHousePart)].filter(
