@@ -150,7 +150,34 @@ export function nightWatchPart(part: string): QueuedPicture {
 }
 
 /** The pictures that are made, by their queue id; the others wait in the queue. */
-const MADE = new Set<string>([]);
+const MADE = new Set<string>([
+  // Made on 22 December 2026 and looked at.
+  "wach-strasse",
+  "wach-abend",
+  "wach-frage",
+  "wach-zeigen",
+  "wach-baeckerei",
+  "wach-bus",
+  "wach-weiter",
+  "wach-mond",
+  "wach-krankenhaus",
+  "wach-meer",
+  "wach-leuchtturm",
+  "wach-gaehnen",
+  "wach-muell",
+  "wach-schauen",
+  "wach-lampe",
+  "wach-tuer",
+  "wach-dunkel",
+  "wach-draussen",
+  "wach-ende",
+  "wach-teil-fensterladen",
+  "wach-teil-bustuer",
+  "wach-teil-gardine",
+  "wach-teil-boot",
+  "wach-teil-garagentor",
+  "wach-teil-zimmertuer",
+]);
 
 /** Every picture of the story still to make, for `src/content/pictureQueue.ts`. */
 export const NIGHT_WATCH_PICTURE_QUEUE: QueuedPicture[] = [...NIGHT_WATCH_PAGES.map(nightWatchPicture), ...Object.keys(PARTS).map(nightWatchPart)].filter(
