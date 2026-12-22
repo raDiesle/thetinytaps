@@ -15,8 +15,8 @@ test("the pile of everyday stories is called „All Stories“", () => {
   expect(stack?.spine?.de).toBe("Alle Stories");
 });
 
-// Its sign is the second thing on the shelf allowed to move by itself, beside the trophy sign's glints (user decisions,
-// 21 and 22 December 2026): a ladybug walking about on it now and then – it replaced a light running round the tag's
+// Its sign is the one thing on the shelf allowed to move by itself (user decisions, 21 and 22 December 2026; the trophy
+// sign's glints went with the sign): a ladybug walking about on it now and then – it replaced a light running round the tag's
 // edge. It is a small layer of its own moved by transform alone, so a phone never paints the sign or the shelf again,
 // and it sets off only once the shelf lies still, never while a book flies. Its wandering is tested in ladybugWalk.test.ts.
 test("the sign „All Stories“ has a ladybug walking on it by transform, once the shelf lies still", () => {

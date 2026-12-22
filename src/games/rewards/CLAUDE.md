@@ -1094,7 +1094,11 @@ Never a guide inside the print step again, nor a step „pick the same size“ (
 - A kind's drawing in the wizard (`KindPic`) keeps every stroke inside its viewBox: the Countdown's moons stood
   so far left that their arcs were cut (user feedback, 5 December 2026).
 - What a sheet shows for one card stays as nice in every view as the Belohnungstafel was before the charts were made
-  one: star fields are the board's big rings with its star sticker (`CardRings`, `rw-field`), a counting card is wide with
+  one: star fields are the board's big rings with its star sticker (`CardRings`, `rw-field`) – **an empty ring is
+  plainly seen, on screen and on paper** (user feedback, 22 December 2026: „ein wichtiges Element“, a thin ring in the
+  sheet's light main colour on white was hardly seen): its dashed line thick and a darker shade of the main colour, half
+  way to the scheme's ink, its inside softly tinted (`.rw-ring` in `rewards.css`) – never back to the pale main colour
+  on white; only the faint „Belohnungsfeld hinzufügen“ ring (`.pl-star-add-ring`) stays pale, as it is no field yet –, a counting card is wide with
   its circles right of the picture (`RIGHT_CARD`) or taller than wide with them below it (`STAR_CARD`), and a counting week is the old grid – a row per card, a column per day (`WeekStars`,
   `weekRows`), also when single days differ (a day without a row's card leaves its place empty). Look at every
   Zeitraum with and without a Zähler after changing a sheet.
