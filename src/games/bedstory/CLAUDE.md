@@ -29,7 +29,10 @@ close and love Tapsi in the little bed and the big one.
 - The choice shows its stories in two sorts (Q-31, user request, 22 December 2026), coloured areas with their name on a
   pill like the start screens' sorts (`BookSort`, `OWN_BED_SORT`, `GOOD_NIGHT_SORT` in `names.ts`): „A bed of their own“
   (the two stories that prepare a child for its own bed) and „Good-night stories“ (the flap stories for winding down,
-  built as `src/components/FLAP-STORIES.md` says). A new good-night story joins the second sort, never the first.
+  built as `src/components/FLAP-STORIES.md` says: „The Last Light in the Forest“, „The House That Couldn't Sleep“
+  (`src/games/sleepyhouse`), „Who Is Awake at Night?“ (`src/games/nightwatch`) and „The Snow Tucks Everyone In“
+  (`src/games/snowblanket`), the last three waiting for their pictures and so left out of the built site and its search
+  pages, `WAITING_PATHS`). A new good-night story joins the second sort, never the first.
 - `BedStoryGame.tsx` opens like „Abstillen“ on the choice (`StoryChoice.tsx`, `B0`): one line per story with its picture
   and a „Lesen“ slip telling its pictures and minutes – never its chapters – and the story starts on its first page (user
   request, 23 November 2026; neither has a short version yet). **The second story, „Tapsi's Own Bed“**, out of Mama and

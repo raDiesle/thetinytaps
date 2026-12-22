@@ -307,7 +307,8 @@ export const CATEGORIES: Category[] = [
         // opened from the book's choice (StoryChoice.tsx) – left out of the built site until its pictures are made.
         // „The Last Light in the Forest“ (src/games/lastlight, idea Q-03): the first flap story, at an address of its own,
         // since it will stand in a book of flap stories too once there are three (Q-02) and must not move then.
-        also: ["/grosses-bett/eigenes-bett/", "/letztes-licht/"],
+        // The good-night flap stories after it (FLAP-STORIES.md, 22 December 2026) stand at addresses of their own too.
+        also: ["/grosses-bett/eigenes-bett/", "/letztes-licht/", "/das-haus-schlaeft/", "/wer-ist-wach/", "/schnee-deckt-zu/"],
         emoji: "🛏️",
         title: BED_STORY_BOOK,
         blurb: BED_STORY_BLURB,

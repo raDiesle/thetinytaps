@@ -115,6 +115,9 @@ const BedStoryPage = page(
   "/grosses-bett/",
   "/grosses-bett/eigenes-bett/",
   "/letztes-licht/",
+  "/das-haus-schlaeft/",
+  "/wer-ist-wach/",
+  "/schnee-deckt-zu/",
 );
 const PottyPage = page(() => import("@/pages/PottyPage"), "PottyPage", "/toepfchen/");
 const RewardsPage = page(() => import("@/pages/RewardsPage"), "RewardsPage", "/belohnungstafel/");
@@ -200,6 +203,9 @@ export function App() {
           <Route path="grosses-bett" element={<BedStoryPage />} />
           <Route path="grosses-bett/eigenes-bett" element={<BedStoryPage />} />
           <Route path="letztes-licht" element={<BedStoryPage />} />
+          <Route path="das-haus-schlaeft" element={<BedStoryPage />} />
+          <Route path="wer-ist-wach" element={<BedStoryPage />} />
+          <Route path="schnee-deckt-zu" element={<BedStoryPage />} />
           <Route path="belohnungstafel" element={<RewardsPage />} />
           {/* The Tagesplan shares the Belohnungstafel's page; its own address opens it on a plan (and keeps its search entry). */}
           <Route path="tagesplan" element={<PlannerPage />} />

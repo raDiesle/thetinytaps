@@ -183,6 +183,9 @@ export const SEO_PATHS: string[] = [
   "/grosses-bett/",
   "/grosses-bett/eigenes-bett/",
   "/letztes-licht/",
+  "/das-haus-schlaeft/",
+  "/wer-ist-wach/",
+  "/schnee-deckt-zu/",
   "/abstillen/",
   "/abstillen/nachts/",
   "/abstillen/kurz/",
@@ -215,7 +218,12 @@ export const SEO_PATHS: string[] = [
  * Another address of a published game whose content players can't see yet – a story of a book whose pictures are still
  * in the queue: its texts wait here like an unfinished game's, out of the search pages and `noindex` until it shows.
  */
-const WAITING_PATHS: string[] = [];
+const WAITING_PATHS: string[] = [
+  // The good-night flap stories of 22 December 2026 (FLAP-STORIES.md), until their pictures are made.
+  "/das-haus-schlaeft/",
+  "/wer-ist-wach/",
+  "/schnee-deckt-zu/",
+];
 
 /** Whether a page should be found: all but the games still being built (`Game.unfinished`), which no one is to find yet, and the waiting stories. */
 export const isPublished = (path: string) => !isUnfinished(path) && !WAITING_PATHS.includes(path);

@@ -19,6 +19,9 @@ import { GOODBYE_PICTURE_QUEUE } from "@/games/milkgoodbye/goodbyeMilkPictures";
 import { TREE_PICTURE_QUEUE } from "@/games/pacifiertree/pacifierTreePictures";
 import { SHOWER_PICTURE_QUEUE } from "@/games/hairshower/hairShowerPictures";
 import { LAST_LIGHT_PICTURE_QUEUE } from "@/games/lastlight/lastLightPictures";
+import { NIGHT_WATCH_PICTURE_QUEUE } from "@/games/nightwatch/nightWatchPictures";
+import { SLEEPY_HOUSE_PICTURE_QUEUE } from "@/games/sleepyhouse/sleepyHousePictures";
+import { SNOW_BLANKET_PICTURE_QUEUE } from "@/games/snowblanket/snowBlanketPictures";
 import { OWN_BED_PICTURE_QUEUE } from "@/games/ownbed/ownBedPictures";
 import { EVERYDAY_PICTURE_QUEUE } from "@/games/everyday/pictures";
 import { CHILDMINDER_PICTURE_QUEUE } from "@/games/childminder/childminderPictures";
@@ -131,6 +134,9 @@ export const PICTURE_QUEUE: QueuedPicture[] = [
   ...SHOWER_PICTURE_QUEUE,
   ...OWN_BED_PICTURE_QUEUE,
   ...LAST_LIGHT_PICTURE_QUEUE,
+  ...SLEEPY_HOUSE_PICTURE_QUEUE,
+  ...NIGHT_WATCH_PICTURE_QUEUE,
+  ...SNOW_BLANKET_PICTURE_QUEUE,
   ...CHILDMINDER_PICTURE_QUEUE,
   ...BOTTLE_PICTURE_QUEUE,
   ...CAUSE_PICTURE_QUEUE,

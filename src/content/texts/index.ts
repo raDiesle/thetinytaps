@@ -11,6 +11,9 @@ import type { SituationId } from "@/games/feelings/kita";
 import type { ComfortText, FeelingText, SituationText } from "@/games/feelings/localized";
 import type { EverydayParentsTranslation, EverydayTranslation } from "@/games/everyday/story";
 import type { LastLightTranslation } from "@/games/lastlight/parents";
+import type { NightWatchTranslation } from "@/games/nightwatch/parents";
+import type { SleepyHouseTranslation } from "@/games/sleepyhouse/parents";
+import type { SnowBlanketTranslation } from "@/games/snowblanket/parents";
 import type { MilkChainTranslation } from "@/games/milkchain/milkChain";
 import type { PrintablesWords } from "@/games/printables/words";
 import type { SceneTranslation } from "@/games/scenes/types";
@@ -94,6 +97,10 @@ export interface LanguageTexts {
   ownBed?: MilkChainTranslation;
   /** The Last Light in the Forest, written English first: section titles, pages and the words for its parents (`lastlight/<id>.ts`, German too). */
   lastLight?: LastLightTranslation;
+  /** The good-night flap stories after it, written English first (`sleepyhouse/`, `nightwatch/`, `snowblanket/<id>.ts`, German too). */
+  sleepyHouse?: SleepyHouseTranslation;
+  nightWatch?: NightWatchTranslation;
+  snowBlanket?: SnowBlanketTranslation;
   /** Tapsi Goes to Lotta's (the book Kita-Start's childminder story), written English first: chapter titles and pages (`childminder/<id>.ts`, German too). */
   childminder?: MilkChainTranslation;
   /** Bye-Bye, Bottle!, written English first: chapter titles and pages (`bottlestory/<id>.ts`, German too). */

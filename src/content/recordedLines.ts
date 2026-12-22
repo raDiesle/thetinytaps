@@ -141,6 +141,9 @@ export const RECORDED_GAMES: RecordedGame[] = [
   { name: "mutmach", folder: "src/games/encourage/stimme", lines: spoken("/mutmach-saetze/", { first: "en" }) },
   { name: "grosses-bett-eigenes", folder: "src/games/ownbed/stimme", lines: spoken("/grosses-bett/eigenes-bett/", { first: "en" }) },
   { name: "letztes-licht", folder: "src/games/lastlight/stimme", lines: spoken("/letztes-licht/", { first: "en" }) },
+  { name: "das-haus-schlaeft", folder: "src/games/sleepyhouse/stimme", lines: spoken("/das-haus-schlaeft/", { first: "en" }) },
+  { name: "wer-ist-wach", folder: "src/games/nightwatch/stimme", lines: spoken("/wer-ist-wach/", { first: "en" }) },
+  { name: "schnee-deckt-zu", folder: "src/games/snowblanket/stimme", lines: spoken("/schnee-deckt-zu/", { first: "en" }) },
   { name: "alltagsgeschichten", folder: "src/games/everyday/stimme", lines: spoken("/alltagsgeschichten/", { first: "en" }) },
 ];
 

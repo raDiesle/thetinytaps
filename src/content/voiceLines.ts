@@ -70,6 +70,9 @@ import { CHILDMINDER_STORY } from "@/games/childminder/childminder";
 import { BOTTLE_STORY } from "@/games/bottlestory/bottleStory";
 import { BED_STORY } from "@/games/bedstory/bedStory";
 import { LAST_LIGHT_STORY } from "@/games/lastlight/lastLight";
+import { NIGHT_WATCH_STORY } from "@/games/nightwatch/nightWatch";
+import { SLEEPY_HOUSE_STORY } from "@/games/sleepyhouse/sleepyHouse";
+import { SNOW_BLANKET_STORY } from "@/games/snowblanket/snowBlanket";
 import { OWN_BED_STORY } from "@/games/ownbed/ownBed";
 import { EVERYDAY_STORIES } from "@/games/everyday/stories";
 import { MILK_CHAIN } from "@/games/milkchain/milkChain";
@@ -106,6 +109,12 @@ import ownBedFiles from "../games/ownbed/stimme/*.mp3?glob";
 import ownBedEnglishFiles from "../games/ownbed/stimme/en/*.mp3?glob";
 import lastLightFiles from "../games/lastlight/stimme/*.mp3?glob";
 import lastLightEnglishFiles from "../games/lastlight/stimme/en/*.mp3?glob";
+import sleepyHouseFiles from "../games/sleepyhouse/stimme/*.mp3?glob";
+import sleepyHouseEnglishFiles from "../games/sleepyhouse/stimme/en/*.mp3?glob";
+import nightWatchFiles from "../games/nightwatch/stimme/*.mp3?glob";
+import nightWatchEnglishFiles from "../games/nightwatch/stimme/en/*.mp3?glob";
+import snowBlanketFiles from "../games/snowblanket/stimme/*.mp3?glob";
+import snowBlanketEnglishFiles from "../games/snowblanket/stimme/en/*.mp3?glob";
 import everydayFiles from "../games/everyday/stimme/*.mp3?glob";
 import everydayEnglishFiles from "../games/everyday/stimme/en/*.mp3?glob";
 import milkChainFiles from "../games/milkchain/stimme/*.mp3?glob";
@@ -406,6 +415,9 @@ const BOTTLE_TEXTS = byLanguage((texts) => texts.bottleStory);
 const BED_TEXTS = byLanguage((texts) => texts.bedStory);
 const OWN_BED_TEXTS = byLanguage((texts) => texts.ownBed);
 const LAST_LIGHT_TEXTS = byLanguage((texts) => texts.lastLight);
+const SLEEPY_HOUSE_TEXTS = byLanguage((texts) => texts.sleepyHouse);
+const NIGHT_WATCH_TEXTS = byLanguage((texts) => texts.nightWatch);
+const SNOW_BLANKET_TEXTS = byLanguage((texts) => texts.snowBlanket);
 const EVERYDAY_TEXTS = byLanguage((texts) => texts.everydayStories);
 
 /** Every everyday story's lines, one group per section, its sections named with the story (`src/games/everyday`). */
@@ -651,6 +663,9 @@ const RECORDED = new Set(
     bedFiles,
     ownBedFiles,
     lastLightFiles,
+    sleepyHouseFiles,
+    nightWatchFiles,
+    snowBlanketFiles,
     everydayFiles,
     encourageFiles,
     // What is written English first and not yet translated into German stays English in this list, so its English
@@ -668,6 +683,9 @@ const RECORDED = new Set(
     bedEnglishFiles,
     ownBedEnglishFiles,
     lastLightEnglishFiles,
+    sleepyHouseEnglishFiles,
+    nightWatchEnglishFiles,
+    snowBlanketEnglishFiles,
     everydayEnglishFiles,
     encourageEnglishFiles,
   ].flatMap((files) => Object.keys(files).map((file) => file.slice(file.lastIndexOf("/") + 1, -4).replace(/^en-/, ""))),
@@ -724,6 +742,9 @@ export function voiceLines(language: TargetLanguageId = "de"): VoiceGame[] {
     { href: "/grosses-bett/", groups: chapterBook(BED_STORY, language, BED_TEXTS, "en") },
     { href: "/grosses-bett/eigenes-bett/", groups: chapterBook(OWN_BED_STORY, language, OWN_BED_TEXTS, "en") },
     { href: "/letztes-licht/", groups: chapterBook(LAST_LIGHT_STORY, language, LAST_LIGHT_TEXTS, "en") },
+    { href: "/das-haus-schlaeft/", groups: chapterBook(SLEEPY_HOUSE_STORY, language, SLEEPY_HOUSE_TEXTS, "en") },
+    { href: "/wer-ist-wach/", groups: chapterBook(NIGHT_WATCH_STORY, language, NIGHT_WATCH_TEXTS, "en") },
+    { href: "/schnee-deckt-zu/", groups: chapterBook(SNOW_BLANKET_STORY, language, SNOW_BLANKET_TEXTS, "en") },
     { href: "/alltagsgeschichten/", groups: everydayStories(language) },
     {
       href: "/mutmach-saetze/",

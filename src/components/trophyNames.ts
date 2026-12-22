@@ -76,13 +76,24 @@ const NAMERS: Record<string, () => Promise<Namer>> = {
           level === "tagesmutter" ? pick(CHILDMINDER_TITLE, language) : undefined,
     ),
   // The book „Sleep Tight“'s second story, „Tapsi's Own Bed“ out of the parents' bed, gives a trophy of its own, level
-  // „eigenes-bett“, and so does its flap story „The Last Light in the Forest“, level „letztes-licht“.
+  // „eigenes-bett“, and so does each of its good-night flap stories, its level its address („letztes-licht“, …).
   "/grosses-bett/": () =>
-    Promise.all([import("@/games/ownbed/names"), import("@/games/lastlight/names")]).then(
-      ([{ OWN_BED_TITLE }, { LAST_LIGHT_TITLE }]) =>
-        (level, language) =>
-          level === "eigenes-bett" ? pick(OWN_BED_TITLE, language) : level === "letztes-licht" ? pick(LAST_LIGHT_TITLE, language) : undefined,
-    ),
+    Promise.all([
+      import("@/games/ownbed/names"),
+      import("@/games/lastlight/names"),
+      import("@/games/sleepyhouse/names"),
+      import("@/games/nightwatch/names"),
+      import("@/games/snowblanket/names"),
+    ]).then(([{ OWN_BED_TITLE }, { LAST_LIGHT_TITLE }, { SLEEPY_HOUSE_TITLE }, { NIGHT_WATCH_TITLE }, { SNOW_BLANKET_TITLE }]) => {
+      const titles: Record<string, typeof OWN_BED_TITLE> = {
+        "eigenes-bett": OWN_BED_TITLE,
+        "letztes-licht": LAST_LIGHT_TITLE,
+        "das-haus-schlaeft": SLEEPY_HOUSE_TITLE,
+        "wer-ist-wach": NIGHT_WATCH_TITLE,
+        "schnee-deckt-zu": SNOW_BLANKET_TITLE,
+      };
+      return (level, language) => (titles[level] ? pick(titles[level], language) : undefined);
+    }),
   // Everyday Stories: each story is a level of its own, named by its title.
   "/alltagsgeschichten/": () =>
     import("@/games/everyday/names").then(

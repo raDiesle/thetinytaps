@@ -45,6 +45,9 @@ export const flapStoriesIdeas: IdeaArea = {
       text: "Alle sind müde, nur das Haus nicht. Die Treppe knarrt, der Hahn tropft, der Kühlschrank brummt, der Fensterladen klappert. Tapsi geht mit Mama von Raum zu Raum und bringt das Haus ins Bett: Fensterladen zu, Hahn zu, Schranktür zu, der Treppe eine Socke auf die Stufe. Jedes Ding macht noch einmal sein Geräusch, leiser, und ist still. Am Ende atmet das ganze Haus aus, und man hört nur noch Papa schnarchen.",
       why: "Nimmt den Geräuschen der Nacht den Schrecken, ohne das Wort Angst zu brauchen, und ist dabei lustig. Tapsis Zimmer, Bad und Wohnzimmer sind schon gemalt und dienen als Vorlage.",
       effort: "L",
+      done: true,
+      partial:
+        "Geschrieben am 22. Dezember 2026 (src/games/sleepyhouse, /das-haus-schlaeft/): 21 Seiten, Tapsi und Mama bringen das Haus ins Bett – Fensterladen, Hahn, Kühlschrank, Schrank, Treppe, Badfenster und zuletzt Tapsis Vorhang –, Kehrreim „Pst, kleines Haus. Gute Nacht.“, in allen sieben Sprachen, im Buch „Schlaf gut“ unter „Gute-Nacht-Geschichten“. Die Bilder warten in der Warteschlange; bis sie gemalt sind, sehen Spieler die Geschichte nicht.",
     },
     {
       id: "Q-05",
@@ -53,6 +56,9 @@ export const flapStoriesIdeas: IdeaArea = {
       text: "Bruno fragt: „Schlafen jetzt alle?“ Mama Bär zeigt aus dem Fenster auf die Stadt. Hinter jedem hellen Fenster und Tor ist jemand wach und passt auf: die Bäckerin knetet Brötchen für morgen, der Nachtbus bringt Leute heim, die Krankenschwester deckt ein Kind zu, der Leuchtturm zeigt den Schiffen den Weg, die Müllabfuhr wartet auf den Morgen. Tor auf, schauen, Tor leise zu. „Die sind wach. Du kannst schlafen.“ Die letzte Klappe ist Brunos eigene Zimmertür: Davor sitzt Papa und liest.",
       why: "Der tröstlichste Gedanke zum Einschlafen: Jemand passt auf. Dazu Fahrzeuge und Berufe, die Kinder lieben, gespielt von Füchsen und Bären.",
       effort: "L",
+      done: true,
+      partial:
+        "Geschrieben am 22. Dezember 2026 (src/games/nightwatch, /wer-ist-wach/): 19 Seiten, Bruno und Mama Bär schauen auf die Hafenstadt – Bäckerei, Nachtbus, Kinderkrankenhaus, Leuchtturm – und zuletzt auf Brunos Tür, vor der Papa Bär liest; Kehrreim „Jemand ist wach. Alles ist gut.“, in allen sieben Sprachen, im Buch „Schlaf gut“ unter „Gute-Nacht-Geschichten“. Die Bilder warten in der Warteschlange; bis sie gemalt sind, sehen Spieler die Geschichte nicht.",
     },
     {
       id: "Q-06",
@@ -85,6 +91,9 @@ export const flapStoriesIdeas: IdeaArea = {
       text: "Der erste Schnee fällt am Abend, ganz leise. Er deckt das Auto zu, die Bank, den vergessenen Eimer. Tapsi und Oma Fuchs schauen mit der Taschenlampe nach: Was ist unter dem Schnee? Ein Tippen schiebt ihn weg: der Igel im Laub, die Zwiebel der Tulpe, der Frosch im Schlamm. Psst, alle schlafen bis zum Frühling. Ein zweites Tippen deckt sie wieder zu. Zuletzt deckt Oma Tapsi zu.",
       why: "Das Zudecken ist die Klappe. Die stille Schneenacht ergibt wunderschöne Bilder, und die Geschichte passt in jeden Winter.",
       effort: "L",
+      done: true,
+      partial:
+        "Geschrieben am 22. Dezember 2026 (src/games/snowblanket, /schnee-deckt-zu/): 21 Seiten, Tapsi und Oma Fuchs schieben mit der Taschenlampe den Schnee beiseite – Igel, Tulpenzwiebel, Frosch, Marienkäfer, Haselmaus, Hummelkönigin, jedes Tier so, wie es wirklich überwintert (Quellen im CLAUDE.md des Ordners) – und decken alle wieder zu; Kehrreim „Psst. Schlaf gut bis zum Frühling.“, in allen sieben Sprachen, im Buch „Schlaf gut“ unter „Gute-Nacht-Geschichten“. Die Bilder warten in der Warteschlange.",
     },
     {
       id: "Q-10",

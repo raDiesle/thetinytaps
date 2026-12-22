@@ -3,9 +3,18 @@ import { byLanguage } from "@/content/texts";
 import { LAST_LIGHT_STORY } from "@/games/lastlight/lastLight";
 import { LAST_LIGHT_TITLE } from "@/games/lastlight/names";
 import { LAST_LIGHT_FLAP_BOOK, LAST_LIGHT_TRANSLATIONS, LAST_LIGHT_VOICE, lastLightParents, lastLightPictureOf } from "@/games/lastlight/story";
+import { NIGHT_WATCH_TITLE } from "@/games/nightwatch/names";
+import { NIGHT_WATCH_STORY } from "@/games/nightwatch/nightWatch";
+import { NIGHT_WATCH_FLAP_BOOK, NIGHT_WATCH_TRANSLATIONS, NIGHT_WATCH_VOICE, nightWatchParents, nightWatchPictureOf } from "@/games/nightwatch/story";
 import { OWN_BED_STORY } from "@/games/ownbed/ownBed";
 import { OWN_BED_KIND, OWN_BED_TITLE } from "@/games/ownbed/names";
 import { OWN_BED_TRANSLATIONS, OWN_BED_VOICE, ownBedPictureOf } from "@/games/ownbed/story";
+import { SLEEPY_HOUSE_TITLE } from "@/games/sleepyhouse/names";
+import { SLEEPY_HOUSE_STORY } from "@/games/sleepyhouse/sleepyHouse";
+import { SLEEPY_HOUSE_FLAP_BOOK, SLEEPY_HOUSE_TRANSLATIONS, SLEEPY_HOUSE_VOICE, sleepyHouseParents, sleepyHousePictureOf } from "@/games/sleepyhouse/story";
+import { SNOW_BLANKET_TITLE } from "@/games/snowblanket/names";
+import { SNOW_BLANKET_STORY } from "@/games/snowblanket/snowBlanket";
+import { SNOW_BLANKET_FLAP_BOOK, SNOW_BLANKET_TRANSLATIONS, SNOW_BLANKET_VOICE, snowBlanketParents, snowBlanketPictureOf } from "@/games/snowblanket/story";
 import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
 import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
@@ -68,6 +77,64 @@ const LAST_LIGHT: BookStory = {
 };
 
 /**
+ * The good-night flap stories after it (FLAP-STORIES.md, ideas Q-04, Q-05, Q-09; 22 December 2026), each at an address of
+ * its own like „The Last Light in the Forest“. Their pictures wait in the queue, so the built site leaves them out.
+ */
+const SLEEPY_HOUSE: BookStory = {
+  href: "/das-haus-schlaeft/",
+  level: "das-haus-schlaeft",
+  kind: SLEEPY_HOUSE_TITLE,
+  title: SLEEPY_HOUSE_TITLE,
+  chapters: SLEEPY_HOUSE_STORY,
+  pictureOf: sleepyHousePictureOf,
+  cover: "haus",
+  tone: "warm",
+  voice: SLEEPY_HOUSE_VOICE,
+  translations: SLEEPY_HOUSE_TRANSLATIONS,
+  first: "en",
+  code: "H",
+  sections: true,
+  flaps: SLEEPY_HOUSE_FLAP_BOOK,
+  parents: sleepyHouseParents,
+};
+
+const NIGHT_WATCH: BookStory = {
+  href: "/wer-ist-wach/",
+  level: "wer-ist-wach",
+  kind: NIGHT_WATCH_TITLE,
+  title: NIGHT_WATCH_TITLE,
+  chapters: NIGHT_WATCH_STORY,
+  pictureOf: nightWatchPictureOf,
+  cover: "stadt",
+  tone: "night",
+  voice: NIGHT_WATCH_VOICE,
+  translations: NIGHT_WATCH_TRANSLATIONS,
+  first: "en",
+  code: "W",
+  sections: true,
+  flaps: NIGHT_WATCH_FLAP_BOOK,
+  parents: nightWatchParents,
+};
+
+const SNOW_BLANKET: BookStory = {
+  href: "/schnee-deckt-zu/",
+  level: "schnee-deckt-zu",
+  kind: SNOW_BLANKET_TITLE,
+  title: SNOW_BLANKET_TITLE,
+  chapters: SNOW_BLANKET_STORY,
+  pictureOf: snowBlanketPictureOf,
+  cover: "garten",
+  tone: "night",
+  voice: SNOW_BLANKET_VOICE,
+  translations: SNOW_BLANKET_TRANSLATIONS,
+  first: "en",
+  code: "S",
+  sections: true,
+  flaps: SNOW_BLANKET_FLAP_BOOK,
+  parents: snowBlanketParents,
+};
+
+/**
  * The book „Sleep Tight“, opening like „Abstillen“ on the choice of its stories (`StoryChoice.tsx`, user request, 23 November
  * 2026): „Tapsi's Big Bed“ from the cot, and „Tapsi's Own Bed“ out of the parents' bed (user request, 24 November 2026),
  * each slip telling its pictures and minutes, never its chapters. Since 22 December 2026 (user request) in two sorts: the
@@ -76,7 +143,7 @@ const LAST_LIGHT: BookStory = {
  */
 const BOOK = storyBook(BED_STORY_BOOK, "B", [
   { name: OWN_BED_SORT, lines: [[STORY], [OWN_BED]] },
-  { name: GOOD_NIGHT_SORT, lines: [[LAST_LIGHT]] },
+  { name: GOOD_NIGHT_SORT, lines: [[LAST_LIGHT], [SLEEPY_HOUSE], [NIGHT_WATCH], [SNOW_BLANKET]] },
 ]);
 
 /** The browser tab's title on an address of the book: the story's there. */

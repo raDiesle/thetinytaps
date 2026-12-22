@@ -5,6 +5,9 @@ import { HAIR_STORY_RU as hairStory } from "@/games/hairstory/ru";
 import { HAIR_SHOWER_RU as hairShower } from "@/games/hairshower/ru";
 import { OWN_BED_RU as ownBed } from "@/games/ownbed/ru";
 import { LAST_LIGHT_RU as lastLight } from "@/games/lastlight/ru";
+import { SLEEPY_HOUSE_RU as sleepyHouse } from "@/games/sleepyhouse/ru";
+import { NIGHT_WATCH_RU as nightWatch } from "@/games/nightwatch/ru";
+import { SNOW_BLANKET_RU as snowBlanket } from "@/games/snowblanket/ru";
 import { CHILDMINDER_RU as childminder } from "@/games/childminder/ru";
 import { NIGHT_MILK_RU as nightMilk } from "@/games/nightmilk/ru";
 import { GOODBYE_MILK_RU as goodbyeMilk } from "@/games/milkgoodbye/ru";
@@ -25,6 +28,9 @@ export const TEXTS: LanguageTexts = {
   hairShower,
   ownBed,
   lastLight,
+  sleepyHouse,
+  nightWatch,
+  snowBlanket,
   childminder,
   nightMilk,
   goodbyeMilk,
