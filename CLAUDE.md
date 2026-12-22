@@ -564,7 +564,7 @@ In a fresh worktree run `bun install` first.
   never covers the last picture book (`trophySignAt`) (`TrophySign`, only once a trophy is won;
   user feedback, November 2026: a small sign with a cup in a doorway was hardly recognised – it is
   sized by the books or its compartment, `--trophy-sign`, and is one of the two things on the shelf that move by themselves (the other the
-  tag „All Stories“, see below): two small glints flash on
+  ladybug on the sign „All Stories“, see below): two small glints flash on
   the cup now and then, gently, as a trophy does in a game, each a tiny layer of its own, never a glow or a bounce) – a tap
   turns the eye to the right, a wall comes round with a door, it opens and one walks in – and by a tap on the trophy
   landed beside a level's end buttons, which opens the room at that trophy shown big. Inside it is a little museum in
@@ -607,7 +607,7 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   buttons with room to spare, a loud topic bubble; `choiceRows` in `src/lib/rounds.ts`).
 - Silent and still until the child acts: no sound without a tap/hover/key, no idle
   animation unless the parent turns it on (`document.getAnimations()` is empty after load; only a `TapHint` left
-  waiting starts to move after its first stage, on the shelf the trophy sign's two glints and the light of the tag
+  waiting starts to move after its first stage, on the shelf the trophy sign's two glints and the ladybug on the sign
   „All Stories“, and in Lebendige Bilder a
   few items waving one after the other before the first tap, B-15 – each with its own sound, softly, the one sound
   allowed before a tap, user decision, November 2026). In a game that plays
@@ -803,15 +803,20 @@ A game may give it before its end where reaching the goal once is enough (Ketten
   cloth of a single book's own again, which the picture on it tells apart well enough. The series ends in „All Stories“
   („More Stories“ until 21 December 2026), the everyday stories searched for less, as a pile of books lying flat, one per
   sort of its stories, each in the stories' plum with the sort's short name across its spine on a paper label in one
-  line (`SORT_SPINES`, in every app language), and „All Stories“ in two lines on a big sunny yellow tag taped on top,
-  reaching a little out over the pile's right side (`Game.stack`, `ShelfStack`, `TagLines`; user choice of six drafts,
-  8 December 2026 – a crate holding the one book came first; the tag's look a user choice of four drafts, 21 December
-  2026, since the small cream tag was hardly seen). It is the second thing on the shelf allowed to move by itself (user
-  decision, 21 December 2026, so grown-ups find all the stories): once the shelf lies still (`data-light`,
-  `afterPageMotion`) a soft light wanders slowly once round the tag's edge, just outside its paper, then rests, every
-  12 s – a light on two tracks of its own, the tracks moved only by transform and the light only by opacity, never a
-  bounce, a wobble, a size change or a flash: a glow lighting up twice with a glint on its corner, the first try, blinked
-  too much (user feedback, 21 December 2026; `ShelfStack.test.ts`): a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
+  line (`SORT_SPINES`, in every app language), and „All Stories“ in cream on a wooden sign painted in
+  the stories' plum, hanging on two cords from brass nails over the pile and reaching a little out over its right side,
+  a fan of three books painted over the name so it reads as „all of them“ (`Game.stack`, `ShelfStack`, `StoryTag`; user
+  choice of six drafts, 8 December 2026 – a crate holding the one book came first; the sign a user choice of four drafts,
+  22 December 2026 – a sunny yellow tag before it matched none of the stories' plum). It is the second thing on the
+  shelf allowed to move by itself (user decisions, 21 and 22 December 2026, so grown-ups find all the stories): once the
+  shelf lies still (`afterPageMotion`) a ladybug walks about on the sign now and then, slowly, turning on the spot
+  before it sets off, to a few random places all over it, and rests a few seconds – its body always wholly on the
+  sign, never over its edge, where the „Menu“ sign above covered it, and resting only off the name and the fan, so it
+  crosses the words but never sits on them long (user feedback, 22 December 2026; `src/lib/ladybugWalk.ts`,
+  `ladybugWalk.test.ts`). It is a small layer of its own moved by transform alone (the Web Animations API), waddling only
+  while it walks; for less motion it only sits. A tap sets the sign swinging on its cords and the ladybug flies off,
+  then the book flies (`SIGN_SWING_MS`) – a light running round a tag's edge came first and went (`ShelfStack.test.ts`):
+  a tap on a book takes that book off the pile (it flies from lying, `data-lying`, `lying` in
   `bookTravel.ts`) and opens the stories' menu gliding down to its sort once the page lies still (`openSort`) – the
   cards keep their order –, a tap on the tag takes the pile's top book and opens the stories' own menu at its top – the
   very menu a pile book opens, holding every read-aloud story: first „Big steps“, a card for each other book of the
@@ -1380,7 +1385,7 @@ src/lib/                 speech, sfx (synthesized + recorded sounds), storage, d
   paper's grain over them, `book.css`). While playing, the ✕ is the page's corner, lying flush in the screen's very corner with no gap to either edge, also
   on a phone with a camera cut-out or rounded corners: it never steps in by the safe area (that left a strip of the
   picture beside it), it grows by it instead (`--play-corner`, user feedback, November 2026; `MenuTop.test.ts`). Pictures of the fox and the bear family reading with their
-  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the trophy sign's two glints, see trophies, and the light of the tag „All Stories“): the sky's clouds stand still in the book, and it has no sun (user request, 29 November 2026).
+  children at the bottom of the menu's page (`BookFamilies`) show that the book is read together: never over a card or button. Nothing idles (but the trophy sign's two glints, see trophies, and the ladybug on the sign „All Stories“): the sky's clouds stand still in the book, and it has no sun (user request, 29 November 2026).
   Fox and bear, the app's mascots, are never a lone animal but a grown-up with a child – Mama, Papa, Oma or Opa Fuchs
   or Bär with its child (user feedback, October 2026): the book is about grown-up and child experiencing it together,
   with the child at the centre. Wherever they turn up (a menu, a game, an idea in `d-book.ts` or `mascotStatus.ts`), the
